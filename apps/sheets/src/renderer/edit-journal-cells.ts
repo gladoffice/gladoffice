@@ -107,14 +107,12 @@ export function recordRemoveNumfmt(
     if (entries) {
       for (const entry of journalEntriesInRange(journal, sheetId, range)) {
         if (entry.style?.numberFormat === undefined) continue
-        const { numberFormat: _, ...style } = entry.style
         const key = `${entry.row}:${entry.column}`
-        const next = { ...entry, style }
+        const next = editStyle(entry, (style) => withoutNumberFormat(style) ?? {})
+        if (next) entries.set(key, next)
+        else entries.delete(key)
         // Still reported when dropped, so the listener refreshes the pending-edit count.
-        if (!entry.hasValue && !entry.styleReset && Object.keys(style).length === 0) {
-          entries.delete(key)
-        } else entries.set(key, next)
-        recorded.push(next)
+        recorded.push(next ?? entry)
       }
     }
     const bounds = [range.startRow, range.endRow, range.startColumn, range.endColumn]
@@ -125,6 +123,19 @@ export function recordRemoveNumfmt(
     }
   }
   return recorded
+}
+
+/// The entry, and in it what the user wrote, with another style; null when nothing is left.
+function editStyle(
+  entry: JournalEntry,
+  edit: (style: WorkbookStyleEdit, isOwn: boolean) => WorkbookStyleEdit,
+  isOwn = false,
+): JournalEntry | null {
+  const style = edit(entry.style ?? {}, isOwn)
+  const own = entry.own && editStyle(entry.own, edit, true)
+  if (!entry.hasValue && !entry.styleReset && own === undefined && Object.keys(style).length === 0)
+    return null
+  return { ...entry, style, ...(own === undefined ? {} : { own }) }
 }
 
 function withoutNumberFormat(style: WorkbookStyleEdit | undefined): WorkbookStyleEdit | undefined {
@@ -150,9 +161,15 @@ function recordNeutralStyleEdit(
 ): void {
   let sheetEntries = journal.cells.get(sheetId)
   const previous = sheetEntries?.get(`${row}:${column}`)
-  const entry: JournalEntry = previous
-    ? { ...previous, style: { ...previous.style, ...delta } }
-    : { row, column, hasValue: false, value: null, style: delta }
+  const styled = (entry: JournalEntry | null | undefined): JournalEntry =>
+    entry
+      ? {
+          ...entry,
+          style: { ...entry.style, ...delta },
+          ...(entry.own === undefined ? {} : { own: styled(entry.own) }),
+        }
+      : { row, column, hasValue: false, value: null, style: delta }
+  const entry = styled(previous)
   if (!sheetEntries) {
     sheetEntries = new Map()
     journal.cells.set(sheetId, sheetEntries)
@@ -182,14 +199,17 @@ export function recordNeutralStyleRange(
     for (const [key, entry] of before) {
       const current = entries?.get(key)
       if (!current) continue
-      const style: WorkbookStyleEdit = { ...current.style }
-      for (const name of Object.keys(delta) as (keyof WorkbookStyleEdit)[]) {
-        if (entry?.style && name in entry.style) Object.assign(style, { [name]: entry.style[name] })
-        else delete style[name]
-      }
-      if (!entry && !current.hasValue && !current.styleReset && Object.keys(style).length === 0) {
-        entries?.delete(key)
-      } else entries?.set(key, { ...current, style })
+      const next = editStyle(current, (now, isOwn) => {
+        const style: WorkbookStyleEdit = { ...now }
+        const had = (isOwn ? entry?.own : entry)?.style
+        for (const name of Object.keys(delta) as (keyof WorkbookStyleEdit)[]) {
+          if (had && name in had) Object.assign(style, { [name]: had[name] })
+          else delete style[name]
+        }
+        return style
+      })
+      if (next) entries?.set(key, next)
+      else entries?.delete(key)
     }
   }
 }
@@ -203,14 +223,29 @@ function mergeIntoJournal(
 ): JournalEntry | null {
   let sheetEntries = journal.cells.get(sheetId)
   const previous = sheetEntries?.get(`${row}:${column}`)
-  const entry = mergeCellIntoEntry(previous, row, column, cell)
-  if (!entry) return null
+  const merged = mergeCellIntoEntry(previous, row, column, cell)
+  if (!merged) return null
+  const entry =
+    previous?.own === undefined
+      ? merged
+      : {
+          ...merged,
+          own: mergeCellIntoEntry(previous.own ?? undefined, row, column, written(previous, cell)),
+        }
   if (!sheetEntries) {
     sheetEntries = new Map()
     journal.cells.set(sheetId, sheetEntries)
   }
   sheetEntries.set(`${row}:${column}`, entry)
   return entry
+}
+
+/// What the user wrote of `cell`: not the result of a formula that only moved here.
+function written({ formula, own }: JournalEntry, cell: unknown): unknown {
+  if (formula === undefined || own?.formula !== undefined) return cell
+  if (typeof cell !== 'object' || cell === null || 'f' in cell) return cell
+  const { v: _, ...rest } = cell as Record<string, unknown>
+  return rest
 }
 
 function mergeCellIntoEntry(
@@ -467,7 +502,8 @@ export function journalSize(journal: EditJournal): number {
     if (!isSheetRemoved(journal, sheetId)) total += ops.length
   }
   for (const [sheetId, sheetEntries] of journal.cells) {
-    if (!isSheetRemoved(journal, sheetId)) total += sheetEntries.size
+    if (isSheetRemoved(journal, sheetId)) continue
+    for (const { own } of sheetEntries.values()) if (own !== null) total += 1
   }
   for (const [sheetId, fills] of journal.bulkConstantFills) {
     if (!isSheetRemoved(journal, sheetId)) total += fills.length
@@ -492,7 +528,9 @@ export function toSaveEdits(journal: EditJournal): WorkbookCellEdit[] {
   const edits: WorkbookCellEdit[] = []
   for (const [sheetId, sheetEntries] of journal.cells) {
     if (isSheetRemoved(journal, sheetId)) continue
-    for (const entry of sheetEntries.values()) {
+    for (const shown of sheetEntries.values()) {
+      const entry = shown.own === undefined ? shown : shown.own
+      if (!entry) continue
       edits.push({
         sheetId,
         row: entry.row,

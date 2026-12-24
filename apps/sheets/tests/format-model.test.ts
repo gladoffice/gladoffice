@@ -8,7 +8,6 @@ import type { IConditionFormattingRule } from '@univerjs/preset-sheets-condition
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, expect, it } from 'vitest'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { applyStructuralOps } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { applyAiConditionalFormat } from '../src/renderer/univer-sync/ai-apply'
 import {
@@ -16,6 +15,7 @@ import {
   fileRules,
   gridRules,
   moveCells,
+  movedInFile,
   painted,
   paste,
   select,
@@ -110,7 +110,7 @@ for (const [file, sheets] of BOOKS)
           const saved = fileRules(strFromU8(unzipSync(await live.save())[part]!))
           for (const [n, rule] of rules.entries()) {
             if (now.touched.has(n)) continue
-            for (const kept of fileRules(applyStructuralOps(rule, now.ops, sheet)))
+            for (const kept of fileRules(movedInFile(rule, now.ops, sheet)))
               expect(saved, `${n} after ${log.join(', ')}`).toContain(kept)
           }
         }

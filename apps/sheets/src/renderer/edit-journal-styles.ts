@@ -87,10 +87,37 @@ const UNIVER_VERTICAL: Record<number, WorkbookStyleEdit['verticalAlignment']> = 
 /// journal overlay replay, and the ribbon's No Fill.
 export const NO_FILL_STYLE: { readonly rgb: '' } = { rgb: '' }
 
+/// What a cell only shows and what is its own beneath: a table's stripes, a pivot's bands and a
+/// shrunken text are drawn as the cell's style, which a fill or a paste then carries on.
+type Paint = Record<string, readonly [shown: unknown, own: unknown]>
+
+export function painted(shown: object, own: object | null | undefined): object {
+  const was = (own ?? {}) as Record<string, unknown>
+  const paint = Object.entries(shown).filter(
+    ([key, value]) => JSON.stringify(value) !== JSON.stringify(was[key]),
+  )
+  return paint.length === 0
+    ? shown
+    : {
+        ...shown,
+        paint: {
+          ...(was.paint as Paint | undefined),
+          ...Object.fromEntries(paint.map(([key, now]) => [key, [now, was[key] ?? null]])),
+        },
+      }
+}
+
+function unpainted({ paint, ...style }: Record<string, unknown>): Record<string, unknown> {
+  for (const [key, [shown, own]] of Object.entries((paint ?? {}) as Paint))
+    if (JSON.stringify(style[key]) === JSON.stringify(shown)) style[key] = own
+  return style
+}
+
 /// Converts a Univer IStyleData delta (from a set-range-values mutation) to
 /// the renderer-neutral wire format. Unknown keys are ignored; `null` values
 /// mean "remove the attribute" and map to explicit `false`.
-export function toNeutralStyle(s: Record<string, unknown>): WorkbookStyleEdit | undefined {
+export function toNeutralStyle(shown: Record<string, unknown>): WorkbookStyleEdit | undefined {
+  const s = unpainted(shown)
   const style: Record<string, unknown> = {}
   if ('bl' in s) style.bold = s.bl === 1
   if ('it' in s) style.italic = s.it === 1

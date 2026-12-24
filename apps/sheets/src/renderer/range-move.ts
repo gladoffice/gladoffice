@@ -1,92 +1,84 @@
 // SPDX-License-Identifier: Apache-2.0
-// A block of cells moved on its sheet: its links and the chart ranges inside it follow on
-// the screen, and the move is one operation of the save, which does the same in the file
-// (docs/spec/editors/spreadsheet.md, Moved blocks).
-import { cellMover, moveFormula, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { moveOf, type RangeMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
-import type { StructuralJournalOp } from './edit-journal'
+// Cells that moved by themselves: what the journal, the links and the charts make of it, so that
+// the screen agrees with what the save does in the file (docs/spec/editors/spreadsheet.md, Moved
+// references).
+import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { moveFormula, type Area, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
+import type { CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import {
+  moveEntries,
+  recordMovedCells,
+  type MovedEntries,
+  type SheetNames,
+} from './edit-journal-moves'
+import type { CellsMovedParams } from './formula-moves'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
-import { targetAfter } from './moved-file-state'
+import { journalShownRange } from './univer-sync'
 import { editChartRefs } from './workbook-ops'
 
-/** what a move did, for its Undo: the chart references it moved, the links it covered */
-interface Traces {
-  readonly refs: ReadonlySet<string>
-  readonly covered: readonly (() => void)[]
+export const sheetNamesOf = (runtime: UniverRuntime): SheetNames =>
+  new Map(
+    (runtime.univerAPI.getActiveWorkbook()?.getSheets() ?? []).map((sheet) => [
+      sheet.getSheetId(),
+      sheet.getSheetName(),
+    ]),
+  )
+
+/** the chart references as they were and as a move left them, for its Undo */
+const chartRefs = new WeakMap<CellMoveOp, Map<string, { had: string; left: string }>>()
+const deletedSheets = new WeakMap<Move, MovedEntries>()
+
+function moveChartRefs(state: LazyWorkbookState, op: CellMoveOp, move: Move, undo: boolean): void {
+  const past = undo ? chartRefs.get(op) : undefined
+  const refs = new Map<string, { had: string; left: string }>()
+  editChartRefs(state, (ref, key) => {
+    const was = past?.get(key)
+    // a chart's reference always names its sheet
+    const left = was?.left === ref ? was.had : moveFormula(ref, '', move)
+    refs.set(key, { had: ref, left })
+    return left
+  })
+  if (!undo) chartRefs.set(op, refs)
 }
-const traces = new WeakMap<StructuralJournalOp, Traces>()
 
-/** without what else a Univer range carries */
-const bare = ({ startRow, endRow, startColumn, endColumn }: Area): Area => ({
-  startRow,
-  endRow,
-  startColumn,
-  endColumn,
-})
-const same = (a: Area, b: Area) => JSON.stringify(bare(a)) === JSON.stringify(bare(b))
-
-/** A `row:column` key after the moves among `ops`; undefined when a block covered its cell. */
-export function moveCellKey(key: string, ops: readonly StructuralJournalOp[]): string | undefined {
-  const [row, column] = key.split(':').map(Number) as [number, number]
-  let cell: { row: number; column: number } | null = { row, column }
-  for (const op of ops)
-    if (op.kind === 'move-range')
-      cell = cell && cellMover('', moveOf(op, '')!)(cell.row, cell.column)
-  return cell ? `${cell.row}:${cell.column}` : undefined
+/** The cells whose content is another one since `op`, by sheet. */
+function touched(sheetId: string, op: CellMoveOp): [string, Area][] {
+  if (op.kind === 'move-range')
+    return [
+      [sheetId, op.from],
+      [op.toSheet ?? sheetId, op.to],
+    ]
+  if (op.kind === 'sort-rows') return [[sheetId, op.area]]
+  const end = op.axis === 'row' ? { endRow: Infinity } : { endColumn: Infinity }
+  return [[sheetId, { ...op.area, ...end }]]
 }
 
-export function recordRangeMove(
+/** Records the move of a mark and returns the cells it changed, by sheet. */
+export function recordCellsMoved(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
-  sheetId: string,
-  from: Area,
-  to: Area,
-  undoing: boolean,
-): void {
-  // a whole row or column may come without its bounds
-  if (![from, to].every((area) => Object.values(bare(area)).every(Number.isInteger))) return
-  const sheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)
-  if (!sheet) return
-  const { structuralOps, hyperlinks } = state.editJournal
-  const ops = [...(structuralOps.get(sheetId) ?? [])]
-  const move: RangeMove = { kind: 'move-range', from: bare(from), to: bare(to) }
-  // Undo is the move back; sizes and merges recorded in between do not hide the first one
-  const at = ops.map((op) => 'index' in op || op.kind === 'move-range').lastIndexOf(true)
-  const last = ops[at]
-  const undone =
-    undoing && last?.kind === 'move-range' && same(last.from, to) && same(last.to, from)
-      ? traces.get(last)
-      : undefined
-  if (undone) ops.splice(at, 1)
-  else ops.push(move)
-  if (ops.length > 0) structuralOps.set(sheetId, ops)
-  else structuralOps.delete(sheetId)
-
-  const refs = new Set<string>()
-  const block = moveOf(move, sheet.getSheetName())!
-  editChartRefs(state, (ref, key) => {
-    const moved = undone && !undone.refs.has(key) ? ref : moveFormula(ref, '', block)
-    if (moved !== ref) refs.add(key)
-    return moved
-  })
-  const covered: (() => void)[] = []
-  // inserted or deleted rows give the journal a new map, so Undo looks it up again
-  const moveKeys = <T>(current: () => Map<string, T> | undefined): void => {
-    const links = current()
-    const entries = [...(links ?? [])]
-    links?.clear()
-    for (const [key, target] of entries) {
-      const cell = moveCellKey(key, [move])
-      if (cell === undefined) covered.push(() => current()?.set(key, target))
-      else links?.set(cell, target)
-    }
+  { subUnitId, op, undo = false }: CellsMovedParams,
+): [string, CellBounds][] {
+  const journal = state.editJournal
+  const names = sheetNamesOf(runtime)
+  if (!op) return []
+  if (op.kind === 'remove-sheet') {
+    const entries = undo
+      ? moveEntries(journal, names, undefined, deletedSheets.get(op))
+      : moveEntries(journal, names, op)
+    if (!undo) deletedSheets.set(op, entries)
+    return []
   }
-  moveKeys(() => state.hyperlinkTargets.get(sheetId))
-  moveKeys(() => hyperlinks.get(sheetId))
-  for (const sheets of [state.hyperlinkTargets, hyperlinks] as Map<string, Map<string, string>>[])
-    for (const [id, links] of sheets)
-      for (const [key, target] of links)
-        links.set(key, targetAfter(target, id === sheetId ? sheet.getSheetName() : '', block))
-  undone?.covered.forEach((restore) => restore())
-  traces.set(move, { refs, covered })
+  moveChartRefs(state, op, recordMovedCells(journal, names, subUnitId, op, undo), undo)
+  return touched(subUnitId, op).flatMap(([sheetId, area]): [string, CellBounds][] => {
+    const sheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)?.getSheet()
+    if (!sheet) return []
+    const bounds = {
+      ...area,
+      endRow: Math.min(area.endRow, sheet.getRowCount() - 1),
+      endColumn: Math.min(area.endColumn, sheet.getColumnCount() - 1),
+    }
+    journalShownRange(runtime, state, sheetId, bounds)
+    return [[sheetId, bounds]]
+  })
 }

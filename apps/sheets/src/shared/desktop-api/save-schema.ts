@@ -87,8 +87,30 @@ export const workbookStructuralOpSchema = z.union([
       kind: z.literal('move-range'),
       from: cellAreaSchema,
       to: cellAreaSchema,
+      /// ids of the sheets a block goes to that leaves its own
+      toSheet: z.string().min(1).optional(),
+      into: z.array(z.string().min(1)).max(1_000).optional(),
     })
     .strict(),
+  z
+    .object({
+      sheetId: z.string().min(1),
+      kind: z.enum(['insert-cells', 'delete-cells']),
+      axis: z.enum(['row', 'column']),
+      area: cellAreaSchema,
+    })
+    .strict(),
+  z
+    .object({
+      sheetId: z.string().min(1),
+      kind: z.literal('sort-rows'),
+      area: cellAreaSchema,
+      rows: z.array(z.number().int().nonnegative().max(1_048_575)).max(1_048_576),
+    })
+    .strict()
+    .refine((op) => op.rows.length === op.area.endRow - op.area.startRow + 1, {
+      message: 'A sort names the row of each of its rows.',
+    }),
   z
     .object({
       sheetId: z.string().min(1),

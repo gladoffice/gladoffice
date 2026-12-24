@@ -19,6 +19,9 @@ import {
   type IConditionFormattingRule,
 } from '@univerjs/preset-sheets-conditional-formatting'
 import { SheetsSelectionsService } from '@univerjs/sheets'
+import { applyStructuralOps } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { moveCells as moveFileCells } from '@gladoffice/xlsx-gateway/glad/move-cells'
+import { isCellMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { areasOf, areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
@@ -261,3 +264,13 @@ export const savedFormats = (bytes: Uint8Array, sheet = FIRST): string[] =>
   strFromU8(unzipSync(bytes)[sheet]!).match(
     /<conditionalFormatting\b[\s\S]*?<\/conditionalFormatting>/g,
   ) ?? []
+
+/** A worksheet's XML after the moves, as the save does them. */
+export function movedInFile(xml: string, ops: readonly CellsMoved[], sheet: string): string {
+  const sheets = new Map([[sheet, xml]])
+  for (const op of ops) {
+    if (isCellMove(op)) moveFileCells(sheets, sheet, op)
+    else sheets.set(sheet, applyStructuralOps(sheets.get(sheet)!, [op], sheet))
+  }
+  return sheets.get(sheet)!
+}

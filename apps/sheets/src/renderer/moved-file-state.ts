@@ -15,6 +15,7 @@ import {
 import { moveExactRanges, moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { StructuralJournalOp } from './edit-journal'
+import { operationsOf } from './edit-journal-moves'
 import type { LazyWorkbookState } from './univer-state'
 
 /** Allow-edit ranges after `ops` of their sheet; one whose cells are all deleted goes. */
@@ -47,13 +48,22 @@ const nameIn = ({ file }: LazyWorkbookState, id: string) =>
 
 /** The sheet `own` and everything of the session that moved cells, in the names the file has: ''
  *  for a sheet of the session, whose moves only its own rules follow. */
-export const movesFor = (state: LazyWorkbookState, own: string) => ({
-  sheet: nameIn(state, own),
-  moves: [...state.editJournal.structuralOps].flatMap(([id, ops]) => {
-    const sheet = nameIn(state, id)
-    return sheet || id === own ? ops.flatMap((op): Move | [] => moveOf(op, sheet) ?? []) : []
-  }),
-})
+export const movesFor = (state: LazyWorkbookState, own: string) => {
+  const { sheets, structuralOps } = state.editJournal
+  const nameOf = (id: string) =>
+    nameIn(state, id) || (id === own ? '' : (sheets.added.get(id)?.name ?? ''))
+  return {
+    sheet: nameIn(state, own),
+    moves: operationsOf(state.editJournal, structuralOps.keys()).flatMap(
+      ({ sheetId, op }): Move | [] => {
+        const sheet = nameIn(state, sheetId)
+        if (!sheet && sheetId !== own) return []
+        const leaves = op.kind === 'move-range' && op.toSheet !== undefined
+        return moveOf(leaves ? { ...op, toSheet: nameOf(op.toSheet!) } : op, sheet) ?? []
+      },
+    ),
+  }
+}
 
 /** What a link of the sheet `home` opens after `move`: a place of this workbook starts with `#`. */
 export const targetAfter = <Target extends string | null>(

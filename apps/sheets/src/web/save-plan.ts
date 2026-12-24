@@ -8,6 +8,9 @@ import {
   type SheetStructuralOps,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { sheetsOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { REMOVED_SHEET } from '@gladoffice/xlsx-gateway/glad/sheet-renames'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 
@@ -26,7 +29,13 @@ export async function planWorkbookChanges(
   const duplicateSources = new Map<string, string>()
   // File sheet id → its new name.
   const renamedTo = new Map<string, string>()
-  const removals: string[] = []
+  const removed = new Set<string>()
+  // the sheets with operations and those a block went to, deleted ones among them
+  const replayed = new Set(
+    request.structuralOps.flatMap(({ sheetId, ...op }) =>
+      sheetsOf({ sheetName: sheetId, ops: [op as StructuralOp] }),
+    ),
+  )
   const hiddenChanges: { sheetId: string; hidden: boolean }[] = []
   let orderChanged = false
   for (const op of request.sheetOps) {
@@ -52,14 +61,15 @@ export async function planWorkbookChanges(
       hiddenChanges.push({ sheetId: op.sheetId, hidden: op.hidden })
       continue
     }
-    const fileName = session.sheetNames.get(op.sheetId)
-    if (op.kind === 'rename-sheet' && addedSheetNames.has(op.sheetId)) {
-      addedSheetNames.set(op.sheetId, op.newName)
-      continue
-    }
-    if (!fileName) throw new Error(`Unknown worksheet ${op.sheetId}.`)
-    if (op.kind === 'rename-sheet') renamedTo.set(op.sheetId, op.newName)
-    else removals.push(fileName)
+    const added = addedSheetNames.has(op.sheetId)
+    if (!added && !session.sheetNames.has(op.sheetId))
+      throw new Error(`Unknown worksheet ${op.sheetId}.`)
+    if (op.kind === 'remove-sheet') removed.add(op.sheetId)
+    if (op.kind === 'rename-sheet' || replayed.has(op.sheetId))
+      (added ? addedSheetNames : renamedTo).set(
+        op.sheetId,
+        op.kind === 'rename-sheet' ? op.newName : `${REMOVED_SHEET}${removed.size}`,
+      )
   }
   /// the sheet's final name: an added sheet's, a renamed one's new name, else its file name
   const resolveSheetName = (sheetId: string): string => {
@@ -70,20 +80,22 @@ export async function planWorkbookChanges(
   }
   let sheetPlan: SheetEditPlan | undefined
   if (request.sheetOps.length > 0) {
+    const sheetsMade = [...addedSheetNames].map(([sheetId, name]) => {
+      const source = duplicateSources.get(sheetId)
+      return {
+        sheetId,
+        name,
+        sourceSheetName: source === undefined ? undefined : resolveSheetName(source),
+      }
+    })
     sheetPlan = {
       renames: [...renamedTo].map(([sheetId, newName]) => ({
         sheetName: session.sheetNames.get(sheetId)!,
         newName,
       })),
-      additions: [...addedSheetNames].map(([sheetId, name]) => {
-        const source = duplicateSources.get(sheetId)
-        // a source this save deletes keeps its file name
-        return {
-          name,
-          sourceSheetName: source === undefined ? undefined : resolveSheetName(source),
-        }
-      }),
-      removals,
+      additions: sheetsMade.filter(({ sheetId }) => !removed.has(sheetId)),
+      removals: [...removed].filter((id) => !addedSheetNames.has(id)).map(resolveSheetName),
+      passing: sheetsMade.filter(({ sheetId }) => removed.has(sheetId)),
       hiddenChanges: hiddenChanges.map(({ sheetId, hidden }) => ({
         sheetName: resolveSheetName(sheetId),
         hidden,
@@ -107,39 +119,16 @@ export async function planWorkbookChanges(
     sheetName: resolveSheetName(sheetId),
     ...fill,
   }))
-  const opsBySheet = new Map<string, SheetStructuralOps['ops'][number][]>()
-  for (const op of request.structuralOps) {
-    const sheetName = resolveSheetName(op.sheetId)
-    const sheetOps = opsBySheet.get(sheetName) ?? []
-    if ('range' in op) {
-      sheetOps.push({ kind: op.kind, range: op.range })
-    } else if ('from' in op) {
-      sheetOps.push({ kind: op.kind, from: op.from, to: op.to })
-    } else if ('size' in op) {
-      sheetOps.push({ kind: op.kind, start: op.start, end: op.end, size: op.size })
-    } else if ('level' in op) {
-      sheetOps.push({
-        kind: op.kind,
-        start: op.start,
-        end: op.end,
-        level: op.level,
-        ...(op.collapsed === undefined ? {} : { collapsed: op.collapsed }),
-      })
-    } else if ('hidden' in op) {
-      sheetOps.push({ kind: op.kind, start: op.start, end: op.end, hidden: op.hidden })
-    } else if ('style' in op) {
-      sheetOps.push({ kind: op.kind, start: op.start, end: op.end, style: op.style })
-    } else if ('before' in op) {
-      sheetOps.push({ kind: op.kind, index: op.index, count: op.count, before: op.before })
-    } else {
-      sheetOps.push({ kind: op.kind, index: op.index, count: op.count })
+  // in the order they happened, across sheets
+  const structuralOps = request.structuralOps.map(({ sheetId, ...op }): SheetStructuralOps => {
+    const { toSheet, into, ...rest } = { toSheet: undefined, into: undefined, ...op }
+    const named = {
+      ...rest,
+      ...(toSheet === undefined ? {} : { toSheet: resolveSheetName(toSheet) }),
+      ...(into === undefined ? {} : { into: (into as string[]).map(resolveSheetName) }),
     }
-    opsBySheet.set(sheetName, sheetOps)
-  }
-  const structuralOps: SheetStructuralOps[] = [...opsBySheet].map(([sheetName, ops]) => ({
-    sheetName,
-    ops,
-  }))
+    return { sheetName: resolveSheetName(sheetId), ops: [named as StructuralOp] }
+  })
   const filterStates = request.filterStates.map((state) => ({
     sheetName: resolveSheetName(state.sheetId),
     filter: state.filter,

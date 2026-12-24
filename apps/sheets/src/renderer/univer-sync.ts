@@ -118,7 +118,7 @@ export {
   applyJournalOverlay,
   patchWorksheetRangeInner,
   matrixBounds,
-  journalRangeSnapshot,
+  journalShownRange,
 } from './univer-sync/worksheet-patch'
 export {
   EXCEL_ERROR_LITERALS,

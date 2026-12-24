@@ -109,6 +109,7 @@ export function workbookFixture(
     columnWidths: [],
     sparklines: [],
   })
+  const editJournal = createEditJournal()
   const state = {
     generation: 1,
     file: {
@@ -121,7 +122,7 @@ export function workbookFixture(
     },
     formulaMode: full,
     flags: { preloadComplete: full, preloadRunning: false },
-    editJournal: createEditJournal(),
+    editJournal,
     loadedRanges: new Map(
       ['data', 'total'].map((id) => [
         id,
@@ -143,7 +144,7 @@ export function workbookFixture(
     ]),
     appliedFilterSheets: new Set(['data', 'total']),
     decorationsPendingSheets: new Set(),
-    hyperlinkTargets: new Map(),
+    hyperlinkTargets: editJournal.fileLinks,
     frozenStripKeys: new Map(),
     restoredFilterSpans: new Map(),
     showFormulaSheets: new Set(),

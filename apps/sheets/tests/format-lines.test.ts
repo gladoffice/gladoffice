@@ -14,6 +14,7 @@ import {
   formatBook,
   gridRules,
   moveCells,
+  movedInFile,
   type CellsMoved,
 } from './helpers/format-grid'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
@@ -131,8 +132,7 @@ for (const seed of [1, 2, 3, 4])
         ops = [...ops, op]
         undone = []
       }
-      const moved = applyStructuralOps(xml, ops, SHEET)
-      expect(inGrid(live), JSON.stringify(ops)).toEqual(inFile(moved))
+      expect(inGrid(live), JSON.stringify(ops)).toEqual(inFile(movedInFile(xml, ops, SHEET)))
     }
     await live.settle()
   }, 120_000)

@@ -4,8 +4,6 @@ import type { RefObject, Dispatch, SetStateAction } from 'react'
 import {
   cellValueBounds,
   loadVisibleRange,
-  matrixBounds,
-  journalRangeSnapshot,
   queueSparklineInstall,
   RECALC_MAX_FAILURES,
   queueFormulaRecalc,
@@ -20,7 +18,8 @@ import {
   type LazyWorkbookState,
   pivotSourceSheetName,
 } from '../univer-state'
-import { recordRangeMove } from '../range-move'
+import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
+import { recordCellsMoved, sheetNamesOf } from '../range-move'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import {
@@ -45,7 +44,6 @@ import {
   recordNoteChange,
   recordStructuralOp,
   movedWith,
-  moveLinks,
   recordFilterChange,
   recordCfChange,
   recordDvChange,
@@ -143,12 +141,15 @@ export function installJournalListener(deps: JournalListenerDeps) {
   /** the Undo that brings deleted rows or columns back; its next cell write fills them */
   let restoring: { step: unknown; filled: boolean } | undefined
   const restore = () => (restoring?.step === topStep() ? restoring : undefined)
+  /** between the mark that cells will be inserted or deleted and the one that they were */
+  let movingCells = false
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
     // options; they are derived state, never user edits.
     const options = event.options as { fromFormula?: boolean } | undefined
     if (options?.fromFormula) return
+    if (event.id === SET_RANGE_VALUES_MUTATION && onlyFollows(event.params)) return
     if (event.id === 'doc.mutation.rich-text-editing' && editingCellRef.current) {
       const params = event.params as { unitId?: string; isSync?: boolean } | undefined
       if (
@@ -184,7 +185,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
       !DV_MUTATIONS.has(event.id) &&
       !DEFINED_NAME_MUTATIONS.has(event.id) &&
       !NOTE_MUTATIONS.has(event.id) &&
-      event.id !== MOVE_RANGE_MUTATION &&
+      event.id !== CELLS_MOVED_MUTATION &&
       event.id !== MOVE_ROWS_MUTATION &&
       event.id !== SET_FROZEN_MUTATION &&
       event.id !== TOGGLE_GRIDLINES_MUTATION &&
@@ -279,33 +280,16 @@ export function installJournalListener(deps: JournalListenerDeps) {
       setPendingEdits(journalSize(state.editJournal))
       return
     }
-    // Move-range carries its sheet ids inside from/to, not at top level.
-    if (event.id === MOVE_RANGE_MUTATION) {
-      const move = event.params as
-        | {
-            from?: { subUnitId?: string; value?: unknown }
-            to?: { subUnitId?: string; value?: unknown }
-            fromRange?: IRange
-            toRange?: IRange
-          }
-        | undefined
-      const fromSheet = move?.from?.subUnitId ?? params.subUnitId
-      const toSheet = move?.to?.subUnitId ?? params.subUnitId
-      const fromRange = move?.fromRange ?? matrixBounds(move?.from?.value)
-      const toRange = move?.toRange ?? matrixBounds(move?.to?.value)
-      if (fromSheet && fromRange) journalRangeSnapshot(runtime, state, fromSheet, fromRange)
-      if (toSheet && toRange) journalRangeSnapshot(runtime, state, toSheet, toRange)
-      // what follows a block to another sheet is not modelled
-      if (fromSheet && fromSheet === toSheet && fromRange && toRange) {
-        recordRangeMove(runtime, state, fromSheet, fromRange, toRange, isUndo(event.params))
-        refreshLazyVisuals(state)
-      }
-      // Moved cells feed charts too, same as value mutations.
-      if (fromSheet && fromRange) queueChartDataSync(fromSheet, fromRange)
-      if (toSheet && toRange) queueChartDataSync(toSheet, toRange)
+    if (event.id === CELLS_MOVED_MUTATION) {
+      const moved = event.params as CellsMovedParams
+      movingCells = !moved.op
+      for (const [sheetId, bounds] of recordCellsMoved(runtime, state, moved))
+        queueChartDataSync(sheetId, bounds)
+      if (moved.op) refreshLazyVisuals(state)
       setPendingEdits(journalSize(state.editJournal))
       return
     }
+    if (movingCells && (event.id === SET_RANGE_VALUES_MUTATION || rowColumn)) return
     // Workbook-level: defined-name mutations carry no subUnitId.
     if (DEFINED_NAME_MUTATIONS.has(event.id)) {
       if (onlyFollows(params)) return
@@ -467,15 +451,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
     // only a CSV or TSV Save asks where a cell stood
     if (cellMove && state.file.textDelimiter)
       recordCellMove(state.editJournal.cellMoves, params.subUnitId, cellMove)
-    if (event.id === REORDER_RANGE_MUTATION) {
-      if (params.range) {
-        journalRangeSnapshot(runtime, state, params.subUnitId, params.range, params.order)
-        // Sorted cells feed charts too, same as value mutations.
-        queueChartDataSync(params.subUnitId, params.range)
-        setPendingEdits(journalSize(state.editJournal))
-      }
-      return
-    }
     if (rowColumn || event.id === MOVE_ROWS_MUTATION) {
       if (!cellMove || !('index' in cellMove)) return
       const structuralOp = cellMove
@@ -494,6 +469,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         structuralOp,
         structuralSheetName,
         isUndo(params),
+        sheetNamesOf(runtime),
       )
       restoring = refills ? { step, filled: false } : undefined
       // File visuals shift on-screen too (the save shifts the file's own
@@ -508,7 +484,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
         )
       })
       refreshLazyVisuals(state)
-      moveLinks(state.hyperlinkTargets, structuralSheetId, structuralSheetName ?? '', structuralOp)
       const filter = state.filterOrigins.get(structuralSheetId)
       if (filter)
         state.filterOrigins.set(

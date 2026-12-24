@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-/**
- * A sort (reorder-range) moves whole cells in Univer, style ids included, but
- * the journal used to snapshot values only — the saved file kept every fill
- * at its pre-sort row while the screen showed them moved.
- */
+// After cells moved, the journal has them as the grid shows them, so that a window read again from
+// the file shows them too; the save gets only what the user wrote (docs/spec/editors/spreadsheet.md,
+// Moved cells).
 import { describe, expect, it } from 'vitest'
 
-import { createEditJournal } from '../src/renderer/edit-journal'
-import { journalRangeSnapshot } from '../src/renderer/univer-sync'
+import {
+  createEditJournal,
+  journalSize,
+  recordSetRangeValues,
+  toSaveEdits,
+} from '../src/renderer/edit-journal'
+import { journalShownRange } from '../src/renderer/univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 
 const POOL: Record<string, Record<string, unknown>> = {
@@ -18,7 +21,9 @@ const POOL: Record<string, Record<string, unknown>> = {
 
 function fakeRuntime(cells: ({ v: unknown; s?: unknown } | null)[][]): UniverRuntime {
   const worksheet = {
-    getRange: () => ({ getCellDatas: () => cells }),
+    getRange: (row: number, _column: number, rows: number) => ({
+      getCellDatas: () => cells.slice(row, row + rows),
+    }),
     getSheet: () => ({ getCellMatrix: () => null }),
   }
   const workbook = {
@@ -36,100 +41,58 @@ function fakeRuntime(cells: ({ v: unknown; s?: unknown } | null)[][]): UniverRun
   } as unknown as UniverRuntime
 }
 
-function snapshot(cells: ({ v: unknown; s?: unknown } | null)[][], order?: Record<number, number>) {
-  const journal = createEditJournal()
-  const state = { editJournal: journal } as LazyWorkbookState
-  journalRangeSnapshot(
-    fakeRuntime(cells),
-    state,
-    'sheet-1',
-    { startRow: 0, endRow: cells.length - 1, startColumn: 0, endColumn: 0 },
-    order,
-  )
-  const entries = journal.cells.get('sheet-1')!
-  return cells.map((_, row) => entries.get(`${row}:0`))
+function shown(cells: ({ v: unknown; s?: unknown } | null)[][], journal = createEditJournal()) {
+  journalShownRange(fakeRuntime(cells), { editJournal: journal } as LazyWorkbookState, 'sheet-1', {
+    startRow: 0,
+    endRow: cells.length - 1,
+    startColumn: 0,
+    endColumn: cells[0]!.length - 1,
+  })
+  return journal
 }
+const entry = (journal: ReturnType<typeof createEditJournal>, key: string) =>
+  journal.cells.get('sheet-1')!.get(key)
 
-describe('journalRangeSnapshot', () => {
-  it('moves resolved styles with sorted rows and resets the rows they left', () => {
-    // pre-sort: a(red) b(-) c(blue); sorted descending → c b a
-    const entries = snapshot([[{ v: 'c', s: 'blue' }], [{ v: 'b' }], [{ v: 'a', s: 'red' }]], {
-      0: 2,
-      1: 1,
-      2: 0,
-    })
-    expect(entries[0]).toMatchObject({
+describe('journalShownRange', () => {
+  it('has every cell as it is shown, and gives the save none the user did not write', () => {
+    const journal = shown([[{ v: 'c', s: 'blue' }], [{ v: null, s: 'red' }], [null]])
+    expect(entry(journal, '0:0')).toMatchObject({
       value: 'c',
       styleReset: true,
       style: { fillColor: '#0000FF', bold: true },
+      own: null,
     })
-    expect(entries[1]).toMatchObject({ value: 'b' })
-    expect(entries[1]?.styleReset).toBeUndefined()
-    expect(entries[1]?.style).toBeUndefined()
-    expect(entries[2]).toMatchObject({
-      value: 'a',
-      styleReset: true,
-      style: { fillColor: '#FF0000' },
-    })
+    expect(entry(journal, '1:0')).toMatchObject({ style: { fillColor: '#FF0000' }, own: null })
+    expect(entry(journal, '2:0')).toMatchObject({ value: null, styleReset: true, own: null })
+    expect(toSaveEdits(journal)).toEqual([])
+    expect(journalSize(journal)).toBe(0)
   })
 
-  it('leaves uniformly styled rows alone so file formatting survives untouched', () => {
-    const entries = snapshot([[{ v: 2, s: 'red' }], [{ v: 1, s: 'red' }]], { 0: 1, 1: 0 })
-    for (const entry of entries) {
-      expect(entry?.styleReset).toBeUndefined()
-      expect(entry?.style).toBeUndefined()
+  it('saves what the user wrote, before and after, without the style that is only shown', () => {
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, 'sheet-1', { 0: { 0: { v: 'typed' } } })
+    shown([[{ v: 'typed', s: 'red' }], [{ v: 'file', s: 'red' }]], journal)
+    recordSetRangeValues(journal, 'sheet-1', { 1: { 0: { v: 'typed later' } } })
+    expect(toSaveEdits(journal)).toEqual([
+      expect.objectContaining({ row: 0, column: 0, writeValue: true, value: 'typed' }),
+      expect.objectContaining({ row: 1, column: 0, writeValue: true, value: 'typed later' }),
+    ])
+    for (const edit of toSaveEdits(journal)) {
+      expect(edit.style).toBeUndefined()
+      expect(edit.styleReset).toBeUndefined()
     }
   })
 
-  it('resets a target row when an unstyled cell lands on a styled one', () => {
-    const entries = snapshot([[{ v: 'b' }], [{ v: 'a', s: 'red' }]], { 0: 1, 1: 0 })
-    expect(entries[0]).toMatchObject({ value: 'b', styleReset: true })
-    expect(entries[0]?.style).toBeUndefined()
-  })
-
-  it('keeps a style-only cell that moved instead of deleting it', () => {
-    const entries = snapshot([[{ v: null, s: 'red' }], [{ v: 'x' }]], { 0: 1, 1: 0 })
-    expect(entries[0]).toMatchObject({ styleReset: true, style: { fillColor: '#FF0000' } })
-  })
-
-  it('treats every cell of a moved range as replaced when no order is known', () => {
-    const entries = snapshot([[{ v: 'a', s: 'red' }], [{ v: 'b' }]])
-    expect(entries[0]).toMatchObject({
-      value: 'a',
-      styleReset: true,
-      style: { fillColor: '#FF0000' },
-    })
-    expect(entries[1]).toMatchObject({ value: 'b', styleReset: true })
-  })
-
-  it('journals a sorted range of any size so the save keeps the order', () => {
+  it('takes a range of any size', () => {
     // 21,000 rows x 10 columns: over the 200,000 cells one batch holds
     const rows = 21_000
     const columns = 10
     const cells = Array.from({ length: rows }, (_, row) =>
-      Array.from({ length: columns }, (_, column): { v: unknown; s?: unknown } => ({
-        v: rows - row + column,
-      })),
+      Array.from({ length: columns }, (_, column) => ({ v: rows - row + column })),
     )
-    // its prior row (499) lies in the first batch, this row in the second
-    cells[20_500]![0] = { v: 1, s: 'red' }
-    const order: Record<number, number> = {}
-    for (let row = 0; row < rows; row += 1) order[row] = rows - 1 - row
-    const journal = createEditJournal()
-    journalRangeSnapshot(
-      fakeRuntime(cells),
-      { editJournal: journal } as LazyWorkbookState,
-      'sheet-1',
-      { startRow: 0, endRow: rows - 1, startColumn: 0, endColumn: columns - 1 },
-      order,
-    )
-    const entries = journal.cells.get('sheet-1')!
-    expect(entries.size).toBe(rows * columns)
-    expect(entries.get('0:0')).toMatchObject({ value: rows })
-    expect(entries.get(`${rows - 1}:${columns - 1}`)).toMatchObject({ value: columns })
-    expect(entries.get('20500:0')).toMatchObject({
-      styleReset: true,
-      style: { fillColor: '#FF0000' },
-    })
+    const journal = shown(cells)
+    expect(journal.cells.get('sheet-1')!.size).toBe(rows * columns)
+    expect(entry(journal, '0:0')).toMatchObject({ value: rows })
+    expect(entry(journal, `${rows - 1}:${columns - 1}`)).toMatchObject({ value: columns })
   })
 })

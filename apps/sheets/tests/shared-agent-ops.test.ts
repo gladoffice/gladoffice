@@ -4,7 +4,7 @@
 // store function, records what the save needs, and undoes with the run.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CommandType, ICommandService } from '@univerjs/core'
-import { journalRangeSnapshot, matrixBounds } from '../src/renderer/univer-sync'
+import { journalShownRange, matrixBounds } from '../src/renderer/univer-sync'
 import { toSaveEdits, toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
 import { isManualCalculation } from '../src/renderer/calc-options'
@@ -370,8 +370,7 @@ describe('insertCells and deleteCells', () => {
         }
         for (const side of [move.from, move.to]) {
           const bounds = matrixBounds(side.value)
-          if (bounds)
-            journalRangeSnapshot(f.current.runtime, f.current.state, side.subUnitId, bounds)
+          if (bounds) journalShownRange(f.current.runtime, f.current.state, side.subUnitId, bounds)
         }
       })
   function shiftFixture() {

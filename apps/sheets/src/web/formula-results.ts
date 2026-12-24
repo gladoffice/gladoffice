@@ -114,7 +114,7 @@ export function requestBatch(
     } else if (op.kind === 'rename-sheet') {
       const name = sheetNames.get(op.sheetId)
       if (name !== undefined) renames.set(name, op.newName)
-    }
+    } else if (op.kind === 'remove-sheet') addedById.delete(op.sheetId)
   }
   const written = new Map<string, CellRef[]>()
   const filled = new Map<string, Area[]>()

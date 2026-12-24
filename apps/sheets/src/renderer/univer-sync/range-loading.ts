@@ -7,7 +7,6 @@ import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
 import { mapProtectedRanges, targetNow } from '../moved-file-state'
 import { changesStructure } from '../edit-journal'
-import { moveCellKey } from '../range-move'
 import {
   type LazyWorkbookState,
   type UniverWorksheet,
@@ -842,17 +841,15 @@ export function recordHyperlinks(
   sheetId: string,
   hyperlinks: WorkbookRangeResult['hyperlinks'],
 ): void {
-  if (hyperlinks.length === 0) return
+  // all are read by then, and read again they would be back where cells since moved from
+  if (state.flags.preloadComplete || hyperlinks.length === 0) return
   let targets = state.hyperlinkTargets.get(sheetId)
   if (!targets) {
     targets = new Map()
     state.hyperlinkTargets.set(sheetId, targets)
   }
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-  for (const link of hyperlinks) {
-    const cell = moveCellKey(`${link.row}:${link.column}`, ops)
-    if (cell !== undefined) targets.set(cell, targetNow(state, sheetId, link.target))
-  }
+  for (const link of hyperlinks)
+    targets.set(`${link.row}:${link.column}`, targetNow(state, sheetId, link.target))
 }
 
 /// Records the sheet-wide, complete-only file state (protection, manual page

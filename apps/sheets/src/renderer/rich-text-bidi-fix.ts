@@ -5,7 +5,7 @@
  * x positions accumulated in logical order, and its ArabicHandler stores each
  * contiguous Arabic chunk REVERSED (the canvas re-reverses it at draw time),
  * so RTL rich cells (`cell.p`) render mirrored. The document model must keep
- * the logical stream — edits, sorts (journalRangeSnapshot) and saves read
+ * the logical stream — edits, sorts (journalShownRange) and saves read
  * `cell.p` back — so this fix touches layout artifacts only: after every
  * DocumentSkeleton.calculate of a 'rich-cell' document it restores each
  * glyph's logical content and re-seats glyph x positions in UAX#9 visual
@@ -443,8 +443,7 @@ function patchCaretGeometry(): void {
     _horizontalClip: unknown
     _liquid: { x: number }
     _selectionIterator?:
-      | ((start: NodePositionLike, end: NodePositionLike, visit: DivideVisitor) => void)
-      | undefined
+      ((start: NodePositionLike, end: NodePositionLike, visit: DivideVisitor) => void) | undefined
     getRangePointData(
       startOrigin: NodePositionLike,
       endOrigin: NodePositionLike,

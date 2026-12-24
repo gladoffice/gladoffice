@@ -10,9 +10,7 @@ import {
   toDisposable,
   Tools,
   UniverInstanceType,
-  type ICommandInfo,
   type IMutationInfo,
-  type IRange,
   type Workbook,
   type Worksheet,
 } from '@univerjs/core'
@@ -25,12 +23,7 @@ import {
   SetConditionalRuleMutation,
   type IConditionFormattingRule,
 } from '@univerjs/preset-sheets-conditional-formatting'
-import {
-  EffectRefRangId,
-  FormulaRefRangeService,
-  getVisibleRanges,
-  SheetInterceptorService,
-} from '@univerjs/preset-sheets-core'
+import { FormulaRefRangeService, SheetInterceptorService } from '@univerjs/preset-sheets-core'
 import {
   AddDataValidationMutation,
   RemoveDataValidationMutation,
@@ -38,7 +31,7 @@ import {
   UpdateRuleType,
 } from '@univerjs/data-validation'
 import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
-import type { Move, MoveAxis } from '@gladoffice/xlsx-gateway/glad/move-references'
+import type { Move } from '@gladoffice/xlsx-gateway/glad/move-references'
 import {
   CF_MUTATIONS,
   DEFINED_NAME_MUTATIONS,
@@ -47,6 +40,8 @@ import {
   NOTE_MUTATIONS,
 } from './app-constants'
 import { movedFormat } from './format-rules'
+import { installFormulaMoves } from './formula-moves'
+import { gridMoveOf, type GridMove } from './grid-moves'
 import { movedRule } from './moved-file-state'
 import type { UniverRuntime } from './univer-state'
 
@@ -58,75 +53,6 @@ export const onlyFollows = (params: unknown): boolean =>
   followers.has(params as object) || (params as { silent?: boolean }).silent === true
 
 type Mutations = { redos: IMutationInfo[]; undos: IMutationInfo[] }
-
-const RANGE_SHIFTS: Record<string, readonly ['insert-cells' | 'delete-cells', MoveAxis]> = {
-  [EffectRefRangId.InsertRangeMoveDownCommandId]: ['insert-cells', 'row'],
-  [EffectRefRangId.InsertRangeMoveRightCommandId]: ['insert-cells', 'column'],
-  [EffectRefRangId.DeleteRangeMoveUpCommandId]: ['delete-cells', 'row'],
-  [EffectRefRangId.DeleteRangeMoveLeftCommandId]: ['delete-cells', 'column'],
-}
-const LINE_SHIFTS: Record<string, readonly ['insert' | 'delete', MoveAxis]> = {
-  [EffectRefRangId.InsertRowCommandId]: ['insert', 'row'],
-  [EffectRefRangId.InsertColCommandId]: ['insert', 'column'],
-  [EffectRefRangId.RemoveRowCommandId]: ['delete', 'row'],
-  [EffectRefRangId.RemoveColCommandId]: ['delete', 'column'],
-}
-
-/** The changes a command makes; none when it moves cells but no rule (a sort), undefined when it
- *  moves nothing. `here`: the sheet of a command that does not name one. */
-function movesOfCommand(
-  { id, params }: ICommandInfo,
-  here: string,
-  nameOf: (sheetId: string | undefined) => string,
-  visible: (rows: IRange, sheetId: string) => IRange[],
-): Move[] | undefined {
-  if (id === EffectRefRangId.ReorderRangeCommandId) return []
-  const { range, fromRange, toRange, subUnitId, fromSubUnitId, toSubUnitId } = (params ?? {}) as {
-    range?: IRange
-    fromRange?: IRange
-    toRange?: IRange
-    subUnitId?: string
-    fromSubUnitId?: string
-    toSubUnitId?: string
-  }
-  const lines = LINE_SHIFTS[id]
-  if (lines && range) {
-    const [kind, axis] = lines
-    // rows a filter hides are not deleted; the last go first
-    const hides = kind === 'delete' && axis === 'row'
-    const spans = hides ? visible(range, subUnitId ?? here).reverse() : [range]
-    return spans.map(({ startRow, endRow, startColumn, endColumn }) => {
-      const [at, end] = axis === 'row' ? [startRow, endRow] : [startColumn, endColumn]
-      return { kind, axis, sheet: nameOf(subUnitId ?? here), at, count: end - at + 1 }
-    })
-  }
-  const cells = RANGE_SHIFTS[id]
-  if (cells && range)
-    return [{ kind: cells[0], axis: cells[1], sheet: nameOf(subUnitId ?? here), area: range }]
-  if (id === EffectRefRangId.MoveRowsCommandId && fromRange && toRange)
-    return [
-      {
-        kind: 'reorder',
-        axis: 'row',
-        sheet: nameOf(subUnitId ?? here),
-        from: fromRange.startRow,
-        count: fromRange.endRow - fromRange.startRow + 1,
-        before: toRange.startRow,
-      },
-    ]
-  if (id === EffectRefRangId.MoveRangeCommandId && fromRange && toRange)
-    return [
-      {
-        kind: 'block',
-        sheet: nameOf(fromSubUnitId ?? here),
-        from: fromRange,
-        toSheet: nameOf(toSubUnitId ?? fromSubUnitId ?? here),
-        toRow: toRange.startRow,
-        toColumn: toRange.startColumn,
-      },
-    ]
-  return undefined
-}
 
 const isFormula = (value: unknown): value is string =>
   typeof value === 'string' && value.startsWith('=')
@@ -241,6 +167,8 @@ function moveValidations(
   return { redos, undos }
 }
 
+/** moves of names, which take no cell along */
+const NAMING = new Set<Move['kind']>(['rename', 'rename-name', 'remove-sheet'])
 const isRule = ({ id }: IMutationInfo): boolean => CF_MUTATIONS.has(id) || DV_MUTATIONS.has(id)
 const isMark = (info: IMutationInfo): boolean =>
   isRule(info) ||
@@ -251,6 +179,13 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
   const instances = injector.get(IUniverInstanceService)
   const interceptors = injector.get(SheetInterceptorService)
   const own = interceptors.onCommandExecute.bind(interceptors)
+  /** the command the plugins are asked about */
+  let current: GridMove | undefined
+  installFormulaMoves(
+    runtime,
+    () => current,
+    (params) => followers.add(params),
+  )
   // Univer hands the deletes on without the sheet they were asked for; a dragged row has none
   let asked: string | undefined
   const listener = runtime.univerAPI.addEvent(
@@ -262,18 +197,21 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
   )
 
   interceptors.onCommandExecute = (info) => {
-    const result = own(info)
+    // the tables ask again within a deleted column: their columns keep their names in formulas
+    if (current) return { redos: [], undos: [] }
+    const known = gridMoveOf(info, asked, injector)
+    current = known
+    let result: ReturnType<typeof own>
+    try {
+      result = own(info)
+    } finally {
+      current = undefined
+    }
     const workbook = instances.getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET)
-    if (!workbook) return result
-    const sheets = workbook.getSheets()
-    const nameOf = (sheetId: string | undefined) =>
-      sheets.find((sheet) => sheet.getSheetId() === sheetId)?.getName() ?? ''
+    const cellsGo = known?.moves.some(({ kind }) => !NAMING.has(kind))
+    if (!workbook || !known || !cellsGo) return result
     const unitId = workbook.getUnitId()
-    const here = asked ?? workbook.getActiveSheet().getSheetId()
-    const moves = movesOfCommand(info, here, nameOf, (rows, sheetId) =>
-      getVisibleRanges([rows], injector, unitId, sheetId),
-    )
-    if (moves === undefined) return result
+    const moves = [...known.moves]
     const rules: Mutations = { redos: [], undos: [] }
     const add = ({ redos, undos }: Mutations) => {
       rules.redos.push(...redos)
@@ -283,7 +221,7 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
       injector.has(ConditionalFormattingRuleModel) && injector.get(ConditionalFormattingRuleModel)
     const validations =
       injector.has(SheetDataValidationModel) && injector.get(SheetDataValidationModel)
-    for (const sheet of moves.length > 0 ? sheets : []) {
+    for (const sheet of workbook.getSheets()) {
       if (formats)
         add(
           moveFormats(formats, unitId, sheet, moves, (params) =>
@@ -300,16 +238,8 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
       preUndos: others(result.preUndos),
       undos: [...others(result.undos), ...rules.undos],
     }
-    // the save knows no sort, no inserted or deleted cells and no block that goes to another
-    // sheet: what those move is written
-    const [move] = moves
-    const saved =
-      move?.kind === 'block'
-        ? move.toSheet === move.sheet
-        : move && ['insert', 'delete', 'reorder'].includes(move.kind)
-    if (saved)
-      for (const mutation of Object.values(all).flat())
-        if (isMark(mutation)) followers.add(mutation.params as object)
+    for (const mutation of Object.values(all).flat())
+      if (isMark(mutation)) followers.add(mutation.params as object)
     return all
   }
 
