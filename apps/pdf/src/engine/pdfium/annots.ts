@@ -12,6 +12,7 @@ import {
   defaultAppearance,
   readColor,
   setColor,
+  setContents,
   setStr,
   str,
   type RGB,
@@ -233,7 +234,7 @@ function readPoints(doc: PdfDocument, ptr: number, count: number): Point[] {
   return out;
 }
 
-function unionRect(rects: Rect[]): Rect {
+export function unionRect(rects: Rect[]): Rect {
   return rects.reduce(
     (acc, r) => ({
       left: Math.min(acc.left, r.left),
@@ -245,7 +246,7 @@ function unionRect(rects: Rect[]): Rect {
   );
 }
 
-function boundsOf(points: Point[], pad = 0): Rect {
+export function boundsOf(points: Point[], pad = 0): Rect {
   const xs = points.map((p) => p.x);
   const ys = points.map((p) => p.y);
   return {
@@ -738,7 +739,7 @@ export function updateAnnotation(
   const m = doc.m;
   withAnnot(doc, pageIndex, index, (annot) => {
     const subtype = m.FPDFAnnot_GetSubtype(annot);
-    if (patch.contents !== undefined) setStr(doc, annot, 'Contents', patch.contents);
+    if (patch.contents !== undefined) setContents(doc, annot, patch.contents);
     if (patch.author !== undefined) setStr(doc, annot, 'T', patch.author);
     if (patch.subject !== undefined) setStr(doc, annot, 'Subj', patch.subject);
     if (patch.flags !== undefined) m.FPDFAnnot_SetFlags(annot, patch.flags);

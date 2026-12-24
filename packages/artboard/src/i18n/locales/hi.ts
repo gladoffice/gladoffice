@@ -25,6 +25,8 @@ export default {
   'Paste data': 'डेटा पेस्ट करें',
   'No table on the clipboard': 'क्लिपबोर्ड पर कोई तालिका नहीं है',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'संख्या न होने के कारण खाली छोड़े गए सेल: {count}',
   'Your page is empty': 'आपका पेज खाली है',
   'Press T for text, R for a rectangle — or drop an image here':
     'टेक्स्ट के लिए T, आयत के लिए R दबाएँ — या यहाँ कोई इमेज छोड़ें',
@@ -1557,6 +1559,15 @@ export default {
   Calligraphy: 'सुलेख',
   Decorative: 'सजावटी',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'यह टेक्स्ट QR कोड के लिए बहुत लंबा है',
+  'A chart holds at most 1,000 categories and 255 series':
+    'एक चार्ट में अधिकतम 1,000 श्रेणियाँ और 255 शृंखलाएँ हो सकती हैं',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'पेजों का आकार 1 से 56 इंच की स्लाइड में फ़िट होने के लिए बदला गया',
+  'A PowerPoint chart holds at most 255 series':
+    'PowerPoint के एक चार्ट में अधिकतम 255 शृंखलाएँ हो सकती हैं',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'छोड़े गए या रीसेट किए गए मान, क्योंकि .glad फ़ॉर्मैट उन्हें नहीं रख सकता: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'निर्यात हो गया। फ़ॉन्ट एम्बेड नहीं है, इसलिए अन्य डिवाइस पर कोई दूसरा फ़ॉन्ट दिख सकता है: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

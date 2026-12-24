@@ -3,14 +3,10 @@
   import { untrack } from 'svelte';
   import { t } from '@/web-svelte/reactive';
   import { FIELD, FIELD_FLAG, type FormField } from '@/engine/pdfium/forms';
-  import { signatureFieldMatches } from '@/engine/pdfium/visual-signatures';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { canFillForms, formActions, formFieldFocus, pageFields } from '@/app/forms/formActions';
-  import {
-    captureVisualSignatureTarget,
-    type VisualSignatureTarget,
-  } from '@/app/forms/signature-placement';
+  import { targetIsOpen, type VisualSignatureTarget } from '@/app/forms/signature-placement';
   import { rgbToHex } from '@/app/annotations/annotationActions';
   import { isComposing } from '@gladoffice/ui/composing';
 
@@ -161,13 +157,7 @@
         viewStore.getState().setLeftPanel('signatures');
         return;
       }
-      const current = captureVisualSignatureTarget(pageIndex, field.index);
-      if (
-        current &&
-        current.document === target.document &&
-        signatureFieldMatches(current.document, target.field)
-      )
-        onSignField?.(current);
+      if (targetIsOpen(target)) onSignField?.({ ...target });
     }}
   ></button>
 {:else if field.type === FIELD.TEXTFIELD || (field.type === FIELD.COMBOBOX && field.flags & FIELD_FLAG.EDIT)}

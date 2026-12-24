@@ -112,7 +112,11 @@ describe('protect actions', () => {
     const hit = searchPage(doc0, 0, 'True')[0]!;
     expect(await protectActions.markText(0, hit.rects)).toBe(true);
     expect(protectActions.redactionCount()).toBe(1);
-    expect(await protectActions.applyRedactions(false)).toEqual([]);
+    expect(await protectActions.applyRedactions(false)).toEqual({
+      places: [],
+      pictures: [],
+      removed: [],
+    });
     expect(extractPageText(documentStore.getState().doc!, 0)).not.toContain('True');
 
     const { id } = await createSelfSignedId({ name: 'Store Signer', password: 'x', days: 5 });
@@ -147,7 +151,11 @@ describe('protect actions', () => {
     const signed = documentStore.getState().file!.bytes;
     const hit = searchPage(documentStore.getState().doc!, 0, 'True')[0]!;
     expect(await protectActions.markText(0, hit.rects)).toBe(true);
-    expect(await protectActions.applyRedactions(false)).toEqual([]);
+    expect(await protectActions.applyRedactions(false)).toEqual({
+      places: [],
+      pictures: [],
+      removed: [],
+    });
     const result = documentStore.getState();
     expect(extractPageText(result.doc!, 0)).not.toContain('True');
     expect(

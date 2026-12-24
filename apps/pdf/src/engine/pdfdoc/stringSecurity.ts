@@ -87,17 +87,21 @@ function stringBytes(value: Value | undefined): string {
 
 export const isText = (value: Value): boolean => value.kind === 'atom' && /^[(<]/.test(value.raw);
 
-/** An unencrypted text string: UTF-16 after its mark, else a character per byte. */
+const MARKS = { 'utf-16be': '\xfe\xff', 'utf-16le': '\xff\xfe', 'utf-8': '\xef\xbb\xbf' };
+/** PDFDocEncoding from 0x80 to 0xa0, where it is not Latin-1. */
+const PDF_DOC = '•†‡…—–ƒ⁄‹›−‰„“”‘’‚™ﬁﬂŁŒŠŸŽıłœšž\ufffd€';
+
+/** An unencrypted text string: Unicode after its mark, else PDFDocEncoding. */
 export function readText(value: Value): string {
   const bytes = stringBytes(value);
-  return bytes.startsWith('\xfe\xff')
-    ? new TextDecoder('utf-16be').decode(fromLatin1(bytes.slice(2)))
-    : bytes;
+  for (const [encoding, mark] of Object.entries(MARKS))
+    if (bytes.startsWith(mark)) return new TextDecoder(encoding).decode(fromLatin1(bytes));
+  return bytes.replace(/[\x80-\xa0]/g, (c) => PDF_DOC[c.charCodeAt(0) - 128]!);
 }
 
 /** What `readText` reads as `text`, in an unencrypted file. */
 export function textValue(text: string): Value {
-  const bytes = [...text].every((c) => c < '\u0100') ? text : utf16(text);
+  const bytes = /^[\0-\x7f\xa1-\xff]*$/.test(text) ? text : utf16(text);
   return { kind: 'atom', raw: `<${forge.util.bytesToHex(bytes)}>` };
 }
 

@@ -375,6 +375,7 @@ export const ms = {
   ribbonCategoryN: 'Kategori {n}',
   ribbonSeriesN: 'Siri {n}',
   ribbonChartAddCategory: '+ Kategori',
+  ribbonChartNotNumbers: 'Nilai yang bukan nombor: {count}',
   ribbonChartAddSeries: '+ Siri',
   ribbonLinkInsertTitle: 'Sisipkan Hiperpautan',
   ribbonLinkEditTitle: 'Edit Hiperpautan',

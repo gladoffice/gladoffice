@@ -25,6 +25,7 @@ export default {
   'Paste data': 'Dán dữ liệu',
   'No table on the clipboard': 'Không có bảng nào trong bộ nhớ tạm',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': 'Ô được để trống vì không chứa số: {count}',
   'Your page is empty': 'Trang của bạn đang trống',
   'Press T for text, R for a rectangle — or drop an image here':
     'Nhấn T để thêm văn bản, R để thêm hình chữ nhật — hoặc thả hình ảnh vào đây',
@@ -1553,6 +1554,15 @@ export default {
   Calligraphy: 'Thư pháp',
   Decorative: 'Trang trí',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'Văn bản này quá dài đối với mã QR',
+  'A chart holds at most 1,000 categories and 255 series':
+    'Một biểu đồ chứa tối đa 1.000 danh mục và 255 chuỗi dữ liệu',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'Đã đổi tỷ lệ các trang cho vừa trang chiếu từ 1 đến 56 inch',
+  'A PowerPoint chart holds at most 255 series':
+    'Một biểu đồ PowerPoint chứa tối đa 255 chuỗi dữ liệu',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'Giá trị bị bỏ qua hoặc đặt lại vì định dạng .glad không thể chứa: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Đã xuất. Chưa nhúng phông chữ, nên thiết bị khác có thể hiển thị phông chữ khác: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

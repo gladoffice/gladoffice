@@ -4,9 +4,8 @@
   import { untrack } from 'svelte'
   import { getMarkRange } from '@tiptap/core'
   import type { ChartDisplay, NewChart } from '@gladoffice/docx-engine'
-  import { htmlLang } from '@gladoffice/i18n'
+  import { readTypedNumber } from '@gladoffice/platform/typed-number'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
-  import { parseLocaleNumber } from '../renderer/locale-number'
   import {
     insertTableAt,
     supportsInsert,
@@ -93,11 +92,13 @@
   let chartKind = $state<NewChart['kind']>('bar')
   let title = $state(untrack(() => t('ribbonChartTitlePh')))
   let categories = $state(untrack(() => [1, 2, 3].map((n) => t('ribbonCategoryN', { n }))))
-  const chartValues = (values: string[]) => values.map((text) => ({ text, locale: htmlLang(lang) }))
+  // read as it is typed: a later Region reads the same text as another number
+  const typed = (text: string) => ({ text, value: readTypedNumber(text) })
+  let notNumbers = $state(0)
   let series = $state(
     untrack(() => [
-      { name: t('ribbonSeriesN', { n: 1 }), values: chartValues(['4', '6', '5']) },
-      { name: t('ribbonSeriesN', { n: 2 }), values: chartValues(['2', '5', '7']) },
+      { name: t('ribbonSeriesN', { n: 1 }), values: ['4', '6', '5'].map(typed) },
+      { name: t('ribbonSeriesN', { n: 2 }), values: ['2', '5', '7'].map(typed) },
     ]),
   )
   const dialogTitle = $derived(
@@ -248,13 +249,17 @@
       onClose()
     } else if (kind === 'link') applyLink()
     else if (kind === 'chart') {
+      notNumbers = series
+        .flatMap((s) => s.values)
+        .filter(({ text, value }) => text.trim() && value === null).length
+      if (notNumbers) return
       const spec: NewChart = {
         kind: chartKind,
         title: title.trim() || t('ribbonChartTitlePh'),
         categories: [...categories],
         series: series.map((s) => ({
           name: s.name,
-          values: s.values.map((value) => parseLocaleNumber(value.text, value.locale)),
+          values: s.values.map(({ value }) => value),
         })),
       }
       const display: ChartDisplay = {
@@ -402,12 +407,12 @@
                   aria-label={t('ribbonSeriesN', { n: index + 1 })}
                   bind:value={row.name}
                 /></th
-              >{#each row.values as value, column (column)}<td
+              >{#each row.values as cell, column (column)}<td
                   ><input
                     aria-label={`${row.name}: ${categories[column]}`}
                     inputmode="decimal"
-                    bind:value={value.text}
-                    oninput={() => (value.locale = htmlLang(lang))}
+                    value={cell.text}
+                    oninput={(event) => (row.values[column] = typed(event.currentTarget.value))}
                   /></td
                 >{/each}</tr
             >{/each}</tbody
@@ -418,17 +423,20 @@
       <button
         onclick={() => {
           categories.push(t('ribbonCategoryN', { n: categories.length + 1 }))
-          for (const row of series) row.values.push(...chartValues(['']))
+          for (const row of series) row.values.push(typed(''))
         }}>{t('ribbonChartAddCategory')}</button
       ><button
         disabled={chartKind === 'pie'}
         onclick={() =>
           series.push({
             name: t('ribbonSeriesN', { n: series.length + 1 }),
-            values: chartValues(categories.map(() => '')),
+            values: categories.map(() => typed('')),
           })}>{t('ribbonChartAddSeries')}</button
       >
     </div>
+    {#if notNumbers}<div class="modal-error" role="alert">
+        {t('ribbonChartNotNumbers', { count: notNumbers })}
+      </div>{/if}
   {/if}
   <div class="gladoffice-dialog-actions">
     {#if kind === 'link' && link}<button disabled={!writable} onclick={() => applyLink(true)}

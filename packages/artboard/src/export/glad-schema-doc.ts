@@ -11,6 +11,7 @@ import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
 import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
 import { EASING_IDS } from '../animation/easing'
+import { LIMITS } from './glad-limits'
 import { CAMERA_MOVES } from './glad-transitions'
 import { GLB_DATA_URL } from '../model3d/glb-url'
 import { EASING_MAX, STATE_EASING, STATE_RANGES } from '../utils/states'
@@ -359,7 +360,7 @@ export const FLY_THROUGH: Schema = {
 export const PAGE_VALUES: Record<string, Schema> = {
   background: fill,
   backgroundImage,
-  height: range(50, 50000),
+  height: range(50, LIMITS.pageHeight),
   name: str,
   notes: str,
   hidden: bool,
@@ -514,11 +515,10 @@ export const DOC_VALUES: Record<string, Schema> = {
     { minItems: 1 },
   ),
   sections: list(
-    obj({ id: str, name: { type: 'string', maxLength: 500 }, start: str, collapsed: bool }, [
-      'id',
-      'name',
-      'start',
-    ]),
+    obj(
+      { id: str, name: { type: 'string', maxLength: LIMITS.name }, start: str, collapsed: bool },
+      ['id', 'name', 'start'],
+    ),
     { minItems: 1 },
   ),
   site: obj(

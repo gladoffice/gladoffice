@@ -103,7 +103,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   on a cell selection of the batch document. AutoFit and Distribute use the text width of
   the table's section. Distribute Rows measures rendered rows and is not offered.
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
-  with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone.
+  with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
+  Azeri text (the run's `w:lang`, else the document's, in text boxes and headers too) keeps
+  its own i and ı.
 - `insert_break {blockIndex, kind, afterText?}`: Layout › Breaks (page, column, text
   wrapping) and Shift+Enter (line) at the spot `insert_footnote` also uses, with the
   Track Changes recorder on for tracked runs.

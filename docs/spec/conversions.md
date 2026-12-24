@@ -146,7 +146,9 @@ Code & Text (`apps/code`):
 - **Save writes UTF-8 by default**: a file read in a legacy encoding or in UTF-16 without
   a BOM saves as UTF-8 (no BOM) unless the user picks its original encoding under _Save
   with encoding_. UTF-8 and UTF-16 files with a BOM keep theirs. An unedited file whose
-  save encoding was not changed still goes back byte for byte.
+  save encoding was not changed still goes back byte for byte, and so does one whose edits were
+  all undone (the tab stays unsaved until that Save; shell.md, Save state); the next edited Save
+  is still in UTF-8.
 - When the chosen save encoding cannot hold a character, Save is refused and writes nothing
   (coordinator decision, 2026-12-07: a file is never rewritten in another encoding unasked):
   the save fails with "Not saved: some characters do not exist in {encoding}. Choose another
@@ -165,8 +167,8 @@ Code & Text (`apps/code`):
 that reading after a reload`).
 - **Line-ending picker**: LF or CRLF. The label shows what most of the file's line breaks
   are (CRLF when CRLF breaks are at least as many as bare LF ones; a file with neither is
-  LF); choosing the other converts every line ending, counts as an edit and is what Save
-  writes. A new file is LF. The editor splits lines on that one ending only (review
+  LF); choosing the other converts every line ending, counts as an edit (one undo step) and is
+  what Save writes. A new file is LF. The editor splits lines on that one ending only (review
   2026-12-17):
   - a mixed file opens with every line break shown as one; an unedited file still saves
     byte for byte, and the first edit writes the label's ending throughout;
@@ -209,6 +211,10 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `a lone CR survives an edit elsewhere`
 - `the outline goes to a heading's own line in a mixed file` (`apps/code/tests/chrome.test.ts`)
 - `an unedited file is saved byte for byte`
+- `a file whose edits were all undone is saved byte for byte`
+- `a Save after undoing every edit leaves the next edited Save in UTF-8`
+- `a line-ending change is one undo step`
+- `random edits of … undo and redo to the same text and bytes` (`apps/code/tests/undo-walk.test.ts`)
 - `a recovery copy keeps the chosen save encoding after a reload`
 - `text the chosen encoding cannot hold is in a UTF-8 recovery copy, which keeps the choice`
 - `a file's own charset parameter is not a save encoding the user chose`
@@ -597,7 +603,12 @@ exports as an HTML page`.
   `navigator.clipboard.read` (else `readText`); without permission it says to press
   Ctrl/⌘+V, whose paste event needs none. A grid smaller than two by two, or a clipboard
   with no table, leaves the data as it is and says "No table on the clipboard"; a single
-  value pasted into a field stays in that field.
+  value pasted into a field stays in that field. Numbers, typed ones too, are read as the
+  Region writes them (shell.md, Numbers in chart tables), a scatter chart's x values too;
+  cells with a text that is no number are left empty and counted in a message. A scatter
+  chart's row without an x keeps its values in the data sheet and is drawn nowhere: not on the
+  canvas, in the .pptx or in any other export; when no row has a readable x, the points stand
+  at 1 to n, as in Excel.
 
 As built (2026-11-12):
 
@@ -634,6 +645,7 @@ Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
 - `an HTML table and TSV text paste as a table element`
 - `text pasted inside a text box stays text`
 - `Paste data fills the chart grid from TSV and from an HTML table`
+- `Paste data reads the numbers as the Region writes them`
 
 E2E (`e2e/web/slides-conversions.spec.ts`, as built: `slides-convert.spec.ts` already holds
 the office converter's Slides tests): `a deck exports handouts as a Word file`, `a deck
@@ -1433,7 +1445,8 @@ and XML parse, EPUB layout, MOBI header, CSV rows, archive entries, the music fi
 `.gladmusic` with all its bars). Markdown and Word → EPUB embed a picture that is a file
 beside the source (as Markdown → Word does) by handing it to the EPUB writer as a `data:`
 URL; a picture that cannot be read (missing, remote, outside the allowed roots) is left out
-with its alt text and a `pictures_dropped` warning naming it. Word → HTML and EPUB keep a
+with its alt text and a `pictures_dropped` warning naming it, in the Word file too. A file
+is found by either Unicode form of its name (a folder copied from a Mac). Word → HTML and EPUB keep a
 picture that shares its paragraph with text (a picture and its caption, as LibreOffice and
 Word write them) in its place, with its Alt Text; Word → Markdown, which has no picture form,
 counts it in `skipped.images` and warns `images_dropped`, as for a picture of its own (td-cli,

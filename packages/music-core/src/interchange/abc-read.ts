@@ -4,6 +4,7 @@
  * bars of timed items, with every pitch resolved. `abc-import.ts` turns them into a score.
  * Written from the standard (abcnotation.com, standard v2.1); no other parser's code.
  */
+import { cutText } from '@gladoffice/platform/cut-text'
 import { ARTICULATIONS, DYNAMICS, ornamentNeeds, type NoteEvent, type TrackClef } from '../model'
 import {
   LETTERS,
@@ -505,7 +506,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
       const lower = word.toLowerCase()
       if (lower === 'pizz.' || lower === 'pizzicato') e.tech = 'pizz'
       else if (lower === 'arco') e.tech = 'arco'
-      else e.words = [...(e.words ?? []), word.slice(0, 120)].slice(0, 8)
+      else e.words = [...(e.words ?? []), cutText(word, 120)].slice(0, 8)
     }
   }
 

@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
+/** `text` cut to at most `max` UTF-16 units, never between the halves of a surrogate pair */
+export const cutText = (text: string, max: number): string =>
+  text.length > max ? text.slice(0, max).replace(/[\uD800-\uDBFF]$/, '') : text

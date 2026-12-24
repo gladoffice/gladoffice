@@ -15,6 +15,32 @@ const MARKDOWN =
 const documentXml = async (bytes: Uint8Array) =>
   (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
 
+describe('pictures in md → docx', () => {
+  it("finds a file named in a Mac's Unicode form and names every picture left out", async () => {
+    const dir = tempDir()
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    )
+    writeFileSync(join(dir, `${'Übersicht'.normalize('NFD')}.png`), png)
+    writeFileSync(join(dir, `${'Größe é'.normalize('NFC')}.png`), png)
+    const md = join(dir, 'a.md')
+    const [first, second] = ['Übersicht'.normalize('NFC'), encodeURI('Größe é'.normalize('NFD'))]
+    writeFileSync(md, `![a](${first}.png)\n\n![b](${second}.png)\n\n![c](gone.png)\n`)
+    const r = await run(['convert', md, '--to', 'docx', '--json'])
+    expect(r.json().warnings).toEqual([
+      expect.objectContaining({
+        code: 'pictures_dropped',
+        message: expect.stringMatching(/^1 picture.*gone\.png$/),
+      }),
+    ])
+    const zip = await JSZip.loadAsync(readFileSync(join(dir, 'a.docx')))
+    expect(
+      (await zip.file('word/document.xml')!.async('string')).match(/<w:drawing>/g),
+    ).toHaveLength(2)
+  })
+})
+
 describe('diagrams in md → docx', () => {
   it('CHROME_PATH comes first among the browsers looked for', () => {
     expect(browserCandidates({ CHROME_PATH: '/opt/chrome' }, 'linux')[0]).toBe('/opt/chrome')

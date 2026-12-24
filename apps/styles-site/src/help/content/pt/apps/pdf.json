@@ -131,7 +131,7 @@
     },
     {
       "q": "A remoção de informações sigilosas é segura?",
-      "a": "Sim. Ela remove o texto e as imagens sob a caixa preta do próprio arquivo, em vez de apenas cobri-los. Você pode conferir pesquisando as palavras removidas no PDF salvo."
+      "a": "Sim. Ela remove o texto e as imagens sob a caixa preta do próprio arquivo, em vez de apenas cobri-los. Você pode conferir pesquisando as palavras removidas no PDF salvo. Um vestígio pode permanecer: uma fonte dentro do PDF mantém o desenho de todas as letras com que veio, então quem examinar o arquivo pode ver quais letras o texto removido usava, mas não as palavras."
     },
     {
       "q": "A assinatura inserida com Assinar é uma assinatura digital?",

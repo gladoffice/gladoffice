@@ -11,6 +11,8 @@ import {
 } from '@/engine/pdfium/security';
 import { documentStore } from '@/app/stores/documentStore';
 import { printPages } from '@/app/document/print';
+import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { commitTyped } from '@/app/document/turns';
 import { uiStore } from '@/app/stores/uiStore';
 import { en } from '@/locales/en';
 import { initI18n } from '@/app/i18n.svelte';
@@ -168,6 +170,22 @@ describe('PDF print permission audit', () => {
     expect(await older).toBe(true);
     expect(print).toHaveBeenCalledOnce();
     expect(frames.at(-1)!.contentDocument!.images).toHaveLength(2);
+  });
+
+  it('two prints asked for while a typed text goes in print once, with the text', async () => {
+    await documentStore
+      .getState()
+      .openBytes({ name: 'two-pages.pdf', bytes: await makeFixture('two-pages') });
+    const typed = commitTyped(() =>
+      runDocumentOp('typed', (doc) => insertBlankPage(doc, 2, { width: 360, height: 500 }), {
+        typing: true,
+      }),
+    );
+    const prints = [printPages([2], 96), printPages([0], 96)];
+    expect(await Promise.all([typed, ...prints])).toEqual([true, true, false]);
+    expect(print).toHaveBeenCalledOnce();
+    expect(frames.at(-1)!.contentDocument!.querySelectorAll('[data-print-page]')).toHaveLength(1);
+    expect(drawn.at(-1)!.width).toBe(480);
   });
 
   it('closing a source cancels an image wait even when the image never loads', async () => {

@@ -11,7 +11,6 @@ import { basename } from 'node:path'
 import { unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
-import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { shownPages } from '@gladoffice/artboard/export/print'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { missingAlt, missingAltList } from '@gladoffice/artboard/export/html/missing-alt'
@@ -22,6 +21,7 @@ import { flagBool, flagString } from '../args'
 import { resolveOutput } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
+import { serializeDesign } from '../formats/design'
 import { missingFontWarning, type FontReport } from '../formats/design-fonts'
 import { designToHyperFrames, openDesign, openPresentation } from '../formats/design-render'
 import { headlessExport } from '../formats/headless-export'
@@ -260,11 +260,18 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
 interface PptxLosses {
   lost: { slide: number; kind: string }[]
   effects: string[]
+  scaled?: boolean
 }
 
 /** The PowerPoint export's notice as warnings, each loss named (pptx-mapping.md, Lossy on export). */
-export function pptxLossWarnings({ lost, effects }: PptxLosses) {
+export function pptxLossWarnings({ lost, effects, scaled }: PptxLosses) {
   const warnings = []
+  if (scaled)
+    warnings.push({
+      code: 'pages_scaled',
+      message: 'Pages scaled to fit slides of 1 to 56 inches',
+      suggestion: 'set a page size between 1 and 56 inches to keep the measurements',
+    })
   if (lost.length)
     warnings.push({
       code: 'elements_skipped',
@@ -440,7 +447,7 @@ async function projectFile({ input, ctx }: ExportCall): Promise<Produced> {
       suggestion: 'open the deck in the GladOffice app and save it as a project file there',
     })
   return {
-    bytes: await writeGlad(doc),
+    bytes: await serializeDesign(doc),
     detail: { format: 'glad', kind: doc.kind, pages: doc.pages.length },
   }
 }
@@ -593,6 +600,7 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'form_unsent',
   'cta_no_target',
   'option_ignored',
+  'pages_scaled',
   'pictures_not_converted',
   'fly_through_not_in_pptx',
   'svg_pages_zip',
