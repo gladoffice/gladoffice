@@ -106,10 +106,13 @@ export const renderToolEntry =
  * (`@gladoffice/platform/motion-level`, about 0.4 KB Brotli; motion.md, 1.5) joins them: the
  * shell marks the page with it at start and the artboard's player reads it, and every opening
  * but Audio's loads this chunk. In `local-pref`, in the `svelte` chunk, it put Audio's first
- * open over its budget (build 28: 811 ms of 810). It imports only `local-pref`.
+ * open over its budget (build 28: 811 ms of 810). It imports only `local-pref`. The failed
+ * part check (`@gladoffice/platform/stale-chunk`, about 0.2 KB) that the shell shares with the
+ * runner of the worker jobs (`off-thread`) joins them: left to Rollup it stayed in a shell
+ * chunk, two files and 7 KB more in Code's first open (1,636 ms, 1,600 before; 2026-12-24).
  */
 export const platformBasics =
-  /\/packages\/platform\/src\/(?:errors|browser-limit|text|motion-level)\.ts$/
+  /\/packages\/platform\/src\/(?:errors|browser-limit|text|motion-level|stale-chunk)\.ts$/
 
 /** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
 export function editorControlChunk(path: string): string | undefined {
