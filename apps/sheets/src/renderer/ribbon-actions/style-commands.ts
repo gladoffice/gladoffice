@@ -49,6 +49,7 @@ import {
 } from '../univer-state'
 import { autosumRange } from '../autosum-range'
 import type { RibbonCommandContext } from '../ribbon-actions'
+import { mergeRange } from '../workbook-ops'
 
 /// Resolves interned style references and merges row/col/sheet styles —
 /// raw getCellData().s can be a style-id string with no fields on it.
@@ -294,10 +295,8 @@ export function handleStyleCommand(
         try {
           if (argument === 'unmerge') {
             range.breakApart()
-          } else if (argument === 'across') {
-            range.mergeAcross()
           } else {
-            range.merge()
+            mergeRange(range, argument === 'across')
             if (argument === 'center') range.setHorizontalAlignment('center')
           }
         } finally {

@@ -14,6 +14,7 @@
   import { stringsFor } from './i18n'
   import { PACKS } from './packs'
   import type { OpenDialog, Pack, ToolContext } from './tools/context'
+  import { loadOnUse } from './editor/load-on-use'
   import { FIT_UP_TO } from './view'
   import { onCopy, onDragOver, onDrop, onPaste } from './editor/actions'
   import { docChanged, draw, recomposite } from './editor/canvas'
@@ -354,8 +355,7 @@
   })
 
   /** the command search's adapter (docs/spec/command-search.md), loaded on use */
-  export const search = async () =>
-    (await (await import('./editor/on-use')).commandSearch()).source(ed)
+  export const search = async () => (await (await loadOnUse()).commandSearch()).source(ed)
 
   /** runs a menu command by its id, as its menu row does (the tab's library button: libraryInsert) */
   export function command(id: string) {
@@ -572,7 +572,7 @@
        (docs/spec/image-editor.md, Budgets) -->
   {#if Popups}<Popups {ed} />{/if}
   {#if ed.shortcutsOpen}
-    {#await import('./editor/on-use').then((m) => m.shortcutsDialog()) then shortcuts}
+    {#await loadOnUse().then((m) => m.shortcutsDialog()) then shortcuts}
       <shortcuts.default
         rows={ed.keyRows}
         t={ed.t}

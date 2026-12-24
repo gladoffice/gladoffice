@@ -667,6 +667,10 @@ another shape is changed alone`, `both branches of a markup-compatibility block 
 them`, `a master shape is moved or deleted alone`; (`packages/cli/tests/slides-shared-ids.test.ts`)
   `slides read names each of the shapes that share an id, and apply changes the named one`,
   `a dry run and a refused batch write nothing`, `a layout's shapes too`, `the audit names the same shapes`.
+  `runTxn` itself refuses an id that several shapes have (a copy can also share its original's
+  creation id) and names each of them, so no op changes the first one unasked
+  (`packages/pptx-ops/tests/glad/repeated-ids.test.ts`: `an op on an id that several shapes have is
+refused, with the id of each`).
 - **Chart workbooks.** A chart of the file has a workbook, which PowerPoint's Edit Data opens;
   it may hold formulas, formats, other sheets and macros. One rule for Slides and Design, the
   CLI and MCP (`packages/pptx-engine/src/glad/chart-book.ts`), whenever a chart is written again:

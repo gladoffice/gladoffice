@@ -109,6 +109,15 @@ describe('office page modules', () => {
     expect(inputs.filter((p) => /docs[\\/]src[\\/]renderer[\\/]doc-bytes\.ts$/.test(p))).toEqual([])
   })
 
+  it('office pages leave out the image editor, the cut-out dialog and the library searches', () => {
+    // opened by a person's click or an agent's call, and the page has neither (office-page.mjs)
+    expect(
+      inputs.filter((p) => /[\\/](image-editor|cutout)[\\/]src[\\/](?!index\.ts$)/.test(p)),
+    ).toEqual([])
+    expect(inputs.filter((p) => /apps[\\/]svg[\\/]|picture-library/.test(p))).toEqual([])
+    expect([...files.keys()].filter((name) => /\.webp$|cutout|image-editor/.test(name))).toEqual([])
+  })
+
   it('office pages ship each metric-compatible face once, as WOFF2', () => {
     const names = [...files.keys()]
     expect(names.filter((name) => name.endsWith('.ttf'))).toEqual([])

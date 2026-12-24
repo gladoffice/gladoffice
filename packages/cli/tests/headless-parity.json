@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app), and whether the live connection (live_tab_execute) still offers it; appGaps = headless ops the in-app assistant lacks; notOffered = <coverage area>:<command id> (<prefix>* for a group) of a UI command an AI surface does not offer, with the reason. notRun = ops of the PowerPoint engine that every surface refuses, with the reason. Every list only shrinks: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 82,
+  "max": 79,
   "notRun": {
     "slides:setRedaction": "it only marks a picture as hidden from GenOffice's assistant; the picture stays in the file, so its name would promise a redaction. deleteElement removes a picture"
   },
@@ -118,10 +118,7 @@
     "convert:image:ico": "Beta: ICO output (IM9)",
     "convert:music:ogg": "Beta: Ogg Opus needs an Opus encoder in Node (M2)",
     "convert:audio:ogg": "Beta: Ogg Opus needs an Opus encoder in Node (M2)",
-    "convert:svg:jpeg": "Beta: SVG raster targets beyond PNG (SV5)",
     "convert:svg:avif": "Beta: SVG raster targets beyond PNG (SV5)",
-    "convert:svg:tiff": "Beta: SVG raster targets beyond PNG (SV5)",
-    "convert:svg:bmp": "Beta: SVG raster targets beyond PNG (SV5)",
     "convert:svg:ico": "Beta: SVG raster targets beyond PNG (SV5)",
     "convert:ebook:pdf": "Beta: e-book to PDF (V1)",
     "convert:ebook:docx": "Beta: e-book to Word (V1)",

@@ -35,7 +35,7 @@ function wrapInlineText(raw: string, marks: PmMark[]): string {
 }
 
 function inlineAtomToHtml(node: PmNode): string {
-  if (node.type === 'hardBreak') return '<br>'
+  if (node.type === 'hardBreak') return node.attrs?.softBreak ? ' ' : '<br>'
   if (node.type === 'docInlineMath') {
     // formulas round-trip as LaTeX (a file's read from its OMML); one without a LaTeX
     // form degrades to the flat token strip (structure lost if the model rewrites)

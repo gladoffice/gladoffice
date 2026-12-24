@@ -12,6 +12,7 @@ import {
 import {
   GuidedError,
   lookup,
+  opNames,
   type Op,
   type OpContext,
   type OpDef,
@@ -22,6 +23,7 @@ import {
 import { resolveChart } from '../ops/table-ops'
 import { chartPatch, chartTextFields } from './chart-fields'
 import './layout-ops'
+import { refuseRepeatedIds } from './repeated-ids'
 
 declare module '../ops/registry' {
   interface OpRecord {
@@ -258,3 +260,11 @@ function hasHeaderFooter(slide: Slide, index: number, settings: HeaderFooterOpti
     )
   })
 }
+
+for (const name of opNames())
+  extend(name, (theirs) => ({
+    validate(op, ctx) {
+      refuseRepeatedIds(op, ctx)
+      theirs.validate(op, ctx)
+    },
+  }))

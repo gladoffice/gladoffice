@@ -90,7 +90,8 @@ function runsFromInline(content: JSONContent[] | undefined): Run[] {
       continue
     }
     if (child.type !== 'text' || !child.text) continue
-    const run: Run = { text: child.text }
+    // a line end of the source is white space
+    const run: Run = { text: child.text.replace(/[ \t]*\n[ \t]*/g, ' ') }
     for (const mark of child.marks ?? []) {
       if (mark.type === 'bold') run.bold = true
       else if (mark.type === 'italic') run.italic = true

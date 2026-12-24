@@ -70,7 +70,12 @@ import {
 } from './block-attrs'
 import { MARKER_NATURAL_LINE_HEIGHT, substituteMarkerStyles } from './list-numbering'
 import { persistableImage, EMU_PER_PX, floatZIndex } from './pictures'
-import { BAND_SHIFT_CSS, PAGE_BAND_FLOAT_CSS, wrapSliverGuardCss } from './protected-box-spec'
+import {
+  BAND_SHIFT_CSS,
+  PAGE_BAND_FLOAT_CSS,
+  pictureX,
+  wrapSliverGuardCss,
+} from './protected-box-spec'
 
 /**
  * Undo and Redo with Ctrl+Shift+Z always a redo. When a keydown's key stays lowercase with Shift
@@ -381,14 +386,7 @@ export const DocInlineImage = Node.create({
     const wrap = node.attrs.wrap as string | null
     const relV = node.attrs.relV as string | null
     const pageRelV = relV === 'page' || relV === 'margin'
-    // how far right of the X base the paragraph's box starts: for a page-edge X the page's
-    // edge to the paragraph's column (a later text column's too), and the paragraph's indent,
-    // both read after layout by run-picture-plugin.ts; the left margin until then
-    // (docs-picture-tab-ui.md)
-    const page = node.attrs.relH === 'page'
-    const edge = 'var(--pic-page,var(--doc-margin-left,0px))'
-    const shift = `${page ? ` + ${edge}` : ''} + var(--pic-ind,0px)`
-    const fromBase = (x: number) => `calc(${px(x)}${page ? ` - ${edge}` : ''} - var(--pic-ind,0px))`
+    const { at: fromBase, shift } = pictureX(node.attrs.relH, 'var(--pic-ind,0px)')
     if (wrap === 'front' || wrap === 'behind') {
       // no-wrap / behind-text anchor: absolute overlay at the anchor offset from
       // the hosting paragraph's origin (styles.css positions that paragraph;
@@ -684,6 +682,8 @@ export const DocHardBreak = Node.create({
       colBreak: { default: false },
       // text wrapping break (w:br w:type="textWrapping" w:clear="all"): the next line starts below the floats
       wrapBreak: { default: false },
+      // a line end of a Markdown source: shown as one, a space to the agent and in Word
+      softBreak: { default: false },
     }
   },
   parseHTML() {
@@ -691,17 +691,17 @@ export const DocHardBreak = Node.create({
       { tag: 'br.doc-page-br', attrs: { pageBreak: true } },
       { tag: 'br.doc-col-br', attrs: { colBreak: true } },
       { tag: 'br.doc-wrap-br', attrs: { wrapBreak: true } },
+      {
+        tag: 'br.doc-soft-br',
+        // pasted into any other document it is the break it is shown as
+        getAttrs: () => !!this.editor?.state.doc.attrs.markdownId && { softBreak: true },
+      },
       { tag: 'br' },
     ]
   },
   renderHTML({ node }) {
-    return node.attrs.pageBreak
-      ? ['br', { class: 'doc-page-br' }]
-      : node.attrs.colBreak
-        ? ['br', { class: 'doc-col-br' }]
-        : node.attrs.wrapBreak
-          ? ['br', { class: 'doc-wrap-br' }]
-          : ['br']
+    const kind = ['page', 'col', 'wrap', 'soft'].find((name) => node.attrs[`${name}Break`])
+    return kind ? ['br', { class: `doc-${kind}-br` }] : ['br']
   },
   addKeyboardShortcuts() {
     return {

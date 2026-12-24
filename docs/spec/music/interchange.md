@@ -675,7 +675,9 @@ already has one`). Words "a tempo" and "Tempo I" / "Tempo primo" with no tempo c
   the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
   major), so parts that agree in sound raise no `conflicting key` (2026-12-11; pitches are
   stored sounding as before; `music MusicXML takes a transposing part’s written key as its
-concert key`). Nested repeats import as they are (score-model.md, Repeats; owner,
+concert key`), and its chord symbols move to concert pitch with its notes, spelled in that
+  key (`music MusicXML moves a transposing part’s chord symbols to concert pitch with its
+notes`). Nested repeats import as they are (score-model.md, Repeats; owner,
   2026-12-11; `music MusicXML imports nested repeats`). The shapes the model still
   cannot hold are reported: a second forward repeat on a bar that already starts one
   (`two forward repeats on one bar; one is lost`) and a second backward repeat on a bar
@@ -687,7 +689,12 @@ note`; 2026-12-11, `music MusicXML drops what the file cannot hold instead of fa
 schema`), and a tempo after a pickup bar's last note, past the pickup's end (`tempo change
 after the bar end`).
   Harmony rounds to whole beats of the local meter (reported).
+  A chord symbol's bass comes after its added and left-out degrees, `Cmaj7#11/G` (`music
+MusicXML writes a chord symbol’s bass after its added degrees`).
   Unsupported harmony details and other semantic elements are reported.
+  A metronome mark whose text says more than a number ("c. 72", "72-76") plays its first number,
+  reported; one without a number is reported as `unsupported metronome relation` (`music
+MusicXML reads the number of a tempo written with words`).
 - **Marks left open at the end** (2026-12-12; the classical bulk import held about 800
   OpenScore songs and quartet movements on them). A slur start that check finds without an
   end, after it paired cross-staff slurs (score-model.md, Slurs), is left out (`slur start
