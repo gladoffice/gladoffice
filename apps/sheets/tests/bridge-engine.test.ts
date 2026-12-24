@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Worker as NodeWorker } from 'node:worker_threads'
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
-import { strToU8, unzipSync, zipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { createPlatform } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { createSheetsBridge, workbookMetadata } from '../src/web/bridge'
@@ -130,6 +130,36 @@ async function editSaveReopen(bytes: Uint8Array, name: string) {
   await client.close(reopened.sessionId)
   return { names: Object.keys(unzipSync(saved)), a1: a1.cells.map((cell) => cell.value) }
 }
+
+it('a CSV text over 32,767 characters is cut and said once when it becomes an .xlsx', async () => {
+  const csv = `a,${'x'.repeat(40_000)}\n`
+  const bridge = await createSheetsBridge({
+    file: { id: 'c', name: 'c.csv', bytes: strToU8(csv), mimeType: 'text/csv', lastModified: 0 },
+    platform: createPlatform(),
+    lang: 'en',
+    onDirty: () => {},
+    onTitle: () => {},
+    exportFile: async () => false,
+  })
+  bridges.push(bridge)
+  const metadata = (await window.desktopApi.selectWorkbook())!
+  const saveAs = async (value: string) => {
+    const pending = bridge.save({ format: 'xlsx' })
+    const sheetId = metadata.sheets[0]!.id
+    await window.desktopApi.saveWorkbookEdits(
+      saveRequest(metadata.sessionId, [{ sheetId, row: 0, column: 0, writeValue: true, value }]),
+    )
+    window.desktopApi.reportCloseSaveResult(true)
+    const { bytes, notices } = await pending
+    const texts = strFromU8(unzipSync(bytes)['xl/sharedStrings.xml']!).match(/x{100,}/g)
+    return { lengths: texts?.map((text) => text.length), notices }
+  }
+  expect(await saveAs('one')).toEqual({
+    lengths: [32_767],
+    notices: [expect.stringContaining('32,767')],
+  })
+  expect(await saveAs('two')).toEqual({ lengths: [32_767], notices: undefined })
+})
 
 it('a workbook with mis-cased part names opens, saves an edit and reopens', async () => {
   const misCased = async (renames: Record<string, string>) => {

@@ -14,7 +14,7 @@ import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
-import type { TextOpened } from './engine-tasks'
+import type { Repaired, TextOpened } from './engine-tasks'
 import { importable, isGladsheet, MIME, type CsvSource, type Source } from './importable'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
@@ -240,8 +240,10 @@ export async function createSheetsBridge(
   let saveProgress = () => {}
   /** The uncopied bytes the last capture handed out, the key of `lastRepair`. */
   let capturedFrom: Uint8Array | undefined
-  /** The last capture's repair: undefined `changed` when the package needed none. */
-  let lastRepair: { from: Uint8Array; changed: Uint8Array | undefined } | undefined
+  /** The last capture's repair: null `changed` when the package needed none. */
+  let lastRepair: { from: Uint8Array; changed: Repaired | null } | undefined
+  /** A save has said that a cell's text was cut: every later one cuts it again. */
+  let saidCut = false
   /** the Info chosen in this session; null = the workbook's own (docs/spec/document-info.md) */
   let chosenInfo: DocInfo | null = null
   /** Sessions whose every save leaves formula values out: opened from a conversion, or on
@@ -871,19 +873,20 @@ export async function createSheetsBridge(
       })
       // the last step: what Excel would refuse or repair is fixed (architecture.md, Office
       // compatibility on save); the same bytes again take the last repair's result
-      const from = capturedFrom
-      let repaired: Uint8Array
-      if (from && lastRepair?.from === from)
-        repaired = lastRepair.changed?.slice() ?? captured.bytes
-      else {
+      const from = capturedFrom ?? captured.bytes
+      if (lastRepair?.from !== from)
         // in the engine worker, on the bytes it already holds (spreadsheet.md, Off the page)
-        const changed = await client.run<Uint8Array | null>('repair', [
-          client.hold(from ?? captured.bytes),
-          current.officeInput ? client.hold(current.officeInput) : null,
-        ])
-        repaired = changed ?? captured.bytes
-        lastRepair = from ? { from, changed: changed?.slice() } : undefined
-      }
+        lastRepair = {
+          from,
+          changed: await client.run<Repaired | null>('repair', [
+            client.hold(from),
+            current.officeInput ? client.hold(current.officeInput) : null,
+          ]),
+        }
+      const repair = lastRepair.changed
+      let repaired = repair?.bytes.slice() ?? captured.bytes
+      const sayCut = repair?.textCut && !options?.background && !saidCut
+      if (sayCut) saidCut = true
       // an .xlsx never holds a VBA project: Save As xlsx (or xls, ods through the converter)
       // from a workbook with macros drops them (docs/spec/gladsheet.md, Macros; Save as type
       // shows the macros notice)
@@ -900,7 +903,8 @@ export async function createSheetsBridge(
       // capture is refused with the reason and the previous recovery copy stays
       const { assertReopens } = await import('./reopen-check')
       assertReopens(repaired)
-      const file = { ...captured, bytes: repaired }
+      const notices = sayCut ? { notices: [t('appCellTextCut')] } : {}
+      const file = { ...captured, bytes: repaired, ...notices }
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
       if (target === 'gladsheet') {
         // a save by the person marks the check's review issues as reviewed; a recovery
