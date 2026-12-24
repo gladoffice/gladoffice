@@ -40,7 +40,8 @@ describe('chart text options', () => {
       defaultTextColor: '#16302B',
       fontFamily: 'Georgia',
     })!
-    expect(editChartElement(opened, 0, elementId, { defaultTextPt: 16, title: 'Sales' })).toBe(true)
+    expect(editChartElement(opened, 0, elementId, { defaultTextPt: 16 })).toBe(true)
+    expect(editChartElement(opened, 0, elementId, { title: 'Sales' })).toBe(true)
     const again = await openPptx(await savePptx(opened))
     const el = again.deck.slides[0]!.elements.at(-1)!
     if (el.type !== 'chart') throw new Error(el.type)

@@ -60,17 +60,21 @@ function frameXml(slide: Slide, el: SlideElement, groupId?: string): string {
   return (member && engine.groupMemberXml(member.grp, member.chain)) ?? el.anchor.originalXml
 }
 
+/** The text goes into the part and into the model, which the engine read before it was there */
 function writeChartText(
   { archive }: engine.OpenedPptx,
   slide: Slide,
   frame: string,
+  model: ChartModel,
   text: ChartText,
 ): void {
   const rid = /<c:chart\b[^>]*\br:id=["']([^"']+)/.exec(frame)?.[1]
   const rel = rid && archive.readRels(slide.path).get(rid)
   const path = rel && resolveTarget(slide.path, rel.target)
   const xml = path && archive.readText(path)
-  if (xml) archive.entries.set(path, Buffer.from(withChartText(xml, text), 'utf8'))
+  if (!xml) return
+  archive.entries.set(path, Buffer.from(withChartText(xml, text), 'utf8'))
+  for (const [key, value] of Object.entries(text)) if (value) Object.assign(model, { [key]: value })
 }
 
 export const buildChartSpaceXml = (opts: NewChartOptions): string =>
@@ -85,10 +89,7 @@ export function addChart(
   const el = added && elementById(added.slide.elements, added.elementId)
   if (el?.type !== 'chart') return added
   const text = { defaultTextPt, defaultTextColor, fontFamily }
-  writeChartText(opened, added!.slide, el.anchor.originalXml, text)
-  // the model is read before the text is written
-  for (const [key, value] of Object.entries(text))
-    if (value) Object.assign(el.chart, { [key]: value })
+  writeChartText(opened, added!.slide, el.anchor.originalXml, el.chart, text)
   return added
 }
 
@@ -109,6 +110,6 @@ export function editChartElement(
   if (!engine.editChartElement(opened, slideIndex, elementId, patch, groupId)) return false
   const frame = frameXml(slide!, el, groupId)
   putWorkbookBack(frame, !patch.categories && !patch.series && !patch.switchRowCol)
-  writeChartText(opened, slide!, frame, text)
+  writeChartText(opened, slide!, frame, el.chart, text)
   return true
 }

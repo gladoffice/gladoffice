@@ -78,15 +78,14 @@ describe('our additions to the ops', () => {
 
   it('setChart sets the text of a chart in a group, and a later edit keeps it', async () => {
     const deck = await openPptx(await createBlankPptx())
-    const ids = [1, 2].map(
-      () =>
-        addChart(deck, 0, {
-          kind: 'bar',
-          categories: ['A'],
-          series: [{ name: 'S', values: [1] }],
-          offset,
-        })!.elementId,
-    )
+    for (const _ of [1, 2])
+      addChart(deck, 0, {
+        kind: 'bar',
+        categories: ['A'],
+        series: [{ name: 'S', values: [1] }],
+        offset,
+      })
+    const ids = deck.deck.slides[0]!.elements.filter((e) => e.type === 'chart').map((e) => e.id)
     const group = groupElements(deck, 0, ids)!.groupId
     const edit = (patch: object) => {
       const el = (deck.deck.slides[0]!.elements.at(-1) as GroupElement).children[0]!.id

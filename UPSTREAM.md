@@ -18,9 +18,9 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 136           |
-| pptx-engine  | `6f20ab6380`    | 148           |
-| pptx-ops     | `6f20ab6380`    | 19            |
-| pptx-render  | `6f20ab6380`    | 24            |
+| pptx-engine  | `6f20ab6380`    | 151           |
+| pptx-ops     | `6f20ab6380`    | 21            |
+| pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `2490e20db8`    | open          |
 | docx-engine  | `2490e20db8`    | open          |
 
