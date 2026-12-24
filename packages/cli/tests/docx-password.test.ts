@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/docs-encrypted-files.md, CLI and MCP: an encrypted Office file opens with --password,
 // an edit keeps its encryption, and a missing or wrong password is refused.
-import { copyFileSync, readFileSync, readSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readdirSync, readFileSync, readSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -18,7 +18,7 @@ import { run, tempDir } from './helpers'
 
 vi.mock('node:fs', async (original) => {
   const fs = await original<typeof import('node:fs')>()
-  return { ...fs, readSync: vi.fn(fs.readSync) }
+  return { ...fs, readSync: vi.fn(fs.readSync), writeFileSync: vi.fn(fs.writeFileSync) }
 })
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -286,6 +286,34 @@ describe('encrypted workbooks and decks in the CLI', () => {
     await ok('convert', path, '--to', 'glad', '--out', join(dir, 'deck.glad'))
     expect((await run(['design', 'read', join(dir, 'deck.glad'), '--json'])).code).toBe(0)
   })
+
+  it.skipIf(!findBrowser())(
+    'render and convert --to pdf draw an encrypted xlsx and pptx, with no decrypted copy on disk',
+    async () => {
+      const dir = tempDir()
+      const temp = tempDir()
+      const files = [await workbook(dir), await deck(dir)]
+      const wrote = vi.mocked(writeFileSync)
+      wrote.mockClear()
+      vi.stubEnv('TMPDIR', temp)
+      try {
+        for (const file of files) {
+          const drawn = await ok('render', file, '--out', join(dir, 'pages'))
+          expect(drawn.detail.files.length).toBeGreaterThan(0)
+          await ok('convert', file, '--to', 'pdf', '--out', `${file}.pdf`)
+          expect(readFileSync(`${file}.pdf`).subarray(0, 5).toString()).toBe('%PDF-')
+        }
+      } finally {
+        vi.unstubAllEnvs()
+      }
+      const packages = wrote.mock.calls.filter(
+        ([, data]) => typeof data !== 'string' && Buffer.from(data as Uint8Array)[0] === 0x50,
+      )
+      expect(packages.map(([path]) => path)).toEqual([])
+      expect(readdirSync(temp)).toEqual([])
+    },
+    180_000,
+  )
 
   it('an encrypted xlsx or pptx without --password, with a wrong one or named as the other is refused', async () => {
     const dir = tempDir()

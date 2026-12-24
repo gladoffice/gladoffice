@@ -134,6 +134,7 @@ Acceptance criteria:
 - `sheet read, check and apply open an encrypted xlsx with --password and keep it encrypted`
 - `slides read, audit and apply open an encrypted pptx with --password and keep it encrypted`
 - `info and convert read an encrypted xlsx, xlsm and pptx with --password`
+- `render and convert --to pdf draw an encrypted xlsx and pptx, with no decrypted copy on disk`
 - `an encrypted xlsx or pptx without --password, with a wrong one or named as the other is refused`
 - `telling an encrypted docx from a ZIP reads only the first 8 bytes of a ZIP`
 - `decrypts an agile-encrypted docx made by msoffcrypto-tool`

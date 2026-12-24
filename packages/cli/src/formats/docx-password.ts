@@ -78,6 +78,3 @@ export const withInputPassword = <T>(
   const password = flagString(args, 'password')
   return withOfficePassword(resolveInput(args.positionals[0], ctx, 'any', password), password, run)
 }
-
-/** `info` names it so. */
-export { withOfficePassword as withDocxPassword }
