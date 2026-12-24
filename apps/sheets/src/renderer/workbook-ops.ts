@@ -27,6 +27,8 @@ import {
   tableRowsDelete,
   tableRowsInsert,
 } from '@gladoffice/sheets-core/table-edits'
+import { freeName } from '@gladoffice/sheets-core/free-name'
+import { pivotNames, refuseTakenName, tableAndDefinedNames } from './workbook-names'
 import {
   areasOverlap,
   buildPivotLayout,
@@ -50,13 +52,7 @@ import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
-import {
-  applyFormatPatchToRange,
-  attachVisualUndoToLastStep,
-  nextSessionPivotName,
-  nextSessionTableName,
-  topUndoElement,
-} from './univer-sync'
+import { applyFormatPatchToRange, attachVisualUndoToLastStep, topUndoElement } from './univer-sync'
 import { aiBulkUndoGate } from './univer-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
@@ -75,12 +71,9 @@ export function applyAiTableAdd(
   }
   const width = bounds.endColumn - bounds.startColumn + 1
   if (width > 1_000) throw new Error(t('appTableTooWide'))
-  const name = op.name ?? nextSessionTableName(state.editJournal)
-  if (
-    state.editJournal.tableAdds.some((table) => table.name.toLowerCase() === name.toLowerCase())
-  ) {
-    throw new Error(t('appTableNameUsed', { name }))
-  }
+  const names = tableAndDefinedNames(runtime, state)
+  const name = op.name ?? freeName('Table', names)
+  refuseTakenName(names, name, 'appTableNameUsed')
   for (const table of state.editJournal.tableAdds) {
     if (table.sheetId !== op.sheetId) continue
     const apart =
@@ -489,13 +482,9 @@ export function applyAiPivotAdd(
 
   // When editing an existing pivot, name is just a placeholder — the saver
   // keeps the original name from the file.
-  const name = relayout ? 'PivotEdit' : (op.name ?? nextSessionPivotName(state.editJournal))
-  if (
-    !relayout &&
-    state.editJournal.pivotAdds.some((pivot) => pivot.name.toLowerCase() === name.toLowerCase())
-  ) {
-    throw new Error(t('appPivotNameUsed', { name }))
-  }
+  const names = pivotNames(state)
+  const name = relayout ? 'PivotEdit' : (op.name ?? freeName('Pivot', names))
+  if (!relayout) refuseTakenName(names, name, 'appPivotNameUsed')
 
   if (relayout) {
     const old = relayout.oldBounds
@@ -900,10 +889,4 @@ export function mergeRange(range: UniverRange, across = false, notices?: string[
 }
 
 /** Excel-style default name for an inserted sheet: the lowest free SheetN. */
-export function nextSheetName(taken: readonly string[]): string {
-  const lower = new Set(taken.map((name) => name.toLowerCase()))
-  for (let n = 1; ; n += 1) {
-    const candidate = `Sheet${n}`
-    if (!lower.has(candidate.toLowerCase())) return candidate
-  }
-}
+export const nextSheetName = (taken: readonly string[]): string => freeName('Sheet', taken)

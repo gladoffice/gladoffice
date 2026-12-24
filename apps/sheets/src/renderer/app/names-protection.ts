@@ -4,6 +4,7 @@ import type { RefObject, Dispatch, SetStateAction } from 'react'
 import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { univerDefinedNames, workbookStructureLocked } from '../univer-sync'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
+import { refuseTakenDefinedName } from '../workbook-names'
 import { allowEditRanges, setAllowEditRanges } from '../protection-actions'
 import { journalSize } from '../edit-journal'
 import { t } from '../i18n/locale'
@@ -49,12 +50,14 @@ export function namesProtection(deps: NamesProtectionDeps) {
   function handleDefinedNameAction(action: DefinedNameAction): string | null {
     const runtime = univerRef.current
     const workbook = runtime?.univerAPI.getActiveWorkbook()
-    if (!workbook || !lazyWorkbookRef.current) {
+    const state = lazyWorkbookRef.current
+    if (!runtime || !workbook || !state) {
       return t('appNamesNeedFile')
     }
     if (action.kind !== 'remove' && !fitsFormula(action.ref)) return t('appFormulaTooLong')
     try {
       if (action.kind === 'add') {
+        refuseTakenDefinedName(runtime, state, action.name, action.sheetId ?? undefined)
         const wb = workbook as unknown as {
           newDefinedNameBuilder(): {
             load(param: Record<string, unknown>): { build(): unknown }
@@ -83,6 +86,8 @@ export function namesProtection(deps: NamesProtectionDeps) {
         if (action.kind === 'remove') {
           target.delete()
         } else {
+          if (action.name.toLowerCase() !== action.originalName.toLowerCase())
+            refuseTakenDefinedName(runtime, state, action.name, action.scopeSheetId ?? undefined)
           if (action.name !== action.originalName) target.setName(action.name)
           target.setRef(action.ref.replace(/^=/, ''))
         }

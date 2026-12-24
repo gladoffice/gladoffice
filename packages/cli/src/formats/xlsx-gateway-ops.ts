@@ -11,6 +11,7 @@ import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import { outlineLevelRuns } from '@gladoffice/sheets-core/outline-subtotal'
 import { dvRuleModel } from '@gladoffice/sheets-core/data-validation'
 import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
+import { freeName } from '@gladoffice/sheets-core/free-name'
 import {
   absRangeRef,
   seriesDataEdit,
@@ -176,10 +177,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const tabs: SheetTabOps = { moves: [], hidden: [], duplicates: [] }
   const warnings: string[] = []
   let names: DefinedNameEntry[] | null = null
-  const tableNames = new Set(file.tableNames)
-  const nextTableName = () => {
-    for (let n = 1; ; n++) if (!tableNames.has(`Table${n}`)) return `Table${n}`
-  }
+  const tableNames = new Set(file.tableNames.map((n) => n.toLowerCase()))
+  // Excel keeps tables and defined names in one list
+  const tableAndDefinedNames = () =>
+    new Set([...tableNames, ...(names ?? file.definedNames).map((n) => n.name.toLowerCase())])
 
   for (const op of ops) {
     const i = op.__index
@@ -439,6 +440,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         break
       }
       case 'addDefinedName': {
+        if (tableNames.has(op.name.toLowerCase()))
+          reject(i, op.op, `a table named "${op.name}" already exists`)
         names ??= [...file.definedNames]
         const existing = names.findIndex((n) => n.name === op.name && n.sheetIndex === undefined)
         const entry = { name: op.name, formula: op.ref.replace(/^=/, '') }
@@ -596,10 +599,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         }
         if (bounds.endRow === bounds.startRow)
           reject(i, op.op, 'the range needs at least one data row under the header')
-        const tableName = op.name ?? nextTableName()
-        if (tableNames.has(tableName))
-          reject(i, op.op, `a table named "${tableName}" already exists`)
-        tableNames.add(tableName)
+        const taken = tableAndDefinedNames()
+        const tableName = op.name ?? freeName('Table', taken)
+        if (taken.has(tableName.toLowerCase()))
+          reject(i, op.op, `a table or defined name "${tableName}" already exists`)
+        tableNames.add(tableName.toLowerCase())
         tables.push({
           sheetName: sheet,
           area: bounds,
@@ -751,23 +755,15 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           [...file.sheets.values()].flatMap((s) => s.pivots.map((p) => p.name.toLowerCase())),
         )
         for (const p of pivots) taken.add(p.name.toLowerCase())
-        let pivotName = op.name
-        if (pivotName === undefined) {
-          for (let n = 1; ; n++) {
-            if (!taken.has(`pivottable${n}`)) {
-              pivotName = `PivotTable${n}`
-              break
-            }
-          }
-        } else if (taken.has(pivotName.toLowerCase())) {
+        const pivotName = op.name ?? freeName('PivotTable', taken)
+        if (taken.has(pivotName.toLowerCase()))
           reject(i, op.op, `a pivot named "${pivotName}" already exists`)
-        }
         pivots.push({
           sheetName: targetName,
           sourceSheetName: sourceName,
           sourceArea: source,
           location,
-          name: pivotName!,
+          name: pivotName,
           ...layout!.definition,
         })
         const formats = new Map(layout!.numberFormats.map((f) => [f.columnOffset, f.format]))

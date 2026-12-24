@@ -178,7 +178,12 @@ export async function editWorkbook(
   const saved = async () => {
     let current = bytes
     let why = ''
-    const names = { sheets: [{ id: 'data', name: sheet.name }] } as WorkbookFile
+    const names = {
+      sheets: [
+        { id: 'data', name: sheet.name },
+        ...(next ? [{ id: 'total', name: next.name }] : []),
+      ],
+    } as WorkbookFile
     vi.stubGlobal('window', {
       desktopApi: {
         saveWorkbookEdits: async (raw: unknown) => {
