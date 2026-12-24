@@ -91,14 +91,15 @@ describe('buildStandaloneHtml', () => {
     expect(out).toMatch(/blockquote,pre\{margin:0;padding:0\}/)
   })
 
-  it('drops widgets and tracked deletions, unwraps comments and insertions', () => {
+  it('drops widgets and what the walk leaves out, unwraps comments and insertions', () => {
     const root = mount(
       '<p class="doc-p">Hello <span class="doc-comment">noted</span> ' +
         '<span class="doc-ins">added</span><span class="doc-del">gone</span>' +
         '<span class="ProseMirror-widget">⚑</span></p>' +
-        '<div class="page-gap">page 2</div>',
+        '<div class="ProseMirror-widget page-gap">page 2</div>',
     )
-    const out = buildStandaloneHtml(root, { title: 'T' })
+    const leftOut = new Map<Node, string[]>([[root.querySelector('.doc-del')!, []]])
+    const out = buildStandaloneHtml(root, { title: 'T', leftOut })
     expect(out).toContain('<p>Hello noted added</p>')
     expect(out).not.toContain('gone')
     expect(out).not.toContain('⚑')
@@ -106,18 +107,12 @@ describe('buildStandaloneHtml', () => {
     expect(out).not.toMatch(/class="doc-/)
   })
 
-  it('drops rows, cells and blocks deleted with Track Changes, index marks and field codes', () => {
+  it('Toggle Field Codes exports the result, not the code', () => {
     const root = mount(
-      '<p class="doc-block-del">BLOCK</p><p>Kept' +
-        '<span class="doc-xe-mark" title="TERM"></span>' +
-        '<span class="doc-field-result-hidden">result</span></p>' +
-        '<table><tbody><tr class="row-rev-del"><td>ROW</td></tr>' +
-        '<tr><td>cell</td><td class="cell-rev-del">CELL</td></tr></tbody></table>',
+      '<p>Kept<span class="ProseMirror-widget doc-field-code">CODE</span>' +
+        '<span class="doc-field-result-hidden" style="display:none">result</span></p>',
     )
-    const out = buildStandaloneHtml(root, { title: 'T' })
-    expect(out).toContain('<p>Keptresult</p>')
-    expect(out).toContain('cell</td></tr>')
-    expect(out).not.toMatch(/BLOCK|TERM|ROW|CELL/)
+    expect(buildStandaloneHtml(root, { title: 'T' })).toContain('<p>Keptresult</p>')
   })
 
   it('a table of contents line keeps its text with a drawn leader, and no editor hint or author', () => {
@@ -132,8 +127,8 @@ describe('buildStandaloneHtml', () => {
     expect(buildBookHtml(root, {})).toMatch(/Intro<\/span> <span[^>]*>3</)
   })
 
-  it('the Original view exports the same document: insertions in, deletions out', () => {
-    const root = mount('<p>A <span class="doc-ins">new</span><span class="doc-del">old</span></p>')
+  it('the Original view exports the insertions it hides', () => {
+    const root = mount('<p>A <span class="doc-ins">new</span></p>')
     root.classList.add('rev-display-original')
     const style = document.head.appendChild(document.createElement('style'))
     style.textContent = '.rev-display-original .doc-ins{display:none}'
@@ -144,30 +139,24 @@ describe('buildStandaloneHtml', () => {
   const note = (id: string, text: string, kind: 'footnote' | 'endnote' = 'footnote') => ({
     kind,
     id,
-    label: '7',
+    label: kind === 'endnote' ? 'vii' : '7',
     text,
   })
   const mark = (kind: string, id: string, shown: string) =>
     `<sup class="doc-note-ref" data-note-ref="${id}" data-note-kind="${kind}">${shown}</sup>`
 
-  it('lists the notes after the text, linked with their marks; a deleted mark takes its note along', () => {
+  it('lists the notes after the text, linked with their marks, which have the numbers of the list', () => {
     const root = mount(
-      `<p>One${mark('footnote', '1', '*')}<span class="doc-del">${mark('footnote', '2', '1')}</span>` +
+      `<p>One${mark('footnote', '1', '*')}` +
         ` two${mark('endnote', '1', 'i')} again${mark('footnote', '1', '*')} lost${mark('footnote', '9', '3')}</p>`,
     )
-    const notes = [
-      // the page has no mark of note 4
-      note('4', 'UNMARKED'),
-      note('1', 'First\n<second>'),
-      note('2', 'DELETEDNOTE'),
-      note('1', 'The end', 'endnote'),
-    ]
+    const notes = [note('1', 'First\n<second>'), note('1', 'The end', 'endnote')]
     const page = new DOMParser().parseFromString(
       buildStandaloneHtml(root, { title: 'T', notes }),
       'text/html',
     )
     const items = [...page.querySelectorAll('.doc > ol.notes > li')]
-    expect(items.map((li) => li.textContent)).toEqual(['*. First<second>', 'i. The end'])
+    expect(items.map((li) => li.textContent)).toEqual(['7. First<second>', 'vii. The end'])
     for (const item of items) {
       const back = item.querySelector('a')!.getAttribute('href')!.slice(1)
       expect(page.querySelectorAll(`[id="${back}"]`)).toHaveLength(1)
@@ -176,7 +165,7 @@ describe('buildStandaloneHtml', () => {
       )
     }
     // a mark whose note the document does not have stays a plain number
-    expect(page.querySelector('.doc > p')!.textContent).toBe('One* twoi again* lost3')
+    expect(page.querySelector('.doc > p')!.textContent).toBe('One7 twovii again7 lost3')
     expect(page.querySelectorAll('.doc > p a')).toHaveLength(3)
   })
 
@@ -205,7 +194,7 @@ describe('buildStandaloneHtml', () => {
     const out = buildStandaloneHtml(root, { title: 'T', notes, targets })
     expect(out).toMatch(/<span id="_Ref2"><\/span><table/)
     const page = new DOMParser().parseFromString(out, 'text/html')
-    expect(page.querySelector('.doc a')!.textContent).toBe('linked1 tail')
+    expect(page.querySelector('.doc a')!.textContent).toBe('linked7 tail')
     for (const name of ['ref-footnote-1', 'here', 'there', '_Toc1', '_Ref2'])
       expect(page.querySelectorAll(`[id="${name}"]`)).toHaveLength(1)
     expect(page.getElementById('here')!.parentElement!.textContent).toBe('Target')

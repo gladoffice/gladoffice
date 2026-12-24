@@ -3,7 +3,7 @@
 // `convert x.docx --to txt` (docs/spec/conversions.md, CLI matrix).
 import type { JSONContent } from '@tiptap/core'
 import { displayMathAlign } from '@gladoffice/docx-engine'
-import { exportContent, notesText, type DocumentNotes } from './export-content'
+import { exportContent, type DocumentNotes } from './export-content'
 import { equationsOf, formulaLatex, inlineMathLatex } from './editor/equation'
 
 // the paragraph attributes a reader sees; the others are bookkeeping for the save (block-attrs.ts)
@@ -50,6 +50,7 @@ export function documentPlainText(
       return latex ? `${mark}${latex}${mark}` : String(node.attrs?.text ?? '')
     }
     if (node.type === 'docRuby') return String(node.attrs?.base ?? '')
+    if (node.type === 'docNoteRef') return `[${node.attrs!.label}]`
     return inline(node)
   }
   const inline = (node: JSONContent) => (node.content ?? []).map(text).join('')
@@ -74,5 +75,6 @@ export function documentPlainText(
     }
     return [inline(block)]
   })
-  return { text: notesText(lines.join('\n') + '\n', listed), formatted, hidden }
+  if (listed.length) lines.push('', ...listed.map((note) => `[${note.label}] ${note.text}`))
+  return { text: lines.join('\n') + '\n', formatted, hidden }
 }

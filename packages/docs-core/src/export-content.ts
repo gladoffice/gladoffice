@@ -21,8 +21,18 @@ import { formatNoteNumber, type NoteKind } from './note-format'
 /** The document's notes, whose text stands outside its content. */
 export type DocumentNotes = Partial<Record<NoteKind, Pick<NoteInfo, 'id' | 'text' | 'leftOut'>[]>>
 
-/** A note an export lists; `label` is what its marks show. */
-export type ExportNote = { kind: NoteKind; id: string; label: string; text: string }
+/**
+ * A note an export lists; `label` is what its marks show. File > Export shows the page's instead:
+ * `num`, the number its first mark has there, or its own `mark`.
+ */
+export interface ExportNote {
+  kind: NoteKind
+  id: string
+  label: string
+  text: string
+  num?: number
+  mark?: string
+}
 
 /** Text or a note mark that Word hides (w:vanish, its style's included). */
 const isHidden = ({ attrs, marks }: JSONContent): boolean =>
@@ -63,7 +73,9 @@ function keptLines({ attrs = {} }: JSONContent): JSONContent[][][] {
   const split = leftOutSplitter(attrs.leftOut)
   const marks: JSONContent[] = []
   const text = (field?.left === undefined || drawn ? [attrs.previewText] : typed)
-    .flatMap((each) => (each ? [...split(String(each)), { text: ' ' }] : []))
+    .flatMap((each, i) =>
+      each == null ? [] : [...split(String(each), each !== field?.num || i > 0), { text: ' ' }],
+    )
     .map((part) => {
       if (part.before === undefined) return part.text
       return part.note ? (marks.push({ type: 'docNoteRef', attrs: part.note }), '\uFDD3') : ''
@@ -85,17 +97,23 @@ function keptLines({ attrs = {} }: JSONContent): JSONContent[][][] {
 /**
  * The document as an export writes it, whatever the format: without tracked deletions and hidden
  * text, blocks the editor keeps whole as paragraphs (`attrs.kept`; pictures and equations stay
- * as they are), and with `notes` each note mark as text the format's own function below
- * replaces. `blocks`, the file's, have the bookmarks of tables and kept blocks; a block with
- * bookmarks that links lead to has their names as `attrs.targets`. `hidden`: hidden text was
- * left out.
+ * as they are), and with `notes` each note mark with its `label`. `blocks`,
+ * the file's, have the bookmarks of tables and kept blocks; a block with bookmarks that links lead
+ * to has their names as `attrs.targets`. `written` has the nodes left out or written otherwise,
+ * with what was written. `hidden`: hidden text was left out.
  */
 export function exportContent(document: JSONContent, notes?: DocumentNotes, blocks: Block[] = []) {
   let hidden = false
+  const written = new Map<JSONContent, JSONContent[]>()
   const links = new Set<unknown>()
-  const labels: Record<NoteKind, Map<string, string>> = { footnote: new Map(), endnote: new Map() }
+  const cited = { footnote: new Map<string, ExportNote>(), endnote: new Map<string, ExportNote>() }
 
   const visit = (node: JSONContent): JSONContent[] => {
+    const out = write(node)
+    if (out.length !== 1 || out[0]!.type !== node.type) written.set(node, out)
+    return out
+  }
+  const write = (node: JSONContent): JSONContent[] => {
     if (isDeleted(node)) return []
     if (isHidden(node)) {
       hidden = true
@@ -104,12 +122,16 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
     for (const mark of node.marks ?? []) if (mark.type === 'link') links.add(mark.attrs?.href)
     if (node.type === 'docNoteRef' && notes) {
       const kind: NoteKind = node.attrs?.kind === 'endnote' ? 'endnote' : 'footnote'
-      const id = String(node.attrs?.id)
-      // as Word numbers them by default
-      const format = kind === 'endnote' ? 'lowerRoman' : undefined
-      if (!labels[kind].has(id))
-        labels[kind].set(id, formatNoteNumber(format, labels[kind].size + 1))
-      return [noteMarker(labels[kind].get(id)!)]
+      const { mark, num, label: own } = node.attrs!
+      const id = String(node.attrs!.id)
+      if (!cited[kind].has(id)) {
+        // as Word numbers them by default
+        const format = kind === 'endnote' ? 'lowerRoman' : undefined
+        const label = formatNoteNumber(format, cited[kind].size + 1)
+        const shown = mark == null ? { num } : { mark: own }
+        cited[kind].set(id, { kind, id, label, text: '', ...shown })
+      }
+      return [{ type: 'docNoteRef', attrs: { kind, id, label: cited[kind].get(id)!.label } }]
     }
     if (node.type === 'docNestedTable')
       return (tableModelToPmNode(node.attrs?.model as TableModel) as JSONContent)
@@ -134,21 +156,21 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
   const content = (document.content ?? []).flatMap((node) =>
     // a paragraph deleted as a whole leaves no empty one behind
     TEXT_BLOCKS.has(node.type!) && node.content?.length && node.content.every(isDeleted)
-      ? []
+      ? (written.set(node, []), [])
       : visit(node),
   )
   if (links.size) setTargets(content, links, blocks)
   const listed = (['footnote', 'endnote'] as const).flatMap((kind) =>
-    [...labels[kind]].flatMap(([id, label]): ExportNote[] => {
-      const note = notes![kind]?.find((each) => each.id === id)
+    [...cited[kind].values()].flatMap((mark): ExportNote[] => {
+      const note = notes![kind]?.find((each) => each.id === mark.id)
       if (!note) return []
       hidden ||= hasHidden(note.leftOut)
       const shown = leftOutSplitter(note.leftOut)(note.text)
       const text = shown.map((part) => (part.before === undefined ? part.text : '')).join('')
-      return [{ kind, id, label, text: text.trim() }]
+      return [{ ...mark, text: text.trim() }]
     }),
   )
-  return { document: { ...document, content }, notes: listed, hidden }
+  return { document: { ...document, content }, notes: listed, hidden, written }
 }
 
 const TEXT_BLOCKS = new Set(['docParagraph', 'docHeading', 'docListItem'])
@@ -182,28 +204,8 @@ function setTargets(content: JSONContent[], links: Set<unknown>, blocks: Block[]
   }
 }
 
-/**
- * A note mark until its format writes it: a link, which no address before it takes for its own;
- * code and table cells have its text alone. Text outside Latin-1 would make the Markdown reader
- * four times slower.
- */
-const noteMarker = (label: string): JSONContent => ({
-  type: 'text',
-  text: `·GLADNOTE${label}Z·`,
-  marks: [{ type: 'link', attrs: { href: `#gladnote-${label}` } }],
-})
-const NOTE_MARKER =
-  /(?:\[|<a [^>]*href="#gladnote-[^>]*>)·GLADNOTE([a-z\d]+)Z·(?:\]\(#gladnote-\w+\)|<\/a>)|·GLADNOTE([a-z\d]+)Z·/g
-
-/** The notes of a plain text: `[1]`, and the list after the text. */
-export function notesText(text: string, notes: ExportNote[]): string {
-  const list = notes.map((note) => `[${note.label}] ${note.text}\n`)
-  return text.replace(NOTE_MARKER, '[$1$2]') + (list.length ? '\n' : '') + list.join('')
-}
-
-/** The notes as GFM footnotes ([^1]). */
-export function notesMarkdown(markdown: string, notes: ExportNote[]): string {
-  const body = markdown.replace(NOTE_MARKER, '[^$1$2]')
+/** The Markdown with its notes as GFM footnotes ([^1]). */
+export function notesMarkdown(body: string, notes: ExportNote[]): string {
   if (notes.length === 0) return body
   // a note is plain text; a _ inside a word (an address) is no emphasis
   const plain = (text: string) =>
@@ -212,12 +214,11 @@ export function notesMarkdown(markdown: string, notes: ExportNote[]): string {
   return `${body.trimEnd()}\n\n${defs.join('\n')}\n`
 }
 
-/** The notes of an HTML page or fragment, linked both ways with their marks. */
+/** The notes of an HTML page or fragment, linked both ways with their marks (`noteRef`). */
 export function notesInHtml(html: string, notes: ExportNote[]): string {
   const waiting = new Set(notes.map((note) => note.label))
   const listed = new Set(waiting)
-  const body = html.replace(NOTE_MARKER, (_marker, linked?: string, bare?: string) => {
-    const label = (linked ?? bare)!
+  const body = html.replace(/<sup data-note="(\w+)"><\/sup>/g, (_mark, label: string) => {
     const id = waiting.delete(label) ? ` id="ref-${label}"` : ''
     return `<sup${id}>${listed.has(label) ? `<a href="#note-${label}">${label}</a>` : label}</sup>`
   })

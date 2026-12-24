@@ -4305,7 +4305,11 @@ function extractRuns(
           text = plainText(mark) || (mark && '*')
         }
         const rPr = findChild(node, 'w:rPr')
-        const hidden = (rPr && onOffOf(rPr, 'w:vanish')) ?? paraVanish
+        const style = attrsOf(findChild(rPr ?? {}, 'w:rStyle') ?? {})['w:val']
+        const hidden =
+          (rPr && onOffOf(rPr, 'w:vanish')) ??
+          (style ? ctx.styles?.get(style)?.display?.vanish : undefined) ??
+          paraVanish
         const noteRef = {
           kind,
           id,

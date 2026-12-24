@@ -2,11 +2,21 @@
 // What Docs' HTML and EPUB exports leave out and append (docs/spec/docs-export-lifecycle.md,
 // What an export leaves out): tracked deletions, hidden text, headers and the notes at a page's
 // foot stay out, and the notes follow the text, linked with their marks.
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+
+/** File > Export > `format`, as its bytes */
+async function exported(page: Page, frame: Locator, format: string): Promise<Buffer> {
+  const next = page.waitForEvent('download', { timeout: 60_000 })
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: 'Export', exact: true }).click()
+  await frame.getByRole('menuitem', { name: format, exact: true }).click()
+  return readFile((await (await next).path())!)
+}
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const occurrences = (text: string, part: string) => text.split(part).length - 1
@@ -61,11 +71,7 @@ for (const format of ['HTML (single file)', 'EPUB (.epub)'])
     await dropFile(page, 'Reviewed.docx', await reviewed(), DOCX)
     const frame = await editor(page, 'docs')
     await expect(frame.locator('.editor-scroll .tiptap')).toContainText('Notes and Sources')
-    const next = page.waitForEvent('download', { timeout: 60_000 })
-    await frame.locator('.gladoffice-file-menu-trigger').click()
-    await frame.getByRole('menuitem', { name: 'Export', exact: true }).click()
-    await frame.getByRole('menuitem', { name: format, exact: true }).click()
-    const bytes = await readFile((await (await next).path())!)
+    const bytes = await exported(page, frame, format)
     const text = format.startsWith('HTML')
       ? bytes.toString('utf8')
       : Object.entries(unzipSync(bytes))
@@ -87,3 +93,26 @@ for (const format of ['HTML (single file)', 'EPUB (.epub)'])
     expect(occurrences(text, 'id="_Ref77"')).toBe(1)
     expect(text).toMatch(/href="[^"]*#_Ref77"/)
   })
+
+test('Docs Export HTML from Outline view has all the text, floating pictures and their paragraphs too', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const bytes = await readFile(resolve(repoRoot, 'fixtures/docs/07-images-floating.docx'))
+  await dropFile(page, 'Floating.docx', bytes, DOCX)
+  const frame = await editor(page, 'docs')
+  await expect(frame.locator('.editor-scroll .tiptap')).toContainText('Floating Pictures')
+  await openRibbonTab(frame, 'view')
+  await frame.locator('.ribbon-body').getByRole('button', { name: 'Outline', exact: true }).click()
+  await expect(frame.locator('.doc-zoom')).toHaveClass(/view-outline/)
+  const html = (await exported(page, frame, 'HTML (single file)')).toString('utf8')
+  for (const words of [
+    'Safety performance improved across the network',
+    'Capital requests for these projects total',
+    'Training hours per employee rose to twenty-six',
+  ])
+    expect(occurrences(html, words), words).toBe(1)
+  expect(occurrences(html, '<img ')).toBe(6)
+  expect(html).not.toMatch(/display:none|visibility:hidden/)
+})

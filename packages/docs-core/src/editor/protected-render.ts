@@ -89,7 +89,7 @@ export function renderFieldSpec(field: FieldDisplay, leftOut?: unknown): DomSpec
     const numAttrs: Record<string, string> = { class: 'doc-toc-num', contenteditable: 'false' }
     if (field.indentLeftTwips != null)
       (field.num ? numAttrs : titleAttrs).style = `padding-left:${field.indentLeftTwips / 20}pt`
-    const num: DomSpec[] = field.num ? [['span', numAttrs, ...text(field.num)]] : []
+    const num: DomSpec[] = field.num ? [['span', numAttrs, ...text(field.num, false)]] : []
     return [
       'div',
       attrs,

@@ -182,15 +182,22 @@ export async function encodeDocsAs(
   }
   const document = input.document!()
   if (target === 'txt') return plainText(document, input.notes?.())
-  const { markdown, diagnostics, notes } = await lossyMarkdown(document, {
+  const exported = await lossyMarkdown(document, {
     styles: input.styles?.(),
     notes: input.notes?.() ?? {},
   })
+  const { diagnostics, notes } = exported
   let text: string
-  if (target === 'md') text = notesMarkdown(markdown, notes!)
+  if (target === 'md') text = notesMarkdown(exported.markdown, notes!)
   else {
-    const { markdownToHtml } = await import('@gladoffice/markdown-docx')
-    text = notesInHtml(await markdownToHtml(markdown, input.title), notes!)
+    const [{ markdownToHtml }, { stripPicturesIn }] = await Promise.all([
+      import('@gladoffice/markdown-docx'),
+      import('@gladoffice/ooxml-repair/picture'),
+    ])
+    text = notesInHtml(
+      stripPicturesIn(await markdownToHtml(exported.document!, input.title)),
+      notes!,
+    )
   }
   return { bytes: new TextEncoder().encode(text), diagnostics }
 }

@@ -156,11 +156,19 @@ it('a note marked in a caption or a text box is listed, where its mark stands', 
     '[1] Note 1',
     '[2] Note 2',
   ])
+  const listed = await open(contentsLine(run('Old') + mark(2)))
+  Object.assign(listed.node.attrs!.fieldDisplay as FieldDisplay, { num: '4' })
+  retype(listed.node, 'Old', 'New')
+  expect(keptLines(listed.node, notes)).toEqual(['4 New[1] 3', '[1] Note 2'])
+  expect(drawn(listed.doc).querySelector('.doc-toc-title [data-note-ref="2"]')).not.toBeNull()
   const marks = [...drawn(cap.doc).querySelectorAll('[data-note-ref]')]
   expect(marks.map((el) => [el.getAttribute('data-note-ref'), el.textContent])).toEqual([
     ['1', ''],
     ['2', ''],
   ])
+
+  const styled = await open(run('Plain') + mark(1, '<w:rStyle w:val="Secret"/>') + mark(2))
+  expect(keptLines(styled.node, notes)).toEqual(['Plain[1]', '[1] Note 2'])
 
   const boxed = await open(run('Beside') + box(run('Boxed') + mark(2) + mark(3, '<w:vanish/>')))
   expect(keptLines(boxed.node, notes)).toEqual(['Boxed[1]', 'Beside', '[1] Note 2'])

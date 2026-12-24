@@ -28,11 +28,17 @@ writes what the walk gives:
 
 - Save As › Markdown, Web Page and Plain text, and the CLI's `convert` from Word to Markdown,
   HTML, EPUB and text, write the walk's content, in which a block the editor keeps whole is
-  ordinary paragraphs and each note mark a marker its format replaces.
+  ordinary paragraphs and each note mark has its label. The shared Markdown schema has a node for
+  a note mark (`noteRef`), written `[^1]`; reading Markdown never makes one.
 - File › Export › HTML and EPUB keep the page's look, so they are written from the page
   (`apps/docs/src/renderer/html-export.ts`: `buildStandaloneHtml`, and `buildBookHtml` for the
-  book, whose sizes are relative and whose face, line height and widths are the reader's). The page
-  marks what is not visible from the same model; the notes and the bookmarks come from the walk.
+  book, whose sizes are relative and whose face, line height and widths are the reader's). The
+  page gives the look, never the choice of words: `leftOutOfPage` (`page-words.ts`) finds the
+  page's nodes of what the walk left out, by their place in the document. No class or style of
+  the page takes text away, so a view that hides text (Outline, field codes) exports it all.
+  A block the editor keeps whole is drawn with labels, handles and deleted text among its words;
+  of its text only the pieces that make up the walk's words for it are written; a
+  drawing that does not have them (1 of 952 blocks in the Word corpus) gives way to them.
 
 What the walk leaves out and keeps:
 
@@ -45,10 +51,11 @@ What the walk leaves out and keeps:
   follow the same rule, but only in the export: their text in the editor keeps its hidden and
   moved-away pieces, as a save writes it back over the same runs. The parser lists those
   pieces (`leftOut`), and `leftOutSplitter` finds them in the text, edited or not. The editor
-  draws them as `doc-left-out`, moved and deleted ones struck through, which HTML and EPUB
-  skip; the walk reads what the editor shows, so an edited or inserted caption is written as it
+  draws them as `doc-left-out`, moved and deleted ones struck through; the walk reads what the
+  editor shows, so an edited or inserted caption is written as it
   stands. A note's text (`NoteInfo.leftOut`) works the same way. The list also has the place of
-  each note mark in a caption, which the editor draws without its number.
+  each note mark in a caption, which the editor draws without its number; a mark whose words were
+  edited stays with the text, a contents line's title.
 - **A table cell** gives all its paragraphs, a nested table's rows and its text boxes among them.
 - **Notes** follow the text as one list, footnotes before endnotes, each in the order of its
   marks and linked both ways; a note cited twice has one `id` to come back to, at its first
@@ -56,9 +63,10 @@ What the walk leaves out and keeps:
   out with it. A mark counts wherever it stands: in a table cell, a caption, a text box, a code
   paragraph, or a field's result such as a citation, which it then follows. A mark inside a link
   has no link of its own. A note is plain text with its line breaks. HTML and EPUB from the page
-  keep the numbers the page shows; the others number the notes anew (1, 2, 3 and i, ii, iii):
+  keep the numbers the page shows, custom marks included; once a note was added or removed they
+  count all marks from 1, those in captions and text boxes too. The others number the notes anew (1, 2, 3 and i, ii, iii):
   plain text writes `[1]` and Markdown `[^1]`, in code as well.
-- A page reference has the number the layout computed. In HTML and EPUB a block has the names of
+- In HTML and EPUB from the page, a page reference has the number the layout computed. In HTML and EPUB a block has the names of
   its bookmarks as `id`s, so links to them work; Word's internal bookmarks (`_Toc`, `_Ref`) and
   those in tables and kept blocks only where a link leads to them. Save As › Web Page has none.
 - A book writes a right-to-left block's direction as `dir`, never as CSS, which EPUB forbids.
@@ -112,7 +120,8 @@ Acceptance criteria:
 - `Docs HTML export cancels when a newer open starts before content capture`
 - `an export leaves out hidden text and what Track Changes deleted, rows and tables too`,
   `every visible note mark numbers its note, wherever it stands; a note without one is not listed`,
-  `the bookmarks that links lead to are targets, those of tables and kept blocks too`
+  `the bookmarks that links lead to are targets, those of tables and kept blocks too`,
+  `a hidden note mark stays hidden when the text box around it is edited`
   (`packages/docs-core/tests/export-content.test.ts`)
 - `a note lists the hidden and moved-away pieces of its text, which keeps them`
   (`packages/docx-engine/tests/notes.test.ts`)
@@ -124,11 +133,19 @@ Acceptance criteria:
   (`packages/docs-core/tests/export-content.test.ts`)
 - `Save As Markdown and Web Page keep captions, text boxes, whole cells and the notes`
   (`apps/docs/tests/docs-save-as.test.ts`)
-- `lists the notes after the text, linked with their marks; a deleted mark takes its note along`,
+- `every export of … has the words of the walk` (each file in `fixtures/docs`),
+  `a view that hides text, and a picture in front of or behind it, take nothing from the export`,
+  `drops text, rows, cells and blocks deleted with Track Changes, index marks and field codes`,
+  `a kept block is written without the labels the editor draws on it, and with words it does not
+draw`,
+  `of a word deleted and typed again in a text box, the one that stays is written`,
+  `a caption's note keeps a number of its own after a note is inserted`
+  (`apps/docs/tests/export-words.test.ts`)
+- `lists the notes after the text, linked with their marks, which have the numbers of the list`,
   `a note mark in a link does not cut it, and links reach their bookmarks`,
   `a mark drawn without its number, as in a caption, is written with it`,
   `a page reference has the number the layout computed`,
-  `drops rows, cells and blocks deleted with Track Changes, index marks and field codes`,
+  `Toggle Field Codes exports the result, not the code`,
   `a book keeps relative sizes and leaves face, line height and width to the reader`
   (`apps/docs/tests/html-export.test.ts`)
 - `an EPUB has the accepted text and its notes, without deletions, headers and page notes`
@@ -140,7 +157,8 @@ Acceptance criteria:
   `Word to %s links every note mark, one id a note, and links to internal bookmarks arrive`
   (`packages/cli/tests/docx-html.test.ts`)
 - E2E (`e2e/web/docs-note-exports.spec.ts`): `Docs Export EPUB (.epub) has the notes once, after
-the text, and nothing deleted or hidden`, and the same for HTML;
+the text, and nothing deleted or hidden`, and the same for HTML; `Docs Export HTML from Outline view
+has all the text, floating pictures and their paragraphs too`;
   (`e2e/web/docs-save-as-formats.spec.ts`): `a docx saved as md has its notes, linked with their
 marks`, and the same for html
 - `Docs derived exports use the real platform without save receipts or storage mutations`

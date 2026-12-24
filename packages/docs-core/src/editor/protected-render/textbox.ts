@@ -258,8 +258,8 @@ const leftOutSpec = (hidden: boolean, content: unknown[]): DomSpec => {
 /** Draws a kept block's texts in their order, given what an export leaves out of them. */
 export function textSpecs(pieces: unknown) {
   const split = leftOutSplitter(pieces)
-  return (value = ''): unknown[] =>
-    split(value).map((p) => {
+  return (value = '', text = true): unknown[] =>
+    split(value, text).map((p) => {
       if (p.before === undefined) return p.text
       return p.note ? ['span', noteMarkAttrs(p.note)] : leftOutSpec(p.hidden, [p.text])
     })

@@ -38,8 +38,9 @@ export function htmlToMarkdown(html: string): Promise<string> {
   return withEditor(html, 'html', (editor) => editor.getMarkdown())
 }
 
-export function markdownToHtml(markdown: string, title: string): Promise<string> {
-  return withEditor(markdown, 'markdown', (editor) => {
+/** Markdown, or a document of the shared schema, → an HTML page. */
+export function markdownToHtml(source: string | JSONContent, title: string): Promise<string> {
+  return withEditor(source, typeof source === 'string' ? 'markdown' : 'html', (editor) => {
     const body = editor.getHTML()
     return (
       '<!doctype html>\n<html><head><meta charset="utf-8">' +

@@ -43,13 +43,17 @@ function inlineAtomToHtml(node: PmNode): string {
     return source ? `<formula>${escapeHtml(source)}</formula>` : ''
   }
   if (node.type === 'docRuby') return escapeHtml(String(node.attrs?.base ?? ''))
-  if (node.type === 'docInlineImage' && inlineImageMarkup)
-    return inlineImageMarkup(node.attrs ?? {})
+  if (!inlineImageMarkup) return ''
+  if (node.type === 'docInlineImage') return inlineImageMarkup(node.attrs ?? {})
+  if (node.type === 'docNoteRef') return noteRefHtml(String(node.attrs?.label))
   return ''
 }
 
 /** set for one blocksToHtml call that asked for in-line pictures (an export) */
 let inlineImageMarkup: ((attrs: Record<string, unknown>) => string) | null = null
+
+/** an export's note mark, which the Markdown schema (noteRef) or notesInHtml reads */
+const noteRefHtml = (label: string) => `<sup data-note="${escapeHtml(label)}"></sup>`
 
 /** Character offsets (relative to the block's content start) of the user's selection inside this block */
 export interface InlineSelection {
@@ -118,6 +122,12 @@ function inlineToPlainText(content: PmNode[] | undefined): string {
 /** <pre> body: escaped plain text, the selected span delimited by <sel>…</sel> like the rich blocks */
 function codeToHtml(content: PmNode[] | undefined, sel?: InlineSelection): string {
   if (!content) return ''
+  if (inlineImageMarkup)
+    return content
+      .map((n) =>
+        n.type === 'docNoteRef' ? inlineAtomToHtml(n) : escapeHtml(inlineToPlainText([n])),
+      )
+      .join('')
   const plain = inlineToPlainText(content)
   if (!sel || sel.from >= sel.to) return escapeHtml(plain)
   // deleted runs are dropped from the text but still occupy positions: map positions to text offsets
@@ -185,6 +195,7 @@ function tableToHtml(table: TableModel): string {
 }
 
 function cellRunToHtml(run: Run): string {
+  if (run.noteRef && inlineImageMarkup) return noteRefHtml(run.text)
   const text = escapeHtml(run.math ? (inlineMathLatex(run.math) ?? run.text) : run.text)
   return run.math && text ? `<formula>${text}</formula>` : text
 }

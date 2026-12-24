@@ -70,6 +70,8 @@ export type MarkdownExportResult =
       bytes: Uint8Array
       markdown: string
       diagnostics: MarkdownDiagnostic[]
+      /** what `markdown` was written from, in the shared Markdown schema */
+      document?: JSONContent
       /** the notes whose marks the text has */
       notes?: ExportNote[]
     }
@@ -97,7 +99,7 @@ const plain = (node: JSONContent): string =>
     ? (node.text ?? '')
     : node.type === 'hardBreak'
       ? '\n'
-      : (node.content ?? []).map(plain).join('')
+      : String(node.attrs?.base ?? '') + (node.content ?? []).map(plain).join('')
 function unsafeLink(href: unknown): boolean {
   const scheme = /^([a-z][a-z\d+.-]*):/i.exec(
     // eslint-disable-next-line no-control-regex -- URL schemes must not hide behind ASCII controls.
@@ -481,10 +483,11 @@ function exportInline(
   nodes: JSONContent[] | undefined,
   diagnostics: MarkdownDiagnostic[],
   path: string,
-  { styles }: MarkdownExportOptions,
+  { styles, notes }: MarkdownExportOptions,
 ): JSONContent[] {
   return joinedFormulas(nodes).flatMap((node): JSONContent[] => {
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
+    if (node.type === 'docNoteRef' && notes) return [{ ...node, type: 'noteRef' }]
     if (node.type === 'docInlineMath') {
       const latex = inlineMathLatex(node.attrs)
       if (latex) return [{ type: 'inlineMath', attrs: { latex } }]
@@ -543,6 +546,14 @@ function exportInline(
     return [{ type: 'text', text: node.text, ...(unique.length ? { marks: unique } : {}) }]
   })
 }
+
+/** A code block's text and note marks. */
+const codeContent = (node: JSONContent, { notes }: MarkdownExportOptions): JSONContent[] =>
+  (node.content ?? []).flatMap((each) => {
+    if (each.type === 'docNoteRef' && notes) return { ...each, type: 'noteRef' }
+    const text = plain(each)
+    return text ? { type: 'text', text } : []
+  })
 
 /** What a format cannot hold is reduced to its text, never silently dropped. */
 const textParagraph = (node: JSONContent): JSONContent => {
@@ -629,7 +640,7 @@ function exportBlock(
     return {
       type: 'codeBlock',
       attrs: metadata.attrs,
-      content: plain(node) ? [{ type: 'text', text: plain(node) }] : [],
+      content: codeContent(node, options),
     }
   }
   if (
@@ -637,7 +648,7 @@ function exportBlock(
     node.type === 'docParagraph' &&
     builtInStyleId(node.attrs?.styleId, options.styles) === 'HTMLPreformatted'
   )
-    return { type: 'codeBlock', content: plain(node) ? [{ type: 'text', text: plain(node) }] : [] }
+    return { type: 'codeBlock', content: codeContent(node, options) }
   // a block outside the LaTeX subset opened as its `$$…$$` source (markdown-docx docx.ts)
   if (metadata?.kind === 'blockMath')
     return {
@@ -765,8 +776,7 @@ export async function exportMarkdownFile(
       lastLeaf.content!.push(...(leaf.type === 'image' ? [leaf] : (leaf.content ?? [])))
     } else if (styledCode && lastStyledCode && lastLeaf && lastLeaf === parent.content!.at(-1)) {
       // a Word document's consecutive Code paragraphs are one fenced block
-      const text = `${plain(lastLeaf)}\n${plain(leaf)}`
-      lastLeaf.content = [{ type: 'text', text }]
+      lastLeaf.content!.push({ type: 'text', text: '\n' }, ...leaf.content!)
     } else {
       const next =
         metadata?.group && leaf.type === 'image'
@@ -805,6 +815,7 @@ export async function exportMarkdownFile(
       markdown,
       bytes: await encodeSource(markdown, source),
       diagnostics,
+      document: root,
       notes,
     }
   } catch {

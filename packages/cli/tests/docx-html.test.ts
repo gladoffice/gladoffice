@@ -95,6 +95,7 @@ function markedEverywhere(): string {
       field('ADDIN ZOTERO_ITEM CSL_CITATION {}', text('(Doe') + mark(4) + text(' 2020)')) +
       text(' end'),
     text('See https://example.com/a') + mark(4),
+    text('News!') + mark(4) + text(' [x](y)'),
     link('_Toc1') + link('_Ref1') + link('_Tab1'),
     start(902, '_Toc1') + start(903, '_Hlk1') + text('Target'),
   ]
@@ -133,9 +134,10 @@ it('Word to Markdown and text keep the notes marked in a caption, a text box and
     expect(written).toContain(list(1) + NOTE.complaints)
     expect(written).toContain(list(2) + NOTE.table)
     expect(written).toContain(list(3) + NOTE.agency)
-    expect(written).not.toMatch(/GLADNOTE|gladnote/)
+    expect(written).not.toMatch(/data-note/)
   }
   expect(markdown).toContain('See <https://example.com/a>[^3]')
+  expect(markdown).toContain('News![^3] \\[x\\](y)')
 })
 
 it.each(['html', 'epub'])(
@@ -162,7 +164,7 @@ it.each(['html', 'epub'])(
     // cited in the citation and after the address, which it does not join
     expect(html.match(/href="[^"]*#note-3"/g)!.length).toBeGreaterThan(1)
     for (const words of Object.values(NOTE)) expect(html).toContain(words)
-    expect(html).not.toMatch(/GLADNOTE|gladnote/)
+    expect(html).not.toMatch(/data-note/)
   },
 )
 

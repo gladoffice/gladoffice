@@ -2,7 +2,9 @@
 // docs/spec/docs-export-lifecycle.md, What an export leaves out
 import { expect, it } from 'vitest'
 import type { Block, Run } from '@gladoffice/docx-engine'
-import { exportContent, notesHtml, notesInHtml, notesMarkdown } from '../src/export-content'
+import { blocksToHtml } from '../src/ai/protocol'
+import { inlineToRuns, runsToInline, type PmNode } from '../src/editor/convert'
+import { exportContent, notesHtml, notesInHtml } from '../src/export-content'
 import { documentPlainText } from '../src/plain-text'
 
 const text = (value: string, ...marks: object[]) => ({ type: 'text', text: value, marks })
@@ -123,17 +125,17 @@ it('every visible note mark numbers its note, wherever it stands; a note without
   const content = exportContent(doc, notes)
   expect(content.hidden).toBe(true)
   expect(content.notes).toEqual([
-    { kind: 'footnote', id: '2', label: '1', text: 'Foot 2' },
-    { kind: 'footnote', id: '3', label: '2', text: 'Foot 3' },
-    { kind: 'endnote', id: '1', label: 'i', text: 'End' },
+    { kind: 'footnote', id: '2', label: '1', text: 'Foot 2', num: 1 },
+    { kind: 'footnote', id: '3', label: '2', text: 'Foot 3', num: 9 },
+    { kind: 'endnote', id: '1', label: 'i', text: 'End', num: 1 },
   ])
   expect(documentPlainText(doc, notes).text).toBe(
     'One[1]\nBoxed[2]\nCell[i]\nAgain[1]\nLost[3]\n\n[1] Foot 2\n[2] Foot 3\n[i] End\n',
   )
-  const written = JSON.stringify(content.document)
-  expect(notesMarkdown(written, [])).toContain('{"type":"text","text":"[^1]"')
+  const none = { inlineImage: () => '', block: () => '' }
+  const written = blocksToHtml(content.document.content as PmNode[], none)
   const page = new DOMParser().parseFromString(
-    notesInHtml(`<html><body><p>${written.replace(/</g, '')}</p></body></html>`, content.notes),
+    notesInHtml(`<html><body>${written}</body></html>`, content.notes),
     'text/html',
   )
   // a note cited twice has one id to come back to
@@ -142,6 +144,11 @@ it('every visible note mark numbers its note, wherever it stands; a note without
   expect(page.body.lastElementChild!.className).toBe('notes')
   // a mark without its note leads nowhere
   expect(page.querySelectorAll('sup')[4]!.innerHTML).toBe('3')
+})
+
+it('a hidden note mark stays hidden when the text box around it is edited', () => {
+  const marked = [run('Boxed'), run('1', { noteRef: { kind: 'footnote', id: '1', hidden: true } })]
+  expect(inlineToRuns(runsToInline(marked))).toEqual(marked)
 })
 
 it('the bookmarks that links lead to are targets, those of tables and kept blocks too', () => {

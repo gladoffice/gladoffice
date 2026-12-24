@@ -393,6 +393,7 @@ it('Save As Markdown and Web Page keep captions, text boxes, whole cells and the
         text(' and more [^1]'),
       ),
       line(text('See https://example.com/a'), mark('footnote', '7')),
+      line(text('News!'), mark('footnote', '7'), text(' [x](y)')),
       { ...line(text('code()'), mark('footnote', '6')), attrs: { styleId: 'HTMLPreformatted' } },
       {
         type: 'docTable',
@@ -426,6 +427,7 @@ it('Save As Markdown and Web Page keep captions, text boxes, whole cells and the
   )
   expect(markdown).toContain('**A bold sentence.**[^2] and more')
   expect(markdown).toContain('See <https://example.com/a>[^1]\n')
+  expect(markdown).toContain('News![^1] \\[x\\](y)\n')
   expect(markdown).toContain('```\ncode()[^3]\n```')
   expect(markdown).toMatch(/\| A +\| B1 B2 +\|/)
   expect(markdown).toMatch(
@@ -448,10 +450,10 @@ it('Save As Markdown and Web Page keep captions, text boxes, whole cells and the
   }
   list.remove()
   expect(page.body.textContent!.replace(/\n/g, '').trim()).toBe(
-    'Figure 1. The siteFigure 2 newFigure 3 put inBoxed1Costsi1A bold sentence.2 and more [^1]See https://example.com/a1code()3AB1 B2',
+    'Figure 1. The siteFigure 2 newFigure 3 put inBoxed1Costsi1A bold sentence.2 and more [^1]See https://example.com/a1News!1 [x](y)code()3AB1 B2',
   )
   expect(page.querySelector('strong')!.textContent).toBe('A bold sentence.')
-  expect(page.querySelector('a[href^="http"]')!.getAttribute('href')).toBe('https://example.com/a')
+  expect(page.querySelector('pre > code > sup > a')!.textContent).toBe('3')
 })
 
 it('Docs Markdown output degrades unsupported content to its text with warnings', async () => {

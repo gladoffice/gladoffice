@@ -11,7 +11,7 @@ import {
   type ExportSettings,
   type PdfMarkup,
 } from '@gladoffice/platform/export-settings'
-import { exportContent } from '@gladoffice/docs-core/export-content'
+import { exportContent, type ExportNote } from '@gladoffice/docs-core/export-content'
 import { noteMarkText } from '@gladoffice/docs-core/note-format'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { t, getLang } from '@gladoffice/docs-core/i18n/locale'
@@ -19,6 +19,7 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import type { ExportTake, ExportProgress, FileActionContext } from './file-actions'
+import { leftOutOfPage } from './page-words'
 import {
   exportHtml,
   exportEpub,
@@ -29,19 +30,29 @@ import {
   type ExportCtx,
 } from './file-export'
 
-/** What the page alone does not tell of the document: its notes, and the bookmarks links lead to. */
+/**
+ * What the page alone does not tell of the document: what of it is written, its notes, and the
+ * bookmarks links lead to.
+ */
 function besidePage({ doc, editor, footnotes, endnotes }: ExportCtx) {
-  const { blocks, noteNumbers } = doc!.parsed
-  const { document, notes } = exportContent(
-    editor!.getJSON(),
+  const { blocks, noteNumbers = {} } = doc!.parsed
+  const source = editor!.getJSON()
+  const { document, notes, written } = exportContent(
+    source,
     { footnote: footnotes, endnote: endnotes },
     blocks,
   )
+  // once notes were added or removed, the marks in the text count on without those in captions
+  // and text boxes
+  const numberRead = ({ kind, id }: ExportNote) => noteNumbers[`${kind}:${id}`]
+  const read = notes.every((note) => note.num === undefined || note.num === numberRead(note))
+  const count = { footnote: 0, endnote: 0 }
   return {
-    notes: notes.map((note) => ({
-      ...note,
-      label: noteMarkText(note.kind, noteNumbers?.[`${note.kind}:${note.id}`] ?? 1),
-    })),
+    leftOut: leftOutOfPage(editor!.view, source, written),
+    notes: notes.map((note) => {
+      const number = () => (read && numberRead(note)) || ++count[note.kind]
+      return { ...note, label: note.mark || noteMarkText(note.kind, number()) }
+    }),
     targets: new Map(
       document.content!.flatMap(({ attrs }): [string, string[]][] =>
         attrs?.targets ? [[String(attrs.docxIndex), attrs.targets]] : [],
