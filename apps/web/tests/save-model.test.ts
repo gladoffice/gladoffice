@@ -1,0 +1,540 @@
+// @vitest-environment jsdom
+// SPDX-License-Identifier: Apache-2.0
+// The save model test (docs/spec/shell.md, Save state): random sequences of edits, saves,
+// failures, other programs' writes, closes, crashes and restarts against the real workspace
+// code and platform (save-model-world.ts). What must hold: no edit is lost, nothing is
+// overwritten unasked, what the dot shows is true, a failed or cancelled save changes nothing.
+// A longer run: SAVE_MODEL_RUNS=2000 SAVE_MODEL_SEED=1; one sequence again: SAVE_MODEL_RUNS=1
+// with the seed it named.
+import { afterEach, expect, it, vi } from 'vitest'
+import type { EditorKind } from '@gladoffice/platform'
+import {
+  type Fault,
+  type PlayedEditor,
+  type Process,
+  type Tab,
+  World,
+  encode,
+  random,
+} from './save-model-world'
+
+type Random = ReturnType<typeof random>
+interface Step {
+  op: string
+  seed: number
+  /** a second one, started while the first runs */
+  also?: string
+  crash?: boolean
+}
+
+const ready = (process: Process) =>
+  [...process.editors.values()].filter(({ tab }) => !tab.closed && !tab.closing && tab.mounted)
+const agentError = { agent: true, onError: () => {} }
+
+/** what a person, an agent or another program does; undefined when it cannot be done now */
+const OPS: Record<string, (world: World, process: Process, r: Random) => unknown> = {
+  type: (world, process, r) => each(process, r, (editor) => world.type(editor)),
+  save: (_w, process, r) => saves(process, r, (tab) => process.shell.saveTab(tab)),
+  saveAs: (_w, process, r) => saves(process, r, (tab) => process.shell.saveTab(tab, true)),
+  saveFormat: (_w, process, r) =>
+    saves(process, r, (tab, { formats }) =>
+      process.shell.saveTab(tab, true, { ...agentError, format: r.pick(formats).id }),
+    ),
+  agentSave: (_w, process, r) =>
+    saves(process, r, (tab) => process.shell.saveTab(tab, false, agentError)),
+  failingSave: (world, process, r) => {
+    world.fail(r.pick<Fault>(['capture', 'hang', 'write', 'storage']))
+    return saves(process, r, (tab) => process.shell.saveTab(tab, r.chance(0.2)))
+  },
+  outside: (world, _p, r) => {
+    const name = r.pick([...world.disk.keys()])
+    world.outside(name)
+  },
+  wait: (_w, process, r) => process.advance(r.pick([300, 2000, 16_000, 130_000])),
+  close: (_w, process, r) => each(process, r, ({ tab }) => process.shell.closeTab(tab)),
+  discard: (world, process, r) =>
+    each(process, r, ({ tab }) => {
+      world.discards(process)
+      return process.shell.closeTab(tab, { discard: true })
+    }),
+  open: async (world, process, r) => {
+    const name = r.pick([...world.disk.keys()])
+    process.allowed.add(name)
+    const { files } = process.platform
+    const opening = world.pickers
+      ? files.openHandles([process.handleOf(name) as never]).then(([file]) => file!)
+      : files.fromFile(new File([world.disk.get(name)!], name, { lastModified: 1 }))
+    // storage that fails opens nothing, and the app says so
+    const opened = await opening.catch(() => undefined)
+    if (opened) await process.shell.openFile(opened)
+  },
+  recent: (_w, process, r) => {
+    const file = r.pick(process.shell.recent.files)
+    return file && process.shell.openRecent(file)
+  },
+  fresh: (_w, process, r) =>
+    void process.shell.createTab(r.pick<EditorKind>(['docs', 'sheets', 'image'])),
+  duplicate: (_w, process, r) => each(process, r, ({ tab }) => process.shell.duplicateTab(tab)),
+  rename: (world, process, r) =>
+    each(process, r, ({ tab }) => process.shell.renameTab(tab, world.word('name'))),
+  // File › Inspect document… › Remove (HiddenDataDialog.svelte)
+  inspect: (_w, process, r) =>
+    each(process, r, async ({ tab }) => {
+      if (!process.tabs.hiddenDataKind(tab)) return
+      const file = await process.shell.captureTab(tab).catch(() => undefined)
+      if (!file) return
+      const rev = process.shell.captureRev(file) ?? tab.editRev
+      await process.gate()
+      await process.tabs.reopenUnsaved(tab, file, {
+        carried: true,
+        canClose: () => !tab.closed && tab.editRev <= rev,
+      })
+    }),
+  // Version history… › Restore (versions/actions.ts); an agent's may be aborted
+  restore: (world, process, r) =>
+    each(process, r, async ({ tab }) => {
+      const own = tab.file
+      if (!own) return
+      // a tab restored from the notice knows no path before its first save
+      const path = () => process.platform.files.path?.(own.id) ?? own.name
+      const old = world.word('old')
+      const before = world.disk.get(path())
+      let aborted = false
+      const canClose = () => !tab.closed && !aborted
+      const bytes = encode(`${own.name.split('.').pop()}::${old}`)
+      const restoring = process.tabs.reopenUnsaved(tab, { ...own, bytes }, { canClose })
+      if (r.chance(0.3)) void process.gate().then(() => (aborted = true))
+      await restoring
+      // a Save in its question wrote the file, or made another one the tab's
+      world.mayReplace.set(old, [before, world.disk.get(path())])
+    }),
+  // an outside agent took the content, wrote it itself and says so (document_mark_saved)
+  outsideSave: (world, process, r) =>
+    each(process, r, async ({ tab }) => {
+      const file = await process.shell.captureTab(tab).catch(() => undefined)
+      if (!file) return
+      const revision = tab.editRev
+      await process.gate()
+      const extension = file.name.split('.').pop()!
+      const name = `${world.word('agent')}.${extension}`
+      world.asked.picked.add(name)
+      world.written(name, new TextDecoder().decode(file.bytes))
+      await process.shell.markTabSaved(tab, { ...file, name }, revision).catch(() => {})
+    }),
+  part: (_w, process, r) =>
+    each(process, r, (editor) => {
+      if (editor.tab.kind === 'docs' && editor.doc.words.length)
+        editor.openPart(r.pick(editor.doc.words))
+    }),
+  hide: (_w, process) => {
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    process.fire('visibilitychange')
+    hidden.mockRestore()
+  },
+}
+function each<T>(process: Process, r: Random, run: (editor: PlayedEditor) => T): T | undefined {
+  const open = ready(process)
+  return open.length ? run(r.pick(open)) : undefined
+}
+const saves = (
+  process: Process,
+  r: Random,
+  save: (tab: Tab, editor: PlayedEditor) => Promise<boolean>,
+) =>
+  each(process, r, async (editor) => ({ tab: editor.tab, saved: await save(editor.tab, editor) }))
+
+const WEIGHTS: [string, number][] = [
+  ['type', 14],
+  ['save', 14],
+  ['saveAs', 6],
+  ['saveFormat', 3],
+  ['agentSave', 2],
+  ['failingSave', 6],
+  ['outside', 5],
+  ['wait', 10],
+  ['close', 5],
+  ['discard', 1],
+  ['open', 5],
+  ['recent', 2],
+  ['fresh', 3],
+  ['duplicate', 2],
+  ['rename', 3],
+  ['inspect', 3],
+  ['restore', 3],
+  ['outsideSave', 2],
+  ['part', 2],
+  ['hide', 2],
+  ['quit', 4],
+  ['reload', 2],
+]
+const BAG = WEIGHTS.flatMap(([op, weight]) => Array.from({ length: weight }, () => op))
+
+function sequence(seed: number, length: number): Step[] {
+  const r = random(seed)
+  return Array.from({ length }, () => ({
+    op: r.pick(BAG),
+    seed: Math.floor(r.next() * 2 ** 31),
+    ...(r.chance(0.2) ? { also: r.pick(BAG) } : {}),
+    ...(r.chance(0.12) ? { crash: true } : {}),
+  }))
+}
+
+const state = (tab: Tab) =>
+  [tab.file?.id, tab.file?.name, tab.seed?.id, tab.title, tab.dirty, tab.saveAsFirst].join()
+
+async function restart(world: World) {
+  world.afterCrash()
+  let restored = await world.start()
+  // killed while it starts
+  if (!restored.alive) restored = await world.start()
+  await offered(world, restored)
+  world.checkRestored()
+}
+/** the person takes what the app offers to restore */
+async function offered(world: World, process: Process) {
+  for (const { text, actions } of world.notices)
+    if (text.startsWith('recoveryAvailable')) actions[0]!.run()
+  world.notices = []
+  await process.settle()
+  await process.mountAll()
+  await process.settle()
+}
+
+async function play(steps: Step[], seed: number): Promise<World> {
+  const world = new World()
+  const first = random(seed)
+  world.pickers = first.chance(0.85)
+  for (const [name, text] of [
+    ['a.docx', 'docx::a'],
+    ['b.docx', `docx:${first.pick(['', 'signed', 'locked', 'newer'])}:b`],
+    ['c.csv', 'csv::c'],
+    ['d.png', 'png::d'],
+  ] as const) {
+    world.disk.set(name, text)
+    world.seen.add(name[0]!)
+  }
+  world.begin(first)
+  await world.start()
+  await OPS.open!(world, world.process, first)
+  await world.process.settle()
+  await world.process.mountAll()
+  for (const step of steps) {
+    const { process } = world
+    const r = random(step.seed)
+    world.trace.push([step.op, step.also, step.crash && 'crash'].filter(Boolean).join(' + '))
+    world.begin(r, {
+      typing: r.chance(step.op === 'inspect' ? 0.8 : 0.35) ? 0.15 : 0,
+      crash: step.crash ? 1 + Math.floor(r.next() * 25) : Infinity,
+      closing: step.op === 'inspect',
+    })
+    if (step.op === 'quit' || step.op === 'reload') {
+      if (step.op === 'reload') {
+        const agreed = process.shell.readyToReload()
+        await process.settle()
+        await process.advance(100)
+        if (!(await Promise.race([agreed, process.settle().then(() => false)]))) continue
+      } else {
+        OPS.hide!(world, process, r)
+        await process.settle()
+        // the browser asks; most people stay
+        if (process.fire('beforeunload') && r.chance(0.6)) continue
+      }
+      process.end()
+      await restart(world)
+    } else {
+      const before = new Map(process.shell.workspace.tabs.map((tab) => [tab, state(tab)]))
+      let outcome: { tab: Tab; saved: boolean } | undefined
+      const run = Promise.resolve(OPS[step.op]!(world, process, r)).then(
+        (value) => (outcome = value as typeof outcome),
+      )
+      const also = step.also && OPS[step.also]
+      if (also) void Promise.resolve().then(() => also(world, process, r))
+      await Promise.race([run, process.crashed, process.settle()])
+      await process.settle()
+      if (!process.alive) await restart(world)
+      else {
+        const { tab, saved } = outcome ?? {}
+        if (tab && saved === false && !also && !world.typed) {
+          if (world.writes) world.fault('a save that failed wrote a file')
+          if (before.get(tab) !== state(tab)) world.fault('a save that failed changed the tab')
+        }
+        if (tab && saved && !also && !world.typed && !tab.savedCopy && !tab.closed && tab.dirty)
+          world.fault('a save left the tab unsaved')
+        world.forgiveDiscarded()
+        await process.mountAll()
+        await process.settle()
+      }
+    }
+    world.check(process !== world.process)
+    world.endStep()
+    if (world.faults.length) break
+  }
+  // work 40 s old survives a crash
+  if (!world.faults.length && world.process.alive) {
+    world.begin(first)
+    world.trace.push('20 s, then the app is killed')
+    // a save whose editor never answers ends first
+    await world.process.advance(130_000)
+    await world.process.advance(20_000)
+    await world.process.advance(20_000)
+    world.begin(first)
+    for (const word of world.owed)
+      if (!world.durable().has(word)) world.fault('work 40 s old is in no recovery copy')
+    world.process.end()
+    await restart(world)
+    world.endStep()
+  }
+  world.process.end()
+  vi.unstubAllGlobals()
+  return world
+}
+
+/** the shortest part of `steps` that still shows one of `faults` */
+async function shrink(steps: Step[], seed: number, faults: string[]) {
+  let best = steps
+  let last: World | undefined
+  for (let at = best.length - 1; at >= 0; at--) {
+    const without = best.filter((_, index) => index !== at)
+    const world = await play(without, seed)
+    if (world.faults.some((fault) => faults.includes(fault))) {
+      best = without
+      last = world
+    }
+  }
+  return last
+}
+
+afterEach(() => void vi.unstubAllGlobals())
+
+/** the faults it finds in today's code (their own tests: below); the redesign empties this list */
+const KNOWN: string[] = [
+  'work 40 s old is in no recovery copy',
+  'a crash lost work that a file or recovery copy held',
+  'a locked file was replaced unasked',
+  'a file was replaced unasked by a document not made from it',
+  'the question about a changed file was raised by the file the tab knows',
+  "the dot says saved, but the tab's file holds something else",
+  'the tab names another file than a Save writes',
+  'after a restart the tab names another file than a Save writes',
+  'Replace kept no version of what it replaced',
+]
+
+/** one sequence run again shows its fault, known or not */
+const known = (fault: string) => RUNS > 1 && KNOWN.includes(fault)
+const RUNS = Number(process.env.SAVE_MODEL_RUNS ?? 40)
+const SEED = Number(process.env.SAVE_MODEL_SEED ?? 20261224)
+
+it('random edits, saves, failures, outside changes, closes, crashes and restarts keep the promises', async () => {
+  const found = new Map<string, { seed: number; count: number; trace: string }>()
+  for (let run = 0; run < RUNS; run++) {
+    const seed = SEED + run
+    const steps = sequence(seed, 14)
+    const world = await play(steps, seed)
+    for (const fault of new Set(world.faults)) {
+      const before = found.get(fault)
+      if (before) before.count += 1
+      else {
+        const small = known(fault) ? world : ((await shrink(steps, seed, [fault])) ?? world)
+        found.set(fault, { seed, count: 1, trace: small.trace.join('\n') })
+      }
+    }
+  }
+  const news = [...found].filter(([fault]) => !known(fault))
+  expect(
+    news
+      .map(([fault, { seed, count, trace }]) => `${fault} (${count}×, seed ${seed})\n${trace}`)
+      .join('\n\n'),
+  ).toBe('')
+}, 600_000)
+
+// ---- the faults found in today's code, each expected to fail until the redesign mends it
+
+/** the app with these files on disk, the first of them open */
+async function opened(
+  files: Record<string, string>,
+  answers?: Partial<Pick<World, 'answerClose'>>,
+) {
+  const world = Object.assign(new World(), answers)
+  for (const [name, text] of Object.entries(files)) world.disk.set(name, text)
+  world.begin(random(1))
+  await world.start()
+  const name = Object.keys(files)[0]!
+  const { process } = world
+  process.allowed.add(name)
+  const [file] = await process.platform.files.openHandles([process.handleOf(name) as never])
+  await process.shell.openFile(file!)
+  await process.settle()
+  await process.mountAll()
+  await process.settle()
+  return { world, process, tab: process.open()[0]!, editor: [...process.editors.values()][0]! }
+}
+const holding = (tab: Tab, text: string) => ({ ...tab.file!, bytes: encode(text) })
+
+it.fails(
+  'an edit made while Inspect document removes the recovery copy is copied again',
+  async () => {
+    const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
+    world.type(editor)
+    await process.advance(20_000)
+    const rev = tab.editRev
+    const removing = process.tabs.reopenUnsaved(tab, holding(tab, 'docx::a e1'), {
+      carried: true,
+      canClose: () => tab.editRev <= rev,
+    })
+    world.type(editor)
+    await removing
+    await process.advance(20_000)
+    await process.advance(20_000)
+    expect(process.open()).toEqual([tab])
+    expect([...world.durable()]).toEqual(expect.arrayContaining(['e1', 'e2']))
+  },
+)
+
+it.fails('a tab reopened with its unsaved work is never without a recovery copy', async () => {
+  const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
+  world.type(editor)
+  await process.advance(20_000)
+  expect(world.durable()).toContain('e1')
+  await process.tabs.reopenUnsaved(tab, holding(tab, 'docx::a e1'), { carried: true })
+  await process.settle()
+  expect(world.durable()).toContain('e1')
+})
+
+it.fails('a linked tab keeps its recovery copy until its document has one', async () => {
+  const { world, process, editor } = await opened({ 'a.docx': 'docx::a' })
+  editor.openPart('a')
+  await process.settle()
+  await process.mountAll()
+  const part = [...process.editors.values()][1]!
+  world.type(part)
+  await process.advance(20_000)
+  expect(world.durable()).toContain('e1')
+  expect(await process.shell.saveTab(part.tab)).toBe(true)
+  expect(editor.doc.words).toContain('e1')
+  expect(world.durable()).toContain('e1')
+})
+
+it.fails(
+  'a Save As of a linked tab leaves no edit its document lacks behind a saved dot',
+  async () => {
+    const { world, process, editor } = await opened({ 'a.docx': 'docx::a' })
+    editor.openPart('a')
+    await process.settle()
+    await process.mountAll()
+    const part = [...process.editors.values()][1]!
+    world.type(part)
+    world.answerPicker = () => 'copy.png'
+    expect(await process.shell.saveTab(part.tab, true, { agent: true, format: 'png' })).toBe(true)
+    expect(part.tab.dirty || !part.tab.link).toBe(true)
+  },
+)
+
+it.fails('a signed file behind a password is not replaced unasked after a restart', async () => {
+  const { world, process, editor } = await opened({ 'a.docx': 'docx:locked:a' })
+  world.type(editor)
+  await process.advance(20_000)
+  process.end()
+  const next = await world.start()
+  const tab = next.open()[0]!
+  next.allowed.add('a.docx')
+  world.answerType = () => undefined
+  await next.shell.saveTab(tab)
+  expect(world.disk.get('a.docx')).toBe('docx:locked:a')
+})
+
+it.fails(
+  'a version restored after Save in its question asks nothing about its own file',
+  async () => {
+    const { world, process, tab, editor } = await opened(
+      { 'a.docx': 'docx::a' },
+      { answerClose: () => 'save' },
+    )
+    world.type(editor)
+    const next = (await process.tabs.reopenUnsaved(tab, holding(tab, 'docx::old')))!
+    expect(world.disk.get('a.docx')).toBe('docx::a e1')
+    await process.mountAll()
+    await process.shell.saveTab(next)
+    expect(world.asked.changed).toBe(0)
+  },
+)
+
+it.fails(
+  'a version git Restore opened still asks before it replaces the file once inspected',
+  async () => {
+    const { process, tab } = await opened({ 'a.docx': 'docx::a' })
+    tab.restoredFrom = 'monday'
+    const next = (await process.tabs.reopenUnsaved(tab, holding(tab, 'docx::a'), {
+      carried: true,
+    }))!
+    expect(next.restoredFrom).toBe('monday')
+  },
+)
+
+it.fails('a tab closed right after a Save As comes back under the file it saves to', async () => {
+  const { world, process, tab } = await opened({ 'a.docx': 'docx::a' })
+  await process.advance(300)
+  world.answerPicker = () => 'new.docx'
+  expect(await process.shell.saveTab(tab, true, { agent: true, format: 'docx' })).toBe(true)
+  process.end()
+  const next = await world.start()
+  const restored = next.open()[0]!
+  expect(next.platform.files.path?.(restored.file!.id)).toBe('new.docx')
+  expect(restored.title).toBe('new.docx')
+})
+
+it.fails('a file written though its record failed is not shown as it was before', async () => {
+  const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
+  world.type(editor)
+  world.fail('storage')
+  expect(await process.shell.saveTab(tab)).toBe(true)
+  expect(world.disk.get('a.docx')).toBe('docx::a e1')
+  await process.advance(300)
+  process.end()
+  const restored = (await world.start()).open()[0]!
+  expect(restored.dirty || new TextDecoder().decode(restored.file!.bytes) !== 'docx::a').toBe(true)
+})
+
+it.fails(
+  'a crash at any moment of a save never lets older work replace the saved file unasked',
+  async () => {
+    const faults: string[] = []
+    for (let gate = 1; gate <= 40 && !faults.length; gate++) {
+      const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
+      // an edit made while a save writes: its recovery copy is taken as the save ends, before
+      // the saved file's digest is counted (its code still loads, or the file is large)
+      const digest = vi.mocked(crypto.subtle.digest)
+      const count = digest.getMockImplementation()!
+      digest.mockImplementation(async (...args) => {
+        for (let i = 0; i < 8; i++) await new Promise((resolve) => setImmediate(resolve))
+        return count(...args)
+      })
+      const { written } = world
+      world.written = (name, text) => {
+        written.call(world, name, text)
+        world.written = written
+        world.type(editor)
+      }
+      await process.shell.saveTab(tab)
+      await process.settle()
+      world.type(editor)
+      world.begin(random(1), { crash: gate })
+      void process.shell.saveTab(tab)
+      await process.settle()
+      process.end()
+      await restart(world)
+      const [restored] = world.process.open()
+      world.process.allowed.add('a.docx')
+      world.answerChanged = () => undefined
+      if (restored) await world.process.shell.saveTab(restored)
+      faults.push(...world.faults)
+    }
+    expect(faults).toEqual([])
+  },
+)
+
+it.fails('an outside tool cannot save a tab whose file is edited in another window', async () => {
+  const { process, tab } = await opened({ 'a.docx': 'docx::a' })
+  tab.openElsewhere = true
+  const file = await process.shell.captureTab(tab)
+  await expect(process.shell.markTabSaved(tab, { ...file, name: 'b.docx' }, 0)).rejects.toThrow()
+})

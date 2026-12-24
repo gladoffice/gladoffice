@@ -3215,6 +3215,13 @@ the tab unsaved` (its queue turn holds the picture); Docs' unchanged file: `a sa
 unchanged file answers its own bytes with the revision read with them`; Docs' Save As in another
     format reads it where its encoder reads the document: `a Save As in another format answers the
 revision read with the document`.
+    - **The model test** (2026-12-24, `apps/web/tests/save-model.test.ts`). Random sequences of
+      edits, saves, failures, other programs' writes, closes, crashes and restarts run against the
+      workspace code and the platform, and after every step: no edit is lost; nothing is
+      overwritten unasked; what the dot shows is true; a failed or cancelled save changes nothing;
+      Replace keeps a version of what it replaced. `SAVE_MODEL_RUNS` and `SAVE_MODEL_SEED` run
+      more, or one sequence again. Its `KNOWN` list and the tests marked `it.fails` name the
+      faults not mended yet; both only shrink.
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).
