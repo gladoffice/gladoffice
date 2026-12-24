@@ -132,8 +132,8 @@ describe('Markdown off the page', () => {
     // text without a Markdown block, which Tiptap reads as HTML
     for (const text of ['', '  \n', '[a]: https://example.com\n'])
       expect(await parseMarkdownOffThread(text)).toEqual(await parseMarkdown(text))
-    // inline, where there is no Worker, it is the same again
+    // inline, where there is no Worker, it is the same again, the texts too
     const inline = await offThread()
-    expect(await inline.parseMarkdownOffThread(SAMPLE)).toEqual(await parseMarkdown(SAMPLE))
+    expect(await inline.parseMarkdownOffThread(SAMPLE)).toEqual({ ...document, source })
   })
 })
