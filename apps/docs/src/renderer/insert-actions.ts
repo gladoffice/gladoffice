@@ -16,7 +16,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { tableModelToPmNode } from '@gladoffice/docs-core/editor/convert'
 import { insertPageBreak } from '@gladoffice/docs-core/editor/page-break'
-import { blockEnd, insertBlock } from '@gladoffice/docs-core/editor/place'
+import { insertBlock } from '@gladoffice/docs-core/editor/place'
 import { isStraightLineKind } from '@gladoffice/docs-core/editor/shape-svg'
 import { t, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 /** Word's Insert Table dialog column limit */
@@ -41,14 +41,14 @@ export function insertTableAt(editor: Editor, rows: number, cols: number): void 
   }
   // inside a cell a top-level docTable insert would split the outer table
   // — Word semantics is a nested child table at the end of the cell
-  const { $from } = editor.state.selection
-  for (let depth = $from.depth; depth > 0; depth--) {
-    const name = $from.node(depth).type.name
+  const { $to } = editor.state.selection
+  for (let depth = $to.depth; depth > 0; depth--) {
+    const name = $to.node(depth).type.name
     if (name === 'docTableCell' || name === 'docTableHeader') {
       editor
         .chain()
         .focus()
-        .insertContentAt($from.end(depth), [
+        .insertContentAt($to.end(depth), [
           { type: 'docNestedTable', attrs: { model: table } },
           { type: 'docParagraph' },
         ])
@@ -57,21 +57,14 @@ export function insertTableAt(editor: Editor, rows: number, cols: number): void 
     }
   }
   const node = tableModelToPmNode(table)
-  // Word: an empty paragraph stays below the new table (insertContent would
-  // swallow it); the caret lands in the first cell either way
-  const { $to, to } = editor.state.selection
-  const block = $to.depth > 0 ? $to.node(1) : null
-  const at = block?.isTextblock && block.content.size === 0 ? $to.before(1) : null
-  const chain = editor.chain().focus()
-  if (at == null) chain.insertContentAt(to, node).run()
-  else
-    chain
-      .insertContentAt(at, node)
-      .command(({ tr }) => {
-        tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1)))
-        return true
-      })
-      .run()
+  // Word: an empty paragraph stays below the new table (insertBlock would put the table in its
+  // place); the caret lands in the first cell either way
+  const { parent } = $to
+  const empty = parent.isTextblock && !parent.childCount && !parent.attrs.pageBreakBefore
+  const at = insertBlock(editor, node, empty ? $to.before() : undefined)
+  if (at === null) return
+  const { doc, tr } = editor.state
+  editor.view.dispatch(tr.setSelection(TextSelection.near(doc.resolve(at + 1))))
 }
 
 export async function insertImageViaDialog(
@@ -132,7 +125,7 @@ export function insertTextboxAt(
       textboxes: [emptyTextboxDisplay(widthEmu, heightEmu)],
     },
   }
-  return insertBlock(editor, content, opts?.atPos ?? blockEnd(editor.state))
+  return insertBlock(editor, content, opts?.atPos ?? 'after')
 }
 
 /** Put the caret into the (first) text box of the floating node at `pos`. */
@@ -160,7 +153,7 @@ function shapeLabel(prst: string): string {
 /** Insert a floating block or a chart after the current top-level block, which stays whole. */
 export function insertTopLevelBlockAtSelection(editor: Editor, content: JSONContent): boolean {
   if (editor.isDestroyed || !editor.isEditable) return false
-  return insertBlock(editor, content, blockEnd(editor.state)) !== null
+  return insertBlock(editor, content, 'after') !== null
 }
 
 /**
@@ -210,7 +203,7 @@ export function insertShapeAt(
       textboxes: [textbox],
     },
   }
-  return insertBlock(editor, content, opts?.atPos ?? blockEnd(editor.state))
+  return insertBlock(editor, content, opts?.atPos ?? 'after')
 }
 
 /** Word's horizontal-line extent (12 px grab band); straight lines always save this cy. */
@@ -261,7 +254,7 @@ function insertLineAt(
       textboxes: [textbox],
     },
   }
-  return insertBlock(editor, content, opts?.atPos ?? blockEnd(editor.state))
+  return insertBlock(editor, content, opts?.atPos ?? 'after')
 }
 
 /** ~7.5 cm × 2 cm default size for WordArt in EMU */

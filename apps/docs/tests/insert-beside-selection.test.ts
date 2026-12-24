@@ -259,6 +259,110 @@ describe('an inserted block', () => {
   })
 })
 
+describe('a block beside a page break or the end of a section', () => {
+  /** `^` a page break before the paragraph, `§` the end of a section, `+` the new block */
+  const marked = () =>
+    editor.state.doc.content.content.map(({ attrs, type, textContent }) =>
+      attrs.blockType === 'passthrough' || type.name === 'docTable'
+        ? '+'
+        : (attrs.pageBreakBefore ? '^' : '') + textContent + (attrs.sectionBreak ? '§' : ''),
+    )
+  const sectPr = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/></w:sectPr>'
+  const ending = `<w:p><w:pPr>${sectPr}</w:pPr><w:r><w:t>End</w:t></w:r></w:p>`
+  const breakAt = (offset: number) => () => {
+    select('Second', offset)
+    insertPageBreak(editor)
+  }
+  const two = P('First') + P('Second')
+  const shape = () => insertShapeAt(editor, 'rect')
+  const table = () => insertTableAt(editor, 1, 1)
+  const cases: [string, string, () => void, string[], string[]?][] = [
+    // what a shape does where it differs: it leaves the paragraph whole
+    ['a break in the text', two, breakAt(3), ['Sec', '^', '+', 'ond'], ['Sec', '^ond', '+', '']],
+    ['a break at the end', two, breakAt(6), ['Second', '^', '+', '']],
+    [
+      'the text after a break',
+      two,
+      () => {
+        breakAt(1)()
+        select('econd', 2)
+      },
+      ['S', '^ec', '+', 'ond'],
+      ['S', '^econd', '+', ''],
+    ],
+    [
+      'an emptied end of a section',
+      ending + P('Next'),
+      () => {
+        select('End', 0, 3)
+        editor.commands.deleteSelection()
+      },
+      ['+', '§', 'Next'],
+    ],
+    [
+      'the last words of a section',
+      ending + P('Next'),
+      () => select('End', 3),
+      ['End', '+', '§', 'Next'],
+    ],
+  ]
+  const all = cases.flatMap(([where, body, set, line, whole = line]) => [
+    { what: 'a caption', where, body, set, insert: caption, expected: line },
+    { what: 'a table', where, body, set, insert: table, expected: line },
+    { what: 'a shape', where, body, set, insert: shape, expected: whole },
+  ])
+  it.each(all)(
+    '$what goes to the page and the section of $where',
+    async ({ body, set, insert, expected }) => {
+      const parsed = await open((body.includes('First') ? '' : P('First')) + body)
+      set()
+      insert()
+      expect(marked()).toEqual(['First', ...expected])
+      const { xml } = await saved(parsed)
+      const count = (what: RegExp) => (xml.match(what) ?? []).length
+      expect(count(/<w:pageBreakBefore\/>/g)).toBe(expected.join().includes('^') ? 1 : 0)
+      const words = xml.search(/<w:tbl>|<w:drawing>|SEQ Figure/)
+      if (expected.join().includes('§')) {
+        expect(words).toBeGreaterThan(0)
+        expect(words).toBeLessThan(xml.indexOf('w:w="11906" w:h="16838"'))
+      }
+      editor.commands.undo()
+      expect(marked()).not.toContain('+')
+    },
+  )
+
+  it('a table goes where the selection ends, in a cell or outside', async () => {
+    await open(P('Before') + TABLE + P('After'))
+    const at = (words: string) => {
+      select(words, 1)
+      return editor.state.selection.from
+    }
+    const [before, inCell, after] = [at('Before'), at('c1'), at('After')]
+    editor.commands.setTextSelection({ from: before, to: inCell })
+    insertTableAt(editor, 1, 1)
+    expect(blocks()).toEqual(['Before', 'table c1c2c3c4', 'After'])
+    expect(JSON.stringify(editor.getJSON())).toContain('docNestedTable')
+    editor.commands.undo()
+    editor.commands.setTextSelection({ from: inCell, to: after })
+    insertTableAt(editor, 1, 1)
+    expect(blocks()).toEqual(['Before', 'table c1c2c3c4', 'A', 'table ', 'fter'])
+  })
+
+  it('letters typed after a cross-reference are no part of it', async () => {
+    await open(P('See'))
+    const marks = [{ type: 'refField', attrs: { name: 'bm' } }]
+    editor.commands.insertContentAt(4, { type: 'text', text: 'Figure 1', marks })
+    editor.commands.setTextSelection(12)
+    editor.view.dispatch(editor.state.tr.insertText('!'))
+    const runs = editor.state.doc.child(0).content.content
+    expect(runs.map((run) => [run.text, run.marks.length])).toEqual([
+      ['See', 0],
+      ['Figure 1', 1],
+      ['!', 0],
+    ])
+  })
+})
+
 describe('what stands in a line of text', () => {
   const source = { tag: 'A1', type: 'Book', author: 'A', title: 'T', year: '2026' }
   const inserts: [string, string, () => unknown][] = [

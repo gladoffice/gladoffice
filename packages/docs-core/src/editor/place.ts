@@ -9,21 +9,33 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
 
 /** the table cell the selection ends in */
-export function cellOf({ selection: { $to } }: EditorState): PmNode | null {
+export function cellOf({ selection: { $to } }: EditorState | Transaction): PmNode | null {
   for (let depth = $to.depth; depth > 0; depth--)
     if (/^docTable(Cell|Header)$/.test($to.node(depth).type.name)) return $to.node(depth)
   return null
 }
 
-/** the end of the top-level block the selection ends in */
-export const blockEnd = ({ selection: { $to } }: EditorState): number =>
-  $to.depth > 0 ? $to.after(1) : $to.pos
-
-/** where a block goes: the selection's end, splitting a paragraph only in the middle of its text */
-function blockPlace(state: EditorState): number {
-  const { $to } = state.selection
-  if (cellOf(state)) return blockEnd(state)
-  return $to.depth > 0 && $to.parentOffset === 0 && $to.parent.childCount ? $to.before() : $to.pos
+/**
+ * Where a block goes: at the selection's end, or after the `whole` paragraph it ends in. The
+ * paragraph is split in the middle of its text, and where the block would leave its page or its
+ * section: a page break stays in the first half, a section ends with the last.
+ */
+function blockPlace(tr: Transaction, whole: boolean): number {
+  const { $to } = tr.selection
+  const { parent } = $to
+  if (!$to.depth) return $to.pos
+  if (!parent.isTextblock || cellOf(tr)) return $to.after(1)
+  const { pageBreakBefore, sectionBreak } = parent.attrs
+  const { size } = parent.content
+  const offset = whole ? size : $to.parentOffset
+  // a block takes the place of an empty paragraph
+  if (!size && !whole && !pageBreakBefore && !sectionBreak) return $to.pos
+  if (offset === size && !sectionBreak) return $to.after()
+  if (!offset && !pageBreakBefore) return $to.before()
+  const at = $to.start() + offset
+  tr.split(at, 1, [{ type: parent.type, attrs: { ...parent.attrs, pageBreakBefore: false } }])
+  if (sectionBreak) tr.setNodeAttribute($to.before(), 'sectionBreak', false)
+  return at + 1
 }
 
 /** a text caret at `pos`; between blocks, where there is no text, in a new empty paragraph */
@@ -53,17 +65,22 @@ export function insertInline(
 }
 
 /**
- * Insert whole blocks at the end of the selection, after the table when it is in one, or at
- * `at`; the position they were inserted at, null when they were not.
+ * Insert whole blocks at the end of the selection, after the table when it is in one, `after` the
+ * whole block it is in, or at a position; the position they were inserted at, null when they
+ * were not.
  */
 export function insertBlock(
   editor: Editor,
   content: JSONContent | JSONContent[],
-  at: number | Range = blockPlace(editor.state),
+  at?: 'after' | number | Range,
   chain = editor.chain().focus(),
 ): number | null {
+  let place: number | Range
   const done = chain
-    .insertContentAt(at, content)
+    .command(({ tr, commands }) => {
+      place = at === undefined || at === 'after' ? blockPlace(tr, at === 'after') : at
+      return commands.insertContentAt(place, content)
+    })
     .command(({ tr }) => {
       const { $to } = tr.selection
       if ($to.parent.isTextblock) return true
@@ -72,5 +89,5 @@ export function insertBlock(
       return true
     })
     .run()
-  return done ? (typeof at === 'number' ? at : at.from) : null
+  return done ? (typeof place! === 'number' ? place : place!.from) : null
 }
