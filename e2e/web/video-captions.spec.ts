@@ -195,7 +195,10 @@ test.describe('video captions', () => {
   })
 
   test('a video exports with burned-in captions and an SRT file', async ({ page }, testInfo) => {
-    test.skip(test.info().project.name === 'webkit', 'WebKit in Playwright cannot export video')
+    test.skip(
+      test.info().project.name === 'webkit',
+      'WebKit in Playwright cannot decode the video back',
+    )
     test.setTimeout(240_000)
     const doc = video({
       cues: [{ id: 'a', start: 1000, end: 3000, text: 'Burned in' }],

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
+import { modKey } from './sheets-nightly-helpers'
 
 type SheetsWindow = Window & {
   __gladofficeDebug?: {
@@ -13,13 +14,6 @@ type SheetsWindow = Window & {
     }
   }
 }
-
-/**
- * The key Univer reads as Ctrl/Cmd. Its platform check reads `navigator.appVersion`, and
- * Playwright's WebKit reports a Mac one on every host, so there Univer takes Cmd (Meta) as
- * its Ctrl key, as it does in Safari on a Mac; a Control press reaches no Univer shortcut.
- */
-const modKey = (browserName: string) => (browserName === 'webkit' ? 'Meta' : 'ControlOrMeta')
 
 test('Sheets background selection keeps the shell language menu open', async ({ page }) => {
   await fallbackFileApis(page)

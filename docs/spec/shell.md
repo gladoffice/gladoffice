@@ -2707,7 +2707,7 @@ timer` (`apps/web/tests/prefetch.test.ts`), `an opened editor
 fetches its likely parts once it has mounted`
     (`apps/web/tests/workspace-opening-progress.test.ts`), `records editor use when a tab
 is created, not when a session restores one` (`apps/web/tests/workspace-tabs.test.ts`),
-    (E2E, `e2e/web/prefetch.spec.ts`, Chromium) `a first visit idle 10 s on Home fetches
+    (E2E, `e2e/web/prefetch.spec.ts`; the third in Chromium only) `a first visit idle 10 s on Home fetches
 the Docs, PDF and artboard openings and not Sheets`, `Home with Save-Data fetches no
 editor code while idle`, `opening an editor during the idle preload gets its files
 first`, `the installed app on a metered connection prefetches the editor used before`,
@@ -5558,8 +5558,12 @@ header row sets the opacity in one undo step`.
   chunk's CSS: the first family piece drawn in a document puts it in that document's head,
   once, before every other stylesheet (`menuBarStyles`, `packages/ui/src/menu-bar-styles.ts`),
   so the Office and Artboard editors, which load the File menu but draw none of these
-  pieces, load none of it. Acceptance: `the menu bar's stylesheet goes into the document
-once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
+  pieces, load none of it. WebKit applies such a stylesheet late (below), when the buttons
+  are already drawn, so the menu, toolbar and library buttons have no transition: with SVG
+  Vector's blanket 150 ms colour fade they faded in from the browser's own grey on open.
+  Their hover changes at once in every editor of the family. Acceptance: `the menu bar's
+stylesheet goes into the document once, first, when a piece is drawn`, `the family's
+buttons never fade in from the browser's own colours` (`packages/ui/tests/menu-bar.test.ts`).
 - Each editor keeps its kind colour (`--accent`, or `--tool-accent` where the editor uses
   `--accent` for something else); colours come only from the theme tokens, light and dark;
   the row mirrors in right-to-left languages.

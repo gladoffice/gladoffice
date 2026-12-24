@@ -147,7 +147,7 @@ test.describe('the SVG assets source', () => {
   })
 
   test('an animated SVG asset moves in a video export', async ({ page, browserName }, testInfo) => {
-    test.skip(browserName === 'webkit', "Playwright's WebKit has no video encoder")
+    test.skip(browserName === 'webkit', 'WebKit in Playwright cannot decode the video back')
     await page.goto('/new/video')
     const frame = await editor(page, 'design')
     await expect(frame.locator('.gladoffice-artboard[data-kind="video"]').first()).toBeAttached()
