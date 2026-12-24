@@ -12,9 +12,19 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { extname, join, resolve, sep } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { isViewer } from '../../apps/web/src/file-kind'
+import { homeCardRegistry } from '../../apps/web/src/shell-registry'
 import { headersForPath, parseStaticHeaders } from '../../apps/web/config/static-headers'
-import { dropFile, editor, fallbackFileApis, lanePort, repoRoot } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  lanePort,
+  repoRoot,
+  savedSession,
+  saveDownload,
+} from './helpers'
 
 const port = Number(process.env.GLADOFFICE_TEST_STALE_PORT ?? lanePort(20))
 const origin = `http://127.0.0.1:${port}`
@@ -34,6 +44,9 @@ const types: Record<string, string> = {
   '.woff2': 'font/woff2',
 }
 const textual = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest'])
+
+/** a file of the build the host does not answer, as when a visit ends before it was fetched */
+let unreachable: RegExp | undefined
 
 /** what the host serves: the build as built, or after a release */
 type Release =
@@ -110,6 +123,7 @@ test.beforeAll(async () => {
   const rules = parseStaticHeaders(readFileSync(join(root, '_headers'), 'utf8'))
   server = createServer((request, response) => {
     const { pathname } = new URL(request.url ?? '/', origin)
+    if (unreachable?.test(pathname)) return void response.writeHead(503).end()
     const { body, type } = serve(pathname)
     for (const [name, value] of Object.entries(headersForPath(rules, pathname)))
       response.setHeader(name, value)
@@ -127,6 +141,7 @@ test.afterAll(async () => {
 
 test.beforeEach(async ({ page }) => {
   release = { kind: 'built' }
+  unreachable = undefined
   await fallbackFileApis(page)
 })
 
@@ -253,4 +268,102 @@ test('a lazy chunk that throws while it runs neither reloads nor offers a reload
   expect(
     await page.evaluate(() => sessionStorage.getItem('gladoffice-stale-build-reload')),
   ).toBeNull()
+})
+
+/** the kinds that hold work, each with the address of a new one (a viewer only converts) */
+const editable = homeCardRegistry
+  .filter(({ kind }, i, all) => !isViewer(kind) && all.findIndex((c) => c.kind === kind) === i)
+  .map(({ kind, newTypes }) => ({ kind, type: newTypes[0]![0] }))
+
+/**
+ * What the first edit asks for (src/prefetch.ts, `work`): every file `editor-preload.json` lists
+ * for `kind` but the encoders of rare formats; none for a kind switched off in this build.
+ */
+const saveCode = (page: Page, kind: string): Promise<string[]> =>
+  page.evaluate(async (kind) => {
+    const { editors } = await (await fetch('editor-preload.json')).json()
+    const files: string[] = editors[kind] ?? []
+    return files.filter((file) => !/\/(?:avif_enc|fdk_aac)-/.test(file))
+  }, kind)
+
+/** whether the browser's caches hold every one of `files` */
+const stored = (page: Page, files: string[]) =>
+  page.evaluate(async (files) => {
+    for (const file of files)
+      if (!(await caches.match(new URL(file, document.baseURI)))) return false
+    return true
+  }, files)
+
+/**
+ * The host drops every file of the window's release. The work still gets its recovery copy and
+ * is saved, from the stored files alone and with no reload.
+ */
+async function savedAfterRelease(page: Page, testInfo: TestInfo, kind: string) {
+  const loads = reloads(page)
+  release = { kind: 'renamed' }
+  await expect
+    .poll(async () => (await savedSession(page)).tabs.map((tab) => tab.kind), { timeout: 60_000 })
+    .toEqual([kind])
+  const { bytes } = await saveDownload(page, testInfo, 'kept')
+  // a new text file is empty
+  if (kind !== 'code') expect(bytes.length).toBeGreaterThan(0)
+  expect(loads.count).toBe(-1)
+}
+
+for (const { kind, type } of editable)
+  test(`after a release, work begun in a ${kind} window is recovered and saved`, async ({
+    page,
+  }, testInfo) => {
+    test.slow()
+    await controlledShell(page)
+    const files = await saveCode(page, kind)
+    test.skip(!files.length, `${kind} is not in this build`)
+    await page.goto(`/#/new/${type}`)
+    await editor(page, kind)
+    // as the first edit does (the picture test below makes a real one)
+    await page.evaluate(async (files) => {
+      for (const file of files) await (await fetch(file)).arrayBuffer()
+    }, files)
+    await expect.poll(() => stored(page, files)).toBe(true)
+    await savedAfterRelease(page, testInfo, kind)
+  })
+
+test("a picture's first edit stores its save code, which a release then cannot take away", async ({
+  page,
+}, testInfo) => {
+  test.slow()
+  await controlledShell(page)
+  await page.locator('.create-card.image').click()
+  const root = await editor(page, 'image')
+  const files = await saveCode(page, 'image')
+  expect(await stored(page, files)).toBe(false)
+  await root.locator('[data-pe-new-layer]').click()
+  await expect.poll(() => stored(page, files), { timeout: 60_000 }).toBe(true)
+  await savedAfterRelease(page, testInfo, 'image')
+})
+
+test('Reload with a recovery copy that cannot be made asks, and the work stays', async ({
+  page,
+}) => {
+  test.slow()
+  await controlledShell(page)
+  // neither the last visit nor this one got the encoder, and the host has it no more
+  unreachable = /\/assets\/codec-[^/]+\.js$/
+  await page.locator('.create-card.image').click()
+  const root = await editor(page, 'image')
+  await root.locator('[data-pe-new-layer]').click()
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  release = { kind: 'renamed' }
+  const loads = reloads(page)
+  await expect(notice(page)).toBeVisible({ timeout: 60_000 })
+  await page.locator('#notices').getByRole('button', { name: 'Reload', exact: true }).click()
+  await page.locator('#confirm-dialog button[value="confirm"]').click()
+  const lost = page.locator('#confirm-dialog', { hasText: 'No recovery copy' })
+  await expect(lost).toBeVisible({ timeout: 60_000 })
+  await lost.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(lost).toBeHidden()
+  // the offer stays
+  await expect(notice(page)).toBeVisible()
+  expect(loads.count).toBe(-1)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
 })

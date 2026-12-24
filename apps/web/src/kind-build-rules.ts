@@ -143,6 +143,13 @@ export const libraryAgentTools: AfterOpenRule = {
   why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset an insert names (agent-editors.md, Library pictures and SVG assets in Docs and PDF; library-tools.ts), so a first offline call finds them",
 }
 
+/** embedded fonts, in the save of Docs, Slides and Design (`onUseAfterOpen`; font-embedding.md) */
+const fontEmbedding: AfterOpenRule = {
+  module:
+    /\/packages\/fonts\/src\/embed\/index\.ts$|\/apps\/docs\/src\/renderer\/font-embed-save\.ts$|\/packages\/artboard\/src\/(?:fonts\/embedding|pptx\/embed-fonts)\.ts$/,
+  why: "what every Save and recovery copy of a document with embedded fonts loads, which fails without it (Save As' Embed fonts row, the shell's, stays hidden without its own code)",
+}
+
 /**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
  * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
@@ -157,6 +164,7 @@ export const artboardOnUse: AfterOpenRule[] = [
     module: /\/packages\/artboard\/src\/export\/glad-package\.ts$/,
     why: 'the .glad worker every .glad and .pptx save goes through',
   },
+  fontEmbedding,
   colorField,
 ]
 
@@ -513,5 +521,6 @@ export const docsOnUse: AfterOpenRule[] = [
     why: "a .docx with a 3D picture: the open pass and the stale poster check (docs-model3d.md, Laziness and budgets), so one opens for the first time offline; three.js, which only a stale poster's drawing loads, stays out",
   },
   libraryAgentTools,
+  fontEmbedding,
   colorField,
 ]

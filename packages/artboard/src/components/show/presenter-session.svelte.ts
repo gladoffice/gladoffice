@@ -19,8 +19,9 @@ import { CalcLive, fieldKey } from '../../calc/live.svelte'
 import { ui } from '../uiState.svelte'
 import { ShowTools, showMove, type ShowMove } from './tools.svelte'
 import { ShowWheel } from './wheel'
+import { ShowClips } from './show-clips'
 import { showEscapeDown, showEscapeUp } from './escape-lock'
-import { showSession, showSounds, showTimeline, type ShowStep } from './stage'
+import { followLink, showSession, showSounds, showTimeline, type ShowStep } from './stage'
 
 export class PresenterSession {
   /** a custom show plays only its slides, in its order */
@@ -41,6 +42,8 @@ export class PresenterSession {
   readonly number = ++showSession.count
   /** the pen, the laser and the blank screen: drawn in either window, shown on both */
   readonly tools = new ShowTools()
+  /** the slide's clips, one player state for both windows */
+  readonly clips = new ShowClips()
 
   readonly count = $derived(this.show.doc.pages.length)
   readonly page = $derived(this.show.doc.pages[this.show.index]!)
@@ -158,6 +161,13 @@ export class PresenterSession {
     } else if (this.nextIndex !== this.show.index) this.go(this.nextIndex, 'forward')
   }
   end = () => this.#end(this.show.index)
+  /** a click on the slide in either window: its link, as in Present, unless a tool is up */
+  follow = (e: MouseEvent) => {
+    if (this.tools.tool !== 'arrow') return
+    const { nextIndex, prevIndex, moves, go } = this
+    const { index, doc } = this.show
+    followLink(e.target as Element, { pages: doc.pages, index, nextIndex, prevIndex, moves, go })
+  }
 
   /** what each of the keys' moves does; the wheel's steps are two of them */
   readonly moves: Record<ShowMove, () => void> = {

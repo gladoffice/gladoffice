@@ -142,6 +142,22 @@ it('a type that also drops the macros shows the macros caution after its own', a
   )
 })
 
+it('an edited signed file says that editing ends its signature', async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  const format = {
+    id: 'docx',
+    extensions: ['docx'],
+    mimeType: 'application/octet-stream',
+    signed: true as const,
+  }
+  void askSaveFormat('a.docx', [format], undefined, 'docs').catch(() => {})
+  flushSync()
+  expect(target.querySelector('.save-format-notice')?.textContent?.trim()).toBe(
+    'Editing this file ends its digital signature.',
+  )
+})
+
 it("Audio's 24-bit FLAC has its own label beside the 24-bit WAV", async () => {
   const target = document.body.appendChild(document.createElement('div'))
   component = mount(Dialogs, { target })

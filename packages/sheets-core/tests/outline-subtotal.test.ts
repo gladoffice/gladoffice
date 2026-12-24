@@ -47,5 +47,11 @@ describe('outline, subtotal and text to columns rules', () => {
     expect(splitFields('x  y', 'space', undefined, true)).toEqual(['x', 'y'])
     expect(splitFields('a|b', 'custom', '|')).toEqual(['a', 'b'])
     expect(splitFields('abc', 'comma')).toBeNull()
+    // an identifier past 15 digits is text, or its last digits would be lost
+    expect(splitFields('12345678901234567890,-1234567890123456,123456789012345', 'comma')).toEqual([
+      '12345678901234567890',
+      '-1234567890123456',
+      123456789012345,
+    ])
   })
 })

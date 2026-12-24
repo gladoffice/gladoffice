@@ -9,7 +9,9 @@
  */
 import { createAgentRpcClient } from '@gladoffice/platform/agent-rpc'
 import { endSheetsEngines, pageSheetsEngines } from '@gladoffice/platform/native-sheets-engines'
+import { isProtectedPackage } from '@gladoffice/platform/compound-file'
 import { quietPlatform } from '@gladoffice/platform/quiet-platform'
+import { openErrorText } from '@gladoffice/ui/open-errors'
 import type {
   AgentProgress,
   EditorCapture,
@@ -132,6 +134,8 @@ export async function openHidden(
 ): Promise<HiddenEditor> {
   const { signal } = options
   if (signal?.aborted) throw aborted()
+  // nobody sees a password prompt here
+  if (isProtectedPackage(file)) throw failed(await openErrorText(options.lang, 'needsPassword'))
   const notes: string[] = []
   // every running step rejects at once on abort or dispose
   const running = new Set<(error: unknown) => void>()

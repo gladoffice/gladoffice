@@ -60,6 +60,11 @@ describe('permissions', () => {
       expect(permissionAllowed('local-fonts', at), at).toBe(true)
   })
 
+  it('the screen stays on for our own page only', () => {
+    expect(permissionAllowed('screen-wake-lock', 'app://gladoffice/#/slides')).toBe(true)
+    expect(permissionAllowed('screen-wake-lock', 'https://example.com/')).toBe(false)
+  })
+
   it('another origin, or a permission not on the list, is refused', () => {
     expect(permissionAllowed('local-fonts', 'gladoffice-content://localhost/show.html')).toBe(false)
     expect(permissionAllowed('local-fonts', 'app://other/')).toBe(false)

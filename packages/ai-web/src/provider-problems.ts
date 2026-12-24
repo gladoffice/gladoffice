@@ -68,7 +68,8 @@ export function providerProblemOf(message: string): ProviderProblem | null {
 
 const TOO_LARGE =
   /context|too (large|long|many tokens)|maximum (context|length|input)|token limit|exceeds?|payload|request entity/
-const MODEL = /model/
+/** OpenRouter says "No endpoints found for <model>" */
+const MODEL = /model|no endpoints found for/
 /** an account with no balance, credit or quota left (DeepSeek, OpenRouter, Anthropic, OpenAI) */
 const BALANCE =
   /insufficient[ _](balance|credits?|funds|quota)|credit balance|exceeded your current quota/
@@ -87,6 +88,8 @@ export function classifyStatus(
   if (status === 429 || status === 402) return 'rate-limit'
   if (status === 413) return 'too-large'
   if (status >= 500) return 'server'
+  // OpenRouter: the address is right, but no provider of the model takes tools or pictures
+  if (status === 404 && text.includes('no endpoints found that support')) return 'bad-request'
   if (status === 404) return fixedEndpoint || MODEL.test(text) ? 'model' : 'not-found'
   if (status === 400 || status === 422) {
     if (BALANCE.test(text)) return 'rate-limit'

@@ -116,11 +116,20 @@
         <div
           class="presenter-slide"
           data-presenter-slide
+          role="presentation"
+          onclick={session.follow}
           style:width="{show.doc.width * scale}px"
           style:height="{session.height * scale}px"
         >
           <!-- the clips play here without sound: the audience's page has it -->
-          <ShowSlide step={show} motion={session.motion} show={session.number} {scale} silent>
+          <ShowSlide
+            step={show}
+            motion={session.motion}
+            show={session.number}
+            {scale}
+            clips={session.clips}
+            silent
+          >
             <InkLayer
               {tools}
               page={session.page.id}

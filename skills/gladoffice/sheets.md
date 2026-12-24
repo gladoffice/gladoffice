@@ -32,7 +32,7 @@ The domain: `sheet` (.xlsx, and .gladsheet, a workbook kept in git as text files
 
 ## Reading a workbook
 
-- xlsx: `gladoffice convert file.xlsx --to csv --sheet <name> --out file.csv` for a whole sheet as displayed text (`--region DE` shows, and for a CSV input reads, dates and numbers as that region writes them; `--delimiter comma|semicolon|tab` pins where a CSV input splits, `--decimal point|comma` its decimal separator), or `gladoffice sheet read file.xlsx --range A1:H200 --json` for raw values (without `--range` it stops at 500 rows and says `truncated: true`; `--stats` first to size a workbook, `--cols`/`--max-rows` to page through a wide or long sheet, `--where formula` for the formulas alone).
+- xlsx: `gladoffice convert file.xlsx --to csv --sheet <name> --out file.csv` for a whole sheet as displayed text (`--region DE` shows, and for a CSV input reads, dates and numbers as that region writes them; `--delimiter comma|semicolon|tab` pins where a CSV input splits, `--decimal point|comma` its decimal separator), or `gladoffice sheet read file.xlsx --range A1:H200 --json` for raw values (without `--range` it stops at 500 rows and 100 columns, says `truncated: true` and gives the ranges to continue in `note`; `--stats` first to size a workbook, `--cols`/`--max-rows` to page through a wide or long sheet, `--where formula` for the formulas alone).
 
 ## Before you say "done"
 

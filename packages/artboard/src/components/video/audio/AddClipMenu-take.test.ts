@@ -15,6 +15,8 @@ const mic = vi.hoisted(() => ({
   stop: vi.fn(),
   released: vi.fn(),
   blob: null as Blob | null,
+  /** the recorder stops by itself: its microphone is gone */
+  lost: () => {},
 }))
 vi.mock('./record', () => ({
   canRecordVoice: () => true,
@@ -24,6 +26,7 @@ vi.mock('./record', () => ({
   recordVoice: () => {
     let finish: (b: Blob | null) => void = () => {}
     const done = new Promise<Blob | null>((resolve) => (finish = resolve))
+    mic.lost = () => finish(mic.blob)
     return {
       level: () => 0.5,
       stop: () => {
@@ -134,12 +137,17 @@ it('Record counts in 3-2-1, records, and Stop puts a Voice recording of its leng
 })
 
 /** the Voice menu at 3000 ms, recording past its count-in */
-async function recording() {
+async function recording(
+  extra: {
+    onRefused?: (take: Blob, name: string) => Promise<void>
+    onBusy?: (message: string) => () => void
+  } = {},
+) {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
   mic.stop.mockClear()
   mic.blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm' })
   const props = { add: vi.fn(), onclose: vi.fn(), onRecordStart: vi.fn(), onRecordStop: vi.fn() }
-  const menu = render(AddClipMenu, { lane: 'voice', at: 3000, ...props })
+  const menu = render(AddClipMenu, { lane: 'voice', at: 3000, ...props, ...extra })
   flushSync()
   await fireEvent.click(menu.container.querySelector('[data-voice-record]')!)
   await vi.waitFor(() => expect(menu.container.querySelector('[data-voice-count]')).not.toBeNull())
@@ -160,6 +168,50 @@ it('Esc while recording stops the take and adds it at the playhead', async () =>
     name: 'Voice recording',
     start: 3000,
   })
+  menu.unmount()
+})
+
+it('the tab is busy while a take records, until it is added or dropped', async () => {
+  const ended = vi.fn()
+  const onBusy = vi.fn(() => ended)
+  const kept = await recording({ onBusy })
+  expect(onBusy.mock.calls).toEqual([['Recording']])
+  kept.add.mockImplementation(() => expect(ended).not.toHaveBeenCalled())
+  await fireEvent.click(kept.menu.container.querySelector('[data-voice-stop]')!)
+  await vi.waitFor(() => expect(kept.add).toHaveBeenCalledOnce())
+  kept.menu.unmount()
+  expect(ended).toHaveBeenCalledOnce()
+  const dropped = await recording({ onBusy })
+  expect(onBusy).toHaveBeenCalledTimes(2)
+  dropped.menu.unmount()
+  expect(ended).toHaveBeenCalledTimes(2)
+})
+
+it('a recording over 50 MB says so and is offered as a file', async () => {
+  const ended = vi.fn()
+  const onRefused = vi.fn(async (_take: Blob, _name: string) => {
+    expect(ended).not.toHaveBeenCalled()
+  })
+  const { menu, add, onclose } = await recording({ onRefused, onBusy: () => ended })
+  mic.blob = new Blob([new Uint8Array(50 * 1024 * 1024 + 1)], { type: 'audio/webm' })
+  try {
+    await fireEvent.click(menu.container.querySelector('[data-voice-stop]')!)
+    await vi.waitFor(() => expect(onRefused).toHaveBeenCalledOnce())
+    expect(onRefused).toHaveBeenCalledWith(mic.blob, 'Voice recording.webm')
+    await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce())
+    expect(add).not.toHaveBeenCalled()
+    expect(onclose).not.toHaveBeenCalled()
+    expect(menu.getByRole('alert').textContent).toBe('An audio clip can be at most 50 MB.')
+  } finally {
+    menu.unmount()
+  }
+})
+
+it('a microphone that disappears ends the recording and adds the take', async () => {
+  const { menu, add, onRecordStop } = await recording()
+  mic.lost()
+  await vi.waitFor(() => expect(add).toHaveBeenCalledOnce())
+  expect(onRecordStop).toHaveBeenCalledOnce()
   menu.unmount()
 })
 

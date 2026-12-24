@@ -47,7 +47,6 @@ import {
   BORDER_COMMAND_TYPES,
   BORDER_LINE_STYLE_TYPES,
 } from '../univer-state'
-import { ensureTextToColumns, SPLIT_TEXT_TO_COLUMNS_ID } from '../text-to-columns'
 import { autosumRange } from '../autosum-range'
 import type { RibbonCommandContext } from '../ribbon-actions'
 
@@ -736,16 +735,20 @@ export function handleStyleCommand(
         if (!Number.isInteger(delimiter) || delimiter <= 0) return
         ctx.setMessage(t('appSplitIntoColumns'))
         // our corrected copy of Univer's command (text-to-columns.ts)
-        ensureTextToColumns(runtime.univer.__getInjector().get(ICommandService))
-        void runtime.univerAPI.executeCommand(SPLIT_TEXT_TO_COLUMNS_ID, {
-          range: {
-            startRow: range.getRow(),
-            endRow: range.getRow() + range.getHeight() - 1,
-            startColumn: range.getColumn(),
-            endColumn: range.getColumn(),
-          },
+        const params = {
+          unitId: range.getUnitId(),
+          subUnitId: range.getSheetId(),
+          range: range.getRange(),
           delimiter,
-        })
+          date1904: ctx.lazyWorkbookRef.current?.file.date1904 === true,
+        }
+        import('../text-to-columns').then(
+          ({ ensureTextToColumns, SPLIT_TEXT_TO_COLUMNS_ID }) => {
+            ensureTextToColumns(runtime.univer.__getInjector().get(ICommandService))
+            void runtime.univerAPI.executeCommand(SPLIT_TEXT_TO_COLUMNS_ID, params)
+          },
+          (error) => ctx.setMessage(error instanceof Error ? error.message : String(error)),
+        )
         return
       }
       case 'border': {

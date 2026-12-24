@@ -413,8 +413,9 @@ mod tests {
         std::fs::create_dir_all(outside.join("old")).unwrap();
         let grants = Grants::default();
         grants.grant_folder(&package.to_string_lossy());
-        let media = grants.check_folder(&package.join("media").to_string_lossy()).unwrap();
         // the walk taken where openat2 is missing or blocked
+        #[cfg(not(target_os = "macos"))]
+        let media = grants.check_folder(&package.join("media").to_string_lossy()).unwrap();
         #[cfg(not(target_os = "macos"))]
         let walk = |path: &Path| crate::folder::open_walking(path);
         #[cfg(not(target_os = "macos"))]

@@ -16,9 +16,12 @@ import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
 import { csvChoiceFlags } from '../formats/csv'
 import { computeFormulaCells } from '../formats/xlsx-formulas'
 import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xlsx-dsl'
+import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
 import { readInput, resolveInput, resolveOutput } from '../fs'
+import { assertOfficeOut } from '../in-place-output'
+import { noteRead } from '../read-files'
 import {
   docInfoFailures,
   docInfoPatch,
@@ -160,10 +163,19 @@ async function read(
   for (const warning of warnings ?? []) ctx.warn(warning)
   const filled = rows.filter((r) => r.some((v) => v !== null)).length
   const head = `${basename(path)} · ${data.sheet}!${data.range}`
+  // a count says when it is not the whole sheet's (--stats counts past --max-rows)
+  const wider = data.columnsTotal !== undefined
+  const unread = [
+    ...(wider ? [`${data.columnsShown} of ${data.columnsTotal} columns`] : []),
+    ...(data.rowsShown < data.rowsTotal && !(stats && options.maxRows)
+      ? [`${data.rowsShown} of ${data.rowsTotal} rows`]
+      : []),
+  ]
+  const scope = unread.length ? ` in ${unread.join(' and ')}` : ''
   const summary = data.stats
-    ? `${head}: ${data.stats.nonEmpty} non-empty cells, ${data.stats.formulas} formulas, ${data.stats.errors} errors`
+    ? `${head}: ${data.stats.nonEmpty} non-empty cells, ${data.stats.formulas} formulas, ${data.stats.errors} errors${scope}`
     : where
-      ? `${head}: ${data.matches} ${where} cells`
+      ? `${head}: ${data.matches} ${where} cells${scope}`
       : `${head}: ${filled} non-empty rows`
   const detail: Record<string, unknown> = {
     ...(where || data.stats ? {} : { rows, formulas }),
@@ -182,6 +194,12 @@ async function read(
     const [, endCol] = /:([A-Z]+)\d+$/.exec(data.range)!
     const next = `${col}${Number(row) + data.rowsShown}:${endCol}${Number(row) + data.rowsTotal - 1}`
     notes.push(`${data.rowsShown} of ${data.rowsTotal} rows shown; continue with --range ${next}`)
+  }
+  if (wider) {
+    const next = `${columnLabel(data.columnsShown!)}1:${columnLabel(data.columnsTotal! - 1)}${data.rowsTotal}`
+    notes.push(
+      `${data.columnsShown} of ${data.columnsTotal} columns shown; continue with --range ${next}`,
+    )
   }
   if (notes.length) detail.note = notes.join('; ')
   return { summary, detail }
@@ -218,6 +236,7 @@ async function apply(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx, 'xlsx')
+  assertOfficeOut(args, 'xlsx', path, 'gladsheet')
   const cellsSpec = flagString(args, 'cells')
   const opsSpec = flagString(args, 'ops')
   if (!cellsSpec && !opsSpec)
@@ -320,6 +339,7 @@ async function applyOps(
   const { path } = input
   const { ops, aliased } = await canonicalOps(readJsonList(spec, '--ops', ctx), 'sheets')
   const source = readFileSync(input.xlsx)
+  noteRead(input.xlsx, source)
   const mode = batchMode(args)
   const { outcome: r, failures, applied } = await runBatch(source, ops, mode, args, ctx, input.xlsx)
   const info = docInfoPatch(ops)
@@ -546,6 +566,7 @@ async function applyCells(
     )
   }
   const source = readFileSync(input.xlsx)
+  noteRead(input.xlsx, source)
   const { written: r, gladsheet } = await writeSheet(
     input,
     output,

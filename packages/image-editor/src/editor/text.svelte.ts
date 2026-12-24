@@ -33,6 +33,8 @@ export function dropText(ed: EditorState, inCommand = false) {
   }
 }
 export function commitText(ed: EditorState, inCommand = false) {
+  // a phone keyboard keeps a word composed until a space: the tap that ends the text comes first
+  ed.textEdit?.takeComposed()
   const current = ed.text
   const layer = ed.textLayer
   dropText(ed, inCommand)

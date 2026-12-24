@@ -69,6 +69,7 @@ interface EditorContext {
   blank?: DesignBlank // a new design's canvas (Home's Website & App card)
   onImportReport?(summary: ImportSummary): void // what opening a .pptx found
   front?: FrontSignal // whether the tab is in front; behind, the editor rests (shell.md, Background tabs rest)
+  closed?: AbortSignal // aborted when the tab closes, also while the editor mounts: a long opening stops
 }
 interface FrontSignal {
   readonly front: boolean
@@ -360,6 +361,15 @@ never stall in Converting`.
   responses are retried on the next conversion attempt. Acceptance
   (`packages/office-convert/tests/convert.test.ts`):
   `a transient HTTP failure does not prevent retrying office conversion`.
+  **Not downloaded yet.** A list that cannot be read, or a module that cannot download while
+  the browser is offline, is not a missing converter: `convert` rejects with
+  `ConvertRefusedError` (`converterOffline`), and Docs, Sheets and Slides say "Connect to the
+  internet once to download it, then try again." A file with a password is the other refusal
+  (`needsPassword`; docs-encrypted-files.md, Old formats). Acceptance
+  (`packages/office-convert/tests/refused.test.ts`): `with no connection the converter is not
+downloaded yet, not missing from the build`, `a module that cannot download with no
+connection says the same`; (E2E, `e2e/web/protected-office-files.spec.ts`) `an old format
+with no connection asks to connect once`.
   **No 3-minute hangs** (office-convert review, 2026-12-17). A frame page that loads and
   does not say `ready` within 5 s (a long-lived tab asking for a release's module folder
   that is gone gets a 404 page) fails its job at once, and every failed conversion forgets
@@ -601,6 +611,14 @@ read is read by fflate`.
     an `Override` for a missing part is removed; a relationship whose internal target
     does not exist is dropped when its source part does not reference its id; a
     repeated relationship id is renamed.
+  - digital signature (2026-12-24): its parts (`_xmlsignatures/`, or .NET's
+    `package/services/digital-signature/`), their relationship and their content types are left
+    out, as the signature is over the content before the edit
+    ([conversions.md](conversions.md), 11, A signed file). The signature of a VBA project is
+    another one and stays with the project. Acceptance
+    (`packages/ooxml-repair/tests/signature.test.ts`): `a saved docx keeps no part,
+relationship or content type of its signature` (also xlsx and pptx), `a package without a
+signature keeps its bytes, and only an Office package has one`.
   - text with leading or trailing spaces (`w:t`, `w:delText`, `w:instrText`, `x:t`)
     gets `xml:space="preserve"`.
   - formulas in Excel's file form (2026-11-03; Excel refuses a workbook that stores a
@@ -1220,7 +1238,10 @@ cutout caches`, `measures and removes the speech cache`; (`apps/web/tests/static
     `hashed converter pieces, OCR, cutout, runtime and speech files are cached for a year`; (E2E, `e2e/web/convert-offline.spec.ts`, Chromium) `a doc
 opens offline after the converter was used once`.
 - **A release removes the previous release's lazy chunks.** A window opened before the
-  release still asks for its own hashed files; one it never loaded is gone from the
+  release still asks for its own hashed files, and so does a returning visitor's window whose
+  worker still answers with its own release. A deploy therefore keeps the hashed files of the
+  last ten releases on the site (docs/RELEASE.md, Files of earlier releases). A file that is
+  older, or on a host that keeps nothing, is gone from the
   server and not in any cache, so its feature (Present, an export, an editor) cannot
   load. The host answers a missing path with its not-found page (`404.html`, status 404;
   `vite preview` without this repository's plugin and other hosts with a single-page
@@ -1272,6 +1293,20 @@ exists, its install fails or it never takes over`.)
     is available. Reload to continue." with **Reload**, which keeps recovery copies and
     asks first when files have unsaved changes, as "Update ready · Reload" does. When
     that offer is already up, it stays instead (one release, one notice; shell.md, Notices).
+    **Reload** then lets running saves finish (10 s at most), writes the recovery copies, a
+    second time if an edit is still in none, and checks. If a copy could not be made, it asks
+    once more, naming the documents ("No recovery copy of the latest changes could be made in:
+    …"); Cancel keeps the page and the notice. The reload also brings back a new tab with
+    nothing in it that had no recovery copy yet, which the session does not hold otherwise. A
+    new tab made from a library item, a file or pictures that has no copy yet counts as unsaved
+    work here: the shell offers the reload and never does it by itself
+    (`apps/web/tests/workspace-recovery.test.ts`: `a reload whose recovery copy fails stops and
+asks, and never leaves unasked`, `an empty new tab without a recovery copy comes back after a
+reload`, `Reload copies again what was edited while a copy was made, and asks nothing`,
+    `Reload lets a running save finish, and asks nothing`, `a new tab made from a file or from
+pictures, with no copy yet, is never reloaded away unasked`, `the empty tab survives a
+session save while the reload waits for the new worker`; `e2e/web/stale-chunk.spec.ts`: `Reload with a recovery copy that cannot be made asks,
+and the work stays`).
   - **No HTML in place of a build file.** The service worker never stores, and answers
     404 for, an HTML response to a request for a build file that is not HTML (the host's
     fallback page), so no cache keeps a page in place of a chunk
@@ -1282,6 +1317,12 @@ page in place of a missing chunk, and stores nothing`). The production preview
     `answers a missing build file with 404, not the single-page fallback`;
     `tools/serve-static.mjs` already does). The deploy answers with its not-found page
     (`not_found_handling = "404-page"`), so the reload above is what recovers the window.
+  - **A 404 does not stick.** `_headers` rules match by path alone, so a missing file under
+    `/assets/` answers 404 with the one-year `immutable` header of the files there, and only a
+    Worker script could tell the two apart (Hosting, above, rules one out). A file comes back
+    when a later deploy keeps it again, so the service worker asks for a failed build file once
+    more past the browser's cache (`cache: 'reload'`; `asks the host again past a 404 the
+browser kept for a hashed file, of either release`).
   - Acceptance (`e2e/web/stale-chunk.spec.ts`, a release simulated by a server in the
     test that renames a chunk): `a chunk gone after a release reloads the page once and
 Present then works`, `with unsaved changes a gone chunk shows the reload notice and

@@ -7,7 +7,9 @@ import JSZip from 'jszip'
 import { setToastEmitter, type ToastData } from '@gladoffice/ui/toast-bus'
 import { createSheetsBridge } from '../src/web/bridge'
 import { setModuleLang } from '../src/renderer/i18n/locale'
+import { pagesToPdf } from '../src/web/print-pages'
 import type { OfficeFile } from '@gladoffice/platform'
+import { ConvertRefusedError } from '@gladoffice/office-convert'
 import type { SheetsConvertApi } from '../src/web/sheets-converter'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 
@@ -260,6 +262,8 @@ async function mount({
   const onEdit = vi.fn()
   const onReverted = vi.fn()
   const onSaveAsFirst = vi.fn()
+  const onBusy = vi.fn()
+  const exportFile = vi.fn()
   const open = vi.fn(async () => [book('A.xlsx'), book('B.xlsx')])
   const confirm = vi.fn(async () => false)
   const bridge = await createSheetsBridge(
@@ -274,7 +278,8 @@ async function mount({
       onOpeningProgress,
       onOpenedAsCopy,
       onSaveAsFirst,
-      exportFile: vi.fn(),
+      onBusy,
+      exportFile,
     } as never,
     {
       converter: async () => converter,
@@ -309,6 +314,8 @@ async function mount({
     onDirty,
     onReverted,
     onSaveAsFirst,
+    onBusy,
+    exportFile,
     confirm,
     requests,
     splitSave: () => {
@@ -585,6 +592,29 @@ describe('saving through the shell', () => {
     expect([capture.rev, next.rev]).toEqual([2, 3])
     bridge.dispose()
   })
+})
+
+it('the tab is busy until a PDF is saved, also when it fails', async () => {
+  const { bridge, api, onBusy, exportFile } = await mount()
+  let fail = (_: Error) => {}
+  vi.mocked(pagesToPdf).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+  const exporting = api.exportPdf({ fileName: 'Book.pdf', html: '' })
+  expect(onBusy.mock.calls).toEqual([['Rendering the PDF…']])
+  // the PDF code has loaded once the pages are asked for
+  await vi.waitFor(() => expect(pagesToPdf).toHaveBeenCalled())
+  fail(new Error('no fonts'))
+  await expect(exporting).rejects.toThrow('no fonts')
+  expect(onBusy).toHaveBeenLastCalledWith(null)
+  vi.mocked(pagesToPdf).mockResolvedValueOnce({ bytes: new Uint8Array([1]), substituted: [] })
+  let save = (_: boolean) => {}
+  exportFile.mockReturnValueOnce(new Promise((done) => (save = done)))
+  const saving = api.exportPdf({ fileName: 'Book.pdf', html: '' })
+  await vi.waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
+  expect(onBusy).toHaveBeenLastCalledWith('Rendering the PDF…')
+  save(true)
+  await expect(saving).resolves.toMatchObject({ canceled: false })
+  expect(onBusy).toHaveBeenLastCalledWith(null)
+  bridge.dispose()
 })
 
 describe('the office converter', () => {
@@ -1014,6 +1044,16 @@ describe('the office converter', () => {
     expect(next.bytes).toEqual(new Uint8Array([9, 9]))
     // only the opening went through the converter
     expect(converter.convert).toHaveBeenCalledTimes(1)
+  })
+
+  it('an xls whose converter cannot download says so and never opens as bare values', async () => {
+    const converter = fakeConverter({
+      run: () => Promise.reject(new ConvertRefusedError('converterOffline')),
+    })
+    await expect(mount({ file: book('Old.xls'), converter })).rejects.toThrow(
+      /Connect to the internet once/,
+    )
+    expect(worker.calamine).toEqual([])
   })
 
   it('a recovery capture of an xls is an xls that reopens as itself', async () => {

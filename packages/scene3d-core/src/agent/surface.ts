@@ -229,7 +229,6 @@ export function createSceneAgentSurface(
 
   async function apply(ops: unknown, runId: string): Promise<ToolExecution> {
     const run = runs.get(runId)
-    if (run && run.after !== changes) run.broken = true
     const result = await applyOps(doc, ops, {
       recipes,
       ...(hooks.library ? { library: hooks.library } : {}),
@@ -243,7 +242,8 @@ export function createSceneAgentSurface(
     runs.set(runId, {
       steps: (run?.steps ?? 0) + 1,
       after: changes,
-      broken: run?.broken ?? false,
+      // looked at after the wait for a library model, when the batch is the last change
+      broken: !!run && (run.broken || run.after !== changes - 1),
     })
     return {
       mutated: true,

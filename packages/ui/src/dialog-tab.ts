@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-const TABBABLE =
-  'button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])'
+import { tabStops } from './keep-focus'
 
 /**
  * Tab at the first or last control of a modal `<dialog>` wraps to the other end. The
@@ -10,16 +9,7 @@ const TABBABLE =
  */
 export function wrapTab(dialog: HTMLElement, event: KeyboardEvent): void {
   if (event.key !== 'Tab' || event.defaultPrevented) return
-  // in document order (jsdom lists a selector list's matches group by group)
-  const items = [...dialog.querySelectorAll<HTMLElement>('*')].filter(
-    (el) =>
-      el.matches(TABBABLE) &&
-      el.tabIndex >= 0 &&
-      // Tab stops only on a group's picked radio and on nothing hidden: the edges are these
-      !el.matches('input[type="radio"]:not(:checked)') &&
-      // jsdom has no checkVisibility
-      el.checkVisibility?.({ visibilityProperty: true }) !== false,
-  )
+  const items = tabStops(dialog)
   const first = items[0]
   const last = items.at(-1)
   const active = dialog.ownerDocument.activeElement

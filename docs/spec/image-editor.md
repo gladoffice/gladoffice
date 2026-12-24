@@ -371,7 +371,9 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   input is read back as plain text and compared with the old text (common start and end)
   to find what was replaced, then the spans are drawn again and the selection is put back
   by its offsets. Nothing is redrawn while an input method composes (Chinese, Japanese):
-  the composed text is taken when the composition ends. Enter inserts a line break in the
+  the composed text is taken when the composition ends, or when the text is committed first
+  (a phone keyboard keeps each word composed until a space or a suggestion; the tap on the
+  picture comes before that). Enter inserts a line break in the
   runs; a paste inserts plain text only; a drop does nothing. The box does not wrap
   (`white-space: pre`, as the drawing), and an empty box or an empty last line keeps the
   caret's height (a zero-width character that is never part of the text, in the style
@@ -399,14 +401,16 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   Clicking into a text and committing it moves no letter.
   Acceptance (`tests/text-box.test.ts`): `a press on an options-bar control keeps the text
 box open with its selection`, `the text is committed when the focus leaves the box and the
-options bar`, `a font or size change applies to the open box`, `the drawn baseline is the CSS
+options bar`, `a tap on the picture commits the word a phone keyboard still composes`, `a font
+or size change applies to the open box`, `the drawn baseline is the CSS
 baseline: half the leading plus the ascent`, `the text options show no hint`, `undo inside
 the box steps back a style change, then the typing`; (`tests/text-runs.test.ts`): `runs
 model split and merge`, `a style applied to a range changes only that range`, `typing
 inherits the caret style and a pending typing style`, `the range style shows mixed fields
 as blank`, `two sizes on one line share one baseline`, `an empty line takes its newline's
 style`, `a layer-level restyle is one undo step`; E2E
-  (`e2e/web/image-editor-owner-1123.spec.ts`): `a font picked while a text box is open
+  (`e2e/web/phone-touch.spec.ts`): `Image: a tap on the photo commits the word a phone
+keyboard still composes`; (`e2e/web/image-editor-owner-1123.spec.ts`): `a font picked while a text box is open
 applies to its text`; (`e2e/web/image-editor-text.spec.ts`): `selected words take their own
 colour and size and undo brings the text back`.
 - **Text stays editable** (owner decision, 2026-11-14, #32; usability review I-N5): the
@@ -3540,7 +3544,10 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
     file of about 300 KB; so lossless WebP is our own small VP8L writer (the WebP lossless
     bitstream: subtract-green and predictor transforms, LZ77 back references, one set of
     prefix codes; `src/formats/webp-lossless.ts`) in the format worker. On Lossless the
-    quality slider is disabled.
+    quality slider is disabled. A picture opened from a lossless WebP (a `VP8L` chunk, a
+    frame's included) starts with Lossless on, for its Save too, so a Save never makes it lossy
+    unasked (2026-12-24; `tests/open-notices.test.ts`: `a lossless WebP saves lossless, a lossy
+one as the canvas writes it`).
   - **PNG: Colors**, Full color (the default: lossless, as before), 256, 128, 64, 32 or 16,
     and **Dithering** (off; Floyd–Steinberg). A palette is gifenc's quantizer (already used
     for GIF), written by our own indexed PNG writer (`src/formats/png-indexed.ts`: PLTE, tRNS
@@ -3550,7 +3557,12 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
     each frame's delay on its layer (`Layer.delay`, which survives edits and undo like the
     layer's name); for such a picture **Use original timing** is on by default and writes
     those delays back (a frame without one takes the Frame delay). A plain Save of such a
-    GIF keeps the timing too.
+    GIF keeps the timing too. A plain Save writes one flat picture unless the picture is an
+    animation: it has a Frames group, layers with a GIF's delays, or was saved with a Frame
+    delay chosen on the card (which shows it for more than one layer). So a still GIF with a
+    second layer stays still (2026-12-24; `tests/save-options.test.ts`: `a still GIF with a
+second layer saves as one picture, until a Frame delay is chosen`), an AI's Save As GIF too
+    (`tests/save-dialogs.test.ts`).
   - **TIFF: Compression**, None (default, as before), LZW or Deflate, both with the
     horizontal predictor. UTIF.js writes uncompressed TIFF only, so the strips are
     compressed by our own code (LZW in `src/formats/lzw.ts`, Deflate through fflate) with
@@ -3571,8 +3583,9 @@ VP8L stream of the picture's size`, `the save options card shows each format's o
 an indexed PNG`, `an animated GIF keeps its frame timing through Save As`, `lossless WebP
 decodes to the same pixels and a Deflate TIFF opens again`.
 - **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
-  format but PSD (or GIF, whose frames are its layers; 2026-11-18), the notice says once a tab: "Saved as one flat image: only a PSD file keeps
-  the layers."
+  format but PSD (or as an animation, whose frames are its layers), the notice says once a tab: "Saved as one flat image: only a PSD file keeps
+  the layers." A still GIF says it too (`tests/save-dialogs.test.ts`: `a still GIF saved with a
+second layer says so too`).
 - **Image size…** (Image menu): width and height in pixels, percent, and Keep proportions
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's
@@ -4234,9 +4247,9 @@ reduce`): then nothing plays until Play is pressed. Play composes every frame fi
     original timing is off. An APNG is always full colour (PNG's Colors is for a still PNG:
     an APNG's frames share one header and palette).
   - Every other format saves the picture as the Layers panel composes it, as before.
-  - A picture with several layers and no Frames group still saves as an animated GIF as
-    before (a frame for each visible layer, each drawn over the ones before, 100 ms or its
-    own delay); the rest of this section is for a picture with a Frames group.
+  - A picture with several layers and no Frames group saves as an animated GIF only when a
+    Save As asks for frames or its layers have a GIF's delays (Save options): a frame for each
+    visible layer, each drawn over the ones before, 100 ms or its own delay; the rest of this section is for a picture with a Frames group.
   - The writer of APNG and animated WebP (chunks only; the browser encodes each frame) is
     shared with the artboard's video export: `@gladoffice/platform/animated-image`
     (frames with a delay in ms each, and a loop count). The artboard's export keeps its
@@ -4353,6 +4366,11 @@ with a permissive licence); load everything on use.
   Colorize, the shortcuts list and the command search move to `src/editor/on-use.ts` in the
   long actions' chunk, so the first open no longer carries the list of files each of them
   loads. No chunk is added.
+- **The pixel filters are one chunk** (2026-12-24): `image-filters` (`imageFilters`,
+  apps/web/config/shared-helpers.ts), loaded with the first filter chosen; 14 chunks of 0.3 to
+  1.4 KB each compress worse apart, 3.5 KB Brotli in all. Test:
+  `the pixel filters are one chunk, without what layer styles, looks or the dialog load alone`
+  (`apps/web/tests/shared-helpers.test.ts`).
 - The next feature added to the image editor first moves other code out to a later tier to make
   room: neither budget below is raised for it (owner decision, 2026-12-10, with the last raise).
 - The whole editor with every module loaded may reach 287,400 B Brotli (289 KiB + 200 B until
@@ -5218,7 +5236,8 @@ mirrored as its irot and imir say, once`.
   effects other than ours (Layer styles), smart objects and vector masks are not (the layer's
   pixels are), and the tab says so (What a file holds beside the picture, above). It saves every
   layer the same way, with the flattened picture for programs that read only that.
-- **GIF out** (gifenc, MIT): one visible layer makes a still picture; more make an
+- **GIF out** (gifenc, MIT): one visible layer makes a still picture, and so does a plain
+  Save of more (Full image editor → Formats, Save options); a Save As of more makes an
   animation, a frame for each visible layer from the bottom, each drawn over the frames
   before it, looping, each frame shown for its layer's own delay (a GIF opened with its
   frames) or 100 ms; 256 colours a frame unless the save options say fewer, 1-bit

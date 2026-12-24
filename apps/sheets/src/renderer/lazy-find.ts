@@ -14,7 +14,7 @@
  * activates its sheet, starts loading its range, scrolls to it, and selects
  * it, so the grid shows real data instead of an empty jump.
  */
-import type { IRange, Workbook } from '@univerjs/core'
+import type { ICellData, IRange, Workbook, Worksheet } from '@univerjs/core'
 import {
   FindBy,
   FindModel,
@@ -25,13 +25,15 @@ import {
   type IFindReplaceProvider,
   type IReplaceAllResult,
 } from '@univerjs/find-replace'
-import { IUniverInstanceService } from '@univerjs/core'
+import { CellValueType, IUniverInstanceService } from '@univerjs/core'
 import { FormulaDataModel } from '@univerjs/preset-sheets-core'
 import { Subject, type Subscription } from 'rxjs'
+import { replaceOccurrences } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { FILE_READ_BATCH_CELLS, MAX_SCAN_CELLS } from './workbook-scan'
 import { scalarToText } from './find-replace-session'
 import { getLang, t } from './i18n/locale'
 import { formatNumber } from './i18n/numbers'
+import { typedText } from './text-to-columns'
 import { installSparseFind, type SpillLookup } from './sparse-find'
 import { netAxisDelta } from './view-transform'
 import { lazySheetMeta, type LazyWorkbookState, type UniverRuntime } from './univer-state'
@@ -269,6 +271,7 @@ export function installLazyFindBridge(deps: LazyFindBridgeDeps): { dispose(): vo
         models.push(...(await builtin.find(query)))
       }
       const state = deps.lazyWorkbookRef.current
+      for (const model of models) readReplacements(model, state?.file.date1904 === true)
       if (!state || planLazyFind(state) !== 'extend' || models.length === 0) return models
       return models.map(
         (model) =>
@@ -770,7 +773,9 @@ class LazyExtendedFindModel extends FindModel {
         ])
       } else {
         const replaced = replaceAllOccurrences(match.matchedText ?? '', this.query, replaceString)
-        target.setValues([[{ v: coerceReplaceValue(match.rawValue, replaced) }]])
+        const date1904 = this.state.file.date1904 === true
+        // the unloaded cell's own format is not known here
+        target.setValues([[replacedCell(match.rawValue, replaced, undefined, date1904)]])
       }
       return true
     } catch {
@@ -914,24 +919,40 @@ export function coerceReplaceValue(
   return replaced
 }
 
-/// Substring replacement honoring the query's case sensitivity, replacing
-/// every occurrence like Excel's Replace All.
-function replaceAllOccurrences(text: string, query: IFindQuery, replaceString: string): string {
-  const needle = preprocessNeedle(query)
-  if (!needle) return text
-  const haystack = query.caseSensitive === true ? text : text.toLowerCase()
-  let result = ''
-  let cursor = 0
-  for (;;) {
-    const index = haystack.indexOf(needle, cursor)
-    if (index < 0) {
-      result += text.slice(cursor)
-      break
-    }
-    result += text.slice(cursor, index) + replaceString
-    cursor = index + needle.length
+/** The cell Replace leaves: a number stays one, a text is read as if typed, by the Region. */
+export function replacedCell(
+  raw: string | number | boolean | null | undefined,
+  replaced: string,
+  pattern: string | undefined,
+  date1904: boolean,
+): ICellData {
+  const v = coerceReplaceValue(raw, replaced)
+  return typeof v === 'string' ? typedText(v, pattern, date1904) : { v }
+}
+
+/** Univer's own Replace, of the loaded cells, writes a bare text that would be read as en-US. */
+function readReplacements(model: FindModel, date1904: boolean): void {
+  const target = model as unknown as {
+    _getReplacedCellData?(match: LazyCellMatch, sheet: Worksheet, ...rest: unknown[]): ICellData
   }
-  return result
+  const replace = target._getReplacedCellData
+  if (!replace) return
+  target._getReplacedCellData = function (match, sheet, ...rest) {
+    const cell = replace.call(this, match, sheet, ...rest)
+    if (typeof cell?.v !== 'string') return cell
+    const { startRow, startColumn } = match.range.range
+    const old = sheet.getCellRaw(startRow, startColumn)
+    const value = old?.v as string | number | boolean | null
+    const raw = old?.t === CellValueType.NUMBER ? Number(value) : value
+    const pattern = sheet.getComposedCellStyle(startRow, startColumn)?.n?.pattern
+    return replacedCell(raw, cell.v, pattern, date1904)
+  }
+}
+
+/// Every occurrence replaced, like Excel's Replace All, by the query's case sensitivity.
+function replaceAllOccurrences(text: string, query: IFindQuery, replaceString: string): string {
+  const matchCase = query.caseSensitive === true
+  return replaceOccurrences(text, (query.findString ?? '').trim(), replaceString, matchCase)
 }
 
 function compareTriples(a: [number, number, number], b: [number, number, number]): number {

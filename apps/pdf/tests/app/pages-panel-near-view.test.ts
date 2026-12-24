@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
+import '../engine/helpers/pdfium';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import PagesPanel from '@/app/components/panels/PagesPanel.svelte';
+import { makeFixture } from '../engine/helpers/fixtures';
 
 const queue = vi.hoisted(() => ({
   enqueueRender: vi.fn((_key: string, _priority: number, run: () => unknown) =>
@@ -70,6 +72,7 @@ function setup() {
 
 afterEach(async () => {
   for (const item of mounted.splice(0)) await unmount(item);
+  documentStore.getState().close();
   document.body.replaceChildren();
   observers.length = 0;
   queue.enqueueRender.mockClear();
@@ -77,13 +80,9 @@ afterEach(async () => {
 });
 
 it('PDF thumbnail releases its render when it leaves the viewport and renders again on return', async () => {
-  documentStore.setState({
-    doc: { isDisposed: false } as never,
-    pages: [
-      { index: 0, width: 595, height: 842, rotation: 0 },
-      { index: 1, width: 595, height: 842, rotation: 0 },
-    ],
-    pageRevisions: [1, 1],
+  await documentStore.getState().openBytes({
+    name: 'two.pdf',
+    bytes: await makeFixture('two-pages'),
   });
   setup();
   const canvas = screen.getByTestId('thumb-0').querySelector('canvas')!;

@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { describe, expect, it, afterAll } from 'vitest'
 import { flagString, parseArgs } from '../src/args'
 import { resolveOutput } from '../src/fs'
 import { EXIT } from '../src/result'
+import { run } from './helpers'
+
+const FIXTURES = resolve(__dirname, '../../../fixtures')
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -19,6 +22,52 @@ function tempDir(prefix: string) {
   tempDirs.push(dir)
   return dir
 }
+
+it('an Office file is never written under the name of another kind', async () => {
+  const dir = tempDir('gladoffice-kind-')
+  const docx = join(FIXTURES, 'docs/02-lists.docx')
+  const ops = join(dir, 'ops.json')
+  writeFileSync(ops, JSON.stringify([{ op: 'setDocumentInfo', title: 'New' }]))
+  const table = join(dir, 'book.csv')
+  writeFileSync(table, 'a,b\n1,2\n')
+  const files = {
+    docs: docx,
+    sheet: join(dir, 'book.xlsx'),
+    slides: join(FIXTURES, 'slides/01-masters-layouts.pptx'),
+  }
+  expect((await run(['convert', table, files.sheet])).code).toBe(0)
+  for (const [command, file] of Object.entries(files)) {
+    for (const ext of ['pdf', 'csv', 'txt', 'glad']) {
+      const out = join(dir, `x.${ext}`)
+      for (const argv of [
+        [command, 'apply', file, '--ops', ops],
+        ['clean', file, '--remove', 'all'],
+      ]) {
+        const r = await run([...argv, '--out', out, '--json'])
+        expect(r.code, `${argv[0]} ${ext}`).toBe(1)
+        expect(r.json()).toMatchObject({ code: 'invalid_argument' })
+      }
+      expect(existsSync(out)).toBe(false)
+    }
+  }
+  const template = join(dir, 'letter.dotx')
+  copyFileSync(docx, template)
+  // the package's type stays the input's, so a template or macro name is only the same kind's
+  for (const [from, name, code] of [
+    [docx, 'x.docx', 0],
+    [docx, 'x.gladdoc', 0],
+    [template, 'y.dotx', 0],
+    [docx, 'x.dotx', 1],
+    [docx, 'x.docm', 1],
+    [template, 'y.docx', 1],
+  ] as const) {
+    const out = join(dir, name)
+    const r = await run(['docs', 'apply', from, '--ops', ops, '--out', out, '--json'])
+    expect(r.code, name).toBe(code)
+    expect(existsSync(out)).toBe(code === 0)
+    if (code) expect(r.json().suggestion).toContain('gladoffice convert')
+  }
+})
 
 describe('resolveOutput', () => {
   it('refuses an empty --out rather than falling back onto the input file', () => {

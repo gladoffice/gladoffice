@@ -330,9 +330,10 @@ export async function mountEditor(
 
   let saidFlat = false
 
-  // the save options chosen last on Save As for this file, by type, kept for Save and an
-  // AI's save (docs/spec/image-editor.md, Full image editor → Formats, Save options)
-  const chosen = new Map<SaveType, SaveOptions>()
+  // the save options chosen last on Save As for this file, by type (at first those it was
+  // written with), kept for Save and an AI's save (docs/spec/image-editor.md, Full
+  // image editor → Formats, Save options)
+  const chosen = new Map<SaveType, SaveOptions>(decoded?.chosen)
   // where the card starts loads with the save options (formats/save-options.ts), the card
   // with its asking (formats/ask-options.ts)
   const saveOptions = () => import('./formats/save-options')
@@ -506,16 +507,12 @@ export async function mountEditor(
       if (props.editor) void props.editor.enqueue(adopt, false)
       else adopt()
       // a layered image saved to a flat format: said once that only a PSD keeps the layers
-      if (
-        !saidFlat &&
-        doc.layers.length > 1 &&
-        typeFor(file.name) !== 'image/vnd.adobe.photoshop' &&
-        // an animated GIF keeps its layers as frames
-        typeFor(file.name) !== 'image/gif'
-      ) {
-        saidFlat = true
-        void sayOnce([['savedFlat']])
-      }
+      if (!saidFlat && doc.layers.length > 1)
+        void saveOptions().then(({ keepsLayers }) => {
+          if (keepsLayers(doc.layers, typeFor(file.name), chosen)) return
+          saidFlat = true
+          void sayOnce([['savedFlat']])
+        })
     },
     focus: () => container.querySelector<HTMLElement>('[data-pe-canvas]')?.focus(),
     undo() {

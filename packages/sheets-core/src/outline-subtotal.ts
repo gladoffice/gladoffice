@@ -87,7 +87,8 @@ const NUMBER = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/
 
 /// Text to Columns on one cell's text, as the editor's split does (Univer's
 /// `splitRangeText`): the fields, numeric ones as numbers and empty ones as null; null when
-/// the text has no delimiter (the cell stays as it is).
+/// the text has no delimiter (the cell stays as it is). An integer past Excel's 15 digits is
+/// an identifier: it stays text, whole.
 export function splitFields(
   text: string,
   delimiter: SplitDelimiter,
@@ -99,5 +100,6 @@ export function splitFields(
   if (!text.includes(character)) return null
   const escaped = character.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const fields = text.split(new RegExp(`[${escaped}]${treatConsecutiveAsOne ? '+' : ''}`))
-  return fields.map((field) => (field === '' ? null : NUMBER.test(field) ? Number(field) : field))
+  const numeric = (field: string) => NUMBER.test(field) && !/^[-+]?\d{16,}$/.test(field)
+  return fields.map((field) => (field === '' ? null : numeric(field) ? Number(field) : field))
 }

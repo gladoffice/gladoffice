@@ -433,5 +433,10 @@ it('S in a modal dialog over the video (the template library) never splits the c
   // outside it, S still splits
   await fireEvent.keyDown(document.body, { key: 's' })
   expect(editor.doc.pages[0]!.elements).toHaveLength(2)
+  // a Russian S, by its place
+  timeline.seek(4500)
+  flushSync()
+  await fireEvent.keyDown(document.body, { key: 'ы', code: 'KeyS' })
+  expect(editor.doc.pages[0]!.elements).toHaveLength(3)
   view.unmount()
 })

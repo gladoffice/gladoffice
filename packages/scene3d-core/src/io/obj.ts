@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Reading an OBJ with three.js's own loader, here or in a worker (docs/spec/viewers.md, 3D
- * model): a worker sends the geometry's arrays, moved, and each material's settings.
+ * Reading an OBJ with three.js's own loader, here or in a worker, as an STL (stl.ts) is
+ * (docs/spec/viewers.md, 3D model): a worker sends the geometry's arrays, moved, and each
+ * material's settings.
  */
 import {
   BufferAttribute,
@@ -18,10 +19,7 @@ import {
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { ModelError } from './gltf'
 import { modelStats, type ModelStats } from './stats'
-
-/** triangles a text model (OBJ, ASCII STL) may have: three's readers hold them as plain
- * numbers first, and 3 million took over 2 GB (security review 2026-11-13) */
-export const MAX_TEXT_TRIANGLES = 1_000_000
+import { MAX_TEXT_TRIANGLES, plain, readStl } from './stl'
 
 /** a line an OBJ file may hold: a statement three's reader knows, or a comment */
 const OBJ_STATEMENT = /^[ \t]*(?:#|(?:v|vt|vn|vp|f|l|p|o|g|s|usemtl|mtllib)[ \t])/m
@@ -47,17 +45,23 @@ export function readObj(bytes: Uint8Array): ObjModel {
   return { object, missing }
 }
 
-/** what OBJLoader makes: each kind of object with its kind of material */
+/** what the readers make: each kind of object with its kind of material (an STL's is `plain`) */
 const OBJECTS = { Mesh, LineSegments, Points }
-const MATERIALS = { MeshPhongMaterial, LineBasicMaterial, PointsMaterial }
+const MATERIALS = {
+  MeshPhongMaterial: () => new MeshPhongMaterial(),
+  LineBasicMaterial: () => new LineBasicMaterial(),
+  PointsMaterial: () => new PointsMaterial(),
+  MeshStandardMaterial: plain,
+}
 type Part = Mesh<BufferGeometry, Material | Material[]>
 
-export interface PackedObj {
+export interface PackedModel {
   parts: {
     type: keyof typeof OBJECTS
     name: string
     attributes: [name: string, array: Float32Array, itemSize: number][]
     groups: BufferGeometry['groups']
+    userData: BufferGeometry['userData']
     /** places in `materials`; a list when the object has a list */
     material: number | number[]
   }[]
@@ -66,11 +70,12 @@ export interface PackedObj {
   stats: ModelStats
 }
 
-/** the model as plain data, and the buffers to move with it */
-export function packObj({ object, missing }: ObjModel): {
-  packed: PackedObj
-  transfer: ArrayBuffer[]
-} {
+/** an OBJ's or STL's model as plain data, and the buffers to move with it */
+export function packModel(
+  bytes: Uint8Array,
+  name: string,
+): { packed: PackedModel; transfer: ArrayBuffer[] } {
+  const { object, missing } = /\.stl$/i.test(name) ? readStl(bytes) : readObj(bytes)
   const materials: Material[] = []
   const place = (material: Material) =>
     materials.includes(material) ? materials.indexOf(material) : materials.push(material) - 1
@@ -86,9 +91,10 @@ export function packObj({ object, missing }: ObjModel): {
       ],
     ),
     groups: geometry.groups,
+    userData: geometry.userData,
     material: Array.isArray(material) ? material.map(place) : place(material),
   }))
-  const packed: PackedObj = {
+  const packed: PackedModel = {
     parts,
     materials: (materials as PointsMaterial[]).map((m) => ({
       type: m.type as keyof typeof MATERIALS,
@@ -108,14 +114,15 @@ export function packObj({ object, missing }: ObjModel): {
 }
 
 /** the model a worker packed */
-export function unpackObj({ parts, materials, missing, stats }: PackedObj) {
-  const made = materials.map(({ type, settings }) => Object.assign(new MATERIALS[type](), settings))
+export function unpackModel({ parts, materials, missing, stats }: PackedModel) {
+  const made = materials.map(({ type, settings }) => Object.assign(MATERIALS[type](), settings))
   const object = new Group()
   for (const part of parts) {
     const geometry = new BufferGeometry()
     for (const [name, array, itemSize] of part.attributes)
       geometry.setAttribute(name, new BufferAttribute(array, itemSize))
     geometry.groups = part.groups
+    geometry.userData = part.userData
     const { material } = part
     const own = Array.isArray(material) ? material.map((at) => made[at]!) : made[material]!
     const child = new (OBJECTS[part.type] as typeof Mesh)(geometry, own)

@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Pobierz ją",
-          "text": "Kliknij **Pobieranie i pamięć** na górnym pasku. Kolumna aplikacji komputerowej zawiera instalator dla systemu Windows i dwa pliki dla systemu Linux, AppImage oraz `.deb`, przy czym Twój system jest na początku."
+          "text": "Kliknij **Pobieranie i pamięć** na górnym pasku. Kolumna aplikacji komputerowej zawiera instalator dla systemu Windows i dwa pliki dla systemu Linux, `.deb` dla systemów Debian i Ubuntu oraz AppImage dla pozostałych, przy czym Twój system jest na początku."
         },
         {
           "title": "W systemie Windows",
@@ -18,7 +18,7 @@
         },
         {
           "title": "W systemie Linux",
-          "text": "Zainstaluj pakiet `.deb` w menedżerze oprogramowania albo uruchom `sudo apt install ./GladOffice-linux-amd64.deb` w folderze, do którego go pobrano. Pakiet dodaje repozytorium GladOffice, dzięki czemu aktualizator systemu utrzymuje aplikację w aktualnej wersji; jeśli przedtem pojawi się pytanie, możesz odmówić. AppImage nie wymaga instalacji: nadaj plikowi prawo do uruchamiania i go uruchom."
+          "text": "Zainstaluj pakiet `.deb` w menedżerze oprogramowania albo uruchom `sudo apt install ./GladOffice-linux-amd64.deb` w folderze, do którego go pobrano. Pakiet dodaje repozytorium GladOffice, dzięki czemu aktualizator systemu utrzymuje aplikację w aktualnej wersji; jeśli przedtem pojawi się pytanie, możesz odmówić. AppImage nie wymaga instalacji: zezwól na uruchamianie go jako programu we właściwościach pliku lub poleceniem `chmod +x GladOffice-linux-x86_64.AppImage`, a potem go otwórz."
         }
       ],
       "list": [

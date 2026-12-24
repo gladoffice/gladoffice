@@ -25,6 +25,7 @@
     onClose,
     formats,
     exportVideo,
+    onBusy,
   }: {
     strings: VideoStrings
     source: RenderSource | (() => RenderSource)
@@ -38,6 +39,7 @@
       player: FramePlayer,
       request: VideoRequest,
     ) => Promise<Video>
+    onBusy?: ((running: boolean) => void) | undefined
   } = $props()
 
   const LABELS: Record<VideoFormatId, string> = { webm: 'WebM', mp4: 'MP4', gif: 'GIF' }
@@ -129,6 +131,12 @@
     if (code === 'encode') return strings.videoErrorEncode
     return strings.videoFailed
   }
+
+  $effect(() => {
+    if (!busy) return
+    onBusy?.(true)
+    return () => onBusy?.(false)
+  })
 
   async function start() {
     if (!canExport || !chosen) return

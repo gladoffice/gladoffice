@@ -211,13 +211,16 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
    the manifest tool, `gh` and wrangler, pinned to 4.169.0 like the root
    deploy scripts, and no install, cache or build step. In order:
    1. check out the tag, without the token kept in git and sparse: `package.json`,
-      `tools/release-manifest.mjs` and the three `wrangler*.toml` files only;
+      `tools/release-manifest.mjs`, `tools/ci/keep-earlier-releases.sh`, the live check's and
+      wrangler's own files and the `wrangler*.toml` files only;
    2. download the artifact `gladoffice-web` of this run and run `gh attestation verify` on
       the tarball and on the manifest: built by `release-web.yml` of this repository, from
       this tag (`--source-ref`) and this commit (`--source-digest`);
    3. unpack the tarball and run `release-manifest.mjs --check .` against the attested
       manifest: every file, and no extra file in a deployed folder;
-   4. keep the previous release's content pages: the newest other `v*` release with a web
+   4. keep the files of earlier releases (`tools/ci/keep-earlier-releases.sh`): the hashed files
+      of the last ten (Files of earlier releases, below) and the previous release's content
+      pages. For the pages, the newest other `v*` release with a web
       manifest is taken from the Releases, which is the last build that went live (`publish`,
       below; none on a first release, and releases without a manifest, which never went live,
       are passed over), its manifest asset is downloaded and verified with `gh attestation verify`,
@@ -242,15 +245,18 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
       `wrangler deploy` the style site's, the Help site's, the docs' and the app's Worker, the
       order of `bun run deploy` ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8);
    6. check all ten live hosts against the manifest, up to three times 30 s apart (a site can
-      need a moment to serve the new files everywhere); the job fails loudly with the files
-      that differ when the last try does not match;
+      need a moment to serve the new files everywhere), and gladoffice.com once more against
+      `gladoffice-kept-manifest.txt`, the list of `dist` with the kept files that step 4 wrote;
+      the job fails loudly with the files that differ when the last try does not match;
    7. check that the app can frame the live content pages (`node tools/smoke-deploy.mjs --only
 content-site-headers`, tried as often): each page's final answer, redirects followed,
       has its own policy, and nothing else there can be framed. A failure of 6 or 7 leaves the
-      deploy live, rolls nothing back and stops `publish` and the npm job.
+      deploy live, rolls nothing back and stops `publish` and the npm job. **Re-run the failed job
+      (6, 7 or `publish`) until it is green before another version is tagged**: without its
+      manifest on the release the next deploy takes this one for never live and drops its files.
 5. `publish`, only once `deploy` has succeeded (`contents: write`, the only job that writes to
-   the release), attaches `gladoffice-web-manifest.txt` and the build's
-   `THIRD-PARTY-NOTICES.txt` (from the tarball's `dist/licenses/`, checked against the
+   the release), attaches `gladoffice-web-manifest.txt`, `gladoffice-web-assets.tar.gz` (the build's
+   `dist/assets/`, for later deploys to keep) and the build's `THIRD-PARTY-NOTICES.txt` (from the tarball's `dist/licenses/`, checked against the
    manifest's hash; the repository keeps no copy) to the tag's GitHub Release, which the
    first of the two release workflows creates if it does not exist yet, never marked latest
    (`--latest=false`: GitHub's latest release is always a desktop release, which the Install
@@ -319,7 +325,8 @@ problem; a server error or a dropped connection is tried again twice before it c
 content site it also compares the headers each page ends with, redirects followed, with the
 build's `page-headers.<hash>.json` (`WRONG HEADERS`): the right file under the wrong policy is
 a frame no browser shows. `--carry-over MANIFEST --folder NAME` (one folder; `--from URL`
-defaults to the folder's site, `--root DIR` to the repository) fetches the files of that
+defaults to the folder's site, `--from DIR` reads a copy on disk that must hold every file,
+`--under PATH` takes only the files under that path of the folder, `--root DIR` defaults to the repository) fetches the files of that
 previous manifest's folder that the folder under the root lacks, checks each against its hash
 and writes it there; a file that differs or cannot be read stops it with nothing written,
 one that is not on the site is listed and skipped, and `_headers` and `_redirects` are never
@@ -351,7 +358,8 @@ refused`, `a local copy that matches passes, one that changed, lacks or adds a f
 `the previous release's pages that the new build does not write are carried over, verified
 against its manifest`, `a page that differs from the previous manifest or cannot be read is
 not carried over, and nothing is written`, `the command line carries over the previous
-release's pages from the site and exits 1 on a page that differs`, `a folder that is not
+release's pages from the site and exits 1 on a page that differs`, `an earlier release's files
+under one path come from the site or a copy on disk, which must hold them all`, `a folder that is not
 unpacked is named and not checked`, `a site is checked file by file,
 with redirects followed and special characters in a path escaped`, `a changed file, a 404 and
 a failing server are found on a site; a flaky one is tried again`, `a site does not serve
@@ -366,11 +374,52 @@ only once that build is live`, `the tarball holds the folders the manifest lists
 tag on main, in the production environment, one at a time`, `the deploy job verifies the
 attestation and every file before it uploads anything, and runs nothing else`, `the
 Cloudflare secrets reach only the deploy step, and the targets follow the runbook's order`,
-`the previous release's content pages are kept: from one release back, attested, before the
-upload`, `the live sites are checked after the deploy against the manifest, and a mismatch
+`the files of earlier releases are kept: a step without a secret, between the check of the
+build and the uploads`, `a deploy puts back the hashed files of the last ten releases that went
+live, each checked against its manifest`, `the live sites are checked after the deploy against the manifest, and a mismatch
 fails the job`, `the live content pages are checked last, and a page the app cannot frame fails
 the job`, `the workflow and the root deploy scripts pin the same wrangler, and the runbook names
 the projects`, `every action is pinned by commit`.
+
+### Files of earlier releases
+
+A window that was open before a deploy, and a returning visitor whose service worker still
+answers with its own release, load their release's hashed files on first use: the code that
+saves a picture, that writes a recovery copy, that opens another editor. A deploy replaces the
+app's files as a whole, so without this step that code is gone and the work in the window
+cannot be saved (seen after dev.4, 2026-12-23: 1,299 of dev.1's 3,629 files were gone).
+
+`tools/ci/keep-earlier-releases.sh <tag>` runs in the `deploy` job after the build was checked and
+before anything is uploaded. It takes the ten newest other `v*` releases that have a web
+manifest, so only builds that went live, and verifies each manifest's attestation. Of each it
+puts every file under `dist/assets/` that this build lacks into `dist/`, checked against that
+manifest's hash. The files come from `gladoffice-web-assets.tar.gz` on that release (`publish`
+attaches it) or, for a release without the archive, from the live site. One release adds
+about 1,300 files and 50 to 70 MB (measured with dev.4's), so ten make a `dist/` of about 4,100 files
+one of 17,000; a Worker takes 100,000.
+Only `assets/` is kept: the other folders are either the same between releases or named by their
+content and too heavy (the converter, models), and no save or recovery needs an old one.
+
+- **Stops the deploy** (nothing is uploaded yet, the live site stays as it is): a lookup or
+  attestation that fails, a file whose content is not the manifest's, an archive that lacks a
+  file, more than 99,000 files. For a bad archive, delete that asset from its release and run the
+  job again: the files then come from the live site.
+  A manifest that no longer verifies (its attestation names another tag, or is gone) stops every
+  deploy: delete that manifest from its release, and the release is skipped, its files with it.
+- **Only a warning**: a file that no archive holds and the live site no longer has. Stopping
+  would hold up every later release for a file that cannot come back.
+- **Never replaced**: a file of this build. If an earlier release had other content under the
+  same name, the log says `OTHER CONTENT` and this build's file stays.
+
+**A withdrawn release's scripts stay online** under their own addresses for ten releases, which
+nothing new links to. To take them down (a security fault in them), delete that release's
+`gladoffice-web-manifest.txt`: the next deploy skips it, and its open windows lose their files.
+
+**Rollback.** Run the older tag's `release-web.yml` deploy again: the step then keeps the newer
+releases' files too, so windows of the withdrawn release go on working. A run uses the workflow
+of its own tag, so this holds for tags from `v1.0.0-alpha.0.dev.5` on; an older tag's deploy, like
+`wrangler rollback`, brings back that release's files alone, and windows of the withdrawn release
+lose theirs until the next deploy with the step.
 
 ## The npm package
 

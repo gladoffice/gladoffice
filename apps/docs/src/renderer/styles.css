@@ -2,6 +2,7 @@
 /* the dialogs' shared form controls and frame (shell.md, UI consistency), inlined: no extra request */
 @import '@gladoffice/ui/form-controls.css';
 @import '@gladoffice/ui/dialog-frame.css';
+@import './password-form.css';
 /* Per-app accent (word-blue family) + docs-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */
@@ -7133,102 +7134,6 @@ body.docs-crop-active
   border-color: var(--word-blue);
 }
 
-/* ---- Form dialogs (password prompts + Protect Document) ---- */
-
-.gs-form .modal-desc {
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--color-text-secondary);
-  margin: 0 0 20px;
-}
-
-.gs-form label.fld {
-  display: block;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text-primary);
-  margin-bottom: 16px;
-}
-
-/* the "(optional)" suffix stays lighter than the label itself */
-.gs-form .fld-opt {
-  font-weight: 400;
-  color: var(--color-text-tertiary);
-}
-
-.gs-form .fld input {
-  display: block;
-  width: 100%;
-  margin-top: 0;
-  height: 38px;
-  border: 1px solid var(--color-border-default);
-  border-radius: 12px;
-  padding: 0 12px;
-  font-size: 13px;
-  background: var(--surface);
-  color: var(--color-text-primary);
-  outline: none;
-  transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
-}
-
-.gs-form .fld input:hover:not(:focus):not(.invalid) {
-  border-color: var(--border-strong);
-}
-
-.gs-form .fld input:focus {
-  border-color: var(--docs-input-focus);
-  box-shadow: 0 0 0 3px var(--docs-input-ring);
-}
-
-.gs-form .fld input.invalid {
-  border-color: var(--color-error);
-}
-
-.gs-form .fld input.invalid:focus {
-  box-shadow: 0 0 0 3px var(--docs-error-ring);
-}
-
-/* side-by-side password + confirm pair */
-.gs-form .fld-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-/* wrapper positioning the shared .pwd-eye toggle (defined below) inside a
-   gs-form field */
-.pwd-wrap {
-  position: relative;
-  display: block;
-  margin-top: 6px;
-}
-
-.gs-form .pwd-wrap input {
-  padding-right: 40px;
-}
-
-.fld-error {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--color-error);
-  margin: 6px 0 0;
-}
-
-.fld-error svg {
-  flex-shrink: 0;
-}
-
-.gs-form .fld-hint {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--color-text-tertiary);
-  margin: -8px 0 16px;
-}
-
 /* Shared dropdowns (gs-dd and Select) in modal dialogs keep the old native select's
    footprint; ribbon/table/page-number rows scope their own width/height below */
 .modal .gs-dd,
@@ -7388,65 +7293,6 @@ body.docs-crop-active
 
 .protect-dialog .protect-modes .protect-check {
   margin-bottom: 8px;
-}
-
-/* ---- password prompt dialog (open password / password to modify) ---- */
-
-/* the quoted file name in the description can be arbitrarily long */
-.pwd-dialog .modal-desc {
-  overflow-wrap: anywhere;
-}
-
-/* wrong password: shake the field; the red border / ring / error line come
-   from the shared gs-form invalid + fld-error rules */
-.pwd-dialog .fld.has-error .pwd-wrap {
-  animation: pwd-shake 0.4s ease;
-}
-
-@keyframes pwd-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-6px);
-  }
-  40% {
-    transform: translateX(6px);
-  }
-  60% {
-    transform: translateX(-4px);
-  }
-  80% {
-    transform: translateX(4px);
-  }
-}
-
-/* show/hide toggle inside the field */
-.pwd-eye {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: 8px;
-  background: none;
-  color: var(--color-text-tertiary);
-  cursor: pointer;
-  transition:
-    color var(--transition-fast),
-    background var(--transition-fast);
-}
-
-.pwd-eye:hover:not(:disabled) {
-  background: var(--color-bg-subtle);
-  color: var(--color-text-primary);
 }
 
 /* ---- print dialog (Word-style: page preview + range options) ---- */
@@ -8642,12 +8488,6 @@ ruby.doc-ruby rt {
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   box-shadow: var(--docs-shadow-ctx);
-}
-
-/* the desktop app's own spelling lines (desktop-electron.md, Spelling in the documents editor) */
-::highlight(docs-spelling) {
-  text-decoration: underline wavy var(--danger);
-  text-decoration-skip-ink: none;
 }
 
 .ctx-item-strong .ctx-label {

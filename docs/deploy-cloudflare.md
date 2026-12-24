@@ -224,7 +224,14 @@ address with `.html` and for the one without, where Pages redirects it), from th
 release's list, which it carries like a page (checked against that manifest's hash). Named by
 its content, that list stays on the site beside the new one, so a deploy that stopped after
 this upload can be run again. One release back
-only: a page two releases old is gone, and a deploy by hand keeps what you keep.
+only: a page two releases old is gone.
+
+The app's Worker (step 8) replaces its files the same way, so the workflow also puts the hashed
+files (`dist/assets/`) of the last ten releases into `dist/`. **A deploy by hand must do the
+same**, or every open window of an earlier release loses its save and recovery code: run
+`GH_REPO=gladoffice/gladoffice bash tools/ci/keep-earlier-releases.sh <tag being deployed>` in the folder that
+holds the built `dist*` folders, after the build check and before the first upload (RELEASE.md,
+Files of earlier releases).
 
 ## 7. Large media (not in Alpha)
 

@@ -2,7 +2,9 @@
 <script lang="ts">
   import { IS_MAC } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import type { SceneController } from './controller.svelte'
   import Outliner from './Outliner.svelte'
   import Properties from './Properties.svelte'
@@ -40,25 +42,7 @@
 
   // a deleted row, key or menu entry takes the focus with it to the page: the editor takes
   // it back, so Ctrl/⌘+Z and the other keys still work (scene3d.md, Viewport)
-  let focused: Element | null = null
-  $effect(() => {
-    const editor = root
-    if (!editor) return
-    const into = (event: FocusEvent) => (focused = event.target as Element)
-    const observer = new MutationObserver(() => {
-      const now = document.activeElement
-      if (focused && !focused.isConnected && (!now || now === document.body)) {
-        focused = null
-        editor.focus({ preventScroll: true })
-      }
-    })
-    editor.addEventListener('focusin', into)
-    observer.observe(editor, { childList: true, subtree: true })
-    return () => {
-      editor.removeEventListener('focusin', into)
-      observer.disconnect()
-    }
-  })
+  $effect(() => (root ? keepFocus(root, root) : undefined))
 
   const everyNode = () => {
     const ids: string[] = []
@@ -84,7 +68,7 @@
     )
       return
     const mod = IS_MAC ? event.metaKey : event.ctrlKey
-    const key = event.key.toLowerCase()
+    const key = letterKey(event)
     const run = (fn: () => unknown) => {
       event.preventDefault()
       void fn()
@@ -106,7 +90,7 @@
     }
     if (event.altKey) return
     // the open timeline's keys (scene3d.md, Timeline): Space, K, comma and full stop
-    if (c.timelineOpen && c.timeline && [' ', 'k', 'K', ',', '.'].includes(event.key)) {
+    if (c.timelineOpen && c.timeline && [' ', 'k', ',', '.'].includes(key)) {
       if (c.timeline.state.keydown(event)) return
     }
     const arrows: Record<string, [number, number]> = {
@@ -208,6 +192,10 @@
     font-family: var(--font-ui);
     font-size: var(--text-sm);
     outline: none;
+  }
+  .s3-editor:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
   .s3-file-row {
     display: flex;

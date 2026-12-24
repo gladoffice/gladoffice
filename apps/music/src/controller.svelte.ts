@@ -86,6 +86,8 @@ export class MusicController {
    * every edit is refused, Undo and Redo included, until Edit here.
    */
   lockedElsewhere = $state(false)
+  /** a melody take not yet in the song, in words: closing the tab would drop it */
+  taking = $state<string | null>(null)
   /** keeps the reference recording's stored bytes in step with the song (reference/recording.ts) */
   referenceWatch: { changed(before?: string, after?: string): void; close(): void } | undefined
 

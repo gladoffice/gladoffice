@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Stažení",
-          "text": "Klikněte v horní liště na **Stažení a úložiště**. Sloupec desktopové aplikace nabízí instalátor pro Windows a dva soubory pro Linux, AppImage a `.deb`, přičemž váš systém je uveden první."
+          "text": "Klikněte v horní liště na **Stažení a úložiště**. Sloupec desktopové aplikace nabízí instalátor pro Windows a dva soubory pro Linux, `.deb` pro Debian a Ubuntu a AppImage pro ostatní systémy, přičemž váš systém je uveden první."
         },
         {
           "title": "Ve Windows",
@@ -18,7 +18,7 @@
         },
         {
           "title": "V Linuxu",
-          "text": "Nainstalujte balíček `.deb` správcem softwaru, nebo ve složce, kam jste ho stáhli, spusťte `sudo apt install ./GladOffice-linux-amd64.deb`. Přidá repozitář balíčků GladOffice, takže aktualizace systému udržují aplikaci aktuální; pokud se vás nejdřív zeptá, můžete odmítnout. AppImage se neinstaluje: nastavte souboru právo ke spuštění a spusťte ho."
+          "text": "Nainstalujte balíček `.deb` správcem softwaru, nebo ve složce, kam jste ho stáhli, spusťte `sudo apt install ./GladOffice-linux-amd64.deb`. Přidá repozitář balíčků GladOffice, takže aktualizace systému udržují aplikaci aktuální; pokud se vás nejdřív zeptá, můžete odmítnout. AppImage se neinstaluje: povolte jeho spouštění jako programu ve vlastnostech souboru nebo příkazem `chmod +x GladOffice-linux-x86_64.AppImage` a pak ho otevřete."
         }
       ],
       "list": [

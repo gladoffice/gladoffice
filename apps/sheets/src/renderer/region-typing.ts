@@ -5,13 +5,15 @@
 import { CellValueType, isTextFormat, numfmt, type ICellData } from '@univerjs/core'
 import { AFTER_CELL_EDIT, BEFORE_CELL_EDIT, SheetInterceptorService } from '@univerjs/sheets'
 import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
-import { regionValue } from '@gladoffice/sheets-core/region-input'
+import { regionValue, type RegionValue } from '@gladoffice/sheets-core/region-input'
 import type { UniverRuntime } from './univer-state'
 
 type Cell = ICellData | null | undefined
 
 const EN_NUMBER = /^-?\d*\.?\d+(?:e[+-]?\d+)?%?$/i
 const DAYS_1904 = 1462
+// digits with a mark, and no month in words, which is the same date everywhere
+const MARKED = /^(?!.*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))(?=.*\d).*[.,/]/i
 
 /** The editor's text of a number (or the percent Univer shows) with the Region's decimal. */
 export function regionEditorCell(cell: Cell): Cell {
@@ -35,19 +37,33 @@ function richText(cell: ICellData): boolean {
   )
 }
 
-/** The typed cell as the Region reads it; the cell itself in en-US, for formulas and text. */
+/** Univer would read the text as en-US (`1.5`, `3/9/2016`), and the Region is another. */
+export function enUsMarks(text: string): boolean {
+  return regionFormats().locale !== 'en-US' && MARKED.test(text)
+}
+
+/** The typed cell as the Region reads it; the cell itself for formulas, text and what Univer reads. */
 export function regionTypedCell(cell: Cell, pattern: string | undefined, date1904: boolean): Cell {
-  if (regionFormats().locale === 'en-US' || !cell || cell.f || cell.si) return cell
+  if (!cell || cell.f || cell.si) return cell
   const typed = cell.p?.body?.dataStream?.replace(/\r\n$/, '') ?? cell.v
   if (cell.t === CellValueType.FORCE_STRING || isTextFormat(pattern)) return cell
   if (typeof typed !== 'string' || typed.startsWith('=') || richText(cell)) return cell
   const text = typed.trim()
   const read = regionValue(text, true)
-  // Univer would read it as en-US (`1.5`, `3/9/2016`): it stays text
-  if (!read)
-    return /\d/.test(text) && /[.,/]/.test(text) ? { ...cell, t: CellValueType.FORCE_STRING } : cell
-  const isDate = read.z !== undefined && numfmt.isDateFormat(read.z)
+  if (!read) return enUsMarks(text) ? { ...cell, t: CellValueType.FORCE_STRING } : cell
   const { p: _, ...rest } = cell
+  return numberCell(rest, read, pattern, date1904)
+}
+
+/** The cell with the number read, and its format where the cell has none that shows it. */
+export function numberCell(
+  rest: ICellData,
+  read: RegionValue,
+  pattern: string | undefined,
+  date1904: boolean,
+): ICellData {
+  // a duration (`[h]:mm`) and a time of day are no dates
+  const isDate = read.z !== undefined && numfmt.getFormatInfo(read.z).type.startsWith('date')
   const value: ICellData = {
     ...rest,
     v: isDate && date1904 ? read.v - DAYS_1904 : read.v,
@@ -75,9 +91,8 @@ export function regionCsvCell(
   if (!formats || !field) return null
   const read = regionValue(field, false, formats)
   if (!read) return { v: field, t: CellValueType.STRING }
-  const t = CellValueType.NUMBER
-  if (read.z === undefined || !numfmt.isDateFormat(read.z)) return { v: read.v, t }
-  return { v: date1904 ? read.v - DAYS_1904 : read.v, t, s: { n: { pattern: read.z } } }
+  const isDate = read.z !== undefined && numfmt.isDateFormat(read.z)
+  return numberCell({}, isDate ? read : { v: read.v }, undefined, date1904)
 }
 
 /** Shows and reads the edited cell by the Region, around Univer's own reading. */

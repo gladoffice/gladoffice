@@ -423,7 +423,8 @@ while the last one settles follows it; a held key adds none`).
   marked), **Bookmarks** and **Notes** (highlights, each with an optional note). On a
   phone (600 px or narrower) the panel lies over the page; its button (a disclosure:
   `aria-expanded`, `aria-controls` the panel) or Escape closes it,
-  and Escape closes the Appearance too, leaving the focus in the reader (acceptance `Escape
+  and Escape closes the Appearance too, giving the focus back to the button that opened it,
+  where the arrow and Page keys turn pages too (acceptance `Escape
 closes the side panel and the appearance, so a phone gets its page back`).
   Selecting text offers Highlight and Add note (in the footer row, so the page never
   reflows under a selection; the viewer also reads the selection from outside the page,
@@ -451,7 +452,7 @@ the policy too`, `an old MOBI book page goes through it too`), and so does each 
   the page's address from outside and follows the original link (in the book, or an
   `http(s)`/`mailto` link in a new tab, as in other browsers), then clears the fragment.
   Focus that lands in such a page goes back to the viewer, so the arrow and Page keys turn
-  pages; the selection stays (acceptance `a page where no listener runs gets its links
+  pages, and Tab passes the page by, on to Next page; the selection stays (acceptance `a page where no listener runs gets its links
 relayed from outside`, `the relay hands back the clicked link once`; E2E `an in-book
 link and the arrow keys work from inside the page`).
 - **Appearance**: font size, line spacing, Light, Sepia or Night pages (the page
@@ -632,7 +633,10 @@ and lists the faces`.
   font, a slider per axis.
 - **Glyphs**: every mapped character in a grid, grouped by Unicode block (our own compact
   block table, `blocks.ts`, which also names the scripts Info lists), with the code point
-  on hover; clicking copies the character. Only the rows in sight are drawn.
+  on hover; clicking copies the character. Only the rows in sight are drawn. The grid is one
+  Tab stop: the arrow keys, Home and End (of the row) and Page Up and Down move through the
+  glyphs, Enter copies (acceptance `the section tabs and the glyphs take the arrow keys, each
+one Tab stop`).
 - **Save As** TTF (or OTF for CFF outlines: the sfnt unwrapped) and WOFF2, which compresses
   in slices so that its progress shows (`the compressor pauses often, with progress on the
 way`, `Save As WOFF2 runs a step at a time: other tasks run meanwhile`).
@@ -919,9 +923,9 @@ model opens.
   file (a wireframe material would make the GLB exporter write lines). Hidden objects are
   left out of every format, and OBJ and STL are written at the objects' current places. A GLB
   holds the shown scene only and keeps the file's copyright notice and `asset.extras`.
-- **A large OBJ is read off the page** (2026-12-23): three.js reads OBJ text in one
-  synchronous call (200,000 triangles held the window for about a second), so an `.obj` of
-  1 MiB or more is read and counted in a worker (`@gladoffice/platform/timed-worker`, no time
+- **A large OBJ or STL is read off the page** (2026-12-23): three.js reads their text in one
+  synchronous call (200,000 triangles held the window for about a second), so an `.obj` or
+  `.stl` of 1 MiB or more is read and counted in a worker (`@gladoffice/platform/timed-worker`, no time
   limit, stopped as soon as it has answered) and only its geometry arrays, moved, and its
   materials' settings come back. A smaller one, every other format and a page without a
   worker read as before; the model is the same either way.
@@ -939,10 +943,10 @@ STL leave hidden objects out and write current places`, `Save As with the wirefr
 writes the model as loaded`, and the
 decoder tests of [scene3d.md](scene3d.md) (Saving and opening); (`packages/viewer-model/tests/`)
 `the viewer reads and saves through core as before`, `a large OBJ is read in a worker, a small one
-on the page`, `a large OBJ that cannot be read says so and stops its worker`;
-(`packages/scene3d-core/tests/io-obj.test.ts`) `an OBJ sent from a worker is the model the page
-reads`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
-and saves as STL`; (`e2e/web/large-open.spec.ts`) `a large OBJ opens from its worker`, `a tab
+on the page`, `a large STL is read in a worker, a small one on the page`, `a large OBJ that cannot be read says so and stops its worker`;
+(`packages/scene3d-core/tests/io-obj.test.ts`) `a file sent from a worker is the model the
+page reads`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
+and saves as STL`; (`e2e/web/large-open.spec.ts`) `a large OBJ opens from its worker`, `a large STL opens from the same worker`, `a tab
 closed while a large file opens leaves the next one to open`.
 
 ## Fixed-page documents (`paged`): DjVu and XPS (Beta; owner, 2026-11-11)
@@ -1114,9 +1118,10 @@ stays unknown.
   ground. These are document content, not chrome, so they do not follow the theme. Line
   weights are one hairline (`vector-effect: non-scaling-stroke`).
 - **View.** The drawing fitted to the tab; wheel and pinch zoom about the pointer, drag to
-  pan, **Fit** button and the `0` key, zoom in/out buttons. A **Layers** button opens a
+  pan (the arrow keys too, 40 px a press), **Fit** button and the `0` key, zoom in/out buttons. A **Layers** button opens a
   menu listing the layers as checkbox rows (`menuitemcheckbox`; frozen and off layers start
-  unticked); a row toggles its layer and the menu stays open for the next one. Escape, on
+  unticked); a row toggles its layer and the menu stays open for the next one. The menu takes the focus
+  on its first row, and the arrow keys move through it. Escape, on
   the button or in the menu, closes it and gives the button the focus back; the menu opens
   under its button and stays in the window (shell.md, Menus stay in the window; acceptance
   `Escape on the Layers button or in its menu closes the menu and focuses the button`,

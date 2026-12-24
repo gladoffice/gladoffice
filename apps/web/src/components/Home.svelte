@@ -342,9 +342,17 @@
     const index = layout.sections.indexOf(id)
     const next = index + direction
     if (next < 0 || next >= layout.sections.length) return
+    const button = document.querySelector<HTMLButtonElement>('.home-section-tools :focus-visible')
     layout.sections[index] = layout.sections[next]!
     layout.sections[next] = id
     writeHomeLayout(layout)
+    // the move takes the section out of the page, and the button is off at either end
+    void tick().then(() =>
+      (button?.disabled
+        ? button.parentElement!.querySelector<HTMLButtonElement>(':scope > :enabled')
+        : button
+      )?.focus(),
+    )
   }
   // the site footer (docs/spec/shell.md, Site footer): pages in the interface language, each
   // in a new tab so open documents stay

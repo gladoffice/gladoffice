@@ -61,9 +61,8 @@ describe('lossless SVG round-trip', () => {
     expect(rootAttributes['inkscape:version']).toBe('1.3 (0e150ed6c4, 2023-07-21)')
     expect(rootAttributes.version).toBe('1.1')
     expect(rootAttributes.id).toBe('svg1')
-    expect(rootAttributes).not.toHaveProperty('width')
-    expect(rootAttributes).not.toHaveProperty('height')
-    expect(rootAttributes).not.toHaveProperty('viewBox')
+    // the file's own size, which a save writes back (svg-save-keeps.test.ts)
+    expect(rootAttributes).toMatchObject({ width: '200', height: '120', viewBox: '0 0 200 120' })
     expect(rootAttributes).not.toHaveProperty('xmlns')
   })
 
