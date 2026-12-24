@@ -1313,7 +1313,13 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   template its document, workbook or deck content type too. Into `.gladdoc` and `.gladsheet`
   a template is the document too, its macros kept (`templateAsDocument`: a `.dotm` holds a
   `.docm`), so the package never decodes back to a template. Both read `[Content_Types].xml`
-  by local name, so a prefixed `ct:Override` counts.
+  by local name, so a prefixed `ct:Override` counts. The other way (2026-12-24), a `.docx`
+  converts to `dotx` and a `.docm` to `dotm` with its macros (`documentAsTemplate`: only the
+  main part's content type changes, as Docs' Save as type writes them); `dotx` is a target of
+  the docx, so a `.docm` or `.gladdoc` reaches it too, without macros. A `.potm` or
+  `.ppsm` converts to `pptm`, its macros kept. Acceptance
+  (`packages/cli/tests/macros.test.ts`): `convert docx to dotx and docm to dotm types the
+document as the template, its macros kept`.
 - **A legacy file with macros** (office-convert review, 2026-12-17). An `.xls`, `.doc` or
   `.ppt` keeps its VBA project in the compound file (a `_VBA_PROJECT` stream in an `.xls` or
   `.doc`; in a `.ppt`, a VBAInfoAtom whose `fHasMacros` is 1). The converter's OOXML filters
@@ -1404,7 +1410,7 @@ csv drops the macros with a warning`, `convert dotm to docx, md and html drops t
 with a warning and writes a document, gladdoc keeps them`, `convert xltm to xlsx and csv
 drops the macros with a warning and writes a workbook, gladsheet keeps them`,
 `convert pptm to pptx and glad drops the macros with a warning`, `convert ppsm and potm to
-pptx and glad drops the macros with a warning`, `convert dotx, xltx and potx
+pptx and glad drops the macros with a warning, pptm keeps them`, `convert dotx, xltx and potx
 to the document Office makes from them`,
 `docs apply, sheet apply and slides apply keep the VBA project of a macro file`.
 

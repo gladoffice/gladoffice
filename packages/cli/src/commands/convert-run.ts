@@ -189,10 +189,12 @@ async function convertFile(
 
 /** the target that keeps a source's macros (docs/spec/conversions.md, 11) */
 const KEEPS_MACROS: Readonly<Record<string, string>> = {
-  docm: 'gladdoc',
+  docm: 'gladdoc or .dotm',
   dotm: 'gladdoc',
   xlsm: 'gladsheet',
   xltm: 'gladsheet',
+  potm: 'pptm',
+  ppsm: 'pptm',
   gladdoc: 'docm',
   gladsheet: 'xlsm',
 }
@@ -311,8 +313,12 @@ async function fromMacroFile(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<Produced> {
-  const { dropMacros, hasMacros } = await import('@gladoffice/ooxml-repair')
+  const { documentAsTemplate, dropMacros, hasMacros, templateAsDocument } =
+    await import('@gladoffice/ooxml-repair')
   const bytes = readInput(input)
+  // the family's other macro-enabled type keeps the macros
+  if (to === 'dotm') return { bytes: await documentAsTemplate(bytes), detail: {} }
+  if (to === 'pptm') return { bytes: await templateAsDocument(bytes), detail: {} }
   // the plain content type also for a macro-enabled file without a VBA project
   const document = await dropMacros(bytes, { asDocument: true })
   return macroFree(input, plain, document, hasMacros(bytes), to, (copy) =>
@@ -499,6 +505,10 @@ async function produce(
       for (const warning of warnings) ctx.warn(warning)
       return { bytes: Buffer.from(html, 'utf-8'), detail: { title, sheets } }
     })
+  }
+  if (to === 'dotx') {
+    const { documentAsTemplate } = await import('@gladoffice/ooxml-repair')
+    return { bytes: await documentAsTemplate(readInput(input)), detail: {} }
   }
   if (from === 'docx' && to === 'html') {
     const doc = await openDocument(readInput(input))

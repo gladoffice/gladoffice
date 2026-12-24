@@ -36,7 +36,10 @@ export const ROUTES: Record<string, readonly string[]> = {
   ods: ['xlsx'],
   md: ['docx', 'html', 'epub'],
   markdown: ['docx', 'html', 'epub'],
-  docx: ['md', 'html', 'txt', 'epub', 'gladdoc'],
+  docx: ['md', 'html', 'txt', 'epub', 'gladdoc', 'dotx'],
+  docm: ['dotm'],
+  potm: ['pptm'],
+  ppsm: ['pptm'],
   xlsx: ['csv', 'tsv', 'json', 'html', 'gladsheet'],
   xlsm: ['csv', 'gladsheet'],
   // music (docs/spec/music.md, Command line and MCP)
@@ -79,7 +82,9 @@ export function allRoutes(withBeta = FEATURE_BETA_FORMATS): Record<string, reado
   // a macro-enabled file or a template converts as its family's file: to that file and to its
   // targets
   for (const [form, plain] of Object.entries(OFFICE_FAMILY))
-    all[form] = [...new Set([plain, ...(all[form] ?? []), ...all[plain]!])]
+    all[form] = [...new Set([plain, ...(all[form] ?? []), ...all[plain]!])].filter(
+      (to) => to !== form,
+    )
   return all
 }
 

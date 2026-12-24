@@ -29,7 +29,7 @@ const PLAIN_TEMPLATES = {
   [`${OOXML}presentationml.template.main+xml`]: `${OOXML}presentationml.presentation.main+xml`,
 }
 
-/** every template's main content type and the document's it makes, macros kept */
+/** every template's (and a macro show's) main content type and the document's it makes, macros kept */
 const TEMPLATE_DOCUMENT = {
   ...PLAIN_TEMPLATES,
   'application/vnd.ms-word.template.macroEnabledTemplate.main+xml':
@@ -37,6 +37,8 @@ const TEMPLATE_DOCUMENT = {
   'application/vnd.ms-excel.template.macroEnabled.main+xml':
     'application/vnd.ms-excel.sheet.macroEnabled.main+xml',
   'application/vnd.ms-powerpoint.template.macroEnabled.main+xml':
+    'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
+  'application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml':
     'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
 }
 
@@ -89,6 +91,17 @@ export function dropMacros(
  */
 export function templateAsDocument(bytes: Uint8Array): Promise<Uint8Array> {
   return repackage(bytes, TEMPLATE_DOCUMENT, { dropVba: false, generated: false })
+}
+
+/**
+ * A Word document as the template of its kind, .docx as .dotx and .docm as .dotm, as Docs' Save
+ * as type writes it: only the main part's content type changes.
+ */
+export function documentAsTemplate(bytes: Uint8Array): Promise<Uint8Array> {
+  const templates = Object.entries(TEMPLATE_DOCUMENT)
+    .filter(([template]) => template.includes('word'))
+    .map(([template, document]) => [document, template])
+  return repackage(bytes, Object.fromEntries(templates), { dropVba: false, generated: false })
 }
 
 /** the package with its main content types mapped by `mainTypes`, the VBA project dropped on request */

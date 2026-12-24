@@ -25,6 +25,7 @@ import {
   run,
   storedWoff,
   tempDir,
+  withMacros,
   writeGladFile,
 } from './helpers'
 
@@ -453,6 +454,28 @@ const ROWS: Row[] = [
       expect(names.filter((n) => n.startsWith('media/'))).not.toHaveLength(0)
     },
   },
+  // Word's templates and PowerPoint's macro-enabled deck: the package with another main type
+  ...(
+    [
+      [repo('fixtures/docs/06-images-inline.docx'), 'dotx', 'wordprocessingml.template.main'],
+      [
+        withMacros(repo('fixtures/docs/06-images-inline.docx'), 'docm', tempDir()),
+        'dotm',
+        'ms-word.template.macroEnabledTemplate.main',
+      ],
+      [withMacros(DECK, 'potm', tempDir()), 'pptm', 'ms-powerpoint.presentation.macroEnabled.main'],
+      [withMacros(DECK, 'ppsm', tempDir()), 'pptm', 'ms-powerpoint.presentation.macroEnabled.main'],
+    ] as const
+  ).map(([source, to, type]): Row => ({
+    source,
+    to,
+    check: (out) => {
+      const files = zip(out)
+      parsesAll(files)
+      expect(strFromU8(files['[Content_Types].xml']!)).toContain(type)
+      expect(Object.keys(files).some((n) => n.endsWith('vbaProject.bin'))).toBe(to !== 'dotx')
+    },
+  })),
   {
     // a workbook kept in git (docs/spec/gladsheet.md); back to xlsx: tests/gladsheet.test.ts
     source: fx('matrix.xlsx'),

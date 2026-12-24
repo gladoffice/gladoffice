@@ -50,6 +50,7 @@
 
 ### Added
 
+- `convert` writes Word templates: `.docx` (also `.docm` and `.gladdoc`, without macros) to `.dotx`, and `.docm` to `.dotm` with its macros; `.potm` and `.ppsm` to `.pptm`, macros kept.
 - `pdf apply` (MCP `pdf_apply`) makes, changes and deletes form fields: `pdf_field_create` (text, checkbox, radio, dropdown, list, empty signature field), `pdf_field_update` (name, tooltip, choices, flags, rectangle, font size, colours) and `pdf_field_delete`, the in-app assistant's ops.
 - A cell's text over 32,767 characters, a CSV's field in `convert` or `create`, is cut there with the new warning `cell_text_cut`; the `.xlsx` held it whole, which Excel calls damaged.
 - `--password` for an encrypted file in `merge`, `inspect` and `clean`, and MCP `password` in `merge`, `inspect`, `clean` and `export`; what `merge` and `clean` write is encrypted under the same password. A workbook under Excel's own password, which Excel opens without asking, opens without `--password` in every command and keeps it.
