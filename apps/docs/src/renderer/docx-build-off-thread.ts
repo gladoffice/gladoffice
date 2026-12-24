@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import { createTimedWorker } from '@gladoffice/platform/timed-worker'
-import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { snapshotDocxBuildInput } from './docx-build-input.svelte'
 import type { OpenedFontEmbedding } from './font-embed-save'
 // static, as saveDocx and the 3D pass were in file-actions: no lazy chunk of its own
@@ -36,33 +35,25 @@ export async function buildDocxOffThread(
 ): Promise<{ bytes: Uint8Array; fontEmbedding?: OpenedFontEmbedding }> {
   if (typeof Worker === 'undefined' || typeof document === 'undefined') return buildInline(request)
 
-  const { parsed, addedFields, ...input } = request
+  const { parsed, ...input } = request
   const plain = snapshotDocxBuildInput(input)
   let entry = documents.get(parsed)
   if (!entry) {
     entry = { id: ++nextId }
     documents.set(parsed, entry)
   }
-  const posted: PostedDocxBuild = { ...plain, parsedId: entry.id }
+  const posted = { ...plain, parsedId: entry.id }
   const sendParsed = () => {
     const result = worker.run({ ...posted, parsed }, { signal })
     entry.generation = generation
     return result
   }
-  const send = async () => {
-    const result = await (entry.generation === generation
-      ? worker.run(posted, { signal })
-      : sendParsed())
-    return result?.kind === 'missing' ? sendParsed() : result
-  }
 
-  let result = await send()
-  if (result?.kind === 'added-fields') {
-    await yieldToMain()
-    posted.addedFields = addedFields()
-    result = await send()
-  }
-  if (!result) return buildInline({ ...plain, parsed, addedFields })
-  if (result.kind !== 'built') throw new Error('The save worker did not receive the document.')
+  let result = await (entry.generation === generation
+    ? worker.run(posted, { signal })
+    : sendParsed())
+  if (result?.kind === 'missing') result = await sendParsed()
+  if (!result) return buildInline({ ...plain, parsed })
+  if (result.kind === 'missing') throw new Error('The save worker did not receive the document.')
   return { bytes: result.bytes, fontEmbedding: result.fontEmbedding }
 }

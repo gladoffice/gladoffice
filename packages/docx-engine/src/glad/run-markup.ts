@@ -8,19 +8,23 @@ import { escapeXmlAttr, escapeXmlText } from '../xml-utils'
 import type { InlineSdt } from './model'
 
 const fldChar = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
-const codeOf = (instr: string) =>
-  `${fldChar('begin')}<w:r><w:instrText xml:space="preserve">${escapeXmlText(instr)}</w:instrText></w:r>${fldChar('separate')}`
+const instrRun = (instr: string) =>
+  `<w:r><w:instrText xml:space="preserve">${escapeXmlText(instr)}</w:instrText></w:r>`
+const codeOf = (instrXml: string, flags = '') =>
+  `<w:r><w:fldChar w:fldCharType="begin"${flags}/></w:r>${instrXml}${fldChar('separate')}`
 
-/** a run of markup alone, standing where `beside` stands: its link, revision, control, comments */
-const markupRun = (beside: Run, markup: string): Run => ({
-  text: '',
-  markup,
-  ins: beside.ins,
-  del: beside.del,
-  sdt: beside.sdt,
-  link: beside.link,
-  commentIds: beside.commentIds,
-})
+const alike = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+/** a run for the markup around `whole`, in the revision, control, link and comments all of it
+ * stands in: one around a part only stands wholly inside, so that accepting a deletion there
+ * never takes one end of a field */
+function markupAround(whole: Run[]): Run {
+  const run: Run = { text: '' }
+  for (const key of ['ins', 'del', 'sdt', 'link', 'commentIds'] as const)
+    if (whole.every((r) => alike(r[key], whole[0]![key])))
+      Object.assign(run, { [key]: whole[0]![key] })
+  return run
+}
 
 /** a field's code as the run's own tracked state wants it */
 export function codeIn(run: Run, code: string): string {
@@ -30,65 +34,74 @@ export function codeIn(run: Run, code: string): string {
   )
 }
 
+/** a run of a field's result without the field; none for a field without a result */
+const resultOf = (run: Run): Run[] =>
+  run.text === NO_FIELD_RESULT
+    ? []
+    : [
+        {
+          ...run,
+          instrField: undefined,
+          refField: undefined,
+          fldDirty: undefined,
+          fldLock: undefined,
+          fldCodeXml: undefined,
+          fldSimple: undefined,
+          zoteroFieldId: undefined,
+          zoteroFieldPart: undefined,
+        },
+      ]
+
+/** the instruction runs of a field (generate.ts): a merge field in a rule as a field of its own */
+type InstrXml = (instr: string, deleted: boolean) => string
+
+const sameField = (a: Run | undefined, b: Run) =>
+  a?.zoteroFieldId === b.zoteroFieldId &&
+  a?.instrField === b.instrField &&
+  a?.refField === b.refField &&
+  a?.fldCodeXml === b.fldCodeXml &&
+  a?.fldSimple === b.fldSimple
+
 /**
- * Fields whose code goes back as it was read (`fldCodeXml`: citations, fields the model does
- * not know), and w:fldSimple fields formatted in part, which only a complex field can hold.
+ * Each field that stands in several runs, that keeps its code as it was read (`fldCodeXml`) or
+ * that was a w:fldSimple. Its runs touch: text beside a field never comes into its result, where
+ * Word's next update would replace it.
  */
-function withFieldCodes(input: Run[]): Run[] {
-  const same = (a: Run | undefined, b: Run) =>
-    !!a &&
-    !a.zoteroFieldPart &&
-    // the editor gives each field an id; equal neighbours are fields of their own
-    a.zoteroFieldId === b.zoteroFieldId &&
-    (a.zoteroFieldId ?? a.fldCodeXml ?? a.fldSimple) !== undefined &&
-    a.fldCodeXml === b.fldCodeXml &&
-    a.fldSimple === b.fldSimple &&
-    a.instrField === b.instrField
-  return input.flatMap((run, i): Run[] => {
-    if (run.instrField === undefined || run.fldBeginXml || run.fldXml) return [run]
-    let part = run.zoteroFieldPart
-    let simple = false
-    const before = input[i - 1]
-    // the first result run of a field that runs on past its paragraph, formatted in part
-    if (
-      part === 'begin' &&
-      before?.zoteroFieldPart === 'begin' &&
-      before.zoteroFieldId === run.zoteroFieldId &&
-      before.fldCodeXml === run.fldCodeXml &&
-      before.instrField === run.instrField
-    )
-      part = 'inside'
-    if (!part) {
-      const prev = same(before, run)
-      const next = same(input[i + 1], run)
-      if (run.fldCodeXml === undefined && run.fldSimple === undefined && !prev && !next)
-        return [run]
-      simple = !prev && !next && run.fldSimple !== undefined
-      part = prev ? (next ? 'inside' : 'end') : next ? 'begin' : 'single'
-    } else if (run.fldCodeXml === undefined)
-      return [part === run.zoteroFieldPart ? run : { ...run, zoteroFieldPart: part }]
-    const result: Run = {
-      ...run,
-      instrField: undefined,
-      fldDirty: undefined,
-      fldLock: undefined,
-      fldCodeXml: undefined,
-      fldSimple: undefined,
-      zoteroFieldId: undefined,
-      zoteroFieldPart: undefined,
+function withFieldCodes(input: Run[], instrXml: InstrXml): Run[] {
+  const out: Run[] = []
+  for (let i = 0; i < input.length; i++) {
+    const run = input[i]!
+    const { instrField, refField, fldCodeXml, fldSimple, zoteroFieldPart: part } = run
+    const kept = fldCodeXml ?? fldSimple
+    // a merge or a comparison takes the instruction off a run that is its text from then on
+    const other = run.fldBeginXml ?? run.fldXml ?? (instrField ?? refField) === undefined
+    let last = i
+    if (!other && (run.zoteroFieldId ?? kept) !== undefined)
+      while (sameField(input[last + 1], run)) last++
+    if (other || (last === i && kept === undefined)) {
+      out.push(run)
+      continue
     }
-    if (simple) {
-      const attrs = `${run.fldDirty ? ' w:dirty="true"' : ''}${run.fldSimple}`
-      const open = `<w:fldSimple w:instr=" ${escapeXmlAttr(run.instrField)} "${attrs}>`
-      return [markupRun(run, open), result, markupRun(run, '</w:fldSimple>')]
-    }
-    // a field without a result has none to write
-    const out = run.text === NO_FIELD_RESULT ? [] : [result]
-    if (part === 'begin' || part === 'single')
-      out.unshift(markupRun(run, codeIn(run, run.fldCodeXml ?? codeOf(` ${run.instrField} `))))
-    if (part === 'end' || part === 'single') out.push(markupRun(run, fldChar('end')))
-    return out
-  })
+    const whole = input.slice(i, last + 1)
+    const mark = markupAround(whole)
+    const simple = last === i && !part && fldSimple !== undefined
+    const flags =
+      (run.fldDirty ? ' w:dirty="true"' : '') +
+      (fldSimple ?? (run.fldLock ? ' w:fldLock="true"' : ''))
+    const instr =
+      refField === undefined
+        ? instrXml(instrField!, !!mark.del && !mark.del.move)
+        : instrRun(run.refInstr ?? ` REF ${refField.replace(/"/g, '')} \\h `)
+    const open = simple
+      ? `<w:fldSimple w:instr=" ${escapeXmlAttr(instrField!)} "${flags}>`
+      : codeIn(mark, fldCodeXml ?? codeOf(instr, flags))
+    if (part !== 'inside' && part !== 'end') out.push({ ...mark, markup: open })
+    out.push(...whole.flatMap(resultOf))
+    if (!/^(?:begin|inside|open)$/.test(input[last]!.zoteroFieldPart ?? ''))
+      out.push({ ...mark, markup: simple ? '</w:fldSimple>' : fldChar('end') })
+    i = last
+  }
+  return out
 }
 
 /** links read from a HYPERLINK field, written as one again (a quote cannot stand in its code) */
@@ -104,11 +117,11 @@ function withLinkFields(input: Run[]): Run[] {
     while (input[i]?.link?.field && input[i]!.link!.href === link.href)
       group.push({ ...input[i++]!, link: undefined })
     const instr = ` HYPERLINK "${link.href}"${link.tooltip ? ` \\o "${link.tooltip}"` : ''} `
-    out.push(
-      markupRun(group[0]!, codeIn(group[0]!, codeOf(instr))),
-      ...group,
-      markupRun(group.at(-1)!, fldChar('end')),
-    )
+    const mark = markupAround(group)
+    out.push({ ...mark, markup: codeIn(mark, codeOf(instrRun(instr))) }, ...group, {
+      ...mark,
+      markup: fldChar('end'),
+    })
   }
   return out
 }
@@ -163,9 +176,10 @@ function withControls(runs: Run[]): Run[] {
 }
 
 /** the runs with the markup around them as runs of their own (`Run.markup`) */
-export function withMarkupRuns(runs: Run[]): Run[] {
-  if (!runs.some((r) => r.sdt || r.instrField !== undefined || r.link?.field)) return runs
-  return withControls(withLinkFields(withFieldCodes(runs)))
+export function withMarkupRuns(runs: Run[], instrXml: InstrXml): Run[] {
+  if (!runs.some((r) => r.sdt || r.instrField !== undefined || r.zoteroFieldId || r.link?.field))
+    return runs
+  return withControls(withLinkFields(withFieldCodes(runs, instrXml)))
 }
 
 /**

@@ -474,6 +474,7 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       run.refField = String(mark.attrs?.name ?? '')
       if (mark.attrs?.instr) run.refInstr = String(mark.attrs.instr)
       if (mark.attrs?.dirty === true) run.fldDirty = true
+      if (mark.attrs?.fieldId) run.zoteroFieldId = Number(mark.attrs.fieldId)
     } else if (mark.type === 'docPtab') {
       const xml = String(mark.attrs?.xml ?? '')
       if (xml) run.ptab = xml
@@ -489,7 +490,7 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       if (mark.attrs?.code) run.fldCodeXml = String(mark.attrs.code)
       if (typeof mark.attrs?.simple === 'string') run.fldSimple = mark.attrs.simple
       // a kept field whose result runs on past its paragraph (its end stays where it is)
-      if (mark.attrs?.fieldPart === 'begin') run.zoteroFieldPart = 'begin'
+      if (mark.attrs?.fieldPart === 'open') run.zoteroFieldPart = 'open'
       const fieldId = Number(mark.attrs?.fieldId)
       if (Number.isSafeInteger(fieldId) && fieldId > 0) run.zoteroFieldId = fieldId
       if (RUN_GROUP_FIELD_RE.test(run.instrField)) {

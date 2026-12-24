@@ -427,8 +427,7 @@ test("a first offline DOCX save finds the save worker's own lazy chunks in the o
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
-// docs/spec/docs-source-roundtrip.md, Written too often: more fields written than the file had,
-// so the save worker asks the page what the document gained
+// docs/spec/docs-source-roundtrip.md, A field more never refuses
 test('a .docx with a copied field saves for the first time offline', async ({
   page,
   context,

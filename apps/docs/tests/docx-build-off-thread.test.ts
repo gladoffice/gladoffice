@@ -12,17 +12,18 @@ import {
   type SaveBlock,
 } from '@gladoffice/docx-engine'
 import { blocksToPmDoc, pmDocToSavePlan, type SavePlan } from '@gladoffice/docs-core/editor/convert'
+import { heldFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { serveTimedWorker, type WorkerScope } from '@gladoffice/platform/timed-worker'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { createDocxBuildHandler } from '../src/renderer/docx-build-handler'
 import {
   runDocxBuild,
   type DocxBuildRequest,
   type PostedDocxBuild,
 } from '../src/renderer/docx-build-jobs'
-import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { fileActionContext } from './helpers/save-editor'
 
 vi.mock('@gladoffice/docs-core/font-embed/docx', async (importOriginal) => {
@@ -43,8 +44,7 @@ async function requestFor(bytes: Uint8Array = fixture): Promise<DocxBuildRequest
     ),
     options: {},
     pmJson: { type: 'doc', content: [] },
-    heldFields: [],
-    addedFields: () => new Map(),
+    heldFields: {},
     chartPatches: [],
   }
 }
@@ -127,6 +127,33 @@ it("the Docs save build in a worker writes the page's bytes", async () => {
   expect(saved).toEqual(inline)
   expect(readDocInfo(saved).title).toBe('Quarterly report')
   expect((await parseDocx(saved)).internal.documentXml).toContain('Edited paragraph 3')
+})
+
+it('the save worker writes a field formatted in part once', async () => {
+  const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+  const request = await requestFor(
+    await buildDocx({
+      bodyXml: `<w:p>${mark('begin')}<w:r><w:instrText> REF Total \\h </w:instrText></w:r>${mark('separate')}<w:r><w:t>Result</w:t></w:r>${mark('end')}</w:p>`,
+    }),
+  )
+  const pmJson = blocksToPmDoc(request.parsed.blocks)
+  const paragraph = pmJson.content!.find((node) => node.content?.[0]?.text === 'Result')!
+  const [result] = paragraph.content!
+  paragraph.content = [
+    { ...result!, text: 'Res' },
+    { ...result!, text: 'ult', marks: [...result!.marks!, { type: 'bold' }] },
+  ]
+  const { saveBlocks } = pmDocToSavePlan(pmJson, request.parsed.blocks)
+  const { buildDocxOffThread } = await onPage()
+  const { bytes } = await buildDocxOffThread({
+    ...request,
+    saveBlocks,
+    heldFields: heldFields(pmJson),
+  })
+  expect(FakeWorker.instances[0]!.requests).toHaveLength(1)
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  expect(xml.split('REF Total')).toHaveLength(2)
+  expect(xml).toMatch(/<w:b\/>.*>ult</)
 })
 
 it('the parsed document goes to the save worker once', async () => {
@@ -316,44 +343,18 @@ describe('the fields of a document saved in the worker', () => {
     return { pmJson, save }
   }
   afterEach(() => void vi.doUnmock('@gladoffice/docs-core/editor/convert'))
-  const refusal = { code: 'paragraph-markup-kept' }
-
-  it('a copied field saves, the worker asking the page what the document gained', async () => {
+  it('a copied field saves', async () => {
     const { pmJson, save } = await opened()
     pmJson.content!.push(structuredClone(pmJson.content![0]!))
     expect((await save()).split('MERGEFIELD Name')).toHaveLength(3)
-    expect(FakeWorker.instances[0]!.requests).toHaveLength(2)
+    expect(FakeWorker.instances[0]!.requests).toHaveLength(1)
   })
 
-  it('two saves at once each get the answer to their own question', async () => {
-    const { pmJson } = await opened()
-    pmJson.content!.push(structuredClone(pmJson.content![0]!))
-    const { buildDocxOffThread } = await onPage()
-    const parsed = await parseDocx(
-      await buildDocx({ bodyXml: `${paragraph}<w:p>${run('<w:t>End</w:t>')}</w:p>` }),
-    )
-    const { saveBlocks } = pmDocToSavePlan(pmJson, parsed.blocks, parsed.extras.elements)
-    const build = (gained: number) =>
-      buildDocxOffThread({
-        parsed,
-        saveBlocks,
-        options: {},
-        pmJson,
-        heldFields: [],
-        addedFields: () => new Map([['MERGEFIELD Name', gained]]),
-        chartPatches: [],
-      })
-    const [kept, refused] = await Promise.allSettled([build(1), build(0)])
-    expect(kept.status).toBe('fulfilled')
-    expect(refused).toMatchObject({ status: 'rejected', reason: refusal })
-  })
-
-  it('a field the writer loses or writes twice refuses', async () => {
+  it('a field the writer loses refuses', async () => {
     const { save } = await opened()
-    await expect(save(([, ...rest]) => rest)).rejects.toMatchObject(refusal)
-    await expect(save(([first, ...rest]) => [first!, first!, ...rest])).rejects.toMatchObject(
-      refusal,
-    )
+    await expect(save(([, ...rest]) => rest)).rejects.toMatchObject({
+      code: 'paragraph-markup-kept',
+    })
   })
 })
 

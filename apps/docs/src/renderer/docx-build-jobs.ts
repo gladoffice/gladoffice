@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { saveDocx, type ParsedDocFull, type SaveOptions } from '@gladoffice/docx-engine'
 import type { PmNode, SavePlan } from '@gladoffice/docs-core/editor/convert'
-import type { AddedFields } from '@gladoffice/docs-core/editor/convert/field-check'
+import type { HeldFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import type { OpenedFontEmbedding } from './font-embed-save'
 import { savePass } from './model3d-open'
@@ -11,7 +11,7 @@ export interface DocxBuildInput {
   options: SaveOptions
   pmJson: PmNode
   /** the fields the document holds (field-check.ts) */
-  heldFields: string[]
+  heldFields: HeldFields
   chartPatches: SavePlan['chartPatches']
   docInfo?: DocInfo | null
   recovery?: boolean
@@ -19,20 +19,15 @@ export interface DocxBuildInput {
 
 export interface DocxBuildRequest extends DocxBuildInput {
   parsed: ParsedDocFull
-  /** the fields the document gained since it was opened: asked only when more were written */
-  addedFields: () => AddedFields
 }
 
 export interface PostedDocxBuild extends DocxBuildInput {
   parsedId: number
   parsed?: ParsedDocFull
-  /** left out until the worker asks for it (`added-fields`) */
-  addedFields?: AddedFields
 }
 
 export type DocxBuildResult =
-  | { kind: 'built'; bytes: Uint8Array; fontEmbedding: OpenedFontEmbedding }
-  | { kind: 'missing' | 'added-fields' }
+  { kind: 'built'; bytes: Uint8Array; fontEmbedding: OpenedFontEmbedding } | { kind: 'missing' }
 
 /** The same DOCX package passes on either thread. */
 export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Array> {
@@ -61,12 +56,11 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
     }
   }
   const bytes = await saveDocx(request.parsed, request.saveBlocks, { ...options, paraIds: true })
-  // a field the editor does not model, lost, refuses the save; never the recovery copy, which
+  // a field the document holds, lost, refuses the save; never the recovery copy, which
   // keeps the unsaved edits (docs-source-roundtrip.md, Every field written once)
   if (!request.recovery) {
     const { checkFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
-    const { parsed, heldFields, addedFields } = request
-    checkFields(parsed.internal.originalBytes, bytes, heldFields, addedFields)
+    checkFields(request.parsed.internal.originalBytes, bytes, request.heldFields)
   }
   const withModels = await savePass(bytes, request.pmJson)
   const { repairPackage } = await import('@gladoffice/ooxml-repair')
