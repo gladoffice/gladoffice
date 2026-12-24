@@ -146,6 +146,9 @@ async function modules() {
         const renderNode = manager.renderNodeToMarkdown.bind(manager)
         manager.renderNodeToMarkdown = (node, parent, ...rest) => {
           const written = renderNode(node, parent, ...rest)
+          const first = node.content?.[0]
+          if (/^(?:list|task)Item$/.test(node.type ?? '') && first?.type === 'paragraph')
+            return indentLines(written, manager.renderNodeToMarkdown(first, node))
           // a table cell holds no blocks
           return node.type === 'paragraph' && !/^table/.test(parent?.type ?? '')
             ? escapeLineStarts(written)
@@ -217,6 +220,16 @@ const escapePipes = (markdown: string) =>
   markdown.replace(/(\\*)\|/g, (pipe, slashes: string) =>
     slashes.length % 2 ? pipe : `${slashes}\\|`,
   )
+
+/** an item with the later lines of its first paragraph under its text: upstream indents only the blocks after it */
+function indentLines(item: string, paragraph: string): string {
+  const count = paragraph.split('\n').length
+  const indent = item.replace(/^(\S+ )[^]*$/, '$1').replace(/./g, ' ')
+  return item
+    .split('\n')
+    .map((line, i) => (i && i < count ? indent + line : line))
+    .join('\n')
+}
 
 /** the address and title after a link's or picture's brackets */
 const target = (address?: string, title?: string) =>

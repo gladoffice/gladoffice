@@ -194,14 +194,17 @@ function planBlocks(document: JSONContent, diagnostics: MarkdownDiagnostic[]): P
       const extra = { group, groupType: node.type, groupAttrs: node.attrs }
       let segment: JSONContent[] = []
       const flush = () => {
-        if (segment.some((child) => child.type !== 'text' || child.text?.trim()))
+        const gap = segment.map(plain).join('')
+        if (segment.some((child) => child.type !== 'text') || gap.trim())
           plans.push({ source: { ...node, content: segment }, metadata: { ...metadata, ...extra } })
         segment = []
+        // a heading is one line
+        return gap.trim() ? undefined : node.type === 'heading' ? gap.replace(/\n/g, ' ') : gap
       }
       for (const child of node.content) {
         if (child.type !== 'image') segment.push(child)
         else {
-          flush()
+          const gap = flush()
           plans.push({
             source: child,
             metadata: {
@@ -210,6 +213,7 @@ function planBlocks(document: JSONContent, diagnostics: MarkdownDiagnostic[]): P
               kind: 'image',
               attrs: child.attrs,
               marks: child.marks,
+              gap,
             },
           })
         }
@@ -262,12 +266,19 @@ function importInline(
         diagnostics.push(diagnostic('unsupported-source-mark', path))
         return []
       })
-      return (node.text ?? '')
-        .split('\n')
-        .flatMap((text, index) => [
-          ...(index ? [{ type: 'hardBreak' }] : []),
-          ...(text ? [{ type: 'text', text, ...(marks.length ? { marks } : {}) }] : []),
-        ])
+      // the ordered list reader leaves a line its indent
+      return (node.text ?? '').split(/\n[ \t]*/).flatMap((text, index) => [
+        ...(index
+          ? [
+              {
+                type: 'hardBreak',
+                attrs: { markdownSoft: true },
+                ...(marks.length ? { marks } : {}),
+              },
+            ]
+          : []),
+        ...(text ? [{ type: 'text', text, ...(marks.length ? { marks } : {}) }] : []),
+      ])
     }
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
     if (node.type === 'inlineMath') {
@@ -463,7 +474,12 @@ const QUOTE_STYLES = new Set(['Quote', 'IntenseQuote'])
 const isFormulaSource = (node: JSONContent) =>
   node.marks?.some((mark) => mark.type === 'markdownFormula')
 
-/** The nodes without tracked deletions, a formula's source in one node however marks split it. */
+const isSoftBreak = (node?: JSONContent) => !!node?.attrs?.markdownSoft
+
+/**
+ * The nodes without tracked deletions, a formula's source in one node however marks split it, and
+ * no wrapped line that was emptied: a blank line would end the paragraph.
+ */
 function liveNodes(nodes: JSONContent[] = []): JSONContent[] {
   const live: JSONContent[] = []
   for (const node of nodes) {
@@ -471,7 +487,8 @@ function liveNodes(nodes: JSONContent[] = []): JSONContent[] {
     const last = live.at(-1)
     if (last && isFormulaSource(last) && isFormulaSource(node))
       live[live.length - 1] = { ...last, text: `${last.text}${node.text}` }
-    else live.push(node)
+    else if (isSoftBreak(last) && node.type === 'hardBreak') live[live.length - 1] = node
+    else if (last?.type !== 'hardBreak' || !isSoftBreak(node)) live.push(node)
   }
   return live
 }
@@ -490,7 +507,8 @@ function exportInline(
   path: string,
   { styles, noteRef }: MarkdownExportOptions,
 ): JSONContent[] {
-  return liveNodes(nodes).flatMap((node): JSONContent[] => {
+  return liveNodes(nodes).flatMap((inline): JSONContent[] => {
+    const node = isSoftBreak(inline) ? { ...inline, type: 'text', text: '\n' } : inline
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
     if (node.type === 'docInlineMath') {
       const latex = inlineMathLatex(node.attrs)
@@ -666,6 +684,11 @@ function exportBlock(
       if (!first.text) content.shift()
     }
   }
+  if (node.type === 'docHeading')
+    // a heading is one line
+    for (const each of content) if (each.type === 'text') each.text = each.text?.replace(/\n/g, ' ')
+  // an item whose first line was emptied starts with the next one
+  if (!metadata?.group && content[0]?.text === '\n') content.shift()
   return {
     type: node.type === 'docHeading' ? 'heading' : 'paragraph',
     ...(node.type === 'docHeading' ? { attrs: { level: node.attrs?.level ?? 1 } } : {}),
@@ -770,6 +793,7 @@ export async function exportMarkdownFile(
     const leaf = exportBlock(node, diagnostics, String(index), options)
     const styledCode = !metadata && leaf.type === 'codeBlock'
     if (metadata?.group && lastGroup === metadata.group && lastLeaf) {
+      if (metadata.gap) lastLeaf.content!.push({ type: 'text', text: metadata.gap })
       lastLeaf.content!.push(...(leaf.type === 'image' ? [leaf] : (leaf.content ?? [])))
     } else if (styledCode && lastStyledCode && lastLeaf && lastLeaf === parent.content!.at(-1)) {
       // a Word document's consecutive Code paragraphs are one fenced block

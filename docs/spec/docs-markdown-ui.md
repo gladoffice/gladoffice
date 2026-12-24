@@ -51,6 +51,13 @@ Word the alt text of a picture that is not embedded carries it. Text and a pictu
 save as links beside each other with the same address. Embedded
 PNG/JPEG/GIF images use a data-only loader. New image bytes export as data URLs.
 
+A line end inside a paragraph of the source (a wrapped line) shows as a line end in the canvas,
+where the lines stay as the file has them, but it is no break of the text: its `hardBreak` carries
+`markdownSoft`, and a save writes a plain line end back, where a forced break (two spaces, a
+backslash, Shift+Enter) saves as one. In a list item it is written under the item's text. A wrapped line the user empties is not written, since a blank
+line would end the paragraph, and a heading takes a space there, being one line. The space or line
+end between two pictures of a paragraph is kept too.
+
 YAML frontmatter stays outside the editing canvas and is retained verbatim,
 with the blank lines that follow it (a save adds none).
 Edited files retain source text encoding, BOM and line-ending convention. Markdown
@@ -71,6 +78,8 @@ Acceptance criteria (test names):
 - `Markdown files import editable headings and inline formatting and save edits`
 - `a picture keeps the link around it, to Markdown, HTML and Word`
 - `Markdown files keep the link around a picture, and refuse an unsafe one`
+- `Markdown files keep a wrapped line wrapped, and a forced break forced`
+- `a line emptied or a heading made of wrapped lines stays one block`
 - `Markdown files preserve nested loose lists, ordered starts and task state`
 - `Markdown files preserve quotes, code languages, dividers and formulas`
 - `prices stay text with their dollars, and text that would read as math saves with \$`

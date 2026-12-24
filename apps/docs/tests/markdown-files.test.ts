@@ -92,6 +92,33 @@ it('Markdown files keep the link around a picture, and refuse an unsafe one', as
   }
 })
 
+it('Markdown files keep a wrapped line wrapped, and a forced break forced', async () => {
+  const body =
+    'Wrapped at a\nfixed **width, as\nmost** [read\nme](https://example.com) files.\n\n' +
+    'Forced  \nbreak.\n\n' +
+    '> quoted and\n> wrapped\n\n' +
+    '- an item over\n  two lines\n\n1. one and\n   more\n\n' +
+    'Text before\n![a picture](a.png)\nand after it.\n\n' +
+    '[![a](a.png)](https://a.example)\n[![b](b.png)](https://b.example) ![c](c.png)\n'
+  const view = await open(`# Title\n\n${body}`)
+  view.editor.commands.insertContentAt(1, 'X')
+  expect((await view.save()).markdown).toBe(`# XTitle\n\n${body}`)
+  // the canvas shows the lines of the file
+  expect(view.editor.state.doc.child(1).textBetween(0, 20, '', '|')).toBe('Wrapped at a|fixed w')
+})
+
+it('a line emptied or a heading made of wrapped lines stays one block', async () => {
+  const view = await open('one\ntwo\nthree\n\nTwo line\nheading\n===\n\n- first\n  second\n')
+  // the words of the middle line, then of the item's first one
+  view.editor.commands.deleteRange({ from: 5, to: 8 })
+  let item = 0
+  view.editor.state.doc.descendants((node, pos) => {
+    if (node.text === 'first') item = pos
+  })
+  view.editor.commands.deleteRange({ from: item, to: item + 5 })
+  expect((await view.save()).markdown).toBe('one\nthree\n\n# Two line heading\n\n- second\n')
+})
+
 it('Markdown files preserve nested loose lists, ordered starts and task state', async () => {
   const view = await open(
     '7. Seven\n\n   Continuation\n\n   - Nested\n8. Eight\n\n- [ ] Open\n- [x] Done\n',
