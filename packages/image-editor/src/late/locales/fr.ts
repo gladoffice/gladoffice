@@ -275,6 +275,8 @@ export default {
   lossAdjustmentParts: 'certains réglages des calques de réglage',
   lossKnockout: 'la défonce',
   lossArtboards: 'les plans de travail',
+  lossArtboardsMoved:
+    'Recadrer, faire pivoter, retourner ou redimensionner l’image supprime les plans de travail.',
   lossGuides: 'les repères',
   lossChannels: 'les couches alpha',
   lossPaths: 'les tracés enregistrés',

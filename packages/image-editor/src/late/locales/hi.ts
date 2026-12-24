@@ -272,6 +272,8 @@ export default {
   lossAdjustmentParts: 'एडजस्टमेंट लेयर की कुछ सेटिंग',
   lossKnockout: 'नॉकआउट',
   lossArtboards: 'आर्टबोर्ड',
+  lossArtboardsMoved:
+    'इमेज को क्रॉप करने, घुमाने, पलटने या उसका आकार बदलने से आर्टबोर्ड हट जाते हैं।',
   lossGuides: 'गाइड',
   lossChannels: 'अल्फ़ा चैनल',
   lossPaths: 'सहेजे गए पाथ',

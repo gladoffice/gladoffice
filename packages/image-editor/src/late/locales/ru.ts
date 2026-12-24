@@ -273,6 +273,8 @@ export default {
   lossAdjustmentParts: 'некоторые параметры корректирующих слоев',
   lossKnockout: 'выбивание (Knockout)',
   lossArtboards: 'монтажные области',
+  lossArtboardsMoved:
+    'Обрезка, поворот, отражение и изменение размера изображения удаляют монтажные области.',
   lossGuides: 'направляющие',
   lossChannels: 'альфа-каналы',
   lossPaths: 'сохранённые контуры',

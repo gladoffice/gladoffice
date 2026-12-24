@@ -273,6 +273,8 @@ export default {
   lossAdjustmentParts: 'alcune impostazioni dei livelli di regolazione',
   lossKnockout: 'la foratura',
   lossArtboards: 'le tavole da disegno',
+  lossArtboardsMoved:
+    'Ritagliando, ruotando, capovolgendo o ridimensionando l’immagine, le tavole da disegno vengono rimosse.',
   lossGuides: 'le guide',
   lossChannels: 'i canali alfa',
   lossPaths: 'i tracciati salvati',

@@ -274,6 +274,8 @@ export default {
   lossAdjustmentParts: 'beberapa setelan lapisan penyesuaian',
   lossKnockout: 'knockout',
   lossArtboards: 'artboard',
+  lossArtboardsMoved:
+    'Memangkas, memutar, membalik, atau mengubah ukuran gambar akan menghapus artboard.',
   lossGuides: 'garis panduan',
   lossChannels: 'saluran alfa',
   lossPaths: 'path tersimpan',

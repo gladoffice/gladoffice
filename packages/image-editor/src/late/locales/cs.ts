@@ -274,6 +274,8 @@ export default {
   lossAdjustmentParts: 'některá nastavení korekčních vrstev',
   lossKnockout: 'vykrojení (Knockout)',
   lossArtboards: 'kreslicí plátna',
+  lossArtboardsMoved:
+    'Oříznutí, otočení, překlopení nebo změna velikosti obrázku odstraní kreslicí plátna.',
   lossGuides: 'vodítka',
   lossChannels: 'alfa kanály',
   lossPaths: 'uložené cesty',

@@ -275,6 +275,8 @@ export default {
   lossAdjustmentParts: 'sesetengah tetapan lapisan pelarasan',
   lossKnockout: 'kalah mati (knockout)',
   lossArtboards: 'papan seni',
+  lossArtboardsMoved:
+    'Memangkas, memutar, membalikkan atau mengubah saiz imej akan mengalih keluar papan seni.',
   lossGuides: 'garis panduan',
   lossChannels: 'saluran alfa',
   lossPaths: 'laluan tersimpan',

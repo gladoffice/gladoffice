@@ -274,6 +274,8 @@ export default {
   lossAdjustmentParts: 'niektóre ustawienia warstw dopasowania',
   lossKnockout: 'wybicie (Knockout)',
   lossArtboards: 'obszary robocze',
+  lossArtboardsMoved:
+    'Przycięcie, obrócenie, odbicie lub zmiana rozmiaru obrazu usuwa obszary robocze.',
   lossGuides: 'linie pomocnicze',
   lossChannels: 'kanały alfa',
   lossPaths: 'zapisane ścieżki',

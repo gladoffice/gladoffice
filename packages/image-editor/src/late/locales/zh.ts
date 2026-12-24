@@ -264,6 +264,7 @@ export default {
   lossAdjustmentParts: '调整图层的部分设置',
   lossKnockout: '挖空',
   lossArtboards: '画板',
+  lossArtboardsMoved: '裁剪、旋转、翻转图像或调整其大小会移除画板。',
   lossGuides: '参考线',
   lossChannels: 'Alpha通道',
   lossPaths: '已存储的路径',

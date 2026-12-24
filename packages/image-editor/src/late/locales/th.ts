@@ -269,6 +269,7 @@ export default {
   lossAdjustmentParts: 'การตั้งค่าบางอย่างของเลเยอร์ปรับแต่ง',
   lossKnockout: 'น็อคเอาท์',
   lossArtboards: 'อาร์ตบอร์ด',
+  lossArtboardsMoved: 'การครอบตัด หมุน พลิก หรือปรับขนาดรูปภาพจะนำอาร์ตบอร์ดออก',
   lossGuides: 'เส้นไกด์',
   lossChannels: 'แชนเนลอัลฟา',
   lossPaths: 'พาธที่บันทึกไว้',

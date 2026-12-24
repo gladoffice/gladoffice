@@ -270,6 +270,7 @@ export default {
   lossAdjustmentParts: 'חלק מההגדרות של שכבות ההתאמה',
   lossKnockout: 'ניקוב (Knockout)',
   lossArtboards: 'משטחי עבודה',
+  lossArtboardsMoved: 'חיתוך, סיבוב, היפוך או שינוי גודל של התמונה מסירים את משטחי העבודה.',
   lossGuides: 'קווים מנחים',
   lossChannels: 'ערוצי אלפא',
   lossPaths: 'נתיבים שמורים',

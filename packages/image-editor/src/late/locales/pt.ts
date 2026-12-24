@@ -274,6 +274,7 @@ export default {
   lossAdjustmentParts: 'algumas configurações das camadas de ajuste',
   lossKnockout: 'vazamento (Knockout)',
   lossArtboards: 'pranchetas',
+  lossArtboardsMoved: 'Cortar, girar, inverter ou redimensionar a imagem remove as pranchetas.',
   lossGuides: 'guias',
   lossChannels: 'canais alfa',
   lossPaths: 'demarcadores salvos',

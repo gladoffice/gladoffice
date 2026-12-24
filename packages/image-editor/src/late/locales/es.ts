@@ -273,6 +273,8 @@ export default {
   lossAdjustmentParts: 'algunos ajustes de las capas de ajuste',
   lossKnockout: 'cobertura (Knockout)',
   lossArtboards: 'mesas de trabajo',
+  lossArtboardsMoved:
+    'Al recortar, girar, voltear o cambiar el tamaño de la imagen se eliminan las mesas de trabajo.',
   lossGuides: 'guías',
   lossChannels: 'canales alfa',
   lossPaths: 'trazados guardados',

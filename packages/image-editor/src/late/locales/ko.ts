@@ -271,6 +271,7 @@ export default {
   lossAdjustmentParts: '조정 레이어의 일부 설정',
   lossKnockout: '녹아웃',
   lossArtboards: '대지',
+  lossArtboardsMoved: '이미지를 자르거나 회전하거나 뒤집거나 크기를 바꾸면 대지가 제거됩니다.',
   lossGuides: '안내선',
   lossChannels: '알파 채널',
   lossPaths: '저장된 패스',

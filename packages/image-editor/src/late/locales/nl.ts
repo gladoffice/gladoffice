@@ -274,6 +274,8 @@ export default {
   lossAdjustmentParts: 'sommige instellingen van aanpassingslagen',
   lossKnockout: 'uitname',
   lossArtboards: 'tekengebieden',
+  lossArtboardsMoved:
+    'Als je de afbeelding bijsnijdt, draait, spiegelt of het formaat ervan wijzigt, worden de tekengebieden verwijderd.',
   lossGuides: 'hulplijnen',
   lossChannels: 'alfakanalen',
   lossPaths: 'opgeslagen paden',

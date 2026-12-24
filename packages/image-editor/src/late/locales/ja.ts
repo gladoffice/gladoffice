@@ -273,6 +273,8 @@ export default {
   lossAdjustmentParts: '調整レイヤーの一部の設定',
   lossKnockout: 'ノックアウト',
   lossArtboards: 'アートボード',
+  lossArtboardsMoved:
+    '画像の切り抜き、回転、反転、サイズ変更を行うと、アートボードは削除されます。',
   lossGuides: 'ガイド',
   lossChannels: 'アルファチャンネル',
   lossPaths: '保存されたパス',

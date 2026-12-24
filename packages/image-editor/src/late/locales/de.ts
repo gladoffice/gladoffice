@@ -276,6 +276,8 @@ export default {
   lossAdjustmentParts: 'einige Optionen von Einstellungsebenen',
   lossKnockout: 'Aussparung',
   lossArtboards: 'Zeichenflächen',
+  lossArtboardsMoved:
+    'Beim Zuschneiden, Drehen, Spiegeln oder Ändern der Bildgröße werden die Zeichenflächen entfernt.',
   lossGuides: 'Hilfslinien',
   lossChannels: 'Alphakanäle',
   lossPaths: 'gespeicherte Pfade',

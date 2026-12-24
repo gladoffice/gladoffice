@@ -270,6 +270,8 @@ export default {
   lossAdjustmentParts: 'بعض إعدادات طبقات التعديل',
   lossKnockout: 'التفريغ (Knockout)',
   lossArtboards: 'ألواح الرسم',
+  lossArtboardsMoved:
+    'يؤدي اقتصاص الصورة أو تدويرها أو قلبها أو تغيير حجمها إلى إزالة ألواح الرسم.',
   lossGuides: 'الأدلة',
   lossChannels: 'قنوات ألفا',
   lossPaths: 'المسارات المحفوظة',

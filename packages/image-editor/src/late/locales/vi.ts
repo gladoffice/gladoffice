@@ -272,6 +272,7 @@ export default {
   lossAdjustmentParts: 'một số cài đặt của lớp điều chỉnh',
   lossKnockout: 'đục lỗ (knockout)',
   lossArtboards: 'bảng vẽ',
+  lossArtboardsMoved: 'Cắt, xoay, lật hoặc đổi kích thước ảnh sẽ xóa các bảng vẽ.',
   lossGuides: 'đường dẫn hướng',
   lossChannels: 'kênh alpha',
   lossPaths: 'đường path đã lưu',
