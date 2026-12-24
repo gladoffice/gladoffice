@@ -552,6 +552,8 @@ export default {
     'Regras CSS não compatíveis foram mantidas como uma folha de estilo: {selectors}.',
   'io.svg.scriptStripped':
     'Scripts e manipuladores de eventos foram removidos da marcação importada.',
+  'io.svg.linkedPictures':
+    '{count} imagem(ns) vinculada(s) não são carregadas e aparecem vazias. Os endereços continuam no arquivo.',
   'io.svg.scriptPreserved':
     'Um elemento <script> no nível raiz foi mantido no cabeçalho do documento; ele não é executado no editor.',
   'io.svg.scriptSaved': 'O script do próprio arquivo é salvo com ele.',
