@@ -256,8 +256,8 @@ it('PDF Save of a signed document says that what was deleted stays in the file, 
   const document = documentStore.getState().doc;
   expect(await pageActions.rotate([0], 1)).toBe(true);
   await save();
-  await waitFor(() => expect(documentStore.getState().doc === document).toBe(false));
-  expect(toasts.map((toast) => toast.text)).toEqual([KEEPS]);
+  await waitFor(() => expect(toasts.map((toast) => toast.text)).toEqual([KEEPS]));
+  expect(documentStore.getState().doc === document).toBe(false);
 });
 
 it('PDF Save of a signed document without text history shows no notice', async () => {

@@ -8,6 +8,12 @@ import { liveValue, runtimeRoot } from './document-runtime-harness.svelte'
 import { createDocumentController } from '../src/renderer/document-controller.svelte'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (value: string) => value }
+// jsdom lays nothing out, and a key now reads the selection, which scrolls to it
+Object.defineProperty(Range.prototype, 'getClientRects', { configurable: true, value: () => [] })
+Object.defineProperty(Range.prototype, 'getBoundingClientRect', {
+  configurable: true,
+  value: () => new DOMRect(),
+})
 
 const disposals: (() => void)[] = []
 beforeEach(() => {
