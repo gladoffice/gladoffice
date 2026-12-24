@@ -14,6 +14,7 @@ import type { AiNotesAccess, NoteKind } from '@gladoffice/docs-core/ai/note-ops'
 import type { AiCommentsAccess, AiHeaderFooterAccess } from '@gladoffice/docs-core/ai/tools'
 import type { HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import type { AiHfState } from '@gladoffice/docs-core/ai/protocol'
+import { wordNow } from '@gladoffice/platform/wall-time'
 import { pictureFit } from '@gladoffice/ooxml-repair'
 import { jpegOrientation, jpegUpright } from '@gladoffice/ooxml-repair/hidden-data'
 import { readImageSource } from './image-source'
@@ -24,8 +25,6 @@ import { hfState } from './docx-sections'
 import type { ApplyOptions } from './docx-apply'
 
 const CLI_COMMENT_AUTHOR = 'AI Assistant'
-
-const commentDate = (): string => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
 
 export function commentsAccess(
   doc: OpenDocument,
@@ -41,7 +40,7 @@ export function commentsAccess(
         id,
         author: meta.author ?? CLI_COMMENT_AUTHOR,
         ...(meta.initials ? { initials: meta.initials } : {}),
-        date: commentDate(),
+        date: wordNow(),
         text,
       })
       side.commentsDirty = true
@@ -62,7 +61,7 @@ export function commentsAccess(
       const id = doc.mods.comments.nextCommentId(side.comments)
       if (!doc.mods.comments.addReplyToCommentRange(doc.editor, parentId, id)) return false
       const author = reply.author ?? CLI_COMMENT_AUTHOR
-      side.comments.push({ id, author, date: commentDate(), text, parentId })
+      side.comments.push({ id, author, date: wordNow(), text, parentId })
       side.commentsDirty = true
       return true
     },
@@ -600,6 +599,7 @@ type DocExtras = NonNullable<Parameters<Modules['tools']['executeTool']>[10]>
 export function docExtras(doc: OpenDocument): DocExtras {
   return {
     styles: {
+      lang: doc.parsed.docDefaults?.lang,
       list: () => listStyles(doc),
       upsert: (up) => {
         const prev = doc.side.styleUpserts.get(up.styleId)

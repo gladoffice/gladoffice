@@ -206,7 +206,7 @@ const priority = (info: StyleInfo): number =>
 
 const byPriorityThenName = (a: StyleInfo, b: StyleInfo): number =>
   priority(a) - priority(b) ||
-  a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+  a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' })
 
 const listable = (info: StyleInfo): boolean =>
   (info.type === 'paragraph' || info.type === 'character') && !info.linkedCharShell

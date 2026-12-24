@@ -159,7 +159,7 @@ export async function prepareSvgText(
   )
   if (mode === 'embed') {
     const missing = unchecked.length
-      ? [...new Set([...carried.missing, ...unchecked])].sort((a, b) => a.localeCompare(b))
+      ? [...new Set([...carried.missing, ...unchecked])].sort((a, b) => a.localeCompare(b, 'en'))
       : carried.missing
     return { fontCss: embeddedFontCss(carried.fonts, fontDataUrl), missing }
   }
@@ -168,5 +168,5 @@ export async function prepareSvgText(
     inheritedAttribute(project, node.id, 'letter-spacing'),
   )
   const all = [...new Set([...carried.missing, ...missing])]
-  return { outlines, missing: all.sort((a, b) => a.localeCompare(b)) }
+  return { outlines, missing: all.sort((a, b) => a.localeCompare(b, 'en')) }
 }

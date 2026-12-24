@@ -61,6 +61,8 @@ export interface HfParsedParts {
   headerEven?: { images?: HfImage[] } | null
   footerEven?: { images?: HfImage[] } | null
   hfParts?: Record<string, HfPartInfo>
+  /** the document's language, for the dates written into a part */
+  docDefaults?: { lang?: string }
 }
 
 export interface HfSectionState {

@@ -4,7 +4,7 @@
  * each, a contact's photo named, not sent. DOM-free; loaded with the first agent call.
  */
 import type { ViewerReader } from '@gladoffice/viewer-kit'
-import type { CalEvent } from './ics'
+import { eventTime, type CalEvent } from './ics'
 import type { Contact } from './vcard'
 
 const PARTS = ['entries']
@@ -12,8 +12,8 @@ const UNITS = { DAILY: 'day', WEEKLY: 'week', MONTHLY: 'month', YEARLY: 'year' }
 
 const event = (e: CalEvent) => ({
   summary: e.summary,
-  start: e.start.toISOString(),
-  end: e.end.toISOString(),
+  start: eventTime(e, e.start),
+  end: eventTime(e, e.end),
   ...(e.allDay ? { allDay: true } : {}),
   ...(e.location ? { location: e.location } : {}),
   ...(e.description ? { description: e.description } : {}),

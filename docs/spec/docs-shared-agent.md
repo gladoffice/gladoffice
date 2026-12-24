@@ -719,7 +719,8 @@ the same code.
   line) and `font` (`bold`, `italic`, `underline`, `fontSize` in points, `fontFamily`,
   `color` `#RRGGBB`: every run of the written lines). Besides `{PAGE}` and `{NUMPAGES}`,
   the tokens `{DATE}` and `{TIME}` become Insert › Date & Time fields (the result is the
-  date when the call runs; Word refreshes it). Reading shows a date or time field as its
+  date when the call runs, in the document's language as in `insertField` and `updateFields`, whose
+  month and day names follow it too; Word refreshes it). Reading shows a date or time field as its
   token again, so a header with a date field keeps it when its other text changes
   (`hf-text.ts`). A text without `{PAGE}` leaves the header without a page number
   (`a page number taken out of the footer text is gone after the save`, CLI).

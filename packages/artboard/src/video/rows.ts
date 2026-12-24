@@ -164,7 +164,7 @@ export function audioLanes(doc: Pick<ArtboardDocument, 'audio'>): AudioLane[] {
     track,
     clips: (doc.audio ?? [])
       .filter((c) => c.track === track)
-      .sort((a, b) => a.start - b.start || a.id.localeCompare(b.id)),
+      .sort((a, b) => a.start - b.start || a.id.localeCompare(b.id, 'en')),
   }))
 }
 

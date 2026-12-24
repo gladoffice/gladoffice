@@ -3,6 +3,7 @@
 // spreadsheet.md, Region formats): the app sets it from Settings › Region, the CLI from
 // `--region`; en-US until then.
 import * as numfmt from 'numfmt'
+import { regionLocale } from '@gladoffice/platform/region'
 import {
   DEFAULT_SHORT_DATE,
   shortDatePatternForSystemLocale,
@@ -58,7 +59,7 @@ export function useRegionFormats(region: string | undefined): void {
   }
   let locale: string
   try {
-    locale = `${new Intl.Locale(`und-${region}`).maximize().language}-${region}`
+    locale = regionLocale(region)
   } catch {
     current = EN_US
     return

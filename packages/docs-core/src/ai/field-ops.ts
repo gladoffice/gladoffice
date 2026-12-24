@@ -3,6 +3,8 @@
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
+import { writtenDateParts } from '@gladoffice/platform/region'
+import { dateFieldResult } from '../editor/hf-text'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
 import { posAfterText } from './after-text'
 
@@ -44,7 +46,6 @@ const COUNTER_FIELDS = new Set([
   'NUMCHARS',
   'PAGEREF',
 ])
-const DATE_FIELDS = new Set(['DATE', 'TIME', 'CREATEDATE', 'SAVEDATE', 'PRINTDATE'])
 /** marks that never carry over onto an inserted field result */
 const NO_INHERIT = new Set([
   'instrField',
@@ -62,22 +63,6 @@ const NO_INHERIT = new Set([
 ])
 const BOOKMARK_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,39}$/
 const SCOPES = ['all', 'SEQ', 'REF', 'DATE'] as const
-
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 interface Resolved {
   instr: string
@@ -130,9 +115,16 @@ export function formatSeqNumber(n: number, format: string | undefined): string {
 
 const pad = (n: number, width: number) => String(n).padStart(width, '0')
 
-/** Word date-time picture (yyyy, MMMM, dddd, HH, h, am/pm, 'literal') → text */
-export function formatFieldDate(date: Date, picture: string): string {
+/** Word date-time picture (yyyy, MMMM, dddd, HH, h, am/pm, 'literal') → text, the names in `lang` */
+export function formatFieldDate(date: Date, picture: string, lang?: string): string {
   const h12 = date.getHours() % 12 || 12
+  const name = (type: 'month' | 'weekday', options: Intl.DateTimeFormatOptions) =>
+    writtenDateParts(date, options, lang).find((part) => part.type === type)!.value
+  // beside a day some languages decline the month: `24 grudnia`, but `grudzień 2026`
+  const month = name('month', {
+    month: 'long',
+    ...(/\bd\b|\bdd\b/.test(picture) && { day: 'numeric' }),
+  })
   return picture.replace(
     /yyyy|yy|MMMM|MMM|MM|M|dddd|ddd|dd|d|HH|H|hh|h|mm|m|ss|s|am\/pm|AM\/PM|'[^']*'/g,
     (tok) => {
@@ -142,17 +134,17 @@ export function formatFieldDate(date: Date, picture: string): string {
         case 'yy':
           return pad(date.getFullYear() % 100, 2)
         case 'MMMM':
-          return MONTHS[date.getMonth()]!
+          return /^\d/.test(month) ? name('month', { month: 'long' }) : month
         case 'MMM':
-          return MONTHS[date.getMonth()]!.slice(0, 3)
+          return name('month', { month: 'short' })
         case 'MM':
           return pad(date.getMonth() + 1, 2)
         case 'M':
           return String(date.getMonth() + 1)
         case 'dddd':
-          return DAYS[date.getDay()]!
+          return name('weekday', { weekday: 'long' })
         case 'ddd':
-          return DAYS[date.getDay()]!.slice(0, 3)
+          return name('weekday', { weekday: 'short' })
         case 'dd':
           return pad(date.getDate(), 2)
         case 'd':
@@ -184,10 +176,11 @@ export function formatFieldDate(date: Date, picture: string): string {
   )
 }
 
-const DEFAULT_PICTURE: Record<string, string> = { TIME: 'h:mm am/pm' }
-
-function dateResult(type: string, args: string, now: Date): string {
-  return formatFieldDate(now, switchOf(args, '@') ?? DEFAULT_PICTURE[type] ?? 'M/d/yyyy')
+function dateResult(type: string, args: string, now: Date, lang: string | undefined): string {
+  const picture = switchOf(args, '@')
+  return picture === undefined
+    ? dateFieldResult(type, lang, now)
+    : formatFieldDate(now, picture, lang)
 }
 
 const REF_HEAD_RE = /^\s*(?:REF\s+)?(?:"[^"]+"|[^\s\\]+)/
@@ -212,7 +205,7 @@ export function evaluateIf(args: string): string | undefined {
   const numeric =
     !ta.quoted && !tb.quoted && a !== '' && b !== '' && !Number.isNaN(na) && !Number.isNaN(nb)
   const wildcard = (op === '=' || op === '<>') && /[?*]/.test(b)
-  const cmp = numeric ? na - nb : a.localeCompare(b)
+  const cmp = numeric ? na - nb : a.localeCompare(b, 'en')
   const matches = wildcard
     ? new RegExp(
         `^${b
@@ -341,7 +334,7 @@ function seqCountBefore(doc: PmNode, id: string, beforePos: number): number {
   }).length
 }
 
-function resolveField(op: Op, doc: PmNode, pos: number, now = new Date()): Resolved {
+function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined): Resolved {
   const type = String(op.type).toUpperCase()
   const args = typeof op.args === 'string' ? op.args.trim() : ''
   const given = typeof op.result === 'string' ? op.result : undefined
@@ -382,14 +375,8 @@ function resolveField(op: Op, doc: PmNode, pos: number, now = new Date()): Resol
       ? { instr, result: text, dirty: false, refName: name }
       : { instr, result: text, dirty: true }
   }
-  if (DATE_FIELDS.has(type)) {
-    const computable = type === 'DATE' || type === 'TIME'
-    return {
-      instr,
-      result: given ?? dateResult(type, args, now),
-      dirty: !computable,
-    }
-  }
+  if (type === 'DATE' || type === 'TIME')
+    return { instr, result: given ?? dateResult(type, args, new Date(), lang), dirty: false }
   if (type === 'MERGEFIELD') {
     const name = tokens(args)[0]
     if (!name) throw new Error('insertField: MERGEFIELD needs the merge field name in args')
@@ -441,7 +428,7 @@ function runInsertField(op: Op, env: RunEnv, h: FieldOpHelpers): OpResult {
   const { tr, schema } = env
   const b = singleTextBlock(op, env, h, 'insertField')
   const pos = insertionPos(b, op)
-  const r = resolveField(op, tr.doc, pos)
+  const r = resolveField(op, tr.doc, pos, env.ctx.styles?.lang)
   const fieldMark = r.refName
     ? schema.marks.refField!.create({ name: r.refName, instr: ` ${r.instr.trim()} `, dirty: false })
     : schema.marks.instrField!.create({ instr: r.instr, dirty: r.dirty })
@@ -586,7 +573,7 @@ function runUpdateFields(op: Op, env: RunEnv, h: FieldOpHelpers, now = new Date(
       recomputed++
     } else if (keyword === 'DATE' || keyword === 'TIME') {
       if (scope !== 'all' && scope !== 'DATE') continue
-      rewrite(run, dateResult(keyword, args, now), false)
+      rewrite(run, dateResult(keyword, args, now, env.ctx.styles?.lang), false)
       recomputed++
     } else if (
       scope === 'all' &&
