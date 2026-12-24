@@ -571,19 +571,33 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   `a table inserted or deleted with tracking is saved with marks on its rows`.
 - With tracking, `setTableCell` strikes the old text and inserts the new one, in the
   formatting the cell has: `setTableCell with tracking records the old and the new text`.
+  Without tracking it refuses a cell whose replaced text carries a comment or a tracked
+  change: `setTableCell without tracking refuses a cell with someone's tracked change`.
 - An edit made while tracking that leaves no tracked change (headers and footers, notes,
   page setup, styles, pictures…) says in its answer that it was applied directly. This is
   measured on the document before and after, not kept as a list of ops:
-  `an edit Track Changes cannot record says so`.
+  `an edit Track Changes cannot record says so`. When one call holds several ops, the
+  answer names the ops concerned: `in one call, only the ops Track Changes cannot record are named`.
+- A tracked rewrite of a table (or another block marked as a whole) strikes the old block and
+  adds the new one without the comments and tracked changes of the old, which stay with it; a
+  block the same author's pending insertion added is replaced, not struck. A paragraph that
+  holds only pictures or notes is struck like text:
+  `rewriting a table the same author inserted leaves nothing of the first draft on reject`,
+  `a tracked table rewrite leaves comments and changes with the old table`,
+  `a tracked rewrite of a paragraph with only a note or pictures strikes them through`.
+- `reject_changes` with a selector takes back only the deletion when one author deleted text
+  another inserted; the insertion stays pending. `all` rejects both:
+  `rejecting one author's deletion of another's inserted text leaves the insertion pending`.
 - Marks a rewrite would lose: `docs read` names a block's footnotes, endnotes, comments
-  and tracked changes in `holds` (a note mark also reads as `[footnote 2]`), and
-  `read_blocks` names them after the HTML. Without tracking, `replace_blocks` refuses a
-  range whose marks the new blocks do not carry; the refusal names the blocks, what they
+  and tracked changes in `holds` (a note mark also reads as `[footnote 2]`).
+  Without tracking, `replace_blocks` refuses a range whose marks the new blocks do not
+  carry, each tracked change counted; the refusal names the blocks, what they
   hold, and what to do instead (`findReplace` on the block, or remove the marks first).
   With tracking the old blocks stay, struck through, with all they hold, and text another
   author deleted stays their deletion: `docs read names what a block holds`,
   `replaceBlocks refuses to drop a note, a comment or a tracked change, and names them`,
-  `a tracked rewrite leaves another author's deletion theirs`.
+  `a tracked rewrite leaves another author's deletion theirs`,
+  `an untracked table rewrite refuses when one of two changes by one author would go`.
 - `findReplace` without a target changes body text only. Its answer (and its refusal, when
   the body holds no match) names the headers, footers, notes, comments and protected blocks
   where the text is still found:

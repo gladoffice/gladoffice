@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // What docs apply does to a Word file's notes, comments and tracked changes, and what docs read
 // shows of them (docs/spec/docs-shared-agent.md, Track changes and the agent's edits).
-import { readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { openDocument } from '../src/formats/docx'
 import { run, tempDir } from './helpers'
 
 const HELPERS = join(__dirname, '../../docx-engine/tests/helpers/build-docx')
@@ -56,6 +57,7 @@ async function contract(body = BODY + TEXT_BOX): Promise<string> {
     path,
     await buildDocx({
       bodyXml: body,
+      withImage: true,
       sectPrExtra: '<w:headerReference w:type="default" r:id="rId30"/>',
       extraRels: rel('rId30', 'header') + rel('rId31', 'footnotes') + rel('rId32', 'comments'),
       extraParts: [
@@ -95,6 +97,33 @@ async function blocks(docx: string): Promise<ReadBlock[]> {
 
 const TRACK = ['--track', '--author', 'Agent']
 
+/** The file after every tracked change (or one author's) is accepted or rejected, as docs read shows it. */
+async function settled(docx: string, op: string, author?: string): Promise<string[]> {
+  const copy = join(tempDir(), 'settled.docx')
+  copyFileSync(docx, copy)
+  const r = await apply(copy, [author ? { op, author } : { op, all: true }])
+  expect(r.code, r.stdout).toBe(0)
+  return (await blocks(copy)).map((b) => b.text)
+}
+
+const rewrite = (n: number, html: string) => ({
+  op: 'replaceBlocks',
+  startBlockIndex: n,
+  endBlockIndex: n,
+  html,
+})
+const comment = (inner: string) =>
+  `<w:commentRangeStart w:id="0"/>${inner}<w:commentRangeEnd w:id="0"/><w:r><w:commentReference w:id="0"/></w:r>`
+/** One table: `cells` two in a row, between two plain paragraphs. */
+const tableBody = (cells: string[]) => {
+  const rows = cells.flatMap((c, i) =>
+    i % 2 ? [] : [`<w:tr>${cell(p(c))}${cell(p(cells[i + 1]!))}</w:tr>`],
+  )
+  const grid = '<w:tblGrid><w:gridCol w:w="4500"/><w:gridCol w:w="4500"/></w:tblGrid>'
+  return `${p(run_('Head.'))}<w:tbl><w:tblPr/>${grid}${rows.join('')}</w:tbl>${p(run_('Tail.'))}`
+}
+const added = (id: number, text: string) => `<w:ins ${by(id, 'Anna')}>${run_(text)}</w:ins>`
+
 describe('a tracked table', () => {
   it(
     'a table inserted or deleted with tracking is saved with marks on its rows',
@@ -132,6 +161,97 @@ describe('a tracked table', () => {
       const xml = documentXml(docx)
       expect(xml).toMatch(/<w:del [^>]*w:author="Agent"[^>]*>(?:(?!<\/w:del>).)*Berlin/)
       expect(xml).toMatch(/<w:ins [^>]*w:author="Agent"[^>]*>(?:(?!<\/w:ins>).)*Bonn/)
+    },
+    T,
+  )
+
+  it(
+    'rewriting a table the same author inserted leaves nothing of the first draft on reject',
+    async () => {
+      const docx = await contract(p(run_('Head.')) + p(run_('Tail.')))
+      const table = (text: string) =>
+        `<p>${text}</p><table><tr><td>${text}</td><td>x</td></tr></table>`
+      const ops = [{ op: 'insertContent', afterBlockIndex: 0, html: table('Draft') }]
+      const r = await apply(
+        docx,
+        [...ops, { ...rewrite(1, table('Better')), endBlockIndex: 2 }],
+        ...TRACK,
+      )
+      expect(r.code, r.stdout).toBe(0)
+      expect(documentXml(docx)).not.toContain('Draft')
+      expect(await settled(docx, 'rejectChanges')).toEqual(['Head.', 'Tail.'])
+      expect(await settled(docx, 'acceptChanges')).toEqual([
+        'Head.',
+        'Better',
+        'Better | x',
+        'Tail.',
+      ])
+    },
+    T,
+  )
+
+  it(
+    'a tracked table rewrite leaves comments and changes with the old table',
+    async () => {
+      const cells = [comment(run_('said')), added(1, 'one'), run_('c'), run_('d')]
+      const docx = await contract(tableBody(cells))
+      const html =
+        '<table><tr><td>said</td><td>one</td></tr><tr><td>new</td><td>d</td></tr></table>'
+      const r = await apply(docx, [rewrite(1, html)], ...TRACK)
+      expect(r.code, r.stdout).toBe(0)
+      const xml = documentXml(docx)
+      const ids = [...xml.matchAll(/<w:(?:ins|del) [^>]*w:id="(\d+)"/g)].map((m) => m[1])
+      expect(new Set(ids).size).toBe(ids.length)
+      expect(xml.match(/<w:commentRangeStart /g)).toHaveLength(1)
+      expect(xml.indexOf('commentRangeStart')).toBeLessThan(xml.indexOf('</w:tbl>'))
+      expect(await settled(docx, 'acceptChanges')).toEqual([
+        'Head.',
+        'said | one\nnew | d',
+        'Tail.',
+      ])
+      expect((await settled(docx, 'rejectChanges', 'Agent'))[1]).toBe('said | [+one+]\nc | d')
+    },
+    T,
+  )
+
+  it(
+    "setTableCell without tracking refuses a cell with someone's tracked change",
+    async () => {
+      const docx = await contract(
+        tableBody([run_('a ') + added(1, 'one'), `${run_('b')}</w:p><w:p>${run_('c')}`]),
+      )
+      const paragraphs = documentXml(docx).match(/<w:p[ >]/g)!.length
+      const set = (col: number) => ({
+        op: 'setTableCell',
+        target: { blockIndexes: [1] },
+        row: 0,
+        col,
+        text: 'New',
+      })
+      const r = await apply(docx, [set(0)])
+      expect(r.code).not.toBe(0)
+      expect(r.stdout).toContain('tracked changes by Anna')
+      expect((await apply(docx, [set(1)])).code).toBe(0)
+      expect(documentXml(docx).match(/<w:p[ >]/g)).toHaveLength(paragraphs - 1)
+      expect((await apply(docx, [set(0)], ...TRACK)).code).toBe(0)
+      expect((await blocks(docx))[1]!.text).toContain('| New')
+    },
+    T,
+  )
+
+  it(
+    'in one call, only the ops Track Changes cannot record are named',
+    async () => {
+      const doc = await openDocument(new Uint8Array(readFileSync(await contract())))
+      const target = { blockIndexes: [3] }
+      const ops = [
+        { op: 'setTableCell', target, row: 1, col: 1, text: 'Bonn' },
+        { op: 'setTableCellFormat', target, fill: '#FF0000' },
+      ]
+      const call = { id: '1', name: 'apply_ops', input: { ops } }
+      const track = { author: 'Agent' }
+      const { output } = await doc.mods.tools.executeTool(doc.editor, call, doc.numIds, track)
+      expect(output).toMatch(/\nop #1 setTableCellFormat: Not recorded by Track Changes/)
     },
     T,
   )
@@ -181,14 +301,9 @@ describe('replaceBlocks over notes, comments and tracked changes', () => {
     async () => {
       const docx = await contract()
       const before = documentXml(docx)
-      const rewrite = (n: number) => ({
-        op: 'replaceBlocks',
-        startBlockIndex: n,
-        endBlockIndex: n,
-        html: '<p>Rewritten.</p>',
-      })
+      const html = '<p>Rewritten.</p>'
       for (const [n, held] of ['footnote 2', 'tracked changes by Anna', 'comment 0'].entries()) {
-        const r = await apply(docx, [rewrite(n)])
+        const r = await apply(docx, [rewrite(n, html)])
         expect(r.code, r.stdout).not.toBe(0)
         const said = r.stdout + r.stderr
         expect(said).toContain(`block ${n}: ${held}`)
@@ -198,8 +313,8 @@ describe('replaceBlocks over notes, comments and tracked changes', () => {
       }
       expect(documentXml(docx)).toBe(before)
       // a block without them is rewritten as before, and a tracked rewrite keeps them struck through
-      expect((await apply(docx, [rewrite(4)])).code).toBe(0)
-      expect((await apply(docx, [rewrite(0), rewrite(2)], ...TRACK)).code).toBe(0)
+      expect((await apply(docx, [rewrite(4, html)])).code).toBe(0)
+      expect((await apply(docx, [rewrite(0, html), rewrite(2, html)], ...TRACK)).code).toBe(0)
       const xml = documentXml(docx)
       expect(xml).toContain('<w:footnoteReference w:id="2"/>')
       expect(xml).toContain('Anna')
@@ -211,11 +326,60 @@ describe('replaceBlocks over notes, comments and tracked changes', () => {
     "a tracked rewrite leaves another author's deletion theirs",
     async () => {
       const docx = await contract()
-      const op = { op: 'replaceBlocks', startBlockIndex: 1, endBlockIndex: 1, html: '<p>New.</p>' }
-      expect((await apply(docx, [op], ...TRACK)).code).toBe(0)
+      expect((await apply(docx, [rewrite(1, '<p>New.</p>')], ...TRACK)).code).toBe(0)
       expect(documentXml(docx)).toMatch(
         /<w:del [^>]*w:author="Anna"[^>]*>(?:(?!<\/w:del>).)*30 days/,
       )
+    },
+    T,
+  )
+
+  it(
+    'an untracked table rewrite refuses when one of two changes by one author would go',
+    async () => {
+      const docx = await contract(
+        tableBody([added(1, 'one'), run_('b'), added(2, 'two'), run_('d')]),
+      )
+      const html = (last: string) =>
+        `<table><tr><td>one</td><td>b</td></tr><tr><td>two</td><td>${last}</td></tr></table>`
+      const r = await apply(docx, [rewrite(1, html('d').replace('two', 'changed'))])
+      expect(r.code).not.toBe(0)
+      expect(r.stdout).toContain('block 1: tracked changes by Anna')
+      expect((await apply(docx, [rewrite(1, html('new'))])).code).toBe(0)
+      expect((await blocks(docx))[1]!.text).toBe('[+one+] | b\n[+two+] | new')
+    },
+    T,
+  )
+
+  it(
+    'a tracked rewrite of a paragraph with only a note or pictures strikes them through',
+    async () => {
+      const picture = (id: number) =>
+        `<w:r><w:drawing><wp:inline><wp:extent cx="900000" cy="600000"/><wp:docPr id="${id}" name="P${id}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="i"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId10"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="900000" cy="600000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
+      const note = '<w:r><w:footnoteReference w:id="2"/></w:r>'
+      const body = p(run_('Head.')) + p(note) + p(picture(11) + picture(12))
+      const docx = await contract(body + p(run_('Tail.')))
+      const r = await apply(docx, [rewrite(2, '<p>B.</p>'), rewrite(1, '<p>A.</p>')], ...TRACK)
+      expect(r.code, r.stdout).toBe(0)
+      const xml = documentXml(docx)
+      expect(xml.match(/<w:drawing>/g)).toHaveLength(2)
+      expect(
+        xml.match(/<w:del [^>]*>(?:(?!<\/w:del>).)*<w:(?:drawing|footnoteReference)/g),
+      ).not.toBeNull()
+      expect((await settled(docx, 'rejectChanges'))[1]).toBe('[footnote 2]')
+      expect(await settled(docx, 'acceptChanges')).toEqual(['Head.', 'A.', 'B.', 'Tail.'])
+    },
+    T,
+  )
+
+  it(
+    "rejecting one author's deletion of another's inserted text leaves the insertion pending",
+    async () => {
+      const docx = await contract(p(run_('Notice ') + added(1, '90 days') + run_('.')))
+      const op = { op: 'findReplace', find: '90 days', replace: '60 days' }
+      expect((await apply(docx, [op], ...TRACK)).code).toBe(0)
+      expect(await settled(docx, 'rejectChanges', 'Agent')).toEqual(['Notice [+90 days+].'])
+      expect(await settled(docx, 'rejectChanges')).toEqual(['Notice .'])
     },
     T,
   )

@@ -4,7 +4,8 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { EditorState, type Command } from '@tiptap/pm/state'
 import { CellSelection, TableMap, type Rect } from '@tiptap/pm/tables'
 import type { RunEnv } from './ops'
-import { cellContentWithText } from './inherit-formatting'
+import { heldMarks, marksRefusal } from './held-marks'
+import { dominantCellMarks } from './inherit-formatting'
 
 /**
  * Runs one of the editor's own table commands (the Layout tab's, Table Properties') on a
@@ -41,36 +42,51 @@ export function runCellCommand(
  */
 export function setCellText(env: RunEnv, start: number, cell: PmNode, text: string): boolean {
   const { tr, ctx, editor } = env
-  const content = cellContentWithText(cell, text)
+  const { schema } = cell.type
   const tracked = !!ctx.track || editor.storage.trackChanges?.enabled
+  const paras: Array<{ node: PmNode; pos: number; runs: Array<{ from: number; to: number }> }> = []
   const live: string[] = []
-  const runs: Array<{ from: number; to: number }> = []
-  let first: { start: number; end: number } | undefined
-  cell.forEach((para, offset) => {
-    if (!para.isTextblock) return
-    const at = start + offset + 1
-    first ??= { start: at, end: at + para.content.size }
+  const replaced: PmNode[] = []
+  cell.forEach((node, offset) => {
+    if (!node.isTextblock) return
+    const pos = start + offset
+    const runs: Array<{ from: number; to: number }> = []
     let line = ''
-    para.forEach((node, inPara) => {
-      const isText = node.isText || node.type.name === 'hardBreak'
-      if (!isText || node.marks.some((m) => m.type.name === 'del')) return
-      line += node.text ?? '\n'
+    node.forEach((child, inPara) => {
+      const isText = child.isText || child.type.name === 'hardBreak'
+      if (!isText || child.marks.some((m) => m.type.name === 'del')) return
+      line += child.text ?? '\n'
+      replaced.push(child)
+      const from = pos + 1 + inPara
       const last = runs.at(-1)
-      if (last?.to === at + inPara) last.to += node.nodeSize
-      else runs.push({ from: at + inPara, to: at + inPara + node.nodeSize })
+      if (last?.to === from) last.to += child.nodeSize
+      else runs.push({ from, to: from + child.nodeSize })
     })
+    paras.push({ node, pos, runs })
     live.push(line)
   })
-  if (!tracked || !first) {
-    if (content) tr.replaceWith(start, start + cell.content.size, content)
-    return !!content
-  }
   if (live.join('\n') === text) return false
-  const next = content?.content.find((node) => node.isTextblock)?.children.find((n) => n.isText)
-  const inserted = next ?? (text ? cell.type.schema.text(text) : [])
-  if (!runs[0] || runs[0].from >= first.end) runs.unshift({ from: first.end, to: first.end })
-  for (const [i, run] of [...runs.entries()].reverse())
-    tr.replaceWith(run.from, run.to, i === 0 ? inserted : [])
+  const lost = tracked ? [] : heldMarks(replaced)
+  if (lost.length) throw new Error(marksRefusal(lost.join(', ')))
+  const first = paras[0]
+  if (!first) {
+    tr.insert(start, schema.nodes.docParagraph!.create(null, schema.text(text)))
+    return true
+  }
+  const marks = dominantCellMarks(first.node).map((mark) => schema.markFromJSON(mark))
+  const inserted = text ? schema.text(text, marks) : []
+  const end = first.pos + first.node.nodeSize - 1
+  if (!first.runs.length) first.runs.push({ from: end, to: end })
+  let trailing = !tracked
+  for (const para of [...paras].reverse()) {
+    const { node, pos, runs } = para
+    const size = runs.reduce((sum, run) => sum + run.to - run.from, 0)
+    trailing &&= para !== first && size === node.content.size && !heldMarks([node]).length
+    if (trailing) tr.delete(pos, pos + node.nodeSize)
+    else
+      for (const run of [...runs].reverse())
+        tr.replaceWith(run.from, run.to, run === first.runs[0] ? inserted : [])
+  }
   return true
 }
 

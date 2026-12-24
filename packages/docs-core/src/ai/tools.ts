@@ -229,9 +229,10 @@ export function executeTool(
     tracked === null ||
     exec.isError ||
     (call.name === 'apply_ops' && !exec.mutated) ||
+    exec.output.includes(UNTRACKED_NOTE) ||
     recordedChanges(editor.state.doc) !== tracked
       ? exec
-      : { ...exec, output: exec.output + UNTRACKED_NOTE }
+      : { ...exec, output: `${exec.output}\n${UNTRACKED_NOTE}` }
   const settle = (exec: ToolExecution): ToolExecution => {
     const readsDoc =
       call.name === 'get_document_context' ||

@@ -257,7 +257,7 @@ export async function applyDocOps(
     last.output += blockShift(blocksBefore, doc)
     // the ops above that do not run in the in-app executor, which says this itself
     if (opts.trackAuthor && ownPath && recordedChanges(doc.editor.state.doc) === changesBefore)
-      last.output += UNTRACKED_NOTE
+      last.output += `\n${UNTRACKED_NOTE}`
   }
   return { results, failures, noops }
 }

@@ -4,7 +4,7 @@
 import type { Editor, JSONContent } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 
-const REVISION_ATTRS = [
+export const REVISION_ATTRS = [
   'blockRevision',
   'rowRevision',
   'cellRevision',
@@ -13,7 +13,7 @@ const REVISION_ATTRS = [
   'paraMarkIns',
   'moveRevision',
 ]
-const REVISION_MARKS = new Set(['ins', 'del', 'rprChange'])
+export const REVISION_MARKS = new Set(['ins', 'del', 'rprChange'])
 
 /** the author in a revision attr: an object, its JSON, or a word without one (moveRevision) */
 function authorOf(value: unknown): string {
@@ -25,65 +25,66 @@ function authorOf(value: unknown): string {
   }
 }
 
-/** What the nodes hold, as an agent can name it: `footnote 2`, `comment 0`, `tracked changes by Anna`. */
-export function heldMarks(nodes: readonly PmNode[]): string[] {
-  const held = new Set<string>()
-  const change = (author: string) => held.add(`tracked changes${author ? ` by ${author}` : ''}`)
+/** The tracked changes a node itself carries; `key` tells one author's changes apart. */
+function changesOf(node: PmNode): Array<{ author: string; key: string }> {
+  const attrs = REVISION_ATTRS.filter((name) => node.attrs[name]).map((name) => ({
+    author: authorOf(node.attrs[name]),
+    key: JSON.stringify([name, node.attrs[name]]),
+  }))
+  const marks = node.marks.filter((mark) => REVISION_MARKS.has(mark.type.name))
+  const inline = marks.map((mark) => ({
+    author: String(mark.attrs.author ?? ''),
+    key: JSON.stringify([mark.toJSON(), node.text]),
+  }))
+  return [...attrs, ...inline]
+}
+
+/** A comment or a note is held while its name is; of the tracked changes each one counts. */
+function held(nodes: readonly PmNode[]): Array<{ name: string; key: string }> {
+  const found: Array<{ name: string; key: string }> = []
+  const named = (name: string) => found.push({ name, key: name })
   const visit = (node: PmNode) => {
     const { attrs } = node
-    if (node.type.name === 'docNoteRef') held.add(`${attrs.kind} ${attrs.id}`)
+    if (node.type.name === 'docNoteRef') named(`${attrs.kind} ${attrs.id}`)
     for (const id of [...(attrs.commentStarts ?? []), ...(attrs.commentEnds ?? [])])
-      held.add(`comment ${id}`)
-    for (const key of REVISION_ATTRS) if (attrs[key]) change(authorOf(attrs[key]))
-    for (const mark of node.marks) {
-      if (REVISION_MARKS.has(mark.type.name)) change(String(mark.attrs.author ?? ''))
+      named(`comment ${id}`)
+    for (const mark of node.marks)
       if (mark.type.name === 'comment')
-        for (const id of String(mark.attrs.ids).split(' ').filter(Boolean))
-          held.add(`comment ${id}`)
-    }
+        for (const id of String(mark.attrs.ids).split(' ').filter(Boolean)) named(`comment ${id}`)
+    for (const { author, key } of changesOf(node))
+      found.push({ name: `tracked changes${author ? ` by ${author}` : ''}`, key })
   }
   for (const node of nodes) {
     visit(node)
     node.descendants(visit)
   }
-  return [...held]
+  return found
 }
+
+const names = (marks: Array<{ name: string }>) => [...new Set(marks.map(({ name }) => name))]
+
+/** What the nodes hold, as an agent can name it: `footnote 2`, `comment 0`, `tracked changes by Anna`. */
+export const heldMarks = (nodes: readonly PmNode[]): string[] => names(held(nodes))
 
 /** Every tracked change in the document, to compare before and after an edit. */
 export function recordedChanges(doc: PmNode): string {
-  const changes: unknown[] = []
+  const changes: string[] = []
   doc.descendants((node) => {
-    for (const key of REVISION_ATTRS) if (node.attrs[key]) changes.push(key, node.attrs[key])
-    for (const mark of node.marks)
-      if (REVISION_MARKS.has(mark.type.name)) changes.push(mark.toJSON(), node.text)
+    changes.push(...changesOf(node).map(({ key }) => key))
   })
-  return JSON.stringify(changes)
+  return changes.join()
 }
 
 export const UNTRACKED_NOTE =
-  '\nNot recorded by Track Changes: this edit was applied directly, so accepting or rejecting changes does not cover it. Tell the user.'
+  'Not recorded by Track Changes: this edit was applied directly, so accepting or rejecting changes does not cover it. Tell the user.'
 
-/** The blocks from `start` to `end` that hold marks not in `kept`: `block 3: footnote 2, comment 0`. */
-function heldByBlock(doc: PmNode, start: number, end: number, kept: string[] = []): string {
-  const lines: string[] = []
-  for (let i = start; i <= end; i++) {
-    const held = heldMarks([doc.child(i)]).filter((mark) => !kept.includes(mark))
-    if (held.length) lines.push(`block ${i}: ${held.join(', ')}`)
-  }
-  return lines.join('; ')
-}
-
-/** read_blocks' line after the HTML, which does not show these marks */
-export function heldNote(doc: PmNode, start: number, end: number): string {
-  const held = heldByBlock(doc, start, end)
-  return held
-    ? `\n(not shown above, and refused by replace_blocks, which would delete them: ${held})`
-    : ''
-}
+/** Why an untracked edit may not run that would delete the marks `lost` names, and the way out. */
+export const marksRefusal = (lost: string): string =>
+  `nothing was changed: the new text would delete what the old text holds (${lost}). To change the words around them use the findReplace op with target { blockIndexes } (it keeps every mark outside the text it replaces). Only when the user wants them gone, remove them first (delete_note, delete_comment, accept_changes or reject_changes), then try again.`
 
 /**
- * Why an untracked replace_blocks may not run: the marks the new blocks (after
- * inheritBlockFormatting, which gives unchanged cells back theirs) do not carry, and the way out.
+ * The refusal of an untracked replace_blocks whose new blocks (after inheritBlockFormatting,
+ * which gives unchanged cells back theirs) do not carry every mark of the old ones.
  */
 export function rewriteRefusal(
   editor: Editor,
@@ -91,8 +92,15 @@ export function rewriteRefusal(
   end: number,
   nodes: JSONContent[],
 ): string | null {
-  const kept = heldMarks(nodes.map((node) => editor.schema.nodeFromJSON(node)))
-  const lost = heldByBlock(editor.state.doc, start, end, kept)
-  if (!lost) return null
-  return `nothing was changed: the new text would delete what these blocks hold (${lost}). To change the words around them use the findReplace op with target { blockIndexes } (it keeps every mark outside the text it replaces). Only when the user wants them gone, remove them first (delete_note, delete_comment, accept_changes or reject_changes), then rewrite the blocks.`
+  const kept = held(nodes.map((node) => editor.schema.nodeFromJSON(node))).map(({ key }) => key)
+  const lost: string[] = []
+  for (let i = start; i <= end; i++) {
+    const gone = held([editor.state.doc.child(i)]).filter(({ name, key }) => {
+      const at = kept.indexOf(key)
+      if (at >= 0 && key !== name) kept.splice(at, 1)
+      return at < 0
+    })
+    if (gone.length) lost.push(`block ${i}: ${names(gone).join(', ')}`)
+  }
+  return lost.length ? marksRefusal(lost.join('; ')) : null
 }

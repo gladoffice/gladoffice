@@ -10,7 +10,7 @@ import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
 import { hfPictureInput } from '../hf-access'
 import { findText, textOutsideBody } from '../find-tool'
-import { heldNote, rewriteRefusal } from '../held-marks'
+import { rewriteRefusal } from '../held-marks'
 import { BREAK_KINDS, runBreakCommand, type BreakKind } from '../break-tool'
 import { setDesign } from '../design-tool'
 import { setTrackChanges } from '../track-mode'
@@ -141,9 +141,8 @@ export function executeSyncTool(
           empty = `(the ${deletedBlocks} block(s) in this range are pending tracked deletions — that text is already deleted and hidden from reads; do not delete or rewrite it again)`
         }
       }
-      const held = track ? '' : heldNote(editor.state.doc, range.start, range.end)
       return {
-        output: (slice ? slice + note : empty) + held,
+        output: slice ? slice + note : empty,
         mutated: false,
         summary: placeSummary(
           editor.state.doc,
