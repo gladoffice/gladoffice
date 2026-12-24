@@ -27,6 +27,8 @@ const FORMULA_ELEMENTS = new Set([
   'totalsRowFormula',
 ])
 
+const RULES = new Set(['cfRule', 'dataValidation'])
+
 export type FormulaLocationKind = 'formula' | 'location'
 
 /// Every place a worksheet, table or chart part keeps formula text, through `edit`:
@@ -46,11 +48,17 @@ export function editFormulaLocations(
     readonly fragment?: boolean
     /** the `ref` of a shared or array formula's <f> (its anchor range) */
     readonly anchor?: (ref: string) => string
+    /** what formats and validations hold is left as it is */
+    readonly besideRules?: boolean
   } = {},
 ): string {
   const elements = scanElements(
     xml,
-    (local) => FORMULA_ELEMENTS.has(local) || local === 'cfvo' || local === 'hyperlink',
+    (local) =>
+      FORMULA_ELEMENTS.has(local) ||
+      local === 'cfvo' ||
+      local === 'hyperlink' ||
+      (options.besideRules === true && RULES.has(local)),
     options.fragment,
   )
   if (elements === null) throw new Error('A part could not be read to rewrite its formulas.')
@@ -58,7 +66,10 @@ export function editFormulaLocations(
     throw new Error('A part has a formula location whose attributes cannot be read.')
   }
   const spans: { start: number; end: number; text: string }[] = []
+  let ruleEnd = 0
   for (const element of elements) {
+    if (RULES.has(element.local)) ruleEnd = element.contentEnd
+    if (element.start < ruleEnd) continue
     if (FORMULA_ELEMENTS.has(element.local)) {
       if (options.anchor && element.local === 'f' && /\sref\s*=/.test(element.tag)) {
         const ref = (strictTagAttributes(element.tag) ?? unreadable()).get('ref')

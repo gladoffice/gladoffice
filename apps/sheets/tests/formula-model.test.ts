@@ -17,6 +17,7 @@ import {
   type Box,
   type Edit,
 } from './helpers/formula-oracle'
+import { randomBelow } from './helpers/random-below'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { sheetClipboard } from './helpers/sheet-clipboard'
 
@@ -151,11 +152,7 @@ const lastOf = <T>(items: readonly T[], is: (item: T) => boolean) =>
   items.reduce((last, item, at) => (is(item) ? at : last), -1)
 
 function generator(seed: number) {
-  let state = seed * 7919 + 1
-  const random = (below: number) => {
-    state = (state * 48271) % 2147483647
-    return state % below
-  }
+  const random = randomBelow(seed)
   const some = (max: number, size: number): [number, number] => {
     const start = random(max)
     return [start, Math.min(max, start + random(size))]

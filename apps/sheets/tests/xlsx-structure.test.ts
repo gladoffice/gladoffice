@@ -42,7 +42,13 @@ describe('applyStructuralOps rows', () => {
     expect(xml).toContain('<dimension ref="A1:D12"/>')
     expect(xml).toContain('<mergeCell ref="A7:B8"/>')
     expect(xml).toContain('<mergeCell ref="C1:D1"/>')
-    expect(xml).toContain('sqref="A1:A12"')
+    // $A2 is the cell one row down: above the new rows, that is three rows down now
+    expect(xml).toContain(
+      '<conditionalFormatting sqref="A1:A3"><cfRule type="expression" priority="1"><formula>$A4',
+    )
+    expect(xml).toContain(
+      '<conditionalFormatting sqref="A4:A12"><cfRule type="expression" priority="1"><formula>$A5',
+    )
     expect(xml).toContain('sqref="B4:B5"')
   })
 
@@ -71,7 +77,9 @@ describe('applyStructuralOps rows', () => {
     expect(xml).not.toContain('A5:B6')
     expect(xml).toContain('<mergeCells count="1"><mergeCell ref="C1:D1"/></mergeCells>')
     expect(xml).toContain('<row r="8"><c r="A8"><v>10</v></c></row>')
-    expect(xml).toContain('sqref="A1:A8"')
+    // the rule reads the next row, and that of A4 is gone
+    expect(xml).toContain('sqref="A1:A3 A5:A8"')
+    expect(xml).toMatch(/sqref="A4"><cfRule[^>]*><formula>#REF!&gt;5</)
   })
 
   it('a reference to deleted cells only becomes #REF!', async () => {

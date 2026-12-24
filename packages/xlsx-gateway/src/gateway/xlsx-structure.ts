@@ -29,7 +29,7 @@ import {
   OPEN_TAG,
   editAnchor,
   moveRangeList,
-  forFirstCell,
+  shiftRule,
   shiftSqrefElements,
   elementsNamed,
   orderedRange,
@@ -258,7 +258,7 @@ export function applyStructuralOps(
       xml = transformSheetRows(xml, shift)
       // anchored items in deleted rows go first, so a link and its destination deleted
       // together never reach the destination shift
-      xml = transformRangedFeatures(xml, shift, axis)
+      xml = transformRangedFeatures(xml, sheetName, shift, axis)
       xml = transformFormulas(xml, sheetName, shift, axis)
     }
   }
@@ -1537,7 +1537,7 @@ function transformColumnOperation(xml: string, sheetName: string, shift: Shift):
   const closeIndex = xml.lastIndexOf('</sheetData>')
   if (!sheetDataOpen || closeIndex < sheetDataOpen.index) {
     let fallback = transformSheetColumns(xml, shift)
-    fallback = transformRangedFeatures(fallback, shift, 'column')
+    fallback = transformRangedFeatures(fallback, sheetName, shift, 'column')
     fallback = transformFormulas(fallback, sheetName, shift, 'column')
     return transformColDefinitions(fallback, shift)
   }
@@ -1546,10 +1546,10 @@ function transformColumnOperation(xml: string, sheetName: string, shift: Shift):
   const body = xml.slice(bodyStart, closeIndex)
   const originalSuffix = xml.slice(closeIndex)
 
-  let prefix = transformRangedFeatures(originalPrefix, shift, 'column')
+  let prefix = transformRangedFeatures(originalPrefix, sheetName, shift, 'column')
   prefix = transformFormulas(prefix, sheetName, shift, 'column')
   prefix = transformColDefinitions(prefix, shift)
-  let suffix = transformRangedFeatures(originalSuffix, shift, 'column')
+  let suffix = transformRangedFeatures(originalSuffix, sheetName, shift, 'column')
   suffix = transformFormulas(suffix, sheetName, shift, 'column')
 
   // Cursor walk with a per-row early exit: a row whose rightmost cell sits
@@ -1700,6 +1700,8 @@ function transformFormulas(xml: string, sheetName: string, shift: Shift, axis: A
         : shiftFormulaText(text, sheetName, shift, axis),
     {
       fragment: true,
+      // moved with their ranges, by shiftRule
+      besideRules: true,
       anchor: (ref) => {
         // A shared/array anchor spanning the swapped blocks would have its si expansion
         // reordered underneath it — only wholesale moves of the anchor (or no contact at
@@ -1717,7 +1719,7 @@ function transformFormulas(xml: string, sheetName: string, shift: Shift, axis: A
 
 /// Shifts merges and range-scoped feature elements. Elements whose every
 /// range is deleted are removed outright.
-function transformRangedFeatures(xml: string, shift: Shift, axis: Axis): string {
+function transformRangedFeatures(xml: string, sheetName: string, shift: Shift, axis: Axis): string {
   let result = xml.replace(new RegExp(`<mergeCell\\b${TAG_BODY}/>`, 'g'), (full) =>
     editAnchor(full, 'ref', (ref) => moveRefRange(ref, shift, axis)),
   )
@@ -1733,28 +1735,21 @@ function transformRangedFeatures(xml: string, shift: Shift, axis: Axis): string 
   result = result.replace(elementsNamed('autoFilter'), (element) =>
     shiftAutoFilterCriteria(element, shift, axis),
   )
-  for (const tag of ['hyperlink', 'dataValidation', 'conditionalFormatting']) {
-    const attribute = tag === 'hyperlink' ? 'ref' : 'sqref'
-    result = result.replace(elementsNamed(tag), (element) => {
-      let rewrite: ReturnType<typeof forFirstCell> = null
-      const edited = editAnchor(element, attribute, (value) => {
-        const moved = moveRangeList(value, shift, axis)
-        const kind = tag === 'dataValidation' ? 'validation' : 'format'
-        if (moved !== null && tag !== 'hyperlink')
-          rewrite = forFirstCell(kind, value, moved, shift, axis)
-        return moved
-      })
-      return rewrite ? editFormulaLocations(edited, rewrite, { fragment: true }) : edited
-    })
-  }
+  result = result.replace(elementsNamed('hyperlink'), (element) =>
+    editAnchor(element, 'ref', (ref) => moveRangeList(ref, shift, axis)),
+  )
+  for (const tag of ['dataValidation', 'conditionalFormatting'])
+    result = result.replace(elementsNamed(tag), (element) =>
+      shiftRule(element, shift, axis, sheetName),
+    )
   // x14 sparklines, validation and formatting keep their cells in <xm:sqref> text (read
   // only when the sheet has one: a values-only sheet is not scanned twice); one whose cells
   // are all deleted goes with its sparkline or rule, before the survivors move
-  if (result.includes('sqref>')) result = shiftSqrefElements(result, shift, axis)
+  if (result.includes('sqref>')) result = shiftSqrefElements(result, shift, axis, sheetName)
   result = result.replace(
-    /(<dataValidations\b[^>]*\bcount=")[0-9]+("[^>]*>)([\s\S]*?)(<\/dataValidations>)/g,
+    /(<(?:x14:)?dataValidations\b[^>]*\bcount=")[0-9]+("[^>]*>)([\s\S]*?)(<\/(?:x14:)?dataValidations>)/g,
     (_full, prefix: string, mid: string, inner: string, close: string) => {
-      const count = (inner.match(/<dataValidation\b/g) ?? []).length
+      const count = (inner.match(/<(?:x14:)?dataValidation\b/g) ?? []).length
       return count === 0 ? '' : `${prefix}${count}${mid}${inner}${close}`
     },
   )

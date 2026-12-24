@@ -16,19 +16,17 @@ import {
   lettersToColumn,
 } from '../gateway/xlsx-structure'
 import { editFormulaLocations } from './formula-locations'
-import { areasOf, offsetInRule, ownCell, type Rule } from './move-references'
+import { areasOf, moveRule, offsetInRule, type Move, type Rule } from './move-references'
 
-/// Where the line now at `position` stood before the shift (an inserted line never is asked for).
-function positionBefore(position: number, shift: Shift): number {
+/// The shift as the shared shifter has it.
+function moveOf(shift: Shift, axis: Axis, sheet: string): Move {
   if (shift.swap) {
     const { first, second } = shift.swap
-    if (position < first.start || position > second.end) return position
-    return position <= first.start + second.end - second.start
-      ? position + (first.end - first.start + 1)
-      : position - (second.end - second.start + 1)
+    const count = first.end - first.start + 1
+    return { kind: 'reorder', axis, sheet, from: first.start, count, before: second.end + 1 }
   }
-  const start = shift.deleted ? shift.deleted.start : shift.boundary + shift.delta
-  return position >= start ? position - shift.delta : position
+  const { boundary: at, delta } = shift
+  return { kind: delta > 0 ? 'insert' : 'delete', axis, sheet, at, count: Math.abs(delta) }
 }
 
 /// A row or cell an insert pushes past the last row or column: a format goes; content is
@@ -74,24 +72,49 @@ export function moveRangeList(value: string, shift: Shift, axis: Axis): string |
   return moved.length === 0 ? null : moved.join(' ')
 }
 
-/// A rule's formulas are written for one cell of its ranges (`from`, before the shift). When the
-/// shift leaves another in its place in `to`, they are written for that cell, so that moving them
-/// keeps what the rule says of every cell.
-export function forFirstCell(
-  kind: Rule['kind'],
-  from: string,
-  to: string,
+function formulasOf(xml: string): string[] {
+  const formulas: string[] = []
+  editFormulaLocations(xml, (text) => (formulas.push(text), text), { fragment: true })
+  return formulas
+}
+
+/// A `<conditionalFormatting>` or `<dataValidation>`, also an x14 one, after the shift, moved by
+/// the function that moves the grid's: nothing when its cells are gone, more than one when they
+/// come to read differently.
+export function shiftRule(
+  element: string,
   shift: Shift,
   axis: Axis,
-): ((formula: string) => string) | null {
-  const [old, moved] = [areasOf(from), areasOf(to)]
-  if (old.length === 0 || moved.length === 0) return null
-  const [was, now] = [ownCell(kind, old), ownCell(kind, moved)]
-  const before = (line: number, along: Axis) =>
-    axis === along ? positionBefore(line + 1, shift) - 1 : line
-  const rows = before(now.startRow, 'row') - was.startRow
-  const columns = before(now.startColumn, 'column') - was.startColumn
-  return rows === 0 && columns === 0 ? null : (formula) => offsetInRule(formula, rows, columns)
+  sheet: string,
+  ranges = strictTagAttributes(OPEN_TAG.exec(element)?.[0] ?? '')?.get('sqref'),
+): string {
+  if (!ranges) return element
+  const move = moveOf(shift, axis, sheet)
+  const kind = /^<[\w:]*conditionalFormatting\b/.test(element) ? 'format' : 'validation'
+  const written = (xml: string, parts: readonly Rule[]) => {
+    const formulas = parts.flatMap((part) => part.formulas)
+    const own = editFormulaLocations(xml, () => formulas.shift()!, { fragment: true })
+    const now = parts[0]!.ranges
+    return editAnchor(own, 'sqref', () => now).replace(
+      /(<(?:\w+:)?sqref\b[^>]*>)[\s\S]*?(?=<\/)/,
+      (_, tag: string) => tag + escapeElementText(now),
+    )
+  }
+  // one sqref holds the ranges of all its cfRules
+  const rules = element.match(elementsNamed('(?:\\w+:)?cfRule')) ?? [element]
+  const moved = rules.map((rule) =>
+    moveRule({ kind, ranges, formulas: formulasOf(rule) }, sheet, move),
+  )
+  if (moved.every((parts) => parts.length === 1)) return written(element, moved.flat())
+  return moved
+    .flatMap((parts, index) => {
+      const others = rules.filter((_, other) => other !== index)
+      const alone = others.reduce((xml, rule) => xml.replace(rule, () => ''), element)
+      return parts.map((part, copy) =>
+        written(copy === 0 ? alone : alone.replace(/\s(?:xr:uid|id)="[^"]*"/g, ''), [part]),
+      )
+    })
+    .join('')
 }
 
 /// A validation that loses some of its ranges, its formulas written for the first cell of
@@ -116,13 +139,12 @@ const OWNER_LISTS = new Map([
   ['conditionalFormattings', 'conditionalFormatting'],
 ])
 
-export function shiftSqrefElements(xml: string, shift: Shift, axis: Axis): string {
+export function shiftSqrefElements(xml: string, shift: Shift, axis: Axis, sheet: string): string {
   const elements =
     scanElements(
       xml,
       (local) =>
         local === 'sqref' ||
-        local === 'f' ||
         local === 'sparklineGroup' ||
         SQREF_OWNERS.has(local) ||
         OWNER_LISTS.has(local),
@@ -140,20 +162,19 @@ export function shiftSqrefElements(xml: string, shift: Shift, axis: Axis): strin
   for (const element of elements) {
     if (element.local !== 'sqref' || element.text === undefined) continue
     if (removed.some((gone) => inside(gone, element.start))) continue
-    const moved = moveRangeList(element.text, shift, axis)
     // the innermost sparkline or rule holding it
     const owner = owners.filter((candidate) => inside(candidate, element.start)).at(-1)
+    if (owner && owner.local !== 'sparkline') {
+      const [start, end] = [owner.start, endOf(owner)]
+      const text = shiftRule(xml.slice(start, end), shift, axis, sheet, element.text)
+      if (text === '') removed.push(owner)
+      else spans.push({ start, end, text })
+      continue
+    }
+    const moved = moveRangeList(element.text, shift, axis)
     if (moved === null) {
       if (owner !== undefined) removed.push(owner)
       continue
-    }
-    const kind = owner?.local === 'conditionalFormatting' ? 'format' : 'validation'
-    const rewrite = owner && forFirstCell(kind, element.text, moved, shift, axis)
-    if (rewrite && owner.local !== 'sparkline') {
-      for (const { local, start, text, contentStart, contentEnd } of elements) {
-        if (local !== 'f' || text === undefined || !inside(owner, start)) continue
-        spans.push({ start: contentStart, end: contentEnd, text: escapeElementText(rewrite(text)) })
-      }
     }
     if (moved === element.text.trim()) continue
     spans.push({
@@ -162,39 +183,23 @@ export function shiftSqrefElements(xml: string, shift: Shift, axis: Axis): strin
       text: escapeElementText(moved),
     })
   }
-  // each list that lost owners keeps a count equal to its children, or goes when empty
-  const cut: { start: number; end: number; text: string }[] = []
+  // a list left empty goes
+  const dropped: { start: number; end: number; text: string }[] = []
   for (const list of elements.filter((element) => OWNER_LISTS.has(element.local))) {
     const child = OWNER_LISTS.get(list.local)
-    const lost = removed.filter((owner) => owner.local === child && inside(list, owner.start))
-    if (lost.length === 0) continue
-    const kept =
-      owners.filter((owner) => owner.local === child && inside(list, owner.start)).length -
-      lost.length
-    if (kept === 0) {
-      const holder =
-        list.local === 'sparklines'
-          ? (elements.filter((e) => e.local === 'sparklineGroup' && inside(e, list.start)).at(-1) ??
-            list)
-          : list
-      cut.push({ start: holder.start, end: endOf(holder), text: '' })
-      continue
-    }
-    const attributes = strictTagAttributes(list.tag)
-    if (attributes?.has('count')) {
-      cut.push({
-        start: list.start,
-        end: list.tagEnd,
-        text: setAttribute(list.tag, 'count', String(kept)),
-      })
-    }
+    const held = owners.filter((owner) => owner.local === child && inside(list, owner.start))
+    if (held.length === 0 || held.some((owner) => !removed.includes(owner))) continue
+    const holder =
+      list.local === 'sparklines'
+        ? (elements.filter((e) => e.local === 'sparklineGroup' && inside(e, list.start)).at(-1) ??
+          list)
+        : list
+    dropped.push({ start: holder.start, end: endOf(holder), text: '' })
   }
-  const dropped = cut.filter((span) => span.text === '')
   const outside = (span: { start: number }) =>
     !dropped.some((gone) => gone.start <= span.start && span.start < gone.end)
   return spliceSpans(xml, [
     ...dropped,
-    ...cut.filter((span) => span.text !== '' && outside(span)),
     ...removed
       .map((owner) => ({ start: owner.start, end: endOf(owner), text: '' }))
       .filter(outside),

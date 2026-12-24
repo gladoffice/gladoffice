@@ -3,6 +3,7 @@
 // Conditional formats of an opened workbook (docs/spec/editors/spreadsheet.md, Formats of
 // several ranges): each cell is judged by its own cells, wherever the rule is put.
 import { Direction, RANGE_TYPE } from '@univerjs/core'
+import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { applyAiConditionalFormat } from '../src/renderer/univer-sync/ai-apply'
@@ -78,6 +79,8 @@ describe('a rule of several ranges, the topmost not the first', () => {
   const RANGES = 'B3:C6 F1:G2'
   const cells = { B5: 'BAC', G2: 'BAC', J5: 'BAC', K2: 'BAC', H1: 'BAC' }
   for (const [name, does, axis, at, expected] of [
+    ['a row above it', 'insert', 'row', 0, ['B6', 'G3']],
+    ['a row inside one range', 'insert', 'row', 3, ['B6', 'G2']],
     ['a column before it', 'insert', 'col', 0, ['C5', 'H2']],
     ['a column between its ranges', 'insert', 'col', 3, ['B5', 'H2']],
     ['its first row', 'remove', 'row', 0, ['B4', 'G1']],
@@ -96,6 +99,63 @@ describe('a rule of several ranges, the topmost not the first', () => {
       await live.run('univer.command.undo')
       expect(await cellsOf(live)).toEqual(['B5', 'G2'])
     }, 60_000)
+})
+
+describe('a rule among inserted and deleted lines', () => {
+  // A5:A8 is bold where column B has more than F1
+  const cells = { F1: 10, B4: 20, B5: 1, B6: 20, B7: 1, B8: 20, B9: 20 }
+  const THRESHOLD = block('A5:A8', formula('B5&gt;$F$1'))
+  for (const [name, does, axis, at, expected, saved] of [
+    ['a row above its first', 'insert', 'row', 4, ['A7', 'A9'], 'A6:A9 B6&gt;$F$1'],
+    ['a row among its own', 'insert', 'row', 6, ['A6', 'A9'], 'A5:A9 B5&gt;$F$1'],
+    ['a row below its last', 'insert', 'row', 8, ['A6', 'A8'], 'A5:A8 B5&gt;$F$1'],
+    ['its first row', 'remove', 'row', 4, ['A5', 'A7'], 'A5:A7 B5&gt;$F$1'],
+    [
+      'a column before the cell it compares with',
+      'insert',
+      'col',
+      3,
+      ['A6', 'A8'],
+      'A5:A8 B5&gt;$G$1',
+    ],
+    ['the column it reads', 'remove', 'col', 1, [], 'A5:A8 #REF!&gt;$E$1'],
+  ] as const)
+    it(`reads the same cells after ${does} of ${name}`, async () => {
+      const live = await liveWorkbook(await formatBook(cells, THRESHOLD))
+      expect(await cellsOf(live)).toEqual(['A6', 'A8'])
+      await line(live, does, axis, at)
+      expect(await cellsOf(live)).toEqual(expected)
+      const [only, ...more] = savedFormats(await savesWhatItShows(live))
+      expect(more).toEqual([])
+      const [, ranges, text] = /sqref="(.*?)".*<formula>(.*)<\/formula>/.exec(only!)!
+      expect(`${ranges} ${text}`).toBe(saved)
+      await live.run('univer.command.undo')
+      expect(await cellsOf(live)).toEqual(['A6', 'A8'])
+    }, 60_000)
+
+  it('keeps the rows a filter hides when the ones around them are deleted', async () => {
+    const live = await liveWorkbook(await formatBook(cells, THRESHOLD))
+    const sheet = live.sheet(SHEET).getSheet()
+    const filtered = sheet.getRowFiltered.bind(sheet)
+    sheet.getRowFiltered = (row) => row === 5 || filtered(row)
+    const { unitId, subUnitId } = live.at(SHEET)
+    const range = { startRow: 4, endRow: 6, startColumn: 0, endColumn: 15 }
+    await live.run('sheet.command.remove-row', { unitId, subUnitId, range })
+    sheet.getRowFiltered = filtered
+    expect(await cellsOf(live)).toEqual(['A5', 'A6'])
+  }, 60_000)
+
+  it('moves a validation likewise', async () => {
+    const rule =
+      '<dataValidations count="1"><dataValidation type="custom" sqref="A5:A8">' +
+      '<formula1>B5&gt;$F$1</formula1></dataValidation></dataValidations>'
+    const live = await liveWorkbook(await formatBook(cells, rule))
+    await line(live, 'insert', 'row', 6)
+    await line(live, 'insert', 'col', 3)
+    const xml = strFromU8(unzipSync(await live.save())['xl/worksheets/sheet1.xml']!)
+    expect(xml.match(/<dataValidation /g)).toHaveLength(1)
+    expect(xml).toMatch(/sqref="A5:A9"[^>]*><formula1>B5&gt;\$G\$1</)
+  }, 60_000)
 })
 
 describe('a rule that gets or loses cells', () => {

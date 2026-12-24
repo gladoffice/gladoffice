@@ -532,7 +532,7 @@ function relativeTo({ row, column }: Part, formula: string): string {
 export const areasOf = (ranges: string): Area[] =>
   ranges.split(/\s+/).flatMap((ref) => readAddress(ref)?.area ?? [])
 
-const areaText = ({ startRow, endRow, startColumn, endColumn }: Area): string => {
+export const areaText = ({ startRow, endRow, startColumn, endColumn }: Area): string => {
   const first = columnLabel(startColumn) + String(startRow + 1)
   const last = columnLabel(endColumn) + String(endRow + 1)
   return first === last ? first : `${first}:${last}`

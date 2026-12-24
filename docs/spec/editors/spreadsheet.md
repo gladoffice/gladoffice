@@ -2724,6 +2724,24 @@ saves its drawing and undoes`;
   `is saved for the cell Excel counts from when it is made here`; (E2E,
   `sheets-dialogs.nightly.spec.ts`)
   `Sheets a format made in the dialog for two ranges is saved for the cell Excel counts from`.
+- **Rules among inserted and deleted lines (2026-12-24).** When whole rows or columns are inserted
+  or deleted, one function (`moveRule`) moves the conditional formats and the validations, in the
+  grid (`apps/sheets/src/renderer/format-rules.ts`) and in the file (`glad/ranged-elements.ts`).
+  Univer's own mover changes no rule then: it wrote the formula of the next row for the cells below
+  a row inserted among a rule's, and did not follow `$F$1`. Rows a filter hides are not deleted.
+  - Every cell keeps what its rule reads, as a formula in the cell would. A rule stays one rule
+    where that is one formula for all its cells. A rule that reads another row than its cell's own
+    (`A5:A8` with `A4<>A5`) is split at an inserted or deleted row, as in Excel (described by its
+    users; not opened in Excel): the cell below it reads the cell two rows up, or `#REF!`.
+  - New cells inside a rule's ranges belong to it; a line inserted before its first one moves it.
+  - Still moved by Univer: dragged rows, cells inserted or deleted, moved blocks and sorts. There a
+    rule can come out as two, and cells below the place can be judged by the wrong row; the saved
+    file has what the grid shows. Undo restores the rule.
+    Acceptance (`apps/sheets/tests/format-lines.test.ts`, the grid compared with the file):
+    `insert-rows changes the rules of the grid as those of the file` and its three neighbours,
+    `any order of them, of Undo and of Redo does too`; (`apps/sheets/tests/format-rules.test.ts`)
+    `a rule among inserted and deleted lines`; (`structural-ranged-features.test.ts`)
+    `a rule some of whose cells come to read differently`.
 - **Moved references (2026-12-24).** A formula of the file belongs to the file. When cells
   move, a sheet or a name is renamed or a sheet goes, one function of ours says what a
   formula reads afterwards, for the grid, the save and the CLI
