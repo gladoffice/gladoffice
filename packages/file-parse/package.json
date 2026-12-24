@@ -17,7 +17,7 @@
     "@gladoffice/docx-engine": "*",
     "@gladoffice/xlsx-gateway": "*",
     "cfb": "^1.2.2",
-    "fast-xml-parser": "^5.12.0",
+    "fast-xml-parser": "^5.12.1",
     "jszip": "^3.10.1",
     "pdfjs-dist": "^6.2.108",
     "ppt-to-text": "^1.0.1",
