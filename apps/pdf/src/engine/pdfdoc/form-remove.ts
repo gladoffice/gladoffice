@@ -7,9 +7,14 @@ import { get, pageNumbers, resolveValue, rewriteCanonicalPdf, set, type Value } 
 
 /**
  * Drop the `widgets` no page shows any more and every field left without one. The rewrite
- * keeps only what the file still refers to, so their values are gone from its bytes.
+ * keeps only what the file still refers to, so their values are gone from its bytes. Widgets on
+ * `added` pages still name their fields by another file's numbers, so they show none here.
  */
-export function removeFields(bytes: Uint8Array, widgets: ReadonlySet<number>): Uint8Array {
+export function removeFields(
+  bytes: Uint8Array,
+  widgets: ReadonlySet<number>,
+  added: readonly number[],
+): Uint8Array {
   const removed = new Set<number>();
   return rewriteCanonicalPdf(bytes, {
     removed,
@@ -17,6 +22,7 @@ export function removeFields(bytes: Uint8Array, widgets: ReadonlySet<number>): U
       // from the pages up, as a copied widget can name a field that does not list it
       const shown = new Set<number>();
       for (const page of pageNumbers(pdf)) {
+        if (added.includes(page)) continue;
         const annots = resolveValue(pdf, get(pdf.object(page).value, 'Annots'));
         if (annots?.kind !== 'array') continue;
         for (let at of annots.items as (Value | undefined)[])

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Form fields and comments of pages added from other PDFs, and fields left by deleted pages.
 import './helpers/pdfium';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
 import releaseSync from '@jitl/quickjs-wasmfile-release-sync';
 import { zlibSync } from 'fflate';
@@ -11,6 +11,8 @@ import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { allFields, FIELD, setFieldValue } from '@/engine/pdfium/forms';
 import { deletePages, duplicatePages, importFilePages, replacePages } from '@/engine/pdfium/pages';
+import { extractPageText } from '@/engine/pdfium/text';
+import { rewriteCanonicalPdf } from '@/engine/pdfdoc/compact';
 import { encryptDocument } from '@/engine/pdfium/security';
 import { evaluateFormScript } from '@/engine/forms/sandbox';
 import { calculationOrder, commitFieldValue, readFormScripts } from '@/engine/forms/scripts';
@@ -18,6 +20,11 @@ import { applyPdfOps } from '@/headless/apply';
 import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { encryptFixture, makeFixture } from './helpers/fixtures';
 import { buildClassicPdf, streamBody } from './text/pdfFixtures';
+
+vi.mock('@/engine/pdfdoc/compact', async (original) => {
+  const compact = await original<typeof import('@/engine/pdfdoc/compact')>();
+  return { ...compact, rewriteCanonicalPdf: vi.fn(compact.rewriteCanonicalPdf) };
+});
 
 /**
  * Two pages as Acrobat writes a form: Name (a widget on each page) and the radio group Pay
@@ -68,7 +75,7 @@ function filledForm(name: string, amount: string, extra = ''): Uint8Array {
         num: 27,
         body: widget(
           500,
-          '/FT /Btn /T (Clear) /Ff 65536 /A << /S /ResetForm /Fields [(a)] /Next << /S /JavaScript /JS (app.alert\\("a, b"\\); f\\("a, c"\\)) >> >>',
+          '/FT /Btn /T (Clear) /Ff 65536 /A << /S /ResetForm /Fields [(a)] /Next << /S /JavaScript /JS (app.alert\\("a, b"\\); f\\("a, c"\\); x == "a") >> >>',
         ),
       },
       { num: 28, body: widget(700, text('Secret', `Hidden-${name}`), 4) },
@@ -173,7 +180,7 @@ it('two filled copies of one form keep their own values, choices and calculation
   const hex = (s: string) => Buffer.from(s, 'latin1').toString('hex');
   expect(text.includes(`/Fields [<${hex('a_2')}>]`)).toBe(true);
   // a list of field names follows them; a text that names something else stays
-  expect(text.includes(hex('app.alert("a_2, b_2"); f("a, c")'))).toBe(true);
+  expect(text.includes(hex('app.alert("a_2, b_2"); f("a, c"); x == "a"'))).toBe(true);
 });
 
 it('pdf apply gives the fields of inserted and replacing pages their own names at once', async () => {
@@ -258,6 +265,87 @@ it('replacing a page of a form keeps the new field’s name when the old one is 
       expect(list(back)).toEqual([...FIRST.slice(0, 7), '1 Name_2=Bob', '1 Secret=Hidden-Bob']);
       expect(readAnnotations(back, 0, true).some((a) => a.subtype === ANNOT.POPUP)).toBe(true);
       expect(allFields(back)[0]!.field.type).toBe(FIELD.TEXTFIELD);
+    });
+  });
+});
+
+it('combining many PDFs with annotations rewrites the output once', async () => {
+  vi.mocked(rewriteCanonicalPdf).mockClear();
+  const names = ['Ann', 'Bob', 'Cy', 'Di'];
+  const merged = await buildPdf(names.map((name) => pdf(filledForm(name, '1'))));
+  expect(rewriteCanonicalPdf).toHaveBeenCalledOnce();
+  await using(merged, (doc) => {
+    const values = allFields(doc).filter(({ field }) => field.name.startsWith('Name'));
+    expect(values.map(({ field }) => field.value)).toEqual(names.flatMap((n) => [n, n]));
+  });
+});
+
+it('replacing every page of a form leaves none of the old answers', async () => {
+  await using(filledForm('Alice', '5'), async (doc) => {
+    await replacePages(doc, [0, 1], filledForm('Bob', '7'));
+    const bytes = doc.save();
+    expect(toLatin1(bytes).includes('Alice')).toBe(false);
+    await using(bytes, (back) => {
+      expect(list(back)).toEqual(
+        FIRST.map((entry) => entry.replace('Alice', 'Bob').replace('a=5', 'a=7')),
+      );
+    });
+  });
+});
+
+it('a page that replaces one of a smaller form keeps its fields', async () => {
+  const small = buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R] >> >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+      { num: 3, body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 99 99] /Annots [4 0 R] >>' },
+      {
+        num: 4,
+        body: '<< /Type /Annot /Subtype /Widget /Rect [9 9 90 30] /FT /Tx /T (Old) /V (Alice) >>',
+      },
+    ],
+    1,
+  );
+  await using(small, async (doc) => {
+    await replacePages(doc, [0], filledForm('Bob', '7'), [1]);
+    await using(doc.save(), (back) => {
+      expect(list(back)).toEqual(['0 Name=Bob', '0 Secret=Hidden-Bob']);
+    });
+  });
+});
+
+it('a form added to a signed PDF shows its own answers, as fixed text', async () => {
+  const signed = buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [20 0 R 5 0 R] >> >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+      {
+        num: 3,
+        body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [30 0 R 5 0 R] >>',
+      },
+      {
+        num: 5,
+        body: '<< /Type /Annot /Subtype /Widget /Rect [9 9 90 30] /FT /Sig /T (Sig) /V 6 0 R >>',
+      },
+      {
+        num: 6,
+        body: '<< /Type /Sig /Filter /Adobe.PPKLite /SubFilter /adbe.pkcs7.detached /ByteRange [0 10 20 10] /Contents <3082000400> >>',
+      },
+      { num: 20, body: '<< /FT /Tx /T (Name) /V (Signer) /Kids [30 0 R] >>' },
+      {
+        num: 30,
+        body: '<< /Type /Annot /Subtype /Widget /Rect [50 740 250 760] /Parent 20 0 R >>',
+      },
+    ],
+    1,
+  );
+  await using(signed, async (doc) => {
+    await importFilePages(doc, filledForm('Bob', '7'), 1);
+    const bytes = saveDocument(doc);
+    expect(Buffer.from(bytes.subarray(0, signed.length)).equals(signed)).toBe(true);
+    await using(bytes, (back) => {
+      expect(list(back)).toEqual(['0 Name=Signer', '0 Sig=']);
+      expect(extractPageText(back, 1)).toContain('Bob');
     });
   });
 });

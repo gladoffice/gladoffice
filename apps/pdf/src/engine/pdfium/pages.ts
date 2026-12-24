@@ -6,7 +6,8 @@ import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
 import { assertCopyAllowed, isEncrypted } from './security';
 import { ANNOT } from './annots';
-import { allFields, readFields } from './forms';
+import { allFields, flattenForms, readFields } from './forms';
+import { countSignatures } from '../sign/verify';
 import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 
@@ -116,6 +117,8 @@ export async function importFilePages(
   let kept = false;
   try {
     assertCopyAllowed(src);
+    // a signed file only grows by a revision, which cannot take fields in: their answers stay as text
+    if (hasForm(src) && countSignatures(doc)) await flattenForms(src);
     const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
     const count = importPages(doc, src, insertIndex, list);
     const m = doc.m;
@@ -218,7 +221,7 @@ export async function extractPageRanges(
   for (const indices of ranges) {
     const { bytes, pages } = copyPages(doc, indices);
     const form = hasForm(doc) && indices.some((i) => readFields(doc, i).length);
-    out.push(form ? withCopiedFields(bytes, source, pages) : bytes);
+    out.push(form ? withCopiedFields(bytes, [{ source, pages }]) : bytes);
   }
   return out;
 }

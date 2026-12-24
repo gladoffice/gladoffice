@@ -8,8 +8,10 @@ import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { get, resolveValue, set, type CanonicalPdf, type Value } from './compact';
 import { isText, readText, textValue } from './stringSecurity';
 
-// comments are matched too, so a quote in one opens no string
-const LITERAL = /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(["'])((?:\\.|(?!\1)[^\\\r\n])*)\1/g;
+// comments are matched too, so a quote in one opens no string; a compared or assigned value is
+// an answer, not a field
+const LITERAL =
+  /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(?<!(?:[=!]=|\bvalue\s*=|\bcase)\s*)(["'])((?:\\.|(?!\1)[^\\\r\n])*)\1/g;
 
 /** `names`: every top-level field of the copy with its new name (its own when it kept it). */
 export function renameInActions(

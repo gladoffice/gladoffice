@@ -16,17 +16,21 @@ const EMPTY: Value = { kind: 'dict', pairs: [] };
 const FIELD_DEFAULTS = new Set(['DA', 'Q']);
 const FORM_KEYS = ['DA', 'DR', 'Q', 'NeedAppearances'];
 
+export interface PageSource {
+  source: () => CanonicalPdf;
+  pages: [number, number][];
+}
+
 /**
  * `pages` pairs each source page's object number with its copy's; `source` reads a
- * decrypted full save of the source. Bytes that cannot be rewritten come back as they are.
+ * decrypted full save of it. One rewrite serves every source; bytes that cannot be rewritten
+ * come back as they are.
  */
-export function withCopiedFields(
-  bytes: Uint8Array,
-  source: () => CanonicalPdf,
-  pages: [number, number][],
-): Uint8Array {
+export function withCopiedFields(bytes: Uint8Array, sources: readonly PageSource[]): Uint8Array {
   try {
-    return rewriteCanonicalPdf(bytes, { mutate: (pdf) => copyFields(pdf, source(), pages) });
+    return rewriteCanonicalPdf(bytes, {
+      mutate: (pdf) => sources.forEach(({ source, pages }) => copyFields(pdf, source(), pages)),
+    });
   } catch {
     return bytes;
   }
@@ -69,7 +73,7 @@ function copyFields(pdf: EditablePdf, source: CanonicalPdf, pages: [number, numb
     // value and, through its parent and kids, those of the pages left out
     const field = ['FT', 'T', 'Kids', 'Parent'].some((key) => get(object.value, key));
     if (annotation || field || (type?.kind === 'atom' && NOT_COPIED.has(type.raw))) return NULL;
-    const ref = pdf.add(NULL, object.stream);
+    const ref = pdf.add(NULL, object.stream?.slice());
     copies.set(value.num, ref);
     pdf.object(ref.num).value = copy(object.value);
     return ref;
@@ -82,10 +86,11 @@ function copyFields(pdf: EditablePdf, source: CanonicalPdf, pages: [number, numb
     set(dict, 'Lock', undefined);
   };
   const roots: Ref[] = [];
-  const annotations = [...copies.values()];
-  for (const widget of annotations) {
+  const annotations = [...copies];
+  for (const [num, widget] of annotations) {
     let child: { ref: Ref; dict: Value } = { ref: widget, dict: pdf.object(widget.num).value };
-    let parent = get(child.dict, 'Parent');
+    // the copy's own number can name anything here, or nothing once the save is rewritten
+    let parent = get(source.object(num).value, 'Parent');
     const subtype = get(child.dict, 'Subtype');
     if (subtype?.kind !== 'atom' || subtype.raw !== '/Widget') {
       // a popup's parent is a comment copied with it
@@ -141,7 +146,11 @@ function copyFields(pdf: EditablePdf, source: CanonicalPdf, pages: [number, numb
   const dictOf = (ref: Ref) => pdf.object(ref.num).value;
   const names = freeNames(pdf, resolveValue(pdf, get(own, 'Fields')), roots.map(dictOf));
   if ([...names].some(([name, next]) => name !== next))
-    renameInActions(pdf, [...annotations, ...fields.values()].map(dictOf), names);
+    renameInActions(
+      pdf,
+      [...annotations.map(([, ref]) => ref), ...fields.values()].map(dictOf),
+      names,
+    );
   append('Fields', roots);
   const order = resolveValue(source, get(form, 'CO'));
   if (order?.kind === 'array')

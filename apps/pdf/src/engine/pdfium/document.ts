@@ -274,9 +274,16 @@ export class PdfDocument {
     if (incremental) return bytes;
     if (this.copiedFields.size) bytes = separateCopiedFields(bytes, this.copiedFields);
     // before added fields take their names, so a replaced page's names are free
-    if (this.deletedWidgets.size) bytes = removeFields(bytes, this.deletedWidgets);
-    for (const { doc, pages } of this.sources)
-      bytes = withCopiedFields(bytes, () => readCanonicalPdf(doc.saveWithoutSecurity()), pages);
+    const added = this.sources.flatMap(({ pages }) => pages.map(([, copy]) => copy));
+    if (this.deletedWidgets.size) bytes = removeFields(bytes, this.deletedWidgets, added);
+    if (this.sources.length)
+      bytes = withCopiedFields(
+        bytes,
+        this.sources.map(({ doc, pages }) => ({
+          source: () => readCanonicalPdf(doc.saveWithoutSecurity()),
+          pages,
+        })),
+      );
     if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
     return rewriteCanonicalPdf(bytes, {
       removed: this.redactedObjects ?? undefined,
