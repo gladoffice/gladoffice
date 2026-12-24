@@ -2,6 +2,7 @@
 // docs/spec/docs-source-roundtrip.md, What was deleted is gone: the document stays open while
 // it is saved, so what a save took out of the file must come back with Undo.
 import { readFileSync } from 'node:fs'
+import { closeHistory } from '@tiptap/pm/history'
 import { strFromU8, unzipSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { closeDocument, openDocument, saveDocument } from '../src/formats/docx'
@@ -18,6 +19,8 @@ it.each([
   const opened = new Uint8Array(readFileSync(FIXTURE))
   const doc = await openDocument(opened)
   const { editor } = doc
+  // an edit is an Undo step of its own, not one with the opening of the document
+  editor.view.dispatch(closeHistory(editor.state.tr))
   const act = {
     delete() {
       let from = -1
