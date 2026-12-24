@@ -261,7 +261,7 @@ it(
         if (what === 'type') typed.push(word)
         if (what === 'type') type(word)
         // between words, so that no paste splits another
-      if (what === 'move') editor.commands.setTextSelection(random(2) ? 1 : 1 + text().length)
+        if (what === 'move') editor.commands.setTextSelection(random(2) ? 1 : 1 + text().length)
         if (what === 'save') saves.push([saved(random(2) ? {} : { recovery: true }), [...pasted]])
         // an undo may take back a paste that is in: only those still waiting are sure to stay
         if (what === 'undo' && !pasteCode.now) editor.commands.undo()
