@@ -11,7 +11,7 @@ import {
   PlatformCancelledError,
   UnsupportedCapabilityError,
 } from '../src/errors'
-import { equalFileContent } from '../src/storage'
+import { equalFileContent, PART } from '../src/storage'
 import { CloningStorage, MemoryStorage } from './memory-storage'
 import { mimeTypeForName, pickerTypes, safeDownloadName } from '../src/browser'
 import type { BrowserFileHandle, OfficeFile, StoredFile } from '../src/types'
@@ -683,6 +683,17 @@ describe('browser platform', () => {
     const downloaded = await platform.files.save(input)
     expect(downloaded.bytes).not.toBe(input.bytes)
     expect(download.mock.calls[0]![0].bytes).toBe(downloaded.bytes)
+  })
+
+  it('a file over 4 MiB is saved and kept for recovery without a copy of its bytes', async () => {
+    const { platform, storage } = fixture()
+    const large = file({ bytes: new Uint8Array(PART + 1) })
+    // compared here: `toBe` would print both arrays when it fails, for two minutes
+    const own = (held: OfficeFile) => held.bytes === large.bytes
+    await platform.autosave.put(large)
+    expect(own((await storage.get<OfficeFile>('autosaves', large.id))!)).toBe(true)
+    expect(own(await platform.files.save(large))).toBe(true)
+    expect(own((await storage.get<StoredFile>('files', large.id))!.file)).toBe(true)
   })
 
   it('preserves original binary bytes and isolates caller mutations', async () => {

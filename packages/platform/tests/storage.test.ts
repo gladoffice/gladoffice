@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { IDBFactory, IDBKeyRange, IDBObjectStore } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { equalFileContent, IndexedDbStorage } from '../src/storage'
+import { equalFileContent, IndexedDbStorage, PART } from '../src/storage'
 import { createPlatform } from '../src/platform'
+import { sameBytes } from '../src/same-bytes'
 import type { OfficeFile, StoredFile } from '../src/types'
+
+vi.mock('../src/same-bytes', { spy: true })
 
 const document = (): OfficeFile => ({
   id: 'opaque-id',
@@ -74,7 +77,6 @@ describe('IndexedDB durability', () => {
 
   it('stores and reads a large file in parts, one short task each, as one value', async () => {
     const storage = new IndexedDbStorage('parts-test', () => factory)
-    const PART = 8 * 1024 * 1024
     const bytes = new Uint8Array(PART * 2 + 5).map((_, at) => (at >> 10) & 0xff)
     const file = { ...document(), bytes }
     const put = vi.spyOn(IDBObjectStore.prototype, 'put')
@@ -121,6 +123,23 @@ describe('IndexedDB durability', () => {
     await storage.close()
   })
 
+  it('reads a file stored in parts of another size', async () => {
+    const storage = new IndexedDbStorage('other-parts-test', () => factory)
+    const file = document()
+    await storage.keys('autosaves')
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = factory.open('other-parts-test')
+      open.onsuccess = () => resolve(open.result)
+    })
+    const store = db.transaction('autosaves', 'readwrite').objectStore('autosaves')
+    store.put({ ...file, bytes: { parts: 6 } }, file.id)
+    store.put(file.bytes.slice(0, 4), [file.id, 0])
+    store.put(file.bytes.slice(4), [file.id, 4])
+    expect(await storage.get('autosaves', file.id)).toEqual(file)
+    db.close()
+    await storage.close()
+  })
+
   it('a large file whose buffer is given away while it is stored is not stored', async () => {
     const storage = new IndexedDbStorage('detached-test', () => factory)
     const file = { ...document(), bytes: new Uint8Array(20 * 1024 * 1024) }
@@ -138,6 +157,27 @@ describe('IndexedDB durability', () => {
     const written = storage.write([{ store: 'autosaves', key: file.id, value: file }])
     await expect(written).rejects.toThrow()
     expect(await storage.get('autosaves', file.id)).toEqual(document())
+    await storage.close()
+  })
+
+  it('a large recovery copy is compared part by part, and only an equal one is removed', async () => {
+    const storage = new IndexedDbStorage('compare-test', () => factory)
+    const file = { ...document(), bytes: new Uint8Array(PART * 2 + 5).fill(7) }
+    const changed = { ...file, bytes: file.bytes.slice() }
+    changed.bytes[PART * 2 + 4] = 8
+    await storage.write([{ store: 'autosaves', key: file.id, value: file }])
+    const removeEqual = (ifFileEquals: OfficeFile) =>
+      storage.write([{ store: 'autosaves', key: file.id, delete: true, ifFileEquals }])
+    for (const other of [changed, { ...file, name: 'b.xlsx' }, document()]) {
+      await removeEqual(other)
+      expect(await storage.keys('autosaves')).toEqual([file.id])
+    }
+    const compared = vi.mocked(sameBytes).mockClear()
+    await removeEqual(file)
+    expect(await storage.get('autosaves', file.id)).toBeUndefined()
+    // the same array on both sides is answered at once
+    const read = compared.mock.calls.filter(([left, right]) => left !== right)
+    expect(read.map(([left]) => left.length)).toEqual([PART, PART, 5])
     await storage.close()
   })
 
