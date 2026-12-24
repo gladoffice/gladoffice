@@ -3,6 +3,8 @@
  * The writes of a package-folder save, the app's and the CLI's (docs/spec/gladdoc.md, Package
  * folders, Write): all of them, or the folder as it was.
  */
+import { HASH_NAMED } from './package-entries'
+import { sameBytes } from './same-bytes'
 
 /** a copy a save writes beside a file it replaces: a dot-file, so no reader lists it */
 export const STAGED_COPY = '.gladoffice-save-'
@@ -22,6 +24,15 @@ export interface FolderFiles {
   write(path: string, bytes: Uint8Array): Promise<void>
   remove(path: string, kind: 'file' | 'directory'): Promise<void>
 }
+
+/** Whether a file is what a stopped save left under the name of its own bytes: those bytes, or still empty. */
+export const isLeftover = async (
+  path: string,
+  size: number | undefined,
+  bytes: Uint8Array,
+  read: () => Promise<Uint8Array>,
+): Promise<boolean> =>
+  HASH_NAMED.test(path) && (size === 0 || (size === bytes.length && sameBytes(await read(), bytes)))
 
 const quiet = (done: Promise<void>) =>
   done.then(

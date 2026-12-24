@@ -263,7 +263,7 @@ describe('place image in the editor', { timeout: 30_000 }, () => {
     expect(second.project().rootIds).toHaveLength(4)
   })
 
-  it('shapes paste where the clipboard could not be marked, and in the desktop app from the menu', async () => {
+  it('shapes paste where the clipboard could not be marked, and in an app that may not read it from the menu', async () => {
     stubCanvasLayout()
     const { editor, key, menu, project } = mountApp()
     systemClipboard.data = { 'text/plain': 'older' }

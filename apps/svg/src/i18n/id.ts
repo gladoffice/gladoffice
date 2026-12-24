@@ -549,7 +549,11 @@ export default {
   'io.svg.definitionHoisted': '{count} definisi dipindahkan ke <defs>.',
   'io.svg.cssUnsupported':
     'Aturan CSS yang tidak didukung dipertahankan sebagai stylesheet: {selectors}.',
+  'io.svg.cssStripped':
+    'Bagian stylesheet yang dimuat dari luar file, seperti font tertaut, telah dihapus.',
   'io.svg.scriptStripped': 'Skrip dan event handler dihapus dari markup yang diimpor.',
+  'io.svg.nestedTooDeep':
+    'Gambar ini tidak dapat dibuka: grupnya bertingkat lebih dari {levels} level. Pisahkan sebagian grup di aplikasi tempat gambar ini dibuat.',
   'io.svg.linkedPictures':
     '{count} gambar tertaut tidak dimuat dan tampil kosong. Alamatnya tetap ada di file.',
   'io.svg.scriptPreserved':

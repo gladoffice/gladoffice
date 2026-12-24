@@ -1530,6 +1530,8 @@ export default {
   'The AI reply had no HTML file.': 'Balasan AI tidak mengandungi fail HTML.',
   Gray: 'Kelabu',
   'Dark red': 'Merah gelap',
+  'The image could not be edited. Check your connection and try again.':
+    'Imej tidak dapat diedit. Semak sambungan dan cuba lagi.',
   'Could not draw the equation': 'Tidak dapat melukis persamaan',
   Hue: 'Rona',
   'Saturation {s}%, brightness {v}%': 'Ketepuan {s}%, kecerahan {v}%',

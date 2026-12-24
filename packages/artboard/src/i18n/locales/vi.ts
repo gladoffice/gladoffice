@@ -1522,6 +1522,8 @@ export default {
   'The AI reply had no HTML file.': 'Phản hồi của AI không có tệp HTML.',
   Gray: 'Xám',
   'Dark red': 'Đỏ sẫm',
+  'The image could not be edited. Check your connection and try again.':
+    'Không thể chỉnh sửa ảnh. Kiểm tra kết nối và thử lại.',
   'Could not draw the equation': 'Không thể vẽ phương trình',
   Hue: 'Sắc độ',
   'Saturation {s}%, brightness {v}%': 'Độ bão hòa {s}%, độ sáng {v}%',
