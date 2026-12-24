@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
 | xlsx-gateway | `6f20ab6380`    | 5999          |
-| docx-engine  | `6f20ab6380`    | 3194          |
+| docx-engine  | `6f20ab6380`    | 3201          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -226,7 +226,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/sections.test.ts`), the link around an equation, note mark or field, and the grid space
   after a short row, what an export leaves out of a note, and a note marked in a field's result
   (`tests/notes.test.ts`, `apps/docs/tests/citation-fields.test.ts`). In its lines: a picture deleted
-  with the words beside it (`tests/block-revision-xml.test.ts`); a field's end without its begin is a mark
+  with the words beside it (`tests/block-revision-xml.test.ts`); text after a picture in its run read
+  after it (`tests/hf-paragraphs.test.ts`); a field's end without its begin is a mark
   where it stands, and a result only part of which is a tracked change keeps the revision of each run
   (`apps/docs/tests/field-guard.test.ts`); a form field in a header
   (`apps/docs/tests/field-comment-roundtrip.test.ts`); a field without a result is a run without text that holds the

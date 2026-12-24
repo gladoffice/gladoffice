@@ -90,6 +90,12 @@ describe('text typed in a paragraph shown by its fields', () => {
     )
   })
 
+  it('another text in place of the whole goes to one side of the field', async () => {
+    expect(await typed(table, 'Headcount', () => 'New')).toBe(
+      `${run('New')}${field('SEQ Table', '')}`,
+    )
+  })
+
   it('in a line of a table of figures keeps the link and its page number field', async () => {
     const line = `<w:pPr><w:pStyle w:val="TOC1"/></w:pPr><w:hyperlink w:anchor="_Toc1">${styled('Table 2. ')}${run('Heads')}<w:r><w:tab/></w:r>${field('PAGEREF _Toc1 \\h', run('12'))}</w:hyperlink>`
     expect(await typed(line, 'Heads', (s) => `My ${s}`)).toBe(line.replace('Table', 'My Table'))

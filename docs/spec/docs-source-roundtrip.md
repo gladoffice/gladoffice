@@ -151,6 +151,7 @@ rules those cases hold:
   - `an edited line changes its own paragraph only, twice` (every Word file in the repository)
   - `left alone keeps its bytes when another line is edited, twice`
   - `keeps each picture at its place in the edited text`
+  - `is edited beside a picture it shows, in one run with it and with an older copy of it`
   - `a picture in a content control keeps the control, in a line or around it`
   - `deleted, emptied or split, it keeps its picture once`
   - `a picture in a field shifts no line, and its own line keeps its bytes when edited`
@@ -336,8 +337,13 @@ one; an unedited paragraph costs nothing.
   does not know). The ends of a range and the parts of a field begun in another paragraph stay,
   as their other end is elsewhere, and so does a picture the text does not show (a header's logo). A bookmark goes when the document no longer has it. A comment
   stays at the place of its text until it is deleted or its text stands in another paragraph.
-- **Typed text** goes in place of the text it replaces, or into the run beside it with the
-  same look, never into the run of a field's begin or end.
+- **New content** goes in place of the text it replaces, or beside the text it was typed at. Text
+  joins a run of the same look that holds nothing but text, tabs and breaks. Everything else, and
+  text beside anything else (a field's part, a picture, a note's mark, a reading over a word),
+  stands in a run of its own, in what holds runs there.
+- **A last check of every paragraph written:** text and the parts of a field stand in runs, no
+  run in a run, fields begin and end as often as asked for, and the text and objects are the ones
+  asked for. A merge that fails it is written as a whole.
 - **The paragraph's own properties** are written as before, and only when they changed.
 - **When the original cannot be told piece by piece from the paragraph as opened** (an XML
   comment before its properties, `xml:space` on the part's root), or the edit cuts a
@@ -356,6 +362,7 @@ one; an unedited paragraph costs nothing.
   its text (`packages/docx-engine/src/glad/field-text.ts`). The new text is compared with the one
   shown when it was opened: a letter that stays keeps its run, a typed one goes where the text it
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
+  Another text in place of the whole goes to one side of the field.
 - **A note or a comment** changes only the text of its own `w:t`, and needs no merge.
 - **Not merged:** the second half of a paragraph split by Enter is a new paragraph with the
   original's paragraph properties and the look of its mark; the first keeps the original. After
