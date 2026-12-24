@@ -2163,12 +2163,17 @@ command-line mistakes`, `packages/cli/tests/errors.test.ts`).
   function it lacks, a reference over several sheets or into another workbook, a formula it
   cannot parse, any formula of a workbook with array formulas) is `formula_not_evaluated`, also
   where the formula hides it: `=IFERROR(AGGREGATE(9,0,A1:A2),0)` answers 0 there. The engine
-  itself is asked which functions it knows (`=NAME()` answers `#NAME?`). A formula that only
-  reads such a cell keeps the engine's answer (an error is a warning). Acceptance
+  itself is asked which functions it knows (`=NAME()` answers `#NAME?`). A formula that reads such
+  a cell, straight or through others, is not evaluated either: the engine computes it three
+  times more, with a large number, a large negative one and an error in those cells, and a result
+  that moves rests on them (`=C2*2`, `=IFERROR(C2,0)`, `=IF(C2=5,1,2)`, a name, a table, another
+  sheet). A result that never moves, such as `=IF(TRUE,1,C2)`, is kept. The engine takes 10,000
+  edits in one request; with more such cells no result is taken. Acceptance
   (`packages/cli/tests/mcp-workflows-office.test.ts`) `sheet_check over MCP names a
 broken formula and a missing sheet with their cells`; (`packages/cli/tests/xlsx-recalculation.test.ts`)
   `sheet check warns, not errs, on an error only the local engine computes`, `sheet check does
-not take a result that hides what the engine cannot compute`, `sheet check
+not take a result that hides what the engine cannot compute`, `sheet check does not take the
+result of a formula that reads one the engine cannot compute`, `sheet check
 reads only the cells of formulas without a stored result`.
 - **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
   objects such as `format`, with the closest field (`did_you_mean`), as `design apply`

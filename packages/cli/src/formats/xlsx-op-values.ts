@@ -54,12 +54,18 @@ export async function engineResults(
       const read = await client.recalcCells({ path: sourcePath!, edits, reads })
       cells.push(...(read as RecalcResult).cells)
     }
-    const written = current.sheets.find((s) => s.name === sheet)?.cells ?? {}
-    const read = cells.map((c, i) => ({
-      formula: written[formatAddress(c.row, c.column)]?.formula ?? '',
-      drop: () => (cells[i] = { ...c, isError: true, formatted: '#NAME?' }),
-    }))
-    await dropBeyondEngine(client, sourcePath!, sheet, read)
+    const formulas = current.sheets
+      .filter(({ name }) => before.sheets.some((s) => s.name === name))
+      .flatMap(({ name, cells }) =>
+        Object.entries(cells).flatMap(([address, { formula }]) =>
+          formula ? [{ sheet: name, ...parseAddress(address), formula }] : [],
+        ),
+      )
+    const read = cells.flatMap((c, i) => {
+      const drop = () => void (cells[i] = { ...c, isError: true, formatted: '#NAME?' })
+      return c.isFormula ? [{ ...c, sheet, drop }] : []
+    })
+    await dropBeyondEngine(client, sourcePath!, formulas, read, edits)
     return cells
   })
   return new Map(results.map((c) => [formatAddress(c.row, c.column), c]))

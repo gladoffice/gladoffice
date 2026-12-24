@@ -256,7 +256,7 @@ export async function computeFormulaCells(
   // the workbook opens once for every sheet
   await withOpenWorkbook(path, async (client, wb) => {
     if ((await arrayFormulaCells(client, wb)).length) return
-    const read: { formula: string; drop: () => void }[] = []
+    const read: ReadResult[] = []
     for (const [sheet, cells] of cellsBySheet) {
       const wanted = new Set(cells.map((c) => `${c.row}|${c.column}`))
       const results = new Map<string, { isError: boolean; formatted: string } | undefined>()
@@ -272,24 +272,16 @@ export async function computeFormulaCells(
       for (const cell of found) {
         const key = `${cell.row}|${cell.column}`
         if (!wanted.has(key)) continue
-        results.set(
-          key,
-          isEngineGap(cell.formatted)
-            ? undefined
-            : { isError: cell.isError === true, formatted: cell.formatted },
-        )
-      }
-      const source = wb.sheets.find(({ name }) => name === sheet)
-      for (const { row, column, formula } of source
-        ? await sheetFormulaCells(client, wb.sessionId, source)
-        : []) {
-        const key = `${row}|${column}`
-        if (!formula || !results.get(key)) continue
-        read.push({ formula, drop: () => results.set(key, undefined) })
+        const { row, column, formatted } = cell
+        const drop = () => results.set(key, undefined)
+        if (isEngineGap(formatted)) drop()
+        else {
+          results.set(key, { isError: cell.isError === true, formatted })
+          read.push({ sheet, row, column, formatted, drop })
+        }
       }
     }
-    const [sheet = ''] = cellsBySheet.keys()
-    await dropBeyondEngine(client, path, sheet, read)
+    await dropBeyondEngine(client, path, await workbookFormulas(client, wb), read)
   })
   return out
 }
@@ -298,33 +290,91 @@ export async function computeFormulaCells(
 const UNREAD_REFERENCE =
   /'[^'!]*[:[][^'!]*'!|\[\d+\][^!\s(),]*!|(?<![!\p{L}\p{N}_.$])[\p{L}_][\p{L}\p{N}_.]*:[\p{L}_][\p{L}\p{N}_.]*!/u
 
+interface CellAt {
+  sheet: string
+  row: number
+  column: number
+}
+type RecalcEdit = CellAt & { input: string }
+/** A result to check: as the engine shows it, and what takes it back. */
+type ReadResult = CellAt & { formatted: string; drop: () => void }
+
+async function workbookFormulas(
+  client: XlsxEngineClient,
+  wb: { sessionId: string; sheets: readonly { id: string; name: string }[] },
+): Promise<(CellAt & { formula: string })[]> {
+  const out: (CellAt & { formula: string })[] = []
+  for (const sheet of wb.sheets)
+    for (const { row, column, formula } of await sheetFormulaCells(client, wb.sessionId, sheet))
+      if (formula) out.push({ sheet: sheet.name, row, column, formula })
+  return out
+}
+
+/** A number of each sign, which no result is by chance, and an error, which a condition passes on. */
+const PROBES = ['987654321.5', '-987654321.5', '=NA()']
+
 /**
- * Drops the results of formulas the engine cannot compute, whatever it answers: `IFERROR` and
- * the like make a plain value of a function it lacks or a reference it cannot read. A function
- * is unknown to it when `=NAME()` in a free row answers `#NAME?`.
+ * Drops the results that rest on a formula the engine cannot compute, whatever it answers:
+ * `IFERROR` and the like make a plain value of a function it lacks or a reference it cannot
+ * read. A function is unknown to it when `=NAME()` in a free row answers `#NAME?`; a result
+ * rests on such a formula when it moves with what stands in the formula's cell. `formulas` are
+ * the whole workbook's, `edits` what the results were read with.
  */
 export async function dropBeyondEngine(
   client: XlsxEngineClient,
   path: string,
-  sheet: string,
-  read: readonly { formula: string; drop: () => void }[],
+  formulas: readonly (CellAt & { formula: string })[],
+  read: readonly ReadResult[],
+  edits: readonly RecalcEdit[] = [],
 ): Promise<void> {
-  const names = [...new Set(read.flatMap(({ formula }) => extractFunctionNames(formula)))]
+  if (!read.length) return
+  const names = [...new Set(formulas.flatMap(({ formula }) => extractFunctionNames(formula)))]
+  const sheet = formulas[0]?.sheet ?? ''
   const row = 1_048_575
   const range = { startRow: row, endRow: row, startColumn: 0, endColumn: names.length - 1 }
-  const edits = names.map((name, column) => ({ sheet, row, column, input: `=${name}()` }))
+  const calls = names.map((name, column) => ({ sheet, row, column, input: `=${name}()` }))
   const { cells } = names.length
-    ? ((await client.recalcCells({ path, edits, reads: [{ sheet, range }] })) as RecalcResult)
+    ? ((await client.recalcCells({
+        path,
+        edits: calls,
+        reads: [{ sheet, range }],
+      })) as RecalcResult)
     : { cells: [] }
-  const missing = cells.flatMap((c) =>
-    c.formatted === UNKNOWN_FUNCTION_RESULT ? names[c.column]! : [],
+  const missing = new Set(
+    cells.flatMap((c) => (c.formatted === UNKNOWN_FUNCTION_RESULT ? names[c.column]! : [])),
   )
-  for (const { formula, drop } of read)
-    if (
+  const gaps = formulas.filter(
+    ({ formula }) =>
       UNREAD_REFERENCE.test(formula.replace(/"(?:[^"]|"")*"/g, '""')) ||
-      extractFunctionNames(formula).some((name) => missing.includes(name))
-    )
-      drop()
+      extractFunctionNames(formula).some((name) => missing.has(name)),
+  )
+  if (!gaps.length) return
+  const at = (cell: CellAt) => `${cell.sheet}|${cell.row}|${cell.column}`
+  const gapKeys = new Set(gaps.map(at))
+  // each request carries every edit: more than one takes cannot be probed, so nothing is trusted
+  const probed = edits.length + gaps.length <= RECALC_EDIT_CAP
+  let left = read.filter((cell) => {
+    if (probed && !gapKeys.has(at(cell))) return true
+    cell.drop()
+    return false
+  })
+  for (const input of PROBES) {
+    const all = [
+      ...edits.filter((edit) => !gapKeys.has(at(edit))),
+      ...gaps.map((gap) => ({ sheet: gap.sheet, row: gap.row, column: gap.column, input })),
+    ]
+    const now = new Map<string, string>()
+    for (const name of new Set(left.map((cell) => cell.sheet))) {
+      const own = left.filter((cell) => cell.sheet === name)
+      for (const cell of await recalcCellsAt(client, path, name, own, all))
+        now.set(at(cell), cell.formatted)
+    }
+    left = left.filter((cell) => {
+      if (now.get(at(cell)) === cell.formatted) return true
+      cell.drop()
+      return false
+    })
+  }
 }
 
 /** A result that says the engine could not compute the formula, not what the formula gives. */
@@ -341,6 +391,7 @@ async function recalcCellsAt(
   path: string,
   sheet: string,
   cells: readonly { row: number; column: number }[],
+  edits: readonly RecalcEdit[] = [],
 ): Promise<RecalcResult['cells']> {
   const results: RecalcResult['cells'] = []
   const runs = rowRuns(cells)
@@ -353,7 +404,7 @@ async function recalcCellsAt(
       size += width
       reads.push({ sheet, range: run })
     }
-    results.push(...((await client.recalcCells({ path, edits: [], reads })) as RecalcResult).cells)
+    results.push(...((await client.recalcCells({ path, edits, reads })) as RecalcResult).cells)
   }
   return results
 }
@@ -400,6 +451,8 @@ export function boundingBox(cells: readonly { row: number; column: number }[]): 
 
 /** The sidecar rejects a recalc read above this many cells per request (recalc.rs MAX_RECALC_READ_CELLS). */
 export const RECALC_CELL_CAP = 20_000
+/** The edits it takes in one request (MAX_RECALC_EDITS). */
+const RECALC_EDIT_CAP = 10_000
 
 /** Splits a rectangle into row (and, for very wide ranges, column) bands that each fit the cap. */
 export function recalcBands(bounds: Bounds, cap = RECALC_CELL_CAP): Bounds[] {
@@ -511,20 +564,18 @@ export async function computedValues(
         { arrayFormulas: arrays },
         { reason: 'unsupported' },
       )
+    const read: ReadResult[] = []
     for (const cell of await recalcRange(client, path, sheet, bounds)) {
-      out.set(`${cell.row}|${cell.column}`, {
-        value: cell.number ?? (cell.formatted === '' ? null : cell.formatted),
+      const { row, column, formatted, isFormula } = cell
+      const key = `${row}|${column}`
+      out.set(key, {
+        value: cell.number ?? (formatted === '' ? null : formatted),
         isError: cell.isError === true,
       })
-    }
-    const source = wb.sheets.find(({ name }) => name === sheet)
-    const formulas = source ? await sheetFormulaCells(client, wb.sessionId, source) : []
-    const read = formulas.flatMap(({ row, column, formula = '' }) => {
-      const key = `${row}|${column}`
       const drop = () => out.set(key, { value: UNKNOWN_FUNCTION_RESULT, isError: true })
-      return out.has(key) ? [{ formula, drop }] : []
-    })
-    await dropBeyondEngine(client, path, sheet, read)
+      if (isFormula) read.push({ sheet, row, column, formatted, drop })
+    }
+    await dropBeyondEngine(client, path, await workbookFormulas(client, wb), read)
   })
   return out
 }
