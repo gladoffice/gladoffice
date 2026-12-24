@@ -1521,6 +1521,13 @@ but not for ever`). A picture set to move but not size with the cells shrinks to
       `only the cells that print count against the limit of 50,000`,
       `a chart shrinks by the hidden rows and columns under it and goes with them`,
       `text in a hidden row or column adds no column for its run-on`.
+    - **A chart that is not ready.** Print, Export PDF and the AI's printed render wait 3
+      seconds for the charts, pictures and shapes (15 for a picture's bytes) and then go on
+      without the ones still missing. The status after the print or export says so, as do the
+      notice of an agent's export and the text of the AI's render; until 2026-12-24 nothing did.
+      One outside the print area is not counted. Acceptance (unit,
+      `apps/sheets/tests/ribbon-layout-page-setup.test.ts`): `a chart that is not ready is said
+to be missing from Print and Export PDF, unless it is outside the print area`.
     - **Paper of a sheet that names none.** A sheet whose file has no paper size, and none
       chosen on Page Layout › Size, uses the Region's paper (Letter or A4; shell.md, Region) in
       Print, Export PDF, the AI's printed render and Page Break Preview; it was always A4 until
