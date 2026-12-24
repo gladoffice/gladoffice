@@ -187,7 +187,7 @@ in between they fade. Illustrator's opacity mask, SVG's `<mask>`, a PDF soft mas
   (the default), and has the default region or the one we write, and holds at least one element becomes
   a masked group; its content is imported as any layer (sanitised by the same importer), one
   element as that layer, several as a group of them. The `<mask>` then leaves the kept
-  `<defs>`. A mask on a single shape, on a clipping group, used more than once, with its own
+  `<defs>`. A mask on a single shape, on a clipping or empty group, used more than once, with its own
   region or other units stays verbatim (a copy for each use would let a small file grow
   without a limit). So does a mask that inherits a style (from the root, a `<defs>` or a
   group around it, by attribute, `style` or stylesheet), as a layer holds only some of them;

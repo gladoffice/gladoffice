@@ -503,7 +503,7 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 
 PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) is unmodelled, and its
 nearest effect is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written again
-has a Basic Zoom. A save that writes the slide's timing again names, as animation effects played
+has that effect under preset 53 (Animation presets, Round trip). A save that writes the slide's timing again names, as animation effects played
 as others (Lossy on export), the effects it wrote in place of such presets and of `splitIn`,
 `bounce` and `flipIn`. Acceptance: `a Zoom stays a Zoom when another shape of its slide is written
 again`, `a save names no replaced preset that the user took off or left on an untouched slide` (`packages/pptx-artboard/tests/motion.test.ts`).

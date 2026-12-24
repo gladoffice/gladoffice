@@ -62,7 +62,7 @@ export async function pagesByCode(
       source.context.delete(ref)
   // Illustrator's own data is most of an .ai
   for (const page of pages) source.getPage(page).node.delete(name('PieceInfo'))
-  const doc = await PDFDocument.create()
+  const doc = await PDFDocument.create({ updateMetadata: false })
   const { context } = doc
   const contents = new Set<PDFObject | undefined>()
   for (const page of await doc.copyPages(source, [...pages])) {

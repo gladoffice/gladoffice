@@ -15,7 +15,7 @@ export async function testPdfium(): Promise<VectorPdfium> {
 /** a PDF whose 200 × 100 pages draw these content streams (F1 is Helvetica) */
 export async function testPdf(...streams: string[]): Promise<Uint8Array> {
   const lib = await import('pdf-lib')
-  const doc = await lib.PDFDocument.create()
+  const doc = await lib.PDFDocument.create({ updateMetadata: false })
   const font = await doc.embedFont(lib.StandardFonts.Helvetica)
   for (const ops of streams) {
     const page = doc.addPage([200, 100])

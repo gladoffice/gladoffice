@@ -350,7 +350,8 @@ export function moveInEdit(
   quad: Quad,
 ): Uint8Array | null {
   const p = layer.pixels
-  if (!reachesOut(layer, quad)) return transformPixels(p, mask, box, quad)
+  if (!reachesOut(layer, quad))
+    return transformPixels(p, mask, box, quad) ?? new Uint8Array(p.width * p.height)
   const r = transformWhole(
     p,
     new Uint8ClampedArray(p.data),
@@ -440,13 +441,15 @@ function transformWhole(
     liftedMask,
     undefined,
     nearest,
-  )!
+  )
+  // none without a selection
   const moved = new Uint8Array(width * height)
-  for (let y = 0; y < height; y++)
-    moved.set(
-      movedWide.subarray((y - whole.y) * w - whole.x, (y - whole.y) * w - whole.x + width),
-      y * width,
-    )
+  if (movedWide)
+    for (let y = 0; y < height; y++)
+      moved.set(
+        movedWide.subarray((y - whole.y) * w - whole.x, (y - whole.y) * w - whole.x + width),
+        y * width,
+      )
   return landed(whole, moved)
 }
 

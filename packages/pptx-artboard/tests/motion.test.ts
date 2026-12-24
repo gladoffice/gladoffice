@@ -785,12 +785,12 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     title.color = '#123456'
     const saved = await savePptxOnto(opened, base)
     expect(effects((await importPptx(saved.bytes)).doc)).toEqual(['fade', 'zoom', 'zoom-out'])
-    // the save says which presets it wrote as another effect; the next one has none left
+    // each save that writes the timing says which presets hold another effect
     const notice = (element: string) => ({ page: 0, kind: 'animation-effect', element })
     expect(saved.notice).toEqual([notice('zoom'), notice('zoom-out')])
     const next = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(opened) }
     title.color = '#654321'
-    expect((await savePptxOnto(opened, next)).notice).toEqual([])
+    expect((await savePptxOnto(opened, next)).notice).toEqual([notice('zoom'), notice('zoom-out')])
   })
 
   it('a save names no replaced preset that the user took off or left on an untouched slide', async () => {

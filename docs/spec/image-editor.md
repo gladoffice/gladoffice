@@ -2072,7 +2072,7 @@ right, bottom], "block" }` in picture pixels, and the picture is unchanged. `add
   (pdf-agent.md, OCR without the app). There the default language is English; a batch of
   recognizeText without `addLayers` and other reads writes nothing; and language data that
   cannot be had refuses the op as `unavailable` with what to do, so best-effort keeps the
-  other ops.
+  ops before it.
 
 Acceptance (`tests/agent-ocr.test.ts`, the recognizer faked): `returns the text of the whole
 picture and changes nothing`, `reads the selection box and adds a text layer a line at its

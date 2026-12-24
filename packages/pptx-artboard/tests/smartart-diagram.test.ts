@@ -347,7 +347,7 @@ describe('SmartArt data', () => {
     text.text = 'Parcels!'
     text.paragraphs = [{ runs: [{ text: 'Parcels!' }] }]
     const saved = await savePptxOnto(typed, base)
-    expect(saved.notice.map((n) => [n.page, n.kind])).toEqual([[0, 'smartart']])
+    expect(saved.notice.map((n) => [n.page, n.kind])).toEqual([[0, 'smartart-shapes']])
   })
 
   it('a turned diagram saves as shapes, in place and on a new slide, and the save says so', async () => {
@@ -359,8 +359,8 @@ describe('SmartArt data', () => {
     turned.pages.push(page)
     const saved = await savePptxOnto(turned, base)
     expect(saved.notice.map((n) => [n.page, n.kind])).toEqual([
-      [0, 'smartart'],
-      [turned.pages.length - 1, 'smartart'],
+      [0, 'smartart-shapes'],
+      [turned.pages.length - 1, 'smartart-shapes'],
     ])
     const slide = (await openPptx(saved.bytes)).archive.readText('ppt/slides/slide1.xml')!
     expect(slide).not.toContain('<p:graphicFrame')
@@ -388,7 +388,7 @@ describe('SmartArt data', () => {
     const inner = outer.children.find((el) => isDiagram(el))!
     inner.rotation = 30
     const saved = await savePptxOnto(turned, { bytes, source, snapshot: doc })
-    expect(saved.notice.map((n) => [n.page, n.kind])).toEqual([[0, 'smartart']])
+    expect(saved.notice.map((n) => [n.page, n.kind])).toEqual([[0, 'smartart-shapes']])
     const xml = (await openPptx(saved.bytes)).archive.readText('ppt/slides/slide1.xml')!
     expect(xml).not.toContain('<p:graphicFrame')
     expect(xml).toContain('Parcel')

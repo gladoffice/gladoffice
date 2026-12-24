@@ -183,7 +183,7 @@ A file's own SmartArt is never lost by opening and saving, whatever else is edit
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | Shown                                                                        | a group of the shapes in the drawing part PowerPoint stored; without one, laid out from its data (pptx-mapping.md) | the drawing part Word stored; without one, outlined frames with its texts (docs-word-fidelity.md, 1)              |
 | Saved untouched, or only moved                                               | the same graphic frame and the same parts, byte for byte (a move changes the frame's place)                        | the same paragraph and the same parts, byte for byte                                                              |
-| Text typed into the drawing                                                  | saved as its shapes, with the notice `smartart`                                                                    | not possible: the drawing is not editable                                                                         |
+| Text typed into the drawing                                                  | saved as its shapes, with the notice `smartart-shapes`                                                             | not possible: the drawing is not editable                                                                         |
 | Drawing changed otherwise (a colour, a size), or an edit undone after a save | written again as SmartArt: its outline, and its drawing as it is shown                                             | not possible: the drawing is not editable                                                                         |
 | Node op                                                                      | possible when its outline was read: laid out by us, saved as new SmartArt                                          | the same                                                                                                          |
 | Copied                                                                       | in the document: a group with the same outline, saved as SmartArt                                                  | in the document: a copy keeps it, edited or not (docs-native-clipboard.md); an edited copy saves parts of its own |
@@ -222,7 +222,7 @@ assistants go. It is one undo step, and nothing changes before it.
   outline as a new frame with five new parts, numbered past every diagram part of the file; a
   frame that goes takes its parts along, the drawing part its data part names included, unless
   another frame uses them (pptx-engine `resource-cleanup.ts`).
-- **Saved as shapes instead**, with the export note `smartart` (`exportLosses` lists the
+- **Saved as shapes instead**, with the export note `smartart-shapes` (`exportLosses` lists the
   slides in `smartArtAsShapes`, the CLI warns `smartart_as_shapes`): a diagram group that is
   rotated, holds a nested group, or whose own shapes carry a link, a link to a slide in their
   text or an animation, none of which a graphic frame can hold; and a file's diagram whose

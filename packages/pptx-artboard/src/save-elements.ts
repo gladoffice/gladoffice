@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Saving onto the original: comparing elements and patching changed ones in place (save.ts).
 import {
-  isDiagram,
   type ArtboardDocument,
   type CanvasElement,
   type GroupElement,
@@ -30,7 +29,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { linkTarget, writeElements, writeLinks } from './export'
 import type { ExportNotice, LoadImage, Written } from './export'
-import { lostOutlines } from './export-smartart'
+import { holdsDiagram, lostOutlines } from './export-smartart'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
@@ -658,7 +657,7 @@ export async function patchGroup(
       if (pieces.length) previous = pieces
       continue
     }
-    splice(pieces, done.xml, previous, isDiagram(c))
+    splice(pieces, done.xml, previous, holdsDiagram(c))
     ids[c.id] = done.spids
     keepNested(c, false)
     previous = done.spids

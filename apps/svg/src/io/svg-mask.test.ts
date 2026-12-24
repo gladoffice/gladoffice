@@ -107,6 +107,14 @@ describe('opacity masks', () => {
     expect(exportStaticSvg(project)).toMatch(/<mask id="mask-1" mask-type="alpha" /)
   })
 
+  it('a mask on an empty group stays verbatim and draws nothing', () => {
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><mask id="k"><circle r="5" fill="#fff"/></mask></defs><g id="g" mask="url(#k)"/></svg>',
+    )
+    expect(project.nodes.g).toMatchObject({ children: [], attrs: { mask: 'url(#k)' } })
+    expect(project.preserved?.defs).toContain('id="k"')
+  })
+
   it('a mask whose content does not import stays in the definitions', () => {
     const { project } = importSvg(
       '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><mask id="k"><script/></mask></defs><g id="g" mask="url(#k)"><rect width="100" height="100"/></g></svg>',

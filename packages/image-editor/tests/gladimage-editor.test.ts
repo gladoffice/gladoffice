@@ -123,7 +123,7 @@ describe('.gladimage in the editor', () => {
     const outside = { x: -1, y: 0, pixels: { ...solid([1, 2, 3, 255]), width: 1, height: 12 } }
     const layer = { id: 1, ...layers[0]!, outside }
     const doc = { layers: [layer], width: 4, height: 3, active: 0, paper: 'smooth' }
-    const bytes = await recoveryBytes(doc as never, 'image/jpeg', undefined, undefined)
+    const bytes = await recoveryBytes(doc as never, 'image/png', undefined, undefined)
     const back = await decode(new Blob([bytes.slice()]), { bytes })
     expect(back.layers![0]!.outside).toMatchObject({ x: -1, y: 0 })
   })

@@ -267,6 +267,8 @@ export function* mapImportedMasks(
     const mask = id ? masks.get(id) : undefined
     // a clipping group's top layer is its shape, so its mask stays an attribute
     if (node.type !== 'group' || node.clip || !id || !mask) continue
+    // an empty group's mask would be its only layer, which is drawn (`maskLayerOf`)
+    if (node.children.length === 0) continue
     if (referenceCount(root, id) !== 1) continue
     const content = mask.ownerDocument.createElementNS(mask.namespaceURI, 'g')
     for (const child of Array.from(mask.children)) content.append(child.cloneNode(true))

@@ -95,6 +95,10 @@ function drawingShape(
     .replace(/^<dsp:sp\b/, () => `<dsp:sp modelId="${modelId}"`)
 }
 
+/** whether `el` is or holds a diagram: written as a frame, or named by `lostOutlines` */
+export const holdsDiagram = (el: CanvasElement): boolean =>
+  el.type === 'group' && (!!el.diagram || el.children.some(holdsDiagram))
+
 /** an export note for each diagram among `elements` that was written as its shapes */
 export function lostOutlines(
   page: number,

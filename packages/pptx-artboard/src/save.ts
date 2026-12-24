@@ -4,7 +4,6 @@
 // rewritten, through the same writers as the export.
 import {
   effectsOf,
-  isDiagram,
   pageContext,
   sectionRanges,
   type ArtboardDocument,
@@ -55,7 +54,7 @@ import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
 import { writeShowAnimation, writeShowLoop } from './show-props'
 import { emu } from './units'
-import { lostOutlines } from './export-smartart'
+import { holdsDiagram, lostOutlines } from './export-smartart'
 import {
   deletedLayouts,
   knownParts,
@@ -415,7 +414,11 @@ export async function savePptxOnto(
           notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
         if (written.length && own.some((e) => hasEquation(e.anchor.originalXml)))
           notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
-        if (written.length && !isDiagram(el) && own.some((e) => hasSmartArt(e.anchor.originalXml)))
+        if (
+          written.length &&
+          !holdsDiagram(el) &&
+          own.some((e) => hasSmartArt(e.anchor.originalXml))
+        )
           notice.push({ page: index, kind: 'smartart', element: el.name ?? el.id })
         remove(mapped)
       }

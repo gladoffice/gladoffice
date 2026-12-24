@@ -89,7 +89,7 @@ describe('SmartArt', () => {
     people.paragraphs![1]!.runs = [{ ...people.paragraphs![1]!.runs[0]!, text: '130 drivers' }]
     people.text = 'People\n130 drivers\nTraining from 1 Nov'
     const saved = await savePptxOnto(opened.doc, { bytes, source: opened.source, snapshot })
-    expect(exportLosses(saved.notice).lost).toEqual([{ slide: 2, kind: 'smartart' }])
+    expect(exportLosses(saved.notice)).toMatchObject({ lost: [], smartArtAsShapes: [2] })
     const xml = strFromU8(unzipSync(saved.bytes)['ppt/slides/slide2.xml']!)
     expect(xml).toContain('<a:t>130 drivers</a:t>')
     expect(xml).not.toMatch(/<a:t>•/)
