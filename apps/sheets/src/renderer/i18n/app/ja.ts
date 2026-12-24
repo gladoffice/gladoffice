@@ -200,8 +200,7 @@ export const ja = {
   appWorkbookNotReady: 'ブックの準備ができていません。',
   appOpenWorkbookFirst: '先にブックを開いてください。',
   appOpenXlsxFirst: '先にXLSXファイルを開いてください。',
-  appPivotCreated:
-    'ピボットテーブルを作成しました。対象セルは{cell}です。編集や更新、スライサーやタイムラインの追加を行うには、ブックを保存してから開き直してください。',
+  appPivotCreated: 'ピボットテーブルを作成しました。対象セルは{cell}です。',
   appPivotCreateFailed: 'ピボットテーブルを作成できませんでした。',
   appPutCursorInPivot: '先に編集するピボットテーブルの出力範囲内にカーソルを置いてください。',
   appPivotNoCacheDef: 'このピボットテーブルにはキャッシュ定義がないため編集できません。',

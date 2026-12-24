@@ -181,8 +181,7 @@ export const zh = {
   appWorkbookNotReady: '工作簿未就绪。',
   appOpenWorkbookFirst: '请先打开工作簿。',
   appOpenXlsxFirst: '请先打开XLSX文件。',
-  appPivotCreated:
-    '已在{cell}创建数据透视表。要编辑或刷新它，或添加切片器和日程表，请保存工作簿后重新打开。',
+  appPivotCreated: '已在{cell}创建数据透视表。',
   appPivotCreateFailed: '创建数据透视表失败。',
   appPutCursorInPivot: '请先把光标放在要编辑的透视表输出区内。',
   appPivotNoCacheDef: '该透视表缺少缓存定义，无法编辑。',

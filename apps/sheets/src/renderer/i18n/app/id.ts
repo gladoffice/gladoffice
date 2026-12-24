@@ -195,8 +195,7 @@ export const id = {
   appWorkbookNotReady: 'Buku kerja belum siap.',
   appOpenWorkbookFirst: 'Buka buku kerja dahulu.',
   appOpenXlsxFirst: 'Buka file XLSX dahulu.',
-  appPivotCreated:
-    'PivotTable dibuat di {cell}. Untuk mengedit atau menyegarkannya, atau menambahkan pemotong dan garis waktu, simpan buku kerja lalu buka kembali.',
+  appPivotCreated: 'PivotTable dibuat di {cell}.',
   appPivotCreateFailed: 'Gagal membuat PivotTable.',
   appPutCursorInPivot: 'Letakkan kursor di dalam area keluaran PivotTable yang ingin diedit.',
   appPivotNoCacheDef: 'PivotTable ini tidak memiliki definisi cache dan tidak dapat diedit.',

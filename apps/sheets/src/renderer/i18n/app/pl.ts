@@ -198,8 +198,7 @@ export const pl = {
   appWorkbookNotReady: 'Skoroszyt nie jest gotowy.',
   appOpenWorkbookFirst: 'Najpierw otwórz skoroszyt.',
   appOpenXlsxFirst: 'Najpierw otwórz plik XLSX.',
-  appPivotCreated:
-    'Utworzono tabelę przestawną w {cell}. Aby ją edytować lub odświeżyć albo dodać fragmentatory i osie czasu, zapisz skoroszyt i otwórz go ponownie.',
+  appPivotCreated: 'Utworzono tabelę przestawną w {cell}.',
   appPivotCreateFailed: 'Nie udało się utworzyć tabeli przestawnej.',
   appPutCursorInPivot:
     'Umieść kursor w obszarze wyników tabeli przestawnej, którą chcesz edytować.',

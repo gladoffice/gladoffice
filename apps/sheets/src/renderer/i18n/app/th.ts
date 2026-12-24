@@ -187,8 +187,7 @@ export const th = {
   appWorkbookNotReady: 'สมุดงานยังไม่พร้อม',
   appOpenWorkbookFirst: 'เปิดสมุดงานก่อน',
   appOpenXlsxFirst: 'เปิดไฟล์ XLSX ก่อน',
-  appPivotCreated:
-    'สร้าง PivotTable แล้วที่ {cell} หากต้องการแก้ไขหรือรีเฟรช หรือเพิ่มตัวแบ่งส่วนข้อมูลและไทม์ไลน์ ให้บันทึกสมุดงานแล้วเปิดอีกครั้ง',
+  appPivotCreated: 'สร้าง PivotTable แล้วที่ {cell}',
   appPivotCreateFailed: 'สร้าง PivotTable ไม่สำเร็จ',
   appPutCursorInPivot: 'วางเคอร์เซอร์ในพื้นที่แสดงผลของ PivotTable ที่ต้องการแก้ไขก่อน',
   appPivotNoCacheDef: 'PivotTable นี้ไม่มีคำจำกัดความแคช จึงแก้ไขไม่ได้',

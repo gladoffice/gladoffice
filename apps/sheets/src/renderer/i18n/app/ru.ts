@@ -197,8 +197,7 @@ export const ru = {
   appWorkbookNotReady: 'Книга не готова.',
   appOpenWorkbookFirst: 'Сначала откройте книгу.',
   appOpenXlsxFirst: 'Сначала откройте файл XLSX.',
-  appPivotCreated:
-    'Сводная таблица создана в {cell}. Чтобы изменить или обновить её либо добавить срезы и временные шкалы, сохраните книгу и откройте её снова.',
+  appPivotCreated: 'Сводная таблица создана в {cell}.',
   appPivotCreateFailed: 'Не удалось создать сводную таблицу.',
   appPutCursorInPivot:
     'Поместите курсор в область вывода сводной таблицы, которую хотите изменить.',

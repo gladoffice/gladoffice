@@ -207,8 +207,7 @@ export const fr = {
   appWorkbookNotReady: "Le classeur n'est pas prêt.",
   appOpenWorkbookFirst: "Ouvrez d'abord un classeur.",
   appOpenXlsxFirst: "Ouvrez d'abord un fichier XLSX.",
-  appPivotCreated:
-    'Tableau croisé dynamique créé en {cell}. Pour le modifier ou l’actualiser, ou pour ajouter des segments et des chronologies, enregistrez le classeur et rouvrez-le.',
+  appPivotCreated: 'Tableau croisé dynamique créé en {cell}.',
   appPivotCreateFailed: 'Échec de la création du tableau croisé dynamique.',
   appPutCursorInPivot:
     'Placez le curseur dans la zone de sortie du tableau croisé dynamique à modifier.',

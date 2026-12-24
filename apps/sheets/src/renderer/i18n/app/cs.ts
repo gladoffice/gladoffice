@@ -192,8 +192,7 @@ export const cs = {
   appWorkbookNotReady: 'Sešit není připraven.',
   appOpenWorkbookFirst: 'Nejprve otevřete sešit.',
   appOpenXlsxFirst: 'Nejprve otevřete soubor XLSX.',
-  appPivotCreated:
-    'Kontingenční tabulka vytvořena v {cell}. Chcete-li ji upravit nebo aktualizovat nebo přidat průřezy a časové osy, uložte sešit a znovu ho otevřete.',
+  appPivotCreated: 'Kontingenční tabulka vytvořena v {cell}.',
   appPivotCreateFailed: 'Kontingenční tabulku se nepodařilo vytvořit.',
   appPutCursorInPivot: 'Umístěte kurzor do výstupu kontingenční tabulky, kterou chcete upravit.',
   appPivotNoCacheDef: 'Tato kontingenční tabulka nemá definici mezipaměti a nelze ji upravit.',

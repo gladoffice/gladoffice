@@ -202,8 +202,7 @@ export const pt = {
   appWorkbookNotReady: 'A pasta de trabalho não está pronta.',
   appOpenWorkbookFirst: 'Abra uma pasta de trabalho primeiro.',
   appOpenXlsxFirst: 'Abra um arquivo XLSX primeiro.',
-  appPivotCreated:
-    'Tabela Dinâmica criada em {cell}. Para editá-la ou atualizá-la, ou para adicionar segmentações de dados e linhas do tempo, salve a pasta de trabalho e abra-a novamente.',
+  appPivotCreated: 'Tabela Dinâmica criada em {cell}.',
   appPivotCreateFailed: 'Falha ao criar a Tabela Dinâmica.',
   appPutCursorInPivot: 'Posicione o cursor dentro da saída da Tabela Dinâmica que deseja editar.',
   appPivotNoCacheDef: 'Esta Tabela Dinâmica não tem definição de cache e não pode ser editada.',

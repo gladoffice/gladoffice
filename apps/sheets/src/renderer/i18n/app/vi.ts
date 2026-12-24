@@ -194,8 +194,7 @@ export const vi = {
   appWorkbookNotReady: 'Sổ làm việc chưa sẵn sàng.',
   appOpenWorkbookFirst: 'Trước tiên hãy mở một sổ làm việc.',
   appOpenXlsxFirst: 'Trước tiên hãy mở một tệp XLSX.',
-  appPivotCreated:
-    'Đã tạo PivotTable tại {cell}. Để chỉnh sửa hoặc làm mới, hoặc để thêm bộ cắt dữ liệu và dòng thời gian, hãy lưu sổ làm việc rồi mở lại.',
+  appPivotCreated: 'Đã tạo PivotTable tại {cell}.',
   appPivotCreateFailed: 'Tạo PivotTable thất bại.',
   appPutCursorInPivot: 'Đặt con trỏ vào bên trong đầu ra của PivotTable mà bạn muốn chỉnh sửa.',
   appPivotNoCacheDef: 'PivotTable này không có định nghĩa bộ nhớ đệm và không thể chỉnh sửa.',

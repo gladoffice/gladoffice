@@ -203,8 +203,7 @@ export const de = {
   appWorkbookNotReady: 'Die Arbeitsmappe ist nicht bereit.',
   appOpenWorkbookFirst: 'Öffnen Sie zuerst eine Arbeitsmappe.',
   appOpenXlsxFirst: 'Öffnen Sie zuerst eine XLSX-Datei.',
-  appPivotCreated:
-    'PivotTable in {cell} erstellt. Um sie zu bearbeiten oder zu aktualisieren oder Datenschnitte und Zeitachsen hinzuzufügen, speichern Sie die Arbeitsmappe und öffnen Sie sie erneut.',
+  appPivotCreated: 'PivotTable in {cell} erstellt.',
   appPivotCreateFailed: 'PivotTable konnte nicht erstellt werden.',
   appPutCursorInPivot:
     'Setzen Sie den Cursor in den Ausgabebereich der zu bearbeitenden PivotTable.',

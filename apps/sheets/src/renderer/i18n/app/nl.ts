@@ -202,8 +202,7 @@ export const nl = {
   appWorkbookNotReady: 'De werkmap is niet gereed.',
   appOpenWorkbookFirst: 'Open eerst een werkmap.',
   appOpenXlsxFirst: 'Open eerst een XLSX-bestand.',
-  appPivotCreated:
-    'Draaitabel gemaakt op {cell}. Sla de werkmap op en open deze opnieuw om de draaitabel te bewerken of te vernieuwen, of om slicers en tijdlijnen toe te voegen.',
+  appPivotCreated: 'Draaitabel gemaakt op {cell}.',
   appPivotCreateFailed: 'Kan de draaitabel niet maken.',
   appPutCursorInPivot: 'Plaats de cursor in de uitvoer van de draaitabel die u wilt bewerken.',
   appPivotNoCacheDef: 'Deze draaitabel heeft geen cachedefinitie en kan niet worden bewerkt.',

@@ -193,8 +193,7 @@ export const hi = {
   appWorkbookNotReady: 'कार्यपुस्तिका तैयार नहीं है।',
   appOpenWorkbookFirst: 'पहले एक कार्यपुस्तिका खोलें।',
   appOpenXlsxFirst: 'पहले एक XLSX फ़ाइल खोलें।',
-  appPivotCreated:
-    'पिवट टेबल {cell} पर बनाई गई। उसे संपादित या रीफ़्रेश करने, या स्लाइसर और समयरेखा जोड़ने के लिए कार्यपुस्तिका सहेजें और उसे फिर से खोलें।',
+  appPivotCreated: 'पिवट टेबल {cell} पर बनाई गई।',
   appPivotCreateFailed: 'पिवट टेबल बनाने में विफल।',
   appPutCursorInPivot:
     'जिस पिवट टेबल को आप संपादित करना चाहते हैं, उसके आउटपुट के भीतर कर्सर रखें।',

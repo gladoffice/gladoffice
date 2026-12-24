@@ -201,8 +201,7 @@ export const it = {
   appWorkbookNotReady: 'La cartella di lavoro non è pronta.',
   appOpenWorkbookFirst: 'Apri prima una cartella di lavoro.',
   appOpenXlsxFirst: 'Apri prima un file XLSX.',
-  appPivotCreated:
-    'Tabella pivot creata in {cell}. Per modificarla o aggiornarla, o per aggiungere filtri dati e sequenze temporali, salva la cartella di lavoro e riaprila.',
+  appPivotCreated: 'Tabella pivot creata in {cell}.',
   appPivotCreateFailed: 'Creazione della tabella pivot non riuscita.',
   appPutCursorInPivot: "Posiziona il cursore nell'output della tabella pivot da modificare.",
   appPivotNoCacheDef:

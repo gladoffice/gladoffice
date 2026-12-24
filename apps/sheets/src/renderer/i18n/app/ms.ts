@@ -195,8 +195,7 @@ export const ms = {
   appWorkbookNotReady: 'Buku kerja belum sedia.',
   appOpenWorkbookFirst: 'Buka buku kerja dahulu.',
   appOpenXlsxFirst: 'Buka fail XLSX dahulu.',
-  appPivotCreated:
-    'Jadual Pangsi dicipta di {cell}. Untuk mengedit atau menyegarkannya semula, atau menambah penghiris dan garis masa, simpan buku kerja dan buka semula.',
+  appPivotCreated: 'Jadual Pangsi dicipta di {cell}.',
   appPivotCreateFailed: 'Gagal mencipta Jadual Pangsi.',
   appPutCursorInPivot: 'Letakkan kursor dalam output Jadual Pangsi yang ingin anda edit.',
   appPivotNoCacheDef: 'Jadual Pangsi ini tiada takrifan cache dan tidak boleh diedit.',

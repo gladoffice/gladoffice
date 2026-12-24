@@ -194,8 +194,7 @@ export const ko = {
   appWorkbookNotReady: '통합 문서가 준비되지 않았습니다.',
   appOpenWorkbookFirst: '먼저 통합 문서를 여십시오.',
   appOpenXlsxFirst: '먼저 XLSX 파일을 여십시오.',
-  appPivotCreated:
-    '피벗 테이블을 만들었습니다. 대상 셀은 {cell}입니다. 편집하거나 새로 고치거나 슬라이서와 시간 표시 막대를 추가하려면 통합 문서를 저장한 후 다시 여세요.',
+  appPivotCreated: '피벗 테이블을 만들었습니다. 대상 셀은 {cell}입니다.',
   appPivotCreateFailed: '피벗 테이블을 만들지 못했습니다.',
   appPutCursorInPivot: '먼저 편집할 피벗 테이블 출력 영역 안에 커서를 두십시오.',
   appPivotNoCacheDef: '이 피벗 테이블에는 캐시 정의가 없어 편집할 수 없습니다.',

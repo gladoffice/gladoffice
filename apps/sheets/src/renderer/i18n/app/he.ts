@@ -183,8 +183,7 @@ export const he = {
   appWorkbookNotReady: 'חוברת העבודה אינה מוכנה.',
   appOpenWorkbookFirst: 'פתח תחילה חוברת עבודה.',
   appOpenXlsxFirst: 'פתח תחילה קובץ XLSX.',
-  appPivotCreated:
-    'טבלת ציר נוצרה ב-{cell}. כדי לערוך או לרענן אותה, או להוסיף כלי פריסה וציר זמן, יש לשמור את חוברת העבודה ולפתוח אותה שוב.',
+  appPivotCreated: 'טבלת ציר נוצרה ב-{cell}.',
   appPivotCreateFailed: 'יצירת טבלת הציר נכשלה.',
   appPutCursorInPivot: 'מקם את הסמן בתוך הפלט של טבלת הציר שברצונך לערוך.',
   appPivotNoCacheDef: 'לטבלת ציר זו אין הגדרת מטמון ולא ניתן לערוך אותה.',

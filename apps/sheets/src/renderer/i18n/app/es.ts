@@ -202,8 +202,7 @@ export const es = {
   appWorkbookNotReady: 'El libro no está listo.',
   appOpenWorkbookFirst: 'Abre primero un libro.',
   appOpenXlsxFirst: 'Abre primero un archivo XLSX.',
-  appPivotCreated:
-    'Tabla dinámica creada en {cell}. Para editarla o actualizarla, o para añadir segmentaciones de datos y escalas de tiempo, guarda el libro y vuelve a abrirlo.',
+  appPivotCreated: 'Tabla dinámica creada en {cell}.',
   appPivotCreateFailed: 'No se pudo crear la tabla dinámica.',
   appPutCursorInPivot:
     'Coloca el cursor dentro de la salida de la tabla dinámica que quieres editar.',

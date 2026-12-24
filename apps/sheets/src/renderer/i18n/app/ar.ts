@@ -188,8 +188,7 @@ export const ar = {
   appWorkbookNotReady: 'المصنف غير جاهز.',
   appOpenWorkbookFirst: 'افتح مصنفًا أولاً.',
   appOpenXlsxFirst: 'افتح ملف XLSX أولاً.',
-  appPivotCreated:
-    'تم إنشاء الجدول المحوري في {cell}. لتحريره أو تحديثه أو لإضافة مقسمات طريقة العرض والمخططات الزمنية، احفظ المصنف ثم افتحه مرة أخرى.',
+  appPivotCreated: 'تم إنشاء الجدول المحوري في {cell}.',
   appPivotCreateFailed: 'فشل إنشاء الجدول المحوري.',
   appPutCursorInPivot: 'ضع المؤشر داخل ناحية إخراج الجدول المحوري الذي تريد تحريره.',
   appPivotNoCacheDef: 'يفتقر هذا الجدول المحوري إلى تعريف ذاكرة تخزين مؤقت ولا يمكن تحريره.',
