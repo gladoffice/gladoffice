@@ -186,15 +186,82 @@ describe('an imported SVG keeps no frame, script or remote load', () => {
         expect(serializeSvgFile(readSvgFile(saved, 'font.svg').project)).toBe(saved)
         expect(keys(drawing(css))).toEqual(['io.svg.cssUnsupported'])
       }
-    // no font outside @font-face, no other data in it; what goes is no script
+    // no other data, nothing linked; what goes is no script
     for (const css of [
-      '@media print{.a{background:url(data:font/woff2;base64,AAAA)}}',
       face('url(data:text/html;base64,AAAA)'),
       face('url(https://x.example/f.woff2)'),
     ]) {
       expect(sanitizeCss(css).stripped).toBe(true)
       expect(keys(drawing(css))).toEqual(['io.svg.cssStripped', 'io.svg.cssUnsupported'])
     }
+  })
+
+  it.each([
+    ['an @font-face in the address', 'background:url("https://x.example/@font-face{}x.png")'],
+    ['the same unquoted', 'background:url(https://x.example/@font-face{}x.png)'],
+    ['no end', 'background:url(https://x.example/a.png'],
+    ['a quote without an end', 'background:url("https://x.example/a.png'],
+    ['a comment in front', 'background:url(/**/https://x.example/a.png)'],
+    ['a comment in src()', 'background:src(/**/"https://x.example/a.png")'],
+    ['src()', 'background:src("https://x.example/a.png")'],
+    ['an address without a protocol', 'background:url(//x.example/a.png)'],
+    ['capitals', 'background:URL(HTTPS://x.example/a.png)'],
+    ['an escaped name', 'background:\\75rl(https://x.example/a.png)'],
+    ['an escape ended by a carriage return', 'background:\\75\r\nrl(https://x.example/a.png)'],
+    ['an escaped letter that is no hex digit', 'background:u\\rl(https://x.example/a.png)'],
+    ['an escaped address', 'background:url("\\68ttps://x.example/a.png")'],
+    ['an escaped quote', 'background:url(\\"#/../x.example/a.png)'],
+    [
+      'a safe opening in a string before it',
+      'content:\'url(data:image/png,\';background:url("https://x.example/a.png")',
+    ],
+    ['image-set()', 'background:image-set("https://x.example/a.png" 1x)'],
+    [
+      'image-set() of nested brackets',
+      'background:-webkit-image-set("https://x.example/a(b(c)).png" 1x)',
+    ],
+    ['image-set() without an end', 'background:image-set("https://x.example/a.png" 1x'],
+    ['an escaped image-set()', 'background:image\\2dset("https://x.example/a.png" 1x)'],
+  ])('no outside address stays unsaid in CSS: %s', (_, declaration) => {
+    const text = declaration
+      .replaceAll('&', '&amp;')
+      .replaceAll('\r', '&#13;')
+      .replaceAll('\n', '&#10;')
+    for (const drawing of [
+      `<svg ${SVG}><style>.a&gt;.b{${text}}</style><rect width="1" height="1"/></svg>`,
+      `<svg ${SVG}><foreignObject width="9" height="9"><p ${XHTML} style="${text.replaceAll('"', '&quot;')}">ok</p></foreignObject></svg>`,
+      `<svg ${SVG}><rect width="1" height="1" mask="${text.slice(text.indexOf('background:') + 11).replaceAll('"', '&quot;')}"/></svg>`,
+    ]) {
+      const opened = readSvgFile(drawing, 'a.svg')
+      expect(JSON.stringify(opened.warnings)).toMatch(/io\.svg\.(cssStripped|scriptStripped)/)
+      expect(serializeSvgFile(opened.project)).not.toContain('x.example')
+    }
+  })
+
+  it('what goes from CSS makes no new @import or address, and no string hides one', () => {
+    for (const css of [
+      '@import "https://x.example/a.css";.a{fill:red}',
+      '@import/**/"https://x.example/a.css"',
+      '@\\69mport "https://x.example/a.css";',
+      '@im@import x;port "https://x.example/a.css";',
+      '.a{fill:ur@import x;l(https://x.example/a.png)}',
+      '.a{fill:ur}behavior:x;l(https://x.example/a.png)',
+      '.a{content:"/*";fill:url(https://x.example/a.png);quotes:"*/"}',
+    ]) {
+      const { css: out, stripped } = sanitizeCss(css)
+      expect(stripped, css).toBe(true)
+      expect(out, css).not.toMatch(/@import|url\(/i)
+    }
+  })
+
+  it('CSS that loads nothing from outside is untouched, escapes and embedded SVG included', () => {
+    for (const css of [
+      '.md\\:w-1\\/2{content:"\\201c (";fill:url( "#g" )}',
+      `.a{background:url("data:image/svg+xml,%3Csvg fill='url(%23a)'/%3E")}`,
+      '.a{background:url(data:font/woff2;base64,AAAA)}',
+      '/* https://x.example/licence */.a{fill:red}',
+    ])
+      expect(sanitizeCss(css)).toEqual({ css, stripped: false })
   })
 
   it('markup from a project file and the markup editor get the same allowlist', () => {

@@ -362,10 +362,12 @@ frame onto the page`). Dropping them is no stripping: no notice;
     attribute, or one whose `values`/`to`/`from`/`by` hold `javascript:` or a remote
     `url(…)`;
   - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
-    every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
-    picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
-    read first. An `@font-face` keeps an embedded font too (`data:font/…`,
-    `data:application/font-…`, `data:application/x-font-…`), as Excalidraw and the Optimized export
+    every other rule stay; `@import`, `url(…)` and `src(…)` to anything but a fragment or an
+    embedded picture or font, `image-set()`, `expression()`, `behavior` and `-moz-binding` go. Every
+    `url(` and `src(` is judged by what follows it, wherever it stands and whether it closes; escaped
+    letters are read first, and an address with any other escape at its start goes (`no outside
+address stays unsaid in CSS`). An embedded font is `data:font/…`, `data:application/font-…` or
+    `data:application/x-font-…`, as Excalidraw and the Optimized export
     with Embed fonts write it (`an embedded font keeps its bytes through an edit and a Save`,
     `io/svg-import-safety.test.ts`; `svg apply keeps the bytes of an embedded font`, the CLI's
     `svg.test.ts`). What goes from the kept stylesheet has its own notice, "Parts of the stylesheet
