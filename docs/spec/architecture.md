@@ -2470,8 +2470,9 @@ commit}}` (`files`: how many it holds; `commit`: the commit of `gladoffice/asset
       `GLADOFFICE_ASSETS_CLONE`) in place of the links; a fetch then leaves the group alone.
       `bun run assets:save templates` mirrors the sources back into the clone, deletions
       too; it refuses when that would undo a change of the clone (uncommitted, or committed
-      since the edit began), unless `--replace`. After the commit there, `bun run assets:pack
---snapshot templates` refuses unless the clone is clean and equal, rebuilds the index,
+      since the edit began), or when the clone holds the group and the checkout has no record
+      of the commit its edit began from, unless `--replace`. After the commit there, `bun run
+assets:pack --snapshot templates` refuses unless the clone is clean and equal, rebuilds the index,
       compares the picture names with those of the pack pinned before (Pictures site), writes
       the pack, pins it and replaces the copies with links. `music` is the same; until its first
       `save` the clone holds no file of it, and `edit` copies from the store.
