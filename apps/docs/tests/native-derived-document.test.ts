@@ -481,7 +481,7 @@ it.each([
       id: name,
       name: 'Notes.docx',
       mimeType: DOCX_MIME,
-      saveAsFirst: true,
+      asNew: true,
     })
     const open1 = shape(editor)
     expect(open1[0]![1]).toBe('center')
@@ -566,4 +566,13 @@ it('a page colour given to a Markdown document is in its recovery copy', async (
   const copy = await view.handle.save({ background: true })
   expect(copy.name).toBe('Notes.docx')
   expect(await documentXml(copy)).toContain('FFEEDD')
+})
+
+it('formatting a Save as Markdown dropped is in the next recovery copy', async () => {
+  const view = await open({ file: textFile('Notes.md', 'Words.\n') })
+  const { editor } = await ready(view)
+  center(editor)
+  view.handle.saved!(await view.handle.save())
+  append(editor, ' Typed.')
+  expect((await view.handle.save({ background: true })).name).toBe('Notes.docx')
 })

@@ -49,6 +49,8 @@ interface OpenState {
   file: OfficeFile
   source: MarkdownSource
   baseline: string
+  /** the document as read from the file; `baseline` is the last saved one, losses and all */
+  opened: string
   diagnostics: MarkdownDiagnostic[]
   revision: number
   /** the kinds of formatting the file's format is known to hold (`holdsDocument`) */
@@ -83,18 +85,16 @@ const valueOf = (value: unknown) =>
     BOOKKEEPING.has(key) || UNSET.has(part) ? undefined : part,
   )
 /** the kinds of node and formatting in a block, each with where it stands */
-function kindsOf(node: JSONContent, parent = ''): string[] {
+function kindsOf(node: JSONContent, parent = '', kinds: string[] = []): string[] {
   const place = `${parent}>${node.type}`
-  const formats = [{ type: '', attrs: node.attrs }, ...(node.marks ?? [])]
-  return [
-    ...formats.flatMap(({ type, attrs }) => [
-      `${place} ${type}`,
-      ...Object.entries(attrs ?? {}).map(
-        ([key, value]) => `${place} ${type} ${valueOf({ [key]: value })}`,
-      ),
-    ]),
-    ...(node.content ?? []).flatMap((child) => kindsOf(child, node.type)),
-  ]
+  for (const { type, attrs } of [{ type: '', attrs: node.attrs }, ...(node.marks ?? [])]) {
+    kinds.push(`${place} ${type}`)
+    for (const [key, value] of Object.entries(attrs ?? {}))
+      if (!BOOKKEEPING.has(key) && !UNSET.has(value))
+        kinds.push(`${place} ${type} ${key} ${typeof value === 'object' ? valueOf(value) : value}`)
+  }
+  for (const child of node.content ?? []) kindsOf(child, node.type, kinds)
+  return kinds
 }
 /** the blocks with a kind of formatting not in `held`, one for each; a list item with its list */
 function unproven(
@@ -167,10 +167,12 @@ export function createMarkdownSession(
             { code: 'missing-metadata', severity: 'error', path: 'doc' },
           ])
         }
+        const opened = JSON.stringify(document)
         state = {
           file: original,
           source: clone(imported.source),
-          baseline: JSON.stringify(document),
+          baseline: opened,
+          opened,
           diagnostics: clone(imported.diagnostics),
           revision: 0,
         }
@@ -237,25 +239,23 @@ export function createMarkdownSession(
     },
 
     /**
-     * Whether the captured file holds the document that was open: a text format drops formatting
-     * it has no form for, and not every loss has a diagnostic. What the opened file had is held;
-     * a block with another kind of formatting is written and read back, once for each kind, as
-     * reading a whole long file takes seconds. `asOpen`: what was read as the editor holds it,
-     * its schema's defaults filled in.
+     * Whether the file's format holds the open document: a text format drops formatting it has no
+     * form for, and not every loss has a diagnostic. What the opened file had is held; a block
+     * with another kind of formatting is written and read back, once for each kind, as reading a
+     * whole long file takes seconds. `asOpen`: what was read as the editor holds it, its schema's
+     * defaults filled in.
      */
-    async holdsDocument(
-      receipt: MarkdownSaveReceipt,
-      asOpen: (read: JSONContent) => JSONContent,
-    ): Promise<boolean> {
-      const capture = receipts.get(receipt)
-      if (!capture) return false
-      const { owner } = capture
-      const blocksOf = (json: string) => (JSON.parse(json) as JSONContent).content ?? []
-      owner.held ??= new Set(blocksOf(owner.baseline).flatMap((block) => kindsOf(block)))
-      const { blocks, kinds } = unproven(blocksOf(capture.document), owner.held)
+    async holdsDocument(asOpen: (read: JSONContent) => JSONContent): Promise<boolean> {
+      const owner = state
+      const open = owner && currentDocument(owner)
+      // a session with no document, or an unedited one, has nothing to lose: `serialize` answers
+      if (!open || JSON.stringify(open) === owner.baseline) return true
+      owner.held ??= new Set(
+        (JSON.parse(owner.opened) as JSONContent).content?.flatMap((block) => kindsOf(block)),
+      )
+      const { blocks, kinds } = unproven(open.content ?? [], owner.held)
       if (!blocks.length) return true
-      const document = { ...(JSON.parse(capture.document) as JSONContent), content: blocks }
-      const written = await adapter.exportFile(document, clone(owner.source))
+      const written = await adapter.exportFile({ ...open, content: blocks }, clone(owner.source))
       const read = written.ok && (await adapter.importFile(written.bytes))
       if (!read || !read.ok) return false
       // a name or a border the reader adds is no loss

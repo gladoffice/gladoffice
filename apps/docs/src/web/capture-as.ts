@@ -43,24 +43,29 @@ export interface CaptureAsMount {
 type MarkdownSession = ReturnType<typeof createMarkdownSession>
 
 /**
- * The recovery copy of a text file whose format does not hold the document that is open
- * (docs/spec/quality.md, Recovery copies): a Word document; none when `capture` holds it.
+ * The recovery copy of a text file (docs/spec/quality.md, Recovery copies): a Word document where
+ * the file's format does not hold the document that is open, which is asked first, so that a long
+ * one is not written twice.
  */
-export async function wordRecoveryCopy(
+export async function textRecoveryCopy(
   mount: CaptureAsMount,
   markdown: MarkdownSession,
-  capture: Awaited<ReturnType<MarkdownSession['serialize']>>,
   onSnapshot?: () => void,
 ): Promise<OfficeFile | undefined> {
   const controller = mount.controller()
-  if (!controller || (!capture.ok && capture.reason !== 'diagnostics')) return undefined
+  if (!controller) return undefined
   const { schema } = controller.editor
   if (
-    capture.ok &&
     !settingsEdited(controller.fileCtxRef.current) &&
-    (await markdown.holdsDocument(capture.receipt, (read) => schema.nodeFromJSON(read).toJSON()))
-  )
-    return undefined
+    (await markdown.holdsDocument((read) => schema.nodeFromJSON(read).toJSON()))
+  ) {
+    const capture = await markdown.serialize()
+    if (capture.ok) {
+      mount.reportFormat(capture.diagnostics)
+      return capture.file
+    }
+    if (capture.reason !== 'diagnostics') return undefined
+  }
   const { bytes } = await controller.serializeDocument({ recovery: true, onSnapshot })
   return {
     id: mount.session.id,
@@ -68,7 +73,7 @@ export async function wordRecoveryCopy(
     bytes,
     mimeType: docsMimeType('docx'),
     lastModified: Date.now(),
-    saveAsFirst: true,
+    asNew: true,
   }
 }
 

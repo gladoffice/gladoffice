@@ -17,6 +17,7 @@ import {
   fileKind,
   supportedExtensions,
   isTemplate,
+  kindForFile,
 } from '../../file-kind'
 import { contentDigest } from './editor'
 import { createTab, openFileWith, reopenTab, replaceTab } from './tabs'
@@ -169,11 +170,13 @@ export async function openFile(
         other: { label: t('discardRecovery'), pick: () => (discard = true) },
       })
       if (recover) {
-        // the file stays the tab's own; the editor shows the copy (shell.md, Save state)
+        // the file stays the tab's own; the editor shows the copy (shell.md, Save state), in its
+        // own format's editor where that is another one's (Restore)
+        const shows = (recovery!.asNew && kindForFile(recovery!)) || kind
         const restored = createTab(
-          kind,
+          shows,
           file,
-          { id: crypto.randomUUID(), kind, fileId: file.id, title: file.name, dirty: true },
+          { id: crypto.randomUUID(), kind: shows, fileId: file.id, title: file.name, dirty: true },
           show,
         )
         restoredFrom(restored, recovery!)

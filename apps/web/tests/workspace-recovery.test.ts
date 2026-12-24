@@ -735,6 +735,78 @@ it('the next recovery copy of a tab that saves as a new file keeps that mark', a
   expect((await platform.autosave.get('report'))?.saveAsFirst).toBe(true)
 })
 
+it.each([
+  ['the session', 'Notes.md', false],
+  ['the session of a renamed tab', 'Report.md', true],
+  ['the notice', 'Notes.md', false],
+  ['opening its file', 'Notes.md', false],
+] as const)(
+  'a copy in another format is restored as a new document of that format, whatever its tab is named (from %s)',
+  async (from, title, renamed) => {
+    const stored = { id: 'n', file: officeFile('n', 'Notes.md', 'plain'), accessedAt: 1 }
+    await storage.write([{ store: 'files', key: 'n', value: stored }])
+    const word = { ...officeFile('n', 'Notes.docx', 'word'), mimeType: 'application/docx' }
+    await platform.autosave.put({ ...word, asNew: true })
+    const suggested: string[] = []
+    const { createPlatform } = await import('@gladoffice/platform/platform')
+    f.platform = platform = createPlatform({ storage, pickers: () => pickers, abortIsClose: true })
+    pickers = {
+      showSaveFilePicker: async (options: { suggestedName: string }) => {
+        suggested.push(options.suggestedName)
+        throw new DOMException('closed', 'AbortError')
+      },
+    }
+    const session = { id: 't', kind: 'docs', fileId: 'n', title, dirty: true, renamed }
+    await reload(from.startsWith('the session') ? [session] : [])
+    // .md opens in Code & Text, which would show the copy's bytes as text
+    if (from === 'opening its file') await workspace.openFile((await platform.files.get('n'))!)
+    if (from === 'the notice') {
+      const offer = f.notify.mock.calls.find((call: unknown[]) => Array.isArray(call[2]))!
+      offer[2][0].run()
+    }
+    const asked: unknown[] = []
+    const show = async () => {
+      const tab = workspace.workspace.tabs[0]!
+      expect([tab.kind, tab.file, tab.dirty]).toEqual(['docs', undefined, true])
+      let context!: EditorContext
+      await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+        mountEditor: async (_container, ctx): Promise<EditorHandle> => {
+          context = ctx
+          ctx.onTitle('Notes.docx')
+          return {
+            // the editor's own copies are of its Word document, unmarked
+            save: async (options) => {
+              if (!options?.background) asked.push(options?.format)
+              return { ...word, bytes: encode('word, edited') }
+            },
+            saveFormats: () => [
+              { id: 'md', extensions: ['md'], mimeType: 'text/markdown' },
+              { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+            ],
+            dispose: vi.fn(),
+          }
+        },
+      }))
+      return { tab, context }
+    }
+    const { tab, context } = await show()
+    expect(tab.title).toBe(renamed ? 'Report.docx' : 'Notes.docx')
+    await workspace.renameTab(tab, 'Final.md')
+    expect(workspace.currentTabFormat(tab)?.id).toBe('docx')
+    expect(await workspace.saveTab(tab)).toBe(false)
+    expect([asked, suggested]).toEqual([[undefined], ['Final.md.docx']])
+    // its next copy is one of a new document too
+    context.onDirty(true)
+    await workspace.autosave(tab)
+    expect(text(await platform.autosave.get('n'))).toBe('word, edited')
+    await prepareReload()
+    await loadShell()
+    await workspace.restoreSession('home')
+    expect((await show()).tab.title).toBe('Final.md.docx')
+    expect(disk).toBe('v0')
+  },
+)
+
 it("Try again after an editor failed to load keeps a restored tab's recovery copy", async () => {
   await platform.autosave.put(officeFile('report', 'Report.docx', 'recovered work'))
   await reload([{ id: 'r', kind: 'docs', fileId: 'report', dirty: true }])

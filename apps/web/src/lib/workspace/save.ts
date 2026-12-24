@@ -202,6 +202,13 @@ export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   tab.recoveryFile = recovery
   tab.copiedRev = tab.editRev
   if (recovery.signedInside) tab.signedInside = true
+  // the copy's document is no version of the tab's file: a new one, in the copy's own format
+  if (recovery.asNew) {
+    tab.seed = recovery
+    tab.seedIsRecovery = true
+    tab.file = undefined
+    tab.title = fileNameFor(tab.title, recovery.name, true)
+  }
   // its edits were made on another file than the tab's: a Save asks first
   const own = tab.file?.bytes
   if (own && recovery.base) {
@@ -264,6 +271,7 @@ export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
 export const recoveryCopy = (tab: Tab, captured: OfficeFile): OfficeFile => ({
   ...captured,
   ...(tab.saveAsFirst ? { saveAsFirst: true as const } : {}),
+  ...(tab.seed?.asNew ? { asNew: true as const } : {}),
   ...(tab.signedInside ? { signedInside: true as const } : {}),
   ...(tab.baseDigest ? { base: tab.baseDigest } : {}),
 })
@@ -673,6 +681,7 @@ export async function saveTab(
       infoDropped,
       // a file the user saved is checked, whatever recovery copy the editor opened
       saveAsFirst: _checked,
+      asNew: _new,
       ...file
     } = (await serialize(
       tab,

@@ -3162,7 +3162,13 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
 format`), and the tab keeps its file's name when that editor reports the copy's. In the
       browser: `a FLAC tab restored after a reload saves over the file with its cover and
 comments`, `a mono 22.05 kHz MP3 saves over its file as one, unasked, after a reload` and `… once it
-has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy that lacks what the file holds makes that first Save a Save As
+has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy marked `asNew` holds what
+      the file's own format cannot (a .md's .docx): it comes back as a new, unsaved document of the
+      copy's format, in that format's editor, which has no file and keeps the tab's name with the
+      copy's extension. The mark alone decides this, never the tab's name, a rename or the editor
+      the file opens in, and its next copies carry it until it is saved (`a copy in another format
+is restored as a new document of that format, whatever its tab is named`,
+      `apps/web/tests/workspace-recovery.test.ts`). A copy that lacks what the file holds makes that first Save a Save As
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
       Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
       the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV

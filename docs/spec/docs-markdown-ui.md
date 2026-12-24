@@ -212,12 +212,13 @@ The existing recovery pipeline only stores routed `OfficeFile` bytes, so this bl
 does not invent an internal JSON envelope disguised as Markdown.
 
 What a text format (.txt, .md, .html) cannot hold is in a Word copy, `<name>.docx`, marked
-`saveAsFirst`, so a restored tab's Save asks where and never writes over the text file. That is
+`asNew`: it comes back as a new Word document, whose Save never writes over the text file
+(shell.md, Restore). That is
 the case when the export is refused with diagnostics, when something outside the text was edited
 (page, header, notes, styles…), and when a kind of formatting the opened file had none of is lost
 by the export, as a paragraph centred in a .md is, with no diagnostic. A block with such a kind is
 exported and read again, once for each kind; the whole file never is, which takes seconds from
-about 100 KB on. Typing alone, and any
+about 100 KB on. This is asked before the copy is written, so a long document is not written twice. Typing alone, and any
 formatting the format has a form for, keep the copy in the file's own format. The Word copy does
 not hold a .md's frontmatter, which stays in the file itself.
 
@@ -237,7 +238,8 @@ Lifecycle acceptance criteria (test names):
 - `Markdown background captures preserve an earlier save receipt`
 - `a recovery copy of %s holds formatting its format cannot, as a Word document`, `a Markdown
 recovery copy stays Markdown while Markdown holds every edit`, `a page colour given to a Markdown
-document is in its recovery copy` (`native-derived-document.test.ts`)
+document is in its recovery copy`, `formatting a Save as Markdown dropped is in the next recovery
+copy` (`native-derived-document.test.ts`)
 - `Markdown sessions reject mismatched, foreign and out-of-order save receipts`
 - `Markdown sessions refuse unsupported saves and recovery without changing the baseline`
 - `Markdown sessions ignore imports superseded before initialization`
