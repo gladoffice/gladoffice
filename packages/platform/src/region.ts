@@ -54,6 +54,9 @@ export function defaultRegion(): string {
   }
 }
 
+/** a worker has no page to mark: the Region its page hands over with a job */
+const workerMarks: DOMStringMap = {}
+
 /**
  * What the shell knows for the visit, marked on its root (`data-region`, `data-system-region`)
  * so editors in its same-origin frames read it too, as motion-level does: a choice storage
@@ -61,7 +64,8 @@ export function defaultRegion(): string {
  */
 function shellMark(name: 'region' | 'systemRegion'): string | undefined {
   try {
-    const mark = (globalThis.top ?? globalThis).document?.documentElement.dataset?.[name]
+    const { document } = globalThis.top ?? globalThis
+    const mark = (document ? document.documentElement.dataset : workerMarks)?.[name]
     return isRegion(mark) ? mark : undefined
   } catch {
     return undefined
@@ -69,8 +73,7 @@ function shellMark(name: 'region' | 'systemRegion'): string | undefined {
 }
 
 export function setRegionMark(name: 'region' | 'systemRegion', code: string | undefined): void {
-  const marks = globalThis.document?.documentElement.dataset
-  if (!marks) return
+  const marks = globalThis.document?.documentElement.dataset ?? workerMarks
   if (code) marks[name] = code
   else delete marks[name]
 }

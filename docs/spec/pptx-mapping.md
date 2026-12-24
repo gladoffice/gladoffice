@@ -173,7 +173,9 @@ cached text. In particular, `datetime10` and `datetime11` use a 24-hour clock, w
 `datetime12` and `datetime13` include the day period; `datetime11` and `datetime13`
 include seconds. `datetime8` and `datetime9` include both the date and 12-hour time,
 with seconds in `datetime9`. `datetime2` to `datetime7` are the long and short
-month forms. The Region supplies names, order and punctuation (`writtenDate`). The field type
+month forms. The Region supplies names, order and punctuation (`writtenDate`);
+a worker cannot read it, so each save hands it over (`the save worker writes a date in the page's
+Region`; `every worker that reaches the Region is handed it`, `tools/tests/worker-region.test.mjs`). The field type
 remains in the saved file. Acceptance: `a moved time field shows and saves its time format`,
 `a date field shows its own format in the Region's language`.
 The format meanings follow the [DrawingML field documentation](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.drawing.field).

@@ -2,6 +2,7 @@
 // The worker's side of saving a deck onto its .pptx (docs/spec/pptx-mapping.md, Saving
 // onto the original): it keeps the file the last save wrote, and asks the page for the
 // pictures it needs (the page can draw SVG; a worker cannot).
+import { setRegionMark } from '@gladoffice/platform/region'
 import type { ArtboardDocument } from '@gladoffice/artboard/model'
 import type { FromSaver, Picture, ToSaver } from '@gladoffice/artboard/pptx-saver'
 import { savePptxOnto, type PptxBase } from './save'
@@ -46,6 +47,7 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
     } else if (message.kind === 'save') {
       // one save at a time: each writes onto the one before
       const { id, doc } = message
+      setRegionMark('region', message.region)
       queue = queue.then(() => save(id, doc))
     }
   }
