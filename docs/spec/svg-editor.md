@@ -2018,6 +2018,10 @@ and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   Shift+Tab). Tests: `the canvas shows no focus ring after a press`, `keys after a press
 keep the focus ring off and Tab focus shows it`, `Tab to a control inside the canvas and
 Shift+Tab back shows the focus ring`.
+- **One pointer at a time:** while a finger is down on the canvas (a handle, a layer, a
+  drawing tool), a second one starts nothing of its own. Tests: `a second finger during a drag
+starts nothing of its own`; E2E (`e2e/web/svg-handles.spec.ts`): `a second finger during a handle
+drag changes nothing`.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
   takes the suite's shared disabled look (shell.md, Disabled controls), never hidden and
   with no disabled styling of its own.
