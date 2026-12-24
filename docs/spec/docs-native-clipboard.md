@@ -225,6 +225,12 @@ says both. Keep Text Only says nothing.
 dotted, dashed or none, ¼ to 12 pt (1 px is ½ pt), a colour as six hex digits. A cell that declares none, and
 the table's own borders, stay as they were.
 
+**Word's content controls.** Word's HTML names a control by an element of its own
+(`<w:Sdt Title SdtTag Text ShowingPlcHdr>`), in a table cell or in other text. The paste makes a
+new control from it around the same text, with its title, its tag, whether it holds plain text
+only and whether it shows its placeholder. No XML and no id is read from the clipboard, and what
+kind of list, date or checkbox it was is not kept.
+
 Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 
 - `a picture copied from Word pastes on a line with "<text>"`
@@ -241,6 +247,7 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `Keep Text Only names no missing pictures`
 - `text between Word pictures survives beside a picture from another site`
 - `a table copied from Word keeps the borders of its cells`
+- `a table copied from Word keeps the content controls in its cells`
 - E2E (`e2e/web/docs-clipboard.spec.ts`): `Docs paste from Word keeps its pictures and cell
 borders`
 

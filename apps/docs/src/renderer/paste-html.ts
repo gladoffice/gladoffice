@@ -7,7 +7,11 @@ import { linkRemotePictures } from '@gladoffice/ui/pasted-html'
 import { cleanPastedHtml, htmlFallbackText } from './paste-html-cleanup'
 import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/editor/paste-text'
 import { noteMissingPictures, pasteReader } from '@gladoffice/docs-core/editor/paste-source'
-import { pastedCellBorders, withRtfPictures } from '@gladoffice/docs-core/editor/paste-word'
+import {
+  pastedCellBorders,
+  pastedControl,
+  withRtfPictures,
+} from '@gladoffice/docs-core/editor/paste-word'
 import {
   beginForeignPaste,
   stashPastePayload,
@@ -45,7 +49,10 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { Hold } from './paste-queue'
 
-pasteReader.cellBorders = pastedCellBorders
+Object.assign(pasteReader, {
+  cellBorders: pastedCellBorders,
+  control: pastedControl,
+} satisfies Partial<typeof pasteReader>)
 
 const NOTHING_READ = { source: '', html: '', missing: 0 }
 

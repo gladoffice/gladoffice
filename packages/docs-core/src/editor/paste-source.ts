@@ -18,6 +18,7 @@ export const pasteReader = {
   /** never rejects */
   ready: (): Promise<unknown> => Promise.resolve(),
   cellBorders: (_cell: HTMLElement): Borders | null => null,
+  control: (_el: HTMLElement): Record<string, unknown> | false => false,
 }
 
 /** a picture named by an address no page can read (Word's `file:`) */
