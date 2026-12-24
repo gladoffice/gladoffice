@@ -12,19 +12,74 @@ import { SPELLCHECK_KEY } from '../src/renderer/spellcheck-pref'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-it('passes inherited corpus footnote spacing from the opened document to page notes', async () => {
-  const { controller } = runtime({
-    initialFile: {
-      path: '06-with-footnotes.docx',
-      name: '06-with-footnotes.docx',
-      hash: '',
-      bytes: new Uint8Array(
-        readFileSync(join(__dirname, 'pagination-corpus/docx/06-with-footnotes.docx')),
-      ),
-    },
-  })
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+async function openWithFootnotes() {
+  const name = '06-with-footnotes.docx'
+  const bytes = new Uint8Array(readFileSync(join(__dirname, 'pagination-corpus/docx', name)))
+  const opened = runtime({ initialFile: { path: name, name, hash: '', bytes } })
+  await vi.waitFor(() => expect(opened.controller.doc).not.toBeNull())
   flushSync()
+  return opened
+}
+
+it('the pages carry the footnotes whose marks stand in the text now', async () => {
+  const { controller } = await openWithFootnotes()
+  const { editor } = controller
+  const pages = () => {
+    const blocks = Array.from(editor.view.dom.children as HTMLCollectionOf<HTMLElement>)
+      .filter((el) => el.matches('p, h1, table'))
+      .map((el, i) => ({
+        el,
+        ...(el.dataset.idx ? { docxIndex: Number(el.dataset.idx) } : {}),
+        top: i * 30,
+        height: 30,
+      }))
+    const slices = [{ start: 0, end: 9000, section: 0 }]
+    return {
+      notes: controller.pageFootnotesOf(blocks, slices)[0]!.map(({ no, text }) => [no, text]),
+      bands: blocks.flatMap(
+        ({ docxIndex, el }) => controller.blockMetaOf(docxIndex, el)?.footnoteBands ?? [],
+      ),
+    }
+  }
+  const read = pages().notes
+  expect(read).toHaveLength(20)
+
+  const note = (text: string) => {
+    controller.setNotePrompt({ kind: 'footnote' })
+    flushSync()
+    controller.submitNote(text)
+    flushSync()
+  }
+  // in a paragraph of the file, and in one typed before it
+  editor.commands.setTextSelection(3)
+  note('In the title')
+  editor.commands.setTextSelection(1)
+  editor.commands.insertContent([
+    { type: 'docParagraph', content: [{ type: 'text', text: 'New' }] },
+    { type: 'docParagraph' },
+  ])
+  editor.commands.setTextSelection(4)
+  note('In a new paragraph')
+  const renumbered = read.map(([no, text]) => [Number(no) + 2, text])
+  expect(pages().notes).toEqual([[1, 'In a new paragraph'], [2, 'In the title'], ...renumbered])
+  expect(pages().bands).toHaveLength(22)
+  const listed = () => controller.notesInOrder('footnote').map(({ text }) => text)
+  expect(listed().slice(0, 2)).toEqual(['In a new paragraph', 'In the title'])
+
+  // the mark of the first note of the file goes with its paragraph
+  let second = -1
+  editor.state.doc.forEach((node, pos) => {
+    if (node.attrs.docxIndex === controller.doc!.parsed.blocks[1]!.docxIndex) second = pos
+  })
+  editor.commands.setNodeSelection(second)
+  editor.commands.deleteSelection()
+  flushSync()
+  expect(pages().notes.map(([, text]) => text)).not.toContain(read[0]![1])
+  expect(pages().bands).toHaveLength(21)
+})
+
+it('passes inherited corpus footnote spacing from the opened document to page notes', async () => {
+  const { controller } = await openWithFootnotes()
   const paragraph = controller.doc!.parsed.blocks.find((b) => b.runs?.some((r) => r.noteRef))!
   const notes = controller.pageFootnotesOf(
     [{ docxIndex: paragraph.docxIndex!, top: 0, height: 30 }],

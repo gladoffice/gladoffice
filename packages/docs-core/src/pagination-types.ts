@@ -617,4 +617,5 @@ export interface BlockMeta {
   footnoteBands?: Array<{ heightPx: number }>
 }
 
-export type BlockMetaOf = (docxIndex: number) => BlockMeta | undefined
+/** `docxIndex` is undefined for a block new since the file was read; `el` tells its notes now */
+export type BlockMetaOf = (docxIndex: number | undefined, el?: HTMLElement) => BlockMeta | undefined

@@ -582,6 +582,14 @@ export function tableHeaderFlags(tableXml: string): boolean[] {
   return tableRowFlags(tableXml).map((f) => f.isHeader)
 }
 
+/** The footnote marks a block draws, in document order, not those its page gaps and repeated
+ *  header rows draw again */
+export function footnoteMarks(el: HTMLElement): HTMLElement[] {
+  return Array.from(
+    el.querySelectorAll<HTMLElement>('sup.doc-note-ref[data-note-kind="footnote"]'),
+  ).filter((mark) => !mark.closest('.page-gap, .page-float-host, .page-repeat-header'))
+}
+
 /** In-block virtual offsets of the block's footnote markers (document order),
  *  same space as lineBoxes offsets (in-block inline gaps subtracted). */
 export function noteRefOffsets(el: HTMLElement, zoomFactor: number): number[] {
@@ -590,15 +598,10 @@ export function noteRefOffsets(el: HTMLElement, zoomFactor: number): number[] {
   )
   const gapAbove = (top: number) => gaps.reduce((s, g) => (g.top <= top ? s + g.height : s), 0)
   const elTop = el.getBoundingClientRect().top
-  const out: number[] = []
-  for (const sup of Array.from(
-    el.querySelectorAll('sup.doc-note-ref[data-note-kind="footnote"]'),
-  )) {
-    if (sup.closest('.page-gap, .page-float-host, .page-repeat-header')) continue
-    const r = sup.getBoundingClientRect()
-    out.push((r.top - elTop - gapAbove(r.top)) / zoomFactor)
-  }
-  return out
+  return footnoteMarks(el).map((mark) => {
+    const { top } = mark.getBoundingClientRect()
+    return (top - elTop - gapAbove(top)) / zoomFactor
+  })
 }
 
 function textAfter(el: HTMLElement, b: Element): boolean {
@@ -643,7 +646,7 @@ export function applyBlockMeta(
   for (const b of blocks) {
     // flags edited in the dialog live on the element: they win over the parsed
     // paragraph's meta so a change re-paginates before the document is saved
-    const meta = b.docxIndex === undefined ? undefined : metaOf?.(b.docxIndex)
+    const meta = metaOf?.(b.docxIndex, b.el)
     const flags = effectiveParaFlags(b.el, meta)
     if (flags.keepNext) b.keepNext = true
     if (flags.keepLines) b.keepLines = true

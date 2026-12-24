@@ -895,6 +895,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get noteNo() {
       return layout.noteNo
     },
+    notesInOrder: layout.notesInOrder,
     get gridPitchPt() {
       return layout.gridPitchPt
     },

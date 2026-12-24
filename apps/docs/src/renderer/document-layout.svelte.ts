@@ -4,6 +4,7 @@ import { MARKUP_AREA_W, type MarginHandlers } from '@gladoffice/docs-core/editor
 import { twipsToPx } from './units'
 import { type ZoomFitMode, clampDocsZoom } from './wheel-zoom'
 import { untrack } from 'svelte'
+import type { Node as PmNode } from '@tiptap/pm/model'
 import {
   resolveNoteStyle,
   noteRunStyle,
@@ -37,6 +38,7 @@ import {
   sectionVertical,
   type SectionGeom,
   measureBlocks,
+  footnoteMarks,
   liveSections,
   type SliceOutputs,
   assignSections,
@@ -50,6 +52,7 @@ import { hfReservedHeightPx } from '@gladoffice/docs-core/editor/hf-dom'
 import { type HfSectionState, resolveHf } from './hf-sections'
 import type { HfView } from './doc-state'
 import { paraPaginationMeta, tableBreakBefore } from '@gladoffice/docs-core/editor/para-flags'
+import { noteAnchors } from '@gladoffice/docs-core/ai/note-ops'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
 import type { PaginationContext } from './pagination-controller'
 import { sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
@@ -335,31 +338,71 @@ export function createDocumentLayout(
     })()
   })
 
+  let marks: { doc: PmNode; anchors: ReturnType<typeof noteAnchors> } | null = null
+  /** the note marks in the text now, in its order */
+  const noteMarks = (doc: PmNode) => {
+    if (marks?.doc !== doc) marks = { doc, anchors: noteAnchors(doc) }
+    return marks.anchors
+  }
+
   const noteNo = $derived.by(() => {
     void [st.doc]
-    return (kind: 'footnote' | 'endnote', id: string, index: number): number =>
-      st.doc?.parsed.noteNumbers?.[`${kind}:${id}`] ?? index + 1
+    return (kind: 'footnote' | 'endnote', id: string, index: number): number => {
+      const { doc } = editor.state
+      const at = noteMarks(doc).get(`${kind}:${id}`)
+      const mark = at && doc.nodeAt(at.pos)
+      return mark && mark.attrs.mark === null
+        ? Number(mark.attrs.num)
+        : (st.doc?.parsed.noteNumbers?.[`${kind}:${id}`] ?? index + 1)
+    }
   })
 
+  /** the notes of a kind in the order of their marks; as listed while one has no mark in the text */
+  const notesInOrder = (kind: NoteKind): NoteInfo[] => {
+    const list = panels[`${kind}s`]
+    const anchors = noteMarks(editor.state.doc)
+    const at = (note: NoteInfo) => anchors.get(`${kind}:${note.id}`)?.pos ?? -1
+    return list.some((note) => at(note) < 0) ? list : [...list].sort((a, b) => at(a) - at(b))
+  }
+
+  /** the footnotes a block refers to: by the marks it draws now, a kept block's as read */
+  const footnoteIdsOf = (docxIndex: number | undefined, el: HTMLElement | undefined): string[] => {
+    const drawn = el ? footnoteMarks(el) : []
+    if (drawn.length || (el && !el.hasAttribute('data-doc-protected')))
+      return drawn.map((mark) => mark.dataset.noteRef!)
+    const b = docxIndex === undefined ? undefined : blockByDocxIndex.get(docxIndex)
+    return (b ? blockNoteScanRuns(b) : []).flatMap(({ noteRef }) =>
+      noteRef?.kind === 'footnote' ? [noteRef.id] : [],
+    )
+  }
+
+  /** a block's section; a block new since the file was read is in that of the one before it */
+  const sectionSettingsOf = (docxIndex: number | undefined, el: HTMLElement | undefined) => {
+    let index = docxIndex
+    let before: Element | null | undefined = el
+    while (index === undefined && (before = before?.previousElementSibling)) {
+      const read = before.getAttribute('data-idx')
+      if (read) index = Number(read)
+    }
+    return st.sections.find((s) => (index ?? 0) <= s.lastBlockIndex)?.settings ?? st.section
+  }
+
   const footnoteBandsOf = $derived.by(() => {
-    void [panels.footnotes, st.sections, st.section, noteRenderInfoOf, noteNo]
-    return (b: Block): Array<{ heightPx: number }> => {
-      const runs = blockNoteScanRuns(b)
-      if (runs.length === 0 || panels.footnotes.length === 0) return []
-      const noOf = new Map(panels.footnotes.map((f, i) => [f.id, noteNo('footnote', f.id, i)]))
-      const bands: Array<{ heightPx: number }> = []
-      for (const run of runs) {
-        if (run.noteRef?.kind !== 'footnote') continue
-        const sec =
-          st.sections.find((s) => (b.docxIndex ?? 0) <= s.lastBlockIndex)?.settings ?? st.section
-        if (!sec) continue
-        const fn = panels.footnotes.find((f) => f.id === run.noteRef!.id)
-        bands.push({
-          heightPx: noteRenderInfoOf(fn, noOf.get(run.noteRef!.id) ?? 0, sec, 'footnote').height,
-        })
-      }
+    void [panels.footnotes, st.sections, st.section, noteRenderInfoOf, noteNo, blockByDocxIndex]
+    return (
+      docxIndex: number | undefined,
+      el: HTMLElement | undefined,
+    ): Array<{ heightPx: number }> => {
+      if (panels.footnotes.length === 0) return []
+      const ids = footnoteIdsOf(docxIndex, el)
+      const sec = ids.length > 0 && sectionSettingsOf(docxIndex, el)
+      if (!sec) return []
       // the once-per-page separator is charged by the pagination engine, not per block
-      return bands
+      return ids.map((id) => {
+        const index = panels.footnotes.findIndex((f) => f.id === id)
+        const no = index < 0 ? 0 : noteNo('footnote', id, index)
+        return { heightPx: noteRenderInfoOf(panels.footnotes[index], no, sec, 'footnote').height }
+      })
     }
   })
 
@@ -531,14 +574,15 @@ export function createDocumentLayout(
 
   const blockMetaOf = $derived.by(() => {
     void [st.doc, blockByDocxIndex, defaultParaStyle, footnoteBandsOf]
-    return (docxIndex: number): BlockMeta | undefined => {
-      const b = blockByDocxIndex.get(docxIndex)
-      if (!b) return undefined
+    return (docxIndex: number | undefined, el?: HTMLElement): BlockMeta | undefined => {
+      const b = docxIndex === undefined ? undefined : blockByDocxIndex.get(docxIndex)
+      // notes referenced inside cells reserve their page-bottom area like a
+      // paragraph's: the slicer charges them to the rows holding the marks
+      const fnBands = footnoteBandsOf(docxIndex, el)
+      const fnExtra = fnBands.reduce((s, band) => s + band.heightPx, 0)
+      const notes = fnExtra > 0 ? { footnoteExtraPx: fnExtra, footnoteBands: fnBands } : undefined
+      if (!b) return notes
       if (b.type === 'table') {
-        // notes referenced inside cells reserve their page-bottom area like a
-        // paragraph's: the slicer charges them to the rows holding the marks
-        const fnBands = footnoteBandsOf(b)
-        const fnExtra = fnBands.reduce((s, band) => s + band.heightPx, 0)
         const styleKeepNext = (id: string) =>
           st.doc?.parsed.styles.get(id)?.display?.keepNext === true
         const xml = b.originalXml ?? ''
@@ -549,24 +593,18 @@ export function createDocumentLayout(
         const breakBefore = tableBreakBefore(b.table, (id) =>
           id ? st.doc?.parsed.styles.get(id)?.display : defaultParaStyle?.display,
         )
-        if (!flagged && fnExtra === 0 && !modern && !breakBefore) return undefined
+        if (!flagged && !notes && !modern && !breakBefore) return undefined
         return {
           ...(breakBefore ? { breakBefore: true } : {}),
           ...(flagged ? { tableRowFlags: tableRowFlags(xml, styleKeepNext) } : {}),
           ...(modern ? { modernTableHeaders: true } : {}),
-          ...(fnExtra > 0 ? { footnoteExtraPx: fnExtra, footnoteBands: fnBands } : {}),
+          ...notes,
         }
       }
       const styleDisplay = (b.styleId ? st.doc?.parsed.styles.get(b.styleId) : defaultParaStyle)
         ?.display
       const flags = paraPaginationMeta(b.format, styleDisplay, b.type !== 'paragraph')
-      const fnBands = footnoteBandsOf(b)
-      const fnExtra = fnBands.reduce((s, band) => s + band.heightPx, 0)
-      if (!flags && fnExtra === 0) return undefined
-      return {
-        ...flags,
-        ...(fnExtra > 0 ? { footnoteExtraPx: fnExtra, footnoteBands: fnBands } : {}),
-      }
+      return flags || notes ? { ...flags, ...notes } : undefined
     }
   })
 
@@ -585,16 +623,10 @@ export function createDocumentLayout(
       if (!st.doc || panels.footnotes.length === 0 || !st.section) return out
       const noOf = new Map(panels.footnotes.map((f, i) => [f.id, noteNo('footnote', f.id, i)]))
       for (const b of blocks) {
-        if (b.docxIndex === undefined) continue
-        const pb = blockByDocxIndex.get(b.docxIndex)
-        if (!pb) continue
-        const ids = blockNoteScanRuns(pb)
-          .filter((r) => r.noteRef?.kind === 'footnote')
-          .map((r) => r.noteRef!.id)
-        if (ids.length === 0) continue
+        const ids = footnoteIdsOf(b.docxIndex, b.el)
+        const sec = ids.length > 0 && sectionSettingsOf(b.docxIndex, b.el)
+        if (!sec) continue
         const blockPage = pageAt(slices, b.top + 0.5) - 1
-        const sec =
-          st.sections.find((s) => b.docxIndex! <= s.lastBlockIndex)?.settings ?? st.section
         for (let ri = 0; ri < ids.length; ri++) {
           const id = ids[ri]
           const fn = panels.footnotes.find((f) => f.id === id)
@@ -633,7 +665,7 @@ export function createDocumentLayout(
     return (() => {
       if (!st.section || panels.endnotes.length === 0) return []
       const sec = st.sections[st.sections.length - 1]?.settings ?? st.section
-      return panels.endnotes.map((n, i) => {
+      return notesInOrder('endnote').map((n, i) => {
         const no = noteNo('endnote', n.id, i)
         const info = noteRenderInfoOf(n, no, sec, 'endnote')
         return {
@@ -920,6 +952,7 @@ export function createDocumentLayout(
     get noteNo() {
       return noteNo
     },
+    notesInOrder,
     get gridPitchPt() {
       return gridPitchPt
     },
