@@ -371,12 +371,10 @@ describe('track changes recording', () => {
     listEditor.destroy()
   })
 
-  it('tracks a whole inserted paragraph and rejects it as one block', () => {
+  it('tracks a whole inserted paragraph and rejects it', () => {
     const editor = trackingEditor([para(text('original para'))])
     editor.commands.insertContentAt(editor.state.doc.content.size, para(text('new para')))
-    const insertion = collectRevisions(editor.state.doc).find(
-      (revision) => revision.kind === 'blockIns',
-    )
+    const insertion = collectRevisions(editor.state.doc).find((revision) => revision.kind === 'ins')
     expect(insertion).toBeDefined()
     rejectAllRevisions(editor)
     expect(editor.state.doc.childCount).toBe(1)
@@ -658,9 +656,9 @@ describe('live structural revisions', () => {
     accepted.editor.view.dispatch(
       accepted.editor.state.tr.delete(0, accepted.editor.state.doc.firstChild!.nodeSize),
     )
-    expect(collectRevisions(accepted.editor.state.doc).map((revision) => revision.kind)).toContain(
-      'blockDel',
-    )
+    expect(collectRevisions(accepted.editor.state.doc).map((revision) => revision.kind)).toEqual([
+      'del',
+    ])
     acceptAllRevisions(accepted.editor)
     expect(accepted.editor.state.doc.textContent).toBe('second')
 
@@ -674,7 +672,7 @@ describe('live structural revisions', () => {
     rejected.editor.destroy()
   })
 
-  it('deletes a whole paragraph before one with other paragraph properties as a block deletion, not a format change', async () => {
+  it('deletes a whole paragraph before one with other paragraph properties as a deletion, not a format change', async () => {
     const body =
       '<w:p><w:r><w:t>plain</w:t></w:r></w:p>' +
       '<w:p><w:pPr><w:ind w:left="720"/></w:pPr><w:r><w:t>quoted</w:t></w:r></w:p>' +
@@ -682,9 +680,7 @@ describe('live structural revisions', () => {
     for (const mode of ['accept', 'reject'] as const) {
       const { editor } = await trackedDoc(body)
       editor.view.dispatch(editor.state.tr.delete(0, editor.state.doc.firstChild!.nodeSize))
-      expect(collectRevisions(editor.state.doc).map((revision) => revision.kind)).toEqual([
-        'blockDel',
-      ])
+      expect(collectRevisions(editor.state.doc).map((revision) => revision.kind)).toEqual(['del'])
       expect(editor.state.doc.child(0).attrs.indentLeft ?? null).toBeNull()
       expect(editor.state.doc.child(1).attrs.pPrChange).toBeNull()
       if (mode === 'accept') {
@@ -701,7 +697,7 @@ describe('live structural revisions', () => {
     }
   })
 
-  it('saves a whole-paragraph deletion the way Word writes it and reopens it as one block deletion', async () => {
+  it('saves a whole-paragraph deletion the way Word writes it and reopens it as one deletion', async () => {
     const body =
       '<w:p><w:r><w:t>plain</w:t></w:r></w:p>' +
       '<w:p><w:pPr><w:ind w:left="720"/></w:pPr><w:r><w:t>quoted</w:t></w:r></w:p>'
@@ -716,15 +712,14 @@ describe('live structural revisions', () => {
     )
     expect(xml).toMatch(/<w:pPr><w:rPr><w:del [^>]*\/><\/w:rPr><\/w:pPr>/)
     expect(xml).not.toMatch(/<w:del [^>]*><w:p[\s>]/)
-    expect(reopened.blocks[0].blockRevision?.kind).toBe('del')
-    expect(reopened.blocks[0].runs?.map((run) => run.text).join('')).toBe('plain')
-    expect(reopened.blocks[0].runs?.some((run) => run.del ?? run.ins)).toBeFalsy()
+    expect(reopened.blocks[0].paraMarkDel).toBeDefined()
+    expect(reopened.blocks[0].runs?.map((run) => [run.text, !!run.del])).toEqual([['plain', true]])
     for (const mode of ['accept', 'reject'] as const) {
       const again = new Editor({
         extensions: editorExtensions,
         content: blocksToPmDoc(reopened.blocks),
       })
-      expect(collectRevisions(again.state.doc).map((r) => r.kind)).toEqual(['blockDel'])
+      expect(collectRevisions(again.state.doc).map((r) => r.kind)).toEqual(['del'])
       if (mode === 'accept') acceptAllRevisions(again)
       else rejectAllRevisions(again)
       const saved = await parseDocx(
@@ -742,7 +737,7 @@ describe('live structural revisions', () => {
     editor.destroy()
   })
 
-  it('deletes a new (unanchored) paragraph as a block deletion', () => {
+  it('deletes a new (unanchored) paragraph as a deletion', () => {
     const editor = createEditor([
       para(text('fresh')),
       { ...para(text('indented')), attrs: { docxIndex: null, indentLeft: 720 } },
@@ -751,16 +746,14 @@ describe('live structural revisions', () => {
     storage.enabled = true
     storage.author = 'Tester'
     editor.view.dispatch(editor.state.tr.delete(0, editor.state.doc.firstChild!.nodeSize))
-    expect(collectRevisions(editor.state.doc).map((revision) => revision.kind)).toEqual([
-      'blockDel',
-    ])
+    expect(collectRevisions(editor.state.doc).map((revision) => revision.kind)).toEqual(['del'])
     acceptAllRevisions(editor)
     expect(editor.state.doc.textContent).toBe('indented')
     expect(editor.state.doc.child(0).attrs.indentLeft).toBe(720)
     editor.destroy()
   })
 
-  it('represents a whole-paragraph move as linked block deletion/insertion semantics', async () => {
+  it('represents a whole-paragraph move as a deletion and an insertion', async () => {
     const body =
       '<w:p><w:r><w:t>A</w:t></w:r></w:p>' +
       '<w:p><w:r><w:t>B</w:t></w:r></w:p>' +
@@ -773,8 +766,8 @@ describe('live structural revisions', () => {
       moved.editor.state.tr.replaceWith(0, moved.editor.state.doc.content.size, [a, c, b]),
     )
     const kinds = collectRevisions(moved.editor.state.doc).map((revision) => revision.kind)
-    expect(kinds).toContain('blockDel')
-    expect(kinds).toContain('blockIns')
+    expect(kinds).toContain('del')
+    expect(kinds).toContain('ins')
     acceptAllRevisions(moved.editor)
     expect(moved.editor.state.doc.textContent).toBe('ACB')
     moved.editor.destroy()
@@ -825,10 +818,11 @@ describe('live structural revisions', () => {
       collectRevisions(inserted.editor.state.doc).filter(
         (revision) => revision.kind === 'blockIns',
       ),
-    ).toHaveLength(2)
+    ).toHaveLength(1)
     const plan = pmDocToSavePlan(inserted.editor.getJSON() as PmNode, inserted.parsed.blocks)
     const reopened = await parseDocx(await saveDocx(inserted.parsed, plan.saveBlocks))
-    expect(reopened.blocks.filter((block) => block.blockRevision?.kind === 'ins')).toHaveLength(2)
+    expect(reopened.blocks.filter((block) => block.blockRevision?.kind === 'ins')).toHaveLength(1)
+    expect(reopened.blocks.filter((block) => block.paraMarkIns)).toHaveLength(1)
     const reopenedEditor = new Editor({
       extensions: editorExtensions,
       content: blocksToPmDoc(reopened.blocks),

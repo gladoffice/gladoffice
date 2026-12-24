@@ -4,7 +4,7 @@
   import { fontStack } from '@gladoffice/fonts/fallback'
   import type { TextAlign, TextElement } from '../../types'
   import { ensureFont, textFallbacks } from '../../fonts/loader'
-  import { resolveStyle, runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
+  import { runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
   import { axesCss } from '../../text/axes'
   import {
     readEditorDom,
@@ -26,7 +26,7 @@
   } from './bridge'
   import { listMarker, markerCss, paragraphMarkers } from '../../text/list'
   import { fitted, nextShrinkStep } from '../../text/autofit'
-  import { warpGlyphs, warpLength, warpPath } from '../../text/warp'
+  import { cased, warpGlyphs, warpLength, warpPath } from '../../text/warp'
   import { effectsOf } from '../../animation/effects'
   import { SHEEN_COPY, textMark } from '../../animation/parts'
   import { navRunCss } from '../../text/nav-state'
@@ -473,9 +473,7 @@
                 font-stretch={run.fontStretch === undefined ? undefined : `${run.fontStretch}%`}
                 font-style={run.italic === undefined ? undefined : run.italic ? 'italic' : 'normal'}
                 >{(i > 0 && j === 0 ? ' ' : '') +
-                  (resolveStyle(view, run).textTransform === 'uppercase'
-                    ? run.text.toUpperCase()
-                    : run.text)}</tspan
+                  cased(view, run, run.text, p.runs.slice(0, j))}</tspan
               >{/if}{/each}{/each}</textPath
       ></text
     >

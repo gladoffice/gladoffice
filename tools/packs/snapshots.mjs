@@ -319,6 +319,10 @@ export function saveSnapshot(root, lock, group, { clone, replace = false }) {
   if (replace) cloneGit(clone, 'status', '--porcelain')
   else {
     requireClean(clone, group)
+    if (!readStamp(root, group)[1] && listFiles(clone, group, sources).length)
+      throw new Error(
+        `${clone} holds ${group} already, and nothing here says which commit this edit began from: compare the two, then assets:save ${group} --replace`,
+      )
     const undone = undoneBySaving(root, group, clone)
     if (undone.length)
       throw new Error(

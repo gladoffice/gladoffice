@@ -165,6 +165,9 @@ describe('AI edits merged into the revision model', () => {
     expect(xml).toMatch(/<w:ins w:id="\d+" w:author="AI Assistant"/)
     expect(xml).toMatch(/<w:del w:id="\d+" w:author="AI Assistant"/)
     expect(xml).toContain('<w:delText xml:space="preserve">Original first paragraph.</w:delText>')
+    // the paragraphs come and go with their marks, or Word leaves empty ones
+    expect(xml).toMatch(/<w:pPr>(?:(?!<\/w:pPr>).)*<w:rPr><w:ins /)
+    expect(xml).toMatch(/<w:pPr>(?:(?!<\/w:pPr>).)*<w:rPr><w:del /)
   })
 
   it('first generation into a blank document: replaces the empty paragraph directly, content carries ins marks', async () => {
@@ -179,10 +182,12 @@ describe('AI edits merged into the revision model', () => {
     expect(editor.state.doc.childCount).toBe(2)
     const marks = inlineMarks(editor.getJSON() as PmNode)
     expect(marks.every(([, ins]) => ins)).toBe(true)
+    applyRevisionsBy(editor, 'AI Assistant', 'reject')
+    expect(editor.state.doc.children.map((node) => node.textContent)).toEqual([''])
     editor.destroy()
   })
 
-  it('tracks structural AI replacement containing a table as block revisions', async () => {
+  it('tracks structural AI replacement containing a table: the table as a block, the text on its runs and marks', async () => {
     const { editor } = await createEditor(false)
     await executeTool(
       editor,
@@ -206,11 +211,10 @@ describe('AI edits merged into the revision model', () => {
     expect(exec.isError).toBeFalsy()
     expect(editor.state.doc.textContent).toContain('Some text.')
     expect(collectRevisions(editor.state.doc).map((revision) => revision.kind)).toEqual([
+      'del',
       'blockDel',
-      'blockDel',
-      'blockIns',
+      'ins',
     ])
-    expect(inlineMarks(editor.getJSON() as PmNode).every(([, ins, del]) => !ins && !del)).toBe(true)
     applyRevisionsBy(editor, TRACK.author, 'accept')
     expect(editor.state.doc.textContent).not.toContain('Some text.')
     expect(editor.state.doc.textContent).toContain('Replacement text.')

@@ -198,6 +198,17 @@ export function transformAtOrigin(transform: Transform, origin: Vec2): Transform
   }
 }
 
+/** Whether something kept as written is measured in the source element's coordinates. */
+export function readsCoordinates({
+  attrs,
+  preservedChildren,
+}: Pick<SceneNode, 'attrs' | 'preservedChildren'>): boolean {
+  return (
+    Object.values(attrs ?? {}).some((value) => value.includes('url(')) ||
+    /<(?:animate|set\b)/.test(preservedChildren ?? '')
+  )
+}
+
 /** A layer's paint in the coordinates it is drawn in: its own, moved to its `origin`. */
 export function drawnPaint<T extends Paint>({ origin }: SceneNode, paint: T): T {
   return origin ? (transformPaint(paint, translation(origin.x, origin.y)) as T) : paint

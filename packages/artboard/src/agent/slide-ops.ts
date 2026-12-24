@@ -10,6 +10,7 @@ import {
   TRANSITION_NAMES,
   TRIGGER_NAMES,
   checkPageMotion,
+  categoryOf,
   checkedTrigger,
 } from './motion-catalog'
 import {
@@ -97,6 +98,12 @@ const timing = {
     .optional()
     .describe(
       "auto: with the page or the previous effect; click: on the next click; loop, hover (websites, apps), scroll (websites): as the effect allows (guide effects). Default: auto for an element's first effect, else click, or the effect's own",
+    ),
+  clickOn: elementId
+    .nullable()
+    .optional()
+    .describe(
+      "presentations: the element of the same page a click on which starts it, in any order with the slide's own clicks (trigger click; null: any click)",
     ),
   duration: z.number().min(0).max(20000).optional().describe('ms (default: the effect’s own)'),
   delay: z.number().min(0).max(10000).optional().describe('ms'),
@@ -349,10 +356,22 @@ type SlideOp = {
 }[keyof typeof SLIDE_OP_SCHEMAS]
 
 type Timing = Partial<Pick<ElementAnimation, 'trigger' | 'duration' | 'delay' | 'path'>> & {
+  clickOn?: string | null
   byParagraph?: boolean
   sound?: SfxId | null
   params?: Record<string, number | string | boolean>
   at?: number | null
+}
+
+/** the trigger asked for: `clickOn` names an element of the page and means a click */
+function askedTrigger(doc: ArtboardDocument, page: Page, { clickOn, trigger }: Timing) {
+  if (!clickOn) return trigger
+  if (trigger !== undefined && trigger !== 'click')
+    throw new OpError('clickOn is for effects with trigger click')
+  if (categoryOf(doc) !== 'presentation') throw new OpError('clickOn is for presentations')
+  if (element(doc, clickOn).page !== page)
+    throw new OpError(`clickOn: element "${clickOn}" is on another page`)
+  return 'click'
 }
 
 /** an effect with its timing changed, checked against its element */
@@ -365,6 +384,8 @@ function timed(
 ): ElementAnimation {
   const next: ElementAnimation = { ...a }
   if (t.trigger !== undefined) next.trigger = t.trigger
+  if (t.clickOn) next.clickOn = t.clickOn
+  else if (t.clickOn === null || next.trigger !== 'click') delete next.clickOn
   if (t.duration !== undefined) next.duration = t.duration
   if (t.delay !== undefined) next.delay = t.delay
   if (t.path !== undefined) next.path = t.path
@@ -474,7 +495,8 @@ export function applySlideOp(
       const effects = effectsOf(el)
       // Add Animation: after everything on the page; a second effect waits for a click
       const { op: _op, id: _id, effect: _effect, ...timing } = op
-      timing.trigger = checkedTrigger(doc, op.effect, op.trigger, effects.length ? 'click' : 'auto')
+      const asked = askedTrigger(doc, page, op)
+      timing.trigger = checkedTrigger(doc, op.effect, asked, effects.length ? 'click' : 'auto')
       const fresh = freshEffect(op.effect, nextOrder(page.elements), timing.trigger)
       setEffects(el, [
         ...effects,
@@ -493,12 +515,17 @@ export function applySlideOp(
           'out_of_range',
         )
       const { op: _op, id: _id, index: _index, effect: kind, ...timing } = op
-      if (kind || op.trigger)
-        timing.trigger = checkedTrigger(doc, kind ?? was.effect, op.trigger, was.trigger)
+      const asked = askedTrigger(doc, page, op)
+      if (kind || asked)
+        timing.trigger = checkedTrigger(doc, kind ?? was.effect, asked, was.trigger)
       // a new effect takes its own duration unless one is given, as in the Animations pane
       const base =
         kind && kind !== was.effect
-          ? { ...freshEffect(kind, was.order, was.trigger), delay: was.delay }
+          ? {
+              ...freshEffect(kind, was.order, was.trigger),
+              delay: was.delay,
+              ...(was.clickOn && { clickOn: was.clickOn }),
+            }
           : was
       effects[op.index] = focusChecked(
         el,

@@ -785,7 +785,10 @@ for a batch or a guide that needs it`.
   path…) come with them, and with an inserted asset (`store/brought-content.ts`): those the drawing
   has already are not added again, and all of them get new ids when one id is used there for
   something else. What names an id (`href`, `url(…)`, a SMIL `begin`…) is known in one place,
-  `io/render-ids.ts`. A `<use>` of another layer is not followed. A prefix the layers' attributes
+  `io/render-ids.ts`. A layer that is not among them but is named (by a `<use>`, say) comes as such
+  a definition too, as the saved file writes it, with the gradients, clips and markers it uses. The
+  ids the layers themselves have, in their attributes and kept markup (`<switch>`, `<animate>`),
+  are renamed with what names them where the drawing has them already. A prefix the layers' attributes
   use (`inkscape:label`) is declared on the drawing's root, or on the layer where the root has it
   for another namespace, so the saved file stays XML; an attribute of an unknown one goes. A layer whose group is not in the
   drawing goes on top of the root layers. The system clipboard gets the copy's id
@@ -800,7 +803,9 @@ drawing with what the pattern uses, once`, `a name the drawing uses for another 
 changed on the pasted one`, `a paste into the drawing they came from adds none`, `a motion path and an animated paint
 come along, renamed with what names them`, `a renamed animation is still the one the next waits
 for`, `attributes of other programs bring their namespace, so the saved drawing opens again`;
-  (`store/insert-asset.test.ts`) `an asset brings the kept definitions its shapes use`, `a drawing
+  `a <use> brings the layer it shows, with that layer's own paint`;
+  (`store/insert-asset.test.ts`) `two inserted assets whose kept markup has the same ids keep their
+own`, `an asset brings the kept definitions its shapes use`, `a drawing
 with an Inkscape file's layers inserted opens again`; E2E
   (`e2e/web/svg-clipboard.spec.ts`): `shapes copied, cut and pasted with the keys, also into
 another drawing with their pattern`.
@@ -1126,18 +1131,28 @@ opening`).
     there too. An unmoved layer is so written with its source `x` and `y` and no transform; a
     move, turn or scale carries the reference along, as in a browser. A layer without a kept
     reference has no `origin`.
-  - Convert to Path writes the `origin` into the `d`, the paints, the transform and the keyed
-    position, and drops it; a boolean's result has none.
+  - A path made from such a layer (Convert to Path) keeps the `origin` and its `x` and `y`; its
+    `d` is written at that point. A boolean's result has none, and replacing the last kept
+    reference (a new fill, say) drops it.
+  - A size edit from the right or bottom side leaves the paint and the references in place. The
+    top-left handle and a `<line>`'s first end move the layer's own 0,0, and they go with it.
+  - A kept `<animateTransform>` that replaces the transform (no `additive="sum"`) gets
+    `additive="sum"` where it is the only one in the drawing that animates the element, names no target
+    (`href`) and the element has no transform: that is
+    the same there, and it goes along when the layer is moved, turned or scaled. Limit: any other
+    one that replaces plays where the source had it.
   - An `objectBoundingBox` gradient is mapped on the shape's box; a path's is its curve's own
     box, whatever way its `d` is written (relative, `H` and `V`, arcs, also with their flags
-    unspaced, `a5 5 0 01-5 5`).
+    unspaced, `a5 5 0 01-5 5`). A slanted linear one in a box that is not square gets the end point
+    that paints the same, as its colours do not run at right angles to its line there.
   - Limit: the region of a filter the model takes over (a blur, a shadow) becomes the
     editor's own (svg-effects.md, Filters).
   - Acceptance (`io/svg-source-space.test.ts`, by pixels, each shape with each kind of
-    reference and transform): `the canvas and the saved file draw it as the source does`,
+    reference and transform): `a kept animateTransform that replaces the transform goes along with
+its layer`, `a diagonal gradient of the box keeps its angle`, `the canvas and the saved file draw it as the source does`,
     `moved, turned and scaled, its paint and references go along`, `a path made from it looks
-the same`, `resized, its paint and references stay where they were`, `the gradient spans the
-path itself`.
+the same`, `resized from its right and bottom sides, its paint and references stay`, `the
+gradient spans the path itself`.
 - **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,
   `context-stroke`, `currentColor`) on the element itself stays verbatim in the layer's kept
   attributes, and the model's paint is none. A layer's own kept stroke paint is a normal
@@ -1145,7 +1160,9 @@ path itself`.
   cap, join, dash and dash offset are read, shown in Properties, edited (Properties,
   `setStyle`) and written exactly as any stroke's; the export and the canvas use the kept
   paint string as the stroke value. Such a layer draws no editor marker (its colour is
-  unknown); its markers stay as they were. A new marker, gradient, filter or clip id never
+  unknown); its markers stay as they were, one of this editor's too, as kept attributes
+  (`io/svg-markers.test.ts`: `an arrowhead of this editor on a currentColor line stays as it was
+written`). A new marker, gradient, filter or clip id never
   takes an id a kept definition has. A gradient, filter, clip or marker the model took over also
   stays a kept definition while a mask, a pattern, other kept markup or the kept stylesheet
   names it (`io/svg-save-keeps.test.ts`: `a Save leaves no reference without its definition`).
@@ -2008,6 +2025,10 @@ and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   Shift+Tab). Tests: `the canvas shows no focus ring after a press`, `keys after a press
 keep the focus ring off and Tab focus shows it`, `Tab to a control inside the canvas and
 Shift+Tab back shows the focus ring`.
+- **One pointer at a time:** while a finger is down on the canvas (a handle, a layer, a
+  drawing tool), a second one starts nothing of its own. Tests: `a second finger during a drag
+starts nothing of its own`; E2E (`e2e/web/svg-handles.spec.ts`): `a second finger during a handle
+drag changes nothing`.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
   takes the suite's shared disabled look (shell.md, Disabled controls), never hidden and
   with no disabled styling of its own.

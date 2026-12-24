@@ -268,6 +268,9 @@ it('a save that ends while the dialog is open keeps the categories as the user t
   expect(f.inspect).toHaveBeenCalledOnce()
 })
 
+/** a password is tried with 100,000 rounds of a hash: seconds on a busy machine */
+const CRYPTO = { timeout: 30_000 }
+
 it('a document with a password says that it cannot be inspected', async () => {
   const { readFileSync } = await import('node:fs')
   const { resolve } = await import('node:path')
@@ -278,7 +281,30 @@ it('a document with a password says that it cannot be inspected', async () => {
   component = mount(HiddenDataDialog, { target: document.body })
   ui.inspectDocument = 't1'
   flushSync()
-  await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
+  await vi.waitFor(() => expect(f.notify).toHaveBeenCalled(), CRYPTO)
   expect(f.notify.mock.calls[0]![0]()).toMatch(/protected with a password/)
   expect(f.inspect).not.toHaveBeenCalled()
-})
+}, 60_000)
+
+it("a workbook under Excel's own password is inspected, and Remove writes it under that password again", async () => {
+  const { readFileSync } = await import('node:fs')
+  const { resolve } = await import('node:path')
+  const { decryptDocx } = await import('@gladoffice/docs-core/docx-crypto')
+  const book = resolve(import.meta.dirname, '../../../../e2e/fixtures/protected/excel-own.xlsx')
+  const bytes = new Uint8Array(readFileSync(book))
+  const { plain } = await decryptDocx(bytes, 'VelvetSweatshop')
+  f.capture.mockResolvedValue({ id: 'report', name: 'Report.xlsx', bytes })
+  f.inspect.mockResolvedValue([{ category: 'properties', count: 1, items: [] }])
+  f.tabs = [{ id: 't1', kind: 'sheets', title: 'Report.xlsx', editRev: 3, file: f.captured }]
+  component = mount(HiddenDataDialog, { target: document.body })
+  ui.inspectDocument = 't1'
+  flushSync()
+  const dialog = document.querySelector<HTMLDialogElement>('#hidden-data-dialog')!
+  await vi.waitFor(() => expect(button(dialog, 'remove')).not.toBeNull(), CRYPTO)
+  expect(f.inspect).toHaveBeenCalledWith(plain, 'docx')
+  button(dialog, 'remove')!.click()
+  await vi.waitFor(() => expect(f.reopen).toHaveBeenCalled(), CRYPTO)
+  expect(f.remove).toHaveBeenCalledWith(plain, 'docx', ['properties'])
+  const written = (f.reopen.mock.calls[0]![1] as { bytes: Uint8Array }).bytes
+  expect((await decryptDocx(written, 'VelvetSweatshop')).plain).toEqual(new Uint8Array([2]))
+}, 60_000)

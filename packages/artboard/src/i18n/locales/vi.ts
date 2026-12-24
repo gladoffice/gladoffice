@@ -400,6 +400,7 @@ export default {
   Starts: 'Bắt đầu',
   'With the page': 'Cùng với trang',
   'On click': 'Khi nhấp',
+  'On click of {name}': 'Khi nhấp vào {name}',
   Duration: 'Thời lượng',
   Delay: 'Độ trễ',
   Preview: 'Xem trước',

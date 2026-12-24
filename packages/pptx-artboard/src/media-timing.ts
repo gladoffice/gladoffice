@@ -17,7 +17,7 @@ const TIME_NODES = /<!--[\s\S]*?-->|<p:cTn\b[^>]*>/g
 const attribute = (tag: string, name: string) =>
   new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`, 's').exec(tag)?.[2]?.trim()
 
-interface Span {
+export interface Span {
   start: number
   openEnd: number
   close: number
@@ -26,7 +26,7 @@ interface Span {
 }
 
 /** A balanced element span, including self-closing containers. */
-function span(xml: string, tag: string, from = 0): Span | null {
+export function span(xml: string, tag: string, from = 0): Span | null {
   const re = new RegExp(`<!--[\\s\\S]*?-->|</?${tag}\\b[^>]*>`, 'g')
   re.lastIndex = from
   let start = -1
@@ -52,7 +52,7 @@ function span(xml: string, tag: string, from = 0): Span | null {
 
 /** The slide's <p:timing>. A bodySuffix starts inside p:spTree, so look only after
  * </p:cSld>: p:cSld's own extLst comes before it. */
-function slideTiming(xml: string): Span | null {
+export function slideTiming(xml: string): Span | null {
   const cSldEnd = xml.indexOf('</p:cSld>')
   return span(xml, 'p:timing', cSldEnd < 0 ? 0 : cSldEnd)
 }
@@ -184,7 +184,8 @@ export function canonicalMediaTargetXml(bodySuffix: string, spid: number): strin
   const timing = slideTiming(bodySuffix)
   if (!timing) return bodySuffix
   const xml = bodySuffix.slice(timing.start, timing.end)
-  const tags = /<!--[\s\S]*?-->|<p:(spTgt|extLst)\b[^>]*>/g
+  // a held one is not about to be removed (triggers.ts)
+  const tags = /<!--[\s\S]*?-->|<p:(spTgt(?! kept)|extLst)\b[^>]*>/g
   const chunks: string[] = []
   let offset = 0
   for (let m; (m = tags.exec(xml));) {

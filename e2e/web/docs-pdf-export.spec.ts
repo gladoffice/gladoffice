@@ -444,6 +444,9 @@ test.describe('with downloads', () => {
       await fileMenu(frame, 'Export PDF')
       await expect.poll(() => held, { timeout: 150_000 }).toBe(true)
       await closeActive(page)
+      // closing would stop the export, so the shell asks first (shell.md, Long actions)
+      const ask = page.getByRole('dialog', { name: /^Close Sections/ })
+      await ask.getByRole('button', { name: 'Close anyway' }).click()
       await expect(page.locator('.tab')).toHaveCount(0)
       release()
       // give a late result every chance to arrive

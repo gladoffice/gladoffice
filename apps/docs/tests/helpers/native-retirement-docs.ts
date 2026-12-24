@@ -3,6 +3,7 @@ import './lazy-parts'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
+import { pasteReader } from '@gladoffice/docs-core/editor/paste-source'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import Docs from '../../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../../src/renderer/document-controller.svelte'
@@ -53,7 +54,9 @@ afterEach(async () => {
   document.body.replaceChildren()
 })
 
-export async function nativeRetirementDocs() {
+/** `early`: before the code that reads pastes is in */
+export async function nativeRetirementDocs({ early = false } = {}) {
+  if (!early) await pasteReader.ready()
   const host = testHost()
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: DocumentController

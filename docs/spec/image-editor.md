@@ -4952,7 +4952,9 @@ APNG's Info in place beside selections, keeping its frames`).
     build), its `avif_enc.wasm` copied beside the CLI bundle (2026-12-11; `image apply and
 convert write AVIF with the app encoder`). The app's save options (Save options above) are flags
     of `image apply` and of `convert`: `--quality 1-100` (JPEG and lossy WebP,
-    default 90 as the Save As card starts; AVIF, default 60), `--lossless` (WebP: our own VP8L writer),
+    default 90 as the Save As card starts; AVIF, default 60), `--lossless` (WebP: our own VP8L writer;
+    `image apply` keeps a lossless WebP lossless without it, unless `--quality` is given: `image
+apply keeps a lossless WebP lossless, unless --quality asks for a lossy one`),
     `--colors 0|2-256` (PNG: a palette of that many colours by our own indexed PNG
     writer, 0 full colour; GIF: the colours a frame, default 256) and `--dither`
     (Floyd–Steinberg, PNG with a palette and GIF). The MCP `image_apply` takes `quality`,

@@ -17,6 +17,7 @@ import {
   matrixForTransform,
   multiplyMatrices,
   pathBounds,
+  readsCoordinates,
 } from '../model/geometry'
 import {
   WEB_ADDRESS,
@@ -205,10 +206,8 @@ function transformFor(element: Element, offset: Vec2, context: ImportContext): T
   return transformFromMatrix(matrix, context.warnings, label)
 }
 
-/** Kept attributes and children that are measured in the element's own coordinates. */
-const readsCoordinates = (node: SceneNode) =>
-  Object.values(node.attrs ?? {}).some((value) => value.includes('url(')) ||
-  /<(?:animate|set\b)/.test(node.preservedChildren ?? '')
+/** An animation of a shape's place, which reads its coordinates also where they start at 0. */
+const PLACE_ANIMATION = /\battributeName=["'](?:c?[xy]|[xy][12])["']/
 
 /**
  * Gives each layer that kept something measured in its element's coordinates the `origin` it
@@ -218,7 +217,9 @@ const readsCoordinates = (node: SceneNode) =>
 function keepOrigins(context: ImportContext): void {
   for (const [id, origin] of context.offsets) {
     const node = context.nodes[id]
-    if (node && readsCoordinates(node)) context.nodes[id] = { ...node, origin }
+    if (!node || !readsCoordinates(node)) continue
+    if (origin.x || origin.y || PLACE_ANIMATION.test(node.preservedChildren ?? ''))
+      context.nodes[id] = { ...node, origin }
   }
 }
 
@@ -412,6 +413,26 @@ function* bakeStyleSheet(context: ImportContext): Generator<void, void> {
   yield* bakeElementTree(context.preservation.root, context, createWarningList())
 }
 
+/**
+ * The one animation that replaces the transform of an element without any adds to it instead:
+ * the same there, and it follows the layer's own (docs/spec/svg-editor.md, Source coordinates).
+ */
+function addToTransform(element: Element): void {
+  if (element.getAttribute('transform')?.trim()) return
+  if (!Array.from(element.children).some((child) => isSvgElement(child, 'animateTransform'))) return
+  const named = (turn: Element) => turn.getAttribute('href') ?? turn.getAttribute('xlink:href')
+  // those that animate this element, from anywhere in the drawing
+  const [turn, ...more] = Array.from(
+    element.ownerDocument.getElementsByTagNameNS(SVG_NAMESPACE, 'animateTransform'),
+  ).filter((other) => {
+    const target = named(other)?.trim()
+    return target === undefined ? other.parentElement === element : target === `#${element.id}`
+  })
+  if (!turn || more.length > 0 || named(turn) !== null) return
+  // one with `to` alone starts from the transform there is
+  if (turn.hasAttribute('from') || turn.hasAttribute('values')) turn.setAttribute('additive', 'sum')
+}
+
 function* importElement(
   element: Element,
   inherited: StyleState,
@@ -445,6 +466,7 @@ function* importElement(
     context.warnings,
     context.viewport,
   )
+  addToTransform(element)
   const preservedChildren = preservedChildrenOf(context.preservation, element)
   const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], context, style)
   const visible = propertyValue(element, declarations, 'display')?.trim() !== 'none'
@@ -461,7 +483,7 @@ function* importElement(
   // the one place a shape's x and y leave its coordinates: its transform takes them on and
   // its paints follow (docs/spec/svg-editor.md, Source coordinates)
   const placed = (offset: Vec2, box: () => Bounds) => {
-    if (offset.x !== 0 || offset.y !== 0) context.offsets.set(id, offset)
+    context.offsets.set(id, offset)
     return {
       transform: transformFor(element, offset, context),
       ...paintAndStroke(style, { box, offset }, context, `<${tag}>`),

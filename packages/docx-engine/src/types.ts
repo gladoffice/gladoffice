@@ -1283,7 +1283,7 @@ export interface TableParagraph extends ParaFormat {
   /** made by Enter at the very start of its source: written before it; set by the editor */
   before?: true
   /** as Block.paraMarkIns */
-  paraMarkIns?: true
+  paraMarkIns?: RevisionInfo
   /** the block content control around this cell paragraph (display-only: the cell patch keeps
    *  the control's bytes); group numbers the controls of one cell, item = a repeating-section
    *  item, which takes the paragraphs Enter adds in it; first/last = the paragraph opens or
@@ -1795,12 +1795,12 @@ export interface Block {
       ilvl?: number
     }
   }
-  /** Top-level block insertion/deletion wrapper (w:ins/w:del around w:p or w:tbl). */
+  /** A whole table, picture or equation inserted or deleted; text has it on its runs and mark. */
   blockRevision?: { kind: 'ins' | 'del' } & RevisionInfo
   /** Tracked deletion of the paragraph mark (w:pPr/w:rPr/w:del): Word joins the paragraph into the next one. */
-  paraMarkDel?: { author: string; date?: string; id?: string }
+  paraMarkDel?: RevisionInfo
   /** The paragraph mark is a tracked insertion or moved here (w:pPr/w:rPr/w:ins or w:moveTo). */
-  paraMarkIns?: true
+  paraMarkIns?: RevisionInfo
 }
 
 /** numbering marker of a textbox paragraph, resolved at parse time (display only) */
@@ -2023,10 +2023,9 @@ export interface GeneratedBlock {
    * applyRawPPr then strips <w:pPrChange> from rawPPr so the saved file is clean.
    */
   pPrChange?: string | null
-  /** Block.paraMarkIns as edited: absent once the inserted mark is accepted */
-  paraMarkIns?: true
-  /** Used by editor dirty detection; SaveBlock carries the actual wrapper metadata. */
-  blockRevision?: ({ kind: 'ins' | 'del' } & RevisionInfo) | null
+  /** the tracked changes of the paragraph mark as edited; null: none, absent: as in rawPPr */
+  paraMarkIns?: RevisionInfo | null
+  paraMarkDel?: RevisionInfo | null
 }
 
 /** display-only formatting a paragraph style contributes (for on-screen fidelity) */

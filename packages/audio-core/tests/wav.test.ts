@@ -87,6 +87,19 @@ describe('wav', () => {
     expect(() => readWav(new Uint8Array(20))).toThrow()
   })
 
+  it('a WAV whose recorder never closed it opens with the sound that is there', () => {
+    const wav = writeWav([Float32Array.of(0.25, -0.5, 0.75)], 48000)
+    const view = new DataView(wav.buffer)
+    view.setUint32(40, 0, true)
+    // a file that says it is whole has no sound: what follows is another chunk
+    expect(readWav(wav).channels[0]).toHaveLength(0)
+    // the sizes a recorder writes first and corrects at the end: none, or an empty file's
+    for (const riff of [0, 36]) {
+      view.setUint32(4, riff, true)
+      expect([...readWav(wav).channels[0]!]).toEqual([0.25, -0.5, 0.75])
+    }
+  })
+
   it('an RF64 WAV opens, its sizes taken from the bytes there are', () => {
     // RF64 (and BW64): the RIFF sizes are 0xFFFFFFFF, the real ones sit in a ds64 chunk
     const pcm = new Uint8Array(8)

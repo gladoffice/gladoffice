@@ -23,6 +23,7 @@ import type {
   TextElement,
 } from '../types'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { shownCase } from '@gladoffice/platform/text-case'
 import { pageHeight } from '../utils/pages'
 import { isGradient } from '../utils/fills'
 import { shownPages } from './print'
@@ -532,7 +533,7 @@ class PageReader {
         styles.set(parent, style)
       }
       if (!style) continue
-      const transform = this.view.getComputedStyle(parent).textTransform
+      const shown = shownCase(n)
       const clip = this.clipOf(parent)
       for (const { segment, index } of segmenter.segment(n.data)) {
         if (segment === '\n' || segment === '\r\n') {
@@ -554,7 +555,7 @@ class PageReader {
           bottom: r.bottom - this.origin.top,
         }
         if (!visibleIn(box, clip, this.origin)) continue
-        const text = transformed(segment, transform)
+        const text = shown?.slice(index, index + segment.length).join('') ?? segment
         const g: MeasuredGrapheme = { ...box, text, ink: this.fonts.ink(parent, text, this.view) }
         this.chars.push(buildChar(g, style, this.heightPx, paragraph))
       }
@@ -647,13 +648,6 @@ function visibleIn(b: PxBox, clip: PxBox | null, page: DOMRect): boolean {
   const right = Math.min(clip?.right ?? page.width, page.width)
   const bottom = Math.min(clip?.bottom ?? page.height, page.height)
   return b.left < right && b.right > left && b.top < bottom && b.bottom > top
-}
-
-/** CSS text-transform applied to a grapheme (the DOM keeps the untransformed text). */
-function transformed(text: string, transform: string): string {
-  if (transform === 'uppercase') return text.toUpperCase()
-  if (transform === 'lowercase') return text.toLowerCase()
-  return text
 }
 
 /** Hide the text in `root` while it is captured (its characters are read as text). */

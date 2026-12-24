@@ -104,6 +104,7 @@ describe('the content site', () => {
         addEventListener: (type: string, listener: (event: unknown) => void) =>
           type === 'message' && listeners.push(listener),
         removeEventListener: () => undefined,
+        navigator,
         ResizeObserver: class {
           observe() {}
         },
@@ -181,6 +182,7 @@ describe('the content site', () => {
         type === 'keydown' ? keys.push(listener) : type === 'message' && listeners.add(listener),
       removeEventListener: (_: string, listener: (event: unknown) => void) =>
         listeners.delete(listener),
+      navigator,
       ResizeObserver: class {
         observe() {}
       },
@@ -225,11 +227,16 @@ describe('the content site', () => {
     expect(keys).toHaveLength(1)
   })
 
-  it('a page that scrolls is a Tab stop, and one that fits its frame is not', () => {
+  it.each([
+    ['a page that scrolls is a Tab stop, and one that fits its frame is not', 'Chrome/151.0', '0'],
+    // a tabindex on the root of a page without links keeps Shift+Tab in it there
+    ['Firefox makes the page a Tab stop itself', 'Gecko/20100101 Firefox/153.0', null],
+  ])('%s', (_, userAgent, scrolling) => {
     const { window } = new JSDOM('<!doctype html><body></body>', {
       runScripts: 'outside-only',
       url: 'https://usercontent.gladoffice.com/show',
     })
+    Object.defineProperty(window.navigator, 'userAgent', { value: userAgent })
     let resized = () => {}
     let height = 100
     Object.defineProperty(window.HTMLElement.prototype, 'clientHeight', { get: () => 100 })
@@ -255,7 +262,7 @@ describe('the content site', () => {
     expect(stop()).toBeNull()
     height = 101
     resized()
-    expect(stop()).toBe('0')
+    expect(stop()).toBe(scrolling)
     // a frame made taller fits its page again
     height = 100
     window.dispatchEvent(new window.Event('resize'))
