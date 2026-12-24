@@ -24,7 +24,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS, P14, P15 } from './transitions'
 import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
-import { splitTriggers, triggerSequences, withoutSequences } from './triggers'
+import { settledTiming, splitTriggers, triggerSequences, withoutSequences } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX } from './units'
 import type { ExportNotice } from './export-paint'
@@ -346,7 +346,8 @@ export function writeTiming(
     },
     spidOf,
   )
-  if (triggers.length || replaced.size) {
+  const triggered = triggers.length > 0 || replaced.size > 0
+  if (triggered) {
     const body = normalizedTimingXml(slide.bodySuffix)
     const old = triggerSequences(body).filter((s) => !s.own && replaced.has(s.spid ?? -1))
     slide.bodySuffix = patchSlideTimingXml(withoutSequences(body, old), anims)
@@ -358,6 +359,7 @@ export function writeTiming(
   // the effects' sounds, in the engine's effect order (docs/spec/sound-effects.md)
   writeEffectSounds(opened, slide, sounds)
   if (triggers.length) slide.bodySuffix = splitTriggers(slide.bodySuffix, triggers)
+  if (triggered) slide.bodySuffix = settledTiming(slide.bodySuffix)
 }
 
 /** PowerPoint's move for each side a page comes from */

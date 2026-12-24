@@ -365,8 +365,7 @@ describe('presenter view controls', () => {
       )
     expect(hidden()).toEqual([true, true])
     press(console_().querySelector('[data-presenter-slide] [data-el-id="question"]'))
-    await new Promise((r) => setTimeout(r, 20))
-    expect(hidden()).toEqual([false, false])
+    await vi.waitFor(() => expect(hidden()).toEqual([false, false]))
     expect(shownIndex()).toBe('0')
     // on the next visit it waits for its click again
     press(byLabel('Next page'))

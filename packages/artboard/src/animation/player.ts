@@ -65,6 +65,8 @@ export function artboardPlayer(
     sent?: true
   }
   let runs: Run[] = []
+  /** where the motion paths played so far leave their elements */
+  let stands: ReturnType<typeof pathEnds> = new Map()
   /** parts held at their first frame until their step plays (docs/spec/motion.md, 9.7) */
   let held: { node: Element; a: Animation }[] = []
   const perf = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
@@ -504,12 +506,35 @@ export function artboardPlayer(
   }
   /** a step has played on a node: an exit leaves it hidden; what does not stay is dropped */
   function ended(run: Run, i: number) {
-    if (run.s.kind === 'exit') run.nodes[i]!.classList.add(HIDDEN)
-    if (!run.s.hold) {
-      for (const a of run.anims[i] || []) a.cancel()
-      run.anims[i] = []
-      if (i === 0) drop(run)
-      if (P) P.restore(run.nodes[i]!)
+    if (run.s.kind === 'exit') {
+      const el = run.nodes[i]!
+      // shown again while it left: it stays
+      if (
+        runs.some(
+          (r) => entrance(r.s) && r.at > run.at && r.at <= time() && r.nodes.indexOf(el) >= 0,
+        )
+      )
+        return
+      el.classList.add(HIDDEN)
+    }
+    if (!run.s.hold) clear(run, i)
+  }
+  function entrance(s: Step): boolean {
+    return (s.kind || 'entrance') === 'entrance'
+  }
+  /** take a run's animations and pieces off a node */
+  function clear(run: Run, i: number) {
+    for (const a of run.anims[i] || []) a.cancel()
+    run.anims[i] = []
+    if (i === 0) drop(run)
+    if (P) P.restore(run.nodes[i]!)
+  }
+  /** an entrance starts on a node: an exit it was still playing would take it away again */
+  function show(run: Run, el: HTMLElement) {
+    el.classList.remove(HIDDEN)
+    for (const r of runs) {
+      const i = r.s.kind === 'exit' && r.at < run.at ? r.nodes.indexOf(el) : -1
+      if (i >= 0 && r.anims[i] && r.anims[i]!.length) clear(r, i)
     }
   }
   /** take a run's pieces off the page */
@@ -544,10 +569,9 @@ export function artboardPlayer(
     run.nodes.forEach((el, i) => {
       // an entrance shows the element when it starts (never its first frame while it
       // waits: a clipped or moved copy); an emphasis or an exit plays on what is there
-      if ((s.kind || 'entrance') === 'entrance') {
-        if (local >= 0) el.classList.remove(HIDDEN)
-        else if (pausedAt === null)
-          timers.push(setTimeout(() => el.classList.remove(HIDDEN), -local))
+      if (entrance(s)) {
+        if (local >= 0) show(run, el)
+        else if (pausedAt === null) timers.push(setTimeout(() => show(run, el), -local))
       }
       const end = span(s)
       const done = local >= end
@@ -694,7 +718,8 @@ export function artboardPlayer(
     let start = 0
     let end = 0
     const tops: Run[] = []
-    for (const s of steps) {
+    for (const step of steps) {
+      const s = placed(step)
       start += s.delay
       const run: Run = { s, at: at + start, nodes: nodes(s), anims: [] }
       runs.push(run)
@@ -728,14 +753,30 @@ export function artboardPlayer(
    * where an element's motion paths leave it (the last one that ran on it), and its turn
    * when the path orients it (custom-motion-extras.md, 12.4)
    */
-  function pathEnds(steps: Step[]): Map<HTMLElement, [string, string]> {
-    const out = new Map<HTMLElement, [string, string]>()
+  function pathEnds(steps: Step[]): Map<HTMLElement, [number, number, string]> {
+    const out = new Map<HTMLElement, [number, number, string]>()
     for (const s of steps)
       if (s.kind === 'path' && s.kf && s.kf.length) {
         const end = s.kf[s.kf.length - 1]!
         const turn = end.rotate === undefined ? '' : end.rotate + 'deg'
-        for (const el of nodes(s)) out.set(el, [(end.x || 0) + 'px ' + (end.y || 0) + 'px', turn])
+        for (const el of nodes(s)) out.set(el, [end.x || 0, end.y || 0, turn])
       }
+    return out
+  }
+  /**
+   * A motion path from where its element stands: clicks on elements play theirs in any order,
+   * and a path is compiled from where the slide's own order leaves the element (from its place
+   * for a click on an element)
+   */
+  function placed(s: Step): Step {
+    if (!timeline.triggers || s.kind !== 'path' || !s.kf || !s.kf.length) return s
+    const el = nodes(s)[0]
+    if (!el) return s
+    const from = pathEnds(main.slice(0, Math.max(0, main.indexOf(s)))).get(el) || [0, 0]
+    const at = stands.get(el) || [0, 0]
+    const [dx, dy] = [at[0] - from[0], at[1] - from[1]]
+    const out = { ...s, kf: s.kf.map((f) => ({ ...f, x: (f.x || 0) + dx, y: (f.y || 0) + dy })) }
+    pathEnds([out]).forEach((end, node) => stands.set(node, end))
     return out
   }
 
@@ -744,6 +785,7 @@ export function artboardPlayer(
       stop()
       settle()
       runs = []
+      stands.clear()
       clickIndex = 0
       pausedAt = null
       rest()
@@ -788,8 +830,9 @@ export function artboardPlayer(
       runs = []
       clickIndex = timeline.clicks.length
       // every motion path played: each element where its paths end; the camera at rest
-      pathEnds(main).forEach(([at, turn], el) => {
-        el.style.translate = at
+      stands = pathEnds(main)
+      stands.forEach(([x, y, turn], el) => {
+        el.style.translate = x + 'px ' + y + 'px'
         el.style.rotate = turn
       })
       for (const s of all) {

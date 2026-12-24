@@ -3,7 +3,7 @@
 // Triggers). The engine reads and writes the main sequence only: one is read as if it were the
 // main one, and written at the end of the main one, then moved out of it.
 import type { Slide } from '@gladoffice/pptx-engine'
-import { span, type Span } from './media-timing'
+import { normalizedTimingXml, slideTiming, span, type Span } from './media-timing'
 
 interface TriggerSequence {
   start: number
@@ -17,7 +17,12 @@ interface TriggerSequence {
 
 /** the slide's interactive sequences (`body`: normalizedTimingXml's) */
 export function triggerSequences(body: string): TriggerSequence[] {
-  return [...body.matchAll(/<p:seq\b(?:(?!<\/p:seq>).)*<\/p:seq>/gs)].flatMap((m) => {
+  // the slide's own timing: PowerPoint 2010 writes a second one for older versions
+  const timing = slideTiming(body)
+  if (!timing) return []
+  return [
+    ...body.slice(timing.start, timing.end).matchAll(/<p:seq\b(?:(?!<\/p:seq>).)*<\/p:seq>/gs),
+  ].flatMap((m) => {
     const [xml] = m
     if (!/^<p:seq\b[^>]*>\s*<p:cTn\b[^>]*\bnodeType="interactiveSeq"/.test(xml)) return []
     const start = span(xml, 'p:stCondLst')
@@ -29,10 +34,11 @@ export function triggerSequences(body: string): TriggerSequence[] {
     const clicked = conds.length === 1 && /\bevt="onClick"/.test(conds[0]![1]!) && conds[0]![2]
     const targets = new Set([...xml.matchAll(/<p:spTgt\b[^>]*\bspid="(\d+)"/g)].map((t) => t[1]))
     const kinds = presets(xml)
+    const at = timing.start + m.index
     return [
       {
-        start: m.index,
-        end: m.index + xml.length,
+        start: at,
+        end: at + xml.length,
         xml,
         spid: clicked ? Number(clicked) : null,
         own: targets.size === 1 && !!kinds.length && kinds.every((kind) => kind === 'mediacall'),
@@ -45,19 +51,72 @@ export function triggerSequences(body: string): TriggerSequence[] {
 export const presets = (xml: string): string[] =>
   [...xml.matchAll(/<p:cTn\b[^>]*\bpresetClass="(\w+)"/g)].map((m) => m[1]!)
 
+/** whether an effect of a sequence plays more than once or back again, which the model cannot say */
+export const repeats = (xml: string): boolean =>
+  /<p:cTn\b(?=[^>]*\bpresetClass=)[^>]*\b(?:repeatCount="|repeatDur="|autoRev="(?:1|true)")/.test(
+    xml,
+  )
+
 /** a slide with this sequence as its main one, for the engine's readers */
 export const asMain = (slide: Slide, { xml }: TriggerSequence): Slide => ({
   ...slide,
   bodySuffix: `<p:timing>${xml.replace('nodeType="interactiveSeq"', 'nodeType="mainSeq"')}</p:timing>`,
 })
 
-/** the body without these sequences, and without a timing that then holds nothing */
-export function withoutSequences(body: string, sequences: TriggerSequence[]): string {
+/** the body with each of these sequences as `write` has it */
+function rewritten(
+  body: string,
+  sequences: TriggerSequence[],
+  write: (xml: string) => string,
+): string {
   let out = body
-  for (const { start, end } of [...sequences].reverse()) out = out.slice(0, start) + out.slice(end)
-  const timing = span(out, 'p:timing')
-  const empty = timing && !out.slice(timing.start, timing.end).includes('<p:spTgt')
-  return empty ? out.slice(0, timing.start) + out.slice(timing.end) : out
+  for (const { start, end, xml } of [...sequences].reverse())
+    out = out.slice(0, start) + write(xml) + out.slice(end)
+  return out
+}
+
+export const withoutSequences = (body: string, sequences: TriggerSequence[]): string =>
+  rewritten(body, sequences, () => '')
+
+/**
+ * The shapes `was` are written again as `now`: the sequences they start or play in go on with
+ * it. Called before they are deleted, which takes their sequences along.
+ */
+export function followShape(slide: Slide, was: readonly unknown[] = [], now?: number): void {
+  if (now === undefined || !slide.bodySuffix.includes('interactiveSeq')) return
+  const body = normalizedTimingXml(slide.bodySuffix)
+  const followed = rewritten(
+    body,
+    triggerSequences(body).filter((s) => !s.own),
+    (xml) =>
+      xml.replace(/\bspid="(\d+)"/g, (id, n) => (was.includes(Number(n)) ? `spid="${now}"` : id)),
+  )
+  if (followed === body) return
+  slide.bodySuffix = followed
+  slide.structureDirty = true
+}
+
+/**
+ * The body once its timing is written: none that holds nothing, and one version of it where the
+ * file had two (`mc:AlternateContent`) and nothing left in it needs a newer PowerPoint.
+ */
+export function settledTiming(body: string): string {
+  const timing = slideTiming(body)
+  if (!timing) return body
+  const versions = [
+    ...body.matchAll(
+      /<mc:AlternateContent\b(?:(?!<\/mc:AlternateContent>).)*<\/mc:AlternateContent>/gs,
+    ),
+  ]
+    .map((m) => ({ start: m.index, end: m.index + m[0].length }))
+    .find((v) => v.start < timing.start && v.end > timing.end)
+  const xml = body.slice(timing.start, timing.end)
+  // the first version is gone with its last effect: the one for older versions goes too
+  const stale = versions && body.slice(versions.start, timing.start).includes('<mc:Fallback')
+  const kept = !stale && xml.includes('<p:spTgt') ? xml : ''
+  if (versions && /[<\s](?!(?:p|a|r|xmlns):)\w+:/.test(kept)) return body
+  const { start, end } = versions ?? timing
+  return body.slice(0, start) + kept + body.slice(end)
 }
 
 /** the direct `p:par` children of the list at `list` */

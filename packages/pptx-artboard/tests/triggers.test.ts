@@ -2,6 +2,8 @@
 // Effects a click on an object starts, to and from PowerPoint (docs/spec/pptx-mapping.md,
 // Animations, Triggers).
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import {
   createDocument,
@@ -11,6 +13,7 @@ import {
   type CanvasElement,
   type ArtboardDocument,
   type ElementAnimation,
+  type GroupElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -87,6 +90,18 @@ async function opened(edit: (xml: string) => string = (xml) => xml) {
   const el = (name: string) => doc.pages[0]!.elements.find((e) => nameOf(e) === name) as TextElement
   return { bytes, doc, base, report, el }
 }
+/** the first question's two effects wait for a double click */
+const onDoubleClick = (xml: string) =>
+  xml.replace(/(nodeType="interactiveSeq"><p:stCondLst><p:cond evt=")onClick/, '$1onDblClick')
+/** the timing as PowerPoint writes it for a bounce end, and again for older versions */
+const inTwoVersions = (xml: string) =>
+  xml.replace(
+    /<p:timing>[\s\S]*<\/p:timing>/,
+    (timing) =>
+      '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
+      '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14">' +
+      `${timing}</mc:Choice><mc:Fallback>${timing}</mc:Fallback></mc:AlternateContent>`,
+  )
 const lost = (report: { items: { code: string; count: number }[] }) =>
   report.items.filter((i) => i.code === 'animation.trigger').map((i) => i.count)
 
@@ -188,12 +203,64 @@ describe('effects started by a click on an object in PowerPoint', () => {
     })
   })
 
-  it("a bookmark's sequence is listed as lost and kept", async () => {
-    // the first question's two effects wait for something else than its click
+  it('a sequence that something else than a click starts is listed as lost and kept', async () => {
+    const { doc, base, report, el } = await opened(onDoubleClick)
+    expect(lost(report)).toEqual([2])
+    expect(played(doc)).toEqual({ title: PLAYED.title, a2: PLAYED.a2 })
+    el('a2').color = '#123456'
+    const saved = await savePptxOnto(doc, base)
+    await valid(saved.bytes)
+    expect(sequences(slide(saved.bytes))).toHaveLength(2)
+    expect(slide(saved.bytes)).toContain('evt="onDblClick"')
+  })
+
+  it('a kept sequence follows a shape that is written again', async () => {
+    const { doc, base, el } = await opened(onDoubleClick)
+    // the object that starts it, and the shape it shows
+    for (const name of ['q1', 'a1']) el(name).color = '#123456'
+    const saved = await savePptxOnto(doc, base)
+    await valid(saved.bytes)
+    expect(saved.notice).toEqual([])
+    const [kept] = sequences(slide(saved.bytes)).filter((s) => s.includes('onDblClick'))
+    const now = (name: string) => saved.source.pages[doc.pages[0]!.id]!.elements[el(name).id]
+    expect(new Set([...kept!.matchAll(/spid="(\d+)"/g)].map((m) => Number(m[1])))).toEqual(
+      new Set([now('q1'), now('a1')].flat()),
+    )
+  })
+
+  it('a kept sequence follows a shape in a group that is written again', async () => {
+    // the two questions in one group, whose child space is the slide's
+    const { doc, base } = await opened((xml) =>
+      onDoubleClick(xml).replace(
+        /<p:sp>(?:(?!<\/p:sp>)[\s\S])*<\/p:sp><p:sp>(?:(?!<\/p:sp>)[\s\S])*<\/p:sp>/,
+        (questions) => {
+          const at = '<a:off x="0" y="0"/><a:ext cx="9525000" cy="9525000"/>'
+          return (
+            '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="90" name="Group"/><p:cNvGrpSpPr/><p:nvPr/>' +
+            `</p:nvGrpSpPr><p:grpSpPr><a:xfrm>${at}${at.replace('a:off', 'a:chOff').replace('a:ext', 'a:chExt')}` +
+            `</a:xfrm></p:grpSpPr>${questions}</p:grpSp>`
+          )
+        },
+      ),
+    )
+    const group = doc.pages[0]!.elements.find((e) => e.type === 'group') as GroupElement
+    ;(group.children[0] as TextElement).color = '#123456'
+    const saved = await savePptxOnto(doc, base)
+    await valid(saved.bytes)
+    const xml = slide(saved.bytes)
+    // the group stays, with a new shape in it
+    expect(xml).toContain('<p:cNvPr id="90"')
+    expect(xml).toContain('123456')
+    const [kept] = sequences(xml).filter((s) => s.includes('onDblClick'))
+    const spid = /evt="onDblClick"[^>]*><p:tgtEl><p:spTgt spid="(\d+)"/.exec(kept!)![1]
+    expect(xml).toContain(`<p:cNvPr id="${spid}"`)
+  })
+
+  it('a repeated effect is listed as lost and kept with its repeat', async () => {
     const { doc, base, report, el } = await opened((xml) =>
       xml.replace(
-        /(nodeType="interactiveSeq"><p:stCondLst><p:cond evt=")onClick/,
-        '$1onMediaBookmark',
+        /(interactiveSeq"[\s\S]*?<p:cTn\b[^>]*?)( presetID=)/,
+        '$1 repeatCount="indefinite"$2',
       ),
     )
     expect(lost(report)).toEqual([2])
@@ -201,8 +268,63 @@ describe('effects started by a click on an object in PowerPoint', () => {
     el('a2').color = '#123456'
     const saved = await savePptxOnto(doc, base)
     await valid(saved.bytes)
+    expect(saved.notice).toEqual([])
+    expect(slide(saved.bytes)).toContain('repeatCount="indefinite"')
+  })
+
+  it('a timing PowerPoint 2010 wrote in two versions is read and written once', async () => {
+    const { doc, base, el } = await opened(inTwoVersions)
+    expect(played(doc)).toEqual(PLAYED)
+    el('a2').color = '#123456'
+    const saved = await savePptxOnto(doc, base)
+    await valid(saved.bytes)
+    expect(played((await importPptx(saved.bytes)).doc)).toEqual(PLAYED)
     expect(sequences(slide(saved.bytes))).toHaveLength(2)
-    expect(slide(saved.bytes)).toContain('evt="onMediaBookmark"')
+    for (const name of ['title', 'a1', 'a2']) {
+      delete el(name).animation
+      delete el(name).animations
+    }
+    const none = await savePptxOnto(doc, base)
+    await valid(none.bytes)
+    expect(slide(none.bytes)).not.toContain('<p:timing')
+  })
+
+  it('both versions stay while a kept effect needs the newer PowerPoint', async () => {
+    // a bounce end, in the first version only
+    const { doc, base, el } = await opened((xml) =>
+      inTwoVersions(onDoubleClick(xml)).replace(
+        /(evt="onDblClick"[\s\S]*?<p:cTn\b[^>]*?)( presetID=)/,
+        '$1 p14:presetBounceEnd="40000"$2',
+      ),
+    )
+    expect(played(doc)).toEqual({ title: PLAYED.title, a2: PLAYED.a2 })
+    el('a2').color = '#123456'
+    const saved = await savePptxOnto(doc, base)
+    await valid(saved.bytes)
+    const [newer, older] = slide(saved.bytes).split('<mc:Fallback>')
+    expect(newer).toMatch(/<mc:Choice[^>]*Requires="p14"><p:timing>[\s\S]*p14:presetBounceEnd/)
+    expect(older).toContain('<p:timing>')
+    expect(played((await importPptx(saved.bytes)).doc)).toEqual(played(doc))
+  })
+
+  it('a first effect of the slide itself goes beside the sequence of an object', async () => {
+    const path = '../../../fixtures/slides/09-transitions-animations.pptx'
+    const bytes = new Uint8Array(readFileSync(resolve(import.meta.dirname, path)))
+    const { doc, source } = await importPptx(bytes)
+    const base = { bytes, source, snapshot: structuredClone(doc) }
+    const page = doc.pages[4]!
+    const answer = page.elements.find((e) => effectsOf(e).length)!
+    const starts = effectsOf(answer).map((a) => a.clickOn)
+    expect(starts).toEqual([starts[0], starts[0]])
+    answer.animations = [...answer.animations!, click(9, { effect: 'pulse' })]
+    const saved = await savePptxOnto(doc, base)
+    await valid(saved.bytes)
+    const xml = strFromU8(unzipSync(saved.bytes)['ppt/slides/slide5.xml']!)
+    expect(sequences(xml)).toHaveLength(1)
+    expect(xml).toContain('nodeType="mainSeq"')
+    const again = (await importPptx(saved.bytes)).doc.pages[4]!.elements
+    const effects = again.flatMap(effectsOf)
+    expect(effects.map((a) => a.clickOn !== undefined).sort()).toEqual([false, true, true])
   })
 
   it('an object written as several shapes is clicked on its first', async () => {

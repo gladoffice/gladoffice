@@ -153,19 +153,17 @@ describe('present mode', () => {
     flushSync()
     const at = (id: string) => document.querySelector(`.present-mode [data-el-id="${id}"]`)
     const hidden = () => at('answer')!.classList.contains('artboard-anim-hidden')
-    const ask = async () => {
+    const ask = (gone: boolean) => {
       at('question')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-      await new Promise((r) => setTimeout(r, 20))
+      return vi.waitFor(() => expect(hidden()).toBe(gone))
     }
     expect(hidden()).toBe(true)
-    await ask()
-    expect(hidden()).toBe(false)
-    expect(played).toEqual(['pop'])
-    await ask()
-    expect(hidden()).toBe(true)
+    await ask(false)
+    await vi.waitFor(() => expect(played).toEqual(['pop']))
+    await ask(true)
     // after its last effect its first plays again
-    await ask()
-    expect(hidden()).toBe(false)
+    await ask(false)
+    await vi.waitFor(() => expect(played).toEqual(['pop', 'pop']))
     // a click beside it turns the page
     at('answer')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     flushSync()

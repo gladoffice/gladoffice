@@ -521,13 +521,21 @@ the main one; an object written as several shapes is clicked on its first. Two k
 imported and stay in the file as they are: the sequence PowerPoint writes for every clip, a click
 on the clip that plays or pauses it, which the clip's own player does; and one that starts
 otherwise (a bookmark in a clip), on an object the import skipped, or with an effect that would be
-lost (then all the sequences of its object), whose effects the import report lists with their
-slide (`animation.trigger`, lost, one count per effect). Acceptance
+lost or that repeats or plays back again (then all the sequences of its object), whose effects the
+import report lists with their slide (`animation.trigger`, lost, one count per effect). A sequence
+that stays follows a shape of its that is written again under a new id. A timing PowerPoint 2010
+wrote in two versions (`mc:AlternateContent`) is read from the first; written again, one version is
+left unless something kept in it needs the newer PowerPoint. Acceptance
 (`packages/pptx-artboard/tests/triggers.test.ts`): `effects started by a click on an object import
 with it`, `a save writes the sequences again when a shape in them is written again, and keeps their
 bytes otherwise`, `an exported deck has a sequence for each object, with its sounds, paragraphs and
 builds`, `the last effect taken off leaves no empty timing`, `a deleted object leaves its effects
-plain click steps`, `a bookmark's sequence is listed as lost and kept`, `an object written as several
+plain click steps`, `a sequence that something else than a click starts is listed as lost and
+kept`, `a kept sequence follows a shape that is written again`, `a kept sequence follows a shape in
+a group that is written again`, `a repeated effect is listed as lost and kept with its repeat`, `a
+timing PowerPoint 2010 wrote in two versions is read and written once`, `both versions stay while a
+kept effect needs the newer PowerPoint`, `a first effect of the slide itself goes beside the sequence
+of an object`, `an object written as several
 shapes is clicked on its first`; `tests/motion.test.ts`: `the import report names the slide of a
 click-triggered animation, and a save keeps it`, `a clip's own click to play, which PowerPoint
 writes for every video, is no trigger`.

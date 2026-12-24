@@ -52,7 +52,7 @@ export function span(xml: string, tag: string, from = 0): Span | null {
 
 /** The slide's <p:timing>. A bodySuffix starts inside p:spTree, so look only after
  * </p:cSld>: p:cSld's own extLst comes before it. */
-function slideTiming(xml: string): Span | null {
+export function slideTiming(xml: string): Span | null {
   const cSldEnd = xml.indexOf('</p:cSld>')
   return span(xml, 'p:timing', cSldEnd < 0 ? 0 : cSldEnd)
 }

@@ -68,6 +68,93 @@ describe('effects started by a click on an object', () => {
     expect(['answer', 'note'].map(hidden)).toEqual([true, false])
   })
 
+  it('a click while the answer still fades out shows it again for good', () => {
+    vi.useFakeTimers()
+    const page = quiz()
+    const answer = page.elements[1]!
+    answer.animation!.duration = 200
+    answer.animations = [fx(3, { effect: 'fade-out', duration: 500, clickOn: 'question' })]
+    const timeline = buildTimeline(page, shown)
+    const root = document.createElement('div')
+    root.innerHTML = '<i data-el-id="answer"></i>'
+    const el = root.firstElementChild!
+    const cancelled: string[] = []
+    // the frames of an exit end invisible
+    Object.assign(el, {
+      animate: (frames: Keyframe[]) => ({
+        cancel: () => cancelled.push(String(frames.at(-1)!.opacity)),
+        pause: () => undefined,
+      }),
+    })
+    const [show, hide] = timeline.triggers![0]!.clicks
+    const player = artboardPlayer(root, timeline)
+    player.reset()
+    player.run(show!)
+    vi.advanceTimersByTime(1000)
+    player.run(hide!)
+    vi.advanceTimersByTime(100)
+    cancelled.length = 0
+    player.run(show!)
+    // the exit stops at once: it would outlast the entrance and fade the answer again
+    expect(cancelled).toEqual(['0'])
+    vi.runAllTimers()
+    expect(el.classList.contains('artboard-anim-hidden')).toBe(false)
+  })
+
+  it("each object's motion path starts where the shape stands", () => {
+    vi.useFakeTimers()
+    const path = (order: number, x: number, over: Partial<ElementAnimation> = {}) =>
+      fx(order, { effect: 'path', path: `M0 0 L${x} 0`, ...over })
+    const page = {
+      ...createPage(),
+      elements: [
+        createShape({ id: 'left' }),
+        createShape({ id: 'right' }),
+        createShape({
+          id: 'shape',
+          animation: path(1, -200, { clickOn: 'left' }),
+          animations: [path(2, 50), path(3, 200, { clickOn: 'right' }), path(4, 30)],
+        }),
+      ],
+    }
+    const timeline = buildTimeline(page, shown)
+    const root = document.createElement('div')
+    root.innerHTML = '<i data-el-id="shape"></i>'
+    const moves: (string | undefined)[][] = []
+    Object.assign(root.firstElementChild!, {
+      animate: (frames: Keyframe[]) => {
+        moves.push([frames[0], frames.at(-1)].map((f) => f!.translate as string))
+        return { cancel: () => undefined, pause: () => undefined }
+      },
+    })
+    const player = artboardPlayer(root, timeline)
+    const click = (on: string) =>
+      player.run(timeline.triggers!.find((t) => t.on === on)!.clicks[0]!)
+    player.reset()
+    click('right')
+    click('left')
+    click('left')
+    // the slide's own click goes on from there too
+    player.next()
+    player.next()
+    expect(moves).toEqual([
+      ['0px 0px', '200px 0px'],
+      ['200px 0px', '0px 0px'],
+      ['0px 0px', '-200px 0px'],
+      ['-200px 0px', '-150px 0px'],
+      ['-150px 0px', '-120px 0px'],
+    ])
+    // back on the slide: its own clicks played, and the paths start from there
+    moves.length = 0
+    player.finish()
+    click('right')
+    expect(moves).toEqual([['80px 0px', '280px 0px']])
+    moves.length = 0
+    player.reset()
+    click('right')
+    expect(moves).toEqual([['0px 0px', '200px 0px']])
+  })
+
   it('effects started by a click on an element stay out of every other timeline', () => {
     const timeline = buildTimeline(quiz())
     expect(timeline.triggers).toBeUndefined()

@@ -20,7 +20,7 @@ import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note, round } from './import-context'
 import { nearestEffect } from './nearest-effect'
-import { asMain, presets, triggerSequences } from './triggers'
+import { asMain, presets, repeats, triggerSequences } from './triggers'
 
 const DIRECTIONS: Record<string, AnimationEffect> = {
   left: 'fly-left',
@@ -122,6 +122,7 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
     const quiet = { ...ctx, report: new Map() }
     return (
       effects.length === presets(s.xml).length &&
+      !repeats(s.xml) &&
       effects.every((a) => ctx.bySpid.has(a.spid) && animationEffect(a, quiet))
     )
   }

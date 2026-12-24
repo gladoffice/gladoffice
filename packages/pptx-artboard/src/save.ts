@@ -43,7 +43,7 @@ import {
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import type { PptxSource } from './import'
 import { nearestEffect } from './nearest-effect'
-import { asMain, triggerSequences } from './triggers'
+import { asMain, followShape, triggerSequences } from './triggers'
 import { writeComments } from './comments'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
@@ -356,6 +356,9 @@ export async function savePptxOnto(
         const own = elements.filter((e) => mapped.includes(elementSpid(e) ?? -1))
         if (written.length && own.some((e) => hasWorkbook(opened, path, e.anchor.originalXml)))
           notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+        const live = opened.deck.slides[index]!
+        followShape(live, mapped, written[0]?.spid)
+        for (const w of written) followShape(live, from.children?.[w.el.id], w.spid)
         remove(mapped)
       }
       writeLinks(opened, index, doc, written)
@@ -426,7 +429,9 @@ export async function savePptxOnto(
       const camera = cameraAnimated(page, pageContext(doc, page), targets, (effect) =>
         notice.push({ page: index, kind: 'animation-effect', element: effect }),
       )
-      writeTiming(opened, index, [...camera, ...animated], notice, spidOf, triggers)
+      // an object written again has its sequences under its new id (followShape)
+      const ours = new Set([...triggers, ...starters.flatMap((id) => spidOf(id) ?? [])])
+      writeTiming(opened, index, [...camera, ...animated], notice, spidOf, ours)
       // a preset we do not have is now the effect it plays as: the save says so
       const replacedIn = (els: CanvasElement[]) => {
         for (const el of els) {

@@ -209,12 +209,14 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   for (const t of timeline.triggers ?? []) t.clicks = t.clicks.map(placed)
   const clicked = [timeline, ...(timeline.triggers ?? [])].flatMap((t) => t.clicks)
 
-  // compiled in play order: a motion path starts where the element's earlier paths left it
+  // compiled in play order: a motion path starts where the element's earlier paths left it; one
+  // a click on an element starts comes at any time, so the player puts it where the element is
+  const anytime = new Set((timeline.triggers ?? []).flatMap((t) => t.clicks.flat()))
   const moved = new Map<string, { x: number; y: number }>()
   const compile = (step: Step) => {
     const { el, a } = source.get(step)!
     const key = step.paragraph === undefined ? step.id : `${step.id}#${step.paragraph}`
-    const at = moved.get(key)
+    const at = anytime.has(step) ? undefined : moved.get(key)
     // an effect played on each paragraph knows which one it is
     const parts = step.paragraph !== undefined && effectOf(a.effect).paragraphs
     const paras = parts ? paragraphBuild(el, a) : []
@@ -245,7 +247,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     // colour keyframes paint the whole element, never one paragraph (custom-motion-extras.md 12.9)
     if (step.paragraph !== undefined && step.paint) unpainted(step)
     const end = step.effect === 'path' ? step.kf?.at(-1) : undefined
-    if (end) moved.set(key, { x: end.x ?? 0, y: end.y ?? 0 })
+    if (end && !anytime.has(step)) moved.set(key, { x: end.x ?? 0, y: end.y ?? 0 })
   }
   for (const step of [...timeline.auto, ...clicked.flat()]) compile(step)
   if (clips.length) timeline.auto = clipSteps(timeline, clips)
