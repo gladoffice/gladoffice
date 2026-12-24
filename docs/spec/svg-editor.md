@@ -1126,8 +1126,13 @@ opening`).
     there too. An unmoved layer is so written with its source `x` and `y` and no transform; a
     move, turn or scale carries the reference along, as in a browser. A layer without a kept
     reference has no `origin`.
-  - Convert to Path writes the `origin` into the `d`, the paints, the transform and the keyed
-    position, and drops it; a boolean's result has none.
+  - A path made from such a layer (Convert to Path) keeps the `origin` and its `x` and `y`; its
+    `d` is written at that point. A boolean's result has none, and replacing the last kept
+    reference (a new fill, say) drops it.
+  - A size edit from the right or bottom side leaves the paint and the references in place. The
+    top-left handle and a `<line>`'s first end move the layer's own 0,0, and they go with it.
+  - Limit: a kept `<animateTransform>` that replaces the transform (no `additive="sum"`) plays
+    where the source had it, also after the layer is moved, turned or scaled.
   - An `objectBoundingBox` gradient is mapped on the shape's box; a path's is its curve's own
     box, whatever way its `d` is written (relative, `H` and `V`, arcs, also with their flags
     unspaced, `a5 5 0 01-5 5`).
@@ -1136,8 +1141,8 @@ opening`).
   - Acceptance (`io/svg-source-space.test.ts`, by pixels, each shape with each kind of
     reference and transform): `the canvas and the saved file draw it as the source does`,
     `moved, turned and scaled, its paint and references go along`, `a path made from it looks
-the same`, `resized, its paint and references stay where they were`, `the gradient spans the
-path itself`.
+the same`, `resized from its right and bottom sides, its paint and references stay`, `the
+gradient spans the path itself`.
 - **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,
   `context-stroke`, `currentColor`) on the element itself stays verbatim in the layer's kept
   attributes, and the model's paint is none. A layer's own kept stroke paint is a normal

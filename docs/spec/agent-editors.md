@@ -739,7 +739,13 @@ added later). The shared code is `packages/cli/src/batch.ts`.
   `--best-effort`, `--stop-on-error`, `--isolation`).
   - strict: a rejected op writes nothing; the error lists every rejected op (below).
   - best-effort: every op that can apply does, the file is written, the answer is
-    `status: "partial"` with the rejected ops.
+    `status: "partial"` with the rejected ops. In `image` and `audio` it stops at the first
+    rejected op, as their ops act on what the ones before them left (the selection, the active
+    layer, the selected track and range, the clipboard, every time after a cut): the ops before
+    it are written, `failures` names it alone, `batch.skipped` counts the ops after it, which
+    were not run, and `retry.indexes` lists it and them. The other domains' ops name their
+    targets. The in-app Image and Audio assistants have no such mode: a batch with a rejected
+    op changes nothing there.
   - Any mode where no op applied is an error, and nothing is written.
 - **One shape.** Every rejected op is an entry of `detail.failures`:
   `{ index, op, code, message, usage?, did_you_mean?, field?, valid_range?, available?,
@@ -781,6 +787,9 @@ apply domain, CLI and MCP; the modes' details per domain in `batch-modes.test.ts
 - `every MCP apply tool takes ops_file and mode`
 - `ops and ops_file together are refused before anything runs`
 - `a rejection suggests best-effort instead of resending the whole batch`
+- in `packages/cli/tests/batch-in-order.test.ts`: `a refused selection stops the batch, so the
+fill after it does not paint the whole layer`, `the ops after a refused cut, which moves every
+later time, do not run`, `a refused first op writes nothing`, `strict lists every op at fault`
 
 ## Op aliases and unknown fields (every `*_apply`)
 
@@ -1364,7 +1373,8 @@ slide step`).
     Animate panel's From left; motion/effects.md 2.1). `addAnimation` and `setAnimation` also
     take the text effects (`text-rise`, `text-blur`, `text-pop`, `word-swap`, text boxes
     only), Custom motion (`keyframes`) and Draw on (`draw-on`, its range and direction:
-    motion/build-foundation.md, Draw range; video gaps, 2026-11-18), `params` (they replace the effect's others,
+    motion/build-foundation.md, Draw range; video gaps, 2026-11-18), `clickOn` (decks: the element
+    a click on which starts it; editors/design-slide-tools.md), `params` (they replace the effect's others,
     `{}` removes them; checked by the `.glad` parser's own rule, `animation/params.ts`,
     so a keyframes effect's `kf` may be long) and `at` (an automatic step's absolute
     start, video.md 1, Absolute starts; `null` removes it). `guide animation` lists the

@@ -2792,6 +2792,16 @@
           "byParagraph": {
             "type": "boolean"
           },
+          "clickOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "delay": {
             "maximum": 10000,
             "minimum": 0,
@@ -6458,6 +6468,16 @@
           },
           "byParagraph": {
             "type": "boolean"
+          },
+          "clickOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "delay": {
             "maximum": 10000,

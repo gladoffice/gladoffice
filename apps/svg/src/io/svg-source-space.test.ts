@@ -11,7 +11,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import CanvasNode from '../components/CanvasStage/CanvasNode.svelte'
 import SceneDefs from '../components/CanvasStage/SceneDefs.svelte'
 import { isConvertibleToPath } from '../engine/to-path'
-import type { Project, SceneNode } from '../model/types'
+import type { AnimTrack, PathNode, Project, SceneNode } from '../model/types'
+import { byNode, SetNodePropsCommand } from '../store/commands'
 import { ConvertToPathCommand } from '../store/path-commands'
 import { exportAnimatedSvg } from './animated-svg-export'
 import { deserializeProject, serializeProject } from './project-file'
@@ -215,7 +216,7 @@ describe('source coordinates', () => {
   )
 
   it.each(CASES.filter(({ name }) => /^rect/.test(name)))(
-    '$name: resized, its paint and references stay where they were',
+    '$name: resized from its right and bottom sides, its paint and references stay',
     ({ source, element }) => {
       const { project } = importSvg(source())
       const next = edited(project, (node) => ({ ...node, width: 40, height: 70 }) as SceneNode)
@@ -300,6 +301,96 @@ describe('source coordinates', () => {
     expect(exportAnimatedSvg(keyed, { loop: true })).toMatch(
       /<rect(?=[^>]* x="20" y="20")(?=[^>]* transform="translate\(-20 -20\)")[^>]*>/,
     )
+    // and a path's keyed outline is written there too
+    const outlined: Project = {
+      ...converted,
+      tracks: [
+        {
+          id: 'd',
+          nodeId,
+          property: 'pathD',
+          keyframes: [
+            { ...key(0, 0), value: 'M0 0L60 0L60 55Z' },
+            { ...key(3000, 0), value: 'M0 0L40 0L60 55Z' },
+          ],
+        },
+      ],
+    }
+    expect(exportAnimatedSvg(outlined, { loop: true })).toMatch(/values="M20 20 ?L80 20/)
+  })
+
+  it("a clipped path's keyed outlines keep their commands, so a circle morphs into a diamond", () => {
+    const { project } = importSvg(
+      svg(
+        `<defs><clipPath id="c">${HALF}</clipPath></defs><circle cx="50" cy="50" r="30" clip-path="url(#c)"/>`,
+      ),
+    )
+    const nodeId = project.rootIds[0]!
+    const converted = ConvertToPathCommand(project, [nodeId])!.apply(project)
+    const linear = { kind: 'linear' as const }
+    // the same commands, every handle on its own point
+    const diamond = 'M30 0 C30 0 0 30 0 30 C0 30 -30 0 -30 0 C-30 0 0 -30 0 -30 C0 -30 30 0 30 0 Z'
+    const circle = (converted.nodes[nodeId] as PathNode).d
+    expect(circle.replace(/[^A-Z]/g, '')).toBe(diamond.replace(/[^A-Z]/g, ''))
+    const keyframes = [circle, diamond].map((value, index) => ({
+      id: `k${index}`,
+      time: index * 1000,
+      value,
+      easing: linear,
+    }))
+    const tracks: AnimTrack[] = [{ id: 'd', nodeId, property: 'pathD', keyframes }]
+    const saved = exportAnimatedSvg({ ...converted, tracks }, { loop: true })
+    expect(saved).not.toContain('incompatible')
+    expect(saved).toContain('calcMode="spline"')
+    expect(saved).toContain('M80 50 C80 50 50 80 50 80')
+  })
+
+  it('a clipped shape turned into a path keeps its x and y, so setting x places it as before', () => {
+    const { project } = importSvg(CLIPPED)
+    const id = project.rootIds[0]!
+    const converted = ConvertToPathCommand(project, [id])!.apply(project)
+    expect(converted.nodes[id]!.transform).toEqual(project.nodes[id]!.transform)
+    const move = <T extends SceneNode>(node: T): T => ({
+      ...node,
+      transform: { ...node.transform, x: 30 },
+    })
+    const wanted = exportStaticSvg(edited(project, move))
+    expect(difference(wanted, exportStaticSvg(edited(converted, move)))).toBeLessThan(5)
+    expect(difference(wanted, canvas(edited(converted, move)))).toBeLessThan(5)
+  })
+
+  it('a solid fill in place of the only kept reference drops the origin', () => {
+    const { project } = importSvg(
+      svg(
+        `<defs>${REFERENCES.pattern![0]}</defs><rect x="20" y="20" width="60" height="55" fill="url(#g)"/>`,
+      ),
+    )
+    const id = project.rootIds[0]!
+    const fill = { kind: 'solid' as const, color: '#00ff00' }
+    const next = SetNodePropsCommand([id], byNode({ [id]: { fill } })).apply(project)
+    expect(next.nodes[id]!.origin).toBeUndefined()
+    expect(serializeProject(next)).not.toContain('"minor"')
+  })
+
+  it('a moved shape whose kept animation starts at 0 plays it at its new place', () => {
+    const { project } = importSvg(
+      svg(
+        '<rect width="10" height="10"><animate attributeName="x" values="0;60" dur="1s"/></rect>',
+      ),
+    )
+    expect(exportStaticSvg(project)).not.toContain('translate(')
+    const moved = edited(project, (node) => ({
+      ...node,
+      transform: { ...node.transform, x: 25 },
+    }))
+    expect(exportStaticSvg(moved)).toMatch(/<rect(?![^>]* x=)[^>]* transform="translate\(25 0\)"/)
+  })
+
+  it('a kept gradient keeps the mapped gradient its href takes the stops from', () => {
+    const source = svg(
+      `<defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="10" x2="90">${STOPS}</linearGradient><linearGradient id="b" xlink:href="#a" gradientUnits="userSpaceOnUse" x1="50" x2="60"/></defs><path d="M10 10H90V40H10Z" fill="url(#a)"/><path d="M10 50H90V80H10Z" fill="url(#b)"/>`,
+    )
+    expect(difference(source, exportStaticSvg(importSvg(source).project))).toBeLessThan(5)
   })
 })
 

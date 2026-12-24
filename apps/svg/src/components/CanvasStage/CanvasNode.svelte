@@ -6,6 +6,7 @@
   import { getContext } from 'svelte'
   import type { NodeId, Project } from '../../model/types'
   import CanvasNode from './CanvasNode.svelte'
+  import { drawnPath } from '../../engine/path-edit'
   import { arcPathData, isPartialEllipse } from '../../model/arc'
   import { clipShapeOf, drawnChildren } from '../../model/clip'
   import { canvasMarkup } from '../../io/svg-preserve'
@@ -107,7 +108,7 @@
       {:else if node.type === 'polygon'}
         <polyline {...shape} points={polygonPoints(node.points)} />
       {:else if node.type === 'path' || node.type === 'shape'}
-        <path {...shape} d={node.d} />
+        <path {...shape} d={drawnPath(node, node.d)} />
       {:else if node.type === 'text'}
         <text
           {...shape}

@@ -89,6 +89,7 @@ export default {
   transport: 'Přehrávání',
   microphoneBlocked:
     'Prohlížeč zablokoval mikrofon. Povolte ho pro tento web v adresním řádku a poté znovu stiskněte Nahrávat.',
+  recordingNotKept: 'Nahrávka se nezachovala.',
   savedAsWav: 'Tento prohlížeč neumí ukládat soubory {format}; zvuk se uloží jako {name}.',
   damaged: 'Soubor {name} je prázdný nebo poškozený.',
   mutedLeftOut:

@@ -403,6 +403,7 @@ export default {
   Starts: 'Démarre',
   'With the page': 'Avec la page',
   'On click': 'Au clic',
+  'On click of {name}': 'Au clic sur {name}',
   Duration: 'Durée',
   Delay: 'Délai',
   Preview: 'Aperçu',

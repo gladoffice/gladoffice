@@ -19,7 +19,29 @@ export const showSession = { count: 0, muted: false }
 
 /** the page's timeline as the show plays it: loops bounded, reduced to the motion level */
 export const showTimeline = (doc: ArtboardDocument, page: Page, motion: MotionLevel): Timeline =>
-  reduceTimeline(boundLoops(buildTimeline(page, pageContext(doc, page))), motion)
+  reduceTimeline(
+    boundLoops(buildTimeline(page, { ...pageContext(doc, page), triggers: true })),
+    motion,
+  )
+
+/** the element under a click that starts effects of its own, the innermost one, or null */
+export function triggerAt(at: Element, { triggers }: Timeline): string | null {
+  if (!triggers) return null
+  let el = at.closest('[data-el-id]')
+  while (el && !triggers.some((t) => t.on === el!.getAttribute('data-el-id')))
+    el = el.parentElement?.closest('[data-el-id]') ?? null
+  return el && el.getAttribute('data-el-id')
+}
+
+/**
+ * What the click `i` of `fired` (the elements clicked on this visit, in order) plays: that
+ * element's next group, and after its last its first again
+ */
+export function firedSteps({ triggers }: Timeline, fired: string[], i: number): Step[] {
+  const clicks = triggers?.find((t) => t.on === fired[i])?.clicks ?? []
+  const before = fired.slice(0, i).filter((id) => id === fired[i]).length
+  return clicks[before % clicks.length] ?? []
+}
 
 /** a page as the presenter view's windows play it, step by step together */
 export type ShowStep = {
@@ -29,6 +51,8 @@ export type ShowStep = {
   nav: 'forward' | 'back'
   /** the click builds played on it */
   clicks: number
+  /** the elements clicked on it that start effects of their own, in order */
+  fired?: string[]
   /** a followed zoom brought it: it zooms in instead of its own transition */
   zoomed?: boolean
 }

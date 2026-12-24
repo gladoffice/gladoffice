@@ -402,6 +402,7 @@ export default {
   Starts: 'Начало',
   'With the page': 'Вместе со страницей',
   'On click': 'По щелчку',
+  'On click of {name}': 'По щелчку: {name}',
   Duration: 'Длительность',
   Delay: 'Задержка',
   Preview: 'Просмотр',

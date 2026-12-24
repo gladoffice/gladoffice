@@ -474,6 +474,20 @@ const CASES: [string, unknown[], () => void][] = [
     () => expect(el('b').animation).toMatchObject({ effect: 'fly-up', duration: 600, delay: 200 }),
   ],
   [
+    'addAnimation and setAnimation start an effect by a click on another element',
+    [
+      { op: 'addAnimation', id: 'a', effect: 'fade', clickOn: 't' },
+      { op: 'addAnimation', id: 'b', effect: 'fade', clickOn: 't' },
+      { op: 'setAnimation', id: 'b', index: 1, clickOn: null },
+    ],
+    () => {
+      const last = (id: string) => effectsOf(el(id)).at(-1)!
+      expect(last('a')).toMatchObject({ trigger: 'click', clickOn: 't' })
+      expect(last('b')).toMatchObject({ trigger: 'click' })
+      expect(last('b').clickOn).toBeUndefined()
+    },
+  ],
+  [
     'animation ops write effect params and an absolute start (docs/spec/motion.md, 9.35)',
     [
       {
@@ -906,6 +920,21 @@ describe('design ops through the artboard agent surface', () => {
     })
     expect(serializeDoc(editor.doc)).toBe(before)
     value(await agent.endRun({ runId }))
+  })
+
+  it('clickOn is refused with another trigger, in a design and for an element of another page', () => {
+    const refusal = (op: object, source = deck()) => {
+      const result = applyDesignOps(source, [
+        { op: 'addAnimation', id: 'a', effect: 'fade', clickOn: 't', ...op },
+      ])
+      return 'failure' in result ? result.failure.error : 'applied'
+    }
+    expect(refusal({})).toBe('applied')
+    expect(refusal({ trigger: 'auto' })).toMatch(/trigger click/)
+    expect(refusal({ clickOn: 'nobody' })).toMatch(/no element "nobody"/)
+    expect(refusal({}, { ...deck(), kind: 'design' })).toMatch(/presentations/)
+    const other = deck()
+    expect(refusal({ clickOn: other.pages[2]!.elements[0]!.id }, other)).toMatch(/another page/)
   })
 
   it('bulkCreate budgets copied media and repeated field values across rows', () => {

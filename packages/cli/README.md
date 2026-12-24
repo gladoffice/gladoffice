@@ -274,7 +274,8 @@ level or above (`detail.fail_on`, `detail.failed`), e.g.
 Every `apply` batch is strict by default (`--mode strict`: a rejected op writes nothing)
 and reports every rejected op at once (as `--dry-run` does); `--mode best-effort` writes
 what applied and answers `status: "partial"` with `detail.retry.indexes`, the ops to fix
-and resend. MCP `*_apply` tools take `mode: "strict" | "best-effort"`, and the ops inline
+and resend. In `image` and `audio`, whose ops act on what the ones before them left, it stops
+at the first rejected op, and the ops after it are to be sent again with it. MCP `*_apply` tools take `mode: "strict" | "best-effort"`, and the ops inline
 (`ops`) or from a file (`ops_file`). Canonical op names are camelCase except for PDF's
 `pdf_`-prefixed names. The former Music and Sheets snake_case names (such as `add_track`
 and `set_cell`) remain aliases. The answer lists alias uses in `detail.aliased` with the

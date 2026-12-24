@@ -79,6 +79,13 @@ it('a page setup changed while a library picture loads makes the indexed call st
 it('refreshes the existing table of contents in place and undoes the refresh', async () => {
   const f = await fixture('01-styles-headings.docx')
   const editor = f.controller.editor
+  // the field lists levels 1 to 3 (`\o "1-3"`): a heading of level 4 becomes one of them
+  const { tr } = editor.state
+  editor.state.doc.forEach((node, pos) => {
+    if (node.textContent === 'Lessons from Leeds')
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, level: 3, styleId: 'Heading3' })
+  })
+  editor.view.dispatch(tr.setMeta('addToHistory', false))
   const before = editor.getJSON()
   const toc = () =>
     editor

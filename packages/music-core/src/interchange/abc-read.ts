@@ -927,7 +927,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
       if (letter === '+') {
         // continuation of the previous field
         letter = lastField
-        if (letter === 'w') field('w', value!, !inHeader, false)
+        if (letter === 'w' && !inHeader) lyrics(current(), value, report, true)
         continue
       }
       lastField = letter!

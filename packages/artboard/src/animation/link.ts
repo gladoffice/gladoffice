@@ -33,7 +33,8 @@ function alone(runs: { s: Step; at: number }[], id: string): Timeline {
  */
 export function resolveLinks(timeline: Timeline, links: (s: Step) => Link[]): void {
   const linked = new Map<Step, Link[]>()
-  for (const s of [...timeline.auto, ...timeline.clicks.flat(), ...(timeline.loops ?? [])]) {
+  const clicks = [timeline, ...(timeline.triggers ?? [])].flatMap((t) => t.clicks)
+  for (const s of [...timeline.auto, ...clicks.flat(), ...(timeline.loops ?? [])]) {
     const list = links(s)
     if (list.length) linked.set(s, list)
   }
@@ -41,7 +42,7 @@ export function resolveLinks(timeline: Timeline, links: (s: Step) => Link[]): vo
   const chained = new Set([...linked.keys()].map((s) => s.id))
   // the page's clock (automatic sequence, camera, loops), and each click group's own
   const groups: { runs: { s: Step; at: number }[] }[] = [{ runs: stepRuns(timeline) }]
-  timeline.clicks.forEach((steps) => {
+  clicks.forEach((steps) => {
     let at = 0
     groups.push({
       runs: steps.map((s) => {

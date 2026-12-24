@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The document's motion records (types.ts re-exports them): the motion seed and policy,
 // a video's film post and the page camera.
+import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 
 /** what auto-animate chose for the document, and its motion seed (docs/spec/motion.md, 1.9) */
 export interface DocMotion {
@@ -99,4 +100,16 @@ export interface StateLook {
 export interface InteractionStates {
   hover: StateLook
   press: StateLook
+}
+
+/**
+ * A sound an effect or a page's transition plays (docs/spec/sound-effects.md): a built-in
+ * sound's id (`@gladoffice/music-core/sfx`), or one an opened file brought, kept as it came
+ */
+export type EffectSound = SfxId | ImportedSound
+
+/** a sound from an opened file: its file name and its bytes as a `data:audio/…;base64,` URL */
+export interface ImportedSound {
+  name: string
+  src: string
 }

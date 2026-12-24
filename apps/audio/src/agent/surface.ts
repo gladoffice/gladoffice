@@ -14,7 +14,7 @@ import {
   type Track,
 } from '@gladoffice/audio-core'
 import { checkAudio, describeAudio } from '@gladoffice/audio-core/inspect'
-import { SFX_IDS, sfxInfo } from '@gladoffice/music-core/sfx-ids'
+import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
 import { soundGuide } from '@gladoffice/audio-core/ops-sound-guide'
 import { SFX_META } from '@gladoffice/music-core/sfx-meta'
 import { synthGuideLines } from '@gladoffice/music-core/sfx-synth'
@@ -119,11 +119,18 @@ export function audioTools(): AgentToolCapability[] {
 const content = (track: Track) =>
   track.clips.reduce((n, c) => n + (isSilent(c.source) ? 0 : c.length), 0)
 
+/** the ops whose sound is not there when a batch is tried, and the ops that take sound away */
+const ADDS_SOUND = new Set('join addTrack tts insertSound insertSynth paste'.split(' '))
+const TAKES_SOUND = new Set(
+  'cut delete trim silence removeSilence gate setLength removeTrack paste'.split(' '),
+)
+
 /**
  * What an audio_apply batch takes away, for the dock's confirm (docs/spec/ai.md): the batch
  * is tried on a copy with effects that keep the length and silent files, and a track that
  * loses more than half of its sound asks, counted in seconds. A batch the editor refuses
- * anyway is not asked about. Read-only.
+ * anyway is not asked about; one that cannot be tried without the sounds it adds throws, and
+ * the dock asks. Read-only.
  */
 function deletedSeconds(
   controller: AudioController,
@@ -140,16 +147,22 @@ function deletedSeconds(
       return typeof file === 'string' ? [[file, silent()] as const] : []
     }),
   )
+  const { selection, clipboard, noiseProfile } = controller
   const result = applyAudioOpsSync(
     copy,
     input.ops,
-    { selection: { ...controller.selection } },
-    // a sound effect only adds sound: a silent one stands in for it
+    {
+      selection: { ...selection },
+      // what is pasted does not make up for what is deleted
+      ...(clipboard ? { clipboard: { ...clipboard, clips: [] } } : {}),
+      ...(noiseProfile ? { noiseProfile } : {}),
+    },
     {
       reduceNoise: same,
       tempo: same,
       pitch: same,
-      sfx: { renderSfx: () => new Float32Array(0), SFX_IDS, sfxInfo },
+      // a sound effect only adds sound: nothing stands in for it
+      place: () => '',
       speech: () => ({ audio: new Float32Array(0), sampleRate: doc.sampleRate, words: [] }),
       effects: Object.fromEntries(LAZY_EFFECT_NAMES.map((name) => [name, same])),
       // the ceiling keeps the length; gate and setLength run as they are (they remove sound)
@@ -158,7 +171,13 @@ function deletedSeconds(
       files,
     },
   )
-  if ('failure' in result) return null
+  if ('failure' in result) {
+    const has = (names: ReadonlySet<string>) =>
+      (input.ops as unknown[]).some((op) => names.has(String((op as { op?: unknown } | null)?.op)))
+    if (has(ADDS_SOUND) && has(TAKES_SOUND))
+      throw new Error('the batch cannot be tried without the sounds it adds')
+    return null
+  }
   let lost = 0
   for (const track of doc.tracks) {
     const before = content(track)
