@@ -32,7 +32,7 @@ import {
 } from '../../src/renderer/app/sheet-listeners'
 import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
 import { journalCellContentAt, type JournalEntry } from '../../src/renderer/edit-journal'
-import { lazySheetScreenExtent } from '../../src/renderer/file-cells'
+import { lazySheetScreenExtent, sheetToRead } from '../../src/renderer/file-cells'
 import { installCachedValueFallbackInterceptor } from '../../src/renderer/formula-cached-fallback'
 import { installFormulaExcelFixes } from '../../src/renderer/formula-excel-fixes'
 import { installDateFunctions } from '../../src/renderer/formula-functions'
@@ -52,7 +52,6 @@ import { disposeUniver } from '../../src/renderer/univer-dispose'
 import { readSheetRangeMapped } from '../../src/renderer/univer-sync'
 import {
   installJournalSuppressionUndoFilter,
-  lazySheetMeta,
   type LazyWorkbookState,
   type UniverRuntime,
 } from '../../src/renderer/univer-state'
@@ -117,7 +116,8 @@ export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
     sheets: { s1: { id: 's1', name: 'Sheet1' } },
   })
   // of the formula UI plugin, which needs a canvas: a sort's formulas take their new rows
-  univer.__getInjector().createInstance(FormulaReorderController)
+  univer.__getInjector().add([FormulaReorderController])
+  univer.__getInjector().get(FormulaReorderController)
   const runtime = { univer, univerAPI } as unknown as UniverRuntime
   const ref = <T>(current: T) => ({ current })
   const lazy = ref<LazyWorkbookState | null>(null)
@@ -252,9 +252,10 @@ export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
         const id = worksheet.getSheetId()
         const sheet = worksheet.getSheetName()
         const cells = [...(state.editJournal.cells.get(id)?.values() ?? [])]
-        const { rows, columns } = lazySheetScreenExtent(state, id)!
+        const meta = sheetToRead(state, id)!
+        const { rows, columns } = lazySheetScreenExtent(state, id, Infinity, meta)!
         const all = { startRow: 0, endRow: rows - 1, startColumn: 0, endColumn: columns - 1 }
-        const file = await readSheetRangeMapped(state, id, all, lazySheetMeta(state, id)!)
+        const file = await readSheetRangeMapped(state, id, all, meta)
         return [
           ...cells,
           ...file!.screen.cells.filter(

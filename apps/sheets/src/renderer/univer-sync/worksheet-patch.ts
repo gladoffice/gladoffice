@@ -17,10 +17,8 @@ import {
   bulkConstantFillValueAt,
   journalEntriesInRange,
   fromNeutralStyle,
-  recordSetRangeValues,
 } from '../edit-journal'
 import { painted } from '../edit-journal-styles'
-import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { isPlainArithmeticFormula } from '../formula-cached-fallback'
 import { formatForMeasure, SHRINK_TO_FIT_KEY } from '../numfmt-fix'
 import {
@@ -688,98 +686,4 @@ export function patchWorksheetRangeInner(
   // The one measure Excel really performs on open — auto rows with wrapped
   // text — runs afterwards via measureWrapAutoFitRows.
   worksheet.getRange(range.startRow, range.startColumn, rows, columns).setValues(matrix)
-}
-
-/// Bounds of a Univer cell matrix (`{row: {col: cell}}`), for move-range
-/// mutations that omit explicit from/to ranges.
-export function matrixBounds(value: unknown): IRange | null {
-  if (typeof value !== 'object' || value === null) return null
-  let startRow = Number.POSITIVE_INFINITY
-  let endRow = -1
-  let startColumn = Number.POSITIVE_INFINITY
-  let endColumn = -1
-  for (const [rowKey, rowValue] of Object.entries(value)) {
-    const row = Number(rowKey)
-    if (!Number.isInteger(row) || typeof rowValue !== 'object' || rowValue === null) continue
-    for (const columnKey of Object.keys(rowValue)) {
-      const column = Number(columnKey)
-      if (!Number.isInteger(column)) continue
-      startRow = Math.min(startRow, row)
-      endRow = Math.max(endRow, row)
-      startColumn = Math.min(startColumn, column)
-      endColumn = Math.max(endColumn, column)
-    }
-  }
-  if (endRow < 0 || endColumn < 0) return null
-  return { startRow, endRow, startColumn, endColumn }
-}
-
-// Bounds the transient set-range payloads; the cell matrix and the journal
-// still hold the whole range.
-const SNAPSHOT_BATCH_CELLS = 200_000
-
-/// Journals every cell of a range whose cells just moved as the grid shows it, for the reads of
-/// the file; the save has the move itself, and of the entries only what the user wrote (`own`).
-export function journalShownRange(
-  runtime: UniverRuntime,
-  state: LazyWorkbookState,
-  sheetId: string,
-  range: IRange,
-): void {
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  const worksheet = workbook?.getSheetBySheetId(sheetId)
-  if (!workbook || !worksheet) return
-  const rows = range.endRow - range.startRow + 1
-  const columns = range.endColumn - range.startColumn + 1
-  if (rows <= 0 || columns <= 0) return
-  const own = new Map(
-    journalEntriesInRange(state.editJournal, sheetId, range).map((entry) => [
-      `${entry.row}:${entry.column}`,
-      entry.own === undefined ? entry : entry.own,
-    ]),
-  )
-  const styles = workbook.getWorkbook().getStyles()
-  const resolveSharedFormula = sharedFormulaResolverFor(runtime, sheetId)
-  const batchRows = Math.max(1, Math.floor(SNAPSHOT_BATCH_CELLS / columns))
-  for (let start = 0; start < rows; start += batchRows) {
-    const count = Math.min(rows - start, batchRows)
-    const cellDatas = worksheet
-      .getRange(range.startRow + start, range.startColumn, count, columns)
-      .getCellDatas()
-    const shown: Record<number, Record<number, unknown>> = {}
-    cellDatas.forEach((cells, rowOffset) => {
-      const rowValues: Record<number, unknown> = {}
-      cells.forEach((cell, columnOffset) => {
-        // Interned style ids mean nothing to the journal; the pool resolves them
-        const style = cell?.s ? (styles.getStyleByCell(cell) ?? undefined) : undefined
-        const { v, t, f, si, p } = cell ?? {}
-        rowValues[range.startColumn + columnOffset] =
-          cell && ('v' in cell || f || si || p || style)
-            ? {
-                ...('v' in cell ? { v } : {}),
-                ...(t == null ? {} : { t }),
-                ...(f ? { f } : {}),
-                ...(si ? { si } : {}),
-                ...(p === undefined ? {} : { p }),
-                ...(style === undefined ? {} : { s: style }),
-              }
-            : null
-      })
-      shown[range.startRow + start + rowOffset] = rowValues
-    })
-    // a moved cell takes nothing from the entry it lands on
-    const entries = state.editJournal.cells.get(sheetId)
-    for (const key of own.keys()) entries?.delete(key)
-    for (const entry of recordSetRangeValues(
-      state.editJournal,
-      sheetId,
-      shown,
-      resolveSharedFormula,
-    )) {
-      const key = `${entry.row}:${entry.column}`
-      state.editJournal.cells
-        .get(sheetId)
-        ?.set(key, { ...entry, styleReset: true, own: own.get(key) ?? null })
-    }
-  }
 }

@@ -11,7 +11,7 @@
 import { formatAddress, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { qualifierMatches } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
-import { hasMovedCells, lazySheetScreenExtent, placeByLines } from '../file-cells'
+import { hasMovedCells, lazySheetScreenExtent, placeByLines, sheetToRead } from '../file-cells'
 import { containsUnresolvedNames, parseFormulaReferences } from '../formula-closure'
 import { readSheetRangeMapped } from '../univer-sync'
 import { placeCells } from '../view-transform'
@@ -77,7 +77,13 @@ function listSheets(ctx: WorkbookReadContext): { sheets: SheetInfo[]; activeId: 
 /** Data extent in screen coordinates (rows, columns); zeros when unknown. */
 function sheetExtent(ctx: WorkbookReadContext, sheetId: string): { rows: number; columns: number } {
   const state = ctx.lazyWorkbookRef.current
-  if (state) return lazySheetScreenExtent(state, sheetId) ?? { rows: 0, columns: 0 }
+  if (state)
+    return (
+      lazySheetScreenExtent(state, sheetId, Infinity, sheetToRead(state, sheetId)) ?? {
+        rows: 0,
+        columns: 0,
+      }
+    )
   const sheet = ctx.adapterRef.current.getSnapshot().sheets.find((entry) => entry.id === sheetId)
   if (!sheet) return { rows: 0, columns: 0 }
   let rows = 0
@@ -125,7 +131,7 @@ async function sampleCells(
   const cells = new Map<string, { value: CellScalar; formula?: string | undefined }>()
   const state = ctx.lazyWorkbookRef.current
   if (state) {
-    const meta = state.file.sheets.find((sheet) => sheet.id === sheetId)
+    const meta = sheetToRead(state, sheetId)
     if (meta) {
       try {
         const mapped = await readSheetRangeMapped(state, sheetId, { ...clamped }, meta)
@@ -195,7 +201,7 @@ async function readAuditCell(
     if (!entry.hasValue || entry.row !== row || entry.column !== column) continue
     return { value: entry.value, formula: entry.formula }
   }
-  const meta = state.file.sheets.find((entry) => entry.id === sheetId)
+  const meta = sheetToRead(state, sheetId)
   if (!meta) return undefined
   try {
     const mapped = await readSheetRangeMapped(
@@ -325,7 +331,7 @@ async function collectSheetFormulas(
       value: backfillFormulaValue(ctx, sheet.id, address, entry.value, entry.formula),
     })
   }
-  const meta = state.file.sheets.find((entry) => entry.id === sheet.id)
+  const meta = sheetToRead(state, sheet.id)
   if (!meta) return { cells, complete: true }
   const readFile = async () => {
     if (hasMovedCells(state.editJournal, sheet.id)) {

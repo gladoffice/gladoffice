@@ -365,6 +365,10 @@ async function rangeReadEnded(
   }
 }
 
+/// A full preload owns what the grid holds, while it runs and ever after: a window that evicted the
+/// one before would blank cells formulas read, and its smaller range would have them read again.
+const ownsAllCells = ({ flags }: LazyWorkbookState) => flags.preloadRunning || flags.preloadComplete
+
 /// A range already on its way is not read twice: a scroll returns at once, `waitForRunning`
 /// (the opening) waits for that read, and `waitForRequestedRange` then reads what it left out.
 export async function loadRange(
@@ -436,10 +440,7 @@ export async function loadRange(
       // resident in Univer and can grow the renderer past 2 GiB.
       patchWorksheetRange(
         worksheet,
-        // A running full preload owns residency: evicting here would wipe
-        // rows it already installed (and its final full-sheet loadedRanges
-        // must not be shrunk back to a viewport window).
-        state.flags.preloadRunning ? undefined : loaded,
+        ownsAllCells(state) ? undefined : loaded,
         range,
         [],
         state.file.styles,
@@ -456,7 +457,7 @@ export async function loadRange(
         undefined,
         hiddenRowsInfo(state, sheetId),
       )
-      if (!state.flags.preloadRunning) state.loadedRanges.set(sheetId, range)
+      if (!ownsAllCells(state)) state.loadedRanges.set(sheetId, range)
       return
     }
     const availableEndRow =
@@ -473,8 +474,7 @@ export async function loadRange(
         recordHiddenFileRows(state, sheetId, mapped.screen.rows, availableRange)
         patchWorksheetRange(
           worksheet,
-          // See above: never evict while a full preload is installing rows.
-          state.flags.preloadRunning ? undefined : alreadyLoaded,
+          ownsAllCells(state) ? undefined : alreadyLoaded,
           availableRange,
           state.formulaMode
             ? degradeCostlyFormulas(state, sheetMeta.name, mapped.screen.cells)
@@ -493,7 +493,7 @@ export async function loadRange(
           inheritedWrapLookup(state.file.styles, mapped.screen.rows, sheetMeta.columnWidths),
           hiddenRowsInfo(state, sheetId),
         )
-        if (!state.flags.preloadRunning) state.loadedRanges.set(sheetId, availableRange)
+        if (!ownsAllCells(state)) state.loadedRanges.set(sheetId, availableRange)
         patchedRange = availableRange
         // Partial recalc windows follow the user: far outside the anchored
         // window the grid would show raw (possibly poisoned) file cache —

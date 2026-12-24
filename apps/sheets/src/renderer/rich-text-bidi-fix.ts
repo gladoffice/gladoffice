@@ -5,8 +5,7 @@
  * x positions accumulated in logical order, and its ArabicHandler stores each
  * contiguous Arabic chunk REVERSED (the canvas re-reverses it at draw time),
  * so RTL rich cells (`cell.p`) render mirrored. The document model must keep
- * the logical stream — edits, sorts (journalShownRange) and saves read
- * `cell.p` back — so this fix touches layout artifacts only: after every
+ * the logical stream — edits and saves read `cell.p` back — so this fix touches layout artifacts only: after every
  * DocumentSkeleton.calculate of a 'rich-cell' document it restores each
  * glyph's logical content and re-seats glyph x positions in UAX#9 visual
  * order.

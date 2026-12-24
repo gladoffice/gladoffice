@@ -13,7 +13,6 @@ import type { WorkbookStructuralOp } from '../shared/desktop-api'
 import {
   bulkConstantFillValueAt,
   isSheetRemoved,
-  withFormulas,
   type EditJournal,
   type JournalBulkConstantFill,
   type JournalEntry,
@@ -148,15 +147,13 @@ export function moveEntries(
   }
   const cells = relocate(journal.cells, names, move, undone?.cells, (entry, from, to) => {
     const { row, column } = to
-    const moved = withFormulas(entry, (formula) =>
-      textAfter('cell', formula, from, to, (text, step, at, goes) =>
-        step.kind === 'sort'
-          ? offsetFormula(text, goes.row - at.row, 0)
-          : moveFormula(text, at.sheet, step, goes.sheet),
-      ),
+    if (entry.formula === undefined) return { ...entry, row, column }
+    const formula = textAfter('cell', entry.formula, from, to, (text, step, at, goes) =>
+      step.kind === 'sort'
+        ? offsetFormula(text, goes.row - at.row, 0)
+        : moveFormula(text, at.sheet, step, goes.sheet),
     )
-    if (row === from.row && column === from.column) return moved
-    return { ...moved, row, column, ...(moved.own ? { own: { ...moved.own, row, column } } : {}) }
+    return { ...entry, row, column, formula }
   })
   /** a link opens the cells it opened, wherever they went */
   const opens =
@@ -206,10 +203,8 @@ function spreadFills(journal: EditJournal, sheetId: string): () => void {
         if (!filled.found || spread.has(key)) continue
         const { value } = filled
         const entry = entries.get(key)
-        const content = { row, column, hasValue: true, value }
-        const own = entry?.own === undefined ? {} : { own: { ...entry.own, ...content } }
         before.set(key, entry)
-        spread.set(key, { ...entry, ...content, ...own })
+        spread.set(key, { ...entry, row, column, hasValue: true, value })
       }
   for (const [key, entry] of spread) entries.set(key, entry)
   journal.cells.set(sheetId, entries)

@@ -4,7 +4,6 @@
 // store function, records what the save needs, and undoes with the run.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CommandType, ICommandService } from '@univerjs/core'
-import { journalShownRange, matrixBounds } from '../src/renderer/univer-sync'
 import { toSaveEdits, toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
 import { isManualCalculation } from '../src/renderer/calc-options'
@@ -359,24 +358,8 @@ describe('textToColumns', () => {
 })
 
 describe('insertCells and deleteCells', () => {
-  /** As in the App: a range shift journals the moved cells like a drag-move. */
-  const journalMoves =
-    (f: { current?: ReturnType<typeof workbookFixture> }) => (commands: ICommandService) =>
-      commands.onCommandExecuted((event) => {
-        if (event.id !== 'sheet.mutation.move-range' || !f.current) return
-        const move = event.params as {
-          from: { subUnitId: string; value: unknown }
-          to: { subUnitId: string; value: unknown }
-        }
-        for (const side of [move.from, move.to]) {
-          const bounds = matrixBounds(side.value)
-          if (bounds) journalShownRange(f.current.runtime, f.current.state, side.subUnitId, bounds)
-        }
-      })
   function shiftFixture() {
-    const holder: { current?: ReturnType<typeof workbookFixture> } = {}
-    const f = fixture(true, false, journalMoves(holder))
-    holder.current = f
+    const f = fixture()
     const sheet = f.workbook.getSheetBySheetId('total')!
     sheet.getRange('A2:C3').setValues([
       [{ v: 'a' }, { v: 'b' }, { v: 'c' }],
@@ -396,8 +379,6 @@ describe('insertCells and deleteCells', () => {
     expect(result.isError).not.toBe(true)
     expect(sheet.getRange('A2:D2').getValues()).toEqual([['a', null, 'b', 'c']])
     expect(sheet.getRange('B3').getValue()).toBe('e')
-    expect(journalCell(f, 'total', '1:3')).toMatchObject({ value: 'c' })
-    expect(journalCell(f, 'total', '1:1')).toMatchObject({ hasValue: true, value: null })
     await f.end()
     expect(await f.undo()).toBe('undone')
     expect(sheet.getRange('A2:C2').getValues()).toEqual([['a', 'b', 'c']])
@@ -410,7 +391,6 @@ describe('insertCells and deleteCells', () => {
     expect(sheet.getRange('B2').getValue()).toBe('e')
     expect(sheet.getRange('B3').getValue()).toBeFalsy()
     expect(sheet.getRange('A3').getValue()).toBe('d')
-    expect(journalCell(f, 'total', '1:1')).toMatchObject({ value: 'e' })
   })
 
   it('cannot share a batch with cell edits', async () => {

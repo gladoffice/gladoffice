@@ -166,14 +166,25 @@ export function fileFormulaAt(
   return text && moved ? formulaMover(state)(text, cell) : text
 }
 
+/** The sheet to read for the cells the file has on one: a sheet this session made has none of its
+ *  own there, but may have got cells of others. */
+export function sheetToRead(
+  state: LazyWorkbookState,
+  sheetId: string,
+): LazyWorkbookState['file']['sheets'][number] | undefined {
+  const file = lazySheetMeta(state, sheetId)
+  if (file || !state.editJournal.arrivals.has(sheetId)) return file
+  return { ...state.file.sheets[0]!, rowCount: 0, columnCount: 0 }
+}
+
 /** How many rows and columns the file's cells reach on the sheet now; null when the sheet is
  *  unknown. */
 export function lazySheetScreenExtent(
   state: LazyWorkbookState,
   sheetId: string,
   before = Infinity,
+  file = lazySheetMeta(state, sheetId),
 ): { rows: number; columns: number } | null {
-  const file = lazySheetMeta(state, sheetId)
   if (!file) return null
   let { rowCount: rows, columnCount: columns } = file
   for (const { op, move } of historyOf(state.editJournal, sheetId, before)) {
@@ -193,7 +204,7 @@ export function lazySheetScreenExtent(
       const there =
         move.sheet === sheetId
           ? { rows, columns }
-          : lazySheetScreenExtent(state, move.sheet, timeOf(op))
+          : lazySheetScreenExtent(state, move.sheet, timeOf(op), sheetToRead(state, move.sheet))
       if (!there) continue
       const taken = {
         rows: Math.min(from.endRow + 1, there.rows) - from.startRow,

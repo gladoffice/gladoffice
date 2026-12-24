@@ -433,11 +433,13 @@ async function readSheetRangeMappedOnce(
         }
       : null
   const lines =
-    ops.length === 0 ? screenRange : inFile(screenRangeToFileRange(ops, screenRange), sheet)
+    ops.length === 0 && sheet.rowCount > 0
+      ? screenRange
+      : inFile(screenRangeToFileRange(ops, screenRange), sheet)
   const moved = hasMovedCells(state.editJournal, sheetId)
   if (!lines && !moved) return null
   const range = lines ?? { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }
-  const raw = await readFileRange(state, sheetId, range)
+  const raw = await readFileRange(state, sheet.id, range)
   const place = placeByLines(state, sheetId)
   let screen = place ? mapRangeResultToScreen(ops, raw, place) : raw
   if (moved) {
@@ -449,7 +451,7 @@ async function readSheetRangeMappedOnce(
         parts.push(mapRangeResultToScreen(ops, await readFileRange(state, from, there), place))
     }
     screen = {
-      rows: screen.rows,
+      rows: lines ? screen.rows : [],
       cells: parts.flatMap(({ cells }) => cells),
       merges: parts.flatMap(({ merges }) => merges),
       hyperlinks: parts.flatMap(({ hyperlinks }) => hyperlinks),

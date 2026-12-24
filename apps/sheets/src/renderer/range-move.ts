@@ -13,7 +13,6 @@ import {
 } from './edit-journal-moves'
 import type { CellsMovedParams } from './formula-moves'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
-import { journalShownRange } from './univer-sync'
 import { editChartRefs } from './workbook-ops'
 
 export const sheetNamesOf = (runtime: UniverRuntime): SheetNames =>
@@ -78,7 +77,6 @@ export function recordCellsMoved(
       endRow: Math.min(area.endRow, sheet.getRowCount() - 1),
       endColumn: Math.min(area.endColumn, sheet.getColumnCount() - 1),
     }
-    journalShownRange(runtime, state, sheetId, bounds)
     return [[sheetId, bounds]]
   })
 }

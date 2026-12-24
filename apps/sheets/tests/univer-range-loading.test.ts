@@ -12,6 +12,7 @@ import {
   nextIndexWaitStall,
   normalizeVisibleRange,
 } from '../src/renderer/univer-sync'
+import { loadRange } from '../src/renderer/univer-sync/range-loading'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 
 /// loadWorkbookSkeleton clears the unit's undo history and sets the Region's locale through the
@@ -393,6 +394,28 @@ describe('ensureLazyRangeLoaded', () => {
     await expect(
       ensure(state, { startRow: 0, endRow: 0, startColumn: 5, endColumn: 7 }),
     ).resolves.toBe(false)
+  })
+
+  it('evicts nothing from a fully loaded workbook', async () => {
+    const all = { startRow: 0, endRow: 9, startColumn: 0, endColumn: 4 }
+    const state = streamedState({
+      loaded: all,
+      ops: [{ kind: 'insert-cols', index: 5, count: 1 }],
+      preloadComplete: true,
+    })
+    const written: unknown[] = []
+    const worksheet = {
+      getSheetId: () => 'sheet-1',
+      getSheet: () => ({ getRowManager: () => ({ getRow: () => undefined }) }),
+      getRange: () => ({ setValues: (values: unknown[][]) => written.push(...values.flat()) }),
+    }
+    const inserted = { startRow: 0, endRow: 1, startColumn: 5, endColumn: 5 }
+    const runtime = {
+      univerAPI: { getActiveWorkbook: () => ({ getActiveSheet: () => worksheet }) },
+    }
+    await loadRange(runtime as never, { current: state }, worksheet as never, inserted, () => {})
+    expect(written).toEqual([{}, {}])
+    expect(state.loadedRanges.get('sheet-1')).toEqual(all)
   })
 
   it('replays journal cells when the range is entirely journal-owned', async () => {

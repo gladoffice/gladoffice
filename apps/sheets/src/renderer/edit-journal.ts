@@ -82,21 +82,6 @@ export interface JournalEntry {
   /// Clear Formats / Clear All: the cell returns to the default style before
   /// any remaining `style` delta applies.
   readonly styleReset?: boolean
-  /// Where cells moved, the entry is what the grid shows there, so that a read of the file
-  /// comes out right, and this is what the user wrote, all the save takes; null for nothing.
-  readonly own?: JournalEntry | null
-}
-
-/// The entry with its formulas passed through `edit`.
-export function withFormulas(entry: JournalEntry, edit: (formula: string) => string): JournalEntry {
-  const formula = entry.formula === undefined ? undefined : edit(entry.formula)
-  const own = entry.own ? withFormulas(entry.own, edit) : entry.own
-  if (formula === entry.formula && own === entry.own) return entry
-  return {
-    ...entry,
-    ...(formula === undefined ? {} : { formula }),
-    ...(own === undefined ? {} : { own }),
-  }
 }
 
 export interface JournalBulkConstantFill extends WorkbookBulkConstantFill {
@@ -638,7 +623,9 @@ function renameSheetInJournal(journal: EditJournal, before: string, after: strin
     for (const [key, entry] of cells)
       cells.set(
         key,
-        withFormulas(entry, (formula) => renameSheetInFormula(formula, before, after)),
+        entry.formula === undefined
+          ? entry
+          : { ...entry, formula: renameSheetInFormula(entry.formula, before, after) },
       )
   }
   for (const links of journal.hyperlinks.values()) {
@@ -723,14 +710,8 @@ interface BulkConstantFillRecord {
 }
 
 /// The entry with only its styling; null when it has none.
-function withoutContent({
-  row,
-  column,
-  style,
-  styleReset,
-  own,
-}: JournalEntry): JournalEntry | null {
-  if (!style && styleReset === undefined && own === undefined) return null
+function withoutContent({ row, column, style, styleReset }: JournalEntry): JournalEntry | null {
+  if (!style && styleReset === undefined) return null
   return {
     row,
     column,
@@ -738,7 +719,6 @@ function withoutContent({
     value: null,
     ...(style === undefined ? {} : { style }),
     ...(styleReset === undefined ? {} : { styleReset }),
-    ...(own === undefined ? {} : { own: own && withoutContent(own) }),
   }
 }
 

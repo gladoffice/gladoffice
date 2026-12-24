@@ -507,10 +507,10 @@ export function installJournalListener(deps: JournalListenerDeps) {
       }
       // Univer shifted its installed cells itself, but the loaded-range
       // bookkeeping and frozen strip are now stale — refetch the viewport
-      // through the updated coordinate mapping. Moves are exempt: they
-      // are gated to fully loaded sheets, and the refetch would re-install
-      // cells through undoable commands, burying the move's undo entry.
-      if (structuralOp.kind !== 'move-rows') {
+      // through the updated coordinate mapping. A full load has every cell:
+      // the refetch would re-install them through undoable commands, burying
+      // the undo entry, and have their formulas computed again.
+      if (!state.flags.preloadComplete) {
         state.loadedRanges.delete(params.subUnitId)
         state.frozenStripKeys.delete(params.subUnitId)
       }

@@ -6,10 +6,12 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { findWorkbookCells } from '../src/renderer/ai/workbook-search'
 import { trickyBook } from './helpers/formula-book'
 import {
   apply,
   differences,
+  keepsHeaders,
   misread,
   readBook,
   strayLooks,
@@ -185,13 +187,14 @@ describe('a run of edits saves every formula and value where it belongs', () => 
             continue
           }
           const edit = next(book)
-          if (cutsArray(book, edit)) continue
+          const then = apply(book, edit)
+          if (cutsArray(book, edit) || !keepsHeaders(book, then)) continue
           const said = b.messages.length
           if (!(await perform(b, edit)) || b.messages.length > said) {
             log.push(`refused ${edit.kind} ${b.messages.slice(said).join(' ')}`)
             continue
           }
-          past.push(apply(book, edit))
+          past.push(then)
           undone.length = 0
           log.push(JSON.stringify(edit))
         }
@@ -225,4 +228,22 @@ it('edits in a striped table give no cell a style the file did not', async () =>
   const saved = readBook(await b.save())
   const expected = edits.reduce((book, edit) => apply(book, edit), readBook(bytes))
   expect(strayLooks(expected, saved)).toEqual([])
+}, 60_000)
+
+it('a block taken to a sheet made since the file was opened is found there', async () => {
+  const b = await liveWorkbook(trickyBook())
+  expect(await b.run('sheet.command.insert-sheet', { sheet: { name: 'New' } })).toBe(true)
+  const box = { r0: 3, c0: 0, r1: 6, c1: 4 }
+  const move: Edit = { kind: 'move', sheet: 'Ledger', box, toSheet: 'New', row: 10, column: 1 }
+  expect(await perform(b, move)).toBe(true)
+  const ctx = { univerRef: { current: b.runtime }, lazyWorkbookRef: { current: b.state() } }
+  const search = { query: '^=?d$|TaxRate', regex: true, lookIn: 'both', maxResults: 9 } as const
+  const { matches } = await findWorkbookCells(ctx as never, { ...search, errorsOnly: false })
+  expect(matches.filter(({ sheetName }) => sheetName === 'New')).toMatchObject([
+    { address: 'B11', value: 'd' },
+    { address: 'D11', formula: '=C11*TaxRate' },
+    { address: 'D12', formula: '=C12*TaxRate' },
+  ])
+  const saved = readBook(await b.save())
+  expect(misread(saved, await b.formulasRead())).toEqual([])
 }, 60_000)

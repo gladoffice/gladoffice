@@ -84,7 +84,7 @@ function valueModeState(formulaText = new Map<string, string>()): LazyWorkbookSt
       cells: new Map(),
       structuralOps: new Map(),
       bulkConstantFills: new Map(),
-      sheets: { added: new Set(), removed: new Set() },
+      sheets: { added: new Map(), removed: new Set(), renamed: new Map() },
     },
     formulaText: new Map([['s1', formulaText]]),
     loadedRanges: new Map(),
@@ -232,16 +232,29 @@ describe('convert_to_values in value mode', () => {
     expect(setValues).toHaveBeenCalledWith({ 1: { 3: { v: 12, t: 2, f: null, si: null } } })
   })
 
-  it('refuses once structural edits leave the index unusable', async () => {
-    const { sheet, written } = fakeSheet(new Map([['1:3', { v: 12 }]]))
+  it('finds them where an inserted row has put them', async () => {
+    const { sheet, written } = fakeSheet(
+      new Map([
+        ['1:3', { v: 'not one' }],
+        ['2:3', { v: 12, t: 2 }],
+      ]),
+    )
     const state = valueModeState(new Map([['1:3', '=B2*C2']]))
     state.editJournal.structuralOps.set('s1', [{ kind: 'insert-rows', index: 0, count: 1 }])
-    await expect(
-      executeConvertToValues(
-        { op: 'convert_to_values', sheetId: 's1', range: 'D2:D3' },
-        makeRun(state, sheet),
-      ),
-    ).rejects.toThrow(/save and reopen/)
-    expect(written.size).toBe(0)
+    const absolute = {
+      ...sheet,
+      getRange: (...args: Parameters<typeof sheet.getRange>) => ({
+        ...sheet.getRange(...args),
+        setValues: (cells: Record<number, Record<number, GridCell>>) => {
+          for (const [row, line] of Object.entries(cells))
+            for (const [column, cell] of Object.entries(line)) written.set(`${row}:${column}`, cell)
+        },
+      }),
+    }
+    await executeConvertToValues(
+      { op: 'convert_to_values', sheetId: 's1', range: 'D2:D3' },
+      makeRun(state, absolute),
+    )
+    expect([...written]).toEqual([['2:3', { v: 12, t: 2, f: null, si: null }]])
   })
 })

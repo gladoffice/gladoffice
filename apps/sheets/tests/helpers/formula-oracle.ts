@@ -33,6 +33,8 @@ export interface Book {
   readonly looks: ReadonlyMap<number, string>
   /** defined names, a sheet's own with its number first */
   readonly names: ReadonlyMap<string, Formula>
+  /** the header cells of each table */
+  readonly headers: readonly (readonly number[])[]
 }
 
 export type Edit =
@@ -288,7 +290,21 @@ export function apply(book: Book, edit: Edit): Book {
         if (edit.kind === 'paste') copy(r, c, edit.row - r0, edit.column - c0)
         else if (r > r0) copy(r0, c, r - r0, 0)
   }
-  return { grids, formulas, values, looks, names }
+  return { grids, formulas, values, looks, names, headers: book.headers }
+}
+
+/** Whether every table has its headers side by side as they were: the file names a column by its
+ *  header, one without gets a name, and formulas say it. That is not this oracle's to know. */
+export function keepsHeaders(before: Book, after: Book): boolean {
+  const at = places(after.grids)
+  return before.headers.every((ids) => {
+    const first = at.get(ids[0]!)
+    return ids.every((id, n) => {
+      const place = at.get(id)
+      const beside = place && place.row === first?.row && place.column === first.column + n
+      return beside && after.values.get(id) === before.values.get(id)
+    })
+  })
 }
 
 const cellsIn = (xml: string) =>
@@ -319,6 +335,11 @@ export function readBook(bytes: Uint8Array): Book {
   const styleSheet = xml('xl/styles.xml')
   const listed = (name: string) => [...(all(styleSheet, name)[0]?.children ?? [])]
   const [fonts, fills, borders] = ['fonts', 'fills', 'borders'].map(listed)
+  // a copy made on the screen has what the theme gave the text, black and the font by its name
+  for (const font of fonts!)
+    for (const part of [...font.children])
+      if (part.localName === 'scheme' || /="(?:FF000000|1)"/.test(bare(part.outerHTML)))
+        if (part.localName === 'scheme' || part.localName === 'color') part.remove()
   const styles = listed('cellXfs').map((xf) =>
     [
       fonts![Number(xf.getAttribute('fontId'))],
@@ -331,12 +352,19 @@ export function readBook(bytes: Uint8Array): Book {
   const formulas = new Map<number, Formula>()
   const values = new Map<number, string>()
   const looks = new Map<number, string>()
+  const headers: number[][] = []
   for (const sheet of all(xml('xl/workbook.xml'), 'sheet')) {
     const name = sheet.getAttribute('name')!
     const path = targets.get(sheet.getAttribute('r:id'))
     if (!path?.includes('worksheets/')) continue
     const grid = Array.from({ length: HEIGHT }, () => blank(WIDTH))
     grids.set(name, grid)
+    for (const rel of all(xml(path.replace(/[^/]+$/, '_rels/$&.rels')), 'Relationship')) {
+      const table = xml(rel.getAttribute('Target')!.replace(/^(?:\.\.|\/xl)/, 'xl')).documentElement
+      if (table.localName !== 'table' || table.getAttribute('headerRowCount') === '0') continue
+      const [, left, row, right] = /^([A-Z]+)(\d+):([A-Z]+)/.exec(table.getAttribute('ref')!)!
+      headers.push(grid[Number(row) - 1]!.slice(number(left!), number(right!) + 1))
+    }
     const shared = new Map<string, { formula: Formula; row: number; column: number }>()
     for (const cell of cellsIn(strFromU8(parts[path]!))) {
       const [, column, row] = /^([A-Z]+)(\d+)$/.exec(cell.getAttribute('r')!)!
@@ -386,7 +414,7 @@ export function readBook(bytes: Uint8Array): Book {
       { parts: parse(name.textContent ?? '', '') },
     ]),
   )
-  return { grids, formulas, values, looks, names }
+  return { grids, formulas, values, looks, names, headers }
 }
 
 /** A plain text and a number typed read like the file's own. */
@@ -443,7 +471,10 @@ export function misread(
   formulas: Iterable<{ sheet: string; row: number; column: number; formula: string }>,
 ): string[] {
   const say = (formula: Formula) =>
-    show({ parts: formula.parts }).replaceAll(/_xl(?:fn|ws|pm)\.|\s/g, '')
+    show({ parts: formula.parts })
+      .replaceAll(/_xl(?:fn|ws|pm)\.|\s/g, '')
+      // shown to the person as F2#
+      .replaceAll(/([\w.!$:']+)#(?![\w'])/g, 'ANCHORARRAY($1)')
   const have = new Map(
     [...formulas].map(({ sheet, row, column, formula }) => [
       `${sheet}!${letters(column)}${row + 1}`,
