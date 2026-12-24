@@ -112,6 +112,22 @@ describe('Replace model', () => {
     })
   })
 
+  it('a new model goes into the model it was chosen for, also when another one is selected by then', async () => {
+    const other = { ...model(), id: 'other' }
+    editor.addElements([other])
+    const bar = controls()
+    const input = $<HTMLInputElement>(fileInput)
+    Object.defineProperty(input, 'files', {
+      value: [new File([new Uint8Array([1])], 'chair.glb')],
+      configurable: true,
+    })
+    await fireEvent.change(input)
+    await bar.rerender({ el: other, with3d: true })
+    const sources = () => editor.page.elements.map((e) => (e as Model3dElement).src)
+    await vi.waitFor(() => expect(sources()).not.toEqual([OLD, OLD]))
+    expect(sources()[1]).toBe(OLD)
+  })
+
   it('a file core cannot read leaves the model and says so', async () => {
     controls()
     const input = $<HTMLInputElement>(fileInput)
