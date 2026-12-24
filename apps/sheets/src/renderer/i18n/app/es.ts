@@ -203,7 +203,7 @@ export const es = {
   appOpenWorkbookFirst: 'Abre primero un libro.',
   appOpenXlsxFirst: 'Abre primero un archivo XLSX.',
   appPivotCreated:
-    'Tabla dinámica creada en {cell} — se escribe en el archivo al guardar. Tras guardar, podrás usar segmentaciones de datos, escalas de tiempo y actualización.',
+    'Tabla dinámica creada en {cell}. Para editarla o actualizarla, o para añadir segmentaciones de datos y escalas de tiempo, guarda el libro y vuelve a abrirlo.',
   appPivotCreateFailed: 'No se pudo crear la tabla dinámica.',
   appPutCursorInPivot:
     'Coloca el cursor dentro de la salida de la tabla dinámica que quieres editar.',
@@ -354,6 +354,12 @@ export const es = {
   appDvListFromRange: 'Lista (del rango {range})',
   appDvListTooLong:
     'Las opciones suman más de {max} caracteres, y Excel no puede abrirlo. Escríbelas en celdas y elige ese rango.',
+  appDvListChoice:
+    'En una lista de Excel, una opción no puede contener una coma ni empezar por =. Escribe las opciones en celdas y elige ese rango.',
+  appDvListLeftOut:
+    'Excel no puede contener las opciones de estas listas desplegables, así que el archivo guardado no tiene ninguna en: {places}. Escribe las opciones en celdas y elige ese rango.',
+  appDvMultipleSaved:
+    'Una lista de Excel admite una sola opción por celda, así que estas se guardaron como listas desplegables normales: {places}.',
   appDvMessageTooLong:
     'El mensaje puede tener {max} caracteres, como en Excel. El resto no se conserva.',
   appRuleBrokenRef: 'Referencia rota (#REF!): esta regla nunca se aplicará',

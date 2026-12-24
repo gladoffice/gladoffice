@@ -193,7 +193,7 @@ export const cs = {
   appOpenWorkbookFirst: 'Nejprve otevřete sešit.',
   appOpenXlsxFirst: 'Nejprve otevřete soubor XLSX.',
   appPivotCreated:
-    'Kontingenční tabulka vytvořena v {cell} — do souboru se zapíše při uložení; uložením zpřístupníte průřezy, časové osy a aktualizaci.',
+    'Kontingenční tabulka vytvořena v {cell}. Chcete-li ji upravit nebo aktualizovat nebo přidat průřezy a časové osy, uložte sešit a znovu ho otevřete.',
   appPivotCreateFailed: 'Kontingenční tabulku se nepodařilo vytvořit.',
   appPutCursorInPivot: 'Umístěte kurzor do výstupu kontingenční tabulky, kterou chcete upravit.',
   appPivotNoCacheDef: 'Tato kontingenční tabulka nemá definici mezipaměti a nelze ji upravit.',
@@ -340,6 +340,12 @@ export const cs = {
   appDvListFromRange: 'Seznam (z oblasti {range})',
   appDvListTooLong:
     'Možnosti mají dohromady více než {max} znaků a takový soubor Excel neotevře. Zapište je do buněk a vyberte tuto oblast.',
+  appDvListChoice:
+    'V seznamu Excelu nesmí možnost obsahovat čárku ani začínat znakem =. Zapište možnosti do buněk a vyberte tuto oblast.',
+  appDvListLeftOut:
+    'Excel neumí uložit možnosti těchto rozevíracích seznamů, takže uložený soubor je na těchto místech nemá: {places}. Zapište možnosti do buněk a vyberte tuto oblast.',
+  appDvMultipleSaved:
+    'Seznam Excelu dovoluje v buňce jen jednu možnost, proto byly tyto seznamy uloženy jako běžné rozevírací seznamy: {places}.',
   appDvMessageTooLong:
     'Zpráva může mít nejvýše {max} znaků, stejně jako v Excelu. Zbytek se nezachová.',
   appRuleBrokenRef: 'Neplatný odkaz (#REF!) — toto pravidlo se nikdy nemůže uplatnit',

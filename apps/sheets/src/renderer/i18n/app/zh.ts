@@ -181,7 +181,8 @@ export const zh = {
   appWorkbookNotReady: '工作簿未就绪。',
   appOpenWorkbookFirst: '请先打开工作簿。',
   appOpenXlsxFirst: '请先打开XLSX文件。',
-  appPivotCreated: '已在{cell}创建透视表——保存时写入文件，保存后即可使用切片器、日程表和刷新。',
+  appPivotCreated:
+    '已在{cell}创建数据透视表。要编辑或刷新它，或添加切片器和日程表，请保存工作簿后重新打开。',
   appPivotCreateFailed: '创建数据透视表失败。',
   appPutCursorInPivot: '请先把光标放在要编辑的透视表输出区内。',
   appPivotNoCacheDef: '该透视表缺少缓存定义，无法编辑。',
@@ -297,6 +298,12 @@ export const zh = {
   appDvListFromRange: '列表（来自区域{range}）',
   appDvListTooLong:
     '各选项合计超过{max}个字符，Excel无法打开这样的文件。请将选项填入单元格，然后选择该区域。',
+  appDvListChoice:
+    '在Excel列表中，选项不能包含逗号，也不能以=开头。请将选项填入单元格，然后选择该区域。',
+  appDvListLeftOut:
+    'Excel无法保存这些下拉列表的选项，因此保存的文件在以下位置没有下拉列表：{places}。请将选项填入单元格，然后选择该区域。',
+  appDvMultipleSaved:
+    'Excel列表的每个单元格只能选择一项，因此以下位置已保存为普通下拉列表：{places}。',
   appDvMessageTooLong: '消息最多可包含{max}个字符，与Excel相同。超出部分不会保留。',
   appRuleBrokenRef: '引用已失效（#REF!），此规则永不生效',
   appApplyTxFailed: '无法应用该事务。',

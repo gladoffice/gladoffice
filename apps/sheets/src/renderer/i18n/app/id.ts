@@ -196,7 +196,7 @@ export const id = {
   appOpenWorkbookFirst: 'Buka buku kerja dahulu.',
   appOpenXlsxFirst: 'Buka file XLSX dahulu.',
   appPivotCreated:
-    'PivotTable dibuat di {cell} — ditulis ke file saat disimpan. Setelah disimpan, pemotong, garis waktu, dan penyegaran dapat digunakan.',
+    'PivotTable dibuat di {cell}. Untuk mengedit atau menyegarkannya, atau menambahkan pemotong dan garis waktu, simpan buku kerja lalu buka kembali.',
   appPivotCreateFailed: 'Gagal membuat PivotTable.',
   appPutCursorInPivot: 'Letakkan kursor di dalam area keluaran PivotTable yang ingin diedit.',
   appPivotNoCacheDef: 'PivotTable ini tidak memiliki definisi cache dan tidak dapat diedit.',
@@ -334,6 +334,12 @@ export const id = {
   appDvListFromRange: 'Daftar (dari rentang {range})',
   appDvListTooLong:
     'Jumlah karakter semua pilihan melebihi {max}, dan Excel tidak dapat membukanya. Masukkan pilihan ke dalam sel lalu pilih rentang tersebut.',
+  appDvListChoice:
+    'Dalam daftar Excel, pilihan tidak boleh memuat koma atau diawali =. Masukkan pilihan ke dalam sel lalu pilih rentang tersebut.',
+  appDvListLeftOut:
+    'Excel tidak dapat memuat pilihan dari daftar drop-down ini, sehingga file yang disimpan tidak memiliki daftar di: {places}. Masukkan pilihan ke dalam sel lalu pilih rentang tersebut.',
+  appDvMultipleSaved:
+    'Daftar Excel hanya menerima satu pilihan per sel, sehingga daftar berikut disimpan sebagai daftar drop-down biasa: {places}.',
   appDvMessageTooLong:
     'Pesan dapat memuat {max} karakter, seperti di Excel. Sisanya tidak disimpan.',
   appRuleBrokenRef: 'Referensi rusak (#REF!) — aturan ini tidak akan pernah berlaku',
