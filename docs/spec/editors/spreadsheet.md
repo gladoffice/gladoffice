@@ -2885,12 +2885,13 @@ saves its drawing and undoes`;
   does the sheet's own filter; of one the block takes only a part of nothing moves but the cells.
   A drag that touches the sheet's own filter is an edit of that filter: the save writes it and the
   rows it hides as the screen has them. A drag that would lay a table over another or over that
-  filter is refused at once, and by the save; what overlapped before it, as a filter inside its
-  table does, refuses none. The journal keeps the move as one operation
-  in order with the others, and an Undo takes it out again (a block dragged there and back by
-  hand is two moves). The save moves the cells, the links (a link the block covered goes), every
-  reference of the chart parts and the names the editor cannot hold; print areas, print titles
-  and page breaks stay where they were. Both sides ask the
+  filter is refused at once, and by the save, and so is a cut and paste (`table-paste.test.ts`:
+  `is refused at once where another table stands, a copy and another place are not`); what
+  overlapped before it, as a filter inside its table does, refuses none. The journal keeps the
+  move as one operation in order with the others, and an Undo takes it out again (a block
+  dragged there and back by hand is two moves). The save moves the cells, the links (a link
+  the block covered goes), every reference of the chart parts and the names the editor cannot
+  hold; print areas, print titles and page breaks stay where they were. Both sides ask the
   same function (`move-references.ts`). A block moved to another sheet takes its cells, formats
   and links along; its rules go, and its notes and a table stay on the old sheet. Acceptance
   (`moved-block-save.test.ts`):

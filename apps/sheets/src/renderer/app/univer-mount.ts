@@ -49,7 +49,7 @@ import { greenTheme } from '@univerjs/themes'
 import { createUniver } from '../create-univer'
 import { provideFind } from '../find-loader'
 import { installCrossHighlight } from '../cross-highlight'
-import { installLineMoves } from '../line-moves'
+import { installLineMoves, refuseTablePaste } from '../line-moves'
 import { isSelectionDrag } from '../ai/selection-ask'
 import {
   GRID_CONFIG,
@@ -467,6 +467,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // rewrite committed formulas.
   const formulaLexerFixDisposable = installFormulaLexerFix(runtime)
   const lineMovesDisposable = installLineMoves(runtime)
+  refuseTablePaste(runtime, setMessage)
   // Renaming a sheet to a case variant of itself is not a duplicate.
   const sheetRenameFixDisposable = installSheetRenameFix()
   // Arrow keys stop at the sheet edge instead of wrapping to the far side.

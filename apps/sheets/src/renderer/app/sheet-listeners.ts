@@ -99,7 +99,7 @@ import {
 import { afterFullLoad } from '../after-full-load'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { holdsArrayResults } from '../held-formulas'
-import { laysTableOnTable, onlyFollows, partsTableFromHeader } from '../line-moves'
+import { laysTableOnTable, onlyFollows, partsTableFromHeader, TABLE_ON_TABLE } from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapFilterRange, mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
@@ -803,7 +803,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, event)) {
         event.cancel = true
         const locale = runtime.univer.__getInjector().get(LocaleService)
-        setMessage(locale.t('sheets-table-ui.tableRangeWithOtherTableError'))
+        setMessage(locale.t(TABLE_ON_TABLE))
         return
       }
       if (event.id === MOVE_ROWS_COMMAND && partsTableFromHeader(runtime, event)) {
