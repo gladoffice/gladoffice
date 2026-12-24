@@ -16,7 +16,6 @@
  */
 
 import { needsPassword } from '@gladoffice/platform/compound-file'
-import { openErrorText } from '@gladoffice/ui/open-errors'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { pageRunner } from './frame'
 // on use, as the desktop app alone has the bridge
@@ -81,7 +80,10 @@ export class ConvertRefusedError extends Error {
 /** A refusal in the user's language, any other error as it is. */
 export const refusalIn = async (lang: string, error: unknown): Promise<unknown> =>
   error instanceof ConvertRefusedError
-    ? new Error(await openErrorText(lang, error.reason), { cause: error })
+    ? new Error(
+        await (await import('@gladoffice/ui/open-errors')).openErrorText(lang, error.reason),
+        { cause: error },
+      )
     : error
 
 /** LibreOffice modules, and the formats each one reads and writes. */

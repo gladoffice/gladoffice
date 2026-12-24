@@ -143,6 +143,8 @@ export const id = {
   appNoComments: 'Dokumen ini tidak memiliki komentar',
   appAllRevisionsAccepted: 'Semua perubahan diterima',
   appAllRevisionsRejected: 'Semua perubahan ditolak',
+  appRevisionsLeft:
+    'Selesai, tetapi sebagian perubahan terlacak masih ada di file, misalnya perubahan pada tanda paragraf atau pemformatan tabel. Anda dapat menerima atau menolaknya di Word.',
   appNoRevisionsToHandle: 'Tidak ada perubahan terlacak untuk diproses',
   appProtectTitle: 'Proteksi Dokumen',
   appProtectSecurity: 'Keamanan',

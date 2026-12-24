@@ -141,6 +141,8 @@ export const hi = {
   appNoComments: 'इस दस्तावेज़ में कोई टिप्पणी नहीं है',
   appAllRevisionsAccepted: 'सभी परिवर्तन स्वीकार किए गए',
   appAllRevisionsRejected: 'सभी परिवर्तन अस्वीकार किए गए',
+  appRevisionsLeft:
+    'हो गया, लेकिन कुछ ट्रैक किए गए परिवर्तन फ़ाइल में बने हुए हैं, जैसे पैराग्राफ़ चिह्नों या तालिका के स्वरूपण के परिवर्तन। आप उन्हें Word में स्वीकार या अस्वीकार कर सकते हैं।',
   appNoRevisionsToHandle: 'संसाधित करने के लिए कोई ट्रैक किया गया परिवर्तन नहीं',
   appProtectTitle: 'दस्तावेज़ सुरक्षित करें',
   appProtectSecurity: 'सुरक्षा',

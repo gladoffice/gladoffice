@@ -145,6 +145,8 @@ export const pl = {
   appNoComments: 'Ten dokument nie zawiera komentarzy',
   appAllRevisionsAccepted: 'Zaakceptowano wszystkie zmiany',
   appAllRevisionsRejected: 'Odrzucono wszystkie zmiany',
+  appRevisionsLeft:
+    'Gotowe, ale część śledzonych zmian pozostaje w pliku, na przykład zmiany znaków akapitu lub formatowania tabeli. Możesz je zaakceptować lub odrzucić w programie Word.',
   appNoRevisionsToHandle: 'Brak śledzonych zmian do przetworzenia',
   appProtectTitle: 'Chroń dokument',
   appProtectSecurity: 'Zabezpieczenia',

@@ -21,7 +21,7 @@ import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
 import { createFront } from '@gladoffice/platform/front'
 import { endSheetsEngines, pageSheetsEngines } from '@gladoffice/platform/native-sheets-engines'
 import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
-import { type WorkspaceAgentMount, createWorkspaceAgentMount } from '../../workspace-agent'
+import type { WorkspaceAgentMount } from '../../workspace-agent'
 import {
   acceptDroppedFiles,
   compositionNames,
@@ -51,7 +51,6 @@ import {
 } from './tabs'
 import { captureEditor, createCaptureKeeper } from '../../capture-editor'
 import { focusWithoutRing } from '../../focus-guard'
-import { createEditorAgentEndpoint } from '../../agent-endpoint'
 import { currentLang, t } from '../../i18n/runtime.svelte'
 import { askConfirm } from '../dialogs.svelte'
 import { editorKinds, fileKind, isViewer, kindForFile, tileKind } from '../../file-kind'
@@ -368,7 +367,27 @@ export function dropAgentLaunch(tab: Tab, request = tab.agentLaunch): void {
   if (request?.selectionId) tab.agentMount?.releaseSelection(request.selectionId)
 }
 
-function attachAgent(tab: Tab): WorkspaceAgentMount {
+type AgentParts = typeof import('../../tab-agent')
+/** the tab's code for AI, once the editor's own is here too */
+const agentParts = async (tab: Tab): Promise<AgentParts> => {
+  const parts = import('../../tab-agent').then(
+    ({ createWorkspaceAgentMount, createEditorAgentEndpoint }) => ({
+      createWorkspaceAgentMount,
+      createEditorAgentEndpoint,
+    }),
+  )
+  return (await Promise.all([parts, tab.downloaded]))[0]
+}
+
+/** The tab's code did not load: as an editor that failed to. */
+function partsFailed(tab: Tab, error: unknown): void {
+  if (tab.closed || tab.closing) return
+  stopLoading(tab)
+  if (isStaleChunkError(error)) receive(tab, { type: 'stale-build' })
+  receive(tab, { type: 'failed', message: messageForError(error) })
+}
+
+function attachAgent(tab: Tab, { createWorkspaceAgentMount }: AgentParts): WorkspaceAgentMount {
   const sessionId = tab.agentSessionId
   tab.agentMount = createWorkspaceAgentMount({
     sessionId,
@@ -415,7 +434,6 @@ export function connect(tab: Tab): void {
   tab.playing = false
   tab.playback = undefined
   tab.busy = null
-  attachAgent(tab)
   channel.port1.onmessage = ({ data }: MessageEvent<EditorToShell>) => receive(tab, data)
   // typing in the editor keeps the idle preload waiting (shell.md, No editor before the first open)
   try {
@@ -431,10 +449,16 @@ export function connect(tab: Tab): void {
     /* a frame of another origin: its activity is not seen */
   }
   // The editor starts once the shell has its code, so each file downloads once.
-  void tab.downloaded.then(() => {
-    if (tab.closed || tab.channel !== channel.port1) return
-    initialize(tab, channel.port2)
-  })
+  void agentParts(tab).then(
+    (parts) => {
+      if (tab.closed || tab.channel !== channel.port1) return
+      attachAgent(tab, parts)
+      initialize(tab, channel.port2)
+    },
+    (error: unknown) => {
+      if (tab.channel === channel.port1) partsFailed(tab, error)
+    },
+  )
 }
 
 /** `EditorContext.unsaved`: the file the editor opens is not what the tab's own file holds */
@@ -485,7 +509,12 @@ export async function mountInPage(
 ): Promise<void> {
   if (tab.closed || tab.closing) return
   // the editor starts once the shell has its code (docs/spec/shell.md, Opening)
-  await tab.downloaded
+  let parts: AgentParts
+  try {
+    parts = await agentParts(tab)
+  } catch (error) {
+    return partsFailed(tab, error)
+  }
   if (tab.closed || tab.closing) return
   stopLoading(tab)
   // a new mount of this tab replaces an earlier editor's open failure and newer-file notice
@@ -510,7 +539,7 @@ export async function mountInPage(
   const receiveMounted = (message: EditorToShell) => {
     if (tab.agentSessionId === sessionId) receive(tab, message)
   }
-  const endpoint = createEditorAgentEndpoint({
+  const endpoint = parts.createEditorAgentEndpoint({
     sessionId,
     handle: () => handle,
     root: () => container,
@@ -600,7 +629,7 @@ export async function mountInPage(
     },
     close() {},
   } as unknown as MessagePort
-  const agentMount = attachAgent(tab)
+  const agentMount = attachAgent(tab, parts)
   endpoint.setAi(ai.available, ai.pictures)
   try {
     const { mountEditor } = await load()

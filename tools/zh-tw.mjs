@@ -389,6 +389,7 @@ export const OVERRIDES = [
   ['播放器和应用', '播放器和應用程式'],
   ['应用放置', '應用程式放置'],
   ['应用会向', '應用程式會向'],
+  ['数字签名', '數位簽章'],
   // group; combo chart, combo box, font pairing and combining pages keep their own words
   ['组合', '群組'],
   ['组合图', '組合圖'],

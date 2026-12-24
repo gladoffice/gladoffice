@@ -144,6 +144,8 @@ export const ms = {
   appNoComments: 'Dokumen ini tiada komen',
   appAllRevisionsAccepted: 'Semua perubahan diterima',
   appAllRevisionsRejected: 'Semua perubahan ditolak',
+  appRevisionsLeft:
+    'Selesai, tetapi sesetengah perubahan terjejak kekal dalam fail, seperti perubahan pada tanda perenggan atau pemformatan jadual. Anda boleh menerima atau menolaknya dalam Word.',
   appNoRevisionsToHandle: 'Tiada perubahan terjejak untuk diproses',
   appProtectTitle: 'Lindungi Dokumen',
   appProtectSecurity: 'Keselamatan',

@@ -15,7 +15,7 @@
     type HiddenItem,
     type HiddenItemField,
   } from '@gladoffice/ooxml-repair/hidden-data'
-  import { isProtectedPackage } from '@gladoffice/platform/compound-file'
+  import { isProtectedPackage } from '@gladoffice/platform/protected-package'
   import { openErrorText } from '@gladoffice/ui/open-errors'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import type { ShellKey } from '../i18n/en'

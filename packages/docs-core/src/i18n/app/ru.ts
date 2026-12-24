@@ -144,6 +144,8 @@ export const ru = {
   appNoComments: 'В этом документе нет примечаний',
   appAllRevisionsAccepted: 'Все изменения приняты',
   appAllRevisionsRejected: 'Все изменения отклонены',
+  appRevisionsLeft:
+    'Готово, но некоторые исправления остались в файле, например изменения знаков абзаца или форматирования таблиц. Их можно принять или отклонить в Word.',
   appNoRevisionsToHandle: 'Нет записанных исправлений для обработки',
   appProtectTitle: 'Защитить документ',
   appProtectSecurity: 'Безопасность',

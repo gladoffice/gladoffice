@@ -38,7 +38,7 @@ import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
 import { isStaleChunkError, watchFailedChunks } from './stale-build'
 import { createFront } from '@gladoffice/platform/front'
-import { isProtectedPackage } from '@gladoffice/platform/compound-file'
+import { isProtectedPackage } from '@gladoffice/platform/protected-package'
 import {
   errorDetails,
   lastUncaughtError,
