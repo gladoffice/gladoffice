@@ -838,13 +838,9 @@ export const kindBuild = {
         why: 'the ZIP checks the import Worker loads with the first compressed MusicXML (.mxl), so a first offline .mxl import finds them',
       },
       {
-        module: /\/packages\/music-core\/src\/synth\/stems\.ts$/,
-        why: 'the renderer of one track alone, which the render Worker loads with the first Export › Stems (music/interchange.md), so a first offline one finds it',
-      },
-      {
         module:
-          /\/packages\/music-core\/src\/flac\.ts$|\/packages\/audio-core\/src\/encoders\/(?:encode|mp3)\.ts$/,
-        why: 'the FLAC and MP3 encoders the audio-export Worker loads with the first export of its format, so a first offline FLAC or MP3 export finds them',
+          /\/packages\/music-core\/src\/(?:flac|synth\/stems)\.ts$|\/packages\/audio-core\/src\/encoders\/(?:encode|mp3)\.ts$/,
+        why: 'the FLAC and MP3 encoders the audio-export Worker loads with the first export of its format, and the renderer of one track alone the render Worker loads with the first Export › Stems (music/interchange.md), so a first offline export finds them',
       },
     ],
     workersOnUse: [

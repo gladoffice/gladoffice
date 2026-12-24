@@ -772,6 +772,16 @@
       "status": "covered"
     },
     {
+      "id": "file.exportStems",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [
+        "apps/music/tests/stems.test.ts › Export › Stems asks for the format and writes a ZIP of a file per track",
+        "e2e/web/music-stems.spec.ts › the Music editor exports its tracks as stems of one length"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "file.exportPdf",
       "surface": "file",
       "defined": "apps/music/src/MusicToolbar.svelte",

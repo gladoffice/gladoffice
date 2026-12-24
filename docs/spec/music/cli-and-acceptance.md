@@ -108,6 +108,7 @@ Acceptance (`packages/cli/tests/music.test.ts` unless named):
 - `music render refuses ogg with the reason`
 - `music render --stems writes a file per track, and together they are the mix`
 - `music render --stems leaves muted tracks out, or not, and refuses a part of the song`
+- `music render --stems writes stems too loud for their files at one lower level and says so`
 - `music render writes FLAC, a PDF score and an SVG score`
 - `convert turns gladmusic into MusicXML and MIDI and back`
 - `convert takes ABC notation both ways`

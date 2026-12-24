@@ -552,6 +552,26 @@ describe('music command', () => {
     }
   }, 120_000)
 
+  it('music render --stems writes stems too loud for their files at one lower level and says so', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'song.gladmusic')
+    const doc = newScore()
+    doc.sections[0]!.bars = doc.sections[0]!.bars.slice(0, 1)
+    Object.assign(doc.master, { driveDb: 24, gainDb: 12 })
+    writeFileSync(path, serializeText(doc))
+    const r = await cli(['music', 'render', path, '--out', 'a.wav', '--stems'], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const { detail, warnings } = r.json()
+    expect(detail.gainDb).toBeLessThan(0)
+    expect(warnings).toContainEqual(expect.objectContaining({ code: 'stems_lowered' }))
+    const peaks = detail.files.map((file: string) =>
+      readWav(readFileSync(file))
+        .channels.flatMap((channel) => [...channel])
+        .reduce((most, x) => Math.max(most, Math.abs(x)), 0),
+    )
+    expect(Math.max(...peaks)).toBeCloseTo(1, 3)
+  }, 120_000)
+
   it('review r11: music render never writes over its own score, however the path is spelt', async () => {
     const dir = tempDir()
     const path = await song(dir, 'song.gladmusic', ['--title', 'Lantern Waltz'])

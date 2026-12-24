@@ -50,6 +50,13 @@ afterEach(() => {
 
 async function dialog() {
   vi.stubGlobal('Worker', StemWorker)
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  )
   vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => setTimeout(() => run(0), 0))
   const doc = starterScore('Lantern')
   doc.tracks[1]!.mix.mute = true

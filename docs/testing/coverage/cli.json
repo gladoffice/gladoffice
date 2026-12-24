@@ -937,7 +937,8 @@
       "defined": "packages/cli/src/commands/music-run.ts",
       "tests": [
         "packages/cli/tests/music.test.ts › music render writes a non-silent WAV and an MP3",
-        "packages/cli/tests/music.test.ts › music render writes FLAC, a PDF score and an SVG score"
+        "packages/cli/tests/music.test.ts › music render writes FLAC, a PDF score and an SVG score",
+        "packages/cli/tests/music.test.ts › music render --stems writes a file per track, and together they are the mix"
       ],
       "status": "covered"
     },
