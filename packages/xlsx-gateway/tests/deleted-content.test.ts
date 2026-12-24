@@ -2,95 +2,22 @@
 // What a save made unreachable leaves the file, and nothing else does (docs/spec/editors/
 // spreadsheet.md, Deleted content). `fixtures/deleted-content.xlsx` has a `TK…KT` word in each
 // thing a person can delete, in the shape Excel 365 writes.
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
-  assembleWithJsZip,
-  createBufferEntrySource,
-  planCellEditsToXlsx,
-  type CellEdit,
-} from '../src/gateway/xlsx-gateway'
-
-const MARKED = readFileSync(join(__dirname, 'fixtures/deleted-content.xlsx'))
-const PIVOT = readFileSync(join(__dirname, '../../../fixtures/sheets/29-pivot-table.xlsx'))
-const DRAWING = 'xl/drawings/drawing1.xml'
-
-type PlanArguments = Parameters<typeof planCellEditsToXlsx>
-interface Save {
-  readonly edits?: CellEdit[]
-  readonly ops?: PlanArguments[2]
-  readonly charts?: PlanArguments[3]
-  readonly sheets?: PlanArguments[4]
-  readonly pages?: PlanArguments[12]
-  readonly notes?: PlanArguments[13]
-  readonly refreshed?: string[]
-  readonly visuals?: PlanArguments[18]
-}
-
-const planOf = async (bytes: Buffer, save: Save) =>
-  planCellEditsToXlsx(
-    await createBufferEntrySource(bytes),
-    save.edits ?? [],
-    save.ops,
-    save.charts,
-    save.sheets,
-    ...([[], [], [], [], [], null, []] as const),
-    save.pages,
-    save.notes,
-    [],
-    [],
-    save.refreshed,
-    [],
-    save.visuals,
-  )
-
-async function saved(bytes: Buffer, save: Save): Promise<Buffer> {
-  return (await assembleWithJsZip(bytes, await planOf(bytes, save))).buffer
-}
-
-const cell = (sheetName: string, row: number, column: number, value: string | null): CellEdit => ({
-  sheetName,
-  row,
-  column,
-  writeValue: true,
-  cell: { value },
-})
-const clear = (row: number, column = 0) => cell('Main', row, column, null)
-
-async function partsOf(bytes: Buffer): Promise<Map<string, string>> {
-  const zip = await JSZip.loadAsync(bytes)
-  const files = Object.values(zip.files).filter((file) => !file.dir)
-  return new Map(
-    await Promise.all(
-      files.map(async (file) => [file.name, await file.async('binarystring')] as const),
-    ),
-  )
-}
-
-/** Every marked word of the package, printer settings (UTF-16) included. */
-async function words(bytes: Buffer): Promise<Set<string>> {
-  const all = [...(await partsOf(bytes))].flat().join('\n').replaceAll('\0', '')
-  return new Set(all.match(/TK[a-z]+KT/g))
-}
-
-async function changed(bytes: Buffer, edit: (parts: Map<string, string>) => void) {
-  const parts = await partsOf(bytes)
-  edit(parts)
-  const zip = new JSZip()
-  for (const [name, text] of parts) zip.file(name, text, { binary: true })
-  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
-}
-
-async function withText(bytes: Buffer, part: string, from: string | RegExp, to: string) {
-  return changed(bytes, (parts) => {
-    const text = parts.get(part)!
-    const next = text.replace(from, () => to)
-    expect(next, `${part} has ${from}`).not.toBe(text)
-    parts.set(part, next)
-  })
-}
+  cell,
+  changed,
+  clear,
+  DRAWING,
+  MARKED,
+  partsOf,
+  PIVOT,
+  planOf,
+  random,
+  saved,
+  withText,
+  words,
+  type Save,
+} from './deleted-content-kit'
 
 const strings = async (bytes: Buffer) =>
   (await partsOf(bytes)).get('xl/sharedStrings.xml')!.match(/<si>[\s\S]*?<\/si>/g)!
@@ -186,38 +113,7 @@ describe('parts and relationships', () => {
   })
 })
 
-describe('caches', () => {
-  const caches = async (bytes: Buffer) =>
-    [
-      ...(await partsOf(bytes))
-        .get('xl/charts/chart1.xml')!
-        .matchAll(/<c:f>([^<]*)<\/c:f>(<)?c?:?(\w*)/g),
-    ]
-      .filter(([, , , name]) => name!.endsWith('Cache'))
-      .map(([, ref]) => ref)
-
-  it('a chart keeps the caches of the ranges a save left alone', async () => {
-    expect(await caches(MARKED)).toHaveLength(3)
-    expect(await caches(await saved(MARKED, { edits: [clear(20)] }))).toHaveLength(3)
-    expect(await caches(await saved(MARKED, { edits: [clear(1)] }))).toEqual([
-      'Main!$C$1',
-      'Main!$B$2:$B$4',
-    ])
-    expect(await caches(await saved(MARKED, { edits: [clear(2, 1)] }))).toEqual([
-      'Main!$C$1',
-      'Main!$A$2:$A$4',
-    ])
-  })
-
-  it('rows inserted above a chart’s cells leave its caches', async () => {
-    const ops = [{ sheetName: 'Main', ops: [{ kind: 'insert-rows' as const, index: 1, count: 2 }] }]
-    expect(await caches(await saved(MARKED, { ops }))).toEqual([
-      'Main!$C$1',
-      'Main!$A$4:$A$6',
-      'Main!$B$4:$B$6',
-    ])
-  })
-
+describe('pivot tables', () => {
   it('a refreshed pivot table drops its old records', async () => {
     const cache = 'xl/pivotCache/pivotCacheDefinition1.xml'
     const parts = await partsOf(await saved(PIVOT, { refreshed: [cache] }))
@@ -227,16 +123,6 @@ describe('caches', () => {
     expect(parts.get(cache)).toMatch(/recordCount="0"/)
   })
 })
-
-/** A small generator with a seed (mulberry32), so that a failing order can be run again. */
-function random(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32
-  }
-}
 
 /** Every deletion of the test, by the words it takes away; none moves another's cells. */
 const DELETIONS: Record<string, (bytes: Buffer) => Save | Promise<Save>> = {
