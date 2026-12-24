@@ -2890,7 +2890,10 @@ saves its drawing and undoes`;
   `the filter of the sheet goes along with a block that holds it, on the screen and in the file`,
   `the filter of the sheet takes in the rows of a block laid over its end, on the screen and in the file`,
   `the filter of the sheet switched on inside a table keeps no drag from the sheet, and goes along with that table`,
-  `the filter of the sheet and a table are not laid over each other, and go along together`;
+  `the filter of the sheet and a table are not laid over each other, and go along together`,
+  and for inserted and deleted rows and columns the cases of `a table made in the same session`,
+  which also gives an inserted column the first free `ColumnN` as its name and its header, and
+  leaves cells where the header row or every row of data is deleted;
   (`table-headers.test.ts`, a table on a dragged block)
   `goes along with its filter and its sort, and keeps its columns`,
   `is refused where another table stands`,

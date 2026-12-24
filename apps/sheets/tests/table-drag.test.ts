@@ -184,6 +184,82 @@ describe('a table dragged on its sheet', () => {
   })
 })
 
+describe('a table made in the same session', () => {
+  const made = async () => {
+    f = await editWorkbook(client, madeWorkbook())
+    f.worksheet.getRange('F2:G5').setValues([
+      ['Region', 'Sum'],
+      ['North', 4],
+      ['South', 5],
+      ['West', 6],
+    ])
+    await f.runOps([{ op: 'add_table', sheetId: 'data', range: 'F2:G5', name: 'Regions' }] as never)
+  }
+  const history = (id: string) => f.runtime.univerAPI.executeCommand(`univer.command.${id}`)
+  /** Its place on the screen, then its places and names in the file with the cells of its header. */
+  const where = async () => {
+    await new Promise((done) => setTimeout(done, 50))
+    const { tables, sheet } = await saved()
+    const [at = '', , ...names] = tables[0] ?? []
+    const [, from, row, to] = /^(\w)(\d+):(\w)/.exec(at) ?? []
+    const texts = [...sheet.matchAll(/<c r="([A-Z])(\d+)" t="inlineStr"[^>]*><is><t[^>]*>([^<]*)/g)]
+    const header = texts.filter((cell) => cell[2] === row && cell[1]! >= from! && cell[1]! <= to!)
+    expect(names).toEqual(header.map((cell) => cell[3]))
+    return [onScreen().map((table) => table.split(' ')[0]!)[0] ?? '', at, names.join()]
+  }
+
+  it.each([
+    ['a row above', () => f.worksheet.insertRowsBefore(0, 2), 'F4:G7', 'Region,Sum'],
+    ['a row on its header', () => f.worksheet.insertRowsBefore(1, 1), 'F3:G6', 'Region,Sum'],
+    ['a row inside', () => f.worksheet.insertRowsBefore(3, 1), 'F2:G6', 'Region,Sum'],
+    ['a row below', () => f.worksheet.insertRowsBefore(5, 1), 'F2:G5', 'Region,Sum'],
+    ['a column before', () => f.worksheet.insertColumnsBefore(2, 1), 'G2:H5', 'Region,Sum'],
+    [
+      'columns inside',
+      () => f.worksheet.insertColumnsBefore(6, 2),
+      'F2:I5',
+      'Region,Column1,Column2,Sum',
+    ],
+    ['a deleted row above', () => f.worksheet.deleteRows(0, 1), 'F1:G4', 'Region,Sum'],
+    ['a deleted row inside', () => f.worksheet.deleteRows(3, 1), 'F2:G4', 'Region,Sum'],
+    ['its deleted header', () => f.worksheet.deleteRows(1, 1), '', ''],
+    ['its deleted first column', () => f.worksheet.deleteColumns(5, 1), 'F2:F5', 'Sum'],
+    ['its last column and one more', () => f.worksheet.deleteColumns(6, 2), 'F2:F5', 'Region'],
+    ['its deleted columns', () => f.worksheet.deleteColumns(4, 4), '', ''],
+  ])('goes along with %s, and comes back with Undo', async (_title, change, at, names) => {
+    await made()
+    change()
+    expect(await where()).toEqual([at, at, names])
+    await history('undo')
+    expect(await where()).toEqual(['F2:G5', 'F2:G5', 'Region,Sum'])
+    await history('redo')
+    expect(await where()).toEqual([at, at, names])
+  })
+
+  it('goes along with one change after another, and not with those of another sheet', async () => {
+    await made()
+    f.worksheet.insertColumnsBefore(6, 1)
+    f.worksheet.insertColumnsBefore(6, 1)
+    f.worksheet.insertRowsBefore(0, 1)
+    const [table] = f.state.editJournal.tableAdds
+    f.sheet('total').insertRowsBefore(0, 3)
+    expect(f.state.editJournal.tableAdds).toEqual([table])
+    // the harness saves the first sheet only
+    await history('undo')
+    expect(await where()).toEqual(['F3:I6', 'F3:I6', 'Region,Column2,Column1,Sum'])
+    for (let step = 0; step < 3; step += 1) await history('undo')
+    expect(await where()).toEqual(['F2:G5', 'F2:G5', 'Region,Sum'])
+  })
+
+  it('whose rows of data are all deleted is saved as cells', async () => {
+    await made()
+    f.worksheet.deleteRows(2, 3)
+    expect((await saved()).tables).toEqual([])
+    await history('undo')
+    expect(await where()).toEqual(['F2:G5', 'F2:G5', 'Region,Sum'])
+  })
+})
+
 describe('the filter of the sheet', () => {
   const history = (id: string) => f.runtime.univerAPI.executeCommand(`univer.command.${id}`)
   const own = `<autoFilter ref="A1:D10"><filterColumn colId="0"><filters><filter val="30"/><filter val="50"/></filters></filterColumn></autoFilter>`

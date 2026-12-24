@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // The edit journal's structural ops: inserted, deleted and moved rows and columns, and the visuals they shift (edit-journal.ts).
-import type { WorkbookVisualObject } from '../shared/desktop-api'
+import type { WorkbookTableAdd, WorkbookVisualObject } from '../shared/desktop-api'
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { moveFormula, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {
+  recordSetRangeValues,
   type JournalBulkConstantFill,
   type StructuralJournalOp,
   type EditJournal,
@@ -90,7 +92,9 @@ export function swapPosition(position: number, swap: SwapSpans): number {
   return position
 }
 
-function toRowColumnShift(op: Extract<StructuralJournalOp, { index: number }>): RowColumnShift {
+type RowColumnOp = Extract<StructuralJournalOp, { index: number }>
+
+function toRowColumnShift(op: RowColumnOp): RowColumnShift {
   return {
     lines: deletedLines.get(op),
     axis: op.kind === 'insert-cols' || op.kind === 'remove-cols' ? 'column' : 'row',
@@ -222,6 +226,47 @@ function inverseAt(ops: readonly StructuralJournalOp[], op: StructuralJournalOp)
   const [does, axis] = op.kind.split('-')
   const inverse = `${does === 'insert' ? 'remove' : 'insert'}-${axis}`
   return past.kind === inverse && past.index === op.index ? at : -1
+}
+
+/// The tables made in this session follow inserted and deleted lines as those of the file do.
+/// One that loses its header row or its last data row is a table no more, and its other cells stay.
+function shiftTableAdds(journal: EditJournal, sheetId: string, op: RowColumnOp): void {
+  const shift = toRowColumnShift(op)
+  const { axis, removing, index, count } = shift
+  const move = (table: WorkbookTableAdd): WorkbookTableAdd | null => {
+    const { startRow, startColumn } = table.area
+    const headless = axis === 'row' && removing && index <= startRow && startRow < index + count
+    const area = headless ? null : shiftCellArea(table.area, [op])
+    if (!area || area.endRow === area.startRow) return null
+    const columnNames = [...table.columnNames]
+    const at = index - startColumn
+    if (axis === 'column' && removing)
+      columnNames.splice(Math.max(at, 0), at + count - Math.max(at, 0))
+    else if (axis === 'column' && at > 0 && at < columnNames.length) {
+      const taken = new Set(columnNames.map((name) => name.toLowerCase()))
+      const header: Record<number, { v: string }> = {}
+      for (let n = 1, added = 0; added < count; n += 1) {
+        if (taken.has(`column${n}`)) continue
+        header[index + added] = { v: `Column${n}` }
+        columnNames.splice(at + added, 0, `Column${n}`)
+        added += 1
+      }
+      // Excel repairs a table whose header cell is not its column's name
+      recordSetRangeValues(journal, sheetId, { [startRow]: header })
+    }
+    return { ...table, area, columnNames }
+  }
+  const tables = journal.tableAdds.map((table) =>
+    table.sheetId === sheetId
+      ? shiftOrRestore<WorkbookTableAdd | null>(shift, `table:${table.name}`, table, (was) =>
+          move(was!),
+        )
+      : table,
+  )
+  if (!removing)
+    for (const [key, { had, left }] of shift.lines?.shifted ?? [])
+      if (key.startsWith('table:') && left === null) tables.push(had as WorkbookTableAdd)
+  journal.tableAdds.splice(0, Infinity, ...tables.filter((table) => table !== null))
 }
 
 /// True for the Undo of a delete: the journal has the edits of the deleted lines back, and
@@ -372,6 +417,7 @@ export function recordStructuralOp(
   journal.visualAdds.forEach((visual, at) => {
     journal.visualAdds[at] = shiftVisualForStructuralOp(visual, sheetId, sheetName, op)
   })
+  shiftTableAdds(journal, sheetId, op)
   for (const [id, entry] of journal.visualEdits) {
     if (entry.sheetId !== sheetId || entry.anchor === undefined) continue
     const anchor = shiftOrRestore(shift, `edit:${id}`, entry.anchor, (at) =>
