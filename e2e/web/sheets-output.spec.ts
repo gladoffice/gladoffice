@@ -7,7 +7,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
-import { editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import { dropOn, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 import { cell } from './sheets-helpers'
 import { api, select } from './sheets-nightly-helpers'
@@ -238,6 +238,24 @@ test('Insert › Screenshot inserts the captured screen as a picture', async ({
   // PNG header, then the IHDR width and height
   const view = new DataView(png.buffer, png.byteOffset)
   expect([view.getUint32(16), view.getUint32(20)]).toEqual([320, 200])
+})
+
+test('a picture dropped on the grid lands in the sheet; a workbook dropped there opens in its own tab', async ({
+  page,
+}, testInfo) => {
+  const frame = await openSheet(page, 'drop.csv')
+  const tabs = await page.locator('.tab').count()
+  const canvas = frame.locator('canvas[id^="univer-sheet-main-canvas"]')
+  const file = (path: string) => readFile(resolve(repoRoot, 'e2e/fixtures/conversion-matrix', path))
+  await dropOn(canvas, 'pic.png', 'image/png', await file('pic.png'))
+  await expect(frame.locator('.status-msg')).toContainText('Image inserted')
+  await expect(page.locator('.tab')).toHaveCount(tabs)
+  const saved = await saveDownload(page, testInfo, 'drop.xlsx', 'xlsx')
+  const zip = await JSZip.loadAsync(saved.bytes)
+  expect(Object.keys(zip.files).filter((name) => name.startsWith('xl/media/'))).toHaveLength(1)
+
+  await dropOn(canvas, 'other.csv', 'text/csv', Buffer.from('a,b\n1,2\n'))
+  await expect(page.locator('.tab')).toHaveCount(tabs + 1)
 })
 
 test('Insert › Screenshot does nothing when the picker is closed', async ({ page }) => {

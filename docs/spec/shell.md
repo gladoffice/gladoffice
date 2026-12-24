@@ -2497,12 +2497,17 @@ in the interface language` (`e2e/web/site-pages.spec.ts`).
   then leaves a drop to it only when every dropped file is of those types, and any other
   drop opens as before. Docs' page is such a zone for the pictures it inserts at the drop
   point (PNG, JPEG, GIF, WebP; editors.md, Docs); a document dropped on it still opens in
-  its own tab. Acceptance:
+  its own tab. The Sheets grid is one for PNG, JPEG and GIF, at the cell under the pointer,
+  several pictures one row and column further each (each opened in a tab until 2026-12-24).
+  Acceptance:
   `shell drop overlay lets a drop reach a file drop zone`
   (`apps/web/tests/components/drop-overlay.test.ts`), `the island runtime leaves a drop
 on a file drop zone to the zone, a typed zone only its types` (`apps/web/tests/editor-runtime-drop-zone.test.ts`),
   `a picture dropped on a Docs page is inserted where it lands; a document dropped there opens
-in its own tab` (`e2e/web/docs-picture-drop.spec.ts`).
+in its own tab` (`e2e/web/docs-picture-drop.spec.ts`), `the grid is a file drop zone for the
+pictures it inserts, each at its own cell, also while a cell is edited`
+  (`apps/sheets/tests/picture-paste.test.ts`), `a picture dropped on the grid lands in the sheet;
+a workbook dropped there opens in its own tab` (`e2e/web/sheets-output.spec.ts`).
 
 - The shell fetches an editor's code when a tab of that editor opens (Files, Opening),
   and its likely parts once it has mounted (No editor before the first
