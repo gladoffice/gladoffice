@@ -366,6 +366,16 @@ describe('texts and attributes', () => {
     expect(display.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')).toBe(price)
   })
 
+  it('a control character is written as Excel spells it, never as it is', async () => {
+    const drawn = `${box('$A$2')}</xdr:wsDr>`
+    const bytes = await withText(await charted(), DRAWING, '</xdr:wsDr>', drawn)
+    const parts = await partsOf(await saved(bytes, { edits: [cell('Main', 1, 0, 'a\u001b[1m')] }))
+    expect(parts.get(CHART)).toContain('<c:v>a_x001B_[1m</c:v>')
+    expect([...parts].filter(([name, xml]) => /xml$/.test(name) && xml.includes('\u001b'))).toEqual(
+      [],
+    )
+  })
+
   it('a form control’s text, a link’s display and a totals label', async () => {
     const bytes = await changed(MARKED, (parts) => {
       const edit = (part: string, from: string, to: string) =>

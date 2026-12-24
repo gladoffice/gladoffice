@@ -15,7 +15,7 @@ import {
   rangeCellCount,
   type RangeBounds,
 } from '../domain/cell-address'
-import { decodeXlsxEscapes } from '../gateway/xlsx-escapes'
+import { encodeXlsxEscapes } from '../gateway/xlsx-escapes'
 import { parseSharedStringsXml, type EntrySource } from '../gateway/xlsx-gateway'
 import { MAX_GRID_ROWS } from '../shared/grid-bounds'
 import type { SavePackage, WorkbookReader } from './save-parts'
@@ -143,6 +143,7 @@ function readCells(worksheetXml: string, areas: ReadonlySet<Area>): boolean {
   return [...areas].some((area) => area.cells.length > 0)
 }
 
+const READING = /<rPh\b[\s\S]*?<\/rPh>/g
 const cellsOf = (areas: readonly Area[]) => JSON.stringify(areas.map((area) => area.cells))
 
 /** Writes the copies of a sheet's cells again. `parts`: the parts of the file as opened, each with
@@ -180,12 +181,12 @@ export async function cellCopies(
     if (HOLDERS.test(kind) && (await readable(part))) collect(part, from, await textsOf(part))
 
   let shared: string[] | undefined
-  /** What a cell says as text or as a number; undefined where only Excel can tell. */
+  /** A cell's text as the file spells it (`_x001B_`), or its number; undefined: only Excel knows. */
   const said = (cell: string, number: boolean) => {
     const [, type, value] = /^f?(\w+):([\s\S]+)$/.exec(cell) ?? []
     if (number) return type === 'n' ? value : undefined
     if (type === 's') return shared![Number(value)]
-    return type === 'str' || type === 'inlineStr' ? decodeXlsxEscapes(value!) : undefined
+    return type === 'str' || type === 'inlineStr' ? value : undefined
   }
   /** A copy of what `was` holds as the copy of what `now` holds. */
   const written = (text: string, was: readonly Area[], now: readonly Area[]): string => {
@@ -223,7 +224,7 @@ export async function cellCopies(
     if (opened === planned && !areas.some((some, n) => readCells(rows[n]!, some))) return
     areas.forEach((some, n) => readCells([was, now][n]!, some))
     // a reading aid is no part of a text
-    shared ??= parseSharedStringsXml((await strings()).replace(/<rPh\b[\s\S]*?<\/rPh>/g, ''))
+    shared ??= parseSharedStringsXml((await strings()).replace(READING, '')).map(encodeXlsxEscapes)
     for (const part of entry.parts) {
       const own = part === sheet ? sheet : parts.get(part)!.from
       const [opened, xml] = part === sheet ? tails : await textsOf(part)
