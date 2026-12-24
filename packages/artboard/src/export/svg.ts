@@ -12,7 +12,7 @@ import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import { listMarker, paragraphMarkers } from '../text/list'
 import { cleanVariation, variationSettings } from '../text/axes'
 import { fitted } from '../text/autofit'
-import { warpGlyphs, warpLength, warpPath, type WarpGlyph } from '../text/warp'
+import { cased, warpGlyphs, warpLength, warpPath, type WarpGlyph } from '../text/warp'
 import { isPlainShadow, shadowMatrix } from '../utils/shadow'
 import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../utils/outline'
 import type {
@@ -58,7 +58,6 @@ import { imageFilterCss } from '../utils/image-filters'
 import { grainSvg } from '../textures/grain'
 import { dublinCoreMarkup } from '@gladoffice/gladformat/metadata-dc'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { caseText } from '@gladoffice/platform/text-case'
 
 /**
  * Editable vector SVG of a page: shapes are real paths, text is real <text> (Google Fonts
@@ -502,12 +501,6 @@ function lineSvg(el: LineElement, defs: Defs): string {
     body = `<line x1="${n(x1)}" y1="${n(y)}" x2="${n(x2)}" y2="${n(y)}" stroke="${stroke}" stroke-width="${n(sw)}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linecap="${linecap}"${mask}/>`
   }
   return `<g${squash}>${body}${cap(el.startCap, true)}${cap(el.endCap, false)}</g>`
-}
-
-/** a run's text in its case; its first word may begin in the runs before it */
-function cased(el: TextElement, style: TextRunStyle, text: string, before: { text: string }[]) {
-  const mode = resolveStyle(el, style).textTransform
-  return caseText(text, mode, null, before.map((r) => r.text).join(''))?.join('') ?? text
 }
 
 /** explicit line breaks only; x follows the alignment (used without a browser) */

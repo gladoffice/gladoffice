@@ -2,7 +2,8 @@
 import { presetPolylines } from '../data/ooxml-geometry'
 import { fontStack } from '@gladoffice/fonts/fallback'
 import { OOXML_WARPS } from '../data/ooxml-warps'
-import type { TextElement } from '../types'
+import { caseText } from '@gladoffice/platform/text-case'
+import type { TextElement, TextRunStyle } from '../types'
 import { resolveStyle, textParagraphs, type ResolvedRunStyle } from './runs'
 
 /**
@@ -160,6 +161,19 @@ function advanceOf(char: string, style: ResolvedRunStyle): number {
   return context.measureText(char).width || style.fontSize * 0.3
 }
 
+/** a run's text in its case; its first word may begin in the runs before it */
+export function cased(
+  el: TextElement,
+  style: TextRunStyle,
+  text: string,
+  before: { text: string }[],
+): string {
+  const mode = resolveStyle(el, style).textTransform
+  // the page's language, as the canvas's other text has it
+  const lang = globalThis.document?.documentElement.lang
+  return caseText(text, mode, lang, before.map((r) => r.text).join(''))?.join('') ?? text
+}
+
 /** the glyph's height above and below its baseline, as fractions of its size */
 const ASCENT = 0.8
 const DESCENT = 0.2
@@ -183,9 +197,9 @@ export function warpGlyphs(
   const paths = presetPolylines(def, w, h, el.warp!.adj)
   const lines = textParagraphs(el)
     .map((p) =>
-      p.runs.flatMap((run) => {
+      p.runs.flatMap((run, j) => {
         const style = resolveStyle(el, run)
-        const text = style.textTransform === 'uppercase' ? run.text.toUpperCase() : run.text
+        const text = cased(el, run, run.text, p.runs.slice(0, j))
         return [...text].map((char) => ({ char, style, width: advance(char, style) }))
       }),
     )
