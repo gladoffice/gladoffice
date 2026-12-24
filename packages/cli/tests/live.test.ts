@@ -207,11 +207,11 @@ describe('gladoffice live', () => {
     expect(app.helloTokens.at(-1)).toBeUndefined()
 
     app.answer = () => ({ ok: false, code: 'stale', message: 'You have not looked yet.' })
-    const blind = await answer(...edit)
-    expect(blind).toMatchObject({
-      code: 'live_refused',
-      suggestion: 'run `gladoffice live inspect t1` and pass its look: --look <id>',
-    })
+    for (const blind of [edit, ['call', 'tab_execute', '{"tabId":"t1"}']])
+      expect(await answer(...blind)).toMatchObject({
+        code: 'live_refused',
+        suggestion: 'run `gladoffice live inspect t1` and pass its look: --look <id>',
+      })
     expect(app.helloTokens.at(-1)).toMatch(/^[0-9a-f]{8}$/)
     expect((await answer(...edit, '--look', look)).suggestion).toBeUndefined()
     expect(await answer('inspect', 't1', '--look', look)).toMatchObject({

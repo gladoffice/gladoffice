@@ -214,20 +214,19 @@ async function perform(
     }
     case 'inspect':
       return session.value('tab_inspect', { tabId: a })
-    case 'run': {
-      const input = { tabId: a, tool: b, input: jsonArg(c, ctx) }
-      const reply = await session.call('tab_execute', input)
-      if (reply.ok) return reply.value
-      throw refused(
-        reply,
-        reply.code === 'stale' && !flagString(args, 'look')
-          ? `run \`gladoffice live inspect ${a}\` and pass its look: --look <id>`
-          : undefined,
-      )
-    }
+    case 'run':
+      return callTool(session, 'tab_execute', { tabId: a, tool: b, input: jsonArg(c, ctx) }, args)
     default:
-      return session.value(a, b === undefined ? {} : jsonArg(b, ctx))
+      return callTool(session, a, b === undefined ? {} : jsonArg(b, ctx), args)
   }
+}
+
+async function callTool(session: LiveSession, tool: string, input: JsonObject, args: ParsedArgs) {
+  const reply = await session.call(tool, input)
+  if (reply.ok) return reply.value
+  const blind = tool === 'tab_execute' && reply.code === 'stale' && !flagString(args, 'look')
+  const how = `run \`gladoffice live inspect ${String(input.tabId)}\` and pass its look: --look <id>`
+  throw refused(reply, blind ? how : undefined)
 }
 
 const newLook = () => randomUUID().slice(0, 8)
