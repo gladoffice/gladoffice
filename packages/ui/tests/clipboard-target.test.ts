@@ -46,6 +46,26 @@ it('Ctrl+V on a non-editable focus moves the focus to the target until its paste
   expect(document.activeElement).toBe(document.body)
 })
 
+it('Ctrl+C, X and V on a layout without Latin letters move the focus by the place of the key', () => {
+  for (const [key, code] of [
+    ['с', 'KeyC'],
+    ['ч', 'KeyX'],
+    ['м', 'KeyV'],
+  ] as const) {
+    canvas.focus()
+    canvas.dispatchEvent(new KeyboardEvent('keydown', { key, code, ctrlKey: true, bubbles: true }))
+    expect(document.activeElement, code).toBe(target())
+    vi.runAllTimers()
+    target().blur()
+  }
+  // Dvorak's J is on the C place
+  canvas.focus()
+  canvas.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'j', code: 'KeyC', ctrlKey: true, bubbles: true }),
+  )
+  expect(document.activeElement).toBe(canvas)
+})
+
 it('a key on an editable or in a modal dialog keeps the focus', () => {
   for (const id of ['field', 'modal']) {
     const el = document.getElementById(id)!

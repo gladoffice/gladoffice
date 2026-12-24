@@ -3,6 +3,7 @@
 // element; a canvas editor moves the focus to a hidden text area for the key's own event
 // (docs/spec/editors/design-editing.md, Canvas clipboard keys in Safari).
 import { isEditableTarget } from './editable-target'
+import { letterKey } from './letter-key'
 
 const KEYS = new Set(['c', 'x', 'v'])
 
@@ -35,7 +36,7 @@ export function clipboardTarget(host: HTMLElement): () => void {
   // bubble phase on the window: a handler that took the key (the slide rail) has run
   const down = (e: KeyboardEvent) => {
     if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return
-    const k = e.key.toLowerCase()
+    const k = letterKey(e)
     if (!KEYS.has(k)) return
     const active = doc.activeElement as HTMLElement | null
     // another canvas's target in this document already has it

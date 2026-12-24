@@ -1793,7 +1793,9 @@ refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it sto
   layouts have among the letters, are never a letter. A key that types another script (Russian, Greek, Arabic, Hebrew), and
   one macOS turns into a sign with Option, is the letter of its place. The shell, Docs, Design,
   Slides, SVG, Music, Audio, 3D, the image editor, the PDF editor's Ctrl shortcuts and the video
-  timeline's S read their letters through it. A key an input
+  timeline's S read their letters through it; so do the canvas clipboard keys of Safari, the 3D
+  space's W, E and R, SVG's code pane and the letters of Music's new-song card. The slide show's
+  letters (N, P, S, H and the audience window's F) do not yet. A key an input
   method converts with (`Process`, or any key while it composes) is no letter, so it opens, saves
   and prints nothing. Docs matches its other shortcuts the same way (`shortcutCode`,
   `@gladoffice/docs-core/commands`): `+ = - / [ ]` by the sign the layout types (German has `-` on
@@ -1810,6 +1812,9 @@ shortcut is the letter or the sign the layout types, else the place of the key`
 follow the layout: AZERTY Ctrl+A and Dvorak Ctrl+; keep the paragraph formatting`
   (`apps/docs/tests/coverage-a1-shortcuts.test.ts`), `a Russian layout selects all, cuts, undoes
 and saves by the place of the key` (`packages/artboard/src/components/shortcuts-keys.test.ts`),
+  `Ctrl+C, X and V on a layout without Latin letters move the focus by the place of the key`
+  (`packages/ui/tests/clipboard-target.test.ts`), `undo in the pane on a Russian layout never
+reaches the drawing` (`apps/svg/src/components/CodePane/CodePane.test.ts`),
   `Docs keeps the paragraph formatting on AZERTY Ctrl+A, and Ctrl+S saves on a Russian layout`
   (`e2e/web/shortcut-letters.spec.ts`).
 - **Form errors** are announced and named: a field is `aria-invalid` only while its error

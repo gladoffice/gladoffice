@@ -124,6 +124,23 @@ describe('the code pane', () => {
     expect(head - field.state.doc.lineAt(head).from).toBe(2)
   })
 
+  it('undo in the pane on a Russian layout never reaches the drawing', async () => {
+    const { field } = await setup()
+    const heard: string[] = []
+    const hear = (event: KeyboardEvent) => void heard.push(event.code)
+    document.body.addEventListener('keydown', hear)
+    for (const [key, code] of [
+      ['я', 'KeyZ'],
+      ['н', 'KeyY'],
+      ['ы', 'KeyS'],
+    ])
+      field.contentDOM.dispatchEvent(
+        new KeyboardEvent('keydown', { key, code, ctrlKey: true, bubbles: true }),
+      )
+    document.body.removeEventListener('keydown', hear)
+    expect(heard).toEqual(['KeyS'])
+  })
+
   it('undo in the pane after Discard never mixes two texts', async () => {
     const { type, button, text, field } = await setup()
     const shown = text()
