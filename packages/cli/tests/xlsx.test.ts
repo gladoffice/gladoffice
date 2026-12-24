@@ -767,17 +767,35 @@ describe('sheet guard rails', () => {
     ])
   })
 
-  it('a replace that finds nothing is refused, as in documents and slides', async () => {
+  it('a replace that finds nothing warns, and the batch goes on', async () => {
     const dir = tempDir()
     const xlsx = await book(dir, [['name'], ['c']])
     const ops = join(dir, 'ops.json')
     writeFileSync(
       ops,
+      JSON.stringify([
+        { op: 'noSuchOp' },
+        { op: 'findReplace', range: 'A1:A2', find: 'zebra', replace: 'x' },
+        { op: 'findReplace', range: 'A1:A2', find: 'name', replace: 'title' },
+      ]),
+    )
+    const r = await run(['sheet', 'apply', xlsx, '--ops', ops, '--mode', 'best-effort', '--json'])
+    expect(r.json().detail.batch).toMatchObject({ applied: 1, failed: 1, noop: 1 })
+    expect(r.json().warnings).toEqual([
+      {
+        code: 'op_no_change',
+        message: expect.stringMatching(
+          /^op 1 \(findReplace\): 0 replaced: no text in A1:A2 holds "zebra"/,
+        ),
+      },
+    ])
+    writeFileSync(
+      ops,
       JSON.stringify([{ op: 'findReplace', range: 'A1:A2', find: 'zebra', replace: 'x' }]),
     )
-    const r = await run(['sheet', 'apply', xlsx, '--ops', ops, '--json'])
-    expect(r.code).not.toBe(0)
-    expect(r.stdout).toContain('no text in A1:A2 holds')
+    expect((await run(['sheet', 'apply', xlsx, '--ops', ops])).code).toBe(0)
+    const read = await run(['sheet', 'read', xlsx, '--json'])
+    expect(read.stdout).toContain('title')
   })
 
   it('sortRange moves row-local formulas with their rows and refuses cross-row ones', async () => {

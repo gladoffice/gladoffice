@@ -679,8 +679,10 @@ Acceptance:
   `*_apply` with that notion; `sheet apply` already words its no-ops (`clearFilter` on
   a sheet without a filter) as `op_warning`s with their index, and `slides apply`
   rejects them (`applyHeaderFooter`: nothing changed). A `findReplace` that finds nothing is
-  rejected in all three (`a replace that finds nothing is refused, as in documents and
-slides`, `packages/cli/tests/xlsx.test.ts`).
+  rejected in documents and slides, where one op reads the whole file. In a sheet it is an
+  `op_no_change` with "0 replaced": an op there covers at most 2,000 cells, so a large sheet
+  takes several, and a part without a match is normal (`a replace that finds nothing warns, and
+the batch goes on`, `packages/cli/tests/xlsx.test.ts`).
 - **Track Changes switched on.** `docs apply` without `--track` on a document whose settings
   switch Track Changes on (`w:trackRevisions`) makes the edits untracked, as asked, and
   gives the warning `track_changes_on`, with `--dry-run` too. Comment ops, accepting or
