@@ -621,6 +621,8 @@ export const en = {
     'No headings (Heading 1-6) in the document, cannot build a table of contents.',
   ribbonTocNotFound:
     'No table of contents field to update; insert one with the "Table of Contents" button first.',
+  ribbonTocFieldUnread:
+    'The table was not updated: the bookmark or levels its field names could not be read.',
   ribbonTocFieldLabel: 'TOC field',
   ribbonIndexFieldLabel: 'Index field',
   ribbonFootnote: 'Insert Footnote',
