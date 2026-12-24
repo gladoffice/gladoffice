@@ -233,7 +233,11 @@ it('Escape out of a text gives the canvas the focus', async () => {
   expect(document.activeElement).toBe(box)
   box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
   flushSync()
-  expect(document.activeElement).toBe(cmd('canvas.marquee'))
+  const canvas = cmd('canvas.marquee')
+  expect(document.activeElement).toBe(canvas)
+  // a screen reader says which page it is
+  const name = document.getElementById(canvas?.getAttribute('aria-labelledby') ?? '')
+  expect(name?.textContent.trim()).toBe('Page 1 / 1')
   expect(editor.selection).toEqual(['text'])
 })
 
