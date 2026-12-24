@@ -535,6 +535,14 @@ Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
   - E2E (`e2e/web/pdf-reading.spec.ts`, `pdf-open.spec.ts`, `pdf-mobile.spec.ts`) use the
     percentage instead of the old drop-down.
 
+### Undo
+
+Undo takes back the last 20 operations on the document (pages, comments, forms, decorations,
+protection). Each step holds the whole file from before it, so the oldest is dropped without a
+message, and the help page names the number. In edit mode the text editor has its own history of 200
+steps, which Undo uses first; the next operation turns those edits into one of the 20.
+Acceptance: `keeps the last 20 steps and drops the oldest` (`apps/pdf/tests/app/history.test.ts`).
+
 ### Keys in fields (2026-11-20)
 
 PDF's single-key shortcuts and page keys stay inert where the user types: the shared
