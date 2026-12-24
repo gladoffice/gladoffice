@@ -16,6 +16,7 @@ import {
   PARAGRAPH_STRUCTURE_FIELDS,
   paragraphPropertiesChanged,
   paragraphSnapshot,
+  isIgnored,
   TRACK_IGNORE,
   trackMarker,
 } from './revision-fields'
@@ -107,10 +108,6 @@ function restylesBlock({ step, docBefore }: TrackedStep): boolean {
     old.content.eq(now!.content)
   )
 }
-
-/** Undo, or an edit that records its own changes */
-export const isIgnored = (tr: Transaction): boolean =>
-  !!tr.getMeta(TRACK_IGNORE) || !!tr.getMeta('history$')
 
 const cellAt = ($pos: ResolvedPos) => {
   for (let depth = $pos.depth; depth > 0; depth--)

@@ -27,6 +27,9 @@ interface SettledMark {
   attr: 'paraMarkIns' | 'paraMarkDel'
 }
 
+/** the file's record of a format change, with the run properties before it */
+const RPR_CHANGE = /<w:rPrChange\b(?:[^>]*\/>|[^>]*>([\s\S]*?)<\/w:rPrChange>)/
+
 /** The attributes of `first` joined with `last`: Word keeps those of the last mark. */
 function joinedAttrs(first: PmNode, last: PmNode, deleted: boolean) {
   const attrs: Record<string, unknown> = { ...last.attrs }
@@ -59,10 +62,11 @@ function settleMarks(tr: Transaction, marks: SettledMark[]): void {
       tr.join($after.pos)
       continue
     }
-    // nothing to join, before a table or at the very end: an empty paragraph goes, unless its
-    // container needs it (a cell ends with a paragraph)
+    // nothing to join, before a table or at the very end: an empty paragraph goes, unless it holds
+    // a section break or its container needs it (a cell ends with a paragraph)
     const before = tr.doc.resolve(pos).nodeBefore
-    if (!node.content.size && (next || (before && isParagraph(before)))) tr.delete(pos, $after.pos)
+    const empty = !node.content.size && !node.attrs.sectionBreak
+    if (empty && (next || (before && isParagraph(before)))) tr.delete(pos, $after.pos)
     else tr.setNodeMarkup(pos, undefined, { ...node.attrs, paraMarkIns: null, paraMarkDel: null })
   }
 }
@@ -79,8 +83,11 @@ export function applyRevisions(
   const tr = state.tr
   tr.setMeta(TRACK_IGNORE, true)
   const marks: SettledMark[] = []
-  // reverse order keeps earlier positions valid while later ranges mutate
-  for (const r of [...ranges].sort((a, b) => b.from - a.from)) {
+  const formats = ranges.filter((r) => r.kind === 'rPrChange')
+  const others = ranges.filter((r) => r.kind !== 'rPrChange').sort((a, b) => b.from - a.from)
+  // a text's format first, as its insertion or deletion may take it away; then in reverse order,
+  // which keeps earlier positions valid while later ranges mutate
+  for (const r of [...formats, ...others]) {
     // changes inside it, settled above, may have made it shorter
     const to = tr.mapping.map(r.to, -1)
     if (r.kind === 'blockIns' || r.kind === 'blockDel') {
@@ -142,13 +149,15 @@ export function applyRevisions(
 
     if (r.kind === 'rPrChange') {
       // accept = keep the current format; reject = restore the pre-revision modeled format subset.
-      // Both clear the rprChange mark and strip the w:rPrChange record from rawRPr (takes effect on save)
+      // Both clear the rprChange mark and the file's own record in rawRPr (takes effect on save)
       state.doc.nodesBetween(r.from, r.to, (node, pos) => {
         if (!node.isText) return
         const from = Math.max(pos, r.from)
         const to = Math.min(pos + node.nodeSize, r.to)
         const rpr = node.marks.find((m) => m.type.name === 'rprChange')
         const ts = node.marks.find((m) => m.type.name === 'docTextStyle')
+        const raw = (ts?.attrs.rawRPr ?? null) as string | null
+        const record = RPR_CHANGE.exec(raw ?? '')
         if (mode === 'reject' && rpr) {
           const old = (rpr.attrs.old ?? {}) as Record<string, unknown>
           for (const flag of ['bold', 'italic', 'underline', 'strike'] as const) {
@@ -162,24 +171,21 @@ export function applyRevisions(
             const baseAttrs = ts ? { ...ts.attrs } : {}
             const nextAttrs: Record<string, unknown> = { ...baseAttrs }
             for (const field of TEXT_STYLE_FIELDS) nextAttrs[field] = old[field] ?? null
-            // Reject goes back to the modeled old format. rawRPr contains the new
-            // format plus the revision record, so rebuild instead of preserving it.
-            nextAttrs.rawRPr = null
+            // what the model has no field for (a language) is as the file's record says, or
+            // was never changed; the save writes the fields over it
+            nextAttrs.rawRPr = record ? (record[1] ?? null) : raw
             const hasAny = TEXT_STYLE_FIELDS.some(
               (field) => nextAttrs[field] !== null && nextAttrs[field] !== undefined,
             )
             if (ts || hasAny) tr.addMark(from, to, tsType.create(nextAttrs))
           }
         }
-        if (ts?.attrs.rawRPr && /<w:rPrChange/.test(String(ts.attrs.rawRPr))) {
-          const raw = String(ts.attrs.rawRPr).replace(
-            /<w:rPrChange[\s\S]*?<\/w:rPrChange>|<w:rPrChange[^>]*\/>/,
-            '',
+        if (mode === 'accept' && ts && record)
+          tr.addMark(
+            from,
+            to,
+            ts.type.create({ ...ts.attrs, rawRPr: raw!.replace(record[0], () => '') }),
           )
-          // the reject branch already rebuilt docTextStyle above; strip the record here only on accept or when nothing was rebuilt
-          const cur = mode === 'reject' ? null : ts
-          if (cur) tr.addMark(from, to, cur.type.create({ ...cur.attrs, rawRPr: raw }))
-        }
       })
       tr.removeMark(r.from, r.to, state.schema.marks.rprChange)
       continue

@@ -12,10 +12,13 @@ import {
 import { checkFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { Model3dPictures } from '@gladoffice/docs-core/model3d/picture'
 import { Editor } from '@tiptap/core'
 import JSZip from 'jszip'
 import { expect } from 'vitest'
 import { buildDocx } from '../../../../packages/docx-engine/tests/helpers/build-docx'
+import { MarkdownKeymap } from '../../src/renderer/markdown-keymap'
+import { MarkdownMetadata } from '../../src/renderer/markdown-metadata'
 
 type Outcome = { xml: string; bytes: Uint8Array; refused?: undefined } | { refused: string }
 type BuildOptions = Parameters<typeof buildDocx>[0]
@@ -49,7 +52,8 @@ export async function editAndSave(
   const parsed = await parseDocx(source)
   const editor = new Editor({
     element: document.createElement('div'),
-    extensions: editorExtensions,
+    // those of the app's editor (document-editor.svelte.ts)
+    extensions: [...editorExtensions, MarkdownMetadata, Model3dPictures, MarkdownKeymap],
     content: blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as never,
   })
   try {

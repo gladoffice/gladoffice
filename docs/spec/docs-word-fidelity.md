@@ -722,6 +722,11 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   - A struck text or mark is stepped over by Backspace and Delete, which then take the next live
     character, whole: an emoji of several code points is one. With no live character left that way
     in the paragraph, the caret waits at its edge for the next press.
+  - What a plugin appends to Accept, Reject, Undo or a load belongs to it and is not recorded.
+  - A format change on inserted or deleted text is a change of its own beside it, listed and settled
+    apart. Rejecting one gives back the run properties Docs has no field for too (the language, the
+    complex-script font and size). Where another author's paragraph format change is pending, a
+    second one in the same paragraph joins it: the paragraph holds one record, the first.
   - Text put in place of a selection stands in front of the struck words of its paragraph; whole
     struck paragraphs stay in front of the new text.
   - In a table cell the text is recorded, over several selected cells too, but not yet the marks: a
@@ -768,8 +773,8 @@ Tests:
   (`is listed with the text it follows as one change, else as one of its own`, `that goes with a section
 break in it leaves the break`, `a moved phrase goes without the live text beside it`, …), and `random
 edits while tracking` (paragraphs; a heading, a list and a bookmark; a section and a table; the changes
-  of another author): `Reject All gives the document itself, and Undo too`, `Accept All gives what the edit gives without
-tracking`, `the saved file settles as the document does`
+  of another author; with bold text, and another selection before each settling): `Reject All gives the document itself, and Undo too`, `Accept All gives what the edit gives without
+tracking`, `settling is no edit, whichever change is selected`, `the saved file settles as the document does`
 - `packages/docx-engine/tests/block-revision-xml.test.ts`: `the tracked changes of a paragraph mark`
 - `apps/docs/tests/ai-track-revisions.test.ts`: `revision marks are saved as w:ins / w:del so Word can
 accept/reject them`
@@ -780,7 +785,11 @@ while tracking` (`Backspace at the start of a paragraph strikes the mark before 
 text and the mark between, and the paragraphs stay on show`, `in a table cell strikes the text and keeps the
 paragraphs`, `of whole paragraphs keeps their order`, `into a table cell, out of one or between two
 is refused`, …), and `Backspace behind struck text` (`deletes a whole emoji, and Reject All puts
-it back`)
+it back`); `formatted text` (`that Accept All takes out of a selected paragraph leaves no change
+behind`, the same for Reject All, `selected when Undo goes
+back to an empty paragraph leaves no change behind`, `is listed apart
+from its insertion or deletion, and settled with it or alone`, `takes back every property when its new
+format is rejected`)
 - `apps/docs/tests/revisions.test.ts`: `a composition over several paragraphs` (`strikes the selected
 text and inserts the typed text, as typing does`, `Reject All and one Undo bring the text back,
 Accept All leaves the typed text`); in a browser `e2e/web/docs-review.spec.ts`, `an input method

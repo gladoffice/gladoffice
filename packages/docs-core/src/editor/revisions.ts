@@ -16,8 +16,14 @@ import type { RevisionInfo } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import { t } from '../i18n/locale'
-import { isIgnored, recordable, recordChanges, type TrackedEdit } from './record-changes'
-import { isParagraph, markRevision, type RevisionRange, TRACK_IGNORE } from './revision-fields'
+import { recordable, recordChanges, type TrackedEdit } from './record-changes'
+import {
+  isIgnored,
+  isParagraph,
+  markRevision,
+  type RevisionRange,
+  TRACK_IGNORE,
+} from './revision-fields'
 import { applyRevisions } from './settle-revisions'
 import { graphemes } from './word-range'
 
@@ -113,12 +119,17 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
   // Second pass: what stands in the text, and each paragraph's mark after it
   /** where the paragraph opens whose content is being read */
   let opens = 0
+  /** the last of each kind: a format change stands beside the insertion or deletion of its text */
+  const last: Partial<Record<RevisionRange['kind'], RevisionRange>> = {}
   const add = (from: number, to: number, kind: RevisionRange['kind'], by: RevisionInfo) => {
     const author = String(by.author ?? '')
-    const prev = out[out.length - 1]
+    const prev = last[kind]
     const touches = prev?.to === from || (from === opens + 1 && prev?.to === opens)
-    if (prev && touches && prev.kind === kind && prev.author === author) prev.to = to
-    else out.push({ from, to, kind, author, ...(by.date ? { date: String(by.date) } : {}) })
+    if (prev && touches && prev.author === author) prev.to = to
+    else
+      out.push(
+        (last[kind] = { from, to, kind, author, ...(by.date ? { date: String(by.date) } : {}) }),
+      )
   }
   const addContent = (from: number, to: number, ins?: RevisionInfo, del?: RevisionInfo) => {
     const kind = ins && del ? 'both' : ins ? 'ins' : 'del'
@@ -135,7 +146,7 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
         node.marks.find((m) => m.type.name === name)?.attrs as RevisionInfo | undefined
       const [ins, del, rpr] = [info('ins'), info('del'), info('rprChange')]
       if (ins || del) addContent(pos, pos + node.nodeSize, ins, del)
-      else if (rpr && node.isText) add(pos, pos + node.nodeSize, 'rPrChange', rpr)
+      if (rpr && node.isText) add(pos, pos + node.nodeSize, 'rPrChange', rpr)
     })
     const [ins, del] = [markRevision(block, 'ins'), markRevision(block, 'del')]
     const end = start + block.nodeSize

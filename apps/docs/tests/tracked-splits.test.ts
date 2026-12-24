@@ -3,12 +3,14 @@
 // Splits and joins while tracking): real docxIndex values, saved, reopened and settled.
 import {
   acceptAllRevisions,
+  acceptCurrentRevision,
   collectRevisions,
   rejectAllRevisions,
   rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
 import { Fragment, Slice } from '@tiptap/pm/model'
+import { Plugin } from '@tiptap/pm/state'
 import { CellSelection } from '@tiptap/pm/tables'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
@@ -66,6 +68,111 @@ async function outcomes(body: string, edit: (editor: Editor) => void) {
     rejected: await settled(rejectAllRevisions),
   }
 }
+
+describe('formatted text', () => {
+  const by = (id: number) => `w:id="${id}" w:author="Bob" w:date="2026-12-01T00:00:00Z"`
+  const styled = (text: string, rPr = '<w:b/>') =>
+    run(text).replace('<w:r>', `<w:r><w:rPr>${rPr}</w:rPr>`)
+  const struck = (xml: string) =>
+    `<w:del ${by(1)}>${xml.replace(/w:t(?=[ >])/g, 'w:delText')}</w:del>`
+  const changes = (editor: Editor) => {
+    const { doc } = editor.state
+    return collectRevisions(doc).map(
+      (r) => `${r.kind} ${r.author} ${doc.textBetween(r.from, r.to)}`,
+    )
+  }
+  const marked = `<w:p><w:pPr><w:rPr><w:ins ${by(3)}/></w:rPr></w:pPr><w:ins ${by(4)}>${run('new')}</w:ins></w:p>`
+  const centred = `<w:p><w:pPr><w:jc w:val="center"/><w:pPrChange ${by(5)}><w:pPr/></w:pPrChange></w:pPr>${run('Two')}</w:p>`
+
+  for (const [name, title, settle, left] of [
+    ['Accept All', struck(styled('Title')), acceptAllRevisions, ['', 'new', 'Two']],
+    ['Reject All', `<w:ins ${by(1)}>${styled('Title')}</w:ins>`, rejectAllRevisions, ['', 'Two']],
+  ] as const)
+    it(`that ${name} takes out of a selected paragraph leaves no change behind`, async () => {
+      const { xml } = saved(
+        await editAndSave(`<w:p>${title}</w:p>${marked}${centred}`, (editor) => {
+          track(editor)
+          select(editor, 'Title', 'Title')
+          // whatever a plugin appends to it is part of it
+          const appendTransaction: Plugin['spec']['appendTransaction'] = (trs, _old, { tr }) =>
+            trs.some((t) => t.getMeta('trackIgnore'))
+              ? tr.setNodeAttribute(0, 'keepNext', true)
+              : null
+          editor.registerPlugin(new Plugin({ appendTransaction }))
+          settle(editor)
+          expect(lines(editor)).toEqual(left)
+          expect(changes(editor)).toEqual([])
+        }),
+      )
+      expect(xml).not.toMatch(/<w:(?:ins|del|pPrChange)\b/)
+    })
+
+  it('selected when Undo goes back to an empty paragraph leaves no change behind', async () => {
+    await editAndSave(`<w:p>${styled('One')}</w:p><w:p/>${marked}`, (editor) => {
+      track(editor)
+      const before = changes(editor)
+      editor.commands.setTextSelection(6)
+      press(editor, 'Enter')
+      select(editor, 'One', 'One')
+      editor.view.dispatch(editor.state.tr.insertText('x'))
+      expect(changes(editor)).not.toEqual(before)
+      while (editor.commands.undo());
+      expect(changes(editor)).toEqual(before)
+    })
+  })
+
+  it('is listed apart from its insertion or deletion, and settled with it or alone', async () => {
+    const body = p('One two three') + `<w:p><w:ins ${by(1)}>${run('Bob wrote')}</w:ins></w:p>`
+    const edited = (editor: Editor) => {
+      track(editor)
+      select(editor, 'two', 'two')
+      editor.commands.toggleMark('bold')
+      editor.commands.deleteSelection()
+      select(editor, 'wrote', 'wrote')
+      editor.commands.toggleMark('bold')
+      expect(changes(editor)).toEqual([
+        'del Me two',
+        'rPrChange Me two',
+        'ins Bob Bob wrote',
+        'rPrChange Me wrote',
+      ])
+    }
+    const { accepted, rejected } = await outcomes(body, edited)
+    expect([accepted.lines, rejected.lines]).toEqual([
+      ['One  three', 'Bob wrote'],
+      ['One two three', ''],
+    ])
+    expect(accepted.xml).toMatch(/<w:b\/>.*wrote/)
+    expect(rejected.xml).not.toContain('<w:b/>')
+    await editAndSave(body, (editor) => {
+      edited(editor)
+      caret(editor, 'two', 1)
+      rejectCurrentRevision(editor)
+      expect(changes(editor)[0]).toBe('rPrChange Me two')
+      acceptCurrentRevision(editor)
+      expect(changes(editor)).toEqual(['ins Bob Bob wrote', 'rPrChange Me wrote'])
+    })
+  })
+
+  it('takes back every property when its new format is rejected', async () => {
+    const own =
+      '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:szCs w:val="30"/><w:lang w:val="fr-FR"/>'
+    const reformatted = `<w:b/><w:lang w:val="de-DE"/><w:rPrChange ${by(2)}><w:rPr>${own}</w:rPr></w:rPrChange>`
+    const { xml } = saved(
+      await editAndSave(
+        `<w:p>${styled('One two', own)}</w:p><w:p>${styled('Three', reformatted)}</w:p>`,
+        (editor) => {
+          track(editor)
+          select(editor, 'two', 'two')
+          editor.commands.toggleMark('bold')
+          rejectAllRevisions(editor)
+        },
+      ),
+    )
+    const formats = xml.match(/<w:rPr>.*?<\/w:rPr>/g)!
+    expect([...new Set(formats)]).toEqual([`<w:rPr>${own}</w:rPr>`])
+  })
+})
 
 describe("a deletion of another author's pending block", () => {
   const cell = (text: string) =>

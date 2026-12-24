@@ -5,7 +5,7 @@
 import { Extension } from '@tiptap/core'
 import { Plugin } from '@tiptap/pm/state'
 import { Mapping, ReplaceStep } from '@tiptap/pm/transform'
-import { TRACK_IGNORE } from '../revision-fields'
+import { isIgnored, TRACK_IGNORE } from '../revision-fields'
 
 export const SectionBreakKeeper = Extension.create({
   name: 'sectionBreakKeeper',
@@ -23,8 +23,7 @@ export const SectionBreakKeeper = Extension.create({
           const tr = state.tr.setMeta(TRACK_IGNORE, true)
           steps.forEach(({ step, docBefore, from }, i) => {
             // the recorder and Undo put breaks where they belong
-            const settled = from.getMeta(TRACK_IGNORE) || from.getMeta('history$')
-            if (settled || !(step instanceof ReplaceStep)) return
+            if (isIgnored(from) || !(step instanceof ReplaceStep)) return
             const { content, openStart, openEnd } = step.slice
             // the ends a split puts in are new: only the last paragraph keeps the old one
             const recorded = storage.trackChanges?.enabled

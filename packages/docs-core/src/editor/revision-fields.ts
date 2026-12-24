@@ -4,9 +4,16 @@
 import type { RevisionInfo } from '@gladoffice/docx-engine'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import type { Transaction } from '@tiptap/pm/state'
 
 /** transactions carrying this meta are never recorded as revisions */
 export const TRACK_IGNORE = 'trackIgnore'
+
+/** Undo, or an edit that records its own changes, and whatever a plugin appends to either */
+export const isIgnored = (tr: Transaction): boolean =>
+  [tr, tr.getMeta('appendedTransaction') as Transaction | undefined].some(
+    (from) => !!from?.getMeta(TRACK_IGNORE) || !!from?.getMeta('history$'),
+  )
 
 export interface RevisionRange {
   from: number
