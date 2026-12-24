@@ -104,6 +104,64 @@ it('Docs HTML sessions preserve clean bytes and report semantic conversion limit
   }
 })
 
+const paragraphWith = (document: JSONContent, text: string): JSONContent =>
+  document.content!.find((block) => JSON.stringify(block).includes(text))!
+
+it('Docs HTML sessions keep the title, language, anchors and picture sizes of an edited page', async () => {
+  const view = harness('html')
+  const opened = await view.session.open(
+    source(
+      '<!doctype html><html lang="de" dir="ltr"><head><title>Preise &amp; "mehr"</title></head><body>' +
+        '<p><a href="#preise">Preise</a> <a href="#two">Zwei</a></p>' +
+        '<section id="preise"><h2>Example</h2></section><p>Body</p>' +
+        '<h2 id="two"><a name="old"></a>Example</h2><ul><li id="item">Item</li></ul>' +
+        '<a name="between"></a><p>Water H<sub>2</sub>O</p><dl><dt>Term</dt><dd>Meaning</dd></dl>' +
+        '<h3 id="gone">Former</h3><p><img src="logo.png" alt="Logo" width="120" height="40"></p>' +
+        '</body></html>',
+      'html',
+    ),
+  )
+  // what goes is named as the page opens
+  expect(opened.ok && opened.diagnostics).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ code: 'html-subscript-superscript-flattened', path: 'H2' }),
+      expect.objectContaining({ code: 'html-term-flattened', path: 'Term' }),
+    ]),
+  )
+  paragraphWith(view.document, 'Body').content![0].text = 'Edited body'
+  paragraphWith(view.document, 'Former').content![0].text = 'Another heading'
+  const capture = await view.session.serialize()
+  expect(capture.ok).toBe(true)
+  if (!capture.ok) return
+  const html = decodeText(capture.file.bytes)!.text
+  const page = new DOMParser().parseFromString(html, 'text/html')
+  expect(html).toContain('Edited body')
+  expect([page.title, page.documentElement.lang, page.documentElement.dir]).toEqual([
+    'Preise & "mehr"',
+    'de',
+    'ltr',
+  ])
+  const headings = [...page.querySelectorAll('h2')]
+  expect(headings.map((each) => each.id)).toEqual(['preise', 'two'])
+  expect(headings[1]!.querySelector('a')!.id).toBe('old')
+  expect(page.getElementById('item')!.textContent).toBe('Item')
+  expect(page.getElementById('between')!.textContent).toBe('Water H2O')
+  const picture = page.querySelector('img')!
+  expect([picture.getAttribute('width'), picture.getAttribute('height')]).toEqual(['120', '40'])
+  // an anchor whose paragraph is no longer there is named, never put on another one
+  expect(page.getElementById('gone')).toBeNull()
+  expect(capture.diagnostics).toContainEqual(
+    expect.objectContaining({ code: 'html-anchor-removed', path: 'gone' }),
+  )
+  // the saved page opens and saves again with the same anchors
+  const again = harness('html')
+  expect(await again.session.open(capture.file)).toMatchObject({ ok: true })
+  paragraphWith(again.document, 'Edited').content![0].text = 'Body'
+  const second = await again.session.serialize()
+  const ids = (text: string) => [...text.matchAll(/ id="(\w+)"/g)].map((match) => match[1])
+  expect(second.ok && ids(decodeText(second.file.bytes)!.text)).toEqual(ids(html))
+})
+
 it('Docs text sessions reject paragraph formatting and page-break loss', async () => {
   for (const change of ['alignment', 'page-break']) {
     const view = harness('txt')

@@ -101,6 +101,14 @@ warnings. Input is parsed inertly; scripts and remote resources never execute or
 load. Clean HTML remains exact. Edited output is standalone semantic HTML, not a
 pixel-faithful page reproduction. Unsupported content must never disappear silently.
 
+The page's title, language and direction, its anchors (`id`, `<a name>`) and its pictures'
+`width` and `height` have no place in Markdown. They are kept beside the document and put back
+on save: an anchor on the paragraph that still has its text (the next paragraph, for the anchor
+of a section or one between paragraphs), a size on the picture with the same address. An anchor
+whose paragraph was changed or deleted is named in the save's notes (`html-anchor-removed`),
+never put on another paragraph. Subscripts, superscripts and the terms of a definition list
+become plain text; the notes name them as the page opens.
+
 Capturing bytes does not acknowledge saving. Matching exact-byte receipts adopt a
 baseline; cancellation leaves it alone, later edits remain dirty. Superseded opens,
 source changes, disposal and aborted conversion cannot publish output. Recovery
@@ -162,6 +170,7 @@ Acceptance criteria:
 - `Docs text sessions preserve literal text, encoding, empty lines and edited reopen`
 - `Docs text sessions refuse unrepresentable edits without replacement bytes`
 - `Docs HTML sessions preserve clean bytes and report semantic conversion limits`
+- `Docs HTML sessions keep the title, language, anchors and picture sizes of an edited page`
 - `Docs browser entry preserves source-format identity through save and copies`
 - `Docs legacy converter consumer refuses unavailable, invalid and aborted output`
 - `Docs legacy converter consumer retains diagnostics and guards source identity`
