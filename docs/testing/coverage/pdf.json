@@ -4687,6 +4687,36 @@
       "status": "covered"
     },
     {
+      "id": "headless.pdf_field_create",
+      "surface": "cli-op",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-form-fields.test.ts › pdf apply creates, fills, renames, restyles and deletes form fields",
+        "apps/pdf/tests/engine/headless-form-fields.test.ts › pdf apply sets a radio group and a list made in the same batch"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_field_update",
+      "surface": "cli-op",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-form-fields.test.ts › pdf apply creates, fills, renames, restyles and deletes form fields",
+        "apps/pdf/tests/engine/headless-form-fields.test.ts › pdf apply names the op whose tooltip a signed PDF cannot take"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_field_delete",
+      "surface": "cli-op",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-form-fields.test.ts › pdf apply creates, fills, renames, restyles and deletes form fields",
+        "apps/pdf/tests/engine/headless-form-fields.test.ts › pdf apply takes the value of a deleted field out of the file"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "headless.pdf_fields_flatten",
       "surface": "cli-op",
       "defined": "apps/pdf/src/headless/catalog.ts",
