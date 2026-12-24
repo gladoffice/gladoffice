@@ -99,7 +99,7 @@ const plain = (node: JSONContent): string =>
     ? (node.text ?? '')
     : node.type === 'hardBreak'
       ? '\n'
-      : String(node.attrs?.base ?? '') + (node.content ?? []).map(plain).join('')
+      : String(node.attrs?.text ?? '') + (node.content ?? []).map(plain).join('')
 function unsafeLink(href: unknown): boolean {
   const scheme = /^([a-z][a-z\d+.-]*):/i.exec(
     // eslint-disable-next-line no-control-regex -- URL schemes must not hide behind ASCII controls.
@@ -519,12 +519,8 @@ function exportInline(
     const node = isSoftBreak(inline) ? { ...inline, type: 'text', text: '\n' } : inline
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
     if (node.type === 'docNoteRef' && notes) return [{ ...node, type: 'noteRef' }]
-    if (node.type === 'docInlineMath') {
-      const latex = inlineMathLatex(node.attrs)
-      if (latex) return [{ type: 'inlineMath', attrs: { latex } }]
-      diagnostics.push(diagnostic('unsupported-formula', path))
-      return []
-    }
+    const latex = node.type === 'docInlineMath' && inlineMathLatex(node.attrs)
+    if (latex) return [{ type: 'inlineMath', attrs: { latex } }]
     // a picture inline in a line or in a table cell: an image, as a block picture is
     if (node.type === 'docInlineImage' && node.attrs?.dataUrl && !node.attrs.rule) {
       const src = String(node.attrs.dataUrl)
@@ -535,7 +531,8 @@ function exportInline(
       return [{ type: 'image', attrs: { src, alt: '', title: null } }]
     }
     if (node.type !== 'text') {
-      diagnostics.push(diagnostic('unsupported-node', path))
+      const formula = node.type === 'docInlineMath'
+      diagnostics.push(diagnostic(formula ? 'unsupported-formula' : 'unsupported-node', path))
       const text = plain(node)
       return text ? [{ type: 'text', text }] : []
     }

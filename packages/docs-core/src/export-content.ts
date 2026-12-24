@@ -5,6 +5,7 @@ import type { JSONContent } from '@tiptap/core'
 import {
   bookmarkNamesOf,
   type Block,
+  type ChartDisplay,
   type FieldDisplay,
   type LeftOutText,
   type NoteInfo,
@@ -66,13 +67,14 @@ const boxLines = (box: TextboxDisplay): JSONContent[][][] =>
 function keptLines({ attrs = {} }: JSONContent): JSONContent[][][] {
   const boxes = (attrs.textboxes as TextboxDisplay[] | null) ?? []
   const field = attrs.fieldDisplay as FieldDisplay | null | undefined
-  const drawn = attrs.diagramDisplay || attrs.chartDisplay
-  if (boxes.length && !drawn)
-    return [[runsToInline((attrs.strayRuns as Run[] | null) ?? [])], ...boxes.flatMap(boxLines)]
+  const stray = [runsToInline((attrs.strayRuns as Run[] | null) ?? [])]
+  const chart = attrs.chartDisplay as ChartDisplay | null | undefined
+  if (boxes.length && !chart && !attrs.diagramDisplay) return [stray, ...boxes.flatMap(boxLines)]
   const typed = field?.deleted ? [] : [field?.num, field?.left, field?.right]
   const split = leftOutSplitter(attrs.leftOut)
   const marks: JSONContent[] = []
-  const text = (field?.left === undefined || drawn ? [attrs.previewText] : typed)
+  const preview = attrs.diagramDisplay || (field?.left === undefined && !chart)
+  const text = (preview ? [attrs.previewText] : typed)
     .flatMap((each, i) =>
       each == null ? [] : [...split(String(each), each !== field?.num || i > 0), { text: ' ' }],
     )
@@ -91,6 +93,11 @@ function keptLines({ attrs = {} }: JSONContent): JSONContent[][][] {
         each === '\uFDD3' ? (marks.shift() ?? []) : { type: 'text', text: each },
       ),
   ])
+  if (chart) {
+    const title = [[{ type: 'text', text: chart.title ?? '' }]]
+    lines.splice(field?.beforeDrawing ? lines.length : 0, 0, title)
+    lines.push(stray)
+  }
   return [...lines, ...boxes.flatMap(boxLines)]
 }
 
@@ -99,24 +106,20 @@ function keptLines({ attrs = {} }: JSONContent): JSONContent[][][] {
  * text, blocks the editor keeps whole as paragraphs (`attrs.kept`; pictures and equations stay
  * as they are), and with `notes` each note mark with its `label`. `blocks`,
  * the file's, have the bookmarks of tables and kept blocks; a block with bookmarks that links lead
- * to has their names as `attrs.targets`. `written` has the nodes left out or written otherwise,
- * with what was written. `hidden`: hidden text was left out.
+ * to has their names as `attrs.targets`. Of the other kinds of node, which no writer knows, the
+ * words are left. `leftOut` has the nodes deleted or hidden, `hidden` says that some were hidden.
  */
 export function exportContent(document: JSONContent, notes?: DocumentNotes, blocks: Block[] = []) {
   let hidden = false
-  const written = new Map<JSONContent, JSONContent[]>()
+  const leftOut = new Set<JSONContent>()
   const links = new Set<unknown>()
   const cited = { footnote: new Map<string, ExportNote>(), endnote: new Map<string, ExportNote>() }
 
   const visit = (node: JSONContent): JSONContent[] => {
-    const out = write(node)
-    if (out.length !== 1 || out[0]!.type !== node.type) written.set(node, out)
-    return out
-  }
-  const write = (node: JSONContent): JSONContent[] => {
-    if (isDeleted(node)) return []
-    if (isHidden(node)) {
-      hidden = true
+    const deleted = isDeleted(node)
+    if (deleted || isHidden(node)) {
+      hidden ||= !deleted
+      leftOut.add(node)
       return []
     }
     for (const mark of node.marks ?? []) if (mark.type === 'link') links.add(mark.attrs?.href)
@@ -133,8 +136,9 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
       }
       return [{ type: 'docNoteRef', attrs: { kind, id, label: cited[kind].get(id)!.label } }]
     }
-    if (node.type === 'docNestedTable')
-      return (tableModelToPmNode(node.attrs?.model as TableModel) as JSONContent)
+    const table = (node.attrs?.model ?? node.attrs?.table) as TableModel | undefined
+    if (table)
+      return (tableModelToPmNode(table) as JSONContent)
         .content!.flatMap(visit)
         .map((row) =>
           paragraph(
@@ -149,6 +153,13 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
       const attrs = { kept: true, docxIndex: node.attrs?.docxIndex }
       return (lines.length ? lines : [{ type: 'docParagraph' }]).map((each) => ({ ...each, attrs }))
     }
+    if (!WRITTEN.has(node.type!)) {
+      const words = node.attrs?.text ?? node.attrs?.base
+      const out = words
+        ? [{ type: 'text', text: String(words), marks: node.marks }]
+        : (node.content ?? []).flatMap(visit)
+      return out.map((each) => withMark(each, { type: node.type! }))
+    }
     return [node.content ? { ...node, content: node.content.flatMap(visit) } : node]
   }
   const line = (parts: JSONContent[][]) => paragraph(parts.map((part) => part.flatMap(visit)))
@@ -156,8 +167,8 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
   const content = (document.content ?? []).flatMap((node) =>
     // a paragraph deleted as a whole leaves no empty one behind
     TEXT_BLOCKS.has(node.type!) && node.content?.length && node.content.every(isDeleted)
-      ? (written.set(node, []), [])
-      : visit(node),
+      ? (leftOut.add(node), [])
+      : visit(node).map((each) => (each.type === 'text' ? paragraph([[each]]) : each)),
   )
   if (links.size) setTargets(content, links, blocks)
   const listed = (['footnote', 'endnote'] as const).flatMap((kind) =>
@@ -170,10 +181,23 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
       return [{ ...mark, text: text.trim() }]
     }),
   )
-  return { document: { ...document, content }, notes: listed, hidden, written }
+  return { document: { ...document, content }, notes: listed, hidden, leftOut }
 }
 
+/** A node whose texts have one more mark: a writer that lacks it says so. */
+const withMark = (node: JSONContent, mark: { type: string }): JSONContent =>
+  node.type === 'text'
+    ? { ...node, marks: [...(node.marks ?? []), mark] }
+    : { ...node, content: node.content?.map((each) => withMark(each, mark)) }
+
 const TEXT_BLOCKS = new Set(['docParagraph', 'docHeading', 'docListItem'])
+
+/** The kinds each writer knows: a text's, a table's, a picture or equation; an index mark is none. */
+const WRITTEN = new Set([
+  ...TEXT_BLOCKS,
+  ...['text', 'hardBreak', 'docNoteRef', 'docInlineMath', 'docInlineImage', 'docXeMark'],
+  ...['docTable', 'docTableRow', 'docTableCell', 'docTableHeader', 'docProtected'],
+])
 
 const isEquation = (node: JSONContent) =>
   !!node.attrs?.formulaDisplay?.latex || !!node.attrs?.formulaDisplay?.tokens?.length

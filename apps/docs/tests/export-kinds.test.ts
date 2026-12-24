@@ -1,0 +1,264 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/docs-export-lifecycle.md, What an export leaves out: every kind of node the schema has
+// comes out of every export as its words, and what the editor draws besides is marked
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { beforeAll, expect, it } from 'vitest'
+import { getSchema, type JSONContent } from '@tiptap/core'
+import { DOMSerializer } from '@tiptap/pm/model'
+import type { Run, TableModel } from '@gladoffice/docx-engine'
+import { inlineEquationNodeJson, latexParserReady } from '@gladoffice/docs-core/editor/equation'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { textboxSubExtensions } from '@gladoffice/docs-core/editor/extensions/inline-nodes'
+import { exportContent } from '@gladoffice/docs-core/export-content'
+import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
+import { EQUATION, everyExport, letters, opened, walkWords } from './export-harness'
+
+beforeAll(async () => {
+  setModuleLang('en')
+  await latexParserReady
+})
+
+const PICTURE = 'data:image/png;base64,iVBORw0KGgo='
+const text = (value: string): JSONContent => ({ type: 'text', text: value })
+const line = (...content: object[]) => ({ type: 'docParagraph', content }) as JSONContent
+const kept = (attrs: object): JSONContent => ({ type: 'docProtected', attrs })
+const cell = (...content: object[]) => ({ type: 'docTableCell', content })
+const table = (...cells: object[]) =>
+  ({ type: 'docTable', content: [{ type: 'docTableRow', content: cells }] }) as JSONContent
+
+const gone = { kind: 'del', author: 'Ann' } as const
+const del = { del: { author: 'Ann' } }
+const equation = inlineEquationNodeJson('x+y').attrs!
+const math = { omml: String(equation.omml) }
+/** a run of each kind, and three that no export has */
+const runs = [
+  { text: 'Run' },
+  { text: 'x+y', math },
+  { text: 'base', ruby: { rt: 'over', xml: '<w:ruby/>' } },
+  { text: '', xeTerm: 'TERM' },
+  { text: '', image: { dataUrl: PICTURE, xml: '' } },
+  { text: 'GONE', ...del },
+  { text: 'SECRET', vanish: true, vanishOwn: true },
+  { text: '7', noteRef: { kind: 'footnote', id: '9', hidden: true } },
+  { text: 'end' },
+] as unknown as Run[]
+const RUNS = 'Runxybaseend'
+const boxes = (more = {}) => [{ paras: [{ runs }], widthPx: 90, heightPx: 40, ...more }]
+const formula = { tokens: ['x', '+', 'y'], omml: math.omml }
+const chart = {
+  title: 'Sales',
+  categories: ['CATEGORY'],
+  series: [{ name: 'Sales', values: [41] }],
+  kind: 'bar',
+}
+const caption = { kind: 'text', left: 'Caption 1' }
+const placed = { widthPx: 90, heightPx: 40 }
+const diagram = { ...placed, shapes: [{ xPx: 0, yPx: 0, wPx: 9, hPx: 9, texts: ['Shape'] }] }
+const model = (more: Partial<TableModel> = {}): TableModel => ({
+  rows: [[{ paras: [], richParas: [{ runs }] }, { paras: ['Plain'] }]],
+  ...more,
+})
+
+/** Each kind of node with the words it stands for. A new kind, or a new content of a kept block,
+ * fails the first test until it has its own here. */
+const KINDS: Record<string, [JSONContent, words: string][]> = {
+  text: [[line(text('Words')), 'Words']],
+  hardBreak: [[line(text('One'), { type: 'hardBreak' }, text('two')), 'Onetwo']],
+  docParagraph: [[line(text('Line')), 'Line']],
+  docHeading: [
+    [{ type: 'docHeading', attrs: { level: 1 }, content: [text('Head')] }, 'Head'],
+    [{ type: 'docHeading', attrs: { blockRevision: gone }, content: [text('GONE')] }, ''],
+  ],
+  docListItem: [[{ type: 'docListItem', attrs: { numId: '1' }, content: [text('Item')] }, 'Item']],
+  docNoteRef: [
+    [line(text('Noted'), { type: 'docNoteRef', attrs: { kind: 'footnote', id: '1' } }), 'Noted1'],
+  ],
+  docXeMark: [[line(text('Marked'), { type: 'docXeMark', attrs: { term: 'TERM' } }), 'Marked']],
+  docRuby: [[line({ type: 'docRuby', attrs: { base: 'base', rt: 'over' } }), 'base']],
+  docInlineMath: [
+    [line(text('Sum'), { type: 'docInlineMath', attrs: equation }), 'Sumxy'],
+    // no LaTeX and no MathML: its parts
+    [line({ type: 'docInlineMath', attrs: { text: 'a+b' } }), 'ab'],
+  ],
+  docInlineImage: [
+    [line(text('Pictured'), { type: 'docInlineImage', attrs: { dataUrl: PICTURE } }), 'Pictured'],
+  ],
+  docTable: [[table(cell(line(text('Cell'))), cell(line(text('two')))), 'Celltwo']],
+  docTableRow: [
+    [
+      {
+        type: 'docTable',
+        content: [
+          { type: 'docTableRow', attrs: { rowRevision: gone }, content: [cell(line(text('ROW')))] },
+          { type: 'docTableRow', content: [cell(line(text('Row')))] },
+        ],
+      },
+      'Row',
+    ],
+  ],
+  docTableCell: [[table(cell(line(text('A')), line(text('B')))), 'AB']],
+  docTableHeader: [[table({ type: 'docTableHeader', content: [line(text('Header'))] }), 'Header']],
+  docNestedTable: [
+    [table(cell({ type: 'docNestedTable', attrs: { model: model() } })), RUNS + 'Plain'],
+    [
+      table(
+        cell({
+          type: 'docNestedTable',
+          attrs: {
+            model: {
+              rows: [
+                [{ paras: ['ROW'] }],
+                [{ paras: ['Row'] }, { paras: ['CELL'], cellRevision: gone }],
+              ],
+              rowRevisions: [gone, null],
+            },
+          },
+        }),
+      ),
+      'Row',
+    ],
+  ],
+  docCellBoxes: [
+    [
+      table(cell({ type: 'docCellBoxes', attrs: { boxes: boxes() } }, line(text('In')))),
+      RUNS + 'In',
+    ],
+  ],
+  docProtected: [
+    [kept({ label: 'Field (DOCPROPERTY)', previewText: 'Preview' }), 'Preview'],
+    [kept({ label: 'Section break paragraph' }), ''],
+    [kept({ label: 'Field end marker' }), ''],
+    [kept({ label: 'Embedded object', oleProgId: 'Excel.Sheet.12', imageDataUrl: PICTURE }), ''],
+    [kept({ blockType: 'image', imageDataUrl: PICTURE, imageWrap: 'square-left' }), ''],
+    [kept({ blockType: 'image', brokenImage: true, previewText: 'ALT' }), ''],
+    [kept({ blockType: 'image', imageDataUrl: PICTURE, imageLeadingText: ' ' }), ''],
+    [kept({ decorative: true }), ''],
+    [kept({ invisibleMarker: true, anchorLine: {} }), ''],
+    [kept({ blockType: 'table', table: model() }), RUNS + 'Plain'],
+    [kept({ textboxes: boxes(), strayRuns: runs }), RUNS + RUNS],
+    [kept({ textboxes: boxes({ floating: true }), anchorLine: {} }), RUNS],
+    [kept({ textboxes: boxes({ readOnly: true }) }), RUNS],
+    [kept({ fieldDisplay: { kind: 'text', left: 'Field' } }), 'Field'],
+    [kept({ fieldDisplay: { kind: 'tocLine', num: '1', left: 'Title', right: '7' } }), '1Title7'],
+    [kept({ fieldDisplay: { kind: 'tocLine', left: 'GONE', right: '7', deleted: true } }), ''],
+    [kept({ fieldDisplay: { kind: 'pageBreak' } }), ''],
+    [kept({ fieldDisplay: { kind: 'pageBreak' }, previewText: 'Beside\nit' }), 'Besideit'],
+    [kept({ formulaDisplay: { ...formula, mathml: equation.mathml } }), 'xy'],
+    [kept({ formulaDisplay: { tokens: ['a', '+', 'b'] } }), 'ab'],
+    [kept({ chartDisplay: chart, previewText: 'Sales' }), 'Sales'],
+    [kept({ chartDisplay: chart, fieldDisplay: caption }), 'SalesCaption1'],
+    [
+      kept({ chartDisplay: chart, fieldDisplay: { ...caption, beforeDrawing: true } }),
+      'Caption1Sales',
+    ],
+    [kept({ diagramDisplay: diagram, previewText: 'Shape' }), 'Shape'],
+  ],
+}
+
+/** the contents of a kept block: the attributes the editor draws words from */
+const isContent = (attr: string) => /(?:Display|Runs|Text|boxes|^table|^label)$/.test(attr)
+
+const samples = Object.entries(KINDS).flatMap(([kind, list]) =>
+  list.map(([node, words], i) => ({ name: `${kind} ${i + 1}`, node, words })),
+)
+
+it('every kind of node, and every content of a kept block, has its words here', () => {
+  const { nodes } = getSchema(editorExtensions)
+  expect(Object.keys(nodes).filter((name) => name !== 'doc' && !KINDS[name])).toEqual([])
+  const given = new Set(KINDS.docProtected!.flatMap(([node]) => Object.keys(node.attrs!)))
+  const contents = Object.keys(nodes.docProtected!.spec.attrs!).filter(isContent)
+  expect(contents.length).toBeGreaterThan(8)
+  expect(contents.filter((attr) => !given.has(attr))).toEqual([])
+})
+
+it("a text box's editor knows every kind of node a line can hold", () => {
+  const inline = Object.values(getSchema(editorExtensions).nodes).filter((type) => type.isInline)
+  const known = getSchema(textboxSubExtensions).nodes
+  expect(inline.map((type) => type.name).filter((name) => !known[name])).toEqual([])
+})
+
+/** Elements drawn empty that are the document's, or that a later step fills. */
+const EMPTY = [
+  'br, img, col, colgroup',
+  // a row's or line's own box, and a table's cell
+  'p, tr, td, th, .doc-textbox-para, .cell-clip, .cell-vert',
+  // a rule, a shape without text, the place of a chart's drawing
+  '.doc-rule-line, .doc-diagram-shape, .doc-chart-canvas',
+  // a kept block or note mark with nothing to show here
+  '.doc-protected, [data-note-ref]',
+  // the MathML goes in after the drawing
+  'svg, svg *, math *, .doc-formula-math',
+].join()
+
+const CONTROLS = 'button, input, select, textarea, [draggable], [class*="handle"], [tabindex]'
+
+function unmarkedControls(root: Element): string[] {
+  return [...root.querySelectorAll('*')]
+    .filter((el) => !el.closest('[data-not-exported]') && !el.matches('svg, svg *'))
+    .filter(
+      (el) =>
+        (el.matches(CONTROLS) &&
+          !el.matches('.ProseMirror, img, .doc-protected, .doc-inline-img')) ||
+        (!el.matches(EMPTY) && !el.hasChildNodes()),
+    )
+    .map((el) => (el.cloneNode(false) as Element).outerHTML)
+}
+
+it.each(samples)('$name is its words in every export', async ({ node, words }) => {
+  const notes = { footnotes: [{ id: '1', text: '' }], endnotes: [] }
+  const content = [line(text('First')), node, line(text('Last'))]
+  const made = await opened({ type: 'doc', content }, notes)
+  const { walk, exports, markdown } = await everyExport(made)
+  const listed = walk.notes.map((note) => note.label).join('')
+  const all = 'First' + words + 'Last'
+  expect(letters(walkWords(walk.document))).toBe(all)
+  // a table and a read-only box draw an equation as its parts
+  const parts = (value: string) => value.replaceAll(EQUATION, 'xy')
+  for (const [format, [written, expected]] of Object.entries(exports))
+    expect(parts(written), format).toBe(parts(expected))
+  expect(letters(markdown).replaceAll('dataimagepngbase64iVBORw0KGgo', '')).toBe(all + listed)
+  expect(unmarkedControls(made.editor.view.dom)).toEqual([])
+})
+
+it('what each node draws outside the editor has no control without the mark either', () => {
+  const schema = getSchema(editorExtensions)
+  const serializer = DOMSerializer.fromSchema(schema)
+  for (const { name, node } of samples) {
+    const drawn = document.createElement('div')
+    drawn.append(serializer.serializeNode(schema.nodeFromJSON(node)))
+    expect(unmarkedControls(drawn), name).toEqual([])
+  }
+})
+
+it('a node that no writer knows comes out as its words', () => {
+  const inline = { type: 'docNew', attrs: { text: 'new' } }
+  const block = { type: 'docNewBlock', content: [line(text('block'))] }
+  const atom = { type: 'docNewAtom', attrs: { text: 'atom' } }
+  const { document } = exportContent({ type: 'doc', content: [line(inline), block, atom] })
+  // with a mark that has a writer warn of the lost kind
+  const mark = (node: JSONContent) => node.content![0]!.marks!.map(({ type }) => type).join()
+  expect(document.content!.map((node) => [node.type, walkWords(node), mark(node)])).toEqual([
+    ['docParagraph', 'new', 'docNew'],
+    ['docParagraph', 'block', 'docNewBlock'],
+    ['docParagraph', 'atom', 'docNewAtom'],
+  ])
+})
+
+it('every widget of the editor is marked, but for those that are of the page', () => {
+  const root = join(__dirname, '../../../packages/docs-core/src/editor')
+  const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
+  const unmarked = files
+    .filter((name) => name.endsWith('.ts'))
+    .flatMap((name) =>
+      readFileSync(join(root, name), 'utf8')
+        .split('Decoration.widget(')
+        .slice(1)
+        // up to the next decoration: what this one draws
+        .map((rest) => rest.split(/Decoration\.\w+\(/)[0]!)
+        .filter((rest) => !/notExported\(|makeGapEl\(|splitFloatEl\(/.test(rest))
+        .map((rest) => /className = '([^']+)'/.exec(rest)?.[1] ?? `${name}: no class`),
+    )
+  // a header's floating pictures, and the page number the layout computed
+  expect(unmarked.sort()).toEqual(['doc-field-result', 'page-float-host page-first-floats'])
+})

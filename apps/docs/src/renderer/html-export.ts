@@ -7,7 +7,7 @@ import { readImageBytes } from '../web/image-bytes'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
-import { isChrome } from './page-words'
+import { hasWords, isWritten, type LeftOut } from './page-words'
 
 /** The same serialized document and resources, inline or laid out as a website folder. */
 export async function htmlExportFiles(
@@ -405,8 +405,7 @@ interface HtmlExportOptions {
   textWidthPx?: number
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
-  /** what of the page is not written, with the lines written instead (page-words.ts) */
-  leftOut?: Map<Node, string[]>
+  leftOut?: LeftOut
   /** the notes to list */
   notes?: Pick<ExportNote, 'kind' | 'id' | 'label' | 'text'>[]
   /** the bookmarks links lead to that the page does not have, by `data-idx` */
@@ -458,7 +457,7 @@ interface Walk {
   root: HTMLElement
   styleElement: StyleElement
   book: boolean
-  leftOut: Map<Node, string[]>
+  leftOut: LeftOut
   notes: NonNullable<HtmlExportOptions['notes']>
   targets: Map<string, string[]>
   /** the notes whose marks were written, by anchor */
@@ -539,16 +538,6 @@ function markedNote(el: HTMLElement, walk: Walk) {
   return { anchor, first, shown: el.textContent ? label : `<sup>${label}</sup>` }
 }
 
-/** Whether an element has text that is written. */
-const hasWords = (el: Element, leftOut: Map<Node, string[]>): boolean =>
-  [...el.childNodes].some(
-    (node) =>
-      !leftOut.has(node) &&
-      (node instanceof Element
-        ? !isChrome(node) && hasWords(node, leftOut)
-        : /\S/.test(node.nodeValue ?? '')),
-  )
-
 // a book's direction is its dir attribute: EPUB allows no CSS direction
 const BOOK_LEAVES_OUT =
   /^(font-family|line-height|width|height|min-width|max-width|box-sizing|column-count|column-gap|white-space|direction|unicode-bidi):/
@@ -568,18 +557,15 @@ function bookDecls(decls: string[], parentCs: CSSStyleDeclaration): string[] {
 
 function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[], walk: Walk): void {
   const { win, styleElement } = walk
-  const instead = walk.leftOut.get(node)
-  if (instead) {
-    out.push(...instead.map((line) => `<p>${escapeMarkup(line)}</p>`))
-    return
-  }
+  if (!isWritten(node, walk.leftOut)) return
+  const undrawn = walk.leftOut.get(node) ?? []
+  out.push(...undrawn.map((line) => `<p>${escapeMarkup(line)}</p>`))
   if (node.nodeType === Node.TEXT_NODE) {
     out.push(escapeMarkup(node.nodeValue ?? ''))
     return
   }
   if (node.nodeType !== Node.ELEMENT_NODE) return
   const el = node as HTMLElement
-  if (isChrome(el)) return
   const cs = win.getComputedStyle(el)
   // a view may hide text (Outline, Toggle Field Codes) that the document has
   const unseen = cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0'

@@ -125,7 +125,9 @@ function codeToHtml(content: PmNode[] | undefined, sel?: InlineSelection): strin
   if (inlineImageMarkup)
     return content
       .map((n) =>
-        n.type === 'docNoteRef' ? inlineAtomToHtml(n) : escapeHtml(inlineToPlainText([n])),
+        n.type === 'docNoteRef'
+          ? inlineAtomToHtml(n)
+          : escapeHtml(inlineToPlainText([n]) || String(n.attrs?.text ?? '')),
       )
       .join('')
   const plain = inlineToPlainText(content)

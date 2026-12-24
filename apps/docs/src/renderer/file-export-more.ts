@@ -37,7 +37,7 @@ import {
 function besidePage({ doc, editor, footnotes, endnotes }: ExportCtx) {
   const { blocks, noteNumbers = {} } = doc!.parsed
   const source = editor!.getJSON()
-  const { document, notes, written } = exportContent(
+  const { document, notes, leftOut } = exportContent(
     source,
     { footnote: footnotes, endnote: endnotes },
     blocks,
@@ -48,7 +48,7 @@ function besidePage({ doc, editor, footnotes, endnotes }: ExportCtx) {
   const read = notes.every((note) => note.num === undefined || note.num === numberRead(note))
   const count = { footnote: 0, endnote: 0 }
   return {
-    leftOut: leftOutOfPage(editor!.view, source, written),
+    leftOut: leftOutOfPage(editor!, source, leftOut),
     notes: notes.map((note) => {
       const number = () => (read && numberRead(note)) || ++count[note.kind]
       return { ...note, label: note.mark || noteMarkText(note.kind, number()) }

@@ -3,125 +3,39 @@
 // chooses the words of every export
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { afterEach, beforeAll, expect, it, vi } from 'vitest'
-import { strFromU8, unzipSync } from 'fflate'
-import { Editor, type JSONContent } from '@tiptap/core'
+import { beforeAll, expect, it } from 'vitest'
+import type { JSONContent } from '@tiptap/core'
 import { buildBlankDocx, parseDocx, readSections } from '@gladoffice/docx-engine'
-import { blocksToHtml } from '@gladoffice/docs-core/ai/protocol'
 import { insertNoteRef } from '@gladoffice/docs-core/ai/note-ops'
-import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
-import { editorExtensions, TABLE_TRAILING_SKIP } from '@gladoffice/docs-core/editor/extensions'
-import { exportContent } from '@gladoffice/docs-core/export-content'
+import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/convert'
+import { latexParserReady } from '@gladoffice/docs-core/editor/equation'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
-import { exportFile, type FileActionContext } from '../src/renderer/file-actions'
-import { encodeDocsAs } from '../src/web/save-as'
+import { everyExport, exported, lettersOf, opened, type Notes } from './export-harness'
 
 const FIXTURES = join(__dirname, '../../../fixtures/docs')
 
-const editors: Editor[] = []
-beforeAll(() => setModuleLang('en'))
-afterEach(() => {
-  for (const editor of editors.splice(0)) editor.destroy()
-  document.body.replaceChildren()
-  document.head.querySelectorAll('style').forEach((style) => style.remove())
-})
-
-interface Notes {
-  footnotes: { id: string; text: string }[]
-  endnotes: { id: string; text: string }[]
-}
-
-async function opened(content: JSONContent, notes?: Notes, parsed?: object) {
-  const editor = new Editor({
-    element: document.body.appendChild(document.createElement('div')),
-    extensions: editorExtensions,
-  })
-  editors.push(editor)
-  editor.chain().setMeta(TABLE_TRAILING_SKIP, true).setContent(content).run()
-  const { footnotes = [], endnotes = [] } = notes ?? {}
-  const ctx = {
-    editor,
-    doc: {
-      parsed: parsed ?? (await parseDocx(await buildBlankDocx())),
-      filePath: null,
-      fileName: 'a.docx',
-      hash: '',
-    },
-    footnotes,
-    endnotes,
-    host: { exportFile: vi.fn(async () => true) },
-    setStatus: vi.fn(),
-  } as unknown as FileActionContext
-  return { editor, ctx, notes: { footnote: footnotes, endnote: endnotes } }
-}
-
-const bodyOf = (html: string) => new DOMParser().parseFromString(html, 'text/html').body
-
-/** File > Export > HTML, and its body as an EPUB's chapters. */
-async function exported(ctx: FileActionContext) {
-  const page = bodyOf(new TextDecoder().decode((await exportFile(ctx, 'html'))!.bytes))
-  const zip = unzipSync((await exportFile(ctx, 'epub'))!.bytes)
-  const chapters = Object.keys(zip).filter((name) => /chapter-\d+\.xhtml$/.test(name))
-  chapters.sort((a, b) => parseInt(a.split('-')[1]!) - parseInt(b.split('-')[1]!))
-  const book = document.createElement('div')
-  for (const name of chapters) book.append(...bodyOf(strFromU8(zip[name]!)).childNodes)
-  return { page, book }
-}
-
-/** an equation is LaTeX, MathML or its parts, as the format has it */
-const withoutEquations = (node: JSONContent): JSONContent => ({
-  ...node,
-  ...(node.content && {
-    content: node.content
-      .filter((each) => each.type !== 'docInlineMath' && !each.attrs?.formulaDisplay)
-      .map(withoutEquations),
-  }),
+beforeAll(async () => {
+  setModuleLang('en')
+  await latexParserReady
 })
 
 /** a box drawn before the line it stands beside, as Word reads it after: compared without order */
 const REORDERED = ['08-textboxes-shapes.docx', '23-chinese-vertical.docx']
-
-const letters = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, '')
-
-/** the words of an exported page: a drawing's and a phonetic guide's are the look's */
-function lettersOf(root: Element): string {
-  root.querySelectorAll('svg, rt, script, style').forEach((el) => el.remove())
-  return letters(root.textContent!)
-}
-
-const walkWords = (node: JSONContent): string =>
-  String(node.text ?? (node.type === 'docNoteRef' ? node.attrs!.label : node.attrs?.base) ?? '') +
-  (node.content ?? []).map(walkWords).join('')
 
 it.each(readdirSync(FIXTURES).filter((name) => name.endsWith('.docx')))(
   'every export of %s has the words of the walk',
   async (name) => {
     const parsed = await parseDocx(new Uint8Array(readFileSync(join(FIXTURES, name))))
     const content = blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed))
-    const { editor, ctx, notes } = await opened(withoutEquations(content), parsed as Notes, parsed)
-    const source = editor.getJSON()
-    const walk = exportContent(source, notes, parsed.blocks)
-    const words = letters(
-      walkWords(walk.document) + walk.notes.map((note) => note.label + note.text).join(''),
+    const { exports } = await everyExport(
+      await opened(content, parsed as Notes, parsed),
+      parsed.blocks,
     )
-    expect(words).not.toBe('')
-
-    const { page, book } = await exported(ctx)
     const order = (all: string) => (REORDERED.includes(name) ? [...all].sort().join('') : all)
-    expect(order(lettersOf(page)), 'File > Export > HTML').toBe(order(words))
-    expect(order(lettersOf(book)), 'File > Export > EPUB').toBe(order(words))
-    const saved = async (target: 'txt' | 'html') => {
-      const input = { title: 'T', document: () => source, notes: () => notes }
-      return new TextDecoder().decode((await encodeDocsAs(target, input as never)).bytes)
+    for (const [format, [written, expected]] of Object.entries(exports)) {
+      expect(expected).not.toBe('')
+      expect(order(written), format).toBe(order(expected))
     }
-    expect(letters(await saved('txt')), 'Plain text').toBe(words)
-    expect(lettersOf(bodyOf(await saved('html'))), 'Web Page').toBe(words)
-    const none = { inlineImage: () => '', block: () => '' }
-    const body = bodyOf(blocksToHtml(walk.document.content as PmNode[], none))
-    body
-      .querySelectorAll<HTMLElement>('sup[data-note]')
-      .forEach((mark) => mark.append(mark.dataset.note!))
-    expect(lettersOf(body), 'CLI').toBe(letters(walkWords(walk.document)))
   },
   60_000,
 )

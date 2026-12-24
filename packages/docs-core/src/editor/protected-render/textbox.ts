@@ -27,6 +27,7 @@ import { hfCellGeometry, hfCellParaStyle, hfRowStyle, wordArtSvgParts } from '..
 import { INLINE_RULE_CLASS, inlineRuleDecls } from '../inline-rule'
 import { leftOutSplitter } from '../left-out'
 import { safeLinkHref } from '../link-actions'
+import { NOT_EXPORTED } from '../not-exported'
 import { textColorDecls } from '../text-color'
 import { revisionDisplayState, runAsOriginal } from '../revision-view'
 import { textOutlineDecl } from '../text-outline'
@@ -252,7 +253,7 @@ export function padSegments(
 /** Text an export leaves out: in view, what was deleted or moved away struck through. */
 const leftOutSpec = (hidden: boolean, content: unknown[]): DomSpec => {
   const style = hidden ? '' : 'text-decoration:line-through'
-  return ['span', { class: 'doc-left-out', style }, ...content]
+  return ['span', { class: 'doc-left-out', style, ...NOT_EXPORTED }, ...content]
 }
 
 /** Draws a kept block's texts in their order, given what an export leaves out of them. */

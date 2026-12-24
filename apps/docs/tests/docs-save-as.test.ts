@@ -487,7 +487,7 @@ it('Docs Markdown output degrades unsupported content to its text with warnings'
   expect(result.diagnostics.map((item) => item.code).sort()).toEqual([
     'unsafe-link',
     'unsupported-mark',
-    'unsupported-node',
+    'unsupported-mark',
   ])
   expect(result.diagnostics.every((item) => item.severity === 'warning')).toBe(true)
 })

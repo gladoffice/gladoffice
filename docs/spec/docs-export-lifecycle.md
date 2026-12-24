@@ -27,18 +27,30 @@ and text, whether hidden text was left out, and which bookmarks links lead to. A
 writes what the walk gives:
 
 - Save As › Markdown, Web Page and Plain text, and the CLI's `convert` from Word to Markdown,
-  HTML, EPUB and text, write the walk's content, in which a block the editor keeps whole is
+  HTML, EPUB and text, write the walk's content (an equation in HTML as MathML beside its LaTeX,
+  `renderMathInHtml` of `@gladoffice/markdown-docx`), in which a block the editor keeps whole is
   ordinary paragraphs and each note mark has its label. The shared Markdown schema has a node for
   a note mark (`noteRef`), written `[^1]`; reading Markdown never makes one.
 - File › Export › HTML and EPUB keep the page's look, so they are written from the page
   (`apps/docs/src/renderer/html-export.ts`: `buildStandaloneHtml`, and `buildBookHtml` for the
   book, whose sizes are relative and whose face, line height and widths are the reader's). The
   page gives the look, never the choice of words: `leftOutOfPage` (`page-words.ts`) finds the
-  page's nodes of what the walk left out, by their place in the document. No class or style of
-  the page takes text away, so a view that hides text (Outline, field codes) exports it all.
-  A block the editor keeps whole is drawn with labels, handles and deleted text among its words;
-  of its text only the pieces that make up the walk's words for it are written; a
-  drawing that does not have them (1 of 952 blocks in the Word corpus) gives way to them.
+  page's nodes of what the walk left out, by their place in the document, in the editor of a text
+  box as in the page's. No class or style of the page takes text away, so a view that hides text
+  (Outline, field codes) exports it all.
+- **The editor's own.** Whatever draws something on the page that is no word of the document (a
+  handle, a button, a label or placeholder, a chart's data grid, the text a kept block's drawing
+  strikes through) marks it itself, with the attribute `data-not-exported` of
+  `@gladoffice/docs-core/editor/not-exported`: `NOT_EXPORTED` in a DOM spec, `notExported()`
+  around an element or a widget. These exports leave out exactly what has it and guess nothing
+  from classes or texts; besides it they know only what ProseMirror draws itself. Two widgets are
+  of the page and stay: a header's floating pictures and a computed page number.
+  A kept block whose drawing shows no word, though the document has some (text beside a page
+  break), is written after them.
+- **A kind of node that no writer knows** reaches it as its words, with a mark of the kind's name,
+  so that the format says it could not keep it. A new kind, or a new content of a kept block, needs
+  its sample in `apps/docs/tests/export-kinds.test.ts`, which takes each through every export and
+  fails on a control drawn without the mark.
 
 What the walk leaves out and keeps:
 
@@ -136,6 +148,11 @@ Acceptance criteria:
 - `every export of … has the words of the walk` (each file in `fixtures/docs`),
   `a view that hides text, and a picture in front of or behind it, take nothing from the export`,
   `drops text, rows, cells and blocks deleted with Track Changes, index marks and field codes`,
+  `every kind of node, and every content of a kept block, has its words here`,
+  `… is its words in every export` (each kind), `a node that no writer knows comes out as its words`,
+  `what each node draws outside the editor has no control without the mark either`,
+  `every widget of the editor is marked, but for those that are of the page`,
+  `a text box's editor knows every kind of node a line can hold`,
   `a kept block is written without the labels the editor draws on it, and with words it does not
 draw`,
   `of a word deleted and typed again in a text box, the one that stays is written`,

@@ -91,12 +91,12 @@ describe('buildStandaloneHtml', () => {
     expect(out).toMatch(/blockquote,pre\{margin:0;padding:0\}/)
   })
 
-  it('drops widgets and what the walk leaves out, unwraps comments and insertions', () => {
+  it('drops what the editor marks as its own and what the walk leaves out, unwraps comments and insertions', () => {
     const root = mount(
       '<p class="doc-p">Hello <span class="doc-comment">noted</span> ' +
         '<span class="doc-ins">added</span><span class="doc-del">gone</span>' +
-        '<span class="ProseMirror-widget">⚑</span></p>' +
-        '<div class="ProseMirror-widget page-gap">page 2</div>',
+        '<span class="ProseMirror-widget" data-not-exported>⚑</span></p>' +
+        '<div class="ProseMirror-widget page-gap" data-not-exported>page 2</div>',
     )
     const leftOut = new Map<Node, string[]>([[root.querySelector('.doc-del')!, []]])
     const out = buildStandaloneHtml(root, { title: 'T', leftOut })
@@ -109,7 +109,7 @@ describe('buildStandaloneHtml', () => {
 
   it('Toggle Field Codes exports the result, not the code', () => {
     const root = mount(
-      '<p>Kept<span class="ProseMirror-widget doc-field-code">CODE</span>' +
+      '<p>Kept<span class="ProseMirror-widget doc-field-code" data-not-exported>CODE</span>' +
         '<span class="doc-field-result-hidden" style="display:none">result</span></p>',
     )
     expect(buildStandaloneHtml(root, { title: 'T' })).toContain('<p>Keptresult</p>')
@@ -202,7 +202,7 @@ describe('buildStandaloneHtml', () => {
 
   it('a page reference has the number the layout computed', () => {
     const root = mount(
-      '<p>Page <span class="doc-field-cached" style="display:none">3</span>' +
+      '<p>Page <span class="doc-field-cached" data-not-exported style="display:none">3</span>' +
         '<span class="ProseMirror-widget doc-field-result">12</span></p>',
     )
     expect(buildStandaloneHtml(root, { title: 'T' })).toMatch(/Page <span[^>]*>12<\/span><\/p>/)

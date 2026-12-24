@@ -69,7 +69,7 @@ describe('plain text', () => {
         kept('GONE', { blockRevision: { kind: 'del' } }),
         line({ type: 'text', text: 'Costs' }, mark('endnote', '4', 1), mark('footnote', '7', 2), {
           type: 'docRuby',
-          attrs: { base: '漢字', text: 'かんじ' },
+          attrs: { base: '漢字', rt: 'かんじ' },
         }),
         line({ type: 'text', text: 'Old' }, mark('footnote', '6', 1, [{ type: 'del' }])),
         { type: 'docTable', attrs: { blockRevision: { kind: 'del' } }, content: [] },
