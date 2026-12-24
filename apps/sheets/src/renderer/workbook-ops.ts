@@ -33,10 +33,10 @@ import {
   PIVOT_SOURCE_COL_LIMIT,
   PIVOT_SOURCE_ROW_LIMIT,
   PivotLayoutError,
-  pivotOutputArea,
   type PivotLayout,
   type PivotLayoutErrorCode,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
   recordPivotAdd,
@@ -455,11 +455,10 @@ export function applyAiPivotAdd(
     }
     throw err
   }
-  const { matrix, width, height } = layout
-
-  const anchor = parseAddress(op.targetCell)
-  const location = pivotOutputArea(anchor, layout)
-  if (targetSheetId === op.sheetId && areasOverlap(location, source)) {
+  const { width } = layout
+  const { anchor, matrix, headerRows, block, location } = placePivot(layout, op.targetCell)
+  const height = matrix.length
+  if (targetSheetId === op.sheetId && areasOverlap(block, source)) {
     throw new Error(t('appPivotOverlapSource'))
   }
   const targetMeta = state.file.sheets.find((sheet) => sheet.id === targetSheetId)
@@ -474,11 +473,11 @@ export function applyAiPivotAdd(
     ) {
       continue
     }
-    if (areasOverlap(location, existing)) throw new Error(t('appPivotOverlapExisting'))
+    if (areasOverlap(block, existing)) throw new Error(t('appPivotOverlapExisting'))
   }
   for (const pivot of state.editJournal.pivotAdds) {
     if (pivot.sheetId !== targetSheetId) continue
-    if (areasOverlap(location, pivot.location)) {
+    if (areasOverlap(block, pivot.location)) {
       throw new Error(t('appPivotOverlapSession', { name: pivot.name }))
     }
   }
@@ -537,11 +536,11 @@ export function applyAiPivotAdd(
   }
 
   // a value's numFmt covers its data rows and grand total, as Excel formats them
-  const dataHeight = height - layout.headerRows
+  const dataHeight = height - headerRows
   for (const { columnOffset, format } of layout.numberFormats) {
     if (dataHeight <= 0) break
     const colIdx = anchor.column + columnOffset
-    const startR = anchor.row + layout.headerRows
+    const startR = anchor.row + headerRows
     const rangeStr = `${columnLabel(colIdx)}${startR + 1}:${columnLabel(colIdx)}${startR + dataHeight}`
     applyFormatPatchToRange(targetSheet.getRange(rangeStr), { numberFormat: format })
   }

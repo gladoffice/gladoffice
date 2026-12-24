@@ -28,7 +28,6 @@ import {
   areasOverlap,
   buildPivotLayout,
   PivotLayoutError,
-  pivotOutputArea,
   type PivotScalar,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import type { SheetFilterState } from '@gladoffice/xlsx-gateway/gateway/xlsx-filter'
@@ -41,6 +40,7 @@ import type {
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type {
@@ -710,25 +710,24 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           if (err instanceof PivotLayoutError) reject(i, op.op, err.message)
           throw err
         }
-        const anchor = parseAddress(op.targetCell)
-        const location = pivotOutputArea(anchor, layout!)
-        const ref = `${columnLabel(location.startColumn)}${location.startRow + 1}:${columnLabel(location.endColumn)}${location.endRow + 1}`
-        if (targetId === op.sheetId && areasOverlap(location, source)) {
+        const { anchor, matrix, headerRows, block, location } = placePivot(layout!, op.targetCell)
+        const ref = `${columnLabel(block.startColumn)}${block.startRow + 1}:${columnLabel(block.endColumn)}${block.endRow + 1}`
+        if (targetId === op.sheetId && areasOverlap(block, source)) {
           reject(i, op.op, `the pivot output ${ref} would overlap its source ${op.sourceRange}`)
         }
         const clash =
-          fileState(targetName).pivots.find((p) => areasOverlap(location, p.range)) ??
-          pivots.find((p) => p.sheetName === targetName && areasOverlap(location, p.location))
+          fileState(targetName).pivots.find((p) => areasOverlap(block, p.range)) ??
+          pivots.find((p) => p.sheetName === targetName && areasOverlap(block, p.location))
         if (clash) reject(i, op.op, `the pivot output ${ref} would overlap pivot "${clash.name}"`)
         const targetCells = sheetAfter(targetId)?.cells ?? {}
         const occupied = Object.entries(targetCells).filter(([address, cell]) => {
           if ((cell.value === null || cell.value === '') && !cell.formula) return false
           const at = parseAddress(address)
           return (
-            at.row >= location.startRow &&
-            at.row <= location.endRow &&
-            at.column >= location.startColumn &&
-            at.column <= location.endColumn
+            at.row >= block.startRow &&
+            at.row <= block.endRow &&
+            at.column >= block.startColumn &&
+            at.column <= block.endColumn
           )
         })
         if (occupied.length) {
@@ -765,11 +764,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           ...layout!.definition,
         })
         const formats = new Map(layout!.numberFormats.map((f) => [f.columnOffset, f.format]))
-        layout!.matrix.forEach((line, r) => {
+        matrix.forEach((line, r) => {
           line.forEach((value, c) => {
             if (value === null || value === '') return
             // a value's numFmt covers its data rows and grand total, as Excel formats them
-            const format = r >= layout!.headerRows ? formats.get(c) : undefined
+            const format = r >= headerRows ? formats.get(c) : undefined
             baked.push({
               sheetName: targetName,
               row: anchor.row + r,

@@ -13,6 +13,7 @@ import { UniverDataValidationPlugin } from '@univerjs/data-validation'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
+import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { strFromU8, strToU8, zipSync } from 'fflate'
@@ -102,6 +103,7 @@ export async function editWorkbook(client: XlsxWorkerClient, bytes: Uint8Array, 
   }
   const read = engine.read_range(meta.sessionId, sheet.id, range) as WorkbookRangeResult
   const f = ribbonOpsFixture(true, (univer: Univer) => {
+    univer.registerPlugin(UniverSheetsNumfmtPlugin)
     univer.registerPlugin(UniverSheetsNotePlugin)
     univer.registerPlugin(UniverSheetsFilterPlugin)
     univer.registerPlugin(UniverSheetsConditionalFormattingPlugin)
