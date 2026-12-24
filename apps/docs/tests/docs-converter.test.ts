@@ -102,6 +102,10 @@ it("Docs office converter adapter reports an unavailable converter in the user's
   // the real package: Writer formats are supported pairs, but no module is deployed in
   // this build, so Save as type does not offer them and a conversion reports the
   // converter as unavailable
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(null, { status: 404 })),
+  )
   expect(createDocsConverter().canExport!('rtf')).toBe(false)
   await expect(officeConvert.convert(new Uint8Array([1]), 'odt', 'docx')).rejects.toMatchObject({
     reason: 'not-deployed',
@@ -125,6 +129,7 @@ it("Docs office converter adapter reports an unavailable converter in the user's
     DocsConverterUnavailableError,
   )
   expect(runner.run).not.toHaveBeenCalled()
+  vi.unstubAllGlobals()
 })
 
 it('Docs office converter adapter passes on why a file is refused', async () => {
