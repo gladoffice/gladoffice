@@ -791,7 +791,8 @@ for a batch or a guide that needs it`.
   drawing goes on top of the root layers. The system clipboard gets the copy's id
   (`application/x-gladoffice-svg-layers`) through Design's own `markCopy`, and a paste takes the
   layers only while it holds that id or nothing; anything copied elsewhere since wins. Where the
-  clipboard could not be marked, or the menu's Paste may not read it, the layers paste.
+  clipboard could not be marked, the layers paste. The menu's Paste follows Design's rule where
+  it may not read the clipboard: it names the keys, and only the apps paste the layers.
   Acceptance (`store/clipboard.test.ts`): `layers cut in a
 drawing that is closed paste into another, 10 units further each time`, `a layer copied out
 of a group pastes on top of a drawing without that group`, `a pattern fill pastes into another
@@ -861,7 +862,8 @@ another drawing with their pattern`.
   - `a picture dropped on the canvas is placed at the drop point`
   - `Ctrl+V pastes a picture when no shapes are copied`
   - `a picture copied elsewhere after shapes pastes as the picture, also in another drawing`
-  - `shapes paste where the clipboard could not be marked or read`
+  - `shapes paste where the clipboard could not be marked, and in the desktop app from the menu`
+  - `Edit › Paste names the keys where the clipboard may not be read, and pastes no older shapes`
   - `a picture that cannot be read shows a toast`
 - **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
   menu (Duplicate, Delete, Group, Ungroup, the four stacking commands, the bone entries); a
@@ -2140,7 +2142,10 @@ artboard's first chunk; no new dependency.
   frame, the artwork's moment (its clock above) is asked of the page (the worker cannot
   decode SVG), which draws it with the editor's sampler: `exportStaticSvg(project, ms)`
   decoded through a Blob URL, as `paintSvg` does, at the layer's output size; a moment
-  already drawn is reused. An animated picture without the metadata (another app's, or
+  already drawn is reused. A frame is fitted into its box as the canvas's `<img>` fits the file:
+  by its `viewBox`, never stretched, also where the box has another shape (PowerPoint's stretch
+  crop, a picture whose aspect is not known yet); only a file without a `viewBox` stretches, as
+  it does in an `<img>`. An animated picture without the metadata (another app's, or
   this editor's animated SVG export) is drawn still (`artworkStill`) and the export notice
   says so ("An animated picture from another app is shown still in the video."; the
   editor's saved `.svg` plays).
@@ -2192,6 +2197,8 @@ paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
   `lottieToSvg turns a Lottie file into an animated SVG editor file`,
   `a Lottie file dropped on the canvas becomes an animated svg picture`,
   `a video export draws an SVG editor picture at its clock for every frame`,
+  `a frame is fitted into its box as the canvas shows it, whatever the picture’s fit`,
+  `an animated SVG in a stretched box keeps its shape in the video, as on the canvas` (E2E),
   `an animated picture from another app is still in the video export with a notice`,
   `the svg artwork code loads only when a document needs it`,
   `an animated SVG from the SVG editor plays in a design and moves in its video export`
