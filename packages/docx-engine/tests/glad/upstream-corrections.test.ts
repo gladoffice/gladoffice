@@ -53,7 +53,12 @@ it('a SET field shows nothing beside text, whether its result has the bookmark o
     const runs = [{ ...label!, text: 'New rate:' }, field!]
     const saved = await JSZip.loadAsync(
       await saveDocx(doc, [
-        { kind: 'generated', block: { type: 'paragraph', runs }, docxIndex: 0 },
+        {
+          kind: 'generated',
+          block: { type: 'paragraph', runs },
+          docxIndex: 0,
+          opened: { type: 'paragraph', runs: doc.blocks[0]!.runs! },
+        },
       ]),
     )
     const xml = await saved.file('word/document.xml')!.async('string')

@@ -7,14 +7,14 @@ import { attrsOfTag, closeOf, splitElement, tokens } from './block-revision-xml'
 import { firstElement } from './values'
 
 /** an element round some of the text: a tracked change, a link, a control, a run, its text */
-type Frame = { name: string; open: string; close: string; last: number }
+export type Frame = { name: string; open: string; close: string; last: number }
 /** a character, an object, or what shows nothing (`key` ''), as it stands in the file; `mark`:
  * the end of a range (a bookmark, a comment, a permission, a move) by its name */
-type Item = { xml: string; path: readonly Frame[]; key: string; mark?: string }
+export type Item = { xml: string; path: readonly Frame[]; key: string; mark?: string }
 
 const HOLDER =
   /^w:(?:r|t|delText|instrText|delInstrText|ins|del|moveFrom|moveTo|hyperlink|smartTag|customXml|fldSimple|dir|bdo|sdt)$/
-const TEXT = /^w:(?:t|delText|instrText|delInstrText)$/
+export const TEXT = /^w:(?:t|delText|instrText|delInstrText)$/
 const MARK =
   /^w:(bookmark|comment|perm|move|commentReference)(?:(?:From|To)?(?:Range)?(Start|End))?$/
 /** shows nothing, and the writer writes none */
@@ -27,12 +27,14 @@ const CHARS: Record<string, string> = {
 }
 const BREAKS: Record<string, string> = { page: '\f', column: '\v' }
 
+const UNSEEN = /^(?:w:fldChar|code|w:drawing$|w:pict$|w:object$|mc:AlternateContent$)/
+
 /** the spaces of a field's code, which the writer may write otherwise than the file */
 const CODE_SPACE = 'code '
 const codeKey = (char: string) => (/\s/.test(char) ? CODE_SPACE : `code${char}`)
 
 /** the pieces of a paragraph's XML in order; written out again they are the same bytes */
-function itemsOf(xml: string): Item[] {
+export function itemsOf(xml: string): Item[] {
   const items: Item[] = []
   let path: readonly Frame[] = []
   const names = new Map<string, string>()
@@ -67,13 +69,17 @@ function itemsOf(xml: string): Item[] {
       continue
     }
     const last = closeOf(toks, i)
+    // not XML; every other element ends at or after `i`, so the reading only goes forward
+    if (last < i) return []
     const attrs = attrsOfTag(tag)
     // a run opens with its properties, a control with all that stands before its content
-    let first = name === 'w:r' && toks[i + 1]?.name === 'w:rPr' ? closeOf(toks, i + 1) : i
-    if (name === 'w:sdt')
-      while (first <= last && toks[first]!.name !== 'w:sdtContent')
-        first = first === i ? i + 1 : closeOf(toks, first) + 1
-    if (kind === 'open' && HOLDER.test(name) && toks[first]?.kind !== 'empty') {
+    const first =
+      name === 'w:sdt'
+        ? toks.findIndex((tok, at) => at > i && at < last && tok.name === 'w:sdtContent')
+        : name === 'w:r' && toks[i + 1]?.name === 'w:rPr'
+          ? closeOf(toks, i + 1)
+          : i
+    if (kind === 'open' && HOLDER.test(name) && first >= i && toks[first]!.kind !== 'empty') {
       const close = xml.slice(
         toks[name === 'w:sdt' ? closeOf(toks, first) : last]!.start,
         toks[last]!.end,
@@ -83,7 +89,7 @@ function itemsOf(xml: string): Item[] {
       if (name !== 'w:fldSimple') continue
       // the same pieces as the complex field the writer makes of it, with no bytes of their own
       add('', 'w:fldCharbegin')
-      for (const char of attrs['w:instr']!) add('', codeKey(char))
+      for (const char of attrs['w:instr'] ?? '') add('', codeKey(char))
       add('', 'w:fldCharseparate')
       continue
     }
@@ -104,7 +110,7 @@ function itemsOf(xml: string): Item[] {
 }
 
 /** `items` as XML; null when a control or a simple field, one element, would become two */
-function written(items: readonly Item[]): string | null {
+export function written(items: readonly Item[]): string | null {
   let xml = ''
   const stack: Frame[] = []
   const opened = new Set<Frame>()
@@ -123,8 +129,22 @@ function written(items: readonly Item[]): string | null {
   return xml
 }
 
+/** `items` with `xml:space` on each text that has come to begin or end with a `space`: else it
+ * does not show */
+export function spaceKept(items: readonly Item[], space: RegExp): Item[] {
+  const shown = keyed(items)
+  const spaced = new Set<Frame>()
+  shown.forEach(({ key, path }, i) => {
+    const top = path.at(-1)
+    if (!space.test(key) || !top || !TEXT.test(top.name) || top.open.includes('xml:space=')) return
+    if ([shown[i - 1], shown[i + 1]].some((item) => item?.path.at(-1) !== top)) spaced.add(top)
+  })
+  for (const frame of spaced) frame.open = frame.open.replace(/>$/, ' xml:space="preserve">')
+  return items.filter(({ key, mark, path }) => key || mark || !path.some((f) => spaced.has(f)))
+}
+
 /** each of `a` with its like in `b`, in order: the longest common sequence by `keyOf` */
-function pairs(a: readonly Item[], b: readonly Item[], keyOf: (item: Item) => string) {
+export function pairs(a: readonly Item[], b: readonly Item[], keyOf: (item: Item) => string) {
   const [x, y] = [a.map(keyOf), b.map(keyOf)]
   const out = new Map<Item, Item>()
   let from = 0
@@ -185,11 +205,113 @@ function marksOf(items: readonly Item[]): Map<string, number> {
 }
 
 /** a paragraph's own tag, its properties and the rest */
-function partsOf(pXml: string): [open: string, pPr: string, inner: string] {
+export function partsOf(pXml: string): [open: string, pPr: string, inner: string] {
   const { open, inner } = splitElement(pXml) ?? { open: pXml.replace(/\s*\/>$/, '>'), inner: '' }
   const lead = /^(\s*)<w:pPr[\s/>]/.exec(inner)?.[1]
   const pPr = lead === undefined ? '' : lead + firstElement(inner, 'w:pPr')
   return [open, pPr, inner.slice(pPr.length)]
+}
+
+/** the parts of a field that `items` ends without beginning it */
+function strayParts(items: readonly Item[]): Item[] {
+  let depth = 0
+  return items.filter(({ key }) => {
+    if (key === 'w:fldCharbegin') depth++
+    else if (depth) depth -= key === 'w:fldCharend' ? 1 : 0
+    else return /^(?:w:fldChar|code)/.test(key)
+    return false
+  })
+}
+
+/** each piece of the original by the one the writer made of it; null when they cannot be told */
+function reading(inner: string, own: readonly Item[], was: readonly Item[]) {
+  const wasOf = pairs(keyed(own), keyed(was), kindOf)
+  const read = new Set(wasOf.values())
+  const told =
+    written(own) === inner &&
+    objects(was).every((item) => read.has(item)) &&
+    !own.some(
+      (item) => (item.key.startsWith('char') && !wasOf.has(item)) || item.xml.startsWith('<w:pPr'),
+    )
+  return told ? wasOf : null
+}
+
+/** whether `opened`, as the writer writes it, has each character of the paragraph `original` */
+export function isReadAs(original: string, opened: string): boolean {
+  const inner = partsOf(original)[2]
+  return !!reading(inner, itemsOf(inner), itemsOf(partsOf(opened)[2]))
+}
+
+/** the paragraph `original` with the edit that made `now` of `opened` */
+export const editedParagraph = (
+  original: string,
+  opened: string | undefined,
+  now: string,
+  carried?: ReadonlySet<string>,
+): string =>
+  (opened === undefined ? null : mergeParagraph(original, opened, now, carried)) ??
+  overParagraph(original, opened, now, carried)
+
+/**
+ * `now` for an `original` that cannot be merged: written whole, and at its ends, starts first,
+ * what only the original has: its ranges with their ids, its part of a field of another
+ * paragraph, its empty controls and the objects the reader does not show. As in the merge, a
+ * range the person took away, one `opened` had, does not come back; without `opened`, none does.
+ */
+export function overParagraph(
+  original: string,
+  opened: string | undefined,
+  now: string,
+  carried: ReadonlySet<string> = new Set(),
+): string {
+  const [open, , inner] = partsOf(original)
+  const [, pPr, isInner] = partsOf(now)
+  const [own, was, is] = [itemsOf(inner), itemsOf(partsOf(opened ?? now)[2]), itemsOf(isInner)]
+  const [wasMarks, isMarks] = [marksOf(was), marksOf(is)]
+  const wasOf = pairs(keyed(own), keyed(was), kindOf)
+  const read = new Set(wasOf.values())
+  const seen = objects(was).every((item) => read.has(item))
+  const stray = new Set(strayParts(own))
+  const held = pairs([...stray], strayParts(is), kindOf)
+  const full = new Set(own.flatMap((item) => (item.key || item.mark ? item.path : [])))
+  // a bookmark keeps the original's ids: its other end may be in another paragraph
+  const bookmark = (item: Item) => /^w:bookmark\w+:(.*)/.exec(item.mark ?? '')?.[1]
+  const names = new Set(own.map(bookmark))
+  const ownXml = new Map(own.map((item) => [item.mark, item.xml]))
+  const rest = is.flatMap((item) => {
+    if (bookmark(item) === undefined || !names.has(bookmark(item))) return [item]
+    return ownXml.has(item.mark) ? [{ ...item, xml: ownXml.get(item.mark)! }] : []
+  })
+  const extra = own.flatMap((item): Item[] => {
+    const { key, mark, path } = item
+    if (!key && !mark) {
+      const empty = path.findIndex((frame) => frame.name === 'w:sdt' && !full.has(frame))
+      const lost = empty >= 0 && !isInner.includes(path[empty]!.open)
+      return lost ? [{ ...item, path: path.slice(empty) }] : []
+    }
+    const stays = mark
+      ? !isMarks.has(mark) &&
+        (mark.startsWith('w:comment')
+          ? !carried.has(mark.replace(/.*:/, ''))
+          : opened !== undefined && !wasMarks.has(mark))
+      : stray.has(item)
+        ? !held.has(item)
+        : seen && !wasOf.has(item) && !/^(?:char|code|w:fldChar)/.test(key)
+    return stays
+      ? [{ ...item, path: path.filter((f) => f.name === 'w:r' || TEXT.test(f.name)) }]
+      : []
+  })
+  const first = ({ key, mark = '' }: Item) =>
+    /^w:\w+Start:/.test(mark) || /^(?:code|w:fldCharseparate)/.test(key)
+  const [starts, ends] = [extra.filter(first), extra.filter((item) => !first(item))]
+  return `${open}${pPr}${written(starts) ?? ''}${written(rest) ?? isInner}${written(ends) ?? ''}</w:p>`
+}
+
+/** paragraphs as one, with the properties of the one at `at` */
+export function joinedParagraph(paragraphs: readonly string[], at: number): string {
+  if (paragraphs.length === 1) return paragraphs[0]!
+  const [open, pPr] = partsOf(paragraphs[at]!)
+  return `${open}${pPr}${paragraphs.map((xml) => partsOf(xml)[2]).join('')}</w:p>`
 }
 
 /**
@@ -204,6 +326,7 @@ export function mergeParagraph(
   now: string,
   carried: ReadonlySet<string> = new Set(),
 ): string | null {
+  if (opened === now) return original
   const [pTag, pPr, inner] = partsOf(original)
   const [, wasPPr, wasInner] = partsOf(opened)
   const [, isPPr, isInner] = partsOf(now)
@@ -217,16 +340,8 @@ export function mergeParagraph(
       if (!kept(item)) item.key = item.mark
 
   // each piece of the original by the one the writer made of it, and that by what it is now
-  const wasOf = pairs(keyed(own), keyed(was), kindOf)
-  const read = new Set(wasOf.values())
-  if (
-    written(own) !== inner ||
-    objects(was).some((item) => !read.has(item)) ||
-    own.some(
-      (item) => (item.key.startsWith('char') && !wasOf.has(item)) || item.xml.startsWith('<w:pPr'),
-    )
-  )
-    return null
+  const wasOf = reading(inner, own, was)
+  if (!wasOf || written(is) !== isInner) return null
   const readFrames = new Set([...wasOf.keys()].flatMap((item) => item.path))
   for (const item of own)
     if (item.key === CODE_SPACE && !wasOf.has(item) && readFrames.has(item.path.at(-1)!))
@@ -296,8 +411,9 @@ export function mergeParagraph(
     out.push(...made.splice(0, withLast))
     between.forEach((item, i) => {
       if (i === first) out.push(...made.splice(0))
-      // in deleted text only the ends of ranges and the parts of a field stay
-      const inside = i > first && i < end && !item.mark && !/^(?:w:fldChar|code)/.test(item.key)
+      // in deleted text only the ends of ranges, the parts of a field and a picture nobody saw stay
+      const stays = item.mark || UNSEEN.test(item.key)
+      const inside = i > first && i < end && !stays
       const cut = item.mark && wasMarks.has(item.mark) && !isMarks.has(item.mark) && !kept(item)
       ;(gone[i] || inside || cut ? lost : out).push(item)
     })
@@ -327,19 +443,10 @@ export function mergeParagraph(
   )
   for (const { xml, key, path } of lost)
     if (!xml && key === 'w:fldCharbegin') dead.add(path.at(-1)!)
-  // a space that has come to the edge of its w:t shows only so
-  const shown = keyed(out)
-  const spaced = new Set<Frame>()
-  shown.forEach(({ key, path }, i) => {
-    const top = path.at(-1)
-    if (key !== 'char ' || !top || top.open.includes('xml:space=')) return
-    if ([shown[i - 1], shown[i + 1]].some((item) => item?.path.at(-1) !== top)) spaced.add(top)
-  })
-  for (const frame of spaced) frame.open = frame.open.replace(/>$/, ' xml:space="preserve">')
   const result = written(
-    out.flatMap((item) => {
+    spaceKept(out, /^char $/).flatMap((item) => {
       if (item.key || item.mark) return [{ ...item, path: item.path.filter((f) => !dead.has(f)) }]
-      return item.path.some((frame) => dead.has(frame) || spaced.has(frame)) ? [] : [item]
+      return item.path.some((frame) => dead.has(frame)) ? [] : [item]
     }),
   )
   if (result === null) return null

@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/docs-source-roundtrip.md, An edited paragraph: text typed beside a field stays on its
+// side of the field, in a caption (shown by its fields, its text comes back as a plain string)
+// and in a letter with merge fields (an ordinary paragraph).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { Editor } from '@tiptap/core'
+import { describe, expect, it } from 'vitest'
+import { after, editAndSave, run, saved } from './helpers/checked-save'
+
+const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+const field = (code: string, result: string) =>
+  `${mark('begin')}<w:r><w:instrText xml:space="preserve"> ${code} </w:instrText></w:r>${mark('separate')}${result}${mark('end')}`
+const styled = (text: string) =>
+  `<w:r><w:rPr><w:b/><w:noProof/></w:rPr><w:t xml:space="preserve">${text}</w:t></w:r>`
+
+const save = async (inner: string, act: (editor: Editor) => void) => {
+  const outcome = await editAndSave(`<w:p w:rsidR="00AA0001">${inner}</w:p>`, act)
+  const xml = saved(outcome).xml.replace(/ w14:paraId="[^"]*"/g, '')
+  return /<w:p w:rsidR="00AA0001">(.*?)<\/w:p>/s.exec(xml)![1]
+}
+
+/** the block's text as `change` makes it, typed in the page and committed as before a save */
+const typeIn = (editor: Editor, text: string, change: (text: string) => string) => {
+  const target = [
+    ...editor.view.dom.querySelectorAll<HTMLElement>('.doc-field-text, .doc-toc-title'),
+  ].find((el) => el.textContent!.includes(text))!
+  target.textContent = change(target.textContent!)
+  target.dispatchEvent(new Event('input', { bubbles: true }))
+  window.dispatchEvent(new Event('ai-docs-commit-tables'))
+}
+
+describe('text typed in a paragraph shown by its fields', () => {
+  const typed = (inner: string, text: string, change: (text: string) => string) =>
+    save(inner, (editor) => typeIn(editor, text, change))
+  const table = `${run('Table ')}${field('SEQ Table', styled('2'))}${run('. Headcount')}`
+
+  it('before the field, beside it on either side, and a letter deleted next to it', async () => {
+    expect(await typed(table, 'Headcount', (s) => `My ${s}`)).toBe(
+      table.replace('Table <', 'My Table <'),
+    )
+    expect(await typed(table, 'Headcount', (s) => s.replace('2', 'A2'))).toBe(
+      table.replace('Table <', 'Table A<'),
+    )
+    expect(await typed(table, 'Headcount', (s) => s.replace('. H', 'b. H'))).toBe(
+      table.replace('. Headcount', 'b. Headcount'),
+    )
+    expect(await typed(table, 'Headcount', (s) => s.replace('. H', ' H'))).toBe(
+      table.replace('. Headcount', ' Headcount'),
+    )
+    expect(await typed(table, 'Headcount', (s) => s.replace('Table ', 'Table'))).toBe(
+      table.replace('Table <', 'Table<'),
+    )
+  })
+
+  it('between two fields and round a field that stands alone', async () => {
+    const [chapter, number] = [field('STYLEREF 1 \\s', styled('2')), field('SEQ T \\s 1', run('3'))]
+    expect(await typed(chapter + number, '23', () => '2.3')).toBe(
+      `${chapter}<w:r><w:t>.</w:t></w:r>${number}`,
+    )
+    const round = (lone: string) =>
+      `<w:r><w:t xml:space="preserve">Fig. </w:t></w:r>${lone}<w:r><w:t xml:space="preserve"> b</w:t></w:r>`
+    expect(await typed(number, '3', () => 'Fig. 3 b')).toBe(round(number))
+    const simple = `<w:fldSimple w:instr=" SEQ T ">${run('4')}</w:fldSimple>`
+    expect(await typed(simple, '4', () => 'Fig. 4 b')).toBe(round(simple))
+  })
+
+  it('in a letter with merge fields and a number', async () => {
+    const letter = `${run('Order ')}${field('SEQ Order', run('7'))}${run(' of ')}${field('MERGEFIELD OrderDate', styled('«OrderDate»'))}${run(' goes to ')}${field('MERGEFIELD City', styled('«City»'))}${run('.')}`
+    expect(await typed(letter, 'Order', (s) => `Your ${s}`)).toBe(
+      letter.replace('>Order <', '>Your Order <'),
+    )
+    expect(await typed(letter, 'Order', (s) => s.replace('goes to', 'is sent to'))).toBe(
+      letter.replace('goes to', 'is sent to'),
+    )
+    expect(await typed(letter, 'Order', (s) => s.replace('».', '» now.'))).toBe(
+      letter.replace('>.<', '> now.<'),
+    )
+  })
+
+  it('in the result of a field stays in it, with its look', async () => {
+    expect(await typed(table, 'Headcount', (s) => s.replace('2', '17'))).toBe(
+      table.replace('>2<', '>17<'),
+    )
+  })
+
+  it('a deleted text is gone, and the field stays when its result went too', async () => {
+    expect(await typed(table, 'Headcount', () => 'Head')).toBe(
+      `${field('SEQ Table', '')}${run('Head')}`,
+    )
+  })
+
+  it('in a line of a table of figures keeps the link and its page number field', async () => {
+    const line = `<w:pPr><w:pStyle w:val="TOC1"/></w:pPr><w:hyperlink w:anchor="_Toc1">${styled('Table 2. ')}${run('Heads')}<w:r><w:tab/></w:r>${field('PAGEREF _Toc1 \\h', run('12'))}</w:hyperlink>`
+    expect(await typed(line, 'Heads', (s) => `My ${s}`)).toBe(line.replace('Table', 'My Table'))
+    expect(await typed(line, 'Heads', (s) => `${s}!`)).toBe(line.replace('Heads', 'Heads!'))
+  })
+
+  it('leaves what stands unseen beside it', async () => {
+    const own = `<w:proofErr w:type="spellStart"/>${run('Tabel ')}<w:proofErr w:type="spellEnd"/><w:bookmarkStart w:id="4" w:name="t"/>${field('SEQ Table', run('1'))}<w:bookmarkEnd w:id="4"/><w:r w:rsidR="00AA0002"><w:t xml:space="preserve"> non</w:t><w:noBreakHyphen/><w:t>stop</w:t></w:r>`
+    expect(await typed(own, 'Tabel', (s) => s.replace('stop', 'stops'))).toBe(
+      own.replace('stop<', 'stops<'),
+    )
+  })
+
+  it('in a caption of a real file', async () => {
+    const bytes = new Uint8Array(
+      readFileSync(join(__dirname, '../../../fixtures/docs/28-fields-captions.docx')),
+    )
+    let before = ''
+    const outcome = await editAndSave(bytes, (editor, parsed) => {
+      before = parsed.internal.documentXml
+      typeIn(editor, 'Headcount by site', (s) => `My ${s}`)
+    })
+    const body = (xml: string) =>
+      xml
+        .slice(xml.indexOf('<w:body'))
+        .replace(/ w14:paraId="[^"]*"/g, '')
+        .replace(/<w:sectPr(?![^]*<w:sectPr)[^]*/, '')
+    const at = before.lastIndexOf('>Table ', before.lastIndexOf('Headcount by site'))
+    expect(at).toBeGreaterThan(0)
+    expect(body(saved(outcome).xml)).toBe(body(`${before.slice(0, at)}>My ${before.slice(at + 1)}`))
+  })
+})
+
+describe('text typed in a letter with merge fields', () => {
+  const date = field('MERGEFIELD OrderDate', styled('«OrderDate»'))
+  const city = field('MERGEFIELD City', run('«City»'))
+  const letter = `${run('Order of ')}${date}${run(' goes to ')}${city}${run('.')}`
+  const typed = (inner: string, text: string, at: string, offset: number, cut = 0) =>
+    save(inner, (editor) => {
+      const pos = after(editor, at, offset)
+      editor.view.dispatch(editor.state.tr.insertText(text, pos, pos + cut))
+    })
+
+  it('before the first, between two, after the last, and a letter deleted next to one', async () => {
+    expect(await typed(letter, 'Your ', 'Order of', 0)).toBe(
+      letter.replace('Order of', 'Your Order of'),
+    )
+    expect(await typed(letter, 'on', ' goes to ', 8)).toBe(letter.replace('goes to', 'goes toon'))
+    expect(await typed(letter, ' now', '.', 1)).toBe(letter.replace('>.<', '>. now<'))
+    expect(await typed(letter, ' now', '.', 0)).toBe(letter.replace('>.<', '> now.<'))
+    expect(await typed(letter, '', ' goes to ', 0, 1)).toBe(letter.replace('> goes', '>goes'))
+    expect(await typed(letter, '', ' goes to ', 8, 1)).toBe(letter.replace('to <', 'to<'))
+  })
+
+  it('beside a page number in a link', async () => {
+    const link = `<w:hyperlink w:anchor="_Toc1">${run('See page ')}${field('PAGEREF _Toc1 \\h', styled('12'))}</w:hyperlink>`
+    expect(await typed(link, 'the ', 'See ', 4)).toBe(link.replace('See page', 'See the page'))
+  })
+})

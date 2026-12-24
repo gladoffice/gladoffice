@@ -417,7 +417,7 @@ export function textboxParasPatch(node: PmNode, original: Block): TextboxParasPa
           return null
         }
         // align is always explicit so a removed alignment also clears w:jc
-        return { runs: mergeRuns(p.runs), align: p.align ?? null }
+        return { runs: mergeRuns(p.runs), opened: origParas[j]?.runs, align: p.align ?? null }
       })
     } else if (origBox.shapeId) {
       inject.push({
@@ -524,7 +524,8 @@ export function fieldTextPatch(node: PmNode, original: Block): FieldTextPatch | 
   if (current.kind === 'tocLine' && (current.right ?? '') !== (initial.right ?? '')) {
     patch.right = current.right ?? ''
   }
-  return Object.keys(patch).length > 0 ? patch : null
+  if (!Object.keys(patch).length) return null
+  return { ...patch, opened: { left: initial.left ?? '', right: initial.right ?? '' } }
 }
 
 /** the file's paragraph with its equations replaced by the edited ones; null when unedited */
