@@ -35,6 +35,28 @@ describe('document Info', () => {
     }
   })
 
+  it('a strict package reads and takes the company too', async () => {
+    const source = parts(hiddenDocx())
+    const strict = (name: string) =>
+      strToU8(
+        strFromU8(source[name]!)
+          .replaceAll(
+            'http://schemas.openxmlformats.org/officeDocument/2006/',
+            'http://purl.oclc.org/ooxml/officeDocument/',
+          )
+          .replace('/extended-properties', '/extendedProperties'),
+      )
+    for (const name of ['_rels/.rels', 'docProps/app.xml']) source[name] = strict(name)
+    const bytes = zipSync(source)
+    expect(readDocInfo(bytes)).toEqual(HELD)
+    const out = await writeDocInfo(bytes, 'docx', { ...HELD, company: 'NewCo' })
+    expect(readDocInfo(out).company).toBe('NewCo')
+    expect(text(out, 'docProps/app.xml')!.match(/<(\w+:)?Company/g)).toHaveLength(1)
+    const none = await writeDocInfo(bytes, 'docx', { ...HELD, company: '' })
+    const again = await writeDocInfo(none, 'docx', { ...HELD, company: 'NewCo' })
+    expect(text(again, 'docProps/app.xml')).toContain('<Company>NewCo</Company>')
+  })
+
   it('a package without properties reads as empty', () => {
     expect(readDocInfo(cleanDocx())).toEqual({})
     expect(readDocInfo(new Uint8Array([1, 2, 3]))).toEqual({})
@@ -71,7 +93,9 @@ describe('document Info', () => {
     const changed = Object.keys(after).filter(
       (name) => strFromU8(after[name]!) !== strFromU8(before[name]!),
     )
-    expect(changed).toEqual(['docProps/core.xml'])
+    // Word's title list repeats the old title, so app.xml's lists of the content go
+    expect(changed).toEqual(['docProps/core.xml', 'docProps/app.xml'])
+    expect(text(out, 'docProps/app.xml')).not.toContain('TitlesOfParts')
     // the fields Info does not hold stay
     expect(text(out, 'docProps/core.xml')).toContain(
       '<cp:lastModifiedBy>John Roe</cp:lastModifiedBy>',

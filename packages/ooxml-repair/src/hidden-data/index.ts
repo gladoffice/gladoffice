@@ -11,7 +11,13 @@ import {
   type Handler,
 } from './common'
 import { Pkg, short } from './pkg'
-import { hiddenRowsColumns, hiddenSheets, sheetComments, sheetExternalLinks } from './sheet'
+import {
+  hiddenRowsColumns,
+  hiddenSheets,
+  sheetComments,
+  sheetExternalLinks,
+  sheetPersonalInfo,
+} from './sheet'
 import { hiddenSlides, notes, slideCommentsHandler } from './slides'
 import { HIDDEN_DATA_CATEGORIES, type HiddenCategory, type HiddenFinding, type Kind } from './types'
 import { hiddenText, personalInfo, wordComments, wordRevisions } from './word'
@@ -48,6 +54,7 @@ const HANDLERS: Record<Kind, Partial<Record<HiddenCategory, Handler>>> = {
   },
   xlsx: {
     ...SHARED,
+    'personal-info': sheetPersonalInfo,
     comments: sheetComments,
     'hidden-sheets': hiddenSheets,
     'hidden-rows-columns': hiddenRowsColumns,
