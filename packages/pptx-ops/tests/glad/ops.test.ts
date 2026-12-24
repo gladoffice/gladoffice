@@ -2,6 +2,7 @@
 import {
   addChart,
   addElement,
+  addTable,
   createBlankPptx,
   groupElements,
   elementDurableId,
@@ -102,6 +103,33 @@ describe('our additions to the ops', () => {
     }
     expect(edit({ fontSize: 20, color: '#112233' })).toBe(1)
     expect(edit({ title: 'T' })).toBe(1)
+  })
+
+  it('setElementAltText and setTableCellTextDirection reach the saved file, and are refused with nothing to do', async () => {
+    addElement(opened.deck.slides[0]!, { kind: 'rect', offset })
+    addTable(opened, 0, { rows: 1, cols: 2, offset })
+    const [box, table] = opened.deck.slides[0]!.elements.map((e) => ({
+      slide: 0,
+      el: elementDurableId(e)!,
+    }))
+    const alt = { op: 'setElementAltText', target: box!, text: ' A <plan> ' }
+    const turn = {
+      op: 'setTableCellTextDirection',
+      target: table!,
+      cells: [{ row: 0, col: 1 }],
+      vert: 'vert270',
+    }
+    expect(run(alt, turn).failures ?? []).toEqual([])
+    const saved = await openPptx(await savePptx(opened))
+    const xml = saved.archive.readText(saved.deck.slides[0]!.path)!
+    expect(xml).toContain('descr="A &lt;plan&gt;"')
+    expect(xml.match(/<a:tcPr\b[^>]*>/g)!.map((tag) => tag.includes('vert="vert270"'))).toEqual([
+      false,
+      true,
+    ])
+    expect(run(alt).failures![0]!.error).toMatch(/already has that text/)
+    expect(run({ ...turn, vert: 'up' }).failures![0]!.error).toMatch(/needs "vert"/)
+    expect(run({ ...turn, cells: [{ row: 5, col: 0 }] }).applied).toBe(false)
   })
 
   it('says that a waterfall and its like take no chart text', () => {
