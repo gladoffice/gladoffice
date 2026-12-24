@@ -13,7 +13,7 @@ import { type RecalcResult, withOpenWorkbook } from './xlsx'
 import { arrayFormulaCells, recalcBands } from './xlsx-formulas'
 import { editedCells } from './xlsx-gateway-ops'
 
-export interface BatchState {
+interface BatchState {
   before: WorkbookSnapshot
   current: WorkbookSnapshot
   /** an earlier op moved rows, columns or sheets, so the file's addresses are not the batch's */
