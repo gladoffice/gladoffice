@@ -132,7 +132,7 @@ export async function redactExactTexts(
       }
       if (start !== page.text.lastIndexOf(find))
         refuse(
-          `${quoted} is found more than once on page ${pageNumber}: give more of the text around it`,
+          `${quoted} is found more than once on page ${pageNumber}: give more of the text around it, or redact its area (pdf_redact_area)`,
         );
       if (!page.boundaries.has(start) || !page.boundaries.has(end))
         refuse(`${quoted} starts or ends inside a character on page ${pageNumber}`);

@@ -558,7 +558,7 @@ PowerPoint and website are the app's own exports run in a local Chrome, Chromium
 (`convert`). `render` rasterizes PDF pages with PDFium, and draws PowerPoint slides and
 GladOffice design pages with the editor's own renderer in a local Chrome, Chromium or Edge
 (with the machine's fonts). A route that needs the browser and finds none answers
-`unavailable` with `detail.needs: "browser"` (`CHROME_PATH` picks one).
+`unavailable` with `detail.needs: "browser"` (`CHROME_PATH` picks one; a path that is not there is named on stderr).
 
 ### Word and Excel to PDF
 

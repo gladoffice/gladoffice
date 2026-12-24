@@ -29,6 +29,7 @@ const CLI_COMMENT_AUTHOR = 'AI Assistant'
 export function commentsAccess(
   doc: OpenDocument,
   reply: { author?: string } = {},
+  author = CLI_COMMENT_AUTHOR,
 ): AiCommentsAccess {
   const { side } = doc
   return {
@@ -38,7 +39,7 @@ export function commentsAccess(
       if (!doc.mods.comments.addCommentToRange(doc.editor, range.from, range.to, id)) return null
       side.comments.push({
         id,
-        author: meta.author ?? CLI_COMMENT_AUTHOR,
+        author: meta.author ?? author,
         ...(meta.initials ? { initials: meta.initials } : {}),
         date: wordNow(),
         text,
@@ -60,8 +61,13 @@ export function commentsAccess(
     reply: (parentId, text) => {
       const id = doc.mods.comments.nextCommentId(side.comments)
       if (!doc.mods.comments.addReplyToCommentRange(doc.editor, parentId, id)) return false
-      const author = reply.author ?? CLI_COMMENT_AUTHOR
-      side.comments.push({ id, author, date: wordNow(), text, parentId })
+      side.comments.push({
+        id,
+        author: reply.author ?? author,
+        date: wordNow(),
+        text,
+        parentId,
+      })
       side.commentsDirty = true
       return true
     },

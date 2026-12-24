@@ -208,6 +208,7 @@ async function apply(
         mode: 'best-effort',
         baseDir: source === 'stdin' ? undefined : dirname(source),
         ...(trackAuthor ? { trackAuthor } : {}),
+        author: flagString(args, 'author')?.trim() || undefined,
       })
     } catch (err) {
       throw err instanceof CliError ? failedBatch(err, ops.length) : err

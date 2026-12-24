@@ -525,6 +525,14 @@ export async function runWorkbookDsl(
           OP_REJECTED,
         )
       }
+      if (op.op === 'findReplace' && !plan.cellChanges.length && !plan.structuralChanges.length)
+        rejected(
+          index,
+          op.op,
+          new Error(
+            `nothing to replace: no text in ${String(op.range)} holds "${String(op.find)}", or it already reads "${String(op.replace)}" (formulas and numbers are not searched)`,
+          ),
+        )
       try {
         adapter.apply(plan)
       } catch (err) {

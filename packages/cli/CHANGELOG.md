@@ -319,6 +319,10 @@
 
 ### Changed
 
+- A write-protected file (mode 444) is refused with `not_writable` and named; it was replaced.
+- `sheet apply` (MCP `sheet_apply`) refuses a `findReplace` that finds nothing, as `docs apply` and `slides apply` do; it counted as applied.
+- `docs apply --author` (MCP `docs_apply`'s `author`) signs comments and replies too, where the op names no author.
+- `clean` says that a formula which read a removed hidden sheet gives `#REF!`; a rejected `pdf apply` op shows an example in its `usage`; a `CHROME_PATH` that does not exist is named on stderr, once; a missing comment id names `docs read --comments` (MCP `docs_read` with comments).
 - `convert` of a design, a deck or a `.docx` to PDF warns with `text_in_picture` and names the words that show on a page and that search and copy do not find, such as those of a chart; `text_layer: true` alone read as if all text could be found.
 - `convert` of an `.svg` to PDF names the characters it leaves out (`pdf_export`), and says that some are missing only when some are.
 - `convert --region US` (MCP `convert`'s `region`) reads a CSV as the United States write it: `12/31/2026` is a date and `"1,234.56"` a number. Without a region they stay text, as before.

@@ -680,7 +680,7 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
 alt?}` (`wrap` in insertPicture's names, `inline` when it is in line with the text).
 - **Guide.** `guide docs` and the `docs_apply` description name the `id` target and say
   to prefer it to an index across reads. `guide docs` also says how to make tracked
-  changes (`--track --author`, MCP `track` and `author`) and that headings are numbered
+  changes (`--track --author`, MCP `track` and `author`; `author` also signs comments and replies whose op names none) and that headings are numbered
   with `defineList headings`; `guide docs track-changes` covers making, accepting and
   rejecting tracked changes and comments, and `guide search "track changes"` finds it first.
 

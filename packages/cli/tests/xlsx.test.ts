@@ -767,6 +767,19 @@ describe('sheet guard rails', () => {
     ])
   })
 
+  it('a replace that finds nothing is refused, as in documents and slides', async () => {
+    const dir = tempDir()
+    const xlsx = await book(dir, [['name'], ['c']])
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'findReplace', range: 'A1:A2', find: 'zebra', replace: 'x' }]),
+    )
+    const r = await run(['sheet', 'apply', xlsx, '--ops', ops, '--json'])
+    expect(r.code).not.toBe(0)
+    expect(r.stdout).toContain('no text in A1:A2 holds')
+  })
+
   it('sortRange moves row-local formulas with their rows and refuses cross-row ones', async () => {
     const dir = tempDir()
     const xlsx = await book(dir, [

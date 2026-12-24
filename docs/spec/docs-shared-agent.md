@@ -678,7 +678,9 @@ Acceptance:
   status stays `ok` and the file is written. `batchCounts` takes the no-op count for any
   `*_apply` with that notion; `sheet apply` already words its no-ops (`clearFilter` on
   a sheet without a filter) as `op_warning`s with their index, and `slides apply`
-  rejects them (`applyHeaderFooter`: nothing changed).
+  rejects them (`applyHeaderFooter`: nothing changed). A `findReplace` that finds nothing is
+  rejected in all three (`a replace that finds nothing is refused, as in documents and
+slides`, `packages/cli/tests/xlsx.test.ts`).
 - **Track Changes switched on.** `docs apply` without `--track` on a document whose settings
   switch Track Changes on (`w:trackRevisions`) makes the edits untracked, as asked, and
   gives the warning `track_changes_on`, with `--dry-run` too. Comment ops, accepting or
