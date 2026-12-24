@@ -11,12 +11,13 @@ import type {
   OfficeFile,
   SaveFormat,
 } from '@gladoffice/platform'
-import { AudioDoc, keepSourceMedia, mp3Kbps } from '@gladoffice/audio-core'
+import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EncodingId, HowWritten } from '@gladoffice/audio-core/sound-write'
 import type { RecoverySource } from '@gladoffice/audio-core/recovery-source'
 import AudioEditor from './AudioEditor.svelte'
+import { duckingFields } from './Track.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
@@ -192,6 +193,9 @@ export async function mountEditor(
     info = opened.info
     warnings = opened.warnings
     bits = info.bits
+    // the settings of a track that ducks stand with it when the editor shows; a failed load
+    // is said by the track (Track.svelte)
+    if (doc.tracks.some((track) => track.ducking)) await duckingFields.load().catch(() => {})
   } else if (original) {
     const file = original
     // the decoder and the tag reader load together, out of the first open (loadTagParts;
@@ -521,7 +525,7 @@ export async function mountEditor(
   /** the bitrate chosen last in each lossy format: the next Save As preselects it */
   const bitrates: Partial<Record<FormatId, number>> = {}
   // a restored MP3's own rate, or the next one offered
-  const ownKbps = restored && mp3Kbps(restored.head)
+  const ownKbps = restored && tags().mp3Kbps(restored.head)
   if (ownKbps) bitrates.mp3 = BITRATES.mp3!.choices.find((kbps) => kbps >= ownKbps) ?? 320
   const bitrateOf = (id: FormatId) => bitrates[id] ?? BITRATES[id]?.start
   /** a batch's or an agent's chosen rate when the format offers it (conversions.md 10.3) */
@@ -657,7 +661,10 @@ export async function mountEditor(
         intoOwn || (!chosen && !options?.background && onDisk && !converted && !!original)
       // an MP3 encoded back into itself keeps its own bitrate (docs/spec/audio.md, Bitrate)
       const kbps =
-        (inPlace && writing === 'mp3' && original && mp3Kbps(restored?.head ?? original.bytes)) ||
+        (inPlace &&
+          writing === 'mp3' &&
+          original &&
+          tags().mp3Kbps(restored?.head ?? original.bytes)) ||
         kbpsFor(writing, options?.settings?.bitrate)
       // a recovery copy is written quietly, with no status, and stops for a newer one or a
       // save (stopRecoveryCopy), so a long sound's encodes never pile up

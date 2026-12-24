@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Beta effects of the Effects menu, applied through their dialogs and checked by the
 // sound they leave (docs/spec/audio.md, More effects).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import {
   RATE,
@@ -95,12 +95,13 @@ describe('audio Effects menu, more effects', () => {
     click('dialog.effect.cancel')
     click('toolbar.addTrack')
     controls('track.ducking')[0]!.click()
-    flushSync()
-    expect(units(ui.host, 'track.duckingSettings.')).toEqual([
-      ['Amount (dB)', undefined],
-      ['Attack', 's'],
-      ['Release', 's'],
-    ])
+    await vi.waitFor(() =>
+      expect(units(ui.host, 'track.duckingSettings.')).toEqual([
+        ['Amount (dB)', undefined],
+        ['Attack', 's'],
+        ['Release', 's'],
+      ]),
+    )
   })
 
   it('Compressor and Limiter apply from the Effects menu as one undo step', async () => {
