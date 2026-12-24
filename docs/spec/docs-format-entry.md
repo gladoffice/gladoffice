@@ -103,10 +103,11 @@ pixel-faithful page reproduction. Unsupported content must never disappear silen
 
 The page's title, language and direction, its anchors (`id`, `<a name>`) and its pictures'
 `width` and `height` have no place in Markdown. They are kept beside the document and put back
-on save: an anchor on the paragraph that still has its text (the next paragraph, for the anchor
-of a section or one between paragraphs), a size on the picture with the same address. An anchor
-whose paragraph was changed or deleted is named in the save's notes (`html-anchor-removed`),
-never put on another paragraph. Subscripts, superscripts and the terms of a definition list
+on save. The blocks of the page as opened and as saved are aligned in order: equal words pair,
+and between two pairs the blocks left over pair one to one when they are as many. An anchor goes
+to the partner of its block (the next block, for the anchor of a section or one between
+paragraphs), a size to a partner with the same address. An anchor whose block has no partner is
+named in the save's notes (`html-anchor-removed`), never moved elsewhere. Subscripts, superscripts and the terms of a definition list
 become plain text; the notes name them as the page opens.
 
 Capturing bytes does not acknowledge saving. Matching exact-byte receipts adopt a
@@ -142,11 +143,15 @@ remain with its package.
 **OpenDocument text.** Word has no hidden sections or paragraphs, and LibreOffice writes theirs
 to `.docx` as text to read. The converter package therefore turns the text of a section that is
 hidden (`text:display="none"`, or a condition that held when the file was saved) and of a hidden
-paragraph into hidden text before it converts an `.odt`, for every caller: Docs does not show
-it, and a save writes hidden text back. The section itself goes, and with it the hiding of what
-is not text in it (a picture, a frame), so the section is named.
+paragraph into hidden text before it converts an `.odt`, in the body as in headers and footers,
+for every caller: Docs does not show it, and a save writes hidden text back. What the author hid
+never shows: a picture, shape, box, comment or tracked deletion there cannot be hidden in Word,
+so it is left out of the converted copy and named (`odt-hidden-object-left-out`); the first Save
+is a Save As, so the opened file keeps it. The section itself goes and is named. If the file
+cannot be checked, the notes say that hidden text may show (`odt-hidden-text-may-show`).
 
-What else the way through Word loses is named too, by its own name or text, in the format notes
+What else the way through Word loses is named too, by its own name or, without one, by its
+kind (never by its words, which may be hidden ones), in the format notes
 the editor shows as the file opens: section conditions, variables, conditional text,
 placeholders, reference marks, scripts, the source of a bibliography entry, table formulas and
 linked frames (`ConvertResult.notes`, codes `odt-*`). A file with such a loss is not saved over
@@ -171,6 +176,8 @@ Acceptance criteria:
 - `Docs text sessions refuse unrepresentable edits without replacement bytes`
 - `Docs HTML sessions preserve clean bytes and report semantic conversion limits`
 - `Docs HTML sessions keep the title, language, anchors and picture sizes of an edited page`
+- `Docs HTML anchors stay with their block when blocks before them go or its words change`
+- `Docs HTML anchors of a list item, a wrapper and a picture stay on their own`
 - `Docs browser entry preserves source-format identity through save and copies`
 - `Docs legacy converter consumer refuses unavailable, invalid and aborted output`
 - `Docs legacy converter consumer retains diagnostics and guards source identity`
@@ -190,6 +197,10 @@ Acceptance criteria:
 - `Docs browser entry reports conversion progress to the saving shell`
 - `Docs browser entry reports an unavailable converter when opening odt, rtf and doc`
 - `the text of a hidden section and of a hidden paragraph stays hidden`
+- `a hidden section and paragraph of a header stay hidden and are named`
+- `a hidden paragraph in a frame or a note hides only itself`
+- `what cannot be hidden is left out and named, never shown`
+- `lists the visible words of a heading, and none whose words are all hidden`
 - `what a conversion cannot carry is named`
 - `a first Save whose own type goes through the converter says so before it asks where`
 - `an .odt with a hidden section keeps its text hidden through an edit and a save` (E2E)

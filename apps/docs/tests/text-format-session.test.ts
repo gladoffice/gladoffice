@@ -129,7 +129,9 @@ it('Docs HTML sessions keep the title, language, anchors and picture sizes of an
     ]),
   )
   paragraphWith(view.document, 'Body').content![0].text = 'Edited body'
-  paragraphWith(view.document, 'Former').content![0].text = 'Another heading'
+  view.document.content = view.document.content!.filter(
+    (block) => block !== paragraphWith(view.document, 'Former'),
+  )
   const capture = await view.session.serialize()
   expect(capture.ok).toBe(true)
   if (!capture.ok) return
@@ -160,6 +162,59 @@ it('Docs HTML sessions keep the title, language, anchors and picture sizes of an
   const second = await again.session.serialize()
   const ids = (text: string) => [...text.matchAll(/ id="(\w+)"/g)].map((match) => match[1])
   expect(second.ok && ids(decodeText(second.file.bytes)!.text)).toEqual(ids(html))
+})
+
+/** The anchors of an edited page: the id with the words of the element it is on. */
+async function anchors(html: string, edit: (blocks: JSONContent[]) => void) {
+  const view = harness('html')
+  expect(await view.session.open(source(html, 'html'))).toMatchObject({ ok: true })
+  edit(view.document.content!)
+  const capture = await view.session.serialize()
+  if (!capture.ok) throw new Error(capture.reason)
+  const page = new DOMParser().parseFromString(decodeText(capture.file.bytes)!.text, 'text/html')
+  const lost = capture.diagnostics.filter((item) => item.code === 'html-anchor-removed')
+  return {
+    page,
+    ids: [...page.querySelectorAll('[id]')].map((el) => `${el.id}: ${el.textContent}`),
+    lost: lost.map((item) => item.path),
+  }
+}
+const edited = (blocks: JSONContent[]) => {
+  blocks.at(-1)!.content![0].text += ' more'
+}
+
+it('Docs HTML anchors stay with their block when blocks before them go or its words change', async () => {
+  const html =
+    '<h2>Example</h2><p>1</p><h2 id="two">Example</h2><p>2</p><h2 id="three">Example</h2><p>end</p>'
+  const removed = await anchors(html, (blocks) => blocks.splice(0, 1))
+  expect(removed.ids).toEqual(['two: Example', 'three: Example'])
+  expect([...removed.page.body.children].map((el) => el.id)).toEqual(['', 'two', '', 'three', ''])
+  const renamed = await anchors('<h2 id="intro">Introduction</h2><p>end</p>', (blocks) => {
+    blocks[0]!.content![0].text = 'Introductions'
+  })
+  expect(renamed).toMatchObject({ ids: ['intro: Introductions'], lost: [] })
+  const gone = await anchors(
+    '<p>a</p><p id="b">b</p><p id="c">c</p><div id="end"></div>',
+    (blocks) => blocks.splice(1, 1),
+  )
+  expect(gone).toMatchObject({ ids: ['c: c'], lost: ['b', 'end'] })
+})
+
+it('Docs HTML anchors of a list item, a wrapper and a picture stay on their own', async () => {
+  const list = '<ul><li id="o">Outer<ul><li id="i">Inner</li></ul></li></ul><p>end</p>'
+  expect((await anchors(list, edited)).ids).toEqual(['o: Outer', 'i: Inner'])
+  // an anchor at the end of a paragraph is not the next one's
+  const tail = '<p>first<a name="tail"></a></p><p>end</p>'
+  expect((await anchors(tail, edited)).ids).toEqual(['tail: first'])
+  const twice = await anchors('<h2><a id="x" name="x"></a>Head</h2><p>end</p>', edited)
+  expect(twice.ids).toEqual(['x: Head'])
+  const { page } = await anchors(
+    '<p>t</p><div id="fig"><img id="pic" src="a.png" width="9"></div><p>end</p>',
+    edited,
+  )
+  const pic = page.querySelector('img')!
+  expect([pic.id, pic.getAttribute('width')]).toEqual(['fig', '9'])
+  expect(page.getElementById('pic')!.nextElementSibling).toBe(pic)
 })
 
 it('Docs text sessions reject paragraph formatting and page-break loss', async () => {
