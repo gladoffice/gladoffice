@@ -511,7 +511,7 @@ async function produce(
     return { bytes: await documentAsTemplate(readInput(input)), detail: {} }
   }
   if (from === 'docx' && to === 'html') {
-    const doc = await openDocument(readInput(input))
+    const doc = await openDocument(readInput(input), 'read')
     try {
       const exported = documentHtml(doc, ctx.warn, { images: true })
       const title = basename(input, extname(input))
@@ -540,7 +540,7 @@ async function produce(
     }
   }
   if (from === 'docx' && to === 'txt') {
-    const doc = await openDocument(readInput(input))
+    const doc = await openDocument(readInput(input), 'read')
     try {
       const { documentPlainText } = await import('@gladoffice/docs-core/plain-text')
       const { text, formatted, hidden } = documentPlainText(doc.editor.getJSON(), {
@@ -562,7 +562,7 @@ async function produce(
     }
   }
   if (to === 'md') {
-    const doc = await openDocument(readInput(input))
+    const doc = await openDocument(readInput(input), 'read')
     try {
       const exported = documentHtml(doc, ctx.warn)
       const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
