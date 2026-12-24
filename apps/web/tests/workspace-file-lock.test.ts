@@ -233,7 +233,7 @@ it('a read-only tab writes no recovery copy without an edit of its own', async (
     dirty: true,
   })
   // restored from its copy, which is its last one (save.ts, restoredFrom)
-  tab.copiedRev = tab.editRev
+  tab.copy = { file: tab.file!, rev: tab.editRev }
   const { context } = await mount(tab)
   await sync()
   expect(tab.openElsewhere).toBe(true)

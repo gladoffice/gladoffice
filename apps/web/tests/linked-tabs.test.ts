@@ -223,6 +223,20 @@ it('closing the host turns the linked tab into an ordinary unsaved tab', async (
   ).toHaveLength(1)
 })
 
+it('Save in a linked tab whose document is open in another window is refused and names it', async () => {
+  const save = vi.fn(async () => 'saved' as const)
+  const { host, tab, edit } = await linked(save)
+  edit([9, 9])
+  host.openElsewhere = true
+  expect(await workspace.saveTab(tab)).toBe(false)
+  // the document takes no edit, whose recovery copy would replace the other window's
+  expect(save).not.toHaveBeenCalled()
+  expect([host.dirty, tab.dirty, tab.phase]).toEqual([false, true, 'idle'])
+  expect(f.notify.mock.calls.map(noticeText)).toEqual([
+    'openElsewhereSaveBlocked {"name":"Report.docx"}',
+  ])
+})
+
 it('Save in a linked tab whose target is gone offers Save As', async () => {
   let answer: 'saved' | 'gone' = 'gone'
   const save = vi.fn(async () => answer)
@@ -234,6 +248,13 @@ it('Save in a linked tab whose target is gone offers Save As', async () => {
   expect(noticeText(call)).toContain('Report.docx')
   const action = call[2] as { label: () => string; run(): void }
   expect(action.label()).toBe('saveAs')
+  // the link stays until then: once the picture is back (undo in the host), Save works again
+  answer = 'saved'
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(tab.dirty).toBe(false)
+  answer = 'gone'
+  edit([4])
+  expect(await workspace.saveTab(tab)).toBe(false)
   action.run()
   await vi.waitFor(() =>
     expect(f.files.save).toHaveBeenCalledWith(
@@ -241,12 +262,7 @@ it('Save in a linked tab whose target is gone offers Save As', async () => {
       expect.objectContaining({ saveAs: true }),
     ),
   )
-  // the link stays: once the picture is back (undo in the host), Save works again
-  expect(tab.link).toBeDefined()
-  answer = 'saved'
-  edit([4])
-  expect(await workspace.saveTab(tab)).toBe(true)
-  expect(tab.dirty).toBe(false)
+  expect(tab.link).toBeUndefined()
 })
 
 it('closing a host with an unsaved linked tab asks first', async () => {

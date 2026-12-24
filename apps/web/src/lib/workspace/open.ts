@@ -19,6 +19,7 @@ import {
   isTemplate,
 } from '../../file-kind'
 import { contentDigest } from './editor'
+import { removeCopies } from './save'
 import { createTab, openFileWith, reopenTab, replaceTab } from './tabs'
 import { historyStep } from '../history-queue'
 import { settingsClosed, ui } from '../ui.svelte'
@@ -59,7 +60,7 @@ async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
 async function changedUnder(tab: Tab, file: OfficeFile): Promise<OfficeFile | undefined> {
   const own = tab.file
   if (own?.id !== file.id || tab.saveRunning || !(await platform.files.recall?.(file.id))) return
-  const bytes = await (tab.base ?? own.bytes)
+  const bytes = await tab.base?.bytes
   const same = (now: OfficeFile) => !!bytes && sameFileContent(now, { ...own, bytes })
   if (await same(file)) return
   // read again: a save may have ended since
@@ -128,7 +129,8 @@ export async function openFile(
     return
   }
   const existing = await findOpenTab(file)
-  if (existing && (!chosen || existing.kind === chosen)) {
+  // the tab that has the file, in whatever editor: its recovery copy is that tab's, never asked about
+  if (existing && (!chosen || existing.kind === chosen || existing.file?.id === file.id)) {
     // storage that refuses the look tells nothing: a Save still checks the file itself
     const changed = await changedUnder(existing, file).catch(() => undefined)
     if (changed && !existing.dirty) {
@@ -175,8 +177,7 @@ export async function openFile(
       // closed or replaced by a newer question: nothing opens, as edits in the file would
       // replace the copy, and opening the file asks again
       if (!discard) return
-      // the copy goes, unless another window has replaced it meanwhile
-      await platform.autosave.remove(file.id, recovery)
+      await removeCopies(undefined, [{ file: recovery!, rev: 0 }])
     }
     const tab = createTab(kind, file, undefined, show)
     if (chosen) tab.chosen = true
