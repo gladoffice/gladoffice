@@ -84,6 +84,8 @@ declare module '../types' {
     sdt?: InlineSdt
     /** a run that is only a positional tab (its text a tab): the w:ptab element, written back as it was */
     ptab?: string
+    /** what follows a note reference with a mark of its own (note-marks.ts) */
+    noteMark?: string
     /** a run made while writing (glad/run-markup.ts): it is this markup and nothing else */
     markup?: string
   }

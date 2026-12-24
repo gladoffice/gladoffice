@@ -50,7 +50,8 @@ export function normalizedRuns(runs: Run[]): unknown[] {
           r.xeTerm ?? null,
           r.refField ?? null,
           r.instrField ?? null,
-          r.zoteroFieldPart ?? null,
+          // the editor numbers a field of one run that the reader left without a part
+          r.zoteroFieldPart === 'single' ? null : (r.zoteroFieldPart ?? null),
           r.fldCodeXml ?? null,
           r.fldBeginXml ?? null,
           r.fldDirty ?? null,

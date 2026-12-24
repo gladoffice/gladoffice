@@ -339,7 +339,13 @@ export function splitSdtShell(xml: string): { head: string; inner: string; tail:
     if (t.kind === 'close') return none
     const j = closeOf(toks, i)
     if (j < 0) return none
-    const outside = t.name === 'w:sdtPr' || t.name === 'w:sdtEndPr' || RANGE_MARKERS.has(t.name)
+    // a control inserted or deleted with Track Changes has w:customXmlInsRangeEnd and the like
+    // beside its content
+    const outside =
+      t.name === 'w:sdtPr' ||
+      t.name === 'w:sdtEndPr' ||
+      RANGE_MARKERS.has(t.name) ||
+      /Range(?:Start|End)$/.test(t.name)
     if (!outside) {
       if (core || !BLOCKS.has(t.name)) return none
       core = [t.start, toks[j]!.end]

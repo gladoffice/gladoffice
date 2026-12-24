@@ -7,7 +7,7 @@ const KEPT = {
   /** the invisible fields and range ends in an index entry's slot (`xeTerm`) */
   marker: ['taInstr', 'taRuns', 'tcInstr', 'linkBegin', 'linkEnd', 'rangeMark', 'fldLock'],
   field: ['fldLock', 'fldBookmarkText'],
-  noteRef: ['rawRPr', 'noteRef'],
+  noteRef: ['rawRPr', 'noteRef', 'noteMark'],
   math: ['math'],
   /** a MathType equation number: a protected field drawn as its cached label */
   label: ['mathTypeFieldXml'],

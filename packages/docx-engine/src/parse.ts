@@ -390,6 +390,7 @@ import {
   LINKED_PICTURE_PLACEHOLDER,
 } from './glad/linked-picture'
 import { inMathPara } from './glad/math'
+import { ownNoteMark } from './glad/note-marks'
 import { directIndent, withRaise } from './glad/notes'
 import {
   cellParaControls,
@@ -5593,6 +5594,7 @@ function extractRuns(
               ...(bookmarks ? { bookmarks } : {}),
             },
             ...(markerRPr ? { rawRPr: serializeXNode(markerRPr) } : {}),
+            ...(custom ? ownNoteMark(node, noteRefNode) : {}),
           },
           rev,
         )

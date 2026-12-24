@@ -7,7 +7,7 @@ export {
   readParagraphRevision,
   unwrapBlockRevision,
 } from './block-revision-xml'
-export { PLUGIN_CITATION_FIELD_RE } from './citation-fields'
+export { PLUGIN_CITATION_FIELD_RE, RUN_GROUP_FIELD_RE } from './citation-fields'
 export type { DocumentPass } from './document-pass'
 export { drawingRunImage, hfDrawingImage } from './drawing-images'
 export { isAnchorRun } from './hf-picture-lines'

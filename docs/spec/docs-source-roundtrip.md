@@ -188,6 +188,15 @@ rules those cases hold:
   - `a custom footnote mark stays when its paragraph is edited, and takes no number`
   - `a custom footnote mark is deleted text inside a tracked deletion only`
   - `an index entry keeps its switches when its paragraph is edited`
+- Word's own citation (`CITATION`) keeps the runs of its result and stays one field, two mail-merge
+  rules side by side stay two, and a font given for the high ANSI range alone (`w:hAnsi`) stays.
+  A content control inserted or deleted with Track Changes keeps that record when its text is
+  edited. Acceptance (`apps/docs/tests/inline-kept.test.ts`):
+  - `its paragraph is written as it was when nothing in it changed`
+  - `stays one field when its paragraph is edited`
+  - `two mail-merge rules side by side stay two when their paragraph is edited`
+  - `a font for the high ANSI range alone stays when its paragraph is edited`
+  - `keeps its markup when its first paragraph is edited`
 - An inline content control (`w:sdt` inside a paragraph: a date picker, a plain or rich
   text control, a drop-down) stays around its text when the paragraph is edited. Its
   runs carry the control's `w:sdtPr` and `w:sdtEndPr` as written; saving wraps them in

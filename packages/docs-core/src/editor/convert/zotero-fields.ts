@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Zotero's and the other reference managers' fields split over paragraphs, made whole again
 // before a save (docs-citation-fields.md); from save-plan.ts, which re-exports it.
-import { PLUGIN_CITATION_FIELD_RE } from '@gladoffice/docx-engine'
+import { RUN_GROUP_FIELD_RE } from '@gladoffice/docx-engine'
 import type { PmNode } from '../convert'
 
-/** Zotero's fields and the other reference managers' (docs-citation-fields.md) */
-const ZOTERO_FIELD_INSTR_RE = PLUGIN_CITATION_FIELD_RE
 type ZoteroFieldPart = 'single' | 'begin' | 'inside' | 'end'
 interface ZoteroTextRef {
   blockIndex: number
@@ -41,7 +39,7 @@ export function normalizeZoteroFieldParts(doc: PmNode): PmNode {
     const leafIndex = leafCounts[blockIndex]++
     if (node.text === undefined) return
     const markIndex = (node.marks ?? []).findIndex(
-      (m) => m.type === 'instrField' && ZOTERO_FIELD_INSTR_RE.test(String(m.attrs?.instr ?? '')),
+      (m) => m.type === 'instrField' && RUN_GROUP_FIELD_RE.test(String(m.attrs?.instr ?? '')),
     )
     if (markIndex < 0) return
     const attrs = node.marks![markIndex].attrs ?? {}

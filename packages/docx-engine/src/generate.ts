@@ -46,6 +46,7 @@ import {
 } from './revision-xml'
 import { cellPlacement } from './glad/cell'
 import { soundFormat } from './glad/format-values'
+import { ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
 import { keptRows, trPrChangeOf } from './glad/rows'
@@ -4549,7 +4550,7 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
     const markText = customMark
       ? `<w:t xml:space="preserve">${escapeXmlText(customMark)}</w:t>`
       : ''
-    return `<w:r>${markerRPr}<${tag} w:customMarkFollows="1" w:id="${escapeXmlAttr(run.noteRef.id)}"/>${markText}</w:r>`
+    return `<w:r>${markerRPr}<${tag} w:customMarkFollows="1" w:id="${escapeXmlAttr(run.noteRef.id)}"/>${ownNoteMarkXml(run, markText)}</w:r>`
   }
   const deletedInstr = !!run.del && run.del.move === undefined
   const instrTag = deletedInstr ? 'w:delInstrText' : 'w:instrText'
@@ -5233,10 +5234,12 @@ export function mergeRPrModel(rawRPr: string, run: Run, insideLink: boolean): st
           : raw === 'Hyperlink'
       }
       case 'rFonts': {
-        // mirrors the parse side: primary = eastAsia ?? ascii ?? hAnsi, latin = ascii ?? hAnsi,
-        // complex-script = literal w:cs
+        // mirrors the parse side: primary = eastAsia ?? ascii, latin = ascii (a w:hAnsi alone
+        // reads as no font, and stays), complex-script = literal w:cs
         const attrs = rawOf('w:rFonts')
-        const ascii = rawAttr(attrs, 'w:ascii') ?? rawAttr(attrs, 'w:hAnsi')
+        const ascii =
+          rawAttr(attrs, 'w:ascii') ??
+          (run.fontAscii === undefined ? undefined : rawAttr(attrs, 'w:hAnsi'))
         // an absent model fontCs is "untouched", not a removal: editor-rebuilt
         // Runs drop unmodeled fields, and losing w:cs on an unrelated edit
         // would corrupt complex-script runs (mergeRFontsXml likewise only

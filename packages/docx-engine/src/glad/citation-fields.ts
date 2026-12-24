@@ -15,6 +15,17 @@ import { decodeEntities } from '../parse-xml-text'
 export const PLUGIN_CITATION_FIELD_RE =
   /^\s*(?:ADDIN\s+)?(?:(?:ZOTERO_|CSL_)(?:ITEM|BIBL|TEMP)\b|CSL_CITATION\b|EN\.CITE\b|EN\.REFLIST\b|Mendeley\s|CITAVI|PAPERS2_|RW\.CITE)/i
 
+/**
+ * The fields whose runs belong together by an id in the editor (Run.zoteroFieldId): one that
+ * keeps its result's runs, Word's own CITATION too, or two mail-merge rules side by side would
+ * else be written as other fields than they were.
+ */
+export const RUN_GROUP_FIELD_RE = new RegExp(
+  `${PLUGIN_CITATION_FIELD_RE.source}|` +
+    /^\s*(?:CITATION\s+\S|(?:NEXT|NEXTIF|SKIPIF|MERGEREC|MERGESEQ|ASK|FILLIN|SET)(?=\s|$))/.source,
+  'i',
+)
+
 const TOKEN_RE =
   /<w:fldChar\b[^>]*?\bw:fldCharType=["'](begin|separate|end)["'][^>]*>|<w:instrText\b[^>]*?(?:\/>|>([\s\S]*?)<\/w:instrText>)/g
 

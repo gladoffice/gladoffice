@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { PLUGIN_CITATION_FIELD_RE, type Run } from '@gladoffice/docx-engine'
+import { RUN_GROUP_FIELD_RE, type Run } from '@gladoffice/docx-engine'
 import { charScaleEm, textHasComplexScript, wordKerns } from '../../line-metrics'
 import { inlineMathML } from '../equation'
 import { charScaleXAttr } from '../text-effects'
@@ -182,7 +182,7 @@ function runMarks(run: Run): PmMark[] {
   if (run.sym) marks.push({ type: 'docSym', attrs: { font: run.sym.font, char: run.sym.char } })
   if (run.ptab) marks.push({ type: 'docPtab', attrs: { xml: run.ptab } })
   if (run.instrField !== undefined) {
-    const isZotero = PLUGIN_CITATION_FIELD_RE.test(run.instrField)
+    const isZotero = RUN_GROUP_FIELD_RE.test(run.instrField)
     let fieldId: number | null = null
     if (isZotero) {
       if (Number.isSafeInteger(run.zoteroFieldId) && Number(run.zoteroFieldId) > 0) {
