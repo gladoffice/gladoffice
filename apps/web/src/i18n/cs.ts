@@ -331,6 +331,8 @@ export default {
   convertReasonTooLong: 'Převod trval příliš dlouho',
   convertReasonNoVideo: 'Tento prohlížeč nedokáže exportovat video',
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
+  errorDiskFull:
+    'Disk je plný. Uvolněte místo a zkuste to znovu, nebo uložte otevřený dokument jinam pomocí příkazu Uložit jako.',
   languageSaveFailed: 'Tento prohlížeč nedovoluje uložit volbu jazyka.',
   recoveryAvailable: 'K dispozici je místní kopie pro obnovení „{name}“.',
   recoveryAvailableMany: 'Neuložená práce z dřívější relace. Počet dokumentů: {n}.',
@@ -338,6 +340,8 @@ export default {
   discardRecovery: 'Zahodit',
   restored:
     'Obnoveno souborů z místních kopií: {n}. Uložte kopii, abyste si práci ponechali i mimo tento prohlížeč.',
+  openedWithoutChanges:
+    'Otevřeno bez posledních změn, protože se nenašla žádná kopie pro obnovení: {names}.',
   safariKeepsCopies:
     'Safari uchovává neuložené kopie 7 dní; nainstalujte aplikaci, aby zůstaly uložené.',
   restoreTabsFailed: 'Otevřené karty se nepodařilo obnovit: {error}',

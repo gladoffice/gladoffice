@@ -330,6 +330,8 @@ export default {
   convertReasonTooLong: 'Konwersja trwała zbyt długo',
   convertReasonNoVideo: 'Ta przeglądarka nie może eksportować wideo',
   storageUnavailable: 'Pamięć przeglądarki jest niedostępna: {error}',
+  errorDiskFull:
+    'Dysk jest pełny. Zwolnij miejsce i spróbuj ponownie albo zapisz otwarty dokument w innym miejscu za pomocą polecenia „Zapisz jako”.',
   languageSaveFailed: 'Ta przeglądarka nie pozwala zapisać wyboru języka.',
   recoveryAvailable: 'Dostępna jest lokalna kopia odzyskiwania „{name}”.',
   recoveryAvailableMany: 'Niezapisana praca z wcześniejszej sesji. Liczba dokumentów: {n}.',
@@ -337,6 +339,8 @@ export default {
   discardRecovery: 'Usuń',
   restored:
     'Pliki przywrócone z lokalnego odzyskiwania: {n}. Zapisz kopię, aby zachować swoją pracę poza tą przeglądarką.',
+  openedWithoutChanges:
+    'Otwarto bez najnowszych zmian, ponieważ nie znaleziono kopii odzyskiwania: {names}.',
   safariKeepsCopies:
     'Safari przechowuje niezapisane kopie przez 7 dni; zainstaluj aplikację, aby je zachować.',
   restoreTabsFailed: 'Nie udało się przywrócić otwartych kart: {error}',
