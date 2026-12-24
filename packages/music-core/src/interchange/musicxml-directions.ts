@@ -512,8 +512,6 @@ export function readHarmony(node: Xml, report: Report): string | undefined {
     suffix = ''
   }
   let symbol = value(root, 'root-step') + accidental(number(root, 'root-alter')) + suffix
-  const bass = child(node, 'bass')
-  if (bass) symbol += '/' + value(bass, 'bass-step') + accidental(number(bass, 'bass-alter'))
   for (const d of children(node, 'degree')) {
     const n = number(d, 'degree-value'),
       alter = number(d, 'degree-alter'),
@@ -523,6 +521,8 @@ export function readHarmony(node: Xml, report: Report): string | undefined {
         ? `no${n}`
         : `${alter ? accidental(alter) : type === 'add' ? 'add' : ''}${n}`
   }
+  const bass = child(node, 'bass')
+  if (bass) symbol += '/' + value(bass, 'bass-step') + accidental(number(bass, 'bass-alter'))
   for (const n of node.children)
     if (!['root', 'kind', 'bass', 'degree', 'offset', 'staff', 'frame'].includes(n.name))
       report('dropped', `harmony ${n.name}`)

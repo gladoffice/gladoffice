@@ -116,6 +116,19 @@ describe('MusicXML', () => {
     expect((await importMusicXml(two(0))).report.map((n) => n.what)).toContain(conflict)
   })
 
+  it('music MusicXML writes a chord symbol’s bass after its added degrees', async () => {
+    const { doc, report } = await importMusicXml(
+      score(
+        `<measure number="1">${attrs}<harmony><root><root-step>C</root-step></root><kind>major-seventh</kind><bass><bass-step>G</bass-step></bass><degree><degree-value>11</degree-value><degree-alter>1</degree-alter><degree-type>add</degree-type></degree></harmony>${note().repeat(4)}</measure>`,
+      ),
+    )
+    expect(report).toEqual([])
+    const chords = [{ beat: 1, symbol: 'Cmaj7#11/G' }]
+    expect(doc.sections[0]!.bars[0]!.chords).toEqual(chords)
+    const back = await importMusicXml(exportMusicXml(doc).text)
+    expect(back.doc.sections[0]!.bars[0]!.chords).toEqual(chords)
+  })
+
   it('music MusicXML drops what the file cannot hold instead of failing its own schema', async () => {
     const half = (step: string, extra = '') =>
       `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>24</duration><type>half</type>${extra}</note>`

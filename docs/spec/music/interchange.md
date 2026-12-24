@@ -687,6 +687,8 @@ note`; 2026-12-11, `music MusicXML drops what the file cannot hold instead of fa
 schema`), and a tempo after a pickup bar's last note, past the pickup's end (`tempo change
 after the bar end`).
   Harmony rounds to whole beats of the local meter (reported).
+  A chord symbol's bass comes after its added and left-out degrees, `Cmaj7#11/G` (`music
+MusicXML writes a chord symbol’s bass after its added degrees`).
   Unsupported harmony details and other semantic elements are reported.
 - **Marks left open at the end** (2026-12-12; the classical bulk import held about 800
   OpenScore songs and quartet movements on them). A slur start that check finds without an
