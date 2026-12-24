@@ -8,16 +8,18 @@ import {
   arrangeSelection,
   canConvertSelectionToPath,
   convertSelectionToPath,
-  copySelection,
-  cutSelection,
   deleteSelection,
   duplicateSelection,
   groupSelection,
-  hasClipboardContent,
-  pasteClipboard,
   selectAll,
   ungroupSelection,
 } from '../../store/editor-actions'
+import {
+  copySelection,
+  cutSelection,
+  hasClipboardContent,
+  pasteClipboard,
+} from '../../store/clipboard'
 import {
   canEditSelectedPaths,
   reverseSelectedPaths,
@@ -95,7 +97,7 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
         {
           ...row('edit.paste'),
           shortcut: tr('shortcuts.keys.paste'),
-          disabled: !hasClipboardContent(editor),
+          disabled: !hasClipboardContent(),
           run: () => pasteClipboard(editor),
         },
         {

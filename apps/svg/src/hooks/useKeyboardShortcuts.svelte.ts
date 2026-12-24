@@ -5,17 +5,19 @@ import type { Editor } from '../store/editor.svelte'
 import {
   arrangeSelection,
   convertSelectionToPath,
-  copySelection,
-  cutSelection,
   deleteSelection,
   duplicateSelection,
   groupSelection,
   nudgeSelection,
-  hasClipboardContent,
-  pasteClipboard,
   selectAll,
   ungroupSelection,
 } from '../store/editor-actions'
+import {
+  copySelection,
+  cutSelection,
+  hasClipboardContent,
+  pasteClipboard,
+} from '../store/clipboard'
 import { toggleMode } from '../store/mode'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
@@ -177,7 +179,7 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   }
   // With no shapes copied the browser goes on to fire paste, which may hold a picture.
   if (modifier && key === 'v') {
-    if (!hasClipboardContent(editor)) return
+    if (!hasClipboardContent()) return
     event.preventDefault()
     pasteClipboard(editor)
     return
@@ -234,7 +236,7 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
 
 /** A picture on the system clipboard, pasted when no shapes are copied (Place image). */
 function onPaste(editor: Editor, event: ClipboardEvent): void {
-  if (isEditableTarget(event.target) || hasClipboardContent(editor)) return
+  if (isEditableTarget(event.target) || hasClipboardContent()) return
   const file = pictureFileOf(event.clipboardData?.files)
   if (!file) return
   event.preventDefault()

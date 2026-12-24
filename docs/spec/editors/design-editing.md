@@ -960,7 +960,8 @@ Chromium): `Design: a middle-button drag pans and the paste it triggers adds not
 
 ### Copied elements and the clipboard (Design, Website & App, Slides, Whiteboard)
 
-Copied elements and slides stay in the app (`store/shared-copy.ts`): in the frame's memory,
+Copied elements and slides stay in the app (`store/shared-copy.ts`, over `sharedCopy` of
+`@gladoffice/platform/shared-copy`): in the frame's memory,
 sent to the app's other frames and tabs over a same-origin `BroadcastChannel`, given by the
 frame that made it to a frame that opens later, and, under a million characters, kept in the
 tab's `sessionStorage`, so a cut survives closing the document it came from. The system clipboard
