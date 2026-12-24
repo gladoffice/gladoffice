@@ -11,13 +11,7 @@ import type { EasingId } from './animation/easing'
 import type { ElementComposite } from './animation/clip-shape'
 import type { UnknownElement } from './types-unknown'
 import type { ElementLink } from './types-link'
-export {
-  SHOW_STEPS,
-  SLIDE_STEPS,
-  type ElementLink,
-  type LinkTransition,
-  type SlideStep,
-} from './types-link'
+export * from './types-link'
 import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
