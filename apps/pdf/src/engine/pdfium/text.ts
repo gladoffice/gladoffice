@@ -44,12 +44,24 @@ export function extractPageText(doc: PdfDocument, index: number): string {
 /**
  * The characters of a page in reading order, '' for one without a letter, and their boxes in
  * page space: of the ink, or of the place it takes for a space or a letter without ink. Null
- * where PDFium knows none.
+ * where PDFium knows none. They are the letters that the page's contents draw, not an /ActualText,
+ * all of which PDFium puts where the first of its texts is: a page of its own is read, without marks.
  */
 export function readLetters(doc: PdfDocument, index: number): { text: string; box: Rect | null }[] {
   const m = doc.m;
-  return withTextPage(doc, index, (tp) =>
-    withAlloc(m, 32, (p) =>
+  const unmark = (count: number, at: (i: number) => number) => {
+    for (let i = 0; i < count; i++) {
+      const object = at(i);
+      while (m.FPDFPageObj_RemoveMark(object, m.FPDFPageObj_GetMark(object, 0)));
+      if (m.FPDFPageObj_GetType(object) === FPDF_PAGEOBJ_FORM)
+        unmark(m.FPDFFormObj_CountObjects(object), (j) => m.FPDFFormObj_GetObject(object, j));
+    }
+  };
+  const page = m.FPDF_LoadPage(doc.handle, index);
+  unmark(m.FPDFPage_CountObjects(page), (i) => m.FPDFPage_GetObject(page, i));
+  const tp = m.FPDFText_LoadPage(page);
+  try {
+    return withAlloc(m, 32, (p) =>
       Array.from({ length: Math.max(0, m.FPDFText_CountChars(tp)) }, (_, i) => {
         const code = m.FPDFText_GetUnicode(tp, i);
         const text = code && code <= 0x10ffff ? String.fromCodePoint(code) : '';
@@ -61,8 +73,11 @@ export function readLetters(doc: PdfDocument, index: number): { text: string; bo
         const [left, top, right, bottom] = [0, 4, 8, 12].map((at) => readF32(m, p + at)) as Box;
         return { text, box: { left, right, bottom, top } };
       }),
-    ),
-  );
+    );
+  } finally {
+    m.FPDFText_ClosePage(tp);
+    m.FPDF_ClosePage(page);
+  }
 }
 
 export function extractDocumentText(doc: PdfDocument): string[] {

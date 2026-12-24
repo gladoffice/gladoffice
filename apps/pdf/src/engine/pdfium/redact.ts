@@ -358,6 +358,7 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
   const terms = opts.sensitiveTerms
     ? new Set(opts.sensitiveTerms)
     : selectedSensitiveTerms(doc, regions);
+  const letters = new Map([...regions.keys()].map((page) => [page, readLetters(doc, page)]));
   const removable = opts.rasterizePages
     ? new Map<number, number[]>()
     : removablePages(doc, regions);
@@ -368,9 +369,9 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
       if (!m.EPDFPage_ApplyRedactions(doc.page(p)))
         throw new PdfError('INTERNAL', `Redaction failed on page ${p + 1}`);
       switchObjects(doc, others, true);
+      generateContent(doc, p);
     }
     const picture = !others || leftUnder(doc, p, rects);
-    const letters = picture && !opts.rasterizePages ? readLetters(doc, p) : [];
     // PDFium leaves the space blank; the usual black box shows that something was removed. In a
     // picture it is all that covers the content, also in the pixels that its edges run through.
     const by = picture ? 0.5 : 0;
@@ -388,7 +389,7 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
     if (opts.rasterizePages) continue;
     applied.pictures.push(p);
     const { addInvisibleText } = await import('../ocr/textLayer');
-    addInvisibleText(doc, p, wordsOutside(doc, p, letters, boxes.get(p)!, size), size);
+    addInvisibleText(doc, p, wordsOutside(doc, p, letters.get(p)!, boxes.get(p)!, size), size);
   }
   doc.scrubOnSave({ pageIndices: applied.pages, xfa: true });
   return applied;

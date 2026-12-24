@@ -369,7 +369,9 @@ command line (pdf-agent.md).
   - **A page as a picture holds nothing of the old drawing**: the black boxes are laid over the marks, the page is drawn (200 dpi, 300
     where it has a sharper picture, at most 32 million pixels), every object is taken off it, and the picture is laid over the
     crop box, turned back by the page's rotation. The words outside the marks go over it as new invisible text, as OCR writes
-    it, so the page can still be searched and copied from. Text on hidden layers counts as text; the layers' drawings
+    it, so the page can still be searched and copied from. Only a letter whose own place is known and outside every mark goes
+    there: letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
+    first text it stands for is (review, 2026-12-24). Text on hidden layers counts as text; the layers' drawings
     go. Links, fields and notes that no mark touches stay.
   - **The person is told which pages became pictures, and why**: the toast after Apply, the assistant's answer, and the
     command line's and MCP's warning `redacted_page_became_picture`.
@@ -450,7 +452,8 @@ from the saved file, or its place is named`; (`apps/pdf/tests/app/redaction-rema
 is left, whatever it touches, and no other page changes`, for every kind of content, alone and in forms, shared and
   not, protected and with an older revision; (`apps/pdf/tests/engine/redaction-shared.test.ts`): `a redaction
 changes nothing on another page`, for each thing pages can share; (`apps/pdf/tests/engine/redaction-picture.test.ts`): the
-  picture of a page (rotation, crop box, text, links); command line
+  picture of a page (rotation, crop box, text, links); (`apps/pdf/tests/engine/redaction-letters.test.ts`): the words found under a mark
+  and those written on a picture; command line
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
 signed source`, `pdf apply refuses an area outside the visible page`; assistant
   (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal
