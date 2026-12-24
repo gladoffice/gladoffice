@@ -257,7 +257,7 @@ export function App({
   const commitActiveEditor = useCallback(async (): Promise<boolean> => {
     const editor = univerRef.current?.univerAPI.getActiveWorkbook() as
       ActiveCellEditor | null | undefined
-    return commitActiveCellEditor(editor).catch(() => false)
+    return commitActiveCellEditor(editor, univerRef.current).catch(() => false)
   }, [])
   const refreshSelectionFormatRef = useRef<() => void>(() => {})
   const chartEditRef = useRef<(chartPath: string, edit: ChartEditData) => void>(() => {})

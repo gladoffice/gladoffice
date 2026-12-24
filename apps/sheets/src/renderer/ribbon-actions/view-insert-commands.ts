@@ -47,8 +47,8 @@ const DEFAULT_ROW_HEADER_WIDTH = 46
 const DEFAULT_COLUMN_HEADER_HEIGHT = 20
 
 /**
- * Print or an export. A cell still being edited is entered first, as Save does, and the
- * formulas that read it are calculated (docs/spec/editors/spreadsheet.md, An open cell edit).
+ * Print or an export. A cell still being edited is entered first, as Save does
+ * (docs/spec/editors/spreadsheet.md, An open cell edit).
  */
 async function exportWithOpenEdit(
   ctx: RibbonCommandContext,
@@ -59,14 +59,8 @@ async function exportWithOpenEdit(
   const editor = runtime.univerAPI.getActiveWorkbook() as ActiveCellEditor | null
   if (!editor?.isCellEditing()) return afterFullLoad(ctx, waiting, run)
   // an edit that cannot be entered stops it, as it stops Save As
-  if (!(await commitActiveCellEditor(editor).catch(() => false))) return
-  return afterFullLoad(ctx, waiting, async () => {
-    if (ctx.lazyWorkbookRef.current?.flags.preloadComplete !== false)
-      await import('../page-layout-actions')
-        .then(({ settleEditedFormulas }) => settleEditedFormulas(runtime))
-        .catch(() => false)
-    return run()
-  })
+  if (!(await commitActiveCellEditor(editor, runtime).catch(() => false))) return
+  return afterFullLoad(ctx, waiting, run)
 }
 
 /**

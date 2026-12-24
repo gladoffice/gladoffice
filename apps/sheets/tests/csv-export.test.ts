@@ -257,6 +257,15 @@ describe('Export CSV wiring', () => {
     endEditingAsync: end,
     getActiveSheet: () => undefined,
   })
+  /** a runtime whose rules refuse nothing */
+  const runtimeOf = (workbook: object) => ({
+    univerAPI: { getActiveWorkbook: () => workbook },
+    univer: {
+      __getInjector: () => ({
+        get: () => ({ onValidateCell: () => null, beforeCommandExecuted: () => {} }),
+      }),
+    },
+  })
 
   it('a cell still being edited is entered before Print and every export', async () => {
     const commands = {
@@ -270,9 +279,8 @@ describe('Export CSV wiring', () => {
       const steps: string[] = []
       const workbook = editing(async () => steps.push('entered') > 0)
       const ctx = {
-        univerRef: { current: { univerAPI: { getActiveWorkbook: () => workbook } } },
-        // a partly loaded workbook: no formula result to wait for
-        lazyWorkbookRef: { current: { flags: { preloadComplete: false, preloadRunning: false } } },
+        univerRef: { current: runtimeOf(workbook) },
+        lazyWorkbookRef: { current: null },
         [handler]: async () => steps.push(command),
       }
       handleRibbonCommand(ctx as never, command)
@@ -286,7 +294,7 @@ describe('Export CSV wiring', () => {
       throw new Error('refused')
     })
     const ctx = {
-      univerRef: { current: { univerAPI: { getActiveWorkbook: () => editing(end) } } },
+      univerRef: { current: runtimeOf(editing(end)) },
       lazyWorkbookRef: { current: null },
       handleExportCsv,
     }
