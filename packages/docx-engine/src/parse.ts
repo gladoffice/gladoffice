@@ -364,6 +364,7 @@ import {
   type BlockRevisionMark,
 } from './glad/block-revision-xml'
 import { placeByKeyword, placeWrappingBox } from './glad/box-position'
+import { changesOutsideBody } from './glad/changes-outside'
 import { inlineComputedFieldResults } from './glad/computed-fields'
 import { diagramFrames } from './glad/diagram-frames'
 import { canvasBackgroundBox, cellAnchoredRuns } from './glad/drawing-canvas'
@@ -976,6 +977,7 @@ export async function parseDocx(
     headerEven: hfPartInfo(headerEven),
     footerEven: hfPartInfo(footerEven),
     hfParts,
+    ...(await changesOutsideBody(zip)),
     styles,
     docDefaults,
     headingStyleIds,

@@ -3302,6 +3302,8 @@ export interface ThemeColors {
 
 export interface ParsedDoc {
   blocks: Block[]
+  /** the tracked changes the editor does not show, by place (glad/changes-outside.ts) */
+  changesOutsideBody?: Record<string, number>
   /** Zotero document preferences stored in Word custom properties */
   zoteroDocumentData: string
   /** the Customizations part (keyboard assignments the document carries), as written */

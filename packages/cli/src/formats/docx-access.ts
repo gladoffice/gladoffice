@@ -600,6 +600,7 @@ type DocExtras = NonNullable<Parameters<Modules['tools']['executeTool']>[10]>
 /** styles.xml catalog plus this batch's define_style entries, and the header watermark. */
 export function docExtras(doc: OpenDocument): DocExtras {
   return {
+    placesLeft: () => changesLeft(doc),
     styles: {
       list: () => listStyles(doc),
       upsert: (up) => {
@@ -740,6 +741,10 @@ interface RevisionSummary {
   /** formatting changes: `field: old → new` pairs */
   change?: string
 }
+
+/** where tracked changes stay that accept_changes and reject_changes cannot settle */
+export const changesLeft = (doc: OpenDocument): string[] =>
+  doc.mods.unsettled.placesLeft(doc.editor.state.doc, doc.parsed)
 
 /** Pending tracked changes in document order, ids as accept_changes / reject_changes take them. */
 export function listRevisions(doc: OpenDocument): RevisionSummary[] {

@@ -441,7 +441,7 @@ export function executeSyncTool(
 
     case 'read_revisions':
       return {
-        output: buildRevisionsContext(editor),
+        output: buildRevisionsContext(editor) + leftNote(extras),
         mutated: false,
         summary: t('aiSumReadRevisions'),
       }
@@ -453,11 +453,12 @@ export function executeSyncTool(
       const sel = validateSelector(call.input)
       if ('error' in sel) return fail(summary, sel.error)
       const r = applyRevisionSelection(editor, sel, mode)
-      if ('error' in r) return fail(summary, r.error)
+      if ('error' in r) return fail(summary, r.error + leftNote(extras))
       const left = listRevisionEntries(editor.state.doc)
+      const note = leftNote(extras)
       const verb = mode === 'accept' ? 'Accepted' : 'Rejected'
       return {
-        output: `${verb} ${r.entries.length} tracked change(s) (${r.entries.map((e) => e.id).join(', ')}). ${left.length ? `Still ${describePending(left)}.` : 'No tracked changes remain.'}`,
+        output: `${verb} ${r.entries.length} tracked change(s) (${r.entries.map((e) => e.id).join(', ')}). ${left.length ? `Still ${describePending(left)}.` : note ? 'No listed change remains.' : 'No tracked changes remain.'}${note}`,
         mutated: true,
         summary,
       }
@@ -961,6 +962,13 @@ export function executeSyncTool(
     default:
       return fail(call.name, `unknown tool: ${call.name}`)
   }
+}
+
+function leftNote(extras: AiDocExtras | undefined): string {
+  const places = extras?.placesLeft?.() ?? []
+  return places.length
+    ? ` Tracked changes that these tools cannot settle stay in: ${places.join(', ')}. Settle them in Word.`
+    : ''
 }
 
 /** top-level index of the block containing the caret (doc end as fallback);

@@ -7,6 +7,7 @@ import {
   applyDocOps,
   type DocOpsOutcome,
   blockRangeHtml,
+  changesLeft,
   closeDocument,
   describeDocument,
   headerFooterState,
@@ -120,7 +121,11 @@ async function read(
       detail.html = blockRangeHtml(doc, s, e)
     }
     if (flagBool(args, 'comments')) detail.comments = listComments(doc)
-    if (flagBool(args, 'revisions')) detail.revisions = listRevisions(doc)
+    if (flagBool(args, 'revisions')) {
+      detail.revisions = listRevisions(doc)
+      const left = changesLeft(doc)
+      if (left.length) detail.revisions_elsewhere = left
+    }
     if (flagBool(args, 'styles')) detail.styles = listStyles(doc)
     if (flagBool(args, 'header-footer')) detail.headerFooter = headerFooterState(doc)
     if (flagBool(args, 'sections')) detail.sections = listSections(doc)

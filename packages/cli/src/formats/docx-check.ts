@@ -2,7 +2,13 @@
 // Modified by GladOffice.
 import { PLUGIN_CITATION_FIELD_RE, type Block, type FieldDisplay } from '@gladoffice/docx-engine'
 import { excerpt, PLACEHOLDER, type IssueDraft } from '../check'
-import { headerFooterState, listComments, listRevisions, type OpenDocument } from './docx'
+import {
+  changesLeft,
+  headerFooterState,
+  listComments,
+  listRevisions,
+  type OpenDocument,
+} from './docx'
 import { blockFieldSpans, fieldSpanName, listFields } from './docx-access'
 import { checkFakeHeadings } from './docx-fake-heading'
 
@@ -97,6 +103,14 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
       message: `${revisions.length} tracked change(s) pending (${[...kinds].map(([k, n]) => `${k} ${n}`).join(', ')}); \`gladoffice docs read --revisions\` lists them`,
     })
   }
+  const left = changesLeft(doc)
+  if (left.length)
+    issues.push({
+      code: 'pending_revisions',
+      level: 'info',
+      path: 'document',
+      message: `tracked changes stay in: ${left.join(', ')}; Word settles them, and \`gladoffice clean --remove revisions\` accepts every one`,
+    })
   // a reply belongs to its thread, which is resolved or not as a whole
   const open = listComments(doc).filter((c) => !c.done && !c.parentId)
   if (open.length) {

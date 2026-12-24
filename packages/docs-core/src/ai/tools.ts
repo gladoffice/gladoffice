@@ -72,6 +72,8 @@ export interface AiDocExtras {
   lists?: PendingNumberingPort
   watermark?: AiWatermarkAccess
   trackChanges?: AiTrackChangesAccess
+  /** where tracked changes stay that accept_changes and reject_changes cannot settle */
+  placesLeft?: () => string[]
   design?: AiDesignAccess
   /** File › Document properties' Info (docs/spec/document-info.md, Agents) */
   info?: AiInfoAccess

@@ -1,9 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Node } from '@tiptap/pm/model'
-import type { Block } from '@gladoffice/docx-engine'
+import type { Block, ParsedDoc } from '@gladoffice/docx-engine'
 import { pmDocToSavePlan, type PmNode } from './convert'
+import { collectRevisions } from './revisions'
 
 const CHANGE = /<w:(?:ins|del|moveFrom|moveTo|cellIns|cellDel|cellMerge|\w+Change)\b/
+
+/** The places whose tracked changes Accept All and Reject All leave in the file (for an agent). */
+export function placesLeft(doc: Node, parsed: ParsedDoc): string[] {
+  const outside = Object.entries(parsed.changesOutsideBody ?? {})
+  const places = outside.map(([place, n]) => `${place} (${n})`)
+  // what the editor lists is pending, not left
+  if (!collectRevisions(doc).length && keepsChanges(doc, parsed.blocks))
+    places.push('the body (a text box, a nested table, or section or table layout)')
+  return places
+}
 
 /** Whether a save of `doc` still writes a tracked change, in the body blocks that held one. */
 export function keepsChanges(doc: Node, blocks: Block[]): boolean {
