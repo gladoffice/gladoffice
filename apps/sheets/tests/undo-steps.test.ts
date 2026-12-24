@@ -3,13 +3,16 @@
 // the save writes and in what the editor keeps beside them, one Undo takes back and one Redo
 // brings again. Each edit goes the person's own way and is judged by the file that Save writes.
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CommandType, ICommandService, IUndoRedoService } from '@univerjs/core'
+import { CommandType, ICommandService, IUndoRedoService, sequenceExecute } from '@univerjs/core'
 import { FUniver } from '@univerjs/core/lib/facade'
+import { getMoveRangeCommandMutations } from '@univerjs/sheets'
 import { SheetsFilterService } from '@univerjs/sheets-filter'
+import { ISheetClipboardService } from '@univerjs/sheets-ui'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { SET_ZOOM_OPERATION } from '../src/renderer/app-constants'
 import { namesProtection } from '../src/renderer/app/names-protection'
+import { installClipboardAnchorTile } from '../src/renderer/clipboard-anchor-tile'
 import { handleApplyHeaderFooter } from '../src/renderer/page-layout-actions'
 import { journalSize, recordPageSetup } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
@@ -288,6 +291,40 @@ describe('while an assistant works', () => {
     expect(f.worksheet.getRange(kept).getValue(), "the person's own edit").toBe(999)
   })
 
+  it('Undo and Redo pressed in the wait: each part of the run keeps its settings with its cells', async () => {
+    const batch = beginUndoBatch(f.runtime)
+    const set = (setup: object, address: string) =>
+      inOneStep(f.runtime, f.state, () => {
+        recordPageSetup(f.state.editJournal, 'data', setup)
+        f.worksheet.getRange(address).setValue(1)
+      })
+    /** which of the four changes the file has */
+    const there = async () => {
+      expect(f.pending.count, 'unsaved edits').toBe(journalSize(f.state.editJournal))
+      const { [SHEET]: sheet } = await file()
+      return ['r="F1"', 'landscape', 'r="F2"', 'scale="80"'].filter((part) => sheet!.includes(part))
+    }
+    set({ orientation: 'landscape' }, 'F1')
+    await settle()
+    const first = await there()
+    await undo()
+    expect(await there()).toEqual([])
+    await redo()
+    expect(await there()).toEqual(first)
+    set({ scale: 80 }, 'F2')
+    await settle()
+    batch.settle()
+    const all = await there()
+    expect(all).toHaveLength(4)
+    await undo()
+    expect(await there()).toEqual(first)
+    await undo()
+    expect(await there()).toEqual([])
+    await redo()
+    await redo()
+    expect(await there()).toEqual(all)
+  })
+
   it('a run of 150 links is one step, however many parts it has', async () => {
     const at = steps()
     await f.runOps(
@@ -412,11 +449,44 @@ describe('the rows a filter hides', () => {
     startColumn: 0,
     endColumn: 3,
   })
+  /** Pastes the cut block with the changes that the grid's clipboard makes, through our wrapper. */
+  const cutAndPaste = () => {
+    const injector = f.runtime.univer.__getInjector()
+    const at = { fromUnitId: f.workbook.getId(), toUnitId: f.workbook.getId() }
+    const clipboard = {
+      _getPastedRange: () => null,
+      _pasteInternal: async (_copyId: string, _pasteType: string) => {
+        const { redos, undos } = getMoveRangeCommandMutations(
+          injector,
+          {
+            ...at,
+            fromSubUnitId: 'data',
+            toSubUnitId: 'data',
+            fromRange: block(0),
+            toRange: block(12),
+          },
+          { includeAutoHeight: false },
+        )!
+        sequenceExecute(redos, injector.get(ICommandService))
+        injector
+          .get(IUndoRedoService)
+          .pushUndoRedo({ unitID: at.toUnitId, undoMutations: undos, redoMutations: redos })
+        return true
+      },
+    }
+    injector.add([
+      ISheetClipboardService,
+      { useValue: clipboard as unknown as ISheetClipboardService },
+    ])
+    installClipboardAnchorTile(f.runtime, f.refs.lazyWorkbookRef)
+    return clipboard._pasteInternal('cut', 'default-paste')
+  }
   it.each([
     [
       'the filtered block moved',
       () => f.command('sheet.command.move-range', { fromRange: block(0), toRange: block(12) }),
     ],
+    ['the filtered block cut and pasted', cutAndPaste],
     ['its sheet deleted from the tab', () => f.command('sheet.command.remove-sheet')],
     ['a column inserted', () => f.worksheet.insertColumnsBefore(0, 1)],
     ['the filter applied again', () => f.command('sheet.command.re-calc-filter')],

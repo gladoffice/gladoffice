@@ -2579,18 +2579,19 @@ deleted with their rows are whole again after Undo`; in
   back after the mutations, so it stands over what they calculate on the way. The commands of
   the grid's own menu that change a filter (filter commands, inserted and deleted rows and
   columns, a moved block, a deleted sheet) are read the same way where they run
-  (`app/sheet-listeners.ts`). What was not changed is not in the step: a zoom, Show Formulas
+  (`app/sheet-listeners.ts`), and a paste where the clipboard has been read
+  (`clipboard-anchor-tile.ts`). What was not changed is not in the step: a zoom, Show Formulas
   and Headings are display preferences and no steps, and outlive the Undo of the print setting
   before them; hidden rows that only moved with inserted or deleted ones are left to the
   grid's own Undo, which moves them back with those that loaded since. The step is held by its
   entry of the grid's history and goes with it. What loads from the file, or a person does,
   while an assistant's run waits is not read into the run's step by it; a person's own edit in
-  that time shares the step, as its cells do, and after a person's Undo in that time the rest
-  of the run is a step of its own. Links, cell protection, sparklines,
-  charts, slicer and timeline panels and row and column groups put themselves back, in the
-  same step. Not right yet: Undo of a row height or column width saves a fixed size where the
-  file had none. Acceptance: `undo-steps.test.ts`, which compares the saved file for each edit
-  after Undo, Redo and Undo, and `pivot-dialog-panels.test.ts`.
+  that time shares the step, as its cells do, and after a person's Undo in that time, which
+  takes back the run so far, the rest of the run is a step of its own. Links, cell
+  protection, sparklines, charts, slicer and timeline panels and row and column groups put
+  themselves back, in the same step. Not right yet: Undo of a row height or column width
+  saves a fixed size where the file had none. Acceptance: `undo-steps.test.ts`, which compares
+  the saved file for each edit after Undo, Redo and Undo, and `pivot-dialog-panels.test.ts`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an

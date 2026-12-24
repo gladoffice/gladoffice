@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { IUndoRedoService, type IUndoRedoItem } from '@univerjs/core'
+import { ICommandService, IUndoRedoService, type IUndoRedoItem } from '@univerjs/core'
 import { SheetsFilterService } from '@univerjs/sheets-filter'
 import { aiBulkUndoGate, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 import { preserveStyleReplay } from './style-replay-undo'
@@ -110,11 +110,11 @@ const same = (a: unknown, b: unknown): boolean =>
     a.length === b.length &&
     a.every((item, at) => item === b[at]))
 
-/** What one step changed of the kept state, with the values from before it. */
+/** What one step changed, with the values from before it, and all as its last edit left it. */
 interface Changes {
   readonly before: Map<string, Kept>
   readonly redraws: Set<() => void>
-  state?: LazyWorkbookState
+  after?: Map<string, Kept>
 }
 const noChanges = (): Changes => ({ before: new Map(), redraws: new Set() })
 /** the changes of the batch that is open */
@@ -126,16 +126,15 @@ const putAll = (values: [Kept, unknown][], redraws: Set<() => void>) => () => {
 }
 
 /** The changes as a step that takes them back and brings them again; null: there are none. */
-function stepOf(runtime: UniverRuntime, { before, redraws, state }: Changes) {
-  if (!state) return null
-  const now = new Map(keptState(runtime, state))
+function stepOf({ before, redraws, after }: Changes) {
+  if (!before.size) return null
   return {
     undo: putAll(
       [...before.values()].map((at) => [at, at.value]),
       redraws,
     ),
     redo: putAll(
-      [...before].map(([key, at]) => [at, now.get(key)?.value]),
+      [...before].map(([key, at]) => [at, after?.get(key)?.value]),
       redraws,
     ),
   }
@@ -157,16 +156,16 @@ export function watchKeptState(
   return () => {
     const after = new Map(keptState(runtime, state))
     const changes = open ?? noChanges()
+    changes.after = after
     for (const key of new Set([...before.keys(), ...after.keys()])) {
       const [was, is] = [before.get(key), after.get(key)]
       if (same(was?.mark ?? was?.value, is?.mark ?? is?.value)) continue
-      changes.state = state
       if (redraw) changes.redraws.add(redraw)
       // the first value stands: it is the one from before the whole batch
       if (!changes.before.has(key))
         changes.before.set(key, { value: was?.value, put: (was ?? is)!.put })
     }
-    const step = open ? null : stepOf(runtime, changes)
+    const step = open ? null : stepOf(changes)
     if (step) attachVisualUndoToLastStep(runtime, step, previous)
   }
 }
@@ -226,6 +225,7 @@ export function beginUndoBatch(
   }
   let entry: IUndoRedoItem | null = null
   let undoCount = 0
+  let changes = (open = noChanges())
   // Univer appends each command's undo group while batching. Undo must run
   // newer commands first (inserting rows or overwriting a cell depends on
   // this), preserving the mutation order inside each command's own group.
@@ -238,6 +238,14 @@ export function beginUndoBatch(
           // own: Univer would add it to the item that is on top now.
           others.add(top).add(undone)
           if (!entry) return
+          // its cells are back already: the settings follow, and stay with them for a Redo
+          const step = stepOf(changes)
+          if (step) {
+            pushVisualUndo(runtime, step, entry)
+            const { id, params } = entry.undoMutations.at(-1)!
+            runtime.univer.__getInjector().get(ICommandService).syncExecuteCommand(id, params)
+          }
+          changes = open = noChanges()
           entry = null
           undoBatching?.dispose()
           undoBatching = openBatch()
@@ -260,7 +268,6 @@ export function beginUndoBatch(
     aiBulkUndoGate.cells = 0
     aiBulkUndoGate.pushed = 0
   }
-  const changes = (open = noChanges())
   let settled = false
   return {
     /** Whether the batch's own undo item is the newest in the history. */
@@ -273,7 +280,7 @@ export function beginUndoBatch(
       try {
         open = null
         // a run too large for the history has no step at all
-        const step = options.userAction || !aiBulkUndoGate.dropped ? stepOf(runtime, changes) : null
+        const step = options.userAction || !aiBulkUndoGate.dropped ? stepOf(changes) : null
         if (step) pushVisualUndo(runtime, step, entry)
         subscription?.unsubscribe()
         // Style-only history replays without clearing the formulas underneath.
