@@ -79,10 +79,16 @@ export function emptyField(instr: string, nodes: XNode[], cached: Run[]): Run | 
 
 /** a field as one marker written back as read; null for one begun in another paragraph */
 export function wholeField(instr: string, nodes: XNode[]): Run | null {
-  if (nameOf(nodes[0]!) !== 'w:fldSimple' && !codeOf(nodes, true)) return null
-  const fldXml = nodes.map(serializeXNode).join('')
-  return { ...MARKER, instrField: instr.trim(), fldXml }
+  return nameOf(nodes[0]!) !== 'w:fldSimple' && !codeOf(nodes, true) ? null : asRead(instr, nodes)
 }
+
+/** field runs as one marker written back as read: also those of a code that runs on into the
+ * next paragraph */
+export const asRead = (instr: string, nodes: XNode[]): Run => ({
+  ...MARKER,
+  instrField: instr.trim(),
+  fldXml: nodes.map(serializeXNode).join(''),
+})
 
 /** what the page shows for a field without a result, which is no text; '' for any other run */
 export function emptyFieldLabel({ fldXml, instrField = '' }: Partial<Run>): string {

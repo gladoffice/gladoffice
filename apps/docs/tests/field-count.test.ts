@@ -240,4 +240,21 @@ describe('five edits and saves write every field once', () => {
       const least: Record<string, number> = { body: 24, header: 6 }
       expect(edited).toBeGreaterThanOrEqual(least[place] ?? CODES.length)
     })
+
+  // the body and a header lock such a paragraph
+  it.each(PLACES.filter(([place]) => !/^(?:body|header)$/.test(place)))(
+    'a code that runs on into the next paragraph, in a %s',
+    async (_place, part, docx, act) => {
+      const [first, last] = field('IF 1 = 1 "aCUTb" ""', run('RES')).split('CUT') as [
+        string,
+        string,
+      ]
+      const code = '<w:r><w:instrText xml:space="preserve">'
+      const inner = `<w:p>${run('Lead ')}${first}</w:instrText></w:r></w:p><w:p>${code}${last}</w:p>`
+      let bytes = await buildDocx(docx(inner))
+      const before = read(bytes, part).codes
+      for (let round = 0; round < 5; round++) bytes = saved(await editAndSave(bytes, act)).bytes
+      expect(read(bytes, part)).toMatchObject({ codes: before, open: 0, edited: 1 })
+    },
+  )
 })

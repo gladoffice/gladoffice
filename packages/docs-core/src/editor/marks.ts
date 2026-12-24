@@ -288,15 +288,14 @@ function highlightCss(value: unknown): string | null {
 /** Cross-reference (REF field): gray background, title hints the target bookmark, text is the cached display result */
 export const RefFieldMark = Mark.create({
   name: 'refField',
+  inclusive: false,
   addAttributes() {
     // instr: the original instruction with its switches (null = plain REF name \h); dirty: Word recomputes on open
     const instr = { default: null }
     const fieldId = { default: null, rendered: false }
     return { name: { default: '' }, instr, dirty: { default: false }, fieldId, kept: KEPT_ATTR }
   },
-  parseHTML() {
-    return [{ tag: 'span[data-ref-field]' }]
-  },
+  parseHTML: () => [{ tag: 'span[data-ref-field]' }],
   renderHTML({ mark }) {
     return [
       'span',

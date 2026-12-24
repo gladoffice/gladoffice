@@ -574,6 +574,69 @@ describe('edits that keep every field save (review round 4)', () => {
     },
   )
 
+  /** one letter typed at `text`, saved: the body's shape */
+  const typedAt = async (body: string, text: string, offset?: number) => {
+    const act = (e: Editor) => e.view.dispatch(e.state.tr.insertText('Z', after(e, text, offset)))
+    return shape(saved(await editAndSave(body, act)).xml)
+  }
+  const code = (instr: string) =>
+    `<w:r><w:instrText xml:space="preserve">${instr}</w:instrText></w:r>`
+  const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+
+  it('a cell paragraph whose field has its code run on into the next one keeps begin and code', async () => {
+    const rule =
+      `${run('Lead ')}${mark('begin')}${code(' IF ')}${field('MERGEFIELD Sex', 'm')}${code('= "m" "Dear Sir,')}</w:p>` +
+      `<w:p>${code('We write." "" ')}${mark('separate')}${run('Dear Sir,')}</w:p><w:p>${run('We write.')}${mark('end')}`
+    const text = 'Lead{IF{MERGEFIELD Sex|m}= "m" "Dear Sir,/We write." ""|Dear Sir,/We write.}/'
+    const body = table([[rule, run('x')]])
+    expect(await typedAt(body, 'Lead', 0)).toContain(text.replace('Lead', 'ZLead'))
+    expect(await typedAt(body, 'Dear', 0)).toContain(text.replace('|Dear', '|ZDear'))
+    expect(await typedAt(body, 'We', 0)).toContain(text.replace('/We write.}', '/ZWe write.}'))
+  })
+
+  it('a field in the result of a link, or of a field over several paragraphs, keeps its text', async () => {
+    const see = run('see ') + field('REF x \\h', 'Table 3') + run(' there')
+    const link = field('HYPERLINK "https://example.com/a"', 'LINK').replace(run('LINK'), see)
+    const long = (inner: string) =>
+      field('INCLUDETEXT "a.docx"', 'LINK').replace(
+        run('LINK'),
+        `${inner}</w:p><w:p>${run('Second')}`,
+      )
+    for (const inner of [link, long(see), long(link)])
+      expect(await typedAt(table([[inner, run('x')]]), 'ee ', 0)).toMatch(/\|sZee ?Table 3 ?there/)
+    expect(await typedAt(`<w:p>${link}</w:p>`, 'ee ', 0)).toContain('|sZee Table 3 there}/')
+  })
+
+  const enter = (e: Editor) => {
+    const event = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })
+    e.view.someProp('handleKeyDown', (handler) => handler(e.view, event))
+  }
+
+  it.each(KINDS)('text typed behind a %s, or after Enter there, is outside it', async (code) => {
+    const line = run('Lead ') + field(code, 'Result')
+    // a paragraph of the body with one of these is not editable
+    const own = /^(?:DOCPROPERTY|TOC|BIBLIOGRAPHY)/.test(code) ? [] : [`<w:p>${line}</w:p>`]
+    for (const body of [...own, table([[line, run('x')]])]) {
+      expect(await typedAt(body, 'Result')).toContain('Result}Z/')
+      const entered = await editAndSave(body, (e) => {
+        e.commands.setTextSelection(after(e, 'Result'))
+        enter(e)
+        e.view.dispatch(e.state.tr.insertText('mine'))
+      })
+      expect(shape(saved(entered).xml)).toContain('Result}/mine/')
+    }
+  })
+
+  it('a line begun behind the last word of a field over several paragraphs is outside it', async () => {
+    const lines = field('INCLUDETEXT "a.docx"', `One</w:t></w:r></w:p><w:p><w:r><w:t>Two`)
+    const outcome = await editAndSave(table([[lines, run('x')]]), (e) => {
+      e.commands.setTextSelection(after(e, 'Two'))
+      enter(e)
+      e.view.dispatch(e.state.tr.insertText('mine'))
+    })
+    expect(shape(saved(outcome).xml)).toContain('|One/Two}/mine/')
+  })
+
   it('bytes written as read are not unpacked', () => {
     const notAZip = strToU8('fldChar')
     expect(() => checkFields(notAZip, notAZip.slice(), {})).not.toThrow()
