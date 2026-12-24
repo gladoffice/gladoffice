@@ -19366,7 +19366,7 @@
                               },
                               "type": "object"
                             },
-                            "maxItems": 256,
+                            "maxItems": 1024,
                             "type": "array"
                           },
                           "required": true,
