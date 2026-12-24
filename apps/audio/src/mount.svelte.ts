@@ -20,6 +20,7 @@ import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
+import { asRecorded } from './controller-parts'
 import {
   ACCEPT,
   availableFormats,
@@ -56,18 +57,9 @@ const holdsLabels = (encoding: EncodingId | undefined) => !!encoding?.startsWith
 
 type TagParts = (typeof import('./sound-info'))['soundInfoParts']
 let tagParts: TagParts | undefined
-/** a document whose mix is all of it: one track as recorded, its sound in one clip from 0 */
+/** a document whose mix is all of it */
 const onePlainTrack = ([track, ...others]: AudioDoc['tracks']): boolean =>
-  !others.length &&
-  (!track ||
-    (track.volume === 1 &&
-      !track.mute &&
-      !track.solo &&
-      !track.pan &&
-      !track.ducking &&
-      !track.colour &&
-      track.clips.length < 2 &&
-      track.clips.every((c) => !c.at && (c.volume ?? 1) === 1 && !c.fadeIn && !c.fadeOut)))
+  !others.length && (!track || (asRecorded(track) && !track.solo && !track.colour))
 
 /**
  * The tag reader and the one writer of Info into sound files (docs/format/gladaudio.md, One
@@ -631,20 +623,14 @@ export async function mountEditor(
       // quick and lossless (owner decision, 2026-12-17; docs/spec/audio.md, Recovery)
       const background = !!options?.background && !isProjectFormat(own)
       // more than a WAV holds is a project, restored as a new one; where storage has no room for
-      // that, the WAV of the mix, which a restored tab saves elsewhere
+      // that, or it cannot be made, the WAV of the mix, which a restored tab saves elsewhere
       const layered = background && !onePlainTrack(doc.tracks)
-      const asProject = layered && !options?.small
-      const recovery = background && !asProject
-      const writing: FormatId = asProject
-        ? 'gladaudio'
-        : recovery
-          ? bits === 24
-            ? 'wav24'
-            : 'wav'
-          : own
+      let asProject = layered && !options?.small
+      const mixAs: FormatId = bits === 24 ? 'wav24' : 'wav'
+      let writing: FormatId = asProject ? 'gladaudio' : background ? mixAs : own
       if (!options?.background) savingFormat = own
       const fileName = background
-        ? `${base(name)}.${asProject ? 'gladaudio' : 'wav'}`
+        ? `${base(name)}.wav`
         : chosen && !chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`))
           ? `${base(name)}.${chosen.extensions[0]}`
           : name
@@ -686,20 +672,29 @@ export async function mountEditor(
         recoveryStop = stop
       }
       // only Save (no format chosen) may keep the file's own bytes
+      const write = () =>
+        bytesFor(writing, kbps, !!options?.background, {
+          inPlace,
+          chosen: !!chosen,
+          recovery: background && !asProject,
+          signal: stop.signal,
+          ...(options?.onProgress ? { onProgress: options.onProgress } : {}),
+        })
       const {
         bytes,
         state: mixed,
         rev: mixedRev,
         dropped,
-      } = await bytesFor(writing, kbps, !!options?.background, {
-        inPlace,
-        chosen: !!chosen,
-        recovery,
-        signal: stop.signal,
-        ...(options?.onProgress ? { onProgress: options.onProgress } : {}),
-      }).finally(() => {
-        if (recoveryStop === stop) recoveryStop = undefined
-      })
+      } = await write()
+        .catch((error: unknown) => {
+          if (!asProject || stop.signal.aborted) throw error
+          asProject = false
+          writing = mixAs
+          return write()
+        })
+        .finally(() => {
+          if (recoveryStop === stop) recoveryStop = undefined
+        })
       // a recovery copy is never adopted as the saved file
       if (!options?.background) handOut(bytes, mixed)
       const wav = writing === 'wav' || writing === 'wav24'
@@ -707,8 +702,8 @@ export async function mountEditor(
       const mimeType = FORMATS.find((f) => f.id === writing)!.mimeType
       const file = {
         id: original?.id ?? untitledId,
-        name: fileName,
-        ...(recovery ? recoveryCopy(bytes, mixed.meta) : { bytes }),
+        name: asProject ? fileName.replace(/wav$/, 'gladaudio') : fileName,
+        ...(background && !asProject ? recoveryCopy(bytes, mixed.meta) : { bytes }),
         ...(asProject ? { asNew: true as const } : {}),
         ...(layered && !asProject ? { saveAsFirst: true as const } : {}),
         mimeType,

@@ -357,17 +357,19 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
 MP3 tab is a WAV of the sound, named .wav`, `a new recovery capture cancels the encode of the
 last one`.
   **More than one plain track** (decision 2026-12-24): a WAV holds only the mix, so a sound file's tab that is
-  more than one plain track (a second track; a mute, solo, volume, pan, ducking or colour; more
-  than one clip, or a clip moved, faded or with its own volume) writes its copy as a project,
+  more than one plain track (a second track; a mute, solo, volume, pan, ducking or colour; a
+  gap before or between its clips, or a clip faded or with its own volume; clips that adjoin, as a cut leaves them, are plain) writes its copy as a project,
   `<name>.gladaudio`, marked `asNew` (shell.md, Restore): a restored WAV had one track, and was silent when
   the only track with sound was muted. Its sounds are the files a save writes, FLACs where a sound
   has none yet: they and the ZIP are made in the encode Worker, as for every save of a project (ten
   minutes of stereo held the page for seconds), and a sound's file is kept for the next copy. One plain track stays a WAV, without the track's name.
-  A Save or a newer copy stops the Worker. A project over the 2 GiB a reader takes has no copy, and
-  the shell says so once with the reason. Where storage has no
+  A Save or a newer copy stops the Worker. Where a project cannot be
+  made (over the 2 GiB or eight channels a reader takes, a failing Worker) or storage has no
   room for it (`EditorSaveOptions.small`), the copy is the WAV of the mix, marked `saveAsFirst`.
   Acceptance (`apps/audio/tests/save-safety.test.ts`): `a recovery copy of a sound tab with
-tracks or a mixer setting is a project`; (`encode-resample.test.ts`): `a project's sounds and ZIP are made in the encode Worker, a sound once, and the document keeps its samples`, `a stopped
+tracks or a mixer setting is a project`, `a project that cannot be made leaves the mix as the
+recovery copy`; (`recovery-tags.test.ts`): `keeps the tags and the cover through one cut, whose
+two clips adjoin`; (`encode-resample.test.ts`): `a project's sounds and ZIP are made in the encode Worker, a sound once, and the document keeps its samples`, `a stopped
 recovery copy of a project terminates the encode Worker`.
   **A restored tab never writes less over the file than it had.** A WAV cannot hold an ID3
   frame, a Vorbis comment or a FLAC's cover, so the copy of an MP3, FLAC or Opus also keeps the

@@ -135,6 +135,21 @@ describe('saves that must not be lost', () => {
     expect(Math.max(...sound)).toBeGreaterThan(0.5)
   })
 
+  it('a project that cannot be made leaves the mix as the recovery copy', async () => {
+    // a project holds at most eight channels
+    await open(
+      soundFile(
+        Array.from({ length: 9 }, () => ramp(1)),
+        'amb.wav',
+      ),
+    )
+    click('toolbar.addTrack')
+    const copy = await ui.handle!.save({ background: true })
+    expect(copy).toMatchObject({ name: 'amb.wav', mimeType: 'audio/wav', saveAsFirst: true })
+    expect(copy.asNew).toBeUndefined()
+    expect(readWav(copy.bytes).channels).toHaveLength(9)
+  })
+
   it('a new recovery capture cancels the encode of the last one', async () => {
     await open(mp3File())
     await applyEffect('effect.gain', [-1])

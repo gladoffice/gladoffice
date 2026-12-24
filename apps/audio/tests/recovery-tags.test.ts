@@ -6,7 +6,18 @@ import type { OfficeFile } from '@gladoffice/platform'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { withTags } from '@gladoffice/audio-core/tags'
 import { readSoundTags } from '@gladoffice/audio-core/tags-file'
-import { RATE, applyEffect, open, ramp, setup, soundFile, stubDecoder, ui } from './harness'
+import {
+  RATE,
+  applyEffect,
+  click,
+  open,
+  ramp,
+  selectFrames,
+  setup,
+  soundFile,
+  stubDecoder,
+  ui,
+} from './harness'
 
 const mpeg = new Uint8Array(417)
 mpeg.set([0xff, 0xfb, 0x90, 0x64])
@@ -129,6 +140,19 @@ describe('a restored sound tab', () => {
     // once saved, the file itself is the source again
     ui.handle!.saved!(saved)
     expect((await ui.handle!.save()).bytes).toBe(saved.bytes)
+  })
+
+  it('keeps the tags and the cover through one cut, whose two clips adjoin', async () => {
+    const file = flacFile()
+    await open(file)
+    selectFrames(100, 300)
+    click('toolbar.delete')
+    const copy = await recovery()
+    expect(copy).toMatchObject({ name: 'song.wav', keepsTags: true })
+    expect(copy.asNew ?? copy.saveAsFirst).toBeUndefined()
+    await restore(copy)
+    const saved = await ui.handle!.save({ format: 'flac', ownFormat: true })
+    expect(readSoundTags(saved.bytes)).toEqual(readSoundTags(file.bytes))
   })
 
   it('asks where first when a Save of the file itself would: tags or a coding not written here', async () => {

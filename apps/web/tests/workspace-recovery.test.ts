@@ -1613,9 +1613,10 @@ it.each(['image', 'audio'] as const)(
         return write(mutations)
       })
       const tab = workspace.createTab(kind, officeFile('photo', 'photo.png', 'v0'))
-      const context = await mount(tab, (options) =>
-        officeFile('photo', 'photo.png', options?.small ? 'flat' : 'layers'),
-      )
+      const context = await mount(tab, (options) => ({
+        ...officeFile('photo', 'photo.png', options?.small ? 'flat' : 'layers'),
+        ...(kind === 'audio' && !options?.small ? { asNew: true as const } : {}),
+      }))
       context.onDirty(true)
       await vi.advanceTimersByTimeAsync(3100)
       expect(text(await platform.autosave.get('photo'))).toBe('flat')
@@ -1625,6 +1626,52 @@ it.each(['image', 'audio'] as const)(
     }
   },
 )
+
+it("a plain sound's copy that storage has no room for is not made twice", async () => {
+  const asked: unknown[] = []
+  const tab = workspace.createTab('audio', officeFile('talk', 'talk.wav', 'v0'))
+  const context = await mount(tab, (options) => {
+    asked.push(options?.small)
+    return officeFile('talk', 'talk.wav', 'v1')
+  })
+  vi.spyOn(storage, 'write').mockRejectedValue(new DOMException('full', 'QuotaExceededError'))
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  expect(asked).toEqual([undefined])
+  expect(notified()).toContain('recoveryFailed')
+})
+
+it('a copy that is a document of its own never chooses the format of a plain Save', async () => {
+  const asked: unknown[] = []
+  const tab = workspace.createTab('audio', officeFile('take', 'take.wav', 'v0'))
+  let context!: EditorContext
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container, given): Promise<EditorHandle> => {
+      context = given
+      return {
+        save: async (options) => {
+          if (options?.background)
+            return { ...officeFile('take', 'take.gladaudio', 'copy'), asNew: true }
+          asked.push([options?.format, options?.ownFormat])
+          return officeFile('take', 'take.wav', 'v1')
+        },
+        // the file is a 24-bit WAV, which its name does not say
+        saveFormats: () => [
+          { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
+          { id: 'wav24', extensions: ['wav'], mimeType: 'audio/wav' },
+          { id: 'gladaudio', extensions: ['gladaudio'], mimeType: 'application/x-gladaudio' },
+        ],
+        dispose: vi.fn(),
+      }
+    },
+  }))
+  vi.spyOn(platform.files, 'save').mockImplementation(async (file) => file)
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  expect(tab.recoveryFile?.name).toBe('take.gladaudio')
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(asked).toEqual([[undefined, undefined]])
+})
 
 it('a tab restored from its copy is not captured again until an edit', async () => {
   // the copy a crash left behind
