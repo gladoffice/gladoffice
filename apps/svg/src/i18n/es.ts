@@ -552,8 +552,12 @@ export default {
   'io.svg.definitionHoisted': '{count} definición(es) se movieron a <defs>.',
   'io.svg.cssUnsupported':
     'Las reglas CSS no admitidas se conservaron como hoja de estilos: {selectors}.',
+  'io.svg.cssStripped':
+    'Se eliminaron las partes de la hoja de estilos que se cargan desde fuera del archivo, como una fuente vinculada.',
   'io.svg.scriptStripped':
     'Se eliminaron los scripts y los controladores de eventos del marcado importado.',
+  'io.svg.nestedTooDeep':
+    'No se puede abrir este dibujo: sus grupos están anidados en más de {levels} niveles. Desagrupa algunos en la aplicación con la que se creó.',
   'io.svg.linkedPictures':
     '{count} imagen(es) vinculada(s) no se cargan y se muestran vacías. Sus direcciones se conservan en el archivo.',
   'io.svg.scriptPreserved':

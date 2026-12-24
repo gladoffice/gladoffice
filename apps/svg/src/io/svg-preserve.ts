@@ -160,6 +160,17 @@ const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'backgrou
 /** Pictures a `data:` address may carry; `blob:` addresses are this page's own. */
 const SAFE_IMAGE_URL = /^(data:image\/(png|jpe?g|gif|webp|avif|bmp|svg\+xml)[;,]|blob:)/
 
+/**
+ * A CSS call that may load: `url()` or `src()` of anything but a fragment (`%23`: one inside an
+ * embedded SVG) or an embedded picture or font. Every opening is judged by what follows it, never
+ * by where a string, comment or rule seems to end, so nothing before it can hide it.
+ */
+const LOADING_CALL =
+  /(?:url|src)\((?![ \t\r\n\f]*["']?[ \t\r\n\f]*(?:#|%23|blob:|data:(?:image\/(?:png|jpe?g|gif|webp|avif|bmp|svg\+xml)[;,]|font\/|application\/(?:x-)?font-)))\s*(?:"[^"]*"?|'[^']*'?)?[^)]*\)?/gi
+
+/** `image-set()` loads from a plain string too; one that does not close goes to the end of its value. */
+const IMAGE_SET = /(?:-webkit-)?image(?:-set)?\((?:(?:[^()]|\([^()]*\))*\)|[^;}]*)/gi
+
 /** A path relative to the file: no scheme, not `//host` or `/\host`, not the site root. */
 const RELATIVE_PATH = /^(?![a-z][a-z\d+.-]*:)(?![/\\])/
 
@@ -192,48 +203,35 @@ function isSafeUrl(value: string, tag: string | undefined): boolean {
   return false
 }
 
-/** The targets of every `url(…)` in a value, unquoted. */
-function urlTargets(value: string): string[] {
-  return [...value.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi)].map(
-    (m) => m[1] ?? m[2] ?? m[3] ?? '',
-  )
-}
-
-/** A `url(…)` reference to anything but a fragment or an embedded picture. */
-function hasRemoteUrl(value: string): boolean {
-  return urlTargets(value).some((target) => {
-    const url = compact(target)
-    return !url.startsWith('#') && !SAFE_IMAGE_URL.test(url)
+/** The CSS with the escapes of letters resolved, as `u\72l(` is `url(`; any other escape says it is none. */
+const plainNames = (css: string): string =>
+  css.replace(/\\(?:([0-9a-f]{1,6})(?:\r\n|\s)?|[^])/gi, (whole, hex?: string) => {
+    const char = hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0xffff)) : whole[1]!
+    return /[a-z-]/i.test(char) ? char : whole
   })
-}
 
-/** CSS escapes resolved, so `u\72l(` reads as `url(`. */
-function cssUnescaped(css: string): string {
-  return css.replace(/\\([0-9a-f]{1,6})\s?|\\([\s\S])/gi, (_, hex: string, char: string) =>
-    hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff) || 0xfffd) : char,
-  )
+/** Whether a value loads from an address that is no fragment and not embedded. */
+function hasRemoteUrl(value: string): boolean {
+  const plain = plainNames(value)
+  return plain.search(LOADING_CALL) >= 0 || /image-set\(/i.test(plain)
 }
 
 /**
  * A stylesheet or a `style` attribute without anything that loads or runs: no `@import`,
- * no `url(…)` but a fragment or an embedded picture, no `image-set()`, no `expression()`,
- * `behavior` or `-moz-binding`. `@keyframes`, `animation` and every other rule stay as
- * they are. Returns the text unchanged when there is nothing to drop.
+ * no `url(…)` but a fragment or an embedded picture or font, no `image-set()`, no
+ * `expression()`, `behavior` or `-moz-binding`. `@keyframes`, `animation` and every other rule stay
+ * as they are. Returns the text unchanged when there is nothing to drop.
  */
 export function sanitizeCss(css: string): { css: string; stripped: boolean } {
-  const clean = (text: string) =>
-    text
-      .replace(/@import\b[^;]*;?/gi, '')
-      .replace(/url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)/gi, (whole) =>
-        hasRemoteUrl(whole) ? 'none' : whole,
-      )
-      .replace(/(?:-webkit-)?image(?:-set)?\((?:[^()]|\([^()]*\))*\)/gi, 'none')
-      .replace(/expression\s*\(/gi, 'none(')
-      .replace(/(?:behavior|-moz-binding)\s*:[^;}]*;?/gi, '')
-  const decoded = css.includes('\\') ? cssUnescaped(css) : css
-  const result = clean(decoded)
-  if (result === decoded) return { css, stripped: false }
-  return { css: result, stripped: true }
+  const plain = plainNames(css)
+  // a space for what goes, or the text around it could join into a new name
+  const result = plain
+    .replace(/@import\b[^;]*;?/gi, ' ')
+    .replace(LOADING_CALL, 'none')
+    .replace(IMAGE_SET, 'none')
+    .replace(/expression\s*\(/gi, 'none(')
+    .replace(/(?:behavior|-moz-binding)\s*:[^;}]*;?/gi, ' ')
+  return result === plain ? { css, stripped: false } : { css: result, stripped: true }
 }
 
 /**
@@ -250,7 +248,7 @@ export function isUnsafeAttribute(name: string, value: string, tag?: string): bo
   if (compact(value).includes('javascript:')) return true
   if (URL_ATTRIBUTES.has(local) && !isSafeUrl(value, tag)) return true
   if (local === 'style') return sanitizeCss(value).stripped
-  return value.includes('url(') && hasRemoteUrl(value)
+  return hasRemoteUrl(value)
 }
 
 /**
