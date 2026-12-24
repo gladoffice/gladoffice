@@ -40,7 +40,7 @@ import {
 } from './xlsx-threaded-comments'
 
 export type { SheetThread, SheetThreadReply } from './xlsx-threaded-comments'
-import { asBefore, followNotes, NOTE_SHAPES, notesDrawing } from '../glad/move-notes'
+import { asBefore, boxesOf, followNotes, NOTE_SHAPES, notesDrawing } from '../glad/move-notes'
 
 export class NoteEditError extends Error {}
 
@@ -539,10 +539,16 @@ export async function applySheetNotes(
     const vml = stripNoteShapes(original)
     const end = vml.lastIndexOf('</xml>')
     if (end === -1) throw new NoteEditError(`${existingVmlPath} is not a VML drawing.`)
-    const firstId = nextShapeId(vml)
+    const firstId = nextShapeId(original)
     const pictures = await notePictureFills(pkg, existingVmlPath, notes, carried, touchedEntries)
+    // GladOffice: a note has its box from the file until its picture changes
+    const boxes = boxesOf(original)
     const shapes = notes
-      .map((note, index) => noteShape(note, index, firstId, pictures.get(noteImageKey(note))))
+      .map(
+        (note, index) =>
+          (note.picture === undefined && boxes.get(cellRef(note))) ||
+          noteShape(note, index, firstId, pictures.get(noteImageKey(note))),
+      )
       .join('')
     pkg.write(existingVmlPath, vml.slice(0, end) + shapes + vml.slice(end))
     touchedEntries.add(existingVmlPath)

@@ -2773,8 +2773,11 @@ saves its drawing and undoes`;
   inserted or deleted, and is saved there with its author; the file's own comments never
   move by themselves, so any of these saves the sheet's notes again. While no note of the
   sheet is new or edited, the save changes only the cell and the box's place of each one, so
-  their fonts, box sizes and which are always shown stay; a new or edited note writes the
-  sheet's notes anew, as plain text in default boxes. The CLI and MCP move and delete the
+  their fonts, box sizes and which are always shown stay. A new or edited note is written as
+  plain text, a new one in a default box; an edited one keeps its box, and the other notes stay
+  as they were (`an edited note is saved with its new text and leaves the other one as it was`,
+  `a new note leaves the others as they were and gets a box of its own`). Only a note that a
+  sort takes to another cell in the same save loses its fonts. The CLI and MCP move and delete the
   notes of changed rows and columns in the same way (`moveSheetNotes`,
   `src/glad/move-notes.ts` in the gateway).
   A threaded comment keeps its thread and replies at the note's cell. Its words never stay

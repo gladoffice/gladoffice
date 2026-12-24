@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 6738          |
+| xlsx-gateway | `6f20ab6380`    | 6748          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -188,9 +188,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
   `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
   `src/gateway/xlsx-namespace.ts`: XML reader.
-- `src/gateway/xlsx-notes.ts`: notes follow moved cells (`src/glad/move-notes.ts`), threads go or become
-  notes before upstream's writer sees them (`src/glad/threads.ts`); the notes' own drawing beside a
-  header's; strict files; XML reader. Test: `tests/threads-removed.test.ts`.
+- `src/gateway/xlsx-notes.ts`: notes follow moved cells and keep their box, and their fonts until they
+  are edited (`src/glad/move-notes.ts`), threads go or become notes before upstream's writer sees them
+  (`src/glad/threads.ts`); the notes' own drawing beside a header's; strict files; XML reader. Test:
+  `tests/threads-removed.test.ts`.
 - `tests/threaded-comments-sync.test.ts`: a note without a thread's id is an ordinary note, never an
   edit in its writer's name.
 - `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: a shape's text and a picture's

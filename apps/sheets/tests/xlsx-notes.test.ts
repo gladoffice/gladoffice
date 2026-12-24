@@ -247,14 +247,35 @@ describe('note snapshots', () => {
       expect(vml).not.toContain('_x0000_s1026')
     })
 
-    it('an edited note is saved with its new text', async () => {
+    it('an edited note is saved with its new text and leaves the other one as it was', async () => {
       const { comments, vml } = await excelNotes([
         { row: 0, column: 1, ...first },
         { row: 4, column: 0, author: 'Ann', text: 'edited' },
       ])
       expect(comments).toContain('edited</t>')
       expect(comments).not.toContain('second')
+      expect(comments).toMatch(/<author>Ben<\/author><author>Ann<\/author>/)
+      expect(comments).toContain(
+        `<comment ref="B1" authorId="0" shapeId="0"><text>${bold}</text></comment>`,
+      )
       expect(vml.match(/ObjectType="Note"/g)).toHaveLength(2)
+      expect(vml).toContain(shape(1025, '\n   2, 15, 0, 2, 9, 15, 12, 2', 0, 1))
+      expect(vml).toContain(shape(1026, '1, 15, 4, 2, 3, 15, 8, 2', 4, 0))
+    })
+
+    it('a new note leaves the others as they were and gets a box of its own', async () => {
+      const { comments, vml } = await excelNotes([
+        { row: 0, column: 1, ...first },
+        { row: 4, column: 0, author: 'Ann', text: 'second' },
+        { row: 6, column: 2, author: 'Eve', text: 'new' },
+      ])
+      expect(comments).toContain(`<text>${bold}</text></comment>`)
+      expect(comments).toContain('<text><t>second</t></text></comment>')
+      expect(comments).toContain('new</t>')
+      expect(vml).toContain(shape(1025, '\n   2, 15, 0, 2, 9, 15, 12, 2', 0, 1))
+      expect(vml).toContain(shape(1026, '1, 15, 4, 2, 3, 15, 8, 2', 4, 0))
+      const ids = [...vml.matchAll(/<v:shape id="([^"]*)"/g)].map((match) => match[1])
+      expect(new Set(ids).size).toBe(3)
     })
   })
 
@@ -340,7 +361,7 @@ describe('note pictures', () => {
       plan.replaced.get('xl/drawings/vmlDrawing1.vml') ??
       plan.added.get('xl/drawings/vmlDrawing1.vml')
     expect(vml).not.toContain('type="frame"')
-    expect(vml).not.toContain('<v:imagedata')
+    expect(vml).not.toContain('relid=')
   })
 
   it('leaves the VML relationships and the media part alone', async () => {
