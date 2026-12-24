@@ -139,7 +139,8 @@ Code & Text (`apps/code`):
   a BOM saves as UTF-8 (no BOM) unless the user picks its original encoding under _Save
   with encoding_. UTF-8 and UTF-16 files with a BOM keep theirs. An unedited file whose
   save encoding was not changed still goes back byte for byte, and so does one whose edits were
-  all undone (the tab stays unsaved until that Save; shell.md, Save state).
+  all undone (the tab stays unsaved until that Save; shell.md, Save state); the next edited Save
+  is still in UTF-8.
 - When the chosen save encoding cannot hold a character, Save is refused and writes nothing
   (coordinator decision, 2026-12-07: a file is never rewritten in another encoding unasked):
   the save fails with "Not saved: some characters do not exist in {encoding}. Choose another
@@ -203,6 +204,7 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `the outline goes to a heading's own line in a mixed file` (`apps/code/tests/chrome.test.ts`)
 - `an unedited file is saved byte for byte`
 - `a file whose edits were all undone is saved byte for byte`
+- `a Save after undoing every edit leaves the next edited Save in UTF-8`
 - `a line-ending change is one undo step`
 - `random edits of … undo and redo to the same text and bytes` (`apps/code/tests/undo-walk.test.ts`)
 - `a recovery copy keeps the chosen save encoding after a reload`

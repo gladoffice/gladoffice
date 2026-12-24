@@ -312,7 +312,7 @@ export function createSvgAgentSurface(
         summary: said('agent.unchanged'),
       }
     step(run)(() => editor.document.execute(AgentBatchCommand(base, result.project)))
-    editor.keepViewState()
+    editor.keepViewState(base)
     const checks = newChecks(base, result.project)
     return {
       mutated: true,

@@ -200,6 +200,10 @@ export function keepProps(o: Light | Camera): () => void {
   }
 }
 
+/** `given` without the values as they are described: sent back, they are no change */
+export const changed = <T extends object>(given: T, described: T): T =>
+  Object.fromEntries(Object.entries(given).filter(([k, v]) => v !== described[k as keyof T])) as T
+
 const shown = (n: number) => Math.round(n * 1e4) / 1e4
 
 export function lightProps(light: Light): LightProps {

@@ -316,6 +316,22 @@ describe('encodings and line endings in Code & Text', () => {
     }
   })
 
+  it('a Save after undoing every edit leaves the next edited Save in UTF-8', async () => {
+    const { handle, editor, picker } = await open(file('cities.txt', gbk()))
+    editor.dispatch({ changes: { from: 0, insert: '新' } })
+    await handle.undo!()
+    flushSync()
+    const saved = await handle.save()
+    expect([...saved.bytes]).toEqual([...gbk()])
+    handle.saved!(saved, saved.rev)
+    flushSync()
+    expect(picker('encoding').textContent?.trim()).toBe('GBK → UTF-8')
+    editor.dispatch({ changes: { from: 0, insert: '新' } })
+    flushSync()
+    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe(`新${chinese}`)
+    handle.dispose()
+  })
+
   it('a line-ending change is one undo step', async () => {
     const { handle, editor, choose, picker } = await open(
       file('a.txt', new TextEncoder().encode('one\r\ntwo\r\n')),

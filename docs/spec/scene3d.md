@@ -249,8 +249,8 @@ step; a bad operation rejects the whole batch with an error that names its index
 reason and the usage, and leaves the document unchanged. Each operation records what it
 needs to undo itself (inverse operations, or the detached object for a removal). The described
 tree rounds light, camera and transform values; an operation changes only the values that differ
-from what is described, so the others keep the full precision they were read with, as does a value
-brought back by undo.
+from what is described, so the others keep the full precision they were read with (also when a value is typed exactly as shown), as does a
+value brought back by undo.
 
 | Operation   | Fields                                                      | Does                                                                         |
 | ----------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |

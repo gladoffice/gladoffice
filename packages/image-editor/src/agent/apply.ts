@@ -136,8 +136,6 @@ interface ApplyWarning {
 type ApplyResult =
   { summary: string[]; changed: boolean; warnings?: ApplyWarning[] } | { failure: OpFailure }
 
-/** shown before a batch's name in the History panel: "AI: Levels" */
-
 type Raw = Record<string, unknown>
 
 const fail = (

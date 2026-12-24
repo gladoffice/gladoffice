@@ -591,6 +591,13 @@ describe('the scene document', () => {
       }
     }
     const before = exact()
+    // sent back as they are described, all of them stay
+    for (const { id, light, camera } of doc.describe()) {
+      const { light: _kind, ...values } = { light: '', ...light }
+      if (light) await doc.apply([{ op: 'set', id, params: values }])
+      if (camera) await doc.apply([{ op: 'set', id, params: { ...camera } }])
+    }
+    expect(exact()).toEqual(before)
     const ops: SceneOp[] = [
       { op: 'set', id: 'l', params: { penumbra: 0.7 } },
       { op: 'set', id: 'l', params: { color: '#ff0000', intensity: 3, range: 2, angle: 10 } },

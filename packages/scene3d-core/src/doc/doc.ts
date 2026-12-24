@@ -38,6 +38,7 @@ import {
   cameraProps,
   cameraType,
   cameraValues,
+  changed,
   cloneNode,
   countNodes,
   dataOf,
@@ -947,7 +948,7 @@ export class SceneDoc {
       }
       case 'light': {
         const light = o as Light
-        const next = lightValues(params)
+        const next = changed(lightValues(params), lightProps(light))
         const r: Ran = { ids: [id], undo: keepProps(light), redo: () => setLight(light, next) }
         r.redo()
         return r
@@ -961,7 +962,7 @@ export class SceneDoc {
 
   private setCameraProps(camera: Camera, params: Record<string, unknown>): Ran {
     const id = dataOf(camera)!.id
-    const given = cameraValues(params)
+    const given = changed(cameraValues(params), cameraProps(camera))
     const next = { ...cameraProps(camera, (n) => n), ...given }
     if (next.far <= next.near) fail('far must be more than near')
     if (next.camera === cameraType(camera)) {
