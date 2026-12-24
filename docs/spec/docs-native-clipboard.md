@@ -98,16 +98,19 @@ data included. A pasted block stands outside a content control over several bloc
 stays well formed around the blocks that stay. Pasted note marks are numbered again in
 document order, which Track Changes does not record.
 
+A copied chart names the original's data part while both show the same data. Once one of them
+is changed, the save gives the copy a chart part, workbook, style and colours of its own
+(`glad/chart-copy.ts` in the engine); its pictures and a linked workbook stay shared.
+
 Known limits:
 
-- a chart copied from an opened file shares the original's data part: data changed in the
-  copy, while the original is still there, is not saved;
 - content controls inside the cells of a pasted table are lost; their text stays;
 - a pasted table keeps its text, merged cells, column widths and its cells' own borders, but is
   saved with the default borders in place of its table-level ones (`convert/pm-table-model.ts`
   does not hand them on), though the page shows them.
 
-Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
+Acceptance (`packages/docs-core/tests/chart-copy.test.ts` for a copied chart's data,
+`apps/docs/tests/own-copy-paste.test.ts` for the rest):
 
 - `Docs cut and paste keeps a <kind>` for each kind above
 - `Docs cut and paste keeps a bookmark when its text alone is cut`

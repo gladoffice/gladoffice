@@ -17,7 +17,7 @@ import {
   unwrapBlockRevision,
   type Block,
   type ChartDisplay,
-  type ChartPatch,
+  type ChartEdit,
   type FieldDisplay,
   type ImageWrap,
   type NewChart,
@@ -72,7 +72,7 @@ export interface SavePlan {
    * Chart data edits. These patch the chart's own zip part, not the body
    * paragraph, which stays byte-identical. See chartPartPatches.
    */
-  chartPatches: Array<{ partPath: string; patch: ChartPatch }>
+  chartPatches: ChartEdit[]
   /**
    * docxIndex of an original block -> its index in saveBlocks. Ink
    * annotations anchor by docxIndex and the engine wants finalBlocks indexes.
@@ -301,7 +301,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   >()
 
   const saveBlocks: SaveBlock[] = []
-  const chartPatches: Array<{ partPath: string; patch: ChartPatch }> = []
+  const chartPatches: ChartEdit[] = []
+  const chartCopies: (Partial<ChartEdit> & { at: number; partPath: string })[] = []
   const saveBlockIndexByDocx = new Map<number, number>()
   let changedCount = 0
   const usedIndexes = new Set<number>()
@@ -494,8 +495,11 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         const fieldText = fieldTextPatch(node, original)
         const formulaXml = formulaXmlPatch(node, original)
         // chart data edits live in the chart's own part; the body block stays original
-        const chartPatch = copy ? null : chartPatchOf(node, original)
-        if (chartPatch) {
+        const chartPatch = chartPatchOf(node, original)
+        if (copy && original.chartDisplay) {
+          const { partPath } = original.chartDisplay
+          chartCopies.push({ at: saveBlocks.length, partPath, patch: chartPatch?.patch })
+        } else if (chartPatch) {
           changedCount++
           chartPatches.push(chartPatch)
         }
@@ -843,6 +847,12 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   for (const node of doc.content ?? []) {
     planNode(node)
     yield
+  }
+  // a copy goes on naming the original's chart part while both show the same numbers
+  for (const { at, partPath, patch } of chartCopies) {
+    const block = saveBlocks[at]
+    if (block?.kind === 'xml' && (patch || chartPatches.some((edit) => edit.partPath === partPath)))
+      block.chart = { partPath, patch: patch ?? {} }
   }
 
   const attachShell = (emit: { at: number; idx: number }, side: 'open' | 'close') => {

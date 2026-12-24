@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
 | xlsx-gateway | `6f20ab6380`    | 5999          |
-| docx-engine  | `6f20ab6380`    | 3059          |
+| docx-engine  | `6f20ab6380`    | 3081          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -238,7 +238,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/colour-attributes.test.ts`).
 - `src/patch.ts`: calls into `src/glad/` for edited paragraphs, pictures, ids, header parts, notes and
   comments (`tests/para-id.test.ts`, `tests/hf-unlink-copy.test.ts`, `tests/notes.test.ts`,
-  `tests/comments.test.ts`, `tests/svg-image.test.ts`). In its lines: a relationship id written `r:id`,
+  `tests/comments.test.ts`, `tests/svg-image.test.ts`), and for a copied chart with data of its own
+  (`packages/docs-core/tests/chart-copy.test.ts`). In its lines: a relationship id written `r:id`,
   a section without a page size, a header reference written as an element pair
   (`tests/watermark-spec.test.ts`, `tests/hf-reference-quote-forms.test.ts`).
 - `src/generate.ts`: calls into `src/glad/` for runs with markup around them, cells, kept rows, box
