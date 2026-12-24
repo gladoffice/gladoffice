@@ -50,6 +50,7 @@
 
 ### Added
 
+- `convert report.docx --to zip` (MCP `convert`): Docs' Export Pages as Images, a PNG per page at 192 dpi.
 - `convert clip.glad --to remotion` (MCP `convert`, `export`): a video as the app's Remotion project, `<name>-remotion.zip`; `detail.lossy` names the motion it leaves out.
 - `convert` writes Word templates: `.docx` (also `.docm` and `.gladdoc`, without macros) to `.dotx`, and `.docm` to `.dotm` with its macros; `.potm` and `.ppsm` to `.pptm`, macros kept.
 - `pdf apply` (MCP `pdf_apply`) makes, changes and deletes form fields: `pdf_field_create` (text, checkbox, radio, dropdown, list, empty signature field), `pdf_field_update` (name, tooltip, choices, flags, rectangle, font size, colours) and `pdf_field_delete`, the in-app assistant's ops.
