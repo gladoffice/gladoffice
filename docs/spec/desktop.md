@@ -691,7 +691,9 @@ next one into it. `electron/presenter-window.ts` allows that one pop-up; until 2
   `window-management` stays refused and the main process does the placing. When the slides go full
   screen while the presenter window is open, the main window first moves to another screen (an
   external one first); it comes back to its place, maximised if it was, when they leave full
-  screen. A presenter window opened while the slides are already full screen goes to another
+  screen, or when the presenter window closes if full screen never started. With its old screen
+  unplugged meanwhile, it stays where it is, in its old size. An app closed during the show starts
+  in the old place, not full screen. A presenter window opened while the slides are already full screen goes to another
   screen (the laptop's own first). A Wayland session lets no app place its windows: there the
   slides fill the screen the main window is on, and the user moves either window.
 - **Its life**: it closes with the main window and when the page reloads or its process ends. It
@@ -704,7 +706,10 @@ opened under that name is closed, never shown`, `it goes nowhere, the app’s ow
 `it closes with the main window`, `on one screen nothing moves, and the slides stay in reach beside
 the presenter window`, `on two screens the slides go full screen on the external one, and the
 window comes back after`, `opened while the slides are full screen, it takes the other screen`,
-`full screen without a presenter window stays on its screen`); E2E
+`full screen without a presenter window stays on its screen`, `closed during the show, the next
+start opens where the window was, not full screen`, `its screen unplugged during the show, the
+window stays in reach`, `full screen that never started: a second click stays there, and the show’s
+end brings the window back`, `a presenter window closed over full screen slides moves nothing`); E2E
 (`e2e/desktop/presenter.spec.ts`): `Presenter View opens its window in the app, and either side ends
 or goes on as on the web`, `the presenter window reaches neither the app nor another page, and its
 links open in the browser`, `on two screens the slides go full screen on the other one, and closing

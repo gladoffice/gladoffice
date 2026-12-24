@@ -28,12 +28,14 @@ function fakeWindow(opener?: string) {
     }),
     getBounds: () => window.bounds,
     getNormalBounds: () => window.bounds,
-    setBounds: (bounds: Rectangle) => void (window.bounds = bounds),
+    setBounds: (bounds: Partial<Rectangle>) =>
+      void (window.bounds = { ...window.bounds, ...bounds }),
     isMaximized: () => window.maximized,
     maximize: () => void (window.maximized = true),
     unmaximize: () => void (window.maximized = false),
     isFullScreen: () => window.full,
     show: () => void (window.shown = true),
+    isDestroyed: () => false,
     destroy: vi.fn(() => void window.emit('closed')),
   })
   return window
@@ -135,6 +137,52 @@ describe('the presenter window (desktop.md)', () => {
     main.bounds = { ...main.bounds, x: 300 }
     main.emit('leave-full-screen')
     expect(main.bounds.x).toBe(300)
+  })
+
+  it('closed during the show, the next start opens where the window was, not full screen', () => {
+    const { main, presenter, open } = show([laptop, projector])
+    main.maximized = true
+    open()
+    expect(presenter.home).toBeUndefined()
+    presenter.fullScreen()
+    main.full = true
+    expect(presenter.home).toMatchObject({
+      x: 100,
+      width: 1280,
+      maximized: true,
+      fullScreen: false,
+    })
+  })
+
+  it('its screen unplugged during the show, the window stays in reach', () => {
+    const displays = [laptop, projector]
+    const { main, presenter, open } = show(displays)
+    open()
+    presenter.fullScreen()
+    displays.shift()
+    main.emit('leave-full-screen')
+    expect(main.bounds).toEqual({ x: 1920, y: 30, width: 1280, height: 820 })
+  })
+
+  it('full screen that never started: a second click stays there, and the show’s end brings the window back', () => {
+    const { main, presenter, open } = show([laptop, projector])
+    const { child } = open()
+    presenter.fullScreen()
+    presenter.fullScreen()
+    expect(main.bounds).toEqual(projector.workArea)
+    child.emit('closed')
+    expect(main.bounds.x).toBe(100)
+  })
+
+  it('a presenter window closed over full screen slides moves nothing', () => {
+    const { main, presenter, open } = show([laptop, projector])
+    const { child } = open()
+    presenter.fullScreen()
+    main.emit('enter-full-screen')
+    child.emit('closed')
+    expect(main.bounds).toEqual(projector.workArea)
+    main.emit('leave-full-screen')
+    expect(main.bounds.x).toBe(100)
   })
 
   it('opened while the slides are full screen, it takes the other screen', () => {

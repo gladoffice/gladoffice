@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Presenter View in the app (docs/spec/desktop.md, Presenter window): its window is the one
 // pop-up the main process allows, and the slides go full screen on the other screen of two.
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import {
   expect,
   test,
@@ -14,6 +15,11 @@ import { gladBytes } from '../web/glad-file'
 import { editor, endShowFromPresenter, openPresenterView } from '../web/helpers'
 import { launchApp, type Launched } from './electron'
 import { closeUpdateQuestion } from './desktop-helpers'
+
+test.skip(
+  process.platform === 'linux' && !process.env.GLADOFFICE_E2E_DISPLAY,
+  'headless Electron has a screen of one pixel and no full screen (CI runs under Xvfb with Openbox)',
+)
 
 /** two slides: notes and a web link on the first */
 function deck() {
@@ -163,7 +169,10 @@ test('on two screens the slides go full screen on the other one, and closing the
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.unmaximize())
   await expect.poll(main).toEqual({ full: false, maximized: false, x: 10 })
 
+  // closed during the show: the next start opens in the old place
   await present()
+  await audience().click({ position: { x: 5, y: 5 } })
+  await expect.poll(async () => (await main()).full).toBe(true)
   const exited = new Promise((done) => app.process().once('exit', done))
   await app
     .evaluate(({ BrowserWindow }) =>
@@ -173,4 +182,6 @@ test('on two screens the slides go full screen on the other one, and closing the
     )
     .catch(() => undefined)
   await exited
+  const saved = await readFile(join(launched.userData, 'window-state.json'), 'utf8')
+  expect(JSON.parse(saved)).toMatchObject({ x: 10, maximized: false, fullScreen: false })
 })

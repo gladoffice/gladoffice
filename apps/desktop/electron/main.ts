@@ -245,11 +245,13 @@ function createWindow(): void {
   current.on('maximize', maximized)
   current.on('unmaximize', maximized)
   current.on('close', (event) => {
-    writeWindowState(windowState(), {
+    const place = {
       ...current.getNormalBounds(),
       maximized: current.isMaximized(),
       fullScreen: current.isFullScreen(),
-    })
+    }
+    // closed while the slides fill the other screen: the place the window left for them
+    writeWindowState(windowState(), presenter?.home ?? place)
     const held = guard.request()
     if (held === 'pass') return
     event.preventDefault()

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Presenter View's window, the one pop-up the app opens (docs/spec/desktop.md, Presenter window):
 // the Slides page opens it empty and draws the notes, the timer and the slides into it.
-import type { BrowserWindow, BrowserWindowConstructorOptions, Rectangle, Screen } from 'electron'
+import type { BrowserWindow, BrowserWindowConstructorOptions, Screen } from 'electron'
 import { APP_ORIGIN } from './policy'
+import { placeOn, type WindowState } from './window-state'
 
 /** what a page asked `window.open` for */
 interface Asked {
@@ -17,13 +18,16 @@ export const isPresenterWindow = ({ url, frameName }: Asked): boolean =>
 export class PresenterWindow {
   private window: BrowserWindow | undefined
   /** where the main window was before its slides went to the other screen */
-  private home: { bounds: Rectangle; maximized: boolean } | undefined
+  home: WindowState | undefined
+  /** the slides filled the other screen, so leaving full screen brings the window back */
+  private filled = false
 
   constructor(
     private readonly main: BrowserWindow,
     private readonly screen: Pick<Screen, 'getAllDisplays' | 'getDisplayMatching'>,
   ) {
     main.webContents.on('did-create-window', (window) => this.opened(window))
+    main.on('enter-full-screen', () => (this.filled = true))
     main.on('leave-full-screen', () => this.back())
     main.on('closed', () => this.close())
   }
@@ -57,7 +61,10 @@ export class PresenterWindow {
     // Electron names the opener only now: a previewed embed can ask for the same name
     if (window.webContents.opener?.origin !== APP_ORIGIN) return window.destroy()
     this.window = window
-    window.on('closed', () => (this.window = undefined))
+    window.on('closed', () => {
+      this.window = undefined
+      if (!this.filled) this.back()
+    })
     window.webContents.on('will-navigate', (event) => event.preventDefault())
     window.show()
   }
@@ -69,9 +76,11 @@ export class PresenterWindow {
    */
   fullScreen(): void {
     const display = this.otherDisplay(false)
-    if (!this.window || !display || this.main.isFullScreen()) return
-    this.home = { bounds: this.main.getNormalBounds(), maximized: this.main.isMaximized() }
-    if (this.home.maximized) this.main.unmaximize()
+    if (!this.window || !display || this.home || this.main.isFullScreen()) return
+    const maximized = this.main.isMaximized()
+    this.home = { ...this.main.getNormalBounds(), maximized, fullScreen: false }
+    this.filled = false
+    if (maximized) this.main.unmaximize()
     this.main.setBounds(display.workArea)
   }
 
@@ -79,8 +88,14 @@ export class PresenterWindow {
     const home = this.home
     // forgotten first: on Linux, moving the window emits `leave-full-screen` again
     this.home = undefined
-    if (!home) return
-    this.main.setBounds(home.bounds)
+    if (!home || this.main.isDestroyed()) return
+    // its size alone when that screen was unplugged meanwhile
+    this.main.setBounds(
+      placeOn(
+        home,
+        this.screen.getAllDisplays().map(({ workArea }) => workArea),
+      ),
+    )
     if (home.maximized) this.main.maximize()
   }
 

@@ -10,7 +10,7 @@ interface Rect {
   height: number
 }
 
-interface WindowState {
+export interface WindowState {
   x?: number
   y?: number
   width: number
