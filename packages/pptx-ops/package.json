@@ -16,13 +16,15 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "buffer": "^6.0.3",
     "@gladoffice/docx-engine": "*",
+    "@gladoffice/math-latex": "*",
     "@gladoffice/pptx-engine": "*"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
     "typescript": "~6.0.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }
