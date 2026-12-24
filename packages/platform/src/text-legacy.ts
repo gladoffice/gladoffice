@@ -20,7 +20,8 @@ import {
 } from './text'
 
 // Windows writes text in the system's legacy encoding, not UTF-8 (GBK on Chinese
-// Windows, Shift_JIS on Japanese), so these are the candidates after UTF-8 fails.
+// Windows, Shift_JIS on Japanese), so these are the candidates after UTF-8 fails. The other
+// encodings are only read when chosen: a file in one opens as Western, which keeps its bytes.
 const LEGACY_ENCODINGS: readonly LegacyEncodingName[] = [
   'gb18030',
   'shift_jis',
@@ -47,13 +48,12 @@ export function decodeText(bytes: Uint8Array, preferred?: string): DecodedText |
   const controls = tooManyControls(bytes.subarray(0, SCORE_SAMPLE_BYTES))
   // a UTF-8 BOM names the encoding: a broken sequence becomes U+FFFD, not another encoding
   if (!nul && !controls && bom) return decodeTextAs(bytes, 'utf-8')
-  if (nul) {
-    const order = sniffUtf16WithoutBom(bytes)
+  if (nul || controls) {
+    const order = eastAsianUtf16(bytes) ?? (nul ? sniffUtf16WithoutBom(bytes) : null)
     const utf16 = order && decodeStrict(bytes, order, false)
     // read as UTF-16, binary shows its control characters: then even a few are too many
     return utf16 && !tooManyControls(utf16.text, 0) ? utf16 : null
   }
-  if (controls) return null
   const encoding = detectLegacyEncoding(bytes, preferred)
   return { text: decode(bytes, encoding) ?? '', encoding, bom: false }
 }
@@ -82,7 +82,36 @@ function sniffUtf16WithoutBom(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | null
   return null
 }
 
-type DoubleByteName = Exclude<LegacyEncodingName, 'windows-1252'>
+/**
+ * Chinese, Japanese or Korean UTF-16 without a BOM: it has few NUL bytes, some at the other
+ * parity (一, the full-width space), and its characters' low bytes look like controls. Nearly
+ * all of it then reads as everyday characters in one byte order. Two ASCII letters read as an
+ * ideograph too, so some characters must have a byte that is not ASCII.
+ */
+function eastAsianUtf16(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | null {
+  const sample = bytes.subarray(0, 64 * 1024)
+  let best: 'utf-16le' | 'utf-16be' | null = null
+  let most = 0.9
+  for (const order of ['utf-16le', 'utf-16be'] as const) {
+    const text = decode(sample, order) ?? ''
+    let everyday = 0
+    let beyondAscii = 0
+    for (let index = 0; index < text.length; index++) {
+      const code = text.charCodeAt(index)
+      const ascii = (code >= 0x20 && code < 0x7f) || code === 0x0a || code === 0x0d || code === 0x09
+      // with the dashes, quotes and ellipsis of Chinese prose
+      if (ascii || isEastAsian(code) || (code >= 0x2010 && code <= 0x2027)) everyday++
+      if (code & 0x8080) beyondAscii++
+    }
+    if (everyday > text.length * most && beyondAscii * 8 > text.length) {
+      best = order
+      most = everyday / text.length
+    }
+  }
+  return best
+}
+
+type DoubleByteName = 'gb18030' | 'shift_jis' | 'big5' | 'euc-kr'
 
 // Where each double-byte standard put its everyday characters: rows of signs, then the first
 // level of ideographs, or the syllables (lead bytes from-to, and the first trail byte). Other
@@ -273,15 +302,14 @@ function reverseTable(encoding: LegacyEncodingName): Map<number, number> {
     one[0] = byte
     add(decoder.decode(one), byte)
   }
-  if (encoding !== 'windows-1252') {
-    const pair = new Uint8Array(2)
-    for (let lead = 0x81; lead <= 0xfe; lead++) {
-      pair[0] = lead
-      for (let trail = 0x40; trail <= 0xfe; trail++) {
-        if (trail === 0x7f) continue
-        pair[1] = trail
-        add(decoder.decode(pair), (lead << 8) | trail)
-      }
+  // in a single-byte encoding a pair is two characters, which `add` leaves out
+  const pair = new Uint8Array(2)
+  for (let lead = 0x81; lead <= 0xfe; lead++) {
+    pair[0] = lead
+    for (let trail = 0x40; trail <= 0xfe; trail++) {
+      if (trail === 0x7f) continue
+      pair[1] = trail
+      add(decoder.decode(pair), (lead << 8) | trail)
     }
   }
   if (encoding === 'gb18030') {

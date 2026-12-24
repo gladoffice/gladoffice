@@ -6,36 +6,40 @@
 // (docs/spec/conversions.md, Budgets).
 
 export type UnicodeEncodingName = 'utf-8' | 'utf-16le' | 'utf-16be'
-export type LegacyEncodingName = 'gb18030' | 'big5' | 'shift_jis' | 'euc-kr' | 'windows-1252'
-export type TextEncodingName = UnicodeEncodingName | LegacyEncodingName
+export type TextEncodingName = keyof typeof TEXT_ENCODING_LABELS
+export type LegacyEncodingName = Exclude<TextEncodingName, UnicodeEncodingName>
 export interface DecodedText {
   text: string
   encoding: TextEncodingName
   bom: boolean
 }
 
-export const TEXT_ENCODINGS: readonly TextEncodingName[] = [
-  'utf-8',
-  'utf-16le',
-  'utf-16be',
-  'gb18030',
-  'big5',
-  'shift_jis',
-  'euc-kr',
-  'windows-1252',
-]
-
-/** What the UI calls each encoding; these names are not translated. */
-export const TEXT_ENCODING_LABELS: Readonly<Record<TextEncodingName, string>> = {
+/** Every encoding offered and what the UI calls it; these names are not translated. */
+export const TEXT_ENCODING_LABELS = {
   'utf-8': 'UTF-8',
   'utf-16le': 'UTF-16 LE',
   'utf-16be': 'UTF-16 BE',
   gb18030: 'GBK (GB18030)',
   big5: 'Big5',
   shift_jis: 'Shift-JIS',
+  'euc-jp': 'EUC-JP',
   'euc-kr': 'EUC-KR',
   'windows-1252': 'Western (Windows-1252)',
-}
+  'windows-1250': 'Central European (Windows-1250)',
+  'iso-8859-2': 'ISO-8859-2',
+  'windows-1251': 'Cyrillic (Windows-1251)',
+  'koi8-r': 'KOI8-R',
+  'windows-1253': 'Greek (Windows-1253)',
+  'windows-1254': 'Turkish (Windows-1254)',
+  'windows-1255': 'Hebrew (Windows-1255)',
+  'windows-1256': 'Arabic (Windows-1256)',
+  'windows-1257': 'Baltic (Windows-1257)',
+  'windows-1258': 'Vietnamese (Windows-1258)',
+  'windows-874': 'Thai (Windows-874)',
+} as const
+
+/** in the order the pickers list them */
+export const TEXT_ENCODINGS = Object.keys(TEXT_ENCODING_LABELS) as readonly TextEncodingName[]
 
 /** The UI language breaks ties between equally plausible legacy decodings. */
 export const LEGACY_ENCODING_BY_LANG: Readonly<Record<string, LegacyEncodingName>> = {
