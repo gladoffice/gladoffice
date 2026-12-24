@@ -383,7 +383,9 @@ export function installJournalListener(deps: JournalListenerDeps) {
       if (pageBreakLayersRef.current.has(params.subUnitId)) {
         installPageBreakLayers(params.subUnitId)
       }
-      setPendingEdits(journalSize(state.editJournal))
+      // Univer moves a picture with the cell it stands on, also one that keeps its place
+      if (holdsVisuals(state, params.subUnitId)) refreshLazyVisuals(state)
+      else setPendingEdits(journalSize(state.editJournal))
       return
     }
     if (FILTER_MUTATIONS.has(event.id)) {
@@ -391,7 +393,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
       if (!onlyFollows(params) && state.filterOrigins.get(params.subUnitId)?.origin !== 'table')
         recordFilterChange(state.editJournal, params.subUnitId)
       if (pageBreakLayersRef.current.has(params.subUnitId)) installPageBreakLayers(params.subUnitId)
-      setPendingEdits(journalSize(state.editJournal))
+      if (holdsVisuals(state, params.subUnitId)) refreshLazyVisuals(state)
+      else setPendingEdits(journalSize(state.editJournal))
       return
     }
     if (CF_MUTATIONS.has(event.id) || DV_MUTATIONS.has(event.id)) {

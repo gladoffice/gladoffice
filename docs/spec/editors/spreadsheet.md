@@ -1623,9 +1623,9 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       heading letter or number, no height or width in the pages and the fit-to-page
       scale. A hidden title row does not repeat. A merge spans the rows and columns that
       are left and keeps its text when its first row or column is hidden. A chart or picture
-      over hidden rows or columns shrinks by them, and does not print when nothing else is
-      under it; it is measured again before each print, as a filter resizes none until the next
-      scroll (`ribbon-layout-page-setup.test.ts`, `charts are measured again before a print, as a
+      over hidden rows or columns shrinks by them, on the screen too, and is not there when
+      nothing else is under it; it is measured again when lines are resized, hidden, shown or
+      filtered, and before each print (`ribbon-layout-page-setup.test.ts`, `charts are measured again before a print, as a
 filter resizes none`); a picture then reads its bytes again and the print waits for them, 15
       seconds at most (`print-visuals.test.ts`, `a print waits for a picture that is still loading,
 but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `absolute`)
@@ -1636,9 +1636,12 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       a save writes it as 0, also for one moved by hand. On a sheet whose lines were changed before
       it was first shown nothing is measured. Lines hidden, filtered out, inserted or given
       another size later leave it, and a move or resize by hand writes markers that give it back
-      (`kept-visual-size.test.ts`). A save does the same for one nobody moved when its lines were
-      hidden, shown, filtered or resized, and leaves every other drawing as it is
-      (`kept-size-save.test.ts`). A print area of hidden cells alone gets no page; with nothing left, Print
+      (`kept-visual-size.test.ts`). One set neither to move nor to size (`absolute`) also keeps its
+      distance from the corner of the sheet, whatever happens to the lines before it
+      (`a picture set neither to move nor to size stays where it is on the sheet`). It is measured
+      when all rows above it are loaded; until then it stands with its cell. A save does the same
+      for one nobody moved when its lines were hidden, shown, filtered or resized, and leaves every
+      other drawing as it is (`kept-size-save.test.ts`). A print area of hidden cells alone gets no page; with nothing left, Print
       says there is nothing to print, and Export HTML writes the sheet's heading without a
       table. The 50,000-cell limit counts only the cells that print, for Export HTML too. Export CSV, Export TSV and
       Save As CSV, TSV or JSON keep hidden rows and columns, as Excel's CSV does: they carry
