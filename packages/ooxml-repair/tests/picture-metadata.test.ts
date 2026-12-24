@@ -57,7 +57,7 @@ it('a PNG keeps the turn its Exif gives it and nothing else of it', () => {
 })
 
 it('a PNG ends with its last chunk', () => {
-  const more = concat([png([...turned(6), 1].with(25, 26)), bytes('CROPPED')])
+  const more = concat([png([...turned(6).slice(0, -1), 26, 1]), bytes('CROPPED')])
   expect(pngMetadata(more)?.kinds).toEqual(['Exif', 'appended data'])
   expect(stripPngMetadata(more)).toEqual(png(turned(6)))
   expect(pngMetadata(concat([png(), [0, 0]]))).toBeNull()

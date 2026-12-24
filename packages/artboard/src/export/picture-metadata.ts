@@ -5,7 +5,7 @@ import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
 
 const PICTURE = /^data:image\/(?:jpe?g|png|webp|gif|tiff);base64,/i
 const SVG = /^data:image\/svg\+xml[;,]/i
-const BREAK = /&#(?:9|1[03]|x[9ad]);/gi
+const BREAK = /&#(?:0*(?:9|1[03])|x0*[9ad]);/gi
 /** a picture inside an SVG's text; some apps break its lines with character references */
 const NESTED = new RegExp(`${PICTURE.source.slice(1)}(?:[\\w+/=\\s]+|${BREAK.source})+`, 'gi')
 

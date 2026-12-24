@@ -53,8 +53,8 @@ export function pngMetadata(b: Uint8Array): { kinds: string[] } | null {
 }
 
 /**
- * The PNG without its metadata chunks and anything after its last chunk; every other chunk keeps its bytes, and a turn the
- * Exif gives the picture stays as an Exif of only that.
+ * The PNG without its metadata chunks and anything after its last chunk; every other chunk
+ * keeps its bytes, and a turn the Exif gives the picture stays as an Exif of only that.
  */
 export function stripPngMetadata(b: Uint8Array): Uint8Array {
   const list = chunks(b)

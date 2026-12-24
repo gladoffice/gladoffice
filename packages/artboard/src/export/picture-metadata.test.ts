@@ -54,7 +54,7 @@ describe('camera data in exports', () => {
       base64: `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(svg))}`,
       text: `data:image/svg+xml,${encodeURIComponent(svg)}`,
       // as some drawing apps break the lines of a picture's base64
-      lines: `data:image/svg+xml,${encodeURIComponent(svg.replace(SRC, SRC.replace(/.{76}/g, '$&&#10;&#xA;')))}`,
+      lines: `data:image/svg+xml,${encodeURIComponent(svg.replace(SRC, SRC.replace(/.{76}/g, '$&&#10;&#x0A;')))}`,
       plain: 'data:image/svg+xml,%3Csvg/%3E',
     }
     await stripPictures(doc)
