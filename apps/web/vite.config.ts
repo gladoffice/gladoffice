@@ -246,6 +246,10 @@ export default defineConfig(({ command }) => ({
         // only the modules named there: a named chunk would otherwise take in everything
         // its modules import (the File menu the shell's i18n and platform code)
         onlyExplicitManualChunks: true,
+        // Rollup would repeat in every lazy chunk each file its own imports bring along, so that
+        // the browser asks for them early; Vite's preload lists name them already
+        // (docs/spec/quality.md, Budgets)
+        hoistTransitiveImports: false,
       },
     },
   },
