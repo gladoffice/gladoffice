@@ -858,6 +858,7 @@ export default {
   'io.vector.picture': 'एक इमेज पढ़ी नहीं जा सकी, इसलिए उसे छोड़ दिया गया।',
   'io.vector.rotated': 'फ़ाइल में पृष्ठ घूमा हुआ है। उसे बिना घुमाए आयात किया गया।',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'कुछ टेक्स्ट आयात नहीं किया जा सका, इसलिए उसे छोड़ दिया गया।',
+  'io.vector.simplified':
+    'कुछ प्रभाव हूबहू आयात नहीं किए जा सके; उन्हें सरल रूप में दिखाया गया है।',
 } satisfies Record<EnglishKey, string>

@@ -832,6 +832,6 @@ export default {
   'io.vector.picture': 'تم استبعاد صورة تعذّرت قراءتها.',
   'io.vector.rotated': 'الصفحة مدوّرة في الملف، لكن تم استيرادها دون تدوير.',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'تعذّر استيراد بعض النص فتم استبعاده.',
+  'io.vector.simplified': 'تعذّر استيراد بعض التأثيرات بدقة، لذا تُرسم بشكل مبسّط.',
 } satisfies Record<EnglishKey, string>

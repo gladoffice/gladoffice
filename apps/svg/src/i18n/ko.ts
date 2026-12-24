@@ -847,6 +847,6 @@ export default {
   'io.vector.picture': '읽을 수 없는 이미지를 제외했습니다.',
   'io.vector.rotated': '파일 안에서는 페이지가 회전되어 있지만 회전을 적용하지 않고 가져왔습니다.',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': '가져올 수 없는 일부 텍스트를 제외했습니다.',
+  'io.vector.simplified': '일부 효과는 정확하게 가져올 수 없어 단순하게 그려집니다.',
 } satisfies Record<EnglishKey, string>

@@ -884,6 +884,7 @@ export default {
   'io.vector.picture': 'Ein Bild war nicht lesbar und wurde ausgelassen.',
   'io.vector.rotated': 'Die Seite ist in der Datei gedreht, wurde aber ohne Drehung importiert.',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'Ein Teil des Textes konnte nicht importiert werden und wurde ausgelassen.',
+  'io.vector.simplified':
+    'Einige Effekte konnten nicht exakt importiert werden und werden vereinfacht dargestellt.',
 } satisfies Record<EnglishKey, string>

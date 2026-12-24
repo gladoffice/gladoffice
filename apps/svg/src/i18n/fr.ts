@@ -879,6 +879,7 @@ export default {
   'io.vector.picture': 'Une image illisible a été omise.',
   'io.vector.rotated': 'La page est pivotée dans le fichier, mais a été importée sans rotation.',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'Du texte qui n’a pas pu être importé a été omis.',
+  'io.vector.simplified':
+    'Certains effets n’ont pas pu être importés fidèlement ; ils sont affichés de façon simplifiée.',
 } satisfies Record<EnglishKey, string>

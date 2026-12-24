@@ -858,6 +858,6 @@ export default {
   'io.vector.rotated':
     'ファイル内ではページが回転していますが、回転を適用せずにインポートしました。',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'インポートできなかった一部のテキストを省略しました。',
+  'io.vector.simplified': '一部の効果は正確にインポートできないため、簡略化して描画します。',
 } satisfies Record<EnglishKey, string>

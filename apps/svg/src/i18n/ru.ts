@@ -862,6 +862,7 @@ export default {
   'io.vector.picture': 'Одно из изображений не удалось прочитать, поэтому оно пропущено.',
   'io.vector.rotated': 'Страница повёрнута в файле. Она импортирована без поворота.',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'Часть текста не удалось импортировать, поэтому она пропущена.',
+  'io.vector.simplified':
+    'Некоторые эффекты не удалось импортировать точно; они показаны упрощённо.',
 } satisfies Record<EnglishKey, string>

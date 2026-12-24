@@ -869,6 +869,7 @@ export default {
   'io.vector.picture': 'Satu imej tidak dapat dibaca lalu tidak disertakan.',
   'io.vector.rotated': 'Halaman diputar dalam fail; halaman diimport tanpa putaran.',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'Sesetengah teks tidak dapat diimport lalu tidak disertakan.',
+  'io.vector.simplified':
+    'Sesetengah kesan tidak dapat diimport dengan tepat lalu dilukis dengan lebih ringkas.',
 } satisfies Record<EnglishKey, string>

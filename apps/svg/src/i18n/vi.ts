@@ -860,6 +860,6 @@ export default {
   'io.vector.picture': 'Đã bỏ qua một ảnh không đọc được.',
   'io.vector.rotated': 'Trang bị xoay trong tệp; khi nhập, trang không bị xoay.',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'Đã bỏ qua một số văn bản không nhập được.',
+  'io.vector.simplified': 'Một số hiệu ứng không nhập được chính xác nên được vẽ đơn giản hơn.',
 } satisfies Record<EnglishKey, string>

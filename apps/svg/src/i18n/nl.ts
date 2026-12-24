@@ -872,6 +872,7 @@ export default {
   'io.vector.rotated':
     'De pagina is gedraaid in het bestand, maar is zonder draaiing geïmporteerd.',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'Sommige tekst kon niet worden geïmporteerd en is weggelaten.',
+  'io.vector.simplified':
+    'Sommige effecten konden niet exact worden geïmporteerd en worden vereenvoudigd weergegeven.',
 } satisfies Record<EnglishKey, string>

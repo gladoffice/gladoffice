@@ -819,6 +819,6 @@ export default {
   'io.vector.picture': 'תמונה שלא היה אפשר לקרוא לא נכללה בייבוא.',
   'io.vector.rotated': 'העמוד מסובב בקובץ, אך יובא ללא סיבוב.',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'חלק מהטקסט לא היה אפשר לייבא והוא לא נכלל.',
+  'io.vector.simplified': 'חלק מהאפקטים לא היה אפשר לייבא במדויק, והם מוצגים בצורה פשוטה יותר.',
 } satisfies Record<EnglishKey, string>

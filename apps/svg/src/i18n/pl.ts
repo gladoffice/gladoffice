@@ -873,6 +873,7 @@ export default {
   'io.vector.picture': 'Nie udało się odczytać obrazu, więc go pominięto.',
   'io.vector.rotated': 'Strona jest obrócona w pliku. Zaimportowano ją bez obrotu.',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'Nie udało się zaimportować części tekstu, więc ją pominięto.',
+  'io.vector.simplified':
+    'Niektórych efektów nie udało się dokładnie zaimportować; wyświetlono je w uproszczonej postaci.',
 } satisfies Record<EnglishKey, string>

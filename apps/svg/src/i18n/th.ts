@@ -824,6 +824,6 @@ export default {
   'io.vector.picture': 'ละเว้นรูปภาพที่อ่านไม่ได้',
   'io.vector.rotated': 'หน้านี้ถูกหมุนไว้ในไฟล์ แต่นำเข้าโดยไม่หมุน',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': 'ละเว้นข้อความบางส่วนที่นำเข้าไม่ได้',
+  'io.vector.simplified': 'เอฟเฟกต์บางอย่างนำเข้าได้ไม่ตรงทั้งหมด จึงวาดแบบเรียบง่ายกว่าเดิม',
 } satisfies Record<EnglishKey, string>

@@ -794,6 +794,6 @@ export default {
   'io.vector.picture': '已略过一张无法读取的图片。',
   'io.vector.rotated': '此页在文件中已旋转，导入时未应用旋转。',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'io.vector.text': 'Some text could not be imported and was left out.',
-  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
+  'io.vector.text': '部分文本无法导入，已略过。',
+  'io.vector.simplified': '部分效果无法精确导入，已简化绘制。',
 } satisfies Record<EnglishKey, string>
