@@ -319,6 +319,14 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     }
   });
 
+  it('a resized check box keeps the font of its tick', async () => {
+    const box = widget('50 700 70 720', '/FT /Btn /T (F) /V /Yes /AS /Yes /DA (/ZaDb 0 Tf 0 g)');
+    const doc = await PdfDocument.open(form([box]));
+    updateField(doc, 0, 1, { rect: { left: 50, bottom: 700, right: 80, top: 730 } });
+    expect(new TextDecoder('latin1').decode(doc.save())).toContain('(/ZaDb 0 Tf 0 g)');
+    doc.dispose();
+  });
+
   it('a field carries its own characters only, not those of the fields before it', async () => {
     const size = async () => {
       const text = new EmbeddedText();
