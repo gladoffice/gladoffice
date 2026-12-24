@@ -169,8 +169,11 @@ video sizes`.
       first. A click beside a link turns no page here. Not yet: Return to zoom, which goes on
       to the next slide.
     - **Clips** (2026-12-24): a clip's copies in the two windows are one clip (`ShowClips`,
-      `components/show/show-clips.ts`, held by the session): play, pause and a jump in either
-      window's player reach the other; a copy that ends leaves the other its own end. The
+      `components/show/show-clips.ts`, held by the session): play, pause, a jump and the speed in
+      either window's player reach the other; a copy that ends leaves the other its own end, and
+      one that starts late never moves the other back. A copy the browser pauses because its
+      window is minimised or covered (Chromium, a silent clip) stops alone, and catches up with
+      the other when it plays again. The
       timeline's Play, Pause and Stop command the audience's copy, which the presenter's
       follows, so a presenter window opened late takes the clip where it is and never starts
       it again. Where the browser refuses the audience's page sound without a click there,
@@ -233,7 +236,9 @@ full screen there; other keys move the show`, `a click on the slides asks for fu
 page goes to its slide once it is full screen`, `a web link opens from the window clicked`;
       (`PresenterView.test.ts`) `play, pause and a jump in the presenter window reach the
 audience's clip`, `the audience's player moves the presenter's copy, which never stops it at
-its end`, `a presenter window opened late takes the clip as it is`, `a clip refused sound
+its end`, `a presenter window opened late takes the clip as it is`, `a presenter window out of
+sight leaves the clip playing and catches up in sight`, `a presenter's copy that starts late never
+moves the audience's back`, `a playback speed chosen in one window is taken in the other`, `a clip refused sound
 starts without it until a click on the page`; E2E (`e2e/web/presenter-view.spec.ts`), `links in
 the presenter window move the show and open the web`, `a clip played in the presenter window plays
 on the audience's page`;

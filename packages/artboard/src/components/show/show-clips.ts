@@ -22,6 +22,8 @@ export class ShowClips {
   readonly #copies = new Map<string, Set<HTMLMediaElement>>()
   /** where a copy was last sent: its `seeked` there is no one's jump */
   readonly #sent = new WeakMap<HTMLMediaElement, number>()
+  /** copies the browser paused in a window out of sight */
+  readonly #unseen = new WeakSet<HTMLMediaElement>()
 
   /** a copy comes on, as the others stand; returns its leaving */
   join(id: string, copy: HTMLMediaElement): () => void {
@@ -35,7 +37,17 @@ export class ShowClips {
       }
       // at its end it pauses: the other, a little behind, plays to its own
       if (e.type === 'pause' && copy.ended) return
-      for (const other of copies) if (other !== copy) this.#match(other, copy)
+      // Chromium pauses a silent clip in a hidden window and plays it on once it is seen
+      // again: no one's pause, and the copy then catches up with the other
+      if (e.type === 'pause' && copy.ownerDocument.hidden) return void this.#unseen.add(copy)
+      const back = e.type === 'play' && this.#unseen.delete(copy)
+      for (const other of copies) {
+        if (other === copy) continue
+        if (back) this.#match(copy, other)
+        else if (e.type === 'ratechange') other.playbackRate = copy.playbackRate
+        // a play or pause both already have is the answer to the other's: it carries no position
+        else if (e.type === 'seeked' || other.paused !== copy.paused) this.#match(other, copy)
+      }
     }
     for (const other of copies) this.#match(copy, other)
     copies.add(copy)
@@ -47,6 +59,7 @@ export class ShowClips {
   }
 
   #match(copy: HTMLMediaElement, to: HTMLMediaElement) {
+    copy.playbackRate = to.playbackRate
     const gap = Math.abs(copy.currentTime - to.currentTime)
     // one copy of a loop may already be round again
     if ((to.loop && to.duration ? Math.min(gap, to.duration - gap) : gap) > DRIFT) {
@@ -58,4 +71,4 @@ export class ShowClips {
   }
 }
 
-const EVENTS = ['play', 'pause', 'seeked'] as const
+const EVENTS = ['play', 'pause', 'seeked', 'ratechange'] as const

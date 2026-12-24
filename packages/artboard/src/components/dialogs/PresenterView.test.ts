@@ -334,6 +334,54 @@ describe('presenter view plays the show', () => {
     void unmount(app)
   })
 
+  it('a presenter window out of sight leaves the clip playing and catches up in sight', async () => {
+    const { of, says } = clipDeck()
+    const win = presenterWindow()
+    const app = await start(win)
+    void theirClip().play()
+    await later()
+    // Chromium pauses the silent copy of a hidden window
+    Object.defineProperty(win.document, 'hidden', { configurable: true, value: true })
+    of(myClip(win)).paused = true
+    says(myClip(win), 'pause')
+    await later()
+    expect(theirClip().paused).toBe(false)
+    of(theirClip()).at = 20
+    Object.defineProperty(win.document, 'hidden', { configurable: true, value: false })
+    void myClip(win).play()
+    await later()
+    for (const clip of [theirClip(), myClip(win)])
+      expect([clip.paused, clip.currentTime]).toEqual([false, 20])
+    // in sight, a pause there is the presenter's again
+    myClip(win).pause()
+    await later()
+    expect(theirClip().paused).toBe(true)
+    void unmount(app)
+  })
+
+  it("a presenter's copy that starts late never moves the audience's back", async () => {
+    const { of } = clipDeck()
+    const win = presenterWindow()
+    const app = await start(win)
+    void theirClip().play()
+    theirClip().addEventListener('play', () => (of(theirClip()).at = 2))
+    await later()
+    expect(myClip(win).paused).toBe(false)
+    expect(theirClip().currentTime).toBe(2)
+    void unmount(app)
+  })
+
+  it('a playback speed chosen in one window is taken in the other', async () => {
+    const { says } = clipDeck()
+    const win = presenterWindow()
+    const app = await start(win)
+    myClip(win).playbackRate = 1.5
+    says(myClip(win), 'ratechange')
+    await later()
+    expect(theirClip().playbackRate).toBe(1.5)
+    void unmount(app)
+  })
+
   it('a clip refused sound starts without it until a click on the page', async () => {
     const { refused } = clipDeck()
     refused.sound = true
