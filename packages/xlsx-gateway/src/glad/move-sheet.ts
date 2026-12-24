@@ -33,7 +33,7 @@ type MoveRef = (ref: string, sheet: string, move: Move) => string | null
 /** A merge torn by dragged rows, or with one cell left, is none. */
 const moveMerge: MoveRef = (ref, sheet, move) => {
   const moved = moveExactRanges(ref, sheet, move)
-  return moved === ref || /^(\w+):(?!\1$)\w+$/.test(moved ?? '') ? moved : null
+  return moved === ref || /^(?!([A-Z]+\d+):\1$)\w+:\w+$/.test(moved ?? '') ? moved : null
 }
 
 /** The attribute that names an element's cells; the element goes with the last of them. */

@@ -2406,7 +2406,7 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `an x14 range ending at the last row stays inside the grid`,
     `a deleted row takes its sparklines with it before the others move`,
     `a range written high to low survives a deletion elsewhere as written`,
-    `a row move that would split a link destination is still refused`,
+    `a link destination follows a row moved out of it as a formula does`,
     `appending a validation keeps a rule whose anchor is single-quoted`,
     `an x14 rule list keeps its count equal to its rules when one goes with a row`,
     `a sparkline moves with its row`,

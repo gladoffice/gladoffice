@@ -21,7 +21,7 @@ interface DeletedLines {
   /// by the map they were in: the file's or the session's
   readonly links: Map<object, [string, string | null][]>
   readonly breaks: number[]
-  readonly print: { printArea?: string; printTitles?: string }
+  readonly print: Partial<Record<'printArea' | 'printTitles', { had: string; left: string | null }>>
   /// anchors and chart references by visual: as they were, and as the delete left them
   readonly shifted: Map<string, { readonly had: unknown; readonly left: unknown }>
 }
@@ -420,10 +420,15 @@ export function recordStructuralOp(
   // the print area and title rows set in this session
   for (const key of ['printArea', 'printTitles'] as const) {
     const setup = journal.pageSetup.get(sheetId)
-    const had = setup?.[key]
-    if (had && gone) gone.print[key] = had
-    const next = back?.print[key] ?? (had && moveFormula(had, '', moveOf(op, '')!))
-    if (next) journal.pageSetup.set(sheetId, { ...setup, [key]: next === '#REF!' ? null : next })
+    const now = setup?.[key]
+    const was = back?.print[key]
+    // Page Layout has no Undo: one set after the delete is the person's, and only moves
+    const restored = was && was.left === now ? was.had : undefined
+    if (!now && !restored) continue
+    const moved = restored ?? moveFormula(now!, '', moveOf(op, '')!)
+    const next = moved === '#REF!' ? null : moved
+    if (gone) gone.print[key] = { had: now!, left: next }
+    journal.pageSetup.set(sheetId, { ...setup, [key]: next })
   }
   // Session visuals and pending chart edits follow the same shift: the save
   // appends/applies them after the file's own structural pass, so they must

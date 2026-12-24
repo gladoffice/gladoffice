@@ -48,6 +48,7 @@ const block: Move = {
 describe('every element that names cells', () => {
   const each: [string, string, string][] = [
     ['a merge', '<mergeCells count="1"><mergeCell ref="A5:B6"/></mergeCells>', 'A6:B7'],
+    ['a merged row', '<mergeCells count="1"><mergeCell ref="5:5"/></mergeCells>', '6:6'],
     [
       'an allow-edit range',
       '<protectedRanges><protectedRange name="a" sqref="A5 C5:D6"/></protectedRanges>',

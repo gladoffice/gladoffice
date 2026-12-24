@@ -1443,5 +1443,11 @@ describe('recordStructuralOp page-break remapping', () => {
       true,
     )
     expect(now()).toEqual(set)
+    // one set after the delete is not taken back with it
+    recordStructuralOp(journal, 'sheet-1', { kind: 'remove-rows', index: 1, count: 1 })
+    recordPageSetup(journal, 'sheet-1', { printArea: 'A1:C10' })
+    const undone = { kind: 'insert-rows', index: 1, count: 1 } as const
+    recordStructuralOp(journal, 'sheet-1', undone, undefined, true)
+    expect(now()).toEqual({ printArea: 'A1:C11', printTitles: '2:2' })
   })
 })
