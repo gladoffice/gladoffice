@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { typedNumber } from '@gladoffice/i18n/digits'
+import { typedNumber } from '@gladoffice/platform/digits'
 import { FONT_SIZES, stepFontSizePt } from '@gladoffice/pptx-ops/font-size'
 import { parseUnitValue, unitOf } from '@gladoffice/ui/units'
 

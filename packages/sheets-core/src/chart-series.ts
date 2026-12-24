@@ -2,6 +2,7 @@
 /// A chart's series renamed, repointed, added or removed (docs/spec/sheets-agent.md, Chart
 /// series): the editor's Select Data dialog, its assistant's editChart.seriesData and the
 /// CLI build their chart edit here, from the chart's series and a range reader.
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   columnLabel,
   parseRange,
@@ -12,6 +13,7 @@ import {
   type ChartGridValue,
   type ChartSeriesVisualState,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { blanksOf } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import type { WorkbookChartEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 
 /// The cells of a range, in order, and its absolute reference (`'Sheet 1'!$B$2:$B$5`).
@@ -73,7 +75,7 @@ const numbers = (vector: readonly ChartGridValue[]) =>
     return Number.isFinite(numeric) ? numeric : 0
   })
 const labels = (vector: readonly ChartGridValue[]) =>
-  vector.map((value) => String(value ?? '').slice(0, 255))
+  vector.map((value) => cutText(String(value ?? ''), 255))
 
 /// Whether a chart's series may be replaced as a whole. The engine also rebuilds a bar and line
 /// combo, but only from entries that name each series' plot and axis, and a chart read from a
@@ -97,10 +99,14 @@ export async function buildSeriesSet(
     if (!original && !valuesRange)
       throw new ChartSeriesError('needs-values', `The series "${name}" needs a values range.`, name)
     let values = original?.values ?? []
+    let blanks: { blanks?: number[] | undefined } = original?.blanks
+      ? { blanks: original.blanks }
+      : {}
     let valuesRef = original?.valuesRef
     if (valuesRange) {
       const got = await read(valuesRange, row.sheetId)
       values = numbers(got.vector)
+      blanks = blanksOf(got.vector)
       valuesRef = got.ref
     }
     let categories = original?.categories
@@ -111,8 +117,9 @@ export async function buildSeriesSet(
       categoriesRef = got.ref
     }
     entries.push({
-      name: name.slice(0, 255),
+      name: cutText(name, 255),
       values,
+      ...blanks,
       ...(categories === undefined ? {} : { categories }),
       ...(valuesRef === undefined ? {} : { valuesRef }),
       ...(categoriesRef === undefined ? {} : { categoriesRef }),
@@ -180,7 +187,9 @@ export async function seriesDataEdit(
     series.push({
       index: entry.index,
       ...(entry.name === undefined ? {} : { name: entry.name }),
-      ...(values ? { values: numbers(values.vector), valuesRef: values.ref } : {}),
+      ...(values
+        ? { values: numbers(values.vector), ...blanksOf(values.vector), valuesRef: values.ref }
+        : {}),
       ...(categories
         ? { categories: labels(categories.vector), categoriesRef: categories.ref }
         : {}),

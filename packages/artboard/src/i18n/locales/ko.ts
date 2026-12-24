@@ -25,6 +25,7 @@ export default {
   'Paste data': '데이터 붙여넣기',
   'No table on the clipboard': '클립보드에 표가 없습니다',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': '숫자가 없어 비워 둔 셀: {count}',
   'Your page is empty': '페이지가 비어 있습니다',
   'Press T for text, R for a rectangle — or drop an image here':
     'T를 눌러 텍스트, R을 눌러 사각형을 추가하세요 — 또는 이미지를 여기에 끌어다 놓으세요',
@@ -1522,6 +1523,8 @@ export default {
   'The AI reply had no HTML file.': 'AI 응답에 HTML 파일이 없습니다.',
   Gray: '회색',
   'Dark red': '진한 빨강',
+  'The image could not be edited. Check your connection and try again.':
+    '이미지를 편집하지 못했습니다. 연결을 확인하고 다시 시도하세요.',
   'Could not draw the equation': '수식을 그릴 수 없습니다',
   Hue: '색조',
   'Saturation {s}%, brightness {v}%': '채도 {s}%, 명도 {v}%',
@@ -1571,12 +1574,8 @@ export default {
   'Keeps your content': '내 콘텐츠 유지',
   'Use the template’s sample content': '템플릿의 샘플 콘텐츠 사용',
   'Replaces every slide': '모든 슬라이드 교체',
-  'Template applied. Moved to the notes: {count}.':
-    '템플릿을 적용했습니다. 노트로 이동됨: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     '템플릿을 적용했습니다. 프레임이 없어 원래 크기를 유지한 이미지 또는 개체: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    '템플릿을 적용했습니다. 노트로 이동됨: {notes}. 원래 크기를 유지한 이미지 또는 개체: {placed}.',
   'Apply to every page': '모든 페이지에 적용',
   'Apply to this page': '이 페이지에 적용',
   'Template applied. Text with no place in it is on new pages: {count}.':

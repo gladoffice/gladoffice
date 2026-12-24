@@ -25,6 +25,7 @@ export default {
   'Paste data': 'Dán dữ liệu',
   'No table on the clipboard': 'Không có bảng nào trong bộ nhớ tạm',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': 'Ô được để trống vì không chứa số: {count}',
   'Your page is empty': 'Trang của bạn đang trống',
   'Press T for text, R for a rectangle — or drop an image here':
     'Nhấn T để thêm văn bản, R để thêm hình chữ nhật — hoặc thả hình ảnh vào đây',
@@ -1522,6 +1523,8 @@ export default {
   'The AI reply had no HTML file.': 'Phản hồi của AI không có tệp HTML.',
   Gray: 'Xám',
   'Dark red': 'Đỏ sẫm',
+  'The image could not be edited. Check your connection and try again.':
+    'Không thể chỉnh sửa ảnh. Kiểm tra kết nối và thử lại.',
   'Could not draw the equation': 'Không thể vẽ phương trình',
   Hue: 'Sắc độ',
   'Saturation {s}%, brightness {v}%': 'Độ bão hòa {s}%, độ sáng {v}%',
@@ -1571,12 +1574,8 @@ export default {
   'Keeps your content': 'Giữ nội dung của bạn',
   'Use the template’s sample content': 'Dùng nội dung mẫu có sẵn trong mẫu',
   'Replaces every slide': 'Thay thế mọi trang chiếu',
-  'Template applied. Moved to the notes: {count}.':
-    'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Đã áp dụng mẫu. Hình ảnh hoặc đối tượng không có khung, giữ nguyên kích thước: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {notes}. Hình ảnh hoặc đối tượng giữ nguyên kích thước: {placed}.',
   'Apply to every page': 'Áp dụng cho mọi trang',
   'Apply to this page': 'Áp dụng cho trang này',
   'Template applied. Text with no place in it is on new pages: {count}.':

@@ -261,14 +261,15 @@ export function lazyGateFailure(
       messageKey: 'appDedupeNeedsFullLoad',
     }
   }
+  const formats =
+    operation.op === 'add_conditional_format' || operation.op === 'clear_conditional_formats'
   if (
-    operation.op === 'set_data_validation' &&
+    (formats || operation.op === 'set_data_validation') &&
     !isAddedSheet &&
-    !state.appliedDvSheets.has(sheetId)
+    !(formats ? state.appliedCfSheets : state.appliedDvSheets).has(sheetId)
   ) {
     return {
-      reason:
-        "This sheet's data-validation rules are still being indexed — retry after workbook indexing completes.",
+      reason: `This sheet's ${formats ? 'conditional-format' : 'data-validation'} rules are still being indexed — retry after workbook indexing completes.`,
       messageKey: 'appSheetStillIndexing',
     }
   }

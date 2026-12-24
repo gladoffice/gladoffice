@@ -49,8 +49,9 @@ export interface PoolData {
 export const poolSize = (): number => batchLimit(availableParallelism(), freemem() / 2 ** 30)
 
 // An estimate by the formats: these conversions start a headless Chrome, Chromium or Edge for
-// each file (Word and Excel to PDF, the browser's picture codecs, renders and videos)
-const BROWSER_TARGETS = new Set(['pdf', 'jpg', 'jpeg', 'webp', 'avif', 'mp4', 'webm'])
+// each file (Word and Excel to PDF, a Word document's pages in a zip, the browser's picture
+// codecs, renders and videos)
+const BROWSER_TARGETS = new Set(['pdf', 'zip', 'jpg', 'jpeg', 'webp', 'avif', 'mp4', 'webm'])
 const BROWSER_SOURCES = new Set(['jpg', 'jpeg', 'webp', 'avif', 'bmp', 'glad', 'svg'])
 
 /**

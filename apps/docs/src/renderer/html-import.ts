@@ -11,9 +11,11 @@ import {
   type MarkdownImportResult,
 } from './markdown-files'
 import { FILE_TOO_COMPLEX, FILE_TOO_LARGE } from './markdown-metadata'
+import { readPage } from './html-page'
 
 const ACTIVE = 'script,iframe,object,embed,form,input,button,video,audio,canvas,svg'
 const REMOVED = `${ACTIVE},style,link`
+const FLATTENED = { 'html-subscript-superscript-flattened': 'sub,sup', 'html-term-flattened': 'dt' }
 const diagnostic = (code: string, severity: 'warning' | 'error'): MarkdownDiagnostic => ({
   code,
   path: 'doc',
@@ -43,9 +45,7 @@ export async function importHtml(
   } catch {
     return { ok: false, diagnostics: [diagnostic(FILE_TOO_COMPLEX, 'error')] }
   }
-  const template = document.createElement('template')
-  template.innerHTML = trustedHtml(text)
-  const html = template.content
+  const html = new DOMParser().parseFromString(trustedHtml(text), 'text/html')
   if (html.querySelectorAll('*').length > MARKUP_LIMITS.maxHtmlElements)
     return { ok: false, diagnostics: [diagnostic(FILE_TOO_COMPLEX, 'error')] }
   const diagnostics: MarkdownDiagnostic[] = []
@@ -67,10 +67,17 @@ export async function importHtml(
     diagnostics.push(diagnostic('html-active-content-removed', 'warning'))
   if (html.querySelector('img')) diagnostics.push(diagnostic('html-image-reference', 'warning'))
   for (const element of html.querySelectorAll(REMOVED)) element.remove()
+  for (const [code, selector] of Object.entries(FLATTENED)) {
+    const texts = [...html.querySelectorAll(selector)].map(
+      (el) => /\S*$/.exec(el.previousSibling?.textContent ?? '')![0] + el.textContent!.trim(),
+    )
+    if (texts.length) diagnostics.push({ ...diagnostic(code, 'warning'), path: texts.join(', ') })
+  }
   const { htmlToMarkdown } = await import('@gladoffice/markdown-docx')
-  const markdown = await htmlToMarkdown(template.innerHTML)
+  const markdown = await htmlToMarkdown(html.body.innerHTML)
   const imported = await importMarkdownFile(encodeText(markdown, 'utf-8', false))
   if (!imported.ok) return imported
+  readPage(html, imported.source)
   imported.source.warnings.push(...diagnostics)
   imported.diagnostics.push(...diagnostics)
   return imported

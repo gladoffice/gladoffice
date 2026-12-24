@@ -26,6 +26,8 @@ at start to own the shared runner; the runner itself loads on the first conversi
 
 ## Layout
 
+- `src/odt.ts`: before an `.odt` converts, its hidden sections become hidden text, and what the
+  way to Word loses is named (`ConvertResult.notes`).
 - `src/frame.ts`: the runner, one LibreOffice per module and page in a hidden frame.
 - `tests/`: unit tests; the real conversions in `convert.test.ts` skip without the converter.
 

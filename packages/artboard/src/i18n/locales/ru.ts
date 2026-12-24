@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Вставить данные',
   'No table on the clipboard': 'В буфере обмена нет таблицы',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Ячейки, оставленные пустыми, так как в них нет числа: {count}',
   'Your page is empty': 'Ваша страница пуста',
   'Press T for text, R for a rectangle — or drop an image here':
     'Нажмите T для текста, R для прямоугольника — или перетащите сюда изображение',
@@ -1527,6 +1529,8 @@ export default {
   'The AI reply had no HTML file.': 'В ответе ИИ не было HTML-файла.',
   Gray: 'Серый',
   'Dark red': 'Тёмно-красный',
+  'The image could not be edited. Check your connection and try again.':
+    'Не удалось отредактировать изображение. Проверьте подключение и повторите попытку.',
   'Could not draw the equation': 'Не удалось отобразить формулу',
   Hue: 'Оттенок',
   'Saturation {s}%, brightness {v}%': 'Насыщенность {s}%, яркость {v}%',
@@ -1575,12 +1579,8 @@ export default {
   'Keeps your content': 'Ваше содержимое сохраняется',
   'Use the template’s sample content': 'Использовать образец содержимого шаблона',
   'Replaces every slide': 'Заменяет все слайды',
-  'Template applied. Moved to the notes: {count}.':
-    'Шаблон применён. Перенесено в заметки: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Шаблон применён. Изображения или объекты без рамки, оставленные в прежнем размере: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Шаблон применён. Перенесено в заметки: {notes}. Изображения или объекты, оставленные в прежнем размере: {placed}.',
   'Apply to every page': 'Применить ко всем страницам',
   'Apply to this page': 'Применить к этой странице',
   'Template applied. Text with no place in it is on new pages: {count}.':

@@ -7,6 +7,8 @@ export default {
     '„{name}“ ist eine große Datei ({size} MB). Das Öffnen und Bearbeiten kann langsam sein.',
   'app.saveFailed':
     'Die PDF-Datei konnte nicht gespeichert werden. Ihre Änderungen sind weiterhin geöffnet.',
+  'app.signedSaveKeeps':
+    'An ein signiertes PDF wird nur angehängt: Was Sie seit der Signatur gelöscht haben, ist noch in der Datei.',
   'app.signedSaveUndo':
     'Als neue Revision des signierten PDFs gespeichert. Text- und Bildänderungen, die vor dem Speichern vorgenommen wurden, können nicht mehr rückgängig gemacht werden.',
   'welcome.open': 'PDF öffnen',
@@ -228,6 +230,8 @@ export default {
     '„{name}“ verwendet einen nicht unterstützten Sicherheitshandler.',
   'dialogs.error.outOfMemory':
     '„{name}“ ist zu groß, um mit dem verfügbaren Speicher geöffnet zu werden. Schließen Sie andere Tabs und versuchen Sie es erneut.',
+  'dialogs.error.tooLarge':
+    'Das Ergebnis wäre zu groß zum Speichern, daher wurde nichts geändert. Teilen Sie die PDF und versuchen Sie es mit den Teilen erneut.',
   'dialogs.error.unexpected':
     'Der Vorgang konnte nicht abgeschlossen werden. Versuchen Sie es erneut.',
   'dialogs.error.copyNotAllowed':
@@ -390,8 +394,11 @@ export default {
     'Entfernt alle Text- und Vektorobjekte auf diesen Seiten, sodass nichts wiederhergestellt werden kann; durchsuchbarer Text geht dabei verloren.',
   'dialogs.applyRedactions.submit': 'Anwenden',
   'dialogs.applyRedactions.done': '{count} Schwärzung(en) angewendet.',
+  'dialogs.applyRedactions.pictures':
+    'In Bilder umgewandelt, da eine Markierung dort mehr als einfachen Text und Linien berührt: Seite(n) {pages}',
+  'dialogs.applyRedactions.removed': 'Außerdem entfernte Formularfelder und Kommentare: {items}',
   'dialogs.applyRedactions.elsewhere': 'Der geschwärzte Text steht noch hier: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Nicht durchsucht: {places}',
   'dialogs.removeMetadata.signed':
     'Diese PDF-Datei ist digital signiert. Beim Entfernen der Metadaten wird die gesamte Datei neu geschrieben, wodurch die Signaturen ungültig werden.',
   'dialogs.createId.title': 'Neue digitale ID',

@@ -62,7 +62,7 @@ export async function openLinkedAudio(
         if (!clipById(id)) return 'gone'
         const type = file.mimeType || mimeType
         const src = bytesToDataUrl(file.bytes, type)
-        editor.mapDocument((doc) => {
+        editor.mapApart((doc) => {
           for (const page of doc.pages) {
             const target = findElement(page, id)
             if (target?.type === 'media') {

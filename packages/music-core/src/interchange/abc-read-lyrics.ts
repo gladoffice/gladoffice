@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The ABC reader's lyric lines (abc-read.ts), w: fields under a voice's notes.
+import { cutText } from '@gladoffice/platform/cut-text'
 import type { NoteEvent } from '../model'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import type { ReportFn, Voice } from './abc-read-types'
@@ -73,7 +74,7 @@ export function lyrics(v: Voice, line: string, report: ReportFn, more = false) {
     let textOut = token.syl
     if (textOut.length > 40) {
       report('approximated', 'lyric syllable cut to 40 characters', v)
-      textOut = textOut.slice(0, 40)
+      textOut = cutText(textOut, 40)
     }
     if (!textOut.trim()) continue
     const syllabic = inWord ? (token.hyphen ? 'middle' : 'end') : token.hyphen ? 'begin' : undefined

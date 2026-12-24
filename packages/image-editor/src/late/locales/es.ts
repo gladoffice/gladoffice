@@ -255,6 +255,7 @@ export default {
   lossAsks:
     'La primera vez que guardes se te preguntará dónde, para que el original pueda quedar como está.',
   lossPages: 'otras páginas',
+  lossDrawings: 'los dibujos independientes de los tamaños del icono',
   lossFrames: 'animación',
   lossLayers: 'capas de Photoshop',
   lossBits: 'más de 8 bits por canal',
@@ -269,11 +270,18 @@ export default {
   lossMaskEdges: 'densidad y calado de las máscaras',
   lossOutside: 'partes de capas fuera de la imagen',
   lossAdjustments: 'algunas capas de ajuste y de relleno',
+  lossAdjustmentParts: 'algunos ajustes de las capas de ajuste',
+  lossKnockout: 'cobertura (Knockout)',
+  lossArtboards: 'mesas de trabajo',
+  lossArtboardsMoved:
+    'Al recortar, girar, voltear o cambiar el tamaño de la imagen se eliminan las mesas de trabajo.',
   lossGuides: 'guías',
   lossChannels: 'canales alfa',
   lossPaths: 'trazados guardados',
   lossComps: 'composiciones de capas',
+  lossGeo: 'la posición en el mapa (GeoTIFF)',
   lossMotion: 'el vídeo de la foto en movimiento',
+  lossUndrawn: 'La imagen se muestra sin esto, pero al guardar como PSD se conserva: {items}.',
   lossHdr:
     'Al guardar se omite el mapa de ganancia HDR, así que la foto se ve menos luminosa en una pantalla HDR.',
   restoredFlat:

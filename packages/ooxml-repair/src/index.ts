@@ -34,7 +34,7 @@ export {
   type ConvertPicture,
   type PixelSize,
 } from './pictures'
-export { dropMacros, templateAsDocument } from './macros'
+export { documentAsTemplate, dropMacros, templateAsDocument } from './macros'
 export { hasMacros } from './has-macros'
 
 /** part name -> bytes; a binary part may be an empty array (only its name is used) */

@@ -63,7 +63,7 @@ export function createDocsConverter(api: OfficeConvertApi = officeConvert): Docs
           'appDocsConverterBadOutput',
           { format: to },
         )
-      return { bytes: result.bytes, diagnostics: [] }
+      return { bytes: result.bytes, diagnostics: result.notes ?? [] }
     },
   }
 }

@@ -7,6 +7,7 @@
 import { strFromU8, strToU8, Zip, ZipDeflate } from 'fflate'
 import type { OfficeFile, RecentFile } from '@gladoffice/platform'
 import { unzipCapped } from '@gladoffice/platform/unzip-capped'
+import { wallTime } from '@gladoffice/platform/wall-time'
 import { renamedLocalKey } from './stored-keys'
 import {
   CATEGORIES,
@@ -272,4 +273,4 @@ export async function restoreDocuments(host: TransferHost, documents: Documents)
 
 /** the file name of an export made on `date` */
 export const exportName = (date: Date, zip: boolean): string =>
-  `gladoffice-${zip ? 'backup' : 'settings'}-${date.toISOString().slice(0, 10)}.${zip ? 'zip' : 'json'}`
+  `gladoffice-${zip ? 'backup' : 'settings'}-${wallTime(date).slice(0, 10)}.${zip ? 'zip' : 'json'}`

@@ -6,9 +6,10 @@ import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Worker as NodeWorker } from 'node:worker_threads'
-import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, expect, it, onTestFinished, vi } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { createPlatform } from '@gladoffice/platform'
+import { createPlatform, type EditorSaveOptions } from '@gladoffice/platform'
+import { setToastEmitter, type ToastData } from '@gladoffice/ui/toast-bus'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { createSheetsBridge, workbookMetadata } from '../src/web/bridge'
 import type { LoadConverter } from '../src/web/sheets-converter'
@@ -143,8 +144,8 @@ it('a CSV text over 32,767 characters is cut and said once when it becomes an .x
   })
   bridges.push(bridge)
   const metadata = (await window.desktopApi.selectWorkbook())!
-  const saveAs = async (value: string) => {
-    const pending = bridge.save({ format: 'xlsx' })
+  const saveAs = async (value: string, options: EditorSaveOptions = { format: 'xlsx' }) => {
+    const pending = bridge.save(options)
     const sheetId = metadata.sheets[0]!.id
     await window.desktopApi.saveWorkbookEdits(
       saveRequest(metadata.sessionId, [{ sheetId, row: 0, column: 0, writeValue: true, value }]),
@@ -155,6 +156,15 @@ it('a CSV text over 32,767 characters is cut and said once when it becomes an .x
     return { file, lengths: texts?.map((text) => text.length), notices }
   }
   const says = { lengths: [32_767], notices: [expect.stringContaining('32,767')] }
+  // its recovery copy says so too, once, as a copy follows every few edits
+  const toast = vi.fn<(toast: ToastData) => void>()
+  setToastEmitter(toast)
+  onTestFinished(() => setToastEmitter(null))
+  for (const value of ['typed', 'more'])
+    expect(await saveAs(value, { background: true })).toMatchObject({ lengths: [32_767] })
+  expect(toast.mock.calls.map(([shown]) => shown.text)).toEqual([
+    'The recovery copy keeps only 32,767 characters of a cell. Save the file to keep the whole text.',
+  ])
   // Duplicate, or a save that was called off, writes nothing
   expect(await saveAs('one')).toMatchObject(says)
   const written = await saveAs('two')

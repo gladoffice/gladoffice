@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Incolla dati',
   'No table on the clipboard': 'Nessuna tabella negli Appunti',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Celle lasciate vuote perché non contengono un numero: {count}',
   'Your page is empty': 'La tua pagina è vuota',
   'Press T for text, R for a rectangle — or drop an image here':
     'Premi T per il testo, R per un rettangolo — oppure trascina qui un’immagine',
@@ -1530,6 +1532,8 @@ export default {
   'The AI reply had no HTML file.': 'La risposta dell’AI non conteneva alcun file HTML.',
   Gray: 'Grigio',
   'Dark red': 'Rosso scuro',
+  'The image could not be edited. Check your connection and try again.':
+    'Impossibile modificare l’immagine. Controlla la connessione e riprova.',
   'Could not draw the equation': 'Impossibile disegnare l’equazione',
   Hue: 'Tonalità',
   'Saturation {s}%, brightness {v}%': 'Saturazione {s}%, luminosità {v}%',
@@ -1580,12 +1584,8 @@ export default {
   'Keeps your content': 'Mantiene i tuoi contenuti',
   'Use the template’s sample content': 'Usa i contenuti di esempio del modello',
   'Replaces every slide': 'Sostituisce tutte le diapositive',
-  'Template applied. Moved to the notes: {count}.':
-    'Modello applicato. Spostati nelle note: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Modello applicato. Immagini od oggetti senza cornice, mantenuti alla loro dimensione: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Modello applicato. Spostati nelle note: {notes}. Immagini od oggetti mantenuti alla loro dimensione: {placed}.',
   'Apply to every page': 'Applica a tutte le pagine',
   'Apply to this page': 'Applica a questa pagina',
   'Template applied. Text with no place in it is on new pages: {count}.':

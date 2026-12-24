@@ -4,6 +4,8 @@
  * loads only when a file of that format opens. DOM-free.
  */
 
+import { wallTime } from '@gladoffice/platform/wall-time'
+
 export interface Entry {
   /** the path inside the archive, `/`-separated, as the archive names it */
   path: string
@@ -13,11 +15,17 @@ export interface Entry {
   /** bytes in the archive, where the format knows them per entry */
   packed?: number
   modified?: Date
+  /** `modified` is the clock of the computer that made the archive, in no known zone (ZIP) */
+  wallClock?: true
   /** over the zip-bomb limits: listed, never unpacked */
   blocked?: boolean
   /** the entry's bytes (files only) */
   read(): Promise<Uint8Array>
 }
+
+/** when the entry was modified, for a program: a ZIP's own clock time says no `Z` */
+export const modifiedText = ({ modified, wallClock }: Entry): string | undefined =>
+  wallClock ? modified && wallTime(modified) : modified?.toISOString()
 
 export type ArchiveFormat = 'zip' | 'tar' | 'gz' | '7z'
 

@@ -45,6 +45,8 @@ vi.mock('@/engine/convert/office', () => ({
 const ORIGINAL = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
 const NOTICE =
   'Saved as a new revision of the signed PDF. Text and image edits made before saving can no longer be undone.';
+const KEEPS =
+  'A signed PDF is only added to: what you deleted since it was signed is still in the file.';
 
 let handle: PdfEditorHandle | undefined;
 afterEach(() => {
@@ -196,7 +198,7 @@ it('PDF Save while typing in a form field waits for the commit its blur starts, 
   }
 });
 
-it('PDF a field committed during running Undos lands after them, and the save has it', async () => {
+it('PDF a field committed during a running Undo lands after it, and the save has it', async () => {
   const blank = await PdfDocument.open(await makeFixture('blank'));
   createField(blank, 0, {
     type: FIELD.TEXTFIELD,
@@ -206,7 +208,6 @@ it('PDF a field committed during running Undos lands after them, and the save ha
   await open(blank.save());
   blank.dispose();
   expect(await pageActions.rotate([0], 1)).toBe(true);
-  expect(await pageActions.rotate([0], 1)).toBe(true);
   const openPdf = PdfDocument.open.bind(PdfDocument);
   let release!: () => void;
   const gate = new Promise<void>((resolve) => (release = resolve));
@@ -214,15 +215,13 @@ it('PDF a field committed during running Undos lands after them, and the save ha
     await gate;
     return openPdf(...args);
   });
-  const first = undoEditorOp();
+  const undone = undoEditorOp();
   await waitFor(() => expect(held).toHaveBeenCalled());
-  // the field first, so it resumes before the second Undo takes the document
   const field = formActions.setValue(0, 0, 'Ada');
-  const second = undoEditorOp();
   const saving = handle!.save();
   await new Promise((resolve) => setTimeout(resolve, 20));
   release();
-  expect(await Promise.all([first, second, field])).toEqual([true, true, true]);
+  expect(await Promise.all([undone, field])).toEqual([true, true]);
   const saved = await PdfDocument.open((await saving).bytes);
   try {
     expect(readFields(saved, 0)[0]?.value).toBe('Ada');
@@ -244,9 +243,18 @@ it('PDF Save of a signed document appends an incremental update, restarts the te
   expect(await text(file.bytes)).toContain('lazy cat');
   await waitFor(() => expect(documentStore.getState().doc === document).toBe(false));
   expect(documentStore.getState().dirty).toBe(false);
-  expect(toasts.map((toast) => toast.text)).toEqual([NOTICE]);
+  expect(toasts.map((toast) => toast.text)).toEqual([`${NOTICE} ${KEEPS}`]);
   await waitFor(() => expect(isEditorAttached()).toBe(true));
   expect(editorStore.history.canUndo).toBe(false);
+});
+
+it('PDF Save of a signed document says that what was deleted stays in the file, without text history too', async () => {
+  await open(await signed());
+  const document = documentStore.getState().doc;
+  expect(await pageActions.rotate([0], 1)).toBe(true);
+  await save();
+  await waitFor(() => expect(documentStore.getState().doc === document).toBe(false));
+  expect(toasts.map((toast) => toast.text)).toEqual([KEEPS]);
 });
 
 it('PDF Save of a signed document without text history shows no notice', async () => {

@@ -40,7 +40,8 @@
   </div>
 {/snippet}
 
-{#if ui.current.busy}
+<!-- over a typed text's quick commit it would take the click that left the text -->
+{#if ui.current.busy && ui.current.busy !== 'typing'}
   {#if overDialog()}
     <dialog
       {@attach keepOpen}

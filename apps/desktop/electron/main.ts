@@ -29,6 +29,7 @@ import { answersPermission, guardedCommands } from './agent-guard'
 import { choose, confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { asksToClose, debuggingSwitch, launchArgv } from './launch'
+import { MenuPaste } from './menu-paste'
 import { quickBarLaunch } from './quickbar'
 import { startQuickBar } from './quickbar-window'
 import { desktopCsp, serveApp, serveContent } from './serve'
@@ -37,6 +38,7 @@ import {
   EmbedPreview,
   ExternalLinks,
   isAppDownload,
+  isAppUrl,
   keepOnTheApp,
   mayLeave,
   ownOrigins,
@@ -151,6 +153,7 @@ let offline: OfflineStore | undefined
 /** the user's last click, tap, Enter or Space in the app window (agent-guard.ts) */
 let lastInput = 0
 const embeds = new EmbedPreview()
+const menuPaste = new MenuPaste()
 let agents: ReturnType<typeof guardedCommands> | undefined
 let quickbar: ReturnType<typeof startQuickBar> | undefined
 // a recent file the quick bar opens waits until the page asks for it (quickbar_recent)
@@ -280,6 +283,7 @@ function createWindow(): void {
     recent.heard = false
     guard.pageLoading()
     embeds.end()
+    menuPaste.pageLoading()
     addon?.pageLoading()
     agents?.pageLoading()
     compute.pageLoading()
@@ -380,6 +384,11 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
     permissionAllowed(permission, origin, details.mediaType ? [details.mediaType] : []),
   )
   ses.setPermissionRequestHandler((contents, permission, callback, details) => {
+    if (permission === 'clipboard-read') {
+      const focused = contents === window?.webContents && !!window?.isFocused()
+      const app = isAppUrl(details.requestingUrl)
+      return callback(menuPaste.mayRead({ app, focused }, Date.now()))
+    }
     const media = 'mediaTypes' in details ? (details.mediaTypes ?? []) : []
     const allowed = permissionAllowed(permission, details.requestingUrl, media)
     if (allowed && permission === 'fullscreen' && contents === window?.webContents)
@@ -628,6 +637,12 @@ function serveCommands(
     } catch (error) {
       console.error('GladOffice could not grant a dropped file', error)
     }
+  })
+  ipcMain.on('gladoffice:menu-paste', (event) => {
+    const from = caller(event)
+    if (from.mainWindow && from.origin === APP_ORIGIN) menuPaste.click(Date.now())
+    // sendSync waits for an answer
+    event.returnValue = null
   })
   ipcMain.on('gladoffice:compute-port', (event, request: unknown) => {
     const from = caller(event)

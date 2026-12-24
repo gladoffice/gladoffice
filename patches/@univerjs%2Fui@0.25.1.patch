@@ -2,7 +2,25 @@ diff --git a/lib/es/index.js b/lib/es/index.js
 index 6c1e55d..3dde0bd 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -6482,7 +6482,8 @@ let BrowserClipboardService = class BrowserClipboardService extends Disposable {
+@@ -4158,6 +4158,8 @@
+ 	const Icon = menuItem.icon ? componentManager.get(menuItem.icon) : null;
+ 	return /* @__PURE__ */ jsxs("button", {
+ 		type: "button",
++		// Modified by GladOffice: names the item, as our own menus do
++		"data-command": menuItem.commandId || menuItem.id,
+ 		className: clsx("univer-relative univer-box-border univer-flex univer-size-12 univer-w-full univer-appearance-none univer-flex-col univer-items-center univer-justify-center univer-gap-0.5 univer-rounded-lg univer-border-none univer-bg-white univer-p-0 univer-font-medium univer-text-gray-700 univer-outline-none univer-transition-all focus-visible:univer-ring-2 focus-visible:univer-ring-primary-600 focus-visible:univer-ring-offset-0 dark:!univer-bg-gray-700 dark:!univer-text-gray-100", disabled ? "univer-cursor-not-allowed univer-opacity-60" : `
+                       univer-cursor-pointer
+                       hover:univer-bg-gray-50
+@@ -4583,6 +4585,8 @@
+ 			children: [contentNode, hasSubmenu && /* @__PURE__ */ jsx(MoreIcon, { className: "univer-size-3.5 univer-text-gray-400 dark:!univer-text-gray-200" })]
+ 		}) : /* @__PURE__ */ jsxs("button", {
+ 			type: "button",
++			// Modified by GladOffice: names the item, as our own menus do
++			"data-command": menuItem.commandId || menuItem.id,
+ 			className: interactiveItemClassName,
+ 			disabled,
+ 			title: compact && typeof menuItem.tooltip === "string" ? localeService.t(menuItem.tooltip) : void 0,
+@@ -6482,7 +6486,8 @@ let BrowserClipboardService = class BrowserClipboardService extends Disposable {
  	async read() {
  		if (!this.supportClipboard) throw new Error("[BrowserClipboardService] read() is not supported on this platform.");
  		try {

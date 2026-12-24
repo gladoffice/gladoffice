@@ -503,6 +503,12 @@ export const en = {
   appOpenFailed: 'Unable to open the workbook.',
   appCsvCut:
     'Only part of this file was opened: a sheet holds at most 1,048,576 rows and 16,384 columns.',
+  // {encoding}: a name such as Western (Windows-1252), never translated
+  appCsvSavedUtf8: 'Saved as UTF-8, as some characters do not exist in {encoding}.',
+  appInvalidBytes:
+    'Some bytes are not {encoding} text and show as \uFFFD. The first Save asks where, so the original stays as it is.',
+  appRecoveryTextCut:
+    'The recovery copy keeps only 32,767 characters of a cell. Save the file to keep the whole text.',
   // an ambiguous CSV's notice and its button (spreadsheet.md, CSV delimiter)
   appCsvOpenedDecimal: 'Opened with commas as decimal marks.',
   appCsvOpenSeparators: 'Open with commas as separators',

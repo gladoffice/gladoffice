@@ -54,11 +54,12 @@ describe('captured signature placement', () => {
 
   it('visual field placement rechecks disposal during the asynchronous document snapshot', async () => {
     const target = await open();
+    const { doc } = documentStore.getState();
     let alive = true;
     const pending = placeCapturedVisualSignature(target, image, () => alive);
     alive = false;
     expect(await pending).toBe(false);
-    expect(documentStore.getState().doc).toBe(target.document);
+    expect(documentStore.getState().doc).toBe(doc);
     expect(historyStore.getState().past).toHaveLength(0);
     expect(documentStore.getState().dirty).toBe(false);
   });
