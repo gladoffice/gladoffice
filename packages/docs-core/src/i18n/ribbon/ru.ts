@@ -375,6 +375,7 @@ export const ru = {
   ribbonCategoryN: 'Категория {n}',
   ribbonSeriesN: 'Ряд {n}',
   ribbonChartAddCategory: '+ Категория',
+  ribbonChartNotNumbers: 'Значения, не являющиеся числами: {count}',
   ribbonChartAddSeries: '+ Ряд',
   ribbonLinkInsertTitle: 'Вставка гиперссылки',
   ribbonLinkEditTitle: 'Изменить гиперссылку',

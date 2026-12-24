@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { NoteInfo, NoteRun } from '@gladoffice/docx-engine'
+import { foldCase } from '../editor/find'
 import { posAfterText } from './after-text'
 
 export type NoteKind = 'footnote' | 'endnote'
@@ -27,8 +28,8 @@ export interface AiNotesAccess {
 
 /** every occurrence of `find` in `text`, honouring matchCase */
 function occurrences(text: string, find: string, matchCase: boolean): number[] {
-  const hay = matchCase ? text : text.toLowerCase()
-  const needle = matchCase ? find : find.toLowerCase()
+  const hay = matchCase ? text : foldCase(text)
+  const needle = matchCase ? find : foldCase(find)
   const out: number[] = []
   let at = hay.indexOf(needle)
   while (at !== -1) {

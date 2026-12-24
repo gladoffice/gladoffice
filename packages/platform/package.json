@@ -44,6 +44,7 @@
     "./canonical-json": "./src/canonical-json.ts",
     "./json-lines": "./src/json-lines.ts",
     "./escape": "./src/escape.ts",
+    "./cut-text": "./src/cut-text.ts",
     "./css-loads": "./src/css-loads.ts",
     "./font-loads": "./src/font-loads.ts",
     "./file-stem": "./src/file-stem.ts",
@@ -70,6 +71,8 @@
     "./local-pref": "./src/local-pref.ts",
     "./region": "./src/region.ts",
     "./region-settings": "./src/region-settings.ts",
+    "./region-number": "./src/region-number.ts",
+    "./typed-number": "./src/typed-number.ts",
     "./motion-level": "./src/motion-level.ts",
     "./playback": "./src/playback.ts",
     "./yield-to-main": "./src/yield-to-main.ts",
@@ -107,6 +110,7 @@
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
   "dependencies": {
     "@gladoffice/agent-core": "*",
+    "@gladoffice/i18n": "*",
     "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"
   }

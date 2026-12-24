@@ -188,7 +188,9 @@
 
 {#snippet head(comment: CommentInfo, reply = false)}
   <div class="comment-card-head">
-    <span class="comment-avatar">{(comment.initials || comment.author || '?').slice(0, 2)}</span>
+    <span class="comment-avatar"
+      >{[...(comment.initials || comment.author || '?')].slice(0, 2).join('')}</span
+    >
     <span class="comment-author">{comment.author || t('appUnknownAuthor')}</span>
     <span class="comment-date">{formatDate(comment.date)}</span>
     {#if !reply && comment.done}<span class="comment-resolved-badge">{t('appResolved')}</span>{/if}

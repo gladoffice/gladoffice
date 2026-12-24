@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   blankXlsxBuffer,
   DECIMAL_CHOICES,
@@ -94,12 +95,8 @@ export async function csvToXlsx(
 
 /** Excel sheet name from a file stem: forbidden characters become `_`, edge apostrophes go, 31 chars max. */
 export function sheetNameFromStem(stem: string): string {
-  const name = stem
-    .replace(/[\\/?*[\]:]/g, '_')
-    .replace(/^'+|'+$/g, '')
-    .slice(0, 31)
-    .replace(/'+$/, '')
-  return name || 'Sheet1'
+  const name = stem.replace(/[\\/?*[\]:]/g, '_').replace(/^'+|'+$/g, '')
+  return cutText(name, 31).replace(/'+$/, '') || 'Sheet1'
 }
 
 /** The warning codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */

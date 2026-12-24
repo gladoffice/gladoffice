@@ -3,6 +3,7 @@
  * ABC 2.1 import (docs/spec/music.md, Interchange › ABC): the reader's voices of bars
  * become notes tracks of one score; every place it could not keep exactly is reported.
  */
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   barTicks,
   defaultMaster,
@@ -105,9 +106,10 @@ function assemble(
     if (v.id === 'default') id = 'melody'
     for (let n = vi + 1; used.has(id); n++) id = `${id.slice(0, 36)}-${n}`
     used.add(id)
-    const name = (
-      v.name ?? (v.id === 'default' ? 'Melody' : voices.length === 1 ? v.id : `Voice ${v.id}`)
-    ).slice(0, 80)
+    const name = cutText(
+      v.name ?? (v.id === 'default' ? 'Melody' : voices.length === 1 ? v.id : `Voice ${v.id}`),
+      80,
+    )
     voiceNames.set(v, name)
     let preset: InstrumentPreset
     if (v.percussion) {
@@ -151,7 +153,7 @@ function assemble(
     indexOf.set(si, sections.length)
     sections.push({
       id,
-      name: (s.name ?? (si === 0 ? title : s.label)).slice(0, 80),
+      name: cutText(s.name ?? (si === 0 ? title : s.label), 80),
       bars: [],
       label: s.label,
     })

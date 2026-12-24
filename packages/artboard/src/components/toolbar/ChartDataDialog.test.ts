@@ -5,6 +5,8 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { expect, it } from 'vitest'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import { REGION_KEY } from '@gladoffice/platform/region'
+import { lastToast } from '../../../dev/src/toasts'
 import { createChart } from '../../chart/data'
 import ChartDataDialog from './ChartDataDialog.svelte'
 
@@ -25,6 +27,25 @@ it('"Color single values" stays on while the data is edited', async () => {
   )
   flushSync()
   expect(toggle.getAttribute('aria-checked')).toBe('true')
+})
+
+it('a typed value that is no number is said, and the shown one is as the Region writes it', async () => {
+  localStorage.setItem(REGION_KEY, 'DE')
+  try {
+    render(ChartDataDialog, { open: true, onClose: () => {}, el: createChart({ type: 'column' }) })
+    flushSync()
+    const value = document.querySelector<HTMLInputElement>('[data-value="0:0"]')!
+    expect(value.value).toBe('4,3')
+    value.value = '1.234,5'
+    await fireEvent.change(value)
+    expect(value.value).toBe('1234,5')
+    value.value = '1.5'
+    await fireEvent.change(value)
+    expect(value.value).toBe('')
+    expect(lastToast()?.text).toBe('Cells left empty, as they hold no number: 1')
+  } finally {
+    localStorage.removeItem(REGION_KEY)
+  }
 })
 
 it('typed data stays when the chart is changed elsewhere while the dialog is open', async () => {

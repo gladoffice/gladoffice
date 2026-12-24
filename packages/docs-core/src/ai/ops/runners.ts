@@ -7,6 +7,7 @@ import { isTrackedDeleted } from '../doc-utils'
 import { headingStyleIdFor } from '../heading-style'
 import { linkRangeAt, safeLinkHref } from '../../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../../editor/case-transform'
+import { foldCase } from '../../editor/find'
 import { charSpacingAttrs, setTextStyleWithScale } from '../../editor/font-dialog-model'
 import { dirFlipAttrs, effectiveBidi } from '../../editor/direction'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
@@ -410,16 +411,8 @@ export function textMatches(
       hay += '\u0000'.repeat(child.nodeSize)
     }
   })
-  // lower-case per character so offsets stay aligned (a few letters change length)
-  const fold = (text: string): string =>
-    matchCase
-      ? text
-      : Array.from(text, (ch) => {
-          const lower = ch.toLowerCase()
-          return lower.length === ch.length ? lower : ch
-        }).join('')
-  const source = fold(hay)
-  const wanted = fold(needle)
+  const source = matchCase ? hay : foldCase(hay)
+  const wanted = matchCase ? needle : foldCase(needle)
   const out: Array<{ offset: number; marks: PmDocNode['marks']; struck: boolean }> = []
   let at = source.indexOf(wanted)
   while (at !== -1) {
@@ -516,11 +509,11 @@ export function runSetLink(op: Op, env: RunEnv): OpResult {
           if (run && !found.some((r) => r.from === run.from)) found.push(run)
         })
       } else if (text !== null) {
-        const needle = matchCase ? text : text.toLowerCase()
+        const needle = matchCase ? text : foldCase(text)
         p.node.forEach((child, offset) => {
           if (!child.isText || !child.text) return
           if (child.marks.some((m) => m.type.name === 'del')) return
-          const hay = matchCase ? child.text : child.text.toLowerCase()
+          const hay = matchCase ? child.text : foldCase(child.text)
           for (
             let at = hay.indexOf(needle);
             at !== -1;
@@ -580,11 +573,11 @@ export function runChangeCase(op: Op, env: RunEnv): OpResult {
     for (const p of paragraphsIn(b, scopedAll)) {
       const from = Math.max(p.pos + 1, scoped?.from ?? 0)
       const to = Math.min(p.pos + 1 + p.node.content.size, scoped?.to ?? Infinity)
+      if (from >= to) continue
       // positions come from the op's starting document; earlier rewrites may change lengths
-      if (
-        from < to &&
-        rewriteCase(tr, tr.doc, map(from, 1), map(to, -1), op.mode as CaseMode, struck) > 0
-      )
+      const [start, end] = [map(from, 1), map(to, -1)]
+      const mode = op.mode as CaseMode
+      if (rewriteCase(tr, tr.doc, start, end, mode, env.editor.storage, struck) > 0)
         touched.add(b.index)
     }
   }

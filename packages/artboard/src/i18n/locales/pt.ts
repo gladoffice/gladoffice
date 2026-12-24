@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Colar dados',
   'No table on the clipboard': 'Nenhuma tabela na Área de Transferência',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Células deixadas vazias por não conterem um número: {count}',
   'Your page is empty': 'Sua página está vazia',
   'Press T for text, R for a rectangle — or drop an image here':
     'Pressione T para texto, R para um retângulo — ou solte uma imagem aqui',

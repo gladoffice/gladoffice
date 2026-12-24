@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Wklej dane',
   'No table on the clipboard': 'Brak tabeli w schowku',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Komórki pozostawione puste, ponieważ nie zawierają liczby: {count}',
   'Your page is empty': 'Twoja strona jest pusta',
   'Press T for text, R for a rectangle — or drop an image here':
     'Naciśnij T, aby dodać tekst, R — prostokąt, lub upuść tutaj obraz',

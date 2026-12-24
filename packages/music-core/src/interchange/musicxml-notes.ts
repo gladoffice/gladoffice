@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Note decoding and mechanical voice/grid normalization. */
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   ARTICULATIONS,
   ornamentNeeds,
@@ -484,7 +485,7 @@ function readLyrics(node: Xml, pitched: boolean, report: Report, lose: Lose): Ly
     const extend = child(l, 'extend')
     if (!text) return lose([l], extend ? 'lyric extend stop' : 'lyric without text')
     if (text.length > 40) {
-      text = text.slice(0, 40)
+      text = cutText(text, 40)
       report('approximated', 'lyric text cut to 40 characters')
     }
     const syllabic = value(l, 'syllabic')

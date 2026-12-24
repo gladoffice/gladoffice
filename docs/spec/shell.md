@@ -3937,8 +3937,16 @@ keep their own controls in the top bar.
     for the region's main language (`de-CH`, `en-US`), the Gregorian calendar and Latin
     digits; Save as CSV writes semicolons where the decimal is a comma, and copied cells are
     their shown text (owner decision, 2026-12-09).
+  - **numbers in chart tables** (the Edit data dialog of Slides and Design, a Docs chart's
+    cells and its Insert dialog; `@gladoffice/platform/typed-number`): typed and pasted
+    numbers are read, and shown, with the region's separators by the reader Sheets uses
+    (`@gladoffice/platform/region-number`: whole or not at all, with a currency sign, a
+    percent or brackets), in any script's digits. In Germany `1.234,50` is 1234.5 and `1.5`
+    is no number. A text that is none is never guessed at: the dialogs say how many cells held
+    one, and a Docs chart cell shows its number again.
 
-  Acceptance (`packages/platform/tests/region.test.ts`): `the region follows the system,
+  Acceptance (`packages/platform/tests/region.test.ts`): `a typed or pasted number is read as
+the Region writes it, or not at all`, `the region follows the system,
 then the browser's languages, then the interface language`, `a stored region wins and an
 unknown one is ignored`, `Letter regions print on Letter and the rest on A4`, `Region
 default follows the region`, `an editor frame reads the shell's refused Region choice, not its

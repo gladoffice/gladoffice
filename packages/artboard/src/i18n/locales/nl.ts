@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Gegevens plakken',
   'No table on the clipboard': 'Geen tabel op het klembord',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Cellen die leeg zijn gelaten omdat ze geen getal bevatten: {count}',
   'Your page is empty': 'Je pagina is leeg',
   'Press T for text, R for a rectangle — or drop an image here':
     'Druk op T voor tekst, R voor een rechthoek — of sleep hier een afbeelding naartoe',
