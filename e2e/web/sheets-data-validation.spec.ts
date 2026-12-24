@@ -5,9 +5,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
-import { fallbackFileApis } from './helpers'
+import { fallbackFileApis, saveDownload } from './helpers'
 import { cell, openSheet } from './sheets-helpers'
-import { api, ribbonControl } from './sheets-nightly-helpers'
+import { api, newSheet, ribbonControl, select } from './sheets-nightly-helpers'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -121,6 +121,35 @@ test('an open entry its rule refuses stops the export, though the limit is in a 
   await (await next).saveAs(path)
   expect(await readFile(path, 'utf8')).not.toContain('99')
   expect(saved).toEqual(['regions.csv'])
+})
+
+test('a dropdown list typed in the panel is saved right after Done, as Excel lists its choices', async ({
+  page,
+}, testInfo) => {
+  const frame = await newSheet(page)
+  await select(frame, 'A2:A9')
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Data', exact: true }).click()
+  await (await ribbonControl(frame, 'ribbon.dv-open')).click()
+  await frame.getByRole('button', { name: 'Add Rule', exact: true }).click()
+  const detail = frame.locator('[data-u-comp="data-validation-detail"]')
+  await detail.locator('[data-u-comp="select"]').first().click()
+  await frame.getByRole('menuitemradio', { name: 'Dropdown', exact: true }).click()
+  const choices = detail.locator('div:has(> .draggableHandle) input')
+  for (const [index, choice] of ['Pen', 'Ink', '5" pipe'].entries()) {
+    await detail.getByText('Add', { exact: true }).click()
+    await choices.nth(index).fill(choice)
+  }
+  // another kind of change within the second in which Univer waits with the choices
+  await detail.getByText('Advance options').click()
+  await detail.getByText('Reject input').click()
+  await detail.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(detail).toBeHidden()
+
+  const { bytes } = await saveDownload(page, testInfo, 'choices.xlsx')
+  const sheet = (await JSZip.loadAsync(bytes)).file(/xl\/worksheets\/sheet\d+\.xml/)[0]!
+  expect(await sheet.async('string')).toMatch(
+    /<dataValidation type="list"[^>]* sqref="A2:A9"><formula1>"Pen,Ink,5"" pipe"<\/formula1><\/dataValidation>/,
+  )
 })
 
 test('the panel says that a message over 255 characters is cut', async ({ page }) => {

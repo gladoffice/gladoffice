@@ -666,6 +666,11 @@ older kinds stay valid.
   offers Univer's Dropdown-Multiple. One that a recovery copy or an older workbook holds keeps
   working in the grid; the save and the recovery copy write it as an ordinary list, and the save
   names its sheet and cells. Up to dev.4 both refused the whole workbook because of it.
+- **Changes in the panel that still wait (2026-12-24).** Univer waits a second after a change of a
+  rule. Its cells, its choices or limits, and its options each wait by themselves, so ticking an
+  option no longer drops choices typed just before, and what still waits is applied when the rule
+  is left, so a save right after Done has it
+  (`patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch`).
 - One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
   into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
   it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a
@@ -740,7 +745,8 @@ with its input message and error alert`, `sheet read lists a list rule naming a 
 as the column's cells`.
 - `e2e/web/sheets-data-validation.spec.ts › a refused entry's Stop dialog carries the rule's
 error title` (Univer's `reject-input-dialog` id, the editor's location and the lazy dialog
-  service, which the unit test stubs).
+  service, which the unit test stubs), `a dropdown list typed in the panel is saved right after
+Done, as Excel lists its choices`.
 
 ### Filter by condition
 
