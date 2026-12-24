@@ -3008,6 +3008,11 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       the browser no longer counts it, "ready to save" asks for another (above). After Replace
       the version history also keeps what was replaced (version-history.md). An agent gets the
       error `stale` with the reason instead of a question, and nothing is written.
+    - A file whose drive or folder is gone (unplugged, offline, renamed) is said to be so
+      (`folder-missing`, `errorFolderMissing`), never to be unreadable for its version. In the
+      desktop app the native check tells it, and only of a path that was granted (`a granted file
+whose folder is gone says so`, `apps/desktop/native/core/src/grants.rs`; `a Save to a drive or
+folder that is gone says so`).
     - A recovery copy carries the digest of the file its edits were made on (`OfficeFile.base`).
       A tab restored from it on any other file asks at its next Save. The digest is counted
       ahead, as the file opens (which a second pick needs anyway) and after each save, in a

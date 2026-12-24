@@ -132,6 +132,24 @@ describe('desktop files', () => {
     ).rejects.toMatchObject({ code: 'permission-denied' })
   })
 
+  it('a save to a drive or folder that is gone says so, not that the file could not be checked', async () => {
+    const { app } = fakeDesktop(
+      { '/media/usb/notes.md': '# Hello' },
+      { open: ['/media/usb/notes.md'] },
+    )
+    const platform = createPlatform({
+      pickers: () => desktopPickers,
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    const [opened] = await platform.files.open({ accept: ['.md'] })
+    app.answer = () => {
+      throw 'folder-missing: The drive or folder of /media/usb/notes.md cannot be found.'
+    }
+    await expect(
+      platform.files.save({ ...opened!, bytes: new TextEncoder().encode('# Changed') }),
+    ).rejects.toMatchObject({ code: 'folder-missing' })
+  })
+
   it('opens a native file and saves it back in place', async () => {
     const files = { '/home/me/notes.md': '# Hello' }
     fakeDesktop(files, { open: ['/home/me/notes.md'] })
