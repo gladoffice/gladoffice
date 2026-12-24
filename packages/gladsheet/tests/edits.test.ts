@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { dec } from '@gladoffice/gladformat'
 import { describe, expect, it } from 'vitest'
-import { lcs } from '../src/carry'
+import { lcs } from '@gladoffice/platform/lcs'
 import { xlsxToGladsheet, type GladsheetFiles } from '../src/index'
 import { orders, xlsxOf } from './book'
 

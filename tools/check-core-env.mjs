@@ -109,6 +109,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/escape',
   '@gladoffice/platform/expression',
   '@gladoffice/platform/part-path',
+  // the alignment of two lists of strings (gladsheet's rows, Docs' HTML anchors)
+  '@gladoffice/platform/lcs',
   '@gladoffice/platform/sha256',
   // a CSS tokenizer over strings (markdown-docx refuses Mermaid sources that would load)
   '@gladoffice/platform/css-loads',

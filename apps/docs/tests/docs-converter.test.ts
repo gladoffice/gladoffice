@@ -42,6 +42,17 @@ it('Docs office converter adapter maps directions, progress and cancellation', a
   expect(converter.canExport!('odt')).toBe(true)
   expect(api.canConvert).toHaveBeenLastCalledWith('docx', 'odt')
 
+  // what the conversion says it lost reaches the format notes
+  const notes = [{ code: 'odt-hidden-section', path: 'Prices', severity: 'warning' as const }]
+  const lossy = fakeApi({
+    convert: async (_bytes, _from, to) => ({ bytes: await buildBlankDocx(), format: to, notes }),
+  })
+  const lost = await convertLegacyDocs(
+    { direction: 'import', format: 'odt', bytes: source },
+    createDocsConverter(lossy),
+  )
+  expect(lost.diagnostics).toEqual(notes)
+
   // a cancelled conversion discards its late result
   const abort = new AbortController()
   let finish!: () => void

@@ -3023,10 +3023,17 @@ folder that is gone says so`).
       A tab restored from it on any other file asks at its next Save. The digest is counted
       ahead, as the file opens (which a second pick needs anyway) and after each save, in a
       worker from 1 MB on, so no recovery copy waits for it; a copy written before it is
-      counted goes without, and the stored copy then counts as the file.
+      counted goes without as the file opens, and the stored copy then counts as the file; after a save
+      it says `unknown`, and its tab asks (`a crash at any moment of a save never lets older work
+replace the saved file unasked`, `save-model.test.ts`).
     - What a tab opens is the file as it is on disk now, where it can be read without a
       prompt: from Recent files, and as a tab without unsaved work comes back after a restart;
-      the stored copy follows it. Where reading it would ask, the stored copy opens and the
+      the stored copy follows it. It is tied to the file its stored handle names, never to one an
+      unrecorded save of it wrote (`a file opened from Recent files is never tied to the file an
+unrecorded save of it wrote`, `save-model.test.ts`). An id is the file its tab has now: until
+      storage has recorded a Save As, what it holds under that id is the file before, which
+      opens under an id of its own (`a file opened again from the picker before the Save As of its
+tab is recorded opens in a tab of its own`, also from Recent files). Where reading it would ask, the stored copy opens and the
       check above protects the file. So it does for a file that is gone or was emptied (a save
       picker empties the file it is given): the copy may be the only one left. A network drive or
       a cloud folder that does not answer is given 3 s, then the stored copy opens too. A file
@@ -3104,7 +3111,7 @@ file changed on disk answers Replace, Save As or nothing`
     - **Revisions.** The editor numbers its document: `rev` starts at 0 and grows by one on every
       change the user or an agent makes, an undo and a redo included, never back. It reports
       `onEdit(rev)` (replacing `onDirty`; a clean report no longer exists). The tab keeps
-      `editRev` (last reported), `savedRev` (what its own file holds) and `copiedRev` (what its
+      `editRev` (last reported), `savedRev` (what its own file holds) and `copy.rev` (what its
       recovery copy holds). **Unsaved is `editRev > savedRev`**, nothing else; an undo back to
       the saved text is still unsaved until a Save, as in Audio today. One exception: an
       editor that reopens the tab's own file and drops every edit (Sheets' Reopen as…) reports
@@ -3123,20 +3130,56 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       cannot edit: they report no revision, and a capture of theirs is a copy. A late answer to a capture the shell stopped waiting for (timeout, closed host)
       is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
-      recovery copy is a separate record (`recovery`, with `copiedRev`) and is never assigned to
-      `own`; Open with, rename, Save As and Discard read `own` only.
+      recovery copy is a separate record (`copy`, with its revision) and is never assigned to
+      `own`; Open with, rename, Save As and Discard read `own` only. Open with goes on with the
+      tab's own record, not with storage's, which may lack its last save (`Open with after a Save
+As storage did not record goes on with the saved document, and asks where`). An editor that has
+      not heard of a save yet answers with the id of the file before: the shell puts the tab's own
+      there (`a Save after an outside tool's save never writes the file the tab had before, whatever
+its editor knows`).
+    - **A tab that takes another's place** (Open with, Restore, Inspect document, Try again)
+      follows from two things, read once the old tab has closed, as a Save in its question changes
+      them (`goOn`). Where the document belongs goes on whole: its file and name, or its link, and
+      the first version kept. The rest follows from the content it opens: Open with always
+      opens what the document was last saved as, an older version (Restore) and the unsaved work
+      (Inspect document, Try again) are the others. Every save records that content in the tab's
+      file and `base` (`took`), a linked tab's too: `a linked picture saved before Open with goes on
+as it is in the document`. What a Save asks only because of the content an editor opened
+      (`saveAsFirst: 'opened'`: an import, a newer file, a recovery copy that lacks some of the
+      file) goes once the file itself is opened, not when a version is: `a CSV opened with another editor after its workbook copy was
+discarded saves over its file unasked`. A restored tab takes its name from
+      its file unless the user renamed it, as the session may be older than the last Save As.
+      Tests: `a version restored after Save in its question asks nothing about its own file`,
+      `a tab closed right after a Save As comes back under the file it saves to`.
+    - **What the next Save asks** (`Tab.asks`, 2026-12-24) is one value (`SaveQuestions`): where to
+      save (`saveAsFirst`), whether to end a signature behind a password (`signedInside`), whether
+      the version Restore opened replaces the file (`restoredFrom`). The session and the recovery
+      copy keep it whole; a written file empties it. On a file
+      just written where the user picked it, it is `null`: what the editor reports as it opens
+      then asks nothing. A signature behind a password is known from opening the file only, so its
+      question stays for as long as the file keeps the same bytes, after an outside tool's save too.
+      Tests: `a signed file behind a password still asks after an outside tool's save of it
+unchanged`, `a version git Restore opened still asks before it replaces the file
+once inspected` (`apps/web/tests/save-model.test.ts`).
     - **Phases.** `idle` → `choosing` (type dialog, picker) → `writing` → `idle`. Before the
       editor is asked, the shell decides the target once: **own** (Save, or Save As in the same
       format), **copy** (another format while `own` exists, an export format, a viewer: a new id,
-      the tab unchanged), or **adopt** (another format while `own` is none: Image, Audio, Music
+      the tab unchanged; also a linked tab's Save As, which stays linked and unsaved, unless it is the
+      editor's own project: `a Save As of a linked tab leaves no edit its document lacks behind a
+saved dot`), or **adopt** (another format while `own` is none: Image, Audio, Music
       and Audio's project take it in place; other editors reopen on it). Cancel, a failure or a
       timeout returns to `idle` with nothing changed. Success: `own` becomes the destination as
-      written (the write decides it; a failed store of the record only warns, and if the save
-      asked where, the tab's next Save asks again, since after a reload the stored record still
-      names the file it came from),
+      written (`took`, for an outside tool's save too; the write decides it; a failed store of the
+      record only warns, and if the save asked where, the tab's next Save asks again, since after a
+      reload the stored record still names the file it came from; else the session keeps the digest
+      of what was written, and a restored tab whose stored copy is still the older one is unsaved
+      and says that its file changed on disk: `a file written though its record failed is not shown
+as it was before`; one restored with later edits knows its file by the digest only, so its Save asks
+      even though nothing else changed the file),
       `savedRev = max(savedRev, capture.rev)`, and the editor gets `saved({ rev, captureId })`
       to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
-      `writing`; a recovery copy is removed only if `copiedRev <= savedRev`.
+      `writing`; a recovery copy is removed only if its revision is `<= savedRev`, by the write that
+      records the saved file (`SaveOptions.obsolete`), so a crash leaves one or the other.
     - **Seeded tabs** (a template, a library piece, a duplicate, a version preview, a linked
       picture whose host closed, a derived document an editor opens, such as Docs' New Window or
       a design's generated page) have `own` none plus `seed` (the file they started from, for the
@@ -3153,8 +3196,11 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       decision, 2026-12-08).
     - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
       holds unsaved work (the session says so, or its recovery copy differs from its file), and,
-      when it shows its recovery copy, `copiedRev = editRev`, so the copy is taken again only
-      after an edit. A recovery copy may be in another format than the tab's own file (an
+      when it shows its recovery copy, `copy.rev = editRev`, so the copy is taken again only
+      after an edit. The session is stored with each recovery copy, not a moment later: a
+      never-saved tab has no file to compare its copy with, and the page may be going (`a linked
+tab typed in as the page goes comes back unsaved, so closing it asks`,
+      `save-model.test.ts`). A recovery copy may be in another format than the tab's own file (an
       `.xls` file's `.xlsx`): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor,
       marked `ownFormat`, as nobody chose it (so does a Save of a tab that was not restored, once
@@ -3233,6 +3279,14 @@ the tab unsaved` (its queue turn holds the picture); Docs' unchanged file: `a sa
 unchanged file answers its own bytes with the revision read with them`; Docs' Save As in another
     format reads it where its encoder reads the document: `a Save As in another format answers the
 revision read with the document`.
+    - **The model test** (2026-12-24, `apps/web/tests/save-model.test.ts`). Random sequences of
+      edits, saves, Save As, a text file whose copy is a Word document, closes answered with Save, Discard or Cancel, linked tabs, failures,
+      other programs' writes, crashes at any await and restarts run against the workspace code and
+      the platform; the browser's storage may be full, and another window (played, with the same
+      Web Locks and storage) may edit, save and close a file this one shows. After every step: no edit is lost; nothing is
+      overwritten unasked; what the dot shows is true; a failed or cancelled save changes nothing;
+      Replace keeps a version of what it replaced. `SAVE_MODEL_RUNS` and `SAVE_MODEL_SEED` run
+      more, or one sequence again. A fault it finds gets a test of its own there.
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).
@@ -3466,17 +3520,19 @@ removes that copy`.
     close) are offered once, in one notice for all of them, as Word's Document
     Recovery and Chrome's Restore pages do: with one copy it names the file, with more
     it counts them. **Restore** opens them all as unsaved tabs; **Discard** removes
-    them (each only if no window rewrote it since). Dismissing the notice keeps them for
+    them (each only if no window rewrote it since, and none that another window edits). Dismissing the notice keeps them for
     the next start. Test: `recovery copies no tab claims are offered in one notice,
 to restore or discard`.
   - Opening a file that has a recovery copy asks, with Restore, Discard and Cancel. Only
-    **Discard** removes the copy (unless another window replaced it meanwhile) and opens the
-    saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the
+    **Discard** removes the copy (unless another window replaced it meanwhile, or edits the
+    file: the copy is then that window's) and opens the saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the
     file would replace the copy, and keep it: opening the file asks again, and the next start
     offers it in the notice above. Tests: `a discarded recovery copy is not restored after a
 reload`, `a recovery question closed by Cancel, × or Escape keeps the copy and asks again`.
   - Opening a file that a tab already shows switches to that tab (one changed on disk since:
-    Saving, A file changed on disk): the same platform
+    Saving, A file changed on disk), also when another kind of editor is asked for, and asks
+    nothing about its recovery copy, which is that tab's (`a file with unsaved work, opened in
+another kind of editor, shows its tab and asks nothing`, `save-model.test.ts`): the same platform
     file, or, when the browser gives no file handle, the same name, time, size and
     content. Name, time and size alone never make two files one. A save that asked where
     (Save As, or a Save the picker placed) and an outside tool's save drop that
@@ -3498,12 +3554,17 @@ as newer`.
     after its copy was removed (a Restore given up, an edit made meanwhile) takes one again at once.
     A tab that reopens with its unsaved work (Inspect document › Remove) puts that work in the
     place of its copy in one write, before the old tab goes; given up, a tab without unsaved work
-    keeps no copy, and a read-only window writes none. A linked tab's Save removes its copy
-    once its document's copy holds the edit. Tests: `a tab that stays open once its
+    keeps no copy, and a read-only window writes none. A linked tab's Save hands its copy to
+    its document, which removes it once its own copy or file holds the edit, the linked tab
+    closed or not. Tests: `a tab that stays open once its
 recovery copy was removed gets one again`, `a Remove given up on a document without unsaved work
-leaves no recovery copy`, `a read-only window's Remove leaves the editing window's recovery copy`, `unsaved work that goes on in a reopened tab is in a
+leaves no recovery copy`, `a read-only window's Remove leaves the editing window's recovery copy`,
+    `Discard in a read-only window leaves the editing window's recovery copy`, `Discard of an offered
+recovery copy leaves another window's`, `unsaved work that goes on in a reopened tab is in a
 recovery copy at every moment`, `a linked tab's recovery copy goes only once its document has one
-with the edit` (`apps/web/tests/save-state.test.ts`).
+with the edit` (`apps/web/tests/save-state.test.ts`), `a linked tab closed right after its Save
+leaves its work in a copy until its document has one`, `a linked tab's copy does not outlive its
+document's Save` (`apps/web/tests/save-model.test.ts`).
   - Discarding changes and reopening the file in its other editor (Markdown in Docs,
     CSV as text) opens the saved file, not the discarded edit. Test: `reopening in
 the other editor after Discard opens the saved file, not the discarded edit`.
@@ -3593,7 +3654,11 @@ state (Recovery, above).
   **Edit here**. The tab can still be viewed, scrolled, searched, copied from, printed and
   exported. Its Save and Save As are refused with a notice that names the file and says to
   choose Edit here first (`openElsewhereSaveBlocked`), the AI's and an outside tool's saves
-  included. The editor is told through `EditorHandle.setReadOnly(true)` (`{ type: 'read-only' }`
+  included, and so are Restore, Inspect document's Remove and the Save of a tab linked to it:
+  their unsaved result would take the place of the editing window's recovery copy (`a read-only
+window's Remove leaves the editing window's recovery copy`,
+  `apps/web/tests/save-state.test.ts`; `Save in a linked tab whose document is open in another
+window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The editor is told through `EditorHandle.setReadOnly(true)` (`{ type: 'read-only' }`
   to a frame, sent again when the editor mounts) and blocks edits with the read-only mode it
   already has:
   - **Docs** opens its Read mode (the reading view, in which the document is not editable);
@@ -3614,7 +3679,8 @@ state (Recovery, above).
   not; so unsaved work is in the copy by the time the other window edits. A read-only tab
   writes a recovery copy only for an edit made in it (an editor without a read-only mode), so
   hiding or reloading it never replaces the newer copy the editing window wrote. Closing it
-  follows Recovery as before: Save is refused, Discard removes only its own copy.
+  follows Recovery as before: Save is refused, and Discard leaves the recovery copy, which is the
+  editing window's.
 - **Without Web Locks** (a page outside a secure context, an old browser): no lock, no strip,
   every tab editable, as before this section; Recovery's rules alone keep the work.
 - **The desktop app** is one window (desktop.md, One instance): a second launch hands its
@@ -3659,7 +3725,10 @@ openLinked?(file: OfficeFile, link: {
 The shell opens the file in a new tab of its kind, remembers the host tab, and routes that
 tab's Save to `link.save` (Save As stays a file save). A Save As in the editor's own project
 (an Audio tab saved as `.gladaudio`) makes that project the tab's file and drops the link, so
-the next Save writes the project and never puts its ZIP into the host as the clip's sound. It shows the "Linked to <document>"
+the next Save writes the project and never puts its ZIP into the host as the clip's sound. When
+the part was deleted from its document, Save says so and offers Save As, which makes the tab an
+ordinary one first, so that it can be saved and closed (`Save As of a linked tab whose part was
+deleted makes it a document of its own`, `save-model.test.ts`). It shows the "Linked to <document>"
 chip, tells the linked tab when the host closes (the link is dropped), asks before closing a
 host whose linked tabs have unsaved changes, and shows the host's notice after a save.
 What `save` writes back is part of the host document and is saved with it: the picture,
@@ -3740,7 +3809,7 @@ longer than 1 s also tells the editor (`{ type: 'saving', status }`, then
 (its status bar) and Sheets (its status message) show "Saving…" until the save ends. The
 others (PDF, Slides, Design, Website & App, Code & Text, Music, the picture, sound and
 video editors, the viewers) show the ring alone. While the user chooses (the Save-as-type
-dialog, the "ready to save" prompt or the file picker is open: `Tab.saveOpen`, reported by
+dialog, the "ready to save" prompt or the file picker is open: `Tab.phase` is `choosing`, reported by
 `SaveOptions.onPick` and `onWrite`) the ring, `aria-busy` and "Saving…" are off, but
 another save, a close or a capture is still refused (`Tab.saveRunning`). Owner decision,
 2026-11-14: the ring and "Saving…" mean real work, so they come back only once the user has

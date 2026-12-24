@@ -202,6 +202,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Shell
     - [ ] Windows-1250, 1251 and 1253 are not offered as encodings, and long CJK UTF-16 without a byte-order mark reads as binary
     - [ ] Folder save: after a crash or a failed removal, leftover plainly named files can still block saves
+    - [ ] Save right after Restore: in the moment (about 0.3 s) before a tab restored from the start's notice learns that another window edits its file, a Save that leaves it unsaved (cancelled, failed or typed in meanwhile) copies its older text over that window's recovery copy, which is lost if that window then crashes before its next copy. Seed 1230527 of `apps/web/tests/save-model.test.ts`; the model excuses a copy replaced by any Save in that moment (`savedRightAfterRestore` in `save-model-world.ts`), so take the excuse out with the fix
+    - [ ] Save As, then a crash within 0.25 s: the stored session is still the one from before the save, so a tab that had to ask where to save comes back asking, and its next Save asks where to save once more, though nothing is lost. The model excuses it (`sessionBehind` in `save-model-world.ts`), so take the excuse out with the fix
   - AI
     - [ ] AI edits can remove unseen user words in large Sheets pastes and PDF notes; Docs should hold shown text until `turn` changes
     - [ ] After a person's change, a sheet the run adds or cells beyond those read cost one more read; a paged read_blocks counts its whole range

@@ -352,8 +352,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       const tab = tabOf(tabId)
       if (tab.saveRunning) throw new ControlError('busy', 'This tab is saving already.')
       const mark = async () => {
-        await markTabSaved(tab, file, revision)
-        if (path !== undefined) tab.agentPath = path
+        await markTabSaved(tab, file, revision, path)
       }
       // the agent wrote the file itself: a git folder there keeps it as a version, and a close
       // after the tab shows Saved waits for it (git-folder.md)
@@ -375,10 +374,8 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       const tab = await openFile(file, { background: !show, ...(chosen ? { kind: chosen } : {}) })
       if (!tab) throw new ControlError('invalid', 'This file could not be opened.')
       // bytes carry no identity: the tab is new, and its first outside save replaces this copy
-      if (tab.file?.id === file.id) {
-        tab.outsideFileId = file.id
-        if (path !== undefined) tab.agentPath = path
-      }
+      if (tab.file?.id === file.id)
+        tab.outside = { fileId: file.id, path: path ?? tab.outside?.path }
       void refreshRecent()
       return tab.id
     },
