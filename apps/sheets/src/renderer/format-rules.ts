@@ -82,7 +82,7 @@ type SavedFormat = ReturnType<typeof savedFormat>
 /** A rule of the file: its place there, and what it was in the grid when it came in. */
 export interface FileFormat {
   readonly n: number
-  /** its `cfId`, which the first part of a split rule keeps */
+  /** its `cfId`, which the first part of a split rule keeps, and a copy of the sheet has too */
   readonly id: string
   /** a part of it is in the extension list, which the save can move but not edit */
   readonly linked: boolean
@@ -124,10 +124,7 @@ export function savedFormats(
     const { id, now } = rule
     const n = kept.get(rule)
     if (kept.has(rule)) return n === undefined ? [] : [{ file: n, same: true }]
-    const all = [...edited]
-    // the rules of a copied sheet have other ids
-    const [old, was] =
-      all.find(([old]) => old.id === id) ?? all.find(([, was]) => onlyResized(was, now)) ?? []
+    const [old, was] = [...edited].find(([old]) => old.id === id) ?? []
     const cannot = cfRuleUnsaveableReason(now.rule) !== null
     const resized = onlyResized(was, now)
     if (!resized && (cannot || old?.linked))

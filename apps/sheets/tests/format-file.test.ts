@@ -307,6 +307,19 @@ describe('the rules of the file', () => {
     expect(before.filter((entry) => !saved.includes(entry))).toHaveLength(1)
   }, 60_000)
 
+  it('keep their order in a copy of the sheet', async () => {
+    const live = await open()
+    await live.run('sheet.command.copy-sheet', live.at(SHEET))
+    const names = live.runtime.univerAPI.getActiveWorkbook()!.getSheets()
+    const [ids, copied] = names.map((sheet) =>
+      gridRules(live, sheet.getSheetName()).map(({ cfId }) => cfId),
+    )
+    expect(copied).toEqual(ids)
+    const saved = await live.save()
+    const order = (path: string) => xmlOf(saved, path).match(/<cfRule type="\w+"|priority="\d+"/g)
+    expect(order('xl/worksheets/sheet2.xml')).toEqual(order(FIRST))
+  }, 60_000)
+
   it('are the same in a second save, and after Undo in a third', async () => {
     const live = await open()
     await insertRow(live, 4)

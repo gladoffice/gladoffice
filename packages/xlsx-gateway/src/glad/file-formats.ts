@@ -87,11 +87,11 @@ export function keepFileFormats(
     return same && ranges && rule ? [{ rule, to: ranges.map(areaText).join(' ') }] : []
   })
   // a wider one is found by its number, so that has to be its own
-  const follows = (rule: FileRule, other: FileRule) =>
-    wider.length === 0 ? isAfter(rule, other) : rule.own > other.own
-  const numbered = order.every(
-    (rule, at) => 'text' in rule && (at === 0 || follows(rule, order[at - 1] as FileRule)),
-  )
+  const numbered =
+    wider.length === 0 &&
+    order.every(
+      (rule, at) => 'text' in rule && (at === 0 || isAfter(rule, order[at - 1] as FileRule)),
+    )
   let place = 0
   const kept = editRules(xml, (text) => {
     const rule = all[place++]!
@@ -101,9 +101,7 @@ export function keepFileFormats(
     return numbered ? text : setAttribute(open, 'priority', priority) + text.slice(open.length)
   })
   sheets.set(sheetName, removeX14CfTwins(kept, [...gone].filter(isLinked)))
-  const resized = new Map(
-    wider.map(({ rule, to }) => [numbered ? rule.own : order.indexOf(rule) + 1, to]),
-  )
+  const resized = new Map(wider.map(({ rule, to }) => [order.indexOf(rule) + 1, to]))
   const made = order.flatMap((rule, index) =>
     'made' in rule ? [{ ...rule.made, priority: index + 1 }] : [],
   )

@@ -29,7 +29,11 @@ import {
   SetConditionalRuleMutation,
   type IConditionFormattingRule,
 } from '@univerjs/preset-sheets-conditional-formatting'
-import { FormulaRefRangeService, SheetInterceptorService } from '@univerjs/preset-sheets-core'
+import {
+  CopySheetCommand,
+  FormulaRefRangeService,
+  SheetInterceptorService,
+} from '@univerjs/preset-sheets-core'
 import {
   AddDataValidationMutation,
   RemoveDataValidationMutation,
@@ -239,6 +243,22 @@ export function laysTableOnTable({ univer, univerAPI }: UniverRuntime, info: ICo
   )
 }
 
+/** Gives the rules of a copied sheet the ids by which the save knows the file's. Univer has the
+ *  first one added first, and what is added last comes first. */
+function copyFormats(
+  formats: ConditionalFormattingRuleModel,
+  { params }: ICommandInfo,
+  redos: IMutationInfo[],
+): IMutationInfo[] {
+  const { unitId, subUnitId } = params as { unitId: string; subUnitId: string }
+  const source = formats.getSubunitRules(unitId, subUnitId) ?? []
+  const added = redos.filter(({ id }) => id === AddConditionalRuleMutation.id)
+  added.forEach(({ params }, at) => {
+    ;(params as { rule: IConditionFormattingRule }).rule.cfId = source[at]!.cfId
+  })
+  return [...redos.filter((redo) => !added.includes(redo)), ...added.reverse()]
+}
+
 const isRule = ({ id }: IMutationInfo): boolean => CF_MUTATIONS.has(id) || DV_MUTATIONS.has(id)
 const isMark = (info: IMutationInfo): boolean =>
   isRule(info) ||
@@ -277,6 +297,10 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     } finally {
       current = undefined
     }
+    const formats =
+      injector.has(ConditionalFormattingRuleModel) && injector.get(ConditionalFormattingRuleModel)
+    if (formats && info.id === CopySheetCommand.id)
+      result.redos = copyFormats(formats, info, result.redos)
     const workbook = instances.getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET)
     // the save has no operation for a new name of cells, so the rules that say it keep the old
     if (!workbook || !known?.moves.some(({ kind }) => kind !== 'rename-name')) return result
@@ -287,8 +311,6 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
       rules.redos.push(...redos)
       rules.undos.push(...undos)
     }
-    const formats =
-      injector.has(ConditionalFormattingRuleModel) && injector.get(ConditionalFormattingRuleModel)
     const validations =
       injector.has(SheetDataValidationModel) && injector.get(SheetDataValidationModel)
     moveTables(injector, unitId, known).forEach(add)

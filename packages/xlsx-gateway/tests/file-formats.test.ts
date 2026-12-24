@@ -130,20 +130,22 @@ describe('the rules of the file in a save', () => {
     expect(save(xml, [], [{ n: 0, ...bar }])).toBe(sheet(''))
   })
 
-  it('one with other cells keeps all else, also its part in the extension list', () => {
+  it('one with other cells keeps all else but the numbers, also its part in the extension list', () => {
+    const numbered = (rule: string, priority: number) =>
+      rule.replace(/ priority="\d"/, ` priority="${priority}"`)
     const xml = sheet(block('C1:C5', BAR, date(3)), extension(TWIN + STARS))
     expect(save(xml, [resized(0, 'C1:C2', 'D4')], [{ n: 0, ...bar }])).toBe(
       sheet(
-        block('C1:C2 D4', BAR) + block('C1:C5', date(3)),
-        extension(TWIN.replace('C1:C5', 'C1:C2 D4') + STARS),
+        block('C1:C2 D4', numbered(BAR, 1)) + block('C1:C5', date(2)),
+        extension(TWIN.replace('C1:C5', 'C1:C2 D4') + numbered(STARS, 3)),
       ),
     )
   })
 
   it('a formula is written for the first of the new cells', () => {
     const over = (cell: string) =>
-      `<cfRule type="expression" dxfId="7" priority="4"><formula>${cell}&gt;$F$1</formula></cfRule>`
-    const shown = [{ n: 0, type: 'expression', priority: 4 }]
+      `<cfRule type="expression" dxfId="7" priority="1"><formula>${cell}&gt;$F$1</formula></cfRule>`
+    const shown = [{ n: 0, type: 'expression', priority: 1 }]
     expect(save(sheet(block('A1:A5', over('B1'))), [resized(0, 'C4:C5', 'B9')], shown)).toBe(
       sheet(block('C4:C5 B9', over('C4'))),
     )
