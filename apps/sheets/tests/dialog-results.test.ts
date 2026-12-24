@@ -11,6 +11,7 @@ import { CellValueType, ICommandService } from '@univerjs/core'
 import { ILayoutService } from '@univerjs/ui'
 import { IEditorBridgeService } from '@univerjs/sheets-ui'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 import {
   goToReference,
@@ -386,7 +387,7 @@ describe('Advanced Filter dialog', () => {
       3: { 0: { v: 'c' }, 1: { v: 30 } },
     })
     await startFilter(b, 'A1:B4')
-    const error = handleApplyAdvancedFilter(b.data, {
+    const error = await handleApplyAdvancedFilter(b.data, {
       colId: 1,
       and: true,
       filters: [
@@ -400,12 +401,27 @@ describe('Advanced Filter dialog', () => {
     expect(hidden).toEqual([1])
   })
 
+  it("reads a value as the Region's cells do", async () => {
+    useRegionFormats('DE')
+    const b = boot({ 0: { 0: { v: 'Preis' } }, 1: { 0: { v: 1.5 } }, 2: { 0: { v: 2.5 } } })
+    await startFilter(b, 'A1:A3')
+    const hidden = async (operator: string, val: string) => {
+      const filters = [{ operator, val }]
+      await handleApplyAdvancedFilter(b.data, { colId: 0, and: true, filters } as never)
+      await settle()
+      return [1, 2].filter((row) => b.sheet.getSheet().getRowFiltered(row))
+    }
+    expect(await hidden('greaterThan', '1,75')).toEqual([1])
+    expect(await hidden('equal', '1,50')).toEqual([2])
+    useRegionFormats(undefined)
+  })
+
   it('reports a filter that is gone instead of applying', async () => {
     const b = boot({ 0: { 0: { v: 'Name' } }, 1: { 0: { v: 'Ada' } } })
     await startFilter(b, 'A1:A2')
     await run(b, 'filter-toggle')
     expect(
-      handleApplyAdvancedFilter(b.data, {
+      await handleApplyAdvancedFilter(b.data, {
         colId: 0,
         and: true,
         filters: [{ operator: 'equal', val: 'Alan' }],

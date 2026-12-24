@@ -101,6 +101,11 @@ that cannot be changed says so where it is seen`.
   (`patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch`).
 - The filter's list of values has the numbers by size, whatever text their format or the Region makes
   of them; Univer sorted the texts, so 30 stood before 1,5 (the same patch).
+- The Advanced Filter dialog reads its values with the same function, and the message at a refused
+  cell writes the rule's number as the Region does.
+- "Is equal to" a number and "Text is equal to" are one criterion in a file, which names no operator
+  for it. The panel shows it as the condition on numbers when its value is one, whichever of the two
+  made it, and both compare what the cell holds with it as Excel does: a text `30` too.
 - A filter of a file keeps what the file wrote, and is saved with it. One case is read as a number:
   a greater or less condition with a plain number in the Region's notation, never a date, as an
   older version saved `2,5` and such a condition with a text hides every row. An equal condition of
@@ -110,7 +115,7 @@ as a cell does and shows the Region's decimal`, `a field that counts in per cent
 sign as its unit`, `Data Validation takes a decimal comma and keeps the plain number`, `a filter
 condition with a decimal comma hides the smaller numbers only`, `the rule list writes a rule's
 number as the Region does`, `a filter read from a file compares sizes with its number and keeps
-every other text as written`.
+every other text as written`; (`dialog-results.test.ts`) `reads a value as the Region's cells do`.
 
 ### Undo while a cell is edited
 

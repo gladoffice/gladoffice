@@ -3,20 +3,13 @@
 // rule or filter holds the plain number (docs/spec/editors/spreadsheet-screen.md, Numbers typed in
 // the grid library's panels). Loaded with the first panel (validation-dates.ts).
 import { createElement, useState, type ComponentProps, type ComponentType, type Ref } from 'react'
-import {
-  CellValueType,
-  DataValidationType,
-  LocaleService,
-  type IDataValidationRule,
-  type Injector,
-} from '@univerjs/core'
-import { DataValidatorRegistryService } from '@univerjs/data-validation'
+import { LocaleService, type Injector } from '@univerjs/core'
 import { Input, InputNumber } from '@univerjs/design'
 import { BASE_FORMULA_INPUT_NAME } from '@univerjs/sheets-data-validation'
 import { ComponentManager } from '@univerjs/ui'
 import { typedNumber } from '@gladoffice/platform/digits'
-import { regionEditorCell } from './region-typing'
-import { typedText } from './text-to-columns'
+import { regionNumber as shown } from './region-typing'
+import { plainNumber } from './text-to-columns'
 
 type Texts = Record<string, string | undefined>
 type Fields = ComponentType<{ value: Texts; onChange(next: Texts): void }>
@@ -35,15 +28,8 @@ const digits = new Intl.NumberFormat('en-US', { useGrouping: false, maximumFract
 const numberField = InputNumber as unknown as NumberField
 const drawNumberField = numberField.render
 
-const shown = (value: string | number) =>
-  String(regionEditorCell({ v: value, t: CellValueType.NUMBER })!.v)
-
 export function installPanelNumbers(injector: Injector, date1904: () => boolean): void {
-  /** The number as the file holds it; a text that is none stays as it is. */
-  const plain = (text: string) => {
-    const cell = typedText(text, undefined, date1904())
-    return cell.t === CellValueType.NUMBER ? String(cell.v) : text
-  }
+  const plain = (text: string) => plainNumber(text, date1904())
 
   // every number field of the library; half a number (`1.` of `1.234`) must be one too, as a panel
   // writes 0 over a text that is none. A lone minus is -0, which that 0 does not replace.
@@ -104,19 +90,7 @@ export function installPanelNumbers(injector: Injector, date1904: () => boolean)
     }) as Fields)
   }
 
-  // the panels' lists of rules
-  const decimal = injector
-    .get(DataValidatorRegistryService)
-    .getValidatorItem(DataValidationType.DECIMAL)
-  if (decimal) {
-    const name = decimal.generateRuleName.bind(decimal)
-    decimal.generateRuleName = (rule) =>
-      name({
-        ...rule,
-        formula1: shown(rule.formula1 ?? ''),
-        formula2: shown(rule.formula2 ?? ''),
-      } as IDataValidationRule)
-  }
+  // the conditional formats' list of rules
   const locale = injector.get(LocaleService)
   const say = locale.t
   locale.t = (key, ...args) => say(key, ...(CF_NUMBERS.test(key) ? args.map(shown) : args))
