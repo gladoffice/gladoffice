@@ -619,7 +619,10 @@ older kinds stay valid.
 - **Every kind** takes the dialog's other tabs: `ignoreBlank` (default true), `inputTitle`
   and `inputMessage` (shown while the cell is selected), and the error alert `errorStyle`
   (`stop` default, `warning`, `information`), `errorTitle` and `errorMessage`, at Excel's
-  lengths (32 for a title, 255 for a message).
+  lengths (32 for a title, 255 for a message). The Data Validation panel holds the same lengths
+  (`DV_LIST_MAX`, `DV_TEXT_MAX`; `apps/sheets/src/renderer/validation-limits.ts`, loaded with the
+  panel): a longer list of choices is not stored and Done says why; of a longer message the first
+  255 characters are kept, and the panel says so.
 - One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
   into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
   it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a

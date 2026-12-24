@@ -354,6 +354,10 @@ export const it = {
   appNoWorkbookOpen: 'Nessuna cartella di lavoro aperta.',
   appDvListOptions: 'Elenco: {items}',
   appDvListFromRange: 'Elenco (dall’intervallo {range})',
+  appDvListTooLong:
+    'Le scelte superano in totale {max} caratteri, ed Excel non riesce ad aprirle. Inseriscile in alcune celle e scegli quell’intervallo.',
+  appDvMessageTooLong:
+    'Il messaggio può contenere {max} caratteri, come in Excel. Il resto non viene conservato.',
   appRuleBrokenRef: 'Riferimento non valido (#REF!) — questa regola non si applicherà mai',
   appApplyTxFailed: 'Impossibile applicare la transazione.',
   appPreviewOtherWorkbook:

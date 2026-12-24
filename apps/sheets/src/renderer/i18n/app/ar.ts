@@ -318,6 +318,10 @@ export const ar = {
   appNoWorkbookOpen: 'لا يوجد مصنف مفتوح.',
   appDvListOptions: 'قائمة: {items}',
   appDvListFromRange: 'قائمة (من النطاق {range})',
+  appDvListTooLong:
+    'يتجاوز مجموع الخيارات {max} حرفًا، ولا يفتح Excel ملفًا كهذا. ضعها في خلايا ثم اختر ذلك النطاق.',
+  appDvMessageTooLong:
+    'يمكن أن تحتوي الرسالة على {max} حرفًا، كما في Excel. لن يتم الاحتفاظ بالباقي.',
   appRuleBrokenRef: 'مرجع معطوب (#REF!) — لن تُطبَّق هذه القاعدة أبدًا',
   appApplyTxFailed: 'يتعذر تطبيق المعاملة.',
   appPreviewOtherWorkbook: 'كانت المعاينة تخص مصنفًا آخر — أنشئ معاينة جديدة.',

@@ -351,6 +351,10 @@ export const de = {
   appNoWorkbookOpen: 'Keine Arbeitsmappe geöffnet.',
   appDvListOptions: 'Liste: {items}',
   appDvListFromRange: 'Liste (aus Bereich {range})',
+  appDvListTooLong:
+    'Die Auswahlmöglichkeiten umfassen zusammen mehr als {max} Zeichen, was Excel nicht öffnen kann. Tragen Sie sie in Zellen ein und wählen Sie diesen Bereich.',
+  appDvMessageTooLong:
+    'Die Meldung kann wie in Excel {max} Zeichen enthalten. Der Rest wird nicht übernommen.',
   appRuleBrokenRef: 'Ungültiger Bezug (#REF!) — diese Regel kann nie greifen',
   appApplyTxFailed: 'Die Transaktion kann nicht angewendet werden.',
   appPreviewOtherWorkbook:

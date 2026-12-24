@@ -291,6 +291,9 @@ export const zh = {
   appNoWorkbookOpen: '当前没有打开的工作簿。',
   appDvListOptions: '列表：{items}',
   appDvListFromRange: '列表（来自区域{range}）',
+  appDvListTooLong:
+    '各选项合计超过{max}个字符，Excel无法打开这样的文件。请将选项填入单元格，然后选择该区域。',
+  appDvMessageTooLong: '消息最多可包含{max}个字符，与Excel相同。超出部分不会保留。',
   appRuleBrokenRef: '引用已失效（#REF!），此规则永不生效',
   appApplyTxFailed: '无法应用该事务。',
   appPreviewOtherWorkbook: '该预览属于另一个工作簿——请重新创建。',
