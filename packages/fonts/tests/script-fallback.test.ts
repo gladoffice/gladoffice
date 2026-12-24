@@ -27,6 +27,16 @@ describe('script fallback', () => {
     // the baht sign, which Unicode counts to no script, and an apostrophe Hindi shares with Latin
     expect(fallbackRuns('Inter', '฿500')[0]).toEqual({ text: '฿', family: 'Noto Sans Thai' })
     expect(fallbackRuns('Inter', 'обʼєкт')).toEqual([{ text: 'обʼєкт', family: 'Inter' }])
+    // the danda goes with Hindi, and with Bengali stays in the Bengali family
+    expect(fallbackRuns('Inter', 'नमस्ते।')).toEqual([
+      { text: 'नमस्ते।', family: 'Noto Sans Devanagari' },
+    ])
+    expect(fallbackRuns('Noto Sans Bengali', 'নমস্কার।')).toEqual([
+      { text: 'নমস্কার।', family: 'Noto Sans Bengali' },
+    ])
+    // neither sign makes a family lack a script (the templates' check)
+    expect(coversText(['latin'], '฿500')).toBe(true)
+    expect(coversText(['bengali'], 'নমস্কার।')).toBe(true)
     // an Arabic vowel sign (a combining mark of no script) stays with its letter
     expect(fallbackRuns('Noto Serif SC', 'كَتَبَ')).toEqual([
       { text: 'كَتَبَ', family: 'Noto Sans Arabic' },
