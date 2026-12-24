@@ -141,7 +141,11 @@ const UNWRAP_CLASSES = new Set([
   'doc-field-result-hidden',
 ])
 
-const KEEP_WIDGET_CLASSES = ['page-float-host']
+const KEEP_WIDGET_CLASSES = [
+  'page-float-host',
+  // a page number the layout computed again, whose stored one is display:none (layout-field-decos)
+  'doc-field-result',
+]
 
 const KEEP_ATTRS = ['href', 'src', 'alt', 'title', 'colspan', 'rowspan', 'dir', 'lang', 'target']
 
@@ -439,7 +443,7 @@ interface HtmlExportOptions {
   textWidthPx?: number
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
-  /** the document's notes: those whose marks are written follow the text */
+  /** the document's notes, which follow the text */
   notes?: Record<NoteKind, Pick<NoteInfo, 'id' | 'text'>[]>
 }
 
@@ -488,7 +492,13 @@ interface Walk {
   marked: { kind: NoteKind; anchor: string; label: string; text: string }[]
 }
 
-/** The page's blocks, then the notes: footnotes and endnotes, each in the order of its marks. */
+const noteAnchor = ({ dataset }: HTMLElement) =>
+  `${dataset.noteKind === 'endnote' ? 'endnote' : 'footnote'}-${dataset.noteRef}`
+
+/**
+ * The page's blocks, then the notes: footnotes and endnotes, each in the order of its marks,
+ * last those without a mark on the page (it stands in a block kept as it is, such as a caption).
+ */
 function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean): string {
   const win = root.ownerDocument.defaultView
   if (!win) return ''
@@ -501,7 +511,15 @@ function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean
   const body: string[] = []
   const rootCs = win.getComputedStyle(root)
   for (const child of Array.from(root.childNodes)) serializeNode(child, rootCs, body, walk)
-  const of = (kind: NoteKind) => walk.marked.filter((note) => note.kind === kind)
+  const marks = new Set(
+    Array.from(root.querySelectorAll<HTMLElement>('[data-note-ref]'), noteAnchor),
+  )
+  const of = (kind: NoteKind) => [
+    ...walk.marked.filter((note) => note.kind === kind),
+    ...(opts.notes?.[kind] ?? [])
+      .map(({ id, text }) => ({ anchor: `${kind}-${id}`, text }))
+      .filter(({ anchor }) => !marks.has(anchor)),
+  ]
   return body.join('') + notesHtml([...of('footnote'), ...of('endnote')])
 }
 
@@ -549,14 +567,15 @@ function markedNote(el: HTMLElement, walk: Walk): { anchor: string; first: boole
   const kind: NoteKind = noteKind === 'endnote' ? 'endnote' : 'footnote'
   const note = id === undefined ? undefined : walk.notes?.[kind].find((n) => n.id === id)
   if (!note) return null
-  const anchor = `${kind}-${id}`
+  const anchor = noteAnchor(el)
   const first = !walk.marked.some((n) => n.anchor === anchor)
   if (first) walk.marked.push({ kind, anchor, label: el.textContent ?? '', text: note.text })
   return { anchor, first }
 }
 
+// a book's direction is its dir attribute: EPUB allows no CSS direction
 const BOOK_LEAVES_OUT =
-  /^(font-family|line-height|width|height|min-width|max-width|box-sizing|column-count|column-gap|white-space):/
+  /^(font-family|line-height|width|height|min-width|max-width|box-sizing|column-count|column-gap|white-space|direction|unicode-bidi):/
 
 /** An element's declarations for an e-book (`buildBookHtml`). */
 function bookDecls(decls: string[], parentCs: CSSStyleDeclaration): string[] {
@@ -624,21 +643,23 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   }
   const leader = Object.keys(LEADER_BORDER).find((c) => el.classList.contains(c))
   if (leader) decls.push(`border-bottom:1px ${LEADER_BORDER[leader]} currentColor`)
+  let bookDir = ''
   if (walk.book) {
-    decls = bookDecls(decls, parentCs)
+    const own = decls.find((decl) => decl.startsWith('direction:'))?.slice('direction:'.length)
     // the page's own direction, which no wrapper carries in a book
-    const inherits = !decls.some((decl) => decl.startsWith('direction:'))
-    if (el.parentElement === walk.root && parentCs.direction === 'rtl' && inherits)
-      decls.push('direction:rtl')
+    bookDir = own ?? (el.parentElement === walk.root && parentCs.direction === 'rtl' ? 'rtl' : '')
+    decls = bookDecls(decls, parentCs)
     if (tag === 'img') decls.push('max-width:100%', 'height:auto')
   }
   const note = markedNote(el, walk)
+  // a mark inside a link has no link of its own: HTML nests none
+  const linked = note && !el.parentElement?.closest('a[href]')
   const before = note
-    ? `<a href="#note-${escapeMarkup(note.anchor)}">`
+    ? linked && `<a href="#note-${escapeMarkup(note.anchor)}">`
     : leader
       ? ''
       : pseudo(el, cs, '::before', walk)
-  const after = note ? '</a>' : pseudo(el, cs, '::after', walk)
+  const after = note ? linked && '</a>' : pseudo(el, cs, '::after', walk)
   const attrs: string[] = []
   for (const a of KEEP_ATTRS) {
     // other elements' titles are the editor's: jump hints, the author of a tracked row
@@ -647,6 +668,7 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
     if (v !== null && v !== '') attrs.push(` ${a}="${escapeMarkup(v)}"`)
   }
   if (tag === 'a' && !el.getAttribute('href')) attrs.length = 0
+  if (bookDir && !el.getAttribute('dir')) attrs.push(` dir="${bookDir}"`)
   // an outside link opens in a new tab, so the exported page stays open (owner decision, 2026-12-16)
   if (tag === 'a' && /^https?:/i.test(el.getAttribute('href') ?? '')) {
     const kept = attrs.filter((a) => !a.startsWith(' target='))
@@ -670,6 +692,9 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   // a code block is <pre><code>, as HTML marks one up
   const inner = tag === 'pre' ? 'code' : ''
   out.push(`<${tag}${attrs.join('')}${style}>${inner && `<${inner}>`}`)
+  // the bookmarks starting here, for the links to them
+  for (const name of el.dataset.bookmarks?.split(' ') ?? [])
+    out.push(`<span id="${escapeMarkup(name)}"></span>`)
   if (before) out.push(before)
   for (const child of Array.from(el.childNodes)) serializeNode(child, cs, out, walk)
   if (after) out.push(after)

@@ -60,6 +60,37 @@ function leadingRunFont(rPr: string, text: string): string | undefined {
 
 /** a w:del run wrapper with its content (not the self-closing paragraph-mark w:del in pPr/rPr) */
 const DEL_WRAPPER_RE = /<w:del(?:\s[^>]*)?(?<!\/)>[\s\S]*?<\/w:del>/g
+const MOVED_AWAY_RE = /<w:moveFrom(?:\s[^>]*)?(?<!\/)>[\s\S]*?<\/w:moveFrom>/g
+/** a run's start with its own properties, then what stands before a run nested in it */
+const RUN_RE =
+  /(<w:r(?:\s[^>]*)?>\s*(?:<w:rPr>([\s\S]*?)<\/w:rPr>)?)((?:(?!<w:r[\s>]|<\/w:r>)[\s\S])*)/g
+
+/** The XML without its deleted, moved-away and hidden (w:vanish) text, and whether any was hidden. */
+export function visibleXml(
+  source: string,
+  styles?: Map<string, StyleInfo>,
+): { xml: string; hidden: boolean } {
+  const vanishOf = (styleId = '') => styles?.get(styleId)?.display?.vanish
+  const inherited = /^<w:p[\s>]/.test(source) && vanishOf(tagAttr(source, 'w:pStyle', 'w:val'))
+  let hidden = false
+  const xml = source
+    .replace(DEL_WRAPPER_RE, '')
+    .replace(MOVED_AWAY_RE, '')
+    .replace(/<w:rPrChange[\s>][\s\S]*?<\/w:rPrChange>/g, '')
+    .replace(RUN_RE, (run, start: string, rPr = '', content: string) => {
+      const vanish =
+        onOffTagIn(rPr, 'w:vanish') ?? vanishOf(tagAttr(rPr, 'w:rStyle', 'w:val')) ?? inherited
+      // a style separator (w:specVanish) stays visible
+      if (!vanish || onOffTagIn(rPr, 'w:specVanish')) return run
+      const rest = content.replace(/<w:t(?:\s[^>]*)?>[\s\S]*?<\/w:t>/g, '')
+      hidden ||= rest !== content
+      return start + rest
+    })
+  return { xml, hidden }
+}
+
+export const visibleText = (xml: string, styles?: Map<string, StyleInfo>): string =>
+  plainText(visibleXml(xml, styles).xml)
 
 /**
  * Attribute value of the first w: element that declares it. XML allows either
@@ -129,7 +160,8 @@ export function fieldDisplayOf(
     const re =
       /<w:(?:t|delText)(?:\s[^>]*)?>([\s\S]*?)<[/]w:(?:t|delText)>|<w:tab\s*[/]>|<w:tab>\s*<[/]w:tab>/g
     let m: RegExpExecArray | null
-    while ((m = re.exec(deleted ? xml : live)) !== null) {
+    const shown = deleted ? xml : visibleXml(live, styles).xml
+    while ((m = re.exec(shown)) !== null) {
       if (m[1] === undefined) segs.push('')
       else segs[segs.length - 1] += m[1]
     }
@@ -211,11 +243,14 @@ export function fieldDisplayOf(
   // a paragraph whose only result is a SET field shows an empty line, not a chip
   const emptyResult = computed !== xml && plainText(computed).trim() === ''
   xml = inlineEqFieldResults(computed)
+  const written = plainText(xml).trim()
+  xml = visibleXml(xml, styles).xml
   const visible = plainText(xml).trim()
-  if (visible === '' && /<w:br\s[^>]*w:type="page"/.test(xml)) {
+  if (written === '' && /<w:br\s[^>]*w:type="page"/.test(xml)) {
     return { kind: 'pageBreak' }
   }
-  if (emptyResult) return { kind: 'text', left: '', ...geometry }
+  if (emptyResult || (written !== '' && visible === ''))
+    return { kind: 'text', left: '', ...geometry }
   if (visible !== '') {
     // face/size of the visible result runs (same rule as tocLine): without
     // them the passthrough div inherits the document default and a SimSun

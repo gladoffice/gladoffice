@@ -130,7 +130,8 @@ describe('buildStandaloneHtml', () => {
         ` two${mark('endnote', '1', 'i')} again${mark('footnote', '1', '*')} lost${mark('footnote', '9', '3')}</p>`,
     )
     const notes = {
-      footnote: [note('1', 'First\n<second>'), note('2', 'DELETEDNOTE')],
+      // note 4 has its mark in a caption, which the page draws without it
+      footnote: [note('4', 'Of a caption'), note('1', 'First\n<second>'), note('2', 'DELETEDNOTE')],
       endnote: [note('1', 'The end')],
     }
     const page = new DOMParser().parseFromString(
@@ -138,8 +139,12 @@ describe('buildStandaloneHtml', () => {
       'text/html',
     )
     const items = [...page.querySelectorAll('.doc > ol.notes > li')]
-    expect(items.map((li) => li.textContent)).toEqual(['*. First<second>', 'i. The end'])
-    for (const item of items) {
+    expect(items.map((li) => li.textContent)).toEqual([
+      '*. First<second>',
+      'Of a caption',
+      'i. The end',
+    ])
+    for (const item of [items[0]!, items[2]!]) {
       const back = item.querySelector('a')!.getAttribute('href')!.slice(1)
       expect(page.querySelectorAll(`[id="${back}"]`)).toHaveLength(1)
       expect(page.getElementById(back)!.querySelector('a')!.getAttribute('href')).toBe(
@@ -151,16 +156,39 @@ describe('buildStandaloneHtml', () => {
     expect(page.querySelectorAll('.doc > p a')).toHaveLength(3)
   })
 
+  it('a note mark in a link does not cut it, and links reach their bookmarks', () => {
+    const root = mount(
+      `<p><a href="#here">linked${mark('footnote', '1', '1')} tail</a></p><p data-bookmarks="here there">Target</p>`,
+    )
+    const notes = { footnote: [note('1', 'First')], endnote: [] }
+    const out = buildStandaloneHtml(root, { title: 'T', notes })
+    const page = new DOMParser().parseFromString(out, 'text/html')
+    expect(page.querySelector('.doc a')!.textContent).toBe('linked1 tail')
+    for (const name of ['ref-footnote-1', 'here', 'there'])
+      expect(page.querySelectorAll(`[id="${name}"]`)).toHaveLength(1)
+    expect(page.getElementById('here')!.parentElement!.textContent).toBe('Target')
+  })
+
+  it('a page reference has the number the layout computed', () => {
+    const root = mount(
+      '<p>Page <span class="doc-field-cached" style="display:none">3</span>' +
+        '<span class="ProseMirror-widget doc-field-result">12</span></p>',
+    )
+    expect(buildStandaloneHtml(root, { title: 'T' })).toMatch(/Page <span[^>]*>12<\/span><\/p>/)
+  })
+
   it('a book keeps relative sizes and leaves face, line height and width to the reader', () => {
     const root = mount(
       '<h1 style="margin:0;font-size:30px;font-family:Arial;line-height:2;color:red;width:300px">Head</h1>' +
-        '<p style="margin:0">Text</p>',
+        '<p style="margin:0">Text <span style="direction:ltr;unicode-bidi:isolate">abc</span></p>',
     )
     root.style.fontSize = '20px'
     root.style.direction = 'rtl'
     const out = buildBookHtml(root, {})
     // top level, so that Heading 1 starts a chapter
-    expect(out).toMatch(/^<h1 style="[^"]*">Head<\/h1><p style="direction:rtl">Text<\/p>$/)
+    expect(out).toMatch(
+      /^<h1 dir="rtl" style="[^"]*">Head<\/h1><p dir="rtl">Text <span dir="ltr">abc<\/span><\/p>$/,
+    )
     expect(out).toContain('font-size:1.5em')
     expect(out).toContain('color:')
     expect(out).not.toMatch(/font-family|line-height|width|px/)

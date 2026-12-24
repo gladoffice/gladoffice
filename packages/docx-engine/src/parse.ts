@@ -123,6 +123,8 @@ import {
   markInsideFieldCode,
   tagAttr,
   tocLevelOf,
+  visibleText,
+  visibleXml,
 } from './parse-fields'
 import {
   EMU_PER_PT,
@@ -556,6 +558,9 @@ export async function parseDocx(
   bandWrappedBoxesBeforeTables(blocks)
   normalizeImageZOrders(blocks)
   applyProtectedLeadingBreaks(blocks)
+  for (const block of blocks)
+    if (block.previewText !== undefined && visibleXml(block.originalXml ?? '', styles).hidden)
+      block.hiddenText = true
 
   const readHf = (kind: 'header' | 'footer', hfType: 'default' | 'first' | 'even') =>
     readHeaderFooterPart(
@@ -978,7 +983,7 @@ async function buildBlock(
     if (!sdtPreview.trim() && !xml.includes('<w:drawing') && !/<w:pict[\s>]/.test(xml)) {
       return { ...base, type: 'passthrough', label: 'Content control', invisibleMarker: true }
     }
-    return { ...base, type: 'passthrough', label: 'Content control', previewText: sdtPreview }
+    return { ...base, type: 'passthrough', label: 'Content control', previewText: visibleText(xml) }
   }
   if (INVISIBLE_BODY_MARKERS.has(el.name)) {
     return { ...base, type: 'passthrough', label: el.name, invisibleMarker: true }
@@ -1080,7 +1085,7 @@ async function buildBlock(
       ...base,
       type: 'passthrough',
       label: fieldLabel(xml),
-      previewText: plainText(xml),
+      previewText: visibleText(xml, ctx.styles),
       fieldDisplay,
       ...(pStyle ? { styleId: pStyle } : {}),
     }
@@ -1097,7 +1102,7 @@ async function buildBlock(
         ...base,
         type: 'passthrough',
         label: 'Embedded object',
-        previewText: plainText(detect),
+        previewText: visibleText(detect, ctx.styles),
         ...(await oleDisplay(detect, ctx)),
       }
     }
@@ -1116,7 +1121,7 @@ async function buildBlock(
       ...base,
       type: 'passthrough',
       label: 'TOC entry',
-      previewText: plainText(xml),
+      previewText: visibleText(xml, ctx.styles),
       fieldDisplay: fieldDisplayOf(xml, ctx.styles),
       styleId: tocStyleId,
     }
@@ -1134,7 +1139,7 @@ async function buildBlock(
       ...base,
       type: 'passthrough',
       label: 'Revised paragraph',
-      previewText: plainText(detect),
+      previewText: visibleText(detect, ctx.styles),
     }
   }
   // display equations (oMathPara / math-only paragraphs) stay protected as a
@@ -1245,8 +1250,8 @@ async function buildBlock(
           // paragraph out as an empty line of its own style and spacing
           ...(el.name === 'w:p' ? { anchorLine: anchorLineOf(xml) } : {}),
           previewText: [
-            ...(listStray ? [strayText] : []),
-            ...textboxes.flatMap((t) => t.paras.map((p) => p.runs.map((r) => r.text).join(''))),
+            ...(listStray ? [visibleText(stripTextboxes(detect), ctx.styles).trim()] : []),
+            ...visibleBoxLines(textboxes),
           ].join('\n'),
           textboxes,
           ...(hostPageBreak(detect) ? { fieldDisplay: { kind: 'pageBreak' as const } } : {}),
@@ -1345,7 +1350,7 @@ async function buildBlock(
       ...base,
       type: 'passthrough',
       label: 'Embedded object',
-      previewText: plainText(detect),
+      previewText: visibleText(detect, ctx.styles),
       ...(await oleDisplay(detect, ctx)),
     }
   }
@@ -1456,7 +1461,14 @@ async function buildBlock(
         ...(chartDisplay ? { chartDisplay, previewText: chartDisplay.title ?? '' } : {}),
         ...(caption?.kind === 'text' ? { fieldDisplay: caption } : {}),
         ...(diagramText || stray?.runs.length
-          ? { previewText: [stray ? strayText : '', diagramText].filter(Boolean).join('\n') }
+          ? {
+              previewText: [
+                stray ? visibleText(stripTextboxes(detect), ctx.styles).trim() : '',
+                diagramText,
+              ]
+                .filter(Boolean)
+                .join('\n'),
+            }
           : {}),
         ...(diagramDisplay ? { diagramDisplay } : {}),
         ...(siblingBoxes.length > 0 ? { textboxes: siblingBoxes } : {}),
@@ -1650,7 +1662,10 @@ async function buildBlock(
         ...base,
         type: 'passthrough',
         label: 'Text box',
-        previewText: (strayText !== '' ? [strayText, ...boxTexts] : boxTexts).join('\n'),
+        previewText: [
+          ...(strayText !== '' ? [visibleText(stripTextboxes(detect), ctx.styles).trim()] : []),
+          ...visibleBoxLines(textboxes),
+        ].join('\n'),
         textboxes,
         ...(/^<w:p\b[^>]*>\s*<w:pPr>(?:(?!<\/w:pPr>)[\s\S])*?<w:snapToGrid w:val="(?:0|false)"\s*\/>/.test(
           xml,
@@ -2019,11 +2034,16 @@ function buildTextParagraph(
     parsed = xmlParser.parse(xml) as XNode[]
   } catch {
     // unparseable paragraph (e.g. pathological nesting): keep the original bytes
-    return { ...base, type: 'passthrough', label: 'Paragraph', previewText: plainText(xml) }
+    return { ...base, type: 'passthrough', label: 'Paragraph', previewText: visibleText(xml) }
   }
   const pNode = parsed.find((n) => nameOf(n) === 'w:p')
   if (!pNode) {
-    return { ...base, type: 'passthrough', label: 'Unknown paragraph', previewText: plainText(xml) }
+    return {
+      ...base,
+      type: 'passthrough',
+      label: 'Unknown paragraph',
+      previewText: visibleText(xml),
+    }
   }
 
   const pPr = findChild(pNode, 'w:pPr')
@@ -2260,6 +2280,13 @@ function buildTextParagraph(
   }
 }
 
+const shownText = (runs: Run[]): string =>
+  runs.map((r) => (r.del || r.vanish ? '' : r.text)).join('')
+
+/** The boxes' text a reader sees, one line per paragraph. */
+const visibleBoxLines = (boxes: TextboxDisplay[]): string[] =>
+  boxes.flatMap((box) => box.paras.map((p) => shownText(p.runs)))
+
 /**
  * Text runs the anchor paragraph carries alongside content textboxes
  * (heading text sharing its paragraph with an anchored sidebar). Display-only:
@@ -2287,7 +2314,9 @@ function strayParaRuns(
     const parsed = xmlParser.parse(strayXml) as XNode[]
     const pNode = parsed.find((n) => nameOf(n) === 'w:p')
     if (!pNode) return null
-    const runs = extractRuns(pNode, ctx, [], [], withImages).filter((r) => r.text !== '' || r.image)
+    const runs = extractRuns(pNode, ctx, [], [], withImages).filter(
+      (r) => (r.text !== '' || r.image) && !r.del && !r.vanish,
+    )
     if (runs.length === 0) return null
     const pPr = findChild(pNode, 'w:pPr')
     const styleId = pPr ? attrsOf(findChild(pPr, 'w:pStyle') ?? {})['w:val'] : undefined
@@ -3876,7 +3905,7 @@ function foldFieldCodeParagraphs(blocks: Block[], ctx: BuildContext): void {
       if (runs) fieldDisplay.runs = runs
     }
     tail.fieldDisplay = fieldDisplay
-    tail.previewText = plainText(joined)
+    tail.previewText = visibleText(joined, ctx.styles)
     tail.label = fieldLabel(joined)
     for (let k = i; k < end; k++) {
       blocks[k].invisibleMarker = true
@@ -3923,7 +3952,7 @@ function fieldResultRuns(xml: string, ctx: BuildContext, visible: string): Field
   if (!pNode) return null
   const runs: FieldRun[] = []
   for (const r of extractRuns(pNode, ctx)) {
-    if (r.text === '' || r.vanish) continue
+    if (r.text === '' || r.vanish || r.del) continue
     const run: FieldRun = { text: r.text }
     if (r.bold !== undefined) run.bold = r.bold
     if (r.italic !== undefined) run.italic = r.italic
@@ -4925,7 +4954,7 @@ function tableSummary(xml: string): { label: string; previewText: string } {
   const rows = (xml.match(/<w:tr[\s>]/g) ?? []).length
   const firstRow = /<w:tr[\s>][\s\S]*?<\/w:tr>/.exec(xml)?.[0] ?? ''
   const cols = (firstRow.match(/<w:tc[\s>]/g) ?? []).length
-  return { label: `Table ${rows}×${cols}`, previewText: plainText(xml).slice(0, 120) }
+  return { label: `Table ${rows}×${cols}`, previewText: visibleText(xml).slice(0, 120) }
 }
 
 /**

@@ -36,6 +36,16 @@ function reviewed(): string {
     mark(3),
     mark(3, '<w:vanish/>') + '<w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENTEXT</w:t></w:r>',
   )
+  const field = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+  const nested =
+    '<w:tbl><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>Nested cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+  swap(
+    '<w:tbl>',
+    `<w:p>${field('begin')}<w:r><w:instrText> SEQ Figure </w:instrText></w:r>${field('separate')}<w:r><w:t>7</w:t></w:r>${field('end')}<w:r><w:t> Caption kept</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENCAPTION</w:t></w:r><w:moveFrom w:id="951" w:author="Ann"><w:r><w:t>HIDDENMOVE</w:t></w:r></w:moveFrom></w:p><w:tbl>`,
+  )
+  const cellAt = xml.indexOf('>Plain cell</w:t>')
+  const paraAt = Math.max(xml.lastIndexOf('<w:p>', cellAt), xml.lastIndexOf('<w:p ', cellAt))
+  xml = xml.slice(0, paraAt) + nested + xml.slice(paraAt)
   swap(
     '>Plain cell</w:t></w:r>',
     '>Plain cell</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENCELL</w:t></w:r>',
@@ -96,6 +106,8 @@ it.each(['html', 'md', 'txt', 'epub'])(
             .join('')
         : bytes.toString('utf8')
     expect(text).toContain('Plain cell')
+    expect(text).toContain('7 Caption kept')
+    expect(text).toContain('Nested cell')
     expect(text).not.toContain('HIDDEN')
     expect(text).not.toContain('Output figures are net of rejects')
     expect(text).toContain('Energy includes electricity')

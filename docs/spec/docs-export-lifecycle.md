@@ -29,10 +29,21 @@ change were accepted, whatever markup view is on:
   (Word's Hidden, `w:vanish`), comments, index marks, field codes (their result is written),
   the headers, footers and notes drawn at page gaps, and the editor's own hints (the author
   of a tracked row, the jump hint of a contents line). A contents line's leader is a drawn rule in HTML.
+- **Blocks the editor keeps as they are** (text boxes, captions, form lines, contents lines)
+  follow the same rule: the parser leaves deleted, moved-away and hidden text out of their
+  shown text (`previewText`, `fieldDisplay`, `strayRuns`) and marks a block that has hidden
+  text (`hiddenText`). Text formats write `keptLines`, a text box's from its live model.
+- **A table cell** gives all its paragraphs, a nested table's rows and its text boxes among them.
 - **Notes** follow the text as one list, footnotes before endnotes, each in the order of its
   marks and linked both ways (`notesHtml` in `@gladoffice/docs-core/export-content`, shared
-  with the CLI). A note whose mark is deleted or hidden stays out with it. A note is plain
-  text with its line breaks. Plain text writes a mark as `[1]` and its note as `[1] …`.
+  with the CLI). A note whose mark is deleted or hidden stays out with it; one whose mark
+  stands in a block kept as it is comes last. A mark inside a link has no link of its own. A
+  note is plain text with its line breaks. The text formats and the CLI number the notes anew
+  (`noteNumbering`: 1, 2, 3 and i, ii, iii): plain text writes `[1]`, Markdown `[^1]`, and
+  Save As Web Page the linked list.
+- A page reference has the number the layout computed. A block with bookmarks has their names
+  as `id`s, so links to them work.
+- A book writes a right-to-left block's direction as `dir`, never as CSS, which EPUB forbids.
 - **Markdown, plain text and the CLI** take the same content from `readerContent` (same
   module): Save As › Markdown, Web Page and Plain text, and `convert` from Word to Markdown,
   HTML, EPUB and text. Hidden text left out is a warning: `unsupported-mark` or
@@ -85,7 +96,15 @@ Acceptance criteria:
 - `Docs HTML export cancels when a newer open starts before content capture`
 - `an export leaves out hidden text and what Track Changes deleted, rows and tables too`
   (`packages/docs-core/tests/export-content.test.ts`)
+- `text boxes, captions and form lines leave out deleted, moved-away and hidden text`
+  (`packages/docx-engine/tests/visible-text.test.ts`)
+- `what an export writes of text boxes, captions, nested tables and boxes in cells`
+  (`packages/docs-core/tests/export-content.test.ts`)
+- `Save As Markdown and Web Page keep captions, text boxes, whole cells and notes`
+  (`apps/docs/tests/docs-save-as.test.ts`)
 - `lists the notes after the text, linked with their marks; a deleted mark takes its note along`,
+  `a note mark in a link does not cut it, and links reach their bookmarks`,
+  `a page reference has the number the layout computed`,
   `drops rows, cells and blocks deleted with Track Changes, index marks and field codes`,
   `a book keeps relative sizes and leaves face, line height and width to the reader`
   (`apps/docs/tests/html-export.test.ts`)

@@ -124,6 +124,7 @@ export function blockToPmNode(
           styleId: block.styleId ?? null,
           label: block.label ?? block.type,
           previewText: block.previewText ?? '',
+          hiddenText: block.hiddenText ?? false,
           imageDataUrl: block.imageDataUrl ?? null,
           imageSvg: block.imageSvgDataUrl ?? null,
           oleProgId: block.oleProgId ?? null,

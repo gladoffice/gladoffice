@@ -1620,8 +1620,10 @@ export interface Block {
   runs?: Run[]
   /** human label for protected blocks (localized strings like "Table 3×4", "Image", "Chart") */
   label?: string
-  /** plain-text preview for protected blocks */
+  /** plain-text preview for protected blocks: the text a reader sees */
   previewText?: string
+  /** the block has hidden text (w:vanish), which previewText leaves out */
+  hiddenText?: boolean
   /** data URL for inline display (type === 'image', or the packaged OLE preview on passthrough) */
   imageDataUrl?: string
   /** the picture's Office 2016 `asvg:svgBlip` as an SVG data URL (type === 'image'); imageDataUrl is its fallback */

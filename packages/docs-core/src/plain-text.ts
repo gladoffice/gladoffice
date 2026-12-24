@@ -3,8 +3,13 @@
 // `convert x.docx --to txt` (docs/spec/conversions.md, CLI matrix).
 import type { JSONContent } from '@tiptap/core'
 import { displayMathAlign } from '@gladoffice/docx-engine'
-import { hasHiddenText, notesLeftOut, readerContent, type DocumentNotes } from './export-content'
-import { noteMarkText } from './note-format'
+import {
+  hasHiddenText,
+  keptLines,
+  noteNumbering,
+  readerContent,
+  type DocumentNotes,
+} from './export-content'
 import { equationsOf, formulaLatex, inlineMathLatex } from './editor/equation'
 
 // the paragraph attributes a reader sees; the others are bookkeeping for the save (block-attrs.ts)
@@ -38,8 +43,7 @@ export function documentPlainText(
   notes: DocumentNotes = {},
 ): { text: string; formatted: boolean } {
   let formatted = hasHiddenText(document)
-  // by `kind:id`, in the order of the marks
-  const labels = new Map<string, string>()
+  const numbering = noteNumbering(document, notes)
   const text = (node: JSONContent): string => {
     if (node.type === 'text') {
       if (node.marks?.length) formatted = true
@@ -53,12 +57,7 @@ export function documentPlainText(
       return latex ? `${mark}${latex}${mark}` : String(node.attrs?.text ?? '')
     }
     if (node.type === 'docRuby') return String(node.attrs?.base ?? '')
-    if (node.type === 'docNoteRef') {
-      const kind = node.attrs?.kind === 'endnote' ? 'endnote' : 'footnote'
-      const label = `[${noteMarkText(kind, Number(node.attrs?.num) || 1)}]`
-      labels.set(`${kind}:${node.attrs?.id}`, label)
-      return label
-    }
+    if (node.type === 'docNoteRef') return `[${numbering.label(node.attrs?.kind, node.attrs?.id)}]`
     return inline(node)
   }
   const inline = (node: JSONContent) => (node.content ?? []).map(text).join('')
@@ -71,7 +70,9 @@ export function documentPlainText(
     formatted = true
     if (block.type === 'docTable')
       return (block.content ?? []).map((row) =>
-        (row.content ?? []).map((cell) => (cell.content ?? []).map(inline).join(' ')).join('\t'),
+        (row.content ?? [])
+          .map((cell) => (cell.content ?? []).map(inline).filter(Boolean).join(' '))
+          .join('\t'),
       )
     const equation = block.attrs?.formulaDisplay
     if (equation) {
@@ -80,21 +81,10 @@ export function documentPlainText(
         return latex ? `$$${latex}$$` : (each.tokens ?? []).join(' ')
       })
     }
-    // a picture's is its description
-    const visible = block.attrs?.blockType === 'image' ? '' : String(block.attrs?.previewText ?? '')
-    const kept = visible.split('\n').map((line) => line.replace(/\s+/g, ' ').trim())
-    return visible.trim() ? kept.filter(Boolean) : [inline(block)]
+    const kept = keptLines(block)
+    return kept.length ? kept : [inline(block)]
   })
-  const leftOut = notesLeftOut(document)
-  const marked = [...labels.keys()]
-  const list = (['footnote', 'endnote'] as const).flatMap((kind) => {
-    // one without a mark here has it in a block kept as it is
-    const place = (id: string) => marked.indexOf(`${kind}:${id}`) + 1 || marked.length + 1
-    return (notes[kind] ?? [])
-      .filter(({ id }) => !leftOut.has(`${kind}:${id}`))
-      .sort((a, b) => place(a.id) - place(b.id))
-      .map(({ id, text }) => [labels.get(`${kind}:${id}`), text].filter(Boolean).join(' '))
-  })
+  const list = numbering.list().map(({ label, text }) => `[${label}] ${text}`)
   if (list.length) lines.push('', ...list)
   return { text: lines.join('\n') + '\n', formatted }
 }

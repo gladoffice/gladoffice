@@ -322,6 +322,56 @@ it('Docs plain text keeps block text, separates table cells by tabs and leaves o
   expect(result.diagnostics.map((item) => item.code)).toEqual(['plain-text-formatting'])
 })
 
+it('Save As Markdown and Web Page keep captions, text boxes, whole cells and notes', async () => {
+  const text = (value: string) => ({ type: 'text', text: value })
+  const mark = (kind: string, id: string) => ({ type: 'docNoteRef', attrs: { kind, id, num: 1 } })
+  const line = (...content: JSONContent[]) => ({ type: 'docParagraph', content })
+  const cell = (...content: JSONContent[]) => ({ type: 'docTableCell', content })
+  const row = (...content: JSONContent[]) => ({ type: 'docTableRow', content })
+  const document: JSONContent = {
+    type: 'doc',
+    content: [
+      { type: 'docProtected', attrs: { previewText: 'Figure 1. The site' } },
+      {
+        type: 'docProtected',
+        attrs: { previewText: 'old', textboxes: [{ paras: [{ runs: [text('Boxed')] }] }] },
+      },
+      line(text('Costs'), mark('endnote', '4'), mark('footnote', '7')),
+      {
+        type: 'docTable',
+        content: [row(cell(line(text('A'))), cell(line(text('B1')), line(text('B2'))))],
+      },
+    ],
+  }
+  const input = {
+    ...unused,
+    document: () => document,
+    notes: () => ({
+      footnote: [
+        { id: '9', text: 'In a box' },
+        { id: '7', text: 'Two\n<lines>' },
+      ],
+      endnote: [{ id: '4', text: 'End' }],
+    }),
+    title: 'T',
+  }
+  const saved = async (target: 'md' | 'html') =>
+    new TextDecoder().decode((await encodeDocsAs(target, input)).bytes)
+  const markdown = await saved('md')
+  expect(markdown).toContain('Figure 1. The site\n\nBoxed\n\nCosts[^i][^1]\n')
+  expect(markdown).toMatch(/\| A +\| B1 B2 +\|/)
+  expect(markdown).toMatch(/\n\n\[\^1\]: Two\n {4}<lines>\n\[\^2\]: In a box\n\[\^i\]: End\n$/)
+
+  const page = new DOMParser().parseFromString(await saved('html'), 'text/html')
+  expect(page.body.textContent).toContain('Figure 1. The siteBoxedCostsi1AB1 B2')
+  expect([...page.querySelectorAll('ol.notes > li')].map((li) => li.textContent)).toEqual([
+    '1. Two<lines>',
+    '2. In a box',
+    'i. End',
+  ])
+  expect(page.querySelector('sup a[href="#note-i"]')).not.toBeNull()
+})
+
 it('Docs Markdown output degrades unsupported content to its text with warnings', async () => {
   const document: JSONContent = {
     type: 'doc',

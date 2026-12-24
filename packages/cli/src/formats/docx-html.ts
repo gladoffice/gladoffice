@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // The Word document as HTML and Markdown for export and preview, and filling it from HTML (docx.ts).
-import { romanNumeral } from '@gladoffice/artboard/utils/roman'
-import type { NoteKind } from '@gladoffice/docs-core/ai/note-ops'
-import { hasHiddenText, notesLeftOut } from '@gladoffice/docs-core/export-content'
+import {
+  hasHiddenText,
+  keptLines,
+  noteMarker,
+  noteNumbering,
+  noteRefHtml,
+  type ExportNote,
+} from '@gladoffice/docs-core/export-content'
 import { CliError, EXIT, type Warning } from '../result'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { OpenDocument } from './docx'
@@ -15,11 +20,7 @@ interface ExportHtml {
   skipped: { images: number; fields: number }
   /** formulas whose LaTeX was not recoverable; emitted as their token text */
   formulasAsText: number
-  /**
-   * footnotes and endnotes in reference order (unreferenced ones last), labels as marked;
-   * without those whose mark is deleted or hidden
-   */
-  notes: Array<{ kind: NoteKind; label: string; text: string }>
+  notes: ExportNote[]
 }
 
 interface ExportHtmlOptions {
@@ -32,37 +33,22 @@ interface ExportHtmlOptions {
   images?: boolean
 }
 
-/** The Markdown placeholder of a note label; letters and digits only, so no converter escapes it. */
-const noteMarker = (label: string): string => `GLADNOTE${label}Z`
-
 /**
  * The whole document as HTML for a human-facing export. The AI protocol's
  * serializer describes protected blocks (images, fields, formulas without
  * LaTeX) with "[Protected …]" notes meant for the model; here they become a
  * math node, a picture, the field's visible text, or nothing, and inline
- * <formula> tags take the markdown editor's math markup. Footnotes are numbered
- * 1, 2, 3 and endnotes i, ii, iii, as Word numbers them by default.
+ * <formula> tags take the markdown editor's math markup.
  */
 export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): ExportHtml {
   const top = doc.editor.state.doc
   const parts: string[] = []
   const skipped = { images: 0, fields: 0 }
   let formulasAsText = 0
-  const labels = new Map<string, string>()
-  const count: Record<NoteKind, number> = { footnote: 0, endnote: 0 }
-  const noteRef = (kind: string, id: string): string => {
-    const k: NoteKind = kind === 'endnote' ? 'endnote' : 'footnote'
-    const key = `${k}:${id}`
-    let label = labels.get(key)
-    if (!label) {
-      count[k]++
-      label = k === 'endnote' ? romanNumeral(count[k]) : String(count[k])
-      labels.set(key, label)
-    }
-    return opts.notes === 'markers'
-      ? noteMarker(label)
-      : `<sup id="ref-${label}"><a href="#note-${label}">${label}</a></sup>`
-  }
+  const { footnotes: footnote, endnotes: endnote } = doc.side
+  const numbering = noteNumbering(doc.editor.getJSON(), { footnote, endnote })
+  const noteRef = (kind: string, id: string): string =>
+    (opts.notes === 'markers' ? noteMarker : noteRefHtml)(numbering.label(kind, id))
   // a picture inside a paragraph (with its text, or a rule): a data: picture in an HTML
   // file, otherwise counted as dropped, as a picture of its own is
   const inlineImage = (attrs: Record<string, unknown>): string => {
@@ -128,9 +114,7 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
         )
       } else skipped.images++
     } else {
-      const preview = String(node.attrs.previewText ?? '')
-        .replace(/\s+/g, ' ')
-        .trim()
+      const preview = keptLines(node).join(' ')
       if (preview) parts.push(`<p>${escapeMarkup(preview)}</p>`)
       else skipped.fields++
     }
@@ -144,41 +128,13 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
       (_m, latex: string) =>
         `<span data-type="inline-math" data-latex="${latex.replace(/"/g, '&quot;')}"></span>`,
     )
-  // every note is exported: referenced ones in reference order, the rest after them, except
-  // one whose mark stands in the document and was left out
-  const notes: ExportHtml['notes'] = []
-  if (opts.notes) {
-    const leftOut = notesLeftOut(doc.editor.getJSON())
-    for (const kind of ['footnote', 'endnote'] as const) {
-      const list = kind === 'footnote' ? doc.side.footnotes : doc.side.endnotes
-      const ordered = list
-        .filter((note) => !leftOut.has(`${kind}:${note.id}`))
-        .sort(
-          (a, b) =>
-            (labels.has(`${kind}:${a.id}`) ? 0 : 1) - (labels.has(`${kind}:${b.id}`) ? 0 : 1),
-        )
-      for (const note of ordered) {
-        if (!labels.has(`${kind}:${note.id}`)) noteRef(kind, note.id)
-        notes.push({ kind, label: labels.get(`${kind}:${note.id}`)!, text: note.text })
-      }
-    }
-  }
-  return { html, skipped, formulasAsText, notes }
+  return { html, skipped, formulasAsText, notes: opts.notes ? numbering.list() : [] }
 }
 
 /** Says that an export left out text Word hides. */
 export function warnHiddenText(doc: OpenDocument, warn: (warning: Warning) => void): void {
   if (hasHiddenText(doc.editor.getJSON()))
     warn({ code: 'formatting_dropped', message: 'hidden text is left out' })
-}
-
-/** The notes as GFM footnotes ([^1]), placeholders in the body replaced. */
-export function notesMarkdown(markdown: string, notes: ExportHtml['notes']): string {
-  let out = markdown
-  for (const n of notes) out = out.split(noteMarker(n.label)).join(`[^${n.label}]`)
-  if (notes.length === 0) return out
-  const defs = notes.map((n) => `[^${n.label}]: ${n.text.replace(/\n/g, '\n    ')}`)
-  return `${out.trimEnd()}\n\n${defs.join('\n')}\n`
 }
 
 /** Replaces the whole body with a restricted-HTML fragment (the create_document contract). */

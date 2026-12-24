@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { t } from '@gladoffice/docs-core/i18n/locale'
-import { hasHiddenText, readerContent } from '@gladoffice/docs-core/export-content'
+import { hasHiddenText, keptLines, readerContent } from '@gladoffice/docs-core/export-content'
 import type { JSONContent } from '@tiptap/core'
 import {
   decodeText,
@@ -463,11 +463,19 @@ function liveNodes(nodes: JSONContent[] = []): JSONContent[] {
   return live
 }
 
+interface MarkdownExportOptions {
+  lossy?: boolean
+  /** the document's styles, to recognize Word's built-ins under localized ids */
+  styles?: StyleMap
+  /** the text of a note mark; without it a mark has no Markdown form */
+  noteRef?: (kind: unknown, id: unknown) => string
+}
+
 function exportInline(
   nodes: JSONContent[] | undefined,
   diagnostics: MarkdownDiagnostic[],
   path: string,
-  styles?: StyleMap,
+  { styles, noteRef }: MarkdownExportOptions,
 ): JSONContent[] {
   return liveNodes(nodes).flatMap((node): JSONContent[] => {
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
@@ -486,6 +494,8 @@ function exportInline(
       }
       return [{ type: 'image', attrs: { src, alt: '', title: null } }]
     }
+    if (node.type === 'docNoteRef' && noteRef)
+      return [{ type: 'text', text: noteRef(node.attrs?.kind, node.attrs?.id) }]
     if (node.type !== 'text') {
       diagnostics.push(diagnostic('unsupported-node', path))
       const text = plain(node)
@@ -540,7 +550,7 @@ function exportBlock(
   node: JSONContent,
   diagnostics: MarkdownDiagnostic[],
   path: string,
-  styles?: StyleMap,
+  options: MarkdownExportOptions,
 ): JSONContent {
   const metadata = node.attrs?.markdown as MarkdownBlockMetadata | null
   if (node.type === 'docTable')
@@ -561,12 +571,12 @@ function exportBlock(
             content: [
               {
                 type: 'paragraph',
-                content: exportInline(
-                  cell.content?.[0]?.content,
-                  diagnostics,
-                  `${path}/${r}/${c}`,
-                  styles,
-                ),
+                content: (cell.content ?? [])
+                  .map((each) =>
+                    exportInline(each.content, diagnostics, `${path}/${r}/${c}`, options),
+                  )
+                  .filter((inline) => inline.length)
+                  .flatMap((inline, i) => (i ? [{ type: 'text', text: ' ' }, ...inline] : inline)),
               },
             ],
           }
@@ -597,7 +607,7 @@ function exportBlock(
     const blockLatex = formulaLatex(node.attrs?.formulaDisplay)
     if (blockLatex) return { type: 'blockMath', attrs: { latex: blockLatex } }
     diagnostics.push(diagnostic('unsupported-node', path))
-    return textParagraph(node)
+    return textParagraph({ type: 'text', text: keptLines(node).join(' ') })
   }
   if (!['docParagraph', 'docHeading', 'docListItem'].includes(node.type ?? '')) {
     diagnostics.push(diagnostic('unsupported-node', path))
@@ -618,7 +628,7 @@ function exportBlock(
   if (
     !metadata &&
     node.type === 'docParagraph' &&
-    builtInStyleId(node.attrs?.styleId, styles) === 'HTMLPreformatted'
+    builtInStyleId(node.attrs?.styleId, options.styles) === 'HTMLPreformatted'
   )
     return { type: 'codeBlock', content: plain(node) ? [{ type: 'text', text: plain(node) }] : [] }
   // a block outside the LaTeX subset opened as its `$$…$$` source (markdown-docx docx.ts)
@@ -631,7 +641,7 @@ function exportBlock(
           .trim(),
       },
     }
-  const content = exportInline(node.content, diagnostics, path, styles)
+  const content = exportInline(node.content, diagnostics, path, options)
   if (metadata?.taskPrefix) {
     const first = content[0]
     if (first?.type !== 'text' || !/^[☐☑] /.test(first.text ?? ''))
@@ -656,11 +666,7 @@ function exportBlock(
 export async function exportMarkdownFile(
   edited: JSONContent,
   source: MarkdownSource,
-  options: {
-    lossy?: boolean
-    /** the document's styles, to recognize Word's built-ins under localized ids */
-    styles?: StyleMap
-  } = {},
+  options: MarkdownExportOptions = {},
 ): Promise<MarkdownExportResult> {
   // a file's equations have their LaTeX read from the OMML with the parser's reader
   await latexParserReady
@@ -746,7 +752,7 @@ export async function exportMarkdownFile(
       stack.push({ id: container.id, node: next })
     }
     const parent = stack.at(-1)?.node ?? root
-    const leaf = exportBlock(node, diagnostics, String(index), options.styles)
+    const leaf = exportBlock(node, diagnostics, String(index), options)
     const styledCode = !metadata && leaf.type === 'codeBlock'
     if (metadata?.group && lastGroup === metadata.group && lastLeaf) {
       lastLeaf.content!.push(...(leaf.type === 'image' ? [leaf] : (leaf.content ?? [])))

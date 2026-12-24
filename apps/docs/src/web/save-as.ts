@@ -11,7 +11,13 @@ import type { StyleMap } from '../renderer/style-gallery'
 import type { DocsExportFormat } from '../renderer/file-export'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { latexParserReady } from '@gladoffice/docs-core/editor/equation'
-import type { DocumentNotes } from '@gladoffice/docs-core/export-content'
+import {
+  noteMarker,
+  noteNumbering,
+  notesMarkdown,
+  withNotesHtml,
+  type DocumentNotes,
+} from '@gladoffice/docs-core/export-content'
 import { documentPlainText } from '@gladoffice/docs-core/plain-text'
 import {
   DocsFormatError,
@@ -178,14 +184,24 @@ export async function encodeDocsAs(
   }
   const document = input.document!()
   if (target === 'txt') return plainText(document, input.notes?.())
-  const markdown = await lossyMarkdown(document, input.styles?.())
-  if (target === 'md') return markdown
-  const { markdownToHtml } = await import('@gladoffice/markdown-docx')
-  const html = await markdownToHtml(new TextDecoder().decode(markdown.bytes), input.title)
-  return { bytes: new TextEncoder().encode(html), diagnostics: markdown.diagnostics }
+  const numbering = noteNumbering(document, input.notes?.())
+  const { markdown, diagnostics } = await lossyMarkdown(document, {
+    styles: input.styles?.(),
+    noteRef: (kind, id) => noteMarker(numbering.label(kind, id)),
+  })
+  let text: string
+  if (target === 'md') text = notesMarkdown(markdown, numbering.list())
+  else {
+    const { markdownToHtml } = await import('@gladoffice/markdown-docx')
+    text = withNotesHtml(await markdownToHtml(markdown, input.title), numbering.list())
+  }
+  return { bytes: new TextEncoder().encode(text), diagnostics }
 }
 
-async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<DocsEncoded> {
+async function lossyMarkdown(
+  document: JSONContent,
+  options: { styles?: StyleMap; noteRef: (kind: unknown, id: unknown) => string },
+) {
   // the Markdown writer loads on the first such save (docs-text chunk)
   const { exportMarkdownFile } = await import('../renderer/markdown-files')
   const exported = await exportMarkdownFile(
@@ -198,7 +214,7 @@ async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<
       newline: '\n',
       warnings: [],
     },
-    { lossy: true, styles },
+    { lossy: true, ...options },
   )
   if (!exported.ok) {
     const details = exported.diagnostics.map((item) => item.code).join(', ')
@@ -206,7 +222,7 @@ async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<
       details,
     })
   }
-  return { bytes: exported.bytes, diagnostics: exported.diagnostics }
+  return exported
 }
 
 async function plainText(document: JSONContent, notes?: DocumentNotes): Promise<DocsEncoded> {
