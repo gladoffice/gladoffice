@@ -235,8 +235,9 @@ function goOn(tab: Tab, next: Tab, content: 'saved' | 'version' | 'work'): Tab {
   next.handed = tab.handed.map(({ file }) => ({ file, rev: next.editRev }))
   // what only the content this tab opened asks goes with it
   if (content !== 'work' && asks) {
-    const { restoredFrom: _, saveAsFirst, ...file } = asks
-    next.asks = { ...file, ...(saveAsFirst === true ? { saveAsFirst } : {}) }
+    next.asks = { ...asks, restoredFrom: undefined }
+    // a version may still lack what the file holds
+    if (content === 'saved' && asks.saveAsFirst === 'opened') delete next.asks.saveAsFirst
   }
   return next
 }

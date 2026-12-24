@@ -3146,7 +3146,7 @@ its editor knows`).
       file and `base` (`took`), a linked tab's too: `a linked picture saved before Open with goes on
 as it is in the document`. What a Save asks only because of the content an editor opened
       (`saveAsFirst: 'opened'`: an import, a newer file, a recovery copy that lacks some of the
-      file) goes with that content: `a CSV opened with another editor after its workbook copy was
+      file) goes once the file itself is opened, not when a version is: `a CSV opened with another editor after its workbook copy was
 discarded saves over its file unasked`. A restored tab takes its name from
       its file unless the user renamed it, as the session may be older than the last Save As.
       Tests: `a version restored after Save in its question asks nothing about its own file`,
