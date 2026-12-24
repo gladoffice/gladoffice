@@ -594,7 +594,7 @@ export const ko = {
   appSaved: '저장했습니다.',
   appSavingAs: '{format} 형식으로 저장하는 중…',
   appThreadsBecameNotes:
-    '편집한 댓글 스레드는 날짜와 ‘해결됨’ 표시 없이 메모로 저장되었습니다: {count}',
+    '편집한 메모 스레드는 날짜와 ‘해결됨’ 표시 없이 노트로 저장되었습니다: {count}',
   appFormulaTooLong:
     'Excel 수식에는 최대 8,192자까지 넣을 수 있습니다. 이 수식은 입력되지 않았습니다.',
   appCellTextCut:
