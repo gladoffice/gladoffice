@@ -25,7 +25,12 @@ import { copyReadingPosition, flushReadingPositions } from '@/app/view/reading-p
 import { installXfaWarningSession } from '@/app/forms/xfa-session';
 import { settleFieldCommits } from '@/app/forms/formActions';
 import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
-import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
+import {
+  commitComposition,
+  currentDocumentBytes,
+  editorStore,
+  isEditorAttached,
+} from '@/app/editor/editorSession';
 import { isSigned } from '@/app/document/saveDocument';
 import { isFocusInContentEditable } from '@/engine/text/util/dom';
 import { redoEditorOp, settleRestores, undoEditorOp } from '@/app/document/runDocumentOp';
@@ -360,6 +365,8 @@ export async function mountEditor(
       )
         throw cancelled();
       for (let attempt = 1; ; attempt++) {
+        // an edit of its own, so before the revision is read
+        commitComposition();
         const revision = revisionToken();
         const startedChanges = changes;
         // Unopened password/error cases preserve their exact original bytes.

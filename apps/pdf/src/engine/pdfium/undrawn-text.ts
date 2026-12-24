@@ -25,7 +25,7 @@ export function appearanceOf(doc: PdfDocument, annot: number): string {
 }
 
 /** Whether the strings PDFium wrote hold every character of `text`. */
-function drawnFully(appearance: string, text: string): boolean {
+export function drawnFully(appearance: string, text: string): boolean {
   const drawn = [...appearance.matchAll(/\(((?:\\.|[^\\)])*)\) Tj/gs)]
     .map((match) => match[1]!.replace(/\\(.)/gs, '$1'))
     .join('');

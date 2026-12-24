@@ -29,7 +29,7 @@ async function withNotes(): Promise<Uint8Array> {
 
 it('exact text redaction removes only the phrase from saved bytes', async () => {
   const bytes = await withNotes();
-  const output = await redactExactText(bytes, 0, 'True');
+  const { bytes: output } = await redactExactText(bytes, 0, 'True');
   const doc = await PdfDocument.open(output);
   try {
     const text = extractPageText(doc, 0);
@@ -46,7 +46,10 @@ it('exact text redaction keeps an encrypted source encrypted', async () => {
   encryptDocument(source, { userPassword: 'user', ownerPassword: 'owner' });
   const encrypted = source.save();
   source.dispose();
-  const doc = await PdfDocument.open(await redactExactText(encrypted, 0, 'True', 'user'), 'user');
+  const doc = await PdfDocument.open(
+    (await redactExactText(encrypted, 0, 'True', 'user')).bytes,
+    'user',
+  );
   try {
     expect(isEncrypted(doc)).toBe(true);
     expect(extractPageText(doc, 0)).not.toContain('True');
@@ -74,7 +77,7 @@ it('exact text redaction leaves a black box where the text was', async () => {
   const box = searchPage(before, 0, 'True')[0]!.rects[0]!;
   const height = before.pageInfo(0).height;
   before.dispose();
-  const doc = await PdfDocument.open(await redactExactText(bytes, 0, 'True'));
+  const doc = await PdfDocument.open((await redactExactText(bytes, 0, 'True')).bytes);
   try {
     const bitmap = renderPage(doc, 0, { scale: 1 });
     const x = Math.round((box.left + box.right) / 2);
@@ -91,7 +94,7 @@ it('two nearby area redactions keep the unselected gap between them', async () =
   try {
     markAreaRedaction(doc, 0, { left: 100, bottom: 390, right: 150, top: 430 });
     markAreaRedaction(doc, 0, { left: 170, bottom: 390, right: 220, top: 430 });
-    expect(applyRedactions(doc, { rasterizePages: true, dpi: 72 })).toBe(1);
+    expect((await applyRedactions(doc, { rasterizePages: true })).pages).toHaveLength(1);
     const bitmap = renderPage(doc, 0, { scale: 1 });
     const pixel = (x: number, y: number) => {
       const i = ((842 - y) * bitmap.width + x) * 4;
@@ -160,7 +163,7 @@ it.each(['f', 'fi'])(
       await expect(redactExactText(bytes, 0, text)).rejects.toThrow();
       return;
     }
-    const reopened = await PdfDocument.open(await redactExactText(bytes, 0, text));
+    const reopened = await PdfDocument.open((await redactExactText(bytes, 0, text)).bytes);
     expect(extractPageText(reopened, 0)).toBe('B');
     expect(searchPage(reopened, 0, 'B')[0]!.rects).toEqual(beforeGeometry);
     reopened.dispose();
