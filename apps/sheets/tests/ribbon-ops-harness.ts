@@ -20,6 +20,7 @@ import {
   installJournalListener,
   installStructuralListener,
 } from '../src/renderer/app/sheet-listeners'
+import { installLineMoves } from '../src/renderer/line-moves'
 import type { SheetsChrome } from '../src/chrome/store.svelte'
 import { workbookFixture } from './shared-agent-fixture'
 
@@ -61,6 +62,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     draw: (_sheetId: string) => {},
   }
   const listeners = [
+    installLineMoves(f.runtime),
     installJournalListener({
       runtime: f.runtime,
       editingCellRef: { current: false },
