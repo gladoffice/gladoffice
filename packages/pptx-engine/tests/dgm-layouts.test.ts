@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { validatePptx as validatePptxParts } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { dgmLayoutBoxes } from '../src/dgm-layouts'
@@ -111,11 +113,11 @@ describe('the layouts written as real diagrams', () => {
 
   it.each(NEW)('%s is a definition of our own, under our own id and no version', (layout) => {
     const xml = buildDgmLayoutXml(layout)
-    expect(xml).toContain(`uniqueId="urn:genoffice/officeart/layout/${layout}"`)
+    expect(xml).toContain(`uniqueId="urn:gladoffice/officeart/layout/${layout}"`)
     expect(xml).not.toContain('microsoft')
     expect(ownDgmLayout(xml)).toBe(layout)
     expect(ownDgmLayout(xml.replace(`${layout}"`, `${layout}#4"`))).toBe(layout)
-    expect(dgmLayoutId(layout)).toBe(`urn:genoffice/officeart/layout/${layout}`)
+    expect(dgmLayoutId(layout)).toBe(`urn:gladoffice/officeart/layout/${layout}`)
     // only Basic Process has an older definition to be told from
     expect(ownDgmLayoutVersion(xml)).toBe(2)
   })

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -76,7 +78,7 @@ describe('image effects in the fragment', () => {
         '<a14:imgEffect><a14:colorTemperature colorTemp="4700"/></a14:imgEffect>' +
         '<a14:imgEffect><a14:saturation sat="200000"/></a14:imgEffect></a14:imgLayer></a14:imgProps></a:ext>' +
         '<a:ext uri="{6F8B7C1E-52D4-4B0A-9C3E-1D2F3A4B5C6D}">' +
-        '<go:original xmlns:go="http://genspark.ai/office/drawing/2026/main" r:embed="rId6"/></a:ext></a:extLst></a:blip>',
+        '<go:original xmlns:go="urn:gladoffice/drawing/original-picture" r:embed="rId6"/></a:ext></a:extLst></a:blip>',
     )
     expect(out).not.toMatch(/<a14:imgLayer\b[^>]*r:embed/)
     expect(originalPictureRid(out)).toBe('rId6')
