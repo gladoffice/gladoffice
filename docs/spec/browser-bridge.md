@@ -302,7 +302,8 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
   GladOffice tab whenever a harness starts):
   - `live_status { app? }` lists the endpoints (`kind`, `pid`, `label`, `startedAt`)
     with their GladOffice tabs (`pages`, answered without `hello`, so without asking
-    the user) and the current connection.
+    the user, and therefore without the pages' titles) and the current connection. `hint` then
+    says that the names come after Allow (`live status says that page names come after Allow`).
   - `live_connect { app?, page_id? }` is the endpoint and page selection: it sends
     `hello` (the user approves), then `list_tools`, registers one `live_<tool>` per
     control tool and notifies the client (`notifications/tools/list_changed`). Its
@@ -343,7 +344,7 @@ as text`).
     reloading") and `live_connect` connects once more after 1.5 s before it gives up (`live_connect retries once when
 the page is still loading`).
 - **`gladoffice live …`** commands with the same operations and built-in help:
-  `live status` (endpoints and their pages; no `hello`), `live tools`, `live tabs`,
+  `live status` (endpoints and their pages, unnamed; no `hello`), `live tools`, `live tabs`,
   `live open <path> [--editor kind]` (File › Open with), `live save <tab> <path> [--format f]` (`document_save`, or
   `document_save_as` with `--format`), `live export <tab> <format> <path> [--options json]`
   (the export dialog's choices, as `document_export` takes them),
@@ -482,7 +483,9 @@ remove).
     (dropped for an unknown one), and a tab whose port goes away (closed, reloaded,
     navigated) sends `agent_stop` with only its `pageId`.
   - **`pages`.** `title` is the tab's `document.title` as its content script reports it
-    (the API gives no titles without `tabs`); `focused` marks the tab a `hello` without
+    (the API gives no titles without `tabs`). It names the person's file, so a session gets it
+    only for the page that welcomed it, and `''` otherwise (2026-12-24: `extension names a page
+only to a session the person allowed there`); the extension's own popup shows every title; `focused` marks the tab a `hello` without
     `pageId` would go to: the last one focused, else the newest.
   - **The host.** A native port that stays open 400 ms (`SETTLE_MS`) or sends a message
     is connected. When it closes, every session's tab gets `bye { reason: 'closed' }`
@@ -562,7 +565,7 @@ The desktop app (`apps/desktop`, wave 3) is an endpoint itself: no relay, no ext
   `agent_settings_set`, `native/core/src/agents.rs`; [ai-acp.md](ai-acp.md)), never over
   hop B.
 - **The page.** The app has one page, `pageId: 'main'` (the main window). The endpoint
-  answers `pages` itself (`[{ pageId: 'main', title: 'GladOffice', focused: true }]`
+  answers `pages` itself (`[{ pageId: 'main', title: 'GladOffice', focused: true }]`, a fixed title that names no file,
   once the page listens, else none), adds `pageId: 'main'` to a welcome, and treats a
   request for another `pageId` like a missing page (`denied { reason: 'no-page' }` for
   `hello` and `list_tools`, a `stale` result for `call`). A `bye` from a client that
@@ -730,6 +733,8 @@ To be written by W2a/b/c (names to keep):
 - `mcp uninstall keeps the native host while another agent is registered` (W2b)
 - `extension routes a hello to the last focused page and binds the session` (W2c)
 - `extension answers pages and no-page without a GladOffice tab` (W2c)
+- `extension names a page only to a session the person allowed there`,
+  `live status says that page names come after Allow` (2026-12-24)
 - `extension drops a bye from a client that never said hello` (W2c)
 - `extension manifests ask only for nativeMessaging, storage and gladoffice.com` (W2c)
 - `extension admits a page only from an exact GladOffice origin` (W2c)
