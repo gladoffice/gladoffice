@@ -153,6 +153,22 @@ edit. Tests: `PDF text overlay keeps a word still being composed when its page u
 `… when the document is saved` (`apps/pdf/tests/app/edit-overlays.test.ts`), `a word an input
 method still composes is kept when its page scrolls away` (`e2e/web/pdf-edit.spec.ts`).
 
+Typing never stops for a font. A letter the text's font lacks may have to wait for its font
+(fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile
+goes into the box at once and into the document in the same order, once the font is there. The
+box does not go back to the document's text before that, also when it is left and entered again.
+Undo, Redo, Duplicate, Merge and every key outside the box wait, as they would act on a text
+that is not in the document yet. When the font cannot be had, the message says that the edit was
+not applied, and closing it gives the caret back to the box with all that was typed: the next
+key tries the font again, and taking the letter out is enough. Only leaving the box brings back
+the text the document has. Tests (`apps/pdf/tests/app/typing-while-font-loads.test.ts`): `every
+letter typed, pasted or deleted while a font loads is in the text, in order`, `a word composed
+while a font loads is in the text`, `a box left and entered again while its text waits for a font
+still shows what was typed`, `when the font fails the box keeps what was typed after the message,
+and a letter less is enough`, `when the font fails and the box is left, it shows the text of the
+document again`; `letters typed while a fallback font loads are all saved`
+(`e2e/web/pdf-cjk.spec.ts`).
+
 These letters, copy, cut and paste, and the viewer's H (hand) and V (Select) follow the keyboard
 layout (quality.md, Shortcut letters). With Alt they are no shortcut: AltGr types letters.
 

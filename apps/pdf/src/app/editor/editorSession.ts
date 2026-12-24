@@ -44,14 +44,15 @@ let pendingTextEdits: Promise<boolean> | null = null;
 /**
  * Keep PDF mutations synchronous, but wait for a missing font before touching any objects:
  * subsets of `family` (the run's GladOffice or device face) and of the fallbacks for `text`.
- * `supportedText` is what the run's own font already draws.
+ * `supportedText` is what the run's own font already draws. An edit that waits gives a promise
+ * of whether it was made.
  */
 export function withTextFonts(
   text: string,
   edit: () => void,
   supportedText = '',
   family = '',
-): void {
+): Promise<boolean> | void {
   const doc = editorStore.document;
   if (!doc) return;
   const familyDraws = (ch: string) => !!family && !!familyFontFor(family, ch);
@@ -97,6 +98,7 @@ export function withTextFonts(
     }
   });
   pendingTextEdits = tracked;
+  return work;
 }
 
 /** True when the editor is attached to the document currently open in the viewer. */

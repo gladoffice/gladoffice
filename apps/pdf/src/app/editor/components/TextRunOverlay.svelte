@@ -20,6 +20,7 @@
   import { buildExactLines } from '@/engine/text/util/exactLayout';
   import { stackLineBoxes } from '@/engine/text/util/lineLayout';
   import {
+    caretToEnd,
     isLinePainted,
     normalizeContainerCaret,
     type PaintLine,
@@ -40,6 +41,7 @@
   } from '@/engine/text/util/textMetrics';
   import { isComposing } from '@gladoffice/ui/composing';
   import { commitComposition, setComposed } from '@/app/editor/editorSession';
+  import { uiStore } from '@/app/stores/uiStore';
   import '@/app/editor/components/TextRunOverlay.css';
 
   const RENDER_MODE_INVISIBLE = 3;
@@ -113,28 +115,6 @@
     // ITU-R BT.601 luma; 0 = black, 255 = white.
     const luma = (fill.r * 299 + fill.g * 587 + fill.b * 114) / 1000;
     return luma > 160 ? 'rgba(30, 30, 30, 0.85)' : 'rgba(255, 255, 255, 0.9)';
-  }
-
-  // Put the caret at the end of the LAST painted line block rather than at the
-  // container's end. A container-level caret makes Firefox insert typed text as
-  // a bare sibling of the line div, which then reads back as an extra line.
-  function caretToEnd(el: HTMLElement, sel: Selection): void {
-    let node: Node = el;
-    while (node.lastChild) node = node.lastChild;
-    const range = document.createRange();
-    if (node.nodeType === Node.TEXT_NODE) {
-      range.setStart(node, (node.textContent ?? '').length);
-      range.collapse(true);
-    } else if (node !== el && node.parentNode) {
-      // Trailing filler <br>: sit just before it, still inside its block.
-      range.setStartBefore(node);
-      range.collapse(true);
-    } else {
-      range.selectNodeContents(el);
-      range.collapse(false);
-    }
-    sel.removeAllRanges();
-    sel.addRange(range);
   }
 
   interface ExactLayout {
@@ -270,7 +250,8 @@
     highlighted?: boolean;
     pageRevision?: number;
     onSelect: (shiftKey: boolean) => void;
-    onEdit: (nextText: string) => void;
+    /** An edit that waits for its font gives a promise of whether it was made. */
+    onEdit: (nextText: string) => Promise<boolean> | void;
     /** Fires when the user Ctrl+drags the run to a new position. dx/dy are PDF points. */
     onMove?: (dx: number, dy: number) => void;
     // Fires on blur in Wrap mode when the edited content overflows the locked box
@@ -358,6 +339,19 @@
   // Text content captured when the box gains focus, so blur can tell whether
   // the user actually edited it (and a Wrap reflow is warranted).
   let focusText: string = '';
+  // The box holds text the run does not have: it waits for its font, or the font could not be
+  // had and the user, still in the box, may change the text or try again.
+  let refused = $state(false);
+  const ahead = $derived(refused || uiStore.current.busy === 'textFonts');
+  // Undo gives the run another text: the box follows it.
+  $effect(() => {
+    void run.text;
+    refused = false;
+  });
+  function edit(text: string): void {
+    refused = false;
+    void onEdit(text)?.then((made) => (refused = !made && focused));
+  }
   // Drag-to-move state. `dragOffset` is the live cursor delta applied as a
   // CSS transform so the box follows the cursor during the drag.
   let dragOrigin: { x: number; y: number } | null = null;
@@ -541,6 +535,7 @@
 
   $effect(() => {
     void [run.text, freshExact, font, fontSizePx, touched, faceEpoch];
+    if (ahead) return;
     return untrack(() => {
       const el = element;
       if (!el) return;
@@ -812,6 +807,7 @@
     onSelect(false);
   }}
   onfocusin={(e) => {
+    if (focused) return; // back from the message: the browser kept the caret
     focused = true;
     touched = false;
     maskColor = readMaskColor(e.currentTarget as HTMLDivElement);
@@ -826,6 +822,9 @@
     }
   }}
   onfocusout={(e) => {
+    // the message that the font could not be had takes the focus and gives it back
+    if (ahead && e.relatedTarget instanceof Element && e.relatedTarget.closest('dialog')) return;
+    refused = false;
     touched = false;
     maskColor = null;
     focused = false;
@@ -879,7 +878,7 @@
     setComposed(null);
     // Commit the composed string once, like onInput's non-IME path.
     const el = e.currentTarget as HTMLDivElement;
-    onEdit(readOverlayText(el).replace(/\u00A0/g, ' '));
+    edit(readOverlayText(el).replace(/\u00A0/g, ' '));
   }}
   oninput={(e) => {
     touched = true;
@@ -887,7 +886,7 @@
     editedAtRevision = pageRevision ?? -1;
     const el = e.currentTarget as HTMLDivElement;
     // Skip intermediate IME steps; compositionend commits the result.
-    if (composing) setComposed({ text: readOverlayText(el), edit: onEdit });
+    if (composing) setComposed({ text: readOverlayText(el), edit });
     if (composing || isComposing(e as unknown as InputEvent)) return;
     // Re-fit the token the user just typed into. Its painted width is the
     // PDF's advance for the ORIGINAL string, so leaving it alone lays the
@@ -898,7 +897,7 @@
     // soft-wraps.
     const raw = readOverlayText(el);
     const text = raw.replace(/\u00A0/g, ' ');
-    onEdit(text);
+    edit(text);
     // No per-keystroke reflow: while focused, the box is CAPPED to the page
     // and wraps via CSS, so the editing view is always on-page.
   }}
