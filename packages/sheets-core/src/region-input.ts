@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Typed values and CSV fields read as the Region writes them, whole or not at all
 // (docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files). The engine's
-// CSV reader (`CsvRegion`,apps/sheets/native/xlsx-engine/src/csv_import.rs) keeps the same
+// CSV reader (`CsvRegion`,apps/sheets/native/xlsx-engine/src/glad/csv_import.rs) keeps the same
 // rules. en-US's plain numbers and dates are left to the grid's and the engine's own readers.
 import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { readAmount, readNumber, type RegionValue } from '@gladoffice/platform/region-number'

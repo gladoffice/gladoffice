@@ -287,6 +287,27 @@ describe('applyPivotLayoutExpansions', () => {
     expect(updatedTable).not.toContain('ref="F1:G4"')
   })
 
+  it('widens the refreshed pivot and not another one on the same cache', async () => {
+    const zip = await JSZip.loadAsync(await buildPivotFixture())
+    const rels = 'xl/pivotTables/_rels/pivotTable1.xml.rels'
+    const table = await zip.file('xl/pivotTables/pivotTable1.xml')!.async('string')
+    zip.file(
+      'xl/pivotTables/pivotTable2.xml',
+      table.replace('F1:G4', () => 'I1:J4').replace('PivotData', () => 'Second'),
+    )
+    zip.file(rels.replace('pivotTable1', 'pivotTable2'), await zip.file(rels)!.async('string'))
+    const plan = await planWithRefreshUpdate(await zip.generateAsync({ type: 'nodebuffer' }), [
+      {
+        path: 'xl/pivotTables/pivotTable2.xml',
+        cachePath: 'xl/pivotCache/pivotCacheDefinition1.xml',
+        worksheetPath: 'xl/worksheets/sheet1.xml',
+        newOutputRef: 'I1:J5',
+      },
+    ])
+    expect(plan.replaced.get('xl/pivotTables/pivotTable2.xml')).toContain('ref="I1:J5"')
+    expect(plan.replaced.has('xl/pivotTables/pivotTable1.xml')).toBe(false)
+  })
+
   it('expands two extra rows correctly', async () => {
     const buf = await buildPivotFixture()
     const update: PivotRefreshUpdate = {

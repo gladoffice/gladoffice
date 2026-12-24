@@ -11,6 +11,7 @@ import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import { outlineLevelRuns } from '@gladoffice/sheets-core/outline-subtotal'
 import { dvRuleModel } from '@gladoffice/sheets-core/data-validation'
 import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
+import { freeName } from '@gladoffice/sheets-core/free-name'
 import {
   absRangeRef,
   seriesDataEdit,
@@ -28,7 +29,6 @@ import {
   areasOverlap,
   buildPivotLayout,
   PivotLayoutError,
-  pivotOutputArea,
   type PivotScalar,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import type { SheetFilterState } from '@gladoffice/xlsx-gateway/gateway/xlsx-filter'
@@ -41,6 +41,7 @@ import type {
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type {
@@ -128,7 +129,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const fileState = (sheetName: string): SheetFileState =>
     file.sheets.get(sheetName) ?? {
       conditionalFormats: 0,
-      dataValidations: 0,
+      validated: false,
       autoFilter: null,
       hiddenRows: [],
       rowOutline: new Map(),
@@ -176,10 +177,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const tabs: SheetTabOps = { moves: [], hidden: [], duplicates: [] }
   const warnings: string[] = []
   let names: DefinedNameEntry[] | null = null
-  const tableNames = new Set(file.tableNames)
-  const nextTableName = () => {
-    for (let n = 1; ; n++) if (!tableNames.has(`Table${n}`)) return `Table${n}`
-  }
+  const tableNames = new Set(file.tableNames.map((n) => n.toLowerCase()))
+  // Excel keeps tables and defined names in one list
+  const tableAndDefinedNames = () =>
+    new Set([...tableNames, ...(names ?? file.definedNames).map((n) => n.name.toLowerCase())])
 
   for (const op of ops) {
     const i = op.__index
@@ -419,17 +420,14 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         const sheet = name(op.sheetId)
         const bounds = parseRange(op.range)
         const draft = dv.get(sheet) ?? { rules: [], remove: [] }
-        const before = draft.rules.length
+        if (op.validation === null && draft.rules.length === 0 && !fileState(sheet).validated)
+          warnings.push(
+            `ops[${i}] (setDataValidation): ${sheet}!${op.range} has no validation; nothing to remove`,
+          )
         draft.rules = draft.rules.filter((r) => !sameArea(r.ranges[0]!, bounds))
         draft.remove = draft.remove.filter((r) => !sameArea(r, bounds))
-        if (op.validation === null) {
-          if (fileState(sheet).dataValidations > 0) draft.remove.push(bounds)
-          else if (draft.rules.length === before) {
-            warnings.push(
-              `ops[${i}] (setDataValidation): ${sheet}!${op.range} has no validation; nothing to remove`,
-            )
-          }
-        } else {
+        if (op.validation === null) draft.remove.push(bounds)
+        else {
           draft.rules.push({
             ranges: [bounds],
             rule: dvRuleModel(op.validation, file.date1904 === true),
@@ -439,6 +437,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         break
       }
       case 'addDefinedName': {
+        if (tableNames.has(op.name.toLowerCase()))
+          reject(i, op.op, `a table named "${op.name}" already exists`)
         names ??= [...file.definedNames]
         const existing = names.findIndex((n) => n.name === op.name && n.sheetIndex === undefined)
         const entry = { name: op.name, formula: op.ref.replace(/^=/, '') }
@@ -596,10 +596,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         }
         if (bounds.endRow === bounds.startRow)
           reject(i, op.op, 'the range needs at least one data row under the header')
-        const tableName = op.name ?? nextTableName()
-        if (tableNames.has(tableName))
-          reject(i, op.op, `a table named "${tableName}" already exists`)
-        tableNames.add(tableName)
+        const taken = tableAndDefinedNames()
+        const tableName = op.name ?? freeName('Table', taken)
+        if (taken.has(tableName.toLowerCase()))
+          reject(i, op.op, `a table or defined name "${tableName}" already exists`)
+        tableNames.add(tableName.toLowerCase())
         tables.push({
           sheetName: sheet,
           area: bounds,
@@ -716,25 +717,24 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           if (err instanceof PivotLayoutError) reject(i, op.op, err.message)
           throw err
         }
-        const anchor = parseAddress(op.targetCell)
-        const location = pivotOutputArea(anchor, layout!)
-        const ref = `${columnLabel(location.startColumn)}${location.startRow + 1}:${columnLabel(location.endColumn)}${location.endRow + 1}`
-        if (targetId === op.sheetId && areasOverlap(location, source)) {
+        const { anchor, matrix, headerRows, block, location } = placePivot(layout!, op.targetCell)
+        const ref = `${columnLabel(block.startColumn)}${block.startRow + 1}:${columnLabel(block.endColumn)}${block.endRow + 1}`
+        if (targetId === op.sheetId && areasOverlap(block, source)) {
           reject(i, op.op, `the pivot output ${ref} would overlap its source ${op.sourceRange}`)
         }
         const clash =
-          fileState(targetName).pivots.find((p) => areasOverlap(location, p.range)) ??
-          pivots.find((p) => p.sheetName === targetName && areasOverlap(location, p.location))
+          fileState(targetName).pivots.find((p) => areasOverlap(block, p.range)) ??
+          pivots.find((p) => p.sheetName === targetName && areasOverlap(block, p.location))
         if (clash) reject(i, op.op, `the pivot output ${ref} would overlap pivot "${clash.name}"`)
         const targetCells = sheetAfter(targetId)?.cells ?? {}
         const occupied = Object.entries(targetCells).filter(([address, cell]) => {
           if ((cell.value === null || cell.value === '') && !cell.formula) return false
           const at = parseAddress(address)
           return (
-            at.row >= location.startRow &&
-            at.row <= location.endRow &&
-            at.column >= location.startColumn &&
-            at.column <= location.endColumn
+            at.row >= block.startRow &&
+            at.row <= block.endRow &&
+            at.column >= block.startColumn &&
+            at.column <= block.endColumn
           )
         })
         if (occupied.length) {
@@ -751,31 +751,23 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           [...file.sheets.values()].flatMap((s) => s.pivots.map((p) => p.name.toLowerCase())),
         )
         for (const p of pivots) taken.add(p.name.toLowerCase())
-        let pivotName = op.name
-        if (pivotName === undefined) {
-          for (let n = 1; ; n++) {
-            if (!taken.has(`pivottable${n}`)) {
-              pivotName = `PivotTable${n}`
-              break
-            }
-          }
-        } else if (taken.has(pivotName.toLowerCase())) {
+        const pivotName = op.name ?? freeName('PivotTable', taken)
+        if (taken.has(pivotName.toLowerCase()))
           reject(i, op.op, `a pivot named "${pivotName}" already exists`)
-        }
         pivots.push({
           sheetName: targetName,
           sourceSheetName: sourceName,
           sourceArea: source,
           location,
-          name: pivotName!,
+          name: pivotName,
           ...layout!.definition,
         })
         const formats = new Map(layout!.numberFormats.map((f) => [f.columnOffset, f.format]))
-        layout!.matrix.forEach((line, r) => {
+        matrix.forEach((line, r) => {
           line.forEach((value, c) => {
             if (value === null || value === '') return
             // a value's numFmt covers its data rows and grand total, as Excel formats them
-            const format = r >= layout!.headerRows ? formats.get(c) : undefined
+            const format = r >= headerRows ? formats.get(c) : undefined
             baked.push({
               sheetName: targetName,
               row: anchor.row + r,
@@ -850,7 +842,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     dvStates: [...dv].map(([sheetName, d]) => ({
       sheetName,
       rules: d.rules,
-      append: fileState(sheetName).dataValidations > 0,
+      append: true,
       remove: d.remove,
     })),
     definedNamesState: names === null ? null : { names, preserveNames: [] },

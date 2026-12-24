@@ -1,0 +1,36 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -1417,6 +1417,13 @@
+ 				if (style) {
+ 					const newCell = !cell || cell === context.rawData ? { ...context.rawData } : cell;
+ 					newCell.themeStyle = style;
++					// Modified by GladOffice: a loaded cell holds "no fill" as an empty colour and the
++					// automatic font colour as black; a table's fill and font colour show over both
++					const own = context.workbook.getStyles().getStyleByCell(newCell);
++					if (style.bg && (own === null || own === void 0 ? void 0 : own.bg) && !own.bg.rgb) {
++						const { bg, cl, ...rest } = own;
++						newCell.s = cl && !(style.cl && cl.rgb === "#000000") ? { ...rest, cl } : rest;
++					}
+ 					return next(newCell);
+ 				}
+ 				return next(cell);
+@@ -4960,7 +4967,6 @@
+ 	}
+ 	return { forOperableEach };
+ }
+-const ignoreRangeThemeInterceptorFilter = (interceptor) => interceptor.id !== RangeThemeInterceptorId;
+ /**
+ * Copy the styles of a range of cells to another range. Used for insert row and insert column.
+ * @param worksheet
+@@ -4974,7 +4980,9 @@
+ function copyRangeStyles(worksheet, startRow, endRow, startColumn, endColumn, isRow, sourceRangeIndex) {
+ 	const cellValue = {};
+ 	for (let row = startRow; row <= endRow; row++) for (let column = startColumn; column <= endColumn; column++) {
+-		const cell = isRow ? worksheet.getCellWithFilteredInterceptors(sourceRangeIndex, column, IgnoreRangeThemeInterceptorKey, ignoreRangeThemeInterceptorFilter) : worksheet.getCellWithFilteredInterceptors(row, sourceRangeIndex, IgnoreRangeThemeInterceptorKey, ignoreRangeThemeInterceptorFilter);
++		// Modified by GladOffice: an inserted row or column takes its neighbour's own format, not
++		// what a rule shows there
++		const cell = isRow ? worksheet.getCellRaw(sourceRangeIndex, column) : worksheet.getCellRaw(row, sourceRangeIndex);
+ 		if (!cell || !cell.s) continue;
+ 		if (!cellValue[row]) cellValue[row] = {};
+ 		cellValue[row][column] = { s: cell.s };

@@ -24,7 +24,7 @@ import {
 import { recordRangeMove } from '../range-move'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
-import { boundsToA1 } from '../ai/selection-scope'
+import { placeOf, type GridChange } from './change-place'
 import type { pendingEditsReporter } from './save-status'
 import {
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
@@ -33,6 +33,7 @@ import {
   LocaleService,
   type IRange,
 } from '@univerjs/core'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { holdToExcelLimits } from '../excel-limits'
 import { collectCellFormulaTexts, quadraticFormulaError } from '../formula-cost'
@@ -47,6 +48,7 @@ import {
   recordSheetHidden,
   recordSheetRename,
   journalSize,
+  mutationNumber,
   recordDefinedNamesChange,
   recordNoteChange,
   recordStructuralOp,
@@ -85,10 +87,12 @@ import {
   SET_ZOOM_COMMAND,
   pixelsToCharacterWidth,
   SET_RANGE_VALUES_COMMAND,
+  SET_TABLE_FILTER_COMMAND,
   STRUCTURAL_EDIT_COMMAND_PATTERN,
   CF_RULE_COMMAND_PATTERN,
   SORT_COMMAND_PATTERN,
   FILTER_COMMAND_PATTERN,
+  REFILTER_COMMAND_PATTERN,
   OPEN_FILTER_PANEL_OPERATION,
   MOVE_RANGE_COMMAND,
   MOVE_ROWS_COMMAND,
@@ -106,33 +110,15 @@ import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapFilterRange, mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
 import { t } from '../i18n/locale'
+import { watchKeptState } from '../undo-batch'
 import { netAxisDelta } from '../view-transform'
 
 // Source sheet id of an in-flight copy-sheet command; the next insert-sheet
 // mutation is that copy and must journal as a duplicate, not a blank add.
 let pendingCopySource: string | undefined
-
-interface GridChange {
-  id: string
-  params?: unknown
-}
-/** What a change of the grid wrote and where, for the AI (docs/spec/agent-rpc.md, Places). */
-function placeOf(runtime: UniverRuntime, { id, params }: GridChange): string {
-  const words = [id.split('.').at(-1)]
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  JSON.stringify(params, (key, value) => {
-    if (key === 'subUnitId' || key === 'sheetId')
-      words.push(workbook?.getSheetBySheetId(value)?.getSheetName())
-    if (key === 'name') words.push(value)
-    const area: CellBounds | null = value?.endRow === undefined ? cellValueBounds(value) : value
-    if (!area) return value
-    const first = value[area.startRow]?.[area.startColumn]
-    // whole rows and columns have no other bounds
-    if (Object.values(area).every(Number.isInteger)) words.push(boundsToA1(area))
-    words.push(String(first?.f ?? first?.v ?? '').slice(0, 80))
-  })
-  return words.filter(Boolean).join(' ')
-}
+// Ends the reading of the command that runs: the grid's own menu runs those that change what a
+// filter hides in no batch.
+let endCommandStep: (() => void) | undefined
 
 interface JournalListenerDeps {
   readonly runtime: UniverRuntime
@@ -197,12 +183,20 @@ export function installJournalListener(deps: JournalListenerDeps) {
       pendingCopySource = undefined
       return
     }
+    if (endCommandStep && REFILTER_COMMAND_PATTERN.test(event.id)) {
+      endCommandStep()
+      endCommandStep = undefined
+      return
+    }
     // Undo and Redo of what the journal holds beside the grid: one report for every such step
     if (event.id === VISUAL_UNDO_COMMAND_ID) {
       const { direction } = event.params as { direction: string }
       const state = lazyWorkbookRef.current
+      if (!state) return
       const what = `${direction} of a step beside the cells: a table, chart, shape, link or setting`
-      if (state) setPendingEdits(journalSize(state.editJournal), what)
+      setPendingEdits(journalSize(state.editJournal), what)
+      // a page setup may be among it, and no mutation tells of that
+      for (const sheetId of [...pageBreakLayersRef.current.keys()]) installPageBreakLayers(sheetId)
       return
     }
     const rowColumn = ROW_COLUMN_MUTATIONS[event.id]
@@ -254,6 +248,11 @@ export function installJournalListener(deps: JournalListenerDeps) {
         }
       | undefined
     if (params?.unitId !== `file-${state.file.sha256}`) return
+    const undone = isUndo(params) ? topStep()!.redoMutations : []
+    state.editJournal.step = {
+      mutation: mutationNumber(params),
+      undone: undone.map((one) => mutationNumber(one.params!)),
+    }
     if (SHEET_LIFECYCLE_MUTATIONS.has(event.id)) {
       if (event.id === 'sheet.mutation.insert-sheet') {
         const { id, name } = params.sheet ?? {}
@@ -682,6 +681,8 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
+    // a command refused below never ends; the next one starts anew
+    if (REFILTER_COMMAND_PATTERN.test(event.id)) endCommandStep = watchKeptState(runtime, state)
     const cut = holdToExcelLimits(event.id, event.params, runtime, state, pendingCopySource)
     if (cut) setMessage(cut)
     const options = event.options as { fromFormula?: boolean } | undefined
@@ -801,7 +802,6 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       ) {
         event.cancel = true
         setMessage(t('appPivotSourceNoStructural'))
-        return
       }
       return
     }
@@ -876,8 +876,13 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         state.filterOrigins.get(subUnitId)?.origin === 'table'
       ) {
         event.cancel = true
-        setMessage(t('appTableFilterNoEdit'))
+        showToast(t('appTableFilterNoEdit'), 'info')
       }
+      return
+    }
+    if (event.id === SET_TABLE_FILTER_COMMAND) {
+      event.cancel = true
+      showToast(t('appTableFilterNoEdit'), 'info')
       return
     }
     if (event.id === AUTO_FILL_COMMAND && !state.flags.preloadComplete) {

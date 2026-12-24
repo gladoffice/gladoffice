@@ -14,6 +14,7 @@ import {
   isRelationshipType,
   NonCanonicalPart,
   relationshipTargets,
+  type RelationshipTarget,
 } from './canonical-xml'
 import type { EntrySource } from '../gateway/xlsx-gateway'
 
@@ -136,11 +137,18 @@ export async function workbookParts(
     if (found === undefined) return []
     return relationshipTargets(await read(found), relsPart, { read: reading })
   }
+  /** the part of a relationship the save works on; a read skips one that names none */
+  const needed = ({ part, external, target }: RelationshipTarget, relsPart: string) => {
+    if (part === undefined && !external && !reading)
+      throw new NonCanonicalPart(relsPart, `a target that does not name a part (${target})`)
+    return part
+  }
+  const document = (await relationships('_rels/.rels')).find(
+    (relationship) =>
+      isRelationshipType(relationship.type, 'officeDocument') && !relationship.external,
+  )
   const main =
-    (await relationships('_rels/.rels')).find(
-      (relationship) =>
-        isRelationshipType(relationship.type, 'officeDocument') && !relationship.external,
-    )?.part ?? (reading ? 'xl/workbook.xml' : undefined)
+    (document && needed(document, '_rels/.rels')) ?? (reading ? 'xl/workbook.xml' : undefined)
   if (!main) throw new FormulaResultsError('_rels/.rels', 'names no workbook')
   const workbook = resolve(main)
   if (workbook === undefined) throw new FormulaResultsError(main, 'is missing')
@@ -148,17 +156,18 @@ export async function workbookParts(
   const worksheets: string[] = []
   let metadata: string | undefined
   for (const relationship of await relationships(relsOf(main))) {
-    if (!relationship.part || targets.has(relationship.id)) continue
-    if (isRelationshipType(relationship.type, 'sheetMetadata')) {
-      metadata ??= resolve(relationship.part)
+    if (targets.has(relationship.id)) continue
+    const kind = (['sheetMetadata', 'worksheet', ...OTHER_SHEET_KINDS] as const).find((type) =>
+      isRelationshipType(relationship.type, type),
+    )
+    if (kind === undefined) continue
+    const target = needed(relationship, relsOf(main))
+    const part = target && resolve(target)
+    if (part === undefined) continue
+    if (kind === 'sheetMetadata') {
+      metadata ??= part
       continue
     }
-    const kind = isRelationshipType(relationship.type, 'worksheet')
-      ? 'worksheet'
-      : OTHER_SHEET_KINDS.find((other) => isRelationshipType(relationship.type, other))
-    if (kind === undefined) continue
-    const part = resolve(relationship.part)
-    if (part === undefined) continue
     targets.set(relationship.id, { part, kind })
     if (kind === 'worksheet') worksheets.push(part)
   }

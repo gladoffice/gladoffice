@@ -5168,7 +5168,7 @@
       "tests": [
         "apps/sheets/tests/chrome-a11y.test.ts › the checklist still toggles the aggregates",
         "apps/sheets/tests/status-bar-stats.test.ts › toggles a function on and off, keeping canonical order",
-        "apps/sheets/tests/status-bar-stats.test.ts › filters upstream values to the ticked functions and keeps the pattern"
+        "apps/sheets/tests/status-bar-stats.test.ts › three numbers show the ticked statistics, whichever they are"
       ],
       "status": "covered"
     },

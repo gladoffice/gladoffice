@@ -8,6 +8,7 @@
 /// see `applyTableFilterState` and `applyRowVisibilityState`.
 
 import { applyRowAttributes } from '../glad/batched-ops'
+import { keepFilterParts } from '../glad/filter-parts'
 import { placeSheetChild } from '../glad/sheet-children'
 
 export class FilterEditError extends Error {}
@@ -21,6 +22,8 @@ interface CellArea {
 
 export interface FilterColumnState {
   readonly colId: number
+  /// What stands inside the file's `<filterColumn>` when a grid has no form for it.
+  readonly file?: string | undefined
   readonly values?: readonly string[] | undefined
   readonly blank?: boolean | undefined
   readonly customs?:
@@ -62,7 +65,7 @@ export function applyFilterState(worksheetXml: string, state: SheetFilterState):
   if (existing) {
     xml =
       worksheetXml.slice(0, existing.index) +
-      element +
+      (element && keepFilterParts(existing[0], element)) +
       worksheetXml.slice(existing.index + existing[0].length)
   } else if (element !== '') {
     xml = placeSheetChild(worksheetXml, 'autoFilter', element)
@@ -144,7 +147,7 @@ function serializeFilterColumn(column: FilterColumnState, columnOffset: number):
   if (colId < 0) {
     throw new FilterEditError('A filter column falls outside its range and cannot be saved.')
   }
-  const parts: string[] = []
+  const parts: string[] = column.file === undefined ? [] : [column.file]
   if (column.values !== undefined || column.blank) {
     const blank = column.blank ? ' blank="1"' : ''
     const values = (column.values ?? [])
