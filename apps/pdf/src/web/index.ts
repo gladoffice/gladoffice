@@ -4,6 +4,7 @@
  * its same-origin editor frame and calls mountEditor once per tab: one
  * document per frame, while the shell owns tabs, files, language and theme.
  */
+import { letterKey } from '@gladoffice/ui/letter-key';
 import { showToast } from '@gladoffice/ui/toast-bus';
 import { mount, unmount } from 'svelte';
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform';
@@ -113,7 +114,7 @@ export async function mountEditor(
       event.altKey ||
       event.shiftKey ||
       !(event.ctrlKey || event.metaKey) ||
-      event.key.toLowerCase() !== 'n' ||
+      letterKey(event) !== 'n' ||
       !canCreateNewPdf()
     )
       return;
