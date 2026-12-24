@@ -19,6 +19,7 @@ export { IndexedDbStorage } from './storage'
 export {
   createPlatform,
   copyOfficeFile,
+  questionsOf,
   sameFileContent,
   SavePersistenceError,
   setDialogHost,

@@ -22,7 +22,8 @@ the strict rule of `math-syntax.ts` that the Code & Text preview uses, so `$5 an
 `Save $5 (20% off), now $20` stay text; text that would read as a formula when written
 back saves with `\$`, judged on the whole run of text between other inline nodes, so a
 formula split by formatting (`$**a**$`) is escaped too. A `$$…$$` block outside the LaTeX subset opens as its source and
-saves as the same block. An inline formula outside it (`$\ce{H2O}$`) opens as its source too,
+saves as the same block for as long as its text is one formula between its `$$` marks; replaced,
+emptied, split or joined with other text it saves as the paragraph it is, its `$` escaped. An inline formula outside it (`$\ce{H2O}$`) opens as its source too,
 under a mark (`markdownFormula`) that saves it unescaped, as a formula, for as long as its text
 is still one, whatever formatting or tracked change splits it; a cut and paste keeps the mark. A
 formula right before another one or a digit saves with a space after it, since its closing `$`
@@ -143,6 +144,7 @@ Acceptance criteria (test names):
 - `Markdown text that would read as a formula saves with escaped dollars`
 - `Markdown with KaTeX blackboard letters opens with its formula`
 - `Markdown block formulas outside the subset open as source and save`
+- `Markdown block formulas save as one only while their text still is one`
 - `Markdown inline formulas outside the subset open as source and save as formulas`
 - `the source of a formula stays one through cut and paste`
 - `neighbouring formulas, and a digit after one, are kept apart`

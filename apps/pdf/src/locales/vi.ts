@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'Chưa đặt tên.pdf',
   'app.largeFile': '"{name}" là tệp lớn ({size} MB). Việc mở và chỉnh sửa có thể chậm.',
   'app.saveFailed': 'Không thể lưu PDF. Các chỉnh sửa của bạn vẫn đang mở.',
+  'app.signedSaveKeeps':
+    'PDF đã ký chỉ được ghi thêm vào: những gì bạn đã xóa sau khi ký vẫn còn trong tệp.',
   'app.signedSaveUndo':
     'Đã lưu thành bản sửa đổi mới của PDF đã ký số. Không thể hoàn tác các chỉnh sửa văn bản và hình ảnh đã thực hiện trước khi lưu nữa.',
   'welcome.open': 'Mở PDF',

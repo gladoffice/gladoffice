@@ -485,11 +485,11 @@ it("an outside agent's edits are a version only while the folder keeps history a
     // while a save is under way (its note asked) the edits stay pending
     f.folders.add('/work')
     shell.noteOutsideEdit(tab, 'design_apply', save)
-    tab.saveOpen = true
+    tab.phase = 'choosing'
     await vi.advanceTimersByTimeAsync(20_000)
     expect(save).not.toHaveBeenCalled()
     // that save cancelled: the edits are still their own version, a commit with their message
-    tab.saveOpen = false
+    tab.phase = 'idle'
     await vi.advanceTimersByTimeAsync(20_000)
     expect(save).toHaveBeenCalledWith(tab, 'AI: outside agent (design_apply)')
     await vi.advanceTimersByTimeAsync(100)

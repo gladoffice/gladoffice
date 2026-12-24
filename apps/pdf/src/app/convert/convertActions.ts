@@ -121,23 +121,22 @@ export const convertActions = {
     // An unencrypted copy: the converter never needs the document password.
     const bytes = await readDocument('toOffice', (doc) => doc.saveWithoutSecurity());
     if (!bytes || !source.isCurrent()) return false;
-    // Loaded on first use: the converter and its worker, and the OCR language map, stay out of
-    // the editor's first download.
-    const [{ pdfToOffice }, { ocrLanguagesFor }] = await Promise.all([
-      import('@/engine/convert/office'),
-      import('@gladoffice/i18n/ocr-languages'),
-    ]);
-    if (!source.isCurrent()) return false;
-    const result = await withCancellableBusy('toOffice', (options) =>
-      pdfToOffice(bytes, target, {
+    const result = await withCancellableBusy('toOffice', async (options) => {
+      // Loaded on first use: the converter and its worker, and the OCR language map, stay out
+      // of the editor's first download.
+      const [{ pdfToOffice }, { ocrLanguagesFor }] = await Promise.all([
+        import('@/engine/convert/office'),
+        import('@gladoffice/i18n/ocr-languages'),
+      ]);
+      return pdfToOffice(bytes, target, {
         ...options,
         onProgress: (page, total) => {
           options.onProgress?.(page, total);
           dest.onProgress?.(page, total);
         },
         ocrLangs: ocrLanguagesFor(lang()),
-      }),
-    );
+      });
+    });
     if (!result || !source.isCurrent()) return false;
     if (result.scanned) showToast(t('convert.scannedNotice'), 'info');
     const label = target === 'docx' ? 'Word' : target === 'xlsx' ? 'Excel' : 'PowerPoint';
@@ -292,14 +291,14 @@ export const convertActions = {
     onPage?: (done: number, total: number) => void;
   }): Promise<OcrResult | null> {
     let result: OcrResult | null = null;
-    // Loaded on first use, with tesseract.js.
-    const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
-      await Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]);
     let reported = -1;
     let nothing = false;
     const ok = await runDocumentOp(
       'ocr',
       async (doc) => {
+        // Loaded on first use, with tesseract.js.
+        const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
+          await Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]);
         // the warm PDFium worker renders: its copy of the open document when that is the
         // document as stored (OCR only adds invisible text, after each page is drawn)
         const shared = await openDocumentWorker();

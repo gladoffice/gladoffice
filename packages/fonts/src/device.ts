@@ -195,7 +195,8 @@ export function resetDeviceFonts(): void {
 // ── faces and their files
 
 function compareNames(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { sensitivity: 'base' })
+  const lang = globalThis.document?.documentElement.lang || 'en'
+  return a.localeCompare(b, lang, { sensitivity: 'base' })
 }
 
 /** Collapse the face list into families with styles, sorted and de-duplicated. */

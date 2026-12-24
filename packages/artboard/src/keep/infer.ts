@@ -5,6 +5,10 @@
 // one to replace once every template carries its own roles.
 import type { ElementRole, PageRole } from '../roles'
 import type { CanvasElement, GroupElement, Page, PlaceholderRole, TextElement } from '../types'
+import { elementAabb, rectsIntersect } from '../utils/geometry'
+import { placedElements } from '../utils/placed'
+import { isSample } from '../utils/sample'
+import { holdsContent } from '../utils/take-template'
 import { textCopies } from './copies'
 
 export interface Box {
@@ -34,6 +38,8 @@ export interface PageRoles {
   ownRole: boolean
   /** in reading order */
   slots: Slot[]
+  /** what of the user's travels as it is (rest.ts), in paint order at page coordinates */
+  things: CanvasElement[]
   /** the page's text copies (shadows, outlines), each to its original; never slots */
   copies: Map<TextElement, TextElement>
 }
@@ -196,6 +202,43 @@ function hasOwnRoles(els: CanvasElement[]): boolean {
   return els.some((e) => !!e.role || (e.type === 'group' && hasOwnRoles(e.children)))
 }
 
+/** holds something of the user's, be it a link on the template's group */
+export const holdsOwn = (el: CanvasElement): boolean =>
+  (el.type === 'group' && el.children.some(holdsOwn)) ||
+  ((el.type === 'group' ? !!el.link : holdsContent([el])) && !isSample(el))
+
+/** the user's link on a group goes to all its content without one, else to the first it may take */
+function linked(el: CanvasElement): CanvasElement {
+  if (el.type !== 'group' || isThing(el)) return el
+  const group = { ...el, children: el.children.map(linked) }
+  if (!el.link || isSample(el)) return group
+  const { link, ...own } = JSON.parse(JSON.stringify(group)) as GroupElement
+  const holds = placedElements(own.children)
+    .map((p) => p.el)
+    .filter((c) => !/^(group|shape|line|form)$/.test(c.type) && (c.role || !isSample(c)))
+  const free = holds.filter((c) => !c.link)
+  if (!free.length) free.push(...holds.filter((c) => isSample(c) || 'page' in c.link!).slice(0, 1))
+  for (const c of free) c.link = link
+  return own
+}
+
+/** the user's, and no content for a slot: a shape, a line, a drawing or a group of their own */
+function isThing(el: CanvasElement): boolean {
+  if (!holdsOwn(el)) return false
+  if (el.hidden) return true
+  if (el.type === 'text') return el.role === 'blank' || !!el.field || !!el.calc
+  if (el.type === 'image') return !el.role && !!(el.generated || el.equation || el.zoom)
+  if (el.type === 'media') return el.kind === 'audio'
+  if (el.type !== 'group') return el.type !== 'table' && el.type !== 'chart'
+  if (/^(chart|table|picture|icon|logo)$/.test(el.role ?? '')) return true
+  if (el.role === 'collection' && el.children.some(holdsThing)) return true
+  const moves = el.custom?.some((k) => k.startsWith('animation'))
+  return !isSample(el) && (!!el.rotation || el.opacity < 1 || !!moves || !hasOwnRoles([el]))
+}
+
+const holdsThing = (el: CanvasElement): boolean =>
+  isThing(el) || (el.type === 'group' && el.children.some(holdsThing))
+
 /** groups of the same size and kinds of children: the repeated items of a collection */
 function repeatedGroups(g: GroupElement): GroupElement[] | null {
   const kids = g.children.filter((c): c is GroupElement => c.type === 'group')
@@ -225,6 +268,7 @@ interface Found {
   items?: GroupElement[]
   /** the box of the item group (role `item`) it sits in, outside a collection */
   item?: Box
+  thing?: boolean
 }
 
 /**
@@ -247,18 +291,31 @@ function find(
     if (el.master || copies?.has(el) || (el.type === 'text' && el.footer)) continue
     const box = { x: origin.x + el.x, y: origin.y + el.y, width: el.width, height: el.height }
     const at = { el, box, list: els, ...(item ? { item } : {}) }
-    if (own) {
+    const thing = side === 'source' && isThing(el)
+    if (thing) out.push({ ...at, thing })
+    if (thing || el.hidden) continue
+    const collection = (g: GroupElement, items: GroupElement[]) => {
+      out.push({ ...at, role: 'collection', items })
+      // what lies beside its cards reads on its own; the cards are passed over, as copies are
+      const passed = new Map([...(copies ?? []), ...items.map((i) => [i, g] as const)])
+      find(g.children, box, side, own, page, out, passed, item)
+    }
+    // the user's own box among the roles is content by what it is
+    const mine = side === 'source' && !el.role && el.type !== 'group' && !isSample(el)
+    if (own && !mine) {
       const role =
         el.role ??
         (el.type === 'text' && el.placeholder ? PLACEHOLDER_ROLE[el.placeholder] : undefined)
       // a write-in line is the form's design: it stays, and is never carried
       if (role === 'blank') continue
-      if (role === 'collection' && el.type === 'group') {
-        const items = el.children.filter(
-          (c): c is GroupElement => c.type === 'group' && c.role === 'item',
-        )
-        out.push({ ...at, role, items })
-      } else if (role && role !== 'section' && role !== 'item') out.push({ ...at, role })
+      const items =
+        role === 'collection' && el.type === 'group'
+          ? el.children.filter((c): c is GroupElement => c.type === 'group' && c.role === 'item')
+          : []
+      // the words in the user's own menu or button are content, their group is not
+      const whole = side === 'template' || el.type !== 'group'
+      if (items.length) collection(el as GroupElement, items)
+      else if (role && role !== 'section' && role !== 'item' && whole) out.push({ ...at, role })
       // a page band or a decorative group may hold elements with roles; an item group's
       // slots read as one entry (a card's heading, price and body together)
       else if (el.type === 'group') {
@@ -266,7 +323,7 @@ function find(
           role === 'item' || (side === 'template' && !role && !item && repeatsBeside(el, els))
         find(el.children, box, side, own, page, out, copies, card ? box : item)
       }
-      // the user's own text box among the roles (not a number or a sign: decoration)
+      // a sample text without a role (not a number or a sign: decoration)
       else if (side === 'source' && el.type === 'text' && hasText(el) && LETTER.test(el.text))
         out.push(at)
       continue
@@ -302,7 +359,7 @@ function find(
         break
       case 'group': {
         const items = repeatedGroups(el)
-        if (items) out.push({ ...at, role: 'collection', items })
+        if (items) collection(el, items)
         else find(el.children, box, side, own, page, out, copies)
         break
       }
@@ -357,7 +414,7 @@ function otherRoles(found: (Found & { el: TextElement })[]) {
   }
 }
 
-/** the slots of one level (a page, or a collection item) in reading order */
+/** the slots of one level (a page, or a collection item) in reading order, and its things */
 function slotsOf(
   els: CanvasElement[],
   origin: Box,
@@ -365,23 +422,38 @@ function slotsOf(
   page: Box,
   top: boolean,
   copies?: ReadonlyMap<CanvasElement, unknown>,
-): Slot[] {
+): Pick<PageRoles, 'slots' | 'things'> {
   const own = hasOwnRoles(els)
   const found: Found[] = []
   find(els, origin, side, own, page, found, copies)
+  // the user's words and pictures that lie on their drawing are part of it; a shape across
+  // the page is its ground or a band, on which they are content
+  const placed = (f: Found) => elementAabb({ ...f.el, x: f.box.x, y: f.box.y })
+  const drawn = found
+    .filter((f) => f.thing && !f.el.hidden)
+    .map(placed)
+    .filter((b) => b.width < page.width * 0.85 && b.height < page.height * 0.85)
+  for (const f of found)
+    if (!f.el.role && !(f.el.type === 'text' && f.el.placeholder) && !isSample(f.el))
+      f.thing ||= drawn.some((b) => rectsIntersect(b, placed(f)))
+  const open = found.filter((f) => !f.thing)
   // text without a role: all of it on a page without roles, the user's own on one with them
-  textRoles(found, top ? page : origin, top)
-  const roled = found.filter((f): f is Found & { role: ElementRole } => !!f.role)
-  return readingQueues([...roled].sort(slotOrder), side === 'template' ? roled : undefined).map(
-    ({ el, role, box, list, items, item }) => ({
-      el,
-      role,
-      box,
-      list,
-      ...(items ? { items } : {}),
-      ...(item ? { card: item } : {}),
-    }),
-  )
+  textRoles(open, top ? page : origin, top)
+  const roled = open.filter((f): f is Found & { role: ElementRole } => !!f.role)
+  const inOrder = side === 'template' ? roled : undefined
+  return {
+    things: found.flatMap((f) => (f.thing ? [{ ...f.el, x: f.box.x, y: f.box.y }] : [])),
+    slots: readingQueues([...roled].sort(slotOrder), inOrder).map(
+      ({ el, role, box, list, items, item }) => ({
+        el,
+        role,
+        box,
+        list,
+        ...(items ? { items } : {}),
+        ...(item ? { card: item } : {}),
+      }),
+    ),
+  }
 }
 
 /** the slots of a collection item (group child coordinates, offset to the page) */
@@ -393,7 +465,7 @@ export function itemSlots(
   copies?: ReadonlyMap<CanvasElement, unknown>,
 ) {
   const box = { x: origin.x + item.x, y: origin.y + item.y, width: item.width, height: item.height }
-  return slotsOf(item.children, box, side, page, false, copies)
+  return slotsOf(item.children, box, side, page, false, copies).slots
 }
 
 const TEXT_SLOT = (s: Slot) => s.el.type === 'text'
@@ -432,11 +504,12 @@ export function pageRoles(
   count: number,
 ): PageRoles {
   const area = { x: 0, y: 0, width: size.width, height: page.height ?? size.height }
-  const copies = textCopies(page, size)
-  const slots = slotsOf(page.elements, area, side, area, true, copies)
-  if (page.role) return { role: page.role, ownRole: true, slots, copies }
+  const elements = side === 'source' ? page.elements.map(linked) : page.elements
+  const copies = textCopies({ ...page, elements }, size)
+  const { slots, things } = slotsOf(elements, area, side, area, true, copies)
+  if (page.role) return { role: page.role, ownRole: true, slots, things, copies }
   // a template's first page is its cover
   const role =
     side === 'template' && index === 0 ? 'title' : inferPageRole(page, slots, index, count)
-  return { role, ownRole: false, slots, copies }
+  return { role, ownRole: false, slots, things, copies }
 }

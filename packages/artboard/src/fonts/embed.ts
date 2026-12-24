@@ -306,7 +306,7 @@ export async function collectFonts(
       : !isDeckFont(family) && (await deviceFiles(family, u, out, scope))
     if (!carried) out.missing.push(family)
   }
-  out.missing.sort((a, b) => a.localeCompare(b))
+  out.missing.sort((a, b) => a.localeCompare(b, 'en'))
   return out
 }
 

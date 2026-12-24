@@ -7,6 +7,7 @@
   import { htmlLang, type Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import Icon from './ReviewIcon.svelte'
+  import { wordDate } from '@gladoffice/platform/wall-time'
   import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   let {
@@ -77,7 +78,7 @@
     !!id && comments.some((comment) => comment.id === id)
   function formatDate(iso?: string): string {
     if (!iso) return ''
-    const date = new Date(iso)
+    const date = wordDate(iso)
     return Number.isNaN(date.getTime())
       ? ''
       : date.toLocaleString(htmlLang(lang), {

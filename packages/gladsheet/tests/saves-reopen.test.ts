@@ -12,7 +12,7 @@ import {
   xlsxToGladsheet,
   type GladsheetFiles,
 } from '../src/index'
-import { lcs } from '../src/carry'
+import { lcs } from '@gladoffice/platform/lcs'
 import { encodeFormula, shiftFormula } from '../src/formula'
 import { xlsxOf, type Value } from './book'
 import { HAS_GIT, gitMerge } from './git'

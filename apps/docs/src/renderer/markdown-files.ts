@@ -15,7 +15,7 @@ import {
 } from '@gladoffice/platform'
 import { buildBlankDocx, parseDocx, saveDocx, type NewImage } from '@gladoffice/docx-engine'
 import { withoutHtmlCode } from '@gladoffice/markdown-docx/html-code'
-import { matchInlineMath } from '@gladoffice/markdown-docx/math-syntax'
+import { matchBlockMath, matchInlineMath } from '@gladoffice/markdown-docx/math-syntax'
 import type { SourceBlock } from '@gladoffice/markdown-docx'
 import {
   MARKUP_LIMITS,
@@ -677,16 +677,12 @@ function exportBlock(
     builtInStyleId(node.attrs?.styleId, options.styles) === 'HTMLPreformatted'
   )
     return { type: 'codeBlock', content: codeContent(node, options) }
-  // a block outside the LaTeX subset opened as its `$$…$$` source (markdown-docx docx.ts)
-  if (metadata?.kind === 'blockMath')
-    return {
-      type: 'blockMath',
-      attrs: {
-        latex: plain(node)
-          .replace(/^\$\$|\$\$$/g, '')
-          .trim(),
-      },
-    }
+  // a block outside the LaTeX subset opened as its `$$…$$` source (markdown-docx docx.ts): a
+  // formula for as long as its text is one and no more
+  const source = metadata?.kind === 'blockMath' ? plain(node).trim() : ''
+  const formula = matchBlockMath(source)
+  if (formula?.latex && formula.raw === source && !formula.latex.includes('$$'))
+    return { type: 'blockMath', attrs: { latex: formula.latex } }
   const content = exportInline(node.content, diagnostics, path, options)
   if (metadata?.taskPrefix) {
     const first = content[0]

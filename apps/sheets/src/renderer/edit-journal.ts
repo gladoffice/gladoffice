@@ -4,7 +4,7 @@ import {
   renameSheetInFormula,
   renameSheetInLinkTarget,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
-import type { RangeMove } from '@gladoffice/xlsx-gateway/glad/xlsx-move-range'
+import type { RangeMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type {
   WorkbookBulkConstantFill,
   WorkbookChartEdit,
@@ -41,6 +41,8 @@ export {
   toSwapSpans,
   swapPosition,
   shiftVisualForStructuralOp,
+  movedWith,
+  moveLinks,
   removeStructuralOp,
   recordStructuralOp,
   toSaveStructuralOps,

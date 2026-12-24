@@ -592,6 +592,14 @@ export function deleteField(
   doc.excludeRedactedObjects(field && !other ? [widget, field] : [widget]);
 }
 
+/** `Signature<n>`, free in the document: two fields of one name are one logical field. */
+export function freeSignatureName(doc: PdfDocument): string {
+  const taken = new Set(allFields(doc).map(({ field }) => field.name));
+  let n = 1;
+  while (taken.has(`Signature${n}`)) n++;
+  return `Signature${n}`;
+}
+
 /** Clear every field's value. */
 export function resetFields(doc: PdfDocument): void {
   for (const { pageIndex, field } of allFields(doc)) {

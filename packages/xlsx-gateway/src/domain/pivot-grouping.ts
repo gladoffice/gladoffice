@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Pure-function model for pivot grouped fields (date/numeric ranges): groups a
 /// dimension field's raw values into group labels by rule. Creation (baking the
 /// grid + writing cache records) and recompute share the same label functions,
@@ -9,6 +11,8 @@
 /// valid OOXML; a manual refresh in Excel degrades to grouping by raw values).
 /// After reopening the file our engine reads the params back from extLst and can
 /// still recompute with grouping.
+
+import { yearFirst } from '../glad/short-date-text'
 
 export type PivotDateUnit = 'year' | 'quarter' | 'month'
 
@@ -68,7 +72,7 @@ export function parseDateParts(value: string | number): { year: number; month: n
     const date = new Date(EXCEL_EPOCH_UTC + (serial + shift) * DAY_MS)
     return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1 }
   }
-  const direct = /^\s*(\d{4})[-/](\d{1,2})(?:[-/](\d{1,2}))?/.exec(value)
+  const direct = /^\s*(\d{4})[-/](\d{1,2})(?:[-/](\d{1,2}))?/.exec(yearFirst(value))
   if (direct) {
     const year = Number(direct[1])
     const month = Number(direct[2])

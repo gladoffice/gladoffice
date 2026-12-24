@@ -222,10 +222,18 @@ fn validate_request(edits: &[RecalcEdit], reads: &[RecalcRead]) -> Result<(), Si
     Ok(())
 }
 
+/// The zone TODAY and NOW count in: the computer's, UTC where the engine does not know it.
+fn engine_zone(computer: Option<String>) -> String {
+    computer
+        .filter(|zone| ironcalc::base::get_all_timezones().contains(zone))
+        .unwrap_or_else(|| "UTC".into())
+}
+
 fn load(bytes: &[u8], name: &str) -> Result<ResidentModel, SidecarError> {
     crate::import_guard::check(bytes)?;
+    let zone = engine_zone(iana_time_zone::get_timezone().ok());
     let workbook =
-        ironcalc::import::load_from_xlsx_bytes(bytes, name, "en", "UTC").map_err(|error| {
+        ironcalc::import::load_from_xlsx_bytes(bytes, name, "en", &zone).map_err(|error| {
             SidecarError::Workbook(format!("Formula engine import failed: {error}"))
         })?;
     let mut model = Model::from_workbook(workbook, "en").map_err(SidecarError::Workbook)?;
@@ -606,6 +614,25 @@ mod tests {
 
     fn fixture(path: &Path) {
         write_fixture(path, &[("A1", "10"), ("A2", "20"), ("A3", "=SUM(A1:A2)")]);
+    }
+
+    #[test]
+    fn today_and_now_are_in_the_given_time_zone() {
+        let now = |computer: Option<&str>| {
+            let zone = engine_zone(computer.map(str::to_owned));
+            let mut model = Model::new_empty("fixture", "en", &zone, "en").unwrap();
+            model.set_user_input(0, 1, 1, "=NOW()".into()).unwrap();
+            model.evaluate();
+            match model.get_cell_value_by_index(0, 1, 1).unwrap() {
+                ironcalc::base::cell::CellValue::Number(serial) => serial,
+                other => panic!("{other:?}"),
+            }
+        };
+        // UTC+14 all year
+        let ahead = now(Some("Pacific/Kiritimati")) - now(None);
+        assert!((ahead - 14.0 / 24.0).abs() < 0.01);
+        // a browser may name a zone that is none
+        assert!((now(Some("Etc/Unknown")) - now(None)).abs() < 0.01);
     }
 
     fn write_fixture(path: &Path, cells: &[(&str, &str)]) {

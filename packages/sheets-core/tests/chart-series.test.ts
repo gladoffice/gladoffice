@@ -70,6 +70,25 @@ describe('chart series', () => {
     expect(kept[0]).toMatchObject({ name: 'one', color: '#FF0000' })
   })
 
+  it('names the empty cells of a range, and forgets those of the range before', async () => {
+    const gaps: ChartRangeReader = async (range) => ({
+      vector: range === 'C1:C3' ? [7, null, ''] : [1, 0],
+      ref: range,
+    })
+    const [old] = CURRENT
+    const current = [{ ...old!, blanks: [0] }]
+    const edit = (range: string) =>
+      seriesDataEdit(current, [{ index: 0, valuesRange: range }], gaps, name)
+    expect(await edit('C1:C3')).toEqual({
+      series: [{ index: 0, values: [7, 0, 0], blanks: [1], valuesRef: 'C1:C3' }],
+    })
+    expect(await edit('B1:B2')).toEqual({
+      series: [{ index: 0, values: [1, 0], valuesRef: 'B1:B2' }],
+    })
+    const [kept] = await buildSeriesSet(current, [{ source: 0 }], gaps, name)
+    expect(kept!.blanks).toEqual([0])
+  })
+
   it('refuses a new series without values and a chart without series', async () => {
     expect(seriesDataProblem(2, ['lineChart'], [{ index: 2, name: 'x' }])).toContain('valuesRange')
     expect(
