@@ -673,7 +673,27 @@ it('sheet check does not take a result that hides what the engine cannot compute
   expect(of('formula_error').map((i) => i.path)).toEqual(['table!C6'])
 })
 
-it('sheet check reads only the cells of formulas without a stored result', async () => {
+it('sheet check does not take the result of a formula that reads one the engine cannot compute', async () => {
+  const file = await book(tempDir(), [
+    [
+      1,
+      '=IFERROR(AGGREGATE(9,0,A1:A2),0)',
+      '=1/B1',
+      '=IF(B1=5,1,2)',
+      '=1/A9',
+      '=IF(TRUE,1,B1)',
+      '=SUM(A:A)',
+    ],
+  ])
+  const { issues } = (await run(['sheet', 'check', file, '--json'])).json().detail as {
+    issues: { code: string; path: string; context?: string }[]
+  }
+  const of = (code: string) => issues.filter((i) => i.code === code)
+  expect(of('formula_not_evaluated').map((i) => i.context)).toEqual(['B1, C1, D1, F1'])
+  expect(of('formula_error').map((i) => i.path)).toEqual(['table!E1'])
+})
+
+it('sheet check reads runs of adjacent cells, never the rectangle around them', async () => {
   const { rowRuns } = await import('../src/formats/xlsx-formulas')
   expect(
     rowRuns([
