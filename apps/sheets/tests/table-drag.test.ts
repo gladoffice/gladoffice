@@ -65,6 +65,24 @@ const drag = (from: string, to: string) =>
     fromRange: f.worksheet.getRange(from).getRange(),
     toRange: f.worksheet.getRange(to).getRange(),
   })
+/** Drags whole rows (`2:3`) before the row with this index; how many messages that brought. */
+const dragRows = async (rows: string, to: number) => {
+  const range = (startRow: number, endRow: number) => ({
+    startRow,
+    endRow,
+    startColumn: 0,
+    endColumn: f.worksheet.getMaxColumns() - 1,
+    rangeType: 1,
+  })
+  const [first = 0, last = 0] = rows.split(':').map((row) => Number(row) - 1)
+  const before = f.messages.length
+  await f.runtime.univerAPI.executeCommand('sheet.command.move-rows', {
+    fromRange: range(first, last),
+    toRange: range(to, to + last - first),
+    range: range(first, last),
+  })
+  return f.messages.length - before
+}
 /** The grid's own tables: where each stands and its columns. */
 const onScreen = () =>
   f.runtime.univer
@@ -129,6 +147,12 @@ describe('a table dragged on its sheet', () => {
     expect(onScreen()).toEqual(['A1:B10 Item,Amount'])
     expect((await saved()).tables).toEqual([['A1:B10', 'A1:B10', 'Item', 'Amount']])
     expect((await f.saved()).parts['xl/tables/table1.xml']).toContain('<top10 val="3"/>')
+  })
+
+  it('a row of it is not dragged above its header', async () => {
+    f = await editWorkbook(client, withTable())
+    expect(await dragRows('4:4', 0)).toBe(1)
+    expect((await saved()).tables).toEqual([['A1:B10', 'A1:B10', 'Item', 'Amount']])
   })
 
   it('a table made in the same session goes along, and none lands on another', async () => {
@@ -249,6 +273,70 @@ describe('a table made in the same session', () => {
     expect(await where()).toEqual(['F3:I6', 'F3:I6', 'Region,Column2,Column1,Sum'])
     for (let step = 0; step < 3; step += 1) await history('undo')
     expect(await where()).toEqual(['F2:G5', 'F2:G5', 'Region,Sum'])
+  })
+
+  const type = (cell: string, text: string) => f.worksheet.getRange(cell).setValue(text)
+  it.each([
+    [
+      'of a column inserted before',
+      () => {
+        f.worksheet.insertColumnsBefore(6, 1)
+        type('G2', 'Extra')
+      },
+      ['F2:H5', 'F2:H5', 'Region,Extra,Sum'],
+      'Regions[Sum]',
+    ],
+    [
+      'that a row above moves then',
+      () => {
+        type('G2', 'Total')
+        f.worksheet.insertRowsBefore(0, 1)
+      },
+      ['F3:G6', 'F3:G6', 'Region,Total'],
+      'Regions[Total]',
+    ],
+    [
+      'after a row came far below',
+      () => {
+        f.worksheet.insertRowsBefore(15, 1)
+        type('G2', 'Total')
+      },
+      ['F2:G5', 'F2:G5', 'Region,Total'],
+      'Regions[Total]',
+    ],
+    [
+      'filled in from another cell',
+      async () => {
+        type('J1', 'Total')
+        const fill = { op: 'fill_range', sheetId: 'data', source: 'J1:J1', target: 'G1:G2' }
+        await f.runOps([fill] as never)
+        f.worksheet.insertRowsBefore(15, 1)
+      },
+      ['F2:G5', 'F2:G5', 'Region,Total'],
+      'Regions[Total]',
+    ],
+  ])('takes a header %s, in formulas and names too', async (_title, change, expected, reads) => {
+    await made()
+    f.worksheet.getRange('A20').setValue({ f: '=SUM(Regions[Sum])' })
+    f.workbook.insertDefinedName('Totals', 'Regions[Sum]')
+    await change()
+    expect(await where()).toEqual(expected)
+    const { parts } = await f.saved()
+    expect(parts['xl/worksheets/sheet1.xml']).toContain(`<f>SUM(${reads})</f>`)
+    expect(parts['xl/workbook.xml']).toContain(`>${reads}</definedName>`)
+  })
+
+  it.each([
+    ['its header out of it', '2:2', 8, undefined],
+    ['its header past its first row', '2:2', 3, undefined],
+    ['a row of data above it', '4:4', 0, undefined],
+    ['a row of data past another', '3:3', 5, 'F2:G5'],
+    ['all of it', '2:5', 8, 'F5:G8'],
+    ['a row above it past it', '1:1', 5, 'F1:G4'],
+  ])('rows dragged, %s: only a header parted from it is refused', async (_title, rows, to, at) => {
+    await made()
+    expect(await dragRows(rows, to)).toBe(at ? 0 : 1)
+    expect((await where()).slice(1)).toEqual([at ?? 'F2:G5', 'Region,Sum'])
   })
 
   it('whose rows of data are all deleted is saved as cells', async () => {

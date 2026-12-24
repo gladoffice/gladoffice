@@ -2777,8 +2777,9 @@ saves its drawing and undoes`;
   plain text, a new one in a default box; an edited one keeps its box, and the other notes stay
   as they were (`an edited note is saved with its new text and leaves the other one as it was`,
   `a new note leaves the others as they were and gets a box of its own`). A note that a
-  sort takes to another cell in the same save keeps its fonts and gets the box of that cell
-  (`a note a sort moved keeps its fonts beside an edited one, and a copy has none`). The CLI
+  sort takes to another cell in the same save keeps its fonts and its box with the picture in it
+  (`a note a sort moved keeps its fonts and its box beside an edited one, and a copy has none`,
+  `a picture goes with its note when a sort moves it, and a new note in its cell has none`). The CLI
   and MCP move and delete the notes of changed rows and columns in the same way
   (`moveSheetNotes`, `src/glad/move-notes.ts` in the gateway).
   A threaded comment keeps its thread and replies at the note's cell. Its words never stay
@@ -2897,7 +2898,9 @@ saves its drawing and undoes`;
   `the filter of the sheet and a table are not laid over each other, and go along together`,
   and for inserted and deleted rows and columns the cases of `a table made in the same session`,
   which also gives an inserted column the first free `ColumnN` as its name and its header, and
-  leaves cells where the header row or every row of data is deleted;
+  leaves cells where the header row or every row of data is deleted; whole rows dragged so that
+  a table and its header would part are refused at once, for a table of the file too
+  (`rows dragged, its header out of it: only a header parted from it is refused`);
   (`table-headers.test.ts`, a table on a dragged block)
   `goes along with its filter and its sort, and keeps its columns`,
   `is refused where another table stands`,
@@ -3098,7 +3101,9 @@ saves its drawing and undoes`;
   `a large sheet that names the column refuses the save instead of keeping the lost name`,
   `a line break is written in the column name as Excel writes it`,
   `a table with a hidden header row, and an edit below the header, keep the names`,
-  `a header typed after the table was made in the same session names its column`.
+  `a header typed after the table was made in the same session names its column`;
+  (`table-drag.test.ts`, with rows or columns inserted in the same save)
+  `takes a header of a column inserted before, in formulas and names too`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,

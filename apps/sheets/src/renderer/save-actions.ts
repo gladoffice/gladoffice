@@ -233,11 +233,34 @@ export async function handleSave(
     })
     if (splitSave) {
       if (!result.file) throw new Error(t('appSaveFailed'))
+      // A header typed in this save names its column only where the save has both.
+      const headers = heldTables.map(({ sheetId, area }) => ({
+        ...area,
+        sheetId,
+        row: area.startRow,
+      }))
       await window.desktopApi.saveWorkbookEdits({
         sessionId: result.file.sessionId,
         mode: 'save',
-        edits: [],
-        bulkConstantFills: [],
+        edits: edits.filter(({ sheetId, row, column }) =>
+          headers.some(
+            (at) =>
+              at.sheetId === sheetId &&
+              at.row === row &&
+              at.startColumn <= column &&
+              column <= at.endColumn,
+          ),
+        ),
+        bulkConstantFills: headers.flatMap((at) =>
+          bulkConstantFills.flatMap((fill) => {
+            const startColumn = Math.max(fill.startColumn, at.startColumn)
+            const endColumn = Math.min(fill.endColumn, at.endColumn)
+            const reaches = fill.startRow <= at.row && at.row <= fill.endRow
+            return fill.sheetId === at.sheetId && reaches && startColumn <= endColumn
+              ? [{ ...fill, startRow: at.row, endRow: at.row, startColumn, endColumn }]
+              : []
+          }),
+        ),
         structuralOps: [],
         chartEdits: [],
         visualEdits: [],

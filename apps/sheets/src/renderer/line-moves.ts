@@ -243,6 +243,32 @@ export function laysTableOnTable({ univer, univerAPI }: UniverRuntime, info: ICo
   )
 }
 
+/** Whether dragged rows would part a table from its header, which the save refuses. */
+export function partsTableFromHeader(
+  { univer, univerAPI }: UniverRuntime,
+  info: ICommandInfo,
+): boolean {
+  const injector = univer.__getInjector()
+  const { sheetId = '', moves: [move] = [] } = gridMoveOf(info, undefined, injector) ?? {}
+  if (move?.kind !== 'reorder' || !injector.has(TableManager)) return false
+  const { from, count, before } = move
+  // the dragged rows and those they pass change places
+  const first = Math.min(from, before)
+  const second = before < from ? from : from + count
+  const end = Math.max(from + count, before)
+  return injector
+    .get(TableManager)
+    .getTablesBySubunitId(univerAPI.getActiveWorkbook()!.getId(), sheetId)
+    .map((table) => table.getRange())
+    .some(
+      ({ startRow, endRow }) =>
+        first <= startRow &&
+        startRow < end &&
+        endRow >= second &&
+        (startRow < second || endRow >= end),
+    )
+}
+
 /** Gives the rules of a copied sheet the ids by which the save knows the file's. Univer has the
  *  first one added first, and what is added last comes first. */
 function copyFormats(

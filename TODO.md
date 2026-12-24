@@ -130,6 +130,9 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Add or remove series, and Switch Row/Column, in a combo chart: refused; the engine can rebuild a bar and line combo once the chart's reader says which axis each series is on (chart-series.ts, seriesReplaceable)
     - [ ] The data validation panel accepts a list over 255 characters, a prompt of 300 or a title of 40, which the assistant refuses
     - [ ] Every note of a sheet is written anew, as plain text in default boxes, when one note is new or edited (spec'd, spreadsheet.md)
+    - [ ] `Regions[Sum]` stays in formulas and names once the table's header row, all its data or the column is deleted, where Excel writes `#REF!`: use the reader of `table-references.ts` as `forgetSheets` does (after alpha/sheets-formulas2-1224)
+    - [ ] On screen a table is too short after a delete across its end, and stays in its place when whole rows are dragged; the file is right (Univer's own range change, `moveTables` in line-moves.ts knows only blocks)
+    - [ ] A header cell of a new table dragged away in the same save as an inserted or deleted line keeps its column's old name in the file (`save-actions.ts`: the second phase does not know of the move)
     - [ ] The assistant's set_cell texts are read as en-US in other regions: decide whether they count as typed
     - [ ] First open loads the save request schema and opentype.js before they are needed (about 3 KB)
     - [ ] Touch: no glide after a swipe and no pinch zoom (spec'd, spreadsheet.md)
