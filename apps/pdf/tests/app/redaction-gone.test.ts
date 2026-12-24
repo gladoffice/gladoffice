@@ -87,9 +87,7 @@ function file() {
     'sibling',
     'bookmark',
   ]);
-  // PDFium, redacting a form, takes out of a table with a number of its own what other pages
-  // draw: so only where nothing is expected of page 2
-  const numbered = !random(3) && /^(structure)?$/.test(place);
+  const numbered = !random(3);
   const table = [10, 11, 12, 13, 15, 16, 17, 18].map((num) => `/T${num} ${num} 0 R`).join(' ');
   const forms = `/XObject ${numbered ? '25 0 R' : `<< ${table} >>`}`;
   const own = `/Resources << /Font << /F1 6 0 R >> ${forms} >>`;
@@ -188,8 +186,7 @@ it('a redacted word is gone from the saved file, or its place is named', async (
     let left = await everything(store().file!.bytes, password);
     if (made.named) expect(left, why).toContain('Smith');
     else expect(left, why).not.toContain('Smith');
-    if (!made.numbered)
-      expect(extractPageText(store().doc!, 1), why).toMatch(/Jones Ltd[^]*Page 15/);
+    expect(extractPageText(store().doc!, 1), why).toMatch(/Jones Ltd[^]*Page 15/);
     if (!images) expect(extractPageText(store().doc!, 0), why).toContain('Page 10');
 
     if (reopened) await store().openBytes({ name: 'a.pdf', bytes: store().file!.bytes }, password);

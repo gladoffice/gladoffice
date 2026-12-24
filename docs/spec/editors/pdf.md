@@ -329,6 +329,11 @@ command line (pdf-agent.md).
   `scrub.ts`). Without it the original stays readable where pages share one table of resources, as
   FPDI and other tools that merge PDFs write, also after "Convert affected pages to images". A
   drawing that cannot be read counts as drawing all its resources name.
+  **A redaction changes nothing on a page without a mark.** Out of a numbered table of resources that
+  pages share (`/XObject`, `/Font`, `/Pattern`, `/ExtGState`, `/Shading`, `/ColorSpace`) PDFium takes what
+  a redacted form does not draw, so every marked page that draws a form first gets its resources, and those of
+  its forms, for itself (`withOwnResources`, `own-resources.ts`). Shared `/Contents`, `/Annots` and
+  `/Properties` need no copy: PDFium leaves them as they are.
   Any applied redaction drops the form's XFA data (`/AcroForm /XFA`, with the catalog's
   `/NeedsRendering`), so a hybrid form keeps only its AcroForm fields, which redaction
   cleans. A command-line batch continues from that save after each redaction op, so a later
@@ -401,7 +406,8 @@ old Info`, `remove metadata drops the XMP streams of the
 document, its pages and pictures`; (`apps/pdf/tests/engine/text-places.test.ts`): a table of
   every place and encoding, and `a word hidden in any place, encoding and object stream is found,
 or its place is named`; (`apps/pdf/tests/app/redaction-gone.test.ts`): `a redacted word is gone
-from the saved file, or its place is named`; command line
+from the saved file, or its place is named`; (`apps/pdf/tests/engine/redaction-shared.test.ts`): `a redaction
+changes nothing on another page`, for each thing pages can share; command line
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
 signed source`, `pdf apply refuses an area outside the visible page`; assistant
   (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal

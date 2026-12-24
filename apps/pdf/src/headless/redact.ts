@@ -18,6 +18,7 @@ import {
   OFF_PAGE_AREA,
   onVisiblePage,
   redactedText,
+  withOwnResources,
 } from '../engine/pdfium/redact';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
 import { redactExactText } from '../engine/pdfdoc/page-tools-redaction';
@@ -104,7 +105,8 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
       markAreaRedaction(doc, pageIndex(page, doc), rect);
     }
     for (const text of redactedText(doc)) state.redacted.add(text);
-    if (!applyRedactions(doc)) refuse('The areas could not be redacted.');
+    state.doc = await withOwnResources(doc, env.password);
+    if (!applyRedactions(state.doc)) refuse('The areas could not be redacted.');
     await reopenScrubbed(state, env);
     return `redacted ${plural(areas.length, 'area')}`;
   },
@@ -114,7 +116,8 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
     const count = listRedactions(doc).length;
     if (!count) refuse('There are no pending redaction marks.');
     for (const text of redactedText(doc)) state.redacted.add(text);
-    applyRedactions(doc, { rasterizePages: input.rasterizePages === true });
+    state.doc = await withOwnResources(doc, env.password);
+    applyRedactions(state.doc, { rasterizePages: input.rasterizePages === true });
     await reopenScrubbed(state, env);
     return `applied ${plural(count, 'redaction mark')}`;
   },

@@ -16,6 +16,7 @@ interface RedactionMark extends AnnotationInfo {
   overlayText: string;
 }
 
+const FORM = 5;
 const COLOR_INTERIOR = 1;
 const COLOR_OVERLAY = 2;
 
@@ -382,6 +383,22 @@ function removeSensitiveAnnotations(
     if (!m.EPDFPage_RemoveAnnot(page, record.index))
       throw new PdfError('INTERNAL', 'Cannot remove redacted annotation');
   }
+}
+
+/**
+ * `doc` as every `applyRedactions` needs it, opened again if a marked page draws a form:
+ * PDFium would take from other pages what they share with it (own-resources.ts).
+ */
+export async function withOwnResources(doc: PdfDocument, password?: string): Promise<PdfDocument> {
+  const m = doc.m;
+  const pages = [...new Set(listRedactions(doc).map(({ pageIndex }) => pageIndex))].filter((p) =>
+    Array.from({ length: m.FPDFPage_CountObjects(doc.page(p)) }, (_, i) =>
+      m.FPDFPageObj_GetType(m.FPDFPage_GetObject(doc.page(p), i)),
+    ).includes(FORM),
+  );
+  if (!pages.length) return doc;
+  const numbers = pages.map((p) => m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, p));
+  return doc.withOwnResources(numbers, password);
 }
 
 /** Apply every pending redaction. Returns the number of pages touched. */

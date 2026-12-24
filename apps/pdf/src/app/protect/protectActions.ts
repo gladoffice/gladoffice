@@ -11,6 +11,7 @@ import {
   markAreaRedaction,
   markTextRedaction,
   redactedText,
+  withOwnResources,
 } from '@/engine/pdfium/redact';
 import { findTextPlaces, type TextPlace } from '@/engine/pdfium/text-places';
 import {
@@ -138,10 +139,11 @@ export const protectActions = {
       'redactApply',
       async (bytes) => {
         // Work on a private document: a failed sanitisation cannot half-redact the viewer.
-        const doc = await PdfDocument.open(bytes, password);
+        let doc = await PdfDocument.open(bytes, password);
         try {
           for (const area of areas) markAreaRedaction(doc, area.index, area.rect);
           text = redactedText(doc);
+          doc = await withOwnResources(doc, password);
           if (!applyRedactions(doc, { rasterizePages })) return bytes;
           return doc.save();
         } finally {

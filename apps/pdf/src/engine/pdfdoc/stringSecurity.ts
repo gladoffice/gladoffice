@@ -121,15 +121,46 @@ function modernHash(password: string, salt: string, extra: string, revision: num
   return key.slice(0, 32);
 }
 
+const hexString = (bytes: string): Value => ({
+  kind: 'atom',
+  raw: `<${forge.util.bytesToHex(bytes)}>`,
+});
+
 export function stringEncryptor(
   pdf: CanonicalPdf,
   passwords: readonly string[],
 ): (text: string, num: number, gen: number) => Value {
+  const encrypt = encryptor(pdf, passwords);
+  return (text, num, gen) => hexString(encrypt(utf16(text), num, gen));
+}
+
+/** A value of the unprotected PDF, for object `num` of `pdf` to hold: its strings encrypted. */
+export function valueMover(
+  pdf: CanonicalPdf,
+  passwords: readonly string[],
+): (value: Value, num: number) => Value {
+  if (!get(pdf.trailer, 'Encrypt')) return (value) => value;
+  const encrypt = encryptor(pdf, passwords);
+  const move = (value: Value, num: number): Value => {
+    if (value.kind === 'array')
+      return { kind: 'array', items: value.items.map((item) => move(item, num)) };
+    if (value.kind === 'dict')
+      return {
+        kind: 'dict',
+        pairs: value.pairs.map((pair) => ({ key: pair.key, value: move(pair.value, num) })),
+      };
+    return isText(value) ? hexString(encrypt(stringBytes(value), num, pdf.object(num).gen)) : value;
+  };
+  return move;
+}
+
+/** Encrypts the bytes of a string for the object that holds it. */
+function encryptor(
+  pdf: CanonicalPdf,
+  passwords: readonly string[],
+): (bytes: string, num: number, gen: number) => string {
   const reference = get(pdf.trailer, 'Encrypt');
-  const identity = (text: string): Value => ({
-    kind: 'atom',
-    raw: `<${forge.util.bytesToHex(utf16(text))}>`,
-  });
+  const identity = (bytes: string) => bytes;
   if (!reference) return identity;
   const enc = reference.kind === 'ref' ? pdf.object(reference.num).value : reference;
   const atom = (key: string, fallback = '') => {
@@ -217,8 +248,7 @@ export function stringEncryptor(
   }
   if (!key) return fail();
   const fileKey = key;
-  return (text, num, gen) => {
-    const plain = utf16(text);
+  return (plain, num, gen) => {
     const objectKey =
       method === 'AESV3'
         ? fileKey
@@ -226,13 +256,9 @@ export function stringEncryptor(
             0,
             Math.min(fileKey.length + 5, 16),
           );
-    let encrypted: string;
-    if (method === 'V2') encrypted = rc4(objectKey, plain);
-    else {
-      const iv = forge.random.getBytesSync(16);
-      encrypted = iv + aes(objectKey, iv, plain, false, true);
-    }
-    return { kind: 'atom', raw: `<${forge.util.bytesToHex(encrypted)}>` };
+    if (method === 'V2') return rc4(objectKey, plain);
+    const iv = forge.random.getBytesSync(16);
+    return iv + aes(objectKey, iv, plain, false, true);
   };
 }
 

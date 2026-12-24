@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { PdfDocument } from '../pdfium/document';
 import { readF64, withAlloc } from '../pdfium/memory';
-import { applyRedactions, listRedactions, markTextRedaction } from '../pdfium/redact';
+import {
+  applyRedactions,
+  listRedactions,
+  markTextRedaction,
+  withOwnResources,
+} from '../pdfium/redact';
 import { withTextPage } from '../pdfium/text';
 import { readFields } from '../pdfium/forms';
 import type { Rect } from '../pdfium/links';
@@ -68,7 +73,7 @@ export async function redactExactText(
   password?: string,
 ): Promise<Uint8Array> {
   if (!phrase.trim() || phrase.length > 4096) refuse('The redaction text is empty or too long');
-  const doc = await PdfDocument.open(bytes, password);
+  let doc = await PdfDocument.open(bytes, password);
   let output: Uint8Array;
   let kept: VisibleCharacter[];
   try {
@@ -105,6 +110,7 @@ export async function redactExactText(
     if (!quads.length || quads.length !== selected.length)
       refuse('There is no visible text to redact');
     markTextRedaction(doc, pageIndex, quads);
+    doc = await withOwnResources(doc, password);
     if (applyRedactions(doc, { sensitiveTerms: [phrase] }) !== 1)
       refuse('The redaction did not affect exactly its page');
     output = doc.save();
