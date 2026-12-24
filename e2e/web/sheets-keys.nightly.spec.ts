@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sheets keyboard commands that live on the grid (excel-shortcuts.ts, excel-jump-nav.ts,
 // global-shortcuts.ts): each test presses the keys on the canvas and reads the result
-// through the grid's debug API. Chromium only: the Excel key set differs per platform
+// through the grid's debug API. Not in WebKit: the Excel key set differs per platform
 // (Univer reads Cmd as Ctrl on a Mac, sheets-focus.spec.ts).
 import { expect, test } from '@playwright/test'
 import { api, fill, newSheet, select, selection } from './sheets-nightly-helpers'
 
-test.skip(({ browserName }) => browserName !== 'chromium', 'Ctrl key set; Chromium covers it')
+test.skip(({ browserName }) => browserName === 'webkit', 'Univer reads Cmd as Ctrl there')
 
 const rowHidden = (frame: Parameters<typeof api>[0], row: number) =>
   api<boolean>(
