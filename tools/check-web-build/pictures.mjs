@@ -85,7 +85,8 @@ export const IMAGE_EDITOR_BROTLI = 322_560
 // bytes over on CI): Safari's canvas clipboard keys (the lazily fetched clipboard target and the
 // editable-target selector) took the last ~0.1 KiB; the next trim is moving the ~147 English
 // strings only later modules use out of the first-open dictionary (TODO.md)
-export const PICTURE_FIRST_OPEN_BROTLI = 102_912
+// 2026-12-23 (lowered to 102,106 B; measured 101,594 B): the late parts' English left the first open
+export const PICTURE_FIRST_OPEN_BROTLI = 102_106
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
@@ -248,7 +249,7 @@ export function pictureFormatChecks(report) {
  * templates package's image library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte|editor\/(?:menu-rows\.ts|command-search\.ts|FeatherRow\.svelte|ToolOptions\.svelte|PopupMenus\.svelte)|codec\.ts$)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|late\/|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte|editor\/(?:menu-rows\.ts|command-search\.ts|FeatherRow\.svelte|ToolOptions\.svelte|PopupMenus\.svelte)|codec\.ts$)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser

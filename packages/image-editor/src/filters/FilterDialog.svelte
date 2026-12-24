@@ -3,6 +3,7 @@
      (sliders with a number box, choices, check boxes) in the adjustments' frame with Preview,
      Reset, Cancel and OK. -->
 <script lang="ts">
+  import '../late/words'
   import Buttons from '../adjust/Buttons.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'

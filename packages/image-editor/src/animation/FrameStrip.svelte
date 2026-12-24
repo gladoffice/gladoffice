@@ -3,6 +3,7 @@
      transport at its left, a thumbnail a frame in play order with its number, eye (skip) and
      delay, and the actions. Loaded with src/animation/ (Budgets). -->
 <script lang="ts">
+  import '../late/words'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'

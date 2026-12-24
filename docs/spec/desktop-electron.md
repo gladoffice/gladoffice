@@ -388,7 +388,10 @@ connection and no name lookup`.
 - **Fuses** (`@electron/fuses`, set at packaging): `RunAsNode` off,
   `EnableNodeOptionsEnvironmentVariable` off, `EnableNodeCliInspectArguments` off,
   `EnableEmbeddedAsarIntegrityValidation` on, `OnlyLoadAppFromAsar` on,
-  `EnableCookieEncryption` on, `GrantFileProtocolExtraPrivileges` off.
+  `EnableCookieEncryption` on, `GrantFileProtocolExtraPrivileges` off. Setting them breaks the
+  signature Electron's arm64 macOS build comes with, and macOS ends such an app at its start, so
+  the build signs it ad hoc again (`resetAdHocDarwinSignature`); a Developer ID signature
+  replaces that one.
 - **Drag and drop.** Chromium delivers dropped files as `File` objects on every system,
   Wayland included. `pathOf(file)` in the preload calls `webUtils.getPathForFile`; the main
   process grants that path, so a dropped file saves in place like an opened one. The page
@@ -1025,7 +1028,7 @@ com.gladoffice.GladOffice.desktop`, the Linux app id: desktop.md, The Linux app 
 - **A failed start says so.** When the main process cannot start (the addon missing or from
   another build), it shows the reason in a system error box and quits, never leaving a
   process without a window. The box is English: it shows before any page or language exists.
-- **Launch check.** On Linux, `package.mjs` starts the unpacked app with no display
+- **Launch check.** On Linux, `package.mjs` starts the unpacked app with no display or session bus
   (`scripts/launch-check.mjs`: Ozone headless, a temporary `userData`, `LC_ALL=en_US.UTF-8`,
   its own process group) and waits until its page stored the region the addon gave
   (`gladoffice.desktop.systemRegion`): the packaged layout's window, page and addon, which
@@ -1261,7 +1264,7 @@ macOS follows its signing.
 after `bun run --filter @gladoffice/desktop electron:build` and `electron:addon`). It asserts what the design
 relies on and records the rest in `GLADOFFICE_PROBE_OUT`; `GLADOFFICE_PROBE_PHOTO` and
 `GLADOFFICE_PROBE_CLIP` add a local picture and clip (without them it makes a 6 MP picture
-itself and plays the repository's H.264/AAC fixture). On Linux it runs with no display
+itself and plays the repository's H.264/AAC fixture). On Linux it runs with no session bus and no display
 (`--ozone-platform=headless`, ANGLE's SwiftShader) unless `GLADOFFICE_E2E_DISPLAY` names one.
 
 First run: Electron 45.7.0 (Chromium 156.0.8078.129), Linux x64, headless, on a web build

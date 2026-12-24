@@ -4,6 +4,7 @@
 // reading the picture as it was when the stroke began. The healing brush then blends the
 // painted area into its surroundings with the membrane of `src/clone.ts`. The pixel code is
 // in clone-paint.ts.
+import '../../late/words'
 import type { TileEdit } from '../../history'
 import type { Pixels } from '../../pixels'
 import type { ToolContext, ToolHandler } from '../context'
