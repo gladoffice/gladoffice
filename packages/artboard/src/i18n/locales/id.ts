@@ -1577,12 +1577,8 @@ export default {
   'Keeps your content': 'Isi Anda tetap dipertahankan',
   'Use the template’s sample content': 'Gunakan isi contoh dari template',
   'Replaces every slide': 'Mengganti semua slide',
-  'Template applied. Moved to the notes: {count}.':
-    'Template diterapkan. Dipindahkan ke catatan: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Template diterapkan. Gambar atau objek tanpa bingkai, tetap pada ukurannya: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Template diterapkan. Dipindahkan ke catatan: {notes}. Gambar atau objek yang tetap pada ukurannya: {placed}.',
   'Apply to every page': 'Terapkan ke semua halaman',
   'Apply to this page': 'Terapkan ke halaman ini',
   'Template applied. Text with no place in it is on new pages: {count}.':

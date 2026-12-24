@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { fillDeco } from './deco'
 import { createDocument, createImage, createLine, createShape, createText } from './factory'
+import { restId, sampleId } from './sample'
 
 describe('decoration kinds on opening', () => {
   it('an import gets only confident decoration kinds and keeps its own', () => {
@@ -40,6 +41,21 @@ describe('decoration kinds on opening', () => {
     expect(ink.deco).toBeUndefined()
     // a second opening adds nothing
     expect(fillDeco(doc)).toBe(0)
+  })
+
+  it('a page with prints gets nothing', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    const [page] = doc.pages
+    const rule = () => createLine({ x: 100, y: 300, width: 800, height: 4 })
+    const sample = { ...rule(), id: sampleId(rule()) }
+    doc.pages = [
+      { ...page!, elements: [rule()] },
+      { ...page!, id: sampleId(page!), elements: [rule()] },
+      { ...page!, id: restId(page!.id, page!), elements: [rule()] },
+      { ...page!, elements: [rule(), sample] },
+    ]
+    expect(fillDeco(doc)).toBe(1)
+    expect(doc.pages[0]!.elements[0]!.deco).toBe('divider')
   })
 
   it('an imported chart line drawn in segments is a drawing', () => {

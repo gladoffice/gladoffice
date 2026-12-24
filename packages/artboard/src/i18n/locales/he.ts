@@ -1567,11 +1567,8 @@ export default {
   'Keeps your content': 'שומר על התוכן שלך',
   'Use the template’s sample content': 'שימוש בתוכן הדוגמה של התבנית',
   'Replaces every slide': 'מחליף את כל השקופיות',
-  'Template applied. Moved to the notes: {count}.': 'התבנית הוחלה. הועבר להערות: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'התבנית הוחלה. תמונות או אובייקטים ללא מסגרת, נשמר גודלם: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'התבנית הוחלה. הועבר להערות: {notes}. תמונות או אובייקטים שגודלם נשמר: {placed}.',
   'Apply to every page': 'החלה על כל העמודים',
   'Apply to this page': 'החלה על עמוד זה',
   'Template applied. Text with no place in it is on new pages: {count}.':

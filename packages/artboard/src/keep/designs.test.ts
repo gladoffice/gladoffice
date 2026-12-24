@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Keeping content in designs, websites and apps (docs/spec/template-semantics.md,
-// Keeping content): the same filling as in a deck, with text that finds no slot on a
-// new page instead of in the notes nobody sees there.
+// Keeping content): the same filling as in a deck.
 import { describe, expect, it } from 'vitest'
 import { halfEmMeasurer, posterTemplate, siteTemplate, textsOf } from '../agent/test-deck'
 import type { CanvasElement, ImageElement, Page } from '../types'
 import { createImage, createShape, createText } from '../utils/factory'
+import { sampleId } from '../utils/sample'
 import { keepContent } from './apply'
 import { pageContent } from './content'
 
@@ -119,11 +119,11 @@ describe('keeping content in designs, websites and apps', () => {
 
   it('text with no slot in a design goes to a new page', () => {
     const source = handmadePoster()
-    const extra = Array.from({ length: 3 }, (_, i) =>
+    const extra = Array.from({ length: 12 }, (_, i) =>
       createText({
         text: `Extra paragraph ${i + 1} that the poster template has no other slot for at all.`,
         x: 60,
-        y: 1050 + i * 80,
+        y: 100 + i * 80,
         width: 900,
         height: 60,
         fontSize: 30,
@@ -132,22 +132,19 @@ describe('keeping content in designs, websites and apps', () => {
     source.pages[0]!.elements.push(...extra)
     const result = keepContent(source, poster, { measurer: halfEmMeasurer, spill: true })
     expect(result.pages).toHaveLength(2)
-    expect(result.added).toBe(1)
-    expect(result.moved).toBeGreaterThan(0)
+    expect(result).toMatchObject({ added: 1, moved: 0 })
     const [first, more] = result.pages
     expect(first!.notes).toBeUndefined()
-    // the new page: the template's background, one box in its body style, all the text
-    expect(more!.id).not.toBe(first!.id)
+    // the new page: the template's background, each text a box of its own in its body style
+    expect(more!.id.startsWith(`${first!.id}_rest_`)).toBe(true)
     expect(more!.background).toBe('#fdf6e3')
     expect(more!.height).toBeUndefined()
-    const box = textsOf(more!)
-    expect(box).toHaveLength(1)
-    const all = [...textOf(first!), ...box[0]!.text.split('\n')].join('\n')
-    for (const el of extra) expect(all).toContain(el.text)
-    expect(box[0]!.fontFamily).toBe('Source Sans 3')
-    expect(box[0]!.color).toBe('#333333')
-    expect([box[0]!.x, box[0]!.y]).toEqual([65, 65])
-    expect(box[0]!.y + box[0]!.height).toBeLessThanOrEqual(1350)
+    const all = [...textOf(first!), ...textOf(more!)]
+    expect(all.sort()).toEqual(textOf(source.pages[0]!).sort())
+    const [box] = textsOf(more!)
+    expect([box!.fontFamily, box!.color]).toEqual(['Source Sans 3', '#333333'])
+    expect([box!.x, box!.y].map(Math.round)).toEqual([65, 65])
+    expect(box!.y + box!.height).toBeLessThanOrEqual(1350)
   })
 
   const paragraphs = (n: number) =>
@@ -176,23 +173,29 @@ describe('keeping content in designs, websites and apps', () => {
       poster,
       { measurer: halfEmMeasurer, spill: true },
     )
-    const fixed = textsOf(design.pages[1]!)[0]!
+    expect(design.pages).toHaveLength(2)
     expect(design.pages[1]!.height).toBeUndefined()
-    expect(fixed.autofit).toBe('shrink')
-    expect(fixed.fontScale).toBeLessThan(1)
-    expect(design.fit).toContain(fixed.id)
+    const left = textsOf(design.pages[1]!)
+    expect(textsOf(design.pages[0]!).length + left.length).toBe(81)
+    const full = textsOf(poster.pages[0]!).find((t) => t.role === 'body')!.fontSize
+    for (const el of left) {
+      expect(el.fontSize).toBeLessThan(full)
+      expect(el.x + el.width).toBeLessThanOrEqual(1080)
+      expect(el.y + el.height).toBeLessThanOrEqual(1350)
+    }
   })
 
   it('a website page grows to hold the text with no slot', () => {
     const result = keepContent(sitePage(80), site, { measurer: halfEmMeasurer, spill: true })
     expect(result.pages).toHaveLength(2)
     const more = result.pages[1]!
-    const grown = textsOf(more)[0]!
-    expect(grown.autofit).not.toBe('shrink')
+    const last = textsOf(more).at(-1)!
+    expect(last.autofit).not.toBe('shrink')
     expect(more.height).toBeGreaterThan(1600)
-    expect(more.height).toBeGreaterThanOrEqual(grown.y + grown.height)
-    // a little text makes no page of its own: it is reported and kept in the notes
-    const short = keepContent(sitePage(2), site, { measurer: halfEmMeasurer, spill: true })
+    expect(more.height).toBeGreaterThanOrEqual(last.y + last.height)
+    // write_content: a little text makes no page of its own: it is reported and in the notes
+    const written = { measurer: halfEmMeasurer, spill: true, reflow: true }
+    const short = keepContent(sitePage(2), site, written)
     expect(short.pages).toHaveLength(1)
     expect(short.unplaced).toMatchObject([{ to: 'notes' }])
     expect(short.pages[0]!.notes).toContain(short.unplaced[0]!.texts[0])
@@ -205,9 +208,10 @@ describe('keeping content in designs, websites and apps', () => {
       createText({ role: 'blank', text: line, x: 60, y: 1250, width: 900, height: 40 }),
     )
     const source = handmadePoster()
+    const blank = createText({ role: 'blank', text: '____', x: 60, y: 1200, width: 300 })
     source.pages[0]!.elements.push(
       createText({ role: 'title', text: 'Jazz night', x: 60, y: 60, fontSize: 100 }),
-      createText({ role: 'blank', text: '____', x: 60, y: 1200, width: 300, height: 40 }),
+      { ...blank, id: sampleId(blank) },
     )
     source.pages[0]!.elements.splice(0, 1)
     const result = keepContent(source, template, { measurer: halfEmMeasurer, spill: true })
@@ -229,14 +233,19 @@ describe('keeping content in designs, websites and apps', () => {
     expect(content.items.map((i) => (i.kind === 'text' ? [i.role, i.text] : [i.kind]))).toEqual([
       ['title', 'Jazz night'],
       ['label', 'Tickets at the door'],
+      ['label', '02'],
+      ['label', '&'],
     ])
-    // without spill, a deck still sends text with no slot to the notes
+    expect(content.things.map((el) => el.type)).toEqual(['shape'])
+    // with room on the page they stay there, at their place, in the template's style
     const deck = keepContent(
       { width: 1080, height: 1350, pages: [p] },
       { width: 1080, height: 1350, pages: [page([createText({ role: 'title', text: 'T' })])] },
     )
     expect(deck.pages).toHaveLength(1)
-    expect(deck.pages[0]!.notes).toBe('Tickets at the door')
-    expect(deck.added).toBe(0)
+    expect(deck.pages[0]!.notes).toBeUndefined()
+    const door = textsOf(deck.pages[0]!).find((t) => t.text === 'Tickets at the door')!
+    expect([door.x, door.y].map(Math.round)).toEqual([100, 600])
+    expect(textOf(deck.pages[0]!).sort()).toEqual(textOf(p).sort())
   })
 })

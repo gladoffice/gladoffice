@@ -1577,12 +1577,8 @@ export default {
   'Keeps your content': 'Ваше содержимое сохраняется',
   'Use the template’s sample content': 'Использовать образец содержимого шаблона',
   'Replaces every slide': 'Заменяет все слайды',
-  'Template applied. Moved to the notes: {count}.':
-    'Шаблон применён. Перенесено в заметки: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Шаблон применён. Изображения или объекты без рамки, оставленные в прежнем размере: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Шаблон применён. Перенесено в заметки: {notes}. Изображения или объекты, оставленные в прежнем размере: {placed}.',
   'Apply to every page': 'Применить ко всем страницам',
   'Apply to this page': 'Применить к этой странице',
   'Template applied. Text with no place in it is on new pages: {count}.':
