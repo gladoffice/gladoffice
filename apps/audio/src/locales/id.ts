@@ -83,6 +83,8 @@ export default {
   aiEditRejected: 'Pengeditan audio ditolak',
   saving: 'Menyimpan…',
   applyingEffect: 'Menerapkan {effect}…',
+  effectOutdated:
+    'Sementara itu trek telah berubah, sehingga efek {effect} tidak diterapkan. Terapkan lagi.',
   decoding: 'Mendekode…',
   openCancelled: 'Pembukaan {name} dibatalkan.',
   transport: 'Pemutaran',

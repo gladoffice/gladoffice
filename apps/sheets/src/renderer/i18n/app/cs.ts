@@ -547,6 +547,8 @@ export const cs = {
   appPdfExportFailed: 'PDF nelze exportovat.',
   appPrintPreparing: 'Připravuje se tisk…',
   appPrintSent: 'Odesláno na tiskárnu.',
+  appVisualsNotReady:
+    'Některé grafy nebo obrázky nebyly připravené, a proto chybí; zkuste to znovu.',
   appPrintCanceled: 'Tisk zrušen.',
   appPrintFailed: 'Nelze tisknout.',
   appPrintNeedsFullLoad: 'Tisk vyžaduje úplné načtení sešitu – počkejte na dokončení načítání.',

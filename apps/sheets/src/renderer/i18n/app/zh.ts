@@ -491,6 +491,7 @@ export const zh = {
   appPdfExportFailed: '无法导出PDF。',
   appPrintPreparing: '正在准备打印…',
   appPrintSent: '已发送到打印机。',
+  appVisualsNotReady: '部分图表或图片尚未准备好，因此缺失；请重试。',
   appPrintCanceled: '打印已取消。',
   appPrintFailed: '无法打印。',
   appPrintNeedsFullLoad: '打印需要工作簿完整加载——请等待加载完成。',

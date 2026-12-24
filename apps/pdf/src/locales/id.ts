@@ -253,6 +253,9 @@ export default {
   'dialogs.extract.separate': 'Simpan setiap halaman sebagai file terpisah (ZIP)',
   'dialogs.extract.remove': 'Hapus halaman dari dokumen ini setelah diekstrak',
   'dialogs.extract.submit': 'Ekstrak…',
+  'dialogs.extract.notCopied': 'Tidak disalin dari aslinya: {parts}',
+  'dialogs.extract.pageLabels': 'Label halaman',
+  'dialogs.extract.tags': 'Tag',
   'dialogs.replace.title': 'Ganti halaman',
   'dialogs.replace.file': 'File pengganti',
   'dialogs.replace.submit': 'Ganti',
@@ -380,6 +383,7 @@ export default {
     'Menghapus semua objek teks dan vektor di halaman tersebut agar tidak ada yang dapat dipulihkan, dengan konsekuensi teks tidak lagi dapat dicari.',
   'dialogs.applyRedactions.submit': 'Terapkan',
   'dialogs.applyRedactions.done': '{count} penyensoran diterapkan.',
+  'dialogs.applyRedactions.elsewhere': 'Teks yang disensor masih ada di: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'PDF ini telah ditandatangani secara digital. Menghapus metadata akan menulis ulang seluruh file sehingga tanda tangannya tidak lagi valid.',

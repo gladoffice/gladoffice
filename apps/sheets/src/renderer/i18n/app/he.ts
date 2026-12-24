@@ -498,6 +498,7 @@ export const he = {
   appPdfExportFailed: 'לא ניתן לייצא את ה-PDF.',
   appPrintPreparing: 'מתכונן להדפסה…',
   appPrintSent: 'נשלח למדפסת.',
+  appVisualsNotReady: 'חלק מהתרשימים או מהתמונות לא היו מוכנים ולכן הם חסרים; נסה שוב.',
   appPrintCanceled: 'ההדפסה בוטלה.',
   appPrintFailed: 'לא ניתן להדפיס.',
   appPrintNeedsFullLoad: 'ההדפסה דורשת שחוברת העבודה תיטען במלואה — יש להמתין לסיום הטעינה.',

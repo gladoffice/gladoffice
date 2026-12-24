@@ -197,6 +197,7 @@ export default {
   saveFormatTitle: 'Uložit jako',
   saveFormatLabel: 'Uložit jako typ',
   saveFormatNoticeMacros: 'Makra se v tomto formátu neukládají.',
+  saveFormatNoticeSigned: 'Úpravou tohoto souboru přestane platit jeho digitální podpis.',
   saveFormatNoticeLossy:
     'Tento formát zachovává pouze text a základní strukturu. Ostatní formátování, rozložení a některé objekty se ztratí.',
   saveFormatNoticeConverter:
@@ -349,6 +350,8 @@ export default {
   reload: 'Načíst znovu',
   reloadConfirm:
     'Některé soubory mají neuložené změny. Před opětovným načtením svou práci uložte. Přesto načíst znovu?',
+  reloadLosesWork:
+    'U těchto souborů se nepodařilo vytvořit kopii pro obnovení nejnovějších změn: {names}. Opětovným načtením byste o ně přišli. Přesto načíst znovu?',
   offlineCacheFull:
     'Offline mezipaměť není k dispozici nebo je plná. Můžete dál pracovat online; důležité soubory si uložte do zařízení.',
   offlineCacheFailed: 'Offline mezipaměť není k dispozici: {error}',
@@ -430,6 +433,7 @@ export default {
   importAnimations: 'Animace',
   importSlides: 'Přechody a nastavení snímků',
   importObjects: 'Grafy (nyní obrázky) a nepodporované objekty',
+  importComments: 'Komentáře ve vláknech (zůstávají v souboru, nezobrazují se)',
   agentDock: 'Asistent AI',
   agentDockOpen: 'Otevřít asistenta AI',
   agentDockClose: 'Zavřít asistenta AI',
@@ -456,7 +460,7 @@ export default {
   bridgeConnected: 'Externí AI připojena: {name}',
   bridgeDisconnect: 'Odpojit',
   errorPermissionDenied:
-    'Prohlížeč odepřel oprávnění. Dokument zůstává otevřený; povolte přístup nebo použijte Uložit jako.',
+    'Oprávnění k zápisu do souboru bylo odepřeno. Dokument zůstává otevřený; povolte přístup nebo použijte Uložit jako.',
   errorReadDenied: 'Čtení souboru nebylo povoleno. Otevřete ho znovu a povolte přístup.',
   errorStorageFull:
     'Úložiště prohlížeče je plné. Než úložiště vymažete nebo tuto kartu zavřete, stáhněte si dokument.',
@@ -470,6 +474,8 @@ export default {
   errorNotAPackage: '„{name}“ není složka dokumentu GladOffice.',
   errorPermissionsNotKept: 'Oprávnění tohoto souboru nelze zachovat – uložte ho pod jiným názvem.',
   errorFileInUse: 'Soubor používá jiný program – zkuste to znovu.',
+  errorFolderMissing:
+    'Jeho jednotku nebo složku nelze najít. Připojte ji a zkuste to znovu, nebo otevřený dokument uložte jinam pomocí Uložit jako.',
   starFile: 'Označit „{name}“ hvězdičkou',
   unstarFile: 'Odebrat hvězdičku u „{name}“',
   removeRecent: 'Odebrat „{name}“ ze seznamu',
@@ -688,6 +694,11 @@ export default {
   errorOtherKind: '„{name}“ obsahuje jiný typ dokumentu GladOffice. Zvolte jiný název.',
   errorUncheckedTarget:
     '„{name}“ se nepodařilo přečíst a ověřit, zda nejde o projekt z novější verze GladOffice. Uložte projekt pod jiným názvem.',
+  errorChangedOnDisk: 'Soubor „{name}“ od otevření zde změnil na disku jiný program.',
+  changedOnDiskAsk: 'Nahradit ho svou verzí, nebo svou verzi uložit pod jiným názvem?',
+  changedOnDiskReplace: 'Nahradit',
+  changedOnDiskOpen:
+    'Soubor „{name}“ změnil na disku jiný program. Tato karta si ponechá vaše neuložené změny a příkaz Uložit se před nahrazením souboru zeptá.',
   saveFormat_lottie: 'Animace Lottie (.json)',
   saveFormat_dotlottie: 'Animace dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Optimalizované SVG (.svg)',

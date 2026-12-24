@@ -253,6 +253,9 @@ export default {
   'dialogs.extract.separate': '各ページを個別のファイルとして保存（ZIP）',
   'dialogs.extract.remove': '抽出後にこのドキュメントからページを削除',
   'dialogs.extract.submit': '抽出…',
+  'dialogs.extract.notCopied': '元の文書からコピーされなかったもの：{parts}',
+  'dialogs.extract.pageLabels': 'ページラベル',
+  'dialogs.extract.tags': 'タグ',
   'dialogs.replace.title': 'ページを置換',
   'dialogs.replace.file': '置換用ファイル',
   'dialogs.replace.submit': '置換',
@@ -380,6 +383,7 @@ export default {
     'これらのページのテキストとベクター オブジェクトをすべて削除して復元できないようにします。その代わり、テキスト検索はできなくなります。',
   'dialogs.applyRedactions.submit': '適用',
   'dialogs.applyRedactions.done': '{count}件の墨消しを適用しました。',
+  'dialogs.applyRedactions.elsewhere': '墨消ししたテキストは次の場所に残っています：{places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'このPDFには電子署名が付いています。メタデータを削除するとファイル全体が書き換えられるため、署名が無効になります。',

@@ -515,6 +515,7 @@ export const th = {
   appPdfExportFailed: 'ส่งออก PDF ไม่ได้',
   appPrintPreparing: 'กำลังเตรียมพิมพ์…',
   appPrintSent: 'ส่งไปยังเครื่องพิมพ์แล้ว',
+  appVisualsNotReady: 'แผนภูมิหรือรูปภาพบางรายการยังไม่พร้อม จึงขาดหายไป โปรดลองอีกครั้ง',
   appPrintCanceled: 'ยกเลิกการพิมพ์แล้ว',
   appPrintFailed: 'ไม่สามารถพิมพ์ได้',
   appPrintNeedsFullLoad: 'การพิมพ์ต้องโหลดสมุดงานให้เสร็จก่อน โปรดรอให้การโหลดเสร็จสิ้น',

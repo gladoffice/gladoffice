@@ -47,7 +47,7 @@
     {
       "glyph": "layout-grid",
       "title": "Organizza e decora le pagine",
-      "text": "Elimina, estrai, sostituisci, ruota, ritaglia o inverti l’ordine delle pagine. Dividi un PDF in più file, adatta le pagine a un formato carta, stampane più di una per foglio (N-up) o dividi ogni pagina a griglia. Aggiungi intestazioni, piè di pagina, numeri di pagina, numerazione Bates, filigrane o sfondi e, in seguito, selezionali e rimuovili."
+      "text": "Elimina, estrai, sostituisci, ruota, ritaglia o inverti l’ordine delle pagine. Dividi un PDF in più file, adatta le pagine a un formato carta, stampane più di una per foglio (N-up) o dividi ogni pagina a griglia. Aggiungi intestazioni, piè di pagina, numeri di pagina, numerazione Bates, filigrane o sfondi e, in seguito, selezionali e rimuovili. **Annulla** consente di tornare indietro fino a 20 di queste operazioni."
     },
     {
       "glyph": "scan-text",

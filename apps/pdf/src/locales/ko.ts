@@ -252,6 +252,9 @@ export default {
   'dialogs.extract.separate': '각 페이지를 별도의 파일로 저장(ZIP)',
   'dialogs.extract.remove': '추출 후 이 문서에서 해당 페이지 삭제',
   'dialogs.extract.submit': '추출…',
+  'dialogs.extract.notCopied': '원본에서 복사되지 않은 항목: {parts}',
+  'dialogs.extract.pageLabels': '페이지 레이블',
+  'dialogs.extract.tags': '태그',
   'dialogs.replace.title': '페이지 바꾸기',
   'dialogs.replace.file': '대체 파일',
   'dialogs.replace.submit': '바꾸기',
@@ -378,6 +381,8 @@ export default {
     '해당 페이지의 모든 텍스트와 벡터 개체를 제거하여 복구할 수 없게 합니다. 대신 텍스트 검색은 할 수 없게 됩니다.',
   'dialogs.applyRedactions.submit': '적용',
   'dialogs.applyRedactions.done': '{count}개의 가림 처리를 적용했습니다.',
+  'dialogs.applyRedactions.elsewhere':
+    '가림 처리한 텍스트가 아직 다음 위치에 남아 있습니다: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     '이 PDF에는 디지털 서명이 있습니다. 메타데이터를 제거하면 파일 전체를 다시 쓰므로 서명이 무효화됩니다.',

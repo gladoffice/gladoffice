@@ -196,6 +196,7 @@ export default {
   saveFormatTitle: '다른 이름으로 저장',
   saveFormatLabel: '파일 형식',
   saveFormatNoticeMacros: '이 형식에서는 매크로가 저장되지 않습니다.',
+  saveFormatNoticeSigned: '이 파일을 편집하면 디지털 서명이 무효화됩니다.',
   saveFormatNoticeLossy:
     '이 형식은 텍스트와 기본 구조만 유지합니다. 그 밖의 서식, 레이아웃 및 일부 개체는 손실됩니다.',
   saveFormatNoticeConverter:
@@ -344,6 +345,8 @@ export default {
   reload: '새로고침',
   reloadConfirm:
     '저장되지 않은 변경 내용이 있는 파일이 있습니다. 새로고침하기 전에 저장하세요. 그래도 새로고침할까요?',
+  reloadLosesWork:
+    '다음 파일은 최신 변경 내용의 복구 사본을 만들지 못했습니다: {names}. 새로고침하면 변경 내용이 사라집니다. 그래도 새로고침할까요?',
   offlineCacheFull:
     '오프라인 캐시를 사용할 수 없거나 가득 찼습니다. 온라인으로는 계속 작업할 수 있습니다. 중요한 파일은 기기에 저장하세요.',
   offlineCacheFailed: '오프라인 캐시를 사용할 수 없습니다: {error}',
@@ -425,6 +428,7 @@ export default {
   importAnimations: '애니메이션',
   importSlides: '화면 전환 및 슬라이드 설정',
   importObjects: '차트(이제 이미지) 및 지원되지 않는 개체',
+  importComments: '스레드 메모(파일에 그대로 남으며 표시되지 않음)',
   agentDock: 'AI 도우미',
   agentDockOpen: 'AI 도우미 열기',
   agentDockClose: 'AI 도우미 닫기',
@@ -451,7 +455,7 @@ export default {
   bridgeConnected: '외부 AI 연결됨: {name}',
   bridgeDisconnect: '연결 끊기',
   errorPermissionDenied:
-    '브라우저에서 권한을 거부했습니다. 문서는 계속 열려 있습니다. 액세스를 허용하거나 다른 이름으로 저장을 사용하세요.',
+    '파일에 쓸 수 있는 권한이 거부되었습니다. 문서는 계속 열려 있습니다. 액세스를 허용하거나 다른 이름으로 저장을 사용하세요.',
   errorReadDenied: '파일 읽기가 허용되지 않았습니다. 파일을 다시 열고 액세스를 허용하세요.',
   errorStorageFull:
     '브라우저 저장소가 가득 찼습니다. 저장소를 비우거나 이 탭을 닫기 전에 문서를 다운로드하세요.',
@@ -465,6 +469,8 @@ export default {
   errorNotAPackage: '‘{name}’ 폴더는 GladOffice 문서 폴더가 아닙니다.',
   errorPermissionsNotKept: '이 파일의 권한을 유지할 수 없습니다. 다른 이름으로 저장하세요.',
   errorFileInUse: '다른 프로그램에서 파일을 사용 중입니다. 다시 시도하세요.',
+  errorFolderMissing:
+    '파일이 있는 드라이브나 폴더를 찾을 수 없습니다. 연결한 다음 다시 시도하거나, 열려 있는 문서를 다른 이름으로 저장을 사용해 다른 곳에 저장하세요.',
   starFile: '“{name}”에 별표 표시',
   unstarFile: '“{name}”의 별표 해제',
   removeRecent: '목록에서 “{name}” 제거',
@@ -676,6 +682,11 @@ export default {
   errorOtherKind: '“{name}”에 다른 종류의 GladOffice 문서가 들어 있습니다. 다른 이름을 선택하세요.',
   errorUncheckedTarget:
     '“{name}” 파일을 읽을 수 없어 더 최신 버전의 GladOffice에서 만든 프로젝트인지 확인하지 못했습니다. 다른 이름으로 저장하세요.',
+  errorChangedOnDisk: '여기에서 연 이후에 다른 프로그램이 디스크의 “{name}” 파일을 변경했습니다.',
+  changedOnDiskAsk: '내 버전으로 바꿀까요, 아니면 내 버전을 다른 이름으로 저장할까요?',
+  changedOnDiskReplace: '바꾸기',
+  changedOnDiskOpen:
+    '다른 프로그램이 디스크의 “{name}” 파일을 변경했습니다. 이 탭에는 저장하지 않은 변경 내용이 그대로 있으며, 저장할 때 파일을 바꾸기 전에 먼저 묻습니다.',
   saveFormat_lottie: 'Lottie 애니메이션 (.json)',
   saveFormat_dotlottie: 'dotLottie 애니메이션 (.lottie)',
   saveFormat_svg_optimized: '최적화된 SVG (.svg)',

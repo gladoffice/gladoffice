@@ -249,6 +249,9 @@ export default {
   'dialogs.extract.separate': 'حفظ كل صفحة في ملف منفصل (ZIP)',
   'dialogs.extract.remove': 'حذف الصفحات من هذا المستند بعد الاستخراج',
   'dialogs.extract.submit': 'استخراج…',
+  'dialogs.extract.notCopied': 'لم يُنسخ من الملف الأصلي: {parts}',
+  'dialogs.extract.pageLabels': 'تسميات الصفحات',
+  'dialogs.extract.tags': 'الوسوم',
   'dialogs.replace.title': 'استبدال صفحات',
   'dialogs.replace.file': 'ملف الاستبدال',
   'dialogs.replace.submit': 'استبدال',
@@ -375,6 +378,7 @@ export default {
     'يزيل كل كائن نصي ومتجهي في تلك الصفحات حتى لا يمكن استرداد أي شيء، على حساب إمكانية البحث في النص.',
   'dialogs.applyRedactions.submit': 'تطبيق',
   'dialogs.applyRedactions.done': 'تم تطبيق {count} علامة حجب.',
+  'dialogs.applyRedactions.elsewhere': 'لا يزال النص المحجوب موجودًا في: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'ملف PDF هذا موقّع رقميًا. تؤدي إزالة بياناته الوصفية إلى إعادة كتابة الملف بالكامل، فتصبح توقيعاته غير صالحة.',

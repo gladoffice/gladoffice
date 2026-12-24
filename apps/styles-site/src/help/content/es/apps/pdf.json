@@ -47,7 +47,7 @@
     {
       "glyph": "layout-grid",
       "title": "Organizar y decorar páginas",
-      "text": "Elimina, extrae, reemplaza, gira y recorta páginas o invierte su orden. Divide un PDF en varios archivos, ajusta todas las páginas a un tamaño de papel, imprime varias páginas por hoja (N-up) o divide cada página en una cuadrícula. Añade encabezados y pies, números de página, numeración Bates, marcas de agua o fondos; después puedes seleccionarlos y quitarlos."
+      "text": "Elimina, extrae, reemplaza, gira y recorta páginas o invierte su orden. Divide un PDF en varios archivos, ajusta todas las páginas a un tamaño de papel, imprime varias páginas por hoja (N-up) o divide cada página en una cuadrícula. Añade encabezados y pies, números de página, numeración Bates, marcas de agua o fondos; después puedes seleccionarlos y quitarlos. **Deshacer** permite revertir hasta 20 de estos pasos."
     },
     {
       "glyph": "scan-text",

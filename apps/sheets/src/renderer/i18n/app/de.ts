@@ -581,6 +581,8 @@ export const de = {
   appPdfExportFailed: 'PDF kann nicht exportiert werden.',
   appPrintPreparing: 'Druck wird vorbereitet…',
   appPrintSent: 'An den Drucker gesendet.',
+  appVisualsNotReady:
+    'Einige Diagramme oder Bilder waren noch nicht bereit und fehlen; versuchen Sie es erneut.',
   appPrintCanceled: 'Drucken abgebrochen.',
   appPrintFailed: 'Drucken nicht möglich.',
   appPrintNeedsFullLoad:

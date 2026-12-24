@@ -250,6 +250,9 @@ export default {
   'dialogs.extract.separate': 'שמור כל עמוד כקובץ נפרד (ZIP)',
   'dialogs.extract.remove': 'מחק את העמודים ממסמך זה לאחר החילוץ',
   'dialogs.extract.submit': 'חלץ…',
+  'dialogs.extract.notCopied': 'לא הועתקו מהמקור: {parts}',
+  'dialogs.extract.pageLabels': 'תוויות עמודים',
+  'dialogs.extract.tags': 'תגיות',
   'dialogs.replace.title': 'החלפת עמודים',
   'dialogs.replace.file': 'קובץ חלופי',
   'dialogs.replace.submit': 'החלף',
@@ -374,6 +377,7 @@ export default {
     'מסיר כל אובייקט טקסט ווקטור בעמודים אלה כך שלא ניתן לשחזר דבר, במחיר אובדן האפשרות לחפש בטקסט.',
   'dialogs.applyRedactions.submit': 'החל',
   'dialogs.applyRedactions.done': '{count} השחרות הוחלו.',
+  'dialogs.applyRedactions.elsewhere': 'הטקסט שהושחר עדיין מופיע ב: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'קובץ PDF זה חתום בחתימה דיגיטלית. הסרת המטא-נתונים תגרום לכתיבה מחדש של הקובץ כולו, ולכן החתימות לא יהיו תקפות עוד.',

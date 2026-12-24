@@ -44,7 +44,7 @@
       "text": "Le note del relatore sono testo semplice, senza grassetto, elenchi o altra formattazione."
     },
     {
-      "text": "Le diapositive nascoste sono incluse. Animazioni e video appaiono come immagini statiche."
+      "text": "Le diapositive nascoste vengono escluse, a meno che non attivi «Includi diapositive nascoste». Animazioni e video appaiono come immagini statiche."
     },
     {
       "text": "Viene esportata tutta la presentazione: non puoi scegliere un intervallo né più diapositive per riga."

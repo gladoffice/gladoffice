@@ -44,7 +44,7 @@
       "text": "Las notas vienen como texto sencillo, sin negrita, listas ni otro formato."
     },
     {
-      "text": "Se incluyen las diapositivas ocultas. Animaciones y vídeo aparecen como imagen fija."
+      "text": "Las diapositivas ocultas se omiten, salvo que actives «Incluir diapositivas ocultas». Animaciones y vídeo aparecen como imagen fija."
     },
     {
       "text": "Se exporta toda la presentación: no puedes elegir un intervalo ni varias diapositivas por fila."

@@ -197,6 +197,7 @@ export default {
   saveFormatTitle: 'Salva con nome',
   saveFormatLabel: 'Tipo di file',
   saveFormatNoticeMacros: 'Le macro non vengono salvate in questo formato.',
+  saveFormatNoticeSigned: 'Modificando questo file, la sua firma digitale non sarà più valida.',
   saveFormatNoticeLossy:
     'Questo formato conserva solo il testo e la struttura di base. Le altre formattazioni, il layout e alcuni oggetti vanno persi.',
   saveFormatNoticeConverter:
@@ -347,6 +348,8 @@ export default {
   reload: 'Ricarica',
   reloadConfirm:
     'Alcuni file hanno modifiche non salvate. Salva il lavoro prima di ricaricare. Ricaricare comunque?',
+  reloadLosesWork:
+    'Non è stato possibile creare una copia di ripristino delle ultime modifiche di: {names}. Ricaricando andrebbero perse. Ricaricare comunque?',
   offlineCacheFull:
     'La cache offline non è disponibile o è piena. Puoi continuare a lavorare online; salva i file importanti sul dispositivo.',
   offlineCacheFailed: 'La cache offline non è disponibile: {error}',
@@ -430,6 +433,7 @@ export default {
   importAnimations: 'Animazioni',
   importSlides: 'Transizioni e impostazioni delle diapositive',
   importObjects: 'Grafici (ora immagini) e oggetti non supportati',
+  importComments: 'Commenti in thread (conservati nel file, non mostrati)',
   agentDock: 'Assistente AI',
   agentDockOpen: 'Apri l’assistente AI',
   agentDockClose: 'Chiudi l’assistente AI',
@@ -456,7 +460,7 @@ export default {
   bridgeConnected: 'AI esterna connessa: {name}',
   bridgeDisconnect: 'Disconnetti',
   errorPermissionDenied:
-    'Il browser ha negato l’autorizzazione. Il documento è ancora aperto: consenti l’accesso o usa Salva con nome.',
+    'L’autorizzazione a scrivere nel file è stata negata. Il documento è ancora aperto: consenti l’accesso o usa Salva con nome.',
   errorReadDenied:
     'La lettura del file non è stata consentita. Aprilo di nuovo e consenti l’accesso.',
   errorStorageFull:
@@ -472,6 +476,8 @@ export default {
   errorPermissionsNotKept:
     'Impossibile mantenere i permessi di questo file. Salvalo con un altro nome.',
   errorFileInUse: 'Il file è in uso da un altro programma. Riprova.',
+  errorFolderMissing:
+    'Impossibile trovare l’unità o la cartella del file. Collegala e riprova, oppure salva altrove un documento aperto con Salva con nome.',
   starFile: 'Contrassegna «{name}» con una stella',
   unstarFile: 'Rimuovi la stella da «{name}»',
   removeRecent: 'Rimuovi «{name}» dall’elenco',
@@ -699,6 +705,12 @@ export default {
     '«{name}» contiene un documento GladOffice di un altro tipo. Scegli un altro nome.',
   errorUncheckedTarget:
     'Non è stato possibile leggere «{name}» per verificare se il progetto è di una versione più recente di GladOffice. Salvalo con un altro nome.',
+  errorChangedOnDisk:
+    '«{name}» è stato modificato sul disco da un altro programma dopo l’apertura qui.',
+  changedOnDiskAsk: 'Sostituirlo con la tua versione o salvare la tua versione con un altro nome?',
+  changedOnDiskReplace: 'Sostituisci',
+  changedOnDiskOpen:
+    '«{name}» è stato modificato sul disco da un altro programma. Questa scheda conserva le modifiche non salvate e Salva chiede conferma prima di sostituire il file.',
   saveFormat_lottie: 'Animazione Lottie (.json)',
   saveFormat_dotlottie: 'Animazione dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG ottimizzato (.svg)',

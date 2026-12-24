@@ -253,6 +253,9 @@ export default {
   'dialogs.extract.separate': 'प्रत्येक पृष्ठ को अलग फ़ाइल के रूप में सहेजें (ZIP)',
   'dialogs.extract.remove': 'निकालने के बाद इन पृष्ठों को इस दस्तावेज़ से हटाएँ',
   'dialogs.extract.submit': 'निकालें…',
+  'dialogs.extract.notCopied': 'मूल फ़ाइल से कॉपी नहीं हुआ: {parts}',
+  'dialogs.extract.pageLabels': 'पृष्ठ लेबल',
+  'dialogs.extract.tags': 'टैग',
   'dialogs.replace.title': 'पृष्ठ बदलें',
   'dialogs.replace.file': 'प्रतिस्थापन फ़ाइल',
   'dialogs.replace.submit': 'बदलें',
@@ -379,6 +382,7 @@ export default {
     'उन पृष्ठों के सभी टेक्स्ट और वेक्टर ऑब्जेक्ट हटा देता है ताकि कुछ भी पुनर्प्राप्त न हो सके, पर खोजने योग्य टेक्स्ट नहीं रहेगा.',
   'dialogs.applyRedactions.submit': 'लागू करें',
   'dialogs.applyRedactions.done': '{count} रिडैक्शन लागू किए गए.',
+  'dialogs.applyRedactions.elsewhere': 'रिडैक्ट किया गया टेक्स्ट अब भी यहाँ मौजूद है: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'इस PDF पर डिजिटल हस्ताक्षर हैं। मेटाडेटा हटाने पर पूरी फ़ाइल दोबारा लिखी जाएगी, इसलिए इसके हस्ताक्षर मान्य नहीं रहेंगे।',

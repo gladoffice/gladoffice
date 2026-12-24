@@ -575,6 +575,7 @@ export const es = {
   appPdfExportFailed: 'No se puede exportar el PDF.',
   appPrintPreparing: 'Preparando la impresión…',
   appPrintSent: 'Enviado a la impresora.',
+  appVisualsNotReady: 'Algunos gráficos o imágenes no estaban listos y faltan; inténtalo de nuevo.',
   appPrintCanceled: 'Impresión cancelada.',
   appPrintFailed: 'No se puede imprimir.',
   appPrintNeedsFullLoad:

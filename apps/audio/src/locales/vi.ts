@@ -83,6 +83,8 @@ export default {
   aiEditRejected: 'Chỉnh sửa âm thanh bị từ chối',
   saving: 'Đang lưu…',
   applyingEffect: 'Đang áp dụng {effect}…',
+  effectOutdated:
+    'Rãnh đã thay đổi trong lúc đó nên hiệu ứng {effect} không được áp dụng. Hãy áp dụng lại.',
   decoding: 'Đang giải mã…',
   openCancelled: 'Đã hủy mở {name}.',
   transport: 'Phát lại',

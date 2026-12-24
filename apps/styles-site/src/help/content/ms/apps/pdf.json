@@ -47,7 +47,7 @@
     {
       "glyph": "layout-grid",
       "title": "Menyusun dan menghias halaman",
-      "text": "Padam, ekstrak, ganti, putar atau pangkas halaman, atau songsangkan susunannya. Bahagikan PDF kepada beberapa fail, skalakan setiap halaman kepada saiz kertas, cetak beberapa halaman bagi setiap helaian (N-up) atau potong setiap halaman mengikut grid. Tambah pengepala dan pengaki, nombor halaman, penomboran Bates, tera air atau latar belakang. Anda boleh memilih dan mengalih keluar unsur ini kemudian."
+      "text": "Padam, ekstrak, ganti, putar atau pangkas halaman, atau songsangkan susunannya. Bahagikan PDF kepada beberapa fail, skalakan setiap halaman kepada saiz kertas, cetak beberapa halaman bagi setiap helaian (N-up) atau potong setiap halaman mengikut grid. Tambah pengepala dan pengaki, nombor halaman, penomboran Bates, tera air atau latar belakang. Anda boleh memilih dan mengalih keluar unsur ini kemudian. **Buat Asal** boleh membatalkan sehingga 20 langkah ini."
     },
     {
       "glyph": "scan-text",

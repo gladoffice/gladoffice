@@ -196,6 +196,7 @@ export default {
   saveFormatTitle: 'حفظ باسم',
   saveFormatLabel: 'حفظ بنوع',
   saveFormatNoticeMacros: 'لا تُحفظ وحدات الماكرو بهذا التنسيق.',
+  saveFormatNoticeSigned: 'يؤدي تعديل هذا الملف إلى إبطال توقيعه الرقمي.',
   saveFormatNoticeLossy:
     'يحتفظ هذا التنسيق بالنص والبنية الأساسية فقط. يُفقد التنسيق الآخر والتخطيط وبعض العناصر.',
   saveFormatNoticeConverter: 'يكتب محوّل المستندات هذا التنسيق. قد يتغيّر بعض التنسيق.',
@@ -340,6 +341,8 @@ export default {
   reload: 'إعادة التحميل',
   reloadConfirm:
     'بعض الملفات تحتوي على تغييرات غير محفوظة. احفظ عملك قبل إعادة التحميل. هل تريد إعادة التحميل على أي حال؟',
+  reloadLosesWork:
+    'تعذّر إنشاء نسخة استرداد من أحدث التغييرات في: {names}. ستؤدي إعادة التحميل إلى فقدانها. هل تريد إعادة التحميل على أي حال؟',
   offlineCacheFull:
     'التخزين المؤقت دون اتصال غير متاح أو ممتلئ. يمكنك مواصلة العمل عبر الإنترنت؛ احفظ الملفات المهمة على جهازك.',
   offlineCacheFailed: 'التخزين المؤقت دون اتصال غير متاح: {error}',
@@ -421,6 +424,7 @@ export default {
   importAnimations: 'الرسوم المتحركة',
   importSlides: 'الانتقالات وإعدادات الشرائح',
   importObjects: 'المخططات (أصبحت الآن صورًا) والكائنات غير المدعومة',
+  importComments: 'سلاسل التعليقات (تبقى في الملف ولا تُعرض)',
   agentDock: 'مساعد الذكاء الاصطناعي',
   agentDockOpen: 'فتح مساعد الذكاء الاصطناعي',
   agentDockClose: 'إغلاق مساعد الذكاء الاصطناعي',
@@ -447,7 +451,7 @@ export default {
   bridgeConnected: 'متصل بذكاء اصطناعي خارجي: {name}',
   bridgeDisconnect: 'قطع الاتصال',
   errorPermissionDenied:
-    'رفض المتصفح الإذن. لا يزال مستندك مفتوحًا؛ اسمح بالوصول أو استخدم «حفظ باسم».',
+    'رُفض الإذن بالكتابة في الملف. لا يزال مستندك مفتوحًا؛ اسمح بالوصول أو استخدم «حفظ باسم».',
   errorReadDenied: 'لم يُسمح بقراءة الملف. افتحه مرة أخرى واسمح بالوصول.',
   errorStorageFull:
     'مساحة تخزين المتصفح ممتلئة. نزّل مستندك قبل مسح التخزين أو إغلاق علامة التبويب هذه.',
@@ -460,6 +464,8 @@ export default {
   errorNotAPackage: '«{name}» ليس مجلد مستند GladOffice.',
   errorPermissionsNotKept: 'لا يمكن الاحتفاظ بأذونات هذا الملف. احفظه باسم آخر.',
   errorFileInUse: 'الملف قيد الاستخدام في برنامج آخر. حاول مجددًا.',
+  errorFolderMissing:
+    'تعذّر العثور على محرك الأقراص أو المجلد الذي يوجد فيه. وصّله وحاول مجددًا، أو احفظ المستند المفتوح في مكان آخر باستخدام «حفظ باسم».',
   starFile: 'تمييز «{name}» بنجمة',
   unstarFile: 'إزالة النجمة من «{name}»',
   removeRecent: 'إزالة «{name}» من القائمة',
@@ -671,6 +677,11 @@ export default {
   errorOtherKind: 'يحتوي «{name}» على مستند GladOffice من نوع آخر. اختر اسمًا آخر.',
   errorUncheckedTarget:
     'تعذّرت قراءة «{name}» للتحقق من أنه ليس مشروعًا من إصدار أحدث من GladOffice. احفظه باسم آخر.',
+  errorChangedOnDisk: 'غيّر برنامج آخر «{name}» على القرص منذ فتحه هنا.',
+  changedOnDiskAsk: 'هل تريد استبداله بنسختك، أم حفظ نسختك باسم آخر؟',
+  changedOnDiskReplace: 'استبدال',
+  changedOnDiskOpen:
+    'غيّر برنامج آخر «{name}» على القرص. تحتفظ علامة التبويب هذه بتغييراتك غير المحفوظة، وسيسألك «حفظ» قبل أن يستبدل الملف.',
   saveFormat_lottie: 'رسوم Lottie المتحركة (.json)',
   saveFormat_dotlottie: 'رسوم dotLottie المتحركة (.lottie)',
   saveFormat_svg_optimized: 'SVG محسّن (.svg)',

@@ -567,6 +567,8 @@ export const ja = {
   appPdfExportFailed: 'PDFをエクスポートできません。',
   appPrintPreparing: '印刷を準備しています…',
   appPrintSent: 'プリンターに送信しました。',
+  appVisualsNotReady:
+    '一部のグラフや画像は準備ができていなかったため、含まれていません。もう一度お試しください。',
   appPrintCanceled: '印刷をキャンセルしました。',
   appPrintFailed: '印刷できません。',
   appPrintNeedsFullLoad: '印刷にはブック全体の読み込みが必要です。読み込み完了までお待ちください。',

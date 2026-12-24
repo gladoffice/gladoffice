@@ -83,6 +83,8 @@ export default {
   aiEditRejected: 'Изменение звука отклонено',
   saving: 'Сохранение…',
   applyingEffect: 'Применение эффекта {effect}…',
+  effectOutdated:
+    'За это время дорожка изменилась, поэтому эффект {effect} не применён. Примените его ещё раз.',
   decoding: 'Декодирование…',
   openCancelled: 'Открытие файла {name} отменено.',
   transport: 'Воспроизведение',

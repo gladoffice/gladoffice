@@ -252,6 +252,9 @@ export default {
   'dialogs.extract.separate': 'Сохранить каждую страницу в отдельный файл (ZIP)',
   'dialogs.extract.remove': 'Удалить страницы из этого документа после извлечения',
   'dialogs.extract.submit': 'Извлечь…',
+  'dialogs.extract.notCopied': 'Не скопировано из оригинала: {parts}',
+  'dialogs.extract.pageLabels': 'Метки страниц',
+  'dialogs.extract.tags': 'Теги',
   'dialogs.replace.title': 'Замена страниц',
   'dialogs.replace.file': 'Файл-замена',
   'dialogs.replace.submit': 'Заменить',
@@ -378,6 +381,7 @@ export default {
     'Удаляет все текстовые и векторные объекты на этих страницах, чтобы ничего нельзя было восстановить, ценой потери возможности поиска по тексту.',
   'dialogs.applyRedactions.submit': 'Применить',
   'dialogs.applyRedactions.done': 'Применено пометок для скрытия: {count}.',
+  'dialogs.applyRedactions.elsewhere': 'Скрытый текст всё ещё есть здесь: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'В этом PDF есть цифровая подпись. При удалении метаданных весь файл будет перезаписан, и его подписи станут недействительными.',

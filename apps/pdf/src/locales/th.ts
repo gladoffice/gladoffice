@@ -251,6 +251,9 @@ export default {
   'dialogs.extract.separate': 'บันทึกแต่ละหน้าเป็นไฟล์แยกกัน (ZIP)',
   'dialogs.extract.remove': 'ลบหน้าออกจากเอกสารนี้หลังจากแยก',
   'dialogs.extract.submit': 'แยก…',
+  'dialogs.extract.notCopied': 'ไม่ได้คัดลอกจากต้นฉบับ: {parts}',
+  'dialogs.extract.pageLabels': 'ป้ายกำกับหน้า',
+  'dialogs.extract.tags': 'แท็ก',
   'dialogs.replace.title': 'แทนที่หน้า',
   'dialogs.replace.file': 'ไฟล์สำหรับแทนที่',
   'dialogs.replace.submit': 'แทนที่',
@@ -377,6 +380,7 @@ export default {
     'ลบข้อความและออบเจ็กต์เวกเตอร์ทั้งหมดในหน้าเหล่านั้นเพื่อไม่ให้กู้คืนได้ โดยแลกกับการค้นหาข้อความ',
   'dialogs.applyRedactions.submit': 'ใช้',
   'dialogs.applyRedactions.done': 'ใช้การปกปิดข้อมูลแล้ว {count} รายการ',
+  'dialogs.applyRedactions.elsewhere': 'ข้อความที่ปกปิดยังคงอยู่ใน: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'PDF นี้มีลายเซ็นดิจิทัล การลบเมตาดาตาจะเขียนไฟล์ใหม่ทั้งไฟล์ ทำให้ลายเซ็นทั้งหมดใช้ไม่ได้อีกต่อไป',

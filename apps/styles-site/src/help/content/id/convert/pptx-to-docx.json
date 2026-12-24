@@ -44,7 +44,7 @@
       "text": "Catatan pembicara berupa teks biasa, tanpa huruf tebal, daftar, atau pemformatan lain."
     },
     {
-      "text": "Slide tersembunyi disertakan. Animasi dan video tampil sebagai gambar diam."
+      "text": "Slide tersembunyi tidak disertakan kecuali Anda mengaktifkan “Sertakan slide tersembunyi”. Animasi dan video tampil sebagai gambar diam."
     },
     {
       "text": "Seluruh presentasi diekspor: Anda tidak bisa memilih rentang slide, atau beberapa slide per baris."

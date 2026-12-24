@@ -197,6 +197,7 @@ export default {
   saveFormatTitle: 'Simpan Sebagai',
   saveFormatLabel: 'Simpan sebagai jenis',
   saveFormatNoticeMacros: 'Makro tidak disimpan dalam format ini.',
+  saveFormatNoticeSigned: 'Menyunting fail ini akan membatalkan tandatangan digitalnya.',
   saveFormatNoticeLossy:
     'Format ini hanya mengekalkan teks dan struktur asas. Pemformatan lain, susun atur dan sesetengah objek akan hilang.',
   saveFormatNoticeConverter:
@@ -347,6 +348,8 @@ export default {
   reload: 'Muat semula',
   reloadConfirm:
     'Sesetengah fail mempunyai perubahan yang belum disimpan. Simpan kerja anda sebelum memuat semula. Muat semula juga?',
+  reloadLosesWork:
+    'Salinan pemulihan bagi perubahan terkini tidak dapat dibuat untuk: {names}. Memuat semula akan menyebabkan perubahan itu hilang. Muat semula juga?',
   offlineCacheFull:
     'Cache luar talian tidak tersedia atau penuh. Anda boleh terus bekerja dalam talian; simpan fail penting ke peranti anda.',
   offlineCacheFailed: 'Cache luar talian tidak tersedia: {error}',
@@ -430,6 +433,7 @@ export default {
   importAnimations: 'Animasi',
   importSlides: 'Peralihan dan tetapan slaid',
   importObjects: 'Carta (kini imej) dan objek yang tidak disokong',
+  importComments: 'Komen berbenang (disimpan dalam fail, tidak dipaparkan)',
   agentDock: 'Pembantu AI',
   agentDockOpen: 'Buka pembantu AI',
   agentDockClose: 'Tutup pembantu AI',
@@ -456,7 +460,7 @@ export default {
   bridgeConnected: 'AI luaran bersambung: {name}',
   bridgeDisconnect: 'Putuskan sambungan',
   errorPermissionDenied:
-    'Pelayar menolak kebenaran. Dokumen anda masih terbuka; benarkan akses atau gunakan Simpan Sebagai.',
+    'Kebenaran untuk menulis fail itu ditolak. Dokumen anda masih terbuka; benarkan akses atau gunakan Simpan Sebagai.',
   errorReadDenied: 'Pembacaan fail tidak dibenarkan. Buka semula fail itu dan benarkan akses.',
   errorStorageFull:
     'Storan pelayar penuh. Muat turun dokumen anda sebelum mengosongkan storan atau menutup tab ini.',
@@ -470,6 +474,8 @@ export default {
   errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
   errorPermissionsNotKept: 'Keizinan fail ini tidak dapat dikekalkan. Simpan dengan nama lain.',
   errorFileInUse: 'Fail sedang digunakan oleh program lain. Cuba lagi.',
+  errorFolderMissing:
+    'Pemacu atau foldernya tidak dapat ditemui. Sambungkannya dan cuba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
   starFile: 'Tandakan “{name}” dengan bintang',
   unstarFile: 'Alih keluar bintang daripada “{name}”',
   removeRecent: 'Alih keluar “{name}” daripada senarai',
@@ -689,6 +695,11 @@ export default {
   errorOtherKind: '{name} mengandungi dokumen GladOffice daripada jenis lain. Pilih nama lain.',
   errorUncheckedTarget:
     '{name} tidak dapat dibaca untuk memastikan projek itu bukan daripada versi GladOffice yang lebih baharu. Simpan dengan nama lain.',
+  errorChangedOnDisk: '“{name}” telah diubah pada cakera oleh program lain sejak dibuka di sini.',
+  changedOnDiskAsk: 'Gantikannya dengan versi anda, atau simpan versi anda dengan nama lain?',
+  changedOnDiskReplace: 'Ganti',
+  changedOnDiskOpen:
+    '“{name}” telah diubah pada cakera oleh program lain. Tab ini mengekalkan perubahan anda yang belum disimpan, dan Simpan akan bertanya sebelum menggantikan fail itu.',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG dioptimumkan (.svg)',

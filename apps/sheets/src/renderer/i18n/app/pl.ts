@@ -564,6 +564,8 @@ export const pl = {
   appPdfExportFailed: 'Nie można wyeksportować pliku PDF.',
   appPrintPreparing: 'Przygotowywanie wydruku…',
   appPrintSent: 'Wysłano do drukarki.',
+  appVisualsNotReady:
+    'Niektóre wykresy lub obrazy nie były gotowe i ich brakuje; spróbuj ponownie.',
   appPrintCanceled: 'Drukowanie anulowane.',
   appPrintFailed: 'Nie można wydrukować.',
   appPrintNeedsFullLoad:

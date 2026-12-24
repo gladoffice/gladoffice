@@ -197,6 +197,7 @@ export default {
   saveFormatTitle: 'Lưu dưới dạng',
   saveFormatLabel: 'Loại tệp',
   saveFormatNoticeMacros: 'Định dạng này không lưu macro.',
+  saveFormatNoticeSigned: 'Việc chỉnh sửa tệp này sẽ làm chữ ký số của tệp mất hiệu lực.',
   saveFormatNoticeLossy:
     'Định dạng này chỉ giữ lại văn bản và cấu trúc cơ bản. Các định dạng khác, bố cục và một số đối tượng sẽ bị mất.',
   saveFormatNoticeConverter:
@@ -345,6 +346,8 @@ export default {
   reload: 'Tải lại',
   reloadConfirm:
     'Một số tệp có thay đổi chưa lưu. Hãy lưu công việc trước khi tải lại. Vẫn tải lại?',
+  reloadLosesWork:
+    'Không thể tạo bản sao khôi phục cho các thay đổi mới nhất trong: {names}. Tải lại sẽ làm mất các thay đổi đó. Vẫn tải lại?',
   offlineCacheFull:
     'Bộ nhớ đệm ngoại tuyến không khả dụng hoặc đã đầy. Bạn vẫn có thể làm việc trực tuyến; hãy lưu các tệp quan trọng vào thiết bị.',
   offlineCacheFailed: 'Bộ nhớ đệm ngoại tuyến không khả dụng: {error}',
@@ -427,6 +430,7 @@ export default {
   importAnimations: 'Hoạt ảnh',
   importSlides: 'Chuyển tiếp và cài đặt trang chiếu',
   importObjects: 'Biểu đồ (nay là hình ảnh) và các đối tượng không được hỗ trợ',
+  importComments: 'Chuỗi nhận xét (được giữ trong tệp, không hiển thị)',
   agentDock: 'Trợ lý AI',
   agentDockOpen: 'Mở trợ lý AI',
   agentDockClose: 'Đóng trợ lý AI',
@@ -453,7 +457,7 @@ export default {
   bridgeConnected: 'AI bên ngoài đã kết nối: {name}',
   bridgeDisconnect: 'Ngắt kết nối',
   errorPermissionDenied:
-    'Trình duyệt đã từ chối cấp quyền. Tài liệu của bạn vẫn đang mở; hãy cho phép truy cập hoặc dùng Lưu dưới dạng.',
+    'Quyền ghi tệp đã bị từ chối. Tài liệu của bạn vẫn đang mở; hãy cho phép truy cập hoặc dùng Lưu dưới dạng.',
   errorReadDenied: 'Việc đọc tệp không được cho phép. Hãy mở lại tệp và cho phép truy cập.',
   errorStorageFull:
     'Bộ nhớ của trình duyệt đã đầy. Hãy tải tài liệu xuống trước khi xóa bộ nhớ hoặc đóng thẻ này.',
@@ -467,6 +471,8 @@ export default {
   errorNotAPackage: '“{name}” không phải là thư mục tài liệu GladOffice.',
   errorPermissionsNotKept: 'Không thể giữ nguyên quyền của tệp này. Hãy lưu dưới tên khác.',
   errorFileInUse: 'Tệp đang được chương trình khác sử dụng. Hãy thử lại.',
+  errorFolderMissing:
+    'Không tìm thấy ổ đĩa hoặc thư mục chứa tệp. Hãy kết nối rồi thử lại, hoặc lưu tài liệu đang mở ở nơi khác bằng Lưu dưới dạng.',
   starFile: 'Gắn dấu sao cho “{name}”',
   unstarFile: 'Bỏ dấu sao khỏi “{name}”',
   removeRecent: 'Xóa “{name}” khỏi danh sách',
@@ -682,6 +688,12 @@ export default {
   errorOtherKind: '{name} chứa một loại tài liệu GladOffice khác. Hãy chọn tên khác.',
   errorUncheckedTarget:
     'Không đọc được {name} để kiểm tra xem dự án có được tạo bằng phiên bản GladOffice mới hơn hay không. Hãy lưu với tên khác.',
+  errorChangedOnDisk:
+    'Một chương trình khác đã thay đổi “{name}” trên ổ đĩa kể từ khi tệp được mở tại đây.',
+  changedOnDiskAsk: 'Thay thế bằng phiên bản của bạn, hay lưu phiên bản của bạn với tên khác?',
+  changedOnDiskReplace: 'Thay thế',
+  changedOnDiskOpen:
+    'Một chương trình khác đã thay đổi “{name}” trên ổ đĩa. Thẻ này vẫn giữ các thay đổi chưa lưu của bạn và lệnh Lưu sẽ hỏi trước khi thay thế tệp.',
   saveFormat_lottie: 'Hoạt ảnh Lottie (.json)',
   saveFormat_dotlottie: 'Hoạt ảnh dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG tối ưu hóa (.svg)',
