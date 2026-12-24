@@ -86,7 +86,7 @@ async function openLink(
       const src = bytesToDataUrl(saved.bytes, saved.mimeType || mimeType)
       if (elementById(id)?.type !== 'image') return 'gone'
       // the replacement Apply makes (updateElements' hand edit), on the page that holds it
-      editor.mapDocument((doc) => {
+      editor.mapApart((doc) => {
         for (const page of doc.pages) {
           const target = findElement(page, id)
           if (target?.type === 'image')

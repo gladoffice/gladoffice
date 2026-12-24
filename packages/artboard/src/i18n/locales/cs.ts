@@ -1525,6 +1525,8 @@ export default {
   'The AI reply had no HTML file.': 'Odpověď AI neobsahovala soubor HTML.',
   Gray: 'Šedá',
   'Dark red': 'Tmavě červená',
+  'The image could not be edited. Check your connection and try again.':
+    'Obrázek se nepodařilo upravit. Zkontrolujte připojení a zkuste to znovu.',
   'Could not draw the equation': 'Rovnici se nepodařilo vykreslit',
   Hue: 'Odstín',
   'Saturation {s}%, brightness {v}%': 'Sytost {s} %, jas {v} %',
@@ -1573,12 +1575,8 @@ export default {
   'Keeps your content': 'Zachová váš obsah',
   'Use the template’s sample content': 'Použít ukázkový obsah šablony',
   'Replaces every slide': 'Nahradí všechny snímky',
-  'Template applied. Moved to the notes: {count}.':
-    'Šablona použita. Přesunuto do poznámek: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Šablona použita. Obrázky nebo objekty bez rámečku, ponechané ve své velikosti: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Šablona použita. Přesunuto do poznámek: {notes}. Obrázky nebo objekty ponechané ve své velikosti: {placed}.',
   'Apply to every page': 'Použít na všechny stránky',
   'Apply to this page': 'Použít na tuto stránku',
   'Template applied. Text with no place in it is on new pages: {count}.':

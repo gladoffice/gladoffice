@@ -68,11 +68,13 @@ export function styleFromPsd(effects: LayerEffectsInfo | undefined): LayerStyle 
   return Object.keys(style).length ? style : undefined
 }
 
+type Effect = { enabled?: boolean; angle?: number; color?: Color; fillType?: string }
+const DRAWN = ['dropShadow', 'stroke', 'outerGlow', 'solidFill'] as const
+
 /** whether a layer has a shown effect our style leaves out: one we do not draw, a second one of a kind */
-export function effectsLost(effects: LayerEffectsInfo | undefined, pixelLayer: boolean): boolean {
-  if (!effects) return false
-  const ours =
-    effects.disabled || !pixelLayer ? [] : ['dropShadow', 'stroke', 'outerGlow', 'solidFill']
+export function effectsUndrawn(effects: LayerEffectsInfo, pixelLayer: boolean): boolean {
+  if (effects.disabled) return false
+  const ours: readonly string[] = pixelLayer ? DRAWN : []
   return (
     !!effects.stroke?.some((s) => on(s) && s.fillType && s.fillType !== 'color') ||
     Object.entries(effects).some(([kind, value]) => {
@@ -82,8 +84,55 @@ export function effectsLost(effects: LayerEffectsInfo | undefined, pixelLayer: b
   )
 }
 
+/** whether a shown effect paints with a pattern, which ag-psd does not hand on */
+export const effectsPatterned = (effects: LayerEffectsInfo): boolean =>
+  Object.values(effects)
+    .flat()
+    .some((e) => on(e) && (e.pattern || e.useTexture || e.fillType === 'pattern'))
+
+export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+/**
+ * `raw`, a part of the opened PSD, with only what was changed since: `was` is what we would
+ * write for it as it was read, `now` what we would write today
+ */
+export function overlaid(raw: object, was: object, now: object): Record<string, unknown> {
+  const [out, before, after] = [raw, was, now].map((v) => ({ ...v }) as Record<string, unknown>)
+  for (const key of Object.keys({ ...was, ...now }))
+    if (!(key in after!)) delete out![key]
+    else if (!same(before![key], after![key])) out![key] = after![key]
+  return out!
+}
+
+/** a layer's style in the effects it was opened with: those we do not draw stay as they are */
+export function effectsToPsd(style: LayerStyle = {}, raw: LayerEffectsInfo = {}): LayerEffectsInfo {
+  const now = styleToPsd(style)
+  // effects that were all switched off give way to the first new one
+  if (raw.disabled) return Object.keys(now).length ? now : raw
+  const was = styleToPsd(styleFromPsd(raw) ?? {})
+  const out: Record<string, unknown> = { ...raw }
+  for (const kind of DRAWN) {
+    const [old] = [was[kind] ?? []].flat() as Effect[]
+    const [next] = [now[kind] ?? []].flat() as Effect[]
+    if (same(old, next)) continue
+    const list = [raw[kind] ?? []].flat() as Effect[]
+    const at = old ? list.findIndex(on) : 0
+    // a new angle leaves the global light, a new colour a gradient stroke
+    const made = next && {
+      ...(old ? overlaid(list[at]!, old, next) : next),
+      ...(old && old.angle !== next.angle ? { useGlobalLight: false } : {}),
+      ...(next.fillType && !same(old?.color, next.color) ? { fillType: 'color' } : {}),
+    }
+    if (made) list.splice(at, old ? 1 : 0, made)
+    // one taken off takes every shown one of its kind along: they would show in its place
+    const left = made ? list : list.filter((e) => !on(e))
+    out[kind] = kind === 'outerGlow' ? made : left
+  }
+  return out
+}
+
 /** our style as Photoshop's layer effects */
-export function styleToPsd(style: LayerStyle): LayerEffectsInfo {
+function styleToPsd(style: LayerStyle): LayerEffectsInfo {
   const effects: LayerEffectsInfo = {}
   const s = style.dropShadow
   if (s)

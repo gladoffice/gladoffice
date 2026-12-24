@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: Apache-2.0
+// A menu's Paste reads the system clipboard, a page script never does
+// (docs/spec/desktop-electron.md, Permissions).
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { editor, homeCardName, type EditorRoot } from '../web/helpers'
+import { api, gridPoint } from '../web/sheets-nightly-helpers'
+import { homeReady } from './desktop-helpers'
+import { launchApp } from './electron'
+
+const PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+
+const openNew = async (page: Page, action: string, kind: 'design' | 'sheets' | 'svg') => {
+  await homeReady(page)
+  await page.getByRole('link', { name: homeCardName(action) }).click()
+  return editor(page, kind)
+}
+/** what a script of the editor's page gets when it asks for the clipboard */
+const scriptReads = (root: EditorRoot) =>
+  root
+    .locator('.menu-bar, .artboard-viewport')
+    .first()
+    .evaluate(() =>
+      navigator.clipboard.readText().then(
+        (text) => `read: ${text}`,
+        (error: Error) => error.name,
+      ),
+    )
+
+test("Design's menu pastes what another program copied, and no script reads it", async () => {
+  const launched = await launchApp()
+  try {
+    const { page, app } = launched
+    const design = await openNew(page, 'New Design', 'design')
+    await app.evaluate(({ clipboard }) => clipboard.writeText('From another program'))
+    const texts = design.locator('.artboard-page-shell [data-el-type="text"]')
+    const canvas = design.locator('.artboard-viewport')
+    await canvas.click({ button: 'right', position: { x: 10, y: 10 } })
+    const paste = design.locator('[data-command="canvas.paste"]')
+    await expect(paste).toBeVisible()
+    expect(await scriptReads(design)).toBe('NotAllowedError')
+    await paste.click()
+    await expect(texts.last()).toContainText('From another program')
+    // the click was for that one read
+    expect(await scriptReads(design)).toBe('NotAllowedError')
+  } finally {
+    await launched.close()
+  }
+})
+
+test("the Sheets grid's right-click Paste pastes what another program copied", async () => {
+  const launched = await launchApp()
+  try {
+    const { page, app } = launched
+    const sheet = (await openNew(page, 'New Sheet', 'sheets')) as FrameLocator
+    await expect(sheet.locator('#univer-container [contenteditable="true"]').first()).toBeAttached()
+    await app.evaluate(({ clipboard }) => clipboard.writeText('From another program'))
+    const cell = await gridPoint(sheet, { row: 1, column: 1 })
+    await page.mouse.click(cell.x, cell.y)
+    await page.mouse.click(cell.x, cell.y, { button: 'right' })
+    // Univer's own item: the name comes from our patch of @univerjs/ui
+    await sheet.locator('[data-command="univer.command.paste"]').click()
+    await expect
+      .poll(() =>
+        api(sheet, "return api.getActiveWorkbook().getActiveSheet().getRange('B2').getValue()"),
+      )
+      .toBe('From another program')
+  } finally {
+    await launched.close()
+  }
+})
+
+test('SVG Vector’s Edit › Paste places the picture another program copied', async () => {
+  const launched = await launchApp()
+  try {
+    const { page, app } = launched
+    const svg = await openNew(page, 'New SVG Vector', 'svg')
+    await app.evaluate(
+      ({ clipboard, ClipboardItem }, png) =>
+        clipboard.write([
+          new ClipboardItem({
+            'image/png': new Blob([Buffer.from(png, 'base64')], { type: 'image/png' }),
+          }),
+        ]),
+      PNG,
+    )
+    const layers = svg.locator('.layer-row')
+    const before = await layers.count()
+    await svg.getByRole('button', { name: 'Edit', exact: true }).click()
+    await svg.locator('[data-command="svg.edit.paste"]').click()
+    await expect(layers).toHaveCount(before + 1)
+  } finally {
+    await launched.close()
+  }
+})

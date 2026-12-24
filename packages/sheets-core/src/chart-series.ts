@@ -12,6 +12,7 @@ import {
   type ChartGridValue,
   type ChartSeriesVisualState,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { blanksOf } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import type { WorkbookChartEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 
 /// The cells of a range, in order, and its absolute reference (`'Sheet 1'!$B$2:$B$5`).
@@ -97,10 +98,14 @@ export async function buildSeriesSet(
     if (!original && !valuesRange)
       throw new ChartSeriesError('needs-values', `The series "${name}" needs a values range.`, name)
     let values = original?.values ?? []
+    let blanks: { blanks?: number[] | undefined } = original?.blanks
+      ? { blanks: original.blanks }
+      : {}
     let valuesRef = original?.valuesRef
     if (valuesRange) {
       const got = await read(valuesRange, row.sheetId)
       values = numbers(got.vector)
+      blanks = blanksOf(got.vector)
       valuesRef = got.ref
     }
     let categories = original?.categories
@@ -113,6 +118,7 @@ export async function buildSeriesSet(
     entries.push({
       name: name.slice(0, 255),
       values,
+      ...blanks,
       ...(categories === undefined ? {} : { categories }),
       ...(valuesRef === undefined ? {} : { valuesRef }),
       ...(categoriesRef === undefined ? {} : { categoriesRef }),
@@ -180,7 +186,9 @@ export async function seriesDataEdit(
     series.push({
       index: entry.index,
       ...(entry.name === undefined ? {} : { name: entry.name }),
-      ...(values ? { values: numbers(values.vector), valuesRef: values.ref } : {}),
+      ...(values
+        ? { values: numbers(values.vector), ...blanksOf(values.vector), valuesRef: values.ref }
+        : {}),
       ...(categories
         ? { categories: labels(categories.vector), categoriesRef: categories.ref }
         : {}),

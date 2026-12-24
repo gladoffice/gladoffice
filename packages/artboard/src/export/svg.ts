@@ -42,7 +42,7 @@ import { codeAppearance, drawableDocument, unknownAppearance } from '../media/un
 import { pageHeight } from '../utils/pages'
 import { pageShot } from '../fly-through/shot'
 import { pageSlugs } from './html/assets'
-import { inlineBlobImages } from './html/bundle'
+import { inlineBlobImages } from './picture-metadata'
 import { chartSvgNow, hasChart, loadChartRenderer } from '../chart/render'
 import { connectorSvg, lineCapSvg } from '../utils/connectors'
 import { scalePath } from '../utils/pathCommands'
@@ -954,6 +954,6 @@ export async function exportSvg(
       files[`${String(i + 1).padStart(2, '0')}-${slugs[i]}.svg`] = strToU8(await page(i))
     blob = await (await import('./glad-package')).zipOffPage(files)
   }
-  onMissingFonts?.([...missing].sort((a, b) => a.localeCompare(b)))
+  onMissingFonts?.([...missing].sort((a, b) => a.localeCompare(b, 'en')))
   return blob
 }

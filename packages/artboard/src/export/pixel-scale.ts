@@ -106,7 +106,7 @@ export async function withPixelScaled(
     return changed ? out : els
   }
   let changed = false
-  const pages = []
+  const pages: ArtboardDocument['pages'] = []
   for (const [index, page] of doc.pages.entries()) {
     if (pageIndexes && !pageIndexes.includes(index)) {
       pages.push(page)

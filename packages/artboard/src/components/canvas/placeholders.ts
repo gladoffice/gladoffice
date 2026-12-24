@@ -62,16 +62,18 @@ export function placePixelPicture(src: string, width: number, height: number): v
   const k = pixelScale(grid, box)
   const [w, h] = [k * width, k * height]
   const at = { x: box.x + (box.width - w) / 2, y: box.y + (box.height - h) / 2 }
-  editor.setImageSource([placeholderId], src, width / height)
   // the frame takes the picture's whole-multiple size in the same undo step
+  editor.beginGesture()
+  editor.setImageSource([placeholderId], src, width / height)
   const fit = { ...at, width: w, height: h, pixelated: true }
-  editor.updateElements([placeholderId], fit, { transient: true })
+  editor.updateElements([placeholderId], fit)
+  editor.endGesture()
 }
 
 /** the empty frame made a video element in place, in one undo step (video.md, 11, Slots) */
 export function fillWithVideo(id: string, video: VideoSource): void {
   const pageIndex = editor.pageIndex
-  editor.mapDocument((d) => {
+  editor.mapApart((d) => {
     const el = findElement(d.pages[pageIndex]!, id)
     if (el?.type === 'image') becomeVideo(el, video)
   })
@@ -88,7 +90,7 @@ export async function fillImageFromFile(id: string, file: File | Blob): Promise<
   }
   if (await placeAssetFile(file, { placeholderId: id })) return
   const { src, aspect } = await importImageFile(file)
-  editor.setImageSource([id], src, aspect)
+  editor.apart(() => editor.setImageSource([id], src, aspect))
 }
 
 /**
@@ -131,7 +133,7 @@ export async function fillPlaceholder(id: string, file: File): Promise<boolean> 
 export async function replaceImageFromFile(ids: string[], file: File): Promise<boolean> {
   try {
     const { src, aspect } = await importImageFile(file)
-    editor.setImageSource(ids, src, aspect)
+    editor.apart(() => editor.setImageSource(ids, src, aspect))
     return true
   } catch (error) {
     errorToast(t('Could not import {name}', { name: file.name }), error)

@@ -6,7 +6,7 @@
  * DOM-free; loaded with the first agent call.
  */
 import type { ViewerReader } from '@gladoffice/viewer-kit'
-import type { Archive } from './archive'
+import { modifiedText, type Archive } from './archive'
 import { entryFile, officeFile, stem, zipOf } from './extract'
 
 const PARTS = ['entries', 'entry:<path>']
@@ -54,7 +54,7 @@ export function archiveReader(archive: Archive, name: string): ViewerReader {
             path: entry.path,
             ...(entry.dir ? { folder: true } : { size: entry.size }),
             ...(entry.packed !== undefined ? { packed: entry.packed } : {}),
-            ...(entry.modified ? { modified: entry.modified.toISOString() } : {}),
+            ...(entry.modified ? { modified: modifiedText(entry) } : {}),
             ...(entry.blocked ? { blocked: true } : {}),
           })),
         }

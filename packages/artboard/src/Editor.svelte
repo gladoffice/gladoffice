@@ -71,6 +71,7 @@
   const flyThroughModeOpen = $derived(
     ui.flyThrough && (docHoldsFlyThrough(editor.doc) || kind === 'site') && !editor.masterView,
   )
+  const endShow = () => (ui.presenting = false)
   const flyThroughMode = () => import('./components/fly-through/index')
   /** the trust prompt loads only for a document with code (docs/spec/code-layer.md, 4) */
   const holdsCode = $derived.by(() => {
@@ -222,47 +223,44 @@
     </div>
     {#if narrow.current}<PanelTabs />{/if}
 
-    <!-- the dialogs load when they first open (lazy-parts.ts), then stay mounted -->
-    <LazyPart part={lazyParts.export} when={ui.dialog === 'export' || !!ui.exportPreset} />
-    <LazyPart part={lazyParts.print} when={ui.dialog === 'print'} />
-    <LazyPart part={lazyParts.headerFooter} when={ui.dialog === 'footer'} />
-    <LazyPart part={lazyParts.customShows} when={ui.dialog === 'custom-shows'} />
-    <LazyPart
-      part={lazyParts.zoom}
-      when={ui.dialog === 'zoom-slide' || ui.dialog === 'zoom-section'}
-    />
-    <LazyPart part={lazyParts.equation} when={ui.dialog === 'equation'} />
-    <LazyPart
-      part={lazyParts.removeBackground}
-      when={ui.dialog === 'remove-background' || ui.dialog === 'edit-picture'}
-    />
-    <LazyPart part={lazyParts.recording} when={!!ui.recording} />
-    <!-- loaded on first open: it brings the music library and its synthesizer Worker -->
+    <!-- the dialogs load when they first open (lazy-parts.ts), then stay mounted; one that
+         cannot load closes, as an open dialog keeps the shortcuts off -->
+    {#snippet dialog(part: typeof lazyParts.print, names: (typeof ui.dialog)[])}
+      <LazyPart
+        {part}
+        when={names.includes(ui.dialog)}
+        onfail={() => {
+          if (names.includes(ui.dialog)) ui.dialog = ui.exportPreset = ui.exportDoc = null
+        }}
+      />
+    {/snippet}
+    {@render dialog(lazyParts.export, ['export'])}
+    {@render dialog(lazyParts.print, ['print'])}
+    {@render dialog(lazyParts.headerFooter, ['footer'])}
+    {@render dialog(lazyParts.customShows, ['custom-shows'])}
+    {@render dialog(lazyParts.zoom, ['zoom-slide', 'zoom-section'])}
+    {@render dialog(lazyParts.equation, ['equation'])}
+    {@render dialog(lazyParts.removeBackground, ['remove-background', 'edit-picture'])}
+    {@render dialog(lazyParts.resize, ['resize'])}
+    {@render dialog(lazyParts.bulk, ['bulk'])}
+    {@render dialog(lazyParts.shortcuts, ['shortcuts'])}
+    <!-- these start anew each time they open -->
     {#if ui.dialog === 'background-music'}
-      {#await import('./components/dialogs/BackgroundMusicDialog.svelte') then dialog}
-        <dialog.default />
-      {/await}
+      {@render dialog(lazyParts.backgroundMusic, ['background-music'])}
+    {:else if ui.dialog === 'document-properties'}
+      {@render dialog(lazyParts.documentProperties, ['document-properties'])}
+    {:else if ui.dialog === 'site-settings'}
+      {@render dialog(lazyParts.siteSettings, ['site-settings'])}
     {/if}
-    {#if ui.dialog === 'document-properties'}
-      {#await import('./components/dialogs/DocumentPropertiesDialog.svelte') then dialog}
-        <dialog.default />
-      {/await}
-    {/if}
-    {#if ui.dialog === 'site-settings'}
-      {#await import('./components/dialogs/SiteSettingsDialog.svelte') then dialog}
-        <dialog.default />
-      {/await}
-    {/if}
-    <LazyPart part={lazyParts.resize} when={ui.dialog === 'resize'} />
-    <LazyPart part={lazyParts.bulk} when={ui.dialog === 'bulk'} />
-    <LazyPart part={lazyParts.shortcuts} when={ui.dialog === 'shortcuts'} />
+    <LazyPart part={lazyParts.recording} when={!!ui.recording} />
     <LazyPart part={lazyParts.templateLibrary} when={!!ui.templateLibrary} />
     <!-- a website or an app presents its HTML export; decks and designs page by page -->
     <!-- a video plays full screen instead (docs/spec/video.md, 2), loaded only for a video -->
     {#if ui.presenting}{#if kind === 'site' || kind === 'app'}<LazyPart
           part={lazyParts.webPresent}
+          onfail={endShow}
         />{:else if kind === 'video'}{#await import('./components/video/index') then video}<video.PlayFullScreen
-          />{/await}{:else}<LazyPart part={lazyParts.present} />{/if}{/if}
+          />{/await}{:else}<LazyPart part={lazyParts.present} onfail={endShow} />{/if}{/if}
     {#if ui.presenter}<LazyPart part={lazyParts.presenter} />{/if}
     <!-- toasts, confirmations and context menus -->
     <OverlayHost />

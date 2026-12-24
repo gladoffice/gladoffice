@@ -7,6 +7,7 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
+import { insertReferencesToc } from '@gladoffice/docs-core/editor/references'
 
 const editors = new Set<Editor>()
 
@@ -18,18 +19,11 @@ afterEach(() => {
 const p = (pPr: string, text: string) =>
   `<w:p><w:pPr>${pPr}</w:pPr><w:r><w:t>${text}</w:t></w:r></w:p>`
 
-/** H1/H2/H3 via built-in styles, direct outlineLvl and a basedOn custom style */
-async function openMixedHeadingsDoc(): Promise<Editor> {
+async function open(bodyXml: string): Promise<Editor> {
   const bytes = await buildDocx({
     extraStylesXml:
       '<w:style w:type="paragraph" w:styleId="MySub"><w:name w:val="My Sub"/><w:basedOn w:val="Heading2"/></w:style>',
-    bodyXml: [
-      p('<w:pStyle w:val="Heading1"/>', 'Chapter 1'),
-      p('', 'body text'),
-      p('<w:pStyle w:val="Heading2"/>', 'Section 1.1'),
-      p('<w:outlineLvl w:val="2"/>', 'Topic 1.1.1'),
-      p('<w:pStyle w:val="MySub"/>', 'Section 1.2'),
-    ].join(''),
+    bodyXml,
   })
   const parsed = await parseDocx(bytes)
   const editor = new Editor({
@@ -41,7 +35,33 @@ async function openMixedHeadingsDoc(): Promise<Editor> {
   return editor
 }
 
+/** H1/H2/H3 via built-in styles, direct outlineLvl and a basedOn custom style */
+const openMixedHeadingsDoc = () =>
+  open(
+    [
+      p('<w:pStyle w:val="Heading1"/>', 'Chapter 1'),
+      p('', 'body text'),
+      p('<w:pStyle w:val="Heading2"/>', 'Section 1.1'),
+      p('<w:outlineLvl w:val="2"/>', 'Topic 1.1.1'),
+      p('<w:pStyle w:val="MySub"/>', 'Section 1.2'),
+    ].join(''),
+  )
+
 describe('TOC heading collection', () => {
+  it('a contents table has the visible words of a heading, and no hidden heading', async () => {
+    const hidden = '<w:r><w:rPr><w:vanish/></w:rPr><w:t>Secret</w:t></w:r></w:p>'
+    const h1 = '<w:pStyle w:val="Heading1"/>'
+    const editor = await open(
+      `<w:p><w:pPr>${h1}</w:pPr>${hidden}${p(h1, 'Open').replace('</w:p>', hidden)}`,
+    )
+    expect(insertReferencesToc(editor, (key) => key)).toBeUndefined()
+    const lines: unknown[] = []
+    editor.state.doc.descendants((node) => {
+      if (node.attrs.fieldDisplay) lines.push(node.attrs.fieldDisplay.left)
+    })
+    expect(lines).toEqual(['Open'])
+  })
+
   it('collects H1-H3 headings with levels in document order', async () => {
     const editor = await openMixedHeadingsDoc()
     const headings = collectHeadings(editor.state.doc)

@@ -2,6 +2,7 @@
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import type { ArtboardDocument, CanvasElement, DocKind, Page } from '../types'
 import { resolveKind } from '../export/html/kind'
+import { keepSections } from '../sections/sections'
 import { isVideoCategory } from '@gladoffice/platform/video-categories'
 
 /** a deck's page px an inch: a slide px is 6350 EMU (PowerPoint's), an inch 914400 */
@@ -230,6 +231,7 @@ export function hiddenNext(pages: Page[], from: number, order?: number[]): numbe
 /** Replace a template slide and keep its place in sections and custom shows. */
 export function replacePage(doc: ArtboardDocument, index: number, pages: Page[]): string[] {
   const previous = doc.pages[index]!.id
+  if (!pages.length) keepSections(doc, new Set([previous]))
   doc.pages.splice(index, 1, ...pages)
   for (const section of doc.sections ?? [])
     if (section.start === previous) section.start = pages[0]!.id
