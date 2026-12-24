@@ -87,6 +87,7 @@ import {
   CF_RULE_COMMAND_PATTERN,
   SORT_COMMAND_PATTERN,
   FILTER_COMMAND_PATTERN,
+  REFILTER_COMMAND_PATTERN,
   OPEN_FILTER_PANEL_OPERATION,
   MOVE_RANGE_COMMAND,
   MOVE_ROWS_COMMAND,
@@ -111,10 +112,8 @@ import { netAxisDelta } from '../view-transform'
 // mutation is that copy and must journal as a duplicate, not a blank add.
 let pendingCopySource: string | undefined
 // Ends the reading of the command that runs: the grid's own menu runs those that change what a
-// filter hides in no batch (filter commands, and rows or columns, as the header row deleted).
+// filter hides in no batch.
 let endCommandStep: (() => void) | undefined
-const changesFilter = (id: string) =>
-  FILTER_COMMAND_PATTERN.test(id) || STRUCTURAL_EDIT_COMMAND_PATTERN.test(id)
 
 interface JournalListenerDeps {
   readonly runtime: UniverRuntime
@@ -177,7 +176,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
       pendingCopySource = undefined
       return
     }
-    if (endCommandStep && changesFilter(event.id)) {
+    if (endCommandStep && REFILTER_COMMAND_PATTERN.test(event.id)) {
       endCommandStep()
       endCommandStep = undefined
       return
@@ -665,6 +664,8 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
+    // a command refused below never ends; the next one starts anew
+    if (REFILTER_COMMAND_PATTERN.test(event.id)) endCommandStep = watchKeptState(runtime, state)
     const cut = holdToExcelLimits(event.id, event.params, runtime, state, pendingCopySource)
     if (cut) setMessage(cut)
     const options = event.options as { fromFormula?: boolean } | undefined
@@ -784,9 +785,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       ) {
         event.cancel = true
         setMessage(t('appPivotSourceNoStructural'))
-        return
       }
-      endCommandStep = watchKeptState(runtime, state)
       return
     }
     if (
@@ -861,8 +860,6 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       ) {
         event.cancel = true
         setMessage(t('appTableFilterNoEdit'))
-      } else if (FILTER_COMMAND_PATTERN.test(event.id)) {
-        endCommandStep = watchKeptState(runtime, state)
       }
       return
     }

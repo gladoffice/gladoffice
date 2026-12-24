@@ -5,15 +5,17 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CommandType, ICommandService, IUndoRedoService } from '@univerjs/core'
 import { FUniver } from '@univerjs/core/lib/facade'
+import { SheetsFilterService } from '@univerjs/sheets-filter'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { SET_ZOOM_OPERATION } from '../src/renderer/app-constants'
 import { namesProtection } from '../src/renderer/app/names-protection'
 import { handleApplyHeaderFooter } from '../src/renderer/page-layout-actions'
-import { recordPageSetup } from '../src/renderer/edit-journal'
+import { journalSize, recordPageSetup } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
 import { beginUndoBatch, inOneStep } from '../src/renderer/undo-batch'
 import { applyFilterCriteria } from '../src/renderer/univer-sync/filters'
+import { applyRowProperties } from '../src/renderer/univer-sync/row-properties'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { settle } from './ribbon-ops-harness'
@@ -96,7 +98,7 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
       univerRef: f.refs.univerRef,
       lazyWorkbookRef: f.refs.lazyWorkbookRef,
       setMessage: () => {},
-      setPendingEdits: () => {},
+      setPendingEdits: f.ribbon.setPendingEdits,
     } as never)
 
   const EDITS: Record<string, () => unknown> = {
@@ -127,6 +129,8 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     // the ones that already are a step, so that they stay one
     'Protect Sheet': () => f.run('sheet-protect'),
     Orientation: () => f.run('page-layout:orientation:landscape'),
+    'Freeze Panes': () =>
+      f.runOps([{ op: 'set_freeze', sheetId: 'data', rows: 2, columns: 1 }] as never),
     'Tab Color': () => f.runOps([{ op: 'set_tab_color', sheetId: 'data', color: '#FF0000' }]),
     Link: () =>
       f.runOps([
@@ -156,6 +160,7 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     allowed: f.state.sheetProtectedRanges.get('data'),
   })
   const look = async () => {
+    expect(f.pending.count, 'unsaved edits').toBe(journalSize(f.state.editJournal))
     const parts = await file()
     return { shown: structuredClone(shown()), parts }
   }
@@ -257,6 +262,67 @@ describe('while an assistant works', () => {
     await redo()
     expect(await file()).toEqual(after)
   })
+
+  it.each([
+    // with no cell of the run in the history yet, the Undo takes the person's last edit, A9
+    ['page settings', () => {}, 'A8'],
+    ['cells and settings', (row: number) => f.worksheet.getRange(row, 5).setValue(row), 'A9'],
+  ])('Undo pressed in the wait, %s: the rest is a step of its own', async (_name, cell, kept) => {
+    for (const address of ['A8', 'A9']) f.worksheet.getRange(address).setValue(999)
+    await settle()
+    const batch = beginUndoBatch(f.runtime)
+    const set = (setup: object, row: number) =>
+      inOneStep(f.runtime, f.state, () => {
+        recordPageSetup(f.state.editJournal, 'data', setup)
+        cell(row)
+      })
+    set({ orientation: 'landscape' }, 1)
+    await settle()
+    await undo()
+    set({ scale: 80 }, 2)
+    await settle()
+    batch.settle()
+    await undo()
+    const { [SHEET]: sheet } = await file()
+    expect(sheet).not.toMatch(/landscape|scale=|r="F/)
+    expect(f.worksheet.getRange(kept).getValue(), "the person's own edit").toBe(999)
+  })
+
+  it('a run of 150 links is one step, however many parts it has', async () => {
+    const at = steps()
+    await f.runOps(
+      Array.from({ length: 150 }, (_, row) => ({
+        op: 'set_hyperlink' as const,
+        sheetId: 'data',
+        address: `A${row + 1}`,
+        target: 'https://example.com',
+      })),
+    )
+    expect(steps() - at).toBe(1)
+    expect((await file())[SHEET]!.match(/<hyperlink /g)).toHaveLength(150)
+    await undo()
+    expect((await file())[SHEET]).not.toContain('<hyperlink ')
+  })
+
+  it('a command that waits for a question is not read: what loads meanwhile is no step', async () => {
+    const allowed = [{ name: 'Input', sqref: 'B2', hasPassword: false }]
+    f.runtime.univer
+      .__getInjector()
+      .get(ICommandService)
+      .registerCommand({
+        // the grid's own, for Delete Row with all rows selected
+        id: 'sheet.command.remove-row-confirm',
+        type: CommandType.COMMAND,
+        handler: async () => {
+          await settle()
+          f.state.sheetProtectedRanges.set('data', allowed)
+          return false
+        },
+      })
+    const at = steps()
+    await f.command('sheet.command.remove-row-confirm')
+    expect(steps() - at).toBe(0)
+  })
 })
 
 describe('the rows a filter hides', () => {
@@ -273,7 +339,7 @@ describe('the rows a filter hides', () => {
   })
   /** the rows not to be seen, on the screen and in the file, counted from 1 */
   const hidden = async () => {
-    const sheet = f.worksheet.getSheet()
+    const sheet = f.sheet().getSheet()
     const screen = Array.from({ length: 20 }, (_, row) => row).flatMap((row) =>
       sheet.getRowVisible(row) ? [] : row + 1,
     )
@@ -297,6 +363,7 @@ describe('the rows a filter hides', () => {
     expect(await hidden(), 'the filter of B undone').toEqual(rows(3, 4))
     await undo()
     expect(await hidden(), 'the rows undone').toEqual(rows(3, 4))
+    expect(f.pending.count, 'nothing left to save').toBe(0)
     await redo()
     await redo()
     expect(await hidden(), 'both again').toEqual(filtered)
@@ -335,6 +402,59 @@ describe('the rows a filter hides', () => {
     expect(await hidden()).toEqual(rows(3, 4))
     await redo()
     expect(await hidden()).toEqual(rows())
+    await undo()
+    expect(await hidden()).toEqual(rows(3, 4))
+  })
+
+  const block = (startRow: number) => ({
+    startRow,
+    endRow: startRow + 9,
+    startColumn: 0,
+    endColumn: 3,
+  })
+  it.each([
+    [
+      'the filtered block moved',
+      () => f.command('sheet.command.move-range', { fromRange: block(0), toRange: block(12) }),
+    ],
+    ['its sheet deleted from the tab', () => f.command('sheet.command.remove-sheet')],
+    ['a column inserted', () => f.worksheet.insertColumnsBefore(0, 1)],
+    ['the filter applied again', () => f.command('sheet.command.re-calc-filter')],
+    ['rows inside deleted', () => f.worksheet.deleteRows(7, 1)],
+  ])('%s, with a cell edited since the filter: Undo hides the same rows', async (_name, edit) => {
+    f.worksheet.getRange('A6').setValue(65)
+    await settle()
+    await edit()
+    await settle()
+    await undo()
+    expect(await hidden()).toEqual(rows(3, 4))
+    await redo()
+    await undo()
+    expect(await hidden(), 'again').toEqual(rows(3, 4))
+  })
+
+  it('a row hidden by hand too: Undo of the filter hides it in the file as on the screen', async () => {
+    f.worksheet.hideRows(6, 1)
+    await settle()
+    expect(await hidden()).toEqual(rows(3, 4, 7))
+    const pending = f.pending.count
+    only('B', 21, 51, 61)
+    await settle()
+    await undo()
+    expect(await hidden()).toEqual(rows(3, 4, 7))
+    expect(f.pending.count).toBe(pending)
+    await undo()
+    expect(await hidden()).toEqual(rows(3, 4))
+  })
+
+  it('rows that load after an insertion stay hidden when it is undone', async () => {
+    // of the file only row 3 is there yet
+    const filters = f.runtime.univer.__getInjector().get(SheetsFilterService)
+    filters.getFilterModel(f.workbook.getId(), 'data')!.filteredOutRows = new Set([2])
+    f.worksheet.insertRowsBefore(1, 1)
+    await settle()
+    applyRowProperties(f.runtime, f.worksheet, f.state, 'data', [{ row: 4, hidden: true } as never])
+    await settle()
     await undo()
     expect(await hidden()).toEqual(rows(3, 4))
   })

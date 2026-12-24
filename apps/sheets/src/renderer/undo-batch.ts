@@ -1,86 +1,106 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { IUndoRedoService } from '@univerjs/core'
+import { IUndoRedoService, type IUndoRedoItem } from '@univerjs/core'
 import { SheetsFilterService } from '@univerjs/sheets-filter'
 import { aiBulkUndoGate, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 import { preserveStyleReplay } from './style-replay-undo'
-import { attachVisualUndoToLastStep, topUndoElement } from './univer-sync'
+import { attachVisualUndoToLastStep, pushVisualUndo, topUndoElement } from './univer-sync'
 
 /** A value beside the grid's mutations, and how it is put back (undefined: it was not there). */
 interface Kept {
   value: unknown
   put(value: unknown): void
+  /** what tells that an edit changed the value, where the value itself does not */
+  mark?: unknown
 }
+
+function* fields(name: string, at: object, keys = Object.keys(at)): Iterable<[string, Kept]> {
+  const target = at as Record<string, unknown>
+  for (const key of keys) {
+    const put = (value: unknown) => {
+      if (value === undefined) delete target[key]
+      else target[key] = value
+    }
+    yield [`${name} ${key}`, { value: target[key], put }]
+  }
+}
+
+function* entries(name: string, at: Map<string, unknown>): Iterable<[string, Kept]> {
+  for (const [key, value] of at) {
+    const put = (next: unknown) => (next === undefined ? at.delete(key) : at.set(key, next))
+    yield [`${name} ${key}`, { value, put }]
+  }
+}
+
+function* members(name: string, at: Set<string>): Iterable<[string, Kept]> {
+  for (const key of at)
+    yield [
+      `${name} ${key}`,
+      { value: true, put: (there) => (there ? at.add(key) : at.delete(key)) },
+    ]
+}
+
+const list = (name: string, at: unknown[]): [string, Kept] => [
+  name,
+  { value: [...at], put: (value) => at.splice(0, at.length, ...(value as unknown[])) },
+]
 
 /**
  * What an edit changes without a mutation of the grid, so that no history item has it
  * (docs/spec/editors/spreadsheet.md, One undo step). Values are replaced, never written
- * into; what is written in place is listed by its fields.
+ * into; what is written in place is listed by its fields. A generator, so that a step, which
+ * holds the `put` of what it changed, does not hold the whole reading with it.
  */
-function keptState(runtime: UniverRuntime, state: LazyWorkbookState): Map<string, Kept> {
-  const kept = new Map<string, Kept>()
+function* keptState(runtime: UniverRuntime, state: LazyWorkbookState): Iterable<[string, Kept]> {
   const { editJournal: journal, file } = state
-  const keep = (key: string, value: unknown, put: Kept['put']) => kept.set(key, { value, put })
-  const fields = (name: string, at: object, keys = Object.keys(at)) => {
-    const target = at as Record<string, unknown>
-    for (const key of keys)
-      keep(`${name} ${key}`, target[key], (value) => {
-        if (value === undefined) delete target[key]
-        else target[key] = value
-      })
-  }
-  const entries = (name: string, at: Map<string, unknown>) => {
-    for (const [key, value] of at)
-      keep(`${name} ${key}`, value, (next) => {
-        if (next === undefined) at.delete(key)
-        else at.set(key, next)
-      })
-  }
-  const members = (name: string, at: Set<string>) => {
-    for (const key of at)
-      keep(`${name} ${key}`, true, (there) => {
-        if (there) at.add(key)
-        else at.delete(key)
-      })
-  }
-  const list = (name: string, at: unknown[]) =>
-    keep(name, [...at], (value) => at.splice(0, at.length, ...(value as unknown[])))
   // by field: a zoom is no step, and outlives the Undo of the print setting before it
   for (const [sheetId, setup] of journal.pageSetup)
-    for (const [field, value] of Object.entries(setup))
-      keep(`page ${sheetId} ${field}`, value, (next) => {
+    for (const [field, value] of Object.entries(setup)) {
+      const put = (next: unknown) => {
         const { [field as never]: _, ...rest } = journal.pageSetup.get(sheetId) ?? {}
         journal.pageSetup.set(sheetId, next === undefined ? rest : { ...rest, [field]: next })
-      })
-  entries('protection', journal.sheetProtection)
-  fields('workbook', journal.workbookProtection)
-  members('allowed', journal.protectedRangesDirty)
-  entries('ranges', state.sheetProtectedRanges)
-  fields('theme', journal.theme)
-  fields('file', file, ['themeColors', 'themeFonts', 'styles'])
-  list('tables', journal.tableAdds)
-  list('pivots', journal.pivotAdds)
-  members('cache', journal.pivotCacheRefresh)
-  entries('refresh', journal.pivotRefreshUpdates)
-  entries('definition', state.pivotDefinitions)
+      }
+      yield [`page ${sheetId} ${field}`, { value, put }]
+    }
+  yield* entries('protection', journal.sheetProtection)
+  yield* fields('workbook', journal.workbookProtection)
+  yield* members('allowed', journal.protectedRangesDirty)
+  yield* entries('ranges', state.sheetProtectedRanges)
+  yield* fields('theme', journal.theme)
+  yield* fields('file', file, ['themeColors', 'themeFonts', 'styles'])
+  yield list('tables', journal.tableAdds)
+  yield list('pivots', journal.pivotAdds)
+  yield* members('cache', journal.pivotCacheRefresh)
+  yield* entries('refresh', journal.pivotRefreshUpdates)
+  yield* entries('definition', state.pivotDefinitions)
   for (const { id, pivotRanges, pivotTables } of file.sheets) {
-    pivotRanges.forEach((range, at) => fields(`area ${id} ${at}`, range, ['endRow', 'endColumn']))
-    pivotTables.forEach((pivot, at) => fields(`output ${id} ${at}`, pivot, ['outputRef']))
+    for (const [at, range] of pivotRanges.entries())
+      yield* fields(`area ${id} ${at}`, range, ['endRow', 'endColumn'])
+    for (const [at, pivot] of pivotTables.entries())
+      yield* fields(`output ${id} ${at}`, pivot, ['outputRef'])
   }
+  yield* members('filter', journal.filterDirty)
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const injector = runtime.univer.__getInjector()
-  if (!workbook || !injector.has(SheetsFilterService)) return kept
+  if (!workbook || !injector.has(SheetsFilterService)) return
   const filters = injector.get(SheetsFilterService)
   const unitId = workbook.getId()
-  // Undo of a filter command calculates the rows anew, from cells that may have changed since
   for (const sheet of workbook.getSheets()) {
     const sheetId = sheet.getSheetId()
-    keep(`hidden ${sheetId}`, filters.getFilterModel(unitId, sheetId)?.filteredOutRows, (rows) => {
-      const filter = filters.getFilterModel(unitId, sheetId)
-      if (filter && rows) filter.filteredOutRows = rows as Set<number>
-    })
+    const filter = filters.getFilterModel(unitId, sheetId)
+    // The rows are in the step when the edit made the grid calculate them, as its Undo does so
+    // anew, from cells that may have changed since. Where they only moved with inserted or
+    // deleted rows, the grid's Undo moves them back, and those that loaded since with them.
+    const calculated = filter?.getAllFilterColumns().map(([, column]) => column.filteredOutRows)
+    const put = (rows: unknown) => {
+      const now = filters.getFilterModel(unitId, sheetId)
+      if (now && rows) now.filteredOutRows = rows as Set<number>
+    }
+    yield [
+      `hidden ${sheetId}`,
+      { value: filter?.filteredOutRows, put, mark: calculated && [filter, ...calculated] },
+    ]
   }
-  return kept
 }
 
 const same = (a: unknown, b: unknown): boolean =>
@@ -100,18 +120,25 @@ const noChanges = (): Changes => ({ before: new Map(), redraws: new Set() })
 /** the changes of the batch that is open */
 let open: Changes | null = null
 
-/** Appends the changes to the step made since `previous` was the newest, or makes one. */
-function attachChanges(runtime: UniverRuntime, changes: Changes, previous: unknown): void {
-  const { before, redraws, state } = changes
-  if (!state) return
-  const now = keptState(runtime, state)
-  const put = (values: [Kept, unknown][]) => () => {
-    for (const [at, value] of values) at.put(value)
-    for (const redraw of redraws) redraw()
+const putAll = (values: [Kept, unknown][], redraws: Set<() => void>) => () => {
+  for (const [at, value] of values) at.put(value)
+  for (const redraw of redraws) redraw()
+}
+
+/** The changes as a step that takes them back and brings them again; null: there are none. */
+function stepOf(runtime: UniverRuntime, { before, redraws, state }: Changes) {
+  if (!state) return null
+  const now = new Map(keptState(runtime, state))
+  return {
+    undo: putAll(
+      [...before.values()].map((at) => [at, at.value]),
+      redraws,
+    ),
+    redo: putAll(
+      [...before].map(([key, at]) => [at, now.get(key)?.value]),
+      redraws,
+    ),
   }
-  const undo = put([...before.values()].map((at) => [at, at.value]))
-  const redo = put([...before].map(([key, at]) => [at, now.get(key)?.value]))
-  attachVisualUndoToLastStep(runtime, { undo, redo }, previous)
 }
 
 /**
@@ -126,20 +153,21 @@ export function watchKeptState(
   redraw?: () => void,
 ): () => void {
   const previous = topUndoElement(runtime)
-  const before = keptState(runtime, state)
+  const before = new Map(keptState(runtime, state))
   return () => {
-    const after = keptState(runtime, state)
+    const after = new Map(keptState(runtime, state))
     const changes = open ?? noChanges()
     for (const key of new Set([...before.keys(), ...after.keys()])) {
       const [was, is] = [before.get(key), after.get(key)]
-      if (same(was?.value, is?.value)) continue
+      if (same(was?.mark ?? was?.value, is?.mark ?? is?.value)) continue
       changes.state = state
       if (redraw) changes.redraws.add(redraw)
       // the first value stands: it is the one from before the whole batch
       if (!changes.before.has(key))
         changes.before.set(key, { value: was?.value, put: (was ?? is)!.put })
     }
-    if (!open) attachChanges(runtime, changes, previous)
+    const step = open ? null : stepOf(runtime, changes)
+    if (step) attachVisualUndoToLastStep(runtime, step, previous)
   }
 }
 
@@ -181,10 +209,12 @@ export function beginUndoBatch(
 ): { settle(): void; pushed(): boolean } {
   const batchUnitId = runtime.univerAPI.getActiveWorkbook()?.getId()
   const service = batchUnitId ? runtime.univer.__getInjector().get(IUndoRedoService) : null
-  const previous = service?.pitchTopUndoElement()
+  /** items that are not this batch's, though they come to the top of the history */
+  const others = new Set<unknown>([service?.pitchTopUndoElement()])
+  const openBatch = () => (batchUnitId ? service?.__tempBatchingUndoRedo(batchUnitId) : null)
   let undoBatching: { dispose(): void } | null | undefined
   try {
-    undoBatching = batchUnitId ? service?.__tempBatchingUndoRedo(batchUnitId) : null
+    undoBatching = openBatch()
   } catch (error: unknown) {
     // Univer allows one batch per unit, and every command pushed for the unit
     // while it is open joins it. A user action that starts while an AI apply
@@ -194,7 +224,7 @@ export function beginUndoBatch(
     if (!options.userAction) throw error
     return { settle() {}, pushed: () => false }
   }
-  let entry: ReturnType<IUndoRedoService['pitchTopUndoElement']> = null
+  let entry: IUndoRedoItem | null = null
   let undoCount = 0
   // Univer appends each command's undo group while batching. Undo must run
   // newer commands first (inserting rows or overwriting a cell depends on
@@ -202,7 +232,18 @@ export function beginUndoBatch(
   const subscription = service
     ? service.undoRedoStatus$.subscribe(() => {
         const top = service.pitchTopUndoElement()
-        if (!top || top === previous || top.unitID !== batchUnitId) return
+        const undone = service.pitchTopRedoElement()
+        if (undone?.unitID === batchUnitId) {
+          // A person pressed Undo while the run waits. What the run does next is a step of its
+          // own: Univer would add it to the item that is on top now.
+          others.add(top).add(undone)
+          if (!entry) return
+          entry = null
+          undoBatching?.dispose()
+          undoBatching = openBatch()
+          return
+        }
+        if (!top || others.has(top) || top.unitID !== batchUnitId) return
         if (top !== entry) {
           entry = top
           undoCount = top.undoMutations.length
@@ -232,13 +273,13 @@ export function beginUndoBatch(
       try {
         open = null
         // a run too large for the history has no step at all
-        if (options.userAction || !aiBulkUndoGate.dropped) attachChanges(runtime, changes, previous)
+        const step = options.userAction || !aiBulkUndoGate.dropped ? stepOf(runtime, changes) : null
+        if (step) pushVisualUndo(runtime, step, entry)
         subscription?.unsubscribe()
         // Style-only history replays without clearing the formulas underneath.
-        const top = service?.pitchTopUndoElement()
-        if (top && top === entry) {
-          preserveStyleReplay(runtime, top.undoMutations)
-          preserveStyleReplay(runtime, top.redoMutations)
+        if (entry) {
+          preserveStyleReplay(runtime, entry.undoMutations)
+          preserveStyleReplay(runtime, entry.redoMutations)
         }
       } finally {
         try {
