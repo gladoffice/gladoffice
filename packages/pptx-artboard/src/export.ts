@@ -71,6 +71,7 @@ import { writeCustomShows } from './custom-shows'
 import { packPptx, setHidden } from './hidden'
 import { SHOW_ACTIONS } from './show-links'
 import { writeShowAnimation, writeShowLoop } from './show-props'
+import { inSlideSize } from './slide-size'
 import { emu, hexColor } from './units'
 import {
   EXTENSIONS,
@@ -465,7 +466,7 @@ export function exportPptx(
   doc: ArtboardDocument,
   options: { loadImage?: LoadImage } = {},
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
-  return withParseMemo(() => exportDeck(doc, options))
+  return withParseMemo(() => exportDeck(inSlideSize(doc), options))
 }
 
 async function exportDeck(
