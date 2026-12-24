@@ -8,6 +8,7 @@ import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
+import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import {
   act,
@@ -718,21 +719,109 @@ describe('copy and paste inside one document', () => {
     expect(await written(controller)).toEqual([['76'], 1, 1, 'Plan'])
   })
 
-  it('Docs a copy dragged with Ctrl leaves the id and binding of a control with the original', async () => {
+  /** the selection dragged to `pos` */
+  function dragTo({ view }: Editor, pos: number, copy: boolean) {
+    const { selection } = view.state
+    const node = selection instanceof NodeSelection ? selection : undefined
+    view.dragging = { slice: selection.content(), move: !copy, node } as typeof view.dragging
+    const at = vi.spyOn(view, 'posAtCoords').mockReturnValue({ pos, inside: -1 })
+    const drop = new Event('drop', { bubbles: true, cancelable: true })
+    Object.assign(drop, { dataTransfer: { files: [] }, ctrlKey: copy, altKey: copy })
+    act(() => view.dom.dispatchEvent(drop))
+    at.mockRestore()
+  }
+  const WHOLE = TITLE.replace(run('Plan'), para(run('Plan')))
+
+  it('Docs of two copies of a bound control the first in the document keeps the id and binding', async () => {
     const controller = await titled()
     const { editor } = controller
-    const { view } = editor
     selectText(editor, 'Plan', 0, 4)
-    const drag = { slice: view.state.selection.content(), move: false }
-    view.dragging = drag as typeof view.dragging
-    // dropped before the original
-    vi.spyOn(view, 'posAtCoords').mockReturnValue({ pos: 1, inside: -1 })
-    const drop = new Event('drop', { bubbles: true, cancelable: true })
-    Object.assign(drop, { dataTransfer: { files: [] }, ctrlKey: true, altKey: true })
-    act(() => view.dom.dispatchEvent(drop))
+    dragTo(editor, 1, true)
     typeIn(editor, 'Plan', 1, 'Y')
     expect(editor.state.doc.firstChild!.textContent).toContain('PYlan')
-    expect(await written(controller)).toEqual([['76'], 2, 1, 'Plan'])
+    expect(await written(controller)).toEqual([['76'], 2, 1, 'PYlan'])
+  })
+
+  it.each([
+    ['a table', TABLE.replace(run('c1'), TITLE)],
+    ['a table with a bound paragraph', TABLE.replace(para(run('c1')), WHOLE)],
+    ['a bound paragraph', WHOLE],
+  ])('Docs %s dragged with Ctrl writes one id and binding', async (_, xml) => {
+    for (const up of [true, false]) {
+      const controller = await open(xml + para(run('mid')), { title: 'Plan' })
+      const { editor } = controller
+      selectNode(editor, 1)
+      dragTo(editor, up ? 0 : editor.state.doc.content.size, true)
+      const { xml: out } = await saved(controller)
+      expect(out.split('Plan')).toHaveLength(3)
+      expect((await written(controller)).filter((_, i) => i !== 1)).toEqual([['76'], 1, 'Plan'])
+    }
+  })
+
+  it('Docs the parts Enter makes of a bound control keep one id and binding when they are moved', async () => {
+    const up = await titled()
+    selectText(up.editor, 'Plan', 2)
+    act(() => up.editor.commands.splitBlock())
+    act(() => void moveBlocks(up.editor, -1))
+    expect(await written(up)).toEqual([['76'], 2, 1, 'an'])
+
+    const below = await titled()
+    selectText(below.editor, 'Plan', 2)
+    act(() => below.editor.commands.splitBlock())
+    selectBlocks(below.editor, 1)
+    const held = take(below.editor, 'cut')
+    toEnd(below.editor)
+    paste(below.editor, held)
+    expect(await written(below)).toEqual([['76'], 2, 1, 'an'])
+  })
+
+  it.each([
+    [0, 'Plan'],
+    [2, 'Pl'],
+    [4, 'Plan'],
+  ])('Docs Enter at %i of a bound paragraph without an id keeps one binding', async (at, title) => {
+    const controller = await open(WHOLE.replace('<w:id w:val="76"/>', ''), { title: 'Plan' })
+    selectText(controller.editor, 'Plan', at)
+    act(() => controller.editor.commands.splitBlock())
+    expect(await written(controller)).toEqual([[], 2, 1, title])
+  })
+
+  it('Docs a bound control moved under Track Changes keeps its id and binding at the new place', async () => {
+    const boundText = (xml: string) =>
+      /<w:dataBinding (?:(?!<\/w:sdt>).)*?<w:(t|delText)[ >]/.exec(xml)?.[1]
+    for (const xml of [para(run('T: ') + TITLE + run('.')), WHOLE]) {
+      const controller = await open(xml + para(run('mid')), { title: 'Plan' })
+      const { editor } = controller
+      editor.storage.trackChanges.enabled = true
+      selectBlocks(editor, 1, 2)
+      const held = take(editor, 'cut')
+      toEnd(editor)
+      paste(editor, held)
+      const [ids, , bindings, title] = await written(controller)
+      expect([ids, bindings, title]).toEqual([['76'], 1, 'Plan'])
+      const { xml: out, tail } = await saved(controller)
+      expect(boundText(out)).toBe('t')
+      expect(bound(tail)).toBe(1)
+    }
+    const dragged = await open(para(run('T: ') + TITLE + run('.')) + para(run('mid')), {
+      title: 'Plan',
+    })
+    dragged.editor.storage.trackChanges.enabled = true
+    selectText(dragged.editor, 'Plan', 0, 4)
+    dragTo(dragged.editor, dragged.editor.state.doc.content.size - 1, false)
+    const [ids, , bindings, title] = await written(dragged)
+    expect([ids, bindings, title]).toEqual([['76'], 1, 'Plan'])
+  })
+
+  it('Docs a copied control with a Word 2013 binding is not bound', async () => {
+    const xml = para(
+      TITLE.replace(
+        '<w:dataBinding ',
+        '<w15:dataBinding xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" ',
+      ),
+    )
+    const out = (await saved(await twice(xml, { title: 'Plan' }))).xml
+    expect([controlIds(out), out.split('<w15:dataBinding ').length - 1]).toEqual([['76'], 1])
   })
 
   it.each([
@@ -740,8 +829,7 @@ describe('copy and paste inside one document', () => {
     ['at the start of', 0, 'Plan'],
     ['at the end of', 4, 'Plan'],
   ])('Docs Enter %s a bound paragraph keeps one id and binding', async (_, offset, title) => {
-    const around = TITLE.replace(run('Plan'), para(run('Plan')))
-    const controller = await open(around, { title: 'Plan' })
+    const controller = await open(WHOLE, { title: 'Plan' })
     selectText(controller.editor, 'Plan', offset)
     act(() => controller.editor.commands.splitBlock())
     expect(await written(controller)).toEqual([['76'], 2, 1, title])

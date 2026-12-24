@@ -82,13 +82,13 @@ Track Changes keeps it:
 
 - a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
   body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
-- a content control in a line of text, a check box too, is copied without its `w:id`, as are those
-  in a copied text box or table of contents. The attribute is optional and Word gives a new one
-  when it opens the file, so no copy can share an id with another control in the body, a header,
-  a footer, a note or a text box. Each paste is a control of its own, without the data binding, so
-  only the original writes its property (Word keeps a copy bound). The same goes for a copy dragged
-  with Ctrl, and for the later parts of a control that Enter or a paste splits over paragraphs;
-  joined again it is one control;
+- a content control in a line of text, a check box too, is copied as a control of its own. One rule
+  at the save (`writeDataBindings`), whatever made the copy (a paste, a drag with Ctrl, Enter in a
+  control): the first control of the body with an id, or with a binding when it has no id, keeps
+  both, and each later one is saved without `w:id` and data binding (Word keeps a copy bound and
+  gives it a new id). The first is the first in the document, so a copy put above its original
+  takes them over; one whose text is empty or deleted under Track Changes comes last. Controls the
+  file itself holds twice stay as they are. Until the save two copies may look bound in the editor;
 - text pasted into the control it was copied from is that control's text, and an item pasted
   inside its repeating section is one more item of it;
 - a bookmark, or a content control around whole paragraphs, stays with the original. A bookmark
@@ -116,6 +116,8 @@ Known limits:
 - controls around whole paragraphs in the cells of a copied table stay with the original; the copy
   has their text;
 - a copy made by dragging with Ctrl held shares the original's notes, comments and bookmarks;
+- under Track Changes, the text alone of a bound paragraph cut and pasted leaves the control, no
+  longer bound, around the deleted text, and the property keeps its value;
 - the copy of a table keeps its text, merged cells, column widths and its cells' own borders, but is
   saved with the default borders in place of its table-level ones (`convert/pm-table-model.ts`
   does not hand them on), though the page shows them.
@@ -148,7 +150,13 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs a copy of <a text box, a table> with a bound control in it is not bound`
 - `Docs Enter in a bound control leaves its id and binding to the first part`
 - `Docs Enter <inside, at the start of, at the end of> a bound paragraph keeps one id and binding`
-- `Docs a copy dragged with Ctrl leaves the id and binding of a control with the original`
+- `Docs of two copies of a bound control the first in the document keeps the id and binding`
+- `Docs <a table, a table with a bound paragraph, a bound paragraph> dragged with Ctrl writes one id and binding`
+- `Docs the parts Enter makes of a bound control keep one id and binding when they are moved`
+- `Docs Enter at <offset> of a bound paragraph without an id keeps one binding`
+- `Docs a bound control moved under Track Changes keeps its id and binding at the new place`
+- `Docs a copied control with a Word 2013 binding is not bound`
+- `the save leaves an id and binding to the first control, and the file its own twins`
 - `Docs paste of a control or table over itself keeps its ids`
 - `Docs paste of a control over itself under Track Changes gives the new one no id`
 - `Docs paste of a copied item makes an item of the same repeating section, or a section of its own`

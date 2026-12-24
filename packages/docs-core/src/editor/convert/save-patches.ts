@@ -25,7 +25,6 @@ import {
   type TextboxParasPatchSet,
 } from '@gladoffice/docx-engine'
 import { replaceEquations } from '../equation'
-import { copiedPr } from '../drag-copy'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
 import { mergeRuns } from './generated-blocks'
@@ -106,9 +105,9 @@ export function imageFromProtectedAttrs(node: PmNode): NewImage | null {
   return image
 }
 
-/** cloned XML must not repeat the anchor's bookmark/comment ids, nor its controls' (copiedPr) */
+/** cloned XML must not repeat the anchor's bookmark/comment ids */
 export function stripAnchorMarkers(xml: string): string {
-  return copiedPr(xml).replace(
+  return xml.replace(
     /<w:(?:bookmarkStart|bookmarkEnd|commentRangeStart|commentRangeEnd|commentReference|footnoteReference|endnoteReference)\b[^>]*\/>/g,
     '',
   )

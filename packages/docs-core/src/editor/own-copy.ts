@@ -4,39 +4,37 @@ import { Fragment, Slice, type Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import type { InlineSdt } from '@gladoffice/docx-engine'
-import { controlOf, copiedControl, copiedPr, newKey } from './drag-copy'
+import { placeless } from './drag-copy'
 import { mapNodes, namedCopy } from './math-clipboard'
 
 type WithBody = 'footnote' | 'endnote' | 'comment'
 type Named = WithBody | 'bookmark' | 'control' | 'inlineControl'
 type Rename = (kind: Named, id: string) => string | null
-const NO_PLACE = { docxIndex: null, cellSource: null, cellBefore: false, cellSdt: null }
 
+/** keys of pasted copies of inline controls, above those a file's own get (InlineSdt.key) */
+let copiedKey = 1e9
+const controlOf = (node: PmNode | null) =>
+  node?.marks.find((mark) => mark.type.name === 'inlineSdt')?.attrs as InlineSdt | undefined
 const controlKeys = (sdt?: InlineSdt): string[] =>
   sdt ? [String(sdt.key), ...controlKeys(sdt.parent)] : []
 
 /**
- * A copied node as a new one: no place in the opened file (a protected block names the block it
- * comes from), no revision ids, and its notes, comments, bookmarks and content controls under
- * what `rename` gives. `inPlace`: it is of a block that keeps its place.
+ * A copied node as a new one: `placeless`, no revision ids, and its notes, comments, bookmarks and
+ * controls under what `rename` gives. `inPlace`: it is of a block that keeps its place.
  */
 function renewed(node: PmNode, rename: Rename, inPlace = false): PmNode {
   const list = (kind: Named, ids: unknown) => {
     const kept = ((ids as string[] | null) ?? []).flatMap((id) => rename(kind, id) ?? [])
     return kept.length ? kept : null
   }
-  // a control in a line whose original the document still holds comes along as a copy
-  const keyOf = (key: number) => {
-    const own = Number(rename('inlineControl', String(key)))
-    return own === key ? null : own
-  }
+  // a control in a line whose original the document still holds is one of its own
+  const inline = (sdt: InlineSdt): InlineSdt => ({
+    ...sdt,
+    key: Number(rename('inlineControl', String(sdt.key))),
+    ...(sdt.parent ? { parent: inline(sdt.parent) } : {}),
+  })
   const marks = node.marks.flatMap((mark) => {
-    if (mark.type.name === 'inlineSdt')
-      return mark.type.create(copiedControl(mark.attrs as InlineSdt, keyOf))
-    if (mark.type.name === 'ctrlCheckbox')
-      return rename('control', mark.attrs.sdtPr)
-        ? mark
-        : mark.type.create({ sdtPr: copiedPr(mark.attrs.sdtPr) })
+    if (mark.type.name === 'inlineSdt') return mark.type.create(inline(mark.attrs as InlineSdt))
     if (mark.attrs.id && !inPlace) return mark.type.create({ ...mark.attrs, id: null, move: null })
     if (mark.type.name !== 'comment') return mark
     // a mark holds its ids in text order: 10 before 9
@@ -49,16 +47,12 @@ function renewed(node: PmNode, rename: Rename, inPlace = false): PmNode {
     return ids ? mark.type.create({ ids: ids.join(' ') }) : []
   })
   if (node.isText) return node.mark(marks)
-  const from = node.attrs
+  const from = inPlace ? node.attrs : placeless(node)
   const noId = (revision: object | null) =>
     revision && !inPlace ? { ...revision, id: undefined } : revision
   const attrs = {
     ...from,
-    ...(inPlace ? {} : { ...NO_PLACE, copyOf: from.docxIndex ?? from.copyOf }),
-    sdtShell:
-      from.sdtShell && !from.sdtShell.includes('"group":')
-        ? rename('control', from.sdtShell)
-        : null,
+    sdtShell: from.sdtShell && rename('control', from.sdtShell),
     bookmarks: list('bookmark', from.bookmarks),
     hiddenBookmarks: list('bookmark', from.hiddenBookmarks),
     commentStarts: list('comment', from.commentStarts),
@@ -132,8 +126,11 @@ export function ownCopy(
   // what the paste takes the place of is not held; Track Changes keeps it, marked
   const { doc } = tracked ? view.state : view.state.tr.deleteSelection()
   doc.descendants((node) => {
+    const live =
+      node.isAtom || node.children.some((n) => n.marks.every((m) => m.type.name !== 'del'))
     renewed(node, (kind, name) => {
-      const cut = kind === 'bookmark' && !node.childCount && filled.has(name)
+      const cut =
+        kind === 'bookmark' ? !node.childCount && filled.has(name) : kind === 'control' && !live
       if (!cut) held.add(kind + name)
       return name
     })
@@ -149,7 +146,7 @@ export function ownCopy(
     if (!names.has(kind + name))
       names.set(
         kind + name,
-        kind === 'inlineControl' ? String(newKey()) : copyBody(kind, name, rename),
+        kind === 'inlineControl' ? String(++copiedKey) : copyBody(kind, name, rename),
       )
     return names.get(kind + name)!
   }

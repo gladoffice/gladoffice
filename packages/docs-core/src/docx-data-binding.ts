@@ -43,6 +43,8 @@ const CHAR: Record<string, string> = {
 }
 const SDT =
   /<w:sdtPr\s*>((?:(?!<\/w:sdtPr\s*>)[\s\S])*)<\/w:sdtPr\s*>(\s*(?:<w:sdtEndPr\s*\/>|<w:sdtEndPr\s*>[\s\S]*?<\/w:sdtEndPr\s*>)?\s*)<w:sdtContent\s*>/g
+// what a control is known by: its id and its binding, which w15 has one of its own for
+const NAMES = /<w:id\b[^>]*>|<(w|w15):dataBinding\b[^>]*?(?:\/>|>[\s\S]*?<\/\1:dataBinding\s*>)/g
 const REVISION = /<(\/?)w:(?:ins|del|moveFrom|moveTo)\b[^>]*?(\/?)>/g
 
 type Pkg = Parameters<DocumentPass>[1]
@@ -154,10 +156,10 @@ function controls(xml: string, stores: Map<string, Store | null>): Control[] {
   let depth = 0
   let next = 0
   for (let m = sdt.exec(xml); m; m = sdt.exec(xml)) {
-    const binding = /<w:dataBinding\b[^>]*?(?:\/>|>[\s\S]*?<\/w:dataBinding\s*>)/.exec(m[1])?.[0]
+    const binding = m[1]!.match(NAMES)?.find((name) => name.startsWith('<w:dataBinding')) ?? ''
     const from = m.index + m[0].length
-    const to = binding ? contentEnd(xml, from) : -1
-    if (!binding || to < 0) continue
+    const to = contentEnd(xml, from)
+    if (to < 0) continue
     // the tracked insertions and deletions the control sits in
     for (; next < revisions.length && revisions[next]!.index < m.index; next++)
       if (!revisions[next]![2]) depth += revisions[next]![1] ? -1 : 1
@@ -276,12 +278,42 @@ export const refreshDataBindings: DocumentPass = async (xml, pkg) => {
   return splice(xml, edits)
 }
 
-export const writeDataBindings: DocumentPass = async (xml, pkg) => {
-  if (!xml.includes('<w:dataBinding') || !pkg.base) return xml
+/**
+ * Each id and binding only on the first control that has it, whatever made the later ones, or as
+ * often as the opened file has it. A control whose text was cut or deleted comes last.
+ */
+function withoutCopies(xml: string, base: string): string {
+  const [opened, kept] = [new Map<string, Control[]>(), new Map<string, Control[]>()]
+  const names = (c: Control) => (c.shell.match(NAMES) ?? []).sort() // an id sorts last
+  const add = (to: typeof kept, c: Control) =>
+    names(c).forEach((name) => to.set(name, [...(to.get(name) ?? []), c]))
+  for (const c of controls(base, new Map())) add(opened, c)
+  const copies = controls(xml, new Map()).sort((a, b) => +!a.text - +!b.text)
+  const edits = copies.flatMap((c): [number, number, string][] => {
+    const name = names(c).at(-1) ?? ''
+    const [was, now] = [opened.get(name) ?? [], kept.get(name) ?? []]
+    const first = now.length >= was.length ? now[0] : undefined
+    // the parts of a control split in its line by a tracked change are for the save to judge
+    const part = (o: Control) =>
+      !name.startsWith('<w:id') &&
+      !xml.slice(Math.min(o.at, c.at), Math.max(o.at, c.at)).includes('</w:p>') &&
+      !was.some(({ key, text }) => key === o.key && text === o.text)
+    if (first && !part(first)) return [[c.at, c.from, c.shell.replace(NAMES, '')]]
+    add(kept, c)
+    return []
+  })
+  return splice(xml, edits)
+}
+
+export const writeDataBindings: DocumentPass = async (source, pkg) => {
+  if (!source.includes('<w:sdtPr') || !pkg.base) return source
+  const xml = withoutCopies(source, pkg.base)
+  if (!xml.includes('<w:dataBinding')) return xml
   const stores = await loadStores(pkg)
   const opened = new Map(controls(pkg.base, stores).map((c) => [c.key, c]))
   const byNode = new Map<El | string, Control[]>()
   for (const c of controls(xml, stores)) {
+    if (!c.binding) continue
     // a control that shows its node's value is not an edit, even when deleting a twin without
     // a w:id gave it the twin's key
     if (opened.get(c.key)?.text === c.text || (c.node && c.text === shown(textOf(c.node), c.multi)))
