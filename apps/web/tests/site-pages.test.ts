@@ -1478,6 +1478,12 @@ describe('site pages', () => {
     }
   })
 
+  it('the privacy page says what a connected AI tool sees of open and recent files', () => {
+    const page = files['privacy.html']!
+    expect(page).toContain('it can see these two lists without asking you each time')
+    expect(page).toContain('The lists hold nothing of what is in the files.')
+  })
+
   it('the privacy page ends with its date in the page language', () => {
     expect(PRIVACY_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     const last = (html: string) => {
@@ -1485,9 +1491,9 @@ describe('site pages', () => {
       return main.slice(main.lastIndexOf('<p'))
     }
     expect(last(files['privacy.html']!)).toContain(
-      `<time datetime="${PRIVACY_UPDATED}">December 11, 2026</time>`,
+      `<time datetime="${PRIVACY_UPDATED}">December 24, 2026</time>`,
     )
-    expect(last(files['zh/privacy.html']!)).toContain('2026年12月11日')
+    expect(last(files['zh/privacy.html']!)).toContain('2026年12月24日')
     for (const lang of LANGS) {
       const date = new Intl.DateTimeFormat(htmlLang(lang), {
         dateStyle: 'long',
