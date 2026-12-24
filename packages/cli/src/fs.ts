@@ -37,6 +37,7 @@ import {
   assertNotOpen,
   noteInput,
   type OwnTab,
+  warnCellTextCut,
   warnOfficeLock,
   warnSignatureRemoved,
 } from './open-files'
@@ -251,7 +252,11 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
   const pictures = pictureConverter()
   try {
     // Node's DecompressionStream is no faster than fflate (the browser's is)
-    return await repairPackage(bytes, kind, { convertPicture: pictures.convert, inflate: null })
+    return await repairPackage(bytes, kind, {
+      convertPicture: pictures.convert,
+      inflate: null,
+      textCut: () => warnCellTextCut(abs),
+    })
   } finally {
     await pictures.close()
     const missed = pictures.missed()

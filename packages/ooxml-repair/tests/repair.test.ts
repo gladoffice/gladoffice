@@ -381,6 +381,33 @@ describe('repairPptx and repairXlsx', () => {
     // already in file form: nothing to change
     expect(repairXlsx({ 'xl/worksheets/sheet1.xml': out['xl/worksheets/sheet1.xml']! })).toEqual({})
   })
+
+  it("cuts a cell's text at 32,767 characters, as Excel does with a repair message", () => {
+    const X = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    const strings = (...items: string[]) => ({
+      'xl/sharedStrings.xml': strToU8(`<sst ${X}>${items.join('')}</sst>`),
+    })
+    const plain = (t: string) => `<si><t>${t}</t></si>`
+    const cut = (...items: string[]) => {
+      const out = repairXlsx(strings(...items))
+      return out['xl/sharedStrings.xml'] && text(out, 'xl/sharedStrings.xml')
+    }
+    // one character each, however it is written; a phonetic run is no part of the text
+    const fits = [
+      plain('x'.repeat(32_767)),
+      plain(`${'&amp;'.repeat(20_000)}${'_x000D_'.repeat(12_767)}`),
+      `<si><t>a</t><rPh sb="0" eb="1"><t>${'p'.repeat(32_767)}</t></rPh></si>`,
+    ]
+    expect(cut(...fits)).toBeUndefined()
+    expect(cut(fits[0]!, plain(`${'&lt;'.repeat(32_766)}😀 more`))).toBe(
+      `<sst ${X}>${fits[0]}${plain('&lt;'.repeat(32_766))}</sst>`,
+    )
+    const runs = `<si><r><t>${'a'.repeat(32_000)}</t></r><r><rPr><b/></rPr><t>${'b'.repeat(900)}</t></r></si>`
+    expect(cut(runs)).toContain(`<rPr><b/></rPr><t>${'b'.repeat(767)}</t>`)
+    const inline = `<worksheet ${X}><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>${'x'.repeat(40_000)}</t></is></c></row></sheetData></worksheet>`
+    const sheet = repairXlsx({ 'xl/worksheets/sheet1.xml': strToU8(inline) })
+    expect(text(sheet, 'xl/worksheets/sheet1.xml')).toContain(`<is><t>${'x'.repeat(32_767)}</t>`)
+  })
 })
 
 describe('repairPackage', () => {

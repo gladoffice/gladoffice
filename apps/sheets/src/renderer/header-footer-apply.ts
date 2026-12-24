@@ -7,6 +7,7 @@
  */
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import { headerFooterFits } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { isSheetRemoved, journalSize, recordPageSetup } from './edit-journal'
 import type { HeaderFooterResult } from './dialog-models'
 import { t } from './i18n/locale'
@@ -47,6 +48,7 @@ export function handleApplyHeaderFooter(
   if (!sheetId || isSheetRemoved(state.editJournal, sheetId)) {
     return t('appActiveSheetUnavailable')
   }
+  if (!headerFooterFits(result.header) || !headerFooterFits(result.footer)) return t('appHfTooLong')
   recordPageSetup(state.editJournal, sheetId, { header: result.header, footer: result.footer })
   ctx.setPendingEdits(journalSize(state.editJournal))
   ctx.setMessage(t('appHfUpdated'))
