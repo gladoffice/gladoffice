@@ -63,8 +63,8 @@ export function prepareOdt(bytes: Uint8Array): { bytes: Uint8Array; notes: Conve
     // styles.xml has the headers and footers
     const files = unzipCapped(bytes, undefined, (name) => /^(content|styles)\.xml$/.test(name))
     const parts = Object.entries(files).map(([name, data]) => {
-      const xml = trustedHtml(strFromU8(data))
-      return { name, part: new DOMParser().parseFromString(xml, 'application/xml') }
+      const xml = strFromU8(data)
+      return { name, part: new DOMParser().parseFromString(trustedHtml(xml), 'application/xml') }
     })
     const all = (css: string) => parts.flatMap(({ part }) => [...part.querySelectorAll(css)])
     if (all('parsererror').length) throw new Error('not well-formed')
