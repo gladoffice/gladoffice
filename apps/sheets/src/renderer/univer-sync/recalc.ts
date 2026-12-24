@@ -3,6 +3,7 @@
 import { changesStructure, isSheetRemoved, toRecalcUserInput } from '../edit-journal'
 import { cellKey, recalcReadRanges, closureFetchRanges } from '../formula-closure'
 import { t } from '../i18n/locale'
+import { heldFormulas } from '../overtaken-values'
 import {
   type UniverRuntime,
   type LazyWorkbookState,
@@ -62,6 +63,27 @@ export function queueFormulaRecalc(
     state.recalc.timer = null
     if (lazyWorkbookRef.current !== state) return
     void runFormulaRecalc(runtime, lazyWorkbookRef, state, setMessage)
+  }, RECALC_DEBOUNCE_MS)
+}
+
+const told = new WeakSet<LazyWorkbookState>()
+
+/// Says once for a workbook that held values no longer answer their formulas.
+export function queueOvertakenNotice(
+  runtime: UniverRuntime,
+  lazyWorkbookRef: { current: LazyWorkbookState | null },
+  setMessage: (message: string) => void,
+): void {
+  const state = lazyWorkbookRef.current
+  if (!state?.formulaMode || told.has(state)) return
+  if (state.recalc.timer) clearTimeout(state.recalc.timer)
+  state.recalc.timer = setTimeout(() => {
+    state.recalc.timer = null
+    if (lazyWorkbookRef.current !== state) return
+    const { overtaken } = heldFormulas(runtime, state)
+    if (overtaken === 0) return
+    told.add(state)
+    setMessage(t('appRecalcPartial', { count: overtaken }))
   }, RECALC_DEBOUNCE_MS)
 }
 

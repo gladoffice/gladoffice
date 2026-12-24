@@ -21,6 +21,10 @@
  * evaluates and autofill/F4 rewrite the text with the break gone. The wrap
  * swaps CR/LF inside "..." for private guard characters before the lexer
  * sees the text and puts them back in every token it produced.
+ *
+ * Defined names. The lexer puts a name's definition in its place as text. It looks for the name
+ * with the space after it or the minus before it (`Rate * 2`, `-Rate`: #NAME?), and
+ * `Total * 2` with Total for `A1+A2` becomes `A1+A2 * 2`.
  */
 import { LexerTreeBuilder, type sequenceNodeType } from '@univerjs/engine-formula'
 
@@ -179,9 +183,15 @@ type NodeMaker = (
   matchCurrentNodeIndex?: number,
 ) => unknown
 
+interface NameParam {
+  getValueByName(unitId: string, name: string): { formulaOrRefString: string } | null
+}
+
 interface LexerInternals {
   _nodeMaker: NodeMaker
   _currentLexerNode: LexerNodeLike
+  getSequenceNode(sequence: SequenceArrayEntry[]): SequenceEntry[]
+  _handleDefinedName(sequence: SequenceArrayEntry[], param: NameParam): unknown
 }
 
 function restoreTree(node: LexerNodeLike): void {
@@ -220,6 +230,45 @@ function wrapNodeMaker(lexer: LexerInternals): () => void {
   }
 }
 
+function namesApart(node: SequenceEntry): SequenceEntry | SequenceEntry[] {
+  const parts = typeof node === 'string' ? null : /^(-?\s*)(\S.*?)(\s*)$/.exec(node.token)
+  return parts?.[1] || parts?.[3]
+    ? [parts[1]!, { ...(node as SequenceNodeLike), token: parts[2]! }, parts[3]!]
+    : node
+}
+
+/** A definition as one operand: in parentheses when it has an operator outside a call. */
+function asOperand(definition: string): string {
+  const formula = definition.replace(/^=/, '')
+  let outside = formula.replace(/"[^"]*"|'[^']*'/g, '')
+  for (let calls = ''; calls !== outside;) {
+    calls = outside
+    outside = outside.replace(/\([^()]*\)/g, '')
+  }
+  return /[-+*/^&=<>%]/.test(outside) ? `(${formula})` : definition
+}
+
+function wrapDefinedNames(lexer: LexerInternals): () => void {
+  const { _handleDefinedName: original, getSequenceNode: nodesOf } = lexer
+  lexer._handleDefinedName = function (this: LexerInternals, sequence, param) {
+    this.getSequenceNode = (entries) => nodesOf.call(this, entries).flatMap(namesApart)
+    try {
+      return original.call(this, sequence, {
+        ...param,
+        getValueByName(unitId, name) {
+          const found = param.getValueByName(unitId, name)
+          return found && { ...found, formulaOrRefString: asOperand(found.formulaOrRefString) }
+        },
+      })
+    } finally {
+      this.getSequenceNode = nodesOf
+    }
+  }
+  return () => {
+    lexer._handleDefinedName = original
+  }
+}
+
 export function wrapLexer(lexer: LexerTreeBuilder): { dispose(): void } {
   const original = lexer.sequenceNodesBuilder.bind(lexer) as (
     formula: string,
@@ -227,10 +276,12 @@ export function wrapLexer(lexer: LexerTreeBuilder): { dispose(): void } {
   const wrapped = (formula: string) => fixSequenceNodes(formula, original(formula))
   ;(lexer as { sequenceNodesBuilder: typeof wrapped }).sequenceNodesBuilder = wrapped
   const unwrapNodeMaker = wrapNodeMaker(lexer as unknown as LexerInternals)
+  const unwrapNames = wrapDefinedNames(lexer as unknown as LexerInternals)
   return {
     dispose() {
       delete (lexer as { sequenceNodesBuilder?: typeof wrapped }).sequenceNodesBuilder
       unwrapNodeMaker()
+      unwrapNames()
     },
   }
 }

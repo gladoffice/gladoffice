@@ -216,9 +216,10 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     `CUBEVALUE`, `CUBEMEMBER`, `CUBEMEMBERPROPERTY`, `CUBESET`, `CUBESETCOUNT`,
     `CUBERANKEDMEMBER`, `CUBEKPIMEMBER` (an OLAP connection), `WEBSERVICE` (the network: no
     third-party request is ever made) and `RTD` (a COM server). A formula that calls one
-    keeps the file's value, an error value included (Excel without the connection shows its
+    shows the file's value, an error value included (Excel without the connection shows its
     last value), on open and through every later edit and recalculation, Univer's and the
-    overlay's alike; dependents compute from it. With no value in the file it answers
+    overlay's alike; dependents compute from it. A save leaves it that value as it does any
+    held one (Held values below). With no value in the file it answers
     Excel's error for a missing source: `#N/A`, `#VALUE!` for `WEBSERVICE`.
 
   Acceptance (unit, `apps/sheets/tests/text-function.test.ts`):
@@ -3008,12 +3009,19 @@ saves its drawing and undoes`;
     `edits in a striped table give no cell a style the file did not` (sort, move, fill and
     paste); and
     `packages/xlsx-gateway/tests/move-references.test.ts`.
-- **Held values (2026-12-24).** A formula our engine does not compute as Excel does is held: the
+- **Held values (2026-12-24).** A formula is held only where our engine does not compute it as
+  Excel does and the file has a value for it; every other formula is computed. For a held one the
   grid has the value the file gave it and no formula, so Univer neither reads nor computes it,
-  and what reads the cell reads that value. Held are, with a value to keep: array formulas with
-  their results, table references, external workbooks, names, functions the engine lacks or that
-  depend on the locale, outside sources (`formulaCellKeepsCache`), and formulas that would take
-  too long (`degradeCostlyFormulas`). A workbook too large to compute here holds them all.
+  and what reads the cell reads that value. Held are array formulas with their results, table
+  references, external workbooks, functions the engine lacks or that depend on the locale, outside
+  sources (`formulaCellKeepsCache`), and formulas that would take too long
+  (`degradeCostlyFormulas`). An error Excel computed is a value too; `#NAME?` and an empty text
+  are none. A workbook too large to compute here holds every formula.
+  - Defined names are computed (`=B2*TaxRate`), by what they stand for: a name is held only if its
+    definition is, or if Univer cannot have it: a name several sheets define for themselves, a
+    relative one, one of another workbook. Univer puts the definition in the place of the name as
+    text; `formula-lexer-fix.ts` finds the names it misses (`Rate * 2`, `-Rate`) and puts a
+    definition with an operator in parentheses (`Total*2`).
   - The formula bar, Show Formulas, a copy, a fill and the assistant's reads and edits get the
     formula from the file, by the cell's place there (`file-cells.ts`), as it reads after all
     that moved (`held-formulas.ts`). A copy is an ordinary formula; of an array's results the
@@ -3024,18 +3032,32 @@ saves its drawing and undoes`;
     content ends it. An Undo that brings such a cell back takes what the user wrote there out
     of the journal, so the file's formula stays; a formula an Undo brings back as the file has
     it is no edit either.
-  - A save sends where the held cells stand, and they keep their `<v>`; an array keeps its
+  - An edit may overtake a held value: something the formula reads was written, moved apart,
+    sorted, deleted, joined by a new row, or is itself a held value that was overtaken, or a
+    formula that reads one; a name or a table may stand in between. Another result of an array
+    than its first always counts as such. The value stays on the screen,
+    since we have no other, and the status bar says once how many such values there are
+    (`appRecalcPartial`). The save leaves such a formula without its `<v>`, like the computed ones.
+    `overtaken-values.ts` compares what the formula read in the file with what it reads now; where
+    that cannot be told (`INDIRECT`, `OFFSET`, a range over sheets, a volatile function), the value
+    counts as overtaken.
+  - A save sends where the other held cells stand, and they keep their `<v>`; an array keeps its
     `ref` and its results. With a value written among them it does not: Excel finds such an
     array blocked, and would take the written value for one of its results. In a workbook too
     large to compute nothing is sent: an edit may have changed any of the values.
     Excel computes all of them on open; opened here again they show what they showed.
+    A formula without a value is computed when the file is opened here, and what Univer cannot
+    compute shows its error.
   - After an array's formula is overwritten here, its other results stay on the screen until the
     file is opened again; the saved file does not have them.
     Acceptance (`apps/sheets/tests/held-values-live.test.ts`; each begins
     `formulas held to the value of the file`):
     `keep it in the saved file, where the others lose theirs, and show it when opened again`,
     `are the file's again when what was typed over them is undone`,
+    `lose it there once an edit changes what they read, and the status bar says so`,
+    `lose it too when it came through a name, or a row of the table went`,
     `go with their cells to another sheet, down with a sort and past a new row`,
+    `are not those with a name: one typed here has its value when the saved file is opened`,
     `are copied as formulas, and the copies are not held`,
     `of an array end where a value stands in its way, as Excel then finds it blocked`,
     `are formulas to the assistant and to who replaces a text`,

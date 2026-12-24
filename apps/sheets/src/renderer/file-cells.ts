@@ -49,7 +49,7 @@ function historyOf(
 }
 
 /** The cell of the file that stands at a place of the sheet now; null when the session made it. */
-function fileCellFinder(
+export function fileCellFinder(
   journal: EditJournal,
   sheetId: string,
   before = Infinity,

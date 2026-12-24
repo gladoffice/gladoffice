@@ -130,6 +130,44 @@ function treeLeaves(node: unknown): string[] {
 
 // Univer caches lexer output per formula text at module scope, so the stock
 // and wrapped checks below must never share a formula string.
+describe('defined names', () => {
+  const NAMES: Record<string, string> = {
+    rate: "'Tax rates'!$B$2",
+    total: 'Data!$A$1+Data!$A$2',
+    twice: 'Total*2',
+    list: 'Data!$A$1:$A$9,Data!$C$1',
+    call: 'SUM(Data!$A$1:$A$9,-1)',
+    word: '"a-b"',
+  }
+  const param = {
+    unitId: 'book',
+    getValueByName: (_unit: string, name: string) => {
+      const formulaOrRefString = NAMES[name.toLowerCase()]
+      return formulaOrRefString === undefined ? null : { name, formulaOrRefString }
+    },
+    getDirtyDefinedNameMap: () => ({}),
+    getSheetName: () => '',
+  }
+
+  it.each([
+    ['=B2 * Rate', "B2 * 'Tax rates'!$B$2"],
+    ['=Rate * B2', "'Tax rates'!$B$2 * B2"],
+    ['=-Rate+1', "-'Tax rates'!$B$2+1"],
+    ['=IF(- Rate = 1, "Rate ", 0)', 'IF(- \'Tax rates\'!$B$2 = 1, "Rate ", 0)'],
+    ['=Total*2', '(Data!$A$1+Data!$A$2)*2'],
+    ['=Twice^2', '((Data!$A$1+Data!$A$2)*2)^2'],
+    ['=SUM(List)', 'SUM(Data!$A$1:$A$9,Data!$C$1)'],
+    ['=Call%', 'SUM(Data!$A$1:$A$9,-1)%'],
+    ['=Word&1', '"a-b"&1'],
+  ])('%s is computed as %s', (formula, inlined) => {
+    const local = new LexerTreeBuilder()
+    const wrap = wrapLexer(local)
+    const tree = local.treeBuilder(formula, false, param as never)
+    expect(treeLeaves(tree)).toEqual(treeLeaves(local.treeBuilder(`=${inlined}`, false)))
+    wrap.dispose()
+  })
+})
+
 describe('newlines inside string literals', () => {
   const CASES = [
     ['LF', '="a\nb"&B1', '"a\nb"'],

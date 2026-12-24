@@ -7,6 +7,7 @@ import {
   queueSparklineInstall,
   RECALC_MAX_FAILURES,
   queueFormulaRecalc,
+  queueOvertakenNotice,
   workbookStructureLocked,
 } from '../univer-sync'
 import {
@@ -509,6 +510,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         void loadVisibleRange(runtime, lazyWorkbookRef, activeSheet, setMessage)
       }
       setPendingEdits(journalSize(state.editJournal))
+      queueOvertakenNotice(runtime, lazyWorkbookRef, setMessage)
       return
     }
     if (merge) {
@@ -555,6 +557,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
     setPendingEdits(journalSize(state.editJournal))
     const contentEdited = recorded.some((entry) => entry.hasValue || entry.formula !== undefined)
     if (contentEdited) {
+      queueOvertakenNotice(runtime, lazyWorkbookRef, setMessage)
       const valueEntries = recorded.filter((entry) => entry.hasValue || entry.formula !== undefined)
       queueChartDataSync(params.subUnitId, {
         startRow: Math.min(...valueEntries.map((entry) => entry.row)),

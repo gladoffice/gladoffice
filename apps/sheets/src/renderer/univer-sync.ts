@@ -95,6 +95,7 @@ export {
   RECALC_MAX_GRID_CELLS,
   recalcOverBudgetAtOpen,
   queueFormulaRecalc,
+  queueOvertakenNotice,
   truncatedIndexRetiresEngine,
 } from './univer-sync/recalc'
 export {
@@ -124,7 +125,8 @@ export {
   recalcResultKeepsCache,
   cachedFormulaCellData,
   setSupportedFunctionProbe,
-  formulaKeepsCache,
+  engineLacksFormula,
+  setNameDefinitions,
   formulaCellKeepsCache,
   hasUsableCachedValue,
 } from './univer-sync/formula-cache'
