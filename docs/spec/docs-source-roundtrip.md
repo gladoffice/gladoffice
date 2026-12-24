@@ -48,7 +48,7 @@ rules those cases hold:
   tags of nested controls, their properties, whitespace and comments between the tags, range
   markers) are told apart by reading the tags, never by the shape of the string. Accepting
   or rejecting a block revision unwraps the block inside that markup and then applies the
-  block's pending edits; a table's revision wrapper is read the same way, a `>` inside a
+  block's pending edits; a table's revision (the marks on its rows, or an older file's wrapper) is read the same way, a `>` inside a
   quoted attribute being attribute text. A tracked table inside a control reopens as a
   member of its own, with its revision. An empty paragraph spelled as one tag with
   attributes (`<w:p w:rsidR="…"/>`) ends there, so a marker after it stays the control's.

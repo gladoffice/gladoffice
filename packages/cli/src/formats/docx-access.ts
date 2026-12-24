@@ -411,6 +411,7 @@ export function headerFooterState(doc: OpenDocument): HeaderFooterState {
 export function headerFooterAccess(doc: OpenDocument): AiHeaderFooterAccess {
   return {
     read: () => headerFooterState(doc),
+    texts: () => doc.mods.hfAccess.hfTexts(hfStore(doc)),
     set(req) {
       const { side } = doc
       const before = { ...side }
