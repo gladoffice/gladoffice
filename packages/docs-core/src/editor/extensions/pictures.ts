@@ -647,8 +647,12 @@ export function floatingObjectDragPlugin(): Plugin {
           const drawn = innerWrap ?? wrapper.querySelector<HTMLElement>('.doc-textbox') ?? wrapper
           const startVisualRect = drawn.getBoundingClientRect()
           const wrapperStartRect = wrapper.getBoundingClientRect()
+          const { imageOffsetXEmu: attrX, imageOffsetYEmu: attrY } = node.attrs
+          // the base of an alignment goes with it: no offset counts from there yet
+          const relH = attrX != null ? node.attrs.imageRelH : null
+          const relV = attrY != null ? node.attrs.imageRelV : null
           // a page's place does not change with the paragraph the picture is anchored to
-          const ownAnchor = !!node.attrs.imageAnchorLocked || !!node.attrs.imageRelV
+          const ownAnchor = !!node.attrs.imageAnchorLocked || !!relV
           const paragraphAnchors = isImage && !ownAnchor ? imageParagraphAnchors(view, pos) : []
           let paragraphAnchor: ImageParagraphAnchor | null = null
           const pickAnchor = (e: MouseEvent) => {
@@ -679,12 +683,11 @@ export function floatingObjectDragPlugin(): Plugin {
               zoom -
             drawn.offsetWidth / 2 +
             inset('Left')
-          const attrX = node.attrs.imageOffsetXEmu
-          const attrY = node.attrs.imageOffsetYEmu
           // a shape in line with text shows its offset as a shift from where it stands
           const startPxX =
             attrX != null ? Number(attrX) / EMU_PER_PX : isImage || wrapMode ? visualX : 0
-          const startPxY = attrY != null ? Number(attrY) / EMU_PER_PX : 0
+          const visualY = isImage ? (startVisualRect.top - wrapperStartRect.top) / zoom : 0
+          const startPxY = attrY != null ? Number(attrY) / EMU_PER_PX : visualY
 
           // Visual feedback: apply CSS translate during drag. Cropped pictures put
           // rot/flip (and the front/behind offset) on the overflow-hidden crop
@@ -760,6 +763,8 @@ export function floatingObjectDragPlugin(): Plugin {
               imageWrap: isImage && sideKind ? `${sideKind}-${side}` : (wrapMode ?? 'square-left'),
               imageOffsetXEmu: newX,
               imageOffsetYEmu: newY,
+              imageRelH: relH,
+              imageRelV: relV,
               imagePosH: null,
               imagePosV: null,
             }

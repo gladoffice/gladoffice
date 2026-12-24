@@ -67,13 +67,14 @@ const picture = (ed: Editor) => {
   return found!
 }
 
-/** the picture dragged by (dx, dy): it is drawn at (left, top) in a paragraph box whose left
- *  margin (its indent) is `indent`; the text paragraphs sit in the column at 40 and 300 */
+/** the picture dragged by (dx, dy): it is drawn at (left, top) in a paragraph box at `line` whose
+ *  left margin (its indent) is `indent`; the text paragraphs sit in the column at 40 and 300 */
 function drag(
   ed: Editor,
   {
     left,
     top = 100,
+    line = top,
     width = 100,
     indent = 0,
     dx = 0,
@@ -94,7 +95,7 @@ function drag(
   Object.defineProperty(wrapper, 'clientWidth', { value: 600 - indent })
   Object.defineProperty(wrapper.parentElement!, 'clientWidth', { value: 600 })
   wrapper.parentElement!.getBoundingClientRect = () => new DOMRect(COLUMN, 0, 600, 900)
-  wrapper.getBoundingClientRect = () => new DOMRect(COLUMN + indent, top, 600 - indent, 60)
+  wrapper.getBoundingClientRect = () => new DOMRect(COLUMN + indent, line, 600 - indent, 60)
   const box = wrapper.querySelector<HTMLElement>(drawn)!
   box.getBoundingClientRect = () => new DOMRect(left, top, width, 60)
   Object.defineProperty(box, 'offsetWidth', { value: 100 })
@@ -147,10 +148,22 @@ describe('the frame of a picture block', () => {
     const align = (value: string) => `relativeFrom="margin"><wp:align>${value}</wp:align>`
     const { editor, parsed } = await open(anchored(align('left'), align('top')))
     drag(editor, { left: COLUMN, dx: 40, dy: 10 })
+    // dropped 110 down, 70 below the first paragraph: 10 from the margin would be 60 too high,
+    // as the picture was drawn at its paragraph and not at the margin's top
     expect(await savedAnchor(editor, parsed)).toEqual({
       h: ['column', 40],
       v: ['paragraph', 70],
     })
+  })
+
+  it('a locked picture block aligned in the margin is dragged from where it is drawn', async () => {
+    const align = (value: string) => `relativeFrom="margin"><wp:align>${value}</wp:align>`
+    const { editor, parsed } = await open(
+      anchored(align('left'), align('top'), '<wp:wrapNone/>').replace('locked="0"', 'locked="1"'),
+    )
+    // drawn at the margin's top, 60 above its own paragraph
+    drag(editor, { left: COLUMN, top: 40, line: 100, dx: 40, dy: 10 })
+    expect(await savedAnchor(editor, parsed)).toEqual({ h: ['column', 40], v: ['paragraph', -50] })
   })
 
   const placed: [string, (ed: Editor) => void][] = [
