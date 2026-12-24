@@ -356,6 +356,19 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
   never pile up. Acceptance (`apps/audio/tests/save-safety.test.ts`): `a recovery copy of an
 MP3 tab is a WAV of the sound, named .wav`, `a new recovery capture cancels the encode of the
 last one`.
+  **Proposed, waiting for approval:** a WAV holds only the mix, so a sound file's tab that is
+  more than one plain track (a second track; a mute, solo, volume, pan, ducking or colour; more
+  than one clip, or a clip moved, faded or with its own volume) writes its copy as a project,
+  `<name>.gladaudio`, marked `asNew` (shell.md, Restore): a restored WAV had one track, and was silent when
+  the only track with sound was muted. Its sounds are the files a save writes, FLACs where a sound
+  has none yet: they and the ZIP are made in the encode Worker, as for every save of a project (ten
+  minutes of stereo held the page for seconds), and a sound's file is kept for the next copy. One plain track stays a WAV, without the track's name.
+  A Save or a newer copy stops the Worker. A project over the 2 GiB a reader takes has no copy, and
+  the shell says so once with the reason. Where storage has no
+  room for it (`EditorSaveOptions.small`), the copy is the WAV of the mix, marked `saveAsFirst`.
+  Acceptance (`apps/audio/tests/save-safety.test.ts`): `a recovery copy of a sound tab with
+tracks or a mixer setting is a project`; (`encode-resample.test.ts`): `a project's sounds and ZIP are made in the encode Worker, a sound once, and the document keeps its samples`, `a stopped
+recovery copy of a project terminates the encode Worker`.
   **A restored tab never writes less over the file than it had.** A WAV cannot hold an ID3
   frame, a Vorbis comment or a FLAC's cover, so the copy of an MP3, FLAC or Opus also keeps the
   start of that file, up to its sound, and the document's Info in one private chunk (`gSrc`,

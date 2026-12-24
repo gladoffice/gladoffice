@@ -279,9 +279,10 @@ async function persistRecovery(tab: Tab): Promise<void> {
     try {
       await platform.autosave.put(file)
     } catch (error) {
-      if (tab.kind !== 'image' || (error as { code?: unknown }).code !== 'quota-exceeded')
-        throw error
-      // the flat picture may fit where its layers do not (docs/spec/image-editor.md, Recovery copies)
+      const smaller = tab.kind === 'image' || tab.kind === 'audio'
+      if (!smaller || (error as { code?: unknown }).code !== 'quota-exceeded') throw error
+      // the flat picture may fit where its layers do not, and a mix where its tracks do not
+      // (docs/spec/image-editor.md, Recovery copies; docs/spec/audio.md, Recovery)
       file = recoveryCopy(tab, await serialize(tab, 'small'))
       if (tab.closed) return
       await platform.autosave.put(file)

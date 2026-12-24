@@ -4,12 +4,15 @@
 // WAVs that never pile up, a take is never lost, and a change the file does not hold keeps
 // the file's own bytes.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { unzipSync } from 'fflate'
 import { flushSync } from 'svelte'
 import type { OfficeFile } from '@gladoffice/platform'
 import { AudioDoc, readWav } from '@gladoffice/audio-core'
 import {
   RATE,
+  applyEffect,
   click,
+  controls,
   open,
   ramp,
   setup,
@@ -92,16 +95,49 @@ describe('saves that must not be lost', () => {
 
   it('a recovery copy of an MP3 tab is a WAV of the sound, named .wav', async () => {
     await open(mp3File())
-    click('toolbar.addTrack')
+    await applyEffect('effect.gain', [-1])
     const copy = await ui.handle!.save({ background: true })
     expect(copy).toMatchObject({ id: 'talk', name: 'talk.wav', mimeType: 'audio/wav' })
     expect(readWav(copy.bytes).channels[0]).toHaveLength(RATE)
     expect(encodeMp3).not.toHaveBeenCalled()
   })
 
+  it('a recovery copy of a sound tab with tracks or a mixer setting is a project', async () => {
+    // muted, the one track with sound left a silent WAV
+    await open(soundFile([ramp(1), ramp(1)]))
+    await applyEffect('effect.gain', [-1])
+    click('toolbar.addTrack')
+    click('track.mute')
+    const tracks = () => controls('track.mute').map((b) => b.getAttribute('aria-pressed'))
+    const before = tracks()
+    expect(before).toEqual(['true', 'false'])
+    const copy = await ui.handle!.save({ background: true })
+    expect(copy).toMatchObject({ id: 'voice.wav', name: 'voice.gladaudio', asNew: true })
+    // where storage has no room for it, the mix, which never goes over the file unasked
+    const small = await ui.handle!.save({ background: true, small: true })
+    expect(small).toMatchObject({ name: 'voice.wav', saveAsFirst: true })
+    expect(small.asNew).toBeUndefined()
+    // a save waiting for the copy stops it
+    const stopped = ui.handle!.save({ background: true })
+    ui.handle!.stopRecoveryCopy!()
+    await expect(stopped).rejects.toMatchObject({ name: 'AbortError' })
+    // its sounds are the files a save writes
+    const sounds = (file: OfficeFile) =>
+      Object.keys(unzipSync(file.bytes)).map((entry) => entry.replace(/^media\/.*\./, ''))
+    expect(sounds(copy)).toEqual(['mimetype', 'flac', 'project.json'])
+    const project = await ui.handle!.save({ format: 'gladaudio' })
+    expect(sounds(project)).toEqual(['mimetype', 'flac', 'project.json'])
+    ui.handle!.dispose()
+    await open(copy)
+    expect(tracks()).toEqual(before)
+    click('track.mute')
+    const sound = readWav((await ui.handle!.save({ format: 'wav24' })).bytes).channels[0]!
+    expect(Math.max(...sound)).toBeGreaterThan(0.5)
+  })
+
   it('a new recovery capture cancels the encode of the last one', async () => {
     await open(mp3File())
-    click('toolbar.addTrack')
+    await applyEffect('effect.gain', [-1])
     const encode = holdEncode()
     const first = ui.handle!.save({ background: true })
     await vi.waitFor(() => expect(encode.signals).toHaveLength(1))

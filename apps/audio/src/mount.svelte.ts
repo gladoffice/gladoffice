@@ -56,6 +56,19 @@ const holdsLabels = (encoding: EncodingId | undefined) => !!encoding?.startsWith
 
 type TagParts = (typeof import('./sound-info'))['soundInfoParts']
 let tagParts: TagParts | undefined
+/** a document whose mix is all of it: one track as recorded, its sound in one clip from 0 */
+const onePlainTrack = ([track, ...others]: AudioDoc['tracks']): boolean =>
+  !others.length &&
+  (!track ||
+    (track.volume === 1 &&
+      !track.mute &&
+      !track.solo &&
+      !track.pan &&
+      !track.ducking &&
+      !track.colour &&
+      track.clips.length < 2 &&
+      track.clips.every((c) => !c.at && (c.volume ?? 1) === 1 && !c.fadeIn && !c.fadeOut)))
+
 /**
  * The tag reader and the one writer of Info into sound files (docs/format/gladaudio.md, One
  * save rule; sound-info.ts), one chunk (`sound-tags`) kept out of the first open
@@ -481,7 +494,7 @@ export async function mountEditor(
         )
         // its sounds' first FLAC encode counts nothing
         const bytes = await withBeat(onProgress, async () =>
-          (await import('./project')).saveProject(frozen, info ?? { bits }),
+          (await import('./project')).saveProject(frozen, info ?? { bits }, signal),
         )
         return { bytes, state, rev: at, dropped: [] }
       }
@@ -616,11 +629,22 @@ export async function mountEditor(
       const own = chosen?.id ?? (onDisk && !converted ? sourceTarget()?.id : undefined) ?? format
       // a sound tab's recovery copy is a WAV at the file's depth, whatever the tab saves as:
       // quick and lossless (owner decision, 2026-12-17; docs/spec/audio.md, Recovery)
-      const recovery = !!options?.background && !isProjectFormat(own)
-      const writing: FormatId = recovery ? (bits === 24 ? 'wav24' : 'wav') : own
+      const background = !!options?.background && !isProjectFormat(own)
+      // more than a WAV holds is a project, restored as a new one; where storage has no room for
+      // that, the WAV of the mix, which a restored tab saves elsewhere
+      const layered = background && !onePlainTrack(doc.tracks)
+      const asProject = layered && !options?.small
+      const recovery = background && !asProject
+      const writing: FormatId = asProject
+        ? 'gladaudio'
+        : recovery
+          ? bits === 24
+            ? 'wav24'
+            : 'wav'
+          : own
       if (!options?.background) savingFormat = own
-      const fileName = recovery
-        ? `${base(name)}.wav`
+      const fileName = background
+        ? `${base(name)}.${asProject ? 'gladaudio' : 'wav'}`
         : chosen && !chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`))
           ? `${base(name)}.${chosen.extensions[0]}`
           : name
@@ -685,6 +709,8 @@ export async function mountEditor(
         id: original?.id ?? untitledId,
         name: fileName,
         ...(recovery ? recoveryCopy(bytes, mixed.meta) : { bytes }),
+        ...(asProject ? { asNew: true as const } : {}),
+        ...(layered && !asProject ? { saveAsFirst: true as const } : {}),
         mimeType,
         lastModified: Date.now(),
         rev: mixedRev,
