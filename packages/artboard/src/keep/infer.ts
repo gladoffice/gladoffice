@@ -295,15 +295,10 @@ function find(
         role === 'collection' && el.type === 'group'
           ? el.children.filter((c): c is GroupElement => c.type === 'group' && c.role === 'item')
           : []
+      // the words in the user's own menu or button are content, their group is not
+      const whole = side === 'template' || el.type !== 'group'
       if (items.length) collection(el as GroupElement, items)
-      else if (
-        role &&
-        role !== 'section' &&
-        role !== 'item' &&
-        // the words in the user's own menu or button are content, their group is not
-        !(side === 'source' && el.type === 'group')
-      )
-        out.push({ ...at, role })
+      else if (role && role !== 'section' && role !== 'item' && whole) out.push({ ...at, role })
       // a page band or a decorative group may hold elements with roles; an item group's
       // slots read as one entry (a card's heading, price and body together)
       else if (el.type === 'group') {

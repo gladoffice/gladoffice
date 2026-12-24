@@ -30,12 +30,11 @@ export function readable(page: Ground, el: CanvasElement, colours: string[]): st
   return colours.find((c) => contrastRatio(c, ground) >= 3) ?? colours[0]!
 }
 
-const shrink = (els: CanvasElement[], k: number, { width, height }: Size) =>
-  resizePageContent(
-    { id: '', background: '', elements: els },
-    { width, height },
-    { width: width * k, height: height * k },
-  )
+const shrink = (elements: CanvasElement[], k: number, size: Size) =>
+  resizePageContent({ id: '', background: '', elements }, size, {
+    width: size.width * k,
+    height: size.height * k,
+  })
 
 /** `els` moved as one to the first free place: their own if `stay`, else down the page, then across */
 function place(els: CanvasElement[], busy: Rect[], page: Size, stay: boolean): boolean {

@@ -4,10 +4,10 @@
 // layout taken by one page that keeps its content. Pure: the editor, the agent's
 // `template_page` and the CLI's `design apply-template --template-page` commit the result
 // in one undo step.
-import type { ArtboardDocument, CanvasElement, Page } from '../types'
+import type { ArtboardDocument, Page } from '../types'
 import { resolveKind } from '../export/html/kind'
 import { copyPages } from '../utils/resize'
-import { docKindFor, kindFamily, replacePage } from '../utils/pages'
+import { docKindFor, forEachElement, kindFamily, remapPageLinks, replacePage } from '../utils/pages'
 import { isEmptyPage } from '../utils/empty-page'
 import { sampleId } from '../utils/sample'
 import { putKept } from '../utils/take-template'
@@ -47,8 +47,11 @@ export function addTemplatePage(
   linkToDocument(page!, template, doc)
   const replaced = replaceEmpty && isEmptyPage(doc, doc.pages[at]!)
   // the replacement takes the empty page's id, so every link to that page still arrives
-  if (replaced) replacePage(doc, at, [renamed(page!, doc.pages[at]!.id)])
-  else doc.pages.splice(at + 1, 0, page!)
+  if (replaced) {
+    const { id } = doc.pages[at]!
+    remapPageLinks([page!], new Map([[page!.id, id]]))
+    replacePage(doc, at, [{ ...page!, id }])
+  } else doc.pages.splice(at + 1, 0, page!)
   return { index: replaced ? at : at + 1, replaced }
 }
 
@@ -60,31 +63,14 @@ export function addTemplatePage(
  */
 function linkToDocument(page: Page, template: Pages, doc: ArtboardDocument): void {
   const own = new Set([page.id, ...doc.pages.map((p) => p.id)])
-  const visit = (els: CanvasElement[]) => {
-    for (const el of els) {
-      if (el.type === 'group') visit(el.children)
-      if (!el.link || !('page' in el.link) || own.has(el.link.page)) continue
-      const target = el.link.page
-      const name = template.pages.find((p) => p.id === target)?.name
-      const to = name ? doc.pages.find((p) => p.name === name) : undefined
-      if (to) el.link = { page: to.id }
-      else delete el.link
-    }
-  }
-  visit(page.elements)
-}
-
-/** the page with id `id`, its links to itself following it */
-function renamed(page: Page, id: string): Page {
-  const previous = page.id
-  const visit = (els: CanvasElement[]) => {
-    for (const el of els) {
-      if (el.type === 'group') visit(el.children)
-      if (el.link && 'page' in el.link && el.link.page === previous) el.link.page = id
-    }
-  }
-  visit(page.elements)
-  return { ...page, id }
+  forEachElement(page, (el) => {
+    if (!el.link || !('page' in el.link) || own.has(el.link.page)) return
+    const target = el.link.page
+    const name = template.pages.find((p) => p.id === target)?.name
+    const to = name ? doc.pages.find((p) => p.name === name) : undefined
+    if (to) el.link = { page: to.id }
+    else delete el.link
+  })
 }
 
 /** what the agent's and the CLI's one-page call does, before it is committed */

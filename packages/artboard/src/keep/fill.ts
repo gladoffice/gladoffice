@@ -478,9 +478,7 @@ interface Follower {
 // ───────────────────────────── text
 
 /** a text's look that stays when it was set by hand */
-const HAND = new Set(
-  'color fontFamily fontWeight fontStretch fontVariation italic underline strike'.split(' '),
-)
+const HAND = /^(color|font(Family|Weight|Stretch|Variation)|italic|underline|strike)$/
 
 export function fillText(el: TextElement, item: ContentText, page?: Page) {
   // the template's first sample paragraph sets the spacing and alignment
@@ -521,7 +519,7 @@ export function fillText(el: TextElement, item: ContentText, page?: Page) {
   } else if (el.listStyle && el.listStyle !== 'none' && item.paragraphs.length < 2)
     delete el.listStyle
   const { custom, ...was } = item.el ?? {}
-  const hand = Object.entries(was).filter(([k]) => HAND.has(k) && custom?.includes(k))
+  const hand = Object.entries(was).filter(([k]) => HAND.test(k) && custom?.includes(k))
   const { color } = el
   carry(el, Object.fromEntries(hand), custom)
   if (page && el.color !== color) el.color = readable(page, el, [el.color, color])
