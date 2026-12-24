@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 5981          |
+| xlsx-gateway | `6f20ab6380`    | 6007          |
 | xlsx-engine  | `6f20ab6380`    | 7133          |
 | docx-engine  | `2490e20db8`    | open          |
 
@@ -156,8 +156,12 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `tests/chart-visual-size.test.ts`.
 - `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot.ts`, `src/gateway/xlsx-pivot-add.ts`,
   `src/gateway/xlsx-pivot-expand.ts`: the caption row, header texts and number formats as Excel
-  writes them; XML reader. Tests: `tests/pivot-layout-excel.test.ts`,
-  `tests/pivot-relayout-roundtrip.test.ts`.
+  writes them; XML reader; a source read in one pass; a refresh names its pivot, as two can share
+  a cache. Tests: `tests/pivot-layout-excel.test.ts`, `tests/pivot-relayout-roundtrip.test.ts`,
+  apps/sheets/tests/xlsx-pivot-add.test.ts and xlsx-pivot-expand.test.ts.
+- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot-add.ts`: the shared strings are read by
+  `src/glad/shared-strings.ts`: empty items count, a reading above the letters does not. Test:
+  `tests/shared-strings.test.ts`.
 - `src/gateway/xlsx-gateway.ts`: the save calls our steps (`src/glad/save-parts.ts`, kept formula
   results, table growth, spilled formulas) and keeps untouched parts byte for byte. Tests:
   `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`.

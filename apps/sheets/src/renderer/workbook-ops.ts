@@ -18,7 +18,7 @@ import type {
   DeleteTableColumnOperation,
   DeleteTableRowOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { columnLabel, parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { renameRefSheet } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import {
   newColumnNames,

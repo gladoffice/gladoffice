@@ -10,6 +10,7 @@ import {
   MAX_RANGE_CELLS,
   cellAreaSchema,
   conditionalRuleSchema,
+  filterColumnStateSchema,
   protectedRangesSchema,
   sheetProtectionSchema,
 } from './file-schema'
@@ -32,51 +33,6 @@ export const workbookCellRecordSchema = z
     rich: z.array(richRunSchema).optional(),
   })
   .strict()
-
-/// OOXML customFilter comparison operators; absent means "equal". Wildcard
-/// matching (contains / begins with) is encoded in the value string itself.
-const customFilterOperatorSchema = z.enum([
-  'equal',
-  'notEqual',
-  'greaterThan',
-  'greaterThanOrEqual',
-  'lessThan',
-  'lessThanOrEqual',
-])
-
-/// One filter column's criteria — shared by the save snapshot
-/// (WorkbookFilterState) and the open-time restore (WorkbookRangeResult).
-export const filterColumnStateSchema = z
-  .object({
-    /// 0-based offset from the filter range's first column, per OOXML.
-    colId: z.number().int().nonnegative().max(16_383),
-    /// Filter values are cell texts, so they share the cell's 32,767 cap.
-    values: z.array(z.string().max(32_767)).max(10_000).optional(),
-    blank: z.boolean().optional(),
-    customs: z
-      .object({
-        and: z.boolean().optional(),
-        filters: z
-          .array(
-            z
-              .object({
-                val: z.union([z.string().max(32_767), z.number().finite()]),
-                operator: customFilterOperatorSchema.optional(),
-              })
-              .strict(),
-          )
-          .min(1)
-          .max(2),
-      })
-      .strict()
-      .optional(),
-  })
-  .strict()
-  .refine(
-    (column) =>
-      column.values !== undefined || column.blank !== undefined || column.customs !== undefined,
-    { message: 'A filter column needs values, a blank flag, or custom criteria.' },
-  )
 
 export const workbookRangeResultSchema = z
   .object({

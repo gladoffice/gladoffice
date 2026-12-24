@@ -16,8 +16,7 @@ import {
   workbookChartEditSchema,
   workbookVisualEditSchema,
 } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
-import { cellScalarSchema, cellAreaSchema } from './file-schema'
-import { filterColumnStateSchema } from './range-schema'
+import { cellScalarSchema, cellAreaSchema, filterColumnStateSchema } from './file-schema'
 
 export const workbookCellEditSchema = z
   .object({
