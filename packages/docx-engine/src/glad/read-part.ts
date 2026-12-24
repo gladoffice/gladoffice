@@ -10,7 +10,11 @@ import { inflateRawWithinCap, readVerifiedZipDirectory } from '@gladoffice/zip-g
  */
 export async function docxPartBase64(docxBytes: Uint8Array, path: string): Promise<string | null> {
   try {
-    const part = (await readVerifiedZipDirectory(docxBytes)).find((entry) => entry.name === path)
+    // the gate's own `name` is Latin-1; a Chinese Word gives a chart's workbook a Chinese name
+    const named = new TextDecoder()
+    const part = (await readVerifiedZipDirectory(docxBytes)).find(
+      (entry) => named.decode(entry.rawName) === path,
+    )
     if (!part) return null
     const raw = docxBytes.subarray(part.dataStart, part.dataStart + part.csize)
     const bytes = part.method === 0 ? raw : await inflateRawWithinCap(raw, part.usize)
