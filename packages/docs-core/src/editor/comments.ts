@@ -115,7 +115,7 @@ export function removeCommentsFromDoc(editor: Editor, victims: Iterable<string>)
   if (tr.steps.length > 0) editor.view.dispatch(tr)
 }
 
-/** Append `newId` to every text range anchored by the `parentId` comment (Word: replies share the parent anchor) */
+/** Append `newId` to every range of the `parentId` comment, over paragraphs too (Word: replies share the parent anchor) */
 export function addReplyToCommentRange(editor: Editor, parentId: string, newId: string): boolean {
   const { state } = editor
   const markType = state.schema.marks.comment
@@ -123,7 +123,15 @@ export function addReplyToCommentRange(editor: Editor, parentId: string, newId: 
   tr.setMeta(TRACK_IGNORE, true)
   let found = false
   state.doc.descendants((node, pos) => {
-    if (!node.isInline) return
+    if (!node.isInline) {
+      for (const attr of ['commentStarts', 'commentEnds']) {
+        const ids = node.attrs[attr] as string[] | null | undefined
+        if (!ids?.includes(parentId)) continue
+        found = true
+        tr.setNodeAttribute(pos, attr, [...ids, newId])
+      }
+      return
+    }
     const existing = node.marks.find((m) => m.type === markType)
     if (!existing) return
     const ids = String(existing.attrs.ids ?? '')
