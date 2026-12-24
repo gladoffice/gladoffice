@@ -181,12 +181,42 @@ function pictureNotice(project: Project): TranslationMessage[] {
   return count > 0 ? [{ key: 'io.svg.linkedPictures', vars: { count } }] : []
 }
 
+/** The most levels of elements an import reads: it, the canvas and the exports recurse. */
+export const MAX_IMPORT_LEVELS = 500
+
+/** An SVG nested deeper than MAX_IMPORT_LEVELS is not imported. */
+export class NestedTooDeepError extends Error {
+  constructor() {
+    super(
+      `Unable to import SVG: its groups are nested more than ${MAX_IMPORT_LEVELS} levels deep. Ungroup some of them in the app it was made in.`,
+    )
+    this.name = 'NestedTooDeepError'
+  }
+}
+
+function checkLevels(document: Document): void {
+  let level = 1
+  for (let at: Element | null = document.documentElement; at;) {
+    if (at.firstElementChild) {
+      at = at.firstElementChild
+      if (++level > MAX_IMPORT_LEVELS) throw new NestedTooDeepError()
+      continue
+    }
+    while (at && !at.nextElementSibling) {
+      at = at.parentElement
+      level -= 1
+    }
+    at = at?.nextElementSibling ?? null
+  }
+}
+
 /** The import of a parsed SVG, which it uses up; text that did not parse throws. */
 function* importedProject(
   svg: Document | string,
   fileName: string,
   boneGroups = false,
 ): Generator<void, OpenedSvg> {
+  if (typeof svg !== 'string') checkLevels(svg)
   // the Dublin Core becomes the project's info, not a kept copy beside it (svg-info.ts)
   const info = typeof svg === 'string' ? undefined : takeDublinCore(svg)
   yield
