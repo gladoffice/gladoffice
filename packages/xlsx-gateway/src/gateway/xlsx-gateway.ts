@@ -1324,6 +1324,7 @@ export async function planCellEditsToXlsx(
       sourceSheetName,
       addition.name,
       touchedEntries,
+      tableAdditions,
     )
     if (parts.droppedPrinterSettings) cloneXml = stripPageSetupRelIds(cloneXml)
     cloneXml = renameTablesInWorksheet(cloneXml, parts.tableNames)

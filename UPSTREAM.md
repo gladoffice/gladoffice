@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
-| xlsx-gateway | `6f20ab6380`    | 6498          |
+| xlsx-gateway | `6f20ab6380`    | 6506          |
 | xlsx-engine  | `6f20ab6380`    | 7146          |
 | docx-engine  | `6f20ab6380`    | 3054          |
 
@@ -295,6 +295,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   panel, which is JSON there, is written as Excel's own (`src/glad/dv-list.ts`), one of several
   choices for a cell too; `repairLists`, called by `src/gateway/xlsx-gateway.ts` before its edits,
   mends the lists older versions wrote. Test: `apps/sheets/tests/validation-list-save.test.ts`.
+- `src/gateway/xlsx-pivot.ts` gives a PivotTable's name; `src/gateway/xlsx-sheet-clone.ts` keeps a
+  copy's tables off the names of the tables the save adds. Test: `apps/sheets/tests/workbook-names.test.ts`.
 - The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters
   (`src/gateway/xlsx-filter.ts`), the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is
   placed by `src/glad/sheet-children.ts`, not before the first tag of a list found anywhere in the text;

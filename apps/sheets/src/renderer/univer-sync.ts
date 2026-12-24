@@ -15,8 +15,6 @@ export {
   MINIMUM_SHEET_COLUMN_COUNT,
   syncUniver,
   loadSnapshotIntoUniver,
-  nextSessionPivotName,
-  nextSessionTableName,
   applyFormatPatchToRange,
   setRangeStyleKey,
   toUniverFreeze,

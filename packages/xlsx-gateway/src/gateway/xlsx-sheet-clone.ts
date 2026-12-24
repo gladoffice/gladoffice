@@ -64,6 +64,7 @@ export async function cloneSheetParts(
   sourceName: string,
   cloneName: string,
   touchedEntries: Set<string>,
+  newTables: readonly { readonly name: string }[] = [],
 ): Promise<ClonedSheetParts> {
   const paths = await pkg.paths()
   const names = new PartNames(paths)
@@ -89,6 +90,8 @@ export async function cloneSheetParts(
     cloneName,
     taken: new Set([...paths, ...(pkg.removedPaths?.() ?? [])]),
     tableNamesTaken: new Set([
+      // GladOffice: the tables this save adds after the copy
+      ...newTables.map(({ name }) => name.toLowerCase()),
       ...tableXmls.flatMap((xml) =>
         ['name', 'displayName'].flatMap((attribute) => {
           const value = tableAttribute(xml, attribute)

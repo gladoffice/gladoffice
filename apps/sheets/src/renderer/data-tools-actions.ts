@@ -42,6 +42,7 @@ import {
   type StructuralJournalOp,
 } from './edit-journal'
 import { beginUndoBatch, inOneStep } from './undo-batch'
+import { tableAndDefinedNames } from './workbook-names'
 import { resolveGoToRef, type GoToNameEntry } from './goto'
 import { getLang, t } from './i18n/locale'
 import { regionCsvCell } from './region-typing'
@@ -290,10 +291,12 @@ function definedNameFromLabel(label: string): string | null {
 /// the selection's top row) or per row (labels in its left column). The
 /// defined-name mutation listener journals each insert.
 export function handleCreateNamesFromSelection(ctx: DataToolsContext, mode: 'top' | 'left'): void {
-  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
+  const runtime = ctx.univerRef.current
+  const state = ctx.lazyWorkbookRef.current
+  const workbook = runtime?.univerAPI.getActiveWorkbook()
   const worksheet = workbook?.getActiveSheet()
   const selection = workbook?.getActiveRange()?.getRange()
-  if (!workbook || !worksheet || !selection) {
+  if (!runtime || !state || !workbook || !worksheet || !selection) {
     ctx.setMessage(t('appSelectCellFirst'))
     return
   }
@@ -342,9 +345,7 @@ export function handleCreateNamesFromSelection(ctx: DataToolsContext, mode: 'top
   // without error; a second entry with the same name fails the next save.
   // Dedupe here — against existing names and within the batch, both
   // case-insensitive like Excel.
-  const taken = new Set(
-    univerDefinedNames(ctx.univerRef.current).map((defined) => defined.getName().toLowerCase()),
-  )
+  const taken = new Set(tableAndDefinedNames(runtime, state).map((name) => name.toLowerCase()))
   let created = 0
   let skipped = 0
   for (const entry of entries) {

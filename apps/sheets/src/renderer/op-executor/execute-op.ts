@@ -53,6 +53,7 @@ import {
   recordHyperlinkEdit,
 } from '../edit-journal'
 import { refreshPivotTables } from '../pivot-actions'
+import { refuseTakenDefinedName } from '../workbook-names'
 import { holdsVisuals } from '../univer-state'
 import { lazyGateFailure, editPivotTarget, tableOverlapping } from '../plan-operations'
 import {
@@ -397,6 +398,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     applyAiDataValidation(runtime, sheetById(op.sheetId), op, state.file.date1904 === true)
   } else if (op.op === 'add_defined_name') {
     if (!workbook) throw new Error(t('appNoWorkbookOpen'))
+    refuseTakenDefinedName(runtime, state, op.name)
     workbook.insertDefinedName(op.name, op.ref)
   } else if (op.op === 'delete_defined_name') {
     if (!workbook) throw new Error(t('appNoWorkbookOpen'))

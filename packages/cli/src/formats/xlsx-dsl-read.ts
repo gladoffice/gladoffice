@@ -91,8 +91,9 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   const tableNames: string[] = []
   for (const path of (await entries.paths()).filter((f) => /^xl\/tables\/[^/]+\.xml$/.test(f))) {
     const xml = await entries.readText(path)
-    const name = /<table\b[^>]*\b(?:displayName|name)="([^"]+)"/.exec(xml)?.[1]
-    if (name) tableNames.push(unescapeXml(name))
+    const root = /<table\b[^>]*>/.exec(xml)?.[0] ?? ''
+    for (const [, name] of root.matchAll(/\s(?:displayName|name)="([^"]+)"/g))
+      tableNames.push(unescapeXml(name!))
   }
   return {
     activeSheet: sheets[active]?.name ?? sheets[0]?.name ?? null,

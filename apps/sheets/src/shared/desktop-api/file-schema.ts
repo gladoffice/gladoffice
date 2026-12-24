@@ -285,6 +285,8 @@ const worksheetMetadataSchema = z
             path: z.string().min(1),
             cachePath: z.string().min(1).nullable(),
             outputRef: z.string().min(1),
+            /// Not from the engine: known once the definition is read.
+            name: z.string().optional(),
             /// Pivot style bands resolved sidecar-side from pivotTableStyleInfo
             /// (Excel keeps pivot styling out of cell xfs). Each band carries
             /// fill / font color / bold; an absent value inherits the band

@@ -206,6 +206,7 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
           .then((definition) => {
             if (lazyWorkbookRef.current === state) {
               state.pivotDefinitions.set(pivot.path, definition)
+              pivot.name = definition.name
             }
           })
           .catch(() => undefined)
