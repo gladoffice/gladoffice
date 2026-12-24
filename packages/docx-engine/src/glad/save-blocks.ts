@@ -64,7 +64,7 @@ export function paragraphWriter(
         ...ctx,
         allocateHyperlinkRel: (href) => links.get(href) ?? 'gone',
         allocateBookmarkId: () => 0,
-        allocateRevisionId: () => '0',
+        allocateRevisionId: undefined,
       })
       const merged = mergeParagraph(original, was, now, carried)
       if (merged !== null) return merged

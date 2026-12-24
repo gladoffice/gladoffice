@@ -121,6 +121,12 @@ describe('an edited paragraph keeps its original XML', () => {
     const xml = await save((e) => e.commands.insertContentAt(after(e, 'two'), '!'), tracked)
     expect(xml).toBe(swap('>two<', '>two!<', tracked))
   })
+  it('typing in an insertion that has a deletion in it', async () => {
+    const within = INSERTED.replace('</w:ins>', `${DELETED}${own('text ')}</w:ins>`)
+    const whole = `<w:p>${own('One ')}${within}${own('two')}</w:p>`
+    const xml = await save((e) => e.commands.insertContentAt(after(e, 'two'), '!'), whole)
+    expect(xml).toBe(swap('>two<', '>two!<', whole))
+  })
   it('Accept All', async () => {
     const xml = await save((e) => acceptAllRevisions(e), tracked)
     expect(xml).toBe(swap(INSERTED, run('new '), swap(DELETED, '', tracked)))
