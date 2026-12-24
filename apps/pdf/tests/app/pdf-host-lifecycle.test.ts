@@ -256,18 +256,6 @@ it('PDF unopened original bytes retain an adopted Save As identity during recove
   });
 });
 
-function editDuringSerialization(count: number) {
-  const real = session.currentDocumentBytes;
-  const serialize = vi.spyOn(session, 'currentDocumentBytes');
-  for (let i = 0; i < count; i++)
-    serialize.mockImplementationOnce(async () => {
-      const bytes = await real();
-      documentStore.getState().bump();
-      return bytes;
-    });
-  return serialize;
-}
-
 it('PDF: an edit made while a save writes keeps the tab unsaved', async () => {
   // every change is a revision the shell hears (docs/spec/shell.md, Save state)
   const context = await open();
@@ -284,23 +272,23 @@ it('PDF: an edit made while a save writes keeps the tab unsaved', async () => {
   expect(context.onDirty).not.toHaveBeenCalled();
 });
 
-it('PDF save retries once when an edit lands during serialization', async () => {
-  await open();
-  const serialize = editDuringSerialization(1);
+it('PDF: an edit made while a save is finished is a later revision, and the save still holds', async () => {
+  const context = await open();
+  const onEdit = vi.fn();
+  context.onEdit = onEdit;
+  documentStore.getState().bump();
+  const real = session.currentDocumentBytes;
+  const serialize = vi
+    .spyOn(session, 'currentDocumentBytes')
+    .mockImplementationOnce(async (onRead) => {
+      const bytes = await real(onRead);
+      documentStore.getState().bump();
+      return bytes;
+    });
   const file = await handle!.save();
-  expect(file.bytes.length).toBeGreaterThan(0);
-  expect(serialize).toHaveBeenCalledTimes(2);
-});
-
-it('PDF save reports a failure, not a cancel, when edits keep landing during serialization', async () => {
-  await open();
-  editDuringSerialization(2);
-  const error = await handle!.save().then(
-    () => null,
-    (e: unknown) => e as Error,
-  );
-  expect(error?.name).not.toBe('AbortError');
-  expect(error?.message).toBe('The PDF could not be saved. Your edits are still open.');
+  expect(serialize).toHaveBeenCalledTimes(1);
+  expect([file.rev, onEdit.mock.lastCall![0]]).toEqual([1, 2]);
+  saved(file);
   expect(documentStore.getState().dirty).toBe(true);
 });
 

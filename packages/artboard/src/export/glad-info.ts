@@ -3,10 +3,10 @@
  * A `.glad` document's `info` (docs/format/glad.md, Info; docs/spec/document-info.md):
  * Document properties › Info, the common metadata and Office's subject, category and company.
  */
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   METADATA_FIELDS,
   METADATA_LIMITS,
-  cut,
   readMetadata,
   unwritable,
 } from '@gladoffice/gladformat/metadata'
@@ -35,7 +35,7 @@ export function sanitizeInfo(raw: Record<string, unknown>): void {
     for (const field of OFFICE_INFO_FIELDS) {
       const value = i[field]
       if (typeof value === 'string' && value && !unwritable(value))
-        info[field] = cut(value, METADATA_LIMITS.text)
+        info[field] = cutText(value, METADATA_LIMITS.text)
     }
   }
   info = cleanDocInfo(info)

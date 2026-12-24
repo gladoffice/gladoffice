@@ -45,6 +45,7 @@ import { forEachModelSource, modelRefId } from '@gladoffice/artboard/template-ru
 import { CliError, EXIT, newerFormatError, unavailable, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
+import { warnRunning } from '../open-files'
 import {
   GLAD_LIMITS,
   readFolderInput,
@@ -262,8 +263,21 @@ export function assertNotOverNewer(notes: GladReadNotes, input: string, output: 
 }
 
 /** the design as a `.glad` file (the file carries no save time: design.md, Git-friendly) */
-export function serializeDesign(doc: ArtboardDocument): Promise<Uint8Array> {
-  return writeGlad(doc)
+export async function serializeDesign(doc: ArtboardDocument): Promise<Uint8Array> {
+  const notes = newNotes()
+  const bytes = await writeGlad(doc, undefined, notes)
+  warnLeftOut(notes)
+  return bytes
+}
+
+/** What the file cannot hold is said, never left out silently (design.md, Resets are named). */
+function warnLeftOut({ resets = [] }: GladReadNotes): void {
+  if (resets.length)
+    warnRunning({
+      code: 'value_reset',
+      message: `${resets.length} value(s) the .glad format cannot hold were reset or left out of the file, first: ${resets[0]}`,
+      suggestion: 'set a value inside its limits (guide design lists each field)',
+    })
 }
 
 /**
@@ -289,7 +303,10 @@ export async function saveDesign(
   folder: boolean,
 ): Promise<void> {
   if (!folder) return writeChecked(output, await serializeDesign(doc))
-  await writePackageFolder(output, await gladEntries(doc), GLAD_LIMITS, gladFolderFormat)
+  const notes = newNotes()
+  const entries = await gladEntries(doc, undefined, notes)
+  warnLeftOut(notes)
+  await writePackageFolder(output, entries, GLAD_LIMITS, gladFolderFormat)
 }
 
 // ── validation ─────────────────────────────────────────────────────────

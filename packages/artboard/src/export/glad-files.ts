@@ -151,7 +151,8 @@ export function resetsOf(before: unknown, after: unknown, path = ''): string[] {
     return Object.keys(before).flatMap((key) => {
       const inner = path ? `${path}.${key}` : key
       if (key in after) return resetsOf(before[key], after[key], inner)
-      // an override that holds nothing (`responsive: {tablet: {}}`) loses nothing when dropped
+      // an override that holds nothing (`responsive: {tablet: {}}`) loses nothing when dropped,
+      // nor does an empty list or a switch that is off
       return holdsNothing(before[key]) ? [] : [`${inner}: ${shown(before[key])} was dropped`]
     })
   }
@@ -164,7 +165,8 @@ export function resetsOf(before: unknown, after: unknown, path = ''): string[] {
 }
 
 const holdsNothing = (value: unknown): boolean =>
-  isObject(value) && Object.values(value).every(holdsNothing)
+  value === false ||
+  ((isObject(value) || Array.isArray(value)) && Object.values(value).every(holdsNothing))
 
 /** a refusal of the package, "Not a valid .glad design file: …" */
 type Fail = (reason: string) => never

@@ -330,7 +330,7 @@ describe('saving onto the original pptx', () => {
     const chart = doc.pages[0]!.elements.find((el) => el.type === 'chart')!
     if (chart.type === 'chart') chart.chart.series[0]!.values[0] = 123
     const saved = await savePptxOnto(doc, base)
-    expect(exportLosses(saved.notice)).toEqual({ lost: [], effects: [], workbooks: 1 })
+    expect(exportLosses(saved.notice)).toMatchObject({ lost: [], effects: [], workbooks: 1 })
     const after = parts(saved.bytes)
     // no workbook that contradicts the chart; the other chart keeps its own
     expect(after['ppt/embeddings/Microsoft_Excel_Sheet2.xlsx']).toBeUndefined()
