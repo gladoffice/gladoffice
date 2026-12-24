@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -11,6 +12,7 @@ import {
   nextIndexWaitStall,
   normalizeVisibleRange,
 } from '../src/renderer/univer-sync'
+import { loadRange } from '../src/renderer/univer-sync/range-loading'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 
 /// loadWorkbookSkeleton clears the unit's undo history and sets the Region's locale through the
@@ -262,6 +264,7 @@ function streamedState(options: {
     hiddenFileRows: new Map(),
     hiddenRowsCoveredThrough: new Map(),
     editJournal: {
+      ...createEditJournal(),
       structuralOps: new Map(options.ops ? [['sheet-1', options.ops]] : []),
       cells: new Map(
         options.journalCells
@@ -391,6 +394,35 @@ describe('ensureLazyRangeLoaded', () => {
     await expect(
       ensure(state, { startRow: 0, endRow: 0, startColumn: 5, endColumn: 7 }),
     ).resolves.toBe(false)
+  })
+
+  it('reads and evicts nothing in a fully loaded workbook', async () => {
+    const all = { startRow: 0, endRow: 9, startColumn: 0, endColumn: 4 }
+    const state = streamedState({
+      loaded: all,
+      ops: [{ kind: 'insert-cols', index: 5, count: 1 }],
+      preloadComplete: true,
+    })
+    const written: unknown[] = []
+    const worksheet = {
+      getSheetId: () => 'sheet-1',
+      getSheet: () => ({ getRowManager: () => ({ getRow: () => undefined }) }),
+      getRange: () => ({ setValues: (values: unknown[][]) => written.push(...values.flat()) }),
+    }
+    const inserted = { startRow: 0, endRow: 1, startColumn: 5, endColumn: 5 }
+    const runtime = {
+      univerAPI: { getActiveWorkbook: () => ({ getActiveSheet: () => worksheet }) },
+    }
+    await loadRange(runtime as never, { current: state }, worksheet as never, inserted, () => {})
+    expect(written).toEqual([])
+    expect(state.loadedRanges.get('sheet-1')).toEqual(all)
+    // a copy made while it was loading has only what was there then
+    const copied = { ...state, streamAliases: new Map([['copy', 'sheet-1']]) }
+    copied.loadedRanges.set('copy', all)
+    copied.editJournal.structuralOps.set('copy', state.editJournal.structuralOps.get('sheet-1')!)
+    const copy = { ...worksheet, getSheetId: () => 'copy' }
+    await loadRange(runtime as never, { current: copied }, copy as never, inserted, () => {})
+    expect(copied.loadedRanges.get('copy')).toEqual(inserted)
   })
 
   it('replays journal cells when the range is entirely journal-owned', async () => {

@@ -10,6 +10,7 @@ import {
   shiftChartReferences,
   shiftDefinedNames,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { moveCells } from '@gladoffice/xlsx-gateway/glad/move-cells'
 import { recordHyperlinkEdit, toSaveStructuralOps } from '../src/renderer/edit-journal'
 import { workbookSaveRequestSchema } from '../src/shared/desktop-api'
 import { applyWorkbookNotes, collectNoteStates } from '../src/renderer/univer-sync'
@@ -129,6 +130,51 @@ describe('links and chart ranges of a moved block', () => {
   })
 })
 
+describe('links of moved rows and columns', () => {
+  const file = () => Object.fromEntries(f.state.hyperlinkTargets.get('data')!)
+  const typed = () => Object.fromEntries(f.state.editJournal.hyperlinks.get('data')!)
+  const total = () => Object.fromEntries(f.state.hyperlinkTargets.get('total')!)
+  beforeEach(() => {
+    const links = [
+      ['1:0', 'https://moves.test'],
+      ['4:4', '#Data!C6'],
+    ] as const
+    f.state.hyperlinkTargets.set('data', new Map(links))
+    f.state.hyperlinkTargets.set('total', new Map([['0:0', '#Data!B5:C6']]))
+    recordHyperlinkEdit(f.state.editJournal, 'data', 3, 1, '#Data!A2')
+  })
+
+  it('stand with their cells and open the cells they opened, also from another sheet', async () => {
+    const before = [file(), typed(), total()]
+    f.sheet().insertRowsBefore(1, 2)
+    await settle()
+    expect(file()).toEqual({ '3:0': 'https://moves.test', '6:4': '#Data!C8' })
+    expect(typed()).toEqual({ '5:1': '#Data!A4' })
+    expect(total()).toEqual({ '0:0': '#Data!B7:C8' })
+    await undo()
+    expect([file(), typed(), total()]).toEqual(before)
+    f.sheet().insertColumnsBefore(0, 1)
+    await settle()
+    expect(file()).toEqual({ '1:1': 'https://moves.test', '4:5': '#Data!D6' })
+  })
+
+  it('go with a deleted row and come back with Undo, their own place too', async () => {
+    const before = [file(), typed(), total()]
+    f.sheet().deleteRows(1, 1)
+    await settle()
+    expect(file()).toEqual({ '3:4': '#Data!C5' })
+    // the cell a link opened is gone: Excel leaves the link as it is
+    expect(typed()).toEqual({ '2:1': '#Data!A2' })
+    await undo()
+    expect([file(), typed(), total()]).toEqual(before)
+  })
+
+  it('open the cells of a moved block where it went', async () => {
+    await move('C5:C6', 'F9:F10')
+    expect(file()['4:4']).toBe('#Data!F10')
+  })
+})
+
 describe('a moved block in the file', () => {
   const block = { startRow: 0, endRow: 2, startColumn: 0, endColumn: 1 }
   const ops = [
@@ -140,22 +186,26 @@ describe('a moved block in the file', () => {
     },
   ] as const
 
+  const saved = (xml: string) => {
+    const sheets = new Map([['Data', applyStructuralOps(xml, [ops[0]], 'Data')]])
+    moveCells(sheets, 'Data', ops[1])
+    return sheets.get('Data')?.replace('<dimension ref="A1"/>', '')
+  }
+
   it('takes its links along, over the links that were there', () => {
     const sheet = (links: string) =>
       `<worksheet><sheetData/><hyperlinks>${links}</hyperlinks></worksheet>`
     expect(
-      applyStructuralOps(
+      saved(
         sheet(
           '<hyperlink ref="A2" r:id="rId1" tooltip="Tip"/><hyperlink ref="B8" r:id="rId2"/>' +
             '<hyperlink ref="E5" r:id="rId3"/>',
         ),
-        ops,
-        'Data',
       ),
     ).toBe(
       sheet('<hyperlink ref="A9" r:id="rId1" tooltip="Tip"/><hyperlink ref="E6" r:id="rId3"/>'),
     )
-    expect(applyStructuralOps(sheet('<hyperlink ref="B8" r:id="rId2"/>'), ops, 'Data')).toBe(
+    expect(saved(sheet('<hyperlink ref="B8" r:id="rId2"/>'))).toBe(
       '<worksheet><sheetData/></worksheet>',
     )
   })
@@ -198,9 +248,15 @@ describe('notes of a moved block', () => {
       note.text,
     ])
 
-  it('are saved where they moved, over the notes that were there, and back with Undo', async () => {
+  const edited = () => f.state.editJournal.noteDirty.add('data')
+
+  it("are the file's own where they moved, over the notes that were there, and back with Undo", async () => {
+    await move('A1:B3', 'A7:B9')
+    expect(notes()).toBeUndefined()
+    await undo()
     expect(notes()).toBeUndefined()
     await move('A1:B3', 'A7:B9')
+    edited()
     expect(notes()).toEqual([[7, 1, 'Ann', 'check this one']])
     await undo()
     expect(notes()).toHaveLength(2)
@@ -208,11 +264,24 @@ describe('notes of a moved block', () => {
     expect(notes()).toContainEqual([7, 1, 'Ben', 'in the way'])
   })
 
+  it('of a copied sheet stay the note of their thread, moved and edited before the save', async () => {
+    const thread = { row: 1, column: 1, author: 'tc={AA}', text: 'first' }
+    for (const sheet of f.state.file.sheets)
+      Object.assign(sheet, { comments: sheet.id === 'total' ? [thread] : [] })
+    f.state.editJournal.sheets.added.set('data', { name: 'Copy', sourceSheetId: 'total' })
+    const note = { id: 'new', row: 8, col: 2, width: 9, height: 9, note: 'tc={AA}:\nfirst, edited' }
+    f.sheet().getRange('C9').createOrUpdateNote(note)
+    await settle()
+    expect(notes()).toContainEqual([8, 2, 'tc={AA}', 'first, edited'])
+  })
+
   it('are saved with the row a sort or an inserted row gave them', async () => {
     await command('sheet.command.reorder-range', {
       range: area('A1:B3'),
       order: { 0: 1, 1: 0, 2: 2 },
     })
+    expect(notes()).toBeUndefined()
+    edited()
     expect(notes()).toContainEqual([0, 1, 'Ann', 'check this one'])
     f.sheet().insertRowsBefore(0, 2)
     await settle()

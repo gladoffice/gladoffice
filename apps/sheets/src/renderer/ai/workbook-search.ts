@@ -11,7 +11,7 @@ import { formatAddress, type RangeBounds } from '@gladoffice/xlsx-gateway/domain
 import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from '../univer-sync'
 import type { LazyWorkbookState } from '../univer-state'
-import { netAxisDelta } from '../view-transform'
+import { lazySheetScreenExtent, sheetToRead } from '../file-cells'
 import type {
   FindCellsMatch,
   FindCellsOptions,
@@ -192,13 +192,10 @@ async function findInLazyWorkbook(
       }
     }
     if (truncated) break
-    const meta = state.file.sheets.find((candidate) => candidate.id === sheetId)
-    // Sheets added this session live entirely in the journal
-    if (!meta || meta.rowCount <= 0 || meta.columnCount <= 0) continue
-    const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-    const screenRows = meta.rowCount + netAxisDelta(ops, 'row')
-    const screenColumns = meta.columnCount + netAxisDelta(ops, 'column')
-    if (screenRows <= 0 || screenColumns <= 0) continue
+    const meta = sheetToRead(state, sheetId)
+    const extent = lazySheetScreenExtent(state, sheetId, Infinity, meta)
+    if (!meta || !extent || extent.rows <= 0 || extent.columns <= 0) continue
+    const { rows: screenRows, columns: screenColumns } = extent
     const batchRows = Math.max(1, Math.floor(FILE_READ_BATCH_CELLS / screenColumns))
     let sheetIncomplete = false
     for (let startRow = 0; startRow < screenRows && !truncated; startRow += batchRows) {

@@ -43,6 +43,8 @@ export const REQUEST_OPERATIONS: {
     request.edits.map((edit) =>
       !edit.writeValue ? 'cell-format' : edit.formula ? 'cell-formula' : 'cell-value',
     ),
+  // what stays as it is
+  heldCells: () => [],
   bulkConstantFills: (request) => some(request.bulkConstantFills?.length, 'constant-fill'),
   structuralOps: (request) => request.structuralOps.map((op) => op.kind),
   sheetOps: (request) => request.sheetOps.map((op) => op.kind),
@@ -114,24 +116,32 @@ export function requestBatch(
     } else if (op.kind === 'rename-sheet') {
       const name = sheetNames.get(op.sheetId)
       if (name !== undefined) renames.set(name, op.newName)
-    }
+    } else if (op.kind === 'remove-sheet') addedById.delete(op.sheetId)
   }
   const written = new Map<string, CellRef[]>()
   const filled = new Map<string, Area[]>()
+  const held = new Map<string, Area[]>()
   const structural = new Map<string, StructuralOp[]>()
   const added = new Map<
     string,
-    { source?: string; written: CellRef[]; filled: Area[]; structural: StructuralOp[] }
+    {
+      source?: string
+      written: CellRef[]
+      filled: Area[]
+      held: Area[]
+      structural: StructuralOp[]
+    }
   >()
   for (const { name, source } of addedById.values())
     added.set(name, {
       ...(source === undefined ? {} : { source }),
       written: [],
       filled: [],
+      held: [],
       structural: [],
     })
   /** the list of `sheetId`'s sheet under `key`, created once (no copies per item) */
-  const listOf = <K extends 'written' | 'filled' | 'structural'>(
+  const listOf = <K extends 'written' | 'filled' | 'held' | 'structural'>(
     key: K,
     original: Map<string, (typeof added extends Map<string, infer A> ? A : never)[K]>,
     sheetId: string,
@@ -147,16 +157,19 @@ export function requestBatch(
   for (const edit of request.edits)
     if (edit.writeValue)
       listOf('written', written, edit.sheetId)?.push({ row: edit.row, column: edit.column })
+  const areaOf = (range: NonNullable<Request['heldCells']>[number]): Area => ({
+    top: range.startRow,
+    left: range.startColumn,
+    bottom: range.endRow,
+    right: range.endColumn,
+  })
   for (const fill of request.bulkConstantFills ?? [])
-    listOf('filled', filled, fill.sheetId)?.push({
-      top: fill.startRow,
-      left: fill.startColumn,
-      bottom: fill.endRow,
-      right: fill.endColumn,
-    })
+    listOf('filled', filled, fill.sheetId)?.push(areaOf(fill))
+  for (const cells of request.heldCells ?? [])
+    listOf('held', held, cells.sheetId)?.push(areaOf(cells))
   for (const { sheetId, ...op } of request.structuralOps)
     listOf('structural', structural, sheetId)?.push(op as StructuralOp)
-  return { written, filled, structural, renames, added }
+  return { written, filled, held, structural, renames, added }
 }
 
 /**

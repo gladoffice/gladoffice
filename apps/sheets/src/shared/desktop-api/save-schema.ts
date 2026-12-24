@@ -89,8 +89,30 @@ export const workbookStructuralOpSchema = z.union([
       kind: z.literal('move-range'),
       from: cellAreaSchema,
       to: cellAreaSchema,
+      /// ids of the sheets a block goes to that leaves its own
+      toSheet: z.string().min(1).optional(),
+      into: z.array(z.string().min(1)).max(1_000).optional(),
     })
     .strict(),
+  z
+    .object({
+      sheetId: z.string().min(1),
+      kind: z.enum(['insert-cells', 'delete-cells']),
+      axis: z.enum(['row', 'column']),
+      area: cellAreaSchema,
+    })
+    .strict(),
+  z
+    .object({
+      sheetId: z.string().min(1),
+      kind: z.literal('sort-rows'),
+      area: cellAreaSchema,
+      rows: z.array(z.number().int().nonnegative().max(1_048_575)).max(1_048_576),
+    })
+    .strict()
+    .refine((op) => op.rows.length === op.area.endRow - op.area.startRow + 1, {
+      message: 'A sort names the row of each of its rows.',
+    }),
   z
     .object({
       sheetId: z.string().min(1),
@@ -150,18 +172,34 @@ export const workbookStructuralOpSchema = z.union([
 /// Declarative conditional-formatting snapshot for one sheet: the FULL rule
 /// set in evaluation order (empty = remove all rules). Each `rule` carries
 /// the Univer rule-config JSON; the gateway maps it strictly to OOXML and
-/// fails the save on shapes it cannot represent.
+/// fails the save on shapes it cannot represent. A rule that is the `same` as
+/// one of the file (`file`: its place there) stays the file's, with `ranges` when
+/// only those changed, as do those the grid never had (`shown`: the others).
 export const workbookCfStateSchema = z
   .object({
     sheetId: z.string().min(1),
     rules: z.array(
-      z
-        .object({
-          ranges: z.array(cellAreaSchema).min(1),
-          stopIfTrue: z.boolean(),
-          rule: z.record(z.string(), z.unknown()),
-        })
-        .strict(),
+      z.union([
+        z
+          .object({
+            file: z.number().int().nonnegative(),
+            same: z.literal(true),
+            ranges: z.array(cellAreaSchema).min(1).optional(),
+          })
+          .strict(),
+        z
+          .object({
+            ranges: z.array(cellAreaSchema).min(1),
+            stopIfTrue: z.boolean(),
+            rule: z.record(z.string(), z.unknown()),
+            file: z.number().int().nonnegative().optional(),
+            dxfId: z.number().int().nonnegative().optional(),
+          })
+          .strict(),
+      ]),
+    ),
+    shown: z.array(
+      z.object({ n: z.number().int(), type: z.string(), priority: z.number() }).strict(),
     ),
   })
   .strict()
@@ -342,6 +380,7 @@ export const workbookVisualAddSchema = z
                 name: captionSchema,
                 categories: z.array(chartCategorySchema).max(1_000),
                 values: z.array(z.number().finite()).max(1_000),
+                blanks: z.array(z.number().int().min(0)).optional(),
                 valuesRef: z.string().max(512).optional(),
                 categoriesRef: z.string().max(512).optional(),
                 color: hexColorSchema.optional(),
@@ -611,6 +650,9 @@ export const workbookSaveRequestSchema = z
     reopen: z.boolean().optional(),
     edits: z.array(workbookCellEditSchema),
     bulkConstantFills: z.array(workbookBulkConstantFillSchema).optional(),
+    /// Areas of formulas that keep the file's value, as the save leaves them; an
+    /// area may hold cells of their arrays too.
+    heldCells: z.array(cellAreaSchema.extend({ sheetId: z.string().min(1) })).optional(),
     structuralOps: z.array(workbookStructuralOpSchema),
     chartEdits: z.array(workbookChartEditSchema),
     visualEdits: z.array(workbookVisualEditSchema),

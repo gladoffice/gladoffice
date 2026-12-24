@@ -337,6 +337,15 @@ describe('recordSetRangeValues cell types', () => {
     expect(edit?.style).toEqual({ bold: true })
   })
 
+  it('leaves no pending edit after an undo brings a held cell back', () => {
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, 'sheet-1', { 1: { 2: { v: 5, f: null, p: null } } })
+    expect(journalSize(journal)).toBe(1)
+    const back = { v: 12, f: null, p: null, custom: { held: true } }
+    expect(recordSetRangeValues(journal, 'sheet-1', { 1: { 2: back } })).toHaveLength(1)
+    expect(journalSize(journal)).toBe(0)
+  })
+
   it('leaves no pending edit after an undo removes a format-only edit', () => {
     const journal = createEditJournal()
     recordSetNumfmt(journal, 'sheet-2', {
@@ -1298,7 +1307,7 @@ describe('recordStructuralOp visual shifting', () => {
     let visual = journal.visualAdds[0]
     expect(visual?.anchor.fromRow).toBe(9)
     // Deleting a row inside the range shrinks it.
-    expect(visual?.chart?.series[0]?.valuesRef).toBe("'Data'!$B$3")
+    expect(visual?.chart?.series[0]?.valuesRef).toBe("'Data'!$B$3:$B$3")
     // Removing the whole referenced range drops the ref (literal fallback).
     recordStructuralOp(journal, 'sheet-1', { kind: 'remove-rows', index: 1, count: 2 }, 'Data')
     visual = journal.visualAdds[0]
@@ -1419,5 +1428,35 @@ describe('recordStructuralOp page-break remapping', () => {
     recordStructuralOp(journal, 'sheet-1', { kind: 'remove-rows', index: 0, count: 4 })
     expect(journal.structuralOps.get('sheet-1')).toBeUndefined()
     expect(journal.pageSetup.get('sheet-1')?.rowBreaks).toEqual([6])
+  })
+
+  it('a print area and title rows set in the session follow rows and columns, also with Undo', () => {
+    const journal = createEditJournal()
+    const set = { printArea: 'A2:F4', printTitles: '2:2' }
+    const now = () => {
+      const { printArea, printTitles } = journal.pageSetup.get('sheet-1')!
+      return { printArea, printTitles }
+    }
+    recordPageSetup(journal, 'sheet-1', set)
+    recordStructuralOp(journal, 'sheet-1', { kind: 'insert-cols', index: 0, count: 1 })
+    expect(now()).toEqual({ printArea: 'B2:G4', printTitles: '2:2' })
+    recordStructuralOp(journal, 'sheet-1', { kind: 'remove-cols', index: 0, count: 1 })
+    expect(now()).toEqual(set)
+    recordStructuralOp(journal, 'sheet-1', { kind: 'remove-rows', index: 1, count: 1 })
+    expect(now()).toEqual({ printArea: 'A2:F3', printTitles: null })
+    recordStructuralOp(
+      journal,
+      'sheet-1',
+      { kind: 'insert-rows', index: 1, count: 1 },
+      undefined,
+      true,
+    )
+    expect(now()).toEqual(set)
+    // one set after the delete is not taken back with it
+    recordStructuralOp(journal, 'sheet-1', { kind: 'remove-rows', index: 1, count: 1 })
+    recordPageSetup(journal, 'sheet-1', { printArea: 'A1:C10' })
+    const undone = { kind: 'insert-rows', index: 1, count: 1 } as const
+    recordStructuralOp(journal, 'sheet-1', undone, undefined, true)
+    expect(now()).toEqual({ printArea: 'A1:C11', printTitles: '2:2' })
   })
 })

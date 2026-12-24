@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { placeSheetChild } from '../glad/sheet-children'
+
 /// Writes a declarative filter snapshot into worksheet XML: the
 /// `<autoFilter>` element (with per-column value / custom criteria) plus row
 /// visibility inside the filter's row span. Unsupported criteria fail closed.
@@ -64,7 +66,7 @@ export function applyFilterState(worksheetXml: string, state: SheetFilterState):
       element +
       worksheetXml.slice(existing.index + existing[0].length)
   } else if (element !== '') {
-    xml = insertAfterSheetData(worksheetXml, element)
+    xml = placeSheetChild(worksheetXml, 'autoFilter', element)
   }
   return applyRowVisibilityState(xml, state)
 }
@@ -173,23 +175,6 @@ function serializeFilterColumn(column: FilterColumnState, columnOffset: number):
   }
   if (parts.length === 0) return ''
   return `<filterColumn colId="${colId}">${parts.join('')}</filterColumn>`
-}
-
-/// Schema order places autoFilter after sheetData (and after the protection
-/// block when present).
-function insertAfterSheetData(worksheetXml: string, element: string): string {
-  let insertAt = -1
-  for (const pattern of [
-    /<sheetData\s*\/>|<\/sheetData>/,
-    /<sheetProtection\b[^>]*\/>/,
-    /<protectedRanges\b[^>]*\/>|<\/protectedRanges>/,
-    /<\/scenarios>/,
-  ]) {
-    const match = pattern.exec(worksheetXml)
-    if (match) insertAt = Math.max(insertAt, match.index + match[0].length)
-  }
-  if (insertAt < 0) throw new FilterEditError('Worksheet has no sheetData element.')
-  return worksheetXml.slice(0, insertAt) + element + worksheetXml.slice(insertAt)
 }
 
 /// Declarative row visibility inside the filter's data rows: listed rows are

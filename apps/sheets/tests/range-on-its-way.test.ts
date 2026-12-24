@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/agent-editors.md, A document still opening: a range read already on its way.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 import {
@@ -88,7 +89,7 @@ beforeEach(() => {
     sheetPageBreaks: new Map(),
     sheetFilePageSetups: new Map(),
     sheetProtectedRanges: new Map(),
-    appliedCfSheets: new Set(),
+    appliedCfSheets: new Map(),
     appliedFilterSheets: new Set(),
     appliedDvSheets: new Set(),
     decorationsPendingSheets: new Set(),
@@ -99,7 +100,7 @@ beforeEach(() => {
     formulaMode: true,
     formulaText: new Map(),
     cachedFormulaValues: new Map(),
-    editJournal: { structuralOps: new Map(), cells: new Map() },
+    editJournal: { ...createEditJournal(), structuralOps: new Map(), cells: new Map() },
     closure: { status: 'idle', pinned: new Map() },
     recalc: { overlay: new Map(), follow: new Map() },
     flags: { preloadComplete: false, preloadRunning: false },

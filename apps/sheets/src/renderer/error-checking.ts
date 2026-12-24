@@ -10,9 +10,9 @@
 import type { IRange } from '@univerjs/core'
 import { ERROR_VALUE_RE, FILE_READ_BATCH_CELLS, MAX_SCAN_CELLS } from './workbook-scan'
 import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { lazySheetScreenExtent, sheetToRead } from './file-cells'
 import { getLang, t } from './i18n/locale'
 import { formatNumber } from './i18n/numbers'
-import { netAxisDelta } from './view-transform'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from './univer-sync'
 
@@ -78,7 +78,7 @@ export async function scanStreamedWorkbookErrors(
   let scanBudget = MAX_SCAN_CELLS
   const sheetIds = options?.liveSheetIds ?? state.file.sheets.map((meta) => meta.id)
   for (const sheetId of sheetIds) {
-    const meta = state.file.sheets.find((candidate) => candidate.id === sheetId)
+    const meta = sheetToRead(state, sheetId)
     // Journal edits first — value edits shadow file cells at the same
     // coordinates (style-only entries leave the file content standing), and
     // formula errors are read back from Univer since the journal stores null.
@@ -95,12 +95,9 @@ export async function scanStreamedWorkbookErrors(
         errors.push({ sheetId, row: entry.row, column: entry.column, value })
       }
     }
-    // Sheets added this session live entirely in the journal.
-    if (!meta || meta.rowCount <= 0 || meta.columnCount <= 0) continue
-    const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-    const screenRows = Math.max(meta.rowCount + netAxisDelta(ops, 'row'), 0)
-    const screenColumns = Math.max(meta.columnCount + netAxisDelta(ops, 'column'), 0)
-    if (screenRows <= 0 || screenColumns <= 0) continue
+    const extent = lazySheetScreenExtent(state, sheetId, Infinity, meta)
+    if (!meta || !extent || extent.rows <= 0 || extent.columns <= 0) continue
+    const { rows: screenRows, columns: screenColumns } = extent
     const batchRows = Math.max(1, Math.floor(FILE_READ_BATCH_CELLS / screenColumns))
     for (let startRow = 0; startRow < screenRows; startRow += batchRows) {
       if (truncated) break

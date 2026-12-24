@@ -6,7 +6,7 @@
 // writes from, and Undo.
 import { afterEach, describe, expect, it } from 'vitest'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { toSaveStructuralOps } from '../src/renderer/edit-journal-structure'
+import { toSaveStructuralOps } from '../src/renderer/edit-journal-moves'
 import { toSavePageSetupStates, toSaveSheetOps } from '../src/renderer/edit-journal'
 import { collectDefinedNamesState } from '../src/renderer/univer-sync'
 import { proposeOperations } from '../src/renderer/plan-operations'

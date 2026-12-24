@@ -2,7 +2,9 @@
 // Modified by GladOffice.
 import { type IRange, CellValueType } from '@univerjs/core'
 import type { WorkbookRangeResult, WorkbookFile } from '../../shared/desktop-api'
-import { changesStructure, fromNeutralStyle, journalCellContentAt } from '../edit-journal'
+import { fromNeutralStyle, journalCellContentAt } from '../edit-journal'
+import { operationsOf, timeOf } from '../edit-journal-moves'
+import { fileCellsIn, hasMovedCells, placeByLines } from '../file-cells'
 import { keyRow, keyColumn, closureFetchRanges, cellKey } from '../formula-closure'
 import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
@@ -72,10 +74,6 @@ export async function readCopySourceDirect(
   if (!sheetMeta) return null
   const journal = state.editJournal
   const journalCells = journal.cells.get(sheetId)
-  // File formula text is file-space; structural edits shift coordinates, so
-  // carrying it would offset the wrong references (same refusal as
-  // indexedFormulaText — the copy degrades to values, like the grid path).
-  const fileFormulasReliable = !changesStructure(journal.structuralOps.get(sheetId))
   const width = bounds.endColumn - bounds.startColumn + 1
   const rows = bounds.endRow - bounds.startRow + 1
   const out: RawCopyCell[][] = Array.from({ length: rows }, () =>
@@ -140,7 +138,7 @@ export async function readCopySourceDirect(
       if (!target) continue
       const style = cell.styleIndex === undefined ? undefined : state.file.styles[cell.styleIndex]
       if (style) target.s = toUniverStyle(style) as unknown as Record<string, unknown>
-      if (cell.formula && fileFormulasReliable) target.fileFormula = cell.formula
+      if (cell.formula) target.fileFormula = cell.formula
       const value = cell.value
       if (typeof value === 'string') {
         target.v = value
@@ -360,7 +358,8 @@ export async function recoverSidecarSession(state: LazyWorkbookState): Promise<b
 }
 
 /// Reads a screen-space range, translating through the sheet's journaled
-/// structural operations. Returns null when the range is entirely
+/// structural operations, and again when cells moved while the sidecar read: the answer
+/// would put them where they were. Returns null when the range is entirely
 /// journal-owned (inserted this session — nothing streams into it). A
 /// request spanning deleted file rows — or simply a large one, like the
 /// buffered viewport at far zoom-out — can exceed the sidecar's per-read
@@ -371,8 +370,15 @@ export async function readSheetRangeMapped(
   screenRange: IRange,
   sheet: WorkbookFile['sheets'][number],
 ): Promise<MappedRangeRead | null> {
+  const { editJournal } = state
+  const moved = () =>
+    operationsOf(editJournal, editJournal.structuralOps.keys())
+      .map(({ op }) => timeOf(op))
+      .join()
+  const before = moved()
   try {
-    return await readSheetRangeMappedOnce(state, sheetId, screenRange, sheet)
+    const mapped = await readSheetRangeMappedOnce(state, sheetId, screenRange, sheet)
+    if (moved() === before) return mapped
   } catch (error: unknown) {
     // Every range read in the app funnels through here, so this is the one
     // place a crashed sidecar can be noticed. The gate is the main process's
@@ -381,7 +387,41 @@ export async function readSheetRangeMapped(
     // session." and is NOT a crash, so it must surface as an ordinary error
     // instead of re-opening the file and orphaning a session.
     if (!sidecarCrashNotified || !(await recoverSidecarSession(state))) throw error
-    return await readSheetRangeMappedOnce(state, sheetId, screenRange, sheet)
+  }
+  return readSheetRangeMapped(state, sheetId, screenRange, sheet)
+}
+
+/** Cells of the file's own sheet, in batches of rows under the sidecar's cap. */
+async function readFileRange(
+  state: LazyWorkbookState,
+  sheetId: string,
+  range: IRange,
+): Promise<WorkbookRangeResult> {
+  const read = (rows: { startRow: number; endRow: number }) =>
+    window.desktopApi.readWorkbookRange({
+      sessionId: state.file.sessionId,
+      sheetId: lazyFileSheetId(state, sheetId),
+      range: { ...range, ...rows },
+    })
+  const width = range.endColumn - range.startColumn + 1
+  const batchRows = Math.max(1, Math.floor(SIDECAR_READ_BATCH_CELLS / width))
+  const batches: WorkbookRangeResult[] = []
+  for (let startRow = range.startRow; startRow <= range.endRow; startRow += batchRows) {
+    const endRow = Math.min(startRow + batchRows - 1, range.endRow)
+    const batch = await read({ startRow, endRow })
+    batches.push(batch)
+    // Later batches cannot have data before indexing reaches them; the
+    // regular retry poll picks the rest up.
+    if (batch.indexedThroughRow === null || batch.indexedThroughRow < endRow) break
+  }
+  // a degenerate range (endRow < startRow) is the sidecar's to answer
+  if (batches.length === 0) return read(range)
+  return {
+    ...batches.at(-1)!,
+    cells: batches.flatMap(({ cells }) => cells),
+    rows: batches.flatMap(({ rows }) => rows),
+    merges: batches.flatMap(({ merges }) => merges),
+    hyperlinks: batches.flatMap(({ hyperlinks }) => hyperlinks),
   }
 }
 
@@ -392,93 +432,44 @@ async function readSheetRangeMappedOnce(
   sheet: WorkbookFile['sheets'][number],
 ): Promise<MappedRangeRead | null> {
   const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-  const fileSheetId = lazyFileSheetId(state, sheetId)
-  if (ops.length === 0) {
-    const width = screenRange.endColumn - screenRange.startColumn + 1
-    const batchRows = Math.max(1, Math.floor(SIDECAR_READ_BATCH_CELLS / width))
-    const cells: WorkbookRangeResult['cells'] = []
-    const rows: WorkbookRangeResult['rows'] = []
-    const merges: WorkbookRangeResult['merges'] = []
-    const hyperlinks: WorkbookRangeResult['hyperlinks'] = []
-    let raw: WorkbookRangeResult | null = null
-    for (
-      let startRow = screenRange.startRow;
-      startRow <= screenRange.endRow;
-      startRow += batchRows
-    ) {
-      const endRow = Math.min(startRow + batchRows - 1, screenRange.endRow)
-      const batch = await window.desktopApi.readWorkbookRange({
-        sessionId: state.file.sessionId,
-        sheetId: fileSheetId,
-        range: { ...screenRange, startRow, endRow },
-      })
-      cells.push(...batch.cells)
-      rows.push(...batch.rows)
-      merges.push(...batch.merges)
-      hyperlinks.push(...batch.hyperlinks)
-      raw = batch
-      // Later batches cannot have data before indexing reaches them; the
-      // regular retry poll picks the rest up.
-      if (batch.indexedThroughRow === null || batch.indexedThroughRow < endRow) break
+  const inFile = (range: IRange | null, { rowCount, columnCount }: typeof sheet): IRange | null =>
+    range && range.startRow < rowCount && range.startColumn < columnCount
+      ? {
+          startRow: range.startRow,
+          endRow: Math.min(range.endRow, rowCount - 1),
+          startColumn: range.startColumn,
+          endColumn: Math.min(range.endColumn, columnCount - 1),
+        }
+      : null
+  const lines =
+    ops.length === 0 && sheet.rowCount > 0
+      ? screenRange
+      : inFile(screenRangeToFileRange(ops, screenRange), sheet)
+  const moved = hasMovedCells(state.editJournal, sheetId)
+  if (!lines && !moved) return null
+  const range = lines ?? { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }
+  const raw = await readFileRange(state, sheet.id, range)
+  const place = placeByLines(state, sheetId)
+  let screen = place ? mapRangeResultToScreen(ops, raw, place) : raw
+  if (moved) {
+    const parts = []
+    for (const [from, { area, place }] of fileCellsIn(state, sheetId, screenRange)) {
+      const meta = state.file.sheets.find(({ id }) => id === lazyFileSheetId(state, from))
+      const there = meta && inFile(area, meta)
+      if (there)
+        parts.push(mapRangeResultToScreen(ops, await readFileRange(state, from, there), place))
     }
-    if (!raw) {
-      // Degenerate empty range (endRow < startRow): let the sidecar answer,
-      // preserving the pre-batching behavior for out-of-contract input.
-      raw = await window.desktopApi.readWorkbookRange({
-        sessionId: state.file.sessionId,
-        sheetId: fileSheetId,
-        range: screenRange,
-      })
-    }
-    return {
-      screen: { ...raw, cells, rows, merges, hyperlinks },
-      raw,
-      indexedThroughScreen: raw.indexedThroughRow,
-      fileEndRow: screenRange.endRow,
+    screen = {
+      rows: lines ? screen.rows : [],
+      cells: parts.flatMap(({ cells }) => cells),
+      merges: parts.flatMap(({ merges }) => merges),
+      hyperlinks: parts.flatMap(({ hyperlinks }) => hyperlinks),
     }
   }
-  const mappedRange = screenRangeToFileRange(ops, screenRange)
-  if (
-    !mappedRange ||
-    mappedRange.startRow >= sheet.rowCount ||
-    mappedRange.startColumn >= sheet.columnCount
-  ) {
-    return null
-  }
-  const fileRange: IRange = {
-    startRow: mappedRange.startRow,
-    endRow: Math.min(mappedRange.endRow, sheet.rowCount - 1),
-    startColumn: mappedRange.startColumn,
-    endColumn: Math.min(mappedRange.endColumn, sheet.columnCount - 1),
-  }
-  const width = fileRange.endColumn - fileRange.startColumn + 1
-  const batchRows = Math.max(1, Math.floor(SIDECAR_READ_BATCH_CELLS / width))
-  const cells: WorkbookRangeResult['cells'] = []
-  const rows: WorkbookRangeResult['rows'] = []
-  const merges: WorkbookRangeResult['merges'] = []
-  const hyperlinks: WorkbookRangeResult['hyperlinks'] = []
-  let raw: WorkbookRangeResult | null = null
-  for (let startRow = fileRange.startRow; startRow <= fileRange.endRow; startRow += batchRows) {
-    const endRow = Math.min(startRow + batchRows - 1, fileRange.endRow)
-    const batch = await window.desktopApi.readWorkbookRange({
-      sessionId: state.file.sessionId,
-      sheetId: fileSheetId,
-      range: { ...fileRange, startRow, endRow },
-    })
-    cells.push(...batch.cells)
-    rows.push(...batch.rows)
-    merges.push(...batch.merges)
-    hyperlinks.push(...batch.hyperlinks)
-    raw = batch
-    // Later batches cannot have data before indexing reaches them; the
-    // regular retry poll picks the rest up.
-    if (batch.indexedThroughRow === null || batch.indexedThroughRow < endRow) break
-  }
-  if (!raw) return null
   return {
-    screen: mapRangeResultToScreen(ops, { ...raw, cells, rows, merges, hyperlinks }),
+    screen,
     raw,
     indexedThroughScreen: indexedThroughScreenRow(ops, raw.indexedThroughRow),
-    fileEndRow: fileRange.endRow,
+    fileEndRow: range.endRow,
   }
 }

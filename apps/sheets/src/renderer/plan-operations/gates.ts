@@ -17,7 +17,12 @@ import {
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
-import { type LazyWorkbookState, pivotSourceSheetName, type UniverRuntime } from '../univer-state'
+import {
+  isWholeInGrid,
+  type LazyWorkbookState,
+  pivotSourceSheetName,
+  type UniverRuntime,
+} from '../univer-state'
 
 /** A find_replace over cells an earlier op in the batch writes. Its per-cell
  * expansion reads the grid before the batch, so it would overwrite that
@@ -162,8 +167,7 @@ export function lazyGateFailure(
       operation.op === 'delete_cells' ||
       operation.op === 'subtotal' ||
       operation.op === 'goal_seek') &&
-    !isAddedSheet &&
-    (!state.formulaMode || !state.flags.preloadComplete)
+    !isWholeInGrid(state, sheetId)
   ) {
     return {
       reason: `${operation.op} needs the whole workbook loaded with live formulas — retry after loading completes; a workbook too large to load fully cannot do this.`,
@@ -261,14 +265,15 @@ export function lazyGateFailure(
       messageKey: 'appDedupeNeedsFullLoad',
     }
   }
+  const formats =
+    operation.op === 'add_conditional_format' || operation.op === 'clear_conditional_formats'
   if (
-    operation.op === 'set_data_validation' &&
+    (formats || operation.op === 'set_data_validation') &&
     !isAddedSheet &&
-    !state.appliedDvSheets.has(sheetId)
+    !(formats ? state.appliedCfSheets : state.appliedDvSheets).has(sheetId)
   ) {
     return {
-      reason:
-        "This sheet's data-validation rules are still being indexed — retry after workbook indexing completes.",
+      reason: `This sheet's ${formats ? 'conditional-format' : 'data-validation'} rules are still being indexed — retry after workbook indexing completes.`,
       messageKey: 'appSheetStillIndexing',
     }
   }

@@ -34,7 +34,6 @@ describe('cf priority gap', () => {
         },
       ],
       new FakeDxfs(),
-      { append: true },
     )
     expect(xml).toContain('priority="4"')
     expect(xml).not.toContain('priority="2"')

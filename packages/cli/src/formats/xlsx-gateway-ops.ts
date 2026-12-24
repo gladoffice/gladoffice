@@ -823,7 +823,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     filterStates,
     cfStates: [...cf].map(([sheetName, s]) => ({
       sheetName,
-      rules: s.rules,
+      // the last one made comes first, as on the screen
+      rules: [...s.rules].reverse(),
       append: !s.cleared,
       ...(s.remove.length > 0 ? { remove: s.remove } : {}),
     })),

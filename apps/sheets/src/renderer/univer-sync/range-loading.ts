@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { lazySheetScreenExtent } from '../file-cells'
 import { keepActiveSheet } from '../sheet-focus'
 import type { IRange, ICellData } from '@univerjs/core'
 import type { WorkbookFile, WorkbookRangeResult } from '../../shared/desktop-api'
 import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
-import { mapProtectedRanges } from '../protected-ranges'
-import { changesStructure } from '../edit-journal'
-import { moveCellKey } from '../range-move'
+import { mapProtectedRanges, targetNow } from '../moved-file-state'
 import {
   type LazyWorkbookState,
   type UniverWorksheet,
@@ -15,7 +14,6 @@ import {
   loadAutoHeightSuppression,
   type UniverRuntime,
   lazySheetMeta,
-  lazySheetScreenExtent,
 } from '../univer-state'
 import { resolveDefaultRowHeightPt } from './load'
 import { degradeCostlyFormulas, loadVisibleRange } from './lazy-window'
@@ -53,9 +51,7 @@ import {
   takeContaminatedRows,
   resetStaleWrapAutoHeights,
 } from './wrap-autofit'
-import { applySheetFilter } from './filters'
-import { applyDataValidations } from './data-validation'
-import { applyConditionalRules } from './conditional-format'
+import { installDecorations } from './decorations'
 
 /// After horizontal scrolling the viewport range no longer covers frozen
 /// columns; fetch that strip separately (patched without eviction).
@@ -369,6 +365,12 @@ async function rangeReadEnded(
   }
 }
 
+/// A full preload owns what the grid holds, while it runs and ever after: a window that evicted the
+/// one before would blank cells formulas read, and its smaller range would have them read again.
+/// It reads the file's sheets only, not a copy made meanwhile.
+const ownsAllCells = ({ flags, streamAliases }: LazyWorkbookState, sheetId: string) =>
+  !streamAliases?.has(sheetId) && (flags.preloadRunning || flags.preloadComplete)
+
 /// A range already on its way is not read twice: a scroll returns at once, `waitForRunning`
 /// (the opening) waits for that read, and `waitForRequestedRange` then reads what it left out.
 export async function loadRange(
@@ -395,7 +397,8 @@ export async function loadRange(
   if (
     !isRetry &&
     loaded &&
-    containsRange(loaded, range) &&
+    ((state.flags.preloadComplete && ownsAllCells(state, sheetId)) ||
+      containsRange(loaded, range)) &&
     !state.decorationsPendingSheets.has(sheetId)
   ) {
     return
@@ -440,10 +443,7 @@ export async function loadRange(
       // resident in Univer and can grow the renderer past 2 GiB.
       patchWorksheetRange(
         worksheet,
-        // A running full preload owns residency: evicting here would wipe
-        // rows it already installed (and its final full-sheet loadedRanges
-        // must not be shrunk back to a viewport window).
-        state.flags.preloadRunning ? undefined : loaded,
+        ownsAllCells(state, sheetId) ? undefined : loaded,
         range,
         [],
         state.file.styles,
@@ -460,7 +460,7 @@ export async function loadRange(
         undefined,
         hiddenRowsInfo(state, sheetId),
       )
-      if (!state.flags.preloadRunning) state.loadedRanges.set(sheetId, range)
+      if (!ownsAllCells(state, sheetId)) state.loadedRanges.set(sheetId, range)
       return
     }
     const availableEndRow =
@@ -477,8 +477,7 @@ export async function loadRange(
         recordHiddenFileRows(state, sheetId, mapped.screen.rows, availableRange)
         patchWorksheetRange(
           worksheet,
-          // See above: never evict while a full preload is installing rows.
-          state.flags.preloadRunning ? undefined : alreadyLoaded,
+          ownsAllCells(state, sheetId) ? undefined : alreadyLoaded,
           availableRange,
           state.formulaMode
             ? degradeCostlyFormulas(state, sheetMeta.name, mapped.screen.cells)
@@ -497,7 +496,7 @@ export async function loadRange(
           inheritedWrapLookup(state.file.styles, mapped.screen.rows, sheetMeta.columnWidths),
           hiddenRowsInfo(state, sheetId),
         )
-        if (!state.flags.preloadRunning) state.loadedRanges.set(sheetId, availableRange)
+        if (!ownsAllCells(state, sheetId)) state.loadedRanges.set(sheetId, availableRange)
         patchedRange = availableRange
         // Partial recalc windows follow the user: far outside the anchored
         // window the grid would show raw (possibly poisoned) file cache —
@@ -521,14 +520,11 @@ export async function loadRange(
       }
     }
     const result = mapped.raw
-    const hasStructuralOps = changesStructure(state.editJournal.structuralOps.get(sheetId))
     // Every mode needs formulaText for the formula bar: formulaMode for
     // cache-only (defined-name) cells, value mode because streamed cells
     // carry no `f` in the grid at all — without the harvest a formula cell
-    // shows only its cached value. Harvest from screen.cells — raw holds
-    // only the last batch of an over-cap read — except under structural
-    // ops, where the store must stay in file coordinates.
-    storeFormulaText(state, sheetId, hasStructuralOps ? result.cells : mapped.screen.cells)
+    // shows only its cached value.
+    storeFormulaText(state, sheetId, result.cells)
     recordHyperlinks(state, sheetId, mapped.screen.hyperlinks)
     keepActiveSheet(worksheet, () => {
       applyRowProperties(runtime, worksheet, state, sheetId, mapped.screen.rows)
@@ -613,31 +609,7 @@ export async function loadRange(
         trackPreIndexMeasuredRows(sheetKey, freshRows)
       }
     }
-    // Conditional formatting, filters, and validations install once with
-    // file-space ranges; Univer shifts the installed models itself on later
-    // structural edits, but a fresh install after a shift would be stale —
-    // skip it (rare: the sheet was being edited before it first rendered).
-    if (!hasStructuralOps) {
-      await applyConditionalRules(worksheet, state, sheetId, result.conditionalRules)
-      if (result.indexingComplete) {
-        applySheetFilter(
-          runtime,
-          worksheet,
-          state,
-          sheetId,
-          result.autoFilter,
-          result.autoFilterColumns,
-        )
-        applyDataValidations(runtime, state, sheetId, result.dataValidations)
-        state.decorationsPendingSheets.delete(sheetId)
-      } else {
-        state.decorationsPendingSheets.add(sheetId)
-      }
-    } else {
-      // Structurally-edited sheets never install decorations (see above), so
-      // a pending entry would only force pointless sidecar re-reads.
-      state.decorationsPendingSheets.delete(sheetId)
-    }
+    await installDecorations(runtime, worksheet, state, sheetId, result)
     if (result.indexingComplete) captureSheetFileState(state, sheetId, result)
     const sheet = sheetMeta
     if (!result.indexingComplete) {
@@ -868,17 +840,16 @@ export function recordHyperlinks(
   sheetId: string,
   hyperlinks: WorkbookRangeResult['hyperlinks'],
 ): void {
-  if (hyperlinks.length === 0) return
+  // all are read by then, and read again they would be back where cells since moved from
+  if ((state.flags.preloadComplete && ownsAllCells(state, sheetId)) || hyperlinks.length === 0)
+    return
   let targets = state.hyperlinkTargets.get(sheetId)
   if (!targets) {
     targets = new Map()
     state.hyperlinkTargets.set(sheetId, targets)
   }
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-  for (const link of hyperlinks) {
-    const cell = moveCellKey(`${link.row}:${link.column}`, ops)
-    if (cell !== undefined) targets.set(cell, link.target)
-  }
+  for (const link of hyperlinks)
+    targets.set(`${link.row}:${link.column}`, targetNow(state, sheetId, link.target))
 }
 
 /// Records the sheet-wide, complete-only file state (protection, manual page
