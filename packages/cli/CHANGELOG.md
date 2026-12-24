@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `live status` (MCP `live_status`) no longer names the browser's pages: `title` is `""`, since the user has allowed nothing yet, and `detail.hint` says so. After Allow, `live tabs` (`live_tabs_list`) lists the documents.
 - An argument that starts with one dash (`-f`) is a usage error (`unknown_option`, exit 1); it was ignored, so a command could write over its input. `-h`, a lone `-`, a negative number as an option's value and everything after `--` work as before.
 - `sheet read` and `sheet check` refuse `--out` (`invalid_argument`, exit 1); they ignored it and wrote no file.
 - Map ops (`design apply`, MCP `design_apply`) take only what a saved map keeps and `design apply` accepts: `addMapRoute` and `setMapRoute` `delay` at most 10,000 ms (was 20,000); `addMapCameraMove` `at` and `duration` at most 20,000 ms (were 600,000 and 60,000), a move that would end after 20,000 ms refused, and no `on-twos` or `on-threes` easing; `setMapCamera` and `addMapCameraMove` `zoom` at most 100 (was 1,000); `setMapValues` numbers between −10¹⁵ and 10¹⁵.
@@ -50,6 +51,8 @@
 
 ### Added
 
+- `convert drawing.svg --to jpg|tif|bmp` (MCP `convert`, `export`): a frame in the picture formats Save As offers, with `--time`, `--width`, `--height`, `--scale`, `--background` and, for JPEG, `--quality`; a local Chrome draws it.
+- `slides read` (MCP `slides_read`) gives a shape's preset geometry as `kind` (`ellipse`, `roundRect`), the word `addElement` takes.
 - A cell's text over 32,767 characters, a CSV's field in `convert` or `create`, is cut there with the new warning `cell_text_cut`; the `.xlsx` held it whole, which Excel calls damaged.
 - `--password` for an encrypted file in `merge`, `inspect` and `clean`, and MCP `password` in `merge`, `inspect`, `clean` and `export`; what `merge` and `clean` write is encrypted under the same password. A workbook under Excel's own password, which Excel opens without asking, opens without `--password` in every command and keeps it.
 - `convert` of an encrypted file (and `export`, which runs it) says that what it wrote has no password: `detail.password_removed` and the warning `password_removed`. `export` without `--to` says `detail.encrypted` and puts `--password <pw>` in each command line.
@@ -304,6 +307,10 @@
 
 ### Changed
 
+- `sheet apply` (MCP `sheet_apply`) `removeDuplicates`, `copyRange` with `filterColumn`, `subtotal` and `setFilterCriteria` read the results of formulas as the local engine computes them, or refuse the op and name the cells it cannot compute, as `sortRange` does for its key and `addPivot` for its source; they read an empty value, so rows that differ were removed or hidden.
+- `sheet apply` `mergeCells` keeps the first value of the range and clears the other cells, as the app does, with a warning that names them; their values stayed in the file under the merge and still counted in sums.
+- `sheet check` (MCP `sheet_check`) reports a formula as `formula_not_evaluated` when it calls a function the local engine lacks or refers over several sheets or into another workbook, also inside `IFERROR` and the like; it took the engine's answer for the result.
+- `docs apply` (MCP `docs_apply`) `findReplace` without a mode, `setMatchedFont`, `editNote` and `target.containsText` find an accented letter however its accent is stored, and a plain letter no longer inside an accented one stored in two characters.
 - `docs read` (MCP `docs_read`) marks a tracked move in a caption or another field paragraph as it does elsewhere, `[-…-]` where the text was and `[+…+]` where it is; it ran the two together.
 - `setup` prints the file and the entry to add when an agent's config holds comments or an error, and with `--remove` the file to take it out of; the text said only `Cursor manual`.
 - `sheet read` (MCP `sheet_read`) without a range says when a sheet is wider than the 100 columns it reads: `detail.columnsShown`, `columnsTotal` and the `--range` of the rest in `detail.note`; the summary of `--where` and `--stats` says how many columns and rows its count covers (`0 error cells in 100 of 120 columns`). `--cols` reads as far as the last column it names.

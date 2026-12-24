@@ -152,7 +152,7 @@ type Raw = Record<string, unknown>
  * the pixels of `box` moved onto `quad` in one step, as the Move tool commits it: without a
  * mask a shape layer keeps its geometry and a text layer its text; returns the moved mask
  */
-async function placeLayer(
+export async function placeLayer(
   doc: PictureDoc,
   layer: Layer,
   box: Box,

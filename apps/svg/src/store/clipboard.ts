@@ -61,7 +61,8 @@ export function pasteClipboard(editor: Editor): boolean {
     })
   })
   editor.document.execute(AddSnapshotCommand(cloned, placements))
-  editor.selection.select(cloned.roots)
+  // a paste nested too deep is refused
+  if (editor.document.project.nodes[cloned.roots[0]!]) editor.selection.select(cloned.roots)
   return true
 }
 

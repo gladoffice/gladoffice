@@ -81,7 +81,10 @@ export function loadNotationFont(): Promise<void> {
     Font.HOST_URL = new URL('./', own).href
     await Font.load('Bravura', own.href)
     VexFlow.setFonts('Bravura')
-  })()
+  })().catch((error) => {
+    fonts = undefined // a failed download is tried again at the next score
+    throw error
+  })
   return fonts
 }
 

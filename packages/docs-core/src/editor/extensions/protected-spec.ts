@@ -47,6 +47,7 @@ import {
   sideWrappedDrawingSpec,
   sideWrappedBoxSpec,
   pageBandBoxSpec,
+  pictureX,
   textboxBandBottom,
   textboxBandTop,
   wrapSliverGuardCss,
@@ -428,15 +429,14 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     // the vertical posOffset margin must not be clobbered by a wrap-distance
     // margin-top below (distT is clearance, the offset is position — position wins)
     let hasOffsetTopMargin = false
+    const { at: fromBase, shift } = pictureX(node.attrs.imageRelH)
+    const tx = Number(node.attrs.imageOffsetXEmu ?? 0) / EMU_PER_PX
+    const ty = Number(node.attrs.imageOffsetYEmu ?? 0) / EMU_PER_PX
     if (imageWrap === 'front' || imageWrap === 'behind') {
       attrs.class += ' doc-img-float'
       const z = node.attrs.imageZOrder != null ? Number(node.attrs.imageZOrder) : 0
       const imgZIndexCss = `;z-index:${floatZIndex(imageWrap, z)}`
       const posH = node.attrs.imagePosH
-      const tx =
-        node.attrs.imageOffsetXEmu != null ? Number(node.attrs.imageOffsetXEmu) / EMU_PER_PX : 0
-      const ty =
-        node.attrs.imageOffsetYEmu != null ? Number(node.attrs.imageOffsetYEmu) / EMU_PER_PX : 0
       const topCss =
         relV === 'page'
           ? `calc(${ty.toFixed(1)}px - var(--doc-margin-top,0px))`
@@ -451,19 +451,12 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       } else if (posH === 'right') {
         imgFloatPos = `right:0;top:${topCss}${imgZIndexCss}`
       } else {
-        // a paper-edge X counts back over the left margin (the column starts there)
-        const leftCss =
-          node.attrs.imageRelH === 'page'
-            ? `calc(${tx.toFixed(1)}px - var(--doc-margin-left,0px))`
-            : `${tx.toFixed(1)}px`
-        imgFloatPos = `left:${leftCss};top:${topCss}${imgZIndexCss}`
+        imgFloatPos = `left:${fromBase(tx)};top:${topCss}${imgZIndexCss}`
       }
     } else if (banded) {
-      const tx = Number(node.attrs.imageOffsetXEmu) / EMU_PER_PX
-      const ty = Number(node.attrs.imageOffsetYEmu ?? 0) / EMU_PER_PX
       const bottom =
         ty + Number(imageHeightPx) + Number(node.attrs.imageWrapDistBottomEmu ?? 0) / EMU_PER_PX
-      imgFloatPos = `left:${tx.toFixed(1)}px;top:${ty.toFixed(1)}px`
+      imgFloatPos = `left:${fromBase(tx)};top:${ty.toFixed(1)}px`
       attrs.style = `${attrs.style ? `${attrs.style};` : ''}min-height:${Math.max(0, bottom).toFixed(1)}px`
     } else if (imageWrap) {
       // In-flow wraps (square/tight/through/topBottom) honor a numeric
@@ -473,7 +466,6 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       const wrapperCss: string[] = []
       if (pageRelV && node.attrs.imageOffsetYEmu != null) {
         // page position on the landing page: the engine resolves the shift like w:tblpY
-        const ty = Number(node.attrs.imageOffsetYEmu) / EMU_PER_PX
         attrs['data-tblp-vy'] = ty.toFixed(1)
         attrs['data-tblp-vanchor'] = String(relV)
         wrapperCss.push('margin-top:var(--tblp-dy,0px)')
@@ -484,37 +476,35 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       } else if (node.attrs.imageOffsetYEmu != null || qt) {
         // the offset places the extent box; the quarter turn about its centre
         // lifts the visual (and the text exclusion) by the inset
-        const ty = Number(node.attrs.imageOffsetYEmu ?? 0) / EMU_PER_PX - qt
+        const drop = ty - qt
         // a negative offset lifts via the inner wrap so the flow band keeps
         // its height (Word: logo above its anchor line must not push)
-        if (ty < 0) imgWrapTransform = `margin-top:${ty.toFixed(1)}px`
-        else if (ty > 0) {
-          wrapperCss.push(`margin-top:${ty.toFixed(1)}px`)
+        if (drop < 0) imgWrapTransform = `margin-top:${drop.toFixed(1)}px`
+        else if (drop > 0) {
+          wrapperCss.push(`margin-top:${drop.toFixed(1)}px`)
           if (imageWrap !== 'topBottom') {
-            wrapperCss.push(`shape-outside:inset(${ty.toFixed(1)}px 0 0 0)`)
+            wrapperCss.push(`shape-outside:inset(${drop.toFixed(1)}px 0 0 0)`)
           }
           hasOffsetTopMargin = true
         }
       }
       if (node.attrs.imageOffsetXEmu != null) {
-        const tx = Number(node.attrs.imageOffsetXEmu) / EMU_PER_PX
         const w = Number(imageWidthPx ?? 0)
         if (imageWrap === 'topBottom') {
           // an explicit X replaces the centered slot
           wrapperCss.push('text-align:left')
           imgWrapTransform =
-            (imgWrapTransform ? `${imgWrapTransform};` : '') +
-            `margin-left:${(tx + qt).toFixed(1)}px`
+            (imgWrapTransform ? `${imgWrapTransform};` : '') + `margin-left:${fromBase(tx + qt)}`
         } else if (String(imageWrap).endsWith('-right') && w > 0) {
           // right floats position from the right edge: colW − x − width; the
           // 60% float clamp would shift the math, and Word never shrinks a
           // freely positioned picture
           wrapperCss.push(
-            `margin-right:calc(100% - ${(tx + w - qt).toFixed(1)}px)`,
+            `margin-right:calc(100% - ${(tx + w - qt).toFixed(1)}px${shift})`,
             'max-width:none',
           )
         } else {
-          wrapperCss.push(`margin-left:${(tx + qt).toFixed(1)}px`, 'max-width:none')
+          wrapperCss.push(`margin-left:${fromBase(tx + qt)}`, 'max-width:none')
         }
       }
       if (wrapperCss.length) {
@@ -547,11 +537,11 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       if (node.attrs.imageOffsetXEmu != null && imageWrap !== 'topBottom') {
         const guard = wrapSliverGuardCss(
           String(imageWrap),
-          Number(node.attrs.imageOffsetXEmu) / EMU_PER_PX + qt,
+          tx + qt,
           qt ? Number(imageHeightPx ?? 0) : Number(imageWidthPx ?? 0),
-          node.attrs.imageWrapDistRightEmu != null
-            ? Number(node.attrs.imageWrapDistRightEmu) / EMU_PER_PX
-            : null,
+          right,
+          0,
+          shift,
         )
         if (guard) attrs.style = `${attrs.style ? `${attrs.style};` : ''}${guard}`
       }
