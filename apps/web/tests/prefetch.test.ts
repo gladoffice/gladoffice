@@ -574,6 +574,41 @@ describe('no editor before the first open', () => {
     }
   })
 
+  it('the save code that failed to load is asked for again by a later edit, once at a time, without the AVIF encoder', async () => {
+    const editors = {
+      ...openings,
+      code: ['assets/code.js', 'assets/code-save.js', 'assets/avif_enc-Co4.wasm'],
+    }
+    const browser = installBrowser(editors, openings)
+    const tab = await startTab()
+    const working = globalThis.fetch
+    const edit = async () => {
+      await tab.prefetch.prefetchEditor('code', 'work')
+      await vi.advanceTimersByTimeAsync(1000)
+    }
+    let tried = 0
+    const dropped = async () => {
+      tried++
+      throw new TypeError('Failed to fetch')
+    }
+    // the list itself, then one of its files
+    vi.stubGlobal('fetch', dropped)
+    await edit()
+    await edit()
+    expect(tried).toBe(1)
+    await vi.advanceTimersByTimeAsync(10_000)
+    vi.stubGlobal('fetch', (input: URL | string, init?: RequestInit) =>
+      String(input).endsWith('code-save.js') ? dropped() : working(input, init),
+    )
+    await edit()
+    expect(tried).toBe(2)
+    vi.stubGlobal('fetch', working)
+    await vi.advanceTimersByTimeAsync(10_000)
+    await edit()
+    expect(browser.fetched).toContain(`${base}assets/code-save.js`)
+    expect(browser.fetched.some((href) => href.includes('avif_enc'))).toBe(false)
+  })
+
   it('the idle preload adds the editors used before', async () => {
     const browser = installBrowser(openings, openings)
     await startTab({

@@ -128,7 +128,7 @@ async function loadShell() {
 /** Mount a tab whose editor serializes whatever `content()` returns. */
 async function mount(
   tab: import('../src/lib/workspace.svelte').Tab,
-  serialized: () => OfficeFile,
+  serialized: () => OfficeFile | Promise<OfficeFile>,
 ): Promise<EditorContext> {
   let context!: EditorContext
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({
@@ -1059,7 +1059,91 @@ it('an empty new tab without a recovery copy comes back after a reload', async (
   expect(workspace.workspace.tabs).toHaveLength(0)
 })
 
-it("a tab's first edit asks for its editor's save and recovery code, once", async () => {
+/** what a Reload the reader answers with Cancel asked, one `act` under way meanwhile */
+async function askedByReload(act?: () => Promise<void>): Promise<string[]> {
+  const { askConfirm } = await import('../src/lib/dialogs.svelte')
+  const asked = vi.mocked(askConfirm)
+  asked.mockClear()
+  confirmAnswer = false
+  try {
+    const ready = workspace.readyToReload()
+    await act?.()
+    await ready
+    return asked.mock.calls.map(([{ message }]) => message)
+  } finally {
+    confirmAnswer = true
+  }
+}
+
+/** a document whose editor finishes each capture when the test says */
+async function slowTab() {
+  const captures: ((content: string) => void)[] = []
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(
+    tab,
+    () =>
+      new Promise<OfficeFile>((resolve) =>
+        captures.push((content) => resolve(officeFile('report', 'Report.docx', content))),
+      ),
+  )
+  const capture = async (n: number, content: string) => {
+    await vi.waitFor(() => expect(captures).toHaveLength(n))
+    captures[n - 1]!(content)
+  }
+  return { tab, context, capture }
+}
+
+it('Reload copies again what was edited while a copy was made, and asks nothing', async () => {
+  const { tab, context, capture } = await slowTab()
+  context.onEdit!(1)
+  void workspace.autosave(tab)
+  context.onEdit!(2)
+  expect(
+    await askedByReload(async () => {
+      await capture(1, 'first')
+      context.onEdit!(3)
+      await capture(2, 'all of it')
+    }),
+  ).toEqual([])
+  expect(text(await platform.autosave.get('report'))).toBe('all of it')
+})
+
+it('Reload lets a running save finish, and asks nothing', async () => {
+  const { tab, context, capture } = await slowTab()
+  context.onDirty(true)
+  const saving = workspace.saveTab(tab)
+  expect(await askedByReload(() => capture(1, 'typed'))).toEqual([])
+  await saving
+  expect(tab.dirty).toBe(false)
+})
+
+it('a new tab made from a file or from pictures, with no copy yet, is never reloaded away unasked', async () => {
+  await workspace.restoreSession('home')
+  const seeded = workspace.createTab('docs', officeFile('seed-1', 'Piece.docx', 'seed'))
+  seeded.seedFromFile()
+  expect(workspace.reloadRisksWork()).toBe(true)
+  // its editor is not up: no copy can be made
+  expect(await askedByReload()).toEqual(['reloadLosesWork Piece.docx'])
+  await mount(seeded, () => officeFile('seed-1', 'Piece.docx', 'seed'))
+  expect(await askedByReload()).toEqual([])
+  expect(workspace.reloadRisksWork()).toBe(false)
+  const pictures = workspace.createTab('pdf')
+  pictures.sources = [officeFile('a', 'a.png', 'a')]
+  expect(workspace.reloadRisksWork()).toBe(true)
+})
+
+it('the empty tab survives a session save while the reload waits for the new worker', async () => {
+  await workspace.restoreSession('home')
+  const empty = workspace.createTab('design')
+  expect(await workspace.readyToReload()).toBe(true)
+  workspace.activate('home')
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  await loadShell()
+  await workspace.restoreSession('home')
+  expect(workspace.workspace.tabs.map((tab) => tab.id)).toEqual([empty.id])
+})
+
+it("each edit asks for its editor's save and recovery code, an open file does not", async () => {
   const { prefetchEditor } = await import('../src/prefetch')
   const forWork = () => vi.mocked(prefetchEditor).mock.calls.filter(([, part]) => part === 'work')
   vi.mocked(prefetchEditor).mockClear()
@@ -1068,7 +1152,10 @@ it("a tab's first edit asks for its editor's save and recovery code, once", asyn
   expect(forWork()).toEqual([])
   context.onDirty(true)
   context.onDirty(true)
-  expect(forWork()).toEqual([['docs', 'work']])
+  expect(forWork()).toEqual([
+    ['docs', 'work'],
+    ['docs', 'work'],
+  ])
 })
 
 it('typing keeps the recovery copy waiting', async () => {

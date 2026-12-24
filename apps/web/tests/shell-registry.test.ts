@@ -150,31 +150,6 @@ it("editor-preload.json keeps Code & Text's and Audio's shortcuts lists on use, 
   }
 })
 
-// docs/spec/shell.md, The first edit of a document
-it("editor-preload.json keeps what a save of a document with embedded fonts loads, and a picture's notice", () => {
-  const kept = {
-    docs: ['/apps/docs/src/renderer/font-embed-save.ts'],
-    slides: [
-      '/packages/artboard/src/fonts/embedding.ts',
-      '/packages/artboard/src/pptx/embed-fonts.ts',
-    ],
-    design: [
-      '/packages/artboard/src/fonts/embedding.ts',
-      '/packages/artboard/src/pptx/embed-fonts.ts',
-    ],
-    image: ['/packages/image-editor/src/formats/Notice.svelte'],
-  }
-  const chooser = ['/packages/fonts/src/FontEmbedList.svelte', '/packages/fonts/src/embed/index.ts']
-  for (const [kind, own] of Object.entries(kept))
-    for (const id of kind === 'image' ? own : [...own, ...chooser])
-      expect(
-        kindBuild[kind as keyof typeof kept].onUseAfterOpen!.some(({ module }) =>
-          module.test(`/repo${id}`),
-        ),
-        `${kind} ${id}`,
-      ).toBe(true)
-})
-
 it("editor-preload.json lists the website parts for design and not for slides, and Docs' text parts as likely", () => {
   const matches = (rules: readonly { module: RegExp }[] | undefined, id: string) =>
     (rules ?? []).some(({ module }) => module.test(id))

@@ -2555,18 +2555,21 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
     note, 2026-11-10).
     - **The first edit of a document** (decision 2026-12-24) asks for its editor's offline
       list (`editor-preload.json` → `editors`: what the installed app keeps, with the code of a
-      recovery copy, Save and Save As, embedded fonts included) at once, low priority, without the 10 s idle, on an
-      unmetered connection. So work begun in this window can be saved and recovered whatever is
+      recovery copy and Save) at once, low priority, without the 10 s idle, on an
+      unmetered connection; if part of it fails to load, an edit 10 s later or more asks again.
+      It leaves out the AVIF encoder (0.97 MB of Image's 1.32 MB) and the AAC encoder. Those,
+      and what no list has (BMP, ICO, a document's embedded fonts), come from the host's kept
+      files when a save needs them after a release. So work begun in this window can be saved and recovered whatever is
       released afterwards; in a browser without a service worker the HTTP cache holds the
       files. A window that opens an editor only after a release finds that code on the host,
       which keeps the files of the last ten releases (docs/RELEASE.md, Files of earlier
       releases): the idle preload therefore stores openings alone.
     - Acceptance: `the first edit fetches the open editor's save and recovery code at once, unless
-metered` (`apps/web/tests/prefetch.test.ts`), `a tab's first edit asks for its editor's save and
-recovery code, once` (`apps/web/tests/workspace-recovery.test.ts`); E2E, for every editor of the
+metered` and `the save code that failed to load is asked for again by a later edit, once at a
+time, without the AVIF encoder` (`apps/web/tests/prefetch.test.ts`), `each edit asks for its
+editor's save and recovery code, an open file does not` (`apps/web/tests/workspace-recovery.test.ts`); E2E, for every editor of the
       registry that holds work, `after a release, work begun in a <kind> window is recovered and
-saved`, and `a picture's first edit stores its save code, which a release then cannot take
-away` (`e2e/web/stale-chunk.spec.ts`).
+saved` (`e2e/web/stale-chunk.spec.ts`).
     - Measured 2026-11-10 against next without it (production build, Chromium, cold
       cache, CPU 2x, 40 ms RTT, median of 3 alternating runs, load average 3 to 26):
       Home on a first visit, idle 15 s after load, 2.56 → 6.45 MB Brotli (editor code

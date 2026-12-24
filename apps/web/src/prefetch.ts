@@ -57,10 +57,16 @@ function compileWasm(href: string): void {
   compiler.postMessage(href)
 }
 /**
- * Which files of an editor a prefetch asks for. `work`: all of them once there is work to
- * save, on an unmetered connection.
+ * Which files of an editor a prefetch asks for. `work`: what saves an edited document, on an
+ * unmetered connection: all of them but `RARE_CODECS`.
  */
 type Part = 'opening' | 'likely' | 'all' | 'work'
+/** encoders of rare formats (AVIF alone is 0.97 MB), which the host keeps after a release */
+const RARE_CODECS = /\/(?:avif_enc|fdk_aac)-[^/]+\.wasm$/
+/** the editors whose `work` files were asked for; one that failed is asked for again later */
+const forWork = new Set<EditorKind>()
+const WORK_RETRY_MS = 10_000
+const askForWorkAgain = () => void setTimeout(() => forWork.clear(), WORK_RETRY_MS)
 /** prefetches asked for before the first paint */
 const queued: [EditorKind, Part][] = []
 /** speculative files waiting for an idle moment, in order */
@@ -395,7 +401,8 @@ const sameOrigin = (asset: string) => new URL(asset, document.baseURI)
 function filesOf(preload: PrefetchManifest, kind: EditorKind, part: Part): string[] {
   if (part === 'likely') return preload.likely?.[kind] ?? []
   if (part === 'opening') return preload.opening?.[kind] ?? preload.editors[kind] ?? []
-  return preload.editors[kind] ?? []
+  const all = preload.editors[kind] ?? []
+  return part === 'work' ? all.filter((file) => !RARE_CODECS.test(file)) : all
 }
 
 /**
@@ -411,7 +418,7 @@ function pump(): void {
     while (!openings && speculative.size < AT_ONCE && waiting.length) {
       const href = waiting.shift()!
       if (downloads.has(href)) continue
-      startSpeculative(href)
+      startSpeculative(href, (failed) => failed && askForWorkAgain())
     }
   })
 }
@@ -439,15 +446,16 @@ function startSpeculative(href: string, then?: (failed: boolean) => void): void 
  * Fetch files of an editor at low priority while the page is idle (docs/spec/shell.md, No
  * editor before the first open): by default the lazy parts an opened editor will likely
  * need; `opening` for an editor used recently; `all` for the installed app's offline copy;
- * `work` after a document's first edit. Waits for the first paint.
+ * `work` with a document's edits. Waits for the first paint.
  */
 export async function prefetchEditor(kind: EditorKind, part: Part = 'likely'): Promise<void> {
-  if (filesOnDisk() || (part === 'work' && meteredHere())) return
+  if (filesOnDisk() || (part === 'work' && (forWork.has(kind) || meteredHere()))) return
   if (!painted) {
     // asked again on every switch to a tab (Background tabs rest): queued once
     if (!queued.some(([k, p]) => k === kind && p === part)) queued.push([kind, part])
     return
   }
+  if (part === 'work') forWork.add(kind)
   try {
     const preload = await getManifest()
     for (const asset of filesOf(preload, kind, part)) {
@@ -457,7 +465,10 @@ export async function prefetchEditor(kind: EditorKind, part: Part = 'likely'): P
     }
     pump()
   } catch {
-    /* Speculative loading is optional; opening an editor reports errors. */
+    // Speculative loading is optional; opening an editor reports errors.
+    if (part !== 'work') return
+    manifest = undefined
+    askForWorkAgain()
   }
 }
 

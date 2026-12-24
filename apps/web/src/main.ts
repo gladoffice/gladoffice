@@ -44,9 +44,9 @@ import {
   activeTab,
   ai,
   confirmReload,
-  hasUnsavedWork,
   localVersionsSettled,
   readyToReload,
+  reloadRisksWork,
   openFromSystem,
   restoreSession,
   startWorkspace,
@@ -173,7 +173,7 @@ else {
     void import('./icon-motion')
     void serviceWorker().then(({ registerServiceWorker }) =>
       registerServiceWorker(
-        (apply) =>
+        function offer(apply: () => void) {
           notify(
             () => t('updateReady'),
             false,
@@ -181,12 +181,15 @@ else {
               label: () => t('reload'),
               run: () => {
                 void confirmReload().then(async (yes) => {
-                  if (yes && (await readyToReload())) apply()
+                  if (!yes) return
+                  if (await readyToReload()) apply()
+                  else offer(apply)
                 })
               },
             },
             { key: 'new-release' },
-          ),
+          )
+        },
         (error) =>
           notify(
             () =>
@@ -272,7 +275,7 @@ else {
   const onStaleChunk = staleChunkHandler({
     build: `${version} ${new URL(import.meta.url).pathname}`,
     storage: sessionStore(),
-    dirty: hasUnsavedWork,
+    dirty: reloadRisksWork,
     online: () => navigator.onLine,
     // past the service worker (it leaves a URL with a query to the network) and any cache
     release: () =>
