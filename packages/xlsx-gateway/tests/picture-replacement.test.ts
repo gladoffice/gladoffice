@@ -6,7 +6,7 @@ import {
   assembleWithJsZip,
   createBufferEntrySource,
   planCellEditsToXlsx,
-} from '../src/gateway/xlsx-core'
+} from '../src/gateway/xlsx-gateway'
 import { workbookVisualEditSchema } from '../src/shared/edit-schemas'
 
 it('a cut-out replaces only its picture source and preserves the drawing on save', async () => {

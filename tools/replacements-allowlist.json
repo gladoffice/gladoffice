@@ -54,7 +54,7 @@
   "packages/pptx-ops/src/ops/slide-ops.ts": 3,
   "packages/sheets-core/src/number-format.ts": 1,
   "packages/sheets-core/src/op-catalog.ts": 1,
-  "packages/xlsx-gateway/src/gateway/xlsx-core.ts": 2,
+  "packages/xlsx-gateway/src/gateway/xlsx-gateway.ts": 2,
   "packages/xlsx-gateway/src/gateway/xlsx-drawing-edit.ts": 1,
   "packages/xlsx-gateway/src/gateway/xlsx-page-setup.ts": 5,
   "packages/xlsx-gateway/src/gateway/xlsx-protection.ts": 1,

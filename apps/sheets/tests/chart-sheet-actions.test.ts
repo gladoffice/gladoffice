@@ -9,7 +9,7 @@ import {
 import {
   createBufferEntrySource,
   planCellEditsToXlsx,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { toSaveEdits } from '../src/renderer/edit-journal'
 import { journalSuppression } from '../src/renderer/univer-state'
 import { value, workbookFixture } from './shared-agent-fixture'

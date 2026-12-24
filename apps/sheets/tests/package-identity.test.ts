@@ -11,7 +11,7 @@ import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gate
 import {
   assembleWithJsZip,
   createBufferEntrySource,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { relsPathFor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import { renameSheetInFormula } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { planWorkbookChanges } from '../src/web/save-plan'

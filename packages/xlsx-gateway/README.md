@@ -9,12 +9,11 @@ evaluation and xls/xlsb/ods conversion are `@gladoffice/xlsx-wasm`; the grid UI 
 
 ## API
 
-No root export: modules are imported by path (`"./*"` → `src/*.ts`). The one special entry is
-`./gateway/xlsx-gateway`, which resolves to `src/gateway/xlsx-core.ts` in browsers and adds
-the Node file helpers (`src/gateway/xlsx-node.ts`) elsewhere.
+No root export: modules are imported by path (`"./*"` → `src/*.ts`). `gateway/xlsx-gateway` reads
+its Node functions through `#node`, which is `src/glad/node-browser.ts` in a browser build.
 
-- `readBasicWorkbook`, `inventoryXlsx`, `applyPlanToXlsx`, `applyCellEditsToXlsx` (`xlsx-core`).
-- `mutateXlsxFile`, `writeXlsxAtomically` (Node, `xlsx-node`).
+- `readBasicWorkbook`, `inventoryXlsx`, `applyPlanToXlsx`, `applyCellEditsToXlsx` (`gateway/xlsx-gateway`).
+- `mutateXlsxFile`, `writeXlsxAtomically` (Node, the same file).
 - The workbook DSL (`domain/workbook-dsl.ts`, zod), `domain/in-memory-workbook.ts`,
   `gateway/csv-import.ts`.
 
