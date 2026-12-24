@@ -59,7 +59,9 @@ describe('bookmarks', () => {
     );
     expect(renamed.after['Part 2']).toContain('part2.pdf');
     const { before, after } = await rewritten((list) =>
-      list.map((b) => (b.title === 'Other file' ? { ...b, pageIndex: 1, y: 200 } : b)),
+      list.map((b) =>
+        b.title === 'Other file' ? { ...b, pageIndex: 1, y: 200, file: undefined } : b,
+      ),
     );
     expect(after['Other file']).not.toContain('part2.pdf');
     expect({ ...after, 'Other file': '' }).toEqual({ ...before, 'Other file': '' });
@@ -78,6 +80,35 @@ describe('bookmarks', () => {
       ...rest,
     ]);
     expect({ ...indented.after, Fit: '' }).toEqual({ ...before, Fit: '' });
+  });
+
+  it('a bookmark that opens another file still does when it moves in the outline', async () => {
+    const { before, after } = await rewritten(([zoom, fit, named, other, red, ...rest]) => [
+      { ...zoom!, children: [other!] },
+      ...[fit!, named!, red!, ...rest],
+    ]);
+    expect({ ...after, 'Other file': '' }).toEqual({ ...before, 'Other file': '' });
+
+    const doc = await PdfDocument.open(
+      foreignOutline((object) =>
+        object.replace('/Dest[3 0 R/FitH 450]', '/A<</S/Launch/F(a b.docx)>>'),
+      ),
+    );
+    const [zoom, fit, named, other, red] = readBookmarks(doc);
+    expect([other!.file, red!.file]).toEqual([
+      { path: 'part2.pdf', page: 0 },
+      { path: 'a b.docx' },
+    ]);
+    const moved = [zoom!, fit!, { ...named!, children: [{ ...other!, children: [red!] }] }];
+    writeBookmarks(doc, moved);
+    const again = await PdfDocument.open(doc.save());
+    expect(readBookmarks(again)).toEqual(moved);
+    // a list without the file, as the assistant sends it, leaves the bookmark its own
+    delete moved[2]!.children[0]!.file;
+    writeBookmarks(again, moved);
+    expect(readBookmarks(again)[2]!.children[0]!.file).toEqual({ path: 'part2.pdf', page: 0 });
+    doc.dispose();
+    again.dispose();
   });
 
   it('a bookmark to a page of another PDF is no page of this one', async () => {
@@ -132,7 +163,7 @@ describe('bookmarks', () => {
 });
 
 /** an outline as other programs write it, with more in it than a `Bookmark` holds */
-function foreignOutline(): Uint8Array {
+function foreignOutline(edit = (object: string) => object): Uint8Array {
   const objects = [
     '<</Type/Catalog/Pages 2 0 R/Outlines 5 0 R/Names<</Dests<</Names[(chap)[4 0 R/XYZ 0 300 null]]>>>>>>',
     '<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2>>',
@@ -146,7 +177,7 @@ function foreignOutline(): Uint8Array {
     '<</Title(Red)/Parent 5 0 R/Prev 9 0 R/Next 11 0 R/C[1 0 0]/F 2/Dest[3 0 R/FitH 450]>>',
     '<</Title(Closed)/Parent 5 0 R/Prev 10 0 R/First 12 0 R/Last 12 0 R/Count -1/Dest[3 0 R/Fit]>>',
     '<</Title(Kid)/Parent 11 0 R/Dest[4 0 R/XYZ 0 100 0]>>',
-  ];
+  ].map(edit);
   let pdf = '%PDF-1.7\n';
   const at = objects.map((object, i) => {
     const offset = pdf.length;

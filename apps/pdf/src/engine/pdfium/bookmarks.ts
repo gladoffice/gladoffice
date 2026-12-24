@@ -11,14 +11,18 @@ export interface Bookmark {
   /** Vertical position on the page (PDF user space, y up), when known. */
   y?: number;
   uri?: string;
+  /** Another file it opens: a PDF at a page (0-based), or any file when there is no page. */
+  file?: { path: string; page?: number };
   children: Bookmark[];
 }
 
 /** FPDFAction_GetType values. */
 export const PDFACTION_GOTO = 1;
+const PDFACTION_REMOTEGOTO = 2;
 export const PDFACTION_URI = 3;
+const PDFACTION_LAUNCH = 4;
 
-type Target = Pick<Bookmark, 'pageIndex' | 'y' | 'uri'>;
+type Target = Pick<Bookmark, 'pageIndex' | 'y' | 'uri' | 'file'>;
 
 /** The page and, when the destination sets one, the vertical position, so a rewrite keeps it. */
 function readDest(doc: PdfDocument, dest: number): Target {
@@ -46,6 +50,16 @@ function readAction(doc: PdfDocument, action: number): Target {
   if (type === PDFACTION_GOTO) {
     const dest = m.FPDFAction_GetDest(doc.handle, action);
     if (dest) return readDest(doc, dest);
+  }
+  if (type === PDFACTION_REMOTEGOTO || type === PDFACTION_LAUNCH) {
+    const file: Target['file'] = {
+      path: readUtf8(m, (buf, len) => m.FPDFAction_GetFilePath(action, buf, len)),
+    };
+    if (type === PDFACTION_REMOTEGOTO) {
+      const dest = m.FPDFAction_GetDest(doc.handle, action);
+      file.page = dest ? Math.max(0, m.FPDFDest_GetDestPageIndex(doc.handle, dest)) : 0;
+    }
+    if (file.path) return { pageIndex: null, file };
   }
   return { pageIndex: null };
 }
@@ -137,9 +151,22 @@ function writeTarget(doc: PdfDocument, bm: number, node: Target): void {
   } else if (node.pageIndex !== null && node.pageIndex >= 0 && node.pageIndex < doc.pageCount) {
     const dest = createPageDestination(doc, node.pageIndex, node.y);
     if (dest) m.EPDFBookmark_SetDest(doc.handle, bm, dest);
+  } else if (node.file) {
+    const { path, page } = node.file;
+    const action = withUtf16(m, path, (ptr) =>
+      page === undefined
+        ? m.EPDFAction_CreateLaunch(doc.handle, ptr)
+        : m.EPDFAction_CreateRemoteGoToDest(
+            doc.handle,
+            ptr,
+            m.EPDFDest_CreateRemoteXYZ(doc.handle, page, false, 0, false, 0, false, 0),
+          ),
+    );
+    if (action) m.EPDFBookmark_SetAction(doc.handle, bm, action);
   }
 }
 
+/** `file` apart: the assistant's list has none, and leaves the bookmark's own */
 const sameTarget = (a: Target, b: Target) =>
   a.pageIndex === b.pageIndex && a.y === b.y && a.uri === b.uri;
 const alike = (a: Bookmark, b: Bookmark) => a.title === b.title && sameTarget(a, b);
@@ -150,7 +177,7 @@ const sameTree = (a: Bookmark, b: Bookmark): boolean =>
 
 /**
  * Makes `held`, the bookmarks under `parent`, into `list`, writing only what differs: a
- * bookmark holds more than `Bookmark` does (another file's page, a zoom, a colour, whether it
+ * bookmark holds more than `Bookmark` does (a zoom, a colour, whether it
  * is open). `handles` has PDFium's handle of each held one.
  */
 function sync(

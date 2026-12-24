@@ -621,18 +621,20 @@ another shape is changed alone`, `both branches of a markup-compatibility block 
 them`, `a master shape is moved or deleted alone`; (`packages/cli/tests/slides-shared-ids.test.ts`)
   `slides read names each of the shapes that share an id, and apply changes the named one`,
   `a dry run and a refused batch write nothing`, `a layout's shapes too`, `the audit names the same shapes`.
-- **Hidden objects.** `hidden="1"` on `p:cNvPr` (PowerPoint's Selection pane) is the element's
+- **Hidden objects.** `hidden="1"` on `p:cNvPr` (PowerPoint's Selection pane), and on the
+  `p14:cNvPr` of ink, is the element's
   `hidden` (Layers, Hide), on groups and on objects in them, both ways (`hidden.ts`). Hiding or
   showing an object of the file changes that attribute alone, so a chart keeps its workbook; a new
   hidden object is written, hidden. Pictures, PDF and the show leave it out as before. The engine
   reads a hidden shape as bytes only, so while a slide is read or saved the attribute has another
-  name. PowerPoint cannot hide a group a save wrote as its children: they are hidden each. Master
+  name (an engine option to read hidden shapes like the others would replace that). PowerPoint cannot hide a group a save wrote as its children: they are hidden each. Master
   graphics hidden by Hide background graphics are not written, and hidden shapes of a master
   or layout keep their bytes and are not shown in Slide Master view. Acceptance
   (`tests/hidden.test.ts`): `hiding an object keeps it in the file, hidden, and changes nothing
 else of it`, `new hidden objects are written hidden, on a save and in an export`, `the file's own
 hidden objects open hidden, and an edit keeps their bytes`, `hiding or changing one object of a
-group leaves the group and the others`, `locking an object does not write it again`.
+group leaves the group and the others`, `ink is hidden for PowerPoint, which shows the ink, and in
+its picture`, `locking an object does not write it again`.
 - **Snapshot.** The editor keeps the document as loaded (after the store normalised it)
   and compares pages and top-level elements with a canonical deep equality (key order
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
@@ -707,7 +709,9 @@ changes`, `a moved, resized or animated Office chart keeps its workbook and its 
      `a moved object without a picture stays on its slide`). A chart changed in more (its
      data, its look) is written again without a workbook: the old one would contradict it.
      The save's notice says so when it had one (`a chart whose data changed is written without
-its old workbook, and the save says so`). A text box on the
+its old workbook, and the save says so`). A SmartArt diagram changed in one of its shapes, hidden
+     ones too, is written as loose shapes, and counts in the notice as not exported (`SmartArt child
+bullets are markers, saved as PowerPoint bullets`). A text box on the
      slide whose only change is typed text (the same paragraphs, each run formatted as
      before, in its frame) is not written again either, when its original shape's runs
      spell the text it had and the typing in each paragraph falls inside one of them, inside
@@ -1104,7 +1108,8 @@ Details for text elements:
 These cases go in a short export notice, not in the import report.
 
 The notice lists what the file leaves out (an element of a kind PowerPoint has no place for,
-a clip or a 3D model that could not be written, a picture that could not be read) and, apart,
+a clip or a 3D model that could not be written, a picture that could not be read, a SmartArt
+diagram saved as loose shapes) and, apart,
 the animation effects it plays as another one or leaves out. Only the first count as left
 out (`exportLosses` in `packages/pptx-artboard/src/export-paint.ts`, shared by the app's
 toast, the save onto a .pptx and the CLI's warning): the second leave their element in the

@@ -95,10 +95,10 @@ const create = (pageIndex: number, spec: AnnotationSpec): AnnotationEdit => ({
   items: [{ pageIndex, spec }],
 });
 
-/** The one named, unlocked annotation on a page that is not a widget, link, popup or redaction mark. */
 /** the text may not change; moving, restyling and deleting stay allowed (ISO 32000, 12.5.3) */
 const FLAG_LOCKED_CONTENTS = 512;
 
+/** The one named, unlocked annotation on a page that is not a widget, link, popup or redaction mark. */
 function editable(doc: PdfDocument, index: number, name: unknown) {
   const matches = readAnnotations(doc, index).filter((item) => item.name === name);
   if (

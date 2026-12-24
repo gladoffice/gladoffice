@@ -8,13 +8,14 @@ import type { PptxSource } from './import'
  * shapes have the attribute under this name, so that a hidden shape is a shape like any other;
  * `packPptx` gives it its own name again. */
 const MARK = 'gladHidden'
-/** An OLE object's preview is no shape of the slide, and may have a shape's id. */
+/** `p14`: ink, beside its picture. An OLE object's preview is no shape of the slide, and may
+ * have a shape's id. */
 const TAG =
-  /<p:oleObj\b[^>]*\/>|<p:oleObj\b[\s\S]*?<\/p:oleObj>|<p:cNvPr(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*\/?>/g
+  /<p:oleObj\b[^>]*\/>|<p:oleObj\b[\s\S]*?<\/p:oleObj>|<(?:p|p14):cNvPr(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*\/?>/g
 const idOf = (tag: string) => Number(/\sid\s*=\s*["'](\d+)["']/.exec(tag)?.[1] ?? NaN)
 const isHidden = (tag: string) => /\sgladHidden\s*=\s*["'](?:1|true)["']/.test(tag)
 
-/** Rewrites the `p:cNvPr` tags of `slide`; true when one changed. */
+/** Rewrites the `cNvPr` tags of `slide`; true when one changed. */
 function eachTag(slide: Slide, change: (tag: string) => string): boolean {
   let changed = false
   for (const { anchor } of slide.elements) {

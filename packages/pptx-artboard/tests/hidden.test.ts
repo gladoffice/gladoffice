@@ -124,6 +124,19 @@ describe('hidden objects', () => {
     expect(shown((await reopen(bytes)).els)).toBe('-[One Hi]')
   })
 
+  it('ink is hidden for PowerPoint, which shows the ink, and in its picture', async () => {
+    const fallback = box(7, 'One')
+    const ink = `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14"><p:contentPart r:id="rId99"><p14:nvContentPartPr><p14:cNvPr id="7" name="One"/><p14:cNvContentPartPr/><p14:nvPr/></p14:nvContentPartPr><p14:xfrm><a:off x="0" y="0"/><a:ext cx="100" cy="100"/></p14:xfrm></p:contentPart></mc:Choice><mc:Fallback>${fallback}</mc:Fallback></mc:AlternateContent>`
+    const { doc, base, els } = await open(ink)
+    els[0]!.hidden = true
+    const { bytes } = await savePptxOnto(doc, base)
+    expect(slide(bytes)).toBe(slide(base.bytes).replaceAll('name="One"', 'name="One" hidden="1"'))
+    const again = await reopen(bytes)
+    expect(shown(again.els)).toBe('-One')
+    again.els[0]!.hidden = false
+    expect(slide((await savePptxOnto(again.doc, again.base)).bytes)).toBe(slide(base.bytes))
+  })
+
   it("hiding an object leaves an OLE object's preview with its id shown", async () => {
     const preview =
       '<p:pic><p:nvPicPr><p:cNvPr id="5" name=""/><p:cNvPicPr/><p:nvPr/></p:nvPicPr></p:pic>'

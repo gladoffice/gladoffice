@@ -78,6 +78,7 @@ import {
   frameOnly,
   fromFrame,
   hasMissingPicture,
+  hasSmartArt,
   hasWorkbook,
   loadModel3dFrames,
   moveFrame,
@@ -350,6 +351,8 @@ export async function savePptxOnto(
         const own = elements.filter((e) => mapped.includes(elementSpid(e) ?? -1))
         if (written.length && own.some((e) => hasWorkbook(opened, path, e.anchor.originalXml)))
           notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+        if (written.length && own.some((e) => hasSmartArt(e.anchor.originalXml)))
+          notice.push({ page: index, kind: 'smartart', element: el.name ?? el.id })
         remove(mapped)
       }
       writeLinks(opened, index, doc, written)
