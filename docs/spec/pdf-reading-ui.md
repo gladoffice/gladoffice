@@ -153,6 +153,16 @@ edit. Tests: `PDF text overlay keeps a word still being composed when its page u
 `… when the document is saved` (`apps/pdf/tests/app/edit-overlays.test.ts`), `a word an input
 method still composes is kept when its page scrolls away` (`e2e/web/pdf-edit.spec.ts`).
 
+Wrap decides what a line does that grows as it is typed: off (the default), it widens to the
+right; on, it is broken again within the box. An edit that takes out a line end of a paragraph
+(words replaced across it, Delete at the end of a line) joins two lines the document had
+broken, so with Wrap off as well they are broken again within the width the paragraph had, in
+the same undo step, when they would be wider. The other lines keep their breaks. Tests
+(`apps/pdf/tests/app/cov-edit-text-overlay.test.ts`): `Wrap: off breaks lines that an edit
+joined within the paragraph's width, while typing` and `… when the edit ends`, `Wrap: off leaves
+an edited run that outgrew its box as it is`; `pdf words replaced across a line end stay in the
+paragraph` (`e2e/web/pdf-edit.spec.ts`).
+
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font
 (fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile
 goes into the box at once and into the document in the same order, once the font is there. The

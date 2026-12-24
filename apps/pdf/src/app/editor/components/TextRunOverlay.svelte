@@ -348,8 +348,12 @@
     void run.text;
     refused = false;
   });
+  // The edit in progress took out a line end, so two lines the document broke run on as one.
+  let joined = $state(false);
+  const linesIn = (text: string): number => text.split('\n').length;
   function edit(text: string): void {
     refused = false;
+    joined ||= linesIn(text) < linesIn(run.text);
     void onEdit(text)?.then((made) => (refused = !made && focused));
   }
   // Drag-to-move state. `dragOffset` is the live cursor delta applied as a
@@ -675,9 +679,9 @@
   // The reflow shares EditTextCommand's coalesce key and ignores the time
   // window, so running it mid-burst does not fragment undo.
   $effect(() => {
-    void [wantWrap, onWrap, focused, editTick, wrapWidth, font, scale];
+    void [wantWrap, joined, onWrap, focused, editTick, wrapWidth, font, scale];
     return untrack(() => {
-      if (!wantWrap || !onWrap || !focused) return;
+      if (!(wantWrap || joined) || !onWrap || !focused) return;
       const el = element;
       if (!el || composing) return;
       const widest = measureMaxLineWidth(readOverlayText(el), font);
@@ -809,6 +813,7 @@
   onfocusin={(e) => {
     if (focused) return; // back from the message: the browser kept the caret
     focused = true;
+    joined = false;
     touched = false;
     maskColor = readMaskColor(e.currentTarget as HTMLDivElement);
     const el = e.currentTarget as HTMLDivElement;
@@ -846,7 +851,7 @@
     }
     // Wrap mode: when the just-edited content overflows the locked box
     // width.
-    if (!wantWrap || !onWrap) return;
+    if (!(wantWrap || joined) || !onWrap) return;
     const el = e.currentTarget as HTMLDivElement;
     const domText = readOverlayText(el);
     if (domText === focusText) return; // not edited
