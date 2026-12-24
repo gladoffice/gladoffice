@@ -551,6 +551,11 @@ They are not shown yet: the import report counts a slide's comments and replies
 a save keeps the part. Acceptance: `the import report counts a slide's threaded comments of
 PowerPoint 365, and a save keeps them` (`packages/pptx-artboard/tests/comments.test.ts`).
 
+A person whose last comment goes, with it or with its slide, leaves the deck's author tables
+too, account included (`an author goes with the last comment of theirs, and the others stay`,
+`a deleted slide takes the authors only its comments had, PowerPoint 365's too`,
+`packages/pptx-engine/tests/glad/deleted-content.test.ts`).
+
 ### Hyperlinks
 
 Element links come from `getElementLink(opened, slideIndex, elementId)`

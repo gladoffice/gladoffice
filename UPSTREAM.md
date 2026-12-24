@@ -140,9 +140,10 @@ Per engine: file, why, and the test that fails without it.
 ### pptx-engine
 
 The package's entry is `src/glad/index.ts`: upstream's functions, with ours around those that
-open, save, delete a slide, write a chart or write an animation. Beside them stand chart builds
+open, save, delete a slide or a comment, write a chart or write an animation. Beside them stand chart builds
 by category and series (`chart-build.ts`), a chart's text (`chart-text.ts`), links to a deleted
-slide (`slide-links.ts`), the check of each changed slide before a save (`save-check.ts`).
+slide (`slide-links.ts`), the authors of deleted comments (`comment-authors.ts`), the check of
+each changed slide before a save (`save-check.ts`).
 
 - `src/zip.ts`: attributes in one spelling when a part is read, our zip limits, the checksum for a
   browser. Tests: `tests/glad/quotes.test.ts`, `tests/glad/single-quoted-attributes.test.ts`,

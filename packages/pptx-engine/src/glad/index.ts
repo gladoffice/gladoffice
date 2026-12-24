@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The package's entry: upstream's engine, with what GladOffice adds to it (UPSTREAM.md)
 import * as engine from '../index'
+import { dropUnusedAuthors } from './comment-authors'
 import { beginParseMemo, endParseMemo, withParseMemo } from './parse-memo'
 import { checkSlides, trustSlides } from './save-check'
 import { removeLinksToSlide, slideRef } from './slide-links'
@@ -55,5 +56,12 @@ export const deleteSlide: typeof engine.deleteSlide = (opened, index) => {
   const ref = slide && slideRef(opened, slide.path)
   if (!ref || !engine.deleteSlide(opened, index)) return false
   removeLinksToSlide(opened, ref)
+  dropUnusedAuthors(opened.archive)
   return true
+}
+
+export const deleteSlideComment: typeof engine.deleteSlideComment = (opened, ...args) => {
+  const deleted = engine.deleteSlideComment(opened, ...args)
+  if (deleted) dropUnusedAuthors(opened.archive)
+  return deleted
 }
