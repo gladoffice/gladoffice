@@ -119,7 +119,7 @@ Entry point: `openPptx(bytes)` (E/index.ts) returns `{ deck: SlideDeck, archive 
 | Document kind  | n/a                                                                                                                      | `doc.kind = 'deck'`, `schema` current, `name` from the file name      | (a)                                                                                                                                                                                                                                                                                                                                    |
 | Hidden slide   | `getSlideHidden(slide)` (E/index.ts)                                                                                     | `Page.hidden`                                                         | (a) Written back with `setSlideHidden`.                                                                                                                                                                                                                                                                                                |
 | Sections       | `getSections(opened)` (E/sections.ts:86)                                                                                 | `doc.sections` (each starts at its first slide's page)                | (a) Written with `setSections`; saving onto the original rewrites them only when they changed.                                                                                                                                                                                                                                         |
-| Speaker notes  | `getSlideNotes(archive, slide.path)` (E/notes.ts:73), plain text                                                         | `Page.notes`                                                          | (a)                                                                                                                                                                                                                                                                                                                                    |
+| Speaker notes  | `readNotes(archive, slide.path)` and `writeNotes` (src/notes.ts)                                                         | `Page.notes`                                                          | (a)                                                                                                                                                                                                                                                                                                                                    |
 | Comments       | the slide's comments part, read by `readComments` (src/comments.ts)                                                      | `Page.comments`, each one's place in `PptxSource`                     | (a) Written back by `writeComments` (src/comments.ts).                                                                                                                                                                                                                                                                                 |
 | Transition     | `getSlideTransition(slide)` (E/index.ts); auto-advance `getSlideAdvanceTime` (E/index.ts)                                | `Page.transition { effect, duration }` (A/types.ts:52)                | (a) for `fade`, `push` and `zoom`. Other kinds map to `fade` (approx). `morph` is `'morph'` (written with PowerPoint's `p159` 2015/09 namespace and `p14:dur`). The engine reads no duration: import parses `spd` / `p14:dur` from `slide.bodySuffix` itself (fast 500, med 750, slow 1000 ms). Auto-advance: `Page.advanceAfter` (a). |
 | Embedded fonts | `readEmbeddedFonts(archive)` (src/embedded-fonts.ts)                                                                     | `fonts` returned next to the document, registered as the deck's faces | (a) [pptx-embedded-fonts.md](pptx-embedded-fonts.md). Not added to the model or to a fresh export; saving onto the original keeps them.                                                                                                                                                                                                |
@@ -813,9 +813,9 @@ it`, `a macro-enabled deck with no slides keeps its VBA project when slides are 
      their stacking position (`reorderElement`). New shapes take the next free
      `p:cNvPr id` of the slide, group children included (`nextCNvPrId`; `an added
 table gets a shape id no shape on the slide has, group children included`). Background, notes, transition and
-     hidden are written only when they differ from the snapshot. A picture or a chart
-     changed only in its frame (moved, resized, turned) or its animations is not written
-     again: its original shape's `xfrm` moves by the change in place, so a chart keeps its
+     hidden are written only when they differ from the snapshot. What changed of an element is
+     written into the XML its shape has (A changed shape keeps its own XML, below), and only
+     what has no sure place there is written again. So a chart moved, resized or turned keeps its
      embedded workbook, style and colour parts, and an OLE object or an SVG picture stays
      what it is (`a moved or resized chart keeps its chart, only its frame
 changes`, `a moved, resized or animated Office chart keeps its workbook and its chart part`,
@@ -835,24 +835,7 @@ picture in PowerPoint, and the save says so`; `an equation box with the id of an
 is still the one moved, hidden or copied`). A SmartArt diagram changed in one of its
      shapes, hidden ones too, is written as loose shapes, and counts in the notice as not
      exported (`SmartArt child
-bullets are markers, saved as PowerPoint bullets`). A text box on the
-     slide whose only change is typed text (the same paragraphs, each run formatted as
-     before, in its frame) is not written again either, when its original shape's runs
-     spell the text it had and the typing in each paragraph falls inside one of them, inside
-     the model's run typed into (the import joins runs that look alike): only that run's
-     `a:t` changes, so what the model does not hold stays (letters filled with a picture
-     and their part, a placeholder link, autofit, the animation on the shape) (found by
-     the real-file round trip, `tools/roundtrip`; `typing into a text box keeps its
-picture-filled letters, its animation and every other shape byte for byte`, `typing into
-a text box keeps a title placeholder and its runs when the import joined them`, `typing
-into a text box types into the run typed into when the next run starts with the same
-letters`, `typing into a text box writes a box again when a paragraph keeps its text but not
-its runs`). The parsed runs get the typed text too, so a kept embedded font subset covers
-     it. A box with an equation is typed into the same way (`a box with words and an equation
-is text, and typing into it keeps the equation`).
-     Not yet patched (the box is written again, with its slide's timing): a box whose
-     autofit scale the editor recomputed, and a box with a line break or field in any
-     paragraph. A group only moved
+bullets are markers, saved as PowerPoint bullets`). A group only moved
      or turned (its children unchanged) is patched the same way: its `grpSpPr` frame moves,
      `chOff`/`chExt` and every child stay byte for byte (`a moved or turned group keeps its
 children, only its frame changes`). Any other change to a group keeps the group and
@@ -861,8 +844,8 @@ children, only its frame changes`). Any other change to a group keeps the group 
      change; a child that a resized group scales along with it keeps its XML byte for
      byte, because the group's `a:ext` against its unchanged `chOff`/`chExt` scales it;
      a child moved, resized or turned on its own gets only its `xfrm` moved, in the
-     group's child space. Only changed children are written again, as in Export, in
-     their place in the group: written as if the group's box were the slide, their
+     group's child space. A changed child keeps its own XML too (below); one written again,
+     as in Export, stays in its place in the group: written as if the group's box were the slide, their
      frames are mapped into child space (`chOff + offset × chExt / ext`). Resizing a
      group scales its text sizes too, so its text children are written again with the
      new sizes (PowerPoint does not scale text with a group). The replaced child's
@@ -894,7 +877,7 @@ written in one save keeps its own animation on every shape in the next`). A grou
      properties changed, one whose kept children changed order, or
      one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
-keeps the others, only that child is written again`, `a child moved in its group keeps
+keeps the others, only that child changes`, `a child moved in its group keeps
 its object, only its frame changes`, `a group changed again after a save keeps its
 objects`, `a flipped group keeps its objects, a child moved in it moves in mirrored child
 space`, `a changed child of a flipped group is written mirrored back`, `renaming a group
@@ -1039,6 +1022,71 @@ plain copy holds what a JSON copy holds, in the same order, without making the t
   (`pptx corpus stays schema-valid after every element moves by 1 px`; needs
   `xmllint`).
 
+### A changed shape keeps its own XML
+
+Slides holds less of a shape than PowerPoint does: no theme colour, shape style, alternative
+text, proofing language, lock, or animation effect it cannot show. A shape written again loses
+them, so it is not (`save-in-place.ts`, `carry.ts`, `carry-text.ts`; tests in
+`save-in-place.test.ts`).
+
+**The rule.** The element as opened and as it is now are both written by the export's own
+writers. What differs between the two, attribute by attribute and child by child, is written into
+the XML the shape has; what does not differ stays as the file has it. One function does this
+(`carry`), for shapes, lines, connectors, text, table cells, a group's children and the notes. The
+place of a child is its rank in the schema's order (`order.json`), so a gradient takes the place
+of the theme colour; one table (`NONE`) says what is written where a property goes that the
+shape's placeholder, list level or style would give back. What has no sure place is written
+again as in Export: another number of rows, columns or merged cells, a drawn line or fill, a shape
+and its text pulled apart, SmartArt, an equation's picture. A shape of ours that PowerPoint does not
+have (a pill) gets its outline anew at another size.
+
+- **Frame.** `a:xfrm` moves by the element's change, so what the file rounds otherwise stays. A
+  line's goes from end to end, a connector's says its flips too. A text box that fits its text and
+  was only moved keeps its height. Acceptance: `moving %s changes only its place`, `a wider text
+box, and a taller shape, get only a new size`, `a connector follows the shape moved, and keeps its
+style and glue`.
+- **Look.** Acceptance: `a new fill of %s changes only its fill`, `a new outline width keeps the
+outline's theme colour`, `a new opacity changes only the colour's alpha`, `a new name or link of %s
+leaves the rest`, `a shape moved, typed into and filled before one save keeps the rest`.
+- **Text.** The two texts are compared letter by letter, by words first, and each letter of the new
+  one has a letter of the file: itself, or for a typed one the letter it takes its formatting
+  from. That is a letter it replaced, else the one before it, else, at the start of a paragraph,
+  the one after it; among these the first that looks as the typed letter does in Slides. So at the
+  border of two runs typing goes on in the run before, unless it looks like the one after. Text in a
+  paragraph that was emptied takes what it replaced; text in one that was empty in the file takes
+  its `a:endParaRPr`. A paragraph split in two gives both its properties, and one added goes on
+  like the end of the one before it, as after Enter in PowerPoint. Letters next to each other with
+  one run and one look are one run; a run whose letters did not change is not touched, and in a
+  changed one only what looks otherwise is written. An equation, a field and a line break stay or go
+  as a whole; typing into an equation writes the box again.
+
+  Acceptance: `a word typed into a shape with text goes into
+its run`, `a word typed into a text with a line break and a field leaves both`, `a word made bold
+keeps its other formatting, and the other words theirs`, `text typed at the border of two runs
+goes on in the one before`, `a paragraph emptied and refilled keeps the formatting it had`, `Enter in a
+paragraph makes two of its own properties and runs`, `a paragraph added or removed leaves the
+others`, `typing at two places of a paragraph, or into an empty one, takes the looks there`; from
+  the real-file round trip, `typing into a text box keeps its picture-filled letters, its
+animation and every other shape byte for byte`, `typing into a text box keeps a title
+placeholder and its runs when the import joined them`, `typing into a text box types into the
+run typed into when the next run starts with the same letters`, `gives a letter that went from one
+run to the next the look it has there`; `a box with words and an equation
+is text, and typing into it keeps the equation`.
+
+- **Read back.** Before a kept shape goes into the file, the engine reads four shapes: this one, the
+  one opened, and the export's two (`read-back.ts`). A property the user changed must read as in the
+  new export, and any other as it was opened; the text must read as the text asked for, with the run
+  properties it was opened with on every letter that did not change. Else the shape is written again
+  as a whole, never half (`a shape that misses the edit, or lost something else, does not read back`).
+- **Table.** Cells, column widths and row heights take their changes one by one (`a word typed into
+a table cell changes only that cell`, `a wider column and a filled cell leave the other cells`).
+- **Group.** A child is written the same way (`a shape in a group typed into, filled and moved
+keeps the rest`).
+- Its shape id stays, so its animations, those of the other shapes and the glue of connectors do
+  too, and an edit that is undone writes the bytes that were opened (`an edit that is undone saves
+the slide as it was opened`). The slide is parsed again after the edits, so a kept embedded font
+  subset covers what was typed.
+
 ## Export (artboard → pptx)
 
 ### API path
@@ -1088,7 +1136,12 @@ clean.
    - **Transition:** `setSlideTransition(slide, 'fade' | 'push' | 'zoom')` (E/index.ts).
    - **Animations, last:** `setSlideAnimations(slide, SlideAnimation[])` (E/animation.ts:1102),
      with each item `{ spid, effect, trigger, durationMs, delayMs, direction? }`.
-   - **Notes:** `setSlideNotes(opened, i, text)` (E/notes.ts:116). It creates the
+   - **Notes** (`notes.ts`): notes the slide has are typed into like a text box (A changed shape
+     keeps its own XML), so bold words, links and line breaks stay (`a word typed into the notes
+keeps their formatting, breaks and language`, `a line added to the notes leaves the others`); a
+     soft break reads as a new line (`a soft break in the notes is a new line`). New ones:
+     `setSlideNotes(opened, i, text)` (E/notes.ts:116), without the language it names, Chinese
+     (`new notes name no language`). It creates the
      notesSlide and the notesMaster when missing.
 4. Save: `await savePptx(opened)` (E/index.ts).
 
