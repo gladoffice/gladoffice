@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Layout > Breaks puts a section break at the caret, as Word does (docs-insert-ui.md, Place). */
+import { TextSelection } from '@tiptap/pm/state'
+import { readSections } from '@gladoffice/docx-engine'
 import { flushSync } from 'svelte'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
@@ -54,6 +56,28 @@ it('in the paragraph that ends a section it makes a section of the text before i
     '§',
     ' page is centred vertically on an A4 portrait page.§',
   ])
+})
+
+it('a selection made backwards over two sections breaks the one it ends in', async () => {
+  const opened = await fixture('09-sections-orientation.docx')
+  const { controller: c } = opened
+  const infos = readSections(c.doc!.parsed)
+  const wide = infos.findIndex((s) => s.settings.orientation === 'landscape')
+  expect(wide).toBeGreaterThan(0)
+  const at: number[] = []
+  c.editor.state.doc.forEach((node, pos) => {
+    if (node.isTextblock && node.content.size)
+      at[infos.findIndex((s) => node.attrs.docxIndex <= s.lastBlockIndex)] ??= pos + 1
+  })
+  const { state, view } = c.editor
+  view.dispatch(
+    state.tr.setSelection(TextSelection.create(state.doc, at[wide]! + 2, at[wide - 1]!)),
+  )
+  flushSync()
+  c.ribbonActions.onInsertSectionBreak('nextPage')
+  let xml = ''
+  c.editor.state.doc.forEach((node) => (xml ||= String(node.attrs.genXml ?? '')))
+  expect(xml).toContain('w:orient="landscape"')
 })
 
 it('the status line says when the pages show the new section', async () => {

@@ -10,7 +10,7 @@ import {
   type CustomNumberingLevel,
   type NumberingDef,
 } from '@gladoffice/docx-engine'
-import { patchPendingSectPr } from '@gladoffice/docs-core/ai/pending-sections'
+import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import {
   type NumberingContext,
   createCustomListDef as createCustomListDefImpl,
@@ -103,7 +103,9 @@ export function createDocumentSections(
     return (type: SectionInfo['startType']) => {
       if (!editor || !st.doc) return
       const live = st.sections
-      const targetSection = st.activeSection
+      // the break goes to the selection's end (insertBlock), which may not be where the caret is
+      const { doc, selection } = editor.state
+      const targetSection = sectionIndexAtBlock(doc, live, selection.$to.indexAfter(0) - 1)
       const target = live[targetSection]
       const sectPrCopy =
         effectiveSectPrXml(targetSection) ||
