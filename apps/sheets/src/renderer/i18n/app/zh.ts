@@ -260,6 +260,10 @@ export const zh = {
     '公式已记录——会保存进文件，但这个大工作簿是部分流式加载的，屏幕上的结果可能不完整。',
   appFormulaTooExpensive:
     '该公式要对大区间做逐元素统计，计算量过大会导致界面卡死——已取消。请缩小引用区间后重试。',
+  appMergeCleared:
+    '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。可通过撤销恢复这些值。',
+  appMergeClearedNoUndo:
+    '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。此操作规模过大，无法撤销。',
   appPivotSheetNoStructural: '该工作表含数据透视表——暂不支持结构变更。',
   appPivotSourceNoStructural:
     '数据透视表的数据来自该工作表——这里不能插入或删除行、列和单元格。请直接修改单元格里的值，或在另一个工作表里处理副本。',
