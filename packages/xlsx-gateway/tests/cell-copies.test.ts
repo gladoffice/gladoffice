@@ -313,6 +313,42 @@ describe('texts and attributes', () => {
     }
   })
 
+  it.each<[string, string[], Save]>([
+    ['cleared on both', [], { edits: [clear(1), cell('Copy', 1, 0, null)] }],
+    [
+      'its row deleted on both',
+      [],
+      {
+        ops: ['Main', 'Copy'].map((sheetName) => ({
+          sheetName,
+          ops: [{ kind: 'remove-rows' as const, index: 1, count: 1 }],
+        })),
+      },
+    ],
+    ['cleared on the copy, its source deleted', ['Main'], { edits: [cell('Copy', 1, 0, null)] }],
+  ])('a sheet copied in the same save, a cell %s', async (_name, removals, save) => {
+    const drawn = `${box('Main!$A$2')}</xdr:wsDr>`
+    const linked = await withText(await charted(), DRAWING, '</xdr:wsDr>', drawn)
+    // a formula's result is another pass's (Formula results); it and the names hold their sheet
+    const formula = /<c [^>]*><f>Main!A2<\/f>.*?<\/c>/
+    const free = await withText(linked, 'xl/worksheets/sheet2.xml', formula, '')
+    const defined = /<definedNames>[\s\S]*<\/definedNames>/
+    const bytes = await withText(free, 'xl/workbook.xml', defined, '')
+    const names = [
+      ...(await partOf(bytes, 'xl/workbook.xml')).matchAll(/<sheet [^>]*name="([^"]+)/g),
+    ]
+    const sheets = {
+      renames: [],
+      additions: [{ name: 'Copy', sourceSheetName: 'Main' }],
+      removals,
+      order: [...names.map(([, name]) => name!).filter((name) => !removals.includes(name)), 'Copy'],
+    }
+    const untouched = await partsOf(await saved(bytes, { sheets }))
+    const saying = [...untouched].filter(([, xml]) => xml.includes('TKcellplainKT'))
+    expect(saying.length).toBeGreaterThan(removals.length ? 2 : 4)
+    expect(await words(await saved(bytes, { ...save, sheets }))).not.toContain('TKcellplainKT')
+  })
+
   it('a text with $&, $1 and $$ is copied as it is written', async () => {
     const drawn = await withText(
       await charted(),

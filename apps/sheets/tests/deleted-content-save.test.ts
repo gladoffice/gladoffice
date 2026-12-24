@@ -104,6 +104,17 @@ it.each<[string, Parameters<typeof saved>[1], string[]]>([
     ['TKthreadKT', 'TKreplyKT', 'TKlinkurlKT', 'TKlinktipKT', 'TKcellplainKT'],
   ],
   [
+    'a cell of a sheet and of its copy made in the same save',
+    (sheet, meta) => ({
+      sheetOps: [
+        { kind: 'duplicate-sheet', sheetId: 'copy', name: 'Copy', sourceSheetId: sheet('Main') },
+      ],
+      sheetOrder: [...meta.sheets.map(({ id }) => id), 'copy'],
+      edits: [cleared(sheet('Main'), 1, 0), cleared('copy', 1, 0)],
+    }),
+    ['TKcellplainKT'],
+  ],
+  [
     'a sheet',
     (sheet, meta) => ({
       sheetOps: [{ kind: 'remove-sheet', sheetId: sheet('TKsheetnameKT') }],
