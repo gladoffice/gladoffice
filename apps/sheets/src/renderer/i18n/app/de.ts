@@ -351,6 +351,10 @@ export const de = {
   appNoWorkbookOpen: 'Keine Arbeitsmappe geöffnet.',
   appDvListOptions: 'Liste: {items}',
   appDvListFromRange: 'Liste (aus Bereich {range})',
+  appDvListTooLong:
+    'Die Auswahlmöglichkeiten umfassen zusammen mehr als {max} Zeichen, was Excel nicht öffnen kann. Tragen Sie sie in Zellen ein und wählen Sie diesen Bereich.',
+  appDvMessageTooLong:
+    'Die Meldung kann wie in Excel {max} Zeichen enthalten. Der Rest wird nicht übernommen.',
   appRuleBrokenRef: 'Ungültiger Bezug (#REF!) — diese Regel kann nie greifen',
   appApplyTxFailed: 'Die Transaktion kann nicht angewendet werden.',
   appPreviewOtherWorkbook:
@@ -431,6 +435,7 @@ export const de = {
   appSelectTargetCellFirst: 'Wählen Sie zuerst die Zielzelle aus.',
   appConsolidateBadRef: 'Kein gültiger Bezug: {ref}.',
   appNoSheetNamed: 'Kein Blatt namens „{name}“.',
+  appSheetNameChanged: 'Excel akzeptiert diesen Blattnamen nicht. Das Blatt heißt jetzt „{name}“.',
   appConsolidateEmptySources: 'Die Quellbereiche sind leer.',
   appConsolidateOverlap:
     'Der Ausgabebereich überschneidet sich mit einem Quellbereich — wählen Sie eine andere Zielzelle.',
@@ -628,6 +633,14 @@ export const de = {
   appSavingAs: 'Wird als {format} gespeichert…',
   appThreadsBecameNotes:
     'Bearbeitete Kommentarthreads wurden als Notizen gespeichert, ohne Datumsangaben und die Markierung „Erledigt“: {count}',
+  appFormulaTooLong:
+    'Excel erlaubt höchstens 8.192 Zeichen in einer Formel. Diese wurde nicht eingegeben.',
+  appCellTextCut:
+    'Excel fasst höchstens 32.767 Zeichen in einer Zelle. Der Text wurde dort abgeschnitten, und Formatierungen innerhalb des Textes wurden weggelassen.',
+  appHfTooLong:
+    'Der linke, mittlere und rechte Teil können zusammen mit ihren Feldcodes 255 Zeichen enthalten. Kürzen Sie einen davon.',
+  appSaveErrAt:
+    'Die Arbeitsmappe wurde nicht gespeichert, da eine Excel-Datei den Inhalt bei {place} nicht aufnehmen kann. Ändern Sie ihn oder machen Sie die Änderung rückgängig und speichern Sie dann erneut.',
   appSaveFailed: 'Die Arbeitsmappe kann nicht gespeichert werden.',
   appCfRuleUnsaveable:
     'Diese Regel für bedingte Formatierung kann nicht in xlsx gespeichert werden — verwenden Sie einen anderen Regeltyp.',

@@ -313,6 +313,9 @@ export const th = {
   appNoWorkbookOpen: 'ไม่มีสมุดงานที่เปิดอยู่',
   appDvListOptions: 'รายการ: {items}',
   appDvListFromRange: 'รายการ (จากช่วง {range})',
+  appDvListTooLong:
+    'ตัวเลือกทั้งหมดรวมกันยาวเกิน {max} อักขระ ซึ่ง Excel จะเปิดไม่ได้ ให้ใส่ตัวเลือกลงในเซลล์แล้วเลือกช่วงนั้น',
+  appDvMessageTooLong: 'ข้อความมีได้ {max} อักขระ เช่นเดียวกับใน Excel ส่วนที่เหลือจะไม่ถูกเก็บไว้',
   appRuleBrokenRef: 'การอ้างอิงเสีย (#REF!) — กฎนี้จะไม่มีผล',
   appApplyTxFailed: 'นำธุรกรรมนี้ไปใช้ไม่ได้',
   appPreviewOtherWorkbook: 'ตัวอย่างนี้เป็นของสมุดงานอื่น — สร้างใหม่อีกครั้ง',
@@ -382,6 +385,7 @@ export const th = {
   appSelectTargetCellFirst: 'เลือกเซลล์เป้าหมายก่อน',
   appConsolidateBadRef: 'การอ้างอิงไม่ถูกต้อง: {ref}',
   appNoSheetNamed: 'ไม่มีแผ่นงานชื่อ "{name}"',
+  appSheetNameChanged: 'Excel ไม่รับชื่อแผ่นงานนั้น ตอนนี้ชื่อคือ “{name}”',
   appConsolidateEmptySources: 'พื้นที่ต้นทางทั้งหมดว่างเปล่า',
   appConsolidateOverlap: 'พื้นที่แสดงผลทับกับพื้นที่ต้นทาง — เลือกเซลล์เป้าหมายอื่น',
   appConsolidateWriteFailed: 'เขียนผลการรวมข้อมูลไม่ได้',
@@ -554,6 +558,13 @@ export const th = {
   appSavingAs: 'กำลังบันทึกเป็น {format}…',
   appThreadsBecameNotes:
     'เธรดข้อคิดเห็นที่แก้ไขถูกบันทึกเป็นบันทึกย่อ โดยไม่มีวันที่และเครื่องหมาย “แก้ไขแล้ว”: {count}',
+  appFormulaTooLong: 'Excel รับอักขระในสูตรได้สูงสุด 8,192 ตัว สูตรนี้จึงไม่ถูกป้อน',
+  appCellTextCut:
+    'เซลล์ใน Excel เก็บอักขระได้สูงสุด 32,767 ตัว ข้อความถูกตัดที่ตำแหน่งนั้น และการจัดรูปแบบภายในข้อความถูกตัดออก',
+  appHfTooLong:
+    'ส่วนซ้าย กลาง และขวารวมกันใส่ได้ 255 อักขระ รวมรหัสเขตข้อมูลด้วย โปรดย่อส่วนใดส่วนหนึ่ง',
+  appSaveErrAt:
+    'ไม่ได้บันทึกสมุดงาน เพราะไฟล์ Excel เก็บสิ่งที่อยู่ที่ {place} ไม่ได้ โปรดแก้ไขหรือเลิกทำสิ่งนั้น แล้วบันทึกอีกครั้ง',
   appSaveFailed: 'บันทึกสมุดงานไม่ได้',
   appCfRuleUnsaveable:
     'กฎการจัดรูปแบบตามเงื่อนไขนี้ไม่สามารถบันทึกเป็น xlsx ได้ — โปรดใช้กฎประเภทอื่น',

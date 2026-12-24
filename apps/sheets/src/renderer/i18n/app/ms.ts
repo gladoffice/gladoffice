@@ -330,6 +330,10 @@ export const ms = {
   appNoWorkbookOpen: 'Tiada buku kerja dibuka.',
   appDvListOptions: 'Senarai: {items}',
   appDvListFromRange: 'Senarai (dari julat {range})',
+  appDvListTooLong:
+    'Semua pilihan bersama-sama melebihi {max} aksara, dan Excel tidak dapat membukanya. Letakkan pilihan dalam sel dan pilih julat tersebut.',
+  appDvMessageTooLong:
+    'Mesej boleh memuatkan {max} aksara, seperti dalam Excel. Selebihnya tidak disimpan.',
   appRuleBrokenRef: 'Rujukan rosak (#REF!) — peraturan ini tidak akan berkuat kuasa',
   appApplyTxFailed: 'Tidak dapat menggunakan transaksi.',
   appPreviewOtherWorkbook: 'Pratonton itu milik buku kerja lain — cipta yang baharu.',
@@ -402,6 +406,7 @@ export const ms = {
   appSelectTargetCellFirst: 'Pilih sel sasaran dahulu.',
   appConsolidateBadRef: 'Rujukan tidak sah: {ref}.',
   appNoSheetNamed: 'Tiada helaian bernama "{name}".',
+  appSheetNameChanged: 'Excel tidak menerima nama helaian itu. Namanya kini “{name}”.',
   appConsolidateEmptySources: 'Kawasan sumber kosong.',
   appConsolidateOverlap: 'Kawasan output bertindih dengan kawasan sumber — pilih sel sasaran lain.',
   appConsolidateWriteFailed: 'Tidak dapat menulis penyatuan.',
@@ -587,6 +592,14 @@ export const ms = {
   appSavingAs: 'Menyimpan sebagai {format}…',
   appThreadsBecameNotes:
     'Bebenang komen yang disunting disimpan sebagai nota, tanpa tarikh dan tanda “diselesaikan”: {count}',
+  appFormulaTooLong:
+    'Excel menerima paling banyak 8,192 aksara dalam formula. Formula ini tidak dimasukkan.',
+  appCellTextCut:
+    'Excel memuatkan paling banyak 32,767 aksara dalam satu sel. Teks telah dipotong di situ, dan format di dalamnya telah ditinggalkan.',
+  appHfTooLong:
+    'Bahagian kiri, tengah dan kanan boleh memuatkan 255 aksara kesemuanya, termasuk kod medannya. Pendekkan salah satu daripadanya.',
+  appSaveErrAt:
+    'Buku kerja tidak disimpan kerana fail Excel tidak dapat memuatkan apa yang ada di {place}. Ubah atau buat asal perkara itu, kemudian simpan semula.',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Peraturan pemformatan bersyarat ini tidak boleh disimpan ke xlsx — gunakan jenis peraturan lain.',

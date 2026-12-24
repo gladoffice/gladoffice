@@ -37,11 +37,30 @@ it('rows past row 1,048,576 are left out with a csv_truncated warning', async ()
   expect(truncated[0]!.message).toContain('3 row(s) past row 1,048,576')
 }, 300_000)
 
+it('a field over 32,767 characters is cut with a cell_text_cut warning, by convert and create', async () => {
+  const dir = tempDir()
+  const csv = join(dir, 'text.csv')
+  writeFileSync(csv, `n,${'x'.repeat(32_767)}\n1,${'y'.repeat(40_000)}\n`)
+  const created = join(dir, 'created.xlsx')
+  for (const [args, out] of [
+    [['convert', csv, '--to', 'xlsx'], join(dir, 'text.xlsx')],
+    [['create', '--type', 'xlsx', '--from', csv, '--out', created], created],
+  ] as const) {
+    const r = await run([...args, '--json'])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(warningsOf(r).filter((w) => w.code === 'cell_text_cut')).toHaveLength(1)
+    const parts = Object.entries(unzipSync(readFileSync(out)))
+    const xml = parts.map(([name, data]) => (/\.xml$/.test(name) ? strFromU8(data) : '')).join('')
+    const longest = (letter: string) => xml.match(new RegExp(`${letter}{100,}`, 'g'))?.[0]?.length
+    expect([longest('x'), longest('y')]).toEqual([32_767, 32_767])
+  }
+}, 120_000)
+
 it('a CSV a sheet holds whole converts with no csv_truncated warning', async () => {
   const dir = tempDir()
   const csv = join(dir, 'small.csv')
   writeFileSync(csv, 'a,b\n1,2\n')
   const r = await run(['convert', csv, '--to', 'xlsx', '--json'])
   expect(r.code, r.stdout + r.stderr).toBe(0)
-  expect(warningsOf(r).some((w) => w.code === 'csv_truncated')).toBe(false)
+  expect(warningsOf(r).filter((w) => /csv_truncated|cell_text_cut/.test(w.code))).toEqual([])
 }, 60_000)

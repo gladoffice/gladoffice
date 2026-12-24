@@ -14,6 +14,20 @@ async function part(path: string, name: string): Promise<string> {
 }
 
 describe('gladoffice sheet apply --ops (workbook DSL)', () => {
+  // docs/spec/editors/spreadsheet.md, Limits
+  it('a replace that makes a cell longer than Excel takes names the cell and writes nothing', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a'.repeat(20_000)]])
+    const before = readFileSync(out)
+    const ops = join(dir, 'ops.json')
+    const replace = { op: 'findReplace', sheet: 'table', range: 'A1:A1', find: 'a', replace: 'bb' }
+    writeFileSync(ops, JSON.stringify([replace]))
+    const result = await run(['sheet', 'apply', out, '--ops', ops])
+    expect(result.code).not.toBe(0)
+    expect(`${result.stdout}${result.stderr}`).toMatch(/table!A1: Excel holds at most 32,767/)
+    expect(readFileSync(out).equals(before)).toBe(true)
+  })
+
   it('setCell writes a string starting with "=" as a formula unless type is text', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a', 1]])

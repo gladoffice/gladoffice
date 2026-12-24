@@ -318,6 +318,10 @@ export const ar = {
   appNoWorkbookOpen: 'لا يوجد مصنف مفتوح.',
   appDvListOptions: 'قائمة: {items}',
   appDvListFromRange: 'قائمة (من النطاق {range})',
+  appDvListTooLong:
+    'يتجاوز مجموع الخيارات {max} حرفًا، ولا يفتح Excel ملفًا كهذا. ضعها في خلايا ثم اختر ذلك النطاق.',
+  appDvMessageTooLong:
+    'يمكن أن تحتوي الرسالة على {max} حرفًا، كما في Excel. لن يتم الاحتفاظ بالباقي.',
   appRuleBrokenRef: 'مرجع معطوب (#REF!) — لن تُطبَّق هذه القاعدة أبدًا',
   appApplyTxFailed: 'يتعذر تطبيق المعاملة.',
   appPreviewOtherWorkbook: 'كانت المعاينة تخص مصنفًا آخر — أنشئ معاينة جديدة.',
@@ -387,6 +391,7 @@ export const ar = {
   appSelectTargetCellFirst: 'حدد خلية هدف أولاً.',
   appConsolidateBadRef: 'مرجع غير صالح: {ref}.',
   appNoSheetNamed: 'لا توجد ورقة باسم «{name}».',
+  appSheetNameChanged: 'لا يقبل Excel اسم الورقة هذا. أصبح الاسم الآن «{name}».',
   appConsolidateEmptySources: 'نواحي المصدر فارغة.',
   appConsolidateOverlap: 'تتداخل ناحية الإخراج مع ناحية مصدر — اختر خلية هدف أخرى.',
   appConsolidateWriteFailed: 'يتعذر كتابة الدمج.',
@@ -556,6 +561,13 @@ export const ar = {
   appSavingAs: 'جارٍ الحفظ بتنسيق {format}…',
   appThreadsBecameNotes:
     'تم حفظ سلاسل التعليقات المعدّلة كملاحظات، دون التواريخ وعلامة «تم الحل»: {count}',
+  appFormulaTooLong: 'يقبل Excel 8,192 حرفًا على الأكثر في الصيغة. لم يتم إدخال هذه الصيغة.',
+  appCellTextCut:
+    'تتسع خلية Excel لما لا يزيد على 32,767 حرفًا. تم قص النص عند هذا الحد، وأُهملت التنسيقات التي بداخله.',
+  appHfTooLong:
+    'تتسع الأجزاء الأيسر والأوسط والأيمن معًا لـ 255 حرفًا، بما فيها رموز الحقول. قصّر أحدها.',
+  appSaveErrAt:
+    'لم يُحفظ المصنف لأن ملف Excel لا يمكنه استيعاب ما في {place}. غيّره أو تراجع عنه، ثم احفظ مرة أخرى.',
   appSaveFailed: 'يتعذر حفظ المصنف.',
   appCfRuleUnsaveable: 'لا يمكن حفظ قاعدة التنسيق الشرطي هذه في xlsx — استخدم نوع قاعدة آخر.',
   appSaveErrX14Dv:

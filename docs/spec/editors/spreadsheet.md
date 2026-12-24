@@ -24,8 +24,11 @@ Part of [editors.md](../editors.md).
   counts as an unformatted run, each run's escapes decode in that run, and a run without text
   (empty, or emptied by the cut) is dropped, so the runs always spell the cell's value.
   A CSV field is kept whole, never cut: a CSV saved in place writes every cell back, and
-  an untouched cell must not lose text (a workbook saved from it holds the whole text,
-  which Excel and the reader cut on open). An edited cell saves the cut text it shows.
+  an untouched cell must not lose text. Where it becomes an `.xlsx`, whose cells hold no
+  more, the repair that ends every save cuts it at 32,767 characters (architecture.md, Office
+  compatibility on save); the app says so until a save that said it is written, the
+  CLI warns `cell_text_cut`.
+  An edited cell saves the cut text it shows.
   Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`,
   `cells_naming_one_shared_string_share_its_text_and_runs`,
   `shared_string_runs_spell_the_cell_value`,
@@ -58,6 +61,57 @@ part read brings the small parts along`, `whole-part reads above the engine's al
   Acceptance: `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
 workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
 durations display negatives and rounded zero`.
+- **Limits (2026-12-24):** a workbook can always be saved. The save request holds shapes and
+  Excel's own limits, never a count of changes: it is the app's own data for its own worker.
+  Row heights, hidden rows, merges, links and names each take one pass over their part, so
+  thousands of them save in seconds; what is left to bound is the page's memory.
+  Excel's limits are held where an edit is recorded (`apps/sheets/src/renderer/excel-limits.ts`,
+  over `@gladoffice/xlsx-gateway/glad/excel-limits`), so the grid shows what is saved:
+  - A sheet name has at most 31 characters, none of `\ / ? * [ ] :`, no apostrophe at an end,
+    and is not `History`, which Excel keeps. A name is corrected and numbered, and a rename
+    says the name it became; a copy that would pass 31 is numbered after its sheet, cut to
+    make room. Ops refuse such a name.
+  - Row height 0 and column width 0 hide the lines and leave the selection as it was. A height
+    stops at 409.5 points, a width at 255 characters.
+  - A cell's text is cut at 32,767 characters, as Excel does when pasting, and a message says
+    so: a refusal would lose the typed text or the whole paste, while Undo and the source
+    still hold the rest. Formats inside a cut text go. Undo gives back what was there uncut, a
+    CSV field past the limit too. Ops and the CLI refuse it with the cell, as an agent can send
+    another; where a replace makes a text too long, the op's answer says it was cut.
+  - A formula over 8,192 characters is not entered, and a header or footer whose parts pass 255
+    together (with `&L`, `&C`, `&R`) is refused: cutting either would change what it means.
+  - Quoted text over 255 characters in a formula, a defined name or a conditional format is
+    written as pieces joined with `&`; one in an array constant, which takes no `&`, stays
+    whole. A formula or a name its pieces take past 8,192 is not entered.
+  - Copies of a cell's text elsewhere are cut by the save request's own schema, the one table
+    of these lengths: 255 for a chart's title, axis titles and series names and for a
+    PivotTable's fields, label filters and value names; 1,024 for a chart category. A
+    PivotTable's items stay whole, as its records find them by their text, and a field with one
+    over 255 says `longText`. A text the person wrote there (a text box or a note, 32,767) is
+    refused past its limit, never cut.
+
+  A save the check refuses all the same says at which sheet and cell in a sentence. A recovery
+  copy is then written without that part (not when it is a row, column or sheet operation, on
+  which the rest depends) and says once where it is; a save by the person never takes such a
+  copy.
+  Acceptance (`apps/sheets/tests/excel-limits.test.ts`): `a copy of a sheet with a 25-character
+name fits 31 and the workbook saves`, `row height 0 and column width 0 hide, as in Excel, and
+Undo shows them again`, `a text over 32,767 characters is cut and said, and Undo takes the edit
+back`, `Undo gives back the whole text of a CSV cell past the limit, and it is saved whole`,
+  `any sequence of grid operations gives a request the save takes`;
+  (`apps/sheets/tests/save-request-schema.test.ts`) `takes any number of changes, and rows and
+columns only at Excel's limits`, `cuts a PivotTable's captions at 255 characters, never
+half a character, and keeps its items whole`; (`apps/sheets/tests/save-refused.test.ts`) `says the sheet
+and the cell in a sentence, never the check's own words`, `a recovery copy is written without
+the part at fault and says once where it is`; (`apps/sheets/tests/bridge-engine.test.ts`) `a CSV
+text over 32,767 characters is cut and said once when it becomes an .xlsx`;
+  (`packages/xlsx-gateway/tests/batched-ops.test.ts`,
+  `packages/xlsx-gateway/tests/excel-limits.test.ts`);
+  (`packages/xlsx-gateway/tests/pivot-relayout-roundtrip.test.ts`) `items over 255 characters stay whole
+and apart, and the cache says it holds long text`; (browser,
+  `e2e/web/sheets-duplicate-filtered.spec.ts`) `a duplicated sheet with a 25-character name saves
+and opens again`.
+
 - **Closing a workbook (2026-12-15):** the editor disposes Univer through one helper
   (`disposeUniver`, `apps/sheets/src/renderer/univer-dispose.ts`, which the Sheets tests
   use too). A workbook closed within a second of a formula calculation starting raised an
@@ -714,7 +768,10 @@ last column (XFD) are LET names, not a column range`.
     Excel's HTML names is used; outside en-US, where not every region reads the cell's text
     alike, only when the format draws the number read as that text (`1,5 kg`); a date is read in
     the Region's order, else in its format's (`mm-dd-yyyy`). A cell of an Excel Text column stays text and brings the Text format
-    (Paste Values: only to a cell without a number format; Paste Formats: the format alone). A cell or column formatted as Text keeps
+    (Paste Values: only to a cell without a number format; Paste Formats: the format alone). A text cell
+    marked by Google Sheets (`data-sheets-value` of type 2), which LibreOffice (seen in 26.2) writes
+    too, stays text in the cell's own format; their Text format (`data-sheets-numberformat` 1,
+    `sdnum` with `@`) comes along as Excel's does. A cell or column formatted as Text keeps
     the text, Paste Values keeps the cell's own format, and one
     Undo restores everything. Cells copied inside GladOffice keep their values and types;
   - the fields of Text to Columns, on the ribbon and in the agent's op;
@@ -725,6 +782,8 @@ last column (XFD) are LET names, not a column range`.
 
   Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
 GladOffice keep their values`, `cells of Excel's Text columns stay text and keep the format`,
+  `text cells of Google Sheets and LibreOffice stay text, their numbers numbers`,
+  `the Text format of Google Sheets and LibreOffice comes along`,
   `a number Excel's format draws in the Region keeps that format`,
   `a text in a column formatted as Text stays text, whatever it looks like`, `a date with hyphens
 is read in the Region's order, or its Excel format's` (`apps/sheets/tests/region-paste.test.ts`), `reads each field

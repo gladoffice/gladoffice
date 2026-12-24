@@ -330,6 +330,10 @@ export const ko = {
   appNoWorkbookOpen: '열려 있는 통합 문서가 없습니다.',
   appDvListOptions: '목록: {items}',
   appDvListFromRange: '목록(범위 {range}에서)',
+  appDvListTooLong:
+    '선택 항목을 모두 합치면 {max}자를 넘어 Excel에서 열 수 없습니다. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvMessageTooLong:
+    '메시지는 Excel과 마찬가지로 {max}자까지 입력할 수 있습니다. 나머지는 보관되지 않습니다.',
   appRuleBrokenRef: '참조가 유효하지 않습니다(#REF!) — 이 규칙은 적용되지 않습니다',
   appApplyTxFailed: '이 트랜잭션을 적용할 수 없습니다.',
   appPreviewOtherWorkbook: '이 미리 보기는 다른 통합 문서의 것입니다 — 다시 만드십시오.',
@@ -405,6 +409,7 @@ export const ko = {
   appSelectTargetCellFirst: '먼저 대상 셀을 선택하십시오.',
   appConsolidateBadRef: '참조가 잘못되었습니다: {ref}.',
   appNoSheetNamed: '"{name}"(이)라는 이름의 시트가 없습니다.',
+  appSheetNameChanged: 'Excel에서는 그 시트 이름을 사용할 수 없습니다. 이제 이름은 “{name}”입니다.',
   appConsolidateEmptySources: '원본 영역이 모두 비어 있습니다.',
   appConsolidateOverlap: '출력 영역이 원본 영역과 겹칩니다 — 다른 대상 셀을 선택하십시오.',
   appConsolidateWriteFailed: '통합 결과를 쓸 수 없습니다.',
@@ -590,6 +595,14 @@ export const ko = {
   appSavingAs: '{format} 형식으로 저장하는 중…',
   appThreadsBecameNotes:
     '편집한 댓글 스레드는 날짜와 ‘해결됨’ 표시 없이 메모로 저장되었습니다: {count}',
+  appFormulaTooLong:
+    'Excel 수식에는 최대 8,192자까지 넣을 수 있습니다. 이 수식은 입력되지 않았습니다.',
+  appCellTextCut:
+    'Excel 셀 하나에는 최대 32,767자까지 넣을 수 있습니다. 텍스트는 그 지점에서 잘렸으며 텍스트 안의 서식은 제외되었습니다.',
+  appHfTooLong:
+    '왼쪽, 가운데, 오른쪽 부분은 필드 코드를 포함해 합계 255자까지 넣을 수 있습니다. 그중 하나를 줄이세요.',
+  appSaveErrAt:
+    'Excel 파일에는 {place}에 있는 내용을 담을 수 없어 통합 문서를 저장하지 않았습니다. 해당 내용을 변경하거나 실행 취소한 뒤 다시 저장하세요.',
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
     '이 조건부 서식 규칙은 xlsx로 저장할 수 없습니다 — 다른 규칙 유형을 사용하십시오.',

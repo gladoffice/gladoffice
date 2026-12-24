@@ -354,6 +354,10 @@ export const it = {
   appNoWorkbookOpen: 'Nessuna cartella di lavoro aperta.',
   appDvListOptions: 'Elenco: {items}',
   appDvListFromRange: 'Elenco (dall’intervallo {range})',
+  appDvListTooLong:
+    'Le scelte superano in totale {max} caratteri, ed Excel non riesce ad aprirle. Inseriscile in alcune celle e scegli quell’intervallo.',
+  appDvMessageTooLong:
+    'Il messaggio può contenere {max} caratteri, come in Excel. Il resto non viene conservato.',
   appRuleBrokenRef: 'Riferimento non valido (#REF!) — questa regola non si applicherà mai',
   appApplyTxFailed: 'Impossibile applicare la transazione.',
   appPreviewOtherWorkbook:
@@ -430,6 +434,7 @@ export const it = {
   appSelectTargetCellFirst: 'Seleziona prima la cella di destinazione.',
   appConsolidateBadRef: 'Riferimento non valido: {ref}.',
   appNoSheetNamed: 'Nessun foglio denominato "{name}".',
+  appSheetNameChanged: 'Excel non accetta quel nome di foglio. Ora è «{name}».',
   appConsolidateEmptySources: 'Le aree di origine sono vuote.',
   appConsolidateOverlap:
     "L'area di output si sovrappone a un'area di origine — scegli un'altra cella di destinazione.",
@@ -619,6 +624,14 @@ export const it = {
   appSavingAs: 'Salvataggio in {format}…',
   appThreadsBecameNotes:
     'Le discussioni dei commenti modificate sono state salvate come note, senza le date e il contrassegno «risolto»: {count}',
+  appFormulaTooLong:
+    'Excel accetta al massimo 8.192 caratteri in una formula. Questa non è stata inserita.',
+  appCellTextCut:
+    'Excel contiene al massimo 32.767 caratteri in una cella. Il testo è stato troncato in quel punto e la formattazione al suo interno è stata esclusa.',
+  appHfTooLong:
+    'Le parti sinistra, centrale e destra possono contenere in tutto 255 caratteri, inclusi i codici di campo. Accorciane una.',
+  appSaveErrAt:
+    'La cartella di lavoro non è stata salvata perché un file Excel non può contenere ciò che si trova in {place}. Modificalo o annullalo, poi salva di nuovo.',
   appSaveFailed: 'Impossibile salvare la cartella di lavoro.',
   appCfRuleUnsaveable:
     'Questa regola di formattazione condizionale non può essere salvata in xlsx — usa un altro tipo di regola.',
