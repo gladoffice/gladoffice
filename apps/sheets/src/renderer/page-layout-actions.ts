@@ -540,7 +540,8 @@ async function settledVisualFrames(
     const deadline = Date.now() + 3000
     const waiting = () => {
       const now = installedVisualFrames(sheetId)
-      return now.length < expected || (remeasured && now === before)
+      // an install gives none to an object with only hidden lines under it
+      return remeasured ? now === before : now.length < expected
     }
     while (Date.now() < deadline && waiting()) {
       await new Promise((resolve) => setTimeout(resolve, 60))

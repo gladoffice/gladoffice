@@ -417,6 +417,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
       if (pageBreakLayersRef.current.has(params.subUnitId)) {
         installPageBreakLayers(params.subUnitId)
       }
+      // Univer moves a picture with the cell it stands on, also one that keeps its place
+      if (holdsVisuals(state, params.subUnitId)) refreshLazyVisuals(state)
       report(state, event)
       return
     }
@@ -425,6 +427,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
       if (!onlyFollows(params) && state.filterOrigins.get(params.subUnitId)?.origin !== 'table')
         recordFilterChange(state.editJournal, params.subUnitId)
       if (pageBreakLayersRef.current.has(params.subUnitId)) installPageBreakLayers(params.subUnitId)
+      if (holdsVisuals(state, params.subUnitId)) refreshLazyVisuals(state)
       report(state, event)
       return
     }

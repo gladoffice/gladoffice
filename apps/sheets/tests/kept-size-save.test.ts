@@ -164,6 +164,21 @@ it('a row the file hides, shown and saved, leaves the size', async () => {
   expect(await (await open(await f.saved())).height()).toEqual(KEPT)
 }, 60_000)
 
+it('a picture set neither to move nor to size is where it was in the saved file too', async () => {
+  const f = await open(workbook('absolute'))
+  await f.height()
+  f.sheet.insertRowsBefore(0, 3)
+  f.sheet.hideRows(0, 1)
+  await settle()
+  expect(await f.height()).toEqual(KEPT)
+  const bytes = await f.saved()
+  // 20px from the top: below the hidden row and one of 20px
+  expect(strFromU8(drawing(bytes)!)).toMatch(
+    /<xdr:row>2<\/xdr:row><xdr:rowOff>0<\/xdr:rowOff><\/xdr:from>.*<xdr:row>6<\/xdr:row><xdr:rowOff>0<\/xdr:rowOff><\/xdr:to>/s,
+  )
+  expect(await (await open(bytes)).height()).toEqual(KEPT)
+}, 60_000)
+
 const drawing = (bytes: Uint8Array) => parts(bytes)[DRAWING]
 
 it('rows the assistant hid before the sheet was shown are not measured', async () => {
