@@ -13,7 +13,6 @@ import {
 } from '@gladoffice/diagram-core/ooxml'
 import {
   effectsOf,
-  isDiagram,
   syncDiagramText,
   type CanvasElement,
   type DiagramGroup,
@@ -96,7 +95,7 @@ function drawingShape(
     .replace(/^<dsp:sp\b/, `<dsp:sp modelId="${modelId}"`)
 }
 
-/** an export note for each of our diagrams among `elements` that was written as its shapes */
+/** an export note for each diagram among `elements` that was written as its shapes */
 export function lostOutlines(
   page: number,
   elements: CanvasElement[],
@@ -104,17 +103,18 @@ export function lostOutlines(
 ): ExportNotice[] {
   const frames = new Set(written.map((w) => w.el))
   return elements.flatMap((el): ExportNotice[] => {
-    if (el.type !== 'group' || el.hidden || frames.has(el)) return []
-    return isDiagram(el) && el.diagramParts
+    if (el.type !== 'group' || el.hidden || el.master || frames.has(el)) return []
+    return el.diagram
       ? [{ page, kind: 'smartart', element: el.name ?? el.id }]
       : lostOutlines(page, el.children, written)
   })
 }
 
+/** a number none of the diagram parts has, of any kind */
 const nextNumber = (opened: OpenedPptx) => {
   let n = 0
   for (const path of opened.archive.entries.keys()) {
-    const m = /^ppt\/diagrams\/data(\d+)\.xml$/.exec(path)
+    const m = /^ppt\/diagrams\/[a-z]+(\d+)\.xml$/i.exec(path)
     if (m) n = Math.max(n, Number(m[1]))
   }
   return n + 1
@@ -134,9 +134,8 @@ export function writeSmartArt(
 ): number | null {
   const slide = opened.deck.slides[index]!
   const { diagramParts } = group
-  // without parts the shapes are the file's own drawing, which PowerPoint would not keep; a
-  // frame cannot be turned, and has no place for the links and animations of its shapes
-  if (!diagramParts || group.rotation) return null
+  // a frame cannot be turned, and has no place for the links and animations of its shapes
+  if (group.rotation) return null
   if (group.children.some((c) => c.link || effectsOf(c).length)) return null
   // PowerPoint draws from the outline: what was typed into the boxes goes into it
   const diagram = syncDiagramText(group)
@@ -157,7 +156,12 @@ export function writeSmartArt(
     moved.add(id)
     return into.add(relAttr(rel, 'Type'), target, external)
   }
-  const nodeOf = new Map(children.map((c) => [c.spid, diagramParts[c.el.id]]))
+  // the nodes a picture is of: a file's own drawing does not say, but fills a shape with it
+  const picturedBy = (el?: CanvasElement) => {
+    if (diagramParts) return el?.type === 'image' ? [diagramParts[el.id]] : []
+    const src = el?.type === 'shape' && el.fillImage?.src
+    return src ? diagram.nodes.filter((node) => node.picture === src).map((node) => node.id) : []
+  }
   const n = nextNumber(opened)
   const drawingRels = new Rels()
   const dataRels = new Rels()
@@ -165,10 +169,9 @@ export function writeSmartArt(
   const drawn: Array<string | null> = []
   for (const [i, el] of slide.elements.slice(from).entries()) {
     const xml = patchedElementXml(el)
-    const node = nodeOf.get(elementSpid(el) ?? -1)
-    const embed = xml.startsWith('<p:pic') && /\br:embed="([^"]*)"/.exec(xml)?.[1]
-    if (node && embed && !pictures.has(node)) {
-      const rel = copy(dataRels, embed)
+    const embed = /\br:embed="([^"]*)"/.exec(xml)?.[1]
+    for (const node of picturedBy(children.find((c) => c.spid === elementSpid(el))?.el)) {
+      const rel = node && embed && !pictures.has(node) && copy(dataRels, embed)
       if (rel) pictures.set(node, rel)
     }
     drawn.push(

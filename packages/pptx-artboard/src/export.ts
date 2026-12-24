@@ -459,6 +459,7 @@ export function writeSlideSettings(
   written: Written,
   notice: ExportNotice[],
 ): void {
+  notice.push(...lostOutlines(index, page.elements, written))
   writeLinks(opened, index, doc, written)
   const noteEffect = (effect: string) =>
     notice.push({ page: index, kind: 'animation-effect', element: effect })
@@ -534,7 +535,6 @@ async function exportDeck(
       doc.pages.map((p) => p.id),
       part && slotsFor(page.elements, part),
     )
-    notice.push(...lostOutlines(index, page.elements, written))
     writeSlideSettings(opened, index, doc, page, written, notice)
     // where each element went, so the result can be the base of a save onto it
     const entry: PptxSource['pages'][string] = {

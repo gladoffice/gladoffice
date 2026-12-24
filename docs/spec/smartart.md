@@ -17,7 +17,7 @@ own SmartArt.
   than a folder of `artboard`: the engines (`pptx-engine`, `docx-engine`) and `docs-core`
   may not import the artboard.
 - **Element:** in `@gladoffice/artboard` a diagram is a `GroupElement` with
-  `diagram: Diagram` and `diagramParts` (child id → node id: which child draws which node,
+  `diagram: Diagram` and `diagramParts` (child id → node id, '' for a connector: which child draws which node,
   so z-order inside the group does not matter; a copy maps its own children). Its
   children are drawn from the diagram (src/smartart/element.ts): per drawn node a shape,
   a text box and a picture (a node drawn as text only has the text box), then the
@@ -138,6 +138,9 @@ An op that cannot apply throws `DiagramOpError` with a sentence saying why.
   runs, font, colours, fill, outline); only their geometry and font size come from the
   layout. Changing the layout keeps the text runs and font and gives fills, text colour
   and alignment the new layout's defaults.
+- **The user's own shapes** in the group (children `diagramParts` does not name) stay through
+  an op, below or above the diagram as they were. A file's drawing names none: the first op
+  replaces it whole.
 - **Pictures:** a node picture is a picture of the document itself (a data URL, a blob or
   a same-origin path: the `.glad` reader's `safeImageSrc`); the reader drops any other,
   the node panel and `editSmartArt` refuse it, and the element never draws one.
@@ -176,13 +179,14 @@ An op that cannot apply throws `DiagramOpError` with a sentence saying why.
 
 A file's own SmartArt is never lost by opening and saving, whatever else is edited:
 
-|                                                | Slides and Design (`.pptx`)                                                                                        | Docs (`.docx`)                                                                                                    |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Shown                                          | a group of the shapes in the drawing part PowerPoint stored; without one, laid out from its data (pptx-mapping.md) | the drawing part Word stored; without one, outlined frames with its texts (docs-word-fidelity.md, 1)              |
-| Saved untouched, or only moved                 | the same graphic frame and the same parts, byte for byte (a move changes the frame's place)                        | the same paragraph and the same parts, byte for byte                                                              |
-| Drawing changed (a shape's text, colour, size) | saved as its shapes, with the notice `smartart`                                                                    | not possible: the drawing is not editable                                                                         |
-| Node op                                        | possible when its outline was read: laid out by us, saved as new SmartArt                                          | the same                                                                                                          |
-| Copied                                         | in the document: a group with the same outline, saved as SmartArt once a node op drew it, else as its shapes       | in the document: a copy keeps it, edited or not (docs-native-clipboard.md); an edited copy saves parts of its own |
+|                                                                              | Slides and Design (`.pptx`)                                                                                        | Docs (`.docx`)                                                                                                    |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Shown                                                                        | a group of the shapes in the drawing part PowerPoint stored; without one, laid out from its data (pptx-mapping.md) | the drawing part Word stored; without one, outlined frames with its texts (docs-word-fidelity.md, 1)              |
+| Saved untouched, or only moved                                               | the same graphic frame and the same parts, byte for byte (a move changes the frame's place)                        | the same paragraph and the same parts, byte for byte                                                              |
+| Text typed into the drawing                                                  | saved as its shapes, with the notice `smartart`                                                                    | not possible: the drawing is not editable                                                                         |
+| Drawing changed otherwise (a colour, a size), or an edit undone after a save | written again as SmartArt: its outline, and its drawing as it is shown                                             | not possible: the drawing is not editable                                                                         |
+| Node op                                                                      | possible when its outline was read: laid out by us, saved as new SmartArt                                          | the same                                                                                                          |
+| Copied                                                                       | in the document: a group with the same outline, saved as SmartArt                                                  | in the document: a copy keeps it, edited or not (docs-native-clipboard.md); an edited copy saves parts of its own |
 
 **The outline is read** when its layout is one of ours (`default`, `vList2`, `process1`,
 `chevron1`, `cycle2`, `orgChart1` and `hierarchy1`, `pyramid1`, `matrix3`, `venn1`,
@@ -214,11 +218,15 @@ assistants go. It is one undo step, and nothing changes before it.
   rels. The drawing is what PowerPoint shows until it lays the diagram out again; whether it
   then takes its built-in definition by uniqueId is checked by hand in PowerPoint.
 - Text typed into a node's text box is in the outline written to the file.
+- **One rule on a save:** a diagram the save does not keep byte for byte is written from its
+  outline as a new frame with five new parts, numbered past every diagram part of the file; a
+  frame that goes takes its parts along, the drawing part its data part names included, unless
+  another frame uses them (pptx-engine `resource-cleanup.ts`).
 - **Saved as shapes instead**, with the export note `smartart` (`exportLosses` lists the
   slides in `smartArtAsShapes`, the CLI warns `smartart_as_shapes`): a diagram group that is
   rotated, holds a nested group, or whose own shapes carry a link, a link to a slide in their
   text or an animation, none of which a graphic frame can hold; and a file's diagram whose
-  drawing was edited before any node op. Nothing drawn is lost, only the outline in the
+  drawing had text typed into it before any node op. Nothing drawn is lost, only the outline in the
   `.pptx`; `.glad` keeps it. The app shows no notice for it yet.
 - **Import:** the engine passes the data part, the layout id and the node pictures on as
   `PassthroughElement.diagramData`; the group of the stored drawing gets the outline as
@@ -235,7 +243,14 @@ assistants go. It is one undo step, and nothing changes before it.
   `a rotated diagram saves as its shapes with an export note`,
   `text typed into a node saves in the outline PowerPoint draws from`,
   `links and animations of a diagram’s own shapes keep it as shapes`,
-  `a file’s own SmartArt stays byte for byte beside an edit, and a node op writes a new one`.
+  `a file’s own SmartArt stays byte for byte beside an edit, and a node op writes a new one`,
+  `a replaced or deleted diagram takes its drawing part along`,
+  `a new diagram takes a number none of the five part kinds uses`,
+  `a node op undone after a save writes the file’s diagram as SmartArt again`,
+  `a copy of a file’s diagram with a node picture saves as SmartArt`,
+  `text typed into a file’s drawing saves as shapes, and the save says so`,
+  `a turned diagram saves as shapes, in place and on a new slide, and the save says so`,
+  `a turned diagram in a file’s group saves as shapes there, and the save says so`.
 
 ## Word files
 
@@ -341,6 +356,7 @@ Artboard (packages/artboard/src/smartart):
 - `a hand-deleted text child keeps the model text`
 - `nodes are matched to their children by id, not by z-order`
 - `a node op keeps each child's own look; a new layout gives its colours`
+- `a node op keeps what else is in the group, in its place, and draws the connectors anew`
 - `a remote node picture is never drawn or kept`
 - `auto layout on a diagram group makes it a plain group`
 - `addSmartArt and editSmartArt round-trip through the design ops`

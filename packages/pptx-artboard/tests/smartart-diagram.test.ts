@@ -13,7 +13,7 @@ import {
   type GroupElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
-import { openPptx } from '@gladoffice/pptx-engine'
+import { openPptx, savePptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportLosses, exportPptx, importPptx, savePptxOnto } from '../src/index'
 import { diagramFromData } from '@gladoffice/diagram-core/ooxml'
@@ -258,7 +258,178 @@ describe('SmartArt data', () => {
     })
     expect(await parts(moved.bytes)).toEqual(await parts(saved.bytes))
   })
+
+  it('a replaced or deleted diagram takes its drawing part along', async () => {
+    const { doc, base } = await openedFixture()
+    const edited = structuredClone(doc)
+    editDiagram(diagramOn(edited), { op: 'setText', id: 'n1', text: 'Box' })
+    const saved = await savePptxOnto(edited, base)
+    const { paths, text } = await diagramParts(saved.bytes)
+    expect(paths.filter((p) => p.includes('/drawing'))).toHaveLength(
+      (await diagramParts(base.bytes)).paths.filter((p) => p.includes('/drawing')).length,
+    )
+    expect(text).toContain('Box')
+    expect(text).not.toContain('Parcel')
+
+    const gone = structuredClone(edited)
+    gone.pages[0]!.elements = gone.pages[0]!.elements.filter((el) => el.type !== 'group')
+    const removed = await savePptxOnto(gone, next(saved, edited))
+    expect((await diagramParts(removed.bytes)).text).not.toContain('Box')
+    // one diagram deleted and another inserted, in one save
+    const swapped = structuredClone(gone)
+    swapped.pages[0]!.elements.push(smartArt('basic-process', 800, 400, 'New'))
+    await expectOneTypeEach((await savePptxOnto(swapped, base)).bytes)
+  })
+
+  it('a new diagram takes a number none of the five part kinds uses', async () => {
+    const { doc, base } = await openedFixture()
+    const opened = await openPptx(base.bytes)
+    const data = [...opened.archive.entries.keys()].flatMap(
+      (p) => /^ppt\/diagrams\/data(\d+)\.xml$/.exec(p)?.[1] ?? [],
+    )
+    const left = `ppt/diagrams/drawing${Math.max(...data.map(Number)) + 1}.xml`
+    const { entries } = opened.archive
+    entries.set(left, entries.get('ppt/diagrams/drawing1.xml')!)
+    const types = opened.archive.readText('[Content_Types].xml')!
+    entries.set(
+      '[Content_Types].xml',
+      new TextEncoder().encode(
+        types.replace(
+          '</Types>',
+          `<Override PartName="/${left}" ContentType="application/vnd.ms-office.drawingml.diagramDrawing+xml"/></Types>`,
+        ),
+      ),
+    )
+    const withLeft = structuredClone(doc)
+    withLeft.pages[0]!.elements.push(smartArt('basic-process', 800, 400, 'New'))
+    const saved = await savePptxOnto(withLeft, { ...base, bytes: await savePptx(opened) })
+    await expectOneTypeEach(saved.bytes)
+  })
+
+  it('a node op undone after a save writes the file’s diagram as SmartArt again', async () => {
+    const { doc, base } = await openedFixture()
+    const edited = structuredClone(doc)
+    editDiagram(diagramOn(edited), { op: 'add', text: 'Customs' })
+    const saved = await savePptxOnto(edited, base)
+    const undone = await savePptxOnto(structuredClone(doc), next(saved, edited))
+    expect(undone.notice).toEqual([])
+    const back = diagramOn((await importPptx(undone.bytes)).doc)
+    expect(back.diagram.nodes.map((n) => n.text)).toEqual(
+      diagramOn(doc).diagram.nodes.map((n) => n.text),
+    )
+    // drawn as the file drew it
+    const look = (g: GroupElement) =>
+      g.children.map((c) => [c.type, c.type === 'shape' ? c.fill : '', Math.round(c.x)])
+    expect(look(back)).toEqual(look(diagramOn(doc)))
+  })
+
+  it('a copy of a file’s diagram with a node picture saves as SmartArt', async () => {
+    const own = createDocument({ width: 1920, height: 1080, name: 'Picture' })
+    const nodes = [
+      { id: 'a', text: 'Face', level: 0, picture: PNG },
+      { id: 'b', text: 'Plain', level: 0 },
+    ]
+    own.pages[0]!.elements.push(
+      smartArt('basic-list', 800, 400, '', { layout: 'basic-list', nodes }),
+    )
+    const { doc } = await importPptx((await exportPptx(own)).bytes)
+    const again = await exportPptx(doc)
+    expect(again.notice).toEqual([])
+    const back = diagramOn((await importPptx(again.bytes)).doc)
+    expect(back.diagram.nodes.map((n) => !!n.picture)).toEqual([true, false])
+  })
+
+  it('text typed into a file’s drawing saves as shapes, and the save says so', async () => {
+    const { doc, base } = await openedFixture()
+    const typed = structuredClone(doc)
+    const group = diagramOn(typed)
+    const text = textIn(group.children)!
+    text.text = 'Parcels!'
+    text.paragraphs = [{ runs: [{ text: 'Parcels!' }] }]
+    const saved = await savePptxOnto(typed, base)
+    expect(saved.notice.map((n) => [n.page, n.kind])).toEqual([[0, 'smartart']])
+  })
+
+  it('a turned diagram saves as shapes, in place and on a new slide, and the save says so', async () => {
+    const { doc, base } = await openedFixture()
+    const turned = structuredClone(doc)
+    diagramOn(turned).rotation = 30
+    const page = createPage()
+    page.elements.push({ ...smartArt('basic-list', 800, 400, 'Text'), rotation: 20 })
+    turned.pages.push(page)
+    const saved = await savePptxOnto(turned, base)
+    expect(saved.notice.map((n) => [n.page, n.kind])).toEqual([
+      [0, 'smartart'],
+      [turned.pages.length - 1, 'smartart'],
+    ])
+    const slide = (await openPptx(saved.bytes)).archive.readText('ppt/slides/slide1.xml')!
+    expect(slide).not.toContain('<p:graphicFrame')
+  })
+
+  it('a turned diagram in a file’s group saves as shapes there, and the save says so', async () => {
+    const opened = await openPptx(fixture())
+    const path = 'ppt/slides/slide1.xml'
+    const { entries } = opened.archive
+    // the frame in a group of the same box, beside a shape
+    const grouped = opened.archive
+      .readText(path)!
+      .replace(/<p:graphicFrame\b[\s\S]*?<\/p:graphicFrame>/, (frame) => {
+        const box = /<a:off[^>]*\/>\s*<a:ext[^>]*\/>/.exec(frame)![0]
+        const child = box.replace('a:off', 'a:chOff').replace('a:ext', 'a:chExt')
+        const cNv = (id: number) => `<p:cNvPr id="${id}" name="n${id}"/>`
+        const shape = `<p:sp><p:nvSpPr>${cNv(991)}<p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm>${box}</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:sp>`
+        return `<p:grpSp><p:nvGrpSpPr>${cNv(990)}<p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm>${box}${child}</a:xfrm></p:grpSpPr>${shape}${frame}</p:grpSp>`
+      })
+    entries.set(path, new TextEncoder().encode(grouped))
+    const bytes = await savePptx(opened)
+    const { doc, source } = await importPptx(bytes)
+    const turned = structuredClone(doc)
+    const outer = turned.pages[0]!.elements.find((el) => el.type === 'group')!
+    const inner = outer.children.find((el) => isDiagram(el))!
+    inner.rotation = 30
+    const saved = await savePptxOnto(turned, { bytes, source, snapshot: doc })
+    expect(saved.notice.map((n) => [n.page, n.kind])).toEqual([[0, 'smartart']])
+    const xml = (await openPptx(saved.bytes)).archive.readText('ppt/slides/slide1.xml')!
+    expect(xml).not.toContain('<p:graphicFrame')
+    expect(xml).toContain('Parcel')
+  })
 })
+
+async function openedFixture() {
+  const bytes = fixture()
+  const { doc, source } = await importPptx(bytes)
+  return { doc, base: { bytes, source, snapshot: doc } }
+}
+
+const next = (
+  saved: Awaited<ReturnType<typeof savePptxOnto>>,
+  snapshot: Awaited<ReturnType<typeof importPptx>>['doc'],
+) => ({ bytes: saved.bytes, source: saved.source, snapshot })
+
+function diagramOn(doc: Awaited<ReturnType<typeof importPptx>>['doc']) {
+  const group = doc.pages[0]!.elements.find((el) => el.type === 'group')
+  if (!isDiagram(group)) throw new Error('not a diagram')
+  return group
+}
+
+const textIn = (els: GroupElement['children']): TextElement | undefined =>
+  els
+    .map((el) => (el.type === 'group' ? textIn(el.children) : el.type === 'text' ? el : undefined))
+    .find((el) => el?.text)
+
+async function diagramParts(bytes: Uint8Array) {
+  const { archive } = await openPptx(bytes)
+  const paths = [...archive.entries.keys()].filter((p) => /^ppt\/diagrams\/\w+\.xml$/.test(p))
+  return { paths, text: paths.map((p) => archive.readText(p)).join('') }
+}
+
+async function expectOneTypeEach(bytes: Uint8Array) {
+  const { archive } = await openPptx(bytes)
+  const names = [...archive.readText('[Content_Types].xml')!.matchAll(/PartName="([^"]+)"/g)].map(
+    (m) => m[1]!,
+  )
+  expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([])
+}
 
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
