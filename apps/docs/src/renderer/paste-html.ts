@@ -176,7 +176,8 @@ export function createPasteHandling(panels: DocumentPanels, hold: Hold) {
     clipboardTextParser: (text, pasteContext, _plain, view) =>
       pasteTextSlice(text, pasteContext, view),
     transformPasted: (dropped, view) => {
-      own = ownCopy(view, (...copied) => copyBody(panels, ...copied))
+      const tracked = !!editorRef.current?.storage.trackChanges.enabled
+      own = ownCopy(view, (...copied) => copyBody(panels, ...copied), tracked)
       if (own) return own
       const slice = freshDragCopy(dropped, view)
       const mode = consumeForeignPaste()

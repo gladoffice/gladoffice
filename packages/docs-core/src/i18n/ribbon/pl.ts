@@ -622,6 +622,8 @@ export const pl = {
     'Brak nagłówków (Nagłówek 1-6) w dokumencie, nie można wygenerować spisu treści.',
   ribbonTocNotFound:
     'Brak pola spisu treści do zaktualizowania; najpierw wstaw spis przyciskiem „Spis treści”.',
+  ribbonTocFieldUnread:
+    'Nie zaktualizowano spisu treści: nie udało się odczytać zakładki ani poziomów podanych w jego polu.',
   ribbonTocFieldLabel: 'Pole spisu treści',
   ribbonIndexFieldLabel: 'Pole indeksu',
   ribbonFootnote: 'Wstaw przypis dolny',

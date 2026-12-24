@@ -199,6 +199,20 @@ describe('nested cover-page sdt in the editor', () => {
     expect((between.match(/<\/w:sdt>/g) ?? []).length).toBeGreaterThanOrEqual(1)
   })
 
+  it('a protected block cut out of an inner control leaves its tags behind', async () => {
+    const field =
+      '<w:p><w:fldSimple w:instr=" TOC \\o "><w:r><w:t>Entry</w:t></w:r></w:fldSimple></w:p>'
+    const bodyXml = NESTED_SDT.replace('<w:p><w:r><w:t>Resume Title</w:t></w:r></w:p>', field)
+    const parsed = await parseDocx(await buildDocx({ bodyXml }))
+    const [first, ...rest] = blocksToPmDoc(parsed.blocks).content!
+    expect(first.type).toBe('docProtected')
+    const pasted = { ...first, attrs: { ...first.attrs, docxIndex: null, copyOf: 0 } }
+    const plan = pmDocToSavePlan({ type: 'doc', content: [...rest, pasted] }, parsed.blocks)
+    const xml = await documentXmlOf(await saveDocx(parsed, plan.saveBlocks))
+    expect(sdtOpenCount(xml)).toBe(sdtCloseCount(xml))
+    expect(xml.lastIndexOf('</w:sdt>')).toBeLessThan(xml.indexOf('Entry'))
+  })
+
   it('deleting the whole group leaves no dangling sdt bytes', async () => {
     const { parsed, doc } = await openNested()
     const pruned: PmNode = { ...doc, content: [] }
@@ -206,5 +220,71 @@ describe('nested cover-page sdt in the editor', () => {
     const xml = await documentXmlOf(await saveDocx(parsed, plan.saveBlocks))
     expect(sdtOpenCount(xml)).toBe(0)
     expect(sdtCloseCount(xml)).toBe(0)
+  })
+})
+
+describe('the blocks of a control in another order', () => {
+  const p = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`
+  const control = (id: string, content: string) =>
+    `<w:sdt><w:sdtPr><w:tag w:val="${id}"/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+  const MARK = '<w:bookmarkStart w:id="4" w:name="here"/>'
+  const MARK_END = '<w:bookmarkEnd w:id="4"/>'
+  const orders = <T>(items: T[]): T[][] =>
+    items.length < 2
+      ? [items]
+      : items.flatMap((item, i) =>
+          orders(items.filter((_, k) => k !== i)).map((rest) => [item, ...rest]),
+        )
+
+  it.each<[string, string, Record<string, string[]>]>([
+    ['three blocks', control('A', p('a1') + p('a2') + p('a3')) + p('x'), { A: ['a1', 'a2', 'a3'] }],
+    [
+      'a control in a control, with a bookmark around the blocks',
+      control(
+        'A',
+        control('T', p('a1')) + MARK + p('a2') + control('C', p('a3') + p('a4')) + MARK_END,
+      ),
+      { A: ['a1', 'a2', 'a3', 'a4'], T: ['a1'], C: ['a3', 'a4'] },
+    ],
+    [
+      'two controls',
+      control('A', p('a1') + p('a2') + p('a3')) + control('B', p('b1') + p('b2')),
+      { A: ['a1', 'a2', 'a3'], B: ['b1', 'b2'] },
+    ],
+  ])('saves well formed with each block in its control: %s', async (_name, bodyXml, controls) => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml }))
+    const doc = blocksToPmDoc(parsed.blocks)
+    const all = orders(doc.content!)
+    const bold = (node: PmNode): PmNode => ({
+      ...node,
+      content: node.content?.map((text) => ({ ...text, marks: [{ type: 'bold' }] })),
+    })
+    // and with a block deleted, or one changed, as well
+    const changed = all.map(([first, ...rest]) => [bold(first), ...rest])
+    for (const content of [...all, ...all.map((order) => order.slice(1)), ...changed]) {
+      const texts = content.map((node) => node.content?.[0]?.text)
+      const plan = pmDocToSavePlan({ ...doc, content }, parsed.blocks)
+      const bytes = await saveDocx(parsed, plan.saveBlocks)
+      const xml = await documentXmlOf(bytes)
+      const saved = new DOMParser().parseFromString(xml, 'application/xml')
+      expect(saved.querySelector('parsererror'), texts.join()).toBeNull()
+      const written = [...saved.getElementsByTagName('w:t')].map((t) => t.textContent)
+      expect(written).toEqual(texts)
+      for (const [id, members] of Object.entries(controls)) {
+        const left = members.filter((text) => texts.includes(text))
+        if (!left.length) continue
+        const found = [...saved.getElementsByTagName('w:tag')].filter(
+          (tag) => tag.getAttribute('w:val') === id,
+        )
+        expect(found, `${id} in ${texts.join()}`).toHaveLength(1)
+        const inside = found[0]!.parentElement!.parentElement!.textContent
+        for (const text of left) expect(inside, `${id} in ${texts.join()}`).toContain(text)
+      }
+      if (bodyXml.includes(MARK)) {
+        expect(xml.split(MARK), texts.join()).toHaveLength(2)
+        expect(xml.indexOf(MARK_END), texts.join()).toBeGreaterThan(xml.indexOf(MARK))
+      }
+      expect((await parseDocx(bytes)).blocks.filter((b) => !b.hidden)).toHaveLength(content.length)
+    }
   })
 })

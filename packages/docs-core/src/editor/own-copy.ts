@@ -1,28 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 /** A document's own copy pasted back into it (docs/spec/docs-native-clipboard.md). */
-import { Slice, type Fragment, type Node as PmNode } from '@tiptap/pm/model'
+import { Fragment, Slice, type Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { newFieldId } from './convert/to-pm-inline'
+import { placeless, withoutHeld } from './drag-copy'
 import { mapNodes, namedCopy } from './math-clipboard'
 
 type WithBody = 'footnote' | 'endnote' | 'comment'
-type Named = WithBody | 'bookmark' | 'control' | 'field'
+type Named = WithBody | 'bookmark' | 'field'
 type Rename = (kind: Named, id: string) => string | null
-const NO_PLACE = { docxIndex: null, cellSource: null, cellBefore: false, cellSdt: null }
 
 /**
- * A copied node as a new one: no place in the opened file (a protected block names the block it
- * comes from), no revision ids, and its notes, comments, bookmarks and content control under
- * what `rename` gives.
+ * A copied node as a new one: `placeless`, no revision ids, and its notes, comments and bookmarks
+ * under what `rename` gives. `inPlace`: it is of a block that keeps its place.
  */
-function renewed(node: PmNode, rename: Rename): PmNode {
+function renewed(node: PmNode, rename: Rename, inPlace = false): PmNode {
   const list = (kind: Named, ids: unknown) => {
     const kept = ((ids as string[] | null) ?? []).flatMap((id) => rename(kind, id) ?? [])
     return kept.length ? kept : null
   }
   const marks = node.marks.flatMap((mark) => {
-    if (mark.attrs.id) return mark.type.create({ ...mark.attrs, id: null, move: null })
+    if (mark.attrs.id && !inPlace) return mark.type.create({ ...mark.attrs, id: null, move: null })
     if (mark.attrs.fieldId) {
       const fieldId = Number(rename('field', String(mark.attrs.fieldId)))
       return mark.type.create({ ...mark.attrs, fieldId })
@@ -38,16 +37,11 @@ function renewed(node: PmNode, rename: Rename): PmNode {
     return ids ? mark.type.create({ ids: ids.join(' ') }) : []
   })
   if (node.isText) return node.mark(marks)
-  const from = node.attrs
-  const noId = (revision: object | null) => revision && { ...revision, id: undefined }
+  const from = inPlace ? node.attrs : placeless(node)
+  const noId = (revision: object | null) =>
+    revision && !inPlace ? { ...revision, id: undefined } : revision
   const attrs = {
     ...from,
-    ...NO_PLACE,
-    copyOf: from.docxIndex ?? from.copyOf,
-    sdtShell:
-      from.sdtShell && !from.sdtShell.includes('"group":')
-        ? rename('control', from.sdtShell)
-        : null,
     bookmarks: list('bookmark', from.bookmarks),
     hiddenBookmarks: list('bookmark', from.hiddenBookmarks),
     commentStarts: list('comment', from.commentStarts),
@@ -106,6 +100,7 @@ export function moveBookmarks(tr: Transaction, content: Fragment, at: number): v
 export function ownCopy(
   view: EditorView,
   copyBody: (kind: WithBody, id: string, rename: Rename) => string | null,
+  tracked: boolean,
 ): Slice | null {
   const copy = namedCopy(view)
   if (!copy) return null
@@ -118,7 +113,9 @@ export function ownCopy(
   const names = new Map<string, string | null>()
   const held = new Set<string>()
   const filled = filledBookmarks(content)
-  view.state.doc.descendants((node) => {
+  // what the paste takes the place of is not held; Track Changes keeps it, marked
+  const { doc } = tracked ? view.state : view.state.tr.deleteSelection()
+  doc.descendants((node) => {
     renewed(node, (kind, name) => {
       const cut = kind === 'bookmark' && !node.childCount && filled.has(name)
       if (!cut) held.add(kind + name)
@@ -128,14 +125,22 @@ export function ownCopy(
   const rename: Rename = (kind, name) => {
     if (kind === 'comment' && loneEnds.has(name)) return null
     if (!held.has(kind + name)) return name
-    if (kind === 'bookmark' || kind === 'control') return null
+    if (kind === 'bookmark') return null
     if (!names.has(kind + name))
       names.set(kind + name, kind === 'field' ? String(newFieldId()) : copyBody(kind, name, rename))
     return names.get(kind + name)!
   }
-  return new Slice(
-    mapNodes(content, (node) => renewed(node, rename)),
-    openStart,
-    openEnd,
-  )
+  const pasted = content.content.map((block) => {
+    const { docxIndex, sdtShell } = block.attrs
+    // a cut table is still the opened file's, whose bytes hold the controls around its cells'
+    // paragraphs; not in another table or list, nor out of a control over several blocks
+    const inPlace =
+      block.type.name === 'docTable' &&
+      view.state.selection.$from.depth <= 1 &&
+      docxIndex !== null &&
+      !doc.children.some(({ attrs }) => attrs.docxIndex === docxIndex) &&
+      !sdtShell?.includes('"group":')
+    return mapNodes(Fragment.from(block), (node) => renewed(node, rename, inPlace)).firstChild!
+  })
+  return new Slice(withoutHeld(Fragment.from(pasted), view), openStart, openEnd)
 }

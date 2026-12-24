@@ -22,7 +22,6 @@ import { setPictureAttrs } from '@gladoffice/docs-core/editor/run-picture'
 
 const EMU = 9525
 const COLUMN = 100
-const WRAPPER_TOP = 100
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 
@@ -70,14 +69,15 @@ const picture = (ed: Editor) => {
   return found!
 }
 
-/** the picture dragged by (dx, dy): it is drawn at (left, top) in a paragraph box whose left
- *  margin (its indent) is `indent`; the text paragraphs sit in the column at 40 and 300.
+/** the picture dragged by (dx, dy): it is drawn at (left, top) in a paragraph box at `line` whose
+ *  left margin (its indent) is `indent`; the text paragraphs sit in the column at 40 and 300.
  *  `shifts`: how far the column layout moves the three blocks into their text column */
 function drag(
   ed: Editor,
   {
     left,
     top = 100,
+    line = top,
     width = 100,
     indent = 0,
     dx = 0,
@@ -102,7 +102,7 @@ function drag(
   Object.defineProperty(wrapper.parentElement!, 'clientWidth', { value: 600 })
   wrapper.parentElement!.getBoundingClientRect = () => new DOMRect(COLUMN, 0, 600, 900)
   wrapper.getBoundingClientRect = () =>
-    new DOMRect(COLUMN + shifts[1]! + indent, WRAPPER_TOP, 600 - indent, 60)
+    new DOMRect(COLUMN + shifts[1]! + indent, line, 600 - indent, 60)
   const box = wrapper.querySelector<HTMLElement>(drawn)!
   box.getBoundingClientRect = () => new DOMRect(left, top, width, 60)
   Object.defineProperty(box, 'offsetWidth', { value: 100 })
@@ -163,14 +163,6 @@ describe('the frame of a picture block', () => {
     },
   )
 
-  it('an aligned picture block that stays with its paragraph is measured from there', async () => {
-    const { editor, parsed } = await open(
-      anchored(align('page', 'left'), align('page', 'top')).replace('locked="0"', 'locked="1"'),
-    )
-    drag(editor, { left: COLUMN, top: WRAPPER_TOP - 60, dx: 40, dy: 10 })
-    expect(await savedAnchor(editor, parsed)).toEqual({ h: ['column', 40], v: ['paragraph', -50] })
-  })
-
   // two columns of 280 px, 320 px from edge to edge: the picture stands in the second one
   it.each([
     ['its own', [0, 320, 320], 40],
@@ -200,6 +192,31 @@ describe('the frame of a picture block', () => {
       h: ['margin', 'right'],
       v: ['margin', 'top'],
     })
+  })
+
+  it('a dragged picture block with a base of its own for each axis is copied where it is', async () => {
+    const { editor, parsed } = await open(
+      anchored('relativeFrom="margin"><wp:align>center</wp:align>', offset('margin', 50)),
+    )
+    drag(editor, { left: COLUMN + 200, dx: 40, dy: 10 })
+    const place = { h: ['column', 240], v: ['margin', 60] }
+    expect(await savedAnchor(editor, parsed)).toEqual(place)
+    const { pos, attrs } = picture(editor)
+    const copied = { ...attrs, docxIndex: null, copyOf: attrs.docxIndex }
+    editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, copied))
+    expect(await savedAnchor(editor, parsed)).toEqual(place)
+  })
+
+  it('a locked picture block aligned in the margin is dragged from where it is drawn', async () => {
+    const { editor, parsed } = await open(
+      anchored(align('margin', 'left'), align('margin', 'top'), '<wp:wrapNone/>').replace(
+        'locked="0"',
+        'locked="1"',
+      ),
+    )
+    // drawn at the margin's top, 60 above its own paragraph
+    drag(editor, { left: COLUMN, top: 40, line: 100, dx: 40, dy: 10 })
+    expect(await savedAnchor(editor, parsed)).toEqual({ h: ['column', 40], v: ['paragraph', -50] })
   })
 
   const placed: [string, (ed: Editor) => void][] = [

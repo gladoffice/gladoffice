@@ -653,8 +653,7 @@ describe('Docs shared agent surface', () => {
     })
     const repaginate = (page: string) => {
       const tr = f.editor.state.tr
-      const heading = { text: 'Gamma', level: 1, pos: 0 }
-      if (applyTocPageDisplays(f.editor.state.doc, tr, [heading], [page])) {
+      if (applyTocPageDisplays(tr, new Map([[0, 1]]), () => page)) {
         tr.setMeta('addToHistory', false)
         f.editor.view.dispatch(tr)
       }
