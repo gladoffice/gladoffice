@@ -732,7 +732,7 @@ export async function mountEditor(
     // edit, so no undo step and no unsaved change
     rename(name) {
       editor.fileStem = name
-      editor.mapDocument((doc) => void (doc.name = name), { noHistory: true })
+      editor.outside((doc) => void (doc.name = name))
     },
     ...(agent ? { agent } : {}),
     // the workspace control's history and navigation (docs/spec/agent-rpc.md)
