@@ -264,6 +264,7 @@ export async function reopenUnsaved(
     next.versionKept = tab.versionKept
     next.firstReplaced = tab.firstReplaced
     next.base = tab.base ?? Promise.resolve(own.bytes)
+    next.signedInside = tab.signedInside
     void noteBase(next)
   }
   return next

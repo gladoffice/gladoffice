@@ -51,6 +51,7 @@ export async function mountProtected(
     stop()
     throw new Error(translate(lang, 'appDocsPasswordCancelled'))
   }
+  if (opened.signed) context.onSigned?.()
   // a damaged package goes on as it is: its editor says so
   const inside = await asDocument(opened.plain).catch(() => opened.plain)
   /** what leaves the editor: a package keeps the password, any other format says it has none */

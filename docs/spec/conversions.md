@@ -1301,7 +1301,10 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   (`saveTab`), looks for a signature in the tab's file (`hasSignature`,
   `@gladoffice/ooxml-repair/has-signature`): the first Save of an edited one shows Save as type
   with "Editing this file ends its digital signature.", then the picker, and the original stays
-  as it was unless the user picks it. A signed file nobody edited is written as its own bytes,
+  as it was unless the user picks it. A signed OpenDocument file
+  (`META-INF/documentsignatures.xml`) is one too. A file protected with a password hides its
+  signature from the shell, so its editor tells once the password is given
+  (`EditorContext.onSigned`). A signed file nobody edited is written as its own bytes,
   its signature kept; saved as another type it is a new file without one. An AI's save shows
   only the picker, and an AI edit in a git folder makes no version before the user's own Save
   has written the file. A tab reopened on other bytes of a signed file (its hidden data removed,
@@ -1309,8 +1312,11 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   MCP write the file without the signature and give the warning `signature_removed`.
 
 Acceptance: `the first Save of an edited signed file says its signature ends and asks where`,
+`the first Save of an edited protected file whose package is signed says so, once`,
 `a signed file nobody edited is saved as its own bytes, its signature kept`
-(`apps/web/tests/workspace-save-as.test.ts`), `an edited signed file says that editing ends its
+(`apps/web/tests/workspace-save-as.test.ts`), `a protected file whose package is signed tells the
+shell` (`apps/docs/tests/protected-file.test.ts`), `an OpenDocument file is signed when it holds
+document signatures` (`packages/ooxml-repair/tests/signature.test.ts`), `an edited signed file says that editing ends its
 signature` (`apps/web/tests/components/save-format-labels.test.ts`); `an edited signed deck says its
 signature ends, saves elsewhere without it and stays as it was`
 (`e2e/web/save-over-original.spec.ts`); `a signed document saved as another Word type keeps nothing

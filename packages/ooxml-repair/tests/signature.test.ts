@@ -63,6 +63,13 @@ describe('a signed package', () => {
     },
   )
 
+  it('an OpenDocument file is signed when it holds document signatures', () => {
+    const odt = { mimetype: strToU8('application/vnd.oasis.opendocument.text') }
+    expect(hasSignature(zipSync(odt))).toBe(false)
+    const signed = { ...odt, 'META-INF/documentsignatures.xml': strToU8('<Signature/>') }
+    expect(hasSignature(zipSync(signed))).toBe(true)
+  })
+
   it('a package without a signature keeps its bytes, and only an Office package has one', async () => {
     const plain = office('docx', false)
     expect(await repairPackage(plain, 'docx')).toBe(plain)

@@ -11,6 +11,7 @@ import {
 } from '@gladoffice/docs-core/docx-crypto'
 import type { Lang } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
+import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import PasswordDialog from '../web-svelte/PasswordDialog.svelte'
 import type { PasswordDialogProps } from '../web-svelte/protection-props'
@@ -104,6 +105,9 @@ function askOpenPassword<T>(
   }
 }
 
+/** The opened file, and whether the package inside is signed, which only its editor can see */
+type Opened = DecryptedDocx & { signed: boolean }
+
 /**
  * Ask for `file`'s password and decrypt it; `failure` says why it cannot be decrypted at all.
  * `showing` hears when the prompt is there: not for a workbook under Excel's own password, nor
@@ -115,17 +119,18 @@ export const decryptAsked = (
   lang: () => Lang,
   failure: (error: unknown, unsupported: boolean) => Error | Promise<Error>,
   showing?: (shown: boolean) => void,
-): OpenPasswordPrompt<DecryptedDocx> => {
+): OpenPasswordPrompt<Opened> => {
   const attempt = async (password: string | undefined, wrongPassword: typeof WRONG_PASSWORD) => {
     try {
-      return await decryptDocx(file.bytes, password)
+      const opened = await decryptDocx(file.bytes, password)
+      return { ...opened, signed: hasSignature(opened.plain) }
     } catch (error) {
       const reason = error instanceof DocxCryptoError ? error.reason : undefined
       if (reason === 'wrong-password') return wrongPassword
       throw await failure(error, reason === 'unsupported')
     }
   }
-  let prompt: OpenPasswordPrompt<DecryptedDocx> | undefined
+  let prompt: OpenPasswordPrompt<Opened> | undefined
   let closed = false
   return {
     result: attempt(unaskedPassword(file.name), WRONG_PASSWORD).then((opened) => {

@@ -322,6 +322,8 @@ export type EditorToShell =
   | { type: 'import-report'; summary: ImportSummary }
   /** the opened file is never saved over: the first Save is a Save As (EditorContext.onSaveAsFirst) */
   | { type: 'save-as-first' }
+  /** the package inside a protected file is signed (EditorContext.onSigned) */
+  | { type: 'signed' }
   /** the editor edits a new copy of the opened file (EditorContext.onOpenedAsCopy) */
   | { type: 'opened-as-copy' }
   /** the fonts the opened file draws in another face (fonts.md, Font substitution notice) */
