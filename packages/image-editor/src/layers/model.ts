@@ -179,7 +179,10 @@ function duplicateLayer(doc: PictureDoc, i: number): Layer {
     Object.assign(copy, { visible: l.visible, opacity: l.opacity })
     // a duplicate is unlocked, as in Photoshop
     delete copy.locked
-    if (l.mask) copy.mask = { ...makeLayer(clone(l.mask.pixels), ''), visible: l.mask.visible }
+    if (l.mask) {
+      const { visible } = l.mask
+      copy.mask = { ...l.mask, ...makeLayer(clone(l.mask.pixels), ''), visible }
+    }
     if (l.adjustment) copy.adjustment = structuredClone(l.adjustment)
     ids.set(l.id, copy.id)
     return copy
@@ -211,6 +214,8 @@ function mergeDown(doc: PictureDoc, i: number): void {
       if (!edit) return
       edit.touchAll()
       if (top.visible) mergeInto(below.pixels, top)
+      // merged as shown here, so a PSD's Fill opacity or Blend If would change the result
+      delete below.psdKept
       doc.layers.splice(i, 1)
       doc.active = i - 1
       doc.target = 'pixels'

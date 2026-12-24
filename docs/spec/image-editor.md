@@ -5193,7 +5193,7 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     animated AVIF's frames (it opens as a still), more than 8 bits a channel, CMYK colours,
     the EXIF and XMP of an AVIF, the EXIF of a TIFF, a motion photo's video, and a PSD's smart
     objects, layer effects we do not draw, blend modes we do not have, clipping and vector
-    masks, Fill opacity, Blend If, a mask's density and feather, what a layer shows outside the
+    masks, a vector mask's density and feather, the Blend If of a file that is not RGB, what a layer shows outside the
     picture (not a shape layer's, whose outline is kept whole), adjustment and fill layers we do
     not have, guides, alpha channels, saved paths and layer comps. The Image tab names them in its notice as the file
     opens, and its first Save asks where to save (`onSaveAsFirst`, as for a picture scaled
@@ -5202,10 +5202,16 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     `colors_converted` for the profile), and `image apply` without `--out` refuses such a file,
     except a batch that only sets a PNG's Info. It does not warn of that batch, nor of a
     picture inserted into another.
+  - **Kept, not drawn:** a PSD layer's Fill opacity and Blend If and its mask's density and
+    feather. The picture shows without them, as we do not draw them, and a save as PSD writes
+    them back as they were read (`Layer.psdKept`); a layer that another is merged into loses its
+    Fill opacity and Blend If, so that the result stays as shown. The notice does not name them;
+    the command line warns of them where it writes another format than PSD.
   - Acceptance (`tests/losses.test.ts`): `a multi-page TIFF, an animated AVIF, 16 bits and
 AVIF metadata are named`, `a motion photo and an HDR gain map are named`, `a TIFF's reduced copy is no page`, `a PSD names what it loses, and
-our own PSD nothing`, `a PSD names Fill opacity, Blend If, mask density and feather, and
-parts outside`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
+our own PSD nothing`, `a PSD keeps Fill opacity, Blend If, mask density and feather as they
+were`, `a layer merged into one with Fill opacity is saved as it was shown`, `a PSD names the
+Blend If and mask edges it cannot keep, and parts outside`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
     `EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails`, `a TIFF keeps
 its text tags, XMP and RGB profile`, `a PSD keeps its RGB profile`, `a profile the browser
 already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC beside the
@@ -5219,7 +5225,8 @@ drops says so and asks where its first Save goes`, `a linked tab says what a sav
 saves back into its host`, `a wide-gamut photo says its colours are converted and saves in
 place`; (`packages/cli/tests/image-losses.test.ts`): `image apply never writes a multi-page
 TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
-lacks it`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
+lacks it`, `image apply keeps a PSD's Fill opacity in place, and warns where another format shows
+none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
 - **Recovery copies** (2026-12-24, `codec.recoveryBytes`): the shell's recovery copy (quality.md,
   Data safety) holds the picture as it is edited, not as its file's format would flatten it.
   - Where the file's own format holds the picture, the copy is what a Save would write: a PSD, and

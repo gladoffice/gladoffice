@@ -51,9 +51,10 @@ export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
       | 'locked'
       | 'text'
       | 'shape'
+      | 'psdKept'
     >
   > & {
-    mask?: Pick<Layer, 'visible' | 'pixels'>
+    mask?: Pick<Layer, 'visible' | 'pixels' | 'psdKept'>
     psd?: { type: string }
     active?: true
   }
@@ -539,12 +540,9 @@ export async function encodeLayers(
     return new Blob([bytes.slice()], { type })
   }
   const plain = (list: readonly LayerData[]) =>
-    list.map(({ mask, ...rest }) => {
-      // what the worker needs: no adjustment values, the mask as its pixels and visibility
-      const layer: LayerData = {
-        ...rest,
-        ...(mask ? { mask: { visible: mask.visible, pixels: mask.pixels } } : {}),
-      }
+    list.map((l) => {
+      // what the worker needs: no adjustment values
+      const layer: LayerData = { ...l }
       delete layer.adjustment
       return layer
     })
