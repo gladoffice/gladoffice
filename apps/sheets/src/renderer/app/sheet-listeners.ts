@@ -10,6 +10,7 @@ import {
   RECALC_MAX_FAILURES,
   queueFormulaRecalc,
   workbookStructureLocked,
+  VISUAL_UNDO_COMMAND_ID,
 } from '../univer-sync'
 import {
   journalSuppression,
@@ -88,6 +89,7 @@ import {
   CF_RULE_COMMAND_PATTERN,
   SORT_COMMAND_PATTERN,
   FILTER_COMMAND_PATTERN,
+  REFILTER_COMMAND_PATTERN,
   OPEN_FILTER_PANEL_OPERATION,
   MOVE_RANGE_COMMAND,
   MOVE_ROWS_COMMAND,
@@ -105,11 +107,15 @@ import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapFilterRange, mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
 import { t } from '../i18n/locale'
+import { watchKeptState } from '../undo-batch'
 import { netAxisDelta } from '../view-transform'
 
 // Source sheet id of an in-flight copy-sheet command; the next insert-sheet
 // mutation is that copy and must journal as a duplicate, not a blank add.
 let pendingCopySource: string | undefined
+// Ends the reading of the command that runs: the grid's own menu runs those that change what a
+// filter hides in no batch.
+let endCommandStep: (() => void) | undefined
 
 interface JournalListenerDeps {
   readonly runtime: UniverRuntime
@@ -170,6 +176,17 @@ export function installJournalListener(deps: JournalListenerDeps) {
     // later, unrelated insert-sheet.
     if (event.id === COPY_SHEET_COMMAND) {
       pendingCopySource = undefined
+      return
+    }
+    if (endCommandStep && REFILTER_COMMAND_PATTERN.test(event.id)) {
+      endCommandStep()
+      endCommandStep = undefined
+      return
+    }
+    // an Undo or Redo put state back that no mutation carries
+    if (event.id === VISUAL_UNDO_COMMAND_ID && lazyWorkbookRef.current) {
+      setPendingEdits(journalSize(lazyWorkbookRef.current.editJournal))
+      for (const sheetId of [...pageBreakLayersRef.current.keys()]) installPageBreakLayers(sheetId)
       return
     }
     const rowColumn = ROW_COLUMN_MUTATIONS[event.id]
@@ -649,6 +666,8 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
+    // a command refused below never ends; the next one starts anew
+    if (REFILTER_COMMAND_PATTERN.test(event.id)) endCommandStep = watchKeptState(runtime, state)
     const cut = holdToExcelLimits(event.id, event.params, runtime, state, pendingCopySource)
     if (cut) setMessage(cut)
     const options = event.options as { fromFormula?: boolean } | undefined
@@ -768,7 +787,6 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       ) {
         event.cancel = true
         setMessage(t('appPivotSourceNoStructural'))
-        return
       }
       return
     }

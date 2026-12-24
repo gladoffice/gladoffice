@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Excel repeat-paste for anchor-shaped targets.
  *
@@ -25,7 +27,8 @@ import {
 } from '@univerjs/sheets'
 import { COPY_TYPE, ISheetClipboardService } from '@univerjs/sheets-ui'
 
-import type { UniverRuntime } from './univer-state'
+import { watchKeptState } from './undo-batch'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 interface MatrixLike {
   getDataRange(): { startRow: number; endRow: number; startColumn: number; endColumn: number }
@@ -87,7 +90,10 @@ export function anchorTileExpansion(
   return expanded
 }
 
-export function installClipboardAnchorTile(runtime: UniverRuntime): void {
+export function installClipboardAnchorTile(
+  runtime: UniverRuntime,
+  lazyWorkbookRef: { readonly current: LazyWorkbookState | null },
+): void {
   const injector = runtime.univer.__getInjector()
   // patching private methods of Univer's clipboard service singleton
   const service = injector.get(ISheetClipboardService) as unknown as {
@@ -101,8 +107,12 @@ export function installClipboardAnchorTile(runtime: UniverRuntime): void {
   let copyPaste = true
   service._pasteInternal = async function (copyId: string, pasteType: unknown): Promise<unknown> {
     copyPaste = service._copyContentCache?.get(copyId)?.copyType !== COPY_TYPE.CUT
+    const done = lazyWorkbookRef.current && watchKeptState(runtime, lazyWorkbookRef.current)
     try {
-      return await originalPasteInternal(copyId, pasteType)
+      // the clipboard has been read: Univer pastes within this call, before its promise returns
+      const pasted = originalPasteInternal(copyId, pasteType)
+      done?.()
+      return await pasted
     } finally {
       copyPaste = true
     }

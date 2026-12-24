@@ -61,6 +61,11 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     layers: { current: new Map<string, { dispose(): void }[]>() },
     draw: (_sheetId: string) => {},
   }
+  /** the number of unsaved edits that the status bar shows */
+  const pending = { count: 0 }
+  const setPendingEdits = (count: number) => {
+    pending.count = count
+  }
   const listeners = [
     installLineMoves(f.runtime),
     installJournalListener({
@@ -70,7 +75,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
       lazyWorkbookRef: f.refs.lazyWorkbookRef,
       queueChartDataSync: () => {},
       setMessage: (message) => messages.push(String(message)),
-      setPendingEdits: () => {},
+      setPendingEdits,
       pageBreakLayersRef: pageBreaks.layers,
       installPageBreakLayers: (sheetId) => pageBreaks.draw(sheetId),
       refreshLazyVisuals: () => {},
@@ -91,7 +96,8 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
   const setMessage = (message: string) => messages.push(message)
   const runOps = (ops: readonly WorkbookOperation[], successMessage?: string | null) => {
     applied.push(ops)
-    return applyChangePlan(planFromOps(ops, f.workbook, 'ribbon'), f.executorContext(), {
+    const context = { ...f.executorContext(), setPendingEdits }
+    return applyChangePlan(planFromOps(ops, f.workbook, 'ribbon'), context, {
       userFacing: true,
       ...(successMessage === undefined ? {} : { successMessage }),
     })
@@ -100,7 +106,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     univerRef: f.refs.univerRef,
     lazyWorkbookRef: f.refs.lazyWorkbookRef,
     setMessage,
-    setPendingEdits: () => {},
+    setPendingEdits,
     openAdvancedFilter: () => {
       throw new Error('Unexpected dialog')
     },
@@ -109,7 +115,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     univerRef: f.refs.univerRef,
     lazyWorkbookRef: f.refs.lazyWorkbookRef,
     setMessage,
-    setPendingEdits: () => {},
+    setPendingEdits,
     runOps,
   }
   const unexpected = (): never => {
@@ -131,7 +137,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     setChartDialog: unexpected,
     openDialog: (dialog) => dialogs.push(dialog),
     openRecommendedCharts: unexpected,
-    setPendingEdits: () => {},
+    setPendingEdits,
     visualContext: () => f.executorContext().visualContext(),
     dataToolsContext: () => data,
     pivotContext: unexpected,
@@ -164,6 +170,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     pageLayout,
     data,
     messages,
+    pending,
     dialogs,
     applied,
     runOps,

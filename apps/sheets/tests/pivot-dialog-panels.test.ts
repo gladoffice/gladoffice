@@ -11,6 +11,7 @@ import { builtinNumberFormat, stylesNumberFormats } from '@gladoffice/sheets-cor
 import {
   handleCreateSlicer,
   handleEditPivotApply,
+  handleRemoveSlicer,
   handleSlicerSelectAll,
   handleSlicerToggle,
   handleTimelineRange,
@@ -18,7 +19,7 @@ import {
   type PivotActionContext,
 } from '../src/renderer/pivot-actions'
 import type { SlicerUiState, TimelineUiState } from '../src/renderer/panel-models'
-import { ribbonOpsFixture } from './ribbon-ops-harness'
+import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 const PIVOT = 'xl/pivotTables/pivotTable1.xml'
 const CACHE = 'xl/pivotCache/pivotCacheDefinition1.xml'
@@ -249,4 +250,83 @@ describe('timeline panel', () => {
       ['Grand Total', 15],
     ])
   })
+})
+
+// docs/spec/editors/spreadsheet.md, One undo step
+describe('Undo of a pivot changed in a dialog or a panel', () => {
+  const REGION = { sheetId: 'total', pivotPath: PIVOT, fields: [] } as never
+  const months = { start: 2026 * 12 + 1, end: 2026 * 12 + 1 }
+  const EDITS: Record<string, (ctx: PivotActionContext, f: { select: Select }) => unknown> = {
+    'a slicer member turned off': (ctx) => handleSlicerToggle(ctx, ctx.slicers[0]!.id, 0),
+    'a slicer taken away': (ctx) => handleRemoveSlicer(ctx, ctx.slicers[0]!.id),
+    'a range of the timeline': (ctx) => handleTimelineRange(ctx, 'timeline-1', months),
+    'the layout in Edit PivotTable': (ctx, f) => {
+      f.select('E2', 'total')
+      const { sourceRange } = pivotEditInitial(ctx)!
+      return handleEditPivotApply(ctx, {
+        sourceRange,
+        rowFieldIndices: [1],
+        colFieldIndices: [],
+        groupings: [],
+        labelFilters: [],
+        valueFilters: [],
+        values: [{ fieldIndex: 2, agg: 'max' }],
+        targetCell: 'D1',
+      } as never)
+    },
+  }
+  type Select = ReturnType<typeof ribbonOpsFixture>['select']
+  it.each(Object.entries(EDITS))(
+    '%s: cells, pivot, panel and save together',
+    async (name, edit) => {
+      const { f, ctx, meta, cells } = pivotFixture()
+      handleCreateSlicer(ctx, REGION, 0)
+      if (name.includes('timeline'))
+        ctx.setTimelines(() => [
+          {
+            ...{
+              id: 'timeline-1',
+              sheetId: 'total',
+              pivotPath: PIVOT,
+              field: 0,
+              fieldName: 'Region',
+            },
+            members: [0, 1].map((member) => ({ member, monthKey: 2026 * 12 + member })),
+            ...{ minMonth: 2026 * 12, maxMonth: 2026 * 12 + 1, range: null },
+          },
+        ])
+      // taken away while it hides a member
+      if (name.includes('taken')) handleSlicerToggle(ctx, ctx.slicers[0]!.id, 0)
+      f.sheet().getRange('A9').setValue('before')
+      await settle()
+      const look = () => {
+        const { pivotRefreshUpdates, pivotCacheRefresh } = f.state.editJournal
+        return structuredClone({
+          cells: cells('D1:E6'),
+          panels: [ctx.slicers, ctx.timelines],
+          pivot: f.state.pivotDefinitions.get(PIVOT),
+          output: [
+            meta.outputRef,
+            f.state.file.sheets.find(({ id }) => id === 'total')!.pivotRanges,
+          ],
+          save: [[...pivotRefreshUpdates], [...pivotCacheRefresh]],
+        })
+      }
+      const before = look()
+      await edit(ctx, f)
+      await settle()
+      const after = look()
+      expect(after).not.toEqual(before)
+      await f.runtime.univerAPI.undo()
+      await settle()
+      expect(look()).toEqual(before)
+      expect(f.sheet().getRange('A9').getValue()).toBe('before')
+      await f.runtime.univerAPI.redo()
+      await settle()
+      expect(look()).toEqual(after)
+      await f.runtime.univerAPI.undo()
+      await settle()
+      expect(look()).toEqual(before)
+    },
+  )
 })
