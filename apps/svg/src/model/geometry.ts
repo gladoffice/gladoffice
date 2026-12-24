@@ -33,7 +33,7 @@ export function multiplyMatrices(left: Matrix, right: Matrix): Matrix {
   }
 }
 
-function translation(x: number, y: number): Matrix {
+export function translation(x: number, y: number): Matrix {
   return { a: 1, b: 0, c: 0, d: 1, e: x, f: y }
 }
 
@@ -196,6 +196,17 @@ export function transformAtOrigin(transform: Transform, origin: Vec2): Transform
     anchorX: transform.anchorX + origin.x,
     anchorY: transform.anchorY + origin.y,
   }
+}
+
+/** Whether something kept as written is measured in the source element's coordinates. */
+export function readsCoordinates({
+  attrs,
+  preservedChildren,
+}: Pick<SceneNode, 'attrs' | 'preservedChildren'>): boolean {
+  return (
+    Object.values(attrs ?? {}).some((value) => value.includes('url(')) ||
+    /<(?:animate|set\b)/.test(preservedChildren ?? '')
+  )
 }
 
 /** A layer's paint in the coordinates it is drawn in: its own, moved to its `origin`. */

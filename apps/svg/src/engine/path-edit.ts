@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { Vec2 } from '../model/types'
+import { applyMatrix, translation, type Matrix } from '../model/geometry'
+import type { SceneNode, Vec2 } from '../model/types'
 import { pathDataToCubicPaths } from './path'
 
 export type AnchorKind = 'corner' | 'smooth' | 'symmetric'
@@ -224,22 +225,27 @@ export function moveAnchors(path: EditablePath, refs: AnchorRef[], delta: Vec2):
   )
 }
 
-/** Path data moved by `delta`; data that cannot be read stays as it is. */
-export function movePathData(d: string, delta: Vec2): string {
+/** Path data with `matrix` applied to every point; data that cannot be read stays as it is. */
+export function transformedPath(d: string, matrix: Matrix): string {
   const path = parseEditablePath(d)
   if (!path) return d
-  const move = (at: Vec2 | null) => at && add(at, delta)
+  const place = (at: Vec2 | null) => at && applyMatrix(matrix, at)
   return serializeEditablePath({
     subpaths: path.subpaths.map((subpath) => ({
       ...subpath,
       anchors: subpath.anchors.map((anchor) => ({
         ...anchor,
-        point: add(anchor.point, delta),
-        handleIn: move(anchor.handleIn),
-        handleOut: move(anchor.handleOut),
+        point: applyMatrix(matrix, anchor.point),
+        handleIn: place(anchor.handleIn),
+        handleOut: place(anchor.handleOut),
       })),
     })),
   })
+}
+
+/** A layer's path data where it is drawn: its own, moved to its `origin`. */
+export function drawnPath({ origin }: Pick<SceneNode, 'origin'>, d: string): string {
+  return origin ? transformedPath(d, translation(origin.x, origin.y)) : d
 }
 
 function oppositeHandle(anchor: PathAnchor, moved: Vec2, opposite: Vec2 | null): Vec2 | null {

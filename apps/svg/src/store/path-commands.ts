@@ -3,7 +3,6 @@ import { breakAtAnchor, joinEndpoints, reversePath } from '../engine/path-ops'
 import {
   deleteAnchors,
   insertAnchor,
-  movePathData,
   normalizePathData,
   parseEditablePath,
   pathStructureSignature,
@@ -13,7 +12,6 @@ import {
 } from '../engine/path-edit'
 import type { AnchorKind, AnchorRef, EditablePath } from '../engine/path-edit'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
-import { drawnPaint, transformAtOrigin } from '../model/geometry'
 import type {
   AnimTrack,
   BaseNode,
@@ -40,17 +38,14 @@ import { RemoveNodesCommand } from './structure-commands'
 
 type ConvertibleNode = RectNode | EllipseNode | LineNode | PolygonNode | ShapeNode
 
-/**
- * The list itself, refused by the type checker when a base field is missing from it; `origin`
- * is an `x` and `y`, which a path has not.
- */
-function everyBaseField<const T extends ReadonlyArray<Exclude<keyof BaseNode, 'origin'>>>(
-  fields: T & ([Exclude<keyof BaseNode, T[number] | 'origin'>] extends [never] ? unknown : never),
+/** The list itself, refused by the type checker when a base field is missing from it. */
+function everyBaseField<const T extends ReadonlyArray<keyof BaseNode>>(
+  fields: T & ([Exclude<keyof BaseNode, T[number]>] extends [never] ? unknown : never),
 ): T {
   return fields
 }
 
-/** Every field a layer has whatever its type that a path keeps. */
+/** Every field a layer has whatever its type; a path keeps them all. */
 const BASE_FIELDS = everyBaseField([
   'id',
   'name',
@@ -62,6 +57,7 @@ const BASE_FIELDS = everyBaseField([
   'stroke',
   'attrs',
   'preservedChildren',
+  'origin',
   'boneId',
   'blur',
   'shadow',
@@ -104,41 +100,18 @@ const PAINT_ATTRIBUTES = new Set([
 
 /**
  * The fields a new path in `node`'s place keeps (a boolean op's result): `baseFieldsOf` with
- * only the paint attributes that do not depend on its coordinates, and none of its kept
- * children (an animation there could set a clip again).
+ * only the paint attributes that do not depend on its coordinates, so no `origin`, and none
+ * of its kept children (an animation there could set a clip again).
  */
 export function presentationFieldsOf(node: SceneNode): BaseNode {
-  const { attrs, preservedChildren: _children, ...base } = baseFieldsOf(node)
+  const { attrs, preservedChildren: _children, origin: _origin, ...base } = baseFieldsOf(node)
   const kept = Object.entries(attrs ?? {}).filter(([name]) => PAINT_ATTRIBUTES.has(name))
   return kept.length ? { ...base, attrs: Object.fromEntries(kept) } : base
 }
 
-/**
- * Drops the shape-specific fields and keeps everything a path also has. A path has no `origin`:
- * its data is at that point, in the coordinates its kept references are measured in.
- */
+/** Drops the shape-specific fields and keeps everything a path also has. */
 function toPathNode(node: ConvertibleNode): PathNode {
-  const { origin, stroke } = node
-  const path: PathNode = { ...baseFieldsOf(node), type: 'path', d: shapeToPathData(node) }
-  if (!origin) return path
-  return {
-    ...path,
-    d: movePathData(path.d, origin),
-    transform: transformAtOrigin(node.transform, origin),
-    fill: drawnPaint(node, node.fill),
-    stroke: stroke && { ...stroke, paint: drawnPaint(node, stroke.paint) },
-  }
-}
-
-/** A position track of a layer that lost its `origin` (`toPathNode`), so it moves as before. */
-function trackAtOrigin(track: AnimTrack, node: SceneNode | undefined): AnimTrack {
-  const { property } = track
-  if (!node?.origin || (property !== 'x' && property !== 'y')) return track
-  const by = node.origin[property]
-  const keyframes = track.keyframes.map((key) =>
-    typeof key.value === 'number' ? { ...key, value: key.value - by } : key,
-  )
-  return { ...track, keyframes }
+  return { ...baseFieldsOf(node), type: 'path', d: shapeToPathData(node) }
 }
 
 function convertibleIds(project: Project, nodeIds: NodeId[]): NodeId[] {
@@ -150,8 +123,8 @@ function convertibleIds(project: Project, nodeIds: NodeId[]): NodeId[] {
 
 /**
  * Replaces every convertible node of the selection with an equivalent path.
- * Identity, styling, preserved markup and animation tracks are untouched (but
- * `trackAtOrigin`): no v1 track references shape geometry, so the animation keeps running.
+ * Identity, styling, preserved markup and animation tracks are untouched — no
+ * v1 track references shape geometry, so the animation keeps running.
  */
 export function ConvertToPathCommand(project: Project, nodeIds: NodeId[]): Command | null {
   const ids = convertibleIds(project, nodeIds)
@@ -168,13 +141,7 @@ export function ConvertToPathCommand(project: Project, nodeIds: NodeId[]): Comma
         nodes[id] = toPathNode(node)
         changed = true
       }
-      if (!changed) return project
-      const tracks = project.tracks.map((track) =>
-        nodes[track.nodeId] === project.nodes[track.nodeId]
-          ? track
-          : trackAtOrigin(track, project.nodes[track.nodeId]),
-      )
-      return { ...project, nodes, tracks }
+      return changed ? { ...project, nodes } : project
     },
     invert(preApplyProject) {
       return preApplyProject
