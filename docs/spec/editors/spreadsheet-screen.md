@@ -54,8 +54,16 @@ Part of [editors.md](../editors.md); the other rules of Sheets are in
 - Acceptance (unit, `apps/sheets/tests/clipboard-refused.test.ts`):
   `a refused clipboard is said, and nothing older is pasted`.
 
+### Renaming a sheet at its tab
+
+- A double click on the active tab edits its name and never begins a drag, however soon Enter
+  ends it. Univer started its long-press timer with the second click and did not stop it while
+  the name was edited, so a rename done within half a second left the tab fixed in the page and
+  its sheet out of reach (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`).
+
 ### Browser tests
 
 `e2e/web/sheets-screen.spec.ts`: `Page Break Preview shows the pages of a landscape file and
 follows a filter`, `Find and Replace All find an accent stored as its own character`, `Paste
-says that the browser refuses the clipboard, and pastes nothing`.
+says that the browser refuses the clipboard, and pastes nothing`, `a sheet renamed quickly at its
+tab is not left in a drag`.
