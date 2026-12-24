@@ -203,6 +203,19 @@ answer "not available headless … use the GladOffice app".
   case-insensitively, kept rows move up as raw values (dates stay numbers), formats stay, the
   rows left over clear. Like the ribbon it needs the fully loaded workbook. Headless the same
   algorithm (`dedupeRows`) runs on the CLI's snapshot.
+- **Formula values headless.** An op that reads the value of a formula cell
+  (`removeDuplicates`, `copyRange` with `filterColumn`, `subtotal`'s `groupBy`,
+  `setFilterCriteria`) takes the stored result while the batch has edited no cell, else the
+  local engine's, the batch's edits applied (`withFormulaValues`). Where the engine gives an
+  error or the batch has moved rows, columns or sheets, the op is refused with the cell named;
+  it never reads an empty value. Acceptance (`packages/cli/tests/xlsx-op-values.test.ts`):
+  `removeDuplicates compares and moves the results of formulas`, `a formula's value counts the
+batch's earlier edits`, `a filtered copy, a subtotal and a filter read the results of
+formulas`, `an op that cannot have a value of a formula is refused and writes nothing`.
+- **mergeCells** headless does what the grid's merge does: the merged cell takes the first value
+  of the range and the other cells are cleared, as values left under a merge are out of sight
+  and still count in sums. The answer warns with the cleared cells (`mergeCells keeps the first
+value, clears the others and names them`).
 - **textToColumns** `{sheetId, range (one column), delimiter, custom?, treatConsecutiveAsOne?}`
   runs the ribbon's corrected split command (`text-to-columns.ts`) addressed to the op's sheet;
   fields overwrite the cells to the right and are read by the Region, as if typed.

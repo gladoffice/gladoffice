@@ -294,8 +294,7 @@ function checkFormulas(
     if (error) {
       // a stored error is Excel's, and so is one of arithmetic on literals alone (=1/0); an
       // error the local engine computes from cells, names or functions is a warning, as
-      // the engine is not Excel (a 3D reference gives #VALUE! there, and
-      // =1/IFERROR(SUM(Jan:Mar!B8),0) #DIV/0!) (docs/spec/ai.md)
+      // the engine is not Excel (docs/spec/ai.md)
       const certain = stored !== undefined || literalArithmetic(c.formula ?? '')
       issues.push({
         code: 'formula_error',
