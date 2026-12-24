@@ -16,6 +16,8 @@ export async function mountProtected(
   container: HTMLElement,
   context: EditorContext,
   mountEditor: (container: HTMLElement, context: EditorContext) => Promise<EditorHandle>,
+  /** the package inside as a document's: a template opens as a new document */
+  asDocument: (bytes: Uint8Array) => Promise<Uint8Array>,
 ): Promise<EditorHandle> {
   const source = context.file!
   let lang = uiLang(context.lang)
@@ -49,6 +51,9 @@ export async function mountProtected(
     stop()
     throw new Error(translate(lang, 'appDocsPasswordCancelled'))
   }
+  if (opened.signed) context.onSigned?.()
+  // a damaged package goes on as it is: its editor says so
+  const inside = await asDocument(opened.plain).catch(() => opened.plain)
   /** what leaves the editor: a package keeps the password, any other format says it has none */
   const sealed = async <T extends OfficeFile & { notices?: string[] }>(file: T): Promise<T> => {
     if (isPackageName(file.name)) return { ...file, bytes: await opened.encrypt(file.bytes) }
@@ -61,15 +66,15 @@ export async function mountProtected(
   const handle = await mountEditor(container, {
     ...context,
     lang,
-    file: { ...source, bytes: opened.plain },
+    file: { ...source, bytes: inside },
     exportFile: async (file) => context.exportFile(await sealed(file)),
   })
   const { save, exportAs, dispose } = handle
   return Object.assign(handle, {
     async save(options) {
       const saved = await save.call(handle, options)
-      if (!options?.format && saved.rev === 0 && saved.id === source.id)
-        return { ...saved, bytes: source.bytes.slice() }
+      const kept = inside === opened.plain && saved.rev === 0 && saved.id === source.id
+      if (!options?.format && kept) return { ...saved, bytes: source.bytes.slice() }
       return sealed(saved)
     },
     ...(exportAs && {

@@ -292,6 +292,8 @@ export default {
   'Editable slides (.pptx)': 'संपादन योग्य स्लाइड (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint जिन एनिमेशन प्रभावों की जगह दूसरे प्रभाव दिखाता है या जिन्हें छोड़ देता है, उनकी संख्या: {count}',
+  'Changed charts saved without their Excel data: {count}':
+    'बदले गए वे चार्ट जो अपने Excel डेटा के बिना सहेजे गए: {count}',
   'Pictures without alt text: {list}': 'बिना वैकल्पिक पाठ वाली तस्वीरें: {list}',
   'Picture|missing alt text': 'तस्वीर',
   '{count} more|missing alt text': 'और {count}',
@@ -837,6 +839,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'काला और सफ़ेद',
   'Print hidden slides': 'छिपी हुई स्लाइड प्रिंट करें',
+  'Include hidden slides': 'छिपी हुई स्लाइड शामिल करें',
   'Frame slides': 'स्लाइड पर फ़्रेम लगाएँ',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'असली टेक्स्ट वाला PDF सहेजने के लिए, प्रिंटर के रूप में “PDF के रूप में सहेजें” चुनें।',

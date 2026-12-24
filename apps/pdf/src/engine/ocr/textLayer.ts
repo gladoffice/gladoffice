@@ -2,7 +2,15 @@
 /** Invisible text objects placed over recognised words (searchable, selectable, not drawn). */
 import type { PdfDocument } from '../pdfium/document';
 import { displayToPageMatrix } from '../pdfium/coords';
-import { createTextObjects, generateContent, insertObject, objectsBounds } from '../pdfium/objects';
+import {
+  createTextObjects,
+  generateContent,
+  insertObject,
+  isLatin1,
+  objectsBounds,
+} from '../pdfium/objects';
+import { fallbackFontFor, fallbackSegments } from '../fonts/fallback';
+import { glyphlessText } from './glyphless';
 import type { OcrWord } from '@gladoffice/ocr';
 
 const TEXT_RENDER_MODE_INVISIBLE = 3;
@@ -29,6 +37,25 @@ function imageToDisplayMatrix(
     default:
       return [1, 0, 0, 1, 0, 0];
   }
+}
+
+const hasFont = (text: string) =>
+  isLatin1(text) ||
+  fallbackSegments(text).every((part) => isLatin1(part) || !!fallbackFontFor(part));
+
+/** The objects of one word before it is placed, and their box. */
+function wordObjects(doc: PdfDocument, text: string, size: number) {
+  if (!hasFont(text)) {
+    const { obj, width } = glyphlessText(doc, text, size);
+    return { objects: [obj], left: 0, right: width, bottom: 0 };
+  }
+  const objects = createTextObjects(
+    doc,
+    text,
+    { font: 'Helvetica', size, color: { r: 0, g: 0, b: 0, a: 255 } },
+    { x: 0, y: 0, anchor: 'left' },
+  );
+  return { objects, ...objectsBounds(doc, objects) };
 }
 
 /**
@@ -61,14 +88,8 @@ export function addInvisibleText(
     const bottom = imgH - w.y1 * sy;
     if (width <= 0.1 || height <= 0.1) continue;
     const size = Math.max(1, height);
-    const objects = createTextObjects(
-      doc,
-      w.text,
-      { font: 'Helvetica', size, color: { r: 0, g: 0, b: 0, a: 255 } },
-      { x: 0, y: 0, anchor: 'left' },
-    );
+    const { objects, ...bounds } = wordObjects(doc, w.text, size);
     if (!objects.length) continue;
-    const bounds = objectsBounds(doc, objects);
     const natural = bounds.right - bounds.left;
     if (natural <= 0.01) {
       for (const obj of objects) m.FPDFPageObj_Destroy(obj);

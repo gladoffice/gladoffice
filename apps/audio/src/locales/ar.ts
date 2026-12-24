@@ -83,6 +83,7 @@ export default {
   aiEditRejected: 'تم رفض تعديل الصوت',
   saving: 'جارٍ الحفظ…',
   applyingEffect: 'جارٍ تطبيق {effect}…',
+  effectOutdated: 'تغيّر المسار في أثناء ذلك، فلم يُطبَّق المؤثر {effect}. طبّقه مرة أخرى.',
   decoding: 'جارٍ فك الترميز…',
   openCancelled: 'تم إلغاء فتح {name}.',
   transport: 'التشغيل',

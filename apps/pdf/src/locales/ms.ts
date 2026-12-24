@@ -252,6 +252,9 @@ export default {
   'dialogs.extract.separate': 'Simpan setiap halaman sebagai fail berasingan (ZIP)',
   'dialogs.extract.remove': 'Padam halaman daripada dokumen ini selepas pengekstrakan',
   'dialogs.extract.submit': 'Ekstrak…',
+  'dialogs.extract.notCopied': 'Tidak disalin daripada fail asal: {parts}',
+  'dialogs.extract.pageLabels': 'Label halaman',
+  'dialogs.extract.tags': 'Teg',
   'dialogs.replace.title': 'Ganti halaman',
   'dialogs.replace.file': 'Fail pengganti',
   'dialogs.replace.submit': 'Ganti',
@@ -380,6 +383,7 @@ export default {
     'Mengalih keluar semua objek teks dan vektor pada halaman tersebut supaya tiada apa-apa dapat dipulihkan, tetapi teks tidak lagi boleh dicari.',
   'dialogs.applyRedactions.submit': 'Gunakan',
   'dialogs.applyRedactions.done': '{count} bahagian kandungan dipadam.',
+  'dialogs.applyRedactions.elsewhere': 'Teks yang dipadam masih terdapat dalam: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'PDF ini telah ditandatangani secara digital. Jika metadata dialih keluar, seluruh fail akan ditulis semula dan semua tandatangan akan menjadi tidak sah.',

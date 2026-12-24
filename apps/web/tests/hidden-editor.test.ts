@@ -124,6 +124,27 @@ it('a page kind that cannot open its file fails with the editor reason and leave
   expect(document.querySelector('.hidden-editor')).toBeNull()
 })
 
+it("a workbook under Excel's own password opens unseen, as the package inside", async () => {
+  const { readFileSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const own = join(import.meta.dirname, '../../../e2e/fixtures/protected/excel-own.xlsx')
+  const file = { ...source('Budget.xlsx'), bytes: new Uint8Array(readFileSync(own)) }
+  let given: OfficeFile | undefined
+  // any page editor stands in for the frame: it is handed the same file
+  const editor = await openHidden(file, 'audio', {
+    lang: 'en',
+    pageEditor: async () => ({
+      mountEditor: async (_at: HTMLElement, context: EditorContext) => {
+        given = context.file
+        return { save: async () => out('x'), dispose() {} }
+      },
+    }),
+  })
+  expect(given).toMatchObject({ name: 'Budget.xlsx' })
+  expect([...given!.bytes.subarray(0, 4)]).toEqual([0x50, 0x4b, 3, 4])
+  await editor.dispose()
+})
+
 it('a file with a password fails with that reason instead of an unseen prompt', async () => {
   const { readFileSync } = await import('node:fs')
   const { join } = await import('node:path')

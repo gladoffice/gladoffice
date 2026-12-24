@@ -83,6 +83,7 @@ export default {
   aiEditRejected: 'עריכת הצליל נדחתה',
   saving: 'בשמירה…',
   applyingEffect: 'מחיל את האפקט {effect}…',
+  effectOutdated: 'הרצועה השתנתה בינתיים, ולכן האפקט {effect} לא הוחל. החילו אותו שוב.',
   decoding: 'מפענח…',
   openCancelled: 'פתיחת {name} בוטלה.',
   transport: 'ניגון',

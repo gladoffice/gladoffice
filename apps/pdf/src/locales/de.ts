@@ -259,6 +259,9 @@ export default {
   'dialogs.extract.separate': 'Jede Seite als separate Datei speichern (ZIP)',
   'dialogs.extract.remove': 'Seiten nach dem Extrahieren aus diesem Dokument löschen',
   'dialogs.extract.submit': 'Extrahieren…',
+  'dialogs.extract.notCopied': 'Nicht aus dem Original übernommen: {parts}',
+  'dialogs.extract.pageLabels': 'Seitenbeschriftungen',
+  'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Seiten ersetzen',
   'dialogs.replace.file': 'Ersatzdatei',
   'dialogs.replace.submit': 'Ersetzen',
@@ -387,6 +390,7 @@ export default {
     'Entfernt alle Text- und Vektorobjekte auf diesen Seiten, sodass nichts wiederhergestellt werden kann; durchsuchbarer Text geht dabei verloren.',
   'dialogs.applyRedactions.submit': 'Anwenden',
   'dialogs.applyRedactions.done': '{count} Schwärzung(en) angewendet.',
+  'dialogs.applyRedactions.elsewhere': 'Der geschwärzte Text steht noch hier: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'Diese PDF-Datei ist digital signiert. Beim Entfernen der Metadaten wird die gesamte Datei neu geschrieben, wodurch die Signaturen ungültig werden.',

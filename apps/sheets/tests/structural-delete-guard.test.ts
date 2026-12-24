@@ -64,8 +64,11 @@ describe('structuralDeleteFormulaError', () => {
   it('flags a formula referencing only the deleted column', async () => {
     stubFormulas({ sh1: ['=SUM($D$7:$D$9)'] })
     const error = await structuralDeleteFormulaError(state(), workbook, delD)
-    expect(error).toContain('deleted columns')
-    expect(error).toContain('$D$7:$D$9')
+    expect(error?.message).toContain('deleted columns')
+    expect(error?.message).toContain('$D$7:$D$9')
+    // the message names the cell that holds it
+    expect(error?.cell).toBe('Data!A7')
+    expect(error?.message).toContain('Data!A7')
   })
 
   it('passes formulas that merely shift or shrink', async () => {
@@ -82,7 +85,7 @@ describe('structuralDeleteFormulaError', () => {
       row: 8,
       count: 1,
     })
-    expect(error).toContain('deleted rows')
+    expect(error?.message).toContain('deleted rows')
   })
 
   it('formulas inside the deleted rows do not block the deletion', async () => {
@@ -92,16 +95,14 @@ describe('structuralDeleteFormulaError', () => {
     expect(await structuralDeleteFormulaError(state(), workbook, delRows)).toBeNull()
     // the same text in a row that stays still blocks it
     stubFormulas({ sh1: ['=E7*F7', '=E8*F8', '=E8*F8'] })
-    expect(await structuralDeleteFormulaError(state(), workbook, delRows)).toContain(
+    expect((await structuralDeleteFormulaError(state(), workbook, delRows))?.message).toContain(
       'deleted rows',
     )
     // a session formula inside the deleted span does not count either
     stubFormulas({ sh1: [] })
     const journaled = state({
       editJournal: {
-        cells: new Map([
-          ['sh1', new Map([['6:3', { row: 6, column: 3, formula: '=E7*F7' }]])],
-        ]),
+        cells: new Map([['sh1', new Map([['6:3', { row: 6, column: 3, formula: '=E7*F7' }]])]]),
         structuralOps: new Map(),
         sheets: { added: new Set(), removed: new Set() },
       },
@@ -201,7 +202,7 @@ describe('structuralDeleteFormulaErrorSync (UI gate)', () => {
   it('scans the live model in full-load mode', () => {
     const wb = syncWorkbook({ sh1: [['', '=SUM($D$7:$D$9)']], sh2: [[]] })
     const full = state({ formulaMode: true })
-    expect(structuralDeleteFormulaErrorSync(full, wb, delD)).toContain('deleted columns')
+    expect(structuralDeleteFormulaErrorSync(full, wb, delD)?.message).toContain('deleted columns')
     const wbOk = syncWorkbook({ sh1: [['', '=SUM(E7:E9)']], sh2: [[]] })
     expect(structuralDeleteFormulaErrorSync(full, wbOk, delD)).toBeNull()
   })
@@ -218,7 +219,9 @@ describe('structuralDeleteFormulaErrorSync (UI gate)', () => {
         sheets: { added: new Set(), removed: new Set() },
       },
     })
-    expect(structuralDeleteFormulaErrorSync(shifted, wb, delD)).toContain('deleted columns')
+    expect(structuralDeleteFormulaErrorSync(shifted, wb, delD)?.message).toContain(
+      'deleted columns',
+    )
     const streamedShifted = state({
       formulaMode: false,
       formulaText: new Map([['sh1', new Map([['6:0', '=SUM($D$7:$D$9)']])]]),
@@ -239,7 +242,9 @@ describe('structuralDeleteFormulaErrorSync (UI gate)', () => {
       formulaMode: false,
       formulaText: new Map([['sh1', new Map([['0:3', '=D2*2']])]]),
     })
-    expect(structuralDeleteFormulaErrorSync(streamed, syncWorkbook({ sh1: [[]], sh2: [[]] }), delD)).toBeNull()
+    expect(
+      structuralDeleteFormulaErrorSync(streamed, syncWorkbook({ sh1: [[]], sh2: [[]] }), delD),
+    ).toBeNull()
   })
 
   it('uses the harvested formula index on streamed workbooks', () => {
@@ -248,7 +253,9 @@ describe('structuralDeleteFormulaErrorSync (UI gate)', () => {
       formulaMode: false,
       formulaText: new Map([['sh1', new Map([['6:0', '=SUM($D$7:$D$9)']])]]),
     })
-    expect(structuralDeleteFormulaErrorSync(streamed, wb, delD)).toContain('deleted columns')
+    expect(structuralDeleteFormulaErrorSync(streamed, wb, delD)?.message).toContain(
+      'deleted columns',
+    )
     // a content overwrite at that cell supersedes the harvested text
     const overwritten = state({
       formulaMode: false,
@@ -262,5 +269,28 @@ describe('structuralDeleteFormulaErrorSync (UI gate)', () => {
       },
     })
     expect(structuralDeleteFormulaErrorSync(overwritten, wb, delD)).toBeNull()
+  })
+
+  it('rows a filter hides stay, so formulas that read only them do not block the deletion', async () => {
+    // rows 2 to 5 (0-based 1 to 4) selected, row 3 hidden by the filter
+    const filtered = (formulas: string[][]) => {
+      const book = syncWorkbook({ sh1: formulas })
+      const [sheet] = book.getSheets()
+      const getSheet = () => ({ getRowFiltered: (row: number) => row === 2 })
+      return { getSheets: () => [{ ...sheet!, getSheet }] }
+    }
+    const rows = { op: 'delete_rows', sheetId: 'sh1', row: 2, count: 4 } as const
+    const check = (...formulas: string[][]) =>
+      structuralDeleteFormulaErrorSync(state({ formulaMode: true }), filtered(formulas), rows)
+    expect(check([], [], [], [], [], ['=B3'])).toBeNull()
+    expect(check([], [], [], [], [], ['=B4'])?.cell).toBe('Data!A6')
+    // the hidden row's own formula stays, and reads a row that goes
+    expect(check([], [], ['=B2'])?.cell).toBe('Data!A3')
+    // the lower rows go first: a formula in them does not count, one above that reads them does
+    expect(check([], [], [], ['=B2'])).toBeNull()
+    expect(check([], ['=B4'])?.cell).toBe('Data!A2')
+    // the assistant's delete asks the same
+    stubFormulas({ sh1: ['=B3'] })
+    expect(await structuralDeleteFormulaError(state(), filtered([]), rows)).toBeNull()
   })
 })

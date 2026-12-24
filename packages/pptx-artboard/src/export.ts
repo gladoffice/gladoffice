@@ -68,6 +68,7 @@ import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
+import { SHOW_ACTIONS } from './show-links'
 import { writeShowAnimation, writeShowLoop } from './show-props'
 import { emu, hexColor } from './units'
 import {
@@ -142,7 +143,7 @@ async function picture(
   if (geometry)
     added.anchor.originalXml = added.anchor.originalXml.replace(
       /<a:prstGeom\b[^>]*\/>|<a:prstGeom\b[\s\S]*?<\/a:prstGeom>/,
-      geometry,
+      () => geometry,
     )
   // its border, along that outline
   const border = el.borderWidth && el.borderColor ? hexColor(el.borderColor) : null
@@ -215,7 +216,7 @@ export function linkTarget(doc: ArtboardDocument, link: ElementLink | undefined)
   if (!link) return null
   if ('url' in link) return { kind: 'url' as const, url: link.url }
   // a slide step as PowerPoint's show action (docs/spec/pptx-mapping.md, Hyperlinks)
-  if ('show' in link) return { kind: 'action' as const, action: `${link.show}slide` as const }
+  if ('show' in link) return { kind: 'action' as const, action: SHOW_ACTIONS[link.show] }
   const slideIndex = doc.pages.findIndex((p) => p.id === link.page)
   return slideIndex >= 0 ? { kind: 'slide' as const, slideIndex } : null
 }

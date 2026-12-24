@@ -518,7 +518,7 @@ class NodeEditState {
   }
 }
 
-/** Layers copied with Ctrl+C, kept per tab. */
+/** Layers with what is in them, and the group each came from. */
 export interface ClipboardSnapshot {
   roots: NodeId[]
   nodes: Record<NodeId, SceneNode>
@@ -545,8 +545,8 @@ export class Editor {
   /** The language last asked for: a slower fetch never overrides a later switch. */
   private requestedLang = 'en'
   theme = $state<'light' | 'dark'>('light')
-  clipboard: ClipboardSnapshot | null = null
-  pasteCount = 0
+  /** the copy pasted last and how often: each paste lands further from the first */
+  pasted = { id: '', count: 0 }
 
   constructor(options: { project?: Project; host?: EditorHost; keyTarget?: EventTarget } = {}) {
     this.document = new DocumentState(this, options.project)

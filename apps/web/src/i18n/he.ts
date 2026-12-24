@@ -194,6 +194,7 @@ export default {
   saveFormatTitle: 'שמירה בשם',
   saveFormatLabel: 'שמירה כסוג',
   saveFormatNoticeMacros: 'פקודות מאקרו אינן נשמרות בפורמט זה.',
+  saveFormatNoticeSigned: 'עריכת הקובץ הזה מבטלת את תוקף החתימה הדיגיטלית שלו.',
   saveFormatNoticeLossy:
     'פורמט זה שומר רק את הטקסט ואת המבנה הבסיסי. עיצוב אחר, פריסה וחלק מהאובייקטים יאבדו.',
   saveFormatNoticeConverter: 'ממיר המסמכים כותב פורמט זה. ייתכן שחלק מהעיצוב ישתנה.',
@@ -299,7 +300,6 @@ export default {
   removeRecoveryFailed: 'לא ניתן להסיר את עותק השחזור: {error}',
   unsupportedType:
     '“{name}” אינו סוג קובץ נתמך. יש לפתוח DOCX,‏ XLSX,‏ PPTX,‏ PDF,‏ Markdown או HTML.',
-  newerRecovery: 'קיים עותק שחזור מקומי חדש יותר של “{name}”. לשחזר אותו?',
   openNamedFailed: 'לא ניתן לפתוח את “{name}”: {error}',
   compositionOpened: 'הקובץ “{name}” נפתח כקובץ וידאו חדש.',
   compositionLeftOut: 'הקובץ “{name}” נפתח כקובץ וידאו חדש. הושמט: {items}',
@@ -338,6 +338,8 @@ export default {
   reload: 'טעינה מחדש',
   reloadConfirm:
     'בחלק מהקבצים יש שינויים שלא נשמרו. כדאי לשמור לפני טעינה מחדש. לטעון מחדש בכל זאת?',
+  reloadLosesWork:
+    'לא ניתן היה ליצור עותק שחזור של השינויים האחרונים בקבצים: {names}. בטעינה מחדש הם יאבדו. לטעון מחדש בכל זאת?',
   offlineCacheFull:
     'המטמון הלא מקוון אינו זמין או מלא. אפשר להמשיך לעבוד במצב מקוון; כדאי לשמור קבצים חשובים במכשיר.',
   offlineCacheFailed: 'המטמון הלא מקוון אינו זמין: {error}',
@@ -419,6 +421,7 @@ export default {
   importAnimations: 'הנפשות',
   importSlides: 'מעברים והגדרות שקופית',
   importObjects: 'תרשימים (כעת תמונות) ואובייקטים שאינם נתמכים',
+  importComments: 'שרשורי הערות (נשמרים בקובץ, לא מוצגים)',
   agentDock: 'עוזר AI',
   agentDockOpen: 'פתיחת עוזר ה-AI',
   agentDockClose: 'סגירת עוזר ה-AI',
@@ -445,7 +448,7 @@ export default {
   bridgeConnected: 'AI חיצוני מחובר: {name}',
   bridgeDisconnect: 'ניתוק',
   errorPermissionDenied:
-    'הדפדפן דחה את ההרשאה. המסמך שלך עדיין פתוח; אפשר גישה או השתמש ב״שמירה בשם״.',
+    'ההרשאה לכתוב לקובץ נדחתה. המסמך שלך עדיין פתוח; אפשר גישה או השתמש ב״שמירה בשם״.',
   errorReadDenied: 'קריאת הקובץ לא אושרה. פתח אותו שוב ואפשר גישה.',
   errorStorageFull:
     'אחסון הדפדפן מלא. יש להוריד את המסמך לפני ניקוי האחסון או סגירת הכרטיסייה הזו.',
@@ -458,6 +461,8 @@ export default {
   errorNotAPackage: 'התיקייה "{name}" אינה תיקיית מסמך GladOffice.',
   errorPermissionsNotKept: 'לא ניתן לשמור על ההרשאות של הקובץ הזה. יש לשמור אותו בשם אחר.',
   errorFileInUse: 'הקובץ נמצא בשימוש של תוכנה אחרת. יש לנסות שוב.',
+  errorFolderMissing:
+    'לא ניתן למצוא את הכונן או את התיקייה של הקובץ. יש לחבר אותם ולנסות שוב, או לשמור מסמך פתוח במקום אחר באמצעות ״שמירה בשם״.',
   starFile: 'סימון „{name}” בכוכב',
   unstarFile: 'הסרת הכוכב מ-„{name}”',
   removeRecent: 'הסרת „{name}” מהרשימה',
@@ -663,6 +668,11 @@ export default {
   errorOtherKind: '{name} מכיל מסמך GladOffice מסוג אחר. יש לבחור שם אחר.',
   errorUncheckedTarget:
     'לא ניתן לקרוא את {name} ולבדוק אם נוצר בגרסה חדשה יותר של GladOffice. יש לשמור אותו בשם אחר.',
+  errorChangedOnDisk: 'תוכנה אחרת שינתה את “{name}” בדיסק מאז שנפתח כאן.',
+  changedOnDiskAsk: 'להחליף אותו בגרסה שלך, או לשמור את הגרסה שלך בשם אחר?',
+  changedOnDiskReplace: 'החלף',
+  changedOnDiskOpen:
+    'תוכנה אחרת שינתה את “{name}” בדיסק. הכרטיסייה הזו שומרת את השינויים שטרם נשמרו, ו״שמור״ ישאל לפני שיחליף את הקובץ.',
   saveFormat_lottie: 'אנימציית Lottie (.json)',
   saveFormat_dotlottie: 'אנימציית dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG ממוטב (.svg)',

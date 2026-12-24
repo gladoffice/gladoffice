@@ -83,6 +83,8 @@ export default {
   aiEditRejected: 'Audiobewerking afgewezen',
   saving: 'Opslaan…',
   applyingEffect: '{effect} toepassen…',
+  effectOutdated:
+    'Het spoor is intussen gewijzigd, dus het effect {effect} is niet toegepast. Pas het opnieuw toe.',
   decoding: 'Decoderen…',
   openCancelled: 'Het openen van {name} is geannuleerd.',
   transport: 'Afspelen',

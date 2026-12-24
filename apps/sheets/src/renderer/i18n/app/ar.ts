@@ -518,6 +518,7 @@ export const ar = {
   appPdfExportFailed: 'يتعذر تصدير PDF.',
   appPrintPreparing: 'جارٍ التحضير للطباعة…',
   appPrintSent: 'تم الإرسال إلى الطابعة.',
+  appVisualsNotReady: 'بعض المخططات أو الصور لم تكن جاهزة، لذا فهي ناقصة؛ حاول مجددًا.',
   appPrintCanceled: 'تم إلغاء الطباعة.',
   appPrintFailed: 'يتعذر الطباعة.',
   appPrintNeedsFullLoad: 'تتطلب الطباعة تحميل المصنف بالكامل — يرجى انتظار انتهاء التحميل.',

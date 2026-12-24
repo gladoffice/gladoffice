@@ -24,6 +24,7 @@ import {
   resolveDvListSource,
 } from '@gladoffice/sheets-core/data-validation'
 import { readFile } from 'node:fs/promises'
+import { heldBytes } from '../fs'
 import { CliError, EXIT, type Warning } from '../result'
 import type { ReadWhere } from '../commands/sheet'
 import {
@@ -34,7 +35,9 @@ import {
   type RangeResult,
   readRangeIndexed,
   type SheetMeta,
+  type SheetSummary,
   pickSheet,
+  sheetList,
   withOpenWorkbook,
 } from './xlsx'
 import {
@@ -147,7 +150,7 @@ interface MatchedCell {
 }
 
 interface SheetStats {
-  sheets: { name: string; rows: number; columns: number }[]
+  sheets: SheetSummary[]
   usedRange: string | null
   rows: number
   columns: number
@@ -496,7 +499,7 @@ function sameStyleColor(a: StyleColor | undefined, b: StyleColor | undefined): b
 
 async function storedFormats(path: string): Promise<StylesheetFormats | undefined> {
   try {
-    const zip = await JSZip.loadAsync(await readFile(path))
+    const zip = await JSZip.loadAsync(heldBytes(path) ?? (await readFile(path)))
     const xml = await zip.file('xl/styles.xml')?.async('string')
     return xml === undefined ? undefined : parseStylesheetFormats(xml)
   } catch {
@@ -580,7 +583,7 @@ function sheetStats(
   scanned: string,
 ): SheetStats {
   const stats: SheetStats = {
-    sheets: wb.sheets.map((s) => ({ name: s.name, rows: s.rowCount, columns: s.columnCount })),
+    sheets: sheetList(wb),
     usedRange:
       meta.rowCount && meta.columnCount
         ? `A1:${columnLabel(meta.columnCount - 1)}${meta.rowCount}`

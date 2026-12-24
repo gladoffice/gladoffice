@@ -111,6 +111,16 @@ describe('new-song card', () => {
     expect(card(note.host)).toBeNull()
     expect(melodyIsEmpty(await note.saved())).toBe(false)
     note.handle.dispose()
+    // on a Russian layout the letter is the one of the key's place
+    const russian = await newSong()
+    flushSync(() =>
+      (document.activeElement as HTMLElement).dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'с', code: 'KeyC', bubbles: true, cancelable: true }),
+      ),
+    )
+    expect(card(russian.host)).toBeNull()
+    expect(melodyIsEmpty(await russian.saved())).toBe(false)
+    russian.handle.dispose()
     // any edit, here the Tracks tab's style, closes it and keeps the edit
     const panel = await newSong()
     pick(

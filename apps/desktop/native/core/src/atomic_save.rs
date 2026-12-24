@@ -41,6 +41,11 @@ impl TemporaryFile {
         // takes the system's default, as it ends up with. The app's own file may be a link to the
         // file it replaces; a checked destination is resolved and never followed.
         let replaced = dir.stat(&target, !checked).ok().filter(|stat| stat.kind == Kind::File);
+        // the user's own read-only file is not replaced (Windows refuses it by itself)
+        #[cfg(unix)]
+        if checked && replaced.is_some() {
+            dir.check_writable(&target).map_err(|error| cannot_write(destination, error))?;
+        }
         let mode = if replaced.is_some() { 0o600 } else { 0o666 };
         for _ in 0..MAX_TEMPORARY_ATTEMPTS {
             // A bounded basename also supports destinations near NAME_MAX. The
@@ -76,7 +81,7 @@ impl TemporaryFile {
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists || dir.stat(&name, false).is_ok() => {
                     continue
                 }
-                Err(error) => return Err(format!("Cannot write {}: {error}", path.display())),
+                Err(error) => return Err(cannot_write(destination, error)),
             }
         }
         Err(format!(
@@ -165,6 +170,17 @@ pub const PERMISSIONS_NOT_KEPT: &str =
 /// or a lock): shown by the desktop adapter in the user's language.
 #[cfg_attr(not(windows), allow(dead_code))]
 pub const FILE_IN_USE: &str = "file-in-use: The file is in use by another program — try again.";
+
+/// The start of a save's refusal when the file or its folder is read-only: shown by the desktop
+/// adapter in the user's language.
+const PERMISSION_DENIED: &str = "permission-denied: ";
+
+/// A failed write, by the document's own name, never its temporary file's.
+fn cannot_write(destination: &Path, error: io::Error) -> String {
+    let denied = matches!(error.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem);
+    let start = if denied { PERMISSION_DENIED } else { "" };
+    format!("{start}Cannot write {}: {error}", destination.display())
+}
 
 /// What a failed ReplaceFileW (Windows) leaves the save to do (`after_replace_failure`).
 #[derive(Debug, PartialEq, Eq)]
@@ -325,7 +341,7 @@ fn write_with(path: &Path, checked: bool, write: impl FnOnce(&mut File) -> io::R
             .as_mut()
             .expect("new temporary file has an open handle"),
     )
-        .map_err(|error| format!("Cannot write {}: {error}", temporary.path.display()))?;
+        .map_err(|error| cannot_write(path, error))?;
     temporary.replace(path)
 }
 
@@ -647,6 +663,35 @@ mod tests {
         // and a checked save refuses a folder that is a link when it starts
         assert!(write_checked(&folder.join("b.txt"), b"x").is_err());
         assert!(!outside.join("b.txt").exists());
+    }
+
+    /// a rename needs only the folder's leave, so a read-only file would be replaced in silence
+    #[cfg(unix)]
+    #[test]
+    fn a_read_only_file_or_folder_refuses_the_save_and_names_the_target() {
+        use std::os::unix::fs::PermissionsExt;
+        let scratch = Scratch::new();
+        let root = std::fs::canonicalize(&scratch.0).unwrap();
+        let path = root.join("signed.txt");
+        std::fs::write(&path, b"original").unwrap();
+        let allow = |path: &Path, mode| std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
+        let refused = |path: &Path| {
+            let error = write_checked(path, b"saved").unwrap_err();
+            assert!(error.starts_with("permission-denied:"), "{error}");
+            assert!(error.contains(&path.display().to_string()) && !error.contains(".tmp"), "{error}");
+        };
+        allow(&path, 0o444);
+        refused(&path);
+        // a writable file, and a new one, in a read-only folder
+        allow(&path, 0o644);
+        allow(&root, 0o555);
+        refused(&path);
+        refused(&root.join("new.txt"));
+        allow(&root, 0o755);
+        assert_eq!(std::fs::read(&path).unwrap(), b"original");
+        assert_eq!(scratch.entries(), ["signed.txt"]);
+        write_checked(&path, b"saved").unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"saved");
     }
 
     #[test]

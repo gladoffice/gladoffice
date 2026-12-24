@@ -84,10 +84,17 @@ const entries = import.meta.glob<EditorModule>([
   '../../pdf/src/web/index.ts',
   './artboard-island.ts',
 ])
+interface ProtectedModule {
+  mountProtected(
+    container: HTMLElement,
+    context: EditorContext,
+    mountEditor: EditorModule['mountEditor'],
+  ): Promise<EditorHandle>
+}
 /** the password prompt around Sheets and Slides (docs/spec/docs-encrypted-files.md) */
-const protectedFile = import.meta.glob<typeof import('../../docs/src/web/protected-file')>(
-  '../../docs/src/web/protected-file.ts',
-)['../../docs/src/web/protected-file.ts']!
+const protectedFile = import.meta.glob<ProtectedModule>('../../docs/src/web/protected-file.ts')[
+  '../../docs/src/web/protected-file.ts'
+]!
 const sources: Partial<Record<EditorKind, string>> = {
   docs: '../../docs/src/web/index.ts',
   sheets: '../../sheets/src/web/index.ts',
@@ -434,6 +441,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(design ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
       onFontReport: (fonts) => send({ type: 'font-report', fonts }),
       onSaveAsFirst: () => send({ type: 'save-as-first' }),
+      onSigned: () => send({ type: 'signed' }),
       onOpenedAsCopy: () => send({ type: 'opened-as-copy' }),
       onNewerFormat: (newer) => send({ type: 'newer-format', newer }),
       ...(design
@@ -476,7 +484,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     // Docs asks for the password of its own files
     handle =
       message.kind !== 'docs' && context.file && isProtectedPackage(context.file)
-        ? await (await protectedFile()).mountProtected(root, context, mountEditor)
+        ? await (
+            await protectedFile()
+          ).mountProtected(root, context, mountEditor, async (bytes) =>
+            (await import('./templates')).asDocument(bytes),
+          )
         : await mountEditor(root, context)
     if (disposed) {
       disposeHandle()

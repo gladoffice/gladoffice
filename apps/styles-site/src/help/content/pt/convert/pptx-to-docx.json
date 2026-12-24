@@ -44,7 +44,7 @@
       "text": "As notas do apresentador vêm como texto simples, sem negrito, listas ou outra formatação."
     },
     {
-      "text": "Slides ocultos são incluídos. Animações e vídeos aparecem como imagem estática."
+      "text": "Slides ocultos ficam de fora, a menos que você ative “Incluir slides ocultos”. Animações e vídeos aparecem como imagem estática."
     },
     {
       "text": "A apresentação inteira é exportada: você não pode escolher intervalo de slides nem vários slides por linha."

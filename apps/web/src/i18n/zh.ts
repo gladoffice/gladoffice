@@ -194,6 +194,7 @@ export default {
   saveFormatTitle: '另存为',
   saveFormatLabel: '保存类型',
   saveFormatNoticeMacros: '此格式不会保存宏。',
+  saveFormatNoticeSigned: '编辑此文件会使其数字签名失效。',
   saveFormatNoticeLossy: '此格式仅保留文本和基本结构，其他格式、版式和部分对象会丢失。',
   saveFormatNoticeConverter: '此格式由文档转换器写入，部分格式可能会发生变化。',
   saveFormatNoticeLossyPicture: '此格式会损失部分图片质量。',
@@ -298,7 +299,6 @@ export default {
   removeRecoveryFailed: '无法删除恢复副本：{error}',
   unsupportedType:
     '“{name}”不是受支持的文件类型。请打开DOCX、XLSX、PPTX、PDF、Markdown或HTML文件。',
-  newerRecovery: '“{name}”有一个较新的本地恢复副本。要恢复吗？',
   openNamedFailed: '无法打开“{name}”：{error}',
   compositionOpened: '已将“{name}”打开为新视频。',
   compositionLeftOut: '已将“{name}”打开为新视频。已省略：{items}',
@@ -332,6 +332,8 @@ export default {
   newVersionReload: 'GladOffice有新版本可用。请重新加载以继续。',
   reload: '重新加载',
   reloadConfirm: '有些文件有未保存的更改。请先保存再重新加载。仍要重新加载吗？',
+  reloadLosesWork:
+    '未能为以下文件的最新更改创建恢复副本：{names}。重新加载会丢失这些更改。仍要重新加载吗？',
   offlineCacheFull: '离线缓存不可用或已满。你可以继续在线使用；重要文件请保存到你的设备。',
   offlineCacheFailed: '离线缓存不可用：{error}',
   saveAs: '另存为',
@@ -412,6 +414,7 @@ export default {
   importAnimations: '动画',
   importSlides: '切换效果和幻灯片设置',
   importObjects: '图表（现为图片）和不支持的对象',
+  importComments: '对话式批注（保留在文件中，不显示）',
   agentDock: 'AI助手',
   agentDockOpen: '打开AI助手',
   agentDockClose: '关闭AI助手',
@@ -437,7 +440,7 @@ export default {
   bridgeDeny: '拒绝',
   bridgeConnected: '外部AI已连接：{name}',
   bridgeDisconnect: '断开连接',
-  errorPermissionDenied: '浏览器拒绝了权限。文档仍处于打开状态，请允许访问或使用“另存为”。',
+  errorPermissionDenied: '写入文件的权限被拒绝。文档仍处于打开状态，请允许访问或使用“另存为”。',
   errorReadDenied: '未获准读取文件。请重新打开并允许访问。',
   errorStorageFull: '浏览器存储空间已满。请先下载文档，再清除存储或关闭此标签页。',
   errorStorageUnavailable: '此浏览器无法打开本地存储，因此标签页关闭后将无法恢复文档。',
@@ -447,6 +450,8 @@ export default {
   errorNotAPackage: '“{name}”不是GladOffice文档文件夹。',
   errorPermissionsNotKept: '无法保留此文件的权限。请换个文件名保存。',
   errorFileInUse: '其他程序正在使用此文件。请重试。',
+  errorFolderMissing:
+    '找不到文件所在的磁盘或文件夹。请接好后重试，或用“另存为”将打开的文档保存到其他位置。',
   starFile: '为“{name}”加星标',
   unstarFile: '移除“{name}”的星标',
   removeRecent: '从列表中移除“{name}”',
@@ -645,6 +650,11 @@ export default {
   errorOtherKind: '“{name}”中已有其他类型的GladOffice文档，请另选文件名。',
   errorUncheckedTarget:
     '无法读取“{name}”，因此无法确认它是否为较新版本的GladOffice项目。请换个文件名保存。',
+  errorChangedOnDisk: '在此处打开“{name}”之后，其他程序在磁盘上修改了它。',
+  changedOnDiskAsk: '要用你的版本替换它，还是用其他名称保存你的版本？',
+  changedOnDiskReplace: '替换',
+  changedOnDiskOpen:
+    '其他程序在磁盘上修改了“{name}”。此标签页保留着你未保存的更改，“保存”会在替换文件前先询问。',
   saveFormat_lottie: 'Lottie动画(.json)',
   saveFormat_dotlottie: 'dotLottie动画(.lottie)',
   saveFormat_svg_optimized: '优化版SVG(.svg)',

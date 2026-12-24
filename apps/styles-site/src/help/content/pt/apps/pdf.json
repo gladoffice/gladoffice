@@ -47,7 +47,7 @@
     {
       "glyph": "layout-grid",
       "title": "Organizar e decorar páginas",
-      "text": "Exclua, extraia, substitua, gire, corte ou inverta a ordem das páginas. Divida um PDF, ajuste todas as páginas a um tamanho de papel, imprima várias páginas por folha (N-up) ou divida cada página em uma grade. Adicione cabeçalhos e rodapés, números de página, numeração Bates, marca-d'água ou fundo. Depois, é possível selecioná-los e removê-los."
+      "text": "Exclua, extraia, substitua, gire, corte ou inverta a ordem das páginas. Divida um PDF, ajuste todas as páginas a um tamanho de papel, imprima várias páginas por folha (N-up) ou divida cada página em uma grade. Adicione cabeçalhos e rodapés, números de página, numeração Bates, marca-d'água ou fundo. Depois, é possível selecioná-los e removê-los. Com **Desfazer**, é possível reverter até 20 dessas etapas."
     },
     {
       "glyph": "scan-text",

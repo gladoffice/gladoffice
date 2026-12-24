@@ -20,7 +20,7 @@ import type { FieldDisplay, FormulaDisplay } from '@gladoffice/docx-engine'
  */
 
 import type { DomSpec } from './extensions/block-attrs'
-import { runSpanSpecs, textSpanSpec } from './protected-render/textbox'
+import { runSpanSpecs, textSpanSpec, textSpecs } from './protected-render/textbox'
 export {
   renderChartSpec,
   chartPlotWidth,
@@ -32,6 +32,7 @@ export {
   textboxIsFilled,
   textboxBoxStyle,
   runSpanSpecs,
+  textSpecs,
   renderTextboxSpec,
 } from './protected-render/textbox'
 export type { RunNeighbours } from './protected-render/textbox'
@@ -51,7 +52,8 @@ const TOC_LEADER_GLYPH: Record<NonNullable<FieldDisplay['leader']>, string> = {
 }
 
 /** Rendering of a field result; safe visible text becomes editable on double-click. */
-export function renderFieldSpec(field: FieldDisplay): DomSpec | null {
+export function renderFieldSpec(field: FieldDisplay, leftOut?: unknown): DomSpec | null {
+  const text = textSpecs(leftOut)
   if (field.kind === 'tocLine') {
     const attrs: Record<string, string> = {
       class: `doc-toc-line doc-toc-l${Math.min(field.level ?? 1, 4)}${field.deleted ? ' doc-del' : ''}`,
@@ -87,12 +89,12 @@ export function renderFieldSpec(field: FieldDisplay): DomSpec | null {
     const numAttrs: Record<string, string> = { class: 'doc-toc-num', contenteditable: 'false' }
     if (field.indentLeftTwips != null)
       (field.num ? numAttrs : titleAttrs).style = `padding-left:${field.indentLeftTwips / 20}pt`
-    const num: DomSpec[] = field.num ? [['span', numAttrs, field.num]] : []
+    const num: DomSpec[] = field.num ? [['span', numAttrs, ...text(field.num)]] : []
     return [
       'div',
       attrs,
       ...num,
-      ['span', titleAttrs, field.left || '\u00a0'],
+      ['span', titleAttrs, ...(field.left ? text(field.left) : ['\u00a0'])],
       // real leader glyphs (clipped to the free width), not a border decoration:
       // Word/LO leader dots are text, and exported-PDF text comparison sees them
       [
@@ -103,7 +105,7 @@ export function renderFieldSpec(field: FieldDisplay): DomSpec | null {
         },
         TOC_LEADER_GLYPH[field.leader ?? 'dot'].repeat(220),
       ],
-      ['span', { class: 'doc-toc-page', contenteditable: 'false' }, field.right ?? ''],
+      ['span', { class: 'doc-toc-page', contenteditable: 'false' }, ...text(field.right)],
     ]
   }
   if (field.kind === 'pageBreak') {
@@ -157,7 +159,7 @@ export function renderFieldSpec(field: FieldDisplay): DomSpec | null {
           return [['span', attrs, r.text] as DomSpec]
         }),
       ]
-    return ['div', attrs, field.left || ['br']]
+    return ['div', attrs, ...(field.left ? text(field.left) : [['br']])]
   }
   return null
 }

@@ -319,6 +319,29 @@ describe("a sound file's own tags", () => {
     })
   })
 
+  it('readSoundTags reads the year of an ID3v2.4 tag stored as TYER, and TDRC before it', () => {
+    const v24 = (list: [string, string][]) => {
+      const body = cat(
+        ...list.map(([id, text]) =>
+          cat(enc(id), syncsafe(text.length + 1), Uint8Array.of(0, 0), latin1Text(text)),
+        ),
+      )
+      return cat(enc('ID3'), Uint8Array.of(4, 0, 0), syncsafe(body.length), body, frames)
+    }
+    expect(readSoundTags(v24([['TYER', '1999']]))).toMatchObject({
+      meta: { date: '1999' },
+      lost: [],
+    })
+    expect(
+      readSoundTags(
+        v24([
+          ['TYER', '1999'],
+          ['TDRC', '1999-12'],
+        ]),
+      ),
+    ).toMatchObject({ meta: { date: '1999-12' }, lost: [] })
+  })
+
   it('readSoundTags reports tags it cannot read with certainty as unreadable, never as none', () => {
     // review r5 P1: an ID3 size byte with its high bit set is no synchsafe size
     const bad = id3v23([['TIT2', latin1Text('x')]])

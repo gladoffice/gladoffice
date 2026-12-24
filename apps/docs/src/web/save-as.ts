@@ -11,6 +11,12 @@ import type { StyleMap } from '../renderer/style-gallery'
 import type { DocsExportFormat } from '../renderer/file-export'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { latexParserReady } from '@gladoffice/docs-core/editor/equation'
+import {
+  noteMarker,
+  noteNumbering,
+  notesMarkdown,
+  type DocumentNotes,
+} from '@gladoffice/docs-core/export-content'
 import { documentPlainText } from '@gladoffice/docs-core/plain-text'
 import {
   DocsFormatError,
@@ -138,6 +144,8 @@ interface DocsEncodeInput {
   docx(): Promise<Uint8Array>
   /** the live editor document */
   document(): JSONContent
+  /** the document's notes, read with it */
+  notes?(): DocumentNotes
   /** the document's styles (Word's built-ins under localized ids map like Word's own) */
   styles?(): StyleMap | undefined
   /** the page title of an HTML file */
@@ -174,15 +182,26 @@ export async function encodeDocsAs(
     }
   }
   const document = input.document!()
-  if (target === 'txt') return plainText(document)
-  const markdown = await lossyMarkdown(document, input.styles?.())
-  if (target === 'md') return markdown
-  const { markdownToHtml } = await import('@gladoffice/markdown-docx')
-  const html = await markdownToHtml(new TextDecoder().decode(markdown.bytes), input.title)
-  return { bytes: new TextEncoder().encode(html), diagnostics: markdown.diagnostics }
+  if (target === 'txt') return plainText(document, input.notes?.())
+  const numbering = noteNumbering(input.notes?.())
+  const { markdown, diagnostics } = await lossyMarkdown(document, {
+    styles: input.styles?.(),
+    // a Web Page has no notes: a placeholder would join an address before it
+    noteRef: target === 'md' ? (kind, id) => noteMarker(numbering.label(kind, id)) : undefined,
+  })
+  let text: string
+  if (target === 'md') text = notesMarkdown(markdown, numbering.list())
+  else {
+    const { markdownToHtml } = await import('@gladoffice/markdown-docx')
+    text = await markdownToHtml(markdown, input.title)
+  }
+  return { bytes: new TextEncoder().encode(text), diagnostics }
 }
 
-async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<DocsEncoded> {
+async function lossyMarkdown(
+  document: JSONContent,
+  options: { styles?: StyleMap; noteRef?: (kind: unknown, id: unknown) => string },
+) {
   // the Markdown writer loads on the first such save (docs-text chunk)
   const { exportMarkdownFile } = await import('../renderer/markdown-files')
   const exported = await exportMarkdownFile(
@@ -195,7 +214,7 @@ async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<
       newline: '\n',
       warnings: [],
     },
-    { lossy: true, styles },
+    { lossy: true, ...options },
   )
   if (!exported.ok) {
     const details = exported.diagnostics.map((item) => item.code).join(', ')
@@ -203,12 +222,12 @@ async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<
       details,
     })
   }
-  return { bytes: exported.bytes, diagnostics: exported.diagnostics }
+  return exported
 }
 
-async function plainText(document: JSONContent): Promise<DocsEncoded> {
+async function plainText(document: JSONContent, notes?: DocumentNotes): Promise<DocsEncoded> {
   await latexParserReady
-  const { text, formatted } = documentPlainText(document)
+  const { text, formatted } = documentPlainText(document, notes)
   return {
     bytes: new TextEncoder().encode(text),
     diagnostics: formatted

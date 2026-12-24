@@ -28,10 +28,35 @@ export function stubCanvasLayout(): void {
   })
   for (const name of ['setPointerCapture', 'releasePointerCapture'] as const)
     Object.defineProperty(Element.prototype, name, { configurable: true, value: () => undefined })
+  Object.assign(systemClipboard, { data: {}, files: [] })
+  document.execCommand = (type) => clipboardEvent(type).defaultPrevented
   Object.defineProperty(Element.prototype, 'hasPointerCapture', {
     configurable: true,
     value: () => false,
   })
+}
+
+/** The system clipboard, as the browser's own copy, cut and paste events see it. */
+export const systemClipboard = { data: {} as Record<string, string>, files: [] as File[] }
+
+/** The browser's event for a clipboard key or `execCommand`; a taken copy replaces what is there. */
+export function clipboardEvent(type: string, target: EventTarget = document.body): Event {
+  const held = type === 'paste' ? systemClipboard : { data: {}, files: [] }
+  const data: Record<string, string> = { ...held.data }
+  const event = new Event(type, { bubbles: true, cancelable: true })
+  Object.assign(event, {
+    clipboardData: {
+      files: held.files,
+      types: [...Object.keys(data), ...(held.files.length ? ['Files'] : [])],
+      getData: (format: string) => data[format] ?? '',
+      setData: (format: string, value: string) => (data[format] = value),
+    },
+  })
+  target.dispatchEvent(event)
+  if (type !== 'paste' && event.defaultPrevented)
+    Object.assign(systemClipboard, { data, files: [] })
+  flushSync()
+  return event
 }
 
 /** Two visible rectangles `a` (10, 10) and `b` (100, 100), each 40 × 20, by default. */
@@ -50,6 +75,9 @@ export function mountApp(
     const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })
     target.dispatchEvent(event)
     flushSync()
+    // a clipboard key no handler took: the browser goes on to its own event
+    const type = { c: 'copy', x: 'cut', v: 'paste' }[init.key ?? '']
+    if (type && init.ctrlKey && !event.defaultPrevented) clipboardEvent(type, target)
     return event
   }
   const pointer = { pointerId: 1, button: 0 }

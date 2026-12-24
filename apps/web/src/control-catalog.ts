@@ -373,7 +373,11 @@ export const TOOLS: ToolSpec[] = [
           width: { type: 'integer', description: 'GIF: the width in px, 360, 480 or 720.' },
           toc: { type: 'boolean', description: 'EPUB: a table of contents from the headings.' },
           bookmarks: { type: 'boolean', description: 'PDF: bookmarks from the headings.' },
-          pages: { type: 'string', description: 'Design, deck: only these pages, such as 1-3, 5.' },
+          pages: {
+            type: 'string',
+            description:
+              'Design, deck: only these pages, such as 1-3, 5; a hidden slide only by its own number.',
+          },
           transparent: { type: 'boolean', description: 'Design, deck PNG: no page background.' },
           perPage: { type: 'number', description: 'Design video, GIF: seconds a page, 1-60.' },
           text: {

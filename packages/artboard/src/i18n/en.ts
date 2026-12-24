@@ -1305,6 +1305,7 @@ export const en = {
   Letter: 'Letter',
   'Black and white': 'Black and white',
   'Print hidden slides': 'Print hidden slides',
+  'Include hidden slides': 'Include hidden slides',
   'Frame slides': 'Frame slides',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'To save a PDF with real text, choose “Save as PDF” as the printer.',

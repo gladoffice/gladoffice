@@ -12,7 +12,12 @@ vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
   platform: {
     settings: { get: async (_key: string, fallback: unknown) => fallback, set: async () => {} },
-    autosave: { put: async () => {}, remove: async () => {}, get: vi.fn(), list: async () => [] },
+    autosave: {
+      put: async () => {},
+      remove: async () => {},
+      get: vi.fn(async (): Promise<unknown> => undefined),
+      list: async () => [],
+    },
     files: {
       // each write waits until the test ends it, as a stalled disk would
       save: (file: OfficeFile) =>

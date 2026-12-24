@@ -196,6 +196,7 @@ export default {
   saveFormatTitle: '名前を付けて保存',
   saveFormatLabel: 'ファイルの種類',
   saveFormatNoticeMacros: 'この形式ではマクロは保存されません。',
+  saveFormatNoticeSigned: 'このファイルを編集すると、電子署名が無効になります。',
   saveFormatNoticeLossy:
     'この形式ではテキストと基本構造のみが保持されます。その他の書式、レイアウト、一部のオブジェクトは失われます。',
   saveFormatNoticeConverter:
@@ -309,7 +310,6 @@ export default {
   removeRecoveryFailed: '復元用コピーを削除できませんでした: {error}',
   unsupportedType:
     '「{name}」は対応していないファイル形式です。DOCX、XLSX、PPTX、PDF、Markdown、HTMLを開いてください。',
-  newerRecovery: '「{name}」の新しいローカル復元用コピーがあります。復元しますか？',
   openNamedFailed: '「{name}」を開けませんでした: {error}',
   compositionOpened: '「{name}」を新しいビデオとして開きました。',
   compositionLeftOut: '「{name}」を新しいビデオとして開きました。省略：{items}',
@@ -350,6 +350,8 @@ export default {
   reload: '再読み込み',
   reloadConfirm:
     '未保存の変更があるファイルがあります。再読み込みする前に保存してください。それでも再読み込みしますか？',
+  reloadLosesWork:
+    '次のファイルは、最新の変更の復元用コピーを作成できませんでした：{names}。再読み込みすると、その変更は失われます。それでも再読み込みしますか？',
   offlineCacheFull:
     'オフラインキャッシュが利用できないか、容量がいっぱいです。オンラインでは引き続き作業できます。大切なファイルはデバイスに保存してください。',
   offlineCacheFailed: 'オフラインキャッシュを利用できません: {error}',
@@ -432,6 +434,7 @@ export default {
   importAnimations: 'アニメーション',
   importSlides: '画面切り替えとスライドの設定',
   importObjects: 'グラフ（現在は画像）とサポートされていないオブジェクト',
+  importComments: 'スレッド形式のコメント（ファイルには残りますが、表示されません）',
   agentDock: 'AIアシスタント',
   agentDockOpen: 'AIアシスタントを開く',
   agentDockClose: 'AIアシスタントを閉じる',
@@ -458,7 +461,7 @@ export default {
   bridgeConnected: '外部AIに接続中: {name}',
   bridgeDisconnect: '切断',
   errorPermissionDenied:
-    'ブラウザーがアクセス許可を拒否しました。ドキュメントは開いたままです。アクセスを許可するか、名前を付けて保存を使用してください。',
+    'ファイルへの書き込みが許可されませんでした。ドキュメントは開いたままです。アクセスを許可するか、名前を付けて保存を使用してください。',
   errorReadDenied:
     'ファイルの読み取りが許可されませんでした。もう一度開いて、アクセスを許可してください。',
   errorStorageFull:
@@ -473,6 +476,8 @@ export default {
   errorNotAPackage: '「{name}」はGladOffice文書フォルダーではありません。',
   errorPermissionsNotKept: 'このファイルのアクセス権を維持できません。別の名前で保存してください。',
   errorFileInUse: '別のプログラムがこのファイルを使用しています。もう一度お試しください。',
+  errorFolderMissing:
+    'ファイルのあるドライブまたはフォルダーが見つかりません。接続してもう一度試すか、開いているドキュメントを「名前を付けて保存」で別の場所に保存してください。',
   starFile: '「{name}」にスターを付ける',
   unstarFile: '「{name}」のスターを外す',
   removeRecent: '「{name}」をリストから削除',
@@ -693,6 +698,12 @@ export default {
     '「{name}」には別の種類のGladOffice文書が入っています。別の名前を選んでください。',
   errorUncheckedTarget:
     '「{name}」を読み取れず、新しいバージョンのGladOfficeで作成されたプロジェクトかどうか確認できません。別の名前で保存してください。',
+  errorChangedOnDisk:
+    '「{name}」は、ここで開いた後に別のプログラムによってディスク上で変更されました。',
+  changedOnDiskAsk: '自分の版で置き換えますか、それとも自分の版を別の名前で保存しますか？',
+  changedOnDiskReplace: '置換',
+  changedOnDiskOpen:
+    '「{name}」は別のプログラムによってディスク上で変更されました。このタブには未保存の変更が残っていて、「保存」を選ぶと、ファイルを置き換える前に確認します。',
   saveFormat_lottie: 'Lottieアニメーション(.json)',
   saveFormat_dotlottie: 'dotLottieアニメーション(.lottie)',
   saveFormat_svg_optimized: '最適化SVG(.svg)',

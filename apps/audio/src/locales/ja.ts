@@ -83,6 +83,8 @@ export default {
   aiEditRejected: '音声の編集が拒否されました',
   saving: '保存しています…',
   applyingEffect: '{effect}を適用しています…',
+  effectOutdated:
+    '処理中にトラックが変更されたため、{effect}は適用されませんでした。もう一度適用してください。',
   decoding: 'デコードしています…',
   openCancelled: '{name}を開く操作はキャンセルされました。',
   transport: '再生',

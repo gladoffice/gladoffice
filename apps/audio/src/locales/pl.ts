@@ -83,6 +83,8 @@ export default {
   aiEditRejected: 'Odrzucono edycję dźwięku',
   saving: 'Zapisywanie…',
   applyingEffect: 'Stosowanie efektu {effect}…',
+  effectOutdated:
+    'W międzyczasie ścieżka się zmieniła, więc efekt {effect} nie został zastosowany. Zastosuj go ponownie.',
   decoding: 'Dekodowanie…',
   openCancelled: 'Otwieranie pliku {name} zostało anulowane.',
   transport: 'Odtwarzanie',

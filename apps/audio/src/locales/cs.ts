@@ -83,6 +83,7 @@ export default {
   aiEditRejected: 'Úprava zvuku byla zamítnuta',
   saving: 'Ukládání…',
   applyingEffect: 'Používání efektu {effect}…',
+  effectOutdated: 'Stopa se mezitím změnila, takže efekt {effect} nebyl použit. Použijte ho znovu.',
   decoding: 'Dekódování…',
   openCancelled: 'Otevření souboru {name} bylo zrušeno.',
   transport: 'Přehrávání',

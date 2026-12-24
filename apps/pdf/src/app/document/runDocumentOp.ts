@@ -8,6 +8,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main';
 import { sameBytes } from '@gladoffice/platform/same-bytes';
 import { t } from '@/app/i18n.svelte';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { drawUndrawnText } from '@/engine/pdfium/undrawn-text';
 import { DocumentOpRefused, type DocumentOpGuard } from './op-refused';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore, type Snapshot } from '@/app/stores/historyStore';
@@ -198,6 +199,7 @@ export function runDocumentOp(
       try {
         assertCurrent();
         await op(doc);
+        await drawUndrawnText(doc);
         assertCurrent();
         const after = opts.save ? opts.save(doc) : saveDocument(doc);
         return !opts.keep || opts.keep(before, after) ? after : before;

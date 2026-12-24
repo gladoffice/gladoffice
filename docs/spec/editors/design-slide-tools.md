@@ -217,7 +217,8 @@ keeps the dialog open`.
   section with a zoom to every section.
 - **Playing:** clicking a zoom in the show zooms into its target. A slide zoom then
   goes on from that slide; with Return to Zoom (and always for a section) the show comes
-  back to the zoom's slide after the target slide or the section's last slide.
+  back to the zoom's slide after the target slide or the section's last shown slide, in Present and in
+  presenter view (presentation.md, Links). The HTML export plays a zoom as a plain link.
 - A zoom whose picture cannot be drawn says so and keeps the dialog with its choice: `a zoom
 that cannot be drawn keeps the dialog and its choice, and says so` and `a zoom drawn after the dialog closed
 leaves the one opened since, with its choice` (`ZoomDialog.test.ts`).
@@ -376,8 +377,10 @@ its order` (E2E).
   while paused); H goes to the next slide when it is a hidden one (otherwise nothing);
   Alt+F5 in a deck opens the presenter view, from the editor at the current slide and from
   the show at the slide on show. Letter keys with Ctrl, ⌘ or Alt held do nothing here.
+  The letters, F too (also in the HTML export), follow the keyboard layout (quality.md,
+  Shortcut letters).
   Acceptance (`show/tools.test.ts`): `N, P, S, + and H are show keys only without a
-modifier`; (`PresentMode.controls.test.ts`): `a click anywhere moves on`, `S pauses an
+modifier`, `the show’s letters follow the keyboard layout`; (`PresentMode.controls.test.ts`): `a click anywhere moves on`, `S pauses an
 automatic show and resumes it`, `H shows the hidden slide after this one`, `Alt+F5 in the
 show opens the presenter view at the slide on show`; (`shortcuts.test.ts`): `Alt+F5 opens
 the presenter view in a deck and leaves a design alone`; (`PresenterView.test.ts`): `the

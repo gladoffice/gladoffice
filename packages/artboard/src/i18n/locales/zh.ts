@@ -292,6 +292,8 @@ export default {
   'Editable slides (.pptx)': '可编辑的演示文稿(.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint会将{count}个动画效果替换为其他效果或将其跳过',
+  'Changed charts saved without their Excel data: {count}':
+    '已修改且保存时未带Excel数据的图表：{count}',
   'Pictures without alt text: {list}': '缺少替代文字的图片：{list}',
   'Picture|missing alt text': '图片',
   '{count} more|missing alt text': '另有{count}张',
@@ -826,6 +828,7 @@ export default {
   Letter: '信纸',
   'Black and white': '黑白',
   'Print hidden slides': '打印隐藏的幻灯片',
+  'Include hidden slides': '包含隐藏的幻灯片',
   'Frame slides': '幻灯片加框',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     '要保存带真实文本的PDF，请选择“另存为PDF”作为打印机。',

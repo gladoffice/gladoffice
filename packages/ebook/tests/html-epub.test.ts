@@ -60,6 +60,18 @@ describe('html-epub', () => {
     expect(xhtml).not.toContain('data:')
   })
 
+  it('a link reaches its target in another chapter, and one without a target is plain text', async () => {
+    const book = await htmlToBook(
+      '<h1>One</h1><p id="ref-1">Text <a href="#note-1">1</a> <a href="#gone">dead</a></p>' +
+        '<h1>Two</h1><ol><li id="note-1"><a href="#ref-1">1</a>. Note <a href="#note-1">self</a></li></ol>',
+      { title: 'T', language: 'en' },
+    )
+    expect(book.chapters[0]!.xhtml).toContain('<a href="chapter-2.xhtml#note-1">1</a>')
+    expect(book.chapters[0]!.xhtml).toContain('<a>dead</a>')
+    expect(book.chapters[1]!.xhtml).toContain('<a href="chapter-1.xhtml#ref-1">1</a>')
+    expect(book.chapters[1]!.xhtml).toContain('<a href="#note-1">self</a>')
+  })
+
   it('writes an EPUB', async () => {
     const files = unzipSync(await htmlToEpub('<h1>A</h1><p>b</p>', { title: 'T', language: 'en' }))
     expect(strFromU8(files.mimetype!)).toBe('application/epub+zip')

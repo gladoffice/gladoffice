@@ -244,6 +244,9 @@ export default {
   'dialogs.extract.separate': '每页保存为单独的文件（ZIP）',
   'dialogs.extract.remove': '提取后从本文档中删除这些页面',
   'dialogs.extract.submit': '提取…',
+  'dialogs.extract.notCopied': '未从原文档复制：{parts}',
+  'dialogs.extract.pageLabels': '页码标签',
+  'dialogs.extract.tags': '结构标签',
   'dialogs.replace.title': '替换页面',
   'dialogs.replace.file': '替换文件',
   'dialogs.replace.submit': '替换',
@@ -368,6 +371,7 @@ export default {
     '删除这些页面上的所有文本和矢量对象，使内容无法恢复，代价是失去可搜索的文本。',
   'dialogs.applyRedactions.submit': '应用',
   'dialogs.applyRedactions.done': '已应用{count}处涂黑。',
+  'dialogs.applyRedactions.elsewhere': '涂黑的文字仍存在于：{places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed': '此PDF已添加数字签名。删除元数据会重写整个文件，导致签名失效。',
   'dialogs.createId.title': '新建数字身份',

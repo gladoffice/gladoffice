@@ -68,5 +68,5 @@ test('a file opens in a browser that refuses its storage, and the notice says wh
   await expect(page.locator('.editor-panel:not([hidden])')).toContainText('Dear reader', {
     timeout: 60_000,
   })
-  await expect(page.getByText('The browser denied permission').first()).toBeVisible()
+  await expect(page.getByText('Permission to write the file was denied').first()).toBeVisible()
 })

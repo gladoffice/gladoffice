@@ -52,12 +52,14 @@ export function pageBreakPreview(deps: PageBreakPreviewDeps) {
     pageBreakIdRef.current += 1
     const fileSheet = state.file.sheets.find((sheet) => sheet.id === sheetId)
     const ops = state.editJournal.structuralOps.get(sheetId) ?? []
+    const pageSetup = state.editJournal.pageSetup.get(sheetId) ?? {}
+    const filePaper = state.sheetFilePageSetups.get(sheetId)?.paperSize
     pageBreakLayersRef.current.set(
       sheetId,
       installPageBreakPreview(
         runtime,
         worksheet,
-        state.editJournal.pageSetup.get(sheetId) ?? {},
+        filePaper === undefined ? pageSetup : { paperSize: filePaper, ...pageSetup },
         breaks,
         {
           rows: (fileSheet?.rowCount ?? 0) + netAxisDelta(ops, 'row'),

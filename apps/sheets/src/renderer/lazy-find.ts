@@ -920,7 +920,7 @@ export function coerceReplaceValue(
 }
 
 /** The cell Replace leaves: a number stays one, a text is read as if typed, by the Region. */
-export function replacedCell(
+function replacedCell(
   raw: string | number | boolean | null | undefined,
   replaced: string,
   pattern: string | undefined,

@@ -294,6 +294,8 @@ export default {
   'Editable slides (.pptx)': 'Редактируемые слайды (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'Эффекты анимации, которые PowerPoint заменит другими или пропустит: {count}',
+  'Changed charts saved without their Excel data: {count}':
+    'Изменённые диаграммы, сохранённые без данных Excel: {count}',
   'Pictures without alt text: {list}': 'Изображения без замещающего текста: {list}',
   'Picture|missing alt text': 'Изображение',
   '{count} more|missing alt text': 'и ещё {count}',
@@ -837,6 +839,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Чёрно-белый',
   'Print hidden slides': 'Печатать скрытые слайды',
+  'Include hidden slides': 'Включить скрытые слайды',
   'Frame slides': 'Рамка вокруг слайдов',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Чтобы сохранить PDF с настоящим текстом, выберите «Сохранить как PDF» в качестве принтера.',

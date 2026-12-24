@@ -287,7 +287,9 @@ export async function mountEditor(
         )
         passwordPrompt = prompt
         cleanups.push(() => prompt.close())
-        encryption = await prompt.result
+        const opened = await prompt.result
+        if (opened?.signed) context.onSigned?.()
+        encryption = opened
       } finally {
         passwordPrompt = undefined
       }

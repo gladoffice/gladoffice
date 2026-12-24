@@ -30,6 +30,7 @@ import { extractAssets, pageSlugs, uniqueSlug } from './assets'
 import { buildReadme } from './readme'
 import { formMarkup, renderPageMarkup } from './render'
 import { resolveKind } from './kind'
+import { shownPages } from '../print'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
@@ -238,9 +239,7 @@ function* htmlFilesSteps(
   const pageFiles = htmlPageFiles(doc, kind)
   if (kind === 'deck') {
     // hidden slides stay out of the talk (a link to one goes nowhere)
-    const shown = doc.pages.some((p) => !p.hidden)
-      ? doc.pages.flatMap((p, i) => (p.hidden ? [] : [i]))
-      : doc.pages.map((_, i) => i)
+    const shown = shownPages(doc)
     const index = new Map(shown.map((i, n) => [doc.pages[i].id, `#${n + 1}`]))
     // the sounds the shown slides play, each written once (docs/spec/sound-effects.md)
     const sounds: Record<string, string> = {}

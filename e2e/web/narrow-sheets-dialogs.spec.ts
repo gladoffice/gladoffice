@@ -452,29 +452,14 @@ test('Sheets phone full workbook prompt can be cancelled before loading and filt
   await inspectPhoneDialog(dialog)
   await dismissPhoneDialog(dialog)
   await ribbon(frame, 'Data', 'Sort & Filter', /^Filter/)
-  // the recalculation that follows the load replaces its message at once (24 ms in
-  // WebKit), so every message is recorded
-  const status = frame.locator('.status-msg')
-  await status.evaluate((element) => {
-    const seen: string[] = []
-    ;(window as unknown as { statusSeen: string[] }).statusSeen = seen
-    new MutationObserver(() => seen.push(element.textContent ?? '')).observe(element, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-    })
-  })
+  // the last row is far below the part an opening loads
+  const lastCell = () =>
+    workbook(frame, "return api.getActiveWorkbook().getActiveSheet().getRange('A60001').getValue()")
+  expect(await lastCell()).not.toBe(0)
   await clickReachable(dialog.getByRole('button', { name: 'Load all', exact: true }))
   await expect(dialog).toBeHidden()
-  await expect
-    .poll(
-      () =>
-        status.evaluate(() =>
-          (window as unknown as { statusSeen: string[] }).statusSeen.join('\n'),
-        ),
-      { timeout: 60000 },
-    )
-    .toMatch(/fully loaded/i)
+  // the load's own message can go undrawn: the recalculation that follows replaces it at once
+  await expect.poll(lastCell, { timeout: 60000 }).toBe(0)
   await ribbon(frame, 'Data', 'Sort & Filter', /^Filter/)
   await expect(dialog).toBeHidden()
   // the loaded workbook now has an auto-filter over the selection

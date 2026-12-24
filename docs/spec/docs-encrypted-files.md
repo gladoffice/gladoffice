@@ -52,7 +52,9 @@ The saved file keeps its password, as in Word:
   password hash runs on save; the package gets a fresh `keyData` salt and a new
   `dataIntegrity` HMAC. Every other stream and storage of the source compound file
   (`\x06DataSpaces`, summary information) is copied unchanged; the `cfb` writer
-  adds its own 4-byte `\x01Sh33tJ5` marker stream, which readers ignore.
+  adds its own 4-byte `\x01Sh33tJ5` marker stream, which readers ignore. `cfb` lays the
+  file out and writes the other streams; the package is copied into its place, as `cfb`
+  writes byte by byte and held the page for seconds at 40 MB.
 - A standard-encrypted source is saved with agile encryption (what Word 2013 and
   later do): opening it also derives a new agile key encryptor (AES-256, SHA-512,
   100 000 rounds) from the password, which the editor keeps instead of the password.
@@ -81,13 +83,21 @@ Only a file named as an Office package is taken for a protected one: a `.msg` wi
 attachment or an `.xls` that embeds one holds the same stream name and opens as ever. A
 workbook under Excel's own password (`VelvetSweatshop`: Excel opens it without asking) opens
 without asking here too, is saved under it again, and no notice speaks
-of a password that nobody set. A file that no password opens (rights management, an unknown
+of a password that nobody set. `docx-crypto` alone knows that password (`unaskedPassword`,
+`openUnasked`). A file that no password opens (rights management, an unknown
 encryption) is refused before any prompt, in Docs too, and the prompt forgets the password as
-it closes. A protected `.xltx`, `.xltm`, `.potx`, `.potm` or `.ppsm`, which would open as a new
-document, and Inspect document on a protected file say that the file is protected with a password.
+it closes. Inspect document on a protected file says that the file is protected with a password.
+
+A protected `.xltx`, `.xltm`, `.potx`, `.potm` or `.ppsm` asks for its password and opens as a new
+document, as an unprotected one does (a `.dotx` opens in Docs as the template it is, with or
+without a password). The shell names the new document without seeing its content, so a `.potm`
+or `.ppsm` without macros becomes a `.pptm`, not a `.pptx`; the editor frame makes the package
+inside a document by its content type (`asDocument`, `apps/web/src/templates.ts`). Its saves keep
+the password, the first one also when nothing was edited.
 
 Nobody sees a hidden editor (Batch convert, Office files to PDF), so there every encrypted
-file, a Word one too, fails at once and says that it is protected with a password.
+file, a Word one too, fails at once and says that it is protected with a password; a workbook
+under Excel's own password is converted as any other.
 
 ## Old formats
 
@@ -103,21 +113,24 @@ asking, and LibreOffice opens those. The words of this section and the last are
 ## CLI and MCP
 
 The code is store-free in `@gladoffice/docs-core/docx-crypto`; the Docs app and the CLI
-both call it. `docs read`, `docs apply`, `docs check`, `info`, `convert`, `export` and
-`render` take `--password <pw>` for an encrypted .docx (the MCP tools `docs_read`,
-`docs_apply`, `docs_check`, `info`, `convert` and `render` take `password`), as they do for a
-PDF:
+both call it. `docs read|apply|check`, `sheet read|apply|check`,
+`slides read|apply|audit|replace`, `info`, `convert`, `export` and `render` take
+`--password <pw>` for an encrypted Word, Excel or PowerPoint file (the MCP tools of the same
+names, but `export`, take `password`), as they do for a PDF:
 
-- Without `--password` an encrypted .docx is refused (`missing_argument`, "pass
+- Without `--password` an encrypted file is refused (`missing_argument`, "pass
   --password <pw>"); a wrong password is `invalid_argument`; another scheme is
-  `unsupported`, a damaged package `invalid_file`. An .xlsx or .pptx with a password is still refused: save it without
-  one in Office first.
-- `docs apply` keeps the encryption: the edited package is encrypted under the same
-  password, as the app's save is. `--out` to a `.gladdoc` writes it unencrypted.
-- `convert` and `render` read the decrypted package in memory; nothing decrypted is
-  written to disk except the output asked for, which has no password. The decrypted bytes
+  `unsupported`, a damaged package or a file of another kind than its name says
+  `invalid_file`. Excel's own password is asked for too (`--password VelvetSweatshop`).
+  `merge`, `inspect` and `clean` take no password.
+- An edit keeps the encryption, with `--out` too: the edited package is encrypted under the
+  same password, as the app's save is. `--out` to a `.gladdoc` or `.gladsheet` writes it
+  unencrypted.
+- The decrypted package stays in memory, the copies a conversion or a workbook edit makes on
+  the way included; nothing decrypted is written to disk except the output asked for, and a
+  converted file has no password. The decrypted bytes
   belong to that one request: a concurrent MCP call on the same path reads the file as it is.
-- Telling an encrypted .docx from an ordinary one reads the file's first 8 bytes; only an
+- Telling an encrypted Office file from an ordinary one reads the file's first 8 bytes; only an
   OLE compound file is read further.
 
 Acceptance criteria:
@@ -128,6 +141,11 @@ Acceptance criteria:
 - `a decrypted input is held for its own request only, never for a concurrent one`
 - `export --to md takes --password for an encrypted docx`
 - `MCP docs_check takes password for an encrypted docx`
+- `sheet read, check and apply open an encrypted xlsx with --password and keep it encrypted`
+- `slides read, audit and apply open an encrypted pptx with --password and keep it encrypted`
+- `info and convert read an encrypted xlsx, xlsm and pptx with --password`
+- `render and convert --to pdf draw an encrypted xlsx and pptx, with no decrypted copy on disk`
+- `an encrypted xlsx or pptx without --password, with a wrong one or named as the other is refused`
 - `telling an encrypted docx from a ZIP reads only the first 8 bytes of a ZIP`
 - `decrypts an agile-encrypted docx made by msoffcrypto-tool`
 - `hashes the password a step at a time: other tasks run meanwhile`
@@ -137,6 +155,7 @@ Acceptance criteria:
 - `re-encrypts with the source key encryptor and a fresh package salt`
 - `a standard-encrypted source re-encrypts as agile`
 - `the HMAC of a re-encrypted package verifies`
+- `writes the compound file as cfb does, whatever the size and place of the package`
 - `keeps the other compound-file streams when re-encrypting`
 - `Docs browser entry opens an encrypted docx after asking for its password`
 - `Docs browser entry saves an edited encrypted docx with the same password`
@@ -152,7 +171,16 @@ Acceptance criteria:
   (`apps/docs/tests/protected-file.test.ts`)
 - `a file with a password fails with that reason instead of an unseen prompt`
   (`apps/web/tests/hidden-editor.test.ts`)
-- `a template with a password says so` (`apps/web/tests/templates.test.ts`),
+- `a workbook under Excel's own password opens unseen, as the package inside`
+  (`apps/web/tests/hidden-editor.test.ts`),
+  `a template under Excel's own password opens as any other` (`apps/web/tests/templates.test.ts`)
+- `a template with a password becomes a new document still under it`,
+  `a template's package is made a document's by its content type, any other left alone`
+  (`apps/web/tests/templates.test.ts`),
+  `a protected template opens as a document, and its first save is one under the password`
+  (`apps/docs/tests/protected-file.test.ts`),
+  `a protected xltx asks for its password and opens as a new workbook`
+  (`e2e/web/protected-office-files.spec.ts`),
   `a document with a password says that it cannot be inspected`
   (`apps/web/tests/components/hidden-data-dialog.test.ts`),
   `an export tells what its format could not keep, once it is written`

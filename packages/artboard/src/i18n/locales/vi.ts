@@ -293,6 +293,8 @@ export default {
   'Editable slides (.pptx)': 'Trang chiếu có thể chỉnh sửa (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint thay {count} hiệu ứng chuyển động bằng hiệu ứng khác hoặc bỏ qua các hiệu ứng đó',
+  'Changed charts saved without their Excel data: {count}':
+    'Biểu đồ đã sửa được lưu mà không kèm dữ liệu Excel: {count}',
   'Pictures without alt text: {list}': 'Hình ảnh không có văn bản thay thế: {list}',
   'Picture|missing alt text': 'Hình ảnh',
   '{count} more|missing alt text': 'và {count} hình ảnh khác',
@@ -832,6 +834,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Đen trắng',
   'Print hidden slides': 'In trang chiếu bị ẩn',
+  'Include hidden slides': 'Bao gồm trang chiếu bị ẩn',
   'Frame slides': 'Thêm khung cho trang chiếu',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Để lưu PDF có văn bản thật, hãy chọn “Lưu dưới dạng PDF” làm máy in.',

@@ -9,7 +9,8 @@
 //   node scripts/launch-check.mjs <unpacked app folder | installed app>
 //
 // package.mjs checks electron-builder's unpacked folder; the release workflow checks the
-// installed .deb (/usr/bin/gladoffice), whose sandbox helper the package has set up; the
+// installed .deb (/usr/bin/gladoffice), whose sandbox helper the package has set up, and the
+// AppImage, whose AppRun turns the sandbox off itself where user namespaces are restricted; the
 // Desktop suite the macOS app's executable, in the runner's own session.
 import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'

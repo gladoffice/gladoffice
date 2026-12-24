@@ -195,6 +195,7 @@ export default {
   saveFormatTitle: 'บันทึกเป็น',
   saveFormatLabel: 'บันทึกเป็นชนิด',
   saveFormatNoticeMacros: 'รูปแบบนี้ไม่บันทึกแมโคร',
+  saveFormatNoticeSigned: 'การแก้ไขไฟล์นี้จะทำให้ลายเซ็นดิจิทัลของไฟล์ใช้ไม่ได้',
   saveFormatNoticeLossy:
     'รูปแบบนี้เก็บเฉพาะข้อความและโครงสร้างพื้นฐาน การจัดรูปแบบอื่น เค้าโครง และวัตถุบางอย่างจะสูญหาย',
   saveFormatNoticeConverter:
@@ -304,7 +305,6 @@ export default {
   removeRecoveryFailed: 'ลบสำเนากู้คืนไม่ได้: {error}',
   unsupportedType:
     '“{name}” ไม่ใช่ประเภทไฟล์ที่รองรับ โปรดเปิดไฟล์ DOCX, XLSX, PPTX, PDF, Markdown หรือ HTML',
-  newerRecovery: 'มีสำเนากู้คืนในเครื่องของ “{name}” ที่ใหม่กว่า ต้องการกู้คืนหรือไม่?',
   openNamedFailed: 'เปิด “{name}” ไม่ได้: {error}',
   compositionOpened: 'เปิด “{name}” เป็นวิดีโอใหม่แล้ว',
   compositionLeftOut: 'เปิด “{name}” เป็นวิดีโอใหม่แล้ว ข้ามไป: {items}',
@@ -341,6 +341,8 @@ export default {
   reload: 'โหลดใหม่',
   reloadConfirm:
     'บางไฟล์มีการเปลี่ยนแปลงที่ยังไม่บันทึก โปรดบันทึกงานก่อนโหลดใหม่ ต้องการโหลดใหม่อยู่ดีหรือไม่?',
+  reloadLosesWork:
+    'สร้างสำเนากู้คืนของการเปลี่ยนแปลงล่าสุดในไฟล์เหล่านี้ไม่ได้: {names} หากโหลดใหม่ การเปลี่ยนแปลงจะหายไป ต้องการโหลดใหม่อยู่ดีหรือไม่?',
   offlineCacheFull:
     'แคชออฟไลน์ใช้ไม่ได้หรือเต็มแล้ว คุณยังทำงานออนไลน์ต่อได้ โปรดบันทึกไฟล์สำคัญลงในอุปกรณ์ของคุณ',
   offlineCacheFailed: 'แคชออฟไลน์ใช้ไม่ได้: {error}',
@@ -423,6 +425,7 @@ export default {
   importAnimations: 'ภาพเคลื่อนไหว',
   importSlides: 'การเปลี่ยนสไลด์และการตั้งค่าสไลด์',
   importObjects: 'แผนภูมิ (ตอนนี้เป็นรูปภาพ) และวัตถุที่ไม่รองรับ',
+  importComments: 'ข้อคิดเห็นแบบเธรด (เก็บไว้ในไฟล์ แต่ไม่แสดง)',
   agentDock: 'ผู้ช่วย AI',
   agentDockOpen: 'เปิดผู้ช่วย AI',
   agentDockClose: 'ปิดผู้ช่วย AI',
@@ -449,7 +452,7 @@ export default {
   bridgeConnected: 'AI ภายนอกเชื่อมต่อแล้ว: {name}',
   bridgeDisconnect: 'ตัดการเชื่อมต่อ',
   errorPermissionDenied:
-    'เบราว์เซอร์ปฏิเสธการอนุญาต เอกสารของคุณยังเปิดอยู่ โปรดอนุญาตการเข้าถึงหรือใช้ บันทึกเป็น',
+    'ไม่ได้รับอนุญาตให้เขียนไฟล์ เอกสารของคุณยังเปิดอยู่ โปรดอนุญาตการเข้าถึงหรือใช้ บันทึกเป็น',
   errorReadDenied: 'การอ่านไฟล์ไม่ได้รับอนุญาต โปรดเปิดไฟล์อีกครั้งและอนุญาตการเข้าถึง',
   errorStorageFull:
     'พื้นที่จัดเก็บของเบราว์เซอร์เต็มแล้ว ดาวน์โหลดเอกสารของคุณก่อนล้างพื้นที่จัดเก็บหรือปิดแท็บนี้',
@@ -462,6 +465,8 @@ export default {
   errorNotAPackage: '“{name}” ไม่ใช่โฟลเดอร์เอกสาร GladOffice',
   errorPermissionsNotKept: 'รักษาสิทธิ์เดิมของไฟล์นี้ไม่ได้ — โปรดบันทึกด้วยชื่ออื่น',
   errorFileInUse: 'โปรแกรมอื่นกำลังใช้ไฟล์นี้อยู่ — โปรดลองอีกครั้ง',
+  errorFolderMissing:
+    'ไม่พบไดรฟ์หรือโฟลเดอร์ของไฟล์นี้ โปรดเชื่อมต่อแล้วลองอีกครั้ง หรือบันทึกเอกสารที่เปิดอยู่ไว้ที่อื่นด้วย “บันทึกเป็น”',
   starFile: 'ติดดาว “{name}”',
   unstarFile: 'นำดาวออกจาก “{name}”',
   removeRecent: 'นำ “{name}” ออกจากรายการ',
@@ -671,6 +676,11 @@ export default {
   errorOtherKind: '{name} มีเอกสาร GladOffice คนละชนิด ให้เลือกชื่ออื่น',
   errorUncheckedTarget:
     'อ่าน {name} ไม่ได้ จึงตรวจสอบไม่ได้ว่าเป็นโปรเจกต์จาก GladOffice รุ่นที่ใหม่กว่าหรือไม่ ให้บันทึกโดยใช้ชื่ออื่น',
+  errorChangedOnDisk: 'โปรแกรมอื่นแก้ไข “{name}” บนดิสก์หลังจากที่เปิดไว้ที่นี่',
+  changedOnDiskAsk: 'ต้องการแทนที่ด้วยเวอร์ชันของคุณ หรือบันทึกเวอร์ชันของคุณด้วยชื่ออื่น',
+  changedOnDiskReplace: 'แทนที่',
+  changedOnDiskOpen:
+    'โปรแกรมอื่นแก้ไข “{name}” บนดิสก์ แท็บนี้ยังเก็บการเปลี่ยนแปลงที่ยังไม่บันทึกของคุณไว้ และ “บันทึก” จะถามก่อนแทนที่ไฟล์',
   saveFormat_lottie: 'ภาพเคลื่อนไหว Lottie (.json)',
   saveFormat_dotlottie: 'ภาพเคลื่อนไหว dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG แบบลดขนาดไฟล์ (.svg)',

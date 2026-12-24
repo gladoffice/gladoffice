@@ -325,7 +325,7 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
   const media = new Map<string, Uint8Array>()
   for (const [path, bytes] of assets) media.set(path.replace(/^assets\//, 'media/'), bytes)
   const fileFor = (url: string) => assetFor(url).replace(/^assets\//, 'media/')
-  const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE })
+  const plan = planVideo(doc, { perPage: PER_PAGE })
   const fileOfSound = soundFiles(media, fileFor)
   const sounds = compositionSounds(doc, plan).flatMap((s) => {
     const src = fileOfSound(s.src, s.synth)

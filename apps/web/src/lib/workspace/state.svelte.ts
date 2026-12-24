@@ -205,6 +205,8 @@ export class Tab {
   base?: Promise<Uint8Array | null> | undefined
   /** those bytes' digest once counted, for its recovery copies (`OfficeFile.base`) */
   baseDigest?: string | undefined
+  /** its file is protected with a password and the package inside is signed (conversions.md, 11) */
+  signedInside = false
   /** the seed is a restored recovery copy: the start it was made from is gone (shell.md, Restore) */
   seedIsRecovery = false
   frame?: HTMLIFrameElement

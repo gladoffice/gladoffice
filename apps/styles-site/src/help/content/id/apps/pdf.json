@@ -47,7 +47,7 @@
     {
       "glyph": "layout-grid",
       "title": "Atur dan hias halaman",
-      "text": "Hapus, ekstrak, ganti, putar, pangkas, dan balik urutan halaman. Pecah PDF menjadi beberapa berkas, skalakan setiap halaman ke ukuran kertas, cetak beberapa halaman per lembar (N-up), atau potong setiap halaman menjadi kisi. Tambahkan header dan footer, nomor halaman, penomoran Bates, tanda air, atau latar belakang. Anda dapat memilih dan menghapusnya lagi nanti."
+      "text": "Hapus, ekstrak, ganti, putar, pangkas, dan balik urutan halaman. Pecah PDF menjadi beberapa berkas, skalakan setiap halaman ke ukuran kertas, cetak beberapa halaman per lembar (N-up), atau potong setiap halaman menjadi kisi. Tambahkan header dan footer, nomor halaman, penomoran Bates, tanda air, atau latar belakang. Anda dapat memilih dan menghapusnya lagi nanti. **Urungkan** dapat membatalkan hingga 20 langkah tersebut."
     },
     {
       "glyph": "scan-text",

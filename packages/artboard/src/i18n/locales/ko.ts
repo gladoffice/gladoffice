@@ -292,6 +292,8 @@ export default {
   'Editable slides (.pptx)': '편집 가능한 슬라이드 (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint에서는 애니메이션 효과 {count}개가 다른 효과로 대체되거나 생략됩니다',
+  'Changed charts saved without their Excel data: {count}':
+    '변경한 차트 중 Excel 데이터 없이 저장된 차트: {count}',
   'Pictures without alt text: {list}': '대체 텍스트가 없는 이미지: {list}',
   'Picture|missing alt text': '이미지',
   '{count} more|missing alt text': '외 {count}개',
@@ -833,6 +835,7 @@ export default {
   Letter: '레터',
   'Black and white': '흑백',
   'Print hidden slides': '숨겨진 슬라이드 인쇄',
+  'Include hidden slides': '숨겨진 슬라이드 포함',
   'Frame slides': '슬라이드 테두리',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     '실제 텍스트가 포함된 PDF로 저장하려면 프린터로 “PDF로 저장”을 선택하세요.',

@@ -4,7 +4,7 @@
 // on another disk: a full disk or a power cut in between leaves no app. Here the whole new file
 // lies beside the installed one first, and one rename puts it in place.
 import { spawn } from 'node:child_process'
-import { accessSync, constants, renameSync, rmSync, statSync } from 'node:fs'
+import { accessSync, constants, mkdirSync, renameSync, rmSync, statSync, statfsSync } from 'node:fs'
 import { chmod, copyFile, open, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 
@@ -31,13 +31,38 @@ export function dropStaged(installed: string): void {
   }
 }
 
-/** Whether the file the app started from (`own`) is still there and its folder takes a new one. */
+/** Whether the file the app started from (`own`) is still there and its folder lets it be replaced. */
 export function replaceable(installed: string, own: string | undefined): boolean {
   try {
-    accessSync(dirname(installed), constants.W_OK)
+    const folder = dirname(installed)
+    accessSync(folder, constants.W_OK)
+    const { mode, uid } = statSync(folder)
+    // a sticky folder (/tmp's kind) takes a new file from anyone, but only the file's or the
+    // folder's owner, or root, may rename over an old one
+    if (mode & 0o1000 && ![0, uid, statSync(installed).uid].includes(process.getuid!()))
+      return false
     return own !== undefined && identity(installed) === own
   } catch {
     return false
+  }
+}
+
+/**
+ * Whether the disks have room for the download in `cache` and its copy beside the installed
+ * file, each about as large as that file; true when the system does not say.
+ */
+export function roomFor(installed: string, cache: string): boolean {
+  try {
+    mkdirSync(cache, { recursive: true })
+    const { size, dev } = statSync(installed)
+    const free = (path: string) => {
+      const { bavail, bsize } = statfsSync(path)
+      return bavail * bsize
+    }
+    if (statSync(cache).dev === dev) return free(cache) >= 2 * size
+    return free(cache) >= size && free(dirname(installed)) >= size
+  } catch {
+    return true
   }
 }
 

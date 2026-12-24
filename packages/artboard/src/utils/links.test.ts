@@ -37,7 +37,7 @@ describe('linkTarget', () => {
   })
 
   it('a link can go to the first, last, next or previous slide', () => {
-    for (const step of ['first', 'last', 'next', 'previous'] as const) {
+    for (const step of ['first', 'last', 'next', 'previous', 'last-viewed', 'end'] as const) {
       expect(linkTarget(doc, { show: step })).toEqual({ kind: 'show', step })
       // a run keeps it as show:<step>
       expect(hrefLink(linkHref({ show: step }))).toEqual({ show: step })

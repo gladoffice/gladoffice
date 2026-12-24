@@ -83,6 +83,8 @@ export default {
   aiEditRejected: 'Audiobearbeitung abgelehnt',
   saving: 'Wird gespeichert…',
   applyingEffect: '{effect} wird angewendet…',
+  effectOutdated:
+    'Die Spur wurde inzwischen geändert, daher wurde der Effekt {effect} nicht angewendet. Wenden Sie ihn erneut an.',
   decoding: 'Wird dekodiert…',
   openCancelled: 'Das Öffnen von {name} wurde abgebrochen.',
   transport: 'Wiedergabe',

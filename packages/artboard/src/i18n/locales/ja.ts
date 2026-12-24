@@ -292,6 +292,8 @@ export default {
   'Editable slides (.pptx)': '編集できるスライド(.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPointでは{count}個のアニメーション効果が別の効果に置き換えられるか、省略されます',
+  'Changed charts saved without their Excel data: {count}':
+    '変更したグラフのうちExcelデータなしで保存されたもの：{count}',
   'Pictures without alt text: {list}': '代替テキストのない画像：{list}',
   'Picture|missing alt text': '画像',
   '{count} more|missing alt text': 'ほか{count}件',
@@ -833,6 +835,7 @@ export default {
   Letter: 'レター',
   'Black and white': '白黒',
   'Print hidden slides': '非表示スライドを印刷',
+  'Include hidden slides': '非表示スライドを含める',
   'Frame slides': 'スライドを枠で囲む',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'テキスト付きのPDFとして保存するには、プリンターとして「PDFに保存」を選択してください。',

@@ -532,7 +532,9 @@ exports as an HTML page`.
 
 - **Handouts (Word)** in the Slides Export dialog: one row per slide in a two-column
   table, the slide's thumbnail (PNG, 960 px wide) on the left and its notes on the right,
-  the slide number above; built with the existing DOCX writers (`markdown-docx` or
+  the slide number above (a hidden slide stays out,
+  [editors/design-slides-more.md](editors/design-slides-more.md), Hidden slides in exports);
+  built with the existing DOCX writers (`markdown-docx` or
   `docx-engine`), loaded on the export.
 - **All pages as one ZIP**: PNG and JPG export of more than one page gives one ZIP
   (`fflate`) of `<name>-01.png` …; a single page is still one picture.
@@ -667,6 +669,10 @@ As built (viewers.md, E-book › Docs and Markdown export to EPUB):
 - **Code & Text**: File › Export as EPUB… for Markdown files only (`onExportEpub` in
   `apps/code/src/mount.svelte.ts`; the Markdown is made HTML by
   `@gladoffice/markdown-docx` first).
+
+Docs' HTML is its HTML export's content with the notes at the end
+([docs-export-lifecycle.md](docs-export-lifecycle.md), What an export leaves out); the CLI's Word →
+EPUB writes equations as MathML, as its HTML does (`Word to EPUB writes its equations as MathML`).
 
 Both hand the HTML to `@gladoffice/ebook/html-epub` (which writes through
 `@gladoffice/ebook/epub-write`), loaded with a dynamic `import()` on that action. Heading 1
@@ -1002,7 +1008,8 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
       formats whose dialog offers Current page or All pages: PDF, PNG (the first page of it),
       the pictures ZIP, SVG, Word, video and the animated pictures. They are indexes into the
       whole document, so a slide number keeps its page's number. A range that is no range of
-      the document is refused, and so is `pages` for any other format and for a Video
+      the document is refused, as is one with only hidden slides that names none by its own
+      number (design-slides-more.md, Hidden slides in exports), and so is `pages` for any other format and for a Video
       document's video (always all its scenes, as in the dialog: its sound and captions run
       on the whole video's clock).
     - `transparent`, a design's PNG (one page or the ZIP) as the dialog's Transparent
@@ -1301,7 +1308,10 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   (`saveTab`), looks for a signature in the tab's file (`hasSignature`,
   `@gladoffice/ooxml-repair/has-signature`): the first Save of an edited one shows Save as type
   with "Editing this file ends its digital signature.", then the picker, and the original stays
-  as it was unless the user picks it. A signed file nobody edited is written as its own bytes,
+  as it was unless the user picks it. A signed OpenDocument file
+  (`META-INF/documentsignatures.xml`) is one too. A file protected with a password hides its
+  signature from the shell, so its editor tells once the password is given
+  (`EditorContext.onSigned`). A signed file nobody edited is written as its own bytes,
   its signature kept; saved as another type it is a new file without one. An AI's save shows
   only the picker, and an AI edit in a git folder makes no version before the user's own Save
   has written the file. A tab reopened on other bytes of a signed file (its hidden data removed,
@@ -1309,8 +1319,11 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   MCP write the file without the signature and give the warning `signature_removed`.
 
 Acceptance: `the first Save of an edited signed file says its signature ends and asks where`,
+`the first Save of an edited protected file whose package is signed says so, once`,
 `a signed file nobody edited is saved as its own bytes, its signature kept`
-(`apps/web/tests/workspace-save-as.test.ts`), `an edited signed file says that editing ends its
+(`apps/web/tests/workspace-save-as.test.ts`), `a protected file whose package is signed tells the
+shell` (`apps/docs/tests/protected-file.test.ts`), `an OpenDocument file is signed when it holds
+document signatures` (`packages/ooxml-repair/tests/signature.test.ts`), `an edited signed file says that editing ends its
 signature` (`apps/web/tests/components/save-format-labels.test.ts`); `an edited signed deck says its
 signature ends, saves elsewhere without it and stays as it was`
 (`e2e/web/save-over-original.spec.ts`); `a signed document saved as another Word type keeps nothing
@@ -1390,7 +1403,12 @@ Data below); their rows run on `matrix.txt`, `matrix.json`, `matrix.yaml`, `matr
 (`@gladoffice/docs-core/plain-text`, warning `formatting_dropped` when something was lost: run
 marks, tables, pictures, a paragraph style other than Normal, or a paragraph's alignment,
 indents, spacing, shading or page break before; `plain text warns when only paragraph alignment
-or a heading style is lost`, `packages/docs-core/tests/plain-text.test.ts`), and
+or a heading style is lost`, `packages/docs-core/tests/plain-text.test.ts`). A paragraph the editor keeps as it is (one with a
+text box or shape, a caption, a form line) writes its visible text, each box on a line of its own;
+a note mark is `[1]`, and the notes follow the text (`plain text writes the text of a text box,
+shape, caption or form line, and the notes`; cli `docx-html.test.ts`: `Word to text keeps
+paragraphs with text boxes, captions, form lines and notes`, `Word to text leaves out a table
+deleted with Track Changes`), and
 a workbook → TSV and JSON write Sheets' Save As of the active sheet (or `--sheet`): TSV with a
 byte-order mark like CSV, JSON as section 6's records. The
 viewers' other Save As (V3 to V5, 2026-12-06: EML and MSG → PDF, ICS and VCF → XLSX, IPYNB →

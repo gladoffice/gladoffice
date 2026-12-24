@@ -2,6 +2,7 @@
 // Modified by GladOffice. Paragraph targets are written as <p:pRg> (ECMA-376's CT_IndexRange
 // element, as PowerPoint writes it); <p:pRg> and the former <p:pgRg> are both read. Chart
 // builds (by category or series: <p:graphicEl><a:chart>, <p:bldGraphic>) are written and read.
+// Preset 53 (Zoom) reads as zoom, not as fade.
 /**
  * Shape animation (<p:timing>) read/write — the engine layer behind PowerPoint's
  * "Animations" tab.
@@ -243,6 +244,8 @@ function modeledEffect(cls: string, id: number, sub: number): AnimEffectKind | n
 function effectFromPreset(cls: string, id: number, sub: number): AnimEffectKind {
   const hit = modeledEffect(cls, id, sub)
   if (hit) return hit
+  // PowerPoint's Zoom is preset 53 (23 is Basic Zoom); its bytes stay verbatim
+  if (id === 53 && cls !== 'emph') return cls === 'exit' ? 'zoomOut' : 'zoom'
   if (cls === 'exit') return 'fadeOut'
   if (cls === 'emph') return 'pulse'
   return 'fade'

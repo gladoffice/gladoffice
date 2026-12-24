@@ -295,6 +295,8 @@ export default {
   'Editable slides (.pptx)': 'Bewerkbare dia’s (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'Animatie-effecten die PowerPoint door andere vervangt of weglaat: {count}',
+  'Changed charts saved without their Excel data: {count}':
+    'Gewijzigde grafieken die zonder hun Excel-gegevens zijn opgeslagen: {count}',
   'Pictures without alt text: {list}': 'Afbeeldingen zonder alternatieve tekst: {list}',
   'Picture|missing alt text': 'Afbeelding',
   '{count} more|missing alt text': 'nog {count}',
@@ -840,6 +842,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Zwart-wit',
   'Print hidden slides': 'Verborgen dia’s afdrukken',
+  'Include hidden slides': 'Verborgen dia’s opnemen',
   'Frame slides': 'Dia’s omlijnen',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Kies “Opslaan als PDF” als printer om een PDF met echte tekst op te slaan.',

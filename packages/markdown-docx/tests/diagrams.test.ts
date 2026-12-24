@@ -11,6 +11,13 @@ describe('Mermaid diagrams', () => {
     const refused = [
       'flowchart LR\n  A@{ img: "https://example.com/a.png", label: "A" }',
       'flowchart LR\n  A@{ shape: image, "\\u0069mg": "https://example.com/a.png" }',
+      // a brace inside a quoted label does not end the node's metadata
+      'flowchart LR\n  A@{ label: "a}b", img: "https://example.com/a.png" }',
+      // a sequence diagram's participant properties draw their icon as an image
+      'sequenceDiagram\n  participant A\n  properties A: {"icon": "https://example.com/i.svg"}',
+      'sequenceDiagram\n  participant A\n  properties A: {"icon": "@clock", "icon": "//example.com/i.svg"}',
+      'sequenceDiagram\n  participant A\n  properties \n A: {"\\u0069con": "https://example.com/i.svg"}',
+      'sequenceDiagram\n  participant A\n  properties A: {"ic<b></b>on": "https://example.com/i.svg"}',
       'flowchart LR\n  A-->B\n  style A fill:url(https://example.com/p.svg#p)',
       'flowchart LR\n  A-->B\n  classDef far background-image:u\\72l(https://example.com/b.png)',
       '%%{init: {"themeCSS": "@import url(https://example.com/t.css);"}}%%\nflowchart LR\n  A-->B',
@@ -30,6 +37,14 @@ describe('Mermaid diagrams', () => {
         source: 'flowchart LR\n  src(Source files)-->image(Build image)\n  style src fill:#f9f',
       }),
     ).resolves.toBe('<svg/>')
-    expect(render).toHaveBeenCalledTimes(1)
+    // properties without an icon, and Mermaid's own icons, load nothing
+    await expect(
+      drawDiagram({
+        lang: 'mermaid',
+        source:
+          'sequenceDiagram\n  participant A\n  properties A: {"class": "wide", "icon": "@clock"}\n  A->>B: see <b>https://example.com</b>',
+      }),
+    ).resolves.toBe('<svg/>')
+    expect(render).toHaveBeenCalledTimes(2)
   })
 })

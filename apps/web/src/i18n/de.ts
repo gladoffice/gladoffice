@@ -198,6 +198,7 @@ export default {
   saveFormatTitle: 'Speichern unter',
   saveFormatLabel: 'Dateityp',
   saveFormatNoticeMacros: 'Makros werden in diesem Format nicht gespeichert.',
+  saveFormatNoticeSigned: 'Durch das Bearbeiten dieser Datei wird ihre digitale Signatur ungültig.',
   saveFormatNoticeLossy:
     'Dieses Format behält nur den Text und die Grundstruktur. Andere Formatierungen, das Layout und einige Objekte gehen verloren.',
   saveFormatNoticeConverter:
@@ -312,8 +313,6 @@ export default {
   removeRecoveryFailed: 'Die Wiederherstellungskopie konnte nicht entfernt werden: {error}',
   unsupportedType:
     '„{name}“ ist kein unterstützter Dateityp. Öffnen Sie DOCX, XLSX, PPTX, PDF, Markdown oder HTML.',
-  newerRecovery:
-    'Eine neuere lokale Wiederherstellungskopie von „{name}“ ist verfügbar. Wiederherstellen?',
   openNamedFailed: '„{name}“ konnte nicht geöffnet werden: {error}',
   compositionOpened: '„{name}“ als neues Video geöffnet.',
   compositionLeftOut: '„{name}“ als neues Video geöffnet. Ausgelassen: {items}',
@@ -354,6 +353,8 @@ export default {
   reload: 'Neu laden',
   reloadConfirm:
     'Einige Dateien haben ungespeicherte Änderungen. Speichern Sie Ihre Arbeit vor dem Neuladen. Trotzdem neu laden?',
+  reloadLosesWork:
+    'Von den neuesten Änderungen in folgenden Dateien konnte keine Wiederherstellungskopie erstellt werden: {names}. Beim Neuladen gingen sie verloren. Trotzdem neu laden?',
   offlineCacheFull:
     'Der Offline-Cache ist nicht verfügbar oder voll. Sie können online weiterarbeiten; speichern Sie wichtige Dateien auf Ihrem Gerät.',
   offlineCacheFailed: 'Der Offline-Cache ist nicht verfügbar: {error}',
@@ -437,6 +438,7 @@ export default {
   importAnimations: 'Animationen',
   importSlides: 'Übergänge und Folieneinstellungen',
   importObjects: 'Diagramme (jetzt Bilder) und nicht unterstützte Objekte',
+  importComments: 'Kommentarthreads (bleiben in der Datei, werden nicht angezeigt)',
   agentDock: 'KI-Assistent',
   agentDockOpen: 'KI-Assistenten öffnen',
   agentDockClose: 'KI-Assistenten schließen',
@@ -463,7 +465,7 @@ export default {
   bridgeConnected: 'Externe KI verbunden: {name}',
   bridgeDisconnect: 'Trennen',
   errorPermissionDenied:
-    'Der Browser hat die Berechtigung verweigert. Ihr Dokument ist weiterhin geöffnet; erlauben Sie den Zugriff oder verwenden Sie „Speichern unter“.',
+    'Die Berechtigung zum Schreiben der Datei wurde verweigert. Ihr Dokument ist weiterhin geöffnet; erlauben Sie den Zugriff oder verwenden Sie „Speichern unter“.',
   errorReadDenied:
     'Das Lesen der Datei wurde nicht erlaubt. Öffnen Sie sie erneut und erlauben Sie den Zugriff.',
   errorStorageFull:
@@ -479,6 +481,8 @@ export default {
   errorPermissionsNotKept:
     'Die Dateiberechtigungen lassen sich nicht beibehalten. Speichern Sie die Datei unter einem anderen Namen.',
   errorFileInUse: 'Ein anderes Programm verwendet die Datei. Versuchen Sie es erneut.',
+  errorFolderMissing:
+    'Das Laufwerk oder der Ordner der Datei wurde nicht gefunden. Schließen Sie das Laufwerk an und versuchen Sie es erneut, oder speichern Sie ein geöffnetes Dokument mit „Speichern unter“ an einem anderen Ort.',
   starFile: '„{name}“ mit einem Stern markieren',
   unstarFile: 'Stern von „{name}“ entfernen',
   removeRecent: '„{name}“ aus der Liste entfernen',
@@ -709,6 +713,13 @@ export default {
     '„{name}“ enthält ein GladOffice-Dokument eines anderen Typs. Wählen Sie einen anderen Namen.',
   errorUncheckedTarget:
     '„{name}“ konnte nicht gelesen werden. Daher lässt sich nicht prüfen, ob das Projekt mit einer neueren Version von GladOffice erstellt wurde. Speichern Sie es unter einem anderen Namen.',
+  errorChangedOnDisk:
+    '„{name}“ wurde seit dem Öffnen hier von einem anderen Programm auf dem Datenträger geändert.',
+  changedOnDiskAsk:
+    'Durch Ihre Version ersetzen oder Ihre Version unter einem anderen Namen speichern?',
+  changedOnDiskReplace: 'Ersetzen',
+  changedOnDiskOpen:
+    '„{name}“ wurde von einem anderen Programm auf dem Datenträger geändert. Dieser Tab behält Ihre ungespeicherten Änderungen, und „Speichern“ fragt nach, bevor die Datei ersetzt wird.',
   saveFormat_lottie: 'Lottie-Animation (.json)',
   saveFormat_dotlottie: 'dotLottie-Animation (.lottie)',
   saveFormat_svg_optimized: 'Optimiertes SVG (.svg)',

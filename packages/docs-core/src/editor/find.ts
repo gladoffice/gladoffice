@@ -6,6 +6,7 @@
  * functions over ProseMirror documents so the panel stays thin and testable.
  */
 import type { Node as PmNode } from '@tiptap/pm/model'
+import { composedText } from '@gladoffice/platform/composed-text'
 import { SLICE_BUDGET_MS } from '../slice-budget'
 
 export type FindMode = 'literal' | 'wildcard' | 'regex'
@@ -36,6 +37,8 @@ export interface CompiledQuery {
   /** null only for the plain literal fast path */
   re: RegExp | null
   needle: string
+  /** an accented letter matches however its accent is stored (`composedText`) */
+  composed: boolean
   /** true when the pattern must sit at the start / end of a paragraph (^p anchors) */
   anchorStart: boolean
   anchorEnd: boolean
@@ -328,6 +331,9 @@ function literalToRegExp(
 export function compileFind(query: string, opts: FindOptions): CompileResult {
   const mode: FindMode = opts.mode ?? 'literal'
   if (!query) return { ok: false, error: 'empty' }
+  // a regex, a `^` code by number and a lone accent name characters as they are stored
+  const composed = mode !== 'regex' && !/^\p{M}|\^\d/u.test(query)
+  if (composed) query = query.normalize('NFC')
   // `d` exposes group indices so captures can be read from the unfolded text
   const flags = `dgu${opts.matchCase ? '' : 'i'}`
   const fold = opts.matchWidth ? (ch: string) => ch : foldWidth
@@ -340,6 +346,7 @@ export function compileFind(query: string, opts: FindOptions): CompileResult {
           mode,
           re: new RegExp(source, flags),
           needle: query,
+          composed,
           anchorStart: t.anchorStart,
           anchorEnd: t.anchorEnd,
         },
@@ -358,7 +365,7 @@ export function compileFind(query: string, opts: FindOptions): CompileResult {
   if (!query.includes('^')) {
     return {
       ok: true,
-      query: { mode, re: null, needle: query, anchorStart: false, anchorEnd: false },
+      query: { mode, re: null, needle: query, composed, anchorStart: false, anchorEnd: false },
     }
   }
   const t = literalToRegExp(query, fold)
@@ -410,9 +417,18 @@ function foldHaystack(text: string, opts: FindOptions, forRegex: boolean): strin
 
 function scanBlock(flat: FlatBlock, q: CompiledQuery, opts: FindOptions, out: FindMatch[]): void {
   const { text, posAt } = flat
-  /** records the hit; false when it is rejected so the caller can retry from the next char */
-  const push = (start: number, len: number, groups: string[] | null): boolean => {
-    if (len <= 0) return false
+  const whole = q.composed ? composedText(text) : null
+  const searched = whole?.text ?? text
+  /**
+   * records the hit, given in `searched`; false when it is rejected so the caller can retry
+   * from the next char
+   */
+  const push = (at: number, length: number, groups: string[] | null): boolean => {
+    if (length <= 0) return false
+    const range = whole ? whole.range(at, at + length) : { start: at, end: at + length }
+    if (!range) return false
+    const { start } = range
+    const len = range.end - start
     // a regex `.` or `[^x]` can swallow an image / field stand-in; those are not characters
     if (text.slice(start, start + len).includes(LEAF_CHAR)) return false
     if (
@@ -431,7 +447,7 @@ function scanBlock(flat: FlatBlock, q: CompiledQuery, opts: FindOptions, out: Fi
     return true
   }
   if (!q.re) {
-    const haystack = foldHaystack(text, opts, false)
+    const haystack = foldHaystack(searched, opts, false)
     const needle = foldHaystack(q.needle, opts, false)
     let i = 0
     while ((i = haystack.indexOf(needle, i)) !== -1) {
@@ -439,7 +455,7 @@ function scanBlock(flat: FlatBlock, q: CompiledQuery, opts: FindOptions, out: Fi
     }
     return
   }
-  const haystack = foldHaystack(text, opts, true)
+  const haystack = foldHaystack(searched, opts, true)
   q.re.lastIndex = 0
   let m: RegExpExecArray | null
   // A unicode regex snaps an index inside a surrogate pair back to the pair's start,
@@ -450,10 +466,10 @@ function scanBlock(flat: FlatBlock, q: CompiledQuery, opts: FindOptions, out: Fi
       q.re.lastIndex = after(m.index)
       continue
     }
-    // folding is one-to-one per char, so folded indices address the original text
+    // folding is one-to-one per char, so folded indices address the searched text
     const spans = m.indices ?? []
     const groups =
-      m.length > 1 ? spans.slice(1).map((sp) => (sp ? text.slice(sp[0], sp[1]) : '')) : null
+      m.length > 1 ? spans.slice(1).map((sp) => (sp ? searched.slice(sp[0], sp[1]) : '')) : null
     // a rejected span may hide a shorter valid hit inside it: rescan from its second char
     if (!push(m.index, m[0].length, groups)) q.re.lastIndex = after(m.index)
   }

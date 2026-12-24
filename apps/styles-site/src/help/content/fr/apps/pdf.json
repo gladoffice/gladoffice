@@ -47,7 +47,7 @@
     {
       "glyph": "layout-grid",
       "title": "Organiser et habiller les pages",
-      "text": "Supprimez, extrayez, remplacez, faites pivoter ou rognez des pages, ou inversez leur ordre. Scindez un PDF en plusieurs fichiers, ajustez toutes ses pages à un format de papier, imprimez plusieurs pages par feuille (N-up) ou découpez chaque page selon une grille. Ajoutez des en-têtes et pieds de page, des numéros de page, une numérotation Bates, un filigrane ou un arrière-plan ; vous pourrez les sélectionner et les supprimer plus tard."
+      "text": "Supprimez, extrayez, remplacez, faites pivoter ou rognez des pages, ou inversez leur ordre. Scindez un PDF en plusieurs fichiers, ajustez toutes ses pages à un format de papier, imprimez plusieurs pages par feuille (N-up) ou découpez chaque page selon une grille. Ajoutez des en-têtes et pieds de page, des numéros de page, une numérotation Bates, un filigrane ou un arrière-plan ; vous pourrez les sélectionner et les supprimer plus tard. **Annuler** permet de revenir en arrière sur 20 de ces opérations au maximum."
     },
     {
       "glyph": "scan-text",

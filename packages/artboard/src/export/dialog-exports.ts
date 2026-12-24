@@ -17,7 +17,7 @@ import type { ArtboardDocument, ColorScheme, DocKind, Page } from '../types'
 import { pageHeight } from '../utils/pages'
 import { fontsSettled } from '../fonts/loader'
 import { htmlOutputFor } from './formats'
-import { exportPages } from './print'
+import { exportPages, shownPages } from './print'
 import { pictureFonts, rasterizePage } from './rasterize'
 import type { VideoPlan } from './video/plan'
 
@@ -71,7 +71,7 @@ export const pagePicture = (doc: ArtboardDocument, index: number, opts: PictureO
 }
 
 /**
- * every page as a picture, all in one ZIP named `<name>-<ext>.zip` (docs/spec/conversions.md,
+ * the pages as pictures, all in one ZIP named `<name>-<ext>.zip` (docs/spec/conversions.md,
  * All pages as one ZIP); `before` runs before page `n` of `total` is drawn, `after` once it is
  */
 export async function pagesZip(
@@ -82,7 +82,7 @@ export async function pagesZip(
     before?: (n: number, total: number) => unknown
     after?: (n: number, total: number) => void
   } = {},
-  pages = doc.pages.map((_, i) => i),
+  pages = shownPages(doc),
 ): Promise<Written> {
   // one set of picture fonts for every page: each font file is fetched once
   const fonts = pictureFonts()
@@ -126,7 +126,7 @@ export async function exportedPictures(
 export async function svgExport(
   doc: ArtboardDocument,
   name: string,
-  pages: number[],
+  pages = shownPages(doc),
   opts: {
     onMissingFonts?: (families: string[]) => void
     zip?: boolean
@@ -280,7 +280,7 @@ export async function motionExport(
   format: 'mp4' | 'webm' | 'gif' | 'apng' | 'webp',
   settings: ExportSettings,
   onProgress: (done: number, total: number) => void,
-  pages = doc.pages.map((_, i) => i),
+  pages = shownPages(doc),
   signal?: AbortSignal,
 ): Promise<
   Written & { told: { notes: string[]; simplified: string[]; skipped: string[]; ext: string } }

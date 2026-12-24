@@ -255,6 +255,9 @@ export default {
   'dialogs.extract.separate': 'Enregistrer chaque page dans un fichier distinct (ZIP)',
   'dialogs.extract.remove': "Supprimer les pages de ce document après l'extraction",
   'dialogs.extract.submit': 'Extraire…',
+  'dialogs.extract.notCopied': 'Non copié depuis l’original : {parts}',
+  'dialogs.extract.pageLabels': 'Étiquettes de page',
+  'dialogs.extract.tags': 'Balises',
   'dialogs.replace.title': 'Remplacer des pages',
   'dialogs.replace.file': 'Fichier de remplacement',
   'dialogs.replace.submit': 'Remplacer',
@@ -383,6 +386,7 @@ export default {
     'Supprime tous les objets texte et vectoriels de ces pages pour empêcher leur récupération. Le texte ne pourra plus être recherché.',
   'dialogs.applyRedactions.submit': 'Appliquer',
   'dialogs.applyRedactions.done': '{count} caviardage(s) appliqué(s).',
+  'dialogs.applyRedactions.elsewhere': 'Le texte caviardé figure encore dans : {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'Ce PDF porte une signature numérique. La suppression des métadonnées réécrit tout le fichier et invalide ses signatures.',

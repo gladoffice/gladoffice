@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.svelte'
 import { makeProject, rect } from '../bones/testing'
 import { readSvgFile, serializeSvgFile } from '../io/svg-file'
+import { mountApp, stubCanvasLayout, systemClipboard } from '../hooks/test/app-testing'
 import type { ImageNode } from '../model/types'
 import { Editor, type EditorHost } from './editor.svelte'
 import { enterMode } from './mode'
@@ -222,14 +223,55 @@ describe('place image in the editor', { timeout: 30_000 }, () => {
     expect(paste.defaultPrevented).toBe(true)
     await settle()
     expect(placed(editor).href.startsWith('data:image/png;base64,')).toBe(true)
+  })
 
-    // copied shapes keep pasting as before
+  it('a picture copied elsewhere after shapes pastes as the picture, also in another drawing', async () => {
+    stubPictures({ width: 40, height: 20 })
+    stubCanvasLayout()
+    const [first, second] = [mountApp(), mountApp()]
+    // the clipboard part has arrived
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll('[data-clipboard-target]')).toHaveLength(2),
+    )
+    const pasted = ({ editor }: typeof first) =>
+      editor.document.project.nodes[editor.selection.selectedIds[0]!]?.type
+    first.editor.selection.select(['a'])
+    first.key({ key: 'c', ctrlKey: true })
+    for (const app of [first, second]) {
+      app.key({ key: 'v', ctrlKey: true })
+      expect(pasted(app)).toBe('rect')
+      expect(app.project().rootIds).toHaveLength(3)
+    }
+    const file = new File([PNG_BYTES], 'image.png', { type: 'image/png' })
+    Object.assign(systemClipboard, { data: {}, files: [file] })
+    for (const app of [first, second]) {
+      app.key({ key: 'v', ctrlKey: true })
+      await vi.waitFor(() => expect(pasted(app)).toBe('image'))
+      expect(app.project().rootIds).toHaveLength(4)
+    }
+    // the Edit menu's Paste reads the same clipboard
+    const read = async () => [{ types: ['image/png'], getType: async () => file }]
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { read } })
+    first.menu('Edit', 'Paste')
+    await vi.waitFor(() => expect(first.project().rootIds).toHaveLength(5))
+    vi.unstubAllGlobals()
+    expect(pasted(first)).toBe('image')
+    // words copied since: the shapes stay out of it
+    Object.assign(systemClipboard, { data: { 'text/plain': 'newer' }, files: [] })
+    second.key({ key: 'v', ctrlKey: true })
+    expect(second.project().rootIds).toHaveLength(4)
+  })
+
+  it('shapes paste where the clipboard could not be marked or read', async () => {
+    stubCanvasLayout()
+    const { editor, key, menu, project } = mountApp()
+    systemClipboard.data = { 'text/plain': 'older' }
     editor.selection.select(['a'])
-    editor.keyTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', ctrlKey: true }))
-    const again = new KeyboardEvent('keydown', { key: 'v', ctrlKey: true, cancelable: true })
-    editor.keyTarget.dispatchEvent(again)
-    flushSync()
-    expect(again.defaultPrevented).toBe(true)
-    expect(editor.document.project.nodes[editor.selection.selectedIds[0]]?.type).toBe('rect')
+    document.execCommand = () => false
+    menu('Edit', 'Copy')
+    key({ key: 'v', ctrlKey: true })
+    expect(project().rootIds).toHaveLength(3)
+    menu('Edit', 'Paste')
+    await vi.waitFor(() => expect(project().rootIds).toHaveLength(4))
   })
 })

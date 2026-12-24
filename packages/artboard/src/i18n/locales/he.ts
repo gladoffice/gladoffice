@@ -292,6 +292,8 @@ export default {
   'Editable slides (.pptx)': 'שקופיות הניתנות לעריכה (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'מספר אפקטי ההנפשה ש-PowerPoint מחליף באפקטים אחרים או משמיט: {count}',
+  'Changed charts saved without their Excel data: {count}':
+    'תרשימים ששונו ונשמרו בלי נתוני ה-Excel שלהם: {count}',
   'Pictures without alt text: {list}': 'תמונות ללא טקסט חלופי: {list}',
   'Picture|missing alt text': 'תמונה',
   '{count} more|missing alt text': 'ועוד {count}',
@@ -829,6 +831,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'שחור-לבן',
   'Print hidden slides': 'הדפסת שקופיות מוסתרות',
+  'Include hidden slides': 'הכללת שקופיות מוסתרות',
   'Frame slides': 'מסגרת לשקופיות',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'כדי לשמור PDF עם טקסט אמיתי, בחרו “שמירה כ-PDF” כמדפסת.',

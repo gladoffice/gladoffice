@@ -541,6 +541,7 @@ export const id = {
   appPdfExportFailed: 'Tidak dapat mengekspor PDF.',
   appPrintPreparing: 'Menyiapkan pencetakan…',
   appPrintSent: 'Dikirim ke printer.',
+  appVisualsNotReady: 'Beberapa bagan atau gambar belum siap sehingga tidak disertakan; coba lagi.',
   appPrintCanceled: 'Pencetakan dibatalkan.',
   appPrintFailed: 'Tidak dapat mencetak.',
   appPrintNeedsFullLoad:

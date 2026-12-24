@@ -4819,11 +4819,12 @@
       "id": "dialog.bulk.Undo",
       "label": "Undo",
       "surface": "dialog",
-      "defined": "packages/artboard/src/components/dialogs/BulkCreateDialog.svelte",
+      "defined": "packages/artboard/src/components/actions.ts",
       "tests": [
         "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Bulk create's toast Undo takes the created pages back"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "dialog.bulk.Bulk create",
@@ -7883,6 +7884,18 @@
       "manual": true,
       "tests": [
         "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › Exact layout asks the HTML writer for the fixed layout"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.export.hidden-slides",
+      "label": "Export: Include hidden slides",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
+      "manual": true,
+      "tests": [
+        "packages/artboard/src/components/dialogs/ExportDialog.test.ts › every export leaves hidden slides out unless asked; the current page always goes out",
+        "e2e/web/slides-conversions.spec.ts › hidden slides stay out of a deck’s handouts and pictures until asked for"
       ],
       "status": "covered"
     },

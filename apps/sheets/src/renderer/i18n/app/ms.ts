@@ -542,6 +542,7 @@ export const ms = {
   appPdfExportFailed: 'Tidak dapat mengeksport PDF.',
   appPrintPreparing: 'Menyediakan cetakan…',
   appPrintSent: 'Dihantar ke pencetak.',
+  appVisualsNotReady: 'Sesetengah carta atau gambar belum sedia dan tiada; cuba lagi.',
   appPrintCanceled: 'Cetakan dibatalkan.',
   appPrintFailed: 'Tidak dapat mencetak.',
   appPrintNeedsFullLoad:

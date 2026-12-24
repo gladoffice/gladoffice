@@ -337,9 +337,99 @@ it('Docs plain text keeps block text, separates table cells by tabs and leaves o
       },
     ],
   }
-  const result = await encodeDocsAs('txt', { ...unused, document: () => document, title: 'T' })
-  expect(new TextDecoder().decode(result.bytes)).toBe('Title\nKept bold\n\nA\tB\n')
+  document.content!.push({
+    type: 'docParagraph',
+    content: [{ type: 'docNoteRef', attrs: { kind: 'footnote', id: '1', num: 1 } }],
+  })
+  const notes = () => ({ footnote: [{ id: '1', text: 'Note' }] })
+  const result = await encodeDocsAs('txt', {
+    ...unused,
+    document: () => document,
+    notes,
+    title: 'T',
+  })
+  expect(new TextDecoder().decode(result.bytes)).toBe('Title\nKept bold\n\nA\tB\n[1]\n\n[1] Note\n')
   expect(result.diagnostics.map((item) => item.code)).toEqual(['plain-text-formatting'])
+})
+
+it('Save As Markdown and Web Page keep captions, text boxes and whole cells, Markdown the notes', async () => {
+  const text = (value: string) => ({ type: 'text', text: value })
+  const mark = (kind: string, id: string) => ({ type: 'docNoteRef', attrs: { kind, id, num: 1 } })
+  const line = (...content: JSONContent[]) => ({ type: 'docParagraph', content })
+  const cell = (...content: JSONContent[]) => ({ type: 'docTableCell', content })
+  const row = (...content: JSONContent[]) => ({ type: 'docTableRow', content })
+  const document: JSONContent = {
+    type: 'doc',
+    content: [
+      { type: 'docProtected', attrs: { previewText: 'Figure 1. The site' } },
+      // a caption changed in the session, and one put in: only what the editor shows is new
+      {
+        type: 'docProtected',
+        attrs: {
+          previewText: 'Figure 2 OLD',
+          fieldDisplay: { kind: 'text', left: 'Figure 2 new' },
+        },
+      },
+      { type: 'docProtected', attrs: { fieldDisplay: { kind: 'text', left: 'Figure 3 put in' } } },
+      {
+        type: 'docProtected',
+        attrs: {
+          previewText: 'old',
+          textboxes: [
+            {
+              paras: [
+                { runs: [text('Boxed'), { ...text('7'), noteRef: { kind: 'footnote', id: '7' } }] },
+              ],
+            },
+          ],
+        },
+      },
+      line(text('Costs'), mark('endnote', '4'), mark('footnote', '7')),
+      line(
+        { ...text('A bold sentence.'), marks: [{ type: 'bold' }] },
+        mark('footnote', '8'),
+        text(' and more [^1]'),
+      ),
+      line(text('See https://example.com/a'), mark('footnote', '7')),
+      {
+        type: 'docTable',
+        content: [row(cell(line(text('A'))), cell(line(text('B1')), line(text('B2'))))],
+      },
+    ],
+  }
+  const input = {
+    ...unused,
+    document: () => document,
+    notes: () => ({
+      footnote: [
+        { id: '9', text: 'UNMARKED' },
+        { id: '8', text: '*See* a_b_c' },
+        { id: '7', text: 'Two\n<lines>' },
+      ],
+      endnote: [{ id: '4', text: 'End' }],
+    }),
+    title: 'T',
+  }
+  const saved = async (target: 'md' | 'html') =>
+    new TextDecoder().decode((await encodeDocsAs(target, input)).bytes)
+  const markdown = await saved('md')
+  expect(markdown).toContain(
+    'Figure 1. The site\n\nFigure 2 new\n\nFigure 3 put in\n\nBoxed\n\nCosts[^i][^1]\n',
+  )
+  expect(markdown).toContain('**A bold sentence.**[^2] and more')
+  expect(markdown).toMatch(/\| A +\| B1 B2 +\|/)
+  expect(markdown).toMatch(
+    /\n\n\[\^1\]: Two\n {4}\\<lines>\n\[\^2\]: \\\*See\\\* a_b_c\n\[\^i\]: End\n$/,
+  )
+
+  const page = new DOMParser().parseFromString(await saved('html'), 'text/html')
+  // no notes, and nothing left of their marks
+  expect(page.body.textContent!.trim()).toBe(
+    'Figure 1. The siteFigure 2 newFigure 3 put inBoxedCostsA bold sentence. and more [^1]See https://example.com/aAB1 B2',
+  )
+  expect(page.querySelector('strong')!.textContent).toBe('A bold sentence.')
+  expect(page.querySelector('sup, ol.notes')).toBeNull()
+  expect(page.querySelector('a')!.getAttribute('href')).toBe('https://example.com/a')
 })
 
 it('Docs Markdown output degrades unsupported content to its text with warnings', async () => {

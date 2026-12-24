@@ -202,7 +202,11 @@ export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
     // its next copies are of edits on that same file
     tab.baseDigest = recovery.base
   }
-  if (recovery.saveAsFirst || (tab.file && lacksOwn(tab.file, recovery))) tab.saveAsFirst = true
+  // a picture's or 3D model's copy from before copies had a `base` does not say that its file
+  // held parts a save leaves out
+  const unsaid = !recovery.base && (tab.kind === 'image' || tab.kind === 'scene3d')
+  if (recovery.saveAsFirst || (tab.file && (unsaid || lacksOwn(tab.file, recovery))))
+    tab.saveAsFirst = true
 }
 
 /** @public tests reach it through `typeof import()` */
@@ -562,7 +566,7 @@ export async function saveTab(
     // reopened tab's own bytes may have lost it (Inspect document, Restore)
     const base = await (tab.base ?? tab.file?.bytes)
     const onDisk = base ?? tab.file?.bytes
-    const signed = !viewer && !!onDisk && hasSignature(onDisk)
+    const signed = !viewer && !!onDisk && (tab.signedInside || hasSignature(onDisk))
     const ends = signed && tab.dirty
     const warns = !options.agent && (ends || (tab.saveAsFirst && !!current?.macros))
     const format = options.format
@@ -646,7 +650,13 @@ export async function saveTab(
     // a copy, and a file the tab reopens on, is stored under its own id, never over the tab's
     // file: an adopt left for an edit keeps both reachable from Recent (docs/spec/shell.md)
     // a signed file with no edit in this capture keeps its own bytes: Slides writes it anew
-    const untouched = signed && !changedFormat && (captureRev(file) ?? tab.editRev) <= tab.savedRev
+    // (but not under another type's name: an .ods is an .xlsx while the converter is not there)
+    const typeOf = (name = '') => name.split('.').pop()!.toLowerCase()
+    const untouched =
+      signed &&
+      !changedFormat &&
+      typeOf(file.name) === typeOf(tab.file?.name) &&
+      (captureRev(file) ?? tab.editRev) <= tab.savedRev
     const written = {
       ...file,
       ...(copy || reopens ? { id: crypto.randomUUID() } : {}),
@@ -771,6 +781,7 @@ export async function saveTab(
     if (asksWhere || result?.picked) tab.openedAs = undefined
     tab.file = saved
     tab.base = undefined
+    if (!untouched) tab.signedInside = false
     void noteBase(tab)
     tab.title = saved.name
     tab.named = true

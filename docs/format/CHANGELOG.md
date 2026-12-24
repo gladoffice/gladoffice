@@ -28,6 +28,9 @@ path may be 500,000 characters long (before, 20,000), in such a group or out of 
 route's `delay` is at most 10,000 ms, a camera stop's `at` and `duration` at most 20,000 and
 its `easing` never `on-twos` or `on-threes` (2026-12-16, the document check's step limits;
 a reader drops a field past them).
+A link's `show` may be `last-viewed` or `end` (2026-12-24, compatible), a run's `href`
+`show:last-viewed` or `show:end`: PowerPoint's Last Slide Viewed and End Show; a reader without
+them drops the link.
 
 ## .gladdoc
 

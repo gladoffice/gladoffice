@@ -93,7 +93,7 @@ const textRun = z
       .string()
       .refine(
         isRunHref,
-        'page:<page id>, show:first|last|next|previous, or a web, mail or phone address',
+        'page:<page id>, show:first|last|next|previous|last-viewed|end, or a web, mail or phone address',
       )
       .optional()
       .describe('a link on the run: page:<page id>, show:next…, https://…, mailto:, tel:'),

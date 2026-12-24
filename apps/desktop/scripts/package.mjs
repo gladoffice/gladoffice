@@ -10,8 +10,9 @@
 //     [--arch x64|arm64]
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { createRequire } from 'node:module'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ADDON, ADDON_IN_APP, BUNDLES, engineName } from '../electron/layout.ts'
@@ -272,6 +273,24 @@ export function builderConfig(base, { stage, output, dist, content, version, wor
   return config
 }
 
+/**
+ * A copy of electron-builder's AppImage toolset whose usr/lib for the AppImage is libnotify
+ * alone, which Electron loads for notifications. electron-builder packs the whole folder and
+ * has no option; the app uses none of the others, and libindicator is GPL-3
+ * (docs/spec/desktop-native-notices.md).
+ */
+export function trimToolset(from, to) {
+  cpSync(from, to, {
+    recursive: true,
+    // its tools are relative links to one script, which looks beside itself
+    verbatimSymlinks: true,
+    filter: (path) => {
+      const [top, , library] = relative(from, path).split(sep)
+      return top !== 'lib' || !library || library.startsWith('libnotify.')
+    },
+  })
+}
+
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { stdio: 'inherit', ...options })
   if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} failed`)
@@ -415,6 +434,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // the Electron already installed, when it is this system's (no download)
   if (values.linux && process.platform === 'linux')
     config.electronDist = join(repo, 'node_modules/electron/dist')
+  if (values.linux) {
+    const builder = createRequire(createRequire(import.meta.url).resolve('electron-builder'))
+    const { getAppImageTools } = builder('app-builder-lib/out/toolsets/linux')
+    const { mksquashfs } = await getAppImageTools(config.toolsets.appimage)
+    const toolset = join(stage, 'appimage-toolset')
+    trimToolset(dirname(mksquashfs), toolset)
+    process.env.APPIMAGE_TOOLS_PATH = toolset
+  }
   const { build } = await import('electron-builder')
   await build({
     projectDir: join(stage, 'app'),

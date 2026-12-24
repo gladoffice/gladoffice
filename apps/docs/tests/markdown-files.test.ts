@@ -539,3 +539,45 @@ it('Markdown export maps Word styles to quotes, fences, inline code and emphasis
       '`code` *em* **strong** zitat\n\n> Localized quote\n',
   )
 })
+
+it('Save As Markdown leaves out hidden text and says so; a Markdown file with it is not saved over', async () => {
+  const hidden = [{ type: 'docTextStyle', attrs: { vanish: true } }]
+  const document = {
+    type: 'doc',
+    attrs: { markdownId: 'hidden' },
+    content: [
+      {
+        type: 'docParagraph',
+        attrs: { styleId: 'HTMLPreformatted' },
+        content: [
+          { type: 'text', text: 'code' },
+          { type: 'text', text: ' SECRETCODE', marks: hidden },
+        ],
+      },
+      {
+        type: 'docParagraph',
+        content: [
+          { type: 'text', text: 'Shown' },
+          { type: 'text', text: ' SECRET', marks: hidden },
+        ],
+      },
+    ],
+  }
+  const source = {
+    id: 'hidden',
+    frontmatter: '',
+    encoding: 'utf-8' as const,
+    bom: false,
+    newline: '\n' as const,
+    warnings: [],
+  }
+  const result = await exportMarkdownFile(document, source, { lossy: true })
+  if (!result.ok) throw new Error('Export failed')
+  expect(result.markdown).toBe('```\ncode\n```\n\nShown\n')
+  expect(result.diagnostics).toContainEqual({
+    code: 'unsupported-mark',
+    path: 'doc',
+    severity: 'warning',
+  })
+  expect((await exportMarkdownFile(document, source)).ok).toBe(false)
+})

@@ -16,7 +16,7 @@ const EMPTY: Value = { kind: 'dict', pairs: [] };
 const FIELD_DEFAULTS = new Set(['DA', 'Q']);
 const FORM_KEYS = ['DA', 'DR', 'Q', 'NeedAppearances'];
 
-export interface PageSource {
+interface PageSource {
   source: () => CanonicalPdf;
   pages: [number, number][];
 }

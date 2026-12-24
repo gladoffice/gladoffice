@@ -10,6 +10,7 @@ import { reduceTimeline } from '../../animation/reduce'
 import { buildTimeline, pageContext, type Step, type Timeline } from '../../animation/timeline'
 import type { createSoundPlayer } from '../../sound/player'
 import { stepSounds } from '../../sound/sounds'
+import { sectionRanges } from '../../sections/sections'
 import type { ArtboardDocument, EffectSound, Page } from '../../types'
 import { safeLinkUrl, slideStep } from '../../utils/links'
 
@@ -36,7 +37,8 @@ interface ShowPlace {
   index: number
   nextIndex: number
   prevIndex: number
-  moves: { first(): void; last(): void }
+  lastViewed: number | null
+  moves: { first(): void; last(): void; end(): void }
   /** `linked`: the element whose link to a chosen slide this is */
   go(i: number, how: ShowStep['nav'], linked?: Element): void
 }
@@ -52,7 +54,10 @@ export function followLink(at: Element, show: ShowPlace): boolean {
   // a slide step goes where the keys would
   const step = slideStep(linked.getAttribute('data-link-show'))
   if (step) {
-    if (step === 'first' || step === 'last') show.moves[step]()
+    const seen = show.lastViewed
+    if (step === 'first' || step === 'last' || step === 'end') show.moves[step]()
+    else if (step === 'last-viewed' && seen !== null)
+      show.go(seen, seen < show.index ? 'back' : 'forward')
     else if (step === 'next' && show.nextIndex !== show.index) show.go(show.nextIndex, 'forward')
     else if (step === 'previous' && show.prevIndex !== show.index) show.go(show.prevIndex, 'back')
     return true
@@ -68,6 +73,28 @@ export function followLink(at: Element, show: ShowPlace): boolean {
   // only the window that was clicked may open one (presenter view has two)
   if (url) at.ownerDocument.defaultView?.open(url, '_blank', 'noopener')
   return linked.hasAttribute('data-link-url')
+}
+
+/** a followed zoom with Return to zoom: the slide to come back to, and after which one */
+export interface ZoomReturn {
+  to: number
+  after: number
+}
+
+/** the return of the zoom at slide `from` that leads to slide `to`; null when it has none */
+export function zoomReturn(
+  doc: ArtboardDocument,
+  from: number,
+  to: number,
+  linked?: Element,
+): ZoomReturn | null {
+  if (!linked?.hasAttribute('data-zoom-return')) return null
+  const section =
+    linked.getAttribute('data-zoom') === 'section' &&
+    sectionRanges(doc).find((r) => r.section.id === linked.getAttribute('data-zoom-section'))
+  // a hidden slide at the section's end is never reached
+  const last = section && section.pages.filter((p) => p === to || !doc.pages[p]!.hidden).at(-1)
+  return { to: from, after: last || to }
 }
 
 /**

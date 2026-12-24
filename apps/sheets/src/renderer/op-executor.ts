@@ -21,7 +21,7 @@ import {
   streamedRefSheetList,
   collectStreamedFormulaPrecedents,
 } from './plan-operations'
-import { structuralDeleteFormulaError } from './structural-delete-formulas'
+import { structuralDeleteFormulaError, type DeleteSpanError } from './structural-delete-formulas'
 import {
   type LazyWorkbookState,
   type ActiveWorkbook,
@@ -89,7 +89,7 @@ export async function precheckStructuralDeletes(
   state: LazyWorkbookState,
   workbook: ActiveWorkbook,
   ops: readonly PlannedOp[],
-): Promise<string | null> {
+): Promise<DeleteSpanError | null> {
   const deleteSpanOf = (
     op: PlannedOp,
   ):
@@ -232,7 +232,12 @@ async function applyChangePlanNow(
   try {
     imageData = await prefetchOpImages(plannedOps, options.images)
     const spanError = await precheckStructuralDeletes(state, workbook, plannedOps)
-    if (spanError) throw new Error(options.userFacing ? t('appDeleteSpanFormulas') : spanError)
+    if (spanError)
+      throw new Error(
+        options.userFacing
+          ? `${t('appDeleteSpanFormulas')} (${spanError.cell})`
+          : spanError.message,
+      )
   } catch (error: unknown) {
     const reason = error instanceof Error ? error.message : t('appCannotReadImage')
     setMessage(reason)

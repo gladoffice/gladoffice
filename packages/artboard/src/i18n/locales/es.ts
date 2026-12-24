@@ -295,6 +295,8 @@ export default {
   'Editable slides (.pptx)': 'Diapositivas editables (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'Efectos de animación que PowerPoint sustituye u omite: {count}',
+  'Changed charts saved without their Excel data: {count}':
+    'Gráficos modificados guardados sin sus datos de Excel: {count}',
   'Pictures without alt text: {list}': 'Imágenes sin texto alternativo: {list}',
   'Picture|missing alt text': 'Imagen',
   '{count} more|missing alt text': '{count} más',
@@ -842,6 +844,7 @@ export default {
   Letter: 'Carta',
   'Black and white': 'Blanco y negro',
   'Print hidden slides': 'Imprimir diapositivas ocultas',
+  'Include hidden slides': 'Incluir diapositivas ocultas',
   'Frame slides': 'Enmarcar diapositivas',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Para guardar un PDF con texto real, elige “Guardar como PDF” como impresora.',

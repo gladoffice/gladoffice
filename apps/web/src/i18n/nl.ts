@@ -198,6 +198,7 @@ export default {
   saveFormatTitle: 'Opslaan als',
   saveFormatLabel: 'Opslaan als type',
   saveFormatNoticeMacros: 'Macro’s worden in deze indeling niet opgeslagen.',
+  saveFormatNoticeSigned: 'Door dit bestand te bewerken wordt de digitale handtekening ongeldig.',
   saveFormatNoticeLossy:
     'Deze indeling bewaart alleen de tekst en de basisstructuur. Overige opmaak, lay-out en sommige objecten gaan verloren.',
   saveFormatNoticeConverter:
@@ -311,7 +312,6 @@ export default {
   removeRecoveryFailed: 'De herstelkopie kan niet worden verwijderd: {error}',
   unsupportedType:
     '‘{name}’ is geen ondersteund bestandstype. Open DOCX, XLSX, PPTX, PDF, Markdown of HTML.',
-  newerRecovery: 'Er is een nieuwere lokale herstelkopie van ‘{name}’. Herstellen?',
   openNamedFailed: '‘{name}’ kan niet worden geopend: {error}',
   compositionOpened: '‘{name}’ geopend als nieuwe video.',
   compositionLeftOut: '‘{name}’ geopend als nieuwe video. Weggelaten: {items}',
@@ -352,6 +352,8 @@ export default {
   reload: 'Opnieuw laden',
   reloadConfirm:
     'Sommige bestanden hebben niet-opgeslagen wijzigingen. Sla je werk op voordat je opnieuw laadt. Toch opnieuw laden?',
+  reloadLosesWork:
+    'Van de laatste wijzigingen in deze bestanden kon geen herstelkopie worden gemaakt: {names}. Bij opnieuw laden gaan ze verloren. Toch opnieuw laden?',
   offlineCacheFull:
     'De offline cache is niet beschikbaar of vol. Je kunt online blijven werken; sla belangrijke bestanden op je apparaat op.',
   offlineCacheFailed: 'De offline cache is niet beschikbaar: {error}',
@@ -436,6 +438,7 @@ export default {
   importAnimations: 'Animaties',
   importSlides: 'Overgangen en diainstellingen',
   importObjects: 'Grafieken (nu afbeeldingen) en niet-ondersteunde objecten',
+  importComments: 'Opmerkingenthreads (blijven in het bestand, worden niet weergegeven)',
   agentDock: 'AI-assistent',
   agentDockOpen: 'AI-assistent openen',
   agentDockClose: 'AI-assistent sluiten',
@@ -462,7 +465,7 @@ export default {
   bridgeConnected: 'Externe AI verbonden: {name}',
   bridgeDisconnect: 'Loskoppelen',
   errorPermissionDenied:
-    'De browser heeft de toestemming geweigerd. Je document is nog geopend; sta toegang toe of gebruik Opslaan als.',
+    'De toestemming om naar het bestand te schrijven is geweigerd. Je document is nog geopend; sta toegang toe of gebruik Opslaan als.',
   errorReadDenied:
     'Er is geen toestemming gegeven om het bestand te lezen. Open het opnieuw en sta toegang toe.',
   errorStorageFull:
@@ -478,6 +481,8 @@ export default {
   errorPermissionsNotKept:
     'De toegangsrechten van dit bestand kunnen niet behouden blijven. Sla het onder een andere naam op.',
   errorFileInUse: 'Een ander programma gebruikt dit bestand. Probeer het opnieuw.',
+  errorFolderMissing:
+    'Het station of de map van het bestand is niet gevonden. Sluit het aan en probeer het opnieuw, of sla een geopend document elders op met Opslaan als.',
   starFile: '‘{name}’ een ster geven',
   unstarFile: 'De ster van ‘{name}’ verwijderen',
   removeRecent: '‘{name}’ uit de lijst verwijderen',
@@ -703,6 +708,12 @@ export default {
   errorOtherKind: '‘{name}’ bevat een ander soort GladOffice-document. Kies een andere naam.',
   errorUncheckedTarget:
     '‘{name}’ kon niet worden gelezen. Daardoor is niet te controleren of het project uit een nieuwere versie van GladOffice komt. Sla het op onder een andere naam.',
+  errorChangedOnDisk:
+    '‘{name}’ is door een ander programma op schijf gewijzigd nadat het hier is geopend.',
+  changedOnDiskAsk: 'Vervangen door jouw versie, of jouw versie onder een andere naam opslaan?',
+  changedOnDiskReplace: 'Vervangen',
+  changedOnDiskOpen:
+    '‘{name}’ is door een ander programma op schijf gewijzigd. Dit tabblad behoudt je niet-opgeslagen wijzigingen, en Opslaan vraagt om bevestiging voordat het bestand wordt vervangen.',
   saveFormat_lottie: 'Lottie-animatie (.json)',
   saveFormat_dotlottie: 'dotLottie-animatie (.lottie)',
   saveFormat_svg_optimized: 'Geoptimaliseerde SVG (.svg)',

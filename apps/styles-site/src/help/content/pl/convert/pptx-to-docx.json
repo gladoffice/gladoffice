@@ -44,7 +44,7 @@
       "text": "Notatki prelegenta są zwykłym tekstem, bez pogrubienia, list i innego formatowania."
     },
     {
-      "text": "Ukryte slajdy są uwzględniane. Animacje i wideo są pokazane jako nieruchomy obraz."
+      "text": "Ukryte slajdy są pomijane, chyba że włączysz opcję „Uwzględnij ukryte slajdy”. Animacje i wideo są pokazane jako nieruchomy obraz."
     },
     {
       "text": "Eksportowana jest cała prezentacja: nie można wybrać zakresu slajdów ani kilku slajdów w wierszu."

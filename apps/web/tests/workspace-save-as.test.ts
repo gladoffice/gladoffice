@@ -23,7 +23,7 @@ const f = vi.hoisted(() => ({
   autosave: {
     put: vi.fn(async () => {}),
     remove: vi.fn(async () => {}),
-    get: vi.fn(),
+    get: vi.fn(async (): Promise<unknown> => undefined),
     list: vi.fn(async () => []),
   },
   files: {
@@ -885,6 +885,29 @@ it.each(['docs', 'sheets', 'slides'] as const)(
   },
 )
 
+it('the first Save of an edited protected file whose package is signed says so, once', async () => {
+  const tab = workspace.createTab('sheets', source)
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      context.onSigned?.()
+      return { save, saveFormats: () => formats, dispose: vi.fn() }
+    },
+  }))
+  // nobody edited it: its own bytes, its signature kept
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.askSaveFormat).not.toHaveBeenCalled()
+  expect((f.files.save.mock.calls[0]![0] as OfficeFile).bytes).toEqual(source.bytes)
+  f.askSaveFormat.mockImplementationOnce(async (_name, list: SaveFormat[]) => list[0])
+  for (let edit = 0; edit < 2; edit++) {
+    tab.dirty = true
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(f.askSaveFormat).toHaveBeenCalledOnce()
+  }
+  expect(f.askSaveFormat.mock.calls[0]![1]).toEqual(
+    formats.map((format) => ({ ...format, signed: true })),
+  )
+})
+
 it('a signed file reopened on other bytes, its hidden data removed or an earlier version, still says so', async () => {
   const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
   const tab = await mounted(signedFile())
@@ -909,6 +932,15 @@ it('a signed file nobody edited is saved as its own bytes, its signature kept', 
   const [written, options] = f.files.save.mock.calls[0] as unknown as [OfficeFile, object]
   expect(written.bytes).toEqual(file.bytes)
   expect(options).toMatchObject({ saveAs: false })
+})
+
+it('a signed file its editor writes as another type never puts its own bytes under that name', async () => {
+  const signed = { 'META-INF/documentsignatures.xml': new Uint8Array() }
+  const tab = await mounted({ ...source, name: 'Report.odt', bytes: zipSync(signed) })
+  expect(await workspace.saveTab(tab)).toBe(true)
+  const [written, options] = f.files.save.mock.calls[0] as unknown as [OfficeFile, object]
+  expect(new TextDecoder().decode(written.bytes)).toBe('docx')
+  expect(options).toMatchObject({ saveAs: true })
 })
 
 it('a tab reopened after a cross-format Save As ignores save-as-first', async () => {

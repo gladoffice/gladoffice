@@ -35,6 +35,7 @@ import {
   cancelled,
   HeardMix,
   PREVIEW,
+  taskText,
   type Heard,
   type Selection,
   type SpeechMade,
@@ -123,13 +124,7 @@ export class AudioController {
 
   /** the running task's step and its share done, as the toolbar and a dialog show it */
   get taskText(): string {
-    const task = this.task
-    if (!task) return ''
-    const share =
-      task.progress === undefined
-        ? ''
-        : ` ${new Intl.NumberFormat(this.lang, { style: 'percent', maximumFractionDigits: 0 }).format(task.progress)}`
-    return task.label() + share
+    return this.task ? taskText(this.task, this.lang) : ''
   }
 
   /** the toolbar's line: what went wrong with the last command */

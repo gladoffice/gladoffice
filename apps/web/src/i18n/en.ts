@@ -364,7 +364,6 @@ export const en = {
   removeRecoveryFailed: 'Could not remove the recovery copy: {error}',
   unsupportedType:
     '“{name}” is not a supported file type. Open DOCX, XLSX, PPTX, PDF, Markdown or HTML.',
-  newerRecovery: 'A newer local recovery copy of “{name}” is available. Restore it?',
   openNamedFailed: 'Could not open “{name}”: {error}',
   compositionOpened: 'Opened “{name}” as a new video.',
   compositionLeftOut: 'Opened “{name}” as a new video. Left out: {items}',
@@ -387,7 +386,7 @@ export const en = {
   convertReasonNoVideo: 'This browser cannot write video',
   storageUnavailable: 'Browser storage is unavailable: {error}',
   errorPermissionDenied:
-    'The browser denied permission. Your document is still open; allow access or use Save As.',
+    'Permission to write the file was denied. Your document is still open; allow access or use Save As.',
   errorReadDenied: 'Reading the file was not allowed. Open it again and allow access.',
   errorStorageFull:
     'Browser storage is full. Download your document before clearing storage or closing this tab.',
@@ -417,6 +416,9 @@ export const en = {
   errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
   // a desktop save on Windows refused: another program holds the file (a sharing violation)
   errorFileInUse: 'The file is in use by another program — try again.',
+  // the drive is unplugged, the share offline, or the folder was renamed; follows "Could not save …:"
+  errorFolderMissing:
+    'Its drive or folder cannot be found. Connect it and try again, or save an open document elsewhere with Save As.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -521,6 +523,7 @@ export const en = {
   importAnimations: 'Animations',
   importSlides: 'Transitions and slide settings',
   importObjects: 'Charts (now images) and unsupported objects',
+  importComments: 'Threaded comments (kept in the file, not shown)',
   starFile: 'Star “{name}”',
   unstarFile: 'Remove the star from “{name}”',
   removeRecent: 'Remove “{name}” from the list',

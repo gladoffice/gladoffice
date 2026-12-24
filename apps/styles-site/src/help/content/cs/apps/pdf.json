@@ -47,7 +47,7 @@
     {
       "glyph": "layout-grid",
       "title": "Uspořádání a vzhled stránek",
-      "text": "Odstraňujte, extrahujte, nahrazujte, otáčejte a ořezávejte stránky nebo obraťte jejich pořadí. Rozdělte PDF do více souborů, změňte velikost všech stránek podle formátu papíru, vytiskněte více stránek na list (N-up) nebo rozdělte každou stránku podle mřížky. Přidejte záhlaví a zápatí, čísla stránek, Batesovo číslování, vodoznak nebo pozadí. Později je můžete vybrat a odstranit."
+      "text": "Odstraňujte, extrahujte, nahrazujte, otáčejte a ořezávejte stránky nebo obraťte jejich pořadí. Rozdělte PDF do více souborů, změňte velikost všech stránek podle formátu papíru, vytiskněte více stránek na list (N-up) nebo rozdělte každou stránku podle mřížky. Přidejte záhlaví a zápatí, čísla stránek, Batesovo číslování, vodoznak nebo pozadí. Později je můžete vybrat a odstranit. Příkazem **Zpět** lze vrátit až 20 těchto kroků."
     },
     {
       "glyph": "scan-text",

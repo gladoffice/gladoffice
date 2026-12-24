@@ -7,6 +7,7 @@ import { pageHeight, pxPerInch } from '../utils/pages'
 import { pdfFonts } from '../fonts/pdf-faces'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 import { pageShot } from '../fly-through/shot'
+import { shownPages } from './print'
 
 /** the longest PDF page side, in points: 200 in, the PDF limit */
 const MAX_PAGE_PT = 14400
@@ -49,7 +50,7 @@ export function pdfPageGeometry(
 export async function exportPdf(
   doc: ArtboardDocument,
   opts: {
-    /** page indexes to include, default all */
+    /** page indexes to include, default `shownPages` */
     pageIndexes?: number[]
     /** picture density: `scale` × 144 dots per PDF inch, default 2 (288 dpi) */
     scale?: number
@@ -65,7 +66,7 @@ export async function exportPdf(
     import('@gladoffice/pdf-text'),
     import('modern-screenshot'),
   ])
-  const indexes = (opts.pageIndexes ?? doc.pages.map((_, i) => i)).filter(
+  const indexes = (opts.pageIndexes ?? shownPages(doc)).filter(
     (i) => i >= 0 && i < doc.pages.length,
   )
   const pdf = await PDFDocument.create({ updateMetadata: false })

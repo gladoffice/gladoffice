@@ -292,6 +292,8 @@ export default {
   'Editable slides (.pptx)': 'สไลด์ที่แก้ไขได้ (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint จะแทนที่เอฟเฟกต์แอนิเมชัน {count} รายการด้วยเอฟเฟกต์อื่นหรือข้ามไป',
+  'Changed charts saved without their Excel data: {count}':
+    'แผนภูมิที่แก้ไขแล้วซึ่งบันทึกโดยไม่มีข้อมูล Excel: {count}',
   'Pictures without alt text: {list}': 'รูปภาพที่ไม่มีข้อความแสดงแทน: {list}',
   'Picture|missing alt text': 'รูปภาพ',
   '{count} more|missing alt text': 'อีก {count} รูป',
@@ -830,6 +832,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'ขาวดำ',
   'Print hidden slides': 'พิมพ์สไลด์ที่ซ่อนอยู่',
+  'Include hidden slides': 'รวมสไลด์ที่ซ่อนอยู่',
   'Frame slides': 'ใส่กรอบสไลด์',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'หากต้องการบันทึก PDF ที่มีข้อความจริง ให้เลือก “บันทึกเป็น PDF” เป็นเครื่องพิมพ์',

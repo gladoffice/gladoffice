@@ -514,7 +514,9 @@ const TRANSFORMS = new Set(['none', 'uppercase', 'lowercase', 'capitalize'])
 /** a run's link: `page:<page id>`, a slide show step, or a plain web, mail or phone address */
 export const isRunHref = (v: unknown): v is string =>
   typeof v === 'string' &&
-  (/^page:[\w-]+$/.test(v) || /^show:(first|last|next|previous)$/.test(v) || safeLinkUrl(v) === v)
+  (/^page:[\w-]+$/.test(v) ||
+    /^show:(first|last|next|previous|last-viewed|end)$/.test(v) ||
+    safeLinkUrl(v) === v)
 
 function cleanOverride(k: RunStyleKey, v: unknown): unknown {
   switch (k) {

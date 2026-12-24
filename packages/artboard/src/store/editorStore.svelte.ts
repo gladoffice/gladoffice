@@ -9,7 +9,6 @@ import type {
   CanvasElement,
   Fill,
   GroupElement,
-  MasterPage,
   MediaElement,
   Page,
   ColorScheme,
@@ -90,6 +89,7 @@ import { provideCanvasHost } from '../components/canvas/host'
 import { designedCount, StandardPagesStore, withoutGenerated } from './standard-pages'
 import { sameTree } from './same-tree'
 import { relaidOut } from './relaid-out'
+import type { MasterView } from './master-view'
 import { FIT_MARGIN, fitView, type FitMode } from './fit-view'
 
 export { findElement, relaidOut }
@@ -108,7 +108,6 @@ export const MAX_ZOOM = 5
 
 export type { ReorderOp }
 import type { PanelId } from './panel-id'
-export type { PanelId }
 
 export interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */
@@ -181,18 +180,7 @@ class EditorStore {
   get unsaved() {
     return this.dirty || this.neverSaved
   }
-  /**
-   * Slide Master view: the document's pages are the master and its layouts while it is
-   * open; this keeps the slides, the history and the masters as they were.
-   */
-  masterView = $state.raw<{
-    slides: Page[]
-    pageIndex: number
-    past: ArtboardDocument[]
-    before: ArtboardDocument
-    /** the master pages as the view opened (made then for a deck that had none) */
-    masters: MasterPage[]
-  } | null>(null)
+  masterView = $state.raw<MasterView | null>(null)
 
   page = $derived(this.doc.pages[this.pageIndex])
   selectedElements = $derived(
@@ -394,6 +382,7 @@ class EditorStore {
       slides: opened.pages,
       pageIndex: this.pageIndex,
       past: this.past,
+      future: this.future,
       before,
       masters,
     }
@@ -404,7 +393,7 @@ class EditorStore {
     }
     // the visit is one undo step: history inside it starts empty
     this.past = []
-    this.#dropFuture()
+    this.future = []
     this.pageIndex = Math.min(1, this.doc.pages.length - 1)
     this.selection = []
   }
@@ -444,8 +433,11 @@ class EditorStore {
     this.masterView = null
     this.doc = changed ? closed : view.before
     this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past
-    this.future = []
-    if (changed) this.dirty = true
+    this.future = view.future
+    if (changed) {
+      this.#dropFuture()
+      this.dirty = true
+    }
     this.pageIndex = clamp(view.pageIndex, 0, this.doc.pages.length - 1)
     this.selection = []
   }

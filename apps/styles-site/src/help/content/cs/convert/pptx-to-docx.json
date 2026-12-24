@@ -44,7 +44,7 @@
       "text": "Poznámky lektora se přenesou jako prostý text bez tučného písma, seznamů nebo dalšího formátování."
     },
     {
-      "text": "Skryté snímky se zahrnou. Animace a video se zobrazí jako nehybný obrázek."
+      "text": "Skryté snímky se vynechají, pokud nezapnete „Zahrnout skryté snímky“. Animace a video se zobrazí jako nehybný obrázek."
     },
     {
       "text": "Exportuje se celá prezentace: nelze vybrat rozsah snímků ani více snímků na řádek."

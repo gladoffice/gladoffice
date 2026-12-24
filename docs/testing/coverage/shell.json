@@ -2706,7 +2706,7 @@
       "defined": "apps/web/src/components/Notices.svelte",
       "tests": [
         "apps/web/tests/workspace-recovery.test.ts › recovery copies no tab claims are offered in one notice, to restore or discard",
-        "apps/web/tests/workspace-recovery.test.ts › a declined recovery copy is not restored after a reload"
+        "apps/web/tests/workspace-recovery.test.ts › a discarded recovery copy is not restored after a reload"
       ],
       "status": "covered",
       "manual": true

@@ -545,6 +545,7 @@ export const ko = {
   appPdfExportFailed: 'PDF를 내보낼 수 없습니다.',
   appPrintPreparing: '인쇄를 준비하는 중…',
   appPrintSent: '프린터로 전송했습니다.',
+  appVisualsNotReady: '일부 차트나 그림이 준비되지 않아 빠졌습니다. 다시 시도하세요.',
   appPrintCanceled: '인쇄가 취소되었습니다.',
   appPrintFailed: '인쇄할 수 없습니다.',
   appPrintNeedsFullLoad:

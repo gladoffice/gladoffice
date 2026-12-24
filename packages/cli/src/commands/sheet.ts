@@ -13,6 +13,7 @@ export const sheetCommand: CommandDef = {
   usage: 'sheet <read|apply|check> <file.xlsx> (--cells <file|-> | --ops <file|->) [options]',
   options: [
     FAIL_ON_OPTION,
+    { name: 'password', value: 'pw', description: 'password of an encrypted .xlsx (kept on save)' },
     { name: 'sheet', value: 'name', description: 'worksheet (default: the active one)' },
     { name: 'range', value: 'A1:D20', description: 'read: cell range (default: up to 500×100)' },
     { name: 'cols', value: 'A,C,E:G', description: 'read: only these columns of the range' },
@@ -63,8 +64,7 @@ export const sheetCommand: CommandDef = {
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
     {
       name: 'force',
-      description:
-        'apply: overwrite an existing --out file, or write while GladOffice has the file open',
+      description: 'apply: overwrite an existing --out file',
     },
   ],
   run: (args, ctx) => import('./sheet-run').then((m) => m.run(args, ctx)),

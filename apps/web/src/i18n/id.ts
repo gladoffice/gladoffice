@@ -198,6 +198,7 @@ export default {
   saveFormatTitle: 'Simpan Sebagai',
   saveFormatLabel: 'Simpan sebagai jenis',
   saveFormatNoticeMacros: 'Makro tidak disimpan dalam format ini.',
+  saveFormatNoticeSigned: 'Mengedit file ini membuat tanda tangan digitalnya tidak lagi berlaku.',
   saveFormatNoticeLossy:
     'Format ini hanya mempertahankan teks dan struktur dasar. Pemformatan lain, tata letak, dan beberapa objek akan hilang.',
   saveFormatNoticeConverter:
@@ -309,7 +310,6 @@ export default {
   removeRecoveryFailed: 'Tidak dapat menghapus salinan pemulihan: {error}',
   unsupportedType:
     '“{name}” bukan jenis file yang didukung. Buka DOCX, XLSX, PPTX, PDF, Markdown, atau HTML.',
-  newerRecovery: 'Ada salinan pemulihan lokal yang lebih baru untuk “{name}”. Pulihkan?',
   openNamedFailed: 'Tidak dapat membuka “{name}”: {error}',
   compositionOpened: '“{name}” dibuka sebagai video baru.',
   compositionLeftOut: '“{name}” dibuka sebagai video baru. Dilewati: {items}',
@@ -348,6 +348,8 @@ export default {
   reload: 'Muat ulang',
   reloadConfirm:
     'Beberapa file memiliki perubahan yang belum disimpan. Simpan pekerjaan Anda sebelum memuat ulang. Tetap muat ulang?',
+  reloadLosesWork:
+    'Salinan pemulihan untuk perubahan terbaru tidak dapat dibuat bagi: {names}. Memuat ulang akan menghilangkan perubahan itu. Tetap muat ulang?',
   offlineCacheFull:
     'Cache offline tidak tersedia atau penuh. Anda tetap dapat bekerja secara online; simpan file penting ke perangkat Anda.',
   offlineCacheFailed: 'Cache offline tidak tersedia: {error}',
@@ -431,6 +433,7 @@ export default {
   importAnimations: 'Animasi',
   importSlides: 'Transisi dan pengaturan slide',
   importObjects: 'Bagan (sekarang berupa gambar) dan objek yang tidak didukung',
+  importComments: 'Utas komentar (tetap ada di file, tidak ditampilkan)',
   agentDock: 'Asisten AI',
   agentDockOpen: 'Buka asisten AI',
   agentDockClose: 'Tutup asisten AI',
@@ -457,7 +460,7 @@ export default {
   bridgeConnected: 'AI eksternal terhubung: {name}',
   bridgeDisconnect: 'Putuskan',
   errorPermissionDenied:
-    'Browser menolak izin. Dokumen Anda masih terbuka; izinkan akses atau gunakan Simpan Sebagai.',
+    'Izin untuk menulis file ditolak. Dokumen Anda masih terbuka; izinkan akses atau gunakan Simpan Sebagai.',
   errorReadDenied: 'Pembacaan file tidak diizinkan. Buka lagi file tersebut dan izinkan akses.',
   errorStorageFull:
     'Penyimpanan browser penuh. Unduh dokumen Anda sebelum mengosongkan penyimpanan atau menutup tab ini.',
@@ -471,6 +474,8 @@ export default {
   errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
   errorPermissionsNotKept: 'Izin file ini tidak dapat dipertahankan — simpan dengan nama lain.',
   errorFileInUse: 'File sedang digunakan oleh program lain — coba lagi.',
+  errorFolderMissing:
+    'Drive atau foldernya tidak dapat ditemukan. Sambungkan lalu coba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
   starFile: 'Beri bintang pada “{name}”',
   unstarFile: 'Hapus bintang dari “{name}”',
   removeRecent: 'Hapus “{name}” dari daftar',
@@ -689,6 +694,11 @@ export default {
   errorOtherKind: '{name} berisi dokumen GladOffice jenis lain. Pilih nama lain.',
   errorUncheckedTarget:
     '{name} tidak dapat dibaca untuk memastikan bahwa proyek itu bukan dari versi GladOffice yang lebih baru. Simpan dengan nama lain.',
+  errorChangedOnDisk: '“{name}” telah diubah di disk oleh program lain sejak dibuka di sini.',
+  changedOnDiskAsk: 'Ganti dengan versi Anda, atau simpan versi Anda dengan nama lain?',
+  changedOnDiskReplace: 'Ganti',
+  changedOnDiskOpen:
+    '“{name}” telah diubah di disk oleh program lain. Tab ini tetap memuat perubahan Anda yang belum disimpan, dan Simpan akan bertanya sebelum mengganti file.',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG Teroptimasi (.svg)',

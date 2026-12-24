@@ -294,6 +294,8 @@ export default {
   'Editable slides (.pptx)': 'Slide yang dapat diedit (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint mengganti {count} efek animasi dengan efek lain atau melewatinya',
+  'Changed charts saved without their Excel data: {count}':
+    'Bagan yang diubah dan disimpan tanpa data Excel-nya: {count}',
   'Pictures without alt text: {list}': 'Gambar tanpa teks alternatif: {list}',
   'Picture|missing alt text': 'Gambar',
   '{count} more|missing alt text': '{count} lainnya',
@@ -836,6 +838,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Hitam putih',
   'Print hidden slides': 'Cetak slide tersembunyi',
+  'Include hidden slides': 'Sertakan slide tersembunyi',
   'Frame slides': 'Beri bingkai pada slide',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Untuk menyimpan PDF dengan teks asli, pilih “Simpan sebagai PDF” sebagai printer.',

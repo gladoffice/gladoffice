@@ -120,6 +120,7 @@ import {
   fieldDisplayOf,
   fieldLabel,
   fieldStackAfter,
+  leftOutText,
   markInsideFieldCode,
   tagAttr,
   tocLevelOf,
@@ -556,6 +557,8 @@ export async function parseDocx(
   bandWrappedBoxesBeforeTables(blocks)
   normalizeImageZOrders(blocks)
   applyProtectedLeadingBreaks(blocks)
+  for (const block of blocks)
+    if (block.previewText) block.leftOut ??= leftOutText(block.originalXml ?? '', styles)
 
   const readHf = (kind: 'header' | 'footer', hfType: 'default' | 'first' | 'even') =>
     readHeaderFooterPart(
@@ -3878,6 +3881,7 @@ function foldFieldCodeParagraphs(blocks: Block[], ctx: BuildContext): void {
     }
     tail.fieldDisplay = fieldDisplay
     tail.previewText = plainText(joined)
+    tail.leftOut = leftOutText(joined, ctx.styles)
     tail.label = fieldLabel(joined)
     for (let k = i; k < end; k++) {
       blocks[k].invisibleMarker = true
@@ -3929,7 +3933,7 @@ function fieldResultRuns(xml: string, ctx: BuildContext, visible: string): Field
   const runs: FieldRun[] = []
   for (const r of extractRuns(pNode, ctx)) {
     if (r.text === '' || r.vanish) continue
-    const run: FieldRun = { text: r.text }
+    const run: FieldRun = { text: r.text, ...(r.del ? { del: r.del } : {}) }
     if (r.bold !== undefined) run.bold = r.bold
     if (r.italic !== undefined) run.italic = r.italic
     if (r.underline) run.underline = true

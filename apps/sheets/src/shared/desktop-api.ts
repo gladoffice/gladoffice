@@ -143,8 +143,12 @@ export interface WorkbookExportPdfRequest {
   evenPages?: PdfPageVariant | undefined
 }
 
-/// A PDF request; `formulasPending`: the recalculation had not finished in the export's wait.
-export type PdfExportRequest = WorkbookExportPdfRequest & { formulasPending?: boolean }
+/// A PDF request; `formulasPending`: the recalculation had not finished in the export's wait;
+/// `visualsMissing`: a chart, picture or shape was not ready and is left out.
+export type PdfExportRequest = WorkbookExportPdfRequest & {
+  formulasPending?: boolean
+  visualsMissing?: boolean
+}
 
 /// `substitutedFonts`: the families written in a metric-compatible substitute, as
 /// their bytes could not be embedded (docs/spec/fonts.md, Exports).

@@ -196,6 +196,7 @@ export default {
   saveFormatTitle: 'Zapisz jako',
   saveFormatLabel: 'Zapisz jako typ',
   saveFormatNoticeMacros: 'Makra nie są zapisywane w tym formacie.',
+  saveFormatNoticeSigned: 'Edycja tego pliku unieważni jego podpis cyfrowy.',
   saveFormatNoticeLossy:
     'Ten format zachowuje tylko tekst i podstawową strukturę. Pozostałe formatowanie, układ oraz niektóre obiekty zostaną utracone.',
   saveFormatNoticeConverter:
@@ -308,7 +309,6 @@ export default {
   removeRecoveryFailed: 'Nie udało się usunąć kopii odzyskiwania: {error}',
   unsupportedType:
     '„{name}” nie jest obsługiwanym typem pliku. Otwórz DOCX, XLSX, PPTX, PDF, Markdown lub HTML.',
-  newerRecovery: 'Dostępna jest nowsza lokalna kopia odzyskiwania „{name}”. Przywrócić ją?',
   openNamedFailed: 'Nie udało się otworzyć „{name}”: {error}',
   compositionOpened: '„{name}” otwarto jako nowe wideo.',
   compositionLeftOut: '„{name}” otwarto jako nowe wideo. Pominięto: {items}',
@@ -347,6 +347,8 @@ export default {
   reload: 'Wczytaj ponownie',
   reloadConfirm:
     'Niektóre pliki mają niezapisane zmiany. Zapisz swoją pracę przed ponownym wczytaniem. Wczytać ponownie mimo to?',
+  reloadLosesWork:
+    'Nie udało się utworzyć kopii odzyskiwania najnowszych zmian w: {names}. Ponowne wczytanie spowoduje ich utratę. Wczytać ponownie mimo to?',
   offlineCacheFull:
     'Pamięć podręczna offline jest niedostępna lub pełna. Możesz dalej pracować online; zapisz ważne pliki na swoim urządzeniu.',
   offlineCacheFailed: 'Pamięć podręczna offline jest niedostępna: {error}',
@@ -431,6 +433,7 @@ export default {
   importAnimations: 'Animacje',
   importSlides: 'Przejścia i ustawienia slajdów',
   importObjects: 'Wykresy (teraz obrazy) i nieobsługiwane obiekty',
+  importComments: 'Komentarze w wątkach (pozostają w pliku, nie są wyświetlane)',
   agentDock: 'Asystent AI',
   agentDockOpen: 'Otwórz asystenta AI',
   agentDockClose: 'Zamknij asystenta AI',
@@ -457,7 +460,7 @@ export default {
   bridgeConnected: 'Połączono zewnętrzną AI: {name}',
   bridgeDisconnect: 'Rozłącz',
   errorPermissionDenied:
-    'Przeglądarka odmówiła uprawnień. Dokument jest nadal otwarty; zezwól na dostęp lub użyj opcji Zapisz jako.',
+    'Odmówiono uprawnień do zapisu pliku. Dokument jest nadal otwarty; zezwól na dostęp lub użyj opcji Zapisz jako.',
   errorReadDenied: 'Nie zezwolono na odczyt pliku. Otwórz go ponownie i zezwól na dostęp.',
   errorStorageFull:
     'Pamięć przeglądarki jest pełna. Pobierz dokument, zanim wyczyścisz pamięć lub zamkniesz tę kartę.',
@@ -471,6 +474,8 @@ export default {
   errorNotAPackage: '„{name}” nie jest folderem dokumentu GladOffice.',
   errorPermissionsNotKept: 'Nie można zachować uprawnień tego pliku. Zapisz go pod inną nazwą.',
   errorFileInUse: 'Inny program używa tego pliku. Spróbuj ponownie.',
+  errorFolderMissing:
+    'Nie można znaleźć dysku lub folderu tego pliku. Podłącz go i spróbuj ponownie albo zapisz otwarty dokument w innym miejscu za pomocą opcji Zapisz jako.',
   starFile: 'Oznacz „{name}” gwiazdką',
   unstarFile: 'Usuń gwiazdkę z „{name}”',
   removeRecent: 'Usuń „{name}” z listy',
@@ -693,6 +698,11 @@ export default {
   errorOtherKind: '„{name}” zawiera dokument GladOffice innego typu. Wybierz inną nazwę.',
   errorUncheckedTarget:
     'Nie udało się odczytać „{name}”, aby sprawdzić, czy to nie projekt z nowszej wersji GladOffice. Zapisz projekt pod inną nazwą.',
+  errorChangedOnDisk: 'Od otwarcia tutaj inny program zmienił na dysku plik „{name}”.',
+  changedOnDiskAsk: 'Zamienić go na Twoją wersję czy zapisać Twoją wersję pod inną nazwą?',
+  changedOnDiskReplace: 'Zamień',
+  changedOnDiskOpen:
+    'Inny program zmienił na dysku plik „{name}”. Ta karta zachowuje Twoje niezapisane zmiany, a polecenie Zapisz zapyta przed zastąpieniem pliku.',
   saveFormat_lottie: 'Animacja Lottie (.json)',
   saveFormat_dotlottie: 'Animacja dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Zoptymalizowany obraz SVG (.svg)',

@@ -105,24 +105,30 @@ export function installPictureTransfer(
     host.insert(file, null)
   }
   const onDragOver = (event: DragEvent): void => {
-    if (host.isCellEditing()) return
     if (!event.dataTransfer || !transferHasImage(event.dataTransfer)) return
     event.preventDefault()
     event.dataTransfer.dropEffect = 'copy'
   }
   const onDrop = (event: DragEvent): void => {
-    if (host.isCellEditing()) return
-    const file = event.dataTransfer ? pickTransferImage(event.dataTransfer) : null
-    if (!file) return
+    const files = [...(event.dataTransfer?.files ?? [])].filter((file) =>
+      file.type.startsWith('image/'),
+    )
+    if (files.length === 0) return
     event.preventDefault()
     event.stopPropagation()
-    host.insert(file, host.cellAtPoint(event.clientX, event.clientY))
+    const at = host.cellAtPoint(event.clientX, event.clientY)
+    files.forEach((file, step) =>
+      host.insert(file, at && { row: at.row + step, column: at.column + step }),
+    )
   }
+  // the window leaves these to the grid (docs/spec/shell.md, File drop zones)
+  gridHost.setAttribute('data-file-drop', [...PICTURE_MEDIA_TYPES].join(' '))
   window.addEventListener('paste', onPaste, true)
   gridHost.addEventListener('dragover', onDragOver, true)
   gridHost.addEventListener('drop', onDrop, true)
   return () => {
     window.removeEventListener('paste', onPaste, true)
+    gridHost.removeAttribute('data-file-drop')
     gridHost.removeEventListener('dragover', onDragOver, true)
     gridHost.removeEventListener('drop', onDrop, true)
   }
