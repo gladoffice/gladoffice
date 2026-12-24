@@ -404,9 +404,11 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             ? tableTextsPatchFromModel(model, original, runsOnly)
             : null
         let unpatched = false
+        // the table as it was opened, by the way an edited one takes: the save compares the two
+        const opened = () => pmTableToModel(blockToPmNode(original))
         const patched =
           tableTexts && tableTexts !== 'regenerate' && baseXml
-            ? patchTableCellTexts(baseXml, tableTexts, original.table, () => (unpatched = true))
+            ? patchTableCellTexts(baseXml, tableTexts, opened(), () => (unpatched = true))
             : null
         if (patched !== null && !unpatched) {
           changedCount++

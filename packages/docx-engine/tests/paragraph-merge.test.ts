@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/docs-source-roundtrip.md, An edited paragraph
 import { describe, expect, it } from 'vitest'
-import { mergeParagraph } from '../src/glad/paragraph-merge'
+import { mergeParagraph, overParagraph } from '../src/glad/paragraph-merge'
 
 const p = (inner: string, pPr = '') => `<w:p>${pPr}${inner}</w:p>`
 const r = (text: string, rPr = '') =>
@@ -183,6 +183,57 @@ describe('an edited paragraph keeps its original XML', () => {
     expect(mergeParagraph(own, p(r('A') + pic(1) + r('B')), p(r('A') + pic(2) + r('B')))).toBe(
       own.replace('cx="1"', 'cx="2"'),
     )
+  })
+
+  describe('an original that cannot be merged is written over, with what only it has at the ends', () => {
+    // a comment before its properties, as no writer of Word files makes
+    const odd = (inner: string) => `<w:p w:rsidR="7"><!-- x --><w:pPr/>${inner}</w:p>`
+    const over = (inner: string, was: string, now: string, carried?: Set<string>) => {
+      expect(mergeParagraph(odd(inner), p(was), p(now), carried)).toBeNull()
+      return overParagraph(odd(inner), p(was), p(now), carried)
+    }
+    const full = (inner: string) => `<w:p w:rsidR="7">${inner}</w:p>`
+
+    it('ranges, with their own ids', () => {
+      const perm = ['<w:permStart w:id="8"/>', '<w:permEnd w:id="8"/>']
+      expect(over(r('a') + perm[0] + z + r('b'), r('ab'), r('abc'))).toBe(
+        full(perm[0] + r('abc') + z),
+      )
+      // one the writer writes has another id
+      const [a2, z2] = mark('9', 'here')
+      expect(over(r('b') + a + r('c'), a2 + r('bc') + z2, a2 + r('bcd') + z2)).toBe(
+        full(a + r('bcd')),
+      )
+    })
+    it('a bookmark taken away does not come back', () => {
+      const [a2, z2] = mark('9', 'here')
+      expect(over(a + r('b') + z, a2 + r('b') + z2, r('bc'))).toBe(full(r('bc')))
+    })
+    it('a comment stays unless another paragraph has it', () => {
+      const [from, to] = ['Start', 'End'].map((end) => `<w:commentRange${end} w:id="2"/>`)
+      const ref = '<w:r><w:rPr><w:rStyle w:val="R"/></w:rPr><w:commentReference w:id="2"/></w:r>'
+      const noted = from + r('b') + to + ref
+      expect(over(noted, noted, r('c'))).toBe(full(from + r('c') + to + ref))
+      expect(over(noted, noted, r('c'), new Set(['2']))).toBe(full(r('c')))
+    })
+    it('the parts of a field of another paragraph, once', () => {
+      const [code, separate, end] = [
+        '<w:r><w:instrText>IF 1</w:instrText></w:r>',
+        '<w:r><w:fldChar w:fldCharType="separate"/></w:r>',
+        '<w:r><w:fldChar w:fldCharType="end"/></w:r>',
+      ]
+      expect(over(code + separate + r('b') + end, r('b'), r('bc'))).toBe(
+        full(code + separate + r('bc') + end),
+      )
+      expect(over(r('b') + end, r('b') + end, r('bc') + end)).toBe(full(r('bc') + end))
+    })
+    it('a control with nothing in it, and an object the reader does not show', () => {
+      const empty = '<w:sdt><w:sdtPr/><w:sdtContent></w:sdtContent></w:sdt>'
+      const shape = '<w:r><w:pict><v:rect/></w:pict></w:r>'
+      expect(over(empty + shape + r('b'), r('b'), r('bc'))).toBe(full(r('bc') + empty + shape))
+      // not when the text is not the one opened: the object may be one the person deleted
+      expect(over(shape + r('other'), r('b'), r('bc'))).toBe(full(r('bc')))
+    })
   })
 
   it('markup that is not whole ends the reading, never hangs it', () => {

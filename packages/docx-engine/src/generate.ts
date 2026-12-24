@@ -45,7 +45,7 @@ import {
   type CellParagraphPropertiesPatch,
 } from './revision-xml'
 import { markerXml } from './glad/block-revision-xml'
-import { cellPlacement } from './glad/cell'
+import { editedCell } from './glad/cell'
 import { soundFormat } from './glad/format-values'
 import { withStrayCode } from './glad/markers'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
@@ -787,8 +787,13 @@ function patchCellXml(
   const tcPr = firstElement(tcXml, 'w:tcPr')
   const segs = xmlSegments(tcXml, 'w:p', openTag.length, tcXml.length)
   const originals = segs.map((seg) => tcXml.slice(seg.start, seg.end))
-  const cell = cellPlacement(tcXml, paras, segs)
   const pPrOf = rawPprOfParagraph
+  const edited = editedCell(tcXml, segs, paras, originalCell?.richParas, (entry, template) => {
+    const pPr = pPrOf(template)
+    const own = entry.format ? mergeCellParaFormat(pPr, entry.format, entry.original) : pPr
+    return `<w:p>${own}${entry.xml ?? runsXml(entry.runs, null)}</w:p>`
+  })
+  if (edited !== null) return edited
   const firstPPr = pPrOf(originals[0] ?? '')
   const firstRun = /<w:r(?: [^>]*)?>[\s\S]*?<\/w:r>/.exec(originals[0] ?? '')?.[0] ?? ''
   const rPr = firstElement(firstRun, 'w:rPr')
@@ -863,7 +868,7 @@ function patchCellXml(
           ? `<w:p>${firstPPr}${keep}</w:p>`
           : `<w:p>${firstPPr}<w:r>${rPr}${cellRunContentXml(entry)}</w:r>${keep}</w:p>`
       }
-      const template = originals[cell.template(i)] ?? ''
+      const template = originals[Math.min(i, originals.length - 1)] ?? ''
       const pPr = entry.format
         ? mergeCellParaFormat(pPrOf(template), entry.format, entry.original)
         : pPrOf(template)
@@ -872,10 +877,11 @@ function patchCellXml(
       // A decoded equation is emitted by its run, or replaced with OMML by the editor.
       // Blind embedded objects still need to be carried from the original paragraph.
       const modeledOleIds = cellEquationIds ?? modeledEquationIds([priorParagraphs[i] ?? entry])
-      const keep = cell
-        .owned(i)
-        .map((p) => carriedRunsOf(p, emittedMedia, modeledOleIds))
-        .join('')
+      const keep = aligned
+        ? carriedRunsOf(template, emittedMedia, modeledOleIds)
+        : i === 0
+          ? originals.map((p) => carriedRunsOf(p, emittedMedia, modeledOleIds)).join('')
+          : ''
       return `<w:p>${pPr}${emitted}${keep}</w:p>`
     })
     // a rebuilt paragraph keeps its own editing-permission markers (fill-in
@@ -885,9 +891,7 @@ function patchCellXml(
         ? restoreParagraphPermMarkers(originals[i]!, pXml)
         : pXml,
     )
-  const placed = cell.place(rebuilt)
-  if (placed !== null) return placed
-  return openTag + tcPr + keepCellPermMarkers(tcXml, originals, cell.gathered(rebuilt)) + '</w:tc>'
+  return openTag + tcPr + keepCellPermMarkers(tcXml, originals, rebuilt) + '</w:tc>'
 }
 
 /**

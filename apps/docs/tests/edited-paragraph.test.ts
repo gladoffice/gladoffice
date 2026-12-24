@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/docs-source-roundtrip.md, An edited paragraph: every kind of edit, done in the editor
 // and saved as the app saves, leaves the rest of the paragraph's XML as it was.
-import { parseDocx } from '@gladoffice/docx-engine'
 import { pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { applyCase } from '@gladoffice/docs-core/editor/case-transform'
 import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
@@ -55,16 +54,29 @@ const track = (editor: Editor) => {
   editor.storage.trackChanges.enabled = true
   editor.storage.trackChanges.author = 'Me'
 }
-/** the bodies of the paragraphs, without the ids a save gives out */
-const body = (xml: string) => xml.replace(/ w14:paraId="[^"]*"/g, '').replace('<w:body>', '')
-const save = async (act: (editor: Editor) => void, bodyXml = BODY) =>
-  body(saved(await editAndSave(bodyXml, (editor) => void act(editor))).xml)
 const swap = (from: string, to: string, whole = BODY) => {
   expect(whole).toContain(from)
   return whole.replace(from, to)
 }
 
-describe('an edited paragraph keeps its original XML', () => {
+const CELL = [
+  '<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="9000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="9000" w:type="dxa"/></w:tcPr>',
+  '</w:tc></w:tr></w:tbl><w:p/>',
+] as const
+
+describe.each([
+  ['the body', '', ''],
+  ['a table cell', ...CELL],
+])('an edited paragraph of %s keeps its original XML', (place, head, tail) => {
+  /** the bodies of the paragraphs, without the ids a save gives out */
+  const body = (xml: string) => {
+    const all = xml.replace(/ w14:paraId="[^"]*"/g, '').replace('<w:body>', '')
+    expect([all.slice(0, head.length), all.slice(all.length - tail.length)]).toEqual([head, tail])
+    return all.slice(head.length, all.length - tail.length)
+  }
+  const save = async (act: (editor: Editor) => void, bodyXml = BODY) =>
+    body(saved(await editAndSave(head + bodyXml + tail, (editor) => void act(editor))).xml)
+
   it('typing', async () => {
     const xml = await save((e) => e.commands.insertContentAt(after(e, 'all'), 'l'))
     expect(xml).toBe(swap('>all<', '>alll<'))
@@ -176,14 +188,32 @@ describe('an edited paragraph keeps its original XML', () => {
     for (const id of [...MARK, ...PERM]) expect(xml.split(id)).toHaveLength(2)
     expect(first + second).toContain('Smith')
   })
-  it('joined paragraphs: the first keeps its markup', async () => {
+  it('joined paragraphs: the first keeps its markup, in a cell the second too', async () => {
     const xml = await save((e) => {
       e.commands.setTextSelection(after(e, 'Next', 0))
       e.commands.joinBackward()
     })
-    expect(xml).toBe(`${RICH.replace(' tail', ' tailNext')}`)
+    expect(xml).toBe(
+      head ? swap('</w:p>', `${run('Next')}</w:p>`, RICH) : swap(' tail', ' tailNext', RICH),
+    )
   })
-  it('the paragraph properties alone', async () => {
+  it.runIf(head)(
+    'a paragraph taken out of a cell: its text goes, its range ends stay',
+    async () => {
+      const xml = await save((e) => {
+        const at = e.state.doc.resolve(after(e, 'Annn'))
+        e.view.dispatch(e.state.tr.delete(at.before(), at.after()))
+      })
+      const [first] = [...MARK, ...PERM].map((id) => xml.indexOf(id))
+      expect(first).toBeGreaterThan(0)
+      for (const id of [...MARK, ...PERM]) expect(xml.split(id)).toHaveLength(2)
+      expect(xml).not.toMatch(/Annn|Smith|MERGEFIELD|proofErr|fldChar/)
+      expect(xml.match(/<w:p[ >]/g)).toHaveLength(1)
+      expect(xml).toContain(run('Next'))
+    },
+  )
+  // in a cell they rewrite the row
+  it.runIf(!head)('the paragraph properties alone', async () => {
     const xml = await save(
       (e) =>
         void (select(e, 'you'), e.commands.updateAttributes('docParagraph', { align: 'center' })),
@@ -197,13 +227,13 @@ describe('an edited paragraph keeps its original XML', () => {
     '%s: the file is the original again',
     async (order) => {
       let first: PmNode | undefined
-      const outcome = await editAndSave(BODY, (e, parsed) => {
+      const outcome = await editAndSave(head + BODY + tail, (e, parsed) => {
         const before = JSON.stringify(e.getJSON())
         bold(e, 'you')
         if (order === 'undo after the save') {
           const edited = JSON.stringify(e.getJSON())
           first = e.getJSON() as PmNode
-          expect(pmDocToSavePlan(first, parsed.blocks).saveBlocks[0]!.kind).toBe('generated')
+          expect(pmDocToSavePlan(first, parsed.blocks).saveBlocks[0]!.kind).not.toBe('original')
           // a save changes the bytes it writes, never the open document
           expect(JSON.stringify(e.getJSON())).toBe(edited)
         }
@@ -215,10 +245,14 @@ describe('an edited paragraph keeps its original XML', () => {
   )
 
   it('a second save of the reopened file changes nothing more', async () => {
-    const bytes = saved(
-      await editAndSave(BODY, (e) => void e.commands.insertContentAt(after(e, 'all'), 'l')),
-    ).bytes
-    expect((await parseDocx(bytes)).blocks[0]!.runs!.map((r) => r.text).join('')).toContain('alll')
+    const first = saved(
+      await editAndSave(
+        head + BODY + tail,
+        (e) => void e.commands.insertContentAt(after(e, 'all'), 'l'),
+      ),
+    )
+    const { bytes } = first
+    expect(body(first.xml)).toContain('alll')
     const again = await editAndSave(
       bytes,
       (e) => void e.commands.insertContentAt(after(e, 'alll'), '.'),

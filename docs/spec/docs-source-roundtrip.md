@@ -342,8 +342,13 @@ one; an unedited paragraph costs nothing.
   comment before its properties, `xml:space` on the part's root), or the edit cuts a
   control or a simple field in two, or deletes from a link the file has as a field, the paragraph
   is written as a whole (Writer hygiene).
+- **In a table cell** (`packages/docx-engine/src/glad/cell.ts`) each paragraph is merged the same
+  way, at its original's place and in the content control that holds it. A paragraph taken out
+  or joined to another leaves what stands beside its text with the paragraph before it. A row
+  written again (other paragraph properties, a pasted paragraph, a changed table) and the text
+  of a nested table are not merged.
 - **Not merged:** the second half of a paragraph split by Enter is a new paragraph; the first
-  keeps the original. Joined paragraphs keep the original of the first.
+  keeps the original. Joined paragraphs of the body keep the original of the first.
 
 Tests: `packages/docx-engine/tests/paragraph-merge.test.ts`,
 `apps/docs/tests/edited-paragraph.test.ts`.

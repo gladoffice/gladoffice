@@ -196,6 +196,76 @@ function partsOf(pXml: string): [open: string, pPr: string, inner: string] {
   return [open, pPr, inner.slice(pPr.length)]
 }
 
+/** the parts of a field that `items` ends without beginning it */
+function strayParts(items: readonly Item[]): Item[] {
+  let depth = 0
+  return items.filter(({ key }) => {
+    if (key === 'w:fldCharbegin') depth++
+    else if (depth) depth -= key === 'w:fldCharend' ? 1 : 0
+    else return /^(?:w:fldChar|code)/.test(key)
+    return false
+  })
+}
+
+/**
+ * `now` for an `original` that cannot be merged: written whole, and at its ends, starts first,
+ * what only the original has: its ranges with their ids, its part of a field of another
+ * paragraph, its empty controls and the objects the reader does not show. As in the merge, a
+ * range the person took away, one `opened` had, does not come back.
+ */
+export function overParagraph(
+  original: string,
+  opened: string,
+  now: string,
+  carried: ReadonlySet<string> = new Set(),
+): string {
+  const [open, , inner] = partsOf(original)
+  const [, pPr, isInner] = partsOf(now)
+  const [own, was, is] = [itemsOf(inner), itemsOf(partsOf(opened)[2]), itemsOf(isInner)]
+  const [wasMarks, isMarks] = [marksOf(was), marksOf(is)]
+  const wasOf = pairs(keyed(own), keyed(was), kindOf)
+  const read = new Set(wasOf.values())
+  const seen = objects(was).every((item) => read.has(item))
+  const stray = new Set(strayParts(own))
+  const held = pairs([...stray], strayParts(is), kindOf)
+  const full = new Set(own.flatMap((item) => (item.key || item.mark ? item.path : [])))
+  // a bookmark keeps the original's ids: its other end may be in another paragraph
+  const bookmark = (item: Item) => /^w:bookmark\w+:(.*)/.exec(item.mark ?? '')?.[1]
+  const names = new Set(own.map(bookmark))
+  const rest = is.filter((item) => bookmark(item) === undefined || !names.has(bookmark(item)))
+  const extra = own.flatMap((item): Item[] => {
+    const { key, mark, path } = item
+    if (!key && !mark) {
+      const empty = path.findIndex((frame) => frame.name === 'w:sdt' && !full.has(frame))
+      const lost = empty >= 0 && !isInner.includes(path[empty]!.open)
+      return lost ? [{ ...item, path: path.slice(empty) }] : []
+    }
+    const stays = mark
+      ? isMarks.has(mark)
+        ? bookmark(item) !== undefined
+        : mark.startsWith('w:comment')
+          ? !carried.has(mark.replace(/.*:/, ''))
+          : !wasMarks.has(mark)
+      : stray.has(item)
+        ? !held.has(item)
+        : seen && !wasOf.has(item) && !/^(?:char|code|w:fldChar)/.test(key)
+    return stays
+      ? [{ ...item, path: path.filter((f) => f.name === 'w:r' || TEXT.test(f.name)) }]
+      : []
+  })
+  const first = ({ key, mark = '' }: Item) =>
+    /^w:\w+Start:/.test(mark) || /^(?:code|w:fldCharseparate)/.test(key)
+  const [starts, ends] = [extra.filter(first), extra.filter((item) => !first(item))]
+  return `${open}${pPr}${written(starts) ?? ''}${written(rest) ?? isInner}${written(ends) ?? ''}</w:p>`
+}
+
+/** paragraphs as one, with the properties of the one at `at` */
+export function joinedParagraph(paragraphs: readonly string[], at: number): string {
+  if (paragraphs.length === 1) return paragraphs[0]!
+  const [open, pPr] = partsOf(paragraphs[at]!)
+  return `${open}${pPr}${paragraphs.map((xml) => partsOf(xml)[2]).join('')}</w:p>`
+}
+
 /**
  * The paragraph `original` with what differs between `opened` and `now`, the two as the writer
  * writes them. Null when the original cannot be told from `opened` piece by piece, or the edit
@@ -208,6 +278,7 @@ export function mergeParagraph(
   now: string,
   carried: ReadonlySet<string> = new Set(),
 ): string | null {
+  if (opened === now) return original
   const [pTag, pPr, inner] = partsOf(original)
   const [, wasPPr, wasInner] = partsOf(opened)
   const [, isPPr, isInner] = partsOf(now)

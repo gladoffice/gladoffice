@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// Where the written paragraphs of an edited table cell go: each beside or in place of the
-// original it came from, inside the content control that held it, with that original's
-// bookmarks and comment markers (docs/spec/docs-source-roundtrip.md, Writer hygiene).
-import { paragraphPermMarkers } from '../perm-ranges'
+// An edited table cell (docs/spec/docs-source-roundtrip.md, An edited paragraph): each written
+// paragraph in the place of the original it came from, inside the content control that held it.
 import type { CellParaPatch } from '../generate'
-import { lostMarkers, withMarkers, type Markers } from './markers'
+import type { TableParagraph } from '../types'
+import { lostMarkers, withMarkers } from './markers'
+import { joinedParagraph, mergeParagraph } from './paragraph-merge'
 import { EMPTY_SDT } from './values'
 
 type Seg = { start: number; end: number }
+type RichPatch = Exclude<CellParaPatch, string | null>
 
 /** a paragraph split from one in a content control: inside a repeating-section item, as
  * Word's own Enter there adds to the item; else after the controls that end with it */
@@ -43,127 +44,80 @@ function startAt(tcXml: string, seg: Seg, from: number): number {
   }
 }
 
-export function cellPlacement(tcXml: string, paras: readonly CellParaPatch[], segs: Seg[]) {
+/**
+ * The cell with its paragraphs `paras`; `write` makes one with the properties of `template`.
+ * What a removed or joined original holds beside its text goes with the paragraph before it, and
+ * what stands between the paragraphs stays. Null without the paragraphs as `opened`, or for a
+ * patch that has only text.
+ */
+export function editedCell(
+  tcXml: string,
+  segs: readonly Seg[],
+  paras: readonly CellParaPatch[],
+  opened: readonly TableParagraph[] | undefined,
+  write: (patch: RichPatch, template: string) => string,
+): string | null {
+  const aligned = paras.length === segs.length
+  if (!paras.length || !segs.length || opened?.length !== segs.length) return null
+  if (paras.some((entry) => typeof entry === 'string' || (entry === null && !aligned))) return null
+  const patches = paras as readonly (RichPatch | null)[]
   const originals = segs.map((seg) => tcXml.slice(seg.start, seg.end))
-  const aligned = paras.length === originals.length
-  // each written paragraph's original: index for index, or the one it was opened as (after
-  // Enter, or with others removed or joined to it), the originals in order
-  const sources = paras.map((entry, i) =>
-    entry && typeof entry === 'object' && entry.source !== undefined
-      ? entry.source
-      : aligned
-        ? i
-        : undefined,
-  )
-  const home = sources.every(
-    (s, i) => typeof s === 'number' && s < originals.length && (i ? s >= sources[i - 1]! : s >= 0),
-  )
-    ? (sources as number[])
-    : null
-  // the written paragraph that takes an original's markers and drawings: its own first one,
-  // else (removed) the one it was joined to, before it or else after it
-  const owner = originals.map((_, o) => {
-    if (!home) return 0
-    const own = home.indexOf(o)
-    if (own >= 0) return own
-    const before = home.filter((s) => s < o).at(-1)
-    return before === undefined ? 0 : home.indexOf(before)
+
+  // the original each was opened as; a new one, or one moved before an earlier one, has none
+  let last = 0
+  const sources = patches.map((entry, i) => {
+    const source = entry?.source ?? (aligned ? i : -1)
+    return source >= last && source < segs.length ? (last = source) : undefined
   })
-  // the part of an Enter that keeps the original's place: the first not made by Enter at the
-  // very start of it
-  const keeper = (group: number[]) => {
-    const at = group.findIndex((w) => {
-      const entry = paras[w]
-      return !(entry && typeof entry === 'object' && entry.before)
-    })
-    return at < 0 ? group.length - 1 : at
-  }
-  /** what each original holds beside its runs, and the rewrite (`written`) lost */
-  const marksOf = (written: string): Markers[] => {
-    const carried = new Set(
-      paras.flatMap((entry) =>
-        entry && typeof entry === 'object' ? entry.runs.flatMap((r) => r.commentIds ?? []) : [],
-      ),
+  let place = sources.find((source) => source !== undefined) ?? 0
+  const places = sources.map((source) => (place = source ?? place))
+  const carried = new Set(
+    patches.flatMap((entry) => (entry ? entry.runs.flatMap((run) => run.commentIds ?? []) : [])),
+  )
+
+  /** patch `w` as the original `i`, with those the edit removed after it (or before the first) */
+  const kept = (w: number, i: number) => {
+    const entry = patches[w]
+    if (!entry) return originals[i]!
+    const from = i === places[0] ? 0 : i
+    const to = places.find((at) => at > i) ?? segs.length
+    const original = joinedParagraph(originals.slice(from, to), i - from)
+    const now = write(entry, originals[i]!)
+    const runs = opened.slice(from, to).flatMap((paragraph) => paragraph.runs)
+    return (
+      mergeParagraph(original, write({ runs }, originals[i]!), now, carried) ??
+      withMarkers(now, lostMarkers(original, now, { carried }))
     )
-    return originals.map((p, i) => {
-      if (paras[i] === null) return { starts: '', ends: '' }
-      const lost = lostMarkers(p, written, { carried, whole: originals.join('') })
-      const perm = paragraphPermMarkers(p)
-      const missing = (xml: string[]) => xml.filter((m) => !written.includes(m)).join('')
-      return {
-        ...lost,
-        starts: missing(perm.starts) + lost.starts,
-        ends: lost.ends + missing(perm.ends),
-      }
-    })
   }
 
-  return {
-    /** the index of the original whose properties written paragraph `i` takes */
-    template: (i: number) => home?.[i] ?? Math.min(i, originals.length - 1),
-    /** the originals whose drawings and markers written paragraph `i` takes */
-    owned: (i: number) => originals.filter((_, o) => owner[o] === i),
-
-    /** the cell with each original's first paragraph back where it was, so what wraps it (a
-     * content control) and the markers between paragraphs stay as read; null when the
-     * originals of some paragraphs are not known */
-    place(written: readonly string[]): string | null {
-      if (!home) return null
-      const marks = marksOf(written.join(''))
-      let out = ''
-      let cursor = 0
-      segs.forEach((seg, i) => {
-        const group = home.flatMap((s, w) => (s === i ? [w] : []))
-        if (!group.length) {
-          out += tcXml.slice(cursor, seg.start)
-          cursor = seg.end
-          return
-        }
-        const lead = keeper(group)
-        const mine = originals.flatMap((_, o) => (owner[o] === group[0] ? [marks[o]!] : []))
-        const before = lead ? startAt(tcXml, seg, cursor) : seg.start
-        const at = group.length > lead + 1 ? splitAt(tcXml, seg) : seg.end
-        const text = (ws: number[]) => ws.map((w) => written[w]).join('')
-        out +=
-          tcXml.slice(cursor, before) +
-          text(group.slice(0, lead)) +
-          tcXml.slice(before, seg.start) +
-          withMarkers(written[group[lead]!]!, {
-            starts: mine.map((m) => m.starts).join(''),
-            ends: mine.map((m) => m.ends).join(''),
-            nested: mine.flatMap((m) => m.nested ?? []),
-          }) +
-          tcXml.slice(seg.end, at) +
-          text(group.slice(lead + 1))
-        cursor = at
-      })
-      out += tcXml.slice(cursor)
-      // a control whose only paragraph was removed goes with it
-      if (originals.every((_, o) => home.includes(o)) || EMPTY_SDT.test(tcXml)) return out
-      for (let prev = ''; prev !== out;) [prev, out] = [out, out.replace(EMPTY_SDT, '')]
-      return out
-    },
-
-    /** the paragraphs, the first one with the markers of every original and of the cell itself */
-    gathered(written: readonly string[]): string[] {
-      const marks = marksOf(written.join(''))
-      const between = (from: number, to: number) =>
-        tcXml
-          .slice(from, to)
-          .match(/<w:(?:bookmark|commentRange)(?:Start|End)\b[^>]*\/>/g)
-          ?.join('') ?? ''
-      return written.map((p, i) =>
-        i > 0
-          ? p
-          : withMarkers(p, {
-              starts: marks
-                .map((m, o) => between(o ? segs[o - 1]!.end : 0, segs[o]!.start) + m.starts)
-                .join(''),
-              ends:
-                marks.map((m) => m.ends).join('') + between(segs.at(-1)?.end ?? 0, tcXml.length),
-              nested: marks.flatMap((m) => m.nested ?? []),
-            }),
-      )
-    },
-  }
+  let out = ''
+  let cursor = 0
+  segs.forEach((seg, i) => {
+    const group = places.flatMap((at, w) => (at === i ? [w] : []))
+    if (!group.length) {
+      out += tcXml.slice(cursor, seg.start)
+      cursor = seg.end
+      return
+    }
+    // of the parts of an Enter, the first not made at the very start of the original is it
+    const own = group.findIndex((w) => sources[w] !== undefined && !patches[w]?.before)
+    const lead = own < 0 ? group.length - 1 : own
+    const fresh = (ws: number[]) =>
+      ws.map((w) => (patches[w] ? write(patches[w], originals[i]!) : '')).join('')
+    const before = lead ? startAt(tcXml, seg, cursor) : seg.start
+    const at = group.length > lead + 1 ? splitAt(tcXml, seg) : seg.end
+    out +=
+      tcXml.slice(cursor, before) +
+      fresh(group.slice(0, lead)) +
+      tcXml.slice(before, seg.start) +
+      kept(group[lead]!, i) +
+      tcXml.slice(seg.end, at) +
+      fresh(group.slice(lead + 1))
+    cursor = at
+  })
+  out += tcXml.slice(cursor)
+  // a control whose only paragraph was removed goes with it
+  if (originals.every((_, i) => places.includes(i)) || EMPTY_SDT.test(tcXml)) return out
+  for (let prev = ''; prev !== out;) [prev, out] = [out, out.replace(EMPTY_SDT, '')]
+  return out
 }
