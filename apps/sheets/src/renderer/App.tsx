@@ -2,13 +2,8 @@
 // Modified by GladOffice.
 import type { SheetsAgentBinding } from './ai/shared-agent-binding'
 import { columnLetter, queueVisualInstall, noteSidecarCrash } from './univer-sync'
-import {
-  commitActiveCellEditor,
-  type ActiveCellEditor,
-  type ActiveWorkbook,
-  type LazyWorkbookState,
-  type UniverRuntime,
-} from './univer-state'
+import { commitActiveCellEditor, type ActiveCellEditor } from './cell-entry'
+import type { ActiveWorkbook, LazyWorkbookState, UniverRuntime } from './univer-state'
 import type { OpExecutorContext } from './op-executor'
 import type { PlanContext } from './plan-operations'
 import {
@@ -752,7 +747,8 @@ export function App({
       }
     ).gladofficeWeb
     if (!web || !(await commitActiveEditor())) {
-      window.desktopApi?.reportCloseSaveResult?.(false)
+      // a refused value: its dialog says why, the save is only called off
+      window.desktopApi?.reportCloseSaveResult?.(false, web ? null : undefined)
       return
     }
     let reason: string | undefined

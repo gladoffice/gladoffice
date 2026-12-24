@@ -106,14 +106,15 @@ function csvCellText(
 /// with the results: the text never holds half an edit. Fails with `late` without them.
 export async function readInSlices<T>(
   runtime: UniverRuntime,
+  state: LazyWorkbookState | null,
   late: string,
   read: () => Generator<void, T>,
 ): Promise<T> {
   async function settle(): Promise<void> {
-    if (!awaitsResults(runtime)) return
+    if (!awaitsResults(runtime, state)) return
     // only a fresh edit needs it: not in the first open (quality.md, Budgets)
     const { settleEdits } = await import('./calc-settle')
-    if (!(await settleEdits(runtime))) throw new Error(late)
+    if (!(await settleEdits(runtime, state))) throw new Error(late)
   }
   await settle()
   let changed = false
@@ -242,7 +243,7 @@ export async function activeSheetCsvRequest(
   const state = ctx.lazyWorkbookRef.current
   if (state && !state.flags.preloadComplete) return t(MESSAGES[format].needsFullLoad)
   const delimiter = format === 'tsv' ? '\t' : regionCsvDelimiter()
-  const content = await readInSlices(runtime, t(MESSAGES[format].failed), () =>
+  const content = await readInSlices(runtime, state, t(MESSAGES[format].failed), () =>
     csvSteps(sheet, state, delimiter, source),
   )
   if (content === 'too-large') return t(MESSAGES[format].tooLarge)

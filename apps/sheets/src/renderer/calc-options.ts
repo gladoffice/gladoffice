@@ -18,9 +18,10 @@ import {
 } from '@univerjs/core'
 import { IActiveDirtyManagerService } from '@univerjs/engine-formula'
 
-import type { UniverRuntime, UniverWorksheet } from './univer-state'
+import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
 export const START_MUTATION = 'formula.mutation.set-formula-calculation-start'
+const STOP_MUTATION = 'formula.mutation.set-formula-calculation-stop'
 const NOTIFICATION_MUTATION = 'formula.mutation.set-formula-calculation-notification'
 /// FormulaExecutedStateType.STOP_EXECUTION (@univerjs/engine-formula)
 const STOP_EXECUTION = 1
@@ -139,6 +140,8 @@ export function watchEdits(runtime: UniverRuntime): void {
   const calculating = injector.get(IActiveDirtyManagerService)
   injector.get(ICommandService).onCommandExecuted((command, options) => {
     if (command.id === START_MUTATION) count.started = count.made
+    // given up; what restarts it starts again after this
+    else if (command.id === STOP_MUTATION) count.started = count.ended
     else if (calculationEnded(command)) count.ended = count.started
     // the results themselves are local
     else if (command.type === CommandType.MUTATION && !options?.onlyLocal) {
@@ -148,11 +151,22 @@ export function watchEdits(runtime: UniverRuntime): void {
   })
 }
 
-/** Whether an edit's results are still to come: Univer calculates some 100 ms after it. */
-export function awaitsResults(runtime: UniverRuntime): boolean {
+/**
+ * Whether an edit's results are still to come: Univer calculates some 100 ms after it, the
+ * engine of a large workbook (`state`, univer-sync/recalc.ts) after 600 ms.
+ */
+export function awaitsResults(runtime: UniverRuntime, state: LazyWorkbookState | null): boolean {
+  const { timer = null, running = false } = state?.recalc ?? {}
+  if ((timer || running) && state!.editJournal.cells.size > 0) return true
   const count = editCounts.get(runtime)
   if (!count || count.ended === count.made) return false
   return !isManualCalculation(runtime) && hasFormulas(runtime)
+}
+
+/** Whether an edit waits for a calculation that has not begun. */
+export function awaitsStart(runtime: UniverRuntime): boolean {
+  const count = editCounts.get(runtime)
+  return count !== undefined && count.started !== count.made
 }
 
 export function calculateNow(runtime: UniverRuntime): void {

@@ -1661,7 +1661,7 @@ the opening makes another sheet active meanwhile`.
   `onCalculationResultApplied` is not used: it ends as "nothing to compute" when no
   calculation starts within half a second, and under load the start, behind a 100 ms
   debounce, came later, so the PDF printed the formula cells blank.) It
-  recalculates once per open workbook, and again after an edit not yet calculated (a PDF of several sheets once, and RAND or NOW in the
+  recalculates once per open workbook, and later waits for an edit's own calculation (a PDF of several sheets once, and RAND or NOW in the
   open app change once at most) and waits at most 30 seconds: then it prints what the grid
   has and says so (`notices` of `exportAs`, an `editor_notice` warning in the CLI). Until
   that recalculation has applied its results, a later sheet or export waits for the same one

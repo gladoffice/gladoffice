@@ -591,8 +591,10 @@ export async function createSheetsBridge(
       edited ||= count > 0
       if (count > 0) changed()
     },
-    reportCloseSaveResult: (ok: boolean, reason?: string) => {
+    reportCloseSaveResult: (ok: boolean, reason?: string | null) => {
       if (!exporting) return
+      // the editor called it off and has said why
+      if (reason === null) return saveReject?.(new DOMException('', 'AbortError'))
       // the editor's reason reaches the shell (a recovery copy's notice says why)
       if (!ok) return saveReject?.(saveFailure(reason || t('appSaveSerializeFailed')))
       // nothing edited: the original bytes, without their values when the workbook was

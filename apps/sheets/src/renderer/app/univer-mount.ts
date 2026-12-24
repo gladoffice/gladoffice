@@ -140,6 +140,7 @@ import { installPictureTransfer } from '../picture-paste'
 import { installWheelZoomSteps } from '../wheel-zoom'
 import { runtimeLifecycle, steadyAfterFirstDraw } from '../steady'
 import { isManualCalculation, onCalculationModeChange, watchEdits } from '../calc-options'
+import { watchEntries } from '../cell-entry'
 import { clearVisualSelection } from '../visual-state'
 import { installJournalListener, installStructuralListener } from './sheet-listeners'
 import { dateTextKind } from './date-text-kind'
@@ -279,6 +280,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // columns past its last cell; this extends it ahead of the viewport
   const gridGrowthDispose = installGridGrowth(runtime)
   watchEdits(runtime)
+  watchEntries(runtime)
   // the ribbon's Calculation Options echo follows the AI's mode changes too
   const calcModeDispose = onCalculationModeChange(runtime, setCalcManual)
   // a font the grid measured before it loaded: measure and draw again (fonts.md, Sheets)

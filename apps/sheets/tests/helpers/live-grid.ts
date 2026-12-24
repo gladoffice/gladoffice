@@ -22,6 +22,7 @@ import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookCellStyle, WorkbookRangeResult } from '../../src/shared/desktop-api'
 import { watchEdits } from '../../src/renderer/calc-options'
+import { watchEntries } from '../../src/renderer/cell-entry'
 import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
 import { cellMoveOf, recordCellMove, type CellMoveParams } from '../../src/renderer/cell-moves'
 import type { CellMove } from '../../src/renderer/edit-journal'
@@ -86,6 +87,7 @@ export function liveGrid(
   if (calculates) univer.__getInjector().get(LifecycleService).stage = LifecycleStages.Steady
   const runtime = { univer, univerAPI } as unknown as UniverRuntime
   watchEdits(runtime)
+  watchEntries(runtime)
   installCellWriteRule()
   installNumberFormatFix(runtime)
   installMultilineText(runtime)

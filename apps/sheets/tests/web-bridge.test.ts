@@ -248,7 +248,7 @@ async function mount({
   file?: OfficeFile
   unchanged?: boolean
   /** the editor's save fails with this reason */
-  fails?: string
+  fails?: string | null
   delimited?: import('../src/web/bridge').SheetsBridgeOptions['delimited']
   converter?: Converter
   container?: HTMLElement
@@ -456,6 +456,12 @@ describe('saving through the shell', () => {
     const reason = "The saved workbook would exceed the browser's 256 MiB expanded limit."
     const { bridge } = await mount({ fails: reason })
     await expect(bridge.save({ background: true })).rejects.toThrow(reason)
+    bridge.dispose()
+  })
+
+  it('a save the editor called off, its reason already shown, ends as cancelled', async () => {
+    const { bridge } = await mount({ fails: null })
+    await expect(bridge.save()).rejects.toMatchObject({ name: 'AbortError' })
     bridge.dispose()
   })
 

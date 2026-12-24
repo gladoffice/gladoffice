@@ -11,7 +11,7 @@ import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-
 import { regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { awaitsResults, setManualCalculation, START_MUTATION } from '../src/renderer/calc-options'
-import { calculateNowApplied } from '../src/renderer/calc-settle'
+import { calculateNowApplied, settleEdits } from '../src/renderer/calc-settle'
 import { csvFromDisplayRows } from '../src/renderer/csv-export'
 import { t } from '../src/renderer/i18n/locale'
 import { handlePrint, type PageLayoutContext } from '../src/renderer/page-layout-actions'
@@ -400,25 +400,61 @@ describe('an edit while a sheet with formulas is read', () => {
     expect(pages).toEqual([expect.stringMatching(/>6<\/td><td[^>]*>12<\/td><td[^>]*>60<\/td>/)])
   })
 
+  it('an edit waits for its own calculation, and a full one runs only when none begins', async () => {
+    const { sheet, values, commands, save } = await calculated()
+    let full = 0
+    let held = false
+    commands.beforeCommandExecuted(({ id, params }) => {
+      if (id !== START_MUTATION) return
+      if ((params as { forceCalculation?: boolean }).forceCalculation) full += 1
+      else if (held) throw new CustomCommandExecutionError('held')
+    })
+    sheet.getRange('A3').setValue((values[1] = 7))
+    expect(await save()).toBe(csv(values, 7))
+    expect(full).toBe(0)
+    held = true
+    sheet.getRange('A3').setValue((values[1] = 8))
+    expect(await save()).toBe(csv(values, 8))
+    expect(full).toBe(1)
+  })
+
+  it("a large workbook's edit waits for the engine that calculates it", async () => {
+    const { runtime } = await calculated()
+    const recalc = { timer: 1 as unknown, running: false }
+    const state = { recalc, editJournal: { cells: new Map() } }
+    const settled = () => settleEdits(runtime, state as never)
+    // nothing edited: the file's results are right
+    expect(await settled()).toBe(true)
+    state.editJournal.cells.set('s', new Map())
+    let done = false
+    const waiting = settled().then(() => (done = true))
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    Object.assign(recalc, { timer: null, running: true })
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    expect(done).toBe(false)
+    recalc.running = false
+    expect(await waiting).toBe(true)
+  })
+
   it('a change of format has no results to wait for', async () => {
     const { runtime, sheet } = await calculated()
     sheet.getRange('A3').setFontWeight('bold')
-    expect(awaitsResults(runtime)).toBe(false)
+    expect(awaitsResults(runtime, null)).toBe(false)
     sheet.getRange('A3').setValue(7)
-    expect(awaitsResults(runtime)).toBe(true)
+    expect(awaitsResults(runtime, null)).toBe(true)
     await calculateNowApplied(runtime)
-    expect(awaitsResults(runtime)).toBe(false)
+    expect(awaitsResults(runtime, null)).toBe(false)
   })
 
   it('Print and Export HTML stop when the results do not come in 30 seconds', async () => {
     const { ctx, sheet, commands } = await calculated()
     const { print, pages, said } = printing(ctx)
     neverCalculates(commands)
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     sheet.getRange('A3').setValue(7)
     const printed = print()
     const html = workbookHtmlRequest(ctx)
-    vi.advanceTimersByTime(30_000)
+    await vi.advanceTimersByTimeAsync(31_000)
     expect(await printed).toBe(false)
     expect(said).toEqual([t('appPrintPreparing'), t('appPrintFailed')])
     expect(pages).toEqual([])
@@ -428,11 +464,11 @@ describe('an edit while a sheet with formulas is read', () => {
   it('results that do not come in 30 seconds refuse the file', async () => {
     const { sheet, commands, exported, during } = await calculated()
     neverCalculates(commands)
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     const text = during(exported, () => sheet.getRange('A3').setValue(7))
     const refused = expect(text).rejects.toThrow('Unable to export the CSV.')
     for (let turn = 0; turn < 40; turn++) await nextTask()
-    vi.advanceTimersByTime(30_000)
+    await vi.advanceTimersByTimeAsync(31_000)
     await refused
   })
 })

@@ -262,7 +262,7 @@ describe('Export CSV wiring', () => {
     univerAPI: { getActiveWorkbook: () => workbook },
     univer: {
       __getInjector: () => ({
-        get: () => ({ onValidateCell: () => null, beforeCommandExecuted: () => {} }),
+        get: () => ({ beforeCommandExecuted: () => {} }),
       }),
     },
   })
@@ -281,6 +281,7 @@ describe('Export CSV wiring', () => {
       const ctx = {
         univerRef: { current: runtimeOf(workbook) },
         lazyWorkbookRef: { current: null },
+        setMessage: () => {},
         [handler]: async () => steps.push(command),
       }
       handleRibbonCommand(ctx as never, command)
@@ -290,18 +291,21 @@ describe('Export CSV wiring', () => {
 
   it('an edit that cannot be entered stops the export', async () => {
     const handleExportCsv = vi.fn(async () => {})
+    const said: string[] = []
     const end = vi.fn(async () => {
       throw new Error('refused')
     })
     const ctx = {
       univerRef: { current: runtimeOf(editing(end)) },
       lazyWorkbookRef: { current: null },
+      setMessage: (message: string) => said.push(message),
       handleExportCsv,
     }
     handleRibbonCommand(ctx as never, 'export-csv')
     await vi.waitFor(() => expect(end).toHaveBeenCalled())
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(handleExportCsv).not.toHaveBeenCalled()
+    expect(said).toEqual(['Exporting CSV…', ''])
   })
 
   it('the File menu command export-csv runs the CSV export', () => {

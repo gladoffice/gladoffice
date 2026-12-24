@@ -3,11 +3,20 @@
 // open (quality.md, Budgets).
 import { ICommandService, LifecycleService, LifecycleStages } from '@univerjs/core'
 
-import { awaitsResults, calculateNow, calculationEnded, START_MUTATION } from './calc-options'
-import type { UniverRuntime } from './univer-state'
+import {
+  awaitsResults,
+  awaitsStart,
+  calculateNow,
+  calculationEnded,
+  START_MUTATION,
+} from './calc-options'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /// How long an export waits for the recalculation.
 const SETTLE_MS = 30_000
+/// An edit's own calculation begins within this; a full one, many times as long, is asked for
+/// only without it.
+const START_MS = 1000
 
 /** `applied`, or false when it takes longer than an export waits. */
 export async function inSettleTime(applied: Promise<boolean>): Promise<boolean> {
@@ -22,23 +31,27 @@ export async function inSettleTime(applied: Promise<boolean>): Promise<boolean> 
   }
 }
 
-/// The wait running for a runtime's edits, shared by what is asked for meanwhile.
-const settling = new WeakMap<UniverRuntime, Promise<boolean>>()
-
 /**
  * Waits until the edits made so far, and during the wait, have their results (spreadsheet.md,
  * An edit's results); false when that takes longer than an export waits.
  */
-export function settleEdits(runtime: UniverRuntime): Promise<boolean> {
-  const running = settling.get(runtime)
-  if (running) return running
-  const applied = async () => {
-    while (awaitsResults(runtime)) await calculateNowApplied(runtime)
-    return true
+export async function settleEdits(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState | null,
+): Promise<boolean> {
+  const since = Date.now()
+  let asked = since
+  while (awaitsResults(runtime, state)) {
+    const now = Date.now()
+    if (now - since > SETTLE_MS) return false
+    if (!awaitsStart(runtime)) asked = now
+    else if (now - asked > START_MS) {
+      asked = now
+      calculateNow(runtime)
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20))
   }
-  const wait = inSettleTime(applied()).finally(() => settling.delete(runtime))
-  settling.set(runtime, wait)
-  return wait
+  return true
 }
 
 /**

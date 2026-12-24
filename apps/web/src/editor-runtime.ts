@@ -4,6 +4,7 @@ import '@gladoffice/platform/trusted-types-default'
 import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
+import { isComposing } from '@gladoffice/ui/composing'
 import { isRegionKey } from '@gladoffice/ui/region-keys'
 import {
   isBrowserLimit,
@@ -564,6 +565,8 @@ window.addEventListener(
       return
     }
     if (key === 'p' && !event.shiftKey) {
+      // the browser must not print the frame in the middle of a composition either
+      if (isComposing(event)) return event.preventDefault()
       // An editor's own print wins; otherwise this frame prints, never the shell.
       window.addEventListener(
         'keydown',

@@ -97,7 +97,7 @@ export async function activeSheetJsonRequest(
   const state = ctx.lazyWorkbookRef.current
   if (state && !state.flags.preloadComplete) return t('appJsonExportNeedsFullLoad')
   const late = t('appSaveFailed')
-  const { display, values, formats } = await readInSlices(runtime, late, function* () {
+  const { display, values, formats } = await readInSlices(runtime, state, late, function* () {
     const rows = Math.max(sheet.getLastRow(), 0) + 1
     const columns = Math.max(sheet.getLastColumn(), 0) + 1
     const read = { display: [] as string[][], values: [] as unknown[][], formats: [] as string[][] }
@@ -140,7 +140,7 @@ export async function workbookHtmlRequest(
   if (!runtime || !workbook) return null
   const state = ctx.lazyWorkbookRef.current
   if (state && !state.flags.preloadComplete) return t('appHtmlExportNeedsFullLoad')
-  if (!(await settleEdits(runtime))) return t('appHtmlExportFailed')
+  if (!(await settleEdits(runtime, state))) return t('appHtmlExportFailed')
   // a chart sheet has no cells to show
   const chartSheets = new Set(state?.file.sheets.filter((s) => s.chartSheet).map((s) => s.id))
   const sheets = workbook

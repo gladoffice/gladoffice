@@ -5,7 +5,7 @@
 import { SheetInterceptorService, VALIDATE_CELL } from '@univerjs/sheets'
 import { afterEach, expect, it } from 'vitest'
 import { setManualCalculation } from '../src/renderer/calc-options'
-import { commitActiveCellEditor } from '../src/renderer/univer-state'
+import { commitActiveCellEditor } from '../src/renderer/cell-entry'
 import { disposeGrids, openedCsv } from './helpers/live-grid'
 
 afterEach(disposeGrids)
@@ -20,15 +20,17 @@ async function edited(answer: Promise<boolean>) {
       return next(Promise.resolve(await answer))!
     },
   })
+  let editing = true
   const editor = {
-    isCellEditing: () => true,
+    isCellEditing: () => editing,
     endEditingAsync: async () => {
+      editing = false
       void service.onValidateCell(sheet.getWorkbook(), sheet.getSheet(), 0, 0)
       await new Promise((resolve) => setTimeout(resolve, 0))
       return true
     },
   }
-  return { runtime, commit: () => commitActiveCellEditor(editor, runtime) }
+  return { runtime, editor, commit: () => commitActiveCellEditor(editor, runtime) }
 }
 const late = (allowed: boolean) =>
   new Promise<boolean>((resolve) => setTimeout(() => resolve(allowed), 50))
@@ -36,6 +38,15 @@ const late = (allowed: boolean) =>
 it('a value its rule refuses late is not entered', async () => {
   expect(await (await edited(late(false))).commit()).toBe(false)
   expect(await (await edited(late(true))).commit()).toBe(true)
+  // refused before the edit has ended, as by a rule of numbers alone
+  expect(await (await edited(Promise.resolve(false))).commit()).toBe(false)
+})
+
+it('a value entered with Enter and refused late stops a save at once after it, not a later one', async () => {
+  const { editor, commit } = await edited(late(false))
+  await editor.endEditingAsync()
+  expect(await commit()).toBe(false)
+  expect(await commit()).toBe(true)
 })
 
 it('in Manual calculation a rule that gets no result holds nothing up', async () => {

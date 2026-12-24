@@ -1374,15 +1374,19 @@ too`, `Manual calculation writes the results the sheet shows`, `results that do 
       inserted row empties those it moves until then. The sheet counts, from its start, the
       edits Univer calculates after and those a calculation has ended with (`watchEdits`), and
       while one is uncalculated, in Automatic calculation, a save or export as CSV, TSV or
-      JSON, Print, Export PDF and Export HTML wait for the results (`settleEdits`; until
+      JSON, Print, Export PDF and Export HTML wait for the results (`settleEdits`): the edit's
+      own calculation, and a full one, which takes seconds with many formulas, only when none
+      begins within a second. A workbook over 50,000 cells is calculated by the engine
+      (`univer-sync/recalc.ts`): with an edit made, its run is waited for too (until
       2026-12-24 a value entered just before was there with the old results), and again after
-      an edit made during the wait, under the status each shows as it starts. All that is asked
-      for meanwhile shares the wait; Print pressed again opens no second dialog. Without the
+      an edit made during the wait, under the status each shows as it starts. Print pressed again opens no second dialog. Without the
       results within 30 seconds each stops with its usual failure message and writes or prints
       nothing. With no such edit nothing recalculates; Manual calculation gives the results the
       sheet shows. An agent's PDF has its own rule (conversions.md, Formula results are
       settled). Acceptance (unit, `apps/sheets/tests/csv-save-live.test.ts`): `a value entered
-just before a save, an export or Print is there with its results`, `a change of format has
+just before a save, an export or Print is there with its results`, `an edit waits for its own
+calculation, and a full one runs only when none begins`, `a large workbook's edit waits for the
+engine that calculates it`, `a change of format has
 no results to wait for`, `Print and Export HTML stop when the results do not come in 30
 seconds`.
     - Export PDF, Print, Export CSV, Export TSV and Export HTML asked for while the
@@ -1401,12 +1405,15 @@ drops the export`.
       missing from the page or the file. An edit that cannot be entered stops the export or the
       save, and so does a value the cell's validation refuses at Stop, once its dialog shows:
       Univer reports such an edit as entered and takes the value back later, when the rule
-      reads a cell or a formula, so the refused value went out. The rule's answer is waited for
-      30 seconds at most, and not in Manual calculation, where it may never come. An export through the workspace control leaves a person's open edit
+      reads a cell or a formula, so the refused value went out. A value entered with Enter just
+      before is waited for as well (`cell-entry.ts` keeps the answers from the sheet's start).
+      The save is called off without a message of its own, as the dialog gives the reason. The
+      rule's answer is waited for 30 seconds at most, and not in Manual calculation, where it may never come. An export through the workspace control leaves a person's open edit
       alone. Acceptance (unit, `apps/sheets/tests/csv-export.test.ts`):
       `a cell still being edited is entered before Print and every export`,
       `an edit that cannot be entered stops the export`; (`apps/sheets/tests/edit-refused.test.ts`)
-      `a value its rule refuses late is not entered`, `in Manual calculation a rule that gets no
+      `a value its rule refuses late is not entered`, `a value entered with Enter and refused late
+stops a save at once after it, not a later one`, `in Manual calculation a rule that gets no
 result holds nothing up`; (E2E, `e2e/web/sheets-data-validation.spec.ts`) `an open entry its rule
 refuses stops the export, though the limit is in a cell`; (E2E,
       `e2e/web/sheets-output.spec.ts`) `a value typed but not entered is in the print and in an
@@ -1466,7 +1473,9 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       over hidden rows or columns shrinks by them, and does not print when nothing else is
       under it; it is measured again before each print, as a filter resizes none until the next
       scroll (`ribbon-layout-page-setup.test.ts`, `charts are measured again before a print, as a
-filter resizes none`). A picture set to move but not size with the cells shrinks too, unlike in
+filter resizes none`); a picture then reads its bytes again and the print waits for them, 15
+      seconds at most (`print-visuals.test.ts`, `a print waits for a picture that is still loading,
+but not for ever`). A picture set to move but not size with the cells shrinks too, unlike in
       Excel: the engine does not read that setting yet. A print area of hidden cells alone gets no page; with nothing left, Print
       says there is nothing to print, and Export HTML writes the sheet's heading without a
       table. The 50,000-cell limit counts only the cells that print, for Export HTML too. Export CSV, Export TSV and

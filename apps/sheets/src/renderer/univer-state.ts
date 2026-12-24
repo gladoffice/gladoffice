@@ -20,7 +20,6 @@ import type {
   WorkbookPagePrintSettings,
   WorkbookPivotDefinition,
 } from '../shared/desktop-api'
-import { isManualCalculation } from './calc-options'
 import type { createUniver } from './create-univer'
 import type { EditJournal } from './edit-journal'
 import { netAxisDelta } from './view-transform'
@@ -39,42 +38,6 @@ export interface SheetTarget {
 export function activeSheetTarget(runtime: UniverRuntime | null | undefined): SheetTarget {
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   return { sheet: workbook?.getActiveSheet(), range: workbook?.getActiveRange() }
-}
-
-export interface ActiveCellEditor {
-  isCellEditing(): boolean
-  endEditingAsync(save?: boolean): Promise<boolean>
-}
-
-/// How long a rule may take to answer whether it allows the value entered.
-const VERDICT_MS = 30_000
-
-/** Enters the cell being edited; false when it cannot be, or its validation refuses the value. */
-export async function commitActiveCellEditor(
-  editor: ActiveCellEditor | null | undefined,
-  runtime: UniverRuntime | null,
-): Promise<boolean> {
-  if (!runtime || !editor?.isCellEditing()) return true
-  // Univer answers true before a rule that reads a cell or a formula has its result, and takes
-  // a refused value back later. Only the caller of onValidateCell gets the rule's answer: an
-  // interceptor behind Univer's asynchronous one is never called
-  const service = runtime.univer.__getInjector().get(SheetInterceptorService)
-  const validate = service.onValidateCell
-  let verdict: ReturnType<typeof validate>
-  service.onValidateCell = (...cell) => (verdict = validate.apply(service, cell))
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    if (!(await editor.endEditingAsync(true))) return false
-    // in Manual calculation a rule's formula may get no result at all
-    const wait = isManualCalculation(runtime) ? 0 : VERDICT_MS
-    const late = new Promise<boolean>((resolve) => {
-      timer = setTimeout(() => resolve(true), wait)
-    })
-    return (await Promise.race([verdict, late])) !== false
-  } finally {
-    clearTimeout(timer)
-    service.onValidateCell = validate
-  }
 }
 
 /// Column intervals (inclusive) of one row whose cells fed a wrap measure.

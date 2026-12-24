@@ -23,12 +23,8 @@ import { requestCellsAction } from '../insert-delete-cells'
 import { handleOpenSlicerPicker, handleOpenTimelinePicker } from '../pivot-actions'
 import { collectPrecedents, installTraceArrows, collectDependents } from '../trace-arrows'
 import { applyFormatPatchToRange, characterWidthToPixels, getScrollAnchor } from '../univer-sync'
-import {
-  commitActiveCellEditor,
-  type ActiveCellEditor,
-  type ActiveWorkbook,
-  type UniverRuntime,
-} from '../univer-state'
+import { commitActiveCellEditor, hasOpenEntry, type ActiveCellEditor } from '../cell-entry'
+import type { ActiveWorkbook, UniverRuntime } from '../univer-state'
 import {
   handleInsertChart,
   handleInsertPivotChart,
@@ -53,14 +49,19 @@ const DEFAULT_COLUMN_HEADER_HEIGHT = 20
 async function exportWithOpenEdit(
   ctx: RibbonCommandContext,
   runtime: UniverRuntime,
-  waiting: string,
+  [waiting, busy]: readonly [StringKey, StringKey],
   run: () => Promise<unknown>,
 ): Promise<unknown> {
   const editor = runtime.univerAPI.getActiveWorkbook() as ActiveCellEditor | null
-  if (!editor?.isCellEditing()) return afterFullLoad(ctx, waiting, run)
-  // an edit that cannot be entered stops it, as it stops Save As
-  if (!(await commitActiveCellEditor(editor, runtime).catch(() => false))) return
-  return afterFullLoad(ctx, waiting, run)
+  if (hasOpenEntry(editor, runtime)) {
+    ctx.setMessage(t(busy))
+    // an edit that cannot be entered stops it, as it stops Save As
+    if (!(await commitActiveCellEditor(editor, runtime).catch(() => false))) {
+      ctx.setMessage('')
+      return
+    }
+  }
+  return afterFullLoad(ctx, t(waiting), run)
 }
 
 /**
@@ -549,16 +550,21 @@ export function handleViewInsertCommand(
     return
   }
   // an export asked for during the full load follows it (after-full-load.ts)
-  const exports: Record<string, [StringKey, () => Promise<unknown>]> = {
-    'export-pdf': ['appPdfNeedsFullLoad', () => ctx.handleExportPdf()],
-    print: ['appPrintNeedsFullLoad', () => ctx.handlePrint()],
-    'export-csv': ['appCsvExportNeedsFullLoad', () => ctx.handleExportCsv()],
-    'export-tsv': ['appTsvExportNeedsFullLoad', () => ctx.handleExportCsv('tsv')],
-    'export-html': ['appHtmlExportNeedsFullLoad', () => ctx.handleExportHtml()],
+  const exports: Record<string, [StringKey, StringKey, () => Promise<unknown>]> = {
+    'export-pdf': ['appPdfNeedsFullLoad', 'appPdfRendering', () => ctx.handleExportPdf()],
+    print: ['appPrintNeedsFullLoad', 'appPrintPreparing', () => ctx.handlePrint()],
+    'export-csv': ['appCsvExportNeedsFullLoad', 'appCsvExporting', () => ctx.handleExportCsv()],
+    'export-tsv': [
+      'appTsvExportNeedsFullLoad',
+      'appTsvExporting',
+      () => ctx.handleExportCsv('tsv'),
+    ],
+    'export-html': ['appHtmlExportNeedsFullLoad', 'appHtmlExporting', () => ctx.handleExportHtml()],
   }
   const exported = exports[command]
   if (exported) {
-    void exportWithOpenEdit(ctx, runtime, t(exported[0]), exported[1])
+    const [waiting, busy, run] = exported
+    void exportWithOpenEdit(ctx, runtime, [waiting, busy], run)
     return
   }
   if (command === 'insert-screenshot') {

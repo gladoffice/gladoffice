@@ -40,7 +40,7 @@ import {
 
 import type { PageLayoutContext } from './header-footer-apply'
 import { applyWorkbookTheme } from './workbook-theme'
-import { awaitsResults, hasFormulas, isManualCalculation } from './calc-options'
+import { hasFormulas, isManualCalculation } from './calc-options'
 import { calculateNowApplied, inSettleTime, settleEdits } from './calc-settle'
 import { settleConditionalFormats } from './cf-settle'
 // the context and Header & Footer's OK, which the chrome calls at once (header-footer-apply.ts)
@@ -307,7 +307,8 @@ async function activeSheetPrintPayload(
     return null
   }
   ctx.setMessage(messages.preparing)
-  if (messages.late !== undefined && !(await settleEdits(runtime))) throw new Error(messages.late)
+  if (messages.late !== undefined && !(await settleEdits(runtime, state)))
+    throw new Error(messages.late)
   return sheetPrintPayload(ctx, worksheet, state)
 }
 
@@ -424,7 +425,8 @@ export async function activeSheetPdfRequest(
     activate()
     const settled =
       runtime && workbook && ctx.lazyWorkbookRef.current?.flags.preloadComplete !== false
-        ? await settleFormulas(runtime)
+        ? (await settleFormulas(runtime)) &&
+          (await settleEdits(runtime, ctx.lazyWorkbookRef.current))
         : true
     activate()
     if (runtime && workbook)
@@ -469,8 +471,8 @@ const pendingRuntimes = new WeakMap<UniverRuntime, Promise<boolean>>()
 /// their results, never the grid half-way (conversions.md, Formula results are settled).
 /// False when the results were not applied in time.
 async function settleFormulas(runtime: UniverRuntime): Promise<boolean> {
-  if (isManualCalculation(runtime) || !hasFormulas(runtime)) return true
-  if (settledRuntimes.has(runtime) && !awaitsResults(runtime)) return true
+  if (settledRuntimes.has(runtime) || isManualCalculation(runtime)) return true
+  if (!hasFormulas(runtime)) return true
   let pending = pendingRuntimes.get(runtime)
   if (!pending) {
     // a failed wait prints with the notice, and the entry goes so the next export
