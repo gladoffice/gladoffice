@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { fitLabelPlaces, plotsWithOwnLabels } from '../glad/chart-labels'
 import type { WorkbookChartEdit } from '../shared/edit-schemas'
 
 /// GladOffice: chart-part writers that live outside this engine (the major unit, secondary
@@ -219,6 +220,7 @@ export function applyChartEdit(chartXml: string, edit: WorkbookChartEdit): strin
     }
   }
   if (edit.grouping !== undefined) xml = setGrouping(xml, edit.grouping)
+  if (edit.chartType !== undefined || edit.grouping !== undefined) xml = fitLabelPlaces(xml)
   if (edit.gridlines !== undefined) xml = setGridlines(xml, edit.gridlines)
   if (edit.valueAxis !== undefined) xml = setValueAxisBounds(xml, edit.valueAxis)
   if (edit.gapWidthPct !== undefined) xml = setGapWidth(xml, edit.gapWidthPct)
@@ -1106,7 +1108,7 @@ function convertChartType(
     throw new ChartEditError(`Converting a ${plotMatch.family} is not supported.`)
   }
   const current = plotMatch.family
-  const inner = combo ? plots.map((plot) => plot.inner).join('') : plotMatch.inner
+  const inner = combo ? plotsWithOwnLabels(plots.map((plot) => plot.inner)) : plotMatch.inner
   const targetElement = TARGET_PLOTS[target]
   const currentIsPie = !combo && (current === 'pieChart' || current === 'doughnutChart')
   const targetIsPie = targetElement === 'pieChart' || targetElement === 'doughnutChart'
