@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Hum to score › Insert, and the transcribeAudio op (docs/spec/music/hum.md).
 import { describe, expect, it } from 'vitest'
-import { applyMusicOps, audioTranscribeOp } from '../../src'
-import { newScore, type MusicDoc, type NoteEvent } from '../../src/model'
+import { applyMusicOps, audioTranscribeOp, sentAloneFailure } from '../../src'
+import { durationTicks, newScore, type MusicDoc, type NoteEvent } from '../../src/model'
 import { humInsertOps, humSetting, transcribeOps } from '../../src/hum'
 import { ODE, synthHum } from './synth-hum'
 
@@ -75,6 +75,25 @@ describe('hum insert', () => {
         track: 'melody',
       }),
     ).toEqual([])
+  })
+
+  it('hum insert after a bar off the 64th grid starts the melody on the nearest 64th', () => {
+    // Codex r3, 2026-12-04: 144 ticks of silence over a 100-tick pickup left 44, which rests
+    // wrote as 42; 45 is the nearest 64th
+    const doc = newScore('t')
+    doc.sections[0]!.bars[0]!.partial = 100
+    const take: NoteEvent[] = [
+      { pitch: null, dur: { base: 2 } },
+      { pitch: null, dur: { base: 4 } },
+      { pitch: 60, dur: { base: 4 } },
+    ]
+    const ops = humInsertOps(doc, [take], { section: 'a', bar: 1, track: 'melody' })
+    const r = applyMusicOps(doc, ops)
+    if ('failure' in r) throw new Error(r.failure.error)
+    const events = r.doc.sections[0]!.bars[1]!.notes.melody!
+    const at = events.findIndex((e) => e.pitch === 60)
+    expect(events.slice(0, at).reduce((sum, e) => sum + durationTicks(e.dur), 0)).toBe(45)
+    expect(events.reduce((sum, e) => sum + durationTicks(e.dur), 0)).toBe(192)
   })
 
   it('hum insert keeps a note tied across the bar line', () => {
@@ -176,5 +195,29 @@ describe('hum insert', () => {
         { op: 'addBar', section: 'a' },
       ]),
     ).toBeUndefined()
+  })
+
+  it('sentAloneFailure names the first op sent alone in a batch', () => {
+    const take = { op: 'transcribeAudio', file: 'x.wav', section: 'a', bar: 1 }
+    const score = { op: 'importScore', file: 'x.mid' }
+    // Codex r2, 2026-12-04: the panel named transcribeAudio at 1, the command line importScore at 0
+    expect(sentAloneFailure([score, take])).toEqual({
+      index: 0,
+      op: 'importScore',
+      reason: 'op_rejected',
+      error: 'Send importScore alone with a score file.',
+    })
+    expect(sentAloneFailure([{ op: 'addBar', section: 'a' }, take])).toMatchObject({
+      index: 1,
+      op: 'transcribeAudio',
+      error: 'Send transcribeAudio alone with an audio file.',
+    })
+    // by any of its names
+    expect(sentAloneFailure([{ op: 'detect_tempo' }, take])).toMatchObject({
+      index: 0,
+      op: 'detectTempo',
+    })
+    expect(sentAloneFailure([take])).toBeUndefined()
+    expect(sentAloneFailure([{ op: 'addBar', section: 'a' }, { op: 'addBar' }])).toBeUndefined()
   })
 })

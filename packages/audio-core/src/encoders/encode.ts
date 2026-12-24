@@ -91,15 +91,10 @@ export async function encodeAudio(
     return float
       ? (await import('../project-media')).writeFloatWav(channels, rate)
       : writeWav(channels, rate, bits)
-  if (format === 'flac') {
-    // every FLAC export carries a comment block and PADDING, so Info can later be written
-    // in place (docs/format/gladaudio.md, The project's tags)
-    const [{ encodeFlacFile }, { withTags }] = await Promise.all([
-      import('../flac'),
-      import('../tags'),
-    ])
-    return withTags(encodeFlacFile(channels, rate, bits, progress), undefined)
-  }
+  // the bare stream: writeSoundInfo adds the comment block and PADDING with the Info, so the
+  // file is copied once
+  if (format === 'flac')
+    return (await import('../flac')).encodeFlacFile(channels, rate, bits, progress)
   if (format === 'm4a') {
     // AAC-LC at 192 kbit/s, mono or stereo at 44.1 or 48 kHz (others resampled to 48 kHz)
     const { AAC_MAX_CHANNELS, AAC_RATES } = await import('./aac-choice')

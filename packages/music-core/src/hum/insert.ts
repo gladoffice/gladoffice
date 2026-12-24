@@ -14,6 +14,7 @@ import {
   durationTicks,
   rests,
   sectionContexts,
+  TICKS_PER_WHOLE,
   type MusicDoc,
   type NoteEvent,
   type Section,
@@ -94,7 +95,10 @@ export function humInsertOps(doc: MusicDoc, bars: NoteEvent[][], target: HumTarg
   while (events[0]?.pitch === null && !events[0].grace)
     silence += durationTicks(events.shift()!.dur)
   while (silence >= length(start)) silence -= length(start++)
-  events.unshift(...rests(silence))
+  // after a bar off the 64th grid (a 100-tick pickup) no rest holds what is left: the
+  // nearest 64th, so the melody moves less than half of one and its bar stays full
+  const grid = TICKS_PER_WHOLE / 64
+  events.unshift(...rests(Math.round(silence / grid) * grid))
   // the melody's length, then rests to the end of the bar it ends in (the bars from the
   // start may be shorter or longer than the take's): nothing past that bar is touched
   const melody = events.reduce((sum, e) => sum + durationTicks(e.dur), 0)

@@ -209,8 +209,10 @@ only to the end of the score's bar the melody ends in, so no bar is added for th
 next bar is never touched. Silence before the first note is trimmed the same way (Codex
 review, 2026-12-03): every whole score bar of rests before it is left as it is, and the
 paste starts at beat 1 of the bar the first note falls in (a rest before it inside that
-bar stays, so the melody keeps its place in the bar). It is one batch, so one Undo
-removes it. The take's
+bar stays, so the melody keeps its place in the bar). A whole bar skipped that is off the
+64th-note grid (a 100-tick pickup) leaves a rest no written value holds: it is rounded to
+the nearest 64th, so the melody moves less than half a 64th and its bar stays full. It is
+one batch, so one Undo removes it. The take's
 tempo is the bar's (the metronome's); the score's tempo, time signature and key do not
 change. Acceptance:
 `hum inserts the melody from the bar in one batch and adds the bars it needs`,
@@ -221,6 +223,7 @@ change. Acceptance:
 `hum counts in at the tempo playback starts a ramp with`,
 `hum insert pads only to the end of the bar the melody ends in`,
 `hum insert leaves the bars before the first note as they are`,
+`hum insert after a bar off the 64th grid starts the melody on the nearest 64th`,
 `Record melody keeps one beat of a long count-in, not a second`,
 `Record melody counts its limit from the downbeat the singer hears`,
 `Record melody never writes to another track when its track is deleted while it loads`,
@@ -324,7 +327,12 @@ keeps the refusal's own code and detail (`outside_allowed_roots` with `allowed_r
 do) the op takes a file attached to the message, `"file":"attachment:0"`, as `importScore`
 does (a path is refused: the panel reads no disk). It is sent alone: a batch holding it
 and other ops is refused for that, first, as the command line refuses it, whatever else
-in the batch is wrong. The checks run in the command line's order: the destination
+in the batch is wrong. A batch holding more than one op sent alone (`importScore`,
+`transcribeAudio`, `detectTempo`) names the first of them, at its index, in the panel and on
+the command line alike (`sentAloneFailure` in music-core). As on the command line, the op
+is one record: `music_apply` answers `transcribeAudio: ` and the summaries of the ops it
+stands for, and a refusal of those ops names `transcribeAudio` at index 0, never an
+`addBar` or `paste` the caller did not send. The checks run in the command line's order: the destination
 (`humTargetError`); the attachment, read as a `.wav`, `.flac`, `.mp3`, `.m4a`, `.aac`,
 `.ogg`, `.oga`, `.opus` or `.webm` file; its size (up to 16 MiB); and the length and
 samples. Unlike the command line, the panel takes compressed audio (owner request,
@@ -356,7 +364,8 @@ that hold notes from the op's bar to the section's end, and any such bar asks, "
 empty bars: N" (`delete-content`, unit `bars`); a take into empty bars is not asked about.
 The answer holds for the score as it was asked about: a transcription the dock asked about
 is refused, unread, when the score changed before it ran (an Undo while the question was
-open), and is sent again to be asked again.
+open), and is sent again to be asked again. The answer holds for its run only: a run's end
+forgets it, so a later run's same transcription is asked about afresh.
 Acceptance (`apps/music/tests/surface.test.ts`): `the editor's agent transcribes an
 attached audio file as one undo step`, `the editor's agent refuses transcribeAudio
 without an attached audio file it can decode`, `the editor's agent transcribes an attached MP3
@@ -365,7 +374,11 @@ over notes`, `the editor's agent transcribes a two-bar take at the last bar as o
 step`, `the editor's agent does not write a take over a score edited while it was read`,
 `the editor's agent reports a transcription's progress`, `the editor's agent does not write
 a take over a score changed after it was allowed`, `the editor's agent stops a
-transcription at its own deadline`; (`packages/audio-core/tests/hum-audio.test.ts`):
+transcription at its own deadline`, `the editor's agent names the first op sent alone in a
+batch, as the command line does`, `the editor's agent reports a transcription as one record`, `the editor's agent forgets a
+transcription's answer when its run ends`;
+(`packages/music-core/tests/hum/insert.test.ts`): `sentAloneFailure names the first op sent
+alone in a batch`; (`packages/audio-core/tests/hum-audio.test.ts`):
 `readHumAudio refuses a WAV longer than the limit from its header`.
 
 Acceptance:

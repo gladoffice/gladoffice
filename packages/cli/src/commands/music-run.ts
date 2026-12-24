@@ -39,6 +39,7 @@ import {
   secondsAt,
   scoreText,
   scoreImportFile,
+  sentAloneFailure,
   serializeReadable,
   suggestChords,
   tempoDetectOp,
@@ -181,17 +182,11 @@ async function apply(
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'music')
   const suggest = (f: OpFailure) => opSuggestion(f, 'music')
-  const index = ops.findIndex((op) => (op as { op?: unknown } | null)?.op === 'importScore')
-  if (index >= 0 && ops.length !== 1)
+  // the first op sent alone in a batch of several is named, as the editor's agent names it
+  const alone = sentAloneFailure(ops)
+  if (alone)
     throw rejectedBatch(
-      [
-        {
-          index,
-          op: 'importScore',
-          code: 'op_rejected',
-          message: 'Send importScore alone with a score file.',
-        },
-      ],
+      [{ index: alone.index, op: alone.op, code: 'op_rejected', message: alone.error }],
       ops.length,
       suggest,
     )

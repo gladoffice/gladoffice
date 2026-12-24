@@ -12,6 +12,7 @@ import {
   musicOpCatalogBody,
   scoreImportFile,
   scoreText,
+  sentAloneFailure,
   suggestChords,
   tempoDetectOp,
   type VoiceNo,
@@ -34,14 +35,7 @@ import {
 import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { SCORE_IMPORT_EXTENSIONS } from '../formats'
-import {
-  guideTool,
-  normalizeOps,
-  opAliasIndex,
-  opGroupTopics,
-  opNamesArray,
-  readGuide,
-} from '@gladoffice/platform/op-catalog'
+import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
 import type { MusicDoc, MusicOp } from '@gladoffice/music-core'
 import type { Address, MusicController } from '../controller.svelte'
 import { trackName } from '../names'
@@ -180,13 +174,6 @@ function longCall<S>(run: AgentSurfaceRun<S>): LongCall {
       run.signal.removeEventListener('abort', onStop)
     },
   }
-}
-
-/** Where a batch holds a transcribeAudio op, by any of its names; -1 when it holds none. */
-function transcribeIndex(ops: unknown[]): number {
-  return normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops).findIndex(
-    (op) => (op as { op?: unknown } | null)?.op === 'transcribeAudio',
-  )
 }
 
 /** Whether a batch holds stretchRhythm, by any casing or its snake_case alias. */
@@ -370,24 +357,17 @@ export function createMusicAgentSurface(
       run.assertPlaces()
     }
     const before = controller.doc
-    // hum to score: an attached take, heard in Record melody's Worker (music/hum.md); with
-    // other ops it is refused for that first, as the command line refuses it
-    const take = audioTranscribeOp(ops)
-    const sungAt = transcribeIndex(ops)
-    if (!take && sungAt >= 0 && ops.length > 1)
+    // an op sent alone (a score import, an attached take) with other ops is refused for that
+    // first, naming the first such op, as the command line refuses it (music/hum.md)
+    const alone = sentAloneFailure(ops)
+    if (alone)
       return {
-        output: JSON.stringify({
-          applied: false,
-          failure: {
-            index: sungAt,
-            op: 'transcribeAudio',
-            reason: 'op_rejected',
-            error: 'Send transcribeAudio alone with an audio file.',
-          },
-        }),
+        output: JSON.stringify({ applied: false, failure: alone }),
         isError: true,
         summary: rejected,
       }
+    // hum to score: an attached take, heard in Record melody's Worker (music/hum.md)
+    const take = audioTranscribeOp(ops)
     let sung: object[] | undefined
     if (take && !controller.readOnly && !controller.lockedElsewhere) {
       const revision = controller.revision
@@ -463,11 +443,16 @@ export function createMusicAgentSurface(
         }
       }
     }
-    // the ops a take stands for land as one step, as the caller's one op
+    // the ops a take stands for land as one step and one record, as the caller's one op,
+    // as the command line reports them (music/hum.md)
+    const heard = sung && (take ? 'transcribeAudio' : 'detectTempo')
     const result = controller.apply(sung ?? ops, undefined, imported)
     if ('failure' in result)
       return {
-        output: JSON.stringify({ applied: false, failure: result.failure }),
+        output: JSON.stringify({
+          applied: false,
+          failure: heard ? { ...result.failure, index: 0, op: heard } : result.failure,
+        }),
         isError: true,
         summary: rejected,
       }
@@ -478,7 +463,7 @@ export function createMusicAgentSurface(
       mutated: true,
       output: JSON.stringify({
         applied: true,
-        summary: result.summary,
+        summary: heard ? [`${heard}: ${result.summary.join('; ')}`] : result.summary,
         issues: checkScore(controller.doc).length,
         ...(emptyBars ? { emptyBars } : {}),
       }),
@@ -570,6 +555,10 @@ export function createMusicAgentSurface(
         return { ...readGuide(topics, call.input), summary: 'Read the guide' }
       if (call.name === 'music_apply') return apply(call.input.ops, run)
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
+    },
+    // a surface has one run at a time: the transcriptions it asked about end with it (music/hum.md)
+    endRun() {
+      assessed.clear()
     },
     undoRun(runId): UndoStatus {
       const steps = runs.get(runId)
