@@ -81,7 +81,12 @@ export function ribbonOpsFixture(
     { executorContext: appContext, ...extra },
     'ribbon-ops',
   )
-  const { setPendingEdits } = f
+  /** the number of unsaved edits that the status bar shows */
+  const pending = { count: 0 }
+  const setPendingEdits: typeof f.setPendingEdits = (count, ...change) => {
+    pending.count = count
+    f.setPendingEdits(count, ...change)
+  }
   // charts and shapes as in the App, which also draws them
   const visuals: VisualSyncContext = {
     ...f.refs,
@@ -107,11 +112,6 @@ export function ribbonOpsFixture(
   const pageBreaks = {
     layers: { current: new Map<string, { dispose(): void }[]>() },
     draw: (_sheetId: string) => {},
-  }
-  /** the number of unsaved edits that the status bar shows */
-  const pending = { count: 0 }
-  const setPendingEdits = (count: number) => {
-    pending.count = count
   }
   const listeners = [
     installLineMoves(f.runtime),
