@@ -334,6 +334,10 @@ export const cs = {
   appNoWorkbookOpen: 'Není otevřen žádný sešit.',
   appDvListOptions: 'Seznam: {items}',
   appDvListFromRange: 'Seznam (z oblasti {range})',
+  appDvListTooLong:
+    'Možnosti mají dohromady více než {max} znaků a takový soubor Excel neotevře. Zapište je do buněk a vyberte tuto oblast.',
+  appDvMessageTooLong:
+    'Zpráva může mít nejvýše {max} znaků, stejně jako v Excelu. Zbytek se nezachová.',
   appRuleBrokenRef: 'Neplatný odkaz (#REF!) — toto pravidlo se nikdy nemůže uplatnit',
   appApplyTxFailed: 'Transakci nelze použít.',
   appPreviewOtherWorkbook: 'Náhled patřil jinému sešitu — vytvořte nový.',

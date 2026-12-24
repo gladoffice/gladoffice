@@ -339,6 +339,10 @@ export const ru = {
   appNoWorkbookOpen: 'Нет открытой книги.',
   appDvListOptions: 'Список: {items}',
   appDvListFromRange: 'Список (из диапазона {range})',
+  appDvListTooLong:
+    'Варианты вместе содержат более {max} символов, и такой файл Excel не откроет. Поместите их в ячейки и выберите этот диапазон.',
+  appDvMessageTooLong:
+    'Сообщение может содержать не более {max} символов, как в Excel. Остальное не сохраняется.',
   appRuleBrokenRef: 'Недействительная ссылка (#REF!) — правило никогда не сработает',
   appApplyTxFailed: 'Не удаётся применить транзакцию.',
   appPreviewOtherWorkbook: 'Предварительный просмотр относился к другой книге — создайте новый.',

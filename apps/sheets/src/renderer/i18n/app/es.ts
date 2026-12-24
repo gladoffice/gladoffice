@@ -348,6 +348,10 @@ export const es = {
   appNoWorkbookOpen: 'No hay ningún libro abierto.',
   appDvListOptions: 'Lista: {items}',
   appDvListFromRange: 'Lista (del rango {range})',
+  appDvListTooLong:
+    'Las opciones suman más de {max} caracteres, y Excel no puede abrirlo. Escríbelas en celdas y elige ese rango.',
+  appDvMessageTooLong:
+    'El mensaje puede tener {max} caracteres, como en Excel. El resto no se conserva.',
   appRuleBrokenRef: 'Referencia rota (#REF!): esta regla nunca se aplicará',
   appApplyTxFailed: 'No se puede aplicar la transacción.',
   appPreviewOtherWorkbook: 'La vista previa pertenecía a otro libro — crea una nueva.',

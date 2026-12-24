@@ -332,6 +332,9 @@ export const hi = {
   appNoWorkbookOpen: 'कोई कार्यपुस्तिका खुली नहीं है।',
   appDvListOptions: 'सूची: {items}',
   appDvListFromRange: 'सूची (रेंज {range} से)',
+  appDvListTooLong:
+    'सभी विकल्पों में कुल {max} से अधिक वर्ण हैं, जिसे Excel नहीं खोलता। उन्हें सेल में लिखें और वह रेंज चुनें।',
+  appDvMessageTooLong: 'Excel की तरह संदेश में {max} वर्ण तक हो सकते हैं। बाकी भाग नहीं रखा जाता।',
   appRuleBrokenRef: 'टूटा संदर्भ (#REF!) — यह नियम कभी लागू नहीं होगा',
   appApplyTxFailed: 'लेन-देन लागू नहीं किया जा सका।',
   appPreviewOtherWorkbook: 'यह पूर्वावलोकन किसी अन्य कार्यपुस्तिका का था — नया बनाएँ।',

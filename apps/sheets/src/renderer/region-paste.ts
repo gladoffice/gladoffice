@@ -45,6 +45,17 @@ const FORMAT = 'mso-number-format'
 /** The number format Excel's HTML names for a pasted cell; beside the cell, as Univer copies those. */
 const excelFormats = new WeakMap<ICellData, string>()
 
+/** In place of a format: a text cell of Google Sheets or LibreOffice, whatever its format. */
+const MARKED_TEXT = 'text'
+
+/** Google Sheets marks a cell's type and format; LibreOffice 26.2 writes the type too. */
+function markedText(node: Element): string | undefined {
+  const { sheetsValue = '', sheetsNumberformat = '' } = (node as HTMLElement).dataset
+  if (/^\{\s*"1":\s*1\b/.test(sheetsNumberformat) || node.getAttribute('sdnum')?.endsWith(';@'))
+    return '@'
+  return /^\{\s*"1":\s*2\b/.test(sheetsValue) ? MARKED_TEXT : undefined
+}
+
 /** Univer's HTML reader, as far as the paste changes it. */
 interface HtmlReader {
   _getMsoNumfmtForNode(node: Element): string | undefined
@@ -67,7 +78,7 @@ function keepExcelFormats(reader: HtmlReader): void {
   // the style text is all that Univer's table keeps of a cell's element
   reader._getStyle = function (node, inherited) {
     const style = _getStyle.call(this, node, inherited)
-    const format = node.matches('td, th') && formatOf.call(this, node)
+    const format = node.matches('td, th') && (markedText(node) ?? formatOf.call(this, node))
     return format ? `${style}${FORMAT}:${encodeURIComponent(format)};` : style
   }
   reader._parseTableByHtml = function (...args) {
@@ -107,6 +118,8 @@ function drawnNumber(text: string, pattern: string, date1904: boolean): ICellDat
 function readCell(cell: ICellData, own: string | undefined, date1904: boolean): ICellData | null {
   const text = (cell.p?.body?.dataStream ?? String(cell.v)).trim()
   const excel = excelFormats.get(cell)
+  const p = cell.p?.body?.textRuns?.length ? cell.p : null
+  if (excel === MARKED_TEXT) return text ? { v: text, t: CellValueType.FORCE_STRING, p } : null
   const textFormat = [excel, own].find(isTextFormat)
   const foreign = !textFormat && excel && !sameEverywhere(text)
   const drawn = foreign && drawnNumber(text, excel, date1904)
@@ -114,8 +127,8 @@ function readCell(cell: ICellData, own: string | undefined, date1904: boolean): 
   const read = regionTypedCell(cell, textFormat ?? own, date1904)
   if (read === cell) return null
   if (read?.t === CellValueType.NUMBER) return read
-  const p = textFormat && cell.p?.body?.textRuns?.length ? cell.p : null
-  return { v: text, t: read?.t, p, ...(textFormat && { s: { n: { pattern: textFormat } } }) }
+  if (!textFormat) return { v: text, t: read?.t, p: null }
+  return { v: text, t: read?.t, p, s: { n: { pattern: textFormat } } }
 }
 
 export function installRegionPaste(runtime: UniverRuntime, date1904: () => boolean): void {
