@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `6f20ab6380`    | 6430          |
-| docx-engine  | `6f20ab6380`    | 3054          |
+| docx-engine  | `6f20ab6380`    | 3067          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -348,7 +348,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   line breaks in attributes, a colour that is no colour. Tests: `tests/entity-decoding.test.ts`,
   `tests/xml-attr-escape.test.ts`, `tests/colour-attributes.test.ts`.
 - `src/blank.ts`, `src/doc-properties.ts`: three styles of our gallery, any page size, settings always
-  written, our name as the application. Test: `tests/blank-template.test.ts`.
+  written, our name as the application, headings bold in right-to-left text too. Test:
+  `tests/blank-template.test.ts`.
 - `src/chart.ts`: colours of the chart area and title, labels off, a workbook that inflates past the
   limits. Tests: `tests/chart-insert.test.ts`, `tests/chart-workbook-bomb.test.ts`.
 - `src/parse-block-passes.ts`: the order of a drawing at the base. Test: `tests/drawing-shapes-fidelity.test.ts`.
@@ -367,7 +368,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/style-upsert.ts`: shading and gallery order of a style. Test: `tests/built-in-style-upsert.test.ts`.
 - `src/text-patch.ts`: a changed number of paragraphs. Test: `tests/text-patch.test.ts`.
 - `src/metafile.ts`, `src/tiff.ts`: limits before the decoders. Test: `tests/tiff-dims.test.ts`.
-- `src/notes.ts`: the indent of a note, and a field without a result at its start. Test: `tests/note-styles.test.ts`.
+- `src/notes.ts`: the indent of a note, a field without a result at its start, and right-to-left text
+  marked as such. Tests: `tests/note-styles.test.ts`, `tests/run-sides.test.ts`.
 - `src/list-markers.ts`: Arabic letters as numbers. Test: `tests/numbering-defs.test.ts`.
 - `src/compare.ts`: a field without a result taken from the other document leaves nothing.
 - `src/resource-cleanup.ts`: the picture under Word's artistic effect. Test: `tests/replace-image-vml.test.ts`.

@@ -16,3 +16,42 @@ Acceptance criterion:
 with a real editor, following the existing Paragraph component harness. It checks
 the rendered DOM and resulting editor state. The retired React Ribbon source is
 not an assertion target; no production UI or translation changes are needed.
+
+## Runs by script
+
+Word orders a run without `w:rtl` as one left-to-right item, in a `w:bidi` paragraph too
+(`paraContentSpec` in `packages/docs-core/src/editor/extensions/block-attrs.ts`), so a paragraph
+with `w:bidi` alone shows a Hebrew or Arabic sentence with a Latin word in the wrong order. New
+text is therefore marked as Word marks it while it is typed:
+
+- `runSides` (`packages/docx-engine/src/glad/run-sides.ts`) is the one rule. Letters go by their
+  script; spaces, signs and digits between two pieces of the other side go with them, and else
+  with the paragraph; a pair of brackets goes as a whole; a number on a Latin word (`iPhone 15`,
+  `5kg`) goes with the word. A paragraph without a right-to-left letter has no `w:rtl`.
+- `AutoDirectionExtension` (`packages/docs-core/src/editor/direction.ts`) applies it to every
+  piece of text put into the body, a header, a footer or a text box: typed, pasted, or written
+  by the assistant, `create_docx` and `docs_apply`. It is part of the edit, for Undo and for
+  Track Changes. A header or footer written as plain text (`applyHfText`) and a note
+  (`noteEntryXml`) take the same rule where their runs are made.
+- A block put in as a whole that begins with a right-to-left letter gets `w:bidi`.
+- The runs of an opened file stay as they are. Only new text, and the spaces and signs beside
+  it up to the next letter, are marked.
+- A right-to-left run reads the complex-script half of a format (`w:bCs`, `w:iCs`, `w:szCs`), so
+  the headings of a new document are bold in both halves.
+- Documents kept as Markdown or plain text hold no runs, so nothing is marked in them.
+
+The rule rests on UAX #9, on `w:rtl` in ISO/IEC 29500-1, 17.3.2.30, and on the Word probe of
+2026-09-16 noted at `paraContentSpec`. Not proven in Word: that it cuts the runs at the same
+spaces and signs when the same sentence is typed there. Only the order on the line is meant to be
+the same.
+
+Acceptance (`packages/docs-core/tests/run-sides.test.ts`, `packages/docx-engine/tests/run-sides.test.ts`):
+
+- `typed right-to-left text is marked by script and opens again as it was typed`
+- `is marked in a list item, a heading and a table cell, and the next paragraph too`
+- `goes back in one Undo with the typing`
+- `an assistant block and a pasted one are marked, and w:bidi is written`
+- `an opened file's runs stay as they are but where text is typed`
+- `new text is left alone while an input method composes, and marked after it`
+- `a header typed in and one a tool wrote are marked and written`
+- `a new note is written with its direction and its right-to-left runs`

@@ -10,7 +10,7 @@ import { linkRangeAt, safeLinkHref } from '../../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../../editor/case-transform'
 import { foldCase } from '../../editor/find'
 import { charSpacingAttrs, setTextStyleWithScale } from '../../editor/font-dialog-model'
-import { dirFlipAttrs, effectiveBidi } from '../../editor/direction'
+import { dirFlipAttrs, effectiveBidi, turnParagraph } from '../../editor/direction'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
 import { parseTwips } from '../lengths'
 import { runPictureView, setPictureAttrs } from '../../editor/run-picture'
@@ -75,7 +75,8 @@ function applyParagraphPatch(
       const attrs = { ...(flip ? dirFlipAttrs(p.node.attrs, bidi) : p.node.attrs), ...patch }
       const dirty = Object.keys(attrs).some((k) => attrs[k] !== p.node.attrs[k])
       if (!dirty) continue
-      tr.setNodeMarkup(p.pos, undefined, changedAttrs(ctx, attrs))
+      if (flip) turnParagraph(tr, p.pos, changedAttrs(ctx, attrs))
+      else tr.setNodeMarkup(p.pos, undefined, changedAttrs(ctx, attrs))
       touched.add(p.pos)
     }
   }

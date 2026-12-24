@@ -647,6 +647,7 @@ function runStyleKey(run: Run): string {
   return JSON.stringify([
     run.rawRPr ?? null,
     run.styleId ?? null,
+    run.rtl ?? null,
     !!run.bold,
     !!run.italic,
     !!run.underline,
