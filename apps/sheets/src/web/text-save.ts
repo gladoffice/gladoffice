@@ -25,7 +25,11 @@ export const openedText = ({ csv, metadata }: Opened, target: Format): DecodedTe
 export function textBytes(content: string, target: Format, source?: DecodedText | false) {
   // JSON is UTF-8 without a byte-order mark (RFC 8259)
   if (target === 'json') return { bytes: new TextEncoder().encode(content) }
-  const bytes = source && encodeText(content, source.encoding, source.bom)
+  // plain ASCII states no encoding, and Excel reads UTF-8 without a byte-order mark wrong
+  const beyondAscii = /[\u0080-\uffff]/
+  const marks = (was: DecodedText) =>
+    was.encoding === 'utf-8' && !beyondAscii.test(was.text) && beyondAscii.test(content)
+  const bytes = source && encodeText(content, source.encoding, source.bom || marks(source))
   if (bytes) return { bytes }
   const encoding = source && TEXT_ENCODING_LABELS[source.encoding]
   const notices = encoding && { notices: [t('appCsvSavedUtf8', { encoding })] }

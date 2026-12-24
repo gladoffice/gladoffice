@@ -1190,6 +1190,19 @@ describe('delimited saves', () => {
     }
   })
 
+  it('a CSV of plain ASCII gets a byte-order mark with its first other character', async () => {
+    const file = { ...book('Data.csv'), bytes: encodeText('a,b\n', 'utf-8', false) }
+    let content = 'a,c\n'
+    const request = vi.fn(async () => ({ fileName: 'Data.csv', content }))
+    const { bridge } = await mount({ file, delimited: { ...delimited(), request } })
+    expect((await bridge.save()).bytes).toEqual(encodeText(content, 'utf-8', false))
+    content = 'a,é\n'
+    const saved = await bridge.save()
+    expect(saved.bytes).toEqual(encodeText(content, 'utf-8', true))
+    expect(saved.notices).toBeUndefined()
+    bridge.dispose()
+  })
+
   it('a CSV restored from its workbook recovery copy saves as the CSV the shell names, then keeps it', async () => {
     // the shell names the tab's own format on a plain Save (docs/spec/shell.md, Restore)
     const hooks = delimited()

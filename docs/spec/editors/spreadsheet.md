@@ -1033,7 +1033,9 @@ typing, Ctrl+Enter and Replace All`.
       number takes the decimal the file was opened with; where that is not the Region's, a formatted
       number is written in full and a date as ISO 8601, as the format would draw the Region's marks.
       Text the encoding cannot hold is saved as UTF-8 with a byte-order mark, and a notice says
-      so. An export, a save in another format, and the copy of a file larger than a sheet are
+      so. A file of plain ASCII states no encoding: with its first other character it is saved
+      with a byte-order mark, as Excel reads it wrong without one; a UTF-8 file that already
+      held such characters without a mark stays without one. An export, a save in another format, and the copy of a file larger than a sheet are
       written as Export writes: the Region's separator or the tab, UTF-8 with a byte-order mark
       and CR LF.
     - **Never less than the file had.** A cell nobody changed is written as the file had it
@@ -1063,7 +1065,7 @@ and edits writes each cell as its own field`, `a wrapped cell with line breaks s
 text: moved, edited, or a formula result`, `random files come back byte for byte, and
 one edit changes one field`, the group `a saved CSV is written as its file is`;
       (`web-bridge.test.ts`) `a saved CSV keeps its encoding and byte-order mark, and says when it
-cannot`; (E2E, `sheets-csv-save.spec.ts`) `CSV Save keeps the text of cells
+cannot`, `a CSV of plain ASCII gets a byte-order mark with its first other character`; (E2E, `sheets-csv-save.spec.ts`) `CSV Save keeps the text of cells
 whose row was sorted or whose neighbour was deleted`; (`web-bridge.test.ts`) `a CSV with
 more rows than a sheet holds is never saved over unasked`, `a CSV with bytes that are no text
 says so and is never saved over unasked`.
