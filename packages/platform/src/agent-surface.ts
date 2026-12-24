@@ -59,8 +59,16 @@ export interface AgentSurfaceRun<S> {
    * that waits asks again right before it changes anything.
    */
   check(): void
-  /** The only way a tool changes the document: what `write` changes is the caller's own edit. */
+  /**
+   * The only way a tool changes the document: what `write` changes is the caller's own edit; what
+   * a write that waits changes, from its last `check` on.
+   */
   commit<T>(write: () => T): T
+  /**
+   * A write in parts made one: what it changed since its last `check` is the caller's own, and
+   * nothing after its last part is.
+   */
+  wrote(): void
 }
 
 export interface AgentSurfaceHost<S> {
@@ -123,9 +131,6 @@ function failure<T>(error: unknown): Reply<T> {
     ? fail(error.code, error.message)
     : fail('invalid', GENERIC)
 }
-
-/** What a caller knows once it read in a document whose changes were not named: no state of it. */
-const LOST: Look = { count: -1 }
 
 const same = (a: readonly unknown[], b: readonly unknown[]) =>
   a.length === b.length && a.every((part, at) => part === b[at])
@@ -264,8 +269,9 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
     next && (turn === undefined || next.turn !== turn) ? next : look
   const count = () => host.edits().count
   const lookNow = (): Look => ({ count: count(), content: host.content?.() })
-  /** The caller's own change took the document from `before` to `now`. */
-  const moveOn = (before: number, now: Look, looks: (Look | undefined)[]) => {
+  /** The caller's own change took the document from `before` to now. */
+  const moveOn = (before: number, looks: (Look | undefined)[]) => {
+    const now = lookNow()
     for (const look of looks) if (look?.count === before) Object.assign(look, now)
   }
   /**
@@ -275,7 +281,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
   const news = ({ look, next }: Reader, now: Look, whole = false) => {
     const known = next ?? look
     if (!known || known.count === now.count) return { words: '', told: true }
-    const places = known.count < 0 ? null : host.edits().since(known.count)
+    const places = host.edits().since(known.count)
     let changes: string | null = null
     try {
       if (places)
@@ -400,6 +406,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         },
         check() {},
         commit: (write) => write(),
+        wrote() {},
         reader: readerOf(request),
         refused: 0,
       }
@@ -436,22 +443,29 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           // calls are serialized: the run's reports belong to this call until it settles
           run.reporter = options?.onProgress
           let refused: AgentSurfaceError | undefined
-          const before = look?.count
-          // what this call may write over: what its writer saw, then what it left there itself
-          let mine = look && { ...look }
-          let committed = false
+          // nobody else changed the document since `look`, so a change from here on is the caller's
+          let alone = false
           run.check = () => {
+            alone = false
             if (run.signal.aborted) throw new AgentSurfaceError('stale', 'The run was stopped.')
-            if (mine?.count === count()) return
-            throw (refused = new AgentSurfaceError('stale', refusal(run, turn, shown)))
+            if (look?.count !== count())
+              throw (refused = new AgentSurfaceError('stale', refusal(run, turn, shown)))
+            alone = true
+          }
+          let inParts = false
+          run.wrote = () => {
+            inParts = true
+            if (alone) moveOn(look!.count, [reader.look, reader.next, look])
           }
           run.commit = (write) => {
             run.check()
-            const wrote = () => void (mine = lookNow())
+            // a write that waits asks again before it changes anything
+            alone = inParts = false
             const result = write()
-            if (result instanceof Promise) return result.finally(wrote) as typeof result
-            wrote()
-            committed = true
+            if (result instanceof Promise)
+              return result.finally(() => inParts || run.wrote()) as typeof result
+            alone = true
+            run.wrote()
             return result
           }
           const reads = entry.effect === 'read'
@@ -461,15 +475,13 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           const result = await host.execute(structuredClone(call), run)
           // whatever the tool made of a refusal, its words reach the model
           if (refused) throw refused
-          // after a write that waited and failed, what differs may be the person's
-          if (mine && before !== undefined && (committed || (result.mutated && !result.isError))) {
-            moveOn(before, mine, [look, reader.look, reader.next])
+          if (!reads && !result.isError) {
             run.refused = 0
             run.refusedAt = undefined
           }
           if (!reads || result.mutated || result.isError || !shown) return ok(bounded(result))
           const { words, told } = news(reader, at)
-          reader.next = { ...(told ? at : LOST), turn }
+          if (told) reader.next = { ...at, turn }
           return ok(bounded({ ...result, output: words + result.output }))
         } catch (error) {
           return failure(error)
@@ -500,7 +512,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           const status = await host.undoRun(runId)
           // taking the run back is no edit of the person's, but it shows none either
           const reader = readerOfRun.get(runId)
-          if (status === 'undone') moveOn(before, lookNow(), [reader?.look, reader?.next])
+          if (status === 'undone') moveOn(before, [reader?.look, reader?.next])
           return ok(status)
         } catch (error) {
           return failure<UndoStatus>(error)

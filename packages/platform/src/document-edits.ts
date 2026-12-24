@@ -6,7 +6,12 @@ import type { EditorContext } from './types'
  * be overwritten in silence. Each has its reason in docs/spec/agent-rpc.md (Places).
  */
 export type NobodysChange =
-  'page numbers after layout' | '3D poster' | 'late template part' | 'sheet zoom'
+  | 'page numbers after layout'
+  | '3D poster'
+  | 'live draft'
+  | 'late template part'
+  | 'chart data after its cells'
+  | 'sheet zoom'
 
 /** The changes of one document, counted once for the shell (shell.md, Save state) and the AI. */
 export interface DocumentEdits {

@@ -91,6 +91,15 @@ for (const kind of [undefined, 'deck', 'site', 'video'] as ArtboardDocument['kin
         input: { ops: [{ op: 'setText', id: 'ai', text: `AI ${n}` }] },
       }),
       slow: { name: 'picture_replace', input: { id: 'photo', name: 'coins.jpg' } },
+      fails: {
+        name: 'design_apply',
+        input: {
+          ops: [
+            { op: 'setText', id: 'ai', text: 'x' },
+            { op: 'setText', id: 'none', text: 'x' },
+          ],
+        },
+      },
       read: { name: 'design_read', input: {} },
       idle: {
         selection: () => editor.select(['ai']),

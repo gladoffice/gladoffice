@@ -34,6 +34,15 @@ agentGateContract('3D', async () => {
       name: 'model3d_apply',
       input: { ops: [{ op: 'add', node: { kind: 'group' } }] },
     }),
+    fails: {
+      name: 'model3d_apply',
+      input: {
+        ops: [
+          { op: 'add', node: { kind: 'group' } },
+          { op: 'remove', id: 'none' },
+        ],
+      },
+    },
     read: { name: 'model3d_read', input: {} },
     idle: { 'an edit of nothing': () => doc.apply([]) },
     dispose: () => surface.dispose(),

@@ -161,21 +161,28 @@ number is named anywhere:
   table row, a page break, a colour), one that is no undo step (a page setup, a header typed in a
   dialog, the Info), an Undo. The type requires `edits()` of every host. Selection, scrolling,
   layout, spelling marks, autosave and recalculation raise nothing.
-- **What nobody did, but is saved**, raises the revision only: `nobody(change)`. A person's change
-  taken for one of these would be overwritten in silence, so the list is closed (`NobodysChange`)
-  and an entry needs its reason here:
+- **A change is the person's, or another AI's,** unless it is one of these two:
+  - **The calling AI's own:** what its tool changes inside **`run.commit(write)`**, the only way a
+    tool changes the document. A write that waits (rows that stream in, a file, a recalculation)
+    calls `run.check()` again right before the change; from there to its end the change is its own.
+    A write in parts calls `run.wrote()` before each wait, and nothing after its last part is its
+    own. A write that fails, or takes itself back, is the AI's own as well, up to the person's
+    first change.
+  - **Nobody's**, `nobody(change)`: what follows by itself from a change that was already counted as
+    whose it was. It is saved, so it raises the revision, and only that. It covers the effect's own
+    write and nothing made at the same time. A person's change taken for one of these would be
+    overwritten in silence, so the list is closed (`NobodysChange`) and an entry needs its reason
+    here:
 
-  | `NobodysChange`             | Why it is saved, and nobody's edit                                                          |
-  | --------------------------- | ------------------------------------------------------------------------------------------- |
-  | `page numbers after layout` | a Docs contents list takes its page numbers from the layout, after every edit that moves it |
-  | `3D poster`                 | the still picture of a 3D model in Docs, drawn when the model has loaded                    |
-  | `late template part`        | a Design template's part that arrives after the page it belongs to was added                |
-  | `sheet zoom`                | Excel keeps a sheet's zoom in the file; each step of the wheel is one                       |
+  | `NobodysChange`              | Why it is saved, and nobody's edit                                                          |
+  | ---------------------------- | ------------------------------------------------------------------------------------------- |
+  | `page numbers after layout`  | a Docs contents list takes its page numbers from the layout, after every edit that moves it |
+  | `3D poster`                  | the still picture of a 3D model in Docs, drawn when the model has loaded                    |
+  | `live draft`                 | Docs shows a text while an AI writes it, and takes it out before it lands as one edit       |
+  | `late template part`         | a Design template's part that arrives after the page it belongs to was added                |
+  | `chart data after its cells` | a chart keeps a copy of its cells' values, written half a second after them                 |
+  | `sheet zoom`                 | Excel keeps a sheet's zoom in the file; each step of the wheel is one                       |
 
-- A tool changes the document only inside **`run.commit(write)`**. The gate knows by it which
-  changes are the AI's own; every other change is the person's, or another AI's. A tool that waits
-  while it writes (rows that stream in, a file, a recalculation) calls `run.check()` again right
-  before the change. A write that waited and failed is not taken for the AI's own.
 - **An edit call is refused** (`stale`) when the count rose since its caller's last look, at
   its start and again in `run.commit`. Each caller is a reader of its own: the app's assistant, and
   one per workspace control (each outside AI, a dock or Home acting on another tab). Connections of
@@ -212,19 +219,19 @@ number is named anywhere:
   makes itself (`turn: 'app'`, the design review) shows the model nothing, and its answer names no
   change. A call that will be refused is not asked about (`assess` answers null).
 
-| Editor      | Who counts                                               | Names the change by                                                             |
-| ----------- | -------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Code & Text | every change of the text                                 | the changed lines (a diff)                                                      |
-| Artboard    | the store's edit stamp                                   | page, element, field and its value                                              |
-| Docs        | every body transaction, every document store, the Info   | block by its lasting number, with its HTML; store or Info field and its value   |
-| Music       | the score model                                          | the changed text lines                                                          |
-| Sheets      | the edit journal, at each record it takes                | the sheet and what the record holds: a range and its first text, rows, a header |
-| PDF         | every operation's commit, undo and redo; the text editor | the operation, its pages, the field or name; one over the whole file has none   |
-| Audio       | the project model                                        | track, clip or label, field and its value                                       |
-| SVG         | the drawing's store                                      | node, field and its value                                                       |
-| Image       | the picture's history                                    | the step's name and layer                                                       |
-| 3D          | the scene's history                                      | the nodes' ids                                                                  |
-| Viewers     | nothing changes                                          | nothing                                                                         |
+| Editor      | Who counts                                               | Names the change by                                                            |
+| ----------- | -------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Code & Text | every change of the text                                 | the changed lines (a diff)                                                     |
+| Artboard    | the store's edit stamp                                   | page, element, field and its value                                             |
+| Docs        | every body transaction, every document store, the Info   | block by its lasting number, with its HTML; store or Info field and its value  |
+| Music       | the score model                                          | the changed text lines                                                         |
+| Sheets      | the grid's changes; a dialog or operation that has none  | the change, its sheet, ranges and first text; the dialog's or operation's name |
+| PDF         | every operation's commit, undo and redo; the text editor | the operation, its pages, the field or name; one over the whole file has none  |
+| Audio       | the project model                                        | track, clip or label, field and its value                                      |
+| SVG         | the drawing's store                                      | node, field and its value                                                      |
+| Image       | the picture's history                                    | the step's name and layer                                                      |
+| 3D          | the scene's history                                      | the nodes' ids                                                                 |
+| Viewers     | nothing changes                                          | nothing                                                                        |
 
 Acceptance: every editor runs one contract on its own surface
 (`packages/platform/tests/agent-gate-contract.ts`), and one without it fails
@@ -232,7 +239,10 @@ Acceptance: every editor runs one contract on its own surface
 hears it, and the contract fails when the shell was not told of it: `an edit after the person
 changed something is refused once, then goes through`, `a change of any kind, out of sight of what
 the AI reads, is named by its place`, `the person's Undo, of their own step and of the AI's, closes
-the gate once`, `what is saved and nobody did refuses nothing, and hides no change made with it`,
+the gate once`, `Undo of every kind of step is told; Undo run is the AI's own`, `a batch that takes
+itself back refuses nothing`, `what follows an AI's edit refuses nothing, and hides nothing the
+person does meanwhile`, `what is saved and nobody did refuses nothing, and hides no change made with
+it`,
 `what the person does while an edit waits stays, is told, and outlives Undo of the run`, `a new
 connection of an AI goes on where it was; another AI, and the dock, look for themselves`, `a look
 the person alone is shown is none of the AI`, `a read and an edit written in one turn overwrite

@@ -70,6 +70,9 @@ function text(options: { names?: boolean; swallows?: boolean } = {}) {
             if (input.fails) throw new Error('no such font')
             run.check()
             write()
+            if (!input.parts) return
+            run.wrote()
+            await new Promise<void>((resolve) => waiting.push(resolve))
           })
         else run.commit(write)
       } catch (error) {
@@ -232,6 +235,18 @@ describe('the gate of a tool call', () => {
     await t.release()
     expect(await reply).toBe('no such font')
     expect(await t.call('r', 'set', t.set(1, 'x'), 2)).toMatch(/^stale: [^]*0: typed|1: typed/)
+  })
+
+  it('what comes after the last part of a write is not the caller’s own', async () => {
+    const t = await own()
+    const reply = t.call('r', 'set', { ...t.set(1, 'x'), late: true, parts: true }, 1)
+    await t.release()
+    await vi.waitFor(() => expect(t.st.lines[0]).toBe('x'))
+    t.type(0, 'typed')
+    await t.release()
+    expect(await reply).toBe('done')
+    expect(await t.call('r', 'set', t.set(1, 'y'), 2)).toMatch(/^stale: [^]*1: typed/)
+    expect(await t.call('r', 'set', t.set(2, 'y'), 3)).toBe('done')
   })
 
   it('a refusal reaches the model whatever the tool makes of it', async () => {

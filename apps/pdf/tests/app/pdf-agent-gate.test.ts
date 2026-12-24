@@ -100,6 +100,15 @@ agentGateContract(
       edit: () => ({ name: 'pdf_pages_rotate', input: { pages: [2], quarterTurns: 1 } }),
       slow: { name: 'pdf_pages_rotate', input: { pages: [2], quarterTurns: 1 } },
       holds: true,
+      steps: {
+        'a blank page': [
+          () => ({
+            name: 'pdf_pages_insert_blank',
+            input: { beforePage: 1, count: 1, paper: { width: 200, height: 200 } },
+          }),
+        ],
+        'the title': [() => ({ name: 'pdf_metadata_set', input: { title: `AI ${++n}` } })],
+      },
       read: { name: 'pdf_pages_list', input: { pages: [1, 2] } },
       idle: {
         // the shell writes what it captured, and the mount adopts it

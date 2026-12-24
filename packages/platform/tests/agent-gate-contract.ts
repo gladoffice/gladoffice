@@ -32,6 +32,21 @@ interface GateDocument {
   slow?: GateCall
   /** The editor takes no edit of the person's while `slow` runs, so it never has to stop one. */
   holds?: true
+  /** The AI's edits of every other kind, each after the ones it needs: Undo takes back the last. */
+  steps?: Record<string, (() => GateCall)[]>
+  /** An edit whose second part fails after the first was made, which is taken back. */
+  fails?: GateCall
+  /** The AI's edits that something follows by itself, while they run or late. */
+  effects?: Record<
+    string,
+    {
+      call: GateCall
+      /** Waits for what comes late. */
+      followed?(): unknown
+      /** What the person does before it came; the words that name it. */
+      meanwhile: Record<string, (edit: Promise<unknown>) => string | Promise<string>>
+    }
+  >
   read: GateCall
   /** Files the runs have, for `slow`. */
   attachmentIds?: string[]
@@ -163,6 +178,80 @@ export function agentGateContract(
       await saved('a step taken back', t.takeBack)
       done(await t.call(t.read, ++turn))
       expect(await t.call(t.edit(++turn), turn), 'a step taken back').toMatchObject({ ok: true })
+    })
+
+    it("Undo of every kind of step is told; Undo run is the AI's own", async () => {
+      const t = await start()
+      await t.look()
+      let turn = 0
+      const run = async (...calls: (() => GateCall)[]) => {
+        await t.begin()
+        for (const call of calls) done(await t.call(call(), ++turn))
+        await t.end()
+      }
+      const kinds = {
+        'an edit': [() => t.edit(++turn)],
+        ...(t.slow ? { 'a slow edit': [() => t.slow!] } : {}),
+        ...t.steps,
+      }
+      for (const [what, calls] of Object.entries(kinds)) {
+        await run(...calls.slice(0, -1))
+        await run(calls.at(-1)!)
+        await saved(`Undo of ${what}`, t.takeBack)
+        const before = await t.content()
+        await t.begin()
+        const refused = await t.call(t.edit(++turn), turn)
+        expect(refused, `Undo of ${what}`).toMatchObject({ ok: false, code: 'stale' })
+        expect(refused.ok ? '' : refused.message, what).not.toContain('cannot be named')
+        expect(await t.content(), what).toEqual(before)
+        await t.end()
+        await run(() => t.edit(++turn))
+        await run(calls.at(-1)!)
+        expect(await saved(`Undo run of ${what}`, t.undo), what).toBe('undone')
+        await run(() => t.edit(++turn))
+      }
+    })
+
+    it('a batch that takes itself back refuses nothing', async () => {
+      const t = await start()
+      if (!t.fails) return
+      await t.look()
+      await t.begin()
+      const before = await t.content()
+      expect(value(await t.call(t.fails, 1)).isError).toBe(true)
+      expect(await t.content()).toEqual(before)
+      done(await t.call(t.edit(1), 2))
+      await t.call(t.fails, 3)
+      const words = await t.person(1)
+      const refused = await t.call(t.edit(2), 4)
+      expect(refused.ok ? '' : refused.message).toContain(words)
+    })
+
+    it("what follows an AI's edit refuses nothing, and hides nothing the person does meanwhile", async () => {
+      for (const what of Object.keys((await start()).effects ?? {})) {
+        const t = await start()
+        const { call, followed, meanwhile } = t.effects![what]!
+        await t.look()
+        await t.begin()
+        done(await t.call(call, 1))
+        // saved, so the shell is told after a Save too
+        if (followed) await saved(what, followed)
+        expect(await t.call(t.edit(1), 2), what).toMatchObject({ ok: true })
+        for (const did of Object.keys(meanwhile)) {
+          const t = await start()
+          const { call, followed, meanwhile } = t.effects![what]!
+          await t.look()
+          await t.begin()
+          const going = t.call(call, 1)
+          const words = await meanwhile[did]!(going)
+          const reply = await going
+          await followed?.()
+          if (!reply.ok && reply.message.includes(words)) continue
+          const next = await t.call(t.edit(1), 2)
+          expect(next, `${did}, ${what}`).toMatchObject({ ok: false, code: 'stale' })
+          expect(next.ok ? '' : next.message, `${did}, ${what}`).toContain(words)
+        }
+      }
     })
 
     it('what is saved and nobody did refuses nothing, and hides no change made with it', async () => {
