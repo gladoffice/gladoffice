@@ -4,13 +4,22 @@ import { splitFormulaForRewrite } from '../domain/formula-shift'
 
 const SHEET_NAME_MAX = 31
 export const CELL_TEXT_MAX = 32_767
-export const FORMULA_MAX = 8_192
+const FORMULA_MAX = 8_192
+
+/** Whether Excel takes `formula` as it is written, its long quoted texts in pieces. */
+export const fitsFormula = (formula: string): boolean =>
+  formula.length <= FORMULA_MAX && joinLongTexts(formula).length <= FORMULA_MAX
 
 /** Whether a cell can hold `value`, a formula when it starts with "=". */
 export const fitsCell = (value: unknown): boolean =>
-  typeof value !== 'string' || value.length <= (value.startsWith('=') ? FORMULA_MAX : CELL_TEXT_MAX)
+  typeof value !== 'string' ||
+  (value.startsWith('=') ? fitsFormula(value) : value.length <= CELL_TEXT_MAX)
 export const CELL_LIMIT_ERROR =
   'Excel holds at most 32,767 characters in a cell and 8,192 in a formula.'
+
+/** `text` to `max` characters, never half a surrogate pair. */
+export const cutText = (text: string, max: number): string =>
+  text.length <= max ? text : text.slice(0, max).replace(/[\ud800-\udbff]$/, '')
 
 /** Excel keeps this name, in any case, for its own change log. */
 export const isReservedSheetName = (name: string): boolean => name.toLowerCase() === 'history'

@@ -5,12 +5,13 @@ import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 import { PIVOT_AGGREGATIONS } from '@gladoffice/xlsx-gateway/domain/pivot-value-modes'
 import { savedShowDataAs } from '@gladoffice/xlsx-gateway/glad/pivot-show-as'
+import { CELL_TEXT_MAX } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import {
   workbookStyleEditSchema,
   richRunSchema,
   drawingAnchorSchema,
-  CHART_TEXT_WIRE_MAX,
-  CHART_CATEGORY_WIRE_MAX,
+  captionSchema,
+  chartCategorySchema,
   hexColorSchema,
   workbookChartEditSchema,
   workbookVisualEditSchema,
@@ -333,13 +334,13 @@ export const workbookVisualAddSchema = z
           'doughnut',
           'combo',
         ]),
-        title: z.string().max(CHART_TEXT_WIRE_MAX),
+        title: captionSchema,
         series: z
           .array(
             z
               .object({
-                name: z.string().max(CHART_TEXT_WIRE_MAX),
-                categories: z.array(z.string().max(CHART_CATEGORY_WIRE_MAX)).max(1_000),
+                name: captionSchema,
+                categories: z.array(chartCategorySchema).max(1_000),
                 values: z.array(z.number().finite()).max(1_000),
                 valuesRef: z.string().max(512).optional(),
                 categoriesRef: z.string().max(512).optional(),
@@ -361,8 +362,8 @@ export const workbookVisualAddSchema = z
         dataLabelFormat: z.string().max(64).optional(),
         axisTitles: z
           .object({
-            category: z.string().max(CHART_TEXT_WIRE_MAX).optional(),
-            value: z.string().max(CHART_TEXT_WIRE_MAX).optional(),
+            category: captionSchema.optional(),
+            value: captionSchema.optional(),
           })
           .strict()
           .optional(),
@@ -387,7 +388,7 @@ export const workbookVisualAddSchema = z
           .string()
           .regex(/^#[0-9a-fA-F]{6}$/)
           .optional(),
-        text: z.string().max(1_000).optional(),
+        text: z.string().max(CELL_TEXT_MAX).optional(),
         isTextBox: z.boolean().optional(),
       })
       .strict()
@@ -419,7 +420,7 @@ export const workbookNoteStateSchema = z
           row: z.number().int().nonnegative().max(1_048_575),
           column: z.number().int().nonnegative().max(16_383),
           author: z.string().max(255),
-          text: z.string().max(32_767),
+          text: z.string().max(CELL_TEXT_MAX),
         })
         .strict(),
     ),
@@ -463,26 +464,20 @@ export const workbookPivotAddSchema = z
     location: cellAreaSchema,
     name: z.string().min(1).max(255),
     /// All source field headers, in source-column order (cacheFields order).
-    fieldNames: z.array(z.string().min(1).max(255)).min(1).max(200),
+    fieldNames: z.array(captionSchema.min(1)).min(1).max(200),
     /// Indices into fieldNames for the row dimension levels (outer → inner).
     rowFieldIndices: z.array(z.number().int().nonnegative()).min(1).max(8),
     columnFieldIndex: z.number().int().nonnegative().optional(),
     /// Indices into fieldNames for page (report-filter) fields.
     pageFieldIndices: z.array(z.number().int().nonnegative()).max(4).optional(),
     /// Their member lists (parallel), and the selected member per field (null = all).
-    pageLevelItems: z
-      .array(z.array(z.string().max(255)))
-      .max(4)
-      .optional(),
+    pageLevelItems: z.array(z.array(captionSchema)).max(4).optional(),
     pageItems: z.array(z.number().int().nonnegative().nullable()).max(4).optional(),
     /// Distinct row/column item captions in baked (first-appearance) order.
-    rowItems: z.array(z.string().max(255)).min(1),
+    rowItems: z.array(captionSchema).min(1),
     /// Deduplicated member lists per row level (required for multi-level rows;
     /// omissible for single level = [rowItems]).
-    rowLevelItems: z
-      .array(z.array(z.string().max(255)))
-      .max(8)
-      .optional(),
+    rowLevelItems: z.array(z.array(captionSchema)).max(8).optional(),
     /// Row-by-row layout of the output data rows (required for multi-level rows):
     /// data rows' members cover all levels; default (subtotal) rows only hold the
     /// fixed prefix levels.
@@ -496,16 +491,13 @@ export const workbookPivotAddSchema = z
           .strict(),
       )
       .optional(),
-    columnItems: z.array(z.string().max(255)).max(1_000).optional(),
+    columnItems: z.array(captionSchema).max(1_000).optional(),
     /// Multi-level columns: column dimension field indices (outer → inner). Takes
     /// precedence over columnFieldIndex when provided.
     columnFieldIndices: z.array(z.number().int().nonnegative()).min(1).max(8).optional(),
     /// Deduplicated member lists per column level (required with ≥2 column levels,
     /// symmetric with rowLevelItems).
-    colLevelItems: z
-      .array(z.array(z.string().max(255)).max(1_000))
-      .max(8)
-      .optional(),
+    colLevelItems: z.array(z.array(captionSchema).max(1_000)).max(8).optional(),
     /// Column-by-column layout of the output data columns (excluding the trailing
     /// grand-total column; required with ≥2 column levels): data columns' members
     /// cover all levels; default (subtotal) columns only hold the fixed prefix
@@ -531,7 +523,7 @@ export const workbookPivotAddSchema = z
               kind: z.literal('label'),
               field: z.number().int().nonnegative(),
               op: z.enum(['equal', 'contains', 'beginsWith']),
-              value: z.string().max(255),
+              value: captionSchema,
             })
             .strict(),
           z
@@ -594,7 +586,7 @@ export const workbookPivotAddSchema = z
             baseFieldIndex: z.number().int().nonnegative().max(199).optional(),
             baseItemIndex: z.number().int().nonnegative().optional(),
             /// Custom data-field caption; absent = "Sum of <field>".
-            name: z.string().min(1).max(255).optional(),
+            name: captionSchema.min(1).optional(),
             /// Calculated field: formula (referencing source field names) plus the new
             /// field name; agg is fixed to sum.
             formula: z.string().min(1).max(1_024).optional(),

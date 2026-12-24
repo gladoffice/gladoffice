@@ -2,6 +2,8 @@
 // Excel's own limits (docs/spec/editors/spreadsheet.md, Limits).
 import { describe, expect, it } from 'vitest'
 import { workbookOperationSchema } from '../src/domain/workbook-dsl'
+import { applyCfRules } from '../src/gateway/xlsx-cf'
+import { applyDefinedNamesState } from '../src/gateway/xlsx-defined-names'
 import { validateSheetName } from '../src/gateway/xlsx-sheets'
 import { dedupeSheetName, joinLongTexts } from '../src/glad/excel-limits'
 
@@ -39,6 +41,25 @@ describe('quoted text in a formula', () => {
     expect(pieces.every((piece) => !/[\ud800-\udbff]$/.test(piece))).toBe(true)
   })
 
+  it('is written in pieces in a defined name and a conditional format too', () => {
+    const formula = `="${'x'.repeat(300)}"`
+    const pieces = `("${'x'.repeat(255)}"&amp;"${'x'.repeat(45)}")`
+    const book = '<workbook><sheets/></workbook>'
+    const names = [{ name: 'Long', formula }]
+    expect(applyDefinedNamesState(book, { names, preserveNames: [] })).toContain(`>${pieces}<`)
+    const ranges = [{ startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 }]
+    const rule = {
+      type: 'highlightCell',
+      subType: 'text',
+      operator: 'beginsWith',
+      value: 'x'.repeat(300),
+      style: {},
+    }
+    const rules = [{ ranges, stopIfTrue: false, rule }]
+    const sheet = applyCfRules('<worksheet><sheetData/></worksheet>', rules, { internDxf: () => 0 })
+    expect(sheet).toContain(pieces)
+  })
+
   it('stays whole in an array constant, which takes no &', () => {
     const constant = `SUM({"${'x'.repeat(300)}",1})`
     expect(joinLongTexts(constant)).toBe(constant)
@@ -52,6 +73,9 @@ describe('ops', () => {
     expect(problem(cell('x'.repeat(32_767)))).toBeUndefined()
     expect(problem(cell('x'.repeat(32_768)))).toMatch(/32,767/)
     expect(problem(cell(`=${'1'.repeat(8_192)}`))).toMatch(/8,192/)
+    // in pieces of 255 it is longer
+    expect(problem(cell(`="${'x'.repeat(8_000)}"`))).toBeUndefined()
+    expect(problem(cell(`="${'x'.repeat(8_150)}"`))).toMatch(/8,192/)
     const range = { op: 'set_range', sheetId: 's', start: 'A1', values: [['x'.repeat(32_768)]] }
     expect(problem(range)).toMatch(/32,767/)
     const header = (right: number) => ({

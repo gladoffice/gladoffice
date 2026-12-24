@@ -29,7 +29,7 @@ import {
   IUndoRedoService,
   type IRange,
 } from '@univerjs/core'
-import { FORMULA_MAX } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { holdToExcelLimits } from '../excel-limits'
 import { collectCellFormulaTexts, quadraticFormulaError } from '../formula-cost'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
@@ -688,7 +688,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       const params = event.params as
         { subUnitId?: string; value?: unknown; cellValue?: unknown } | undefined
       const formulas = collectCellFormulaTexts(params?.value ?? params?.cellValue)
-      if (formulas.some((formula) => formula.length > FORMULA_MAX)) {
+      if (!formulas.every(fitsFormula)) {
         event.cancel = true
         setMessage(t('appFormulaTooLong'))
         return

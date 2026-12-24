@@ -67,6 +67,7 @@ describe('workbookSaveRequestSchema', () => {
         ...many(3_000, (row) => ({ sheetId, kind: 'merge-cells', range: area(row) })),
       ],
       sheetOps: many(150, (i) => ({ kind: 'add-sheet', sheetId: `s${i}`, name: `S${i}` })),
+      sheetOrder: [sheetId, ...many(150, (i) => `s${i}`)],
       hyperlinkEdits: many(3_000, (row) => ({ sheetId, row, column: 0, target: '#Data!A1' })),
       filterStates: [
         {
@@ -93,5 +94,42 @@ describe('workbookSaveRequestSchema', () => {
     })
     expect(workbookSaveRequestSchema.safeParse(size(409.5)).success).toBe(true)
     expect(workbookSaveRequestSchema.safeParse(size(409.6)).success).toBe(false)
+  })
+
+  it('cuts every copy of a cell text in a PivotTable at 255 characters, never half a character', () => {
+    const long = `${'x'.repeat(254)}😀 and more`
+    const cut = 'x'.repeat(254)
+    const area = { startRow: 0, endRow: 3, startColumn: 0, endColumn: 1 }
+    const pivot = {
+      sheetId: 'sheet-1',
+      sourceSheetId: 'sheet-1',
+      sourceArea: area,
+      location: area,
+      name: 'PivotTable1',
+      fieldNames: [long, 'b'],
+      rowFieldIndices: [0],
+      pageFieldIndices: [1],
+      pageLevelItems: [[long, 'y']],
+      rowItems: [long],
+      rowLevelItems: [[long]],
+      columnItems: [long],
+      colLevelItems: [[long]],
+      filters: [{ kind: 'label', field: 0, op: 'equal', value: long }],
+      values: [{ fieldIndex: 1, agg: 'sum', name: long }],
+    }
+    const refresh = {
+      cachePath: 'xl/pivotCache/pivotCacheDefinition1.xml',
+      sheetId: 'sheet-1',
+      newOutputRef: 'A1:B4',
+      relayout: pivot,
+    }
+    const { pivotAdditions, pivotRefreshUpdates } = workbookSaveRequestSchema.parse({
+      ...emptyRequest('save'),
+      pivotAdditions: [pivot],
+      pivotRefreshUpdates: [refresh],
+    })
+    const expected = JSON.parse(JSON.stringify(pivot).replaceAll(long, cut))
+    expect(pivotAdditions[0]).toEqual(expected)
+    expect(pivotRefreshUpdates[0]!.relayout).toEqual(expected)
   })
 })

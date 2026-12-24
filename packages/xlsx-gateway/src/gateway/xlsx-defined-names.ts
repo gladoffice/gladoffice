@@ -7,6 +7,7 @@
 
 import { withoutSpans } from '@gladoffice/ooxml-repair/opc'
 import { withFutureFunctionMarkers } from './future-functions'
+import { joinLongTexts } from '../glad/excel-limits'
 import {
   appendToWorkbookChild,
   definedNameMarkup,
@@ -79,7 +80,7 @@ export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesS
             prefix,
             name,
             sheetIndex,
-            escapeXmlText(withFutureFunctionMarkers(formula.replace(/^=/, ''))),
+            escapeXmlText(withFutureFunctionMarkers(joinLongTexts(formula.replace(/^=/, '')))),
           ),
         )
         .join(''),
