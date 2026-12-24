@@ -258,7 +258,6 @@ export default {
   'dialogs.extract.remove': 'Usuń strony z tego dokumentu po wyodrębnieniu',
   'dialogs.extract.submit': 'Wyodrębnij…',
   'dialogs.extract.notCopied': 'Nie skopiowano z oryginału: {parts}',
-  'dialogs.extract.pageLabels': 'Etykiety stron',
   'dialogs.extract.tags': 'Znaczniki',
   'dialogs.replace.title': 'Zamień strony',
   'dialogs.replace.file': 'Plik zastępczy',

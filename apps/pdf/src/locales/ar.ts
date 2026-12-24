@@ -254,7 +254,6 @@ export default {
   'dialogs.extract.remove': 'حذف الصفحات من هذا المستند بعد الاستخراج',
   'dialogs.extract.submit': 'استخراج…',
   'dialogs.extract.notCopied': 'لم يُنسخ من الملف الأصلي: {parts}',
-  'dialogs.extract.pageLabels': 'تسميات الصفحات',
   'dialogs.extract.tags': 'الوسوم',
   'dialogs.replace.title': 'استبدال صفحات',
   'dialogs.replace.file': 'ملف الاستبدال',

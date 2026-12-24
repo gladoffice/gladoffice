@@ -256,7 +256,6 @@ export const en = {
   'dialogs.extract.remove': 'Delete the pages from this document after extracting',
   'dialogs.extract.submit': 'Extract…',
   'dialogs.extract.notCopied': 'Not copied from the original: {parts}',
-  'dialogs.extract.pageLabels': 'Page labels',
   'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Replace pages',
   'dialogs.replace.file': 'Replacement file',

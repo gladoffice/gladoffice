@@ -256,7 +256,6 @@ export default {
   'dialogs.extract.remove': 'Xóa các trang này khỏi tài liệu sau khi trích xuất',
   'dialogs.extract.submit': 'Trích xuất…',
   'dialogs.extract.notCopied': 'Không được sao chép từ bản gốc: {parts}',
-  'dialogs.extract.pageLabels': 'Nhãn trang',
   'dialogs.extract.tags': 'Thẻ cấu trúc',
   'dialogs.replace.title': 'Thay thế trang',
   'dialogs.replace.file': 'Tệp thay thế',

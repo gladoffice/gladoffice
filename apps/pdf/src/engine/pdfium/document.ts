@@ -98,6 +98,13 @@ export class PdfDocument {
     return doc;
   }
 
+  /** A new document, still without pages. */
+  static empty(m: Pdfium): PdfDocument {
+    const handle = m.FPDF_CreateNewDocument();
+    if (!handle) throw new PdfError('INTERNAL', 'FPDF_CreateNewDocument failed');
+    return new PdfDocument(m, handle, 0, 0);
+  }
+
   get pageCount(): number {
     this.assertAlive();
     return this.m.FPDF_GetPageCount(this.handle);

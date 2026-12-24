@@ -257,7 +257,6 @@ export default {
   'dialogs.extract.remove': 'Удалить страницы из этого документа после извлечения',
   'dialogs.extract.submit': 'Извлечь…',
   'dialogs.extract.notCopied': 'Не скопировано из оригинала: {parts}',
-  'dialogs.extract.pageLabels': 'Метки страниц',
   'dialogs.extract.tags': 'Теги',
   'dialogs.replace.title': 'Замена страниц',
   'dialogs.replace.file': 'Файл-замена',

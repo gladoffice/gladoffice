@@ -257,7 +257,6 @@ export default {
   'dialogs.extract.remove': 'Excluir as páginas deste documento após a extração',
   'dialogs.extract.submit': 'Extrair…',
   'dialogs.extract.notCopied': 'Não copiado do original: {parts}',
-  'dialogs.extract.pageLabels': 'Rótulos de página',
   'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Substituir páginas',
   'dialogs.replace.file': 'Arquivo de substituição',

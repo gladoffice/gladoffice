@@ -178,16 +178,33 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     - Recovery copies have a worker of their own, so a Save never waits behind one, and
       `stopRecoveryCopy` ends the one being made.
     - An undo that also keeps edits undone in edit mode writes those on the page.
-  - **Operations by name** (`app/document/operations.ts`, `workerOperation.ts`): Rotate, Reorder with
-    Reverse, Crop, Paper size, Duplicate, Flatten forms, N-up and the grid split run whole in the
-    PDFium worker for a document of 512 KB or more, and Insert from files for any, as what is
+  - **Operations by name** (`app/document/operations.ts`, `workerOperation.ts`): Rotate, Delete, Reorder
+    with Reverse, Crop, Paper size, Duplicate, Flatten forms, Extract, Split, N-up and the grid split
+    run whole in the PDFium worker for a document of 512 KB or more, and Insert from files and
+    Replace for any, as what is
     inserted can be large: bytes, password and plain arguments in, finished bytes out. The page
-    copies the document's bytes for it and opens the result. The worker and the page run the same
+    copies the document's bytes for it and opens the result; several files (Split) come as one ZIP.
+    The worker and the page run the same
     function, so the bytes are the same, but for what every write makes anew: half of the file ID,
-    the ciphers' first blocks and the date of a document that is created.
+    the ciphers' first blocks, the date of a document that is created and the time in a ZIP.
     - The operation holds the document as any other, is one step to undo, and what the worker sends
       is dropped when the document was closed or replaced meanwhile. Pages are drawn by the same
       worker, so a drawing asked for meanwhile waits for the operation, under its overlay.
+    - Reorder appends a revision (`RawPdf`, `appendRevision`). The objects, the catalogue, the
+      file ID, whether the file is protected and how many objects it counts come from its
+      cross-reference tables and streams (a hybrid file's `/XRefStm` too) and their trailers, by the
+      chain from `startxref`: a later revision wins, and a free entry is no object. The same words
+      elsewhere are not read: the pages of a PDF attached uncompressed once took the place of the
+      file's own, and an attachment's `/Size` made the next save list as many objects as the
+      attachment has bytes. New objects are numbered above every revision's count.
+      The new trailer repeats the `/Info` and the `/ID`, as many readers look in the newest one
+      alone and showed no title, author or dates. Nothing is appended to a protected file: PDFium
+      moves its pages and writes it whole.
+    - Where the chain is broken, an entry does not lead to its object, or the catalogue, the page
+      tree or a page it names is missing, the chain is read from the last section in the file; where
+      that fails too, the whole file is searched for objects, the last of a number winning, and what
+      is in a stream's data is stepped over. The new `/Prev` names the section really read, not a wrong
+      `startxref`. Offsets count from the header, as readers do, and junk before it stays.
     - An assistant's operation asks its gate again once the worker has answered, and its bytes go
       in through the gate's one step (`docs/spec/agent-rpc.md`, Places).
     - What the worker refuses is done again on the page, which words the refusal, unless memory ran
@@ -198,7 +215,8 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       its death they end with a message and are not begun on the page, which they would freeze; nor
       is the next one. A new worker takes the place of one that Cancel, the limit or a failure
       ended, also when another operation lost it. The page does them only where no worker's script
-      can run at all, and for a document under 512 KB. An assistant's N-up still runs there.
+      can run at all, and for a document under 512 KB. The assistant's run the same way, under the
+      same overlay, and end with its Stop.
     - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB for Rotate, and to
       1.5 GB for every page duplicated and as large a file inserted, as it holds the copy it draws,
       the operation's and what it writes; the page's stays at 880 MB, where Rotate done there took
@@ -220,13 +238,10 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     | Crop all pages                 | 141, 41            | 1,631, 51                |
     | Rotate all pages               | 179, 58            | 1,339, 60                |
     | Reorder, Reverse               | 913, 66            | 110, 54                  |
-
-    | Operation, on the page       | 50 MB | 2,000 pages |
-    | ---------------------------- | ----- | ----------- |
-    | Split into files of 10 pages | 235   | 320         |
-    | Delete half of the pages     | 52    | 269         |
-    | Extract half of the pages    | 201   | 148         |
-    | Replace a page               | 100   | 127         |
+    | Split into files of 10 pages   | 235, 22            | 320, 1                   |
+    | Delete half of the pages       | 52, 38             | 269, 27                  |
+    | Extract half of the pages      | 201, 30            | 148, 5                   |
+    | Replace a page                 | 100, 56            | 127, 57                  |
 
     What the page keeps of an operation in the worker is the copy of the bytes and the opening of
     the result: at 300 MB 0.3 s and 0.2 s, and 0.8 s to open twice the pages. In Chromium the longest
@@ -272,12 +287,25 @@ nothing of them`, `an operation the worker refuses says why, and changes nothing
 leaves the operation to the page, and the next file has one again`, `a large file inserted into a
 small document goes to the worker`, `nup in the worker opens the bytes of the page`, `nup has five
 minutes, then ends with a message and is not begun again; a cancelled one ends at once` (both for
-    the grid split too), `an operation short of memory in the worker says so and is not begun again`,
+    the grid split too), `Extract and Split in the worker save the files of the page`, `the assistant's
+N-up runs in the worker under the overlay, and Stop ends it at once`, `an operation short of memory in the worker says so and is not begun again`,
     `nup ends with a message when its worker dies, and has a new one the next time, also after another
 operation lost one`, `N-up is done on the page where a worker is refused` (or fails before its script
     runs); `the next version of a file of 100 MB or more gets a new worker, which draws it`
     (`tests/app/page-mirror.test.ts`); `PDF operations on a large document run in the PDFium worker`
-    (`e2e/web/pdf-page-tools.spec.ts`).
+    (`e2e/web/pdf-page-tools.spec.ts`); `a file with a 20 MB attachment, reordered twice and saved,
+grows by the change only`, `a PDF attached uncompressed takes no page from a file with a table that is
+reordered or reversed` (also with a cross-reference stream, and where `startxref` points
+    nowhere), `a file with an update without /Prev is reordered twice, and its newest section is
+sound` (also with a wrong or no `startxref`, junk before the header, a freed page, `/Kids` that
+    is a reference and `/Encrypt null`) (`tests/engine/reorder.test.ts`); `the title, author and dates stay when pages move and the
+PDF is saved: a table` (also a cross-reference stream and a protected file)
+    (`tests/app/reverse-pages.test.ts`); `keeps the object that holds the length of a cross-reference
+stream`, `has no object that a later revision freed, and one put to use
+again`, `reads a hybrid file's hidden objects from the stream its table names`, `finds every object of
+a file with an entry that leads nowhere`, `reads the root, the ID, the encryption
+and the object count from trailers, not from an attached file`, `numbers past an earlier revision that
+counted more objects than the newest` (`tests/engine/text/rawPdf.test.ts`).
   - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread
 until the worker starts, then in the worker`, `a page changed in place is drawn on the

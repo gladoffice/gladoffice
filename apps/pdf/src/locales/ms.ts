@@ -257,7 +257,6 @@ export default {
   'dialogs.extract.remove': 'Padam halaman daripada dokumen ini selepas pengekstrakan',
   'dialogs.extract.submit': 'Ekstrak…',
   'dialogs.extract.notCopied': 'Tidak disalin daripada fail asal: {parts}',
-  'dialogs.extract.pageLabels': 'Label halaman',
   'dialogs.extract.tags': 'Teg',
   'dialogs.replace.title': 'Ganti halaman',
   'dialogs.replace.file': 'Fail pengganti',

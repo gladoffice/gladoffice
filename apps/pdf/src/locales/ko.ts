@@ -257,7 +257,6 @@ export default {
   'dialogs.extract.remove': '추출 후 이 문서에서 해당 페이지 삭제',
   'dialogs.extract.submit': '추출…',
   'dialogs.extract.notCopied': '원본에서 복사되지 않은 항목: {parts}',
-  'dialogs.extract.pageLabels': '페이지 레이블',
   'dialogs.extract.tags': '태그',
   'dialogs.replace.title': '페이지 바꾸기',
   'dialogs.replace.file': '대체 파일',

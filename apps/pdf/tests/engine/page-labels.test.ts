@@ -10,9 +10,11 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import {
   deletePages,
   duplicatePages,
+  extractPageRanges,
   importFilePages,
   insertBlankPages,
   replacePages,
+  splitByRanges,
 } from '@/engine/pdfium/pages';
 import { applyPdfOps } from '@/headless/apply';
 import { encryptFixture } from './helpers/fixtures';
@@ -95,6 +97,20 @@ describe('page labels', () => {
   it('come along when files are merged into a new one', async () => {
     const pieces = [book(), file(2)].map((bytes) => ({ type: 'pdf', name: 'a', bytes }) as const);
     expect(await labels(await buildPdf(pieces))).toBe('i ii iii 1 2 3 A-1 A-2 1 2');
+  });
+
+  it('go with the pages that are extracted or split off', async () => {
+    const doc = await PdfDocument.open(book());
+    const parts = await extractPageRanges(doc, [[1, 2, 3], [7, 0], [4]]);
+    doc.dispose();
+    expect(await Promise.all(parts.map((part) => labels(part)))).toEqual([
+      'ii iii 1',
+      'A-2 i',
+      '2',
+    ]);
+    expect(await splitByRanges(file(3), [[1, 2]]).then(([part]) => labels(part!))).toBe(
+      'none none',
+    );
   });
 
   it('that only repeat the page numbers stay the page numbers', async () => {

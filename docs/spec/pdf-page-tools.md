@@ -98,14 +98,22 @@ strings are encrypted for its own object) the copies keep sharing the original's
 
 ## What extracted pages leave behind
 
-Extract and Split copy pages, not what belongs to the whole document. After the save, a notice
-names what the document has of these and the new files do not: bookmarks, page labels, tags,
-attached files, password protection (`notCopied`). The assistant's answer to
+Extract and Split copy pages, not what belongs to the whole document. The bookmarks that open a
+page go with it (2026-12-24), at the same height; a title above them whose own page is left out
+stays without a target. So do the page labels, and the links between the copied pages, to
+a named place too (`mendLinks`: PDFium's import drops the target of a link to a page that comes
+later; pages inserted from another PDF get theirs back as well). Split writes a file for each
+range: two that would have one name are numbered. After the save, a notice
+names what the document has of these and the new files do not: tags, attached files, password protection, and bookmarks where one opens a link or another file or the
+outline is too large to be read whole (`notCopied`). The assistant's answer to
 `pdf_pages_extract` and `pdf_pages_split` names them too; the command line does not yet. The
 document properties are left out as well and not named, since nearly every PDF has some.
 
 - `Extract and Split name what they leave out of the new files, and nothing for a plain PDF`
 - `PDF agent says what extracted and split pages leave behind`
+- `extracted pages keep their bookmarks, under the titles above them`
+- `extracted and inserted pages keep their links to each other, to later pages and named places too`
+- `Split saves a file of each range, of two equal ones too`
 
 ## Form fields in extracted pages
 
@@ -173,6 +181,7 @@ the pages' present order. The app, the assistant, the command line and Create al
 The labels go to `finishSave` as plain data, so an operation or a save finished in a worker
 writes the same ones.
 
+- Extracted and split-off pages take their labels along.
 - Pages from another PDF bring their labels. A page of a file without labels brings the number it
   had there, which is what readers show for it; a copied page has the label of its original. An empty page
   has no label. Adobe's PDF Library merges the label trees of both files on insert; what

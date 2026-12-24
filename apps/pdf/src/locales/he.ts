@@ -254,7 +254,6 @@ export default {
   'dialogs.extract.remove': 'מחק את העמודים ממסמך זה לאחר החילוץ',
   'dialogs.extract.submit': 'חלץ…',
   'dialogs.extract.notCopied': 'לא הועתקו מהמקור: {parts}',
-  'dialogs.extract.pageLabels': 'תוויות עמודים',
   'dialogs.extract.tags': 'תגיות',
   'dialogs.replace.title': 'החלפת עמודים',
   'dialogs.replace.file': 'קובץ חלופי',
