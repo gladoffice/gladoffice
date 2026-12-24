@@ -10,6 +10,7 @@ import {
   RECALC_MAX_FAILURES,
   queueFormulaRecalc,
   workbookStructureLocked,
+  VISUAL_UNDO_COMMAND_ID,
 } from '../univer-sync'
 import {
   journalSuppression,
@@ -103,11 +104,14 @@ import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapFilterRange, mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
 import { t } from '../i18n/locale'
+import { watchKeptState } from '../undo-batch'
 import { netAxisDelta } from '../view-transform'
 
 // Source sheet id of an in-flight copy-sheet command; the next insert-sheet
 // mutation is that copy and must journal as a duplicate, not a blank add.
 let pendingCopySource: string | undefined
+// Ends the reading of the filter command that runs: the grid's own menu runs it in no batch.
+let endFilterStep: (() => void) | undefined
 
 interface JournalListenerDeps {
   readonly runtime: UniverRuntime
@@ -168,6 +172,17 @@ export function installJournalListener(deps: JournalListenerDeps) {
     // later, unrelated insert-sheet.
     if (event.id === COPY_SHEET_COMMAND) {
       pendingCopySource = undefined
+      return
+    }
+    if (endFilterStep && FILTER_COMMAND_PATTERN.test(event.id)) {
+      endFilterStep()
+      endFilterStep = undefined
+      return
+    }
+    // an Undo or Redo put state back that no mutation carries
+    if (event.id === VISUAL_UNDO_COMMAND_ID && lazyWorkbookRef.current) {
+      setPendingEdits(journalSize(lazyWorkbookRef.current.editJournal))
+      for (const sheetId of [...pageBreakLayersRef.current.keys()]) installPageBreakLayers(sheetId)
       return
     }
     const rowColumn = ROW_COLUMN_MUTATIONS[event.id]
@@ -842,6 +857,8 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       ) {
         event.cancel = true
         setMessage(t('appTableFilterNoEdit'))
+      } else if (FILTER_COMMAND_PATTERN.test(event.id)) {
+        endFilterStep = watchKeptState(runtime, state)
       }
       return
     }
