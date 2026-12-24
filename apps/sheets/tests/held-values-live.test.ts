@@ -4,6 +4,7 @@
 // (docs/spec/editors/spreadsheet.md, Held values).
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
+import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { trickyBook } from './helpers/formula-book'
 import type { Edit } from './helpers/formula-oracle'
 import { heldCells } from '../src/renderer/held-cells'
@@ -125,7 +126,7 @@ describe('formulas held to the value of the file', () => {
       })
     const start = performance.now()
     const areas = heldCells(b.runtime, b.state())
-    expect(performance.now() - start).toBeLessThan(500)
+    expectBudget(expect, 'finding 3,000 held cells, ms', performance.now() - start, 500)
     expect(areas.filter(({ startColumn }) => startColumn === 10)).toHaveLength(11)
   }, 60_000)
 
