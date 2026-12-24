@@ -4,15 +4,14 @@ import { PdfDocument } from '../pdfium/document';
 import { applyRedactions, listRedactions, markTextRedaction } from '../pdfium/redact';
 import { intersects } from '../pdfium/removable';
 import { printCheck } from '../pdfium/scan';
-import { readLetters } from '../pdfium/text';
+import { readLetters, type Letter } from '../pdfium/text';
 import { readFields } from '../pdfium/forms';
 import type { Rect } from '../pdfium/links';
 import { PdfError } from '../errors';
 import { countSignatures } from '../sign/verify';
 
-interface VisibleCharacter {
+interface VisibleCharacter extends Letter {
   start: number;
-  text: string;
   box: Rect;
 }
 
@@ -27,13 +26,13 @@ function visibleText(doc: PdfDocument, pageIndex: number) {
   let text = '';
   const boundaries = new Set<number>([0]);
   const characters: VisibleCharacter[] = [];
-  for (const { text: value, box } of readLetters(doc, pageIndex)) {
+  for (const { text: value, drawn, box } of readLetters(doc, pageIndex)) {
     const start = text.length;
     text += value;
     boundaries.add(text.length);
     if (!value.trim()) continue;
     if (!box) return refuse('A character has no position to redact');
-    characters.push({ start, text: value, box });
+    characters.push({ start, text: value, drawn, box });
   }
   return { text, boundaries, characters };
 }

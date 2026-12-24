@@ -32,7 +32,7 @@ export function printCheck(doc: PdfDocument, index: number, letters: Letter[]) {
     showText(true);
   }
   /** '' for a letter that is seen, or that has no pixel on the page. */
-  const unseen = ({ text, box }: Letter): '' | 'over print' | 'over nothing' => {
+  const unseen = ({ text, drawn, box }: Letter): '' | 'over print' | 'over nothing' => {
     // spaces and control characters print nothing
     if (text.trim() <= ' ' || !box) return '';
     const at = rectToDevice(doc, index, box, scale);
@@ -43,7 +43,7 @@ export function printCheck(doc: PdfDocument, index: number, letters: Letter[]) {
       for (let x = left; x <= Math.min(width - 1, at.left + at.width); x++)
         for (let c = 0; c < 3; c++) {
           const colour = bare[4 * (y * width + x) + c]!;
-          if (Math.abs(data[4 * (y * width + x) + c]! - colour) >= VISIBLE) return '';
+          if (drawn && Math.abs(data[4 * (y * width + x) + c]! - colour) >= VISIBLE) return '';
           const first = bare[4 * (top * width + left) + c]!;
           how = Math.abs(first - colour) >= VISIBLE ? 'over print' : how || 'over nothing';
         }

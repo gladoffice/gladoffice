@@ -57,7 +57,7 @@ export const partsOf = ({ m }: PdfDocument, form: number): number[] =>
 export const withParts = (doc: PdfDocument, objects: number[]): number[] =>
   objects.flatMap((object) => [object, ...withParts(doc, partsOf(doc, object))]);
 
-export type Letter = { text: string; box: Rect | null };
+export type Letter = { text: string; drawn: boolean; box: Rect | null };
 
 /**
  * The characters of a page in reading order, '' for one without a letter, and their boxes in
@@ -76,14 +76,17 @@ export function readLetters(doc: PdfDocument, index: number, marked = false): Le
       Array.from({ length: Math.max(0, m.FPDFText_CountChars(tp)) }, (_, i) => {
         const code = m.FPDFText_GetUnicode(tp, i);
         const text = code && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+        const mode = m.FPDFTextObj_GetTextRenderMode(m.FPDFText_GetTextObject(tp, i));
+        // modes 3 and 7 fill and stroke nothing
+        const drawn = mode !== 3 && mode !== 7;
         if (text.trim() && m.FPDFText_GetCharBox(tp, i, p, p + 8, p + 16, p + 24)) {
           const [left, right, bottom, top] = [0, 8, 16, 24].map((at) => readF64(m, p + at)) as Box;
           if (right > left && top - bottom > NO_INK)
-            return { text, box: { left, right, bottom, top } };
+            return { text, drawn, box: { left, right, bottom, top } };
         }
-        if (!m.FPDFText_GetLooseCharBox(tp, i, p)) return { text, box: null };
+        if (!m.FPDFText_GetLooseCharBox(tp, i, p)) return { text, drawn, box: null };
         const [left, top, right, bottom] = [0, 4, 8, 12].map((at) => readF32(m, p + at)) as Box;
-        return { text, box: { left, right, bottom, top } };
+        return { text, drawn, box: { left, right, bottom, top } };
       }),
     );
   } finally {
