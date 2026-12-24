@@ -5,6 +5,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { ReplaceStep } from '@tiptap/pm/transform'
 import type { DocDefaults, NumberingDef, StyleInfo } from '@gladoffice/docx-engine'
+import { splitControls } from '../drag-copy'
 import { anchorAttrs, clipboardParaAttrs, paraContentSpec, blockAttrs } from './block-attrs'
 
 export const DocParagraph = Node.create({
@@ -22,7 +23,7 @@ export const DocParagraph = Node.create({
     return ['p', blockAttrs(node), paraContentSpec(node)]
   },
   addProseMirrorPlugins() {
-    return [new Plugin({ appendTransaction: markCellBefore })]
+    return [markCellBefore, splitControls].map((fn) => new Plugin({ appendTransaction: fn }))
   },
   addKeyboardShortcuts() {
     return {

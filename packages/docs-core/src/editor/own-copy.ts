@@ -4,6 +4,7 @@ import { Fragment, Slice, type Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import type { InlineSdt } from '@gladoffice/docx-engine'
+import { controlOf, copiedControl, copiedPr, newKey } from './drag-copy'
 import { mapNodes, namedCopy } from './math-clipboard'
 
 type WithBody = 'footnote' | 'endnote' | 'comment'
@@ -11,11 +12,6 @@ type Named = WithBody | 'bookmark' | 'control' | 'inlineControl'
 type Rename = (kind: Named, id: string) => string | null
 const NO_PLACE = { docxIndex: null, cellSource: null, cellBefore: false, cellSdt: null }
 
-/** keys of pasted copies of inline controls, above those a file's own get (InlineSdt.key) */
-let copiedKey = 1e9
-const withoutId = (sdtPr: string) => sdtPr.replace(/<w:id\s[^>]*\/>/, '')
-const controlOf = (node: PmNode | null) =>
-  node?.marks.find((mark) => mark.type.name === 'inlineSdt')?.attrs as InlineSdt | undefined
 const controlKeys = (sdt?: InlineSdt): string[] =>
   sdt ? [String(sdt.key), ...controlKeys(sdt.parent)] : []
 
@@ -29,18 +25,18 @@ function renewed(node: PmNode, rename: Rename, inPlace = false): PmNode {
     const kept = ((ids as string[] | null) ?? []).flatMap((id) => rename(kind, id) ?? [])
     return kept.length ? kept : null
   }
-  // a control in a line whose original the document still holds comes along without its id
-  const inline = (sdt: InlineSdt): InlineSdt => {
-    const key = Number(rename('inlineControl', String(sdt.key)))
-    const pr = key === sdt.key ? sdt.pr : withoutId(sdt.pr)
-    return { ...sdt, key, pr, ...(sdt.parent ? { parent: inline(sdt.parent) } : {}) }
+  // a control in a line whose original the document still holds comes along as a copy
+  const keyOf = (key: number) => {
+    const own = Number(rename('inlineControl', String(key)))
+    return own === key ? null : own
   }
   const marks = node.marks.flatMap((mark) => {
-    if (mark.type.name === 'inlineSdt') return mark.type.create(inline(mark.attrs as InlineSdt))
+    if (mark.type.name === 'inlineSdt')
+      return mark.type.create(copiedControl(mark.attrs as InlineSdt, keyOf))
     if (mark.type.name === 'ctrlCheckbox')
       return rename('control', mark.attrs.sdtPr)
         ? mark
-        : mark.type.create({ sdtPr: withoutId(mark.attrs.sdtPr) })
+        : mark.type.create({ sdtPr: copiedPr(mark.attrs.sdtPr) })
     if (mark.attrs.id && !inPlace) return mark.type.create({ ...mark.attrs, id: null, move: null })
     if (mark.type.name !== 'comment') return mark
     // a mark holds its ids in text order: 10 before 9
@@ -153,7 +149,7 @@ export function ownCopy(
     if (!names.has(kind + name))
       names.set(
         kind + name,
-        kind === 'inlineControl' ? String(++copiedKey) : copyBody(kind, name, rename),
+        kind === 'inlineControl' ? String(newKey()) : copyBody(kind, name, rename),
       )
     return names.get(kind + name)!
   }

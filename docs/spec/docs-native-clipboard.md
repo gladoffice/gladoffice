@@ -85,7 +85,10 @@ Track Changes keeps it:
 - a content control in a line of text, a check box too, is copied without its `w:id`, as are those
   in a copied text box or table of contents. The attribute is optional and Word gives a new one
   when it opens the file, so no copy can share an id with another control in the body, a header,
-  a footer, a note or a text box. Each paste is a control of its own, bound to the same data;
+  a footer, a note or a text box. Each paste is a control of its own, without the data binding, so
+  only the original writes its property (Word keeps a copy bound). The same goes for a copy dragged
+  with Ctrl, and for the later parts of a control that Enter or a paste splits over paragraphs;
+  joined again it is one control;
 - text pasted into the control it was copied from is that control's text, and an item pasted
   inside its repeating section is one more item of it;
 - a bookmark, or a content control around whole paragraphs, stays with the original. A bookmark
@@ -112,7 +115,7 @@ Known limits:
   copy, while the original is still there, is not saved;
 - controls around whole paragraphs in the cells of a copied table stay with the original; the copy
   has their text;
-- a copy made by dragging with Ctrl held, and a control split by Enter, are not renewed here;
+- a copy made by dragging with Ctrl held shares the original's notes, comments and bookmarks;
 - the copy of a table keeps its text, merged cells, column widths and its cells' own borders, but is
   saved with the default borders in place of its table-level ones (`convert/pm-table-model.ts`
   does not hand them on), though the page shows them.
@@ -140,9 +143,12 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs paste of a copied text box or note writes no content-control id twice`
 - `Docs paste in a header brings the text of a content control, not its id`
 - `Docs paste of a copy inside a bound control writes its new text to what it is bound to`
-- `Docs a copy of a bound control stays bound when the original is changed`
-- `Docs a bound control changed and then copied or cut keeps its binding and writes its value`
-- `Docs a changed copy of a bound control writes its value; copies that disagree lose the binding`
+- `Docs a copy of a bound control, or of a part of it, writes nothing to its property`
+- `Docs a bound control cut and pasted keeps its id and binding, through Undo and Redo`
+- `Docs a copy of <a text box, a table> with a bound control in it is not bound`
+- `Docs Enter in a bound control leaves its id and binding to the first part`
+- `Docs Enter <inside, at the start of, at the end of> a bound paragraph keeps one id and binding`
+- `Docs a copy dragged with Ctrl leaves the id and binding of a control with the original`
 - `Docs paste of a control or table over itself keeps its ids`
 - `Docs paste of a control over itself under Track Changes gives the new one no id`
 - `Docs paste of a copied item makes an item of the same repeating section, or a section of its own`

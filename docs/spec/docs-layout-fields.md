@@ -114,7 +114,8 @@ with their original instructions and cached results.
 - **Table of contents and table of figures** entries take their page numbers from the
   layout, on screen and, once the document is edited, in the file; one function says which
   paragraph an entry names (`tocTargets`, `toc-field.ts`, 2026-12-24). An entry with a hyperlink
-  anchor names the paragraph with that bookmark, never one by its title; a SEQ caption kept as
+  anchor names the paragraph with that bookmark (the next one when it starts between
+  paragraphs), never one by its title; a SEQ caption kept as
   a passthrough block is found by the bookmarks in its original XML. An anchor that is not
   found keeps the cached number, and an entry without a number gets none. In a table of
   contents whose entries have no anchors (Update Table and `insertToc` write the entry text
@@ -130,6 +131,7 @@ Acceptance:
 - `PAGEREF resolves bookmarks to formatted page numbers`
 - `an entry without an anchor takes the page of the heading with its text`,
   `an entry with a link takes the heading its bookmark is on, whatever the titles`,
+  `a bookmark that starts between paragraphs is of the next, its name read as the link has it`,
   `an unresolved link gives no page, and no line of its table one by title`,
   `each table of contents matches headings from the start`,
   `an entry takes a heading of its own level`,

@@ -93,6 +93,15 @@ describe('TOC entry pages', () => {
     expect(named(blocks)).toEqual([4, 3])
   })
 
+  it('a bookmark that starts between paragraphs is of the next, its name read as the link has it', async () => {
+    const [start, end] = bookmark('A&amp;B').split(/(?<=\/>)/)
+    const blocks = await open(
+      table([line('Costs', { anchor: 'A&amp;B' })]) + start + heading(1, 'Costs') + end,
+    )
+    expect(named(blocks)).toEqual([2])
+    expect(editor.state.doc.child(2).textContent).toBe('Costs')
+  })
+
   it('an unresolved link gives no page, and no line of its table one by title', async () => {
     const blocks = await open(
       table([line('Costs', { anchor: '_TocGone' }), line('Costs')]) +

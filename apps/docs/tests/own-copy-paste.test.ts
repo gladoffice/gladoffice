@@ -646,57 +646,113 @@ describe('copy and paste inside one document', () => {
     expect(part('docProps/core.xml')).toContain('<dc:title>PlPlanan</dc:title>')
   })
 
-  it('Docs a copy of a bound control stays bound when the original is changed', async () => {
-    const controller = await open(para(run('Title: ') + TITLE + run('.')), { title: 'Plan' })
-    const { editor } = controller
-    selectBlocks(editor, 1)
-    const held = take(editor, 'copy')
-    toEnd(editor)
-    paste(editor, held)
-    selectText(editor, 'Plan', 2)
-    act(() => editor.view.dispatch(editor.state.tr.insertText('X')))
+  const titled = () => open(para(run('Title: ') + TITLE + run('.')), { title: 'Plan' })
+  /** ids, controls and bindings the body has, and the document's title */
+  const written = async (controller: Controller) => {
     const { xml, part } = await saved(controller)
-    expect([controlIds(xml), controls(xml), bound(xml)]).toEqual([['76'], 2, 2])
-    expect(part('docProps/core.xml')).toContain('<dc:title>PlXan</dc:title>')
-  })
+    const title = /<dc:title>(.*?)</.exec(part('docProps/core.xml'))![1]
+    return [controlIds(xml), controls(xml), bound(xml), title]
+  }
+  const typeIn = (editor: Editor, text: string, offset: number, typed: string) => {
+    selectText(editor, text, offset)
+    act(() => editor.view.dispatch(editor.state.tr.insertText(typed)))
+  }
 
-  it('Docs a bound control changed and then copied or cut keeps its binding and writes its value', async () => {
-    const controller = await open(para(run('Title: ') + TITLE + run('.')), { title: 'Plan' })
+  it('Docs a copy of a bound control, or of a part of it, writes nothing to its property', async () => {
+    const controller = await titled()
     const { editor } = controller
-    selectText(editor, 'Plan', 2)
-    act(() => editor.view.dispatch(editor.state.tr.insertText('X')))
-    for (const kind of ['copy', 'cut'] as const) {
-      selectBlocks(editor, 1)
-      const held = take(editor, kind)
-      toEnd(editor)
-      paste(editor, held)
-      const { xml, part } = await saved(controller)
-      expect([controlIds(xml), controls(xml), bound(xml)]).toEqual([['76'], 2, 2])
-      expect(part('docProps/core.xml')).toContain('<dc:title>PlXan</dc:title>')
-    }
-  })
-
-  it('Docs a changed copy of a bound control writes its value; copies that disagree lose the binding', async () => {
-    const controller = await open(para(run('Title: ') + TITLE + run('.')), { title: 'Plan' })
-    const { editor } = controller
+    selectText(editor, 'Plan', 2, 2)
+    const part = take(editor, 'copy')
+    toEnd(editor)
+    paste(editor, part)
+    expect(await written(controller)).toEqual([['76'], 2, 1, 'Plan'])
+    // the copy changed
+    typeIn(editor, 'an', 1, 'Y')
+    expect(await written(controller)).toEqual([['76'], 2, 1, 'Plan'])
+    // the original changed, and then its line copied
+    typeIn(editor, 'Plan', 2, 'X')
     selectBlocks(editor, 1)
-    const held = take(editor, 'copy')
+    const line = take(editor, 'copy')
+    toEnd(editor)
+    paste(editor, line)
+    expect(await written(controller)).toEqual([['76'], 3, 1, 'PlXan'])
+  })
+
+  it('Docs a bound control cut and pasted keeps its id and binding, through Undo and Redo', async () => {
+    const controller = await titled()
+    const { editor } = controller
+    const step = () => act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
+    typeIn(editor, 'Plan', 2, 'X')
+    step()
+    selectBlocks(editor, 1)
+    const held = take(editor, 'cut')
+    step()
     toEnd(editor)
     paste(editor, held)
-    const type = (offset: number, text: string) => {
-      const found: number[] = []
-      editor.state.doc.descendants((n, pos) => void (n.text === 'Plan' && found.push(pos)))
-      act(() => editor.view.dispatch(editor.state.tr.insertText(text, found.at(-1)! + offset)))
+    expect(await written(controller)).toEqual([['76'], 1, 1, 'PlXan'])
+    step()
+    newLine(editor)
+    paste(editor, held)
+    expect(await written(controller)).toEqual([['76'], 2, 1, 'PlXan'])
+    for (const command of ['undo', 'redo'] as const) {
+      for (let i = 0; i < 3; i++) act(() => editor.commands[command]())
+      const copies = command === 'undo' ? 1 : 2
+      expect(await written(controller)).toEqual([['76'], copies, 1, 'PlXan'])
     }
-    type(2, 'Y')
-    const one = await saved(controller)
-    expect(bound(one.xml)).toBe(2)
-    expect(one.part('docProps/core.xml')).toContain('<dc:title>PlYan</dc:title>')
-    type(2, 'X')
-    const two = await saved(controller)
-    expect(bound(two.xml)).toBe(0)
-    expect(two.xml).toContain('PlXan')
-    expect(two.xml).toContain('PlYan')
+  })
+
+  it('Docs Enter in a bound control leaves its id and binding to the first part', async () => {
+    const controller = await titled()
+    const { editor } = controller
+    selectText(editor, 'Plan', 2)
+    act(() => editor.commands.splitBlock())
+    act(() => editor.view.dispatch(editor.state.tr.insertText('X')))
+    expect(await written(controller)).toEqual([['76'], 2, 1, 'Pl'])
+    act(() => editor.commands.undo())
+    act(() => editor.commands.undo())
+    expect(await written(controller)).toEqual([['76'], 1, 1, 'Plan'])
+    // joined again it is one control
+    selectText(editor, 'Plan', 2)
+    act(() => editor.commands.splitBlock())
+    act(() => editor.commands.joinBackward())
+    expect(await written(controller)).toEqual([['76'], 1, 1, 'Plan'])
+  })
+
+  it('Docs a copy dragged with Ctrl leaves the id and binding of a control with the original', async () => {
+    const controller = await titled()
+    const { editor } = controller
+    const { view } = editor
+    selectText(editor, 'Plan', 0, 4)
+    const drag = { slice: view.state.selection.content(), move: false }
+    view.dragging = drag as typeof view.dragging
+    // dropped before the original
+    vi.spyOn(view, 'posAtCoords').mockReturnValue({ pos: 1, inside: -1 })
+    const drop = new Event('drop', { bubbles: true, cancelable: true })
+    Object.assign(drop, { dataTransfer: { files: [] }, ctrlKey: true, altKey: true })
+    act(() => view.dom.dispatchEvent(drop))
+    typeIn(editor, 'Plan', 1, 'Y')
+    expect(editor.state.doc.firstChild!.textContent).toContain('PYlan')
+    expect(await written(controller)).toEqual([['76'], 2, 1, 'Plan'])
+  })
+
+  it.each([
+    ['inside', 2, 'Pl'],
+    ['at the start of', 0, 'Plan'],
+    ['at the end of', 4, 'Plan'],
+  ])('Docs Enter %s a bound paragraph keeps one id and binding', async (_, offset, title) => {
+    const around = TITLE.replace(run('Plan'), para(run('Plan')))
+    const controller = await open(around, { title: 'Plan' })
+    selectText(controller.editor, 'Plan', offset)
+    act(() => controller.editor.commands.splitBlock())
+    expect(await written(controller)).toEqual([['76'], 2, 1, title])
+  })
+
+  it.each([
+    ['a text box', TEXT_BOX.replace('Box text', 'Box')],
+    ['a table', TABLE.replace('c1', 'Box')],
+  ])('Docs a copy of %s with a bound control in it is not bound', async (_, xml) => {
+    const controller = await twice(xml.replace(run('Box'), TITLE), { title: 'Plan' })
+    expect(await written(controller)).toEqual([['76'], 3, 1, 'Plan'])
   })
 
   it('Docs paste of a control or table over itself keeps its ids', async () => {

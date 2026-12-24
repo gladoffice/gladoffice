@@ -170,17 +170,19 @@ export function tocTargets(editor: Editor, blocks: Block[]): Map<number, number>
   const targets = new Map<number, number>()
   if (!lines.length) return targets
   const anchors = new Map<string, number>()
+  let names: string[] = []
   if (lines.some(({ field }) => field.anchor))
     doc.forEach((node, pos) => {
-      const names = node.isTextblock
-        ? bookmarksOf(node)
-        : [...xmlOfNode(node, blocks).matchAll(/<w:bookmarkStart\b[^>]*\bw:name="([^"]+)"/g)].map(
-            (m) => m[1]!,
-          )
-      for (const name of names) if (!anchors.has(name)) anchors.set(name, pos)
+      const xml = node.isTextblock ? '' : xmlOfNode(node, blocks)
+      const starts = xml.matchAll(/<w:bookmarkStart\b[^>]*\bw:name="([^"]+)"/g)
+      names.push(...bookmarksOf(node), ...[...starts].map((m) => m[1]!))
+      // a bookmark that starts between paragraphs is of the next one
+      if (node.attrs.invisibleMarker) return
+      for (const name of names.map(decodeEntities)) if (!anchors.has(name)) anchors.set(name, pos)
+      names = []
     })
   for (const { pos, field } of lines) {
-    const target = anchors.get(field.anchor ?? '')
+    const target = anchors.get(decodeEntities(field.anchor ?? ''))
     if (target !== undefined && field.right) targets.set(pos, target)
   }
   if (lines.every(({ field }) => field.anchor)) return targets
