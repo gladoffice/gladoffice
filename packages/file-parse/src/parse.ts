@@ -19,7 +19,7 @@ export interface ParsedFile {
   error?: string
 }
 
-/** No text extraction for images: callers read raw bytes and go multimodal (see the agent image attachments) */
+/** No text extraction for images: callers read raw bytes and go multimodal (see @gladoffice/ai-provider images support) */
 const IMAGE_MIMES: Record<string, string> = {
   png: 'image/png',
   jpg: 'image/jpeg',
