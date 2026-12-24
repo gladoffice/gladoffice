@@ -441,6 +441,19 @@ it("set_track_changes switches the document's Track Changes mode outside the run
   expect(f.save).not.toHaveBeenCalled()
 })
 
+it('a section number is refused after the user changed the blocks, a page setup without one is not', async () => {
+  const f = await fixture()
+  value(await f.adapter.surface.inspect({}))
+  f.controller.editor.commands.insertContentAt(0, { type: 'docParagraph' })
+  const setup = (input: Record<string, unknown>) =>
+    f.adapter.surface.execute({ runId: 'run', call: { id: 's', name: 'set_page_setup', input } })
+  expect(await setup({ section: 0, orientation: 'landscape' })).toMatchObject({
+    ok: false,
+    code: 'stale',
+  })
+  expect(value(await setup({ orientation: 'landscape' })).mutated).toBe(true)
+})
+
 it('set_design and set_page_setup pageBorder write the Design tab state in the run undo', async () => {
   const f = await fixture()
   const before = f.stores.capture()

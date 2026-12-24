@@ -162,6 +162,96 @@ describe('Docs shared agent surface', () => {
     expect(f.text(2)).toBe('AI second, again.')
   })
 
+  it('an own edit without an index never vouches for block indexes the user moved', async () => {
+    const f = fixture()
+    await f.inspect()
+    await f.begin()
+    f.editor.commands.insertContentAt(0, paragraph('Typed by the user.'))
+    const ops = [{ op: 'findReplace', find: 'Manual', replace: 'Hand' }]
+    value(await f.call('apply_ops', { ops }))
+    // block 1 was Beta when the model read it
+    expect(await f.replace(1, 'Meant for Beta.')).toMatchObject({ ok: false, code: 'stale' })
+    // a read that shows no blocks does not vouch for them either
+    value(await f.call('read_revisions', {}))
+    expect(await f.replace(1, 'Meant for Beta.')).toMatchObject({ ok: false, code: 'stale' })
+    expect(f.text(1)).toBe('Alpha original.')
+    const read = value(await f.call('find_text', { query: 'Beta' }))
+    expect(read.output).toContain('The user changed the document since you last read it')
+    value(await f.replace(2, 'Meant for Beta.'))
+    expect(f.text(2)).toBe('Meant for Beta.')
+    expect(value(await f.call('find_text', { query: 'Beta' })).output).not.toContain('The user')
+  })
+
+  it('a table row number is refused after the user added an empty row, a block range after a block', async () => {
+    const f = fixture()
+    const cell = (text: string) => ({
+      type: 'docTableCell',
+      content: [text ? paragraph(text) : { type: 'docParagraph' }],
+    })
+    const row = (text: string) => ({ type: 'docTableRow', content: [cell(text), cell('')] })
+    f.editor.commands.setContent({
+      type: 'doc',
+      content: [{ type: 'docTable', content: [row('One'), row('Two')] }, paragraph('After.')],
+    })
+    await f.inspect()
+    await f.begin()
+    const { doc, schema } = f.editor.state
+    f.editor.view.dispatch(f.editor.state.tr.insert(1, schema.nodeFromJSON(row(''))))
+    expect(f.editor.state.doc.textContent).toBe(doc.textContent)
+    const target = { nodeType: 'table' }
+    const set = { ops: [{ op: 'setTableCell', target, row: 1, col: 0, text: 'Second' }] }
+    expect(await f.call('apply_ops', set)).toMatchObject({ ok: false, code: 'stale' })
+    expect(await f.call('accept_changes', { blockRange: [0, 1] })).toMatchObject({
+      ok: false,
+      code: 'stale',
+    })
+    value(await f.call('read_blocks', { startBlockIndex: 0, endBlockIndex: 1 }))
+    value(await f.call('apply_ops', set))
+    expect(f.editor.state.doc.firstChild!.child(1).textContent).toBe('Second')
+  })
+
+  it('a 3D model the app draws again leaves the block indexes valid, another model does not', async () => {
+    const f = fixture()
+    const model = (src: string, posterOf: string) => ({ model3d: { src, posterOf } })
+    const attrs = { blockType: 'image', ...model('data:a', '') }
+    f.editor.commands.insertContentAt(0, { type: 'docProtected', attrs })
+    await f.inspect()
+    await f.begin()
+    const set = (name: string, value: unknown) =>
+      f.editor.view.dispatch(f.editor.state.tr.setNodeAttribute(0, name, value))
+    set('model3d', model('data:a', 'front').model3d)
+    set('imageDataUrl', 'data:image/png;base64,AQID')
+    value(await f.replace(1, 'AI first.'))
+    set('model3d', model('data:b', 'front').model3d)
+    expect(await f.replace(1, 'AI second.')).toMatchObject({ ok: false, code: 'stale' })
+  })
+
+  it('tracked-change ids are refused unless the model listed them in the document as it is', async () => {
+    const f = fixture()
+    const ins = (text: string) => ({
+      type: 'docParagraph',
+      content: [
+        { type: 'text', text, marks: [{ type: 'ins', attrs: { author: 'Carol', date: '' } }] },
+      ],
+    })
+    f.editor.commands.setContent({ type: 'doc', content: [ins('First'), ins('Second')] })
+    await f.inspect()
+    await f.begin()
+    value(await f.call('read_revisions', {}))
+    // the user accepts the first change: the second one is r1 now
+    const { tr, schema } = f.editor.state
+    f.editor.view.dispatch(tr.removeMark(0, 7, schema.marks.ins))
+    const reject = () => f.call('reject_changes', { ids: ['r1'] })
+    expect(await reject()).toMatchObject({ ok: false, code: 'stale' })
+    // the blocks read again say nothing about the ids
+    value(await f.call('read_blocks', { startBlockIndex: 0, endBlockIndex: 1 }))
+    expect(await reject()).toMatchObject({ ok: false, code: 'stale' })
+    expect(f.editor.state.doc.textContent).toBe('FirstSecond')
+    value(await f.call('read_revisions', {}))
+    value(await reject())
+    expect(f.editor.state.doc.textContent).toBe('First')
+  })
+
   it('marks deleting many blocks and rewriting the whole document for the dock to confirm', async () => {
     const f = fixture({ getWriter: () => undefined as never })
     f.editor.commands.setContent({
@@ -968,6 +1058,29 @@ describe('library pictures and SVG assets (agent-editors.md)', () => {
     release()
     library.gate = undefined
     expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(f.editor.state.doc).toBe(swapped)
+  })
+
+  it('two pictures the user swapped after the model saw them: nothing replaced', async () => {
+    const f = fixture()
+    await f.begin()
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 0, altText: 'A' }))
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 1, altText: 'B' }))
+    // the highlight of the assistant's edits going away is no change
+    const plain = f.editor.state.tr
+    plain.setNodeAttribute(f.editor.state.doc.child(0).nodeSize, 'aiChanged', false)
+    f.editor.view.dispatch(plain)
+    value(await f.call('replace_picture', { blockIndex: 2, name: 'lake.png' }))
+    const { doc, tr } = f.editor.state
+    const first = doc.child(0).nodeSize
+    const from = first + doc.child(1).nodeSize
+    const b = doc.child(2)
+    f.editor.view.dispatch(tr.delete(from, from + b.nodeSize).insert(first, b))
+    const swapped = f.editor.state.doc
+    expect(await f.call('replace_picture', { blockIndex: 1, name: 'lake.png' })).toMatchObject({
+      ok: false,
+      code: 'stale',
+    })
     expect(f.editor.state.doc).toBe(swapped)
   })
 

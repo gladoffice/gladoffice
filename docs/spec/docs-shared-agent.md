@@ -442,16 +442,33 @@ finds ink on a page with text (no blank note).
 
 ## Edits by block index
 
-The model addresses blocks by index, as it last saw them: in the document context of
-the message, in a read (`read_blocks`, `find_text` and the other read tools) or after
-its own edit. When the user typed, inserted, deleted or undid blocks since then, a call
-whose input holds a block index (`startBlockIndex`, `afterBlockIndex`, `blockIndexes`…)
-is refused as `stale` with "the document changed since you last read it … read the
-blocks again", and nothing changes. A read clears it. Attribute-only changes (such as
-the AI-change highlight going away) do not count; selection-based edits are mapped and
-never refused this way.
+One rule for whatever the model names by number (2026-12-24): the number means what it
+meant in the document the model last saw, or the call is refused. That document is the
+context of the message, the last block read (`get_document_context`, `read_blocks`,
+`find_text`), or the result of the run's own edit of a document that still matched it; an
+own edit made after the user changed something vouches for nothing, and neither does a read
+that shows no blocks. When the document differs, a call whose input holds a block index
+(`startBlockIndex`, `afterBlockIndex`, `blockIndexes`, `blockRange`…), a table row or
+column, a section number or a match number is refused as `stale` with "the document changed
+since you last read it … read the blocks again", and nothing changes. The next block read
+clears it and says that earlier numbers no longer count.
+
+Two documents match when they hold the same blocks, table rows and cells, texts, pictures
+and other objects in the same order (`sameNumbers`, `agent-steps.ts`): two swapped pictures
+or an added empty row differ, text formatting does not. What the app changes by itself does
+not count either: the AI-change highlight going away, a contents line's page number, a 3D
+model's picture drawn again. Tracked-change ids (`r1`, `r2`…) are positions that every edit
+renumbers, so `accept_changes` and `reject_changes` with `ids` need a `read_revisions` of the
+document as it is. Comments, notes, sources and block ids (`id`) are names that stay, and
+selection-based edits are mapped: neither is refused this way.
 
 - `an edit by block index after the user changed the blocks is refused until the model reads again`
+- `an own edit without an index never vouches for block indexes the user moved`
+- `two pictures the user swapped after the model saw them: nothing replaced`
+- `a table row number is refused after the user added an empty row, a block range after a block`
+- `a section number is refused after the user changed the blocks, a page setup without one is not`
+- `tracked-change ids are refused unless the model listed them in the document as it is`
+- `a 3D model the app draws again leaves the block indexes valid, another model does not`
 
 Step summaries (the dock shows them as given) are in the interface language and never
 show block indexes: they count paragraphs and name the heading the range sits under

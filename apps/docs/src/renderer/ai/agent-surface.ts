@@ -65,7 +65,7 @@ import {
   type DocsEditQueueItem,
 } from '@gladoffice/docs-core/ai/edit-queue'
 import type { DocsAgentStorePort } from './store-access'
-import { remap, whileActive, withinBatch } from './agent-steps'
+import { remap, sameNumbers, whileActive, withinBatch } from './agent-steps'
 import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { DOCS_RENDER, type DocsPagePreview } from './render-tool'
@@ -157,17 +157,17 @@ interface RunEdits {
   doc?: ProseMirrorNode
   depth?: number
   stores?: DocsStoreSnapshot
-  /** The blocks as the model last saw them (`blockTexts`): its context, a read or its own edit. */
-  seen?: string
+  /** The document the model's numbers come from: its context, a block read, or its own edit of that. */
+  seen?: ProseMirrorNode
+  /** The document whose tracked changes the model last listed: their ids are positions. */
+  revisions?: ProseMirrorNode
 }
-/** Each top-level block's kind and text: what a block index addresses. */
-function blockTexts(doc: ProseMirrorNode): string {
-  const blocks: string[] = []
-  doc.forEach((node) => blocks.push(`${node.type.name}:${node.textContent}`))
-  return blocks.join('\u0001')
-}
-/** A call that addresses blocks by index (startBlockIndex, afterBlockIndex, blockIndexes…). */
-const BY_INDEX = /"\w*[bB]lockIndex(?:es)?"\s*:/
+/** A call that names something by number: a block, a table's row or column, a section, a match. */
+const BY_NUMBER = /"(?:\w*[bB]lockIndex(?:es)?|blockRange|section|rows?|col|from|occurrence)"\s*:/
+/** The reads that show the blocks with their indexes. */
+const BLOCK_READS = new Set(['get_document_context', 'read_blocks', 'find_text'])
+const NUMBERS_MOVED =
+  'The user changed the document since you last read it: use the block, row and section numbers of this answer, not earlier ones.'
 const READS = new Set([
   'get_document_context',
   'read_blocks',
@@ -318,8 +318,8 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
   /** Only the active run needs position mapping; ended runs retain their undo data. */
   let activeEdits: RunEdits | undefined
   let ownEdit = false
-  /** The blocks the last document context showed the model. */
-  let contextSeen: string | undefined
+  /** The document the last context showed the model. */
+  let contextSeen: ProseMirrorNode | undefined
   const follow = ({ transaction, appendedTransactions = [] }: EditorEvents['transaction']) => {
     for (const tr of [transaction, ...appendedTransactions])
       if (tr.docChanged) {
@@ -536,8 +536,13 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         available.notes,
       )
       gate()
-      edits.seen = blockTexts(editor.state.doc)
-      return { ...execution, mutated: false }
+      const { doc } = editor.state
+      if (call.name === 'read_revisions') edits.revisions = doc
+      if (!BLOCK_READS.has(call.name) || execution.isError) return { ...execution, mutated: false }
+      const moved = edits.seen && !sameNumbers(edits.seen, doc)
+      edits.seen = doc
+      const output = moved ? `${execution.output}\n${NUMBERS_MOVED}` : execution.output
+      return { ...execution, output, mutated: false }
     }
     if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
     // the file's Info: the Document properties path on the live document, never staged; stored
@@ -578,23 +583,25 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       if (!execution) throw new AgentSurfaceError('stale', 'The run was stopped.')
       return { ...execution, mutated: false }
     }
-    // The user typed or inserted blocks since the model last saw them: an index may now
-    // name another paragraph, or the edit would overwrite the user's words.
-    if (
-      edits.seen !== undefined &&
-      BY_INDEX.test(JSON.stringify(call.input)) &&
-      blockTexts(editor.state.doc) !== edits.seen
-    )
+    /** the document the call's numbers were checked against */
+    const checked = editor.state.doc
+    const indexed = BY_NUMBER.test(JSON.stringify(call.input))
+    // The user changed the document since the model last saw it: a number may now name
+    // another paragraph, or the edit would overwrite the user's words.
+    if (indexed && edits.seen && !sameNumbers(edits.seen, checked))
       throw new AgentSurfaceError(
         'stale',
-        'The document changed since you last read it (the user edited it during the run), so block indexes may point elsewhere. Nothing was changed; read the blocks again (read_blocks or find_text), then edit.',
+        'The document changed since you last read it (the user edited it during the run), so block indexes and other numbers may point elsewhere. Nothing was changed; read the blocks again (read_blocks or find_text), then edit.',
       )
-    /** the document the block indexes were checked against */
-    const checked = editor.state.doc
+    // tracked-change ids are positions too, and every edit renumbers them
+    if (call.input.ids !== undefined && !edits.revisions?.eq(checked))
+      throw new AgentSurfaceError(
+        'stale',
+        'Tracked-change ids are positions, and the document is not as you last listed them. Nothing was changed; call read_revisions, then use its ids.',
+      )
     const picture = call.name === 'insert_picture' || call.name === 'replace_picture'
     // and the document's edits outside its body (page setup, notes…): a picture call waits
     // for a download, so it is checked against both (review r8)
-    const indexed = BY_INDEX.test(JSON.stringify(call.input))
     const storesChecked =
       indexed && (picture || call.name === 'set_watermark') ? options.stores?.capture() : undefined
     // a library picture or SVG asset in place of an attachment (agent-editors.md)
@@ -784,7 +791,8 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       )
         edits.scope = getSelectionScope(stage)
       edits.doc = editor.state.doc
-      edits.seen = blockTexts(editor.state.doc)
+      // an edit of a document the model has not read leaves its numbers as old as they were
+      if (!edits.seen || sameNumbers(edits.seen, before)) edits.seen = editor.state.doc
       const depth = undoDepth(editor.state)
       // A new event can lower the depth when ProseMirror prunes older events.
       if (!joins || depth !== edits.depth) edits.undoSteps++
@@ -813,7 +821,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     },
     document(captured) {
       const { scope, batch } = live(captured)
-      contextSeen = blockTexts(editor.state.doc)
+      contextSeen = editor.state.doc
       const available = reads()
       return [
         batch?.context ?? '',
