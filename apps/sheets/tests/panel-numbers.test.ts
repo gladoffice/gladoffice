@@ -20,7 +20,7 @@ import { InputNumber } from '@univerjs/design'
 import { UniverSheetsDataValidationUIPlugin } from '@univerjs/preset-sheets-data-validation'
 import { UniverSheetsFilterUIPlugin } from '@univerjs/preset-sheets-filter'
 import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
-import { UniverSheetsFilterPlugin, type CustomFilterOperator } from '@univerjs/sheets-filter'
+import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import '@univerjs/sheets-filter/facade'
 import { ComponentManager, IUIPartsService, RediContext, UIPartsService } from '@univerjs/ui'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
@@ -289,7 +289,7 @@ it('a filter read from a file compares sizes with its number and keeps every oth
   const f = ribbonOpsFixture(true, (univer) => univer.registerPlugin(UniverSheetsFilterPlugin))
   ends.push(() => f.dispose())
   const sheet = f.sheet()
-  const read = (val: string, operator?: `${CustomFilterOperator}`) => {
+  const read = (val: string, operator?: 'greaterThan' | 'equal' | 'notEqual') => {
     f.state.appliedFilterSheets.clear()
     applySheetFilter(
       f.runtime,
