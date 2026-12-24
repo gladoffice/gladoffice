@@ -7,6 +7,7 @@ import test from 'node:test'
 import {
   checkFound,
   checkInputs,
+  grepOf,
   markdown,
   nameInList,
   parseEntries,
@@ -46,7 +47,25 @@ test('an entry picks its file and the titles that match, and one that finds noth
   assert.throws(() => pick(' \n'), /No tests given/)
 })
 
-test('a test that --test-list does not find fails before any run', () => {
+test('the grep finds a title with › in it, a group without a title and tags, and no longer title', () => {
+  const grep = grepOf(['a.spec.ts › File › Print (all)', 'a.spec.ts ›  › closes'])
+  const pattern = new RegExp(grep.slice(1, -1))
+  // project, file, titles and tags, joined by spaces, as Playwright's --grep sees them
+  for (const seen of [
+    'chromium a.spec.ts File › Print (all)',
+    'chromium a.spec.ts File Print (all)',
+    'chromium a.spec.ts closes @slow',
+  ])
+    assert.match(seen, pattern)
+  for (const seen of [
+    'chromium a.spec.ts File › Print (all) twice',
+    'chromium a.spec.ts phone closes',
+    'chromium aa.spec.ts closes',
+  ])
+    assert.doesNotMatch(seen, pattern)
+})
+
+test('a test that Playwright does not find fails before any run', () => {
   const names = ['a.spec.ts › opens', 'a.spec.ts ›  › closes']
   checkFound(names, names)
   assert.throws(() => checkFound(names, [names[0]]), /does not find: a\.spec\.ts › {2}› closes$/)
