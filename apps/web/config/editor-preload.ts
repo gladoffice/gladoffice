@@ -6,7 +6,12 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './chunk-graph'
 import { chunksFor } from './bundle-files'
 import { editorSources } from './build-env'
-import { workerImportGraph, workerModuleGraph, workerScriptFiles } from './capture-worker-graph'
+import {
+  workerImportGraph,
+  workerModuleGraph,
+  workerScriptFiles,
+  type ModuleImports,
+} from './capture-worker-graph'
 import {
   kindBuild,
   type AfterOpenRule,
@@ -79,13 +84,12 @@ export function deadPreloadRules(
     return !!app && app in kindBuild && !kinds.includes(app)
   }
   return kinds.flatMap((kind) =>
-    (['likelyAfterOpen', 'onUseAfterOpen', 'workerPartsOnUse', 'saveCode'] as const).flatMap(
-      (list) =>
-        (builds[kind]?.[list] ?? []).flatMap(({ module, why }) =>
-          alternatives(module)
-            .filter((part) => !off(part) && !moduleIds.some((id) => part.test(id)))
-            .map((part) => `${kind} ${list} rule "${why}": ${part.source} matches no module`),
-        ),
+    (['likelyAfterOpen', 'onUseAfterOpen', 'workerPartsOnUse'] as const).flatMap((list) =>
+      (builds[kind]?.[list] ?? []).flatMap(({ module, why }) =>
+        alternatives(module)
+          .filter((part) => !off(part) && !moduleIds.some((id) => part.test(id)))
+          .map((part) => `${kind} ${list} rule "${why}": ${part.source} matches no module`),
+      ),
     ),
   )
 }
@@ -93,48 +97,78 @@ export function deadPreloadRules(
 /**
  * What each kind's save code (`saveCode`) is in and loads: `files`, those its offline list
  * (`editorAssets`) holds, and `missing`, one message for each it does not, since a save without
- * its part is refused (docs/spec/shell.md, Idle preload of the main editors). `imports`: the
- * modules each module loads with `import()`; `modules`: those of each chunk, a worker's under
- * `worker:`; `workerImports`: the chunks each worker chunk imports. Page and workers have copies
- * of their own, so each is asked for its own; a module a worker runs is the page's too only for
- * when that worker fails.
+ * its part is refused (docs/spec/shell.md, Idle preload of the main editors). `imports`: what
+ * each module imports; `modules`: those of each chunk, a worker's under `worker:`;
+ * `workerImports`: the chunks each worker chunk imports. Page and workers have copies of their
+ * own, so each is asked for its own; a module a worker runs is the page's too only for when that
+ * worker fails. What a start or a part imports counts with its own parts, but not on the page a
+ * module of the opening's files (`openingAssets`): those load parts for every command, so one
+ * that loads some for a save is a start itself. A start that has left the build, and an
+ * exception (`leaves`) that matches nothing in it, are in `missing` too.
  */
 export function saveParts(
-  imports: Record<string, readonly string[]>,
+  imports: Record<string, ModuleImports>,
   modules: Record<string, string[]>,
   workerImports: Record<string, string[]>,
   editorAssets: Record<string, string[]>,
+  openingAssets: Record<string, string[]>,
   kinds: string[] = Object.keys(editorSources),
   builds: Record<string, Partial<KindBuild>> = kindBuild,
 ): { files: Record<string, Set<string>>; missing: string[] } {
   const isWorker = (file: string) => file.startsWith('worker:')
   const page = Object.keys(modules).filter((file) => !isWorker(file))
+  const built = new Set(Object.values(modules).flat())
+  // a Set gives a loop also what is added meanwhile
+  const reached = (start: string[], next: (one: string) => readonly string[] | undefined) => {
+    const seen = new Set(start)
+    for (const one of seen) for (const other of next(one) ?? []) seen.add(other)
+    return seen
+  }
   const files: Record<string, Set<string>> = {}
   const missing = kinds.flatMap((kind) => {
     const needed = (files[kind] = new Set<string>())
     const kept = (file: string) => editorAssets[kind]!.includes(file.replace(/^worker:/, ''))
-    return (builds[kind]?.saveCode ?? []).flatMap(({ module, why, notSaves }) =>
-      Object.keys(imports)
-        .filter((from) => module.test(`/${from}`))
-        .flatMap((from) => {
+    const opened = (openingAssets[kind] ?? []).flatMap((file) => modules[file] ?? [])
+    return (builds[kind]?.saveCode ?? []).flatMap(({ starts, why, leaves = [] }) => {
+      const gone = [
+        ...starts.filter((start) => !built.has(start)),
+        ...leaves.flatMap(({ module }) =>
+          [...built].some((id) => module.test(`/${id}`)) ? [] : module.source,
+        ),
+      ].map((name) => `${kind}: ${name} (${why}) matches no module`)
+      const lost = (from: string, within: string[], known: Set<string>) => {
+        const messages: string[] = []
+        const follow = (start: string) =>
+          reached([start], (at) => imports[at]?.still.filter((next) => !known.has(next)))
+        const walked = follow(from)
+        for (const at of walked) {
+          // a module the build left out loads nothing
+          if (!within.some((file) => modules[file]?.includes(at))) continue
+          for (const part of imports[at]?.lazy ?? []) {
+            if (leaves.some(({ module }) => module.test(`/${part}`))) continue
+            const holding = within.filter((file) => modules[file]?.includes(part))
+            const held = holding.filter(kept)
+            for (const file of held) needed.add(file)
+            if (holding.length && !held.length)
+              messages.push(`${kind}: ${at} (${why}) loads ${part} (${holding.join(', ')})`)
+            else if (!known.has(part)) for (const next of follow(part)) walked.add(next)
+          }
+        }
+        return messages
+      }
+      const walks = starts.filter((start) => built.has(start))
+      return gone.concat(
+        walks.flatMap((from) => {
           const copies = Object.keys(modules).filter((f) => modules[f]!.includes(from) && kept(f))
           if (!copies.length) return [`${kind}: ${from} (${why})`]
           const workers = copies.filter(isWorker)
           for (const file of workers.length ? workers : copies) needed.add(file)
-          const reach = workers.length
-            ? workers.map((file) => [file, ...workerImports[file]!.map((f) => `worker:${f}`)])
-            : [page]
-          return reach.flatMap((files) =>
-            imports[from]!.filter((part) => !notSaves?.test(`/${part}`)).flatMap((part) => {
-              const holding = files.filter((file) => modules[file]?.includes(part))
-              const held = holding.filter(kept)
-              for (const file of held) needed.add(file)
-              if (!holding.length || held.length) return []
-              return `${kind}: ${from} (${why}) loads ${part} (${holding.join(', ')})`
-            }),
-          )
+          if (!workers.length) return lost(from, page, new Set([...opened, ...starts]))
+          const loads = (file: string) => workerImports[file]?.map((f) => `worker:${f}`)
+          return workers.flatMap((file) => lost(from, [...reached([file], loads)], new Set(starts)))
         }),
-    )
+      )
+    })
   })
   return { files, missing: [...new Set(missing)] }
 }
@@ -149,7 +183,10 @@ export function editorPreload(
   chunks: OutputChunk[],
   initialAssets: string[],
   fail: (message: string) => never,
-  saves: (kept: Record<string, string[]>) => Record<string, Set<string>> = () => ({}),
+  saves: (
+    kept: Record<string, string[]>,
+    opening: Record<string, string[]>,
+  ) => Record<string, Set<string>> = () => ({}),
 ): {
   editorAssets: Record<string, string[]>
   firstOpenAssets: Record<string, string[]>
@@ -366,12 +403,17 @@ export function editorPreload(
   // rule keeps it: a part missing when the connection is lost refuses them. On a metered
   // connection they wait for the first edit (`save`).
   const saveAssets: Record<string, string[]> = {}
-  for (const [kind, parts] of Object.entries(saves(editorAssets))) {
+  for (const [kind, parts] of Object.entries(saves(editorAssets, openingAssets))) {
     const files = [...parts].flatMap((part) =>
       part.startsWith('worker:') ? workerScriptFiles(part.slice(7)) : [...chunksFor(bundle, part)],
     )
     const code = files.map(workerCode).join()
     files.push(...wasmAssets.filter((wasm) => code.includes(wasm.split('/').pop()!)))
+    const gone = files.filter(
+      (file) => /\.(?:js|wasm)$/.test(file) && !editorAssets[kind]!.includes(file),
+    )
+    if (gone.length)
+      fail(`A save of ${kind} runs files its offline copy leaves out: ${gone.join(', ')}`)
     const late = [...new Set(files)].filter(
       (file) => editorAssets[kind]!.includes(file) && !openingAssets[kind]!.includes(file),
     )

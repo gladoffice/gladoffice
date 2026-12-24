@@ -932,12 +932,24 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           const file = await storage.get<OfficeFile>('autosaves', id)
           return file && officeFile(file)
         }),
-      list: () =>
-        visible('Read recovery copies', async () =>
-          (await storage.all<OfficeFile>('autosaves'))
-            .sort((a, b) => b.lastModified - a.lastModified)
-            .map((file) => officeFile(file)),
-        ),
+      list: (unreadable) =>
+        visible('Read recovery copies', async () => {
+          const files: OfficeFile[] = []
+          if (!unreadable)
+            files.push(
+              ...(await storage.all<OfficeFile>('autosaves')).map((file) => officeFile(file)),
+            )
+          // a transaction each: one read that fails ends its transaction
+          else
+            for (const id of await storage.keys('autosaves'))
+              try {
+                const file = await storage.get<OfficeFile>('autosaves', id)
+                if (file) files.push(officeFile(file))
+              } catch (error) {
+                unreadable(id, error)
+              }
+          return files.sort((a, b) => b.lastModified - a.lastModified)
+        }),
       remove: (id, ifFileEquals) =>
         visible('Remove recovery copy', () =>
           storage.write([

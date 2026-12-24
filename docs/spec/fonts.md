@@ -722,6 +722,17 @@ page's CJK and Arabic fallbacks`).
     from the run's family when it is a GladOffice font or an installed one the user has
     listed (prepared in the background once the run is selected, so typing never waits
     for it), else from the fallbacks.
+  - Letters a font lacks. A letter counts as one the embedded font has only when both hold,
+    whatever the font's kind (simple, Type0, Type 3, with or without `/ToUnicode`):
+    the font itself gives the written code that letter, and the code draws a glyph of the
+    letter's own. PDFium reads a code the font has no character for as the character of that
+    number, so a read-back is no proof: a Chrome subset keeps the accent of "è" as glyph 0x43,
+    which read as "C". Such a code is told by `FPDFText_HasUnicodeMapError`; in a simple font
+    that numbers its glyphs from 1 (LibreOffice), by an ASCII letter that reads as itself where
+    others do not. A code that draws nothing, or the outline that more than three characters
+    share, is .notdef: Word keeps the codes of the letters it leaves out. The same holds for
+    each key typed after the first, and text nobody edited keeps its codes. Not told: a sign
+    without text at a code above 0x7F of a simple font with more than 127 glyphs.
   - A device font that cannot be read (Local Font Access not granted) or whose license
     forbids embedding is drawn in the nearest standard PDF font, and a notice names it;
     an Office family with a metric-compatible face embeds that face instead (above).
@@ -748,6 +759,11 @@ Acceptance:
 - `an installed family draws in its device face and is not reported missing`
 - `the PDF editor embeds a subset of a GladOffice or device font, never the whole file`
 - `the PDF editor's CJK fallback comes from the GladOffice Noto families`
+- `a letter the font only seems to have > Chrome: is drawn by another font`, and the same for
+  LibreOffice; `cairo: letters the line already uses never change its font`
+  (`apps/pdf/tests/app/text/fontKeeping.test.ts`)
+- `the outline that many characters share is .notdef, whatever U+0000 draws (Word, Calibri)`
+  (`apps/pdf/tests/engine/text/missingGlyph.test.ts`)
 - `fallback subsets start afresh for each opened document`, `an offline Latin fallback
 fails with the download message` (unit, `apps/pdf/tests/engine/cjk.test.ts`)
 

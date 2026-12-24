@@ -204,7 +204,12 @@ it('a section linked, unlinked and linked again saves no new part and drops its 
       for (const linkToPrevious of [true, false, true])
         expect(setHf(store, { ...req, linkToPrevious }), at).toBeNull()
       const out = await saveDocx(parsed, originalBlocks(parsed), hfSaveOptions(state()))
-      expect(partNames(out), at).toEqual(partNames(bytes))
+      // a part that this section alone used goes with its reference
+      const kept = before.flatMap((part, j) => (j !== si && part ? [part.path] : []))
+      const gone = before[si]!.path
+      expect(partNames(out), at).toEqual(
+        partNames(bytes).filter((name) => name !== gone || kept.includes(name)),
+      )
       const saved = await sectionParts(out, slot)
       expect(saved[si], at).toBeNull()
       for (const other of [0, 1, 2, 3].filter((j) => j !== si))

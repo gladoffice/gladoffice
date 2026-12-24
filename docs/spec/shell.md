@@ -2640,12 +2640,21 @@ worker's own lazy chunks in the offline copy`, `e2e/web/offline.spec.ts`).
       `apps/web/tests/editor-preload.test.ts`).
     - Every part a Save or a recovery copy loads is in the kind's offline list: a save whose
       part does not load is refused, and a browser keeps a failed `import()` failed for as
-      long as the page is open. Every kind that saves names the modules its save runs through
-      (`saveCode` in the `kindBuild` entry, with the parts those load for something else,
-      `notSaves`; empty when a save loads nothing), or the registry does not compile, and the
-      build fails on a part of theirs that the list leaves out. The page and each worker have
+      long as the page is open. So the build follows the code from where a Save and a recovery
+      copy start (`saveCode` in the `kindBuild` entry: `starts`, the modules on the page and in
+      every worker that saves; empty when a save loads nothing), through what those modules
+      import and every part they load, to the end, and fails on a part it reaches, or a file such
+      a part imports, that the list leaves out. It fails too on a start that is no longer in the
+      build. A part no save runs is
+      an exception (`leaves`), a line with its reason; one that matches nothing fails as well.
+      A kind that saves and has no `saveCode` does not compile. On the page the modules of the
+      kind's opening are not followed, as they load the parts of every other command: one that
+      loads a part for a save is a start itself. An `import()` of a name put together at run
+      time is not seen: for every kind that holds work, an E2E test edits and saves with the
+      line cut. The page and each worker have
       copies of their own, and each is asked for its own (`the build fails on a part of a
-kind's save that its offline copy leaves out`,
+kind's save that its offline copy leaves out`, `the build also fails on a part that only a part of
+the save loads`,
       `a first offline save of %s finds the page's last steps, the document properties and the
 macros left out`, the same
       file; E2E `a .pptx opens, presents and saves with a new picture for the first time
@@ -2654,15 +2663,25 @@ offline`, `e2e/web/offline.spec.ts`).
       online gets its recovery copy and saves when the connection is lost before its first
       edit; on a metered connection they come with the first edit (`what a save runs is
 fetched while idle, before the other likely parts`, the same file; E2E `an .xlsx edited for
-the first time offline has a recovery copy and saves`, `a .docx edited on a metered line has a
-recovery copy and saves once the line is gone`, `e2e/web/bad-networks.spec.ts`).
+the first time offline has a recovery copy and saves`, `<kind>: the first edit after the line is
+gone has a recovery copy and saves`, `a .docx edited on a metered line has a
+recovery copy and saves once the line is gone`, `e2e/web/bad-networks.spec.ts`). Two limits: a
+      .docx saved with Embed fonts and a PDF text in a font of ours read a WOFF2 font, which
+      itself comes from the network.
     - A connection lost before they came refuses the save, and the next one asks again. On the
-      page, once an editor has mounted, an `import()` starts only when its files have been
+      page, an `import()` starts only when its files have been
       read: a browser keeps a failed one as failed until the page is loaded again, also under
       another address when a file it imports was the one missing (Chromium, Firefox and WebKit,
-      2026-12-24). The build puts this around Vite's own helper, so it holds for every lazy
+      2026-12-24). In the shell's page this holds from the first opening on, so Try again
+      works after a line that dropped while the first document opened; the files the opening
+      brought are not read again. In an editor's frame it holds once the editor has mounted, as
+      a frame that failed is loaded anew. The build puts this around Vite's own helper, so it
+      holds for every lazy
       part (`apps/web/config/whole-imports.ts`; `a part whose %s does not arrive is not
-imported, and loads once the connection is back`, `apps/web/tests/whole-imports.test.ts`; E2E,
+imported, and loads once the connection is back`, `a file the opening's download brought is not
+read again`, `apps/web/tests/whole-imports.test.ts`; `a file that did not arrive for an opening is
+not counted as there, so its import asks again`, `apps/web/tests/prefetch.test.ts`; E2E `a flapping
+connection ends in the editor or in Try again, never an endless spinner`, and,
       for every editor of the registry that holds work, `a new <kind> document whose recovery
 copy lost the connection saves once it is back`). A
       worker that could not load a part is replaced once it has no other call (`a worker that
@@ -3226,7 +3245,12 @@ as it was before`; one restored with later edits knows its file by the digest on
       picture whose host closed, a derived document an editor opens, such as Docs' New Window or
       a design's generated page) have `own` none plus `seed` (the file they started from, for the
       dialog's folder and name and the Save as type preselection), so their first Save asks where
-      and is an adopt; a rename never changes this. An import report and a newer file keep their
+      and is an adopt; a rename never changes this. A duplicate also keeps its document's
+      `saveAsFirst`: one of an .odt that lost something as it opened may be saved over that .odt by
+      hand, so its first Save warns as the original's does (`a duplicate of an .odt that lost
+something warns on its first Save, as the original does`), also after the document was saved under
+      another name, which still lacks it (`a duplicate of an .odt that lost something warns after
+its Save As under another name too`; until the app is reloaded). An import report and a newer file keep their
       file as `own` with `saveAsFirst` instead (the session keeps it across a reload), because features that act on the document's file
       (Inspect document, versions and Restore, Remove from list) must work for these tabs.
     - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
@@ -3566,6 +3590,14 @@ removes that copy`.
     them (each only if no window rewrote it since, and none that another window edits). Dismissing the notice keeps them for
     the next start. Test: `recovery copies no tab claims are offered in one notice,
 to restore or discard`.
+  - A stored record the browser cannot read hides no other. At the start such a recovery copy is
+    left out of that notice, stays in storage and is named in the console; a tab with an
+    unreadable copy or file is named as not reopened, and the tabs after it come back; a copy whose
+    file cannot be read is offered as a document without one. Clear all data and a backup, which
+    must know every copy, still fail (`autosave.list()` without a callback). Tests: `a stored
+record the browser cannot read hides no other recovery copy and stays in storage`, `the list of
+recovery copies passes over the ones it cannot read only for who asks`
+    (`packages/platform/tests/storage.test.ts`).
   - Opening a file that has a recovery copy asks, with Restore, Discard and Cancel. Only
     **Discard** removes the copy (unless another window replaced it meanwhile, or edits the
     file: the copy is then that window's) and opens the saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the

@@ -38,6 +38,7 @@ import {
   mp4Helpers,
   oggOpus,
   audioFlac,
+  menuHelpers,
   menuSelect,
   synthPrng,
   unitFields,
@@ -75,6 +76,7 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // the renamed-kinds table, and apart from it the shared MenuSelect (config/shared-helpers.ts)
   if (shellEditorShared.test(path)) return 'renamed-kinds'
   if (menuSelect.test(path)) return 'menu-select'
+  if (menuHelpers.test(path)) return 'menu-helpers'
   // the unit box, the number field with a unit and the unit parser (config/shared-helpers.ts)
   if (unitFields.test(path)) return 'unit-field'
   // the op checks with the alias normalizer, and the agent surface's parts (config/shared-helpers.ts)

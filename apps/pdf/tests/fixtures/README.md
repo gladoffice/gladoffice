@@ -15,6 +15,11 @@
   justified multi-line paragraph, underlined and bold spans, italic serif, monospace.
 - `cairo-styles.pdf`, `cairo-noto.pdf` — pycairo (`cairo.PDFSurface`, toy text API):
   Liberation Sans and Noto Sans lines in bold, regular and italic, TrueType subsets.
+- `chromium-accents.pdf` — printed by Chromium 151 from a two-line HTML page in Liberation Sans
+  (bold heading "Modèle de lettre à terme"): the Identity-H subset keeps the accent of "è" as a
+  glyph of its own, which has no text.
+- `libreoffice-hindi.pdf` — LibreOffice from a two-paragraph Hindi HTML page in Noto Sans
+  Devanagari: a simple font with more than 100 glyphs, numbered from 1, some without text.
 - `stirling/*.pdf` — synthetic fixtures from Stirling PDF
   (`frontend/editor/src/core/tests/test-fixtures`, MIT): split content arrays, shadings, Type 3
   fonts, form XObjects, CropBox/rotation variants, a signed and an encrypted (password `test`)

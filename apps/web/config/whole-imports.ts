@@ -4,24 +4,24 @@ import type { Plugin } from 'vite'
 type Preload = (load: () => Promise<unknown>, deps?: string[], from?: string) => Promise<unknown>
 
 /**
- * Vite's helper around the page's every `import()`, for a page with an editor open: a part is
- * imported only once its files are there. A browser keeps an `import()` that failed as failed
- * until the page is loaded again, also under another address when a file it imports was the one
- * missing, so a Save that lost the connection could never work again (docs/spec/shell.md, No
- * editor before the first open). Written into the build as text: it uses nothing from outside,
- * and stays small, as every first open loads it.
+ * Vite's helper around the page's every `import()`, once a document opens: a part is imported
+ * only when its files are there. A browser keeps an `import()` that failed as failed until the
+ * page is loaded again, also under another address when a file it imports was the one missing,
+ * so a Save that lost the connection, or an opening's Try again, could never work
+ * (docs/spec/shell.md, No editor before the first open). `gladofficeArrived`: the files that
+ * are; an opening (src/prefetch.ts) or a frame's mounted editor (src/editor-runtime.ts) starts
+ * it. Written into the build as text: it uses nothing from outside, and stays small, as every
+ * first open loads it.
  */
 export function importWhole(preload: Preload): Preload {
-  const here = new Set<string>()
   const arrive = async (url: string) => {
-    const file =
-      !('gladofficeEditing' in globalThis) ||
-      here.has(url) ||
-      (await fetch(url)
-        .then((answer) => answer.ok && answer.blob())
-        .catch(() => false))
+    const { gladofficeArrived: arrived } = globalThis as { gladofficeArrived?: Set<string> }
+    if (!arrived || arrived.has(url)) return
+    const file = await fetch(url)
+      .then((answer): unknown => answer.ok && answer.blob())
+      .catch(() => false)
     if (!file) throw new TypeError(`Failed to fetch dynamically imported module: ${url}`)
-    here.add(url)
+    arrived.add(url)
   }
   return (load, deps = [], from) => {
     // Vite lists no file for a part that needs only itself: its name is in the `import()`

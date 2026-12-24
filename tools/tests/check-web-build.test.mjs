@@ -36,7 +36,7 @@ import {
   platformEntryErrors,
   audioEffectOpeningErrors,
   audioOfflineErrors,
-  svgFontEmbedOpeningErrors,
+  onUseOpeningErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
   openingListErrors,
@@ -177,8 +177,9 @@ test('Sheets first open stays within its Brotli budget', () => {
   )
 })
 
-test('Sheets first open excludes the function catalogue and AI surface', () => {
+test('Sheets first open excludes the function catalogue, the AI surface and opentype.js', () => {
   for (const module of [
+    'node_modules/opentype.js/dist/opentype.mjs',
     'node_modules/@univerjs/sheets-formula/lib/es/locale/en-US.js',
     'apps/sheets/src/renderer/ai/shared-agent.ts',
     'apps/sheets/src/renderer/plan-operations.ts',
@@ -335,6 +336,14 @@ test("Audio's first open holds no effect Worker", () => {
     }).join(),
     /effect runner and dialog/,
   )
+  // what only the effect dialog, a track that ducks, a save or a Select needs
+  for (const chunk of ['unit-field', 'sound-tags', 'menu-select'])
+    assert.match(
+      audioEffectOpeningErrors({
+        opening: { audio: ['assets/index-ab12.js', `assets/${chunk}-Djm8EE2V.js`] },
+      }).join(),
+      new RegExp(`first open holds ${chunk}-`),
+    )
 })
 
 test("Audio's offline copy holds no 3D, artboard export or canvas, or image editor code", () => {
@@ -359,12 +368,9 @@ test("Audio's offline copy holds no 3D, artboard export or canvas, or image edit
 test('SVG first open holds no font embedding list', () => {
   const preload = { opening: { svg: ['assets/index-ab12.js'] } }
   const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
-  assert.deepEqual(
-    svgFontEmbedOpeningErrors(preload, report('apps/svg/src/utils/text-fonts.ts')),
-    [],
-  )
+  assert.deepEqual(onUseOpeningErrors(preload, report('apps/svg/src/utils/text-fonts.ts')), [])
   assert.match(
-    svgFontEmbedOpeningErrors(preload, report('apps/svg/src/utils/font-embed-keys.ts')).join(),
+    onUseOpeningErrors(preload, report('apps/svg/src/utils/font-embed-keys.ts')).join(),
     /font embedding list/,
   )
 })
@@ -372,16 +378,16 @@ test('SVG first open holds no font embedding list', () => {
 test('SVG first open holds no motion library', () => {
   const preload = { opening: { svg: ['assets/index-ab12.js'] } }
   const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
-  assert.deepEqual(svgFontEmbedOpeningErrors(preload, report('apps/svg/src/library/index.ts')), [])
+  assert.deepEqual(onUseOpeningErrors(preload, report('apps/svg/src/library/index.ts')), [])
   for (const module of ['apps/svg/src/library/motion.ts', 'apps/svg/src/library/clips.ts'])
-    assert.match(svgFontEmbedOpeningErrors(preload, report(module)).join(), /the motion library/)
+    assert.match(onUseOpeningErrors(preload, report(module)).join(), /the motion library/)
 })
 
 test('SVG first open holds no inspector tab but Properties', () => {
   const preload = { opening: { svg: ['assets/index-ab12.js'] } }
   const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
   assert.deepEqual(
-    svgFontEmbedOpeningErrors(
+    onUseOpeningErrors(
       preload,
       report('apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte'),
     ),
@@ -393,9 +399,35 @@ test('SVG first open holds no inspector tab but Properties', () => {
     'SwatchesPanel/SwatchesPanel',
   ])
     assert.match(
-      svgFontEmbedOpeningErrors(preload, report(`apps/svg/src/components/${panel}.svelte`)).join(),
+      onUseOpeningErrors(preload, report(`apps/svg/src/components/${panel}.svelte`)).join(),
       /inspector tab/,
     )
+})
+
+test('SVG first open holds no timeline', () => {
+  const preload = { opening: { svg: ['assets/index-ab12.js'] } }
+  const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
+  for (const part of ['Timeline.svelte', 'TransportBar.svelte', 'helpers.ts'])
+    assert.match(
+      onUseOpeningErrors(preload, report(`apps/svg/src/components/Timeline/${part}`)).join(),
+      /the timeline/,
+    )
+})
+
+test('Music first open holds no MusicXML reader and no ZIP code', () => {
+  const preload = { opening: { music: ['assets/index-ab12.js'] } }
+  const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
+  // a copy writes MusicXML at once
+  assert.deepEqual(
+    onUseOpeningErrors(preload, report('packages/music-core/src/interchange/musicxml-export.ts')),
+    [],
+  )
+  for (const [module, what] of [
+    ['packages/music-core/src/interchange/musicxml.ts', /the MusicXML reader/],
+    ['packages/music-core/src/interchange/musicxml-import.ts', /the MusicXML reader/],
+    ['node_modules/fflate/esm/browser.js', /the ZIP code/],
+  ])
+    assert.match(onUseOpeningErrors(preload, report(module)).join(), what)
 })
 
 test('the middle-click chunk is in no first open', () => {
