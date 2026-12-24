@@ -1519,6 +1519,8 @@ export default {
   'The AI reply had no HTML file.': 'لم يتضمن ردّ الذكاء الاصطناعي ملف HTML.',
   Gray: 'رمادي',
   'Dark red': 'أحمر داكن',
+  'The image could not be edited. Check your connection and try again.':
+    'تعذّر تحرير الصورة. تحقّق من الاتصال وحاول مجددًا.',
   'Could not draw the equation': 'تعذّر رسم المعادلة',
   Hue: 'تدرج اللون',
   'Saturation {s}%, brightness {v}%': 'التشبع {s}%، السطوع {v}%',

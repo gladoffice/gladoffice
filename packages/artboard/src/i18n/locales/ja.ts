@@ -1521,6 +1521,8 @@ export default {
   'The AI reply had no HTML file.': 'AIの返信にHTMLファイルがありませんでした。',
   Gray: 'グレー',
   'Dark red': '暗い赤',
+  'The image could not be edited. Check your connection and try again.':
+    '画像を編集できませんでした。接続を確認して、もう一度お試しください。',
   'Could not draw the equation': '数式を描画できませんでした',
   Hue: '色相',
   'Saturation {s}%, brightness {v}%': '彩度{s}%、明度{v}%',

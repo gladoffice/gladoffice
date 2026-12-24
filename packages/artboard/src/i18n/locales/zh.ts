@@ -1512,6 +1512,8 @@ export default {
   'The AI reply had no HTML file.': 'AI的回复中没有HTML文件。',
   Gray: '灰色',
   'Dark red': '深红色',
+  'The image could not be edited. Check your connection and try again.':
+    '无法编辑图片。请检查网络连接后重试。',
   'Could not draw the equation': '无法绘制公式',
   Hue: '色相',
   'Saturation {s}%, brightness {v}%': '饱和度{s}%，亮度{v}%',
