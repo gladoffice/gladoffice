@@ -220,24 +220,23 @@ export function imagePatchOf(node: PmNode, original: Block): ImageBlockPatch | n
   if (flipV !== (original.imageFlipV ?? false)) patch.flipV = flipV
   const posH = (node.attrs?.imagePosH as ImageBlockPatch['posH'] | null) ?? null
   const posV = (node.attrs?.imagePosV as ImageBlockPatch['posV'] | null) ?? null
-  if (
-    posH &&
-    posV &&
-    (posH !== (original.imagePosH ?? null) || posV !== (original.imagePosV ?? null))
-  ) {
-    patch.posH = posH
-    patch.posV = posV
-  }
+  const aligned = posH && posV
   // applyImageWrap, which only runs when wrap is in the patch, writes the position pair, an
   // offset the file has no place for and one that counts from another base
   if (
-    patch.posH ||
+    (aligned &&
+      (posH !== (original.imagePosH ?? null) || posV !== (original.imagePosV ?? null))) ||
     (patch.posOffsetX !== undefined && original.imageOffsetXEmu == null) ||
     // null in the attributes, undefined in the block
     node.attrs.imageRelH != original.imageRelH ||
     node.attrs.imageRelV != original.imageRelV
   )
     patch.wrap ??= wrap
+  // it writes the anchor anew, so a picture aligned in the margin says its place each time
+  if (patch.wrap && aligned) {
+    patch.posH = posH
+    patch.posV = posV
+  }
   return Object.keys(patch).length > 0 ? patch : null
 }
 

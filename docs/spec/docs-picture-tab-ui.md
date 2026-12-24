@@ -180,7 +180,8 @@ page or a margin stays with its anchor paragraph. A picture without an offset (i
 aligned, or new) is measured from the column where it is drawn, so out of an indented paragraph it
 lands where it is dropped, and the save writes that place; an anchored text box is measured the
 same way. Set in line with text or given a gallery place, a picture gives up its offset and the
-base it counted from together (`NO_OWN_PLACE`). Not yet: a block's page-edge X in a
+base it counted from together (`NO_OWN_PLACE`). A picture aligned in the margin stays there when
+only its text wrap or stacking changes, and when its place in the gallery is pressed again. Not yet: a block's page-edge X in a
 later text column, and the bases the parse does not hand on (`character`, `leftMargin`,
 `rightMargin`, `insideMargin`, `outsideMargin`), which are drawn from the column.
 
@@ -191,6 +192,7 @@ Acceptance (`apps/docs/tests/block-picture-frame.test.ts`):
 - `a picture block placed from the page keeps that base through a drag and its save`
 - `a picture block aligned in the margin saves the place it is dragged to`
 - `a picture placed from the page, then <change>, forgets the page`
+- `a picture aligned in the margin stays there through <change>`
 - `a text box aligned <side>, drawn at <x>, is dragged from there`
 - `a new picture saves the place it is dragged to`
 - E2E (`e2e/web/docs-picture-select.spec.ts`): `Docs a picture block dragged out of an indented
