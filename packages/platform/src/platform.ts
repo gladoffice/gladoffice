@@ -276,18 +276,29 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       await storage.write(mutations)
       for (const { file } of opened) kept(file.id)
     } catch (cause) {
+      const reason = platformError(cause, 'Keep a copy')
+      if (reason.code !== 'quota-exceeded') {
+        // one that still reads may hold an older copy, which a restart would open as the file
+        const reads = await storage.get('files', opened[0]!.file.id).then(
+          () => true,
+          () => false,
+        )
+        if (reads) throw cause
+        for (const { file } of opened) {
+          unkept.set(file.id, reason)
+          unstoredHandles.add(file.id)
+        }
+        return
+      }
       if (opened.length > 1) {
         for (const entry of opened) await keepOpened([entry])
         return
       }
       const { file } = opened[0]!
-      const previous = await storage.get<StoredFile>('files', file.id).catch(() => undefined)
+      const previous = await storage.get<StoredFile>('files', file.id)
       if (equalFileContent(previous?.file, file)) return
-      await replaceCopy(file.id, mutations).catch(() => {
-        if (unkept.has(file.id)) return
-        // storage that refuses everything (blocked by the browser): the reason the open met
-        unkept.set(file.id, platformError(cause, 'Keep a copy'))
-        unstoredHandles.add(file.id)
+      await replaceCopy(file.id, mutations).catch((error: unknown) => {
+        if (platformError(error, 'Keep a copy').code !== 'quota-exceeded') throw error
       })
     }
   }
@@ -393,7 +404,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     selected: (BrowserFileHandle | DirectoryHandleLike)[],
   ): Promise<OfficeFile[]> {
     if (!selected.length) return []
-    const known = await storage.all<StoredHandle>('handles').catch(() => [])
+    const known = await storage.all<StoredHandle>('handles').catch((): StoredHandle[] => [])
     // and the files open here whose handle storage had no room for either
     for (const id of unstoredHandles) {
       const handle = handles.get(id)

@@ -7,6 +7,7 @@ import JSZip from 'jszip'
 import { setToastEmitter, type ToastData } from '@gladoffice/ui/toast-bus'
 import { createSheetsBridge } from '../src/web/bridge'
 import { setModuleLang } from '../src/renderer/i18n/locale'
+import { pagesToPdf } from '../src/web/print-pages'
 import type { OfficeFile } from '@gladoffice/platform'
 import type { SheetsConvertApi } from '../src/web/sheets-converter'
 import { repairPackage } from '@gladoffice/ooxml-repair'
@@ -260,6 +261,7 @@ async function mount({
   const onEdit = vi.fn()
   const onReverted = vi.fn()
   const onSaveAsFirst = vi.fn()
+  const onBusy = vi.fn()
   const open = vi.fn(async () => [book('A.xlsx'), book('B.xlsx')])
   const confirm = vi.fn(async () => false)
   const bridge = await createSheetsBridge(
@@ -274,6 +276,7 @@ async function mount({
       onOpeningProgress,
       onOpenedAsCopy,
       onSaveAsFirst,
+      onBusy,
       exportFile: vi.fn(),
     } as never,
     {
@@ -309,6 +312,7 @@ async function mount({
     onDirty,
     onReverted,
     onSaveAsFirst,
+    onBusy,
     confirm,
     requests,
     splitSave: () => {
@@ -585,6 +589,20 @@ describe('saving through the shell', () => {
     expect([capture.rev, next.rev]).toEqual([2, 3])
     bridge.dispose()
   })
+})
+
+it('the tab is busy while a PDF is rendered, also when it fails', async () => {
+  const { bridge, api, onBusy } = await mount()
+  let fail = (_: Error) => {}
+  vi.mocked(pagesToPdf).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+  const exporting = api.exportPdf({ fileName: 'Book.pdf', html: '' })
+  expect(onBusy.mock.calls).toEqual([['Rendering the PDF…']])
+  // the PDF code has loaded once the pages are asked for
+  await vi.waitFor(() => expect(pagesToPdf).toHaveBeenCalled())
+  fail(new Error('no fonts'))
+  await expect(exporting).rejects.toThrow('no fonts')
+  expect(onBusy).toHaveBeenLastCalledWith(null)
+  bridge.dispose()
 })
 
 describe('the office converter', () => {
