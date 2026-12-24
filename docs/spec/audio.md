@@ -516,7 +516,14 @@ the sound on both sides of the point and shortens the track`.
   the microphone only on Record; a level meter while recording, and the time shows how
   long it has recorded). The track is "Recording n", the first free number; in a
   document of one empty track (a new one) the recording takes that track's place, in the
-  same undo step. Stop recording, or the transport's Stop, ends it. A microphone the
+  same undo step. The browser's voice processing is off (echo cancellation, noise
+  suppression, automatic gain), as the take may be an instrument: it takes a held note for
+  noise and turns it down by about 19 dB within 4 seconds, for good. The transport is
+  stopped while recording, so there is no echo to cancel; noise and level are the effects'
+  to change afterwards. The take has the channels the device gives. (The other microphones
+  differ by purpose: a video's voice-over keeps the processing, video.md, 3. Audio rows;
+  Record melody only the echo cancellation, music/hum.md; Screen Recording opens no
+  microphone.) Stop recording, or the transport's Stop, ends it. A microphone the
   browser blocked (`NotAllowedError`) says so and where to allow it; any other failure
   says the microphone is not available. A message in the toolbar is about the last
   command: the next click on a button clears it. A microphone the browser grants after the
