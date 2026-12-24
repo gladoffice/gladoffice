@@ -2396,7 +2396,7 @@ export async function saveDocx(
       if (chart) {
         const rId = `rId${nextRelNum++}`
         newRels.push({ rId, type: CHART_REL_TYPE, target: `/${chart}`, external: false })
-        xml = xml.replace(/(<c:chart\b[^>]*\br:id=")[^"]+/, `$1${rId}`)
+        xml = xml.replace(/(?<=<c:chart\b[^>]*\br:id=")[^"]+/, () => rId)
       }
     } else if (fb.kind === 'chart') {
       xml = await embedChart(fb.chart, fb.extentPx)
