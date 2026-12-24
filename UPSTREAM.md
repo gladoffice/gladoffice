@@ -126,11 +126,14 @@ Per engine: file, why, and the test that fails without it.
   the header or footer carries it; a two-page document has headers too. Tests:
   `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`, where upstream expects one copy
   to stay.
-- `src/analyze/vector.ts`: a watermark over the text is not rasterized with it. Test:
-  `tests/glad/watermark.test.ts`.
+- `src/analyze/vector.ts`: a watermark over the text is not rasterized with it, nor a small table
+  whose borders are filled hairlines. Tests: `tests/glad/watermark.test.ts`,
+  `tests/glad/hairlines.test.ts`.
 - `src/analyze/lists.ts`, `src/extract/fontname.ts`: the symbol-font bullets, and `SimSun,Bold`, as
   Word writes them. Test: `tests/glad/names-and-bullets.test.ts`.
 - `src/rebuild-pptx/rebuild.ts`: a fill painted twice is one shape. Test: `tests/glad/fills.test.ts`.
+- `src/rebuild-pptx/rebuild.ts`, `src/rebuild-pptx/text.ts`: links stay links, as in the Word file.
+  Test: `tests/glad/slide-links.test.ts`.
 - `tests/canvas-rebuild.test.ts`, `tests/links.test.ts`, `tests/rebuild.test.ts`: a saved `<w:p>` has a
   `w14:paraId`, which is our docx-engine's.
 - Given up: our wording of the note on repeated headers; upstream's says the same.
