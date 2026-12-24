@@ -3187,7 +3187,9 @@ as it was before`; one restored with later edits knows its file by the digest on
       and is an adopt; a rename never changes this. A duplicate also keeps its document's
       `saveAsFirst`: one of an .odt that lost something as it opened may be saved over that .odt by
       hand, so its first Save warns as the original's does (`a duplicate of an .odt that lost
-something warns on its first Save, as the original does`). An import report and a newer file keep their
+something warns on its first Save, as the original does`), also after the document was saved under
+      another name, which still lacks it (`a duplicate of an .odt that lost something warns after
+its Save As under another name too`; until the app is reloaded). An import report and a newer file keep their
       file as `own` with `saveAsFirst` instead (the session keeps it across a reload), because features that act on the document's file
       (Inspect document, versions and Restore, Remove from list) must work for these tabs.
     - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`

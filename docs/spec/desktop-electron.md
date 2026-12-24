@@ -924,13 +924,15 @@ domain" for this request, and AGENTS.md says so.
   quit, so the next check copies it again and downloads nothing (electron-updater compares its
   SHA-512 with the feed's): a computer shut down with the app open would else download the
   whole package again every day. The quit deletes the cache folder, whether the rename
-  succeeded or not, and a copy that fails deletes the download. A package cleaned away while it waited, on
+  succeeded or not, and a copy that fails deletes the download. A check that finds nothing newer
+  deletes a download still in the cache, as after the user installed that version by hand (`a
+download left in the cache goes once a check finds nothing newer than the app`). A package cleaned away while it waited, on
   Windows too, is downloaded again by Update now.
 - **An AppImage that cannot be replaced.** Before the download and on Update now the app looks
   whether its folder takes a new file, whether the file is still the one the app started from,
   whether the folder is sticky and both belong to another account (the rename would be refused),
   and whether the disks have room for the download and its copy, each as large as the installed
-  file. When one of these says no, or the copy fails, nothing quits and nothing is installed. A
+  file, less what the cache already holds of a download. When one of these says no, or the copy fails, nothing quits and nothing is installed. A
   version whose copy or rename at quit failed is noted in the updater's cache folder
   (`not-installed`) and not downloaded again; a newer version is tried anew. In each case the
   status becomes `available` with the action `download`, and the notice and the dialog say

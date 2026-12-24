@@ -135,6 +135,7 @@ export function took(
   if (captured.id !== saved.id) leftIds.set(tab, (leftIds.get(tab) ?? new Set()).add(captured.id))
   tab.file = saved
   tab.base = baseOf(saved.bytes, true)
+  tab.lost ||= tab.asks?.saveAsFirst === 'opened'
   tab.asks = now.asks
   tab.seed = undefined
   tab.title = now.title ?? saved.name

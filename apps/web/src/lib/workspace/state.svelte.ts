@@ -231,6 +231,8 @@ export class Tab {
    * picked it, so nothing its editor reports as it opens makes a Save ask.
    */
   asks?: SaveQuestions | null | undefined
+  /** a save took it without what its first file has and its editor did not open: a duplicate says so */
+  lost = false
   /** the seed is a restored recovery copy: the start it was made from is gone (shell.md, Restore) */
   seedIsRecovery = false
   frame?: HTMLIFrameElement

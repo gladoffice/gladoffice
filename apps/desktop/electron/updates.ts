@@ -4,7 +4,15 @@
 // only a verified package installs, when the app quits.
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { dropStaged, identity, replaceable, roomFor, stage, swapIn } from './appimage'
+import {
+  dropStaged,
+  identity,
+  pendingFolder,
+  replaceable,
+  roomFor,
+  stage,
+  swapIn,
+} from './appimage'
 import { within } from './paths'
 
 export interface Status {
@@ -243,12 +251,12 @@ export class Updates {
     this.failed = undefined
     if (this.options.appImage) dropStaged(this.options.appImage)
     this.set({ state: 'idle' })
-    this.dropCache()
+    this.drop(this.options.cache)
   }
 
-  private dropCache(): void {
+  private drop(folder: string): void {
     try {
-      rmSync(this.options.cache, { recursive: true, force: true })
+      rmSync(folder, { recursive: true, force: true })
     } catch (error) {
       // a file in use must not keep the page from starting anew, nor the app from quitting
       console.error("GladOffice: the updater's cache could not be deleted", error)
@@ -269,7 +277,7 @@ export class Updates {
     const { appImage } = this.options
     if (appImage) {
       swapIn(appImage, this.ownFile, this.installAtQuit)
-      this.dropCache()
+      this.drop(this.options.cache)
       // still beside the installed one: the rename was refused
       if (this.waiting(this.ready?.version)) this.remember(this.ready!.version)
       return
@@ -311,6 +319,8 @@ export class Updates {
       addon.updatesFound(null, automatic)
       return this.set({ state: 'failed' })
     }
+    // a download whose version the user installed another way: nothing else would delete it
+    if (!latest && !this.ready && !this.downloading) this.drop(pendingFolder(this.options.cache))
     let status = addon.updatesFound(latest, automatic)
     if (status.state === 'available' && this.waiting(status.version))
       return this.set({ state: 'ready', version: status.version })

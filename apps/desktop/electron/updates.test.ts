@@ -27,18 +27,24 @@ import {
   type UpdatesAddon,
 } from './updates'
 
-// a rename the system refuses, which no folder of this account's own shows
-const failing = vi.hoisted(() => ({ rename: undefined as (() => void) | undefined }))
+// a rename the system refuses, which no folder of this account's own shows, and a disk nearly full
+const failing = vi.hoisted(() => ({
+  rename: undefined as (() => void) | undefined,
+  free: undefined as number | undefined,
+}))
 vi.mock('node:fs', async (original) => {
   const fs = await original<typeof import('node:fs')>()
   return {
     ...fs,
     renameSync: (from: string, to: string) => (failing.rename ?? fs.renameSync)(from, to),
+    statfsSync: (path: string) =>
+      failing.free === undefined ? fs.statfsSync(path) : { bavail: failing.free, bsize: 1 },
   }
 })
 
 const folders: string[] = []
 afterEach(() => {
+  failing.free = undefined
   vi.unstubAllEnvs()
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true })
 })
@@ -384,7 +390,8 @@ describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
   })
 
   it('an update that waited when the computer was shut down is not downloaded again, and its download goes once installed', async () => {
-    const { updates, updater, options, settled, status, appImage, staged } = installed('install')
+    const { updates, updater, options, settled, status, appImage, staged, old } =
+      installed('install')
     // electron-updater's own class says whether a download of an earlier run still counts
     const { DownloadedUpdateHelper } = createRequire(import.meta.url)(
       'electron-updater/out/DownloadedUpdateHelper.js',
@@ -413,6 +420,8 @@ describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
     again.start()
     vi.useRealTimers()
     expect(existsSync(staged)).toBe(false)
+    // the disk needs room for the copy only
+    failing.free = old.length
     await again.check(true)
     await settled()
     expect(status().state).toBe('ready')
@@ -420,6 +429,24 @@ describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
     again.quitting()
     expect(readFileSync(appImage, 'utf8')).toBe(NEW)
     expect(existsSync(pending)).toBe(false)
+  })
+
+  it('a download left in the cache goes once a check finds nothing newer than the app', async () => {
+    const { updates, updater, options, status } = installed('install')
+    const [left, kept] = ['pending/new.AppImage', 'installer.exe'].map((name) =>
+      join(options.cache, name),
+    ) as [string, string]
+    mkdirSync(dirname(left), { recursive: true })
+    writeFileSync(left, NEW)
+    // what electron-updater downloads the next version's difference from
+    writeFileSync(kept, 'installer')
+    updater.checkForUpdates.mockResolvedValue({
+      isUpdateAvailable: false,
+      updateInfo: { version: '1.1.0' },
+    })
+    await updates.check(true)
+    expect(status().state).toBe('current')
+    expect([existsSync(left), existsSync(kept)]).toEqual([false, true])
   })
 
   it('a verified package cleaned away meanwhile is downloaded again, and one a crash left is deleted at start', async () => {

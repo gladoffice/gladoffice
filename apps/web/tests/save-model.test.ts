@@ -651,6 +651,24 @@ it('a duplicate of an .odt that lost something warns on its first Save, as the o
   expect(world.disk.get('o.odt')).toBe('odt:newer:o')
 })
 
+it('a duplicate of an .odt that lost something warns after its Save As under another name too', async () => {
+  const { world, process, tab } = await opened({ 'o.odt': 'odt:newer:o' })
+  world.answerType = (_formats, current) => current
+  world.answerPicker = () => 'moved.odt'
+  expect(await process.shell.saveTab(tab, true)).toBe(true)
+  await process.settle()
+  await process.shell.duplicateTab(process.open()[0]!)
+  await process.settle()
+  await process.mountAll()
+  await process.settle()
+  const asked = vi.fn((_formats: unknown, _current?: unknown) => undefined)
+  world.answerType = asked
+  world.answerPicker = () => 'o.odt'
+  expect(await process.shell.saveTab(process.open()[1]!)).toBe(false)
+  expect(asked).toHaveBeenCalledOnce()
+  expect(world.disk.get('o.odt')).toBe('odt:newer:o')
+})
+
 it('a duplicate of an .odt that lost nothing asks only where to save', async () => {
   const { world, process, tab } = await opened({ 'o.odt': 'odt::o' })
   await process.shell.duplicateTab(tab)
