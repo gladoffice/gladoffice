@@ -1551,6 +1551,9 @@ export default {
   'This text is too long for a QR code': 'هذا النص أطول مما يتسع له رمز QR',
   'A chart holds at most 1,000 categories and 255 series':
     'يتسع المخطط لـ 1,000 فئة و255 سلسلة على الأكثر',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'تم تغيير حجم الصفحات لتلائم شرائح من 1 إلى 56 بوصة',
+  'A PowerPoint chart holds at most 255 series': 'يتسع مخطط PowerPoint لـ 255 سلسلة على الأكثر',
   'Left out or reset, as the .glad format cannot hold them (values): {count}':
     'قيم أُسقطت أو أعيد تعيينها لأن تنسيق .glad لا يمكنه حفظها: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':

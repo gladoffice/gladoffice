@@ -1557,6 +1557,9 @@ export default {
   'This text is too long for a QR code': 'Tento text je pro QR kód příliš dlouhý',
   'A chart holds at most 1,000 categories and 255 series':
     'Graf pojme nejvýše 1 000 kategorií a 255 řad',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'Stránky byly upraveny tak, aby se vešly na snímky o rozměrech 1 až 56 palců',
+  'A PowerPoint chart holds at most 255 series': 'Graf v PowerPointu pojme nejvýše 255 řad',
   'Left out or reset, as the .glad format cannot hold them (values): {count}':
     'Vynecháno nebo obnoveno na výchozí, protože formát .glad je neumí uložit (hodnoty): {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
