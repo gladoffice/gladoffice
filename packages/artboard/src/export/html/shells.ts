@@ -204,7 +204,8 @@ const DECK_RUNTIME = `
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || (k === 'ArrowUp' && !long)) prev();
     else if (k === 'Home') show(0, 'forward');
     else if (k === 'End') show(slides.length - 1, 'back');
-    else if (k === 'f' || k === 'F') {
+    // the F place where the layout has no Latin letters
+    else if ((k === 'f' || k === 'F' || (e.code === 'KeyF' && k > '\\u024f')) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       if (document.fullscreenElement) document.exitFullscreen();
       else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
     } else return;

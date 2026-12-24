@@ -7,9 +7,9 @@
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { createDocument, createPage, createShape } from '../../utils/factory'
+import { createDocument, createImage, createPage, createShape } from '../../utils/factory'
 import { locale } from '../../i18n/locale.svelte'
-import type { ElementLink } from '../../types'
+import type { ElementLink, ImageElement } from '../../types'
 import { ui } from '../uiState.svelte'
 import PresenterView from './PresenterView.svelte'
 
@@ -214,6 +214,11 @@ describe('presenter view controls', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'f' }))
     flushSync()
     expect(full).toHaveBeenCalledTimes(1)
+    // the F place of a Russian layout; Ctrl+F there is the browser's
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'а', code: 'KeyF' }))
+    expect(full).toHaveBeenCalledTimes(2)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'а', code: 'KeyF', ctrlKey: true }))
+    expect(full).toHaveBeenCalledTimes(2)
     expect(shownIndex()).toBe('0')
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
     flushSync()
@@ -267,6 +272,68 @@ describe('presenter view controls', () => {
       void unmount(app!)
       app = null
     }
+  })
+
+  it('Return to zoom comes back to the zoom’s slide in both windows, also from the last slide', async () => {
+    const zoomTo = (page: number, zoom: ImageElement['zoom']) =>
+      editor.mapDocument(
+        (d) => {
+          d.pages[0]!.elements = [
+            { ...createImage({ id: 'link' }), link: { page: d.pages[page]!.id }, zoom },
+          ]
+        },
+        { noHistory: true },
+      )
+    const next = () => console_().querySelector('[data-next-slide]')!.textContent
+    zoomTo(3, { kind: 'slide', return: true })
+    await start()
+    press(myLink())
+    expect(shownIndex()).toBe('3')
+    // the last slide, but the show goes back: the preview and the button know
+    expect(next()).not.toContain('End of slides')
+    expect(byLabel('Next page').disabled).toBe(false)
+    press(byLabel('Next page'))
+    expect(shownIndex()).toBe('0')
+    // once: the show then goes on as usual
+    press(byLabel('Next page'))
+    expect(shownIndex()).toBe('1')
+    void unmount(app!)
+    app = null
+    // without it the show goes on from the zoom's slide
+    zoomTo(1, { kind: 'slide' })
+    await start()
+    press(myLink())
+    press(byLabel('Next page'))
+    expect(shownIndex()).toBe('2')
+  })
+
+  it('a section zoom comes back after the section’s last shown slide', async () => {
+    editor.mapDocument(
+      (d) => {
+        d.sections = [
+          { id: 'a', name: 'A', start: d.pages[0]!.id },
+          { id: 'b', name: 'B', start: d.pages[1]!.id },
+        ]
+        // the section's last slide is hidden: it ends at the one before
+        d.pages[3]!.hidden = true
+        d.pages[0]!.elements = [
+          {
+            ...createImage({ id: 'link' }),
+            link: { page: d.pages[1]!.id },
+            zoom: { kind: 'section', section: 'b', return: true },
+          },
+        ]
+      },
+      { noHistory: true },
+    )
+    await start()
+    press(myLink())
+    const seen = [shownIndex()]
+    for (let i = 0; i < 2; i++) {
+      press(byLabel('Next page'))
+      seen.push(shownIndex())
+    }
+    expect(seen).toEqual(['1', '2', '0'])
   })
 
   it('Last Slide Viewed and End Show links work in the presenter window', async () => {

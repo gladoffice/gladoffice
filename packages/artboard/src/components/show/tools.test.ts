@@ -53,19 +53,19 @@ describe('slide show keys pick the pen, the laser and a blank screen', () => {
 describe('show navigation', () => {
   it('the show and presenter view move with the same keys', () => {
     for (const k of ['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'])
-      expect(showMove(k)).toBe('next')
+      expect(showMove(key(k))).toBe('next')
     for (const k of ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'])
-      expect(showMove(k)).toBe('previous')
-    expect([showMove('Home'), showMove('End'), showMove('Escape')]).toEqual([
+      expect(showMove(key(k))).toBe('previous')
+    expect([showMove(key('Home')), showMove(key('End')), showMove(key('Escape'))]).toEqual([
       'first',
       'last',
       'end',
     ])
-    expect(showMove('x')).toBeNull()
+    expect(showMove(key('x'))).toBeNull()
   })
 
   it('N, P, S, + and H are show keys only without a modifier', () => {
-    expect(['n', 'N', 'p', 'P', 's', '+', 'h'].map((k) => showMove(k))).toEqual([
+    expect(['n', 'N', 'p', 'P', 's', '+', 'h'].map((k) => showMove(key(k)))).toEqual([
       'next',
       'next',
       'previous',
@@ -74,8 +74,21 @@ describe('show navigation', () => {
       'pause',
       'hidden',
     ])
-    for (const k of ['n', 'p', 's', '+', 'h']) expect(showMove(k, false)).toBeNull()
+    for (const k of ['n', 'p', 's', '+', 'h'])
+      for (const mod of ['ctrlKey', 'metaKey', 'altKey'])
+        expect(showMove(key(k, { [mod]: true }))).toBeNull()
     // the arrows move with a modifier too, as before
-    expect(showMove('ArrowRight', false)).toBe('next')
+    expect(showMove(key('ArrowRight', { ctrlKey: true }))).toBe('next')
+  })
+
+  it('the show’s letters follow the keyboard layout', () => {
+    // a Russian layout has no Latin letters: the letter of the key's place
+    expect(showMove(key('т', { code: 'KeyN' }))).toBe('next')
+    expect(showMove(key('з', { code: 'KeyP' }))).toBe('previous')
+    expect(showMove(key('ы', { code: 'KeyS' }))).toBe('pause')
+    expect(showMove(key('р', { code: 'KeyH' }))).toBe('hidden')
+    // Dvorak types its own letters, whatever their place
+    expect(showMove(key('n', { code: 'KeyL' }))).toBe('next')
+    expect(showMove(key('b', { code: 'KeyN' }))).toBeNull()
   })
 })

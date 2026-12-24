@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import { t } from '../../i18n'
   import type { MotionLevel } from '../../animation/reduce'
   import { pageHeight } from '../../utils/pages'
@@ -81,7 +82,7 @@
     const keys = (e: KeyboardEvent) => {
       // a key typed into a number input on the slide is the input's
       if (fieldKey(e)) return
-      if (e.key === 'f' || e.key === 'F') {
+      if (letterKey(e) === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         void audienceFullScreen(window)
         e.preventDefault()
         e.stopPropagation()

@@ -371,6 +371,43 @@ describe('presenter view plays the show', () => {
     void unmount(app)
   })
 
+  it("a presenter's copy that drifts is brought back to the audience's, which is never moved", async () => {
+    const { of, says } = clipDeck()
+    const win = presenterWindow()
+    const app = await start(win)
+    void theirClip().play()
+    await later()
+    const now = vi.spyOn(Date, 'now')
+    const time = async (clip: HTMLMediaElement, at: number) => {
+      now.mockReturnValue(at)
+      says(clip, 'timeupdate')
+      await later()
+    }
+    const at = () => [theirClip().currentTime, myClip(win).currentTime]
+    of(theirClip()).at = 10
+    // a small drift stays, and the presenter's own time moves nothing
+    of(myClip(win)).at = 9.8
+    await time(theirClip(), 1e12)
+    expect(at()).toEqual([10, 9.8])
+    of(myClip(win)).at = 9.5
+    await time(myClip(win), 1e12 + 6000)
+    expect(at()).toEqual([10, 9.5])
+    await time(theirClip(), 1e12 + 6000)
+    expect(at()).toEqual([10, 10])
+    // a copy that seeks slowly is not sent again at once
+    of(myClip(win)).at = 9.5
+    await time(theirClip(), 1e12 + 7000)
+    expect(at()).toEqual([10, 9.5])
+    await time(theirClip(), 1e12 + 12000)
+    expect(at()).toEqual([10, 10])
+    // a copy paused by its hidden window stays so
+    Object.assign(of(myClip(win)), { at: 3, paused: true })
+    await time(theirClip(), 1e12 + 18000)
+    expect([at(), myClip(win).paused]).toEqual([[10, 3], true])
+    now.mockRestore()
+    void unmount(app)
+  })
+
   it('a playback speed chosen in one window is taken in the other', async () => {
     const { says } = clipDeck()
     const win = presenterWindow()

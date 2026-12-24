@@ -4,6 +4,8 @@
 
 /** copies closer than this (s) are left alone: a seek is heard, a small drift is not */
 const DRIFT = 0.3
+/** the time between two looks at the drift (ms): a copy that seeks slowly is not sent on and on */
+const LOOK = 5000
 
 async function play(copy: HTMLMediaElement) {
   try {
@@ -25,15 +27,17 @@ export class ShowClips {
   /** copies the browser paused in a window out of sight */
   readonly #unseen = new WeakSet<HTMLMediaElement>()
 
-  /** a copy comes on, as the others stand; returns its leaving */
-  join(id: string, copy: HTMLMediaElement): () => void {
+  /** a copy comes on, as the others stand; returns its leaving. The one that is not `silent` is heard */
+  join(id: string, copy: HTMLMediaElement, silent = false): () => void {
     const copies = this.#copies.get(id) ?? new Set()
     this.#copies.set(id, copies)
     const changed = (e: Event) => {
       if (e.type === 'seeked') {
         const sent = this.#sent.get(copy)
         this.#sent.delete(copy)
-        if (sent !== undefined && Math.abs(sent - copy.currentTime) < DRIFT) return
+        // a playing copy may have run on a little before this event came
+        const ran = sent === undefined ? NaN : copy.currentTime - sent
+        if (ran > -DRIFT && ran < (copy.paused ? DRIFT : 1)) return
       }
       // at its end it pauses: the other, a little behind, plays to its own
       if (e.type === 'pause' && copy.ended) return
@@ -49,11 +53,21 @@ export class ShowClips {
         else if (e.type === 'seeked' || other.paused !== copy.paused) this.#match(other, copy)
       }
     }
+    // the two players' clocks drift apart: the silent copy follows, the heard one is never sent
+    let looked = 0
+    const follow = () => {
+      if (copy.paused || copy.ended || copy.seeking || Date.now() - looked < LOOK) return
+      looked = Date.now()
+      for (const other of copies)
+        if (other !== copy && !other.paused && !other.seeking) this.#match(other, copy)
+    }
+    if (!silent) copy.addEventListener('timeupdate', follow)
     for (const other of copies) this.#match(copy, other)
     copies.add(copy)
     for (const type of EVENTS) copy.addEventListener(type, changed)
     return () => {
       copies.delete(copy)
+      copy.removeEventListener('timeupdate', follow)
       for (const type of EVENTS) copy.removeEventListener(type, changed)
     }
   }

@@ -15,7 +15,6 @@
     stepShown,
   } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
-  import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer } from '../../animation/player'
   import { livePieces } from '../../animation/pieces'
@@ -40,7 +39,14 @@
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { ShowWheel } from '../show/wheel'
   import { keepAwake } from '../show/wake-lock'
-  import { followLink, showSession, showSounds, showTimeline } from '../show/stage'
+  import {
+    followLink,
+    showSession,
+    showSounds,
+    showTimeline,
+    zoomReturn,
+    type ZoomReturn,
+  } from '../show/stage'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
@@ -193,7 +199,7 @@
   })
 
   /** the zooms being followed: where to come back to, after which slide */
-  const returns: { to: number; after: number }[] = []
+  const returns: ZoomReturn[] = []
   /** this turn zooms into its slide */
   let zooming = $state(false)
   /** the slide a Morph comes from, while it plays */
@@ -229,11 +235,8 @@
   }
   /** follow a zoom: into its slide (or its section's first), coming back when it returns */
   const zoomInto = (i: number, zoom: Element) => {
-    const range = sectionRanges(doc).find(
-      (r) => r.section.id === zoom.getAttribute('data-zoom-section'),
-    )
-    const after = zoom.getAttribute('data-zoom') === 'section' ? (range?.pages.at(-1) ?? i) : i
-    if (zoom.hasAttribute('data-zoom-return')) returns.push({ to: index, after })
+    const back = zoomReturn(doc, index, i, zoom)
+    if (back) returns.push(back)
     go(i, 'forward')
     zooming = true
   }
@@ -384,7 +387,7 @@
         startPresenter()
         return
       }
-      const move = showMove(e.key, !(e.ctrlKey || e.metaKey || e.altKey))
+      const move = showMove(e)
       if (!move) return
       if (e.key === 'Escape') {
         const esc = showEscapeDown(escLock.held, e.repeat)

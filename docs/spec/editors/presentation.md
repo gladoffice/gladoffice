@@ -166,12 +166,15 @@ video sizes`.
       previous slide, or a web address in a new tab, opened from the window that was clicked,
       as only that one may open it. A link to a deleted slide does nothing, nor does any link
       while the pen or the laser is up. In its window the page's click still goes full screen
-      first. A click beside a link turns no page here. Not yet: Return to zoom, which goes on
-      to the next slide.
+      first. A click beside a link turns no page here. A zoom with Return to zoom comes back
+      to its slide after its target (a section's last shown slide), as in Present; the presenter's
+      next-slide preview shows that slide.
     - **Clips** (2026-12-24): a clip's copies in the two windows are one clip (`ShowClips`,
       `components/show/show-clips.ts`, held by the session): play, pause, a jump and the speed in
       either window's player reach the other; a copy that ends leaves the other its own end, and
-      one that starts late never moves the other back. A copy the browser pauses because its
+      one that starts late never moves the other back. While both play, the presenter's silent
+      copy is brought back when it has drifted 0.3 s from the audience's (looked at every 5 s);
+      the audience's is never moved for that. A copy the browser pauses because its
       window is minimised or covered (Chromium, a silent clip) stops alone, and catches up with
       the other when it plays again. The
       timeline's Play, Pause and Stop command the audience's copy, which the presenter's
@@ -233,12 +236,15 @@ the pop-up blocked the show runs and Open presenter view opens it`, `End show le
 presenter view on the slide shown` (and full screen), `F in the audience window asks for
 full screen there; other keys move the show`, `a click on the slides asks for full screen`,
       `a link in the presenter window goes to its slide in both windows`, `a link on the audience
-page goes to its slide once it is full screen`, `a web link opens from the window clicked`;
+page goes to its slide once it is full screen`, `a web link opens from the window clicked`,
+      `Return to zoom comes back to the zoom’s slide in both windows, also from the last slide`,
+      `a section zoom comes back after the section’s last shown slide`;
       (`PresenterView.test.ts`) `play, pause and a jump in the presenter window reach the
 audience's clip`, `the audience's player moves the presenter's copy, which never stops it at
 its end`, `a presenter window opened late takes the clip as it is`, `a presenter window out of
 sight leaves the clip playing and catches up in sight`, `a presenter's copy that starts late never
-moves the audience's back`, `a playback speed chosen in one window is taken in the other`, `a clip refused sound
+moves the audience's back`, `a presenter's copy that drifts is brought back to the audience's, which
+is never moved`, `a playback speed chosen in one window is taken in the other`, `a clip refused sound
 starts without it until a click on the page`; E2E (`e2e/web/presenter-view.spec.ts`), `links in
 the presenter window move the show and open the web`, `a clip played in the presenter window plays
 on the audience's page`;

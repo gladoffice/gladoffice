@@ -1038,3 +1038,27 @@ describe('the motion policy of an exported deck (docs/spec/motion.md, 9.27)', ()
     })
   })
 })
+
+it('F puts the exported slide show full screen by the letter of the layout, never with Ctrl', () => {
+  const html = deckHtml({
+    ...HEAD,
+    width: 800,
+    slides: [{ markup: '<p>One</p>', height: 600 }],
+    timelines: [{ auto: [], clicks: [] }],
+  })
+  const full = vi.fn()
+  const { window } = run(html, undefined, (window) => {
+    window.HTMLHtmlElement.prototype.requestFullscreen = full
+    window.matchMedia = (() => ({ matches: false })) as never
+  })
+  const press = (init: KeyboardEventInit) =>
+    window.dispatchEvent(new window.KeyboardEvent('keydown', init))
+  press({ key: 'f', code: 'KeyF' })
+  press({ key: 'а', code: 'KeyF' })
+  expect(full).toHaveBeenCalledTimes(2)
+  press({ key: 'а', code: 'KeyF', ctrlKey: true })
+  // Dvorak's U is on the F place
+  press({ key: 'u', code: 'KeyF' })
+  expect(full).toHaveBeenCalledTimes(2)
+  window.close()
+})
