@@ -146,7 +146,7 @@ export const edgeHandles = (q: Quad): Point[] =>
 /**
  * Moves the selected pixels of `p` (all of them without a mask) from `box` onto `quad`,
  * in place (`copy`: a copy of them, the pixels staying where they were); returns the moved
- * mask (the selection follows its pixels).
+ * mask (the selection follows its pixels), null without one.
  */
 export function transformPixels(
   p: Pixels,
@@ -156,14 +156,14 @@ export function transformPixels(
   copy = false,
   /** sampled nearest-neighbour (Pixel art's Snap to pixels): no new colours */
   nearest = false,
-): Uint8Array {
+): Uint8Array | null {
   const { lifted, liftedMask } = liftPixels(p, mask, box, copy)
-  return placePixels(p, lifted, quad, liftedMask, undefined, nearest)!
+  return placePixels(p, lifted, quad, liftedMask, undefined, nearest)
 }
 
 /**
  * Lifts the selected pixels of `p` (all of `box` without a mask) out of it into a picture
- * the size of `box` (`copy`: they stay in `p` too), with the mask's part in `liftedMask`.
+ * the size of `box` (`copy`: they stay in `p` too), with a mask's part in `liftedMask`.
  */
 export function liftPixels(p: Pixels, mask: Uint8Array | null, box: Box, copy = false) {
   const { width, data } = p
@@ -171,11 +171,19 @@ export function liftPixels(p: Pixels, mask: Uint8Array | null, box: Box, copy = 
   const bw = bx1 - bx0
   const bh = by1 - by0
   const lifted: Pixels = { width: bw, height: bh, data: new Uint8ClampedArray(bw * bh * 4) }
+  if (!mask) {
+    for (let y = 0; y < bh; y++) {
+      const row = data.subarray(((y + by0) * width + bx0) * 4, ((y + by0) * width + bx1) * 4)
+      lifted.data.set(row, y * bw * 4)
+      if (!copy) for (let i = 3; i < row.length; i += 4) row[i] = 0
+    }
+    return { lifted }
+  }
   const liftedMask: Pixels = { width: bw, height: bh, data: new Uint8ClampedArray(bw * bh * 4) }
   for (let y = 0; y < bh; y++)
     for (let x = 0; x < bw; x++) {
       const q = (y + by0) * width + x + bx0
-      const m = mask ? mask[q]! : 255
+      const m = mask[q]!
       const i = (y * bw + x) * 4
       for (let c = 0; c < 3; c++) lifted.data[i + c] = data[q * 4 + c]!
       lifted.data[i + 3] = (data[q * 4 + 3]! * m) / 255
@@ -202,6 +210,12 @@ export function placePixels(
   const { width, height, data } = p
   const { width: bw, height: bh } = lifted
   const back = inverse(homography([0, 0, bw, bh], quad))
+  // moved by whole pixels: copied, which gives what sampling does at a fraction of its time
+  const [mx, my] = quad[0]
+  const whole =
+    Number.isInteger(mx) &&
+    Number.isInteger(my) &&
+    boxQuad([mx, my, mx + bw, my + bh]).every(([x, y], i) => x === quad[i]![0] && y === quad[i]![1])
   const xs = quad.map((c) => c[0])
   const ys = quad.map((c) => c[1])
   const dx0 = Math.max(0, clip[0], Math.floor(Math.min(...xs)))
@@ -211,21 +225,28 @@ export function placePixels(
   const moved = liftedMask ? new Uint8Array(width * height) : null
   for (let y = dy0; y < dy1; y++)
     for (let x = dx0; x < dx1; x++) {
-      const [sx, sy] = apply(back, x + 0.5, y + 0.5)
-      if (sx < 0 || sy < 0 || sx > bw || sy > bh) continue
       const q = y * width + x
-      // sample() reuses its result array: read the mask first
-      // clamped to the box, so the moved pixels keep crisp outer edges
-      const cx = Math.min(bw - 1, Math.max(0, nearest ? Math.floor(sx) : sx - 0.5))
-      const cy = Math.min(bh - 1, Math.max(0, nearest ? Math.floor(sy) : sy - 0.5))
-      if (moved) moved[q] = sample(liftedMask!, cx, cy)[3]!
-      const s = sample(lifted, cx, cy)
-      const sa = s[3]! / 255
+      let s: ArrayLike<number> = lifted.data
+      let k = ((y - my) * bw + x - mx) * 4
+      if (whole) {
+        if (moved) moved[q] = liftedMask!.data[k + 3]!
+      } else {
+        const [sx, sy] = apply(back, x + 0.5, y + 0.5)
+        if (sx < 0 || sy < 0 || sx > bw || sy > bh) continue
+        // sample() reuses its result array: read the mask first
+        // clamped to the box, so the moved pixels keep crisp outer edges
+        const cx = Math.min(bw - 1, Math.max(0, nearest ? Math.floor(sx) : sx - 0.5))
+        const cy = Math.min(bh - 1, Math.max(0, nearest ? Math.floor(sy) : sy - 0.5))
+        if (moved) moved[q] = sample(liftedMask!, cx, cy)[3]!
+        s = sample(lifted, cx, cy)
+        k = 0
+      }
+      const sa = s[k + 3]! / 255
       if (sa <= 0) continue
       const i = q * 4
       const da = data[i + 3]! / 255
       const oa = sa + da * (1 - sa)
-      for (let c = 0; c < 3; c++) data[i + c] = (s[c]! * sa + data[i + c]! * da * (1 - sa)) / oa
+      for (let c = 0; c < 3; c++) data[i + c] = (s[k + c]! * sa + data[i + c]! * da * (1 - sa)) / oa
       data[i + 3] = oa * 255
     }
   return moved
