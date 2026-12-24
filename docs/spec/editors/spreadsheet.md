@@ -2200,7 +2200,11 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     (`packages/xlsx-gateway/tests/sheet-copy.test.ts`). Validation rules in Excel's
     extended (x14) form are shown and edited like the plain ones, and a rule that names another
     sheet is written in that form
-    (`an extended validation rule is read, edited and read again`). A data bar with extended
+    (`an extended validation rule is read, edited and read again`). A list whose source is a
+    table's column, or a name for one, shows the column's cells and is written back in the
+    file's words, so it goes on growing with the table; a list changed to other cells, or whose
+    name is gone, is written as its cells
+    (`a list that names a table column is written back by its name`). A data bar with extended
     settings is not moved to other cells, where they would not follow
     (`packages/xlsx-gateway/tests/linked-rules.test.ts`).
     Order of a sheet's elements: Excel repairs a sheet part whose elements stand in another

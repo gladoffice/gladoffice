@@ -8,8 +8,12 @@ import {
 } from '@gladoffice/sheets-core/data-validation'
 import type { WorkbookDvState, WorkbookRangeResult } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
-import { rulesNow } from '../moved-file-state'
+import { formulaNow, rulesNow } from '../moved-file-state'
 import { type UniverRuntime, type LazyWorkbookState, journalSuppression } from '../univer-state'
+import { collectDefinedNamesState } from './names-notes'
+
+/** A list the file gives as a table's column or a name for one, and the cells that reads. */
+type TableList = { readonly source: string; readonly cells: string }
 
 /// Snapshots the full data-validation rule set of every dirty sheet (same
 /// recipe as CF: Univer's rule JSON is the wire format, mapped strictly by
@@ -21,19 +25,31 @@ export function collectDvStates(
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   if (!workbook) return []
   const states: WorkbookDvState[] = []
+  const names = collectDefinedNamesState(runtime, state)
+  // the cells would stop growing with the table: they are written only for a list that was
+  // changed or whose name is gone
+  const isAsInFile = ({ source, cells }: TableList, formula: unknown) =>
+    formula === `=${formulaNow(state, cells)}` &&
+    (names === null ||
+      source.includes('[') ||
+      names.names.some(({ name }) => name.toLowerCase() === source.toLowerCase()))
   for (const sheetId of state.editJournal.dvDirty) {
     if (isSheetRemoved(state.editJournal, sheetId)) continue
     const worksheet = workbook.getSheetBySheetId(sheetId)
     if (!worksheet) continue
     const rules = (
       worksheet as unknown as {
-        getDataValidations(): { rule: Record<string, unknown> & { ranges?: IRange[] } }[]
+        getDataValidations(): {
+          rule: Record<string, unknown> & { ranges?: IRange[]; tableList?: TableList }
+        }[]
       }
     ).getDataValidations()
     states.push({
       sheetId,
       rules: rules.map(({ rule }) => {
-        const { ranges, ...rest } = rule
+        const { ranges, tableList, ...rest } = rule
+        if (tableList && isAsInFile(tableList, rest.formula1))
+          rest.formula1 = `=${tableList.source}`
         return {
           ranges: (ranges ?? []).map((range) => ({
             startRow: range.startRow,
@@ -67,6 +83,8 @@ export function applyDataValidations(
     for (const [index, rule] of rulesNow(state, sheetId, 'validation', rules).entries()) {
       const mapped = toUniverDvRule(rule, `file-dv-${sheetId}-${index}`, state.file)
       if (!mapped) continue
+      const list = mapped.tableList as TableList | undefined
+      if (list) mapped.formula1 = `=${formulaNow(state, list.cells)}`
       try {
         runtime.univerAPI.syncExecuteCommand('data-validation.mutation.addRule', {
           unitId,
@@ -89,7 +107,12 @@ export function toUniverDvRule(
   uid: string,
   file?: DvListSourceContext,
 ): Record<string, unknown> | null {
-  const model = fileDvRuleModel(rule, (source) => resolveDvListSource(source, file))
+  let tableList: TableList | undefined
+  const model = fileDvRuleModel(rule, (source) => {
+    const cells = resolveDvListSource(source, file)
+    if (cells !== source) tableList = { source, cells }
+    return cells
+  })
   if (!model) return null
   // the save writes Univer's checkbox as this list (xlsx-dv.ts), which Excel keeps as a
   // dropdown; the file has no other mark, so the editor shows every such list as a checkbox
@@ -100,6 +123,7 @@ export function toUniverDvRule(
   return {
     uid,
     ...model,
+    ...(tableList && { tableList }),
     // Text mode keeps the cell's own look; the app overlays only the dropdown arrow.
     ...(model.type === 'list' ? { renderMode: DataValidationRenderMode.TEXT } : {}),
   }
