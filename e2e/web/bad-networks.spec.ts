@@ -310,9 +310,11 @@ test.describe('the connection lost after a document has opened', () => {
       await controlledShell(page)
       const files = listed('save', kind)
       const code = (url: URL) => files.includes(below(`${main}/`, url) ?? '')
-      net.hold = [code]
       await page.goto(`/#/new/${type}`)
+      // some of these files an opening runs too, as a workbook's CSV reader: held before it, a
+      // new document never opened
       await editor(page, kind)
+      net.hold = [code]
       const kept = async () => (await savedSession(page)).tabs.map((tab) => tab.kind)
       // a new document whose copy needs none of these files has it at once
       const askedOrKept = async () => net.sendingNow(code, 0) || (await kept()).includes(kind)
