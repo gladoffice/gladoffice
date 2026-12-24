@@ -247,6 +247,18 @@ describe('the source text of blocks', () => {
     )
   })
 
+  it('the note marks of a Word document are written, in code too', async () => {
+    const text = (text: string) => ({ type: 'text', text })
+    const mark = (label: string) => ({ type: 'noteRef', attrs: { label } })
+    const content = [
+      { type: 'paragraph', content: [text('a'), mark('1')] },
+      { type: 'codeBlock', content: [mark('2'), text('b\n'), mark('i'), text('c')] },
+    ]
+    expect(await serializeMarkdown({ type: 'doc', content })).toBe(
+      'a[^1]\n\n```\n[^2]b\n[^i]c\n```',
+    )
+  })
+
   it('tabs stay in the items and code that did not change', async () => {
     const file = '- __a__\n\t- b\n-\t__e__\n\n\tf\n\n1. __g__\n\t- h\n'
     expect(await edited(file, (blocks) => change(blocks, 'f', 'X'))).toBe(

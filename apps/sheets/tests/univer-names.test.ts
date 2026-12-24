@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // docs/spec/accessibility.md, Names, roles and states: Univer's unnamed controls
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installUniverNames, nameUniverControls } from '../src/chrome/univer-names'
 
 const names = {
@@ -63,15 +63,15 @@ describe("Univer's unnamed controls", () => {
     const teardown = installUniverNames(() => names)
     const trigger = document.querySelector('[data-slot="dropdown-menu-trigger"]')!
     trigger.setAttribute('aria-expanded', 'true')
-    await new Promise((resolve) => setTimeout(resolve, 50))
-    expect(trigger.querySelector('button')!.getAttribute('aria-expanded')).toBe('true')
+    await vi.waitFor(() =>
+      expect(trigger.querySelector('button')!.getAttribute('aria-expanded')).toBe('true'),
+    )
     expect(trigger.hasAttribute('aria-expanded')).toBe(false)
     const add = document.createElement('button')
     add.className = 'univer-mr-2'
     add.dataset['uComp'] = 'sheet-bar-append-button'
     document.getElementById('univer-container')!.append(add)
-    await new Promise((resolve) => setTimeout(resolve, 50))
-    expect(add.getAttribute('aria-label')).toBe('Add sheet')
+    await vi.waitFor(() => expect(add.getAttribute('aria-label')).toBe('Add sheet'))
     teardown()
   })
 })

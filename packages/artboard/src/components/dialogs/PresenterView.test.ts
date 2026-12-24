@@ -154,7 +154,8 @@ describe('presenter view plays the show', () => {
       const app = await start(win)
       // the audience page's own keys drive the show too
       key(window, 'ArrowRight')
-      await new Promise((r) => setTimeout(r, 20))
+      // the build starts, and its sound with it
+      await vi.waitFor(() => expect(played).toHaveLength(1))
       key(win ?? window, 'ArrowRight')
       expect(played).toEqual([
         { sound: 'pop', where: 'audience' },
@@ -213,13 +214,16 @@ describe('presenter view plays the show', () => {
     expect(mine.muted).toBe(true)
     expect(theirs.muted).toBe(false)
     key(win, 'ArrowRight')
-    await new Promise((r) => setTimeout(r, 20))
+    await vi.waitFor(() => expect(plays).toHaveLength(2))
     expect(plays.sort((a, b) => a.where.localeCompare(b.where))).toEqual([
       { where: 'audience', muted: false },
       { where: 'presenter', muted: true },
     ])
     void unmount(app)
   })
+
+  /** the media events told and not yet heard */
+  let telling = 0
 
   /** a deck whose first slide holds one clip, with a player's state (jsdom plays nothing) */
   const clipDeck = (animation?: object) => {
@@ -240,8 +244,13 @@ describe('presenter view plays the show', () => {
       if (!states.has(el)) states.set(el, { paused: true, at: 0, ended: false })
       return states.get(el)!
     }
-    const says = (el: HTMLMediaElement, type: string) =>
-      setTimeout(() => el.dispatchEvent(new Event(type)))
+    const says = (el: HTMLMediaElement, type: string) => {
+      telling++
+      setTimeout(() => {
+        el.dispatchEvent(new Event(type))
+        telling--
+      })
+    }
     const proto = HTMLMediaElement.prototype
     const refused = { sound: false }
     vi.spyOn(proto, 'paused', 'get').mockImplementation(function (this: HTMLMediaElement) {
@@ -270,7 +279,11 @@ describe('presenter view plays the show', () => {
     })
     return { of, says, refused }
   }
-  const later = () => new Promise((r) => setTimeout(r, 30))
+  /** every media event is heard, and what each made the other window's clip say */
+  const later = async () => {
+    do await new Promise((r) => setTimeout(r))
+    while (telling)
+  }
   const theirClip = () => document.querySelector<HTMLVideoElement>('[data-audience-slide] video')!
   const myClip = (win: Window) =>
     win.document.querySelector<HTMLVideoElement>('[data-presenter-slide] video')!

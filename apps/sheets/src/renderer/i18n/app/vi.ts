@@ -401,6 +401,7 @@ export const vi = {
   appSelectTargetCellFirst: 'Trước tiên hãy chọn ô đích.',
   appConsolidateBadRef: 'Tham chiếu không hợp lệ: {ref}.',
   appNoSheetNamed: 'Không có trang tính nào tên là "{name}".',
+  appSheetNameChanged: 'Excel không chấp nhận tên trang tính đó. Tên hiện tại là “{name}”.',
   appConsolidateEmptySources: 'Các vùng nguồn đang trống.',
   appConsolidateOverlap: 'Vùng đầu ra chồng chéo với vùng nguồn — hãy chọn ô đích khác.',
   appConsolidateWriteFailed: 'Không thể ghi kết quả hợp nhất.',
@@ -579,6 +580,14 @@ export const vi = {
   appSavingAs: 'Đang lưu dưới dạng {format}…',
   appThreadsBecameNotes:
     'Các chuỗi nhận xét đã sửa được lưu thành ghi chú, không kèm ngày và dấu “đã giải quyết”: {count}',
+  appFormulaTooLong:
+    'Excel chỉ nhận tối đa 8.192 ký tự trong một công thức. Công thức này chưa được nhập.',
+  appCellTextCut:
+    'Excel chỉ chứa tối đa 32.767 ký tự trong một ô. Văn bản đã bị cắt tại đó và các định dạng bên trong đã bị bỏ.',
+  appHfTooLong:
+    'Các phần trái, giữa và phải chứa được tổng cộng 255 ký tự, kể cả mã trường. Hãy rút ngắn một trong các phần.',
+  appSaveErrAt:
+    'Sổ làm việc chưa được lưu vì tệp Excel không thể chứa nội dung tại {place}. Hãy thay đổi hoặc hoàn tác nội dung đó rồi lưu lại.',
   appSaveFailed: 'Không thể lưu sổ làm việc.',
   appCfRuleUnsaveable:
     'Quy tắc định dạng có điều kiện này không thể lưu vào xlsx — hãy chuyển sang loại quy tắc khác.',

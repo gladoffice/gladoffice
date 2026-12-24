@@ -13,7 +13,8 @@ import {
   createText,
 } from '../../packages/artboard/src/utils/factory'
 import { NEUTRAL_FILTERS, type ImageElement } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { allowClipboard, dropFile, editor, fallbackFileApis } from './helpers'
+import { carryPictures } from './helpers/clipboard'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 const designReady = (page: Page) => editor(page, 'design')
@@ -98,6 +99,9 @@ test('Transparent background exports a PNG without the page colour, and copies i
   context,
   browserName,
 }, testInfo) => {
+  await allowClipboard(context)
+  await carryPictures(page)
+  await page.goto('/')
   const frame = await openDesign(page)
   // with its background: the corner is the page's red
   let dialog = await exportDialog(frame)
@@ -118,9 +122,9 @@ test('Transparent background exports a PNG without the page colour, and copies i
   expect(corner![3]).toBe(0)
   expect(middle).toEqual([0, 0, 255, 255])
 
-  // Copy this page as an image takes the same switch (Chromium alone reads the clipboard)
-  if (browserName !== 'chromium') return
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  // Copy this page as an image takes the same switch (Linux WebKit's
+  // clipboard cannot be read)
+  if (browserName === 'webkit') return
   dialog = await exportDialog(frame)
   await control(dialog, 'export.png').click()
   await turnOn(dialog, 'dialog.export.transparent')

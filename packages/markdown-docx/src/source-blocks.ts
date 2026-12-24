@@ -197,7 +197,7 @@ export function writeBlocks(
   }
 
   function writeCode(node: JSONContent, old?: SourceBlock): string {
-    const text = node.content?.[0]?.text ?? ''
+    const text = (node.content ?? []).map((each) => each.text ?? leaf(each)).join('')
     const language = node.attrs?.language ?? ''
     const runs = (text.match(/`{3,}/g) ?? []).map((run) => run.length + 1)
     let fence = '`'.repeat(Math.max(3, ...runs))

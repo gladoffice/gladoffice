@@ -11,6 +11,7 @@ import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export { parseMarkdown } from './editor'
 export { withSource, type SourceBlock } from './source-blocks'
+export { renderMathInHtml } from './math-html'
 export { mapDocToSaveBlocks } from './docx'
 export type { ImageLoader } from './docx'
 export { DIAGRAM_LANGS, isDiagramLang } from './diagrams-core'
@@ -40,8 +41,9 @@ export function htmlToMarkdown(html: string): Promise<string> {
   return withEditor(html, 'html', (editor) => writtenMarkdown(editor))
 }
 
-export function markdownToHtml(markdown: string, title: string): Promise<string> {
-  return withEditor(markdown, 'markdown', (editor) => {
+/** Markdown, or a document of the shared schema, → an HTML page. */
+export function markdownToHtml(source: string | JSONContent, title: string): Promise<string> {
+  return withEditor(source, typeof source === 'string' ? 'markdown' : 'html', (editor) => {
     const body = editor.getHTML()
     return (
       '<!doctype html>\n<html><head><meta charset="utf-8">' +

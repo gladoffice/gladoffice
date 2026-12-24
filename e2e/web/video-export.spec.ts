@@ -506,9 +506,7 @@ test('an animated deck exports to a looping GIF of the planned length', async ({
 
 test('an animated deck exports to APNG and animated WebP of the planned length', async ({
   page,
-  browserName,
 }, testInfo) => {
-  test.skip(browserName !== 'chromium', 'the readback decodes with WebCodecs ImageDecoder')
   test.setTimeout(240_000)
   const doc = animatedDeck()
   const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 3000 })
@@ -855,9 +853,7 @@ test.describe(() => {
 
   test('an encoding context that cannot load the bundled AAC encoder writes Opus, else no sound', async ({
     page,
-    browserName,
   }, testInfo) => {
-    test.skip(browserName !== 'chromium', 'the file is read back with WebCodecs')
     test.setTimeout(240_000)
     // offline: no browser AAC encoder and the bundled one's .wasm does not load either
     await withoutNativeAac(page)

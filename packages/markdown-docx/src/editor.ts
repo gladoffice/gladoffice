@@ -31,10 +31,11 @@ type MarkWriter = (type: string, mark?: { attrs?: JSONContent['attrs'] }, mode?:
  * Markdown into JSON needs none, so it also runs in a worker.
  */
 async function modules() {
-  const [core, starter, table, list, image, math, markdown, { Lexer, Marked, Tokenizer }] =
+  const [core, starter, code, table, list, image, math, markdown, { Lexer, Marked, Tokenizer }] =
     await Promise.all([
       import('@tiptap/core'),
       import('@tiptap/starter-kit'),
+      import('@tiptap/extension-code-block'),
       import('@tiptap/extension-table'),
       import('@tiptap/extension-list'),
       import('@tiptap/extension-image'),
@@ -58,9 +59,23 @@ async function modules() {
     },
   })
   const extensions = [
-    starter.StarterKit.configure({ underline: false, orderedList: false }),
+    starter.StarterKit.configure({ underline: false, orderedList: false, codeBlock: false }),
     // lists as marked reads them: upstream's readers split a wrapped task and indent code more
     list.OrderedList.extend({ markdownTokenizer: null as never }),
+    code.CodeBlock.extend({ content: '(text | noteRef)*' }),
+    // a Word document's note mark (docs-export-lifecycle.md); Markdown is never read into one
+    core.Node.create({
+      name: 'noteRef',
+      group: 'inline',
+      inline: true,
+      atom: true,
+      addAttributes: () => ({
+        label: { parseHTML: (el) => el.getAttribute('data-note') },
+      }),
+      parseHTML: () => [{ tag: 'sup[data-note]' }],
+      renderHTML: ({ node }) => ['sup', { 'data-note': node.attrs.label }],
+      renderMarkdown: ({ attrs }) => `[^${attrs?.label}]`,
+    }),
     table.TableKit.configure({ table: false }),
     table.Table.extend({
       markdownTokenizer: {

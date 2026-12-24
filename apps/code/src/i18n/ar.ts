@@ -54,6 +54,8 @@ export default {
   reopenWithEncoding: 'إعادة الفتح بالترميز',
   saveWithEncoding: 'الحفظ بالترميز',
   lineEndingPicker: 'نهايات الأسطر',
+  invalidBytes:
+    'بعض البايتات ليست نصًا بالترميز {encoding} وتظهر على شكل �. سيُطلب منك تحديد مكان الحفظ في المرة الأولى، لذا يبقى الملف الأصلي كما هو.',
   notInEncoding:
     'لم يُحفظ الملف: لا يمكن تمثيل بعض الأحرف بالترميز {encoding}. اختر ترميزًا آخر من «الحفظ بالترميز».',
   convertFailed: 'لم يُحفظ بتنسيق {format}: {reason}',

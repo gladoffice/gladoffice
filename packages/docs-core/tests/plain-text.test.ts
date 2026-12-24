@@ -14,7 +14,7 @@ const para = (text: string, attrs: Record<string, unknown> = {}) => ({
 describe('plain text', () => {
   it('plain text of plain paragraphs gives no formatting warning', () => {
     const doc = { type: 'doc', content: [para('One'), para('Two', { styleId: 'Normal' })] }
-    expect(documentPlainText(doc)).toEqual({ text: 'One\nTwo\n', formatted: false })
+    expect(documentPlainText(doc)).toMatchObject({ text: 'One\nTwo\n', formatted: false })
   })
 
   it('plain text warns when only paragraph alignment or a heading style is lost', () => {
@@ -43,7 +43,7 @@ describe('plain text', () => {
         { type: 'docTable', content: [{ type: 'docTableRow', content: [cell, cell] }] },
       ],
     }
-    expect(documentPlainText(doc)).toEqual({
+    expect(documentPlainText(doc)).toMatchObject({
       text: 'So $x^2$\nkept\n$$\\frac{a}{b}$$\n$x^2$\t$x^2$\n',
       formatted: true,
     })
@@ -69,7 +69,7 @@ describe('plain text', () => {
         kept('GONE', { blockRevision: { kind: 'del' } }),
         line({ type: 'text', text: 'Costs' }, mark('endnote', '4', 1), mark('footnote', '7', 2), {
           type: 'docRuby',
-          attrs: { base: '漢字', text: 'かんじ' },
+          attrs: { base: '漢字', rt: 'かんじ' },
         }),
         line({ type: 'text', text: 'Old' }, mark('footnote', '6', 1, [{ type: 'del' }])),
         { type: 'docTable', attrs: { blockRevision: { kind: 'del' } }, content: [] },

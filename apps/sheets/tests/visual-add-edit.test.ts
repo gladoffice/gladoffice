@@ -135,8 +135,7 @@ describe('save-wire string clamping', () => {
         series: [{ name: long(300), categories: ['short', long(3_000)], values: [1, 2] }],
       },
     })
-    const addition = toSaveVisualAdds(journal)[0]
-    expect(() => workbookVisualAddSchema.parse(addition)).not.toThrow()
+    const addition = workbookVisualAddSchema.parse(toSaveVisualAdds(journal)[0])
     expect(addition?.chart?.title).toHaveLength(255)
     expect(addition?.chart?.axisTitles?.category).toHaveLength(255)
     const series = addition?.chart?.series[0]
@@ -150,11 +149,20 @@ describe('save-wire string clamping', () => {
       title: long(400),
       series: [{ index: 0, name: long(300), categories: [long(3_000)], values: [1] }],
     })
-    const edit = toSaveChartEdits(journal)[0]
-    expect(() => workbookChartEditSchema.parse(edit)).not.toThrow()
+    const edit = workbookChartEditSchema.parse(toSaveChartEdits(journal)[0])
     expect(edit?.title).toHaveLength(255)
     expect(edit?.series?.[0]?.name).toHaveLength(255)
     expect(edit?.series?.[0]?.categories?.[0]).toHaveLength(1_024)
+  })
+
+  it('a text box holds 32,767 characters, and a longer text is refused, never cut', () => {
+    const saved = (length: number) => {
+      const journal = createEditJournal()
+      recordVisualAdd(journal, { ...textBox(), text: long(length) })
+      return workbookVisualAddSchema.safeParse(toSaveVisualAdds(journal)[0]).data?.shape?.text
+    }
+    expect(saved(32_767)).toHaveLength(32_767)
+    expect(saved(32_768)).toBeUndefined()
   })
 })
 
