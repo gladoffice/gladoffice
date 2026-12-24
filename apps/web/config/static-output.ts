@@ -115,7 +115,26 @@ export function staticOutput(): Plugin {
         // version too (version-history.md, Code and budgets)
         const versions = findSourceChunk(chunks, '/apps/web/src/versions/store.ts')
         if (!versions) this.error('The lazy Version history is missing.')
-        lateShellAssets = [playback, toast, lock, unknown, legacy, updater, versions]
+        // what every tab waits for beside its editor (tab-agent.ts), a template's conversion and
+        // the words for a file that cannot open: an editor kept for offline use opens without
+        // having been opened online in this release
+        const agent = findSourceChunk(chunks, '/apps/web/src/tab-agent.ts')
+        const template = findSourceChunk(chunks, '/apps/web/src/templates.ts')
+        const openErrors = findSourceChunk(chunks, '/packages/ui/src/open-errors.ts')
+        if (!agent || !template || !openErrors)
+          this.error('The lazy code of an opening tab is missing.')
+        lateShellAssets = [
+          playback,
+          toast,
+          lock,
+          unknown,
+          legacy,
+          updater,
+          versions,
+          agent,
+          template,
+          openErrors,
+        ]
           .flatMap((chunk) => [...chunksFor(bundle, chunk.fileName)])
           .filter((file) => /\.(?:js|css)$/.test(file))
         moduleGraph = {

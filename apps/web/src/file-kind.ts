@@ -468,3 +468,6 @@ export function showcaseRoute(route: string): { key?: string } | undefined {
   if (!match) return undefined
   return match[1] ? { key: match[1] } : {}
 }
+
+/** An Office template, which `fromTemplate` (./templates) turns into a new document. */
+export const isTemplate = (name: string): boolean => /\.(?:pot[xm]|ppsm|xlt[xm])$/i.test(name)

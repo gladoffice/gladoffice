@@ -16,12 +16,12 @@ import {
   editors,
   fileKind,
   supportedExtensions,
+  isTemplate,
 } from '../../file-kind'
 import { contentDigest } from './editor'
 import { createTab, openFileWith, reopenTab, replaceTab } from './tabs'
 import { historyStep } from '../history-queue'
 import { settingsClosed, ui } from '../ui.svelte'
-import { fromTemplate, isTemplate } from '../../templates'
 import { hasRecoveryChanges } from '../../recovery'
 import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
@@ -113,7 +113,7 @@ export async function openFile(
   let template = !chosen && isTemplate(opened.name)
   let file = opened
   try {
-    if (template) file = await fromTemplate(opened)
+    if (template) file = await (await import('../../templates')).fromTemplate(opened)
     // a composition opens as a new video only with Video on (video.md, Feature switch)
     else if (!chosen && FEATURE_VIDEO && /\.(?:html?|zip)$/i.test(opened.name)) {
       const { asComposition, isComposition } = await import('../../hyperframes')

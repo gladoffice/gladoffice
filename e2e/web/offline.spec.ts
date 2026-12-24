@@ -439,6 +439,20 @@ const pictures = resolve(repoRoot, 'packages/image-editor/tests/fixtures')
 const pageOf = (page: Page, kind: string) =>
   page.locator(`.editor-panel:not([hidden]) .editor-page[data-editor-kind="${kind}"]`)
 
+// its conversion to a workbook is in the shell's own late code (config/static-output.ts)
+test('an Excel template opens as a workbook for the first time offline', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'sheets'))) return
+  const blank = readFileSync(resolve(repoRoot, 'fixtures/blank/blank.xlsx'))
+  await dropFile(page, 'Budget.xltx', blank, '')
+  const sheet = await editor(page, 'sheets')
+  await expect(sheet.locator('#univer-container canvas').first()).toBeVisible()
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
 test("image: a new picture's start card shows for the first time offline", async ({
   page,
   context,

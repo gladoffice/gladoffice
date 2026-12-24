@@ -292,7 +292,7 @@ describe('the Remotion project export', () => {
   it('audio clips become Html5Audio with trim, volume and fades', () => {
     const v = file(write(sample()), 'src/Video.tsx')
     const seq =
-      /<Sequence from=\{(\d+)\} durationInFrames=\{(\d+)\} layout="none" name="Theme">\s*<Html5Audio ([^\n]*) \/>/.exec(
+      /<Sequence from=\{(\d+)\} durationInFrames=\{(\d+)\} layout="none" name=\{"Theme"\}>\s*<Html5Audio ([^\n]*) \/>/.exec(
         v,
       )!
     expect([seq[1], seq[2]]).toEqual(['45', '150'])
@@ -303,6 +303,15 @@ describe('the Remotion project export', () => {
     expect(attrs).toContain(
       'volume={interpolate(frame, [45, 75, 135, 195], [0, 0.5, 0.5, 0], CLAMP)}',
     )
+  })
+
+  it("a sound's name with quotes, braces and line breaks stays a text", () => {
+    const doc = sample()
+    const name = 'My "best" {song} \\ <b>\n2'
+    doc.audio![0]!.name = name
+    const p = write(doc)
+    expect(typecheck(p.files)).toEqual([])
+    expect(file(p, 'src/Video.tsx')).toContain(`name={${JSON.stringify(name)}}`)
   })
 
   it('a video clip keeps its offset, rate and mute', () => {
@@ -386,6 +395,33 @@ describe('the Remotion project export', () => {
     // nothing is fetched from elsewhere
     for (const [path, bytes] of p.files)
       if (/\.(tsx?|json)$/.test(path)) expect(strFromU8(bytes)).not.toMatch(/https?:\/\//)
+  })
+
+  it('an embed is its placeholder card: the project asks no outside address', () => {
+    const box = { type: 'embed', x: 0, y: 0, width: 320, height: 180, rotation: 0 }
+    const address = 'https://www.youtube.com/embed/abc'
+    const els = [
+      {
+        ...box,
+        id: 'frame',
+        kind: 'iframe',
+        code: `<iframe src="${address}"></iframe>`,
+        src: address,
+        host: 'youtube.com',
+      },
+      {
+        ...box,
+        id: 'snippet',
+        kind: 'snippet',
+        code: '<script src="https://example.com/x.js"></script>',
+        host: 'example.com',
+      },
+    ] as unknown as CanvasElement[]
+    const p = write(video([page(els, { advanceAfter: 2000 })]))
+    const scene = file(p, 'src/scenes/Scene1.tsx')
+    expect(scene).not.toMatch(/<iframe|<script|srcDoc|https:\/\/(www|example)/i)
+    expect(scene.match(/<svg/g)).toHaveLength(2)
+    expect(typecheck(p.files)).toEqual([])
   })
 
   it('the generated TSX parses', () => {

@@ -55,6 +55,7 @@
     "./composed-text": "./src/composed-text.ts",
     "./magic": "./src/magic.ts",
     "./compound-file": "./src/compound-file.ts",
+    "./protected-package": "./src/protected-package.ts",
     "./zip-names": "./src/zip-names.ts",
     "./zip-head": "./src/zip-head.ts",
     "./package-folder": "./src/package-folder.ts",

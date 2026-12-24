@@ -9,7 +9,7 @@
  */
 import { createAgentRpcClient } from '@gladoffice/platform/agent-rpc'
 import { endSheetsEngines, pageSheetsEngines } from '@gladoffice/platform/native-sheets-engines'
-import { isProtectedPackage } from '@gladoffice/platform/compound-file'
+import { isProtectedPackage } from '@gladoffice/platform/protected-package'
 import { quietPlatform } from '@gladoffice/platform/quiet-platform'
 import { openErrorText } from '@gladoffice/ui/open-errors'
 import type {

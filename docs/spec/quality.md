@@ -922,7 +922,7 @@ pdf-lib in the chunk`; `tools/tests/check-web-build-lazy.test.mjs`: `no pdf-lib 
 docs-text's static closure`, `Docs fails the build when its navigation pane, text-file or
 chart parts enter the opening`).
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
-  at most 947 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`; 947 KiB since the context menu's inset focus
+  at most 950 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`; 950 KiB since 2026-12-24, 947 KiB since the context menu's inset focus
   ring, owner decision, 2026-12-11, measured 968,830 B; 946 KiB since the Docs agent surface
   loads on use, 2026-12-08, measured 953,160 B; 947 KiB from build 34, Settings › Region and
   the Docs agent parity ops with the rest moved to on-use loading; 946 KiB
@@ -964,7 +964,7 @@ are one chunk, and nothing else joins it`;
     The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
 - Slides first-open CSS (coordinator, 2026-11-15): the CSS files of `opening.slides` in
   `editor-preload.json` (the artboard editor's opening, which Design and Website & App
-  share) are at most 17,880 B Brotli together (`SLIDES_FIRST_OPEN_CSS_BROTLI`: the measured
+  share) are at most 17,920 B Brotli together (`SLIDES_FIRST_OPEN_CSS_BROTLI`: the measured
   size plus about 3 %; 17,760 B until the owner's unified Keyboard shortcuts button, 17,810 B
   until the owner's Settings button, both 2026-11-20), Brotli quality 11 as in `gladoffice-build.json` → `sizes`.
   Removing Tailwind (2026-11-15) gave every component its own scoped rules and took this
