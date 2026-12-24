@@ -1412,6 +1412,8 @@ What it decides:
 - Until step 3 told the page it runs in the desktop app, it tried to register its service
   worker, which `app://` refuses with a notice, and drew no window buttons on the frameless
   window (Page transport).
+- A start of the app that hangs is killed after a minute and tried once more, with a line in the log
+  (`e2e/desktop/electron.ts`); a start that fails and every test step are not repeated.
 - Playwright's Electron launcher adds `--no-sandbox`: the E2E project checks the page's
   isolation, not Chromium's OS sandbox, which only a packaged run (step 8) shows.
 - Bun does not run Electron's install script in this repository: after `bun install`,
