@@ -7,6 +7,8 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 
 interface JsxOptions {
+  /** changes the parsed markup before it is written */
+  prepare?: (root: DocumentFragment) => void
   /** the files the project carries in `public/` (`media/…`, `fonts/…`) */
   files: ReadonlySet<string>
   /** the animated style of an element (`id`) or one of its paragraphs (`id#n`): JS expressions */
@@ -176,6 +178,7 @@ function attributes(
 export function markupJsx(markup: string, opts: JsxOptions, indent = 0): string {
   const tpl = document.createElement('template')
   tpl.innerHTML = trustedHtml(markup)
+  opts.prepare?.(tpl.content)
   const lines: string[] = []
   const pad = (n: number) => ' '.repeat(n)
   const walk = (node: Node, depth: number, elId: string | undefined) => {

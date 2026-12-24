@@ -18,6 +18,7 @@ import { compositionSounds, mediaWindow, soundFiles, stepStarts } from '../hyper
 import { namesOf, timedOwners, timeWindow } from '../hyperframes/write'
 import type { Lossy } from '../hyperframes/motion'
 import type { LineMeasurer } from '../../keep/fit'
+import { embedCards } from '../embed-cards'
 import { cssExpr, markupJsx } from './jsx'
 import { CLAMP, FPS, frames, sceneStyles, transitionStyle } from './motion'
 
@@ -157,6 +158,7 @@ function sceneFile(
     markup,
     {
       files,
+      prepare: (root) => embedCards(root, els),
       styleOf: (key) => motion.styles.get(key),
       sequenceOf: (id) => {
         if (!(id in times)) return undefined
