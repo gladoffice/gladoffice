@@ -6,7 +6,11 @@ import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { qualifierMatches } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { parseFormulaReferences, cellKey } from '../formula-closure'
-import { quadraticFormulaError, type FormulaCostSheet } from '../formula-cost'
+import {
+  lazyFormulaCostSheets,
+  quadraticFormulaError,
+  type FormulaCostSheet,
+} from '../formula-cost'
 import { type LazyWorkbookState, CLOSURE_MAX_CELLS } from '../univer-state'
 
 export interface StreamedRefSheet {
@@ -199,14 +203,6 @@ export function* formulaOperations(
       }
     }
   }
-}
-
-export function lazyFormulaCostSheets(state: LazyWorkbookState): FormulaCostSheet[] {
-  return state.file.sheets.map((sheet) => ({
-    name: sheet.name,
-    rows: sheet.rowCount,
-    columns: sheet.columnCount,
-  }))
 }
 
 /** Demo sheets carry no extent metadata; derive it from the populated cells. */

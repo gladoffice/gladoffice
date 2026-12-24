@@ -44,6 +44,7 @@ import {
 } from '../../src/renderer/formula-stream-hold'
 import { installHeldFormulas } from '../../src/renderer/held-formulas'
 import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
+import { installUntouchedEdit } from '../../src/renderer/untouched-edit'
 import { handleSave } from '../../src/renderer/save-actions'
 import { disposeUniver } from '../../src/renderer/univer-dispose'
 import { onCalculationModeChange } from '../../src/renderer/calc-options'
@@ -133,6 +134,7 @@ export async function liveWorkbook(
   installFormatRules(runtime)
   installLineMoves(runtime)
   installHeldFormulas(runtime, lazy)
+  installUntouchedEdit(runtime)
   installFormatControllers(runtime)
   const chrome = { openDialog() {}, closeDialog() {}, dialog: null }
   installJournalListener({

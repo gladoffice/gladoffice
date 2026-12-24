@@ -11,6 +11,7 @@ import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-refere
 import { editTableReferences, tableRequest } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { START_MUTATION } from './calc-options'
 import type { EditJournal } from './edit-journal'
+import { engineChanged } from './formula-parser'
 import { nameNow } from './moved-file-state'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
@@ -87,10 +88,8 @@ function forEngine(runtime: UniverRuntime, state: LazyWorkbookState, table: Tabl
 
 /** The engine's own reference to a table's row reads the row of its formula: a table over a whole
  *  sheet, whose columns are named by their number. Univer takes no '_' in its name. */
-const rowsOf = (sheetId: string) => `GladofficeRows${sheetId.replace(/[^A-Za-z0-9]/g, 'Z')}`
-const ROW_REFERENCE = /GladofficeRows\w+\[\[.*?\]\]/g
-/** `Items[[#Headers],[Cost]]:[@Cost]`: a range from one reference to another. */
-const JOINED = /\]\s*:\s*[^\s[]|:\s*[\p{L}_][\p{L}\p{N}_.]*\[/u
+export const TABLE_ROWS = 'GladofficeRows'
+const rowsOf = (sheetId: string) => `${TABLE_ROWS}${sheetId.replace(/[^A-Za-z0-9]/g, 'Z')}`
 const EVERY_COLUMN = new Map(Array.from({ length: 16_384 }, (_, at) => [`c${at}`, at]))
 
 /** The formula with the cells its table references stand for; `used` gets the tables. */
@@ -127,10 +126,6 @@ export function expandTables(formula: string, used?: Set<string>): string {
   })
 }
 
-/** The formula for who asks whether the engine can read it; it cannot join table references. */
-export const withoutTables = (formula: string): string =>
-  JOINED.test(formula) ? formula : expandTables(formula).replace(ROW_REFERENCE, 'A1')
-
 /** Finds the tables anew; the names of those that changed. */
 export function readTables(runtime: UniverRuntime, state: LazyWorkbookState | null): string[] {
   const before = tables
@@ -148,9 +143,11 @@ export function readTables(runtime: UniverRuntime, state: LazyWorkbookState | nu
         })
   }
   const text = (table?: EngineTable) => table && JSON.stringify([table, [...table.columns]])
-  return [...new Map([...before, ...tables])]
+  const changed = [...new Map([...before, ...tables])]
     .filter(([key]) => text(before.get(key)) !== text(tables.get(key)))
     .map(([, { name }]) => name)
+  if (changed.length > 0) engineChanged()
+  return changed
 }
 
 /** Has the engine read a formula anew when a table it names has moved or changed. To be installed

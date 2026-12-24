@@ -32,7 +32,11 @@ import {
 } from '@univerjs/core'
 import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { holdToExcelLimits } from '../excel-limits'
-import { collectCellFormulaTexts, quadraticFormulaError } from '../formula-cost'
+import {
+  collectCellFormulaTexts,
+  lazyFormulaCostSheets,
+  quadraticFormulaError,
+} from '../formula-cost'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { iconSetSaveable, cfRuleUnsaveableReason } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import {
@@ -655,11 +659,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
           params?.subUnitId ?? runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
         const hostName =
           state.file.sheets.find((candidate) => candidate.id === subUnitId)?.name ?? ''
-        const costSheets = state.file.sheets.map((candidate) => ({
-          name: candidate.name,
-          rows: candidate.rowCount,
-          columns: candidate.columnCount,
-        }))
+        const costSheets = lazyFormulaCostSheets(state)
         if (
           formulas.some((formula) => quadraticFormulaError(formula, hostName, costSheets) !== null)
         ) {

@@ -3048,11 +3048,20 @@ saves its drawing and undoes`;
   Excel does and the file has a value for it; every other formula is computed. For a held one the
   grid has the value the file gave it and no formula, so Univer neither reads nor computes it,
   and what reads the cell reads that value. Held are array formulas with their results, external
-  workbooks, functions the engine lacks or that depend on the locale, outside sources
-  (`formulaCellKeepsCache`), a range from one table reference to another (Table references
-  below), and formulas that would take too long (`degradeCostlyFormulas`). An error Excel computed
-  is a value too; `#NAME?` and an empty text are none. A workbook too large to compute here holds
-  every formula.
+  workbooks, functions the engine lacks or that depend on the locale, outside sources, a range
+  from one table reference to another (Table references below), and formulas that would take too
+  long. An error Excel computed is a value too; `#NAME?` and an empty text are none. A workbook too
+  large to compute here holds every formula.
+  - One gate decides (`holdFormulas` in `univer-sync/lazy-window.ts`), for every cell that is read
+    from the file. It asks the engine's own parser (`formula-parser.ts`): the tree Univer would run
+    has a node for each function and name it does not know and each operator it misreads
+    (`engineLacksFormula`), and the cost estimate reads the same tree (`formula-cost.ts`). An answer
+    is kept until a name, a table, a sheet or a function comes, changes or goes.
+  - Every formula is read and run in a guard of its own (`formula-guard.ts`): Univer ends the
+    calculation of the whole workbook at the first one that throws. A formula of the file that
+    throws, or is too deep for the browser's stack, is held to its value until the engine gets
+    through it; one typed here, or without a value, is `#VALUE!` on the screen and has no value in
+    the file.
   - Defined names are computed (`=B2*TaxRate`), by what they stand for: a name is held only if its
     definition is, or if Univer cannot have it: a name several sheets define for themselves, a
     relative one, one that reads the sheet of its cell (`!A1`), one of another workbook. Univer puts the definition in the place of the name as
@@ -3066,13 +3075,16 @@ saves its drawing and undoes`;
   - A range with results of such an array is not sorted, as in Excel; the status bar says so.
   - The mark is on the cell (`custom.held`, `apps/sheets/src/renderer/held-cells.ts`) and goes
     where the whole cell goes: a move, a sort, a copied sheet, an Undo. Any other write of a
-    content ends it. An Undo that brings such a cell back takes what the user wrote there out
+    content ends it. So a held formula that is typed or pasted again is computed, and one that is
+    only confirmed (F2, Enter) is when the engine can by now, as after a name was added; the
+    name alone does not end it. An Undo that brings such a cell back takes what the user wrote there out
     of the journal, so the file's formula stays; a formula an Undo brings back as the file has
     it is no edit either.
   - An edit may change what a held formula reads. Its value stays, on the screen and in the file:
     we have no other, and the saved file asks Excel to calculate everything when it opens it
     (`fullCalcOnLoad`). After the first edit of a workbook with such values the status bar says
-    so once (`appHeldValues`).
+    so once, with the places of the first ten (`appHeldValues`), and again when one more is held
+    because it threw.
   - A save sends where the held cells stand, and they keep their `<v>`; an array keeps its
     `ref` and its results. With a value written among them it does not: Excel finds such an
     array blocked, and would take the written value for one of its results. In a workbook too
@@ -3086,6 +3098,7 @@ saves its drawing and undoes`;
     `keep it in the saved file, where the others lose theirs, and show it when opened again`,
     `are the file's again when what was typed over them is undone`,
     `keep it when an edit changes what they read, and the status bar says so once`,
+    `are asked about anew when they are typed, entered or pasted again, and end under another content`,
     `are saved without a pause, however many they are and however many rows came between`,
     `go with their cells to another sheet, down with a sort and past a new row`,
     `are not those with a name: one typed here has its value when the saved file is opened`,
@@ -3095,7 +3108,12 @@ saves its drawing and undoes`;
     `of a copied sheet are those of its source`,
     `of an array are not sorted apart`;
     (`packages/xlsx-gateway/tests/formula-results.test.ts`)
-    `leaves a held formula its value, and a held array its results and extent`.
+    `leaves a held formula its value, and a held array its results and extent`;
+    (`apps/sheets/tests/formula-gate-live.test.ts`, `a formula that throws`)
+    `stops no other: held to the value of the file, or an error without one`,
+    `is one too deep for the stack`;
+    (`apps/sheets/tests/unsupported-function-cache.test.ts`)
+    `answers anew when a name or a function comes`.
 - **Table references (2026-12-24).** The cell, the formula bar and the file have the text a person
   reads (`=SUM(Items[Cost])`); the engine gets the cells it stands for now
   (`=SUM(Stock!$B$2:$B$4)`, `table-references.ts`, `wrapTreeBuilder` in `formula-lexer-fix.ts`),

@@ -2,10 +2,11 @@
 // Modified by GladOffice.
 import { CellValueType } from '@univerjs/core'
 import { functionDate } from '@univerjs/engine-formula'
-import { usesLocaleDependentFunction, containsUnresolvedNames } from '../formula-closure'
+import { usesLocaleDependentFunction } from '../formula-closure'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
-import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { withoutTables } from '../table-references'
+import { byShape, NODE, nodesOf } from '../formula-parser'
+import { TABLE_ROWS } from '../table-references'
+import type { BaseAstNode } from '@univerjs/engine-formula'
 
 /// #ERROR! is not Excel's: it is IronCalc's parse/evaluation failure, and a
 /// file that carries it was polluted by an earlier save of that failure.
@@ -78,88 +79,52 @@ export function cachedFormulaCellData(
     : { f: formula, v: value }
 }
 
-const keepsCacheMemo = new Map<string, boolean>()
-
-/// What the file's names stand for, by name in lower case, of those the engine has.
-let nameDefinitions: ReadonlyMap<string, string> = new Map()
-
-export function setNameDefinitions(definitions: ReadonlyMap<string, string>): void {
-  nameDefinitions = definitions
-  keepsCacheMemo.clear()
+/** What a reference names, a cell, a column or a row; undefined for what the engine does not read. */
+function kindOf(reference: BaseAstNode | undefined): string | undefined {
+  const token = reference?.getToken() ?? ''
+  const [, column, row] = /^(?:[^[\]]*!)?\$?([A-Z]{0,3})\$?(\d{0,7})$/i.exec(token) ?? []
+  const isInGrid = !(column?.length === 3 && column.toUpperCase() > 'XFD') && Number(row) <= 2 ** 20
+  return isInGrid && (column || row) ? `${column && 'column'}${row && 'row'}` : undefined
 }
 
-/// The engine reads a relative reference in a name from A1, not from the cell that uses the name,
-/// nor one to the sheet that does (`!$A$1`).
-function engineKnowsName(name: string): boolean {
-  const formula = nameDefinitions.get(name.toLowerCase())
+/** Whether the engine takes this part of a formula for something else than Excel does. */
+function isUnknown(node: BaseAstNode): boolean {
+  const [kind, token] = [node.nodeType as number, node.getToken()]
+  // what Univer calls a function, or a name, that it does not have
+  if (kind === NODE.function) return token === 'Error'
+  if (kind === NODE.union) {
+    const [from, to] = node.getChildren()
+    return !kindOf(from) || kindOf(from) !== kindOf(to) || to!.getToken().includes('!')
+  }
+  if (kind === NODE.reference)
+    return (
+      node.getParent()?.nodeType !== (NODE.union as number) &&
+      !token.startsWith(TABLE_ROWS) &&
+      kindOf(node) !== 'columnrow'
+    )
+  // Univer's `@` takes no cell, and no range to depend on
   return (
-    formula !== undefined &&
-    offsetFormula(formula, 1, 1) === formula &&
-    !/(?<![\p{L}\d_'])!/u.test(formula) &&
-    !engineLacksFormula(formula)
+    kind === NODE.error ||
+    (kind === NODE.suffix && token === '#') ||
+    (kind === NODE.prefix && token === '@')
   )
 }
 
-/// Window onto the running formula engine's function registry. Installed
-/// once the Univer instance exists; without one every function counts as
-/// supported, so the decision below degrades to its pre-probe behaviour.
-export interface SupportedFunctionProbe {
-  /// False until the engine has registered its builtins — the registry says
-  /// nothing about support before that, so no verdict is memoised.
-  readonly ready: () => boolean
-  /// Whether the engine implements a function, by canonical name
-  /// (uppercase, storage markers stripped).
-  readonly supports: (name: string) => boolean
-}
-
-let supportedFunctionProbe: SupportedFunctionProbe | null = null
-
-export function setSupportedFunctionProbe(probe: SupportedFunctionProbe | null): void {
-  supportedFunctionProbe = probe
-  // Verdicts memoised under the previous registry are stale.
-  keepsCacheMemo.clear()
-}
-
-export const engineHasFunction = (name: string): boolean =>
-  supportedFunctionProbe?.supports(name.toUpperCase()) ?? false
-
-/// True when the formula calls a function the engine lacks. Recalculating
-/// such a formula yields #NAME? — or, when the author wrapped the call in
-/// IFERROR/ISERROR/IFNA/IFS/CHOOSE, the fallback literal (0, "") in place of
-/// the true value. The file's cached <v> is Excel's own result: keep it.
-function callsUnsupportedFunction(formula: string, probe: SupportedFunctionProbe): boolean {
-  return extractFunctionNames(formula).some((name) => !probe.supports(name))
-}
-
 /// Whether the engine's result of a formula would not be Excel's, whatever the inputs.
-export function engineLacksFormula(formula: string): boolean {
-  const known = keepsCacheMemo.get(formula)
-  if (known !== undefined) return known
-  if (keepsCacheMemo.size > 20_000) keepsCacheMemo.clear()
-  const probe = supportedFunctionProbe
-  // A verdict taken before the builtins landed would pin "supported" on
-  // every function for the rest of the session.
-  const registryReady = probe === null || probe.ready()
-  // for a name defined by itself
-  keepsCacheMemo.set(formula, true)
-  // Google Sheets exports unevaluable functions as
-  // IFERROR(__xludf.DUMMYFUNCTION("..."), <literal>); recalculating turns
-  // the float-repr literal (46235.0) into a string that numfmt skips.
-  // The cached <v> IS the computed value — keep it, like Excel does.
-  const lacks =
+export const engineLacksFormula = byShape(
+  (formula, tree) =>
+    // Google Sheets exports unevaluable functions as
+    // IFERROR(__xludf.DUMMYFUNCTION("..."), <literal>); recalculating turns
+    // the float-repr literal (46235.0) into a string that numfmt skips.
+    // The cached <v> IS the computed value — keep it, like Excel does.
     formula.includes('__xludf.') ||
     callsOutsideSource(formula) ||
     usesLocaleDependentFunction(formula) ||
-    containsUnresolvedNames(withoutTables(formula), engineKnowsName) ||
-    (probe !== null && registryReady && callsUnsupportedFunction(formula, probe))
-  if (registryReady) keepsCacheMemo.set(formula, lacks)
-  else keepsCacheMemo.delete(formula)
-  return lacks
-}
+    (tree !== undefined && (!tree || nodesOf(tree).some(isUnknown))),
+)
 
 /// A formula is held to the file's value only where the engine lacks it and the file has one; with
-/// nothing to keep, the engine's attempt beats a blank cell. Shared by the cell installer and
-/// collectArrayFollowers, so a master and its followers never disagree. An array master (legacy CSE
+/// nothing to keep, the engine's attempt beats a blank cell. An array master (legacy CSE
 /// or dynamic array) with a usable cache always keeps it, like Excel showing
 /// the cached spill on open: the engine's array-context evaluation is
 /// unreliable (AGGREGATE/ROW-division idioms collapse to the IFERROR

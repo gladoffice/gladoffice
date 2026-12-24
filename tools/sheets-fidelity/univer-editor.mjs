@@ -53,6 +53,7 @@ import {
 } from '../../apps/sheets/src/renderer/univer-sync/load'
 import { isPlainArithmeticFormula } from '../../apps/sheets/src/renderer/formula-cached-fallback'
 import { installFormulaLexerFix } from '../../apps/sheets/src/renderer/formula-lexer-fix'
+import { installFormulaParser } from '../../apps/sheets/src/renderer/formula-parser'
 import { createEditJournal } from '../../apps/sheets/src/renderer/edit-journal'
 import { installFormulaResults } from '../../apps/sheets/src/renderer/formula-null-result'
 import { installIfsEmptySetFix } from '../../apps/sheets/src/renderer/ifs-empty-set'
@@ -64,7 +65,6 @@ import {
   fixFormattedValue,
 } from '../../apps/sheets/src/renderer/numfmt-fix'
 import { isCalendarDatePattern } from '@gladoffice/sheets-core/number-format'
-import { installSupportedFunctionProbe } from '../../apps/sheets/src/renderer/function-registry-probe'
 import {
   cachedFormulaCellData,
   formulaCellKeepsCache,
@@ -179,6 +179,7 @@ export async function recalculate({
     // some patches wrap Univer's own classes, which every workbook of a long-lived process shares
     installFormulaResults(runtime, { current: state })
     patches.push(
+      installFormulaParser(runtime),
       installFormulaLexerFix(runtime),
       installCriteriaCompareCacheFix(),
       installIfsEmptySetFix(runtime),
@@ -194,7 +195,6 @@ export async function recalculate({
         path: () => path,
         pivots: (sheetId) => pivots.get(sheetId) ?? [],
       }),
-      installSupportedFunctionProbe(runtime),
     )
     const injector = univer.__getInjector()
     const functions = injector.get(IFunctionService)
@@ -223,7 +223,6 @@ export async function recalculate({
     }
     // which formulas are kept depends on the names and the tables
     installNames()
-    injector.get(IUniverInstanceService).disposeUnit(`registry-${run}`)
 
     const cached = new Map()
     const kept = new Set()
@@ -273,6 +272,8 @@ export async function recalculate({
         rowData: Object.fromEntries((sheet.hiddenRows ?? []).map((row) => [row, { hd: 1 }])),
       }
     })
+    // the parser asks for the names of the open workbook
+    injector.get(IUniverInstanceService).disposeUnit(`registry-${run}`)
     univer.createUnit(UniverInstanceType.UNIVER_SHEET, {
       id: `workbook-${run}`,
       name: 'workbook',

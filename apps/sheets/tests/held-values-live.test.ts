@@ -9,6 +9,7 @@ import { trickyBook } from './helpers/formula-book'
 import type { Edit } from './helpers/formula-oracle'
 import { heldCells } from '../src/renderer/held-cells'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
+import { enterCell, text } from './helpers/enter-cell'
 import { perform } from './helpers/perform-edit'
 
 afterEach(closeWorkbooks)
@@ -92,6 +93,7 @@ describe('formulas held to the value of the file', () => {
     const notice = 'last calculation in Excel'
     const b = await after(typed(1, 1, '1'))
     expect(b.messages.at(-1)).toContain(notice)
+    expect(b.messages.at(-1)).toMatch(/ \(Ledger!E1, Ledger!F1:F3, Ledger!G1:G4, .*Ledger!E3/)
     await perform(b, { ...typed(0, 0, '0.5'), sheet: 'Rates' })
     await perform(b, { kind: 'delete', axis: 'row', sheet: 'Stock', at: 2, count: 1 })
     await b.settle()
@@ -108,6 +110,50 @@ describe('formulas held to the value of the file', () => {
     expect(['E3', 'G1', 'J5'].map((at) => again.sheet('Ledger').getRange(at).getValue())).toEqual([
       42, 100, 9,
     ])
+  }, 60_000)
+
+  it('are asked about anew when they are typed, entered or pasted again, and end under another content', async () => {
+    const later = (at: number) => ({ f: `B${at}*Later`, v: 42 })
+    const b = await liveWorkbook(
+      trickyBook({ P2: later(2), P3: later(3), P4: later(4), P5: { f: 'P3+1', v: 43 } }),
+    )
+    b.runtime.univerAPI.getActiveWorkbook()!.insertDefinedName('Later', 'Rates!$A$1')
+    await b.settle()
+    const now = (at: string) => at.split(' ').map((a1) => b.sheet('Ledger').getRange(a1).getValue())
+    expect(now('P2 P3 P4 P5')).toEqual([42, 42, 42, 43])
+    const enter = async (a1: string, content: string, dirty: boolean) => {
+      const range = b.sheet('Ledger').getRange(a1)
+      const at = { row: range.getRow(), column: range.getColumn() }
+      await enterCell(
+        { runtime: b.runtime, sheet: b.sheet('Ledger') },
+        { ...at, type: text(content), dirty },
+      )
+      await b.settle()
+    }
+    await enter('P2', '=B2*Later', true)
+    await enter('P3', '=B3*Later', false)
+    await perform(b, {
+      kind: 'paste',
+      sheet: 'Ledger',
+      box: { r0: 3, c0: 15, r1: 3, c1: 15 },
+      row: 3,
+      column: 15,
+    })
+    await b.settle()
+    // the engine still lacks this one
+    await enter('E3', '=NOTINUNIVER(B2)*TaxRate', false)
+    await enter('E1', '9', true)
+    expect(now('P2 P3 P4 P5 E3 E1')).toEqual([100, 25, 75, 26, 42, 9])
+    expect(cellsOf(await b.save(), 1)).toMatchObject({
+      P2: '=B2*Later',
+      P3: '=B3*Later',
+      P4: '=B4*Later',
+      E3: HELD.E3,
+      E1: '9',
+    })
+    for (let step = 0; step < 3; step += 1) await b.run('univer.command.undo')
+    await b.settle()
+    expect(now('P2 P3 P4 E1')).toEqual([100, 42, 42, 300000])
   }, 60_000)
 
   it('are saved without a pause, however many they are and however many rows came between', async () => {

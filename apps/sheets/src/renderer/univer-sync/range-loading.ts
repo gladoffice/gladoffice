@@ -16,7 +16,7 @@ import {
   lazySheetMeta,
 } from '../univer-state'
 import { resolveDefaultRowHeightPt } from './load'
-import { degradeCostlyFormulas, loadVisibleRange } from './lazy-window'
+import { holdFormulas, loadVisibleRange } from './lazy-window'
 import { readSheetRangeMapped, type MappedRangeRead } from './sidecar-read'
 import { queueFormulaRecalc, storeFormulaText } from './recalc'
 import {
@@ -100,7 +100,7 @@ export async function loadFrozenColumnStrip(
       undefined,
       stripPatchRange,
       state.formulaMode
-        ? degradeCostlyFormulas(state, sheet.name, mapped.screen.cells)
+        ? holdFormulas(state, sheet.name, mapped.screen.cells)
         : mapped.screen.cells,
       state.file.styles,
       mapped.screen.hyperlinks,
@@ -266,7 +266,7 @@ async function remeasureWrapRowsAcrossSheet(
         undefined,
         range,
         state.formulaMode
-          ? degradeCostlyFormulas(state, sheet.name, mapped.screen.cells)
+          ? holdFormulas(state, sheet.name, mapped.screen.cells)
           : mapped.screen.cells,
         state.file.styles,
         sheet.tables,
@@ -477,7 +477,7 @@ export async function loadRange(
           ownsAllCells(state) ? undefined : alreadyLoaded,
           availableRange,
           state.formulaMode
-            ? degradeCostlyFormulas(state, sheetMeta.name, mapped.screen.cells)
+            ? holdFormulas(state, sheetMeta.name, mapped.screen.cells)
             : mapped.screen.cells,
           state.file.styles,
           mapped.screen.hyperlinks,

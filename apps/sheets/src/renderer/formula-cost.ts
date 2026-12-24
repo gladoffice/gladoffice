@@ -9,10 +9,9 @@
 /// Such formulas are rejected at propose/edit time instead.
 
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
-import {
-  FORMULA_REFERENCE_PATTERN,
-  qualifierMatches,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { deserializeRangeWithSheet, type BaseAstNode } from '@univerjs/engine-formula'
+import { byShape, NODE, nodesOf, parseFormula } from './formula-parser'
+import type { LazyWorkbookState } from './univer-state'
 
 export interface FormulaCostSheet {
   readonly name: string
@@ -20,6 +19,13 @@ export interface FormulaCostSheet {
   readonly rows: number
   readonly columns: number
 }
+
+export const lazyFormulaCostSheets = (state: LazyWorkbookState): FormulaCostSheet[] =>
+  state.file.sheets.map(({ name, rowCount, columnCount }) => ({
+    name,
+    rows: rowCount,
+    columns: columnCount,
+  }))
 
 /// Excel grid maximums — the clamp when a whole-axis reference targets a
 /// sheet we know nothing about (conservative: unknown big beats unknown ok).
@@ -66,95 +72,43 @@ function argPairs(kind: 'if' | 'ifs-lead' | 'lookup', argCount: number): [number
   return pairs
 }
 
-/// Largest referenced-cell count inside one expression fragment; 0 when the
-/// fragment contains no reference (scalar criteria — no array context).
+const has = (kind: number) => (node: BaseAstNode) => (node.nodeType as number) === kind
+
+/** Each criteria or lookup call that has a range for one value: its data, and that argument. */
+const scansOf = (tree: BaseAstNode): [BaseAstNode, BaseAstNode][] =>
+  nodesOf(tree)
+    .filter(has(NODE.function))
+    .flatMap((call) => {
+      const kind = CRITERIA_PAIRS[call.getToken().toUpperCase()]
+      const args = call.getChildren()
+      return (kind ? argPairs(kind, args.length) : []).flatMap(([scan, element]) =>
+        args[scan] && args[element] && nodesOf(args[element]).some(has(NODE.union))
+          ? [[args[scan], args[element]] as [BaseAstNode, BaseAstNode]]
+          : [],
+      )
+    })
+const mayScan = byShape((_, tree) => !!tree && scansOf(tree).length > 0)
+
+/** The cells of the largest reference; 0 without one. */
 function largestReferenceCells(
-  fragment: string,
+  tree: BaseAstNode,
   hostSheet: string,
   sheets: readonly FormulaCostSheet[],
 ): number {
-  let largest = 0
-  const segments = fragment.split('"')
-  for (let index = 0; index < segments.length; index += 2) {
-    for (const match of (segments[index] ?? '').matchAll(FORMULA_REFERENCE_PATTERN)) {
-      const qualifier = match[2]
-      const token = match[3] ?? ''
-      const targetName =
-        qualifier === undefined
-          ? hostSheet
-          : (sheets.find((sheet) => qualifierMatches(qualifier, sheet.name))?.name ?? '')
-      const target = sheets.find((sheet) => sheet.name === targetName)
-      const rows = target?.rows ?? MAX_SHEET_ROWS
-      const columns = target?.columns ?? MAX_SHEET_COLUMNS
-      largest = Math.max(largest, referenceCellCount(token, rows, columns))
-    }
-  }
-  return largest
-}
-
-function lettersToColumn(letters: string): number {
-  let column = 0
-  for (const character of letters) {
-    column = column * 26 + character.charCodeAt(0) - 64
-  }
-  return column - 1
-}
-
-function referenceCellCount(token: string, sheetRows: number, sheetColumns: number): number {
-  const wholeColumn = /^\$?([A-Z]{1,3}):\$?([A-Z]{1,3})$/.exec(token)
-  if (wholeColumn) {
-    const start = lettersToColumn(wholeColumn[1] ?? 'A')
-    const end = lettersToColumn(wholeColumn[2] ?? 'A')
-    return (Math.abs(end - start) + 1) * sheetRows
-  }
-  const wholeRow = /^\$?([0-9]+):\$?([0-9]+)$/.exec(token)
-  if (wholeRow) {
-    const start = Number(wholeRow[1])
-    const end = Number(wholeRow[2])
-    return (Math.abs(end - start) + 1) * sheetColumns
-  }
-  const cells = token.split(':').map((part) => /^\$?([A-Z]{1,3})\$?([0-9]+)$/.exec(part))
-  if (cells.some((cell) => cell === null)) return 0
-  const rows = cells.map((cell) => Number(cell?.[2]))
-  const columns = cells.map((cell) => lettersToColumn(cell?.[1] ?? 'A'))
-  const rowCount = Math.abs((rows[rows.length - 1] ?? 0) - (rows[0] ?? 0)) + 1
-  const columnCount = Math.abs((columns[columns.length - 1] ?? 0) - (columns[0] ?? 0)) + 1
-  return rowCount * columnCount
-}
-
-/// Splits the argument list of the function call whose opening paren sits at
-/// `openParen`, honouring nested parens, double-quoted strings, quoted sheet
-/// names, and array literals. Returns null on unbalanced input.
-function splitArguments(formula: string, openParen: number): string[] | null {
-  const args: string[] = []
-  let depth = 1
-  let braceDepth = 0
-  let argStart = openParen + 1
-  let index = openParen + 1
-  while (index < formula.length) {
-    const character = formula[index]
-    if (character === '"' || character === "'") {
-      const closer = formula.indexOf(character, index + 1)
-      if (closer === -1) return null
-      index = closer + 1
-      continue
-    }
-    if (character === '{') braceDepth += 1
-    else if (character === '}') braceDepth = Math.max(0, braceDepth - 1)
-    else if (character === '(') depth += 1
-    else if (character === ')') {
-      depth -= 1
-      if (depth === 0) {
-        args.push(formula.slice(argStart, index))
-        return args
-      }
-    } else if (character === ',' && depth === 1 && braceDepth === 0) {
-      args.push(formula.slice(argStart, index))
-      argStart = index + 1
-    }
-    index += 1
-  }
-  return null
+  const sizes = nodesOf(tree).map((node) => {
+    const ends = has(NODE.union)(node) ? node.getChildren() : [node]
+    // the engine's own reference to the formula's row has brackets
+    if (!ends.every(has(NODE.reference)) || node.getToken().includes('[')) return 0
+    const { sheetName, range } = deserializeRangeWithSheet(
+      ends.map((end) => end.getToken()).join(':'),
+    )
+    const named = (sheetName || hostSheet).toLowerCase()
+    const sheet = sheets.find(({ name }) => name.toLowerCase() === named)
+    const rows = range.endRow - range.startRow + 1 || (sheet?.rows ?? MAX_SHEET_ROWS)
+    const columns = range.endColumn - range.startColumn + 1 || (sheet?.columns ?? MAX_SHEET_COLUMNS)
+    return rows * columns
+  })
+  return Math.max(0, ...sizes)
 }
 
 /// Estimated element operations from array-context criteria/lookup calls in
@@ -164,29 +118,15 @@ export function estimateQuadraticCost(
   hostSheet: string,
   sheets: readonly FormulaCostSheet[],
 ): number {
-  let cost = 0
-  const pattern = /[A-Za-z_][A-Za-z0-9_.]*(?=\()/g
-  for (const match of formula.matchAll(pattern)) {
-    // Skip names inside string literals (odd number of quotes before them).
-    const before = formula.slice(0, match.index)
-    if ((before.match(/"/g)?.length ?? 0) % 2 === 1) continue
-    const preceding = match.index === 0 ? '' : (formula[match.index - 1] ?? '')
-    if (/[A-Za-z0-9_.$!]/.test(preceding)) continue
-    const kind = CRITERIA_PAIRS[match[0].toUpperCase()]
-    if (!kind) continue
-    const args = splitArguments(formula, match.index + match[0].length)
-    if (!args) continue
-    for (const [scanIndex, elementIndex] of argPairs(kind, args.length)) {
-      const scanFragment = args[scanIndex]
-      const elementFragment = args[elementIndex]
-      if (scanFragment === undefined || elementFragment === undefined) continue
-      const elements = largestReferenceCells(elementFragment, hostSheet, sheets)
-      if (elements <= 1) continue
-      const scan = Math.max(1, largestReferenceCells(scanFragment, hostSheet, sheets))
-      cost += scan * elements
-    }
-  }
-  return cost
+  const tree = mayScan(formula) && parseFormula(formula)
+  if (!tree) return 0
+  const costs = scansOf(tree).map(([scan, element]) => {
+    const elements = largestReferenceCells(element, hostSheet, sheets)
+    return elements <= 1
+      ? 0
+      : elements * Math.max(1, largestReferenceCells(scan, hostSheet, sheets))
+  })
+  return costs.reduce((sum, cost) => sum + cost, 0)
 }
 
 /// Every formula text inside a set-range-values command payload (`value` /
@@ -200,28 +140,6 @@ export function collectCellFormulaTexts(payload: unknown, out: string[] = []): s
     if (child && typeof child === 'object') collectCellFormulaTexts(child, out)
   }
   return out
-}
-
-/// File-open degradation: cells whose formula is over the quadratic budget
-/// are held with their cached value (held-cells.ts), so the engine never
-/// evaluates them. Returns the input array when nothing degrades.
-export function degradeQuadraticFormulaCells<
-  T extends { readonly formula?: string | undefined; readonly arrayRef?: string | undefined },
->(
-  cells: T[],
-  hostSheet: string,
-  sheets: readonly FormulaCostSheet[],
-): (T & { readonly held?: true })[] {
-  let degraded: (T & { readonly held?: true })[] | null = null
-  for (let index = 0; index < cells.length; index += 1) {
-    const cell = cells[index]
-    if (!cell?.formula) continue
-    if (estimateQuadraticCost(cell.formula, hostSheet, sheets) <= MAX_QUADRATIC_COST) continue
-    degraded ??= [...cells]
-    const { formula: _formula, ...kept } = cell
-    degraded[index] = { ...(kept as T), held: true }
-  }
-  return degraded ?? cells
 }
 
 /// Model/user-facing guard: null when the formula is fine, otherwise an
@@ -261,11 +179,11 @@ export function fillFormulaCostError(
   const lastCopy = offsetFormulaRefs(formula, rowDelta, columnDelta)
   const candidates = lastCopy === formula ? [formula] : [formula, lastCopy]
   const perEvaluation = Math.max(
-    ...candidates.map(
-      (candidate) =>
-        Math.max(1, largestReferenceCells(candidate, hostSheet, sheets)) +
-        estimateQuadraticCost(candidate, hostSheet, sheets),
-    ),
+    ...candidates.map((candidate) => {
+      const tree = parseFormula(candidate)
+      const largest = tree ? largestReferenceCells(tree, hostSheet, sheets) : 0
+      return Math.max(1, largest) + estimateQuadraticCost(candidate, hostSheet, sheets)
+    }),
   )
   const total = perEvaluation * copies
   if (total <= MAX_QUADRATIC_COST) return null

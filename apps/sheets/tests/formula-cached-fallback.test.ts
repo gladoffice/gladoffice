@@ -129,25 +129,13 @@ describe('installCachedValueFallbackInterceptor', () => {
     expect(shiftedHandler(cell, at(0, 0), passthrough)).toBe(cell)
   })
 
-  it('survives layout-only structural ops (sizing, hiding)', () => {
+  it('keeps computed errors on an edited sheet', () => {
     const state = makeState({ '0:0': 42 })
-    state.editJournal.structuralOps.set('sheet-1', [
-      { kind: 'set-row-size' },
-      { kind: 'set-cols-hidden' },
-    ])
-    const { handler } = captureInterceptor({ current: state })
-    expect(handler({ v: '#NAME?' }, at(0, 0), passthrough)).toMatchObject({ v: 42 })
-  })
-
-  it('keeps computed errors on an edited sheet but still falls back for #NAME?', () => {
-    const state = makeState({ '0:0': 42, '0:1': 7 })
     state.editJournal.cells.set('sheet-1', new Map([['9:9', { hasValue: true }]]))
     const { handler } = captureInterceptor({ current: state })
-    // #DIV/0! may be the true result of the user's new inputs.
-    const divide = { v: '#DIV/0!' }
-    expect(handler(divide, at(0, 0), passthrough)).toBe(divide)
-    // #NAME? cannot be computed under any inputs; the cache stays better.
-    expect(handler({ v: '#NAME?' }, at(0, 1), passthrough)).toMatchObject({ v: 7 })
+    // the true result of the user's new inputs, #NAME? of a deleted name too
+    for (const cell of [{ v: '#DIV/0!' }, { v: '#NAME?' }])
+      expect(handler(cell, at(0, 0), passthrough)).toBe(cell)
   })
 
   it('keeps computed errors after a change on another sheet, or its deletion', () => {

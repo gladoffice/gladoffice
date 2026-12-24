@@ -7,10 +7,11 @@ import { installSheetRangeReferences } from './formula-3d-reference'
 import { installFormulaExcelFixes } from './formula-excel-fixes'
 import { installExtraFunctions } from './formula-extra-functions'
 import { installDateFunctions } from './formula-functions'
+import { installFormulaGuard } from './formula-guard'
 import { installFormulaLexerFix } from './formula-lexer-fix'
 import { installFormulaResults } from './formula-null-result'
+import { installFormulaParser } from './formula-parser'
 import { indexedFormulaText } from './formula-view'
-import { installSupportedFunctionProbe } from './function-registry-probe'
 import { installIfsEmptySetFix } from './ifs-empty-set'
 import { installRateFallback } from './rate-function'
 import { installTableReferences } from './table-references'
@@ -23,7 +24,7 @@ export function installFormulaEngine(
 ): () => void {
   const path = () => stateRef.current?.file.path ?? null
   const installed = [
-    installSupportedFunctionProbe(runtime),
+    installFormulaParser(runtime),
     installCellFilenameFunction(runtime, path),
     // RATE converges near -100% via bisection instead of erroring.
     installRateFallback(runtime),
@@ -58,6 +59,8 @@ export function installFormulaEngine(
   ]
   installTableReferences(runtime, stateRef)
   installFormulaResults(runtime, stateRef)
+  // last: it is around all the others
+  installFormulaGuard(runtime, stateRef)
   return () => {
     for (const { dispose } of installed) dispose()
   }

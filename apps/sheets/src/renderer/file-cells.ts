@@ -173,17 +173,23 @@ export function fileFormulaAt(
   return text && moved ? formulaMover(state)(text, cell) : text
 }
 
+/** The formula of the file at a place where nothing else was written; an undo writes it again. */
+export function keptFormulaAt(
+  state: LazyWorkbookState,
+  ...at: readonly [sheetId: string, row: number, column: number]
+): string | undefined {
+  const text = fileFormulaAt(state, ...at)
+  const written = text && journalCellContentAt(state.editJournal, ...at)
+  return written && written.found && written.formula !== text ? undefined : text
+}
+
 /** Whether the formula at a place is one the file has for a single cell, not for an array. */
 export function isOrdinaryFormula(
   state: LazyWorkbookState,
-  sheetId: string,
-  row: number,
-  column: number,
+  ...at: readonly [sheetId: string, row: number, column: number]
 ): boolean {
-  const text = fileFormulaAt(state, sheetId, row, column)
-  if (!text || spillsDynamicArray(text)) return false
-  if (fileFormulaAt(state, sheetId, row, column, state.arrayFormulas)) return false
-  return !journalCellContentAt(state.editJournal, sheetId, row, column).found
+  const text = keptFormulaAt(state, ...at)
+  return !!text && !spillsDynamicArray(text) && !fileFormulaAt(state, ...at, state.arrayFormulas)
 }
 
 /** The sheet to read for the cells the file has on one: a sheet this session made has none of its

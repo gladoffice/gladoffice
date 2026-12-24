@@ -71,15 +71,11 @@ export function installCachedValueFallbackInterceptor(
       if (cells.get(sheetId)?.get(key)?.hasValue) return next(cell)
       // Once content has changed, on this sheet or another, a computed error
       // (#DIV/0!, #REF!, ...) may be the true result of the new inputs.
-      // #NAME? still falls back: the engine cannot evaluate that formula
-      // under any inputs, so the file's value remains the best display.
-      if (value !== ErrorType.NAME) {
-        if (sheets.removed.size > 0 || [...structuralOps.values()].some(changesStructure))
-          return next(cell)
-        // Style-only journal entries (hasValue false) don't change any input.
-        for (const edits of cells.values())
-          for (const entry of edits.values()) if (entry.hasValue) return next(cell)
-      }
+      if (sheets.removed.size > 0 || [...structuralOps.values()].some(changesStructure))
+        return next(cell)
+      // Style-only journal entries (hasValue false) don't change any input.
+      for (const edits of cells.values())
+        for (const entry of edits.values()) if (entry.hasValue) return next(cell)
       const cached = state.cachedFormulaValues.get(sheetId)?.get(key)
       if (cached === undefined || cached === value) return next(cell)
       return next({

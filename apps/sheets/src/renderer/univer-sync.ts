@@ -123,13 +123,10 @@ export {
   engineResultKeepsCache,
   recalcResultKeepsCache,
   cachedFormulaCellData,
-  setSupportedFunctionProbe,
   engineLacksFormula,
-  setNameDefinitions,
   formulaCellKeepsCache,
   hasUsableCachedValue,
 } from './univer-sync/formula-cache'
-export type { SupportedFunctionProbe } from './univer-sync/formula-cache'
 export {
   numericWrapOverride,
   shrinkToFitApplies,

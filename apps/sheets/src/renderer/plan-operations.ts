@@ -37,7 +37,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { ChangePlan, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { isSheetRemoved } from './edit-journal'
-import { fillFormulaCostError, quadraticFormulaError } from './formula-cost'
+import { fillFormulaCostError, lazyFormulaCostSheets, quadraticFormulaError } from './formula-cost'
 import { themeSchemes, COLOR_SCHEMES, FONT_SCHEMES } from './themes'
 import { buildLazyChangePlan } from './lazy-plan'
 import {
@@ -53,7 +53,6 @@ import { lazyGateError, editPivotTarget, findReplaceAfterWriteError } from './pl
 import {
   type StreamedRefSheet,
   streamedRefSheetList,
-  lazyFormulaCostSheets,
   collectStreamedFormulaPrecedents,
   streamedPinBudgetError,
   demoFormulaCostSheets,

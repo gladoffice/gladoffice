@@ -32,7 +32,7 @@ import {
 import { noteFormulaStreamChunk } from '../formula-stream-hold'
 import { type HiddenRowsInfo, withRowColOverrides } from './row-properties'
 import { hold, type GridCell } from '../held-cells'
-import { cachedFormulaCellData, formulaCellKeepsCache, EXCEL_ERROR_LITERALS } from './formula-cache'
+import { cachedFormulaCellData, EXCEL_ERROR_LITERALS } from './formula-cache'
 import { numericWrapOverride, shrinkToFitApplies, joinManualBreaks } from './wrap-autofit'
 import { applyTableBanding, applyPivotStyling } from './table-pivot-styling'
 import {
@@ -512,13 +512,11 @@ export function patchWorksheetRangeInner(
     // Engine-owned closure cell: leave the {} merge no-op in the matrix —
     // rewriting the formula would re-dirty its dependency web (r141).
     if (pinnedKeys?.has(`${cell.row}:${cell.column}`)) continue
-    const keepsCache = useFormulas && formulaCellKeepsCache(cell)
     // A formula cell with no cached value must show blank — falling back to
     // the formula string would print it as literal text (r141 reopen: cache
     // mode painted "=A750+1" walls). The formula-string fallback survives
     // only for engine-installed cells, where displayValue is never painted.
-    const displayValue =
-      cell.value ?? (cell.formula ? (useFormulas && !keepsCache ? cell.formula : '') : '') ?? ''
+    const displayValue = cell.value ?? (useFormulas && cell.formula ? cell.formula : '')
     const row = matrix[cell.row - range.startRow]
     const style = cell.styleIndex === undefined ? undefined : styles[cell.styleIndex]
     // CSE array follower: its dead cached value would block the master's
@@ -592,7 +590,7 @@ export function patchWorksheetRangeInner(
         // text ("007", phone numbers) into numbers.
         ...((cell.rich || effectiveStyle?.vertAlign) &&
         displayValue !== '' &&
-        (cell.rich || !(useFormulas && cell.formula && !keepsCache))
+        (cell.rich || !(useFormulas && cell.formula))
           ? {
               p: toRichTextDocument(
                 joinLines ? joinManualBreaks(shrinkText) : shrinkText,
@@ -607,7 +605,7 @@ export function patchWorksheetRangeInner(
               // the stored value; keep v raw so formulas and copies see it.
               ...(joinLines ? { v: displayValue, t: CellValueType.STRING } : {}),
             }
-          : useFormulas && cell.formula && !keepsCache
+          : useFormulas && cell.formula
             ? // No cached value: leave v unset so the engine computes instead
               // of showing the formula text as a literal. An error-literal
               // cache means the last writer could not evaluate the formula
@@ -617,7 +615,7 @@ export function patchWorksheetRangeInner(
               // them at full parity, and Excel's own recalc-on-open shows
               // #VALUE! where a stale cache still holds a number (comma-
               // decimal text summed before the cells went text). Array
-              // masters with a usable cache never reach here (keepsCache).
+              // masters with a usable cache never reach here (held).
               cell.value === null ||
               cell.value === undefined ||
               (typeof cell.value === 'string' && EXCEL_ERROR_LITERALS.has(cell.value)) ||
@@ -653,7 +651,7 @@ export function patchWorksheetRangeInner(
         const data = row[cell.column - range.startColumn]!
         data.custom = { ...data.custom, accountingUnderline: effectiveStyle.underlineStyle }
       }
-      if (cell.held || follows || (cell.formula && (keepsCache || !useFormulas)))
+      if (cell.held || follows || (cell.formula && !useFormulas))
         row[cell.column - range.startColumn] = hold(row[cell.column - range.startColumn]!)
       // Only cells with their own xf override row/col defaults.
       if (effectiveStyle && rowColStyleKeys?.size) {

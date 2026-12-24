@@ -28,8 +28,15 @@
  * with the space after it or the minus before it (`Rate * 2`, `-Rate`: #NAME?), and
  * `Total * 2` with Total for `A1+A2` becomes `A1+A2 * 2`.
  */
-import { LexerNode, LexerTreeBuilder, type sequenceNodeType } from '@univerjs/engine-formula'
+import {
+  IDefinedNamesService,
+  LexerNode,
+  LexerTreeBuilder,
+  type sequenceNodeType,
+} from '@univerjs/engine-formula'
 
+import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { engineVersion, fileNames } from './formula-parser'
 import { expandTables } from './table-references'
 import type { UniverRuntime } from './univer-state'
 
@@ -189,7 +196,10 @@ type NodeMaker = (
 interface NameParam {
   readonly unitId: string
   getDirtyDefinedNameMap(): Record<string, Record<string, string> | undefined>
-  getValueByName(unitId: string, name: string): { name: string; formulaOrRefString: string } | null
+  getValueByName(
+    unitId: string,
+    name: string,
+  ): { id: string; name: string; formulaOrRefString: string } | null
 }
 
 interface LexerInternals {
@@ -281,13 +291,25 @@ function wrapDefinedNames(lexer: LexerInternals): () => void {
   }
 }
 
+/** Univer has one definition for a name of two sheets, and reads a relative reference in a name
+ *  from A1, not from the cell that uses the name, nor one to the sheet that does (`!$A$1`). A name
+ *  made here is as the person sees it work. */
+function isMisread({ id, formulaOrRefString: says }: { id: string; formulaOrRefString: string }) {
+  const isDoubled = fileNames.get(id)
+  if (isDoubled === undefined) return false
+  return isDoubled || offsetFormula(says, 1, 1) !== says || /(?<![\p{L}\d_'])!/u.test(says)
+}
+
+const CELL = /^\$?[A-Z]{1,3}\$?\d+$|[:!]/i
+
 /**
  * What the engine computes: table references as cells, and a formula read anew when a name or table
- * in it has changed. Univer notes of the names only those it does not know, so a formula stayed on
- * the cell where its name was read first.
+ * in it may have changed. Univer notes neither of a name inside another nor of one it does not know
+ * that the formula has it.
  */
 function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
   const original = lexer.treeBuilder
+  const versions = new WeakMap<LexerNode, number>()
   lexer.treeBuilder = function (formula, transformSuffix = true, param) {
     if (!transformSuffix) return original.call(this, formula, transformSuffix, param)
     const used = new Set<string>()
@@ -307,19 +329,25 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
             getValueByName(unitId: string, name: string) {
               readNow = true
               const found = names.getValueByName(unitId, name)
-              if (!found) return null
+              if (!found && !CELL.test(name)) used.add(name.toLowerCase())
+              if (!found || isMisread(found)) return null
               used.add(found.name)
               return { ...found, formulaOrRefString: expandTables(found.formulaOrRefString, used) }
             },
           } as never),
       )
-    const isStale = (node: ReturnType<typeof build>) =>
-      !readNow && node instanceof LexerNode && node.getDefinedNames()?.some((name) => dirty?.[name])
     let node = build()
+    const isStale =
+      !readNow &&
+      node instanceof LexerNode &&
+      node.hasDefinedNames() &&
+      versions.get(node) !== engineVersion
     // with its own text for a changed name Univer does not take the tree it has stored
-    if (isStale(node)) node = build({ ...dirty, [cells]: '1' })
-    if (node instanceof LexerNode)
+    if (isStale) node = build({ ...dirty, [cells]: '1' })
+    if (node instanceof LexerNode) {
       node.setDefinedNames([...new Set([...(node.getDefinedNames() ?? []), ...used])])
+      versions.set(node, engineVersion)
+    }
     return node
   }
   return () => {
@@ -350,5 +378,8 @@ export function wrapLexer(lexer: LexerTreeBuilder): { dispose(): void } {
 /// normalization), sheets-formula-ui (highlight), and engine-formula
 /// (autofill/F4 offset rewrites) all resolve the same instance.
 export function installFormulaLexerFix(runtime: UniverRuntime): { dispose(): void } {
-  return wrapLexer(runtime.univer.__getInjector().get(LexerTreeBuilder))
+  const injector = runtime.univer.__getInjector()
+  // in a workbook without names Univer does not say that a formula asks for one
+  injector.get(IDefinedNamesService).getAllDefinedNamesIsEmpty = () => false
+  return wrapLexer(injector.get(LexerTreeBuilder))
 }

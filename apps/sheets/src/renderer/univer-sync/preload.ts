@@ -15,7 +15,7 @@ import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { isManualCalculation } from '../calc-options'
 import { requestFullRecalcAfterStream } from '../formula-stream-hold'
 import { resolveDefaultRowHeightPt } from './load'
-import { degradeCostlyFormulas } from './lazy-window'
+import { holdFormulas } from './lazy-window'
 import { storeFormulaText } from './recalc'
 import { SIDECAR_RANGE_CELL_LIMIT, recordHyperlinks, captureSheetFileState } from './range-loading'
 import {
@@ -27,7 +27,6 @@ import {
 } from './row-properties'
 import { recordCachedFormulaValues, patchWorksheetRange, applyMerges } from './worksheet-patch'
 import type { GridCell } from '../held-cells'
-import { formulaCellKeepsCache } from './formula-cache'
 import {
   inheritedWrapLookup,
   wrapAutoFitRows,
@@ -52,7 +51,7 @@ export function collectArrayFollowers(
 ): void {
   for (const cell of cells) {
     if (!cell.arrayRef || !(cell.formula || cell.held)) continue
-    const isHeld = cell.held === true || formulaCellKeepsCache(cell)
+    const isHeld = cell.held === true
     let bounds: IRange
     try {
       bounds = parseRange(cell.arrayRef)
@@ -151,7 +150,7 @@ async function preloadEntireWorkbookInner(
       // belong to the sidecar there, and a formula install would detach them
       // and storm Univer's engine.
       const installable = state.formulaMode
-        ? degradeCostlyFormulas(state, sheet.name, screen.cells)
+        ? holdFormulas(state, sheet.name, screen.cells)
         : screen.cells
       if (state.formulaMode) collectArrayFollowers(arrayFollowers, installable, ops)
       recordRowStyleKeys(state, sheetId, screen.rows)

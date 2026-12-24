@@ -89,11 +89,8 @@ describe('containsUnresolvedNames', () => {
     expect(containsUnresolvedNames('IF(A1=#N/A,"G1#",-#DIV/0!)')).toBe(false)
   })
 
-  it('knows deleted references, and the names it is told', () => {
+  it('knows deleted references', () => {
     expect(containsUnresolvedNames("IF(#REF!>'My data'!#REF!,Data!#REF!,1E5)")).toBe(false)
-    const known = (name: string) => name.toLowerCase() === 'rate'
-    expect(containsUnresolvedNames("Rate * 2+'My data'!RATE", known)).toBe(false)
-    expect(containsUnresolvedNames('Rate*Other', known)).toBe(true)
   })
 
   it('flags path-qualified external-workbook references (issue 235)', () => {

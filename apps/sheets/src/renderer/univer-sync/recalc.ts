@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import type { WorkbookRangeResult } from '../../shared/desktop-api'
 import { changesStructure, isSheetRemoved, toRecalcUserInput } from '../edit-journal'
 import { cellKey, recalcReadRanges, closureFetchRanges } from '../formula-closure'
 import { t } from '../i18n/locale'
 import { heldCells } from '../held-cells'
+import { nameNow } from '../moved-file-state'
 import {
   type UniverRuntime,
   type LazyWorkbookState,
@@ -43,7 +46,9 @@ export function recalcOverBudgetAtOpen(
   return (fileBytes ?? 0) > RECALC_MAX_FILE_BYTES || gridCellCount > RECALC_MAX_GRID_CELLS
 }
 
-const told = new WeakSet<LazyWorkbookState>()
+/** The workbooks that have told of their held values, with how to do it again. */
+const told = new WeakMap<LazyWorkbookState, () => void>()
+export const tellAgain = (state: LazyWorkbookState): void => told.get(state)?.()
 
 /// IronCalc fallback: when closure mode gave up on a streamed workbook, the
 /// pending edits still recalculate — in the sidecar, against the on-disk
@@ -70,8 +75,16 @@ export function queueFormulaRecalc(
     if (lazyWorkbookRef.current !== state) return
     if (!state.formulaMode)
       return void runFormulaRecalc(runtime, lazyWorkbookRef, state, setMessage)
-    told.add(state)
-    if (heldCells(runtime, state).length > 0) setMessage(t('appHeldValues'))
+    told.set(state, () => {
+      told.delete(state)
+      queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
+    })
+    const held = heldCells(runtime, state)
+    const names = held
+      .slice(0, 10)
+      .map((area) => `${formatSheetQualifier(nameNow(state, area.sheetId))}!${areaText(area)}`)
+    if (held.length > 10) names.push('…')
+    if (held.length > 0) setMessage(`${t('appHeldValues')} (${names.join(', ')})`)
   }, RECALC_DEBOUNCE_MS)
 }
 
