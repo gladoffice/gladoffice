@@ -6,6 +6,7 @@ import { firstStrongDir, runSides } from '@gladoffice/docx-engine'
 import { Extension } from '@tiptap/core'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey, type Transaction } from '@tiptap/pm/state'
+import { createCarriedRanges, type Range } from './carried-ranges'
 import { TRACK_IGNORE } from './revision-fields'
 
 export { firstStrongDir }
@@ -183,9 +184,7 @@ const putsIn = (tr: Transaction): boolean =>
   !tr.getMeta('history$')
 
 /** where new text stands; `over`: letters stood there before */
-interface Added {
-  from: number
-  to: number
+interface Added extends Range {
   over: boolean
 }
 
@@ -201,7 +200,7 @@ export const AutoDirectionExtension = Extension.create({
   addProseMirrorPlugins() {
     const editor = this.editor
     // kept while an input method composes: new markup would break the text it holds
-    let added: Added[] = []
+    const added = createCarriedRanges<Added>()
     return [
       new Plugin({
         key: new PluginKey('autoDirection'),
@@ -210,7 +209,7 @@ export const AutoDirectionExtension = Extension.create({
             // ProseMirror often dispatches nothing when a composition ends
             compositionend: (view) => {
               setTimeout(() => {
-                if (added.length && !view.isDestroyed) view.dispatch(view.state.tr)
+                if (added.some() && !view.isDestroyed) view.dispatch(view.state.tr)
               }, 0)
               return false
             },
@@ -222,21 +221,13 @@ export const AutoDirectionExtension = Extension.create({
               const old = tr.docs[i]!
               const map = step.getMap()
               const fresh: Added[] = []
-              const puts = putsIn(tr)
-              let start = Infinity
-              let end = 0
-              let shift = 0
-              map.forEach((oldFrom, oldTo, from, to) => {
-                start = Math.min(start, oldFrom)
-                end = oldTo
-                shift += to - from - (oldTo - oldFrom)
-                if (!puts) return
-                const over =
-                  !!firstStrongDir(old.textBetween(oldFrom, oldTo)) &&
-                  !added.some((had) => had.from <= oldFrom && had.to >= oldTo)
-                fresh.push({ from, to, over })
-              })
-              if (puts) {
+              if (putsIn(tr)) {
+                map.forEach((oldFrom, oldTo, from, to) => {
+                  const over =
+                    !!firstStrongDir(old.textBetween(oldFrom, oldTo)) &&
+                    !added.holds(oldFrom, oldTo)
+                  fresh.push({ from, to, over })
+                })
                 // Clear Formatting or a style takes the whole text style off, w:rtl with it
                 const { mark, from, to } = step as { mark?: Mark; from?: number; to?: number }
                 if (mark?.type.name === 'docTextStyle')
@@ -249,23 +240,12 @@ export const AutoDirectionExtension = Extension.create({
                       })
                   })
               }
-              for (const range of added) {
-                if (range.to <= start) continue
-                // Replace All holds thousands of steps: mapping every range through each is slow
-                if (range.from >= end) {
-                  range.from += shift
-                  range.to += shift
-                } else {
-                  range.from = map.map(range.from, 1)
-                  range.to = map.map(range.to, -1)
-                }
-              }
-              added.push(...fresh)
+              added.carry(map)
+              fresh.forEach(added.add)
             })
           if (editor.view?.composing || transactions.some((tr) => tr.getMeta('composition')))
             return null
-          const ranges = added.filter(({ from, to }) => from < to)
-          added = []
+          const ranges = added.take().filter(({ from, to }) => from < to)
 
           const blocks = new Map<number, { node: PmNode; whole: boolean; parts: Added[] }>()
           for (const { from, to, over } of ranges)
