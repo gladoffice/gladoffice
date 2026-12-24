@@ -609,6 +609,7 @@ export const en = {
     'This places a visual mark in the field. It does not digitally sign the PDF.',
   'forms.signatureHint': 'Drag to place an empty signature field; sign it with Protect ▸ Sign.',
   'forms.name': 'Name',
+  'forms.nameTaken': 'Another field is already called “{name}”. Choose a different name.',
   'forms.tooltip': 'Tooltip',
   'forms.tooltipSigned':
     'This PDF is digitally signed. Changing a field tooltip would invalidate its signatures, so the tooltip was not changed.',

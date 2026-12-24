@@ -16,6 +16,8 @@ export function errorMessage(error: unknown): string {
       error.reason === 'download' ? 'dialogs.error.fontDownload' : 'dialogs.error.fontCoverage',
     );
   if (isPdfError(error, 'OUT_OF_MEMORY')) return t('dialogs.error.tooLarge');
+  if (isPdfError(error, 'NAME_TAKEN'))
+    return t('forms.nameTaken', { name: error.detail as string });
   console.error(error);
   return t('dialogs.error.unexpected');
 }

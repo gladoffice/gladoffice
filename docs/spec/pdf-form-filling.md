@@ -137,6 +137,18 @@ and history unchanged.
 - `XFDF export cancels stale source, revision and permission captures before delivery`
 - `XFDF export delivers current field values without changing source identity or history`
 
+## Field names
+
+A field that is made or renamed never takes the name of another one: readers show one value in two
+fields of one name, so the other's would be lost. The app says so in the error dialog
+(`forms.nameTaken`) and keeps the field selected under its old name; the assistant, the command line
+and MCP refuse the op with the name. The buttons of a radio group share theirs (2026-12-24;
+`nameTaken`, `engine/pdfium/forms.ts`). A file that comes with two such fields stays as it is.
+
+- `a new or renamed field is refused the name of another, with a sentence, and stays selected`
+- `the assistant and the command line are told that the name is taken`
+  (`apps/pdf/tests/app/form-field-names.test.ts`)
+
 ## Field tooltips on signed documents
 
 A field tooltip (`/TU`, `alternateName`) is written by a full rewrite, which would

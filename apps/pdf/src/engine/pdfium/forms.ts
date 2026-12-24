@@ -321,6 +321,22 @@ function suggestFieldName(doc: PdfDocument, type: FieldType): string {
   return `${prefix}${n}`;
 }
 
+/**
+ * Whether another field has `name`, so that one of `type` cannot take it: readers show one value
+ * in both. The buttons of a radio group share their name.
+ */
+export const nameTaken = (doc: PdfDocument, name: string, type: FieldType): boolean =>
+  allFields(doc).some(
+    ({ field }) =>
+      field.name === name && !(type === FIELD.RADIOBUTTON && field.type === FIELD.RADIOBUTTON),
+  );
+
+function freeName(doc: PdfDocument, name: string, type: FieldType): string {
+  if (nameTaken(doc, name, type))
+    throw new PdfError('NAME_TAKEN', `Another field is already named "${name}"`, name);
+  return name;
+}
+
 /** Create a widget + field on a page. Returns the annotation index. */
 export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec): number {
   const m = doc.m;
@@ -330,7 +346,8 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
     // PDFium cannot author signature fields; `engine/sign` writes them as a raw revision.
     throw new PdfError('UNSUPPORTED', 'Signature fields are created through the signing module');
   }
-  const name = spec.name?.trim() || suggestFieldName(doc, spec.type);
+  const given = spec.name?.trim();
+  const name = given ? freeName(doc, given, spec.type) : suggestFieldName(doc, spec.type);
   const annot = withUtf16(m, name, (ptr) =>
     m.EPDFPage_CreateFormField(page, doc.form, spec.type, ptr),
   );
@@ -402,7 +419,10 @@ export function updateField(
   patch: FieldPatch,
 ): void {
   const m = doc.m;
+  const newName = patch.name?.trim();
   withWidget(doc, pageIndex, index, (annot) => {
+    const { name, type } = readField(doc, annot, index);
+    if (newName && newName !== name) freeName(doc, newName, type);
     if (patch.alternateName !== undefined)
       doc.setFieldTooltip(
         m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot),
@@ -428,8 +448,7 @@ export function updateField(
     drawField(doc, pageIndex, annot, !!patch.options);
     // Renaming invalidates the form environment's field lookup until the
     // document is reloaded, so it must come last.
-    if (patch.name !== undefined && patch.name.trim())
-      withUtf16(m, patch.name.trim(), (p) => m.EPDFAnnot_SetFormFieldName(doc.form, annot, p));
+    if (newName) withUtf16(m, newName, (p) => m.EPDFAnnot_SetFormFieldName(doc.form, annot, p));
   });
 }
 

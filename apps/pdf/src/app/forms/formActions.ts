@@ -303,13 +303,12 @@ export const formActions = {
     patch: FieldPatch,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    return commitTyped(() => {
-      if (patch.name !== undefined) {
-        const sel = formStore.getState().selected;
-        if (sel && sel.pageIndex === pageIndex && sel.index === index)
-          formStore.getState().select({ ...sel, name: patch.name });
-      }
-      return runDocumentOp(
+    return commitTyped(async () => {
+      const { name } = patch;
+      const { selected: sel, select } = formStore.getState();
+      const renamed = name !== undefined && sel?.pageIndex === pageIndex && sel.index === index;
+      if (renamed) select({ ...sel, name });
+      const ok = await runDocumentOp(
         'field',
         (doc) => {
           // A tooltip edit rewrites the file, which would invalidate its signatures.
@@ -319,6 +318,9 @@ export const formActions = {
         },
         { ...guard, typing: true },
       );
+      // a refused name would soon select the field that has it
+      if (!ok && renamed && formStore.getState().selected?.name === name) select(sel);
+      return ok;
     });
   },
   setValue(
