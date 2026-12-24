@@ -23,7 +23,7 @@ import {
   toSavePageSetupStates,
   toSaveStructuralOps,
 } from '../src/renderer/edit-journal'
-import { cleanSaveProblems, save, saveRequest } from './helpers/browser-save'
+import { cleanSaveProblems, parts, save, saveRequest } from './helpers/browser-save'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
@@ -38,7 +38,7 @@ type Grid = ReturnType<typeof ribbonOpsFixture>
 let f: Grid
 beforeEach(() => {
   f = ribbonOpsFixture()
-  // its formula on Data!A1 would refuse to let that row or column go
+  // its formula on Data!A1 would become #REF! with that row or column
   f.sheet('total').getRange('A1').clear()
   f.state.editJournal.cells.clear()
 })
@@ -119,6 +119,39 @@ it.each([
   },
   60_000,
 )
+
+it.each([
+  ['15-cf-formula-rules.xlsx', 'cfRule', 0],
+  // the rule on N2 alone goes with its row
+  ['16-data-validation.xlsx', 'dataValidation', 1],
+])(
+  '%s: a delete of the first row a rule covers is saved, and every rule with cells left stays',
+  async (name, rule, gone) => {
+    const rules = (bytes: Uint8Array) =>
+      new TextDecoder()
+        .decode(parts(bytes)['xl/worksheets/sheet1.xml'])
+        .match(new RegExp(`<${rule}\\b`, 'g'))?.length
+    f.sheet().getRange('J30').setValue('kept')
+    const before = rules(await saved(name)) ?? 0
+    expect(before).toBeGreaterThan(1)
+    await remove('row', 1, 1)
+    expect(rules(await saved(name))).toBe(before - gone)
+  },
+  60_000,
+)
+
+it('a formula whose cells are deleted shows and saves #REF!, and Undo brings it back', async () => {
+  f.sheet().getRange('C9').setFormula('=A4*2')
+  await settle()
+  const formula = () => journal().edits.find((edit) => edit.formula)?.formula
+  expect(formula()).toBe('=A4*2')
+  await remove('row', 3, 3)
+  expect(f.sheet().getRange('C8').getFormula()).toBe('=#REF!*2')
+  expect(formula()).toBe('=#REF!*2')
+  await undo()
+  expect(f.sheet().getRange('C9').getFormula()).toBe('=A4*2')
+  expect(formula()).toBe('=A4*2')
+})
 
 it('what was edited on the deleted lines before the delete is back after Undo, and nothing else', async () => {
   const { editJournal } = f.state

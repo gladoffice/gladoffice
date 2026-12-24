@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The editor choice for formats two editors open (docs/spec/editors.md, Code & Text):
-// Markdown in Code & Text or (phase 6b) Docs; CSV and TSV in Sheets or Code & Text.
+// Markdown in Code & Text or Docs; CSV and TSV in Sheets or Code & Text.
 import { expect, test } from '@playwright/test'
-import { markdownEditors } from '../../apps/web/src/file-kind'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -14,13 +13,10 @@ const markdown = Buffer.from('# Plan\n\nFirst *step*.\n')
 
 test('Markdown opens in the chosen editor', async ({ page }) => {
   await dropFile(page, 'plan.md', markdown, 'text/markdown')
-  await editor(page, markdownEditors[0]!)
-  if (markdownEditors.length < 2)
-    await expect(page.locator('[data-editor-strip="markdown"]')).toHaveCount(0)
+  await editor(page, 'code')
 })
 
 test('a Markdown tab switches between source and document editing', async ({ page }) => {
-  test.skip(!markdownEditors.includes('docs'), 'Docs opens Markdown from phase 6b')
   await dropFile(page, 'plan.md', markdown, 'text/markdown')
   await editor(page, 'code')
   const strip = page.locator('[data-editor-strip="markdown"]')

@@ -12,6 +12,10 @@ import type { DvRule } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 /** Univer's DataValidationErrorStyle: INFO 0, STOP 1, WARNING 2 */
 export const DV_ERROR_STYLES = { information: 0, stop: 1, warning: 2 } as const
 
+/** Excel's lengths, which the op's schema (`dvRuleSchema`) has too: a list joined by commas, and the texts */
+export const DV_LIST_MAX = 255
+export const DV_TEXT_MAX = { errorTitle: 32, error: 255, promptTitle: 32, prompt: 255 } as const
+
 /**
  * `date1904`: the workbook counts dates from 1904, so its dates go in as that system's
  * serials; the grid compares them with the cells and the save writes them as they are. Else
@@ -27,10 +31,22 @@ export function dvRuleModel(rule: DvRule, date1904 = false): Record<string, unkn
 
 const DAY_MS = 86_400_000
 
-function serial1904(iso: string): string {
-  const days = (Date.parse(`${iso}T00:00:00Z`) - Date.UTC(1904, 0, 1)) / DAY_MS
+/** `YYYY-MM-DD`, or with ` HH:mm:ss`, as a 1904-dated workbook's serial; other text as it is */
+export function serial1904(iso: string): string {
+  const [date, time = '00:00:00'] = iso.split(' ')
+  const days = (Date.parse(`${date}T${time}Z`) - Date.UTC(1904, 0, 1)) / DAY_MS
   // the 1904 system has no serial before 1904: such a date stays text, as before
   return days >= 0 ? String(days) : iso
+}
+
+/** The date, with its time if it has one, that a 1904-dated workbook's serial is; other text as it is */
+export function iso1904(serial: string): string {
+  const days = serial.trim() ? Number(serial) : NaN
+  // Excel's last day, 9999-12-31
+  if (!(days >= 0 && days < 2_957_004)) return serial
+  const seconds = Math.round(days * 86_400)
+  const iso = new Date(Date.UTC(1904, 0, 1) + seconds * 1000).toISOString()
+  return seconds % 86_400 ? `${iso.slice(0, 10)} ${iso.slice(11, 19)}` : iso.slice(0, 10)
 }
 
 function criteria(rule: DvRule): Record<string, unknown> {

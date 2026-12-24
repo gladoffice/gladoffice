@@ -7,7 +7,8 @@ import {
   DELIMITER_CHOICES,
   type CsvChoice,
   parseCsvAuto,
-} from '@gladoffice/xlsx-gateway/gateway/csv-import'
+} from '@gladoffice/xlsx-gateway/glad/csv-import'
+import { dedupeSheetName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { CliError, EXIT, type Warning } from '../result'
 import { flagString, type ParsedArgs } from '../args'
@@ -94,12 +95,7 @@ export async function csvToXlsx(
 
 /** Excel sheet name from a file stem: forbidden characters become `_`, edge apostrophes go, 31 chars max. */
 export function sheetNameFromStem(stem: string): string {
-  const name = stem
-    .replace(/[\\/?*[\]:]/g, '_')
-    .replace(/^'+|'+$/g, '')
-    .slice(0, 31)
-    .replace(/'+$/, '')
-  return name || 'Sheet1'
+  return stem ? dedupeSheetName(stem) : 'Sheet1'
 }
 
 /** The warning codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */

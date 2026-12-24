@@ -124,6 +124,7 @@ import {
 import { installFormulaNullResultFix } from '../formula-null-result'
 import { installNumberFormatFix } from '../numfmt-fix'
 import { installRegionTyping } from '../region-typing'
+import { installValidationDates } from '../validation-dates'
 import { provideRegionPaste } from '../region-paste-loader'
 import { installIfsEmptySetFix } from '../ifs-empty-set'
 import { installCriteriaCompareCacheFix } from '../criteria-compare-cache'
@@ -419,6 +420,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   )
   const date1904 = () => lazyWorkbookRef.current?.file.date1904 === true
   const regionTypingDisposable = installRegionTyping(runtime, date1904)
+  const validationDatesDisposable = installValidationDates(runtime, date1904)
   provideRegionPaste(runtime, date1904, setMessage)
   const errorAlignDisposable = installErrorValueAlignment(runtime)
   // CELL("filename") resolves the session's file.
@@ -899,6 +901,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     functionProbeDisposable.dispose()
     numberFormatFixDisposable.dispose()
     regionTypingDisposable.dispose()
+    validationDatesDisposable.dispose()
     errorAlignDisposable.dispose()
     cellFilenameDisposable.dispose()
     rateFallbackDisposable.dispose()

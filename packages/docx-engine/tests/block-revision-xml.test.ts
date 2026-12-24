@@ -5,16 +5,63 @@ import {
   paragraphRevisionXml,
   readParagraphRevision,
   readTableRevision,
+  setMarkRevisions,
   splitSdtShell,
   tableRevisionXml,
   unwrapBlockRevision,
 } from '../src/block-revision-xml'
 import { generateTableModelXml, parseDocx, saveDocx } from '../src/index'
-import { buildDocx } from './helpers/build-docx'
+import { buildDocx, IMAGE_PARAGRAPH_XML } from './helpers/build-docx'
 
 const mark = { kind: 'del' as const, author: 'Ann & Co', date: '2026-10-28T00:00:00Z' }
 
+describe('the tracked changes of a paragraph mark', () => {
+  const ann = { author: 'Ann', date: '2026-10-28T00:00:00Z', id: '7' }
+  const held = '<w:ins w:id="7" w:author="Ann" w:date="2026-10-28T00:00:00Z" w16du:dateUtc="x"/>'
+  const pPr = `<w:pPr><w:jc w:val="center"/><w:rPr>${held}<w:b/></w:rPr><w:sectPr/></w:pPr>`
+
+  it('one that is there keeps its bytes, a new one goes after it, in schema order', () => {
+    expect(setMarkRevisions(pPr, {})).toBe(pPr)
+    expect(setMarkRevisions(pPr, { paraMarkIns: ann, paraMarkDel: null })).toBe(pPr)
+    expect(
+      setMarkRevisions(pPr, { paraMarkIns: ann, paraMarkDel: { author: 'Bo', id: '8' } }),
+    ).toBe(pPr.replace(held, `${held}<w:del w:id="8" w:author="Bo"/>`))
+  })
+
+  it('one that is settled goes, a move too, and leaves no empty properties', () => {
+    expect(setMarkRevisions(pPr, { paraMarkIns: null })).toBe(pPr.replace(held, ''))
+    const moved = '<w:pPr><w:rPr><w:moveFrom w:id="1" w:author="Ann"/></w:rPr></w:pPr>'
+    expect(setMarkRevisions(moved, { paraMarkDel: null })).toBe('')
+    expect(setMarkRevisions('', { paraMarkDel: { author: 'Bo', id: '8' } })).toBe(
+      '<w:pPr><w:rPr><w:del w:id="8" w:author="Bo"/></w:rPr></w:pPr>',
+    )
+  })
+
+  it('the old properties of a format change keep theirs', () => {
+    const old = `<w:pPrChange w:id="2" w:author="Ann"><w:pPr>${pPr.slice(7)}</w:pPrChange>`
+    const changed = `<w:pPr><w:rPr>${held}</w:rPr>${old}</w:pPr>`
+    expect(setMarkRevisions(changed, { paraMarkIns: null })).toBe(`<w:pPr>${old}</w:pPr>`)
+  })
+})
+
 describe('whole-paragraph revisions in Word form', () => {
+  it('a picture deleted with the words beside it is a deleted run, as they are', async () => {
+    const del = '<w:del w:id="1" w:author="Ann">'
+    const picture = IMAGE_PARAGRAPH_XML.replace(/^<w:p>|<\/w:p>$/g, '')
+    const bytes = await buildDocx({
+      withImage: true,
+      bodyXml:
+        `<w:p><w:pPr><w:rPr>${del.replace('>', '/>')}</w:rPr></w:pPr>${del}` +
+        `<w:r><w:delText>words</w:delText></w:r>${picture}</w:del></w:p><w:p/>`,
+    })
+    const [block] = (await parseDocx(bytes)).blocks
+    expect(block!.type).toBe('paragraph')
+    expect(block!.runs!.map((run) => [run.text, !!run.image, run.del?.author])).toEqual([
+      ['words', false, 'Ann'],
+      ['', true, 'Ann'],
+    ])
+  })
+
   it('marks every run (also inside a hyperlink) and the paragraph mark, and reads it back', () => {
     const plain =
       '<w:p><w:pPr><w:jc w:val="center"/><w:rPr><w:b/></w:rPr></w:pPr>' +
@@ -77,10 +124,10 @@ const REFERENCED_AUTHOR_P =
 async function typeOneCharAndSave(): Promise<string> {
   const parsed = await parseDocx(await buildDocx({ bodyXml: REFERENCED_AUTHOR_P }))
   const block = parsed.blocks[0]
-  if (block.type !== 'paragraph' || !block.blockRevision) throw new Error('expected a revision')
+  if (block.type !== 'paragraph' || !block.paraMarkIns) throw new Error('expected a revision')
   const runs = block.runs!.map((r) => ({ ...r, text: `${r.text}x` }))
   const saved = await saveDocx(parsed, [
-    { kind: 'generated', block: { type: 'paragraph', runs }, revision: block.blockRevision },
+    { kind: 'generated', block: { type: 'paragraph', runs, paraMarkIns: block.paraMarkIns } },
   ])
   return (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
 }
@@ -99,13 +146,10 @@ describe('whole-paragraph revision attributes on save', () => {
     expect(xml).not.toContain('&amp;#233;')
   })
 
-  it('a rewritten whole-paragraph revision gives its runs ids apart from the paragraph mark', async () => {
+  it('a rewritten whole-paragraph revision keeps the ids of its runs and its paragraph mark', async () => {
     const xml = await typeOneCharAndSave()
     const ids = [...xml.matchAll(/<w:(?:ins|del)\b[^>]*\bw:id="([^"]*)"/g)].map((m) => m[1])
-    expect(ids.length).toBeGreaterThanOrEqual(2)
-    expect(ids[0]).toBe('7')
-    expect(new Set(ids).size).toBe(ids.length)
-    expect(Number(ids[1])).toBeGreaterThan(8)
+    expect(ids).toEqual(['7', '8'])
   })
 
   it('a rewritten deleted paragraph with comments keeps one deletion around its runs', () => {

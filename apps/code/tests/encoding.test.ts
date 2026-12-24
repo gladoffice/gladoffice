@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
-import { EditorNotReadyError, type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { TEXT_ENCODINGS } from '@gladoffice/platform/text'
 import { encodeText } from '@gladoffice/platform/text-legacy'
 import { mountEditor } from '../src/index'
 
@@ -14,6 +15,7 @@ function context(file?: OfficeFile, lang = 'zh'): EditorContext {
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     request: vi.fn(),
+    onSaveAsFirst: vi.fn(),
     exportFile: vi.fn(async () => true),
   }
 }
@@ -127,8 +129,6 @@ describe('encodings and line endings in Code & Text', () => {
     expect(host.querySelector('.code-notice')!.textContent).toContain('Not saved')
     // the encoding stays the one chosen: nothing switched to UTF-8 behind the user's back
     expect(picker('encoding').textContent?.trim()).toBe('Western')
-    // nor through a recovery copy a restored tab would save over the file: recovery waits
-    await expect(handle.save({ background: true })).rejects.toThrow(EditorNotReadyError)
     expect(host.querySelector('.code-notice')!.textContent).toContain('Not saved')
     // choosing an encoding that holds it saves, and the notice goes
     choose('encoding', 'save', 'utf-8')
@@ -136,6 +136,33 @@ describe('encodings and line endings in Code & Text', () => {
     flushSync()
     expect(host.querySelector('.code-notice')).toBeNull()
     handle.dispose()
+  })
+
+  it('text the chosen encoding cannot hold is in a UTF-8 recovery copy, which keeps the choice', async () => {
+    const western = 'Café crème, déjà vu.\n'
+    const { handle, editor, choose } = await open(
+      file('notes.txt', encodeText(western, 'windows-1252', false)!),
+      'en',
+    )
+    choose('encoding', 'save', 'windows-1252')
+    editor.dispatch({ changes: { from: 0, insert: '😀' } })
+    flushSync()
+    const copy = await handle.save({ background: true })
+    handle.dispose()
+    // restored, the first Save asks where: the file is in another encoding
+    expect(copy).toMatchObject({ id: 'f1', name: 'notes.txt', saveAsFirst: true })
+    const restored = await open(copy, 'en')
+    expect(restored.editor.state.doc.toString()).toBe(`😀${western}`)
+    expect(restored.picker('encoding').textContent?.trim()).toBe('UTF-8 → Western')
+    // as in the tab that was lost, Save writes the chosen encoding or nothing
+    await expect(restored.handle.save()).rejects.toThrow(/Not saved: .*Windows-1252/)
+    expect((await restored.handle.save({ background: true })).bytes).toEqual(copy.bytes)
+    restored.editor.dispatch({ changes: { from: 0, to: 2 } })
+    flushSync()
+    const saved = await restored.handle.save()
+    expect([...saved.bytes]).toEqual([...encodeText(western, 'windows-1252', false)!])
+    expect(saved.mimeType).toBe('text/plain;x-save-encoding=windows-1252')
+    restored.handle.dispose()
   })
 
   it('Reopen with encoding reads the bytes again and is disabled after an edit', async () => {
@@ -159,9 +186,34 @@ describe('encodings and line endings in Code & Text', () => {
     const reopen = host.querySelectorAll<HTMLButtonElement>(
       '.code-status-menu [data-group="reopen"] [data-value]',
     )
-    expect(reopen.length).toBe(8)
+    expect(reopen.length).toBe(TEXT_ENCODINGS.length)
     expect([...reopen].every((button) => button.disabled)).toBe(true)
     handle.dispose()
+  })
+
+  it('a file with a byte that is not UTF-8 says so, and its first Save asks where', async () => {
+    const start = [...new TextEncoder().encode(`${'naïve café, 東京\n'.repeat(3)}error `)]
+    const bytes = Uint8Array.of(...start, 0xe9, 0x0a)
+    for (const damaged of [bytes, Uint8Array.of(0xef, 0xbb, 0xbf, ...bytes)]) {
+      const { ctx, host, handle, choose } = await open(file('server.log', damaged), 'en')
+      const notice = () => host.querySelector('.code-notice')?.textContent
+      expect(notice()).toBe(
+        'Some bytes are not UTF-8 text and show as \uFFFD. The first Save asks where, so the original stays as it is.',
+      )
+      expect(ctx.onSaveAsFirst).toHaveBeenCalledOnce()
+      // read in an encoding that has a character for every byte, nothing is lost
+      choose('encoding', 'reopen', 'windows-1252')
+      expect(notice()).toBeUndefined()
+      // unedited, the bytes go back as they were
+      expect((await handle.save()).bytes).toEqual(damaged)
+      handle.dispose()
+      host.remove()
+    }
+    // U+FFFD written in the file itself is a character like any other
+    const whole = await open(file('a.txt', new TextEncoder().encode('a\uFFFDb')), 'en')
+    expect(whole.ctx.onSaveAsFirst).not.toHaveBeenCalled()
+    expect(whole.host.querySelector('.code-notice')).toBeNull()
+    whole.handle.dispose()
   })
 
   it('the line-ending picker converts CRLF to LF and back', async () => {

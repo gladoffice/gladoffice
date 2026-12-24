@@ -736,13 +736,18 @@ export function gradientPaint(
     y: gradientCoordinate(y, 'y', definition, bounds, viewport),
   })
   const stops = definition.stops.map((stop) => ({ ...stop }))
-  if (definition.type === 'linear')
-    return {
-      kind: 'linear-gradient',
-      from: at(definition.x1, definition.y1),
-      to: at(definition.x2, definition.y2),
-      stops,
+  if (definition.type === 'linear') {
+    const from = at(definition.x1, definition.y1)
+    let to = at(definition.x2, definition.y2)
+    const { width, height } = bounds
+    if (definition.units === 'objectBoundingBox' && to.x !== from.x && to.y !== from.y) {
+      // the box stretches the lines of one colour too: this end gives the same lines
+      const [u, v] = [(to.x - from.x) / width, (to.y - from.y) / height]
+      const by = (u * u + v * v) / ((u / width) ** 2 + (v / height) ** 2)
+      to = { x: from.x + (u / width) * by, y: from.y + (v / height) * by }
     }
+    return { kind: 'linear-gradient', from, to, stops }
+  }
   const center = at(definition.cx, definition.cy)
   const focal = at(definition.fx, definition.fy)
   const radius = gradientRadius(definition, definition.r, bounds, viewport)

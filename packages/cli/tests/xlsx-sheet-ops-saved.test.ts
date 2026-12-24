@@ -28,7 +28,7 @@ async function fixture(
     const result = await run(['sheet', 'apply', path, '--ops', ops, '--json'])
     expect(result.code, result.stdout + result.stderr).toBe(0)
   }
-  return { path, apply }
+  return { path, apply, ops: join(dir, 'ops.json') }
 }
 
 it('clearCell removes a saved value and formula while keeping neighboring cells', async () => {
@@ -45,6 +45,20 @@ it('clearCell removes a saved value and formula while keeping neighboring cells'
   expect(saved.get('A1')).toEqual({ value: 'Keep' })
   expect(saved.get('A2')).toEqual({ value: 7 })
   expect(await part(path, 'xl/worksheets/sheet1.xml')).not.toContain('<f>A2*2</f>')
+})
+
+it('protectSheet refuses a password instead of dropping it', async () => {
+  const { path, ops } = await fixture()
+  for (const extra of [{ password: 'secret' }, { allow: { sort: true } }]) {
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'protectSheet', sheet: 'table', protected: true, ...extra }]),
+    )
+    const result = await run(['sheet', 'apply', path, '--ops', ops, '--json'])
+    expect(result.code).toBe(1)
+    expect(result.json().message).toContain(`unknown field "${Object.keys(extra)[0]}"`)
+  }
+  expect(await part(path, 'xl/worksheets/sheet1.xml')).not.toContain('<sheetProtection')
 })
 
 it('protectSheet changes only the named Archive sheet and false removes saved protection', async () => {

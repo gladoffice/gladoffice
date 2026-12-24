@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
-import { readParagraphRevision, readTableRevision } from './block-revision-xml'
+import {
+  paragraphRevisionXml,
+  readParagraphRevision,
+  readTableRevision,
+} from './block-revision-xml'
 import type { JSZipObject } from 'jszip'
 import { LAZY_MEDIA_PLACEHOLDER_BYTES, lazyMediaHashOf, lazyMediaUrl } from './lazy-media'
 import { parseCustGeom } from '@gladoffice/pptx-engine/custgeom'
@@ -884,6 +888,7 @@ async function buildBlock(
   xml: string,
   ctx: BuildContext,
   zoteroField?: ZoteroFieldParagraph,
+  plainXml?: string,
 ): Promise<Block> {
   const base = { id: `b${index}`, docxIndex: index, originalXml: xml }
 
@@ -894,13 +899,6 @@ async function buildBlock(
       (entry) => entry.name === 'w:p' || entry.name === 'w:tbl',
     )
     if (child) {
-      // wrapper offsets keep sectionAt on the right section for the inner block
-      const inner = await buildBlock(
-        { name: child.name, start: el.start, end: el.end },
-        index,
-        child.xml,
-        ctx,
-      )
       let revisionAttrs: Record<string, string> = {}
       try {
         const parsed = xmlParser.parse(xml) as XNode[]
@@ -909,22 +907,34 @@ async function buildBlock(
       } catch {
         /* malformed wrapper remains a protected passthrough */
       }
-      inner.originalXml = xml
-      inner.blockRevision = {
-        kind: el.name === 'w:ins' ? 'ins' : 'del',
+      const mark = {
+        kind: el.name === 'w:ins' ? ('ins' as const) : ('del' as const),
         author: revisionAttrs['w:author'] ?? '',
         ...(revisionAttrs['w:date'] ? { date: revisionAttrs['w:date'] } : {}),
         ...(revisionAttrs['w:id'] ? { id: revisionAttrs['w:id'] } : {}),
       }
+      const paragraph = paragraphRevisionXml(child.xml, mark)
+      // wrapper offsets keep sectionAt on the right section for the inner block
+      const inner = await buildBlock(
+        { name: child.name, start: el.start, end: el.end },
+        index,
+        paragraph ?? child.xml,
+        ctx,
+      )
+      inner.originalXml = xml
+      if (!paragraph) inner.blockRevision = mark
       return inner
     }
   }
 
-  if (el.name === 'w:p' || el.name === 'w:tbl') {
-    // a whole paragraph or table inserted or deleted, in Word's form: its runs and rows marked
+  if (plainXml === undefined && (el.name === 'w:p' || el.name === 'w:tbl')) {
+    // a whole picture, equation or table inserted or deleted, in Word's form: its runs and rows
+    // marked. Text keeps the change on its runs and its paragraph mark.
     const revised = el.name === 'w:p' ? readParagraphRevision(xml) : readTableRevision(xml)
     if (revised) {
       const inner = await buildBlock(el, index, revised.plainXml, ctx, zoteroField)
+      if (inner.runs && ['paragraph', 'heading', 'listItem'].includes(inner.type))
+        return buildBlock(el, index, xml, ctx, zoteroField, revised.plainXml)
       inner.originalXml = xml
       inner.blockRevision = revised.mark
       return inner
@@ -1011,11 +1021,13 @@ async function buildBlock(
   // from the save options; hide them from detection so an annotated text
   // paragraph stays an editable paragraph instead of a protected drawing.
   // Drawings Word hides (wp:docPr hidden) are not drawn either.
+  // Deleted words are words here: a picture beside them is no picture alone.
+  const read = plainXml ?? xml
   const detect = stripHiddenDrawings(
     stripInkRuns(
-      xml.includes('<mc:Fallback')
-        ? xml.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
-        : xml,
+      read.includes('<mc:Fallback')
+        ? read.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
+        : read,
     ),
   )
 
@@ -2185,19 +2197,8 @@ function buildTextParagraph(
 
   // --- deleted paragraph mark (w:pPr/w:rPr/w:del); a mark moved away leaves
   // its old place like a deleted one (rawPPr keeps the w:moveFrom for save) ---
-  let paraMarkDel: Block['paraMarkDel']
-  let paraMarkIns: Block['paraMarkIns']
-  {
-    const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
-    if (paraMarkInserted(pPr)) paraMarkIns = true
-    const delEl = pRPr ? (findChild(pRPr, 'w:del') ?? findChild(pRPr, 'w:moveFrom')) : undefined
-    if (delEl) {
-      const a = attrsOf(delEl)
-      paraMarkDel = { author: a['w:author'] ?? '' }
-      if (a['w:date']) paraMarkDel.date = a['w:date']
-      if (a['w:id']) paraMarkDel.id = a['w:id']
-    }
-  }
+  const paraMarkDel = paraMarkRevision(pPr, 'w:del', 'w:moveFrom')
+  const paraMarkIns = paraMarkRevision(pPr, 'w:ins', 'w:moveTo')
 
   // list item?
   const listRef = listRefOf(ctx, pPr, styleId)
@@ -4011,6 +4012,8 @@ function extractRuns(
   let fieldSeparated = zoteroField !== undefined && zoteroField.part !== 'begin'
   let fieldCached = ''
   let fieldCachedRuns: Run[] = []
+  // the note marks in a field's result, a citation's for one: they follow it in the model
+  let fieldNoteMarks: [XNode, RevCtx | undefined][] = []
   let fieldBeginRun: XNode | null = null
   let fieldDirty = false
   // the runs of the open field's code, begin through separate (a citation keeps them as read)
@@ -4232,6 +4235,9 @@ function extractRuns(
           fieldCachedRuns = []
           fieldBeginRun = null
           fieldCode = null
+          const marks = fieldNoteMarks
+          fieldNoteMarks = []
+          for (const [mark, markRev] of marks) handleRun(mark, link, markRev)
         }
       }
       return
@@ -4239,6 +4245,11 @@ function extractRuns(
     if (fieldDepth > 0) {
       // keep the fragment index aligned even for ruby inside a field cache
       if (findChild(node, 'w:ruby')) rubyIndex++
+      if (
+        fieldSeparated &&
+        (findChild(node, 'w:footnoteReference') ?? findChild(node, 'w:endnoteReference'))
+      )
+        fieldNoteMarks.push([node, rev])
       const instr = findChild(node, 'w:instrText')
       if (instr) fieldInstr += textOf(instr)
       else if (fieldSeparated && fieldDepth === 1) {
@@ -4294,7 +4305,18 @@ function extractRuns(
             .replace(/(<\/?w:)delText\b/g, '$1t')
           text = plainText(mark) || (mark && '*')
         }
-        const noteRef = { kind, id, ...(mark === undefined ? {} : { mark }) } as const
+        const rPr = findChild(node, 'w:rPr')
+        const style = attrsOf(findChild(rPr ?? {}, 'w:rStyle') ?? {})['w:val']
+        const hidden =
+          (rPr && onOffOf(rPr, 'w:vanish')) ??
+          (style ? ctx.styles?.get(style)?.display?.vanish : undefined) ??
+          paraVanish
+        const noteRef = {
+          kind,
+          id,
+          ...(mark === undefined ? {} : { mark }),
+          ...(hidden ? { hidden } : {}),
+        } as const
         pushRun({ text, noteRef, ...(link ? { link } : {}) }, rev)
         return
       }
@@ -5675,10 +5697,22 @@ function hasDeepChildOutside(node: XNode, names: Set<string>, skip?: Set<string>
   return false
 }
 
-/** An inserted or moved-here paragraph mark: the paragraph did not exist before (Original view). */
-function paraMarkInserted(pPr: XNode | undefined): boolean {
+/** The tracked insertion or deletion of a paragraph mark, or its half of a move. */
+function paraMarkRevision(
+  pPr: XNode | undefined,
+  tag: string,
+  moveTag: string,
+): RevisionInfo | undefined {
   const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
-  return !!pRPr && !!(findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo'))
+  const el = pRPr ? (findChild(pRPr, tag) ?? findChild(pRPr, moveTag)) : undefined
+  if (!el) return undefined
+  const a = attrsOf(el)
+  return {
+    author: a['w:author'] ?? '',
+    ...(a['w:date'] ? { date: a['w:date'] } : {}),
+    ...(a['w:id'] ? { id: a['w:id'] } : {}),
+    ...(nameOf(el) === moveTag ? { move: {} } : {}),
+  }
 }
 
 /** the innermost block content control around each paragraph of a cell (nested tables keep theirs) */
@@ -5867,6 +5901,7 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
     const emptySz = markSized ? emptyParaSizeHalfPoints(p, pPr, spaceOnly) : undefined
     const emptyFont = markSized ? emptyParaMarkFont(p, pPr, ctx.themeFonts, spaceOnly) : undefined
     const markSz = cellRef ? emptyParaSizeHalfPoints(p, pPr, true) : undefined
+    const paraMarkIns = paraMarkRevision(pPr, 'w:ins', 'w:moveTo')
     richParas.push({
       ...format,
       // Word aligns a display equation by its m:jc, never by the paragraph's w:jc
@@ -5876,7 +5911,7 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
       ...(emptyFont ? { emptyRunFontFamily: emptyFont } : {}),
       ...(markSz ? { markSizeHalfPoints: markSz } : {}),
       ...(list ? { list } : {}),
-      ...(paraMarkInserted(pPr) ? { paraMarkIns: true as const } : {}),
+      ...(paraMarkIns ? { paraMarkIns } : {}),
       ...(controls.has(block) ? { control: controls.get(block)! } : {}),
       runs,
     })

@@ -87,6 +87,18 @@ describe('sheet apply: the trial ops', () => {
     expect(formats.B15?.numberFormat).toBeUndefined()
   })
 
+  it('addPivot refuses a Show values as mode the file could not hold, in words', async () => {
+    const out = await budget()
+    const values = [
+      { field: 'Actual', agg: 'sum', showDataAs: 'rankDescending', baseField: 'Category' },
+    ]
+    const r = await apply(out, [{ ...PIVOT, values }])
+    expect(r.code).toBe(1)
+    expect(r.stdout + r.stderr).toContain(
+      'A pivot that shows its values as rankDescending cannot be saved yet. Use one of: percentOfTotal,',
+    )
+  })
+
   it("addPivot's data field names a number format styles.xml has", async () => {
     const out = await budget()
     const accounting = '_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)'

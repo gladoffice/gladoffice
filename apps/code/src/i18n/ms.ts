@@ -55,6 +55,8 @@ export default {
   reopenWithEncoding: 'Buka semula dengan pengekodan',
   saveWithEncoding: 'Simpan dengan pengekodan',
   lineEndingPicker: 'Pengakhir baris',
+  invalidBytes:
+    'Sesetengah bait bukan teks {encoding} dan dipaparkan sebagai �. Simpanan pertama akan bertanya lokasinya, jadi fail asal kekal seperti sedia ada.',
   notInEncoding:
     'Tidak disimpan: sesetengah aksara tidak dapat diwakili dalam pengekodan {encoding}. Pilih pengekodan lain di bawah “Simpan dengan pengekodan”.',
   convertFailed: 'Tidak disimpan sebagai {format}: {reason}',

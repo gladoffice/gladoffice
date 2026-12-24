@@ -14,6 +14,20 @@ async function part(path: string, name: string): Promise<string> {
 }
 
 describe('gladoffice sheet apply --ops (workbook DSL)', () => {
+  // docs/spec/editors/spreadsheet.md, Limits
+  it('a replace that makes a cell longer than Excel takes names the cell and writes nothing', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a'.repeat(20_000)]])
+    const before = readFileSync(out)
+    const ops = join(dir, 'ops.json')
+    const replace = { op: 'findReplace', sheet: 'table', range: 'A1:A1', find: 'a', replace: 'bb' }
+    writeFileSync(ops, JSON.stringify([replace]))
+    const result = await run(['sheet', 'apply', out, '--ops', ops])
+    expect(result.code).not.toBe(0)
+    expect(`${result.stdout}${result.stderr}`).toMatch(/table!A1: Excel holds at most 32,767/)
+    expect(readFileSync(out).equals(before)).toBe(true)
+  })
+
   it('setCell writes a string starting with "=" as a formula unless type is text', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a', 1]])
@@ -131,6 +145,25 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     const guide = await run(['guide', 'sheets', 'copyRange'])
     expect(guide.stdout).toContain('sourceSheet?')
     expect(guide.stdout).not.toContain('sourceSheetId')
+  })
+
+  it('moves a block to another place and empties its old cells', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [
+      ['a', 1],
+      ['b', 2],
+    ])
+    const ops = join(dir, 'move.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'moveRange', sheet: 'table', source: 'A1:B2', target: 'D4' }]),
+    )
+    expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
+    const sheet = await cells(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet.get('D4')).toEqual({ value: 'a' })
+    expect(sheet.get('E5')).toEqual({ value: 2 })
+    expect(sheet.get('A1')?.value ?? null).toBeNull()
+    expect(sheet.get('B2')?.value ?? null).toBeNull()
   })
 
   it('pastes transposed and refuses Paste Special formats headless', async () => {

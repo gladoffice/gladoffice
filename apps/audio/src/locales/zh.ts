@@ -89,6 +89,7 @@ export default {
   transport: '播放',
   microphoneBlocked:
     '浏览器已阻止使用麦克风。请在地址栏中为此网站允许使用麦克风，然后再次点击“录音”。',
+  recordingNotKept: '这段录音未能保留。',
   savedAsWav: '此浏览器无法保存{format}文件，声音将保存为{name}。',
   damaged: '{name}为空或已损坏。',
   mutedLeftOut: '{count, plural, other {#条静音音轨未包含在保存的文件中。}}',

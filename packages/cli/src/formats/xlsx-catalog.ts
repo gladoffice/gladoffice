@@ -26,6 +26,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'clearRange',
     'fillRange',
     'copyRange',
+    'moveRange',
     'findReplace',
     'sortRange',
     'convertToValues',
@@ -164,6 +165,8 @@ const NOTES: Record<string, string> = {
   groupRows:
     'group/ungroup move the outline level by one (0-7); hide_detail/show_detail hide or show the span and mark the next row as its summary',
   copyRange: 'paste values|formulas|formats and transpose are Paste Special; formats need the app',
+  moveRange:
+    'copies source to target as copyRange does (relative references shift, formulas elsewhere that read the block do not follow), then clears the source cells, keeping their formats; sourceSheet for another sheet; the two may not overlap',
   duplicateSheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
 }
 

@@ -90,6 +90,7 @@ export default {
   transport: 'Lecture',
   microphoneBlocked:
     'Le navigateur a bloqué le microphone. Autorisez-le pour ce site dans la barre d’adresse, puis appuyez de nouveau sur Enregistrer.',
+  recordingNotKept: 'L’enregistrement n’a pas été conservé.',
   savedAsWav:
     'Ce navigateur ne peut pas enregistrer de fichiers {format} ; l’audio sera enregistré sous {name}.',
   damaged: '{name} est vide ou endommagé.',

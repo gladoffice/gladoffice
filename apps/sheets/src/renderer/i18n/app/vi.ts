@@ -295,8 +295,6 @@ export const vi = {
     'PivotTable đọc dữ liệu từ một trang tính có hàng hoặc cột đã bị chèn hoặc xóa — không thể lưu như vậy. Hãy hoàn tác các thay đổi đó, rồi lưu.',
   appSaveSerializeFailed:
     'Không thể lưu sổ làm việc; các chỉnh sửa của bạn vẫn còn trong tài liệu đang mở',
-  appDeleteSpanFormulas:
-    'Một công thức chỉ tham chiếu đến các hàng/cột bị xóa — trước tiên hãy cập nhật hoặc xóa công thức đó.',
   appIconSetUnsupported:
     'Tổ hợp biểu tượng này không thể lưu vào xlsx — vui lòng chọn bộ biểu tượng khác.',
   appNeedFullLoadSort:
@@ -318,6 +316,10 @@ export const vi = {
   appDvNeedsIndexed:
     'Chỉnh sửa xác thực dữ liệu yêu cầu trang tính này phải được lập chỉ mục đầy đủ trước — vui lòng thử lại sau giây lát.',
   appPivotSheetNoDuplicate: 'Trang tính này chứa PivotTable — chưa hỗ trợ nhân bản trang tính.',
+  appDuplicateObjects:
+    'Trang tính này chứa bộ cắt dữ liệu, điều khiển biểu mẫu, đối tượng nhúng hoặc bảng được tải từ truy vấn — chưa hỗ trợ nhân bản trang tính.',
+  appDuplicateVisuals:
+    'Bản sao sẽ hiển thị các biểu đồ, hình ảnh và hình dạng của nó sau khi sổ làm việc được lưu và mở lại, đúng như hiện có trong tệp.',
   appDuplicateScopedNames:
     'Trang tính này có các tên đã xác định trong phạm vi trang tính — chưa hỗ trợ nhân bản trang tính.',
   appMoveRowsColsUnsaved:
@@ -325,6 +327,10 @@ export const vi = {
   appNoWorkbookOpen: 'Không có sổ làm việc nào đang mở.',
   appDvListOptions: 'Danh sách: {items}',
   appDvListFromRange: 'Danh sách (từ vùng {range})',
+  appDvListTooLong:
+    'Các lựa chọn gộp lại dài hơn {max} ký tự, Excel không mở được. Hãy nhập chúng vào các ô rồi chọn vùng đó.',
+  appDvMessageTooLong:
+    'Thông báo có thể chứa {max} ký tự, như trong Excel. Phần còn lại không được giữ lại.',
   appRuleBrokenRef: 'Tham chiếu bị hỏng (#REF!) — quy tắc này không bao giờ có thể áp dụng',
   appApplyTxFailed: 'Không thể áp dụng nhóm thay đổi.',
   appPreviewOtherWorkbook: 'Bản xem trước thuộc về một sổ làm việc khác — hãy tạo bản mới.',
@@ -395,6 +401,7 @@ export const vi = {
   appSelectTargetCellFirst: 'Trước tiên hãy chọn ô đích.',
   appConsolidateBadRef: 'Tham chiếu không hợp lệ: {ref}.',
   appNoSheetNamed: 'Không có trang tính nào tên là "{name}".',
+  appSheetNameChanged: 'Excel không chấp nhận tên trang tính đó. Tên hiện tại là “{name}”.',
   appConsolidateEmptySources: 'Các vùng nguồn đang trống.',
   appConsolidateOverlap: 'Vùng đầu ra chồng chéo với vùng nguồn — hãy chọn ô đích khác.',
   appConsolidateWriteFailed: 'Không thể ghi kết quả hợp nhất.',
@@ -571,6 +578,16 @@ export const vi = {
   appSavingEdits: 'Đang lưu {count} chỉnh sửa…',
   appSaved: 'Đã lưu.',
   appSavingAs: 'Đang lưu dưới dạng {format}…',
+  appThreadsBecameNotes:
+    'Các chuỗi nhận xét đã sửa được lưu thành ghi chú, không kèm ngày và dấu “đã giải quyết”: {count}',
+  appFormulaTooLong:
+    'Excel chỉ nhận tối đa 8.192 ký tự trong một công thức. Công thức này chưa được nhập.',
+  appCellTextCut:
+    'Excel chỉ chứa tối đa 32.767 ký tự trong một ô. Văn bản đã bị cắt tại đó và các định dạng bên trong đã bị bỏ.',
+  appHfTooLong:
+    'Các phần trái, giữa và phải chứa được tổng cộng 255 ký tự, kể cả mã trường. Hãy rút ngắn một trong các phần.',
+  appSaveErrAt:
+    'Sổ làm việc chưa được lưu vì tệp Excel không thể chứa nội dung tại {place}. Hãy thay đổi hoặc hoàn tác nội dung đó rồi lưu lại.',
   appSaveFailed: 'Không thể lưu sổ làm việc.',
   appCfRuleUnsaveable:
     'Quy tắc định dạng có điều kiện này không thể lưu vào xlsx — hãy chuyển sang loại quy tắc khác.',

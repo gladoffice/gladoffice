@@ -517,7 +517,7 @@ The play order follows the main sequence:
 sequence does, each effect with trigger `click` and `clickOn`, the object's element
 ([editors/design-slide-tools.md](editors/design-slide-tools.md), Effects started by a click on an
 object). A slide's timing written again writes them from the model, one sequence per object, after
-the main one; an object written as several shapes is clicked on its first. Two kinds are not
+the main one; an object written as several shapes, a group in a group too, is clicked on its first. Two kinds are not
 imported and are kept in the file: the sequence PowerPoint writes for every clip, a click
 on the clip that plays or pauses it, which the clip's own player does; and one that starts
 otherwise (a bookmark in a clip), on an object the import skipped, or with an effect that would be
@@ -527,7 +527,8 @@ import report lists with their slide (`animation.trigger`, lost, one count per e
 **Kept sequences.** The import and each save record the sequences the model has by their time
 nodes' ids (`PptxSource`, `triggers`); any other is kept, also beside one of the model that the
 same object starts. A save holds the kept ones while it writes the slide, then lets each go on with
-the shapes its elements are now (grouped, ungrouped, written again), the first where one is several.
+the shapes its elements are now (grouped, ungrouped, written again), the first where one is several,
+and with its effects' entries in the build list.
 It loses the effects on elements that are gone from the slide, and goes with the object that starts
 it or with its last effect. The save's notice then has the animation effect `trigger` (Lossy on
 export), as when an element became several shapes; a clip's own click to play goes with its clip
@@ -543,7 +544,8 @@ plain click steps`, `a sequence that something else than a click starts is liste
 kept`, `a kept sequence follows a shape that is written again`, `a kept sequence follows a shape in
 a group that is written again`, `a repeated effect is listed as lost and kept with its repeat`,
 `goes with the last shape it plays, and the save says so`, `goes on when its button or its answer is
-grouped`, `stays beside a new sequence of the same button, over several saves and an import`, `is there
+grouped`, `keeps the build entries of its effects when the timing is written again`, `a fresh export
+makes a group in a group the object to click on, by its first shape`, `stays beside a new sequence of the same button, over several saves and an import`, `is there
 after any edits unless its shapes are gone, and never goes unsaid` (random edits), `a
 timing PowerPoint 2010 wrote in two versions is read and written once`, `both versions stay while a
 kept effect needs the newer PowerPoint`, `a first effect of the slide itself goes beside the sequence
@@ -740,8 +742,20 @@ changes`, `a moved, resized or animated Office chart keeps its workbook and its 
      `a moved object without a picture stays on its slide`). A chart changed in more (its
      data, its look) is written again without a workbook: the old one would contradict it.
      The save's notice says so when it had one (`a chart whose data changed is written without
-its old workbook, and the save says so`). A SmartArt diagram changed in one of its shapes, hidden
-     ones too, is written as loose shapes, and counts in the notice as not exported (`SmartArt child
+its old workbook, and the save says so`). A shape that holds a PowerPoint equation (its
+     XML has an `m:oMath`: PowerPoint wraps the box in an `mc:AlternateContent` with the
+     equation in the Choice and a picture of it in the Fallback) is patched the same way
+     when only its frame or animations changed: the frame moves in both branches, the
+     equation keeps its bytes (`a moved, resized or turned equation box stays an equation,
+its frame changed in both branches`), and so are its name and its link (`a renamed, linked
+and unlinked equation box stays an equation, in both branches`). Any other change (fill, opacity, outline) writes the
+     box again as its picture, and the save's notice counts it as an element PowerPoint did
+     not get (`an equation box changed in more is written as its picture, and the save says
+so`), as it does a copy of the box, on its slide or another (`a copied equation box is a
+picture in PowerPoint, and the save says so`; `an equation box with the id of another shape
+is still the one moved, hidden or copied`). A SmartArt diagram changed in one of its
+     shapes, hidden ones too, is written as loose shapes, and counts in the notice as not
+     exported (`SmartArt child
 bullets are markers, saved as PowerPoint bullets`). A text box on the
      slide whose only change is typed text (the same paragraphs, each run formatted as
      before, in its frame) is not written again either, when its original shape's runs
@@ -1151,7 +1165,9 @@ animation effects as others or leaves them out` (each effect counted once, as
 `exportLosses` lists them; `export/pptx-notice.ts`), and, on a save onto a .pptx,
 `Changed charts saved without their Excel data: {count}` (Saving onto the original). A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
-already wrote those slides): `saving onto a PowerPoint file says when it plays animations as
+already wrote those slides). A save as .ppt or .odp says the same, once the converter has made
+the file: `saving as .ppt or .odp says what PowerPoint cannot hold, once the file is made`,
+`saving onto a PowerPoint file says when it plays animations as
 others`, `mount.test.ts`. An element without a name of its own is written under PowerPoint's default name
 (`Video 3`), never under its `.glad` id. Acceptance: `approximated animation effects are not
 counted as elements left out` (`tests/export.test.ts`), `an unnamed clip is written under

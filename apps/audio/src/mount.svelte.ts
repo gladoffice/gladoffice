@@ -388,10 +388,12 @@ export async function mountEditor(
   // a take is not in the document until it is a track: closing asks first, and one that does
   // not decode is offered as its own bytes (docs/spec/audio.md, Record)
   controller.onTake = async (recording, failed) => {
-    if (failed) await keepTake(failed).catch(sayFailure)
+    if (failed && !(await keepTake(failed).catch(sayFailure)))
+      controller.message = `${controller.t('recordingNotKept')} ${controller.message}`.trim()
     context.onBusy?.(recording ? controller.t('recordingBusy') : null)
   }
-  async function keepTake(take: Blob) {
+  /** false when the user, or another save prompt, dismissed the offer */
+  async function keepTake(take: Blob): Promise<boolean> {
     const type = take.type.split(';')[0] || 'audio/webm'
     const ext = /ogg/.test(type)
       ? 'ogg'
@@ -400,7 +402,7 @@ export async function mountEditor(
         : /wav/.test(type)
           ? 'wav'
           : 'webm'
-    await context.exportFile({
+    return context.exportFile({
       id: crypto.randomUUID(),
       name: `${controller.t('recordingName', { n: 1 })}.${ext}`,
       bytes: new Uint8Array(await take.arrayBuffer()),

@@ -296,6 +296,25 @@ it('add_shape adds text fill and anchor to the live visual model and save and un
   expect(toSaveVisualAdds(f.state.editJournal)).toEqual([])
 })
 
+it('add_chart charts only the columns it names, and refuses one outside the range', async () => {
+  const f = fixture()
+  f.sheet()
+    .getRange('A1:C3')
+    .setValues([
+      ['Region', 'Year', 'Sales'],
+      ['West', 2025, 10],
+      ['East', 2026, 20],
+    ])
+  const op = { op: 'add_chart', sheetId: 'data', chartType: 'column', dataRange: 'A1:C3' } as const
+  const refused = await apply(f, { ...op, columns: ['A', 'D'] })
+  expect(refused).toMatchObject({ ok: false })
+  expect(JSON.stringify(refused)).toContain('column D lies outside the dataRange')
+  expect(await apply(f, { ...op, columns: ['A', 'C'] })).toMatchObject({ ok: true })
+  expect(f.state.editJournal.visualAdds[0]!.chart!.series).toMatchObject([
+    { name: 'Sales', values: [10, 20], valuesRef: "'Data'!$C$2:$C$3" },
+  ])
+})
+
 it('add_chart reads live source values into series references and the chart save payload with undo', async () => {
   const f = fixture()
   f.sheet()

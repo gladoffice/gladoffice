@@ -11,7 +11,7 @@ import {
   type Worksheet,
 } from '@univerjs/core'
 import type { FindModel, IFindQuery } from '@univerjs/find-replace'
-import { occurrences, replaceOccurrences } from '@gladoffice/xlsx-gateway/domain/occurrences'
+import { occurrences, replaceOccurrences } from '@gladoffice/xlsx-gateway/glad/occurrences'
 import type { LazyCellMatch } from './lazy-find'
 import { typedText } from './text-to-columns'
 

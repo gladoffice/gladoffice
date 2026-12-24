@@ -614,11 +614,11 @@ export function executeWorkbookTool(
         const formulaCells: { sheetId: string; address: string }[] = outcome.plan.cellChanges
           .filter((c) => c.after.formula)
           .map((c) => ({ sheetId: c.sheetId, address: c.address }))
-        // fillRange / copyRange apply as range-level bulk writes (no
+        // fillRange / copyRange / moveRange apply as range-level bulk writes (no
         // per-cell plan entries), so read back each target's corners to
         // confirm the write actually landed and its shifted formulas compute.
         for (const op of operations) {
-          if (op.op !== 'fill_range' && op.op !== 'copy_range') continue
+          if (op.op !== 'fill_range' && op.op !== 'copy_range' && op.op !== 'move_range') continue
           const bounds = op.op === 'fill_range' ? parseRange(op.target) : copyTargetBounds(op)
           const first = formatAddress(bounds.startRow, bounds.startColumn)
           formulaCells.push({ sheetId: op.sheetId, address: first })

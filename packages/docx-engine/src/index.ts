@@ -109,6 +109,7 @@ export {
 export {
   paragraphRevisionXml,
   readParagraphRevision,
+  setMarkRevisions,
   unwrapBlockRevision,
 } from './block-revision-xml'
 export { scanBody, type BodyElement, type BodyScan } from './scan'
@@ -171,6 +172,7 @@ export { bibliographyLine, citationText, parseSourcesXml } from './sources'
 export { parseZoteroDocumentDataXml, patchZoteroDocumentDataXml } from './zotero-doc-props'
 export { CITATION_FIELD_RE } from './citation-fields'
 export { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE, themedRFonts } from './parse-props'
+export { bookmarkNamesOf } from './parse-props'
 export { readThemeColors, readThemeFonts } from './theme'
 export {
   DEFAULT_SPIN_COUNT,

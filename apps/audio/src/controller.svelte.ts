@@ -21,6 +21,7 @@ import {
   type AudioOpModules,
   type AudioOpsResult,
 } from '@gladoffice/audio-core/ops'
+import { LIMITS } from '@gladoffice/audio-core/project-fields'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EditorContext, LibraryApply } from '@gladoffice/platform'
 import { inSlices } from '@gladoffice/platform/slices'
@@ -35,6 +36,7 @@ import {
   cancelled,
   HeardMix,
   PREVIEW,
+  takeOps,
   taskText,
   type Heard,
   type Selection,
@@ -480,7 +482,9 @@ export class AudioController {
   async importAudio(): Promise<void> {
     const file = await this.pickFile()
     const channels = file && (await this.#load(file))
-    if (channels) this.#newTrack(file.name.replace(/\.[^.]+$/, ''), channels, this.selection.start)
+    if (!channels) return
+    const name = [...file.name.replace(/\.[^.]+$/, '')].slice(0, LIMITS.trackName).join('')
+    this.#newTrack(name, channels, this.selection.start)
   }
 
   /** a built-in sound effect, rendered at the document's rate, played once on its own */
@@ -655,6 +659,8 @@ export class AudioController {
       : this.range()
     if (b <= a) return
     this.stop()
+    // as a Play still mixing: a Stop, or the dialog's close, before it is ready wins
+    const pending = (this.#pending = { from: this.playhead })
     this.busy = true
     try {
       await nextPaint()
@@ -672,8 +678,10 @@ export class AudioController {
         op: crossfade ? this.#crossfadeOp(values[0]!, cursor - a) : effectOp(effect, values),
         ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
       })
-      this.#play(out, 0, undefined, undefined, true)
+      if (pending === this.#pending) this.#play(out, 0, undefined, undefined, true)
     } catch (error) {
+      if (pending !== this.#pending) return
+      this.#pending = undefined
       this.message = error instanceof Error ? error.message : String(error)
     } finally {
       this.busy = false
@@ -898,28 +906,21 @@ export class AudioController {
 
   /**
    * The recording as a track at the cursor, one undo step: "Recording n", the first free
-   * number; a document of one empty track (a new one) records into it.
+   * number; a document of one empty track (a new one) records into it. False when it did not
+   * go in (a read-only project, no memory left), and the message says why.
    */
-  #recorded(channels: Channels): void {
-    const names = new Set(this.doc.tracks.map((t) => t.name))
-    let n = 1
-    while (names.has(this.t('recordingName', { n }))) n++
-    const name = this.t('recordingName', { n })
-    const [only] = this.doc.tracks
-    const empty = this.doc.tracks.length === 1 && only && !only.clips.length
+  #recorded(channels: Channels): boolean {
+    const at = this.selection.start / this.rate
+    const { name, ops } = takeOps(this.doc, (n) => this.t('recordingName', { n }), at)
     this.stop()
     this.message = ''
-    this.#took(
-      applyAudioOpsSync(
-        this.doc,
-        [
-          ...(empty ? [{ op: 'removeTrack', track: only.id }] : []),
-          { op: 'addTrack', name, file: name, at: this.selection.start / this.rate },
-        ],
-        this.#env(),
-        { files: new Map([[name, channels]]) },
-      ),
-    )
+    try {
+      const files = new Map([[name, channels]])
+      return !('failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), { files })))
+    } catch (error) {
+      this.message = error instanceof Error ? error.message : String(error)
+      return false
+    }
   }
   #recordStart = 0
   /** the recording's clock runs while recording in front; it reads the time, so it catches up */
@@ -941,8 +942,8 @@ export class AudioController {
       clearInterval(this.#clock)
       const take = await recording.stop()
       const channels = await this.#load(take, false)
-      if (channels) this.#recorded(channels)
-      await this.onTake?.(false, channels ? undefined : take)
+      const kept = !!channels && this.#recorded(channels)
+      await this.onTake?.(false, kept ? undefined : take)
       this.recordWaits = false
       return
     }

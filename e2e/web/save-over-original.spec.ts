@@ -52,13 +52,23 @@ async function openOnDisk(page: Page, name: string, bytes: Uint8Array) {
 async function onDisk(page: Page, name: string): Promise<Buffer | null> {
   const bytes = await page.evaluate(async (name) => {
     const root = await navigator.storage.getDirectory()
-    const handle = await root.getFileHandle(name).catch(() => null)
-    return handle && [...new Uint8Array(await (await handle.getFile()).arrayBuffer())]
+    for (;;) {
+      const handle = await root.getFileHandle(name).catch(() => null)
+      if (!handle) return null
+      try {
+        return [...new Uint8Array(await (await handle.getFile()).arrayBuffer())]
+      } catch (error) {
+        // a file the save replaces between its handle and its read: looks again
+        if ((error as Error).name !== 'NotReadableError') throw error
+      }
+    }
   }, name)
   return bytes && Buffer.from(bytes)
 }
 
-const dirty = (page: Page) => page.locator('.tab[aria-selected="true"] .dirty-dot')
+// a running Save shows its ring in the dot's place: hidden only once the file is written too
+const dirty = (page: Page) =>
+  page.locator('.tab[aria-selected="true"]').locator('.dirty-dot, .tab-saving')
 
 /** Reverses the open sound and waits for its recovery copy, a WAV whatever the file is. */
 async function reverse(page: Page, copy: string) {

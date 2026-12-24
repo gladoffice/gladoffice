@@ -1283,6 +1283,60 @@ describe('MusicXML import fidelity (schema 4)', () => {
     await roundTrip(doc)
   })
 
+  it('musicxml splits a measure longer than a bar can be, and no note is lost', async () => {
+    // chant: 149 notes in one measure, the 64th held over the place where the longest bar
+    // ends, so the first bar is cut a quarter earlier; that note is a chord with words before it
+    const q = (_: unknown, i: number) =>
+      `<note><pitch><step>${'CDEFGAB'[i % 7]}</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type></note>`
+    const line = (n: number) => Array.from({ length: n }, q).join('')
+    const held =
+      '<direction><direction-type><words>slow</words></direction-type></direction>' +
+      [4, 5]
+        .map(
+          (octave, i) =>
+            `<note>${i ? '<chord/>' : ''}<pitch><step>A</step><octave>${octave}</octave></pitch><duration>24</duration><type>half</type></note>`,
+        )
+        .join('')
+    const end = '<barline location="right"><repeat direction="backward"/></barline>'
+    const { doc, report } = await importMusicXml(
+      score(
+        `<measure number="1">${attrs}${line(63)}${held}${line(85)}${end}</measure><measure number="2">${line(4)}</measure>`,
+      ),
+    )
+    expect(report).toEqual([
+      {
+        kind: 'approximated',
+        part: 'Piano',
+        measure: 1,
+        what: 'measure longer than 16 whole notes split into 3 bars',
+      },
+    ])
+    const bars = doc.sections[0]!.bars
+    expect(bars.map((b) => b.partial)).toEqual([63 * 48, 64 * 48, 23 * 48, undefined])
+    expect(bars.map((b) => b.repeatEnd)).toEqual([undefined, undefined, 2, undefined])
+    expect(bars.map((_, i) => track(doc, 0, i).length)).toEqual([63, 63, 23, 4])
+    expect(eventPitches(track(doc, 0, 1)[0]!)).toEqual([69, 81])
+    full(doc)
+    await roundTrip(doc)
+  })
+
+  it('musicxml says how many notes of a measure it cannot split are left out', async () => {
+    const line = Array.from({ length: 70 }, () => note()).join('')
+    const { doc, report } = await importMusicXml(
+      score(
+        `<measure number="1">${attrs}${line}<backup><duration>840</duration></backup>${line.replaceAll('<type>', '<voice>2</voice><type>')}</measure>`,
+      ),
+    )
+    expect(report).toContainEqual({
+      kind: 'dropped',
+      part: 'Piano',
+      measure: 1,
+      what: '12 notes past the longest bar (16 whole notes) left out',
+    })
+    expect(report.some((r) => r.what.includes('to keep its notes'))).toBe(false)
+    full(doc)
+  })
+
   it('musicxml silences a notehead-less placeholder and gives its turn to the sounding note', async () => {
     // As OpenScore writes Haydn's turn between two notes (Op. 76 No. 3, II, bar 3).
     const q = (step: string, octave: number, type = 'quarter', duration = 12) =>
@@ -1588,6 +1642,32 @@ describe('MusicXML import fidelity (schema 4)', () => {
     expect(pitches(doc, 0)).toHaveLength(39)
     expect(pitches(doc, 1)).toHaveLength(1)
     full(doc)
+  })
+
+  it('musicxml ends a tuplet without marks where its notes fill a span', async () => {
+    const n = (type: string, d: number, ratio: string) =>
+      `<note><pitch><step>C</step><octave>4</octave></pitch><duration>${d}</duration><voice>1</voice><type>${type}</type><time-modification><actual-notes>${ratio[0]}</actual-notes><normal-notes>${ratio[2]}</normal-notes></time-modification></note>`
+    const read = async (notes: string) => {
+      const { doc, report } = await importMusicXml(
+        score(
+          `<measure number="1"><attributes><divisions>480</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>${notes}</measure>`,
+        ),
+      )
+      expect(report.filter((r) => /flattened|moved|rounded/.test(r.what))).toEqual([])
+      return track(doc, 0).map((e) => [e.dur.base, ...(e.tuplet ? [e.tuplet.unit] : [])])
+    }
+    const eighth = n('eighth', 160, '3:2')
+    const quarter = n('quarter', 320, '3:2')
+    // two triplets in a row, of eighths, and of a quarter and an eighth each way round
+    expect(await read(eighth.repeat(6))).toEqual([[8, 8], [8], [8], [8, 8], [8], [8]])
+    expect(await read(eighth + quarter + quarter + eighth)).toEqual([[8, 8], [4], [4, 8], [8]])
+    // three quarters fill no span before the last
+    expect(await read(quarter.repeat(3))).toEqual([[4, 4], [4], [4]])
+    // 480 divisions round a septuplet's notes
+    const seven = n('16th', 69, '7:4').repeat(6) + n('16th', 66, '7:4')
+    expect((await read(seven + seven)).map((e) => e.length)).toEqual([
+      2, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1,
+    ])
   })
 
   it('musicxml keeps a triplet whose notes slip by less than half a tick, either way', async () => {

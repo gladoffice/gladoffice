@@ -9,6 +9,7 @@ import { closeHistory } from '@tiptap/pm/history'
 import JSZip from 'jszip'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { createMarkdownCommands } from '../src/renderer/markdown-commands'
 import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
 import { editDuringSave } from '../../../tools/testing/edit-during-save.mjs'
@@ -23,16 +24,21 @@ vi.mock('@gladoffice/office-convert', async (importOriginal) => ({
 const cleanups: (() => void | Promise<void>)[] = []
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const bridge = () =>
-  (window as unknown as { __gladofficeDocs?: { editor: Editor } }).__gladofficeDocs
+  (window as unknown as { __gladofficeDocs?: { editor: Editor; getStatus(): string } })
+    .__gladofficeDocs
 // The host the entry hands its controller: View › New Window calls it.
-const hosts = vi.hoisted(() => ({ last: undefined as DocsHost | undefined }))
+const hosts = vi.hoisted(() => ({
+  last: undefined as DocsHost | undefined,
+  controller: undefined as
+    import('../src/renderer/document-controller.svelte').DocumentController | undefined,
+}))
 vi.mock('../src/renderer/document-controller.svelte', async (original) => {
   const actual = await original<typeof import('../src/renderer/document-controller.svelte')>()
   return {
     ...actual,
     createDocumentController: (options: Parameters<typeof actual.createDocumentController>[0]) => {
       hosts.last = options.host
-      return actual.createDocumentController(options)
+      return (hosts.controller = actual.createDocumentController(options))
     },
   }
 })
@@ -102,6 +108,7 @@ function context(file?: OfficeFile): EditorContext {
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    onSaveAsFirst: vi.fn(),
     exportFile: vi.fn(async () => true),
     openNew: vi.fn(),
     platform: {
@@ -433,3 +440,157 @@ it('Docs New Window without a document asks the shell for a blank document', asy
   expect(view.ctx.openNew).not.toHaveBeenCalled()
   expect(await view.handle.save()).toEqual(file)
 })
+
+const textFile = (name: string, text: string): OfficeFile => ({
+  id: name,
+  name,
+  mimeType: 'text/plain',
+  lastModified: 1234,
+  bytes: new TextEncoder().encode(text),
+})
+const center = (editor: Editor, at = 0) =>
+  flushSync(() => {
+    const node = editor.state.doc.nodeAt(at)!
+    editor.view.dispatch(
+      editor.state.tr.setNodeMarkup(at, undefined, { ...node.attrs, align: 'center' }),
+    )
+  })
+const shape = (editor: Editor) =>
+  (editor.getJSON().content ?? []).map((node) => [
+    node.type,
+    node.attrs?.align ?? null,
+    editor.schema.nodeFromJSON(node).textContent,
+  ])
+
+it.each([
+  ['Notes.txt', 'Plain words.\nMore.\n'],
+  ['Notes.md', '# Heading\n\nPlain **words**.\n'],
+  ['Notes.html', '<h1>Heading</h1><p>Plain <b>words</b>.</p>'],
+])(
+  'a recovery copy of %s holds formatting its format cannot, as a Word document',
+  async (name, text) => {
+    const view = await open({ file: textFile(name, text) })
+    const { editor } = await ready(view)
+    append(editor, ' Typed.')
+    // typing alone stays in the file's own format
+    const typed = await view.handle.save({ background: true })
+    expect([typed.name, typed.saveAsFirst]).toEqual([name, undefined])
+    expect(new TextDecoder().decode(typed.bytes)).toContain('Typed.')
+    center(editor)
+    append(editor, ' After.')
+    const copy = await view.handle.save({ background: true })
+    expect(copy).toMatchObject({
+      id: name,
+      name: 'Notes.docx',
+      mimeType: DOCX_MIME,
+      asNew: true,
+    })
+    const open1 = shape(editor)
+    expect(open1[0]![1]).toBe('center')
+    // the formatting undone, the copy is in the file's own format again
+    flushSync(() => {
+      editor.commands.undo()
+      editor.commands.undo()
+    })
+    expect((await view.handle.save({ background: true })).name).toBe(name)
+    await view.dispose()
+    const restored = await ready(await open({ file: copy }))
+    expect(shape(restored.editor)).toEqual(open1)
+  },
+)
+
+it('a Markdown recovery copy stays Markdown while Markdown holds every edit', async () => {
+  const file = textFile(
+    'Rich.md',
+    '---\na: b\n---\n\n# Title\n\nSome *text* with `code`.\n\n- one\n- two\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\n```js\nlet a\n```\n\nEnd.\n',
+  )
+  const view = await open({ file })
+  const { editor } = await ready(view)
+  const at = (text: string) => {
+    let found = 0
+    editor.state.doc.descendants((node, pos) => {
+      if (node.isText && node.text!.includes(text)) found = pos + node.text!.indexOf(text)
+    })
+    return found
+  }
+  const name = async () => (await view.handle.save({ background: true })).name
+  const steps: [string, () => void][] = [
+    ['typing', () => void editor.commands.insertContentAt(at('Some'), 'New ')],
+    ['a cell', () => void editor.commands.insertContentAt(at('2'), 'x')],
+    ['a list item', () => void editor.commands.insertContentAt(at('two') + 3, ' more')],
+    [
+      'a new paragraph',
+      () =>
+        void editor
+          .chain()
+          .setTextSelection(at('End.') + 2)
+          .splitBlock()
+          .run(),
+    ],
+    [
+      'bold',
+      () =>
+        void editor
+          .chain()
+          .setTextSelection({ from: at('Some'), to: at('Some') + 4 })
+          .setMark('bold')
+          .run(),
+    ],
+  ]
+  const commands = createMarkdownCommands(
+    () => editor,
+    () => true,
+    () => editor.state.doc.attrs.markdownId,
+  )
+  for (const id of ['heading-1', 'quote', 'bullet-list', 'code-block', 'divider'] as const)
+    steps.push([
+      id,
+      () => {
+        editor.commands.setTextSelection(at('Title'))
+        expect(commands.execute(id)).toBe(true)
+      },
+    ])
+  for (const [step, run] of steps) {
+    flushSync(run)
+    expect([step, await name()]).toEqual([step, 'Rich.md'])
+  }
+})
+
+it('a page colour given to a Markdown document is in its recovery copy', async () => {
+  const view = await open({ file: textFile('Notes.md', 'Words.\n') })
+  const { editor } = await ready(view)
+  append(editor, ' Typed.')
+  flushSync(() => {
+    const file = hosts.controller!.fileCtxRef.current
+    file.setPageColor('FFEEDD')
+    file.setPageColorDirty(true)
+  })
+  const copy = await view.handle.save({ background: true })
+  expect(copy.name).toBe('Notes.docx')
+  expect(await documentXml(copy)).toContain('FFEEDD')
+})
+
+it('formatting a Save as Markdown dropped is in the next recovery copy', async () => {
+  const view = await open({ file: textFile('Notes.md', 'Words.\n') })
+  const { editor } = await ready(view)
+  center(editor)
+  view.handle.saved!(await view.handle.save())
+  append(editor, ' Typed.')
+  expect((await view.handle.save({ background: true })).name).toBe('Notes.docx')
+})
+
+it.each(['list.md', 'list.txt', 'list.html'])(
+  'a text file with a byte that is not UTF-8 says so, and its first Save asks where: %s',
+  async (name) => {
+    // docs/spec/conversions.md, section 1
+    const whole = await open({ file: textFile(name, 'Größe, 東京\n'.repeat(3)) })
+    await ready(whole)
+    expect(whole.ctx.onSaveAsFirst).not.toHaveBeenCalled()
+    await whole.dispose()
+    const file = textFile(name, 'Größe, 東京\n'.repeat(3))
+    const view = await open({ file: { ...file, bytes: Uint8Array.of(...file.bytes, 0xe9) } })
+    await ready(view)
+    expect(view.ctx.onSaveAsFirst).toHaveBeenCalledOnce()
+    expect(bridge()!.getStatus()).toContain('invalid-bytes')
+  },
+)

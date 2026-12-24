@@ -3,7 +3,7 @@
 // answer with real handles of the origin private file system, which IndexedDB keeps, and the
 // test writes the files there as another program would.
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fileMenuItem, recoveryBytes, savedSession } from './helpers'
+import { closeActive, editor, fileMenuItem, recoveryBytes, savedSession } from './helpers'
 
 const question = (page: Page) => page.locator('#confirm-dialog')
 const activeTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
@@ -166,4 +166,41 @@ test('unsaved changes stay when the changed file is opened again and after a rel
   await page.keyboard.press('ControlOrMeta+s')
   await expect(question(page)).toContainText('“notes.txt” was changed on disk by another program')
   expect(await disk(page)).toEqual({ 'notes.txt': 'tuesday' })
+})
+
+test('a file on a slow drive says that it is opening; Cancel opens nothing, and it opens later', async ({
+  page,
+}) => {
+  await writeDisk(page, 'tuesday')
+  await closeActive(page)
+  await expect(page.locator('.tab')).toHaveCount(0)
+  // a drive that goes on answering, a byte at a time, and never ends
+  await page.evaluate(() => {
+    const read = FileSystemFileHandle.prototype.getFile
+    Object.assign(window, {
+      driveIsFast: () => (FileSystemFileHandle.prototype.getFile = read),
+    })
+    FileSystemFileHandle.prototype.getFile = async function () {
+      const file = await read.call(this)
+      let timer = 0
+      const stream = () =>
+        new ReadableStream({
+          start: (out) => {
+            timer = window.setInterval(() => out.enqueue(new Uint8Array(1)), 200)
+          },
+          cancel: () => clearInterval(timer),
+        })
+      return Object.defineProperties(file, { stream: { value: stream }, size: { value: 1e6 } })
+    }
+  })
+  const recent = page.locator('.recent-file', { hasText: 'notes.txt' })
+  await recent.click()
+  const notice = page.locator('.notice', { hasText: 'notes.txt: Opening…' })
+  await notice.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(notice).toHaveCount(0)
+  await expect(page.locator('.tab')).toHaveCount(0)
+
+  await page.evaluate(() => (window as unknown as { driveIsFast(): void }).driveIsFast())
+  await recent.click()
+  await expect(text(page)).toHaveText('tuesday')
 })

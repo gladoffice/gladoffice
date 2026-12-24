@@ -113,6 +113,24 @@ describe('the presenter window (desktop.md)', () => {
     expect(child.destroy).toHaveBeenCalledOnce()
   })
 
+  it('quitting leaves it to the main window, whose question may be answered with Cancel', async () => {
+    const { main, presenter, open } = show([laptop])
+    const { child } = open()
+    const closes = () => {
+      const event = { preventDefault: vi.fn() }
+      child.emit('close', event)
+      return !event.preventDefault.mock.calls.length
+    }
+    presenter.beforeQuit()
+    expect(closes()).toBe(false)
+    // cancelled: its own Close button works again
+    await new Promise((done) => setImmediate(done))
+    expect(closes()).toBe(true)
+    presenter.beforeQuit()
+    main.emit('closed')
+    expect(child.destroy).toHaveBeenCalledOnce()
+  })
+
   it('on one screen nothing moves, and the slides stay in reach beside the presenter window', () => {
     const { main, presenter, open } = show([laptop])
     const { options } = open()

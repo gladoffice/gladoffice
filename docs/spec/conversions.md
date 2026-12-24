@@ -63,17 +63,20 @@ only that. `@gladoffice/platform/text-legacy` has the full `decodeText`, `encode
 encoding loads it with a dynamic `import()` only when a file is not UTF-8 or UTF-16 with a
 BOM, or a save is in a legacy encoding: Code & Text's mount and Save, Docs' Markdown, text
 and HTML sessions, and the unknown-file text step. Sheets' CSV import
-(`packages/xlsx-gateway/src/gateway/csv-import.ts`) imports it statically: it is already
+(`packages/xlsx-gateway/src/glad/csv-import.ts`) imports it statically: it is already
 loaded only when a CSV is opened or imported, never in Sheets' first open. Outside the
 unknown-file routing, the shell's own text checks (`kindForFile` for a textual MIME type,
 Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
 
 - `TextEncodingName` is `utf-8`, `utf-16le`, `utf-16be`, `gb18030`, `big5`, `shift_jis`,
-  `euc-kr` or `windows-1252`. The UI names them UTF-8, UTF-16 LE, UTF-16 BE, GBK
-  (GB18030), Big5, Shift-JIS, EUC-KR and Western (Windows-1252); these names are not
-  translated.
+  `euc-jp`, `euc-kr`, the Windows code pages 1250 to 1258 and 874, `iso-8859-2` or `koi8-r`.
+  `TEXT_ENCODING_LABELS` is the one table of them: what the UI calls each (Western
+  (Windows-1252), Cyrillic (Windows-1251); not translated) and the pickers' order
+  (`every encoding offered reads and writes back the text of its languages`).
 - `decodeText(bytes, preferred?)` tries, in order: a BOM; strict UTF-8; UTF-16 without a
-  BOM (NUL bytes almost only at even or only at odd offsets, and the text decodes); then
+  BOM (NUL bytes almost only at even or only at odd offsets, or, for Chinese, Japanese and
+  Korean, which have few, over nine tenths of the first 64 KiB everyday characters in one byte
+  order and an eighth with a byte that is not ASCII; and the text decodes); then
   binary is refused (a NUL anywhere, or more than a few C0 control bytes other than tab,
   LF, CR, FF and ESC); then the legacy encodings are scored on the first MiB and the best
   one decodes the whole file. The scoring is the one Sheets used for CSV, moved here
@@ -92,14 +95,13 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   letter it is worth its byte, inside a word half a byte more, alone half. UTF-16 comes last: any
   two ASCII letters are also one of its ideographs, and `&` or `'` beside a letter one of its
   dingbats, so it wins only over readings that are not text. A whole UTF-8 sequence hardly ever
-  occurs by chance, so a UTF-8 file cut inside a character stays UTF-8. Central European,
-  Cyrillic and Greek code pages are not offered: such a file opens as Western, which keeps every
-  byte, sign and column, never as East Asian text. A text of two or three characters can still
-  be read wrong. Sheets' CSV import calls the same function; the duplicate is deleted
-  (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
-  `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
-  `Modified by GladOffice.`; when the gateway cannot import the platform package without
-  a cycle, it keeps a thin copy and the reason is recorded here). As built: there is no
+  occurs by chance, so a UTF-8 file cut inside a character stays UTF-8. The other
+  code pages are not guessed, only offered: a Central European, Cyrillic or Greek file opens as
+  Western, which keeps every byte, sign and column, never as East Asian text, and _Reopen with
+  encoding_ reads it. A text of two or three characters can still
+  be read wrong. Sheets' CSV import calls the same function
+  (`packages/xlsx-gateway/src/glad/csv-import.ts`); the scorer in the engine's own
+  `gateway/csv-import.ts` is upstream's and nothing of ours calls it. As built: there is no
   cycle; the gateway imports `@gladoffice/platform/text-legacy` (a subpath with no browser-only
   code, so the CLI bundles it too) and `decodeCsvBuffer` is a thin wrapper that still
   decodes bytes the reader calls binary, with the best-scoring encoding.
@@ -108,7 +110,12 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   commands keep editing UTF-8 only (they write UTF-8) and refuse other encodings, as
   before. Docs' Markdown, text and HTML sessions read legacy files through the same
   reader and write UTF-8 when the encoding cannot hold an edit.
-- `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal).
+- `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal). A reading
+  in which some bytes are not valid in the encoding is `lossy`: each shows as U+FFFD, and a
+  save of the edited text loses it. Code & Text (`invalidBytes`, in the status line) and Docs'
+  text formats (the `invalid-bytes` warning) then say so at opening, and the first Save is a
+  Save As (`onSaveAsFirst`; shell.md, A file that must not be saved over), so the original
+  stays. No byte is mapped to a private character. The CLI refuses such a file.
 - `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
   returns `null` when the text has a character the encoding cannot hold. GB18030 also
@@ -136,9 +143,11 @@ Code & Text (`apps/code`):
   (coordinator decision, 2026-12-07: a file is never rewritten in another encoding unasked):
   the save fails with "Not saved: some characters do not exist in {encoding}. Choose another
   encoding under Save with encoding." (`notInEncoding`), the status line shows the same, and
-  the tab stays unsaved. A background recovery capture is declined meanwhile (retried later,
-  never shown as an error): a UTF-8 recovery copy would let a restored tab save over the file
-  in another encoding.
+  the tab stays unsaved. The recovery copy is in UTF-8 meanwhile (quality.md, Recovery copies)
+  and names both encodings in its type
+  (`text/plain;x-save-encoding=utf-8;x-chosen-encoding=windows-1252`): the restored tab keeps
+  the chosen encoding, so its Save still writes that or nothing, and its first Save asks where
+  (`saveAsFirst`), so the file is never rewritten in another encoding unasked.
 - A capture written in an encoding other than UTF-8 (a recovery copy or a saved file) names
   it in its type (`text/plain;x-save-encoding=gb18030`); a tab restored from it after a
   reload reads it in that encoding and keeps it as the save encoding, so the next Save does
@@ -170,7 +179,9 @@ open as Western`, `… files open in their own encoding, whatever the UI languag
 open as Western, never as East Asian text`, `small Western files with quotes and & keep their
 encoding`, `a UTF-8 file cut inside a character stays UTF-8`
 - `the preferred encoding breaks a tie between legacy encodings`
-- `UTF-16 without a BOM is detected in both byte orders`
+- `UTF-16 without a BOM is detected in both byte orders`, `long Chinese, Japanese and Korean
+UTF-16 without a BOM is detected in both byte orders`, `binary that is even in length and holds
+letters or Chinese is not read as UTF-16`
 - `binary bytes are still refused`
 - `a legacy encoding writes back the bytes it read`
 - `a character the encoding cannot hold makes encodeText return null`
@@ -191,12 +202,17 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `the outline goes to a heading's own line in a mixed file` (`apps/code/tests/chrome.test.ts`)
 - `an unedited file is saved byte for byte`
 - `a recovery copy keeps the chosen save encoding after a reload`
+- `text the chosen encoding cannot hold is in a UTF-8 recovery copy, which keeps the choice`
 - `a file's own charset parameter is not a save encoding the user chose`
+- `a file with a byte that is not UTF-8 says so, and its first Save asks where`; in Docs `a text
+file with a byte that is not UTF-8 says so, and its first Save asks where`
+  (`apps/docs/tests/native-derived-document.test.ts`)
 
 Acceptance (`apps/sheets/tests/csv-import.test.ts`, existing tests keep passing):
 `CSV import detects legacy encodings through the platform's detector`.
 
-E2E (`e2e/web/code-encoding.spec.ts`): `a GBK text file opens readable and the status bar
+E2E (`e2e/web/code-encoding.spec.ts`): `a Windows-1251 file is read with Reopen with encoding
+and saved back in it`, `a GBK text file opens readable and the status bar
 pickers change the encoding and the line endings`.
 
 ## 2. Unknown files
@@ -1458,7 +1474,8 @@ and leading zeros, long IDs, quotes, a BOM, a `sep=` line, comma decimals, CRLF 
 quotes, prose with semicolons) both wrote the same cells. Two differences the user sees,
 where the app's behaviour is now the CLI's: an empty CSV becomes an empty sheet (it was
 refused with "The CSV file has no data rows"), and rows past row 1,048,576 or columns past
-XFD are left out with a `csv_truncated` warning (they were refused). The other way,
+XFD are left out with a `csv_truncated` warning (they were refused). A field over 32,767
+characters, the most a cell holds, is cut there with a `cell_text_cut` warning. The other way,
 `convert book.xlsx --to csv` quotes its fields as Sheets' Export does (one writer,
 `csvField`; spreadsheet.md, CSV delimiter), so a text with a semicolon reopens in its column.
 
