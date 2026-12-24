@@ -95,6 +95,14 @@ describe('an edited paragraph keeps its original XML', () => {
     expect(xml).toBe(swap('> again<', '> again!<', moved))
   })
 
+  it('two bookmarks that end in the next paragraph end there only', async () => {
+    const [start, end] = [MARK[0]!, MARK[1]!]
+    const second = (xml: string) => xml.replace('"4"', '"5"').replace('"place"', '"other"')
+    const whole = `<w:p>${start}${second(start)}${own('One')}</w:p><w:p>${own('Two')}${end}${second(end)}</w:p>`
+    const xml = await save((e) => e.commands.insertContentAt(after(e, 'One'), '!'), whole)
+    expect(xml).toBe(swap('>One<', '>One!<', whole))
+  })
+
   describe('what the person deleted is not in the file', () => {
     it.each([
       ['a word with proofing marks', 'Annn', 'Annn', ['Annn'], []],
