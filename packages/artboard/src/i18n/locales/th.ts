@@ -292,8 +292,8 @@ export default {
   'Editable slides (.pptx)': 'สไลด์ที่แก้ไขได้ (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint จะแทนที่เอฟเฟกต์แอนิเมชัน {count} รายการด้วยเอฟเฟกต์อื่นหรือข้ามไป',
-  'Changed charts saved without their Excel data: {count}':
-    'แผนภูมิที่แก้ไขแล้วซึ่งบันทึกโดยไม่มีข้อมูล Excel: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'Changed charts keep only their values in Excel, without formulas or other sheets: {count}',
   'Pictures without alt text: {list}': 'รูปภาพที่ไม่มีข้อความแสดงแทน: {list}',
   'Picture|missing alt text': 'รูปภาพ',
   '{count} more|missing alt text': 'อีก {count} รูป',

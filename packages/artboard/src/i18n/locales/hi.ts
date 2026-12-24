@@ -292,8 +292,8 @@ export default {
   'Editable slides (.pptx)': 'संपादन योग्य स्लाइड (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint जिन एनिमेशन प्रभावों की जगह दूसरे प्रभाव दिखाता है या जिन्हें छोड़ देता है, उनकी संख्या: {count}',
-  'Changed charts saved without their Excel data: {count}':
-    'बदले गए वे चार्ट जो अपने Excel डेटा के बिना सहेजे गए: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'Changed charts keep only their values in Excel, without formulas or other sheets: {count}',
   'Pictures without alt text: {list}': 'बिना वैकल्पिक पाठ वाली तस्वीरें: {list}',
   'Picture|missing alt text': 'तस्वीर',
   '{count} more|missing alt text': 'और {count}',

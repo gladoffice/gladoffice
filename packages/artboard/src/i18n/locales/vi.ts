@@ -293,8 +293,8 @@ export default {
   'Editable slides (.pptx)': 'Trang chiếu có thể chỉnh sửa (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint thay {count} hiệu ứng chuyển động bằng hiệu ứng khác hoặc bỏ qua các hiệu ứng đó',
-  'Changed charts saved without their Excel data: {count}':
-    'Biểu đồ đã sửa được lưu mà không kèm dữ liệu Excel: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'Changed charts keep only their values in Excel, without formulas or other sheets: {count}',
   'Pictures without alt text: {list}': 'Hình ảnh không có văn bản thay thế: {list}',
   'Picture|missing alt text': 'Hình ảnh',
   '{count} more|missing alt text': 'và {count} hình ảnh khác',

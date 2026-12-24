@@ -1201,7 +1201,7 @@ file. The editor's toast (Export › PowerPoint, where it is the closing toast i
 `{count} elements could not be exported to PowerPoint` and `PowerPoint plays {count}
 animation effects as others or leaves them out` (each effect counted once, as
 `exportLosses` lists them; `export/pptx-notice.ts`), and, on a save onto a .pptx,
-`Changed charts saved without their Excel data: {count}` (Saving onto the original). A recovery capture says nothing, and
+`Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Saving onto the original). A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
 already wrote those slides). A save as .ppt or .odp says the same, once the converter has made
 the file: `saving as .ppt or .odp says what PowerPoint cannot hold, once the file is made`,

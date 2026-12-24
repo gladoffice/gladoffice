@@ -1047,7 +1047,7 @@ describe('saving and the unsaved state', () => {
     await handle.save()
     expect(lastToast()?.text).toBe(
       'PowerPoint plays 2 animation effects as others or leaves them out. ' +
-        'Changed charts saved without their Excel data: 1',
+        'Changed charts keep only their values in Excel, without formulas or other sheets: 1',
     )
     clearToast()
     await handle.save()
