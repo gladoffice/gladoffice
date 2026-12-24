@@ -3461,7 +3461,8 @@ under any name`).
   file's editor kind, the light theme so the export never depends on the theme, the
   current language, a new agent session id, no AI) and, once it has mounted, asks for
   the agent RPC export `exportAs({ format: 'pdf' })` (the same export as File › Export
-  PDF), asking again while the editor answers that it is not ready or busy. Export
+  PDF; of a workbook, every visible sheet: conversions.md, Which sheets), asking again while
+  the editor answers that it is not ready or busy. Export
   progress reaches `onProgress(done, total)`. The frame is disposed and removed when the
   export arrives, fails, times out or the signal aborts. That editor talks only to the
   asking frame, never to the shell: it opens no tab and leaves no recent file or
