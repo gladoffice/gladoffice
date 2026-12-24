@@ -21,8 +21,6 @@ interface DeletedLines {
   readonly breaks: number[]
   /// anchors and chart references by visual: as they were, and as the delete left them
   readonly shifted: Map<string, { readonly had: unknown; readonly left: unknown }>
-  /// the sheets marked as changed: rules, notes and filters
-  readonly marks: readonly (readonly [Set<string>, ReadonlySet<string>])[]
 }
 /// by the delete's op, and by the insert that undid it
 const deletedLines = new WeakMap<StructuralJournalOp, DeletedLines>()
@@ -46,6 +44,17 @@ function shiftOrRestore<T>(shift: RowColumnShift, key: string, value: T, move: (
   const left = move(value)
   if (shift.removing) shift.lines?.shifted.set(key, { had: value, left })
   return left
+}
+
+/** `move(value)` for something of the session that `op` moves; the Undo of a delete gives back
+ *  what it was. */
+export function movedWith<T>(
+  op: StructuralJournalOp,
+  key: string,
+  value: T,
+  move: (value: T) => T,
+): T {
+  return 'index' in op ? shiftOrRestore(toRowColumnShift(op), key, value, move) : value
 }
 
 interface SwapSpans {
@@ -270,15 +279,15 @@ function inverseAt(ops: readonly StructuralJournalOp[], op: StructuralJournalOp)
   return past.kind === inverse && past.index === op.index ? at : -1
 }
 
-/// Undo of a delete returns what takes back the marks of changed rules, notes and filters
-/// that the delete set: the rest of the undo step sets them again.
+/// True for the Undo of a delete: the journal has the edits of the deleted lines back, and
+/// the cells the rest of the undo step writes are the file's.
 export function recordStructuralOp(
   journal: EditJournal,
   sheetId: string,
   op: StructuralJournalOp,
   sheetName?: string,
   undoing = false,
-): (() => void) | undefined {
+): boolean {
   const ops = journal.structuralOps.get(sheetId) ?? []
   // Undo runs the exact inverse of the newest row or column op, and whatever was recorded
   // after that op has been undone too: the list goes back to where it stood before it.
@@ -303,7 +312,7 @@ export function recordStructuralOp(
 
   // Merges don't move cells; covered-cell clears arrive as value mutations.
   // (`in` narrowing: TS doesn't compose `||` checks on multi-literal kinds.)
-  if (!('index' in op)) return undefined
+  if (!('index' in op)) return false
   const rowColumnOp = op
   const axis = op.kind === 'insert-cols' || op.kind === 'remove-cols' ? 'column' : 'row'
   const removing = op.kind === 'remove-rows' || op.kind === 'remove-cols'
@@ -316,9 +325,6 @@ export function recordStructuralOp(
         links: [],
         breaks: [],
         shifted: new Map(),
-        marks: [journal.cfDirty, journal.dvDirty, journal.noteDirty, journal.filterDirty].map(
-          (marked) => [marked, new Set(marked)],
-        ),
       }
     : undefined
   const lines = gone ?? back
@@ -465,13 +471,7 @@ export function recordStructuralOp(
       })
     }
   }
-  return (
-    back &&
-    (() => {
-      for (const [marked, before] of back.marks)
-        for (const id of marked) if (!before.has(id)) marked.delete(id)
-    })
-  )
+  return back !== undefined
 }
 
 export function toSaveStructuralOps(journal: EditJournal): WorkbookStructuralOp[] {

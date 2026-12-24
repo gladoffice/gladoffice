@@ -8,6 +8,7 @@ import {
 } from '@gladoffice/sheets-core/data-validation'
 import type { WorkbookDvState, WorkbookRangeResult } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
+import { rulesNow } from '../moved-file-state'
 import { type UniverRuntime, type LazyWorkbookState, journalSuppression } from '../univer-state'
 
 /// Snapshots the full data-validation rule set of every dirty sheet (same
@@ -63,7 +64,7 @@ export function applyDataValidations(
   const unitId = `file-${state.file.sha256}`
   journalSuppression.active = true
   try {
-    for (const [index, rule] of rules.entries()) {
+    for (const [index, rule] of rulesNow(state, sheetId, 'validation', rules).entries()) {
       const mapped = toUniverDvRule(rule, `file-dv-${sheetId}-${index}`, state.file)
       if (!mapped) continue
       try {

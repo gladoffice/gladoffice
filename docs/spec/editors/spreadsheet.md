@@ -2434,8 +2434,8 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
   that the Undo is its exact inverse; if not, the Undo is recorded as an operation. So the
   save writes the file as if nothing had been deleted, with its charts, pictures, links,
   row heights and tables. What the session had changed on those lines before the delete
-  (cells, fills, links, page breaks), the places of pictures, the references of charts and
-  which sheets count as having changed rules, notes or filters are again as they were; the
+  (cells, fills, links, page breaks), the places of pictures, allow-edit ranges and the
+  filter, and the references of charts are again as they were; the
   other cells an undo step writes, as after an AI batch, are recorded like any edit. Rows
   or columns inserted by hand where some were deleted are blank ones. Acceptance:
   `random edits with a height, undone and redone: the save writes what the grid shows`, the
@@ -2448,7 +2448,8 @@ giving the lines back`, `Redo deletes the lines again, and Undo brings them back
 more`, `rows inserted by hand where rows were deleted stay blank rows`, `one Undo of a batch
 that wrote cells and then deleted rows takes the cells back too`, `a picture added this
 session stands where it stood, whatever was inserted and undone meanwhile`, `rules and notes
-that a delete moved count as unchanged after its Undo, and as changed when they were`; in
+that a delete and its Undo move count as changed only when they were`, `allow-edit ranges cut or
+deleted with their rows are whole again after Undo`; in
   the whole app
   `a deleted row brought back by Undo saves the charts and the sheet as they were`
   (`e2e/web/sheets-undo-delete.spec.ts`).
@@ -2710,6 +2711,21 @@ saves its drawing and undoes`;
   `a thread and its replies follow the cell of its note`,
   `notes that only moved keep their fonts, their box and that they are shown`,
   `a removed note goes with its box and leaves the other one as it was`.
+- **What moves with rows and columns.** A conditional format, validation, note, filter or
+  name of the file stays the file's until the user edits it: rows or columns inserted, deleted
+  or dragged are no edit of it. The save moves the file's own (its formulas, Excel 2010 rules,
+  sort order and top-ten filters with it), and an Undo leaves nothing to save. On the screen
+  the rules of every sheet move by the same function (`moveRule`, Moved references), in place
+  of Univer's own movers, which kept a rule's formulas as they were and split its ranges
+  (`line-moves.ts`). An edit of a rule writes the sheet's whole set, so it waits until the file
+  has given its own; rules read after rows moved are put where they are now
+  (`moved-file-state.ts`). Acceptance (`line-moves.test.ts`):
+  `the file is saved as the CLI saves it, and Undo leaves nothing to save` (six workbooks, each
+  move), `is an edit, also after rows moved and came back` and `is an edit after a moved row`
+  (each kind of edit); `rules read after rows moved stand where the save will have them`
+  (`protected-ranges.test.ts`),
+  `blocks changes of conditional formats until the file has given its own`
+  (`lazy-gate.test.ts`).
 - **Moved blocks.** What belongs to a block of cells follows it when it is moved on its
   sheet (a drag, a cut and paste, cells inserted or deleted), on the screen, in the file and
   back with Undo: its links, the chart ranges and names wholly inside it, its notes, data

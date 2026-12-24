@@ -41,6 +41,7 @@ export {
   toSwapSpans,
   swapPosition,
   shiftVisualForStructuralOp,
+  movedWith,
   removeStructuralOp,
   recordStructuralOp,
   toSaveStructuralOps,

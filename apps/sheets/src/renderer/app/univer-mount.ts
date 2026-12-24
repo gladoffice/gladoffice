@@ -49,6 +49,7 @@ import { greenTheme } from '@univerjs/themes'
 import { createUniver } from '../create-univer'
 import { provideFind } from '../find-loader'
 import { installCrossHighlight } from '../cross-highlight'
+import { installLineMoves } from '../line-moves'
 import { isSelectionDrag } from '../ai/selection-ask'
 import {
   SET_RANGE_VALUES_MUTATION,
@@ -459,6 +460,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // Escaped quotes ("") no longer shift lexer indices and silently
   // rewrite committed formulas.
   const formulaLexerFixDisposable = installFormulaLexerFix(runtime)
+  const lineMovesDisposable = installLineMoves(runtime)
   // Renaming a sheet to a case variant of itself is not a duplicate.
   const sheetRenameFixDisposable = installSheetRenameFix()
   // Arrow keys stop at the sheet edge instead of wrapping to the far side.
@@ -909,6 +911,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     ifsEmptySetDisposable.dispose()
     criteriaCompareCacheDisposable.dispose()
     formulaLexerFixDisposable.dispose()
+    lineMovesDisposable.dispose()
     sheetRenameFixDisposable.dispose()
     selectionWrapGuardDisposable.dispose()
     arrowCollapseDisposable.dispose()
