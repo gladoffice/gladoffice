@@ -424,9 +424,9 @@ describe('a sequence kept as it was in the file (PowerPoint has more than the mo
       const page = doc.pages[0]!
       const id = el('a1').id
       expect(builds(bytes, base.source.pages[page.id]!.elements[id])).toEqual(['0', '1'])
-      // the sequence goes with its button, and its entries with it
+      // a sequence that goes with its button has none to keep
       if (name === 'q1') without(page, el('q1'))
-      else el(name).color = '#123456'
+      el(name === 'q1' ? 'a2' : name).color = '#123456'
       const saved = await savePptxOnto(doc, base)
       await valid(saved.bytes)
       const spids = saved.source.pages[page.id]!.elements[id]
