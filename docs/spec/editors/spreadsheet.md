@@ -2452,6 +2452,34 @@ that a delete moved count as unchanged after its Undo, and as changed when they 
   the whole app
   `a deleted row brought back by Undo saves the charts and the sheet as they were`
   (`e2e/web/sheets-undo-delete.spec.ts`).
+- **Deleted content (2026-12-24):** what a person deleted does not stay in the saved file. The
+  last step of every changed save, from the editor, the CLI, MCP and the assistant alike
+  (`dropDeleted`, `src/glad/drop-deleted.ts` in the gateway), compares the file as opened with
+  the file as planned and takes out what this save made unreachable; it never asks which
+  operation ran:
+  - a relationship whose id an attribute of its part named before and names no more (a picture
+    in a shape's fill, the address of a link on a deleted row). One that no element ever named
+    (comments, tables) counts as used. A header or footer without a picture loses
+    `legacyDrawingHF` with its drawing;
+  - a part no relationship leads to any more, with its relationships and content type: pictures,
+    a note box's picture, a deleted sheet's printer settings;
+  - shared strings no cell names any more: the item becomes empty, so no index moves and no
+    other sheet is rewritten;
+  - a chart's copy of a range (values, categories, series names) whose cells changed and that
+    the save did not refresh. Excel and our reader fill it from the cells;
+  - the records of a refreshed pivot table's cache, which Excel fills again on open.
+
+  What was unreachable before the save stays, and so does what the step cannot read: the
+  shared strings while a worksheet is over the browser's limit for one part (64 MB) or holds
+  comments or CDATA. A save that frees no string does not rewrite the strings, and one that
+  changed nothing is the same file. As in Excel, a link on a cleared cell is still a link, the
+  last values of another workbook stay until Break Links, and a pivot table keeps its list of
+  old items. A chart's copy of a formula's result stays until the formula's cell or the chart
+  is changed. The author of a deleted note stays in the sheet's list of authors while other
+  notes are left. Acceptance: `deleted-content.test.ts` in the gateway (one save per kind of
+  content, and all deletions in random orders), `deleted-content-save.test.ts` (the editor's
+  save), `sheet-deleted-content.test.ts` in the CLI (`.xlsx` and `.gladsheet`).
+
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an

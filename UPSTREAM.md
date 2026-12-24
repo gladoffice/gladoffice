@@ -157,8 +157,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   writes them; XML reader. Tests: `tests/pivot-layout-excel.test.ts`,
   `tests/pivot-relayout-roundtrip.test.ts`.
 - `src/gateway/xlsx-gateway.ts`: the save calls our steps (`src/glad/save-parts.ts`, kept formula
-  results, table growth, spilled formulas) and keeps untouched parts byte for byte. Tests:
-  `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`.
+  results, table growth, spilled formulas) and keeps untouched parts byte for byte; its last step takes
+  out what the save made unreachable (`src/glad/drop-deleted.ts`). Tests:
+  `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`,
+  `tests/deleted-content.test.ts`.
 - `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
 - `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
