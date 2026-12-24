@@ -30,15 +30,12 @@ const MEDIABUNNY = readFileSync(
 test.use({ bypassCSP: true })
 test.setTimeout(240_000)
 
-test.beforeEach(({ browserName }) => {
-  test.skip(browserName === 'webkit', 'WebKit in Playwright cannot export video')
-})
-
 /** the box of the model on the 1920 × 1080 scene */
 const BOX = { x: 460, y: 140, width: 1000, height: 800 }
 
 test("a 3D model in a video plays its animation and the exported MP4's frames change", async ({
   page,
+  browserName,
 }, testInfo) => {
   const glb = execFileSync('bun', [join(repoRoot, 'e2e/web/scripts/moving-cube.ts')], {
     maxBuffer: 16 * 1024 * 1024,
@@ -81,6 +78,9 @@ test("a 3D model in a video plays its animation and the exported MP4's frames ch
   await expect(timeline.getByRole('button', { name: 'Play', exact: true })).toBeVisible({
     timeout: 10_000,
   })
+
+  // Playwright's WebKit cannot decode the video back: the export is checked elsewhere
+  if (browserName === 'webkit') return
 
   // the export: MP4, 720p
   await frame.locator('.gladoffice-file-menu-trigger').click()

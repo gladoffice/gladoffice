@@ -2,18 +2,15 @@
 // The text menu's clipboard entries in a text box being edited (contextMenu.ts,
 // openTextMenu): Select all, Cut, Copy and Paste through the browser's own commands and
 // the system clipboard, and a key typed on a selected text box replacing its text. Chromium
-// (clipboard permissions); jsdom has neither execCommand nor a clipboard.
+// and Firefox; jsdom has neither execCommand nor a clipboard.
 import { expect, test } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
 
-// skipped before its context is made: Firefox and WebKit refuse these permission names
-test.skip(
-  ({ browserName }) => browserName !== 'chromium',
-  'clipboard permissions are Chromium only',
-)
-test.use({ permissions: ['clipboard-read', 'clipboard-write'] })
+test.use(clipboardTestOptions)
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit', "Linux WebKit's clipboard cannot be read")
+  await allowClipboard(context)
   await fallbackFileApis(page)
   await page.goto('/')
   await page.locator('.create-card.slides').click()

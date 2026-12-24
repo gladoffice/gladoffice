@@ -281,6 +281,35 @@ describe('slides ops: text, background, theme, size and layout', () => {
   )
 
   it(
+    'findReplace names the notes and charts where the text is still found',
+    async () => {
+      const { file } = businessDeck()
+      const chart = {
+        op: 'addChart',
+        target: { slide: 1 },
+        kind: 'bar',
+        title: 'Recapped sales',
+        categories: ['A', 'B'],
+        series: [{ name: 'S', values: [1, 2] }],
+        offset: { x: '80px', y: '160px', cx: '720px', cy: '400px' },
+      }
+      await applyOk(file, [
+        { op: 'setNotes', target: { slide: 0 }, text: 'Say the review aloud' },
+        chart,
+      ])
+      const find = { op: 'findReplace', find: 'review', replace: 'Recap' }
+      const { remaining } = (await applyOps(file, [find])).json.detail.records[0]
+      expect(remaining).toEqual(['speaker notes of slide 0 (setNotes)'])
+      const again = await applyOps(file, [find])
+      expect(again.code).not.toBe(0)
+      expect(again.json.detail.failures[0].message).toContain('speaker notes of slide 0 (setNotes)')
+      const inChart = await applyOps(file, [{ ...find, find: 'Recapped' }])
+      expect(inChart.json.detail.failures[0].message).toMatch(/only where .*: chart \S+ on slide 1/)
+    },
+    T,
+  )
+
+  it(
     'setBackground writes a solid and a gradient page background, and reset inherits again',
     async () => {
       const { file } = businessDeck()

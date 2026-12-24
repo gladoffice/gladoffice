@@ -28,10 +28,6 @@ const MEDIABUNNY = readFileSync(
 test.use({ bypassCSP: true })
 test.setTimeout(240_000)
 
-test.beforeEach(({ browserName }) => {
-  test.skip(browserName === 'webkit', 'WebKit in Playwright cannot export video')
-})
-
 /** a short hash of the stage canvas's pixels */
 async function stagePixels(frame: FrameLocator): Promise<string> {
   return frame
@@ -51,6 +47,7 @@ async function stagePixels(frame: FrameLocator): Promise<string> {
 
 test("a light field plays in a video and the exported MP4's frames change", async ({
   page,
+  browserName,
 }, testInfo) => {
   const doc = createDocument({ name: 'Silk', width: 1920, height: 1080 })
   doc.kind = 'video'
@@ -106,6 +103,9 @@ test("a light field plays in a video and the exported MP4's frames change", asyn
   // something is drawn at all
   expect(Number((await stagePixels(frame)).split(':')[1])).toBeGreaterThan(0)
   await expect(play).toBeVisible({ timeout: 10_000 })
+
+  // Playwright's WebKit cannot decode the video back: the export is checked elsewhere
+  if (browserName === 'webkit') return
 
   // the export: MP4, 720p
   await frame.locator('.gladoffice-file-menu-trigger').click()

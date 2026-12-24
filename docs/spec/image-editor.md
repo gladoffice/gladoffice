@@ -2139,7 +2139,7 @@ Acceptance (`packages/image-editor/tests/clipboard.test.ts`):
 - `Edit › Copy says to press Ctrl+C when the clipboard cannot be written`
 - `Edit › Undo and Edit › Redo step through the history`
 
-E2E Chromium (`e2e/web/image-editor-paste.spec.ts`): `a PNG pasted with Ctrl+V becomes a
+E2E Chromium and Firefox (`e2e/web/image-editor-paste.spec.ts`): `a PNG pasted with Ctrl+V becomes a
 new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back as a new layer`;
 (`e2e/web/image-editor-owner-1123.spec.ts`) `a cut selection pastes back in the same place`.
 
@@ -2443,8 +2443,8 @@ rasterizes it in the same step`, `Layer › Rasterize layer turns a shape or tex
 pixels`, `Make shape turns the work path into a shape layer`, `a shape layer row has the
 shape badge and its blend mode and opacity work`, `export renders shape layers`;
 (`tests/shape-psd.test.ts`) `PSD keeps shape layers as vector shape layers`, `a vector
-layer without pixels opens drawn from its path`; E2E (`e2e/web/image-editor-shapes.spec.ts`,
-Chromium): `two rectangles make two shape layers; one's fill changes, it moves and is
+layer without pixels opens drawn from its path`; E2E (`e2e/web/image-editor-shapes.spec.ts`):
+`two rectangles make two shape layers; one's fill changes, it moves and is
 rasterized`.
 
 ### Layer styles (audit P8)

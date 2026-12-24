@@ -84,13 +84,9 @@ test('Docs context menu keyboard routes field editing and safe links', async ({ 
   await expect(content).toContainText('Go to target')
 })
 
-test('Docs context menu shows the focus ring only when opened from the keyboard, inside the item', async ({
+test('Docs context menu opened with the mouse shows no focus ring until an arrow key', async ({
   page,
-  browserName,
 }) => {
-  // the editor opens on the browser's own contextmenu event, which Playwright's Firefox and
-  // WebKit never make from Shift+F10 (docs/testing/e2e.md)
-  test.skip(browserName !== 'chromium', 'no contextmenu event from Shift+F10 under Playwright')
   const { frame, content } = await openDocument(page)
   const menu = frame.locator('.ctx-menu')
   const ringed = menu.locator('.ctx-item:focus-visible')
@@ -101,10 +97,19 @@ test('Docs context menu shows the focus ring only when opened from the keyboard,
   await expect(menu).toHaveCSS('outline-style', 'none')
   await page.keyboard.press('ArrowDown')
   await expect(ringed).toHaveCount(1)
-  await page.keyboard.press('Escape')
-  await expect(menu).toHaveCount(0)
+})
 
-  await target.click()
+test('Docs context menu shows the focus ring only when opened from the keyboard, inside the item', async ({
+  page,
+  browserName,
+}) => {
+  // the editor opens on the browser's own contextmenu event, which Playwright's Firefox and
+  // WebKit never make from Shift+F10 (docs/testing/e2e.md)
+  test.skip(browserName !== 'chromium', 'no contextmenu event from Shift+F10 under Playwright')
+  const { frame, content } = await openDocument(page)
+  const menu = frame.locator('.ctx-menu')
+  const ringed = menu.locator('.ctx-item:focus-visible')
+  await content.getByText('Link target', { exact: true }).click()
   await page.keyboard.press('Shift+F10')
   const first = await menu.locator('.ctx-item:not(:disabled)').first().getAttribute('data-menu-id')
   await expect(ringed).toHaveAttribute('data-menu-id', first ?? '')
