@@ -54,6 +54,7 @@ import {
   type DirectionMark,
   type DirectionResult,
 } from './musicxml-directions'
+import { LONGEST_BAR, splitLongMeasures } from './musicxml-split'
 import { placeRamps, type RampWord, type RestoreWord } from './musicxml-tempo'
 import {
   WOODBLOCK_KEY,
@@ -186,6 +187,14 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       ours: isOurPart(measures),
     }
   })
+  if (parts.length === 1) {
+    const [part] = parts as [SourcePart]
+    const split = splitLongMeasures(part.measures, (mi, count) => {
+      const what = `measure longer than 16 whole notes split into ${count} bars`
+      reporter(part.name, part.measures[mi], mi)('approximated', what)
+    })
+    part.measures = checkMeasures(split)
+  }
   const title = importedTitle(
     importedTitle(value(child(root, 'work'), 'work-title'), '') ||
       importedTitle(value(root, 'movement-title'), '') ||
@@ -657,11 +666,19 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       // than a 64th over is the rounding of the source's divisions (as in tuplets).
       if (noteEnd >= barTicks(meter) + 3 - 1e-6) {
         // an implicit measure is irregular by declaration (our export writes one so)
-        // at most the longest bar the format holds (16 whole notes); the rest is cut, reported
-        const ticks = Math.min(16 * 192, Math.round(noteEnd / 3) * 3)
+        // at most the longest bar the format holds; the rest is cut, and said
+        const ticks = Math.min(LONGEST_BAR, Math.round(noteEnd / 3) * 3)
+        const cut = [...data.notes.values()]
+          .flatMap((voices) => [...voices.values()].flat())
+          .filter((n) => n.event.pitch !== null && n.start >= LONGEST_BAR).length
+        if (cut) r('dropped', `${cut} notes past the longest bar (16 whole notes) left out`)
         const old = overfull.get(mi)
         if (!old || old.ticks < ticks)
-          overfull.set(mi, { ticks, report: r, declared: measure.attrs.implicit === 'yes' })
+          overfull.set(mi, {
+            ticks,
+            report: r,
+            declared: !!cut || measure.attrs.implicit === 'yes',
+          })
       }
       if (nextMeter) meter = nextMeter
     }
