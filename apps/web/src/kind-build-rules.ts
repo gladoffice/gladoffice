@@ -60,17 +60,22 @@ export interface KindBuild {
    */
   workerPartsOnUse?: AfterOpenRule[]
   /**
-   * The code a Save and a recovery copy run through. These modules and what they load
-   * (`import()`) come first of the kind's likely parts, and the build fails when its offline list
-   * lacks one, since a save that cannot load a part is refused (docs/spec/shell.md, Idle preload
-   * of the main editors). Every kind but a viewer names its own, `[]` when a save loads nothing.
+   * Where a Save and a recovery copy start. These modules and whatever they reach come first of
+   * the kind's likely parts, and the build fails when its offline list lacks one, since a save
+   * that cannot load a part is refused (docs/spec/shell.md, Idle preload of the main editors).
+   * Every kind but a viewer names its own, `[]` when a save loads nothing.
    */
   saveCode?: SaveCodeRule[]
 }
 
-/** a module of the save's path; `notSaves`: the parts it loads for something else */
-export interface SaveCodeRule extends AfterOpenRule {
-  notSaves?: RegExp
+/**
+ * `starts`: modules from the repository root, a worker's own among them; one that has left the
+ * build fails it. `leaves`: parts they reach that no save runs, each with its reason.
+ */
+export interface SaveCodeRule {
+  starts: string[]
+  why: string
+  leaves?: AfterOpenRule[]
 }
 
 /** a worker script an editor starts on use: the pattern of its file name, and why */
@@ -105,8 +110,8 @@ export const artboardWorkerParts: AfterOpenRule[] = [
     why: 'the Office repair and the document properties of every .pptx save (glad-jobs.ts), so a first offline save finds them',
   },
   {
-    module: /\/packages\/pptx-artboard\/src\/model3d\.ts$/,
-    why: 'the 3D models of a .pptx, its import and its save (save-elements.ts), so a first offline save finds them',
+    module: /\/packages\/pptx-artboard\/src\/model3d(?:-element)?\.ts$/,
+    why: 'the 3D models of a .pptx, its import and its save (save-elements.ts, export.ts), so a first offline save finds them',
   },
 ]
 export const docsWorkers: WorkerOnUseRule[] = [
@@ -178,48 +183,135 @@ export const officeLastSteps: AfterOpenRule = {
 
 /** a design's save; a deck, which may write a .pptx, adds `pptxSave` */
 export const gladSave: SaveCodeRule = {
-  module:
-    /\/packages\/artboard\/src\/(?:mount|export\/(?:glad-package|glad-jobs|glad\.worker)|fonts\/embedding)\.ts$/,
+  starts: [
+    'packages/artboard/src/mount.ts',
+    'packages/artboard/src/export/glad-package.ts',
+    'packages/artboard/src/export/glad-jobs.ts',
+    'packages/artboard/src/export/glad.worker.ts',
+    'packages/artboard/src/fonts/embedding.ts',
+  ],
   why: 'the .glad save',
-  notSaves:
-    /\/packages\/artboard\/src\/(?:export\/(?:hyperframes\/|remotion\/|(?:handouts|docx|pdf|dialog-exports|pptx-pages)\.ts$)|components\/dialogs\/|library-insert\.ts$)/,
+  leaves: [
+    {
+      module:
+        /\/packages\/artboard\/src\/export\/(?:hyperframes\/|remotion\/|(?:handouts|docx|pdf|dialog-exports|pptx-pages)\.ts$)/,
+      why: 'the exports to other formats',
+    },
+    { module: /\/packages\/artboard\/src\/components\/dialogs\//, why: 'the dialogs' },
+    { module: /\/packages\/artboard\/src\/library-insert\.ts$/, why: 'what a library inserts' },
+  ],
 }
 export const pptxSave: SaveCodeRule = {
-  module:
-    /\/packages\/artboard\/src\/export\/(?:pptx-write|pptx-file)\.ts$|\/packages\/pptx-artboard\/src\/(?:save-elements|pptxSave\.worker)\.ts$/,
+  starts: [
+    'packages/artboard/src/export/pptx-write.ts',
+    'packages/artboard/src/export/pptx-file.ts',
+    'packages/pptx-artboard/src/save-elements.ts',
+    'packages/pptx-artboard/src/pptxSave.worker.ts',
+  ],
   why: 'the .pptx save',
 }
+/** what reads a WOFF2 font, for a save that embeds or draws with it */
+const fontReader: AfterOpenRule = {
+  module: /\/packages\/pdf-text\/src\/(?:index|faces)\.ts$/,
+  why: 'reads a WOFF2 font, which itself comes from the font site',
+}
 export const docxSave: SaveCodeRule = {
-  module:
-    /\/apps\/docs\/src\/renderer\/(?:doc-bytes|docx-build-jobs|docx-build\.worker|font-embed-save|model3d-open)\.ts$|\/packages\/docx-engine\/src\/glad\/sha256-hex\.ts$/,
+  starts: [
+    'apps/docs/src/renderer/doc-bytes.ts',
+    'apps/docs/src/renderer/docx-build-jobs.ts',
+    'apps/docs/src/renderer/docx-build.worker.ts',
+    'apps/docs/src/renderer/font-embed-save.ts',
+    'apps/docs/src/renderer/model3d-open.ts',
+    'packages/docx-engine/src/glad/sha256-hex.ts',
+  ],
   why: 'the .docx save',
+  leaves: [
+    {
+      module: /\/packages\/docs-core\/src\/model3d\/lazy\.ts$/,
+      why: "the 3D ops and the drawing of a model's picture",
+    },
+    {
+      module: /\/packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$/,
+      why: 'draws an EMF, WMF or TIFF picture when a file opens',
+    },
+    fontReader,
+  ],
 }
 export const sheetsSave: SaveCodeRule = {
-  module: /\/apps\/sheets\/src\/web\/(?:bridge|gladsheet-format|engine-tasks|engine\.worker)\.ts$/,
+  starts: [
+    'apps/sheets/src/web/bridge.ts',
+    'apps/sheets/src/web/gladsheet-format.ts',
+    'apps/sheets/src/web/engine-tasks.ts',
+    'apps/sheets/src/web/engine.worker.ts',
+  ],
   why: 'the workbook save, and the formula engine that recalculates each edit',
-  // the desktop app's own engine; a pivot's reading, a text file's opening, print, the font notice
-  notSaves:
-    /\/(?:native-sheets|number-format-ids|xlsx-pivot|csv-import|region-formats|json-table|doc-info|print-pages|font-report)\.ts$/,
+  leaves: [
+    {
+      module: /\/packages\/platform\/src\/native-sheets\.ts$/,
+      why: "the desktop app's own engine",
+    },
+    {
+      module: /\/(?:number-format-ids|xlsx-pivot|doc-info)\.ts$/,
+      why: "a workbook's reading: its number formats, pivot tables and document properties",
+    },
+    {
+      module: /\/(?:csv-import|region-formats|json-table)\.ts$/,
+      why: "a text file's and a new workbook's opening",
+    },
+    { module: /\/apps\/sheets\/src\/web\/print-pages\.ts$/, why: 'printing' },
+    { module: /\/apps\/sheets\/src\/renderer\/font-report\.ts$/, why: 'the missing-fonts notice' },
+  ],
 }
 export const pdfSave: SaveCodeRule = {
-  module:
-    /\/apps\/pdf\/src\/(?:app\/document\/finishedSave|engine\/(?:pdfdoc\/(?:finish-off-page|finish-save\.worker)|pdfium\/undrawn-text|fonts\/fallback))\.ts$/,
+  starts: [
+    'apps/pdf/src/app/document/finishedSave.ts',
+    'apps/pdf/src/engine/pdfdoc/finish-off-page.ts',
+    'apps/pdf/src/engine/pdfdoc/finish-save.worker.ts',
+    'apps/pdf/src/engine/pdfium/undrawn-text.ts',
+    'apps/pdf/src/engine/fonts/fallback.ts',
+    'apps/pdf/src/engine/fonts/embedded-text.ts',
+  ],
   why: 'the save, its text in fonts of our own and the worker that finishes it',
+  leaves: [
+    { module: /\/packages\/i18n\/src\/search-rank\.ts$/, why: "the font picker's search" },
+    fontReader,
+  ],
 }
 export const imageSave: SaveCodeRule = {
-  module:
-    /\/packages\/image-editor\/src\/(?:shell\.svelte|codec|animation\/encode|formats\/(?:run|formats\.worker))\.ts$/,
+  starts: [
+    'packages/image-editor/src/shell.svelte.ts',
+    'packages/image-editor/src/codec.ts',
+    'packages/image-editor/src/animation/encode.ts',
+    'packages/image-editor/src/formats/run.ts',
+    'packages/image-editor/src/formats/formats.worker.ts',
+  ],
   why: 'the save, its formats Worker and a recovery copy, a PSD',
-  // reading a file; the formats few files have, whose writer comes with their opening or on use
-  notSaves:
-    /\/packages\/image-editor\/src\/(?!codec\.ts$|formats\/(?:run|finish|carry|psd|png-indexed|save-options)\.ts$|layers\/(?:psd|composite)\.ts$|animation\/encode\.ts$)|\/node_modules\//,
+  leaves: [
+    {
+      module:
+        /\/packages\/image-editor\/src\/(?!codec\.ts$|formats\/(?:run|finish|carry|psd|png-indexed|save-options)\.ts$|layers\/(?:psd|composite)\.ts$|animation\/encode\.ts$)/,
+      why: "the editor's commands, a file's reading, and the formats few files have, whose writer comes with their opening or on use",
+    },
+    { module: /\/node_modules\//, why: "those formats' own encoders and decoders" },
+  ],
 }
 export const audioSave: SaveCodeRule = {
-  module:
-    /\/apps\/audio\/src\/(?:project|sound-info|encode\/(?:save|worker))\.ts$|\/packages\/audio-core\/src\/encoders\/encode\.ts$/,
+  starts: [
+    'apps/audio/src/project.ts',
+    'apps/audio/src/sound-info.ts',
+    'apps/audio/src/encode/save.ts',
+    'apps/audio/src/encode/worker.ts',
+    'packages/audio-core/src/encoders/encode.ts',
+  ],
   why: "the project's and a sound's save with the encode Worker",
-  // M4A, whose own encoder the host keeps; the encoding on the page where there is no Worker
-  notSaves: /\/(?:m4a|aac-choice|pcm)\.ts$/,
+  leaves: [
+    { module: /\/(?:m4a|aac-choice)\.ts$/, why: 'M4A, whose own encoder the host keeps' },
+    { module: /\/pcm\.ts$/, why: 'the encoding on the page where there is no Worker' },
+    {
+      module: /\/packages\/platform\/src\/desktop-(?:folder|git)\.ts$/,
+      why: "the desktop app's folders and git, whose files are on the disk",
+    },
+  ],
 }
 
 /**
@@ -612,6 +704,10 @@ export const docsLikely: AfterOpenRule[] = [
 
 /** Docs' parts loaded on first use and kept offline (`onUseAfterOpen`) */
 export const docsOnUse: AfterOpenRule[] = [
+  {
+    module: /\/packages\/ooxml-repair\/src\/old-content\.ts$/,
+    why: 'what drops the old content of a .docx, for a Save built on the page where the .docx worker cannot run (docx-engine patch.ts)',
+  },
   {
     module:
       /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
