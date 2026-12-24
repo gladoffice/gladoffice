@@ -96,14 +96,10 @@ describe('slides table ops', () => {
       expect(t.rows[1]![0]!.rowSpan).toBe(2)
       expect(t.rows[2]![0]!.merged).toBe(true)
       expect(await part(file, 'ppt/slides/slide4.xml')).toMatch(/gridSpan="2"[\s\S]*rowSpan="2"/)
-      // surgery on a merged table is refused
-      const refused = await applyOps(file, [
-        { op: 'tableStructure', target, kind: 'delete-row', index: 1 },
-      ])
-      expect(refused.code).not.toBe(0)
       await applyOk(file, [
         { op: 'tableMerge', target, kind: 'split', row: 0, col: 1 },
-        { op: 'tableMerge', target, kind: 'split', row: 1, col: 0 },
+        // a block of two rows that loses one is a plain cell again
+        { op: 'tableStructure', target, kind: 'delete-row', index: 2 },
       ])
       t = await table(file)
       for (const row of t.rows)

@@ -60,8 +60,8 @@ describe('slides apply batches', () => {
           categories: ['Q1'],
           series: [{ name: 'x', values: [1] }],
           offset: box,
-          // addChart takes legend, dataLabels and fontSize itself (agent Alpha pack); the
-          // gridlines and axis titles only setChart's patch sets
+          // addChart takes legend, gridlines and fontSize itself; the axis titles only setChart's
+          // patch sets
           legend: 'none',
           gridlines: true,
           catAxisTitle: 'Quarter',
@@ -82,13 +82,10 @@ describe('slides apply batches', () => {
       const [chart, transition, misspelt] = r.json.detail.failures
       expect(chart.index).toBe(0)
       expect(chart.message).toContain(
-        '"gridlines" (set it after adding with setChart patch.gridlines)',
-      )
-      expect(chart.message).toContain(
         '"catAxisTitle" (set it after adding with setChart patch.catAxisTitle)',
       )
       expect(chart.message).toContain('"fontSise" (did you mean "fontSize"?)')
-      expect(chart.message).not.toContain('"legend"')
+      expect(chart.message).not.toMatch(/"(?:legend|gridlines)"/)
       expect(transition).toMatchObject({ index: 1 })
       expect(transition.message).toMatch(/unknown field "durationMs"/)
       expect(misspelt.message).toContain('"colorSheme" (did you mean "colorScheme"?)')
