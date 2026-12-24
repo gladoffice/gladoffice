@@ -75,6 +75,12 @@ const numbers = (vector: readonly ChartGridValue[]) =>
 const labels = (vector: readonly ChartGridValue[]) =>
   vector.map((value) => String(value ?? '').slice(0, 255))
 
+/// Whether a chart's series may be replaced as a whole. The engine also rebuilds a bar and line
+/// combo, but only from entries that name each series' plot and axis, and a chart read from a
+/// file does not say which axis a series is on: its lines would turn into bars.
+export const seriesReplaceable = (chartTypes: readonly string[]): boolean =>
+  chartTypes.length === 1 && chartSupportsSeriesReplace(chartTypes)
+
 /// The full new series set (Select Data): every kept series carries its data, refs and colour.
 export async function buildSeriesSet(
   current: readonly ChartSeriesVisualState[],
@@ -139,7 +145,7 @@ export function seriesDataProblem(
     }
   }
   if (!reshapes(count, entries)) return undefined
-  if (!chartSupportsSeriesReplace(chartTypes))
+  if (!seriesReplaceable(chartTypes))
     return 'adding or removing a series needs a chart with one plot (not a combo chart)'
   const removed = new Set(entries.filter((e) => e.remove).map((e) => e.index))
   if (removed.size >= count && !entries.some((e) => e.index >= count))
