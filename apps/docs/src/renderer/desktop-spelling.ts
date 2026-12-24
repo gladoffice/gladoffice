@@ -40,6 +40,13 @@ function app(): SpellingApp | undefined {
   return typeof desktop?.spelling === 'function' ? desktop : undefined
 }
 
+/**
+ * Windows checks some languages itself, and the preload does not hear that checker (electron
+ * issue 28684): it accepts every word, or with a second language refuses the first one's correct
+ * words. Only Chromium's own line is right there.
+ */
+export const systemChecksSpelling = (): boolean => /Windows/.test(navigator.userAgent)
+
 const verdicts = new Map<string, string[] | null>()
 /** the pages whose lines are drawn, redrawn when the dictionary or the languages change */
 const redraws = new Set<() => void>()
@@ -181,10 +188,7 @@ export function startSpellMarks(root: HTMLElement): () => void {
   if (!app() || !view || typeof Highlight !== 'function' || !CSS.highlights) return () => {}
   const highlights = CSS.highlights
   let timer: ReturnType<typeof setTimeout> | undefined
-  // Windows checks some languages itself, and the preload does not hear that checker (electron
-  // issue 28684): it accepts every word, or with a second language refuses the first one's correct
-  // words. Only Chromium's own line is right there
-  const ours = !/Windows/.test(navigator.userAgent)
+  const ours = !systemChecksSpelling()
   const draw = () => {
     if (ours) highlights.set(SPELL_HIGHLIGHT, new Highlight(...misspelledRanges(root)))
   }
@@ -214,6 +218,7 @@ export function startSpellMarks(root: HTMLElement): () => void {
     if (!redraws.size) {
       stopHearing?.()
       stopHearing = undefined
+      languages = null
     }
     highlights.delete(SPELL_HIGHLIGHT)
   }
@@ -277,7 +282,7 @@ export async function addToDictionary(word: string): Promise<void> {
   await respell()
 }
 
-/** The checker's languages, as heard when the lines started or a language changed. */
+/** The checker's languages while spelling is on, as last heard. */
 export const spellLanguages = (): SpellLanguages | null => languages
 
 export async function toggleSpellLanguage(code: string): Promise<void> {
