@@ -2344,7 +2344,8 @@ paints the next selection` (E2E).
   work as before. Scrolling does not glide on after the finger lifts, and two fingers do not
   zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
 one-finger drag scrolls the grid and selects nothing`, `a tap reaches Univer as one press
-where the finger came down`, `a finger held still selects as it moves on`, `a second finger,
+where the finger came down`, `a finger held still selects as it moves on`, `Android's own long
+press, which may come first, selects too`, `a second finger,
 or a press the system takes, changes nothing`, `the fill handle, the scroll bars, the
 headers, a mouse and a pen keep their drags`; E2E (`e2e/web/phone-touch.spec.ts`) `Sheets: a
 finger scrolls the grid, and a tap selects a cell`.

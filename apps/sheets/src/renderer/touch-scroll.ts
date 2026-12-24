@@ -64,11 +64,18 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
     event.stopPropagation()
   }
 
+  // Android's own long press may end the hold's timer first
+  const onMenu = () => {
+    if (press && !press.moved) handOn()
+  }
+
   // on the way in, ahead of Univer's own listeners on its canvas
   const types = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const
   for (const type of types) host.addEventListener(type, onPointer, true)
+  host.addEventListener('contextmenu', onMenu, true)
   return () => {
     endHold()
     for (const type of types) host.removeEventListener(type, onPointer, true)
+    host.removeEventListener('contextmenu', onMenu, true)
   }
 }

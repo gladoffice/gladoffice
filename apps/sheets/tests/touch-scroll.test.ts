@@ -95,6 +95,16 @@ describe('a finger on the grid', () => {
     expect(executeCommand).not.toHaveBeenCalled()
   })
 
+  it("Android's own long press, which may come first, selects too", () => {
+    send('pointerdown', 100, 300)
+    canvas.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+    send('pointermove', 100, 400)
+    vi.advanceTimersByTime(1000)
+    send('pointerup', 100, 400)
+    expect(got).toEqual(['pointerdown 100,300', 'pointermove 100,400', 'pointerup 100,400'])
+    expect(executeCommand).not.toHaveBeenCalled()
+  })
+
   it('a second finger, or a press the system takes, changes nothing', () => {
     send('pointerdown', 100, 300)
     send('pointerdown', 200, 300, { pointerId: 2 })
