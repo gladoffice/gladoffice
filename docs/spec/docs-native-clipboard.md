@@ -65,23 +65,32 @@ copied HTML carries only a random token, `data-docs-clip`. A paste puts the kept
 place of what the HTML parsed to when the token is the one of the editor's latest copy and
 the text of both is the same. Any other token (forged, of an older copy, of the document
 opened before, of another editor) gives nothing, and the HTML is read under the rules
-above. Paste as plain text and Keep Text Only take the text only.
+above. A paste in another editor of the page, such as a header, leaves nothing to a later paste
+in the body. Paste as plain text and Keep Text Only take the text only.
+
+The HTML and plain text a copy gives to other programs leave out what is marked as deleted
+(text, blocks and table rows) with its author; the kept slice still has it. A copy of deleted
+text alone gives it as plain text. An insertion keeps its author's name in the HTML, from which
+a paste in another document makes a tracked insertion.
 
 A pasted block is a new block, with new revision ids. After a cut, notes, comments and
 bookmarks keep their names, so a cut footnote or comment survives its paste. What the
 document still holds when the paste arrives (after a copy, a second paste, or a cut that
 Track Changes only marked) is not held twice:
 
-- a footnote, endnote or comment is copied under a new id, as in Word; its body joins the
-  list with its mark, and Undo and Redo take it out and back;
-- a bookmark stays with the original.
+- a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
+  body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
+- a bookmark or content control stays with the original.
+
+A comment over several paragraphs is copied only with both its ends. A table pasted with the
+caret in another table goes into that table's cells.
 
 A protected block (equation, text box, chart, table of contents) remembers the opened block
 it comes from (`copyOf`) and saves from that block's XML, with the changes made to it. When
 the opened block is gone from the document, the pasted one takes its place, a chart's changed
 data included. A pasted block stands outside a content control over several blocks, which
 stays well formed around the blocks that stay. Pasted note marks are numbered again in
-document order.
+document order, which Track Changes does not record.
 
 Known limits:
 
@@ -99,11 +108,19 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs cut and paste of a picture between text keeps it`
 - `Docs paste of a copied footnote makes a note of its own, and Undo takes it back`
 - `Docs paste of commented text makes a comment of its own`
+- `Docs cut and paste of a pasted copy keeps the note and comment changed in it`
+- `Docs paste of a copied comment brings its replies, each under its own id`
+- `Docs paste of one end of a commented range makes no comment`
+- `Docs paste of one word leaves the content control with the original`
+- `Docs paste of a copied note under Track Changes marks no other note`
+- `Docs paste of a copied table inside another table leaves that one whole`
 - `Docs paste of a copy leaves the bookmark and revision ids with the original`
 - `Docs saves the text changed in a pasted copy of a text box, and leaves the original`
 - `Docs keeps a control over several blocks well formed when a block is moved or copied`
 - `Docs paste restores nothing from a forged or stale token`
 - `Docs paste takes nothing from a copy whose text was changed outside`
+- `Docs paste in a header leaves no copy to a later paste in the body`
+- `Docs copy leaves tracked deletions out of what other programs get`
 - `Docs paste restores nothing from the document opened before`
 
 A pasted horizontal rule (`span[data-inline-rule]`) keeps only its typed properties:

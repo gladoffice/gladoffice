@@ -44,7 +44,9 @@ import { commentAnchors } from '@gladoffice/docs-core/editor/comments'
 import { copyBody, reconcileDeleted, reconcileDeletedNotes } from './review-actions'
 import { ownCopy } from '@gladoffice/docs-core/editor/math-clipboard'
 import { renumber } from '@gladoffice/docs-core/ai/note-ops'
+import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { NodeSelection } from '@tiptap/pm/state'
+import { isInTable } from '@tiptap/pm/tables'
 import type { EditorView } from '@tiptap/pm/view'
 import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
@@ -63,16 +65,21 @@ interface DocumentEditorLate {
 function pasteOwn(view: EditorView, { content, openStart, openEnd }: PmSlice): boolean {
   const { tr, doc, selection } = view.state
   const from = selection.$from
-  // rows of a table are the table editing's to paste
-  if (content.firstChild?.type.spec.tableRole === 'row') return false
+  // rows, and a table inside a table, are the table editing's to paste
+  const role = content.firstChild?.type.spec.tableRole
+  if (role === 'row' || (role === 'table' && isInTable(view.state))) return false
   const empty = selection.empty && from.depth === 1 && !from.parent.content.size
   if (empty && doc.type.validContent(content))
     tr.replaceWith(from.before(1), from.after(1), content)
   else tr.replaceSelection(new PmSlice(content, openStart, openEnd))
   let notes = false
   content.descendants((node) => void (notes ||= node.type.name === 'docNoteRef'))
-  if (notes) for (const kind of ['footnote', 'endnote'] as const) renumber(tr, kind)
   view.dispatch(tr.scrollIntoView().setMeta('paste', true).setMeta('uiEvent', 'paste'))
+  if (!notes) return true
+  // new numbers are no tracked change, and one Undo takes them back with the paste
+  const numbers = view.state.tr.setMeta(TRACK_IGNORE, true).setMeta('appendedTransaction', tr)
+  for (const kind of ['footnote', 'endnote'] as const) renumber(numbers, kind)
+  if (numbers.docChanged) view.dispatch(numbers)
   return true
 }
 

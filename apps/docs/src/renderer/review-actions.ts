@@ -63,7 +63,8 @@ export type DeletedNotes = Record<NotePrompt['kind'], Map<string, Deleted<NoteIn
 /**
  * Comment and note bodies follow their anchors through undo and redo: a deleted one whose
  * anchor is back in the document is listed again at its old place, and one whose
- * anchor went again leaves the list. Only bodies that were deleted are considered.
+ * anchor went again leaves the list, kept as it is now. Only bodies that were deleted are
+ * considered.
  * Returns the new list, or null when nothing changed.
  */
 export function reconcileDeleted<T extends { id: string }>(
@@ -72,7 +73,12 @@ export function reconcileDeleted<T extends { id: string }>(
   anchored: Set<string>,
 ): T[] | null {
   if (deleted.size === 0) return null
-  let next = comments.filter((c) => !deleted.has(c.id) || anchored.has(c.id))
+  let next = comments.filter((c) => {
+    const kept = deleted.get(c.id)
+    if (!kept || anchored.has(c.id)) return true
+    kept.info = c
+    return false
+  })
   const listed = new Set(next.map((c) => c.id))
   const back = [...deleted.values()]
     .filter((d) => anchored.has(d.info.id) && !listed.has(d.info.id))
@@ -124,11 +130,13 @@ export function copyBody(
     : ctx.deletedNotes[kind]
   const info: Partial<CommentInfo> | undefined = list.find((entry) => entry.id === id)
   if (!info) return null
+  // before the new id is chosen: the parent takes one too
+  const parentId = info.parentId && (rename('comment', info.parentId) ?? undefined)
   const next = nextNoteId([...list, ...[...kept.values()].map((deleted) => deleted.info)])
   const copy = { ...(info as CommentInfo), id: next }
   delete copy.paraId
-  if (copy.parentId) copy.parentId = rename('comment', copy.parentId) ?? undefined
-  kept.set(next, { info: copy, index: list.length })
+  if (parentId !== copy.parentId) copy.parentId = parentId
+  kept.set(next, { info: copy, index: list.length + kept.size })
   return next
 }
 

@@ -5,7 +5,9 @@ import { flushSync } from 'svelte'
 import { strFromU8, unzipSync } from 'fflate'
 import { parseDocx } from '@gladoffice/docx-engine'
 import type { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
+import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import {
   act,
@@ -68,7 +70,13 @@ const docx = (blocks: string) =>
       {
         path: 'word/comments.xml',
         contentType: `${W}.comments+xml`,
-        xml: `<w:comments ${NS}><w:comment w:id="5" w:author="Ann">${para(run('Please check'))}</w:comment></w:comments>`,
+        xml: `<w:comments ${NS}>${[5, 8]
+          .filter((id) => id === 5 || blocks.includes(`w:id="${id}"`))
+          .map(
+            (id) =>
+              `<w:comment w:id="${id}" w:author="Ann">${para(run('Please check'))}</w:comment>`,
+          )
+          .join('')}</w:comments>`,
       },
       {
         path: 'word/charts/chart1.xml',
@@ -132,11 +140,26 @@ function selectBlocks(editor: Editor, first: number, last = first) {
   for (let i = 0; i < first; i++) from += doc.child(i).nodeSize
   let to = from
   for (let i = first; i <= last; i++) to += doc.child(i).nodeSize
-  if (first === last && doc.child(first).isAtom)
-    act(() => editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(doc, from))))
+  if (first === last && doc.child(first).isAtom) selectNode(editor, first)
   else select(editor, from + 1, to - 1)
 }
+function selectNode(editor: Editor, index: number) {
+  const { doc, tr } = editor.state
+  let from = 0
+  for (let i = 0; i < index; i++) from += doc.child(i).nodeSize
+  act(() => editor.view.dispatch(tr.setSelection(NodeSelection.create(doc, from))))
+}
+/** the caret after the first letter of `text` */
+function selectIn(editor: Editor, text: string) {
+  let at = 0
+  editor.state.doc.descendants((n, pos) => void (n.text === text && (at = pos + 1)))
+  select(editor, at)
+}
 const toEnd = (editor: Editor) => select(editor, editor.state.doc.content.size - 1)
+function newLine(editor: Editor) {
+  act(() => editor.commands.insertContentAt(editor.state.doc.content.size, '<p></p>'))
+  toEnd(editor)
+}
 
 async function saved(controller: Controller) {
   const { bytes } = await controller.serializeDocument({ embedFonts: false })
@@ -283,9 +306,8 @@ describe('copy and paste inside one document', () => {
     selectBlocks(editor, 1)
     const held = take(editor, 'copy')
     for (let i = 0; i < 2; i++) {
-      toEnd(editor)
-      act(() => editor.commands.insertContentAt(editor.state.doc.content.size, '<p></p>'))
-      toEnd(editor)
+      newLine(editor)
+      act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
       paste(editor, held)
     }
     return controller
@@ -317,6 +339,112 @@ describe('copy and paste inside one document', () => {
     expect(all(part('word/comments.xml'), /<w:comment\b[^>]*w:id="(\d+)"/g).sort()).toEqual(
       [...ids].sort(),
     )
+  })
+
+  it('Docs cut and paste of a pasted copy keeps the note and comment changed in it', async () => {
+    const controller = await open(para(COMMENTED + NOTE))
+    const { editor } = controller
+    selectBlocks(editor, 1)
+    const held = take(editor, 'copy')
+    toEnd(editor)
+    paste(editor, held)
+    act(() => controller.editNote('footnote', controller.footnotes.at(-1)!.id))
+    act(() => controller.submitNote('My own note'))
+    act(() => controller.editComment(controller.comments.at(-1)!.id, 'My own comment'))
+    selectBlocks(editor, editor.state.doc.childCount - 1)
+    const cut = take(editor, 'cut')
+    toEnd(editor)
+    paste(editor, cut)
+    const { part } = await saved(controller)
+    expect(part('word/footnotes.xml')).toContain('My own note')
+    expect(part('word/comments.xml')).toContain('My own comment')
+  })
+
+  it('Docs paste of a copied comment brings its replies, each under its own id', async () => {
+    const controller = await open(para(COMMENTED.replaceAll('"5"', '"8"')))
+    const { editor } = controller
+    for (const text of ['One', 'Two']) act(() => controller.replyToComment('8', text))
+    selectBlocks(editor, 1)
+    const held = take(editor, 'copy')
+    toEnd(editor)
+    paste(editor, held)
+    const thread = controller.comments.map((c) => [c.id, c.parentId, c.text])
+    expect(thread.filter(([id]) => id !== '5')).toEqual([
+      ['8', undefined, 'Please check'],
+      ['9', '8', 'One'],
+      ['10', '8', 'Two'],
+      ['11', undefined, 'Please check'],
+      ['12', '11', 'One'],
+      ['13', '11', 'Two'],
+    ])
+  })
+
+  it('Docs paste of one end of a commented range makes no comment', async () => {
+    const controller = await open(
+      para(`<w:commentRangeStart w:id="5"/>${run('one')}`) +
+        para(`${run('two')}<w:commentRangeEnd w:id="5"/><w:r><w:commentReference w:id="5"/></w:r>`),
+    )
+    const { editor } = controller
+    selectBlocks(editor, 1)
+    const one = take(editor, 'copy')
+    toEnd(editor)
+    paste(editor, one)
+    expect((await saved(controller)).tail).not.toContain('w:comment')
+    selectBlocks(editor, 1, 2)
+    const both = take(editor, 'copy')
+    newLine(editor)
+    paste(editor, both)
+    const ids = all((await saved(controller)).xml, /<w:comment\w+ w:id="(\d+)"/g)
+    expect(ids).toEqual(['5', '5', '5', '6', '6', '6'])
+  })
+
+  it('Docs paste of one word leaves the content control with the original', async () => {
+    const controller = await open(
+      `<w:sdt><w:sdtPr><w:id w:val="77"/><w:text/></w:sdtPr><w:sdtContent>${para(run('Alpha beta'))}</w:sdtContent></w:sdt>`,
+    )
+    const { editor } = controller
+    const at = editor.state.doc.child(0).nodeSize
+    select(editor, at + 1, at + 6)
+    const held = take(editor, 'copy')
+    toEnd(editor)
+    paste(editor, held)
+    const { xml, tail } = await saved(controller)
+    expect(tail).toContain('Alpha')
+    expect(xml.split('<w:id w:val="77"/>')).toHaveLength(2)
+  })
+
+  it('Docs paste of a copied note under Track Changes marks no other note', async () => {
+    const controller = await open(para(run('Note') + NOTE))
+    const { editor } = controller
+    editor.storage.trackChanges.enabled = true
+    selectBlocks(editor, 1)
+    const held = take(editor, 'copy')
+    select(editor, 1)
+    paste(editor, held)
+    const nums: unknown[] = []
+    editor.state.doc.descendants((n) => {
+      if (n.type.name === 'docNoteRef') nums.push([n.attrs.num, n.marks.map((m) => m.type.name)])
+    })
+    expect(nums).toEqual([
+      [1, ['ins']],
+      [2, []],
+      [3, []],
+    ])
+    act(() => editor.commands.undo())
+    expect(controller.footnotes).toHaveLength(2)
+    expect(editor.state.doc.child(0).lastChild!.attrs.num).toBe(1)
+  })
+
+  it('Docs paste of a copied table inside another table leaves that one whole', async () => {
+    const controller = await open(TABLE + para(run('between')) + TABLE.replace('c1', 'd1'))
+    const { editor } = controller
+    selectNode(editor, 1)
+    const held = take(editor, 'copy')
+    selectIn(editor, 'd1')
+    paste(editor, held)
+    const tables: string[] = []
+    editor.state.doc.forEach((n) => void (n.type.name === 'docTable' && tables.push(n.textContent)))
+    expect(tables).toEqual(['c1c2', 'c1c2'])
   })
 
   it('Docs paste of a copy leaves the bookmark and revision ids with the original', async () => {
@@ -409,6 +537,43 @@ describe('tokens of another copy', () => {
     paste(editor, { ...held, html: held.html.replace('Note', 'Nota bene') })
     expect(editor.getText()).toContain('Nota bene')
     expect(controller.footnotes).toHaveLength(2)
+  })
+
+  it('Docs paste in a header leaves no copy to a later paste in the body', async () => {
+    const controller = await open(para(run('Old copy')))
+    const { editor } = controller
+    selectBlocks(editor, 1)
+    const held = take(editor, 'copy')
+    const header = mountHfEditor(document.createElement('div'), {
+      value: { text: '', paras: [{ runs: [{ text: 'H' }] }] } as never,
+      pageNo: '1',
+      pageTotal: '1',
+      spellcheck: false,
+      onCommit() {},
+      onExit() {},
+    })
+    paste(header.editor, held)
+    toEnd(editor)
+    paste(editor, { html: '', text: 'New words' })
+    expect(editor.state.doc.lastChild!.textContent).toBe('New words')
+  })
+
+  it('Docs copy leaves tracked deletions out of what other programs get', async () => {
+    const gone = (text: string) =>
+      `<w:del w:id="3" w:author="Bob"><w:r><w:delText>${text}</w:delText></w:r></w:del>`
+    const row = '<w:tr><w:trPr><w:del w:id="4" w:author="Bob"/></w:trPr>'
+    const controller = await open(
+      para(run('Kept') + gone('secret')) + TABLE.replace('<w:tr>', row) + para(run('last')),
+    )
+    const { editor } = controller
+    selectBlocks(editor, 1, 3)
+    const held = take(editor, 'copy')
+    expect(held.html).toContain('Kept')
+    expect(held.html).not.toMatch(/secret|Bob|c1/)
+    expect(held.text.split(/\n+/)).toEqual(['Kept', 'last'])
+    toEnd(editor)
+    paste(editor, held)
+    expect((await saved(controller)).tail).toContain('secret')
   })
 
   it('Docs paste restores nothing from the document opened before', async () => {

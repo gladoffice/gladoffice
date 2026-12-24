@@ -39,7 +39,7 @@ import {
 } from './text-effects'
 import { CITATION_FIELD_RE, symbolGlyph, symbolPuaChar } from '@gladoffice/docx-engine'
 import { symbolFontCovers } from '../font-check'
-import { copySerializer, heldField, notePastedCopy, tagCopied } from './math-clipboard'
+import { copiedText, copySerializer, heldField, notePastedCopy, tagCopied } from './math-clipboard'
 
 /**
  * Custom schema mirroring the docx-engine Block model 1:1.
@@ -487,7 +487,8 @@ export const InstrFieldMark = Mark.create({
         props: {
           transformCopied: tagCopied,
           clipboardSerializer: copySerializer(DOMSerializer.fromSchema(this.editor.schema)),
-          transformPastedHTML: (html) => (notePastedCopy(html), html),
+          clipboardTextSerializer: copiedText,
+          transformPastedHTML: (html, view) => (notePastedCopy(html, view), html),
         },
       }),
     ]

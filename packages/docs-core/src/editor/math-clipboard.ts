@@ -10,6 +10,7 @@
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { inlineMathLatex } from './equation'
+import { getText, getTextSerializersFromSchema } from '@tiptap/core'
 import { DOMSerializer, Fragment, Slice, type Mark, type Node as PmNode } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
 
@@ -72,12 +73,36 @@ export function heldField(el: HTMLElement): HeldField['field'] | null {
   return entry && 'field' in entry && typeof entry.field?.instr === 'string' ? entry.field : null
 }
 
-function mapNodes(fragment: Fragment, fn: (node: PmNode) => PmNode): Fragment {
+/** `fn` gives null for a node to leave out. */
+function mapNodes(fragment: Fragment, fn: (node: PmNode) => PmNode | null): Fragment {
   const out: PmNode[] = []
-  fragment.forEach((node) =>
-    out.push(fn(node.content.size ? node.copy(mapNodes(node.content, fn)) : node)),
-  )
+  fragment.forEach((node) => {
+    const mapped = fn(node.content.size ? node.copy(mapNodes(node.content, fn)) : node)
+    if (mapped) out.push(mapped)
+  })
   return Fragment.from(out)
+}
+
+/** What other programs get of a copy: no text or block that is marked as deleted. */
+const withoutDeleted = (fragment: Fragment) =>
+  mapNodes(fragment, (node) => {
+    const { blockRevision, rowRevision } = node.attrs
+    const deleted =
+      node.marks.some((mark) => mark.type.name === 'del') ||
+      blockRevision?.kind === 'del' ||
+      rowRevision?.kind === 'del' ||
+      (node.type.spec.tableRole === 'table' && !node.childCount)
+    return deleted ? null : node
+  })
+
+/** clipboardTextSerializer: '' leaves a copy without deletions to Tiptap's own. */
+export function copiedText({ content }: Slice, view: EditorView): string {
+  const left = withoutDeleted(content)
+  if (left.eq(content)) return ''
+  const { schema } = view.state
+  return getText(schema.topNodeType.create(null, left), {
+    textSerializers: getTextSerializersFromSchema(schema),
+  })
 }
 
 /** transformCopied: tag the copied equations and fields and keep their data for a paste, and
@@ -138,7 +163,7 @@ interface Copy {
 }
 const copies = new WeakMap<EditorView, Copy>()
 let copying: Copy | null = null
-let pasted: Pick<Copy, 'id' | 'text'> | null = null
+let pasted: (Pick<Copy, 'id' | 'text'> & { view: EditorView }) | null = null
 const bareText = (dom: Node) => (dom.textContent ?? '').replace(/\s+/g, '')
 
 /** Another document opened in this editor. */
@@ -148,9 +173,10 @@ export const forgetCopy = (view: EditorView) => copies.delete(view)
 export function copySerializer(base: DOMSerializer): DOMSerializer {
   const named = new DOMSerializer(base.nodes, base.marks)
   named.serializeFragment = (fragment, options, target) => {
-    const dom = base.serializeFragment(fragment, options, target)
     // a target is a node inside the copy
-    if (!copying || target) return dom
+    if (target) return base.serializeFragment(fragment, options, target)
+    const dom = base.serializeFragment(withoutDeleted(fragment), options)
+    if (!copying) return dom
     ;(dom.firstChild as Element | null)?.setAttribute?.('data-docs-clip', copying.id)
     copying.text = bareText(dom)
     return dom
@@ -158,20 +184,22 @@ export function copySerializer(base: DOMSerializer): DOMSerializer {
   return named
 }
 
-/** transformPastedHTML: which copy this HTML names. */
-export function notePastedCopy(html: string): void {
+/** transformPastedHTML: which copy this HTML names, and the editor it is pasted in. */
+export function notePastedCopy(html: string, view: EditorView): void {
   const id = /\bdata-docs-clip="([0-9a-f]{32})"/.exec(html)?.[1]
   const body = id && new DOMParser().parseFromString(trustedHtml(html), 'text/html').body
-  pasted = body ? { id, text: bareText(body) } : null
+  pasted = body ? { id, text: bareText(body), view } : null
 }
 
-type Named = 'footnote' | 'endnote' | 'comment' | 'bookmark'
+type WithBody = 'footnote' | 'endnote' | 'comment'
+type Named = WithBody | 'bookmark' | 'control'
 type Rename = (kind: Named, id: string) => string | null
 const NO_PLACE = { docxIndex: null, cellSource: null, cellBefore: false, cellSdt: null }
 
 /**
  * A copied node as a new one: no place in the opened file (a protected block names the block it
- * comes from), no revision ids, and its notes, comments and bookmarks under what `rename` gives.
+ * comes from), no revision ids, and its notes, comments, bookmarks and content control under
+ * what `rename` gives.
  */
 function renewed(node: PmNode, rename: Rename): PmNode {
   const list = (kind: Named, ids: unknown) => {
@@ -181,7 +209,13 @@ function renewed(node: PmNode, rename: Rename): PmNode {
   const marks = node.marks.flatMap((mark) => {
     if (mark.attrs.id) return mark.type.create({ ...mark.attrs, id: null, move: null })
     if (mark.type.name !== 'comment') return mark
-    const ids = list('comment', String(mark.attrs.ids).split(' '))
+    // a mark holds its ids in text order: 10 before 9
+    const ids = list(
+      'comment',
+      String(mark.attrs.ids)
+        .split(' ')
+        .sort((a, b) => +a - +b),
+    )
     return ids ? mark.type.create({ ids: ids.join(' ') }) : []
   })
   if (node.isText) return node.mark(marks)
@@ -191,7 +225,10 @@ function renewed(node: PmNode, rename: Rename): PmNode {
     ...from,
     ...NO_PLACE,
     copyOf: from.docxIndex ?? from.copyOf,
-    sdtShell: String(from.sdtShell).includes('"group":') ? null : from.sdtShell,
+    sdtShell:
+      from.sdtShell && !from.sdtShell.includes('"group":')
+        ? rename('control', from.sdtShell)
+        : null,
     bookmarks: list('bookmark', from.bookmarks),
     hiddenBookmarks: list('bookmark', from.hiddenBookmarks),
     commentStarts: list('comment', from.commentStarts),
@@ -207,28 +244,35 @@ function renewed(node: PmNode, rename: Rename): PmNode {
 /**
  * transformPasted: the editor's own latest copy when the pasted HTML names it and still has its
  * text, else null. Of what the document still holds, a note or comment gets the id `copyBody`
- * gives its copy, and a bookmark stays with the original.
+ * gives its copy, and a bookmark or content control stays with the original. A comment on
+ * several paragraphs needs both its ends.
  */
 export function ownCopy(
   view: EditorView,
-  copyBody: (kind: Exclude<Named, 'bookmark'>, id: string, rename: Rename) => string | null,
+  copyBody: (kind: WithBody, id: string, rename: Rename) => string | null,
 ): Slice | null {
   const copy = copies.get(view)
   const named = pasted
   pasted = null
-  if (!copy || copy.id !== named?.id || copy.text !== named.text) return null
+  if (!copy || named?.view !== view || copy.id !== named.id || copy.text !== named.text) return null
+  const { content, openStart, openEnd } = copy.slice
+  const loneEnds = new Set<string>()
+  content.descendants(({ attrs }) => {
+    for (const id of [...(attrs.commentStarts ?? []), ...(attrs.commentEnds ?? [])])
+      if (!loneEnds.delete(id)) loneEnds.add(id)
+  })
   const names = new Map<string, string | null>()
   const held = new Set<string>()
   view.state.doc.descendants((node) => {
     renewed(node, (kind, name) => (held.add(kind + name), name))
   })
   const rename: Rename = (kind, name) => {
+    if (kind === 'comment' && loneEnds.has(name)) return null
     if (!held.has(kind + name)) return name
-    if (!names.has(kind + name))
-      names.set(kind + name, kind === 'bookmark' ? null : copyBody(kind, name, rename))
+    if (kind === 'bookmark' || kind === 'control') return null
+    if (!names.has(kind + name)) names.set(kind + name, copyBody(kind, name, rename))
     return names.get(kind + name)!
   }
-  const { content, openStart, openEnd } = copy.slice
   return new Slice(
     mapNodes(content, (node) => renewed(node, rename)),
     openStart,
