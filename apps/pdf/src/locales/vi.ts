@@ -221,6 +221,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '"{name}" dùng trình xử lý bảo mật không được hỗ trợ.',
   'dialogs.error.outOfMemory':
     '"{name}" quá lớn để mở với bộ nhớ hiện có. Hãy đóng các thẻ khác và thử lại.',
+  'dialogs.error.tooLarge':
+    'Kết quả sẽ quá lớn để lưu nên chưa có gì thay đổi. Hãy tách PDF rồi thử lại với từng phần.',
   'dialogs.error.unexpected': 'Không thể hoàn tất thao tác. Hãy thử lại.',
   'dialogs.error.copyNotAllowed':
     'Quyền của tệp PDF này không cho phép sao chép các trang nếu không có mật khẩu chủ sở hữu.',
@@ -382,6 +384,7 @@ export default {
   'dialogs.applyRedactions.done': 'Đã áp dụng {count} vùng che giấu.',
   'dialogs.applyRedactions.pictures':
     'Đã chuyển thành hình ảnh vì có vùng đánh dấu ở đó chạm tới nhiều thứ hơn văn bản thuần và đường kẻ: trang {pages}',
+  'dialogs.applyRedactions.removed': 'Các trường biểu mẫu và nhận xét cũng đã bị xóa: {items}',
   'dialogs.applyRedactions.elsewhere': 'Văn bản đã che giấu vẫn còn trong: {places}',
   'dialogs.applyRedactions.unsearched': 'Chưa được tìm kiếm: {places}',
   'dialogs.removeMetadata.signed':

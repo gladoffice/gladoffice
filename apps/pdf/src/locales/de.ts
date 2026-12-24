@@ -228,6 +228,8 @@ export default {
     '„{name}“ verwendet einen nicht unterstützten Sicherheitshandler.',
   'dialogs.error.outOfMemory':
     '„{name}“ ist zu groß, um mit dem verfügbaren Speicher geöffnet zu werden. Schließen Sie andere Tabs und versuchen Sie es erneut.',
+  'dialogs.error.tooLarge':
+    'Das Ergebnis wäre zu groß zum Speichern, daher wurde nichts geändert. Teilen Sie die PDF und versuchen Sie es mit den Teilen erneut.',
   'dialogs.error.unexpected':
     'Der Vorgang konnte nicht abgeschlossen werden. Versuchen Sie es erneut.',
   'dialogs.error.copyNotAllowed':
@@ -392,6 +394,7 @@ export default {
   'dialogs.applyRedactions.done': '{count} Schwärzung(en) angewendet.',
   'dialogs.applyRedactions.pictures':
     'In Bilder umgewandelt, da eine Markierung dort mehr als einfachen Text und Linien berührt: Seite(n) {pages}',
+  'dialogs.applyRedactions.removed': 'Außerdem entfernte Formularfelder und Kommentare: {items}',
   'dialogs.applyRedactions.elsewhere': 'Der geschwärzte Text steht noch hier: {places}',
   'dialogs.applyRedactions.unsearched': 'Nicht durchsucht: {places}',
   'dialogs.removeMetadata.signed':

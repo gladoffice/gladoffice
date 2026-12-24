@@ -220,6 +220,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '“{name}” يستخدم معالج حماية غير مدعوم.',
   'dialogs.error.outOfMemory':
     '“{name}” كبير جدًا بحيث لا يمكن فتحه بالذاكرة المتاحة. أغلق علامات التبويب الأخرى وحاول مرة أخرى.',
+  'dialogs.error.tooLarge':
+    'ستكون النتيجة أكبر من أن تُحفظ، لذلك لم يتغير شيء. قسّم ملف PDF وحاول مرة أخرى مع أجزائه.',
   'dialogs.error.unexpected': 'تعذّر إكمال هذه العملية. حاول مرة أخرى.',
   'dialogs.error.copyNotAllowed': 'لا تسمح أذونات ملف PDF هذا بنسخ صفحاته من دون كلمة مرور المالك.',
   'dialogs.error.copyDetails': 'الإبلاغ على GitHub',
@@ -380,6 +382,7 @@ export default {
   'dialogs.applyRedactions.done': 'تم تطبيق {count} علامة حجب.',
   'dialogs.applyRedactions.pictures':
     'تم التحويل إلى صور لأن علامة هناك تمس أكثر من النص العادي والخطوط: الصفحات: {pages}',
+  'dialogs.applyRedactions.removed': 'أُزيلت أيضًا حقول النماذج والتعليقات: {items}',
   'dialogs.applyRedactions.elsewhere': 'لا يزال النص المحجوب موجودًا في: {places}',
   'dialogs.applyRedactions.unsearched': 'لم يتم البحث في: {places}',
   'dialogs.removeMetadata.signed':

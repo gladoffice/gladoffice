@@ -221,6 +221,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '"{name}" ใช้ตัวจัดการความปลอดภัยที่ไม่รองรับ',
   'dialogs.error.outOfMemory':
     '"{name}" มีขนาดใหญ่เกินกว่าจะเปิดได้ด้วยหน่วยความจำที่มีอยู่ ปิดแท็บอื่นแล้วลองอีกครั้ง',
+  'dialogs.error.tooLarge':
+    'ผลลัพธ์จะมีขนาดใหญ่เกินกว่าจะบันทึกได้ จึงไม่มีการเปลี่ยนแปลงใด ๆ โปรดแยก PDF แล้วลองอีกครั้งกับแต่ละส่วน',
   'dialogs.error.unexpected': 'ไม่สามารถดำเนินการให้เสร็จสมบูรณ์ได้ ลองอีกครั้ง',
   'dialogs.error.copyNotAllowed':
     'สิทธิ์ของไฟล์ PDF นี้ไม่อนุญาตให้คัดลอกหน้าหากไม่มีรหัสผ่านเจ้าของ',
@@ -382,6 +384,7 @@ export default {
   'dialogs.applyRedactions.done': 'ใช้การปกปิดข้อมูลแล้ว {count} รายการ',
   'dialogs.applyRedactions.pictures':
     'แปลงเป็นรูปภาพแล้ว เพราะมีเครื่องหมายในนั้นที่โดนมากกว่าข้อความธรรมดาและเส้น: หน้า {pages}',
+  'dialogs.applyRedactions.removed': 'ลบฟิลด์แบบฟอร์มและข้อคิดเห็นเหล่านี้ออกด้วย: {items}',
   'dialogs.applyRedactions.elsewhere': 'ข้อความที่ปกปิดยังคงอยู่ใน: {places}',
   'dialogs.applyRedactions.unsearched': 'ไม่ได้ค้นหาใน: {places}',
   'dialogs.removeMetadata.signed':

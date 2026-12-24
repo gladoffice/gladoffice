@@ -221,6 +221,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '„{name}“ používá nepodporovaný bezpečnostní modul.',
   'dialogs.error.outOfMemory':
     'Soubor „{name}“ je příliš velký pro otevření s dostupnou pamětí. Zavřete ostatní karty a zkuste to znovu.',
+  'dialogs.error.tooLarge':
+    'Výsledek by byl na uložení příliš velký, proto se nic nezměnilo. Rozdělte PDF a zkuste to znovu s jeho částmi.',
   'dialogs.error.unexpected': 'Tuto akci se nepodařilo dokončit. Zkuste to znovu.',
   'dialogs.error.copyNotAllowed':
     'Oprávnění tohoto souboru PDF neumožňují kopírovat jeho stránky bez hesla vlastníka.',
@@ -383,6 +385,7 @@ export default {
   'dialogs.applyRedactions.done': 'Začerněno oblastí: {count}.',
   'dialogs.applyRedactions.pictures':
     'Převedeno na obrázky, protože označení tam zasahuje i do něčeho jiného než prostého textu a čar: strany: {pages}',
+  'dialogs.applyRedactions.removed': 'Odstraněna byla také pole formuláře a komentáře: {items}',
   'dialogs.applyRedactions.elsewhere': 'Začerněný text se stále nachází zde: {places}',
   'dialogs.applyRedactions.unsearched': 'Neprohledáno: {places}',
   'dialogs.removeMetadata.signed':

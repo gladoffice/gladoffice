@@ -223,6 +223,8 @@ export default {
     '"{name}" menggunakan penangan keamanan yang tidak didukung.',
   'dialogs.error.outOfMemory':
     '"{name}" terlalu besar untuk dibuka dengan memori yang tersedia. Tutup tab lain lalu coba lagi.',
+  'dialogs.error.tooLarge':
+    'Hasilnya akan terlalu besar untuk disimpan, jadi tidak ada yang diubah. Pisahkan PDF, lalu coba lagi dengan bagian-bagiannya.',
   'dialogs.error.unexpected': 'Tindakan ini tidak dapat diselesaikan. Coba lagi.',
   'dialogs.error.copyNotAllowed':
     'Pengaturan izin pada PDF ini tidak memperbolehkan penyalinan halaman tanpa kata sandi pemilik.',
@@ -385,6 +387,7 @@ export default {
   'dialogs.applyRedactions.done': '{count} penyensoran diterapkan.',
   'dialogs.applyRedactions.pictures':
     'Diubah menjadi gambar, karena ada tanda di sana yang mengenai lebih dari teks biasa dan garis: halaman {pages}',
+  'dialogs.applyRedactions.removed': 'Bidang formulir dan komentar yang juga dihapus: {items}',
   'dialogs.applyRedactions.elsewhere': 'Teks yang disensor masih ada di: {places}',
   'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
   'dialogs.removeMetadata.signed':

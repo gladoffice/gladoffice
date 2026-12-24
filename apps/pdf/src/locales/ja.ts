@@ -223,6 +223,8 @@ export default {
     '「{name}」はサポートされていないセキュリティ ハンドラーを使用しています。',
   'dialogs.error.outOfMemory':
     '「{name}」は、使用可能なメモリでは開けないほど大きいファイルです。他のタブを閉じて、もう一度お試しください。',
+  'dialogs.error.tooLarge':
+    '結果が大きすぎて保存できないため、何も変更していません。PDFを分割して、分割した各ファイルでもう一度お試しください。',
   'dialogs.error.unexpected': '完了できませんでした。もう一度お試しください。',
   'dialogs.error.copyNotAllowed':
     'このPDFの権限設定では、所有者パスワードがないとページをコピーできません。',
@@ -385,6 +387,7 @@ export default {
   'dialogs.applyRedactions.done': '{count}件の墨消しを適用しました。',
   'dialogs.applyRedactions.pictures':
     'マークが通常のテキストと線以外にもかかっているため、画像に変換しました：{pages}ページ',
+  'dialogs.applyRedactions.removed': 'フォームフィールドとコメントも削除しました：{items}',
   'dialogs.applyRedactions.elsewhere': '墨消ししたテキストは次の場所に残っています：{places}',
   'dialogs.applyRedactions.unsearched': '検索していない場所：{places}',
   'dialogs.removeMetadata.signed':

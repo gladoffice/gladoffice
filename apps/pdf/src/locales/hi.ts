@@ -223,6 +223,8 @@ export default {
     '"{name}" ऐसे सुरक्षा हैंडलर का उपयोग करती है जो समर्थित नहीं है.',
   'dialogs.error.outOfMemory':
     'उपलब्ध मेमोरी में "{name}" को खोलना संभव नहीं, यह बहुत बड़ी है. अन्य टैब बंद करें और फिर से प्रयास करें.',
+  'dialogs.error.tooLarge':
+    'परिणाम सहेजने के लिए बहुत बड़ा होता, इसलिए कुछ भी नहीं बदला गया. PDF को विभाजित करें और उसके हिस्सों के साथ फिर से प्रयास करें.',
   'dialogs.error.unexpected': 'यह कार्य पूरा नहीं हो सका. फिर से प्रयास करें.',
   'dialogs.error.copyNotAllowed':
     'इस PDF की अनुमतियों के अनुसार, मालिक के पासवर्ड के बिना इसके पेज कॉपी नहीं किए जा सकते।',
@@ -384,6 +386,7 @@ export default {
   'dialogs.applyRedactions.done': '{count} रिडैक्शन लागू किए गए.',
   'dialogs.applyRedactions.pictures':
     'छवियों में बदला गया, क्योंकि वहाँ कोई चिह्न सादे टेक्स्ट और रेखाओं से अधिक को छूता है: पृष्ठ {pages}',
+  'dialogs.applyRedactions.removed': 'फ़ॉर्म फ़ील्ड और टिप्पणियाँ भी हटाई गईं: {items}',
   'dialogs.applyRedactions.elsewhere': 'रिडैक्ट किया गया टेक्स्ट अब भी यहाँ मौजूद है: {places}',
   'dialogs.applyRedactions.unsearched': 'इनमें खोज नहीं की गई: {places}',
   'dialogs.removeMetadata.signed':

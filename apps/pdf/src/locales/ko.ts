@@ -222,6 +222,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '"{name}"은(는) 지원되지 않는 보안 처리기를 사용합니다.',
   'dialogs.error.outOfMemory':
     '"{name}" 파일이 너무 커서 사용 가능한 메모리로는 열 수 없습니다. 다른 탭을 닫고 다시 시도하세요.',
+  'dialogs.error.tooLarge':
+    '결과가 너무 커서 저장할 수 없으므로 아무것도 변경하지 않았습니다. PDF를 분할한 뒤 나눈 파일로 다시 시도하세요.',
   'dialogs.error.unexpected': '작업을 완료할 수 없습니다. 다시 시도하세요.',
   'dialogs.error.copyNotAllowed':
     '이 PDF의 권한 설정상 소유자 암호 없이는 페이지를 복사할 수 없습니다.',
@@ -383,6 +385,7 @@ export default {
   'dialogs.applyRedactions.done': '{count}개의 가림 처리를 적용했습니다.',
   'dialogs.applyRedactions.pictures':
     '표시가 일반 텍스트와 선 이외의 내용에도 걸쳐 있어 이미지로 변환했습니다: {pages}페이지',
+  'dialogs.applyRedactions.removed': '양식 필드와 주석도 제거했습니다: {items}',
   'dialogs.applyRedactions.elsewhere':
     '가림 처리한 텍스트가 아직 다음 위치에 남아 있습니다: {places}',
   'dialogs.applyRedactions.unsearched': '검색하지 않은 위치: {places}',

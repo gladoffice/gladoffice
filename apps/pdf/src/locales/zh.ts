@@ -217,6 +217,8 @@ export default {
   'dialogs.error.invalidFile': '“{name}”不是有效的PDF文件。',
   'dialogs.error.unsupportedSecurity': '“{name}”使用了不受支持的安全处理程序。',
   'dialogs.error.outOfMemory': '“{name}”太大，可用内存不足，无法打开。请关闭其他标签页后重试。',
+  'dialogs.error.tooLarge':
+    '结果文件过大，无法保存，因此未做任何更改。请拆分此PDF，然后分别处理各部分。',
   'dialogs.error.unexpected': '无法完成此操作，请重试。',
   'dialogs.error.copyNotAllowed': '根据此PDF的权限设置，复制页面需要所有者密码。',
   'dialogs.error.copyDetails': '在GitHub上报告',
@@ -373,6 +375,7 @@ export default {
   'dialogs.applyRedactions.done': '已应用{count}处涂黑。',
   'dialogs.applyRedactions.pictures':
     '以下页面已转换为图像，因为其上的标记涉及纯文本和线条以外的内容：第{pages}页',
+  'dialogs.applyRedactions.removed': '同时移除了以下表单域和批注：{items}',
   'dialogs.applyRedactions.elsewhere': '涂黑的文字仍存在于：{places}',
   'dialogs.applyRedactions.unsearched': '未搜索：{places}',
   'dialogs.removeMetadata.signed': '此PDF已添加数字签名。删除元数据会重写整个文件，导致签名失效。',

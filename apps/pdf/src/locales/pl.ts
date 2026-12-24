@@ -223,6 +223,8 @@ export default {
   'dialogs.error.unsupportedSecurity': 'Plik „{name}” używa nieobsługiwanego modułu zabezpieczeń.',
   'dialogs.error.outOfMemory':
     'Plik „{name}” jest zbyt duży, aby go otworzyć przy dostępnej pamięci. Zamknij inne karty i spróbuj ponownie.',
+  'dialogs.error.tooLarge':
+    'Wynik byłby zbyt duży, aby go zapisać, więc nic nie zostało zmienione. Podziel plik PDF i spróbuj ponownie z jego częściami.',
   'dialogs.error.unexpected': 'Nie udało się tego ukończyć. Spróbuj ponownie.',
   'dialogs.error.copyNotAllowed':
     'Uprawnienia tego pliku PDF nie pozwalają kopiować jego stron bez hasła właściciela.',
@@ -385,6 +387,7 @@ export default {
   'dialogs.applyRedactions.done': 'Zastosowano oznaczenia usunięcia treści: {count}.',
   'dialogs.applyRedactions.pictures':
     'Przekonwertowano na obrazy, ponieważ oznaczenie obejmuje tam coś więcej niż zwykły tekst i linie: strony: {pages}',
+  'dialogs.applyRedactions.removed': 'Usunięto także pola formularza i komentarze: {items}',
   'dialogs.applyRedactions.elsewhere': 'Usunięta treść nadal znajduje się w: {places}',
   'dialogs.applyRedactions.unsearched': 'Nie przeszukano: {places}',
   'dialogs.removeMetadata.signed':

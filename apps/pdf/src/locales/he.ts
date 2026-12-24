@@ -220,6 +220,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '“{name}” משתמש במטפל אבטחה שאינו נתמך.',
   'dialogs.error.outOfMemory':
     '“{name}” גדול מדי לפתיחה עם הזיכרון הזמין. סגור כרטיסיות אחרות ונסה שוב.',
+  'dialogs.error.tooLarge':
+    'התוצאה תהיה גדולה מדי לשמירה, ולכן שום דבר לא השתנה. יש לפצל את ה-PDF ולנסות שוב עם החלקים.',
   'dialogs.error.unexpected': 'לא ניתן היה להשלים את הפעולה. נסה שוב.',
   'dialogs.error.copyNotAllowed':
     'ההרשאות של קובץ ה-PDF הזה אינן מאפשרות להעתיק את עמודיו ללא סיסמת הבעלים.',
@@ -379,6 +381,7 @@ export default {
   'dialogs.applyRedactions.done': '{count} השחרות הוחלו.',
   'dialogs.applyRedactions.pictures':
     'הומר לתמונות, כי סימון שם נוגע ביותר מטקסט רגיל וקווים: עמודים: {pages}',
+  'dialogs.applyRedactions.removed': 'הוסרו גם שדות טפסים והערות: {items}',
   'dialogs.applyRedactions.elsewhere': 'הטקסט שהושחר עדיין מופיע ב: {places}',
   'dialogs.applyRedactions.unsearched': 'לא נערך חיפוש במקומות הבאים: {places}',
   'dialogs.removeMetadata.signed':

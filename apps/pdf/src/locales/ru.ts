@@ -222,6 +222,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '«{name}» использует неподдерживаемый обработчик защиты.',
   'dialogs.error.outOfMemory':
     'Файл «{name}» слишком велик для открытия при доступном объёме памяти. Закройте другие вкладки и повторите попытку.',
+  'dialogs.error.tooLarge':
+    'Результат был бы слишком большим для сохранения, поэтому ничего не изменено. Разделите PDF и повторите попытку с его частями.',
   'dialogs.error.unexpected': 'Не удалось выполнить операцию. Повторите попытку.',
   'dialogs.error.copyNotAllowed':
     'Без пароля владельца настройки доступа к этому PDF не позволяют копировать его страницы.',
@@ -383,6 +385,7 @@ export default {
   'dialogs.applyRedactions.done': 'Применено пометок для скрытия: {count}.',
   'dialogs.applyRedactions.pictures':
     'Преобразовано в изображения, так как пометка там затрагивает не только обычный текст и линии: стр. {pages}',
+  'dialogs.applyRedactions.removed': 'Также удалены поля форм и комментарии: {items}',
   'dialogs.applyRedactions.elsewhere': 'Скрытый текст всё ещё есть здесь: {places}',
   'dialogs.applyRedactions.unsearched': 'Поиск не выполнялся здесь: {places}',
   'dialogs.removeMetadata.signed':

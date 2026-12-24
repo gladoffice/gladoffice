@@ -223,6 +223,8 @@ export default {
     '"{name}" usa un controlador de seguridad que no es compatible.',
   'dialogs.error.outOfMemory':
     '"{name}" es demasiado grande para abrirse con la memoria disponible. Cierra otras pestañas e inténtalo de nuevo.',
+  'dialogs.error.tooLarge':
+    'El resultado sería demasiado grande para guardarlo, así que no se cambió nada. Divide el PDF y vuelve a intentarlo con sus partes.',
   'dialogs.error.unexpected': 'No se pudo completar la operación. Inténtalo de nuevo.',
   'dialogs.error.copyNotAllowed':
     'Este PDF no permite copiar sus páginas sin la contraseña de propietario.',
@@ -386,6 +388,8 @@ export default {
   'dialogs.applyRedactions.done': 'Se aplicaron {count} censura(s).',
   'dialogs.applyRedactions.pictures':
     'Convertido en imágenes porque allí una marca afecta a algo más que texto sin formato y líneas: páginas: {pages}',
+  'dialogs.applyRedactions.removed':
+    'También se eliminaron campos de formulario y comentarios: {items}',
   'dialogs.applyRedactions.elsewhere': 'El texto censurado sigue estando en: {places}',
   'dialogs.applyRedactions.unsearched': 'No se buscó en: {places}',
   'dialogs.removeMetadata.signed':

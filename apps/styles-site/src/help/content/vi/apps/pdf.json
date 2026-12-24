@@ -131,7 +131,7 @@
     },
     {
       "q": "Che giấu nội dung có an toàn không?",
-      "a": "Có. Che giấu nội dung loại bỏ văn bản và ảnh dưới ô đen khỏi chính tệp, không chỉ che chúng. Bạn có thể kiểm tra bằng cách tìm các từ đã xóa trong PDF đã lưu."
+      "a": "Có. Che giấu nội dung loại bỏ văn bản và ảnh dưới ô đen khỏi chính tệp, không chỉ che chúng. Bạn có thể kiểm tra bằng cách tìm các từ đã xóa trong PDF đã lưu. Có thể còn lại một dấu vết: phông chữ bên trong PDF vẫn giữ hình dạng của mọi chữ cái mà nó mang theo, nên người kiểm tra tệp có thể thấy văn bản đã xóa dùng những chữ cái nào, nhưng không thấy được các từ."
     },
     {
       "q": "Chữ ký từ lệnh Ký có phải chữ ký số không?",
