@@ -14,7 +14,6 @@ import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
 import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import '@univerjs/sheets-numfmt/facade'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
-import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { strFromU8, strToU8, zipSync } from 'fflate'
@@ -91,12 +90,12 @@ export function madeWorkbook(after = '', other = ''): Uint8Array {
 export const textParts = (bytes: Uint8Array): Record<string, string> =>
   Object.fromEntries(Object.entries(parts(bytes)).map(([name, data]) => [name, strFromU8(data)]))
 
-/** `rows` puts the file's row heights and hidden rows into the grid too, `numfmt` number formats. */
+/** `rows` puts the file's row heights and hidden rows into the grid too. */
 export async function editWorkbook(
   client: XlsxWorkerClient,
   bytes: Uint8Array,
   at = 0,
-  { rows = false, numfmt = false } = {},
+  { rows = false } = {},
 ) {
   const engine = await loadXlsxEngine()
   const meta = engine.open(bytes, 'test.xlsx', 'en', undefined) as WorkbookFile
@@ -116,7 +115,6 @@ export async function editWorkbook(
     univer.registerPlugin(UniverDataValidationPlugin)
     univer.registerPlugin(UniverSheetsDataValidationPlugin)
     univer.registerPlugin(UniverSheetsTablePlugin)
-    if (numfmt) univer.registerPlugin(UniverSheetsNumfmtPlugin)
   })
   const commands = f.runtime.univer.__getInjector().get(ICommandService)
   Object.assign(f.runtime.univerAPI, {
