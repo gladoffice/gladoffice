@@ -288,6 +288,10 @@ export const vi = {
     'Đã ghi lại công thức — công thức sẽ lưu vào tệp, nhưng kết quả trên màn hình có thể chưa đầy đủ vì sổ làm việc lớn này được tải từng phần theo luồng.',
   appFormulaTooExpensive:
     'Công thức này đánh giá một vùng lớn cho từng phần tử — phép tính sẽ làm đơ ứng dụng nên đã bị hủy. Hãy thu hẹp phạm vi tham chiếu và thử lại.',
+  appMergeCleared:
+    'Khi gộp ô, chỉ giá trị đầu tiên được giữ lại. Đã xóa {count, plural, other {# ô}}. Hoàn tác để lấy lại các giá trị.',
+  appMergeClearedNoUndo:
+    'Khi gộp ô, chỉ giá trị đầu tiên được giữ lại. Đã xóa {count, plural, other {# ô}}. Thao tác này quá lớn nên không thể hoàn tác.',
   appPivotSheetNoStructural: 'Trang tính này chứa PivotTable — chưa hỗ trợ thay đổi cấu trúc.',
   appPivotSourceNoStructural:
     'PivotTable đọc dữ liệu từ trang tính này — không thể chèn hoặc xóa hàng, cột và ô tại đây. Hãy đổi giá trị ngay tại chỗ, hoặc làm việc trên bản sao ở trang tính khác.',

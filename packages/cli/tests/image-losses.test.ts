@@ -9,6 +9,7 @@ import { zlibSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { concat, pngChunk } from '@gladoffice/platform/png'
 import { pngProfile } from '@gladoffice/image-editor/formats/png-info'
+import { decodePsd, encodePsd } from '@gladoffice/image-editor/formats/psd'
 import { encodeTiff } from '@gladoffice/image-editor/formats/tiff'
 import { run, tempDir } from './helpers'
 
@@ -98,6 +99,28 @@ it('image apply warns of content only where the written file lacks it', async ()
     const r = await cli(['image', 'apply', join(dir, name), '--ops', ops], dir)
     expect(r.code, r.stdout + r.stderr).toBe(0)
     expect(JSON.parse(r.stdout).warnings ?? [], name).toEqual([])
+  }
+})
+
+it("image apply keeps a PSD's Fill opacity in place, and warns where another format shows none", async () => {
+  const dir = tempDir()
+  const path = join(dir, 'layers.psd')
+  const pixels = { width: 4, height: 4, data: new Uint8ClampedArray(64).fill(200) }
+  const layer = { name: 'a', visible: true, opacity: 1, pixels, psdKept: { fillOpacity: 0.4 } }
+  writeFileSync(path, encodePsd([layer], 4, 4, pixels))
+  const r = await cli(['image', 'apply', path, '--ops', flip(dir)], dir)
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  expect(JSON.parse(r.stdout).warnings ?? []).toEqual([])
+  expect(decodePsd(readFileSync(path)).layers[0]!.psdKept).toEqual({ fillOpacity: 0.4 })
+  for (const args of [
+    ['image', 'apply', path, '--ops', flip(dir), '--out', 'flat.png'],
+    ['convert', path, 'flat2.png'],
+  ]) {
+    const out = await cli(args, dir)
+    expect(out.code, out.stdout + out.stderr).toBe(0)
+    expect(JSON.parse(out.stdout).warnings).toEqual([
+      expect.objectContaining({ message: expect.stringContaining('Fill opacity') }),
+    ])
   }
 })
 

@@ -24,8 +24,8 @@ export async function produce(call: ExportCall): Promise<Produced> {
   const browser = pictureBrowser(call.ctx.env)
   try {
     const picture = await loadPicture(call.input, browser, call.ctx)
-    const { doc, format, bytes: source, loses } = picture
-    warnLosses(call.ctx, call.input, loses)
+    const { doc, format, bytes: source, loses, undrawn } = picture
+    warnLosses(call.ctx, call.input, target === 'psd' ? loses : [...loses, ...undrawn])
     const bytes = await encodePicture(doc, target, flags, browser, source)
     return {
       bytes,

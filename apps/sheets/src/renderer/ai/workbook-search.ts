@@ -7,6 +7,7 @@
  * structural ops translated, session cell edits overlaid from the journal —
  * so the search never has to stream the whole workbook into Univer.
  */
+import { findComposed } from '@gladoffice/platform/composed-text'
 import { formatAddress, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from '../univer-sync'
@@ -46,8 +47,7 @@ function buildMatcher(
     }
     matchText = (text) => pattern.test(text)
   } else {
-    const needle = options.query.toLowerCase()
-    matchText = (text) => text.toLowerCase().includes(needle)
+    matchText = (text) => findComposed(text, options.query, false).length > 0
   }
   return {
     ok: true,
