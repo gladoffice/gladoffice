@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * A picture alone in its paragraph (a picture block) keeps one frame of reference from the
+ * drawing on the page to the drop and the saved anchor (docs-picture-tab-ui.md): X counts from
+ * the base its anchor names, whatever the paragraph's indent.
+ */
+import { Editor } from '@tiptap/core'
+import { NodeSelection } from '@tiptap/pm/state'
+import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import JSZip from 'jszip'
+import { afterEach, describe, expect, it } from 'vitest'
+import {
+  buildDocx,
+  IMAGE_PARAGRAPH_XML,
+} from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { rasterPictureAttrs } from '@gladoffice/docs-core/editor/image-actions'
+
+const EMU = 9525
+const COLUMN = 100
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+
+const position = (h: string, v: string) =>
+  `<wp:simplePos x="0" y="0"/><wp:positionH ${h}</wp:positionH><wp:positionV ${v}</wp:positionV>`
+const offset = (from: string, px: number) =>
+  `relativeFrom="${from}"><wp:posOffset>${px * EMU}</wp:posOffset>`
+
+/** the fixture's picture paragraph, anchored */
+const anchored = (h: string, v: string, wrap = '<wp:wrapSquare wrapText="bothSides"/>') =>
+  IMAGE_PARAGRAPH_XML.replace(
+    /<wp:inline[^>]*>/,
+    '<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240"' +
+      ` behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">${position(h, v)}`,
+  )
+    .replace(/<\/wp:inline>/, '</wp:anchor>')
+    .replace('<a:graphic ', `${wrap}<wp:docPr id="1" name="Picture 1"/><a:graphic `)
+
+const text = (words: string) => `<w:p><w:r><w:t>${words}</w:t></w:r></w:p>`
+
+let editor: Editor | undefined
+afterEach(() => editor?.destroy())
+
+async function open(pictureXml: string) {
+  const source = await buildDocx({
+    bodyXml: text('Before') + pictureXml + text('After'),
+    withImage: true,
+  })
+  const parsed = await parseDocx(source)
+  editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+    content: blocksToPmDoc(parsed.blocks) as never,
+  })
+  return { editor, parsed }
+}
+
+const picture = (ed: Editor) => {
+  let found: { pos: number; attrs: Record<string, unknown> } | undefined
+  ed.state.doc.forEach((node, pos) => {
+    if (node.type.name === 'docProtected') found = { pos, attrs: node.attrs }
+  })
+  return found!
+}
+
+/** the picture dragged by (dx, dy): it is drawn at (left, top) in a paragraph box whose left
+ *  margin (its indent) is `indent`; the text paragraphs sit in the column at 40 and 300 */
+function drag(
+  ed: Editor,
+  { left, top = 100, indent = 0, dx = 0, dy = 0 }: Record<string, number> & { left: number },
+) {
+  const tops = [40, 300]
+  ed.state.doc.forEach((node, pos) => {
+    if (node.type.name !== 'docParagraph') return
+    const y = tops.shift()!
+    ;(ed.view.nodeDOM(pos) as HTMLElement).getBoundingClientRect = () =>
+      new DOMRect(COLUMN, y, 600, 20)
+  })
+  const wrapper = ed.view.nodeDOM(picture(ed).pos) as HTMLElement
+  // jsdom resolves no logical margins
+  wrapper.style.marginLeft = `${indent}px`
+  Object.defineProperty(wrapper, 'clientWidth', { value: 600 - indent })
+  Object.defineProperty(wrapper.parentElement!, 'clientWidth', { value: 600 })
+  wrapper.parentElement!.getBoundingClientRect = () => new DOMRect(COLUMN, 0, 600, 900)
+  wrapper.getBoundingClientRect = () => new DOMRect(COLUMN + indent, top, 600 - indent, 60)
+  const box = wrapper.querySelector<HTMLElement>('.doc-img-wrap')!
+  box.getBoundingClientRect = () => new DOMRect(left, top, 100, 60)
+  Object.defineProperty(box, 'offsetWidth', { value: 100 })
+  const at = { bubbles: true, button: 0, clientX: left + 5, clientY: top + 5 }
+  box.dispatchEvent(new MouseEvent('mousedown', at))
+  const to = { clientX: at.clientX + dx, clientY: at.clientY + dy }
+  window.dispatchEvent(new MouseEvent('mousemove', to))
+  window.dispatchEvent(new MouseEvent('mouseup', to))
+}
+
+async function savedAnchor(ed: Editor, parsed: Awaited<ReturnType<typeof parseDocx>>) {
+  const plan = pmDocToSavePlan(ed.getJSON() as PmNode, parsed.blocks)
+  const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))
+  const xml = await zip.file('word/document.xml')!.async('string')
+  const axis = (tag: string) => {
+    const [, from, value] = new RegExp(
+      `<wp:position${tag} relativeFrom="(\\w+)"><wp:(?:posOffset|align)>([-\\w]+)<`,
+    ).exec(xml)!
+    return [from, /\d/.test(value) ? Number(value) / EMU : value]
+  }
+  return { h: axis('H'), v: axis('V') }
+}
+
+describe('the frame of a picture block', () => {
+  it('a picture dragged out of an indented paragraph lands where it is dropped', async () => {
+    const { editor, parsed } = await open(
+      IMAGE_PARAGRAPH_XML.replace('<w:p>', '<w:p><w:pPr><w:ind w:left="1440"/></w:pPr>'),
+    )
+    // drawn at the indent, 96 px into the column
+    drag(editor, { left: COLUMN + 96, indent: 96, dx: 50 })
+    expect(picture(editor).attrs.imageOffsetXEmu).toBe(146 * EMU)
+    expect((await savedAnchor(editor, parsed)).h).toEqual(['column', 146])
+  })
+
+  it('a wrapped picture block placed from the page edge is drawn from it', async () => {
+    const { editor } = await open(anchored(offset('page', 120), offset('paragraph', 0)))
+    // jsdom drops a margin with a var(), so the node's own spec is read
+    const node = editor.state.doc.nodeAt(picture(editor).pos)!
+    const [, attrs] = node.type.spec.toDOM!(node) as unknown as [string, { style: string }]
+    expect(attrs.style).toContain('margin-left:calc(120.0px - var(--pic-page,var(--doc-margin-left')
+  })
+
+  it('a picture block placed from the page keeps that base through a drag and its save', async () => {
+    const { editor, parsed } = await open(anchored(offset('page', 120), offset('page', 200)))
+    drag(editor, { left: 124, dx: 300, dy: 30 })
+    expect(await savedAnchor(editor, parsed)).toEqual({ h: ['page', 420], v: ['page', 230] })
+  })
+
+  it('a picture block aligned in the margin saves the place it is dragged to', async () => {
+    const align = (value: string) => `relativeFrom="margin"><wp:align>${value}</wp:align>`
+    const { editor, parsed } = await open(anchored(align('left'), align('top')))
+    drag(editor, { left: COLUMN, dx: 40, dy: 10 })
+    expect(await savedAnchor(editor, parsed)).toEqual({
+      h: ['column', 40],
+      v: ['paragraph', 70],
+    })
+  })
+
+  it('a new picture saves the place it is dragged to', async () => {
+    const { editor, parsed } = await open('')
+    const attrs = await rasterPictureAttrs(PNG, 'Image', { width: 100, height: 60 })
+    editor.commands.insertContentAt(editor.state.doc.firstChild!.nodeSize, {
+      type: 'docProtected',
+      attrs: { docxIndex: null, blockType: 'image', ...attrs },
+    })
+    editor.view.dispatch(
+      editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, picture(editor).pos)),
+    )
+    drag(editor, { left: COLUMN, dx: 40, dy: 10 })
+    expect(await savedAnchor(editor, parsed)).toEqual({ h: ['column', 40], v: ['paragraph', 70] })
+  })
+})
