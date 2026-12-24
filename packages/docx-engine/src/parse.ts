@@ -3889,6 +3889,10 @@ function foldFieldCodeParagraphs(blocks: Block[], ctx: BuildContext): void {
 
 /** Run keys that are content or field machinery, not formatting a field result inherits */
 const XE_INSTR_RE = /^\s*XE\s+(?:"([^"]*)"|(\S+))/
+const xeRun = (xe: RegExpExecArray, instr: string) => {
+  const xeSwitches = instr.slice(xe[0].length).trim()
+  return { text: '', xeTerm: xe[1] ?? xe[2], ...(xeSwitches ? { xeSwitches } : {}) }
+}
 const REF_INSTR_RE = /^\s*REF\s+(?:"([^"]+)"|([^\s\\]+))/
 
 const RESULT_FORMAT_SKIP = new Set([
@@ -4105,7 +4109,7 @@ function extractRuns(
           const xe = XE_INSTR_RE.exec(fieldInstr)
           const ref = REF_INSTR_RE.exec(fieldInstr)
           const hyper = convertibleHyperlink(fieldInstr)
-          if (xe) pushRun({ text: '', xeTerm: xe[1] ?? xe[2], ...(link ? { link } : {}) }, rev)
+          if (xe) pushRun({ ...xeRun(xe, fieldInstr), ...(link ? { link } : {}) }, rev)
           else if (ref) {
             const name = ref[1] ?? ref[2]
             pushRun(
@@ -4275,7 +4279,15 @@ function extractRuns(
       const id = attrsOf(noteRefNode)['w:id']
       if (id) {
         const num = ctx.noteNumbers.get(`${kind}:${id}`)
-        pushRun({ text: String(num ?? '*'), noteRef: { kind, id }, ...(link ? { link } : {}) }, rev)
+        let text = String(num ?? '*')
+        let mark: string | undefined
+        if (/^(?:1|true|on)$/.test(attrsOf(noteRefNode)['w:customMarkFollows'] ?? '')) {
+          const after = childrenOf(node).slice(childrenOf(node).indexOf(noteRefNode) + 1)
+          mark = after.map(serializeXNode).join('')
+          text = plainText(mark) || (mark && '*')
+        }
+        const noteRef = { kind, id, ...(mark === undefined ? {} : { mark }) } as const
+        pushRun({ text, noteRef, ...(link ? { link } : {}) }, rev)
         return
       }
     }
@@ -4367,7 +4379,7 @@ function extractRuns(
       ? Object.fromEntries(Object.entries(cached[0]).filter(([k]) => !RESULT_FORMAT_SKIP.has(k)))
       : {}
     const dirty = /^(?:true|1)$/.test(String(attrsOf(node)['w:dirty'] ?? ''))
-    if (xe) pushRun({ text: '', xeTerm: xe[1] ?? xe[2] }, rev)
+    if (xe) pushRun(xeRun(xe, instr), rev)
     else if (ref) {
       const name = ref[1] ?? ref[2]
       pushRun(

@@ -105,6 +105,8 @@ export const DocNoteRef = Node.create({
       num: { default: 1 },
       /** the marker as read when it is not a number (a reference to a note the file lacks) */
       label: { default: null as string | null },
+      /** the custom mark's own run content, as read (never from pasted HTML); it takes no number */
+      mark: { default: null as string | null, parseHTML: () => null },
     }
   },
   parseHTML() {
@@ -120,7 +122,9 @@ export const DocNoteRef = Node.create({
         title: node.attrs.kind === 'footnote' ? t('editorFootnote') : t('editorEndnote'),
       },
       // bare superscript number, matching Word; hover/selection accents live in CSS
-      noteMarkText(node.attrs.kind as 'footnote' | 'endnote', Number(node.attrs.num) || 1),
+      node.attrs.mark !== null
+        ? String(node.attrs.label ?? '')
+        : noteMarkText(node.attrs.kind as 'footnote' | 'endnote', Number(node.attrs.num) || 1),
     ]
   },
 })
@@ -133,7 +137,10 @@ export const DocXeMark = Node.create({
   atom: true,
   selectable: true,
   addAttributes() {
-    return { term: { default: '' } }
+    return {
+      term: { default: '' },
+      switches: { default: null as string | null, parseHTML: () => null },
+    }
   },
   parseHTML() {
     return [{ tag: 'span[data-xe-term]' }]

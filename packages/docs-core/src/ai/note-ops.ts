@@ -174,6 +174,7 @@ export function renumber(tr: Transaction, kind: NoteKind): void {
   let num = 0
   tr.doc.descendants((node, pos) => {
     if (node.type.name !== 'docNoteRef' || node.attrs.kind !== kind) return true
+    if (node.attrs.mark !== null) return false
     num++
     if (node.attrs.num !== num) tr.setNodeMarkup(pos, undefined, { ...node.attrs, num })
     return false

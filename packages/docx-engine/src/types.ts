@@ -143,12 +143,19 @@ export interface Run {
    * w:endnoteReference). `text` holds the display number; the marker itself
    * is what saves (Word renumbers automatically).
    */
-  noteRef?: { kind: 'footnote' | 'endnote'; id: string }
+  noteRef?: {
+    kind: 'footnote' | 'endnote'
+    id: string
+    /** w:customMarkFollows: the run's own mark after the reference, as read; it takes no number */
+    mark?: string
+  }
   /**
    * An index entry (XE) field attached AFTER this run's text. Invisible in
    * Word; kept in the run model so marked paragraphs stay editable.
    */
   xeTerm?: string
+  /** the XE field's instruction after the term (\b, \i, \r, \t), as read */
+  xeSwitches?: string
   /**
    * The run is a cross-reference (REF field) to the named bookmark; `text`
    * holds the cached display result. Regenerates as a full REF field.

@@ -44,7 +44,8 @@ export function runsToInline(runs: Run[]): PmNode[] {
           kind: run.noteRef.kind,
           id: run.noteRef.id,
           num: parseInt(run.text, 10) || 1,
-          ...(/^\d+$/.test(run.text) ? {} : { label: run.text }),
+          ...(run.noteRef.mark === undefined ? {} : { mark: run.noteRef.mark }),
+          ...(run.noteRef.mark === undefined && /^\d+$/.test(run.text) ? {} : { label: run.text }),
         },
       })
       continue
@@ -104,7 +105,11 @@ export function runsToInline(runs: Run[]): PmNode[] {
       })
     }
     if (run.xeTerm !== undefined) {
-      nodes.push({ type: 'docXeMark', ...around, attrs: { term: run.xeTerm } })
+      nodes.push({
+        type: 'docXeMark',
+        ...around,
+        attrs: { term: run.xeTerm, ...(run.xeSwitches ? { switches: run.xeSwitches } : {}) },
+      })
     }
   }
   markLeadRule(nodes)

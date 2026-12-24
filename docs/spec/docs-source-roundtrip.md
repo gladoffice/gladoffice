@@ -179,6 +179,11 @@ rules those cases hold:
   loses the wrapper. Acceptance (`apps/docs/tests/inline-kept.test.ts`, `inline custom XML`):
   - `its text reaches the editor and survives an edit of the paragraph`
   - `its text in a table cell survives an edit of the cell`
+- A footnote or endnote reference with a custom mark (`w:customMarkFollows`) shows that mark, keeps it
+  when its paragraph is edited, and takes no number. An index entry (`XE`) keeps its switches (bold,
+  italic, a range, a "see" text) likewise. Acceptance (`apps/docs/tests/inline-kept.test.ts`):
+  - `a custom footnote mark stays when its paragraph is edited, and takes no number`
+  - `an index entry keeps its switches when its paragraph is edited`
 - An inline content control (`w:sdt` inside a paragraph: a date picker, a plain or rich
   text control, a drop-down) stays around its text when the paragraph is edited. Its
   runs carry the control's `w:sdtPr` and `w:sdtEndPr` as written; saving wraps them in

@@ -302,12 +302,15 @@ export function inlineToRuns(content: PmNode[]): Run[] {
         noteRef: {
           kind: (node.attrs?.kind as 'footnote' | 'endnote') ?? 'footnote',
           id: String(node.attrs?.id ?? ''),
+          ...(node.attrs?.mark != null ? { mark: String(node.attrs.mark) } : {}),
         },
       })
       continue
     }
     if (node.type === 'docXeMark') {
-      runs.push({ ...wrappersOf(node), xeTerm: String(node.attrs?.term ?? '') })
+      const { term, switches } = node.attrs ?? {}
+      const xeSwitches = switches ? { xeSwitches: String(switches) } : {}
+      runs.push({ ...wrappersOf(node), xeTerm: String(term ?? ''), ...xeSwitches })
       continue
     }
     if (node.type === 'docInlineMath') {

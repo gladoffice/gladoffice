@@ -1158,7 +1158,7 @@ describe('a composition over several paragraphs', () => {
     return out
   }
   const BEFORE = ['Alpha one', 'Between', 'Beta two']
-  /** an input method types 你 over "one … Beta", its first letter replacing the selection */
+  /** an input method types one character over "one … Beta", its first letter replacing the selection */
   function typedOver(deletedFirst = false): Editor {
     const editor = createEditor(BEFORE.map((s) => para(text(s))))
     Object.assign(editor.storage.trackChanges, { enabled: true, author: 'Tester' })

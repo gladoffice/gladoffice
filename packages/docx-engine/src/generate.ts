@@ -3386,7 +3386,8 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
     const tag = run.noteRef.kind === 'footnote' ? 'w:footnoteReference' : 'w:endnoteReference'
     return (
       '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr>' +
-      `<${tag} w:id="${escapeXmlAttr(run.noteRef.id)}"/></w:r>`
+      `<${tag}${run.noteRef.mark === undefined ? '' : ' w:customMarkFollows="1"'}` +
+      ` w:id="${escapeXmlAttr(run.noteRef.id)}"/>${run.noteRef.mark ?? ''}</w:r>`
     )
   }
   if (run.refField !== undefined) {
@@ -3502,9 +3503,10 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
   if (run.xeTerm !== undefined) {
     // embedded quotes would break the field instruction syntax; drop them
     const term = run.xeTerm.replace(/"/g, '')
+    const switches = run.xeSwitches ? `${run.xeSwitches} ` : ''
     xml +=
       '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
-      `<w:r><w:instrText xml:space="preserve"> XE "${escapeXmlText(term)}" </w:instrText></w:r>` +
+      `<w:r><w:instrText xml:space="preserve"> XE "${escapeXmlText(term)}" ${escapeXmlText(switches)}</w:instrText></w:r>` +
       '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
   }
   return xml
