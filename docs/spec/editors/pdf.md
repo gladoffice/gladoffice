@@ -235,12 +235,16 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   which repeats every value, goes too. Undo brings the page and its fields back. A signed
   PDF is saved as a new revision to keep its signatures, so its earlier revision still holds
   the deleted pages and their values.
+- **Properties**: a title or an author set on a PDF that had no Info dictionary is kept by the
+  save, incremental and encrypted ones too (`linkInfo`: PDFium leaves the new dictionary out of
+  the trailer).
 - **Tests** (`apps/pdf/tests/engine/pages.test.ts`): `crops a rotated page that inherits its
   boxes from the page tree`; (`pages-merge-forms.test.ts`): `deleted pages take the values of
 their form fields out of the file`, `a deleted page leaves the fields of its duplicate and of a
 protected PDF whole`, `replacing a page of a form keeps the new field’s name when the old one is
 gone`; (`apps/pdf/tests/app/runDocumentOp.test.ts`): `a deleted page takes its form values out of
-the file, and Undo brings them back`.
+the file, and Undo brings them back`; (`metadata.test.ts`): `keeps the Info set on a PDF that had
+none`.
 
 ### What redaction and Remove metadata take out (review, 2026-12-16)
 

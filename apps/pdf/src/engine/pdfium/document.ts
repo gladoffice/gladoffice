@@ -6,9 +6,10 @@
  */
 import { PdfError } from '../errors';
 import { getPdfium, type Pdfium } from './module';
+import { firstInfoKey } from './metadata';
 import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
 import { readCanonicalPdf, rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
-import { closeXrefGaps } from './xref';
+import { closeXrefGaps, linkInfo } from './xref';
 import { stringEncryptor } from '../pdfdoc/stringSecurity';
 import { scrubCopies, type Scrub } from '../pdfdoc/scrub';
 import { withCopiedFields } from '../pdfdoc/form-copy';
@@ -268,6 +269,7 @@ export class PdfDocument {
   }
 
   private finishSave(bytes: Uint8Array, incremental: boolean): Uint8Array {
+    bytes = linkInfo(bytes, () => firstInfoKey(this));
     // a rewrite would break the signatures an incremental save keeps
     if (incremental) return bytes;
     if (this.copiedFields.size) bytes = separateCopiedFields(bytes, this.copiedFields);
