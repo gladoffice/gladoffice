@@ -76,7 +76,7 @@ hint and no way to choose its size.
   **Width** and **Height** (1 px to the editor's largest side, Document), a **Size** list of presets
   (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
   **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
-  blank picture that size and background and hides the card; it is the creation of the
+  blank picture that size and background, hides the card and gives the picture the focus; it is the creation of the
   picture, not an edit, so it records no undo step and the tab stays clean, unless a Save has already read the
   blank picture: then the new one is a change from that file (`tests/save-races.test.ts`:
   `a Save after Start drawing writes the new canvas, not the one saved before`). The card goes
@@ -371,10 +371,11 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   `contenteditable` element whose spans show the runs; the runs are authoritative: an
   input is read back as plain text and compared with the old text (common start and end)
   to find what was replaced, then the spans are drawn again and the selection is put back
-  by its offsets. Nothing is redrawn while an input method composes (Chinese, Japanese):
-  the composed text is taken when the composition ends, or when the text is committed first
-  (a phone keyboard keeps each word composed until a space or a suggestion; the tap on the
-  picture comes before that). Enter inserts a line break in the
+  by its offsets. The text an input method composes (Chinese, Japanese; a phone keyboard keeps
+  each word composed until a space or a suggestion) is taken when the composition ends, or
+  before the first thing that would lose it: the text is committed (a tap on the picture), the
+  spans are drawn again (a phone turned changes the zoom), a style, a line break, a paste or an
+  undo changes the runs. Enter inserts a line break in the
   runs; a paste inserts plain text only; a drop does nothing. The box does not wrap
   (`white-space: pre`, as the drawing), and an empty box or an empty last line keeps the
   caret's height (a zero-width character that is never part of the text, in the style
@@ -402,7 +403,8 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   Clicking into a text and committing it moves no letter.
   Acceptance (`tests/text-box.test.ts`): `a press on an options-bar control keeps the text
 box open with its selection`, `the text is committed when the focus leaves the box and the
-options bar`, `a tap on the picture commits the word a phone keyboard still composes`, `a font
+options bar`, `a tap on the picture commits the word a phone keyboard still composes`, `the box drawn
+again takes the word a phone keyboard still composes: a turned phone, a style, an undo`, `a font
 or size change applies to the open box`, `the drawn baseline is the CSS
 baseline: half the leading plus the ascent`, `the text options show no hint`, `undo inside
 the box steps back a style change, then the typing`; (`tests/text-runs.test.ts`): `runs
