@@ -13,9 +13,13 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { zipSync, strToU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { importMusicXml as importWithMix, exportMusicXml } from '../src/interchange/musicxml'
+import {
+  importMusicXml as importWithMix,
+  exportMusicXml,
+  musicXmlText,
+} from '../src/interchange/musicxml'
 import { children, child, number, value } from '../src/interchange/musicxml-xml'
-import { musicXmlText, readXml } from '../src/interchange/musicxml-xml'
+import { readXml } from '../src/interchange/musicxml-xml'
 import { markSungParts } from '../src/interchange/musicxml-restore'
 import { arrange, playOrder } from '../src/arrange'
 import { checkScore } from '../src/check'

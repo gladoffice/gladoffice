@@ -465,6 +465,10 @@ export const svgLikely: AfterOpenRule[] = [
     module: /\/apps\/svg\/src\/components\/CanvasStage\/TextEditBox\.svelte$/,
     why: 'the box a text layer is typed in on the canvas (lazy-parts.ts, textEditBox)',
   },
+  {
+    module: /\/apps\/svg\/src\/components\/Timeline\/Timeline\.svelte$/,
+    why: "Animate mode's timeline (lazy-parts.ts, timeline)",
+  },
   lazySelect('Properties: stroke cap and join, bone, font weight, blend mode'),
 ]
 
