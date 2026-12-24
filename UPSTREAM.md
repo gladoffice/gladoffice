@@ -203,6 +203,9 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
+- `src/gateway/xlsx-dv.ts` (`prepareRule`), `src/domain/workbook-dsl.ts`: a list typed in Univer's
+  panel, which is JSON there, is written as Excel's own (`src/glad/dv-list.ts`), one of several
+  choices for a cell too. Test: `apps/sheets/tests/validation-list-save.test.ts`.
 - `src/gateway/xlsx-dv.ts` (`plainForm`): until our reader shows extended validation rules, a save
   neither drops nor rewrites them
   (`src/glad/unread-parts.ts`; goes with the Rust engine's update). Test: `tests/unread-parts.test.ts`.
