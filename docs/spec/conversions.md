@@ -1759,7 +1759,8 @@ editor behind, so its grid draws nothing`, `an editor still opening is asked aga
   editor for one sheet at a time (`exportAs('pdf', { settings: { sheet } })`, which makes
   that sheet the active one first) and the CLI joins the PDFs in order (pdf-lib), keeping the
   first part's document properties (title, author, subject, keywords, creator, producer,
-  dates, language) as the PDF of one sheet has them (Test `office-pdf-join.test.ts`: `the
+  dates, language) as the PDF of one sheet has them (`joinPdfs`,
+  `@gladoffice/pdf-text`; test `packages/pdf-text/tests/join.test.ts`: `the
 joined PDF of several sheets keeps the editor's document properties`); `detail.sheets`
   names what was printed. Chart sheets are left out of the default, as the CSV and HTML
   exports leave them. Of several sheets, one the editor cannot lay out (an empty one, one
@@ -1772,6 +1773,14 @@ joined PDF of several sheets keeps the editor's document properties`); `detail.s
   (`office-export.test.ts`): `an Excel PDF holds every visible sheet in order, and --sheet
 one`; (`apps/sheets/tests/control-hooks.test.ts`): `a PDF of a named sheet prints it though
 the opening makes another sheet active meanwhile`.
+  The app does the same where no user has chosen a sheet: Combine files, Pages > Insert and
+  Batch convert ask the hidden editor for the whole workbook (`settings.workbook`), which
+  prints the visible sheets (chart sheets too, as Excel does), leaves out empty ones and
+  names the hidden ones in a notice, which Batch convert lists. A sheet that cannot be laid
+  out for another reason fails the file with that reason. File > Export PDF stays the active
+  sheet. Tests: `a PDF of the whole workbook holds its visible sheets in order and names the
+hidden ones` (`control-hooks.test.ts`), `a hidden workbook's PDF is of all its visible
+sheets, for Combine and Batch convert alike` (`apps/web/tests/hidden-editor.test.ts`).
 - **Formula results are settled before the layout (trial, 2026-12-11).** The editor computes
   formulas in the background as the workbook loads, so an export that read the grid at once
   printed some results and left others blank, depending on the machine's load. The agent

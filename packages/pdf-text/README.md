@@ -19,6 +19,7 @@ Exports `.`, `./subset` and `./page-svg`:
   page's own markup and its document's stylesheets, no computed style read per element
   (the Docs and Sheets PDF exports).
 - `embedFaces`, `drawWords`: embed the faces and draw the words with pdf-lib.
+- `joinPdfs`: several PDFs as one, for a workbook printed sheet by sheet.
 - `subsetter`, `fetchSubsetWasm` (`./subset`): HarfBuzz's hb-subset
   (harfbuzzjs' `harfbuzz-subset.wasm`) cuts a face to the characters drawn.
 - `faceLoader`, `loadFontkit`: fontkit loads on use, with the `regenerator-runtime` global
