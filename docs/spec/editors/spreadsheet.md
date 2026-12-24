@@ -2185,7 +2185,10 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     (`refuses to replace rules it could not show, and keeps them when rules are added`).
     Order of a sheet's elements: Excel repairs a sheet part whose elements stand in another
     order than the schema's, so one function (`placeSheetChild`, `src/glad/sheet-children.ts`)
-    puts every new one in its place among the sheet's own. An element of the same name inside
+    puts every new one in its place among the sheet's own, by the order table of
+    `ooxml-repair`, and one (`sheetChild`) asks for one of them
+    (`a saved view's filter is not the sheet's: a table may stand there`,
+    `a new filter goes after the scenarios and before what sorts by it`). An element of the same name inside
     a data bar's rule or a saved custom view is never taken for the sheet's, and page setup and
     filter edits leave the views as they are
     (`goes to its place, a data bar and a saved view stay as they are`). Every sheet the
@@ -2704,6 +2707,7 @@ saves its drawing and undoes`;
   `names a writer only before exactly their words`,
   `gives no name to words of two people when one of them is gone`,
   `are known in a copied sheet by the thread they were copied from, where rows moved too`,
+  `of a copied sheet stay the note of their thread, moved and edited before the save`,
   `are a copied sheet's own, and a deleted one leaves the copy only`,
   `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,
@@ -2726,6 +2730,12 @@ saves its drawing and undoes`;
   (`protected-ranges.test.ts`),
   `blocks changes of conditional formats until the file has given its own`
   (`lazy-gate.test.ts`).
+  A link stands with its cell on the screen too, and opens the cells it opened, from every
+  sheet; an Undo of deleted rows brings both back (`moveLinks`, `edit-journal-structure.ts`).
+  Acceptance (`moved-block-save.test.ts`):
+  `stand with their cells and open the cells they opened, also from another sheet`,
+  `go with a deleted row and come back with Undo, their own place too`,
+  `open the cells of a moved block where it went`.
   In the file one function moves every place of a sheet that holds a cell position
   (`moveSheetParts`, `src/glad/move-sheet.ts`): one line of a table for each element, so that a
   new one is one more line. Beside merges, links, rules and sparklines these are allow-edit

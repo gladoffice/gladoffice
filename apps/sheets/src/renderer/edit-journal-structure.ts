@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // The edit journal's structural ops: inserted, deleted and moved rows and columns, and the visuals they shift (edit-journal.ts).
+import { targetAfter } from './moved-file-state'
 import type { WorkbookStructuralOp, WorkbookVisualObject } from '../shared/desktop-api'
-import { moveFormula, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { cellMover, moveFormula, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {
   type JournalEntry,
@@ -17,7 +18,8 @@ import {
 interface DeletedLines {
   readonly cells: JournalEntry[]
   readonly fills: JournalBulkConstantFill[]
-  readonly links: [string, string | null][]
+  /// by the map they were in: the file's or the session's
+  readonly links: Map<object, [string, string | null][]>
   readonly breaks: number[]
   /// anchors and chart references by visual: as they were, and as the delete left them
   readonly shifted: Map<string, { readonly had: unknown; readonly left: unknown }>
@@ -55,6 +57,44 @@ export function movedWith<T>(
   move: (value: T) => T,
 ): T {
   return 'index' in op ? shiftOrRestore(toRowColumnShift(op), key, value, move) : value
+}
+
+/** The links of every sheet, by sheet and `row:column`, after `op` of the sheet `sheetId`: each is
+ *  where its cell went, or gone with it until an Undo, and opens the cells it opened. */
+export function moveLinks<Target extends string | null>(
+  sheets: ReadonlyMap<string, Map<string, Target>>,
+  sheetId: string,
+  sheetName: string,
+  op: StructuralJournalOp,
+): void {
+  const move = moveOf(op, sheetName)
+  if (!('index' in op) || !move) return
+  const shift = toRowColumnShift(op)
+  const kept = shift.lines?.links.get(sheets) ?? []
+  const goes = cellMover(sheetName, move)
+  for (const [id, links] of sheets) {
+    const before = [...links]
+    links.clear()
+    for (const [key, target] of before) {
+      const [row, column] = key.split(':').map(Number) as [number, number]
+      const at = id === sheetId ? goes(row, column) : { row, column }
+      if (!at) {
+        kept.push([key, target])
+        continue
+      }
+      const to = `${at.row}:${at.column}`
+      const place = `link:${id}:${shift.removing ? to : key}`
+      links.set(
+        to,
+        shiftOrRestore(shift, place, target, (old) =>
+          targetAfter(old, id === sheetId ? sheetName : '', move),
+        ),
+      )
+    }
+    if (id === sheetId && !shift.removing)
+      for (const [key, target] of kept) links.set(key, target as Target)
+  }
+  if (shift.removing) shift.lines?.links.set(sheets, kept)
 }
 
 interface SwapSpans {
@@ -278,7 +318,7 @@ export function recordStructuralOp(
     ? {
         cells: [],
         fills: [],
-        links: [],
+        links: new Map(),
         breaks: [],
         shifted: new Map(),
       }
@@ -357,23 +397,7 @@ export function recordStructuralOp(
     if (shiftedFills.length > 0) journal.bulkConstantFills.set(sheetId, shiftedFills)
     else journal.bulkConstantFills.delete(sheetId)
   }
-  const links = journal.hyperlinks.get(sheetId)
-  if (links) {
-    const shiftedLinks = new Map<string, string | null>()
-    for (const [key, target] of links) {
-      const [row, column] = key.split(':').map(Number)
-      if (row === undefined || column === undefined) continue
-      const moved = movePosition(axis === 'row' ? row : column)
-      if (moved === null) {
-        gone?.links.push([key, target])
-        continue
-      }
-      const next = axis === 'row' ? `${moved}:${column}` : `${row}:${moved}`
-      shiftedLinks.set(next, target)
-    }
-    for (const [key, target] of back?.links ?? []) shiftedLinks.set(key, target)
-    journal.hyperlinks.set(sheetId, shiftedLinks)
-  }
+  moveLinks(journal.hyperlinks, sheetId, sheetName ?? '', op)
   // Journaled manual page breaks are a screen-space replacement set; a break
   // sitting on a deleted line disappears with it.
   const pageSetup = journal.pageSetup.get(sheetId)

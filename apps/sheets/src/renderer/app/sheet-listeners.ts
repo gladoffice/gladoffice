@@ -45,6 +45,7 @@ import {
   recordNoteChange,
   recordStructuralOp,
   movedWith,
+  moveLinks,
   recordFilterChange,
   recordCfChange,
   recordDvChange,
@@ -507,6 +508,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         )
       })
       refreshLazyVisuals(state)
+      moveLinks(state.hyperlinkTargets, structuralSheetId, structuralSheetName ?? '', structuralOp)
       const filter = state.filterOrigins.get(structuralSheetId)
       if (filter)
         state.filterOrigins.set(

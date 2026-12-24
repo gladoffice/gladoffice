@@ -6,6 +6,7 @@ import { cellMover, moveFormula, type Area } from '@gladoffice/xlsx-gateway/glad
 import { moveOf, type RangeMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { StructuralJournalOp } from './edit-journal'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { targetAfter } from './moved-file-state'
 import { editChartRefs } from './workbook-ops'
 
 /** what a move did, for its Undo: the chart references it moved, the links it covered */
@@ -82,6 +83,10 @@ export function recordRangeMove(
   }
   moveKeys(() => state.hyperlinkTargets.get(sheetId))
   moveKeys(() => hyperlinks.get(sheetId))
+  for (const sheets of [state.hyperlinkTargets, hyperlinks] as Map<string, Map<string, string>>[])
+    for (const [id, links] of sheets)
+      for (const [key, target] of links)
+        links.set(key, targetAfter(target, id === sheetId ? sheet.getSheetName() : '', block))
   undone?.covered.forEach((restore) => restore())
   traces.set(move, { refs, covered })
 }

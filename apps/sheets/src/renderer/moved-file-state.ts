@@ -3,6 +3,7 @@
 // large sheet can be edited before its last part is read.
 import type { IRange } from '@univerjs/core'
 import {
+  moveLocation,
   moveRange,
   moveRule,
   type Area,
@@ -39,25 +40,39 @@ export function mapFilterRange<Origin extends { readonly range: IRange }>(
   return ref ? { ...origin, range: { ...parseRange(ref) } } : origin
 }
 
+const nameIn = ({ file }: LazyWorkbookState, id: string) =>
+  file.sheets.find((sheet) => sheet.id === id)?.name ?? ''
+
+/** Everything of the session that moved cells, in the names the file has. */
+const movesOf = (state: LazyWorkbookState) =>
+  [...state.editJournal.structuralOps].flatMap(([id, ops]) =>
+    ops.flatMap((op): Move | [] => moveOf(op, nameIn(state, id)) ?? []),
+  )
+
+/** What a link of the sheet `home` opens after `move`: a place of this workbook starts with `#`. */
+export const targetAfter = <Target extends string | null>(
+  target: Target,
+  home: string,
+  move: Move,
+): Target =>
+  target?.startsWith('#') ? (`#${moveLocation(target.slice(1), home, move)}` as Target) : target
+
+/** What a link of the file opens now. */
+export const targetNow = (state: LazyWorkbookState, sheetId: string, target: string): string =>
+  target.startsWith('#')
+    ? movesOf(state).reduce((now, move) => targetAfter(now, nameIn(state, sheetId), move), target)
+    : target
+
 /** The file's conditional formats or validations after everything that moved cells. */
 export function rulesNow<
   Kept extends { readonly ranges: readonly Area[]; readonly formulas: readonly string[] },
->(
-  { file, editJournal }: LazyWorkbookState,
-  sheetId: string,
-  kind: Rule['kind'],
-  rules: readonly Kept[],
-): Kept[] {
-  const nameOf = (id: string) => file.sheets.find((sheet) => sheet.id === id)?.name ?? ''
-  const moves = [...editJournal.structuralOps].flatMap(([id, ops]) =>
-    ops.flatMap((op): Move | [] => moveOf(op, nameOf(id)) ?? []),
-  )
-  return moves.reduce<Kept[]>(
+>(state: LazyWorkbookState, sheetId: string, kind: Rule['kind'], rules: readonly Kept[]): Kept[] {
+  return movesOf(state).reduce<Kept[]>(
     (current, move) =>
       current.flatMap((rule) =>
         moveRule(
           { kind, ranges: rule.ranges.map(areaText).join(' '), formulas: rule.formulas },
-          nameOf(sheetId),
+          nameIn(state, sheetId),
           move,
         ).map(({ ranges, formulas }) => ({
           ...rule,

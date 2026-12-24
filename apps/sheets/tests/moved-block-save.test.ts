@@ -129,6 +129,51 @@ describe('links and chart ranges of a moved block', () => {
   })
 })
 
+describe('links of moved rows and columns', () => {
+  const file = () => Object.fromEntries(f.state.hyperlinkTargets.get('data')!)
+  const typed = () => Object.fromEntries(f.state.editJournal.hyperlinks.get('data')!)
+  const total = () => Object.fromEntries(f.state.hyperlinkTargets.get('total')!)
+  beforeEach(() => {
+    const links = [
+      ['1:0', 'https://moves.test'],
+      ['4:4', '#Data!C6'],
+    ] as const
+    f.state.hyperlinkTargets.set('data', new Map(links))
+    f.state.hyperlinkTargets.set('total', new Map([['0:0', '#Data!B5:C6']]))
+    recordHyperlinkEdit(f.state.editJournal, 'data', 3, 1, '#Data!A2')
+  })
+
+  it('stand with their cells and open the cells they opened, also from another sheet', async () => {
+    const before = [file(), typed(), total()]
+    f.sheet().insertRowsBefore(1, 2)
+    await settle()
+    expect(file()).toEqual({ '3:0': 'https://moves.test', '6:4': '#Data!C8' })
+    expect(typed()).toEqual({ '5:1': '#Data!A4' })
+    expect(total()).toEqual({ '0:0': '#Data!B7:C8' })
+    await undo()
+    expect([file(), typed(), total()]).toEqual(before)
+    f.sheet().insertColumnsBefore(0, 1)
+    await settle()
+    expect(file()).toEqual({ '1:1': 'https://moves.test', '4:5': '#Data!D6' })
+  })
+
+  it('go with a deleted row and come back with Undo, their own place too', async () => {
+    const before = [file(), typed(), total()]
+    f.sheet().deleteRows(1, 1)
+    await settle()
+    expect(file()).toEqual({ '3:4': '#Data!C5' })
+    // the cell a link opened is gone: Excel leaves the link as it is
+    expect(typed()).toEqual({ '2:1': '#Data!A2' })
+    await undo()
+    expect([file(), typed(), total()]).toEqual(before)
+  })
+
+  it('open the cells of a moved block where it went', async () => {
+    await move('C5:C6', 'F9:F10')
+    expect(file()['4:4']).toBe('#Data!F10')
+  })
+})
+
 describe('a moved block in the file', () => {
   const block = { startRow: 0, endRow: 2, startColumn: 0, endColumn: 1 }
   const ops = [
@@ -206,6 +251,17 @@ describe('notes of a moved block', () => {
     expect(notes()).toHaveLength(2)
     expect(notes()).toContainEqual([1, 1, 'Ann', 'check this one'])
     expect(notes()).toContainEqual([7, 1, 'Ben', 'in the way'])
+  })
+
+  it('of a copied sheet stay the note of their thread, moved and edited before the save', async () => {
+    const thread = { row: 1, column: 1, author: 'tc={AA}', text: 'first' }
+    for (const sheet of f.state.file.sheets)
+      Object.assign(sheet, { comments: sheet.id === 'total' ? [thread] : [] })
+    f.state.editJournal.sheets.added.set('data', { name: 'Copy', sourceSheetId: 'total' })
+    const note = { id: 'new', row: 8, col: 2, width: 9, height: 9, note: 'tc={AA}:\nfirst, edited' }
+    f.sheet().getRange('C9').createOrUpdateNote(note)
+    await settle()
+    expect(notes()).toContainEqual([8, 2, 'tc={AA}', 'first, edited'])
   })
 
   it('are saved with the row a sort or an inserted row gave them', async () => {

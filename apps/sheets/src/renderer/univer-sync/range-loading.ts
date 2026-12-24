@@ -5,7 +5,7 @@ import type { IRange, ICellData } from '@univerjs/core'
 import type { WorkbookFile, WorkbookRangeResult } from '../../shared/desktop-api'
 import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
-import { mapProtectedRanges } from '../moved-file-state'
+import { mapProtectedRanges, targetNow } from '../moved-file-state'
 import { changesStructure } from '../edit-journal'
 import { moveCellKey } from '../range-move'
 import {
@@ -851,7 +851,7 @@ export function recordHyperlinks(
   const ops = state.editJournal.structuralOps.get(sheetId) ?? []
   for (const link of hyperlinks) {
     const cell = moveCellKey(`${link.row}:${link.column}`, ops)
-    if (cell !== undefined) targets.set(cell, link.target)
+    if (cell !== undefined) targets.set(cell, targetNow(state, sheetId, link.target))
   }
 }
 
