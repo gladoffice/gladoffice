@@ -735,7 +735,12 @@ track?, voice?, version?, lang?, verse?, text}` (`version` and `lang` as for `se
   before it over one more note, setting its `extend`. Rests, grace notes and notes that
   continue a tie get no syllable; the syllables of the verse already on the written
   notes are replaced, others are kept. More syllables than notes left in the section is
-  rejected. `splitLyrics(text)` is the pure split. Pasting notes keeps the syllables of
+  rejected. `splitLyrics(text, notes)` is the pure split. A run of more than 40 characters
+  without a space or hyphen (a line of Chinese, Japanese or Thai) is longer than a syllable
+  may be: it is spread over the notes left, one character each with its punctuation, or in
+  even parts when there are fewer notes than characters. Tests (`limits.test.ts`): `a line
+of lyrics without spaces is spread over the notes: one character each, or even parts when
+there are fewer notes`. Pasting notes keeps the syllables of
   the versions the song has; a syllable of another version (copied from another song or
   application), or of none (a `paste` clip's lyric may leave out `version`), goes to the song's default version when the note has none of that verse
   there, and is dropped otherwise or in a song without versions. Tests

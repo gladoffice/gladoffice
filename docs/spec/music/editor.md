@@ -1134,8 +1134,9 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
   underscore marks the previous syllable: a hyphen makes it `begin`/`middle`, so a word's
   last syllable (`end`) becomes `middle` again, an underscore sets its `extend`; "previous" is the nearest earlier sung note with a
   syllable in the verse). Moving on past the last sung note of the track, or Shift+Tab
-  in its first bar, stays on that note. Text longer than 40 characters is cut to 40 (the
-  model's limit).
+  in its first bar, stays on that note. Text longer than 40 characters (the
+  model's limit, a line of Chinese for instance) is not cut: it is written as a pasted line,
+  spread over the notes from this one (format-ops.md, `setLyrics`).
   The keys that pick an input method candidate (Chinese, Japanese, Korean) only pick it:
   while composing, and Safari's commit key after it (`isComposing` false, `keyCode` 229),
   Enter and Space neither end the syllable nor move the field.

@@ -5,6 +5,7 @@
  * is one history step through `controller.apply`.
  */
 import {
+  MAX_LYRIC_TEXT,
   sectionContexts,
   splitLyrics,
   type Lyric,
@@ -39,7 +40,6 @@ export interface LyricStep {
   next: LyricField | null
 }
 
-const MAX_TEXT = 40
 const MAX_VERSE = 8
 
 /**
@@ -237,7 +237,11 @@ export function endLyric(
   const { before, previous } = syllableBefore(doc, track, sung, index, verse)
   const current = lyricOf(doc, track, at, verse)
   // a syllable left as it was stays byte for byte (its spaces too)
-  const word = (text === current?.text ? text : text.trim()).slice(0, MAX_TEXT)
+  const word = text === current?.text ? text : text.trim()
+  if (word.length > MAX_LYRIC_TEXT) {
+    const spread = pasteLyrics(doc, track, field, word)
+    return end === 'leave' ? { ...spread, next: null } : spread
+  }
   const ops: Op[] = []
   let next: Lyric | { text: string; syllabic?: Lyric['syllabic']; extend?: true } | null = null
   if (word) {
@@ -319,7 +323,7 @@ export function pasteLyrics(
     sung.findIndex((a) => sameAddress(a, at)),
   )
   const ops: Op[] = []
-  const steps = splitLyrics(text)
+  const steps = splitLyrics(text, sung.length - index)
   // a phrase that goes on from an open word ends it (or continues it)
   const first = steps[0]
   if (first && !('hold' in first) && open(syllableBefore(doc, track, sung, index, verse).previous))
@@ -331,7 +335,7 @@ export function pasteLyrics(
     i++
     if ('hold' in step) {
       if (lyricOf(doc, track, note, verse)) ops.push(lyricOp(track, note, verse, null))
-    } else ops.push(lyricOp(track, note, verse, { ...step, text: step.text.slice(0, MAX_TEXT) }))
+    } else ops.push(lyricOp(track, note, verse, step))
   }
   return { ops, next: { at: sung[Math.min(i, sung.length - 1)] ?? at, verse } }
 }
