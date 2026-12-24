@@ -69,6 +69,7 @@ interface EditorContext {
   blank?: DesignBlank // a new design's canvas (Home's Website & App card)
   onImportReport?(summary: ImportSummary): void // what opening a .pptx found
   front?: FrontSignal // whether the tab is in front; behind, the editor rests (shell.md, Background tabs rest)
+  closed?: AbortSignal // aborted when the tab closes, also while the editor mounts: a long opening stops
 }
 interface FrontSignal {
   readonly front: boolean

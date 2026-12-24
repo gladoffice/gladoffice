@@ -9,7 +9,9 @@ import type { EditorContext, Platform } from '@gladoffice/platform'
 import { encodePng } from '@gladoffice/platform/png'
 import { mountEditor } from '../src/shell.svelte'
 import { exifBlock, icc, jpegFile } from './file-parts'
-import { stubBrowser } from './harness'
+import { press, stubBrowser } from './harness'
+import { webpChunks } from '@gladoffice/ooxml-repair/webp'
+import { webpLossless } from '../src/formats/webp-lossless'
 
 // the format worker's answers, without a worker
 vi.mock('../src/formats/run', async () => ({
@@ -171,6 +173,29 @@ describe('opening notices', () => {
     expect(Buffer.from(bmp.bytes).includes('Kamera')).toBe(false)
     expect(Buffer.from(png.bytes).includes('Kamera')).toBe(true)
     handle.dispose()
+  })
+
+  it('a lossless WebP saves lossless, a lossy one as the canvas writes it', async () => {
+    const pixels = { width: 40, height: 30, data: new Uint8ClampedArray(4800).fill(9) }
+    const lossless = webpLossless(pixels)
+    const lossy = lossless.slice()
+    lossy.set(ascii('VP8 '), 12)
+    for (const [bytes, chunk] of [
+      [lossless, 'VP8L'],
+      [lossy, undefined],
+    ] as const) {
+      const { handle, context } = await opened('logo.webp', bytes, 'image/webp')
+      // a new layer, once the editor hears the keys
+      await vi.waitFor(async () => {
+        await press('N', { ctrlKey: true, altKey: true, shiftKey: true })
+        expect(context.onDirty).toHaveBeenCalledWith(true)
+      }, 15_000)
+      const saved = (await handle.save()).bytes
+      expect(saved).not.toBe(bytes)
+      expect(webpChunks(saved)?.list[0]?.type).toBe(chunk)
+      handle.dispose()
+      document.body.innerHTML = ''
+    }
   })
 
   it('a photo with an HDR gain map says so and saves in place, a motion photo asks', async () => {

@@ -267,7 +267,8 @@ jobs:
       # electron-builder's per-user installer, silent, then its uninstaller, which copies
       # itself away and returns before it has finished; between them the file associations in
       # the real registry and a file opened as a double-click opens it
-      # (docs/spec/desktop.md, File associations)
+      # (docs/spec/desktop.md, File associations), and the installer again as the app starts
+      # it for an update (docs/spec/desktop-electron.md, Updates)
       - name: Windows install and uninstall
         if: runner.os == 'Windows'
         shell: pwsh
@@ -284,7 +285,8 @@ jobs:
           }
           # another program has .docx
           Set-Default '.docx' 'Other.Document'
-          Start-Process (Resolve-Path desktop-assets\GladOffice-windows-x64-setup.exe) -ArgumentList '/S' -Wait
+          $setup = (Resolve-Path desktop-assets\GladOffice-windows-x64-setup.exe).Path
+          Start-Process $setup -ArgumentList '/S' -Wait
           $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter gladoffice.exe | Select-Object -First 1
           if (-not $app) { throw 'The installer put no gladoffice.exe in the per-user programs folder' }
           $exe = $app.FullName
@@ -303,11 +305,30 @@ jobs:
           }
           if (-not $opened) { throw 'A double-click on a .gladmusic file did not start GladOffice with it' }
           Get-Process gladoffice | Stop-Process -Force
+          function Install-Update($flags) {
+            $update = Start-Process $setup -ArgumentList $flags -PassThru
+            # without its handle read once, an ended process gives no exit code
+            $null = $update.Handle
+            if (-not $update.WaitForExit(300000)) { throw "The update ($flags) did not end in five minutes" }
+            Assert-Equal "the exit code of the update ($flags)" $update.ExitCode 0
+            if (-not (Test-Path $exe)) { throw "The update ($flags) left no gladoffice.exe" }
+          }
+          # at closing: a window, no question, and the app stays closed
+          Install-Update @('--updated')
+          Start-Sleep -Seconds 5
+          if (Get-Process gladoffice -ErrorAction SilentlyContinue) { throw 'An update at closing opened GladOffice' }
+          # Update now: the new version opens
+          Install-Update @('--updated', '--force-run')
+          for ($i = 0; $i -lt 60 -and -not (Get-Process gladoffice -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Seconds 1 }
+          if (-not (Get-Process gladoffice -ErrorAction SilentlyContinue)) { throw 'Update now did not open GladOffice' }
+          Get-Process gladoffice | Stop-Process -Force
+          Assert-Equal '.docx after the updates' (Read-Class '.docx') 'Other.Document'
           # another program takes a format of our own before the uninstall
           Set-Default '.gladdoc' 'Other.Document'
           Start-Process (Join-Path $app.DirectoryName 'Uninstall GladOffice.exe') -ArgumentList '/S' -Wait
           for ($i = 0; $i -lt 60 -and (Test-Path $exe); $i++) { Start-Sleep -Seconds 1 }
           if (Test-Path $exe) { throw 'The uninstaller left gladoffice.exe' }
+          if (Test-Path "$env:LOCALAPPDATA\gladoffice-updater") { throw "The uninstaller left the updater's folder" }
           Assert-Equal '.docx after the uninstall' (Read-Class '.docx') 'Other.Document'
           Assert-Equal '.gladdoc after the uninstall' (Read-Class '.gladdoc') 'Other.Document'
           Assert-Equal '.gladmusic after the uninstall' (Read-Class '.gladmusic') $null

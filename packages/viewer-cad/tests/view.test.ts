@@ -124,6 +124,11 @@ describe('view', () => {
     flushSync()
     expect(group(1).getAttribute('display')).toBe('none')
     expect(group(0).getAttribute('display')).toBeNull()
+    // the menu took the focus on its first row, and the arrow keys move through it
+    const down = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })
+    expect(document.activeElement).toBe(rows[0])
+    rows[0]!.dispatchEvent(down)
+    expect(document.activeElement).toBe(rows[1])
     // the menu stays open for the next layer
     expect(actions.querySelector('[data-cad-layer="1"]')!.getAttribute('aria-checked')).toBe(
       'false',

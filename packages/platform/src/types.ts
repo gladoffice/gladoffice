@@ -137,6 +137,11 @@ export interface EditorContext {
    */
   front?: FrontSignal
   /**
+   * Aborted when the tab closes, also before `mountEditor` has answered: a long opening stops
+   * and rejects, and the shell reports nothing.
+   */
+  closed?: AbortSignal
+  /**
    * A long action runs that closing the tab would stop (an export): what closing stops,
    * as a sentence in the user's language; null when it ends. Closing the tab then asks
    * first (docs/spec/shell.md, Long actions › Closing never cancels silently).

@@ -28,7 +28,7 @@ pub const PUBLIC_KEY: &str = "RWSpLtj/OvPnSY3ouW8O4rpXPK96si55ScG8nNb6ZG+FBELukG
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[serde(rename_all = "kebab-case")]
 pub enum Mode {
-    /// Check, download in the background and install on the next start.
+    /// Check, download in the background and install when the app quits.
     #[default]
     Auto,
     /// Check and tell the user; install only when asked.
@@ -199,7 +199,7 @@ fn check_signature(file: &Path, signature: &Path, key: &str, version: &str, asse
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "kebab-case")]
 pub enum Action {
-    /// Download in the background; it installs on the next start.
+    /// Download in the background; it installs when the app quits.
     Install,
     /// Tell the user, who may install it.
     Offer,
@@ -241,7 +241,7 @@ pub enum Status {
     Current,
     Available { version: String, action: Action },
     Downloading { version: String },
-    /// Downloaded and verified: it installs on the next start.
+    /// Downloaded and verified: it installs when the app quits.
     Ready { version: String },
     Failed,
 }

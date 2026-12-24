@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// An OBJ read in a worker (docs/spec/viewers.md, 3D model): what comes back is the model
+// An OBJ or STL read in a worker (docs/spec/viewers.md, 3D model): what comes back is the model
 // three.js reads on the page.
 import { expect, test } from 'vitest'
 import type { Object3D } from 'three'
 import { loadModel } from '../src/io/load'
-import { packObj, readObj, unpackObj } from '../src/io/obj'
+import { packModel, unpackModel } from '../src/io/obj'
 import { modelStats } from '../src/io/stats'
 
 const utf8 = (s: string) => new TextEncoder().encode(s)
@@ -37,6 +37,21 @@ p 1 2 3
 `
 const CLOUD = 'v 0 0 0 1 0 0\nv 1 0 0 0 1 0\nv 0 2 0 0 0 1\n'
 
+const facet = (z: number) =>
+  `facet normal 0 0 1\nouter loop\nvertex 0 0 ${z}\nvertex 1 0 ${z}\nvertex 0 1 ${z}\nendloop\nendfacet\n`
+/** two solids: two groups, and their names */
+const SOLIDS = `solid one\n${facet(0)}${facet(1)}endsolid one\nsolid two\n${facet(2)}endsolid two\n`
+/** one triangle with its own colour */
+function colouredStl(): Uint8Array {
+  const bytes = new Uint8Array(84 + 50)
+  bytes.set(utf8('COLOR=abcd'))
+  const view = new DataView(bytes.buffer)
+  view.setUint32(80, 1, true)
+  ;[0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0].forEach((n, i) => view.setFloat32(84 + i * 4, n, true))
+  view.setUint16(84 + 48, 0x1f, true)
+  return bytes
+}
+
 /** the object as three.js writes it, its random ids numbered in order */
 function written(object: Object3D): string {
   const ids: string[] = []
@@ -47,13 +62,15 @@ function written(object: Object3D): string {
 }
 
 test.each([
-  ['a rich file', RICH],
-  ['a point cloud', CLOUD],
-  ['a file with comments only', '# nothing yet\n'],
-])('an OBJ sent from a worker is the model the page reads: %s', async (_, text) => {
-  const here = await loadModel(utf8(text), 'x.obj')
-  const { packed, transfer } = packObj(readObj(utf8(text)))
-  const sent = unpackObj(structuredClone(packed, { transfer }))
+  ['a rich OBJ', 'x.obj', utf8(RICH)],
+  ['a point cloud', 'x.obj', utf8(CLOUD)],
+  ['an OBJ with comments only', 'x.obj', utf8('# nothing yet\n')],
+  ['a text STL of two solids', 'x.STL', utf8(SOLIDS)],
+  ['a binary STL with colours', 'x.stl', colouredStl()],
+])('a file sent from a worker is the model the page reads: %s', async (_, name, bytes) => {
+  const here = await loadModel(bytes, name)
+  const { packed, transfer } = packModel(bytes, name)
+  const sent = unpackModel(structuredClone(packed, { transfer }))
   expect(written(sent.object)).toBe(written(here.object))
   expect(sent.missing).toEqual(here.missing)
   expect(sent.stats).toEqual(modelStats(here.object))

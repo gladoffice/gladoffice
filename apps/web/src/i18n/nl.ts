@@ -536,6 +536,8 @@ export default {
   installMarkOffline: 'Werkt offline na installatie',
   installMarkOnUse: 'Wordt bij het eerste gebruik gedownload en werkt daarna offline',
   installWithSize: 'Installeren (ongeveer {size})',
+  installAppImageNote:
+    'AppImage: sta eerst in de bestandseigenschappen toe dat het als programma wordt uitgevoerd.',
   installWindowsNote:
     'Nog niet ondertekend: als Windows waarschuwt, kies Meer informatie › Toch uitvoeren.',
   installMetered:
@@ -606,13 +608,14 @@ export default {
   appUpdatesFailed:
     'Kan niet op updates controleren. Controleer de verbinding en probeer het opnieuw.',
   appUpdatesAvailable: 'GladOffice {version} is beschikbaar.',
+  appUpdatesCannotReplace:
+    'GladOffice {version} is beschikbaar. GladOffice kan zijn eigen bestand hier niet vervangen, dus download de nieuwe versie.',
   appUpdatesInstall: 'Downloaden en installeren',
   appUpdatesDownload: 'Downloaden',
   appUpdatesSystemUpdater:
     'GladOffice {version} is beschikbaar. Werk het bij met de software-updater van je systeem.',
   appUpdatesDownloading: 'GladOffice {version} downloaden…',
-  appUpdatesReady:
-    'GladOffice {version} wordt geïnstalleerd de volgende keer dat je GladOffice start.',
+  appUpdatesReady: 'GladOffice {version} wordt geïnstalleerd wanneer je GladOffice sluit.',
   appUpdatesSetting: 'Updates',
   appUpdatesMode_auto: 'Automatisch controleren en installeren',
   appUpdatesMode_notify: 'Controleren en mij op de hoogte stellen',

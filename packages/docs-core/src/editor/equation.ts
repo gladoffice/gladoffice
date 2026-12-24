@@ -65,10 +65,15 @@ export function equationsOf(formula: EquationSource): EquationSource[] {
   return each.length > 1 ? each.map((omml) => ({ omml, tokens: mathTokensOf(omml) })) : [formula]
 }
 
-/** MathML of an equation in a paragraph: inline, unless its m:oMathPara makes it a display one */
-export function inlineMathML(omml: string): string {
+/**
+ * MathML of an equation in a paragraph: inline, unless its m:oMathPara makes it a display one
+ * or it is `alone`, with no text beside it
+ */
+export function inlineMathML(omml: string, alone = false): string {
   const mathml = ommlToMathML(omml)
-  return displayMathAlign(omml) ? mathml : mathml.replace(/ display="block"/g, ' display="inline"')
+  return alone || displayMathAlign(omml)
+    ? mathml
+    : mathml.replace(/ display="block"/g, ' display="inline"')
 }
 
 /** `xml` with its equations `was` (in order) replaced by `now`; null when one is not in it */

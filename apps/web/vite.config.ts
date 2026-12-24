@@ -7,6 +7,7 @@ import { createRequire } from 'node:module'
 import { resolve, dirname } from 'node:path'
 import { defineConfig } from 'vite'
 import { precomputedCjkRegex } from './config/cjk-regex'
+import { noLanguageDetection } from './config/franc-min'
 import { hasMotionPreviews, templateSiteBase } from './config/template-site'
 import { buildVersion } from './config/build-version'
 import { newLinks } from './config/new-links'
@@ -97,6 +98,7 @@ export default defineConfig(({ command }) => ({
     fluentIconsWithoutSizes(),
     webBoundary(),
     precomputedCjkRegex(),
+    noLanguageDetection(),
     // /new/<type> to the app's hash route (docs/spec/shell.md, New links)
     newLinks(),
     // Static site pages (docs/spec/site-pages.md)

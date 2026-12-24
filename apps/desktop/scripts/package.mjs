@@ -16,6 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ADDON, ADDON_IN_APP, BUNDLES, engineName } from '../electron/layout.ts'
 import { addAptSource } from './deb-apt-source.mjs'
+import { verifyAppImage } from './verify-appimage.mjs'
 import { generateBundleNotices } from '../../../tools/gen-web-notices.mjs'
 
 const desktop = fileURLToPath(new URL('..', import.meta.url))
@@ -347,6 +348,12 @@ function stageApp({ stage, cargoTarget, libraries, withoutLibraries, version }) 
     join(electron, 'LICENSES.chromium.html'),
     join(resources, 'licenses/LICENSES.chromium.html'),
   )
+  // both Linux packages hold the same unpacked app, so the .deb carries it too
+  if (process.platform === 'linux')
+    cpSync(
+      join(desktop, 'licenses/APPIMAGE-NOTICES.txt'),
+      join(resources, 'licenses/APPIMAGE-NOTICES.txt'),
+    )
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -425,6 +432,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     addAptSource(deb)
     refreshFeed(join(out, 'latest-linux.yml'), deb)
   }
+  const appImage = join(out, config.appImage.artifactName)
+  if (existsSync(appImage)) verifyAppImage(appImage)
   // the packaged layout's own start, which the E2E projects (the development layout) never see
   if (values.linux && process.platform === 'linux')
     run('node', [join(desktop, 'scripts/launch-check.mjs'), join(out, 'linux-unpacked')])

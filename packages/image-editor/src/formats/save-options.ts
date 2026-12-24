@@ -2,7 +2,7 @@
 // The save options of a Save As (docs/spec/image-editor.md, Full image editor → Formats,
 // Save options): what each format offers and where its card starts. Loaded with the first
 // Save As or save that needs them, never in the first open.
-import type { SaveType } from '../codec'
+import type { LayerData, SaveType } from '../codec'
 import type { PictureDoc } from '../doc'
 import { QUALITY_START } from '../save-formats'
 
@@ -58,13 +58,31 @@ export function startOptions(type: SaveType, timed = false): SaveOptions {
     case 'image/avif':
       return { quality: QUALITY_START[type]! }
     case 'image/gif':
-      return { colors: 256, dither: false, delay: FRAME_MS, original: timed }
+      // a delay asks for frames (keepsLayers): the card chooses one, an AI's save does not
+      return {
+        colors: 256,
+        dither: false,
+        ...(timed ? { delay: FRAME_MS, original: true } : {}),
+      }
     case 'image/tiff':
       return { compression: 'none' }
     default:
       return {}
   }
 }
+
+/**
+ * whether a file of `type` holds the layers, or their frames, and not one flat picture: as
+ * `encodeLayers` (codec.ts) writes it, where only a delay makes frames of plain layers
+ */
+export const keepsLayers = (
+  layers: readonly LayerData[],
+  type: SaveType,
+  chosen: ReadonlyMap<SaveType, SaveOptions>,
+): boolean =>
+  type === 'image/vnd.adobe.photoshop' ||
+  (/png|webp|gif/.test(type) && layers.some((l) => l.anim)) ||
+  (type === 'image/gif' && !!(chosen.get(type)?.delay || layers.some((l) => l.delay !== undefined)))
 
 /**
  * where the card starts for `type`: the options chosen last for this file and type

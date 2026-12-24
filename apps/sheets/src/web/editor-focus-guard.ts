@@ -5,12 +5,14 @@ import { CHROME } from '../renderer/chrome-key-route'
 const FILE_MENU = '.gladoffice-file-menu-trigger, .gladoffice-file-menu-panel'
 /** what opens a menu of the ribbon; a press on a row of it is a command, the grid's */
 const MENU_BUTTON = `:is(${CHROME}) [aria-haspopup]`
+/** Tab, F6, and the keys of a tab list, a menu or a toolbar */
+const MOVES_FOCUS = /^(Tab|F6|Arrow\w+|Home|End)$/
 
 /**
  * Late Univer selection updates must not move focus back from the shell, nor away from the
  * File menu or a ribbon menu's button while the user's last press was on it (a list closes when
- * the focus leaves it), nor from a control of the chrome that Tab, F6 or the shell's hand-over
- * gave it: Univer focuses its cell editor on every selection set,
+ * the focus leaves it), nor from a control of the chrome that Tab, F6, an arrow key or the shell's
+ * hand-over gave it: Univer focuses its cell editor on every selection set,
  * and its start-up sync can land after any of these (shell.md, File menu). Any other press
  * hands the focus to the grid: a cell, a command run from the chrome, or a Ctrl/⌘ chord on
  * File, which chrome-key-route.ts gives the grid by focusing it through this method.
@@ -25,7 +27,7 @@ export function installEditorFocusGuard(): () => void {
   const press = (event: Event) => {
     const key = event instanceof KeyboardEvent ? event : undefined
     const chord = !!key && (key.ctrlKey || key.metaKey)
-    movesFocus = !chord && (key?.key === 'Tab' || key?.key === 'F6')
+    movesFocus = !chord && !!key && MOVES_FOCUS.test(key.key)
     held =
       !chord &&
       event.target instanceof Element &&

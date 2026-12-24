@@ -681,7 +681,7 @@ comparison table:
   version with what this package does about it ([Updates](#updates)): **Download and
   install** (AppImage, Windows; macOS once signed), **Download** (a `.deb` without our apt source), or "update
   it with your system's software updater" (a `.deb` with it); then downloading, and ready
-  ("installs the next time you start GladOffice").
+  ("installs when you close GladOffice").
 - **Updates**, three choices kept by the app (`updates.json` in its config folder):
   **Check and install automatically** (the default), **Check and tell me**, **Don't
   check**. For a `.deb` a note says that it never updates itself. For the Microsoft Store
@@ -694,14 +694,17 @@ comparison table:
   service worker (`clear_web_cache`: `session.defaultSession.clearCache()`; the size is the
   cache folder, `<userData>/Cache`);
   **Clear all data…** asks the same confirmation, then the page clears its storage and the
-  app turns local agents off and stops them (their settings back to the defaults,
+  app deletes an update waiting to install with the updater's cache folder,
+  turns local agents off and stops them (their settings back to the defaults,
   docs/spec/ai-acp.md), deletes the keychain's AI entry, the update setting and any downloaded installer,
-  the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder))
+  the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder)),
+  the spelling languages and added words (desktop-electron.md, Spelling in the documents editor)
   and every bit of Chromium's web data (`clear_app_data`, with `clearStorageData()`), and Home
   reloads.
 - **How to uninstall**, for the running package: Windows, Settings › Apps › Installed apps
   › GladOffice › Uninstall; `.deb`, `sudo apt remove gladoffice`; AppImage, delete the
-  file (all three for a build of unknown kind).
+  file (all three for a build of unknown kind). The Windows uninstaller also deletes the
+  updater's folder (`%LOCALAPPDATA%\gladoffice-updater`).
 
 Acceptance (`apps/web/tests/components/app-updates-dialog.test.ts`): `Updates and
 storage shows the version, the update setting and how to uninstall this package`, `a
@@ -738,14 +741,14 @@ the main process, with our own minisign check before anything installs (owner de
   ([desktop-network.md](desktop-network.md)).
 - **What a new version leads to** (`action`, by the package the app was built as):
 
-  | Package                    | Check and install automatically                                                                            | Ask me            |
-  | -------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------- |
-  | AppImage                   | downloads in the background, checks the signature and replaces the AppImage file at the next restart       | the Ask me prompt |
-  | Windows (NSIS)             | downloads the installer in the background, checks the signature, and installs it when the user restarts it | the Ask me prompt |
-  | macOS (once signed)        | as Windows                                                                                                 | the Ask me prompt |
-  | `.deb` with our apt source | no check of its own: the system's software updater updates it                                              | the same          |
-  | `.deb` without it          | a notice with **Download** (the release page in the browser)                                               | the same          |
-  | Microsoft Store (MSIX)     | no check of its own: the Store updates it                                                                  | the same          |
+  | Package                    | Check and install automatically                                                                      | Ask me            |
+  | -------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------- |
+  | AppImage                   | downloads in the background, checks the signature and replaces the AppImage file when the app closes | the Ask me prompt |
+  | Windows (NSIS)             | downloads the installer in the background, checks the signature, and installs it when the app closes | the Ask me prompt |
+  | macOS (once signed)        | as Windows                                                                                           | the Ask me prompt |
+  | `.deb` with our apt source | no check of its own: the system's software updater updates it                                        | the same          |
+  | `.deb` without it          | a notice with **Download** (the release page in the browser)                                         | the same          |
+  | Microsoft Store (MSIX)     | no check of its own: the Store updates it                                                            | the same          |
 
   A `.deb` never updates itself: apt owns its files. The `.rpm` (Beta) is treated as a
   `.deb` without our apt source until a dnf repository exists.

@@ -325,6 +325,7 @@
       "desktopActions": { "quickbar": { "Exec": "gladoffice --quickbar" } }
     }
   },
+  "toolsets": { "appimage": "1.0.3" },
   "appImage": {
     "artifactName": "GladOffice-linux-x86_64.AppImage",
     "executableArgs": [],

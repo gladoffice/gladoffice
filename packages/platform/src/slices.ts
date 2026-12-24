@@ -7,11 +7,17 @@ import { nextTask } from './yield-to-main'
 /** milliseconds of work between two returns to the event loop: below a frame */
 const SLICE_MS = 12
 
-/** runs `steps` to the end in slices, each in a new task; an aborted `signal` stops it */
+/**
+ * runs `steps` to the end in slices, each in a new task; an aborted `signal` stops it, and
+ * the steps' `finally` blocks run
+ */
 export async function inSlices<T>(steps: Generator<void, T>, signal?: AbortSignal): Promise<T> {
   for (;;) {
     await nextTask()
-    signal?.throwIfAborted()
+    if (signal?.aborted) {
+      steps.return(undefined as T)
+      throw signal.reason
+    }
     const end = performance.now() + SLICE_MS
     for (let step = steps.next(); ; step = steps.next()) {
       if (step.done) return step.value

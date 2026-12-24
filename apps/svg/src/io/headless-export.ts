@@ -47,7 +47,7 @@ export async function exportSvgAs(
 
   if (format === 'optimized') {
     // named apart, so it never replaces the drawing it was made from
-    const [{ optimizedSvg }, { DEFAULT_OPTIMIZE_OPTIONS }] = await Promise.all([
+    const [{ optimizedSvg, withWebAddresses }, { DEFAULT_OPTIMIZE_OPTIONS }] = await Promise.all([
       import('./svg-optimize'),
       import('./svg-optimize-options'),
     ])
@@ -57,7 +57,7 @@ export async function exportSvgAs(
     if (text?.missing.length)
       notices.push(t('export.text.notCarried', { fonts: text.missing.join(', ') }))
     const svg = await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS, text)
-    const bytes = new TextEncoder().encode(svg)
+    const bytes = new TextEncoder().encode(withWebAddresses(svg))
     return { name: `${stem}-optimized.svg`, bytes, mimeType: entry.mimeType, notices }
   }
 

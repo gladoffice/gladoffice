@@ -183,6 +183,6 @@ export async function optimizedFile(
           'use floatPrecision, transformPrecision, multipass, pretty, indent and plugins, as the Export dialog names them',
       },
     )
-  const { optimizedSvg } = await import('@gladoffice/svg/io/svg-optimize')
-  return new TextEncoder().encode(await optimizedSvg(project, options, text))
+  const { optimizedSvg, withWebAddresses } = await import('@gladoffice/svg/io/svg-optimize')
+  return new TextEncoder().encode(withWebAddresses(await optimizedSvg(project, options, text)))
 }
