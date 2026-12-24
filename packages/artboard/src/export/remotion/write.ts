@@ -222,7 +222,7 @@ function sceneFile(
           volume: audible ? volumeExpr(el.volume ?? 1, from, to, c.fadeIn, c.fadeOut) : undefined,
           muted: audible ? undefined : true,
           loop: el.loop ? true : undefined,
-          style: `{ width: '100%', height: '100%', objectFit: '${el.fit ?? 'contain'}' }`,
+          style: `{ width: '100%', height: '100%', objectFit: ${str(el.fit ?? 'contain')} }`,
         })
         return (
           `<Sequence from={${from - shift}} durationInFrames={${to - from}} layout="none">\n` +
@@ -519,7 +519,7 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
       loop: s.loop ? true : undefined,
     })
     sequences.push(
-      `      <Sequence from={${start}}${length !== undefined ? ` durationInFrames={${length}}` : ''} layout="none" name=${str(s.name)}>\n` +
+      `      <Sequence from={${start}}${length !== undefined ? ` durationInFrames={${length}}` : ''} layout="none" name={${str(s.name)}}>\n` +
         `        <Html5Audio ${attrs} />\n` +
         '      </Sequence>',
     )
