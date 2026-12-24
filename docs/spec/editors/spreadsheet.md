@@ -3016,7 +3016,7 @@ saves its drawing and undoes`;
     `leaves #REF! in formulas that read the sheet, and fails closed for a chart that does`,
     `leaves #REF! where a formula or a name reads a table of the sheet, and only there`;
     (`formula-cached-fallback.test.ts`)
-    `keeps computed errors after a change on another sheet, or its deletion`.
+    `keeps computed errors after a change on another sheet, its deletion, or one of a name`.
   - A sorted formula is read as a copy so many rows further, as Excel does; other formulas do
     not follow a sort.
   - **In the file** the cell itself moves: its `<c>` with its own style, array range, rich
@@ -3056,7 +3056,8 @@ saves its drawing and undoes`;
     from the file. It asks the engine's own parser (`formula-parser.ts`): the tree Univer would run
     has a node for each function and name it does not know and each operator it misreads
     (`engineLacksFormula`), and the cost estimate reads the same tree (`formula-cost.ts`). An answer
-    is kept until a name, a table, a sheet or a function comes, changes or goes.
+    is kept until a name, a table, a sheet or a function comes, changes or goes. Until the engine
+    has its own functions, every formula with a value is held.
   - Every formula is read and run in a guard of its own (`formula-guard.ts`): Univer ends the
     calculation of the whole workbook at the first one that throws. A formula of the file that
     throws, or is too deep for the browser's stack, is held to its value until the engine gets
@@ -3091,6 +3092,11 @@ saves its drawing and undoes`;
     large to compute nothing is sent: an edit may have changed any of the values.
     A formula without a value is computed when the file is opened here, and what Univer cannot
     compute shows its error.
+  - The size of a row or column is no edit: on the screen every value stays, one the engine has an
+    error for too (`formula-cached-fallback.ts`), and so it is in the saved file. Hiding is none
+    on the screen either; a save then leaves computed formulas to be calculated on opening, as
+    `SUBTOTAL` reads which rows are hidden. A `#NAME?` where the file had a value is a name the
+    workbook has no longer.
   - After an array's formula is overwritten here, its other results stay on the screen until the
     file is opened again; the saved file does not have them.
     Acceptance (`apps/sheets/tests/held-values-live.test.ts`; each begins
@@ -3098,6 +3104,7 @@ saves its drawing and undoes`;
     `keep it in the saved file, where the others lose theirs, and show it when opened again`,
     `are the file's again when what was typed over them is undone`,
     `keep it when an edit changes what they read, and the status bar says so once`,
+    `stay, as all others do, when a row or column is resized or hidden, and when a name goes`,
     `are asked about anew when they are typed, entered or pasted again, and end under another content`,
     `are saved without a pause, however many they are and however many rows came between`,
     `go with their cells to another sheet, down with a sort and past a new row`,
@@ -3113,7 +3120,12 @@ saves its drawing and undoes`;
     `stops no other: held to the value of the file, or an error without one`,
     `is one too deep for the stack`;
     (`apps/sheets/tests/unsupported-function-cache.test.ts`)
-    `answers anew when a name or a function comes`.
+    `answers anew when a name or a function comes`,
+    `keeps every value until the engine has its own functions, and asks again then`;
+    (`apps/sheets/tests/formula-cost.test.ts`, `holdFormulas`)
+    `holds only over-budget formulas, keeping their values, styles and extents`;
+    (E2E, `e2e/web/sheets-formulas.spec.ts`)
+    `a formula 2,500 levels deep is computed, and a deeper one stops no other`.
 - **Table references (2026-12-24).** The cell, the formula bar and the file have the text a person
   reads (`=SUM(Items[Cost])`); the engine gets the cells it stands for now
   (`=SUM(Stock!$B$2:$B$4)`, `table-references.ts`, `wrapTreeBuilder` in `formula-lexer-fix.ts`),

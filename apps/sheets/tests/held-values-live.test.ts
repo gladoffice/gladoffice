@@ -112,6 +112,62 @@ describe('formulas held to the value of the file', () => {
     ])
   }, 60_000)
 
+  it('stay, as all others do, when a row or column is resized or hidden, and when a name goes', async () => {
+    const file = trickyBook(
+      {
+        P1: { f: '_xlfn.NOTINUNIVER(B2)', v: 7 },
+        P2: { f: 'B2*NoSuchName', v: 8 },
+        P3: { f: 'Elsewhere*2', v: 9 },
+        P4: { f: 'Double(B2)', v: 800 },
+        P5: { f: 'ROWS(Items)', v: 3 },
+        // the engine has an error where the file has a value
+        P6: { f: '1/0', v: 5 },
+      },
+      { Elsewhere: '[1]Sheet1!$A$1', Double: '_xlfn.LAMBDA(_xlpm.x,_xlpm.x*2)' },
+    )
+    const b = await liveWorkbook(file)
+    const shown = () =>
+      b.runtime.univerAPI
+        .getActiveWorkbook()!
+        .getSheets()
+        .map((sheet) => {
+          const cells = Array.from({ length: 9 * 20 }, (_, at) => [Math.floor(at / 20), at % 20])
+          return cells.map(([row, column]) => sheet.getSheet().getCell(row!, column!)?.v ?? null)
+        })
+    const before = shown()
+    expect(before[0]!.filter((value) => /^#/.test(String(value)))).toEqual([])
+    const sheet = b.sheet('Ledger')
+    sheet.setRowHeight(1, 60)
+    sheet.setColumnWidth(1, 200)
+    await b.settle(1500)
+    expect(shown()).toEqual(before)
+    const resized = await b.save()
+    for (const at of [1, 2, 3]) expect(cellsOf(resized, at)).toEqual(cellsOf(file, at))
+    sheet.hideRows(2, 1)
+    sheet.hideColumns(3, 1)
+    await b.settle(1500)
+    expect(b.state().editJournal.structuralOps.size).toBe(1)
+    expect(shown()).toEqual(before)
+    // SUBTOTAL reads which rows are hidden: a save leaves what is computed to who opens the file
+    const [hidden, asFile] = [cellsOf(await b.save(), 1), cellsOf(file, 1)]
+    for (const [at, cell] of Object.entries(asFile))
+      expect([cell, cell.replace(/ → .*/, '')], at).toContain(hidden[at])
+    for (const at of ['E1', 'E3', 'F1', 'G1', 'P1', 'P2', 'P3', 'P4'])
+      expect(hidden[at], at).toBe(asFile[at])
+    // only what the workbook has no longer is an error
+    b.runtime.univerAPI.getActiveWorkbook()!.deleteDefinedName('TaxRate')
+    await b.settle()
+    const changed = shown()[0]!.flatMap((value, at) =>
+      value === before[0]![at]
+        ? []
+        : [[String.fromCharCode(65 + (at % 20)) + (Math.floor(at / 20) + 1), value]],
+    )
+    expect(Object.fromEntries(changed)).toEqual({
+      ...Object.fromEntries(['C2', 'C3', 'C4', 'C5', 'C7'].map((at) => [at, '#NAME?'])),
+      P6: '#DIV/0!',
+    })
+  }, 60_000)
+
   it('are asked about anew when they are typed, entered or pasted again, and end under another content', async () => {
     const later = (at: number) => ({ f: `B${at}*Later`, v: 42 })
     const b = await liveWorkbook(

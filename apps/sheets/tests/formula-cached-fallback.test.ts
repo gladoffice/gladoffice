@@ -129,6 +129,16 @@ describe('installCachedValueFallbackInterceptor', () => {
     expect(shiftedHandler(cell, at(0, 0), passthrough)).toBe(cell)
   })
 
+  it('survives layout-only structural ops (sizing, hiding)', () => {
+    const state = makeState({ '0:0': 42 })
+    state.editJournal.structuralOps.set('sheet-1', [
+      { kind: 'set-row-size' },
+      { kind: 'set-cols-hidden' },
+    ])
+    const { handler } = captureInterceptor({ current: state })
+    expect(handler({ v: '#NAME?' }, at(0, 0), passthrough)).toMatchObject({ v: 42 })
+  })
+
   it('keeps computed errors on an edited sheet', () => {
     const state = makeState({ '0:0': 42 })
     state.editJournal.cells.set('sheet-1', new Map([['9:9', { hasValue: true }]]))
@@ -138,15 +148,17 @@ describe('installCachedValueFallbackInterceptor', () => {
       expect(handler(cell, at(0, 0), passthrough)).toBe(cell)
   })
 
-  it('keeps computed errors after a change on another sheet, or its deletion', () => {
+  it('keeps computed errors after a change on another sheet, its deletion, or one of a name', () => {
     const edited = makeState({ '0:0': 42 })
     edited.editJournal.cells.set('sheet-2', new Map([['9:9', { hasValue: true }]]))
     const shifted = makeState({ '0:0': 42 })
     shifted.editJournal.structuralOps.set('sheet-2', [{ kind: 'remove-rows' }])
     const removed = makeState({ '0:0': 42 })
     removed.editJournal.sheets.removed.add('sheet-2')
+    const named = makeState({ '0:0': 42 })
+    named.editJournal.definedNames.dirty = true
     const divide = { v: '#REF!' }
-    for (const current of [edited, shifted, removed])
+    for (const current of [edited, shifted, removed, named])
       expect(captureInterceptor({ current }).handler(divide, at(0, 0), passthrough)).toBe(divide)
   })
 

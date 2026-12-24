@@ -66,9 +66,14 @@ describe('a formula that throws', () => {
         P2: { f: chain },
         P3: { f: text, v: 'c' },
         P4: { f: 'SUM(B2:B5)', v: 1000 },
+        // the deepest that Excel's 8,192 characters allow
+        P5: { f: `${'-'.repeat(8_000)}B2`, v: 400 },
       }),
     )
     await put(b, 'Ledger', 'B2', 500)
-    expect(values(b, 'P1 P2 P3 P4')).toEqual([7, '#VALUE!', 'c', 1100])
+    await put(b, 'Ledger', 'X1', `=${'-'.repeat(8_000)}B2`)
+    await put(b, 'Ledger', 'X2', `=${Array.from({ length: 2_500 }, () => 'B3').join('+')}`)
+    const at = 'P1 P2 P3 P4 P5 X1 X2'
+    expect(values(b, at)).toEqual([7, '#VALUE!', 'c', 1100, 400, '#VALUE!', 250_000])
   }, 60_000)
 })

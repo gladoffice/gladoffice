@@ -14,7 +14,6 @@ import { ERROR_TYPE_SET, ErrorType } from '@univerjs/engine-formula'
 import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 
-import { changesStructure } from './edit-journal'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /**
@@ -62,17 +61,14 @@ export function installCachedValueFallbackInterceptor(
       const state = lazyWorkbookRef.current
       if (!state) return next(cell)
       const sheetId = location.subUnitId
-      const { arrivals, cells, sheets, structuralOps } = state.editJournal
-      // The recorded places are stale once cells moved; user overwrites own
-      // the cell.
-      const moved = structuralOps.get(sheetId)?.some((op) => moveOf(op, sheetId))
-      if (moved || arrivals.has(sheetId)) return next(cell)
-      const key = `${location.row}:${location.col}`
-      if (cells.get(sheetId)?.get(key)?.hasValue) return next(cell)
+      const { arrivals, cells, definedNames, sheets, structuralOps } = state.editJournal
       // Once content has changed, on this sheet or another, a computed error
-      // (#DIV/0!, #REF!, ...) may be the true result of the new inputs.
-      if (sheets.removed.size > 0 || [...structuralOps.values()].some(changesStructure))
+      // (#DIV/0!, #REF!, ...) may be the true result of the new inputs. The
+      // size of a row changes nothing.
+      const moved = [...structuralOps].some(([id, ops]) => ops.some((op) => moveOf(op, id)))
+      if (moved || arrivals.has(sheetId) || sheets.removed.size > 0 || definedNames.dirty)
         return next(cell)
+      const key = `${location.row}:${location.col}`
       // Style-only journal entries (hasValue false) don't change any input.
       for (const edits of cells.values())
         for (const entry of edits.values()) if (entry.hasValue) return next(cell)

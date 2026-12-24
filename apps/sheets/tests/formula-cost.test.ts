@@ -9,6 +9,7 @@ import {
   MAX_QUADRATIC_COST,
   quadraticFormulaError,
 } from '../src/renderer/formula-cost'
+import { holdFormulas } from '../src/renderer/univer-sync/lazy-window'
 import { useEngineParser } from './helpers/engine-parser'
 
 useEngineParser()
@@ -163,5 +164,52 @@ describe('edit gate command ids', () => {
   it('match the installed Univer command and mutation ids', () => {
     expect(SET_RANGE_VALUES_COMMAND).toBe(SetRangeValuesCommand.id)
     expect(SET_RANGE_VALUES_MUTATION).toBe(SetRangeValuesMutation.id)
+  })
+})
+
+describe('holdFormulas', () => {
+  const file = {
+    sheets: SHEETS.map(({ name, rows, columns }) => ({
+      name,
+      rowCount: rows,
+      columnCount: columns,
+    })),
+  }
+
+  it('holds only over-budget formulas, keeping their values, styles and extents', () => {
+    const cells = [
+      { row: 0, column: 0, value: 7, formula: '=SUM(D2:D88588)', styleIndex: 1 },
+      {
+        row: 1,
+        column: 0,
+        value: 42,
+        formula: '=SUMPRODUCT(1/COUNTIF(D2:D88588,D2:D88588))',
+        styleIndex: 3,
+      },
+      { row: 2, column: 0, value: 'plain' },
+      {
+        row: 3,
+        column: 0,
+        value: 3,
+        formula: '=COUNTIF(D:D,D:D)',
+        arrayRef: 'A4:A5',
+        styleIndex: 2,
+      },
+      // without a value too: it would not come to an end
+      { row: 4, column: 0, value: null, formula: '=SUMPRODUCT(1/COUNTIF(D:D,D:D))' },
+      { row: 5, column: 0, value: 1, formula: '=COUNTIF(B2:B40,B2:B40)' },
+    ]
+    const before = structuredClone(cells)
+    const result = holdFormulas({ file } as never, '明细', cells)
+    expect(result).toEqual([
+      cells[0],
+      { row: 1, column: 0, value: 42, styleIndex: 3, held: true },
+      cells[2],
+      { row: 3, column: 0, value: 3, arrayRef: 'A4:A5', styleIndex: 2, held: true },
+      { row: 4, column: 0, value: null, held: true },
+      cells[5],
+    ])
+    // the file's own cells keep their formulas
+    expect(cells).toEqual(before)
   })
 })

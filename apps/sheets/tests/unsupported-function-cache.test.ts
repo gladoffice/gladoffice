@@ -99,6 +99,20 @@ describe('engineLacksFormula', () => {
     expectLacked('LATEFN(A1)')
   })
 
+  it('keeps every value until the engine has its own functions, and asks again then', () => {
+    const functions = engine.get(IFunctionService)
+    const builtin = ['SUM', 'IFERROR'].map((name) => functions.getExecutor(name)!)
+    const cell = { formula: 'IFERROR(SUM(A1:A2),0)', value: 3 }
+    expect(formulaCellKeepsCache(cell)).toBe(false)
+    functions.unregisterExecutors('SUM', 'IFERROR')
+    expect(formulaCellKeepsCache(cell)).toBe(true)
+    // with nothing to keep it goes to the engine, which calculates once it has them
+    expect(formulaCellKeepsCache({ formula: cell.formula })).toBe(false)
+    functions.registerExecutors(...builtin)
+    expect(formulaCellKeepsCache(cell)).toBe(false)
+    expectLacked('IFERROR(FOOBARFN(A1),0)')
+  })
+
   it('takes a name for what its definition is', () => {
     engine.name('Rate', 'Rates!$B$2')
     engine.name('Total', "SUM('My data'!$A$1:$A$9)*Rate")
