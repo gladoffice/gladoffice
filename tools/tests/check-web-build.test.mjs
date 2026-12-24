@@ -177,8 +177,9 @@ test('Sheets first open stays within its Brotli budget', () => {
   )
 })
 
-test('Sheets first open excludes the function catalogue and AI surface', () => {
+test('Sheets first open excludes the function catalogue, the AI surface and opentype.js', () => {
   for (const module of [
+    'node_modules/opentype.js/dist/opentype.mjs',
     'node_modules/@univerjs/sheets-formula/lib/es/locale/en-US.js',
     'apps/sheets/src/renderer/ai/shared-agent.ts',
     'apps/sheets/src/renderer/plan-operations.ts',
@@ -335,6 +336,14 @@ test("Audio's first open holds no effect Worker", () => {
     }).join(),
     /effect runner and dialog/,
   )
+  // what only the effect dialog, a track that ducks, a save or a Select needs
+  for (const chunk of ['unit-field', 'sound-tags', 'menu-select'])
+    assert.match(
+      audioEffectOpeningErrors({
+        opening: { audio: ['assets/index-ab12.js', `assets/${chunk}-Djm8EE2V.js`] },
+      }).join(),
+      new RegExp(`first open holds ${chunk}-`),
+    )
 })
 
 test("Audio's offline copy holds no 3D, artboard export or canvas, or image editor code", () => {

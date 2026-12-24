@@ -215,13 +215,19 @@ describe("Audio's effect chunk", () => {
     expect(likely('/repo/apps/audio/src/project.test.ts')).toBe(false)
   })
 
-  it('the effect dialog joins the effect runner, one chunk on the first effect opened', () => {
+  it('the effect dialog and the ducking settings join the effect runner, one chunk on first use', () => {
     for (const file of [
       'apps/audio/src/EffectDialog.svelte',
       'apps/audio/src/EffectDialog.svelte?svelte&type=style&lang.css',
+      'apps/audio/src/DuckingFields.svelte',
       'apps/audio/src/effect-run.ts',
     ])
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('effect-run')
+    // fetched while idle after the opening, so both work offline
+    for (const file of ['EffectDialog.svelte', 'DuckingFields.svelte', 'effect-run.ts'])
+      expect(audioLikely.some(({ module }) => module.test(`/repo/apps/audio/src/${file}`))).toBe(
+        true,
+      )
     // the Effects menu's list stays in the first open; the Worker is bundled on its own
     expect(sharedLibraryChunk('/repo/apps/audio/src/effects.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/audio/src/effect.worker.ts')).toBeUndefined()
@@ -246,7 +252,7 @@ describe('the shortcut-table chunk', () => {
 describe('the sound-tags chunk', () => {
   it('the tag reader, the one Info writer and the save encoder are one chunk, and nothing else joins it', () => {
     // review r10 P3: sound-write had no chunk of its own and loaded after tags-file
-    for (const file of ['tags-file.ts', 'sound-write.ts', 'channel-mask.ts'])
+    for (const file of ['tags-file.ts', 'sound-write.ts', 'channel-mask.ts', 'sniff.ts'])
       expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
     // a WAV's cue points: never in the MP3 encoder's chunk (docs/spec/audio.md, Budgets)
     expect(sharedLibraryChunk('/repo/packages/audio-core/src/wav-labels.ts')).toBe('sound-tags')
@@ -311,6 +317,11 @@ describe('the shapes chunk', () => {
     expect(uiShapes.test('/repo/packages/ui/src/shape-library.test.ts')).toBe(false)
     expect(uiShapes.test('/repo/packages/pptx-render/src/preset-geometry.ts')).toBe(false)
     expect(sharedHelpers.test('/repo/packages/ui/src/shape-clip.ts')).toBe(false)
+  })
+
+  it("MenuSelect is apart from the helpers of every menu, so Code's and Audio's openings load no Select", () => {
+    expect(sharedLibraryChunk('/repo/packages/ui/src/svelte/MenuSelect.svelte')).toBe('menu-select')
+    expect(sharedLibraryChunk('/repo/packages/ui/src/svelte/menu.ts')).toBe('menu-helpers')
   })
 
   it('the unit box, the number field with a unit and the unit parser are one chunk', () => {
