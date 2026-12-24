@@ -286,6 +286,10 @@ export const en = {
   appFormulaTooLong: 'Excel takes at most 8,192 characters in a formula. This one was not entered.',
   appCellTextCut:
     'Excel holds at most 32,767 characters in a cell. The text was cut there, and formats inside it were left out.',
+  appMergeCleared:
+    'Merging keeps only the first value. {count, plural, one {# cell} other {# cells}} cleared. Undo brings the values back.',
+  appMergeClearedNoUndo:
+    'Merging keeps only the first value. {count, plural, one {# cell} other {# cells}} cleared. This is too large to undo.',
   appPivotSheetNoStructural:
     'This sheet contains a PivotTable — structural changes are not supported yet.',
   appPivotSourceNoStructural:

@@ -309,6 +309,10 @@ export const pt = {
     'Fórmula registrada — será salva no arquivo, mas o resultado na tela pode estar incompleto porque esta pasta de trabalho grande é carregada parcialmente por streaming.',
   appFormulaTooExpensive:
     'Esta fórmula avalia um intervalo grande elemento por elemento — o cálculo congelaria o aplicativo, então foi cancelada. Reduza o intervalo referenciado e tente novamente.',
+  appMergeCleared:
+    'A mesclagem mantém apenas o primeiro valor. {count, plural, one {# célula limpa} many {# de células limpas} other {# células limpas}}. Desfazer traz os valores de volta.',
+  appMergeClearedNoUndo:
+    'A mesclagem mantém apenas o primeiro valor. {count, plural, one {# célula limpa} many {# de células limpas} other {# células limpas}}. A operação é grande demais para ser desfeita.',
   appPivotSheetNoStructural:
     'Esta planilha contém uma Tabela Dinâmica — alterações estruturais ainda não são suportadas.',
   appPivotSourceNoStructural:
