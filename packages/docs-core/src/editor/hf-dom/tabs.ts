@@ -118,7 +118,7 @@ export function hfTabSegments(
   let rest: Run[] | undefined
   let x = (cell?.startPx ?? 0) + hfRunsWidthPx(chunks[0], display)
   for (let k = 1; k < chunks.length; k++) {
-    const runs = chunks[k].filter((r) => r.text !== '')
+    const runs = chunks[k].filter((r) => r.text !== '' || r.image)
     // w:ptab carries its own margin-relative alignment and ignores tab stops
     const ptab = para.ptabAligns?.[k - 1]
     if (ptab) {
@@ -157,7 +157,7 @@ export function hfTabSegments(
           )
         const first = rest.findIndex((r) => r.text !== '')
         if (first >= 0) rest[first] = { ...rest[first], text: rest[first].text.replace(/^\s+/, '') }
-        rest = rest.filter((r) => r.text !== '')
+        rest = rest.filter((r) => r.text !== '' || r.image)
       }
       break
     }
@@ -182,7 +182,7 @@ export function hfTabSegments(
   const maxHalfPoints = Math.max(0, ...para.runs.map((r) => r.sizeHalfPoints ?? 0))
   const align = para.align
   return {
-    lead: chunks[0].filter((r) => r.text !== ''),
+    lead: chunks[0].filter((r) => r.text !== '' || r.image),
     segments,
     ...(maxHalfPoints > 0 ? { minHeightPt: (maxHalfPoints / 2) * 1.3 } : {}),
     ...(!usedPct && !cell && (align === 'center' || align === 'right')
@@ -211,8 +211,24 @@ export function hfTabLines(
   return lines.map((runs) => {
     const line = { ...para, runs, ptabAligns: para.ptabAligns?.slice(tabsBefore) }
     tabsBefore += runs.reduce((n, r) => n + r.text.split('\t').length - 1, 0)
-    return hfTabSegments(line, display) ?? { lead: runs.filter((r) => r.text !== ''), segments: [] }
+    return (
+      hfTabSegments(line, display) ?? {
+        lead: runs.filter((r) => r.text !== '' || r.image),
+        segments: [],
+      }
+    )
   })
+}
+
+/** tallest picture inside the line's positioned segments (px): out of flow, so the line needs an
+ *  in-flow strut of that height */
+export function hfTabSegImageHeightPx(layout: HfTabLayout): number {
+  return Math.max(
+    0,
+    ...layout.segments.flatMap((s) =>
+      s.runs.map((r) => (r.image?.rule ? 0 : (r.image?.heightPx ?? 0))),
+    ),
+  )
 }
 
 /** How far (px) tab segments run past the text column: Word keeps a stop set
