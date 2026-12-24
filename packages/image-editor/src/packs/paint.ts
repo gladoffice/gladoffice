@@ -4,18 +4,29 @@
 // (Full image editor, Budgets: nothing new in the first open).
 import type { Pack } from '../tools/context'
 import { defineTool } from '../tools/registry'
+import { onUse } from './load'
 
-const SHAPES = ['shapeRect', 'shapeRounded', 'shapeEllipse', 'shapePolygon', 'shapeStar', 'shapeLine', 'shapeArrow'] as const
+const SHAPES = [
+  'shapeRect',
+  'shapeRounded',
+  'shapeEllipse',
+  'shapePolygon',
+  'shapeStar',
+  'shapeLine',
+  'shapeArrow',
+] as const
 
 export const paint: Pack = {
   tools: [
-    defineTool('gradient', { load: () => import('../tools/gradient.svelte').then((m) => m.gradient) }),
-    defineTool('bucket', { load: () => import('../tools/bucket.svelte').then((m) => m.bucket) }),
-    defineTool('blur', { load: () => import('../tools/focus.svelte').then((m) => m.blur) }),
-    defineTool('sharpen', { load: () => import('../tools/focus.svelte').then((m) => m.sharpen) }),
-    defineTool('dodge', { load: () => import('../tools/tone.svelte').then((m) => m.dodge) }),
-    defineTool('burn', { load: () => import('../tools/tone.svelte').then((m) => m.burn) }),
-    ...SHAPES.map((id) => defineTool(id, { load: () => import('../tools/shapes.svelte').then((m) => m.shape(id)) })),
+    defineTool('gradient', { load: () => onUse().then((m) => m.gradient()) }),
+    defineTool('bucket', { load: () => onUse().then((m) => m.bucket()) }),
+    defineTool('blur', { load: () => onUse().then(async (m) => (await m.focus()).blur) }),
+    defineTool('sharpen', { load: () => onUse().then(async (m) => (await m.focus()).sharpen) }),
+    defineTool('dodge', { load: () => onUse().then(async (m) => (await m.tone()).dodge) }),
+    defineTool('burn', { load: () => onUse().then(async (m) => (await m.tone()).burn) }),
+    ...SHAPES.map((id) =>
+      defineTool(id, { load: () => onUse().then(async (m) => (await m.shapes()).shape(id)) }),
+    ),
   ],
   commands: [],
   panels: [],
