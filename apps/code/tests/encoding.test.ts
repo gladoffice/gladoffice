@@ -295,6 +295,47 @@ describe('encodings and line endings in Code & Text', () => {
     second.handle.dispose()
   })
 
+  it('a file whose edits were all undone is saved byte for byte', async () => {
+    const mixed = new TextEncoder().encode('one\ntwo\r\nthree\nfour\n')
+    for (const bytes of [gbk(), mixed]) {
+      const { ctx, handle, editor } = await open(file('cities.txt', bytes))
+      ctx.onEdit = vi.fn()
+      editor.dispatch({ changes: { from: 0, insert: '新' } })
+      editor.dispatch({ changes: { from: 5, to: 9 } })
+      const changed = await handle.save()
+      expect(changed.bytes).not.toEqual(bytes)
+      while (handle.undo!());
+      expect((await handle.save()).bytes).toBe(bytes)
+      // the shell still hears of the undo: unsaved until a Save (shell.md, Save state)
+      expect(ctx.onEdit).toHaveBeenLastCalledWith(changed.rev! + 2)
+      // undone while a save wrote the edit: the next save holds the text shown
+      handle.saved?.(changed, changed.rev)
+      flushSync()
+      expect(new TextDecoder().decode((await handle.save()).bytes)).toBe(editor.state.sliceDoc())
+      handle.dispose()
+    }
+  })
+
+  it('a line-ending change is one undo step', async () => {
+    const { handle, editor, choose, picker } = await open(
+      file('a.txt', new TextEncoder().encode('one\r\ntwo\r\n')),
+    )
+    const saved = async () => new TextDecoder().decode((await handle.save()).bytes)
+    editor.dispatch({ changes: { from: 0, insert: 'x' } })
+    flushSync()
+    choose('eol', 'eol', 'LF')
+    expect(await saved()).toBe('xone\ntwo\n')
+    handle.undo!()
+    flushSync()
+    expect(picker('eol').textContent?.trim()).toBe('CRLF')
+    expect(await saved()).toBe('xone\r\ntwo\r\n')
+    handle.redo!()
+    flushSync()
+    expect(picker('eol').textContent?.trim()).toBe('LF')
+    expect(await saved()).toBe('xone\ntwo\n')
+    handle.dispose()
+  })
+
   it("choosing the file's own encoding is no change: untouched text keeps its bytes", async () => {
     const original = file('cities.txt', encodeText(`${chinese}😀`, 'gb18030', false)!)
     const { handle, choose, ctx } = await open(original)
