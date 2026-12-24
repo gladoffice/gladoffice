@@ -11,12 +11,13 @@ import {
   describeDocument,
   headerFooterState,
   listComments,
-  listFields,
+  headerFooterFields,
   listNotes,
   listTableStyles,
   listRevisions,
   listStyles,
   openDocument,
+  readFields,
   saveDocument,
 } from '../formats/docx'
 import { previewChars } from '../preview'
@@ -124,7 +125,10 @@ async function read(
     if (flagBool(args, 'styles')) detail.styles = listStyles(doc)
     if (flagBool(args, 'header-footer')) detail.headerFooter = headerFooterState(doc)
     if (flagBool(args, 'sections')) detail.sections = listSections(doc)
-    if (flagBool(args, 'fields')) detail.fields = listFields(doc)
+    if (flagBool(args, 'fields')) {
+      detail.fields = readFields(doc)
+      detail.headerFooterFields = headerFooterFields(docx)
+    }
     if (flagBool(args, 'notes')) detail.notes = listNotes(doc)
     // each family with its embedding status, and the stored setting (font-embedding.md, 6)
     detail.fonts = await fontsField(docx, 'docx')

@@ -47,7 +47,7 @@ export const docsCommand: CommandDef = {
     {
       name: 'fields',
       description:
-        'read: list every field (SEQ, REF, DATE, PAGE, TOC …) with its block index, instruction, cached result and whether Word recomputes it on open',
+        'read: list every field (SEQ, REF, DATE, PAGE, TOC …) with its block index (lastBlockIndex: where one over several blocks ends), or its header or footer part, its instruction, cached result and whether Word recomputes it on open',
     },
     {
       name: 'notes',

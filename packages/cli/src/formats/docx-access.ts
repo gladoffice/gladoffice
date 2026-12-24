@@ -21,6 +21,7 @@ import { jpegOrientation, jpegUpright } from '@gladoffice/ooxml-repair/hidden-da
 import { readImageSource } from './image-source'
 import { officePicture } from './picture-convert'
 import { imageSize } from './image-size'
+import { readZipDirectory, readZipEntryText } from '../limits'
 import { UNSUPPORTED_IMAGE, type Modules, type OpenDocument } from './docx'
 import { hfState } from './docx-sections'
 import type { ApplyOptions } from './docx-apply'
@@ -186,16 +187,21 @@ interface FieldSummary {
 
 const keywordOf = (instr: string) => /^\s*([A-Za-z]+)/.exec(instr)?.[1]?.toUpperCase() ?? ''
 
-/** complex (fldChar) fields at depth 1 and fldSimple fields in a block's XML */
-function xmlFields(xml: string): Array<Pick<FieldSummary, 'instr' | 'result' | 'dirty'>> {
-  const out: Array<Pick<FieldSummary, 'instr' | 'result' | 'dirty'>> = []
-  const decode = (t: string) =>
-    t
-      .replace(/&quot;/g, '"')
-      .replace(/&apos;/g, "'")
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&amp;/g, '&')
+const decode = (t: string) =>
+  t
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+
+const isDirty = (attrs: string) => /\bw:dirty="(?:true|1)"/.test(attrs)
+
+/** complex (fldChar) fields at depth 1 and fldSimple fields in a block's or a part's XML */
+function xmlFields(xml: string): Array<Omit<FieldSummary, 'blockIndex' | 'protected'>> {
+  const out: Array<Omit<FieldSummary, 'blockIndex' | 'protected'>> = []
+  const add = (instr: string, result: string, dirty: boolean) =>
+    out.push({ type: keywordOf(instr), instr, result: decode(result), dirty })
   let depth = 0
   let instr = ''
   let result: string | null = null
@@ -211,13 +217,12 @@ function xmlFields(xml: string): Array<Pick<FieldSummary, 'instr' | 'result' | '
         if (depth === 1) {
           instr = ''
           result = null
-          dirty = /\bw:dirty="(?:true|1)"/.test(m[1])
+          dirty = isDirty(m[1])
         }
       } else if (type === 'separate') {
         if (depth === 1) result = ''
       } else if (type === 'end') {
-        if (depth === 1)
-          out.push({ instr: decode(instr).trim(), result: decode(result ?? ''), dirty })
+        if (depth === 1) add(decode(instr).trim(), result ?? '', dirty)
         depth = Math.max(0, depth - 1)
       }
     } else if (m[2] !== undefined) {
@@ -228,12 +233,12 @@ function xmlFields(xml: string): Array<Pick<FieldSummary, 'instr' | 'result' | '
     } else if (m[4] !== undefined) {
       simple.push({
         instr: decode(/\bw:instr="([^"]*)"/.exec(m[4])?.[1] ?? '').trim(),
-        dirty: /\bw:dirty="(?:true|1)"/.test(m[4]),
+        dirty: isDirty(m[4]),
         result: '',
       })
     } else {
       const done = simple.pop()
-      if (done) out.push({ instr: done.instr, result: decode(done.result), dirty: done.dirty })
+      if (done) add(done.instr, done.result, done.dirty)
     }
   }
   return out
@@ -253,6 +258,8 @@ interface BlockFieldSpan {
   last: number
   /** field keyword: TOC, INDEX … ('' when the instruction is unreadable) */
   type: string
+  instr: string
+  dirty: boolean
 }
 
 /**
@@ -265,24 +272,55 @@ export function blockFieldSpans(doc: OpenDocument): BlockFieldSpan[] {
   let depth = 0
   let first = -1
   let instr = ''
+  let dirty = false
   doc.editor.state.doc.forEach((block, _offset, index) => {
     if (block.type.name !== 'docProtected') return
     const re =
-      /<w:fldChar\b[^>]*\bw:fldCharType="(\w+)"|<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>/g
+      /<w:fldChar\b([^>]*\bw:fldCharType="(\w+)"[^>]*)>|<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>/g
     for (const m of protectedXml(doc, block).matchAll(re)) {
-      if (m[1] === 'begin') {
+      if (m[2] === 'begin') {
         if (depth === 0) {
           first = index
           instr = ''
+          dirty = isDirty(m[1]!)
         }
         depth++
-      } else if (m[1] === 'end' && depth > 0) {
+      } else if (m[2] === 'end' && depth > 0) {
         depth--
-        if (depth === 0 && index > first) spans.push({ first, last: index, type: keywordOf(instr) })
-      } else if (m[2] !== undefined && depth === 1) instr += m[2]
+        if (depth === 0 && index > first)
+          spans.push({
+            first,
+            last: index,
+            type: keywordOf(instr),
+            instr: decode(instr).trim(),
+            dirty,
+          })
+      } else if (m[3] !== undefined && depth === 1) instr += m[3]
     }
   })
   return spans
+}
+
+/** `listFields` with the fields that span blocks: a table of contents, once, without its text. */
+export function readFields(doc: OpenDocument): object[] {
+  const spans = blockFieldSpans(doc).map(({ first, last, ...field }) => ({
+    blockIndex: first,
+    lastBlockIndex: last,
+    ...field,
+    protected: true,
+  }))
+  return [...listFields(doc), ...spans].sort((a, b) => a.blockIndex - b.blockIndex)
+}
+
+/** The fields of the headers and footers, by part: they have no block. */
+export function headerFooterFields(docx: Uint8Array): object[] {
+  const parts = readZipDirectory(docx)?.entries ?? []
+  return parts.flatMap((entry) => {
+    const part = /^word\/((?:header|footer)\d*\.xml)$/.exec(entry.name)?.[1]
+    return part
+      ? xmlFields(readZipEntryText(docx, entry) ?? '').map((field) => ({ part, ...field }))
+      : []
+  })
 }
 
 /** The field a new block placed after block `after` would land inside, if any. */
@@ -301,7 +339,7 @@ export function listFields(doc: OpenDocument): FieldSummary[] {
   doc.editor.state.doc.forEach((block, _offset, blockIndex) => {
     if (block.type.name === 'docProtected') {
       for (const f of xmlFields(protectedXml(doc, block))) {
-        out.push({ blockIndex, type: keywordOf(f.instr), ...f, protected: true })
+        out.push({ blockIndex, ...f, protected: true })
       }
       return
     }
