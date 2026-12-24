@@ -1522,6 +1522,8 @@ export default {
   'The AI reply had no HTML file.': 'AI 응답에 HTML 파일이 없습니다.',
   Gray: '회색',
   'Dark red': '진한 빨강',
+  'The image could not be edited. Check your connection and try again.':
+    '이미지를 편집하지 못했습니다. 연결을 확인하고 다시 시도하세요.',
   'Could not draw the equation': '수식을 그릴 수 없습니다',
   Hue: '색조',
   'Saturation {s}%, brightness {v}%': '채도 {s}%, 명도 {v}%',

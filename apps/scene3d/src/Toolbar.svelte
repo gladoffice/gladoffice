@@ -90,17 +90,22 @@
     const target = (event.currentTarget as HTMLElement).closest<HTMLElement>('.s3-editor')
     if (!target || rendering) return
     rendering = true
-    const { openRenderDialog } = await import('./render/dialog')
-    openRenderDialog({
-      target,
-      strings: c.strings,
-      source: () => c.renderSource(),
-      settings: renderSettings,
-      onPicture: async (bytes, mimeType, extension) => {
-        await c.exportPicture(bytes, mimeType, extension)
-      },
-      onClose: () => (rendering = false),
-    })
+    try {
+      const { openRenderDialog } = await import('./render/dialog')
+      openRenderDialog({
+        target,
+        strings: c.strings,
+        source: () => c.renderSource(),
+        settings: renderSettings,
+        onPicture: async (bytes, mimeType, extension) => {
+          await c.exportPicture(bytes, mimeType, extension)
+        },
+        onClose: () => (rendering = false),
+      })
+    } catch (error) {
+      rendering = false
+      c.message = error instanceof Error ? error.message : String(error)
+    }
   }
 
   /**
