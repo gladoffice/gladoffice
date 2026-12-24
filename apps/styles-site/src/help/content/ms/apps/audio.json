@@ -127,6 +127,10 @@
     {
       "q": "Adakah Sisipkan pertuturan memerlukan kunci penyedia AI?",
       "a": "Tidak. Model pertuturan ialah sebahagian daripada GladOffice dan berjalan pada peranti anda. Sisipkan pertuturan tidak menghantar teks anda ke mana-mana. Ciri ini berasingan daripada pembantu AI, yang memerlukan kunci penyedia anda sendiri dan tidak muncul sehingga anda menyediakannya."
+    },
+    {
+      "q": "Adakah projek audio GladOffice masih menyimpan bahagian yang telah saya potong?",
+      "a": "Ya. Projek .gladaudio menyimpan sepenuhnya setiap bunyi yang sebahagiannya masih dimainkan, jadi bahagian yang anda potong juga ada di dalamnya, dan sesiapa yang anda berikan projek itu boleh mendapatkannya semula. Untuk berkongsi hanya apa yang didengar, pilih **Fail › Simpan Sebagai** dan WAV atau MP3: fail itu mengandungi campuran siap tanpa bahagian tersebut."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

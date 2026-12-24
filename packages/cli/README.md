@@ -652,7 +652,7 @@ same workspace control the in-app assistant uses (`docs/spec/browser-bridge.md`)
 user allows the connection once per page load.
 
 ```bash
-gladoffice live status                                  # running apps and their tabs
+gladoffice live status                                  # running apps and their pages, unnamed
 gladoffice live tabs                                    # tabs_list
 gladoffice live open ~/Reports/Q3.docx                  # open a file of this computer
 gladoffice live inspect t1                              # the tab's own tools and text

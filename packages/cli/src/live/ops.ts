@@ -41,13 +41,16 @@ export async function liveStatus(env: NodeJS.ProcessEnv, app?: string) {
   const all = await listEndpoints(liveDirectory(env))
   const chosen = app ? all.filter((e) => e.kind === app || String(e.pid) === app) : all
   const endpoints = []
+  let unnamed = false
   for (const endpoint of chosen) {
     const { kind, pid, label, startedAt } = endpoint
     const row: JsonObject = { kind, pid, label, startedAt }
     try {
       const connection = await LiveConnection.open(env, String(pid))
       try {
-        row.pages = (await connection.pages()) as unknown as Json
+        const pages = await connection.pages()
+        unnamed ||= pages.some((page) => !page.title)
+        row.pages = pages as unknown as Json
       } finally {
         connection.close()
       }
@@ -56,7 +59,14 @@ export async function liveStatus(env: NodeJS.ProcessEnv, app?: string) {
     }
     endpoints.push(row)
   }
-  return { endpoints }
+  return {
+    endpoints,
+    ...(unnamed
+      ? {
+          hint: 'A page is named only after the user allows a connection: `gladoffice live tabs`, or live_connect and live_tabs_list, asks and lists its documents.',
+        }
+      : {}),
+  }
 }
 
 /** A connection whose `hello` was welcomed. */
