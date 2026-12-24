@@ -1759,9 +1759,11 @@
     },
   },
   "patchedDependencies": {
+    "@univerjs/ui@0.25.1": "patches/@univerjs%2Fui@0.25.1.patch",
     "@univerjs/sheets-ui@0.25.1": "patches/@univerjs%2Fsheets-ui@0.25.1.patch",
     "@univerjs/sheets-formula-ui@0.25.1": "patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch",
     "@univerjs/sheets-note-ui@0.25.1": "patches/@univerjs%2Fsheets-note-ui@0.25.1.patch",
+    "@univerjs/sheets-find-replace@0.25.1": "patches/@univerjs%2Fsheets-find-replace@0.25.1.patch",
     "fflate@0.8.3": "patches/fflate@0.8.3.patch",
   },
   "overrides": {
