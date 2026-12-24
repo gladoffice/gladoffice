@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import {
   chunkRanges,
+  clearCropBox,
+  cropPages,
   deletePages,
   extractPages,
   getPageBoxes,
@@ -14,6 +16,7 @@ import {
   setCropBox,
   splitByRanges,
 } from '@/engine/pdfium/pages';
+import { buildClassicPdf } from './text/pdfFixtures';
 import { makeFixture } from './helpers/fixtures';
 import { getPdfium } from '@/engine/pdfium/module';
 import { saveDocumentBytes } from './helpers/fixtures';
@@ -88,6 +91,36 @@ describe('page operations', () => {
     expect(Math.round(re.pageInfo(0).width)).toBe(50);
     expect(Math.round(re.pageInfo(0).height)).toBe(100);
     re.dispose();
+  });
+
+  it('crops a rotated page that inherits its boxes from the page tree', async () => {
+    const doc = await PdfDocument.open(
+      buildClassicPdf(
+        [
+          { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+          { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595 842] >>' },
+          { num: 3, body: '<< /Type /Page /Parent 2 0 R /Rotate 90 >>' },
+        ],
+        1,
+      ),
+    );
+    const size = () => [doc.pageInfo(0).width, doc.pageInfo(0).height].map(Math.round);
+    try {
+      expect(size()).toEqual([842, 595]);
+      clearCropBox(doc, [0]);
+      expect(size()).toEqual([842, 595]);
+      // the left 50 and the top 100 of the page as displayed
+      cropPages(doc, [0], { top: 100, right: 0, bottom: 0, left: 50 });
+      expect(size()).toEqual([792, 495]);
+      expect(getPageBoxes(doc, 0)).toEqual({
+        media: { left: 0, bottom: 0, right: 595, top: 842 },
+        crop: { left: 100, bottom: 50, right: 595, top: 842 },
+      });
+      clearCropBox(doc, [0]);
+      expect(size()).toEqual([842, 595]);
+    } finally {
+      doc.dispose();
+    }
   });
 
   it('parses page ranges', () => {

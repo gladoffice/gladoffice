@@ -220,6 +220,14 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   - `the last requested language wins when an earlier locale loads more slowly`
   - `switching back to the current language cancels a pending locale load`
 
+### Page work keeps the page and its form right (audit, 2026-12-24)
+
+- **Crop** measures its margins on what the page shows: its crop box, else its media box, own
+  or inherited from the page tree, unrotated (`getPageBoxes`). Remove crop gives the whole
+  media box back.
+- **Tests** (`apps/pdf/tests/engine/pages.test.ts`): `crops a rotated page that inherits its
+  boxes from the page tree`.
+
 ### What redaction and Remove metadata take out (review, 2026-12-16)
 
 A privacy command's result must not hold what the user asked to remove, in any copy the

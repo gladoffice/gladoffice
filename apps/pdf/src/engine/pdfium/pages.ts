@@ -265,36 +265,20 @@ export function saveHandle(doc: PdfDocument, handle: number): Uint8Array {
   }
 }
 
-function readBox(
-  doc: PdfDocument,
-  page: number,
-  getter: (page: number, l: number, b: number, r: number, t: number) => boolean,
-): Box | null {
+function readBox(doc: PdfDocument, read: (ptr: number) => boolean): Box | null {
   const m = doc.m;
   return withAlloc(m, 16, (ptr) => {
-    if (!getter(page, ptr, ptr + 4, ptr + 8, ptr + 12)) return null;
-    return {
-      left: readF32(m, ptr),
-      bottom: readF32(m, ptr + 4),
-      right: readF32(m, ptr + 8),
-      top: readF32(m, ptr + 12),
-    };
+    if (!read(ptr)) return null;
+    const [left, top, right, bottom] = [0, 4, 8, 12].map((at) => readF32(m, ptr + at));
+    return { left: left!, bottom: bottom!, right: right!, top: top! };
   });
 }
 
-/** Media and crop boxes in PDF user space (crop falls back to media). */
+/** Media and visible boxes in PDF user space, inherited from the page tree and unrotated. */
 export function getPageBoxes(doc: PdfDocument, index: number): { media: Box; crop: Box } {
-  assertIndex(doc, index);
-  const m = doc.m;
-  const page = doc.page(index);
-  const media = readBox(doc, page, m.FPDFPage_GetMediaBox.bind(m)) ?? {
-    left: 0,
-    bottom: 0,
-    right: doc.pageInfo(index).width,
-    top: doc.pageInfo(index).height,
-  };
-  const crop = readBox(doc, page, m.FPDFPage_GetCropBox.bind(m)) ?? media;
-  return { media, crop };
+  const crop = visibleBox(doc, index);
+  const media = readBox(doc, (ptr) => doc.m.EPDF_GetPageBoxByIndex(doc.handle, index, 0, ptr));
+  return { media: media ?? crop, crop };
 }
 
 /**
@@ -303,19 +287,10 @@ export function getPageBoxes(doc: PdfDocument, index: number): { media: Box; cro
  */
 export function visibleBox(doc: PdfDocument, index: number): Box {
   assertIndex(doc, index);
-  const m = doc.m;
   const page = doc.page(index);
-  const box = withAlloc(m, 16, (ptr) =>
-    m.FPDF_GetPageBoundingBox(page, ptr)
-      ? {
-          left: readF32(m, ptr),
-          top: readF32(m, ptr + 4),
-          right: readF32(m, ptr + 8),
-          bottom: readF32(m, ptr + 12),
-        }
-      : null,
-  );
-  return box ?? getPageBoxes(doc, index).crop;
+  const box = readBox(doc, (ptr) => doc.m.FPDF_GetPageBoundingBox(page, ptr));
+  if (!box) throw new PdfError('PAGE_LOAD', `Cannot read the size of page ${index + 1}`);
+  return box;
 }
 
 /** Set the crop box of pages (user-space coordinates, y up). */
