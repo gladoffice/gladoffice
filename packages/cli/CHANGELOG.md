@@ -302,6 +302,7 @@
 
 ### Changed
 
+- `docs read`, `info` and `convert` leave out the label Word shows for a field without a result (`«Name»`, a cross-reference's bookmark): it is no text of the file. `docs read --fields` lists the field, with an empty `result`.
 - `docs read` (MCP `docs_read`) marks a tracked move in a caption or another field paragraph as it does elsewhere, `[-…-]` where the text was and `[+…+]` where it is; it ran the two together.
 - `setup` prints the file and the entry to add when an agent's config holds comments or an error, and with `--remove` the file to take it out of; the text said only `Cursor manual`.
 - `sheet read` (MCP `sheet_read`) without a range says when a sheet is wider than the 100 columns it reads: `detail.columnsShown`, `columnsTotal` and the `--range` of the rest in `detail.note`; the summary of `--where` and `--stats` says how many columns and rows its count covers (`0 error cells in 100 of 120 columns`). `--cols` reads as far as the last column it names.

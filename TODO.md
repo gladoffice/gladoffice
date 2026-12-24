@@ -1555,6 +1555,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Docs: a result put into a field without one takes the format of the text beside it, not the one of the field's code; and bold over the whole paragraph does not reach such a field (accepted 2026-12-24) — spec: docs/spec/docs-source-roundtrip.md (Fields without a result)
+- [ ] Docs: a field with a result pasted right against a copy of itself joins it, as before 2026-12-24: the copy needs an id of its own, for all runs of a citation; and text typed right after a REF gets into the field (`refField` is inclusive), so an update removes it — spec: docs/spec/docs-source-roundtrip.md (Fields without a result)
 - [ ] office-convert review leftovers (fix/office-convert-review-1217, 2026-12-17): the WebAssembly modules are still built with curl and WebDAV (`--disable-curl --without-webdav` at a rebuild, with the Beta line "Converter isolation") — spec: docs/spec/architecture.md (The converter), docs/spec/native-compute.md (LibreOffice)
 - [ ] Intel macOS package, Beta (owner decision, 2026-12-11; spec: docs/spec/desktop-electron.md, Building the packages): a normal package without native ONNX Runtime: build x86_64 macOS without staging ONNX Runtime; the native compute port reports ONNX unavailable so the app falls back to WASM. Not in Alpha CI (ONNX Runtime publishes no x86_64 macOS build)
 - [ ] Linux packages beyond `.deb` and AppImage, Beta (owner decision, 2026-12-11; spec: docs/spec/desktop-electron.md, Packaging and signing): the `.rpm` (a Fedora container install smoke in CI first), and a Flatpak, first as a self-hosted bundle and repository, with a Flathub submission prepared alongside
