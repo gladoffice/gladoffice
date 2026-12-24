@@ -11,6 +11,8 @@ import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets
 import { UniverDataValidationPlugin } from '@univerjs/data-validation'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
+import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
+import '@univerjs/sheets-numfmt/facade'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
@@ -89,12 +91,12 @@ export function madeWorkbook(after = '', other = ''): Uint8Array {
 export const textParts = (bytes: Uint8Array): Record<string, string> =>
   Object.fromEntries(Object.entries(parts(bytes)).map(([name, data]) => [name, strFromU8(data)]))
 
-/** `rows` puts the file's row heights and hidden rows into the grid too. */
+/** `rows` puts the file's row heights and hidden rows into the grid too, `numfmt` number formats. */
 export async function editWorkbook(
   client: XlsxWorkerClient,
   bytes: Uint8Array,
   at = 0,
-  { rows = false } = {},
+  { rows = false, numfmt = false } = {},
 ) {
   const engine = await loadXlsxEngine()
   const meta = engine.open(bytes, 'test.xlsx', 'en', undefined) as WorkbookFile
@@ -114,6 +116,7 @@ export async function editWorkbook(
     univer.registerPlugin(UniverDataValidationPlugin)
     univer.registerPlugin(UniverSheetsDataValidationPlugin)
     univer.registerPlugin(UniverSheetsTablePlugin)
+    if (numfmt) univer.registerPlugin(UniverSheetsNumfmtPlugin)
   })
   const commands = f.runtime.univer.__getInjector().get(ICommandService)
   Object.assign(f.runtime.univerAPI, {
@@ -177,7 +180,12 @@ export async function editWorkbook(
   const saved = async () => {
     let current = bytes
     let why = ''
-    const names = { sheets: [{ id: 'data', name: sheet.name }] } as WorkbookFile
+    const names = {
+      sheets: [
+        { id: 'data', name: sheet.name },
+        ...(next ? [{ id: 'total', name: next.name }] : []),
+      ],
+    } as WorkbookFile
     vi.stubGlobal('window', {
       desktopApi: {
         saveWorkbookEdits: async (raw: unknown) => {

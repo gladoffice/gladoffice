@@ -175,8 +175,7 @@ export function recordNeutralStyleRange(
       recordNeutralStyleEdit(journal, sheetId, row, column, delta)
     }
   }
-  // undo puts back only the delta's keys: Format Cells writes protection without an undo step,
-  // and a later write of another key must survive
+  // undo puts back only the delta's keys: a write of another key that is no step must survive
   return () => {
     const entries = journal.cells.get(sheetId)
     for (const [key, entry] of before) {

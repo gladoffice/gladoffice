@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `6f20ab6380`    | 6458          |
-| xlsx-engine  | `6f20ab6380`    | 7143          |
+| xlsx-engine  | `6f20ab6380`    | 7146          |
 | docx-engine  | `6f20ab6380`    | 3054          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -460,6 +460,7 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
 - `src/xlsx_package.rs`, `src/ods_layout.rs`: a duration's number format, and the cell styles without
   which the formula engine refuses the file. Tests: `src/glad/convert_tests.rs`,
   `src/glad/recalc_tests.rs`.
-- `Cargo.toml`, `Cargo.lock`: our formula engine, and `cfb` for the array formulas of an .xls.
+- `Cargo.toml`, `Cargo.lock`: our formula engine, `cfb` for the array formulas of an .xls, and
+  `iana-time-zone` for the computer's time zone.
 - `src/tests.rs`, `src/visuals/tests.rs`: shared text, files in memory, and the results above that
   differ from upstream's.

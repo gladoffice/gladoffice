@@ -68,7 +68,6 @@ export {
 export type { RawCopyCell, MappedRangeRead } from './univer-sync/sidecar-read'
 export {
   VISUAL_UNDO_COMMAND_ID,
-  VISUAL_UNDO_REGISTRY_CAP,
   topUndoElement,
   attachVisualUndoToLastStep,
   pushVisualUndo,

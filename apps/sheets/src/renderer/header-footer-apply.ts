@@ -12,6 +12,7 @@ import { isSheetRemoved, journalSize, recordPageSetup } from './edit-journal'
 import type { HeaderFooterResult } from './dialog-models'
 import { t } from './i18n/locale'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { inOneStep } from './undo-batch'
 
 /** The App refs/state the page-layout actions need; built fresh per call. */
 export interface PageLayoutContext {
@@ -41,15 +42,14 @@ export function handleApplyHeaderFooter(
 ): string | null {
   const state = ctx.lazyWorkbookRef.current
   if (!state) return t('appHfNeedsFile')
-  const sheetId = ctx.univerRef.current?.univerAPI
-    .getActiveWorkbook()
-    ?.getActiveSheet()
-    ?.getSheetId()
-  if (!sheetId || isSheetRemoved(state.editJournal, sheetId)) {
+  const runtime = ctx.univerRef.current
+  const sheetId = runtime?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
+  if (!runtime || !sheetId || isSheetRemoved(state.editJournal, sheetId)) {
     return t('appActiveSheetUnavailable')
   }
   if (!headerFooterFits(result.header) || !headerFooterFits(result.footer)) return t('appHfTooLong')
-  recordPageSetup(state.editJournal, sheetId, { header: result.header, footer: result.footer })
+  const { header, footer } = result
+  inOneStep(runtime, state, () => recordPageSetup(state.editJournal, sheetId, { header, footer }))
   ctx.setPendingEdits(journalSize(state.editJournal))
   ctx.setMessage(t('appHfUpdated'))
   return null

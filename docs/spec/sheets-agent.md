@@ -134,7 +134,9 @@ the cleared cells in its result, not in a toast`.
   native undo for them while they are still the newest entries of the workbook's
   history; after a manual edit it answers `not-latest` and the user undoes with
   Ctrl/Cmd+Z in order. Replacing the source (opening another file in the tab)
-  makes earlier runs `gone`.
+  makes earlier runs `gone`. What an op changes beside the grid (page settings, protection,
+  theme, tables, PivotTables) is in the step as it is for the ribbon
+  (editors/spreadsheet.md, One undo step); no op restores it by itself.
 - The dock asks "Allow this action?" for a large deletion or overwrite only when the
   batch passes the same checks `propose_operations` applies (the DSL, the pivot-source
   and other gates); a batch that would be refused is
@@ -248,8 +250,7 @@ one step`).
 - **protectWorkbook** `{protected}` and **setAllowEditRanges** `{sheetId, ranges}` run the
   Review › Protection cores (`protection-actions.ts`) the ribbon and the Allow Edit Ranges
   dialog use: the structure lock and the sheet's range list are save payloads in the journal;
-  password-bearing elements are refused. The ops add the undo step the ribbon's toggle does not
-  take, so Undo run reverts them. Headless `protectWorkbook` writes `workbookProtection`
+  password-bearing elements are refused. Headless `protectWorkbook` writes `workbookProtection`
   through the gateway; `setAllowEditRanges` is refused (the CLI does not read the ranges).
 - **applyCellStyle** `{sheetId, range, style}` applies a Home › Cell Styles gallery style.
   The presets moved to the gateway domain (`cell-styles.ts`) so the ribbon, the dock and the CLI
@@ -257,8 +258,7 @@ one step`).
 - **setTheme** `{theme?, colors?, fonts?}` runs Page Layout › Themes (`applyWorkbookTheme`,
   shared with the ribbon): the schemes are journaled for the save's theme rewrite and
   theme-provenance styles re-resolve at once. Ids are the editor's presets, checked when the
-  batch is proposed; the op adds an undo step restoring palette, fonts and styles. Headless it
-  is refused.
+  batch is proposed. Headless it is refused.
 - **setTabColor** `{sheetId, color}` (null removes) runs Univer's tab color command and records
   the color in the sheet's page-setup journal state; the gateway writes it as
   `<sheetPr><tabColor>` (the app had no tab color save before), and the CLI writes it the same
@@ -267,9 +267,7 @@ one step`).
   Edit PivotTable dialog's path: the pivot whose output holds `cell` is checked as the dialog
   checks it (`pivotEditTarget`, no report filters, calculated fields, groupings or filters yet)
   and relaid out over its own source in place (`applyAiPivotAdd` with the relayout), the
-  layout rules shared with `addPivot`. The journal's cache refresh and new definition, and the
-  output's bounds, get an undo step (the dialog's apply has none); the grid writes undo
-  natively. Headless it is refused.
+  layout rules shared with `addPivot`. Headless it is refused.
 - **goalSeek** `{sheetId, setCell, toValue, byCell}` runs the Goal Seek dialog's solver
   (`solveGoalSeek`, now addressable to a sheet); its guesses are journaled writes inside the
   run's batch, so the run's undo reverts them; without a solution the op fails and `byCell` keeps

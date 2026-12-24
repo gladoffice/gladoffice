@@ -181,6 +181,11 @@ export const DV_EDIT_COMMAND_PATTERN =
   /^sheets?\.command\.(addDataValidation|updateDataValidationRuleRange|update-data-validation-(?:setting|options)|clear-range-data-validation|remove-data-validation-rule|remove-all-data-validation)$/
 export const FILTER_COMMAND_PATTERN =
   /^sheet\.command\.(set-filter-criteria|set-filter-range|smart-toggle-filter|clear-filter-criteria|remove-sheet-filter|re-calc-filter)$/
+// The commands that change a sheet's filter, its area or the rows it hides. By their whole names:
+// those that ask a question first (remove-row-confirm) wait for the answer, then run one of these.
+export const REFILTER_COMMAND_PATTERN = new RegExp(
+  `${FILTER_COMMAND_PATTERN.source}|^sheet\\.command\\.((insert|remove)-(row|col)-by-range|move-range|move-rows|remove-sheet)$`,
+)
 // Sheet management is journaled and replayed at save time. Renames rewrite
 // qualified references file-side; adds create blank parts; removals fail
 // closed when referenced.
