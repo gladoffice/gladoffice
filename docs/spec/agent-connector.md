@@ -526,7 +526,17 @@ write-protected file is refused by name and stays as it was`, `packages/cli/test
     may be from before that edit. It is no refusal, as parallel appends and cell edits are
     harmless and the server cannot tell which numbers a call means. A call the client cancelled
     while it waited is not run, as the client may send it again.
-  - Tests in `packages/cli/tests/stale-writes.test.ts`: `an edit of a file another program saved
+  - **Between two commands** nothing is remembered, so `read` of `docs`, `sheet`, `slides`, `pdf`
+    and `design` answers `detail.fingerprint`, the first 16 hex digits of the SHA-256 of the file it
+    read, and `apply` takes it back (`--fingerprint`, MCP `fingerprint`): a file that has changed
+    since is refused with the same `stale` before any op runs. It is optional, and an edit makes
+    another version of the file too, so the next edit that uses it needs a new read. A package folder has none, as it is no
+    one file: its read gives no fingerprint and an `apply` with one is refused
+    (`invalid_argument`). One wrapper does it for every command that lists the option
+    (`fingerprint.ts`).
+  - Tests in `packages/cli/tests/stale-writes.test.ts`: `<kind> apply takes the file its read named
+and refuses another version of it`, `names a .gladdoc and a .gladsheet file, and a folder has none`,
+    `is an argument of the five MCP tools that edit such a file`, `an edit of a file another program saved
 meanwhile is refused as stale and writes nothing`, `a docx, a cleaned file and a file deleted
 meanwhile are refused too`, `a file saved again unchanged, another --out and a second write are
 no conflict`, `a package folder one of whose files changed since it was read is not written at
