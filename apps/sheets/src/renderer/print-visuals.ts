@@ -18,6 +18,8 @@ export interface PrintVisual {
   readonly offsetYPx: number
   readonly widthPx: number
   readonly heightPx: number
+  /// the size `html` is laid out at, when hidden rows or columns made the frame smaller
+  readonly drawn?: { readonly widthPx: number; readonly heightPx: number }
   readonly html: string
 }
 
@@ -33,21 +35,28 @@ function visualNode(doc: Document, id: string): HTMLElement | null {
   return node?.isConnected && node.firstElementChild ? node : null
 }
 
+const LOADING = '.xlsx-visual-loading'
+
 function laidOut(doc: Document, id: string): boolean {
-  const child = visualNode(doc, id)?.firstElementChild
+  const node = visualNode(doc, id)
+  // a picture mounted again reads its bytes again
+  if (node?.querySelector(LOADING)) return false
+  const child = node?.firstElementChild
   return child !== undefined && child !== null && child.getBoundingClientRect().width > 0
 }
 
 /// Float DOM attaches a beat after install; wait for every frame's node to
 /// exist and lay out (charts that never paint, e.g. an empty figure, still
-/// have their frame). Gives up quietly: a missing node prints nothing.
+/// have their frame). Gives up quietly: a missing node prints nothing. A picture whose bytes
+/// are on their way gets `loadingMs`.
 export async function settleVisualNodes(
   doc: Document,
   frames: readonly InstalledVisualFrame[],
   timeoutMs = 2000,
+  loadingMs = 15_000,
 ): Promise<void> {
-  const deadline = Date.now() + timeoutMs
-  while (Date.now() < deadline) {
+  const start = Date.now()
+  while (Date.now() - start < (doc.querySelector(LOADING) ? loadingMs : timeoutMs)) {
     if (frames.every((frame) => laidOut(doc, frame.visual.id))) return
     await new Promise((resolve) => setTimeout(resolve, SETTLE_POLL_MS))
   }

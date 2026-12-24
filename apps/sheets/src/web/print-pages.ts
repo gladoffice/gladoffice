@@ -41,6 +41,8 @@ export interface AreaMetrics {
 const FRAME_CLASS = 'sheets-print'
 /** The AI render's own frames, never the print's (docs/spec/sheets-agent.md, Render). */
 const PICTURE_FRAME_CLASS = 'sheets-print-picture'
+/** Marks the row or column a manual page break starts a page with (print-html.ts). */
+const PAGE_BREAK = 'data-page-break'
 const PX_PER_INCH = 96
 const POINTS_PER_INCH = 72
 
@@ -129,9 +131,8 @@ function columnBands(
   const headPx = cols
     .filter((col) => col.classList.contains('hd'))
     .reduce((sum, col) => sum + stylePx(col, 'width'), 0)
-  const widths = cols
-    .filter((col) => !col.classList.contains('hd'))
-    .map((col) => stylePx(col, 'width'))
+  const columns = cols.filter((col) => !col.classList.contains('hd'))
+  const widths = columns.map((col) => stylePx(col, 'width'))
   const edges: number[] = []
   let edge = headPx
   for (const w of widths) {
@@ -143,8 +144,9 @@ function columnBands(
   let first = 0
   let width = 0
   widths.forEach((w, index) => {
-    if (width > 0 && width + w > available + 0.5) {
-      const at = keepVisualsWhole(edges, index, first, spans, available)
+    const manual = columns[index]!.hasAttribute(PAGE_BREAK)
+    if (manual || (width > 0 && width + w > available + 0.5)) {
+      const at = manual ? index : keepVisualsWhole(edges, index, first, spans, available)
       bands.push({ left: edges[first]!, width: edges[at]! - edges[first]! })
       first = at
       width = edges[index]! - edges[at]!
@@ -190,7 +192,11 @@ function areaPages(
   const rowEdges = metrics.rows.map((row) => row.top)
   const downSpans = metrics.visuals.map((box) => ({ start: box.top, end: box.top + box.height }))
   const starts = pageStarts(
-    { repeatedHeightPt: head, rowHeightsPt: metrics.rows.map((row) => row.height) },
+    {
+      repeatedHeightPt: head,
+      rowHeightsPt: metrics.rows.map((row) => row.height),
+      breaks: new Set(rows.flatMap((row, index) => (row.hasAttribute(PAGE_BREAK) ? [index] : []))),
+    },
     capacityPx,
     (index, pageStart) =>
       keepVisualsWhole(rowEdges, index, pageStart, downSpans, capacityPx - head),

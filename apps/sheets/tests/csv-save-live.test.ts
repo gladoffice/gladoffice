@@ -2,20 +2,29 @@
 // @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, CSV and TSV Save: what Save writes for a file the engine
 // opened and the app's own load (patchWorksheetRange) put in a live sheet.
-import type { ICellData } from '@univerjs/core'
+import { CustomCommandExecutionError, ICommandService, type ICellData } from '@univerjs/core'
+import { SetFormulaCalculationResultMutation } from '@univerjs/engine-formula'
 import { FontCache } from '@univerjs/engine-render'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jsonSavesWhole, jsonTableCsv } from '@gladoffice/sheets-core/json-table'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { awaitsResults, setManualCalculation, START_MUTATION } from '../src/renderer/calc-options'
+import { calculateNowApplied, settleEdits } from '../src/renderer/calc-settle'
 import { csvFromDisplayRows } from '../src/renderer/csv-export'
+import { t } from '../src/renderer/i18n/locale'
+import { handlePrint, type PageLayoutContext } from '../src/renderer/page-layout-actions'
+import { workbookHtmlRequest } from '../src/renderer/table-export'
+import { nextTask } from '@gladoffice/platform/yield-to-main'
 import { disposeGrids, openedCsv as opened } from './helpers/live-grid'
 
 afterEach(() => {
   disposeGrids()
   useRegionFormats(undefined)
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 /** Text as the cell editor stores it once it holds a line break or partly formatted text. */
@@ -99,12 +108,14 @@ describe('every cell of a file, untouched or edited', () => {
         delimiter,
         width,
       })
-      expect(save()).toBe(file(cases.map(([field]) => field)))
+      expect(await save()).toBe(file(cases.map(([field]) => field)))
       cases.forEach(([, edit], row) => {
         if (edit === SHORT_DATE) sheet.getRange(row, 0).setNumberFormat(regionFormats().shortDate)
         else if (edit !== undefined) sheet.getRange(row, 0).setValue(edit)
       })
-      expect(save().replace(/\u00a0/g, ' ')).toBe(file(cases.map(([field, , out]) => out ?? field)))
+      expect((await save()).replace(/\u00a0/g, ' ')).toBe(
+        file(cases.map(([field, , out]) => out ?? field)),
+      )
     })
 })
 
@@ -112,7 +123,7 @@ it('a file keeps its own delimiter rules: TSV, and a new row and column', async 
   const tsv = await opened('a\tb\r\n1.50\t"l1\nl2"\r\nx,y\t2\r\n', { delimiter: '\t' })
   tsv.sheet.getRange('C1').setValue(richText('new column'))
   tsv.sheet.getRange('A4').setValue(richText('new\nrow'))
-  expect(tsv.save('tsv')).toBe(
+  expect(await tsv.save('tsv')).toBe(
     'a\tb\tnew column\r\n1.50\t"l1\nl2"\t\r\nx,y\t2\t\r\n"new\nrow"\t\t\r\n',
   )
 })
@@ -122,11 +133,11 @@ it('a cell that moved keeps its text, its line breaks and its whole number', asy
     'id,note\r\n1,x\r\n7028015141,"l1\nl2"\r\n1.50,"a\r\nb"\r\n',
   )
   sheet.deleteRow(1)
-  expect(save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n1.50,"a\r\nb"\r\n')
-  expect(exported()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n1.5,"a\nb"\r\n')
+  expect(await save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n1.50,"a\r\nb"\r\n')
+  expect(await exported()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n1.5,"a\nb"\r\n')
   // edited where it moved to
   sheet.getRange('A3').setValue(2.5)
-  expect(save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n2.5,"a\r\nb"\r\n')
+  expect(await save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n2.5,"a\r\nb"\r\n')
 })
 
 it('any mix of inserts, deletes, moves, sorts and edits writes each cell as its own field', async () => {
@@ -194,13 +205,13 @@ it('any mix of inserts, deletes, moves, sorts and edits writes each cell as its 
         sheet.getRange(row, column).setValue(value)
         rows[row]![column] = value
       }
-      expect(filled(parseCsv(save(), ',', true)), JSON.stringify([file, steps])).toEqual(
+      expect(filled(parseCsv(await save(), ',', true)), JSON.stringify([file, steps])).toEqual(
         filled(rows),
       )
     }
     // the load itself is an undo step too
     for (const _ of steps) await runtime.univerAPI.undo()
-    expect(save(), JSON.stringify([file, steps, 'undone'])).toBe(file)
+    expect(await save(), JSON.stringify([file, steps, 'undone'])).toBe(file)
     disposeGrids()
   }
 })
@@ -213,18 +224,18 @@ it('a wrapped cell with line breaks saves its text: moved, edited, or a formula 
   const { sheet, save, exported, json } = await opened(jsonTableCsv(source)!, { delimiter: ',' })
   sheet.getRange('B1:B3').setWrap(true)
   sheet.deleteRow(1)
-  const saved = () => [save(), save('tsv'), exported(), json(source)]
+  const saved = async () => [await save(), await save('tsv'), await exported(), await json(source)]
   const all = (note: string) => [
     `n,note\r\n2,"${note}"\r\n`,
     `n\tnote\r\n2\t"${note}"\r\n`,
     `n,note\r\n2,"${note}"\r\n`,
     [{ n: 2, note }],
   ]
-  expect(saved()).toEqual(all('l1\nl2'))
+  expect(await saved()).toEqual(all('l1\nl2'))
   sheet.getRange('B2').setValue({ v: 'm1\n\nm2', t: 1 })
-  expect(saved()).toEqual(all('m1\n\nm2'))
+  expect(await saved()).toEqual(all('m1\n\nm2'))
   sheet.getRange('B2').setValue({ f: '="r1"&CHAR(10)&"r2"', v: 'r1\nr2', t: 1 })
-  expect(saved()).toEqual(all('r1\nr2'))
+  expect(await saved()).toEqual(all('r1\nr2'))
 })
 
 it('a JSON list saves back whole, line breaks included, wherever its rows go', async () => {
@@ -236,12 +247,230 @@ it('a JSON list saves back whole, line breaks included, wherever its rows go', a
   const source = JSON.stringify(records)
   expect(jsonSavesWhole(source)).toBe(true)
   const { sheet, json } = await opened(jsonTableCsv(source)!, { delimiter: ',' })
-  expect(json(source)).toEqual(records)
+  expect(await json(source)).toEqual(records)
   sheet.getRange('B3').setValue(richText('5\napples'))
-  expect(json(source)[1]).toEqual({ ...records[1], n: '5\napples' })
+  expect((await json(source))[1]).toEqual({ ...records[1], n: '5\napples' })
   sheet.deleteRow(1)
-  expect(json(source)[0]).toEqual({ ...records[1], n: '5\napples' })
-  expect(json(source)[1]).toMatchObject({ 'a\nb': 'end\r\n', t: 'z\n' })
+  expect((await json(source))[0]).toEqual({ ...records[1], n: '5\napples' })
+  expect((await json(source))[1]).toMatchObject({ 'a\nb': 'end\r\n', t: 'z\n' })
+})
+
+it('a long sheet is read in slices, and an edit made meanwhile is in the text whole', async () => {
+  const rows = Array.from({ length: 600 }, (_, row) => [`r${row}`, `${row}.5`, 'x'])
+  const source = csvFromDisplayRows([['name', 'n', 'z'], ...rows])
+  const { runtime, sheet, exported, json } = await opened(source)
+  const records = rows.map(([name, n, z]) => ({ name, n: Number(n), z }))
+  // each clock reading ends a slice
+  let now = 0
+  vi.spyOn(performance, 'now').mockImplementation(() => (now += 100))
+  for (const [read, before, after] of [
+    [exported, source, source.replaceAll('x', 'y')],
+    [() => json('[]'), records, records.map((record) => ({ ...record, z: 'y' }))],
+  ] as const) {
+    let turns = 0
+    let reading = true
+    const others = (async () => {
+      for (; reading; turns++) await nextTask()
+    })()
+    expect(await read()).toEqual(before)
+    expect(turns).toBeGreaterThan(20)
+    // the whole last column, once the first rows are read
+    const text = read()
+    for (let turn = 0; turn < 10; turn++) await nextTask()
+    sheet.getRange(1, 2, rows.length, 1).setValues(rows.map(() => ['y']))
+    expect(await text).toEqual(after)
+    reading = false
+    await others
+    await runtime.univerAPI.undo()
+  }
+})
+
+it('a row inserted while a save reads leaves every other field as the file has it', async () => {
+  const lines = Array.from({ length: 600 }, (_, row) => `${row}.50,end\r\n`)
+  const { sheet, save } = await opened(lines.join(''))
+  let now = 0
+  vi.spyOn(performance, 'now').mockImplementation(() => (now += 100))
+  const text = save()
+  for (let turn = 0; turn < 10; turn++) await nextTask()
+  sheet.insertRowBefore(2)
+  expect(await text).toBe([...lines.slice(0, 2), ',\r\n', ...lines.slice(2)].join(''))
+})
+
+describe('an edit while a sheet with formulas is read', () => {
+  /** 300 rows under a heading: a number, its double, and ten times the number in A3 */
+  async function calculated() {
+    const values: (number | null)[] = Array.from({ length: 300 }, (_, row) => row)
+    const grid = await opened(`n,double,tens\r\n${values.map((n) => `${n},,\r\n`).join('')}`, {
+      calculates: true,
+    })
+    grid.sheet
+      .getRange(1, 1, values.length, 2)
+      .setValues(values.map((_, row) => [{ f: `=A${row + 2}*2` }, { f: '=$A$3*10' }]))
+    await calculateNowApplied(grid.runtime)
+    const commands = grid.runtime.univer.__getInjector().get(ICommandService)
+    // each clock reading ends a slice
+    let now = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => (now += 100))
+    /** what `read` gives when `edit` comes once the first rows are read */
+    const during = async <T>(read: () => Promise<T>, edit: () => void) => {
+      const text = read()
+      for (let turn = 0; turn < 8; turn++) await nextTask()
+      edit()
+      return text
+    }
+    return { ...grid, values, commands, during }
+  }
+  /** the CSV of these numbers, an inserted row empty */
+  const csv = (values: (number | null)[], third: number) =>
+    `n,double,tens\r\n${values
+      .map((n) => (n === null ? ',,\r\n' : `${n},${n * 2},${third * 10}\r\n`))
+      .join('')}`
+
+  it('a value set meanwhile is in the CSV and the JSON with the results it gives', async () => {
+    const { sheet, values, exported, json, during } = await calculated()
+    values[1] = 7
+    expect(await during(exported, () => sheet.getRange('A3').setValue(7))).toBe(csv(values, 7))
+    values[1] = 8
+    expect(
+      await during(
+        () => json('[]'),
+        () => sheet.getRange('A3').setValue(8),
+      ),
+    ).toEqual(values.map((n) => ({ n, double: n! * 2, tens: 80 })))
+  })
+
+  it('a row inserted meanwhile leaves no formula without its result', async () => {
+    const { sheet, values, exported, during } = await calculated()
+    values.splice(1, 0, null)
+    expect(await during(exported, () => sheet.insertRowBefore(2))).toBe(csv(values, 1))
+  })
+
+  it('an edit while the first one calculates is waited for too', async () => {
+    const { sheet, values, commands, exported, during } = await calculated()
+    const second = commands.onCommandExecuted(({ id }) => {
+      // the calculation has read the cells: this edit comes too late for it
+      if (id !== SetFormulaCalculationResultMutation.id) return
+      second.dispose()
+      sheet.getRange('A3').setValue(8)
+    })
+    values[1] = 8
+    expect(await during(exported, () => sheet.getRange('A3').setValue(7))).toBe(csv(values, 8))
+  })
+
+  it('Manual calculation writes the results the sheet shows', async () => {
+    const { runtime, sheet, values, exported, during } = await calculated()
+    setManualCalculation(runtime, true)
+    const before = csv(values, 1)
+    expect(await during(exported, () => sheet.getRange('A3').setValue(7))).toBe(
+      before.replace('\r\n1,2,', '\r\n7,2,'),
+    )
+  })
+
+  /** Print's context, what it says, and the pages it hands to the print dialog */
+  function printing(ctx: Awaited<ReturnType<typeof calculated>>['ctx']) {
+    vi.spyOn(FontCache, 'getMeasureText').mockReturnValue({ width: 7 } as never)
+    const said: string[] = []
+    const pages: string[] = []
+    vi.stubGlobal('desktopApi', {
+      printWorkbook: async ({ html }: { html: string }) => ({ ok: pages.push(html) > 0 }),
+    })
+    const layout = { ...ctx, setMessage: (message: string) => said.push(message) }
+    return { said, pages, print: () => handlePrint(layout as unknown as PageLayoutContext) }
+  }
+  const neverCalculates = (commands: ICommandService) =>
+    commands.beforeCommandExecuted(({ id }) => {
+      if (id === START_MUTATION) throw new CustomCommandExecutionError('never calculates')
+    })
+
+  it('a value entered just before a save, an export or Print is there with its results', async () => {
+    const { ctx, sheet, values, save, json } = await calculated()
+    const { print, pages } = printing(ctx)
+    const enter = (value: number) => sheet.getRange('A3').setValue((values[1] = value))
+    enter(7)
+    expect(await save()).toBe(csv(values, 7))
+    enter(8)
+    expect((await json('[]'))[1]).toEqual({ n: 8, double: 16, tens: 80 })
+    enter(9)
+    expect(await workbookHtmlRequest(ctx)).toMatchObject({
+      content: expect.stringMatching(/>9<\/td><td[^>]*>18<\/td><td[^>]*>90<\/td>/),
+    })
+    enter(6)
+    // pressed again before the results are there: one dialog
+    expect(await Promise.all([print(), print()])).toEqual([true, false])
+    expect(pages).toEqual([expect.stringMatching(/>6<\/td><td[^>]*>12<\/td><td[^>]*>60<\/td>/)])
+  })
+
+  it('an edit waits for its own calculation, and a full one runs only when none begins', async () => {
+    const { sheet, values, commands, save } = await calculated()
+    let full = 0
+    let held = false
+    commands.beforeCommandExecuted(({ id, params }) => {
+      if (id !== START_MUTATION) return
+      if ((params as { forceCalculation?: boolean }).forceCalculation) full += 1
+      else if (held) throw new CustomCommandExecutionError('held')
+    })
+    sheet.getRange('A3').setValue((values[1] = 7))
+    expect(await save()).toBe(csv(values, 7))
+    expect(full).toBe(0)
+    held = true
+    sheet.getRange('A3').setValue((values[1] = 8))
+    expect(await save()).toBe(csv(values, 8))
+    expect(full).toBe(1)
+  })
+
+  it("a large workbook's edit waits for the engine that calculates it", async () => {
+    const { runtime } = await calculated()
+    const recalc = { timer: 1 as unknown, running: false }
+    const state = { recalc, editJournal: { cells: new Map() } }
+    const settled = () => settleEdits(runtime, state as never)
+    // nothing edited: the file's results are right
+    expect(await settled()).toBe(true)
+    state.editJournal.cells.set('s', new Map())
+    let done = false
+    const waiting = settled().then(() => (done = true))
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    Object.assign(recalc, { timer: null, running: true })
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    expect(done).toBe(false)
+    recalc.running = false
+    expect(await waiting).toBe(true)
+  })
+
+  it('a change of format has no results to wait for', async () => {
+    const { runtime, sheet } = await calculated()
+    sheet.getRange('A3').setFontWeight('bold')
+    expect(awaitsResults(runtime, null)).toBe(false)
+    sheet.getRange('A3').setValue(7)
+    expect(awaitsResults(runtime, null)).toBe(true)
+    await calculateNowApplied(runtime)
+    expect(awaitsResults(runtime, null)).toBe(false)
+  })
+
+  it('Print and Export HTML stop when the results do not come in 30 seconds', async () => {
+    const { ctx, sheet, commands } = await calculated()
+    const { print, pages, said } = printing(ctx)
+    neverCalculates(commands)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    sheet.getRange('A3').setValue(7)
+    const printed = print()
+    const html = workbookHtmlRequest(ctx)
+    await vi.advanceTimersByTimeAsync(31_000)
+    expect(await printed).toBe(false)
+    expect(said).toEqual([t('appPrintPreparing'), t('appPrintFailed')])
+    expect(pages).toEqual([])
+    expect(await html).toBe(t('appHtmlExportFailed'))
+  })
+
+  it('results that do not come in 30 seconds refuse the file', async () => {
+    const { sheet, commands, exported, during } = await calculated()
+    neverCalculates(commands)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    const text = during(exported, () => sheet.getRange('A3').setValue(7))
+    const refused = expect(text).rejects.toThrow('Unable to export the CSV.')
+    for (let turn = 0; turn < 40; turn++) await nextTask()
+    await vi.advanceTimersByTimeAsync(31_000)
+    await refused
+  })
 })
 
 it('random files come back byte for byte, and one edit changes one field', async () => {
@@ -278,12 +507,12 @@ it('random files come back byte for byte, and one edit changes one field', async
     // a field quoted without need loses only the quotes
     const file = text.replace(/end/g, () => pick(['end', '"end"']))
     const { sheet, save } = await opened(file, { delimiter })
-    expect(save(), JSON.stringify(file)).toBe(text)
+    expect(await save(), JSON.stringify(file)).toBe(text)
     const [row, column] = [random(rows.length - 1), random(columns)]
     const [edit, out] = pick(EDITS)
     sheet.getRange(row, column).setValue(edit)
     rows[row]![column] = out(regionFormats().decimal)
-    expect(save(), JSON.stringify([file, row, column, edit])).toBe(
+    expect(await save(), JSON.stringify([file, row, column, edit])).toBe(
       csvFromDisplayRows(rows, delimiter),
     )
     disposeGrids()
