@@ -62,6 +62,7 @@ describe("the editors' shared helpers", () => {
     const files = [
       'packages/platform/src/escape.ts',
       'packages/platform/src/base64.ts',
+      'packages/platform/src/cut-text.ts',
       'packages/platform/src/lazy-agent-surface.ts',
       'packages/ui/src/editable-target.ts',
       'packages/i18n/src/lazy-strings.ts',
