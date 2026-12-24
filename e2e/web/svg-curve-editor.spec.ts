@@ -112,9 +112,11 @@ test("the curve editor shapes a key's easing by dragging its handle, and undo ta
   const whole = (await key.boundingBox())!.x
   await graph.focus()
   await page.keyboard.press('f')
-  await expect.poll(async () => (await key.boundingBox())!.x).toBeGreaterThan(whole + 100)
+  await expect.poll(async () => (await key.boundingBox())?.x ?? NaN).toBeGreaterThan(whole + 100)
   await page.keyboard.press('f')
-  await expect.poll(async () => Math.round((await key.boundingBox())!.x)).toBe(Math.round(whole))
+  await expect
+    .poll(async () => Math.round((await key.boundingBox())?.x ?? NaN))
+    .toBe(Math.round(whole))
 
   // Curves off: the timeline's rows are back
   await svg.locator('[data-command="svg.timeline.curves"]').click()

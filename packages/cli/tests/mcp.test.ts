@@ -595,9 +595,9 @@ describe('mcp server', () => {
     expect(with3d).toBeLessThanOrEqual(96 * 1024)
     // UTF-8 bytes since 2026-12-06 (Codex review cli-parity-all r2)
     // HTTP was 98,971 on build 40; the remote path and out notes, repeated on about 110
-    // parameters, shortened (the instructions explain uploads once): 94,473 (2026-12-12). 98,066 with the
+    // parameters, shortened (the instructions explain uploads once): 94,473 (2026-12-12). 98,070 with the
     // subtitle tools, stems and music_check's sound, the two notes cut to a few words; no longer
-    // more than stdio's 98,260 (2026-12-24)
+    // more than stdio's 98,264 (2026-12-24)
     expect(http).toBeLessThanOrEqual(96 * 1024)
     expect(bytes).toBeLessThan(with3d)
     expect(bytes).toBeGreaterThan(30 * 1024)

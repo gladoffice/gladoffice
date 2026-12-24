@@ -128,14 +128,14 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Check a .gladmusic score: bars not full, notes out of range, unknown chords or keys, values out of range, open slurs and hairpins; each finding with section, bar, note and track. sound: the rendered mix in figures (detail.sound).',
+      'Check a .gladmusic score: bars not full, notes out of range, unknown chords or keys, values out of range, open slurs and hairpins; each finding with section, bar, note and track.',
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
         key: 'sound',
         kind: 'boolean',
         description:
-          'render and measure too (slow): loudness (LUFS), true peak (dBTP), tracks ([id, LU against the dry mix], loudest first; null: not heard, or under 0.5 s), and each section as played: bars, seconds, loudness, playing tracks, silences from 1 s (bar of the section)',
+          'render and measure too (slow; detail.sound): loudness (LUFS), true peak (dBTP), tracks ([id, LU against the dry mix], loudest first; null: not heard, or under 0.5 s), and each section as played: bars, seconds, loudness, playing tracks, silences from 1 s (bar of the section)',
       },
     ],
   },
@@ -232,7 +232,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         key: 'include_muted',
         option: 'include-muted',
         kind: 'boolean',
-        description: 'with stems: also the muted tracks',
+        description: 'with stems: muted tracks too',
       },
       {
         key: 'reference',
@@ -581,7 +581,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A subtitle file: its cues with id, start and end (seconds), text and characters a second; more.from when there are more.',
+      'The cues of a subtitle file: id, start and end (seconds), text, characters a second; more.from when there are more.',
     positionals: [{ key: 'file', description: 'path' }],
     options: [
       { key: 'from', kind: 'integer', description: 'the first cue id' },
@@ -593,7 +593,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'subtitles',
     verb: 'apply',
     description:
-      'Edit a subtitle file with a batch of ops (seconds), listed in guide("subtitles"): read guide("subtitles", <group>) for their fields first. ' +
+      'Edit a subtitle file with a batch of ops (seconds): read guide("subtitles", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       'A new file starts with addCue.',
     positionals: [{ key: 'file', description: 'path' }],

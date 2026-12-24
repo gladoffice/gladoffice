@@ -83,7 +83,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'height', kind: 'number', description: 'svg: px' },
       { key: 'background', description: 'svg: #rrggbb|none' },
       { key: 'max_bytes', option: 'max-bytes', kind: 'number', description: 'svg png/webp' },
-      { key: 'animated', kind: 'boolean', description: 'svg→webp: animated WebP' },
+      { key: 'animated', kind: 'boolean', description: 'svg→webp' },
       // glad→mp4 (docs/spec/video.md, 6)
       { key: 'fps', kind: 'number', description: 'video 30, gif/apng/webp 15; video→gif 1-24' },
       { key: 'start', kind: 'number', description: 'video→gif: s' },
