@@ -39,12 +39,15 @@ page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts
   the bars of a mode (Slide Master view, Find, the pen, Annotate) and the colour picker in
   its popover. While one loads nothing shows (a popover that opened empty is placed again
   once its content arrives); a failed load is reported as an error toast and can be tried
-  again. Once loaded, a part stays mounted,
-  so a dialog keeps its choices between openings as before. They are among the artboard
+  again; a dialog or show that cannot load is closed, so the shortcuts work on. Once loaded,
+  a part stays mounted, so a dialog keeps its choices between openings as before
+  (Background music, Document properties and Site settings start anew each time). They are among the artboard
   editor's on-use parts, which the idle preload fetches for an open tab (shell.md, Idle
   preload of the main editors). Acceptance: `a lazy part loads once when first shown and
 stays mounted`, `a failed load is reported and tried again`
-  (`packages/artboard/src/components/LazyPart.test.ts`), `no first-open artboard module
+  (`packages/artboard/src/components/LazyPart.test.ts`), `the resize dialog closes again
+when its code cannot load, and the shortcuts work`, `a show whose code cannot load ends, and
+the shortcuts work` (`dialog-load-failure.test.ts`), `no first-open artboard module
 imports a lazy part statically` (`packages/artboard/src/components/lazy-parts.test.ts`).
 - **Storage:** documents are files (`.glad`), with recovery like every other editor.
   The imported editor's own IndexedDB "My designs" store is removed.

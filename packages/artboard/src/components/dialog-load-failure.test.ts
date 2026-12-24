@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// A dialog or a show whose own code cannot load is closed again, so the shortcuts work and
+// its command asks again (docs/spec/editors/design.md, First open).
+import { flushSync } from 'svelte'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
+
+const offline = vi.hoisted(() => () => {
+  throw new TypeError('Failed to fetch dynamically imported module')
+})
+vi.mock('./dialogs/ExportDialog.svelte', offline)
+vi.mock('./dialogs/ResizeDialog.svelte', offline)
+vi.mock('./dialogs/BackgroundMusicDialog.svelte', offline)
+vi.mock('./dialogs/DocumentPropertiesDialog.svelte', offline)
+vi.mock('./dialogs/SiteSettingsDialog.svelte', offline)
+vi.mock('./dialogs/PresentMode.svelte', offline)
+
+import { editor } from '../store/editorStore.svelte'
+import { createText } from '../utils/factory'
+import { closeEditor, elements, openEditor, stubBrowser } from './test-editor'
+import { ui } from './uiState.svelte'
+import { clearToast, lastToast } from '../../dev/src/toasts'
+
+beforeAll(stubBrowser)
+afterEach(() => {
+  closeEditor()
+  clearToast()
+})
+
+const open = async () => {
+  await openEditor([createText({ id: 'x', text: 'Hi', x: 0, y: 0, width: 100, height: 40 })])
+  editor.select(['x'])
+  clearToast()
+}
+/** Delete takes the selected text off the page: the shortcuts are on */
+const deletes = () => {
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }))
+  return elements().length === 0
+}
+
+it.each(['resize', 'background-music', 'document-properties', 'site-settings'] as const)(
+  'the %s dialog closes again when its code cannot load, and the shortcuts work',
+  async (name) => {
+    await open()
+    ui.dialog = name
+    await vi.waitFor(() => expect(lastToast()?.kind).toBe('error'), 20_000)
+    flushSync()
+    expect(ui.dialog).toBe(null)
+    expect(deletes()).toBe(true)
+  },
+  30_000,
+)
+
+it('an Export dialog that cannot load leaves nothing for the next one', async () => {
+  await open()
+  ui.exportDoc = editor.doc
+  ui.exportPreset = { format: 'gif' }
+  ui.dialog = 'export'
+  await vi.waitFor(() => expect(lastToast()?.kind).toBe('error'), 20_000)
+  flushSync()
+  expect([ui.dialog, ui.exportPreset, ui.exportDoc]).toEqual([null, null, null])
+}, 30_000)
+
+it('a show whose code cannot load ends, and the shortcuts work', async () => {
+  await open()
+  ui.presenting = true
+  await vi.waitFor(() => expect(lastToast()?.kind).toBe('error'), 20_000)
+  flushSync()
+  expect(ui.presenting).toBe(false)
+  expect(deletes()).toBe(true)
+}, 30_000)
+
+it('a dialog that cannot load leaves the one opened since alone', async () => {
+  await open()
+  ui.dialog = 'resize'
+  flushSync()
+  ui.dialog = 'shortcuts'
+  await vi.waitFor(() => expect(lastToast()?.kind).toBe('error'), 20_000)
+  flushSync()
+  expect(ui.dialog).toBe('shortcuts')
+}, 30_000)
