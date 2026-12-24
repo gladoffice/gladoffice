@@ -10,16 +10,32 @@ import { FILE_OPS } from './pptx-file-ops'
 /** Fields a handler reads that its reference does not name (`tests/slides-op-fields.test.ts` keeps this complete). */
 const UNDOCUMENTED: Record<string, readonly string[]> = {
   addBlankSlide: ['layout', 'layoutPath'],
+  addChart: ['gridlines', 'gapWidthPct', 'overlapPct', 'catAxisTickOut'],
   addMedia: ['poster', 'name'],
   addModel3d: ['poster', 'name'],
   addPicture: ['name', 'descr'],
   // the copied slide (the app's clipboard; slides apply builds it from `from`)
   pasteSlide: ['bundle', 'png'],
-  replacePicture: ['keepSrcRect'],
+  deleteElement: ['els'],
+  reorderElement: ['to'],
+  replacePicture: [
+    'keepSrcRect',
+    'background',
+    'group',
+    'tileScale',
+    'fill',
+    'layerBytes',
+    'layerExt',
+    'keepEffects',
+  ],
   setBackground: ['source', 'tile'],
   setSlideLayout: ['layoutPath'],
   setTableStyle: ['rtl'],
+  setEffects: ['group'],
+  setFont: ['cells'],
   setImageFill: ['group'],
+  setParagraphFormat: ['cells'],
+  setPictureSrcRect: ['group'],
   setShapeGeometry: ['group'],
   addAnimation: ['durationMs', 'delayMs'],
 }
@@ -50,7 +66,7 @@ function signatureFields(sig: string): string[] {
       else flush()
     } else if (depth >= 1) token += ch
   }
-  if (/group children/.test(sig)) out.push('group')
+  if (/group (?:children|members)/.test(sig)) out.push('group')
   if (/\babsBox\b/.test(sig)) out.push('absBox')
   return out
 }

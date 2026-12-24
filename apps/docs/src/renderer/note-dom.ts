@@ -34,10 +34,13 @@ export function appendNoteRuns(
       row.append(paragraph)
       for (const run of para) {
         const span = document.createElement('span')
-        span.textContent = run.text
+        span.textContent = run.label ?? run.text
         if (run.bold) span.style.fontWeight = '600'
         if (run.italic) span.style.fontStyle = 'italic'
-        const deco = [run.underline && 'underline', run.strike && 'line-through'].filter(Boolean)
+        const deco = [
+          run.underline && 'underline',
+          (run.strike || run.del) && 'line-through',
+        ].filter(Boolean)
         if (deco.length > 0) span.style.textDecoration = deco.join(' ')
         if (run.color) {
           span.style.color = textColorValue(run.color)

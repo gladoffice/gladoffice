@@ -13,6 +13,7 @@
     "./format-categories": "./src/format-categories.ts",
     "./video-categories": "./src/video-categories.ts",
     "./export-settings": "./src/export-settings.ts",
+    "./text-order": "./src/text-order.ts",
     "./newer-format": "./src/newer-format.ts",
     "./font-embed": "./src/font-embed.ts",
     "./native-compute": "./src/native-compute.ts",

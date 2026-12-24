@@ -293,8 +293,8 @@ export default {
   'Editable slides (.pptx)': '편집 가능한 슬라이드 (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint에서는 애니메이션 효과 {count}개가 다른 효과로 대체되거나 생략됩니다',
-  'Changed charts saved without their Excel data: {count}':
-    '변경한 차트 중 Excel 데이터 없이 저장된 차트: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    '변경된 차트는 Excel에서 수식이나 다른 시트 없이 값만 유지합니다: {count}',
   'Pictures without alt text: {list}': '대체 텍스트가 없는 이미지: {list}',
   'Picture|missing alt text': '이미지',
   '{count} more|missing alt text': '외 {count}개',

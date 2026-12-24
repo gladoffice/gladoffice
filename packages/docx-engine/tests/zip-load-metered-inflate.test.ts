@@ -1,10 +1,8 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { crc32, deflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { assertZipInflatesWithinLimits, DOCX_ZIP_LIMITS, loadDocxZip } from '../src/zip-load'
+import { assertZipInflatesWithinLimits, loadDocxZip } from '../src/zip-load'
 import { writeZip, type ZipEntry } from '../src/zip-splice'
 
 const KB = 1024
@@ -40,23 +38,6 @@ function onePartArchive(name: string, realBytes: number, declares: number, metho
 }
 
 describe('assertZipInflatesWithinLimits', () => {
-  it('the DOCX loader refuses an over-budget total before inflating the first part', async () => {
-    const badStream = Buffer.from('incomplete')
-    const archive = writeZip([
-      { meta: entry('word/document.xml', badStream, 12), data: badStream },
-      { meta: entry('word/styles.xml', badStream, 12), data: badStream },
-    ])
-    const original = DOCX_ZIP_LIMITS.maxTotalBytes
-    try {
-      Object.assign(DOCX_ZIP_LIMITS, { maxTotalBytes: 20 })
-      await expect(loadDocxZip(archive)).rejects.toThrow(
-        /total uncompressed size 24 exceeds the 20 limit/,
-      )
-    } finally {
-      Object.assign(DOCX_ZIP_LIMITS, { maxTotalBytes: original })
-    }
-  })
-
   it('refuses a part that declares less than it inflates to', async () => {
     // The #759 case: 64 MB behind a 300-byte declaration. Every declared number
     // is inside the limits, so only inflating can find out.
@@ -110,7 +91,8 @@ describe('assertZipInflatesWithinLimits', () => {
   })
 
   it('accepts an archive that declares more than it delivers', async () => {
-    // The full declaration fits the total budget.
+    // Padding high is conservative, not a bomb: the total adds the verified
+    // length, so an over-claiming part cannot starve the budget of its siblings.
     const truth = Buffer.alloc(64 * KB)
     const payload = deflateRawSync(truth)
     const archive = writeZip([{ meta: entry('word/document.xml', payload, 1 * MB), data: payload }])

@@ -4,6 +4,7 @@ import {
   applyPageNumType,
   applySectionSettings,
   applyTitlePg,
+  gutterSide,
   type SectionInfo,
   type SectionSettings,
 } from '@gladoffice/docx-engine'
@@ -116,6 +117,13 @@ export function paperName(width: number, height: number): string {
   return hit ? hit.name : `${twipsToCm(width)} x ${twipsToCm(height)}`
 }
 
+/** what a gutter adds to each margin the section reads with */
+const gutterMargins = (s: SectionSettings, gutter: number) => {
+  const side = gutterSide(s)
+  const on = (at: typeof side) => (side === at ? gutter : 0)
+  return { top: on('top'), left: on('left'), right: on('right') }
+}
+
 export function describeSection(
   info: SectionInfo,
   index: number,
@@ -124,6 +132,7 @@ export function describeSection(
 ): AiSectionState {
   const s = info.settings
   const gutter = s.gutter ?? 0
+  const folded = gutterMargins(s, gutter)
   return {
     index,
     firstBlock,
@@ -133,10 +142,10 @@ export function describeSection(
     height: s.pageHeight,
     orientation: s.orientation,
     margins: {
-      top: s.marginTop - (s.gutterAtTop ? gutter : 0),
-      right: s.marginRight,
+      top: s.marginTop - folded.top,
+      right: s.marginRight - folded.right,
       bottom: s.marginBottom,
-      left: s.marginLeft - (s.gutterAtTop ? 0 : gutter),
+      left: s.marginLeft - folded.left,
       header: s.headerDist ?? 720,
       footer: s.footerDist ?? 720,
       gutter,
@@ -259,7 +268,12 @@ export const PAGE_SETUP_TOOL: AgentToolDef = {
         type: 'object',
         description: 'text columns of the section',
         properties: {
-          count: { type: 'integer', minimum: 1, maximum: 12, description: 'number of columns, 1-12' },
+          count: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 12,
+            description: 'number of columns, 1-12',
+          },
           spacing: {
             type: ['string', 'number'],
             description: `gap between columns, ${LENGTH_HINT}`,
@@ -377,11 +391,12 @@ export function resolvePageSetup(
   }
 
   const gutter0 = cur.gutter ?? 0
+  const folded = gutterMargins(cur, gutter0)
   const margins = {
-    top: cur.marginTop - (cur.gutterAtTop ? gutter0 : 0),
-    right: cur.marginRight,
+    top: cur.marginTop - folded.top,
+    right: cur.marginRight - folded.right,
     bottom: cur.marginBottom,
-    left: cur.marginLeft - (cur.gutterAtTop ? 0 : gutter0),
+    left: cur.marginLeft - folded.left,
     header: cur.headerDist ?? 720,
     footer: cur.footerDist ?? 720,
     gutter: gutter0,
@@ -439,16 +454,17 @@ export function resolvePageSetup(
     touched = true
   }
 
+  const gutter = gutterMargins(cur, margins.gutter)
   const out: ResolvedPageSetup = {
     settings: {
       ...cur,
       pageWidth: width,
       pageHeight: height,
       orientation,
-      marginTop: margins.top + (cur.gutterAtTop ? margins.gutter : 0),
-      marginRight: margins.right,
+      marginTop: margins.top + gutter.top,
+      marginRight: margins.right + gutter.right,
       marginBottom: margins.bottom,
-      marginLeft: margins.left + (cur.gutterAtTop ? 0 : margins.gutter),
+      marginLeft: margins.left + gutter.left,
       marginTopFixed,
       marginBottomFixed,
       gutter: margins.gutter,

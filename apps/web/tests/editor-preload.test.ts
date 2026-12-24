@@ -3,6 +3,7 @@
 // feature switch is off is in no list, even when the registry names on-use parts for it.
 import type { OutputBundle, OutputChunk } from 'rollup'
 import { afterEach, expect, it, vi } from 'vitest'
+import type { KindBuild } from '../src/shell-registry'
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -111,6 +112,53 @@ it('the build fails on a preload rule or alternative that matches no module', as
     'docs workerPartsOnUse rule "no such worker part": \\/packages\\/w\\/src\\/[|]\\.ts$ matches no module',
   ])
 })
+
+// docs/spec/shell.md, Idle preload of the main editors
+it("the build fails on a part of a kind's save that its offline copy leaves out", async () => {
+  vi.resetModules()
+  const { missingSaveParts } = await import('../config/editor-preload')
+  const builds = {
+    docs: { saveCode: [{ module: /\/save(?:-job)?\.ts$/, why: 'save', notSaves: /\/print\.ts$/ }] },
+    code: {},
+  }
+  const imports = {
+    'src/save.ts': ['src/info.ts', 'src/print.ts', 'src/inlined.ts'],
+    'src/save-job.ts': ['src/repair.ts'],
+    'src/ribbon.ts': ['src/dialog.ts'],
+  }
+  const modules = {
+    'save.js': ['src/save.ts', 'src/save-job.ts'],
+    'info.js': ['src/info.ts'],
+    'repair.js': ['src/repair.ts'],
+    'print.js': ['src/print.ts'],
+    'dialog.js': ['src/dialog.ts'],
+    'worker:job.js': ['src/save-job.ts'],
+    'worker:job-repair.js': ['src/repair.ts'],
+    'worker:other-info.js': ['src/info.ts'],
+  }
+  const workerImports = { 'worker:job.js': ['job-repair.js'] }
+  const missing = (docs: string[]) =>
+    missingSaveParts(imports, modules, workerImports, { docs, code: [] }, ['docs', 'code'], builds)
+  // neither a worker's copy for the page nor the page's for a worker
+  expect(missing(['save.js', 'job.js', 'other-info.js', 'repair.js'])).toEqual([
+    'docs: src/save.ts (save) loads src/info.ts (info.js)',
+    'docs: src/save-job.ts (save) loads src/repair.ts (worker:job-repair.js)',
+  ])
+  expect(missing(['save.js', 'job.js', 'info.js', 'job-repair.js'])).toEqual([])
+  expect(missing([])).toEqual(['docs: src/save.ts (save)', 'docs: src/save-job.ts (save)'])
+})
+
+it.each(['slides', 'design', 'sheets'])(
+  "a first offline save of %s finds the page's last steps, the document properties and the macros left out",
+  async (kind) => {
+    const { kindBuild } = await import('../src/shell-registry')
+    const rules = (kindBuild as Record<string, KindBuild>)[kind]!.onUseAfterOpen!
+    for (const name of ['doc-info-write', 'index']) {
+      const step = `/repo/packages/ooxml-repair/src/${name}.ts`
+      expect(rules.some(({ module }) => module.test(step))).toBe(true)
+    }
+  },
+)
 
 // docs/spec/shell.md, Idle preload of the main editors (a worker's own lazy parts)
 it("a Music import finds the import Worker and its ZIP checks offline, not the synthesizer's instruments", async () => {
@@ -223,6 +271,49 @@ it("a Music audio export finds the encode Worker's FLAC and MP3 encoders offline
     expect(lists.opening!.music, file).not.toContain(file)
   }
 })
+
+it.each(['slides', 'design'])(
+  "%s fetches the page's PowerPoint code while idle, so a first export offline has it, and not to open",
+  async (kind) => {
+    vi.resetModules()
+    const { editorSources } = await import('../config/build-env')
+    const { editorPreload } = await import('../config/editor-preload')
+    const { bundle, chunks } = bundleFor(editorSources)
+    const lazy = (fileName: string, source: string, imports: string[] = []) => {
+      const chunk = {
+        type: 'chunk',
+        fileName,
+        facadeModuleId: `/repo${source}`,
+        modules: { [`/repo${source}`]: {} },
+        imports,
+        dynamicImports: [],
+        isDynamicEntry: true,
+        code: '',
+      } as unknown as OutputChunk
+      bundle[fileName] = chunk
+      chunks.push(chunk)
+    }
+    lazy('assets/pptx-open.js', '/packages/pptx-artboard/src/open.ts')
+    lazy('assets/pptx-engine.js', '/packages/pptx-engine/src/glad/index.ts')
+    lazy('assets/pptx.js', '/packages/pptx-artboard/src/index.ts', ['assets/pptx-engine.js'])
+    // design and slides are one island
+    for (const one of ['slides', 'design'])
+      (bundle[`assets/${one}.js`] as OutputChunk).dynamicImports = [
+        'assets/pptx-open.js',
+        'assets/pptx.js',
+      ]
+    const preload = editorPreload(bundle, chunks, [], (message) => {
+      throw new Error(message)
+    })
+    const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+    expect(lists.opening![kind]).toContain('assets/pptx-open.js')
+    for (const file of ['assets/pptx.js', 'assets/pptx-engine.js']) {
+      expect(lists.opening![kind], file).not.toContain(file)
+      expect(lists.likely![kind], file).toContain(file)
+      expect(preload.editorAssets[kind], file).toContain(file)
+    }
+  },
+)
 
 // the .docx build Worker's lazy parts: every Save's, then those only some documents need
 const docxWorkerParts: [file: string, module: string][] = [

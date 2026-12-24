@@ -3,10 +3,11 @@
 import { Slice, type Fragment, type Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
+import { newFieldId } from './convert/to-pm-inline'
 import { mapNodes, namedCopy } from './math-clipboard'
 
 type WithBody = 'footnote' | 'endnote' | 'comment'
-type Named = WithBody | 'bookmark' | 'control'
+type Named = WithBody | 'bookmark' | 'control' | 'field'
 type Rename = (kind: Named, id: string) => string | null
 const NO_PLACE = { docxIndex: null, cellSource: null, cellBefore: false, cellSdt: null }
 
@@ -22,6 +23,10 @@ function renewed(node: PmNode, rename: Rename): PmNode {
   }
   const marks = node.marks.flatMap((mark) => {
     if (mark.attrs.id) return mark.type.create({ ...mark.attrs, id: null, move: null })
+    if (mark.attrs.fieldId) {
+      const fieldId = Number(rename('field', String(mark.attrs.fieldId)))
+      return mark.type.create({ ...mark.attrs, fieldId })
+    }
     if (mark.type.name !== 'comment') return mark
     // a mark holds its ids in text order: 10 before 9
     const ids = list(
@@ -94,8 +99,9 @@ export function moveBookmarks(tr: Transaction, content: Fragment, at: number): v
 /**
  * transformPasted: the editor's own latest copy when the pasted HTML names it and still has its
  * text, else null. Of what the document still holds, a note or comment gets the id `copyBody`
- * gives its copy, and a bookmark or content control stays with the original, unless the
- * bookmark's text was cut (moveBookmarks). A comment on several paragraphs needs both its ends.
+ * gives its copy, a field an id of its own, and a bookmark or content control stays with the
+ * original, unless the bookmark's text was cut (moveBookmarks). A comment on several paragraphs
+ * needs both its ends.
  */
 export function ownCopy(
   view: EditorView,
@@ -123,7 +129,8 @@ export function ownCopy(
     if (kind === 'comment' && loneEnds.has(name)) return null
     if (!held.has(kind + name)) return name
     if (kind === 'bookmark' || kind === 'control') return null
-    if (!names.has(kind + name)) names.set(kind + name, copyBody(kind, name, rename))
+    if (!names.has(kind + name))
+      names.set(kind + name, kind === 'field' ? String(newFieldId()) : copyBody(kind, name, rename))
     return names.get(kind + name)!
   }
   return new Slice(
