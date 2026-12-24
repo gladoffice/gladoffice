@@ -63,14 +63,11 @@ export const decorationActions = {
   },
   pageNumbers(spec: PageNumberSpec, guard: DecorationActionGuard = {}) {
     const assertCurrent = captureDecorationAction(guard);
-    return runDocumentOp(
-      `page numbers: ${onPages(spec.pages)}`,
-      (doc) => addPageNumbers(doc, spec),
-      {
-        ...guard,
-        assertCurrent,
-      },
-    );
+    const label = `page numbers: ${onPages(spec.pages)}`;
+    return runDocumentOp(label, (doc) => addPageNumbers(doc, spec), {
+      ...guard,
+      assertCurrent,
+    });
   },
   bates(spec: BatesOptions, guard: DecorationActionGuard = {}) {
     const assertCurrent = captureDecorationAction(guard);

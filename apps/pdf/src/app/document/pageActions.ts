@@ -195,11 +195,8 @@ export const pageActions = {
 
   /** Restore the full page (crop box = media box). */
   clearCrop(indices: number[], guard: SourcePageGuard = {}) {
-    return runDocumentOp(
-      `crop: ${onPages(indices)}`,
-      (doc) => clearCropBox(doc, indices),
-      sourceGuard(guard, 'modify'),
-    );
+    const label = `crop: ${onPages(indices)}`;
+    return runDocumentOp(label, (doc) => clearCropBox(doc, indices), sourceGuard(guard, 'modify'));
   },
 
   duplicate(indices: number[], guard: SourcePageGuard = {}) {

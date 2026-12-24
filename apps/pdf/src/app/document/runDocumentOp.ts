@@ -119,9 +119,7 @@ function acknowledgeCommit(
     // Text and image edits made in edit mode before this operation: their own step,
     // since re-attaching the editor to the result drops its command stack.
     if (editBase)
-      historyStore
-        .getState()
-        .push('edit: the text typed before', editBase, undefined, beforePassword);
+      historyStore.getState().push('edit: typed text', editBase, undefined, beforePassword);
     historyStore.getState().push(label, before, options.run, beforePassword);
     assertAdopted();
     documentStore.getState().setDirty(true);
