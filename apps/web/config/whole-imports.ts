@@ -8,33 +8,27 @@ type Preload = (load: () => Promise<unknown>, deps?: string[], from?: string) =>
  * imported only once its files are there. A browser keeps an `import()` that failed as failed
  * until the page is loaded again, also under another address when a file it imports was the one
  * missing, so a Save that lost the connection could never work again (docs/spec/shell.md, No
- * editor before the first open). Written into the build as text: it uses nothing from outside.
+ * editor before the first open). Written into the build as text: it uses nothing from outside,
+ * and stays small, as every first open loads it.
  */
 export function importWhole(preload: Preload): Preload {
   const here = new Set<string>()
-  return async (load, deps = [], from) => {
+  const arrive = async (url: string) => {
+    const file =
+      !('gladofficeEditing' in globalThis) ||
+      here.has(url) ||
+      (await fetch(url)
+        .then((answer) => answer.ok && answer.blob())
+        .catch(() => false))
+    if (!file) throw new TypeError(`Failed to fetch dynamically imported module: ${url}`)
+    here.add(url)
+  }
+  return (load, deps = [], from) => {
     // Vite lists no file for a part that needs only itself: its name is in the `import()`
-    const own = /\bimport\(\s*["'`](\.[^"'`]+)/.exec(String(load))?.[1]
-    const files = new Set((own ? [own, ...deps] : deps).map((file) => new URL(file, from).href))
-    let lost: Error | undefined
-    if ('gladofficeEditing' in globalThis)
-      await Promise.all(
-        [...files].map(async (url) => {
-          if (here.has(url)) return
-          try {
-            const answer = await fetch(url)
-            if (!answer.ok) throw answer
-            await answer.arrayBuffer()
-          } catch {
-            lost = new TypeError(`Failed to fetch dynamically imported module: ${url}`)
-          }
-        }),
-      )
-    // through the helper too, which reports it (`vite:preloadError`)
-    if (lost) return preload(() => Promise.reject(lost), [], from)
-    const part = await preload(load, deps, from)
-    for (const url of files) here.add(url)
-    return part
+    const files = deps.length ? deps : (`${load}`.match(/\.\.?\/[^"'`]+/) ?? [])
+    const all = () => Promise.all(files.map((file) => arrive(new URL(file, from).href)))
+    // through the helper too, which reports a failure (`vite:preloadError`)
+    return preload(all, [], from).then(() => preload(load, deps, from))
   }
 }
 
