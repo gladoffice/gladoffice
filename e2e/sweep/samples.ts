@@ -43,6 +43,7 @@ const samples: Record<Kind, Sample> = {
   // an .svg file opens in Code & Text first; the SVG editor's own document is a new one
   svg: { link: 'svg' },
   audio: { file: matrix('viewers/tone.wav'), mime: 'audio/wav' },
+  subtitles: { file: matrix('matrix.srt'), mime: 'application/x-subrip' },
   ebook: { file: matrix('matrix.epub'), mime: 'application/epub+zip' },
   archive: { file: matrix('matrix.tar'), mime: 'application/x-tar' },
   font: { file: matrix('viewers/matrix.otf'), mime: 'font/otf' },

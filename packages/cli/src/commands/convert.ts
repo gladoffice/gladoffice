@@ -19,6 +19,8 @@ export const OCR_LANG_OPTION = {
 
 /** the font files the Font viewer opens, and what its Save As writes (viewers.md, Font) */
 export const FONT_FILES = ['ttf', 'otf', 'woff', 'woff2', 'ttc', 'otc']
+/** `SUBTITLE_FORMATS` of the subtitle package, which is not loaded at startup */
+export const SUBTITLES = ['srt', 'vtt', 'ass', 'ssa', 'sbv', 'ttml', 'lrc']
 const FONT_TARGETS = ['ttf', 'otf', 'woff2']
 
 /**
@@ -60,9 +62,10 @@ export const ROUTES: Record<string, readonly string[]> = {
   tgz: ['zip'],
   gz: ['zip'],
   dxf: ['svg'],
-  // subtitles, as Code & Text's Save As writes them (docs/spec/conversions.md, 5)
-  srt: ['vtt'],
-  vtt: ['srt'],
+  // subtitles (docs/spec/subtitles.md, 3)
+  ...Object.fromEntries(
+    [...SUBTITLES, 'dfxp'].map((from) => [from, SUBTITLES.filter((to) => to !== from)]),
+  ),
 }
 
 /** every route: the in-process conversions plus the headless exports (exports/routes.ts) */

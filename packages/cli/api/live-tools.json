@@ -144,7 +144,8 @@
               "svg",
               "video",
               "image",
-              "audio"
+              "audio",
+              "subtitles"
             ],
             "type": "string"
           },

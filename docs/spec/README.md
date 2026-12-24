@@ -28,7 +28,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [docs-site.md](docs-site.md)                   | Developer docs (`/docs`): file formats, versions, samples, changelog, CLI, MCP, AI operations, generated          |
 | [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                             |
 | [video.md](video.md)                           | The Video kind: scenes, element times, audio tracks, timeline, sound, HyperFrames                                 |
-| [subtitles.md](subtitles.md)                   | Subtitle files (Beta): SRT, WebVTT, ASS, SSA, SBV, TTML, LRC kept as they are, conversion, losses, encodings      |
+| [subtitles.md](subtitles.md)                   | Subtitle files and their editor (Beta): seven formats kept as they are, conversion, losses, encodings, timing     |
 | [fly-through.md](fly-through.md)               | Shared scenes and camera stops for decks, videos and websites, six kinds, editing and exports                     |
 | [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op    |
 | [stt.md](stt.md)                               | Speech to text on the device: Whisper with Silero VAD, Transcribe speech to captions, `transcribe` CLI and MCP    |

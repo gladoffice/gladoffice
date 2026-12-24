@@ -87,6 +87,8 @@ describe('the conversion table', () => {
     expect(categoryOf('photo.HEIC')).toBe('images')
     expect(categoryOf('logo.svg', { svg: true })).toBe('images')
     expect(categoryOf('song.mp3')).toBe('audio')
+    // the Subtitle editor's formats come first (docs/spec/subtitles.md, 9)
+    expect(categoryOf('film.srt')).toBe('subtitles')
     expect(categoryOf('data.bin')).toBeUndefined()
   })
 })

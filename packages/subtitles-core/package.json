@@ -8,14 +8,18 @@
   "exports": {
     ".": "./src/cues.ts",
     "./document": "./src/document.ts",
-    "./file": "./src/file.ts"
+    "./file": "./src/file.ts",
+    "./edit": "./src/edit.ts",
+    "./check": "./src/check.ts",
+    "./ops": "./src/ops.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
-    "@gladoffice/platform": "*"
+    "@gladoffice/platform": "*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

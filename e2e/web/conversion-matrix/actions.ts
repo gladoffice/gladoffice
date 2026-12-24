@@ -11,7 +11,7 @@ import { dropFile, pickMenu, repoRoot } from '../helpers'
 /** a converter's first run downloads its module (tens of MB) and compiles it */
 const SLOW = 240_000
 
-export type Kind = 'docs' | 'sheets' | 'slides' | 'design' | 'pdf' | 'code' | 'ebook'
+export type Kind = 'docs' | 'sheets' | 'slides' | 'design' | 'pdf' | 'code' | 'ebook' | 'subtitles'
 type Root = FrameLocator | Locator
 
 /** a repository file; the office section's own fixtures are under e2e/fixtures/conversion-matrix/office */
@@ -51,7 +51,7 @@ const panel = (page: Page) => page.locator('.editor-panel:not([hidden])')
 /** The active tab's editor once it has opened, however long a conversion takes. */
 export async function editorOf(page: Page, kind: Kind): Promise<Root> {
   const root: Root =
-    kind === 'code' || kind === 'ebook'
+    kind === 'code' || kind === 'ebook' || kind === 'subtitles'
       ? panel(page).locator(`.editor-page[data-editor-kind="${kind}"]`)
       : page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
   await expect(panel(page).locator('.editor-loading')).toHaveCount(0, { timeout: SLOW })
@@ -135,6 +135,8 @@ export async function downloads(
   const answers = [
     page.locator('#continue-save'),
     page.locator('[data-pe-quality-ok]'),
+    // what a subtitle format cannot hold (docs/spec/subtitles.md, 9)
+    page.locator('[data-su-dialog="losses"] [data-su-action]'),
     // the Video viewer's GIF width and frame rate (viewers.md, Video): the start values
     page.locator('[data-vv-gif-save]'),
     root.getByRole('dialog').getByRole('button', { name: /^Save as (CSV|TSV|JSON)$/ }),

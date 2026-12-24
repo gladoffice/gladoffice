@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { editor, repoRoot as repo } from '../web/helpers'
+import { closeUpdateQuestion } from './desktop-helpers'
 import { launchApp, type Launched } from './electron'
 
 const dist = process.env.GLADOFFICE_DIST ?? join(repo, 'dist')
@@ -33,12 +34,7 @@ test.beforeAll(async () => {
   })
   await launched.page.reload()
   await expect(launched.page.locator('.create-card.image')).toBeVisible()
-  // the first run's update question shows after Home; closing it leaves it unanswered
-  const question = launched.page.locator('#update-setting-prompt[open]')
-  await question
-    .waitFor({ timeout: 10_000 })
-    .then(() => question.locator('[data-close]').click())
-    .catch(() => undefined)
+  await closeUpdateQuestion(launched.page)
   results.userAgent = await launched.page.evaluate(() => navigator.userAgent)
 })
 

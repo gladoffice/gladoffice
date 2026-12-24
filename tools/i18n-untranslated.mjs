@@ -211,6 +211,15 @@ export const SETS = [
     dir: 'apps/audio/src/sound-library/locales',
   },
   {
+    en: 'apps/subtitles/src/locales/en.ts',
+    dir: 'apps/subtitles/src/locales',
+    // no language has a file yet: `--apply` starts each from English (see `NEW_FILE`)
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { Strings } from '../i18n'\n\nexport default ",
+      tail: ' satisfies Strings\n',
+    },
+  },
+  {
     en: 'apps/scene3d/src/locales/en.ts',
     dir: 'apps/scene3d/src/locales',
     // no language has a file yet: `--apply` starts each from English (see `NEW_FILE`)

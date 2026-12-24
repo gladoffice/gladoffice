@@ -9,7 +9,7 @@ import type { EditorKind } from '@gladoffice/platform'
  * choice). The conversion table reads them too (docs/spec/conversions.md, 10.1).
  */
 export interface OpenWithChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model' | 'text'
+  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model' | 'text' | 'subtitles'
   extensions: readonly string[]
   editors: readonly EditorKind[]
 }
@@ -23,6 +23,8 @@ export const openWithChoices: readonly OpenWithChoice[] = [
   // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)
   { id: 'video', extensions: ['mp4', 'webm', 'mov', 'm4v'], editors: ['video', 'audio'] },
   { id: 'json', extensions: ['json'], editors: ['code', 'sheets'] },
+  // cues in a table, or the file's own text (docs/spec/subtitles.md, 9)
+  { id: 'subtitles', extensions: ['srt', 'vtt'], editors: ['subtitles', 'code'] },
   // the viewer shows it; the 3D editor edits it (docs/spec/scene3d.md)
   { id: 'model', extensions: ['glb', 'gltf', 'obj', 'stl'], editors: ['model', 'scene3d'] },
 ]

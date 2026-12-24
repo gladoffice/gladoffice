@@ -98,6 +98,33 @@ through JSON or the main process:
   So are `native_caps`, whose first probe opens ONNX Runtime and NVIDIA's libraries, and
   `native_onnx_release`, whose dropped GPU session frees the provider's handles.
 
+## In the packaged app
+
+`e2e/desktop/native.spec.ts` checks what the package's own addon and libraries do in the app,
+in the Desktop suite on Linux, Windows and macOS. A packaged app quits on Playwright's switches,
+so the development build loads them from the package's resources folder
+(`GLADOFFICE_PACKAGED_RESOURCES`; without it the spec skips). The page asks for a GPU provider or
+nothing and GitHub's machines have no GPU, so the spec stands on the page's compute port: it
+gives the runtime's CPU provider under a GPU's name, has the runtime refuse a run, or asks for
+a provider that is not there. The models come with the build (Remove Background, Smart
+Upscale) and from the `denoise` pack through a local stand-in for our site; nothing is
+downloaded from anyone else.
+
+- `the probe lists what the package’s libraries give on this system`: `directml` on Windows
+  where `DirectML.dll` is there (`cpu` alone where it is not), `coreml` on macOS, `cpu` last,
+  and the bundled Tesseract
+- for Remove Background, Smart Upscale and Smart Denoise each: `runs in the native ONNX
+Runtime`, `finishes on WebAssembly when a native run fails`, `runs on WebAssembly when no
+provider opens the model`, and `gives its result with this system's own GPU provider` (skipped
+  where none is listed; the log names the provider, or its error and WebAssembly)
+- `Tesseract reads with a cache folder whose name is not ASCII, one language and two`
+- `an installed LibreOffice is started on Linux only` (a program that answers as LibreOffice
+  does, on `PATH`; Linux is the control). The conversion itself needs the converter package,
+  which the check builds do not carry
+
+A model on a real GPU through DirectML or Core ML is proven only where the log names that
+provider.
+
 ## Opt-out
 
 Every native path will be switchable off in Settings (Beta UI). Until then the

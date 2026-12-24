@@ -6,7 +6,12 @@
 // (docs/spec/conversions.md, Budgets).
 
 export type UnicodeEncodingName = 'utf-8' | 'utf-16le' | 'utf-16be'
-export type LegacyEncodingName = 'gb18030' | 'big5' | 'shift_jis' | 'euc-kr' | 'windows-1252'
+export type LegacyEncodingName =
+  | 'gb18030'
+  | 'big5'
+  | 'shift_jis'
+  | 'euc-kr'
+  | `windows-${874 | 1250 | 1251 | 1252 | 1253 | 1254 | 1255 | 1256}`
 export type TextEncodingName = UnicodeEncodingName | LegacyEncodingName
 export interface DecodedText {
   text: string
@@ -23,6 +28,14 @@ export const TEXT_ENCODINGS: readonly TextEncodingName[] = [
   'shift_jis',
   'euc-kr',
   'windows-1252',
+  // never detected, only chosen (./text-legacy, isDoubtful)
+  'windows-1250',
+  'windows-1251',
+  'windows-1253',
+  'windows-1254',
+  'windows-1255',
+  'windows-1256',
+  'windows-874',
 ]
 
 /** What the UI calls each encoding; these names are not translated. */
@@ -35,6 +48,13 @@ export const TEXT_ENCODING_LABELS: Readonly<Record<TextEncodingName, string>> = 
   shift_jis: 'Shift-JIS',
   'euc-kr': 'EUC-KR',
   'windows-1252': 'Western (Windows-1252)',
+  'windows-1250': 'Central European (Windows-1250)',
+  'windows-1251': 'Cyrillic (Windows-1251)',
+  'windows-1253': 'Greek (Windows-1253)',
+  'windows-1254': 'Turkish (Windows-1254)',
+  'windows-1255': 'Hebrew (Windows-1255)',
+  'windows-1256': 'Arabic (Windows-1256)',
+  'windows-874': 'Thai (Windows-874)',
 }
 
 /** The UI language breaks ties between equally plausible legacy decodings. */

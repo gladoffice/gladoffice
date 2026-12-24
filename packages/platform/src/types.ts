@@ -25,6 +25,7 @@ export type EditorKind =
   | 'image'
   | 'svg'
   | 'audio'
+  | 'subtitles'
   // viewers (docs/spec/viewers.md, Kinds)
   | 'ebook'
   | 'archive'

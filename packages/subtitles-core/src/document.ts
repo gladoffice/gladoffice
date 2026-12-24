@@ -9,10 +9,18 @@ import { documentLosses, ownLosses } from './losses'
 import { fromBasic, hideReferences, showReferences, toBasic } from './markup'
 import { timeLike, writeTime } from './time'
 import { newTtml, readTtml, writeTtml } from './ttml'
-import { untouched, type Cue, type Loss, type SubtitleDoc, type SubtitleFormat } from './model'
+import {
+  LOSSES,
+  untouched,
+  type Cue,
+  type Loss,
+  type SubtitleDoc,
+  type SubtitleFormat,
+} from './model'
 
 export * from './model'
 export { plainText } from './markup'
+export { readTime, writeTime } from './time'
 
 /** the format a file's text is in, else the one its name says, else undefined */
 export function subtitleFormat(text: string, name = ''): SubtitleFormat | undefined {
@@ -76,6 +84,8 @@ const EMPTY = { cues: [], eol: '\n', head: '', tail: '', leads: [], grid: 1, bad
 
 /** a file's text (without its byte-order mark) as a document; `SubtitleReadError` when it cannot be */
 export function readDocument(text: string, format: SubtitleFormat): SubtitleDoc {
+  // a file of no bytes needs its format's header (`WEBVTT`, the ASS sections) with its first cue
+  if (!text) return newDocument(format)
   const read =
     format === 'ass' || format === 'ssa'
       ? readAss(text, format)
@@ -138,7 +148,12 @@ function textBlock(doc: SubtitleDoc, cue: Cue, number: number | undefined): stri
   const name =
     !named || (format === 'vtt' && src.at < 0)
       ? ''
-      : (number === undefined ? first : first.replace(/\d+/, String(number))) + firstEnd
+      : (number === undefined
+          ? first
+          : // 0001 stays four digits
+            first.replace(/\d+/, (old) =>
+              String(number).padStart(old.startsWith('0') ? old.length : 0, '0'),
+            )) + firstEnd
   const [, indent, start, arrow, end, after = ''] = timeLine(times, format)!
   const line =
     indent! +
@@ -159,7 +174,9 @@ export function writeDocument(doc: SubtitleDoc): string {
   doc.cues.forEach((cue, i) => {
     const { src } = cue
     const at = src && src.at >= 0 ? src.at : undefined
-    const number = doc.firstNumber === undefined ? undefined : doc.firstNumber + i
+    // among numbers out of order a new cue still needs one, as SRT has it
+    const first = doc.firstNumber ?? (src || doc.format !== 'srt' ? undefined : 1)
+    const number = first === undefined ? undefined : first + i
     near =
       at !== undefined && untouched(cue) && doc.format !== 'srt'
         ? src!.block
@@ -195,29 +212,36 @@ export function convertDocument(
   }))
   const converted = { ...to, cues }
   for (const loss of ownLosses(converted)) lost.add(loss)
-  return { doc: converted, losses: [...lost] }
+  return { doc: converted, losses: LOSSES.filter((loss) => lost.has(loss)) }
 }
 
 /** a cue's text as its format can hold it: a blank line would end a cue of these */
-export const tidy = (format: SubtitleFormat, text: string): string =>
-  format === 'srt' || format === 'vtt' || format === 'sbv'
-    ? text
-        .split('\n')
-        .map((line) => line.trimEnd())
-        .filter(Boolean)
-        .join('\n')
-    : text
+export const tidy = (format: SubtitleFormat, text: string): string => {
+  const lines = text.split(/\r\n?|\n/)
+  const kept =
+    format === 'srt' || format === 'vtt' || format === 'sbv'
+      ? lines.map((line) => line.trimEnd()).filter(Boolean)
+      : lines
+  return kept.join('\n')
+}
 
 /**
  * A file's text in another format, as Code & Text's Save As and the CLI's `convert` write it: a
  * cue whose end is not after its start is left out (docs/spec/conversions.md, 5).
  */
-export function convertText(
+export const convertText = (
   text: string,
   from: SubtitleFormat,
   to: SubtitleFormat,
-): { text: string; cues: number } {
-  const doc = readDocument(text.replace(/^\uFEFF/, ''), from)
+): { text: string; cues: number; losses: Loss[] } =>
+  convertToText(readDocument(text.replace(/^\uFEFF/, ''), from), to)
+
+/** the same for a file already read (`openSubtitles`) */
+export function convertToText(
+  doc: SubtitleDoc,
+  to: SubtitleFormat,
+): { text: string; cues: number; losses: Loss[] } {
   const cues = doc.cues.filter((cue) => cue.end > cue.start)
-  return { text: writeDocument(convertDocument({ ...doc, cues }, to).doc), cues: cues.length }
+  const { doc: converted, losses } = convertDocument({ ...doc, cues }, to)
+  return { text: writeDocument(converted), cues: cues.length, losses }
 }

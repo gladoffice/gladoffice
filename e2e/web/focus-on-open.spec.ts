@@ -183,6 +183,7 @@ const droppedFiles: {
   report?: boolean
 }[] = [
   { kind: 'audio', name: 'tone.wav' },
+  { kind: 'subtitles', name: 'matrix.srt', path: `${fixtures}/matrix.srt` },
   { kind: 'music', name: 'matrix.mid', path: `${fixtures}/matrix.mid`, report: true },
   { kind: 'svg', name: 'drawing.svg', skip: !featureSvg },
   { kind: 'ebook', name: 'matrix.epub', path: `${fixtures}/matrix.epub` },

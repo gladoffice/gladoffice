@@ -206,6 +206,10 @@ from one button, in one place, with one look:
   Audio every key its editor handles (docs/spec/audio.md, Keys). The names are in each editor's
   own dictionary. Help's keyboard pages list them too (`@gladoffice/code/shortcut-list`,
   `@gladoffice/audio/shortcut-list`; owner decision, 2026-12-08).
+- **Subtitles** has it as Audio does: its button is in the toolbar, `?` opens the list too, and
+  the key table is `apps/subtitles/src/shortcut-rows.ts`. It is on no Help page until the editor
+  has one. Acceptance: `every Subtitles shortcut row is a key the editor handles`
+  (`apps/subtitles/tests/shortcut-rows.test.ts`).
 - Editors with no shortcuts list (the 3D editor, the viewers) get no button until the owner
   decides.
 - **The same list for Help** (owner decision, 2026-12-01; help-site.md, Guide pages). Each

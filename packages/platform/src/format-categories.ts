@@ -27,7 +27,7 @@ export const CATEGORY_FORMATS: Readonly<Record<string, readonly string[]>> = Obj
     archive: 'zip 7z tar rar gz bz2 xz',
     font: 'ttf woff2 otf woff',
     code: 'html js css ts py ipynb sql sh tex',
-    text: 'txt md log srt vtt',
+    text: 'txt md log srt vtt ass ssa sbv ttml lrc',
     data: 'json xml yaml toml sqlite ini',
     model: 'stl glb obj gltf 3mf',
     mail: 'eml msg mbox',
@@ -49,6 +49,7 @@ export const ALIASES: Readonly<Record<string, string>> = {
   yml: 'yaml',
   azw: 'azw3',
   tgz: 'gz',
+  dfxp: 'ttml',
 }
 
 const clean = (ext: string) => String(ext).toLowerCase().replace(/^\./, '')

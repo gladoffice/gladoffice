@@ -144,6 +144,15 @@
       "min": 2
     },
     {
+      "id": "subtitles-verbs",
+      "files": [
+        "packages/cli/src/commands/subtitles-run.ts"
+      ],
+      "pattern": "verb === '([a-z]+)'",
+      "prefix": "cli.subtitles.",
+      "min": 3
+    },
+    {
       "id": "image-verbs",
       "files": [
         "packages/cli/src/commands/image-run.ts"
@@ -2010,6 +2019,68 @@
       ],
       "status": "covered",
       "note": "through cli.text.diff, which this tool runs"
+    },
+    {
+      "id": "cli.subtitles",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/subtitles.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.subtitles.<verb>"
+    },
+    {
+      "id": "cli.subtitles.apply",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/subtitles-run.ts",
+      "tests": [
+        "packages/cli/tests/subtitles.test.ts › edits in place and leaves the rest of the file as it is"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.subtitles.read",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/subtitles-run.ts",
+      "tests": [
+        "packages/cli/tests/subtitles.test.ts › reads cues in parts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.subtitles.check",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/subtitles-run.ts",
+      "tests": [
+        "packages/cli/tests/subtitles.test.ts › checks, and fails a script when asked"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.subtitles_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/subtitles.test.ts › subtitles_apply, subtitles_read and subtitles_check run the command"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.subtitles_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/subtitles.test.ts › subtitles_apply, subtitles_read and subtitles_check run the command"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.subtitles_check",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/subtitles.test.ts › subtitles_apply, subtitles_read and subtitles_check run the command"
+      ],
+      "status": "covered"
     }
   ]
 }

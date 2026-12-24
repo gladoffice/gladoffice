@@ -36,6 +36,7 @@ const DOMAINS: GuideDomain[] = [
   '3d',
   'svg',
   'audio',
+  'subtitles',
   'image',
 ]
 const SURFACES = ['cli', 'mcp'] as const

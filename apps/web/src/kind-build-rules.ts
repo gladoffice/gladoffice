@@ -382,6 +382,17 @@ export const codeDiffOnUse: AfterOpenRule = {
 }
 
 /** Audio's lazy parts very likely needed soon (`likelyAfterOpen`; audio.md, Budgets) */
+export const subtitlesOnUse: AfterOpenRule[] = [
+  {
+    module: /\/apps\/subtitles\/src\/(?:MediaPane|TimingDialog|FindBar)\.svelte$/,
+    why: 'the linked video or sound with its waveform, the Timing dialogs, Find and replace (subtitles.md, 9), so a first offline use finds them',
+  },
+  {
+    module: /\/apps\/subtitles\/src\/ask-losses\.ts$/,
+    why: 'the question before a save that loses something, so a first offline save can ask it',
+  },
+]
+
 export const audioLikely: AfterOpenRule[] = [
   {
     module: /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)$/,

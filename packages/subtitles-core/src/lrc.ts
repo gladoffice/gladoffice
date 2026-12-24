@@ -81,12 +81,19 @@ export function readLrc(text: string): Partial<SubtitleDoc> {
       line: s.line,
       of: s.of,
       stamp: s.stamp,
-      ...(next && !next.text.trim() && next.of === 1
+      ...(next && !next.text.trim() && next.of === 1 && stamps[k + 1]?.ms !== next.ms
         ? { ends: { line: next.line, block: next.block } }
         : {}),
     }
     cues.push({ id: cues.length + 1, start: s.ms, end, text: s.text, src })
   })
+  // an empty stamp that ends no line is the file's own text between two lines
+  const written = new Set(cues.map((cue) => (cue.src as LrcSource).ends?.line))
+  for (const { text, line, block } of stamps)
+    if (!text.trim() && !written.has(line)) {
+      written.add(line)
+      leads[line] = leads[line]! + block
+    }
   return {
     cues,
     offset,

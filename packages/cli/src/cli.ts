@@ -22,6 +22,7 @@ import { musicCommand } from './commands/music'
 import { model3dCommand, model3dSearchCommand } from './commands/model3d'
 import { svgCommand } from './commands/svg'
 import { audioCommand } from './commands/audio'
+import { subtitlesCommand } from './commands/subtitles'
 import { ttsCommand } from './commands/tts'
 import { transcribeCommand } from './commands/transcribe'
 import { imageCommand } from './commands/image'
@@ -102,6 +103,7 @@ export function defaultRegistry(
     .register(audioCommand)
     .register(ttsCommand)
     .register(transcribeCommand)
+    .register(subtitlesCommand)
     .register(imageCommand)
     .register(mergeCommand)
     .register(inspectCommand)

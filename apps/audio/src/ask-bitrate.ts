@@ -5,7 +5,7 @@
  * module it weighed on Audio's first open (docs/spec/audio.md, Budgets).
  */
 import { mount, unmount } from 'svelte'
-import { withBeat } from './alive'
+import { withBeat } from '@gladoffice/platform/with-beat'
 import BitrateDialog from './BitrateDialog.svelte'
 import type { Key } from './i18n'
 

@@ -374,6 +374,15 @@ keeping the imported files' own bytes, `check` adds the project reader's warning
 `audio pack <folder> <file.gladaudio>` (MCP `audio_unpack`, `audio_pack`) turn one form into
 the other, the same bytes back.
 
+### Subtitles (`.srt`, `.vtt`, `.ass`, `.ssa`, `.sbv`, `.ttml`, `.lrc`)
+
+`subtitles read|apply|check` (`guide subtitles`: cues, timing; times in seconds) edit a subtitle
+file and leave everything the ops do not touch as it is, its encoding too. `subtitles apply --out`
+with another extension writes that format and warns (`subtitle_losses`) about what it cannot hold;
+`convert film.srt --to ass` turns every format into every other. `subtitles check` reports
+overlaps, flashes, reading speed, long lines and times that cannot be. MCP: `subtitles_read`,
+`subtitles_apply`, `subtitles_check`.
+
 #### Music with Claude Code or Codex
 
 ```bash
