@@ -528,7 +528,8 @@ describe('music command', () => {
     const dir = tempDir()
     const path = join(dir, 'song.gladmusic')
     const doc = newScore()
-    Object.assign(doc.master, { compression: 0, limiter: false })
+    // the starter song differs each time: low enough that no mix of it clips in the file
+    Object.assign(doc.master, { compression: 0, limiter: false, gainDb: -12 })
     doc.sections[0]!.bars = doc.sections[0]!.bars.slice(0, 2)
     writeFileSync(path, serializeText(doc))
     const render = async (out: string, ...more: string[]) => {
