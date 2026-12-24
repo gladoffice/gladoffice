@@ -42,6 +42,24 @@ it('a typed value is read as the Region writes it', () => {
   expect(regionTypedCell(typed, undefined, false)).toBe(typed)
 })
 
+it('money, brackets and hours over 24 are numbers in every region', () => {
+  const typed = (v: string, date1904 = false) => regionTypedCell({ v }, undefined, date1904)
+  expect(typed('-$1,234.50')).toEqual({
+    v: -1234.5,
+    t: NUMBER,
+    s: { n: { pattern: '$#,##0.00' } },
+  })
+  expect(typed('(1,234)')).toMatchObject({ v: -1234, t: NUMBER })
+  // a duration has no date to move in a 1904 workbook
+  expect(typed('25:30', true)).toMatchObject({ v: 1.0625, s: { n: { pattern: '[h]:mm' } } })
+  const kept = [{ v: '1.5' }, { v: '14:30' }, { v: '$ab' }]
+  for (const cell of kept) expect(regionTypedCell(cell, undefined, false)).toBe(cell)
+  useRegionFormats('GB')
+  expect(typed('£5.50')).toMatchObject({ v: 5.5, t: NUMBER })
+  useRegionFormats('DE')
+  expect(typed('5,50 €')).toMatchObject({ v: 5.5, t: NUMBER })
+})
+
 it('styled rich text is left to Univer', () => {
   useRegionFormats('DE')
   const body = (extra: object) => ({ p: { body: { dataStream: '102\r\n', ...extra } } }) as never

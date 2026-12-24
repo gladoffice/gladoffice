@@ -35,18 +35,21 @@ function richText(cell: ICellData): boolean {
   )
 }
 
-/** The typed cell as the Region reads it; the cell itself in en-US, for formulas and text. */
+/** The typed cell as the Region reads it; the cell itself for formulas, text and what Univer reads. */
 export function regionTypedCell(cell: Cell, pattern: string | undefined, date1904: boolean): Cell {
-  if (regionFormats().locale === 'en-US' || !cell || cell.f || cell.si) return cell
+  if (!cell || cell.f || cell.si) return cell
   const typed = cell.p?.body?.dataStream?.replace(/\r\n$/, '') ?? cell.v
   if (cell.t === CellValueType.FORCE_STRING || isTextFormat(pattern)) return cell
   if (typeof typed !== 'string' || typed.startsWith('=') || richText(cell)) return cell
   const text = typed.trim()
   const read = regionValue(text, true)
-  // Univer would read it as en-US (`1.5`, `3/9/2016`): it stays text
+  // Univer would read it as en-US (`1.5`, `3/9/2016`): it stays text in another region
   if (!read)
-    return /\d/.test(text) && /[.,/]/.test(text) ? { ...cell, t: CellValueType.FORCE_STRING } : cell
-  const isDate = read.z !== undefined && numfmt.isDateFormat(read.z)
+    return regionFormats().locale !== 'en-US' && /\d/.test(text) && /[.,/]/.test(text)
+      ? { ...cell, t: CellValueType.FORCE_STRING }
+      : cell
+  // a duration (`[h]:mm`) is no date
+  const isDate = read.z !== undefined && !read.z.startsWith('[') && numfmt.isDateFormat(read.z)
   const { p: _, ...rest } = cell
   const value: ICellData = {
     ...rest,

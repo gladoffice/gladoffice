@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
 type SheetsWindow = Window & {
@@ -16,8 +16,8 @@ type SheetsWindow = Window & {
   }
 }
 
-test('a date and a decimal typed in Germany are read as Germany writes them', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('gladoffice.ui.region', 'DE'))
+async function newSheet(page: Page, region: string) {
+  await page.addInitScript((code) => localStorage.setItem('gladoffice.ui.region', code), region)
   await fallbackFileApis(page)
   await page.goto('/')
   await page.locator('.create-card.sheets').click()
@@ -30,32 +30,64 @@ test('a date and a decimal typed in Germany are read as Germany writes them', as
         ?.getActiveWorkbook()
         .getActiveSheet()
         .getRange(ref)
-      return range ? [range.getRawValue(), range.getDisplayValue()] : null
+      // a format's spaces are drawn as no-break ones
+      const shown = range?.getDisplayValue().replaceAll('\u00a0', ' ')
+      return range ? [range.getRawValue(), shown] : null
     }, address)
-  const select = (address: string) =>
-    frame.locator('body').evaluate((_, ref) => {
+  const select = async (address: string) => {
+    await frame.locator('body').evaluate((_, ref) => {
       const workbook = (window as SheetsWindow).__gladofficeDebug?.univerAPI?.getActiveWorkbook()
       if (!workbook) throw new Error('Workbook is not ready')
       workbook.setActiveRange(workbook.getActiveSheet().getRange(ref))
     }, address)
+    await cellEditor.focus()
+  }
+  const type = async (...texts: string[]) => {
+    for (const text of texts) {
+      await page.keyboard.type(text)
+      await page.keyboard.press('Enter')
+    }
+  }
+  const paste = (text: string, html = '') =>
+    cellEditor.evaluate(
+      (element, data) => {
+        const transfer = new DataTransfer()
+        transfer.setData('text/plain', data.text)
+        if (data.html) transfer.setData('text/html', data.html)
+        const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+        // set directly: Firefox ignores `clipboardData` in the event's init
+        Object.defineProperty(event, 'clipboardData', { value: transfer })
+        element.dispatchEvent(event)
+      },
+      { text, html },
+    )
+  return { frame, read, select, type, paste }
+}
+
+test('a date and a decimal typed in Germany are read as Germany writes them', async ({ page }) => {
+  const { read, select, type } = await newSheet(page, 'DE')
   await select('A1')
-  await cellEditor.focus()
-  await page.keyboard.type('9.3.2016')
-  await page.keyboard.press('Enter')
-  await page.keyboard.type('1,5')
-  await page.keyboard.press('Enter')
-  await page.keyboard.type('192.168.1.1')
-  await page.keyboard.press('Enter')
+  await type('9.3.2016', '1,5', '192.168.1.1')
   await expect.poll(() => read('A1')).toEqual([42438, '9.3.2016'])
   await expect.poll(() => read('A2')).toEqual([1.5, '1,5'])
   await expect.poll(() => read('A3')).toEqual(['192.168.1.1', '192.168.1.1'])
 
   // editing shows the Region's text, and what is typed onto it is read the same way
   await select('A2')
-  await cellEditor.focus()
   await page.keyboard.press('F2')
   await page.keyboard.press('End')
-  await page.keyboard.type('6')
-  await page.keyboard.press('Enter')
+  await type('6')
   await expect.poll(() => read('A2')).toEqual([1.56, '1,56'])
+})
+
+test('money, brackets and hours over 24 typed in Britain are numbers a sum counts', async ({
+  page,
+}) => {
+  const { read, select, type } = await newSheet(page, 'GB')
+  await select('A1')
+  await type('£5.50', '(1,234)', '25:30', '=SUM(A1:A3)')
+  await expect.poll(() => read('A1')).toEqual([5.5, '£5.50'])
+  await expect.poll(async () => String((await read('A2'))?.[1]).trim()).toBe('(1,234)')
+  await expect.poll(() => read('A3')).toEqual([1.0625, '25:30'])
+  await expect.poll(async () => (await read('A4'))?.[0]).toBeCloseTo(-1227.4375, 6)
 })

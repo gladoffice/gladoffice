@@ -682,11 +682,16 @@ last column (XFD) are LET names, not a column range`.
     leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`), and may end in a
     24-hour time after a space (`9.3.2016 14:30`; seconds are kept in the value, as Excel
     keeps them): the cell takes the region's short date with `hh:mm`, which Save writes as
-    format 22.
+    format 22;
+  - typed only, in every region, en-US too (Univer reads none of them): an amount with a
+    currency sign or code before or after it (`$5.50`, `5,50 €`; the cell takes the sign in
+    its format, `#,##0.00 "€"`), a number in brackets as a negative one (`(1,234)`, shown in
+    brackets), and hours over 24 (`25:30`, `25:30:15`: format `[h]:mm`, `[h]:mm:ss`). Letters
+    count as a sign only when they are a currency's (`CHF`, `kr`, `zł`).
 
-  Typing (`apps/sheets/src/renderer/region-typing.ts`; not in en-US, where Univer's own
-  reading stays): the cell editor and the formula bar show a number with the region's decimal
-  separator (`1,5`, a percent `150,5%`), and Enter reads the text with `regionValue` before
+  Typing (`apps/sheets/src/renderer/region-typing.ts`; in en-US only the amounts above, the
+  rest stays Univer's own reading): the cell editor and the formula bar show a number with the
+  region's decimal separator (`1,5`, a percent `150,5%`), and Enter reads the text with `regionValue` before
   Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
   as Univer would read it as en-US; anything else (`TRUE`, `14:30`, `5 %`) goes on to
   Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). A cell, row or
