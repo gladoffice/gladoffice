@@ -41,6 +41,7 @@ describe('links and chart ranges of a moved block', () => {
       id,
       sheetId: 'data',
       kind: 'chart',
+      anchor: { fromRow: 20, toRow: 30, fromColumn: 1, toColumn: 5 },
       chartPath: `xl/charts/${id}.xml`,
       chart: { chartTypes: ['barChart'], series: [{ valuesRef, categoriesRef }] },
     }) as unknown as LazyWorkbookState['file']['visuals'][number]
@@ -93,6 +94,25 @@ describe('links and chart ranges of a moved block', () => {
     expect(links()).toEqual({ '7:0': 'https://moves.test', '4:4': 'https://stays.test' })
     await undo()
     expect([refs(), links(), typed()]).toEqual(before)
+  })
+
+  it('Undo of a deleted row and then of the move brings back both charts and the covered links', async () => {
+    recordHyperlinkEdit(f.state.editJournal, 'data', 8, 1, 'https://typed-covered.test')
+    const before = [refs(), links(), typed()]
+    await move('A1:B3', 'A7:B9')
+    f.sheet().deleteRows(10, 1)
+    await settle()
+    await undo()
+    await undo()
+    expect([refs(), links(), typed()]).toEqual(before)
+    expect(toSaveStructuralOps(f.state.editJournal)).toEqual([])
+  })
+
+  it('moved back by hand: the covered link stays gone, as the block took its place', async () => {
+    await move('A1:B3', 'A7:B9')
+    await move('A7:B9', 'A1:B3')
+    expect(links()).toEqual({ '1:0': 'https://moves.test', '4:4': 'https://stays.test' })
+    expect(toSaveStructuralOps(f.state.editJournal)).toHaveLength(2)
   })
 
   it('are saved as one move, in order with the inserted rows', async () => {

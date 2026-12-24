@@ -135,6 +135,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
   } = deps
   /** the step an Undo or Redo is in, or else the newest one, still on top of the history */
   const topStep = () => runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
+  const isUndo = (params: unknown) =>
+    topStep()?.undoMutations.some((mutation) => mutation.params === params) ?? false
   /** the Undo that brings deleted rows or columns back; its next cell write fills them */
   let restoring: { step: unknown; filled: boolean; unmark: () => void } | undefined
   const restore = () => (restoring?.step === topStep() ? restoring : undefined)
@@ -295,7 +297,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
       if (toSheet && toRange) journalRangeSnapshot(runtime, state, toSheet, toRange)
       // what follows a block to another sheet is not modelled
       if (fromSheet && fromSheet === toSheet && fromRange && toRange) {
-        recordRangeMove(runtime, state, fromSheet, fromRange, toRange)
+        recordRangeMove(runtime, state, fromSheet, fromRange, toRange, isUndo(event.params))
         refreshLazyVisuals(state)
       }
       // Moved cells feed charts too, same as value mutations.
@@ -493,7 +495,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         structuralSheetId,
         structuralOp,
         structuralSheetName,
-        step?.undoMutations.some((mutation) => mutation.params === params),
+        isUndo(params),
       )
       unmark?.()
       restoring = unmark && { step, filled: false, unmark }

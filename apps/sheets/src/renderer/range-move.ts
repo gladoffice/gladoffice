@@ -47,6 +47,7 @@ export function recordRangeMove(
   sheetId: string,
   from: MovedBlock,
   to: MovedBlock,
+  undoing: boolean,
 ): void {
   // a whole row or column may come without its bounds
   if (![from, to].every((area) => Object.values(bare(area)).every(Number.isInteger))) return
@@ -59,7 +60,7 @@ export function recordRangeMove(
   const at = ops.map((op) => 'index' in op || op.kind === 'move-range').lastIndexOf(true)
   const last = ops[at]
   const undone =
-    last?.kind === 'move-range' && same(last.from, to) && same(last.to, from)
+    undoing && last?.kind === 'move-range' && same(last.from, to) && same(last.to, from)
       ? traces.get(last)
       : undefined
   if (undone) ops.splice(at, 1)
@@ -75,18 +76,19 @@ export function recordRangeMove(
     return moved
   })
   const covered: (() => void)[] = []
-  const moveKeys = <T>(links: Map<string, T> | undefined): void => {
-    if (!links) return
-    const entries = [...links]
-    links.clear()
+  // inserted or deleted rows give the journal a new map, so Undo looks it up again
+  const moveKeys = <T>(current: () => Map<string, T> | undefined): void => {
+    const links = current()
+    const entries = [...(links ?? [])]
+    links?.clear()
     for (const [key, target] of entries) {
       const cell = moveCellKey(key, [move])
-      if (cell === undefined) covered.push(() => links.set(key, target))
-      else links.set(cell, target)
+      if (cell === undefined) covered.push(() => current()?.set(key, target))
+      else links?.set(cell, target)
     }
   }
-  moveKeys(state.hyperlinkTargets.get(sheetId))
-  moveKeys(hyperlinks.get(sheetId))
+  moveKeys(() => state.hyperlinkTargets.get(sheetId))
+  moveKeys(() => hyperlinks.get(sheetId))
   undone?.covered.forEach((restore) => restore())
   traces.set(move, { refs, covered })
 }
