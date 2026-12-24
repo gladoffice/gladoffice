@@ -35,12 +35,15 @@
   })
   let latex = $state('')
   let busy = $state(false)
+  /** counts the openings and closings: a picture drawn for an earlier one is dropped */
+  let turn = 0
   let previewNode = $state<HTMLSpanElement>()
   const preview = $derived(mathml(latex))
   const presets = EQUATION_PRESETS.map((l) => ({ latex: l, rendered: mathml(l) }))
 
   // each opening starts from the selected equation, or empty
   $effect.pre(() => {
+    turn++
     if (!open) return
     // a device without Cambria Math previews (and draws) in the hosted math font
     void useMathFont()
@@ -54,6 +57,7 @@
   async function apply() {
     if (busy || !preview || !('mathml' in preview) || !previewNode) return
     busy = true
+    const mine = turn
     // the preview has the picture's style, so its box is the picture's box
     await document.fonts?.ready
     const rect = previewNode.getBoundingClientRect()
@@ -61,6 +65,7 @@
     const height = Math.ceil(rect.height) + MATH_PAD * 2
     try {
       const src = await rasterizeMathml(preview.mathml, width, height)
+      if (turn !== mine) return
       const target = editing
       if (target) {
         // redrawn in place: as tall as it was, centred where it was
@@ -80,6 +85,7 @@
       }
       close()
     } catch (error) {
+      if (turn !== mine) return
       busy = false
       errorToast(t('Could not draw the equation'), error)
     }

@@ -1530,6 +1530,8 @@ export default {
   'The AI reply had no HTML file.': 'Het AI-antwoord bevatte geen HTML-bestand.',
   Gray: 'Grijs',
   'Dark red': 'Donkerrood',
+  'The image could not be edited. Check your connection and try again.':
+    'De afbeelding kan niet worden bewerkt. Controleer de verbinding en probeer het opnieuw.',
   'Could not draw the equation': 'De vergelijking kon niet worden getekend',
   Hue: 'Tint',
   'Saturation {s}%, brightness {v}%': 'Verzadiging {s}%, helderheid {v}%',

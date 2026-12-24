@@ -77,12 +77,15 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { getChrome } from '../context'
   import Dialog from './Dialog.svelte'
+  import { onDestroy } from 'svelte'
 
   const chrome = getChrome()
   const t = $derived(chrome.t)
   const presets = PRESETS.map((latex) => ({ latex, rendered: mathmlOf(latex) }))
   let latex = $state('')
   let busy = $state(false)
+  let closed = false
+  onDestroy(() => (closed = true))
   let previewNode: HTMLSpanElement | undefined = $state()
   const preview = $derived(mathmlOf(latex))
   void useMathFont()
@@ -97,6 +100,7 @@
     const height = Math.ceil(rect.height) + PADDING_PX * 2
     rasterizeMathml(preview.mathml, width, height)
       .then((dataUrl) => {
+        if (closed) return
         chrome.actions.insertEquation(dataUrl, width, height)
         chrome.closeDialog()
       })

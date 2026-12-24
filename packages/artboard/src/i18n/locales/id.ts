@@ -1527,6 +1527,8 @@ export default {
   'The AI reply had no HTML file.': 'Balasan AI tidak berisi file HTML.',
   Gray: 'Abu-abu',
   'Dark red': 'Merah tua',
+  'The image could not be edited. Check your connection and try again.':
+    'Gambar tidak dapat diedit. Periksa koneksi dan coba lagi.',
   'Could not draw the equation': 'Tidak dapat menggambar persamaan',
   Hue: 'Rona',
   'Saturation {s}%, brightness {v}%': 'Saturasi {s}%, kecerahan {v}%',

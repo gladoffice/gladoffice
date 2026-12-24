@@ -37,11 +37,15 @@
   let o = $state<PrintOptions>({ ...PRINT_DEFAULTS })
   let shown = $state(0)
   let busy = $state(false)
+  /** counts the openings and closings: Cancel while the sheets are prepared stops the print */
+  let turn = 0
 
   // each opening starts from the defaults, on the paper of the user's region
   $effect.pre(() => {
+    turn++
     if (!open) return
     untrack(() => {
+      busy = false
       o = {
         ...PRINT_DEFAULTS,
         ...o,
@@ -80,17 +84,22 @@
   const print = async () => {
     if (!sheets.length || busy) return
     busy = true
+    const mine = turn
+    const go = () => {
+      if (turn !== mine) return false
+      close()
+      return true
+    }
     try {
       // the busy Print button paints before the sheets are laid out (docs/spec/editors.md,
       // Print); the dialog closes just before the browser's print, so the editor behind it
       // is what stays on screen
       await nextPaint()
-      await printSheets($state.snapshot(editor.doc), $state.snapshot(o), sheets, close)
+      await printSheets($state.snapshot(editor.doc), $state.snapshot(o), sheets, go)
     } catch (error) {
       errorToast(t('Could not print'), error)
     } finally {
-      busy = false
-      close()
+      if (go()) busy = false
     }
   }
 </script>

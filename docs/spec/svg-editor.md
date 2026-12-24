@@ -1523,6 +1523,9 @@ never name the tracing library or any other tracer.
   beside them; **Find the best settings** (with Ignore background › Subject it scores only
   the subject, `scores only the subject when Ignore background is Subject`); Cancel and Trace. A settings change re-traces
   after a short pause. Cancel (button, ×, Escape, scrim) terminates the worker at once.
+  A worker that cannot load says that the trace failed, also when its error comes before the
+  first request (`a trace worker that cannot load is told before the first request`,
+  `packages/trace-wasm/tests/client-error.test.ts`).
   When the picture is larger than the Quality limit, the dialog says it traces a scaled
   copy (`trace.scaled`). Above the node warning limit it says so before Trace
   (`trace.manyNodes`).
