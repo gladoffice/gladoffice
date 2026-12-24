@@ -17,6 +17,7 @@ import {
 } from '@/engine/pdfium/forms';
 import { readUtf16 } from '@/engine/pdfium/memory';
 import { extractPageText } from '@/engine/pdfium/text';
+import { runCalculations } from '@/engine/forms/scripts';
 import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import { drawUndrawnText } from '@/engine/pdfium/undrawn-text';
 import { applyPdfOps } from '@/headless/apply';
@@ -148,6 +149,7 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     ['Arabic', 'محمد بن سلمان 12'],
     ['Hebrew', 'שלום עולם'],
     ['Thai', 'กรุงเทพ'],
+    ['Thai (with its currency)', '฿ 500 บาท'],
     ['Korean', '홍길동 서울'],
     ['Arabic (with its comma)', 'محمد، علي'],
     ['symbol', '10 ㎡ → ①'],
@@ -351,6 +353,27 @@ it('a drop-down stores the export value of its choice and shows the label', asyn
   expectFrance(saved);
   doc.dispose();
   saved.dispose();
+
+  // an export value that is another choice's label
+  const numbers = form([
+    widget('50 700 200 720', '/FT /Ch /Ff 131072 /T (F) /Opt [[(0) (1)] [(1) (2)]]'),
+    widget('50 660 200 680', '/FT /Tx /T (C) /AA << /C << /S /JavaScript /JS (x) >> >>'),
+  ]);
+  const counted = await PdfDocument.open(numbers);
+  setFieldValue(counted, 0, 1, '2');
+  const copy = await PdfDocument.open(numbers);
+  importXfdf(copy, exportXfdf(counted));
+  expect(readFields(copy, 0)[1]).toMatchObject({ value: '2', exportValue: '1' });
+  setFieldValue(copy, 0, 1, '1');
+  expect(readFields(copy, 0)[1]).toMatchObject({ value: '1', exportValue: '0' });
+  const run = async (writes: Record<string, string>) => {
+    const runner = async () => ({ rc: true, value: '', alerts: [], writes });
+    await runCalculations(copy, runner);
+    return readFields(copy, 0)[1];
+  };
+  expect(await run({ F: '1' })).toMatchObject({ value: '2', exportValue: '1' });
+  counted.dispose();
+  copy.dispose();
 
   // one that allows typing keeps text that is no choice
   const editable = await PdfDocument.open(combo(393216, '/V (DE)'));

@@ -505,21 +505,26 @@ function redrawField(doc: PdfDocument, pageIndex: number, annot: number, typed: 
 
 /**
  * Fill a field, in every widget that shows it. Text/combo: the string; check box/radio:
- * `true`/`false` (or the export value); list box: the selected labels.
+ * `true`/`false` (or the export value); list box: the selected labels. A drop-down takes the
+ * label or the export value; `stored` says that the export value goes first, as in a file.
  */
 export function setFieldValue(
   doc: PdfDocument,
   pageIndex: number,
   index: number,
   value: string | boolean | string[],
+  stored = false,
 ): void {
   const m = doc.m;
   withWidget(doc, pageIndex, index, (annot) => {
     const type = m.FPDFAnnot_GetFormFieldType(doc.form, annot);
     let text: string;
-    const chosen =
-      type === FIELD.COMBOBOX &&
-      !!readField(doc, annot, index).options?.some((option) => option.label === value);
+    const has = (is: (option: FieldOption) => boolean) =>
+      type === FIELD.COMBOBOX && !!readField(doc, annot, index).options?.some(is);
+    // an option is selected when the value set is its export value
+    const exported =
+      stored && setValue(doc, annot, String(value)) && has((option) => option.selected);
+    const chosen = !exported && has((option) => option.label === value);
     if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON) {
       const on =
         readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(doc.form, annot, b, l)) || 'Yes';

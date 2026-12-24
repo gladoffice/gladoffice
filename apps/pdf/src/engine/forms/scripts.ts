@@ -175,7 +175,7 @@ function proposedValue(
 function writeField(doc: PdfDocument, field: ScriptedField, value: string): void {
   const [first] = field.widgets;
   if (!first) return;
-  setFieldValue(doc, first.pageIndex, first.index, value);
+  setFieldValue(doc, first.pageIndex, first.index, value, field.type === FIELD.COMBOBOX);
   field.value = value;
 }
 

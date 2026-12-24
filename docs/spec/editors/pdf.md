@@ -187,6 +187,8 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
     this. When the form has it, all its text, drop-down and list fields are drawn as such a
     reader would, once, and the saved file no longer asks for it; an incremental save writes
     that as part of its new revision, so signatures stay valid.
+    Open: an amount a format script wrote (`$1,234.50`) then shows as its bare value (`1234.5`),
+    as PDFium shows it in any such form.
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field

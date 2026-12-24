@@ -26,7 +26,8 @@ shown on two pages shows the typed value on both`.
 
 A drop-down shows the label of its choice and stores the choice's export value (`FR` for
 France), as Acrobat does: the control, the appearance and `pdf_read` give the label, and the
-file, XFDF and form scripts have the export value. A fill takes either. A drop-down whose field
+file, XFDF and form scripts have the export value. A fill takes either: the label first, and the
+export value first in an XFDF import and a form script, as one may be another choice's label. A drop-down whose field
 allows typing (the Edit flag) is a text input that offers its choices, and stores other text as
 typed. Acceptance: `a drop-down stores the export value of its choice and shows the label`
 (`form-text.test.ts`), `an editable drop-down takes typed text and offers its choices`

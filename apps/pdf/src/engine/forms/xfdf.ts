@@ -64,7 +64,7 @@ export function importXfdf(doc: PdfDocument, xml: string): XfdfImportResult {
       } else if (field.type === FIELD.LISTBOX) {
         setFieldValue(doc, pageIndex, field.index, vals);
       } else if (field.type !== FIELD.PUSHBUTTON && field.type !== FIELD.SIGNATURE) {
-        setFieldValue(doc, pageIndex, field.index, first);
+        setFieldValue(doc, pageIndex, field.index, first, field.type === FIELD.COMBOBOX);
       }
       result.applied++;
     }
