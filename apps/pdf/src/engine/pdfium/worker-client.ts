@@ -11,6 +11,8 @@ export interface PdfiumWorker {
   call<T extends MirrorResult>(request: MirrorRequest, transfer?: Transferable[]): Promise<T>;
   /** False once the worker failed or was disposed; a new one is needed then. */
   readonly alive: boolean;
+  /** Its script has run: when it fails now, it is not for want of workers. */
+  readonly started: boolean;
   dispose(): void;
 }
 
@@ -20,6 +22,7 @@ export function createPdfiumWorker(): PdfiumWorker | null {
   const worker = new Worker(new URL('./pdfium.worker.ts', import.meta.url), { type: 'module' });
   let serial = 0;
   let alive = true;
+  let started = false;
   const waiting = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
   const fail = (error: Error) => {
     alive = false;
@@ -29,6 +32,7 @@ export function createPdfiumWorker(): PdfiumWorker | null {
   };
   type Answer = { id: number; value?: unknown; error?: string; code: PdfError['code'] };
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+    started = true;
     const entry = waiting.get(data.id);
     if (!entry) return;
     waiting.delete(data.id);
@@ -43,6 +47,9 @@ export function createPdfiumWorker(): PdfiumWorker | null {
   return {
     get alive() {
       return alive;
+    },
+    get started() {
+      return started;
     },
     call<T extends MirrorResult>(request: MirrorRequest, transfer: Transferable[] = []) {
       return new Promise<T>((resolve, reject) => {

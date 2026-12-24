@@ -9,6 +9,8 @@ const host = globalThis as unknown as {
 };
 const mirror = createMirror();
 let queue: Promise<void> = Promise.resolve();
+// no request's id: tells the client that this script runs
+host.postMessage({ id: 0 });
 host.onmessage = ({ data: { id, request } }) => {
   // one request at a time: an open's await must not let a render reach the old document
   queue = queue.then(async () => {

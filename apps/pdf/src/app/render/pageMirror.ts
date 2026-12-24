@@ -58,6 +58,18 @@ function openCopy(): void {
 }
 
 let loading: Promise<void> | null = null;
+let create: (() => PdfiumWorker | null) | null = null;
+
+function launch(): void {
+  if (!create || worker || pageThreadOnly || !mirrored) return;
+  try {
+    worker = create();
+  } catch {
+    worker = null;
+  }
+  if (worker) openCopy();
+  else pageThreadOnly = true;
+}
 
 /** Load the worker's client (a part of its own, not in the opening) and start it. */
 function start(): Promise<void> {
@@ -66,14 +78,8 @@ function start(): Promise<void> {
   loading ??= import('@/engine/pdfium/worker-client')
     .then(
       ({ createPdfiumWorker }) => {
-        if (worker || pageThreadOnly || !mirrored) return;
-        try {
-          worker = createPdfiumWorker();
-        } catch {
-          worker = null;
-        }
-        if (worker) openCopy();
-        else pageThreadOnly = true;
+        create = createPdfiumWorker;
+        launch();
       },
       () => {
         pageThreadOnly = true;
@@ -85,11 +91,12 @@ function start(): Promise<void> {
   return loading;
 }
 
-/** End what the worker is doing; a new one opens the document. */
+/** End the worker, whatever it does; a new one opens the document, at once so it draws the pages. */
 export function restartDocumentWorker(): void {
   worker?.dispose();
   worker = null;
-  void start();
+  pageThreadOnly = false;
+  launch();
 }
 
 /** Start the worker when the page is next idle: the opening's first pages need no wait. */
@@ -122,7 +129,9 @@ function follow(state: ReturnType<typeof documentStore.getState>): void {
       pageThreadOnly = false;
       return;
     }
-    if (worker?.alive) openCopy();
+    // PDFium gives no memory back: a large file's next version gets a new worker
+    if (worker?.alive && state.file!.bytes.length >= 100_000_000) restartDocumentWorker();
+    else if (worker?.alive) openCopy();
     else if (worker) pageThreadOnly = true;
     else startWhenIdle();
     return;
@@ -183,12 +192,14 @@ export async function searchPageHits(
 /**
  * The warm worker for OCR (pdf.md, OCR), started now if the idle start has not come yet:
  * `slot` names its copy of the open document when that copy is the document as stored
- * (no page changed in place), else null. Null when there is no worker.
+ * (no page changed in place), else null. Null when there is no worker; with `revive` a new one
+ * takes the place of one that failed.
  */
-export async function openDocumentWorker(): Promise<{
+export async function openDocumentWorker(revive = false): Promise<{
   worker: PdfiumWorker;
   slot: string | null;
 } | null> {
+  if (revive && (pageThreadOnly || worker?.alive === false)) restartDocumentWorker();
   if (!worker && mirrored) {
     starting?.();
     await start();

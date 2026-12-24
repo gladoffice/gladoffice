@@ -186,17 +186,21 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     - The operation holds the document as any other, is one step to undo, and what the worker sends
       is dropped when the document was closed or replaced meanwhile. Pages are drawn by the same
       worker, so a drawing asked for meanwhile waits for the operation, under its overlay.
-    - What the worker refuses is done again on the page, which words the refusal. A worker that fails
+    - What the worker refuses is done again on the page, which words the refusal, unless memory ran
+      out: that ends every operation with its message. A worker that fails
       or gives no answer for 60 s leaves the operation to the page, which then draws and works alone
       until the file is closed.
-    - N-up and the grid split have 5 minutes and Cancel. One that Cancel or the limit ends takes its
-      worker with it, and a new worker opens the document. After the limit, or an error in the
-      worker, they end with a message and are not begun again on the page, which they would freeze;
-      only a worker that fails leaves them to the page. An assistant's N-up still runs there.
+    - N-up and the grid split have 5 minutes and Cancel. After the limit, an error in the worker or
+      its death they end with a message and are not begun on the page, which they would freeze; nor
+      is the next one. A new worker takes the place of one that Cancel, the limit or a failure
+      ended, also when another operation lost it. The page does them only where no worker's script
+      can run at all, and for a document under 512 KB. An assistant's N-up still runs there.
     - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB for Rotate, and to
       1.5 GB for every page duplicated and as large a file inserted, as it holds the copy it draws,
-      the operation's and what it writes, until the document is closed; the page's stays at 880 MB,
-      where Rotate done there took it to 1,173 MB.
+      the operation's and what it writes; the page's stays at 880 MB, where Rotate done there took
+      it to 1,173 MB. PDFium gives nothing back, so each next version of a file of 100 MB or more is
+      opened by a new worker. N-up and the grid split change no document: what they took stays with
+      the worker until the next change or the closing.
   - **What stays on the page:** the other operations: their working copy, their change and PDFium's
     write. Thread time of the page in ms, in Node on a machine at load 30 to 50, without the
     clean-up, for a 50 MB scan of 100 pages and for 2,000 pages of text (5 MB):
@@ -263,8 +267,11 @@ nothing of them`, `an operation the worker refuses says why, and changes nothing
 leaves the operation to the page, and the next file has one again`, `a large file inserted into a
 small document goes to the worker`, `nup in the worker opens the bytes of the page`, `nup has five
 minutes, then ends with a message and is not begun again; a cancelled one ends at once` (both for
-    the grid split too), `an N-up short of memory in the worker says so and is not begun again; one whose
-worker dies is done on the page`; `PDF operations on a large document run in the PDFium worker`
+    the grid split too), `an operation short of memory in the worker says so and is not begun again`,
+    `nup ends with a message when its worker dies, and has a new one the next time, also after another
+operation lost one`, `N-up is done on the page where a worker is refused` (or fails before its script
+    runs); `the next version of a file of 100 MB or more gets a new worker, which draws it`
+    (`tests/app/page-mirror.test.ts`); `PDF operations on a large document run in the PDFium worker`
     (`e2e/web/pdf-page-tools.spec.ts`).
   - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread

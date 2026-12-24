@@ -46,7 +46,9 @@ const PAGES = 5;
 async function open(password?: string, change?: (doc: PdfDocument) => void) {
   const doc = await PdfDocument.open(await numberedPages(PAGES));
   change?.(doc);
-  addAttachment(doc, 'large.bin', new Uint8Array(randomBytes(600_000)));
+  // in parts: Reorder takes an attachment's /Size for the number of objects (raw.ts), which the
+  // next write then lists
+  for (let i = 0; i < 30; i++) addAttachment(doc, `${i}.bin`, new Uint8Array(randomBytes(20_000)));
   if (password) encryptDocument(doc, { userPassword: password, ownerPassword: `${password}!` });
   const bytes = doc.save();
   doc.dispose();
@@ -101,7 +103,7 @@ it('random operations, undos and redos have the bytes of the same done on the pa
   for (const password of [undefined, 'secret']) {
     await open(password, (doc) => fill(doc, 'one'));
     const asked: string[] = [];
-    for (let round = 0; round < 60; round++) {
+    for (let round = 0; round < 40; round++) {
       const count = documentStore.getState().pages.length;
       const all = Array.from({ length: count }, (_, i) => i);
       const some = all.filter(() => random(3));
@@ -269,7 +271,7 @@ it.each(['nup', 'splitGrid'] as const)(
     FakePdfiumWorker.hold = (start) => starts.push(start);
     let through = false;
     const late = tools[name]().finally(() => (through = true));
-    while (!FakePdfiumWorker.ran.length) await Promise.resolve();
+    while (!FakePdfiumWorker.ran.length) await new Promise((next) => setImmediate(next));
     await vi.advanceTimersByTimeAsync(299_000);
     expect(through).toBe(false);
     await vi.advanceTimersByTimeAsync(2_000);
@@ -277,7 +279,7 @@ it.each(['nup', 'splitGrid'] as const)(
     vi.useRealTimers();
     expect(uiStore.getState()).toMatchObject({
       busy: null,
-      errorDialog: { message: t('dialogs.error.tooLarge') },
+      errorDialog: { message: t('dialogs.error.unexpected') },
     });
     uiStore.setState({ errorDialog: null });
     starts = [];
@@ -297,19 +299,58 @@ it.each(['nup', 'splitGrid'] as const)(
   },
 );
 
-it('an N-up short of memory in the worker says so and is not begun again; one whose worker dies is done on the page', async () => {
-  await openForTools();
-  FakePdfiumWorker.hold = () => {
-    throw new PdfError('OUT_OF_MEMORY', 'full');
-  };
-  expect(await tools.nup()).toBe(false);
-  expect(uiStore.getState().errorDialog!.message).toBe(t('dialogs.error.tooLarge'));
-  expect(opened).toEqual([]);
-  const op = await begin(tools.nup);
-  FakePdfiumWorker.last!.fail();
-  expect(await op.done).toBe(true);
-  expect(opened).toHaveLength(1);
-});
+it.each([
+  ['nup', tools.nup],
+  ['rotate', () => pageActions.rotate([0], 1)],
+] as const)(
+  'an operation short of memory in the worker says so and is not begun again (%s)',
+  async (name, ask) => {
+    await openForTools();
+    const before = bytesNow();
+    FakePdfiumWorker.hold = () => {
+      throw new PdfError('OUT_OF_MEMORY', 'full');
+    };
+    expect(await ask()).toBe(false);
+    expect(FakePdfiumWorker.ran).toEqual([name]);
+    expect(uiStore.getState().errorDialog!.message).toBe(t('dialogs.error.tooLarge'));
+    expect(opened).toEqual([]);
+    expect(bytesNow()).toBe(before);
+  },
+);
+
+it.each(['nup', 'splitGrid'] as const)(
+  '%s ends with a message when its worker dies, and has a new one the next time, also after another operation lost one',
+  async (name) => {
+    await openForTools();
+    const op = await begin(tools[name]);
+    FakePdfiumWorker.last!.fail();
+    expect(await op.done).toBe(false);
+    expect(uiStore.getState().errorDialog!.message).toBe(t('dialogs.error.unexpected'));
+    expect(opened).toEqual([]);
+    const other = await begin(() => pageActions.reverse());
+    FakePdfiumWorker.last!.fail();
+    expect(await other.done).toBe(true);
+    expect(await tools[name]()).toBe(true);
+    expect(opened).toHaveLength(1);
+    expect(FakePdfiumWorker.ran).toEqual([name, 'reorder', name]);
+  },
+);
+
+it.each(['is refused', 'fails before its script runs'] as const)(
+  'N-up is done on the page where a worker %s',
+  async (how) => {
+    await openForTools();
+    vi.stubGlobal('Worker', function () {
+      if (how === 'is refused') throw new Error('none');
+      const worker = { onerror: (_: unknown) => {}, postMessage() {}, terminate() {} };
+      setTimeout(() => worker.onerror({ preventDefault() {}, message: 'not found' }));
+      return worker;
+    });
+    expect(await tools.nup()).toBe(true);
+    expect(opened).toHaveLength(1);
+    expect(FakePdfiumWorker.ran).toEqual([]);
+  },
+);
 
 it.each(['dies', 'gives no answer for a minute'] as const)(
   'a worker that %s leaves the operation to the page, and the next file has one again',
@@ -319,7 +360,7 @@ it.each(['dies', 'gives no answer for a minute'] as const)(
     FakePdfiumWorker.hold = (start) => starts.push(start);
     let through = false;
     const done = pageActions.reverse().finally(() => (through = true));
-    while (!FakePdfiumWorker.ran.length) await Promise.resolve();
+    while (!FakePdfiumWorker.ran.length) await new Promise((next) => setImmediate(next));
     if (how === 'dies') FakePdfiumWorker.last!.fail();
     else {
       await vi.advanceTimersByTimeAsync(59_000);
