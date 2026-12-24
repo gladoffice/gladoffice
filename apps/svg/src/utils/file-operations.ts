@@ -2,7 +2,9 @@
 import type { EditorContext } from '@gladoffice/platform'
 import { openContentPreview } from '@gladoffice/ui/content-preview'
 import { msg } from '../i18n'
+import type { EnglishKey } from '../i18n/en'
 import { readSvgFileInSlices, serializeSvgFile } from '../io/svg-file'
+import type { ImportedVector } from '../io/vector-file'
 import { NestedTooDeepError, TOO_DEEP } from '../model/levels'
 import type { Project } from '../model/types'
 import type { Command } from '../store/commands'
@@ -114,4 +116,111 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
     const deep = error instanceof NestedTooDeepError
     editor.showToast(deep ? TOO_DEEP : msg('toast.importLottieFailed'), 'error')
   }
+}
+
+/**
+ * File › Import Illustrator or PDF…: each page (Illustrator: artboard) opens as a drawing in
+ * its own tab, the first ten of a longer file; a host that cannot open one gets the first
+ * page in place of this tab's drawing, undoably (svg-editor.md, Import of .ai and PDF).
+ */
+export async function importVectorDocument(editor: Editor): Promise<void> {
+  let picked: { name: string; bytes: Uint8Array } | null
+  try {
+    picked = await editor.host.pickFile(['.ai', '.pdf'])
+  } catch {
+    editor.showToast(msg('io.vector.importFailed'), 'error')
+    return
+  }
+  if (!picked) return
+  const imported = await vectorPages(editor, picked.bytes, picked.name, !editor.host.openNew)
+  if (typeof imported === 'string') return
+  if (editor.host.openNew) openEach(editor, imported.drawings)
+  else if (imported.first) replaceWith(editor, imported.first)
+  showNotes(editor, imported, picked.name)
+}
+
+/**
+ * An `.ai` the shell opened in this tab (svg-editor.md, Import of .ai and PDF): its first
+ * page becomes this tab's drawing, undoably, the others open in tabs of their own. `closed`
+ * stops it when the tab closes; what the user drew while it ran stays, and every page then
+ * opens in a tab of its own. Null when it was imported, else why not.
+ */
+export async function openVectorFile(
+  editor: Editor,
+  bytes: Uint8Array,
+  name: string,
+  closed?: AbortSignal,
+): Promise<EnglishKey | null> {
+  const edits = editor.document.edits
+  // a copy: the worker takes its bytes, and the shell keeps the file it opened
+  const imported = await vectorPages(editor, bytes.slice(), name, true, closed)
+  if (typeof imported === 'string') return imported
+  const drawnMeanwhile = editor.document.edits !== edits
+  if (drawnMeanwhile && editor.host.openNew) openEach(editor, imported.drawings)
+  else {
+    if (imported.first) replaceWith(editor, imported.first)
+    if (editor.host.openNew) openEach(editor, imported.drawings.slice(1))
+  }
+  showNotes(editor, imported, name)
+  return null
+}
+
+// a large file takes a while: the Cancel stays until the import ends (its answer replaces it)
+const IMPORTING_TOAST_MS = 10 * 60_000
+
+/**
+ * The import, off the page with a Cancel, its first drawing read for this tab when
+ * `forThisTab`; why not when it was cancelled or cannot be read (said).
+ */
+async function vectorPages(
+  editor: Editor,
+  bytes: Uint8Array,
+  name: string,
+  forThisTab: boolean,
+  closed?: AbortSignal,
+): Promise<(ImportedVector & { first?: Project }) | EnglishKey> {
+  const controller = new AbortController()
+  closed?.addEventListener('abort', () => controller.abort(), { once: true })
+  editor.showToast(
+    msg('io.vector.importing', { name }),
+    'info',
+    { label: editor.t('export.cancel'), onClick: () => controller.abort() },
+    IMPORTING_TOAST_MS,
+  )
+  try {
+    const { runVectorImport } = await import('../io/vector-run')
+    const imported = await runVectorImport({ bytes, name }, controller.signal)
+    if (controller.signal.aborted) return 'io.vector.importFailed'
+    if ('error' in imported) {
+      editor.showToast(msg(imported.error), 'error')
+      return imported.error
+    }
+    const [drawing] = imported.drawings
+    if (!forThisTab || !drawing) return imported
+    const read = await readSvgFileInSlices(drawing.svg, drawing.name, controller.signal)
+    return { ...imported, first: read.project }
+  } catch {
+    if (!controller.signal.aborted) editor.showToast(msg('io.vector.importFailed'), 'error')
+    return 'io.vector.importFailed'
+  }
+}
+
+function openEach(editor: Editor, drawings: ImportedVector['drawings']): void {
+  for (const drawing of drawings)
+    editor.host.openNew!({
+      name: drawing.name,
+      bytes: new TextEncoder().encode(drawing.svg),
+      mimeType: 'image/svg+xml',
+    })
+}
+
+function replaceWith(editor: Editor, project: Project): void {
+  editor.document.execute(ReplaceProjectCommand(project, 'Import Illustrator or PDF'))
+  resetView(editor, 'design')
+}
+
+/** what was left out, or that it is done: either replaces the Cancel toast */
+function showNotes(editor: Editor, imported: ImportedVector, name: string): void {
+  const notes = imported.notes.map((note) => msg(note.key, note.vars))
+  editor.showToasts(notes.length ? notes : [msg('io.vector.imported', { name })])
 }

@@ -156,34 +156,41 @@ async function read(
   return { summary: `${summary}\n${JSON.stringify(outline)}` }
 }
 
-/** an importLottie file that cannot be read: that op's rejection, so best-effort goes on */
-class LottieFileError extends Error {
-  readonly op = 'importLottie'
+/** an importLottie or importVector file that cannot be read: that op's rejection, so best-effort goes on */
+class ImportFileError extends Error {
   constructor(
     readonly index: number,
+    readonly op: string,
     message: string,
   ) {
     super(message)
   }
 }
 
-/** importLottie's file read in as a data URL, as the app puts an attached file in */
-const inlineLottieFiles = (ops: unknown[], ctx: CommandContext) =>
+const FILE_OPS = new Set(['importLottie', 'importVector'])
+
+// PDFium and the importer load only for a batch with an importVector
+const readVectorPages = async (bytes: Uint8Array, name: string, pages: number[]) =>
+  (await import('../formats/pdf-vector')).readVectorPages(bytes, name, pages)
+
+/** an import op's file read in as a data URL, as the app puts an attached file in */
+const inlineImportFiles = (ops: unknown[], ctx: CommandContext) =>
   ops.map((op, index) => {
     const { op: name, file } = (op ?? {}) as { op?: unknown; file?: unknown }
-    if (name !== 'importLottie' || typeof file !== 'string' || file.startsWith('data:')) return op
+    if (typeof name !== 'string' || !FILE_OPS.has(name)) return op
+    if (typeof file !== 'string' || file.startsWith('data:')) return op
     let bytes
     try {
       bytes = readInput(resolveInputPath(file, ctx))
     } catch (err) {
-      throw new LottieFileError(index, err instanceof Error ? err.message : String(err))
+      throw new ImportFileError(index, name, err instanceof Error ? err.message : String(err))
     }
     return { ...(op as object), file: bytesToDataUrl(bytes, 'application/octet-stream') }
   })
 
 /** applies `ops`, or throws the shared op-batch error; nothing is written on a failure */
 async function applyBatch(project: SvgProject, ops: unknown[]) {
-  const result = await applySvgOps(project, ops)
+  const result = await applySvgOps(project, ops, undefined, readVectorPages)
   if ('failure' in result) {
     const f = opFailure(result.failure)
     throw new CliError(
@@ -227,11 +234,12 @@ async function apply(
         // an image href may name a picture file: embedded here, as design apply's src
         r = await applySvgOps(
           drawing.project,
-          inlineLottieFiles(inlinePictureSources(some, ctx, null, 'href'), ctx),
+          inlineImportFiles(inlinePictureSources(some, ctx, null, 'href'), ctx),
           tracer,
+          readVectorPages,
         )
       } catch (err) {
-        if (!(err instanceof PictureSourceError || err instanceof LottieFileError)) throw err
+        if (!(err instanceof PictureSourceError || err instanceof ImportFileError)) throw err
         const { index, op, message } = err
         return { failure: { index, op, code: 'file_not_found' as const, message } }
       }
@@ -341,7 +349,9 @@ export async function exportFile(
       reason: 'missing_argument',
       suggestion: `name the output, such as --out frame.${SVG_EXPORT_EXTENSIONS[format]}`,
     })
-  const wanted = SVG_EXPORT_EXTENSIONS[format]
+  // an APNG is a .png to every viewer, as the Export dialog names it
+  const wanted =
+    format === 'apng' && extension(out) === 'png' ? 'png' : SVG_EXPORT_EXTENSIONS[format]
   // frames: a folder, or the dialog's ZIP
   if (format !== 'frames' && extension(out) !== wanted)
     throw new CliError(
@@ -395,12 +405,24 @@ export async function exportFile(
       },
     }
   }
-  if (format === 'gif' || format === 'mp4' || format === 'webm' || format === 'frames') {
+  if (
+    format === 'gif' ||
+    format === 'apng' ||
+    format === 'animated-webp' ||
+    format === 'mp4' ||
+    format === 'webm' ||
+    format === 'frames'
+  ) {
     const { mediaFile, writeFrames } = await import('../formats/svg-media')
     const size = exportSize(project, { width, height, scale })
     const made = await mediaFile(
       project,
-      { format, scale: size.width / project.width, fps: fps ?? project.fps, background },
+      {
+        format: format === 'animated-webp' ? 'webp' : format,
+        scale: size.width / project.width,
+        fps: fps ?? project.fps,
+        background,
+      },
       ctx.env,
       () => findBrowser(ctx.env),
     )
@@ -409,8 +431,9 @@ export async function exportFile(
     let files: number | undefined
     if (folder) files = await writeFrames(output, made.bytes, force)
     else {
-      // a video the browser wrote as WebM is written beside the asked name, an output too
-      if (made.extension !== wanted)
+      // a video the browser wrote as WebM is written beside the asked name, an output too;
+      // the APNG writer calls its file a png
+      if (made.extension !== wanted && format !== 'apng')
         written = resolveOutput(
           `${output.slice(0, -extname(output).length)}.${made.extension}`,
           ctx,
@@ -419,7 +442,7 @@ export async function exportFile(
       await writeChecked(written, made.bytes)
     }
     return {
-      summary: `exported ${basename(path)} as ${format === 'frames' ? `${files ?? 'a ZIP of'} PNG frames` : made.extension.toUpperCase()} at ${size.width}×${size.height} px to ${basename(written)}${files === undefined ? ` (${made.bytes.length} bytes)` : ''}`,
+      summary: `exported ${basename(path)} as ${format === 'frames' ? `${files ?? 'a ZIP of'} PNG frames` : format === 'apng' ? 'APNG' : format === 'animated-webp' ? 'animated WebP' : made.extension.toUpperCase()} at ${size.width}×${size.height} px to ${basename(written)}${files === undefined ? ` (${made.bytes.length} bytes)` : ''}`,
       outputPath: written,
       detail: {
         format,

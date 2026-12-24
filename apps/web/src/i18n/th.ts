@@ -702,6 +702,7 @@ export default {
   saveFormat_apng: 'PNG แบบเคลื่อนไหว (.apng)',
   saveFormat_slides_webp: 'WebP แบบเคลื่อนไหว (.webp)',
   saveFormat_design_webp: 'WebP แบบเคลื่อนไหว (.webp)',
+  'saveFormat_svg_animated-webp': 'WebP แบบเคลื่อนไหว (.webp)',
   saveFormat_hyperframes: 'คอมโพสิชัน HyperFrames (.zip)',
   saveFormat_remotion: 'โปรเจกต์ Remotion (.zip)',
   saveFormat_astro: 'โปรเจกต์ Astro (.zip)',

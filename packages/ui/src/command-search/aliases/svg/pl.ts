@@ -14,6 +14,9 @@ export default {
   'svg.edit.ungroup': 'rozgrupuj obiekty, rozdziel grupę, rozwiąż grupę',
   'svg.edit.makeClip': 'maska przycinająca, ścieżka odcinania, przytnij do kształtu, clipping',
   'svg.edit.releaseClip': 'zwolnij maskę przycinającą, usuń ścieżkę odcinania, zdejmij maskę',
+  'svg.edit.makeMask':
+    'maska przezroczystości, zanikanie, maska luminancji, maska alfa, miękka maska, miękka krawędź',
+  'svg.edit.releaseMask': 'usuń maskę przezroczystości, zwolnij maskę, wyłącz maskę',
   'svg.edit.bringForward': 'przesuń do przodu, przesuń o warstwę wyżej, przesuń wyżej',
   'svg.edit.sendBackward': 'przesuń do tyłu, przesuń o warstwę niżej, przesuń niżej',
   'svg.edit.bringToFront': 'przesuń na wierzch, przenieś na sam przód, na pierwszy plan',

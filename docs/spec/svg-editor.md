@@ -57,10 +57,11 @@ Alpha ships it on, with no Preview label. With it off:
   action **New SVG Vector**, description "Vector drawings, icons and animations", untitled
   name "Untitled drawing";
   a new file is `Untitled.svg`, a blank 800 × 600 artboard.
-- **Home:** an SVG card that opens `.svg .lottie .json` (Lottie through File › Import
+- **Home:** an SVG card that opens `.svg .ai .lottie .json` (`.ai` as new
+  drawings, Import of .ai and PDF; Lottie through File › Import
   Lottie…, `imports` in the shell registry, never routed by the shell), saves `.svg` and
-  exports `.png .pdf .json .lottie .mp4 .webm .gif` (shell.md, Format bubbles; owner
-  decisions, 2026-11-12 and 2026-11-24), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
+  exports `.png .pdf .json .lottie .mp4 .webm .gif .apng .webp` (shell.md, Format bubbles; owner
+  decisions, 2026-11-12 and 2026-11-24; `.apng .webp` in Beta), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
   `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Image
   card does on narrow screens.
 - **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`). On
@@ -1313,6 +1314,46 @@ just before the release still snaps the rotation`;
   the animated SVG adds "-animated", so it never replaces the static one. A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
+- **APNG and animated WebP** (Beta, owner 2026-11-12):
+  two tabs after GIF, **Animated PNG (APNG)** and **Animated WebP**, with the GIF's options
+  (Scale, Background, Frames per second; disabled without animation, as GIF). The frames
+  come from the same loop as GIF, Cancel and the progress line included; the browser encodes
+  each frame (PNG or still WebP) and the artboard's animated picture sink
+  (`@gladoffice/artboard/export/video/animated-image`, over the shared writer
+  `@gladoffice/platform/animated-image`, Design's and Slides' own) puts them together, so no
+  encoder is added. Unlike video and GIF they keep the exact size and transparency: None or
+  a see-through ground stays transparent. They repeat as the drawing's Loop, as the GIF
+  (play once: the APNG's `acTL` plays and the WebP's `ANIM` loop count are 1). The APNG is
+  a `.png` named "-animated", so it never replaces the still PNG (`exportAs`, the CLI and the
+  batch name it `<stem>.apng`, the conversion table's `ext`); the WebP tab, and its command
+  in the editor's command search, show only where the canvas writes WebP (the artboard's
+  `canEncodeWebpFrames`, as Design; not in Safari). `exportAs` offers them as `apng` and `animated-webp` (`webp` is the picture
+  batch's still frame), with the GIF option group.
+  **Memory:** unlike a video or GIF encoder, the writer holds every distinct encoded frame
+  until the file is written, then writes the file once into one buffer of its size (no
+  further copies; the editor hands those bytes to the save as they are). So an export has a
+  budget: it stops as soon as its distinct frames pass 512 MB (artboard `MAX_FRAME_BYTES`;
+  repeated frames cost nothing), and is refused before the first frame when its raw pixels
+  (frames × width × height × 4 bytes) pass 16 GiB, which would need more than 32:1
+  compression to fit, or a WebP side passes 16,383 px (WebP's limit). Both say "This
+  animation is too large to save as an animated picture. Choose a smaller scale or fewer
+  frames per second, or export a video." (`export.animated.tooLarge`) and save nothing; the
+  CLI fails with the same reason. An APNG frame held longer than 65.5 s counts its delay in
+  hundredths of a second. No frame is shorter than 20 ms: Chrome and Firefox play a frame of
+  10 ms or less for 100 ms, so above 50 fps a frame holds on through the next ones (some are
+  dropped) and the length stays the same (Design's animated pictures too).
+  Acceptance (`io/video-export.test.ts`): `an APNG and an animated WebP have every frame,
+the exact size, the transparency and the Loop`, `Cancel stops an APNG export and returns
+nothing`, `an APNG or WebP too large to hold is refused with the dialog message, before its
+first frame when surely so`; (`components/ExportDialog/ExportDialog.test.ts`) `APNG and animated WebP save
+beside GIF with its options, transparency kept`, `a browser that writes no WebP frames is
+not offered the WebP tab`, `an APNG or WebP too large to hold says so and saves nothing`; (`mount-export.test.ts`) `a headless APNG and animated WebP take
+the GIF settings and are named as the conversion table says`; (`command-search.test.ts`) `a browser that writes no WebP frames has no Animated WebP command`; (`packages/artboard/src/export/video/animated-image.test.ts`)
+  `an APNG or animated WebP asked to play once says so`, `above 50 fps frames hold for at least 20 ms, so browsers play them at their speed`, `an animated picture stops past its
+frame budget, counting each distinct frame once`; (`packages/platform/tests/animated-image.test.ts`)
+  `an APNG frame held past 65.5 s keeps its length in hundredths of a second`. E2E
+  (`e2e/web/svg-export.spec.ts`): `the APNG and WebP tabs download animated
+pictures that keep transparency`.
 - **Optimized SVG** (owner decisions, 2026-11-24, Alpha; like Inkscape's "Optimized SVG"):
   a tab after Animated SVG that writes the drawing as the saved file's artwork (animated
   when it has tracks or attached parts, else static; the Text choice applies) run through
@@ -1532,6 +1573,42 @@ list`, tools/check-web-build).
   key's menu (Delete, Easing) as a right-click does. "No keyframes yet…" shows once, in the
   first layer row without keys. In Animate the shortcut hint (Space Play, `,` `.` Step
   frame) sits in the transport bar, not on the canvas.
+- **Curve editor** (owner, 2026-12-02; Beta): the transport bar's **Curves** button
+  (`svg.timeline.curves`, pressed while on; editor UI state, not saved) shows a graph in place
+  of the timeline's rows: the value of each number track of the selected layers and the
+  selected bone over the whole duration (else of the tracks with a selected key), overlaid,
+  each scaled to its own range with its easing's overshoot (a flat track ±1), in one of four
+  colours named in a legend; the playhead is a line. A **value axis** at the left shows round
+  ticks (1, 2 or 5 times a power of ten, about five) with grid lines for one track, in its
+  colour: the one clicked in the legend (its name pressed), else the one last dragged or
+  focused, else the first. Path data, colours and an IK bend have
+  no curve. Each segment is drawn through its own easing (a hold as a step); a linear, preset
+  or Bézier segment shows its two Bézier handles at the easing's points of the segment, hold,
+  bounce and elastic none (the Easing menu still sets those). **Drag** a handle: the segment
+  becomes a Bézier easing (x kept inside the segment, 0 to 1; y −1 to 2 of the value change, as
+  the easing editor; a flat segment keeps the handle's y). Drag a key: its value and its time, the time on whole frames inside the animation and never onto another key of its track (it stops at the last free frame); the value (opacity and IK mix 0 to 1, stroke width ≥ 0); the scale holds still during a drag. A drag is
+  one undo step. **Keys:** a key or handle takes focus (Tab); on a key ↑ ↓ change its value by a
+  hundredth of the track's range (Shift a tenth) and ← → move it a frame, never past 0 or the
+  duration nor onto another key; on a handle the arrows move it 0.01 (Shift 0.1); each press
+  is one undo step. **F** (the graph focused: a click on it, or a key or handle) frames the
+  selected keys, or every shown key when none is selected: the time window spans them with a
+  tenth more each side (at least 2.5 frames), and each track's range fits the keys drawn in it
+  and their neighbours; F again on the same keys shows the whole animation. Focusing or dragging a key selects it in the timeline, so Delete, copy and
+  paste work as there. The model is unchanged (the keys' `easing`); the agent's `setEasing`
+  (`node|bone, property, times, easing`) sets the same easing without the app (CLI `svg
+apply`, MCP `svg_apply`). The graph loads on first use, in the easing editor's chunk; the rows
+  stay until it is there. Acceptance
+  (`components/CurveEditor/CurveEditor.test.ts`): `shows the selected layer's number tracks
+overlaid, with keys and easing handles`, `with nothing selected it says how to show curves`,
+  `dragging a handle shapes the easing as a Bézier, in one undo step`, `dragging a key changes
+its value at its time, in the property's range`, `arrows nudge a key by a hundredth of its range
+or a frame, and a handle by 0.01`, `a hold, bounce or elastic segment has no handles`, `a scale
+holds the easing's overshoot, and a flat track is never zero high`, `a hold segment draws a
+step`, `a handle keeps its x inside the segment and its y in the easing range`, `dragging a key moves it in time on frames too, never onto another key`, `the axis shows the dragged or chosen track's values with round ticks`, `F frames the selected keys, and F again shows the whole animation`, `axis ticks are round values inside the range`, `a key lands on a frame inside the animation, never on another key`, `framing pads the keys, and a window fits the values of the keys it shows`;
+  (`agent/svg-ops.test.ts`) `animate: timing, keys with easing, moving and removing keys and
+tracks` (setEasing). E2E (written, to run at the next Chromium run,
+  `e2e/web/svg-curve-editor.spec.ts`): `the curve editor shapes a key's easing by dragging its
+handle, and undo takes it back`.
 
 ## Trace image
 
@@ -1823,6 +1900,257 @@ warning. Nothing is fetched: an image whose data is not inside the file is left 
   `gradient fills and strokes import as linear and radial gradients`,
   `a gradient exports as a Lottie gradient and imports back`,
   `every corpus file imports, draws as a player draws it and round-trips`.
+
+## Import of .ai and PDF
+
+Beta (owner, 2026-11-14; TODO.md, Vector editor: import Illustrator `.ai`, PDF and maybe
+EPS). File › Import Illustrator or PDF… reads an Illustrator `.ai` or a PDF into editable
+layers. An `.ai` from Illustrator CS on, saved with "Create PDF Compatible File" (the
+default), holds a whole PDF; that PDF is what is read, with PDFium, so the same code opens
+a PDF's vector art. One importer, `@gladoffice/pdf-vector` (core: no browser, no UI), turns
+each page into SVG, which the editor imports as any SVG; the editor, `gladoffice convert`
+and the MCP `convert` tool all call it. It reuses pdf2docx's document loader (through
+pdf2docx's root entry, as pdf2docx exports no loader subpath and stays as upstream has it)
+and `@gladoffice/platform`'s PNG writer and base64. PDFium's API says nothing of patterns,
+shadings or blend modes, so the page's content streams are also read with pdf-lib, into one
+paint event per object PDFium makes, paired in order by kind; a file pdf-lib cannot read
+still imports, without those.
+
+**The rule: every painting operator is drawn right or leaves a note, never dropped silently.**
+The clips, blend mode, opacity and visibility of an object or a group are applied in one place
+(`place`, `src/convert.ts`), on the outermost element. A file pdf-lib cannot read, such as an
+encrypted one, it reads from PDFium's own copy of it, saved without the encryption. Where the
+two readings do not have the same objects, an effect may be missing or misplaced, so the page
+gets the note `io.vector.simplified`.
+
+- **Pages.** The editor has one artboard per drawing, so each page (Illustrator: each
+  artboard, which its PDF writes as a page) opens as a drawing in its own tab, named after
+  the file with the page number (`logo 2.svg`), the size of its crop box (media box when it
+  has none). At most ten open at once; a longer file opens its first ten with a note saying
+  so (the CLI's `--pages n` writes any one page). A host that cannot open tabs (the editor
+  embedded alone) replaces the drawing in its one tab with the first page, as one undoable
+  step. No choice dialog: none is needed for the
+  usual one-artboard file, and closing extra tabs is the choice.
+- **Paths:** each path object becomes a `<path>`: moves, lines and cubic curves, closed
+  where the PDF closes them, in the page's space (y down, origin at the crop box's top left;
+  the object's and its forms' matrices applied to the points). Fill colour and opacity
+  (`fill-opacity`), the even-odd rule (`fill-rule="evenodd"`), stroke colour, opacity,
+  width, caps, joins and dashes (`stroke-dasharray`, `stroke-dashoffset`), widths and dashes
+  scaled with the drawing; a zero width is 1. A miter join has the PDF's limit, 10 by default
+  (`stroke-miterlimit`, 4 in SVG). A stroke stretched more one way than the other is drawn
+  evenly, with `io.vector.simplified`. A path that neither fills nor strokes is
+  only a clip and is left out.
+- **Text, the rule:** a run (a text object) stays editable text only when our own layout of it
+  puts every glyph where the PDF has it, and each code is one plain character. Everything else
+  is outlined by the font's own glyphs, by code, never by character; what cannot be outlined
+  leaves the note `io.vector.text`.
+  - _Our layout_ sets each glyph as far after the last as the PDF's font says, without kerning
+    or ligatures, which the `<text>` turns off (`font-kerning`, `font-variant-ligatures`).
+    The tolerance is 2 % of the font size (and the rounding of `TJ`) for every glyph of the run, not from one to the next
+    (`PLACE_TOLERANCE`). So letter spacing (`Tc`), word spacing and larger `TJ` gaps are
+    outlined.
+  - _One plain character:_ the font maps the code to one character that is no control or private
+    one, no other code of the font on the page has the same character (as a letter and its small
+    capital do), and no `ActualText` says other text for it.
+  - _By code:_ PDFium's API gives a glyph's outline and width by character only. So the pages
+    with text are copied with pdf-lib, each font's `ToUnicode` replaced by one that maps code c
+    to a character of its own (`src/codes.ts`), and PDFium is asked in that copy. No other font
+    reader is used. The copy is only read, never drawn: pictures are left out of it, a font
+    written inside the resources is mapped like any other, and before it is read, each text object
+    is put at a place of its own, as PDFium's text page leaves out one that repeats another in
+    nearly the same place. Glyph places are read in the text object's own space, and the file's
+    matrix places them.
+  - _Not outlined, so noted:_ a Type 3 font's text, a composite font that is not embedded,
+    the codes D800 to EAFF of a composite font (PDFium has too few characters it leaves alone;
+    in a Unicode-coded font these are surrogates and private use, in a GBK one rarer Han characters), and all text where the copy cannot be made: a file over
+    `paintMegabytes`, a page past `paintCharacters`.
+  - _Known limit:_ a font that has only the small capital of a letter, and says it is the plain
+    letter, cannot be told from the plain font by what PDFium gives.
+- **Text that stays:** a run whose font GladOffice draws as itself (a hosted family, a
+  metric-compatible face, or an Office name one stands in for: `drawsAsItself`,
+  `@gladoffice/fonts/hosted`) stays text: its string, family, size, weight, italic, fill and
+  stroke (width, opacity and gradients as a path's), placed by `x`/`y` or by a `transform` when it is turned, slanted or mirrored. Outlines
+  are one path per run, each glyph at its origin, so the drawing looks as it did
+  (Illustrator's text is mostly in Adobe fonts GladOffice does not have). Invisible text (render mode 3, OCR layers) is left out.
+  Text that clips (modes 4 to 7) does not: what it would have cut is drawn whole, with
+  `io.vector.simplified`.
+- **Pictures:** each image object becomes an `<image>` of a PNG `data:` URL at its own
+  pixel size (at most 16 megapixels, scaled down past that), its masks applied, placed by
+  its matrix, its clip a clipping group (turned with the picture for the render, as PDFium cuts
+  a soft-masked picture by it), and with its fill opacity (ExtGState `ca`) as `opacity`. A stencil painted with a pattern
+  has `io.vector.pattern`.
+- **Gradients:** an axial or radial shading (types 2 and 3), whether a pattern fills or
+  strokes with it or `sh` paints it, becomes a `linearGradient` or `radialGradient` in user
+  space, its points placed by the pattern's matrix, which starts from the page or form that
+  sets it (`sh`: from the matrix in force). A linear gradient under a slanting matrix gets the
+  axis that keeps its colour lines. A radial one runs between two circles, SVG's from a point:
+  the circles run on to the point where their radius is 0, the focus, and the stops start
+  further out (one that shrinks is turned round); equal radii, or circles not inside one
+  another, are no SVG gradient (`io.vector.shading`). One that becomes an ellipse has a
+  `gradientTransform`, which the editor keeps as written. An end without `Extend` gets a clear
+  stop; a `Background` or `BBox` is noted (`io.vector.simplified`). Stops are sampled from the shading's function (exponential,
+  stitching and sampled functions; RGB, grey, CMYK by the plain device formula, ICC by its
+  component count, spot colours through their tint transform). `sh` paints a page-sized
+  rectangle under the object's clip. A pattern fill PDFium reads as white or grey is never
+  painted solid: a tiling pattern or a shading that is no gradient here leaves the shape
+  unfilled with `io.vector.pattern`; a mesh (types 4–7) with `io.vector.mesh`.
+- **Blend modes:** an ExtGState blend mode (`BM`) becomes the object's `mix-blend-mode`
+  (svg-effects.md, Blend modes), on its clip group when it has one, as SVG isolates a clipped
+  group; Normal and unknown modes add nothing.
+- **Budget:** one import (all its pages) converts at most 100,000 objects and 64 megapixels
+  of pictures (`DEFAULT_BUDGET`); past it the rest of the file is left out with
+  `io.vector.budget`; so are path segments, gradient stops, dashes and text characters
+  past 5 million together (`parts`), as one form drawn many times could write a drawing
+  without a limit. The editor runs the conversion in a worker it can stop. A file over
+  100 MB (`paintMegabytes`) is drawn by PDFium alone, without its gradients, blend modes,
+  soft mask notes and picture opacity, with `io.vector.large`: reading them parses and copies
+  the whole file before any budget can stop it. So is a page past 64 million characters of
+  decoded content, all pages together (`paintCharacters`: every stream's decoded bytes, a
+  form's each time it is drawn, and 100 per paint event, saved state and function); a stream
+  stops decoding there.
+- **Clipping paths** become clipping groups (`<g clip-path>`, svg-effects.md, Clipping),
+  one per clip path of the object, nested, an even-odd one with `clip-rule="evenodd"` (PDFium
+  does not say the rule: the `W*` paths are known by where they start); a rectangle around the whole page (the artboard
+  clip Illustrator puts on everything) is left out.
+- **Groups:** a form XObject (Illustrator's groups, placed art) becomes a group. A transparency
+  group takes the opacity and blend mode it is drawn with as a whole, any other form's objects
+  one by one. The clips of a form with blending objects go on those objects, so that they
+  blend with the page; an isolated group has `isolation: isolate`. A knockout group, or
+  objects that blend with the page out of a faded or blended group, have
+  `io.vector.simplified`.
+- **Layers:** what is in a layer (OCG) that is off as the file opens, or that an OCMD rule
+  hides, comes in hidden (`display="none"`): marked content (`/OC … BDC`) and forms and pictures
+  with `/OC`.
+- **Left out, with a note** (once per kind per import): a shading the content streams do not
+  explain (`io.vector.shading`), other patterns (`io.vector.pattern`), meshes
+  (`io.vector.mesh`), a picture PDFium cannot read (`io.vector.picture`), a page's rotation
+  (`io.vector.rotated`), what is past the budget (`io.vector.budget`), soft masks
+  (`io.vector.mask`: an ExtGState `SMask`, luminosity or alpha, is not imported as an
+  opacity mask yet, so what it faded or cut out is drawn whole; `/None` turns it off), text without outlines
+  (`io.vector.text`), and what is drawn simpler (`io.vector.simplified`, above). Not kept:
+  Illustrator's live effects and symbols (they arrive as the PDF draws them), Acrobat layers
+  (the objects arrive, the layers do not).
+- **Files that cannot be read**, each with its message: an `.ai` saved without "Create PDF
+  Compatible File" (its only page says it "was saved without PDF Content"): re-save it with
+  that option (`io.vector.aiWithoutPdf`); an EPS or an `.ai` from before CS (PostScript;
+  the only interpreter, Ghostscript, is AGPL): save it as PDF or as a PDF-compatible `.ai`
+  (`io.vector.postscript`); a PDF locked with a password (`io.vector.locked`); anything
+  else (`io.vector.importFailed`). There is no `.ai` export: Illustrator opens our SVG and
+  PDF.
+- **CLI and MCP:** `gladoffice convert x.ai --to svg` and `convert x.pdf --to svg` write one
+  page's SVG, the first or `--pages n`; a range is refused (an SVG holds one page). The
+  notes are warnings; `detail` has `page`, `pages` and `warnings`. The MCP `convert` tool
+  takes the same `to` and `pages`. A file that cannot be read exits with the same reason as
+  above (`import_error`: `ai-without-pdf`, `postscript`, `not-pdf`).
+- **Loading and Cancel:** each import runs in a worker of its own (`io/vector-worker.ts`),
+  which loads the importer and PDFium (the build's own `pdfium.wasm`, no outside request,
+  through the one loader the PDF editor, the image editor and the CLI share,
+  `@gladoffice/platform/pdfium`),
+  so a large file never holds up the editor. While it runs a toast says "Importing
+  <name>…" with a Cancel button; Cancel terminates the worker and nothing opens. When it
+  ends, the notes (or "<name> imported.") replace that toast.
+- **From Home and by drop:** an `.ai` opened from Home, from the file list or dropped opens
+  in SVG Vector (`.ai` is an open-only format of the SVG kind: the Home card lists it,
+  nothing saves it). Its first page becomes the tab's drawing, the others open in tabs of
+  their own as above; the tab is named and saves as a new `.svg`, never over the `.ai`.
+  Save and export (also `exportAs`, for Batch convert and the CLI) wait for the import and
+  fail with its message when it fails, unless the user drew something since. Closing the tab
+  stops the import. What the user draws in the tab while it runs stays: every
+  page then opens in a tab of its own. A PDF
+  still opens in the PDF editor; File › Import Illustrator or PDF… reads one as art.
+- **Assistant:** svg_apply's `importVector` `{file: "attachment:<index>", page?}` (1-based,
+  the first when absent) replaces the drawing with that page as one undoable step, as
+  importLottie does; the notes are its warnings (`vector_import`), and a file that cannot be
+  read is the op's failure, with the message above. The app reads the page in the import
+  worker; `gladoffice svg apply` reads a local `file` path and hands `applySvgOps` the same
+  page reader on its own PDFium.
+- Acceptance (editor): `Cancel on the importing toast stops the import and opens nothing`,
+  `an .ai the shell opens fills this tab with its first page and opens the rest`,
+  `an .ai import whose tab closes stops and opens nothing`,
+  `an .ai the shell opens keeps what was drawn meanwhile and opens every page in a tab`
+  (`utils/vector-import.test.ts`), `the pages asked for are the ones converted`
+  (`io/vector-file.test.ts`), `an .ai opens as a new drawing that saves as .svg, never over
+the .ai`, `Save and export wait for the import, and fail when it fails`,
+  `a drawing made after a failed import saves again and exports after its first save`
+  (`mount-ai.test.ts`), `routes Logo.ai to svg` (`apps/web/tests/file-kind.test.ts`);
+  assistant: `replaces the drawing with the page asked for, keeping its name; later ops edit
+it`, `a file it cannot read, a missing page or no reader is a message, and nothing
+changes` (`agent/vector-op.test.ts`), `importVector replaces the drawing with a page of an
+attached .ai in one undo step` (`agent/surface.test.ts`), `svg apply importVector replaces
+the drawing with a page of an .ai` (`packages/cli/tests/svg.test.ts`); E2E
+  (`e2e/web/svg-import-vector.spec.ts`): `File › Import Illustrator or PDF opens each page in
+its own tab`, `an .ai dropped on Home opens in SVG Vector`.
+- Later: Acrobat layers as groups, soft masks as opacity masks (svg-effects.md, Opacity
+  masks).
+- Acceptance (`packages/pdf-vector/tests/rule.test.ts`):
+  `a blend mode inside a clip is on the clipped group, which is isolated`,
+  `an even-odd clip keeps its rule, a plain one beside it has none`,
+  `what a hidden layer holds comes in hidden, by marked content or on a form`,
+  `a transparency group fades and blends as one, any other form object by object`,
+  `what blends inside a clipped form reaches the page; an isolated group keeps it in`,
+  `a miter join keeps the limit of the PDF, 10 when it sets none`,
+  `stroked text keeps its width, opacity and pattern, as text and as outlines`,
+  `a stroke stretched one way is noted`, `text without outlines is noted; spaces are not`,
+  `a plain line stays editable, laid out without kerning or ligatures`,
+  `letter spacing and kerning gaps become outlines, each glyph where the PDF has it`,
+  `a ligature and a small capital are outlined by their codes, not their letters`,
+  `text that says other text than it shows is outlined as it shows`,
+  `text drawn twice in nearly one place is drawn twice`,
+  `a font written inside the resources is outlined as one with a number of its own`,
+  `a full-width comma of a Unicode-coded font has its label`,
+  `the copy by code holds no pictures`,
+  `a page over the object budget keeps the text before the limit, pictures or not`,
+  `text used as a clip is noted on what it would have cut`,
+  `a soft-masked picture under a slanted clip keeps its pixels`,
+  `a radial gradient that ends at a point or starts at a circle keeps its colours`,
+  `circles beside one another are no SVG gradient: left out with the note`,
+  `a gradient that does not go on past its ends is clear there`,
+  `a slanted linear gradient keeps its colour lines, a stretched radial one its ellipse`,
+  `sh is placed by the matrix in force and takes the opacity`,
+  `a pattern set in or before a form with a Matrix stays where it is`,
+  `an encrypted file keeps its gradients and blend modes`,
+  `content streams that cannot be read are noted, never silently drawn plain`; in the editor
+  `what an imported page says of clips, blending, layers and strokes reaches the drawing`
+  (`io/vector-file.test.ts`).
+- Acceptance (`packages/pdf-vector/tests/convert.test.ts`):
+  `a filled path keeps its colour, its curves and the page size, y down`,
+  `a stroke keeps its width, caps, joins, dashes and colour`,
+  `an even-odd fill keeps its rule and a scaled drawing scales its stroke`,
+  `fill and stroke opacity become fill-opacity and stroke-opacity`,
+  `a clipping path becomes a clip group around what it clips`,
+  `a clip around the whole page is left out`,
+  `text in a font the editor has stays text in its font, size and colour`,
+  `turned text keeps its turn as a transform`,
+  `text in a font the editor lacks becomes outlines where the glyphs are`,
+  `invisible text is left out`,
+  `an embedded picture keeps its pixels, transparency and place`,
+  `an axial pattern fill becomes a linear gradient placed by the pattern matrix`,
+  `a shading painted with sh becomes a gradient box under its clip`,
+  `a tiling pattern or a mesh fill is left out with its note, never painted solid`,
+  `a blend mode and a picture opacity are kept`,
+  `a soft mask is noted and its object kept whole; SMask None turns it off`,
+  `one import stops at its budget and notes what is left out`,
+  `a file past the paint budget is drawn by PDFium alone and noted`,
+  `segments, stops and text past the budget are left out and noted`,
+  `forms that multiply end at the paint work, and the page is drawn plain and noted`,
+  `a stream that expands past the paint work stops there`,
+  `a colour space that names itself leaves its gradient out`,
+  `many inline pictures are read in one pass`,
+  `an operator PDFium draws nothing for does not move later effects onto other objects`,
+  `a form XObject starts from the graphics state at its Do: opacity and pattern`,
+  `every page becomes its own drawing, or the listed ones`,
+  `an .ai saved without PDF content asks to re-save it with Create PDF Compatible File`,
+  `an EPS or a pre-CS .ai is refused as PostScript`,
+  `a PDF-compatible .ai opens without its artboard clip and keeps its drawing` (a 1 KB
+  hand-written `.ai`, `tests/fixtures/artboard.ai`: Illustrator's PieceInfo with an
+  AIPrivateData stub), `an .ai with PDF content opens like a PDF`,
+  `a damaged PDF throws the PDF load error`; the editor (`io/vector-file.test.ts`):
+  `paths, text and clipping paths become editable layers`,
+  `every page opens as its own drawing, at most ten at once`,
+  `an .ai without PDF content and a PostScript file say why`; the CLI
+  (`packages/cli/tests/pdf-vector.test.ts`, and the `pdf→svg`, `ai→svg` rows of
+  `conversion-matrix.test.ts`): `--pages picks the page an SVG holds`,
+  `a page range or a missing page is refused`, `MCP's convert turns an .ai into SVG`.
 
 ## AI
 
@@ -2465,7 +2793,7 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
   `node packages/cli/bin/gladoffice svg export …`):
 
   ```text
-  gladoffice svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|gif|mp4|webm|frames
+  gladoffice svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|gif|apng|animated-webp|mp4|webm|frames
     --out <file|folder> [--time <ms>] [--width <px> | --height <px> | --scale <n>]
     [--fps <n>] [--background #rrggbb|none] [--max-bytes <n>] [--force] [--json]
   ```
@@ -2500,6 +2828,15 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
     warning. A drawing that does not move is refused (`invalid_argument`, "add animation
     first: svg apply setKeys"), as the dialog disables those tabs; no browser: exit code 4,
     code `unavailable`.
+  - `apng`, `animated-webp` (Beta, owner 2026-11-12): the Export dialog's APNG and Animated
+    WebP (Export, APNG and animated WebP above) through the same `exportMedia` on the
+    design page, with the GIF's options; transparency kept (`--background none` or a drawing
+    without a ground), the drawing's Loop. The APNG is named `.apng` or `.png`, the WebP
+    `.webp`. `convert` takes `--to apng`, and `--to webp --animated` for the animated WebP
+    (`--to webp` alone stays one frame; MCP: the `convert` tool's `animated`); `--animated`
+    with another target is refused. Acceptance (`packages/cli/tests/svg-export-media.test.ts`):
+    `svg export names APNG and animated WebP files, and --animated is only for svg→webp`,
+    `svg export --format apng|animated-webp writes every frame, the Loop and the transparency`.
   - `lottie`: the editor's Lottie JSON; `dotlottie`: the `.lottie` container. Both are the
     app's headless export (`exportSvgAs` in `apps/svg/src/io/headless-export.ts`, the
     Export dialog's `lottieText` and `dotLottieBytes`), the one path for `svg export` and

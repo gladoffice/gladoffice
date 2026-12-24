@@ -733,6 +733,7 @@ export default {
   saveFormat_apng: 'PNG animato (.apng)',
   saveFormat_slides_webp: 'WebP animato (.webp)',
   saveFormat_design_webp: 'WebP animato (.webp)',
+  'saveFormat_svg_animated-webp': 'WebP animato (.webp)',
   saveFormat_hyperframes: 'Composizione HyperFrames (.zip)',
   saveFormat_remotion: 'Progetto Remotion (.zip)',
   saveFormat_astro: 'Progetto Astro (.zip)',

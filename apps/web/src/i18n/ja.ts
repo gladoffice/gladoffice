@@ -725,6 +725,7 @@ export default {
   saveFormat_apng: 'アニメーションPNG(.apng)',
   saveFormat_slides_webp: 'アニメーションWebP(.webp)',
   saveFormat_design_webp: 'アニメーションWebP(.webp)',
+  'saveFormat_svg_animated-webp': 'アニメーションWebP(.webp)',
   saveFormat_hyperframes: 'HyperFramesコンポジション(.zip)',
   saveFormat_remotion: 'Remotionプロジェクト(.zip)',
   saveFormat_astro: 'Astroプロジェクト(.zip)',

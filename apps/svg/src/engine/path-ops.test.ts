@@ -84,4 +84,33 @@ describe('path operations', () => {
     expect(Math.max(...inner)).toBeCloseTo(90, 1)
     expect(offsetPathData('M0 0 L10 0 L10 10 L0 10 Z', -20, undefined, clip)!.d).toBe('')
   })
+
+  it('a bevel offset cuts the corners straight', async () => {
+    const clip = await loadClipper()
+    const bevelled = offsetPathData('M0 0 L100 0 L100 100 L0 100 Z', 10, undefined, clip, {
+      join: 'bevel',
+    })!
+    const numbers = bevelled.d.match(/-?\d+(\.\d+)?/g)!.map(Number)
+    const points = numbers.flatMap((_, i) => (i % 2 ? [] : [[numbers[i]!, numbers[i + 1]!]]))
+    // a square grown with bevels has eight corners, one diagonal cut at each old corner
+    expect(new Set(points.map((p) => p.join())).size).toBe(8)
+    expect(points).toContainEqual([-10, 0])
+    expect(points).toContainEqual([0, -10])
+  })
+
+  it('a miter offset keeps sharp corners within the miter limit and bevels sharper ones', async () => {
+    const clip = await loadClipper()
+    const square = 'M0 0 L100 0 L100 100 L0 100 Z'
+    const mitred = offsetPathData(square, 10, undefined, clip, { join: 'miter' })!
+    expect(mitred.d.replace(/\s+/g, ' ')).toMatch(/-10 -10/)
+    expect(mitred.d).toMatch(/110 110/)
+    // a square's corner miter is √2 times the distance: a limit of 1.2 bevels it
+    const limited = offsetPathData(square, 10, undefined, clip, { join: 'miter', miterLimit: 1.2 })!
+    expect(limited.d).not.toMatch(/-10 -10/)
+    expect(limited.d).toMatch(/-10 0/)
+    // shrinking with miters keeps the corners square too
+    const shrunk = offsetPathData(square, -10, undefined, clip, { join: 'miter' })!
+    expect(shrunk.d).toMatch(/10 10/)
+    expect(shrunk.d).toMatch(/90 90/)
+  })
 })

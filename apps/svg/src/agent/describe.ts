@@ -251,6 +251,7 @@ function nodeOut(project: Project, id: NodeId, full: Set<NodeId>, seen: Set<Node
     ...(node.boneId ? { bone: node.boneId } : {}),
     ...effectsOut(node),
     ...(node.type === 'group' && node.clip ? { clip: true } : {}),
+    ...(node.type === 'group' && node.mask ? { mask: node.mask } : {}),
   }
   if (node.type === 'group') {
     const children = node.children

@@ -136,7 +136,7 @@ export const homeCardRegistry = [
     kind: 'svg',
     // File › Export: PNG, PDF, Optimized SVG, Lottie JSON, dotLottie, video, animated GIF
     // (svg-editor.md); the frame sequence's .zip is a viewer's format, which no card shows
-    exports: ['.png', '.pdf', '.svg', '.json', '.lottie', '.mp4', '.webm', '.gif'],
+    exports: '.png .pdf .svg .json .lottie .mp4 .webm .gif .apng .webp'.split(' '),
     alsoSaved: ['.svg'],
     newTypes: [['svg'], ['vector'], ['drawing']],
     feature: 'svg',

@@ -97,3 +97,16 @@ export function evalEasing(easing: Easing, t: number): number {
   }
   return evalBezier(easing.p1, easing.p2, time)
 }
+
+/**
+ * The cubic Bézier handles an easing draws with, or null where no Bézier describes it (hold,
+ * bounce, elastic); linear is the straight curve its handles sit on.
+ */
+export function easingHandles(easing: Easing): { p1: Vec2; p2: Vec2 } | null {
+  if (easing.kind === 'bezier') return { p1: { ...easing.p1 }, p2: { ...easing.p2 } }
+  if (easing.kind === 'linear') return { p1: { x: 0.25, y: 0.25 }, p2: { x: 0.75, y: 0.75 } }
+  if (easing.kind === 'hold') return null
+  if (easing.name === 'easeOutBounce' || easing.name === 'easeOutElastic') return null
+  const preset = EASING_PRESETS[easing.name]
+  return { p1: { ...preset.p1 }, p2: { ...preset.p2 } }
+}

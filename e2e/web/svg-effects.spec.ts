@@ -166,3 +166,63 @@ test('an arrow end chosen in Stroke draws on the canvas and is saved', async ({
   expect(saved).toContain('marker-end="url(#marker-end-1)"')
   expect(saved).toContain('data-gladoffice-marker="arrow"')
 })
+
+test('make opacity mask from the Edit menu masks the canvas and the saved file', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const path = testInfo.outputPath('mask.svg')
+  await writeFile(
+    path,
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">' +
+      '<rect id="photo" width="200" height="120" fill="#e01010"/>' +
+      '<circle id="fade" cx="100" cy="60" r="40" fill="#ffffff"/></svg>',
+  )
+  await openFile(page, path)
+  const svg = await editor(page, 'svg')
+  await selectLayers(svg, 'photo', 'fade')
+  await svg.getByRole('button', { name: 'Edit', exact: true }).click()
+  await svg.getByRole('menuitem', { name: 'Make Opacity Mask' }).click()
+
+  // the photo is drawn through the mask; the mask layer only inside the <mask>
+  const group = svg.locator('.artboard g[mask]')
+  await expect(group).toHaveCount(1)
+  await expect(group.locator('[data-node-id="photo"]')).toHaveCount(1)
+  await expect(group.locator('[data-node-id="fade"]')).toHaveCount(0)
+  const maskId = /url\(#([^)]+)\)/.exec((await group.getAttribute('mask'))!)![1]
+  await expect(svg.locator(`mask[id="${maskId}"] [data-node-id="fade"]`)).toHaveCount(1)
+
+  const saved = (await saveDownload(page, testInfo, 'mask-saved.svg')).bytes.toString('utf8')
+  expect(saved).toMatch(/<mask id="mask-1">\s*<circle /)
+  expect(saved).toContain('mask="url(#mask-1)"')
+})
+
+test('Offset path in the Path section offsets the selected path as one undo step', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const path = testInfo.outputPath('offset.svg')
+  await writeFile(
+    path,
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">' +
+      '<path id="box" d="M20 20 L120 20 L120 120 L20 120 Z" fill="#3276cd"/></svg>',
+  )
+  await openFile(page, path)
+  const svg = await editor(page, 'svg')
+  await selectLayers(svg, 'box')
+  await svg.getByRole('button', { name: 'Node', exact: true }).click()
+  const section = svg.locator('.path-node-section')
+  const distance = section.getByLabel('Offset', { exact: true })
+  await distance.fill('10')
+  await distance.press('Enter')
+  await section.getByRole('combobox', { name: 'Corners' }).click()
+  await svg.locator('[role="option"][data-value="bevel"]').click()
+  await section.locator('.path-offset-apply').click()
+
+  // the bevelled square reaches 10 px further out on each side
+  const shape = svg.locator('.artboard [data-node-id="box"] path')
+  await expect(shape).toHaveAttribute('d', /(^|[^\d.])10 20(?![\d.])/)
+  await expect(shape).toHaveAttribute('d', /(^|[^\d.])130 /)
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(shape).toHaveAttribute('d', 'M20 20 L120 20 L120 120 L20 120 Z')
+})

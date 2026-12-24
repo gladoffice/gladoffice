@@ -21,6 +21,8 @@ export const SVG_EXPORT_FORMATS = [
   'dotlottie',
   'optimized',
   'gif',
+  'apng',
+  'animated-webp',
   'mp4',
   'webm',
   'frames',
@@ -36,6 +38,9 @@ export const SVG_EXPORT_EXTENSIONS: Record<SvgExportFormat, string> = {
   dotlottie: 'lottie',
   optimized: 'svg',
   gif: 'gif',
+  // an APNG may also be named .png (exportFile)
+  apng: 'apng',
+  'animated-webp': 'webp',
   mp4: 'mp4',
   webm: 'webm',
   frames: 'zip',

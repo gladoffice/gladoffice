@@ -1,36 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // A page of a PDF as a picture (docs/spec/image-editor.md, Full image editor → Formats):
-// drawn by PDFium (@embedpdf/pdfium), the renderer the PDF editor loads, from the same
-// package and WebAssembly file, so the browser fetches it once for both. Loaded when a PDF
-// first opens here.
-import { init, type WrappedPdfiumModule } from '@embedpdf/pdfium'
+// drawn by PDFium, the one instance the PDF editor shares (`@gladoffice/platform/pdfium`).
+// Loaded when a PDF first opens here.
 import wasmUrl from '@embedpdf/pdfium/pdfium.wasm?url'
+import { configurePdfium, getPdfium, pdfiumSource, type Pdfium } from '@gladoffice/platform/pdfium'
 import { MAX_SIDE } from '../doc'
 import type { Pixels } from '../pixels'
 
 /** the resolution a page is drawn at */
 export const PAGE_DPI = 150
 
-let module: Promise<WrappedPdfiumModule> | undefined
-
-function pdfium(wasmBinary?: Uint8Array): Promise<WrappedPdfiumModule> {
-  module ??= init(
-    wasmBinary
-      ? { wasmBinary: wasmBinary.slice().buffer }
-      : {
-          locateFile: (file: string) =>
-            file.endsWith('.wasm') ? new URL(wasmUrl, document.baseURI).href : file,
-        },
-  )
-    .then((m) => {
-      m.PDFiumExt_Init()
-      return m
-    })
-    .catch((error) => {
-      module = undefined // a failed download is tried again at the next PDF
-      throw error
-    })
-  return module
+function pdfium(wasmBinary?: Uint8Array): Promise<Pdfium> {
+  // the PDF editor may have configured it already; a source set first is kept
+  const set = pdfiumSource()
+  if (wasmBinary) configurePdfium({ wasmBinary })
+  else if (!set.wasmUrl && !set.wasmBinary)
+    configurePdfium({ wasmUrl: new URL(wasmUrl, document.baseURI).href })
+  return getPdfium()
 }
 
 export interface PdfPages {

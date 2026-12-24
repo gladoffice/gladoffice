@@ -1917,6 +1917,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - [ ] SVG Vector opacity masks and Offset path control — branch `feat/beta-svg-offset-mask` (12b1efac5f), conflicts
   - [ ] Unit-field and colour-field P3s, Code & Text diff view layout on resize — branch `feat/beta-ui-leftovers` (d7e114be9b), merges clean
   - [ ] SVG Vector import of Illustrator .ai and PDF (@gladoffice/pdf-vector), import worker, importVector op — branch `feat/beta-vector-ai-import` (dc6dff4033), conflicts; it contains `feat/beta-vector-ai-import-shell` (b5c21bc057), the shell half, which goes when this one merges
+  - [ ] SVG Vector import of PDF: outline the codes D800 to EAFF of composite fonts too (rarer Han characters in a GBK-coded font, high glyph numbers in Identity-H); they are left out with the note `io.vector.text` (docs/spec/svg-editor.md, Text, the rule)
   - [ ] HyperFrames import maps skew, blur and inset to keyframe properties — branch `feat/beta-video-skew` (59c89e6b66), merges clean
   - [ ] Docs recovery copies for a refused save, on top of the strict writer (Codex r14) — branch `fix/docs-recovery-model` (fdad8965cd), conflicts; Beta together with `fix/retro-artboard`, which it contains; the per-window recovery design on `fix/docs-recovery-model-r8` was withdrawn
   - [ ] Docs: overflowing footnotes carry onto the next page (corpus 06, 2026-11-04) — branch `fix/office4-docs-footnote-continue` (5acd035821), conflicts; Beta (Docs pagination like Word); 13,000 commits behind, so a redo on the current pagination

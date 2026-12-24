@@ -256,6 +256,16 @@ export default {
   'timeline.loopHint':
     'Nonaktif: file yang disimpan diputar sekali lalu berhenti di frame terakhir',
   'timeline.autoKey': 'Auto-key',
+  'curves.toggle': 'Kurva',
+  'curves.toggleHint': 'Tampilkan keyframe sebagai kurva nilai untuk mengatur easing',
+  'curves.empty':
+    'Pilih lapisan atau tulang yang memiliki keyframe bernilai angka untuk melihat kurvanya.',
+  'curves.legend': 'Kurva yang ditampilkan',
+  'curves.graph': 'Kurva nilai',
+  'curves.axis': 'Sumbu nilai {track}',
+  'curves.axisHint': 'Tampilkan nilai kurva ini pada sumbu',
+  'curves.key': 'Keyframe {track} pada {time}',
+  'curves.handle': 'Pegangan easing {handle} untuk {track} setelah keyframe pada {time}',
   'timeline.autoKeyHint': 'Otomatis buat keyframe saat properti animasi diubah',
   'timeline.currentTimeDuration': 'Waktu saat ini dan durasi',
   'timeline.duration': 'Durasi',
@@ -353,6 +363,10 @@ export default {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'GIF beranimasi',
+  'export.apng': 'PNG beranimasi (APNG)',
+  'export.animatedWebp': 'WebP beranimasi',
+  'export.animated.tooLarge':
+    'Animasi ini terlalu besar untuk disimpan sebagai gambar beranimasi. Pilih skala yang lebih kecil atau kurangi bingkai per detik, atau ekspor sebagai video.',
   'export.frames': 'Urutan frame (ZIP)',
   'export.fps': 'Frame per detik',
   'export.progress': 'Frame {n} dari {total}',
@@ -803,4 +817,50 @@ export default {
   'code.notApplied': 'Belum diterapkan',
   'code.error': 'Gambar tidak berubah: {error}',
   'code.loadFailed': 'Editor kode tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.',
+  'menu.edit.makeMask': 'Buat masker opasitas',
+  'menu.edit.releaseMask': 'Lepaskan masker opasitas',
+  'io.lottie.maskIgnored':
+    'Masker opasitas tidak didukung oleh subset Lottie; lapisannya diekspor tanpa masker.',
+  'nodeEdit.offset': 'Geser batas path',
+  'nodeEdit.offsetDistance': 'Pergeseran',
+  'nodeEdit.offsetJoin': 'Sudut',
+  'nodeEdit.offsetJoin.round': 'Bulat',
+  'nodeEdit.offsetJoin.bevel': 'Serong',
+  'nodeEdit.offsetJoin.miter': 'Siku',
+  'nodeEdit.offsetMiterLimit': 'Batas sudut siku',
+  'nodeEdit.offsetRefused.empty':
+    'Batas path tidak digeser: tidak ada bagian “{name}” yang akan tersisa.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Batas path tidak digeser: “{name}” memiliki keyframe path yang tidak dapat diikuti oleh hasil pergeseran.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Batas path tidak digeser: data path “{name}” tidak dapat dibaca.',
+  'props.maskMode': 'Masker opasitas',
+  'props.maskMode.luminance': 'Luminans',
+  'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Impor file Illustrator atau PDF…',
+  'io.vector.importing': 'Mengimpor {name}…',
+  'io.vector.imported': '{name} telah diimpor.',
+  'io.vector.importFailed': 'Tidak dapat mengimpor file Illustrator atau PDF tersebut.',
+  'io.vector.aiWithoutPdf':
+    'File Illustrator ini disimpan tanpa konten PDF. Buka di Illustrator dan simpan kembali dengan opsi “Create PDF Compatible File” diaktifkan.',
+  'io.vector.postscript':
+    'Ini file EPS atau file Illustrator dari sebelum versi CS, sehingga tidak dapat dibaca GladOffice. Simpan sebagai PDF atau sebagai file Illustrator dengan opsi “Create PDF Compatible File” diaktifkan.',
+  'io.vector.locked':
+    'PDF ini terkunci dengan kata sandi. Hapus kata sandinya, lalu impor kembali.',
+  'io.vector.morePages':
+    'Membuka {count} halaman pertama dari total {total} halaman, masing-masing di tab tersendiri.',
+  'io.vector.shading': 'Satu arsiran yang tidak dapat dibaca tidak disertakan.',
+  'io.vector.pattern':
+    'Isian pola selain gradien tidak disertakan; bentuk-bentuk tersebut tidak memiliki isian.',
+  'io.vector.mesh': 'Gradien jala tidak disertakan.',
+  'io.vector.mask':
+    'Masker lembut tidak disertakan; bagian yang dipudarkan atau dipotong oleh masker tetap digambar utuh.',
+  'io.vector.budget': 'Isi file melebihi batas untuk sekali impor; sisanya tidak disertakan.',
+  'io.vector.large':
+    'File terlalu besar untuk membaca gradien, mode paduan, dan masker lembut; gambar ditampilkan tanpa efek tersebut.',
+  'io.vector.picture': 'Satu gambar tidak dapat dibaca dan tidak disertakan.',
+  'io.vector.rotated': 'Halaman diputar dalam file; halaman diimpor tanpa rotasi.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

@@ -812,7 +812,7 @@
       "kind": "svg",
       "category": "images",
       "feature": "svg",
-      "opens": ["svg"],
+      "opens": ["svg", "ai"],
       "targets": [
         {
           "id": "png",
@@ -907,6 +907,19 @@
           "id": "gif",
           "ext": "gif",
           "via": "export",
+          "options": "gif"
+        },
+        {
+          "id": "apng",
+          "ext": "apng",
+          "via": "export",
+          "options": "gif"
+        },
+        {
+          "id": "animated-webp",
+          "ext": "webp",
+          "via": "export",
+          "needs": "webp",
           "options": "gif"
         }
       ]

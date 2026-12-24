@@ -179,8 +179,9 @@ gladoffice svg insert-asset walk.svg --asset <id> [--out copy.svg]   # one group
 gladoffice svg insert-asset poster.glad --asset <id> [--id <image-id> | --page 0 --width 400 [--x 120 --y 80]]   # an SVG picture: into an image element, or a new picture (centred unless --x/--y place its top left)
 gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.webp [--time 500] [--width 480 | --height 480 | --scale 2] [--background '#ffffff'|none] [--max-bytes 32768]   # a frame (local Chrome) or the animation
 gladoffice svg export walk.svg --format pdf --out walk.pdf [--time 500]   # a vector PDF page the artboard's size (no browser)
-gladoffice svg export walk.svg --format gif|mp4|webm|frames --out walk.gif [--fps 24] [--scale 2]   # the animation (local Chrome); frames: PNGs in a folder, or a .zip
-gladoffice convert walk.svg --to pdf|gif|mp4|zip   # the same exporters through convert (and the MCP convert tool)
+gladoffice svg export walk.svg --format gif|apng|animated-webp|mp4|webm|frames --out walk.gif [--fps 24] [--scale 2]   # the animation (local Chrome); APNG (.apng or .png) and animated WebP keep transparency; frames: PNGs in a folder, or a .zip
+gladoffice convert walk.svg --to pdf|gif|apng|mp4|zip   # the same exporters through convert (and the MCP convert tool)
+gladoffice convert walk.svg --to webp --animated   # the animation as an animated WebP (without --animated: one frame)
 gladoffice svg export walk.svg --format optimized --out walk.min.svg [--svgo '{"floatPrecision": 2, "plugins": {"removeTitle": true}}']   # a smaller plain SVG through SVGO, without the editor model (--svgo: JSON or a JSON file)
 gladoffice convert walk.svg --to svg [--svgo options.json]   # the same Optimized SVG through convert and export
 

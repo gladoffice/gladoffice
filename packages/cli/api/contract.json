@@ -150,6 +150,7 @@
     },
     "convert": {
       "options": {
+        "animated": "switch",
         "background": "value",
         "bitrate": "value",
         "bits": "value",
@@ -291,6 +292,7 @@
     },
     "export": {
       "options": {
+        "animated": "switch",
         "background": "value",
         "bitrate": "value",
         "bits": "value",
@@ -646,7 +648,7 @@
         "x": "value",
         "y": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px] [--y px] [--lang code] [--dry-run] [--out <path>] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|apng|animated-webp|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px] [--y px] [--lang code] [--dry-run] [--out <path>] [--force]"
     },
     "text": {
       "options": {
@@ -31779,6 +31781,20 @@
         },
         "group": "document"
       },
+      "importVector": {
+        "fields": {
+          "file": {
+            "required": true,
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          }
+        },
+        "group": "document"
+      },
       "joinPath": {
         "fields": {
           "from": {
@@ -31819,6 +31835,31 @@
           }
         },
         "group": "path"
+      },
+      "mask": {
+        "fields": {
+          "id": {
+            "type": "string"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "required": true,
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "luminance",
+              "alpha"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "group": "shapes"
       },
       "moveInto": {
         "fields": {
@@ -31906,11 +31947,32 @@
             "minItems": 1,
             "required": true,
             "type": "array"
+          },
+          "join": {
+            "enum": [
+              "round",
+              "bevel",
+              "miter"
+            ]
+          },
+          "miterLimit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number"
           }
         },
         "group": "path"
       },
       "releaseClip": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "shapes"
+      },
+      "releaseMask": {
         "fields": {
           "id": {
             "required": true,
@@ -32194,6 +32256,74 @@
         },
         "group": "document"
       },
+      "setEasing": {
+        "fields": {
+          "bone": {
+            "type": "string"
+          },
+          "easing": {
+            "anyOf": [
+              {
+                "enum": [
+                  "linear",
+                  "hold",
+                  "easeInQuad",
+                  "easeOutQuad",
+                  "easeInOutQuad",
+                  "easeInCubic",
+                  "easeOutCubic",
+                  "easeInOutCubic",
+                  "easeInBack",
+                  "easeOutBack",
+                  "easeInOutBack",
+                  "easeOutBounce",
+                  "easeOutElastic"
+                ]
+              },
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            ],
+            "required": true
+          },
+          "node": {
+            "type": "string"
+          },
+          "property": {
+            "enum": [
+              "x",
+              "y",
+              "rotation",
+              "scaleX",
+              "scaleY",
+              "opacity",
+              "fillColor",
+              "strokeColor",
+              "strokeWidth",
+              "pathD",
+              "dashOffset",
+              "ikMix",
+              "ikBend"
+            ],
+            "required": true
+          },
+          "times": {
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "animate"
+      },
       "setHidden": {
         "fields": {
           "hidden": {
@@ -32327,6 +32457,22 @@
           "locked": {
             "required": true,
             "type": "boolean"
+          }
+        },
+        "group": "shapes"
+      },
+      "setMaskMode": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "luminance",
+              "alpha"
+            ],
+            "required": true
           }
         },
         "group": "shapes"
@@ -33506,6 +33652,9 @@
         "readOnlyHint": false
       },
       "params": {
+        "animated": {
+          "type": "boolean"
+        },
         "background": {
           "type": "string"
         },

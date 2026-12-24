@@ -8,12 +8,13 @@
   import CanvasNode from './CanvasNode.svelte'
   import { drawnPath } from '../../engine/path-edit'
   import { arcPathData, isPartialEllipse } from '../../model/arc'
-  import { clipShapeOf, drawnChildren } from '../../model/clip'
+  import { clipShapeOf, drawnChildren, MASK_REGION, maskLayerOf } from '../../model/clip'
   import { canvasMarkup } from '../../io/svg-preserve'
   import { FIRST_DRAW, type FirstDraw } from './first-draw.svelte'
   import {
     clipId,
     effectAttributes,
+    maskId,
     GHOST_RENDER,
     polygonPoints,
     preservedAttributes,
@@ -51,16 +52,28 @@
   const x = $derived(node?.origin?.x ?? 0)
   const y = $derived(node?.origin?.y ?? 0)
   const nextAncestors = $derived(new Set(ancestors).add(id))
+  const maskLayer = $derived(maskLayerOf({ nodes }, node))
   // a kept clip-path (preserved attributes) stays unless the group is a clipping group
 </script>
 
 {#if node && node.visible && !ancestors.has(id)}
   {#if node.type === 'group'}
     {@const children = drawnChildren({ nodes }, node)}
+    {#if maskLayer}
+      <!-- a sibling, so the masked group never contains its own mask -->
+      <mask
+        {...MASK_REGION}
+        id={maskId(node.id, idPrefix)}
+        style:mask-type={node.mask === 'alpha' ? 'alpha' : undefined}
+      >
+        <CanvasNode {nodes} id={maskLayer.id} ancestors={nextAncestors} />
+      </mask>
+    {/if}
     <g
       {...preservedAttributes(node)}
       {...effectAttributes(node, idPrefix)}
       {...clipShapeOf({ nodes }, node) ? { 'clip-path': `url(#${clipId(node.id, idPrefix)})` } : {}}
+      {...maskLayer ? { mask: `url(#${maskId(node.id, idPrefix)})` } : {}}
       data-node-id={ghost ? undefined : node.id}
       data-node-type={ghost ? undefined : node.type}
       {transform}

@@ -715,6 +715,7 @@ export default {
   saveFormat_apng: 'PNG động (.apng)',
   saveFormat_slides_webp: 'WebP động (.webp)',
   saveFormat_design_webp: 'WebP động (.webp)',
+  'saveFormat_svg_animated-webp': 'WebP động (.webp)',
   saveFormat_hyperframes: 'Composition HyperFrames (.zip)',
   saveFormat_remotion: 'Dự án Remotion (.zip)',
   saveFormat_astro: 'Dự án Astro (.zip)',

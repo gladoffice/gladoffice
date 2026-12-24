@@ -255,6 +255,15 @@ export default {
   'timeline.loop': 'लूप',
   'timeline.loopHint': 'बंद: सहेजी गई फ़ाइल एक बार चलकर अंतिम फ़्रेम पर रुक जाती है',
   'timeline.autoKey': 'ऑटो-कीफ़्रेम',
+  'curves.toggle': 'कर्व',
+  'curves.toggleHint': 'ईज़िंग का आकार तय करने के लिए कीफ़्रेम को मानों के कर्व के रूप में दिखाएँ',
+  'curves.empty': 'कर्व देखने के लिए कोई लेयर या बोन चुनें जिसमें संख्यात्मक कीफ़्रेम हों।',
+  'curves.legend': 'दिख रहे कर्व',
+  'curves.graph': 'मानों के कर्व',
+  'curves.axis': '{track} के मानों की धुरी',
+  'curves.axisHint': 'इस कर्व के मान धुरी पर दिखाएँ',
+  'curves.key': '{time} पर {track} का कीफ़्रेम',
+  'curves.handle': '{time} वाले कीफ़्रेम के बाद {track} का ईज़िंग हैंडल {handle}',
   'timeline.autoKeyHint': 'ऐनिमेट किए गए गुणों में बदलावों पर अपने-आप कीफ़्रेम बनाएँ',
   'timeline.currentTimeDuration': 'वर्तमान समय और अवधि',
   'timeline.duration': 'अवधि',
@@ -352,6 +361,10 @@ export default {
   'export.video.mp4': 'वीडियो (MP4)',
   'export.video.webm': 'वीडियो (WebM)',
   'export.gif': 'ऐनिमेटेड GIF',
+  'export.apng': 'ऐनिमेटेड PNG (APNG)',
+  'export.animatedWebp': 'ऐनिमेटेड WebP',
+  'export.animated.tooLarge':
+    'यह ऐनिमेशन ऐनिमेटेड इमेज के रूप में सहेजने के लिए बहुत बड़ा है। छोटा स्केल या प्रति सेकंड कम फ़्रेम चुनें, या वीडियो निर्यात करें।',
   'export.frames': 'फ़्रेम सीक्वेंस (ZIP)',
   'export.fps': 'फ़्रेम प्रति सेकंड',
   'export.progress': 'फ़्रेम {n} / {total}',
@@ -803,4 +816,48 @@ export default {
   'code.notApplied': 'बदलाव लागू नहीं हुए',
   'code.error': 'कुछ नहीं बदला: {error}',
   'code.loadFailed': 'कोड एडिटर लोड नहीं हो सका। फिर कोशिश करने के लिए पेज रीलोड करें।',
+  'menu.edit.makeMask': 'अपारदर्शिता मास्क बनाएँ',
+  'menu.edit.releaseMask': 'अपारदर्शिता मास्क अलग करें',
+  'io.lottie.maskIgnored':
+    'Lottie के समर्थित फ़ीचरों में अपारदर्शिता मास्क शामिल नहीं हैं। उनकी लेयर बिना मास्क के निर्यात की गईं।',
+  'nodeEdit.offset': 'पाथ ऑफ़सेट करें',
+  'nodeEdit.offsetDistance': 'ऑफ़सेट',
+  'nodeEdit.offsetJoin': 'कोने',
+  'nodeEdit.offsetJoin.round': 'गोल',
+  'nodeEdit.offsetJoin.bevel': 'बेवल',
+  'nodeEdit.offsetJoin.miter': 'माइटर',
+  'nodeEdit.offsetMiterLimit': 'माइटर की सीमा',
+  'nodeEdit.offsetRefused.empty': 'ऑफ़सेट नहीं किया गया: “{name}” का कुछ भी नहीं बचेगा।',
+  'nodeEdit.offsetRefused.keyframes':
+    'ऑफ़सेट नहीं किया गया: “{name}” में पाथ के कीफ़्रेम हैं, जिनका ऑफ़सेट अनुसरण नहीं कर सकता।',
+  'nodeEdit.offsetRefused.unreadable':
+    'ऑफ़सेट नहीं किया गया: “{name}” का पाथ डेटा पढ़ा नहीं जा सका।',
+  'props.maskMode': 'अपारदर्शिता मास्क',
+  'props.maskMode.luminance': 'ल्यूमिनेंस',
+  'props.maskMode.alpha': 'ऐल्फ़ा',
+  'menu.file.importVector': 'Illustrator या PDF आयात करें…',
+  'io.vector.importing': '{name} आयात हो रहा है…',
+  'io.vector.imported': '{name} आयात किया गया।',
+  'io.vector.importFailed': 'वह Illustrator या PDF फ़ाइल आयात नहीं हो सकी।',
+  'io.vector.aiWithoutPdf':
+    'यह Illustrator फ़ाइल PDF सामग्री के बिना सहेजी गई थी। इसे Illustrator में खोलें और “PDF के साथ संगत फ़ाइल बनाएँ” विकल्प चालू करके फिर से सहेजें।',
+  'io.vector.postscript':
+    'यह EPS फ़ाइल है या CS से पुराने Illustrator संस्करण की फ़ाइल है, जिसे GladOffice नहीं पढ़ सकता। इसे PDF के रूप में सहेजें, या “PDF के साथ संगत फ़ाइल बनाएँ” विकल्प चालू करके Illustrator फ़ाइल के रूप में सहेजें।',
+  'io.vector.locked': 'यह PDF पासवर्ड से लॉक है। पासवर्ड हटाकर इसे फिर से आयात करें।',
+  'io.vector.morePages': 'कुल {total} में से पहले {count} पृष्ठ खुले, हर पृष्ठ अलग टैब में।',
+  'io.vector.shading': 'जो शेडिंग पढ़ी नहीं जा सकी, उसे छोड़ दिया गया।',
+  'io.vector.pattern':
+    'ग्रेडिएंट के अलावा पैटर्न फ़िल छोड़ दिए गए। उन आकृतियों में कोई फ़िल नहीं है।',
+  'io.vector.mesh': 'मेश ग्रेडिएंट छोड़ दिए गए।',
+  'io.vector.mask':
+    'सॉफ़्ट मास्क छोड़ दिए गए। जिन हिस्सों को उन्होंने ज़्यादा पारदर्शी बनाया या छिपाया था, वे अब पूरे दिखते हैं।',
+  'io.vector.budget':
+    'फ़ाइल की सामग्री एक बार में आयात की जा सकने वाली सीमा से ज़्यादा है। बाकी सामग्री छोड़ दी गई।',
+  'io.vector.large':
+    'फ़ाइल इतनी बड़ी है कि उसके ग्रेडिएंट, ब्लेंड मोड और सॉफ़्ट मास्क पढ़े नहीं जा सकते। सामग्री इन प्रभावों के बिना दिखाई गई है।',
+  'io.vector.picture': 'एक इमेज पढ़ी नहीं जा सकी, इसलिए उसे छोड़ दिया गया।',
+  'io.vector.rotated': 'फ़ाइल में पृष्ठ घूमा हुआ है। उसे बिना घुमाए आयात किया गया।',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

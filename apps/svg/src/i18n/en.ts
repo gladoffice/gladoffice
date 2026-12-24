@@ -6,6 +6,7 @@ export const en = {
   'menu.view': 'View',
   'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'Import Lottie…',
+  'menu.file.importVector': 'Import Illustrator or PDF…',
   'menu.file.export': 'Export…',
   'menu.edit.undo': 'Undo',
   'menu.edit.redo': 'Redo',
@@ -17,6 +18,8 @@ export const en = {
   'menu.edit.ungroup': 'Ungroup',
   'menu.edit.makeClip': 'Make Clipping Mask',
   'menu.edit.releaseClip': 'Release Clipping Mask',
+  'menu.edit.makeMask': 'Make Opacity Mask',
+  'menu.edit.releaseMask': 'Release Opacity Mask',
   'menu.edit.convertToPath': 'Convert to Path',
   'menu.edit.traceImage': 'Trace image…',
   'menu.edit.reversePath': 'Reverse Path Direction',
@@ -201,6 +204,20 @@ export const en = {
   'nodeEdit.breakHint': 'Select one point inside a path, or any point of a closed path',
   'nodeEdit.join': 'Join end points',
   'nodeEdit.joinHint': 'Select two end points of open paths in one layer',
+  'nodeEdit.offset': 'Offset path',
+  'nodeEdit.offsetDistance': 'Offset',
+  'nodeEdit.offsetJoin': 'Corners',
+  'nodeEdit.offsetJoin.round': 'Round',
+  'nodeEdit.offsetJoin.bevel': 'Bevel',
+  'nodeEdit.offsetJoin.miter': 'Miter',
+  'nodeEdit.offsetMiterLimit': 'Miter limit',
+  'nodeEdit.offsetRefused.empty': 'Not offset: nothing of “{name}” would be left.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Not offset: “{name}” has path keyframes, which an offset cannot follow.',
+  'nodeEdit.offsetRefused.unreadable': 'Not offset: the path data of “{name}” cannot be read.',
+  'props.maskMode': 'Opacity mask',
+  'props.maskMode.luminance': 'Luminance',
+  'props.maskMode.alpha': 'Alpha',
   'nodeEdit.openPath': 'Open path',
   'nodeEdit.keyframeSkipped': '1 keyframe has a different path structure and was not changed',
   'nodeEdit.keyframesSkipped':
@@ -306,6 +323,15 @@ export const en = {
   'timeline.loop': 'Loop',
   'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
   'timeline.autoKey': 'Auto-key',
+  'curves.toggle': 'Curves',
+  'curves.toggleHint': 'Show the keyframes as value curves, to shape their easing',
+  'curves.empty': 'Select a layer or a bone with number keyframes to see its curves.',
+  'curves.legend': 'Curves shown',
+  'curves.graph': 'Value curves',
+  'curves.axis': 'Value axis of {track}',
+  'curves.axisHint': 'Show this curve’s values on the axis',
+  'curves.key': '{track} key at {time}',
+  'curves.handle': '{track} easing handle {handle} after the key at {time}',
   'timeline.autoKeyHint': 'Auto-key animated property changes',
   'timeline.currentTimeDuration': 'Current time and duration',
   'timeline.duration': 'Duration',
@@ -401,6 +427,10 @@ export const en = {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'Animated GIF',
+  'export.apng': 'Animated PNG (APNG)',
+  'export.animatedWebp': 'Animated WebP',
+  'export.animated.tooLarge':
+    'This animation is too large to save as an animated picture. Choose a smaller scale or fewer frames per second, or export a video.',
   'export.frames': 'Frame sequence (ZIP)',
   'export.fps': 'Frames per second',
   'export.progress': 'Frame {n} of {total}',
@@ -440,6 +470,28 @@ export const en = {
 
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
+  'io.vector.importing': 'Importing {name}…',
+  'io.vector.imported': '{name} imported.',
+  'io.vector.importFailed': 'Unable to import that Illustrator or PDF file.',
+  'io.vector.aiWithoutPdf':
+    'This Illustrator file was saved without PDF content. Open it in Illustrator and save it again with “Create PDF Compatible File” turned on.',
+  'io.vector.postscript':
+    'This is an EPS file or an Illustrator file from before CS, which GladOffice cannot read. Save it as PDF, or as an Illustrator file with “Create PDF Compatible File” turned on.',
+  'io.vector.locked':
+    'This PDF is locked with a password. Remove the password and import it again.',
+  'io.vector.morePages': 'Opened the first {count} of {total} pages, each in its own tab.',
+  'io.vector.shading': 'A shading that could not be read was left out.',
+  'io.vector.pattern':
+    'Pattern fills other than gradients were left out; those shapes have no fill.',
+  'io.vector.mesh': 'Mesh gradients were left out.',
+  'io.vector.mask': 'Soft masks were left out; what they faded or cut out is drawn whole.',
+  'io.vector.budget': 'The file holds more than one import takes; the rest was left out.',
+  'io.vector.large':
+    'The file is too large to read its gradients, blend modes and soft masks; they are drawn plain.',
+  'io.vector.picture': 'A picture could not be read and was left out.',
+  'io.vector.rotated': 'The page is turned in the file; it was imported unturned.',
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
   'toast.placeImageFailed': 'Unable to place that picture.',
   'toast.pressToPaste': 'Press {key} to paste',
 
@@ -640,6 +692,8 @@ export const en = {
     'Blur and drop shadow are not supported by the Lottie subset and were left out.',
   'io.lottie.clipIgnored':
     'Clipping groups are not supported by the Lottie subset; their layers were written unclipped.',
+  'io.lottie.maskIgnored':
+    'Opacity masks are not supported by the Lottie subset; their layers were written unmasked.',
   'io.lottie.blendIgnored': 'Blend modes are not supported by the Lottie subset and were left out.',
   'io.lottie.markersIgnored':
     'Line end markers are not supported by the Lottie subset and were left out.',

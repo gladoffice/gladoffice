@@ -67,7 +67,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'html',
       },
       { key: 'exact', kind: 'boolean', description: '.glad→html: auto layout fixed' },
-      { key: 'pages', description: '.glad/.pptx: range 1-3,5' },
+      { key: 'pages', description: '.glad/.pptx: range 1-3,5; .ai/.pdf→svg: one page' },
       { key: 'transparent', kind: 'boolean', description: '.glad/.pptx→png' },
       {
         key: 'seconds_per_page',
@@ -83,6 +83,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'height', kind: 'number', description: 'svg: px' },
       { key: 'background', description: 'svg: #rrggbb|none' },
       { key: 'max_bytes', option: 'max-bytes', kind: 'number', description: 'svg png/webp' },
+      { key: 'animated', kind: 'boolean', description: 'svg→webp: animated WebP' },
       // glad→mp4 (docs/spec/video.md, 6)
       { key: 'fps', kind: 'number', description: 'video 30, gif/apng/webp 15; video→gif 1-24' },
       { key: 'start', kind: 'number', description: 'video→gif: s' },

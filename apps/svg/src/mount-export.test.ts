@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Export dialog's Lottie, dotLottie, video and GIF through `exportAs`, with no dialog
+// The Export dialog's Lottie, dotLottie, video, GIF, APNG and WebP through `exportAs`, with no dialog
 // (docs/spec/conversions.md 10.7). The encoder module is faked: its codec choice is tested in
 // the artboard package; here only what reaches it and what comes back are checked.
 import { strFromU8, unzipSync } from 'fflate'
@@ -64,6 +64,25 @@ vi.mock('@gladoffice/artboard/video-encoder', () => {
     gifSink: (_canvas: unknown, fps: number) => sink('gif', fps, 'gif', 'image/gif'),
   }
 })
+// the artboard's APNG and animated WebP sink: what it was opened with and fed
+vi.mock('@gladoffice/artboard/export/video/animated-image', () => ({
+  AnimatedImageTooLargeError: class extends Error {},
+  animatedImageFile: (format: string) =>
+    format === 'apng'
+      ? { mimeType: 'image/apng', ext: 'png' }
+      : { mimeType: 'image/webp', ext: 'webp' },
+  animatedImageFrames: (canvas: HTMLCanvasElement, format: string, fps: number) => {
+    const record = { kind: format, fps, frames: 0 }
+    encoder.sinks.push(record)
+    encoder.probes.push({ width: canvas.width, height: canvas.height, fps })
+    return {
+      add: async () => {
+        record.frames++
+      },
+      finish: () => new Uint8Array([8, 8]),
+    }
+  },
+}))
 
 function animatedProject(): Project {
   const rect = createRect({ id: 'box', name: 'Box', width: 40, height: 40 })
@@ -148,6 +167,8 @@ describe('SVG editor exportAs', () => {
       'mp4',
       'webm',
       'gif',
+      'apng',
+      'animated-webp',
     ])
 
     // the dialog's defaults, named apart from the drawing (svg-editor.md, Optimized SVG)
@@ -181,6 +202,24 @@ describe('SVG editor exportAs', () => {
 
     const gif = await handle.exportAs!('gif')
     expect(gif).toMatchObject({ name: 'wave.gif', mimeType: 'image/gif' })
+    handle.dispose()
+  })
+
+  it('a headless APNG and animated WebP take the GIF settings and are named as the conversion table says', async () => {
+    const handle = await open(animatedProject())
+    const apng = await handle.exportAs!('apng')
+    expect(apng).toMatchObject({ name: 'wave.apng', mimeType: 'image/apng' })
+    const webp = await handle.exportAs!('animated-webp', { settings: { width: 360, fps: 10 } })
+    expect(webp).toMatchObject({ name: 'wave.webp', mimeType: 'image/webp' })
+    // the GIF group's 720 px wide at 15 fps by default; no codec, so the exact height
+    expect(encoder.probes).toEqual([
+      { width: 720, height: 405, fps: 15 },
+      { width: 360, height: 203, fps: 10 },
+    ])
+    expect(encoder.sinks.map(({ kind, fps, frames }) => [kind, fps, frames])).toEqual([
+      ['apng', 15, 8],
+      ['webp', 10, 5],
+    ])
     handle.dispose()
   })
 

@@ -2,6 +2,7 @@
 // SVG Vector's command search (docs/spec/command-search.md, The index and the adapters): the
 // shared generic adapter over the editor's root, its Edit and View menus and its dictionary,
 // with the Keyboard shortcuts list's key-only rows. Loaded when the search first opens.
+import { canEncodeWebpFrames } from '@gladoffice/artboard/export/video/webp-probe'
 import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
 import {
   commandSelector,
@@ -28,11 +29,16 @@ import type { Editor } from './store/editor.svelte'
  * The Export dialog's tabs as entries while it is closed (command-search.md, Save as and export
  * types); open, its tabs are drawn controls the generic adapter reads.
  */
-function exportEntries(editor: Editor, root: Element | null | undefined): SearchCommand[] {
+async function exportEntries(
+  editor: Editor,
+  root: Element | null | undefined,
+): Promise<SearchCommand[]> {
   if (editor.view.exportOpen) return []
   const file = root?.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim() ?? ''
   const animated = isAnimated(editor.document.project)
-  return FORMATS.map((format) => {
+  // the dialog's own check: no Animated WebP tab where the canvas writes no WebP
+  const webp = await canEncodeWebpFrames()
+  return FORMATS.filter((format) => format !== 'webp' || webp).map((format) => {
     const key = FORMAT_DETAILS[format].labelKey
     const name = editor.t(key)
     const nameEn = en[key as keyof typeof en]
@@ -91,7 +97,7 @@ export function source(editor: Editor, header: HTMLElement): CommandSearchSource
       ]
     },
     // the shortcuts list's rows that no menu row or drawn control shows (same key or name)
-    more: () => {
+    more: async () => {
       const shown = new Set<string>()
       for (const menu of menusIn(editor))
         for (const row of menu.entries?.() ?? [])
@@ -119,7 +125,7 @@ export function source(editor: Editor, header: HTMLElement): CommandSearchSource
             place: 'shortcut' as const,
           })),
       )
-      return [...keys, ...exportEntries(editor, root())]
+      return [...keys, ...(await exportEntries(editor, root()))]
     },
     reveal: (id) => revealExport(editor, id),
   })

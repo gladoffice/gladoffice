@@ -10,7 +10,7 @@ import { displayProjectAt } from '../engine/apply'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
 import { shapeToPathData } from '../engine/to-path'
 import { hasBackground } from '../model/background'
-import { clipShapeOf, drawnChildren } from '../model/clip'
+import { clipShapeOf, drawnChildren, maskLayerOf } from '../model/clip'
 import { matrixForTransform, multiplyMatrices, type Matrix } from '../model/geometry'
 import type { Paint, Project, SceneNode, Stroke, TextNode, Vec2 } from '../model/types'
 import type { TranslationMessage } from '../i18n'
@@ -157,6 +157,7 @@ async function drawNode(
   if (node.type === 'group') {
     const shape = clipShapeOf(project, node)
     if (shape) clipTo(w, shape)
+    if (maskLayerOf(project, node)) w.notes.add('keptMarkup')
     for (const child of drawnChildren(project, node))
       await drawNode(w, project, child, world, opacity, seen)
   } else if (node.type === 'image') {

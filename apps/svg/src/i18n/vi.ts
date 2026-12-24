@@ -257,6 +257,15 @@ export default {
   'timeline.loop': 'Lặp lại',
   'timeline.loopHint': 'Tắt: tệp đã lưu chỉ phát một lần rồi dừng ở khung hình cuối',
   'timeline.autoKey': 'Tự động key',
+  'curves.toggle': 'Đường cong',
+  'curves.toggleHint': 'Hiện keyframe dưới dạng đường cong giá trị để chỉnh easing',
+  'curves.empty': 'Chọn một lớp hoặc xương có keyframe giá trị số để xem đường cong.',
+  'curves.legend': 'Đường cong đang hiện',
+  'curves.graph': 'Đường cong giá trị',
+  'curves.axis': 'Trục giá trị của {track}',
+  'curves.axisHint': 'Hiện các giá trị của đường cong này trên trục',
+  'curves.key': 'Keyframe {track} tại {time}',
+  'curves.handle': 'Tay nắm easing {handle} của {track} sau keyframe tại {time}',
   'timeline.autoKeyHint': 'Tự động tạo keyframe khi thuộc tính hoạt ảnh thay đổi',
   'timeline.currentTimeDuration': 'Thời gian hiện tại và thời lượng',
   'timeline.duration': 'Thời lượng',
@@ -354,6 +363,10 @@ export default {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'GIF động',
+  'export.apng': 'PNG động (APNG)',
+  'export.animatedWebp': 'WebP động',
+  'export.animated.tooLarge':
+    'Hoạt ảnh này quá lớn để lưu dưới dạng ảnh động. Hãy giảm tỉ lệ hoặc số khung hình mỗi giây, hoặc xuất thành video.',
   'export.frames': 'Chuỗi khung hình (ZIP)',
   'export.fps': 'Khung hình mỗi giây',
   'export.progress': 'Khung hình {n} trên {total}',
@@ -805,4 +818,48 @@ export default {
   'code.notApplied': 'Chưa áp dụng',
   'code.error': 'Bản vẽ không thay đổi: {error}',
   'code.loadFailed': 'Không tải được trình soạn thảo mã. Hãy tải lại trang để thử lại.',
+  'menu.edit.makeMask': 'Tạo mặt nạ độ mờ đục',
+  'menu.edit.releaseMask': 'Gỡ mặt nạ độ mờ đục',
+  'io.lottie.maskIgnored':
+    'Tập tính năng Lottie được hỗ trợ không bao gồm mặt nạ độ mờ đục; các lớp được xuất mà không có mặt nạ.',
+  'nodeEdit.offset': 'Tạo đường dẫn lệch',
+  'nodeEdit.offsetDistance': 'Độ lệch',
+  'nodeEdit.offsetJoin': 'Góc',
+  'nodeEdit.offsetJoin.round': 'Tròn',
+  'nodeEdit.offsetJoin.bevel': 'Vát',
+  'nodeEdit.offsetJoin.miter': 'Nhọn',
+  'nodeEdit.offsetMiterLimit': 'Giới hạn góc nhọn',
+  'nodeEdit.offsetRefused.empty': 'Không tạo đường dẫn lệch: “{name}” sẽ không còn phần nào.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Không tạo đường dẫn lệch: “{name}” có keyframe của đường dẫn mà phép dịch biên không thể bám theo.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Không tạo đường dẫn lệch: không đọc được dữ liệu đường dẫn của “{name}”.',
+  'props.maskMode': 'Mặt nạ độ mờ đục',
+  'props.maskMode.luminance': 'Độ chói',
+  'props.maskMode.alpha': 'Alpha',
+  'menu.file.importVector': 'Nhập tệp Illustrator hoặc PDF…',
+  'io.vector.importing': 'Đang nhập {name}…',
+  'io.vector.imported': 'Đã nhập {name}.',
+  'io.vector.importFailed': 'Không thể nhập tệp Illustrator hoặc PDF đó.',
+  'io.vector.aiWithoutPdf':
+    'Tệp Illustrator này được lưu mà không có nội dung PDF. Hãy mở tệp trong Illustrator rồi lưu lại với tùy chọn “Create PDF Compatible File” được bật.',
+  'io.vector.postscript':
+    'Đây là tệp EPS hoặc tệp Illustrator từ trước phiên bản CS nên GladOffice không đọc được. Hãy lưu dưới dạng PDF hoặc tệp Illustrator với tùy chọn “Create PDF Compatible File” được bật.',
+  'io.vector.locked': 'PDF này được khóa bằng mật khẩu. Hãy bỏ mật khẩu rồi nhập lại.',
+  'io.vector.morePages':
+    'Đã mở {count} trang đầu trong tổng số {total} trang, mỗi trang trong một thẻ riêng.',
+  'io.vector.shading': 'Đã bỏ qua một mảng tô chuyển sắc không đọc được.',
+  'io.vector.pattern':
+    'Đã bỏ qua các kiểu tô họa tiết không phải dải chuyển màu; những hình đó không có màu tô.',
+  'io.vector.mesh': 'Đã bỏ qua các dải chuyển màu dạng lưới.',
+  'io.vector.mask':
+    'Đã bỏ qua mặt nạ mềm; các phần bị làm trong suốt một phần hoặc bị che khuất hoàn toàn được vẽ nguyên vẹn.',
+  'io.vector.budget': 'Nội dung tệp vượt quá giới hạn của một lần nhập; phần còn lại đã bị bỏ qua.',
+  'io.vector.large':
+    'Tệp quá lớn để đọc dải chuyển màu, chế độ hòa trộn và mặt nạ mềm; ảnh được vẽ mà không có các hiệu ứng đó.',
+  'io.vector.picture': 'Đã bỏ qua một ảnh không đọc được.',
+  'io.vector.rotated': 'Trang bị xoay trong tệp; khi nhập, trang không bị xoay.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

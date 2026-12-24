@@ -257,6 +257,16 @@ export default {
   'timeline.loopHint':
     'Vypnuto: uložený soubor se přehraje jednou a zastaví se na posledním snímku',
   'timeline.autoKey': 'Automatické klíčování',
+  'curves.toggle': 'Křivky',
+  'curves.toggleHint': 'Zobrazit klíčové snímky jako křivky hodnot a nastavit jejich easing',
+  'curves.empty':
+    'Vyberte vrstvu nebo kost s číselnými klíčovými snímky, aby se zobrazily její křivky.',
+  'curves.legend': 'Zobrazené křivky',
+  'curves.graph': 'Křivky hodnot',
+  'curves.axis': 'Osa hodnot stopy {track}',
+  'curves.axisHint': 'Zobrazit hodnoty této křivky na ose',
+  'curves.key': '{track}: klíčový snímek v čase {time}',
+  'curves.handle': '{track}: úchyt easingu {handle} za klíčovým snímkem v čase {time}',
   'timeline.autoKeyHint': 'Automaticky vytvářet klíčové snímky při změně animovaných vlastností',
   'timeline.currentTimeDuration': 'Aktuální čas a trvání',
   'timeline.duration': 'Trvání',
@@ -355,6 +365,10 @@ export default {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'Animovaný GIF',
+  'export.apng': 'Animovaný PNG (APNG)',
+  'export.animatedWebp': 'Animovaný WebP',
+  'export.animated.tooLarge':
+    'Tato animace je příliš velká na uložení jako animovaný obrázek. Zvolte menší měřítko nebo méně snímků za sekundu, případně animaci exportujte jako video.',
   'export.frames': 'Sekvence snímků (ZIP)',
   'export.fps': 'Snímků za sekundu',
   'export.progress': 'Snímek {n} z {total}',
@@ -805,4 +819,47 @@ export default {
   'code.notApplied': 'Nepoužito',
   'code.error': 'Nic se nezměnilo: {error}',
   'code.loadFailed': 'Editor kódu se nepodařilo načíst. Obnovte stránku a zkuste to znovu.',
+  'menu.edit.makeMask': 'Vytvořit masku neprůhlednosti',
+  'menu.edit.releaseMask': 'Zrušit masku neprůhlednosti',
+  'io.lottie.maskIgnored':
+    'Podporovaná podmnožina formátu Lottie neumožňuje masky neprůhlednosti. Vrstvy byly uloženy bez masek.',
+  'nodeEdit.offset': 'Odsadit cestu',
+  'nodeEdit.offsetDistance': 'Odsazení',
+  'nodeEdit.offsetJoin': 'Rohy',
+  'nodeEdit.offsetJoin.round': 'Kulaté',
+  'nodeEdit.offsetJoin.bevel': 'Zkosené',
+  'nodeEdit.offsetJoin.miter': 'Ostré',
+  'nodeEdit.offsetMiterLimit': 'Limit ostrých rohů',
+  'nodeEdit.offsetRefused.empty': 'Odsazení se neprovedlo: z prvku „{name}“ by nic nezbylo.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Odsazení se neprovedlo: klíčové snímky cesty „{name}“ nelze při odsazení zachovat.',
+  'nodeEdit.offsetRefused.unreadable': 'Odsazení se neprovedlo: data cesty „{name}“ nelze přečíst.',
+  'props.maskMode': 'Maska neprůhlednosti',
+  'props.maskMode.luminance': 'Jas',
+  'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Importovat soubor Illustrator nebo PDF…',
+  'io.vector.importing': 'Importuje se soubor {name}…',
+  'io.vector.imported': 'Soubor {name} byl importován.',
+  'io.vector.importFailed': 'Tento soubor Illustrator nebo PDF nelze importovat.',
+  'io.vector.aiWithoutPdf':
+    'Tento soubor Illustrator byl uložen bez obsahu PDF. Otevřete jej v aplikaci Illustrator a uložte znovu se zapnutou volbou „Vytvořit soubor kompatibilní s PDF“.',
+  'io.vector.postscript':
+    'Jde o soubor EPS nebo soubor Illustrator z doby před verzí CS. GladOffice jej nedokáže přečíst. Uložte jej jako PDF nebo jako soubor Illustrator se zapnutou volbou „Vytvořit soubor kompatibilní s PDF“.',
+  'io.vector.locked':
+    'Tento soubor PDF je chráněn heslem. Odeberte heslo a soubor znovu importujte.',
+  'io.vector.morePages': 'Otevřeny první stránky: {count} z {total}, každá na samostatné kartě.',
+  'io.vector.shading': 'Stínování se nepodařilo načíst a bylo vynecháno.',
+  'io.vector.pattern':
+    'Vzorkové výplně jiné než přechody byly vynechány. Příslušné tvary jsou bez výplně.',
+  'io.vector.mesh': 'Síťové přechody byly vynechány.',
+  'io.vector.mask':
+    'Měkké masky byly vynechány. Prvky, které masky zeslabovaly nebo ořezávaly, se vykreslí celé.',
+  'io.vector.budget': 'Soubor překračuje limit jednoho importu. Zbývající obsah byl vynechán.',
+  'io.vector.large':
+    'Soubor je příliš velký na načtení přechodů, režimů prolnutí a měkkých masek. Prvky se vykreslí bez těchto efektů.',
+  'io.vector.picture': 'Obrázek se nepodařilo načíst a byl vynechán.',
+  'io.vector.rotated': 'Stránka je v souboru otočená. Byla importována bez otočení.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

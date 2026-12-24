@@ -30,6 +30,7 @@ import {
   finalizeDefinitions,
   mapImportedBlends,
   mapImportedClips,
+  mapImportedMasks,
   mapImportedFilters,
   mapImportedMarkers,
 } from './svg-import-effects'
@@ -792,6 +793,7 @@ export function* importSvgSteps(
   }
 
   mapImportedClips(context, (element) => atOnce(importElement(element, DEFAULT_STYLE, context)))
+  yield* mapImportedMasks(context, (element) => importElement(element, DEFAULT_STYLE, context))
   mapImportedFilters(context)
   mapImportedBlends(context)
   mapImportedMarkers(context)

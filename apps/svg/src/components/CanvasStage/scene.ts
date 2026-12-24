@@ -65,6 +65,10 @@ export function clipId(nodeId: string, prefix = ''): string {
   return `${prefix}clip-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`
 }
 
+export function maskId(nodeId: string, prefix = ''): string {
+  return `${prefix}mask-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`
+}
+
 /** The `filter` of a layer with a blur or shadow (it wins over a kept one), its blend mode and markers. */
 export function effectAttributes(node: SceneNode, prefix = ''): Attributes {
   const markers = drawnMarkers(node)

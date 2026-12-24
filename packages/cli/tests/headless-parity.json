@@ -52,7 +52,8 @@
     "pdf:pdf_replace_selection": "n/a: the user's text selection",
     "pdf:pdf_redact_selection": "n/a: the user's text selection",
     "pdf:pdf_markup_selection": "n/a: the user's text selection",
-    "convert:audio:gladaudio": "audio_apply"
+    "convert:audio:gladaudio": "audio_apply",
+    "convert:svg:animated-webp": "convert"
   },
   "gaps": {
     "sheets:find_cells": "Beta: sheet_read filters by cell kind, not by text",

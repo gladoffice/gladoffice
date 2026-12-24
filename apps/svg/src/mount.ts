@@ -17,7 +17,7 @@ import { createBlankProject } from './model/factories'
 import { Editor as SvgEditor } from './store/editor.svelte'
 import { insertLibraryItem } from './store/insert-asset'
 import { enterMode } from './store/mode'
-import { importLottieDocument, openSvgText } from './utils/file-operations'
+import { importLottieDocument, openSvgText, openVectorFile } from './utils/file-operations'
 import './styles/theme.css'
 import './styles/global.css'
 
@@ -100,6 +100,14 @@ export async function mountEditor(
   })
   await editor.setLang(context.lang)
 
+  // an Illustrator file the shell routed here becomes a new drawing per artboard, saved as
+  // .svg, never over the .ai (svg-editor.md, Import of .ai and PDF)
+  const illustrator = original && /\.ai$/i.test(original.name) ? original : undefined
+  if (illustrator) {
+    original = undefined
+    name = illustrator.name.replace(/\.ai$/i, '.svg')
+    tabName = name.replace(/\.svg$/i, '')
+  }
   if (original) {
     const decoded = decodeText(original.bytes)
     if (!decoded) throw new Error(editor.t('toast.openFailed'))
@@ -122,6 +130,22 @@ export async function mountEditor(
     },
   })
   context.onTitle(name)
+  const closed = new AbortController()
+  let importing: ReturnType<typeof openVectorFile> | undefined
+  if (illustrator) {
+    context.onSaveAsFirst?.()
+    importing = openVectorFile(editor, illustrator.bytes, illustrator.name, closed.signal)
+  }
+  /**
+   * A file written before the import ends, or after it failed, would be a blank drawing under
+   * the .ai's name; what the user drew instead is theirs to save.
+   */
+  const imported = async () => {
+    const failure = await importing
+    if (failure && !editor.document.isDirty()) throw new Error(editor.t(failure))
+    // for good: a save makes the drawing clean again
+    importing = undefined
+  }
 
   // The agent surface exists only for a shell-minted mount session; it loads when the dock
   // first asks (docs/spec/svg-editor.md, AI). The editor adds no AI control of its own.
@@ -142,6 +166,7 @@ export async function mountEditor(
 
   return {
     async save(options?: { background?: boolean }): Promise<EditorCapture> {
+      if (importing) await imported()
       // the drawing and its revision in one synchronous step (docs/spec/shell.md, Save state)
       const rev = editor.document.edits
       // An unedited file goes back byte for byte.
@@ -205,6 +230,7 @@ export async function mountEditor(
     // the Export dialog's Lottie, dotLottie, video and GIF, written nowhere (conversions.md 10.7)
     exportFormats: () => SVG_EXPORT_FORMATS,
     async exportAs(format, options) {
+      if (importing) await imported()
       const { exportSvgAs } = await import('./io/headless-export')
       const file = await exportSvgAs(editor.document.project, format, {
         name: tabName,
@@ -222,6 +248,7 @@ export async function mountEditor(
       }
     },
     dispose() {
+      closed.abort()
       agent?.dispose()
       editor.document.onEdit = null
       void unmount(app)

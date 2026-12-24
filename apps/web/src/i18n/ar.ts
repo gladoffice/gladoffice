@@ -703,6 +703,7 @@ export default {
   saveFormat_apng: 'صورة PNG متحركة (.apng)',
   saveFormat_slides_webp: 'صورة WebP متحركة (.webp)',
   saveFormat_design_webp: 'صورة WebP متحركة (.webp)',
+  'saveFormat_svg_animated-webp': 'صورة WebP متحركة (.webp)',
   saveFormat_hyperframes: 'تركيبة HyperFrames (.zip)',
   saveFormat_remotion: 'مشروع Remotion (.zip)',
   saveFormat_astro: 'مشروع Astro (.zip)',

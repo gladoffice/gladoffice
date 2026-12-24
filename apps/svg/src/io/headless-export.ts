@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The Export dialog's Lottie, dotLottie, video and animated GIF without the dialog
+ * The Export dialog's Lottie, dotLottie, video, animated GIF, APNG and WebP without the dialog
  * (docs/spec/conversions.md 10.7): `EditorHandle.exportAs` loads this on use. The steps are
  * the dialog's own (`dialog-export.ts`) with its defaults: the drawing's ground, its loop,
  * the fonts embedded in each frame; the size and frame rate come from the option groups.
@@ -11,7 +11,7 @@ import { dotLottieBytes, exportMedia, filenameStem, isAnimated, lottieText } fro
 import { SVG_EXPORT_FORMATS } from './export-formats'
 import { exportLottie } from './lottie-export'
 import { prepareSvgText, SVG_TEXT_MODES, textNodes, type PreparedSvgText } from './svg-text-export'
-import { VideoUnsupportedError } from './video-export'
+import { AnimationTooLargeError, VideoUnsupportedError, type VideoFormat } from './video-export'
 import { firstFamily } from '../utils/text-fonts'
 
 interface HeadlessExportOptions {
@@ -70,12 +70,13 @@ export async function exportSvgAs(
     return { name, bytes, mimeType: entry.mimeType, notices, warnings }
   }
 
-  // the dialog offers video and GIF only for a drawing that moves
+  // the dialog offers video and animated pictures only for a drawing that moves
   if (!isAnimated(project)) throw new Error(t('export.animationNeeded'))
-  const video = format !== 'gif'
+  const media = (format === 'animated-webp' ? 'webp' : format) as VideoFormat
+  const video = media === 'mp4' || media === 'webm'
   if (video && typeof VideoEncoder === 'undefined') throw new Error(t('export.video.unsupported'))
   const chosen = exportSettingsFor(video ? 'video' : 'gif', options.settings)
-  // video: the output height; GIF: the output width; the drawing's aspect is kept
+  // video: the output height; GIF, APNG, WebP: the output width; the drawing's aspect is kept
   const scale = video ? chosen.resolution! / project.height : chosen.width! / project.width
 
   // raster frames carry the embedded fonts: an SVG drawn as an image sees no page fonts
@@ -90,7 +91,7 @@ export async function exportSvgAs(
 
   try {
     const result = await exportMedia(project, {
-      format: format as 'mp4' | 'webm' | 'gif',
+      format: media,
       scale,
       fps: chosen.fps!,
       ...(chosen.videoQuality ? { quality: chosen.videoQuality } : {}),
@@ -100,13 +101,15 @@ export async function exportSvgAs(
     })
     if (result.notice) notices.push(t(result.notice))
     return {
-      name: `${stem}.${result.extension}`,
+      // an APNG is a .apng, as the conversion table names it (.png is the still frame there)
+      name: `${stem}.${media === 'apng' ? 'apng' : result.extension}`,
       bytes: result.bytes,
       mimeType: result.mimeType,
       notices,
     }
   } catch (error) {
-    if (error instanceof VideoUnsupportedError) throw new Error(t(error.key), { cause: error })
+    if (error instanceof VideoUnsupportedError || error instanceof AnimationTooLargeError)
+      throw new Error(t(error.key), { cause: error })
     throw error
   }
 }

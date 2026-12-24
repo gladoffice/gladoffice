@@ -389,6 +389,27 @@ describe('svg op catalog', () => {
     expect(JSON.stringify(refused)).toMatch(/clipping shape/)
   })
 
+  it('mask and releaseMask make and release an opacity mask', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'photo', x: 0, y: 0, width: 100, height: 80 },
+      { op: 'addEllipse', id: 'fade', cx: 50, cy: 40, rx: 30, ry: 30 },
+      { op: 'mask', ids: ['photo', 'fade'], id: 'masked', mode: 'alpha' },
+    ])
+    expect(project.nodes.masked).toMatchObject({ mask: 'alpha', children: ['photo', 'fade'] })
+    const luminanceMode = run(project, [{ op: 'setMaskMode', id: 'masked', mode: 'luminance' }])
+    expect(luminanceMode.nodes.masked).toMatchObject({ mask: 'luminance' })
+    const released = run(project, [{ op: 'releaseMask', id: 'masked' }])
+    expect(released.nodes.masked).not.toHaveProperty('mask')
+    const luminance = run(blank(), [
+      { op: 'addRect', id: 'a', x: 0, y: 0, width: 1, height: 1 },
+      { op: 'addLine', id: 'l', x1: 0, y1: 0, x2: 5, y2: 5 },
+      { op: 'mask', ids: ['a', 'l'], id: 'm' },
+    ])
+    expect(luminance.nodes.m).toMatchObject({ mask: 'luminance' })
+    const refused = applySvgOpsWith(luminance, [{ op: 'mask', ids: ['a'] }])
+    expect(refused).toMatchObject({ failure: { op: 'mask' } })
+  })
+
   it('arrange: moves, turns, aligns and distributes with the editor’s own align', () => {
     const project = run(blank(), [
       { op: 'addRect', id: 'a', x: 0, y: 0, width: 10, height: 10 },
@@ -478,6 +499,28 @@ describe('svg op catalog', () => {
       [0, '#ff0000'],
       [800, '#0000ff'],
     ])
+    // setEasing changes only the easing of the keys it names
+    const eased = run(project, [
+      {
+        op: 'setEasing',
+        node: 'ball',
+        property: 'y',
+        times: [0, 2000],
+        easing: [0.1, 0.5, 0.9, 0.5],
+      },
+    ]).tracks.find((track) => track.property === 'y')!
+    expect(eased.keyframes.map((key) => [key.time, key.value, key.easing])).toEqual([
+      [0, 100, { kind: 'bezier', p1: { x: 0.1, y: 0.5 }, p2: { x: 0.9, y: 0.5 } }],
+      [1000, 400, y.keyframes[1]!.easing],
+      [2000, 100, { kind: 'bezier', p1: { x: 0.1, y: 0.5 }, p2: { x: 0.9, y: 0.5 } }],
+    ])
+    expect(
+      applySvgOpsWith(project, [
+        { op: 'setEasing', node: 'ball', property: 'y', times: [500], easing: 'hold' },
+      ]),
+    ).toEqual({
+      failure: expect.objectContaining({ error: expect.stringContaining('no y key at 500 ms') }),
+    })
     project = run(project, [
       { op: 'removeKeys', node: 'ball', property: 'y', times: [1000] },
       { op: 'removeTrack', node: 'ball', property: 'fillColor' },

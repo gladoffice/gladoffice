@@ -76,6 +76,7 @@
     "@gladoffice/pdf": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/pdf2docx": "*",
+    "@gladoffice/pdf-vector": "*",
     "@gladoffice/pipelines": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-artboard": "*",

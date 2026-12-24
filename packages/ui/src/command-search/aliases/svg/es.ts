@@ -14,6 +14,10 @@ export default {
   'svg.edit.ungroup': 'desagrupar, separar objetos, quitar grupo',
   'svg.edit.makeClip': 'máscara de recorte, recortar con forma, trazado de recorte',
   'svg.edit.releaseClip': 'quitar máscara de recorte, liberar recorte, soltar recorte',
+  'svg.edit.makeMask':
+    'máscara de opacidad, máscara de transparencia, desvanecer, máscara de luminancia, máscara alfa, máscara suave',
+  'svg.edit.releaseMask':
+    'soltar máscara de opacidad, quitar máscara, eliminar máscara, desenmascarar',
   'svg.edit.bringForward': 'subir una capa, adelantar una posición, subir un nivel',
   'svg.edit.sendBackward': 'bajar una capa, atrasar una posición, bajar un nivel',
   'svg.edit.bringToFront': 'traer al frente, poner delante de todo, capa superior',

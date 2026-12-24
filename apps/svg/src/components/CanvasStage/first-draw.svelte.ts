@@ -2,7 +2,6 @@
 // A large drawing's first draw in steps (docs/spec/svg-editor.md, A large drawing opens in steps).
 import { flushSync, untrack } from 'svelte'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
-import { drawnChildren } from '../../model/clip'
 import type { NodeId, Project } from '../../model/types'
 
 /** Svelte context key of the canvas's `FirstDraw`. */
@@ -29,7 +28,7 @@ export class FirstDraw {
         if (this.#places.has(id)) continue
         this.#places.set(id, this.#places.size)
         const node = nodes[id]
-        if (node?.type === 'group') place(drawnChildren({ nodes }, node))
+        if (node?.type === 'group') place(node.children)
       }
     }
     place(rootIds)

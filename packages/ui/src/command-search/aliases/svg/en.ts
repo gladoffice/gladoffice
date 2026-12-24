@@ -14,6 +14,9 @@ export default {
   'svg.edit.ungroup': 'break apart, split group, separate',
   'svg.edit.makeClip': 'mask, clip, crop to shape, clipping path',
   'svg.edit.releaseClip': 'unmask, remove mask, unclip',
+  'svg.edit.makeMask':
+    'opacity mask, fade, transparency mask, luminance mask, alpha mask, soft mask',
+  'svg.edit.releaseMask': 'remove opacity mask, unmask, release mask',
   'svg.edit.bringForward': 'raise, move up, arrange, z order, layer order',
   'svg.edit.sendBackward': 'lower, move down, arrange, z order, layer order',
   'svg.edit.bringToFront': 'top, raise to top, arrange, z order',

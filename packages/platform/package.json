@@ -89,6 +89,7 @@
     "./agent-rpc": "./src/agent-rpc.ts",
     "./animated-image": "./src/animated-image.ts",
     "./png": "./src/png.ts",
+    "./pdfium": "./src/pdfium.ts",
     "./search-lexicon": "./src/search-lexicon.ts",
     "./picture-mediums.mjs": "./src/picture-mediums.mjs",
     "./picture-colours.mjs": "./src/picture-colours.mjs",
@@ -110,6 +111,7 @@
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
   "dependencies": {
+    "@embedpdf/pdfium": "^2.15.1",
     "@gladoffice/agent-core": "*",
     "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"

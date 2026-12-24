@@ -183,6 +183,19 @@
       "status": "covered"
     },
     {
+      "id": "menu.file.importVector",
+      "label": "Import Illustrator or PDF…",
+      "surface": "file",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/utils/vector-import.test.ts › File › Import Illustrator or PDF opens each page in its own tab",
+        "apps/svg/src/utils/vector-import.test.ts › an .ai without PDF content shows why and opens nothing",
+        "apps/svg/src/utils/vector-import.test.ts › Cancel on the importing toast stops the import and opens nothing",
+        "e2e/web/svg-import-vector.spec.ts › File › Import Illustrator or PDF opens each page in its own tab"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "menu.file.export",
       "label": "Export…",
       "surface": "file",
@@ -448,6 +461,29 @@
       "tests": [
         "apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts › the Edit menu makes and releases a clipping mask",
         "apps/svg/src/io/svg-clip.test.ts › release clipping mask draws the shape again as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.edit.makeMask",
+      "label": "Make Opacity Mask",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts › the Edit menu makes and releases an opacity mask",
+        "apps/svg/src/io/svg-mask.test.ts › make opacity mask groups the layers and masks them with the top layer",
+        "e2e/web/svg-effects.spec.ts › make opacity mask from the Edit menu masks the canvas and the saved file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.edit.releaseMask",
+      "label": "Release Opacity Mask",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts › the Edit menu makes and releases an opacity mask",
+        "apps/svg/src/io/svg-mask.test.ts › release opacity mask draws the mask layer again"
       ],
       "status": "covered"
     },
@@ -2443,6 +2479,26 @@
       "status": "covered"
     },
     {
+      "id": "export.apng",
+      "label": "Animated PNG (APNG)",
+      "surface": "dialog",
+      "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
+      "tests": [
+        "e2e/web/svg-export.spec.ts › the APNG and WebP tabs download animated pictures that keep transparency"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "export.animatedWebp",
+      "label": "Animated WebP",
+      "surface": "dialog",
+      "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
+      "tests": [
+        "e2e/web/svg-export.spec.ts › the APNG and WebP tabs download animated pictures that keep transparency"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "export.frames",
       "label": "PNG frame sequence (ZIP)",
       "surface": "dialog",
@@ -3027,6 +3083,16 @@
       "status": "covered"
     },
     {
+      "id": "ai.svg_apply.setEasing",
+      "label": "setEasing",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › animate: timing, keys with easing, moving and removing keys and tracks"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.svg_apply.removeTrack",
       "label": "removeTrack",
       "surface": "ai-op",
@@ -3174,6 +3240,19 @@
       "status": "covered"
     },
     {
+      "id": "ai.svg_apply.importVector",
+      "label": "importVector",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/vector-op.test.ts › replaces the drawing with the page asked for, keeping its name; later ops edit it",
+        "apps/svg/src/agent/vector-op.test.ts › a file it cannot read, a missing page or no reader is a message, and nothing changes",
+        "apps/svg/src/agent/surface.test.ts › importVector replaces the drawing with a page of an attached .ai in one undo step",
+        "packages/cli/tests/svg.test.ts › svg apply importVector replaces the drawing with a page of an .ai"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.svg_apply.applyMotion",
       "label": "applyMotion",
       "surface": "ai-op",
@@ -3216,6 +3295,36 @@
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
         "apps/svg/src/agent/svg-ops.test.ts › clip and releaseClip make and release a clipping group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.mask",
+      "label": "mask",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › mask and releaseMask make and release an opacity mask"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.releaseMask",
+      "label": "releaseMask",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › mask and releaseMask make and release an opacity mask"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.setMaskMode",
+      "label": "setMaskMode",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › mask and releaseMask make and release an opacity mask"
       ],
       "status": "covered"
     },

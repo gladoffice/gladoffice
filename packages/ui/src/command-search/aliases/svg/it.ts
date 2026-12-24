@@ -15,6 +15,9 @@ export default {
   'svg.edit.makeClip':
     'maschera di ritaglio, clipping, ritaglia secondo forma, tracciato di ritaglio',
   'svg.edit.releaseClip': 'rilascia ritaglio, rimuovi maschera di ritaglio, annulla clipping',
+  'svg.edit.makeMask':
+    'maschera di trasparenza, sfumatura, maschera di luminanza, maschera alfa, maschera sfumata, bordi sfumati',
+  'svg.edit.releaseMask': 'rimuovi maschera di opacità, togli maschera, annulla maschera',
   'svg.edit.bringForward': 'porta avanti, sposta sopra di un livello, alza di un livello',
   'svg.edit.sendBackward': 'porta indietro, sposta sotto di un livello, abbassa di un livello',
   'svg.edit.bringToFront': 'porta in primo piano, porta in cima, sposta davanti a tutto',

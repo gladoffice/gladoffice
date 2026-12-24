@@ -259,6 +259,16 @@ export default {
   'timeline.loopHint':
     'Disattivato: il file salvato viene riprodotto una volta e si ferma sull’ultimo fotogramma',
   'timeline.autoKey': 'Chiave auto',
+  'curves.toggle': 'Curve',
+  'curves.toggleHint': 'Mostra i fotogrammi chiave come curve di valori per regolare l’easing',
+  'curves.empty':
+    'Seleziona un livello o un osso con fotogrammi chiave numerici per visualizzarne le curve.',
+  'curves.legend': 'Curve visualizzate',
+  'curves.graph': 'Curve di valori',
+  'curves.axis': 'Asse dei valori di {track}',
+  'curves.axisHint': 'Mostra sull’asse i valori di questa curva',
+  'curves.key': 'Fotogramma chiave di {track} a {time}',
+  'curves.handle': 'Maniglia di easing {handle} di {track} dopo il fotogramma chiave a {time}',
   'timeline.autoKeyHint': 'Crea fotogrammi chiave automatici quando cambiano le proprietà animate',
   'timeline.currentTimeDuration': 'Tempo corrente e durata',
   'timeline.duration': 'Durata',
@@ -357,6 +367,10 @@ export default {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'GIF animata',
+  'export.apng': 'PNG animato (APNG)',
+  'export.animatedWebp': 'WebP animato',
+  'export.animated.tooLarge':
+    'Questa animazione è troppo grande per essere salvata come immagine animata. Riduci la scala o il numero di fotogrammi al secondo, oppure esporta un video.',
   'export.frames': 'Sequenza di fotogrammi (ZIP)',
   'export.fps': 'Fotogrammi al secondo',
   'export.progress': 'Fotogramma {n} di {total}',
@@ -817,4 +831,50 @@ export default {
   'code.notApplied': 'Modifiche non applicate',
   'code.error': 'Nessuna modifica: {error}',
   'code.loadFailed': 'Impossibile caricare l’editor di codice. Ricarica la pagina per riprovare.',
+  'menu.edit.makeMask': 'Crea maschera di opacità',
+  'menu.edit.releaseMask': 'Rilascia maschera di opacità',
+  'io.lottie.maskIgnored':
+    'Le maschere di opacità non rientrano nelle funzioni Lottie supportate: i livelli sono stati esportati senza maschera.',
+  'nodeEdit.offset': 'Crea tracciato con offset',
+  'nodeEdit.offsetDistance': 'Offset',
+  'nodeEdit.offsetJoin': 'Angoli',
+  'nodeEdit.offsetJoin.round': 'Arrotondato',
+  'nodeEdit.offsetJoin.bevel': 'Smussato',
+  'nodeEdit.offsetJoin.miter': 'Vivo',
+  'nodeEdit.offsetMiterLimit': 'Limite spigolo vivo',
+  'nodeEdit.offsetRefused.empty': 'Offset non applicato: non rimarrebbe nulla di «{name}».',
+  'nodeEdit.offsetRefused.keyframes':
+    'Offset non applicato: «{name}» ha fotogrammi chiave del tracciato che l’offset non può seguire.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Offset non applicato: impossibile leggere i dati del tracciato di «{name}».',
+  'props.maskMode': 'Maschera di opacità',
+  'props.maskMode.luminance': 'Luminanza',
+  'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Importa da Illustrator o PDF…',
+  'io.vector.importing': 'Importazione di {name}…',
+  'io.vector.imported': '{name} importato.',
+  'io.vector.importFailed': 'Impossibile importare il file Illustrator o PDF.',
+  'io.vector.aiWithoutPdf':
+    'Questo file di Illustrator è stato salvato senza contenuto PDF. Aprilo in Illustrator e salvalo di nuovo con l’opzione «Crea file compatibile con PDF» attiva.',
+  'io.vector.postscript':
+    'GladOffice non può leggere questo file EPS o di una versione di Illustrator precedente a CS. Salvalo come PDF o come file di Illustrator con l’opzione «Crea file compatibile con PDF» attiva.',
+  'io.vector.locked':
+    'Questo PDF è protetto da una password. Rimuovi la password e importalo di nuovo.',
+  'io.vector.morePages':
+    'Sono state aperte le prime {count} pagine su {total}, ciascuna in una scheda.',
+  'io.vector.shading': 'Un’ombreggiatura non leggibile è stata omessa.',
+  'io.vector.pattern':
+    'I riempimenti a motivo diversi dalle sfumature sono stati omessi. Queste forme sono prive di riempimento.',
+  'io.vector.mesh': 'Le sfumature a trama sono state omesse.',
+  'io.vector.mask':
+    'Le maschere sfumate sono state omesse. Le parti che sfumavano o ritagliavano sono visualizzate per intero.',
+  'io.vector.budget':
+    'Il file supera il limite di una singola importazione. Il contenuto rimanente è stato omesso.',
+  'io.vector.large':
+    'Il file è troppo grande per leggere le sfumature, i metodi di fusione e le maschere sfumate. Il contenuto viene mostrato senza questi effetti.',
+  'io.vector.picture': 'Un’immagine non leggibile è stata omessa.',
+  'io.vector.rotated': 'La pagina era ruotata nel file ed è stata importata senza rotazione.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

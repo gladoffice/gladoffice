@@ -848,6 +848,8 @@ export async function mountEditor(
           onProgress,
           pages,
         ))
+        // named as the conversion table's `apng` (`png` is the still page there)
+        if (format === 'apng') file = `${name}.apng`
         // the dialog's notice (a fallback, Opus sound, sounds left out…)
         if (told.notes.length) {
           const { videoNotice } = await import('./components/dialogs/export-formats')

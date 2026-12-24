@@ -31,7 +31,10 @@ const FONT_TARGETS = ['ttf', 'otf', 'woff2']
  * (formats/diagrams.ts).
  */
 export const ROUTES: Record<string, readonly string[]> = {
-  pdf: ['docx', 'pptx', 'xlsx'],
+  // `svg`: the vector art as the SVG Vector editor imports it (svg-editor.md, Import of .ai
+  // and PDF); `.ai` is Illustrator's, saved with its PDF part
+  pdf: ['docx', 'pptx', 'xlsx', 'svg'],
+  ai: ['svg'],
   csv: ['xlsx'],
   xls: ['xlsx'],
   xlsb: ['xlsx'],
@@ -221,7 +224,7 @@ export const convertCommand: CommandDef = {
       name: 'pages',
       value: 'range',
       description:
-        '.glad, .pptx (not html, zip): only these pages, such as 1-3,5; a hidden slide goes out only by its own number',
+        '.glad, .pptx (not html, zip): only these pages, such as 1-3,5; a hidden slide goes out only by its own number; .ai, .pdf→svg: the one page (default 1)',
     },
     { name: 'transparent', description: '.glad, .pptx→png: no page background' },
     {
@@ -257,6 +260,7 @@ export const convertCommand: CommandDef = {
     { name: 'height', value: 'px', description: 'svg: output height' },
     { name: 'background', value: '#rrggbb|none', description: 'svg: the background' },
     { name: 'max-bytes', value: 'n', description: 'svg→png/webp: at most n bytes' },
+    { name: 'animated', description: 'svg→webp: the animation as an animated WebP, not one frame' },
     // svg → svg (docs/spec/svg-editor.md, Optimized SVG)
     {
       name: 'svgo',

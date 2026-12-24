@@ -257,6 +257,15 @@ export default {
   'timeline.loopHint':
     'オフにすると、保存したファイルは1回だけ再生され、最後のフレームで止まります',
   'timeline.autoKey': '自動キー',
+  'curves.toggle': 'カーブ',
+  'curves.toggleHint': 'キーフレームを値のカーブで表示し、イージングを調整',
+  'curves.empty': '数値のキーフレームがあるレイヤーかボーンを選ぶと、カーブが表示されます。',
+  'curves.legend': '表示中のカーブ',
+  'curves.graph': '値のカーブ',
+  'curves.axis': '{track}の値の軸',
+  'curves.axisHint': 'このカーブの値を軸に表示',
+  'curves.key': '{time}の{track}のキーフレーム',
+  'curves.handle': '{time}の{track}のキーフレームより後ろのイージングハンドル{handle}',
   'timeline.autoKeyHint': 'アニメーション対象のプロパティの変更を自動でキーフレーム化',
   'timeline.currentTimeDuration': '現在の時間とデュレーション',
   'timeline.duration': 'デュレーション',
@@ -354,6 +363,10 @@ export default {
   'export.video.mp4': 'ビデオ(MP4)',
   'export.video.webm': 'ビデオ(WebM)',
   'export.gif': 'アニメーションGIF',
+  'export.apng': 'アニメーションPNG(APNG)',
+  'export.animatedWebp': 'アニメーションWebP',
+  'export.animated.tooLarge':
+    'アニメーションが大きすぎて動く画像として保存できません。倍率やフレームレートを下げるか、動画としてエクスポートしてください。',
   'export.frames': 'フレームシーケンス(ZIP)',
   'export.fps': 'フレームレート',
   'export.progress': 'フレーム{n}/{total}',
@@ -799,4 +812,52 @@ export default {
   'code.error': '変更されていません：{error}',
   'code.loadFailed':
     'コードエディターを読み込めませんでした。ページを再読み込みして、もう一度お試しください。',
+  'menu.edit.makeMask': '不透明度マスクを作成',
+  'menu.edit.releaseMask': '不透明度マスクを解除',
+  'io.lottie.maskIgnored':
+    'このLottie出力は不透明度マスクに対応していないため、該当するレイヤーをマスクなしで書き出しました。',
+  'nodeEdit.offset': 'パスのオフセット',
+  'nodeEdit.offsetDistance': 'オフセット',
+  'nodeEdit.offsetJoin': '角',
+  'nodeEdit.offsetJoin.round': 'ラウンド',
+  'nodeEdit.offsetJoin.bevel': 'ベベル',
+  'nodeEdit.offsetJoin.miter': 'マイター',
+  'nodeEdit.offsetMiterLimit': 'マイター制限',
+  'nodeEdit.offsetRefused.empty':
+    '「{name}」はオフセットすると何も残らないため、オフセットしませんでした。',
+  'nodeEdit.offsetRefused.keyframes':
+    '「{name}」にはパスのキーフレームがあり、オフセットではその変化に追従できないため、オフセットしませんでした。',
+  'nodeEdit.offsetRefused.unreadable':
+    '「{name}」のパスデータを読み込めないため、オフセットしませんでした。',
+  'props.maskMode': '不透明度マスク',
+  'props.maskMode.luminance': '輝度',
+  'props.maskMode.alpha': 'アルファ',
+  'menu.file.importVector': 'IllustratorまたはPDFをインポート…',
+  'io.vector.importing': '{name}をインポート中…',
+  'io.vector.imported': '{name}をインポートしました。',
+  'io.vector.importFailed': 'このIllustratorまたはPDFファイルをインポートできません。',
+  'io.vector.aiWithoutPdf':
+    'このIllustratorファイルには、保存時にPDFデータが含まれていません。Illustratorで開き、「PDF互換ファイルを作成」をオンにして保存し直してください。',
+  'io.vector.postscript':
+    'このファイルはEPSファイルか、CSより前のバージョンのIllustratorファイルです。GladOfficeでは読み込めません。PDFとして保存するか、「PDF互換ファイルを作成」をオンにしてIllustratorファイルとして保存してください。',
+  'io.vector.locked':
+    'このPDFはパスワードで保護されています。パスワードを解除してからインポートし直してください。',
+  'io.vector.morePages':
+    '全{total}ページのうち、先頭の{count}ページをそれぞれ別のタブで開きました。',
+  'io.vector.shading': '読み込めなかったシェーディングを省略しました。',
+  'io.vector.pattern':
+    'グラデーション以外のパターン塗りを省略しました。該当する図形に塗りはありません。',
+  'io.vector.mesh': 'メッシュグラデーションを省略しました。',
+  'io.vector.mask':
+    'ソフトマスクを省略しました。マスクで薄くしたり隠したりしていた部分もすべて描画されます。',
+  'io.vector.budget':
+    'ファイルの内容が一度にインポートできる量を超えているため、残りを省略しました。',
+  'io.vector.large':
+    'ファイルが大きすぎてグラデーション、描画モード、ソフトマスクを読み込めないため、これらを適用せずに描画します。',
+  'io.vector.picture': '読み込めなかった画像を省略しました。',
+  'io.vector.rotated':
+    'ファイル内ではページが回転していますが、回転を適用せずにインポートしました。',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

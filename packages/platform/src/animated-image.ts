@@ -83,33 +83,75 @@ export function writeApng(
     throw new Error('The frames were encoded differently')
   const width = readBe32(ihdr, 0)
   const height = readBe32(ihdr, 4)
-  const parts: Uint8Array[] = [
-    new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('acTL', [...be32(frames.length), ...be32(plays)]),
-  ]
+  // the file's size first: frames are written once, into one buffer (an export of many large
+  // frames would otherwise hold several copies of them at once)
+  let size = 8 + 25 + 20 + 12
+  pngs.forEach((p, i) => {
+    size += 38
+    for (const data of p.idat) size += (i === 0 ? 12 : 16) + data.length
+  })
+  const out = new ChunkWriter(size)
+  out.put([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  out.png('IHDR', ihdr)
+  out.png('acTL', [...be32(frames.length), ...be32(plays)])
   let seq = 0
   frames.forEach((frame, i) => {
-    const ms = Math.max(0, Math.min(65535, Math.round(frame.delay)))
-    parts.push(
-      pngChunk('fcTL', [
-        ...be32(seq++),
-        ...be32(width),
-        ...be32(height),
-        ...be32(0),
-        ...be32(0),
-        ...be16(ms),
-        ...be16(1000),
-        0,
-        0,
-      ]),
-    )
+    const ms = Math.max(0, Math.round(frame.delay))
+    // past 65,535 ms a delay is counted in hundredths of a second
+    const [num, den] = ms > 65535 ? [Math.min(65535, Math.round(ms / 10)), 100] : [ms, 1000]
+    out.png('fcTL', [
+      ...be32(seq++),
+      ...be32(width),
+      ...be32(height),
+      ...be32(0),
+      ...be32(0),
+      ...be16(num),
+      ...be16(den),
+      0,
+      0,
+    ])
     for (const data of pngs[i]!.idat)
-      parts.push(i === 0 ? pngChunk('IDAT', data) : pngChunk('fdAT', concat([be32(seq++), data])))
+      if (i === 0) out.png('IDAT', data)
+      else out.png('fdAT', be32(seq++), data)
   })
-  parts.push(pngChunk('IEND', []))
-  return concat(parts)
+  out.png('IEND')
+  return out.done()
 }
+
+/** chunks written one after another into a buffer of the file's size */
+class ChunkWriter {
+  private readonly bytes: Uint8Array
+  private at = 0
+  constructor(size: number) {
+    this.bytes = new Uint8Array(size)
+  }
+  /** the file, once every byte of it is written */
+  done(): Uint8Array {
+    if (this.at !== this.bytes.length) throw new Error('The file was sized wrongly')
+    return this.bytes
+  }
+  put(part: Uint8Array | number[]): void {
+    this.bytes.set(part, this.at)
+    this.at += part.length
+  }
+  /** a PNG chunk: length, type, data and the CRC of type and data */
+  png(type: string, ...data: (Uint8Array | number[])[]): void {
+    this.put(be32(data.reduce((n, p) => n + p.length, 0)))
+    const from = this.at
+    this.put(latin1(type))
+    for (const part of data) this.put(part)
+    this.put(be32(crc32(this.bytes.subarray(from, this.at))))
+  }
+  /** a RIFF chunk of `size` bytes of data, padded to an even length */
+  riff(type: string, size: number, ...data: (Uint8Array | number[])[]): void {
+    this.put(latin1(type))
+    this.put(le32(size))
+    for (const part of data) this.put(part)
+    if (size % 2) this.put([0])
+  }
+}
+
+const latin1 = (text: string) => [...text].map((c) => c.charCodeAt(0))
 
 // ── animated WebP
 
@@ -130,7 +172,7 @@ export const riffWebp = (chunks: (Uint8Array | number[])[]): Uint8Array => {
 }
 
 /** a still WebP's image chunks (ALPH, VP8, VP8L) as they stand, and whether it has alpha */
-function readWebp(webp: Uint8Array): { chunks: Uint8Array; alpha: boolean } {
+function readWebp(webp: Uint8Array): { chunks: Uint8Array[]; alpha: boolean } {
   if (ascii(webp, 0) !== 'RIFF' || ascii(webp, 8) !== 'WEBP')
     throw new Error('The browser did not write a WebP')
   const kept: Uint8Array[] = []
@@ -144,7 +186,7 @@ function readWebp(webp: Uint8Array): { chunks: Uint8Array; alpha: boolean } {
     at = end
   }
   if (!kept.length) throw new Error('The browser wrote a WebP without an image')
-  return { chunks: concat(kept), alpha }
+  return { chunks: kept, alpha }
 }
 
 /**
@@ -160,26 +202,25 @@ export function writeAnimatedWebp(
 ): Uint8Array {
   if (!frames.length) throw new Error('There are no frames')
   const stills = frames.map((f) => readWebp(f.webp))
-  const anmf = frames.map((frame, i) =>
-    riffChunk(
-      'ANMF',
-      concat([
-        le24(0),
-        le24(0),
-        le24(width - 1),
-        le24(height - 1),
-        le24(Math.max(0, Math.min(0xffffff, Math.round(frame.delay)))),
-        [0x02],
-        stills[i]!.chunks,
-      ]),
-    ),
-  )
+  // each frame's chunks are whole chunks, so of even length, as the 16 bytes before them
+  const sizes = stills.map((s) => 16 + s.chunks.reduce((n, c) => n + c.length, 0))
+  const body = 4 + 18 + 14 + sizes.reduce((n, s) => n + 8 + s, 0)
+  // written once into one buffer, as the APNG (writeApng)
+  const out = new ChunkWriter(8 + body)
+  out.riff('RIFF', body, latin1('WEBP'))
   const flags = 0x02 | (stills.some((s) => s.alpha) ? 0x10 : 0)
+  out.riff('VP8X', 10, [flags, 0, 0, 0, ...le24(width - 1), ...le24(height - 1)])
   const loops = Math.max(0, Math.min(65535, plays))
-  return riffWebp([
-    riffChunk('VP8X', [flags, 0, 0, 0, ...le24(width - 1), ...le24(height - 1)]),
-    // background colour (transparent) and loop count
-    riffChunk('ANIM', [0, 0, 0, 0, loops & 255, loops >> 8]),
-    ...anmf,
-  ])
+  // background colour (transparent) and loop count
+  out.riff('ANIM', 6, [0, 0, 0, 0, loops & 255, loops >> 8])
+  frames.forEach((frame, i) => {
+    const delay = Math.max(0, Math.min(0xffffff, Math.round(frame.delay)))
+    out.riff(
+      'ANMF',
+      sizes[i]!,
+      [...le24(0), ...le24(0), ...le24(width - 1), ...le24(height - 1), ...le24(delay), 0x02],
+      ...stills[i]!.chunks,
+    )
+  })
+  return out.done()
 }

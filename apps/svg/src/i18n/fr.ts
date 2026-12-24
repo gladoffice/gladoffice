@@ -260,6 +260,17 @@ export default {
   'timeline.loopHint':
     'Désactivé : le fichier enregistré est lu une fois puis s’arrête sur la dernière image',
   'timeline.autoKey': 'Image clé auto',
+  'curves.toggle': 'Courbes',
+  'curves.toggleHint':
+    'Afficher les images clés sous forme de courbes de valeurs pour ajuster leur interpolation',
+  'curves.empty':
+    'Sélectionnez un calque ou un os doté d’images clés numériques pour afficher ses courbes.',
+  'curves.legend': 'Courbes affichées',
+  'curves.graph': 'Courbes de valeurs',
+  'curves.axis': 'Axe des valeurs de {track}',
+  'curves.axisHint': 'Afficher les valeurs de cette courbe sur l’axe',
+  'curves.key': 'Image clé de {track} à {time}',
+  'curves.handle': 'Poignée d’interpolation {handle} de {track} après l’image clé à {time}',
   'timeline.autoKeyHint': 'Créer automatiquement des images clés quand une propriété animée change',
   'timeline.currentTimeDuration': 'Temps actuel et durée',
   'timeline.duration': 'Durée',
@@ -358,6 +369,10 @@ export default {
   'export.video.mp4': 'Vidéo (MP4)',
   'export.video.webm': 'Vidéo (WebM)',
   'export.gif': 'GIF animé',
+  'export.apng': 'PNG animé (APNG)',
+  'export.animatedWebp': 'WebP animé',
+  'export.animated.tooLarge':
+    'Cette animation est trop volumineuse pour être enregistrée comme image animée. Choisissez une échelle plus petite ou moins d’images par seconde, ou exportez une vidéo.',
   'export.frames': 'Séquence d’images (ZIP)',
   'export.fps': 'Images par seconde',
   'export.progress': 'Image {n} sur {total}',
@@ -820,4 +835,50 @@ export default {
   'code.notApplied': 'Modifications non appliquées',
   'code.error': 'Dessin inchangé : {error}',
   'code.loadFailed': 'Impossible de charger l’éditeur de code. Rechargez la page pour réessayer.',
+  'menu.edit.makeMask': 'Créer un masque d’opacité',
+  'menu.edit.releaseMask': 'Annuler le masque d’opacité',
+  'io.lottie.maskIgnored':
+    'Les masques d’opacité ne sont pas pris en charge par le sous-ensemble Lottie. Les calques concernés ont été exportés sans masque.',
+  'nodeEdit.offset': 'Décaler le tracé',
+  'nodeEdit.offsetDistance': 'Décalage',
+  'nodeEdit.offsetJoin': 'Jointures',
+  'nodeEdit.offsetJoin.round': 'Arrondie',
+  'nodeEdit.offsetJoin.bevel': 'Biseautée',
+  'nodeEdit.offsetJoin.miter': 'Angle vif',
+  'nodeEdit.offsetMiterLimit': 'Limite de l’angle vif',
+  'nodeEdit.offsetRefused.empty': 'Décalage impossible : il ne resterait rien de « {name} ».',
+  'nodeEdit.offsetRefused.keyframes':
+    'Décalage impossible : « {name} » contient des images clés de tracé que le décalage ne peut pas suivre.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Décalage impossible : les données de tracé de « {name} » sont illisibles.',
+  'props.maskMode': 'Masque d’opacité',
+  'props.maskMode.luminance': 'Luminance',
+  'props.maskMode.alpha': 'Alpha',
+  'menu.file.importVector': 'Importer un fichier Illustrator ou PDF…',
+  'io.vector.importing': 'Importation de {name}…',
+  'io.vector.imported': '{name} importé.',
+  'io.vector.importFailed': 'Impossible d’importer ce fichier Illustrator ou PDF.',
+  'io.vector.aiWithoutPdf':
+    'Ce fichier Illustrator a été enregistré sans contenu PDF. Ouvrez-le dans Illustrator et réenregistrez-le en cochant « Créer un fichier compatible PDF ».',
+  'io.vector.postscript':
+    'Il s’agit d’un fichier EPS ou d’un fichier Illustrator antérieur à CS que GladOffice ne peut pas lire. Enregistrez-le au format PDF ou au format Illustrator en cochant « Créer un fichier compatible PDF ».',
+  'io.vector.locked':
+    'Ce PDF est protégé par un mot de passe. Retirez le mot de passe et réimportez le fichier.',
+  'io.vector.morePages':
+    'Les {count} premières pages sur {total} ont été ouvertes chacune dans son propre onglet.',
+  'io.vector.shading': 'Un ombrage illisible a été omis.',
+  'io.vector.pattern':
+    'Les remplissages par motif autres que les dégradés ont été omis. Les formes correspondantes n’ont pas de remplissage.',
+  'io.vector.mesh': 'Les dégradés de filet ont été omis.',
+  'io.vector.mask':
+    'Les masques progressifs ont été omis. Le contenu qu’ils atténuaient ou découpaient est affiché en entier.',
+  'io.vector.budget':
+    'Le fichier dépasse la limite d’importation. Le contenu excédentaire a été omis.',
+  'io.vector.large':
+    'Le fichier est trop volumineux pour lire les dégradés, les modes de fusion et les masques progressifs. Le dessin est affiché sans ces effets.',
+  'io.vector.picture': 'Une image illisible a été omise.',
+  'io.vector.rotated': 'La page est pivotée dans le fichier, mais a été importée sans rotation.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

@@ -258,6 +258,16 @@ export default {
   'timeline.loop': 'Repetir',
   'timeline.loopHint': 'Desativado: o arquivo salvo é reproduzido uma vez e para no último quadro',
   'timeline.autoKey': 'Quadro-chave automático',
+  'curves.toggle': 'Curvas',
+  'curves.toggleHint': 'Mostra os quadros-chave como curvas de valores para ajustar a suavização',
+  'curves.empty':
+    'Selecione uma camada ou um osso com quadros-chave numéricos para ver suas curvas.',
+  'curves.legend': 'Curvas exibidas',
+  'curves.graph': 'Curvas de valores',
+  'curves.axis': 'Eixo de valores de {track}',
+  'curves.axisHint': 'Mostrar os valores desta curva no eixo',
+  'curves.key': 'Quadro-chave de {track} em {time}',
+  'curves.handle': 'Alça de suavização {handle} de {track}, após o quadro-chave em {time}',
   'timeline.autoKeyHint': 'Criar quadros-chave automaticamente ao alterar propriedades animadas',
   'timeline.currentTimeDuration': 'Tempo atual e duração',
   'timeline.duration': 'Duração',
@@ -355,6 +365,10 @@ export default {
   'export.video.mp4': 'Vídeo (MP4)',
   'export.video.webm': 'Vídeo (WebM)',
   'export.gif': 'GIF animado',
+  'export.apng': 'PNG animado (APNG)',
+  'export.animatedWebp': 'WebP animado',
+  'export.animated.tooLarge':
+    'Esta animação é grande demais para ser salva como imagem animada. Escolha uma escala menor ou menos quadros por segundo, ou exporte um vídeo.',
   'export.frames': 'Sequência de quadros (ZIP)',
   'export.fps': 'Quadros por segundo',
   'export.progress': 'Quadro {n} de {total}',
@@ -814,4 +828,49 @@ export default {
   'code.error': 'O desenho não foi alterado: {error}',
   'code.loadFailed':
     'Não foi possível carregar o editor de código. Recarregue a página para tentar novamente.',
+  'menu.edit.makeMask': 'Criar máscara de opacidade',
+  'menu.edit.releaseMask': 'Liberar máscara de opacidade',
+  'io.lottie.maskIgnored':
+    'O subconjunto de Lottie usado na exportação não aceita máscaras de opacidade. As camadas foram exportadas sem essas máscaras.',
+  'nodeEdit.offset': 'Criar traçado com deslocamento',
+  'nodeEdit.offsetDistance': 'Deslocamento',
+  'nodeEdit.offsetJoin': 'Cantos',
+  'nodeEdit.offsetJoin.round': 'Arredondado',
+  'nodeEdit.offsetJoin.bevel': 'Chanfrado',
+  'nodeEdit.offsetJoin.miter': 'Esquadria',
+  'nodeEdit.offsetMiterLimit': 'Limite de esquadria',
+  'nodeEdit.offsetRefused.empty': 'Deslocamento não aplicado: não sobraria nada de “{name}”.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Deslocamento não aplicado: “{name}” tem quadros-chave de traçado que o deslocamento não consegue acompanhar.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Deslocamento não aplicado: não foi possível ler os dados do traçado de “{name}”.',
+  'props.maskMode': 'Máscara de opacidade',
+  'props.maskMode.luminance': 'Luminância',
+  'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Importar Illustrator ou PDF…',
+  'io.vector.importing': 'Importando {name}…',
+  'io.vector.imported': '{name} importado.',
+  'io.vector.importFailed': 'Não foi possível importar esse arquivo do Illustrator ou PDF.',
+  'io.vector.aiWithoutPdf':
+    'Este arquivo do Illustrator foi salvo sem conteúdo PDF. Abra-o no Illustrator e salve-o novamente com a opção “Criar arquivo compatível com PDF” ativada.',
+  'io.vector.postscript':
+    'Este é um arquivo EPS ou de uma versão do Illustrator anterior à CS, que o GladOffice não consegue ler. Salve-o como PDF ou como arquivo do Illustrator com a opção “Criar arquivo compatível com PDF” ativada.',
+  'io.vector.locked': 'Este PDF está protegido por senha. Remova a senha e importe-o novamente.',
+  'io.vector.morePages':
+    'As primeiras {count} de {total} páginas foram abertas, cada uma em sua própria aba.',
+  'io.vector.shading': 'Um sombreamento não pôde ser lido e foi omitido.',
+  'io.vector.pattern':
+    'Os preenchimentos com padrão que não eram gradientes foram omitidos. Essas formas ficaram sem preenchimento.',
+  'io.vector.mesh': 'Os gradientes de malha foram omitidos.',
+  'io.vector.mask':
+    'As máscaras suaves foram omitidas. As partes que elas esmaeciam ou recortavam são exibidas por inteiro.',
+  'io.vector.budget':
+    'O arquivo excede o limite de uma importação. O conteúdo restante foi omitido.',
+  'io.vector.large':
+    'O arquivo é grande demais para ler os gradientes, modos de mesclagem e máscaras suaves. O conteúdo é exibido sem esses efeitos.',
+  'io.vector.picture': 'Uma imagem não pôde ser lida e foi omitida.',
+  'io.vector.rotated': 'A página está girada no arquivo, mas foi importada sem rotação.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

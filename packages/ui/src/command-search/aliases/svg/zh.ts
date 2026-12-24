@@ -14,6 +14,8 @@ export default {
   'svg.edit.ungroup': '取消编组，解散组合',
   'svg.edit.makeClip': '创建剪切蒙版，按形状裁剪，剪切路径',
   'svg.edit.releaseClip': '解除剪切蒙版，移除剪切路径，取消裁剪',
+  'svg.edit.makeMask': '透明蒙版, 渐隐, 透明度遮罩, 亮度蒙版, 阿尔法蒙版, 软蒙版, 柔化边缘',
+  'svg.edit.releaseMask': '移除不透明度蒙版, 取消遮罩, 解除蒙版',
   'svg.edit.bringForward': '上移一层，向前一层',
   'svg.edit.sendBackward': '下移一层，向后一层',
   'svg.edit.bringToFront': '置于顶层，移到最前',

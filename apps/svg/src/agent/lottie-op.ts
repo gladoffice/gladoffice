@@ -38,15 +38,20 @@ export async function lottieBatch(ops: unknown[]): Promise<Map<number, Imported>
   return imported
 }
 
-/** the op: the imported drawing in place of this one, under this one's name */
-export function importLottieOp(
-  project: Project,
-  _op: Record<string, unknown>,
-  context: { lottie?: Imported; warnings: { code: string; message: string }[] },
-): Project {
-  const imported = context.lottie
-  if (!imported) throw new OpError('importLottie needs the async batch runner')
-  if ('error' in imported) throw new OpError(imported.error)
-  for (const message of imported.warnings) context.warnings.push({ code: 'lottie_import', message })
-  return { ...imported.project, name: project.name }
-}
+/**
+ * An import op (importLottie, importVector): the drawing its batch imported in place of this
+ * one, under this one's name.
+ */
+export const importedOp =
+  (code: string) =>
+  (
+    project: Project,
+    _op: Record<string, unknown>,
+    context: { imported?: Imported; warnings: { code: string; message: string }[] },
+  ): Project => {
+    const imported = context.imported
+    if (!imported) throw new OpError('an import op needs the async batch runner')
+    if ('error' in imported) throw new OpError(imported.error)
+    for (const message of imported.warnings) context.warnings.push({ code, message })
+    return { ...imported.project, name: project.name }
+  }

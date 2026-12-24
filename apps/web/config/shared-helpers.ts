@@ -183,6 +183,16 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'settings'
+  // The SVG timeline's curve editor joins the easing editor's chunk (svg-editor.md, Curve editor).
+  if (
+    /\/apps\/svg\/src\/components\/(?:EasingEditor\/EasingEditor|CurveEditor\/CurveEditor)\.svelte(?:\?|$)/.test(
+      path,
+    )
+  )
+    return 'EasingEditor'
+  // SVG Vector's Offset path joins the shape combining (svg-effects.md, Path operations).
+  if (/\/apps\/svg\/src\/agent\/(?:boolean|path-ops|path-offset)\.ts(?:\?|$)/.test(path))
+    return 'boolean'
   // The canvas's right-click layer menu joins the Layers panel's chunk, which shows it too.
   if (
     /\/apps\/svg\/src\/components\/LayersPanel\/(?:LayersPanel|LayerContextMenu)\.svelte(?:\?|$)/.test(

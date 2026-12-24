@@ -257,6 +257,16 @@ export default {
   'timeline.loopHint':
     'Dimatikan: fail yang disimpan dimainkan sekali dan berhenti pada bingkai terakhir',
   'timeline.autoKey': 'Kunci auto',
+  'curves.toggle': 'Lengkung',
+  'curves.toggleHint': 'Tunjukkan bingkai kunci sebagai lengkung nilai untuk melaras pelicinan',
+  'curves.empty':
+    'Pilih lapisan atau tulang yang mempunyai bingkai kunci bernilai angka untuk melihat lengkungnya.',
+  'curves.legend': 'Lengkung yang ditunjukkan',
+  'curves.graph': 'Lengkung nilai',
+  'curves.axis': 'Paksi nilai {track}',
+  'curves.axisHint': 'Tunjukkan nilai lengkung ini pada paksi',
+  'curves.key': 'Bingkai kunci {track} pada {time}',
+  'curves.handle': 'Pemegang pelicinan {handle} bagi {track} selepas bingkai kunci pada {time}',
   'timeline.autoKeyHint': 'Kunci auto perubahan sifat teranimasi',
   'timeline.currentTimeDuration': 'Masa semasa dan tempoh',
   'timeline.duration': 'Tempoh',
@@ -354,6 +364,10 @@ export default {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'GIF teranimasi',
+  'export.apng': 'PNG beranimasi (APNG)',
+  'export.animatedWebp': 'WebP beranimasi',
+  'export.animated.tooLarge':
+    'Animasi ini terlalu besar untuk disimpan sebagai imej beranimasi. Pilih skala yang lebih kecil, kurangkan bilangan bingkai sesaat atau eksport sebagai video.',
   'export.frames': 'Jujukan bingkai (ZIP)',
   'export.fps': 'Bingkai sesaat',
   'export.progress': 'Bingkai {n} daripada {total}',
@@ -812,4 +826,49 @@ export default {
   'code.notApplied': 'Belum digunakan',
   'code.error': 'Lukisan tidak berubah: {error}',
   'code.loadFailed': 'Editor kod tidak dapat dimuatkan. Muat semula halaman untuk mencuba lagi.',
+  'menu.edit.makeMask': 'Cipta topeng kelegapan',
+  'menu.edit.releaseMask': 'Lepaskan topeng kelegapan',
+  'io.lottie.maskIgnored':
+    'Ciri Lottie yang disokong tidak merangkumi topeng kelegapan. Lapisan dieksport tanpa topeng.',
+  'nodeEdit.offset': 'Ofset laluan',
+  'nodeEdit.offsetDistance': 'Ofset',
+  'nodeEdit.offsetJoin': 'Sudut',
+  'nodeEdit.offsetJoin.round': 'Bulat',
+  'nodeEdit.offsetJoin.bevel': 'Serong',
+  'nodeEdit.offsetJoin.miter': 'Mitre',
+  'nodeEdit.offsetMiterLimit': 'Had mitre',
+  'nodeEdit.offsetRefused.empty': 'Ofset tidak dibuat: tiada bahagian “{name}” akan tinggal.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Ofset tidak dibuat: “{name}” mempunyai bingkai kunci laluan yang tidak dapat diikuti oleh ofset.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Ofset tidak dibuat: data laluan “{name}” tidak dapat dibaca.',
+  'props.maskMode': 'Topeng kelegapan',
+  'props.maskMode.luminance': 'Luminans',
+  'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Import fail Illustrator atau PDF…',
+  'io.vector.importing': 'Mengimport {name}…',
+  'io.vector.imported': '{name} telah diimport.',
+  'io.vector.importFailed': 'Tidak dapat mengimport fail Illustrator atau PDF itu.',
+  'io.vector.aiWithoutPdf':
+    'Fail Illustrator ini disimpan tanpa kandungan PDF. Buka dalam Illustrator dan simpan semula dengan pilihan “Create PDF Compatible File” dihidupkan.',
+  'io.vector.postscript':
+    'Ini fail EPS atau fail Illustrator sebelum versi CS, yang tidak boleh dibaca oleh GladOffice. Simpan sebagai PDF atau sebagai fail Illustrator dengan pilihan “Create PDF Compatible File” dihidupkan.',
+  'io.vector.locked':
+    'PDF ini dikunci dengan kata laluan. Alih keluar kata laluan dan import semula.',
+  'io.vector.morePages':
+    '{count} halaman pertama daripada {total} halaman dibuka, setiap satu dalam tab tersendiri.',
+  'io.vector.shading': 'Satu lorekan yang tidak dapat dibaca tidak disertakan.',
+  'io.vector.pattern':
+    'Isian corak selain kecerunan tidak disertakan; bentuk tersebut tiada isian.',
+  'io.vector.mesh': 'Kecerunan jejaring tidak disertakan.',
+  'io.vector.mask':
+    'Topeng lembut tidak disertakan; bahagian yang dipudarkan atau dipotong oleh topeng dilukis sepenuhnya.',
+  'io.vector.budget': 'Kandungan fail melebihi had satu import; selebihnya tidak disertakan.',
+  'io.vector.large':
+    'Fail terlalu besar untuk membaca kecerunan, mod adunan dan topeng lembut; kandungan dilukis tanpa kesan tersebut.',
+  'io.vector.picture': 'Satu imej tidak dapat dibaca lalu tidak disertakan.',
+  'io.vector.rotated': 'Halaman diputar dalam fail; halaman diimport tanpa putaran.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

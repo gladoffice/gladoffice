@@ -14,6 +14,9 @@ export default {
   'svg.edit.ungroup': 'bỏ nhóm, tách nhóm, tách các đối tượng trong nhóm',
   'svg.edit.makeClip': 'mặt nạ cắt, đường dẫn cắt, cắt theo hình, clipping mask',
   'svg.edit.releaseClip': 'bỏ mặt nạ cắt, gỡ đường dẫn cắt, tháo mặt nạ',
+  'svg.edit.makeMask':
+    'mặt nạ trong suốt, làm mờ dần, mặt nạ độ chói, mặt nạ alpha, mặt nạ mềm, làm mềm mép',
+  'svg.edit.releaseMask': 'bỏ mặt nạ độ mờ đục, xóa mặt nạ, bỏ che',
   'svg.edit.bringForward': 'đưa lên một lớp, đưa ra trước một bậc, nâng một bậc',
   'svg.edit.sendBackward': 'đưa xuống một lớp, đưa ra sau một bậc, hạ một bậc',
   'svg.edit.bringToFront': 'đưa lên trên cùng, đưa ra trước hết, đưa lên lớp đầu',

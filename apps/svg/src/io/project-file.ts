@@ -2,6 +2,7 @@
 import { readVersion, type FormatVersion } from '@gladoffice/gladformat/version'
 import { formatJsonLines, type JsonLinesLayout } from '@gladoffice/platform/json-lines'
 import { readEffects } from '../model/effects'
+import { isMaskMode } from '../model/clip'
 import { ARC_TYPES, arcFields } from '../model/arc'
 import { MAX_SHAPE_SIZE } from '../model/factories'
 import type {
@@ -389,12 +390,13 @@ function readNodeShape(value: unknown, path: string, warnings: WarningList): Sce
   const base = readBaseNode(object, path, warnings)
 
   if (type === 'group') {
-    warnUnknown(object, [...BASE_NODE_FIELDS, 'children', 'clip'], path, warnings)
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'children', 'clip', 'mask'], path, warnings)
     return {
       ...base,
       type,
       children: stringArrayAt(object.children, `${path}.children`),
       ...(object.clip === true ? { clip: true as const } : {}),
+      ...(isMaskMode(object.mask) ? { mask: object.mask } : {}),
     }
   }
   if (type === 'rect') {

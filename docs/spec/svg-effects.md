@@ -128,7 +128,7 @@ Illustrator's clipping mask.
   `clip-path` of its own) becomes a clipping group with that shape on top. The `<clipPath>`
   leaves the kept `<defs>` when every reference to it was taken over. Any other clip (on a
   single shape, `objectBoundingBox` units, several shapes, text, a `<use>`) and every
-  `<mask>` stay verbatim, as before. Masks (opacity masks) are not modelled in this round.
+  `<mask>` the next section does not take stay verbatim, as before.
 - **Agent:** `clip {ids, id?, name?}` (group `shapes`): makes a clipping group
   of the layers, the top-most of which must be a clip shape; `releaseClip {id}` (a clipping
   group). `svg_read` shows `clip: true` on a clipping group.
@@ -145,6 +145,75 @@ Illustrator's clipping mask.
   - `clip and releaseClip make and release a clipping group`
   - `the Edit menu makes and releases a clipping mask`
   - `make clipping mask from the Edit menu cuts the canvas and the saved file` (E2E)
+
+## Opacity masks (Beta)
+
+A masked group shows its layers through its top layer: where the mask is white (luminance
+mode) or opaque (alpha mode) they show, where it is black or transparent they are hidden,
+in between they fade. Illustrator's opacity mask, SVG's `<mask>`, a PDF soft mask.
+
+- **Model:** `GroupNode.mask?: 'luminance' | 'alpha'` (`model/types.ts`). The group's top
+  child (the last in `children`) is the **mask layer**: any layer, a group included; it is
+  not painted, it is drawn into the mask with its own transform in the group's coordinates
+  (`model/clip.ts`, `maskLayerOf`). A group with `clip` ignores `mask`. A masked group with
+  fewer than two children draws as an ordinary group. The project file keeps `mask`; another
+  value is dropped on reading. Importers (a PDF soft mask, for one) make the same shape:
+  a group whose last child is the mask content, `mask` the soft mask's subtype (Luminosity →
+  `luminance`, Alpha → `alpha`).
+- **Commands** (Edit menu, after Release Clipping Mask; no shortcuts):
+  - **Make Opacity Mask**: from two or more selected layers: they become one masked group
+    (Group's own command, so the layers keep where they are drawn), luminance mode, named
+    "Mask group", selected; one undo step. The top-most layer is the mask.
+  - **Release Opacity Mask**: on a selected masked group or a layer inside one: the group
+    stays an ordinary group and the mask layer is drawn again; one undo step.
+  - Ungroup on a masked group ungroups it as any group.
+  - **Opacity mask** (Properties › Effects, after Blend mode, shown when every selected
+    layer is a masked group): a dropdown, Luminance or Alpha; a change is one undo step for
+    every selected masked group.
+- **Canvas:** a `<mask>` beside the group (not inside it), holding the mask layer drawn as
+  any layer; `mask-type="alpha"` in alpha mode. The mask layer is selected from Layers. A
+  hidden mask layer makes an empty mask, so the group's layers are hidden too, on the canvas
+  and in every export alike (as a browser draws such a file).
+- **SVG:** the group gets `mask="url(#mask-N)"` and `<defs>` a `<mask id="mask-N">` holding
+  the mask layer's full markup (`mask-type="alpha"` in alpha mode; content
+  in userSpaceOnUse, the group's own coordinates; `serializeMaskDefinitions`). The region is
+  explicit, on the canvas too: 200,000 units each way around the origin (`MASK_REGION`), as
+  the default region, the group's box and 10 %, is empty for a straight line. The animated
+  SVG writes the mask layer with its animation.
+- **Lottie:** written unmasked, the mask layer left out, one warning
+  (`io.lottie.maskIgnored`).
+- **Opening a plain SVG:** a `<g mask="url(#id)">` whose `<mask>` has no attributes but
+  `id`, `mask-type`, a `style` of only `mask-type` and `maskContentUnits="userSpaceOnUse"`
+  (the default), and has the default region or the one we write, and holds at least one element becomes
+  a masked group; its content is imported as any layer (sanitised by the same importer), one
+  element as that layer, several as a group of them. The `<mask>` then leaves the kept
+  `<defs>`. A mask on a single shape, on a clipping group, used more than once, with its own
+  region or other units stays verbatim (a copy for each use would let a small file grow
+  without a limit). So does a mask that inherits a style (from the root, a `<defs>` or a
+  group around it, by attribute, `style` or stylesheet), as a layer holds only some of them;
+  what it inherits is written on the `<mask>`, so it draws the same from the kept `<defs>`.
+- **PDF export:** written unmasked, the mask layer left out, with the notice
+  `export.pdf.keptMarkup`.
+- **Agent:** `mask {ids, id?, name?, mode?}` (group `shapes`, default luminance);
+  `releaseMask {id}`; `setMaskMode {id, mode}`. `svg_read` shows `mask: "luminance"` or
+  `"alpha"`.
+- **Acceptance** (`io/svg-mask.test.ts`, `agent/svg-ops.test.ts`,
+  `components/MenuBar/MenuBar.svelte.test.ts`, E2E
+  `e2e/web/svg-effects.spec.ts`):
+  - `make opacity mask groups the layers and masks them with the top layer`
+  - `release opacity mask draws the mask layer again`
+  - `a masked group exports a mask with the top layer and leaves it out of the content`
+  - `a masked group survives save and reopen in both modes`
+  - `a plain SVG group mask opens as a masked group`
+  - `a mask on a single shape or with its own region stays verbatim`
+  - `a masked straight line keeps its mask region and opens as a masked group again`
+  - `a mask two groups share, or on a clipping group, stays verbatim`
+  - `a mask that inherits styles stays verbatim and takes them along`
+  - `the PDF export leaves the mask layer out and says so` (`io/pdf-export.test.ts`)
+  - `mask and releaseMask make and release an opacity mask`
+  - `the Edit menu makes and releases an opacity mask`
+  - `the Opacity mask dropdown sets a masked group’s mode as one undo step`
+  - `make opacity mask from the Edit menu masks the canvas and the saved file` (E2E)
 
 ## Blend modes
 
@@ -218,11 +287,20 @@ check their input in `agent/path-ops.ts`).
   - The Node tool's Path section gets a second row of actions: **Break at point** (one
     selected anchor that can break) and **Join end points** (two selected end anchors of one
     path); disabled otherwise, with a tooltip that says what to select. One undo step each.
-  - Offset path has no control in the editor yet (agent only; it needs a distance field;
-    TODO Beta).
+  - **Offset path** (Beta): the Node tool's Path section gets an **Offset** field (px, −1,000
+    to 1,000, default 4), a **Corners** dropdown (Round, Bevel, Miter), for Miter a **Miter
+    limit** field (1 to 100, default 4) and an **Offset path** button for the selected
+    paths; one undo step. A refusal leaves every path as it was and names the layer and the
+    reason under the button: nothing would be left, it has `pathD` keys, or its data cannot
+    be read (said too when `polygon-clipping` fails on it, as it does on a few outlines).
+- **Corners:** round (a disc at each corner), bevel (each corner cut straight between the
+  two edges' offset ends) or miter (the offset edges extended until they meet; a corner
+  whose miter is longer than the miter limit times the distance is bevelled, as SVG's
+  `stroke-miterlimit`).
 - **Agent** (group `path`): `reversePath {ids}`, `simplifyPath {ids, tolerance?}`,
   `breakPath {id, subpath, index}`, `joinPath {id, from: {subpath, index}, to: {subpath,
-index}}`, `offsetPath {ids, distance}`. Anchors count from 0: subpaths by their `M`, anchors
+index}}`, `offsetPath {ids, distance, join?, miterLimit?}` (`round`, the default, `bevel` or
+  `miter`; limit default 4). Anchors count from 0: subpaths by their `M`, anchors
   by their place in the subpath, a closing point on the start not counted. A batch with
   `offsetPath` loads the clipper as one with `boolean` does.
 - **Acceptance** (`engine/path-ops.test.ts`, `agent/svg-ops.test.ts`,
@@ -232,6 +310,10 @@ index}}`, `offsetPath {ids, distance}`. Anchors count from 0: subpaths by their 
   - `join closes one open subpath or links two with a line, merging ends on one point`
   - `simplify removes anchors of straight runs within the tolerance and keeps curves`
   - `offset grows a square by the distance with round corners and shrinks it`
+  - `a bevel offset cuts the corners straight`
+  - `a miter offset keeps sharp corners within the miter limit and bevels sharper ones`
+  - `Offset path offsets the selected path as one undo step and names why it refuses`
+  - `Offset path in the Path section offsets the selected path as one undo step` (E2E)
   - `path operations reverse, simplify, break, join and offset paths`
   - `Reverse Path Direction and Simplify Path edit the selected paths as undo steps`
   - `Break at point and Join end points act on the selected anchors`

@@ -720,6 +720,7 @@ export default {
   saveFormat_apng: 'Animovaný PNG (.apng)',
   saveFormat_slides_webp: 'Animovaný WebP (.webp)',
   saveFormat_design_webp: 'Animovaný WebP (.webp)',
+  'saveFormat_svg_animated-webp': 'Animovaný WebP (.webp)',
   saveFormat_hyperframes: 'Kompozice HyperFrames (.zip)',
   saveFormat_remotion: 'Projekt Remotion (.zip)',
   saveFormat_astro: 'Projekt Astro (.zip)',

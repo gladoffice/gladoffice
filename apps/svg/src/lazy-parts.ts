@@ -39,11 +39,14 @@ export const boneSection = lazyPart(() => import('./components/PropertiesPanel/B
  */
 export const textEditBox = lazyPart(() => import('./components/CanvasStage/TextEditBox.svelte'))
 
+/** The timeline's curve editor, in the easing editor's chunk (svg-editor.md, Curve editor). */
+export const curveEditor = lazyPart(() => import('./components/CurveEditor/CurveEditor.svelte'))
+
 /** Every part above, loaded (the tests that use them at once). */
 export function loadLazyParts(): Promise<unknown> {
   return Promise.all(
-    [handleKit, shapesGallery, adjustHandles, layerMenu, boneSection, textEditBox].map((part) =>
-      part.load(),
+    [handleKit, shapesGallery, adjustHandles, layerMenu, boneSection, textEditBox, curveEditor].map(
+      (part) => part.load(),
     ),
   )
 }

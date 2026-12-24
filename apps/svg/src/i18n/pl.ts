@@ -258,6 +258,17 @@ export default {
   'timeline.loop': 'Pętla',
   'timeline.loopHint': 'Wyłączone: zapisany plik odtworzy się raz i zatrzyma na ostatniej klatce',
   'timeline.autoKey': 'Auto-klatki',
+  'curves.toggle': 'Krzywe',
+  'curves.toggleHint':
+    'Pokaż klatki kluczowe na krzywych wartości, aby ustawić wygładzanie animacji',
+  'curves.empty':
+    'Zaznacz warstwę lub kość z liczbowymi klatkami kluczowymi, aby zobaczyć jej krzywe.',
+  'curves.legend': 'Wyświetlane krzywe',
+  'curves.graph': 'Krzywe wartości',
+  'curves.axis': 'Oś wartości toru {track}',
+  'curves.axisHint': 'Pokaż wartości tej krzywej na osi',
+  'curves.key': '{track}: klatka kluczowa w czasie {time}',
+  'curves.handle': '{track}: uchwyt wygładzania {handle} po klatce kluczowej w czasie {time}',
   'timeline.autoKeyHint':
     'Automatycznie dodawaj klatki kluczowe przy zmianach animowanych właściwości',
   'timeline.currentTimeDuration': 'Bieżący czas i czas trwania',
@@ -357,6 +368,10 @@ export default {
   'export.video.mp4': 'Wideo (MP4)',
   'export.video.webm': 'Wideo (WebM)',
   'export.gif': 'Animowany GIF',
+  'export.apng': 'Animowany PNG (APNG)',
+  'export.animatedWebp': 'Animowany WebP',
+  'export.animated.tooLarge':
+    'Ta animacja jest za duża, aby zapisać ją jako animowany obraz. Wybierz mniejszą skalę lub mniej klatek na sekundę albo wyeksportuj wideo.',
   'export.frames': 'Sekwencja klatek (ZIP)',
   'export.fps': 'Klatki na sekundę',
   'export.progress': 'Klatka {n} z {total}',
@@ -817,4 +832,47 @@ export default {
   'code.notApplied': 'Nie zastosowano',
   'code.error': 'Nic się nie zmieniło: {error}',
   'code.loadFailed': 'Nie udało się wczytać edytora kodu. Odśwież stronę, aby spróbować ponownie.',
+  'menu.edit.makeMask': 'Utwórz maskę krycia',
+  'menu.edit.releaseMask': 'Usuń maskę krycia',
+  'io.lottie.maskIgnored':
+    'Używany podzbiór funkcji Lottie nie obsługuje masek krycia. Warstwy zapisano bez masek.',
+  'nodeEdit.offset': 'Przesunięcie ścieżki',
+  'nodeEdit.offsetDistance': 'Przesunięcie',
+  'nodeEdit.offsetJoin': 'Narożniki',
+  'nodeEdit.offsetJoin.round': 'Okrągłe',
+  'nodeEdit.offsetJoin.bevel': 'Ścięte',
+  'nodeEdit.offsetJoin.miter': 'Ostre',
+  'nodeEdit.offsetMiterLimit': 'Limit ostrych narożników',
+  'nodeEdit.offsetRefused.empty': 'Nie przesunięto: z elementu „{name}” nic by nie pozostało.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Nie przesunięto: „{name}” ma klatki kluczowe ścieżki, których nie da się uwzględnić przy przesunięciu.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Nie przesunięto: nie można odczytać danych ścieżki „{name}”.',
+  'props.maskMode': 'Maska krycia',
+  'props.maskMode.luminance': 'Luminancja',
+  'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Importuj plik Illustrator lub PDF…',
+  'io.vector.importing': 'Importowanie pliku {name}…',
+  'io.vector.imported': 'Zaimportowano plik {name}.',
+  'io.vector.importFailed': 'Nie można zaimportować tego pliku Illustrator ani PDF.',
+  'io.vector.aiWithoutPdf':
+    'Ten plik Illustrator zapisano bez zawartości PDF. Otwórz go w Illustrator i zapisz ponownie z włączoną opcją „Utwórz plik zgodny z PDF”.',
+  'io.vector.postscript':
+    'Ten plik ma format EPS albo pochodzi z wersji Illustrator sprzed CS. GladOffice nie może go odczytać. Zapisz go jako PDF lub jako plik Illustrator z włączoną opcją „Utwórz plik zgodny z PDF”.',
+  'io.vector.locked': 'Ten plik PDF jest zabezpieczony hasłem. Usuń hasło i ponów import.',
+  'io.vector.morePages': 'Otwarto pierwsze strony: {count} z {total}, każdą na osobnej karcie.',
+  'io.vector.shading': 'Pominięto cieniowanie, którego nie udało się odczytać.',
+  'io.vector.pattern':
+    'Pominięto wypełnienia wzorami inne niż gradienty. Te kształty nie mają wypełnienia.',
+  'io.vector.mesh': 'Pominięto gradienty siatkowe.',
+  'io.vector.mask':
+    'Pominięto maski miękkie. Części, którym zmniejszały krycie lub które wycinały, są wyświetlane w całości.',
+  'io.vector.budget': 'Plik przekracza limit pojedynczego importu. Pozostałą zawartość pominięto.',
+  'io.vector.large':
+    'Plik jest za duży, aby odczytać jego gradienty, tryby mieszania i maski miękkie. Obiekty wyświetlono bez tych efektów.',
+  'io.vector.picture': 'Nie udało się odczytać obrazu, więc go pominięto.',
+  'io.vector.rotated': 'Strona jest obrócona w pliku. Zaimportowano ją bez obrotu.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

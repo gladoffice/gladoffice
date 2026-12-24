@@ -748,6 +748,7 @@ export const en = {
   saveFormat_apng: 'Animated PNG (.apng)',
   saveFormat_slides_webp: 'Animated WebP (.webp)',
   saveFormat_design_webp: 'Animated WebP (.webp)',
+  'saveFormat_svg_animated-webp': 'Animated WebP (.webp)',
   saveFormat_hyperframes: 'HyperFrames Composition (.zip)',
   saveFormat_remotion: 'Remotion Project (.zip)',
   saveFormat_astro: 'Astro Project (.zip)',

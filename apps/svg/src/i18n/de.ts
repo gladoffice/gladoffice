@@ -260,6 +260,16 @@ export default {
   'timeline.loopHint':
     'Aus: Die gespeicherte Datei wird einmal abgespielt und bleibt beim letzten Bild stehen',
   'timeline.autoKey': 'Auto-Keyframe',
+  'curves.toggle': 'Kurven',
+  'curves.toggleHint': 'Keyframes als Wertkurven anzeigen, um ihr Easing anzupassen',
+  'curves.empty':
+    'Wählen Sie eine Ebene oder einen Knochen mit numerischen Keyframes aus, um die zugehörigen Kurven anzuzeigen.',
+  'curves.legend': 'Angezeigte Kurven',
+  'curves.graph': 'Wertkurven',
+  'curves.axis': 'Wertachse für {track}',
+  'curves.axisHint': 'Die Werte dieser Kurve auf der Achse anzeigen',
+  'curves.key': 'Keyframe für {track} bei {time}',
+  'curves.handle': 'Easing-Griff {handle} für {track} nach dem Keyframe bei {time}',
   'timeline.autoKeyHint':
     'Änderungen an animierbaren Eigenschaften automatisch als Keyframe setzen',
   'timeline.currentTimeDuration': 'Aktuelle Zeit und Dauer',
@@ -360,6 +370,10 @@ export default {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'Animiertes GIF',
+  'export.apng': 'Animiertes PNG (APNG)',
+  'export.animatedWebp': 'Animiertes WebP',
+  'export.animated.tooLarge':
+    'Diese Animation ist zu groß, um sie als animiertes Bild zu speichern. Wählen Sie eine kleinere Skalierung oder weniger Bilder pro Sekunde, oder exportieren Sie ein Video.',
   'export.frames': 'Bildsequenz (ZIP)',
   'export.fps': 'Bilder pro Sekunde',
   'export.progress': 'Bild {n} von {total}',
@@ -826,4 +840,50 @@ export default {
   'code.error': 'Nichts geändert: {error}',
   'code.loadFailed':
     'Der Code-Editor konnte nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.',
+  'menu.edit.makeMask': 'Deckkraftmaske erstellen',
+  'menu.edit.releaseMask': 'Deckkraftmaske lösen',
+  'io.lottie.maskIgnored':
+    'Der unterstützte Lottie-Funktionsumfang umfasst keine Deckkraftmasken. Die betroffenen Ebenen wurden ohne Masken exportiert.',
+  'nodeEdit.offset': 'Pfad versetzen',
+  'nodeEdit.offsetDistance': 'Versatz',
+  'nodeEdit.offsetJoin': 'Ecken',
+  'nodeEdit.offsetJoin.round': 'Rund',
+  'nodeEdit.offsetJoin.bevel': 'Abgeflacht',
+  'nodeEdit.offsetJoin.miter': 'Spitz',
+  'nodeEdit.offsetMiterLimit': 'Grenze für spitze Ecken',
+  'nodeEdit.offsetRefused.empty': 'Nicht versetzt: Von „{name}“ würde nichts übrig bleiben.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Nicht versetzt: „{name}“ hat Pfad-Keyframes, denen ein Versatz nicht folgen kann.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Nicht versetzt: Die Pfaddaten von „{name}“ sind nicht lesbar.',
+  'props.maskMode': 'Deckkraftmaske',
+  'props.maskMode.luminance': 'Luminanz',
+  'props.maskMode.alpha': 'Alpha',
+  'menu.file.importVector': 'Illustrator oder PDF importieren…',
+  'io.vector.importing': '{name} wird importiert…',
+  'io.vector.imported': '{name} importiert.',
+  'io.vector.importFailed': 'Diese Illustrator- oder PDF-Datei konnte nicht importiert werden.',
+  'io.vector.aiWithoutPdf':
+    'Diese Illustrator-Datei wurde ohne PDF-Inhalt gespeichert. Öffnen Sie sie in Illustrator und speichern Sie sie erneut mit aktivierter Option „PDF-kompatible Datei erstellen“.',
+  'io.vector.postscript':
+    'Dies ist eine EPS-Datei oder eine Illustrator-Datei aus einer Version vor CS, die GladOffice nicht lesen kann. Speichern Sie sie als PDF oder als Illustrator-Datei mit aktivierter Option „PDF-kompatible Datei erstellen“.',
+  'io.vector.locked':
+    'Diese PDF-Datei ist passwortgeschützt. Entfernen Sie das Passwort und importieren Sie die Datei erneut.',
+  'io.vector.morePages':
+    'Die ersten {count} von {total} Seiten wurden geöffnet, jeweils in einem eigenen Tab.',
+  'io.vector.shading': 'Eine nicht lesbare Schattierung wurde ausgelassen.',
+  'io.vector.pattern':
+    'Musterfüllungen außer Verläufen wurden ausgelassen. Die betroffenen Formen haben keine Füllung.',
+  'io.vector.mesh': 'Gitterverläufe wurden ausgelassen.',
+  'io.vector.mask':
+    'Weiche Masken wurden ausgelassen. Die von ihnen ausgeblendeten oder ausgeschnittenen Bereiche werden vollständig dargestellt.',
+  'io.vector.budget':
+    'Die Datei überschreitet die Importgrenze. Der restliche Inhalt wurde ausgelassen.',
+  'io.vector.large':
+    'Die Datei ist zu groß, um Verläufe, Mischmodi und weiche Masken einzulesen. Die Zeichnung wird ohne diese Effekte dargestellt.',
+  'io.vector.picture': 'Ein Bild war nicht lesbar und wurde ausgelassen.',
+  'io.vector.rotated': 'Die Seite ist in der Datei gedreht, wurde aber ohne Drehung importiert.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

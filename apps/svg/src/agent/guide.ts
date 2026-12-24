@@ -18,6 +18,7 @@ const HOW_TO: Record<string, string[]> = {
     'How to: x, y of a layer is its position in its parent group (the artboard at the top level): a rectangle’s or image’s top-left, an ellipse’s centre, a line’s start, a path’s origin (0,0 of its d), a text’s baseline start. A polygon’s points are in the parent’s space; it is placed at their box.',
     'Layers are drawn in order: later layers are on top. index counts from the back (0 = bottom).',
     'clip groups the layers; the top-most becomes the clipping shape (not drawn) and the others show only inside it. releaseClip draws the shape again; svg_read marks a clipping group clip: true.',
+    'mask groups the layers; the top-most becomes the opacity mask (not drawn): in luminance mode white shows the others and black hides them, in alpha mode its opacity does. releaseMask draws it again; svg_read marks a masked group mask: luminance or alpha.',
     'Rotation and scale turn about the anchor: a rectangle’s, image’s or shape’s centre, else the layer’s origin (an ellipse’s centre); svg_read shows any other anchor as ax, ay (a polygon added here turns about the centre of its box).',
     'Rounded corners: rx, and ry for elliptical ones (default rx). A pie, an open arc or a chord is an ellipse with startAngle and endAngle (degrees clockwise from the right; the outline runs from start to end) and arcType slice, arc or chord; equal angles make it whole again. It stays an editable ellipse; toPath turns it into a path.',
   ],
