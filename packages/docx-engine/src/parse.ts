@@ -4508,6 +4508,7 @@ function extractRuns(
         }
       } else if (
         name === 'w:smartTag' ||
+        name === 'w:customXml' ||
         name === 'w:sdtContent' ||
         name === 'w:dir' ||
         name === 'w:bdo'
