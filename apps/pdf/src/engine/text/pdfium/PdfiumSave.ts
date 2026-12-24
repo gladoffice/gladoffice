@@ -2,10 +2,13 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { readCanonicalPdf } from '@/engine/pdfdoc/compact';
+import { withoutDeleted } from '@/engine/pdfdoc/scrub';
 import { closeXrefGaps } from '@/engine/pdfium/xref';
 
 /** `FPDF_SaveAsCopy` flags. */
 const FPDF_INCREMENTAL = 1;
+const FPDF_REMOVE_SECURITY = 3;
 
 interface SaveFlagsModule {
   FPDF_SaveAsCopy?: (doc: number, writer: number, flags: number) => boolean;
@@ -41,13 +44,35 @@ export class PdfiumSave {
       );
     }
 
+    if (options.incremental) return PdfiumSave.write(doc, FPDF_INCREMENTAL);
+    const edited = new Map(
+      doc.regeneratedPages().map((index) => {
+        const page = doc.page(index).pagePtr;
+        const marked = Array.from({ length: m.FPDFPage_CountObjects(page) }, (_, i) =>
+          m.FPDFPageObj_GetMarkedContentID(m.FPDFPage_GetObject(page, i)),
+        );
+        return [m.EPDFDoc_GetPageObjectNumberByIndex(doc.docPtr, index), new Set(marked)];
+      }),
+    );
+    const readable = () => readCanonicalPdf(PdfiumSave.write(doc, FPDF_REMOVE_SECURITY));
+    return closeXrefGaps(
+      withoutDeleted(
+        PdfiumSave.write(doc),
+        { pages: new Set(), info: new Set(), edited },
+        readable,
+      ),
+    );
+  }
+
+  private static write(doc: EditorDocument, flags?: number): Uint8Array {
+    const m = doc.module;
     const writerPtr = m.PDFiumExt_OpenFileWriter();
     try {
       // The writer the shim hands back is the FPDF_FILEWRITE the flagged
       // entry point expects, so incremental mode needs no extra plumbing.
       const withFlags = (m as unknown as SaveFlagsModule).FPDF_SaveAsCopy;
-      if (options.incremental && typeof withFlags === 'function') {
-        withFlags(doc.docPtr, writerPtr, FPDF_INCREMENTAL);
+      if (flags && typeof withFlags === 'function') {
+        withFlags(doc.docPtr, writerPtr, flags);
       } else {
         m.PDFiumExt_SaveAsCopy(doc.docPtr, writerPtr);
       }
@@ -62,7 +87,7 @@ export class PdfiumSave {
           size,
         );
         view.set(heap);
-        return options.incremental ? view : closeXrefGaps(view);
+        return view;
       } finally {
         m.pdfium.wasmExports.free(outBuf);
       }

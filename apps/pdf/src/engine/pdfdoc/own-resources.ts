@@ -10,6 +10,7 @@ import {
   name,
   pageNumbers,
   resolveValue,
+  resourcesOf,
   set,
   type CanonicalPdf,
   type EditablePdf,
@@ -28,17 +29,12 @@ export function ownResources(
   move: Mover,
 ): void {
   const tree = pageNumbers(plain);
-  const resourcesOf = (page: number): Value | undefined => {
-    let holder: Value | undefined = plain.object(page).value;
-    while (holder && !get(holder, 'Resources')) holder = resolveValue(plain, get(holder, 'Parent'));
-    return holder && get(holder, 'Resources');
-  };
   /** The pictures a page (its notes too) or a form has in its resources, at any depth. */
   const pictures = (num: number): Set<number> => {
     const found = new Set<number>();
     const seen = new Set<number>();
     const todo = [plain.object(num).value];
-    const inherited = tree.has(num) && resourcesOf(num);
+    const inherited = tree.has(num) && resourcesOf(plain, plain.object(num).value);
     if (inherited) todo.push(inherited);
     for (let value = todo.pop(); value; value = todo.pop()) {
       if (value.kind === 'array') for (const item of value.items) todo.push(item);
@@ -104,6 +100,6 @@ export function ownResources(
       own(ref.num, resources);
       return ref;
     };
-    own(page, resourcesOf(page));
+    own(page, resourcesOf(plain, plain.object(page).value));
   }
 }

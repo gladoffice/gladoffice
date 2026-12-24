@@ -27,6 +27,15 @@ const STANDARD: [keyof Omit<Metadata, 'custom'>, string][] = [
   ['modDate', 'ModDate'],
 ];
 
+/** Where the XMP repeats the entries of the Info. */
+const XMP: Partial<Record<keyof Metadata, string[]>> = {
+  title: ['dc:title'],
+  author: ['dc:creator'],
+  subject: ['dc:description'],
+  keywords: ['pdf:Keywords', 'dc:subject'],
+  creator: ['xmp:CreatorTool'],
+};
+
 function readMetaText(doc: PdfDocument, key: string): string {
   const m = doc.m;
   return readUtf16(m, (buf, len) => m.FPDF_GetMetaText(doc.handle, key, buf, len));
@@ -60,7 +69,9 @@ export function firstInfoKey(doc: PdfDocument): string | undefined {
 export function writeMetadata(doc: PdfDocument, meta: Partial<Metadata>): void {
   for (const [field, key] of STANDARD) {
     const v = meta[field];
-    if (v !== undefined) writeMetaText(doc, key, v);
+    if (v === undefined || v === readMetaText(doc, key)) continue;
+    writeMetaText(doc, key, v);
+    for (const name of XMP[field] ?? []) doc.scrub.info.add(name);
   }
   if (meta.custom) {
     for (const [key, value] of Object.entries(meta.custom)) {
