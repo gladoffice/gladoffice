@@ -375,6 +375,7 @@ import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
   dropdownField,
   emptyField,
+  wholeField,
   emptyFieldLabel,
   MARKER,
   fieldCharParts,
@@ -5513,8 +5514,7 @@ function extractRuns(
             )
           } else if (fieldCached !== '' && fieldRevs.size <= 1) {
             // any other field in a table cell or a text box: its result in the first result
-            // run's format, its code kept as read; the writer keeps a field without a result
-            // (lostMarkers)
+            // run's format, its code kept as read
             pushRun(
               {
                 ...resultFormat(),
@@ -5533,7 +5533,8 @@ function extractRuns(
             // rejects them), so this only feeds display-only contexts such as
             // table cells and textbox content.
             for (const cached of fieldCachedRuns) pushRun(cached, rev)
-          }
+          } else if ((empty = wholeField(fieldInstr, fieldRunNodes)))
+            pushRun({ ...empty, ...(link ? { link } : {}) }, rev)
           fieldInstr = ''
           fieldSeparated = false
           fieldCached = ''

@@ -25,7 +25,7 @@ import { isPictureWatermarkShape, isWatermarkChild, WATERMARK_NS } from '../wate
 import { escapeXmlAttr } from '../xml-utils'
 import { hfTextboxPatches } from './hf-boxes'
 import { hfPartParagraphs, withHiddenRuns, withoutStaleBindings } from './hf-paragraphs'
-import { bookmarkMarkers, withMarkers } from './markers'
+import { lostMarkers, withMarkers } from './markers'
 import { boxesFound } from './textbox-text'
 import { EMPTY_SDT } from './values'
 
@@ -131,7 +131,7 @@ export function hfPartXml(
       }
       const written = withPageFields(withoutStaleBindings(runs), results, typedNumber)
       const xml = `<w:p>${pPr}${inlineRunsXml([...(para.anchors ?? []), ...written])}</w:p>`
-      return model ? { xml: withMarkers(xml, bookmarkMarkers(bytes(own))), source: own } : { xml }
+      return model ? { xml: withMarkers(xml, lostMarkers(bytes(own), xml)), source: own } : { xml }
     })
   if (!pageEmitted) {
     const field = inlineRunsXml([{ text: results.PAGE, instrField: 'PAGE' }])

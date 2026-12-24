@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The fields the editor does not model, counted before and after a save
 // (docs/spec/docs-source-roundtrip.md, Every field written once). The writer is not changed:
-// the check only reads, and a save that would write fewer of them in a part refuses.
+// the check only reads, and a save that would write fewer of them in a part, or more in the body
+// than the document gained, refuses.
 import {
   convertibleHyperlink,
   decodeEntities as decode,
@@ -167,21 +168,44 @@ const codeKey = (instr: string) =>
 const ownCode = (instr: string) => codeKey(instr.replace(/«[^»]*»/g, ''))
 
 /** the code of each field the body of an editor document holds: a field without a result is a node
- * of its own, one formatted in part is the runs with its id */
-export function heldFields(node: PmNode, seen = new Set<unknown>()): string[] {
-  const { instrField } = keptRun(node.attrs)
+ * of its own, one formatted in part is the runs with its id. `all`: those without an id too */
+export function heldFields(node: PmNode, seen = new Set<unknown>(), all = false): string[] {
+  const { instrField, linkBegin } = keptRun(node.attrs)
   const own = (node.marks ?? []).flatMap(({ type, attrs = {} }) => {
+    if (!/^(?:instr|ref)Field$/.test(type) || seen.has(attrs.fieldId)) return []
     // a form field's box is its text: typed over, the field goes, as in Word
-    if (!/^(?:instr|ref)Field$/.test(type) || attrs.beginXml || seen.has(attrs.fieldId)) return []
-    if (attrs.fieldId) seen.add(attrs.fieldId)
-    else return []
+    if (!attrs.fieldId || attrs.beginXml) {
+      if (!all) return []
+    } else seen.add(attrs.fieldId)
     return [String(attrs.instr ?? `REF ${String(attrs.name)} \\h`)]
   })
   return [
-    ...[...own, ...(instrField ? [instrField] : [])].map(ownCode).filter(Boolean),
-    ...(node.content ?? []).flatMap((child) => heldFields(child, seen)),
+    ...[...own, instrField ?? (all ? linkBegin : '') ?? ''].map(ownCode).filter(Boolean),
+    ...(node.content ?? []).flatMap((child) => heldFields(child, seen, all)),
   ]
 }
+
+/** how many more fields of a code `now` may be written with than `opened` was read with: by
+ * paragraph, as each half of a result split with Enter is a field; any number when it has more
+ * blocks, boxes or labels with fields of their own */
+export function addedFields(now: PmNode, opened: PmNode): (code: string) => number {
+  const byParagraph = (node: PmNode): string[] => {
+    const kids = node.content ?? []
+    return [
+      ...heldFields({ ...node, content: kids.filter((k) => !k.content) }, new Set(), true),
+      ...kids.flatMap((k) => (k.content ? byParagraph(k) : [])),
+    ]
+  }
+  const own = (doc: PmNode) =>
+    JSON.stringify(doc).split(/docProtected|mathTypeFieldXml|"instrField":"/).length
+  if (own(now) > own(opened)) return () => Infinity
+  const [a, b] = [byParagraph(now), byParagraph(opened)]
+  const count = (codes: string[], code: string) => codes.filter((c) => c === code).length
+  return (code) => count(a, code) - count(b, code)
+}
+
+/** fields the document holds as a mark, a link or an equation, whose copies it does not count */
+const NO_FIELD = /^(?:XE|TA|TC|TOC|EQ|HYPERLINK)\b/i
 
 /** how many fields of each code the XML has, a tracked deletion's too */
 function countCodes(xml: string): Map<string, number> {
@@ -199,9 +223,15 @@ const relsOf = (part: string) => part.replace(/([^/]*)$/, '_rels/$1.rels')
 /**
  * Refuses `written` (the writer's bytes for a save of the file `source`, as opened) when a
  * part of it holds fewer of the fields the editor does not model than the file's part of
- * that name did, or the body fewer of the file's codes than the document `held` at the save.
+ * that name did, or the body fewer of the file's codes than the document `held` at the save, or
+ * more of one than it `added` (asked only then: it reads the document as opened again).
  */
-export function checkFields(source: Uint8Array, written: Uint8Array, held: string[]): void {
+export function checkFields(
+  source: Uint8Array,
+  written: Uint8Array,
+  held: string[],
+  added?: () => (code: string) => number,
+): void {
   // the writer's unchanged-file path returns the file as it was
   if (sameBytes(source, written)) return
   const before = unzipSync(source, { filter: (f) => /\.xml$/i.test(f.name) })
@@ -217,9 +247,16 @@ export function checkFields(source: Uint8Array, written: Uint8Array, held: strin
   for (const [name, xml] of parts) {
     const out = text(name)
     if (out === xml) continue
-    if (held.length && /^word\/document\d*\.xml$/i.test(name)) {
+    if (/^word\/document\d*\.xml$/i.test(name)) {
       const had = countCodes(xml)
       const has = countCodes(out)
+      let more: ReturnType<NonNullable<typeof added>> | undefined
+      for (const [code, n] of had) {
+        const surplus = (has.get(code) ?? 0) - n
+        if (surplus <= 0 || !added || NO_FIELD.test(code)) continue
+        if (surplus > (more ??= added())(code))
+          throw fieldRefusal(`${name}: ${code.slice(0, 80)}`, 'write a field twice')
+      }
       for (const code of held) {
         if (!had.has(code)) continue
         const n = has.get(code) ?? 0

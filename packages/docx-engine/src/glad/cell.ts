@@ -4,7 +4,7 @@
 // bookmarks and comment markers (docs/spec/docs-source-roundtrip.md, Writer hygiene).
 import { paragraphPermMarkers } from '../perm-ranges'
 import type { CellParaPatch } from '../generate'
-import { bookmarkMarkers, commentKeys, lostMarkers, withMarkers, type Markers } from './markers'
+import { lostMarkers, withMarkers, type Markers } from './markers'
 import { EMPTY_SDT } from './values'
 
 type Seg = { start: number; end: number }
@@ -80,7 +80,6 @@ export function cellPlacement(tcXml: string, paras: readonly CellParaPatch[], se
   }
   /** what each original holds beside its runs, and the rewrite (`written`) lost */
   const marksOf = (written: string): Markers[] => {
-    const keys = commentKeys(written)
     const carried = new Set(
       paras.flatMap((entry) =>
         entry && typeof entry === 'object' ? entry.runs.flatMap((r) => r.commentIds ?? []) : [],
@@ -88,14 +87,13 @@ export function cellPlacement(tcXml: string, paras: readonly CellParaPatch[], se
     )
     return originals.map((p, i) => {
       if (paras[i] === null) return { starts: '', ends: '' }
-      const own = bookmarkMarkers(p)
-      const lost = lostMarkers(p, keys, carried)
+      const lost = lostMarkers(p, written, { carried, whole: originals.join('') })
       const perm = paragraphPermMarkers(p)
       const missing = (xml: string[]) => xml.filter((m) => !written.includes(m)).join('')
       return {
         ...lost,
-        starts: own.starts + missing(perm.starts) + lost.starts,
-        ends: own.ends + lost.ends + missing(perm.ends),
+        starts: missing(perm.starts) + lost.starts,
+        ends: lost.ends + missing(perm.ends),
       }
     })
   }
