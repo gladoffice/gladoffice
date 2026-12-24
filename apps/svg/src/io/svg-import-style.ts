@@ -193,7 +193,7 @@ export interface ImportContext {
   mappedGradients: Set<Element>
   /** Ids of the gradients a node actually references. */
   usedGradients: Set<string>
-  /** The `x` and `y` of each shape that has them, by its layer (`keepOrigins`). */
+  /** Each shape's `x` and `y`, by its layer (`keepOrigins`). */
   offsets: Map<string, Vec2>
   /** Definition elements to preserve, in source order. */
   definitions: Element[]

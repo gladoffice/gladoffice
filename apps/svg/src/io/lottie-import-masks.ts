@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Lottie import, part 5: layer masks and track mattes as clipping groups
 // (docs/spec/svg-editor.md, Lottie import).
-import { pathDataToCubicPaths } from '../engine/path'
+import { transformedPath } from '../engine/path-edit'
 import { shapeToPathData } from '../engine/to-path'
 import { isClipShape } from '../model/clip'
 import { createGroup, createPath } from '../model/factories'
-import { applyMatrix, matrixForTransform, multiplyMatrices, type Matrix } from '../model/geometry'
+import { matrixForTransform, multiplyMatrices, type Matrix } from '../model/geometry'
 import type { GroupNode, PathNode, SceneNode } from '../model/types'
 import {
   type BezierShape,
@@ -139,21 +139,6 @@ function dropNode(node: SceneNode, context: ImportContext): void {
 
 function animated(node: SceneNode, context: ImportContext): boolean {
   return context.tracks.some((track) => track.nodeId === node.id)
-}
-
-/** `d` with `matrix` applied to every point. */
-function transformedPath(d: string, matrix: Matrix): string {
-  const linear = { ...matrix, e: 0, f: 0 }
-  return (pathDataToCubicPaths(d) ?? [])
-    .map((path) =>
-      shapeToPath({
-        vertices: path.vertices.map((point) => applyMatrix(matrix, point)),
-        inTangents: path.inTangents.map((point) => applyMatrix(linear, point)),
-        outTangents: path.outTangents.map((point) => applyMatrix(linear, point)),
-        closed: path.closed,
-      }),
-    )
-    .join(' ')
 }
 
 /** The outline of a still node and its children in its parent's space; null if it moves. */

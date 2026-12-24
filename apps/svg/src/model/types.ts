@@ -113,7 +113,7 @@ export interface BaseNode {
   /**
    * An imported shape's own `x`, `y` (`cx`, `cy`; `x1`, `y1`), where a kept `url()` reference or
    * animation needs them: the layer is drawn and written at this point, with its transform
-   * taking it back (docs/spec/svg-editor.md, Source coordinates). Never on a path.
+   * taking it back (docs/spec/svg-editor.md, Source coordinates).
    */
   origin?: Vec2
   /** The bone this part is attached to (docs/spec/svg-bones.md, Model). */

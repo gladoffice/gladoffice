@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
-import { movePathData } from '../engine/path-edit'
+import { drawnPath } from '../engine/path-edit'
 import { clipShapeOf } from '../model/clip'
 import { idsIn, renameMarkupIds } from './render-ids'
 import { shapeMarkupAttributes } from './shape-file'
@@ -731,7 +731,7 @@ export function serializeNodeElement(
     case 'path':
       return element(
         tag,
-        mergeAttributes(node, context, { ...common, d: node.d }, options),
+        mergeAttributes(node, context, { ...common, d: drawnPath(node, node.d) }, options),
         `${preserved}${options.embeddedContent ?? ''}`,
       )
     case 'shape':
@@ -749,12 +749,7 @@ export function serializeNodeElement(
       if (outline !== undefined)
         return element(
           'path',
-          mergeAttributes(
-            node,
-            context,
-            { ...common, d: origin ? movePathData(outline, origin) : outline },
-            options,
-          ),
+          mergeAttributes(node, context, { ...common, d: drawnPath(node, outline) }, options),
           preserved,
         )
       return element(
