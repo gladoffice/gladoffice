@@ -2961,7 +2961,8 @@ needs a company licence otherwise; the generated README says so first.
   real JSX by walking the parsed markup (no `dangerouslySetInnerHTML`; the markup is parsed
   through the svelte-html Trusted Types policy): `style` strings become style objects,
   attributes their React names, text a string literal, pictures `<Img src={staticFile(…)}>`,
-  any `url(…)` of a carried file a `staticFile` call. An element with a time is wrapped in
+  any `url(…)` of a carried file a `staticFile` call. An embed is its placeholder card, as in
+  the HyperFrames export: the project asks no outside address. An element with a time is wrapped in
   `<Sequence from durationInFrames layout="none">`.
 - **Motion.** Each scene's timeline is sampled with the sampler (`sampleTimeline`) at every
   frame, as the HyperFrames writer samples it. An element whose motion moves only opacity,

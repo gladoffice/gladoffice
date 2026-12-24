@@ -18,6 +18,7 @@ import { compositionSounds, mediaWindow, soundFiles, stepStarts } from '../hyper
 import { namesOf, timedOwners, timeWindow } from '../hyperframes/write'
 import type { Lossy } from '../hyperframes/motion'
 import type { LineMeasurer } from '../../keep/fit'
+import { embedCards } from '../embed-cards'
 import { cssExpr, markupJsx } from './jsx'
 import { CLAMP, FPS, frames, sceneStyles } from './motion'
 import { enterOf, noneEnter, overlapOf, type Enter } from './transitions'
@@ -179,6 +180,7 @@ function sceneFile(
     markup,
     {
       files,
+      prepare: (root) => embedCards(root, els),
       styleOf: (key) => {
         const own = motion.styles.get(key)
         const share = reveal?.get(key)

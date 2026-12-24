@@ -445,6 +445,33 @@ describe('the Remotion project export', () => {
       if (/\.(tsx?|json)$/.test(path)) expect(strFromU8(bytes)).not.toMatch(/https?:\/\//)
   })
 
+  it('an embed is its placeholder card: the project asks no outside address', () => {
+    const box = { type: 'embed', x: 0, y: 0, width: 320, height: 180, rotation: 0 }
+    const address = 'https://www.youtube.com/embed/abc'
+    const els = [
+      {
+        ...box,
+        id: 'frame',
+        kind: 'iframe',
+        code: `<iframe src="${address}"></iframe>`,
+        src: address,
+        host: 'youtube.com',
+      },
+      {
+        ...box,
+        id: 'snippet',
+        kind: 'snippet',
+        code: '<script src="https://example.com/x.js"></script>',
+        host: 'example.com',
+      },
+    ] as unknown as CanvasElement[]
+    const p = write(video([page(els, { advanceAfter: 2000 })]))
+    const scene = file(p, 'src/scenes/Scene1.tsx')
+    expect(scene).not.toMatch(/<iframe|<script|srcDoc|https:\/\/(www|example)/i)
+    expect(scene.match(/<svg/g)).toHaveLength(2)
+    expect(typecheck(p.files)).toEqual([])
+  })
+
   it('the generated TSX parses', () => {
     const p = write(sample(), {
       fonts: new Map([['fonts/a.woff2', new Uint8Array([1])]]),
