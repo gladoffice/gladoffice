@@ -218,6 +218,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
         }
       | undefined
     if (params?.unitId !== `file-${state.file.sha256}`) return
+    const undone = isUndo(params) ? topStep()!.redoMutations.map((one) => one.params) : []
+    state.editJournal.step = { params, undone }
     if (SHEET_LIFECYCLE_MUTATIONS.has(event.id)) {
       if (event.id === 'sheet.mutation.insert-sheet') {
         const { id, name } = params.sheet ?? {}
@@ -589,8 +591,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
               params.subUnitId,
               params.cellValue,
               sharedFormulaResolverFor(runtime, params.subUnitId),
-              params,
-              isUndo(params) ? topStep()?.redoMutations.map((one) => one.params) : undefined,
             )
     if (recorded.length === 0) return
     setPendingEdits(journalSize(state.editJournal))

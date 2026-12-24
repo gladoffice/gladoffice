@@ -2529,7 +2529,8 @@ that a delete moved count as unchanged after its Undo, and as changed when they 
   last step of every changed save, from the editor, the CLI, MCP and the assistant alike
   (`dropDeleted`, `src/glad/drop-deleted.ts` in the gateway), compares the file as opened with
   the file as planned and takes out what this save made unreachable; it never asks which
-  operation ran:
+  operation ran. A sheet copied in the same save is compared with the copy as it was made, before
+  any edit of it:
   - a relationship whose id an attribute of its part named before and names no more (a picture
     in a shape's fill, the address of a link on a deleted row). One that no element ever named
     (comments, tables) counts as used. A header or footer without a picture loses
@@ -2595,7 +2596,10 @@ that a delete moved count as unchanged after its Undo, and as changed when they 
   The grid cannot show a picture in a cell or any other rich value, so an Undo could only write
   back what stood for it. The journal of edits therefore remembers which steps led to a cell's
   first new value; when Undo takes one of them back, the cell is the file's again and the save
-  does not write it. Acceptance: `a picture in a cell: …` in `undo-delete-save.test.ts`.
+  does not write it. This holds for every step, a cut, a sort and cells put in or taken out
+  included. Without the Undo, a cell moved by a cut, a sort or cells put in loses its picture:
+  the journal writes what the grid holds at the new place. Acceptance: `a picture in a cell: …` in
+  `undo-delete-save.test.ts`.
 
   Copies that stay, and why:
 

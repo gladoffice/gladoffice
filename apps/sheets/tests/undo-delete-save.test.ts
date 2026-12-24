@@ -330,6 +330,16 @@ async function withCellPicture(): Promise<Uint8Array> {
   return new Uint8Array((await assembleWithJsZip(file, plan)).buffer)
 }
 
+const at = (row: number, column: number) => ({
+  startRow: row,
+  endRow: row,
+  startColumn: column,
+  endColumn: column,
+  rangeType: 0,
+})
+const moveCells = (command: string, ranges: object) =>
+  f.runtime.univerAPI.executeCommand(`sheet.command.${command}`, ranges)
+
 it.each<[string, (() => unknown)[], boolean]>([
   ['cleared', [() => f.sheet().getRange('A30').clearContent()], false],
   ['cleared, Undo', [() => f.sheet().getRange('A30').clearContent(), undo], true],
@@ -373,6 +383,36 @@ it.each<[string, (() => unknown)[], boolean]>([
   [
     'cleared, a row put in above, two Undos',
     [() => f.sheet().getRange('A30').clearContent(), () => insert(1, 1), undo, undo],
+    true,
+  ],
+  [
+    'cut and pasted, Undo',
+    [() => moveCells('move-range', { fromRange: at(29, 0), toRange: at(29, 6) }), undo],
+    true,
+  ],
+  [
+    'moved down by a cell put in above, Undo',
+    [() => moveCells('insert-range-move-down', { range: at(27, 0) }), undo],
+    true,
+  ],
+  [
+    'sorted, Undo',
+    [
+      () =>
+        moveCells('reorder-range', {
+          unitId: f.runtime.univerAPI.getActiveWorkbook()!.getId(),
+          subUnitId: f.sheet().getSheetId(),
+          range: { ...at(27, 0), endRow: 29 },
+          order: { 27: 29, 28: 27, 29: 28 },
+        }),
+      undo,
+    ],
+    true,
+  ],
+  ['its row deleted, Undo', [() => remove('row', 29, 29), undo], true],
+  [
+    'cleared, Undo, Redo, Undo',
+    [() => f.sheet().getRange('A30').clearContent(), undo, () => f.runtime.univerAPI.redo(), undo],
     true,
   ],
   [

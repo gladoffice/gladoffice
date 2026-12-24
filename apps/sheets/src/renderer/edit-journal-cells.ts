@@ -17,16 +17,12 @@ import { unescapeCssLeadingDigit, toNeutralStyle } from './edit-journal-styles'
 /// that were recorded. `resolveSharedFormula` materializes shared-formula
 /// followers (`si` with no `f` — tiled paste / fill) into a concrete formula
 /// string; without it such cells journal as plain values and the follow-up
-/// recalc mutation can wipe them entirely. `undone` lists the parameters of the step an Undo takes
-/// back: a cell whose value that step was the first to change is the file's again, with what the
-/// grid cannot hold, such as a picture in the cell.
+/// recalc mutation can wipe them entirely.
 export function recordSetRangeValues(
   journal: EditJournal,
   sheetId: string,
   cellValue: unknown,
   resolveSharedFormula?: SharedFormulaResolver,
-  params?: unknown,
-  undone?: readonly unknown[],
 ): JournalEntry[] {
   if (typeof cellValue !== 'object' || cellValue === null) return []
   const recorded: JournalEntry[] = []
@@ -46,7 +42,7 @@ export function recordSetRangeValues(
           if (materialized) ingest = { ...cell, f: materialized }
         }
       }
-      const entry = mergeIntoJournal(journal, sheetId, row, column, ingest, params, undone)
+      const entry = mergeIntoJournal(journal, sheetId, row, column, ingest)
       if (entry) recorded.push(entry)
     }
   }
@@ -198,15 +194,16 @@ export function recordNeutralStyleRange(
   }
 }
 
+/// Every write of a cell comes through here. A cell whose value the step an Undo takes back was the
+/// first to change is the file's again, with what the grid cannot hold, such as a picture in it.
 function mergeIntoJournal(
   journal: EditJournal,
   sheetId: string,
   row: number,
   column: number,
   cell: unknown,
-  params?: unknown,
-  undone?: readonly unknown[],
 ): JournalEntry | null {
+  const { params, undone } = journal.step ?? {}
   let sheetEntries = journal.cells.get(sheetId)
   const previous = sheetEntries?.get(`${row}:${column}`)
   const merged = mergeCellIntoEntry(previous, row, column, cell)

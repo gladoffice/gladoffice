@@ -194,6 +194,8 @@ export interface SheetJournal {
 }
 
 export interface EditJournal {
+  /// The mutation being recorded, and those of the step it takes back when it is an Undo's.
+  step?: { readonly params: unknown; readonly undone: readonly unknown[] }
   readonly cells: Map<string, Map<string, JournalEntry>>
   /// Constant range fills stay declarative so whole-column AI operations do
   /// not allocate one JournalEntry (and one save object) per cell.
