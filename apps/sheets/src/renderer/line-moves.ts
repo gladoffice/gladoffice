@@ -9,8 +9,11 @@ import {
   IUniverInstanceService,
   toDisposable,
   Tools,
+  CommandType,
+  ICommandService,
   UniverInstanceType,
   type ICommandInfo,
+  type IMutation,
   type IMutationInfo,
   type Injector,
   type IRange,
@@ -39,11 +42,7 @@ import {
 } from '@univerjs/data-validation'
 import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import {
-  AddSheetTableMutation,
-  DeleteSheetTableMutation,
-  TableManager,
-} from '@univerjs/preset-sheets-table'
+import { TableManager } from '@univerjs/preset-sheets-table'
 import {
   moveRange,
   moveRule,
@@ -296,6 +295,23 @@ function onlyDeletedNotes(undos: readonly IMutationInfo[], hidden: (row: number)
   }
 }
 
+/** Moves a table with everything it holds. Univer's own range change takes a shift to the side for
+ *  columns added and removed. */
+const MoveTableMutation: IMutation<{ unitId: string; tableId: string; range: IRange }> = {
+  id: 'sheet.mutation.move-table',
+  type: CommandType.MUTATION,
+  handler: (accessor, { unitId, tableId, range }) => {
+    const manager = accessor.get(TableManager)
+    const table = manager.getTableById(unitId, tableId)
+    if (!table) return false
+    const at = { unitId, subUnitId: table.getSubunitId(), tableId }
+    const oldRange = table.getRange()
+    table.setRange(range)
+    manager['_tableRangeChanged$'].next({ ...at, range, oldRange })
+    return true
+  },
+}
+
 /** Univer's tables stay where a dragged block left them; from another sheet the save writes the
  *  cells, and its table stays. */
 function moveTables(injector: Injector, unitId: string, subUnitId: string, move?: Move | null) {
@@ -303,18 +319,14 @@ function moveTables(injector: Injector, unitId: string, subUnitId: string, move?
     return []
   const tables = injector.get(TableManager).getTablesBySubunitId(unitId, subUnitId)
   return tables.map((table) => {
-    const { id: tableId, name, range, columns, options: more, filters } = table.toJSON()
-    const header = columns.map((column) => column.displayName)
-    const options = { ...more, columns, filters: filters.tableColumnFilterList }
-    const at = { unitId, subUnitId, tableId }
+    const range = table.getRange()
     const from = areaText(range)
     const to = moveRange(from, move.sheet, move) ?? from
-    const put = (range: IRange): IMutationInfo[] => [
-      { id: DeleteSheetTableMutation.id, params: at },
-      { id: AddSheetTableMutation.id, params: { ...at, name, header, range, options } },
-    ]
+    const at = { unitId, tableId: table.getId() }
+    const put = (range: IRange): IMutationInfo[] =>
+      to === from ? [] : [{ id: MoveTableMutation.id, params: { ...at, range } }]
     const area = parseRange(to)
-    return { area, redos: to === from ? [] : put(area), undos: to === from ? [] : put(range) }
+    return { area, redos: put(area), undos: put(range) }
   })
 }
 
@@ -408,7 +420,9 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     references.registerRangeFormula = () => toDisposable(() => {})
     references.registerFormula = () => toDisposable(() => {})
   }
+  const command = injector.get(ICommandService).registerCommand(MoveTableMutation)
   return toDisposable(() => {
+    command.dispose()
     listener.dispose()
     interceptors.onCommandExecute = own
   })

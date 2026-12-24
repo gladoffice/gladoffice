@@ -199,13 +199,13 @@ describe('dragged rows and blocks', () => {
     expect(after(rows + columns, change('delete', 'row', 0))).toBe(rows.replace('4', '3') + columns)
   })
 
-  it('a block takes its links, ranges, rules and sparkline along; merges, filter and breaks stay', () => {
+  it('a block takes its links, ranges, rules and sparkline along; merges and breaks stay', () => {
     const element = (ref: string, link = ref) =>
       `<hyperlinks><hyperlink ref="${link}" display="d"/></hyperlinks>` +
       `<ignoredErrors><ignoredError sqref="${ref}"/></ignoredErrors>` +
       cf(ref, `${ref}=1`)
     const stay =
-      '<autoFilter ref="A2:B4"/><mergeCells count="1"><mergeCell ref="A2:B2"/></mergeCells>' +
+      '<mergeCells count="1"><mergeCell ref="A2:B2"/></mergeCells>' +
       '<rowBreaks count="1"><brk id="2"/></rowBreaks>'
     expect(after(stay + element('A2'), block)).toBe(stay + element('E2'))
     // what stood where the block lands is overwritten
@@ -226,5 +226,11 @@ describe('a filter', () => {
   it('goes with its header row', () => {
     expect(after(filter('B2:E9', 0), change('delete', 'row', 1))).toBe('')
     expect(after(filter('B2:E9', 0), change('delete', 'row', 2))).toBe(filter('B2:E8', 0))
+  })
+
+  it('goes along with a block that holds it, and stays under any other', () => {
+    expect(after(filter('A2:B4', 1), block)).toBe(filter('E2:F4', 1))
+    expect(after(filter('A1:B4', 1), block)).toBe(filter('A1:B4', 1))
+    expect(after(filter('E2:F4', 1), block)).toBe(filter('E2:F4', 1))
   })
 })

@@ -65,7 +65,7 @@ const PARTS: Record<string, string> = {
   'xl/worksheets/_rels/sheet2.xml.rels': rels(['drawing', '../drawings/drawing2.xml']),
   'xl/drawings/drawing1.xml':
     '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"><xdr:absoluteAnchor><xdr:pos x="0" y="0"/><xdr:ext cx="9" cy="9"/>' +
-    '<xdr:sp macro="" textlink="$A$5"/><xdr:clientData/></xdr:absoluteAnchor></xdr:wsDr>',
+    '<xdr:grpSp><xdr:sp macro="" textlink="$A$5"/></xdr:grpSp><xdr:clientData/></xdr:absoluteAnchor></xdr:wsDr>',
   'xl/drawings/drawing2.xml':
     '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"><xdr:absoluteAnchor><xdr:pos x="0" y="0"/><xdr:ext cx="9" cy="9"/>' +
     '<xdr:sp macro="" textlink="Data!$A$5"/><xdr:sp macro="" textlink="$A$5"/><xdr:clientData/></xdr:absoluteAnchor></xdr:wsDr>',
