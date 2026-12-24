@@ -109,6 +109,7 @@ test("overrides replace OpenCC's phrase", () => {
   assert.equal(toTraditional('循环播放', ui), '循環播放')
   assert.equal(toTraditional('另存为新PDF', ui), '另存為新PDF')
   assert.equal(toTraditional('切换域代码', ui), '切換功能變數代碼')
+  assert.equal(toTraditional('数字签名', ui), '數位簽章')
   // sentences of the dictionaries where the word means the app
   for (const text of [
     '可能在其他应用中修改过',
