@@ -781,6 +781,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (entry) {
       const changed = disk ? await changedFile(id, entry.file, quick, ask, signal) : undefined
       if (changed) return changed
+      // never the handle an unrecorded save of it elsewhere left here
+      if (ask) handles.set(id, (await storage.get<StoredHandle>('handles', id))?.handle ?? null)
       await recents.correct(entry)
       if (ask) await recents.opened(id, now())
       return officeFile(entry.file)

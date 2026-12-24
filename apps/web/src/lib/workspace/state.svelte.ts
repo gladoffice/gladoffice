@@ -560,10 +560,11 @@ function saveSession(): Promise<void> {
     )
 }
 
-export function scheduleSession(): void {
+export function scheduleSession(now = false): void {
   if (!restoreFinished) return
   clearTimeout(sessionTimer)
-  sessionTimer = window.setTimeout(() => void saveSession(), 250)
+  if (now) void saveSession()
+  else sessionTimer = window.setTimeout(() => void saveSession(), 250)
 }
 
 // Set once the reader has confirmed a reload and its recovery copies are written, so the

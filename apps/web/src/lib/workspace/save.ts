@@ -346,7 +346,9 @@ async function persistRecovery(tab: Tab): Promise<void> {
     // a separate record: never the tab's own file (docs/spec/shell.md, Save state)
     const { rev } = (tab.copy = { file, rev: captureRev(file) ?? tab.editRev })
     tab.lastAutosaveError = undefined
-    scheduleSession()
+    // at once: only the session says that a never-saved tab's copy is unsaved work, and the page
+    // may be going
+    scheduleSession(true)
     const handed = tab.handed.filter((copy) => copy.rev <= rev)
     if (handed.length) await removeCopies(tab, handed)
   } catch (error) {

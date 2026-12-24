@@ -449,6 +449,21 @@ async function linkedPart() {
   return { ...found, part, copies }
 }
 
+it('a linked tab typed in as the page goes comes back unsaved, so closing it asks', async () => {
+  const { world, process, editor } = await opened({ 'a.docx': 'docx::a' })
+  editor.openPart('a')
+  await process.settle()
+  await process.mountAll()
+  await process.advance(300)
+  world.type([...process.editors.values()][1]!)
+  OPS.hide!(world, process, random(1))
+  await process.settle()
+  process.end()
+  await restart(world)
+  const part = world.process.open()[1]!
+  expect([world.process.editors.get(part)!.doc.words, part.dirty]).toEqual([['a', 'e1'], true])
+})
+
 it('a linked tab closed right after its Save leaves its work in a copy until its document has one', async () => {
   const { world, process, editor, part, copies } = await linkedPart()
   const { save } = editor.handle
@@ -620,6 +635,8 @@ it('a crash at any moment of a save never lets older work replace the saved file
     await process.settle()
     process.end()
     await restart(world)
+    // a crash the save and the start did not reach is spent: the last Save has to answer
+    world.endStep()
     const [restored] = world.process.open()
     world.process.allowed.add('a.docx')
     world.answerChanged = () => undefined
@@ -627,6 +644,21 @@ it('a crash at any moment of a save never lets older work replace the saved file
     faults.push(...world.faults)
   }
   expect(faults).toEqual([])
+})
+
+it('a file opened from Recent files is never tied to the file an unrecorded save of it wrote', async () => {
+  const { world, process, tab } = await opened({ 'a.docx': 'docx::a' })
+  await process.shell.renameTab(tab, 'b')
+  world.answerPicker = () => 'new.docx'
+  world.fail('storage')
+  expect(await process.shell.saveTab(tab)).toBe(true)
+  expect(world.disk.has('new.docx')).toBe(true)
+  await process.shell.closeTab(tab, { discard: true })
+  await process.shell.openRecent(process.shell.recent.files[0]!)
+  await process.settle()
+  const [again] = process.open()
+  expect(again!.title).toBe('b.docx')
+  expect(process.platform.files.path?.(again!.file!.id)).toBeUndefined()
 })
 
 it('an outside tool cannot save a tab whose file is edited in another window', async () => {

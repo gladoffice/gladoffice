@@ -3027,7 +3027,9 @@ folder that is gone says so`).
 replace the saved file unasked`, `save-model.test.ts`).
     - What a tab opens is the file as it is on disk now, where it can be read without a
       prompt: from Recent files, and as a tab without unsaved work comes back after a restart;
-      the stored copy follows it. Where reading it would ask, the stored copy opens and the
+      the stored copy follows it. It is tied to the file its stored handle names, never to one an
+      unrecorded save of it wrote (`a file opened from Recent files is never tied to the file an
+unrecorded save of it wrote`, `save-model.test.ts`). Where reading it would ask, the stored copy opens and the
       check above protects the file. So it does for a file that is gone or was emptied (a save
       picker empties the file it is given): the copy may be the only one left. A network drive or
       a cloud folder that does not answer is given 3 s, then the stored copy opens too. A file
@@ -3176,7 +3178,10 @@ as it was before`),
     - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
       holds unsaved work (the session says so, or its recovery copy differs from its file), and,
       when it shows its recovery copy, `copy.rev = editRev`, so the copy is taken again only
-      after an edit. A recovery copy may be in another format than the tab's own file (an
+      after an edit. The session is stored with each recovery copy, not a moment later: a
+      never-saved tab has no file to compare its copy with, and the page may be going (`a linked
+tab typed in as the page goes comes back unsaved, so closing it asks`,
+      `save-model.test.ts`). A recovery copy may be in another format than the tab's own file (an
       `.xls` file's `.xlsx`): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor,
       marked `ownFormat`, as nobody chose it (so does a Save of a tab that was not restored, once
