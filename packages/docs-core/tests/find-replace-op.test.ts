@@ -8,6 +8,7 @@ import { CellSelection } from '@tiptap/pm/tables'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
 import { loadMoreOps } from '../src/ai/more-op-catalog'
+import { editNoteText } from '../src/ai/note-ops'
 
 beforeAll(() => loadMoreOps())
 
@@ -122,6 +123,10 @@ it('findReplace takes an accent stored as its own character, and changes exactly
   const words = 'Le th\u00e9, le th\u00e9 et la cafe\u0301ine, cafe.'
   expect(run('caf\u00e9', { wholeWord: true })).toBe(words)
   expect(run('cafe\u0301', { wholeWord: true })).toBe(words)
+  // the plain op, which names neither mode nor wholeWord, finds the same letters
+  expect(run('caf\u00e9', {})).toBe('Le th\u00e9, le th\u00e9 et la th\u00e9ine, cafe.')
+  expect(run('cafe', {})).toBe('Le caf\u00e9, le cafe\u0301 et la cafe\u0301ine, th\u00e9.')
+  expect(run('caf\u00e9', { target: { containsText: 'cafe\u0301ine' } })).toContain('th\u00e9ine')
   expect(run('CAF\u00c9', { mode: 'literal', matchCase: false })).toBe(
     'Le th\u00e9, le th\u00e9 et la th\u00e9ine, cafe.',
   )
@@ -139,4 +144,12 @@ it('findReplace takes an accent stored as its own character, and changes exactly
   expect(run('^769', { mode: 'literal' })).toBe(
     'Le caf\u00e9, le cafeth\u00e9 et la cafeth\u00e9ine, cafe.',
   )
+})
+
+it('a note edit takes an accent stored as its own character', () => {
+  const text = 'Le cafe\u0301, cafe'
+  const richParas = [[{ text: 'Le cafe' }, { text: '\u0301, cafe' }]]
+  const { note, count } = editNoteText({ id: '1', text, richParas }, 'caf\u00e9', 'th\u00e9')
+  expect([count, note.text]).toEqual([1, 'Le th\u00e9, cafe'])
+  expect(note.richParas![0]!.map((r) => r.text)).toEqual(['Le th\u00e9', ', cafe'])
 })
