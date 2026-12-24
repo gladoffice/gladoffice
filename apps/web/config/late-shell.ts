@@ -12,7 +12,7 @@ interface Rule {
 }
 
 /** not precached: each is stored with its first use */
-export const LEFT_OUT: Rule[] = [
+const LEFT_OUT: Rule[] = [
   {
     module:
       /\/packages\/ai-web\/src\/|\/apps\/web\/src\/(?:components\/AgentDock\.svelte|agent-|page-bridge\.ts|control\.ts|lib\/control-host\.svelte\.ts)/,
@@ -44,7 +44,7 @@ export const LEFT_OUT: Rule[] = [
 ]
 
 /** precached although larger than `LARGE` */
-export const KEPT_LARGE: Rule[] = [
+const KEPT_LARGE: Rule[] = [
   { module: /\/apps\/docs\/src\/web\/protected-file\.ts$/, why: 'opens a file with a password' },
   { module: /\/SettingsDialog\.svelte/, why: 'Settings' },
   { module: /\/packages\/fonts\/src\/hosted\.ts$/, why: 'the font list an editor opens with' },
