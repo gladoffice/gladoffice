@@ -93,8 +93,9 @@ nothing writes over or removes the entries of a folder a newer version made, nor
   layer file no longer named and leaves anything else in the folder alone; a stack whose
   named layer file is missing is refused. A layered picture saved in it says nothing about
   flattening (it keeps its layers, as PSD).
-- **Recovery:** the recovery copy of a layered picture whose file's type does not keep the
-  layers is a `.gladimage` (a PNG with layers is restored with its layers), named after it. One
+- **Recovery:** the recovery copy of a picture that a flat file would lose something of (more
+  than one layer; or one with pixels outside the canvas, a mask, its text or shape, a style, a
+  blend mode or an opacity, or hidden) and whose file's type does not keep the layers is a `.gladimage` (a PNG with layers is restored with its layers), named after it. One
   that cannot be written (past a package's limits) falls back to the file's own type. A plain Save of the
   restored tab writes its own file's format, without the options card, and asks where first, as
   the copy has no EXIF, colour profile or save options of the photo (shell.md, Restore).
@@ -120,7 +121,8 @@ written over`, `the Info and pixels outside the canvas go into a .gladimage and 
 (`packages/cli/tests/gladimage.test.ts`);
 `a .gladimage opens with its layers`, `Save As .gladimage keeps every layer and the active
 one`, `Save As offers .gladimage as a file and as a folder`, `a layered picture's recovery copy is
-a .gladimage, a Save its own format`, `a plain Save of a tab restored from its .gladimage copy
+a .gladimage, a Save its own format`, `one layer gets a layered recovery copy when a flat file
+would lose what it holds`, `a plain Save of a tab restored from its .gladimage copy
 writes the own format, no card`, `a recovery copy that no .gladimage can hold is the file’s own
 type`, `a folder save owns the layer
 files image.json names and refuses a missing one`

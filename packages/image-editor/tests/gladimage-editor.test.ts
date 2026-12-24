@@ -18,7 +18,7 @@ vi.mock('../src/formats/run', () => ({
     (await import('../src/formats/formats.worker')).answer(request),
 }))
 
-const { decode, encodeLayers, typeFor } = await import('../src/codec')
+const { decode, encodeLayers, layeredCopy, typeFor } = await import('../src/codec')
 const { FORMATS } = await import('../src/save-formats')
 const { gladImageEntries, gladimageFolderFormat, packGladImage, readGladImage, unpackGladImage } =
   await import('../src/formats/gladimage')
@@ -120,6 +120,31 @@ describe('.gladimage in the editor', () => {
     expect(readGladImage(unpackGladImage(recovery.bytes)).layers).toHaveLength(3)
     const own = await handle.save()
     expect([own.name, own.mimeType]).toEqual(['Poster.png', 'image/png'])
+  })
+
+  it('one layer gets a layered recovery copy when a flat file would lose what it holds', async () => {
+    const one: LayerData = {
+      name: 'Photo',
+      visible: true,
+      opacity: 1,
+      pixels: solid([9, 9, 9, 255]),
+    }
+    const outside = { x: -1, y: 0, pixels: { ...solid([1, 2, 3, 255]), width: 1, height: 12 } }
+    const copyOf = async (more: Partial<LayerData>) => {
+      const doc = { layers: [{ id: 1, ...one, ...more }], width: 4, height: 3, active: 0 }
+      return (await layeredCopy(doc as never, 'image/jpeg', 'Beach.jpg', new Map()))?.fileName
+    }
+    // a plain photo stays the file's own type, which keeps its EXIF and saves in place
+    expect(await copyOf({})).toBeUndefined()
+    for (const more of [
+      { outside },
+      { mask: { visible: true, pixels: solid([255, 255, 255, 255]) } },
+      { text: { spec: { box: {} }, box: [0, 0, 1, 1] } as never },
+      { shape: { geometry: {} } as never },
+      { opacity: 0.5 },
+      { visible: false },
+    ])
+      expect(await copyOf(more), Object.keys(more)[0]).toBe('Beach.gladimage')
   })
 
   it('a plain Save of a tab restored from its .gladimage copy writes the own format, no card', async () => {

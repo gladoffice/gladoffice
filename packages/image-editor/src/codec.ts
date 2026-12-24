@@ -675,8 +675,14 @@ export async function saveBytes(
   return done.bytes
 }
 
+/** whether a flat picture is all there is: one layer whose pixels are what the canvas shows */
+const isFlat = (layers: PictureDoc['layers']): boolean =>
+  !layers[1] &&
+  !isAdvanced(layers) &&
+  layers.every((l) => l.visible && l.opacity === 1 && !l.outside && !l.text)
+
 /**
- * a layered picture's recovery copy as a .gladimage when `type` would flatten it (docs/spec/
+ * a picture's recovery copy as a .gladimage when `type` would flatten its layers (docs/spec/
  * gladimage.md, Recovery); undefined when it would not, or when no package can hold the picture
  */
 export async function layeredCopy(
@@ -685,7 +691,7 @@ export async function layeredCopy(
   name: string,
   chosen: ReadonlyMap<SaveType, SaveOptions>,
 ): Promise<{ bytes: Uint8Array; fileName: string; type: SaveType } | undefined> {
-  if (!doc.layers[1]) return
+  if (isFlat(doc.layers)) return
   const { keepsLayers } = await import('./formats/save-options')
   if (keepsLayers(doc.layers, type, chosen)) return
   try {
