@@ -160,6 +160,29 @@ describe('layer tools', () => {
     )
   })
 
+  it("move and transform keep a shape layer's geometry, as the Move tool does", async () => {
+    const doc = picture()
+    await ok(doc, [{ op: 'shapeLayer', shape: 'rectangle', x: 2, y: 2, width: 10, height: 6 }])
+    const layer = doc.layers[2]!
+    const box = () => (layer.shape?.geometry as { box?: number[] } | undefined)?.box
+    // partly off the canvas and back: the shape is whole again
+    await ok(doc, [{ op: 'move', dx: -8, dy: 3 }])
+    expect(box()).toEqual([-6, 5, 4, 11])
+    await ok(doc, [{ op: 'move', dx: 8 }])
+    expect(box()).toEqual([2, 5, 12, 11])
+    expect(layer.pixels.data).toEqual(drawShape(layer.shape!, 40, 30).data)
+    await ok(doc, [{ op: 'transform', scaleX: 200, scaleY: 100, center: [2, 5] }])
+    expect(box()!.map(Math.round)).toEqual([2, 5, 22, 11])
+    doc.undo()
+    expect(box()).toEqual([2, 5, 12, 11])
+    // with a selection its pixels move, so the layer is rasterized, as with the Move tool
+    await ok(doc, [
+      { op: 'selectRect', x: 0, y: 0, width: 6, height: 30 },
+      { op: 'move', dx: 1 },
+    ])
+    expect(layer.shape).toBeUndefined()
+  })
+
   it("rasterizeLayer drops a shape layer's source and ungroupLayer dissolves a group", async () => {
     const doc = picture()
     await ok(doc, [{ op: 'shapeLayer', shape: 'ellipse', x: 2, y: 2, width: 20, height: 10 }])

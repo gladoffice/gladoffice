@@ -161,7 +161,8 @@ down as the app does`; test depth, 2026-11-19).
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
   touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
-  256 MB. Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
+  256 MB, always keeping the newest; a step counts the layers and masks it adds or takes away
+  (`tests/layers.test.ts`: `the history counts the layers and masks a step takes away or adds`). Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
   panel lists them (History panel, below). While an operation is pending (a free
   transform, a crop frame, a warp, an outline), Ctrl/⌘+Z steps back inside it first and
   never undoes a step before it (Pending operations, below).
@@ -522,6 +523,8 @@ stays editable`.
 - **Move** (selection or, without one, the whole layer; owner, 2026-11-13): a drag moves
   the pixels and is applied on release as one undo step named Move; a click without a drag
   changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.
+  A move by whole pixels copies the pixels, and a transform samples each once: on 50 MP
+  sampling is what takes the seconds (`tests/transform-copy.test.ts`).
   **Live pixels** (owner, 2026-12-04; Photoshop's and Photopea's): during a drag (a Move, an
   Alt-drag's duplicate, or a drag of the free transform's frame or handles: move, scale,
   rotate, distort) the moved pixels show at the pointer's position every frame, not only the
@@ -4366,6 +4369,11 @@ with a permissive licence); load everything on use.
   Colorize, the shortcuts list and the command search move to `src/editor/on-use.ts` in the
   long actions' chunk, so the first open no longer carries the list of files each of them
   loads. No chunk is added.
+- **Tab's on-use code leaves the first open** (2026-12-24, after a PSD's kept fields and the
+  copied move grew it): Export frames, Batch convert, the notices said once on opening or saving
+  and the loaders of Save As' options card, a library picture and the two size dialogs join
+  `src/editor/on-use.ts`, which one loader reaches (`src/editor/load-on-use.ts`). No
+  chunk is added; the moves and transforms stay in the first open, as a drag runs them at once.
 - **The pixel filters are one chunk** (2026-12-24): `image-filters` (`imageFilters`,
   apps/web/config/shared-helpers.ts), loaded with the first filter chosen; 14 chunks of 0.3 to
   1.4 KB each compress worse apart, 3.5 KB Brotli in all. Test:
@@ -4563,7 +4571,9 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     selection's pixels or the whole layer by `dx`, `dy` picture pixels (the Move tool), and
     **transform** them (the free transform: `scaleX`, `scaleY` in percent, `angle` in
     degrees clockwise, about `center`, by default the middle of the selection's box or of
-    the layer's opaque pixels); the selection follows its pixels, as in the app; **layer
+    the layer's opaque pixels); the selection follows its pixels, as in the app, and a shape or
+    text layer keeps its geometry or text by the Move tool's rule (`tests/agent-layer-tools.test.ts`:
+    `move and transform keep a shape layer's geometry, as the Move tool does`); **layer
     via copy** and **delete selected** (Layer extras and shape layers, below);
   - **paint:** fill the selection or layer with a colour, gradient, a shape, text (with
     its options). Fill, gradient and shape paint the layer's pixels, never its mask, in
@@ -5193,7 +5203,7 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     animated AVIF's frames (it opens as a still), more than 8 bits a channel, CMYK colours,
     the EXIF and XMP of an AVIF, the EXIF of a TIFF, a motion photo's video, and a PSD's smart
     objects, layer effects we do not draw, blend modes we do not have, clipping and vector
-    masks, Fill opacity, Blend If, a mask's density and feather, what a layer shows outside the
+    masks, a vector mask's density and feather, the Blend If of a file that is not RGB, what a layer shows outside the
     picture (not a shape layer's, whose outline is kept whole), adjustment and fill layers we do
     not have, guides, alpha channels, saved paths and layer comps. The Image tab names them in its notice as the file
     opens, and its first Save asks where to save (`onSaveAsFirst`, as for a picture scaled
@@ -5202,10 +5212,16 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     `colors_converted` for the profile), and `image apply` without `--out` refuses such a file,
     except a batch that only sets a PNG's Info. It does not warn of that batch, nor of a
     picture inserted into another.
+  - **Kept, not drawn:** a PSD layer's Fill opacity and Blend If and its mask's density and
+    feather. The picture shows without them, as we do not draw them, and a save as PSD writes
+    them back as they were read (`Layer.psdKept`); a layer that another is merged into loses its
+    Fill opacity and Blend If, so that the result stays as shown. The notice does not name them;
+    the command line warns of them where it writes another format than PSD.
   - Acceptance (`tests/losses.test.ts`): `a multi-page TIFF, an animated AVIF, 16 bits and
 AVIF metadata are named`, `a motion photo and an HDR gain map are named`, `a TIFF's reduced copy is no page`, `a PSD names what it loses, and
-our own PSD nothing`, `a PSD names Fill opacity, Blend If, mask density and feather, and
-parts outside`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
+our own PSD nothing`, `a PSD keeps Fill opacity, Blend If, mask density and feather as they
+were`, `a layer merged into one with Fill opacity is saved as it was shown`, `a PSD names the
+Blend If and mask edges it cannot keep, and parts outside`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
     `EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails`, `a TIFF keeps
 its text tags, XMP and RGB profile`, `a PSD keeps its RGB profile`, `a profile the browser
 already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC beside the
@@ -5219,11 +5235,12 @@ drops says so and asks where its first Save goes`, `a linked tab says what a sav
 saves back into its host`, `a wide-gamut photo says its colours are converted and saves in
 place`; (`packages/cli/tests/image-losses.test.ts`): `image apply never writes a multi-page
 TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
-lacks it`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
+lacks it`, `image apply keeps a PSD's Fill opacity in place, and warns where another format shows
+none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
 - **Recovery copies** (2026-12-24, `codec.recoveryBytes`): the shell's recovery copy (quality.md,
   Data safety) holds the picture as it is edited, not as its file's format would flatten it.
-  - Where the file's own format holds the picture, the copy is what a Save would write: a PSD, and
-    one plain layer (visible, at 100 %, no text, shape, mask, style or blend mode; in a JPEG also
+  - Where the file's own format holds the picture, the copy is what a Save would write: a PSD
+    (unless an adjustment layer in it is one PSD has none of), and one plain layer (visible, at 100 %, no text, shape, mask, style or blend mode; in a JPEG also
     without transparency). So a photo that was only cropped or painted on gets a copy as small as
     its file.
   - Any other picture's copy is a **PSD** with its layers. It keeps the **name and type of the
@@ -5245,7 +5262,8 @@ lacks it`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG'
     profile) opens such a copy as a PSD under the picture's name: the layers are there, but a Save
     with no edit since writes the PSD's bytes under that name.
   - Not kept, as in a PSD the user saves: an adjustment PSD has none of is its result as pixels
-    (Temperature and tint, Desaturate and others; Layer model → PSD, with its known limit), a text's shadow stays
+    (Temperature and tint, Desaturate and others; Layer model → PSD, with its known limit), which the
+    restored tab says once in its notice, with the layers' names; a text's shadow stays
     drawn but not editable, and the selection and the history are gone. A PSD that cannot be made
     (its memory) leaves a flat copy, as before.
   - Cost (Node, a loaded machine; the copy, its time, the peak memory against a flat copy's): 109 MB,
@@ -5254,7 +5272,8 @@ lacks it`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG'
     (quality.md, Recovery copies).
   - Acceptance (`tests/recovery-copy.test.ts`): `shows the layers and saves in the format its name
 says, asking nothing`, `a plain Save that names its own format asks nothing and
-keeps the spelling of the name`, `keeps the layers and the name of a picture never saved`, `keeps texts,
+keeps the spelling of the name`, `says once which adjustment layers came
+back as pixels, as a PSD cannot hold them`, `keeps the layers and the name of a picture never saved`, `keeps texts,
 masks, groups, blend modes, opacity, hidden and locked layers, and adjustments`, `a restored
 photo's Save keeps its camera data`, `a restored TIFF's Save keeps its text tags and profile, and
 nothing is told as lost`, `a restored PNG keeps the picture's Info and paper`, `a restored
@@ -5265,7 +5284,8 @@ hold it`, `an animation's copy keeps its frames, their delays, the loop and the 
 picture`, `a picture too large for a PSD gets a flat
 copy rather than none`, `a PSD of the user's, a cut one too, holds no such parts`; in the browser
     (`e2e/web/save-over-original.spec.ts`): `a layered photo comes back with its layers after a
-reload and saves over its file, unasked`.
+reload and saves over its file, unasked`, `a restored picture says once which adjustment layer came
+back as pixels`.
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for

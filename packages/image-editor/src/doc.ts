@@ -576,6 +576,7 @@ export class PictureDoc {
     if (from.text) layer.text = from.text
     if (from.shape) layer.shape = from.shape
     if (from.delay !== undefined) layer.delay = from.delay
+    if (from.psdKept) layer.psdKept = from.psdKept
     return layer
   }
   removeLayer(i = this.active): void {
@@ -651,16 +652,21 @@ export class PictureDoc {
     })()
     this.layers.splice(i, 1)
     this.active = i - 1
+    // as in the layer model's mergeDown (layers/model.ts)
+    const { psdKept } = below
+    delete below.psdKept
     this.record({
       label: 'mergeDown',
       bytes: (step?.bytes ?? 0) + top.pixels.data.byteLength,
       undo: () => {
         step?.undo()
+        if (psdKept) below.psdKept = psdKept
         this.layers.splice(i, 0, top)
         this.active = i
       },
       redo: () => {
         step?.redo()
+        delete below.psdKept
         this.layers.splice(i, 1)
         this.active = i - 1
       },
@@ -783,10 +789,10 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         'locked',
         'text',
         'shape',
+        'psdKept',
       ] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
-      if (layer.mask)
-        made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
+      if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), ...layer.mask }
       return made
     })
     const active = decoded.layers.findIndex((layer) => layer.active)
