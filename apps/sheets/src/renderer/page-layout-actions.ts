@@ -461,6 +461,14 @@ const settledRuntimes = new WeakSet<UniverRuntime>()
 /// same one (again at most SETTLE_MS, again with the notice) instead of starting another.
 const pendingRuntimes = new WeakMap<UniverRuntime, Promise<boolean>>()
 
+/// The results of the formulas that read a cell entered just now, also after an export that
+/// settled the workbook before.
+export function settleEditedFormulas(runtime: UniverRuntime): Promise<boolean> {
+  settledRuntimes.delete(runtime)
+  pendingRuntimes.delete(runtime)
+  return settleFormulas(runtime)
+}
+
 /// Formulas are computed in the background as the workbook loads: an agent's PDF prints
 /// their results, never the grid half-way (conversions.md, Formula results are settled).
 /// False when the results were not applied in time.

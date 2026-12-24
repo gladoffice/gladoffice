@@ -23,7 +23,12 @@ import { requestCellsAction } from '../insert-delete-cells'
 import { handleOpenSlicerPicker, handleOpenTimelinePicker } from '../pivot-actions'
 import { collectPrecedents, installTraceArrows, collectDependents } from '../trace-arrows'
 import { applyFormatPatchToRange, characterWidthToPixels, getScrollAnchor } from '../univer-sync'
-import type { UniverRuntime, ActiveWorkbook } from '../univer-state'
+import {
+  commitActiveCellEditor,
+  type ActiveCellEditor,
+  type ActiveWorkbook,
+  type UniverRuntime,
+} from '../univer-state'
 import {
   handleInsertChart,
   handleInsertPivotChart,
@@ -40,6 +45,29 @@ import { handleStyleCommand } from './style-commands'
 /// Univer's built-in header sizes, restored when headings toggle back on.
 const DEFAULT_ROW_HEADER_WIDTH = 46
 const DEFAULT_COLUMN_HEADER_HEIGHT = 20
+
+/**
+ * Print or an export. A cell still being edited is entered first, as Save does, and the
+ * formulas that read it are calculated (docs/spec/editors/spreadsheet.md, An open cell edit).
+ */
+async function exportWithOpenEdit(
+  ctx: RibbonCommandContext,
+  runtime: UniverRuntime,
+  waiting: string,
+  run: () => Promise<unknown>,
+): Promise<unknown> {
+  const editor = runtime.univerAPI.getActiveWorkbook() as ActiveCellEditor | null
+  if (!editor?.isCellEditing()) return afterFullLoad(ctx, waiting, run)
+  // an edit that cannot be entered stops it, as it stops Save As
+  if (!(await commitActiveCellEditor(editor).catch(() => false))) return
+  return afterFullLoad(ctx, waiting, async () => {
+    if (ctx.lazyWorkbookRef.current?.flags.preloadComplete !== false)
+      await import('../page-layout-actions')
+        .then(({ settleEditedFormulas }) => settleEditedFormulas(runtime))
+        .catch(() => false)
+    return run()
+  })
+}
 
 /**
  * The dispatcher's second part: view, freeze, trace and structural commands, then the
@@ -536,7 +564,7 @@ export function handleViewInsertCommand(
   }
   const exported = exports[command]
   if (exported) {
-    void afterFullLoad(ctx, t(exported[0]), exported[1])
+    void exportWithOpenEdit(ctx, runtime, t(exported[0]), exported[1])
     return
   }
   if (command === 'insert-screenshot') {

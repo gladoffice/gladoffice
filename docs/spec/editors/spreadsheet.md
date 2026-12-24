@@ -1369,6 +1369,17 @@ passes the strict metadata check`.
 it waits, then runs once the load ends`, `an export with no full load running runs
 at once (and refuses with its own message)`, `a workbook replaced during the wait
 drops the export`.
+    - **An open cell edit.** Print, Export PDF, Export CSV, Export TSV and Export HTML first
+      enter the cell still being edited, as Save does, and wait (30 seconds at most) for the
+      formulas to calculate with it; until 2026-12-24 the typed value was missing from the
+      page or the file. An input the cell's validation refuses is refused as on Enter, and
+      the export has the old value. An edit that cannot be entered stops the export, as it
+      stops Save As. An export through the workspace control leaves a person's open edit
+      alone. Acceptance (unit, `apps/sheets/tests/csv-export.test.ts`):
+      `a cell still being edited is entered before Print and every export`,
+      `an edit that cannot be entered stops the export`; (E2E,
+      `e2e/web/sheets-output.spec.ts`) `a value typed but not entered is in the print and in an
+export, with its formula`.
     - An export through the workspace control and an AI's or a batch's Save As CSV, TSV
       or JSON (`agent: true`; conversions.md 10.3) never refuse a partly loaded workbook:
       they start the full load when none runs (Load entire workbook, `fullLoad` in the

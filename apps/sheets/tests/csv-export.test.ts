@@ -239,6 +239,49 @@ describe('withoutFormulaView', () => {
 })
 
 describe('Export CSV wiring', () => {
+  const editing = (end: () => Promise<boolean>) => ({
+    isCellEditing: () => true,
+    endEditingAsync: end,
+  })
+
+  it('a cell still being edited is entered before Print and every export', async () => {
+    const commands = {
+      print: 'handlePrint',
+      'export-pdf': 'handleExportPdf',
+      'export-csv': 'handleExportCsv',
+      'export-tsv': 'handleExportCsv',
+      'export-html': 'handleExportHtml',
+    }
+    for (const [command, handler] of Object.entries(commands)) {
+      const steps: string[] = []
+      const workbook = editing(async () => steps.push('entered') > 0)
+      const ctx = {
+        univerRef: { current: { univerAPI: { getActiveWorkbook: () => workbook } } },
+        // a partly loaded workbook: no formula result to wait for
+        lazyWorkbookRef: { current: { flags: { preloadComplete: false, preloadRunning: false } } },
+        [handler]: async () => steps.push(command),
+      }
+      handleRibbonCommand(ctx as never, command)
+      await vi.waitFor(() => expect(steps).toEqual(['entered', command]))
+    }
+  })
+
+  it('an edit that cannot be entered stops the export', async () => {
+    const handleExportCsv = vi.fn(async () => {})
+    const end = vi.fn(async () => {
+      throw new Error('refused')
+    })
+    const ctx = {
+      univerRef: { current: { univerAPI: { getActiveWorkbook: () => editing(end) } } },
+      lazyWorkbookRef: { current: null },
+      handleExportCsv,
+    }
+    handleRibbonCommand(ctx as never, 'export-csv')
+    await vi.waitFor(() => expect(end).toHaveBeenCalled())
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(handleExportCsv).not.toHaveBeenCalled()
+  })
+
   it('the File menu command export-csv runs the CSV export', () => {
     const handleExportCsv = vi.fn(async () => {})
     const ctx = {
