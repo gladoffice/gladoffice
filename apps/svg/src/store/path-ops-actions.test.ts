@@ -67,6 +67,24 @@ describe('path operations in the editor', () => {
     })
   })
 
+  it('Offset path names the path the clipper fails on, and changes nothing', async () => {
+    // a wavy outline polygon-clipping cannot sweep with bevels ("Unable to complete output ring")
+    const n = 23
+    const at = (i: number) => {
+      const t = (i / n) * Math.PI * 2
+      const r = 71 + 20 * Math.sin(t * 17) + 5 * Math.sin(t * 61)
+      return `${400 + r * Math.cos(t)} ${400 + r * Math.sin(t)}`
+    }
+    let wavy = `M${at(0)}`
+    for (let i = 0; i < n; i++) wavy += `C${at(i + 1 / 3)} ${at(i + 2 / 3)} ${at(i + 1)}`
+    const editor = editorWith(wavy + 'Z')
+    expect(await offsetSelectedPaths(editor, -3, { join: 'bevel' })).toEqual({
+      name: 'Path',
+      reason: 'unreadable',
+    })
+    expect(d(editor)).toBe(wavy + 'Z')
+  })
+
   it('Break at point and Join end points act on the selected anchors', () => {
     const editor = editorWith('M0 0 L10 0 L20 0')
     const view = render(PathSection, {

@@ -289,7 +289,7 @@ check their input in `agent/path-ops.ts`).
     limit** field (1 to 100, default 4) and an **Offset path** button for the selected
     paths; one undo step. A refusal leaves every path as it was and names the layer and the
     reason under the button: nothing would be left, it has `pathD` keys, or its data cannot
-    be read.
+    be read (said too when `polygon-clipping` fails on it, as it does on a few outlines).
 - **Corners:** round (a disc at each corner), bevel (each corner cut straight between the
   two edges' offset ends) or miter (the offset edges extended until they meet; a corner
   whose miter is longer than the miter limit times the distance is bevelled, as SVG's

@@ -102,7 +102,13 @@ export function offsetPaths(
         'keyframes',
         'has path keyframes (pathD), which an offset cannot follow',
       )
-    const result = offsetPathData(node.d, distance, node.attrs?.['fill-rule'], clip, corners)
+    let result: ReturnType<typeof offsetPathData>
+    try {
+      result = offsetPathData(node.d, distance, node.attrs?.['fill-rule'], clip, corners)
+    } catch {
+      // polygon-clipping throws on a few outlines ("Unable to complete output ring")
+      result = null
+    }
     if (!result) throw new OffsetRefusal(id, 'unreadable', 'has path data that cannot be read')
     if (!result.d) throw new OffsetRefusal(id, 'empty', `offset by ${distance} leaves nothing`)
     const attrs = { ...node.attrs }
