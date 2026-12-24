@@ -544,6 +544,36 @@ describe('gladoffice sheet read: --cols, --max-rows, --where, --stats', () => {
     expect((await run(['sheet', 'read', xlsx, '--max-rows', 'x', '--json'])).code).toBe(1)
   })
 
+  it('a sheet wider than 100 columns says which columns were not read, also for --where and --stats', async () => {
+    const dir = tempDir()
+    const table = join(dir, 'wide.json')
+    const row = Array.from({ length: 120 }, (_, i) => i + 1)
+    // the only error is in DP2, past the hundredth column (CV)
+    writeFileSync(table, JSON.stringify([row, [...row.slice(0, 119), '=1/0']]))
+    const xlsx = join(dir, 'wide.xlsx')
+    expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', xlsx])).code).toBe(0)
+    const read = async (...args: string[]) =>
+      (await run(['sheet', 'read', xlsx, ...args, '--json'])).json()
+    const note = '100 of 120 columns shown; continue with --range CW1:DP2'
+    const whole = await read()
+    expect(whole.detail).toMatchObject({ range: 'A1:CV2', truncated: true, note })
+    expect(whole.detail).toMatchObject({ columnsShown: 100, columnsTotal: 120 })
+    const errors = await read('--where', 'error')
+    expect(errors.summary).toContain('0 error cells in 100 of 120 columns')
+    expect(errors.detail.note).toBe(note)
+    expect((await read('--stats')).summary).toContain('0 errors in 100 of 120 columns')
+    expect((await read('--where', 'error', '--max-rows', '1')).summary).toContain(
+      '0 error cells in 100 of 120 columns and 1 of 2 rows',
+    )
+    // the range the note gives reads the rest, and columns named with --cols are the ones asked for
+    const rest = await read('--where', 'error', '--range', 'CW1:DP2')
+    expect(rest.summary).toMatch(/: 1 error cells$/)
+    expect(rest.detail.note).toBeUndefined()
+    const some = await read('--where', 'error', '--cols', 'A:B')
+    expect(some.summary).toMatch(/: 0 error cells$/)
+    expect(some.detail.note).toBeUndefined()
+  })
+
   it('--where lists one kind of cell without the row grid', async () => {
     const xlsx = await book(tempDir())
     const formulas = (await run(['sheet', 'read', xlsx, '--where', 'formula', '--json'])).json()

@@ -2369,6 +2369,12 @@ replace`, `merge` and `clean` refuse an `--out` whose extension is not their kin
   command writes them, pass) and name `convert`: a Word file called `x.pdf` opens nowhere (`an
 Office file is never written under the name of another kind`,
   `packages/cli/tests/fs-out.test.ts`).
+- **A partial `sheet read` says what it left out** (2026-12-24). Without `--range` it reads 500
+  rows and 100 columns: `truncated`, `rowsShown`/`rowsTotal` and, for a wider sheet,
+  `columnsShown`/`columnsTotal`, with the ranges to continue in `note`. The count of `--where`
+  and `--stats` names the part it covers, so `0 error cells` alone means the whole sheet (`a
+sheet wider than 100 columns says which columns were not read, also for --where and --stats`,
+  `packages/cli/tests/xlsx.test.ts`). Columns named with `--cols` are the ones asked for.
 - **`sheet read` and `sheet check` refuse `--out`** (`invalid_argument`, exit 1): they write
   no file, and an ignored `--out` looked like one was written.
 

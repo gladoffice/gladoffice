@@ -170,6 +170,9 @@ interface SheetRead {
   truncated: boolean
   rowsShown: number
   rowsTotal: number
+  /** the columns looked at and the sheet's, when it is wider than a read without a range goes */
+  columnsShown?: number
+  columnsTotal?: number
   /** with `cols`: the column of each entry of every row */
   columns?: string[]
   /** with `where`: only the matching cells */
@@ -373,6 +376,10 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         truncated: truncated || shownRows.length < rowsTotal,
         rowsShown: shownRows.length,
         rowsTotal,
+        // columns named with `cols` are the ones asked for
+        ...(!opts.range && !cols && meta.columnCount > width
+          ? { columnsShown: width, columnsTotal: meta.columnCount }
+          : {}),
         ...(keptColumns ? { columns: keptColumns.map(columnLabel) } : {}),
         features: sheetFeatures(wb, meta, result),
         ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),

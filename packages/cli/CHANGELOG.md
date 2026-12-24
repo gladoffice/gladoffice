@@ -292,6 +292,7 @@
 
 ### Changed
 
+- `sheet read` (MCP `sheet_read`) without a range says when a sheet is wider than the 100 columns it reads: `detail.columnsShown`, `columnsTotal` and the `--range` of the rest in `detail.note`; the summary of `--where` and `--stats` says how many columns and rows its count covers (`0 error cells in 100 of 120 columns`).
 - `sheet apply` and `create` refuse a formula with `;` between arguments (`=SUM(C2;C5)`), which Excel calls a damaged file; `;` in an array constant, a text or a name stays.
 - `docs apply`, `sheet apply`, `slides apply`, `slides replace`, `merge` and `clean` refuse an `--out` of another kind (`x.pdf`, `x.csv`, `x.txt`: `invalid_argument`, exit 1), as `pdf apply` does; they wrote an Office file under that name.
 - `docs apply` `replacePicture` takes the same `url` as `insertImage`: a local path, a data: URL or an http(s) URL.
