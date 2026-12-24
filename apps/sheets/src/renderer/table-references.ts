@@ -137,14 +137,16 @@ export function readTables(runtime: UniverRuntime, state: LazyWorkbookState | nu
   const now = state ? tablesNow(state).map((table) => forEngine(runtime, state, table)) : []
   tables = new Map(now.map((table) => [table.name.toLowerCase(), table]))
   const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
-  const service = runtime.univer.__getInjector().get(ISuperTableService)
-  for (const { sheetId } of now)
-    if (unitId && !service.getTable(unitId, rowsOf(sheetId)))
-      service.registerTable(unitId, rowsOf(sheetId), {
-        sheetId,
-        range: { startRow: 0, endRow: 1_048_575, startColumn: 0, endColumn: 16_383 },
-        titleMap: EVERY_COLUMN,
-      })
+  if (unitId && now.length > 0) {
+    const service = runtime.univer.__getInjector().get(ISuperTableService)
+    for (const { sheetId } of now)
+      if (!service.getTable(unitId, rowsOf(sheetId)))
+        service.registerTable(unitId, rowsOf(sheetId), {
+          sheetId,
+          range: { startRow: 0, endRow: 1_048_575, startColumn: 0, endColumn: 16_383 },
+          titleMap: EVERY_COLUMN,
+        })
+  }
   const text = (table?: EngineTable) => table && JSON.stringify([table, [...table.columns]])
   return [...new Map([...before, ...tables])]
     .filter(([key]) => text(before.get(key)) !== text(tables.get(key)))
