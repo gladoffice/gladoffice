@@ -257,6 +257,39 @@ describe('source coordinates', () => {
     expect(saved).not.toMatch(/<rect[^>]* transform=/)
   })
 
+  it('a kept animateTransform that replaces the transform goes along with its layer', () => {
+    const turning = (attributes = '') =>
+      importSvg(
+        svg(
+          `<rect x="20" y="20" width="10" height="10"${attributes}><animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s"/></rect>`,
+        ),
+      ).project
+    const saved = exportStaticSvg(
+      edited(turning(), (node) => ({ ...node, transform: { ...node.transform, x: 60 } })),
+    )
+    expect(saved).toMatch(/<rect[^>]* transform="translate\(40 0\)"/)
+    expect(saved).toContain('additive="sum"')
+    // it takes the place of a transform the source had
+    expect(exportStaticSvg(turning(' transform="scale(2)"'))).not.toContain('additive')
+  })
+
+  it.each([
+    ['0', '0', '1', '1'],
+    ['80%', '10%', '30%', '90%'],
+  ])('a diagonal gradient of the box (%s %s to %s %s) keeps its angle', (x1, y1, x2, y2) => {
+    for (const shape of [
+      '<rect x="10" y="40" width="80" height="20"',
+      '<ellipse cx="50" cy="50" rx="10" ry="40"',
+    ]) {
+      const source = svg(
+        `<defs><linearGradient id="g" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${STOPS}</linearGradient></defs>${shape} fill="url(#g)"/>`,
+      )
+      const { project } = importSvg(source)
+      expect(difference(source, canvas(project)), 'canvas').toBeLessThan(5)
+      expect(difference(source, exportStaticSvg(project)), 'saved').toBeLessThan(5)
+    }
+  })
+
   it('a clipped text written as outlines stays in place and in its clip', () => {
     const { project } = importSvg(
       svg(
@@ -424,9 +457,14 @@ describe('box gradients on paths', () => {
   ])('%s: the box is the curve, not its handles', (_name, d, box) => {
     const { project } = importSvg(boxed(d, ' x1="0" y1="0" x2="1" y2="1"'))
     const { fill } = project.nodes[project.rootIds[0]!]!
-    expect(fill).toMatchObject({
-      from: { x: box.x, y: box.y },
-      to: { x: box.x + box.width, y: box.y + box.height },
-    })
+    if (fill.kind !== 'linear-gradient') throw new Error('Expected a linear gradient')
+    const { from, to } = fill
+    expect(from).toEqual({ x: box.x, y: box.y })
+    // where a corner of the box lies between the two ends
+    const offset = (x: number, y: number) =>
+      (x * (to.x - from.x) + y * (to.y - from.y)) / ((to.x - from.x) ** 2 + (to.y - from.y) ** 2)
+    expect(offset(box.width, box.height)).toBeCloseTo(1)
+    expect(offset(box.width, 0)).toBeCloseTo(0.5)
+    expect(offset(0, box.height)).toBeCloseTo(0.5)
   })
 })

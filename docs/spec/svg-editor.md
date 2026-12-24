@@ -1136,15 +1136,19 @@ opening`).
     reference (a new fill, say) drops it.
   - A size edit from the right or bottom side leaves the paint and the references in place. The
     top-left handle and a `<line>`'s first end move the layer's own 0,0, and they go with it.
-  - Limit: a kept `<animateTransform>` that replaces the transform (no `additive="sum"`) plays
-    where the source had it, also after the layer is moved, turned or scaled.
+  - A kept `<animateTransform>` that replaces the transform (no `additive="sum"`) gets
+    `additive="sum"` where it is the element's only one and the element has no transform: that is
+    the same there, and it goes along when the layer is moved, turned or scaled. Limit: any other
+    one that replaces plays where the source had it.
   - An `objectBoundingBox` gradient is mapped on the shape's box; a path's is its curve's own
     box, whatever way its `d` is written (relative, `H` and `V`, arcs, also with their flags
-    unspaced, `a5 5 0 01-5 5`).
+    unspaced, `a5 5 0 01-5 5`). A slanted linear one in a box that is not square gets the end point
+    that paints the same, as its colours do not run at right angles to its line there.
   - Limit: the region of a filter the model takes over (a blur, a shadow) becomes the
     editor's own (svg-effects.md, Filters).
   - Acceptance (`io/svg-source-space.test.ts`, by pixels, each shape with each kind of
-    reference and transform): `the canvas and the saved file draw it as the source does`,
+    reference and transform): `a kept animateTransform that replaces the transform goes along with
+its layer`, `a diagonal gradient of the box keeps its angle`, `the canvas and the saved file draw it as the source does`,
     `moved, turned and scaled, its paint and references go along`, `a path made from it looks
 the same`, `resized from its right and bottom sides, its paint and references stay`, `the
 gradient spans the path itself`.
@@ -1155,7 +1159,9 @@ gradient spans the path itself`.
   cap, join, dash and dash offset are read, shown in Properties, edited (Properties,
   `setStyle`) and written exactly as any stroke's; the export and the canvas use the kept
   paint string as the stroke value. Such a layer draws no editor marker (its colour is
-  unknown); its markers stay as they were. A new marker, gradient, filter or clip id never
+  unknown); its markers stay as they were, one of this editor's too, as kept attributes
+  (`io/svg-markers.test.ts`: `an arrowhead of this editor on a currentColor line stays as it was
+written`). A new marker, gradient, filter or clip id never
   takes an id a kept definition has. A gradient, filter, clip or marker the model took over also
   stays a kept definition while a mask, a pattern, other kept markup or the kept stylesheet
   names it (`io/svg-save-keeps.test.ts`: `a Save leaves no reference without its definition`).

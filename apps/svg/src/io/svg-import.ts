@@ -413,6 +413,19 @@ function* bakeStyleSheet(context: ImportContext): Generator<void, void> {
   yield* bakeElementTree(context.preservation.root, context, createWarningList())
 }
 
+/**
+ * The one animation that replaces the transform of an element without any adds to it instead:
+ * the same there, and it follows the layer's own (docs/spec/svg-editor.md, Source coordinates).
+ */
+function addToTransform(element: Element): void {
+  const [turn, ...more] = Array.from(element.children).filter((child) =>
+    isSvgElement(child, 'animateTransform'),
+  )
+  if (!turn || more.length > 0 || element.getAttribute('transform')?.trim()) return
+  // one with `to` alone starts from the transform there is
+  if (turn.hasAttribute('from') || turn.hasAttribute('values')) turn.setAttribute('additive', 'sum')
+}
+
 function* importElement(
   element: Element,
   inherited: StyleState,
@@ -446,6 +459,7 @@ function* importElement(
     context.warnings,
     context.viewport,
   )
+  addToTransform(element)
   const preservedChildren = preservedChildrenOf(context.preservation, element)
   const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], context, style)
   const visible = propertyValue(element, declarations, 'display')?.trim() !== 'none'
