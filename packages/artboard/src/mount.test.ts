@@ -1006,6 +1006,7 @@ describe('saving and the unsaved state', () => {
         save: async () => ({
           bytes: pptxStub('saved'),
           skipped: 0,
+          workbooks: writes ? 0 : 1,
           effects: writes++ ? [] : ['typewriter', 'count-up'],
         }),
       }),
@@ -1017,7 +1018,8 @@ describe('saving and the unsaved state', () => {
     expect(lastToast()?.text ?? null).toBeNull()
     await handle.save()
     expect(lastToast()?.text).toBe(
-      'PowerPoint plays 2 animation effects as others or leaves them out',
+      'PowerPoint plays 2 animation effects as others or leaves them out. ' +
+        'Changed charts saved without their Excel data: 1',
     )
     clearToast()
     await handle.save()

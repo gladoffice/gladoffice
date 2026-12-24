@@ -425,7 +425,7 @@ export async function mountEditor(
     : undefined
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
   const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
-  let unsaid = { skipped: 0, effects: new Set<string>() }
+  let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0 }
   /** the document as a .glad file, with the faces its setting chooses */
   const gladBytes = async (doc: ArtboardDocument) => {
     const [{ writeGlad }, embedding] = await Promise.all([
@@ -646,7 +646,7 @@ export async function mountEditor(
         background || options?.agent ? {} : { firstTitle: firstPageTitle(editor.documentNow) }
       if (source) {
         // with the slides, also while Slide Master view is open
-        const { bytes, skipped, effects } = await savePptx!(plain(editor.documentNow))
+        const { bytes, skipped, effects, workbooks } = await savePptx!(plain(editor.documentNow))
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
@@ -674,9 +674,10 @@ export async function mountEditor(
         // has what it wrote: kept until a save the user sees
         unsaid.skipped = Math.max(unsaid.skipped, skipped)
         for (const e of effects ?? []) unsaid.effects.add(e)
+        unsaid.workbooks += workbooks ?? 0
         if (!background) {
-          const notice = pptxLossNotice(unsaid.skipped, [...unsaid.effects])
-          unsaid = { skipped: 0, effects: new Set() }
+          const notice = pptxLossNotice(unsaid.skipped, [...unsaid.effects], unsaid.workbooks)
+          unsaid = { skipped: 0, effects: new Set(), workbooks: 0 }
           if (notice) toast(notice)
         }
         const name = options?.format ? `${stem}.${options.format}` : fileName!
