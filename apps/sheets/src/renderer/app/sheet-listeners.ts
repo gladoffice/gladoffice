@@ -51,6 +51,8 @@ import {
   recordDefinedNamesChange,
   recordNoteChange,
   recordStructuralOp,
+  recordLines,
+  undoLines,
   movedWith,
   moveLinks,
   recordFilterChange,
@@ -372,13 +374,14 @@ export function installJournalListener(deps: JournalListenerDeps) {
         axisAttr.axis === 'row'
           ? Math.round(pixels * 0.75 * 100) / 100
           : pixelsToCharacterWidth(pixels)
-      for (const range of attrParams.ranges ?? []) {
+      if (isUndo(params)) undoLines(state.editJournal, params.subUnitId)
+      for (const range of isUndo(params) ? [] : (attrParams.ranges ?? [])) {
         const start = axisAttr.axis === 'row' ? range.startRow : range.startColumn
         const end = axisAttr.axis === 'row' ? range.endRow : range.endColumn
         if (!Number.isInteger(start) || !Number.isInteger(end) || end < start) continue
         const sizeKind = axisAttr.axis === 'row' ? 'set-row-size' : 'set-col-size'
         if (axisAttr.kind === 'hidden') {
-          recordStructuralOp(state.editJournal, params.subUnitId, {
+          recordLines(state.editJournal, params.subUnitId, {
             kind: axisAttr.axis === 'row' ? 'set-rows-hidden' : 'set-cols-hidden',
             start,
             end,
@@ -393,13 +396,13 @@ export function installJournalListener(deps: JournalListenerDeps) {
             if (axisAttr.kind === 'auto-size') return size === 1 ? null : undefined
             return typeof size === 'number' ? toFileSize(size) : undefined
           }
-          // an undo names each line's size: one op a run of equal lines
+          // AutoFit names each column's width: one op a run of equal lines
           let first = start
           for (let line = start; line <= end; line += 1) {
             const size = sizeOf(line)
             if (line < end && sizeOf(line + 1) === size) continue
             if (size !== undefined)
-              recordStructuralOp(state.editJournal, params.subUnitId, {
+              recordLines(state.editJournal, params.subUnitId, {
                 kind: sizeKind,
                 start: first,
                 end: line,

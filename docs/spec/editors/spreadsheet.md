@@ -2710,9 +2710,11 @@ deleted with their rows are whole again after Undo`; in
   that time shares the step, as its cells do, and after a person's Undo in that time, which
   takes back the run so far, the rest of the run is a step of its own. Links, cell
   protection, sparklines, charts, slicer and timeline panels and row and column groups put
-  themselves back, in the same step. Not right yet: Undo of a row height or column width
-  saves a fixed size where the file had none. Acceptance: `undo-steps.test.ts`, which compares
-  the saved file for each edit after Undo, Redo and Undo, and `pivot-dialog-panels.test.ts`.
+  themselves back, in the same step. Undo of a row height, a column width or a hidden or shown
+  row or column writes no size back: it takes what the edit gave the file out of the save, so
+  a size the file did not have, or did not fix, stays so. Acceptance: `undo-steps.test.ts`,
+  which compares the saved file for each edit after Undo, Redo and Undo, and
+  `pivot-dialog-panels.test.ts`; in a browser, `sheets-clipboard.nightly.spec.ts`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an

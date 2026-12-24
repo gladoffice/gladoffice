@@ -261,6 +261,23 @@ export function removeStructuralOp(
   if (ops.length === 0) journal.structuralOps.delete(sheetId)
 }
 
+/** The mutation that gave rows or columns a size, or hid or showed them. */
+const madeBy = new WeakMap<StructuralJournalOp, unknown>()
+
+/** Records the size or visibility that the mutation under way gives rows or columns. */
+export function recordLines(journal: EditJournal, sheetId: string, op: StructuralJournalOp): void {
+  madeBy.set(op, journal.step?.params)
+  recordStructuralOp(journal, sheetId, op)
+}
+
+/** An Undo leaves the save what it had before the step: the grid knows a size, but not whether
+ *  the file fixed it, or had it at all. */
+export function undoLines(journal: EditJournal, sheetId: string): void {
+  for (const op of [...(journal.structuralOps.get(sheetId) ?? [])])
+    if (madeBy.has(op) && journal.step?.undone.includes(madeBy.get(op)))
+      removeStructuralOp(journal, sheetId, op)
+}
+
 /// The index of the newest row or column op if `op` is its exact inverse, else -1.
 function inverseAt(ops: readonly StructuralJournalOp[], op: StructuralJournalOp): number {
   let at = ops.length - 1
@@ -425,7 +442,7 @@ export function recordStructuralOp(
     const setup = journal.pageSetup.get(sheetId)
     const now = setup?.[key]
     const was = back?.print[key]
-    // Page Layout has no Undo: one set after the delete is the person's, and only moves
+    // a value other than the one the delete left is the person's, and only moves
     const restored = was && was.left === now ? was.had : undefined
     if (!now && !restored) continue
     const moved = restored ?? moveFormula(now!, '', moveOf(op, '')!)

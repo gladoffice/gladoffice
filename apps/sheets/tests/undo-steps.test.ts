@@ -64,6 +64,13 @@ const themed = () =>
         '</Types>',
         '<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/></Types>',
       ),
+    // as Excel writes them: a width and a height it calculated, a height somebody set, a hidden row
+    [SHEET]: (xml) =>
+      xml
+        .replace('<sheetData>', '<cols><col min="2" max="2" width="12.7109375"/></cols><sheetData>')
+        .replace('<row r="2">', '<row r="2" ht="21.6">')
+        .replace('<row r="4">', '<row r="4" ht="40.5" customHeight="1">')
+        .replace('<row r="8">', '<row r="8" hidden="1">'),
   })
 
 const steps = () => {
@@ -86,7 +93,7 @@ const redo = () => f.command('univer.command.redo')
 
 describe('one Undo takes the edit back and no other, one Redo brings it again', () => {
   beforeEach(async () => {
-    f = await editWorkbook(client, themed())
+    f = await editWorkbook(client, themed(), 0, { rows: true })
     const api = FUniver.newAPI(f.runtime.univer)
     f.runtime.univerAPI.newDataValidation = api.newDataValidation.bind(api)
     // what the reading of a file puts beside the grid
@@ -104,6 +111,12 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
       setPendingEdits: f.ribbon.setPendingEdits,
     } as never)
 
+  const rows = (startRow: number, endRow: number) => ({
+    startRow,
+    endRow,
+    startColumn: 0,
+    endColumn: 25,
+  })
   const EDITS: Record<string, () => unknown> = {
     'Format Cells › Protection: not locked': () => f.run('cellprot:locked-off'),
     'Format Cells › Protection: hidden': () => f.run('cellprot:locked-on:hidden-on'),
@@ -128,6 +141,21 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
           rowFields: ['10'],
           values: [{ field: '11', agg: 'sum' }],
         },
+      ]),
+    'Row Height': () => f.run('row-height:30'),
+    'Column Width': () => f.run('col-width:20'),
+    'Row Height 0, which hides': () => f.run('row-height:0'),
+    'AutoFit Row Height': () =>
+      f.command('sheet.command.set-row-is-auto-height', { ranges: [rows(1, 4)] }),
+    'Unhide Rows': () =>
+      f.runOps([{ op: 'set_rows_hidden', sheetId: 'data', row: 7, count: 3, hidden: false }]),
+    'a run that sizes lines before and after it inserts and hides some': () =>
+      f.runOps([
+        { op: 'set_row_height', sheetId: 'data', row: 2, count: 1, heightPoints: 30 },
+        { op: 'set_col_width', sheetId: 'data', column: 'B', count: 1, widthPx: 150 },
+        { op: 'insert_rows', sheetId: 'data', row: 2, count: 1 },
+        { op: 'set_row_height', sheetId: 'data', row: 5, count: 1, heightPoints: 50 },
+        { op: 'set_cols_hidden', sheetId: 'data', column: 'C', count: 1, hidden: true },
       ]),
     // the ones that already are a step, so that they stay one
     'Protect Sheet': () => f.run('sheet-protect'),
@@ -159,6 +187,8 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
   }
   /** what the editor shows of it, which the file does not tell */
   const shown = () => ({
+    heights: Array.from({ length: 12 }, (_, row) => f.worksheet.getSheet().getRowHeight(row)),
+    widths: Array.from({ length: 5 }, (_, at) => f.worksheet.getSheet().getColumnWidth(at)),
     theme: [f.state.file.themeColors, f.state.file.themeFonts],
     allowed: f.state.sheetProtectedRanges.get('data'),
   })
@@ -192,7 +222,23 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     expect(await look(), 'after Undo again').toEqual(before)
   })
 
-  it.todo('Row Height and Column Width: Undo writes no fixed size where the file has none')
+  it('of two sizes for the same lines Undo takes back the later one only', async () => {
+    f.select('B2:C3')
+    const opened = await look()
+    await f.run('row-height:30')
+    await f.run('col-width:20')
+    const first = await look()
+    expect(first.parts[SHEET]).toMatch(/ht="30".* customHeight|customHeight.* ht="30"/)
+    await f.run('row-height:50')
+    await f.run('col-width:40')
+    await undo()
+    await undo()
+    expect(await look()).toEqual(first)
+    await undo()
+    await undo()
+    expect(await look()).toEqual(opened)
+    expect((await f.saved()).result, 'nothing left to save').toBe('unchanged')
+  })
 
   it('a zoom, which is no step, outlives the Undo of the print setting before it', async () => {
     await f.run('page-layout:orientation:landscape')

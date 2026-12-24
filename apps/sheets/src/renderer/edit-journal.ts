@@ -45,6 +45,8 @@ export {
   moveLinks,
   removeStructuralOp,
   recordStructuralOp,
+  recordLines,
+  undoLines,
   toSaveStructuralOps,
 } from './edit-journal-structure'
 export {

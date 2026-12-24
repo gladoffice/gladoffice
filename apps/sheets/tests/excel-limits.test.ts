@@ -125,13 +125,17 @@ describe('row heights and column widths', () => {
     expect(sizes[2]).toBeLessThanOrEqual(255)
   })
 
-  it('heights an Undo puts back one row at a time are one operation a run of equal rows', async () => {
+  it('widths given one column at a time, as by AutoFit, are one operation a run of equal columns', async () => {
     const f = open()
-    f.sheet().setRowHeightsForced(0, 30, 40)
-    f.runtime.univerAPI.undo()
-    await settle()
-    expect(f.state.editJournal.structuralOps.get('data')!.length).toBeLessThan(5)
-    await f.save()
+    await f.command('sheet.mutation.set-worksheet-col-width', {
+      unitId: f.workbook.getId(),
+      ranges: [{ startRow: 0, endRow: 9, startColumn: 0, endColumn: 9 }],
+      colWidth: Object.fromEntries(Array.from({ length: 10 }, (_, at) => [at, at < 5 ? 90 : 120])),
+    })
+    expect((await f.save())!.structuralOps).toMatchObject([
+      { kind: 'set-col-size', start: 0, end: 4 },
+      { kind: 'set-col-size', start: 5, end: 9 },
+    ])
   })
 })
 
