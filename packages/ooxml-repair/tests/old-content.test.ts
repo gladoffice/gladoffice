@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What a package still tells of its content as last saved goes with a changed save
 // (docs/spec/office-hidden-data.md, Every changed save).
-import { strFromU8, strToU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { inspectHiddenData, itemText, removeHiddenData } from '../src/hidden-data/index'
 import { writeDocInfo } from '../src/doc-info-write'
@@ -16,6 +16,7 @@ const FILES: [Kind, () => Uint8Array][] = [
   ['pptx', hiddenPptx],
 ]
 const PATH = 'C:\\Users\\jane.doe\\Clients\\Smith v Jones\\'
+const STRICT = 'http://purl.oclc.org/ooxml/officeDocument/relationships/'
 /** the parts that hold `needle` */
 const holding = (parts: Iterable<[string, Uint8Array]>, needle: string) =>
   [...parts].filter(([, b]) => strFromU8(b, true).includes(needle)).map(([name]) => name)
@@ -53,6 +54,24 @@ describe('old content', () => {
     expect(out).toContain(other)
   })
 
+  it.each(FILES)('a strict package loses them too (%s)', async (kind, make) => {
+    const parts = new Map(entries(withOldContent(make())))
+    const rels = strFromU8(parts.get('_rels/.rels')!)
+    const strict = rels
+      .replaceAll('http://schemas.openxmlformats.org/officeDocument/2006/relationships/', STRICT)
+      .replace('extended-properties', 'extendedProperties')
+    parts.set('_rels/.rels', strToU8(strict))
+    const source = zipSync(Object.fromEntries(parts))
+    await dropOldContentFrom(parts, kind)
+    expect(holding(parts, 'OLD-')).toEqual([])
+    const properties = (await inspectHiddenData(source, kind)).find(
+      (f) => f.category === 'properties',
+    )
+    expect(properties?.items.map(itemText)).toContain('company: Acme Corp')
+    const out = await removeHiddenData(source, kind, ['properties'])
+    expect(holding(entries(out), 'OLD-')).toEqual([])
+  })
+
   it('a package without any of it keeps every part', async () => {
     const parts = new Map(entries(withOldContent(hiddenPptx())))
     await dropOldContentFrom(parts, 'pptx')
@@ -88,6 +107,11 @@ describe("Excel's folder path", () => {
     expect((await inspectHiddenData(out, 'xlsx')).map((f) => f.category)).not.toContain(
       'personal-info',
     )
+  })
+
+  it('goes when only the Info changes, as on every changed save', async () => {
+    const out = await writeDocInfo(withOldContent(hiddenXlsx()), 'xlsx', { title: 'Open plan' })
+    expect(holding(entries(out), 'jane.doe')).toEqual([])
   })
 
   it('stays when another category is removed', async () => {

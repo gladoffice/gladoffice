@@ -6,6 +6,7 @@ import { unzipSync, zipSync } from 'fflate'
 import { repairPackage } from '../index'
 import { entryTimes } from '../zip'
 import { dropContentLists } from '../old-content'
+import { relType } from '../opc'
 import { resolveTarget, type Kind } from '../package'
 import { attr, children, localName, parse, removeEl, serialize, touch, walk, type El } from '../xml'
 import { itemText, type HiddenItem } from './types'
@@ -80,7 +81,6 @@ const CARRIERS = new Set([
 const EMPTY_GOES = new Set(['externalReferences', 'extLst', 'controls', 'oleObjects'])
 
 export { decode, localName, removeEl, textOf } from '../xml'
-const relType = (type: string) => type.slice(type.lastIndexOf('/') + 1)
 
 /** Replace `el` by its children. */
 export function unwrap(el: El): void {

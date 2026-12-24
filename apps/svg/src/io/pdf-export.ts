@@ -36,6 +36,12 @@ export interface PdfExportResult {
 
 type Lib = typeof import('pdf-lib')
 
+interface DrawnImage {
+  image: PDFImage
+  /** the turn a JPEG's Exif orientation gives it */
+  turn?: { rotDeg: number; flipH: boolean; flipV: boolean } | undefined
+}
+
 interface Writer {
   lib: Lib
   pdf: PDFDocument
@@ -46,7 +52,7 @@ interface Writer {
   pageMatrix: Matrix
   alphaStates: Map<string, PDFName>
   fonts: Map<string, PDFFont>
-  images: Map<string, PDFImage | null>
+  images: Map<string, DrawnImage | null>
   notes: Set<string>
   textFamilies: Set<string>
   patternCount: number
@@ -335,40 +341,62 @@ async function drawImage(
   opacity: number,
 ): Promise<void> {
   if (!href || width <= 0 || height <= 0) return
-  let image = w.images.get(href)
-  if (image === undefined) {
+  let drawn = w.images.get(href)
+  if (drawn === undefined) {
     const match = /^data:image\/(png|jpe?g);base64,(.*)$/is.exec(href.trim())
-    image = null
+    drawn = null
     if (match)
       try {
         const bytes = fromBase64(match[2]!.replace(/\s+/g, ''))
-        image =
-          match[1]!.toLowerCase() === 'png'
-            ? await w.pdf.embedPng(bytes)
-            : await w.pdf.embedJpg(
-                (await import('@gladoffice/ooxml-repair/jpeg')).stripJpegMetadata(bytes),
-              )
+        if (match[1]!.toLowerCase() === 'png') drawn = { image: await w.pdf.embedPng(bytes) }
+        else {
+          const { jpegUpright, stripJpegMetadata } = await import('@gladoffice/ooxml-repair/jpeg')
+          const jpeg = stripJpegMetadata(bytes)
+          // PDF viewers ignore Exif: the page turns the picture itself
+          const turn = jpegUpright(jpeg) ?? undefined
+          drawn = { image: await w.pdf.embedJpg(turn?.bytes ?? jpeg), turn }
+        }
       } catch {
-        image = null
+        drawn = null
       }
-    w.images.set(href, image)
+    w.images.set(href, drawn)
   }
-  if (!image) {
+  if (!drawn) {
     w.notes.add('pictures')
     return
   }
   const { lib } = w
+  const { image, turn } = drawn
+  const sideways = !!turn && turn.rotDeg % 180 !== 0
   let [x, y, iw, ih] = [0, 0, width, height]
   if ((attrs?.preserveAspectRatio ?? '').trim() !== 'none') {
-    const k = Math.min(width / image.width, height / image.height)
-    iw = image.width * k
-    ih = image.height * k
+    const [seenWidth, seenHeight] = sideways
+      ? [image.height, image.width]
+      : [image.width, image.height]
+    const k = Math.min(width / seenWidth, height / seenHeight)
+    iw = seenWidth * k
+    ih = seenHeight * k
     x = (width - iw) / 2
     y = (height - ih) / 2
   }
   const name = w.page.node.newXObject('GoI', image.ref)
   w.ops.push(lib.pushGraphicsState())
   setAlpha(w, opacity, opacity)
+  if (turn) {
+    // about the middle of the box, the flip before the turn: the last matrix applies first
+    const [cos, sin] = [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ][turn.rotDeg / 90]!
+    w.ops.push(
+      lib.concatTransformationMatrix(cos!, sin!, -sin!, cos!, x + iw / 2, y + ih / 2),
+      lib.concatTransformationMatrix(turn.flipH ? -1 : 1, 0, 0, turn.flipV ? -1 : 1, 0, 0),
+    )
+    if (sideways) [iw, ih] = [ih, iw]
+    ;[x, y] = [-iw / 2, -ih / 2]
+  }
   w.ops.push(
     // a picture's rows run top-down in this y-down space
     lib.concatTransformationMatrix(iw, 0, 0, -ih, x, y + ih),

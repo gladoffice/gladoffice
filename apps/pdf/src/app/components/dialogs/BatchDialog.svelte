@@ -9,7 +9,7 @@
     type BatchResult,
     type BatchStep,
   } from '@/engine/batch';
-  import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
+  import { encodeJpegInBrowser } from '@/engine/text/util/jpegEncoder';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import NumberInput from './NumberInput.svelte';

@@ -618,7 +618,8 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   (office-hidden-data.md, Pictures in PDF, HTML and SVG exports), and PDF viewers ignore EXIF, so
   `imagesToPdf` reads the EXIF Orientation tag (IFD0, 0x0112, either byte order;
   `apps/pdf/src/engine/convert/orientation.ts`) and turns or mirrors the picture on its
-  page, which takes the picture's seen size (sides swapped for 5 to 8).
+  page, which takes the picture's seen size (sides swapped for 5 to 8). The SVG editor's PDF
+  turns it too; a turned JPEG put on an existing page is coded again upright.
 - **`.txt` → Open with Docs**: `.txt` joins the editor choices
   (`apps/web/src/file-kind.ts`, id `text`: Code & Text default, Docs second), since Docs
   already reads plain text (`apps/docs/src/web/text-format-adapter.ts`). Like HTML and

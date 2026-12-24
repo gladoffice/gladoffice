@@ -9,6 +9,7 @@ import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
 import { createDocument, createImage, createPage } from '../utils/factory'
 import { exportHtml } from './html/bundle'
+import { stripPictures } from './picture-metadata'
 import { exportSvg } from './svg'
 
 // a photo with Exif, GPS, XMP, IPTC and a comment, turned by its orientation
@@ -46,6 +47,22 @@ describe('camera data in exports', () => {
       expect(JSON.stringify(doc)).toContain(SRC)
     },
   )
+
+  it('a photo inside an SVG picture loses it too', async () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg"><title>é</title><image href="${SRC}"/></svg>`
+    const doc = {
+      base64: `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(svg))}`,
+      text: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+      plain: 'data:image/svg+xml,%3Csvg/%3E',
+    }
+    await stripPictures(doc)
+    expect(doc.plain).toBe('data:image/svg+xml,%3Csvg/%3E')
+    for (const url of [doc.base64, doc.text]) {
+      const out = new TextDecoder().decode(dataUrlBytes(url))
+      expect(out).toContain('<title>é</title>')
+      clean(dataUrlBytes(/href="([^"]+)"/.exec(out)![1]!))
+    }
+  })
 
   it('a single HTML file and an SVG do too', { timeout: 60_000 }, async () => {
     const doc = design()

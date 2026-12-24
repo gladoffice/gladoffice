@@ -16,6 +16,7 @@ import {
 } from './doc-info'
 import { writableText } from '@gladoffice/gladformat/metadata'
 import { Pkg, removeEl } from './hidden-data/pkg'
+import { dropSavedFolders } from './old-content'
 import type { Kind } from './package'
 import { append, attr, children, escapeText, make, textOf, touch, type El } from './xml'
 
@@ -109,5 +110,7 @@ export async function writeDocInfo(
     if (root)
       for (const field of fields) setField(root, DOC_INFO_PLACES[field], values[field] ?? '')
   }
+  const workbook = kind === 'xlsx' && pkg.xml(pkg.main)
+  if (workbook) dropSavedFolders(workbook)
   return pkg.save(kind)
 }

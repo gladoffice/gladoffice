@@ -2,7 +2,8 @@
 // What Office writes beside the content about the content, and no other writer keeps up to
 // date: once the content changed it tells of what was there before (docs/spec/
 // office-hidden-data.md, Every changed save).
-import { resolveTarget, type Kind } from './package'
+import { relType, resolveTarget } from './opc'
+import type { Kind } from './package'
 import { attr, children, decode, localName, parse, removeEl, serialize, walk, type El } from './xml'
 
 /** The package being saved; a part that is not there reads as nothing. */
@@ -47,7 +48,7 @@ export async function dropOldContent(pkg: PackageParts, kind: Kind): Promise<voi
   await edit('_rels/.rels', (root) => {
     for (const rel of children(root)) {
       if (attr(rel, 'TargetMode') === 'External') continue
-      const type = (attr(rel, 'Type') ?? '').split('/').pop()!
+      const type = relType(attr(rel, 'Type') ?? '')
       const part = resolveTarget('_rels/.rels', decode(attr(rel, 'Target') ?? ''))
       named[type] ??= part
       if (type !== 'thumbnail') continue

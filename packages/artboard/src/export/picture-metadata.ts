@@ -4,12 +4,16 @@
 import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
 
 const PICTURE = /^data:image\/(?:jpe?g|png|webp|gif|tiff);base64,/i
+const SVG = /^data:image\/svg\+xml[;,]/i
+/** a picture inside an SVG's text */
+const NESTED = new RegExp(`${PICTURE.source.slice(1)}[\\w+/=\\s]+`, 'gi')
 
 /** Cut the metadata of every picture the document holds as a data URL, in place. */
 export async function stripPictures(doc: object): Promise<void> {
   const { stripPictureMetadata } = await import('@gladoffice/ooxml-repair/picture')
   const done = new Map<string, string>()
-  const strip = (src: string) => {
+  const strip = (src: string): string => {
+    if (SVG.test(src)) return stripSvg(src)
     const head = PICTURE.exec(src)?.[0]
     if (!head) return src
     try {
@@ -18,6 +22,17 @@ export async function stripPictures(doc: object): Promise<void> {
       return cut === bytes ? src : head + toBase64(cut)
     } catch {
       return src // not base64: no picture
+    }
+  }
+  const stripSvg = (src: string) => {
+    try {
+      const svg = new TextDecoder().decode(dataUrlBytes(src))
+      const cut = svg.replace(NESTED, strip)
+      return cut === svg
+        ? src
+        : `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(cut))}`
+    } catch {
+      return src
     }
   }
   const visit = (node: Record<string, unknown>) => {
