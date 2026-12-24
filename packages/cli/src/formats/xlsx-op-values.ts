@@ -66,14 +66,15 @@ export async function engineResults(
 }
 
 /**
- * The workbook with the engine's results of the formulas in `areas` filled in. A formula
- * the engine cannot compute, or that gives an error, refuses the op.
+ * The workbook with the engine's results of the formulas in `areas` filled in. Formulas the
+ * engine cannot compute refuse the op, and an error does unless `errorsCount` (a filter).
  */
 export async function withFormulaValues(
   state: BatchState,
   sheetId: string,
   areas: readonly RangeBounds[],
   reject: (message: string) => never,
+  errorsCount = false,
 ): Promise<WorkbookSnapshot> {
   const { before, current } = state
   const sheet = current.sheets.find((s) => s.id === sheetId)
@@ -108,11 +109,10 @@ export async function withFormulaValues(
   const unusable = pending.flatMap(({ address }) => {
     const result = results.get(address)
     const gap = !result || isEngineGap(result.formatted)
-    if (gap || result.isError) return [`${address} (${gap ? 'not computed' : result.formatted})`]
-    cells[address] = {
-      ...cells[address],
-      value: result.number ?? result.boolean ?? (result.formatted || null),
-    }
+    if (gap || (result.isError && !errorsCount))
+      return [`${address} (${gap ? 'not computed' : result.formatted})`]
+    const plain = result.isError ? undefined : (result.number ?? result.boolean)
+    cells[address] = { ...cells[address], value: plain ?? (result.formatted || null) }
     return []
   })
   if (unusable.length)

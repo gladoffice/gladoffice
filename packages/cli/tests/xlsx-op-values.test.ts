@@ -149,6 +149,23 @@ it('an op that decides by a formula the engine cannot compute is refused and nam
   expect(kept.sheet.get('C2')?.formula).toContain('AGGREGATE')
 })
 
+it('a filter takes the error of a formula as a value like any other', async () => {
+  const file = await book(tempDir(), [...rows, ['fig', 0, '=1/B6']])
+  const hiddenBy = async (criteria: object) => {
+    await applied(file, [
+      { op: 'setFilter', range: 'A1:C6' },
+      { op: 'setFilterCriteria', column: 'C', ...criteria },
+    ])
+    const found = (await part(file, SHEET)).matchAll(/<row\b[^>]*>/g)
+    return [...found].flatMap(([r]) =>
+      /hidden="(1|true)"/.test(r) ? /\br="(\d+)"/.exec(r)![1] : [],
+    )
+  }
+  const over5 = { conditions: { filters: [{ operator: 'greaterThan', value: '5' }] } }
+  expect(await hiddenBy(over5)).toEqual(['3', '4', '6'])
+  expect(await hiddenBy({ values: ['#DIV/0!'] })).toEqual(['2', '3', '4', '5'])
+})
+
 it('mergeCells clears a filled block of 3,000 cells in one step', async () => {
   const grid = Array.from({ length: 1000 }, (_, i) => [i, i + 1, i + 2])
   const { sheet, warnings } = await applied(await book(tempDir(), grid), [

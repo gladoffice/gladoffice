@@ -762,6 +762,7 @@ export async function runWorkbookDsl(
         sheetId,
         areas,
         reject,
+        true,
       ),
   })
   for (const { sheetName, ops: hiddenOps } of gateway.hiddenOps) {
