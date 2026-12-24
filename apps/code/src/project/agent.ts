@@ -42,7 +42,7 @@ export function projectTools(): AgentToolCapability[] {
       tool: {
         name: 'text_project_write',
         description:
-          'Replace a text file of the open project folder (a new file when it is not there): the text goes into its tab as an unsaved, undoable edit the user saves. Refused when the tab changed since you read it.',
+          'Replace a text file of the open project folder (a new file when it is not there): the text goes into its tab as an unsaved, undoable edit the user saves. Read a file that is there first: refused over a text you have not read.',
         inputSchema: {
           type: 'object',
           properties: { path: PATH, text: { type: 'string' } },
@@ -88,7 +88,7 @@ export async function runProjectTool(
   } catch (error) {
     if (error instanceof ProjectError)
       return failed(
-        `${path}: ${error.code === 'changed' ? 'changed since you read it, read it again' : error.code}`,
+        `${path}: ${error.code === 'changed' ? 'not the text you last read; read it, then write' : error.code}`,
       )
     throw error
   }

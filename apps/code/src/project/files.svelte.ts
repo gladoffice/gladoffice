@@ -21,15 +21,18 @@ export class OpenFile {
   /** the text on disk as last read or written; null for a new file, not written yet */
   saved = $state.raw<string | null>(null)
   text = $state.raw('')
+  /** until its first save has written it, also after one that failed */
+  isNew = $state(false)
 
   constructor(path: string, saved: string | null) {
     this.path = path
     this.saved = saved
     this.text = saved ?? ''
+    this.isNew = saved === null
   }
 
   get edited() {
-    return this.text !== this.saved
+    return this.isNew || this.text !== this.saved
   }
 }
 
@@ -38,7 +41,7 @@ const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 export class ProjectFiles {
   open = $state.raw<OpenFile[]>([])
   active = $state.raw<OpenFile | null>(null)
-  /** what the assistant takes each file to hold: as it last read or staged it */
+  /** each file's text as the assistant last read or wrote it; nothing else changes it */
   private known = new Map<string, string>()
   private last: Promise<unknown> = Promise.resolve()
 
@@ -82,7 +85,7 @@ export class ProjectFiles {
   save = (file: OpenFile) =>
     this.run(async () => {
       if (!this.open.includes(file) || !file.edited) return false
-      const { path, saved } = file
+      const { path, saved, isNew } = file
       let { text } = file
       if (saved === null) {
         try {
@@ -100,16 +103,14 @@ export class ProjectFiles {
         await writeProjectFile(this.root, path, text)
       }
       file.saved = text
-      return saved === null
+      file.isNew = false
+      return isNew
     })
 
   close = (file: OpenFile) =>
     this.run(async () => {
       if (file.edited && !(await this.ask('close', file.path))) return
       this.drop(file)
-      // the assistant's own edits went with the tab
-      if (file.saved === null) this.known.delete(file.path)
-      else if (this.known.has(file.path)) this.known.set(file.path, file.saved)
     })
 
   private assertFree(path: string, except?: string) {
@@ -153,17 +154,14 @@ export class ProjectFiles {
       return text.replace(/^\uFEFF/, '')
     })
 
-  /** The assistant's write: an unsaved edit in the file's tab, over the text it read. */
+  /** The assistant's write: an unsaved edit in the file's tab, only over what it has read. */
   stage = (path: string, text: string) =>
     this.run(async () => {
-      const known = this.known.get(path)
-      let file = this.find(path)
-      if (file && known !== undefined && known !== file.text)
-        throw new ProjectError('changed', path)
-      if (!file) {
-        file = new OpenFile(path, known ?? (await this.savedText(path)))
-        this.open = [...this.open, file]
-      }
+      const open = this.find(path)
+      const file = open ?? new OpenFile(path, await this.savedText(path))
+      const unread = this.known.get(path) !== file.text
+      if (unread && (open || !file.isNew)) throw new ProjectError('changed', path)
+      if (!open) this.open = [...this.open, file]
       const { saved } = file
       file.text =
         saved === null

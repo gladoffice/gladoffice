@@ -210,6 +210,7 @@ describe('open project files', () => {
     const { files } = project(sample())
     await files.show('a.md')
     const typed = files.active!
+    await files.read('b.ts')
     const staged = files.stage('b.ts', 'B')
     typed.text = '# a typed'
     await staged
@@ -232,12 +233,11 @@ describe('open project files', () => {
     await expect(files.stage('../x', '')).rejects.toMatchObject({ code: 'bad-path' })
   })
 
-  it('a change between the assistant’s read and its write is asked about', async () => {
+  it('a change after the assistant’s write is asked about', async () => {
     const { files, node, ask } = project(sample())
     await files.read('a.md')
-    node.set('a.md', text('# theirs'))
     await files.stage('a.md', '# mine')
-    expect(files.active!.saved).toBe('# a')
+    node.set('a.md', text('# theirs'))
     ask.mockResolvedValueOnce(false)
     await files.save(files.active!)
     expect(ask).toHaveBeenCalledExactlyOnceWith('replace', 'a.md')
@@ -246,6 +246,30 @@ describe('open project files', () => {
   })
 
   it('the assistant’s write is refused over text it has not read', async () => {
+    const { files } = project(sample())
+    // never read, with and without the user's typing
+    await expect(files.stage('a.md', '# mine')).rejects.toMatchObject({ code: 'changed' })
+    await files.show('a.md')
+    files.active!.text = '# typed'
+    await expect(files.stage('a.md', '# mine')).rejects.toMatchObject({ code: 'changed' })
+  })
+
+  it('the assistant’s write is refused over what the user saved and closed, or another program wrote', async () => {
+    const { files, node } = project(sample())
+    await files.show('a.md')
+    await files.read('a.md')
+    files.active!.text = '# saved'
+    await files.save(files.active!)
+    await files.close(files.active!)
+    await expect(files.stage('a.md', '# mine')).rejects.toMatchObject({ code: 'changed' })
+    // read, then changed by another program
+    await files.read('a.md')
+    node.set('a.md', text('# theirs'))
+    await expect(files.stage('a.md', '# mine')).rejects.toMatchObject({ code: 'changed' })
+    expect(files.open).toEqual([])
+  })
+
+  it('the assistant writes again over its own text, until its tab closes unsaved', async () => {
     const { files } = project(sample())
     await files.show('a.md')
     await files.read('a.md')
@@ -256,6 +280,9 @@ describe('open project files', () => {
     await files.stage('a.md', '# mine')
     await files.stage('a.md', '# mine again')
     expect(files.active!.text).toBe('# mine again')
+    // its own unsaved write went with the tab
+    await files.close(files.active!)
+    await expect(files.stage('a.md', '# mine again')).rejects.toMatchObject({ code: 'changed' })
   })
 
   it('a failed first save leaves no file, and the next one writes it', async () => {
@@ -271,7 +298,8 @@ describe('open project files', () => {
     expect(node.has('new.ts')).toBe(false)
     expect(files.active!.edited).toBe(true)
     root.write = write
-    await files.save(files.active!)
+    // still told as a new file, so the tree lists its folder again
+    expect(await files.save(files.active!)).toBe(true)
     expect(read(node, 'new.ts')).toBe('x')
   })
 
@@ -342,6 +370,7 @@ describe('project assistant tools', () => {
     expect(
       (await runProjectTool(host, call('text_project_read', { path: 'src/main.ts' }))).output,
     ).toBe('main')
+    await runProjectTool(host, call('text_project_read', { path: 'a.md' }))
     const wrote = await runProjectTool(
       host,
       call('text_project_write', { path: 'a.md', text: '# b' }),
@@ -355,7 +384,7 @@ describe('project assistant tools', () => {
     )
     expect(stale).toMatchObject({
       isError: true,
-      output: 'a.md: changed since you read it, read it again',
+      output: 'a.md: not the text you last read; read it, then write',
     })
     const hidden = [
       call('text_project_read', { path: '.env' }),

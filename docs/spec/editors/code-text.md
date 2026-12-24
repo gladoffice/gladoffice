@@ -328,10 +328,11 @@ shows it as a file tree beside the text.
   - Every task on the folder waits for the one before it to end: a file deleted during its save
     stays deleted.
   - A path belongs to one file: a new name is refused when a file on disk or another tab has it.
-  - What the assistant read is what its write is made on: the text its tab counts as on disk, so
-    a change by another program in between is asked about at the save; a tab that changed since
-    refuses the write until the assistant reads again.
-  - A first save that fails leaves no empty file, and the next one writes the file.
+  - The assistant may write only over what it has read: its write is refused unless the tab's
+    text, or without a tab the file's, is what it last read or wrote there, whoever changed it
+    since. Only a new file needs no read. A change by another program after the write is asked
+    about at the save.
+  - A first save that fails leaves no empty file, and the next one writes the file as a new one.
 - **Changes:** New file… asks for a name and refuses one that exists; Rename… asks for a new
   name and refuses one that exists (the bytes are written under the new name, then the old file
   is removed). A name "exists" when another entry has it in any case, since Windows and macOS
@@ -364,8 +365,10 @@ system`, `the tree expands lazily and keeps expanded folders on
 refresh`, `an open tab shows a dot until it is saved`, `arrow keys, Enter, F2 and Delete
 follow the tree pattern`, `the assistant lists, reads and stages writes in the open project`,
     `a staged new file is a tab with nothing on disk until it is saved`, `text typed while the
-assistant opens another file stays unsaved`, `a change between the assistant’s read and its
-write is asked about`, `the assistant’s write is refused over text it has not read`, `a failed
+assistant opens another file stays unsaved`, `a change after the assistant’s write is asked
+about`, `the assistant’s write is refused over text it has not read`, `the assistant’s write is refused
+over what the user saved and closed, or another program wrote`, `the assistant writes again over
+its own text, until its tab closes unsaved`, `a failed
 first save leaves no file, and the next one writes it`, `a file deleted during its save stays
 deleted`, `a rename keeps the open file and refuses the name of a tab not on disk yet`.
   - Unit (same file): `a file another program changed is found before a save, its own text and a

@@ -150,6 +150,7 @@ it('a rename keeps the undo history of the open file', async () => {
 it('a write the assistant stages is one undoable edit in the file’s own line ending', async () => {
   const project = await open('a.txt', '\uFEFFone\r\ntwo')
   const view = await project.view()
+  await project.project().read('a.txt')
   await project.project().stage('a.txt', 'three\nfour')
   flushSync()
   expect(view.state.doc.line(2).text).toBe('four')
