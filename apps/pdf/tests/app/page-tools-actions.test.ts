@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
+import { numberedPages } from '../engine/helpers/page-tools';
 import { pageActions } from '@/app/document/pageActions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
@@ -13,6 +14,7 @@ import {
   encryptDocument,
   isEncrypted,
   PERMISSION,
+  userPermissions,
 } from '@/engine/pdfium/security';
 
 afterEach(() => documentStore.getState().close());
@@ -36,6 +38,57 @@ it('PDF paper size retains encryption and respects document modification permiss
     if (!allowed) expect(state.file!.bytes).toEqual(bytes);
     expect(historyStore.getState().past).toHaveLength(allowed ? 1 : 0);
   }
+});
+
+it('PDF that allows only assembling pages can turn, add, delete, replace and move them, and nothing else', async () => {
+  const original = await PdfDocument.open(await numberedPages(3));
+  encryptDocument(original, {
+    userPassword: '',
+    ownerPassword: 'owner',
+    permissions: PERMISSION.ASSEMBLE,
+  });
+  const bytes = original.save();
+  original.dispose();
+  await documentStore.getState().openBytes({ name: 'assemble.pdf', bytes });
+  const labels = () => {
+    const doc = documentStore.getState().doc!;
+    return doc.allPageInfos().map(({ index }) => extractPageText(doc, index).trim());
+  };
+  const [one, two, three] = labels();
+  expect(await pageActions.crop([0], { top: 9, right: 9, bottom: 9, left: 9 })).toBe(false);
+  expect(await pageActions.scaleToPaper({ width: 400, height: 600 })).toBe(false);
+  expect(historyStore.getState().past).toHaveLength(0);
+
+  expect(await pageActions.moveTo([2], 0)).toBe(true);
+  expect(labels()).toEqual([three, one, two]);
+  expect(await pageActions.reverse()).toBe(true);
+  expect(labels()).toEqual([two, one, three]);
+  expect(await pageActions.rotate([0], 1)).toBe(true);
+  expect(documentStore.getState().pages[0]!.rotation).toBe(1);
+  expect(await pageActions.delete([1])).toBe(true);
+  expect(await pageActions.insertBlank(1)).toBe(true);
+  expect(labels()).toEqual([two, '', three]);
+  expect(await pageActions.replace([1], await numberedPages(1))).toBe(true);
+  expect(labels()).toEqual([two, one, three]);
+  const { doc } = documentStore.getState();
+  expect(isEncrypted(doc!)).toBe(true);
+  expect(userPermissions(doc!)).toMatchObject({ modify: false, assemble: true });
+});
+
+it('PDF assembling is no permission of its own in the oldest protection, whose bit says nothing', async () => {
+  const original = await PdfDocument.open(await makeFixture('text'));
+  encryptDocument(original, {
+    userPassword: '',
+    ownerPassword: 'owner',
+    permissions: PERMISSION.ASSEMBLE,
+  });
+  const doc = await PdfDocument.open(original.save());
+  original.dispose();
+  const revision = vi.spyOn(doc.m, 'FPDF_GetSecurityHandlerRevision').mockReturnValue(2);
+  expect(userPermissions(doc).assemble).toBe(false);
+  revision.mockRestore();
+  expect(userPermissions(doc).assemble).toBe(true);
+  doc.dispose();
 });
 
 it('PDF paper size survives save and reopen with searchable text and exact undo', async () => {

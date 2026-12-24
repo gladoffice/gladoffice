@@ -145,6 +145,12 @@ Save, quick access) first ends the text edit in progress, as a click elsewhere w
 so the saved file has the wrap that ending the edit applies. A background save leaves
 the caret where it is.
 
+These letters, copy, cut and paste, and the viewer's H (hand) and V (Select) follow the keyboard
+layout (quality.md, Shortcut letters). With Alt they are no shortcut: AltGr types letters.
+
+- `PDF H and V choose the hand and Select on any layout and with Caps Lock, not with Alt or Shift`
+- `edit-mode letters work on a layout without Latin letters, and AltGr still types its letter`
+
 Page Up, Page Down, Home, End and Ctrl+Home/End move through the document in edit mode
 just as they do outside it (the viewer's page keys; the editor has none of its own).
 While the caret is in a text run they stay with the text.

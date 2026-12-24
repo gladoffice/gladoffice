@@ -205,6 +205,8 @@ export function createDocumentStylesAgent(
       const ctx = fileCtxRef.current
       if (!ctx.doc) return 'no document is open'
       const prev = styleUpsertsRef.current[up.styleId]
+      // a definition added on a style's first use is part of applying it, not a step of its own
+      const known = prev || ribbonStylesRef.current?.has(up.styleId)
       const next = {
         ...styleUpsertsRef.current,
         [up.styleId]: prev
@@ -216,22 +218,38 @@ export function createDocumentStylesAgent(
             }
           : up,
       }
-      ctx.setStyleUpserts(next)
+      const change = () => ctx.setStyleUpserts(next)
+      if (known) withStoreUndo(change)
+      else change()
       return null
     }
   })
 
   // page layout and design are controller state: each change is also one undoable
   // editor step, the same store step AI edits use
+  let recording = false
   const withStoreUndo = (change: () => void) => {
+    // inside another change: part of its step
+    if (recording) return change()
     const before = agentStores.capture()
-    change()
+    const body = editor.state.doc
+    recording = true
+    try {
+      change()
+    } finally {
+      recording = false
+    }
     if (editor.isDestroyed) return
     const patch = { before, after: agentStores.capture() }
     if (!storesChanged(patch)) return
     installDocsStoreHistory(editor, agentStores)
+    const tr = editor.state.tr.step(new DocsStoreStep(patch)).setMeta(TRACK_IGNORE, true)
     editor.view.dispatch(
-      closeHistory(editor.state.tr.step(new DocsStoreStep(patch)).setMeta(TRACK_IGNORE, true)),
+      // prosemirror-history puts an appended transaction in the event before it: a change
+      // that also edited the body (a section break) is one undo step
+      editor.state.doc === body
+        ? closeHistory(tr)
+        : tr.setMeta('appendedTransaction', editor.state.tr),
     )
   }
 

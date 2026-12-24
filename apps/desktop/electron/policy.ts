@@ -3,7 +3,7 @@
 // (docs/spec/desktop-electron.md, Security model).
 import { APP_HOST } from './serve'
 
-const APP_ORIGIN = `app://${APP_HOST}`
+export const APP_ORIGIN = `app://${APP_HOST}`
 
 /** An address on the app's own origin: the origin itself or any URL of it. */
 function isAppUrl(url: string): boolean {

@@ -21,4 +21,14 @@ describe('historyStore', () => {
     h.push('c', b(4));
     expect(historyStore.getState().future).toEqual([]);
   });
+
+  // docs/spec/editors/pdf.md, Undo
+  it('keeps the last 20 steps and drops the oldest', () => {
+    const h = historyStore.getState();
+    h.clear();
+    for (let step = 1; step <= 21; step++) h.push(String(step), b(step));
+    const { past } = historyStore.getState();
+    expect(past).toHaveLength(20);
+    expect(past[0]!.label).toBe('2');
+  });
 });

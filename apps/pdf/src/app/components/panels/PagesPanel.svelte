@@ -17,7 +17,7 @@
   const document = documentStore;
   const view = viewStore;
   const pages = $derived(document.current.pages);
-  const canModify = $derived(documentAllows('modify'));
+  const canAssemble = $derived(documentAllows('assemble'));
   const selectedPages = $derived(view.current.selectedPages);
   const currentPage = $derived(view.current.currentPage);
   let list: HTMLDivElement;
@@ -75,7 +75,7 @@
         data-command="pages-panel.insertHere"
         data-tip={t('addFiles.insertHere')}
         data-testid={`insert-gap-${at}`}
-        disabled={!canModify}
+        disabled={!canAssemble}
         onclick={() => insertAt(at)}
         class="insert"
       >
@@ -116,7 +116,7 @@
         }}
         ondragover={(event) => {
           const files = isFiles(event);
-          if (!files && !(canModify && event.dataTransfer!.types.includes(DRAG_MIME))) return;
+          if (!files && !(canAssemble && event.dataTransfer!.types.includes(DRAG_MIME))) return;
           event.preventDefault();
           event.dataTransfer!.dropEffect = files ? 'copy' : 'move';
           const rect = event.currentTarget.getBoundingClientRect();

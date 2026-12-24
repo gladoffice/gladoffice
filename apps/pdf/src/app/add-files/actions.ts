@@ -93,7 +93,7 @@ export const addFilesActions = {
     options: AddFilesOptions,
     position: InsertPosition,
   ): Promise<boolean> {
-    if (!documentAllows('modify')) {
+    if (!documentAllows('assemble')) {
       showToast(t('protect.alreadyEncrypted'), 'error');
       return false;
     }

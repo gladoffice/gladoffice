@@ -189,6 +189,22 @@ it("the menu bar's stylesheet goes into the document once, first, when a piece i
   expect(sheets[0]!.textContent).toContain('.gladoffice-menubar-button')
 })
 
+it("the family's buttons never fade in from the browser's own colours", () => {
+  render([{ id: 'edit', label: 'Edit', entries: () => [] }])
+  // an editor's blanket button rule, as SVG Vector's
+  const blanket = document.head.appendChild(document.createElement('style'))
+  blanket.textContent = '.editor button { transition: color 150ms }'
+  const editor = document.body.appendChild(document.createElement('div'))
+  editor.className = 'editor'
+  for (const name of ['menubar-button', 'tool-button', 'library-button']) {
+    const button = editor.appendChild(document.createElement('button'))
+    expect(getComputedStyle(button).transition).toBe('color 150ms')
+    button.className = `gladoffice-${name}`
+    expect(getComputedStyle(button).transition, name).toBe('none')
+  }
+  blanket.remove()
+})
+
 it('a submenu row opens its menu beside it on hover, click or the arrow key, and Escape closes only the submenu', async () => {
   const levels = vi.fn()
   const invert = vi.fn()

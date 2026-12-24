@@ -9,7 +9,7 @@ import pdfiumWasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
 import { imagesToPdf, jpegSize, type ImageInput } from './engine/convert/imagesToPdf';
 import { pictureToImage } from './engine/convert/pictures';
 import { configurePdfium, pdfiumSource } from './engine/pdfium/module';
-import { decodeImageForEmbed } from './engine/text/util/imagePicking';
+import { decodeToRgba } from './engine/text/util/imagePicking';
 import type * as api from './picture-pdf-api';
 
 type PicturePdfOptions = api.PicturePdfOptions;
@@ -26,13 +26,14 @@ function mimeFor(name: string): string {
 async function decodeImageInput(file: { name: string; bytes: Uint8Array }): Promise<ImageInput> {
   const size = jpegSize(file.bytes);
   const blob = new File([file.bytes as BlobPart], file.name, { type: mimeFor(file.name) });
-  const { decoded, jpegBytes } = await decodeImageForEmbed(blob);
+  const decoded = await decodeToRgba(blob);
   return {
     name: file.name,
     width: decoded.width,
     height: decoded.height,
     rgba: decoded.rgba,
-    jpeg: jpegBytes,
+    // imagesToPdf cuts its camera data and turns it on the page
+    jpeg: blob.type === 'image/jpeg' ? file.bytes : undefined,
     dpi: size?.dpi,
   };
 }

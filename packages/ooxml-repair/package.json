@@ -13,6 +13,7 @@
     "./hidden-data": "./src/hidden-data/index.ts",
     "./jpeg": "./src/hidden-data/jpeg.ts",
     "./webp": "./src/hidden-data/webp.ts",
+    "./picture": "./src/hidden-data/picture.ts",
     "./doc-info": "./src/doc-info.ts",
     "./doc-info-fields": "./src/doc-info-fields.ts",
     "./doc-info-write": "./src/doc-info-write.ts",
@@ -20,7 +21,8 @@
     "./doc-info-op": "./src/doc-info-op.ts",
     "./xml": "./src/xml.ts",
     "./formula-shift": "./src/formula-shift.ts",
-    "./opc": "./src/opc.ts"
+    "./opc": "./src/opc.ts",
+    "./old-content": "./src/old-content.ts"
   },
   "scripts": {
     "generate": "node tools/gen-order.mjs",
@@ -30,6 +32,7 @@
   },
   "dependencies": {
     "@gladoffice/gladformat": "*",
+    "@gladoffice/platform": "*",
     "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"
   },

@@ -619,10 +619,13 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   `apps/pdf/tests/app/add-files-build.test.ts`). As built, the package exports no
   `decode`, so the PDF editor imports `codec.ts` by its path; it moves to a public export
   once the image editor has one. Other pictures keep the browser's own path.
-- **JPEG orientation**: a JPEG keeps its bytes in the PDF, and PDF viewers ignore EXIF, so
+- **JPEG orientation**: a JPEG keeps its coded picture in the PDF, without its camera data
+  (office-hidden-data.md, Pictures in PDF, HTML and SVG exports), and PDF viewers ignore EXIF, so
   `imagesToPdf` reads the EXIF Orientation tag (IFD0, 0x0112, either byte order;
+  `jpegOrientation` in `@gladoffice/ooxml-repair/jpeg`; the turns are in
   `apps/pdf/src/engine/convert/orientation.ts`) and turns or mirrors the picture on its
-  page, which takes the picture's seen size (sides swapped for 5 to 8).
+  page, which takes the picture's seen size (sides swapped for 5 to 8). The SVG editor's PDF
+  turns it too; a turned JPEG put on an existing page is coded again upright.
 - **`.txt` → Open with Docs**: `.txt` joins the editor choices
   (`apps/web/src/file-kind.ts`, id `text`: Code & Text default, Docs second), since Docs
   already reads plain text (`apps/docs/src/web/text-format-adapter.ts`). Like HTML and
@@ -1812,7 +1815,7 @@ PDFium the CLI configures, and `@gladoffice/pdf/html-pdf`):
 within 22.1 MB`, `office-page.test.ts`).
 - pictures (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.psd`, `.tif`, `.tiff`, `.tga`, `.bmp`)
   → `pdf`: Images → PDF (`imagesToPdf`) with Batch convert's start values (one page the size
-  of the picture). A JPEG keeps its bytes (EXIF orientation applied), and only one PDFium
+  of the picture). A JPEG is not coded again (EXIF orientation applied), and only one PDFium
   does not embed goes in as pixels; the other pictures are read as `convert` reads them
   (formats/image-file.ts: WebP and BMP in a local browser). One picture makes one PDF;
   several make one PDF each (`--out <folder>`).

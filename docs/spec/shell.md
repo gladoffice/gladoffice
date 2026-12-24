@@ -2707,7 +2707,7 @@ timer` (`apps/web/tests/prefetch.test.ts`), `an opened editor
 fetches its likely parts once it has mounted`
     (`apps/web/tests/workspace-opening-progress.test.ts`), `records editor use when a tab
 is created, not when a session restores one` (`apps/web/tests/workspace-tabs.test.ts`),
-    (E2E, `e2e/web/prefetch.spec.ts`, Chromium) `a first visit idle 10 s on Home fetches
+    (E2E, `e2e/web/prefetch.spec.ts`; the third in Chromium only) `a first visit idle 10 s on Home fetches
 the Docs, PDF and artboard openings and not Sheets`, `Home with Save-Data fetches no
 editor code while idle`, `opening an editor during the idle preload gets its files
 first`, `the installed app on a metered connection prefetches the editor used before`,
@@ -3767,18 +3767,22 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   Notices raised together
   (the warnings of one import, the alerts of one form script) are one toast, one notice
   per line. A toast may carry one action button (the artboard's Undo): the toast then
-  takes the pointer, the button runs the action and closes the toast. A success toast
+  takes the pointer, the button runs the action and closes the toast. An Undo takes back only
+  the change its toast tells of: the toast goes as soon as anything else is changed or undone
+  (`stale`, `toastWithUndo`). A success toast
   shows for 2 s, an info or error one for 4 s, an error with Copy error details for 8 s
   and one with an action for 5 s; a caller may ask for longer (the artboard's missing
   pictures notice, 8 s; spelling's Undo, 10 s). Tests: `the first toast loads the host, which then shows it`, `an error toast is an alert and
 the others are a status`, `a toast shows in the top layer`, `a toast over a modal dialog sits
 inside it, so its button works, and outlives it`, `a toast waits while the keyboard focus is on
 it, then gives the focus back`, `a toast's action button runs
-its action and closes the toast`, `notices raised together are one toast, one per line`
+its action and closes the toast`, `a toast whose Undo would take back a later change goes at
+once, and its button does nothing`, `notices raised together are one toast, one per line`
   (`packages/ui/tests/toast-host.test.ts`); `PDF toasts go through the shared toast`
   (`apps/pdf/tests/app/shared-toast.test.ts`), `SVG toasts go through the shared toast`
   (`apps/svg/src/components/shared-toast.test.ts`), `artboard toasts go through the
-shared toast` (`packages/artboard/src/components/overlays.test.ts`).
+shared toast` (`packages/artboard/src/components/overlays.test.ts`), `a deletion's toast goes once
+Undo would take back something else` (`actions.test.ts`).
 - **Editor toasts wrap.** The shared toast wraps a long message onto more lines instead
   of cutting it off, and stays inside the window with 16 px to spare on each side (a
   390 px phone included). Test: `a long toast wraps and stays inside the window`
@@ -5554,8 +5558,12 @@ header row sets the opacity in one undo step`.
   chunk's CSS: the first family piece drawn in a document puts it in that document's head,
   once, before every other stylesheet (`menuBarStyles`, `packages/ui/src/menu-bar-styles.ts`),
   so the Office and Artboard editors, which load the File menu but draw none of these
-  pieces, load none of it. Acceptance: `the menu bar's stylesheet goes into the document
-once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
+  pieces, load none of it. WebKit applies such a stylesheet late (below), when the buttons
+  are already drawn, so the menu, toolbar and library buttons have no transition: with SVG
+  Vector's blanket 150 ms colour fade they faded in from the browser's own grey on open.
+  Their hover changes at once in every editor of the family. Acceptance: `the menu bar's
+stylesheet goes into the document once, first, when a piece is drawn`, `the family's
+buttons never fade in from the browser's own colours` (`packages/ui/tests/menu-bar.test.ts`).
 - Each editor keeps its kind colour (`--accent`, or `--tool-accent` where the editor uses
   `--accent` for something else); colours come only from the theme tokens, light and dark;
   the row mirrors in right-to-left languages.

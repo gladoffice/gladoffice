@@ -462,10 +462,9 @@ Add **new** `app/reverse-pages.test.ts` and `pdf-reverse-pages.spec.ts`:
 
 - `PDF Reverse reverses every page once while retaining bookmark and link targets`
 - `PDF Reverse undo restores the original order and flushed text edits`
-- `PDF Reverse preserves encryption or leaves the source untouched on an unsupported transform`
+- `PDF Reverse works in a protected PDF, whose password, bookmarks and links stay`
 
-Keep the inherited encrypted-reorder restriction explicit; do not use this
-feature to impose a new restriction on unrelated encrypted-document edits.
+The restriction on encrypted documents was lifted in the app on 2026-12-24 (pdf-page-tools.md).
 See the compatibility boundary below.
 
 ### P11 — scale all pages, owner G
