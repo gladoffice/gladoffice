@@ -1124,6 +1124,34 @@ describe('saving and the unsaved state', () => {
     handle.dispose()
   })
 
+  it('a slide show exported as PowerPoint is a presentation', async () => {
+    const type = (kind: string) =>
+      `application/vnd.openxmlformats-officedocument.presentationml.${kind}.main+xml`
+    const show = zipSync({
+      '[Content_Types].xml': strToU8(
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="${type('slideshow')}"/></Types>`,
+      ),
+      '_rels/.rels': strToU8(
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>',
+      ),
+      'ppt/presentation.xml': strToU8('<p:presentation/>'),
+    })
+    const ctx = context({
+      file: { id: 'd', name: 'Show.ppsx', bytes: show, mimeType: '', lastModified: 1 },
+      fromPptx: async () => ({
+        doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
+        report: { compat: [], items: [] },
+        loaded() {},
+        save: async () => ({ bytes: show, skipped: 0 }),
+      }),
+    })
+    const handle = await mountEditor(container(), ctx)
+    const types = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['[Content_Types].xml']!)
+    expect(types((await handle.exportAs!('pptx')).bytes)).toContain(type('presentation'))
+    expect(types((await handle.save()).bytes)).toContain(type('slideshow'))
+    handle.dispose()
+  })
+
   it('saving onto a PowerPoint file says how many objects it could not hold', async () => {
     const ctx = context({
       file: {

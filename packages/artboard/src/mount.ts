@@ -413,7 +413,10 @@ export async function mountEditor(
   const writePptx: EditorConfig['toPptx'] = source
     ? async (doc) => {
         const written = await source.save(doc)
-        return { ...written, bytes: await macroFree(written.bytes) }
+        // a slide show exports as a presentation (presentation.md, Save as type)
+        if (!macros && !/\.pps[xm]$/i.test(fileName ?? '')) return written
+        const { dropMacros } = await import('@gladoffice/ooxml-repair')
+        return { ...written, bytes: await dropMacros(written.bytes, { asDocument: true }) }
       }
     : context.toPptx
   // every PowerPoint write embeds the fonts and carries the Info (a write onto the opened

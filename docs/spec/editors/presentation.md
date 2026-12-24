@@ -467,8 +467,11 @@ converter`, `a .ppt edited and saved stays a .ppt and reopens with the edit`.
     unchanged package as `.pptx`. A `.pptm` also lists `.pptx`, written without the VBA
     project (`dropMacros`), with the macros notice when the deck holds macros; `.ppt` and
     `.odp` then add the macros caution, and Export › Project file (.glad) says the macros
-    are not saved ([conversions.md](../conversions.md), 11). Acceptance: `a PowerPoint tab and Save As keep the
-extension of its own file`, `a ppsx keeps its slideshow type when edited`,
+    are not saved ([conversions.md](../conversions.md), 11). Export › PowerPoint of a slide show
+    (`.ppsx`, `.ppsm`) is a presentation: its main part takes the presentation's content type.
+    Acceptance: `a PowerPoint tab and Save As keep the
+extension of its own file`, `a ppsx keeps its slideshow type when edited`, `a slide show exported
+as PowerPoint is a presentation`,
     `Save as type offers .ppt and .odp only when the converter can
 write them`, `saving as .ppt converts the deck and later saves keep .ppt`, `a .ppt
 saved as .pptx keeps saving .pptx`, `a deck saved as .ppt reopens as a .ppt that keeps saving
