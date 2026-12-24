@@ -5,9 +5,8 @@
  * the untouched clips and buffers, so an undo step holds the old track list, never a copy
  * of the samples; only an effect allocates, and only for its selection.
  */
-import { cut } from '@gladoffice/gladformat/metadata'
 import { OpError } from '@gladoffice/platform/op-catalog'
-import { LIMITS } from './project-fields'
+import { firstChars, LIMITS } from './project-fields'
 import { remap } from './resample'
 import type { ProjectMeta } from './project-meta'
 
@@ -268,7 +267,14 @@ export class AudioDoc {
 
   /** a track with its defaults; ids are unique within a document (t1, t2…), so a file reads the same each time */
   static newTrack(name: string, clips: readonly Clip[] = [], id = 't1'): Track {
-    return { id, name: cut(name, LIMITS.trackName), clips, volume: 1, mute: false, solo: false }
+    return {
+      id,
+      name: firstChars(name, LIMITS.trackName),
+      clips,
+      volume: 1,
+      mute: false,
+      solo: false,
+    }
   }
 
   get tracks(): readonly Track[] {
