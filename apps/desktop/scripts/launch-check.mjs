@@ -51,16 +51,19 @@ export function launchCheck(executable, { timeoutMs = 60_000, args = [] } = {}) 
   const hear = (chunk) => (said = (said + chunk).slice(-4000))
   child.stdout.on('data', hear)
   child.stderr.on('data', hear)
+  const killGroup = () => {
+    try {
+      process.kill(-child.pid, 'SIGKILL')
+    } catch {
+      // already gone, or never started
+    }
+  }
   return new Promise((resolve, reject) => {
     const finish = (error) => {
       clearInterval(poll)
       clearTimeout(limit)
-      child.removeAllListeners('exit')
-      try {
-        process.kill(-child.pid, 'SIGKILL')
-      } catch {
-        // already gone, or never started
-      }
+      child.removeAllListeners('close')
+      killGroup()
       child.stdout.destroy()
       child.stderr.destroy()
       rmSync(userData, { recursive: true, force: true })
@@ -70,7 +73,9 @@ export function launchCheck(executable, { timeoutMs = 60_000, args = [] } = {}) 
     const poll = setInterval(() => pageRan(userData) && finish(), 500)
     const limit = setTimeout(() => finish(`no page within ${timeoutMs} ms`), timeoutMs)
     child.on('error', (error) => finish(`the app did not start (${error.message})`))
-    child.on('exit', (code, signal) =>
+    // `exit` can come before the app's last words are read, `close` only once its children are gone too
+    child.on('exit', killGroup)
+    child.on('close', (code, signal) =>
       finish(`the app ended (${code ?? signal}) before its page ran`),
     )
   })
