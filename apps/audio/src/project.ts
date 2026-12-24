@@ -58,5 +58,13 @@ export async function projectMix(bytes: Uint8Array, signal?: AbortSignal) {
 }
 
 /** the project's ZIP bytes (Save, Save As, a recovery copy) */
-export const saveProject = (doc: AudioDoc, info: ProjectInfo): Promise<Uint8Array> =>
-  projectBytes(doc, info)
+export async function saveProject(
+  doc: AudioDoc,
+  info: ProjectInfo,
+  /** stops it: a recovery copy's */
+  signal?: AbortSignal,
+): Promise<Uint8Array> {
+  const { projectSteps } = await import('./encode/save')
+  const { render, pack } = projectSteps(signal)
+  return projectBytes(doc, info, render, pack)
+}
