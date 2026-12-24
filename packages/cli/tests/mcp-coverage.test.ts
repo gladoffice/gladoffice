@@ -2,7 +2,7 @@
 // MCP coverage (docs/spec/agent-editors.md, MCP coverage): every tool the server registers
 // is called through the server by some test, every op-batch tool refuses a bad op with its
 // index, reason and a hint without writing, and every render path writes the format it names.
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -69,6 +69,7 @@ const COVERED: Record<string, string> = {
   text_read: 'mcp-coverage.test.ts',
   text_apply: 'mcp-coverage.test.ts',
   text_diff: 'mcp-coverage.test.ts',
+  text_list: 'mcp-coverage.test.ts',
   music_read: 'mcp-workflows-music.test.ts',
   music_apply: 'mcp-workflows-music.test.ts',
   image_read: 'image.test.ts',
@@ -360,7 +361,7 @@ describe('tools first covered here', () => {
     expect(out.isError).toBe(true)
   }, 60_000)
 
-  it('text_read numbers the lines; text_apply edits them atomically; text_diff diffs', async () => {
+  it('text_read numbers the lines; text_apply edits them atomically; text_diff diffs; text_list lists', async () => {
     const file = join(dir, 'notes.txt')
     writeFileSync(file, 'alpha\r\nbeta\r\ngamma\r\n')
     const read = await ok('text_read', { file })
@@ -382,6 +383,11 @@ describe('tools first covered here', () => {
     const diff = await ok('text_diff', { file, from: older })
     expect(diff.detail).toMatchObject({ changed: true })
     expect(diff.detail.diff).toContain('-beta\n+BETA\n')
+    const project = join(dir, 'project')
+    mkdirSync(join(project, 'src'), { recursive: true })
+    writeFileSync(join(project, 'src', 'main.ts'), 'main')
+    const listed = await ok('text_list', { folder: project, path: 'src' })
+    expect(listed.detail).toMatchObject({ entries: [{ path: 'src/main.ts', kind: 'file' }] })
   })
 })
 

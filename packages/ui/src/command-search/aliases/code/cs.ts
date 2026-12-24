@@ -30,4 +30,6 @@ export default {
   'file.exportWord': 'dokument word, docx, převést do wordu',
   'file.exportEpub': 'elektronická kniha, e-kniha, ebook, převést do epub',
   'file.print': 'tisk, tiskárna, papír, tisk do pdf',
+  'toolbar.project':
+    'otevřít složku, strom souborů, průzkumník souborů, pracovní prostor, soubory projektu, postranní panel',
 }

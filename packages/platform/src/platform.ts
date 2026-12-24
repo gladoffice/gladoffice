@@ -39,6 +39,8 @@ import type {
  * (docs/spec/shell.md, Saving): no one reads and closes a save dialog in half a second.
  */
 const PICKER_FAILED_MS = 500
+/** Code & Text's project folder in the handles store; no file id has this form. */
+const PROJECT_FOLDER_KEY = 'code-project-folder'
 
 export interface PlatformOptions {
   storage?: PlatformStorage
@@ -805,6 +807,43 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
       canSaveFolders: () => !!pickers().showDirectoryPicker,
+      rememberProjectFolder: (handle) =>
+        visible('Open files', () =>
+          storage.write([
+            handle
+              ? {
+                  store: 'handles',
+                  key: PROJECT_FOLDER_KEY,
+                  value: { id: PROJECT_FOLDER_KEY, handle } satisfies StoredHandle,
+                }
+              : { store: 'handles', key: PROJECT_FOLDER_KEY, delete: true },
+          ]),
+        ),
+      recallProjectFolder: async () => {
+        let handle: StoredHandle['handle'] | undefined
+        try {
+          handle = (await storage.get<StoredHandle>('handles', PROJECT_FOLDER_KEY))?.handle
+        } catch {
+          // a desktop folder that is gone, or storage that cannot be read: nothing to reopen
+          return null
+        }
+        if (!isDirectoryHandle(handle)) return null
+        const state = await handle.queryPermission?.({ mode: 'readwrite' })
+        return { handle, granted: state === undefined || state === 'granted' }
+      },
+      pickProjectFolder: () =>
+        visible('Open files', async () => {
+          try {
+            const picked = await pickers().showDirectoryPicker!.call(pickers(), {
+              mode: 'readwrite',
+            })
+            await ensureWritable(picked)
+            return picked
+          } catch (error) {
+            if (isPlatformCancellation(error)) return null
+            throw error
+          }
+        }),
       openFolder: () =>
         visible('Open files', async () => {
           let picked: DirectoryHandleLike

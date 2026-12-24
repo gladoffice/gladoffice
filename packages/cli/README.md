@@ -181,6 +181,7 @@ gladoffice convert walk.svg --to svg [--svgo options.json]   # the same Optimize
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
 gladoffice text diff src/app.ts --from src/app.old.ts      # a unified diff from --from to the file
+gladoffice text list . [--path src]                         # a project folder as Code & Text lists it
 gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
 
 gladoffice inspect report.docx [--json]                     # hidden data by category: properties, comments, tracked changes, hidden sheets/slides/text, notes, picture metadata…
@@ -609,9 +610,9 @@ There is one tool per command verb, named `<command>_<verb>` (`docs_read`, `docs
 the deck tools and `live_status` / `live_connect`; each parameter comes from the command's
 own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
 name no op (`guide <domain>` lists them by group) and the model reads a group's fields
-with the `guide` tool before its first op, so the tool list stays small: 72 tools and about
-89 KB with every library, 66 tools and about 81 KB in the npm package, which carries no
-template, picture, music or SVG asset library (measured 2026-12-12; `tests/readme-mcp-size.test.ts`
+with the `guide` tool before its first op, so the tool list stays small: 73 tools and about
+90 KB with every library, 67 tools and about 82 KB in the npm package, which carries no
+template, picture, music or SVG asset library (measured 2026-12-24; `tests/readme-mcp-size.test.ts`
 fails when these numbers go stale). Without a
 library its tools (`design_templates`, `design_pictures`, `music_library_search`,
 `music_library_open`) are not listed and the server's instructions say so (without the

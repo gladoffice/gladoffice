@@ -217,3 +217,26 @@ describe('package folders in the platform', () => {
     expect(later.files.path?.(opened!.id)).toBe('/w/Report.gladdoc')
   })
 })
+
+describe('the project folder kept across visits', () => {
+  it('a project folder is remembered, recalled with its permission state, and forgotten', async () => {
+    const storage = new MemoryStorage()
+    const picked = fsaHandle('project')
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showDirectoryPicker: async () => picked }),
+    })
+    expect(await platform.files.recallProjectFolder?.()).toBeNull()
+    const handle = await platform.files.pickProjectFolder?.()
+    await platform.files.rememberProjectFolder?.(handle!)
+    const later = createPlatform({ storage })
+    expect(await later.files.recallProjectFolder?.()).toEqual({ handle: picked, granted: true })
+    const asking = Object.assign(fsaHandle('asking'), {
+      queryPermission: async () => 'prompt' as PermissionState,
+    })
+    await later.files.rememberProjectFolder?.(asking)
+    expect((await later.files.recallProjectFolder?.())?.granted).toBe(false)
+    await later.files.rememberProjectFolder?.(null)
+    expect(await later.files.recallProjectFolder?.()).toBeNull()
+  })
+})

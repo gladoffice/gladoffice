@@ -75,6 +75,7 @@ const DIRECT: string[] = [
   'toolbar.checkSpelling',
   'toolbar.find',
   'toolbar.preview',
+  'toolbar.project',
   'toolbar.syntax.batch',
   'toolbar.syntax.c',
   'toolbar.syntax.cpp',

@@ -50,6 +50,7 @@
 
 ### Added
 
+- `text list <folder> [--path <sub/folder>]` (MCP `text_list`): one level of a project folder as Code & Text's Project panel lists it, folders first, `.git` and `node_modules` hidden, at most 2,000 entries.
 - `convert` from a docx, pptx or .glad warns `fonts_replaced` with each family that is not hosted, not embedded in the file and has no metric-compatible face, and the face that stands in ("Foo Sans → a similar font").
 - The warning `open_in_office`: the written file has the lock file of Word, Excel, PowerPoint (`~$…`) or LibreOffice (`.~lock.…#`) beside it, so it is probably open there in its older version.
 - The new error code `stale` (exit 2): an edit is not written over a file that another program or command changed or deleted since this one read it, package folders included; it was overwritten without a word. The MCP server runs the edits of one file one after another, so parallel calls all succeed; one that waited behind an edit has the new warning `edited_meanwhile`, as its block, row or slide numbers may be from before it, and one the client cancelled while it waited writes nothing (docs/spec/agent-connector.md, A file changed since it was read).

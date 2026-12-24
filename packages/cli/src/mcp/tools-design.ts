@@ -238,4 +238,14 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     positionals: [{ key: 'file', description: 'path of the newer text file' }],
     options: [{ key: 'from', description: 'path of the older text file', required: true }],
   },
+  {
+    name: 'text_list',
+    command: 'text',
+    verb: 'list',
+    readOnly: true,
+    description:
+      'One level of a project folder, folders first; skips .git and node_modules. Edit files with text_apply.',
+    positionals: [{ key: 'folder', description: 'project folder' }],
+    options: [{ key: 'path', description: 'subfolder, a/b' }],
+  },
 ]

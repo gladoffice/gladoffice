@@ -634,9 +634,10 @@
         "mode": "value",
         "ops": "value",
         "out": "value",
+        "path": "value",
         "range": "value"
       },
-      "usage": "text read <file> [--range a-b] [--max-lines n] | text apply <file> --ops <file|-> [--dry-run] [--out <path>] [--force] | text diff <file> --from <older>"
+      "usage": "text read <file> [--range a-b] [--max-lines n] | text apply <file> --ops <file|-> [--dry-run] [--out <path>] [--force] | text diff <file> --from <older> | text list <folder> [--path <sub/folder>]"
     },
     "tts": {
       "options": {
@@ -35194,6 +35195,21 @@
         },
         "from": {
           "required": true,
+          "type": "string"
+        }
+      }
+    },
+    "text_list": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "params": {
+        "folder": {
+          "required": true,
+          "type": "string"
+        },
+        "path": {
           "type": "string"
         }
       }

@@ -28,4 +28,5 @@ export default {
   'file.exportWord': 'ייצוא ל־Word, המרה למסמך Word, docx',
   'file.exportEpub': 'ייצוא ספר אלקטרוני, ספר דיגיטלי, המרה ל־EPUB',
   'file.print': 'שליחה להדפסה, מדפסת, הדפסת מסמך',
+  'toolbar.project': 'פתיחת תיקייה, עץ קבצים, סייר קבצים, סביבת עבודה, קובצי פרויקט, סרגל צד',
 }

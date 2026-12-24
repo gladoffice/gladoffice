@@ -28,4 +28,5 @@ export default {
   'file.exportWord': '导出为Word，转成Word文档，docx',
   'file.exportEpub': '导出电子书，转成EPUB，电子书格式',
   'file.print': '送去打印，打印机，纸质输出',
+  'toolbar.project': '打开目录, 文件树, 资源管理器, 工作区, 项目文件, 侧边栏, 打开文件夹',
 }

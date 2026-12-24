@@ -28,4 +28,6 @@ export default {
   'file.exportWord': 'naar Word converteren, Word-document, docx',
   'file.exportEpub': 'elektronisch boek, e-boek, converteren naar EPUB',
   'file.print': 'afdrukken, printer, papieren afdruk',
+  'toolbar.project':
+    'map openen, bestandsstructuur, verkenner, werkruimte, projectbestanden, zijbalk',
 }

@@ -22,6 +22,7 @@ import {
 } from '@gladoffice/platform'
 import CodeEditor from './CodeEditor.svelte'
 import { createTextAgentSurface } from './agent/surface'
+import type { ProjectHost } from './project/agent'
 import { autoName } from './auto-name'
 import { previewKindFor } from './preview'
 import { codeSaveFormats, convertibleFormat } from './save-formats'
@@ -153,8 +154,14 @@ export async function mountEditor(
       : undefined) ??
     decodeTextAs(bytes, read.encoding).text
   let view: EditorView | undefined
+  let projectHost: ProjectHost | undefined
   const props = $state({
     printTarget: container,
+    platform: context.platform,
+    onProjectHost: (host: ProjectHost) => (projectHost = host),
+    // the shell asks before a close would lose them (editors/code-text.md, Project folder)
+    onProjectUnsaved: (count: number) =>
+      context.onBusy?.(count ? translate(props.strings, 'projectUnsavedFiles', { count }) : null),
     text,
     name,
     encoding: decoded.encoding,
@@ -330,6 +337,7 @@ export async function mountEditor(
         previewKindFor(name) === null
           ? undefined
           : container.querySelector<HTMLElement>('.code-preview iframe, .code-preview img'),
+      project: () => projectHost,
     })
   }
 

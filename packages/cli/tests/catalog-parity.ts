@@ -64,7 +64,9 @@ const IN_APP_ONLY = {
     // the app's Export dialog; the CLI converts and renders instead (docs/spec/video.md, 6)
     'export_video',
   ],
-  text: [] as string[],
+  // the open project's files; the CLI reads and edits any file with text_read and text_apply
+  // (docs/spec/editors/code-text.md, Project folder)
+  text: ['text_project_read', 'text_project_write'],
   music: [] as string[],
   // the render draws with the browser's WebGL; the command line renders nothing
   model3d: ['model3d_render'],
@@ -97,8 +99,8 @@ const MCP_NAME: Record<string, string> = {
   picture_search: 'design_pictures',
 }
 const mcpName = (inApp: string) => MCP_NAME[inApp] ?? inApp
-/** shared tools that read the catalogue, not a file */
-const NO_FILE = ['design_templates', 'style_prompt', 'model3d_library_search']
+/** shared tools that read the catalogue (or, text_list, a folder), not a file */
+const NO_FILE = ['design_templates', 'style_prompt', 'model3d_library_search', 'text_list']
 /**
  * same tool, own input: the in-app guide reads the open editor's topics, the MCP guide takes a
  * domain; the in-app picture_search ranks for a frame of the open document, the MCP

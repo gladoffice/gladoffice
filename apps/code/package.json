@@ -12,6 +12,7 @@
     "./save-formats": "./src/save-formats.ts",
     "./shortcut-list": "./src/shortcut-list.ts",
     "./agent/text-ops": "./src/agent/text-ops.ts",
+    "./project": "./src/project/project.ts",
     "./agent/text-diff": "./src/agent/text-diff.ts",
     "./agent/tools": "./src/agent/tools.ts",
     "./agent/render": "./src/agent/render.ts"

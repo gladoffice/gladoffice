@@ -3,33 +3,10 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { onMount, untrack } from 'svelte'
   import { Compartment, EditorState, Transaction } from '@codemirror/state'
-  import {
-    EditorView,
-    drawSelection,
-    highlightActiveLine,
-    highlightActiveLineGutter,
-    highlightSpecialChars,
-    keymap,
-    lineNumbers,
-  } from '@codemirror/view'
-  import {
-    defaultKeymap,
-    history,
-    historyKeymap,
-    indentWithTab,
-    redo,
-    redoDepth,
-    undo,
-    undoDepth,
-  } from '@codemirror/commands'
-  import {
-    highlightSelectionMatches,
-    openSearchPanel,
-    search,
-    searchKeymap,
-  } from '@codemirror/search'
-  import { bracketMatching, indentOnInput, syntaxHighlighting } from '@codemirror/language'
-  import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
+  import { EditorView } from '@codemirror/view'
+  import { redo, redoDepth, undo, undoDepth } from '@codemirror/commands'
+  import { openSearchPanel } from '@codemirror/search'
+  import { editorSetup } from './editor-setup'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
@@ -38,7 +15,13 @@
   import MenuBar, { type MenuBarMenu } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
-  import { TEXT_ENCODING_LABELS, TEXT_ENCODINGS, type TextEncodingName } from '@gladoffice/platform'
+  import {
+    TEXT_ENCODING_LABELS,
+    TEXT_ENCODINGS,
+    type Platform,
+    type TextEncodingName,
+  } from '@gladoffice/platform'
+  import type { ProjectHost } from './project/agent'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
   import { loadSyntax, syntaxFor, syntaxNames, type Syntax } from './languages'
   import type { Token } from 'marked'
@@ -58,13 +41,13 @@
     svgImageUrl,
     textPrintDocument,
   } from './preview'
-  import { codeHighlight, codeTheme } from './theme'
   import { endingOf, lineEndingExtension, withEnding, type LineEnding } from './line-endings'
   import { searchPhrases, translate, type CodeKey, type CodeStrings } from './strings'
   import type { Params } from '@gladoffice/i18n'
 
   let {
     printTarget,
+    platform,
     text,
     name,
     encoding,
@@ -89,8 +72,12 @@
     canCompareDisk = false,
     onCompareDisk,
     onCloseDiff,
+    onProjectHost,
+    onProjectUnsaved,
   }: {
     printTarget: HTMLElement
+    /** the project folder's picker and dialogs (docs/spec/editors/code-text.md, Project folder) */
+    platform?: Platform
     text: string
     name: string
     /** what the file was read as */
@@ -126,6 +113,10 @@
     canCompareDisk?: boolean
     onCompareDisk: () => Promise<void>
     onCloseDiff: () => void
+    /** the panel's folder for the assistant's project tools */
+    onProjectHost?: (host: ProjectHost) => void
+    /** project tabs with unsaved edits: closing the tab, window or app asks first */
+    onProjectUnsaved?: (count: number) => void
   } = $props()
 
   const t = (key: CodeKey, params?: Params) => translate(strings, key, params)
@@ -142,6 +133,9 @@
   let outlineOpen = $state<string | null>(null)
   let syntaxOpen = $state<string | null>(null)
   let showPreview = $state(untrack(() => previewKindFor(name)) !== null)
+  let showProject = $state(false)
+  // the panel's code loads on first use and then stays, with its tabs
+  let projectMounted = $state(false)
   // the text as the editor holds it: every break in the file's ending (an unedited file
   // still saves its own bytes). Typing updates it after a pause (readAfterPause).
   let current = $state(untrack(() => withEnding(initialText, endingOf(initialText))))
@@ -297,30 +291,7 @@
       state: EditorState.create({
         doc: current,
         extensions: [
-          lineNumbers(),
-          highlightActiveLineGutter(),
-          highlightSpecialChars(),
-          // the listed Select the next match, Select every match and Add a cursor keys
-          // (shortcut-rows.ts) make several selections
-          EditorState.allowMultipleSelections.of(true),
-          history(),
-          drawSelection(),
-          indentOnInput(),
-          bracketMatching(),
-          closeBrackets(),
-          highlightActiveLine(),
-          highlightSelectionMatches(),
-          search({ top: true }),
-          syntaxHighlighting(codeHighlight),
-          codeTheme,
-          keymap.of([
-            { key: 'Mod-p', preventDefault: true, run: () => (void print(), true) },
-            ...closeBracketsKeymap,
-            ...defaultKeymap,
-            ...searchKeymap,
-            ...historyKeymap,
-            indentWithTab,
-          ]),
+          ...editorSetup([{ key: 'Mod-p', preventDefault: true, run: () => (void print(), true) }]),
           separator.of(lineEndingExtension(untrack(() => lineEnding))),
           wrapping.of([]),
           language.of([]),
@@ -580,6 +551,24 @@
       </div>
     {/if}
     <div class="code-tools gladoffice-toolbar" role="group" aria-label={t('toolbar')}>
+      {#if platform}
+        <button
+          type="button"
+          class="gladoffice-tool-button"
+          aria-label={t('projectPanel')}
+          title={t('projectPanel')}
+          data-command="toolbar.project"
+          aria-pressed={showProject}
+          onclick={() => {
+            showProject = !showProject
+            projectMounted = true
+          }}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"
+            ><path d="M1.5 4.5v8h13v-7H7.5L6 4H1.5ZM4 8h8M4 10.5h5" /></svg
+          >
+        </button>
+      {/if}
       <button
         type="button"
         class="gladoffice-tool-button"
@@ -653,6 +642,14 @@
     {/await}
   {/if}
   <!-- hidden, not removed, while the diff shows: the editor keeps its state and history -->
+  <!-- kept mounted while hidden: its open tabs and unsaved edits stay -->
+  {#if platform && projectMounted}
+    {#await import('./project/ProjectPanel.svelte') then { default: ProjectPanel }}
+      <div class="code-project-host" hidden={!showProject}>
+        <ProjectPanel {platform} {strings} onHost={onProjectHost} onUnsaved={onProjectUnsaved} />
+      </div>
+    {/await}
+  {/if}
   <div
     class="code-body"
     class:split={previewKind && showPreview}

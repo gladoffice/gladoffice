@@ -694,6 +694,18 @@ export interface Platform {
      * closes; `not-a-package` for any other folder.
      */
     openFolder?(): Promise<OfficeFile[]>
+    /**
+     * Code & Text's project folder (docs/spec/editors/code-text.md, Project folder): a folder
+     * to read and write, through the File System Access picker or the desktop app's dialog;
+     * null when the dialog closes. Only where `canSaveFolders()` says a folder can be picked.
+     */
+    pickProjectFolder?(): Promise<DirectoryHandleLike | null>
+    /** The project folder kept for the next visit (a stored handle; the desktop app keeps
+     * its path), or null to forget it. */
+    rememberProjectFolder?(handle: DirectoryHandleLike | null): Promise<void>
+    /** The kept project folder; `granted` false while the browser must ask again, which
+     * needs the user's click. */
+    recallProjectFolder?(): Promise<{ handle: DirectoryHandleLike; granted: boolean } | null>
     save(file: OfficeFile, options?: SaveOptions): Promise<OfficeFile>
     /**
      * Write an export (a PNG, a zip…) where the user picks, or download it; never a recent

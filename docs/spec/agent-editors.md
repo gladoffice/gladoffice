@@ -945,6 +945,9 @@ say which lines changed, in the interface language`). Ops by line number are ref
 - `text_diff {}` returns the unified diff from the file as it is on disk now to the open
   text (the shared `textDiff`; editors/code-text.md, Compare), or says the file has none on
   disk. The MCP `text_diff {file, from}` diffs two files with the same function.
+- `text_list {path?}`, `text_project_read {path}` and `text_project_write {path, text}` work on
+  the folder open in the Project panel, never on the open file (editors/code-text.md, Project
+  folder). The MCP `text_list {folder, path?}` lists any folder the same way.
 - Run undo: CodeMirror joins history events only by time, so each `text_apply` is
   one isolated history event and a run is that run's events. "Undo run" undoes them
   with the editor's own undo while the document and history still end with them;
