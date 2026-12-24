@@ -279,8 +279,14 @@ whose contents are locked, and may move it`). `pdf_annotation_update` changes
   keeps its target (`renaming one bookmark leaves the others byte for byte`, `adding, deleting
 and indenting a bookmark leave the others byte for byte`, in
   `apps/pdf/tests/engine/navigation.test.ts`). A bookmark that opens another file has no page
-  here (`a bookmark to a page of another PDF is no page of this one`); one the panel moves still
-  opens it (`a bookmark that opens another file still does when it moves in the outline`). A level may go at most one
+  here (`a bookmark to a page of another PDF is no page of this one`); one that moves still
+  opens it, also from the assistant's list, which does not name the file (`a bookmark that opens another file still does when it moves in the outline`).
+  PDFium cannot move a bookmark, so one that moves is made anew and each full save gives it
+  every entry the old one had (`finishOutline`); it also counts every `/Count` again
+  (`a moved bookmark keeps its target, colour, style and open state, and the counts follow`).
+  In a protected PDF a target that holds a string (a named place, a web or file link) is PDFium's
+  rewrite of it (`bookmarks moved one after another, and in a protected PDF, keep their
+colour`). A signed PDF, saved as an incremental update, keeps page and position only. A level may go at most one
   deeper than the previous item, and links are limited to http, https and
   mailto (its check, `file-ops.ts`, is the command line's too). `pdf_links_list`
   (one-based pages), `pdf_attachments_list` and `pdf_security_read` give the items
