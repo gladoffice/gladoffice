@@ -1091,7 +1091,10 @@ a `V:<track id> name="<name>"` line per track and `K:` (our key as `D` or `Bm`).
   rests and tuplet groups (`(3` when n, m and the count are the standard's defaults,
   else `(n:m:r`) read back to the same events. Accidentals are written where the bar's
   state (key signature and earlier accidentals) differs, and where the tie rule would
-  otherwise carry another pitch.
+  otherwise carry another pitch. An accidental holds for its letter and octave to the end
+  of the bar in the whole `V:` voice, its overlays included, as import reads it; other
+  programs may end it at the `&`, so an overlay's first note on a letter and octave an
+  earlier one altered always gets its accidental, which is right either way.
 - Chord symbols go on the first track's note at their beat, or else on an overlay of
   spacers (`x`) that the importer does not keep as a voice. Navigation is written on
   the first track. Words are annotations `"^…"`; pizz./arco annotations; rehearsal
@@ -1132,6 +1135,7 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
 - `music ABC round-trips feature fixtures deep-equal`
 - `music ABC writes auto drum hits at their General MIDI keys so they read back as drums`
 - `music ABC spells black keys from the key signature: flats in flat keys`
+- `music ABC writes the accidental of a note another voice of the bar altered`
 - `music ABC exports the Canon and reads back every note`
 - `music ABC exports the starter and reads back every note`
 - `music ABC exports chord symbols between notes on spacers`

@@ -574,6 +574,37 @@ describe('music ABC export', () => {
     expect(text).toMatch(/F2 c2 \^A2 D2/)
     expect(pitches(track(importAbc(text).doc, 0))).toEqual([70, 65, 63, 60])
   })
+  it('music ABC writes the accidental of a note another voice of the bar altered', () => {
+    const doc = newScore('Voices')
+    doc.tracks = doc.tracks.filter((t) => t.id === 'melody')
+    const q = (pitch: number, voice?: 2 | 3): NoteEvent => ({
+      pitch,
+      dur: { base: 4 },
+      ...(voice ? { voice } : {}),
+    })
+    doc.sections[0]!.bars = [
+      {
+        // F sharp in the first voice, F natural in the second, F sharp again in the third,
+        // and an F an octave higher, which nothing altered
+        notes: {
+          melody: [
+            ...[q(66), q(66), q(67), q(67)],
+            ...[q(65, 2), q(65, 2), q(77, 2), q(60, 2)],
+            ...[q(66, 3), q(66, 3), q(66, 3), q(64, 3)],
+          ],
+        },
+      },
+      // the next bar starts from the key signature
+      { notes: { melody: [q(65), q(65), q(65), q(65)] } },
+    ]
+    const { text } = exportAbc(doc)
+    expect(text).toContain('^F2 F2 G2 G2 & =F2 F2 f2 C2 & ^F2 F2 F2 E2 | F2 F2 F2 F2 |]')
+    const back = importAbc(text).doc
+    expect([0, 1].map((bar) => pitches(track(back, bar)))).toEqual(
+      doc.sections[0]!.bars.map((bar) => pitches(bar.notes.melody!)),
+    )
+  })
+
   it('music ABC writes auto drum hits at their General MIDI keys so they read back as drums', () => {
     // the new score's band: kick, snare and hat auto tracks
     const doc = newScore()

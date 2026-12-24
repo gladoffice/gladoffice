@@ -339,10 +339,13 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
           const events = barEvents(doc, bar, track.id, entry.ticks)
           const voices = voicesIn(events)
           const layers: string[] = []
+          const acc = new Map<string, number>()
           for (const voice of voices) {
             const ve = voiceEvents(events, voice)
             const timed = timeVoice(ve)
-            const acc = new Map<string, number>()
+            // our reader carries an accidental on into the bar's next overlay, other programs
+            // may not: what an earlier voice altered is unknown, so its next note writes its own
+            for (const where of acc.keys()) acc.set(where, NaN)
             const tokens: string[] = []
             if (voice > 1 && ve.some((e) => e.lyric)) lost(track.name, 'lyrics of a second voice')
             // chord symbols at onsets of this voice, else on spacers (below)
@@ -527,7 +530,9 @@ function tiedSpelling(e: NoteEvent, info: KeyInfo, acc: Map<string, number>): Ma
         if (((natural % 12) + 12) % 12 !== [0, 2, 4, 5, 7, 9, 11][letter]) continue
         const octave = Math.floor(natural / 12) - 1
         const where = `${letter}:${octave}`
-        if ((acc.get(where) ?? signatureAlt(info, letter)) === alt) out.set(where, p)
+        const held = acc.get(where) ?? signatureAlt(info, letter)
+        // an unknown one may be this one: one accidental too many is right, one too few is not
+        if (held === alt || Number.isNaN(held)) out.set(where, p)
       }
   }
   return out
