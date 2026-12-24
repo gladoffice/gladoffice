@@ -346,8 +346,8 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
   refused (gladaudio.md, One save rule).
 - **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
   its tracks at the document's rate and channels.
-- **Recovery** copies of a project tab are projects. A sound file's tab writes its recovery
-  copies as WAV, whatever format the tab saves as (owner decision, 2026-12-17): the file's own
+- **Recovery** copies of a project tab are projects. A sound file's tab of one plain track writes
+  its recovery copies as WAV, whatever format the tab saves as (owner decision, 2026-12-17): the file's own
   depth (16-bit, 24-bit, or 32-bit float for a float WAV), named `<name>.wav`, with its labels
   as cue points. A WAV is quick and lossless: an MP3, FLAC or Opus encode of a long sound
   outlasted the shell's capture timeout, and a restore would lose a generation. A restored
@@ -356,7 +356,7 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
   never pile up. Acceptance (`apps/audio/tests/save-safety.test.ts`): `a recovery copy of an
 MP3 tab is a WAV of the sound, named .wav`, `a new recovery capture cancels the encode of the
 last one`.
-  **Proposed, waiting for approval:** a WAV holds only the mix, so a sound file's tab that is
+  **More than one plain track** (decision 2026-12-24): a WAV holds only the mix, so a sound file's tab that is
   more than one plain track (a second track; a mute, solo, volume, pan, ducking or colour; more
   than one clip, or a clip moved, faded or with its own volume) writes its copy as a project,
   `<name>.gladaudio`, marked `asNew` (shell.md, Restore): a restored WAV had one track, and was silent when
