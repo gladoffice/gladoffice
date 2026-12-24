@@ -192,7 +192,7 @@ export const en = {
   appOpenWorkbookFirst: 'Open a workbook first.',
   appOpenXlsxFirst: 'Open an XLSX file first.',
   appPivotCreated:
-    'PivotTable created at {cell} — written into the file on save; save to enable slicers, timelines, and refresh.',
+    'PivotTable created at {cell}. To edit or refresh it or to add slicers and timelines, save the workbook and open it again.',
   appPivotCreateFailed: 'Failed to create the PivotTable.',
   appPutCursorInPivot: 'Place the cursor inside the output of the PivotTable you want to edit.',
   appPivotNoCacheDef: 'This PivotTable has no cache definition and cannot be edited.',
