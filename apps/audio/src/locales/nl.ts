@@ -128,6 +128,8 @@ export default {
   mix: 'Mengverhouding',
   delay: 'Vertraging',
   decay: 'Uitsterving',
+  labelsGone:
+    '{count, plural, one {# label is} other {# labels zijn}} samen met het geluid verwijderd: {names}. Met Ongedaan maken krijg je ze terug.',
   tailNote:
     'Het effect stopt aan het einde van de selectie. Selecteer ook een stukje stilte na het geluid om de uitklank te horen.',
   highPass: 'Hoogdoorlaatfilter',
@@ -153,7 +155,7 @@ export default {
   labelsExported:
     '{count, plural, one {# gelabeld bereik geëxporteerd.} other {# gelabelde bereiken geëxporteerd.}}',
   labelsNotKept:
-    'Labels blijven alleen behouden in WAV-bestanden. Dit bestand is zonder labels opgeslagen.',
+    'De labels zoals ze nu zijn, staan niet in dit bestand. Sla het op als WAV, FLAC of .gladaudio-project om ze te behouden.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {# geluid uit het project wordt door geen enkele clip gebruikt. Bij de volgende keer opslaan wordt het weggelaten.} other {# geluiden uit het project worden door geen enkele clip gebruikt. Bij de volgende keer opslaan worden ze weggelaten.}}',
