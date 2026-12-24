@@ -522,6 +522,8 @@ export async function duplicateTab(tab: Tab): Promise<Tab | undefined> {
   copy.dirty = true
   // never saved: its first save asks where and, in another format, makes the file its own
   copy.seedFromFile()
+  // it lacks what the document lost as it opened, and may be saved over that file by hand
+  if (tab.asks?.saveAsFirst) copy.asks = { saveAsFirst: tab.asks.saveAsFirst }
   copy.fromFile = tab.fromFile
   copy.docKind = tab.docKind
   copy.openedAs = undefined
