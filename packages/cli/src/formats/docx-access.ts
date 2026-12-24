@@ -15,7 +15,7 @@ import type { AiCommentsAccess, AiHeaderFooterAccess } from '@gladoffice/docs-co
 import type { HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import type { AiHfState } from '@gladoffice/docs-core/ai/protocol'
 import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
-import { wordNow } from '@gladoffice/platform/wall-time'
+import { wordTimes } from '@gladoffice/platform/wall-time'
 import { pictureFit } from '@gladoffice/ooxml-repair'
 import { jpegOrientation, jpegUpright } from '@gladoffice/ooxml-repair/hidden-data'
 import { readImageSource } from './image-source'
@@ -41,7 +41,7 @@ export function commentsAccess(
         id,
         author: meta.author ?? CLI_COMMENT_AUTHOR,
         ...(meta.initials ? { initials: meta.initials } : {}),
-        date: wordNow(),
+        ...wordTimes(),
         text,
       })
       side.commentsDirty = true
@@ -62,7 +62,7 @@ export function commentsAccess(
       const id = doc.mods.comments.nextCommentId(side.comments)
       if (!doc.mods.comments.addReplyToCommentRange(doc.editor, parentId, id)) return false
       const author = reply.author ?? CLI_COMMENT_AUTHOR
-      side.comments.push({ id, author, date: wordNow(), text, parentId })
+      side.comments.push({ id, author, ...wordTimes(), text, parentId })
       side.commentsDirty = true
       return true
     },

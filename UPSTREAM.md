@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `6f20ab6380`    | 6431          |
-| docx-engine  | `6f20ab6380`    | 3068          |
+| docx-engine  | `6f20ab6380`    | 3074          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -336,6 +336,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/comments.test.ts`, `tests/svg-image.test.ts`). In its lines: a relationship id written `r:id`,
   a section without a page size, a header reference written as an element pair
   (`tests/watermark-spec.test.ts`, `tests/hf-reference-quote-forms.test.ts`).
+- `src/parse.ts`, `src/patch.ts`: one call each into `src/glad/comment-times.ts`, for the true time of
+  a comment; a new comment with one brings `commentsExtended.xml` too. Test: `tests/glad/comment-times.test.ts`.
 - `src/generate.ts`: calls into `src/glad/` for runs with markup around them, cells, kept rows, box
   content, a turned picture's room and paragraph settings from a clipboard
   (`tests/ppr-attribute-escaping.test.ts`, `tests/tracked-properties.test.ts`). In its lines: `w:jc` put
