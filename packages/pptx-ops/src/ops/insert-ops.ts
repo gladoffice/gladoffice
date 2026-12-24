@@ -12,12 +12,16 @@ import {
   addElement,
   addMedia,
   addModel3d,
+  addNarration,
   addPicture,
   addSmartArt,
   addTable,
+  clearNarration,
   MAX_INSERT_TABLE_DIM,
   pasteElements,
   replacePictureBytes,
+  setModel3dView,
+  setShowNarration,
   type NewChartKind,
   type NewChartOptions,
   type NewElementOptions,
@@ -72,11 +76,32 @@ function fillExtFromDataUrl(op: Op, field = 'bytes'): void {
   }
 }
 
+/** New content has no source formatting to inherit: map public spacing
+ * names directly, preserving explicit zero and the supplied run properties. */
+function newParagraphs(paragraphs: Paragraph[]): Paragraph[] {
+  return paragraphs.map((paragraph) => {
+    const { lineSpacingPct, spaceBeforePt, spaceAfterPt, ...model } = paragraph as Paragraph & {
+      lineSpacingPct?: number
+      spaceBeforePt?: number
+      spaceAfterPt?: number
+    }
+    return {
+      ...model,
+      runs: model.runs.map((run) => ({ ...run })),
+      ...(lineSpacingPct != null ? { lineHeight: lineSpacingPct } : {}),
+      ...(spaceBeforePt != null ? { spaceBefore: spaceBeforePt } : {}),
+      ...(spaceAfterPt != null ? { spaceAfter: spaceAfterPt } : {}),
+    }
+  })
+}
+
 // ── addElement (textbox / preset shape / line) ──────────────────────────
 register({
   name: 'addElement',
   validate(op, ctx) {
-    resolveSlide(ctx, op)
+    // allowPart: the master edit view inserts text boxes and shapes onto
+    // master/layout parts through the same op (their spTree is slide-shaped)
+    resolveSlide(ctx, op, { allowPart: true })
     reqRect(op)
     if (typeof op.kind !== 'string' || !op.kind) {
       throw new GuidedError('op "addElement" needs "kind": "textbox" or a preset geometry name.')
@@ -100,12 +125,12 @@ register({
     }
   },
   apply(op, ctx): OpRecord {
-    const { slide } = resolveSlide(ctx, op)
+    const { slide } = resolveSlide(ctx, op, { allowPart: true })
     const el = addElement(slide, {
       kind: String(op.kind),
       offset: reqRect(op),
       ...(Array.isArray(op.paragraphs) && op.paragraphs.length
-        ? { paragraphs: op.paragraphs as Paragraph[] }
+        ? { paragraphs: newParagraphs(op.paragraphs as Paragraph[]) }
         : {}),
       ...(typeof op.fill === 'string' ? { fillColor: op.fill } : {}),
       ...(op.stroke ? { stroke: op.stroke as NewElementOptions['stroke'] } : {}),
@@ -335,6 +360,40 @@ register({
   },
 })
 
+// ── addNarration / clearNarration (Slide Show > Record) ─────────────────
+register({
+  name: 'addNarration',
+  validate(op, ctx) {
+    resolveSlide(ctx, op)
+    reqBytes(op)
+    if (typeof op.ext !== 'string' || !op.ext)
+      throw new GuidedError('op "addNarration" needs "ext".')
+    requireFinite(op.durationMs, 'addNarration', 'durationMs')
+  },
+  apply(op, ctx): OpRecord {
+    const { index } = resolveSlide(ctx, op)
+    const added = addNarration(ctx.opened, index, {
+      bytes: reqBytes(op),
+      ext: String(op.ext),
+      durationMs: Number(op.durationMs),
+    })
+    if (!added) throw new GuidedError('op "addNarration": the narration could not be embedded.')
+    setShowNarration(ctx.opened)
+    return { op, created: [added.elementId] }
+  },
+})
+
+register({
+  name: 'clearNarration',
+  validate(op, ctx) {
+    resolveSlide(ctx, op)
+  },
+  apply(op, ctx): OpRecord {
+    clearNarration(ctx.opened, resolveSlide(ctx, op).index)
+    return { op }
+  },
+})
+
 register({
   name: 'addModel3d',
   validate(op, ctx) {
@@ -357,6 +416,34 @@ register({
   },
 })
 
+register({
+  name: 'setModel3dView',
+  validate(op, ctx) {
+    const { el } = resolveElement(ctx, op)
+    if (el.type !== 'picture' || !el.model3d) {
+      throw new GuidedError(`op "setModel3dView": element "${el.id}" is not a 3D model.`)
+    }
+    for (const axis of ['ax', 'ay', 'az']) requireFinite(op[axis], 'setModel3dView', axis)
+    if (op.poster !== undefined) {
+      reqBytes(op, 'poster')
+      if (typeof op.posterExt !== 'string' || !op.posterExt) {
+        throw new GuidedError('op "setModel3dView" needs "posterExt" with "poster".')
+      }
+    }
+  },
+  apply(op, ctx): OpRecord {
+    const { slide, el } = resolveElement(ctx, op)
+    const ok = setModel3dView(ctx.opened, slide, el.id, {
+      rot: { ax: Number(op.ax), ay: Number(op.ay), az: Number(op.az) },
+      ...(op.poster !== undefined
+        ? { poster: { bytes: reqBytes(op, 'poster'), ext: String(op.posterExt) } }
+        : {}),
+    })
+    if (!ok) throw new GuidedError(`op "setModel3dView": element "${el.id}" could not be turned.`)
+    return { op }
+  },
+})
+
 // ── pasteElements (paste / duplicate-in-place share the same core) ──────
 register({
   name: 'pasteElements',
@@ -365,8 +452,15 @@ register({
     if (!Array.isArray(op.items) || op.items.length === 0) {
       throw new GuidedError('op "pasteElements" needs "items": copied element data.')
     }
-    if (typeof op.dx !== 'number' || typeof op.dy !== 'number') {
-      throw new GuidedError('op "pasteElements" needs "dx"/"dy" (EMU offsets).')
+    // dx/dy are added to the pasted a:off attributes verbatim (no clamp in the
+    // engine) — NaN/Infinity would serialize as x="NaN"/x="Infinity"
+    if (
+      typeof op.dx !== 'number' ||
+      typeof op.dy !== 'number' ||
+      !Number.isFinite(op.dx) ||
+      !Number.isFinite(op.dy)
+    ) {
+      throw new GuidedError('op "pasteElements" needs "dx"/"dy": finite EMU offsets.')
     }
   },
   apply(op, ctx): OpRecord {
