@@ -576,7 +576,9 @@ exports as an HTML page`.
   `navigator.clipboard.read` (else `readText`); without permission it says to press
   Ctrl/⌘+V, whose paste event needs none. A grid smaller than two by two, or a clipboard
   with no table, leaves the data as it is and says "No table on the clipboard"; a single
-  value pasted into a field stays in that field.
+  value pasted into a field stays in that field. Numbers, typed ones too, are read as the
+  Region writes them (shell.md, Numbers in chart tables), a scatter chart's x values among
+  them; cells with a text that is no number are left empty and counted in a message.
 
 As built (2026-11-12):
 
@@ -613,6 +615,7 @@ Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
 - `an HTML table and TSV text paste as a table element`
 - `text pasted inside a text box stays text`
 - `Paste data fills the chart grid from TSV and from an HTML table`
+- `Paste data reads the numbers as the Region writes them`
 
 E2E (`e2e/web/slides-conversions.spec.ts`, as built: `slides-convert.spec.ts` already holds
 the office converter's Slides tests): `a deck exports handouts as a Word file`, `a deck

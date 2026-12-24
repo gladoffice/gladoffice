@@ -61,6 +61,33 @@ test('Docs Insert saves Drop Cap symbols bookmarks references and equations', as
   expect(xml).toMatch(/REF\s+InsertAnchor/)
   expect(xml).toContain('<m:oMath')
 })
+test('Docs chart values are typed as the Region writes them, in the dialog and on the page', async ({
+  page,
+}, info) => {
+  await page.addInitScript(() => localStorage.setItem('gladoffice.ui.region', 'DE'))
+  const { frame, content, button } = await openInsert(page)
+  await button('Chart').click()
+  const dialog = frame.getByRole('dialog', { name: 'Insert Chart', exact: true })
+  const first = dialog.getByRole('textbox', { name: 'Series 1: Category 1', exact: true })
+  await first.fill('1.5')
+  await dialog.getByRole('button', { name: 'Insert', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toContainText('1')
+  await first.fill('1.234,5')
+  await dialog.getByRole('button', { name: 'Insert', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+
+  await content.locator('.doc-chart-canvas').click()
+  const value = content.locator('.doc-chart-val').first()
+  await expect(value).toHaveText('1234,5')
+  await value.dblclick()
+  await expect(value).toHaveAttribute('contenteditable', 'true')
+  await value.fill('2,5')
+  await content.getByText('Insert target paragraph').click()
+  const saved = await saveDownload(page, info, 'chart-values.docx')
+  const zip = unzipSync(saved.bytes)
+  const chart = Object.keys(zip).find((name) => /^word\/charts\/chart\d+\.xml$/.test(name))!
+  expect(strFromU8(zip[chart]!)).toContain('<c:v>2.5</c:v>')
+})
 test('Docs Insert removes page numbers without removing header and footer text', async ({
   page,
 }, info) => {

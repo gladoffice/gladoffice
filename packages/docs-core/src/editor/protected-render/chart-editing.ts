@@ -27,10 +27,29 @@ export function wireChartEditing(
   const targets = Array.from(dom.querySelectorAll<HTMLElement>('.doc-chart-cell, .doc-chart-title'))
   if (targets.length === 0) return null
 
-  const setEditable = (editable: boolean) => {
-    for (const target of targets)
-      target.setAttribute('contenteditable', editable ? 'true' : 'false')
+  const valueCells = targets.filter((target) => target.matches('.doc-chart-val'))
+  // the reader stays out of Docs' first open: a chart's values are edited once it is there
+  let numbers: typeof import('@gladoffice/platform/typed-number') | undefined
+  /** the values as the Region writes them, in place of a typed text that is no number too */
+  const showValues = () => {
+    const model = getNode().attrs.chartDisplay as ChartDisplay | null
+    for (const cell of valueCells) {
+      const value = model?.series[Number(cell.dataset.ser)]?.values[Number(cell.dataset.val)]
+      if (numbers && value != null) cell.textContent = numbers.typedNumberText(value)
+    }
   }
+  const setEditable = (editable: boolean) => {
+    for (const target of targets) {
+      const ready = numbers || !valueCells.includes(target)
+      target.setAttribute('contenteditable', editable && ready ? 'true' : 'false')
+    }
+    if (!editable) showValues()
+  }
+  if (valueCells.length)
+    void import('@gladoffice/platform/typed-number').then((loaded) => {
+      numbers = loaded
+      showValues()
+    })
   const commit = () => {
     const current = getNode()
     const model = current.attrs.chartDisplay as ChartDisplay | null
@@ -52,14 +71,13 @@ export function wireChartEditing(
       const s = parseInt(name.dataset.ser ?? '', 10)
       if (next.series[s]) next.series[s].name = protectedText(name).trim()
     }
-    for (const cell of Array.from(dom.querySelectorAll<HTMLElement>('.doc-chart-val'))) {
+    for (const cell of valueCells) {
       const s = parseInt(cell.dataset.ser ?? '', 10)
       const c = parseInt(cell.dataset.val ?? '', 10)
       const ser = next.series[s]
       if (!ser || c < 0 || c >= ser.values.length) continue
-      const parsed = Number(protectedText(cell).trim().replace(/,/g, ''))
       // unparseable input keeps the original number instead of corrupting the cache
-      if (Number.isFinite(parsed)) ser.values[c] = parsed
+      ser.values[c] = numbers?.readTypedNumber(protectedText(cell)) ?? ser.values[c]!
     }
     if (JSON.stringify(next) === JSON.stringify(model)) return
     const pos = getPos()

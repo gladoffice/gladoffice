@@ -10,6 +10,7 @@ import {
   PAPER_SIZES,
   regionCodes,
 } from '../src/region-settings'
+import { readTypedNumber, typedNumberText } from '../src/typed-number'
 import { cutText } from '../src/cut-text'
 
 let stored: Map<string, string>
@@ -27,6 +28,26 @@ beforeEach(() => {
   })
 })
 afterEach(() => vi.unstubAllGlobals())
+
+it('a typed or pasted number is read as the Region writes it, or not at all', () => {
+  browser(['en-US'])
+  const read = (texts: string[]) => texts.map(readTypedNumber)
+  expect(read(['12,500', '1,234,567', '980', '$ 5', '€ 5', '12%', '(5)', '−5', '007'])).toEqual([
+    12500, 1234567, 980, 5, 5, 0.12, -5, -5, 7,
+  ])
+  // the Arabic marks mean what they are, whatever the Region writes
+  expect(read(['١٬٢٣٤٫٥', '۱۲', '１２．５', ' 1.5 '])).toEqual([1234.5, 12, 12.5, 1.5])
+  expect(read(['1,5', '1.234,50', '2.5.', 'x', '', '1/2'])).toEqual(Array(6).fill(null))
+
+  stored.set(REGION_KEY, 'DE')
+  expect(read(['1.234,50', '2,5', '1234,56', '1.234', '١٬٢٣٤٫٥'])).toEqual([
+    1234.5, 2.5, 1234.56, 1234, 1234.5,
+  ])
+  expect(read(['1.5', '12,500.5'])).toEqual([null, null])
+  for (const value of [1.234, -0.5, 1e21, 1.5e-7, 0])
+    expect(readTypedNumber(typedNumberText(value)), String(value)).toBe(value)
+  expect(typedNumberText(1.234)).toBe('1,234')
+})
 
 it('a cut text never ends in half an emoji', () => {
   expect([cutText('ab🙂', 3), cutText('ab🙂', 4), cutText('ab🙂c', 4)]).toEqual([

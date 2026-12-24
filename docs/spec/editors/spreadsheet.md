@@ -671,8 +671,9 @@ last column (XFD) are LET names, not a column range`.
     taken into account).
 
   **Typed values and CSV files (phase 3).** One strict reader,
-  `@gladoffice/sheets-core/region-input` (`regionValue`), reads a whole text as the region
-  writes it, or not at all:
+  `@gladoffice/sheets-core/region-input` (`regionValue`; its numbers and money are
+  `@gladoffice/platform/region-number`, which the chart tables share), reads a whole text as
+  the region writes it, or not at all:
   - a number: `-`, digits with the region's group separator only between groups of three
     (`1.234,5`, never `192.168.1.1` or `1.5` in Germany), the region's decimal separator, an
     exponent; where the region writes them (India, Bangladesh, Nepal), a typed one may have groups

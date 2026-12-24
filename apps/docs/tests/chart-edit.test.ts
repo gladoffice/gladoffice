@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { buildChartDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { REGION_KEY } from '@gladoffice/platform/region'
 
 async function chartEditor() {
   const source = await buildChartDocx()
@@ -15,6 +16,9 @@ async function chartEditor() {
     extensions: editorExtensions,
     content: blocksToPmDoc(parsed.blocks) as never,
   })
+  // the values are edited once their reader is there
+  await import('@gladoffice/platform/typed-number')
+  await new Promise((resolve) => setTimeout(resolve))
   return { source, parsed, editor }
 }
 
@@ -85,15 +89,35 @@ describe('embedded chart editing', () => {
     editor.destroy()
   })
 
+  it('values are shown and read as the Region writes them', async () => {
+    localStorage.setItem(REGION_KEY, 'DE')
+    try {
+      const { parsed, editor } = await chartEditor()
+      const values = [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-chart-val')]
+      expect(values.map((cell) => cell.textContent)).toContain('88,5')
+      values[0]!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, button: 0 }))
+      values[0]!.textContent = '1.234,5'
+      document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
+      const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+      expect(plan.chartPatches[0]!.patch.series![0]!.values).toEqual([1234.5, null, null])
+      editor.destroy()
+    } finally {
+      localStorage.removeItem(REGION_KEY)
+    }
+  })
+
   it('unparseable numbers keep the original cached value', async () => {
     const { parsed, editor } = await chartEditor()
     const chart = editor.view.dom.querySelector('.doc-protected-chart') as HTMLElement
     const firstValue = chart.querySelector('.doc-chart-val') as HTMLElement
     firstValue.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, button: 0 }))
+    const shown = firstValue.textContent
     firstValue.textContent = 'abc'
     document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
     expect(plan.chartPatches).toHaveLength(0)
+    // the page shows what the file holds
+    expect(firstValue.textContent).toBe(shown)
     editor.destroy()
   })
 })

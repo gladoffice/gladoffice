@@ -1234,6 +1234,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/agent-core": "*",
+        "@gladoffice/i18n": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
