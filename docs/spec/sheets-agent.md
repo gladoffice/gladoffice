@@ -85,7 +85,8 @@ formula keeps the grid's last result").
   fully loaded and streaming (lazy) workbooks alike.
 - Stop is checked between operations of a plan; operations already applied stay.
 - What the person does while a plan waits (rows that stream in, results, Goal Seek's
-  recalculations) stops it there. Univer merges it into the open batch's undo item, so nothing is
+  recalculations) stops it there, also a change without an undo step (a header, a page setup).
+  Univer merges it into the open batch's undo item, so nothing is
   rolled back and the item is not the run's: the tool says which part landed, and Undo run leaves
   the item alone ([agent-rpc.md](agent-rpc.md), Places).
 - A plan that fails part-way (an operation the grid refuses after others landed) is

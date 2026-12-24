@@ -34,7 +34,6 @@ export function ribbonOpsFixture(
   full = true,
   configure?: (univer: Univer) => void,
   extra: Partial<SheetsAgentOptions> = {},
-  setPendingEdits: (count: number) => void = () => {},
 ) {
   // the facade's events need the render engine, as in the App
   const f = workbookFixture(
@@ -48,8 +47,8 @@ export function ribbonOpsFixture(
     undefined,
     extra,
     'ribbon-ops',
-    setPendingEdits,
   )
+  const { setPendingEdits } = f
   // the App's own listeners below record everything
   f.standInJournal.dispose()
   const messages: string[] = []

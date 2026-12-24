@@ -173,8 +173,15 @@ async function applyChangePlanNow(
   if (stale) return stale
   const undoBatch = beginUndoBatch(runtime)
   let anyApplied = false
-  /** the history as the batch's own last write left it: another one, after a wait, is the person's */
-  const history = () => [aiBulkUndoGate.pushed, topUndoElement(runtime)]
+  /**
+   * The workbook as the batch's own last write left it: another one, after a wait, is the
+   * person's. The count tells what is no undo step (a header, a page setup).
+   */
+  const history = () => [
+    aiBulkUndoGate.pushed,
+    topUndoElement(runtime),
+    options.agentGuard?.count(),
+  ]
   let own = history()
   let edited = false
   try {
@@ -232,8 +239,9 @@ async function applyChangePlanNow(
     for (const op of plannedOps) {
       run.assertCurrent()
       await executeOp(op, run)
+      if (state.editJournal.said.length) setPendingEdits(journalSize(state.editJournal))
+      own = history()
     }
-    setPendingEdits(journalSize(state.editJournal))
     // Streaming mode: formulas in this batch may reference file cells the
     // engine does not hold — load & pin them first so the formulas compute
     // correctly and survive eviction (propose checked the session budget).
@@ -325,7 +333,7 @@ async function applyChangePlanNow(
       try {
         runtime.univer.__getInjector().get(IUniverInstanceService).focusUnit(workbook.getId())
         await runtime.univerAPI.undo()
-        setPendingEdits(journalSize(state.editJournal))
+        if (state.editJournal.said.length) setPendingEdits(journalSize(state.editJournal))
         if (!undoBatch.step()) return { ok: false, reason }
       } catch {
         // fall through: report the partial apply

@@ -2,6 +2,7 @@
 // A block of cells moved on its sheet: its links and the chart ranges inside it follow on
 // the screen, and the move is one operation of the save, which does the same in the file
 // (docs/spec/editors/spreadsheet.md, Moved blocks).
+import { sayStructure } from './journal-places'
 import {
   moveArea,
   moveReferences,
@@ -67,6 +68,7 @@ export function recordRangeMove(
   else ops.push(move)
   if (ops.length > 0) structuralOps.set(sheetId, ops)
   else structuralOps.delete(sheetId)
+  sayStructure(state.editJournal, sheetId, move)
 
   const refs = new Set<string>()
   editChartRefs(state, (ref, key) => {

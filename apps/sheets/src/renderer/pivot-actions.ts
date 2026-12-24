@@ -5,6 +5,7 @@
  * Extracted from App.tsx; the App component passes a PivotActionContext built
  * fresh per call so refs and state never go stale.
  */
+import { say } from './journal-places'
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   applyPivotSlicer,
@@ -184,6 +185,7 @@ function withPivotRefreshUndo<T>(ctx: PivotActionContext, refresh: () => T): T {
   })
   const restore = (to: ReturnType<typeof snapshot>) => () => {
     const journal = state.editJournal
+    say(journal, null, 'pivot tables')
     journal.pivotCacheRefresh.clear()
     for (const path of to.cacheRefresh) journal.pivotCacheRefresh.add(path)
     journal.pivotRefreshUpdates.clear()

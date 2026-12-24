@@ -221,8 +221,8 @@ export interface DesktopApi {
   exportHtml(request: WorkbookExportCsvRequest): Promise<WorkbookExportCsvResult>
   closeWorkbook(sessionId: string): Promise<void>
   openExternal(url: string): Promise<void>
-  /// Mirrors the pending-edit badge to the main process for the close guard.
-  notifyPendingEdits(count: number): void
+  /// A change to save, by its place for the AI (null: it has no name); `zoomed`: nobody's edit.
+  notifyPendingEdits(place: string | null, zoomed?: boolean): void
   /// The shell asks for the workbook's bytes (a save, or with `background` its
   /// recovery copy); reply via reportCloseSaveResult.
   onCloseSaveRequest(callback: (request?: { background?: boolean }) => void): () => void

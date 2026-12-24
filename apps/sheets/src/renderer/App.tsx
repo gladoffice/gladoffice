@@ -97,6 +97,7 @@ import { registerSheetsAgent } from './app/agent-binding'
 import { ribbonDispatch, type RibbonDispatchDeps } from './app/ribbon-dispatch'
 import { inspectWorkbook, type InspectWorkbookDeps } from './app/inspect-workbook'
 import { listenSaveComplete, listenSaving, pendingEditsReporter } from './app/save-status'
+import { placesSaid } from './journal-places'
 import { lazyOnUse } from './lazy-on-use'
 
 // The selection Ask loads on first use (editors.md, Sheets chrome, First open); the
@@ -168,7 +169,18 @@ export function App({
   /// marks them, a clean save clears them. A new workbook offers its first save.
   const [needsSave, setNeedsSave] = useState(false)
   const [setPendingEdits] = useState(() =>
-    pendingEditsReporter({ setNeedsSave, setCount: setPendingEditsState }),
+    pendingEditsReporter({
+      setNeedsSave,
+      setCount: setPendingEditsState,
+      said: () =>
+        placesSaid(lazyWorkbookRef.current?.editJournal, (sheetId) =>
+          univerRef.current?.univerAPI
+            .getActiveWorkbook()
+            ?.getSheetBySheetId(sheetId)
+            ?.getSheetName(),
+        ),
+      tell: (place, zoomed) => window.desktopApi?.notifyPendingEdits?.(place, zoomed),
+    }),
   )
   useEffect(() => listenSaveComplete({ setNeedsSave, setMessage }), [])
   useEffect(() => listenSaving({ setMessage }), [])

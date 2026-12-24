@@ -650,7 +650,7 @@ export function handleOutline(
   const result = applyOutline(runtime, state, worksheet, { start, end }, action, axis, () => {
     if (ctx.lazyWorkbookRef.current === state) ctx.setPendingEdits(journalSize(state.editJournal))
   })
-  ctx.setPendingEdits(journalSize(state.editJournal))
+  if (result.changed) ctx.setPendingEdits(journalSize(state.editJournal))
   ctx.setMessage(t(result.message))
 }
 

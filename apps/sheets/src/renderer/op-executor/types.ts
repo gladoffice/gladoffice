@@ -65,8 +65,15 @@ export interface OpRun {
 }
 
 export interface ApplyPlanOptions {
-  /** Shared agent only: `assertCurrent` throws to stop the plan, `landed` takes its undo step. */
-  agentGuard?: { assertCurrent(): void; landed(step: IUndoRedoItem | null): void }
+  /**
+   * Shared agent only: `assertCurrent` throws to stop the plan, `count` is the workbook's changes
+   * so far, `landed` takes the plan's undo step.
+   */
+  agentGuard?: {
+    assertCurrent(): void
+    count(): number
+    landed(step: IUndoRedoItem | null): void
+  }
 
   /** Runs after the async prechecks and right before the first mutation; a
    * non-null outcome aborts with that outcome untouched. */

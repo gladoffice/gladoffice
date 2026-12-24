@@ -35,6 +35,9 @@ import {
   type UniverRuntime,
 } from '../src/renderer/univer-state'
 import { ensureLazyRangeLoaded } from '../src/renderer/univer-sync'
+import { pendingEditsReporter } from '../src/renderer/app/save-status'
+import { placesSaid } from '../src/renderer/journal-places'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { installCellWriteRule } from '../src/renderer/cell-write-rule'
 import type { OpExecutorContext } from '../src/renderer/op-executor'
 import type { AgentContext, Reply } from '@gladoffice/platform'
@@ -52,7 +55,6 @@ export function workbookFixture(
   extra: Partial<SheetsAgentOptions> = {},
   /** the unit id; the App's journal listener only records `file-<sha256>` units */
   sha256?: string,
-  setPendingEdits: (count: number) => void = () => {},
 ) {
   const unitId = sha256 ? `file-${sha256}` : 'wb'
   // As in the App: grid writes of lazy loads never enter the undo history.
@@ -176,6 +178,18 @@ export function workbookFixture(
     lazyWorkbookRef: { current: state as LazyWorkbookState | null },
     adapterRef: { current: new InMemoryWorkbookAdapter({ revision: 0, sheets: [] }) },
   }
+  let rev = 0
+  const edits = documentEdits({ onEdit: (next) => (rev = next), onDirty() {} })
+  // the App's own report of a change, to the shell and the AI
+  const setPendingEdits = pendingEditsReporter({
+    setNeedsSave() {},
+    setCount() {},
+    said: () =>
+      placesSaid(refs.lazyWorkbookRef.current?.editJournal, (id) =>
+        workbook.getSheetBySheetId(id)?.getSheetName(),
+      ),
+    tell: (place, zoomed) => (zoomed ? edits.nobody('sheet zoom') : edits.changed(place)),
+  })
   const command = univer.__getInjector().get(ICommandService)
   beforeJournal?.(command)
   const listener = command.onCommandExecuted((event, options) => {
@@ -186,6 +200,7 @@ export function workbookFixture(
     ) {
       const params = event.params as { subUnitId: string }
       recordSetNumfmt(refs.lazyWorkbookRef.current.editJournal, params.subUnitId, params)
+      setPendingEdits(1)
     }
     if (
       event.id === 'sheet.mutation.set-worksheet-name' &&
@@ -200,6 +215,7 @@ export function workbookFixture(
         params.name,
         state.file.sheets.find((sheet) => sheet.id === params.subUnitId)?.name,
       )
+      setPendingEdits(1)
     }
     if (
       event.id !== 'sheet.mutation.set-range-values' ||
@@ -214,6 +230,7 @@ export function workbookFixture(
       params.subUnitId,
       params.cellValue,
     )
+    setPendingEdits(1)
   })
   let editable = true
   // One set of timer refs for the fixture's life, as in the App, so dispose can clear
@@ -251,6 +268,7 @@ export function workbookFixture(
       },
     }) as OpExecutorContext
   const surface = createSheetsAgentSurface({
+    edits,
     planContext: () => ({
       ...refs,
       lazyPreviewRef: { current: null },
@@ -304,6 +322,10 @@ export function workbookFixture(
     /** records cell edits where the App's own listeners are not installed */
     standInJournal: listener,
     executorContext,
+    setPendingEdits,
+    edits,
+    /** the revision the shell was told last */
+    shell: () => rev,
     surface,
     begin,
     execute,

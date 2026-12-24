@@ -7,23 +7,32 @@ interface PendingEditsDeps {
   readonly setNeedsSave: (needs: boolean) => void
   /// the journal size: a change re-renders the chrome snapshot
   readonly setCount: (count: number) => void
+  /// the places changed since the last report (journal-places.ts)
+  readonly said: () => string | null
+  /// tells the shell and the AI
+  readonly tell: (place: string | null, zoomed: boolean) => void
 }
 
 /// The journal size as the shell's unsaved state. `opened`: a workbook just opened with an
 /// empty journal, which is no edit (a Reopen as… after edits would otherwise mark the
-/// reopened file unsaved again).
+/// reopened file unsaved again). `zoomed`: only the zoom of a sheet, saved but nobody's edit.
 export function pendingEditsReporter(deps: PendingEditsDeps) {
   let previous = 0
-  return (count: number, opened = false): void => {
+  let told = false
+  return (count: number, opened = false, zoomed = false): void => {
     const before = previous
     previous = count
     deps.setCount(count)
     // React suppresses an equal count, but overwriting the same cell/shape is
     // still a new edit that must advance the shell's save generation.
-    if (!opened && (count > 0 || before > 0)) {
-      deps.setNeedsSave(true)
-      window.desktopApi?.notifyPendingEdits?.(Math.max(1, count))
-    }
+    const place = deps.said()
+    if (opened || (count === 0 && before === 0)) return
+    // the grid's listener and the command that ran it may both report one change
+    if (!place && told) return
+    told = !!place && !zoomed
+    if (told) queueMicrotask(() => (told = false))
+    deps.setNeedsSave(true)
+    deps.tell(place, zoomed)
   }
 }
 

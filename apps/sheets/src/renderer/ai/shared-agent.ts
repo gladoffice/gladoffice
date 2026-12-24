@@ -19,19 +19,17 @@ import type {
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
-  changedSteps,
-  changedValues,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
   type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
+import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import type { ApplyOutcome, ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { proposeOperations, type PlanContext } from '../plan-operations'
 import { applyChangePlan, type OpExecutorContext } from '../op-executor'
 import { planStillMatches } from '../lazy-plan'
-import { cellValueBounds, lazyWorkbookCellReader, measureImage } from '../univer-sync'
-import { journalSize } from '../edit-journal'
+import { lazyWorkbookCellReader, measureImage } from '../univer-sync'
 import { csvSheetById, serializeActiveSheetCsv } from '../csv-export'
 import { mergeAttachedWorkbooks } from '../merge-workbooks'
 import type { LazyWorkbookState } from '../univer-state'
@@ -47,7 +45,6 @@ import { destructiveOperations } from './destructive'
 import { verifySheetsResponse } from './response-verify'
 import { SHEETS_RENDER, renderSheet } from './render'
 import { attachmentImagePaths, readAttachmentImages } from './attachment-images'
-import { boundsToA1 } from './selection-scope'
 import { t } from '../i18n/locale'
 import { sheetOperationsForEngine } from './op-aliases'
 import {
@@ -110,6 +107,8 @@ const MERGE_TOOL: AgentToolDef = {
 }
 
 export interface SheetsAgentOptions {
+  /** The workbook's changes as the shell is told them (docs/spec/agent-rpc.md, Places). */
+  edits: DocumentEdits
   planContext(): PlanContext
   executorContext(): OpExecutorContext | null
   readers(): SheetsSkillDeps
@@ -142,23 +141,6 @@ function undoStack(ctx: OpExecutorContext): IUndoRedoItem[] {
     _undoStacks?: Map<string, IUndoRedoItem[]>
   }
   return service._undoStacks?.get(ctx.workbook.getId()) ?? []
-}
-
-/** Where a step of the history wrote: its sheets, ranges and a range's first text, in order. */
-function placeOf({ workbook }: OpExecutorContext, { redoMutations }: IUndoRedoItem): string {
-  const places = redoMutations.map(({ id, params }) => {
-    const words = [id.split('.').at(-1)]
-    JSON.stringify(params, (key, value) => {
-      if (key === 'subUnitId' || key === 'sheetId')
-        words.push(workbook.getSheetBySheetId(value)?.getSheetName())
-      const area = value?.startRow === undefined ? cellValueBounds(value) : value
-      if (!area) return value
-      const text = String(value[area.startRow]?.[area.startColumn]?.v ?? '')
-      words.push(boundsToA1(area), text.slice(0, 80))
-    })
-    return words.filter(Boolean).join(' ')
-  })
-  return [...new Set(places)].join('; ')
 }
 
 export function createSheetsAgentSurface(
@@ -332,10 +314,14 @@ export function createSheetsAgentSurface(
               }
               assertCurrent()
               const ctx = context()
-              const outcome = await run.commit(() =>
+              return run.commit(() =>
                 applyChangePlan(plan, ctx, {
                   images,
-                  agentGuard: { assertCurrent, landed: landedIn(edits) },
+                  agentGuard: {
+                    assertCurrent,
+                    count: () => options.edits.count,
+                    landed: landedIn(edits),
+                  },
                   verifyBeforeApply() {
                     run.check()
                     return planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
@@ -344,8 +330,6 @@ export function createSheetsAgentSurface(
                   },
                 }),
               )
-              ctx.setPendingEdits(journalSize(ctx.state.editJournal))
-              return outcome
             },
           },
           operations,
@@ -444,7 +428,6 @@ export function createSheetsAgentSurface(
         failure = error
         return undefined
       })
-    ctx.setPendingEdits(journalSize(ctx.state.editJournal))
     const mutated = edits.items.length > before
     const error = failure instanceof Error ? failure.message : 'The merge failed'
     if (!result && !read && !mutated)
@@ -514,24 +497,15 @@ export function createSheetsAgentSurface(
     systemPrompt: () => (merging() && editable() ? `${PROMPT}\n\n${MERGE_PROMPT}` : PROMPT),
     tools,
     editable,
-    now() {
-      const ctx = options.executorContext()
-      const steps = ctx ? undoStack(ctx) : []
-      return {
-        doc: ctx?.state,
-        step: steps.at(-1),
-        info: options.info?.()?.chosen?.(),
-        // Univer keeps 20 steps: a full history forgot where it began
-        also: steps.length < 20 ? [0, ...steps] : [...steps],
-      }
-    },
-    changes(before, now) {
-      const steps = changedSteps(before, now, (step: IUndoRedoItem) => placeOf(context(), step))
-      return steps === null ? null : steps + changedValues(before.info, now.info, 'Info')
-    },
+    edits: () => options.edits,
     selection: options.selection,
     summarize: (selection) => `${selection.sheetId}!${selection.a1}`,
-    document: (selection) => buildWorkbookContext(readers(selection)).slice(0, 64_000),
+    document(selection) {
+      const all = buildWorkbookContext(readers(selection))
+      return all.length <= 64_000
+        ? all
+        : `${all.slice(0, 64_000)}\n(cut here: read the rest with read_range)`
+    },
     execute,
     // Runs that changed nothing, and runs on a workbook that was since replaced,
     // can never be undone: the table keeps only runs Undo run can still revert.
@@ -562,7 +536,6 @@ export function createSheetsAgentSurface(
           .focusUnit(ctx.workbook.getId())
         await ctx.runtime.univerAPI.undo()
       }
-      ctx.setPendingEdits(journalSize(ctx.state.editJournal))
       runs.delete(runId)
       return 'undone'
     },

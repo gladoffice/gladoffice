@@ -6,6 +6,7 @@
  * the App component passes a VisualSyncContext built fresh per call so refs
  * and state never go stale.
  */
+import { say } from './journal-places'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { chartCategoryVector, seriesOrientation } from './chart-category-vector'
 import {
@@ -29,6 +30,7 @@ import {
   recordChartEdit,
   recordVisualEdit,
   removeVisualAdd,
+  sayVisual,
   updateVisualAdd,
 } from './edit-journal'
 import { t } from './i18n/locale'
@@ -357,12 +359,14 @@ export function applyChartEdit(ctx: VisualSyncContext, editKey: string, edit: Ch
     const after = state.editJournal.chartEdits.get(editKey)
     pushVisualUndo(runtime, {
       undo: () => {
+        say(state.editJournal, null, `chart ${editKey}`)
         if (before === undefined) state.editJournal.chartEdits.delete(editKey)
         else state.editJournal.chartEdits.set(editKey, before)
         ctx.refreshLazyVisuals(state)
         queueChartRefResync(ctx, state, editKey)
       },
       redo: () => {
+        say(state.editJournal, null, `chart ${editKey}`)
         if (after === undefined) state.editJournal.chartEdits.delete(editKey)
         else state.editJournal.chartEdits.set(editKey, after)
         ctx.refreshLazyVisuals(state)
@@ -384,16 +388,19 @@ export function applyChartEdit(ctx: VisualSyncContext, editKey: string, edit: Ch
       chart: applyChartStateEdit(before.chart, edit) as WorkbookVisualObject['chart'],
     }
     adds[index] = after
+    sayVisual(state.editJournal, after)
     pushVisualUndo(runtime, {
       undo: () => {
         const at = state.editJournal.visualAdds.findIndex((candidate) => candidate.id === editKey)
         if (at >= 0) state.editJournal.visualAdds[at] = before
+        sayVisual(state.editJournal, before)
         ctx.refreshLazyVisuals(state)
         queueChartRefResync(ctx, state, editKey)
       },
       redo: () => {
         const at = state.editJournal.visualAdds.findIndex((candidate) => candidate.id === editKey)
         if (at >= 0) state.editJournal.visualAdds[at] = after
+        sayVisual(state.editJournal, after)
         ctx.refreshLazyVisuals(state)
         queueChartRefResync(ctx, state, editKey)
       },

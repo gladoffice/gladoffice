@@ -12,6 +12,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadReadFonts } from './range-fonts'
 import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { TextOpened } from './engine-tasks'
@@ -219,15 +220,10 @@ export async function createSheetsBridge(
   let closed = false
   /** an edit since the tab opened its file, also one saved since: a reopen asks first */
   let edited = false
-  // the workbook's revision for the shell (docs/spec/shell.md, Save state), and the one the
-  // running capture's journal holds: read just before the renderer reads the journal
-  let rev = 0
+  // the workbook's changes for the shell (docs/spec/shell.md, Save state) and the AI, and the
+  // revision the running capture's journal holds: read just before the renderer reads the journal
+  const edits = documentEdits(context)
   let journalRev = 0
-  const changed = () => {
-    rev += 1
-    if (context.onEdit) context.onEdit(rev)
-    else context.onDirty(true)
-  }
   /** a save wrote the tab's file since it opened: a reopen no longer gives the file's content */
   let savedSinceOpen = false
   /** the tab's own text file holds more than its sheet: a JSON (conversions.md, 6), or a CSV
@@ -514,6 +510,7 @@ export async function createSheetsBridge(
       if (!savedSinceOpen) context.onReverted?.()
       edited = false
       chosenInfo = null
+      edits.replaced()
       return current.metadata
     },
     readWorkbookRange: async (request: Parameters<DesktopApi['readWorkbookRange']>[0]) => {
@@ -595,9 +592,10 @@ export async function createSheetsBridge(
       splitPhases.delete(id)
       await client.close(id)
     },
-    notifyPendingEdits: (count: number) => {
-      edited ||= count > 0
-      if (count > 0) changed()
+    notifyPendingEdits: (place: string | null, zoomed = false) => {
+      edited = true
+      if (zoomed) edits.nobody('sheet zoom')
+      else edits.changed(place)
     },
     reportCloseSaveResult: (ok: boolean, reason?: string | null) => {
       if (!exporting) return
@@ -680,7 +678,7 @@ export async function createSheetsBridge(
           .catch(() => undefined)
           .then(() => {
             // handleSave reads the journal synchronously when it starts
-            journalRev = rev
+            journalRev = edits.rev
             return run()
           })
           .finally(async () => {
@@ -736,10 +734,10 @@ export async function createSheetsBridge(
   /** The workbook as xlsx (or xlsm) bytes, from the renderer's save path. */
   const capture = async (options?: EditorSaveOptions): Promise<EditorCapture> => {
     if (savePromise) return savePromise
-    journalRev = rev
+    journalRev = edits.rev
     if (queued) {
       // the editor has not shown it yet: the file as opened, without converted values
-      const held = rev
+      const held = edits.rev
       const stripped = valuesChangedSessions.has(current.metadata.sessionId)
         ? await (
             await import('./formula-results')
@@ -817,7 +815,7 @@ export async function createSheetsBridge(
             switchToXlsx = true
           } else {
             if (options?.agent) await delimited.fullLoad?.()
-            const held = rev
+            const held = edits.rev
             const { csv, metadata } = current
             // the opened text, for the cells nobody edited; a CSV the sheet cut is not read again
             const own =
@@ -943,6 +941,7 @@ export async function createSheetsBridge(
         lastModified: Date.now(),
       }
     },
+    edits,
     // File › Document properties' Info (docs/spec/document-info.md, Editors)
     docInfo: {
       chosen: () => chosenInfo,
@@ -964,7 +963,7 @@ export async function createSheetsBridge(
       choose(info: DocInfo): void {
         chosenInfo = info
         edited = true
-        changed()
+        edits.changed(`Info: ${JSON.stringify(info)}`)
       },
     },
     saveFormats: () => {

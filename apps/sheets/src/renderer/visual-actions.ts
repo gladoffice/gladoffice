@@ -30,6 +30,7 @@ import {
   journalSize,
   recordVisualAdd,
   removeVisualAdd,
+  sayVisual,
   updateVisualAdd,
 } from './edit-journal'
 import { t } from './i18n/locale'
@@ -594,7 +595,10 @@ export function applyAiShapeEdit(
     const index = state.editJournal.visualAdds.findIndex(
       (candidate) => candidate.id === op.visualId,
     )
-    if (entry && index >= 0) state.editJournal.visualAdds[index] = entry
+    if (entry && index >= 0) {
+      state.editJournal.visualAdds[index] = entry
+      sayVisual(state.editJournal, entry)
+    }
     queueCtxVisualInstall(ctx, runtime)
   }
   pushVisualUndo(runtime, { undo: put(visual), redo: put(after) })

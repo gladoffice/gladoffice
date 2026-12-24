@@ -23,6 +23,7 @@ import {
 import { recordRangeMove } from '../range-move'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
+import type { pendingEditsReporter } from './save-status'
 import {
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
   DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
@@ -109,7 +110,7 @@ interface JournalListenerDeps {
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
   readonly queueChartDataSync: (sheetId: string, bounds: CellBounds) => void
   readonly setMessage: Dispatch<SetStateAction<string>>
-  readonly setPendingEdits: (count: number) => void
+  readonly setPendingEdits: ReturnType<typeof pendingEditsReporter>
   readonly pageBreakLayersRef: RefObject<Map<string, { dispose(): void }[]>>
   readonly installPageBreakLayers: (sheetId: string) => void
   readonly refreshLazyVisuals: (state: LazyWorkbookState) => void
@@ -157,7 +158,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
           params?.unitId === DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY)
       ) {
         setNeedsSave(true)
-        window.desktopApi?.notifyPendingEdits?.(1)
+        window.desktopApi?.notifyPendingEdits?.('a cell the user is typing in')
       }
       return
     }
@@ -399,7 +400,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
       if (pageBreakLayersRef.current.has(params.subUnitId)) {
         installPageBreakLayers(params.subUnitId)
       }
-      setPendingEdits(journalSize(state.editJournal))
+      // a height set by hand also turns the automatic one off, which records nothing
+      if (state.editJournal.said.length) setPendingEdits(journalSize(state.editJournal))
       return
     }
     if (FILTER_MUTATIONS.has(event.id)) {
@@ -460,10 +462,11 @@ export function installJournalListener(deps: JournalListenerDeps) {
         Number.isFinite(zoom.zoomRatio) &&
         !isSheetRemoved(state.editJournal, zoom.subUnitId)
       ) {
+        const alone = !state.editJournal.said.length
         recordPageSetup(state.editJournal, zoom.subUnitId, {
           zoomScale: Math.min(400, Math.max(10, Math.round(zoom.zoomRatio * 100))),
         })
-        setPendingEdits(journalSize(state.editJournal))
+        setPendingEdits(journalSize(state.editJournal), false, alone)
       }
       return
     }
