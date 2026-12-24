@@ -400,6 +400,7 @@ async function fromGladsheet(
     return {
       detail: {
         cached_values: w.cachedValues,
+        ...(w.engineValues !== undefined ? { engine_values: w.engineValues } : {}),
         ...(to === 'xlsx' && macros ? { macros_removed: true } : {}),
         ...(w.warning ? { warning: w.warning } : {}),
       },
@@ -564,7 +565,13 @@ async function produce(
   }
   const r = await convertLegacyWorkbook(input, output)
   const macros = hasLegacyMacros(readInput(input))
-  return { detail: { sheets: r.sheets, ...(macros ? { macros_removed: true } : {}) } }
+  return {
+    detail: {
+      sheets: r.sheets,
+      engine_values: r.engineValues,
+      ...(macros ? { macros_removed: true } : {}),
+    },
+  }
 }
 
 /** MusicXML and MIDI both ways; what the conversion dropped or approximated is detail.report. */

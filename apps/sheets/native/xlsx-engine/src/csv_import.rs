@@ -918,7 +918,7 @@ fn write_shared_strings(writer: &mut impl Write, texts: &[&str]) -> Result<(), S
 /// Cell text as XML character data with the OOXML escapes (`encodeXlsxEscapes`):
 /// characters XML cannot hold become `_xHHHH_`, and a literal `_xHHHH_` keeps its
 /// underscore as `_x005F_`.
-fn push_cell_text(out: &mut Vec<u8>, text: &str) {
+pub(crate) fn push_cell_text(out: &mut Vec<u8>, text: &str) {
     let bytes = text.as_bytes();
     for (index, character) in text.char_indices() {
         match character {

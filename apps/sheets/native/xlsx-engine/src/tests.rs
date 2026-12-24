@@ -139,7 +139,45 @@ fn shared_and_inline_strings_decode_escapes() {
     assert_eq!(runs[0].text, "a\t");
     assert_eq!(runs[1].text, "_x0009_");
     let formula_cell = result.cells.iter().find(|cell| cell.column == 3).unwrap();
-    assert_eq!(formula_cell.formula.as_deref(), Some("=\"_x000D_\""));
+    // formula text carries the same escapes (spreadsheet.md, Escapes in formula text)
+    assert_eq!(formula_cell.formula.as_deref(), Some("=\"\r\""));
+}
+
+#[test]
+fn formula_text_decodes_its_escapes() {
+    let (_dir, path) = open_fixture(&[
+        (
+            "xl/workbook.xml",
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><f>"_x005F_x0041_"</f></c><c r="B1"><f t="shared" ref="B1:C1" si="0">A1&amp;"_x005F_x0042_"</f></c><c r="C1"><f t="shared" si="0"/></c></row></sheetData></worksheet>"#,
+        ),
+    ]);
+    let mut sessions = WorkbookSessions::new();
+    let metadata = sessions.open(&path).unwrap();
+    let range = CellRange {
+        start_row: 0,
+        end_row: 0,
+        start_column: 0,
+        end_column: 2,
+    };
+    let result = sessions
+        .read_range(&metadata.session_id, "sheet-1", &range)
+        .unwrap();
+    let formula = |column: usize| {
+        let cell = result.cells.iter().find(|cell| cell.column == column);
+        cell.and_then(|cell| cell.formula.clone())
+    };
+    assert_eq!(formula(0).as_deref(), Some("=\"_x0041_\""));
+    assert_eq!(formula(1).as_deref(), Some("=A1&\"_x0042_\""));
+    // a follower expands from the decoded master
+    assert_eq!(formula(2).as_deref(), Some("=B1&\"_x0042_\""));
 }
 
 #[test]

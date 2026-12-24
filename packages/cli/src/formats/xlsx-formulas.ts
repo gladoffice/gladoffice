@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Formulas: stored formula cells, evaluating them and recalculating ranges (xlsx.ts).
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import {
   applyCellEditsToXlsx,
   type SheetFormulaValues,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { encodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
 import {
@@ -191,6 +194,29 @@ export async function evaluateFormulas(
  * shows what the file stores).
  */
 export async function withEngineValues(path: string, bytes: Uint8Array): Promise<Uint8Array> {
+  return (await engineValuesFor(path, bytes)).bytes
+}
+
+/**
+ * A brand-new workbook with the engine's values (spreadsheet.md, A brand-new CLI workbook
+ * gets the engine's values): the engine reads a file, so it gets a temporary copy, never
+ * the destination.
+ */
+export async function newWorkbookValues(bytes: Uint8Array) {
+  const { withTempDir } = await import('./gladsheet')
+  return withTempDir(async (dir) => {
+    const copy = join(dir, 'new.xlsx')
+    writeFileSync(copy, bytes)
+    return engineValuesFor(copy, bytes)
+  })
+}
+
+/** `withEngineValues`, with how many formulas got a value. */
+async function engineValuesFor(
+  path: string,
+  bytes: Uint8Array,
+): Promise<{ bytes: Uint8Array; count: number }> {
+  const unchanged = { bytes, count: 0 }
   let values: SheetFormulaValues[]
   try {
     values = await withOpenWorkbook(path, async (client, wb) => {
@@ -198,7 +224,11 @@ export async function withEngineValues(path: string, bytes: Uint8Array): Promise
       if ((await arrayFormulaCells(client, wb)).length) return out
       for (const sheet of wb.sheets) {
         const missing = (await sheetFormulaCells(client, wb.sessionId, sheet)).filter(
-          (cell) => cell.formula !== undefined && cell.value == null,
+          (cell) =>
+            cell.formula !== undefined &&
+            cell.value == null &&
+            // the vendored engine computes with a formula's escapes undecoded: no wrong result
+            encodeXlsxEscapes(cell.formula) === cell.formula,
         )
         if (!missing.length) continue
         const cells = (await recalcCellsAt(client, path, sheet.name, missing))
@@ -219,7 +249,7 @@ export async function withEngineValues(path: string, bytes: Uint8Array): Promise
       }
       return out
     })
-    if (!values.length) return bytes
+    if (!values.length) return unchanged
     // the planner loads the sheets an edit or a structural journal names: an empty journal
     // loads each sheet that takes values
     const written = await applyCellEditsToXlsx(
@@ -238,9 +268,10 @@ export async function withEngineValues(path: string, bytes: Uint8Array): Promise
       [],
       values,
     )
-    return written.buffer
+    const count = values.reduce((sum, sheet) => sum + sheet.cells.length, 0)
+    return { bytes: written.buffer, count }
   } catch {
-    return bytes
+    return unchanged
   }
 }
 

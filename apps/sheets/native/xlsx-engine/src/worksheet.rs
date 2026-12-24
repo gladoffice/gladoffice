@@ -289,6 +289,14 @@ pub(crate) fn index_worksheet(
             }
             Event::End(element) if name == b"f" => {
                 in_formula = false;
+                // formula text is an ST_Xstring with the cell text's escapes
+                // (spreadsheet.md, Escapes in formula text)
+                if let Some(builder) = cell_builder.as_mut() {
+                    if let std::borrow::Cow::Owned(decoded) = decode_xlsx_escapes(&builder.formula)
+                    {
+                        builder.formula = decoded;
+                    }
+                }
                 if let (Some(si), Some(builder)) = (cell_shared_si.take(), cell_builder.as_mut()) {
                     if builder.formula.is_empty() {
                         // open-empty follower (<f t="shared" si="N"></f>)

@@ -1654,7 +1654,7 @@ editor behind, so its grid draws nothing`, `an editor still opening is asked aga
 - A workbook goes to the Sheets editor with the engine's value in every formula the file
   stores without one (`withEngineValues`, `packages/cli/src/formats/xlsx-formulas.ts`),
   in memory only, so a workbook saved without formula values (spreadsheet.md, Formula
-  results in the saved file; every `create` and `sheet apply` that changes values) prints
+  results in the saved file; every `sheet apply` that changes values) prints
   and renders its results; a stored value is kept, and a workbook with array formulas, one
   the engine cannot load or one the save cannot rewrite goes as it is (build-26 coordinator
   decision, 2026-12-05). Test (`packages/cli/tests/office-export.test.ts`):

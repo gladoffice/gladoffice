@@ -309,7 +309,10 @@ recalculate on open (`fullCalcOnLoad`), so Excel and GladOffice compute every re
 themselves; a batch of styles or metadata only keeps every stored result byte for byte
 (`docs/spec/editors/spreadsheet.md`, Formula results in the saved file). A program that
 reads values without a formula engine (openpyxl, pandas) sees no result for those formulas
-until a spreadsheet application saves the file again. The formulas a batch writes are
+until a spreadsheet application saves the file again. A brand-new workbook, one `create`
+makes or `convert` (or `sheet apply --out`) converts from another format, is the exception:
+each formula the local engine can compute stores its result (`engine_values` counts them),
+and `fullCalcOnLoad` is still set. The formulas a batch writes are
 checked with the engine: those it cannot calculate are listed in the `formulas_not_cached`
 warning. A workbook that calculates manually (`calcMode="manual"`) keeps its mode and gets
 the `manual_calculation` warning. `sheet read` shows the engine's answer only for a formula

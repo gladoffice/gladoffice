@@ -243,19 +243,21 @@ export async function workbookSummary(path: string): Promise<WorkbookSummary> {
 
 /**
  * Legacy spreadsheet formats (xls, xlsb, ods) → xlsx with values and formulas. The values
- * are the source's, not Excel's, so the xlsx keeps none and recalculates on open
- * (docs/spec/editors/spreadsheet.md, Conversions); written once.
+ * are the source's, not Excel's, so the xlsx keeps none, gets the engine's and recalculates
+ * on open (docs/spec/editors/spreadsheet.md, Conversions); written once.
  */
 export async function convertLegacyWorkbook(
   path: string,
   targetPath: string,
-): Promise<{ sheets: number }> {
+): Promise<{ sheets: number; engineValues: number }> {
   const { sheets, bytes } = await withSidecar((client) =>
     client.convertWorkbook({ path, targetPath }),
   )
   const { withoutFormulaValues } = await import('./xlsx-save-operations')
   // through the open-file guard like every other write (Codex review 12)
   const { writeChecked } = await import('../fs')
-  await writeChecked(targetPath, (await withoutFormulaValues(Buffer.from(bytes))).bytes)
-  return { sheets }
+  const { newWorkbookValues } = await import('./xlsx-formulas')
+  const filled = await newWorkbookValues((await withoutFormulaValues(Buffer.from(bytes))).bytes)
+  await writeChecked(targetPath, filled.bytes)
+  return { sheets, engineValues: filled.count }
 }
