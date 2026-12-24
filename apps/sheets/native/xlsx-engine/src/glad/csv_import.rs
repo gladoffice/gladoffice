@@ -2,19 +2,19 @@
 //! CSV text straight into a sheet (docs/spec/editors.md, Sheets, Large CSVs).
 //!
 //! The rules mirror the TypeScript text import
-//! (`packages/xlsx-gateway/src/gateway/csv-import.ts`): the `sep=` line, the
+//! (`packages/xlsx-gateway/src/glad/csv-import.ts`): the `sep=` line, the
 //! delimiter sniffer and its prose guard, the quoting rules and which cells are
 //! numbers. Instead of writing a worksheet part for the engine to parse back, the
 //! parse fills the sheet's cell index directly, and the workbook package that
 //! saving and recalculation read is written from that index in one streaming pass.
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::io::{Cursor, Write};
 use std::sync::Arc;
 
 use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
 
 use crate::{
-    CHUNK_ROW_COUNT, CellRecord, CellValue, ChunkData, SheetIndex, SidecarError, WorkbookMetadata,
+    CHUNK_ROW_COUNT, CellRecord, CellValue, ChunkData, SidecarError, WorkbookMetadata,
     WorkbookSessions,
 };
 
@@ -27,6 +27,7 @@ pub const MAX_CSV_BYTES: usize = 256 * 1024 * 1024;
 /// Cells held in memory; each costs about a hundred bytes in the index (a
 /// 5,000,000-cell CSV grew the engine's memory to 577 MiB).
 pub const MAX_CSV_CELLS: usize = 10_000_000;
+const SHEET: &str = "xl/worksheets/sheet1.xml";
 const SHARED_STRINGS: &str = "xl/sharedStrings.xml";
 /// The sheet streams into the package in pieces of about this size.
 const WRITE_BUFFER_BYTES: usize = 256 * 1024;
@@ -109,16 +110,14 @@ impl WorkbookSessions {
         let comma_decimal = region.is_some_and(|region| region.decimal == ',');
         let delimiter = delimiter.map_or_else(|| resolve(text, comma_decimal), CsvDelimiter::plain);
         let sheet = build_sheet(text, delimiter.delimiter, region)?;
-        let (bytes, sheet_xml_bytes) =
-            write_package(skeleton, &session.runtimes[0].worksheet_path, &sheet)?;
+        let (bytes, sheet_xml_bytes) = write_package(skeleton, &sheet)?;
         let bytes: Arc<[u8]> = bytes.into();
-        session.source_bytes = Arc::clone(&bytes);
         for target in [&mut session.sheets[0], &mut metadata.sheets[0]] {
             target.row_count = sheet.row_count;
             target.column_count = sheet.column_count;
             target.source_xml_bytes = sheet_xml_bytes;
         }
-        session.runtimes[0].index = sheet.index;
+        session.replace_sheet(Arc::clone(&bytes), sheet.chunks, sheet.last_cell_row)?;
         Ok((
             bytes,
             sheet.truncated_rows,
@@ -484,8 +483,8 @@ impl CsvRegion {
         if year < 1900 || !(1..=12).contains(&month) || day == 0 {
             return None;
         }
-        let first = crate::convert_formula::days_from_civil(year, month, 1);
-        let next = crate::convert_formula::days_from_civil(
+        let first = super::convert_formula::days_from_civil(year, month, 1);
+        let next = super::convert_formula::days_from_civil(
             year + i64::from(month / 12),
             month % 12 + 1,
             1,
@@ -494,7 +493,7 @@ impl CsvRegion {
             return None;
         }
         let serial =
-            first + i64::from(day) - 1 - crate::convert_formula::days_from_civil(1899, 12, 30);
+            first + i64::from(day) - 1 - super::convert_formula::days_from_civil(1899, 12, 30);
         // Excel counts 29 February 1900, which never was
         Some((if serial < 61 { serial - 1 } else { serial }) as f64)
     }
@@ -652,7 +651,8 @@ pub(crate) fn parse_rows(input: &str, delimiter: char, mut on_row: impl FnMut(&R
 }
 
 struct CsvSheet {
-    index: SheetIndex,
+    chunks: BTreeMap<usize, ChunkData>,
+    last_cell_row: usize,
     row_count: usize,
     column_count: usize,
     truncated_rows: usize,
@@ -667,7 +667,7 @@ fn build_sheet(
     region: Option<&CsvRegion>,
 ) -> Result<CsvSheet, SidecarError> {
     check_cell_count(text, delimiter)?;
-    let mut index = SheetIndex::default();
+    let mut chunks = BTreeMap::new();
     let mut chunk = ChunkData::default();
     let mut chunk_index = 0;
     let mut row_index = 0;
@@ -676,10 +676,10 @@ fn build_sheet(
     let mut last_data_row: Option<usize> = None;
     let mut column_count = 1;
     let mut truncated_columns = false;
-    let flush = |chunk_index: usize, chunk: &mut ChunkData, index: &mut SheetIndex| {
+    let mut flush = |chunk_index: usize, chunk: &mut ChunkData| {
         if !chunk.cells.is_empty() {
             chunk.cells.shrink_to_fit();
-            index.chunks.insert(chunk_index, std::mem::take(chunk));
+            chunks.insert(chunk_index, std::mem::take(chunk));
         }
     };
     parse_rows(text, delimiter, |row| {
@@ -694,7 +694,7 @@ fn build_sheet(
             return true;
         }
         if current / CHUNK_ROW_COUNT != chunk_index {
-            flush(chunk_index, &mut chunk, &mut index);
+            flush(chunk_index, &mut chunk);
             chunk_index = current / CHUNK_ROW_COUNT;
         }
         for column in 0..row.len() {
@@ -732,11 +732,10 @@ fn build_sheet(
         last_row = Some(current);
         true
     });
-    flush(chunk_index, &mut chunk, &mut index);
-    index.indexed_through_row = Some(last_cell_row);
-    index.complete = true;
+    flush(chunk_index, &mut chunk);
     Ok(CsvSheet {
-        index,
+        chunks,
+        last_cell_row,
         row_count: last_row.map_or(1, |row| row + 1),
         column_count,
         truncated_rows: last_data_row.map_or(0, |row| (row + 1).saturating_sub(MAX_CSV_ROWS)),
@@ -766,15 +765,9 @@ fn check_cell_count(text: &str, delimiter: char) -> Result<(), SidecarError> {
 /// The skeleton package with the sheet written from the index (texts in the shared
 /// strings table, as the TypeScript import writes them) and its shared strings part
 /// replaced. Returns the package and the sheet part's size.
-fn write_package(
-    skeleton: &[u8],
-    sheet_path: &str,
-    sheet: &CsvSheet,
-) -> Result<(Vec<u8>, u64), SidecarError> {
+fn write_package(skeleton: &[u8], sheet: &CsvSheet) -> Result<(Vec<u8>, u64), SidecarError> {
     let mut source = ZipArchive::new(Cursor::new(skeleton))?;
-    if source.index_for_name(SHARED_STRINGS).is_none()
-        || source.index_for_name(sheet_path).is_none()
-    {
+    if source.index_for_name(SHARED_STRINGS).is_none() || source.index_for_name(SHEET).is_none() {
         return Err(SidecarError::InvalidRequest(
             "The CSV skeleton lacks its sheet or shared strings part.".into(),
         ));
@@ -792,9 +785,9 @@ fn write_package(
         if entry.name()? == SHARED_STRINGS {
             continue;
         }
-        if entry.name()? == sheet_path {
+        if entry.name()? == SHEET {
             drop(entry);
-            writer.start_file(sheet_path, options)?;
+            writer.start_file(SHEET, options)?;
             sheet_bytes = write_sheet(&mut writer, sheet, &mut texts)?;
         } else {
             writer.raw_copy_file(entry)?;
@@ -850,8 +843,7 @@ fn write_sheet<'a>(
         letters[sheet.column_count - 1],
         sheet.row_count
     )?;
-    let last_chunk = sheet.row_count.saturating_sub(1) / CHUNK_ROW_COUNT;
-    for chunk in (0..=last_chunk).filter_map(|index| sheet.index.chunks.get(&index)) {
+    for chunk in sheet.chunks.values() {
         let mut row_number = String::new();
         let mut open_row = None;
         for cell in &chunk.cells {

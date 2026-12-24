@@ -142,22 +142,20 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
             Event::End(tag) => Some(tag.local_name()),
             _ => None,
         };
-        let name = local_name.as_ref().map(|name| name.as_ref()).unwrap_or(b"");
+        let name = local_name.as_ref().map(|name| name.as_ref()).unwrap_or("");
         let end = reader.buffer_position();
         if let Event::Start(_) | Event::Empty(_) = &event {
-            if !in_data && name == b"dimension" {
+            if !in_data && name == "dimension" {
                 has_dimension = true;
             }
         }
         if in_row && (!has_dimension || wanted.is_empty()) {
             if let Event::Start(tag) | Event::Empty(tag) = &event {
-                if name == b"c" {
+                if name == "c" {
                     let address = tag
                         .try_get_attribute("r")
                         .map_err(|e| invalid(&e.to_string()))?
-                        .and_then(|a| {
-                            crate::parse_address(std::str::from_utf8(&a.value).ok()?).ok()
-                        })
+                        .and_then(|a| crate::parse_address(&a.value).ok())
                         .unwrap_or((row.saturating_sub(1) as usize, next_column));
                     let (cell_row, column) = address;
                     max_row = max_row.max(cell_row as u32 + 1);
@@ -167,7 +165,7 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
             }
         }
         match &event {
-            Event::Start(tag) if name == b"sheetData" => {
+            Event::Start(tag) if name == "sheetData" => {
                 fragment.write_event(event.borrow())?;
                 let bytes = &mut fragment.get_mut().0;
                 total += bytes.len();
@@ -179,11 +177,11 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
                 bytes.clear();
                 in_data = true;
             }
-            Event::Start(tag) | Event::Empty(tag) if in_data && name == b"row" => {
+            Event::Start(tag) | Event::Empty(tag) if in_data && name == "row" => {
                 row = tag
                     .try_get_attribute("r")
                     .map_err(|e| invalid(&e.to_string()))?
-                    .and_then(|a| std::str::from_utf8(&a.value).ok()?.parse().ok())
+                    .and_then(|a| a.value.parse().ok())
                     .unwrap_or(row + 1);
                 while let Some(next) = pending.first().copied().filter(|next| *next < row) {
                     pending.remove(&next);
@@ -219,7 +217,7 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
                     })?;
                 }
             }
-            Event::End(tag) if in_data && name == b"sheetData" => {
+            Event::End(tag) if in_data && name == "sheetData" => {
                 for next in &pending {
                     rows.push(RowSlice {
                         row: *next,
@@ -238,11 +236,11 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
             _ => {
                 if in_row {
                     if let Event::Start(tag) | Event::Empty(tag) = &event {
-                        if name == b"f"
+                        if name == "f"
                             && tag
                                 .try_get_attribute("t")
                                 .map_err(|e| invalid(&e.to_string()))?
-                                .is_some_and(|a| a.value.as_ref() == b"shared")
+                                .is_some_and(|a| a.value.as_ref() == "shared")
                         {
                             shared = true;
                         }
@@ -255,8 +253,8 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
         }
         let row_end = in_row
             && match &event {
-                Event::End(_) => name == b"row",
-                Event::Empty(_) => name == b"row",
+                Event::End(_) => name == "row",
+                Event::Empty(_) => name == "row",
                 _ => false,
             };
         if row_end {

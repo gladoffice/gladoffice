@@ -66,7 +66,7 @@
         {
           "text": "Plain numbers become numbers. Leading zeros (`007`), a `+` sign and integers longer than 15 digits stay text, so codes, phone numbers and IDs survive. Dates stay text.",
           "src": [
-            "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value",
+            "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value",
             "packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"
           ]
         },

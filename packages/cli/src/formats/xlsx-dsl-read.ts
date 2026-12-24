@@ -26,6 +26,7 @@ import {
   parseRelationships,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { sheetChild } from '@gladoffice/xlsx-gateway/glad/sheet-children'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
@@ -71,12 +72,13 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
     tables.push(...(await readTables(file, sheet.name, sheet.path)))
     const refs = [...xml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)].map((m) => m[1]!)
     if (refs.length) merges.set(sheet.name, refs)
-    const filter = /<autoFilter\b[^>]*\bref="([^"]+)"[^>]*(\/>|>[\s\S]*?<\/autoFilter>)/.exec(xml)
+    const filter = sheetChild(xml, 'autoFilter')
+    const filtered = /\bref="([^"]+)"/.exec(filter ?? '')?.[1]
     states.set(sheet.name, {
       conditionalFormats: (xml.match(/<conditionalFormatting\b/g) ?? []).length,
-      dataValidations: (xml.match(/<dataValidation\b/g) ?? []).length,
-      autoFilter: filter
-        ? { range: parseRange(filter[1]!), hasCriteria: /<filterColumn\b/.test(filter[2]!) }
+      validated: /dataValidation\b/.test(xml),
+      autoFilter: filtered
+        ? { range: parseRange(filtered), hasCriteria: /<filterColumn\b/.test(filter!) }
         : null,
       hiddenRows: [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*\bhidden="(?:1|true)"/g)].map(
         (m) => Number(m[1]) - 1,

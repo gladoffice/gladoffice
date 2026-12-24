@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { type IRange, BooleanNumber, RANGE_TYPE } from '@univerjs/core'
+import {
+  type Injector,
+  type IRange,
+  type Worksheet,
+  BooleanNumber,
+  RANGE_TYPE,
+  Rectangle,
+} from '@univerjs/core'
 import type { IFilterColumn } from '@univerjs/preset-sheets-filter'
 import { SheetsFilterService, type CustomFilterOperator } from '@univerjs/sheets-filter'
 import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -18,15 +25,20 @@ import {
   type LazyWorkbookState,
   journalSuppression,
 } from '../univer-state'
+import { type FileFilterColumn, fileCriteria } from './file-criteria'
 import { forEachRowRun } from './row-properties'
+
+const filterModelOf = (injector: Injector, sheet: Worksheet) =>
+  injector.has(SheetsFilterService)
+    ? injector.get(SheetsFilterService).getFilterModel(sheet.getUnitId(), sheet.getSheetId())
+    : null
 
 export function applySheetFilter(
   runtime: UniverRuntime,
   worksheet: UniverWorksheet,
   state: LazyWorkbookState,
   sheetId: string,
-  autoFilter: WorkbookRangeResult['autoFilter'],
-  autoFilterColumns: WorkbookRangeResult['autoFilterColumns'],
+  { autoFilter, autoFilterColumns, autoFilterXml }: WorkbookRangeResult,
 ): void {
   if (state.appliedFilterSheets.has(sheetId)) return
   const sheet = state.file.sheets.find((candidate) => candidate.id === sheetId)
@@ -56,8 +68,9 @@ export function applySheetFilter(
         area.endColumn - area.startColumn + 1,
       )
       .createFilter()
-    if (autoFilter && autoFilterColumns.length > 0) {
-      restoreFilterCriteria(runtime, worksheet, state, sheetId, range, autoFilterColumns)
+    const columns = [...autoFilterColumns, ...fileCriteria(autoFilterXml)]
+    if (autoFilter && columns.length > 0) {
+      restoreFilterCriteria(runtime, worksheet, state, sheetId, range, columns)
     }
   } catch {
     // A pre-existing filter is fine.
@@ -83,17 +96,14 @@ function restoreFilterCriteria(
 ): void {
   const unitId = worksheet.getSheet().getUnitId()
   const subUnitId = worksheet.getSheetId()
-  const filterModel = runtime.univer
-    .__getInjector()
-    .get(SheetsFilterService)
-    .getFilterModel(unitId, subUnitId)
+  const filterModel = filterModelOf(runtime.univer.__getInjector(), worksheet.getSheet())
   if (!filterModel) return
   for (const column of autoFilterColumns) {
     // The wire colId is the OOXML offset; the model keys columns absolutely.
     const col = range.startColumn + column.colId
     if (col > range.endColumn) continue
     const filters: IFilterColumn['filters'] =
-      column.values !== undefined || column.blank
+      column.file !== undefined || column.values !== undefined || column.blank
         ? {
             ...(column.blank ? { blank: true as const } : {}),
             ...(column.values === undefined ? {} : { filters: [...column.values] }),
@@ -117,8 +127,11 @@ function restoreFilterCriteria(
       }
     }
     if (!filters && !customFilters) continue
-    const criteria: IFilterColumn = {
+    const criteria: FileFilterColumn = {
       colId: col,
+      ...(column.file === undefined
+        ? {}
+        : { file: column.file, date1904: state.file.date1904 === true }),
       ...(filters === undefined ? {} : { filters }),
       ...(customFilters === undefined ? {} : { customFilters }),
     }
@@ -231,34 +244,40 @@ export function collectFilterStates(
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   if (!workbook) return []
   const filterStates: WorkbookFilterState[] = []
-  for (const sheetId of state.editJournal.filterDirty) {
+  // a filter that went with its header row is no edit, but some rows there are hidden by hand
+  const lost = [...state.editJournal.structuralOps].flatMap(([sheetId, ops]) =>
+    state.filterOrigins.get(sheetId)?.origin === 'worksheet' &&
+    ops.some(({ kind }) => kind === 'remove-rows') &&
+    !workbook.getSheetBySheetId(sheetId)?.getFilter()
+      ? sheetId
+      : [],
+  )
+  for (const sheetId of new Set([...state.editJournal.filterDirty, ...lost])) {
     if (isSheetRemoved(state.editJournal, sheetId)) continue
     const worksheet = workbook.getSheetBySheetId(sheetId)
     if (!worksheet) continue
-    const origin = state.filterOrigins.get(sheetId)
     const filter = worksheet.getFilter()
-    if (!filter) {
-      // The user removed the filter; unhide what it was hiding.
-      if (!origin) continue
-      filterStates.push({
-        sheetId,
-        filter: null,
-        hiddenRows: [],
-        visibilityRange: toCellArea(origin.range),
-      })
+    const range = filter?.getRange().getRange()
+    const areas = [range, state.filterOrigins.get(sheetId)?.range].filter((area) => !!area)
+    if (areas.length === 0) continue
+    const visibilityRange = Rectangle.union(...areas)
+    // a row hidden by hand is not the filter's to show
+    const hidden = new Set(filter?.getFilteredOutRows())
+    for (let row = visibilityRange.startRow + 1; row <= visibilityRange.endRow; row += 1)
+      if (!worksheet.getSheet().getRowRawVisible(row)) hidden.add(row)
+    const rows = { hiddenRows: [...hidden], visibilityRange: toCellArea(visibilityRange) }
+    if (!filter || !range) {
+      filterStates.push({ sheetId, filter: null, ...rows })
       continue
-    }
-    const filterRange = filter.getRange()
-    const range: IRange = {
-      startRow: filterRange.getRow(),
-      startColumn: filterRange.getColumn(),
-      endRow: filterRange.getRow() + filterRange.getHeight() - 1,
-      endColumn: filterRange.getColumn() + filterRange.getWidth() - 1,
     }
     const columns: NonNullable<WorkbookFilterState['filter']>['columns'] = []
     for (let column = range.startColumn; column <= range.endColumn; column += 1) {
-      const criteria = filter.getColumnFilterCriteria(column)
+      const criteria = filter.getColumnFilterCriteria(column) as FileFilterColumn | null
       if (!criteria) continue
+      if (criteria.file !== undefined) {
+        columns.push({ colId: column - range.startColumn, file: criteria.file })
+        continue
+      }
       if (criteria.colorFilters) {
         throw new Error(t('appColorFiltersUnsaveable'))
       }
@@ -280,20 +299,7 @@ export function collectFilterStates(
           : {}),
       })
     }
-    const visibilityRange = origin
-      ? {
-          startRow: Math.min(range.startRow, origin.range.startRow),
-          startColumn: Math.min(range.startColumn, origin.range.startColumn),
-          endRow: Math.max(range.endRow, origin.range.endRow),
-          endColumn: Math.max(range.endColumn, origin.range.endColumn),
-        }
-      : range
-    filterStates.push({
-      sheetId,
-      filter: { range: toCellArea(range), columns },
-      hiddenRows: filter.getFilteredOutRows(),
-      visibilityRange: toCellArea(visibilityRange),
-    })
+    filterStates.push({ sheetId, filter: { range: toCellArea(range), columns }, ...rows })
   }
   return filterStates
 }

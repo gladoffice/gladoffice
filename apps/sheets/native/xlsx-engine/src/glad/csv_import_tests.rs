@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-//! The text import's rules, mirrored from `packages/xlsx-gateway/src/gateway/csv-import.ts`
+//! The text import's rules, mirrored from `packages/xlsx-gateway/src/glad/csv-import.ts`
 //! (the cases of `apps/sheets/tests/csv-import.test.ts`), and the CSV session against
 //! the package it writes.
-use super::*;
 use crate::csv_import::{self, MAX_CSV_COLUMNS, MAX_CSV_ROWS};
+use crate::*;
 
 /// The rows a parse yields, trailing all-empty rows dropped as the import does.
 fn rows(text: &str, delimiter: char) -> Vec<Vec<String>> {
@@ -75,7 +75,7 @@ fn csv_rows_parse_like_the_text_import() {
 fn the_delimiter_follows_the_shared_case_table() {
     // the table `packages/xlsx-gateway/tests/csv-delimiters.test.ts` reads too
     let table: Vec<serde_json::Value> = serde_json::from_str(include_str!(
-        "../../../../../packages/xlsx-gateway/tests/fixtures/csv-delimiters.json"
+        "../../../../../../packages/xlsx-gateway/tests/fixtures/csv-delimiters.json"
     ))
     .unwrap();
     let first = |value: &serde_json::Value| value.as_str().and_then(|text| text.chars().next());
@@ -253,7 +253,7 @@ fn a_csv_session_reads_like_its_own_package() {
 
     // the package the session saves holds the same sheet
     let (package, name) = sessions.source(&opened.metadata.session_id).unwrap();
-    assert_eq!(package, &*opened.bytes);
+    assert_eq!(package, opened.bytes);
     assert_eq!(name, "data.xlsx");
     let reopened = sessions
         .open_bytes(opened.bytes.to_vec(), "data.xlsx", "en", None)
@@ -463,7 +463,7 @@ fn german_cells(csv: &str) -> Vec<(serde_json::Value, serde_json::Value)> {
 fn the_decimal_follows_the_shared_case_table() {
     // the table `apps/sheets/tests/csv-decimal.test.ts` reads too
     let table: Vec<serde_json::Value> =
-        serde_json::from_str(include_str!("../../../tests/fixtures/csv-decimals.json")).unwrap();
+        serde_json::from_str(include_str!("../../../../tests/fixtures/csv-decimals.json")).unwrap();
     for case in &table {
         let region = case["marks"]
             .as_str()

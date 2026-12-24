@@ -396,7 +396,7 @@ it('an imported ods keeps its formulas in Excel syntax, and they recalculate', a
 
 // calamine 0.39 returns an .xls array formula for every cell of its range; written so,
 // {=A1:A3*10} over B5:B7 was an ordinary formula over a range in each cell, #VALUE! once
-// computed (src/xls_arrays.rs). A legacy array formula keeps its stored values.
+// computed (src/glad/xls_arrays.rs). A legacy array formula keeps its stored values.
 it('an imported xls keeps its array formula over its range and its repeated formulas', async () => {
   const bytes = await client.convertWorkbook(await fixture('legacy-array-formula.xls'))
   const metadata = await open(bytes, 'converted.xlsx')

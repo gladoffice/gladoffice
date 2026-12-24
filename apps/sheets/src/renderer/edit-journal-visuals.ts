@@ -79,7 +79,9 @@ function mergeSeriesEdits(
 ): NonNullable<WorkbookChartEdit['series']> {
   const byIndex = new Map<number, NonNullable<WorkbookChartEdit['series']>[number]>()
   for (const entry of [...(previous ?? []), ...(next ?? [])]) {
-    byIndex.set(entry.index, { ...byIndex.get(entry.index), ...entry })
+    // new values say anew which of them are blank
+    const blanks = entry.values ? { blanks: entry.blanks } : {}
+    byIndex.set(entry.index, { ...byIndex.get(entry.index), ...entry, ...blanks })
   }
   return [...byIndex.values()]
 }
@@ -351,6 +353,7 @@ export function toSaveVisualAdds(journal: EditJournal): WorkbookVisualAdd[] {
           name: series.name,
           categories: [...series.categories],
           values: series.values,
+          ...(series.blanks === undefined ? {} : { blanks: series.blanks }),
           ...(series.valuesRef === undefined ? {} : { valuesRef: series.valuesRef }),
           ...(series.categoriesRef === undefined ? {} : { categoriesRef: series.categoriesRef }),
           ...(series.color === undefined ? {} : { color: series.color }),
