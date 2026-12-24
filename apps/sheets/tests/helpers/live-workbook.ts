@@ -35,24 +35,18 @@ import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
 import { journalCellContentAt, type JournalEntry } from '../../src/renderer/edit-journal'
 import { lazySheetScreenExtent, sheetToRead } from '../../src/renderer/file-cells'
 import { installCachedValueFallbackInterceptor } from '../../src/renderer/formula-cached-fallback'
-import { installFormulaExcelFixes } from '../../src/renderer/formula-excel-fixes'
-import { installDateFunctions } from '../../src/renderer/formula-functions'
+import { installFormulaEngine } from '../../src/renderer/formula-engine'
 import { installFormatRules } from '../../src/renderer/format-rules'
 import { installLineMoves } from '../../src/renderer/line-moves'
-import { installFormulaLexerFix } from '../../src/renderer/formula-lexer-fix'
-import { installFormulaResults } from '../../src/renderer/formula-null-result'
 import {
   FORMULA_STREAM_HOLD_MS,
   installFormulaStreamHold,
 } from '../../src/renderer/formula-stream-hold'
-import { indexedFormulaText } from '../../src/renderer/formula-view'
 import { installHeldFormulas } from '../../src/renderer/held-formulas'
-import { installSupportedFunctionProbe } from '../../src/renderer/function-registry-probe'
 import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
 import { handleSave } from '../../src/renderer/save-actions'
 import { disposeUniver } from '../../src/renderer/univer-dispose'
 import { onCalculationModeChange } from '../../src/renderer/calc-options'
-import { installTableReferences } from '../../src/renderer/table-references'
 import { readSheetRangeMapped } from '../../src/renderer/univer-sync'
 import {
   installJournalSuppressionUndoFilter,
@@ -133,16 +127,9 @@ export async function liveWorkbook(
   const lazy = ref<LazyWorkbookState | null>(null)
   onCalculationModeChange(runtime, () => {})
   installFormulaStreamHold(runtime)
-  installSupportedFunctionProbe(runtime)
   installCachedValueFallbackInterceptor(runtime, lazy)
   installNumberFormatFix(runtime, () => false)
-  installDateFunctions(runtime, () => false)
-  installFormulaExcelFixes(runtime, (sheet, row, column) =>
-    indexedFormulaText(lazy.current, sheet, row, column),
-  )
-  installFormulaLexerFix(runtime)
-  installTableReferences(runtime, lazy)
-  installFormulaResults(runtime, lazy)
+  installFormulaEngine(runtime, lazy)
   installFormatRules(runtime)
   installLineMoves(runtime)
   installHeldFormulas(runtime, lazy)
