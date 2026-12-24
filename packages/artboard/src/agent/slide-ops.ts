@@ -60,7 +60,7 @@ import {
   pageRef,
   picture,
   pictureOf,
-  styleValue,
+  fontName,
   texture,
   textureOf,
   type OpContext,
@@ -286,8 +286,8 @@ export const SLIDE_OP_SCHEMAS = {
         .record(z.string(), themeColor)
         .optional()
         .describe('"#rrggbb" for any of dk1 lt1 dk2 lt2 accent1–accent6 hlink folHlink'),
-      majorFont: styleValue.optional().describe('heading font family'),
-      minorFont: styleValue.optional().describe('body font family'),
+      majorFont: fontName.optional().describe('heading font family'),
+      minorFont: fontName.optional().describe('body font family'),
     })
     .describe(
       "Apply a theme to the whole document: colours equal to the old theme's slots and text in its fonts take the new ones",

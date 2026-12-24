@@ -45,7 +45,7 @@ import {
   pageIndex,
   pageRef,
   paragraphs,
-  styleValue,
+  fontName,
   type OpRecord,
 } from './op-common'
 
@@ -140,7 +140,7 @@ export const TABLE_OP_SCHEMAS = {
         .optional()
         .describe('text by row then column (missing cells stay empty)'),
       style: tableStyle.optional(),
-      fontFamily: styleValue.optional(),
+      fontFamily: fontName.optional(),
       fontSize: z.number().min(6).max(600).optional().describe('px'),
       color: color.optional(),
     })

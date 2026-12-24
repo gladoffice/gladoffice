@@ -26,7 +26,7 @@ import { MASKS, RADIUS_HINT } from '../utils/mask'
 import { COMPOSITE_GUIDE, COMPOSITE_KEYS, COMPOSITE_SETTABLE } from './composite-fields'
 import { INTERACTIVE_GUIDE } from './interactive-ops'
 import { FORM_GUIDE } from './form-ops'
-import { color, fill, fontStretch, fontVariation, paragraphs, styleValue } from './op-common'
+import { color, fill, fontName, fontStretch, fontVariation, paragraphs } from './op-common'
 import * as strokes from './stroke-fields'
 
 const gap = z.number().min(0).max(LIMITS.gap)
@@ -34,7 +34,7 @@ const insets = z.object({ l: gap, t: gap, r: gap, b: gap }).strict()
 const strokeStyle = z.enum(['solid', 'dashed', 'dotted', 'dash-dot'])
 const lineCap = z.enum(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
 const textStyle = {
-  fontFamily: styleValue,
+  fontFamily: fontName,
   fontSize: z.number().min(6).max(600).describe('px'),
   fontWeight: z.number().min(1).max(1000).describe('CSS weight units'),
   italic: z.boolean(),
