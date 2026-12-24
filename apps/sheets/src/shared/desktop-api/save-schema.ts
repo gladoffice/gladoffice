@@ -669,6 +669,9 @@ export const workbookSaveRequestSchema = z
     reopen: z.boolean().optional(),
     edits: z.array(workbookCellEditSchema).max(MAX_SAVE_EDITS),
     bulkConstantFills: z.array(workbookBulkConstantFillSchema).max(1_000).optional(),
+    /// Areas of formulas that keep the file's value, as the save leaves them; an
+    /// area may hold cells of their arrays too.
+    heldCells: z.array(cellAreaSchema.extend({ sheetId: z.string().min(1) })).optional(),
     structuralOps: z.array(workbookStructuralOpSchema).max(1_000),
     chartEdits: z.array(workbookChartEditSchema).max(100),
     visualEdits: z.array(workbookVisualEditSchema).max(100),

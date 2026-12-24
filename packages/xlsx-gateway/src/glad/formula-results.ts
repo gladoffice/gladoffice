@@ -4,7 +4,8 @@
 // an engine-computed value into <v>. A save that changes what formulas may read leaves every
 // formula cell, and every cell of an array or data-table range (as the sheet has it now, or
 // as the original file had it before this save), without its cached value, keeps exactly
-// what the save itself wrote, and asks for a full calculation on open. One classifier and
+// what the save itself wrote, and asks for a full calculation on open. Only the formulas the editor
+// held to the file's value all along keep it (spreadsheet.md, Held values). One classifier and
 // one function for the editor and the CLI. Every part is read through the canonical reader
 // (canonical-xml.ts): a part the save cannot rewrite safely stops it.
 import { SPREADSHEETML_NAMESPACES } from '@gladoffice/ooxml-repair/opc'
@@ -114,6 +115,8 @@ export interface BatchCells {
    * the saved sheet's coordinates; a cell inside one counts as written
    */
   readonly filled?: ReadonlyMap<string, readonly Area[]>
+  /** where formulas stand that keep their value, 0-based likewise */
+  readonly held?: ReadonlyMap<string, readonly Area[]>
   /** the row and column operations, in order */
   readonly structural: ReadonlyMap<string, readonly StructuralOp[]>
   /** original name → saved name; a sheet added in the batch has no original */
@@ -130,6 +133,7 @@ export interface AddedSheet {
   readonly source?: string
   readonly written: readonly CellRef[]
   readonly filled?: readonly Area[]
+  readonly held?: readonly Area[]
   readonly structural: readonly StructuralOp[]
 }
 
@@ -227,6 +231,9 @@ export interface StripOptions {
   readonly filled?: readonly Area[]
   /** the original file's ranges in the saved sheet's coordinates (shiftedRanges) */
   readonly former?: readonly Area[]
+  /** the formulas that keep their value, 1-based; an array keeps its extent and results with it,
+   *  unless the save wrote into them */
+  readonly held?: readonly Area[]
   /** the part, named in a refusal */
   readonly part?: string
   /**
@@ -235,6 +242,24 @@ export interface StripOptions {
    */
   readonly dynamic?: ReadonlySet<number>
 }
+
+/** Areas asked for cell by cell on the way down: the cost grows with the cells, not with cells
+ *  times areas. */
+function areasByRow(given: readonly Area[] = []) {
+  const ahead = [...given].sort((a, b) => b.top - a.top)
+  let here: Area[] = []
+  return {
+    add: (area: Area) => void here.push(area),
+    reach(row: number) {
+      while (ahead.length > 0 && ahead.at(-1)!.top <= row) here.push(ahead.pop()!)
+      if (here.some((area) => area.bottom < row)) here = here.filter((area) => area.bottom >= row)
+    },
+    has: (row: number, column: number) => here.some((area) => contains(area, row, column)),
+  }
+}
+
+const contains = (area: Area, row: number, column: number) =>
+  row >= area.top && row <= area.bottom && column >= area.left && column <= area.right
 
 /** Column 3 as "C". */
 function columnLetters(column: number): string {
@@ -261,14 +286,17 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
   const written = options.written ?? new Set<string>()
   const filled = options.filled ?? []
   const dynamic = options.dynamic ?? new Set<number>()
-  // former ranges not reached yet, by first row; those the rows are inside
-  const pending = [...(options.former ?? [])].sort((a, b) => b.top - a.top)
-  let former: Area[] = []
-  let active: Area[] = []
-  const inside = (areas: readonly Area[], row: number, column: number) =>
-    areas.some(
-      (area) =>
-        row >= area.top && row <= area.bottom && column >= area.left && column <= area.right,
+  const held = areasByRow(options.held)
+  const former = areasByRow(options.former)
+  const active = areasByRow()
+  const kept = areasByRow()
+  const writtenCells = [...written].map((key) => key.split('|').map(Number) as [number, number])
+  /// Excel finds the results of such an array blocked
+  const isWrittenInto = (area: Area) =>
+    writtenCells.some(([row, column]) => contains(area, row, column)) ||
+    filled.some(
+      ({ top, left, bottom, right }) =>
+        top <= area.bottom && bottom >= area.top && left <= area.right && right >= area.left,
     )
   return (band) => {
     const xml = canonicalPart(band, part)
@@ -282,6 +310,7 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
           row: number
           column: number
           formula: boolean
+          held: boolean
           anchor: boolean
           open: number | undefined
           drops: { local: string; from: number; to: number }[]
@@ -293,9 +322,10 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
       const ranged =
         !current.anchor &&
         !written.has(`${current.row}|${current.column}`) &&
-        !inside(filled, current.row, current.column) &&
-        (inside(active, current.row, current.column) || inside(former, current.row, current.column))
-      if (!current.formula && !ranged) return
+        !filled.some((area) => contains(area, current.row, current.column)) &&
+        !kept.has(current.row, current.column) &&
+        (active.has(current.row, current.column) || former.has(current.row, current.column))
+      if (current.formula ? current.held : !ranged) return
       const edits: { from: number; to: number; text: string }[] = []
       const { tag } = current
       if (attributeValue(tag, 't') !== undefined)
@@ -320,19 +350,27 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
         if (tag.depth !== cell.tag.depth + 1 || !ours(tag)) continue
         if (tag.kind === 'start' && tag.local === 'f') {
           cell.formula = true
+          cell.held = held.has(cell.row, cell.column)
           const type = attributeValue(tag, 't')
           const ref = attributeValue(tag, 'ref')
           if ((type === 'array' || type === 'dataTable') && ref) {
             const area = areaOf(ref)
             if (!area) throw unreadable(part)
-            active.push(area)
+            if (cell.held && isWrittenInto(area)) cell.held = false
+            ;(cell.held ? kept : active).add(area)
             cell.anchor = true
             const own = `${columnLetters(cell.column)}${cell.row}`
             const written = attributeValue(cell.tag, 'cm')
             const cm = xsdUnsignedInt(written)
             if (written !== undefined && cm === undefined)
               throw new FormulaResultsError(part, `has a cell metadata index cm="${written}"`)
-            if (type === 'array' && cm !== undefined && dynamic.has(cm) && ref !== own)
+            if (
+              type === 'array' &&
+              cm !== undefined &&
+              dynamic.has(cm) &&
+              ref !== own &&
+              !cell.held
+            )
               cell.extent = {
                 from: tag.start,
                 to: tag.end,
@@ -357,15 +395,7 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
         if (!Number.isInteger(next) || next < 1 || next < row) throw unreadable(part)
         row = next
         column = 0
-        // ranges the rows have passed can hold no later cell; ranges the rows reach join
-        if (active.some((area) => area.bottom < row))
-          active = active.filter((area) => area.bottom >= row)
-        if (former.some((area) => area.bottom < row))
-          former = former.filter((area) => area.bottom >= row)
-        while (pending.length && pending.at(-1)!.top <= row) {
-          const area = pending.pop()!
-          if (area.bottom >= row) former.push(area)
-        }
+        for (const areas of [held, former, active, kept]) areas.reach(row)
       } else if (tag.local === 'c') {
         const r = attributeValue(tag, 'r')
         const at = r === undefined ? { row, column: column + 1 } : cellAt(r)
@@ -376,6 +406,7 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
           row: at.row,
           column,
           formula: false,
+          held: false,
           anchor: false,
           open: undefined,
           drops: [],
@@ -508,7 +539,8 @@ export async function sheetStripOptions(
     const filled = (added ? (added.filled ?? []) : (batch?.filled?.get(from!) ?? [])).map(
       toStripper,
     )
-    plan.set(sheet, { written, filled, former, dynamic })
+    const held = (added ? (added.held ?? []) : (batch?.held?.get(from!) ?? [])).map(toStripper)
+    plan.set(sheet, { written, filled, former, held, dynamic })
   }
   return plan
 }

@@ -45,6 +45,7 @@ import {
   installFormulaStreamHold,
 } from '../../src/renderer/formula-stream-hold'
 import { indexedFormulaText } from '../../src/renderer/formula-view'
+import { installHeldFormulas } from '../../src/renderer/held-formulas'
 import { installSupportedFunctionProbe } from '../../src/renderer/function-registry-probe'
 import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
 import { handleSave } from '../../src/renderer/save-actions'
@@ -133,6 +134,7 @@ export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
   installFormulaNullResultFix(runtime)
   installFormatRules(runtime)
   installLineMoves(runtime)
+  installHeldFormulas(runtime, lazy)
   installFormatControllers(runtime)
   const chrome = { openDialog() {}, closeDialog() {}, dialog: null }
   installJournalListener({
@@ -232,15 +234,12 @@ export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
     formulasShown: () =>
       book.getSheets().flatMap((worksheet) => {
         const sheet = worksheet.getSheetName()
-        const id = worksheet.getSheetId()
         const found: { sheet: string; row: number; column: number; formula: string }[] = []
         worksheet
           .getSheet()
           .getCellMatrix()
           .forValue((row, column) => {
-            const formula =
-              worksheet.getRange(row, column).getFormula() ||
-              indexedFormulaText(lazy.current, id, row, column)
+            const formula = worksheet.getRange(row, column).getFormula()
             if (formula) found.push({ sheet, row, column, formula })
           })
         return found

@@ -38,6 +38,7 @@ import {
   recordCachedFormulaValues,
   patchWorksheetRange,
 } from './worksheet-patch'
+import type { GridCell } from '../held-cells'
 import { formulaCellKeepsCache } from './formula-cache'
 import { inheritedWrapLookup } from './wrap-autofit'
 
@@ -208,7 +209,7 @@ export function degradeCostlyFormulas(
   state: LazyWorkbookState,
   sheetName: string,
   cells: WorkbookRangeResult['cells'],
-): WorkbookRangeResult['cells'] {
+): GridCell[] {
   return degradeQuadraticFormulaCells(
     cells,
     sheetName,

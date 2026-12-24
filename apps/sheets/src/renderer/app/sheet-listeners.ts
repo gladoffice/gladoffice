@@ -26,6 +26,7 @@ import {
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
   DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
   IUndoRedoService,
+  LocaleService,
   type IRange,
 } from '@univerjs/core'
 import { collectCellFormulaTexts, quadraticFormulaError } from '../formula-cost'
@@ -93,6 +94,7 @@ import {
   BLOCKED_COMMAND_PATTERN,
 } from '../app-constants'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
+import { holdsArrayResults } from '../held-formulas'
 import { onlyFollows } from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapFilterRange, mapProtectedRanges } from '../moved-file-state'
@@ -801,6 +803,19 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       if (!isFilter && !isAddedSheet && (!state.formulaMode || !state.flags.preloadComplete)) {
         event.cancel = true
         setMessage(t('appNeedFullLoadSort'))
+        return
+      }
+      const { unitId, range } = (event.params ?? {}) as { unitId?: string; range?: IRange }
+      if (
+        /\.(?:sort|reorder)-range$/.test(event.id) &&
+        unitId !== undefined &&
+        subUnitId !== undefined &&
+        range &&
+        holdsArrayResults(runtime, lazyWorkbookRef, { unitId, subUnitId }, range)
+      ) {
+        event.cancel = true
+        const locale = runtime.univer.__getInjector().get(LocaleService)
+        setMessage(locale.t('sheets-sort-ui.error.formula-array'))
         return
       }
       if (

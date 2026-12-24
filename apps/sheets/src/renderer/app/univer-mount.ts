@@ -86,6 +86,7 @@ import { installCfFormulaFold } from '../cf-formula-fold'
 import { installSheetRenameFix } from '../sheet-rename-fix'
 import { installArrowCollapse } from '../arrow-collapse-fix'
 import { installCtrlDragFill } from '../ctrl-drag-fill'
+import { installHeldFormulas } from '../held-formulas'
 import { installContextSubmenuReopenFix } from '../context-submenu-reopen-fix'
 import { installUniverMenuFit } from '../univer-menu-fit'
 import { installMenuInputEnter } from '../menu-input-enter'
@@ -473,6 +474,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // then move one step (Excel), instead of stepping past the range edge.
   const arrowCollapseDisposable = installArrowCollapse(runtime)
   const ctrlDragFillDisposable = installCtrlDragFill(runtime)
+  installHeldFormulas(runtime, lazyWorkbookRef)
   // A context-menu submenu re-hovered within Univer's close delay stays
   // invisible; re-trigger its positioning (gladoffice#337).
   const contextSubmenuReopenDisposable = installContextSubmenuReopenFix()

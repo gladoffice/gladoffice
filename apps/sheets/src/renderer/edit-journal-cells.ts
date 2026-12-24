@@ -12,6 +12,7 @@ import {
   sheetOpCount,
 } from './edit-journal'
 import { unescapeCssLeadingDigit, toNeutralStyle } from './edit-journal-styles'
+import { isHeld } from './held-cells'
 
 /// Ingests a `sheet.mutation.set-range-values` payload. Returns the entries
 /// that were recorded. `resolveSharedFormula` materializes shared-formula
@@ -215,7 +216,10 @@ function mergeIntoJournal(
   let sheetEntries = journal.cells.get(sheetId)
   const previous = sheetEntries?.get(`${row}:${column}`)
   const entry = mergeCellIntoEntry(previous, row, column, cell)
-  if (!entry) return null
+  if (!entry) {
+    if (previous && isHeld(cell)) sheetEntries!.delete(`${row}:${column}`)
+    return isHeld(cell) ? (previous ?? null) : null
+  }
   if (!sheetEntries) {
     sheetEntries = new Map()
     journal.cells.set(sheetId, sheetEntries)
@@ -264,7 +268,13 @@ function mergeCellIntoEntry(
       : undefined
   let rich = previous?.rich
   const richText = extractRichText(data.p)
-  if (formulaText) {
+  if (isHeld(data)) {
+    // an undo brought the file's own cell back: of the content nothing is the user's
+    hasValue = false
+    value = null
+    formula = undefined
+    rich = undefined
+  } else if (formulaText) {
     hasValue = true
     value = null
     formula = formulaText

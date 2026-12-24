@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // An edit of the oracle (formula-oracle.ts) given to an opened workbook the way a user gives it.
 import { Dimension, Direction, RANGE_TYPE } from '@univerjs/core'
+import { heldCopyHook } from '../../src/renderer/held-formulas'
 import type { Box, Edit } from './formula-oracle'
 import type { liveWorkbook } from './live-workbook'
 import { sheetClipboard } from './sheet-clipboard'
@@ -105,6 +106,7 @@ export async function perform(b: Live, edit: Edit): Promise<boolean> {
     case 'paste': {
       const { r0, c0, r1, c1 } = edit.box
       const clipboard = sheetClipboard(b.runtime.univer.__getInjector(), () => sheet.getSheet())
+      clipboard.addClipboardHook!(heldCopyHook(b.runtime, { current: b.state() }))
       sheet.getRange(r0, c0, r1 - r0 + 1, c1 - c0 + 1).activate()
       await clipboard.copy!()
       sheet.getRange(edit.row, edit.column).activate()

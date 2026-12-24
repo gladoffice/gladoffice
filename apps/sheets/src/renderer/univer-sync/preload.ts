@@ -3,7 +3,6 @@
 import { keepActiveSheet } from '../sheet-focus'
 import type { IRange } from '@univerjs/core'
 import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import type { WorkbookRangeResult } from '../../shared/desktop-api'
 import { t } from '../i18n/locale'
 import {
   fileRangeToScreenRange,
@@ -27,6 +26,7 @@ import {
   applyRowProperties,
 } from './row-properties'
 import { recordCachedFormulaValues, patchWorksheetRange, applyMerges } from './worksheet-patch'
+import type { GridCell } from '../held-cells'
 import { formulaCellKeepsCache } from './formula-cache'
 import {
   inheritedWrapLookup,
@@ -43,17 +43,16 @@ import { installDecorations } from './decorations'
 /// a master's `<f t="array" ref>` covers except the master itself. Masters
 /// sit at the range's top-left, so ascending row-block order sees each master
 /// before its followers. Coordinates are screen-space (mapped through `ops`).
+/// `true` for those of a master that is held: they keep the file's values too,
+/// as it never spills here again.
 export function collectArrayFollowers(
-  followers: Set<string>,
-  cells: WorkbookRangeResult['cells'],
+  followers: Map<string, boolean>,
+  cells: readonly GridCell[],
   ops: Parameters<typeof fileRangeToScreenRange>[0],
 ): void {
   for (const cell of cells) {
-    if (!cell.arrayRef || !cell.formula) continue
-    // A master installed as its cached value (usable cache, unsupported
-    // function, Google DUMMYFUNCTION, unresolved name) never spills again —
-    // blanking its followers would empty the range.
-    if (formulaCellKeepsCache(cell)) continue
+    if (!cell.arrayRef || !(cell.formula || cell.held)) continue
+    const isHeld = cell.held === true || formulaCellKeepsCache(cell)
     let bounds: IRange
     try {
       bounds = parseRange(cell.arrayRef)
@@ -68,7 +67,7 @@ export function collectArrayFollowers(
       for (let row = rect.startRow; row <= rect.endRow; row += 1) {
         for (let column = rect.startColumn; column <= rect.endColumn; column += 1) {
           if (row === cell.row && column === cell.column) continue
-          followers.add(`${row}:${column}`)
+          followers.set(`${row}:${column}`, isHeld)
         }
       }
     }
@@ -104,7 +103,7 @@ async function preloadEntireWorkbookInner(
     if (!worksheet) continue
     const sheetId = sheet.id
     const rowsPerBlock = Math.max(1, Math.floor(SIDECAR_RANGE_CELL_LIMIT / sheet.columnCount))
-    const arrayFollowers = new Set<string>()
+    const arrayFollowers = new Map<string, boolean>()
     for (let startRow = 0; startRow < sheet.rowCount; startRow += rowsPerBlock) {
       if (lazyWorkbookRef.current !== state) return
       const range: IRange = {

@@ -1755,7 +1755,8 @@ user's reach the print, but not with fit to pages`.
     that typed that value are removed, the formula is kept. So are the cells of every
     array and data-table range (`<f t="array" ref>`, `<f t="dataTable" ref>`: legacy
     arrays, dynamic-array spills, data-table results), whose values come from that
-    formula. `<calcPr fullCalcOnLoad="1">` is set, a new `calcPr` written in schema order
+    formula. Only formulas the editor held to the file's value keep it (Held values below).
+    `<calcPr fullCalcOnLoad="1">` is set, a new `calcPr` written in schema order
     (CT_Workbook: after `sheets`, `functionGroups`, `externalReferences` and
     `definedNames`, before `oleSize` and the rest). A save that changes only formatting
     or metadata keeps every `<v>` byte for byte. The function is the gateway's
@@ -1960,7 +1961,7 @@ user's reach the print, but not with fit to pages`.
     in the same batch stays. A dynamic-array anchor (a cell whose `cm` names a cell
     metadata record that `xl/metadata.xml` marks `fDynamic="1"` under `XLDAPR`; Codex
     review 13; `cm` read as the xsd:unsignedInt it is, so `cm="01"` and `cm=" +1"` are
-    record 1) keeps only its own address as its `ref` on such a save: the spill is Excel's to compute on open, and a
+    record 1) keeps only its own address as its `ref` on such a save, unless it is held: the spill is Excel's to compute on open, and a
     value written inside the old spill is outside every range when the reopened file is
     saved again. Any other array (no `cm`, or one not marked dynamic) and a data table keep their extents.
     One reader (`dynamicArrayMetadata`,
@@ -2903,6 +2904,40 @@ saves its drawing and undoes`;
     `edits in a striped table give no cell a style the file did not` (sort, move, fill and
     paste); and
     `packages/xlsx-gateway/tests/move-references.test.ts`.
+- **Held values (2026-12-24).** A formula our engine does not compute as Excel does is held: the
+  grid has the value the file gave it and no formula, so Univer neither reads nor computes it,
+  and what reads the cell reads that value. Held are, with a value to keep: array formulas with
+  their results, table references, external workbooks, names, functions the engine lacks or that
+  depend on the locale, outside sources (`formulaCellKeepsCache`), and formulas that would take
+  too long (`degradeCostlyFormulas`). A workbook too large to compute here holds them all.
+  - The formula bar, Show Formulas, a copy, a fill and the assistant's reads and edits get the
+    formula from the file, by the cell's place there (`file-cells.ts`), as it reads after all
+    that moved (`held-formulas.ts`). A copy is an ordinary formula; of an array's results the
+    values are copied.
+  - A range with results of such an array is not sorted, as in Excel; the status bar says so.
+  - The mark is on the cell (`custom.held`, `apps/sheets/src/renderer/held-cells.ts`) and goes
+    where the whole cell goes: a move, a sort, a copied sheet, an Undo. Any other write of a
+    content ends it. An Undo that brings such a cell back takes what the user wrote there out
+    of the journal, so the file's formula stays; a formula an Undo brings back as the file has
+    it is no edit either.
+  - A save sends where the held cells stand, and they keep their `<v>`; an array keeps its
+    `ref` and its results. With a value written among them it does not: Excel finds such an
+    array blocked, and would take the written value for one of its results. In a workbook too
+    large to compute nothing is sent: an edit may have changed any of the values.
+    Excel computes all of them on open; opened here again they show what they showed.
+  - After an array's formula is overwritten here, its other results stay on the screen until the
+    file is opened again; the saved file does not have them.
+    Acceptance (`apps/sheets/tests/held-values-live.test.ts`; each begins
+    `formulas held to the value of the file`):
+    `keep it in the saved file, where the others lose theirs, and show it when opened again`,
+    `are the file's again when what was typed over them is undone`,
+    `go with their cells to another sheet, down with a sort and past a new row`,
+    `are copied as formulas, and the copies are not held`,
+    `of an array end where a value stands in its way, as Excel then finds it blocked`,
+    `are formulas to the assistant and to who replaces a text`,
+    `of an array are not sorted apart`;
+    (`packages/xlsx-gateway/tests/formula-results.test.ts`)
+    `leaves a held formula its value, and a held array its results and extent`.
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured

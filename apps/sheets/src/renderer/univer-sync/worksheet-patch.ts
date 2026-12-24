@@ -31,6 +31,7 @@ import {
 } from '../univer-state'
 import { noteFormulaStreamChunk } from '../formula-stream-hold'
 import { type HiddenRowsInfo, withRowColOverrides } from './row-properties'
+import { hold, type GridCell } from '../held-cells'
 import { cachedFormulaCellData, formulaCellKeepsCache, EXCEL_ERROR_LITERALS } from './formula-cache'
 import { numericWrapOverride, shrinkToFitApplies, joinManualBreaks } from './wrap-autofit'
 import { applyTableBanding, applyPivotStyling } from './table-pivot-styling'
@@ -186,7 +187,7 @@ export function patchWorksheetRange(
   worksheet: UniverWorksheet,
   previousRange: IRange | undefined,
   range: IRange,
-  cells: WorkbookRangeResult['cells'],
+  cells: readonly GridCell[],
   styles: readonly WorkbookCellStyle[],
   hyperlinks: WorkbookRangeResult['hyperlinks'],
   tables: WorkbookFile['sheets'][number]['tables'],
@@ -196,7 +197,7 @@ export function patchWorksheetRange(
   journal?: EditJournal,
   pinned?: ReadonlyMap<string, PinnedClosureCell>,
   recalcOverlay?: ReadonlyMap<string, PinnedClosureCell>,
-  arrayFollowers?: ReadonlySet<string>,
+  arrayFollowers?: ReadonlyMap<string, boolean>,
   rowColStyleKeys?: ReadonlySet<string>,
   inheritedWrap?: (row: number, column: number) => boolean,
   hiddenRows?: HiddenRowsInfo,
@@ -273,9 +274,13 @@ export function applyPinnedOverlay(
       column,
       cell.f !== undefined
         ? cachedFormulaCellData(cell.f, cell.v)
-        : typeof cell.v === 'string' && cell.v !== ''
-          ? { v: cell.v, t: CellValueType.STRING }
-          : { v: cell.v ?? null },
+        : {
+            ...(typeof cell.v === 'string' && cell.v !== ''
+              ? { v: cell.v, t: CellValueType.STRING }
+              : { v: cell.v ?? null }),
+            // a newer result of the formula, which still is the file's
+            custom: worksheet.getSheet().getCellRaw(row, column)?.custom,
+          },
     )
   }
   cells.write(worksheet)
@@ -448,13 +453,13 @@ export function patchWorksheetRangeInner(
   worksheet: UniverWorksheet,
   previousRange: IRange | undefined,
   range: IRange,
-  cells: WorkbookRangeResult['cells'],
+  cells: readonly GridCell[],
   styles: readonly WorkbookCellStyle[],
   tables: WorkbookFile['sheets'][number]['tables'],
   pivotTables: WorkbookFile['sheets'][number]['pivotTables'],
   freeze: WorkbookFile['sheets'][number]['freeze'],
   useFormulas: boolean,
-  arrayFollowers?: ReadonlySet<string>,
+  arrayFollowers?: ReadonlyMap<string, boolean>,
   rowColStyleKeys?: ReadonlySet<string>,
   inheritedWrap?: (row: number, column: number) => boolean,
   pinnedKeys?: ReadonlySet<string>,
@@ -520,7 +525,8 @@ export function patchWorksheetRangeInner(
     // spill with #SPILL!; keep the style, let the engine fill the content.
     // Clear explicitly — an earlier viewport install may have put the
     // cached value there, and a bare style patch would leave it.
-    if (useFormulas && arrayFollowers?.has(`${cell.row}:${cell.column}`)) {
+    const follows = arrayFollowers?.get(`${cell.row}:${cell.column}`)
+    if (useFormulas && follows === false) {
       if (row) {
         row[cell.column - range.startColumn] = {
           v: null,
@@ -647,6 +653,8 @@ export function patchWorksheetRangeInner(
         const data = row[cell.column - range.startColumn]!
         data.custom = { ...data.custom, accountingUnderline: effectiveStyle.underlineStyle }
       }
+      if (cell.held || follows || (cell.formula && (keepsCache || !useFormulas)))
+        row[cell.column - range.startColumn] = hold(row[cell.column - range.startColumn]!)
       // Only cells with their own xf override row/col defaults.
       if (effectiveStyle && rowColStyleKeys?.size) {
         overrideCells.push([cell.row - range.startRow, cell.column - range.startColumn])

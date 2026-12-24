@@ -25,6 +25,8 @@ import {
   toSaveVisualEdits,
 } from './edit-journal'
 import type { FormatFault } from './format-rules'
+import { fileFormulaAt } from './file-cells'
+import { heldCells } from './held-cells'
 import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
@@ -69,7 +71,13 @@ export async function handleSave(
     }
     return 'failed'
   }
-  const edits = toSaveEdits(state.editJournal)
+  const edits = toSaveEdits(state.editJournal).flatMap((edit) => {
+    const { formula, ...rest } = edit
+    if (!formula || formula !== fileFormulaAt(state, edit.sheetId, edit.row, edit.column))
+      return [edit]
+    // brought back by an undo: the file's own, with all the file has around it
+    return edit.style || edit.styleReset ? [{ ...rest, writeValue: false }] : []
+  })
   const bulkConstantFills = toSaveBulkConstantFills(state.editJournal)
   const structuralOps = toSaveStructuralOps(state.editJournal)
   const chartEdits = toSaveChartEdits(state.editJournal)
@@ -198,6 +206,7 @@ export async function handleSave(
       // the second phase needs the first phase's output as a session of its own
       ...(splitSave ? { reopen: true } : {}),
       edits,
+      heldCells: heldCells(ctx.univerRef.current, state),
       bulkConstantFills,
       structuralOps,
       chartEdits,
