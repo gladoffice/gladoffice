@@ -22,6 +22,7 @@ import { applyDefinedNames, applyWorkbookNotes } from '../../src/renderer/univer
 import { applyConditionalRules } from '../../src/renderer/univer-sync/conditional-format'
 import { applyDataValidations } from '../../src/renderer/univer-sync/data-validation'
 import { applySheetFilter } from '../../src/renderer/univer-sync/filters'
+import { applyRowProperties } from '../../src/renderer/univer-sync/row-properties'
 import { journalSuppression } from '../../src/renderer/univer-state'
 import {
   workbookSaveRequestSchema,
@@ -90,7 +91,13 @@ export function madeWorkbook(after = '', other = ''): Uint8Array {
 export const textParts = (bytes: Uint8Array): Record<string, string> =>
   Object.fromEntries(Object.entries(parts(bytes)).map(([name, data]) => [name, strFromU8(data)]))
 
-export async function editWorkbook(client: XlsxWorkerClient, bytes: Uint8Array, at = 0) {
+/** `rows` puts the file's row heights and hidden rows into the grid too. */
+export async function editWorkbook(
+  client: XlsxWorkerClient,
+  bytes: Uint8Array,
+  at = 0,
+  { rows = false } = {},
+) {
   const engine = await loadXlsxEngine()
   const meta = engine.open(bytes, 'test.xlsx', 'en', undefined) as WorkbookFile
   const sheet = meta.sheets[at]!
@@ -148,6 +155,7 @@ export async function editWorkbook(client: XlsxWorkerClient, bytes: Uint8Array, 
   state.editJournal.cells.clear()
   for (const applied of [state.appliedCfSheets, state.appliedDvSheets, state.appliedFilterSheets])
     applied.delete('data')
+  if (rows) applyRowProperties(f.runtime, worksheet, state, 'data', read.rows)
   await applyConditionalRules(worksheet, state, 'data', read.conditionalRules)
   applyDataValidations(f.runtime, state, 'data', read.dataValidations)
   applySheetFilter(f.runtime, worksheet, state, 'data', read.autoFilter, read.autoFilterColumns)

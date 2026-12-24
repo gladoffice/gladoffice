@@ -2846,8 +2846,9 @@ saves its drawing and undoes`;
   (`takes along the part of a rule whose cells move, and drops the part a block covers`). A table
   wholly inside goes along with its filter and its sort, also one made in the same session, and so
   does the sheet's own filter; of one the block takes only a part of nothing moves but the cells.
-  A drag that would lay a table over another is refused at once, and by the save. The journal
-  keeps the move as one `move-range`
+  A drag that touches the sheet's own filter is an edit of that filter: the save writes it and the
+  rows it hides as the screen has them. A drag that would lay a table over another or over that
+  filter is refused at once, and by the save. The journal keeps the move as one `move-range`
   operation in order with inserted and deleted rows, and an Undo takes it out again (a block
   dragged there and back by hand is two moves); the
   moved cells and formulas are cell edits. The save moves the links (a link the block
@@ -2865,10 +2866,12 @@ saves its drawing and undoes`;
   (`line-moves.test.ts`: such a move is no edit of the rules and notes)
   `a dragged block takes its rules and notes along in the file, and Undo leaves nothing to save`;
   (`table-drag.test.ts`) `Undo and Redo take the table back and forth`,
-  `a part of a table leaves it where it is`,
+  `a part of a table leaves it where it is, with its filter`,
   `a table made in the same session goes along, and none lands on another`,
   `a column inserted in it stays in its place, and formulas go on reading it by name`,
-  `the filter of the sheet goes along with a block that holds it`;
+  `the filter of the sheet goes along with a block that holds it, on the screen and in the file`,
+  `the filter of the sheet takes in the rows of a block laid over its end, on the screen and in the file`,
+  `the filter of the sheet and a table are not laid over each other, and go along together`;
   (`table-headers.test.ts`, a table on a dragged block)
   `goes along with its filter and its sort, and keeps its columns`,
   `is refused where another table stands`;
