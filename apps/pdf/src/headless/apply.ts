@@ -26,7 +26,7 @@ import { PdfDocument } from '../engine/pdfium/document';
 import { drawUndrawnText } from '../engine/pdfium/undrawn-text';
 import { pageHasText } from '../engine/pdfium/page-content';
 import type { ImageSource } from '../engine/pdfium/objects';
-import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
+import { canModifyDocument, isEncrypted, userPermissions } from '../engine/pdfium/security';
 import {
   allFields,
   flattenForms,
@@ -43,7 +43,7 @@ import {
   replacePages,
   rotatePages,
 } from '../engine/pdfium/pages';
-import { reorderPages } from '../engine/pdfdoc/reorder';
+import { movePages, reorderPages } from '../engine/pdfdoc/reorder';
 import { readFormScripts } from '../engine/forms/scripts';
 import { writePdfInfo, type PdfInfo } from '../engine/pdfium/info';
 import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
@@ -447,9 +447,12 @@ async function pageOp(
         operation.kind === 'reorder'
           ? operation.order
           : Array.from({ length: count }, (_, i) => count - 1 - i);
-      const bytes = await reorderPages(saveDocument(state.doc), order);
-      state.doc.dispose();
-      state.doc = await PdfDocument.open(bytes, env.password);
+      if (isEncrypted(state.doc)) movePages(state.doc, order);
+      else {
+        const bytes = await reorderPages(saveDocument(state.doc), order);
+        state.doc.dispose();
+        state.doc = await PdfDocument.open(bytes, env.password);
+      }
       state.edited = true;
       return operation.kind === 'reorder' ? 'reordered the pages' : 'reversed the pages';
     }
@@ -483,6 +486,7 @@ const NEED_WORDS = {
   copy: 'copying its content',
   annotate: 'annotations',
   fillForms: 'filling its fields',
+  assemble: 'turning, adding, deleting or moving its pages',
 };
 
 const NO_PAGES =
