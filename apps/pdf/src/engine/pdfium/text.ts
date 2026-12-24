@@ -11,6 +11,8 @@ export const FPDF_PAGEOBJ_IMAGE = 3;
 export const FPDF_PAGEOBJ_FORM = 5;
 
 type Box = [number, number, number, number];
+/** An OCR layer's letters have no ink, and PDFium gives them a height of 0.01 points. */
+const NO_INK = 0.05;
 
 /** Run `fn` with a loaded FPDF_TEXTPAGE, closing it afterwards. */
 export function withTextPage<T>(doc: PdfDocument, index: number, fn: (textPage: number) => T): T {
@@ -67,7 +69,8 @@ export function readLetters(doc: PdfDocument, index: number): { text: string; bo
         const text = code && code <= 0x10ffff ? String.fromCodePoint(code) : '';
         if (text.trim() && m.FPDFText_GetCharBox(tp, i, p, p + 8, p + 16, p + 24)) {
           const [left, right, bottom, top] = [0, 8, 16, 24].map((at) => readF64(m, p + at)) as Box;
-          if (right > left && top > bottom) return { text, box: { left, right, bottom, top } };
+          if (right > left && top - bottom > NO_INK)
+            return { text, box: { left, right, bottom, top } };
         }
         if (!m.FPDFText_GetLooseCharBox(tp, i, p)) return { text, box: null };
         const [left, top, right, bottom] = [0, 4, 8, 12].map((at) => readF32(m, p + at)) as Box;
