@@ -524,7 +524,8 @@ export function fieldTextPatch(node: PmNode, original: Block): FieldTextPatch | 
   if (current.kind === 'tocLine' && (current.right ?? '') !== (initial.right ?? '')) {
     patch.right = current.right ?? ''
   }
-  return Object.keys(patch).length > 0 ? patch : null
+  if (!Object.keys(patch).length) return null
+  return { ...patch, opened: { left: initial.left ?? '', right: initial.right ?? '' } }
 }
 
 /** the file's paragraph with its equations replaced by the edited ones; null when unedited */

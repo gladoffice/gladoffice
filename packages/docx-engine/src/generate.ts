@@ -539,9 +539,9 @@ function decodeXmlText(text: string): string {
     .replace(/&amp;/g, '&')
 }
 
-function textNodes(xml: string, tag: 'w:t' | 'm:t'): XmlTextNode[] {
+function textNodes(xml: string, tag: 'm:t'): XmlTextNode[] {
   const nodes: XmlTextNode[] = []
-  // Paired text nodes: <w:t>text</w:t> (may carry xml:space)
+  // Paired text nodes: <m:t>text</m:t> (may carry xml:space)
   const re = new RegExp(`<${tag}(?![^>]*\\/>)(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, 'g')
   let match: RegExpExecArray | null
   while ((match = re.exec(xml)) !== null) {
@@ -555,39 +555,7 @@ function textNodes(xml: string, tag: 'w:t' | 'm:t'): XmlTextNode[] {
       text: decodeXmlText(match[1]),
     })
   }
-  // Self-closing empty <w:t/> (Word emits these for empty runs). Only for w:t:
-  // mathTokensOf tokenizes paired <m:t> only, so counting <m:t/> here would
-  // desync patchMathTokens' length check against the tokens it was given.
-  if (tag === 'w:t') {
-    const selfRe = /<w:t(?:\s[^>]*)?\/>/g
-    while ((match = selfRe.exec(xml)) !== null) {
-      nodes.push({
-        start: match.index,
-        end: match.index + match[0].length,
-        open: match[0],
-        close: '',
-        text: '',
-      })
-    }
-    nodes.sort((a, b) => a.start - b.start)
-  }
   return nodes
-}
-
-function distributeText(value: string, nodes: XmlTextNode[]): string[] {
-  if (nodes.length === 0) return []
-  const parts: string[] = []
-  let cursor = 0
-  for (let i = 0; i < nodes.length; i++) {
-    if (i === nodes.length - 1) {
-      parts.push(value.slice(cursor))
-      break
-    }
-    const length = nodes[i].text.length
-    parts.push(value.slice(cursor, cursor + length))
-    cursor += length
-  }
-  return parts
 }
 
 function replaceTextNodes(
@@ -606,101 +574,13 @@ function replaceTextNodes(
       /xml:space\s*=/.test(node.open) || !hasEdgeWs
         ? node.open
         : node.open.replace(/<(?:w|m):t(?=[\s>/])/, '$& xml:space="preserve"')
-    // Self-closing empty run: expand to paired form so the replacement lands
-    const close = node.close || `</w:t>`
-    const openPaired = node.close ? open : open.replace(/\/>$/, '>')
-    const replacement = openPaired + escapeXmlText(text) + close
+    const replacement = open + escapeXmlText(text) + node.close
     out = out.slice(0, node.start) + replacement + out.slice(node.end)
   }
   return out
 }
 
-export interface FieldTextPatch {
-  left?: string
-  right?: string
-}
-
-/**
- * Patch only cached visible w:t text in a field paragraph. Field instructions,
- * hyperlinks, tabs, run styling, and field boundaries remain byte-identical.
- */
-export function patchFieldParagraphXml(xml: string, patch: FieldTextPatch): string {
-  const hyphens =
-    /<w:(?:noBreakHyphen|softHyphen)\s*\/>/.test(xml) || /[\u2011\u00ad]/.test(patch.left ?? '')
-  if (!hyphens) return patchFieldTextNodes(xml, patch)
-  // fieldDisplayOf reads the hyphen elements as U+2011 / U+00AD, so the edited
-  // text carries them as characters: lift the elements into text nodes for the
-  // distribution and fold every hyphen character back into its element after
-  // (a tracked deletion's hyphens lift as w:delText so they stay out of the live text)
-  const lift = (seg: string, tag: string) =>
-    seg
-      .replace(/<w:noBreakHyphen\s*\/>/g, `<${tag}>\u2011</${tag}>`)
-      .replace(/<w:softHyphen\s*\/>/g, `<${tag}>\u00ad</${tag}>`)
-  const lifted = lift(
-    xml.replace(/<w:del(?:\s[^>]*)?(?<!\/)>[\s\S]*?<\/w:del>/g, (del) => lift(del, 'w:delText')),
-    'w:t',
-  )
-  return patchFieldTextNodes(lifted, patch).replace(
-    /<(w:t|w:delText)(\s[^>]*)?>([^<]*[\u2011\u00ad][^<]*)<\/\1>/g,
-    (_m, tag: string, attrs: string | undefined, text: string) =>
-      text
-        .split(/([\u2011\u00ad])/)
-        .filter(Boolean)
-        .map((seg) =>
-          seg === '\u2011'
-            ? '<w:noBreakHyphen/>'
-            : seg === '\u00ad'
-              ? '<w:softHyphen/>'
-              : `<${tag}${attrs ?? ''}>${seg}</${tag}>`,
-        )
-        .join(''),
-  )
-}
-
-function patchFieldTextNodes(xml: string, patch: FieldTextPatch): string {
-  const nodes = textNodes(xml, 'w:t')
-  if (nodes.length === 0) return xml
-  // run-level tab only (attribute-less CT_Empty) — `<w:tab w:val=…/>` inside
-  // w:tabs is a tab-stop definition and must not split the left/right texts.
-  // Mirrors fieldDisplayOf: the page number follows the LAST tab, and a short
-  // space-free first segment before ≥2 tabs is the outline-number cell (not
-  // part of the editable title).
-  const tabStarts: number[] = []
-  // attribute-less run tab only: spaced (<w:tab />) and paired
-  // (<w:tab></w:tab>) variants from non-Word producers count as well.
-  const tabRe = /<w:tab\s*\/>|<w:tab>\s*<\/w:tab>/g
-  let tabMatch: RegExpExecArray | null
-  while ((tabMatch = tabRe.exec(xml)) !== null) tabStarts.push(tabMatch.index)
-  const lastTab = tabStarts.length > 0 ? tabStarts[tabStarts.length - 1] : -1
-  if (patch.right !== undefined && lastTab === -1) return xml
-  let leftFrom = -1
-  if (tabStarts.length >= 2) {
-    const firstSeg = nodes
-      .filter((node) => node.start < tabStarts[0])
-      .map((node) => node.text)
-      .join('')
-      .trim()
-    if (/^\S{1,15}$/.test(firstSeg)) leftFrom = tabStarts[0]
-  }
-  const leftNodes =
-    lastTab === -1 ? nodes : nodes.filter((node) => node.start > leftFrom && node.start < lastTab)
-  const rightNodes = lastTab === -1 ? [] : nodes.filter((node) => node.start > lastTab)
-  if (patch.left !== undefined && leftNodes.length === 0) return xml
-  if (patch.right !== undefined && rightNodes.length === 0) return xml
-
-  const replacements: Array<{ node: XmlTextNode; text: string }> = []
-  if (patch.left !== undefined) {
-    distributeText(patch.left, leftNodes).forEach((text, i) => {
-      replacements.push({ node: leftNodes[i], text })
-    })
-  }
-  if (patch.right !== undefined) {
-    distributeText(patch.right, rightNodes).forEach((text, i) => {
-      replacements.push({ node: rightNodes[i], text })
-    })
-  }
-  return replaceTextNodes(xml, replacements)
-}
+export { patchFieldParagraphXml, type FieldTextPatch } from './glad/field-text'
 
 /**
  * Patch OMML leaf token text without rebuilding its structural math nodes.

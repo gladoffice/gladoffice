@@ -350,12 +350,16 @@ one; an unedited paragraph costs nothing.
 - **A header or footer line and a paragraph of a text box** are merged too. A page number keeps
   the result the file has. A box paragraph whose page number shows another number than the one
   written is written as a whole.
+- **A paragraph shown by its fields** (a caption, a line of a table of contents) hands back only
+  its text (`packages/docx-engine/src/glad/field-text.ts`). The new text is compared with the one
+  shown when it was opened: a letter that stays keeps its run, a typed one goes where the text it
+  replaces was, and beside a field it stands outside the field, in a run of its own if need be.
 - **A note or a comment** changes only the text of its own `w:t`, and needs no merge.
 - **Not merged:** the second half of a paragraph split by Enter is a new paragraph; the first
   keeps the original. Joined paragraphs of the body keep the original of the first.
 
 Tests: `packages/docx-engine/tests/paragraph-merge.test.ts`,
-`apps/docs/tests/edited-paragraph.test.ts`.
+`apps/docs/tests/edited-paragraph.test.ts`, `apps/docs/tests/field-paragraph-text.test.ts`.
 
 ## Writer hygiene
 

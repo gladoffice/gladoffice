@@ -7,14 +7,14 @@ import { attrsOfTag, closeOf, splitElement, tokens } from './block-revision-xml'
 import { firstElement } from './values'
 
 /** an element round some of the text: a tracked change, a link, a control, a run, its text */
-type Frame = { name: string; open: string; close: string; last: number }
+export type Frame = { name: string; open: string; close: string; last: number }
 /** a character, an object, or what shows nothing (`key` ''), as it stands in the file; `mark`:
  * the end of a range (a bookmark, a comment, a permission, a move) by its name */
-type Item = { xml: string; path: readonly Frame[]; key: string; mark?: string }
+export type Item = { xml: string; path: readonly Frame[]; key: string; mark?: string }
 
 const HOLDER =
   /^w:(?:r|t|delText|instrText|delInstrText|ins|del|moveFrom|moveTo|hyperlink|smartTag|customXml|fldSimple|dir|bdo|sdt)$/
-const TEXT = /^w:(?:t|delText|instrText|delInstrText)$/
+export const TEXT = /^w:(?:t|delText|instrText|delInstrText)$/
 const MARK =
   /^w:(bookmark|comment|perm|move|commentReference)(?:(?:From|To)?(?:Range)?(Start|End))?$/
 /** shows nothing, and the writer writes none */
@@ -34,7 +34,7 @@ const CODE_SPACE = 'code '
 const codeKey = (char: string) => (/\s/.test(char) ? CODE_SPACE : `code${char}`)
 
 /** the pieces of a paragraph's XML in order; written out again they are the same bytes */
-function itemsOf(xml: string): Item[] {
+export function itemsOf(xml: string): Item[] {
   const items: Item[] = []
   let path: readonly Frame[] = []
   const names = new Map<string, string>()
@@ -110,7 +110,7 @@ function itemsOf(xml: string): Item[] {
 }
 
 /** `items` as XML; null when a control or a simple field, one element, would become two */
-function written(items: readonly Item[]): string | null {
+export function written(items: readonly Item[]): string | null {
   let xml = ''
   const stack: Frame[] = []
   const opened = new Set<Frame>()
@@ -129,8 +129,22 @@ function written(items: readonly Item[]): string | null {
   return xml
 }
 
+/** `items` with `xml:space` on each text that has come to begin or end with a `space`: else it
+ * does not show */
+export function spaceKept(items: readonly Item[], space: RegExp): Item[] {
+  const shown = keyed(items)
+  const spaced = new Set<Frame>()
+  shown.forEach(({ key, path }, i) => {
+    const top = path.at(-1)
+    if (!space.test(key) || !top || !TEXT.test(top.name) || top.open.includes('xml:space=')) return
+    if ([shown[i - 1], shown[i + 1]].some((item) => item?.path.at(-1) !== top)) spaced.add(top)
+  })
+  for (const frame of spaced) frame.open = frame.open.replace(/>$/, ' xml:space="preserve">')
+  return items.filter(({ key, mark, path }) => key || mark || !path.some((f) => spaced.has(f)))
+}
+
 /** each of `a` with its like in `b`, in order: the longest common sequence by `keyOf` */
-function pairs(a: readonly Item[], b: readonly Item[], keyOf: (item: Item) => string) {
+export function pairs(a: readonly Item[], b: readonly Item[], keyOf: (item: Item) => string) {
   const [x, y] = [a.map(keyOf), b.map(keyOf)]
   const out = new Map<Item, Item>()
   let from = 0
@@ -191,7 +205,7 @@ function marksOf(items: readonly Item[]): Map<string, number> {
 }
 
 /** a paragraph's own tag, its properties and the rest */
-function partsOf(pXml: string): [open: string, pPr: string, inner: string] {
+export function partsOf(pXml: string): [open: string, pPr: string, inner: string] {
   const { open, inner } = splitElement(pXml) ?? { open: pXml.replace(/\s*\/>$/, '>'), inner: '' }
   const lead = /^(\s*)<w:pPr[\s/>]/.exec(inner)?.[1]
   const pPr = lead === undefined ? '' : lead + firstElement(inner, 'w:pPr')
@@ -429,19 +443,10 @@ export function mergeParagraph(
   )
   for (const { xml, key, path } of lost)
     if (!xml && key === 'w:fldCharbegin') dead.add(path.at(-1)!)
-  // a space that has come to the edge of its w:t shows only so
-  const shown = keyed(out)
-  const spaced = new Set<Frame>()
-  shown.forEach(({ key, path }, i) => {
-    const top = path.at(-1)
-    if (key !== 'char ' || !top || top.open.includes('xml:space=')) return
-    if ([shown[i - 1], shown[i + 1]].some((item) => item?.path.at(-1) !== top)) spaced.add(top)
-  })
-  for (const frame of spaced) frame.open = frame.open.replace(/>$/, ' xml:space="preserve">')
   const result = written(
-    out.flatMap((item) => {
+    spaceKept(out, /^char $/).flatMap((item) => {
       if (item.key || item.mark) return [{ ...item, path: item.path.filter((f) => !dead.has(f)) }]
-      return item.path.some((frame) => dead.has(frame) || spaced.has(frame)) ? [] : [item]
+      return item.path.some((frame) => dead.has(frame)) ? [] : [item]
     }),
   )
   if (result === null) return null
