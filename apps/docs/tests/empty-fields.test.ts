@@ -7,6 +7,12 @@ import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { buildDocumentContext } from '@gladoffice/docs-core/ai/protocol/context'
 import { serializeRangeToHtml } from '@gladoffice/docs-core/ai/protocol/serialize'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
+import {
+  collectFields,
+  fieldRangeAt,
+  setFieldInstr,
+} from '@gladoffice/docs-core/editor/field-codes'
+import { instrFieldRanges } from '@gladoffice/docs-core/editor/layout-field-decos'
 import { makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
 import { renderTextboxSpec } from '@gladoffice/docs-core/editor/protected-render'
@@ -181,7 +187,22 @@ describe('an edit at a field without a result', () => {
   )
 })
 
-it('trial: typed before and after, saved, reopened', async () => {
+it('its code can be shown, edited and given a result, and the page number of a PAGEREF is drawn', async () => {
+  const { xml } = saved(
+    await editAndSave(p(run('A ') + field('PAGEREF Total') + field('PAGEREF Total')), (e) => {
+      const codes = collectFields(e.state.doc).map((f) => f.instr)
+      expect(codes).toEqual(['PAGEREF Total', 'PAGEREF Total'])
+      expect(instrFieldRanges(e.state.doc).map((f) => f.to - f.from)).toEqual([1, 1])
+      const at = emptyAt(e)
+      expect(fieldRangeAt(e.state, at)).toMatchObject({ from: at, to: at + 1 })
+      expect(setFieldInstr(e, fieldRangeAt(e.state, at)!, 'PAGEREF Sum', '7')).toBe(true)
+    }),
+  )
+  expect(textOf(xml)).toBe('A 7')
+  expect(codesOf(xml)).toEqual(['PAGEREF Sum', 'PAGEREF Total'])
+})
+
+it('typed before and after, saved, reopened', async () => {
   const body = p(run('A ') + field('MERGEFIELD Name') + run(' B ') + field('PAGE') + run(' C'))
   let first = ''
   const { xml, bytes } = saved(

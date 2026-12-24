@@ -12,6 +12,8 @@ import type { Editor } from '@tiptap/core'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
+import { emptyFieldLabel } from '@gladoffice/docx-engine'
+import { keptRun } from './convert/run-kept'
 
 export interface FieldRange {
   from: number
@@ -35,6 +37,18 @@ type FieldCodesMeta = { toggleAll: true } | { toggle: Range }
 
 export const fieldCodesPluginKey = new PluginKey<FieldCodesState>('fieldCodes')
 
+/** the marks a field's text has; for a field without a result, those its result will get */
+export function fieldMarks(node: PmNode): readonly Mark[] {
+  const kept = keptRun(node.attrs)
+  if (!kept.fldXml || !kept.instrField) return node.marks
+  const { instrField, refField } = node.type.schema.marks
+  const instr = kept.instrField
+  const mark = /^REF\b/.test(instr)
+    ? refField!.create({ name: emptyFieldLabel(kept), instr: ` ${instr} ` })
+    : instrField!.create({ instr })
+  return mark.addToSet(node.marks)
+}
+
 /** the field (contiguous run of one instrField mark instance) around `pos` */
 export function fieldRangeAt(state: EditorState, pos: number): FieldRange | null {
   const markType = state.schema.marks.instrField
@@ -43,7 +57,7 @@ export function fieldRangeAt(state: EditorState, pos: number): FieldRange | null
   const parent = $pos.parent
   if (!parent.isTextblock) return null
   const markOf = (node: PmNode | null | undefined) =>
-    node?.isText ? node.marks.find((m) => m.type === markType) : undefined
+    node && fieldMarks(node).find((m) => m.type === markType)
   const after = parent.childAfter($pos.parentOffset)
   let mark = markOf(after.node)
   let index = after.index
@@ -81,7 +95,7 @@ export function collectFields(
     let offset = pos + 1
     while (i < node.childCount) {
       const child = node.child(i)
-      const mark = child.isText ? child.marks.find((m) => m.type === markType) : undefined
+      const mark = fieldMarks(child).find((m) => m.type === markType)
       if (!mark) {
         offset += child.nodeSize
         i++
@@ -205,8 +219,8 @@ export function setFieldInstr(
   // a code kept as read holds the old instruction
   const code = next === range.mark.attrs.instr ? range.mark.attrs.code : null
   const mark = markType.create({ ...range.mark.attrs, instr: next, dirty: true, code })
-  const text = value || state.doc.textBetween(range.from, range.to, '')
-  if (!text) return false
+  // as insertField: a field without a result yet holds a space until Word computes it
+  const text = value || state.doc.textBetween(range.from, range.to, '') || ' '
   const runMarks = state.doc.nodeAt(range.from)?.marks ?? []
   const marks = [...markType.removeFromSet(runMarks), mark]
   const tr = state.tr.replaceWith(range.from, range.to, state.schema.text(text, marks))
