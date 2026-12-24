@@ -36,7 +36,8 @@ interface ShowPlace {
   index: number
   nextIndex: number
   prevIndex: number
-  moves: { first(): void; last(): void }
+  lastViewed: number | null
+  moves: { first(): void; last(): void; end(): void }
   /** `linked`: the element whose link to a chosen slide this is */
   go(i: number, how: ShowStep['nav'], linked?: Element): void
 }
@@ -52,7 +53,10 @@ export function followLink(at: Element, show: ShowPlace): boolean {
   // a slide step goes where the keys would
   const step = slideStep(linked.getAttribute('data-link-show'))
   if (step) {
-    if (step === 'first' || step === 'last') show.moves[step]()
+    const seen = show.lastViewed
+    if (step === 'first' || step === 'last' || step === 'end') show.moves[step]()
+    else if (step === 'last-viewed' && seen !== null)
+      show.go(seen, seen < show.index ? 'back' : 'forward')
     else if (step === 'next' && show.nextIndex !== show.index) show.go(show.nextIndex, 'forward')
     else if (step === 'previous' && show.prevIndex !== show.index) show.go(show.prevIndex, 'back')
     return true

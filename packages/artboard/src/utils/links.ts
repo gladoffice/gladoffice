@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
-import { SLIDE_STEPS, type ArtboardDocument, type ElementLink, type SlideStep } from '../types'
+import { SHOW_STEPS, type ArtboardDocument, type ElementLink, type SlideStep } from '../types'
 
 /** A safe link URL from what someone typed, or null (scripts, data URLs, junk) */
 export function normalizeLinkUrl(input: string): string | null {
@@ -41,7 +41,7 @@ export function linkTarget(
 
 /** a slide step a file or a run names, or null (docs/spec/editors/design-editing.md, Slide links) */
 export const slideStep = (value: unknown): SlideStep | null =>
-  SLIDE_STEPS.includes(value as SlideStep) ? (value as SlideStep) : null
+  SHOW_STEPS.includes(value as SlideStep) ? (value as SlideStep) : null
 
 /**
  * Whether a link read from a file is one: a page, a safe address or a slide step (a slide step

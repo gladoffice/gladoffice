@@ -433,6 +433,30 @@ describe('clicks on the slide', () => {
     follow()
     expect(shown()).toBe('5 / 5')
   })
+
+  it('a Last Slide Viewed link goes back to the slide before, an End Show link ends the show', () => {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+    doc.pages = (['last-viewed', 'next', 'last-viewed', 'end'] as const).map((show) => ({
+      ...createPage(),
+      elements: [{ ...createShape({ width: 100, height: 100 }), link: { show } }],
+    }))
+    editor.loadDoc(doc)
+    editor.setPageIndex(0)
+    ui.presenting = true
+    app = mount(PresentMode, { target: document.body.appendChild(document.createElement('div')) })
+    flushSync()
+    const follow = () => click(document.querySelector('[data-link-show]')!)
+    // no slide was viewed before the first
+    follow()
+    expect(shown()).toBe('1 / 4')
+    key('End')
+    key('p')
+    expect(shown()).toBe('3 / 4')
+    follow()
+    expect(shown()).toBe('4 / 4')
+    follow()
+    expect(ui.presenting).toBe(false)
+  })
 })
 
 describe("PowerPoint's letter keys", () => {

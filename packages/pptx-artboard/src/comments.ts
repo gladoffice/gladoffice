@@ -22,13 +22,21 @@ export interface CommentRef {
 }
 
 const EMU_PER_POS = 914400 / 576
-const COMMENTS_REL = /\/relationships\/comments$/
+const COMMENTS_REL = /\/officeDocument\/(?:2006\/)?relationships\/comments$/
+const THREADED_REL = /\/office\/2018\/10\/relationships\/comments$/
 
-function commentsPart(archive: PackageArchive, slidePath: string): string | null {
+function commentsPart(archive: PackageArchive, slidePath: string, type = COMMENTS_REL) {
   for (const rel of archive.readRels(slidePath).values()) {
-    if (COMMENTS_REL.test(rel.type)) return partPath(slidePath, rel.target)
+    if (type.test(rel.type)) return partPath(slidePath, rel.target)
   }
   return null
+}
+
+/** how many comments and replies of PowerPoint 365 the slide has: they stay in the file, unseen */
+export function threadedComments(archive: PackageArchive, slidePath: string): number {
+  const part = commentsPart(archive, slidePath, THREADED_REL)
+  const xml = (part && archive.readText(part)) || ''
+  return xml.match(/<\w+:(?:cm|reply)\b/g)?.length ?? 0
 }
 
 const key = (r: CommentRef) => `${r.authorId}:${r.idx}`

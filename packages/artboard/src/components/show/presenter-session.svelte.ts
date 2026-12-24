@@ -145,11 +145,14 @@ export class PresenterSession {
   /** the slides shown and next are readied in idle time (sound-effects.md, Ready before they play) */
   prepare = () => this.#sounds.prepare(nearSounds(this.show.doc, this.show.index))
 
+  /** the slide shown before this one (Last Slide Viewed) */
+  #lastViewed: number | null = null
   go = (i: number, how: ShowStep['nav'] = i < this.show.index ? 'back' : 'forward') => {
     const to = Math.max(0, Math.min(this.count - 1, i))
     if (to === this.show.index) return
     this.show.nav = how
     this.show.clicks = 0
+    this.#lastViewed = this.show.index
     this.show.index = to
     this.arrive()
   }
@@ -166,7 +169,8 @@ export class PresenterSession {
     if (this.tools.tool !== 'arrow') return
     const { nextIndex, prevIndex, moves, go } = this
     const { index, doc } = this.show
-    followLink(e.target as Element, { pages: doc.pages, index, nextIndex, prevIndex, moves, go })
+    const place = { pages: doc.pages, index, nextIndex, prevIndex, lastViewed: this.#lastViewed }
+    followLink(e.target as Element, { ...place, moves, go })
   }
 
   /** what each of the keys' moves does; the wheel's steps are two of them */

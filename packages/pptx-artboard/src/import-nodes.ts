@@ -16,7 +16,6 @@ import {
   textParagraphs,
   linkHref,
   safeLinkUrl,
-  slideStep,
   uid,
   type CanvasElement,
   type GroupElement,
@@ -52,6 +51,7 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { tableFrom, type ImportedCell } from './table'
 import { keepTableStyle, styledTable } from './table-styles'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
+import { stepOfAction } from './show-links'
 import { EMU_PER_PX } from './units'
 import { pictureRecolor } from './recolor'
 import { frameFields } from './frame'
@@ -654,10 +654,8 @@ export function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement 
   const link = ctx.links.get(node.sourceId)
   if (el && link) {
     if (link.kind === 'action') {
-      // first, last, next and previous slide are slide steps; last viewed and end show are not kept
-      const step = slideStep(link.action.replace(/slide$/, ''))
-      if (step && link.action.endsWith('slide')) el.link = { show: step }
-      else note(ctx, 'link.action', 'approx')
+      const step = stepOfAction(link.action)
+      if (step) el.link = { show: step }
     } else if (link.kind === 'slide') {
       const page = ctx.pageIds[link.slideIndex]
       if (page) el.link = { page }

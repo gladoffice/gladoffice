@@ -117,7 +117,7 @@ const DECK_RUNTIME = `
   var stage = document.querySelector('.artboard-stage');
   var bar = document.querySelector('.artboard-progress i');
   var W = +stage.getAttribute('data-width');
-  var index = -1, player = null, long = false, shown = null, clickAt = 0, soundTimers = [];
+  var index = -1, viewed = -1, player = null, long = false, shown = null, clickAt = 0, soundTimers = [];
   // each sounding step of a group as it starts (docs/spec/sound-effects.md); none without motion
   function sounds(steps) {
     if (!steps || MOTION === 'off' || typeof artboardSound !== 'function') return;
@@ -149,6 +149,7 @@ const DECK_RUNTIME = `
       [].forEach.call(slides[index].querySelectorAll('video,audio'), function (m) { m.pause(); });
       slides[index].classList.remove('is-current');
     }
+    viewed = from;
     index = i;
     var s = slides[i];
     s.classList.add('is-current');
@@ -217,7 +218,7 @@ const DECK_RUNTIME = `
     var a = e.target.closest && e.target.closest('a');
     if (a) {
       var href = a.getAttribute('href') || '';
-      // a slide link (#n) or a slide step (#first, #last, #next, #previous)
+      // a slide link (#n) or a slide step (#first, #last, #next, #previous, #last-viewed, #end)
       var step = href.slice(1);
       if (href.charAt(0) === '#') {
         e.preventDefault();
@@ -225,6 +226,11 @@ const DECK_RUNTIME = `
         else if (step === 'last') show(slides.length - 1, 'back');
         else if (step === 'next') show(index + 1, 'forward');
         else if (step === 'previous') show(index - 1, 'back');
+        else if (step === 'last-viewed') show(viewed, viewed < index ? 'back' : 'forward');
+        else if (step === 'end') {
+          // a page cannot close itself: the show leaves full screen
+          if (document.fullscreenElement) document.exitFullscreen();
+        }
         else show(+step - 1, 'forward');
       }
       return;
