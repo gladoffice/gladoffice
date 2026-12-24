@@ -631,8 +631,11 @@ it("a read-only window's Remove leaves the editing window's recovery copy", asyn
   const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
   const { tab } = await mounted(file('report', 'Report.docx'))
   tab.openElsewhere = true
-  await reopenUnsaved(tab, file('cleaned', 'Report.docx', [9]), { carried: true })
+  const cleaned = file('cleaned', 'Report.docx', [9])
+  expect(await reopenUnsaved(tab, cleaned, { carried: true })).toBeUndefined()
   expect(f.autosave.put).not.toHaveBeenCalled()
+  // nor does the tab become unsaved, which would copy it once the page is hidden
+  expect([workspace.workspace.tabs.includes(tab), tab.dirty]).toEqual([true, false])
 })
 
 it("a linked tab's recovery copy goes only once its document has one with the edit", async () => {

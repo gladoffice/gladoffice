@@ -278,9 +278,14 @@ export async function reopenUnsaved(
 ): Promise<Tab | undefined> {
   const own = tab.file
   if (!own || tab.closed || tab.closing || tab.saveRunning) return
+  // its unsaved work would take the place of the editing window's recovery copy (shell.md, Same
+  // file in several windows)
+  if (tab.openElsewhere) {
+    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), true)
+    return
+  }
   let copy: OfficeFile | undefined
-  // a read-only tab never replaces the editing window's copy
-  if (options.carried && !tab.openElsewhere) {
+  if (options.carried) {
     // the work it goes on with takes the place of its copy in one write: a crash finds either
     await tab.recovery.pause()
     copy = recoveryCopy(tab, { ...file, id: tab.docId ?? own.id, name: own.name })

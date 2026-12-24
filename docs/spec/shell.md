@@ -3245,12 +3245,13 @@ unchanged file answers its own bytes with the revision read with them`; Docs' Sa
     format reads it where its encoder reads the document: `a Save As in another format answers the
 revision read with the document`.
     - **The model test** (2026-12-24, `apps/web/tests/save-model.test.ts`). Random sequences of
-      edits, saves, failures, other programs' writes, closes, crashes and restarts run against the
-      workspace code and the platform, and after every step: no edit is lost; nothing is
+      edits, saves, Save As, closes answered with Save, Discard or Cancel, linked tabs, failures,
+      other programs' writes, crashes at any await and restarts run against the workspace code and
+      the platform; the browser's storage may be full, and another window (played, with the same
+      Web Locks and storage) may edit, save and close a file this one shows. After every step: no edit is lost; nothing is
       overwritten unasked; what the dot shows is true; a failed or cancelled save changes nothing;
       Replace keeps a version of what it replaced. `SAVE_MODEL_RUNS` and `SAVE_MODEL_SEED` run
-      more, or one sequence again. Its `KNOWN` list and the tests marked `it.fails` name the
-      faults not mended yet; both only shrink.
+      more, or one sequence again. A fault it finds gets a test of its own there.
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).
@@ -3614,7 +3615,11 @@ state (Recovery, above).
   **Edit here**. The tab can still be viewed, scrolled, searched, copied from, printed and
   exported. Its Save and Save As are refused with a notice that names the file and says to
   choose Edit here first (`openElsewhereSaveBlocked`), the AI's and an outside tool's saves
-  included. The editor is told through `EditorHandle.setReadOnly(true)` (`{ type: 'read-only' }`
+  included, and so are Restore, Inspect document's Remove and the Save of a tab linked to it:
+  their unsaved result would take the place of the editing window's recovery copy (`a read-only
+window's Remove leaves the editing window's recovery copy`,
+  `apps/web/tests/save-state.test.ts`; `Save in a linked tab whose document is open in another
+window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The editor is told through `EditorHandle.setReadOnly(true)` (`{ type: 'read-only' }`
   to a frame, sent again when the editor mounts) and blocks edits with the read-only mode it
   already has:
   - **Docs** opens its Read mode (the reading view, in which the document is not editable);

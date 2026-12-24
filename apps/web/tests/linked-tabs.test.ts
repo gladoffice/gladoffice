@@ -223,6 +223,20 @@ it('closing the host turns the linked tab into an ordinary unsaved tab', async (
   ).toHaveLength(1)
 })
 
+it('Save in a linked tab whose document is open in another window is refused and names it', async () => {
+  const save = vi.fn(async () => 'saved' as const)
+  const { host, tab, edit } = await linked(save)
+  edit([9, 9])
+  host.openElsewhere = true
+  expect(await workspace.saveTab(tab)).toBe(false)
+  // the document takes no edit, whose recovery copy would replace the other window's
+  expect(save).not.toHaveBeenCalled()
+  expect([host.dirty, tab.dirty, tab.phase]).toEqual([false, true, 'idle'])
+  expect(f.notify.mock.calls.map(noticeText)).toEqual([
+    'openElsewhereSaveBlocked {"name":"Report.docx"}',
+  ])
+})
+
 it('Save in a linked tab whose target is gone offers Save As', async () => {
   let answer: 'saved' | 'gone' = 'gone'
   const save = vi.fn(async () => answer)
