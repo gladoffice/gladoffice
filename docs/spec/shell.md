@@ -4483,7 +4483,10 @@ the Inter Latin slice, once, before their CSS`.
   (`typedNumber`, `@gladoffice/i18n/digits`) serves the unit parser, the status bar's zoom and
   the page and preview-size fields, and typed dates share its digits. Acceptance:
   `full-width, Arabic-Indic and Persian digits and decimal marks read as numbers`
-  (`packages/ui/tests/units.test.ts`). One helper parses, converts
+  (`packages/ui/tests/units.test.ts`). The reader takes scientific notation too, `1e-2`, as a
+  number field does: `scientific notation is a number, as a number field took it (PDF
+Measure)`. PDF Measure's m and ft fields show four places, more for a tiny length, never 0
+  for one that is not. One helper parses, converts
   and formats (`@gladoffice/ui/units`), and one box draws the unit (`UnitBox.svelte`; the
   number field with a unit, `UnitField.svelte`; `SliderField` and `EditableMenuSelect` use the
   box). The arrows step a field with a unit: ArrowUp and ArrowDown add or take one step and
@@ -4685,6 +4688,12 @@ a month's grid has every day once in any time zone`.
   A palette that closes on every pick (Docs' ribbon palette) gets an Apply button under the
   square, and the colour waits for it. The palette loads on the field's first open, and the
   square on More Colors' first press, so a field costs only its well when an editor opens.
+  A first open still loading is given up by Escape, a press elsewhere or the well again, so a
+  slow palette never opens after the user moved on; a field given a CSS colour that is not
+  `#rrggbb` (SVG's `rgba()` project background) shows it opaque in the palette (`a palette
+still loading when the user pressed Escape or clicked away does not open`,
+  `color-dropdown-slow.test.ts`; `a value given as CSS rgba() shows as that colour in the
+palette, not black`).
   Tests: `ColorPicker keyboard grid › More Colors opens our own colour square and hex field,
 never a native picker`, `ColorDropdown colour field › without live, More Colors shows in the well
 and picks once when the palette closes`. `alert`, `window.confirm` and `window.prompt` are

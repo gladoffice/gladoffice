@@ -24,6 +24,11 @@
   } = $props();
   /** the unit typed values convert to; null without one */
   const known = $derived(unit ? unitOf(unit) : null);
+  /** a length in m or ft: four places, more for a tiny one so it keeps three digits, not 0 */
+  const measuring = (n: number) =>
+    Number.isFinite(n) && n !== 0 && Math.abs(n) < 1
+      ? Math.max(4, 2 - Math.floor(Math.log10(Math.abs(n))))
+      : 4;
   const bound = (n: HTMLInputAttributes['min'], fallback: number) =>
     n === undefined || n === null || n === '' ? fallback : Number(n);
 </script>
@@ -32,7 +37,7 @@
   <UnitField
     value={Number.isFinite(value) ? value : null}
     unit={known}
-    decimals={known === 'm' || known === 'ft' ? 4 : 2}
+    decimals={known === 'm' || known === 'ft' ? measuring(value) : 2}
     min={bound(min, -Infinity)}
     max={bound(max, Infinity)}
     step={bound(step, 1)}

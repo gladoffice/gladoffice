@@ -80,4 +80,17 @@ describe('SVG Vector units', () => {
     fireEvent.keyDown(size, { key: 'Enter' })
     expect(editor.document.project.nodes.label).toMatchObject({ fontSize: 18 })
   })
+
+  it('the arrows step a value typed with a unit from its converted value', async () => {
+    const { editor, field } = setup(createText({ id: 'label', text: 'Hi' }) as BoneNode)
+    const size = field('Size')
+    fireEvent.focus(size)
+    await vi.dynamicImportSettled()
+    // 12 pt = 16 px, one step up
+    size.value = '12pt'
+    fireEvent.input(size)
+    fireEvent.keyDown(size, { key: 'ArrowUp' })
+    fireEvent.keyDown(size, { key: 'Enter' })
+    expect(editor.document.project.nodes.label).toMatchObject({ fontSize: 17 })
+  })
 })

@@ -65,6 +65,19 @@ describe('ColorDropdown colour field', () => {
     document.documentElement.lang = ''
   })
 
+  it('a value given as CSS rgba() shows as that colour in the palette, not black', async () => {
+    // SVG's PNG export passes the project's rgba() background as the Custom colour
+    const { target, click, open } = field({ value: 'rgba(0, 128, 255, 0.5)' })
+    await open()
+    click(target.querySelector('.gcp-more')!)
+    await vi.waitFor(() => {
+      flushSync()
+      expect(target.querySelector<HTMLInputElement>('.gcp-hex')?.value.toLowerCase()).toMatch(
+        /^#?0080ff$/,
+      )
+    })
+  })
+
   it('live More Colors picks as it moves and keeps the palette open', async () => {
     const { target, onPick, open, typeHex } = field()
     await open()
