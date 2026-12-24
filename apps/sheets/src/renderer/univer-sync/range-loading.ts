@@ -395,7 +395,7 @@ export async function loadRange(
   if (
     !isRetry &&
     loaded &&
-    containsRange(loaded, range) &&
+    (state.flags.preloadComplete || containsRange(loaded, range)) &&
     !state.decorationsPendingSheets.has(sheetId)
   ) {
     return

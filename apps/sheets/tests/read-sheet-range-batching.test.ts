@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { createEditJournal } from '../src/renderer/edit-journal'
+import { pushOperation } from '../src/renderer/edit-journal-moves'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { readSheetRangeMapped } from '../src/renderer/univer-sync'
@@ -112,6 +113,22 @@ describe('readSheetRangeMapped: over-cap reads are row-batched', () => {
     )
     expect(readWorkbookRange).toHaveBeenCalledTimes(1)
     expect(result?.indexedThroughScreen).toBe(20)
+  })
+
+  it('reads again when cells moved while the sidecar read', async () => {
+    const lazy = state()
+    lazy.file = { ...lazy.file, sheets: [sheetMeta] }
+    const cells = [{ row: 2, column: 3, value: 'D3' }]
+    const answer = { cells, rows: [], merges: [], hyperlinks: [], indexedThroughRow: 9 }
+    readWorkbookRange.mockResolvedValue(answer as never)
+    readWorkbookRange.mockImplementationOnce(async () => {
+      const area = { startRow: 2, endRow: 2, startColumn: 1, endColumn: 1 }
+      pushOperation(lazy.editJournal, 's1', { kind: 'delete-cells', axis: 'column', area })
+      return answer as never
+    })
+    const range = { startRow: 0, endRow: 9, startColumn: 0, endColumn: 9 }
+    const read = await readSheetRangeMapped(lazy, 's1', range, sheetMeta)
+    expect(read?.screen.cells).toEqual([{ row: 2, column: 2, value: 'D3' }])
   })
 
   it('keeps small ranges on a single request', async () => {

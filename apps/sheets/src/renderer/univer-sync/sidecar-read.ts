@@ -3,6 +3,7 @@
 import { type IRange, CellValueType } from '@univerjs/core'
 import type { WorkbookRangeResult, WorkbookFile } from '../../shared/desktop-api'
 import { fromNeutralStyle, journalCellContentAt } from '../edit-journal'
+import { operationsOf, timeOf } from '../edit-journal-moves'
 import { fileCellsIn, hasMovedCells, placeByLines } from '../file-cells'
 import { keyRow, keyColumn, closureFetchRanges, cellKey } from '../formula-closure'
 import { t, getLang } from '../i18n/locale'
@@ -357,7 +358,8 @@ export async function recoverSidecarSession(state: LazyWorkbookState): Promise<b
 }
 
 /// Reads a screen-space range, translating through the sheet's journaled
-/// structural operations. Returns null when the range is entirely
+/// structural operations, and again when cells moved while the sidecar read: the answer
+/// would put them where they were. Returns null when the range is entirely
 /// journal-owned (inserted this session — nothing streams into it). A
 /// request spanning deleted file rows — or simply a large one, like the
 /// buffered viewport at far zoom-out — can exceed the sidecar's per-read
@@ -368,8 +370,15 @@ export async function readSheetRangeMapped(
   screenRange: IRange,
   sheet: WorkbookFile['sheets'][number],
 ): Promise<MappedRangeRead | null> {
+  const { editJournal } = state
+  const moved = () =>
+    operationsOf(editJournal, editJournal.structuralOps.keys())
+      .map(({ op }) => timeOf(op))
+      .join()
+  const before = moved()
   try {
-    return await readSheetRangeMappedOnce(state, sheetId, screenRange, sheet)
+    const mapped = await readSheetRangeMappedOnce(state, sheetId, screenRange, sheet)
+    if (moved() === before) return mapped
   } catch (error: unknown) {
     // Every range read in the app funnels through here, so this is the one
     // place a crashed sidecar can be noticed. The gate is the main process's
@@ -378,8 +387,8 @@ export async function readSheetRangeMapped(
     // session." and is NOT a crash, so it must surface as an ordinary error
     // instead of re-opening the file and orphaning a session.
     if (!sidecarCrashNotified || !(await recoverSidecarSession(state))) throw error
-    return await readSheetRangeMappedOnce(state, sheetId, screenRange, sheet)
   }
+  return readSheetRangeMapped(state, sheetId, screenRange, sheet)
 }
 
 /** Cells of the file's own sheet, in batches of rows under the sidecar's cap. */
