@@ -595,6 +595,36 @@ describe('package folders', () => {
     expect(strFromU8(await dir.read('notes.txt'))).toBe('mine')
   })
 
+  it('a file an interrupted save left is named, with what to do about it', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({}))
+    await dir.write('footnotes.txt', strToU8('left'))
+    const why = (path: string) =>
+      new RegExp(`${path}.*under another name, or move .* out of the folder`)
+    const said = (path: string) => ({
+      message: expect.stringMatching(why(path)),
+      params: { detail: expect.stringMatching(why(path)) },
+    })
+    await expect(writePackageFolder(dir, doc({ 'footnotes.txt': 'new' }))).rejects.toMatchObject(
+      said('footnotes\\.txt'),
+    )
+    // a leftover the format's reader refuses makes the package own nothing: it is named, not
+    // the package's own first file
+    const format: PackageFormat = {
+      listedEntries: async ({ names }) =>
+        names.includes('pages/left.json') ? null : new Set(names),
+      refuses: async ({ names }) =>
+        names.includes('pages/left.json') ? 'pages/left.json is not in the list' : undefined,
+    }
+    const pages = (await dir.directory('pages', true)) as MemoryDirectory
+    await pages.write('left.json', strToU8('{}'))
+    dir.reset()
+    await expect(writePackageFolder(dir, doc({}), undefined, format)).rejects.toMatchObject(
+      said('pages/left\\.json'),
+    )
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
   it('without its format in the table a save writes over nothing and removes nothing', async () => {
     const glad = (pages: Record<string, string>) =>
       files({ mimetype: GLAD, 'document.json': '{}', ...pages })
