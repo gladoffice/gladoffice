@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
 import { EditorNotReadyError, type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import { TEXT_ENCODINGS } from '@gladoffice/platform/text'
 import { encodeText } from '@gladoffice/platform/text-legacy'
 import { mountEditor } from '../src/index'
 
@@ -159,7 +160,7 @@ describe('encodings and line endings in Code & Text', () => {
     const reopen = host.querySelectorAll<HTMLButtonElement>(
       '.code-status-menu [data-group="reopen"] [data-value]',
     )
-    expect(reopen.length).toBe(8)
+    expect(reopen.length).toBe(TEXT_ENCODINGS.length)
     expect([...reopen].every((button) => button.disabled)).toBe(true)
     handle.dispose()
   })

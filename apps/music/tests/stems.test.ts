@@ -9,7 +9,9 @@ import { serialize } from '@gladoffice/music-core'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { mountEditor } from '../src/mount.svelte'
 import type { StemRequest } from '../src/render-worker'
+import { trackName } from '../src/names'
 import { starterScore } from '../src/starter'
+import { en } from '../src/strings'
 import './setup-select'
 
 vi.mock('@gladoffice/ui/toast-bus', async (original) => ({
@@ -123,7 +125,7 @@ it('Export › Stems asks for the format and writes a ZIP of a file per track', 
   })
   const files = unzipSync(app.exported[0]!.bytes)
   const heard = app.doc.tracks.filter((t) => !t.mix.mute)
-  expect(Object.keys(files)).toEqual(heard.map((t, i) => `0${i + 1} ${t.name}.wav`))
+  expect(Object.keys(files)).toEqual(heard.map((t, i) => `0${i + 1} ${trackName(t, en)}.wav`))
   // 16-bit stereo: 100 samples each, at the level the Worker gave
   for (const wav of Object.values(files)) {
     const view = new DataView(wav.buffer, wav.byteOffset)
