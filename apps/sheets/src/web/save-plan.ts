@@ -157,9 +157,9 @@ export async function planWorkbookChanges(
     sheetName,
     edits: links,
   }))
-  const cfStates = request.cfStates.map((state) => ({
-    sheetName: resolveSheetName(state.sheetId),
-    rules: state.rules,
+  const cfStates = request.cfStates.map(({ sheetId, ...state }) => ({
+    sheetName: resolveSheetName(sheetId),
+    ...state,
   }))
   const dvStates = request.dvStates.map((state) => ({
     sheetName: resolveSheetName(state.sheetId),

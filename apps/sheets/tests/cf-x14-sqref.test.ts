@@ -2,13 +2,7 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { applyCfRules } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
-
-class FakeDxfs {
-  internDxf(): number {
-    return 0
-  }
-}
+import { keepFileFormats } from '@gladoffice/xlsx-gateway/glad/file-formats'
 
 const DOLLAR_BAR =
   '<conditionalFormatting sqref="$C$1:$C$5">' +
@@ -25,20 +19,11 @@ const SHEET =
 
 describe('cf x14 sqref normalize', () => {
   it('matches dollarized sqref to the unchanged rule', () => {
-    const xml = applyCfRules(
-      SHEET,
-      [
-        {
-          ranges: [{ startRow: 0, endRow: 4, startColumn: 2, endColumn: 2 }],
-          stopIfTrue: false,
-          rule: {
-            type: 'dataBar',
-            config: { min: { type: 'min' }, max: { type: 'max' }, positiveColor: '#638EC6' },
-          },
-        },
-      ],
-      new FakeDxfs(),
-    )
-    expect(xml).toContain(DOLLAR_BAR)
+    const sheets = new Map([['S', SHEET]])
+    const ranges = [{ startRow: 0, endRow: 4, startColumn: 2, endColumn: 2 }]
+    const bar = { ranges, stopIfTrue: false, rule: {}, file: 0, same: true }
+    const shown = [{ n: 0, type: 'dataBar', priority: 2 }]
+    expect(keepFileFormats({ sheetName: 'S', rules: [bar], shown }, sheets).rules).toEqual([])
+    expect(sheets.get('S')).toBe(SHEET)
   })
 })

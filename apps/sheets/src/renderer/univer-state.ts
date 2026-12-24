@@ -22,6 +22,7 @@ import type {
 } from '../shared/desktop-api'
 import type { createUniver } from './create-univer'
 import type { EditJournal } from './edit-journal'
+import type { FileFormat } from './format-rules'
 import { netAxisDelta } from './view-transform'
 
 export type UniverRuntime = ReturnType<typeof createUniver>
@@ -74,7 +75,8 @@ export interface LazyWorkbookState {
   /// per-property, but an OOXML cell xf is complete: styled cells null these
   /// keys out so nothing bleeds through (Excel semantics).
   readonly rowColStyleKeys: Map<string, Set<string>>
-  readonly appliedCfSheets: Set<string>
+  /// The rules of the file the grid has of each sheet whose formats came in.
+  readonly appliedCfSheets: Map<string, FileFormat[]>
   readonly appliedFilterSheets: Set<string>
   readonly appliedDvSheets: Set<string>
   /// Sheets whose last range read predated the sidecar's indexingComplete:
@@ -244,9 +246,11 @@ export function inheritDuplicateFileState(
   if (filterOrigin) state.filterOrigins.set(sheetId, { ...filterOrigin })
   const filterSpan = state.restoredFilterSpans.get(sourceSheetId)
   if (filterSpan) state.restoredFilterSpans.set(sheetId, { ...filterSpan })
+  // as many as the source has by now: those still on their way never reach the copy
+  const formats = state.appliedCfSheets.get(sourceSheetId)
+  if (formats) state.appliedCfSheets.set(sheetId, [...formats])
   for (const sheets of [
     state.showFormulaSheets,
-    state.appliedCfSheets,
     state.appliedFilterSheets,
     state.appliedDvSheets,
   ]) {

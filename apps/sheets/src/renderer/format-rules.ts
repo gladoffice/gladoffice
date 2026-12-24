@@ -7,6 +7,7 @@ import {
   ICommandService,
   isFormulaString,
   toDisposable,
+  Tools,
   type ICommandInfo,
   type IRange,
 } from '@univerjs/core'
@@ -25,6 +26,7 @@ import {
   type Move,
   type Rule,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
+import type { WorkbookCfState } from '../shared/desktop-api'
 import type { UniverRuntime } from './univer-state'
 
 const LINES = /^sheet\.command\.(insert|remove)-(row|col)-by-range$/
@@ -76,6 +78,72 @@ function movedRule(sheet: string, moves: Move[], ranges: IRange[], formulas: str
     ranges: areasOf(part.ranges),
     formulas: formulas.map((text) => part.formulas[texts.indexOf(text)] ?? text),
   }))
+}
+
+const equal = Tools.diffValue
+
+export const savedFormat = ({ ranges, stopIfTrue, rule }: IConditionFormattingRule) => ({
+  ranges: areasOf(ranges.map(areaText).join(' ')),
+  stopIfTrue: stopIfTrue === true,
+  rule: rule as unknown as Record<string, unknown>,
+})
+type SavedFormat = ReturnType<typeof savedFormat>
+
+/** A rule of the file: its place there, and what it was in the grid when it came in. */
+export interface FileFormat {
+  readonly n: number
+  readonly type: string
+  readonly priority: number
+  readonly dxfId: number | undefined
+  readonly as: SavedFormat
+}
+
+/** What the rule has become when the moves are all that happened to it. */
+function replayed(as: SavedFormat, sheet: string, moves: Move[]): SavedFormat[] {
+  const formulas: string[] = []
+  JSON.stringify(as.rule, (_, value) => (isFormulaString(value) && formulas.push(value), value))
+  const parts = movedRule(sheet, moves, as.ranges, formulas)
+  if (!parts) return [as]
+  return parts.map(({ ranges, formulas: moved }) => {
+    const rule = JSON.parse(
+      JSON.stringify(as.rule),
+      (_, value) => moved[formulas.indexOf(value)] ?? value,
+    )
+    if (rule.origin) rule.origin = ownCell('validation', ranges)
+    return { ...as, ...formatInGrid({ ranges, rule }) }
+  })
+}
+
+/** The rules of a sheet for the save. What still is a rule of the file stays the file's. */
+export function savedFormats(
+  rules: readonly IConditionFormattingRule[],
+  file: readonly FileFormat[],
+  sheet: string,
+  moves: Move[],
+) {
+  const grid = rules.map(savedFormat)
+  const kept = new Map<SavedFormat | undefined, number | undefined>()
+  const edited = new Map<FileFormat, SavedFormat[]>()
+  for (const old of file) {
+    const parts = replayed(old.as, sheet, moves)
+    const found = parts.map((part) => grid.find((rule) => !kept.has(rule) && equal(rule, part)))
+    if (found.length === 0 || found.includes(undefined)) edited.set(old, parts)
+    // the save splits the file's rule likewise, so its first part stands for all
+    else found.forEach((rule, part) => kept.set(rule, part === 0 ? old.n : undefined))
+  }
+  return grid.flatMap((rule): WorkbookCfState['rules'] => {
+    const n = kept.get(rule)
+    if (kept.has(rule)) return n === undefined ? [] : [{ ...rule, file: n, same: true }]
+    const [old] =
+      [...edited].find(([, parts]) =>
+        parts.some((part) => equal(part.ranges, rule.ranges) || equal(part.rule, rule.rule)),
+      ) ?? []
+    const { style } = rule.rule
+    const like = [...(old ? [old] : []), ...file].find(
+      ({ as }) => style && equal(as.rule.style, style),
+    )
+    return [{ ...rule, file: old?.n, dxfId: like?.dxfId }]
+  })
 }
 
 export function installFormatRules(runtime: UniverRuntime): void {

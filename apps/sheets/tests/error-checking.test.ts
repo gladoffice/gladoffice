@@ -63,7 +63,7 @@ function state(): LazyWorkbookState {
     sheetPageBreaks: new Map(),
     sheetProtectedRanges: new Map(),
     uninstalledDefinedNames: new Set(),
-    appliedCfSheets: new Set(),
+    appliedCfSheets: new Map(),
     appliedFilterSheets: new Set(),
     appliedDvSheets: new Set(),
     decorationsPendingSheets: new Set(),

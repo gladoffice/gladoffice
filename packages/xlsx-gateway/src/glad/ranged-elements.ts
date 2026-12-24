@@ -19,7 +19,7 @@ import { editFormulaLocations } from './formula-locations'
 import { areasOf, moveRule, offsetInRule, type Move, type Rule } from './move-references'
 
 /// The shift as the shared shifter has it.
-function moveOf(shift: Shift, axis: Axis, sheet: string): Move {
+export function moveOf(shift: Shift, axis: Axis, sheet: string): Move {
   if (shift.swap) {
     const { first, second } = shift.swap
     const count = first.end - first.start + 1

@@ -3,9 +3,11 @@
 // a rule (cells that move, paste, fill, the format painter, clear), and what the grid paints.
 // Needs jsdom.
 import {
+  Direction,
   ICommandService,
   IUndoRedoService,
   IUniverInstanceService,
+  RANGE_TYPE,
   type IMutationInfo,
   type IRange,
 } from '@univerjs/core'
@@ -14,16 +16,25 @@ import {
   ConditionalFormattingService,
   ConditionalFormattingViewModel,
   UniverSheetsConditionalFormattingUIPlugin,
+  type IConditionFormattingRule,
 } from '@univerjs/preset-sheets-conditional-formatting'
 import { SheetsSelectionsService } from '@univerjs/sheets'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
+import { areasOf, areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { settleConditionalFormats } from '../../src/renderer/cf-settle'
 import type { UniverRuntime } from '../../src/renderer/univer-state'
 import type { liveWorkbook } from './live-workbook'
+import { sheetClipboard } from './sheet-clipboard'
 
 type AnyClass = new (...args: unknown[]) => object
 type Live = Awaited<ReturnType<typeof liveWorkbook>>
+/** An operation of the save on whole lines. */
+export interface Lines {
+  readonly kind: 'insert-rows' | 'insert-cols' | 'remove-rows' | 'remove-cols'
+  readonly index: number
+  readonly count: number
+}
 interface PainterHook {
   onStatusChange(status: number): void
   onApply(
@@ -60,7 +71,7 @@ const services = (live: Live) => {
 }
 
 /** The rules' part of a paste, for a clipboard the test made. */
-export function addFormatPaste(live: Live, clipboard: object): void {
+function addFormatPaste(live: Live, clipboard: object): void {
   const { injector, rules, view, books } = services(live)
   new (controller('CopyPaste'))(clipboard, rules, injector, view, books)
 }
@@ -80,6 +91,59 @@ export function paintFormat(live: Live, toSheet: string, target: IRange): void {
   injector
     .get(IUndoRedoService)
     .pushUndoRedo({ unitID: unitId, undoMutations: undos, redoMutations: redos })
+}
+
+/** Inserts or deletes whole lines; false when the grid refuses. */
+export async function changeLines(
+  live: Live,
+  sheet: string,
+  { kind, index, count }: Lines,
+): Promise<boolean> {
+  const [does, lines] = kind.split('-') as [string, string]
+  const grid = live.sheet(sheet).getSheet()
+  const [start, end] = [index, index + count - 1]
+  const [range, rangeType, direction] =
+    lines === 'rows'
+      ? [
+          { startRow: start, endRow: end, startColumn: 0, endColumn: grid.getColumnCount() - 1 },
+          RANGE_TYPE.ROW,
+          Direction.UP,
+        ]
+      : [
+          { startRow: 0, endRow: grid.getRowCount() - 1, startColumn: start, endColumn: end },
+          RANGE_TYPE.COLUMN,
+          Direction.LEFT,
+        ]
+  return live.run(`sheet.command.${does}-${lines.slice(0, -1)}`, {
+    ...live.at(sheet),
+    range: { ...range, rangeType },
+    ...(does === 'insert' ? { direction } : {}),
+  })
+}
+
+export function select(live: Live, sheet: string, a1: string): void {
+  const target = live.sheet(sheet)
+  live.runtime.univerAPI.getActiveWorkbook()!.setActiveSheet(target)
+  target.getRange(a1).activate()
+}
+
+export async function paste(live: Live, sheet: string, from: string, to: string): Promise<boolean> {
+  // a deleted rule stays in the view's cache of cells for 100 ms, and would be copied
+  await new Promise((done) => setTimeout(done, 150))
+  const injector = live.runtime.univer.__getInjector()
+  const clipboard = sheetClipboard(injector, () => live.sheet(sheet).getSheet())
+  addFormatPaste(live, clipboard)
+  select(live, sheet, from)
+  await clipboard.copy!()
+  select(live, sheet, to)
+  const cache = clipboard.copyContentCache!() as { getLastCopyId(): string }
+  return clipboard.pasteByCopyId!(cache.getLastCopyId()) as Promise<boolean>
+}
+
+/** The rules of a sheet in the grid, the first one wins. */
+export function gridRules(live: Live, sheet: string): IConditionFormattingRule[] {
+  const { unitId, subUnitId } = live.at(sheet)
+  return [...(services(live).rules.getSubunitRules(unitId, subUnitId) ?? [])]
 }
 
 /** What the rules paint in the first rows and columns of a sheet, by cell. */
@@ -132,6 +196,22 @@ export async function formatBook(
   change(FIRST, '<sheetData></sheetData>', `<sheetData>${data}</sheetData>${formats}`)
   change('xl/styles.xml', '</styleSheet>', `${styles}</styleSheet>`)
   return zipSync(parts)
+}
+
+/** The rules of a sheet's XML, each with its cells and without its priority. */
+export function fileRules(xml: string): string[] {
+  const blocks = xml.matchAll(
+    /<conditionalFormatting\b[^>]*sqref="([^"]*)"[^>]*>([\s\S]*?)<\/conditionalFormatting>/g,
+  )
+  const rules = [...blocks].flatMap(([, sqref, body]) =>
+    (body!.match(/<cfRule\b[^>]*?(?:\/>|>[\s\S]*?<\/cfRule>)/g) ?? []).map(
+      (rule) => `${areasOf(sqref!).map(areaText).sort().join(' ')} ${rule}`,
+    ),
+  )
+  const extended = xml.match(/<x14:conditionalFormatting\b[\s\S]*?<\/x14:conditionalFormatting>/g)
+  return [...rules, ...(extended ?? [])]
+    .map((rule) => rule.replaceAll(/ priority="\d+"/g, ''))
+    .sort()
 }
 
 /** The formats of a saved sheet, as its XML has them. */

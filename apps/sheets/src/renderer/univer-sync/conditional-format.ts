@@ -14,13 +14,16 @@ import {
   THRESHOLD_RANGE_CELL_CAP,
 } from '../cf-thresholds'
 import { iconSetConfigs, type CfValueConfig } from '@gladoffice/sheets-core/cf-scale-rules'
-import { formatInFile } from '@gladoffice/xlsx-gateway/glad/format-origin'
+import { axisOf, toShift } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { formatInFile, formatInGrid } from '@gladoffice/xlsx-gateway/glad/format-origin'
+import { moveOf } from '@gladoffice/xlsx-gateway/glad/ranged-elements'
 import type {
   WorkbookCfState,
   WorkbookRangeResult,
   WorkbookCellStyle,
 } from '../../shared/desktop-api'
-import { isSheetRemoved } from '../edit-journal'
+import { changesStructure, isSheetRemoved } from '../edit-journal'
+import { savedFormat, savedFormats, type FileFormat } from '../format-rules'
 import {
   type UniverRuntime,
   type LazyWorkbookState,
@@ -48,27 +51,15 @@ export function collectCfStates(
     if (isSheetRemoved(state.editJournal, sheetId)) continue
     const worksheet = workbook.getSheetBySheetId(sheetId)
     if (!worksheet) continue
-    const rules = (
-      worksheet as unknown as {
-        getConditionalFormattingRules(): {
-          ranges: IRange[]
-          stopIfTrue?: boolean
-          rule: Record<string, unknown>
-        }[]
-      }
-    ).getConditionalFormattingRules()
+    const file = state.appliedCfSheets.get(sheetId) ?? []
+    const sheet = worksheet.getSheetName()
+    const moves = (state.editJournal.structuralOps.get(sheetId) ?? []).flatMap((op) =>
+      'index' in op ? [moveOf(toShift(op), axisOf(op), sheet)] : [],
+    )
     states.push({
       sheetId,
-      rules: rules.map((rule) => ({
-        ranges: rule.ranges.map((range) => ({
-          startRow: range.startRow,
-          endRow: range.endRow,
-          startColumn: range.startColumn,
-          endColumn: range.endColumn,
-        })),
-        stopIfTrue: rule.stopIfTrue === true,
-        rule: rule.rule,
-      })),
+      rules: savedFormats(worksheet.getConditionalFormattingRules(), file, sheet, moves),
+      shown: file.map(({ n, type, priority }) => ({ n, type, priority })),
     })
   }
   return states
@@ -113,7 +104,8 @@ export async function applyConditionalRules(
   rules: WorkbookRangeResult['conditionalRules'],
 ): Promise<void> {
   if (rules.length === 0 || state.appliedCfSheets.has(sheetId)) return
-  state.appliedCfSheets.add(sheetId)
+  const shown: FileFormat[] = []
+  state.appliedCfSheets.set(sheetId, shown)
   // Lower xlsx priority number = higher precedence; Univer's addRule
   // unshifts, so the rule added LAST sits first and wins conflicts — add in
   // descending priority. Installing the file's own rules must not mark the
@@ -123,23 +115,29 @@ export async function applyConditionalRules(
   // the sidecar round-trips must not sit inside journalSuppression.
   const prepared = []
   for (const rule of ordered) {
+    const n = rules.indexOf(rule)
     try {
-      prepared.push(
-        await resolveDataBarLayout(state, sheetId, await resolveRuleCfvos(state, sheetId, rule)),
-      )
+      const resolved = await resolveRuleCfvos(state, sheetId, rule)
+      prepared.push({ n, rule: await resolveDataBarLayout(state, sheetId, resolved) })
     } catch {
       // Resolution is best-effort: an odd reference must not cost the
       // sheet its conditional formatting (this sheet is already marked
       // applied, so a throw here would skip CF permanently).
-      prepared.push(rule)
+      prepared.push({ n, rule })
     }
   }
+  // moved meanwhile, the sheet has no place for them; the save keeps the file's
+  if (changesStructure(state.editJournal.structuralOps.get(sheetId))) return
   journalSuppression.active = true
   try {
-    for (const rule of prepared) {
+    for (const { n, rule } of prepared) {
       try {
         const built = buildConditionalRule(worksheet, state.file.dxfStyles, rule)
-        if (built) worksheet.addConditionalFormattingRule(built)
+        if (!built) continue
+        worksheet.addConditionalFormattingRule(built)
+        const { ruleType: type, priority, dxfIndex: dxfId } = rule
+        const as = structuredClone(savedFormat(formatInGrid(built)))
+        shown.push({ n, type, priority, dxfId, as })
       } catch {
         // An unsupported rule must not break the rest of the sheet.
       }

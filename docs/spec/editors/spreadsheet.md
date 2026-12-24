@@ -2742,6 +2742,33 @@ saves its drawing and undoes`;
     `any order of them, of Undo and of Redo does too`; (`apps/sheets/tests/format-rules.test.ts`)
     `a rule among inserted and deleted lines`; (`structural-ranged-features.test.ts`)
     `a rule some of whose cells come to read differently`.
+- **Rules of the file (2026-12-24).** A conditional format nobody edited stays the file's: a save
+  leaves its XML and moves its references by `moveRule`; only new and edited rules are written from
+  the grid. Two places decide it. `savedFormats` (`apps/sheets/src/renderer/format-rules.ts`)
+  moves each rule as it came in by the rows and columns inserted and deleted since, and looks
+  whether the grid has the result. `keepFileFormats` (`glad/file-formats.ts`) takes out of the
+  file only the rules the grid showed and no longer has. Nothing is marked in the grid, so Undo, a
+  second save and a copied, renamed or deleted sheet need nothing of their own.
+  - What the grid cannot show stays without a list of kinds: date rules, "contains" without its
+    text, the rules of the extension list. The dialog does not name them, and "Clear rules" leaves
+    them.
+  - When the file's rules cannot be told apart for sure (the reader counted them otherwise, or
+    lines moved before they came in), all of them stay.
+  - An edited rule keeps the style of the file, with the borders and number format the grid does
+    not show. One whose settings are in the extension list (most data bars of Excel) cannot be
+    edited: the save is refused with a message that says so. It can be deleted, and its part of the
+    extension list goes too. The ends of a data bar's scale are computed once, when the file is
+    opened: the grid keeps them when a row with the largest value goes, and an edited bar is saved
+    with these numbers. An untouched one keeps "lowest" and "highest" in the file.
+  - The order is the grid's, a new rule first; what the grid does not show keeps its place among the
+    others. When that changes a number, all rules of the sheet are numbered from 1, as Excel does.
+  - Written from the grid with the file's style: rules that Univer moved (dragged rows, cells
+    inserted or deleted, moved blocks, sorts), and rules that read another sheet whose rows or
+    columns were inserted or deleted.
+    Acceptance: (`packages/xlsx-gateway/tests/file-formats.test.ts`) the cases of
+    `the rules of the file in a save`; (`apps/sheets/tests/format-file.test.ts`) the cases of
+    `the rules of the file`; (`apps/sheets/tests/format-model.test.ts`, random edits of real
+    workbooks) `edits of … keep every rule nobody touched and every colour`.
 - **Moved references (2026-12-24).** A formula of the file belongs to the file. When cells
   move, a sheet or a name is renamed or a sheet goes, one function of ours says what a
   formula reads afterwards, for the grid, the save and the CLI

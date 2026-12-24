@@ -137,7 +137,10 @@ export function workbookFixture(
     sheetPageBreaks: new Map(),
     sheetFilePageSetups: new Map(),
     uninstalledDefinedNames: new Set(),
-    appliedCfSheets: new Set(['data', 'total']),
+    appliedCfSheets: new Map([
+      ['data', []],
+      ['total', []],
+    ]),
     appliedFilterSheets: new Set(['data', 'total']),
     decorationsPendingSheets: new Set(),
     hyperlinkTargets: new Map(),

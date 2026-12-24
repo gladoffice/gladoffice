@@ -406,7 +406,7 @@ const show = (formula: Formula) =>
   (formula.cm ? ` cm=${formula.cm}` : '')
 
 /** Every cell with a content, by address. */
-export function shown(book: Book): Map<string, string> {
+function shown(book: Book): Map<string, string> {
   const found = new Map<string, string>()
   for (const [name, formula] of book.names) found.set(`name ${name}`, show(formula))
   for (const [sheet, rows] of book.grids)

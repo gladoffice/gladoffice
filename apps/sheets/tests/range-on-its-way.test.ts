@@ -88,7 +88,7 @@ beforeEach(() => {
     sheetPageBreaks: new Map(),
     sheetFilePageSetups: new Map(),
     sheetProtectedRanges: new Map(),
-    appliedCfSheets: new Set(),
+    appliedCfSheets: new Map(),
     appliedFilterSheets: new Set(),
     appliedDvSheets: new Set(),
     decorationsPendingSheets: new Set(),

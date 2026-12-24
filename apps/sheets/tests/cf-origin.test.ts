@@ -131,7 +131,7 @@ describe('a conditional format of several ranges', () => {
           .addConditionalFormattingRule(
             rule(live).whenNumberGreaterThan(7).setBold(true).setRanges(areas('K20:K22')).build(),
           )
-        expect(await savedFormats(live)).toEqual(['K20:K22 → 7', `${inOrder(RANGES)} → ${formula}`])
+        expect(await savedFormats(live)).toEqual([`${RANGES} → ${formula}`, 'K20:K22 → 7'])
       }, 60_000)
 
     it('is saved for the cell Excel counts from when it is made here', async () => {
@@ -148,10 +148,10 @@ describe('a conditional format of several ranges', () => {
         await live.run('sheet.command.add-conditional-rule', { ...live.at('Sheet1'), rule: made }),
       ).toBe(true)
       expect(await savedFormats(live)).toEqual([
+        `${RANGES} → B1="BAC"`,
         'B9:B10 E12:E14 → RIGHT(B9,LEN("e"))="e"',
         'E9:E10 B12:B14 → B9>5',
         'B9:B10 E12:E14 → NOT(ISERROR(SEARCH("late",B9)))',
-        `${inOrder(RANGES)} → B1="BAC"`,
       ])
     }, 60_000)
   })

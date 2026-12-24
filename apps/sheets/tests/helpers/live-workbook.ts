@@ -4,7 +4,6 @@
 import { IUniverInstanceService, LocaleType, LogLevel, Univer } from '@univerjs/core'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { UniverDataValidationPlugin } from '@univerjs/data-validation'
-import { UniverDrawingPlugin } from '@univerjs/drawing'
 import { UniverFormulaEnginePlugin } from '@univerjs/engine-formula'
 import { UniverRenderEnginePlugin } from '@univerjs/engine-render'
 import { UniverSheetsPlugin } from '@univerjs/sheets'
@@ -12,14 +11,13 @@ import '@univerjs/sheets/facade'
 import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets-conditional-formatting'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import '@univerjs/sheets-data-validation/lib/facade'
-import { UniverSheetsDrawingPlugin } from '@univerjs/sheets-drawing'
+import { UniverDrawingPlugin, UniverSheetsDrawingPlugin } from '@univerjs/preset-sheets-drawing'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import '@univerjs/sheets-filter/lib/facade'
 import { UniverSheetsFormulaPlugin } from '@univerjs/sheets-formula'
 import '@univerjs/sheets-formula/lib/facade'
 import { FormulaReorderController } from '@univerjs/sheets-formula-ui'
-import { UniverSheetsNotePlugin } from '@univerjs/sheets-note'
-import '@univerjs/sheets-note/lib/facade'
+import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
 import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import '@univerjs/sheets-numfmt/facade'
 import { UniverSheetsSortPlugin } from '@univerjs/sheets-sort'
@@ -144,7 +142,15 @@ export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
     installPageBreakLayers() {},
     refreshLazyVisuals() {},
     sparklineDisposablesRef: ref([]),
-    sparklineTimerRef: ref(null),
+    // sparklines are drawn over the canvas, which is not there
+    sparklineTimerRef: {
+      get current() {
+        return null
+      },
+      set current(timer) {
+        clearTimeout(timer ?? undefined)
+      },
+    },
   } as unknown as Parameters<typeof installJournalListener>[0])
   installStructuralListener({
     runtime,

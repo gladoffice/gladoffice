@@ -9,7 +9,7 @@ const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const SML = 'application/vnd.openxmlformats-officedocument.spreadsheetml'
 const HEAD = '<?xml version="1.0" encoding="UTF-8"?>'
 
-export type FileCell =
+type FileCell =
   | number
   | string
   | {
@@ -22,7 +22,7 @@ export type FileCell =
       rich?: string
     }
 
-export function sheetXml(cells: Record<string, FileCell>, tail = '') {
+function sheetXml(cells: Record<string, FileCell>, tail = '') {
   const rows = new Map<number, string>()
   for (const [address, given] of Object.entries(cells)) {
     const row = Number(/\d+/.exec(address)![0])

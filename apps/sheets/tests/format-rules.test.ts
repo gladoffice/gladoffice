@@ -2,20 +2,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Conditional formats of an opened workbook (docs/spec/editors/spreadsheet.md, Formats of
 // several ranges): each cell is judged by its own cells, wherever the rule is put.
-import { Direction, RANGE_TYPE } from '@univerjs/core'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { applyAiConditionalFormat } from '../src/renderer/univer-sync/ai-apply'
 import {
-  addFormatPaste,
+  changeLines,
   formatBook,
   paintFormat,
   painted,
+  paste,
   savedFormats,
+  select,
 } from './helpers/format-grid'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
-import { sheetClipboard } from './helpers/sheet-clipboard'
 
 afterEach(closeWorkbooks)
 
@@ -27,43 +27,6 @@ const formula = (text: string, priority = 1) =>
   `<cfRule type="expression" dxfId="0" priority="${priority}"><formula>${text}</formula></cfRule>`
 
 const cellsOf = async (live: Live, sheet = SHEET) => Object.keys(await painted(live, sheet)).sort()
-
-/** Insert or delete one row or column, by its place from 0. */
-async function line(live: Live, does: 'insert' | 'remove', axis: 'row' | 'col', at: number) {
-  const { unitId, subUnitId } = live.at(SHEET)
-  const grid = live.sheet(SHEET).getSheet()
-  const [rows, columns] = [grid.getRowCount(), grid.getColumnCount()]
-  const range =
-    axis === 'row'
-      ? { startRow: at, endRow: at, startColumn: 0, endColumn: columns - 1 }
-      : { startRow: 0, endRow: rows - 1, startColumn: at, endColumn: at }
-  const rangeType = axis === 'row' ? RANGE_TYPE.ROW : RANGE_TYPE.COLUMN
-  const direction = axis === 'row' ? Direction.UP : Direction.LEFT
-  const done = await live.run(`sheet.command.${does}-${axis}`, {
-    unitId,
-    subUnitId,
-    range: { ...range, rangeType },
-    ...(does === 'insert' ? { direction } : {}),
-  })
-  expect(done).toBe(true)
-}
-
-const select = (live: Live, a1: string, sheet = SHEET) => {
-  const target = live.sheet(sheet)
-  live.runtime.univerAPI.getActiveWorkbook()!.setActiveSheet(target)
-  target.getRange(a1).activate()
-}
-
-async function paste(live: Live, from: string, to: string) {
-  const injector = live.runtime.univer.__getInjector()
-  const clipboard = sheetClipboard(injector, () => live.sheet(SHEET).getSheet())
-  addFormatPaste(live, clipboard)
-  select(live, from)
-  await clipboard.copy!()
-  select(live, to)
-  const cache = clipboard.copyContentCache!() as { getLastCopyId(): string }
-  expect(await clipboard.pasteByCopyId!(cache.getLastCopyId())).toBe(true)
-}
 
 /** The grid of the saved file paints what this one paints; the file's formats are given back. */
 async function savesWhatItShows(live: Live, sheets = [SHEET]) {
@@ -93,7 +56,9 @@ describe('a rule of several ranges, the topmost not the first', () => {
         await formatBook(cells, block(RANGES, formula('B1=&quot;BAC&quot;'))),
       )
       expect(await cellsOf(live)).toEqual(['B5', 'G2'])
-      await line(live, does, axis, at)
+      expect(
+        await changeLines(live, SHEET, { kind: `${does}-${axis}s`, index: at, count: 1 }),
+      ).toBe(true)
       expect(await cellsOf(live)).toEqual(expected)
       expect(savedFormats(await savesWhatItShows(live)).join('')).not.toContain('#REF!')
       await live.run('univer.command.undo')
@@ -123,7 +88,9 @@ describe('a rule among inserted and deleted lines', () => {
     it(`reads the same cells after ${does} of ${name}`, async () => {
       const live = await liveWorkbook(await formatBook(cells, THRESHOLD))
       expect(await cellsOf(live)).toEqual(['A6', 'A8'])
-      await line(live, does, axis, at)
+      expect(
+        await changeLines(live, SHEET, { kind: `${does}-${axis}s`, index: at, count: 1 }),
+      ).toBe(true)
       expect(await cellsOf(live)).toEqual(expected)
       const [only, ...more] = savedFormats(await savesWhatItShows(live))
       expect(more).toEqual([])
@@ -150,8 +117,8 @@ describe('a rule among inserted and deleted lines', () => {
       '<dataValidations count="1"><dataValidation type="custom" sqref="A5:A8">' +
       '<formula1>B5&gt;$F$1</formula1></dataValidation></dataValidations>'
     const live = await liveWorkbook(await formatBook(cells, rule))
-    await line(live, 'insert', 'row', 6)
-    await line(live, 'insert', 'col', 3)
+    expect(await changeLines(live, SHEET, { kind: `insert-rows`, index: 6, count: 1 })).toBe(true)
+    expect(await changeLines(live, SHEET, { kind: `insert-cols`, index: 3, count: 1 })).toBe(true)
     const xml = strFromU8(unzipSync(await live.save())['xl/worksheets/sheet1.xml']!)
     expect(xml.match(/<dataValidation /g)).toHaveLength(1)
     expect(xml).toMatch(/sqref="A5:A9"[^>]*><formula1>B5&gt;\$G\$1</)
@@ -166,7 +133,7 @@ describe('a rule that gets or loses cells', () => {
     return live
   }
   const cases: [string, (live: Live) => Promise<unknown>, string[]][] = [
-    ['a paste above it', (live) => paste(live, 'A5', 'A2'), ['A2', 'A6', 'A8']],
+    ['a paste above it', (live) => paste(live, SHEET, 'A5', 'A2'), ['A2', 'A6', 'A8']],
     [
       'a fill upwards',
       (live) =>
@@ -180,7 +147,7 @@ describe('a rule that gets or loses cells', () => {
     [
       'the format painter above it',
       async (live) => {
-        select(live, 'A5:A6')
+        select(live, SHEET, 'A5:A6')
         paintFormat(live, SHEET, parseRange('A2:A3'))
       },
       ['A2', 'A6', 'A8'],
@@ -188,7 +155,7 @@ describe('a rule that gets or loses cells', () => {
     [
       'Clear on its first cells',
       async (live) => {
-        select(live, 'A5:A7')
+        select(live, SHEET, 'A5:A7')
         await live.run('sheet.command.clear-selection-format')
       },
       ['A8'],
@@ -198,7 +165,7 @@ describe('a rule that gets or loses cells', () => {
     it(`judges each cell by its own row after ${name}`, async () => {
       const live = await open()
       expect(await cellsOf(live)).toEqual(['A6', 'A8'])
-      select(live, 'A1')
+      select(live, SHEET, 'A1')
       await change(live)
       expect(await cellsOf(live)).toEqual(expected)
       await savesWhatItShows(live)
@@ -212,7 +179,7 @@ describe('a rule that gets or loses cells', () => {
     const live = await open(
       block('A5:A8', formula('B5&gt;10', 1)) + block('C5:C8', formula('B5&gt;10', 2)),
     )
-    await paste(live, 'C5', 'C2')
+    await paste(live, SHEET, 'C5', 'C2')
     expect(await cellsOf(live)).toEqual(['A6', 'A8', 'C2', 'C6', 'C8'])
     await savesWhatItShows(live)
   }, 60_000)
@@ -223,7 +190,7 @@ describe('a rule that gets or loses cells', () => {
     const [, other] = live.runtime.univerAPI.getActiveWorkbook()!.getSheets()
     const name = other!.getSheetName()
     other!.getRange('B1:B4').setValues([[1], [20], [1], [20]])
-    select(live, 'A5:A8')
+    select(live, SHEET, 'A5:A8')
     paintFormat(live, name, parseRange('A1:A4'))
     expect(await cellsOf(live, name)).toEqual(['A2', 'A4'])
     await live.run('sheet.command.copy-sheet', live.at(SHEET))

@@ -125,6 +125,7 @@ import {
   type DefinedNamesState,
 } from './xlsx-defined-names'
 import { applyDvRules, type DvCellArea, type DvWireRule } from './xlsx-dv'
+import { keepFileFormats } from '../glad/file-formats'
 import { unreadRules } from '../glad/unread-parts'
 import { applyPageSetupState, applyPrintAreas, type SheetPageSetupState } from './xlsx-page-setup'
 import {
@@ -254,6 +255,8 @@ export interface SheetHyperlinkEdits {
 export interface SheetCfState {
   readonly sheetName: string
   readonly rules: readonly CfWireRule[]
+  /** the rules of the file the grid shows, by their place there; without it, all of them */
+  readonly shown?: readonly { n: number; type: string; priority: number }[]
   /** add to the sheet's existing rules instead of replacing them */
   readonly append?: boolean
   /** append mode: the existing rules touching these areas go away */
@@ -1354,6 +1357,8 @@ export async function planCellEditsToXlsx(
     pkg.releaseSourceText(worksheetPath)
   }
 
+  cfStates = cfStates.map((state) => keepFileFormats(state, worksheetXmls))
+
   // Pivot layout expansion: conflict-check and update pivotTableDefinition
   // location refs before any cell edits are applied, so the worksheetXml
   // seen by worksheetHasContentInArea reflects the pre-edit state.
@@ -1686,17 +1691,14 @@ export async function planCellEditsToXlsx(
     }
   }
 
-  // Conditional formatting is declarative like filters: every section on a
-  // dirty sheet is rewritten from the snapshot (final coordinates).
+  // Conditional formatting: the rules the file does not have as they are now
+  // (final coordinates).
   for (const state of cfStates) {
     const worksheetXml = worksheetXmls.get(state.sheetName)
     if (worksheetXml === undefined || stylesheet === null) continue
     worksheetXmls.set(
       state.sheetName,
-      applyCfRules(worksheetXml, state.rules, stylesheet, {
-        append: state.append,
-        remove: state.remove,
-      }),
+      applyCfRules(worksheetXml, state.rules, stylesheet, state.remove),
     )
   }
 

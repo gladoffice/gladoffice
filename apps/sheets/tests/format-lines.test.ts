@@ -4,16 +4,12 @@
 // validation reads the same cells in both (docs/spec/editors/spreadsheet.md, Formats of several
 // ranges).
 import { DataValidationModel } from '@univerjs/data-validation'
-import { ConditionalFormattingRuleModel } from '@univerjs/preset-sheets-conditional-formatting'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, expect, it } from 'vitest'
-import {
-  applyStructuralOps,
-  type StructuralOp,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { applyStructuralOps } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { formatInFile } from '@gladoffice/xlsx-gateway/glad/format-origin'
 import { areasOf, areaText, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { formatBook } from './helpers/format-grid'
+import { changeLines, formatBook, gridRules, type Lines } from './helpers/format-grid'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { randomBelow } from './helpers/random-below'
 
@@ -73,10 +69,9 @@ const inFile = (xml: string) =>
     .sort()
 
 function inGrid(live: Live) {
-  const injector = live.runtime.univer.__getInjector()
+  const formats = gridRules(live, SHEET)
   const { unitId, subUnitId } = live.at(SHEET)
-  const formats =
-    injector.get(ConditionalFormattingRuleModel).getSubunitRules(unitId, subUnitId) ?? []
+  const injector = live.runtime.univer.__getInjector()
   const validations = injector.get(DataValidationModel).getRules(unitId, subUnitId)
   const texts = (ranges: readonly Area[]) => ranges.map(areaText)
   return [
@@ -90,19 +85,6 @@ function inGrid(live: Live) {
   ].sort()
 }
 
-async function change(live: Live, op: StructuralOp & { index: number; count: number }) {
-  const [does, lines] = op.kind.split('-')
-  const { unitId, subUnitId } = live.at(SHEET)
-  const [start, end] = [op.index, op.index + op.count - 1]
-  const grid = live.sheet(SHEET).getSheet()
-  const range =
-    lines === 'rows'
-      ? { startRow: start, endRow: end, startColumn: 0, endColumn: grid.getColumnCount() - 1 }
-      : { startRow: 0, endRow: grid.getRowCount() - 1, startColumn: start, endColumn: end }
-  const id = `sheet.command.${does}-${lines!.slice(0, -1)}`
-  return live.run(id, { unitId, subUnitId, range, direction: lines === 'rows' ? 0 : 3 })
-}
-
 const KINDS = ['insert-rows', 'insert-cols', 'remove-rows', 'remove-cols'] as const
 
 for (const kind of KINDS)
@@ -113,7 +95,7 @@ for (const kind of KINDS)
     expect(inGrid(live)).toEqual(inFile(xml))
     for (let index = 0; index < (kind.endsWith('rows') ? 21 : 13); index++) {
       const op = { kind, index, count: 1 + (index % 3) }
-      expect(await change(live, op)).toBe(true)
+      expect(await changeLines(live, SHEET, op)).toBe(true)
       expect(inGrid(live), JSON.stringify(op)).toEqual(inFile(applyStructuralOps(xml, [op], SHEET)))
       await live.run('univer.command.undo')
       expect(inGrid(live), `undo ${JSON.stringify(op)}`).toEqual(inFile(xml))
@@ -127,7 +109,7 @@ for (const seed of [1, 2, 3, 4])
     const xml = strFromU8(unzipSync(bytes)['xl/worksheets/sheet1.xml']!)
     const live = await liveWorkbook(bytes)
     const pick = randomBelow(seed)
-    let ops: Parameters<typeof change>[1][] = []
+    let ops: Lines[] = []
     let undone: typeof ops = []
     for (let step = 0; step < 25; step++) {
       const turn = pick(20)
@@ -141,7 +123,7 @@ for (const seed of [1, 2, 3, 4])
         const kind = KINDS[pick(4)]!
         const op = { kind, index: pick(kind.endsWith('rows') ? 24 : 14), count: 1 + pick(3) }
         // false for a line the grid does not have any more
-        if (!(await change(live, op))) continue
+        if (!(await changeLines(live, SHEET, op))) continue
         ops = [...ops, op]
         undone = []
       }
