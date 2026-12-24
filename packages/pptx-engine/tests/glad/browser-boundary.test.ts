@@ -13,7 +13,8 @@ describe('portable presentation engine boundary', () => {
       entryPoints: [fileURLToPath(new URL('../../src/glad/index.ts', import.meta.url))],
       bundle: true,
       platform: 'browser',
-      // savePptxToFile loads these when it is called; any other Node module fails the bundle
+      // what savePptxToFile loads when it is called is an empty module in the page
+      // (apps/web/config/web-boundary.ts); any other Node module fails the bundle
       external: ['node:fs', 'node:stream/promises'],
       format: 'iife',
       globalName: 'Portable',
