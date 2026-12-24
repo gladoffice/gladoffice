@@ -85,6 +85,9 @@ export interface ResolveContext {
   installed(key: string): StoredFace | null
   wordFace(key: string): StoredFace | null
   hints(key: string): FaceHints | undefined
+  /** the platform's Word matches installed faces by their localized family
+      name (Windows does; Word for Mac does not, hence the default false) */
+  matchesLocalizedNames?: boolean
 }
 
 export const faceKey = (name: string): string =>
@@ -92,9 +95,17 @@ export const faceKey = (name: string): string =>
 
 const round4 = (v: number) => Math.round(v * 1e4) / 1e4
 
-/** East Asian faces: Word drops hhea lineGap and applies its 1.3 multiplier */
+/**
+ * East Asian faces: Word drops hhea lineGap and applies its 1.3 multiplier
+ * (a product of the recorded four-decimal metrics, kept at that precision).
+ * A Latin face keeps its hhea total as the font gives it: Word lays lines out
+ * at the exact metric (probe 2026-12-15: Times New Roman 12pt single is
+ * 2355/2048 x 12 = 13.7988pt, Calibri 10pt 12.207pt, neither rounded to a
+ * twip), and 1.1499 for 2355/2048 puts a 12pt double line just under the
+ * Blink layout unit the exact value lands on, half a unit short a line
+ */
 export function lineFactorOf(m: FaceMetrics): number {
-  return round4(m.eastAsian ? (m.ascent + m.descent) * 1.3 : m.hheaTotal)
+  return m.eastAsian ? round4((m.ascent + m.descent) * 1.3) : m.hheaTotal
 }
 
 /** Word's own symbol-encoded faces win over the macOS copies of the same name */
@@ -297,7 +308,13 @@ function direct(key: string, display: string, ctx: ResolveContext): StoredFace |
   if (embedded && word?.source !== 'dfonts')
     return { ...embedded, family: display, source: 'embedded' }
   if (word && (WORD_FIRST.has(key) || word.eastAsian)) return word
-  const installed = localizedName(key) ? null : ctx.installed(key)
+  // Word for Mac cannot match a localized family name, so a Han/hangul/kana
+  // name means "not installed" there and the substitution table decides.
+  // Windows matches the localized name (registry name and all), so the
+  // installed index must answer before the table steps in — an installed
+  // FZ XiaoBiao Song must lay out as itself, not be substituted to SimSun
+  // (issue genoffice#3044). Missing names still take the han step on every platform.
+  const installed = localizedName(key) && !ctx.matchesLocalizedNames ? null : ctx.installed(key)
   if (installed) return installed.family === key ? { ...installed, family: display } : installed
   return word
 }
@@ -359,6 +376,7 @@ export function storeContext(
     installed?: (key: string) => StoredFace | null | undefined
     hints?: (key: string) => FaceHints | undefined
     embedded?: (key: string) => FaceMetrics | null
+    matchesLocalizedNames?: boolean
   } = {},
 ): ResolveContext {
   return {
@@ -370,5 +388,6 @@ export function storeContext(
     },
     wordFace: (key) => data.faces[key] ?? null,
     hints: (key) => live.hints?.(key),
+    matchesLocalizedNames: live.matchesLocalizedNames,
   }
 }
