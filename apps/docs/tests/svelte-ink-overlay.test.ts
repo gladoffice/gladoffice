@@ -198,13 +198,13 @@ it('Docs Svelte ink erases vectors and imported images once per gesture', async 
   ui.pointer('pointerdown')
   ui.pointer('pointermove')
   await tick()
-  expect(ui.remove).toHaveBeenCalledTimes(1)
-  expect(ui.remove).toHaveBeenLastCalledWith(['vector'])
+  expect(ui.overlay.querySelectorAll('path')).toHaveLength(0)
+  expect(ui.remove).not.toHaveBeenCalled()
   ui.pointer('pointermove', 230, 110)
   ui.pointer('pointerup', 230, 110)
   await tick()
-  expect(ui.remove).toHaveBeenCalledTimes(2)
-  expect(ui.remove).toHaveBeenLastCalledWith(['image'])
+  // one change for the whole drag, so one undo step
+  expect(ui.remove.mock.calls).toEqual([[['vector', 'image']]])
   expect(ui.overlay.querySelectorAll('path, image')).toHaveLength(0)
 })
 

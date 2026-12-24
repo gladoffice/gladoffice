@@ -177,7 +177,7 @@ export function createDocumentRibbonActions(
       })
     },
     onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') =>
-      sect.insertSectionBreak(type),
+      withStoreUndo(() => sect.insertSectionBreak(type)),
     onPageColor: (next: string | null) =>
       withStoreUndo(() => {
         setPageColor(next)
