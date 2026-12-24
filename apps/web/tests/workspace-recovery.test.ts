@@ -699,6 +699,21 @@ it.each([
   },
 )
 
+it.each([
+  ['image', 'Photo.jpg', undefined, true],
+  ['scene3d', 'Chair.glb', undefined, true],
+  ['image', 'Photo.jpg', 'known', false],
+  ['docs', 'Report.docx', undefined, false],
+] as const)(
+  'a picture or 3D model restored from an older copy without its base asks where to save (%s %s, base %s)',
+  async (kind, name, base, asks) => {
+    const { restoredFrom } = await import('../src/lib/workspace/save')
+    const tab = workspace.createTab(kind, officeFile('own', name, 'original'))
+    restoredFrom(tab, { ...officeFile('own', name, 'edited'), ...(base ? { base } : {}) })
+    expect(tab.saveAsFirst).toBe(asks)
+  },
+)
+
 it('the next recovery copy of a tab that saves as a new file keeps that mark', async () => {
   await platform.autosave.put({
     ...officeFile('report', 'Report.docx', 'unchecked work'),

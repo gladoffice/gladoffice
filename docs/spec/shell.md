@@ -3147,7 +3147,10 @@ has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy that lacks w
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
       Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
       the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV
-      Save; `a text file restored from a workbook copy is never saved over unasked`). The session keeps the tab's own file's id beside the recovery copy's when an
+      Save; `a text file restored from a workbook copy is never saved over unasked`), or an image
+      or 3D copy without a `base`, which 1.0.0-alpha.0.dev.4 and older wrote: it does not say
+      whether its file held parts a save leaves out (`a picture or 3D model restored from an older
+copy without its base asks where to save`). The session keeps the tab's own file's id beside the recovery copy's when an
       editor gave the document a new id (an import: `Song.mid` as `Song.gladmusic`), so the
       restored tab keeps its source. Removing a recovery copy compares it with the one this tab
       wrote or opened (`autosave.remove(id, own)`), so another window's newer copy under the same
