@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { leftOutPieces, markLeftOut } from './parse-fields'
 import { decodeEntities, onOffTagIn } from './parse-xml-text'
 import { patchParagraphTexts } from './text-patch'
 import type { NoteInfo, NoteRun, StyleDisplay, TextOutline } from './types'
@@ -99,9 +100,11 @@ export function parseNotesXml(xml: string, kind: NoteKind, styles?: NoteCharStyl
     // Word draws the entry number only where a self-reference mark run exists
     // (empty-body notes keep their line but show no numeral — Word probe 2026-09-01)
     const noRefMark = !NOTE_REF_MARK_RE.test(entryXml)
+    const leftOut = leftOutPieces(noteParasText(entryXml, (para) => markLeftOut(para, styles)))
     return {
       id,
       text,
+      ...(leftOut ? { leftOut } : {}),
       ...(hasFormat ? { richParas } : {}),
       ...(styleId ? { styleId } : {}),
       ...(/ADDIN\s+(?:ZOTERO_|CSL_)/.test(entryXml) ? { zoteroField: true as const } : {}),
@@ -235,7 +238,8 @@ function withCharStyle(run: NoteRun, rPr: string, style: StyleDisplay): void {
   if (!own('color') && style.color && style.color !== 'auto') run.color = style.color.toUpperCase()
   if (!own('sz') && style.sizeHalfPoints) run.sizeHalfPoints = style.sizeHalfPoints
   if (!own('rFonts') && style.fontAscii) run.fontAscii = style.fontAscii
-  if (!own('caps') && !own('smallCaps') && style.caps && style.caps !== 'none') run.caps = style.caps
+  if (!own('caps') && !own('smallCaps') && style.caps && style.caps !== 'none')
+    run.caps = style.caps
 }
 
 /** w14:textOutline with a solid srgb fill (theme colours need the full parser) */
@@ -270,16 +274,22 @@ function noteEntriesOf(
     if (/w:type=(?:"[^"]*"|'[^']*')/.test(attrs)) continue // separator / continuation entries
     const id = /w:id=(?:"([^"]+)"|'([^']+)')/.exec(attrs)?.slice(1, 3).find(Boolean)
     if (!id) continue
-    const paras: string[] = []
-    // the self-closing form first: the open-to-close alternative would swallow it
-    const pRe = /<w:p(?:\s[^>]*)?\/>|<w:p[\s>][\s\S]*?<\/w:p>/g
-    let p: RegExpExecArray | null
-    while ((p = pRe.exec(m[2])) !== null) paras.push(notePlainText(p[0]))
-    // the first paragraph starts with the self-reference mark + a spacer
-    if (paras.length > 0) paras[0] = paras[0].replace(/^\s+/, '')
-    out.push({ id, text: paras.join('\n'), xml: m[0] })
+    out.push({ id, text: noteParasText(m[2]), xml: m[0] })
   }
   return out
+}
+
+/** a note's text, a line for each paragraph; `read` changes a paragraph's XML before */
+function noteParasText(xml: string, read = (para: string) => para): string {
+  // the self-closing form first: the open-to-close alternative would swallow it
+  const paras = xml.match(/<w:p(?:\s[^>]*)?\/>|<w:p[\s>][\s\S]*?<\/w:p>/g) ?? []
+  // the first paragraph starts with the self-reference mark + a spacer
+  return paras
+    .map((para, i) => {
+      const text = notePlainText(read(para))
+      return i ? text : text.trimStart()
+    })
+    .join('\n')
 }
 
 function notePlainText(xml: string, tag = 'w:t'): string {
