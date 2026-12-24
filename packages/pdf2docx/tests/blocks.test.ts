@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { groupIntoBlocks } from '../src/analyze'
 import type { Line, Span } from '../src/ir'
@@ -27,20 +25,6 @@ const LEFT = 72
 const RIGHT = 540
 
 describe('paragraph clustering', () => {
-  it('ends a paragraph where the source paragraph ends, and only there', () => {
-    const tagged = (line: Line, id: number): Line => ({ ...line, sourceParagraph: id })
-    const lines = [
-      tagged(mkLine(LEFT, RIGHT, 700), 1),
-      tagged(mkLine(LEFT, RIGHT, 688), 1),
-      tagged(mkLine(LEFT, RIGHT, 676), 2),
-    ]
-    expect(groupIntoBlocks(lines).map((b) => b.kind === 'text' && b.lines.length)).toEqual([2, 1])
-    // untagged lines (every PDF) cluster by geometry as before
-    expect(groupIntoBlocks(lines.map((l) => ({ ...l, sourceParagraph: undefined })))).toHaveLength(
-      1,
-    )
-  })
-
   it('keeps tightly-leaded full lines in one block', () => {
     const lines = [
       mkLine(LEFT, RIGHT, 700),
@@ -402,6 +386,14 @@ describe('text-level hyphenation detection (P21 B)', () => {
 
   it('always joins a soft hyphen (U+00AD), even before uppercase', () => {
     const blocks = groupIntoBlocks([line('Vertrags\u00ad', 700), line('Partner sind', 688)])
+    expect(blocks[0]!.lines[0]!.endsWithHyphen).toBe(true)
+  })
+
+  it('joins a soft hyphen even when the next word would have fitted', () => {
+    const blocks = groupIntoBlocks([
+      line('Ver\u00ad', 700),
+      line('trag und weitere Bedingungen des Abschnitts', 688),
+    ])
     expect(blocks[0]!.lines[0]!.endsWithHyphen).toBe(true)
   })
 })

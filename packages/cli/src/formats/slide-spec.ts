@@ -26,6 +26,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { HeuristicMetrics } from '@gladoffice/pptx-render'
 import { extract } from '@gladoffice/pdf2docx'
+import { renderPageAsShownPng } from '@gladoffice/pdf2docx/render-as-shown'
 import { assertAllowed, isAllowed, type PathContext } from '../fs'
 import { CliError, EXIT, type ErrorHints } from '../result'
 
@@ -476,7 +477,7 @@ export async function rasterizePdf(
     const out: RasterizedPage[] = []
     for (let i = 0; i < count; i++) {
       if (only !== undefined && i !== only) continue
-      const r = extract.renderPageAsShownPng(m, doc, i, scale)
+      const r = renderPageAsShownPng(m, doc, i, scale)
       if (!r) throw new CliError(EXIT.conversion, `could not render page ${i + 1}`)
       out.push({ index: i, png: r.data, width: r.pixelWidth, height: r.pixelHeight })
     }

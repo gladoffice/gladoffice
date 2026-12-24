@@ -16,6 +16,7 @@ import {
 import { bidiLangOf, detectCJK, eastAsiaLangOf } from './document-meta'
 import { buildNumberingConfig } from './numbering'
 import { spacerParagraph } from './word-utils'
+import { rgbPng } from '../glad/png'
 
 function partitionIr(ir) {
   const docSettings = ir.find((node) => node.type === 'docsettings')
@@ -36,7 +37,7 @@ function partitionIr(ir) {
 // Anything else (short forms, color names, empty, '#'-prefixed) must not
 // become a black full-page float: callers skip the float and w:background.
 export function parsePageBgColor(color) {
-  return typeof color === 'string' && /^[0-9a-fA-F]{6}$/.test(color) ? color : null
+  return typeof color === 'string' && /^[0-9a-fA-F]{6}$/.test(color.trim()) ? color.trim() : null
 }
 
 // Word ignores <w:background> when printing / exporting PDF, so a plain
@@ -46,43 +47,7 @@ function solidColorPng(hex) {
   const valid = parsePageBgColor(hex)
   if (!valid) return null
   const rgb = [0, 2, 4].map((i) => parseInt(valid.slice(i, i + 2), 16))
-  // plain bytes (no Node Buffer or zlib), so this also runs in a browser
-  const crc32 = (bytes) => {
-    let crc = 0xffffffff
-    for (const byte of bytes) {
-      crc ^= byte
-      for (let k = 0; k < 8; k++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1
-    }
-    return (crc ^ 0xffffffff) >>> 0
-  }
-  const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]
-  const chunk = (type, data) => {
-    const body = [...type].map((c) => c.charCodeAt(0)).concat(data)
-    return [...u32(data.length), ...body, ...u32(crc32(body))]
-  }
-  const ihdr = [...u32(1), ...u32(1), 8 /* bit depth */, 2 /* color type: RGB */, 0, 0, 0]
-  // one scanline (filter byte + RGB) as a stored deflate block in a zlib stream
-  const raw = [0, ...rgb]
-  let a = 1
-  let b = 0
-  for (const byte of raw) {
-    a = (a + byte) % 65521
-    b = (b + a) % 65521
-  }
-  const idat = [0x78, 0x01, 1, raw.length, 0, ~raw.length & 255, 255, ...raw, ...u32((b << 16) | a)]
-  return new Uint8Array([
-    0x89,
-    0x50,
-    0x4e,
-    0x47,
-    0x0d,
-    0x0a,
-    0x1a,
-    0x0a,
-    ...chunk('IHDR', ihdr),
-    ...chunk('IDAT', idat),
-    ...chunk('IEND', []),
-  ])
+  return rgbPng(rgb)
 }
 
 function addPageBackgroundFloat(generator, pageBgNode) {

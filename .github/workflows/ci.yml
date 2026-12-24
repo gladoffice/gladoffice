@@ -186,6 +186,9 @@ jobs:
 
       # A workspace imports another only through its package exports, never by a relative
       # path out of its own folder (tools/check-imports.mjs, docs/spec/architecture.md).
+      - name: Engines keep to their record of upstream
+        run: bun run check:upstream
+
       - name: Check imports between workspaces
         run: bun run check:imports
 

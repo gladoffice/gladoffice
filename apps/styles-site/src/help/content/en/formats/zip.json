@@ -89,7 +89,7 @@
       "src": [
         "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT, applyLimits",
         "packages/viewer-archive/src/zip.ts unpack",
-        "packages/zip-gate/src/index.ts DEFAULT_ZIP_LIMITS, assertZipInflatesWithinLimits",
+        "packages/zip-gate/src/glad/gate.ts DEFAULT_ZIP_LIMITS, assertZipInflatesWithinLimits",
         "packages/docx-engine/src/zip-load.ts",
         "packages/pptx-engine/src/zip.ts PPTX_ZIP_LIMITS"
       ]

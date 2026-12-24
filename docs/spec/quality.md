@@ -24,7 +24,8 @@
   removes that exact folder again (`afterAll`, `onTestFinished`, node:test `after` or
   `try`/`finally`): leaked site builds of thousands of files each once filled the temp file
   system's inodes and stopped every run on the machine. Acceptance: `every test and tool
-that makes a temp folder removes it` (`tools/tests/temp-dirs.test.mjs`). So does the code
+that makes a temp folder removes it` (`tools/tests/temp-dirs.test.mjs`). An engine package's tests, which are
+  upstream's, share one folder that `tools/vitest-temp.mjs` removes. So does the code
   for its own folders: the stdio MCP server removes its scratch folder when the client
   closes stdin or on SIGINT or SIGTERM (`the stdio MCP server removes its scratch folder
 when the client closes stdin`), and the diagram browser asks Chrome to quit before it
@@ -181,7 +182,7 @@ nothing, or is refused
 any entry declares. A local header that differs from
 its central record in name, flags or method is refused too: JSZip opens the local name. Only the data-descriptor and UTF-8 flag bits (3 and 11) may differ, as real writers do (owner decision, 2026-12-03; `tolerates the data-descriptor and UTF-8 flag bits differing between the two records`). The
 gate caps the part count, directory entries included, from the end record before it reads
-any record (`packages/zip-gate/tests/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
+any record (`packages/zip-gate/tests/glad/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
 `a small zip written as ZIP64 opens within the same caps`, `a directory with records past
 its count, or another count on this disk, is refused`).
 
@@ -1384,7 +1385,8 @@ library controls are links to the library route that handle only a plain click`
   `the PDFium wasm package brings in the licenses of the libraries it links`.
   `bun run check:licence-headers` (`tools/check-licence-headers.mjs`) holds AGENTS.md ›
   Licenses: a source file at a path that exists in the GenOffice clone base (UPSTREAM.md;
-  `cd185020b5` in this history) and changed since then starts with
+  `cd185020b5` in this history; for an engine package, its last vendor commit) and changed
+  since then starts with
   `SPDX-License-Identifier: Apache-2.0`, then `Modified by GladOffice.`; a new source file has
   an `SPDX-License-Identifier` line. Gaining only the SPDX line is no change; vendored,
   generated and fixture folders are not checked; a GenOffice file rewritten so that no
@@ -1399,6 +1401,16 @@ library controls are links to the library route that handle only a plain click`
   `a changed GenOffice file without Apache-2.0 and the notice fails`,
   `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
   `the command compares with the base commit and names each problem`.
+- **Distance from upstream** (decision 2026-12-24). The engine packages stay GenOffice's code
+  plus a small, listed set of our own changes, so that an update is a `git merge` with few
+  conflicts. UPSTREAM.md says where a change goes, how an update works and what each engine
+  has changed; `bun run check:upstream` (`tools/upstream.mjs`) counts the lines changed in
+  upstream's files against the engine's last vendor commit. Acceptance
+  (`tools/tests/upstream.test.mjs`):
+  `the check passes at the recorded distance and fails above it or for an unlisted file`,
+  `an update keeps both sides where they do not meet, and records the new commit`,
+  `the first vendor commit changes no file and is an ancestor afterwards`,
+  `licence headers compare an engine with its vendor commit, not with the clone base`.
 - **Home-folder paths** (push-day rehearsal, 2026-12-14). No tracked text file names a
   contributor's home folder (`/home/<name>/`, `/Users/<name>/`): it names their machine and
   account, and every version of the file is published with the history. A path to work files

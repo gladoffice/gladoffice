@@ -33,12 +33,12 @@ const COMPOUND_FIXUPS: Array<[RegExp, string]> = [[/\bPing Fang\b/g, 'PingFang']
  * CJK system families whose PostScript name IS the installed family name —
  * splitting it unresolves the name and Word substitutes a different face
  * ('DFKai-SB' → 'DFKai SB', 'PMingLiU' → 'PMing Li U', 'SimSun' → 'Sim Sun';
- * issue #1890). The hyphen/comma style-suffix convention does not apply to
+ * genoffice#1890). The hyphen/comma style-suffix convention does not apply to
  * these either: there the suffix is part of the family ('DFKai-SB',
  * 'MingLiU-ExtB'), not a style declaration.
  */
 const VERBATIM_FAMILY_PS_NAMES = new Set([
-  // Traditional Chinese (Windows)
+  // Traditional CJK (Windows)
   'DFKai-SB',
   'KaiU',
   'PMingLiU',
@@ -46,7 +46,7 @@ const VERBATIM_FAMILY_PS_NAMES = new Set([
   'MingLiU',
   'MingLiU-ExtB',
   'MingLiU_HKSCS',
-  // Simplified Chinese (Windows), incl. the XP-era GB2312 faces
+  // Simplified CJK (Windows), incl. the XP-era GB2312 faces
   'SimSun',
   'SimSun-ExtB',
   'NSimSun',
@@ -123,7 +123,10 @@ export function stripTrailingStyleWords(family: string): string {
 export function familyFromPsName(psName: string): string {
   const name = psName.replace(SUBSET_PREFIX, '').trim()
   if (!name || name.includes(' ')) return name
-  // these names are the family verbatim — no splitting, no suffix surgery;
+  // kaiu.ttf uses this PostScript name for the DFKai-SB family (genoffice#1890).
+  // FreeType records the pair in src/truetype/ttobjs.c.
+  if (name === 'DFKaiShu-SB-Estd-BF') return 'DFKai-SB'
+  // these names are the family verbatim — no splitting, no suffix surgery
   // Word writes their bold and italic after a comma (SimSun,Bold)
   const beforeComma = name.split(',')[0]!
   if (VERBATIM_FAMILY_PS_NAMES.has(beforeComma)) return beforeComma

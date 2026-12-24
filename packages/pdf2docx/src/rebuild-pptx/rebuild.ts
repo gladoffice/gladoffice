@@ -26,6 +26,7 @@ import {
 } from '../../../pptx-engine/src/index'
 import { tableGridOptions, type PageMapper } from './table'
 import { textBlockParagraph } from './text'
+import { repaintsEarlierFill } from '../glad/fills'
 
 const EMU_PER_PT = 12700
 
@@ -190,9 +191,8 @@ function emitPage(
       paint: () => addImageAt(opened, slideAt(), img, m.rect(img.box)),
     })
   }
-  const fills = page.shapes?.fills ?? []
-  for (const [at, fill] of fills.entries()) {
-    if (repaintsEarlierFill(fills, at)) continue
+  for (const [at, fill] of (page.shapes?.fills ?? []).entries()) {
+    if (repaintsEarlierFill(page.shapes!.fills, at)) continue
     // real source ink the flow path leaves behind; translucent washes keep
     // their alpha (an opaque slab where the source painted a scrim reads as
     // a black bar). Consumed fills (cell shading/highlights) repaint the
@@ -270,36 +270,4 @@ export async function rebuildPptx(pages: IrPage[]): Promise<Uint8Array> {
   for (let i = 1; i < pages.length; i++) insertBlankSlide(opened, i - 1)
   for (const [i, page] of pages.entries()) emitPage(opened, i, page, deckWPt, deckHPt)
   return savePptx(opened)
-}
-
-type PageFill = NonNullable<NonNullable<IrPage['shapes']>['fills']>[number]
-
-const sameBox = (a: Rect, b: Rect): boolean =>
-  Math.abs(a.x0 - b.x0) < 0.1 &&
-  Math.abs(a.y0 - b.y0) < 0.1 &&
-  Math.abs(a.x1 - b.x1) < 0.1 &&
-  Math.abs(a.y1 - b.y1) < 0.1
-
-const overlaps = (a: Rect, b: Rect): boolean =>
-  a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
-
-/**
- * An opaque fill painted again over an identical earlier one (LibreOffice paints
- * table cell shading twice) adds nothing but a second shape on the slide. It is
- * skipped unless a fill painted between the two overlaps it.
- */
-export function repaintsEarlierFill(fills: readonly PageFill[], at: number): boolean {
-  const fill = fills[at]!
-  if (fill.alpha !== undefined && fill.alpha < 255) return false
-  for (let i = at - 1; i >= 0; i--) {
-    const earlier = fills[i]!
-    if (
-      sameBox(earlier.box, fill.box) &&
-      earlier.color === fill.color &&
-      (earlier.alpha === undefined || earlier.alpha >= 255)
-    )
-      return true
-    if (overlaps(earlier.box, fill.box)) return false
-  }
-  return false
 }
