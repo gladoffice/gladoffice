@@ -29,6 +29,9 @@ x.ai --to svg` and the MCP `convert` tool all call it. Spec: docs/spec/svg-edito
 - Every painting operator is drawn right or leaves a warning, never dropped silently. The
   clips, blend mode, opacity and visibility of an object are applied in `place`
   (`src/convert.ts`) and nowhere else.
+- Text stays text only when our layout puts every glyph where the PDF has it; else it is
+  outlined by code, through a copy of the pages whose fonts label their codes (`src/codes.ts`),
+  as PDFium gives glyphs by character only.
 - Core package: no browser globals, no UI (`bun run check:core-env`).
 - Never edits pdf2docx; the PDFium calls pdf2docx does not declare are in `src/pdfium.ts`.
 

@@ -6,6 +6,7 @@
 import { toBase64 } from '@gladoffice/platform/base64'
 import { encodePng } from '@gladoffice/platform/png'
 import { extract } from '@gladoffice/pdf2docx'
+import { isLabel } from './codes'
 import { readPaintEvents, type Paint, type PaintEvent } from './content'
 import { gradientTag } from './gradient'
 import {
@@ -24,6 +25,7 @@ import {
   TEXT_INVISIBLE,
   type VectorPdfium,
 } from './pdfium'
+import { laysOutAlike, readRuns, type OpenPage, type Run } from './runs'
 
 const PAGEOBJ_TEXT = 1
 const PAGEOBJ_PATH = 2
@@ -65,6 +67,8 @@ const escapeXml = (text: string): string =>
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, '')
     .replace(/[<>&"]/g, (ch) => `&${{ '<': 'lt', '>': 'gt', '&': 'amp', '"': 'quot' }[ch]};`)
+/** the layout `laysOutAlike` checks: each glyph as far on as its font says */
+const PLAIN_LAYOUT = 'style="font-kerning:none;font-variant-ligatures:none"'
 const hex = (r: number, g: number, b: number): string =>
   '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')
 
@@ -108,6 +112,8 @@ class PageWriter {
   readonly defs: string[] = []
   readonly warnings = new Set<string>()
   private clipIds = new Map<string, string>()
+  // PDFium looks a code up in the whole of its font's map each time
+  private glyphPaths = new Map<string, number>()
   private gradients = 0
   private readonly f6: number
   private readonly u4: number
@@ -116,11 +122,10 @@ class PageWriter {
     private readonly m: VectorPdfium,
     private readonly doc: number,
     private readonly page: number,
-    private readonly textPage: number,
     /** page space (y up) → SVG space (y down, origin at the crop box's top left) */
     private readonly toSvg: Matrix,
     private readonly keepsFont: (family: string) => boolean,
-    private readonly glyphs: Map<number, Glyph[]>,
+    private readonly runs: Map<number, Run>,
     private readonly budget: Budget,
   ) {
     this.f6 = m._malloc(6 * 4)
@@ -493,7 +498,7 @@ class PageWriter {
     }
   }
 
-  private fontOf(obj: number): { family: string; weight: number; italic: boolean; font: number } {
+  private fontOf(obj: number): { family: string; weight: number; italic: boolean } {
     const m = this.m
     const font = m._FPDFTextObj_GetFont(obj)
     let name = ''
@@ -514,42 +519,27 @@ class PageWriter {
       family: extract.familyFromPsName(name) || name,
       weight: weight > 0 ? weight : /bold|black|heavy/i.test(name) ? 700 : 400,
       italic,
-      font,
     }
   }
 
-  private textOf(obj: number): string {
-    const m = this.m
-    const needed = m._FPDFTextObj_GetText(obj, this.textPage, 0, 0)
-    if (needed <= 2) return ''
-    const buffer = m._malloc(needed)
-    try {
-      m._FPDFTextObj_GetText(obj, this.textPage, buffer, needed)
-      return new TextDecoder('utf-16le').decode(m.HEAPU8.subarray(buffer, buffer + needed - 2))
-    } finally {
-      m._free(buffer)
-    }
-  }
-
+  /**
+   * A run stays editable text only when our own layout of it puts every glyph where the PDF has
+   * it and each code is one plain character; any other is outlined, by its codes.
+   */
   private text(obj: number, matrix: Matrix, parent: Matrix, event?: PaintEvent): string {
     const m = this.m
     const mode = m._FPDFTextObj_GetTextRenderMode(obj)
     if (mode === TEXT_INVISIBLE || mode === 7) return ''
+    const run = this.runs.get(obj)
+    if (!run) this.warnings.add('text')
+    if (!run || !this.takes(run.glyphs.length)) return ''
     const draws = { fills: mode % 4 !== 1, strokes: mode % 4 !== 0 }
-    const content = this.textOf(obj)
-    if (!content.trim()) {
-      if (!this.isBlank(obj, parent, draws.strokes)) this.warnings.add('text')
-      return ''
-    }
-    if (!this.takes(content.length)) return ''
-    let size = 1
-    if (m._FPDFTextObj_GetFontSize(obj, this.f6)) size = m.HEAPF32[this.f6 >> 2]!
+    const size = m._FPDFTextObj_GetFontSize(obj, this.f6) ? m.HEAPF32[this.f6 >> 2]! : 1
     const space = compose(this.toSvg, parent)
     const ctm = event?.ctm ?? IDENTITY
     const font = this.fontOf(obj)
-    const glyphs = this.glyphs.get(obj) ?? []
-    if (!this.keepsFont(font.family) || glyphs.some((glyph) => glyph.unmapped)) {
-      const d = this.outlines(matrix, font.font, size, glyphs)
+    if (!run.text?.trim() || !this.keepsFont(font.family) || !laysOutAlike(m, run, matrix, size)) {
+      const d = this.outlines(run, matrix, size)
       const paint = d && this.paint(obj, event, space, ctm, draws)
       return paint ? `<path d="${d}" ${paint}/>` : ''
     }
@@ -567,45 +557,30 @@ class PageWriter {
       ...(plain ? [] : [`font-size="${num(size)}"`]),
       ...(font.weight !== 400 ? [`font-weight="${font.weight}"`] : []),
       ...(font.italic ? ['font-style="italic"'] : []),
+      PLAIN_LAYOUT,
     ].join(' ')
-    return `<text ${place} ${style} ${paint} xml:space="preserve">${escapeXml(content)}</text>`
+    return `<text ${place} ${style} ${paint} xml:space="preserve">${escapeXml(run.text)}</text>`
   }
 
-  /** whether a text without a string is only spaces, which are as high as its stroke is wide */
-  private isBlank(obj: number, parent: Matrix, strokes: boolean): boolean {
-    const { m, u4, f6 } = this
-    if (!m._FPDFPageObj_GetBounds(obj, u4, u4 + 4, u4 + 8, u4 + 12)) return true
-    const base = u4 >> 2
-    const height = m.HEAPF32[base + 3]! - m.HEAPF32[base + 1]!
-    const width = m.HEAPF32[base + 2]! - m.HEAPF32[base]!
-    const pen = strokes && m._FPDFPageObj_GetStrokeWidth(obj, f6) ? m.HEAPF32[f6 >> 2]! : 0
-    return Math.min(width, height) <= pen * scaleOf(parent) + 0.01
-  }
-
-  /** the glyphs as one path's data, each at its origin on the page */
-  private outlines(matrix: Matrix, font: number, size: number, glyphs: readonly Glyph[]): string {
+  /** the run's glyphs as one path's data, each at its origin on the page */
+  private outlines(run: Run, matrix: Matrix, size: number): string {
     const m = this.m
     // outlines come in em units (asked at size 1, as PDFium 2.15 gives them at any size):
     // scaled by the font size, then the object's matrix without its move
-    const linear = [matrix[0], matrix[1], matrix[2], matrix[3]].map((v) => v * size)
-    if (!glyphs.length) this.warnings.add('text')
+    const [a, b, c, e] = matrix.map((v) => v * size) as unknown as Matrix
     let d = ''
-    for (const glyph of glyphs) {
-      const path = font ? m._FPDFFont_GetGlyphPath(font, glyph.code, 1) : 0
-      // a Type 3 font's glyphs are drawings of their own, which PDFium gives no outline of
-      if (!path) {
+    for (const { code, x, y } of run.glyphs) {
+      if (!isLabel(code)) {
         this.warnings.add('text')
         continue
       }
-      const count = m._FPDFGlyphPath_CountGlyphSegments(path)
-      d += this.pathData(count, (s) => m._FPDFGlyphPath_GetGlyphPathSegment(path, s), [
-        linear[0]!,
-        linear[1]!,
-        linear[2]!,
-        linear[3]!,
-        glyph.x,
-        glyph.y,
-      ])
+      const key = `${run.font} ${code}`
+      const path = this.glyphPaths.get(key) ?? m._FPDFFont_GetGlyphPath(run.font, code, 1)
+      this.glyphPaths.set(key, path)
+      // none for a space
+      const count = path ? m._FPDFGlyphPath_CountGlyphSegments(path) : 0
+      const segment = (s: number) => m._FPDFGlyphPath_GetGlyphPathSegment(path, s)
+      if (count > 0) d += this.pathData(count, segment, [a, b, c, e, x, y])
     }
     return d
   }
@@ -692,44 +667,6 @@ function bitmapRgba(
   return { rgba, width, height }
 }
 
-interface Glyph {
-  code: number
-  /** its origin in page space */
-  x: number
-  y: number
-  /** the font does not say which character it is */
-  unmapped: boolean
-}
-
-/** each text object's glyphs, spaces aside, from the text page */
-function glyphsByObject(m: VectorPdfium, textPage: number): Map<number, Glyph[]> {
-  const byObject = new Map<number, Glyph[]>()
-  const count = m._FPDFText_CountChars(textPage)
-  const d2 = m._malloc(16)
-  try {
-    for (let i = 0; i < count; i++) {
-      // PDFium adds spaces and line breaks of its own between words: they have no glyph
-      if (m._FPDFText_IsGenerated(textPage, i) === 1) continue
-      const obj = m._FPDFText_GetTextObject(textPage, i)
-      let code = m._FPDFText_GetUnicode(textPage, i)
-      // a character past U+FFFF is two entries, a surrogate each
-      if (code >> 10 === 0x36 && i + 1 < count) {
-        const low = m._FPDFText_GetUnicode(textPage, i + 1)
-        if (low >> 10 === 0x37) code = 0x10000 + ((code & 0x3ff) << 10) + (low & 0x3ff)
-      } else if (code >> 10 === 0x37) continue
-      const unmapped = m._FPDFText_HasUnicodeMapError(textPage, i) === 1
-      if (!obj || (!unmapped && /\s/.test(String.fromCharCode(code)))) continue
-      if (!m._FPDFText_GetCharOrigin(textPage, i, d2, d2 + 8)) continue
-      const list = byObject.get(obj) ?? []
-      list.push({ code, x: m.HEAPF64[d2 >> 3]!, y: m.HEAPF64[(d2 >> 3) + 1]!, unmapped })
-      byObject.set(obj, list)
-    }
-  } finally {
-    m._free(d2)
-  }
-  return byObject
-}
-
 function pageBox(
   m: VectorPdfium,
   page: number,
@@ -758,26 +695,37 @@ function pageBox(
   }
 }
 
+/** `use` with a page and its text, closed after it */
+function withPage<T>(m: VectorPdfium, doc: number, index: number, use: (open: OpenPage) => T): T {
+  const page = m._FPDF_LoadPage(doc, index)
+  if (!page) throw new Error(`page ${index + 1} cannot be read`)
+  const textPage = m._FPDFText_LoadPage(page)
+  try {
+    return use({ page, textPage })
+  } finally {
+    if (textPage) m._FPDFText_ClosePage(textPage)
+    m._FPDF_ClosePage(page)
+  }
+}
+
 function convertPage(
   m: VectorPdfium,
   doc: number,
+  page: number,
   index: number,
   keepsFont: (family: string) => boolean,
   events: readonly PaintEvent[] | undefined,
   budget: Budget,
+  runs: Map<number, Run>,
 ): SvgPage {
-  const page = m._FPDF_LoadPage(doc, index)
-  if (!page) throw new Error(`page ${index + 1} cannot be read`)
-  const textPage = m._FPDFText_LoadPage(page)
   const box = pageBox(m, page)
   const writer = new PageWriter(
     m,
     doc,
     page,
-    textPage,
     [1, 0, 0, -1, -box.left, box.top],
     keepsFont,
-    textPage ? glyphsByObject(m, textPage) : new Map(),
+    runs,
     budget,
   )
   writer.pageWidth = box.w
@@ -804,8 +752,6 @@ function convertPage(
     }
   } finally {
     writer.dispose()
-    if (textPage) m._FPDFText_ClosePage(textPage)
-    m._FPDF_ClosePage(page)
   }
 }
 
@@ -854,11 +800,13 @@ export async function pdfToSvg(
   // alone, noted as every page whose two readings differ
   const read = (file: Uint8Array) => readPaintEvents(file, options.pages, limits.paintCharacters)
   const large = bytes.length > limits.paintMegabytes * 1e6
-  let events = large ? null : await read(bytes)
-  if (!large && !events) {
+  let reading = large ? null : await read(bytes)
+  if (!large && !reading) {
     const copy = extract.withPdfDocument(m, bytes, (doc) => plainCopy(m, doc), options.password)
-    events = copy && (await read(copy))
+    reading = copy && (await read(copy))
   }
+  const withCopy = <T>(use: (copy: number | null) => T): T =>
+    reading?.byCode ? extract.withPdfDocument(m, reading.byCode, use) : use(null)
   return extract.withPdfDocument(
     m,
     bytes,
@@ -868,14 +816,23 @@ export async function pdfToSvg(
       const wanted = (options.pages ?? Array.from({ length: pageCount }, (_, i) => i)).filter(
         (index) => index >= 0 && index < pageCount,
       )
+      const convert = (index: number, copy: number | null): SvgPage => {
+        const paints = large ? 'large' : (reading?.events.get(index) ?? [])
+        const events = paints === 'large' ? undefined : paints
+        const coded = reading?.codedPages.indexOf(index) ?? -1
+        const page = withPage(m, doc, index, (file) => {
+          const draw = (runs: Map<number, Run>) =>
+            convertPage(m, doc, file.page, index, keepsFont, events, budget, runs)
+          // the copy stays open: its fonts give the outlines
+          return copy === null || coded < 0
+            ? draw(new Map())
+            : withPage(m, copy, coded, (other) => draw(readRuns(m, file, other, limits.objects)))
+        })
+        return events ? page : { ...page, warnings: [...page.warnings, 'large'] }
+      }
       return {
         pageCount,
-        pages: wanted.map((index) => {
-          const paints = large ? 'large' : (events?.get(index) ?? [])
-          if (paints !== 'large') return convertPage(m, doc, index, keepsFont, paints, budget)
-          const page = convertPage(m, doc, index, keepsFont, undefined, budget)
-          return { ...page, warnings: [...page.warnings, 'large'] }
-        }),
+        pages: withCopy((copy) => wanted.map((index) => convert(index, copy))),
       }
     },
     options.password,

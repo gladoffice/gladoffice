@@ -14,17 +14,21 @@ export interface VectorPdfium extends PdfiumModule {
   _FPDFPageObj_GetDashArray(obj: number, dashes: number, count: number): number
   /** float* phase */
   _FPDFPageObj_GetDashPhase(obj: number, phase: number): number
-  /** UTF-16LE incl. NUL; returns bytes needed */
-  _FPDFTextObj_GetText(obj: number, textPage: number, buffer: number, length: number): number
   /** float* size */
   _FPDFTextObj_GetFontSize(obj: number, size: number): number
+  /** float* width: a Unicode code point's advance at a size, as the PDF gives it */
+  _FPDFFont_GetGlyphWidth(font: number, glyph: number, fontSize: number, width: number): number
+  /** float* left, bottom, right, top */
+  _FPDFPageObj_GetBounds(obj: number, l: number, b: number, r: number, t: number): number
+  _FPDFPageObj_CountMarks(obj: number): number
+  _FPDFPageObj_GetMark(obj: number, index: number): number
+  /** 0 when the mark has no such key (a C string) */
+  _FPDFPageObjMark_GetParamValueType(mark: number, key: number): number
   /** a Unicode code point's outline at a size (the font maps it to its own glyph) */
   _FPDFFont_GetGlyphPath(font: number, glyph: number, fontSize: number): number
   _FPDFGlyphPath_CountGlyphSegments(path: number): number
   _FPDFGlyphPath_GetGlyphPathSegment(path: number, index: number): number
   _FPDFPageObj_SetMatrix(obj: number, matrix: number): number
-  /** float* left, bottom, right, top */
-  _FPDFPageObj_GetBounds(obj: number, l: number, b: number, r: number, t: number): number
   /** 1 when the font does not say which character a glyph is */
   _FPDFText_HasUnicodeMapError(textPage: number, index: number): number
   _FPDF_SaveAsCopy(doc: number, writer: number, flags: number): number

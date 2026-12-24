@@ -18,6 +18,7 @@ it('what an imported page says of clips, blending, layers and strokes reaches th
       '<clipPath id="clip1"><path d="M0 0L90 0L90 90Z" clip-rule="evenodd"/></clipPath>' +
       '<radialGradient id="gradient1" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="20" fx="0" fy="0" gradientTransform="matrix(2 0 0 -0.5 50 50)"><stop offset="0" stop-color="#ff0000"/></radialGradient></defs>' +
       '<g id="a" display="none" mix-blend-mode="multiply" opacity="0.5" clip-path="url(#clip1)"><path d="M0 0L9 9" fill="none" stroke="#000000" stroke-width="2" stroke-miterlimit="10"/></g>' +
+      '<text x="5" y="50" font-size="12" font-family="Lato" style="font-kerning:none;font-variant-ligatures:none">AV</text>' +
       '<g id="b" style="isolation:isolate"><path id="p" d="M0 0L9 9L9 0Z" fill="url(#gradient1)"/></g></svg>',
   )
   expect(project.nodes.a).toMatchObject({
@@ -34,6 +35,8 @@ it('what an imported page says of clips, blending, layers and strokes reaches th
     'clip-rule="evenodd"',
     'stroke-miterlimit="10"',
     'isolation:isolate',
+    'font-kerning:none',
+    'font-variant-ligatures:none',
     'gradientTransform="matrix(2 0 0 -0.5 50 50)"',
     'mix-blend-mode',
   ])

@@ -1829,14 +1829,33 @@ gets the note `io.vector.simplified`.
   (`stroke-miterlimit`, 4 in SVG). A stroke stretched more one way than the other is drawn
   evenly, with `io.vector.simplified`. A path that neither fills nor strokes is
   only a clip and is left out.
-- **Text:** a text object whose font GladOffice draws as itself (a hosted family, a
+- **Text, the rule:** a run (a text object) stays editable text only when our own layout of it
+  puts every glyph where the PDF has it, and each code is one plain character. Everything else
+  is outlined by the font's own glyphs, by code, never by character; what cannot be outlined
+  leaves the note `io.vector.text`.
+  - _Our layout_ sets each glyph as far after the last as the PDF's font says, without kerning
+    or ligatures, which the `<text>` turns off (`font-kerning`, `font-variant-ligatures`).
+    The tolerance is 2 % of the font size for every glyph of the run, not from one to the next
+    (`PLACE_TOLERANCE`). So letter spacing (`Tc`), word spacing and larger `TJ` gaps are
+    outlined.
+  - _One plain character:_ the font maps the code to one character that is no control or private
+    one, no other code of the font on the page has the same character (as a letter and its small
+    capital do), and no `ActualText` says other text for it.
+  - _By code:_ PDFium's API gives a glyph's outline and width by character only. So the pages
+    with text are copied with pdf-lib, each font's `ToUnicode` replaced by one that maps code c
+    to a character of its own (`src/codes.ts`), and PDFium is asked in that copy. No other font
+    reader is used.
+  - _Not outlined, so noted:_ a Type 3 font's text, a composite font that is not embedded,
+    codes past 48,383, and all text where the copy cannot be made: a file over
+    `paintMegabytes`, a page past `paintCharacters`.
+  - _Known limit:_ a font that has only the small capital of a letter, and says it is the plain
+    letter, cannot be told from the plain font by what PDFium gives.
+- **Text that stays:** a run whose font GladOffice draws as itself (a hosted family, a
   metric-compatible face, or an Office name one stands in for: `drawsAsItself`,
   `@gladoffice/fonts/hosted`) stays text: its string, family, size, weight, italic, fill and
-  stroke (width, opacity and gradients as a path's), placed by `x`/`y` or by a `transform` when it is turned, slanted or mirrored. Any other
-  text becomes outlines, one path per text object from PDFium's glyph outlines at each
-  character's origin, so the drawing looks as it did (Illustrator's text is mostly in Adobe
-  fonts GladOffice does not have). Invisible text (render mode 3, OCR layers) is left out. A glyph PDFium has no outline of
-  (a Type 3 font's, or one the font names no character for) is left out with `io.vector.text`.
+  stroke (width, opacity and gradients as a path's), placed by `x`/`y` or by a `transform` when it is turned, slanted or mirrored. Outlines
+  are one path per run, each glyph at its origin, so the drawing looks as it did
+  (Illustrator's text is mostly in Adobe fonts GladOffice does not have). Invisible text (render mode 3, OCR layers) is left out.
   Text that clips (modes 4 to 7) does not: what it would have cut is drawn whole, with
   `io.vector.simplified`.
 - **Pictures:** each image object becomes an `<image>` of a PNG `data:` URL at its own
@@ -1955,6 +1974,10 @@ its own tab`, `an .ai dropped on Home opens in SVG Vector`.
   `a miter join keeps the limit of the PDF, 10 when it sets none`,
   `stroked text keeps its width, opacity and pattern, as text and as outlines`,
   `a stroke stretched one way is noted`, `text without outlines is noted; spaces are not`,
+  `a plain line stays editable, laid out without kerning or ligatures`,
+  `letter spacing and kerning gaps become outlines, each glyph where the PDF has it`,
+  `a ligature and a small capital are outlined by their codes, not their letters`,
+  `text that says other text than it shows is outlined as it shows`,
   `text used as a clip is noted on what it would have cut`,
   `a radial gradient that ends at a point or starts at a circle keeps its colours`,
   `circles beside one another are no SVG gradient: left out with the note`,

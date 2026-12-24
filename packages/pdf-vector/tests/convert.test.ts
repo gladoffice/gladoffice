@@ -68,7 +68,7 @@ describe('PDF vector art as SVG', () => {
       keeps: ['Helvetica'],
     })
     expect(page.svg).toContain(
-      '<text x="20" y="70" font-size="12" font-family="Helvetica" fill="#0000ff" xml:space="preserve">Hello</text>',
+      '<text x="20" y="70" font-size="12" font-family="Helvetica" style="font-kerning:none;font-variant-ligatures:none" fill="#0000ff" xml:space="preserve">Hello</text>',
     )
   })
 

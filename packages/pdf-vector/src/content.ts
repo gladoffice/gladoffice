@@ -15,6 +15,7 @@ import {
   PDFRawStream,
   type PDFObject,
 } from 'pdf-lib'
+import { pagesByCode } from './codes'
 import { apply, compose, IDENTITY, invert, type Matrix } from './matrix'
 
 export interface GradientSpec {
@@ -124,6 +125,13 @@ const BLEND_MODES = new Set([
   'Luminosity',
 ])
 
+export interface ContentReading {
+  events: Map<number, PaintEvent[] | 'large'>
+  /** the pages with text whose fonts name their codes (codes.ts), in `codedPages`' order */
+  byCode?: Uint8Array
+  codedPages: number[]
+}
+
 /**
  * Each page's paint events, `'large'` for a page past `characters` of paint work (all pages
  * together), and nothing for a page pdf-lib cannot read; null when it cannot read the file
@@ -133,7 +141,7 @@ export async function readPaintEvents(
   bytes: Uint8Array,
   pages: readonly number[] | undefined,
   characters: number,
-): Promise<Map<number, PaintEvent[] | 'large'> | null> {
+): Promise<ContentReading | null> {
   const events = new Map<number, PaintEvent[] | 'large'>()
   const work = new PaintWork(characters)
   let doc: PDFDocument
@@ -164,8 +172,20 @@ export async function readPaintEvents(
       if (error instanceof PaintLimitError) events.set(index, 'large')
     }
   }
-  return events
+  const codedPages = [...events].filter(([, e]) => e !== 'large' && hasText(e)).map(([i]) => i)
+  if (!codedPages.length) return { events, codedPages }
+  try {
+    const copying = new PaintWork(characters)
+    const byCode = await pagesByCode(doc, codedPages, (stream) => copying.text(stream))
+    return { events, codedPages, byCode }
+  } catch {
+    // its text is then left out with the note
+    return { events, codedPages: [] }
+  }
 }
+
+const hasText = (events: readonly PaintEvent[] = []): boolean =>
+  events.some((e) => e.kind === 'text' || hasText(e.children))
 
 type LayerTest = (layer: PDFObject | undefined) => boolean
 

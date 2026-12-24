@@ -170,6 +170,69 @@ describe('strokes', () => {
 })
 
 describe('text', () => {
+  const words = (ops: string, setup?: (kit: Kit) => void) => draw(ops, setup, { keepsFont })
+  /** F2: Helvetica with a ligature at 1 and a small capital at 2, each said to be letters */
+  const special = ({ doc, page }: Kit) => {
+    const map =
+      'begincmap 1 begincodespacerange <00> <ff> endcodespacerange 2 beginbfchar ' +
+      '<01> <00660069> <02> <0061> endbfchar 1 beginbfrange <41> <7a> <0041> endbfrange endcmap'
+    page.node.setFontDictionary(
+      doc.context.obj('F2' as never) as never,
+      doc.context.register(
+        doc.context.obj({
+          Type: 'Font',
+          Subtype: 'Type1',
+          BaseFont: 'Helvetica',
+          Encoding: { Type: 'Encoding', Differences: [1, 'fi', 'A', 65, 'A', 97, 'a', 'b'] },
+          FirstChar: 1,
+          LastChar: 2,
+          Widths: [500, 667],
+          ToUnicode: doc.context.register(doc.context.stream(map)),
+        } as never),
+      ) as never,
+    )
+  }
+  const outline = (page: SvgPage) => /<path d="([^"]+)"/.exec(page.svg)?.[1]
+
+  it('a plain line stays editable, laid out without kerning or ligatures', async () => {
+    const page = await words('BT /F1 20 Tf 10 40 Td (AV office) Tj ET')
+    expect(page.svg).toContain('>AV office</text>')
+    expect(page.svg).toContain('style="font-kerning:none;font-variant-ligatures:none"')
+    // a rounding of the generator's is within the tolerance, 2 % of the font size
+    expect((await words('BT /F1 20 Tf [(A) 15 (V)] TJ ET')).svg).toContain('>AV</text>')
+  })
+
+  it('letter spacing and kerning gaps become outlines, each glyph where the PDF has it', async () => {
+    const left = (page: SvgPage) =>
+      outline(page)!
+        .split('M')
+        .slice(1)
+        .map((part) => Math.min(...[...part.matchAll(/(-?[\d.]+) -?[\d.]+/g)].map((p) => +p[1]!)))
+    const [i1, i2] = left(await words('BT /F1 20 Tf 10 Tc 10 40 Td (II) Tj ET'))
+    expect(i2! - i1!).toBeCloseTo(0.278 * 20 + 10, 1)
+    const [k1, k2] = left(await words('BT /F1 20 Tf 10 40 Td [(I) -4000 (I)] TJ ET'))
+    expect(k2! - k1!).toBeCloseTo(0.278 * 20 + 80, 1)
+  })
+
+  it('a ligature and a small capital are outlined by their codes, not their letters', async () => {
+    const capital = outline(await draw('BT /F1 20 Tf 10 40 Td (A) Tj ET'))
+    // the code 2 draws an A and says it is an a
+    const small = await words('BT /F2 20 Tf 10 40 Td <02> Tj 60 0 Td (a) Tj ET', special)
+    expect(outline(small)).toBe(capital)
+    expect(small.svg).not.toContain('<text')
+    const ligature = await words('BT /F2 20 Tf 10 40 Td <01> Tj ET', special)
+    expect(ligature.warnings).toEqual([])
+    const f = await draw('BT /F1 20 Tf 10 40 Td (f) Tj ET')
+    expect(outline(ligature)!.length).toBeGreaterThan(outline(f)!.length)
+    expect(ligature.svg).not.toContain('<text')
+  })
+
+  it('text that says other text than it shows is outlined as it shows', async () => {
+    const page = await words('/Span <</ActualText (x)>> BDC BT /F1 20 Tf 10 40 Td (A) Tj ET EMC')
+    expect(outline(page)).toBe(outline(await draw('BT /F1 20 Tf 10 40 Td (A) Tj ET')))
+    expect(page.warnings).toEqual([])
+  })
+
   it('text without outlines is noted; spaces are not', async () => {
     const type3 = ({ doc, page }: Kit) => {
       const glyph = doc.context.register(
