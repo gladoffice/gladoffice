@@ -3,7 +3,9 @@
 // changes (docs/spec/template-semantics.md, Samples, Nothing is lost).
 import { describe, expect, it } from 'vitest'
 import { halfEmMeasurer as measurer, posterTemplate, textsOf } from '../agent/test-deck'
+import { createChart } from '../chart/data'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
+import { createMedia } from '../media/media'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -28,6 +30,7 @@ import { forEachElement } from '../utils/pages'
 import { placedElements } from '../utils/placed'
 import { clonePageWithNewIds } from '../utils/resize'
 import { isSample, mainPage, sampleId } from '../utils/sample'
+import { createTable } from '../utils/table'
 import { keepInTemplate, putKept, takeTemplate } from '../utils/take-template'
 import { keepContent } from './apply'
 import { addTemplatePage } from './template-page'
@@ -215,6 +218,25 @@ describe("the person's own", () => {
       expect((l!.y - s!.y) / k).toBeCloseTo(10, 0)
       expect(l).toMatchObject({ color: '#ffffff', text: 'Step one' })
       expect(byId(d, step.id)).toHaveLength(1)
+    }
+  })
+
+  it('a video, a table and a chart stay where they took a picture’s place in a group', () => {
+    const t = structuredClone(bare)
+    const band = box({ x: 0, y: 0, width: 960, height: 600 })
+    const frame = createImage({ role: 'picture', src: '', x: 40, y: 40, width: 880, height: 520 })
+    t.pages[0]!.elements.push(
+      createGroup({ x: 60, y: 300, width: 960, height: 600, children: [band, frame] }),
+    )
+    const at = { x: 100, y: 400, width: 600, height: 400 }
+    const video = { src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }
+    for (const el of [
+      createMedia({ kind: 'video', ...video, ...at }),
+      createTable(at),
+      createChart(at),
+    ]) {
+      const d = apply(own([createText({ text: 'My title', fontSize: 90 }), el]), t)
+      expect(byId(d, el.id), el.type).toHaveLength(1)
     }
   })
 

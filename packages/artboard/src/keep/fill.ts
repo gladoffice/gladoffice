@@ -17,6 +17,7 @@ import { elementAabb } from '../utils/geometry'
 import { remapCtaBar, remapSync } from '../utils/pages'
 import { clonePageWithNewIds, scaleInternals } from '../utils/resize'
 import { sampleId } from '../utils/sample'
+import { holdsContent } from '../utils/take-template'
 import { scaleTable } from '../utils/table'
 import {
   isOwn,
@@ -259,19 +260,17 @@ export function dropsWhenUnused(slot: Slot): boolean {
   return el.type !== 'group' || !!slot.items
 }
 
-/** a text with words or a picture, at any depth */
-const holdsContent = (el: CanvasElement): boolean =>
-  el.type === 'text'
-    ? !!(el.text || el.paragraphs?.length)
-    : el.type === 'image'
-      ? true
-      : el.type === 'group' && el.children.some(holdsContent)
+/** holds more than decoration and form fields, at any depth */
+const isFilled = (el: CanvasElement): boolean =>
+  el.type === 'group'
+    ? el.children.some(isFilled)
+    : !/^(shape|line|form)$/.test(el.type) && holdsContent([el])
 
 /** the groups of the list, at any depth, that hold content */
 function contentGroups(list: CanvasElement[], out = new Set<CanvasElement>()): Set<CanvasElement> {
   for (const el of list)
     if (el.type === 'group') {
-      if (holdsContent(el)) out.add(el)
+      if (isFilled(el)) out.add(el)
       contentGroups(el.children, out)
     }
   return out
@@ -286,7 +285,7 @@ function pruneEmptyGroups(list: CanvasElement[], held: Set<CanvasElement>): void
     const el = list[i]!
     if (el.type !== 'group') continue
     pruneEmptyGroups(el.children, held)
-    if (!el.children.length || (held.has(el) && !holdsContent(el))) {
+    if (!el.children.length || (held.has(el) && !isFilled(el))) {
       list.splice(i, 1)
       if (held.has(el) && isRuleUnder(list[i], el)) list.splice(i, 1)
     }
