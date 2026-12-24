@@ -125,26 +125,34 @@ describe('a file changed since it was read', () => {
   })
 })
 
+/** an MCP client of a server working in `dir` */
+async function connected(dir: string) {
+  const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+  const ctx = createContext({ cwd: dir, env, log: () => {} })
+  const server = await createMcpServer(ctx)
+  const [a, b] = InMemoryTransport.createLinkedPair()
+  await server.connect(a)
+  const client = new Client({ name: 'parallel', version: '0' })
+  await client.connect(b)
+  return {
+    call: async (name: string, args: Record<string, unknown>, signal?: AbortSignal) => {
+      const r = await client.callTool({ name, arguments: args }, undefined, { signal })
+      return JSON.parse((r.content as { text: string }[])[0]!.text)
+    },
+    close: async () => {
+      await client.close()
+      disposeContext(ctx)
+    },
+  }
+}
+
 describe('parallel MCP edits', () => {
   it('parallel edits of one file over MCP run one after another, so none is lost', async () => {
     const dir = tempDir()
     const book = await makeWorkbook(dir)
     const doc = join(dir, 'a.docx')
     copyFileSync(DOCX, doc)
-    const ctx = createContext({
-      cwd: dir,
-      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
-      log: () => {},
-    })
-    const server = await createMcpServer(ctx)
-    const [a, b] = InMemoryTransport.createLinkedPair()
-    await server.connect(a)
-    const client = new Client({ name: 'parallel', version: '0' })
-    await client.connect(b)
-    const call = async (name: string, args: Record<string, unknown>) => {
-      const r = await client.callTool({ name, arguments: args })
-      return JSON.parse((r.content as { text: string }[])[0]!.text)
-    }
+    const { call, close } = await connected(dir)
     try {
       const cell = (address: string, value: number) => [
         { op: 'setCell', sheet: 'Sales', address, value },
@@ -168,8 +176,59 @@ describe('parallel MCP edits', () => {
       const text = JSON.stringify((await call('docs_read', { file: doc, full: true })).detail)
       for (const edit of ['first edit', 'second edit', 'third edit']) expect(text).toContain(edit)
     } finally {
-      await client.close()
-      disposeContext(ctx)
+      await close()
+    }
+  })
+
+  it('a call the client cancelled while it waited for its turn writes nothing', async () => {
+    const dir = tempDir()
+    const book = await makeWorkbook(dir)
+    const { call, close } = await connected(dir)
+    try {
+      const cell = (address: string, value: number) => ({
+        file: book,
+        ops: [{ op: 'setCell', sheet: 'Sales', address, value }],
+      })
+      const rows = async () =>
+        (await call('sheet_read', { file: book, sheet: 'Sales' })).detail.rows as unknown[][]
+      const before = (await rows())[2]![1]
+      const stop = new AbortController()
+      // cancelled while the first edit is being written
+      repair.during = () => stop.abort()
+      const first = call('sheet_apply', cell('B2', 11))
+      const second = call('sheet_apply', cell('B3', 12), stop.signal)
+      await expect(second).rejects.toThrow()
+      expect((await first).status).toBe('ok')
+      expect((await call('sheet_apply', cell('C2', 13))).status).toBe('ok')
+      const after = await rows()
+      expect([after[1]![1], after[2]![1]]).toEqual([11, before])
+    } finally {
+      await close()
+    }
+  })
+
+  it('an edit that waited behind another of the same file warns that its numbers may be old', async () => {
+    const dir = tempDir()
+    const doc = join(dir, 'a.docx')
+    copyFileSync(DOCX, doc)
+    const { call, close } = await connected(dir)
+    try {
+      const remove = (index: number) => ({
+        file: doc,
+        ops: [{ op: 'deleteBlocks', target: { blockIndexes: [index] } }],
+      })
+      const done = await Promise.all([
+        // a refused call changes nothing for the next
+        call('docs_apply', { file: doc, ops: [{ op: 'nope' }] }),
+        call('docs_apply', remove(1)),
+        call('docs_apply', remove(3)),
+      ])
+      const codes = done.map((r) => (r.warnings ?? []).map((w: { code: string }) => w.code))
+      expect(codes).toEqual([[], [], ['edited_meanwhile']])
+      const later = await call('docs_apply', remove(1))
+      expect(later.warnings).toBeUndefined()
+    } finally {
+      await close()
     }
   })
 })

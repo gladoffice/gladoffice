@@ -569,6 +569,22 @@ describe('gladoffice sheet read: --cols, --max-rows, --where, --stats', () => {
     const rest = await read('--where', 'error', '--range', 'CW1:DP2')
     expect(rest.summary).toMatch(/: 1 error cells$/)
     expect(rest.detail.note).toBeUndefined()
+    // also past the hundredth: read up to the last one named
+    for (const cols of ['A:DP', 'A,DP'])
+      expect((await read('--where', 'error', '--cols', cols)).detail).toMatchObject({
+        matches: 1,
+        cells: [{ ref: 'DP2' }],
+      })
+    expect((await read('--cols', 'A,DP')).detail).toMatchObject({
+      columns: ['A', 'DP'],
+      rows: [
+        [1, 120],
+        [1, expect.anything()],
+      ],
+    })
+    // the statistics are the whole read's, whatever columns are named
+    const stats = await read('--stats', '--cols', 'A')
+    expect(stats.summary).toContain('0 errors in 100 of 120 columns')
     const some = await read('--where', 'error', '--cols', 'A:B')
     expect(some.summary).toMatch(/: 0 error cells$/)
     expect(some.detail.note).toBeUndefined()

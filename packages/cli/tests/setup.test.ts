@@ -283,7 +283,7 @@ describe.runIf(posix)('gladoffice setup', () => {
       expect(stdout).toContain(item(agents, id).snippet)
     }
     const removed = await run(['setup', '--remove'], { env: m.env })
-    expect(removed.stdout).toContain(`take the gladoffice entry out of ${cursor}`)
+    expect(removed.stdout).toContain(`if ${cursor} has a gladoffice entry, take it out yourself`)
     expect(removed.stdout).not.toContain('"mcpServers"')
   })
 

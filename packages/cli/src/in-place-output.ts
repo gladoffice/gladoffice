@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flagBool, flagString, type ParsedArgs } from './args'
 import { extension, resolveOutput, type PathContext } from './fs'
-import { FAMILY } from './limits'
 import { CliError, EXIT } from './result'
 import type { OfficeFamily } from './sniff'
 
@@ -19,21 +18,30 @@ export function inPlaceOutput(args: ParsedArgs, ctx: PathContext, input: string)
 }
 
 /**
- * The `--out` of a command that writes Office files keeps their kind: a Word document is
- * never written as `x.pdf`, which no program opens. An empty one is resolveOutput's to refuse.
+ * The `--out` of a command that edits the Office file `input` keeps its kind, as the edit keeps
+ * the package's type: a Word document named `x.pdf`, or a document named as a template or as a
+ * macro file, opens nowhere. `text` is the kind's form for git, for a plain file or one in that
+ * form. An empty `--out` is resolveOutput's to refuse.
  */
-export function assertOfficeOut(args: ParsedArgs, kind: OfficeFamily, folder?: string): void {
+export function assertOfficeOut(
+  args: ParsedArgs,
+  kind: OfficeFamily,
+  input: string,
+  text?: string,
+): void {
   const out = flagString(args, 'out')
   if (!out) return
-  const ext = extension(out)
-  if (FAMILY[ext] === kind || (folder && ext === folder)) return
+  const own = extension(input)
+  const allowed = own === kind || own === text ? [kind, ...(text ? [text] : [])] : [own]
+  if (allowed.includes(extension(out))) return
   throw new CliError(
     EXIT.usage,
-    `--out must end in .${kind}${folder ? ` or .${folder}` : ''}`,
+    `--out must end in ${allowed.map((ext) => `.${ext}`).join(' or ')}`,
     undefined,
     {
       reason: 'invalid_argument',
-      suggestion: `write a .${kind}, then make another format of it with \`gladoffice convert <file> --to <format>\``,
+      suggestion:
+        'every other format is made with `gladoffice convert <file> --to <format>`, before or after the edit',
     },
   )
 }

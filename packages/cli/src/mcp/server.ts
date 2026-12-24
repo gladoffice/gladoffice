@@ -371,11 +371,12 @@ export async function createMcpServer(
         if (refused) return toResult({ error: refused }, { name: tool.name, ctx, tools })
         const written = new Set<string>()
         const token = extra._meta?.progressToken
-        const call: McpContext =
-          token === undefined
-            ? ctx
+        const call: McpContext = {
+          ...ctx,
+          signal: extra.signal,
+          ...(token === undefined
+            ? {}
             : {
-                ...ctx,
                 progress: throttled(
                   (unit, done, total) =>
                     void extra
@@ -390,11 +391,12 @@ export async function createMcpServer(
                       })
                       .catch(() => undefined),
                 ),
-              }
+              }),
+        }
         const outcome = await withWrites(() => {
           const run = () => runTool(tool, { ...(args as Record<string, unknown>) }, call)
           const target = editedFile(tool, args as Record<string, unknown>)
-          return target === undefined ? run() : inTurn(target, ctx, run)
+          return target === undefined ? run() : inTurn(target, call, run)
         }, written)
         return toResult(outcome, {
           written,
@@ -417,12 +419,12 @@ export async function createMcpServer(
         inputSchema: strictInput(tool.shape),
         annotations: { readOnlyHint: tool.readOnly === true, openWorldHint: false },
       },
-      async (args) => {
+      async (args, { signal }) => {
         const unknown = unknownParameters(tool.name, args, Object.keys(tool.shape))
         if (unknown) return toResult({ error: unknown }, { name: tool.name, ctx, tools })
         const written = new Set<string>()
         const outcome = await withWrites(
-          () => runDeckTool(tool, args as Record<string, unknown>, ctx),
+          () => runDeckTool(tool, args as Record<string, unknown>, { ...ctx, signal }),
           written,
         )
         return toResult(outcome, {

@@ -336,8 +336,8 @@ function replaceWith(tmp: string, abs: string, mode: number | undefined): void {
   if (mode !== undefined) chmodSync(tmp, mode)
   const real = realizedPath(abs)
   for (let attempt = 0; ; attempt++) {
-    assertUnchanged(real)
     try {
+      assertUnchanged(real)
       renameSync(tmp, abs)
       return
     } catch (err) {
@@ -416,6 +416,9 @@ export function withWrites<T>(
 ): Promise<T> {
   return writes.run({ creates: new Set(), written }, () => withReads(run))
 }
+
+/** Whether the command wrote a file. */
+export const hasWritten = () => !!writes.getStore()?.written.size
 
 /** files another thread wrote for this command (the batch's worker pool, convert-pool.ts) */
 export function noteWritten(paths: readonly string[]): void {

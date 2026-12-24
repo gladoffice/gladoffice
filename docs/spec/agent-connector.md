@@ -340,7 +340,8 @@ refused`, `packages/cli/tests/live.test.ts`).
 - **Open in an Office program** (2026-12-24). A written file with the lock file of Word, Excel or
   PowerPoint (`~$` before the name; Word puts it in place of a long name's first two letters) or
   LibreOffice (`.~lock.<name>#`) beside it gives the warning `open_in_office`: the program shows
-  the older version, and saving there replaces the edit. It is no refusal, as a crash leaves the
+  the older version, and saving there replaces the edit. Two long names
+  can share one lock file: the warning names both. It is no refusal, as a crash leaves the
   lock file behind (`a file with the lock file of Word, Excel or LibreOffice beside it is
 written with a warning`, `packages/cli/tests/open-files.test.ts`).
 - **Asking an endpoint** (`open_check`, [browser-bridge.md](browser-bridge.md#protocol-v1)):
@@ -515,12 +516,19 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
   apart, as no lock file is written beside the user's.
   - **The MCP server runs the edits of one file one after another** (`inTurn` in `mcp/run.ts`,
     by real path), so parallel calls of an agent all succeed, each on what the one before wrote.
-    A second process (another server, the command line) gets `stale`.
+    A second process (another server, the command line) gets `stale`. A call that waited behind an
+    edit of its file succeeds with the warning `edited_meanwhile`: its block, row or slide numbers
+    may be from before that edit. It is no refusal, as parallel appends and cell edits are
+    harmless and the server cannot tell which numbers a call means. A call the client cancelled
+    while it waited is not run, as the client may send it again.
   - Tests in `packages/cli/tests/stale-writes.test.ts`: `an edit of a file another program saved
 meanwhile is refused as stale and writes nothing`, `a docx, a cleaned file and a file deleted
 meanwhile are refused too`, `a file saved again unchanged, another --out and a second write are
 no conflict`, `a package folder one of whose files changed since it was read is not written at
-all`, `parallel edits of one file over MCP run one after another, so none is lost`.
+all`, `parallel edits of one file over MCP run one after another, so none is lost`, `a call the
+client cancelled while it waited for its turn writes nothing`, `an edit that waited behind
+another of the same file warns that its numbers may be old`; in `fs-atomic.test.ts`: `a file
+locked while it is compared with what was read is tried again`.
 - **Live errors.** A refusal from the open app is the same envelope with code
   `live_refused` and the app's own code in `detail.app_code` (`invalid`, `forbidden`,
   `busy`, `stale`, `unsupported`); no app is `live_unavailable`.

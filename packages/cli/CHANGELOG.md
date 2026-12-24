@@ -51,7 +51,7 @@
 ### Added
 
 - The warning `open_in_office`: the written file has the lock file of Word, Excel, PowerPoint (`~$…`) or LibreOffice (`.~lock.…#`) beside it, so it is probably open there in its older version.
-- The new error code `stale` (exit 2): an edit is not written over a file that another program or command changed or deleted since this one read it, package folders included; it was overwritten without a word. The MCP server runs the edits of one file one after another, so parallel calls all succeed (docs/spec/agent-connector.md, A file changed since it was read).
+- The new error code `stale` (exit 2): an edit is not written over a file that another program or command changed or deleted since this one read it, package folders included; it was overwritten without a word. The MCP server runs the edits of one file one after another, so parallel calls all succeed; one that waited behind an edit has the new warning `edited_meanwhile`, as its block, row or slide numbers may be from before it, and one the client cancelled while it waited writes nothing (docs/spec/agent-connector.md, A file changed since it was read).
 - A digitally signed `.docx`, `.xlsx` or `.pptx` is written without its signature, which the change ends, with the new warning `signature_removed`; the broken signature stayed in the file.
 - `create --type docx --from x.html` reads the formulas of our own HTML exports (`data-latex`) and MathML that carries its LaTeX as Word equations; the new warning `formulas_as_text` counts the formulas that stay text.
 - `convert x.docx --to txt` writes equations as `$LaTeX$` (`$$LaTeX$$` for a display equation); it dropped them.
@@ -295,9 +295,9 @@
 ### Changed
 
 - `setup` prints the file and the entry to add when an agent's config holds comments or an error, and with `--remove` the file to take it out of; the text said only `Cursor manual`.
-- `sheet read` (MCP `sheet_read`) without a range says when a sheet is wider than the 100 columns it reads: `detail.columnsShown`, `columnsTotal` and the `--range` of the rest in `detail.note`; the summary of `--where` and `--stats` says how many columns and rows its count covers (`0 error cells in 100 of 120 columns`).
-- `sheet apply` and `create` refuse a formula with `;` between arguments (`=SUM(C2;C5)`), which Excel calls a damaged file; `;` in an array constant, a text or a name stays.
-- `docs apply`, `sheet apply`, `slides apply`, `slides replace`, `merge` and `clean` refuse an `--out` of another kind (`x.pdf`, `x.csv`, `x.txt`: `invalid_argument`, exit 1), as `pdf apply` does; they wrote an Office file under that name.
+- `sheet read` (MCP `sheet_read`) without a range says when a sheet is wider than the 100 columns it reads: `detail.columnsShown`, `columnsTotal` and the `--range` of the rest in `detail.note`; the summary of `--where` and `--stats` says how many columns and rows its count covers (`0 error cells in 100 of 120 columns`). `--cols` reads as far as the last column it names.
+- `sheet apply` and `create` refuse a formula with `;` between arguments (`=SUM(C2;C5)`), which Excel calls a damaged file, and check the formulas of conditional formats, validations and defined names too; `;` in an array constant, a text or a name stays.
+- `docs apply`, `sheet apply`, `slides apply`, `slides replace`, `merge` and `clean` refuse an `--out` whose extension is not the input's (`x.pdf`, `x.csv`, or `x.docm` and `x.dotx` from a `.docx`: `invalid_argument`, exit 1; `.docx` and `.gladdoc`, `.xlsx` and `.gladsheet` go to each other), as `pdf apply` does; they wrote the input's type under that name, which Office does not open. `convert` makes the other formats.
 - `convert` of an `.xls` or `.ods` with macros says `macros_removed`; it dropped them without a word.
 - `docs apply` `replacePicture` takes the same `url` as `insertImage`: a local path, a data: URL or an http(s) URL.
 - `image apply` `bucket`: `x` and `y` are at least 0 (a point inside the picture), now in the schema too.

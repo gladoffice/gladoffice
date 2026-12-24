@@ -89,7 +89,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       { reason: 'unsupported', suggestion: 'pass a .docx, .pptx or .xlsx template' },
     )
   }
-  assertOfficeOut(args, format as Format)
+  assertOfficeOut(args, format as Format, path)
   const onMissing = onMissingOf(args)
   const { records, list, ignored } = readData(flagString(args, 'data'), ctx)
   const split = flagBool(args, 'split')

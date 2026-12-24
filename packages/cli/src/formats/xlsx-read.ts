@@ -264,10 +264,15 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
             startRow: 0,
             startColumn: 0,
             endRow: Math.max(0, Math.min(meta.rowCount, READ_ROW_CAP) - 1),
-            endColumn: Math.max(0, Math.min(meta.columnCount, READ_COL_CAP) - 1),
+            // as far as the last column `cols` names, when that is further
+            endColumn: Math.max(
+              0,
+              Math.min(meta.columnCount, Math.max(READ_COL_CAP, (cols?.at(-1) ?? 0) + 1)) - 1,
+            ),
           }
-      const truncated =
-        !opts.range && (meta.rowCount > READ_ROW_CAP || meta.columnCount > READ_COL_CAP)
+      // columns named with `cols` are the ones asked for; the statistics count every column
+      const wider = !opts.range && (!cols || opts.stats) && meta.columnCount > bounds.endColumn + 1
+      const truncated = !opts.range && (meta.rowCount > READ_ROW_CAP || wider)
       // a range beyond the used area is simply empty, not an error; the sheet-wide
       // features still come with the read, so the request is clamped, not skipped
       const empty =
@@ -376,10 +381,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         truncated: truncated || shownRows.length < rowsTotal,
         rowsShown: shownRows.length,
         rowsTotal,
-        // columns named with `cols` are the ones asked for
-        ...(!opts.range && !cols && meta.columnCount > width
-          ? { columnsShown: width, columnsTotal: meta.columnCount }
-          : {}),
+        ...(wider ? { columnsShown: width, columnsTotal: meta.columnCount } : {}),
         ...(keptColumns ? { columns: keptColumns.map(columnLabel) } : {}),
         features: sheetFeatures(wb, meta, result),
         ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),

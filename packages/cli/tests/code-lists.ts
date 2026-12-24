@@ -30,6 +30,7 @@ import { SVG_MEDIA_WARNING_CODES } from '../src/formats/svg-media'
 import { VIEWER_CONVERT_WARNING_CODES } from '../src/formats/viewer-convert'
 import { SHEET_CHECKS } from '../src/formats/xlsx-check'
 import { XLSX_WRITE_WARNING_CODES } from '../src/formats/xlsx-write'
+import { MCP_WARNING_CODES } from '../src/mcp/run'
 import { OPEN_FILE_WARNING_CODES } from '../src/open-files'
 import { SETUP_WARNING_CODES } from '../src/setup'
 import { SCENE_CHECK_CODES } from '../src/formats/scene'
@@ -65,6 +66,7 @@ export const WARNING_CODE_LISTS: Record<string, readonly string[]> = {
   LIVE_WARNING_CODES,
   MCP_INSTALL_WARNING_CODES,
   MERGE_WARNING_CODES,
+  MCP_WARNING_CODES,
   MUSIC_WARNING_CODES,
   SHEET_WARNING_CODES,
   SKILL_WARNING_CODES,

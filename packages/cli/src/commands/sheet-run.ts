@@ -236,7 +236,7 @@ async function apply(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx, 'xlsx')
-  assertOfficeOut(args, 'xlsx', 'gladsheet')
+  assertOfficeOut(args, 'xlsx', path, 'gladsheet')
   const cellsSpec = flagString(args, 'cells')
   const opsSpec = flagString(args, 'ops')
   if (!cellsSpec && !opsSpec)

@@ -69,6 +69,14 @@ describe('open files', () => {
       ])
       rmSync(join(home, lock))
     }
+    // two long names one lock file may belong to: both are named
+    for (const name of ['Q1report.txt', 'Q2report.txt']) writeFileSync(join(home, name), 'one\n')
+    writeFileSync(join(home, '~$report.txt'), 'Anna')
+    expect((await applyText(join(home, 'Q2report.txt'), env)).json().warnings).toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining('Q2report.txt or Q1report.txt seems to be open'),
+      }),
+    ])
   })
 
   it('the refusal names the endpoint, the page and the tab and the live tools to use', async () => {

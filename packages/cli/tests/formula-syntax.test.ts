@@ -39,6 +39,24 @@ describe('formula syntax', () => {
     for (const op of [
       { op: 'setFormula', address: 'C2', formula: '=SUM(B2;B3)' },
       { op: 'setCell', address: 'C2', value: '=SUM(B2;B3)' },
+      { op: 'addDefinedName', name: 'Both', ref: 'SUM(Sales!B2;Sales!B3)' },
+      {
+        op: 'setDataValidation',
+        range: 'B2:B3',
+        validation: { kind: 'formula', formula: '=AND(B2>1;B2<5)' },
+      },
+      ...[
+        { kind: 'formula', formula: '=AND(B2>1;B2<5)', format: { bold: true } },
+        { kind: 'dataBar', max: { type: 'formula', value: '=MAX(B2;B3)' } },
+        {
+          kind: 'iconSet',
+          icons: '3Arrows',
+          thresholds: [
+            { type: 'percent', value: 33 },
+            { type: 'formula', value: '=MAX(B2;B3)' },
+          ],
+        },
+      ].map((rule) => ({ op: 'addConditionalFormat', range: 'B2:B3', rule })),
     ]) {
       writeFileSync(ops, JSON.stringify([op]))
       const r = (await run(['sheet', 'apply', book, '--ops', ops, '--json'])).json()

@@ -175,7 +175,7 @@ async function apply(
 ): Promise<CommandResult> {
   const password = flagString(args, 'password')
   const path = resolveInput(file, ctx, 'docx', password)
-  assertOfficeOut(args, 'docx', 'gladdoc')
+  assertOfficeOut(args, 'docx', path, 'gladdoc')
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'docs')
   const dryRun = flagBool(args, 'dry-run')

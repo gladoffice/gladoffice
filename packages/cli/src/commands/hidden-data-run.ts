@@ -149,7 +149,7 @@ export const clean: CommandDef['run'] = async (args, ctx) => {
   refusePdf(args, ctx)
   const categories = chosen(flagString(args, 'remove'))
   const { path, kind, bytes, parts } = opened(args, ctx, true)
-  assertOfficeOut(args, kind)
+  assertOfficeOut(args, kind, path)
   const output = inPlaceOutput(args, ctx, path)
   const present = new Set(inspectHiddenParts(parts, kind).map((f) => f.category))
   const removed = categories.filter((c) => present.has(c))

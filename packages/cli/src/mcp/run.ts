@@ -3,10 +3,10 @@
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { delimiter, join } from 'node:path'
+import { basename, delimiter, join } from 'node:path'
 import { runCli } from '../cli'
-import { absolutePath, realizedPath } from '../fs'
-import { jsonError, type JsonError, type JsonOk } from '../result'
+import { absolutePath, hasWritten, realizedPath } from '../fs'
+import { jsonError, type JsonError, type JsonOk, type Warning } from '../result'
 import type { FileStore } from './files'
 import type { InlineFile } from './tools'
 
@@ -27,6 +27,8 @@ export interface McpContext {
   baseUrl?: string
   /** one call's progress, as notifications to a client that sent a progress token */
   progress?: (unit: string, done: number, total: number) => void
+  /** one call's: aborted when the client gives the call up */
+  signal?: AbortSignal
 }
 
 type Progress = NonNullable<McpContext['progress']>
@@ -101,23 +103,50 @@ export async function runJson(argv: string[], ctx: McpContext): Promise<Outcome>
   return parsed.status === 'error' ? { error: parsed } : { ok: parsed }
 }
 
-/** the last call that writes each file, by real path */
-const turns = new Map<string, Promise<unknown>>()
+/** by real path: the last call that writes the file, and how many wrote it since one waits */
+const queues = new Map<string, { last: Promise<unknown>; edits: number }>()
 
 /**
  * `run` once every earlier call that writes the file at `path` has ended, so that parallel
- * edits of one file each start from what the one before wrote.
+ * edits of one file each start from what the one before wrote. The block, row and slide
+ * numbers of a call that waited may be from before that edit, which only its sender can tell.
  */
-export async function inTurn<T>(path: string, ctx: McpContext, run: () => Promise<T>): Promise<T> {
+export async function inTurn(
+  path: string,
+  ctx: McpContext,
+  run: () => Promise<Outcome>,
+): Promise<Outcome> {
   const key = realizedPath(absolutePath(path, ctx))
-  const turn = (turns.get(key) ?? Promise.resolve()).then(run, run)
-  turns.set(key, turn)
+  const queue = queues.get(key) ?? { last: Promise.resolve(), edits: 0 }
+  queues.set(key, queue)
+  const { edits } = queue
+  const take = async () => {
+    // the client may send a call it gave up again: run here too, it would edit twice
+    ctx.signal?.throwIfAborted()
+    const edited = queue.edits !== edits
+    const outcome = await run()
+    if (hasWritten()) queue.edits++
+    if (edited && outcome.ok) (outcome.ok.warnings ??= []).push(editedMeanwhile(basename(key)))
+    return outcome
+  }
+  const turn = queue.last.then(take, take)
+  queue.last = turn
   try {
     return await turn
   } finally {
-    if (turns.get(key) === turn) turns.delete(key)
+    if (queue.last === turn) queues.delete(key)
   }
 }
+
+const editedMeanwhile = (name: string): Warning => ({
+  code: 'edited_meanwhile',
+  message: `another call edited ${name} while this one waited: block, row, column, slide or page numbers read before that edit may name something else now`,
+  suggestion:
+    'read the file again and check that this edit is where it was meant; send edits that go by number in one batch, or one call after the other',
+})
+
+/** The warning codes of the server itself (docs/spec/agent-connector.md, Op names and compatibility). */
+export const MCP_WARNING_CODES = ['edited_meanwhile'] as const
 
 /** Runs `argv` with every inline file written to the scratch dir and passed as `--<option> <path>`; the files are removed afterwards. */
 export async function runWithInline(

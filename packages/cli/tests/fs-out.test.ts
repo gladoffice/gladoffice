@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it, afterAll } from 'vitest'
@@ -50,10 +50,22 @@ it('an Office file is never written under the name of another kind', async () =>
       expect(existsSync(out)).toBe(false)
     }
   }
-  // the kind's own names are written, a template and the text formats kept in git included
-  for (const name of ['x.docx', 'x.dotx', 'x.gladdoc']) {
-    const r = await run(['docs', 'apply', docx, '--ops', ops, '--out', join(dir, name), '--json'])
-    expect(r.code, r.stdout).toBe(0)
+  const template = join(dir, 'letter.dotx')
+  copyFileSync(docx, template)
+  // the package's type stays the input's, so a template or macro name is only the same kind's
+  for (const [from, name, code] of [
+    [docx, 'x.docx', 0],
+    [docx, 'x.gladdoc', 0],
+    [template, 'y.dotx', 0],
+    [docx, 'x.dotx', 1],
+    [docx, 'x.docm', 1],
+    [template, 'y.docx', 1],
+  ] as const) {
+    const out = join(dir, name)
+    const r = await run(['docs', 'apply', from, '--ops', ops, '--out', out, '--json'])
+    expect(r.code, name).toBe(code)
+    expect(existsSync(out)).toBe(code === 0)
+    if (code) expect(r.json().suggestion).toContain('gladoffice convert')
   }
 })
 

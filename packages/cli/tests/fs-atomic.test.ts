@@ -2,12 +2,14 @@
 import * as fs from 'node:fs'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
+import { readInput, withWrites, writeOutput } from '../src/fs'
 import { makeWorkbook, run, tempDir } from './helpers'
 
 vi.mock('node:fs', async (original) => {
   const real = await original<typeof fs>()
   return {
     ...real,
+    readFileSync: vi.fn(real.readFileSync),
     renameSync: vi.fn(real.renameSync),
     writeFileSync: vi.fn(real.writeFileSync),
   }
@@ -45,4 +47,19 @@ it('a locked CLI output keeps the original intact and explains how to save', asy
     vi.mocked(fs.renameSync).mockImplementation(real.renameSync)
     vi.mocked(fs.writeFileSync).mockImplementation(real.writeFileSync)
   }
+})
+
+it('a file locked while it is compared with what was read is tried again', async () => {
+  const real = await vi.importActual<typeof fs>('node:fs')
+  const dir = tempDir()
+  const file = join(dir, 'a.txt')
+  real.writeFileSync(file, 'one')
+  await withWrites(async () => {
+    readInput(file)
+    vi.mocked(fs.readFileSync).mockImplementationOnce(() => {
+      throw Object.assign(new Error('locked read'), { code: 'EBUSY' })
+    })
+    writeOutput(file, 'two')
+  })
+  expect(real.readFileSync(file, 'utf8')).toBe('two')
 })

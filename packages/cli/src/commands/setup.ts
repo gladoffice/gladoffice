@@ -85,7 +85,7 @@ function describe(r: SetupReport, remove: boolean): string {
   ]
   for (const { label, path, snippet } of r.agents.filter((i) => i.status === 'manual')) {
     const left = `${label}: ${path} was left as it is, as it holds comments or an error`
-    if (remove) lines.push(`${left}: take the gladoffice entry out of ${path} yourself`)
+    if (remove) lines.push(`${left}: if ${path} has a gladoffice entry, take it out yourself`)
     else lines.push(`${left}. Add this to it yourself:`, snippet!)
   }
   const changed = [...r.agents, ...r.browsers].some((i) =>
