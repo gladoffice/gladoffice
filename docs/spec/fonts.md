@@ -733,6 +733,10 @@ page's CJK and Arabic fallbacks`).
     share, is .notdef: Word keeps the codes of the letters it leaves out. The same holds for
     each key typed after the first, and text nobody edited keeps its codes. Not told: a sign
     without text at a code above 0x7F of a simple font with more than 127 glyphs.
+  - A run's font is named with its style. Many programs embed a bold face that calls itself
+    "Liberation Sans" and say only in `/BaseFont` that it is `LiberationSans-Bold`; the run is
+    then in "Liberation Sans Bold" (or "… Italic"), so the ribbon's Bold is on and letters the
+    font lacks are drawn bold, from the bold face of a GladOffice or Office family too.
   - A device font that cannot be read (Local Font Access not granted) or whose license
     forbids embedding is drawn in the nearest standard PDF font, and a notice names it;
     an Office family with a metric-compatible face embeds that face instead (above).

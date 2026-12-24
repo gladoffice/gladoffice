@@ -107,7 +107,7 @@ const gladofficeFonts = () => import('@gladoffice/fonts');
 
 /** Whether `family` is a GladOffice font (served from our origin). */
 export function isGladOfficeFamily(family: string): boolean {
-  return !!HOSTED[family];
+  return !!HOSTED[hostedName(family)];
 }
 
 let engineSubsetter: Promise<Subsetter> | null = null;
@@ -153,15 +153,19 @@ function newShelf(key: string, family: string, subsets: Subsets, files: Shelf['f
 
 const weightOf = (family: string) => (isBoldFamily(family) ? 700 : 400);
 
+/** The family of a bold run is "Calibri Bold"; GladOffice and Office families are listed without. */
+const unweighted = (family: string) => family.replace(/ Bold$/, '');
+const hostedName = (family: string) => (HOSTED[unweighted(family)] ? unweighted(family) : family);
+
 /** The bundled metric-compatible face that draws an Office family (Calibri: Carlito). */
 function officeFace(family: string): FallbackFontSource | undefined {
-  const face = metricCompatible(family);
+  const face = metricCompatible(unweighted(family));
   return face ? getOfficeFaceSource(face, weightOf(family)) : undefined;
 }
 
 /** `family`'s subsets: its own face, else (an Office family) its metric-compatible face. */
 async function familySubsets(family: string, weight: number, chars: string): Promise<SfntResult> {
-  const own = await (await gladofficeFonts()).sfntBytes(family, weight, chars);
+  const own = await (await gladofficeFonts()).sfntBytes(hostedName(family), weight, chars);
   const face = own.ok || own.reason !== 'unavailable' ? undefined : officeFace(family);
   const bytes = face && (await loadFontProgram(face));
   if (!bytes) return own;
@@ -177,7 +181,7 @@ function familyShelf(family: string): Shelf {
       key,
       family,
       (chars) => familySubsets(family, weight, chars),
-      HOSTED[family] ? () => gladofficeFiles(family, weight) : oneFile,
+      isGladOfficeFamily(family) ? () => gladofficeFiles(hostedName(family), weight) : oneFile,
     );
     familyShelves.set(key, shelf);
   }
@@ -422,7 +426,7 @@ export function familyFontReady(family: string): boolean {
  */
 export function canEmbedFamily(family: string): boolean {
   if (!family || nearestStandardFont(family) === family) return false;
-  if (HOSTED[family] || familyFontReady(family) || officeFace(family)) return true;
+  if (isGladOfficeFamily(family) || familyFontReady(family) || officeFace(family)) return true;
   const listed = deviceFonts();
   return !!listed && !!pickLocalFontFace(listed, family);
 }

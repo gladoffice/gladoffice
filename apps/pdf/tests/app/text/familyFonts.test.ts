@@ -110,6 +110,12 @@ describe('family subsets', { timeout: 30_000 }, () => {
     expect(font.coverage.get('H'.codePointAt(0)!)).toBeGreaterThan(0);
     // a subset, never the whole face
     expect(font.bytes.length).toBeLessThan(repoFont('Carlito-Regular.ttf').length / 4);
+    // the family of a bold run says so, and its letters are completed from the bold face
+    expect(canEmbedFamily('Calibri Bold')).toBe(true);
+    expect(await ensureFamilyFont('Calibri Bold', 'Hi')).toBeNull();
+    const bold = familyFontFor('Calibri Bold', 'Hi')!;
+    expect(bold.bytes).not.toEqual(font.bytes);
+    expect(canEmbedFamily('Noto Sans Bold')).toBe(true);
     // a family with no metric-compatible face still falls back to a standard PDF font
     expect(await ensureFamilyFont('Mystery Grotesk', 'Hi')).toBe('unavailable');
   });

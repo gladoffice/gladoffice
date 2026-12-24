@@ -11,6 +11,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { pageTextObjectFonts } from '@/engine/pdfium/text';
 import { readObjTexts } from '@/engine/text/commands/editTextHelpers';
 import { setFallbackFontSource } from '@/engine/text/config';
+import { familyOf } from '@/engine/text/util/fontFamily';
 
 // Typing into a line must not change its font. Each case types keystroke by
 // keystroke (the editor commits the whole line after every key) into documents
@@ -206,6 +207,19 @@ describe.skipIf(!hasPoppler)('a letter the font only seems to have', () => {
     const letters = (text: string) => text.normalize('NFKC').replace(/\s+/g, '');
     expect(letters(saved)).toContain(letters(whole));
     expect((await substituted(original, edited)).join('')).toBe(lacking);
+  });
+
+  // Chrome's fonts say "Liberation Sans" of themselves, and only /BaseFont that this one is bold.
+  it('in a bold line is drawn bold', async () => {
+    await open(FIXTURES.accents);
+    expect(familyOf(run('Modèle').fontId)).toBe('Liberation Sans Bold');
+    expect(familyOf(run('Le client').fontId)).toBe('Liberation Sans');
+    type('Modèle', run('Modèle').text.length, ' Contrat');
+    const doc = await PdfDocument.open((await currentDocumentBytes())!);
+    const fonts = pageTextObjectFonts(doc, 0).map((font) => font.baseFont);
+    doc.dispose();
+    expect(fonts).toContain('Helvetica-Bold');
+    expect(fonts).not.toContain('Helvetica');
   });
 });
 
