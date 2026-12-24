@@ -14,12 +14,10 @@ type Preload = (load: () => Promise<unknown>, deps?: string[], from?: string) =>
 export function importWhole(preload: Preload): Preload {
   const here = new Set<string>()
   const arrive = async (url: string) => {
-    const file =
-      !('gladofficeEditing' in globalThis) ||
-      here.has(url) ||
-      (await fetch(url)
-        .then((answer) => answer.ok && answer.blob())
-        .catch(() => false))
+    if (!('gladofficeEditing' in globalThis) || here.has(url)) return
+    const file = await fetch(url)
+      .then((answer): unknown => answer.ok && answer.blob())
+      .catch(() => false)
     if (!file) throw new TypeError(`Failed to fetch dynamically imported module: ${url}`)
     here.add(url)
   }

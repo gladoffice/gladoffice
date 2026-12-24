@@ -6,7 +6,13 @@
  * them (`sound-tags`) out of the first open. mount.svelte.ts loads it beside an opened sound
  * file's decoding and before a save or export of a sound (loadTagParts).
  */
-import { mixSteps, MixTooLongError, MP3_TOO_LONG, type AudioDoc } from '@gladoffice/audio-core'
+import {
+  mixSteps,
+  MixTooLongError,
+  mp3Kbps,
+  MP3_TOO_LONG,
+  type AudioDoc,
+} from '@gladoffice/audio-core'
 import {
   infoFault,
   inPlaceWriterOf,
@@ -237,6 +243,7 @@ function recoveryCopy(
 export const soundInfoParts = {
   infoFault,
   InfoNotWritten,
+  mp3Kbps,
   recoveryCopy,
   recoverySource,
   sameInfo,

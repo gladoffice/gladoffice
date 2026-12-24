@@ -59,6 +59,16 @@ it('before an editor has opened a part is imported at once', async () => {
   expect(asked).toEqual([])
 })
 
+it('a file asked for before an editor opened is still checked by the first part that needs it after', async () => {
+  const { host, load } = page(lists['with others'])
+  await load()
+  vi.stubGlobal('gladofficeEditing', true)
+  host.down = at('shared.js')
+  expect(isStaleChunkError(await load().catch((error: unknown) => error))).toBe(true)
+  host.down = ''
+  expect(await load()).toBe('the part')
+})
+
 it("the build puts it around Vite's own helper", async () => {
   const { transform } = wholeImports() as unknown as {
     transform: (code: string, id: string) => string | undefined

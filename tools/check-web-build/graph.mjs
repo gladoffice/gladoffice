@@ -463,7 +463,8 @@ export function svgFontEmbedOpeningErrors(preload, report) {
 
 /**
  * The effect runner's Worker, and the effect runner with the effect dialog (one chunk,
- * `effect-run`), load with the first effect, never at Audio's opening (audio.md, Budgets).
+ * `effect-run`), load with the first effect, never at Audio's opening; nor does it hold the
+ * unit field they draw, the save code or a Select (audio.md, Budgets).
  */
 export function audioEffectOpeningErrors(preload) {
   return (preload.opening?.audio ?? []).flatMap((file) =>
@@ -471,7 +472,9 @@ export function audioEffectOpeningErrors(preload) {
       ? [`Audio's first open holds the effect Worker ${file}.`]
       : /(?:^|\/)effect-run-[\w-]+\.js$/.test(file)
         ? [`Audio's first open holds the effect runner and dialog ${file}.`]
-        : [],
+        : /(?:^|\/)(?:unit-field|sound-tags|menu-select)-[\w-]+\.js$/.test(file)
+          ? [`Audio's first open holds ${file.split('/').pop()}.`]
+          : [],
   )
 }
 
