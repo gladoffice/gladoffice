@@ -370,7 +370,10 @@ export function readDirection(
       result.fields.ramp = { bpm: Number(bpm), bars: Number(bars) }
       if (at !== undefined) result.fields.ramp.at = Number(at)
     } else if (mark.name === 'metronome') {
-      const bpm = number(mark, 'per-minute')
+      // the text may say more than its number, such as "c. 72" or "72-76"
+      const text = value(mark, 'per-minute')
+      const bpm = Number(/\d+(?:\.\d+)?/.exec(text)?.[0] ?? 0)
+      if (bpm > 0 && Number(text) !== bpm) report('approximated', `tempo "${text}" read as ${bpm}`)
       const base = {
         whole: 1,
         half: 2,
@@ -512,8 +515,6 @@ export function readHarmony(node: Xml, report: Report): string | undefined {
     suffix = ''
   }
   let symbol = value(root, 'root-step') + accidental(number(root, 'root-alter')) + suffix
-  const bass = child(node, 'bass')
-  if (bass) symbol += '/' + value(bass, 'bass-step') + accidental(number(bass, 'bass-alter'))
   for (const d of children(node, 'degree')) {
     const n = number(d, 'degree-value'),
       alter = number(d, 'degree-alter'),
@@ -523,6 +524,8 @@ export function readHarmony(node: Xml, report: Report): string | undefined {
         ? `no${n}`
         : `${alter ? accidental(alter) : type === 'add' ? 'add' : ''}${n}`
   }
+  const bass = child(node, 'bass')
+  if (bass) symbol += '/' + value(bass, 'bass-step') + accidental(number(bass, 'bass-alter'))
   for (const n of node.children)
     if (!['root', 'kind', 'bass', 'degree', 'offset', 'staff', 'frame'].includes(n.name))
       report('dropped', `harmony ${n.name}`)
