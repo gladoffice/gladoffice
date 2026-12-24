@@ -621,6 +621,10 @@ relationship or content type of its signature` (also xlsx and pptx), `a package 
 signature keeps its bytes, and only an Office package has one`.
   - text with leading or trailing spaces (`w:t`, `w:delText`, `w:instrText`, `x:t`)
     gets `xml:space="preserve"`.
+  - a cell's text (`x:si`, `x:is`) over 32,767 characters is cut there, as Excel cuts it with a
+    repair message; the caller is told (`RepairOptions.textCut`) and tells the person.
+    Acceptance (`packages/ooxml-repair/tests/repair.test.ts`): `cuts a cell's text at 32,767
+characters, as Excel does with a repair message`.
   - formulas in Excel's file form (2026-11-03; Excel refuses a workbook that stores a
     formula as typed, with no repair offered): in worksheet `x:f` and workbook
     `x:definedName` text, a spill reference `F2#` (also `$F$2#`, `Sheet1!F2#`,

@@ -114,7 +114,7 @@ export function applyAiTableAdd(
     const base = raw.length === 0 ? `Column${index + 1}` : raw
     let candidate = base
     for (let suffix = 2; used.has(candidate.toLowerCase()); suffix += 1) {
-      candidate = `${base}${suffix}`
+      candidate = `${base.slice(0, 255 - String(suffix).length)}${suffix}`
     }
     used.add(candidate.toLowerCase())
     columnNames.push(candidate)
