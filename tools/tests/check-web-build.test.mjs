@@ -404,6 +404,16 @@ test('SVG first open holds no inspector tab but Properties', () => {
     )
 })
 
+test('SVG first open holds no timeline', () => {
+  const preload = { opening: { svg: ['assets/index-ab12.js'] } }
+  const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
+  for (const part of ['Timeline.svelte', 'TransportBar.svelte', 'helpers.ts'])
+    assert.match(
+      onUseOpeningErrors(preload, report(`apps/svg/src/components/Timeline/${part}`)).join(),
+      /the timeline/,
+    )
+})
+
 test('Music first open holds no MusicXML reader and no ZIP code', () => {
   const preload = { opening: { music: ['assets/index-ab12.js'] } }
   const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })

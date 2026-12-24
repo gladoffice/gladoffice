@@ -101,14 +101,19 @@ Alpha ships it on, with no Preview label. With it off:
   an embedded HTML layer's section, and Properties' Effects, font field and dropdowns (any
   selection; 2026-12-07, when those dropdowns became LazySelects: until the parts are there a
   dropdown's label stands alone); since build 34 also the box a text layer is typed in
-  on the canvas (`TextEditBox.svelte`, its own chunk). The Basic shapes flyout's thumbnails and a gallery shape's yellow
+  on the canvas (`TextEditBox.svelte`, its own chunk), and since 2026-12-24 Animate mode's
+  timeline (`components/Timeline`, the `svg-timeline` chunk with the number field the onion
+  skin's settings share, about 9 KB Brotli): a drawing without tracks opens in Design mode,
+  which shows none, and one that opens in Animate mode waits for it, so its timeline is there
+  from the start. The Basic shapes flyout's thumbnails and a gallery shape's yellow
   handles join the shape gallery's chunk, which they wait for anyway; the canvas's right-click
   layer menu the Layers panel's chunk, which shows it too; a selected bone's Properties section
   the Bones panel's chunk (`onUseAfterOpen`, so the offline copy holds them, the Layers panel
   too). Acceptance (`lazy-parts.test.ts`): `no first-use part is in the first open`, `a
 rectangle's handles and Properties section load with the first selected rectangle`, `the
-Node tool's points load with its first use`, `the canvas layer menu loads with the first
-right-click`.
+Node tool's points load with its first use`, `the timeline loads with the first Animate
+mode, never in Design mode`, `the canvas layer menu loads with the first right-click`;
+  `SVG first open holds no timeline` (`tools/tests/check-web-build.test.mjs`).
 - **Editor contract:** `mountEditor(container, context)` returns the `EditorHandle`. The
   shell owns the File menu, Quick access, the title bar, autosave and recovery, the close
   guard, theme and language. The editor reports dirty state and title through
