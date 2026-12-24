@@ -183,13 +183,26 @@ const bareText = (dom: Node) => (dom.textContent ?? '').replace(/\s+/g, '')
 /** Another document opened in this editor. */
 export const forgetCopy = (view: EditorView) => copies.delete(view)
 
+/**
+ * What the editor draws of its own (not-exported.ts) goes to no other program. A node it stands
+ * for stays, empty, for a paste to read; so does what stands in for a drawing only the page has.
+ */
+function dropOwnDrawing(dom: DocumentFragment): void {
+  for (const el of dom.querySelectorAll('[data-not-exported]')) {
+    el.removeAttribute('data-not-exported')
+    if (el.matches('[data-doc-protected], [data-xe-term]')) el.replaceChildren()
+    else if (!el.matches('.doc-formula, .doc-chart-data')) el.remove()
+  }
+}
+
 /** clipboardSerializer: names the copy on the copied HTML, by its token only. */
 export function copySerializer(base: DOMSerializer): DOMSerializer {
   const named = new DOMSerializer(base.nodes, base.marks)
   named.serializeFragment = (fragment, options, target) => {
     // a target is a node inside the copy
     if (target) return base.serializeFragment(fragment, options, target)
-    const dom = base.serializeFragment(withoutDeleted(fragment), options)
+    const dom = base.serializeFragment(withoutDeleted(fragment), options) as DocumentFragment
+    dropOwnDrawing(dom)
     if (!copying) return dom
     ;(dom.firstChild as Element | null)?.setAttribute?.('data-docs-clip', copying.id)
     copying.text = bareText(dom)
