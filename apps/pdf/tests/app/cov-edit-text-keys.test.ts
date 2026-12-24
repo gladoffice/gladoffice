@@ -20,6 +20,7 @@ import { annotationStore } from '@/app/stores/annotationStore';
 import { convertActions } from '@/app/convert/convertActions';
 import { readPage } from '@/engine/text/session';
 import { setFallbackFontSource } from '@/engine/text/config';
+import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
 import { SetColourCommand } from '@/engine/text/commands/SetColourCommand';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
@@ -318,6 +319,65 @@ describe('PDF edit-mode clipboard', () => {
     press('x', { ctrlKey: true });
     vi.runAllTimers();
     expect(runWith(FOX)?.text).toBe(FOX);
+  });
+
+  /** a picture on the first page, chosen (with a run, when asked) */
+  function withPicture(run?: string) {
+    const picture = { pageIndex: 0, x: 40, y: 40, width: 20, height: 20 };
+    const rgba = new Uint8ClampedArray(16).fill(255);
+    editorStore.dispatch(
+      new InsertImageCommand({ ...picture, rgba, pixelWidth: 2, pixelHeight: 2 }),
+    );
+    const id = pictures()[0]!.id;
+    editorStore.selection.set({
+      runIds: run ? [runWith(run)!.id] : [],
+      imageIds: [id],
+      caret: null,
+    });
+  }
+  const pictures = () => editorStore.getState().pages[0]!.images;
+
+  it('Ctrl+X on a picture writes it to the clipboard before it goes, and keeps it when refused', async () => {
+    await editing();
+    withPicture();
+    const write = vi.fn(async (_items: unknown[]): Promise<void> => {
+      throw new Error('refused');
+    });
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { write } });
+    vi.stubGlobal(
+      'ClipboardItem',
+      class {
+        constructor(readonly data: Record<string, Promise<Blob>>) {}
+      },
+    );
+    press('x', { ctrlKey: true });
+    await vi.waitFor(() => expect(write).toHaveBeenCalledTimes(1));
+    await settle();
+    expect(pictures()).toHaveLength(1);
+
+    let written: Blob | undefined;
+    write.mockImplementation(async ([item]) => {
+      written = await (item as { data: Record<string, Promise<Blob>> }).data['image/png'];
+      expect(pictures()).toHaveLength(1);
+    });
+    press('x', { ctrlKey: true });
+    await vi.waitFor(() => expect(pictures()).toHaveLength(0));
+    expect(written!.size).toBeGreaterThan(50);
+    press('z', { ctrlKey: true });
+    await settle();
+    expect(pictures()).toHaveLength(1);
+  });
+
+  it('Ctrl+X on text and a picture together cuts the text and keeps the picture', async () => {
+    await editing();
+    vi.useFakeTimers();
+    withPicture(FOX);
+    press('x', { ctrlKey: true });
+    const sink = document.getElementById('pdf-editor-clipboard-sink')!;
+    sink.dispatchEvent(new Event('cut', { bubbles: true }));
+    vi.runAllTimers();
+    expect(runWith(FOX)).toBeUndefined();
+    expect(pictures()).toHaveLength(1);
   });
 
   function paste(text: string, target: EventTarget) {

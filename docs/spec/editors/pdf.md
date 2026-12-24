@@ -355,6 +355,13 @@ than the user closing the picker shows an error toast, never nothing (Extract im
 Escape, a click elsewhere or any edit of the document clears it. Select's tooltip says "Select text and pictures to
 copy".
 
+**Cut while editing.** Ctrl/⌘+X removes only what reached the clipboard. A picture chosen on
+its own is written there as PNG first, and stays, with an error toast, when that is refused;
+beside chosen text, or with other pictures, it stays: the clipboard holds the text, or one
+picture. Acceptance (`tests/app/cov-edit-text-keys.test.ts`): `Ctrl+X on a picture writes it
+to the clipboard before it goes, and keeps it when refused`, `Ctrl+X on text and a picture
+together cuts the text and keeps the picture`.
+
 **Scanned PDFs.** When none of the first pages (up to five) has text and at least one
 has a picture, a bar above the pages says the PDF looks scanned and offers Recognize
 text (the OCR dialog). Its close button hides it for that document until it is opened
