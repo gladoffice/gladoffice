@@ -179,7 +179,7 @@ function overtakenValues(runtime: UniverRuntime, state: LazyWorkbookState) {
     const extent = lazySheetScreenExtent(state, sheetId, Infinity, meta)
     const rows = Math.max(meta?.rowCount ?? 0, extent?.rows ?? 0)
     const columns = Math.max(meta?.columnCount ?? 0, extent?.columns ?? 0)
-    /** by place, where its cell stood in the file; -1 for a cell made here */
+    /** by place, where its cell stood in the file; -1 for a cell made or written here */
     const from = new Float64Array(rows * columns > MOST_PLACES ? 0 : rows * columns).fill(-1)
     const find = fileCellFinder(journal, sheetId)
     for (let at = 0; at < from.length; at += 1) {
@@ -193,9 +193,13 @@ function overtakenValues(runtime: UniverRuntime, state: LazyWorkbookState) {
       if (row < rows && column < columns && (cell?.f || cell?.si || isHeld(cell)))
         verdicts[row * columns + column] = FORMULA
     })
+    /** and the others that were written */
     const written: Area[] = [...(journal.bulkConstantFills.get(sheetId) ?? [])]
-    for (const { hasValue, row, column } of journal.cells.get(sheetId)?.values() ?? [])
-      if (hasValue) written.push(cellArea(row, column))
+    for (const { hasValue, row, column } of journal.cells.get(sheetId)?.values() ?? []) {
+      if (!hasValue) continue
+      if (row < rows && column < columns) from[row * columns + column] = -1
+      else written.push(cellArea(row, column))
+    }
     return { rows, columns, from, find, verdicts, written }
   }
   const grids = new Map<string, ReturnType<typeof readGrid>>()

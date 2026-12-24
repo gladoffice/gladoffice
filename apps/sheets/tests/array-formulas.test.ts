@@ -17,14 +17,16 @@ describe('collectArrayFollowers', () => {
     expect([...followers]).toEqual([['1:0', false]])
   })
 
-  it('also spills a master whose cache is an error literal', () => {
-    const followers = new Map<string, boolean>()
-    collectArrayFollowers(
-      followers,
-      [{ row: 0, column: 0, value: '#N/A', formula: '=TRANSPOSE(B1:C1)', arrayRef: 'A1:A2' }],
-      [],
-    )
-    expect([...followers]).toEqual([['1:0', false]])
+  it('also spills a master the last writer could not evaluate, and keeps an error of Excel', () => {
+    for (const [value, isHeld] of [
+      ['#NAME?', false],
+      ['#N/A', true],
+    ] as const) {
+      const followers = new Map<string, boolean>()
+      const master = { row: 0, column: 0, value, formula: '=TRANSPOSE(B1:C1)', arrayRef: 'A1:A2' }
+      collectArrayFollowers(followers, [master], [])
+      expect([...followers]).toEqual([['1:0', isHeld]])
+    }
   })
 
   it('keeps the followers of a master that keeps its cached spill', () => {
@@ -146,7 +148,9 @@ describe('formulaCellKeepsCache', () => {
 
   it('lets the engine evaluate an array master without a usable cache', () => {
     expect(formulaCellKeepsCache({ formula: aggregate, arrayRef: 'B5', value: null })).toBe(false)
-    expect(formulaCellKeepsCache({ formula: aggregate, arrayRef: 'B5', value: '#N/A' })).toBe(false)
+    expect(formulaCellKeepsCache({ formula: aggregate, arrayRef: 'B5', value: '#NAME?' })).toBe(
+      false,
+    )
   })
 
   it('leaves ordinary formulas to the function-level verdict', () => {
