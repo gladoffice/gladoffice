@@ -175,7 +175,7 @@ test('desktop CI runs the electron E2E project on Linux under Xvfb and the smoke
   assert.match(smoke, /if: runner\.os != 'Linux'/)
   assert.match(
     smoke,
-    /bunx playwright test -c e2e\/desktop\/playwright\.config\.ts --project=electron probe\.spec\.ts mp4\.spec\.ts native\.spec\.ts\n/,
+    /bunx playwright test -c e2e\/desktop\/playwright\.config\.ts --project=electron probe\.spec\.ts mp4\.spec\.ts native\.spec\.ts spell\.spec\.ts\n/,
   )
   // native.spec.ts skips without the package's resources
   for (const run of [e2e, smoke])
@@ -190,6 +190,11 @@ test('desktop CI runs the electron E2E project on Linux under Xvfb and the smoke
   // another program's defaults outlive the uninstall, in the real registry
   for (const check of ['.docx after the uninstall', '.gladdoc after the uninstall'])
     assert.ok(install.includes(`Assert-Equal '${check}'`), check)
+  // the spec skips without the installer
+  const over = step('Windows installer over an open GladOffice')
+  assert.match(over, /if: runner\.os == 'Windows'/)
+  assert.match(over, /GLADOFFICE_SETUP: desktop-assets\\GladOffice-windows-x64-setup\.exe\n/)
+  assert.match(over, /--project=electron windows-installer\.spec\.ts\n/)
   // the ignored test needs the volumes this step makes
   const volumes = step('File commands on FAT32, exFAT and a network share')
   assert.match(volumes, /if: runner\.os == 'Windows'/)

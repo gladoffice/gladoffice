@@ -14,6 +14,7 @@ import {
   get,
   set,
   type CanonicalPdf,
+  type Value,
 } from '../pdfdoc/compact';
 import { closeXrefGaps, linkInfo } from './xref';
 import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
@@ -72,6 +73,10 @@ export class PdfDocument {
   private passwords = new Set<string>();
   /** By annotation object: text its font lacks, still to be drawn (undrawn-text.ts). */
   readonly undrawnText = new Map<number, UndrawnText>();
+  /** Completes the bookmarks in each full save, once one was added, moved or deleted (bookmarks.ts). */
+  finishOutline?: (bytes: Uint8Array) => Uint8Array;
+  /** The dictionary a moved bookmark had, by PDFium's handle of the new one. */
+  readonly movedBookmarks = new Map<number, Value>();
   private disposed = false;
   private formInfo: number;
 
@@ -308,6 +313,7 @@ export class PdfDocument {
     bytes = linkInfo(bytes, () => firstInfoKey(this));
     // a rewrite would break the signatures an incremental save keeps
     if (incremental) return bytes;
+    if (this.finishOutline) bytes = this.finishOutline(bytes);
     if (this.copiedFields.size) bytes = separateCopiedFields(bytes, this.copiedFields);
     // before added fields take their names, so a replaced page's names are free
     const added = this.sources.flatMap(({ pages }) => pages.map(([, copy]) => copy));

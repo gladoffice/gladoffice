@@ -400,6 +400,7 @@ export default {
   Starts: '시작',
   'With the page': '페이지와 함께',
   'On click': '클릭 시',
+  'On click of {name}': '{name} 클릭 시',
   Duration: '지속 시간',
   Delay: '지연',
   Preview: '미리 보기',

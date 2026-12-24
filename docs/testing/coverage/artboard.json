@@ -4908,6 +4908,15 @@
       "status": "covered"
     },
     {
+      "id": "dialog.export-footer.Export",
+      "label": "Export",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportFooter.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "name of the footer's group; the Export button is dialog.export-footer.Exporting…"
+    },
+    {
       "id": "dialog.export-footer.Exporting…",
       "label": "Exporting…",
       "surface": "dialog",

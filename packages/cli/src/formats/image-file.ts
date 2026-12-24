@@ -22,7 +22,7 @@ import { CliError, EXIT } from '../result'
 import { avifWasmPath } from '../resources'
 import type { Decoded, LayerData } from '@gladoffice/image-editor/codec'
 import { animated } from '@gladoffice/image-editor/formats/animated'
-import type { Loss } from '@gladoffice/image-editor/formats/losses'
+import { losslessWebp, lossesOf, type Loss } from '@gladoffice/image-editor/formats/losses'
 import { startOptions } from '@gladoffice/image-editor/formats/save-options'
 import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
@@ -172,7 +172,6 @@ export async function loadPicture(
   /** the paper a PSD was painted on (a PNG's is read with its Info below) */
   let paper: Decoded['paper']
   // what is told by the bytes; a PNG's samples are used as stored here and keep its profile
-  const { lossesOf } = await import('@gladoffice/image-editor/formats/losses')
   const loses: Loss[] = lossesOf(bytes)
   const moving = animated(bytes)
   // an AVIF image sequence's brand is `avis`; the browser decodes its first frame
@@ -292,8 +291,11 @@ interface SaveFlags {
 const refuse = (message: string) =>
   new CliError(EXIT.usage, message, undefined, { reason: 'invalid_argument' })
 
-/** the save option flags for `target`; a flag the format does not take is refused */
-export function saveFlags(args: ParsedArgs, target: Writable): SaveFlags {
+/**
+ * the save option flags for `target`; a flag the format does not take is refused. A lossless
+ * WebP `source` stays one unless --quality asks for a lossy one, as in the app
+ */
+export function saveFlags(args: ParsedArgs, target: Writable, source?: Uint8Array): SaveFlags {
   const number = (name: string, min: number, max: number) => {
     const raw = flagString(args, name)
     if (raw === undefined) return undefined
@@ -318,9 +320,10 @@ export function saveFlags(args: ParsedArgs, target: Writable): SaveFlags {
     throw refuse(`--colors must be 2 to 256${target === 'png' ? ', or 0 for full colour' : ''}`)
   if (dither && target !== 'gif' && !(target === 'png' && colors))
     throw refuse('--dither applies to GIF and to PNG with --colors only')
+  const kept = target === 'webp' && quality === undefined && !!source && losslessWebp(source)
   return {
     ...(quality !== undefined ? { quality } : {}),
-    ...(lossless ? { lossless } : {}),
+    ...(lossless || kept ? { lossless: true } : {}),
     ...(colors !== undefined ? { colors } : {}),
     ...(dither ? { dither } : {}),
   }

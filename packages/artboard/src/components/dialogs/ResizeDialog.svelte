@@ -269,6 +269,12 @@
 {/snippet}
 
 <style>
+  /* the check box is hidden under its drawn box, which shows the focus ring for it */
+  .sr-only:focus-visible + .artboard-checkbox {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .field {
     margin-bottom: 0.75rem;
   }

@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { CloseGuard } from './close-guard'
 import { PageRestarts } from './page-restarts'
 import { DEFAULT_STATE, placeOn, readWindowState, writeWindowState } from './window-state'
-import { debuggingSwitch, launchArgv } from './launch'
+import { asksToClose, debuggingSwitch, launchArgv } from './launch'
 
 const folder = mkdtempSync(join(tmpdir(), 'gladoffice-window-'))
 afterAll(() => rmSync(folder, { recursive: true, force: true }))
@@ -22,6 +22,16 @@ it("every close request waits for the page's pending version", () => {
   expect(guard.request(), 'after the page asked the user, a new request goes to it').toBe('first')
   guard.pageLoading()
   expect(guard.request(), 'a reloaded page arms it again').toBe('pass')
+})
+
+it("an installer's ask never closes a page that does not answer, the user's own close still does", () => {
+  const guard = new CloseGuard()
+  expect(guard.request(true), 'no page holds the window').toBe('pass')
+  guard.arm()
+  expect(guard.request(true), 'the page is told, without the fallback').toBe('ask')
+  expect(guard.request(true), 'Retry tells it again').toBe('ask')
+  expect(guard.request(), 'only the user starts the fallback').toBe('first')
+  expect(guard.request(true), 'the page was told already').toBe('held')
 })
 
 it('a page whose process dies opens again twice in ten minutes, then the user is asked', () => {
@@ -116,6 +126,11 @@ describe('launches', () => {
       '/a/gladoffice',
       'file:notes.docx',
     ])
+  })
+
+  it("only the installer's own switch asks the app to close", () => {
+    expect(asksToClose(['C:\\g\\gladoffice.exe', '--close-for-installer'])).toBe(true)
+    expect(asksToClose(['C:\\g\\gladoffice.exe', '--quickbar', 'C:\\a.docx'])).toBe(false)
   })
 
   it('a packaged app refuses debugging switches', () => {

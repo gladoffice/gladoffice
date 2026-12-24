@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /**
  * Shape normalization (pdf2docx rule 1): raw page paths → Strokes (thin
  * horizontal/vertical lines: table borders / underline candidates) and Fills
@@ -439,11 +437,12 @@ const BG_WHITE_MIN = 0xf7
 
 /** all RGB channels near 255 — the default page color, not a background */
 export function isNearWhite(hex: string): boolean {
-  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return false
+  const v = (hex ?? '').trim()
+  if (!/^[0-9a-fA-F]{6}$/.test(v)) return false
   return (
-    parseInt(hex.slice(0, 2), 16) >= BG_WHITE_MIN &&
-    parseInt(hex.slice(2, 4), 16) >= BG_WHITE_MIN &&
-    parseInt(hex.slice(4, 6), 16) >= BG_WHITE_MIN
+    parseInt(v.slice(0, 2), 16) >= BG_WHITE_MIN &&
+    parseInt(v.slice(2, 4), 16) >= BG_WHITE_MIN &&
+    parseInt(v.slice(4, 6), 16) >= BG_WHITE_MIN
   )
 }
 
@@ -611,7 +610,6 @@ export function extractBackgroundPanels(
   }
   // panels sit at the bottom of the z-order: scan a short prefix and stop at
   // the first non-panel fill so mid-stack boxes (cards, callouts) never match
-  // oxlint-disable-next-line prefer-const -- the index stays 0 as panels are removed from the front
   for (let i = 0; i < Math.min(fills.length, PANEL_Z_PREFIX);) {
     const fill = fills[i]!
     if (!isPanel(fill.box, fill.color)) break
@@ -668,10 +666,11 @@ const PLATE_CARD_MAX_SHARE = 0.85
 
 /** relative luminance of a RRGGBB hex, 0 (black) – 1 (white) */
 export function hexLuminance(hex: string): number {
-  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return 0
-  const r = parseInt(hex.slice(0, 2), 16)
-  const g = parseInt(hex.slice(2, 4), 16)
-  const b = parseInt(hex.slice(4, 6), 16)
+  const v = (hex ?? '').trim()
+  if (!/^[0-9a-fA-F]{6}$/.test(v)) return 0
+  const r = parseInt(v.slice(0, 2), 16)
+  const g = parseInt(v.slice(2, 4), 16)
+  const b = parseInt(v.slice(4, 6), 16)
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255
 }
 

@@ -16,6 +16,7 @@ import { journalSize, recordNeutralStyleRange } from './edit-journal'
 import type { WorkbookStyleEdit } from '../shared/desktop-api'
 import { buildLazyChangePlan } from './lazy-plan'
 import { t } from './i18n/locale'
+import { typedCellAt } from './text-to-columns'
 import {
   type StreamedRefSheet,
   streamedRefSheetList,
@@ -332,7 +333,8 @@ async function applyChangePlanNow(
     }
     for (const change of plan.cellChanges) {
       run.assertCurrent()
-      const range = sheetById(change.sheetId).getRange(change.address)
+      const sheet = sheetById(change.sheetId)
+      const range = sheet.getRange(change.address)
       if (change.after.formula) range.setFormula(change.after.formula)
       else if (change.after.value === null) range.clearContent()
       else {
@@ -341,11 +343,18 @@ async function applyChangePlanNow(
         // A rich-text target also needs p cleared, or setValues merges and
         // the old document keeps rendering over the new value.
         const wasRich = range.getCellDatas()[0]?.[0]?.p != null
-        range.setValues([
-          wasRich
-            ? [{ v: change.after.value, f: null, si: null, p: null }]
-            : [{ v: change.after.value, f: null, si: null }],
-        ])
+        const { value } = change.after
+        const cell =
+          change.typed && typeof value === 'string'
+            ? typedCellAt(
+                sheet,
+                range.getRow(),
+                range.getColumn(),
+                value,
+                state.file.date1904 === true,
+              )
+            : { v: value }
+        range.setValues([[{ ...cell, f: null, si: null, ...(wasRich && { p: null }) }]])
       }
       run.markApplied()
     }

@@ -19,7 +19,7 @@ export interface ParsedFile {
   error?: string
 }
 
-/** No text extraction for images: callers read raw bytes and go multimodal (see the agent image attachments) */
+/** No text extraction for images: callers read raw bytes and go multimodal (see @gladoffice/ai-provider images support) */
 const IMAGE_MIMES: Record<string, string> = {
   png: 'image/png',
   jpg: 'image/jpeg',
@@ -43,21 +43,15 @@ const TEXT_EXTS = new Set([
 ])
 
 const FATAL_UTF8_DECODER = new TextDecoder('utf-8', { fatal: true })
-// windows-1252 (a latin-1 superset) maps every byte to a character, so the
-// fallback below can never fail (full ICU, Node >= 14, like 'utf-16be' above)
+// windows-1252 maps every byte, so this fallback can never fail
 const WINDOWS_1252_DECODER = new TextDecoder('windows-1252')
 
 /**
- * Decode plain-text bytes honouring Unicode BOMs: UTF-8 (BOM stripped), UTF-16LE
- * and UTF-16BE are decoded. Bytes that are not valid UTF-8 (latin-1, GBK,
- * Shift-JIS, a stray invalid byte in otherwise-valid UTF-8, ...) fall back to a
- * windows-1252 decode instead of being rejected: callers index whatever survives
- * rather than drop the whole attachment, and a literal U+FFFD in valid UTF-8 is
- * never mistaken for a decode error (the fatal decoder tells them apart).
- * Returns null only for a BOM-declared UTF-32 file, whose declared encoding we
- * cannot decode at all.
+ * BOM-aware text decode; invalid UTF-8 falls back to windows-1252 so callers
+ * index what survives. null only for a BOM-declared UTF-32 file.
  */
 function decodeTextBytes(bytes: Buffer): string | null {
+  if (bytes[0] === 0 && bytes[1] === 0 && bytes[2] === 0xfe && bytes[3] === 0xff) return null
   if (bytes[0] === 0xff && bytes[1] === 0xfe) {
     if (bytes[2] === 0 && bytes[3] === 0) return null // UTF-32LE BOM
     return bytes.toString('utf16le', 2)
@@ -96,8 +90,18 @@ function sniffBinary(bytes: Buffer): BinaryKind {
   return 'unknown'
 }
 
+export interface ParseFileOptions {
+  /// Character budget for extractors that can stop early (xlsx and docx today).
+  maxChars?: number
+  /// Prefix each PDF page with `[Page N]` so knowledge-base readers can cite specific pages.
+  pdfPageMarkers?: boolean
+}
+
 /** parse an attachment into plain text (or flag it as image / unsupported) */
-export async function parseFileToText(filePath: string): Promise<ParsedFile> {
+export async function parseFileToText(
+  filePath: string,
+  opts: ParseFileOptions = {},
+): Promise<ParsedFile> {
   const ext = extname(filePath).slice(1).toLowerCase()
   const imageMime = IMAGE_MIMES[ext]
   if (imageMime) return { ok: true, kind: 'image', mime: imageMime }
@@ -133,7 +137,11 @@ export async function parseFileToText(filePath: string): Promise<ParsedFile> {
         error: `Content mismatch: .${ext} file has ${sniffed} magic bytes`,
       }
     }
-    if ((ext === 'doc' || ext === 'ppt') && sniffed !== 'ole2') {
+    // a DOCX saved under a .doc name is common enough that it parses as OOXML
+    if (
+      (ext === 'doc' && sniffed !== 'ole2' && sniffed !== 'zip') ||
+      (ext === 'ppt' && sniffed !== 'ole2')
+    ) {
       return {
         ok: false,
         kind: 'text',
@@ -142,18 +150,26 @@ export async function parseFileToText(filePath: string): Promise<ParsedFile> {
     }
     switch (ext) {
       case 'doc':
-        return { ok: true, kind: 'text', text: await docToText(bytes) }
+        return {
+          ok: true,
+          kind: 'text',
+          text: sniffed === 'zip' ? await docxToText(bytes, opts) : await docToText(bytes),
+        }
       case 'docx':
-        return { ok: true, kind: 'text', text: await docxToText(bytes) }
+        return { ok: true, kind: 'text', text: await docxToText(bytes, opts) }
       case 'ppt':
         return { ok: true, kind: 'text', text: await pptToText(bytes) }
       case 'pptx':
         return { ok: true, kind: 'text', text: await pptxToText(bytes) }
       case 'xlsx':
       case 'xlsm':
-        return { ok: true, kind: 'text', text: await xlsxToText(bytes) }
+        return { ok: true, kind: 'text', text: await xlsxToText(bytes, opts) }
       case 'pdf':
-        return { ok: true, kind: 'text', text: await pdfToText(bytes) }
+        return {
+          ok: true,
+          kind: 'text',
+          text: await pdfToText(bytes, { pageMarkers: opts.pdfPageMarkers }),
+        }
     }
   } catch (e) {
     return { ok: false, kind: 'text', error: e instanceof Error ? e.message : String(e) }

@@ -281,6 +281,25 @@ it('PDF agent moves, resizes and retypes an annotation through the annotation co
   expect(annotations(0)[1]).toMatchObject({ contents: 'Reviewed' });
 });
 
+it('PDF agent keeps the text of an annotation whose contents are locked, and may move it', async () => {
+  agent = await openAgent(await textPdf());
+  await annotationActions.create(0, {
+    subtype: ANNOT.FREETEXT,
+    rect: { left: 100, bottom: 300, right: 200, top: 340 },
+    fontSize: 12,
+    contents: 'Signed off',
+    flags: 4 | 512,
+  });
+  const { name } = annotations(0)[0]!;
+  const replies = await send(agent, 'locked', [
+    call('pdf_annotation_update', { page: 1, name, contents: 'Changed' }),
+    call('pdf_annotation_update', { page: 1, name, translate: { dx: 20, dy: 0 } }),
+  ]);
+  expect(replies.map((reply) => reply.ok || reply.code)).toEqual(['invalid', true]);
+  expect(annotations(0)[0]).toMatchObject({ contents: 'Signed off' });
+  expect(annotations(0)[0]!.rect.left).toBeCloseTo(120, 0);
+});
+
 it("PDF agent refuses annotation properties the annotation's kind does not have", async () => {
   agent = await openAgent(await textPdf());
   const { square, box, stamp } = await drawn();

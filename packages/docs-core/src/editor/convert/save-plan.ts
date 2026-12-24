@@ -56,6 +56,7 @@ import {
   formulaXmlPatch,
 } from './save-patches'
 import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
+import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
@@ -793,7 +794,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     const idx = node.attrs?.docxIndex as number | null
     const original = idx !== null && idx !== undefined ? originalByIndex.get(idx) : undefined
     const replacesOriginal =
-      original !== undefined && !usedIndexes.has(idx!) && (sectionEnds.get(idx) ?? node) === node
+      original !== undefined && !usedIndexes.has(idx!) && markHolders.get(idx) === node
     if (replacesOriginal && signatureOfBlock(original) === signatureOfGenerated(generated)) {
       usedIndexes.add(idx!)
       mapAnchor(idx!)
@@ -809,13 +810,15 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         mapAnchor(idx!)
         applyRawPPr(generated, original!)
       } else if (original) {
-        // A split twin inherits the source node's attrs, but pPrChange and
-        // bookmark/comment anchors belong only to the anchored original.
+        // A split twin inherits the source node's attrs, but pPrChange belongs only to the
+        // anchored original, and so do the bookmark/comment anchors both hold.
         delete generated.pPrChange
-        delete generated.bookmarks
-        delete generated.hiddenBookmarks
-        delete generated.commentStarts
-        delete generated.commentEnds
+        const held = markHolders.get(idx)?.attrs
+        for (const name of PARAGRAPH_ANCHORS) {
+          const left = generated[name]?.filter((id) => !(held?.[name] as string[])?.includes(id))
+          if (left?.length) generated[name] = left
+          else delete generated[name]
+        }
         // A grouped shell (partial open/close of a multi-block sdt) must be
         // emitted exactly once, by the anchor.
         if (generated.sdtShell?.group !== undefined) delete generated.sdtShell
@@ -828,10 +831,14 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     }
   }
 
-  // a section ends with the last half of its split paragraph, so that one is the original
-  const sectionEnds = new Map<unknown, PmNode>()
-  for (const node of doc.content ?? [])
-    if (node.attrs?.sectionBreak) sectionEnds.set(node.attrs.docxIndex, node)
+  // of the halves of a split paragraph the first is the original, unless its mark was inserted
+  // or the section ends with the last
+  const markHolders = new Map<unknown, PmNode>()
+  for (const node of doc.content ?? []) {
+    const held = markHolders.get(node.attrs?.docxIndex)?.attrs
+    if (!held || node.attrs?.sectionBreak || (held.paraMarkIns && !held.sectionBreak))
+      markHolders.set(node.attrs?.docxIndex, node)
+  }
   for (const node of doc.content ?? []) {
     planNode(node)
     yield

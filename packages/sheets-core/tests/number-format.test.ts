@@ -117,6 +117,25 @@ describe('excelNumberText', () => {
     expect(excelNumberText('0.00e+00', 1234)).toBe('1.23e+03')
   })
 
+  it('rounds the mantissa of a scientific format on its decimal digits', () => {
+    // numfmt rounds 103.49999999999999 for 1035
+    expect(formatCellValue('0.00E+00', 1035)).toBe('1.04E+03')
+    expect(formatCellValue('0.00E+00', -1035)).toBe('-1.04E+03')
+    expect(formatCellValue('0.00e+00', 1035)).toBe('1.04e+03')
+    expect(formatCellValue('0.00E+00', 1.035e-7)).toBe('1.04E-07')
+    expect(formatCellValue('0.00E+00', 9995)).toBe('1.00E+04')
+    expect(formatCellValue('0E+00', 0)).toBe('0E+00')
+    // every half of three digits goes up
+    for (let n = 1005; n < 10_000; n += 10)
+      expect(formatCellValue('0.00E+00', n), String(n)).toBe(
+        `${((n + 5) / (n >= 9995 ? 10_000 : 1000)).toFixed(2)}E+0${n >= 9995 ? 4 : 3}`,
+      )
+    // the exponent a multiple of three
+    expect(formatCellValue('##0.0E+0', 12345)).toBe('12.3E+3')
+    expect(formatCellValue('##0.0E+0', 1.035e-5)).toBe('10.4E-6')
+    expect(formatCellValue('##0.0E+0', 999950)).toBe('1.0E+6')
+  })
+
   it('applies the 1904 shift before the corrections', () => {
     expect(formatCellValue('[$-411]ggge', 45440 - 1462, { date1904: true })).toBe('令和6')
   })

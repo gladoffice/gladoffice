@@ -337,10 +337,10 @@ export async function redoEditorOp(): Promise<boolean> {
   return redoDocumentOp();
 }
 
-/** Read-only computation over the current document (editor changes flushed first). */
+/** Read-only computation over the current document and its bytes (editor changes flushed first). */
 export async function readDocument<T>(
   label: string,
-  fn: (doc: PdfDocument) => Promise<T> | T,
+  fn: (doc: PdfDocument, bytes: Uint8Array) => Promise<T> | T,
 ): Promise<T | null> {
   // never under another operation's overlay, which its end would clear
   if (blocked()) return null;
@@ -367,7 +367,7 @@ export async function readDocument<T>(
     try {
       const bytes = await currentDocumentBytes();
       if (!bytes || !isCurrent()) return null;
-      const result = await fn(doc);
+      const result = await fn(doc, bytes);
       return isCurrent() ? result : null;
     } catch (error) {
       // Disposal during an asynchronous encoder may throw from the old document.

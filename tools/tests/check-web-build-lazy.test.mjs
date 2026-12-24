@@ -1148,7 +1148,7 @@ test('the handouts writer and the Word exporter stay out of the shell and the Sl
       'assets/handouts.js': ['packages/artboard/src/export/handouts.ts'],
       'assets/docx.js': [
         'packages/artboard/src/export/docx.ts',
-        'packages/pdf2docx/src/convert-pages.ts',
+        'packages/pdf2docx/src/glad/convert-pages.ts',
       ],
     },
   }
@@ -1162,7 +1162,7 @@ test('the handouts writer and the Word exporter stay out of the shell and the Sl
       ...report,
       initialJavaScript: [{ file: 'assets/docx.js' }],
     }).join('\n'),
-    /initial shell: packages\/pdf2docx\/src\/convert-pages\.ts/,
+    /initial shell: packages\/pdf2docx\/src\/glad\/convert-pages\.ts/,
   )
 })
 

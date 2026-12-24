@@ -247,8 +247,10 @@
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   ; electron-builder opens the app after every install that shows its window (runAfterFinish,
   ; which a first install wants); an update installed as the user closed the app ends here
+  ; (but not one the user had opened again meanwhile, which the installer closed)
   ${If} ${isUpdated}
   ${AndIfNot} ${isForceRun}
+  ${AndIf} $gladofficeClosed == ""
     !insertmacro quitSuccess
   ${EndIf}
 !macroend
@@ -261,5 +263,83 @@
     ; the installer's copy of itself and electron-updater's downloads
     RMDir /r "$LOCALAPPDATA\gladoffice-updater"
     System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+  ${EndIf}
+!macroend
+
+; Whether GladOffice runs from this folder, waiting up to HALVES half seconds for it to end: $R0
+; is "open" or "closed". Windows opens no running program's file for writing, which also holds
+; without PowerShell and for a folder name with an apostrophe, unlike electron-builder's search.
+!macro GLADOFFICE_WAIT_CLOSED HALVES
+  StrCpy $R1 0
+  ${Do}
+    StrCpy $R0 "closed"
+    ; opening a missing file for writing would make it
+    ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+      ClearErrors
+      FileOpen $R2 "$INSTDIR\${APP_EXECUTABLE_FILENAME}" a
+      ${If} ${Errors}
+        StrCpy $R0 "open"
+      ${Else}
+        FileClose $R2
+      ${EndIf}
+    ${EndIf}
+    ${If} $R0 == "closed"
+    ${OrIf} $R1 >= ${HALVES}
+      ${ExitDo}
+    ${EndIf}
+    Sleep 500
+    IntOp $R1 $R1 + 1
+  ${Loop}
+!macroend
+
+; In place of electron-builder's own check, which ends the running app's processes, unsaved work
+; and all (docs/spec/desktop-electron.md, Updates, An installer over the open app). The installer
+; and the uninstaller run it before they touch a file: GladOffice is asked to close as the user
+; closes it, so it asks about unsaved changes, and one that stays open stops them. 15 seconds:
+; an app with nothing to ask may finish a git version for 10 (close-guard.ts). A silent run shows
+; no box (/SD) and ends with exit code 1.
+!macro customCheckAppRunning
+  Var /GLOBAL gladofficeClosed
+  StrCpy $gladofficeClosed ""
+  !ifndef BUILD_UNINSTALLER
+    ${If} ${isUpdated}
+      ; the app starts its update as it quits, and may still be ending
+      !insertmacro GLADOFFICE_WAIT_CLOSED 30
+    ${Else}
+      !insertmacro GLADOFFICE_WAIT_CLOSED 0
+    ${EndIf}
+  !else
+    !insertmacro GLADOFFICE_WAIT_CLOSED 0
+  !endif
+  ${If} $R0 == "open"
+    ${IfNot} ${isUpdated}
+    ${AndIf} ${Cmd} `MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "$(appRunning)" /SD IDOK IDCANCEL`
+      SetErrorLevel 1
+      Quit
+    ${EndIf}
+    StrCpy $gladofficeClosed "1"
+    ${Do}
+      Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --close-for-installer'
+      !insertmacro GLADOFFICE_WAIT_CLOSED 30
+      ${If} $R0 == "closed"
+        ${ExitDo}
+      ${EndIf}
+      ${If} ${Cmd} `MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(appCannotBeClosed)" /SD IDCANCEL IDCANCEL`
+        SetErrorLevel 1
+        Quit
+      ${EndIf}
+    ${Loop}
+  ${EndIf}
+!macroend
+
+; electron-builder's own check of the old version's uninstaller, whose box shows in a silent run
+; too, where nobody answers it: the app opened again in the moment before the files are replaced.
+!macro customUnInstallCheck
+  ${If} ${Errors}
+    DetailPrint "The old version's uninstaller did not start."
+  ${ElseIf} $R0 != 0
+    MessageBox MB_OK|MB_ICONEXCLAMATION "$(uninstallFailed): $R0" /SD IDOK
+    SetErrorLevel 2
+    Quit
   ${EndIf}
 !macroend

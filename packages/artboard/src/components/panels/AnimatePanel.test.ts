@@ -61,6 +61,41 @@ it('closing the pane stops its canvas preview and leaves no style behind', async
   expect(node.style.animation).toBe('')
 })
 
+it('an effect started by a click on an object is listed with its name and keeps it until another start is chosen', async () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  const step = { effect: 'fade', duration: 400, delay: 0, trigger: 'click' } as const
+  doc.pages[0]!.elements = [
+    createText({ id: 'q', text: 'Question' }),
+    createText({ id: 'a', text: 'Answer', animation: { ...step, order: 1, clickOn: 'q' } }),
+    createText({ id: 'n', text: 'Note', animation: { ...step, order: 2 } }),
+  ]
+  editor.loadDoc(doc)
+  editor.select([])
+  recordAnimations()
+  const pane = render(AnimatePanel)
+  await settled()
+  const [note, answer] = [...document.querySelectorAll('.step')]
+  expect(note!.textContent).toContain('On click')
+  expect(answer!.textContent).toContain('Answer')
+  expect(answer!.textContent).toContain('On click of Question')
+  // alone in its element's sequence, it has nowhere to move
+  const moves = (li: Element) => [...li.querySelectorAll<HTMLButtonElement>('.move')]
+  expect([...moves(note!), ...moves(answer!)].every((b) => b.disabled)).toBe(true)
+
+  editor.select(['a'])
+  await settled()
+  const effect = () => editor.page.elements[1]!.animation!
+  expect(document.querySelector('[data-trigger]')!.textContent).toContain('On click of Question')
+  const start = (id: string) =>
+    fireEvent.click(document.querySelector(`[data-command="panel.animate.trigger.${id}"]`)!)
+  await start('click')
+  expect(effect().clickOn).toBe('q')
+  await start('auto')
+  expect(effect()).toMatchObject({ trigger: 'auto' })
+  expect(effect().clickOn).toBeUndefined()
+  pane.unmount()
+})
+
 it('closing a motion path preview restores the canvas position', async () => {
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
   doc.pages[0]!.elements = [createText({ id: 'moving', x: 10, text: 'Motion' })]

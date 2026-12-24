@@ -6,6 +6,7 @@
  * real PDF text. Text no embeddable face can draw, rotated text and text in SVG or
  * MathML stays in the picture.
  */
+import { caseText, shownCase } from '@gladoffice/platform/text-case'
 import { bidiRuns, type Direction } from './shaping'
 
 /** A face the PDF can embed: a TTF file of our own origin. */
@@ -104,17 +105,12 @@ export async function readWords(
     // distributed text (w:jc="distribute") spreads every letter: a word drawn whole
     // would stretch its glyphs over the spread width, so each character is a piece
     const spread = style.getPropertyValue('text-justify') === 'inter-character'
-    const caps =
-      style.textTransform === 'uppercase'
-        ? 'upper'
-        : style.fontVariantCaps === 'small-caps'
-          ? 'small'
-          : null
+    const small = style.fontVariantCaps === 'small-caps'
     const lang = element.closest('[lang]')?.getAttribute('lang') || undefined
-    const pieces = measureWords(node, origin, context, spread, autospaceGap(style))
+    const pieces = measureWords(node, origin, context, spread, autospaceGap(style), shownCase(node))
       .filter((word) => showsOnPage(word, clip, origin))
       .flatMap((word) => clipPiece(word, clip))
-      .flatMap((word) => cased(word, caps, lang))
+      .flatMap((word) => (small ? smallCaps(word, lang) : [word]))
     if (!pieces.length) continue
     // a piece no face can draw leaves the whole node in the page picture
     const runs = await faceRuns(
@@ -179,20 +175,17 @@ function faded(
   return [r, g, b, a * opacity]
 }
 
-/** Uppercases a piece as `text-transform: uppercase` or `font-variant-caps: small-caps`
- *  shows it; small caps split it where lowercase letters (drawn smaller) start or end. */
-function cased(piece: Piece, caps: 'upper' | 'small' | null, lang?: string): Piece[] {
-  if (!caps) return [piece]
+/** A piece in small caps: capitals, split where lowercase letters (drawn smaller) start or end. */
+function smallCaps(piece: Piece, lang?: string): Piece[] {
   const out: Piece[] = []
   Array.from(piece.text).forEach((char, i) => {
-    const small = caps === 'small' && /\p{Ll}/u.test(char)
+    const small = /\p{Ll}/u.test(char)
     let last = out.at(-1)
     if (!last || last.small !== small) {
       last = { ...piece, text: '', edges: [], small }
       out.push(last)
     }
-    // one edge per code point: "ß" becomes "SS" in the box the browser gave it
-    for (const upper of upperCase(char, lang)) {
+    for (const upper of caseText(char, 'uppercase', lang)!.join('')) {
       last.text += upper
       last.edges.push(piece.edges[i]!)
     }
@@ -202,15 +195,6 @@ function cased(piece: Piece, caps: 'upper' | 'small' | null, lang?: string): Pie
     part.width = Math.max(...part.edges.map((e) => e[1])) - part.x
   }
   return out
-}
-
-function upperCase(char: string, lang?: string): string {
-  try {
-    return char.toLocaleUpperCase(lang)
-  } catch {
-    // a lang attribute that is not a valid language tag
-    return char.toUpperCase()
-  }
 }
 
 /** Each node wrapped in a span that hides it. */
@@ -448,6 +432,8 @@ function measureWords(
   perCharacter = false,
   /** the gap text-autospace adds after a character before an ideograph boundary */
   gap = 0,
+  /** the node's letters as `text-transform` shows them, by offset */
+  shown: string[] | null = null,
 ): Piece[] {
   const range = node.ownerDocument.createRange()
   const text = node.data
@@ -488,7 +474,7 @@ function measureWords(
     for (const char of segment) {
       // a soft hyphen has a box of its own only where the line breaks and it shows
       const shownHyphen = char.codePointAt(0) === 0xad && measured
-      line.chars.push({ at, char: shownHyphen ? '-' : char, rect })
+      line.chars.push({ at, char: shownHyphen ? '-' : (shown?.[at] ?? char), rect })
       at += char.length
     }
     // the browser puts that gap inside this character's box: the word keeps its glyphs
@@ -544,7 +530,8 @@ function measureWords(
         piece.x = Math.min(piece.x, left)
         piece.width = Math.max(oldRight, right) - piece.x
         piece.text += char
-        piece.edges.push([left, right])
+        // one edge per code point: "ß" becomes "SS" in the box the browser gave it
+        for (const _ of char) piece.edges.push([left, right])
         // Explicit spaces preserve copied text without moving the adjacent words.
         if (separateSpace) piece = null
       }

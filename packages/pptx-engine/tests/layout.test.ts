@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Layout selection tests:
  *  1. listSlideLayouts enumerates the slideLayouts in the pptx

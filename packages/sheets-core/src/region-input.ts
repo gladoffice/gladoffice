@@ -51,11 +51,17 @@ function regionRules(formats: RegionFormats) {
     const set = (chars: string) => `[${chars.replace(/[\\\]^-]/g, '\\$&')}]`
     const order = shortDate.replace(/[^dmy]/g, '')
     const letters = LETTER_SIGNS[locale.slice(-2)]
+    // India writes two digits between the marks before the last three (`1,23,456`)
+    const latin = new Intl.NumberFormat(locale, { numberingSystem: 'latn' })
+    const mark = set(groups)
+    const pairs = /^\d\d\D/.test(latin.format(1234567))
+      ? `|\\d{1,2}(?:${mark}\\d\\d)+${mark}\\d{3}`
+      : ''
     const sign = `((?:[A-Z]{0,2}\\p{Sc}${letters ? `|${letters}` : ''})?)`
     rules = {
       formats,
       number: new RegExp(
-        `^([+-]?)(\\d{1,3}(?:${set(groups)}\\d{3})+|\\d*)(?:${set(decimal)}(\\d*))?(?:[eE]([+-]?\\d+))?(\\s?%)?$`,
+        `^([+-]?)(\\d{1,3}(?:${mark}\\d{3})+${pairs}|\\d*)(?:${set(decimal)}(\\d*))?(?:[eE]([+-]?\\d+))?(\\s?%)?$`,
       ),
       money: new RegExp(`^(-?)\\s*${sign}(\\s*)(-?)(\\d.*?)(\\s*)${sign}$`, 'u'),
       dayFirst: order.indexOf('d') < order.indexOf('m'),
@@ -75,6 +81,8 @@ function readNumber(text: string, typed: boolean, formats: RegionFormats): Regio
   if (!/\d/.test(digits + fraction) || /^0\d/.test(digits) || (plain && digits.length > 15))
     return null
   const v = Number(`${sign}${digits || '0'}.${fraction || '0'}e${exponent ?? 0}`)
+  // the engine reads a CSV field's groups of three only
+  if (!typed && /\D\d\d\D/.test(whole)) return null
   // `+33 123 456` is a telephone number
   if (sign === '+' && (!typed || /\s/.test(whole))) return null
   if ((percent && !typed) || !Number.isFinite(v)) return null

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { flushSync, mount, unmount } from 'svelte'
+import { shownCase } from '@gladoffice/platform/text-case'
 import ElementNode from '../components/canvas/ElementNode.svelte'
 import type { TextElement, TextRunStyle } from '../types'
 import type { TextLine } from './svg'
@@ -126,16 +127,18 @@ export function measureTextLines(el: TextElement): TextLine[] {
     const glyphs: Glyph[] = []
     texts.forEach((node, source) => {
       const s = node.data
+      const shown = shownCase(node)
       const run = runOf(node)
       const ascent = ascentOf(node) ?? el.fontSize * 0.8
       for (let i = 0; i < s.length;) {
         const len = (s.codePointAt(i) ?? 0) > 0xffff ? 2 : 1
         const ch = s.slice(i, i + len)
+        const drawn = shown?.[i] ?? ch
         const r = ch === '\n' ? null : charRect(node, i, len)
         i += len
         if (!r || (r.width === 0 && r.height === 0)) continue
         glyphs.push({
-          ch,
+          ch: drawn,
           left: r.left,
           right: r.right,
           top: r.top,

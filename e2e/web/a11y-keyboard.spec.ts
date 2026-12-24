@@ -2,6 +2,7 @@
 // Keyboard regressions of the interface (docs/spec/accessibility.md, Keyboard regressions): the
 // skip link, the tab strip without nested controls, Escape and focus return in the File menu,
 // and the way out of every editor (Shift+Tab from File, F6 from anywhere). The test names are the acceptance list in the spec.
+import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { homeCardRegistry, type HomeCardEntry } from '../../apps/web/src/shell-registry'
@@ -11,6 +12,7 @@ import {
   feature3d,
   featureSvg,
   featureVideo,
+  fileMenuItem,
   openFile,
   repoRoot,
 } from './helpers'
@@ -241,6 +243,129 @@ test("a viewer's Next page hands the focus on at the last page", async ({ page }
   for (let i = 0; i < 20 && (await next.isEnabled()); i++) await page.keyboard.press('Enter')
   await expect(next).toBeDisabled()
   await expect(root.locator('[data-pv-page]')).toBeFocused()
+})
+
+test('Email: Tab goes into an HTML message and out of it, the keys scroll it, and F6 leaves it', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  const path = testInfo.outputPath('long.eml')
+  const type = 'Content-Type: text/html; charset=utf-8'
+  await writeFile(path, `Subject: Long\r\n${type}\r\n\r\n${'<p>A line</p>'.repeat(200)}`)
+  await page.goto('./')
+  await openFile(page, path)
+  const root = await editor(page, 'email')
+  const frame = root.locator('[data-email-body]')
+  // the message has no link: the page itself takes the focus
+  const message = page.frameLocator('.editor-panel:not([hidden]) [data-email-body]').locator('html')
+  await expect(message.locator('p').first()).toBeVisible()
+  await root.locator('.gladoffice-file-menu-trigger').focus()
+  const inMessage = () => frame.evaluate((el) => el === document.activeElement)
+  for (let i = 0; i < 10 && !(await inMessage()); i++) await page.keyboard.press(tabKey(page))
+  await expect(frame).toBeFocused()
+  // Firefox gives the focus to the document, which no style can show
+  if (browserName !== 'firefox')
+    expect(await message.evaluate((el) => getComputedStyle(el, '::after').borderTopStyle)).toBe(
+      'solid',
+    )
+  await page.keyboard.press('PageDown')
+  await expect.poll(() => message.evaluate(() => scrollY)).toBeGreaterThan(0)
+  await page.keyboard.press('F6')
+  await expect(page.locator('.tab[aria-selected="true"]')).toBeFocused()
+  await page.keyboard.press('F6')
+  await expect(root.locator('.gladoffice-file-menu-trigger')).toBeFocused()
+  // and Tab is no trap in it
+  for (let i = 0; i < 10 && !(await inMessage()); i++) await page.keyboard.press(tabKey(page))
+  await page.keyboard.press(tabKey(page, true))
+  await expect(frame).not.toBeFocused()
+})
+
+test('Code & Text: the diff view opens the lines it folds from the keyboard, and Escape goes back to the text', async ({
+  page,
+}, testInfo) => {
+  const path = testInfo.outputPath('lines.txt')
+  await writeFile(path, Array.from({ length: 40 }, (_, i) => `line ${i + 1}\n`).join(''))
+  await page.goto('./')
+  await openFile(page, path)
+  const code = await editor(page, 'code')
+  const text = code.locator('.code-body .cm-content')
+  await text.click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type('new')
+  const download = page.waitForEvent('download')
+  await page.keyboard.press('ControlOrMeta+s')
+  await download
+  await fileMenuItem(page, /^Version history…/)
+  const dialog = page.locator('#version-history-dialog')
+  await dialog.locator('.version-row').last().click()
+  await dialog.getByRole('button', { name: 'Compare with current' }).press('Enter')
+  const diff = code.locator('.code-diff')
+  await expect(diff.locator('[data-command="diff.close"]')).toBeFocused()
+  const folds = diff.locator('.cm-collapsedLines')
+  await expect(folds).toHaveCount(2)
+  const onFold = () => folds.first().evaluate((el) => el === el.ownerDocument.activeElement)
+  for (let i = 0; i < 6 && !(await onFold()); i++) await page.keyboard.press(tabKey(page))
+  await expect(folds.first()).toBeFocused()
+  await expect(folds.first()).toHaveCSS('outline-style', 'solid')
+  await page.keyboard.press('Enter')
+  await expect(folds).toHaveCount(0)
+  await expect(diff.locator('.cm-merge-a .cm-content')).toBeFocused()
+  await expect(diff.locator('.cm-merge-a .cm-content')).toContainText('line 10')
+  await page.keyboard.press('Escape')
+  await expect(diff).toHaveCount(0)
+  await expect(text).toBeFocused()
+})
+
+test('Export video: every option shows its focus, and the focus stays in the dialog while the video is made', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await page.locator('.create-card.design').click()
+  const frame = await editor(page, 'design')
+  await frame.locator('.gladoffice-file-menu-trigger').press('Enter')
+  await frame.getByRole('menuitem', { name: /^Export design/ }).press('Enter')
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as Video').press('Enter')
+  const sound = dialog.getByTestId('export-sound')
+  const isFocused = () => sound.evaluate((el) => el === el.ownerDocument.activeElement)
+  for (let i = 0; i < 40 && !(await isFocused()); i++) await page.keyboard.press(tabKey(page))
+  await expect(sound).toBeFocused()
+  // the check box itself is hidden: its drawn box has the ring
+  await expect(dialog.locator('[data-testid="export-sound"] + .artboard-checkbox')).toHaveCSS(
+    'outline-style',
+    'solid',
+  )
+  const checked = await sound.isChecked()
+  await page.keyboard.press('Space')
+  await expect(sound).toBeChecked({ checked: !checked })
+
+  // the video is held back at its first frame's encoder question, so it is still in the making
+  const footer = dialog.locator('.modal-footer [role="group"]')
+  await frame.locator('body').evaluate(() => {
+    const never = () => new Promise<never>(() => {})
+    for (const coder of [window.VideoEncoder, window.AudioEncoder])
+      if (coder) coder.isConfigSupported = never
+  })
+  await dialog.getByRole('button', { name: 'Export', exact: true }).press('Enter')
+  const cancel = dialog.locator('[data-command="dialog.export-footer.Cancel"]')
+  await expect(cancel).toBeVisible()
+  await expect(footer).toBeFocused()
+  await page.keyboard.press(tabKey(page))
+  await expect(cancel).toBeFocused()
+})
+
+test('Resize design: the check box shows its focus', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('.create-card.design').click()
+  const frame = await editor(page, 'design')
+  await fileMenuItem(page, /^Resize design$/)
+  const box = frame.getByRole('dialog', { name: 'Resize design' }).getByRole('checkbox')
+  // by Tab, as a person gets there: Firefox shows no ring for a focus set by script
+  await expect(box).toBeVisible()
+  const isFocused = () => box.evaluate((el) => el === el.ownerDocument.activeElement)
+  for (let i = 0; i < 40 && !(await isFocused()); i++) await page.keyboard.press(tabKey(page))
+  await expect(box).toBeFocused()
+  await expect(box.locator('+ .artboard-checkbox')).toHaveCSS('outline-style', 'solid')
 })
 
 test("Home: a section's Move button keeps the focus", async ({ page }) => {

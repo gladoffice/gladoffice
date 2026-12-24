@@ -390,6 +390,7 @@ export default {
   'toast.openFailed': 'ไม่สามารถเปิดไฟล์นั้นได้',
   'toast.importLottieFailed': 'ไม่สามารถนำเข้าไฟล์ Lottie นั้นได้',
   'toast.placeImageFailed': 'ไม่สามารถแทรกรูปภาพนั้นได้',
+  'toast.pressToPaste': 'กด {key} เพื่อวาง',
 
   'io.importedLottieName': 'Lottie ที่นำเข้า',
 
@@ -537,6 +538,8 @@ export default {
   'io.svg.definitionHoisted': 'ย้ายนิยาม {count} รายการไปไว้ใน <defs> แล้ว',
   'io.svg.cssUnsupported': 'เก็บกฎ CSS ที่ไม่รองรับไว้เป็นสไตล์ชีต: {selectors}',
   'io.svg.scriptStripped': 'ลบสคริปต์และตัวจัดการเหตุการณ์ออกจากมาร์กอัปที่นำเข้าแล้ว',
+  'io.svg.linkedPictures':
+    'รูปภาพที่ลิงก์ไว้ {count} รายการไม่ถูกโหลดและแสดงเป็นช่องว่าง ที่อยู่ของรูปยังคงอยู่ในไฟล์',
   'io.svg.scriptPreserved':
     'เก็บองค์ประกอบ <script> ระดับราก (root) ไว้ในส่วนหัวของเอกสาร และจะไม่ถูกเรียกใช้ในตัวแก้ไข',
   'io.svg.scriptSaved': 'สคริปต์ของไฟล์จะถูกบันทึกไปพร้อมกับไฟล์',

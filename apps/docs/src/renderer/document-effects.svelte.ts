@@ -13,6 +13,7 @@ import { stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { setSelectionAlign } from '@gladoffice/docs-core/editor/direction'
 import { createSettingsEditReporter } from './settings-edits'
+import { pasteCode } from './paste-queue'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentEditor } from './document-editor.svelte'
@@ -75,6 +76,16 @@ export function createDocumentEffects(
       if (!editor || !st.doc || st.docLoading) return
       return host.ready()
     })
+  })
+
+  // the idle fetch only downloads: with the code run too, only a paste in the first seconds waits
+  let warmed = false
+  $effect(() => {
+    if (warmed || !st.doc || st.docLoading) return
+    warmed = true
+    const warm = () => void pasteCode.load()
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(warm, { timeout: 3000 })
+    else setTimeout(warm, 200)
   })
 
   $effect(() => {

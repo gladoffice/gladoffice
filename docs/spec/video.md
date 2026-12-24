@@ -710,7 +710,10 @@ dimmed`.
     the sound; a loop sound (sound-effects.md, SFX1) is a looped clip, so lengthening it
     repeats it. Upload audio adds the file as it is (any lane, as the file's audio type).
   - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with
-    MediaRecorder (WebM/Opus, else MP4) with a level meter and the elapsed time; the
+    MediaRecorder (WebM/Opus, else MP4) with a level meter and the elapsed time. The
+    browser's voice processing (echo cancellation, noise suppression, automatic gain) stays
+    on, as this lane is for speech and has no cleaning tools of its own; an instrument is
+    recorded in Audio, which turns it off (audio.md, Record). The
     timeline is told `onRecordStart(at)` when the recording starts (after the count-in, so
     the take and the muted preview start together at the playhead) and `onRecordStop()`;
     the timeline then plays the preview from there with `timeline.play({ muted: true })`

@@ -1,0 +1,311 @@
+// SPDX-License-Identifier: Apache-2.0
+// The engine packages' upstream history (UPSTREAM.md, which has the runbook).
+//
+// Every engine has a line of vendor commits: upstream's package alone, at one upstream commit,
+// after the rules of vendorText. The commits are parents of ours, so git merges an update from
+// the right base in any full clone. A rebase or a squash loses them: merge these branches.
+//
+//   node tools/upstream.mjs update <engine> <upstream commit>   merge an update, not committed
+//   node tools/upstream.mjs check                               our distance from upstream
+//   node tools/upstream.mjs init <engine> <upstream commit>     the first vendor commit
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+export const ENGINES = [
+  'zip-gate',
+  'font-metrics',
+  'html2docx',
+  'file-parse',
+  'pdf2docx',
+  'pptx-engine',
+  'pptx-ops',
+  'pptx-render',
+  'xlsx-gateway',
+  'docx-engine',
+]
+/** the engines whose source runs in a browser, where Buffer is a package and no global */
+const BROWSER = new Set(['pptx-engine', 'pptx-ops', 'pptx-render', 'xlsx-gateway'])
+
+const UPSTREAM_BRANCH = 'refs/remotes/upstream/main'
+const NOTICE = 'Modified by GladOffice.'
+const NO_HEADER = /\/(?:vendor|generated|fixtures|__snapshots__|snapshots)\//
+const comment = (path) =>
+  NO_HEADER.test(path)
+    ? ''
+    : /\.[cm]?[jt]sx?$/.test(path)
+      ? '//'
+      : /\.(?:py|sh)$/.test(path)
+        ? '#'
+        : ''
+
+/**
+ * Upstream's text of a file as our vendor commits hold it. The rules are mechanical and few:
+ * a change that needs a judgement is ours, and is listed in UPSTREAM.md.
+ */
+export function vendorText(engine, path, source) {
+  let text = source.replaceAll('@genoffice/', '@gladoffice/')
+  if (path === `packages/${engine}/package.json`)
+    return text
+      .replace('"typecheck": "tsc --noEmit"', '"typecheck": "node ../../tools/tsgo.mjs --noEmit"')
+      .replace(/"typescript": "[^"]*"/, '"typescript": "~6.0.3"')
+      .replace(
+        /\n\}\n$/,
+        `,\n  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; ${NOTICE}"\n}\n`,
+      )
+  if (path === `packages/${engine}/vitest.config.ts`)
+    text = text.replace(
+      /^ {2}test: \{\n/m,
+      (open) => `${open}    globalSetup: ['../../tools/vitest-temp.mjs'],\n`,
+    )
+  if (
+    BROWSER.has(engine) &&
+    /\/src\/.*\.ts$/.test(path) &&
+    /\bBuffer\.[a-z]/.test(text) &&
+    !/import \{[^}]*\bBuffer\b/.test(text)
+  )
+    text = `import { Buffer } from 'buffer'\n${text}`
+  const mark = comment(path)
+  if (text === source || !mark) return text
+  const shebang = /^#!.*\n/.exec(text)?.[0] ?? ''
+  const header = `${mark} SPDX-License-Identifier: Apache-2.0\n${mark} ${NOTICE}\n`
+  return shebang + header + text.slice(shebang.length)
+}
+
+function run(cwd, args, options = {}) {
+  return spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 30, ...options })
+}
+function git(cwd, args, options) {
+  const result = run(cwd, args, options)
+  if (result.status !== 0) throw new Error(`git ${args[0]}: ${result.error ?? result.stderr}`)
+  return result.stdout
+}
+
+/**
+ * The newest vendor commit of an engine in the history of HEAD, with its upstream commit. A
+ * squash or a rebase can carry the trailers into a commit that holds our files: that is none.
+ */
+export function vendorCommit(cwd, engine) {
+  const log = git(cwd, [
+    'log',
+    '--topo-order',
+    `--grep=^Upstream-Engine: ${engine}$`,
+    '--format=%H %(trailers:key=Upstream-Commit,valueonly,separator=)',
+    'HEAD',
+  ])
+  for (const line of log.split('\n').filter(Boolean)) {
+    const [commit, upstream] = line.split(' ')
+    const outside = git(cwd, ['ls-tree', '-r', '--name-only', commit])
+      .split('\n')
+      .some((path) => path && !path.startsWith(`packages/${engine}/`))
+    if (!outside) return { commit, upstream }
+  }
+  return undefined
+}
+
+const isAncestor = (cwd, commit, of) =>
+  run(cwd, ['merge-base', '--is-ancestor', commit, of]).status === 0
+
+/** A commit of upstream's own branch: any other would be taken for upstream's text */
+function upstreamCommit(cwd, ref) {
+  const found = run(cwd, [
+    'rev-parse',
+    '--verify',
+    '--quiet',
+    '--end-of-options',
+    `${ref}^{commit}`,
+  ])
+  if (found.status !== 0)
+    throw new Error(`No commit ${ref} here: run \`git fetch upstream\` first (UPSTREAM.md)`)
+  const commit = found.stdout.trim()
+  if (!isAncestor(cwd, commit, UPSTREAM_BRANCH))
+    throw new Error(
+      `${ref} is not on upstream/main: run \`git fetch upstream\` first (UPSTREAM.md)`,
+    )
+  return commit
+}
+
+/** Write a vendor commit: the engine's package at an upstream commit, after the rules */
+function writeVendorCommit(cwd, engine, upstream, parent) {
+  const prefix = `packages/${engine}/`
+  const entries = git(cwd, ['ls-tree', '-r', '-z', upstream, prefix]).split('\0').filter(Boolean)
+  if (!entries.length) throw new Error(`Upstream ${upstream} has no ${prefix}`)
+  const index = entries.map((entry) => {
+    const [meta, path] = entry.split('\t')
+    const [mode, , blob] = meta.split(' ')
+    /** @type {any} a Buffer, by the encoding asked for */
+    const bytes = git(cwd, ['cat-file', 'blob', blob], { encoding: 'buffer' })
+    if (bytes.includes(0)) return `${mode} ${blob}\t${path}`
+    const source = bytes.toString('utf8')
+    const text = vendorText(engine, path, source)
+    // the bytes as they are where no rule applies: a file need not be UTF-8
+    if (text === source) return `${mode} ${blob}\t${path}`
+    const written = git(cwd, ['hash-object', '-w', '--stdin'], { input: text }).trim()
+    return `${mode} ${written}\t${path}`
+  })
+  const file = join(git(cwd, ['rev-parse', '--absolute-git-dir']).trim(), 'upstream-index')
+  const env = { ...process.env, GIT_INDEX_FILE: file }
+  try {
+    git(cwd, ['update-index', '--index-info'], { env, input: `${index.join('\n')}\n` })
+    const tree = git(cwd, ['write-tree'], { env }).trim()
+    const message =
+      `Vendor: ${engine} of GenOffice ${upstream.slice(0, 10)}\n\n` +
+      `Upstream-Engine: ${engine}\nUpstream-Commit: ${upstream}\n`
+    const parents = parent ? ['-p', parent] : []
+    return git(cwd, ['commit-tree', tree, ...parents, '-F', '-'], { input: message }).trim()
+  } finally {
+    rmSync(file, { force: true })
+  }
+}
+
+function ready(cwd, engine) {
+  if (!ENGINES.includes(engine)) throw new Error(`${engine} is not an engine package`)
+  if (git(cwd, ['status', '--porcelain', '--untracked-files=no']).trim())
+    throw new Error('The worktree has uncommitted changes')
+}
+
+/** Record the upstream commit an engine already comes from; no file changes */
+export function init(cwd, engine, ref) {
+  ready(cwd, engine)
+  if (vendorCommit(cwd, engine)) throw new Error(`${engine} has a vendor commit already`)
+  const upstream = upstreamCommit(cwd, ref)
+  const commit = writeVendorCommit(cwd, engine, upstream)
+  const message = `Upstream: ${engine} comes from GenOffice ${upstream.slice(0, 10)}`
+  git(cwd, ['merge', '-q', '-s', 'ours', '--allow-unrelated-histories', '-m', message, commit])
+  return { commit, upstream }
+}
+
+/** Merge an upstream commit into an engine; the merge is left to resolve and commit */
+export function update(cwd, engine, ref) {
+  ready(cwd, engine)
+  const upstream = upstreamCommit(cwd, ref)
+  const last = vendorCommit(cwd, engine)
+  if (!last) throw new Error(`${engine} has no vendor commit: run init first`)
+  // an older commit would take upstream's later fixes away without a conflict
+  if (upstream === last.upstream || !isAncestor(cwd, last.upstream, upstream))
+    throw new Error(`${ref} is not newer than ${engine}'s ${last.upstream.slice(0, 10)}`)
+  const commit = writeVendorCommit(cwd, engine, upstream, last.commit)
+  const message = `Upstream: ${engine} to GenOffice ${upstream.slice(0, 10)}`
+  // renames off: a similar file elsewhere in the repository must not take an engine's change
+  const merge = ['merge', '--no-ff', '--no-commit', '-X', 'no-renames', '-m', message, commit]
+  const result = run(cwd, merge)
+  const paths = git(cwd, ['diff', '--name-only', '--diff-filter=U', '-z'])
+    .split('\0')
+    .filter(Boolean)
+  if (result.status !== 0 && !paths.length) throw new Error(result.stderr || result.stdout)
+  const conflicts = paths.map((path) => {
+    const file = join(cwd, path)
+    const text = existsSync(file) ? readFileSync(file, 'utf8') : ''
+    // one side deleted the file: one decision
+    return { path, places: text.match(/^<{7} /gm)?.length || 1 }
+  })
+  return { commit, upstream, conflicts }
+}
+
+/** Our distance from an engine's vendor commit: changed lines per upstream file, own files */
+export function distance(cwd, engine) {
+  const vendor = vendorCommit(cwd, engine)
+  if (!vendor) return undefined
+  const prefix = `packages/${engine}/`
+  const theirs = new Set(
+    git(cwd, ['ls-tree', '-r', '-z', '--name-only', vendor.commit]).split('\0').filter(Boolean),
+  )
+  const changed = []
+  const own = []
+  const stat = git(cwd, ['diff', '--numstat', '--no-renames', '-z', vendor.commit, '--', prefix])
+  for (const row of stat.split('\0').filter(Boolean)) {
+    const [added, deleted, path] = row.split('\t')
+    const entry = { path: path.slice(prefix.length), lines: added === '-' ? 1 : +added + +deleted }
+    ;(theirs.has(path) ? changed : own).push(entry)
+  }
+  return { ...vendor, changed, own }
+}
+
+const sum = (files) => files.reduce((total, file) => total + file.lines, 0)
+
+/** Compare each engine with its record in UPSTREAM.md */
+export function check(cwd, engines = ENGINES) {
+  const record = readFileSync(join(cwd, 'UPSTREAM.md'), 'utf8')
+  const problems = []
+  const report = []
+  for (const engine of engines) {
+    const now = distance(cwd, engine)
+    if (!now) {
+      problems.push(
+        `${engine}: no vendor commit in this history (a shallow clone, or a rebase lost it)`,
+      )
+      continue
+    }
+    const total = sum(now.changed)
+    report.push(
+      `${engine.padEnd(13)} ${now.upstream.slice(0, 10)} ${String(total).padStart(6)} changed lines in ` +
+        `${now.changed.length} upstream files, ${sum(now.own)} lines in ${now.own.length} own files`,
+    )
+    const row = new RegExp(`^\\| *${engine} *\\| *\`?(\\w+)\`? *\\| *(\\d+|open) *\\|`, 'm').exec(
+      record,
+    )
+    if (!row) {
+      problems.push(`${engine}: no row in the table of UPSTREAM.md`)
+      continue
+    }
+    if (!now.upstream.startsWith(row[1]))
+      problems.push(
+        `${engine}: UPSTREAM.md records upstream ${row[1]}, the history ${now.upstream}`,
+      )
+    // not split yet: nothing is listed, so there is nothing to hold it to
+    if (row[2] === 'open') continue
+    if (total > +row[2])
+      problems.push(`${engine}: ${total} changed lines, ${row[2]} recorded in UPSTREAM.md`)
+    const section = new RegExp(`^### ${engine}\\n([\\s\\S]*?)(?=^##|(?![\\s\\S]))`, 'm').exec(
+      record,
+    )
+    for (const { path } of now.changed)
+      if (path !== 'package.json' && !section?.[1].includes(`\`${path}\``))
+        problems.push(`${engine}: ${path} is changed but not listed in UPSTREAM.md`)
+  }
+  return { problems, report }
+}
+
+/** @param {string[]} args */
+function main([command, engine, ref, ...rest]) {
+  const cwd = git(process.cwd(), ['rev-parse', '--show-toplevel']).trim()
+  if (command === 'check' && !engine) {
+    const { problems, report } = check(cwd)
+    console.log(report.join('\n'))
+    if (!problems.length) return 0
+    console.error(
+      `\n${problems.join('\n')}\n\nCode of ours goes beside an engine, not into upstream's files (UPSTREAM.md, Our` +
+        ' changes). What cannot: list the file, why and its test there, and record the new number.',
+    )
+    return 1
+  }
+  if (!ref || rest.length || !['init', 'update'].includes(command)) {
+    console.error(
+      'Usage: node tools/upstream.mjs check | update <engine> <commit> | init <engine> <commit>',
+    )
+    return 2
+  }
+  if (command === 'init') {
+    const { commit } = init(cwd, engine, ref)
+    console.log(`${engine}: vendor commit ${commit.slice(0, 10)}`)
+    return 0
+  }
+  const { conflicts, upstream } = update(cwd, engine, ref)
+  const places = conflicts.reduce((total, file) => total + file.places, 0)
+  for (const file of conflicts) console.log(`${String(file.places).padStart(4)} ${file.path}`)
+  console.log(
+    `${engine} to ${upstream.slice(0, 10)}: ${places} conflict places in ${conflicts.length} files.` +
+      ' Resolve them, run the tests, then `git commit`.',
+  )
+  return 0
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    process.exitCode = main(process.argv.slice(2))
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error)
+    process.exitCode = 2
+  }
+}

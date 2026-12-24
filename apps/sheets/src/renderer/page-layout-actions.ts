@@ -24,11 +24,7 @@ import { effectivePageBreaks } from './page-break-preview'
 import { COLOR_SCHEMES, FONT_SCHEMES, THEME_PRESETS } from './themes'
 // the print layout loads on the first print, PDF export or AI render (quality.md, Budgets)
 import type { HeaderFooterPictureImage, PrintWorksheet } from './print-html'
-import {
-  clampTitleRows,
-  resolveEffectivePageSetup,
-  type HeaderFooterPictureSlot,
-} from './print-settings'
+import { clampTitleRows, sheetPageSetup, type HeaderFooterPictureSlot } from './print-settings'
 import { installedVisualFrames, type InstalledVisualFrame } from './visual-state'
 import {
   activeSheetTarget,
@@ -327,15 +323,7 @@ export async function sheetPrintPayload(
   const journal = state?.editJournal.pageSetup.get(sheetId) ?? {}
   const fileSetup = state?.sheetFilePageSetups.get(sheetId) ?? null
   const fileSheet = state?.file.sheets.find((sheet) => sheet.id === sheetId)
-  const setup = resolveEffectivePageSetup(
-    journal,
-    fileSetup,
-    {
-      ...(fileSheet?.printArea === undefined ? {} : { printArea: fileSheet.printArea }),
-      ...(fileSheet?.printTitles === undefined ? {} : { printTitles: fileSheet.printTitles }),
-    },
-    state?.editJournal.structuralOps.get(sheetId) ?? [],
-  )
+  const setup = sheetPageSetup(state, sheetId)
   const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
   const pictures = state
     ? await loadHeaderFooterPictures(state.file.sessionId, setup.headerFooterPictures)

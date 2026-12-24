@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { BoneLocal, PosePatch } from '../bones/types'
+import { readsCoordinates } from '../model/geometry'
 import { keepSwatchRefs } from '../model/swatches'
 import type {
   ArcType,
@@ -154,6 +155,8 @@ function patchNode(node: SceneNode, patch: NodePropsPatch): SceneNode {
     ...node,
     ...properties,
     ...(attrs ? { attrs } : {}),
+    // the last kept reference is gone, and with it the need of an origin
+    ...(attrs && node.origin && !readsCoordinates({ ...node, attrs }) ? { origin: undefined } : {}),
     transform: transform ? { ...node.transform, ...transform } : node.transform,
   } as SceneNode
 }

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
+import { strFromU8, unzipSync } from 'fflate'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
-async function openPasteSpecial(page: Page, focusDocument = false) {
+async function openTarget(page: Page) {
   await fallbackFileApis(page)
   await page.goto('/')
   const bytes = await buildDocx({
@@ -18,6 +20,11 @@ async function openPasteSpecial(page: Page, focusDocument = false) {
   const frame = await editor(page, 'docs')
   const content = frame.locator('.editor-scroll .tiptap')
   await expect(content).toHaveText('Original clipboard target')
+  return { frame, content }
+}
+
+async function openPasteSpecial(page: Page, focusDocument = false) {
+  const { frame, content } = await openTarget(page)
   await frame.locator('body').evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 24
@@ -239,4 +246,83 @@ test('Docs paste options remember the default and dismiss with Escape', async ({
     'aria-checked',
     'true',
   )
+})
+
+test('Docs paste from Word keeps its pictures and cell borders', async ({ page }) => {
+  const { frame, content, dialog } = await openPasteSpecial(page, true)
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await content.evaluate((element) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 24
+    canvas.height = 12
+    canvas.getContext('2d')!.fillRect(0, 0, 24, 12)
+    const hex = [...atob(canvas.toDataURL('image/png').split(',')[1]!)]
+      .map((c) => c.charCodeAt(0).toString(16).padStart(2, '0'))
+      .join('')
+    const picture = `{\\*\\shppict{\\pict\\picscalex200\\picscaley200\\picwgoal360\\pichgoal180\\pngblip\\bliptag7 ${hex}}}{\\nonshppict{\\pict\\wmetafile8 0100}}`
+    const img = '<img width=48 height=24 src="file:///C:/Temp/msohtmlclip1/01/clip_image001.png">'
+    const data = new DataTransfer()
+    data.setData(
+      'text/html',
+      `<p class=MsoNormal>Word ${img} text</p><table class=MsoTableGrid><tr><td style="border:solid #C00000 1.0pt">${img}</td></tr></table>`,
+    )
+    data.setData('text/rtf', `{\\rtf1 Word ${picture} text ${picture}}`)
+    data.setData('text/plain', 'Word text')
+    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+    // Firefox drops the data a script gives a paste event
+    Object.defineProperty(event, 'clipboardData', { value: data })
+    element.dispatchEvent(event)
+  })
+  const pictures = content.locator('img[src^="data:image/png"]')
+  await expect(pictures).toHaveCount(2)
+  // ProseMirror puts empty images of its own on both sides of a picture alone in its line
+  await expect(content.locator('td img:not(.ProseMirror-separator)')).toHaveCount(1)
+  await expect
+    .poll(() =>
+      pictures.evaluateAll((all) =>
+        all.map((image) => [(image as HTMLImageElement).naturalWidth, image.clientWidth]),
+      ),
+    )
+    .toEqual([
+      [24, 48],
+      [24, 48],
+    ])
+  await expect(content.locator('td')).toHaveCSS('border-top-color', 'rgb(192, 0, 0)')
+  await expect(frame.getByText('Some images are missing', { exact: false })).toHaveCount(0)
+})
+
+test.describe('before the code that reads pastes is in', () => {
+  // the page's own requests, so that the code can be held back
+  test.use({ serviceWorkers: 'block' })
+
+  test('Docs paste at once, save at once: the file holds the paste', async ({ page }) => {
+    let arrive!: () => void
+    const held = new Promise<void>((resolve) => (arrive = resolve))
+    await page.route(/\/docs-text[^/]*\.js/, async (route) => {
+      await held
+      await route.continue()
+    })
+    const { content } = await openTarget(page)
+    await content.press('End')
+    await content.evaluate((element) => {
+      const data = new DataTransfer()
+      data.setData('text/html', '<b>, then the paste</b>')
+      data.setData('text/plain', ', then the paste')
+      const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+      // Firefox drops the data a script gives a paste event
+      Object.defineProperty(event, 'clipboardData', { value: data })
+      element.dispatchEvent(event)
+    })
+    // unsaved while it waits
+    await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+    await expect(content).toHaveText('Original clipboard target')
+    const next = page.waitForEvent('download')
+    await content.press('ControlOrMeta+s')
+    arrive()
+    const path = await (await next).path()
+    const xml = strFromU8(unzipSync(await readFile(path))['word/document.xml']!)
+    expect(xml.replace(/<[^>]+>/g, '')).toContain('Original clipboard target, then the paste')
+    await expect(content.locator('strong')).toHaveText(', then the paste')
+  })
 })

@@ -10,7 +10,7 @@ It does not unzip anything for you: callers keep their own zip reader (JSZip, ff
 
 ## API
 
-One export, `.` (`src/index.ts`):
+One export, `.` (`src/glad/index.ts`: upstream's `src/index.ts` with our gate over its names):
 
 - `assertZipInflatesWithinLimits`: the metered gate that holds against lying headers.
 - `assertDeclaredSizesWithinLimits`: reserves each declared size against the total before
@@ -20,7 +20,7 @@ One export, `.` (`src/index.ts`):
   Unicode Path fields before it meters the prepared bytes.
 - `DEFAULT_ZIP_LIMITS` (10,000 parts, 256 MB per part, 512 MB in all), `ZipLimits`.
 - `decompressionStream`, `streamBytes` (`src/byte-stream.ts`).
-- `readCentralDirectory`, `CentralEntry` (`src/central-directory.ts`, a GladOffice addition):
+- `readCentralDirectory`, `CentralEntry` (`src/glad/central-directory.ts`):
   the central directory as JSZip reads it, ZIP64 included, refusing every layout where
   another reading could land on other records; the gate and `@gladoffice/platform`'s
   `unzipCapped` both use it. The CLI and lazy DOCX reader use the same end-record,
@@ -28,9 +28,11 @@ One export, `.` (`src/index.ts`):
 
 ## Layout
 
-- `src/`: the gate and the byte-stream helpers. No Node built-ins and no JSZip: it runs in
+- `src/glad/`: the gate that ships and its directory reader; the rest of `src/` is upstream's,
+  with its byte-stream helpers. No Node built-ins and no JSZip: it runs in
   renderer bundles, and `tsc --noEmit` checks it with the DOM lib only.
-- `tests/zip-gate.test.ts`: forged sizes, stored parts, directory entries.
+- `tests/glad/`: forged sizes, stored parts, directory entries, ZIP64. `tests/zip-gate.test.ts`
+  is upstream's, for its own gate.
 
 ## Test
 
@@ -39,9 +41,8 @@ One export, `.` (`src/index.ts`):
 
 ## Rules
 
-- Upstream GenOffice code (Apache-2.0): keep edits minimal so upstream fixes cherry-pick
-  cleanly, and put GladOffice additions in other packages. Every edited file says
-  `Modified by GladOffice.` after its SPDX line ([AGENTS.md](../../AGENTS.md)). This README is Apache-2.0.
+- Upstream GenOffice code (Apache-2.0) outside `glad/`: where a change goes and how to update is
+  in [UPSTREAM.md](../../UPSTREAM.md). This README is Apache-2.0.
 
 ## Spec
 
