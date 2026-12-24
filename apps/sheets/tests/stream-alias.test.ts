@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { lazySheetScreenExtent } from '../src/renderer/file-cells'
 import { createEditJournal } from '../src/renderer/edit-journal'
 import { describe, expect, it } from 'vitest'

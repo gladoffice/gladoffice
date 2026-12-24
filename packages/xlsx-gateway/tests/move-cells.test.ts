@@ -6,6 +6,7 @@ import {
   createBufferEntrySource,
   planCellEditsToXlsx,
   type SheetStructuralOps,
+  type SheetTableAddition,
 } from '../src/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '../src/gateway/xlsx-sheets'
 import type { StructuralOp } from '../src/gateway/xlsx-structure'
@@ -57,6 +58,7 @@ async function save(
   file: Buffer,
   ops: readonly SheetStructuralOps[],
   plan?: Partial<SheetEditPlan>,
+  tables: readonly SheetTableAddition[] = [],
 ): Promise<Saved> {
   const source = await createBufferEntrySource(file)
   const { replaced, added } = await planCellEditsToXlsx(
@@ -73,6 +75,16 @@ async function save(
       order: [],
       ...plan,
     },
+    [],
+    [],
+    [],
+    [],
+    [],
+    null,
+    [],
+    [],
+    [],
+    tables,
   )
   const read = async (path: string) =>
     replaced.get(path) ?? added.get(path) ?? (await source.readText(path))
@@ -150,6 +162,35 @@ describe('a block of cells moved in the file', () => {
       A2: ' s="2"|<f>Data!A1+B2</f><v>7</v>',
       B2: '|<f>A2</f><v>7</v>',
     })
+  })
+
+  it('covers the links where it lands, also on another sheet', async () => {
+    const links =
+      '<hyperlinks><hyperlink ref="A2" display="x"/><hyperlink ref="A3" display="y"/></hyperlinks>'
+    const cell = '<row r="1"><c r="A1"><v>7</v></c></row>'
+    const file = await workbook({ Data: cell, Report: cell }, '', { Data: links, Report: links })
+    const drag = { kind: 'move-range', from: area(0, 0), to: area(1, 0) } as const
+    for (const op of [drag, { ...drag, toSheet: 'Report' }]) {
+      const { xml } = await save(file, [on('Data', op)])
+      const [kept, lost] = 'toSheet' in op ? ['Data', 'Report'] : ['Report', 'Data']
+      expect(xml[kept!]).toContain(links)
+      expect(xml[lost!]).toContain('<hyperlinks><hyperlink ref="A3" display="y"/></hyperlinks>')
+    }
+  })
+
+  it('is saved together with a new table on its sheet, whose place is the one after it', async () => {
+    const file = await workbook({
+      Data: '<row r="1"><c r="A1" t="str"><v>Item</v></c></row><row r="2"><c r="A2"><v>1</v></c></row>',
+    })
+    const table = { area: area(3, 2, 4, 2), name: 'New', columnNames: ['Item'], bandedRows: true }
+    const { cells, xml } = await save(
+      file,
+      [on('Data', { kind: 'move-range', from: area(0, 0, 1, 0), to: area(3, 2, 4, 2) })],
+      undefined,
+      [{ sheetName: 'Data', ...table }],
+    )
+    expect(cells['Data']).toEqual({ C4: ' t="str"|<v>Item</v>', C5: '|<v>1</v>' })
+    expect(xml['Data']).toContain('<tablePart')
   })
 
   it('comes out of a sheet deleted afterwards, through another one', async () => {

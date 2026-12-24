@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
 import { applyStructuralOps, type StructuralOp } from '../src/gateway/xlsx-structure'
@@ -56,53 +54,5 @@ describe('ranged feature replay with adjacent self-closing and paired elements',
     const xml = replay(PAIRED_CF, INSERT_COLUMN)
     expect(xml).toContain('<conditionalFormatting sqref="B1"/>')
     expect(xml).toContain('<conditionalFormatting sqref="C1:C2">')
-  })
-})
-
-describe('a rule some of whose cells come to read differently', () => {
-  // each of A5:A8 is compared with the cell above it: next to the line it reads another one
-  const ABOVE = 'A4&lt;&gt;A5'
-  const REMOVE_ROW: StructuralOp[] = [{ kind: 'remove-rows', index: 5, count: 1 }]
-  const found = (xml: string, pattern: RegExp) => [...xml.matchAll(pattern)].map(([full]) => full)
-
-  it('is split alone, and the others of its block stay whole', () => {
-    const xml = replay(
-      '<conditionalFormatting sqref="A5:A8">' +
-        `<cfRule type="expression" dxfId="3" priority="1"><formula>${ABOVE}</formula></cfRule>` +
-        '<cfRule type="cellIs" dxfId="4" priority="2" operator="greaterThan"><formula>7</formula></cfRule>' +
-        '</conditionalFormatting>',
-      REMOVE_ROW,
-    )
-    expect(found(xml, /<conditionalFormatting[\s\S]*?<\/conditionalFormatting>/g)).toEqual([
-      '<conditionalFormatting sqref="A5 A7"><cfRule type="expression" dxfId="3" priority="1">' +
-        `<formula>${ABOVE}</formula></cfRule></conditionalFormatting>`,
-      '<conditionalFormatting sqref="A6"><cfRule type="expression" dxfId="3" priority="1">' +
-        '<formula>#REF!&lt;&gt;A6</formula></cfRule></conditionalFormatting>',
-      '<conditionalFormatting sqref="A5:A7"><cfRule type="cellIs" dxfId="4" priority="2" ' +
-        'operator="greaterThan"><formula>7</formula></cfRule></conditionalFormatting>',
-    ])
-  })
-
-  it('is split in the extension list too, which counts its parts', () => {
-    const xml = replay(
-      '<extLst><ext uri="{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}" xmlns:x14="x14">' +
-        '<x14:dataValidations xmlns:xm="xm" count="2">' +
-        '<x14:dataValidation type="custom" xr:uid="{1}"><x14:formula1>' +
-        `<xm:f>${ABOVE}</xm:f></x14:formula1><xm:sqref>A5:A8</xm:sqref></x14:dataValidation>` +
-        '<x14:dataValidation type="custom" xr:uid="{2}"><x14:formula1>' +
-        '<xm:f>Other!B1&gt;$B$8</xm:f></x14:formula1><xm:sqref>B1:B2</xm:sqref>' +
-        '</x14:dataValidation></x14:dataValidations></ext></extLst>',
-      REMOVE_ROW,
-    )
-    expect(xml).toContain('count="3"')
-    expect(found(xml, /xr:uid="[^"]*"/g)).toEqual(['xr:uid="{1}"', 'xr:uid="{2}"'])
-    expect(found(xml, /<xm:(f|sqref)>.*?<\/xm:\1>/g)).toEqual([
-      `<xm:f>${ABOVE}</xm:f>`,
-      '<xm:sqref>A5 A7</xm:sqref>',
-      '<xm:f>#REF!&lt;&gt;A6</xm:f>',
-      '<xm:sqref>A6</xm:sqref>',
-      '<xm:f>Other!B1&gt;$B$7</xm:f>',
-      '<xm:sqref>B1:B2</xm:sqref>',
-    ])
   })
 })

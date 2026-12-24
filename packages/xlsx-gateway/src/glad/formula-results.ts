@@ -22,7 +22,7 @@ import type { EntrySource } from '../gateway/xlsx-gateway'
 import { ensureFullCalcOnLoad, hasFullCalcOnLoad } from './full-calc'
 import { entryOf, FormulaResultsError, workbookParts, type WorkbookParts } from './workbook-parts'
 import { dynamicArrayMetadata } from './dynamic-array-metadata'
-import { shiftCellArea, StructuralShiftError, type StructuralOp } from '../gateway/xlsx-structure'
+import { shiftCellArea, type StructuralOp } from '../gateway/xlsx-structure'
 
 /**
  * Every kind of save operation, as value-changing (formulas may read what it changes) or
@@ -186,16 +186,20 @@ export function arrayRanges(xml: string): Area[] {
   return ranges
 }
 
-/// One range through the ops; a row move that splits it is followed row by row.
-function shiftArea(area: Area, ops: readonly StructuralOp[]): Area[] {
-  const cell = (a: Area) => ({
-    startRow: a.top - 1,
-    endRow: a.bottom - 1,
-    startColumn: a.left - 1,
-    endColumn: a.right - 1,
-  })
-  try {
-    const moved = shiftCellArea(cell(area), ops)
+/**
+ * Where the original file's ranges lie after the batch's row and column operations:
+ * inserts move or grow them, deletes shrink them (a range whose anchor row or column is
+ * gone keeps its surviving cells, which still lose their values), moves carry them whole.
+ */
+export function shiftedRanges(ranges: readonly Area[], ops: readonly StructuralOp[]): Area[] {
+  return ranges.flatMap(({ top, bottom, left, right }) => {
+    const cells = {
+      startRow: top - 1,
+      endRow: bottom - 1,
+      startColumn: left - 1,
+      endColumn: right - 1,
+    }
+    const moved = shiftCellArea(cells, ops)
     return moved === null
       ? []
       : [
@@ -206,22 +210,7 @@ function shiftArea(area: Area, ops: readonly StructuralOp[]): Area[] {
             right: moved.endColumn + 1,
           },
         ]
-  } catch (error) {
-    if (!(error instanceof StructuralShiftError) || area.top === area.bottom) throw error
-    const rows: Area[] = []
-    for (let row = area.top; row <= area.bottom; row += 1)
-      rows.push(...shiftArea({ ...area, top: row, bottom: row }, ops))
-    return rows
-  }
-}
-
-/**
- * Where the original file's ranges lie after the batch's row and column operations:
- * inserts move or grow them, deletes shrink them (a range whose anchor row or column is
- * gone keeps its surviving cells, which still lose their values), moves carry them.
- */
-export function shiftedRanges(ranges: readonly Area[], ops: readonly StructuralOp[]): Area[] {
-  return ranges.flatMap((area) => shiftArea(area, ops))
+  })
 }
 
 export interface StripOptions {

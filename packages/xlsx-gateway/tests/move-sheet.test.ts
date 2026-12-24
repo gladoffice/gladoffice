@@ -228,3 +228,51 @@ describe('a filter', () => {
     expect(after(filter('B2:E9', 0), change('delete', 'row', 2))).toBe(filter('B2:E8', 0))
   })
 })
+
+describe('a rule some of whose cells come to read differently', () => {
+  // each of A5:A8 is compared with the cell above it: next to the line it reads another one
+  const ABOVE = 'A4&lt;&gt;A5'
+  const removed = change('delete', 'row', 5)
+  const found = (xml: string, pattern: RegExp) => [...xml.matchAll(pattern)].map(([full]) => full)
+
+  it('is split alone, and the others of its block stay whole', () => {
+    const xml = after(
+      '<conditionalFormatting sqref="A5:A8">' +
+        `<cfRule type="expression" dxfId="3" priority="1"><formula>${ABOVE}</formula></cfRule>` +
+        '<cfRule type="cellIs" dxfId="4" priority="2" operator="greaterThan"><formula>7</formula></cfRule>' +
+        '</conditionalFormatting>',
+      removed,
+    )
+    expect(found(xml, /<conditionalFormatting[\s\S]*?<\/conditionalFormatting>/g)).toEqual([
+      '<conditionalFormatting sqref="A5 A7"><cfRule type="expression" dxfId="3" priority="1">' +
+        `<formula>${ABOVE}</formula></cfRule></conditionalFormatting>`,
+      '<conditionalFormatting sqref="A6"><cfRule type="expression" dxfId="3" priority="1">' +
+        '<formula>#REF!&lt;&gt;A6</formula></cfRule></conditionalFormatting>',
+      '<conditionalFormatting sqref="A5:A7"><cfRule type="cellIs" dxfId="4" priority="2" ' +
+        'operator="greaterThan"><formula>7</formula></cfRule></conditionalFormatting>',
+    ])
+  })
+
+  it('is split in the extension list too, which counts its parts', () => {
+    const xml = after(
+      '<extLst><ext uri="{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}" xmlns:x14="x14">' +
+        '<x14:dataValidations xmlns:xm="xm" count="2">' +
+        '<x14:dataValidation type="custom" xr:uid="{1}"><x14:formula1>' +
+        `<xm:f>${ABOVE}</xm:f></x14:formula1><xm:sqref>A5:A8</xm:sqref></x14:dataValidation>` +
+        '<x14:dataValidation type="custom" xr:uid="{2}"><x14:formula1>' +
+        '<xm:f>Other!B1&gt;$B$8</xm:f></x14:formula1><xm:sqref>B1:B2</xm:sqref>' +
+        '</x14:dataValidation></x14:dataValidations></ext></extLst>',
+      removed,
+    )
+    expect(xml).toContain('count="3"')
+    expect(found(xml, /xr:uid="[^"]*"/g)).toEqual(['xr:uid="{1}"', 'xr:uid="{2}"'])
+    expect(found(xml, /<xm:(f|sqref)>.*?<\/xm:\1>/g)).toEqual([
+      `<xm:f>${ABOVE}</xm:f>`,
+      '<xm:sqref>A5 A7</xm:sqref>',
+      '<xm:f>#REF!&lt;&gt;A6</xm:f>',
+      '<xm:sqref>A6</xm:sqref>',
+      '<xm:f>Other!B1&gt;$B$7</xm:f>',
+      '<xm:sqref>B1:B2</xm:sqref>',
+    ])
+  })
+})

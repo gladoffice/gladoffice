@@ -135,6 +135,23 @@ describe('table headers', () => {
     expect(again.report).toContain('SUM(Sales[Amount])')
   })
 
+  it('a value dragged onto a header names the column, also when it was not typed', async () => {
+    const cell = (row: number, column: number) => ({
+      startRow: row,
+      endRow: row,
+      startColumn: column,
+      endColumn: column,
+    })
+    const saved = await save(
+      await book(),
+      [],
+      [{ sheetName: 'Data', ops: [{ kind: 'move-range', from: cell(1, 0), to: cell(0, 1) }] }],
+    )
+    expect(saved.names).toEqual(['Item', '1', 'Tax'])
+    expect(saved.header('B1')).toBe('1')
+    expect(saved.report).toContain('SUM(Sales[1])')
+  })
+
   describe('a table on a dragged block', () => {
     const area = (startRow: number, endRow: number, startColumn: number, endColumn: number) => ({
       startRow,

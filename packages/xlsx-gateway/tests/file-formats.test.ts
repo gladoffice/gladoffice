@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseRange } from '../src/domain/cell-address'
 import type { CfKeptRule, CfWireRule } from '../src/gateway/xlsx-cf'
+import { applyDvRules } from '../src/gateway/xlsx-dv'
 import type { SheetCfState } from '../src/gateway/xlsx-gateway'
 import { keepFileFormats } from '../src/glad/file-formats'
 
@@ -176,5 +177,33 @@ describe('the rules of the file in a save', () => {
       '2 cellIs 9',
     ])
     expect(save(sheet(TWO), [], undefined, true)).toBe(sheet(TWO))
+  })
+})
+
+describe('a validation of the file that loses cells to a new one', () => {
+  it('writes the formulas for the first cell a rule keeps', () => {
+    const base =
+      '<dataValidation type="custom" sqref="A1:A5 C3:C8 A9">' +
+      '<formula1>AND(A1&gt;B1,A1&lt;$D$1)</formula1></dataValidation>'
+    const extended =
+      '<x14:dataValidation type="custom"><x14:formula1><xm:f>A1&gt;Other!B1</xm:f></x14:formula1>' +
+      '<xm:sqref>A1:A5 C3:C8</xm:sqref></x14:dataValidation>'
+    const xml = applyDvRules(
+      `<worksheet><sheetData/><dataValidations count="1">${base}</dataValidations><extLst>` +
+        '<ext uri="{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}" ' +
+        'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">' +
+        '<x14:dataValidations xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main" ' +
+        `count="1">${extended}</x14:dataValidations></ext></extLst></worksheet>`,
+      [
+        {
+          ranges: [{ startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 }],
+          rule: { type: 'decimal', operator: 'greaterThan', formula1: '3' },
+        },
+      ],
+      { append: true },
+    )
+    expect(xml).toContain('sqref="C3:C8 A9"><formula1>AND(C3&gt;D3,C3&lt;$D$1)</formula1>')
+    expect(xml).toContain('<xm:f>C3&gt;Other!D3</xm:f>')
+    expect(xml).toContain('<xm:sqref>C3:C8</xm:sqref>')
   })
 })

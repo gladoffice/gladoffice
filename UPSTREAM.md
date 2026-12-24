@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 6004          |
+| xlsx-gateway | `6f20ab6380`    | 6324          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -160,6 +160,11 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-gateway.ts`: the save calls our steps (`src/glad/save-parts.ts`, kept formula
   results, table growth, spilled formulas) and keeps untouched parts byte for byte. Tests:
   `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`.
+- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-sheets.ts`: blocks, sorts, inserted and deleted
+  cells move in the file, in the order of the edits over all sheets, also through a sheet made and
+  deleted meanwhile (`src/glad/move-cells.ts`, `src/glad/sheet-positions.ts`). A new table column
+  finds its header by its id once all have moved. Tests: `tests/move-cells.test.ts`,
+  `tests/table-headers.test.ts`.
 - `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
 - `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
@@ -190,6 +195,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
+- `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: upstream rewrites every format of a sheet and
+  refuses the save for an extended data bar; ours writes the edited ones only, in place, and the
+  formulas for the cell Excel counts from (`src/glad/file-formats.ts`, `src/glad/format-origin.ts`).
+  Test: `tests/file-formats.test.ts`.
 - `src/gateway/xlsx-dv.ts` (`plainForm`): until our reader shows extended validation rules, a save
   neither drops nor rewrites them
   (`src/glad/unread-parts.ts`; goes with the Rust engine's update). Test: `tests/unread-parts.test.ts`.

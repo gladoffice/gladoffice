@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { SetRangeValuesCommand, SetRangeValuesMutation } from '@univerjs/sheets'
 import { SET_RANGE_VALUES_COMMAND, SET_RANGE_VALUES_MUTATION } from '../src/renderer/app-constants'

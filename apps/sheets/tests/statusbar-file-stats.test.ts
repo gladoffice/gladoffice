@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEditJournal } from '../src/renderer/edit-journal'
 import { IStatusBarService } from '@univerjs/sheets-ui'

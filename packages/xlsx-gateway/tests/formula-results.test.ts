@@ -303,6 +303,16 @@ describe('ranges of the original file (Codex review 11)', () => {
     ).toEqual([{ top: 2, left: 13, bottom: 6, right: 13 }])
   })
 
+  it('shiftedRanges takes an array along with the block that holds it, and not with a part', () => {
+    const range = { top: 2, left: 13, bottom: 6, right: 13 }
+    const block = (startRow: number, endRow: number): StructuralOp => {
+      const from = { startRow, endRow, startColumn: 12, endColumn: 12 }
+      return { kind: 'move-range', from, to: { ...from, startColumn: 2, endColumn: 2 } }
+    }
+    expect(shiftedRanges([range], [block(0, 6)])).toEqual([{ ...range, left: 3, right: 3 }])
+    expect(shiftedRanges([range], [block(2, 6)])).toEqual([range])
+  })
+
   it('shiftedRanges moves, grows and shrinks ranges with the row and column operations', () => {
     const range = { top: 2, left: 13, bottom: 3, right: 13 }
     const ops = (op: StructuralOp) => shiftedRanges([range], [op])

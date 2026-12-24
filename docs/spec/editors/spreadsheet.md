@@ -2836,7 +2836,7 @@ saves its drawing and undoes`;
   (`apps/sheets/tests/format-rules.test.ts`): the cases of
   `a rule of several ranges, the topmost not the first` and `a rule that gets or loses cells`,
   `"blank" and "not blank" are Excel's own, for which spaces are blank`;
-  (`packages/xlsx-gateway/tests/dv-sqref-replace.test.ts`)
+  (`packages/xlsx-gateway/tests/file-formats.test.ts`)
   `writes the formulas for the first cell a rule keeps`; (`apps/sheets/tests/cf-origin.test.ts`)
   `is saved as Excel wrote it, and as it was saved`,
   `a formula paints the cells it is true for and is saved unchanged beside a new rule`,
@@ -2859,7 +2859,7 @@ saves its drawing and undoes`;
     `rows a filter hides stay where they are deleted around, and a column goes once`,
     `dragged rows move the rules of their own sheet after rows were deleted on another`;
     (`apps/sheets/tests/format-rules.test.ts`) `a rule among inserted and deleted lines`;
-    (`structural-ranged-features.test.ts`) `a rule some of whose cells come to read differently`.
+    (`move-sheet.test.ts`) `a rule some of whose cells come to read differently`.
 - **Rules of the file (2026-12-24).** A conditional format nobody edited stays the file's: a save
   leaves its XML and moves its references by `moveRule`; only new and edited rules are written from
   the grid. Two places decide it. `savedFormats` (`apps/sheets/src/renderer/format-rules.ts`)
