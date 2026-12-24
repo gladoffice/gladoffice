@@ -1526,6 +1526,8 @@ export default {
   'The AI reply had no HTML file.': 'AI के उत्तर में कोई HTML फ़ाइल नहीं थी।',
   Gray: 'स्लेटी',
   'Dark red': 'गहरा लाल',
+  'The image could not be edited. Check your connection and try again.':
+    'इमेज संपादित नहीं की जा सकी। कनेक्शन जाँचें और फिर कोशिश करें।',
   'Could not draw the equation': 'समीकरण नहीं बनाया जा सका',
   Hue: 'रंगत',
   'Saturation {s}%, brightness {v}%': 'संतृप्ति {s}%, चमक {v}%',

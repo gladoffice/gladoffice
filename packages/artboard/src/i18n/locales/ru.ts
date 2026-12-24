@@ -1527,6 +1527,8 @@ export default {
   'The AI reply had no HTML file.': 'В ответе ИИ не было HTML-файла.',
   Gray: 'Серый',
   'Dark red': 'Тёмно-красный',
+  'The image could not be edited. Check your connection and try again.':
+    'Не удалось отредактировать изображение. Проверьте подключение и повторите попытку.',
   'Could not draw the equation': 'Не удалось отобразить формулу',
   Hue: 'Оттенок',
   'Saturation {s}%, brightness {v}%': 'Насыщенность {s}%, яркость {v}%',

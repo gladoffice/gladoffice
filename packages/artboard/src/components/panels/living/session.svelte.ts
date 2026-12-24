@@ -106,14 +106,18 @@ class LivingSession {
     this.version++
   }
 
-  /** the masks into the document: one undo step (empty masks are removed: the defaults apply) */
-  async commit(id: string) {
-    const masks = this.masks
+  /**
+   * The masks into the document: one undo step (empty masks are removed: the defaults apply).
+   * A long action passes the masks it changed: another picture's can be loaded meanwhile.
+   */
+  async commit(id: string, masks = this.masks) {
     if (!masks) return
     const empty = ![0, 1, 2].some((o) => anyIn(masks, o))
     const url = empty ? undefined : await packMasks(masks)
-    this.hasWater = anyIn(masks, 0)
-    this.#from = url
+    if (masks === this.masks) {
+      this.hasWater = anyIn(masks, 0)
+      this.#from = url
+    }
     editLiving(id, (living) => {
       if (url) living.masks = url
       else delete living.masks
@@ -131,7 +135,7 @@ class LivingSession {
     fill(masks, channel, fillRegion(px.data, px.w, px.h, x, y), add)
     this.dirty = null
     this.version++
-    await this.commit(el.id)
+    await this.commit(el.id, masks)
   }
 
   /**
@@ -210,7 +214,7 @@ class LivingSession {
       fill(masks, 'freeze', near, true)
       this.dirty = null
       this.version++
-      await this.commit(el.id)
+      await this.commit(el.id, masks)
       return true
     } finally {
       this.download = null
