@@ -396,11 +396,25 @@ export function moveRanges(refs: string, sheet: string, move: Move): string | nu
   return left.length === 0 ? null : left.join(' ')
 }
 
-/** A conditional format or validation. Its formulas are written for the first cell of its first
- *  range; what lies before the first line of the sheet is read from its other end. */
+/** A conditional format or validation. Its formulas are written for one cell (`ownCell`); what
+ *  lies before the first line of the sheet is read from its other end. */
 export interface Rule {
+  readonly kind: 'format' | 'validation'
   readonly ranges: string
   readonly formulas: readonly string[]
+}
+
+/**
+ * The cell the formulas of a rule are written for. Excel takes the corner of the box around all
+ * ranges of a format, also when it lies in none of them: B1 for `B3:C6 F1:G2`. No workbook we have
+ * tells which cell it takes for a validation of several ranges; the grid takes the first range's.
+ */
+function ownCell(kind: Rule['kind'], areas: readonly Area[]): Area {
+  const counted = kind === 'format' ? areas : areas.slice(0, 1)
+  return cellAt(
+    counted.reduce((row, { startRow }) => Math.min(row, startRow), LIMIT.row),
+    counted.reduce((column, { startColumn }) => Math.min(column, startColumn), LIMIT.column),
+  )
 }
 
 /**
@@ -416,12 +430,12 @@ export function moveRule(rule: Rule, sheet: string, move: Move): Rule[] {
     formulas.map((formula) => moveFormula(formula, sheet, move))
   // a sort leaves the rules where they are
   if (move.kind === 'sort' || move.kind === 'rename' || move.kind === 'rename-name')
-    return [{ ranges: rule.ranges, formulas: moved(rule.formulas) }]
+    return [{ ...rule, formulas: moved(rule.formulas) }]
   const ranges = moveRanges(rule.ranges, sheet, move)
   if (ranges === null) return []
   const [old, now] = [areasOf(rule.ranges), areasOf(ranges)]
-  const [base, top] = [old[0], now[0]]
-  if (!base || !top) return [{ ranges, formulas: rule.formulas }]
+  if (old.length === 0) return [{ ...rule, ranges }]
+  const base = ownCell(rule.kind, old)
   const go = cellMover(sheet, move)
   const inCell = (row: number, column: number) =>
     rule.formulas.map((formula) =>
@@ -469,24 +483,22 @@ export function moveRule(rule: Rule, sheet: string, move: Move): Rule[] {
     kind.parts.push(part)
     return { area: part.area, kind }
   })
-  // the formulas for the first cell of the ranges, from the part it is in
-  const formulasFor = (parts: readonly Part[], { startRow, startColumn }: Area) => {
+  const ruleOf = (parts: readonly Part[], areas: readonly Area[], ranges: string): Rule => {
+    const { startRow, startColumn } = ownCell(rule.kind, areas)
     const part = parts.find(({ area }) => holds(area, cellAt(startRow, startColumn))) ?? parts[0]!
-    return part.formulas.map((formula) =>
+    const formulas = part.formulas.map((formula) =>
       offsetInRule(formula, startRow - part.row, startColumn - part.column),
     )
+    return { ...rule, ranges, formulas }
   }
   const [only] = kinds.values()
-  if (!only) return [{ ranges, formulas: rule.formulas }]
-  if (kinds.size === 1) return [{ ranges, formulas: formulasFor(only.parts, top) }]
+  if (!only) return [{ ...rule, ranges }]
+  if (kinds.size === 1) return [ruleOf(only.parts, now, ranges)]
   for (const area of now)
     for (const { area: part, kind } of tiles(area, claims)) kind.areas.push(part)
   return [...kinds.values()]
     .filter(({ areas }) => areas.length > 0)
-    .map(({ parts, areas }) => ({
-      ranges: areas.map(areaText).join(' '),
-      formulas: formulasFor(parts, areas[0]!),
-    }))
+    .map(({ parts, areas }) => ruleOf(parts, areas, areas.map(areaText).join(' ')))
 }
 
 /** Cells of a rule that move and read alike, with the formulas for one of them. */

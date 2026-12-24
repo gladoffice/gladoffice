@@ -11,6 +11,7 @@ import {
   offsetSharedFormula,
   type Area,
   type Move,
+  type Rule,
 } from '../src/glad/move-references'
 import { columnIndex, columnLabel } from '../src/domain/cell-address'
 
@@ -44,6 +45,20 @@ const rows = (from: number, count: number, before: number): Move => ({
   before: before - 1,
 })
 const on = (formula: string, move: Move, home = S) => moveFormula(formula, home, move)
+const moveFormat = (rule: Omit<Rule, 'kind'>, sheet: string, move: Move) =>
+  moveRule({ kind: 'format', ...rule }, sheet, move).map(({ ranges, formulas }) => ({
+    ranges,
+    formulas,
+  }))
+
+/** Conditional formats Excel wrote, each with the cell its formula names as the rule's own. */
+const EXCEL_RULES = [
+  ['A5:A25 B4:AE4 A1:AE3', 'A1'],
+  ['E95:E105 F94 I94', 'E94'],
+  ['G17:K17 D8:K8', 'D8'],
+  // in none of its ranges
+  ['B3:C6 F1:G2', 'B1'],
+] as const
 
 describe('moveFormula', () => {
   it('follows inserted lines and keeps marks, letter case, spaces and everything it does not know', () => {
@@ -251,78 +266,103 @@ describe('moveRange, moveRanges, moveRule and moveLocation', () => {
 
   it('writes the formulas of a rule for the first cell that is left', () => {
     const rule = { ranges: 'A2:G16', formulas: ['$D2="Done"', '$K$1>$D2', 'Other!$A2'] }
-    expect(moveRule(rule, S, deleteRows(2))).toEqual([
+    expect(moveFormat(rule, S, deleteRows(2))).toEqual([
       { ranges: 'A2:G15', formulas: ['$D2="Done"', '$K$1>$D2', 'Other!$A3'] },
     ])
-    expect(moveRule({ ranges: 'A2:G16', formulas: ['$D2="Done"'] }, S, insertRows(5))).toEqual([
+    expect(moveFormat({ ranges: 'A2:G16', formulas: ['$D2="Done"'] }, S, insertRows(5))).toEqual([
       { ranges: 'A2:G17', formulas: ['$D2="Done"'] },
     ])
-    expect(moveRule(rule, S, insertRows(1))).toEqual([
+    expect(moveFormat(rule, S, insertRows(1))).toEqual([
       { ranges: 'A3:G17', formulas: ['$D3="Done"', '$K$2>$D3', 'Other!$A2'] },
     ])
-    expect(moveRule({ ranges: 'A2:A3 C5:C9', formulas: ['B2'] }, S, deleteRows(2, 2))).toEqual([
+    expect(moveFormat({ ranges: 'A2:A3 C5:C9', formulas: ['B2'] }, S, deleteRows(2, 2))).toEqual([
       { ranges: 'C3:C7', formulas: ['D3'] },
     ])
-    expect(moveRule(rule, S, deleteRows(1, 30))).toEqual([])
-    expect(moveRule({ ranges: 'A2:A5', formulas: ['$D2'] }, S, rows(4, 1, 2))).toEqual([
+    expect(moveFormat(rule, S, deleteRows(1, 30))).toEqual([])
+    expect(moveFormat({ ranges: 'A2:A5', formulas: ['$D2'] }, S, rows(4, 1, 2))).toEqual([
       { ranges: 'A2:A5', formulas: ['$D2'] },
     ])
-    expect(moveRule(rule, S, { kind: 'rename', sheet: 'Other', newName: 'New' })).toEqual([
+    expect(moveFormat(rule, S, { kind: 'rename', sheet: 'Other', newName: 'New' })).toEqual([
       { ...rule, formulas: ['$D2="Done"', '$K$1>$D2', 'New!$A2'] },
     ])
     const plain = { ranges: 'A1:A9  C3', formulas: [] }
-    expect(moveRule(plain, S, insertRows(20))).toEqual([plain])
+    expect(moveFormat(plain, S, insertRows(20))).toEqual([plain])
+  })
+
+  it("counts a format's formulas from the corner of the box around its ranges, as Excel does", () => {
+    const title = { ranges: 'A5:A25 B4:AE4 A1:AE3', formulas: ['A1>5'] }
+    expect(moveFormat(title, S, deleteRows(5))).toEqual([
+      { ranges: 'A5:A24 B4:AE4 A1:AE3', formulas: ['A1>5'] },
+    ])
+    const apart = { ranges: 'B3:C6 F1:G2', formulas: ['B1>$H1'] }
+    expect(moveFormat(apart, S, insertRows(1))).toEqual([
+      { ranges: 'B4:C7 F2:G3', formulas: ['B2>$H2'] },
+    ])
+    expect(moveFormat(apart, S, deleteRows(1, 2))).toEqual([
+      { ranges: 'B1:C4', formulas: ['B1>$H1'] },
+    ])
+    expect(moveFormat({ ranges: 'B3:B16 D2:D6', formulas: ['B2=B1'] }, S, insertRows(10))).toEqual([
+      { ranges: 'B3:B10 B12:B17 D2:D6', formulas: ['B2=B1'] },
+      { ranges: 'B11', formulas: ['B11=B9'] },
+    ])
+  })
+
+  it("counts a validation's formulas from the first cell of its first range", () => {
+    const rule: Rule = { kind: 'validation', ranges: 'C5:C9 A2:A3', formulas: ['C5>D5'] }
+    expect(moveRule(rule, S, insertRows(1))).toEqual([
+      { kind: 'validation', ranges: 'C6:C10 A3:A4', formulas: ['C6>D6'] },
+    ])
   })
 
   it('splits a rule where its cells come to read differently', () => {
     const above = { ranges: 'A2:A16', formulas: ['A2<>A1'] }
-    expect(moveRule(above, S, deleteRows(2))).toEqual([
+    expect(moveFormat(above, S, deleteRows(2))).toEqual([
       { ranges: 'A2', formulas: ['A2<>#REF!'] },
       { ranges: 'A3:A15', formulas: ['A3<>A2'] },
     ])
     // the row that was first reads past the new one; the new one goes with the row above it
-    expect(moveRule(above, S, insertRows(2))).toEqual([
+    expect(moveFormat(above, S, insertRows(2))).toEqual([
       { ranges: 'A3', formulas: ['A3<>A1'] },
       { ranges: 'A4:A17', formulas: ['A4<>A3'] },
     ])
-    expect(moveRule(above, S, insertRows(8))).toEqual([
+    expect(moveFormat(above, S, insertRows(8))).toEqual([
       { ranges: 'A2:A8 A10:A17', formulas: ['A2<>A1'] },
       { ranges: 'A9', formulas: ['A9<>A7'] },
     ])
     const done = { ranges: 'A2:G16', formulas: ['$D2="Done"'] }
-    expect(moveRule(done, S, block(area(2, 2, 3, 3), 1, 8))).toEqual([
+    expect(moveFormat(done, S, block(area(2, 2, 3, 3), 1, 8))).toEqual([
       { ranges: 'A2:G2', formulas: ['$I1="Done"'] },
       { ranges: 'A3:G16', formulas: ['$D3="Done"'] },
     ])
-    expect(moveRule(done, S, block(area(2, 16, 3, 3), 2, 8))).toEqual([
+    expect(moveFormat(done, S, block(area(2, 16, 3, 3), 2, 8))).toEqual([
       { ranges: 'A2:G16', formulas: ['$I2="Done"'] },
     ])
-    expect(moveRule({ ranges: 'A2:A16', formulas: ['Other!$A2'] }, S, insertRows(5))).toEqual([
+    expect(moveFormat({ ranges: 'A2:A16', formulas: ['Other!$A2'] }, S, insertRows(5))).toEqual([
       { ranges: 'A2:A5', formulas: ['Other!$A2'] },
       { ranges: 'A6:A17', formulas: ['Other!$A5'] },
     ])
     expect(
-      moveRule({ ranges: 'A2:A3 A5', formulas: ['$D2+B2'] }, S, block(area(2, 3, 0, 1), 20, 0)),
+      moveFormat({ ranges: 'A2:A3 A5', formulas: ['$D2+B2'] }, S, block(area(2, 3, 0, 1), 20, 0)),
     ).toEqual([
       { ranges: 'A20:A21', formulas: ['$D2+B20'] },
       { ranges: 'A5', formulas: ['$D5+B5'] },
     ])
     // an end that a deletion cut short stands still while the cells go on
-    expect(moveRule({ ranges: 'A1:A50', formulas: ['SUM(B1:B10)'] }, S, deleteRows(21, 9))).toEqual(
-      [
-        { ranges: 'A1:A11 A21:A41', formulas: ['SUM(B1:B10)'] },
-        { ranges: 'A12:A20', formulas: ['SUM(B12:B$20)'] },
-      ],
-    )
+    expect(
+      moveFormat({ ranges: 'A1:A50', formulas: ['SUM(B1:B10)'] }, S, deleteRows(21, 9)),
+    ).toEqual([
+      { ranges: 'A1:A11 A21:A41', formulas: ['SUM(B1:B10)'] },
+      { ranges: 'A12:A20', formulas: ['SUM(B12:B$20)'] },
+    ])
   })
 
   it('reads past the first row and column from the other end of the sheet, as rules do', () => {
     const all = { ranges: 'A1:A1048576', formulas: ['A1<>A1048576'] }
-    expect(moveRule(all, S, insertRows(5))).toEqual([
+    expect(moveFormat(all, S, insertRows(5))).toEqual([
       { ranges: 'A1:A5 A7:A1048576', formulas: ['A1<>A1048576'] },
       { ranges: 'A6', formulas: ['A6<>A4'] },
     ])
-    expect(moveRule(all, 'Other', insertRows(5))).toEqual([all])
+    expect(moveFormat(all, 'Other', insertRows(5))).toEqual([all])
   })
 
   it('moves the place a link opens and keeps the text when that is deleted', () => {
@@ -620,8 +660,8 @@ describe('against a grid of labelled cells', () => {
     expect(torn).toBeGreaterThan(10)
   })
 
-  /** Every cell of the ranges, with the first cell of the first one, which formulas are for. */
-  const cellsIn = (ranges: string) => {
+  /** Every cell of the ranges, with the one the formulas of such a rule are for. */
+  const cellsIn = (ranges: string, kind: Rule['kind'] = 'format') => {
     const boxes = ranges.split(' ').map((ref) => read(ref, S)!)
     const cells = boxes.flatMap((box) => {
       const found: [row: number, column: number][] = []
@@ -629,13 +669,23 @@ describe('against a grid of labelled cells', () => {
         for (let c = box.startColumn; c <= box.endColumn; c++) found.push([r, c])
       return found
     })
-    return { cells, first: boxes[0]! }
+    const lowest = (axis: 0 | 1) => cells.reduce((low, cell) => Math.min(low, cell[axis]), Infinity)
+    const first = boxes[0]!
+    const [row, column] =
+      kind === 'format' ? [lowest(0), lowest(1)] : [first.startRow, first.startColumn]
+    return { cells, row, column }
   }
+  it('takes the cell of a format from the rules Excel wrote', () => {
+    for (const [ranges, cell] of EXCEL_RULES) {
+      const { row, column } = cellsIn(ranges)
+      expect(address(row, column, 0), ranges).toBe(cell)
+    }
+  })
   const address = (row: number, column: number, marks = random(4)) =>
     `${marks & 1 ? '$' : ''}${columnLabel(column)}${marks & 2 ? '$' : ''}${row + 1}`
-  const someRef = (box: Area, home: string) => {
-    const row = box.startRow + random(9) - 4
-    const column = box.startColumn + random(7) - 3
+  const someRef = (own: { row: number; column: number }, home: string) => {
+    const row = own.row + random(9) - 4
+    const column = own.column + random(7) - 3
     const at = address(Math.max(0, row), Math.max(0, column))
     const last = address(Math.max(0, row) + random(6), Math.max(0, column) + random(3))
     const sheet = names[random(2)]!
@@ -682,19 +732,21 @@ describe('against a grid of labelled cells', () => {
       const ranges = boxes
         .map((a) => `${address(a.startRow, a.startColumn, 0)}:${address(a.endRow, a.endColumn, 0)}`)
         .join(' ')
+      const kind = random(3) ? 'format' : 'validation'
+      const own = cellsIn(ranges, kind)
       const formulas = [
-        `${someRef(boxes[0]!, sheet)}>${someRef(boxes[0]!, sheet)}`,
-        ...(random(2) ? [someRef(boxes[0]!, sheet)] : []),
+        `${someRef(own, sheet)}>${someRef(own, sheet)}`,
+        ...(random(2) ? [someRef(own, sheet)] : []),
       ]
       const move = someMove()
-      const next = moveRule({ ranges, formulas }, sheet, move)
-      const say = `${sheet} ${ranges} ${formulas.join('; ')}\n${JSON.stringify(move)}\n${JSON.stringify(next)}`
+      const next = moveRule({ kind, ranges, formulas }, sheet, move)
+      const say = `${kind} ${sheet} ${ranges} ${formulas.join('; ')}\n${JSON.stringify(move)}\n${JSON.stringify(next)}`
       const now = new Map<string, string[]>()
       for (const rule of next) {
-        const { cells, first } = cellsIn(rule.ranges)
-        for (const [row, column] of cells) {
+        const from = cellsIn(rule.ranges, kind)
+        for (const [row, column] of from.cells) {
           const read = rule.formulas.map((formula) =>
-            inRule(formula, row - first.startRow, column - first.startColumn),
+            inRule(formula, row - from.row, column - from.column),
           )
           const same = now.get(`${row}:${column}`)
           if (same) expect(read, say).toEqual(same)
@@ -705,20 +757,19 @@ describe('against a grid of labelled cells', () => {
       const places = left === null ? [] : cellsIn(left).cells.map((cell) => cell.join(':'))
       expect([...now.keys()].sort(), say).toEqual([...new Set(places)].sort())
       if (next.length > 1) split++
-      const { cells, first } = cellsIn(ranges)
       const go = cellMover(sheet, move)
-      for (const [row, column] of cells) {
+      for (const [row, column] of own.cells) {
         const to = move.kind === 'sort' ? { sheet, row, column } : go(row, column)
         const read = to?.sheet === sheet ? now.get(`${to.row}:${to.column}`) : undefined
         if (!read) continue
-        const own = formulas.map((formula) =>
-          offsetFormula(formula, row - first.startRow, column - first.startColumn),
+        const was = formulas.map((formula) =>
+          offsetFormula(formula, row - own.row, column - own.column),
         )
         // past the first row or column a rule reads from the other end of the sheet
-        if (own.some((formula) => formula.includes('#REF!'))) continue
+        if (was.some((formula) => formula.includes('#REF!'))) continue
         // two lines over the edge, written for a first cell there, are spelled like all lines
         if (/A\d+:XFD\d+|[A-Z]1:[A-Z]+1048576/.test(next.map((r) => r.formulas).join())) continue
-        const wanted = own.map((formula) => bare(moveFormula(formula, sheet, move)))
+        const wanted = was.map((formula) => bare(moveFormula(formula, sheet, move)))
         expect(read, `${row}:${column} of ${say}`).toEqual(wanted)
       }
     }
