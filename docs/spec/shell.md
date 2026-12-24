@@ -3022,7 +3022,9 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       session's files are read together, so several such files are waited for once. Only the read
       for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
       click, a pick, Recent files) opens it again in that tab's place when the tab has no
-      unsaved changes, and else keeps them and says so (`changedOnDiskOpen`).
+      unsaved changes, and else keeps them and says so (`changedOnDiskOpen`). When storage refuses that
+      look, the tab shows as it is (`a file opened again shows its tab when storage refuses the
+look for a change`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
 folder changed on disk`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
 file changed on disk answers Replace, Save As or nothing`

@@ -130,7 +130,8 @@ export async function openFile(
   }
   const existing = await findOpenTab(file)
   if (existing && (!chosen || existing.kind === chosen)) {
-    const changed = await changedUnder(existing, file)
+    // storage that refuses the look tells nothing: a Save still checks the file itself
+    const changed = await changedUnder(existing, file).catch(() => undefined)
     if (changed && !existing.dirty) {
       const { kind, chosen: asChosen } = existing
       const fresh = await reopenTab(existing, kind, changed, false, { front: show })
