@@ -5,6 +5,7 @@
  * history's own Undo and Redo, so the document shown, heard and saved is always one state.
  */
 import type { AgentListening, ListenRequest, UndoStatus } from './agent'
+import { AgentSurfaceError } from './agent-surface'
 
 /** The editor's history; a step is told by an id or by the state it left. */
 export interface RunHistory<S> {
@@ -15,15 +16,13 @@ export interface RunHistory<S> {
   same?(a: S, b: S): boolean
   /** the latest `count` steps become one, told as the newest was */
   join(count: number): void
-  /** Undo or Redo; what plays goes on at the same place */
-  step(to: 'undo' | 'redo'): void
-  /** whether the latest step changed what is heard */
-  heard(): boolean
+  /** Undo or Redo; what plays goes on at the same place. False when the editor refuses. */
+  step(to: 'undo' | 'redo'): boolean
 }
 
 export function createRunEdits<S>(history: RunHistory<S>) {
   const runs = new Map<string, S[]>()
-  let open: { runId: string; step: S } | null = null
+  let open: { runId: string; step: S; shown: AgentListening['shown'] } | null = null
   const same = history.same ?? ((a: S, b: S) => a === b)
   const latest = (steps: S[]) => {
     const now = history.latest(steps.length)
@@ -32,14 +31,14 @@ export function createRunEdits<S>(history: RunHistory<S>) {
   /** the side the open choice shows; one the history has left is closed */
   const shown = (): AgentListening['shown'] | undefined => {
     if (!open) return undefined
-    if (latest([open.step])) return 'after'
+    if (latest([open.step])) return (open.shown = 'after')
     const next = history.next()
-    if (next !== undefined && same(next, open.step)) return 'before'
+    // the person's own Undo of the run is their answer: no later message may redo it
+    if (open.shown === 'before' && next !== undefined && same(next, open.step)) return 'before'
     open = null
     return undefined
   }
   return {
-    history,
     /** the run made the latest step */
     add(runId: string): void {
       runs.set(runId, [...(runs.get(runId) ?? []), ...history.latest(1)])
@@ -54,12 +53,15 @@ export function createRunEdits<S>(history: RunHistory<S>) {
       history.join(steps.length)
       const step = own.at(-1)!
       runs.set(runId, [step])
-      open = history.heard() ? { runId, step } : null
+      open = { runId, step, shown: 'after' }
     },
     listen({ show, keep }: ListenRequest): AgentListening | null {
       const now = shown()
       const wanted = keep ? 'after' : show
-      if (now && wanted && wanted !== now) history.step(wanted === 'before' ? 'undo' : 'redo')
+      if (open && now && wanted && wanted !== now) {
+        if (wanted === 'before') open.shown = wanted
+        history.step(wanted === 'before' ? 'undo' : 'redo')
+      }
       const side = shown()
       // still on Before when Redo is refused (the file is open in another window): nothing is kept
       if (keep && side === 'after') open = null
@@ -71,7 +73,9 @@ export function createRunEdits<S>(history: RunHistory<S>) {
       const chosen = open?.runId === runId ? shown() : undefined
       if (chosen !== 'before') {
         if (!latest(steps)) return 'not-latest'
-        for (let i = 0; i < steps.length; i++) history.step('undo')
+        // refused, as while the file is open in another window
+        if (!steps.every(() => history.step('undo')))
+          throw new AgentSurfaceError('forbidden', 'The editor refused Undo; the edit stays.')
       }
       if (chosen) open = null
       runs.delete(runId)

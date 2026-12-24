@@ -55,9 +55,8 @@ describe('Music: an AI edit heard before it is kept', () => {
     expect(await listen({ show: 'after' })).toBe('after')
     expect(controller.doc).toBe(after)
     expect(player.moveTo).toHaveBeenLastCalledWith(before, after)
-    // the person's own Undo shows Before; Keep brings the run back as one step
-    controller.undo()
-    expect(await listen()).toBe('before')
+    // Keep on Before brings the run back as one step
+    await listen({ show: 'before' })
     expect(await listen({ keep: true })).toBeNull()
     expect(controller.doc).toBe(after)
     expect(value(await agent.undoRun({ runId: 'r1' }))).toBe('undone')
@@ -65,9 +64,15 @@ describe('Music: an AI edit heard before it is kept', () => {
     expect(controller.canUndo).toBe(false)
   })
 
-  it('nothing is kept while the file is open in another window', async () => {
-    const { controller, run, listen } = open()
+  it('nothing is kept or discarded while the file is open in another window', async () => {
+    const { controller, agent, run, listen } = open()
     await run('r1', [note])
+    const after = controller.doc
+    controller.lockedElsewhere = true
+    expect(await agent.undoRun({ runId: 'r1' })).toMatchObject({ ok: false, code: 'forbidden' })
+    expect(controller.doc).toBe(after)
+    expect(await listen()).toBe('after')
+    controller.lockedElsewhere = false
     await listen({ show: 'before' })
     controller.lockedElsewhere = true
     expect(await listen({ keep: true })).toBe('before')
@@ -82,25 +87,6 @@ describe('Music: an AI edit heard before it is kept', () => {
     await listen({ show: 'before' })
     expect(controller.trackSerial('pad')).toBeDefined()
     expect(controller.trackSerial('pad')).not.toBe(serial)
-  })
-
-  it('lyrics and names offer nothing', async () => {
-    const { run, listen } = open()
-    for (const [i, op] of [
-      { op: 'setMeta', title: 'Evening light' },
-      { op: 'setTrackName', track: 'pad', name: 'Strings' },
-      { op: 'setLyrics', section: 'a', bar: 1, text: 'La la', lang: 'en' },
-    ].entries()) {
-      await run(`r${i}`, [op])
-      expect(await listen(), op.op).toBeNull()
-    }
-    await run('mute', [{ op: 'setTrackMix', track: 'melody', mute: true }])
-    expect(await listen()).toBe('after')
-    // a note of a muted track
-    await run('muted', [note])
-    expect(await listen()).toBeNull()
-    await run('tempo', [faster])
-    expect(await listen()).toBe('after')
   })
 
   it('the same place is the same bar and beat', () => {

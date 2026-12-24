@@ -3,18 +3,7 @@
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
 import type { AgentSurface, ListenRequest, Reply } from '@gladoffice/platform'
-import {
-  click,
-  open,
-  ramp,
-  RATE,
-  saved,
-  setup,
-  shownLength,
-  soundFile,
-  sources,
-  ui,
-} from './harness'
+import { click, open, ramp, RATE, saved, setup, soundFile, sources, ui } from './harness'
 
 setup()
 
@@ -63,6 +52,7 @@ async function openSound() {
 }
 const quieter = { op: 'gain', track: 't1', from: 0, to: 4, db: -6 }
 const shorter = { op: 'delete', track: 't1', from: 2, to: 4 }
+const time = () => ui.host.querySelector('.au-time')!.textContent
 const playing = () => sources.filter((source) => source.started && !source.stopped)
 
 it('Audio plays on at the same second when the side changes', async () => {
@@ -73,31 +63,34 @@ it('Audio plays on at the same second when the side changes', async () => {
   await vi.waitFor(() => expect(playing()).toHaveLength(1))
   clock(1)
   expect(await listen({ show: 'before' })).toBe('before')
-  // it sounds on while the other side is made
-  expect(playing()).toEqual([sources[0]])
-  clock(1.5)
   await vi.waitFor(() => expect(sources).toHaveLength(2))
   // the gain left its range selected: it plays to that range's end
-  expect(sources[1]!.started).toEqual([0, 1.5, 2.5])
+  expect(sources[1]!.started).toEqual([0, 1, 3])
   expect(playing()).toEqual([sources[1]])
   // stopped, the playhead stays where it is
+  clock(2)
   ui.handle!.playback!({ action: 'pause' })
-  const at = shownLength()
+  flushSync()
+  expect(time()).toBe('0:02.000')
   expect(await listen({ show: 'after' })).toBe('after')
-  expect(shownLength()).toBe(at)
+  expect(time()).toBe('0:02.000')
   expect(playing()).toHaveLength(0)
 })
 
-it('there and back before the other side is made leaves the sound alone', async () => {
-  const { run, listen } = await openSound()
-  await run('r1', [quieter])
+it('there and back before the other side is made plays on from the same second', async () => {
+  const { run, listen, clock } = await openSound()
+  // the file's own samples play as they are; a track's volume needs a mix
+  await run('r1', [{ op: 'setTrack', track: 't1', volume: 0.5 }])
+  await listen({ show: 'before' })
   click('transport.play')
   await vi.waitFor(() => expect(playing()).toHaveLength(1))
-  await listen({ show: 'before' })
+  clock(1)
+  // nothing sounds yet when the side changes again
   await listen({ show: 'after' })
-  await vi.waitFor(() => expect(ui.host.querySelector('.au-status')).toBeNull())
-  expect(sources).toHaveLength(1)
-  expect(playing()).toHaveLength(1)
+  expect(playing()).toHaveLength(0)
+  await listen({ show: 'before' })
+  await vi.waitFor(() => expect(playing()).toHaveLength(1))
+  expect(playing()[0]!.started).toEqual([0, 1])
 })
 
 it('a loop goes on in the same loop', async () => {
@@ -171,20 +164,4 @@ it('Discard gives back the very same tracks', async () => {
   // Redo still brings it back
   expect(ui.handle!.redo!()).toBe(true)
   expect((await saved())[0]).toHaveLength(2 * RATE)
-})
-
-it('a rename, a split or a muted track offers nothing', async () => {
-  const { run, listen } = await openSound()
-  for (const [i, op] of [
-    { op: 'setTrack', track: 't1', name: 'Voice' },
-    { op: 'split', track: 't1', at: 2 },
-    { op: 'addLabel', text: 'Here', at: 1 },
-  ].entries()) {
-    await run(`r${i}`, [op])
-    expect(await listen(), op.op).toBeNull()
-  }
-  await run('mute', [{ op: 'setTrack', track: 't1', mute: true }])
-  expect(await listen()).toBe('after')
-  await run('muted', [quieter])
-  expect(await listen()).toBeNull()
 })

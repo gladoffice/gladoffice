@@ -3,28 +3,28 @@
 import { describe, expect, it } from 'vitest'
 import { createRunEdits } from '../src/run-edits'
 
-/** A text whose steps are the texts they left; upper case is what is heard. */
+/** A text whose steps are the texts they left. */
 function history() {
   const undo: string[] = []
   let redo: string[] = []
   let now = ''
   let locked = false
-  const heard = (text: string) => text.replace(/[^A-Z]/g, '')
+  const step = (to: 'undo' | 'redo') => {
+    if (locked) return false
+    if (to === 'undo') {
+      redo.push(now)
+      now = undo.pop()!
+    } else {
+      undo.push(now)
+      now = redo.pop()!
+    }
+    return true
+  }
   const edits = createRunEdits<string>({
     latest: (count) => (undo.length ? [...undo.slice(1), now].slice(-count) : []),
     next: () => redo.at(-1),
     join: (count) => void undo.splice(undo.length - count + 1),
-    step(to) {
-      if (locked) return
-      if (to === 'undo') {
-        redo.push(now)
-        now = undo.pop()!
-      } else {
-        undo.push(now)
-        now = redo.pop()!
-      }
-    },
-    heard: () => heard(undo.at(-1)!) !== heard(now),
+    step,
   })
   const type = (text: string) => {
     undo.push(now)
@@ -34,8 +34,8 @@ function history() {
   return {
     edits,
     type,
-    undo: () => edits.history.step('undo'),
-    redo: () => edits.history.step('redo'),
+    undo: () => step('undo'),
+    redo: () => step('redo'),
     run(id: string, texts: string[], how: { outside?: boolean; continues?: string } = {}) {
       for (const text of texts) {
         type(text)
@@ -73,11 +73,21 @@ describe('run edits', () => {
     expect(doc.edits.listen({ show: 'before' })?.shown).toBe('before')
     expect(doc.edits.listen({ show: 'after' })?.shown).toBe('after')
     expect(doc.now).toBe('AB')
-    // the person's own Undo and Redo move it too
-    doc.undo()
-    expect(doc.edits.listen({})?.shown).toBe('before')
+    // the person's own Redo shows After too
+    doc.edits.listen({ show: 'before' })
     doc.redo()
     expect(doc.edits.listen({})?.shown).toBe('after')
+  })
+
+  it("the person's own Undo of the run closes the choice and is never taken back", () => {
+    const doc = history()
+    doc.run('r1', ['A'])
+    // also after a look at Before
+    doc.edits.listen({ show: 'before' })
+    doc.edits.listen({ show: 'after' })
+    doc.undo()
+    expect(doc.edits.listen({ show: 'after' })).toBeNull()
+    expect(doc.now).toBe('')
   })
 
   it('an edit on either side closes the choice', () => {
@@ -102,7 +112,7 @@ describe('run edits', () => {
     const doc = history()
     doc.type('Me')
     doc.run('r1', ['A'])
-    doc.undo()
+    doc.edits.listen({ show: 'before' })
     doc.undo()
     expect(doc.edits.listen({})).toBeNull()
   })
@@ -128,6 +138,18 @@ describe('run edits', () => {
     doc.lock(false)
     expect(doc.edits.listen({ keep: true })).toBeNull()
     expect(doc.now).toBe('A')
+  })
+
+  it('a refused Undo run says so, and the edit and the choice stay', () => {
+    const doc = history()
+    doc.run('r1', ['A'])
+    doc.lock(true)
+    expect(() => doc.edits.undoRun('r1')).toThrow('refused')
+    expect(doc.now).toBe('A')
+    expect(doc.edits.listen({})).toEqual({ runId: 'r1', shown: 'after' })
+    doc.lock(false)
+    expect(doc.edits.undoRun('r1')).toBe('undone')
+    expect(doc.now).toBe('')
   })
 
   it('Undo run on Before only closes the choice', () => {
@@ -189,15 +211,6 @@ describe('run edits', () => {
     expect(doc.edits.listen({})).toBeNull()
     expect(doc.edits.undoRun('r1')).toBe('undone')
     expect(doc.now).toBe('')
-  })
-
-  it('a change nobody hears offers nothing', () => {
-    const doc = history()
-    doc.run('r1', ['A'])
-    doc.run('r2', ['words', ' more'])
-    expect(doc.steps).toBe(2)
-    expect(doc.edits.listen({})).toBeNull()
-    expect(doc.edits.undoRun('r2')).toBe('undone')
   })
 
   it('a run that changes nothing leaves the choice open', () => {

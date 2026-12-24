@@ -269,11 +269,6 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     }
     return reply
   }
-  /** the record a Continue joins: the latest one, while it is the run it continues */
-  const joined = (run: ActiveRun) => {
-    const last = state.runs.at(-1)
-    return run.continues && last && !last.undone && last.runId === continuable ? last : undefined
-  }
   const finishRun = async (
     run: ActiveRun,
     loopResult: AgentRunResult | null,
@@ -291,17 +286,19 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         /* Each editor ends its run on disposal too. */
       })
     if (run.changes.length) {
-      const last = joined(run)
-      state.runs = last
-        ? [
-            ...state.runs.slice(0, -1),
-            {
-              ...last,
-              parts: [...(last.parts ?? []), run.id],
-              changes: [...last.changes, ...run.changes],
-            },
-          ]
-        : [...state.runs, { runId: run.id, changes: [...run.changes], undone: false }]
+      // a Continue joins the run it continues while that is still the latest record
+      const last = state.runs.at(-1)
+      state.runs =
+        run.continues && last && !last.undone && last.runId === continuable
+          ? [
+              ...state.runs.slice(0, -1),
+              {
+                ...last,
+                parts: [...(last.parts ?? []), run.id],
+                changes: [...last.changes, ...run.changes],
+              },
+            ]
+          : [...state.runs, { runId: run.id, changes: [...run.changes], undone: false }]
     }
     if (run.loop) {
       history = [...run.loop.messages]
@@ -468,14 +465,11 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         run.generation = state.access.generation
         if (!state.access.available) error = 'Configure an AI provider before sending.'
         else if (current(run)) {
-          const record = joined(run)
-          const continues = record && (record.parts?.at(-1) ?? record.runId)
           const contextReply = await Promise.race([
-            (async () => {
-              // it goes on with that run's work, not with the document before it
-              if (continues) await options.surface.listen?.({ show: 'after' }).catch(() => {})
-              return readContext(frozen.selectionId)
-            })(),
+            // on Before, the first edit would drop the run this conversation believes is there
+            Promise.resolve(options.surface.listen?.({ show: 'after' }))
+              .catch(() => {})
+              .then(() => readContext(frozen.selectionId)),
             new Promise<null>((resolve) => {
               run.endWait = () => resolve(null)
             }),
@@ -494,11 +488,14 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
             const standing = options.instructions
               ? await options.instructions().catch(() => '')
               : ''
+            const last = run.continues ? state.runs.at(-1) : undefined
             const begin = await options.surface.beginRun({
               runId: run.id,
               ...(context.selection ? { selectionId: context.selection.id } : {}),
               attachmentIds: attachments.map((attachment) => attachment.id),
-              ...(continues ? { continues } : {}),
+              ...(last && last.runId === continuable
+                ? { continues: last.parts?.at(-1) ?? last.runId }
+                : {}),
             })
             if (!begin.ok)
               error =

@@ -49,6 +49,7 @@
     {#each [['before', strings.listenBefore], ['after', strings.listenAfter]] as const as [side, label] (side)}
       <button
         type="button"
+        class="quiet-button"
         data-listen={side}
         aria-pressed={listening.shown === side}
         disabled={busy}
@@ -57,13 +58,14 @@
     {/each}
     <button
       type="button"
-      class="agent-listen-keep"
+      class="quiet-button"
       data-listen="keep"
       disabled={busy}
       onclick={() => void choose(ask({ keep: true }))}>{strings.listenKeep}</button
     >
     <button
       type="button"
+      class="quiet-button"
       data-listen="discard"
       disabled={busy}
       onclick={() => void choose(discard(record.runId))}>{strings.listenDiscard}</button
@@ -79,27 +81,11 @@
     padding: var(--space-2) var(--space-4);
     border-block-start: 1px solid var(--border);
   }
-  button {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: var(--space-1) var(--space-3);
-    background: var(--surface);
-    color: var(--text);
-    font-size: var(--text-sm);
-    cursor: pointer;
-  }
   button:disabled {
-    cursor: default;
     opacity: var(--disabled-opacity);
-  }
-  button:hover:enabled {
-    background: var(--hover);
   }
   button[aria-pressed='true'] {
     border-color: var(--color-border-brand);
     background: var(--pressed);
-  }
-  .agent-listen-keep {
-    margin-inline-start: auto;
   }
 </style>

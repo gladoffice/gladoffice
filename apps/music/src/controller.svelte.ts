@@ -184,11 +184,6 @@ export class MusicController {
     return this.redoStack.at(-1)?.id
   }
 
-  /** the latest step's scores, before and after it */
-  get lastEdit(): { before: MusicDoc; after: MusicDoc } | undefined {
-    return this.undoStack.at(-1)
-  }
-
   /** the latest `count` steps become one (docs/spec/ai.md, Hear an AI edit before it is kept) */
   join(count: number): void {
     const steps = this.undoStack.splice(-count)

@@ -6,7 +6,6 @@
  */
 import {
   applyMusicOps,
-  arrange,
   audioTranscribeOp,
   checkScore,
   loadStretchRhythm,
@@ -347,27 +346,6 @@ function editSummary(before: MusicDoc, after: MusicDoc, strings: MusicStrings): 
   return t('aiChangedScore')
 }
 
-/** What of a score is heard, to tell whether a run changed it (docs/spec/ai.md, Hear an AI edit). */
-function sounding(doc: MusicDoc): string {
-  const { bars, tempo, tracks } = arrange(doc)
-  const solo = doc.tracks.some((t) => t.mix.solo)
-  const heard = tracks.filter(
-    ({ track: { mix }, events }) => events.length && !mix.mute && (!solo || mix.solo),
-  )
-  return JSON.stringify([
-    doc.reference,
-    heard.length && [
-      doc.seed,
-      doc.master,
-      tempo,
-      heard.map(({ track, events }) => [track.id, track.instrument, track.mix, events]),
-      bars.flatMap(({ section: { mix, cutTails }, start }) =>
-        mix || cutTails ? [[start, mix, cutTails]] : [],
-      ),
-    ],
-  ])
-}
-
 export function createMusicAgentSurface(
   controller: MusicController,
   player: Pick<Player, 'moveTo'>,
@@ -382,11 +360,9 @@ export function createMusicAgentSurface(
     join: (count) => controller.join(count),
     step(to) {
       const before = controller.doc
-      if (controller[to]()) player.moveTo(before, controller.doc)
-    },
-    heard() {
-      const { before, after } = controller.lastEdit!
-      return sounding(before) !== sounding(after)
+      const moved = controller[to]()
+      if (moved) player.moveTo(before, controller.doc)
+      return moved
     },
   })
   /** transcriptions the dock asked about, by their ops, and the score's revision then */

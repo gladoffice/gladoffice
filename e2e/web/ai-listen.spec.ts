@@ -51,7 +51,7 @@ test('Audio: an AI edit is heard before and after, then discarded', async ({ pag
   const { dock, composer, row, button } = await ask(page, 'Make it quieter and shorter')
   await expect(playback).toContainText('Length 0:50.000')
 
-  // what plays goes on while the other side is made, and after it
+  // what plays goes on from the same second on the other side
   await playback.getByRole('button', { name: 'Play', exact: true }).click()
   const pause = playback.getByRole('button', { name: 'Pause', exact: true })
   await expect(pause).toBeVisible()
