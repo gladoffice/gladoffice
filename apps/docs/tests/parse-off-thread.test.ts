@@ -2,9 +2,10 @@
 // Modified by GladOffice.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseDocx, readSections, saveDocx } from '@gladoffice/docx-engine'
-import { parseDocxOffThread } from '../src/renderer/parse-off-thread'
+import { parseDocxOffThread, type ParseWorkerRequest } from '../src/renderer/parse-off-thread'
+import { createParseWorkerHandler } from '../src/renderer/parse-worker'
 import { blocksToPmDoc, pmDocOptions, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
 
 const fixture = () =>
@@ -42,4 +43,65 @@ describe('parse off the UI thread', () => {
     expect(reparsed.blocks.length).toBe(parsed.blocks.length)
     expect(reparsed.blocks.map((b) => b.docxIndex)).toEqual(parsed.blocks.map((b) => b.docxIndex))
   })
+})
+
+/** the module afresh, with a worker that runs the real handler, or crashes on its first message */
+async function withWorker(crash = false) {
+  const sent: ParseWorkerRequest[] = []
+  vi.stubGlobal(
+    'Worker',
+    class {
+      onmessage: ((e: MessageEvent) => void) | null = null
+      onerror: (() => void) | null = null
+      private handle = createParseWorkerHandler((msg) =>
+        setTimeout(() => this.onmessage?.({ data: msg } as MessageEvent)),
+      )
+      postMessage(msg: ParseWorkerRequest, transfer: Transferable[]) {
+        const data = structuredClone(msg, { transfer })
+        sent.push(data)
+        setTimeout(() => (crash ? this.onerror?.() : this.handle(data)))
+      }
+      terminate() {}
+    },
+  )
+  vi.resetModules()
+  const module = await import('../src/renderer/parse-off-thread')
+  const stats = () =>
+    (window as unknown as { __docsParseStats: { worker: number; inline: number } }).__docsParseStats
+  return { ...module, sent, stats }
+}
+
+describe('a new document', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.doUnmock('../src/renderer/engine-on-use')
+  })
+
+  it('is made and parsed in the worker', async () => {
+    const page = await withWorker()
+    const parsed = await page.parseBlankOffThread()
+    // its paragraph and its section
+    expect(parsed.blocks).toHaveLength(2)
+    expect(page.sent.map((msg) => 'source' in msg && 'blank' in msg.source)).toEqual([true])
+    expect(page.stats()).toEqual({ worker: 1, inline: 0 })
+  })
+
+  it('is made on the page after a worker crash, which loses a file', async () => {
+    const page = await withWorker(true)
+    expect((await page.parseBlankOffThread()).blocks).toHaveLength(2)
+    expect(page.stats()).toEqual({ worker: 0, inline: 1 })
+    await expect(page.parseDocxOffThread(fixture(), { owned: true })).rejects.toThrow(
+      'parse worker failed',
+    )
+  })
+})
+
+it("a file the worker refuses shows the worker's reason when the page's parser cannot load", async () => {
+  vi.doMock('../src/renderer/engine-on-use', () => {
+    throw new Error('Failed to fetch dynamically imported module')
+  })
+  const page = await withWorker()
+  await expect(page.parseDocxOffThread(new Uint8Array([1, 2, 3]))).rejects.toThrow(/zip/i)
+  vi.unstubAllGlobals()
+  vi.doUnmock('../src/renderer/engine-on-use')
 })

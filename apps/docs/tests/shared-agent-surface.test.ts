@@ -913,7 +913,7 @@ describe('library pictures and SVG assets (agent-editors.md)', () => {
     value(await f.call('insert_picture', { asset: 'star', afterBlockIndex: 0 }))
     const attrs = f.editor.state.doc.child(1).attrs
     expect(attrs.imageSvg).toMatch(/^data:image\/svg\+xml;base64,/)
-    expect(attrs.genImage.svg).toBeTruthy()
+    expect(attrs.genImage.svgBase64).toBeTruthy()
     expect(attrs.imageDataUrl).toMatch(/^data:image\/png;base64,/)
     // review r6 P2: the menu's size (the asset's 40 × 20), never the fallback's pixels
     expect([attrs.imageWidthPx, attrs.imageHeightPx]).toEqual([40, 20])

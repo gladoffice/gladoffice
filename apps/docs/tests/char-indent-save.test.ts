@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import { parseDocx, saveDocx, type Block } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
@@ -63,11 +63,17 @@ async function setFirstLine(editor: Editor, indentFirstLine: number | null) {
   expect(exec.isError).toBeFalsy()
 }
 
+/** the paragraph's own format, without the resolved values beside it */
+const own = (block: Block) => {
+  const { effective: _, ...format } = block.format ?? {}
+  return format
+}
+
 describe('character-unit indents: saving an indent edit', () => {
   it('parses the style indent into both paragraphs (12pt text: 2 chars = 480 twips)', async () => {
     const { parsed } = await openEditor()
     expect(parsed.blocks[0].rawPPr).toBeUndefined()
-    expect(parsed.blocks[0].format).toEqual({
+    expect(own(parsed.blocks[0])).toEqual({
       indentFirstLine: 480,
       charIndents: { firstLine: 200 },
     })
@@ -88,8 +94,8 @@ describe('character-unit indents: saving an indent edit', () => {
       '<w:pPr><w:ind w:firstLine="720" w:firstLineChars="0"/><w:jc w:val="both"/></w:pPr>',
     )
     // the edit wins over the style on reload — Word resolves it the same way
-    expect(reparsed.blocks[0].format).toEqual({ indentFirstLine: 720 })
-    expect(reparsed.blocks[1].format).toEqual({ align: 'justify', indentFirstLine: 720 })
+    expect(own(reparsed.blocks[0])).toEqual({ indentFirstLine: 720 })
+    expect(own(reparsed.blocks[1])).toEqual({ align: 'justify', indentFirstLine: 720 })
   })
 
   it('removing the first-line indent writes the bare cancel', async () => {
@@ -102,8 +108,8 @@ describe('character-unit indents: saving an indent edit', () => {
     const xml = reparsed.internal.documentXml
     expect(xml).toContain('<w:pPr><w:ind w:firstLineChars="0"/></w:pPr>')
     expect(xml).toContain('<w:pPr><w:ind w:firstLineChars="0"/><w:jc w:val="both"/></w:pPr>')
-    expect(reparsed.blocks[0].format).toBeUndefined()
-    expect(reparsed.blocks[1].format).toEqual({ align: 'justify' })
+    expect(own(reparsed.blocks[0])).toEqual({})
+    expect(own(reparsed.blocks[1])).toEqual({ align: 'justify' })
   })
 
   it('an unrelated edit keeps the paragraphs character-indented', async () => {
@@ -124,7 +130,7 @@ describe('character-unit indents: saving an indent edit', () => {
     const saved = await saveDocx(parsed, plan.saveBlocks)
     const reparsed = await parseDocx(saved)
     expect(reparsed.internal.documentXml).not.toContain('firstLineChars="0"')
-    expect(reparsed.blocks[1].format).toEqual({
+    expect(own(reparsed.blocks[1])).toEqual({
       align: 'center',
       indentFirstLine: 480,
       charIndents: { firstLine: 200 },

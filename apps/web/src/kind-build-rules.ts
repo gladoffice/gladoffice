@@ -95,6 +95,10 @@ export const artboardWorkerParts: AfterOpenRule[] = [
 ]
 export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
+  {
+    worker: /(?:^|\/)(?:markup-worker|marked\.esm)-[^/]+\.js$/,
+    why: 'reads the Markdown or HTML of a paste, an opened or an inserted file',
+  },
 ]
 
 /** the .docx build worker's own lazy parts (`workerPartsOnUse`) */
@@ -110,7 +114,7 @@ export const docsWorkerParts: AfterOpenRule[] = [
   {
     // the worker's own copy, not the page's: the page's sha2 chunk is a different file
     module: /\/node_modules\/@noble\/hashes\/sha2\.js$/,
-    why: "the SHA-256 the .docx build loads with every Save for paragraph ids and new picture names (docx-engine's sha256-hex.ts), so a first offline save finds it",
+    why: "the SHA-256 the .docx build loads with every Save for paragraph ids and new picture names (docx-engine's src/glad/sha256-hex.ts), so a first offline save finds it",
   },
   {
     module: /\/packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding)\.ts$/,

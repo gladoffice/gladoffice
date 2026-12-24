@@ -51,7 +51,7 @@ async function saveAndReopen(editor: Editor, parsed: Parsed) {
   const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
   const bytes = await saveDocx(parsed, plan.saveBlocks)
   // saved as the app saves: the field check after the writer
-  checkFields(parsed.internal.originalBytes, bytes)
+  checkFields(parsed.internal.originalBytes, bytes, [])
   const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
   const blocks = (await parseDocx(bytes)).blocks.filter((block) => !block.hidden)
   return { xml, blocks }

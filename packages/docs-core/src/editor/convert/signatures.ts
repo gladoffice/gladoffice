@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Block, GeneratedBlock, ParaFormat, Run } from '@gladoffice/docx-engine'
 import { mergeRuns, charFormatKey, revisionKey } from './generated-blocks'
+import { keptKey } from './run-kept'
 
 // ---- signatures: "did the user actually change this block?" ----
 
@@ -49,7 +50,8 @@ export function normalizedRuns(runs: Run[]): unknown[] {
           r.xeTerm ?? null,
           r.refField ?? null,
           r.instrField ?? null,
-          r.zoteroFieldPart ?? null,
+          // the editor numbers a field of one run that the reader left without a part
+          r.zoteroFieldPart === 'single' ? null : (r.zoteroFieldPart ?? null),
           r.fldCodeXml ?? null,
           r.fldBeginXml ?? null,
           r.fldDirty ?? null,
@@ -60,6 +62,7 @@ export function normalizedRuns(runs: Run[]): unknown[] {
           r.ptab ?? null,
           r.ruby?.xml ?? null,
           r.image?.xml ?? null,
+          ...keptKey(r),
         ],
   )
 }
@@ -122,8 +125,8 @@ export function signatureOfBlock(block: Block): string {
     runs: normalizedRuns(block.runs ?? []),
     // include pPrChangeInfo in signature: present = has pPrChange, absent = clean
     pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
-    paraMarkIns: block.paraMarkIns ?? null,
-    paraMarkDel: block.paraMarkDel ?? null,
+    paraMarkIns: block.paraMarkIns ? JSON.stringify(block.paraMarkIns) : null,
+    paraMarkDel: block.paraMarkDel ? JSON.stringify(block.paraMarkDel) : null,
   })
 }
 

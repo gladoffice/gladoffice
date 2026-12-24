@@ -16,6 +16,7 @@ import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
 import { packedFiles } from './config/packed-files'
 import { buildInputs } from './config/build-inputs'
+import { engineSlices } from './config/engine-slices'
 import { trimPreloads } from './config/preload-deps'
 import { sharedLibraryChunk } from './config/shared-library-chunk'
 import { workspaceAliases } from './config/workspace-aliases'
@@ -99,6 +100,8 @@ export default defineConfig(({ command }) => ({
     webBoundary(),
     precomputedCjkRegex(),
     noLanguageDetection(),
+    // the Word parser stays out of Docs' first open (config/engine-slices.ts)
+    engineSlices(),
     // /new/<type> to the app's hash route (docs/spec/shell.md, New links)
     newLinks(),
     // Static site pages (docs/spec/site-pages.md)

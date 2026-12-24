@@ -1675,6 +1675,8 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
     PDF with PDFium (`render`). An import of it on the page fails.
   - No Markdown parse worker: Markdown paste and files never run in an export, and
     `markdown-docx`'s jobs run on the page when the worker cannot load.
+  - No Docs parse worker, which holds the Word engine a second time: the page parses the
+    document itself.
   - One copy of each metric-compatible face (Carlito, Liberation Sans, Serif and Mono,
     Caladea): the WOFF2 ships, and when the PDF writer asks for the `.ttf` the CLI unpacks
     the WOFF2 into it (`@gladoffice/fonts/woff2`, once per process).
@@ -1825,7 +1827,7 @@ browser): `convert docx→pdf writes the Docs editor's PDF with its pages and te
 a PDF from a Word file`; without a browser: `docx→pdf without a browser answers
 unavailable, needing a browser, naming Chrome`. (`packages/cli/tests/office-page.test.ts`, no browser): `office pages are one ES
 module per editor importing shared chunks`, `office pages leave out pdf.js, other languages'
-hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CLI decodes a `.gladdoc` to docx and a `.gladsheet` to xlsx before the page opens it), `the Sheets engine worker on the office page is the engine without its save tasks` (the page opens an xlsx and exports its PDF: the CSV open, the save plan and the Office compatibility repair that Sheets runs in its engine worker are modules that refuse there; the hash and the part-name repair the opening asks for, `part-case-task.ts`, stay), `office pages leave out the Docs .docx save worker and save serialization` (the
+hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CLI decodes a `.gladdoc` to docx and a `.gladsheet` to xlsx before the page opens it), `the Sheets engine worker on the office page is the engine without its save tasks` (the page opens an xlsx and exports its PDF: the CSV open, the save plan and the Office compatibility repair that Sheets runs in its engine worker are modules that refuse there; the hash and the part-name repair the opening asks for, `part-case-task.ts`, stay), `office pages parse the document without a worker`, `office pages leave out the Docs .docx save worker and save serialization` (the
 page never saves a .docx; were a build asked for, its fetch of the worker fails and the build
 runs on the page, as with the Markdown worker; the save's serialization, `doc-bytes.ts`, is a
 module that refuses there), `office pages ship each metric-compatible face once, as

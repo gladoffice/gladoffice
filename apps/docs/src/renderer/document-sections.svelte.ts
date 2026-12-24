@@ -35,6 +35,7 @@ import { insertInlineField } from './inline-field-actions'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import type { DocumentState } from './document-state.svelte'
+import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentFile } from './document-file.svelte'
@@ -387,12 +388,12 @@ export function createDocumentSections(
       const { state, view } = editor
       const jobs: Array<{ from: number; to: number; text: string; marks: readonly PmMark[] }> = []
       state.doc.descendants((node, pos) => {
-        if (!node.isText) return
-        const mark = node.marks.find((m) => m.type.name === 'instrField')
+        const marks = fieldMarks(node)
+        const mark = marks.find((m) => m.type.name === 'instrField')
         if (!mark) return
         const next = fieldValue(String(mark.attrs.instr))
         if (next && next !== node.text) {
-          jobs.push({ from: pos, to: pos + node.nodeSize, text: next, marks: node.marks })
+          jobs.push({ from: pos, to: pos + node.nodeSize, text: next, marks })
         }
       })
       if (jobs.length === 0) {
