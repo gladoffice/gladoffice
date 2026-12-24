@@ -36,6 +36,7 @@
       if (players.get(el.id) === p) players.delete(el.id)
     }
   })
+  $effect(() => (player ? show?.join?.(el.id, player) : undefined))
   // a clip stops playing when it is no longer selected
   $effect(() => {
     if (playing && !canvasHost.selection().includes(el.id)) stop()

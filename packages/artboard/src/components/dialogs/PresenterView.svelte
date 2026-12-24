@@ -184,9 +184,11 @@
     show={session.show}
     onKey={audienceKey}
     onWheel={session.onWheel}
+    onFollow={session.follow}
     onplayed={session.played}
     onPresenter={launched && !presenter ? reopen : undefined}
     tools={session.tools}
+    clips={session.clips}
     motion={session.motion}
     number={session.number}
   />
