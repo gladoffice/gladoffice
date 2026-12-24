@@ -6,6 +6,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterAll, afterEach, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { applyFilterCriteria } from '../src/renderer/univer-sync/filters'
+import { applyRowProperties } from '../src/renderer/univer-sync/row-properties'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
 
@@ -36,6 +37,8 @@ const hiding = (bytes: Uint8Array, ...rows: number[]) => {
 }
 const open = async (inside: string, ...hidden: number[]) => {
   f = await editWorkbook(client, hiding(madeWorkbook(filter(inside)), ...hidden))
+  const rows = hidden.map((row) => ({ row: row - 1, hidden: true }))
+  applyRowProperties(f.runtime, f.worksheet, f.state, 'data', rows)
 }
 const only = (column: string, ...shown: number[]) =>
   applyFilterCriteria(f.worksheet, column, { values: shown.map(String) })
