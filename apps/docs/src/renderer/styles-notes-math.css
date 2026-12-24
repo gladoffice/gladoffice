@@ -53,8 +53,14 @@
   text-indent: 0;
 }
 
+/* the equation is as wide as the paragraph: an indent, set inline, would push it out */
+.doc-math-alone {
+  text-indent: 0 !important;
+}
+
 .doc-inline-math[data-display] math {
   margin: 0 auto;
+  font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', serif;
 }
 
 .doc-inline-math[data-display='left'] math {
