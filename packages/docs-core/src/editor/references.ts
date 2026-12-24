@@ -4,6 +4,7 @@ import type { Editor, JSONContent } from '@tiptap/core'
 import {
   bibliographyLine,
   citationText,
+  decodeEntities,
   generateCaptionXml,
   generateIndexFieldXml,
   generateTocFieldXml,
@@ -32,17 +33,60 @@ function insertAt(editor: Editor, content: JSONContent | JSONContent[], at?: num
   ;(at === undefined ? chain.insertContent(content) : chain.insertContentAt(at, content)).run()
 }
 
-function collectTocEntries(editor: Editor, headingPages?: () => number[] | null): TocEntry[] {
-  const entries = collectHeadings(editor.state.doc, editor.storage.listNumbering?.styles).map(
-    ({ level, text }) => ({ level, text }),
-  )
-  const pages = headingPages?.()
-  return pages?.length === entries.length
-    ? entries.map((entry, index) => ({ ...entry, pageNo: pages[index] }))
-    : entries
+/** what a contents field lists: its heading levels (\o, \u) and named styles (\t) */
+function tocSources(instruction: string) {
+  const switches = instruction.replace(/"[^"]*"/g, '')
+  const range = /\\o\s*"\s*(\d)\s*-\s*(\d)/i.exec(instruction)
+  const [from, to] = range ? [Number(range[1]), Number(range[2])] : [1, 9]
+  const named = (/\\t\s*"([^"]*)"/i.exec(instruction)?.[1] ?? '').split(/[,;]/)
+  const levelOf = new Map<string, number>()
+  for (let i = 0; i + 1 < named.length; i += 2)
+    levelOf.set(named[i]!.trim().toLowerCase(), Number(named[i + 1]) || 1)
+  const headings = /\\[ou]/i.test(switches) || !/\\[tfl]/i.test(switches)
+  return { levelOf, takes: (level: number) => headings && level >= from && level <= to }
 }
-function tocFieldNodes(entries: TocEntry[], t: TFunc): JSONContent[] {
-  return generateTocFieldXml(entries).map((xml, i) => ({
+function collectTocEntries(
+  editor: Editor,
+  headingPages?: () => number[] | null,
+  instruction = '',
+): TocEntry[] {
+  const { doc } = editor.state
+  const styles = editor.storage.listNumbering?.styles
+  const headings = collectHeadings(doc, styles)
+  const pages = headingPages?.()
+  const paged = pages?.length === headings.length
+  const indexOf = new Map(headings.map((heading, index) => [heading.pos, index]))
+  const { levelOf, takes } = tocSources(instruction)
+  const entries: TocEntry[] = []
+  doc.forEach((node, pos) => {
+    const index = indexOf.get(pos) ?? -1
+    const own = headings[index]?.level
+    const style = styles?.get(String(node.attrs.styleId))?.name.toLowerCase() ?? ''
+    const level = levelOf.get(style) ?? (own && takes(own) ? own : undefined)
+    if (level === undefined || !node.textContent.trim()) return
+    entries.push({
+      level,
+      text: node.textContent,
+      ...(paged && own ? { pageNo: pages![index] } : {}),
+    })
+  })
+  return entries
+}
+/** the instruction of the contents field that begins in `xml`; a list of captions (\c, \a) is none */
+function tocInstruction(xml: string): string | null {
+  const at = xml.search(/<w:instrText[^>]*>\s*TOC[\s\\]/)
+  if (at < 0) return null
+  const code = xml.slice(at).split(/w:fldCharType=["'](?:separate|end)/)[0]!
+  const parts = [...code.matchAll(/<w:instrText[^>]*>([^<]*)</g)].map((m) => decodeEntities(m[1]!))
+  const instruction = parts.join('')
+  return /\\[ac]/i.test(instruction.replace(/"[^"]*"/g, '')) ? null : instruction
+}
+function tocFieldNodes(
+  entries: TocEntry[],
+  t: TFunc,
+  field?: { instruction: string; tab?: string },
+): JSONContent[] {
+  return generateTocFieldXml(entries, field).map((xml, i) => ({
     type: 'docProtected',
     attrs: {
       docxIndex: null,
@@ -80,8 +124,8 @@ export function updateReferencesToc(
   t: TFunc,
   headingPages?: () => number[] | null,
 ) {
-  const entries = collectTocEntries(editor, headingPages)
-  if (!entries.length) return 'ribbonTocNoHeadings' as const
+  let instruction: string | null = null
+  let region = ''
   let from = -1
   let to = -1
   let keepPageBreak = false
@@ -91,11 +135,12 @@ export function updateReferencesToc(
     if (found) return
     const xml = xmlOfNode(node, blocks)
     if (from === -1) {
-      if (/<w:instrText[^>]*>\s*TOC[\s\\]/.test(xml)) {
-        from = offset
-        depth = 0
-      } else return
+      instruction = tocInstruction(xml)
+      if (instruction === null) return
+      from = offset
+      depth = 0
     }
+    region += xml
     depth += (xml.match(/w:fldCharType="begin"/g) ?? []).length
     depth -= (xml.match(/w:fldCharType="end"/g) ?? []).length
     if (depth <= 0) {
@@ -104,8 +149,16 @@ export function updateReferencesToc(
       found = true
     }
   })
-  if (from === -1 || !found) return 'ribbonTocNotFound' as const
-  const nodes = tocFieldNodes(entries, t)
+  if (instruction === null || !found) return 'ribbonTocNotFound' as const
+  const entries = collectTocEntries(editor, headingPages, instruction)
+  if (!entries.length) return 'ribbonTocNoHeadings' as const
+  // the lines' own right tab stop; none on contents lines: their style has it
+  const tab = region.match(/<w:tab\s[^>]*w:val=["']right["'][^>]*\/>/g)?.at(-1)
+  const styled = /<w:pStyle\s[^>]*w:val=["']TOC/i.test(region)
+  const nodes = tocFieldNodes(entries, t, {
+    instruction,
+    tab: tab ?? (styled ? '' : undefined),
+  })
   if (keepPageBreak)
     nodes.push({
       type: 'docProtected',

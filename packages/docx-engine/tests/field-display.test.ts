@@ -586,7 +586,7 @@ describe('generateTocFieldXml', () => {
     expect(frags).toHaveLength(3)
     // field structure: dirty begin + instruction in the first, single end in the last
     expect(frags[0]).toContain('w:fldCharType="begin" w:dirty="true"')
-    expect(frags[0]).toContain(' TOC \\o "1-2" \\h \\z \\u ')
+    expect(frags[0]).toContain(' TOC \\o "1-3" \\h \\z \\u ')
     expect(frags[0]).toContain('<w:pStyle w:val="TOC1"/>')
     expect(frags[1]).toContain('<w:pStyle w:val="TOC2"/>')
     expect(frags[1]).toContain('&lt;特殊&amp;字符&gt;')
