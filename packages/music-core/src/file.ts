@@ -31,6 +31,7 @@ import {
   VOICE_NUMBERS,
   durationTicks,
   eventPitches,
+  loosePair,
   sectionContexts,
   tupletWritten,
   validDuration,
@@ -662,10 +663,8 @@ export function validateBarEvents(
   for (const voice of VOICE_NUMBERS) {
     const indices = events.flatMap((e, i) => ((e.voice ?? 1) === voice ? [i] : []))
     const own = voiceEvents(events, voice)
-    own.forEach((event, i) => {
-      if (!event.trem?.pair) return
-      const next = own.slice(i + 1).find((n) => !n.grace)
-      if (!next || next.pitch === null || next.trem?.pair)
+    own.forEach((_, i) => {
+      if (loosePair(own, i))
         throw new MusicFileError(
           'a two-note tremolo needs a following note in its voice and bar',
           `${at}[${indices[i]}].trem`,

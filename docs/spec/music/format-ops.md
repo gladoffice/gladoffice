@@ -235,7 +235,8 @@ outside 1-24000`). A voice of a newer `engine` is checked only for its size (an 
     `openMusicFile` (what the editor opens with) loads it when the score needs it and reads
     again; the CLI and `readMusicPackage` import it. A song whose sounds are kept in this
     session never opened with them, so the editor's Save loads it before reading the score
-    back, and `loadStretchRhythm` loads it with the stretch engine. Tests
+    back. The read at the end of a batch leaves kept voices out, as no op writes one, so it
+    needs no check. Tests
     (`packages/music-core/tests/voice-check-lazy.test.ts`): `a file without kept sounds never
 loads the voice check; one with them loads it on open`;
     (`packages/music-core/tests/voice-check-stretch.test.ts`): `music ops stretchRhythm
@@ -611,7 +612,21 @@ repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?, tempoAt?}`: `null` (o
   mid-bar tempos increase, lie inside the bar and are at most 64; its chords lie inside its
   beats), whichever op touched it, and an op that leaves one wrong is refused, naming the
   bar ("A bar 1: the chord on beat 5 lies past the bar's 4 beats"). The check walks the
-  bars once, as the re-fill does, so it costs no read of the file. The command line reads
+  bars once, as the re-fill does, so it costs no read of the file. At its end the batch reads
+  back the bars it changed, as the file's reader does (`changedBarsOpen`; the other bars go
+  without their notes, so a small edit of a long score stays quick). When that read fails,
+  the batch runs once more with a read after each op, and the op that broke a bar is refused
+  under its own index and name: "the result would not open as a score (…); nothing was
+  changed". So `setExpression` refuses a two-note tremolo with no note after it, unless a
+  later op of the batch writes that note. An op that takes the second note of a two-note
+  tremolo away (a deletion, a rest) leaves the first as a plain note of its length, the
+  least loss, as the MusicXML import does, and its summary line says so
+  (`loosePairs`). `partial` is at least a 64th (3 ticks), the shortest rest a bar can
+  hold. Tests (`packages/music-core/tests/limits.test.ts`): each op of the catalog `takes no
+value at or past a limit that the file does not`, `a pickup bar shorter than a 64th is
+refused`, `a two-note tremolo with no second note is refused, by its own index`, `a
+two-note tremolo whose second note goes is a plain note, and is said`, `a chord given
+another pitch keeps the velocity and tie of each pitch it keeps`. The command line reads
   every file it writes back first (`serializeReadable`: `music apply`, `music create`,
   `music conform`, `convert` to .gladmusic, a MIDI import included) and refuses, writing
   nothing, a score that would not open again. The editor's Save does the same, and so does
@@ -833,11 +848,8 @@ every bar a cut ramp is spread over`), and a pickup becomes a pickup of half its
     would land on one beat, when a ramp would pass 512 bars, when a ramp that starts
     inside a bar (`ramp.at`) starts in the range, when a new bar line would
     fall off the 64th grid (an odd pickup), or when a section would pass its bar limit;
-    no failure of the re-barring leaves the op as an error. The whole score is read once,
-    at the end of the batch that stretched (`applyMusicOps`), so many spans cost one read
-    and a batch whose other ops left any part of the score unreadable is refused at the
-    stretch, with nothing changed (the first stretch after which it no longer opens is
-    named). Mid-bar tempos and chords are checked after every op, the stretch included
+    no failure of the re-barring leaves the op as an error. The bars it changed are read
+    back at the end of the batch, like every op's (Every op ends with a score that opens). Mid-bar tempos and chords are checked after every op, the stretch included
     (setBar, Every op ends with a score that opens): a stretch that would merge more
     than 64 mid-bar tempos into a bar, or a batch whose other ops left a bar wrong, is
     refused at that op, naming the bar. The command line writes
