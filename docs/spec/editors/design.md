@@ -1147,7 +1147,10 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   - Double-click edits in place, in a `contenteditable` box with one block per paragraph
     and one `span` per run. While editing, the DOM owns the text; every `input` is read
     back into runs by a small serializer (`<div>`/`<p>`/`<br>` end a paragraph, a run's
-    style comes from its span) and stored without a new undo step.
+    style comes from its span) and stored without a new undo step. That includes a word an
+    input method still composes: a phone keyboard keeps each word open until a space or a
+    suggestion, so the document must already hold it when a tap, another page, Present, Save
+    or a recovery copy comes first. Escape during a composition belongs to the input method.
   - The DOM is rewritten from the model only for a style command, never while an IME
     composition is open; the selection is restored by character offsets. Paste inserts
     plain text in the style at the caret.
@@ -1185,6 +1188,11 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   - `fonts of every run are embedded`
   - `template runs set only fonts, weights and widths, paragraphs only alignment and direction`
   - `a text edit session with style commands is one undo step`
+  - `a word still being composed is kept when %s ends the text edit`, `a save and the unsaved
+mark have the word still being composed; the box is not redrawn`, `Escape of an input method
+keeps the text edit open; the next Escape ends it` (`canvas/habits-text.test.ts`), `a word the
+phone keyboard still composes is kept when a tap ends the text edit`
+    (`e2e/web/phone-touch.spec.ts`)
   - `undo inside a text box steps back through its typing and style commands in order`,
     `undo in a text box takes back typing and Ctrl+B in order` (`e2e/web/slides-text.spec.ts`)
   - `Ctrl+K in a text box opens the Link popover and Ctrl+P the Print dialog`

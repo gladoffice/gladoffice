@@ -2,8 +2,17 @@
 // @vitest-environment jsdom
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
+import { editor } from '../../store/editorStore.svelte'
 import { createShape, createText } from '../../utils/factory'
-import { closeEditor, elements, nodeOf, openEditor, stubBrowser } from '../test-editor'
+import {
+  closeEditor,
+  cmd,
+  elements,
+  nodeOf,
+  openEditor,
+  pointer,
+  stubBrowser,
+} from '../test-editor'
 
 beforeAll(stubBrowser)
 afterEach(closeEditor)
@@ -63,4 +72,61 @@ it('a list shows its bullets while it is edited', async () => {
     ['list-item', 'disc'],
     ['list-item', 'disc'],
   ])
+})
+
+/** a phone keyboard's word, still composed: no compositionend until a space or a suggestion */
+function compose(box: HTMLElement, text: string) {
+  box.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+  box.textContent = text
+  const typed = { bubbles: true, isComposing: true, inputType: 'insertCompositionText' }
+  box.dispatchEvent(new InputEvent('input', { ...typed, data: text }))
+}
+
+it.each([
+  ['a tap beside it', () => pointer(cmd('canvas.marquee')!, 'pointerdown', 900, 900)],
+  ['another page', () => editor.setPageIndex(1)],
+  ['a command', () => editor.stopTextEdit()],
+])('a word still being composed is kept when %s ends the text edit', async (_, end) => {
+  const text = createText({ id: 'text', x: 100, y: 100, text: 'Your headline' })
+  await openEditor([text])
+  editor.addPage()
+  editor.setPageIndex(0)
+  flushSync()
+  compose(editText(text.id), 'Summer party')
+  end()
+  flushSync()
+  expect(editor.editingTextId).toBeNull()
+  const kept = () => editor.doc.pages[0]!.elements.find((el) => el.id === 'text')
+  expect(kept()).toMatchObject({ text: 'Summer party' })
+})
+
+it('a save and the unsaved mark have the word still being composed; the box is not redrawn', async () => {
+  const text = createText({ id: 'text', text: 'Your headline' })
+  await openEditor([text])
+  const box = editText(text.id)
+  compose(box, 'Sale')
+  const node = box.firstChild
+  flushSync()
+  // the shell takes a recovery copy, when the page is hidden, of an unsaved tab only
+  expect(editor.dirty).toBe(true)
+  expect(editor.documentNow.pages[0]!.elements[0]).toMatchObject({ text: 'Sale' })
+  expect(box.firstChild).toBe(node)
+  expect(editor.editingTextId).toBe('text')
+})
+
+it('Escape of an input method keeps the text edit open; the next Escape ends it', async () => {
+  const text = createText({ id: 'text', text: 'Your headline' })
+  await openEditor([text])
+  const box = editText(text.id)
+  compose(box, 'Sale')
+  const escape = (isComposing: boolean) => {
+    const key = { key: 'Escape', isComposing, bubbles: true, cancelable: true }
+    box.dispatchEvent(new KeyboardEvent('keydown', key))
+    flushSync()
+  }
+  escape(true)
+  expect(editor.editingTextId).toBe('text')
+  escape(false)
+  expect(editor.editingTextId).toBeNull()
+  expect(elements()[0]).toMatchObject({ text: 'Sale' })
 })
