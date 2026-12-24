@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `6f20ab6380`    | 6430          |
-| docx-engine  | `6f20ab6380`    | 3045          |
+| docx-engine  | `6f20ab6380`    | 3049          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -371,6 +371,7 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/resource-cleanup.ts`: the picture under Word's artistic effect. Test: `tests/replace-image-vml.test.ts`.
 - `src/run-picture.ts`: turned and resized in one step. Test: `tests/image-edit.test.ts`.
 - `src/revision-xml.ts`: a table that loses its last row goes.
+- `src/media-reduce.ts`: the pictures of a plan have a fixed order (`check:locale-calls`).
 - `src/blank.ts`, `src/chart.ts`: JSZip loads with the first zip they write or patch, and
   `src/index.ts`: the small helpers Docs' first open calls come from `src/glad/page-helpers.ts`
   (docs/spec/quality.md, What Docs loads only on use). Test: `apps/web/tests/engine-slices.test.ts`.

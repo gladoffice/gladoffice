@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Reduce File Size: which raster pictures of a package are stored at more
  * pixels than the largest size any drawing shows them at needs. The
@@ -313,7 +315,7 @@ export async function planMediaReduction(
   }
 
   const plan: MediaReductionPlan = { targets: [], kept: [] }
-  for (const [partPath, need] of [...needs].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [partPath, need] of [...needs].sort(([a], [b]) => a.localeCompare(b, 'en'))) {
     const mime = rasterMime(partPath)
     if (!mime) {
       plan.kept.push({ partPath, reason: 'format' })
