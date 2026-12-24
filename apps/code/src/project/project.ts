@@ -21,7 +21,7 @@ export interface ProjectListing {
   hidden: number
 }
 
-type ProjectErrorCode = 'bad-path' | 'exists' | 'missing' | 'too-large' | 'not-text'
+type ProjectErrorCode = 'bad-path' | 'exists' | 'missing' | 'too-large' | 'not-text' | 'changed'
 
 export class ProjectError extends Error {
   constructor(
@@ -43,33 +43,38 @@ function pathParts(path: string): string[] {
 }
 
 /** A new file's name: one path part, no separators. */
-function checkName(name: string): string {
+export function checkName(name: string): string {
   const trimmed = name.trim()
   if (!trimmed || trimmed.includes('/')) throw new ProjectError('bad-path', name)
   pathParts(trimmed)
   return trimmed
 }
 
-const joinPath = (folder: string, name: string) => (folder ? `${folder}/${name}` : name)
+export const joinPath = (folder: string, name: string) => (folder ? `${folder}/${name}` : name)
 export const parentOf = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf('/')))
 export const nameOf = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 
-async function folderAt(root: PackageDirectory, parts: string[]): Promise<PackageDirectory> {
+async function folderAt(
+  root: PackageDirectory,
+  parts: string[],
+  create = false,
+): Promise<PackageDirectory> {
   let dir = root
   for (const part of parts) {
     try {
-      dir = await dir.directory(part)
-    } catch {
+      dir = await dir.directory(part, create)
+    } catch (error) {
+      if (create) throw error
       throw new ProjectError('missing', parts.join('/'))
     }
   }
   return dir
 }
 
-async function parentAndName(root: PackageDirectory, path: string) {
+async function parentAndName(root: PackageDirectory, path: string, create = false) {
   const parts = pathParts(path)
   if (!parts.length) throw new ProjectError('bad-path', path)
-  return { dir: await folderAt(root, parts.slice(0, -1)), name: parts.at(-1)! }
+  return { dir: await folderAt(root, parts.slice(0, -1), create), name: parts.at(-1)! }
 }
 
 const byKindThenName = (a: ProjectEntry, b: ProjectEntry) =>
@@ -141,26 +146,31 @@ export async function changedOnDisk(
   }
 }
 
+/** The folders on the way are made when they are not there. */
 export async function writeProjectFile(
   root: PackageDirectory,
   path: string,
   text: string,
 ): Promise<void> {
-  const { dir, name } = await parentAndName(root, path)
+  const { dir, name } = await parentAndName(root, path, true)
   await dir.write(name, new TextEncoder().encode(text))
 }
 
-/** A new, empty file in `folder`; its path. */
+/** A new file; a write that fails leaves no empty one behind. */
 export async function createProjectFile(
   root: PackageDirectory,
-  folder: string,
-  name: string,
-): Promise<string> {
-  const path = joinPath(folder, checkName(name))
-  const { dir, name: leaf } = await parentAndName(root, path)
-  if (await exists(dir, leaf)) throw new ProjectError('exists', path)
-  await dir.write(leaf, new Uint8Array())
-  return path
+  path: string,
+  text: string,
+): Promise<void> {
+  const { dir, name } = await parentAndName(root, path, true)
+  if (await exists(dir, name)) throw new ProjectError('exists', path)
+  try {
+    await dir.write(name, new TextEncoder().encode(text))
+  } catch (error) {
+    const left = await dir.read(name).catch(() => undefined)
+    if (left?.length === 0) await dir.remove(name, 'file').catch(() => {})
+    throw error
+  }
 }
 
 /** The file under a new name in its folder (written, then the old one removed); its path. */
@@ -168,11 +178,14 @@ export async function renameProjectFile(
   root: PackageDirectory,
   path: string,
   newName: string,
+  /** throws when the new path is taken by something not on disk yet */
+  assertFree: (path: string) => void = () => {},
 ): Promise<string> {
   const { dir, name } = await parentAndName(root, path)
   const leaf = checkName(newName)
   const target = joinPath(parentOf(path), leaf)
   if (leaf === name) return path
+  assertFree(target)
   if (await exists(dir, leaf, name)) throw new ProjectError('exists', target)
   const bytes = await dir.read(name)
   if (leaf.toLowerCase() === name.toLowerCase()) {

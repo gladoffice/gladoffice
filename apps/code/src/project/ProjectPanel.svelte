@@ -2,39 +2,15 @@
 <!-- docs/spec/editors/code-text.md, Project folder -->
 <script lang="ts">
   import type { Platform } from '@gladoffice/platform'
-  import type { DirectoryHandleLike, PackageDirectory } from '@gladoffice/platform/package-folder'
-  import {
-    changedOnDisk,
-    createProjectFile,
-    deleteProjectFile,
-    nameOf,
-    parentOf,
-    ProjectError,
-    readProjectFile,
-    renameProjectFile,
-    writeProjectFile,
-  } from './project'
-  import {
-    closeTab,
-    collapse,
-    emptyTree,
-    expand,
-    isEdited,
-    openTab,
-    stageTab,
-    refresh,
-    renameTab,
-    rows,
-    treeKey,
-    type ProjectTab,
-    type TreeRow,
-  } from './tree'
+  import type { DirectoryHandleLike } from '@gladoffice/platform/package-folder'
+  import { nameOf, parentOf, ProjectError } from './project'
+  import { collapse, emptyTree, expand, refresh, rows, treeKey, type TreeRow } from './tree'
+  import { ProjectFiles, type OpenFile } from './files.svelte'
   import { translate, type CodeKey, type CodeStrings } from '../strings'
   import type { Params } from '@gladoffice/i18n'
   import ProjectText from './ProjectText.svelte'
   import type { ProjectHost } from './agent'
   import { onMount, tick } from 'svelte'
-  import type { EditorView } from '@codemirror/view'
 
   let {
     platform,
@@ -51,37 +27,25 @@
 
   const t = (key: CodeKey, params?: Params) => translate(strings, key, params)
 
-  $effect(() => onUnsaved?.(tabs.filter(isEdited).length))
+  let project = $state.raw<ProjectFiles | null>(null)
+  const unsaved = $derived(project?.open.filter((file) => file.edited).length ?? 0)
 
-  // each open tab's CodeMirror view, for the assistant's staged writes
-  const views = new Map<string, EditorView>()
+  $effect(() => onUnsaved?.(unsaved))
+  onMount(() => onHost?.({ project: () => project }))
 
-  /** The assistant's write: the file's tab gets the text as one undoable, unsaved edit. */
-  async function stage(path: string, text: string) {
-    tabs = await stageTab(root!, tabs, path)
-    active = path
-    await tick()
-    const view = views.get(path)!
-    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } })
-  }
-
-  onMount(() =>
-    onHost?.({
-      root: () => root,
-      text: (path) => tabs.find((tab) => tab.path === path)?.text,
-      stage,
-    }),
-  )
+  const ask = (about: 'replace' | 'close', path: string) =>
+    about === 'close'
+      ? platform.dialogs.confirm(t('projectConfirmClose', { name: nameOf(path) }))
+      : platform.dialogs.confirm(t('projectChangedOnDisk', { name: nameOf(path) }), {
+          confirm: t('searchReplaceOne'),
+        })
 
   const canPick = $derived(
     platform.files.canSaveFolders?.() === true && !!platform.files.pickProjectFolder,
   )
-  let root = $state.raw<PackageDirectory | null>(null)
   let tree = $state.raw(emptyTree())
   // a new array on every change: the rows follow the tree's listings
   let visible = $state.raw<TreeRow[]>([])
-  let tabs = $state.raw<ProjectTab[]>([])
-  let active = $state<string | null>(null)
   let selected = $state<string | null>(null)
   let notice = $state<string | null>(null)
   // the inline name field: a new file in `folder`, or a new name for `path`
@@ -89,7 +53,6 @@
     null,
   )
   let nameValue = $state('')
-  const activeTab = $derived(tabs.find((tab) => tab.path === active))
 
   function report(error: unknown, path = '') {
     const name = nameOf(path)
@@ -100,6 +63,7 @@
         missing: 'projectErrorMissing',
         'too-large': 'projectErrorTooLarge',
         'not-text': 'projectErrorNotText',
+        changed: 'projectChangedOnDisk',
       } as const
       notice = t(key[error.code], { name: nameOf(error.path) || name })
     } else notice = t('projectErrorOther', { error: (error as Error)?.message ?? String(error) })
@@ -118,7 +82,7 @@
   async function openFolder() {
     const handle = await platform.files.pickProjectFolder!()
     if (!handle) return
-    const count = tabs.filter(isEdited).length
+    const count = unsaved
     if (count && !(await platform.dialogs.confirm(t('projectUnsavedFiles', { count })))) return
     await show(handle)
     await platform.files.rememberProjectFolder?.(handle)
@@ -127,12 +91,13 @@
   async function show(handle: DirectoryHandleLike) {
     const { fsaDirectory } = await import('@gladoffice/platform/package-folder')
     reopen = null
-    root = fsaDirectory(handle)
+    project = new ProjectFiles(fsaDirectory(handle), ask)
     tree = emptyTree()
-    tabs = []
-    active = null
-    await run(() => expand(root!, tree, ''))
+    await run(() => list(''))
   }
+
+  const list = (folder: string) => project!.run(() => expand(project!.root, tree, folder))
+  const relist = () => project!.run(() => refresh(project!.root, tree))
 
   // the folder kept from the last visit, waiting for the click the browser's permission needs
   let reopen = $state.raw<DirectoryHandleLike | null>(null)
@@ -145,7 +110,7 @@
 
   onMount(() => {
     void platform.files.recallProjectFolder?.().then((kept) => {
-      if (!kept || root) return
+      if (!kept || project) return
       if (kept.granted) void show(kept.handle)
       else reopen = kept.handle
     })
@@ -176,66 +141,18 @@
 
   function toggle(row: TreeRow) {
     selected = row.entry.path
-    if (row.entry.kind === 'file') return void openFile(row.entry.path)
+    if (row.entry.kind === 'file')
+      return void run(() => project!.show(row.entry.path), row.entry.path)
     if (row.expanded) {
       collapse(tree, row.entry.path)
       visible = rows(tree)
-    } else void run(() => expand(root!, tree, row.entry.path), row.entry.path)
+    } else void run(() => list(row.entry.path), row.entry.path)
   }
 
-  async function openFile(path: string) {
-    try {
-      const text = await readProjectFile(root!, path)
-      const open = tabs.find((tab) => tab.path === path)
-      // changed on disk since: the tab opens again, unless it holds edits
-      if (open && !isEdited(open) && open.text !== text) {
-        tabs = closeTab(tabs, path)
-        await tick()
-      }
-      tabs = openTab(tabs, path, text)
-    } catch (error) {
-      report(error, path)
-      if (!tabs.some((tab) => tab.path === path)) return
-    }
-    active = path
-  }
-
-  function edit(path: string, text: string) {
-    tabs = tabs.map((tab) => (tab.path === path ? { ...tab, text } : tab))
-  }
-
-  // one save at a time, so a second one never reads a file the first is still writing
-  let saving = Promise.resolve()
-  const save = (path: string) => (saving = saving.then(() => run(() => saveTab(path), path)))
-
-  async function saveTab(path: string) {
-    const tab = tabs.find((t) => t.path === path)
-    if (!tab || !isEdited(tab)) return
-    const { saved, text } = tab
-    if (saved === null)
-      // a staged new file: made now, unless one of that name appeared meanwhile
-      await createProjectFile(root!, parentOf(path), nameOf(path))
-    else if (
-      (await changedOnDisk(root!, path, [saved, text])) &&
-      !(await platform.dialogs.confirm(t('projectChangedOnDisk', { name: nameOf(path) }), {
-        confirm: t('searchReplaceOne'),
-      }))
-    )
-      return
-    await writeProjectFile(root!, path, text)
-    tabs = tabs.map((t) => (t.path === path ? { ...t, saved: text } : t))
-    if (saved === null) await refresh(root!, tree)
-  }
-
-  async function close(tab: ProjectTab) {
-    if (
-      isEdited(tab) &&
-      !(await platform.dialogs.confirm(t('projectConfirmClose', { name: nameOf(tab.path) })))
-    )
-      return
-    tabs = closeTab(tabs, tab.path)
-    if (active === tab.path) active = tabs.at(-1)?.path ?? null
-  }
+  const save = (file: OpenFile) =>
+    run(async () => {
+      if (await project!.save(file)) await relist()
+    }, file.path)
 
   function startNew() {
     const row = visible.find((r) => r.entry.path === selected)
@@ -258,19 +175,16 @@
     event.preventDefault()
     const job = naming
     naming = null
-    if (!job || !root) return
+    if (!job || !project) return
     await run(async () => {
       if (job.mode === 'new') {
-        const path = await createProjectFile(root!, job.folder, nameValue)
-        await expand(root!, tree, job.folder)
+        const path = await project!.create(job.folder, nameValue)
+        await list(job.folder)
         selected = path
-        await openFile(path)
+        await project!.show(path)
       } else {
-        const path = await renameProjectFile(root!, job.path, nameValue)
-        tabs = renameTab(tabs, job.path, path)
-        if (active === job.path) active = path
-        selected = path
-        await refresh(root!, tree)
+        selected = await project!.rename(job.path, nameValue)
+        await relist()
       }
     })
   }
@@ -281,11 +195,9 @@
     if (!path || row?.entry.kind !== 'file') return
     if (!(await platform.dialogs.confirm(t('projectConfirmDelete', { name: nameOf(path) })))) return
     await run(async () => {
-      await deleteProjectFile(root!, path)
-      tabs = closeTab(tabs, path)
-      if (active === path) active = tabs.at(-1)?.path ?? null
+      await project!.remove(path)
       selected = null
-      await refresh(root!, tree)
+      await relist()
     }, path)
   }
 
@@ -304,17 +216,13 @@
           {t('projectOpenFolder')}
         </button>
       {/if}
-      {#if reopen && !root}
+      {#if reopen && !project}
         <button type="button" class="code-project-reopen" onclick={reopenFolder}>
           {t('projectReopen', { name: reopen.name })}
         </button>
       {/if}
-      {#if root}
-        <button
-          type="button"
-          data-project-action="refresh"
-          onclick={() => run(() => refresh(root!, tree))}
-        >
+      {#if project}
+        <button type="button" data-project-action="refresh" onclick={() => run(relist)}>
           {t('projectRefresh')}
         </button>
         <button type="button" data-project-action="new" onclick={startNew}
@@ -330,7 +238,7 @@
     </div>
     {#if !canPick}
       <p class="code-project-notice" role="status">{t('projectNoPicker')}</p>
-    {:else if !root}
+    {:else if !project}
       <p class="code-project-notice">{t('projectEmpty')}</p>
     {/if}
     {#if notice}
@@ -347,11 +255,11 @@
         />
       </form>
     {/if}
-    {#if root}
+    {#if project}
       <ul
         class="code-project-tree"
         role="tree"
-        aria-label={root.name}
+        aria-label={project.root.name}
         bind:this={treeElement}
         onkeydown={treeKeydown}
       >
@@ -387,20 +295,21 @@
       </ul>
     {/if}
   </div>
-  {#if tabs.length}
+  {#if project?.open.length}
+    {@const files = project}
     <div class="code-project-editor">
       <div class="code-project-tabs" role="tablist">
-        {#each tabs as tab (tab.path)}
-          <div class="code-project-tab" class:active={tab.path === active}>
+        {#each files.open as tab (tab)}
+          <div class="code-project-tab" class:active={tab === files.active}>
             <button
               type="button"
               role="tab"
-              aria-selected={tab.path === active}
+              aria-selected={tab === files.active}
               title={tab.path}
               data-project-tab={tab.path}
-              onclick={() => (active = tab.path)}
+              onclick={() => (files.active = tab)}
             >
-              {nameOf(tab.path)}{#if isEdited(tab)}<span
+              {nameOf(tab.path)}{#if tab.edited}<span
                   class="code-project-dot"
                   aria-label={t('projectUnsaved')}
                   title={t('projectUnsaved')}>●</span
@@ -410,30 +319,24 @@
               type="button"
               class="code-project-close"
               aria-label={t('projectCloseTab', { name: nameOf(tab.path) })}
-              onclick={() => close(tab)}>×</button
+              onclick={() => files.close(tab)}>×</button
             >
           </div>
         {/each}
       </div>
-      {#each tabs as tab (tab.path)}
-        <div class="code-project-pane" hidden={tab.path !== active}>
-          <ProjectText
-            path={tab.path}
-            text={tab.text}
-            onEdit={(text) => edit(tab.path, text)}
-            onSave={() => void save(tab.path)}
-            onView={(view) => (view ? views.set(tab.path, view) : views.delete(tab.path))}
-          />
+      {#each files.open as tab (tab)}
+        <div class="code-project-pane" hidden={tab !== files.active}>
+          <ProjectText file={tab} onSave={() => void save(tab)} />
         </div>
       {/each}
-      {#if activeTab}
-        {@const tab = activeTab}
+      {#if files.active}
+        {@const tab = files.active}
         <div class="code-project-save">
           <button
             type="button"
             data-project-action="save"
-            disabled={!isEdited(tab)}
-            onclick={() => save(tab.path)}
+            disabled={!tab.edited}
+            onclick={() => save(tab)}
           >
             {t('projectSave')}
           </button>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { PackageDirectory, PackageEntry } from '@gladoffice/platform/package-folder'
 import {
   changedOnDisk,
@@ -11,18 +11,8 @@ import {
   renameProjectFile,
   writeProjectFile,
 } from '../src/project/project'
-import {
-  collapse,
-  emptyTree,
-  expand,
-  isEdited,
-  openTab,
-  refresh,
-  renameTab,
-  rows,
-  stageTab,
-  treeKey,
-} from '../src/project/tree'
+import { collapse, emptyTree, expand, refresh, rows, treeKey } from '../src/project/tree'
+import { ProjectFiles } from '../src/project/files.svelte'
 import { PROJECT_TOOL_NAMES, projectTools, runProjectTool } from '../src/project/agent'
 
 type Node = Map<string, Node | Uint8Array | 'link'>
@@ -66,6 +56,7 @@ function memory(node: Node, name = 'project', caseless = false): PackageDirector
   }
 }
 
+const yes = async () => true
 const text = (s: string) => new TextEncoder().encode(s)
 const sample = (): Node =>
   new Map<string, Node | Uint8Array | 'link'>([
@@ -100,7 +91,7 @@ describe('project folder core', () => {
     const root = memory(sample())
     for (const path of ['../x', 'src/../../x', '/etc/passwd', 'src//main.ts', './a.md', 'a\\b'])
       await expect(readProjectFile(root, path)).rejects.toMatchObject({ code: 'bad-path' })
-    await expect(createProjectFile(root, '', 'x/y')).rejects.toBeInstanceOf(ProjectError)
+    await expect(new ProjectFiles(root, yes).create('', 'x/y')).rejects.toBeInstanceOf(ProjectError)
   })
 
   it('reads, writes, creates, renames and deletes files', async () => {
@@ -109,7 +100,7 @@ describe('project folder core', () => {
     expect(await readProjectFile(root, 'src/main.ts')).toBe('main')
     await writeProjectFile(root, 'src/main.ts', 'changed')
     expect(await readProjectFile(root, 'src/main.ts')).toBe('changed')
-    expect(await createProjectFile(root, 'src', 'new.ts')).toBe('src/new.ts')
+    await createProjectFile(root, 'src/new.ts', '')
     expect(await readProjectFile(root, 'src/new.ts')).toBe('')
     expect(await renameProjectFile(root, 'src/new.ts', 'renamed.ts')).toBe('src/renamed.ts')
     await expect(readProjectFile(root, 'src/new.ts')).rejects.toMatchObject({ code: 'missing' })
@@ -142,7 +133,7 @@ describe('project folder core', () => {
 
   it('refuses to create or rename over an existing file', async () => {
     const root = memory(sample())
-    await expect(createProjectFile(root, '', 'a.md')).rejects.toMatchObject({ code: 'exists' })
+    await expect(createProjectFile(root, 'a.md', '')).rejects.toMatchObject({ code: 'exists' })
     await expect(renameProjectFile(root, 'a.md', 'b.ts')).rejects.toMatchObject({ code: 'exists' })
     expect(await readProjectFile(root, 'a.md')).toBe('# a')
   })
@@ -159,7 +150,7 @@ describe('project folder on a case-insensitive file system', () => {
     await expect(renameProjectFile(root, 'b.ts', 'A.MD')).rejects.toMatchObject({
       code: 'exists',
     })
-    await expect(createProjectFile(root, '', 'B.TS')).rejects.toMatchObject({ code: 'exists' })
+    await expect(createProjectFile(root, 'B.TS', '')).rejects.toMatchObject({ code: 'exists' })
     expect(await readProjectFile(root, 'A.md')).toBe('# a')
   })
 })
@@ -190,32 +181,128 @@ describe('project panel model', () => {
     collapse(tree, 'lib')
     expect(rows(tree).find((r) => r.entry.path === 'lib')?.expanded).toBe(false)
   })
-
-  it('an open tab shows a dot until it is saved', () => {
-    let tabs = openTab([], 'a.md', '# a')
-    expect(isEdited(tabs[0]!)).toBe(false)
-    tabs = tabs.map((t) => ({ ...t, text: '# b' }))
-    expect(isEdited(tabs[0]!)).toBe(true)
-    expect(openTab(tabs, 'a.md', 'other')).toBe(tabs)
-    tabs = renameTab(tabs, 'a.md', 'c.md').map((t) => ({ ...t, saved: t.text }))
-    expect(tabs[0]).toMatchObject({ path: 'c.md' })
-    expect(isEdited(tabs[0]!)).toBe(false)
-  })
 })
 
-describe('staged assistant writes', () => {
+/** a project of open files; `answers` counts the questions */
+function project(node: Node) {
+  const ask = vi.fn(yes)
+  const root = memory(node)
+  return { node, root, ask, files: new ProjectFiles(root, ask) }
+}
+const read = (node: Node, name: string) => new TextDecoder().decode(node.get(name) as Uint8Array)
+
+describe('open project files', () => {
+  it('an open tab shows a dot until it is saved', async () => {
+    const { files, node } = project(sample())
+    await files.show('a.md')
+    const file = files.active!
+    expect(file.edited).toBe(false)
+    file.text = '# b'
+    expect(file.edited).toBe(true)
+    await files.show('a.md')
+    expect(files.open).toEqual([file])
+    await files.save(file)
+    expect(file.edited).toBe(false)
+    expect(read(node, 'a.md')).toBe('# b')
+  })
+
+  it('text typed while the assistant opens another file stays unsaved', async () => {
+    const { files } = project(sample())
+    await files.show('a.md')
+    const typed = files.active!
+    const staged = files.stage('b.ts', 'B')
+    typed.text = '# a typed'
+    await staged
+    expect(files.open.map((file) => [file.path, file.text, file.edited])).toEqual([
+      ['a.md', '# a typed', true],
+      ['b.ts', 'B', true],
+    ])
+  })
+
   it('a staged new file is a tab with nothing on disk until it is saved', async () => {
-    const node = sample()
-    const root = memory(node)
+    const { files, node } = project(sample())
     const before = [...node.keys()]
-    let tabs = await stageTab(root, [], 'src/new.ts')
-    expect(tabs).toEqual([{ path: 'src/new.ts', text: '', saved: null }])
-    expect(isEdited(tabs[0]!)).toBe(true)
+    await files.stage('src/deep/new.ts', 'x')
+    expect(files.active).toMatchObject({ path: 'src/deep/new.ts', saved: null, edited: true })
     expect([...node.keys()]).toEqual(before)
-    expect((node.get('src') as Node).has('new.ts')).toBe(false)
-    tabs = await stageTab(root, tabs, 'a.md')
-    expect(tabs[1]).toEqual({ path: 'a.md', text: '# a', saved: '# a' })
-    await expect(stageTab(root, tabs, '../x')).rejects.toMatchObject({ code: 'bad-path' })
+    expect((node.get('src') as Node).has('deep')).toBe(false)
+    // its folder is made with it
+    expect(await files.save(files.active!)).toBe(true)
+    expect(await files.read('src/deep/new.ts')).toBe('x')
+    await expect(files.stage('../x', '')).rejects.toMatchObject({ code: 'bad-path' })
+  })
+
+  it('a change between the assistant’s read and its write is asked about', async () => {
+    const { files, node, ask } = project(sample())
+    await files.read('a.md')
+    node.set('a.md', text('# theirs'))
+    await files.stage('a.md', '# mine')
+    expect(files.active!.saved).toBe('# a')
+    ask.mockResolvedValueOnce(false)
+    await files.save(files.active!)
+    expect(ask).toHaveBeenCalledExactlyOnceWith('replace', 'a.md')
+    expect(read(node, 'a.md')).toBe('# theirs')
+    expect(files.active!.edited).toBe(true)
+  })
+
+  it('the assistant’s write is refused over text it has not read', async () => {
+    const { files } = project(sample())
+    await files.show('a.md')
+    await files.read('a.md')
+    files.active!.text = '# typed'
+    await expect(files.stage('a.md', '# mine')).rejects.toMatchObject({ code: 'changed' })
+    expect(files.active!.text).toBe('# typed')
+    expect(await files.read('a.md')).toBe('# typed')
+    await files.stage('a.md', '# mine')
+    await files.stage('a.md', '# mine again')
+    expect(files.active!.text).toBe('# mine again')
+  })
+
+  it('a failed first save leaves no file, and the next one writes it', async () => {
+    const { files, node, root } = project(sample())
+    const write = root.write
+    // a browser makes the file before it writes
+    root.write = async (name) => {
+      node.set(name, new Uint8Array())
+      throw new Error('disk full')
+    }
+    await files.stage('new.ts', 'x')
+    await expect(files.save(files.active!)).rejects.toThrow('disk full')
+    expect(node.has('new.ts')).toBe(false)
+    expect(files.active!.edited).toBe(true)
+    root.write = write
+    await files.save(files.active!)
+    expect(read(node, 'new.ts')).toBe('x')
+  })
+
+  it('a file deleted during its save stays deleted', async () => {
+    const { files, node, root } = project(sample())
+    await files.show('a.md')
+    files.active!.text = '# b'
+    let go!: () => void
+    const gate = new Promise<void>((resolve) => (go = resolve))
+    const write = root.write
+    root.write = async (...args) => (await gate, write(...args))
+    const saved = files.save(files.active!)
+    const removed = files.remove('a.md')
+    go()
+    await Promise.all([saved, removed])
+    expect(node.has('a.md')).toBe(false)
+    expect(files.open).toEqual([])
+  })
+
+  it('a rename keeps the open file and refuses the name of a tab not on disk yet', async () => {
+    const { files, node } = project(sample())
+    await files.show('a.md')
+    const file = files.active!
+    file.text = '# typed'
+    await files.stage('new.md', 'x')
+    await expect(files.rename('a.md', 'NEW.md')).rejects.toMatchObject({ code: 'exists' })
+    await expect(files.create('', 'new.md')).rejects.toMatchObject({ code: 'exists' })
+    expect(node.has('a.md')).toBe(true)
+    expect(await files.rename('a.md', 'c.md')).toBe('c.md')
+    expect(files.open[0]).toBe(file)
+    expect(file).toMatchObject({ path: 'c.md', text: '# typed', saved: '# a' })
   })
 })
 
@@ -247,27 +334,39 @@ describe('project assistant tools', () => {
   const call = (name: string, input: Record<string, unknown>) => ({ id: '1', name, input })
 
   it('the assistant lists, reads and stages writes in the open project', async () => {
-    const root = memory(sample())
-    const staged: [string, string][] = []
-    const host = {
-      root: () => root,
-      text: (p: string) => (p === 'b.ts' ? '\uFEFFunsaved' : undefined),
-      stage: async (p: string, t: string) => void staged.push([p, t]),
-    }
+    const { files, node } = project(sample())
+    const host = { project: () => files }
+    node.set('.env', text('SECRET'))
     const listed = await runProjectTool(host, call('text_list', {}))
     expect(listed.output.split('\n')).toEqual(['lib/', 'src/', 'a.md', 'b.ts'])
     expect(
       (await runProjectTool(host, call('text_project_read', { path: 'src/main.ts' }))).output,
     ).toBe('main')
-    expect((await runProjectTool(host, call('text_project_read', { path: 'b.ts' }))).output).toBe(
-      'unsaved',
-    )
     const wrote = await runProjectTool(
       host,
       call('text_project_write', { path: 'a.md', text: '# b' }),
     )
     expect(wrote).toMatchObject({ mutated: true })
-    expect(staged).toEqual([['a.md', '# b']])
+    expect(files.active).toMatchObject({ path: 'a.md', text: '# b', edited: true })
+    files.active!.text = '# typed'
+    const stale = await runProjectTool(
+      host,
+      call('text_project_write', { path: 'a.md', text: '# c' }),
+    )
+    expect(stale).toMatchObject({
+      isError: true,
+      output: 'a.md: changed since you read it, read it again',
+    })
+    const hidden = [
+      call('text_project_read', { path: '.env' }),
+      call('text_project_write', { path: 'src/.env', text: '' }),
+      call('text_list', { path: '.git' }),
+    ]
+    for (const refused of hidden)
+      expect(await runProjectTool(host, refused)).toMatchObject({
+        isError: true,
+        output: `${refused.input.path}: bad-path`,
+      })
     const bad = await runProjectTool(host, call('text_project_read', { path: '../x' }))
     expect(bad).toMatchObject({ isError: true, output: '../x: bad-path' })
     expect(await runProjectTool(undefined, call('text_list', {}))).toMatchObject({ isError: true })

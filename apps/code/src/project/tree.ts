@@ -1,15 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The project panel's state without UI (docs/spec/editors/code-text.md, Project folder): a
-// lazily listed tree and the open tabs, each tab's text against the text last written.
+// lazily listed tree; the open files are in files.svelte.ts.
 import type { PackageDirectory } from '@gladoffice/platform/package-folder'
-import {
-  listProject,
-  parentOf,
-  ProjectError,
-  readProjectFile,
-  type ProjectEntry,
-  type ProjectListing,
-} from './project'
+import { listProject, parentOf, type ProjectEntry, type ProjectListing } from './project'
+
 export interface TreeRow {
   entry: ProjectEntry
   depth: number
@@ -62,42 +56,6 @@ export function rows(tree: ProjectTree, folder = '', depth = 0): TreeRow[] {
     return expanded ? [row, ...rows(tree, entry.path, depth + 1)] : [row]
   })
 }
-
-export interface ProjectTab {
-  path: string
-  text: string
-  /** the text on disk as last read or written; null for a file not written yet */
-  saved: string | null
-}
-
-export const isEdited = (tab: ProjectTab) => tab.text !== tab.saved
-
-/** The tab an assistant write goes into: the file's open tab, its text read from disk, or a
- * tab for a file not on disk yet, which its first Save writes. Nothing is written here. */
-export async function stageTab(
-  root: PackageDirectory,
-  tabs: ProjectTab[],
-  path: string,
-): Promise<ProjectTab[]> {
-  if (tabs.some((tab) => tab.path === path)) return tabs
-  try {
-    return openTab(tabs, path, await readProjectFile(root, path))
-  } catch (error) {
-    if (!(error instanceof ProjectError) || error.code !== 'missing') throw error
-    return [...tabs, { path, text: '', saved: null }]
-  }
-}
-
-/** The tab of `path`, added after the others when it is not open yet. */
-export function openTab(tabs: ProjectTab[], path: string, text: string): ProjectTab[] {
-  return tabs.some((tab) => tab.path === path) ? tabs : [...tabs, { path, text, saved: text }]
-}
-
-export const closeTab = (tabs: ProjectTab[], path: string) => tabs.filter((t) => t.path !== path)
-
-/** A file renamed in the folder: its open tab follows it. */
-export const renameTab = (tabs: ProjectTab[], from: string, to: string) =>
-  tabs.map((tab) => (tab.path === from ? { ...tab, path: to } : tab))
 
 export type TreeCommand = {
   do: 'select' | 'expand' | 'collapse' | 'activate' | 'rename' | 'delete'

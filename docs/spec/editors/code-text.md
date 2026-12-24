@@ -312,17 +312,32 @@ shows it as a file tree beside the text.
   byte-order mark kept as in the document editor. As for any Save (shell.md, A file changed on
   disk), a file whose text is neither what the tab last read or wrote nor what is being saved
   is replaced only after a question (Replace or Cancel; Cancel keeps the edits in the tab); one
-  no longer there is written anew. Saves run one after another. Opening a file again whose tab
+  no longer there is written anew, its folder too. Opening a file again whose tab
   holds no edits shows it as it is on disk now. Closing an edited tab asks
   first. While any project tab holds unsaved edits the editor reports itself busy (`onBusy`,
   naming how many), so closing the Code & Text tab asks first, and the window, the app and a
   reload ask as for unsaved work (shell.md, Long actions).
+- **Open files:** one store per project (`apps/code/src/project/files.svelte.ts`,
+  `ProjectFiles`) holds the tabs; the panel and the assistant's tools change them only through
+  it. Its rules:
+  - A tab is one object for as long as it is open, whatever its path or text, so text typed
+    while anything else runs is never lost and a rename keeps the undo history.
+  - A tab holds the text on disk as last read or written (none for a new file) and its text
+    now; it is unsaved exactly while the two differ.
+  - Every task on the folder waits for the one before it to end: a file deleted during its save
+    stays deleted.
+  - A path belongs to one file: a new name is refused when a file on disk or another tab has it.
+  - What the assistant read is what its write is made on: the text its tab counts as on disk, so
+    a change by another program in between is asked about at the save; a tab that changed since
+    refuses the write until the assistant reads again.
+  - A first save that fails leaves no empty file, and the next one writes the file.
 - **Changes:** New file… asks for a name and refuses one that exists; Rename… asks for a new
   name and refuses one that exists (the bytes are written under the new name, then the old file
   is removed). A name "exists" when another entry has it in any case, since Windows and macOS
   treat both as one file; a rename that changes only the case goes through a temporary name,
   so the file is never removed under its new name. The desktop app grants no hidden file, so
-  names with a leading dot are neither shown nor made there. Delete… asks for confirmation and removes only a regular file, never a folder.
+  names with a leading dot are neither shown nor made there; the assistant neither lists, reads nor
+  writes one in a browser either. Delete… asks for confirmation and removes only a regular file, never a folder.
   Every question is the shell's own dialog, never a browser dialog.
 - **AI and CLI:** one core, `apps/code/src/project/project.ts` (`listProject`,
   `readProjectFile`, `writeProjectFile`, `createProjectFile`, `renameProjectFile`,
@@ -334,7 +349,7 @@ shows it as a file tree beside the text.
   and `text_project_write` (`apps/code/src/project/agent.ts`); a write
   goes into the file's tab as one undoable, unsaved edit, which the user saves, never straight
   to disk; a new file is only a tab until its first Save makes it (refused if a file of that
-  name appeared meanwhile), so an abandoned run leaves nothing on disk. Its tabs' edits are undone in their tabs, not by
+  name appeared meanwhile; folders on its way are made with it), so an abandoned run leaves nothing on disk. Its tabs' edits are undone in their tabs, not by
   the dock's Undo of the run.
 - **Editing:** a project tab edits in CodeMirror with the document editor's own setup
   (`apps/code/src/editor-setup.ts`) and the syntax its name gives; each open tab keeps its
@@ -347,12 +362,18 @@ rename over an existing file`, `a case-only rename keeps the file on a case-inse
 system`, `the tree expands lazily and keeps expanded folders on
 refresh`, `an open tab shows a dot until it is saved`, `arrow keys, Enter, F2 and Delete
 follow the tree pattern`, `the assistant lists, reads and stages writes in the open project`,
-    `a staged new file is a tab with nothing on disk until it is saved`.
+    `a staged new file is a tab with nothing on disk until it is saved`, `text typed while the
+assistant opens another file stays unsaved`, `a change between the assistant’s read and its
+write is asked about`, `the assistant’s write is refused over text it has not read`, `a failed
+first save leaves no file, and the next one writes it`, `a file deleted during its save stays
+deleted`, `a rename keeps the open file and refuses the name of a tab not on disk yet`.
   - Unit (same file): `a file another program changed is found before a save, its own text and a
 missing file are not`, `a byte-order mark stays in the text`.
   - Component (`apps/code/tests/project-panel.test.ts`): `a save asks before it replaces a
 project file changed on disk`, `an edited project file keeps its byte-order mark and CRLF`,
-    `a project file opened again shows what is on disk now`.
+    `a project file opened again shows what is on disk now`, `a rename keeps the undo history of
+the open file`, `a write the assistant stages is one undoable edit in the file’s own line
+ending`.
   - CLI (`packages/cli/tests/text-list.test.ts`): `text list shows a folder like the editor`.
   - Unit (`packages/platform/tests/platform-folders.test.ts`): `a project folder is
 remembered, recalled with its permission state, and forgotten`.
