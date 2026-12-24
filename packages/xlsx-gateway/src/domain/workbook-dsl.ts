@@ -1717,6 +1717,8 @@ export type CellContentOperation = SetCellOperation | SetFormulaOperation | Clea
  * instead of per-cell edits. */
 export type PrimitiveOperation =
   | CellContentOperation
+  /** `typed`: a text find_replace leaves, read as if it were typed */
+  | (SetCellOperation & { typed: true })
   | FormatRangeOperation
   | FillRangeOperation
   | CopyRangeOperation
@@ -2433,7 +2435,13 @@ export function expandToPrimitiveOps(
           }
           if (next === null || next === content) continue
           countCell()
-          expanded.push({ op: 'set_cell', sheetId: operation.sheetId, address, value: next })
+          expanded.push({
+            op: 'set_cell',
+            sheetId: operation.sheetId,
+            address,
+            value: next,
+            typed: true,
+          })
         }
       }
     } else if (operation.op === 'sort_range') {

@@ -711,13 +711,15 @@ last column (XFD) are LET names, not a column range`.
     Undo restores everything. Cells copied inside GladOffice keep their values and types;
   - the fields of Text to Columns, on the ribbon and in the agent's op;
   - a text that Find and Replace leaves, in loaded and unloaded cells; a number stays a
-    number. These two also read what only Univer reads of typing (`1,234` and `12%` in en-US,
-    `12:30`), by `typedText` (`text-to-columns.ts`).
+    number;
+  - a text the agent's `find_replace` leaves, in a small range and a large one. These
+    three also read what only Univer reads of typing (`1,234` and `12%` in en-US, `12:30`), by `typedText` (`text-to-columns.ts`).
 
   Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
 GladOffice keep their values` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
 by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Region`,
-  `letters that grow in lower case do not shift the replacement` (`lazy-find.test.ts`).
+  `letters that grow in lower case do not shift the replacement` (`lazy-find.test.ts`),
+  `the assistant's replace reads 1,5 as the Region does` (`editor-ops-data.test.ts`).
 
   CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
   found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
@@ -1429,6 +1431,10 @@ seconds`.
 it waits, then runs once the load ends`, `an export with no full load running runs
 at once (and refuses with its own message)`, `a workbook replaced during the wait
 drops the export`.
+    - A full load whose read fails says why (or "Unable to read the range.") in place of
+      "Loading the entire workbook…", unless another workbook was opened meanwhile.
+      Acceptance (unit, `apps/sheets/tests/after-full-load.test.ts`): `a whole-workbook load that
+fails says so`.
     - **An open cell edit.** Print, Export PDF, Export CSV, Export TSV and Export HTML first
       enter the cell still being edited, as Save does; until 2026-12-24 the typed value was
       missing from the page or the file. An edit that cannot be entered stops the export or the
