@@ -598,6 +598,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       chartEditRef,
       chartVectorRef,
       shapeEditRef,
+      true,
     )
     queueSparklineInstall(runtime, lazyWorkbookRef, sparklineDisposablesRef, sparklineTimerRef)
   })

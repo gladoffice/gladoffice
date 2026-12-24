@@ -21,6 +21,13 @@ export interface InstalledVisualFrame {
   readonly height: number
 }
 
+/// An object in the grid. `place` is where and how large it was put in: a scroll leaves it
+/// alone while that holds; without one the next install puts it in again.
+export interface InstalledVisual {
+  dispose(): void
+  place?: string | undefined
+}
+
 const installedFrames = new Map<string, InstalledVisualFrame[]>()
 
 export function installedVisualFrames(sheetId: string): readonly InstalledVisualFrame[] {

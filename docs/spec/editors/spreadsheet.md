@@ -2831,6 +2831,16 @@ press, which may come first, selects too`, `a second finger,
 or a press the system takes, changes nothing`, `the fill handle, the scroll bars, the
 headers, a mouse and a pen keep their drags`; E2E (`e2e/web/phone-touch.spec.ts`) `Sheets: a
 finger scrolls the grid, and a tap selects a cell`.
+- **Objects while scrolling.** A scroll leaves a chart, picture or shape in place as long as its
+  size and its place in the sheet are the same; Univer moves the node along. Where row heights
+  read in by the scroll have moved one, it is put in again together with those after it, so the
+  order they lie in stays. An edit, a filter, a resized or hidden line and a sheet switch put all
+  of them in again. A chart measures its text before the first paint. Acceptance
+  (`apps/sheets/tests/scroll-keeps-objects.test.ts`): `a scroll leaves every object whose place
+is the same`, `an object whose lines moved is put in again, with those that lie over it`, `an
+object that is gone, or its whole sheet, is taken out`, `an object a change has marked is put in
+again`; E2E (`e2e/web/sheets-scroll-objects.spec.ts`) `charts and pictures keep their nodes while
+the sheet scrolls`, `an object left in place by a scroll lies where a new one would`.
 - **Floating panels.** The chart Format pane and Select Data, Find and Replace, the
   slicer and timeline panels, and the Watch Window are Svelte too
   (`src/chrome/panels/`). They render after the frame's `<main>`, where the React

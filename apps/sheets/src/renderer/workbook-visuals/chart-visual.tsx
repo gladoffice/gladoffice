@@ -677,7 +677,7 @@ function useChartTextBox(
   chartKey: string,
 ): ChartTextBox | undefined {
   const [box, setBox] = useState<ChartTextBox | undefined>(undefined)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const body = bodyRef.current
     const svg = body?.querySelector('svg.chart-svg')
     const figure = body?.parentElement

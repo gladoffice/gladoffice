@@ -27,7 +27,12 @@ import type {
   ShapeEditChanges,
   SparklineGroupState,
 } from '../WorkbookVisuals'
-import { isVisualDragActive, isChartEditorOpen, setInstalledVisualFrames } from '../visual-state'
+import {
+  type InstalledVisual,
+  isVisualDragActive,
+  isChartEditorOpen,
+  setInstalledVisualFrames,
+} from '../visual-state'
 import { loadedWorkbookVisuals, loadWorkbookVisuals } from '../visuals-loader'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { lazyRangeEditable } from './lazy-window'
@@ -448,14 +453,17 @@ export const linesAreItsOwn =
 export function queueVisualInstall(
   runtime: UniverRuntime,
   lazyWorkbookRef: { current: LazyWorkbookState | null },
-  visualDisposablesRef: { current: { dispose(): void }[] },
+  visualDisposablesRef: { current: InstalledVisual[] },
   visualInstallTimerRef: { current: ReturnType<typeof setTimeout> | null },
   chartEditRef?: { current: (chartPath: string, edit: ChartEditData) => void },
   chartVectorRef?: { current: (chartPath: string, range: string) => Promise<ChartVectorRead> },
   shapeEditRef?: { current: (visualId: string, changes: ShapeEditChanges) => void },
+  scrolled = false,
 ): void {
   const state = lazyWorkbookRef.current
   if (!state) return
+  // marked at once, so that a scroll before the timer fires does not save a stale object
+  if (!scrolled) for (const installed of visualDisposablesRef.current) installed.place = undefined
   if (visualInstallTimerRef.current) clearTimeout(visualInstallTimerRef.current)
   visualInstallTimerRef.current = setTimeout(function install() {
     visualInstallTimerRef.current = null
@@ -485,7 +493,6 @@ export function queueVisualInstall(
       visualInstallTimerRef.current = setTimeout(install, 100)
       return
     }
-    disposeVisuals(visualDisposablesRef.current)
     const addedVisuals = state.editJournal.visualAdds
     const visualEdits = state.editJournal.visualEdits
     // File visuals reflect pending edits: deleted ones disappear, moved ones
@@ -518,9 +525,9 @@ export function queueVisualInstall(
       addedVisuals.length > 0 || fileVisuals !== state.file.visuals
         ? { ...state.file, visuals: [...fileVisuals, ...addedVisuals] }
         : state.file
-    visualDisposablesRef.current = []
     // a workbook without visuals never loads their code (editors.md, Sheets chrome, First open)
     if (file.visuals.length === 0) {
+      disposeVisuals(visualDisposablesRef.current)
       setInstalledVisualFrames(sheetId, [])
       return
     }
@@ -558,6 +565,7 @@ export function queueVisualInstall(
         ? { onEdit: (visualId, changes) => shapeEditRef.current(visualId, changes) }
         : undefined,
       linesAreItsOwn(state, sheetId),
+      visualDisposablesRef.current,
     )
   }, 100)
 }
