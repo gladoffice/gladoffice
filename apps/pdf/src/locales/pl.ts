@@ -6,6 +6,8 @@ export default {
   'app.largeFile': '„{name}” to duży plik ({size} MB). Otwieranie i edycja mogą być wolne.',
   'app.saveFailed':
     'Nie udało się zapisać pliku PDF. Wprowadzone zmiany nadal są dostępne w edytorze.',
+  'app.signedSaveKeeps':
+    'Do podpisanego pliku PDF można tylko dopisywać: to, co usunięto od czasu podpisania, nadal znajduje się w pliku.',
   'app.signedSaveUndo':
     'Zapisano jako nową wersję podpisanego pliku PDF. Nie można już cofnąć zmian w tekście i obrazach wprowadzonych przed zapisaniem.',
   'welcome.open': 'Otwórz PDF',
@@ -223,6 +225,8 @@ export default {
   'dialogs.error.unsupportedSecurity': 'Plik „{name}” używa nieobsługiwanego modułu zabezpieczeń.',
   'dialogs.error.outOfMemory':
     'Plik „{name}” jest zbyt duży, aby go otworzyć przy dostępnej pamięci. Zamknij inne karty i spróbuj ponownie.',
+  'dialogs.error.tooLarge':
+    'Wynik byłby zbyt duży, aby go zapisać, więc nic nie zostało zmienione. Podziel plik PDF i spróbuj ponownie z jego częściami.',
   'dialogs.error.unexpected': 'Nie udało się tego ukończyć. Spróbuj ponownie.',
   'dialogs.error.copyNotAllowed':
     'Uprawnienia tego pliku PDF nie pozwalają kopiować jego stron bez hasła właściciela.',
@@ -383,8 +387,11 @@ export default {
     'Usuwa wszystkie obiekty tekstowe i wektorowe na tych stronach, aby nic nie dało się odzyskać, kosztem tekstu z możliwością wyszukiwania.',
   'dialogs.applyRedactions.submit': 'Zastosuj',
   'dialogs.applyRedactions.done': 'Zastosowano oznaczenia usunięcia treści: {count}.',
+  'dialogs.applyRedactions.pictures':
+    'Przekonwertowano na obrazy, ponieważ oznaczenie obejmuje tam coś więcej niż zwykły tekst i linie: strony: {pages}',
+  'dialogs.applyRedactions.removed': 'Usunięto także pola formularza i komentarze: {items}',
   'dialogs.applyRedactions.elsewhere': 'Usunięta treść nadal znajduje się w: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Nie przeszukano: {places}',
   'dialogs.removeMetadata.signed':
     'Ten plik PDF jest podpisany cyfrowo. Usunięcie metadanych spowoduje zapisanie całego pliku od nowa, więc jego podpisy stracą ważność.',
   'dialogs.createId.title': 'Nowy identyfikator cyfrowy',

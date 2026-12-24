@@ -247,6 +247,29 @@ describe('layer model', () => {
     expect(doc.history.steps.at(-1)!.label).toBe('ungroupLayers')
   })
 
+  it('the history counts the layers and masks a step takes away or adds', () => {
+    const size = 4 * 4 * 4
+    const doc = new PictureDoc(4, 4)
+    install(doc)
+    const weight = () => doc.history.last!.bytes
+    doc.addLayer(solid(4, 4, [255, 0, 0, 255]), 'a')
+    addMask(doc)
+    expect(weight()).toBe(size)
+    doc.duplicateLayer()
+    expect(weight()).toBe(2 * size)
+    groupLayer(doc, 'G')
+    expect(weight()).toBe(0)
+    // the group's one layer and its mask
+    doc.removeLayer()
+    expect(weight()).toBe(2 * size)
+    // the merged layer and its mask, and the tiles below them before and after
+    doc.mergeDown(1)
+    expect(weight()).toBe(4 * size)
+    addMask(doc, 0)
+    deleteMask(doc, 0)
+    expect(weight()).toBe(size)
+  })
+
   it('the last pixel layer is never deleted, nor the group it is in', () => {
     const doc = new PictureDoc(1, 1, solid(1, 1, [255, 255, 255, 255]))
     install(doc)

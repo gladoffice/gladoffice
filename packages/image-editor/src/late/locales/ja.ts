@@ -275,5 +275,6 @@ export default {
   lossComps: 'レイヤーカンプ',
   lossMotion: 'モーションフォトの動画',
   lossHdr: '保存するとHDRゲインマップは含まれないため、HDR画面では写真の明るさが抑えられます。',
+  restoredFlat: '復元用コピーから復元しました。次の調整レイヤーはピクセルになりました：{layers}',
   lossColors: 'sRGB外の色はsRGBに変換されました。保存すると変換後の色が書き込まれます。',
 } satisfies Record<keyof typeof en, string>

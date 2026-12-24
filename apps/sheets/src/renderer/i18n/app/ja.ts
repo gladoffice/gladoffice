@@ -304,6 +304,10 @@ export const ja = {
     '数式を記録しました — ファイルには保存されますが、この大きなブックは部分的なストリーミング読み込みのため、画面上の結果は不完全な場合があります。',
   appFormulaTooExpensive:
     'この数式は大きな範囲を要素ごとに評価するため、計算でアプリがフリーズします — キャンセルしました。参照範囲を狭めて再試行してください。',
+  appMergeCleared:
+    '結合すると最初の値だけが残ります。{count, plural, other {#個のセル}}をクリアしました。元に戻すと値を復元できます。',
+  appMergeClearedNoUndo:
+    '結合すると最初の値だけが残ります。{count, plural, other {#個のセル}}をクリアしました。この操作は大きすぎるため、元に戻せません。',
   appPivotSheetNoStructural:
     'このシートにはピボットテーブルが含まれています — 構造の変更には未対応です。',
   appPivotSourceNoStructural:

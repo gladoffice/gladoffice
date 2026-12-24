@@ -38,7 +38,11 @@ export const isOpenOnly = (format: ConvertFormat): format is OpenOnlyFormat =>
 export interface ConvertResult {
   bytes: Uint8Array
   format: ConvertFormat
+  /** what of the source the other format cannot hold */
+  notes?: ConvertNote[]
 }
+/** `path`: the names or texts of what is lost */
+export type ConvertNote = { code: string; path: string; severity: 'warning' }
 
 export interface ConvertOptions {
   signal?: AbortSignal
@@ -289,8 +293,10 @@ async function convertOnce(
   options: ConvertOptions,
   env: Env,
 ): Promise<ConvertResult> {
+  let notes: ConvertNote[] | undefined
+  if (from === 'odt') ({ bytes, notes } = (await import('./odt')).prepareOdt(bytes))
   const native = canConvert(from, to) ? await nativeConverter(env) : null
-  if (!native) return convertWasm(bytes, from, to, options, env)
+  if (!native) return { ...(await convertWasm(bytes, from, to, options, env)), notes }
   if (options.signal?.aborted) throw cancelled()
   // `canConvert` held, so `to` is a format the converter writes
   const job = { from, to: to as WritableFormat, filter: FILTERS[to as WritableFormat] }
@@ -307,9 +313,10 @@ async function convertOnce(
   )
   // the native process cannot be stopped midway: Cancel answers at once, and its answer is
   // dropped when it comes
-  return untilAborted(work, signal).catch((error: unknown) => {
+  const result = await untilAborted(work, signal).catch((error: unknown) => {
     throw signal?.aborted ? cancelled() : error
   })
+  return { ...result, notes }
 }
 
 async function convertWasm(

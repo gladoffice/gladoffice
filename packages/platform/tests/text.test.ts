@@ -256,6 +256,21 @@ describe('text files', () => {
     expect(encodeText('😀', 'utf-8', false)).toEqual(new TextEncoder().encode('😀'))
   })
 
+  it('EUC-JP writes every rarer character it reads from three bytes', () => {
+    let read = 0
+    for (let row = 0xa1; row <= 0xfe; row++)
+      for (let cell = 0xa1; cell <= 0xfe; cell++) {
+        const { text } = decodeTextAs(bytes(0x8f, row, cell), 'euc-jp')
+        if (text.includes('\ufffd')) continue
+        read++
+        const written = encodeText(text, 'euc-jp', false)
+        // a character of the two-byte rows too is written in those
+        expect(written && decodeTextAs(written, 'euc-jp').text).toBe(text)
+      }
+    expect(read).toBeGreaterThan(5000)
+    expect(encodeText('丂', 'euc-jp', false)).toEqual(bytes(0x8f, 0xb0, 0xa1))
+  })
+
   it('GB18030 writes the characters only its four-byte forms hold', () => {
     expect([...encodeText('😀', 'gb18030', false)!]).toEqual([0x94, 0x39, 0xfc, 0x36])
     expect([...encodeText('�', 'gb18030', false)!]).toEqual([0x84, 0x31, 0xa4, 0x37])

@@ -3116,8 +3116,8 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that
       snapshot. An editor whose capture must first wait (a queue, a renderer, a dialog) reads
       `rev` in the step that reads the document, after those waits: Sheets just before the
-      renderer reads its edit journal, PDF with its revision token (a capture an edit overtook
-      is taken again), Docs with its save snapshot (after its operation queue and its fonts
+      renderer reads its edit journal, PDF in the step in which PDFium writes the
+      document, Docs with its save snapshot (after its operation queue and its fonts
       settle), Audio with the state its encoder mixes. Reading `rev` earlier is only ever safe
       (the tab stays unsaved for an edit the file already holds); later never is. The viewers
       cannot edit: they report no revision, and a capture of theirs is a copy. A late answer to a capture the shell stopped waiting for (timeout, closed host)
@@ -3158,7 +3158,8 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       `.xls` file's `.xlsx`): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor,
       marked `ownFormat`, as nobody chose it (so does a Save of a tab that was not restored, once
-      it has such a copy; `a restored tab whose recovery copy is in another format saves in its own file's
+      it has such a copy, but not for a copy marked `asNew`, which is no version of the file: `a copy
+that is a document of its own never chooses the format of a plain Save`; `a restored tab whose recovery copy is in another format saves in its own file's
 format`), and the tab keeps its file's name when that editor reports the copy's. In the
       browser: `a FLAC tab restored after a reload saves over the file with its cover and
 comments`, `a mono 22.05 kHz MP3 saves over its file as one, unasked, after a reload` and `… once it

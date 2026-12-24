@@ -294,11 +294,11 @@ Importing or joining a sound into a project takes its samples only.
 
 The reader is strict. The tags are **unreadable** rather than empty when they cannot be read
 with certainty. A WAV is read only in one layout: `RIFF` (an RF64 or BW64 never), its RIFF
-size exactly the file's, top-level chunks only `fmt `, `fact`, `data`, `LIST` (`INFO`, or
-`adtl` with our labels), `cue ` (our labels), `JUNK` and `PAD `, exactly one `data` chunk,
-every `LIST` at least 4 bytes long, every chunk and `LIST INFO` item whole, one `LIST INFO`
-at most; anything else (an `id3 ` or `bext` chunk, a `LIST wavl`, a second `data`) may hold
-tags or sound this version does not know and is unreadable. A FLAC is read only when its
+size exactly the file's, exactly one `data` chunk, every `LIST` at least 4 bytes long, every
+chunk and `LIST INFO` item whole, one `LIST INFO` at most, and no other layout of its sound
+(`LIST wavl`, `slnt`, `plst`). Its other chunks (`smpl` loops, `bext`, `acid`, `iXML`, `id3 `)
+are carried (One save rule, below); an `id3 ` chunk keeps the Info shown and locked, since an
+edit would leave the old title in it. A FLAC is read only when its
 metadata is consistent (STREAMINFO first and once, no block past the file or of type 127, one
 `VORBIS_COMMENT` at most, every comment, ours or another program's, with `=` and UTF-8, the
 vendor string UTF-8, no bytes after the last comment) and an audio frame follows it (unless
@@ -310,7 +310,8 @@ v2.4, uses unsynchronisation, an extended header or an unknown flag, has a size 
 synchsafe, a frame past the tag, bytes after the frames that are not zeros, a footer its
 header names but the file lacks, anything but MPEG audio after it (a FLAC behind an ID3 tag),
 or one of our frames compressed, encrypted or otherwise encoded; an MP3 with only an ID3v1 or
-APE tag; an M4A with a `udta` or `meta` box; any other kind of file. An ID3 comment's
+APE tag; an M4A whose tags are outside `moov/udta`; any other kind of file. An M4A's `ilst` title,
+artist, composer, comment, copyright, album and date are read. An ID3 comment's
 description is decoded before it is judged empty (a UTF-16 one is its byte order mark alone).
 Only a WAV's and a FLAC's tags are read **with certainty**: the Ogg, ID3 and M4A readers do
 not check the whole file (an audio page after the comments, a truncated end), so what they
@@ -345,7 +346,7 @@ encoding exactly: `wav-pcm8`, `wav-pcm16`, `wav-pcm24`, `wav-pcm32`, `wav-float3
 `wav-float64`, `wav-other` (any other coding), `flac16`, `flac24`, `flac-other` (any other
 depth), `mp3` (MPEG layer bits 01 only), `mp2` (layers I and II), `aac` (ADTS: layer bits
 00), `m4a` (an MP4 whose `mp4a` entry's `esds` objectTypeIndication is 0x40, AAC),
-`mp4-other` (ALAC, MP3 in MP4 at 0x69 or 0x6B, and any other codec), `opus` (`.opus`, `.ogg`) and `vorbis`. Only 16 and 24-bit PCM and 32-bit float
+`mp4-other` (ALAC, MP3 in MP4 at 0x69 or 0x6B, and any other codec), `opus` (`.opus`, `.ogg`), `opus-multi` (Opus of more than two channels, which our stereo writer would mix down) and `vorbis`. Only 16 and 24-bit PCM and 32-bit float
 WAV, 16 and 24-bit FLAC, MP3, AAC in M4A and Opus have a writer (the mix is 32-bit float, so
 no 64-bit float writer); a file of any other encoding is never encoded again (the editor's
 Save becomes Save As after a sound edit; the CLI refuses with the encoding's name). **No MP4
@@ -396,13 +397,28 @@ and disc numbers, genre, ReplayGain, MusicBrainz ids and every other item the re
 map are carried byte for byte into a file written with the same kind of tags: unknown ID3
 frames into the new ID3v2.4 tag (an ID3v2.3 frame with its size made synchsafe), unknown
 Vorbis comments into the new comment list (FLAC and Ogg Opus; a FLAC's picture, cue sheet and
-application blocks as before), unknown `LIST INFO` items into the new `LIST INFO`. The reader
+application blocks as before), unknown `LIST INFO` items into the new `LIST INFO`, and a WAV's
+other chunks into a WAV, as a FLAC's cue sheet is even when an edit moved the sound under it;
+only filler, and the peaks and checksum of the old sound (`PEAK`, `levl`, `MD5 `), are left
+out without a word. The reader
 names what it read but cannot carry: an ID3 frame with flags set, an ID3v2.3-only frame, an
 ID3v2.3 tag's chapters (`CHAP`, `CTOC`: the frames inside have v2.3 sizes), a second value of a
-mapped field. Such tags refuse an encode in place, as unreadable ones do (Save
+mapped field, the note of a WAV's cue point that has a label too. Such tags refuse an encode in place, as unreadable ones do (Save
 becomes Save As; an Info edit is refused); into another file, or a file with another kind of
-tags, every tag not carried is named in `infoDropped`. An encoder's name (`TSSE`, `ENCODER`,
-`ISFT`) and the ID3 length (`TLEN`), which an edit makes wrong, are left out without a word.
+tags, every tag not carried is named in `infoDropped` (an M4A's cover and chapters too, also in an M4A
+written from it), and tags that could not be read are named as such. **The channel layout is
+kept**: a WAV of more than two channels written from a file that names their speakers (a
+`WAVE_FORMAT_EXTENSIBLE` mask, a FLAC's channel count or its
+`WAVEFORMATEXTENSIBLE_CHANNEL_MASK`) is `WAVE_FORMAT_EXTENSIBLE` with that mask, a FLAC gets the
+comment; a file that names none gets none made up. **What a lossy format's mix loses** is named
+there too: more than two channels, a rate above 48 kHz. The editor's Save says why it becomes
+Save As (`infoNotWritten`) before the picker opens. Acceptance
+(`packages/audio-core/tests/sound-loss.test.ts`): `its loops, broadcast data and other chunks go
+into a WAV encoded from it, byte for byte`, `a WAV with a channel mask keeps it in a WAV and in
+a FLAC, and a FLAC gives it back`, `channels mixed down and a rate cut by a lossy format are
+named`, `its title, artist and album are read, and what another format cannot take is named`.
+An encoder's name (`TSSE`, `ENCODER`,
+`ISFT`, `©too`) and the ID3 length (`TLEN`), which an edit makes wrong, are left out without a word.
 **Authors nobody edited are written as their tags had them**: the Info gives each name one role
 (Lennon, composer and artist, is a composer), so while the authors are still the source's, the
 artist, composer and lyricist tags take the names each held, not the Info's.

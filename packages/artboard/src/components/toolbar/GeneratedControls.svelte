@@ -23,9 +23,9 @@
 
   const g = $derived(el.generated!)
 
-  const edit = (patch: Partial<GeneratedImage>, transient = false) =>
+  const edit = (patch: Partial<GeneratedImage>, transient = false, id = el.id) =>
     editor.updateElements(
-      [el.id],
+      [id],
       (d) => {
         if (d.type !== 'image' || !d.generated) return
         d.generated = { ...d.generated, ...patch } as GeneratedImage
@@ -41,8 +41,10 @@
   /** a Phosphor icon in another weight: its geometry is loaded, then one undo step */
   const setWeight = async (weight: IconWeight) => {
     if (g.kind !== 'icon') return
+    // the selection can change before the geometry arrives
+    const { id } = el
     const geometry = await iconMarkup('phosphor', g.name, weight)
-    if (geometry) edit({ weight, ...geometry })
+    if (geometry) edit({ weight, ...geometry }, false, id)
   }
 
   const qrText = $derived(g.kind === 'qr' ? g.text : '')

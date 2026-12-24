@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createGroup, createRect } from '../model/factories'
-import { getNodeWorldBBox } from '../model/geometry'
+import { findParentId, getNodeWorldBBox } from '../model/geometry'
+import { MAX_LEVELS } from '../model/levels'
 import type { Project, SceneNode } from '../model/types'
 import {
   AddNodeCommand,
@@ -11,6 +12,7 @@ import {
   UngroupCommand,
 } from './structure-commands'
 import { Editor } from './editor.svelte'
+import { groupSelection } from './editor-actions'
 
 let editor = new Editor()
 beforeEach(() => {
@@ -75,6 +77,39 @@ describe('structure commands', () => {
     expect(ungrouped.rootIds).toEqual(['a', 'b'])
     expect(getNodeWorldBBox(ungrouped, 'a')).toEqual(beforeA)
     expect(getNodeWorldBBox(ungrouped, 'b')).toEqual(beforeB)
+  })
+
+  it('a group past the nesting limit is refused with a sentence, however it is made', () => {
+    const toasts = vi.spyOn(editor, 'showToasts')
+    editor.selection.select(['a'])
+    // the root and the shape are levels too
+    for (let made = 0; made < MAX_LEVELS - 2; made += 1) groupSelection(editor)
+    expect(toasts).not.toHaveBeenCalled()
+    const deepest = editor.document.project
+    groupSelection(editor)
+    expect(editor.document.project).toBe(deepest)
+    // a group beside it is fine, but not inside the innermost one
+    editor.document.execute(GroupCommand(['b'], createGroup({ id: 'beside' })))
+    const both = editor.document.project
+    expect(both.rootIds).toHaveLength(2)
+    editor.document.execute(ReorderCommand('beside', findParentId(both, 'a'), 0))
+    expect(editor.document.project).toBe(both)
+    expect(toasts.mock.calls).toEqual(
+      Array(2).fill([[{ key: 'io.svg.nestedTooDeep', vars: { levels: MAX_LEVELS } }], 'error']),
+    )
+  })
+
+  it('a drawing already past the nesting limit is still edited, only not deepened', () => {
+    const groups = Array.from({ length: MAX_LEVELS }, (_, index) =>
+      createGroup({ id: `g${index}`, children: [index ? `g${index - 1}` : 'a'] }),
+    )
+    const top = groups.at(-1)!.id
+    editor.document.replaceProject(projectWith([a, b, ...groups], [top, 'b']), true)
+    editor.document.execute(GroupCommand([top], createGroup({ id: 'more' })))
+    expect(editor.document.canUndo()).toBe(false)
+    editor.document.execute(UngroupCommand(top))
+    editor.document.execute(GroupCommand(['b'], createGroup({ id: 'beside' })))
+    expect(Object.keys(editor.document.project.nodes)).toHaveLength(MAX_LEVELS + 2)
   })
 
   it('reparents into a transformed group while preserving world bounds', () => {

@@ -279,9 +279,10 @@ async function persistRecovery(tab: Tab): Promise<void> {
     try {
       await platform.autosave.put(file)
     } catch (error) {
-      if (tab.kind !== 'image' || (error as { code?: unknown }).code !== 'quota-exceeded')
-        throw error
-      // the flat picture may fit where its layers do not (docs/spec/image-editor.md, Recovery copies)
+      const smaller = tab.kind === 'image' || (tab.kind === 'audio' && file.asNew)
+      if (!smaller || (error as { code?: unknown }).code !== 'quota-exceeded') throw error
+      // the flat picture may fit where its layers do not, and a mix where its tracks do not
+      // (docs/spec/image-editor.md, Recovery copies; docs/spec/audio.md, Recovery)
       file = recoveryCopy(tab, await serialize(tab, 'small'))
       if (tab.closed) return
       await platform.autosave.put(file)
@@ -608,14 +609,15 @@ export async function saveTab(
       !options.agent && tab.saveFormats?.some((entry) => entry.fonts)
         ? { state: () => askFontEmbedding(tab), choose: (setting) => (fonts = setting) }
         : undefined
-    // a first Save whose own type loses the macros says so, as Save As does (conversions.md, 11)
-    // and an edited signed file that its signature ends (A signed file): the file on disk, as a
-    // reopened tab's own bytes may have lost it (Inspect document, Restore)
+    // a first Save whose own type loses the macros (conversions.md, 11), or what Docs' converter
+    // does not carry, says so, and an edited signed file that its signature ends (A signed file):
+    // the file on disk, as a reopened tab's own bytes may have lost it (Inspect document, Restore)
     const base = await (tab.base ?? tab.file?.bytes)
     const onDisk = base ?? tab.file?.bytes
     const signed = !viewer && !!onDisk && (tab.signedInside || hasSignature(onDisk))
     const ends = signed && tab.dirty
-    const warns = !options.agent && (ends || (tab.saveAsFirst && !!current?.macros))
+    const loses = current?.macros || (tab.kind === 'docs' && current?.notice === 'converter')
+    const warns = !options.agent && (ends || (tab.saveAsFirst && !!loses))
     const format = options.format
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
       : viewer || needsSaveFormatChoice(saveAs || warns, tab.saveFormats, options.agent)
@@ -656,9 +658,11 @@ export async function saveTab(
     const decided = isCopy(tab, format, current, !!here)
     // a restored tab's editor opened its recovery copy, which may be in another format
     // (Sheets keeps a CSV's as a workbook): a plain Save names the tab's own (Restore), also in
-    // a tab that only wrote such a copy, so the editor is told that nobody chose it
+    // a tab that only wrote such a copy, so the editor is told that nobody chose it; an `asNew`
+    // copy is no version of the file
     const recovered =
       tab.recoveryFile &&
+      !tab.recoveryFile.asNew &&
       tab.saveFormats &&
       currentSaveFormat(tab.saveFormats, tab.recoveryFile.name)
     const own =

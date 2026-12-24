@@ -258,8 +258,8 @@ frames, its date and time frames as one date, and leaves out what a field cannot
 tag for, or an encoding without a writer`, `readSoundTags reports more
 ambiguous tags as unreadable (review r6)`, `readSoundTags reads an ID3v2.3 comment whose
 empty description is UTF-16 with a BOM`, `neither reading nor tagging changes a Node Buffer
-the caller holds`, `a WAV is read only in the allowed layout: any other chunk locks its
-Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with a cue sheet,
+the caller holds`, `a WAV is read only in a layout this version knows; an id3 chunk locks
+its Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with a cue sheet,
 application or picture block keeps its Info editable: every encode carries them`, `an Info
 edit of a FLAC with cover art keeps its picture blocks byte for byte`, `a sound edit saved into
 a FLAC keeps its cue sheet and application blocks byte for byte, in order`, `writeSoundInfo leaves out and
@@ -346,8 +346,8 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
   refused (gladaudio.md, One save rule).
 - **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
   its tracks at the document's rate and channels.
-- **Recovery** copies of a project tab are projects. A sound file's tab writes its recovery
-  copies as WAV, whatever format the tab saves as (owner decision, 2026-12-17): the file's own
+- **Recovery** copies of a project tab are projects. A sound file's tab of one plain track writes
+  its recovery copies as WAV, whatever format the tab saves as (owner decision, 2026-12-17): the file's own
   depth (16-bit, 24-bit, or 32-bit float for a float WAV), named `<name>.wav`, with its labels
   as cue points. A WAV is quick and lossless: an MP3, FLAC or Opus encode of a long sound
   outlasted the shell's capture timeout, and a restore would lose a generation. A restored
@@ -356,6 +356,21 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
   never pile up. Acceptance (`apps/audio/tests/save-safety.test.ts`): `a recovery copy of an
 MP3 tab is a WAV of the sound, named .wav`, `a new recovery capture cancels the encode of the
 last one`.
+  **More than one plain track** (decision 2026-12-24): a WAV holds only the mix, so a sound file's tab that is
+  more than one plain track (a second track; a mute, solo, volume, pan, ducking or colour; a
+  gap before or between its clips, or a clip faded or with its own volume; clips that adjoin, as a cut leaves them, are plain) writes its copy as a project,
+  `<name>.gladaudio`, marked `asNew` (shell.md, Restore): a restored WAV had one track, and was silent when
+  the only track with sound was muted. Its sounds are the files a save writes, FLACs where a sound
+  has none yet: they and the ZIP are made in the encode Worker, as for every save of a project (ten
+  minutes of stereo held the page for seconds), and a sound's file is kept for the next copy. One plain track stays a WAV, without the track's name.
+  A Save or a newer copy stops the Worker. Where a project cannot be
+  made (over the 2 GiB or eight channels a reader takes, a failing Worker) or storage has no
+  room for it (`EditorSaveOptions.small`), the copy is the WAV of the mix, marked `saveAsFirst`.
+  Acceptance (`apps/audio/tests/save-safety.test.ts`): `a recovery copy of a sound tab with
+tracks or a mixer setting is a project`, `a project that cannot be made leaves the mix as the
+recovery copy`; (`recovery-tags.test.ts`): `keeps the tags and the cover through one cut, whose
+two clips adjoin`; (`encode-resample.test.ts`): `a project's sounds and ZIP are made in the encode Worker, a sound once, and the document keeps its samples`, `a stopped
+recovery copy of a project terminates the encode Worker`.
   **A restored tab never writes less over the file than it had.** A WAV cannot hold an ID3
   frame, a Vorbis comment or a FLAC's cover, so the copy of an MP3, FLAC or Opus also keeps the
   start of that file, up to its sound, and the document's Info in one private chunk (`gSrc`,

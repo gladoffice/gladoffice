@@ -284,7 +284,8 @@ function fourBytes(index: number): number[] {
 /**
  * Code point → bytes (one byte, or lead << 8 | trail) for a legacy encoding, built
  * once by decoding every single byte and every lead/trail pair; for GB18030 also every
- * four-byte form of the BMP, stored as FOUR_BYTE + its index.
+ * four-byte form of the BMP, stored as FOUR_BYTE + its index, and for EUC-JP the rarer
+ * characters it writes as 0x8f and a pair.
  */
 function reverseTable(encoding: LegacyEncodingName): Map<number, number> {
   const cached = reverseTables.get(encoding)
@@ -311,6 +312,10 @@ function reverseTable(encoding: LegacyEncodingName): Map<number, number> {
       add(decoder.decode(pair), (lead << 8) | trail)
     }
   }
+  if (encoding === 'euc-jp')
+    for (let lead = 0xa1; lead <= 0xfe; lead++)
+      for (let trail = 0xa1; trail <= 0xfe; trail++)
+        add(decoder.decode(Uint8Array.of(0x8f, lead, trail)), (0x8f << 16) | (lead << 8) | trail)
   if (encoding === 'gb18030') {
     // every index below FOUR_BYTE_BMP is a character, U+FFFD itself included
     for (let index = 0; index < FOUR_BYTE_BMP; index++) {
@@ -324,7 +329,7 @@ function reverseTable(encoding: LegacyEncodingName): Map<number, number> {
 
 function encodeLegacy(text: string, encoding: LegacyEncodingName): Uint8Array | null {
   let table: Map<number, number> | undefined
-  const out = new Uint8Array(text.length * (encoding === 'gb18030' ? 4 : 2))
+  const out = new Uint8Array(text.length * (encoding === 'gb18030' ? 4 : 3))
   let length = 0
   for (const character of text) {
     const code = character.codePointAt(0)!
@@ -339,11 +344,12 @@ function encodeLegacy(text: string, encoding: LegacyEncodingName): Uint8Array | 
     table ??= reverseTable(encoding)
     const value = table.get(code)
     if (value === undefined) return null
-    if (value >= FOUR_BYTE) {
+    if (encoding === 'gb18030' && value >= FOUR_BYTE) {
       for (const byte of fourBytes(value - FOUR_BYTE)) out[length++] = byte
       continue
     }
-    if (value > 0xff) out[length++] = value >> 8
+    if (value > 0xffff) out[length++] = value >> 16
+    if (value > 0xff) out[length++] = (value >> 8) & 0xff
     out[length++] = value & 0xff
   }
   return out.slice(0, length)

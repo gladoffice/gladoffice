@@ -130,6 +130,7 @@ import { joinLongTexts } from '../glad/excel-limits'
 import { sparklinesOfCopy } from '../glad/sheet-copy'
 import { moveSheetNotes } from '../glad/move-notes'
 import { dropUnnamedPeople } from '../glad/threads'
+import { dropDeleted } from '../glad/drop-deleted'
 import { applyPageSetupState, applyPrintAreas, type SheetPageSetupState } from './xlsx-page-setup'
 import {
   applyProtectedRanges,
@@ -2095,6 +2096,7 @@ export async function planCellEditsToXlsx(
   }
 
   await dropUnnamedPeople(pkg, touchedEntries)
+  await dropDeleted(pkg, source, pivotCacheRefreshPaths, touchedEntries)
   await pkg.assertNoCaseCollisions()
   return pkg.toPlan(touchedEntries)
 }
@@ -2933,7 +2935,9 @@ function applyEditToCellXml(
     const baseIndex = (cellXml === '' ? undefined : readCellStyleIndex(cellXml, address)) ?? 0
     styleOverride = stylesheet.resolveStyle(baseIndex, edit.style)
   }
-  if (edit.writeValue) {
+  // GladOffice: Undo writes back what stands for a picture in a cell; the picture is still there
+  const same = edit.cell.value === '#VALUE!' && /\svm="\d+"[^>]*>\s*<v>#VALUE!</.test(cellXml)
+  if (edit.writeValue && !same) {
     if (cellXml !== '') {
       return patchCellKeepingStyle(cellXml, address, edit.cell, styleOverride, edit.rich)
     }
