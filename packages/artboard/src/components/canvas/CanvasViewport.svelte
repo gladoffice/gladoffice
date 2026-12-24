@@ -831,7 +831,7 @@
     }
     const pasteTable = async (html: string, text: string) => {
       const { createPastedTable, tableFromClipboard } = await import('../../slides/paste-table')
-      const cells = tableFromClipboard(html, text)
+      const cells = tableFromClipboard(html, text, true)
       if (cells) insertElements([createPastedTable(cells, editor.doc)])
       return !!cells
     }

@@ -542,7 +542,9 @@ exports as an HTML page`.
 - **Paste a table**: pasting HTML that holds a `<table>`, or tab-separated text of at
   least two columns and two rows, onto a slide or design page (no text being edited) adds
   a table element with that text, sized as Insert › Table sizes a new one, in one undo
-  step; inside a text box the paste stays text. As built: the HTML's first table wins over
+  step; inside a text box the paste stays text. With text outside the table, or a second
+  table, the clipboard pastes as its plain text, so nothing is dropped
+  (`text around a table is not dropped: the clipboard pastes as its text`). As built: the HTML's table wins over
   the TSV and over the picture Excel also puts on the clipboard (one table, not two); the
   HTML is parsed into an inert document and only cell text (`<br>` and blocks as line
   breaks) and `colspan`/`rowspan` (as merged cells) are read. Elements copied on the canvas
