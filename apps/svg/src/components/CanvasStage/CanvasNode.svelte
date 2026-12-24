@@ -7,7 +7,7 @@
   import type { NodeId, Project } from '../../model/types'
   import CanvasNode from './CanvasNode.svelte'
   import { arcPathData, isPartialEllipse } from '../../model/arc'
-  import { clipShapeOf, drawnChildren, maskLayerOf } from '../../model/clip'
+  import { clipShapeOf, drawnChildren, MASK_REGION, maskLayerOf } from '../../model/clip'
   import { canvasMarkup } from '../../io/svg-preserve'
   import { FIRST_DRAW, type FirstDraw } from './first-draw.svelte'
   import {
@@ -58,6 +58,7 @@
     {#if maskLayer}
       <!-- a sibling, so the masked group never contains its own mask -->
       <mask
+        {...MASK_REGION}
         id={maskId(node.id, idPrefix)}
         style:mask-type={node.mask === 'alpha' ? 'alpha' : undefined}
       >

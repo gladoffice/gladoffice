@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Opacity masks (docs/spec/svg-effects.md, Opacity masks).
 import { describe, expect, it } from 'vitest'
-import { createBlankProject, createEllipse, createGroup, createRect } from '../model/factories'
+import {
+  createBlankProject,
+  createEllipse,
+  createGroup,
+  createLine,
+  createRect,
+} from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
 import { MakeMaskCommand, ReleaseMaskCommand } from '../store/clip-actions'
 import { importSvg } from './svg-import'
@@ -61,6 +67,23 @@ describe('opacity masks', () => {
     expect(Array.from(group.children).map((child) => child.localName)).toEqual(['rect'])
   })
 
+  it('a masked straight line keeps its mask region and opens as a masked group again', () => {
+    const line = createLine({ id: 'line', x2: 180, y2: 0, transform: { x: 10, y: 50 } })
+    const cover = createRect({ id: 'cover', width: 200, height: 100 })
+    const project = MakeMaskCommand(
+      ['line', 'cover'],
+      createGroup({ id: 'm', name: 'Mask group' }),
+      'luminance',
+    ).apply(drawing(line, cover))
+    // a line's box has no height, so a region in fractions of it would hide the line
+    const svg = exportStaticSvg(project)
+    const mask = new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('mask')!
+    expect(mask.getAttribute('maskUnits')).toBe('userSpaceOnUse')
+    expect(Number(mask.getAttribute('height'))).toBeGreaterThan(1000)
+    const [id] = importSvg(svg).project.rootIds
+    expect(importSvg(svg).project.nodes[id!]).toMatchObject({ mask: 'luminance' })
+  })
+
   it('a masked group survives save and reopen in both modes', () => {
     for (const mode of ['luminance', 'alpha'] as const) {
       const reopened = readSvgFile(serializeSvgFile(masked(mode)), 'a.svg').project
@@ -81,7 +104,7 @@ describe('opacity masks', () => {
     expect(layer.type === 'group' && layer.children).toHaveLength(2)
     expect(node.attrs?.mask).toBeUndefined()
     expect(project.preserved?.defs ?? '').not.toContain('<mask')
-    expect(exportStaticSvg(project)).toMatch(/<mask id="mask-1" mask-type="alpha">/)
+    expect(exportStaticSvg(project)).toMatch(/<mask id="mask-1" mask-type="alpha" /)
   })
 
   it('a mask whose content does not import stays in the definitions', () => {

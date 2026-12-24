@@ -172,14 +172,16 @@ in between they fade. Illustrator's opacity mask, SVG's `<mask>`, a PDF soft mas
   hidden mask layer makes an empty mask, so the group's layers are hidden too, on the canvas
   and in every export alike (as a browser draws such a file).
 - **SVG:** the group gets `mask="url(#mask-N)"` and `<defs>` a `<mask id="mask-N">` holding
-  the mask layer's full markup (`mask-type="alpha"` in alpha mode; default region, content
-  in userSpaceOnUse, the group's own coordinates; `serializeMaskDefinitions`). The animated
+  the mask layer's full markup (`mask-type="alpha"` in alpha mode; content
+  in userSpaceOnUse, the group's own coordinates; `serializeMaskDefinitions`). The region is
+  explicit, on the canvas too: 200,000 units each way around the origin (`MASK_REGION`), as
+  the default region, the group's box and 10 %, is empty for a straight line. The animated
   SVG writes the mask layer with its animation.
 - **Lottie:** written unmasked, the mask layer left out, one warning
   (`io.lottie.maskIgnored`).
 - **Opening a plain SVG:** a `<g mask="url(#id)">` whose `<mask>` has no attributes but
-  `id`, `mask-type`, a `style` of only `mask-type`, `maskUnits="objectBoundingBox"` and
-  `maskContentUnits="userSpaceOnUse"` (the defaults) and holds at least one element becomes
+  `id`, `mask-type`, a `style` of only `mask-type` and `maskContentUnits="userSpaceOnUse"`
+  (the default), and has the default region or the one we write, and holds at least one element becomes
   a masked group; its content is imported as any layer (sanitised by the same importer), one
   element as that layer, several as a group of them. The `<mask>` then leaves the kept
   `<defs>`. A mask on a single shape, on a clipping group, used more than once, with its own
@@ -201,6 +203,7 @@ in between they fade. Illustrator's opacity mask, SVG's `<mask>`, a PDF soft mas
   - `a masked group survives save and reopen in both modes`
   - `a plain SVG group mask opens as a masked group`
   - `a mask on a single shape or with its own region stays verbatim`
+  - `a masked straight line keeps its mask region and opens as a masked group again`
   - `a mask two groups share, or on a clipping group, stays verbatim`
   - `a mask that inherits styles stays verbatim and takes them along`
   - `the PDF export leaves the mask layer out and says so` (`io/pdf-export.test.ts`)

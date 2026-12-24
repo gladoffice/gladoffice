@@ -5,7 +5,7 @@
  */
 import { clampBlur, isBlendMode, normalizeShadow } from '../model/effects'
 import { isMarkerKind, MARKER_ATTRIBUTE } from '../model/markers'
-import { isMaskMode, type MaskMode } from '../model/clip'
+import { isMaskMode, MASK_REGION, type MaskMode } from '../model/clip'
 import type { DropShadow, SceneNode } from '../model/types'
 import { isSvgElement } from './svg-preserve'
 import {
@@ -212,12 +212,17 @@ export function mapImportedClips(
   context.definitions = context.definitions.filter((definition) => !taken.has(definition))
 }
 
-const MASK_ATTRIBUTES = new Set(['id', 'mask-type', 'style', 'maskUnits', 'maskContentUnits'])
+const MASK_ATTRIBUTES = new Set(['id', 'mask-type', 'style', 'maskContentUnits'])
+const REGION = Object.entries(MASK_REGION)
 
-/** A `<mask>`'s mode when the model can hold it (default region and units), else null. */
+/** A `<mask>`'s mode when the model can hold it (the default region or ours), else null. */
 function maskMode(mask: Element): MaskMode | null {
-  if (!isSvgElement(mask, 'mask') || !only(mask, MASK_ATTRIBUTES)) return null
-  if ((mask.getAttribute('maskUnits') ?? 'objectBoundingBox') !== 'objectBoundingBox') return null
+  if (!isSvgElement(mask, 'mask')) return null
+  const ours = REGION.every(([name, value]) => mask.getAttribute(name) === String(value))
+  if (
+    !only(mask, ours ? new Set([...MASK_ATTRIBUTES, ...REGION.map(([n]) => n)]) : MASK_ATTRIBUTES)
+  )
+    return null
   if ((mask.getAttribute('maskContentUnits') ?? 'userSpaceOnUse') !== 'userSpaceOnUse') return null
   const style = mask.getAttribute('style')
   const declared = style?.match(/^\s*mask-type\s*:\s*(alpha|luminance)\s*;?\s*$/)?.[1]
@@ -253,7 +258,7 @@ function takeInherited(mask: Element, context: ImportContext): void {
 }
 
 /**
- * Turns a `<g mask="url(#id)">` whose `<mask>` has the default region and units into a masked
+ * Turns a `<g mask="url(#id)">` whose `<mask>` the model can hold into a masked
  * group with the mask's content on top, one layer or a group of them (docs/spec/svg-effects.md,
  * Opacity masks); the `<mask>` then leaves the definitions. The content is imported as any
  * layer. Only a mask with that one reference: a copy for each of many groups would let a small

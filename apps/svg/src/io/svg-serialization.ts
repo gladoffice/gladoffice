@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
-import { clipShapeOf, maskLayerOf } from '../model/clip'
+import { clipShapeOf, MASK_REGION, maskLayerOf } from '../model/clip'
 import { shapeMarkupAttributes } from './shape-file'
 import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
@@ -484,7 +484,7 @@ export function serializeClipDefinitions(context: SvgSerializationContext): stri
 /**
  * The `<mask>` of every masked group (docs/spec/svg-effects.md, Opacity masks), its mask
  * layer written in full by `render`. Content units stay userSpaceOnUse, the group's own
- * coordinates; the region is the default (the group's box and 10 % around it).
+ * coordinates; the region is `MASK_REGION`.
  */
 export function serializeMaskDefinitions(
   context: SvgSerializationContext,
@@ -495,8 +495,12 @@ export function serializeMaskDefinitions(
       const id = context.maskIds.get(node.id)
       const layer = id ? maskLayerOf(context.project, node) : null
       if (!layer || node.type !== 'group') return ''
-      const type = node.mask === 'alpha' ? ' mask-type="alpha"' : ''
-      return `<mask id="${escapeMarkup(id!)}"${type}>${render(layer.id)}</mask>`
+      const attributes = serializeAttributes({
+        id,
+        'mask-type': node.mask === 'alpha' ? 'alpha' : undefined,
+        ...MASK_REGION,
+      })
+      return `<mask${attributes}>${render(layer.id)}</mask>`
     })
     .join('')
 }

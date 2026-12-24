@@ -30,6 +30,18 @@ export const MASK_MODES: readonly MaskMode[] = ['luminance', 'alpha']
 export const isMaskMode = (value: unknown): value is MaskMode =>
   MASK_MODES.includes(value as MaskMode)
 
+/**
+ * The region every `<mask>` is written with. The default, the group's box and 10 % around it,
+ * is empty for a straight line, which has no height, and cuts off a thick stroke.
+ */
+export const MASK_REGION = {
+  maskUnits: 'userSpaceOnUse',
+  x: -100_000,
+  y: -100_000,
+  width: 200_000,
+  height: 200_000,
+} as const
+
 /** The mask layer of a masked group (docs/spec/svg-effects.md, Opacity masks); else null. */
 export function maskLayerOf(
   project: Pick<Project, 'nodes'>,
