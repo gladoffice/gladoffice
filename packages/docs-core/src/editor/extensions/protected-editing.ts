@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { isComposing } from '@gladoffice/ui/composing'
-import { pastePlainText } from '@gladoffice/ui/plain-paste'
+import { pastePlainText } from '@gladoffice/ui/pasted-html'
 import { Editor } from '@tiptap/core'
 import { DOMSerializer, type Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection } from '@tiptap/pm/state'
