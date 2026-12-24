@@ -378,14 +378,15 @@ command line (pdf-agent.md).
   - **A hidden text layer never tells where the printed letters are, so nothing is placed or kept by it** (review, 2026-12-24).
     A scan's recognized text lies only roughly over its print, by as much as a letter or a line in the layers that real programs write.
     Three designs that derived the place of the print from it each left a part of a redacted word readable, and nothing in the file could tell when.
-    - A letter is hidden when the page drawn without its text looks the same at that letter, whatever the reason. A page is a scan when
-      a hidden letter lies on a picture, drawn before or after it (`isScan`, `scan.ts`). Only pages with a letter on a picture are drawn for this.
-    - A scan takes area marks only. Mark text anywhere on it makes no mark and says that an area must be drawn over the words;
-      `pdf_redact_text` refuses a phrase on it, names it and its page, and changes nothing.
-    - An area mark covers exactly the area. A marked scan becomes a picture, so its whole layer goes.
-    - Hidden letters beside a picture (chart or cell text cut off at an edge, white text) are ordinary text: they go where a mark touches them.
+    - A letter is unseen when the page drawn without its text looks the same at that letter, whatever the reason (`printCheck`, `scan.ts`). It is
+      over print when, besides, the page without its text is not of one colour there, whatever draws the print: a picture, outlines, a pattern.
+      A letter without a pixel on the page does not count. Only pages that are to be redacted are drawn for this.
+    - A text mark is refused when one of its own letters is unseen: Mark text makes no mark and says that an area must be drawn over the
+      words; `pdf_redact_text` names the phrase and its page, and changes nothing.
+    - A page with a letter over print is a scan (`isScan`) and takes area marks only. A marked scan becomes a picture, so its whole layer goes.
+    - An area mark covers exactly the area. Unseen letters that are not over print (chart or cell text cut off at an edge, white text) go where it
+      touches them, and do not hinder marks on other text.
     - A layer at about 0.2 opacity counts as visible.
-    - A scan that is drawn as a tiling pattern is not seen as a picture.
   - All phrases of one request are marked before any is applied, as the page of the first can become a picture without text; when one is refused,
     nothing is changed.
   - Letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the

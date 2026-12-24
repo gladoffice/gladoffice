@@ -8,9 +8,8 @@ import { boundsOf } from './annots';
 import type { PdfDocument } from './document';
 import type { Rect } from './links';
 import { readF32, readI32, withAlloc } from './memory';
+import { FPDF_PAGEOBJ_IMAGE, objectsOf, partsOf } from './text';
 
-const IMAGE = 3;
-const FORM = 5;
 const MAX_DEPTH = 4;
 
 export type Matrix = [number, number, number, number, number, number];
@@ -82,8 +81,7 @@ export function readPageImages(doc: PdfDocument, pageIndex: number): PageImage[]
   const walk = (objects: number[], depth: number, transform: Matrix) => {
     for (const object of objects) {
       if (!object) continue;
-      const type = m.FPDFPageObj_GetType(object);
-      if (type === IMAGE) {
+      if (m.FPDFPageObj_GetType(object) === FPDF_PAGEOBJ_IMAGE) {
         const rect = bounds(doc, object, transform);
         if (rect)
           out.push({
@@ -93,22 +91,11 @@ export function readPageImages(doc: PdfDocument, pageIndex: number): PageImage[]
             pixels: pixelSize(doc, object),
             nested: depth > 0,
           });
-      } else if (type === FORM && depth < MAX_DEPTH) {
-        const count = m.FPDFFormObj_CountObjects(object);
-        if (count > 0)
-          walk(
-            Array.from({ length: count }, (_, i) => m.FPDFFormObj_GetObject(object, i)),
-            depth + 1,
-            compose(transform, matrix(doc, object)),
-          );
+      } else if (depth < MAX_DEPTH) {
+        walk(partsOf(doc, object), depth + 1, compose(transform, matrix(doc, object)));
       }
     }
   };
-  const page = doc.page(pageIndex);
-  walk(
-    Array.from({ length: m.FPDFPage_CountObjects(page) }, (_, i) => m.FPDFPage_GetObject(page, i)),
-    0,
-    IDENTITY,
-  );
+  walk(objectsOf(doc, doc.page(pageIndex)), 0, IDENTITY);
   return out;
 }

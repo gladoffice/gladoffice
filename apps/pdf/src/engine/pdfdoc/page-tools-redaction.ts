@@ -3,7 +3,7 @@ import type { JpegEncoder } from '../pdfium/compress';
 import { PdfDocument } from '../pdfium/document';
 import { applyRedactions, listRedactions, markTextRedaction } from '../pdfium/redact';
 import { intersects } from '../pdfium/removable';
-import { isScan } from '../pdfium/scan';
+import { printCheck } from '../pdfium/scan';
 import { readLetters } from '../pdfium/text';
 import { readFields } from '../pdfium/forms';
 import type { Rect } from '../pdfium/links';
@@ -13,7 +13,7 @@ import { countSignatures } from '../sign/verify';
 interface VisibleCharacter {
   start: number;
   text: string;
-  rect: Rect;
+  box: Rect;
 }
 
 const refuse = (message: string): never => {
@@ -23,10 +23,7 @@ const refuse = (message: string): never => {
 const ENTANGLED = 'The text cannot be redacted without changing text outside it';
 
 /** The page's Unicode text, its character boundaries and every visible character's box. */
-function visibleText(
-  doc: PdfDocument,
-  pageIndex: number,
-): { text: string; boundaries: Set<number>; characters: VisibleCharacter[] } {
+function visibleText(doc: PdfDocument, pageIndex: number) {
   let text = '';
   const boundaries = new Set<number>([0]);
   const characters: VisibleCharacter[] = [];
@@ -36,7 +33,7 @@ function visibleText(
     boundaries.add(text.length);
     if (!value.trim()) continue;
     if (!box) return refuse('A character has no position to redact');
-    characters.push({ start, text: value, rect: box });
+    characters.push({ start, text: value, box });
   }
   return { text, boundaries, characters };
 }
@@ -56,7 +53,11 @@ export async function redactExactTexts(
   encodeJpeg?: JpegEncoder,
 ): Promise<{ bytes: Uint8Array; pictures: number[]; removed: (string | number)[] }> {
   const doc = await PdfDocument.open(bytes, password);
-  const pages = new Map<number, ReturnType<typeof visibleText> & { quads: Rect[] }>();
+  const read = (index: number) => {
+    const page = visibleText(doc, index);
+    return { ...page, quads: [] as Rect[], misses: printCheck(doc, index, page.characters) };
+  };
+  const pages = new Map<number, ReturnType<typeof read>>();
   let output: Uint8Array;
   let applied: Awaited<ReturnType<typeof applyRedactions>>;
   try {
@@ -69,7 +70,7 @@ export async function redactExactTexts(
       if (!find.trim() || find.length > 4096) refuse('The redaction text is empty or too long');
       if (!Number.isInteger(index) || index < 0 || index >= doc.pageCount)
         refuse('The redaction page does not exist');
-      const page = pages.get(index) ?? { ...visibleText(doc, index), quads: [] };
+      const page = pages.get(index) ?? read(index);
       const start = page.text.indexOf(find);
       const end = start + find.length;
       const quoted = `"${find}"`;
@@ -89,12 +90,12 @@ export async function redactExactTexts(
         );
       if (!page.boundaries.has(start) || !page.boundaries.has(end))
         refuse(`${quoted} starts or ends inside a character on page ${pageNumber}`);
-      if (!pages.has(index) && isScan(doc, index))
+      const selected = page.characters.filter((c) => c.start >= start && c.start < end);
+      if (page.misses(selected))
         refuse(
           `${quoted} cannot be redacted as text: text on page ${pageNumber} is hidden or lies under a picture, as on a scan, so it does not show where the words are printed. Redact their area instead (pdf_redact_area)`,
         );
-      const selected = page.characters.filter((c) => c.start >= start && c.start < end);
-      const quads = selected.map((c) => c.rect).filter((r) => r.left < r.right && r.bottom < r.top);
+      const quads = selected.map((c) => c.box).filter((r) => r.left < r.right && r.bottom < r.top);
       if (!quads.length || quads.length !== selected.length)
         refuse('There is no visible text to redact');
       page.characters = page.characters.filter((c) => c.start < start || c.start >= end);
@@ -105,7 +106,7 @@ export async function redactExactTexts(
       markTextRedaction(doc, index, quads);
     }
     for (const { characters, quads } of pages.values())
-      if (characters.some((c) => quads.some((quad) => intersects(quad, c.rect)))) refuse(ENTANGLED);
+      if (characters.some((c) => quads.some((quad) => intersects(quad, c.box)))) refuse(ENTANGLED);
     applied = await applyRedactions(doc, { phrases: targets.map(({ find }) => find), encodeJpeg });
     if (applied.pages.length !== pages.size) refuse('The redaction did not affect its pages');
     output = doc.save();
@@ -124,8 +125,8 @@ export async function redactExactTexts(
           const original = kept[i]!;
           return (
             character.text !== original.text ||
-            (Object.keys(original.rect) as (keyof Rect)[]).some(
-              (key) => Math.abs(character.rect[key] - original.rect[key]) > 0.001,
+            (Object.keys(original.box) as (keyof Rect)[]).some(
+              (key) => Math.abs(character.box[key] - original.box[key]) > 0.001,
             )
           );
         })

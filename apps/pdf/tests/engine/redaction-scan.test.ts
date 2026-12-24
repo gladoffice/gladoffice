@@ -11,6 +11,8 @@ import { extractPageText } from '@/engine/pdfium/text';
 import { applyPdfOps } from '@/headless/apply';
 import { buildClassicPdf, streamBody } from './text/pdfFixtures';
 
+// lines of two greys that can just be told apart, so every letter lies over some print
+const PRINT = '\xc0\xb8'.repeat(30);
 const SCAN = 'q 300 0 0 300 0 0 cm /Im Do Q';
 const words = (mode: number, more = '', size = 16) =>
   `${more} BT ${mode} Tr /F1 ${size} Tf 40 200 Td (Mister Smithson 1984) Tj ET`;
@@ -42,8 +44,8 @@ function page(content: string, font = HELVETICA, more = ''): Uint8Array {
       {
         num: 5,
         body: streamBody(
-          '/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8',
-          '\xc0',
+          '/Type /XObject /Subtype /Image /Width 1 /Height 60 /ColorSpace /DeviceGray /BitsPerComponent 8',
+          PRINT,
         ),
       },
       { num: 6, body: `<< /Type /Font /Subtype ${font} >>` },
@@ -89,8 +91,9 @@ async function recognized(text: string): Promise<Uint8Array> {
 
 // light grey: in a result only the boxes are black, and the edges of letters drawn anew change little
 const VISIBLE = '0.65 g BT 0 Tr /F2 12 Tf 40 30 Td (Seen by Quigley today) Tj ET';
-const SCAN_OF_ITS_END = 'q 60 0 0 40 130 190 cm /Im Do Q';
-const INLINE = 'q 300 0 0 300 0 0 cm BI /W 1 /H 1 /CS /G /BPC 8 ID \xc0 EI Q';
+const SCAN_OF_ITS_END = `q 130 190 60 40 re W n ${SCAN} Q`;
+const INLINE = `q 300 0 0 300 0 0 cm BI /W 1 /H 60 /CS /G /BPC 8 ID ${PRINT} EI Q`;
+const OUTLINES = `0.65 g ${Array.from({ length: 8 }, (_, i) => `${40 + 20 * i} 200 10 8 re f`).join(' ')} 0 g`;
 const HELVETICA = '/Type1 /BaseFont /Helvetica';
 
 const LAYERS: [string, () => Uint8Array | Promise<Uint8Array>, string?][] = [
@@ -106,7 +109,8 @@ const LAYERS: [string, () => Uint8Array | Promise<Uint8Array>, string?][] = [
   ['under a scan in a form', () => page(`${words(0, '', 11)} /ScanForm Do`)],
   ['a layer that is off', () => page(`${SCAN} /OC /Off BDC ${words(0)} EMC`)],
   ['under an inline picture', () => page(`${words(0)} ${INLINE}`)],
-  ['the colour of the scan', () => page(`${SCAN} ${words(0, '0.753 g')}`)],
+  ['the colour of the scan', () => page(`${SCAN} ${words(0, '0.737 g')}`)],
+  ['over print that is outlines, no picture', () => page(`${OUTLINES} ${words(3)}`)],
   ['a part of the phrase', () => page(`${SCAN} ${words(0, '0.65 g')} ${SCAN_OF_ITS_END}`)],
   ['beside visible text', () => page(`${SCAN} ${words(3)} ${VISIBLE}`)],
   ['beside visible text, that chosen', () => page(`${SCAN} ${words(3)} ${VISIBLE}`), 'Quigley'],
@@ -146,6 +150,8 @@ it.each([
   ['a picture on a layer that is off', `${VISIBLE} /OC /Off BDC ${SCAN} EMC`],
   ['a picture clipped to a corner', `${VISIBLE} q 200 200 50 50 re W n ${SCAN} Q`],
   ['clipped text beside no picture', `${VISIBLE} ${CLIPPED}`],
+  ['invisible text on one colour', `0.75 g 0 0 300 300 re f ${VISIBLE} ${words(3)}`],
+  ['invisible text off the page', `${SCAN} ${VISIBLE} q 1 0 0 1 0 150 cm ${words(3)} Q`],
   ['invisible text beside a picture', `q 50 0 0 50 200 20 cm /Im Do Q ${VISIBLE} ${words(3)}`],
 ])('is not a scan, and takes several phrases at once: %s', async (_, content, more = '') => {
   const bytes = page(content, HELVETICA, more);
@@ -164,13 +170,18 @@ it.each([
   doc.dispose();
 });
 
-it('text cut off beside no picture stays when a mark does not touch it, and goes where one does', async () => {
+it('text cut off over no print is refused itself, stays beside a mark, and goes under an area', async () => {
   const bytes = page(`${VISIBLE} ${CLIPPED}`);
-  for (const [find, stays] of [
-    ['Quigley', 'Smithson'],
-    ['Smithson', 'Quigley'],
+  expect(await apply(bytes, { op: 'pdf_redact_text', page: 1, find: 'Smithson' })).toMatchObject({
+    ok: false,
+    failure: { error: expect.stringContaining('pdf_redact_area') },
+  });
+  const rect = { left: 85, bottom: 195, right: 155, top: 215 };
+  for (const [op, find, stays] of [
+    [{ op: 'pdf_redact_text', page: 1, find: 'Quigley' }, 'Quigley', 'Smithson'],
+    [{ op: 'pdf_redact_area', areas: [{ page: 1, rect }] }, 'Smithson', 'Quigley'],
   ] as const) {
-    const done = await apply(bytes, { op: 'pdf_redact_text', page: 1, find });
+    const done = await apply(bytes, op);
     if (!done.ok) throw new Error(done.failure.error);
     expect(done.warnings).toEqual([]);
     const doc = await PdfDocument.open(done.bytes!);

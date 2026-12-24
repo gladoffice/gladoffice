@@ -12,7 +12,8 @@ import { readF32, withAlloc } from './memory';
 import { generateContent, objectBounds } from './objects';
 import { compose, IDENTITY, matrix, placed, type Matrix } from './page-images';
 import { isScan } from './scan';
-import { FPDF_PAGEOBJ_FORM, FPDF_PAGEOBJ_PATH, FPDF_PAGEOBJ_TEXT, readLetters } from './text';
+import { FPDF_PAGEOBJ_FORM, FPDF_PAGEOBJ_PATH, FPDF_PAGEOBJ_TEXT } from './text';
+import { listOf, objectsOf, partsOf, readLetters } from './text';
 
 /** Text render modes from this one on add the text to the clip. */
 const FIRST_CLIPPING_MODE = 4;
@@ -30,12 +31,6 @@ export function intersects(a: Rect, b: Rect, by = 0): boolean {
 const underMark = (box: Rect, marks: Rect[]): boolean =>
   marks.some((mark) => intersects(mark, box, ROUNDING));
 
-const listOf = (count: number, at: (i: number) => number): number[] =>
-  Array.from({ length: Math.max(0, count) }, (_, i) => at(i));
-
-const objectsOf = ({ m }: PdfDocument, page: number): number[] =>
-  listOf(m.FPDFPage_CountObjects(page), (i) => m.FPDFPage_GetObject(page, i));
-
 /** Whether the object, or for a form any part of it, lies under one of the marks. */
 function touches(doc: PdfDocument, object: number, marks: Rect[], outer = IDENTITY): boolean {
   const m = doc.m;
@@ -45,10 +40,7 @@ function touches(doc: PdfDocument, object: number, marks: Rect[], outer = IDENTI
     return marks.some((mark) => intersects(mark, box, -1));
   }
   const inner = compose(outer, matrix(doc, object));
-  const parts = listOf(m.FPDFFormObj_CountObjects(object), (i) =>
-    m.FPDFFormObj_GetObject(object, i),
-  );
-  return parts.some((part) => touches(doc, part, marks, inner));
+  return partsOf(doc, object).some((part) => touches(doc, part, marks, inner));
 }
 
 /** Whether the page draws only with plain fonts and with graphic states of plain values. */

@@ -592,7 +592,7 @@ page moves and refuses text edits`, `apps/pdf/tests/engine/headless-edits.test.t
   warning `redacted_fields_and_notes` names the fields, and the pages of the notes. A phrase `pdf_redact_text` cannot find names itself and
   the page and says why: not in the page's text, in the value of a named form field (a filled
   value is not page text: flatten the form first, `pdf_fields_flatten`, or redact the field's
-  area, `pdf_redact_area`), on a scan (redact the area), or found more than once (give more of the text around it). Tests
+  area, `pdf_redact_area`), with a letter that does not show, or on a scan (redact the area), or found more than once (give more of the text around it). Tests
   (`apps/pdf/tests/engine/page-tools-redaction.test.ts`): `exact text redaction leaves a black
 box where the text was`, `exact text redaction names a phrase it cannot find, and a form
 field that holds it`. All three need the modify and
