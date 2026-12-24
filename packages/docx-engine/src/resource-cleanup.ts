@@ -13,8 +13,6 @@ const DOCUMENT_OWNED_REL_TYPES = new Set([
   'diagramdrawing',
   'diagramlayout',
   'diagramquickstyle',
-  // Word's artistic-effect layer (a14:imgLayer): a copy of the original picture
-  'hdphoto',
   'hyperlink',
   'image',
   'oleobject',

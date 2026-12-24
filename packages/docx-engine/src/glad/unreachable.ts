@@ -12,7 +12,7 @@ import {
   xmlAttr,
 } from '../resource-cleanup'
 
-/** the kinds of relationship an XML part names by id; any other kind counts as used */
+/** the kinds an XML part names by id: a new relationship of another kind may have no name in it */
 const NAMED_KINDS = new Set([
   'afchunk',
   'chart',
@@ -88,6 +88,12 @@ class Package {
     if (this.stories.has(path)) this.stories.set(path, xml)
   }
 
+  async unlink(source: string, ids: Set<string>): Promise<void> {
+    const path = relationshipPartPath(source)
+    const cut = (tag: string) => (ids.has(xmlAttr(tag, 'Id') ?? '') ? '' : tag)
+    this.write(path, (await this.read(path))!.replace(RELATIONSHIP_TAG_RE, cut))
+  }
+
   /** the values of one attribute in the tags of the stories */
   valuesOf(tags: RegExp, name: string): Set<string> {
     const found = new Set<string>()
@@ -146,9 +152,11 @@ async function dropEntries(was: Package, out: Package): Promise<void> {
     // the second pass takes the replies that stand before their comment
     const pass = (text: string) => text.replace(elements(entry), (found) => drop(found))
     const left = pass(pass(xml))
-    if (left === xml) continue
-    out.write(path, left)
-    if (kind === 'comments') await dropThreads(out, goneParas)
+    if (left !== xml) out.write(path, left)
+    if (kind !== 'comments') continue
+    // also those the save's own list of comments left out
+    const kept = new Set(paraIdsOf(left))
+    await dropThreads(out, new Set(paraIdsOf(old + xml).filter((para) => !kept.has(para))))
   }
 }
 
@@ -170,19 +178,35 @@ async function dropThreads(out: Package, gone: Set<string>): Promise<void> {
     ['commentsextended', 'w15:commentEx', 'w15:paraId'],
     ['commentsids', 'w16cid:commentId', 'w16cid:paraId'],
     ['commentsextensible', 'w16cex:commentExtensible', 'w16cex:durableId'],
+    ['documenttasks', 't:Task', ''],
   ] as const) {
     const path = out.parts.get(kind)
     const xml = path && (await out.read(path))
     if (!xml) continue
-    const ids = kind === 'commentsextensible' ? durable : gone
+    const ids = key.endsWith('paraId') ? gone : durable
     const left = xml.replace(elements(name), (found) => {
-      if (!ids.has(xmlAttr(found, key) ?? '')) return found
+      if (!ids.has((key ? xmlAttr(found, key) : taskComment(found)) ?? '')) return found
       durable.add(xmlAttr(found, 'w16cid:durableId') ?? '')
       return ''
     })
-    if (left !== xml) out.write(path, left)
+    if (left === xml) continue
+    out.write(path, left)
+    if (!key && !elements(name).test(left)) {
+      const rels = await out.rels(out.docPath)
+      await out.unlink(
+        out.docPath,
+        new Set(rels.flatMap((rel) => (rel.kind === kind ? rel.id : []))),
+      )
+    }
   }
 }
+
+/** The durable id of the comment a task hangs on, the first it names; the task has it in decimal. */
+const taskComment = (task: string) =>
+  Number(/<t:Comment\b[^>]*?\sid="(\d+)"/.exec(task)?.[1])
+    .toString(16)
+    .toUpperCase()
+    .padStart(8, '0')
 
 /** Relationships that the XML of their part named when it was opened, or that are new, and names no more. */
 async function dropRelationships(was: Package, out: Package): Promise<void> {
@@ -191,27 +215,23 @@ async function dropRelationships(was: Package, out: Package): Promise<void> {
     if (!at) continue
     const source = `${at[1] ?? ''}${at[2]}`
     const rels = await out.rels(source)
-    if (!rels.some((rel) => NAMED_KINDS.has(rel.kind))) continue
     const xml = await out.read(source)
     if (!xml) continue
     const used = referencedRelationshipIds(xml)
-    const unused = rels.filter((rel) => NAMED_KINDS.has(rel.kind) && !used.has(rel.id))
-    if (!unused.length) continue
+    if (rels.every((rel) => used.has(rel.id))) continue
     const usedBefore = referencedRelationshipIds((await was.read(source)) ?? '')
     const before = new Set((await was.rels(source)).map((rel) => rel.id))
-    const gone = unused.filter((rel) => usedBefore.has(rel.id) || !before.has(rel.id))
+    const gone = rels.filter(
+      (rel) =>
+        !used.has(rel.id) &&
+        (usedBefore.has(rel.id) || (!before.has(rel.id) && NAMED_KINDS.has(rel.kind))),
+    )
     if (!gone.length) continue
-    const ids = new Set(gone.map((rel) => rel.id))
     // no XML names the drawing of a diagram: it goes with the data it was drawn from
     const drawn = gone.map((rel) => rel.target.replace(/data(\d+\.xml)$/, 'drawing$1'))
     for (const rel of rels)
-      if (rel.kind === 'diagramdrawing' && drawn.includes(rel.target)) ids.add(rel.id)
-    out.write(
-      relsPath,
-      (await out.read(relsPath))!.replace(RELATIONSHIP_TAG_RE, (tag) =>
-        ids.has(xmlAttr(tag, 'Id') ?? '') ? '' : tag,
-      ),
-    )
+      if (rel.kind === 'diagramdrawing' && drawn.includes(rel.target)) gone.push(rel)
+    await out.unlink(source, new Set(gone.map((rel) => rel.id)))
   }
 }
 

@@ -519,9 +519,12 @@ nothing else. It compares the package as opened with the package as written:
 - **Notes and comments** whose last reference or range mark went from the body, headers, footers
   and notes, with a comment's replies and its entries in `commentsExtended`, `commentsIds` and
   `commentsExtensible`. An anchor inside a tracked deletion is still an anchor; accepting the
-  deletion takes it away.
-- **Relationships** their part names no more, in every part and not only the body: pictures, links,
-  charts, 3D models, embedded files, inserted HTML (`w:altChunk`), headers and footers.
+  deletion takes it away. A comment deleted by itself takes its entries too.
+- **Tasks** (`documenttasks`) of such a comment; the part goes with its last task. The others keep
+  their bytes.
+- **Relationships** their part named when it was opened and names no more, of any kind and in every
+  part, not only the body: pictures, links, charts, 3D models, embedded files, form controls, ink,
+  inserted HTML (`w:altChunk`), headers, footers and printer settings.
 - **Parts** nothing leads to any more, such as a header's picture or a chart's workbook. The data
   store (`customXml`) stays, as in Word.
 - **People** (`people.xml`) whose last comment or tracked change went.
