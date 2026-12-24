@@ -14,6 +14,7 @@ import { removeDecorationGroup } from '@/engine/pdfium/decoration-groups';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { canModifyDocument } from '@/engine/pdfium/security';
 import { documentStore } from '@/app/stores/documentStore';
+import { onPages } from './edits';
 import { DocumentOpCancelled, runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
 
 export interface DecorationActionGuard extends DocumentOpGuard {
@@ -41,7 +42,7 @@ export const decorationActions = {
   watermark(spec: WatermarkSpec, guard: DecorationActionGuard = {}) {
     const assertCurrent = captureDecorationAction(guard);
     return runDocumentOp(
-      'watermark',
+      `watermark: ${onPages(spec.pages)}`,
       async (doc) => {
         await addWatermark(doc, spec);
         assertCurrent();
@@ -52,7 +53,7 @@ export const decorationActions = {
   headerFooter(spec: HeaderFooterSpec, guard: DecorationActionGuard = {}) {
     const assertCurrent = captureDecorationAction(guard);
     return runDocumentOp(
-      'headerFooter',
+      `header and footer: ${onPages(spec.pages)}`,
       async (doc) => {
         await addHeaderFooter(doc, spec);
         assertCurrent();
@@ -62,15 +63,19 @@ export const decorationActions = {
   },
   pageNumbers(spec: PageNumberSpec, guard: DecorationActionGuard = {}) {
     const assertCurrent = captureDecorationAction(guard);
-    return runDocumentOp('pageNumbers', (doc) => addPageNumbers(doc, spec), {
-      ...guard,
-      assertCurrent,
-    });
+    return runDocumentOp(
+      `page numbers: ${onPages(spec.pages)}`,
+      (doc) => addPageNumbers(doc, spec),
+      {
+        ...guard,
+        assertCurrent,
+      },
+    );
   },
   bates(spec: BatesOptions, guard: DecorationActionGuard = {}) {
     const assertCurrent = captureDecorationAction(guard);
     return runDocumentOp(
-      'bates',
+      `Bates numbers: ${onPages(spec.pages)}`,
       async (doc) => {
         await addBatesNumbers(doc, spec);
       },
@@ -79,7 +84,7 @@ export const decorationActions = {
   },
   background(spec: BackgroundSpec, guard: DecorationActionGuard = {}) {
     const assertCurrent = captureDecorationAction(guard);
-    return runDocumentOp('background', (doc) => addBackground(doc, spec), {
+    return runDocumentOp(`background: ${onPages(spec.pages)}`, (doc) => addBackground(doc, spec), {
       ...guard,
       assertCurrent,
     });

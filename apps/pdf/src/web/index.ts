@@ -13,6 +13,7 @@ import { sameBytes } from '@gladoffice/platform/same-bytes';
 import { htmlDir, htmlLang, isLang, type Lang } from '@gladoffice/i18n';
 import pdfiumWasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
 import App from '@/app/App.svelte';
+import { countPdfEdits, pdfEdits } from '@/app/document/edits';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { installPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
 import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
@@ -150,37 +151,20 @@ export async function mountEditor(
   const warning = installXfaWarningSession(snapshot);
   warning.sync();
 
-  // `changes` is the document's revision for the shell (docs/spec/shell.md, Save state)
   let adopting = false;
-  let changes = 0;
-  const changed = () => {
-    if (adopting) return;
-    changes++;
-    if (context.onEdit) context.onEdit(changes);
-    else context.onDirty(true);
-  };
   const stopDocument = documentStore.subscribe((state, previous) => {
     warning.sync();
-    if (
-      state.dirty &&
-      (!previous.dirty ||
-        state.revision !== previous.revision ||
-        state.pageRevisions !== previous.pageRevisions)
-    )
-      changed();
     if (state.file && state.file.name !== previous.file?.name && !adopting)
       context.onTitle(state.file.name);
   });
   // a PDF made from dropped files exists nowhere yet: it is unsaved, so closing it asks to
   // save and quick access's Save is enabled (docs/spec/shell.md, Quick access)
-  if (made) documentStore.getState().setDirty(true);
-  let editorPages = '';
-  const stopEditor = editorStore.subscribe((state) => {
-    warning.sync();
-    const pages = state.pages.map((page) => page.revision).join();
-    if (state.dirty && pages !== editorPages) changed();
-    editorPages = pages;
-  });
+  countPdfEdits(context, made ? 1 : 0);
+  if (made) {
+    documentStore.getState().setDirty(true);
+    pdfEdits.tell();
+  }
+  const stopEditor = editorStore.subscribe(() => warning.sync());
 
   // a page operation or a conversion; the wait for a text font is no work closing would stop
   const stopBusy = uiStore.subscribe(({ busy }, previous) => {
@@ -232,7 +216,7 @@ export async function mountEditor(
       return;
     }
     state.setFile({ ...state.file, name: file.name });
-    if (!detail.clean || receipt.changes !== changes || state.doc !== receipt.document) return;
+    if (!detail.clean || receipt.changes !== pdfEdits.rev || state.doc !== receipt.document) return;
     // An unsigned document stays open as it is, so its text and image edits keep their
     // Undo across the save (docs/spec/pdf-parity-plan.md, Acceptance ‡).
     if (state.doc && isEditorAttached() && !isSigned(state.doc)) {
@@ -248,7 +232,7 @@ export async function mountEditor(
         if (
           disposed ||
           getPlatform() !== platform ||
-          changes !== receipt.changes ||
+          pdfEdits.rev !== receipt.changes ||
           userSaveGeneration !== receipt.generation
         )
           throw cancelled();
@@ -259,7 +243,7 @@ export async function mountEditor(
           !installed ||
           disposed ||
           documentStore.getState().doc !== installed ||
-          changes !== receipt.changes
+          pdfEdits.rev !== receipt.changes
         )
           return;
         const now = documentStore.getState();
@@ -361,7 +345,7 @@ export async function mountEditor(
         throw cancelled();
       for (let attempt = 1; ; attempt++) {
         const revision = revisionToken();
-        const startedChanges = changes;
+        const startedChanges = pdfEdits.rev;
         // Unopened password/error cases preserve their exact original bytes.
         const bytes = target.doc
           ? await currentDocumentBytes()
@@ -381,7 +365,7 @@ export async function mountEditor(
         if (
           current.doc !== target.doc ||
           revisionToken() !== revision ||
-          changes !== startedChanges
+          pdfEdits.rev !== startedChanges
         ) {
           // An edit landed while serializing: try once more, then report a failure
           // (the shell ignores an AbortError, so a user save would vanish silently).
@@ -396,7 +380,7 @@ export async function mountEditor(
         if (!background)
           lastSaved = {
             bytes: bytes.slice(),
-            changes,
+            changes: startedChanges,
             sourceGeneration: current.sourceGeneration,
             document: current.doc,
             generation,

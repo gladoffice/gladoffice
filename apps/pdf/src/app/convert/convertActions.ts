@@ -10,6 +10,7 @@ import {
   type ExtractImagesOptions,
 } from '@/engine/convert';
 import { getPlatform, type Platform } from '@/platform';
+import { onPages } from '@/app/document/edits';
 import { openDocumentWorker } from '@/app/render/pageMirror';
 import { encodeJpegInBrowser } from '@/engine/text/util/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
@@ -298,7 +299,7 @@ export const convertActions = {
     let reported = -1;
     let nothing = false;
     const ok = await runDocumentOp(
-      'ocr',
+      `ocr: ${onPages(opts.pages)}`,
       async (doc) => {
         // the warm PDFium worker renders: its copy of the open document when that is the
         // document as stored (OCR only adds invisible text, after each page is drawn)

@@ -18,6 +18,7 @@ import {
 } from '@/engine/pdfium/forms';
 import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import type { PdfDocument } from '@/engine/pdfium/document';
+import { onPages } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import {
@@ -247,7 +248,7 @@ async function applyFieldValue(
   };
   let outcome: ScriptOutcome | null = null;
   const ok = await runDocumentOp(
-    'fill',
+    `fill: ${onPages([pageIndex])}, field "${field.name}"`,
     async (doc) => {
       assertCurrent();
       const target = readFields(doc, pageIndex).find((item) => item.index === index);
@@ -281,16 +282,17 @@ export const formActions = {
     const taken = new Set(doc ? allFields(doc).map((f) => f.field.name) : []);
     let n = 1;
     while (taken.has(`Signature${n}`)) n++;
+    const field = name ?? `Signature${n}`;
     return runBytesOp(
-      'field',
-      (bytes) => addSignatureField(bytes, pageIndex, rect, name ?? `Signature${n}`),
+      `field: ${onPages([pageIndex])}, "${field}"`,
+      (bytes) => addSignatureField(bytes, pageIndex, rect, field),
       guard,
     );
   },
   async create(pageIndex: number, spec: FieldSpec, guard: DocumentOpGuard = {}): Promise<boolean> {
     let name = '';
     const ok = await runDocumentOp(
-      'field',
+      `field: ${onPages([pageIndex])}, new`,
       (doc) => {
         const idx = createField(doc, pageIndex, spec);
         name = readFields(doc, pageIndex).find((f) => f.index === idx)?.name ?? '';
@@ -320,7 +322,7 @@ export const formActions = {
         formStore.getState().select({ ...sel, name: patch.name });
     }
     return runDocumentOp(
-      'field',
+      `field: ${onPages([pageIndex])}, ${JSON.stringify(patch)}`,
       (doc) => {
         // A tooltip edit rewrites the file, which would invalidate its signatures.
         if (patch.alternateName !== undefined && isSigned(doc))
@@ -447,7 +449,7 @@ export const formActions = {
   },
   async remove(pageIndex: number, index: number, guard: DocumentOpGuard = {}): Promise<boolean> {
     const ok = await runDocumentOp(
-      'field',
+      `field: ${onPages([pageIndex])}, one deleted`,
       // a signed file keeps its old revisions (and the value in them) to keep its signatures
       (doc) => deleteField(doc, pageIndex, index, !isSigned(doc)),
       guard,
@@ -458,7 +460,7 @@ export const formActions = {
   async reset(guard: DocumentOpGuard = {}): Promise<boolean> {
     let outcome: ScriptOutcome | null = null;
     const ok = await runDocumentOp(
-      'reset',
+      'reset: every form field',
       async (doc) => {
         resetFields(doc);
         outcome = await recalculate(doc);
@@ -473,7 +475,7 @@ export const formActions = {
     documentStore.getState().setFormScripts(on);
   },
   flatten(guard: DocumentOpGuard = {}): Promise<boolean> {
-    return runDocumentOp('flatten', (doc) => flattenForms(doc), guard);
+    return runDocumentOp('flatten: every form field', (doc) => flattenForms(doc), guard);
   },
   async exportXfdf(): Promise<boolean> {
     const captured = documentStore.getState();
@@ -506,7 +508,7 @@ export const formActions = {
     const xml = new TextDecoder().decode(file.bytes);
     let applied = 0;
     let outcome: ScriptOutcome | null = null;
-    const ok = await runDocumentOp('import', async (doc) => {
+    const ok = await runDocumentOp('import: form fields', async (doc) => {
       applied = importXfdf(doc, xml).applied;
       outcome = await recalculate(doc);
     });

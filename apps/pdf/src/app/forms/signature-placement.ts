@@ -7,6 +7,7 @@ import {
   placeVisualSignature,
   type SignatureFieldTarget,
 } from '@/engine/pdfium/visual-signatures';
+import { onPages } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
 import {
   DocumentOpCancelled,
@@ -43,7 +44,7 @@ export async function placeCapturedVisualSignature(
     signatureFieldMatches(target.document, target.field);
   if (!isCurrent()) return false;
   return runDocumentOp(
-    'annotate',
+    `sign: ${onPages([target.field.pageIndex])}`,
     (doc) => {
       if (
         !isCurrent() ||

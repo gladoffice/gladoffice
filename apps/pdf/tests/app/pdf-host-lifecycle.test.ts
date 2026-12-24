@@ -9,6 +9,7 @@ import { waitFor } from '@testing-library/dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { EditorContext, OfficeFile } from '@gladoffice/platform';
 import { mountEditor, type PdfEditorHandle } from '@/web/index';
+import { pdfEdits } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { xfaWarningStore } from '@/app/forms/xfa-session';
@@ -23,6 +24,11 @@ import { buildClassicPdf, streamBody } from '../engine/text/pdfFixtures';
 import { editDuringSave } from '../../../../tools/testing/edit-during-save.mjs';
 
 vi.mock('@/app/App.svelte', () => ({ default: () => ({}) }));
+/** An edit of the user's: the page is drawn again and the change is counted. */
+function edit() {
+  documentStore.getState().bump();
+  pdfEdits.changed('edit: page 1');
+}
 let handle: PdfEditorHandle | undefined;
 afterEach(() => {
   flushSync(() => handle?.dispose());
@@ -109,7 +115,7 @@ it('PDF user save cancellation occurs before XFA serialization and preserves dir
   respond(false);
   const pristine = await handle!.save();
   expect(pristine.bytes).toEqual(context.file!.bytes);
-  documentStore.getState().bump();
+  edit();
   const before = documentStore.getState();
   const serialize = vi.spyOn(session, 'currentDocumentBytes');
   const pending = handle!.save();
@@ -150,7 +156,7 @@ it('PDF restored with unsaved edits asks before an XFA save, and no more once it
 it('PDF background capture does not disturb a pending user XFA confirmation', async () => {
   await open(xfaBytes());
   respond(false);
-  documentStore.getState().bump();
+  edit();
   const pending = handle!.save();
   const rejected = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
   const confirmation = xfaWarningStore.getState().state;
@@ -183,7 +189,7 @@ it('PDF stale serialization and saved receipts cannot clean or replace a newer s
 it('PDF host disposal cancels pending saves and cannot reopen a released document', async () => {
   await open(xfaBytes());
   respond(false);
-  documentStore.getState().bump();
+  edit();
   const pending = handle!.save();
   const rejected = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
   handle!.dispose();
@@ -223,7 +229,7 @@ it('PDF saved-byte adoption cannot erase an edit made while its document is reop
   saved({ ...captured, id: 'adopted-id', name: 'new-name.pdf' });
   await waitFor(() => expect(resolve).toBeTypeOf('function'));
   const original = documentStore.getState().doc;
-  documentStore.getState().bump();
+  edit();
   resolve(candidate);
   await waitFor(() => expect(candidate.isDisposed).toBe(true));
   expect(documentStore.getState().doc).toBe(original);
@@ -233,12 +239,12 @@ it('PDF saved-byte adoption cannot erase an edit made while its document is reop
 it('PDF pending XFA confirmation is revoked by a source revision before serialization', async () => {
   await open(xfaBytes());
   respond(false);
-  documentStore.getState().bump();
+  edit();
   const serialize = vi.spyOn(session, 'currentDocumentBytes');
   const pending = handle!.save();
   const rejected = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
   const token = xfaWarningStore.getState().state!;
-  documentStore.getState().bump();
+  edit();
   xfaWarningStore.getState().respond(token, true);
   await rejected;
   expect(serialize).not.toHaveBeenCalled();
@@ -262,7 +268,7 @@ function editDuringSerialization(count: number) {
   for (let i = 0; i < count; i++)
     serialize.mockImplementationOnce(async () => {
       const bytes = await real();
-      documentStore.getState().bump();
+      edit();
       return bytes;
     });
   return serialize;
@@ -275,7 +281,7 @@ it('PDF: an edit made while a save writes keeps the tab unsaved', async () => {
   context.onEdit = onEdit;
   const { capture, next } = await editDuringSave({
     save: () => handle!.save(),
-    edit: () => documentStore.getState().bump(),
+    edit,
     reported: () => onEdit.mock.lastCall?.[0] ?? 0,
     saved: (file) => saved(file, false),
   });

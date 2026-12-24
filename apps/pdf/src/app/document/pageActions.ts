@@ -2,6 +2,7 @@
 /** Pages tab actions shared by the ribbon, the Pages pane context menu and dialogs. */
 import { zipSync } from 'fflate';
 import { showToast } from '@gladoffice/ui/toast-bus';
+import { onPages } from '@/app/document/edits';
 import { t } from '@/app/i18n.svelte';
 import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
 import { A4 } from '@/engine/pdfium/create';
@@ -119,7 +120,7 @@ async function saveCopies(name: string, bytes: Uint8Array, left: NotCopied[]): P
 export const pageActions = {
   rotate(indices: number[], quarterTurns: number, guard: SourcePageGuard = {}) {
     return runDocumentOp(
-      'rotate',
+      `rotate: ${onPages(indices)}`,
       (doc) => rotatePages(doc, indices, quarterTurns),
       sourceGuard(guard),
     );
@@ -127,7 +128,7 @@ export const pageActions = {
 
   async delete(indices: number[], guard: SourcePageGuard = {}) {
     const ok = await runDocumentOp(
-      'delete',
+      `delete: ${onPages(indices)}`,
       (doc) => deletePages(doc, indices),
       sourceGuard(guard),
     );
@@ -142,7 +143,7 @@ export const pageActions = {
     guard: SourcePageGuard = {},
   ) {
     return runDocumentOp(
-      'insert',
+      `insert: ${onPages(Array.from({ length: count }, (_, i) => index + i))}`,
       (doc) => insertBlankPages(doc, index, count, size),
       sourceGuard(guard),
     );
@@ -157,7 +158,7 @@ export const pageActions = {
     const picked = file ?? (await getPlatform().openFiles({ filters: [PDF_FILTER] }))[0];
     if (!picked) return false;
     return runDocumentOp(
-      'insert',
+      `insert: from ${onPages([index])} on, ${picked.name}`,
       async (doc) => {
         await importFilePages(doc, picked.bytes, index, indices);
       },
@@ -173,7 +174,7 @@ export const pageActions = {
     guard: SourcePageGuard = {},
   ) {
     return runDocumentOp(
-      'replace',
+      `replace: ${onPages(indices)}`,
       (doc) => replacePages(doc, indices, bytes, sourceIndices),
       sourceGuard(guard),
     );
@@ -186,7 +187,7 @@ export const pageActions = {
     guard: SourcePageGuard = {},
   ) {
     return runDocumentOp(
-      'crop',
+      `crop: ${onPages(indices)}`,
       (doc) => cropPages(doc, indices, margins),
       sourceGuard(guard, 'modify'),
     );
@@ -194,13 +195,17 @@ export const pageActions = {
 
   /** Restore the full page (crop box = media box). */
   clearCrop(indices: number[], guard: SourcePageGuard = {}) {
-    return runDocumentOp('crop', (doc) => clearCropBox(doc, indices), sourceGuard(guard, 'modify'));
+    return runDocumentOp(
+      `crop: ${onPages(indices)}`,
+      (doc) => clearCropBox(doc, indices),
+      sourceGuard(guard, 'modify'),
+    );
   },
 
   duplicate(indices: number[], guard: SourcePageGuard = {}) {
     if (!indices.length) return Promise.resolve(false);
     return runDocumentOp(
-      'duplicate',
+      `duplicate: ${onPages(indices)}`,
       async (doc) => {
         await duplicatePages(doc, indices);
       },
@@ -210,12 +215,13 @@ export const pageActions = {
 
   async reorder(order: number[], guard: SourcePageGuard = {}) {
     const { doc } = documentStore.getState();
+    const label = `reorder: now ${onPages(order)}`;
     const ok = await (doc && isEncrypted(doc)
-      ? runDocumentOp('reorder', (copy) => movePages(copy, order), {
+      ? runDocumentOp(label, (copy) => movePages(copy, order), {
           ...sourceGuard(guard),
           keep: () => order.some((from, to) => from !== to),
         })
-      : runBytesOp('reorder', (bytes) => reorderPages(bytes, order), sourceGuard(guard)));
+      : runBytesOp(label, (bytes) => reorderPages(bytes, order), sourceGuard(guard)));
     if (ok) viewStore.getState().setSelectedPages([]);
     return ok;
   },
@@ -227,7 +233,7 @@ export const pageActions = {
 
   scaleToPaper(size: PaperSize, guard: SourcePageGuard = {}) {
     return runDocumentOp(
-      'pageSize',
+      'page size: every page',
       (doc) => scalePagesToPaper(doc, size),
       sourceGuard(guard, 'modify'),
     );

@@ -6,8 +6,11 @@ import '../engine/helpers/pdfium';
 import { agentGateContract } from '../../../../packages/platform/tests/agent-gate-contract';
 import { pageActions } from '@/app/document/pageActions';
 import { undoEditorOp } from '@/app/document/runDocumentOp';
+import { editorStore, enterEditMode, withTextFonts } from '@/app/editor/editorSession';
 import { formActions } from '@/app/forms/formActions';
 import { documentStore } from '@/app/stores/documentStore';
+import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
+import { readPage } from '@/engine/text/session';
 import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { mountEditor } from '@/web/index';
@@ -81,10 +84,15 @@ agentGateContract(
         async 'a form field filled'() {
           const { index } = readFields(documentStore.getState().doc!, 0)[0]!;
           await once(() => formActions.setValue(0, index, `typed ${++n}`));
-          return `Name`;
+          return 'fill: page 1, field "Name"';
         },
-        'text typed in edit mode'() {
-          documentStore.getState().bump(1);
+        async 'text typed in edit mode'() {
+          await enterEditMode();
+          const { id: runId, text } = readPage(editorStore, 1).runs[0]!;
+          const nextText = `${text.slice(1)}${text[0]}`;
+          await withTextFonts(nextText, () =>
+            editorStore.dispatch(new EditTextCommand({ pageIndex: 1, runId, nextText })),
+          );
           return 'edit: page 2';
         },
       },

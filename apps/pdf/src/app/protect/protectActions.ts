@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Protect tab actions: security, redaction, signatures. */
+import { onPages } from '@/app/document/edits';
 import { t } from '@/app/i18n.svelte';
 import { createStore } from '@/app/stores/store.svelte';
 import type { Rect } from '@/engine/pdfium/links';
@@ -72,7 +73,7 @@ export const protectActions = {
   async protect(opts: ProtectOptions): Promise<boolean> {
     const owner = opts.ownerPassword || opts.userPassword;
     return runDocumentOp(
-      'protect',
+      'protect: the password and the permissions',
       (doc) =>
         encryptDocument(doc, {
           userPassword: opts.userPassword,
@@ -92,25 +93,25 @@ export const protectActions = {
   },
 
   async removeSecurity(ownerPassword?: string): Promise<boolean> {
-    return runDocumentOp('removeSecurity', (doc) => removeEncryption(doc, ownerPassword), {
+    return runDocumentOp('protect: none', (doc) => removeEncryption(doc, ownerPassword), {
       save: (doc) => doc.saveWithoutSecurity(),
       password: null,
     });
   },
 
   async removeMetadata(guard: DocumentOpGuard = {}): Promise<boolean> {
-    return runDocumentOp('removeMetadata', (doc) => clearMetadata(doc), guard);
+    return runDocumentOp('properties: all removed', (doc) => clearMetadata(doc), guard);
   },
 
   // --- redaction --------------------------------------------------------
   markText(pageIndex: number, quads: Rect[]): Promise<boolean> {
-    return runDocumentOp('redactMark', (doc) => {
+    return runDocumentOp(`redactMark: ${onPages([pageIndex])}`, (doc) => {
       markTextRedaction(doc, pageIndex, quads);
     });
   },
 
   markArea(pageIndex: number, rect: Rect): Promise<boolean> {
-    return runDocumentOp('redactMark', (doc) => {
+    return runDocumentOp(`redactMark: ${onPages([pageIndex])}`, (doc) => {
       markAreaRedaction(doc, pageIndex, rect);
     });
   },
@@ -197,7 +198,7 @@ export const protectActions = {
   async sign(opts: Omit<SignOptions, 'id'>): Promise<boolean> {
     const id = signStore.getState().id;
     if (!id) return false;
-    const ok = await runBytesOp('sign', (bytes) =>
+    const ok = await runBytesOp('sign: the document', (bytes) =>
       signDocument(bytes, {
         ...opts,
         id,

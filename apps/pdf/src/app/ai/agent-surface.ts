@@ -22,9 +22,10 @@ import {
   type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface';
+import { pdfEdits } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
 import { readFields } from '@/engine/pdfium/forms';
-import { historyStore, type Snapshot } from '@/app/stores/historyStore';
+import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
 import {
   DocumentOpCommittedError,
@@ -299,8 +300,10 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
   /** Counts edits that bypass the PDF history (text typed in edit mode). */
   let unrecorded = 0;
   const stopWatching = documentStore.subscribe((state, previous) => {
-    if (state.sourceGeneration !== previous.sourceGeneration) surface.abortRun();
-    else if (
+    if (state.sourceGeneration !== previous.sourceGeneration) {
+      surface.abortRun();
+      pdfEdits.replaced();
+    } else if (
       state.doc === previous.doc &&
       state.revision === previous.revision &&
       state.pageRevisions !== previous.pageRevisions
@@ -562,21 +565,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     domain: 'pdf',
     systemPrompt: () => SYSTEM_PROMPT,
     tools: (selection) => advertised(catalog(selection)),
-    // the history's last step: the document also counts repairs the editor makes by itself
-    now() {
-      const { sourceGeneration: doc, pageRevisions: pages } = documentStore.getState();
-      const { past } = historyStore.getState();
-      return { doc, step: past.at(-1), unrecorded, also: { pages, past } };
-    },
-    changes(before, now) {
-      const [was, is] = [before.also, now.also] as { pages: number[]; past: Snapshot[] }[];
-      const pages = is!.pages.flatMap((revision, i) => (revision === was!.pages[i] ? [] : i + 1));
-      if (before.doc !== now.doc || !pages.length) return null;
-      const steps = is!.past.slice(is!.past.lastIndexOf(before.step as Snapshot) + 1);
-      // an operation writes the whole file anew: which pages it meant, its name says at best
-      const where = pages.length < is!.pages.length ? `pages ${pages.join(', ')}` : 'all pages';
-      return `${steps.map(({ label }) => label).join(', ') || 'edit'}: ${where}`;
-    },
+    edits: () => pdfEdits,
     // A selection comes from the PDF's own Ask AI capture, never the dock's inspect.
     selection: () => null,
     summarize: (selection) => {

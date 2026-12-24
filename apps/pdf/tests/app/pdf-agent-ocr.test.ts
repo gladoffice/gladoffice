@@ -94,7 +94,10 @@ it('PDF agent recognizes scanned pages, reports each page and undoes them with t
   expect(await saved(pageText(0))).toContain('Scanned page 1');
   expect((await saved(pageText(1))).trim()).toBe('');
   expect(await saved(pageText(2))).toContain('Scanned page 3');
-  expect(historyStore.getState().past.at(-1)).toMatchObject({ label: 'ocr', run: 'run' });
+  expect(historyStore.getState().past.at(-1)).toMatchObject({
+    label: 'ocr: page 1, 3',
+    run: 'run',
+  });
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
   expect((await saved(pageText(0))).trim()).toBe('');
 });

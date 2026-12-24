@@ -99,7 +99,8 @@ export const addFilesActions = {
     }
     const pieces = await prepare(entries, options);
     if (!pieces) return false;
-    return runDocumentOp('insert', async (doc) => {
+    const label = `insert: ${entries.map((entry) => (entry.type === 'file' ? entry.name : 'blank pages')).join(', ')}`;
+    return runDocumentOp(label, async (doc) => {
       await insertPieces(doc, pieces, insertIndex(position, doc.pageCount));
     });
   },

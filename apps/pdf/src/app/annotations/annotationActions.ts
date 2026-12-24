@@ -14,6 +14,7 @@ import {
   type AnnotationSpec,
 } from '@/engine/pdfium/annots';
 import type { PdfDocument } from '@/engine/pdfium/document';
+import { onPages } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
@@ -87,7 +88,7 @@ export const annotationActions = {
     }
     let name = '';
     const ok = await runDocumentOp(
-      'annotate',
+      `annotate: ${onPages([pageIndex])}`,
       (doc) => {
         name = ensureAnnotationThreadNames(doc, pageIndex, index);
       },
@@ -114,7 +115,7 @@ export const annotationActions = {
     const author = authorFor(guard);
     let name = '';
     const ok = await runDocumentOp(
-      'annotate',
+      `annotate: ${onPages([pageIndex])}`,
       (doc) => {
         const idx = createAnnotation(doc, pageIndex, { author, ...spec });
         name = readAnnotations(doc, pageIndex, true).find((a) => a.index === idx)?.name ?? '';
@@ -139,7 +140,7 @@ export const annotationActions = {
   ): Promise<boolean> {
     const author = authorFor(guard);
     return runDocumentOp(
-      'annotate',
+      `annotate: ${onPages(items.map((item) => item.pageIndex))}`,
       (doc) => {
         for (const { pageIndex, spec } of items)
           createAnnotation(doc, pageIndex, { author, ...spec });
@@ -155,7 +156,7 @@ export const annotationActions = {
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     return runDocumentOp(
-      'annotate',
+      `annotate: ${onPages([pageIndex])}`,
       (doc) => updateAnnotation(doc, pageIndex, index, patch),
       guard,
     );
@@ -163,7 +164,7 @@ export const annotationActions = {
 
   async remove(pageIndex: number, index: number, guard: DocumentOpGuard = {}): Promise<boolean> {
     const ok = await runDocumentOp(
-      'annotate',
+      `annotate: ${onPages([pageIndex])}`,
       (doc) => deleteAnnotation(doc, pageIndex, index),
       guard,
     );
@@ -179,7 +180,7 @@ export const annotationActions = {
   ): Promise<boolean> {
     const author = authorFor(guard);
     return runDocumentOp(
-      'annotate',
+      `annotate: ${onPages([pageIndex])}`,
       (doc) => {
         addReply(doc, pageIndex, index, contents, author);
       },

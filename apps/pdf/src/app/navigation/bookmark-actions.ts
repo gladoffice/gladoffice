@@ -10,7 +10,7 @@ export const bookmarkActions = {
   /** Replace the whole outline with `list`; one past the read limits says so. */
   write(list: Bookmark[], guard: DocumentOpGuard = {}): Promise<boolean> {
     return runDocumentOp(
-      'bookmarks',
+      'bookmarks: the outline',
       (doc) => {
         try {
           writeBookmarks(doc, list);

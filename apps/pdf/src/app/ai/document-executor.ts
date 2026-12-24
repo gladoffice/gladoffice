@@ -238,7 +238,7 @@ export async function executePdfDocumentOperation(
     case 'metadata':
       return edited(
         await runDocumentOp(
-          'properties',
+          `properties: ${JSON.stringify(operation.values)}`,
           // as Properties' OK: the Info; the dates stay (docs/format/README.md, Common metadata)
           (target) => writePdfInfo(target, operation.values),
           guard,

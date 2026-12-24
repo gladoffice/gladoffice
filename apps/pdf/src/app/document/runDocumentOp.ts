@@ -21,6 +21,7 @@ import {
   settleTextEdits,
   unrecordedEditBase,
 } from '@/app/editor/editorSession';
+import { pdfEdits } from './edits';
 import { saveDocument } from './saveDocument';
 import { errorMessage } from '@/app/error-message';
 
@@ -89,6 +90,9 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/** A label without a place ("compress") names nothing the AI could go by. */
+const placeOf = (label: string) => (label.includes(': ') ? label : null);
+
 function acknowledgeCommit(
   label: string,
   editBase: Uint8Array | null,
@@ -114,10 +118,14 @@ function acknowledgeCommit(
     assertAdopted();
     // Text and image edits made in edit mode before this operation: their own step,
     // since re-attaching the editor to the result drops its command stack.
-    if (editBase) historyStore.getState().push('edit', editBase, undefined, beforePassword);
+    if (editBase)
+      historyStore
+        .getState()
+        .push('edit: the text typed before', editBase, undefined, beforePassword);
     historyStore.getState().push(label, before, options.run, beforePassword);
     assertAdopted();
     documentStore.getState().setDirty(true);
+    pdfEdits.changed(placeOf(label));
     assertAdopted();
     options.onCommitted?.({ document, before, after });
   } catch {
@@ -185,7 +193,10 @@ async function commitOp(
   }
 }
 
-/** Apply `op` to the open document and commit the result. */
+/**
+ * Apply `op` to the open document and commit the result. `label` says what changes and where,
+ * `rotate: page 1`, for the AI that reads the document (docs/spec/agent-rpc.md, Places).
+ */
 export function runDocumentOp(
   label: string,
   op: (doc: PdfDocument) => void | Promise<void>,
@@ -289,6 +300,8 @@ async function restoreSnapshot(
           )!;
           bytes = popped.bytes;
           password = popped.password;
+          const place = placeOf(popped.label);
+          pdfEdits.changed(place && direction === 'undo' ? `undone: ${place}` : place);
         }
         documentStore.getState().setDirty(true);
       });
