@@ -3,6 +3,7 @@
 // `convert x.docx --to txt` (docs/spec/conversions.md, CLI matrix).
 import type { JSONContent } from '@tiptap/core'
 import { displayMathAlign } from '@gladoffice/docx-engine'
+import { hasHiddenText, readerContent } from './export-content'
 import { equationsOf, formulaLatex, inlineMathLatex } from './editor/equation'
 
 // the paragraph attributes a reader sees; the others are bookkeeping for the save (block-attrs.ts)
@@ -26,20 +27,20 @@ const styled = (attrs: Record<string, unknown> = {}) =>
 
 /**
  * The text of each block, table cells separated by tabs, equations as `$LaTeX$`, without
- * tracked deletions; `formatted` says the document had something plain text cannot keep.
+ * tracked deletions and hidden text; `formatted` says the document had something plain text
+ * cannot keep.
  * Await `latexParserReady` first: it reads the LaTeX of a file's equations.
  */
 export function documentPlainText(document: JSONContent): { text: string; formatted: boolean } {
-  let formatted = false
+  let formatted = hasHiddenText(document)
   const text = (node: JSONContent): string => {
     if (node.type === 'text') {
       if (node.marks?.length) formatted = true
-      return node.marks?.some((mark) => mark.type === 'del') ? '' : (node.text ?? '')
+      return node.text ?? ''
     }
     if (node.type === 'hardBreak') return '\n'
     formatted = true
     if (node.type === 'docInlineMath') {
-      if (node.marks?.some((mark) => mark.type === 'del')) return ''
       const latex = inlineMathLatex(node.attrs)
       const mark = displayMathAlign(String(node.attrs?.omml ?? '')) ? '$$' : '$'
       return latex ? `${mark}${latex}${mark}` : String(node.attrs?.text ?? '')
@@ -47,7 +48,8 @@ export function documentPlainText(document: JSONContent): { text: string; format
     return inline(node)
   }
   const inline = (node: JSONContent) => (node.content ?? []).map(text).join('')
-  const lines = (document.content ?? []).flatMap((block): string[] => {
+  const reader = readerContent(document)
+  const lines = (reader.content ?? []).flatMap((block): string[] => {
     if (block.type === 'docParagraph') {
       if (styled(block.attrs)) formatted = true
       return [inline(block)]
@@ -59,7 +61,6 @@ export function documentPlainText(document: JSONContent): { text: string; format
       )
     const equation = block.attrs?.formulaDisplay
     if (equation) {
-      if (block.attrs?.blockRevision?.kind === 'del') return []
       return equationsOf(equation).map((each) => {
         const latex = formulaLatex(each)
         return latex ? `$$${latex}$$` : (each.tokens ?? []).join(' ')

@@ -20,6 +20,7 @@ import {
   documentHtml,
   notesHtml,
   notesMarkdown,
+  warnHiddenText,
   openDocument,
 } from '../formats/docx'
 import { parseMusic } from '../formats/music'
@@ -495,6 +496,7 @@ async function produce(
     const doc = await openDocument(readInput(input))
     try {
       const exported = documentHtml(doc, { notes: 'html', images: true })
+      warnHiddenText(doc, ctx.warn)
       const title = basename(input, extname(input))
       const body = await renderMathInHtml(exported.html + notesHtml(exported.notes))
       const html =
@@ -523,6 +525,7 @@ async function produce(
     try {
       const { documentPlainText } = await import('@gladoffice/docs-core/plain-text')
       const { text, formatted } = documentPlainText(doc.editor.getJSON())
+      warnHiddenText(doc, ctx.warn)
       if (formatted)
         ctx.warn({
           code: 'formatting_dropped',
@@ -540,6 +543,7 @@ async function produce(
     const doc = await openDocument(readInput(input))
     try {
       const exported = documentHtml(doc, { notes: 'markers' })
+      warnHiddenText(doc, ctx.warn)
       const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
       if (exported.skipped.images > 0) {
         ctx.warn({

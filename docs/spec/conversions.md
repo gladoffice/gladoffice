@@ -662,6 +662,10 @@ As built (viewers.md, E-book › Docs and Markdown export to EPUB):
   `apps/code/src/mount.svelte.ts`; the Markdown is made HTML by
   `@gladoffice/markdown-docx` first).
 
+Docs' HTML is its HTML export's content with the notes at the end
+([docs-export-lifecycle.md](docs-export-lifecycle.md), What an export leaves out); the CLI's Word →
+EPUB writes equations as MathML, as its HTML does (`Word to EPUB writes its equations as MathML`).
+
 Both hand the HTML to `@gladoffice/ebook/html-epub` (which writes through
 `@gladoffice/ebook/epub-write`), loaded with a dynamic `import()` on that action. Heading 1
 starts a chapter, and Heading 1 and 2 make the table of contents; pictures from `data:`

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { t } from '@gladoffice/docs-core/i18n/locale'
+import { hasHiddenText, readerContent } from '@gladoffice/docs-core/export-content'
 import type { JSONContent } from '@tiptap/core'
 import {
   decodeText,
@@ -653,7 +654,7 @@ function exportBlock(
  * then it is reduced to its text and every finding is a warning.
  */
 export async function exportMarkdownFile(
-  document: JSONContent,
+  edited: JSONContent,
   source: MarkdownSource,
   options: {
     lossy?: boolean
@@ -664,6 +665,8 @@ export async function exportMarkdownFile(
   // a file's equations have their LaTeX read from the OMML with the parser's reader
   await latexParserReady
   const diagnostics: MarkdownDiagnostic[] = [...(source.warnings ?? [])]
+  if (hasHiddenText(edited)) diagnostics.push(diagnostic('unsupported-mark', 'doc'))
+  const document = readerContent(edited)
   if (!options.lossy && document.attrs?.markdownId !== source.id)
     return failed([diagnostic('missing-metadata', '')])
   const root: JSONContent = { type: 'doc', content: [] }

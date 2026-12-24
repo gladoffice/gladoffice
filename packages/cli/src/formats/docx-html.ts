@@ -3,6 +3,8 @@
 // The Word document as HTML and Markdown for export and preview, and filling it from HTML (docx.ts).
 import { romanNumeral } from '@gladoffice/artboard/utils/roman'
 import type { NoteKind } from '@gladoffice/docs-core/ai/note-ops'
+import { hasHiddenText, readerContent } from '@gladoffice/docs-core/export-content'
+import type { JSONContent } from '@tiptap/core'
 import { CliError, EXIT, type Warning } from '../result'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { OpenDocument } from './docx'
@@ -14,7 +16,10 @@ interface ExportHtml {
   skipped: { images: number; fields: number }
   /** formulas whose LaTeX was not recoverable; emitted as their token text */
   formulasAsText: number
-  /** footnotes and endnotes in reference order (unreferenced ones last), labels as marked */
+  /**
+   * footnotes and endnotes in reference order (unreferenced ones last), labels as marked;
+   * without those whose mark is deleted or hidden
+   */
   notes: Array<{ kind: NoteKind; label: string; text: string }>
 }
 
@@ -85,6 +90,7 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
         doc.mods.protocol.serializeRangeToHtml(doc.editor, runStart, end, null, {
           noteRef: opts.notes ? noteRef : undefined,
           inlineImage,
+          reader: true,
         }),
       )
     runStart = -1
@@ -139,14 +145,21 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
       (_m, latex: string) =>
         `<span data-type="inline-math" data-latex="${latex.replace(/"/g, '&quot;')}"></span>`,
     )
-  // every note is exported: referenced ones in reference order, the rest after them
+  // every note is exported: referenced ones in reference order, the rest after them, except
+  // one whose mark stands in the document and was left out
   const notes: ExportHtml['notes'] = []
   if (opts.notes) {
+    const json = doc.editor.getJSON()
+    const shown = new Set(noteKeys(readerContent(json)))
+    const leftOut = new Set(noteKeys(json).filter((key) => !shown.has(key)))
     for (const kind of ['footnote', 'endnote'] as const) {
       const list = kind === 'footnote' ? doc.side.footnotes : doc.side.endnotes
-      const ordered = [...list].sort(
-        (a, b) => (labels.has(`${kind}:${a.id}`) ? 0 : 1) - (labels.has(`${kind}:${b.id}`) ? 0 : 1),
-      )
+      const ordered = list
+        .filter((note) => !leftOut.has(`${kind}:${note.id}`))
+        .sort(
+          (a, b) =>
+            (labels.has(`${kind}:${a.id}`) ? 0 : 1) - (labels.has(`${kind}:${b.id}`) ? 0 : 1),
+        )
       for (const note of ordered) {
         if (!labels.has(`${kind}:${note.id}`)) noteRef(kind, note.id)
         notes.push({ kind, label: labels.get(`${kind}:${note.id}`)!, text: note.text })
@@ -156,15 +169,16 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
   return { html, skipped, formulasAsText, notes }
 }
 
-/** The notes as an HTML list after the body, each linked back to its reference mark. */
-export function notesHtml(notes: ExportHtml['notes']): string {
-  if (notes.length === 0) return ''
-  const items = notes.map(
-    (n) =>
-      `<li id="note-${n.label}">` +
-      `<a href="#ref-${n.label}">${n.label}</a>. ${escapeMarkup(n.text).replace(/\n/g, '<br>')}</li>`,
-  )
-  return `\n<hr>\n<ol class="notes" style="list-style:none;padding-left:0">\n${items.join('\n')}\n</ol>`
+/** The notes whose marks stand in the content, as `kind:id`. */
+const noteKeys = (node: JSONContent): string[] =>
+  node.type === 'docNoteRef'
+    ? [`${node.attrs?.kind}:${node.attrs?.id}`]
+    : (node.content ?? []).flatMap(noteKeys)
+
+/** Says that an export left out text Word hides. */
+export function warnHiddenText(doc: OpenDocument, warn: (warning: Warning) => void): void {
+  if (hasHiddenText(doc.editor.getJSON()))
+    warn({ code: 'formatting_dropped', message: 'hidden text is left out' })
 }
 
 /** The notes as GFM footnotes ([^1]), placeholders in the body replaced. */
