@@ -452,7 +452,10 @@ function readChars(m: PdfiumModule, textPage: number): PdfChar[] {
       const info = font ?? lastFont
       chars.push({
         code,
-        text: code > 0 ? String.fromCodePoint(code) : '',
+        // malformed/crafted PDFs surface sentinels above Unicode's ceiling
+        // (0xFFFFFFFF, 0x110000); degrade to '' like other malformed chars —
+        // fromCodePoint would throw RangeError on them
+        text: code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '',
         box,
         looseBox,
         originX,
@@ -1879,7 +1882,11 @@ export function renderPagePng(m: PdfiumModule, page: number, scale: number): Pag
   if (!bitmap) return null
   try {
     m._FPDFBitmap_FillRect(bitmap, 0, 0, width, height, 0xffffffff)
-    m._FPDF_RenderPageBitmap(bitmap, page, 0, 0, width, height, 0, 0)
+    // FPDF_ANNOT (1): a mark-up drawn in the app is saved as an annotation with
+    // an appearance stream, not as page content. Without the flag the bitmap is
+    // blank wherever the page holds only drawings, and a rasterized page loses
+    // them; the bytes on disk already carry them, so the render must too.
+    m._FPDF_RenderPageBitmap(bitmap, page, 0, 0, width, height, 0, 1 /* FPDF_ANNOT */)
     const px = bitmapToRgba(m, bitmap)
     if (!px) return null
     return {
