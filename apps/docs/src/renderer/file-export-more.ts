@@ -11,15 +11,12 @@ import {
   type ExportSettings,
   type PdfMarkup,
 } from '@gladoffice/platform/export-settings'
-import { exportContent, type ExportNote } from '@gladoffice/docs-core/export-content'
-import { noteMarkText } from '@gladoffice/docs-core/note-format'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { t, getLang } from '@gladoffice/docs-core/i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import type { ExportTake, ExportProgress, FileActionContext } from './file-actions'
-import { leftOutOfPage } from './page-words'
 import {
   exportHtml,
   exportEpub,
@@ -30,33 +27,11 @@ import {
   type ExportCtx,
 } from './file-export'
 
-/**
- * What the page alone does not tell of the document: what of it is written, its notes, and the
- * bookmarks links lead to.
- */
-function besidePage({ doc, editor, footnotes, endnotes }: ExportCtx) {
-  const { blocks, noteNumbers = {} } = doc!.parsed
-  const source = editor!.getJSON()
-  const walk = exportContent(source, { footnote: footnotes, endnote: endnotes }, blocks)
-  const { document, notes } = walk
-  // once notes were added or removed, the marks in the text count on without those in captions
-  // and text boxes
-  const numberRead = ({ kind, id }: ExportNote) => noteNumbers[`${kind}:${id}`]
-  const read = notes.every((note) => note.num === undefined || note.num === numberRead(note))
-  const count = { footnote: 0, endnote: 0 }
-  return {
-    leftOut: leftOutOfPage(editor!, source, walk),
-    notes: notes.map((note) => {
-      const number = () => (read && numberRead(note)) || ++count[note.kind]
-      return { ...note, label: note.mark || noteMarkText(note.kind, number()) }
-    }),
-    targets: new Map(
-      document.content!.flatMap(({ attrs }): [string, string[]][] =>
-        attrs?.targets ? [[String(attrs.docxIndex), attrs.targets]] : [],
-      ),
-    ),
-  }
-}
+/** The document's notes for the list after the text. */
+const notesOf = ({ footnotes = [], endnotes = [] }: ExportCtx) => ({
+  footnote: footnotes,
+  endnote: endnotes,
+})
 
 /** PNG resolution of "Export as Images" (2x the 96 dpi screen page) */
 const IMAGE_EXPORT_DPI = 192
@@ -243,7 +218,7 @@ export async function exportEpubFrom(
   // the content's markup now: later edits do not change this export
   const html = buildBookHtml(editor.view.dom as HTMLElement, {
     styles: doc.parsed.styles,
-    ...besidePage(ctx),
+    notes: notesOf(ctx),
   })
   const title = fileStem(doc.fileName)
   const name = `${title}.epub`
@@ -314,7 +289,7 @@ export async function exportHtmlFrom(
     ),
     textWidthPx: Number.isFinite(textWidthPx) ? textWidthPx : root.clientWidth,
     styles: doc.parsed.styles,
-    ...besidePage(ctx),
+    notes: notesOf(ctx),
   })
   const name =
     format === 'folder' ? `${fileStem(doc.fileName)}-html.zip` : `${fileStem(doc.fileName)}.html`

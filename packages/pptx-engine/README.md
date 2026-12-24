@@ -10,16 +10,16 @@ model (`@gladoffice/pptx-artboard`); the op vocabulary is `@gladoffice/pptx-ops`
 
 ## API
 
-Exports `.` (browser: `src/browser.ts`, without the Node file helper), `./custgeom`,
+Exports `.` (`src/glad/index.ts`: upstream's `src/index.ts` with our additions), `./custgeom`,
 `./table-grid`, `./identity`, `./named-action`, `./background-promote`:
 
 - `PackageArchive`, `PPTX_ZIP_LIMITS`, `assertZipWithinLimits` (`src/zip.ts`, over `zip-gate`).
 - `scanSlide`, `parseTheme`, `resolveSchemeColor`, `listSlideLayouts`, `getSlideNotes`.
-- `createBlankPptx` (`src/blank.ts`); `savePptxToFile` (Node only, `src/node.ts`).
+- `createBlankPptx` (`src/blank.ts`); `savePptxToFile` (Node only).
 
 ## Layout
 
-- `src/`: one module per part or feature; `core.ts` gathers the public API.
+- `src/`: upstream's modules, one per part or feature; `src/glad/`: ours, called from there.
 - `src/vendor/mtx/`: MicroType Express decoder (MPL-2.0, see its `README.md` and `LICENSE`).
 - `tests/`, `tests/fixtures/`: unit tests and sample decks (also used by E2E specs).
 
@@ -30,8 +30,8 @@ Exports `.` (browser: `src/browser.ts`, without the Node file helper), `./custge
 
 ## Rules
 
-- Upstream GenOffice code (Apache-2.0): keep edits minimal so upstream fixes cherry-pick
-  cleanly, and put GladOffice additions in other packages. Every edited file says
+- Upstream GenOffice code (Apache-2.0): keep edits minimal and put GladOffice additions in
+  `src/glad/` or in other packages ([UPSTREAM.md](../../UPSTREAM.md)). Every edited file says
   `Modified by GladOffice.` after its SPDX line ([AGENTS.md](../../AGENTS.md)). This README is Apache-2.0.
 
 ## Spec

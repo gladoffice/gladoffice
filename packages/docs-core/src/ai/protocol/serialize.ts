@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import type { Run, TableModel } from '@gladoffice/docx-engine'
+import { effectiveCellFill, type Run, type TableModel } from '@gladoffice/docx-engine'
 import { pmTableToModel, type PmMark, type PmNode } from '../../editor/convert'
 import { safeLinkHref } from '../../editor/link-actions'
 import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
 import { clip } from './context'
 import { formulaLatex, inlineMathLatex } from '../../editor/equation'
+import { readerContent } from '../../export-content'
 import { CODE_BLOCK_PRESET, QUOTE_BLOCK_PRESET } from './parse-html'
 
 // ---- blocks -> restricted HTML ----
@@ -42,18 +43,19 @@ function inlineAtomToHtml(node: PmNode): string {
     const source = inlineMathLatex(node.attrs) ?? String(node.attrs?.text ?? '')
     return source ? `<formula>${escapeHtml(source)}</formula>` : ''
   }
-  if (node.type === 'docRuby') return escapeHtml(String(node.attrs?.base ?? ''))
-  if (!inlineImageMarkup) return ''
-  if (node.type === 'docInlineImage') return inlineImageMarkup(node.attrs ?? {})
-  if (node.type === 'docNoteRef') return noteRefHtml(String(node.attrs?.label))
+  if (node.type === 'docRuby' || node.type === 'docEqLayout')
+    return escapeHtml(String(node.attrs?.base ?? ''))
+  if (node.type === 'docNoteRef' && noteRefMarkup)
+    return noteRefMarkup(String(node.attrs?.kind ?? 'footnote'), String(node.attrs?.id ?? ''))
+  if (node.type === 'docInlineImage' && inlineImageMarkup)
+    return inlineImageMarkup(node.attrs ?? {})
   return ''
 }
 
-/** set for one blocksToHtml call that asked for in-line pictures (an export) */
+/** set for one serializeRangeToHtml call that asked for note reference marks */
+let noteRefMarkup: ((kind: string, id: string) => string) | null = null
+/** set for one serializeRangeToHtml call that asked for in-line pictures (an export) */
 let inlineImageMarkup: ((attrs: Record<string, unknown>) => string) | null = null
-
-/** an export's note mark, which the Markdown schema (noteRef) or notesInHtml reads */
-const noteRefHtml = (label: string) => `<sup data-note="${escapeHtml(label)}"></sup>`
 
 /** Character offsets (relative to the block's content start) of the user's selection inside this block */
 export interface InlineSelection {
@@ -122,14 +124,6 @@ function inlineToPlainText(content: PmNode[] | undefined): string {
 /** <pre> body: escaped plain text, the selected span delimited by <sel>…</sel> like the rich blocks */
 function codeToHtml(content: PmNode[] | undefined, sel?: InlineSelection): string {
   if (!content) return ''
-  if (inlineImageMarkup)
-    return content
-      .map((n) =>
-        n.type === 'docNoteRef'
-          ? inlineAtomToHtml(n)
-          : escapeHtml(inlineToPlainText([n]) || String(n.attrs?.text ?? '')),
-      )
-      .join('')
   const plain = inlineToPlainText(content)
   if (!sel || sel.from >= sel.to) return escapeHtml(plain)
   // deleted runs are dropped from the text but still occupy positions: map positions to text offsets
@@ -182,7 +176,8 @@ function withoutDeletions(node: PmNode): PmNode {
 /** table block -> restricted <table> HTML so the model can read and rewrite it */
 function tableToHtml(table: TableModel): string {
   const headerRow =
-    table.rows.length > 1 && table.rows[0].every((c) => c.bold || c.fill !== undefined)
+    table.rows.length > 1 &&
+    table.rows[0].every((c) => c.bold || effectiveCellFill(c) !== undefined)
   const rows = table.rows.map((row, r) => {
     const tag = headerRow && r === 0 ? 'th' : 'td'
     const cells = row
@@ -197,7 +192,7 @@ function tableToHtml(table: TableModel): string {
 }
 
 function cellRunToHtml(run: Run): string {
-  if (run.noteRef && inlineImageMarkup) return noteRefHtml(run.text)
+  if (run.noteRef && noteRefMarkup) return noteRefMarkup(run.noteRef.kind, run.noteRef.id)
   const text = escapeHtml(run.math ? (inlineMathLatex(run.math) ?? run.text) : run.text)
   return run.math && text ? `<formula>${text}</formula>` : text
 }
@@ -212,50 +207,35 @@ export function serializeRangeToHtml(
   startIndex: number,
   endIndex: number,
   sel?: { from: number; to: number } | null,
+  opts: {
+    /** markup for a footnote / endnote reference mark (an export); the model sees none */
+    noteRef?: (kind: string, id: string) => string
+    /** markup for a picture inside a paragraph (an export); the model sees none */
+    inlineImage?: (attrs: Record<string, unknown>) => string
+    /** an export: hidden text and deleted rows stay out (export-content.ts); the model sees them */
+    reader?: boolean
+  } = {},
 ): string {
-  const json = editor.getJSON() as PmNode
-  const inlineSel = (i: number): InlineSelection | undefined => {
-    if (!sel) return undefined
-    const pmNode = editor.state.doc.child(startIndex + i)
-    const start = blockRangePositions(editor, startIndex + i, startIndex + i).from + 1
-    const from = Math.max(sel.from, start) - start
-    const to = Math.min(sel.to, start + pmNode.content.size) - start
-    return from < to ? { from, to } : undefined
-  }
-  return serializeBlocks((json.content ?? []).slice(startIndex, endIndex + 1), inlineSel, (i) =>
-    isTrackedDeleted(editor.state.doc.child(startIndex + i)),
-  )
-}
-
-/** How an export writes what the model gets only described. */
-interface ExportMarkup {
-  inlineImage(attrs: Record<string, unknown>): string
-  /** a picture or equation of its own */
-  block(node: PmNode): string
-}
-
-/** The blocks of an export (exportContent in export-content.ts) as the same restricted HTML. */
-export function blocksToHtml(blocks: PmNode[], markup: ExportMarkup): string {
-  inlineImageMarkup = markup.inlineImage
+  noteRefMarkup = opts.noteRef ?? null
+  inlineImageMarkup = opts.inlineImage ?? null
   try {
-    return serializeBlocks(blocks, undefined, undefined, markup.block)
+    return serializeRange(editor, startIndex, endIndex, sel, opts.reader)
   } finally {
+    noteRefMarkup = null
     inlineImageMarkup = null
   }
 }
 
-/** the bookmarks of a block that links lead to, which an export alone has */
-const targetsOf = (node: PmNode): string =>
-  ((node.attrs?.targets as string[] | undefined) ?? [])
-    .map((name) => `<span id="${escapeHtml(name)}"></span>`)
-    .join('')
-
-function serializeBlocks(
-  children: PmNode[],
-  inlineSel?: (index: number) => InlineSelection | undefined,
-  isDeleted?: (index: number) => boolean,
-  block?: ExportMarkup['block'],
+function serializeRange(
+  editor: Editor,
+  startIndex: number,
+  endIndex: number,
+  sel?: { from: number; to: number } | null,
+  reader = false,
 ): string {
+  const json = editor.getJSON() as PmNode
+  const range = (json.content ?? []).slice(startIndex, endIndex + 1)
+  const children = reader ? (readerContent({ type: 'doc', content: range }).content ?? []) : range
   const parts: string[] = []
   // open lists, outermost first; a deeper item nests inside the item above it, whose
   // </li> waits until the next item at its level or above (parseHtmlFragment reads
@@ -291,11 +271,18 @@ function serializeBlocks(
     }
     listHtml += `<li>${inner}`
   }
+  const inlineSel = (i: number): InlineSelection | undefined => {
+    if (!sel) return undefined
+    const pmNode = editor.state.doc.child(startIndex + i)
+    const start = blockRangePositions(editor, startIndex + i, startIndex + i).from + 1
+    const from = Math.max(sel.from, start) - start
+    const to = Math.min(sel.to, start + pmNode.content.size) - start
+    return from < to ? { from, to } : undefined
+  }
 
   for (let i = 0; i < children.length; i++) {
     const node = children[i]
-    const inline = () => targetsOf(node) + inlineToHtml(node.content, inlineSel?.(i))
-    if (isDeleted?.(i)) {
+    if (!reader && isTrackedDeleted(editor.state.doc.child(startIndex + i))) {
       // the deleted block still separates the surrounding lists in the document
       flushList()
       continue
@@ -303,26 +290,27 @@ function serializeBlocks(
     if (node.type === 'docHeading') {
       flushList()
       const level = Math.min(Math.max(Number(node.attrs?.level) || 1, 1), 6)
-      parts.push(`<h${level}>${inline()}</h${level}>`)
+      parts.push(`<h${level}>${inlineToHtml(node.content, inlineSel(i))}</h${level}>`)
     } else if (node.type === 'docListItem') {
       const kind = (node.attrs?.kind as string) ?? 'bullet'
       const level = Math.max(0, Number(node.attrs?.ilvl) || 0)
-      pushListItem(kind === 'ordered' ? 'ol' : 'ul', level, inline())
+      pushListItem(
+        kind === 'ordered' ? 'ol' : 'ul',
+        level,
+        inlineToHtml(node.content, inlineSel(i)),
+      )
     } else if (node.type === 'docParagraph') {
       flushList()
       if (isCodeParagraph(node)) {
-        parts.push(`<pre>${targetsOf(node)}${codeToHtml(node.content, inlineSel?.(i))}</pre>`)
+        parts.push(`<pre>${codeToHtml(node.content, inlineSel(i))}</pre>`)
       } else if (isQuoteParagraph(node)) {
-        parts.push(`<blockquote>${inline()}</blockquote>`)
+        parts.push(`<blockquote>${inlineToHtml(node.content, inlineSel(i))}</blockquote>`)
       } else {
-        parts.push(`<p>${inline()}</p>`)
+        parts.push(`<p>${inlineToHtml(node.content, inlineSel(i))}</p>`)
       }
     } else if (node.type === 'docTable') {
       flushList()
-      parts.push(targetsOf(node) + tableToHtml(pmTableToModel(withoutDeletions(node))))
-    } else if (block) {
-      flushList()
-      parts.push(targetsOf(node) + block(node))
+      parts.push(tableToHtml(pmTableToModel(withoutDeletions(node))))
     } else {
       flushList()
       const formula = node.attrs?.formulaDisplay as { tokens?: string[]; latex?: string } | null

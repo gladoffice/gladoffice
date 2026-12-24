@@ -29,6 +29,7 @@ import JSZip from 'jszip'
 import { DOMParser, XMLSerializer } from '@xmldom/xmldom'
 
 const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+const AM3D = 'http://schemas.microsoft.com/office/drawing/2017/model3d'
 /** the namespaces ./schemas define (and xml:), which a Choice pass keeps */
 const SCHEMA_NAMESPACES = new Set([
   'http://www.w3.org/XML/1998/namespace',
@@ -55,6 +56,8 @@ const PART_SCHEMA = [
   ],
   [/^ppt\/(presentation|presProps|viewProps|commentAuthors)\.xml$/, 'pml.xsd'],
   [/^ppt\/charts\/chart[^/]*\.xml$/, 'dml-chart.xsd'],
+  // the cached drawing (dsp) is an extension with no schema here
+  [/^ppt\/diagrams\/(data|layout|quickStyle|colors)[^/]*\.xml$/, 'dml-diagram.xsd'],
   [/^ppt\/theme\/theme[^/]*\.xml$/, 'dml-main.xsd'],
   [/^ppt\/tableStyles\.xml$/, 'dml-main.xsd'],
   // WordprocessingML and SpreadsheetML (GladOffice, 2026-11-03: Office compatibility on save)
@@ -182,6 +185,19 @@ export async function validatePptx(input) {
       const chosen = path.join(tmp, 'choice__' + name.replace(/\//g, '__'))
       fs.writeFileSync(chosen, mcePreprocess(xml, { choice: true }))
       groups.get(schema).push({ name, file: chosen, choice: true })
+    }
+    // A 3D model sits in an mc:Choice, which preprocessing drops: each am3d:model3d is checked
+    // on its own against [MS-ODRAWXML]'s schema
+    for (const name of Object.keys(zip.files)) {
+      if (!/^ppt\/slides\/[^/]+\.xml$/.test(name) || malformed.has(name)) continue
+      const doc = new DOMParser().parseFromString(await zip.file(name).async('string'), 'text/xml')
+      const models = Array.from(doc.getElementsByTagNameNS(AM3D, 'model3d'))
+      models.forEach((model, i) => {
+        const file = path.join(tmp, `${name.replace(/\//g, '__')}__model3d${i}.xml`)
+        fs.writeFileSync(file, new XMLSerializer().serializeToString(model))
+        if (!groups.has('am3d.xsd')) groups.set('am3d.xsd', [])
+        groups.get('am3d.xsd').push({ name, file })
+      })
     }
     for (const [schema, parts] of groups) {
       const r = spawnSync(

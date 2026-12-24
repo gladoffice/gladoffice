@@ -780,8 +780,8 @@ export async function mountEditor(
       // the fonts an SVG, HTML or Astro export could not embed (the dialog's notice)
       let notEmbedded: string[] = []
       const onMissingFonts = (families: string[]) => (notEmbedded = families)
-      // what an animated export kept still or left out (the dialog's toast)
-      let motionNotice = ''
+      // what the file keeps still, changes or leaves out (the dialog's toast)
+      let lossNotice = ''
       // the Project file and PowerPoint of a .pptm leave its macros out (conversions.md, 11)
       const macroNotice =
         ui.macros && (format === 'glad' || format === 'pptx')
@@ -854,7 +854,7 @@ export async function mountEditor(
             ext,
             format === 'mp4' ? 'mp4' : 'webm',
           )
-          if (text !== t('Exported')) motionNotice = text
+          if (text !== t('Exported')) lossNotice = text
         }
       } else if (format === 'hyperframes' && playsAsVideo(kind)) {
         // the Export dialog's HyperFrames (docs/spec/video.md, 5)
@@ -865,7 +865,7 @@ export async function mountEditor(
         notEmbedded = out.missingFonts
         const kept = [...new Set(out.lossy.map((l) => l.name))]
         if (kept.length)
-          motionNotice = t('Exported. Some motion stays at its end state: {elements}', {
+          lossNotice = t('Exported. Some motion stays at its end state: {elements}', {
             elements: kept.join(', '),
           })
       } else if (format === 'remotion' && kind === 'video') {
@@ -876,7 +876,7 @@ export async function mountEditor(
         notEmbedded = out.missingFonts
         const left = [...new Set(out.leftOut.map((l) => l.name))]
         if (left.length)
-          motionNotice = t('Exported. Some motion is left out: {elements}', {
+          lossNotice = t('Exported. Some motion is left out: {elements}', {
             elements: left.join(', '),
           })
       } else if (format === 'glad' && source) {
@@ -888,7 +888,10 @@ export async function mountEditor(
         file = `${name}-handouts.docx`
       } else if (format === 'pptx' && toPptx && toSlides(doc)) {
         const { pptxDocument } = await import('./export/pptx-pages')
-        const { bytes } = await toPptx(pptxDocument(doc))
+        const { bytes, skipped, effects, workbooks, flyThroughLosses } = await toPptx(
+          pptxDocument(doc),
+        )
+        lossNotice = pptxLossNotice(skipped, effects, workbooks, flyThroughLosses) ?? ''
         blob = new Blob([bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && kind === 'design') {
         // the document's fonts first (docs/spec/design-docx-export.md)
@@ -901,7 +904,7 @@ export async function mountEditor(
         bytes: new Uint8Array(await blob.arrayBuffer()),
         mimeType: blob.type || 'application/octet-stream',
         lastModified: Date.now(),
-        ...(failedFonts.length || notEmbedded.length || motionNotice || macroNotice
+        ...(failedFonts.length || notEmbedded.length || lossNotice || macroNotice
           ? {
               notices: [
                 ...(failedFonts.length
@@ -919,7 +922,7 @@ export async function mountEditor(
                       }),
                     ]
                   : []),
-                ...(motionNotice ? [motionNotice] : []),
+                ...(lossNotice ? [lossNotice] : []),
                 ...(macroNotice ? [macroNotice] : []),
               ],
             }

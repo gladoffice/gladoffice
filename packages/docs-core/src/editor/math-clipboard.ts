@@ -9,6 +9,7 @@
  * from a token of the latest copy.
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { keptRun } from './convert/run-kept'
 import { inlineMathLatex } from './equation'
 import { joinDeletedMarks } from './revision-fields'
 import { getText, getTextSerializersFromSchema } from '@tiptap/core'
@@ -25,9 +26,13 @@ interface HeldMath {
 }
 /** An `instrField` mark's saved attributes; fieldId and fieldPart stay with the source. */
 interface HeldField {
-  field: { instr: string; beginXml: unknown; dirty: unknown; code: unknown; simple: unknown }
+  field: Record<'beginXml' | 'dirty' | 'code' | 'simple' | 'kept', unknown> & { instr: string }
 }
-type Held = Record<string, HeldMath | HeldField>
+/** A field without a result: its node's `kept` data. */
+interface HeldMarker {
+  marker: Record<string, unknown>
+}
+type Held = Record<string, HeldMath | HeldField | HeldMarker>
 
 /** Where sessionStorage is blocked, a copy and a paste in the same frame still work. */
 let memory: Held = {}
@@ -56,7 +61,7 @@ const token = (): string =>
     b.toString(16).padStart(2, '0'),
   ).join('')
 
-function heldEntry(el: HTMLElement, attribute: string): HeldMath | HeldField | null {
+function heldEntry(el: HTMLElement, attribute: string): Held[string] | null {
   const id = el.getAttribute(attribute)
   if (!id || !TOKEN.test(id)) return null
   return load()[id] ?? null
@@ -72,6 +77,12 @@ export function heldMath(el: HTMLElement): HeldMath | null {
 export function heldField(el: HTMLElement): HeldField['field'] | null {
   const entry = heldEntry(el, 'data-field-clip')
   return entry && 'field' in entry && typeof entry.field?.instr === 'string' ? entry.field : null
+}
+
+/** The data of a field without a result a pasted element names, or null. */
+export function heldMarker(el: HTMLElement): HeldMarker['marker'] | null {
+  const entry = heldEntry(el, 'data-marker-clip')
+  return entry && 'marker' in entry ? entry.marker : null
 }
 
 /** `fn` gives null for a node to leave out; `join` what is left of the nodes beside one another. */
@@ -138,8 +149,8 @@ function tagFragments(slice: Slice): Slice {
     const known = fieldClips.find(([source]) => source.eq(mark))
     if (known) return known[1]
     const id = token()
-    const { instr, beginXml, dirty, code, simple } = mark.attrs
-    held[id] = { field: { instr: String(instr), beginXml, dirty, code, simple } }
+    const { instr, beginXml, dirty, code, simple, kept } = mark.attrs
+    held[id] = { field: { instr: String(instr), beginXml, dirty, code, simple, kept } }
     // a copy is a field of its own, also when a drag inserts this slice itself: without the
     // source's id the save gives it one (zotero-fields.ts)
     const tagged = mark.type.create({ ...mark.attrs, fieldId: null, fieldPart: null, clip: id })
@@ -155,8 +166,12 @@ function tagFragments(slice: Slice): Slice {
       )
       return node.mark(marks)
     }
-    if (node.type.name !== 'docInlineMath' || !node.attrs.omml) return node
     const id = token()
+    if (keptRun(node.attrs).instrField) {
+      held[id] = { marker: node.attrs.kept }
+      return node.type.create({ ...node.attrs, clip: id }, null, node.marks)
+    }
+    if (node.type.name !== 'docInlineMath' || !node.attrs.omml) return node
     held[id] = {
       omml: String(node.attrs.omml),
       latex: inlineMathLatex(node.attrs),
@@ -183,26 +198,13 @@ const bareText = (dom: Node) => (dom.textContent ?? '').replace(/\s+/g, '')
 /** Another document opened in this editor. */
 export const forgetCopy = (view: EditorView) => copies.delete(view)
 
-/**
- * What the editor draws of its own (not-exported.ts) goes to no other program. A node it stands
- * for stays, empty, for a paste to read; so does what stands in for a drawing only the page has.
- */
-function dropOwnDrawing(dom: DocumentFragment): void {
-  for (const el of dom.querySelectorAll('[data-not-exported]')) {
-    el.removeAttribute('data-not-exported')
-    if (el.matches('[data-doc-protected], [data-xe-term]')) el.replaceChildren()
-    else if (!el.matches('.doc-formula, .doc-chart-data')) el.remove()
-  }
-}
-
 /** clipboardSerializer: names the copy on the copied HTML, by its token only. */
 export function copySerializer(base: DOMSerializer): DOMSerializer {
   const named = new DOMSerializer(base.nodes, base.marks)
   named.serializeFragment = (fragment, options, target) => {
     // a target is a node inside the copy
     if (target) return base.serializeFragment(fragment, options, target)
-    const dom = base.serializeFragment(withoutDeleted(fragment), options) as DocumentFragment
-    dropOwnDrawing(dom)
+    const dom = base.serializeFragment(withoutDeleted(fragment), options)
     if (!copying) return dom
     ;(dom.firstChild as Element | null)?.setAttribute?.('data-docs-clip', copying.id)
     copying.text = bareText(dom)

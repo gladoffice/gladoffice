@@ -2449,6 +2449,7 @@ The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
 - `sheet apply rejects an unknown op field with the closest one`
 - `cells write literal text with type text and refuse unknown fields`
 - `lists the picture ops with a local file path for bytes`
+- `a slides group guide has the ops its catalogue lists and no other`
 - MCP workflows (`packages/cli/tests/mcp-workflows-office.test.ts`): `creates a workbook,
 edits values, formulas and formats, checks it and round-trips CSV`, `creates a short
 deck, adds a picture to it and reads transitions back`, `builds a staged deck page by

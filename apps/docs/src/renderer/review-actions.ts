@@ -182,7 +182,10 @@ export function submitNote(ctx: ReviewContext, text: string): void {
   const list = kind === 'footnote' ? ctx.footnotes : ctx.endnotes
   const setList = kind === 'footnote' ? ctx.setFootnotes : ctx.setEndnotes
   if (id !== undefined) {
-    setList(list.map((n) => (n.id === id ? { ...n, text } : n)))
+    // the page and a copied note's entry are made from the runs, which hold the old text
+    setList(
+      list.map((n) => (n.id === id && n.text !== text ? { ...n, text, richParas: undefined } : n)),
+    )
   } else {
     // a deleted note keeps its id while Undo can bring it back
     const deleted = [...(ctx.deletedNotes?.[kind].values() ?? [])].map((d) => d.info)

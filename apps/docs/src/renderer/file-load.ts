@@ -361,6 +361,7 @@ export function blankDocxBytes(): Promise<Uint8Array> {
   return buildBlankDocx({
     eastAsiaFont: defaultEastAsiaFontFor(getLang()),
     paperSize: defaultPaper(),
+    wordDefaults: true,
   })
 }
 

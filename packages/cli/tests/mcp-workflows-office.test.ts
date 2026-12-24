@@ -241,7 +241,7 @@ describe('Slides over MCP', () => {
       ops: [{ op: 'setTransition', target: { slide: 0 }, kind: 'slide' }],
     })
     expect(slide.isError).toBe(true)
-    expect(slide.text).toContain('unknown kind \\"slide\\"')
+    expect(slide.text).toContain('needs \\"kind\\": one of [')
 
     const audit = (await ok('slides_audit', { file: pptx })).detail
     expect(audit.counts.error).toBe(0)

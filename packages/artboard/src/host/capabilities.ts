@@ -50,6 +50,18 @@ export interface PptxModule {
     workbooks: number
   }
   loadDataUrl: PptxLoadImage
+  savePptxOnto(
+    doc: ArtboardDocument,
+    base: PptxBase,
+    options?: { loadImage?: PptxLoadImage },
+  ): Promise<{ bytes: Uint8Array; notice: unknown[]; source: unknown }>
+}
+
+/**
+ * `@gladoffice/pptx-artboard/open`: what opening a .pptx needs on the page, without the
+ * importer and exporter that `pptx()` loads
+ */
+export interface PptxOpenModule {
   /** starts the import worker the next `importPptxOffThread` uses, while the editor boots */
   warmPptxImport(): void
   importPptxOffThread(
@@ -68,11 +80,6 @@ export interface PptxModule {
     source: unknown
     fonts: PptxEmbeddedFont[]
   }>
-  savePptxOnto(
-    doc: ArtboardDocument,
-    base: PptxBase,
-    options?: { loadImage?: PptxLoadImage },
-  ): Promise<{ bytes: Uint8Array; notice: unknown[]; source: unknown }>
   /** the worker that saves a deck onto its .pptx; null where there are no workers */
   createPptxSaveWorker(): Worker | null
 }
@@ -183,6 +190,7 @@ export interface PictureFrames {
 export interface ArtboardCapabilities {
   templates: () => Promise<TemplatesModule>
   pptx: () => Promise<PptxModule>
+  pptxOpen: () => Promise<PptxOpenModule>
   pptxEmbeddedFonts: () => Promise<PptxEmbeddedFontsModule>
   pptxChart: () => Promise<PptxChartModule>
   svgSamples: () => Promise<SvgSamplesModule>
@@ -214,6 +222,7 @@ function load<K extends keyof ArtboardCapabilities>(name: K): ReturnType<Artboar
 
 export const templates = (): Promise<TemplatesModule> => load('templates')
 export const pptx = (): Promise<PptxModule> => load('pptx')
+export const pptxOpen = (): Promise<PptxOpenModule> => load('pptxOpen')
 export const pptxEmbeddedFonts = (): Promise<PptxEmbeddedFontsModule> => load('pptxEmbeddedFonts')
 export const pptxChart = (): Promise<PptxChartModule> => load('pptxChart')
 export const svgSamples = (): Promise<SvgSamplesModule> => load('svgSamples')

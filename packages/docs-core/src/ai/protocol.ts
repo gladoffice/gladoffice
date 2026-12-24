@@ -21,7 +21,7 @@ import { moreOpRecipes } from './more-op-catalog'
 import { DESIGN_MD_OP_SIGNATURE } from './design-tool'
 import { INFO_OP_SIGNATURE } from './info-tool'
 import { HTML_RULES } from './doc-writer-request'
-export { blocksToHtml, serializeRangeToHtml } from './protocol/serialize'
+export { serializeRangeToHtml } from './protocol/serialize'
 export type { InlineSelection } from './protocol/serialize'
 export {
   buildDocumentContext,

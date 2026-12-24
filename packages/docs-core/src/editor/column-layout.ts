@@ -7,7 +7,6 @@ import type { EditorView } from '@tiptap/pm/view'
 import { splitFloatStyle } from '../pagination-lines'
 import type { ColumnSplitShape, VerticalBlockSpec } from '../pagination-types'
 import { decorationSetPlugin } from './decoration-set-plugin'
-import { notExported } from './not-exported'
 import { TopLevelPositions } from './top-level-pos'
 import type { LayoutBatch } from './pagination-gaps'
 
@@ -70,7 +69,7 @@ export interface ColumnBlockSpec {
 const SPLIT_CLASS = 'doc-col-split-float'
 
 function splitFloatEl(style: string): HTMLElement {
-  const span = notExported(document.createElement('span'))
+  const span = document.createElement('span')
   span.className = SPLIT_CLASS
   span.contentEditable = 'false'
   span.setAttribute('aria-hidden', 'true')

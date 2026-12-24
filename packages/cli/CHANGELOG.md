@@ -50,6 +50,8 @@
 
 ### Added
 
+- `slides read` (MCP `slides_read`) lists a SmartArt diagram's items, each with the `node` and the `id` that `editSmartArtNode` takes, and whether all of the diagram can be edited or its text only (`diagram: { edit: "all" | "text", items }`); and the deck's custom shows, whose `id` a `setAction` link names (`customShows`).
+- `slides apply` (MCP `slides_apply`) on a real SmartArt diagram: `convertToSmartArt` makes one of a text box, `editSmartArtNode` adds, moves, renames and deletes its items, `setSmartArtLayout`, `setSmartArtDirection`, `setSmartArtBranch`, `setSmartArtColors` and `setSmartArtStyle` change it, `resetSmartArt` takes its formatting off and `convertSmartArt` turns it into shapes or text; `addSmartArt` with `real: true` writes one. Also `rerouteConnectors`, `mergeShapes`, `setAction`, `setTableCellTextDirection` and `setTableCellMargins`.
 - A cell's text over 32,767 characters, a CSV's field in `convert` or `create`, is cut there with the new warning `cell_text_cut`; the `.xlsx` held it whole, which Excel calls damaged.
 - `--password` for an encrypted file in `merge`, `inspect` and `clean`, and MCP `password` in `merge`, `inspect`, `clean` and `export`; what `merge` and `clean` write is encrypted under the same password. A workbook under Excel's own password, which Excel opens without asking, opens without `--password` in every command and keeps it.
 - `convert` of an encrypted file (and `export`, which runs it) says that what it wrote has no password: `detail.password_removed` and the warning `password_removed`. `export` without `--to` says `detail.encrypted` and puts `--password <pw>` in each command line.
@@ -86,7 +88,7 @@
 - `sheet apply` failures: `sheet_not_found` and `unknown_op` carry `did_you_mean` (`Expense` → `Expenses`; `setNumberFormat` → `formatRange`, `setHeading` → `applyCellStyle`), and a field error names the op the caller sent instead of `operations.0`.
 - Slides and design take each other's field names: slides `setTransition.effect`, `addChart.type`, `addMedia.src` and `addMedia.path`; design `setTransition.kind`, `addChart.kind`, `addElement.element.bytes` and `updateElement.set.bytes`. Slides `setTransition` takes `duration` (ms), written as PowerPoint's speed.
 - `slides read --full` gives a chart's data (`chart: {kind, barDir?, categories, series}`); a picture that is a clip or a 3D model says `media: "video" | "audio" | "model3d"`.
-- `convert` to pptx names each element it left out by slide and kind (`elements_skipped`, `detail.lost`) and counts only those; animation effects PowerPoint plays otherwise are the new warning `animations_changed`.
+- `convert` to pptx names each element it left out by slide and kind (`elements_skipped`, `detail.lost`) and counts only those; animation effects PowerPoint plays otherwise are the new warning `animations_changed`, and charts of an imported deck that get a new workbook of their values `chart_workbooks_replaced`.
 
 - `render x.docx --markup all|none` (MCP `render.markup`) draws the pages of the PDF `convert --markup` writes, `all` by default.
 - `convert x.docx --to pdf --markup all|none` (MCP `convert.markup`): `none` writes the final text, with deletions left out and no comment pane; `all`, the default, keeps the comments in the margin and the revisions marked (docs/spec/docs-pdf-export.md, Markup). Word to PDF now lays its text out in the metric-compatible faces the PDF draws: table fills, borders and revision marks no longer sit above their text.
@@ -304,6 +306,9 @@
 
 ### Changed
 
+- `slides apply` (MCP `slides_apply`) `setChart`: a second one in the same batch keeps what the first set (title, legend, labels, colours, kind); it went back to the chart as the file had it.
+- `guide slides <group>` (MCP `guide`) shows the ops its catalogue lists and no other; it also showed `addModel3d`, `insertSlidePptx`, `pasteElements` and `setAnimations`, which only the app uses, marked `not-ai-callable`.
+- `docs read`, `info` and `convert` leave out the label Word shows for a field without a result (`«Name»`, a cross-reference's bookmark): it is no text of the file. `docs read --fields` lists the field, with an empty `result`.
 - `docs read` (MCP `docs_read`) marks a tracked move in a caption or another field paragraph as it does elsewhere, `[-…-]` where the text was and `[+…+]` where it is; it ran the two together.
 - `setup` prints the file and the entry to add when an agent's config holds comments or an error, and with `--remove` the file to take it out of; the text said only `Cursor manual`.
 - `sheet read` (MCP `sheet_read`) without a range says when a sheet is wider than the 100 columns it reads: `detail.columnsShown`, `columnsTotal` and the `--range` of the rest in `detail.note`; the summary of `--where` and `--stats` says how many columns and rows its count covers (`0 error cells in 100 of 120 columns`). `--cols` reads as far as the last column it names.

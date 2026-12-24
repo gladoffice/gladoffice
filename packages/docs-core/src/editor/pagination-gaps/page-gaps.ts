@@ -2,7 +2,6 @@
 // Modified by GladOffice.
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import type { LineAnchor } from '../../pagination'
-import { notExported } from '../not-exported'
 import { TopLevelPositions } from '../top-level-pos'
 import { anchorRange, key, type LayoutBatch } from './gap-plugins'
 import { syncPhantomRowspans, sameGaps } from './sync'
@@ -32,7 +31,7 @@ export const GAP_BAND = 28
 export type GapKind = 'block' | 'inline' | 'table' | 'cut' | 'cell'
 
 export function makeGapEl(m: GapMetrics, kind: GapKind, cols?: number): HTMLElement {
-  const gap = notExported(document.createElement(kind === 'table' ? 'tr' : 'div'))
+  const gap = document.createElement(kind === 'table' ? 'tr' : 'div')
   gap.contentEditable = 'false'
   if (m.pageLeft !== undefined && m.pageWidth !== undefined) {
     gap.style.setProperty('--gap-page-x', `${m.pageLeft}px`)
@@ -181,7 +180,7 @@ export function setPageGaps(
             Decoration.widget(
               pos,
               () => {
-                const div = notExported(document.createElement('div'))
+                const div = document.createElement('div')
                 div.className = 'page-gap page-gap-carry'
                 div.contentEditable = 'false'
                 div.style.height = `${carry}px`
@@ -258,7 +257,7 @@ export function setPageGaps(
         Decoration.widget(
           peerPos,
           () => {
-            const spacer = notExported(document.createElement('span'))
+            const spacer = document.createElement('span')
             spacer.className = 'page-gap-cell-spacer'
             spacer.contentEditable = 'false'
             spacer.style.height = `${height}px`
@@ -273,7 +272,7 @@ export function setPageGaps(
     if (kind === 'table' && gap.repeatHeaderEls?.length) {
       gap.repeatHeaderEls.forEach((rowEl, i) => {
         decos.push(
-          Decoration.widget(pos, () => notExported(rowEl), {
+          Decoration.widget(pos, () => rowEl, {
             side: 0,
             key: `page-gap-rh-${pos}-${i}-${gap.repeatHeaderKey ?? ''}`,
           }),

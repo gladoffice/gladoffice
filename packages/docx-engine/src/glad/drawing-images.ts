@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: Apache-2.0
+// The reader's view of one drawing, for an edit that has just rewritten its XML: the same
+// fields a parse of the saved file gives.
+import {
+  emuToPx,
+  picBorderOf,
+  picTransformOf,
+  readAnchorPos,
+  rectFrac,
+  runPictureAnchorOf,
+} from '../parse'
+import type { HfImage, Run } from '../types'
+
+function drawingSize(xml: string): { widthPx?: number; heightPx?: number } {
+  const extent = /<wp:extent\b[^>]*>/.exec(xml)?.[0] ?? ''
+  const cx = Number(/\bcx\s*=\s*["'](\d+)["']/.exec(extent)?.[1])
+  const cy = Number(/\bcy\s*=\s*["'](\d+)["']/.exec(extent)?.[1])
+  return {
+    ...(cx > 0 ? { widthPx: emuToPx(cx) } : {}),
+    ...(cy > 0 ? { heightPx: emuToPx(cy) } : {}),
+  }
+}
+
+/** a run's DrawingML picture as the editor shows it */
+export function drawingRunImage(drawingXml: string, dataUrl: string): NonNullable<Run['image']> {
+  const border = picBorderOf(drawingXml)
+  return {
+    dataUrl,
+    xml: drawingXml,
+    ...drawingSize(drawingXml),
+    ...(border ? { border } : {}),
+    ...picTransformOf(drawingXml),
+    ...runPictureAnchorOf(drawingXml),
+  }
+}
+
+/** a header/footer drawing as the strip draws it: its size, crop and, floating, its place */
+export function hfDrawingImage(frag: string, dataUrl: string): HfImage {
+  const image: HfImage = { dataUrl, ...drawingSize(frag) }
+  const srcRect = /<a:srcRect\s[^>]*\/>/.exec(frag)?.[0]
+  if (srcRect) {
+    const crop = {
+      l: rectFrac(srcRect, 'l'),
+      t: rectFrac(srcRect, 't'),
+      r: rectFrac(srcRect, 'r'),
+      b: rectFrac(srcRect, 'b'),
+    }
+    if (crop.l || crop.t || crop.r || crop.b) image.crop = crop
+  }
+  const anchorTag = /<wp:anchor[\s>][^>]*/.exec(frag)?.[0]
+  if (anchorTag) {
+    image.floating = true
+    if (/behindDoc="(?:1|true)"/.test(anchorTag)) image.behind = true
+    const wrap = /<wp:wrap(None|Square|Tight|Through|TopAndBottom)[\s/>]/.exec(frag)?.[1]
+    if (wrap)
+      image.wrap = wrap === 'TopAndBottom' ? 'topBottom' : (wrap.toLowerCase() as HfImage['wrap'])
+    readAnchorPos(frag, image)
+  }
+  return image
+}

@@ -1,0 +1,218 @@
+// SPDX-License-Identifier: Apache-2.0
+// What our reader and writer add to the document model, merged into upstream's interfaces so
+// that its types.ts stays its own text (UPSTREAM.md, "Where a change of ours goes"). A field
+// inside a nested object type of upstream's cannot be merged and stands there.
+import type { DocumentPass } from './document-pass'
+
+/** An inline content control: its properties as written and the text it held. */
+export interface InlineSdt {
+  /** tells a part's controls apart; the same file always gives the same keys */
+  key: number
+  /** the w:sdtPr element ('' when the file had none) */
+  pr: string
+  /** the w:sdtEndPr element */
+  endPr?: string
+  /** the text the control held when read; other text drops w:showingPlcHdr on save */
+  text: string
+  /** the control this one sits in, when it sits in another inline control */
+  parent?: InlineSdt
+}
+
+/** A hidden (w:vanish) or moved-away piece of a text, and the text right before it. */
+export type LeftOutText = { text: string; before: string; hidden: boolean }
+
+/** paint of a VML WordArt string stretched to its shape box (textpath fitshape) */
+export interface WordArtPaint {
+  text: string
+  fontFamily?: string
+  bold?: boolean
+  italic?: boolean
+  /** letter fill, hex without '#' */
+  colorHex: string
+  /** fill opacity 0..1 (0 = no fill) */
+  opacity: number
+  /** letter outline, hex without '#'; absent = no outline */
+  strokeHex?: string
+  /** outline width in CSS px */
+  strokeWidthPx?: number
+}
+
+/** Where an anchored SmartArt or chart sits relative to its anchor paragraph */
+export interface AnchorPlacement {
+  /** anchored-drawing offset of the drawing's own wp:anchor (EMU) */
+  offsetXEmu?: number
+  offsetYEmu?: number
+  /** wrapNone/behind/front anchor (or sharing a paragraph with other drawings): leaves the flow like Word */
+  floating?: boolean
+  /** square-wrapped anchor beside the anchor paragraph's text: floats to this
+   *  column side (edge distance and text clearance as on TextboxDisplay) */
+  wrapSide?: 'left' | 'right'
+  wrapEdgePx?: number
+  wrapGapPx?: number
+}
+
+declare module '../patch' {
+  interface SaveOptions {
+    /** the host's pass over the written main part; the parts it writes are saved too */
+    documentPass?: DocumentPass
+    /** give every body paragraph without a w14:paraId one, as Word does (para-id.ts) */
+    paraIds?: boolean
+  }
+}
+
+declare module '../notes' {
+  interface NoteParagraph {
+    /** as NoteInfo.indent */
+    indent?: { leftTwips?: number; firstLineTwips?: number }
+  }
+}
+
+declare module '../types' {
+  interface NoteRun {
+    /** drawn in place of the text a field without a result does not have (display only) */
+    label?: string
+    /** raised or lowered by the run or its character style (display only) */
+    vertAlign?: 'superscript' | 'subscript'
+  }
+
+  interface Run {
+    /** a field without a result, whole as read: the run has no text and stands in an index
+     * entry's slot (an empty `xeTerm`), its instruction in `instrField` */
+    fldXml?: string
+    /** the format of `fldBookmarkText`, whose run stands in the same slot */
+    fldFormat?: Partial<Run>
+    /** A citation's or an unmodeled field's code as read, from its begin run through its
+     * separate run (citation-fields.ts); written back in place of a code made from `instrField` */
+    fldCodeXml?: string
+    /** read from a w:fldSimple with these other attributes (w:fldLock...), written back as one */
+    fldSimple?: string
+    /** an inline content control (w:sdt in a paragraph) around this run, written back around
+     * every run that carries the same control */
+    sdt?: InlineSdt
+    /** a run that is only a positional tab (its text a tab): the w:ptab element, written back as it was */
+    ptab?: string
+    /** what follows a note reference with a mark of its own (note-marks.ts) */
+    noteMark?: string
+    /** a run made while writing (glad/run-markup.ts): it is this markup and nothing else */
+    markup?: string
+  }
+
+  interface HfParagraph {
+    /** Text in a box, floating or in line: index of its w:txbxContent in this part, excluding
+     *  fallback copies. */
+    txbxIndex?: number
+    /** floating pictures of a picture-only paragraph, placed from it (parse.ts, isHfPictureLine):
+     *  the strip's editor carries them as run pictures, the save writes them before `runs` */
+    anchors?: Run[]
+    /** number of the part's paragraph this line was read from (hf-paragraphs.ts): the save keeps
+     *  that paragraph's bytes while the line is as read, else takes over what `runs` leaves out */
+    source?: number
+    /** an edit cannot write that paragraph whole (canRewriteHfPara): it keeps its bytes */
+    locked?: true
+  }
+
+  interface HeaderFooter {
+    /**
+     * rId of the part this one was copied from (Link to Previous switched off): a new part
+     * starts from that part's XML and relationships, so its pictures and tables survive.
+     */
+    sourcePart?: string
+  }
+
+  interface NoteInfo {
+    /** direct w:ind of the first note paragraph (twips; hanging = negative first line) */
+    indent?: { leftTwips?: number; firstLineTwips?: number }
+  }
+
+  interface FieldDisplay {
+    /** text: the paragraph's text comes before its inline chart, on the chart's line
+     *  (not a caption under the plot) */
+    beforeDrawing?: true
+  }
+
+  interface ChartDisplay extends AnchorPlacement {
+    /** title text color (c:title rich text solid fill), hex without '#'; absent = renderer default */
+    titleColor?: string
+    /** chart-area fill (c:chartSpace/c:spPr solid fill), hex without '#'; absent = the paper */
+    frameFill?: string
+  }
+
+  interface DiagramDisplay {
+    /** as AnchorPlacement */
+    wrapSide?: 'left' | 'right'
+    wrapEdgePx?: number
+    wrapGapPx?: number
+  }
+
+  interface TableParagraph {
+    /** the cell paragraph it was opened as (both halves of an Enter keep it); set by the editor */
+    source?: number
+    /** made by Enter at the very start of its source: written before it; set by the editor */
+    before?: true
+    /** as Block.paraMarkIns */
+    paraMarkIns?: RevisionInfo
+    /** the block content control around this cell paragraph (display-only: the cell patch keeps
+     *  the control's bytes); group numbers the controls of one cell, item = a repeating-section
+     *  item, which takes the paragraphs Enter adds in it; first/last = the paragraph opens or
+     *  ends the control's content, so Enter at its start or end leaves the control */
+    control?: { alias: string; group: number; item?: true; first?: true; last?: true }
+  }
+
+  interface TableCell {
+    /** display-only (docs-core autofit): a noWrap line wider than its final columns wraps */
+    noWrapSpill?: boolean
+  }
+
+  interface TableModel {
+    /**
+     * per row, the index of the original table's row (top-level w:tr of the original table
+     * XML) that an edit left as it was: regeneration writes that row's bytes instead of
+     * generating it, aligned with rows (docs-source-roundtrip.md, Writer hygiene)
+     */
+    keepRows?: Array<number | null>
+  }
+
+  interface Block {
+    /** what an export leaves out of the block's text, which keeps it: a save writes it back */
+    leftOut?: LeftOutText[]
+    /** the relationship of the picture shown, when it need not be the paragraph's first (a VML
+     * stamp beside a photo): the save edits that picture's run (onPicture) */
+    imageRId?: string
+  }
+
+  interface TextboxDisplay {
+    /** Rounded callout preset adjustments from a:avLst. */
+    adjust?: Record<string, number>
+    /** floating VML WordArt (fitshape textpath, e.g. a body watermark): the box draws the
+     *  string stretched to its size instead of its paragraphs, display-only */
+    wordArt?: WordArtPaint
+    /** z was re-ranked from a producer's own relativeHeight, which the XML still holds */
+    zNormalized?: boolean
+    /** page/margin-relative wrapTopAndBottom box over the body (single-column
+     *  section): its Y on the anchor's page (px, from the page top for `page`,
+     *  from the margin top for `margin`). Body text flows down to the box and
+     *  resumes below it, wherever on the page the anchor paragraph sits (Word) */
+    pageBandYPx?: number
+    /** the side-wrapped box is centred (wp:align center): Word's Square wrap, not a side */
+    wrapCentered?: true
+    /** line/connector shape: its a:prstDash val (lgDash, sysDot…), display-only */
+    lineDash?: string
+  }
+
+  interface GeneratedBlock {
+    /** the section break of a paragraph whose <w:pPr> is rebuilt */
+    sectPr?: string
+  }
+
+  interface TableCondFormat {
+    /** explicit w:color w:val="auto": clears a colour inherited through basedOn */
+    colorAuto?: true
+  }
+
+  interface ParsedDoc {
+    /** the page size of a section without w:pgSz in portrait twips, as the parse was given it (A4 when unset) */
+    paper?: { w: number; h: number }
+    /** settings.xml w:compat <w:splitPgBreakAndParaMark/> — the paragraph mark after a trailing page break moves to the next page */
+    splitPgBreakAndParaMark?: boolean
+  }
+}

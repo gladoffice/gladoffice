@@ -8,7 +8,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import type { EditorView } from '@tiptap/pm/view'
 import type { LayoutFields, LayoutPara } from '../layout-fields'
-import { NOT_EXPORTED } from './not-exported'
+import { fieldMarks } from './field-codes'
 import type { LayoutBatch } from './pagination-gaps'
 
 const fieldKey = new PluginKey<{ set: DecorationSet; sig: string }>('layoutFieldResults')
@@ -50,11 +50,11 @@ interface FieldRange {
 export function instrFieldRanges(doc: PmNode): FieldRange[] {
   const out: FieldRange[] = []
   doc.descendants((node, pos) => {
-    if (!node.isText) return true
-    const mark = node.marks.find((m) => m.type.name === 'instrField')
-    if (!mark) return false
+    const marks = fieldMarks(node)
+    const mark = marks.find((m) => m.type.name === 'instrField')
+    if (!mark) return !node.isText
     const last = out[out.length - 1]
-    if (last && last.to === pos && last.marks.some((m) => m.eq(mark))) {
+    if (node.isText && last && last.to === pos && last.marks.some((m) => m.eq(mark))) {
       last.to = pos + node.nodeSize
       last.text += node.text ?? ''
     } else {
@@ -63,7 +63,7 @@ export function instrFieldRanges(doc: PmNode): FieldRange[] {
         to: pos + node.nodeSize,
         instr: String(mark.attrs.instr ?? ''),
         text: node.text ?? '',
-        marks: node.marks,
+        marks,
       })
     }
     return false
@@ -104,7 +104,7 @@ export function setBodyFieldResults(
     const shown = fields.bodyField(r.instr)
     if (shown === null || shown === r.text) continue
     sig.push(`${r.from}:${shown}`)
-    decos.push(Decoration.inline(r.from, r.to, { class: 'doc-field-cached', ...NOT_EXPORTED }))
+    decos.push(Decoration.inline(r.from, r.to, { class: 'doc-field-cached' }))
     decos.push(
       Decoration.widget(
         r.from,

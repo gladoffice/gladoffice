@@ -9,18 +9,16 @@ import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { t } from '../../i18n/locale'
 import {
-  ommlFragmentsOf,
-  ommlToMathML,
   patchMathTokens,
   type FieldDisplay,
   type FormulaDisplay,
   type TableModel,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
+import { ommlFragmentsOf, ommlToMathML } from '@gladoffice/math-latex'
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '../active-editor'
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
 import { formulaLatex, inlineMathML } from '../equation'
-import { notExported } from '../not-exported'
 import { namePastedMissing } from '../paste-source'
 import { textboxBoxStyle, textboxIsFilled } from '../protected-render'
 import { textboxSubExtensions } from './inline-nodes'
@@ -360,7 +358,7 @@ function formulaEditButton(
   getPos: () => number | undefined,
   index: number,
 ): HTMLButtonElement {
-  const button = notExported(document.createElement('button'))
+  const button = document.createElement('button')
   button.className = 'doc-formula-edit'
   button.title = t('editorEditFormulaLatex')
   button.textContent = t('editorEdit')

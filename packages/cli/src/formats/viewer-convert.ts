@@ -240,12 +240,14 @@ async function toEpub(
   ])
   const language = (text: string) => documentLanguage(text, 'en').lang
   if (from === 'docx') {
-    const { openDocument, closeDocument, documentHtml, notesInHtml } = await import('./docx')
+    const { openDocument, closeDocument, documentHtml, notesHtml, warnHiddenText } =
+      await import('./docx')
     const doc = await openDocument(readInput(input))
     let html: string
     try {
-      const exported = documentHtml(doc, ctx.warn, { images: true })
-      html = await renderMathInHtml(notesInHtml(exported.html, exported.notes))
+      const exported = documentHtml(doc, { notes: 'html', images: true })
+      html = await renderMathInHtml(exported.html + notesHtml(exported.notes))
+      warnHiddenText(doc, ctx.warn)
     } finally {
       closeDocument(doc)
     }

@@ -20,7 +20,6 @@ import type { FieldDisplay, FormulaDisplay } from '@gladoffice/docx-engine'
  */
 
 import type { DomSpec } from './extensions/block-attrs'
-import { NOT_EXPORTED } from './not-exported'
 import { runSpanSpecs, textSpanSpec, textSpecs } from './protected-render/textbox'
 export {
   renderChartSpec,
@@ -60,7 +59,6 @@ export function renderFieldSpec(field: FieldDisplay, leftOut?: unknown): DomSpec
       class: `doc-toc-line doc-toc-l${Math.min(field.level ?? 1, 4)}${field.deleted ? ' doc-del' : ''}`,
       'data-toc-title': field.left ?? '',
       title: jumpHint(),
-      ...(field.deleted && NOT_EXPORTED),
     }
     if (field.anchor) attrs['data-toc-anchor'] = field.anchor
     const titleAttrs: Record<string, string> = { class: 'doc-toc-title', contenteditable: 'false' }
@@ -91,7 +89,7 @@ export function renderFieldSpec(field: FieldDisplay, leftOut?: unknown): DomSpec
     const numAttrs: Record<string, string> = { class: 'doc-toc-num', contenteditable: 'false' }
     if (field.indentLeftTwips != null)
       (field.num ? numAttrs : titleAttrs).style = `padding-left:${field.indentLeftTwips / 20}pt`
-    const num: DomSpec[] = field.num ? [['span', numAttrs, ...text(field.num, false)]] : []
+    const num: DomSpec[] = field.num ? [['span', numAttrs, ...text(field.num)]] : []
     return [
       'div',
       attrs,
@@ -111,11 +109,7 @@ export function renderFieldSpec(field: FieldDisplay, leftOut?: unknown): DomSpec
     ]
   }
   if (field.kind === 'pageBreak') {
-    return [
-      'div',
-      { class: 'doc-field-pagebreak', ...NOT_EXPORTED },
-      ['span', {}, t('editorPageBreak')],
-    ]
+    return ['div', { class: 'doc-field-pagebreak' }, ['span', {}, t('editorPageBreak')]]
   }
   // an empty result (a paragraph holding only a SET field) is an empty line
   if (field.kind === 'text' && field.left !== undefined) {
@@ -146,7 +140,6 @@ export function renderFieldSpec(field: FieldDisplay, leftOut?: unknown): DomSpec
       class: 'doc-field-text',
       contenteditable: 'false',
       style: styles.join(';'),
-      ...(field.deleted && NOT_EXPORTED),
     }
     // formatted result runs (italic citations, a drop-cap letter before body
     // text); the wrapper keeps the dominant size for the line strut
@@ -174,9 +167,7 @@ export function renderFieldSpec(field: FieldDisplay, leftOut?: unknown): DomSpec
 export function renderFormulaSpec(formula: FormulaDisplay): DomSpec {
   const tokenStrip: DomSpec = [
     'span',
-    formula.mathml
-      ? { class: 'doc-formula doc-formula-has-math', ...NOT_EXPORTED }
-      : { class: 'doc-formula' },
+    { class: 'doc-formula' + (formula.mathml ? ' doc-formula-has-math' : '') },
     ...formula.tokens.map((token, index): DomSpec => [
       'span',
       {

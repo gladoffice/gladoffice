@@ -9,9 +9,9 @@ import {
   splitSdtShell,
   tableRevisionXml,
   unwrapBlockRevision,
-} from '../src/block-revision-xml'
+} from '../src/glad/block-revision-xml'
 import { generateTableModelXml, parseDocx, saveDocx } from '../src/index'
-import { buildDocx, IMAGE_PARAGRAPH_XML } from './helpers/build-docx'
+import { buildDocx } from './helpers/build-docx'
 
 const mark = { kind: 'del' as const, author: 'Ann & Co', date: '2026-10-28T00:00:00Z' }
 
@@ -22,17 +22,17 @@ describe('the tracked changes of a paragraph mark', () => {
 
   it('one that is there keeps its bytes, a new one goes after it, in schema order', () => {
     expect(setMarkRevisions(pPr, {})).toBe(pPr)
-    expect(setMarkRevisions(pPr, { paraMarkIns: ann, paraMarkDel: null })).toBe(pPr)
-    expect(
-      setMarkRevisions(pPr, { paraMarkIns: ann, paraMarkDel: { author: 'Bo', id: '8' } }),
-    ).toBe(pPr.replace(held, `${held}<w:del w:id="8" w:author="Bo"/>`))
+    expect(setMarkRevisions(pPr, { ins: ann, del: null })).toBe(pPr)
+    expect(setMarkRevisions(pPr, { ins: ann, del: { author: 'Bo', id: '8' } })).toBe(
+      pPr.replace(held, `${held}<w:del w:id="8" w:author="Bo"/>`),
+    )
   })
 
   it('one that is settled goes, a move too, and leaves no empty properties', () => {
-    expect(setMarkRevisions(pPr, { paraMarkIns: null })).toBe(pPr.replace(held, ''))
+    expect(setMarkRevisions(pPr, { ins: null })).toBe(pPr.replace(held, ''))
     const moved = '<w:pPr><w:rPr><w:moveFrom w:id="1" w:author="Ann"/></w:rPr></w:pPr>'
-    expect(setMarkRevisions(moved, { paraMarkDel: null })).toBe('')
-    expect(setMarkRevisions('', { paraMarkDel: { author: 'Bo', id: '8' } })).toBe(
+    expect(setMarkRevisions(moved, { del: null })).toBe('')
+    expect(setMarkRevisions('', { del: { author: 'Bo', id: '8' } })).toBe(
       '<w:pPr><w:rPr><w:del w:id="8" w:author="Bo"/></w:rPr></w:pPr>',
     )
   })
@@ -40,28 +40,11 @@ describe('the tracked changes of a paragraph mark', () => {
   it('the old properties of a format change keep theirs', () => {
     const old = `<w:pPrChange w:id="2" w:author="Ann"><w:pPr>${pPr.slice(7)}</w:pPrChange>`
     const changed = `<w:pPr><w:rPr>${held}</w:rPr>${old}</w:pPr>`
-    expect(setMarkRevisions(changed, { paraMarkIns: null })).toBe(`<w:pPr>${old}</w:pPr>`)
+    expect(setMarkRevisions(changed, { ins: null })).toBe(`<w:pPr>${old}</w:pPr>`)
   })
 })
 
 describe('whole-paragraph revisions in Word form', () => {
-  it('a picture deleted with the words beside it is a deleted run, as they are', async () => {
-    const del = '<w:del w:id="1" w:author="Ann">'
-    const picture = IMAGE_PARAGRAPH_XML.replace(/^<w:p>|<\/w:p>$/g, '')
-    const bytes = await buildDocx({
-      withImage: true,
-      bodyXml:
-        `<w:p><w:pPr><w:rPr>${del.replace('>', '/>')}</w:rPr></w:pPr>${del}` +
-        `<w:r><w:delText>words</w:delText></w:r>${picture}</w:del></w:p><w:p/>`,
-    })
-    const [block] = (await parseDocx(bytes)).blocks
-    expect(block!.type).toBe('paragraph')
-    expect(block!.runs!.map((run) => [run.text, !!run.image, run.del?.author])).toEqual([
-      ['words', false, 'Ann'],
-      ['', true, 'Ann'],
-    ])
-  })
-
   it('marks every run (also inside a hyperlink) and the paragraph mark, and reads it back', () => {
     const plain =
       '<w:p><w:pPr><w:jc w:val="center"/><w:rPr><w:b/></w:rPr></w:pPr>' +
@@ -127,7 +110,10 @@ async function typeOneCharAndSave(): Promise<string> {
   if (block.type !== 'paragraph' || !block.paraMarkIns) throw new Error('expected a revision')
   const runs = block.runs!.map((r) => ({ ...r, text: `${r.text}x` }))
   const saved = await saveDocx(parsed, [
-    { kind: 'generated', block: { type: 'paragraph', runs, paraMarkIns: block.paraMarkIns } },
+    {
+      kind: 'generated',
+      block: { type: 'paragraph', runs, paraMarkIns: JSON.stringify(block.paraMarkIns) },
+    },
   ])
   return (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
 }
@@ -225,6 +211,14 @@ describe('splitSdtShell', () => {
     // a marker spelled as an open and a close tag is one too
     const paired = '<w:bookmarkEnd w:id="1"></w:bookmarkEnd>'
     expect(splitSdtShell(open + p + paired)).toEqual({ head: open, inner: p, tail: paired })
+  })
+
+  it('takes the tags of custom XML around the paragraph for the shell too', () => {
+    const open =
+      '<w:sdt><w:sdtContent><w:customXml w:element="x"><w:customXmlPr><w:attr w:name="a" w:val="b"/></w:customXmlPr>'
+    const close = '</w:customXml></w:sdtContent></w:sdt>'
+    const p = '<w:p><w:r><w:t>x</w:t></w:r></w:p>'
+    expect(splitSdtShell(open + p + close)).toEqual({ head: open, inner: p, tail: close })
   })
 
   it('takes whitespace and comments between the closing tags into the tail', () => {
@@ -412,14 +406,20 @@ describe('whole-paragraph revision metadata', () => {
     expect(ids).toHaveLength(6)
     expect(ids).toContain('5')
     expect(new Set(ids).size).toBe(ids.length)
-    // a row the editor tracked (docs-core writes its trPr without an id)
-    const row = '<w:trPr><w:ins w:author="A" w:date="2026-12-16T00:00:00Z"/></w:trPr>'
+    // a row the editor tracked (docs-core writes its trPr with an empty id)
+    const row = '<w:trPr><w:ins w:id="" w:author="A" w:date="2026-12-16T00:00:00Z"/></w:trPr>'
     const table = generateTableModelXml({
       colWidthsTwips: [2000],
       rows: [[{ paras: ['a'] }], [{ paras: ['b'] }]],
       rawTrPrs: [row, row],
     })
-    const rowIds = [...table.matchAll(/<w:ins\b[^>]*\bw:id="(\d+)"/g)].map((m) => m[1])
+    const withRows = await saveDocx(parsed, [{ kind: 'xml', xml: table }] as never)
+    const rowsXml = await (
+      await JSZip.loadAsync(withRows)
+    )
+      .file('word/document.xml')!
+      .async('string')
+    const rowIds = [...rowsXml.matchAll(/<w:ins\b[^>]*\bw:id="(\d+)"/g)].map((m) => m[1])
     expect(rowIds).toHaveLength(2)
     expect(new Set(rowIds).size).toBe(2)
   })

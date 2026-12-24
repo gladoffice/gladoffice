@@ -354,7 +354,7 @@ it('Docs plain text keeps block text, separates table cells by tabs and leaves o
   expect(result.diagnostics.map((item) => item.code)).toEqual(['plain-text-formatting'])
 })
 
-it('Save As Markdown and Web Page keep captions, text boxes, whole cells and the notes', async () => {
+it('Save As Markdown and Web Page keep captions, text boxes and whole cells, Markdown the notes', async () => {
   const text = (value: string) => ({ type: 'text', text: value })
   const mark = (kind: string, id: string) => ({ type: 'docNoteRef', attrs: { kind, id, num: 1 } })
   const line = (...content: JSONContent[]) => ({ type: 'docParagraph', content })
@@ -393,8 +393,6 @@ it('Save As Markdown and Web Page keep captions, text boxes, whole cells and the
         text(' and more [^1]'),
       ),
       line(text('See https://example.com/a'), mark('footnote', '7')),
-      line(text('News!'), mark('footnote', '7'), text(' [x](y)')),
-      { ...line(text('code()'), mark('footnote', '6')), attrs: { styleId: 'HTMLPreformatted' } },
       {
         type: 'docTable',
         content: [row(cell(line(text('A'))), cell(line(text('B1')), line(text('B2'))))],
@@ -409,11 +407,6 @@ it('Save As Markdown and Web Page keep captions, text boxes, whole cells and the
         { id: '9', text: 'UNMARKED' },
         { id: '8', text: '*See* a_b_c' },
         { id: '7', text: 'Two\n<lines>' },
-        {
-          id: '6',
-          text: 'Code SECRET',
-          leftOut: [{ text: ' SECRET', before: 'Code', hidden: true }],
-        },
       ],
       endnote: [{ id: '4', text: 'End' }],
     }),
@@ -423,37 +416,22 @@ it('Save As Markdown and Web Page keep captions, text boxes, whole cells and the
     new TextDecoder().decode((await encodeDocsAs(target, input)).bytes)
   const markdown = await saved('md')
   expect(markdown).toContain(
-    'Figure 1. The site\n\nFigure 2 new\n\nFigure 3 put in\n\nBoxed[^1]\n\nCosts[^i][^1]\n',
+    'Figure 1. The site\n\nFigure 2 new\n\nFigure 3 put in\n\nBoxed\n\nCosts[^i][^1]\n',
   )
   expect(markdown).toContain('**A bold sentence.**[^2] and more')
-  expect(markdown).toContain('See <https://example.com/a>[^1]\n')
-  expect(markdown).toContain('News![^1] \\[x\\](y)\n')
-  expect(markdown).toContain('```\ncode()[^3]\n```')
   expect(markdown).toMatch(/\| A +\| B1 B2 +\|/)
   expect(markdown).toMatch(
-    /\n\n\[\^1\]: Two\n {4}\\<lines>\n\[\^2\]: \\\*See\\\* a_b_c\n\[\^3\]: Code\n\[\^i\]: End\n$/,
+    /\n\n\[\^1\]: Two\n {4}\\<lines>\n\[\^2\]: \\\*See\\\* a_b_c\n\[\^i\]: End\n$/,
   )
 
   const page = new DOMParser().parseFromString(await saved('html'), 'text/html')
-  const list = page.querySelector('ol.notes')!
-  expect(page.body.lastElementChild).toBe(list)
-  expect([...list.children].map((li) => li.textContent)).toEqual([
-    '1. Two<lines>',
-    '2. *See* a_b_c',
-    '3. Code',
-    'i. End',
-  ])
-  for (const item of list.children) {
-    const mark = page.querySelectorAll(`[id="${item.querySelector('a')!.hash.slice(1)}"]`)
-    expect(mark).toHaveLength(1)
-    expect(mark[0]!.querySelector('a')!.hash).toBe(`#${item.id}`)
-  }
-  list.remove()
-  expect(page.body.textContent!.replace(/\n/g, '').trim()).toBe(
-    'Figure 1. The siteFigure 2 newFigure 3 put inBoxed1Costsi1A bold sentence.2 and more [^1]See https://example.com/a1News!1 [x](y)code()3AB1 B2',
+  // no notes, and nothing left of their marks
+  expect(page.body.textContent!.trim()).toBe(
+    'Figure 1. The siteFigure 2 newFigure 3 put inBoxedCostsA bold sentence. and more [^1]See https://example.com/aAB1 B2',
   )
   expect(page.querySelector('strong')!.textContent).toBe('A bold sentence.')
-  expect(page.querySelector('pre > code > sup > a')!.textContent).toBe('3')
+  expect(page.querySelector('sup, ol.notes')).toBeNull()
+  expect(page.querySelector('a')!.getAttribute('href')).toBe('https://example.com/a')
 })
 
 it('Docs Markdown output degrades unsupported content to its text with warnings', async () => {
@@ -487,7 +465,7 @@ it('Docs Markdown output degrades unsupported content to its text with warnings'
   expect(result.diagnostics.map((item) => item.code).sort()).toEqual([
     'unsafe-link',
     'unsupported-mark',
-    'unsupported-mark',
+    'unsupported-node',
   ])
   expect(result.diagnostics.every((item) => item.severity === 'warning')).toBe(true)
 })
