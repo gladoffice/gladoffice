@@ -2555,10 +2555,10 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
     note, 2026-11-10).
     - **The first edit of a document** (decision 2026-12-24) asks for its editor's offline
       list (`editor-preload.json` → `editors`: what the installed app keeps, with the code of a
-      recovery copy and Save) at once, low priority, without the 10 s idle, on an
+      recovery copy and Save, a document's embedded fonts included) at once, low priority, without the 10 s idle, on an
       unmetered connection; if part of it fails to load, an edit 10 s later or more asks again.
       It leaves out the AVIF encoder (0.97 MB of Image's 1.32 MB) and the AAC encoder. Those,
-      and what no list has (BMP, ICO, a document's embedded fonts), come from the host's kept
+      and what no list has (BMP, ICO), come from the host's kept
       files when a save needs them after a release. So work begun in this window can be saved and recovered whatever is
       released afterwards; in a browser without a service worker the HTTP cache holds the
       files. A window that opens an editor only after a release finds that code on the host,
