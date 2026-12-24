@@ -14,7 +14,6 @@ import type {
 } from '@gladoffice/platform/font-embed'
 import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
 import { docxFontScan } from '@gladoffice/docs-core/font-embed/docx-font-uses'
-import { docxFontUses } from '@gladoffice/docs-core/font-embed/docx-font-uses'
 import { checkMissingFonts } from '@gladoffice/docs-core/font-check'
 import { unzipSync } from 'fflate'
 

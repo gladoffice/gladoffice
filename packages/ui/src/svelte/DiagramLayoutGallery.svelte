@@ -124,6 +124,5 @@
   }
   .diagram-layout:disabled {
     opacity: var(--disabled-opacity);
-    cursor: default;
   }
 </style>

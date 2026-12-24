@@ -298,17 +298,17 @@
       bind:this={referenceInput}
       onchange={addReference}
     />
+    {#if stemsAt && stemsDialog.need()}
+      <stemsDialog.component
+        {t}
+        {lang}
+        {audioFormats}
+        at={stemsAt}
+        onExport={(...choice) => void onExport(...choice)}
+        onClose={() => (stemsAt = null)}
+      />
+    {/if}
   </div>
-  {#if stemsAt && stemsDialog.need()}
-    <stemsDialog.component
-      {t}
-      {lang}
-      {audioFormats}
-      at={stemsAt}
-      onExport={(...choice) => void onExport(...choice)}
-      onClose={() => (stemsAt = null)}
-    />
-  {/if}
   <QuickAccess
     {lang}
     canSave={unsaved}

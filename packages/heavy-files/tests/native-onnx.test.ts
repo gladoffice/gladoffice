@@ -139,7 +139,7 @@ describe('native ONNX session', () => {
         ? json({ session: 9, provider: 'cpu', inputs: [], outputs: [] })
         : invoke(cmd, bytes, meta)
     calls.length = 0
-    await expect(NativeSession.create(cpu, new Uint8Array(1))).rejects.toThrow(/CPU/)
+    await expect(NativeSession.create(cpu, new Uint8Array(1))).rejects.toThrow(/on the cpu only/)
     expect(calls).toEqual([{ cmd: 'native_onnx_release', meta: { session: 9 } }])
   })
 
