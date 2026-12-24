@@ -12,7 +12,7 @@ import { forEachElement, pageHeight } from '../../utils/pages'
 import type { ArtboardDocument, CanvasElement, Page } from '../../types'
 import { planVideo, pageTexts, type PlannedPage, type VideoPlan } from '../video/plan'
 import { decodeDataUrl, extractAssets, fileExt } from '../html/assets'
-import { embedPlaceholderSvg } from '../../embed/embed'
+import { embedCards } from '../embed-cards'
 import { cssAddresses, keepToContract } from './contract'
 import { sceneMotion, seconds, transitionCss, type ElementWindow, type Lossy } from './motion'
 import { compositionSounds, mediaWindow, soundFiles, stepStarts } from './sounds'
@@ -139,13 +139,7 @@ function sceneMarkup(
   const starts = stepStarts(p.timeline, p.clicks)
   const media = new Map<string, CanvasElement>()
   forEachElement(page, (el) => media.set(el.id, el))
-  // an embed is its placeholder card, without its address (docs/spec/video.md, 5, Contract)
-  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
-    const el = media.get(node.getAttribute('data-el-id') ?? '')
-    const box = el?.type === 'embed' ? node.querySelector('.artboard-embed') : null
-    if (box && el?.type === 'embed')
-      box.innerHTML = trustedHtml(embedPlaceholderSvg({ ...el, src: undefined, code: '' }))
-  }
+  embedCards(tpl.content, media)
   /** the element clips that hold a video: inline compositions (lint video_nested_in_timed_element) */
   const hosts = new Set<Element>()
   let v = 0
