@@ -280,15 +280,37 @@ it('a font that cannot be had: the message says so as the box goes back to the t
   expect(document.querySelector('[data-testid="error-dialog"]')?.textContent).toContain(
     'The edit was not applied',
   );
-  expect([line(0).text, readOverlayText(box)]).toEqual([`${before}a`, `${before}a`]);
+  expect([line(0).text, readOverlayText(box)]).toEqual([`${before}ani`, `${before}ani`]);
   flushSync(() => uiStore.getState().clearError());
   expect(document.activeElement).toBe(box);
   type(box, 'b');
   await settleTextEdits();
-  expect([line(0).text, readOverlayText(box)]).toEqual([`${before}ab`, `${before}ab`]);
+  expect([line(0).text, readOverlayText(box)]).toEqual([`${before}anib`, `${before}anib`]);
   type(box, 'ś');
   await answer(NOTO);
-  expect(await savedText()).toContain('abś');
+  expect(await savedText()).toContain('anibś');
+});
+
+it('a font that cannot be had takes out only the letters that need it', async () => {
+  const before = line(0).text;
+  const box = focus(0);
+  type(box, 'aśnieg i Łuk');
+  await answer(null);
+  expect(uiStore.getState().errorDialog).not.toBeNull();
+  const kept = `${before}anieg i uk`;
+  expect([line(0).text, readOverlayText(box)]).toEqual([kept, kept]);
+  expect(await savedText()).toContain('anieg i uk');
+});
+
+it('letters the line already has stay when a font cannot be had', async () => {
+  type(focus(0), 'ś');
+  await answer(NOTO);
+  const before = line(0).text;
+  // a new session, in which no font is there
+  setFallbackFontSource({ url: `https://fonts.test/${fontNumber++}.ttf` });
+  type(focus(0), 'xłśz');
+  await answer(null);
+  expect(line(0).text).toBe(`${before}xśz`);
 });
 
 it('a box left before the font fails goes back to the text of the document with the message', async () => {

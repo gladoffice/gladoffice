@@ -67,15 +67,17 @@
   }
 
   function editRun(run: TextRunSnapshot, nextText: string): void {
+    const edit = (text: string) => {
+      const current = editorStore.document?.page(pageIndex).findRun(run.id);
+      if (!current || current.text === text) return;
+      editorStore.dispatch(new EditTextCommand({ pageIndex, runId: run.id, nextText: text }));
+    };
     const landing = withTextFonts(
       nextText,
-      () => {
-        const current = editorStore.document?.page(pageIndex).findRun(run.id);
-        if (!current || current.text === nextText) return;
-        editorStore.dispatch(new EditTextCommand({ pageIndex, runId: run.id, nextText }));
-      },
+      () => edit(nextText),
       run.text,
       familyOf(run.fontId),
+      (lacking) => edit([...nextText].filter((ch) => !lacking.includes(ch)).join('')),
     );
     if (!landing) return;
     const own = { document: editorStore.document, text: nextText };

@@ -172,9 +172,10 @@ Typing never stops for a font. A letter the text's font lacks may have to wait f
 goes into the box at once and into the document in the same order, once the font is there. The
 box does not go back to the document's text before that, also when it is left and entered again.
 Undo, Redo, Duplicate, Merge and every key outside the box wait, as they would act on a text
-that is not in the document yet. When the font cannot be had, the message says that the edit was
-not applied, and the box shows the text the document has again: with the message, never without a
-word. A box always shows its run's text, with what was typed in it while that waits; this holds
+that is not in the document yet. When the font cannot be had, only the letters that no font at
+hand can draw are taken out; every other letter typed goes into the document (2026-12-25). The
+message comes with that, and the box shows the text the document has again: never without a word.
+A box always shows its run's text, with what was typed in it while that waits; this holds
 for a box that first appears or scrolls back into view meanwhile too, so the next letter never
 replaces the line. Tests (`apps/pdf/tests/app/typing-while-font-loads.test.ts`): `every letter
 typed, pasted or deleted while a font loads is in the text, in order`, `a box that appears while a
@@ -183,9 +184,10 @@ its text waits for a font shows what was typed`, `a box left and entered again �
 typed in by turns …`, `letters typed in the middle keep the caret, and Undo waits for them`, `a
 word composed while a font loads …`, `a word an input method composes while the font arrives goes
 on`, `another document opened while a font loads has its own text only`, `a font that cannot be
-had: the message says so as the box goes back to the text of the document`, `a box left before the
-font fails …`; `letters typed while a fallback font loads are all saved`
-(`e2e/web/pdf-cjk.spec.ts`).
+had: the message says so as the box goes back to the text of the document`, `a font that cannot be
+had takes out only the letters that need it`, `letters the line already has stay when a font
+cannot be had`, `a box left before the font fails …`; `letters typed while a fallback font loads
+are all saved` (`e2e/web/pdf-cjk.spec.ts`).
 
 These letters, copy, cut and paste, and the viewer's H (hand) and V (Select) follow the keyboard
 layout (quality.md, Shortcut letters). With Alt they are no shortcut: AltGr types letters.
