@@ -17,6 +17,7 @@ import {
   abcClef,
 } from './abc-keys'
 import { MAX_BARS } from '../file'
+import { spelledName } from '../theory'
 import type { ReportFn, Item, VoiceBar, Voice, Tune } from './abc-read-types'
 import {
   TICKS,
@@ -34,10 +35,13 @@ import { lyrics } from './abc-read-lyrics'
 export type { Item, VoiceBar, Voice, Tune } from './abc-read-types'
 export { splitTunes } from './abc-read-text'
 
-/** Read one tune: header lines (file header first) and body lines. */
 /** Notes a tune may hold: each costs about 1.2 KB once notated (MIDI's limit too). */
 const MAX_ABC_NOTES = 200_000
 
+const nameOf = (pitch: number, { letter, octave }: { letter: number; octave: number }) =>
+  spelledName({ letter, octave, alt: pitch - (octave + 1) * 12 - NATURAL[letter]! })
+
+/** Read one tune: header lines (file header first) and body lines. */
 export function readTune(fileHeader: string[], lines: string[], report: ReportFn): Tune {
   const tune: Tune = {
     title: '',
@@ -741,7 +745,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
         i += note[0].length
         const pitch = pitchOf(v, note[1]!, note[2]!, note[3]!)
         const item: Item = {
-          event: { pitch, dur: { base: 4 } },
+          event: { pitch, spelled: [nameOf(pitch, spelled)], dur: { base: 4 } },
           written: TICKS * v.unit * lengthOf(note[4]!),
           spell: spelled,
         }
@@ -888,6 +892,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     const event: NoteEvent = {
       pitch: sorted[0]!,
       ...(sorted.length > 1 ? { chord: sorted.slice(1) } : {}),
+      spelled: sorted.map((p) => nameOf(p, spells.get(p)!)),
       dur: { base: 4 },
     }
     const ties = [...new Set(tied)].sort((a, b) => a - b)

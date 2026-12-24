@@ -22,6 +22,7 @@ import { child, children, descendants, number, value, xmlText, type Xml } from '
 import { MAX_KEPT_ON_NOTE, MAX_KEPT_XML, MAX_TUPLET } from '../file'
 import { readDynamics } from './musicxml-directions'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
+import { spelledName } from '../theory'
 
 export type Report = (kind: 'dropped' | 'approximated' | 'kept', what: string) => void
 /**
@@ -220,6 +221,15 @@ export function readNote(
       `duration ${sourceTicks} ticks disagrees with written value ${written}; written value used`,
     )
   const event: NoteEvent = { pitch: midi, dur }
+  // the names are of sounding pitches, so a B♭ clarinet's written ones do not fit (interchange.md)
+  if (pitch && transpose % 12 === 0)
+    event.spelled = [
+      spelledName({
+        letter: LETTERS.indexOf(value(pitch, 'step')),
+        alt: number(pitch, 'alter'),
+        octave: number(pitch, 'octave') + transpose / 12,
+      }),
+    ]
   if (grace && midi !== null) {
     event.grace = grace.attrs.slash === 'yes' ? 'acciaccatura' : 'appoggiatura'
     if (Object.keys(grace.attrs).some((a) => a !== 'slash'))
@@ -516,6 +526,7 @@ export function appendChord(previous: RawNote | undefined, note: RawNote, report
     return false
   }
   previous.event.chord = pitches
+  previous.event.spelled?.push(...(note.event.spelled ?? []))
   // schema 4: a member's own velocity (its `dynamics`) is kept in chordVel
   const vels = (previous.memberVels ??= new Map<number, number>())
   vels.set(note.event.pitch, note.event.vel ?? 1)
