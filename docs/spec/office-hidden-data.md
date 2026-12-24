@@ -65,7 +65,17 @@ page (a PNG too), a turned PNG an op of `gladoffice pdf apply` names goes in wit
 turned, and a turned JPEG put on a page (inserted, replaced, a stamp or a watermark) is coded
 again upright, at quality 95. The person's own document and photo keep everything: only
 the exported copy is cut. PNG and PDF exports of a design are drawn anew and never had it.
-PowerPoint exports keep the pictures as they are; Inspect document covers them.
+A PowerPoint export of a design or of a deck in our own format (`toPptx`: the app, the CLI and
+MCP) cuts it too, and draws a JPEG its Exif orientation turns upright, as not every reader
+applies it: that photo is coded again, at quality 92. A deck opened from PowerPoint is written
+onto its own file, by Save and by Export, and keeps its own pictures byte for byte (Inspect
+document covers them); a photo or video added to it is cut, and turned, the same way. So is one an
+op of `slides apply` or `create --type pptx` puts in; with no local browser to draw it, a turned
+photo keeps its orientation. A slide pasted from another deck keeps its pictures as they are.
+The app loads what cuts the pictures (`picture-metadata.ts`) with the first save or export, or while
+idle, never with the first open. When it cannot be loaded, the save or export fails with its usual
+message and writes nothing: no picture goes out uncut, and the document keeps its photo and its
+unsaved mark.
 
 A Word document's HTML (one file, website folder, Save As, the CLI's), EPUB and Markdown copies
 cut it too (`stripPicturesIn`, on the text that holds the pictures as data URLs), and so do Code
@@ -140,8 +150,8 @@ their code.
   (`captureRev`, shell.md, Save state): an edit that lands while the removal runs (the
   dialog has closed) keeps the tab as it is, nothing is removed and a notice says the
   document changed meanwhile and to try again, so no edit is ever replaced without a word.
-  Closing the tab asks that again after removing its recovery copy, the last wait before the
-  tab goes.
+  The cleaned bytes take the place of the tab's recovery copy first, and closing the tab asks
+  that again, the last wait before the tab goes (shell.md, Recovery).
 - **Lazy:** the dialog and the core are one chunk, `hidden-data` (apps/web/config
   `shared-helpers.ts`), loaded by the first Inspect document…; they are in no editor's first
   open and not in the shell's initial JavaScript, and no editor fetches them while idle (not
@@ -154,7 +164,7 @@ PowerPoint files in their editors`, `Inspect document waits for a new document's
 in every editor that offers it` (a new tab holds the shell's background copy of the document
   as its file, which is no saved package until a save or a file names it: `Tab.named` or
   `Tab.fromFile`), `a file that carries the unsaved changes reopens the tab
-in its place without asking`, `an edit that lands while the recovery copy is removed keeps the
+in its place without asking`, `an edit that lands while the recovery copy is replaced keeps the
 tab open` (`apps/web/tests/workspace-versions.test.ts`); the dialog's
   (`apps/web/tests/components/hidden-data-dialog.test.ts`), including `reports a failed ZIP check in the dialog notice`
   `an edit made while Remove runs keeps the tab and removes nothing` and `a save that ends
@@ -173,6 +183,8 @@ while the dialog is open keeps the categories as the user ticked them`.
   (owner decision, 2026-12-06; pdf-agent.md, Command line and MCP: Hidden data). A `--remove`
   list that names no category is a usage error.
   An unknown id is a usage error naming the valid ones. MCP `clean`.
+- Both take `--password <pw>` for an encrypted file; a cleaned one stays encrypted
+  (docs-encrypted-files.md, CLI and MCP).
 - The MCP server's instructions and the agent skill (`skills/gladoffice/`: `SKILL.md` and `files.md`)
   tell an agent to run `inspect` before a file is shared and `clean` with the user's choice.
 
@@ -227,6 +239,12 @@ as last saved` and `inspect names a workbook's folder path and clean removes it`
 (`packages/cli/tests/hidden-data.test.ts`).
 
 Pictures and videos in exports: `packages/artboard/src/export/picture-metadata.test.ts`,
+`picture-metadata-pptx.test.ts` (`a PowerPoint export carries its photos without it`, `a photo the camera turned is drawn upright in a
+PowerPoint export`, `a save or export whose cleaning code cannot load fails and writes nothing; the next one works`,
+`a photo added to a deck opened from PowerPoint loses it, the deck’s own keep
+theirs`); `slides apply adds a photo without its camera data, upright where a browser draws it`
+(`packages/cli/tests/picture-exif.test.ts`); `a deck opened from PowerPoint exports PowerPoint onto its own file, keeping
+what it cannot edit` (`packages/artboard/src/mount.test.ts`);
 `packages/ooxml-repair/tests/video-metadata.test.ts`; `a photo's camera
 data stays out of the PDF, its orientation does not` (`apps/pdf/tests/engine/convert.test.ts`);
 `an inserted photo's camera data is cut before it is embedded` and `a photo the camera turned is

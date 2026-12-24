@@ -1,0 +1,328 @@
+// SPDX-License-Identifier: Apache-2.0
+// Text, pictures and tables pasted from Word (docs/spec/docs-native-clipboard.md, Word's
+// pictures and Word's tables). The HTML and RTF have the form Word 16 copies, cut down.
+import { strFromU8, unzipSync } from 'fflate'
+import { flushSync, tick } from 'svelte'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
+import { setDefaultPasteMode } from '@gladoffice/docs-core/editor/paste-options'
+import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
+import { mockClipboard } from './helpers/clipboard'
+import { nativeRetirementDocs } from './helpers/native-retirement-docs'
+
+const hex = (base64: string) =>
+  Array.from(atob(base64), (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
+const PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+const JPEG = '/9j/4AAQSkZJRgABAQEAYABgAAD/2Q=='
+
+const FILE = 'file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/01/clip_image00'
+const img = (n: number) =>
+  `<!--[if gte vml 1]><v:shape id="P${n}" style='width:150pt'><v:imagedata src="${FILE}${n}.png" o:title=""/></v:shape><![endif]-->` +
+  `<![if !vml]><img width=200 height=100 src="${FILE}${n}.png" v:shapes="P${n}"><![endif]>`
+const word = (body: string) =>
+  '<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">' +
+  '<head><meta name=Generator content="Microsoft Word 15"></head>' +
+  `<body lang=EN-US><!--StartFragment-->${body}<!--EndFragment--></body></html>`
+const p = (body: string) => `<p class=MsoNormal><span lang=EN-US>${body}<o:p></o:p></span></p>`
+
+/** One picture as Word writes it: its own bytes, then a metafile for old readers. */
+const pict = (kind: string, data: string, more = '') =>
+  `{\\*\\shppict{\\pict{\\*\\picprop\\shplid1025{\\sp{\\sn fLine}{\\sv 0}}}\\picscalex100\\picscaley100${more}` +
+  `\\picw529\\pich265\\picwgoal3000\\pichgoal1500\\${kind}\\bliptag-1836\r\n{\\*\\blipuid 92d4a3f0}${data.replace(/.{64}/g, '$&\r\n')}}}` +
+  `{\\nonshppict{\\pict\\picw529\\pich265\\wmetafile8 0100090000}}`
+const rtf = (body: string) =>
+  `{\\rtf1\\ansi{\\*\\listtable{\\*\\listpicture{\\pict\\pngblip 00}}}{\\header \\pard ${pict('pngblip', '00')}\\par}\\pard L\\'e9 \\{${body}\\par}`
+const TWO = rtf(`${pict('pngblip', hex(PNG))} and ${pict('jpegblip', hex(JPEG))}`)
+
+let said: string[] = []
+beforeEach(() => {
+  said = []
+})
+afterEach(() => setToastEmitter(null))
+
+async function open() {
+  const docs = await nativeRetirementDocs()
+  setToastEmitter((toast) => said.push(toast.text))
+  const { editor } = docs.controller
+  const paste = (html: string, rich = '', text = 'text') => {
+    const event = new Event('paste', { bubbles: true, cancelable: true })
+    const data: Record<string, string> = {
+      'text/html': html,
+      'text/rtf': rich,
+      'text/plain': text,
+    }
+    Object.defineProperty(event, 'clipboardData', {
+      value: { getData: (type: string) => data[type] ?? '', types: [], files: [], items: [] },
+    })
+    editor.view.dom.dispatchEvent(event)
+    flushSync()
+  }
+  const pictures = () => {
+    const found: unknown[] = []
+    editor.state.doc.descendants(({ type, attrs }) => {
+      if (type.name === 'docInlineImage') found.push([attrs.dataUrl, attrs.widthPx, attrs.heightPx])
+    })
+    return found
+  }
+  return { ...docs, editor, paste, pictures }
+}
+
+const MIXED = word(p(`Before ${img(1)} middle`) + p(`${img(2)} after`))
+
+it.each(['', 'Typed '])('text and pictures from Word paste on a line with "%s"', async (typed) => {
+  const { editor, paste, pictures } = await open()
+  if (typed) editor.commands.insertContent(typed)
+  paste(MIXED, TWO)
+  expect(pictures()).toEqual([
+    [`data:image/png;base64,${PNG}`, 200, 100],
+    [`data:image/jpeg;base64,${JPEG}`, 200, 100],
+  ])
+  expect(editor.state.doc.textContent).toMatch(/Before .*middle.*after/)
+  expect(said).toEqual([])
+})
+
+it('Paste Options keeps the pictures of a Word paste for the next choice', async () => {
+  const { editor, paste, pictures, target } = await open()
+  // the choice builds paste events of its own, which jsdom lacks; it has no layout either
+  mockClipboard(() => Promise.reject(new Error('the clipboard is not read again')))
+  Object.defineProperty(DataTransfer.prototype, 'items', { get: () => [] })
+  vi.spyOn(editor.view, 'coordsAtPos').mockReturnValue({ left: 1, right: 2, top: 1, bottom: 2 })
+  paste(MIXED, TWO)
+  const pasted = pictures()
+  const choose = async (label: string) => {
+    target.querySelector<HTMLButtonElement>('.paste-chip-btn')!.click()
+    flushSync()
+    const items = [...target.querySelectorAll<HTMLButtonElement>('.paste-chip-item')]
+    items.find((item) => item.textContent!.includes(label))!.click()
+    await tick()
+    flushSync()
+  }
+  await choose('Text Only')
+  expect(pictures()).toEqual([])
+  await choose('Source')
+  expect(pictures()).toEqual(pasted)
+  expect(pasted).toHaveLength(2)
+})
+
+it('a picture in a table copied from Word stays in its cell', async () => {
+  const { editor, paste, pictures } = await open()
+  paste(
+    word(`<table class=MsoTableGrid><tr><td>${p('one')}</td><td>${p(img(1))}</td></tr></table>`),
+    rtf(pict('pngblip', hex(PNG))),
+  )
+  expect(pictures()).toHaveLength(1)
+  let inCell = false
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === 'docTableCell')
+      node.descendants((n) => void (inCell ||= n.type.name === 'docInlineImage'))
+  })
+  expect(inCell).toBe(true)
+})
+
+it('a picture cropped in Word pastes whole, not squeezed into the cropped size', async () => {
+  const { paste, pictures } = await open()
+  // half of its 3000 twips is cut away and the rest drawn at 200 %: the 200 px shown
+  const cropped = pict('pngblip', hex(PNG), '\\picscalex200\\piccropl500\\piccropr1000')
+  paste(word(p(`x ${img(1)}`)), rtf(cropped))
+  expect(pictures()).toEqual([[`data:image/png;base64,${PNG}`, 400, 100]])
+})
+
+it.each([
+  ['no RTF', '', 0],
+  ['another number of pictures in the RTF', rtf(pict('pngblip', hex(PNG))), 0],
+  ['a metafile', rtf(`{\\pict\\wmetafile8 0100}${pict('jpegblip', hex(JPEG))}`), 1],
+  ['broken bytes', rtf(`${pict('pngblip', 'zz')}${pict('jpegblip', hex(JPEG))}`), 1],
+])('pictures the clipboard does not hold are named: %s', async (_name, rich, kept) => {
+  const { editor, paste, pictures } = await open()
+  paste(MIXED, rich)
+  expect(editor.state.doc.textContent).toMatch(/Before .*middle.*after/)
+  expect(pictures()).toHaveLength(kept)
+  expect(said).toEqual([expect.stringMatching(/^Some images are missing/)])
+})
+
+it('a footnote’s picture never takes the place of one in the text', async () => {
+  const { paste, pictures } = await open()
+  const small = img(2).replace('width=200 height=100', 'width=20 height=20')
+  const note = pict('jpegblip', hex(JPEG))
+    .replace('goal3000', 'goal300')
+    .replace('goal1500', 'goal300')
+  paste(
+    word(p(`Text ${img(1)}`) + `<div style='mso-element:footnote-list'>${p(small)}</div>`),
+    rtf(`Text{\\footnote ${note}} ${pict('pngblip', hex(PNG))}`),
+  )
+  expect(pictures()).toEqual([[`data:image/png;base64,${PNG}`, 200, 100]])
+  expect(said).toEqual([expect.stringMatching(/^Some images are missing/)])
+})
+
+it('a picture whose size in the RTF is another one is left out and named', async () => {
+  const { paste, pictures } = await open()
+  const other = pict('pngblip', hex(PNG)).replace('goal3000', 'goal600')
+  paste(MIXED, rtf(`${other}${pict('jpegblip', hex(JPEG))}`))
+  expect(pictures()).toEqual([[`data:image/jpeg;base64,${JPEG}`, 200, 100]])
+  expect(said).toEqual([expect.stringMatching(/^Some images are missing/)])
+})
+
+it('a floating picture has the size of its shape', async () => {
+  const { paste, pictures } = await open()
+  const shape = `{\\shp{\\*\\shpinst\\shpleft100\\shptop0\\shpright3100\\shpbottom1500{\\sp{\\sn pib}{\\sv {\\pict\\picwgoal6000\\pichgoal3000\\pngblip ${hex(PNG)}}}}}{\\shprslt${pict('pngblip', '00')}}}`
+  paste(word(p(`x ${img(1)}`)), rtf(shape))
+  expect(pictures()).toEqual([[`data:image/png;base64,${PNG}`, 200, 100]])
+})
+
+it('missing pictures and linked ones are both named', async () => {
+  const { paste } = await open()
+  paste(word(p(`a ${img(1)} <img src="https://example.com/a.png" alt="Web">`)))
+  expect(said).toEqual([
+    expect.stringMatching(/^Some images are missing.* were pasted as links\.$/),
+  ])
+})
+
+const header = () =>
+  mountHfEditor(document.body.appendChild(document.createElement('div')), {
+    value: { text: '', paras: [{ runs: [{ text: 'H' }] }] } as never,
+    pageNo: '1',
+    pageTotal: '1',
+    spellcheck: false,
+    onCommit() {},
+    onExit() {},
+  })
+
+it('a header names the pictures a Word paste leaves out', async () => {
+  await open()
+  const strip = header()
+  strip.editor.view.pasteHTML(word(p(`Before ${img(1)}`)), new Event('paste') as ClipboardEvent)
+  expect(strip.editor.getText()).toContain('Before')
+  await vi.waitUntil(() => said.length, 15000)
+  expect(said).toEqual([expect.stringMatching(/^Some images are missing/)])
+  strip.discard()
+})
+
+it('a header takes the pictures of a Word paste from its RTF', async () => {
+  await open()
+  const strip = header()
+  const event = new Event('paste', { bubbles: true, cancelable: true })
+  const data: Record<string, string> = { 'text/html': MIXED, 'text/rtf': TWO }
+  Object.defineProperty(event, 'clipboardData', {
+    value: { getData: (type: string) => data[type] ?? '', types: [], files: [], items: [] },
+  })
+  strip.editor.view.dom.dispatchEvent(event)
+  const images = strip.changed()!.paras!.flatMap(({ runs }) => runs.flatMap((r) => r.image ?? []))
+  expect(images).toMatchObject([
+    { newImage: { base64: PNG, mime: 'image/png', widthPx: 200, heightPx: 100 } },
+    { newImage: { base64: JPEG, mime: 'image/jpeg', widthPx: 200, heightPx: 100 } },
+  ])
+  expect(said).toEqual([])
+  strip.discard()
+})
+
+// Word writes a control around the paragraphs of a cell, or inside one
+it('a table copied from Word keeps the content controls in its cells', async () => {
+  const { controller, editor, paste } = await open()
+  // a crafted `pr`, named like the mark's own attribute, brings nothing along
+  const control = (more: string, body: string) =>
+    `<w:Sdt ID="77" pr="<w:sdtPr><w:evil/></w:sdtPr>" ${more}>${body}</w:Sdt>`
+  paste(
+    word(
+      `<table class=MsoTableGrid><tr><td>${control('Title="Your &amp; name" SdtTag="who" Text="t"', p('Ann'))}</td>` +
+        `<td>${p(`Due ${control('ShowingPlcHdr="t" Title="Date"', 'pick one')}`)}</td></tr></table>`,
+    ),
+  )
+  expect(editor.state.doc.textContent).toMatch(/Ann.*Due.*pick one/)
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  const table = xml.slice(xml.indexOf('<w:tbl>'), xml.indexOf('</w:tbl>'))
+  expect(table).toMatch(
+    /<w:sdt><w:sdtPr><w:alias w:val="Your &amp; name"\/><w:tag w:val="who"\/><w:text\/><\/w:sdtPr><w:sdtContent>(?:(?!<\/w:sdt>).)*Ann/,
+  )
+  expect(table).toMatch(
+    /<w:sdtPr><w:alias w:val="Date"\/><w:showingPlcHdr\/><\/w:sdtPr><w:sdtContent>(?:(?!<\/w:sdt>).)*pick one/,
+  )
+  expect(table).not.toMatch(/evil|w:val="77"/)
+})
+
+const control = (more: string, body: string) => `<w:Sdt ${more}>${body}</w:Sdt>`
+const plcHdr = 'ShowingPlcHdr="t" Title="Date"'
+const sdt = (pr: string, content: string) =>
+  `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+const run = (words: string) => `<w:r><w:t xml:space="preserve">${words}</w:t></w:r>`
+const DATE = sdt('<w:alias w:val="Date"/><w:showingPlcHdr/>', run('Click or tap here.'))
+it.each([
+  // Word breaks the lines of its HTML at 80 characters
+  [
+    'a placeholder on two lines',
+    p(`Due ${control(plcHdr, 'Click or\r\ntap here.')}`),
+    run('Due ') + DATE,
+  ],
+  [
+    'a placeholder round its paragraph',
+    control(plcHdr, `\r\n${p('Click or tap here.')}\r\n`),
+    DATE,
+  ],
+  [
+    'a control inside another',
+    p(control('Title="A"', `x ${control('Title="B"', 'y')} z`)),
+    sdt('<w:alias w:val="A"/>', run('x ') + sdt('<w:alias w:val="B"/>', run('y')) + run(' z')),
+  ],
+  [
+    'a table of contents',
+    control('SdtDocPart="t" DocPartType="Table of Contents" ID="9"', p('Contents') + p('Intro')),
+    `${run('Contents')}</w:p><w:p>${run('Intro')}`,
+  ],
+])('Word’s content controls: %s', async (_, html, saved) => {
+  const { controller, paste } = await open()
+  paste(word(html))
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  expect(xml.replace(/<w:([rp])Pr>.*?<\/w:\1Pr>/g, '').replace(/<w:p [^>]*>/g, '<w:p>')).toContain(
+    `<w:p>${saved}</w:p>`,
+  )
+})
+
+it('Keep Text Only names no missing pictures', async () => {
+  const { paste, pictures } = await open()
+  setDefaultPasteMode('text')
+  paste(MIXED, '', 'Before middle after')
+  expect(pictures()).toEqual([])
+  expect(said).toEqual([])
+})
+
+it('text between Word pictures survives beside a picture from another site', async () => {
+  const { editor, paste } = await open()
+  const web = '<img src="https://example.com/a.png" alt="Web">'
+  paste(word(p(`One ${web} ${img(1)}`) + p('Two') + p(img(2))), TWO)
+  expect(editor.state.doc.textContent).toMatch(/One Web.*Two/)
+})
+
+it('a table copied from Word keeps the borders of its cells', async () => {
+  const { editor, paste } = await open()
+  const td = (style: string, text: string) => `<td valign=top style='${style}'>${p(text)}</td>`
+  paste(
+    word(
+      "<table class=MsoTableGrid border=1 style='border-collapse:collapse;border:none'><tr>" +
+        td(
+          'width:100pt;border:solid windowtext 1.0pt;mso-border-alt:solid windowtext .5pt;padding:0cm',
+          'a',
+        ) +
+        td('border:double #C00000 2.25pt;border-left:none;border-bottom:dashed white 1.5pt', 'b') +
+        '<td style="border-top:1px solid #000">c</td></tr></table>',
+    ),
+  )
+  const borders: unknown[] = []
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === 'docTableCell') borders.push(node.attrs.borders)
+  })
+  const thin = { style: 'single', szEighths: 4 }
+  const red = { style: 'double', szEighths: 6, color: 'c00000' }
+  expect(borders).toEqual([
+    { top: thin, right: thin, bottom: thin, left: thin },
+    {
+      top: red,
+      right: red,
+      bottom: { style: 'dashed', szEighths: 12, color: 'ffffff' },
+      left: { style: 'none' },
+    },
+    // 1 px is how this editor draws, and copies, ½ pt
+    { top: { style: 'single', szEighths: 4, color: '000000' } },
+  ])
+})

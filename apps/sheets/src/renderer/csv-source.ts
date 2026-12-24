@@ -1,22 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-// The opened CSV or TSV's own text for the cells nobody changed (docs/spec/editors/
-// spreadsheet.md, CSV and TSV Save). Loaded on the save that needs it.
+// The opened CSV or TSV's own text for the cells nobody changed, and its form for the rest
+// (docs/spec/editors/spreadsheet.md, CSV and TSV Save). Loaded on the save that needs it.
 import { CellValueType, type ICellData } from '@univerjs/core'
-import { isNumericCell, parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { regionCsvFormats } from '@gladoffice/sheets-core/region-formats'
+import * as csv from '@gladoffice/xlsx-gateway/glad/csv-import'
+import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
+import { regionCsvFormats, regionFormats } from '@gladoffice/sheets-core/region-formats'
+import type { WorkbookFile } from '../shared/desktop-api'
+import type { DelimitedFormat } from './csv-export'
 import type { CellMove } from './edit-journal'
 import { regionCsvCell } from './region-typing'
 import { constantCell } from './univer-sync/cell-text'
 import { positionBefore } from './view-transform'
 
-/** The field of the file that a cell opened from, when the cell is still the one it opens as. */
-export type CsvSourceField = (
-  row: number,
-  column: number,
-  cell: ICellData,
-  /** the cell's number format, '' for General */
-  format: string,
-) => string | undefined
+/** How a save writes the sheet that a CSV or TSV opened as. */
+export type CsvForm = ReturnType<typeof csvForm>
 
 /** The row and column a cell opened at; undefined for one inserted since. */
 function openedAt(
@@ -40,35 +37,108 @@ function openedAt(
   return [row, column]
 }
 
+/** The rows of a file, each field as it is written, quotes included; `end`: its first line end. */
+function rawRows(text: string, delimiter: string) {
+  const mark = `\\u${delimiter.charCodeAt(0).toString(16).padStart(4, '0')}`
+  const fields = new RegExp(`((?:"(?:[^"]+|"")*"?)?[^${mark}\\r\\n]*)(${mark}|\\r\\n?|\\n|$)`, 'gy')
+  const rows: string[][] = [[]]
+  let end = ''
+  for (const [, raw, after] of text.matchAll(fields)) {
+    rows.at(-1)!.push(raw!)
+    if (after === delimiter) continue
+    if (!after) break
+    end ||= after
+    rows.push([])
+  }
+  // nothing follows the last line end
+  const closed = rows.at(-1)!.join() === '' && rows.at(-1)!.length === 1
+  return { rows: closed ? rows.slice(0, -1) : rows, end: end || '\r\n', closed }
+}
+
 /**
  * `moves`, what moved in the sheet since it opened (asked for each cell, as a line may be
  * inserted while a save reads), only chooses the field to compare with: a
  * field is written for a cell it opens as, so even a wrong one never writes another value.
+ * None for a sheet the file did not open as. Saved in the other format, only the values stay.
  */
-export function csvSourceField(
+export function csvForm(
   text: string,
-  delimiter: string,
-  moves: () => readonly CellMove[] | undefined = () => undefined,
-): CsvSourceField {
-  const rows = parseCsv(text, delimiter, true)
-  const formats = regionCsvFormats()
-  return (row, column, cell, format) => {
+  file: Pick<WorkbookFile, 'name' | 'textDelimiter' | 'textDecimal'>,
+  format: DelimitedFormat,
+  moves: () => readonly CellMove[] | undefined,
+) {
+  const read = file.textDelimiter ?? ','
+  const own = /\.tsv$/i.test(file.name) === (format === 'tsv')
+  const delimiter = own ? read : format === 'tsv' ? '\t' : regionCsvDelimiter()
+  const body = csv.splitSepDeclaration(text).text
+  const { rows, end, closed } = rawRows(body, read)
+  const formats = regionCsvFormats(file.textDecimal)
+  const columns = rows.reduce((most, row) => Math.max(most, row.length), 0)
+  const value = (raw: string) =>
+    raw[0] !== '"'
+      ? raw
+      : raw.indexOf('"', 1) === raw.length - 1
+        ? raw.slice(1, -1)
+        : (csv.parseCsv(raw, read, true)[0]?.[0] ?? '')
+  const allQuoted =
+    own && body.includes('"') && rows.every((row) => row.every((raw) => !raw || raw[0] === '"'))
+  const needless = (raw = '') => own && raw[0] === '"' && csvField(value(raw), delimiter) !== raw
+  const at = (row: number, column: number): [row?: number, column?: number] => {
+    const moved = moves()
+    return (moved && openedAt(moved, row, column)) ?? []
+  }
+
+  /** The field a cell opened from, while it is still the cell the field opens as. */
+  const untouched = (row: number, column: number, cell: ICellData, format: string) => {
     // an undo can fill inserted lines with the file's cells again
-    const [fileRow, fileColumn] = openedAt(moves() ?? [], row, column) ?? [row, column]
-    const own = rows[fileRow]?.[fileColumn]
-    if (!own) return undefined
-    const field = own.replace(/\r\n?/g, '\n')
-    const read = regionCsvCell(field, false, formats)
+    const [fileRow = row, fileColumn = column] = at(row, column)
+    const raw = rows[fileRow]?.[fileColumn]
+    const field = raw && value(raw).replace(/\r\n?/g, '\n')
+    if (!field) return undefined
+    const typed = regionCsvCell(field, false, formats)
     // an opened CSV has no wrapped cells
-    const opened = constantCell(read?.v ?? (isNumericCell(field) ? Number(field) : field), false)
-    const pattern = (typeof read?.s === 'object' && read.s?.n?.pattern) || ''
-    const untouched =
+    const number = csv.isNumericCell(field)
+    const opened = constantCell(typed?.v ?? (number ? Number(field) : field), false)
+    const pattern = (typeof typed?.s === 'object' && typed.s?.n?.pattern) || ''
+    const same =
       cell.v === opened.v &&
       // the grid types a bare number
       cell.t === (opened.t ?? CellValueType.NUMBER) &&
       !cell.p &&
       !cell.f &&
       format === pattern
-    return untouched ? own : undefined
+    return !same ? undefined : own ? raw : csvField(value(raw!), delimiter)
   }
+  /** The field of any other cell, quoted as the file quotes; a new row is written like the last. */
+  const field = (row: number, column: number, text: string): string => {
+    const [fileRow = -1, fileColumn = column] = at(row, column)
+    const raw = rows[fileRow]?.[fileColumn]
+    if (!raw && !text) return ''
+    return csvField(text, delimiter, allQuoted || needless(raw || rows.at(-1)?.[fileColumn]))
+  }
+  const line = (row: number, fields: string[]): string => {
+    /** whether the file's row has this column; undefined for a column the file has not */
+    const has = (column: number) => {
+      const [fileRow = -1, fileColumn = columns] = at(row, column)
+      return fileColumn < columns ? fileColumn < (rows[fileRow]?.length ?? columns) : undefined
+    }
+    if (!own) return fields.join(delimiter) + '\r\n'
+    // the sheet is a rectangle: a short row stays short, blank last columns stay
+    while (fields.length > 1 && !fields.at(-1) && has(fields.length - 1) === false) fields.pop()
+    while (has(fields.length)) fields.push(field(row, fields.length, ''))
+    return fields.join(delimiter) + end
+  }
+  /** The whole text around the lines of the sheet's first `row` rows. */
+  const whole = (lines: string, row: number): string => {
+    if (!own) return lines
+    // the sheet's used range leaves out the file's blank last rows
+    for (; ; row++) {
+      const last = rows[at(row, 0)[0] ?? -1]
+      if (!last || last.some(value)) break
+      lines += line(row, [])
+    }
+    const all = text.slice(0, text.length - body.length) + lines
+    return closed ? all : all.slice(0, -end.length)
+  }
+  return { decimal: file.textDecimal ?? regionFormats().decimal, untouched, field, line, whole }
 }

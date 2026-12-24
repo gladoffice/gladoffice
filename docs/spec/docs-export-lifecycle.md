@@ -20,37 +20,75 @@ the selected interface language and retain the HTML and .zip format names.
 
 ### What an export leaves out
 
-HTML and EPUB are written from one walk of the page (`apps/docs/src/renderer/html-export.ts`:
-`buildStandaloneHtml`, and `buildBookHtml` for the book, whose sizes are relative and whose
-face, line height and widths are the reader's). They hold the document as if every tracked
-change were accepted, whatever markup view is on:
+Every export holds the document as if every tracked change were accepted, whatever markup view
+is on. One walk over the document decides what that is, `exportContent` in
+`@gladoffice/docs-core/export-content`: what is visible, which notes are listed with which numbers
+and text, whether hidden text was left out, and which bookmarks links lead to. A format only
+writes what the walk gives:
 
+- Save As › Markdown, Web Page and Plain text, and the CLI's `convert` from Word to Markdown,
+  HTML, EPUB and text, write the walk's content (an equation in HTML as MathML beside its LaTeX,
+  `renderMathInHtml` of `@gladoffice/markdown-docx`), in which a block the editor keeps whole is
+  ordinary paragraphs and each note mark has its label. The shared Markdown schema has a node for
+  a note mark (`noteRef`), written `[^1]`; reading Markdown never makes one.
+- File › Export › HTML and EPUB keep the page's look, so they are written from the page
+  (`apps/docs/src/renderer/html-export.ts`: `buildStandaloneHtml`, and `buildBookHtml` for the
+  book, whose sizes are relative and whose face, line height and widths are the reader's). The
+  page gives the look, never the choice of words: `leftOutOfPage` (`page-words.ts`) finds the
+  page's nodes of what the walk left out, by their place in the document, in the editor of a text
+  box as in the page's. No class or style of the page takes text away, so a view that hides text
+  (Outline, field codes) exports it all.
+- **The editor's own.** Whatever draws something on the page that is no word of the document (a
+  handle, a button, a label or placeholder, a chart's data grid, the text a kept block's drawing
+  strikes through) marks it itself, with the attribute `data-not-exported` of
+  `@gladoffice/docs-core/editor/not-exported`: `NOT_EXPORTED` in a DOM spec, `notExported()`
+  around an element or a widget. These exports leave out exactly what has it and guess nothing
+  from classes or texts; besides it they know only what ProseMirror draws itself. A label the
+  stylesheet draws (`::before`, `::after`) has `--not-exported: 1` in its rule. A copy gives
+  other programs none of it either (`dropOwnDrawing`, `math-clipboard.ts`); there an equation's
+  letters and a chart's data stay, as the drawing they stand in for is only on the page. Two widgets are
+  of the page and stay: a header's floating pictures and a computed page number.
+  A kept block whose drawing shows no word, though the document has some (text beside a page
+  break), is written after them.
+- **A kind of node that no writer knows** reaches it as its words, with a mark of the kind's name,
+  so that the format says it could not keep it. A new kind, or a new content of a kept block, needs
+  its sample in `apps/docs/tests/export-kinds.test.ts`, which takes each through every export and
+  fails on a control drawn without the mark.
+
+What the walk leaves out and keeps:
+
+- **A paragraph whose mark is deleted** goes on in the next one, whose properties stay, over
+  deleted blocks between them and in table cells too (`joinDeletedMarks`); its bookmarks go along.
+  Before a table, or as the last one, it stays a paragraph, unless nothing is left in it.
 - Text, blocks, table rows and cells deleted with Track Changes stay out, as do hidden text
-  (Word's Hidden, `w:vanish`), comments, index marks, field codes (their result is written),
-  the headers, footers and notes drawn at page gaps, and the editor's own hints (the author
-  of a tracked row, the jump hint of a contents line). A contents line's leader is a drawn rule in HTML.
+  (Word's Hidden, `w:vanish`, in a note's own text as well), comments, index marks, field codes
+  (their result is written), the headers, footers and notes drawn at page gaps, and the editor's
+  own hints (the author of a tracked row, the jump hint of a contents line). A contents line's
+  leader is a drawn rule in HTML.
 - **Blocks the editor keeps as they are** (text boxes, captions, form lines, contents lines)
   follow the same rule, but only in the export: their text in the editor keeps its hidden and
   moved-away pieces, as a save writes it back over the same runs. The parser lists those
   pieces (`leftOut`), and `leftOutSplitter` finds them in the text, edited or not. The editor
-  draws them as `doc-left-out`, moved and deleted ones struck through, which HTML and EPUB
-  skip; text formats write `keptLines`, from what the editor shows, so an edited or inserted
-  caption is written as it stands.
+  draws them as `doc-left-out`, moved and deleted ones struck through; the walk reads what the
+  editor shows, so an edited or inserted caption is written as it
+  stands. A note's text (`NoteInfo.leftOut`) works the same way. The list also has the place of
+  each note mark in a caption, which the editor draws without its number; a mark whose words were
+  edited stays with the text, a contents line's title.
 - **A table cell** gives all its paragraphs, a nested table's rows and its text boxes among them.
 - **Notes** follow the text as one list, footnotes before endnotes, each in the order of its
-  marks and linked both ways (`notesHtml` in `@gladoffice/docs-core/export-content`, shared
-  with the CLI). Only a note whose mark is written is listed: one whose mark is deleted or
-  hidden stays out with it, as does one marked in a caption, or in a text box in the text formats
-  and the CLI. A mark inside a link has no link of its own. A
-  note is plain text with its line breaks. The text formats and the CLI number the notes anew
-  (`noteNumbering`: 1, 2, 3 and i, ii, iii): plain text writes `[1]` and Markdown `[^1]`.
-  Save As › Web Page has neither notes nor their marks yet; File › Export › HTML has them.
-- A page reference has the number the layout computed. A block with bookmarks has their names
-  as `id`s, so links to them work.
+  marks and linked both ways; a note cited twice has one `id` to come back to, at its first
+  mark. Only a note whose mark is written is listed: one whose mark is deleted or hidden stays
+  out with it. A mark counts wherever it stands: in a table cell, a caption, a text box, a code
+  paragraph, or a field's result such as a citation, which it then follows. A mark inside a link
+  has no link of its own. A note is plain text with its line breaks. HTML and EPUB from the page
+  keep the numbers the page shows, custom marks included; once a note was added or removed they
+  count all marks from 1, those in captions and text boxes too. The others number the notes anew (1, 2, 3 and i, ii, iii):
+  plain text writes `[1]` and Markdown `[^1]`, in code as well.
+- In HTML and EPUB from the page, a page reference has the number the layout computed. In HTML and EPUB a block has the names of
+  its bookmarks as `id`s, so links to them work; Word's internal bookmarks (`_Toc`, `_Ref`) and
+  those in tables and kept blocks only where a link leads to them. Save As › Web Page has none.
 - A book writes a right-to-left block's direction as `dir`, never as CSS, which EPUB forbids.
-- **Markdown, plain text and the CLI** take the same content from `readerContent` (same
-  module): Save As › Markdown, Web Page and Plain text, and `convert` from Word to Markdown,
-  HTML, EPUB and text. Hidden text left out is a warning: `unsupported-mark` or
+- Hidden text left out is a warning: `unsupported-mark` or
   `plain-text-formatting` in Docs, `formatting_dropped` in the CLI. A Markdown file with
   hidden text is not saved over, as with any mark Markdown lacks. An AI reading the document
   still sees hidden text, so that a rewrite does not lose it.
@@ -98,27 +136,57 @@ Acceptance criteria:
 - `Docs browser entry cancels HTML export completion after disposal`
 - `Docs browser entry binds image exports to the owning source generation`
 - `Docs HTML export cancels when a newer open starts before content capture`
-- `an export leaves out hidden text and what Track Changes deleted, rows and tables too`
+- `an export leaves out hidden text and what Track Changes deleted, rows and tables too`,
+  `every visible note mark numbers its note, wherever it stands; a note without one is not listed`,
+  `the bookmarks that links lead to are targets, those of tables and kept blocks too`,
+  `a hidden note mark stays hidden when the text box around it is edited`
   (`packages/docs-core/tests/export-content.test.ts`)
+- `a note lists the hidden and moved-away pieces of its text, which keeps them`
+  (`packages/docx-engine/tests/notes.test.ts`)
 - `a save after an edit keeps … where it was, and an export leaves it out`,
-  `the text of a kept block is told apart from its hidden and moved-away pieces`
+  `the text of a kept block is told apart from its hidden and moved-away pieces`,
+  `a note marked in a caption or a text box is listed, where its mark stands`
   (`packages/docs-core/tests/left-out-text.test.ts`)
 - `what an export writes of text boxes, captions, nested tables and boxes in cells`
   (`packages/docs-core/tests/export-content.test.ts`)
-- `Save As Markdown and Web Page keep captions, text boxes and whole cells, Markdown the notes`
+- `Save As Markdown and Web Page keep captions, text boxes, whole cells and the notes`
   (`apps/docs/tests/docs-save-as.test.ts`)
-- `lists the notes after the text, linked with their marks; a deleted mark takes its note along`,
+- `every export of … has the words of the walk` (each file in `fixtures/docs`),
+  `a view that hides text, and a picture in front of or behind it, take nothing from the export`,
+  `drops text, rows, cells and blocks deleted with Track Changes, index marks and field codes`,
+  `every kind of node, and every content of a kept block, has its words here`,
+  `… is its words in every export` (each kind), `a node that no writer knows comes out as its words`,
+  `what each node draws outside the editor has no control without the mark either`,
+  `every widget of the editor is marked, but for those that are of the page`,
+  `every label of the stylesheet is marked, but for a list’s numbers and what is not on the page`,
+  `a label the stylesheet marks as its own is not written, a list’s number is`,
+  `of a page reference the number the layout computed is written, not the file’s beside it`,
+  `joins a paragraph whose mark is deleted with the next one`,
+  `Docs copy gives other programs nothing the editor draws of its own`,
+  `a text box's editor knows every kind of node a line can hold`,
+  `a kept block is written without the labels the editor draws on it, and with words it does not
+draw`,
+  `of a word deleted and typed again in a text box, the one that stays is written`,
+  `a caption's note keeps a number of its own after a note is inserted`
+  (`apps/docs/tests/export-words.test.ts`)
+- `lists the notes after the text, linked with their marks, which have the numbers of the list`,
   `a note mark in a link does not cut it, and links reach their bookmarks`,
+  `a mark drawn without its number, as in a caption, is written with it`,
   `a page reference has the number the layout computed`,
-  `drops rows, cells and blocks deleted with Track Changes, index marks and field codes`,
+  `Toggle Field Codes exports the result, not the code`,
   `a book keeps relative sizes and leaves face, line height and width to the reader`
   (`apps/docs/tests/html-export.test.ts`)
 - `an EPUB has the accepted text and its notes, without deletions, headers and page notes`
   (`apps/docs/tests/epub-export.test.ts`)
 - `Save As Markdown leaves out hidden text and says so; a Markdown file with it is not saved over`
   (`apps/docs/tests/markdown-files.test.ts`)
-- `Word to %s leaves out hidden text and the notes whose marks are deleted or hidden, and warns`
+- `Word to %s leaves out hidden text and the notes whose marks are deleted or hidden, and warns`,
+  `Word to Markdown and text keep the notes marked in a caption, a text box and a citation`,
+  `Word to %s links every note mark, one id a note, and links to internal bookmarks arrive`
   (`packages/cli/tests/docx-html.test.ts`)
 - E2E (`e2e/web/docs-note-exports.spec.ts`): `Docs Export EPUB (.epub) has the notes once, after
-the text, and nothing deleted or hidden`, and the same for HTML
+the text, and nothing deleted or hidden`, and the same for HTML; `Docs Export HTML from Outline view
+has all the text, floating pictures and their paragraphs too`;
+  (`e2e/web/docs-save-as-formats.spec.ts`): `a docx saved as md has its notes, linked with their
+marks`, and the same for html
 - `Docs derived exports use the real platform without save receipts or storage mutations`

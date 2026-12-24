@@ -11,6 +11,7 @@ import {
   pendingHeadingLevel,
   type SectionInfo,
 } from '@gladoffice/docx-engine'
+import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
 import { hfTexts, readHf, setHf, type HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import { applyResolvedPageSetup, describeSection } from '@gladoffice/docs-core/ai/page-setup'
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
@@ -151,7 +152,9 @@ function accesses(
         }
       : {}),
   }
+  const lang = () => dateLang(file.doc?.parsed.docDefaults, editor.state.doc)
   const hfStore: HfStore = {
+    lang,
     state: () => ({
       sections: headerSections ?? file.sections,
       edits: file.sectionHfEdits,
@@ -350,6 +353,7 @@ function accesses(
         },
       },
       styles: {
+        lang: lang(),
         list() {
           const styles = new Map<string, AiStyleInfo>()
           for (const style of file.doc?.parsed.styles.values() ?? [])

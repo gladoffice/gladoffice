@@ -2,12 +2,13 @@
 /**
  * Our own iCalendar reader (RFC 5545; docs/spec/viewers.md, Calendar and contacts): events
  * with their times in their own time zones (`TZID` through the browser's `Intl` zones, a
- * Windows zone name through CLDR's table, a `VTIMEZONE`'s standard offset for any other
- * name), all-day events, and `RRULE` daily, weekly, monthly and yearly rules with
- * `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`, `BYMONTHDAY` and `BYMONTH`, expanded for a range,
- * less `EXDATE`s and moved occurrences (`RECURRENCE-ID`). All-day dates are kept as UTC
- * midnights. DOM-free.
+ * Windows zone name through CLDR's table, the file's own `VTIMEZONE` for any other name),
+ * all-day events, and `RRULE` daily, weekly, monthly and yearly rules with `INTERVAL`, `COUNT`,
+ * `UNTIL`, `BYDAY`, `BYMONTHDAY` and `BYMONTH`, expanded for a range, less
+ * `EXDATE`s and moved occurrences (`RECURRENCE-ID`). All-day dates are kept as UTC midnights.
+ * DOM-free.
  */
+import { wallTime } from '@gladoffice/platform/wall-time'
 import { contentLines, param, unescapeText, type ContentLine } from './lines'
 import windowsZones from './windows-zones.json' with { type: 'json' }
 
@@ -27,7 +28,14 @@ type Zone =
   | { kind: 'utc' }
   | { kind: 'floating' }
   | { kind: 'tz'; name: string }
-  | { kind: 'offset'; minutes: number }
+  | { kind: 'own'; observances: Observance[] }
+
+/** a STANDARD or DAYLIGHT part of a file's own zone: its first day, its rule, its offset */
+interface Observance {
+  start: Parts
+  minutes: number
+  rule?: Rule | undefined
+}
 
 export type Freq = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
 
@@ -64,6 +72,10 @@ export interface CalEvent {
   exdates: Set<number>
 }
 
+/** a time of the event for a program: an event without a zone is clock time and says no `Z` */
+export const eventTime = (event: CalEvent, date: Date): string =>
+  event.zone.kind === 'floating' ? wallTime(date) : date.toISOString()
+
 export interface Occurrence {
   event: CalEvent
   start: Date
@@ -71,6 +83,8 @@ export interface Occurrence {
 }
 
 const DAY = 86_400_000
+/** the first day Outlook gives a zone's parts */
+const EXCHANGE_START: Parts = { y: 1601, m: 1, d: 1, h: 0, mi: 0, s: 0 }
 const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
 
 function parseParts(value: string): { parts: Parts; date: boolean; utc: boolean } | null {
@@ -124,6 +138,30 @@ function zoneOffset(name: string, instant: number): number {
   return wall - Math.floor(instant / 1000) * 1000
 }
 
+/** the last clock time up to `wall` at which an observance began (yearly rules, as zones have) */
+function onset({ start, rule }: Observance, wall: number): number {
+  const at = (day: number) => day * DAY + Date.UTC(1970, 0, 1, start.h, start.mi, start.s)
+  const first = at(dayNumber(start.y, start.m, start.d))
+  const year = new Date(wall).getUTCFullYear()
+  const later = !rule
+    ? []
+    : [year - 1, year]
+        .flatMap((y) =>
+          (rule.byMonth.length ? rule.byMonth : [start.m]).flatMap((m) =>
+            monthDays(y, m, rule, start.d),
+          ),
+        )
+        .map(at)
+        .filter((time) => time > first && time <= (rule.until ?? Infinity))
+  return Math.max(-Infinity, ...[first, ...later].filter((time) => time <= wall))
+}
+
+/** the file's own zone's offset at a clock time; before its first observance, the first listed */
+function ownOffset(observances: Observance[], wall: number): number {
+  const begun = observances.map((one) => ({ at: onset(one, wall), minutes: one.minutes }))
+  return begun.reduce((last, one) => (one.at > last.at ? one : last)).minutes
+}
+
 /** the instant of a wall-clock time in a zone */
 function toInstant(p: Parts, zone: Zone): number {
   const wall = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s)
@@ -132,8 +170,8 @@ function toInstant(p: Parts, zone: Zone): number {
       return wall
     case 'floating':
       return new Date(p.y, p.m - 1, p.d, p.h, p.mi, p.s).getTime()
-    case 'offset':
-      return wall - zone.minutes * 60_000
+    case 'own':
+      return wall - ownOffset(zone.observances, wall) * 60_000
     case 'tz': {
       let guess = wall - zoneOffset(zone.name, wall)
       guess = wall - zoneOffset(zone.name, guess)
@@ -211,18 +249,21 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
 
 export function parseIcs(text: string): { events: CalEvent[] } {
   const lines = contentLines(text)
-  // the standard offsets of the file's own time zones, for names Intl does not know
-  const offsets = new Map<string, number>()
-  let tzid: string | undefined
-  let inStandard = false
+  // the file's own time zones, for names Intl does not know
+  const own = new Map<string, Observance[]>()
+  let tzid = ''
+  let open: Partial<Observance> | null = null
   for (const line of lines) {
+    const part = /^(?:STANDARD|DAYLIGHT)$/i.test(line.value.trim())
     if (line.name === 'TZID') tzid = line.value.trim()
-    else if (line.name === 'BEGIN' && line.value.toUpperCase() === 'STANDARD') inStandard = true
-    else if (line.name === 'END' && line.value.toUpperCase() === 'STANDARD') inStandard = false
-    else if (inStandard && line.name === 'TZOFFSETTO' && tzid && !offsets.has(tzid)) {
-      const minutes = parseOffset(line.value)
-      if (minutes !== null) offsets.set(tzid, minutes)
-    }
+    else if (line.name === 'BEGIN' && part) open = {}
+    else if (line.name === 'END' && part) {
+      const { start = EXCHANGE_START, minutes, rule } = open ?? {}
+      if (minutes !== undefined) own.set(tzid, [...(own.get(tzid) ?? []), { start, minutes, rule }])
+      open = null
+    } else if (open && line.name === 'DTSTART') open.start = parseParts(line.value)?.parts
+    else if (open && line.name === 'RRULE') open.rule = parseRule(line.value, { kind: 'utc' })
+    else if (open && line.name === 'TZOFFSETTO') open.minutes = parseOffset(line.value) ?? undefined
   }
   const zoneOf = (line: ContentLine, utc = false): Zone => {
     if (utc) return { kind: 'utc' }
@@ -231,8 +272,8 @@ export function parseIcs(text: string): { events: CalEvent[] } {
     if (zoneFormat(name)) return { kind: 'tz', name }
     const iana = WINDOWS_ZONES.get(name)
     if (iana && zoneFormat(iana)) return { kind: 'tz', name: iana }
-    const minutes = offsets.get(name)
-    return minutes === undefined ? { kind: 'floating' } : { kind: 'offset', minutes }
+    const observances = own.get(name)
+    return observances ? { kind: 'own', observances } : { kind: 'floating' }
   }
 
   const events: CalEvent[] = []

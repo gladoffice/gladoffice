@@ -10,6 +10,8 @@ export default {
   'app.largeFile':
     '"{name}" è un file di grandi dimensioni ({size} MB). L\'apertura e la modifica potrebbero essere lente.',
   'app.saveFailed': 'Impossibile salvare il PDF. Le modifiche sono ancora aperte.',
+  'app.signedSaveKeeps':
+    'A un PDF firmato si può solo aggiungere: ciò che hai eliminato dopo la firma è ancora nel file.',
   'app.signedSaveUndo':
     'Salvato come nuova revisione del PDF firmato. Le modifiche a testo e immagini effettuate prima del salvataggio non possono più essere annullate.',
   'welcome.open': 'Apri PDF',

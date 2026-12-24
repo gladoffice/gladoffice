@@ -303,6 +303,10 @@ export const nl = {
     'Formule vastgelegd — wordt in het bestand opgeslagen, maar het resultaat op het scherm kan onvolledig zijn omdat deze grote werkmap gedeeltelijk streamend wordt geladen.',
   appFormulaTooExpensive:
     'Deze formule evalueert een groot bereik per element — de berekening zou de app laten vastlopen, dus is deze geannuleerd. Verklein het bereik en probeer het opnieuw.',
+  appMergeCleared:
+    'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Met Ongedaan maken komen de waarden terug.',
+  appMergeClearedNoUndo:
+    'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Dit is te groot om ongedaan te maken.',
   appPivotSheetNoStructural:
     'Dit werkblad bevat een draaitabel — structuurwijzigingen worden nog niet ondersteund.',
   appPivotSourceNoStructural:
@@ -311,8 +315,6 @@ export const nl = {
     'Een draaitabel haalt zijn gegevens uit een werkblad waarin rijen of kolommen zijn ingevoegd of verwijderd — dit kan niet worden opgeslagen. Maak die wijzigingen ongedaan en sla daarna op.',
   appSaveSerializeFailed:
     'De werkmap kan niet worden opgeslagen; je wijzigingen blijven in het geopende document staan',
-  appDeleteSpanFormulas:
-    'Een formule verwijst alleen naar de verwijderde rijen/kolommen — werk deze eerst bij of verwijder deze.',
   appIconSetUnsupported:
     'Deze pictogramcombinatie kan niet worden opgeslagen als xlsx — kies een andere pictogramset.',
   appNeedFullLoadSort:
@@ -337,6 +339,10 @@ export const nl = {
     'Voor het bewerken van gegevensvalidatie moet dit werkblad eerst volledig geïndexeerd zijn — probeer het zo opnieuw.',
   appPivotSheetNoDuplicate:
     'Dit werkblad bevat een draaitabel — dupliceren wordt nog niet ondersteund.',
+  appDuplicateObjects:
+    'Dit werkblad bevat slicers, formulierbesturingselementen, ingesloten objecten of een tabel die uit een query is geladen — dupliceren wordt nog niet ondersteund.',
+  appDuplicateVisuals:
+    'De kopie toont de grafieken, afbeeldingen en vormen nadat de werkmap is opgeslagen en opnieuw is geopend, zoals ze nu in het bestand staan.',
   appDuplicateScopedNames:
     'Dit blad bevat gedefinieerde namen op bladniveau — dupliceren wordt nog niet ondersteund.',
   appMoveRowsColsUnsaved:
@@ -344,6 +350,10 @@ export const nl = {
   appNoWorkbookOpen: 'Er is geen werkmap geopend.',
   appDvListOptions: 'Lijst: {items}',
   appDvListFromRange: 'Lijst (uit bereik {range})',
+  appDvListTooLong:
+    'De keuzes bevatten samen meer dan {max} tekens, en dat opent Excel niet. Zet ze in cellen en kies dat bereik.',
+  appDvMessageTooLong:
+    'Het bericht kan {max} tekens bevatten, net als in Excel. De rest wordt niet bewaard.',
   appRuleBrokenRef: 'Verbroken verwijzing (#REF!) — deze regel wordt nooit toegepast',
   appApplyTxFailed: 'Kan de transactie niet toepassen.',
   appPreviewOtherWorkbook:
@@ -422,6 +432,7 @@ export const nl = {
   appSelectTargetCellFirst: 'Selecteer eerst de doelcel.',
   appConsolidateBadRef: 'Geen geldige verwijzing: {ref}.',
   appNoSheetNamed: 'Geen werkblad met de naam "{name}".',
+  appSheetNameChanged: 'Excel accepteert die bladnaam niet. De naam is nu ‘{name}’.',
   appConsolidateEmptySources: 'De brongebieden zijn leeg.',
   appConsolidateOverlap: 'Het uitvoergebied overlapt een brongebied — kies een andere doelcel.',
   appConsolidateWriteFailed: 'Kan de consolidatie niet schrijven.',
@@ -613,6 +624,16 @@ export const nl = {
   appSavingEdits: '{count} bewerking(en) opslaan…',
   appSaved: 'Opgeslagen.',
   appSavingAs: 'Opslaan als {format}…',
+  appThreadsBecameNotes:
+    'Bewerkte opmerkingenthreads zijn opgeslagen als notities, zonder datums en de markering ‘opgelost’: {count}',
+  appFormulaTooLong:
+    'Excel staat maximaal 8.192 tekens in een formule toe. Deze is niet ingevoerd.',
+  appCellTextCut:
+    'Excel kan maximaal 32.767 tekens in een cel bevatten. De tekst is daar afgekapt en de opmaak binnen de tekst is weggelaten.',
+  appHfTooLong:
+    'Het linker-, middelste en rechterdeel kunnen samen 255 tekens bevatten, inclusief hun veldcodes. Maak een ervan korter.',
+  appSaveErrAt:
+    'De werkmap is niet opgeslagen, omdat een Excel-bestand niet kan bevatten wat op {place} staat. Wijzig dat of maak het ongedaan en sla opnieuw op.',
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
     'Deze regel voor voorwaardelijke opmaak kan niet in xlsx worden opgeslagen — gebruik een ander regeltype.',
@@ -1315,6 +1336,11 @@ export const nl = {
     'Na het opslaan zou de uitgepakte werkmap de browserlimiet van 256 MiB overschrijden en niet meer kunnen worden geopend.',
   appSaveOverPartLimit:
     'Na het opslaan zou de werkmap de browserlimiet van 10.000 onderdelen overschrijden en niet meer kunnen worden geopend.',
+  appCsvSavedUtf8: 'Opgeslagen als UTF-8, omdat sommige tekens niet voorkomen in {encoding}.',
+  appInvalidBytes:
+    'Sommige bytes zijn geen {encoding}-tekst en worden als � weergegeven. Bij de eerste keer opslaan wordt gevraagd waar, zodat het origineel blijft zoals het is.',
+  appRecoveryTextCut:
+    'De herstelkopie bewaart slechts 32.767 tekens van een cel. Sla het bestand op om de hele tekst te behouden.',
   appCsvOpenedDecimal: 'Het bestand is geopend met komma’s als decimaaltekens.',
   appCsvOpenSeparators: 'Opnieuw openen met komma’s als scheidingstekens',
   appFontsReplacedAsk: 'Deze lettertypen zijn hier niet beschikbaar en worden vervangen: {fonts}',

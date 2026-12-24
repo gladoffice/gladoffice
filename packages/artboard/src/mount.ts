@@ -655,6 +655,19 @@ export async function mountEditor(
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
         const format = options?.format ?? current
         const stem = fileName!.replace(/\.\w+$/, '')
+        // a recovery capture writes onto the file too, and the next save's notice no longer
+        // has what it wrote: kept until a save the user sees
+        unsaid.skipped = Math.max(unsaid.skipped, skipped)
+        for (const e of effects ?? []) unsaid.effects.add(e)
+        unsaid.workbooks += workbooks ?? 0
+        if (saved.showSettings) unsaid.showSettings = true
+        const say = () => {
+          if (background) return
+          const { skipped, effects, workbooks, showSettings } = unsaid
+          const notice = pptxLossNotice(skipped, [...effects], workbooks, showSettings)
+          unsaid = { skipped: 0, effects: new Set(), workbooks: 0, showSettings: false }
+          if (notice) toast(notice)
+        }
         if (format === 'ppt' || format === 'odp') {
           const written = await convertDeck(
             context,
@@ -663,6 +676,7 @@ export async function mountEditor(
             options?.onProgress,
           )
           settle(captured, background)
+          say()
           return {
             id: fileId,
             name: `${stem}.${format}`,
@@ -673,18 +687,7 @@ export async function mountEditor(
           }
         }
         settle(captured, background)
-        // a recovery capture writes onto the file too, and the next save's notice no longer
-        // has what it wrote: kept until a save the user sees
-        unsaid.skipped = Math.max(unsaid.skipped, skipped)
-        for (const e of effects ?? []) unsaid.effects.add(e)
-        unsaid.workbooks += workbooks ?? 0
-        if (saved.showSettings) unsaid.showSettings = true
-        if (!background) {
-          const { skipped, effects, workbooks, showSettings } = unsaid
-          const notice = pptxLossNotice(skipped, [...effects], workbooks, showSettings)
-          unsaid = { skipped: 0, effects: new Set(), workbooks: 0, showSettings: false }
-          if (notice) toast(notice)
-        }
+        say()
         const name = options?.format ? `${stem}.${options.format}` : fileName!
         // a .pptx never holds a VBA project
         const kept = format === 'pptx' ? await macroFree(bytes) : bytes
@@ -734,7 +737,7 @@ export async function mountEditor(
     // edit, so no undo step and no unsaved change
     rename(name) {
       editor.fileStem = name
-      editor.mapDocument((doc) => void (doc.name = name), { noHistory: true })
+      editor.outside((doc) => void (doc.name = name))
     },
     ...(agent ? { agent } : {}),
     // the workspace control's history and navigation (docs/spec/agent-rpc.md)

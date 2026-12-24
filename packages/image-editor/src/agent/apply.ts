@@ -7,7 +7,7 @@
  */
 import { adjustmentDef, renderOf } from '../adjust/registry'
 import { bounds, type Render } from '../adjust/maths'
-import { MAX_SIDE, shapeMoves, withShape, type PictureDoc } from '../doc'
+import { MAX_SIDE, type PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
 import {
   addAdjustmentLayer,
@@ -44,7 +44,7 @@ import type { LateKey } from '../late/strings.svelte'
 import { normal, rotateByAngle } from '../rotate/angle'
 import type { TextSpec } from '../text/commit'
 import { textBoxOf } from '../text/extra'
-import { contentBounds, moveInEdit, wholeBox } from '../outside'
+import { contentBounds, wholeBox } from '../outside'
 import {
   boxQuad,
   rotate as turnQuad,
@@ -76,7 +76,7 @@ import { MODEL_OP_NAMES, modelOp } from './models'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
-import { LAYER_TOOL_OP_NAMES, layerToolOp } from './layer-tools'
+import { LAYER_TOOL_OP_NAMES, layerToolOp, placeLayer } from './layer-tools'
 import { frameOp } from './frames'
 import { layerStyleOp } from './layer-style'
 import { warpOf } from './fields'
@@ -644,18 +644,8 @@ async function other(
         ]
         quad = turnQuad(scaleQuad(quad, sx, sy, about), angle, about)
       }
-      // a text layer moved, scaled or turned keeps its text, as the Move tool's (Tools › Text
-      // stays editable: a text keeps a transform)
-      const text = !doc.selection && !!layer.text
-      if (text) await import('../text/commit')
-      const e = doc.begin(def.name, layer, text)
-      if (!e) return ''
-      e.touchAll()
-      const moved = moveInEdit(e, layer, doc.selection, box, quad)
+      const moved = await placeLayer(doc, layer, box, quad, doc.selection, def.name)
       if (!moved) throw fail('too large: too far from the canvas to keep', def, 'out_of_range')
-      if (text && def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad, layer))
-        withShape(e, layer)
-      doc.commit(e)
       const selected = !!doc.selection
       if (selected) doc.selection = moved && bounds(moved, doc.width, doc.height) ? moved : null
       const where = selected ? 'the selection' : `layer #${doc.active}`

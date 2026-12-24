@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { ToolListChangedNotificationSchema } from '@modelcontextprotocol/sdk/types.js'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { writeEndpointManifest } from '@gladoffice/bridge-protocol/node'
 import { packPackage } from '@gladoffice/platform/package-folder'
 import { createContext, disposeContext } from '../src/mcp/run'
@@ -228,6 +228,16 @@ describe('gladoffice live', () => {
     expect(JSON.stringify(inspected.json())).toContain('"tab_inspect"')
   })
 
+  it('live status says that page names come after Allow', async () => {
+    app = await startFakeApp()
+    const status = async () => (await run(['live', 'status', '--json'], { env: app!.env })).json()
+    expect((await status()).detail.hint).toBeUndefined()
+    app.pageTitle = ''
+    const { detail } = await status()
+    expect(detail.endpoints[0].pages).toEqual([{ pageId: 'p1', title: '', focused: true }])
+    expect(detail.hint).toContain('after the user allows')
+  })
+
   it('lists apps and tabs without asking, and says when no app runs', async () => {
     app = await startFakeApp()
     const status = await run(['live', 'status', '--json'], { env: app.env })
@@ -301,8 +311,7 @@ describe('MCP live tools', () => {
         tools: FAKE_TOOLS.map((t) => `live_${t.name}`),
       })
       expect(app.hellos).toEqual(['claude-code'])
-      await new Promise((resolve) => setTimeout(resolve, 20))
-      expect(changed).toBeGreaterThan(0)
+      await vi.waitFor(() => expect(changed).toBeGreaterThan(0))
 
       const tools = new Map((await client.listTools()).tools.map((t) => [t.name, t]))
       const { $schema: _draft, ...tabs } = tools.get('live_tabs_list')!.inputSchema as any

@@ -157,6 +157,16 @@ export async function insertImageFromDataUrl(
   }
 }
 
+/** A picture's attributes from a data URL, SVG or raster; null when it is no picture Word holds. */
+export async function pictureAttrsOf(
+  dataUrl: string,
+  label: string,
+): Promise<Record<string, unknown> | null> {
+  if (!/^data:image\/svg\+xml[;,]/.test(dataUrl)) return rasterPictureAttrs(dataUrl, label)
+  const text = svgTextOf(dataUrl)
+  return text === null ? null : svgPictureAttrsFor(text, label)
+}
+
 /**
  * A raster picture's attributes from a data URL: the slow work of an insert (a WebP or AVIF
  * converted for Word, its size read), done before anything is placed (a library item's
@@ -243,11 +253,11 @@ export async function insertSvgPicture(
   }
 }
 
-/** a new picture block at the cursor, then a text caret after it */
-export function placePicture(editor: Editor, attrs: Record<string, unknown>) {
-  editor
-    .chain()
-    .focus()
+/** a new picture block at the cursor, then a text caret after it; `focus` moves to the document */
+export function placePicture(editor: Editor, attrs: Record<string, unknown>, focus = true) {
+  const chain = editor.chain()
+  if (focus) chain.focus()
+  chain
     .insertContent({
       type: 'docProtected',
       attrs: { docxIndex: null, blockType: 'image', ...attrs },

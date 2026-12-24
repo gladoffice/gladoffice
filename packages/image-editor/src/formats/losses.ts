@@ -15,6 +15,7 @@ import type { SaveOptions } from './save-options'
  */
 export type Loss =
   | 'pages'
+  | 'drawings'
   | 'frames'
   | 'layers'
   | 'bits'
@@ -29,13 +30,20 @@ export type Loss =
   | 'maskEdges'
   | 'outside'
   | 'adjustments'
+  | 'adjustmentParts'
+  | 'knockout'
+  | 'artboards'
   | 'guides'
   | 'channels'
   | 'paths'
   | 'comps'
   | 'motion'
+  | 'geo'
   | 'colors'
   | 'hdr'
+
+/** the late string that names a loss: the app's notice and the command line use the same words */
+export type LossKey = `loss${Capitalize<Exclude<Loss, 'colors' | 'hdr'>>}`
 
 /** whether an ICC profile describes RGB samples */
 export const isRgbProfile = (icc: Uint8Array) => text(icc, 16, 20) === 'RGB '
@@ -106,7 +114,7 @@ function webp(b: Uint8Array): Loss[] {
 }
 
 /** whether a WebP's picture, or a frame of its animation, is lossless */
-const losslessWebp = (b: Uint8Array): boolean =>
+export const losslessWebp = (b: Uint8Array): boolean =>
   !!webpChunks(b)?.list.some(
     // a frame's own chunks start after its 16 bytes of place and time
     (c) =>
@@ -117,10 +125,20 @@ const losslessWebp = (b: Uint8Array): boolean =>
  * what an opened file's bytes tell the editor (codec.ts, decode): its losses, and the save options
  * it was written with, which its Save starts with (Save options)
  */
-export const toldBy = (b: Uint8Array): { loses: Loss[]; chosen?: [SaveType, SaveOptions][] } => ({
-  loses: lossesOf(b),
-  ...(losslessWebp(b) ? { chosen: [['image/webp', { lossless: true }]] } : {}),
-})
+export const toldBy = (b: Uint8Array): { loses: Loss[]; chosen?: [SaveType, SaveOptions][] } => {
+  const sizes = [...new Set(icoSizes(b))].sort((x, y) => x - y)
+  return {
+    loses: lossesOf(b),
+    ...(losslessWebp(b) ? { chosen: [['image/webp', { lossless: true }]] } : {}),
+    ...(sizes.length ? { chosen: [['image/x-icon', { sizes }]] } : {}),
+  }
+}
+
+/** the size of each drawing of an ICO; none for another file */
+const icoSizes = (b: Uint8Array): number[] =>
+  text(b, 0, 4) === '\0\0\x01\0'
+    ? Array.from({ length: Math.min(b[4]!, 64) }, (_, i) => b[6 + i * 16] || 256)
+    : []
 
 /** the pages of a TIFF: its directories, without the reduced copies and masks of another page */
 function pages(tiff: Tiff, first: number): Map<number, Entry>[] {
@@ -162,6 +180,8 @@ function tiff(b: Uint8Array): Loss[] {
   if (read.tiff.nums(page.get(258)).some((bits) => bits > 8)) out.push('bits')
   if (read.tiff.nums(page.get(262))[0] === 5) out.push('cmyk')
   if (page.has(34665) || page.has(34853)) out.push('metadata')
+  // GeoTIFF's pixel scale, points and matrix: true only for an uncut, unturned picture
+  if ([33550, 33922, 34264].some((tag) => page.has(tag))) out.push('geo')
   return out
 }
 
@@ -211,7 +231,9 @@ export function lossesOf(b: Uint8Array): Loss[] {
             ? webp(b)
             : /^ftypavi[fs]$/.test(text(b, 4, 12))
               ? avif(b)
-              : tiff(b)
+              : icoSizes(b).length > 1
+                ? (['drawings'] as const)
+                : tiff(b)
     return [...new Set(found)]
   } catch {
     // a damaged part this cannot read: the picture still opens

@@ -688,6 +688,8 @@ export const en = {
   LaTeX: 'LaTeX',
   'Type LaTeX, e.g. a^2 + b^2 = c^2': 'Type LaTeX, e.g. a^2 + b^2 = c^2',
   'The formula shows here as you type.': 'The formula shows here as you type.',
+  'The image could not be edited. Check your connection and try again.':
+    'The image could not be edited. Check your connection and try again.',
   'Could not draw the equation': 'Could not draw the equation',
   Update: 'Update',
   'Slide Zoom': 'Slide Zoom',
@@ -725,6 +727,7 @@ export const en = {
   'By paragraph': 'By paragraph',
   'With the page': 'With the page',
   'On click': 'On click',
+  'On click of {name}': 'On click of {name}',
   Duration: 'Duration',
   Delay: 'Delay',
   Preview: 'Preview',
@@ -849,12 +852,8 @@ export const en = {
   'Keeps your content': 'Keeps your content',
   'Use the template’s sample content': 'Use the template’s sample content',
   'Replaces every slide': 'Replaces every slide',
-  'Template applied. Moved to the notes: {count}.':
-    'Template applied. Moved to the notes: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Template applied. Images or objects with no frame, kept at their size: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.',
   'Apply to every page': 'Apply to every page',
   'Apply to this page': 'Apply to this page',
   'Template applied. Text with no place in it is on new pages: {count}.':

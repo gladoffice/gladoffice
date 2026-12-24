@@ -2,6 +2,7 @@
 // The page's side of the .pptx save worker (docs/spec/pptx-mapping.md, Saving onto the
 // original): a long save no longer freezes the editor. Where workers are missing, or the
 // worker fails, it saves on the page.
+import { region } from '@gladoffice/platform/region'
 import { pptx, type PptxBase } from '../host/capabilities'
 import type { ArtboardDocument } from '../types'
 
@@ -10,7 +11,7 @@ export type Picture = { bytes: Uint8Array; ext: string } | null
 export type ToSaver =
   | { kind: 'open'; base: PptxBase }
   | { kind: 'loaded'; snapshot: ArtboardDocument }
-  | { kind: 'save'; id: number; doc: ArtboardDocument }
+  | { kind: 'save'; id: number; doc: ArtboardDocument; region: string }
   | { kind: 'picture'; id: number; picture: Picture }
 
 /**
@@ -97,7 +98,7 @@ export function pptxSaver(
       return new Promise((resolve, reject) => {
         const id = next++
         pending.set(id, { doc, resolve, reject })
-        w.postMessage({ kind: 'save', id, doc } satisfies ToSaver)
+        w.postMessage({ kind: 'save', id, doc, region: region() } satisfies ToSaver)
       })
     },
   }

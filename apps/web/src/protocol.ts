@@ -79,6 +79,8 @@ export type ShellToEditor =
       type: 'serialize'
       requestId: string
       background?: boolean
+      /** a recovery copy storage has room for (`EditorSaveOptions.small`) */
+      small?: true
       format?: string
       /** `format` is the tab's own, for a plain Save (`EditorSaveOptions.ownFormat`) */
       ownFormat?: true
@@ -249,6 +251,8 @@ export type EditorToShell =
       stack?: string
       /** a known browser limit, not a fault: no Try again or bug report (shell.md, Opening) */
       limit?: boolean
+      /** an open refused for the user's input or a missing connection: no bug report (quality.md) */
+      input?: boolean
       /** a save the editor refused to write over its file: the notice offers Save As */
       saveAs?: boolean
       /** made with a newer GladOffice: the newer-file panel (shell.md, A file of a newer version) */

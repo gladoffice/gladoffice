@@ -4523,6 +4523,10 @@
           "type": "string",
           "maxLength": 200
         },
+        "clickOn": {
+          "type": "string",
+          "maxLength": 200
+        },
         "split": {
           "enum": ["line", "word", "grapheme"]
         },
@@ -4929,6 +4933,10 @@
             ]
           },
           "sync": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "clickOn": {
             "type": "string",
             "maxLength": 200
           },

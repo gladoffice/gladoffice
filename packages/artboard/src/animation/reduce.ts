@@ -58,6 +58,12 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
   return {
     auto: timeline.auto.map(one),
     clicks: timeline.clicks.map((group) => group.map(one)),
+    ...(timeline.triggers && {
+      triggers: timeline.triggers.map((t) => ({
+        on: t.on,
+        clicks: t.clicks.map((g) => g.map(one)),
+      })),
+    }),
     camera: timeline.camera?.filter((s) => s.effect === 'time'),
   }
 }

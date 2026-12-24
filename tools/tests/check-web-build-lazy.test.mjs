@@ -309,6 +309,7 @@ test('the image editor chunks in the built graph: context in the first open, lon
         `${src}editor/long-actions.ts`,
         `${src}editor/modal-answer.ts`,
         `${src}editor/on-use.ts`,
+        `${src}packs/on-use.ts`,
         `${src}paste.ts`,
         `${src}cutout.ts`,
         `${src}formats/PdfPage.svelte?svelte&type=style&lang.css`,
@@ -1148,7 +1149,7 @@ test('the handouts writer and the Word exporter stay out of the shell and the Sl
       'assets/handouts.js': ['packages/artboard/src/export/handouts.ts'],
       'assets/docx.js': [
         'packages/artboard/src/export/docx.ts',
-        'packages/pdf2docx/src/convert-pages.ts',
+        'packages/pdf2docx/src/glad/convert-pages.ts',
       ],
     },
   }
@@ -1162,7 +1163,7 @@ test('the handouts writer and the Word exporter stay out of the shell and the Sl
       ...report,
       initialJavaScript: [{ file: 'assets/docx.js' }],
     }).join('\n'),
-    /initial shell: packages\/pdf2docx\/src\/convert-pages\.ts/,
+    /initial shell: packages\/pdf2docx\/src\/glad\/convert-pages\.ts/,
   )
 })
 

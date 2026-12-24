@@ -162,6 +162,7 @@ Object.assign(globalThis, {
   gladofficeExportHandouts: exportHandoutsFile,
   gladofficeExportRemotion: exportRemotionFile,
   gladofficeExportAstro: exportAstroFile,
+  gladofficeExportRemotion: exportRemotionFile,
   gladofficeExportPdf: exportPdfFile,
   gladofficeExportPictures: exportPictures,
   gladofficeExportPptx: exportPptxFile,

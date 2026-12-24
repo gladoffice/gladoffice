@@ -57,6 +57,8 @@ gladoffice convert pairs.csv --to xlsx --delimiter comma    # pin the split: aut
 gladoffice convert prices.csv --to xlsx --decimal comma     # read 1,5 as 1.5: auto (default), point, comma
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)
 gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
+gladoffice convert report.docx --to zip                     # its pages as PNGs, in a local Chrome
+gladoffice convert report.docx --to dotx                    # a Word template; .docm to .dotm, .potm and .ppsm to .pptm keep the macros
 gladoffice convert poster.glad --to pdf|png|jpg             # the app's own exports in a local Chrome; also deck.pptx
 gladoffice convert deck.pptx --to png --out shots --scale 1  # a file per page (<stem>-NN.png); --quality 1-100 for jpg (default 92; picture conversions 90)
 gladoffice convert talk.glad --to pptx                       # a deck or design as PowerPoint, as the Export dialog writes it
@@ -69,6 +71,7 @@ gladoffice convert site.glad --to html --exact               # pages with auto l
 gladoffice convert site.glad --to astro                      # a website or app as an Astro project: site-astro.zip
 gladoffice convert deck.pptx --to handouts                   # a deck's slide pictures and notes in Word: deck-handouts.docx
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
+gladoffice convert clip.glad --to remotion                  # a video as a Remotion project: clip-remotion.zip
 gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, .srt beside
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
 gladoffice convert clip.glad --to mp4 --run-code            # code elements you trust drawn frame by frame (sandboxed, offline); else posters
@@ -278,7 +281,8 @@ level or above (`detail.fail_on`, `detail.failed`), e.g.
 Every `apply` batch is strict by default (`--mode strict`: a rejected op writes nothing)
 and reports every rejected op at once (as `--dry-run` does); `--mode best-effort` writes
 what applied and answers `status: "partial"` with `detail.retry.indexes`, the ops to fix
-and resend. MCP `*_apply` tools take `mode: "strict" | "best-effort"`, and the ops inline
+and resend. In `image` and `audio`, whose ops act on what the ones before them left, it stops
+at the first rejected op, and the ops after it are to be sent again with it. MCP `*_apply` tools take `mode: "strict" | "best-effort"`, and the ops inline
 (`ops`) or from a file (`ops_file`). Canonical op names are camelCase except for PDF's
 `pdf_`-prefixed names. The former Music and Sheets snake_case names (such as `add_track`
 and `set_cell`) remain aliases. The answer lists alias uses in `detail.aliased` with the
@@ -667,7 +671,7 @@ same workspace control the in-app assistant uses (`docs/spec/browser-bridge.md`)
 user allows the connection once per page load.
 
 ```bash
-gladoffice live status                                  # running apps and their tabs
+gladoffice live status                                  # running apps and their pages, unnamed
 gladoffice live tabs                                    # tabs_list
 gladoffice live open ~/Reports/Q3.docx                  # open a file of this computer
 gladoffice live inspect t1                              # the tab's own tools and text

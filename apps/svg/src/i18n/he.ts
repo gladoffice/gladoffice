@@ -389,6 +389,7 @@ export default {
   'toast.openFailed': 'לא ניתן לפתוח את הקובץ הזה.',
   'toast.importLottieFailed': 'לא ניתן לייבא את קובץ ה-Lottie הזה.',
   'toast.placeImageFailed': 'לא ניתן היה להוסיף את התמונה הזו.',
+  'toast.pressToPaste': 'לחץ על {key} כדי להדביק',
 
   'io.importedLottieName': 'Lottie מיובא',
 
@@ -534,7 +535,12 @@ export default {
   'io.svg.foreignPreserved': '{count} רכיבים שהעורך אינו יכול למדל נשמרו כשכבות זרות.',
   'io.svg.definitionHoisted': '{count} הגדרות הועברו אל <defs>.',
   'io.svg.cssUnsupported': 'כללי CSS שאינם נתמכים נשמרו כגיליון סגנונות: {selectors}.',
+  'io.svg.cssStripped': 'חלקים בגיליון הסגנונות שנטענים מחוץ לקובץ, כגון גופן מקושר, הוסרו.',
   'io.svg.scriptStripped': 'סקריפטים ומטפלי אירועים הוסרו מהסימון המיובא.',
+  'io.svg.nestedTooDeep':
+    'לא ניתן לפתוח את השרטוט הזה: הקבוצות בו מקוננות ביותר מ-{levels} רמות. יש לבטל את הקיבוץ של חלק מהן ביישום שבו הוא נוצר.',
+  'io.svg.linkedPictures':
+    '{count} תמונות מקושרות לא נטענות ומוצגות ריקות. הכתובות שלהן נשארות בקובץ.',
   'io.svg.scriptPreserved': 'רכיב <script> ברמת השורש נשמר בכותרת המסמך; הוא אינו מופעל בעורך.',
   'io.svg.scriptSaved': 'הסקריפט של הקובץ נשמר יחד איתו.',
   'io.lottie.imported': 'אנימציית Lottie יובאה.',

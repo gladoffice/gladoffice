@@ -38,8 +38,6 @@ const UNIVER_LOCALE = /[\\/]locales?[\\/][a-z][a-z](-[A-Za-z]+)?(\.js)?$/
 const ENGLISH = /[\\/]en(-[A-Za-z]+)?(\.js|\.ts)?$/
 /** Univer's hyphenation patterns, one chunk per language; English is built in */
 const HYPHENATION = /^\.\/[\w-]+\.js$/
-/** the SVG samples' names in the other languages (svg/samples.ts); an office page names none */
-const SAMPLE_NAMES = /[\\/]samples[\\/]translations[\\/][^\\/]+\.json$/
 const UNIVER_RENDER = /[\\/]@univerjs[\\/]engine-render[\\/]lib[\\/]es$/
 /**
  * pdf.js: Docs' page pictures (Export images) only. The CLI rasterizes the PDF with PDFium
@@ -47,11 +45,13 @@ const UNIVER_RENDER = /[\\/]@univerjs[\\/]engine-render[\\/]lib[\\/]es$/
  */
 const PDFJS = /^pdfjs-dist\//
 /**
- * Text recognition (the image editor's Recognise text): tesseract.js's 4 MB core and worker.
- * The CLI recognises text in PDF conversions with the system OCR (formats/ocr-system.ts), and no
- * command opens the image editor on this page, so it never asks for it.
+ * What Docs and Sheets import only when a person picks Edit picture or Remove background, or
+ * an agent searches the picture and SVG libraries: the image editor with its workers, brushes
+ * and papers, the cut-out dialog and the two searches. The page has no person and no agent.
+ * Pictures in a document are read and drawn by docx-engine and the editors, never by these.
  */
-const OCR_ASSETS = /^@gladoffice\/ocr\/browser-assets$/
+const PERSON_OR_AGENT =
+  /^(@gladoffice\/(image-editor(\/picture-search-tool)?|svg\/asset-tools)|\.\/RemoveBackgroundDialog\.svelte)$/
 /**
  * Docs' agent tool executors, which Docs loads with an agent's first tool call
  * (apps/docs/src/renderer/ai/agent-surface.ts): no agent runs on this page. Left in, their
@@ -312,9 +312,6 @@ function bundle(entry, files, format) {
           ? { path: 'none', namespace: 'english-only' }
           : undefined,
       )
-      b.onResolve({ filter: SAMPLE_NAMES }, (args) =>
-        args.kind === 'dynamic-import' ? { path: 'none', namespace: 'english-only' } : undefined,
-      )
       b.onLoad({ filter: /.*/, namespace: 'english-only' }, () => ({
         contents: 'export default {}',
         loader: 'js',
@@ -322,12 +319,16 @@ function bundle(entry, files, format) {
     },
   }
 
-  /** pdf.js, text recognition, Docs' agent tools, Docs' save serialization and the .gladdoc and .gladsheet codecs: modules that refuse, and no worker or core files; Sheets' engine worker without its save tasks */
+  /** pdf.js, the image editor, the cut-out dialog, the library searches, Docs' agent tools, Docs' save serialization and the .gladdoc and .gladsheet codecs: modules that refuse, and no worker or core files; Sheets' engine worker without its save tasks */
   const noPdfjs = {
     name: 'no-pdfjs',
     setup(b) {
       b.onResolve({ filter: PDFJS }, (args) => ({ path: args.path, namespace: 'no-pdfjs' }))
-      b.onResolve({ filter: OCR_ASSETS }, () => ({ path: 'ocr', namespace: 'no-ocr' }))
+      b.onResolve({ filter: PERSON_OR_AGENT }, (args) =>
+        args.kind === 'dynamic-import'
+          ? { path: args.path, namespace: 'person-or-agent' }
+          : undefined,
+      )
       b.onResolve({ filter: DOCS_AGENT_TOOLS }, (args) =>
         args.kind === 'dynamic-import' ? { path: 'tools', namespace: 'no-agent-tools' } : undefined,
       )
@@ -370,9 +371,9 @@ function bundle(entry, files, format) {
         resolveDir: args.path,
         loader: 'js',
       }))
-      b.onLoad({ filter: /.*/, namespace: 'no-ocr' }, () => ({
-        contents:
-          'export function browserOcrAssets() { throw new Error("text is not recognised on this page") }',
+      // the import itself fails, with the module's name
+      b.onLoad({ filter: /.*/, namespace: 'person-or-agent' }, (args) => ({
+        contents: `throw new Error(${JSON.stringify(`${args.path} is not on this page: no person or agent works in it`)})`,
         loader: 'js',
       }))
       b.onLoad({ filter: /.*/, namespace: 'no-pdfjs' }, (args) => ({

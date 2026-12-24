@@ -701,13 +701,16 @@ next one into it. `electron/presenter-window.ts` allows that one pop-up; until 2
   screen (the laptop's own first). A Wayland session lets no app place its windows: there the
   slides fill the screen the main window is on, and the user moves either window.
 - **Its life**: it closes with the main window and when the page reloads or its process ends. It
-  keeps no place of its own, asks nothing on closing, and never keeps the app running.
+  keeps no place of its own, asks nothing on closing, and never keeps the app running. Quitting
+  (Cmd+Q) leaves it open until the main window closes, so Cancel in that window's question about
+  unsaved changes goes on with the show.
 
 Acceptance: `apps/desktop/electron/presenter-window.test.ts` (`only an empty window with the
 presenter’s name may open`, `one at a time, and again once it is closed`, `it has the main
 window’s security settings and no preload, and shows once its opener is known`, `a window an embed
 opened under that name is closed, never shown`, `it goes nowhere, the app’s own pages included`,
-`it closes with the main window`, `on one screen nothing moves, and the slides stay in reach beside
+`it closes with the main window`, `quitting leaves it to the main window, whose question may be
+answered with Cancel`, `on one screen nothing moves, and the slides stay in reach beside
 the presenter window`, `on two screens the slides go full screen on the external one, and the
 window comes back after`, `opened while the slides are full screen, it takes the other screen`,
 `full screen without a presenter window stays on its screen`, `closed during the show, the next

@@ -127,6 +127,22 @@ describe('svg command', () => {
     expect(stable(saved.project)).toEqual(stable(app.project))
   })
 
+  it('svg apply keeps the bytes of an embedded font', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'font.svg')
+    const css =
+      '@font-face{font-family:"F";src:url("data:font/woff2;base64,d09GMgABAAAAAAAB+/8=") format("woff2")}'
+    writeFileSync(
+      file,
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><style>${css}</style></defs><text font-family="F">a</text></svg>`,
+    )
+    const r = await cli(['svg', 'apply', file, '--ops', writeOps(dir, [SHAPES[0]])], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const saved = readFileSync(file, 'utf8')
+    expect(saved).toContain('card')
+    expect(saved.replace(/<metadata>[^]*<\/metadata>/, '')).toContain(css)
+  })
+
   it('a rejected op names its index and usage and changes nothing', async () => {
     const dir = tempDir()
     const file = join(dir, 'drawing.svg')
@@ -227,11 +243,11 @@ describe('svg command', () => {
     writeFileSync(ops, JSON.stringify([{ op: 'setArtboard', width: 200, height: 200 }]))
     for (const [what, text] of [
       // a newer minor read from its model, and one whose model this version cannot read
-      ['model', fresh.replace('"schema": 1,', '"schema": 1,\n  "minor": 2,')],
+      ['model', fresh.replace('"schema": 1,', '"schema": 1,\n  "minor": 3,')],
       [
         'markup',
         fresh
-          .replace('"schema": 1,', '"schema": 1,\n  "minor": 2,')
+          .replace('"schema": 1,', '"schema": 1,\n  "minor": 3,')
           .replace('"nodes": {', '"nodes": "in a later layout",\n  "laterNodes": {'),
       ],
       // a newer major is not read at all

@@ -489,6 +489,8 @@ describe('audio agent', () => {
     await expect(h.save()).rejects.toMatchObject({ name: 'AbortError' })
     await new Promise((resolve) => setTimeout(resolve))
     expect(ctx.request).toHaveBeenCalledWith('save-as')
+    // the Info was not touched, and Save As offers a WAV: nothing to say
+    expect(host.textContent).not.toMatch(/could not be written/)
   })
 
   it('review r17: an MP3 whose tags cannot be read is Save As after a gain edit, the file left as it was', async () => {
@@ -526,6 +528,8 @@ describe('audio agent', () => {
     await expect(h.save()).rejects.toMatchObject({ name: 'AbortError' })
     await new Promise((resolve) => setTimeout(resolve))
     expect(ctx.request).toHaveBeenCalledWith('save-as')
+    // and the reason is said before the picker opens
+    expect(host.textContent).toMatch(/could not be read \(its ID3 tag has an extended header\)/)
   })
 
   it('review r11: an Info edit of an 8-bit WAV is refused at once: no writer here saves it', async () => {
@@ -851,6 +855,37 @@ describe('audio agent', () => {
     expect(await assess([{ op: 'delete', from: 0, to: 9 }])).toEqual({ ok: true, value: null })
     // assessing changes nothing
     expect(await savedSeconds(h)).toBe(2)
+    await agent.endRun({ runId: 'r1' })
+  })
+
+  it('deleting most of a track asks first, whatever sound the batch adds', async () => {
+    const agent = (await open()).agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const call = (ops: unknown[]) => ({
+      runId: 'r1',
+      call: { id: 'a', name: 'audio_apply', input: { ops } },
+    })
+    const cut = { op: 'delete', from: 0, to: 1.5 }
+    const asks = { ok: true, value: { kind: 'delete-content', count: 2, unit: 'seconds' } }
+    await agent.execute(call([{ op: 'copy', from: 0, to: 1.5 }]))
+    for (const added of [
+      { op: 'paste', at: 0 },
+      { op: 'insertSynth', recipe: 'tone', at: 0 },
+      { op: 'insertSound', sound: 'whoosh', at: 0 },
+      { op: 'tts', text: 'Hello', at: 0 },
+      { op: 'join', file: 'attachment:0' },
+    ])
+      expect(await agent.assess!(call([cut, added])), added.op).toEqual(asks)
+    // the place is inside the file, whose length nobody knows yet: the dock asks unchecked
+    const inFile = [
+      { op: 'join', file: 'attachment:0' },
+      { op: 'delete', from: 0, to: 9 },
+    ]
+    expect(await agent.assess!(call(inFile))).toMatchObject({ ok: false })
+    expect(await agent.assess!(call([inFile[0], { op: 'gain', db: 1, from: 3, to: 9 }]))).toEqual({
+      ok: true,
+      value: null,
+    })
     await agent.endRun({ runId: 'r1' })
   })
 })

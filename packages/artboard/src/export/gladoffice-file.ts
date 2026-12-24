@@ -36,7 +36,7 @@ import { THEME_SLOTS } from '../utils/theme'
 import { isViewBox } from '../utils/generated'
 import { isEasingId } from '../animation/easing'
 import { sanitizeComposite } from '../animation/clip-shape'
-import { AT_MAX, validParams } from '../animation/params'
+import { AT_MAX, validIds, validParams } from '../animation/params'
 import { sanitizeEmbed } from '../embed/embed'
 import { sanitizeMap } from '../map/glad'
 import { sanitizeSlot } from '../media/slot'
@@ -205,7 +205,7 @@ function validAnimation(v: unknown): boolean {
         a.path.length <= 4000 &&
         /^[MLCZmlcz0-9.,\s-]*$/.test(a.path))) &&
     (a.params === undefined || validParams(a.params)) &&
-    (a.sync === undefined || (typeof a.sync === 'string' && a.sync.length <= 200)) &&
+    validIds(a.sync, a.clickOn) &&
     (a.split === undefined || SPLITS.has(a.split as string))
   )
 }

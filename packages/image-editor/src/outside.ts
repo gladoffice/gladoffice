@@ -29,7 +29,7 @@ interface Whole {
   pixels: Pixels
 }
 
-type Holder = { pixels: Pixels; outside?: Outside }
+type Holder = { pixels: Pixels; outside?: Outside | undefined }
 
 /** what an empty pixel is: transparent on a layer, white on a mask (where it shows the layer) */
 export type Fill = 0 | 255
@@ -148,7 +148,7 @@ export function splitWhole(
   width: number,
   height: number,
   fill: Fill = 0,
-): { pixels: Pixels; outside?: Outside } {
+): { pixels: Pixels; outside?: Outside | undefined } {
   const pixels = filled(width, height, fill)
   copyOver(pixels, 0, 0, whole.pixels, whole.x, whole.y)
   const p = whole.pixels
@@ -292,7 +292,7 @@ export function placedWhole(
   width: number,
   height: number,
   fill: Fill = 0,
-): { pixels: Pixels; outside?: Outside } {
+): { pixels: Pixels; outside?: Outside | undefined } {
   const whole = wholeLayer(layer, fill)
   const [x0, y0, x1, y1] = keptBox(quadBounds(quad), width, height)
   const dst = blank(x1 - x0, y1 - y0)
@@ -383,7 +383,7 @@ function transformWhole(
   copy: boolean,
   nearest: boolean,
   fill: Fill = 0,
-): { outside?: Outside; moved: Uint8Array } | null {
+): { outside?: Outside | undefined; moved: Uint8Array } | null {
   const { width, height } = p
   const before = { pixels: { width, height, data: base }, ...(outside ? { outside } : {}) }
   const landed = (whole: Whole, moved: Uint8Array) => {
@@ -457,7 +457,7 @@ interface Moving {
   mask: Uint8Array | null
   box: Box
   copy: boolean
-  outside?: Outside
+  outside?: Outside | undefined
   /** no pixel of the layer would be kept at the frame: it stays, and the commit cancels */
   stays?: boolean
 }

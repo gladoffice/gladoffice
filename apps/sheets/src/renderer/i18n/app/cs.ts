@@ -293,6 +293,10 @@ export const cs = {
     'Vzorec zaznamenán — uloží se do souboru, ale výsledek na obrazovce může být neúplný, protože se tento velký sešit načítá po částech.',
   appFormulaTooExpensive:
     'Tento vzorec vyhodnocuje velkou oblast jednou pro každý prvek — výpočet by aplikaci zamrazil, proto byl zrušen. Zúžte odkazovanou oblast a zkuste to znovu.',
+  appMergeCleared:
+    'Sloučením se zachová jen první hodnota. {count, plural, one {Vymazána # buňka} few {Vymazány # buňky} many {Vymazáno # buňky} other {Vymazáno # buněk}}. Akcí Zpět hodnoty vrátíte.',
+  appMergeClearedNoUndo:
+    'Sloučením se zachová jen první hodnota. {count, plural, one {Vymazána # buňka} few {Vymazány # buňky} many {Vymazáno # buňky} other {Vymazáno # buněk}}. Tato operace je příliš velká na to, aby šla vrátit zpět.',
   appPivotSheetNoStructural:
     'Tento list obsahuje kontingenční tabulku — strukturální změny zatím nejsou podporovány.',
   appPivotSourceNoStructural:
@@ -300,8 +304,6 @@ export const cs = {
   appSaveErrPivotSourceShift:
     'Kontingenční tabulka čte data z listu, ve kterém byly vloženy nebo odstraněny řádky či sloupce — to nelze uložit. Vraťte tyto změny zpět a poté uložte.',
   appSaveSerializeFailed: 'Sešit nelze uložit; vaše úpravy zůstávají v otevřeném dokumentu',
-  appDeleteSpanFormulas:
-    'Některý vzorec odkazuje pouze na odstraňované řádky/sloupce — nejprve ho upravte nebo odeberte.',
   appIconSetUnsupported:
     'Tuto kombinaci ikon nelze uložit do xlsx — zvolte prosím jinou sadu ikon.',
   appNeedFullLoadSort:
@@ -325,6 +327,10 @@ export const cs = {
     'Úprava ověření dat vyžaduje nejprve úplné indexování tohoto listu — zkuste to za chvíli znovu.',
   appPivotSheetNoDuplicate:
     'Tento list obsahuje kontingenční tabulku — jeho duplikování zatím není podporováno.',
+  appDuplicateObjects:
+    'Tento list obsahuje průřezy, ovládací prvky formuláře, vložené objekty nebo tabulku načtenou z dotazu — jeho duplikování zatím není podporováno.',
+  appDuplicateVisuals:
+    'Kopie zobrazí své grafy, obrázky a obrazce po uložení a opětovném otevření sešitu, a to v podobě, v jaké jsou nyní v souboru.',
   appDuplicateScopedNames:
     'Tento list má definované názvy s oborem listu — jeho duplikování zatím není podporováno.',
   appMoveRowsColsUnsaved:
@@ -332,6 +338,10 @@ export const cs = {
   appNoWorkbookOpen: 'Není otevřen žádný sešit.',
   appDvListOptions: 'Seznam: {items}',
   appDvListFromRange: 'Seznam (z oblasti {range})',
+  appDvListTooLong:
+    'Možnosti mají dohromady více než {max} znaků a takový soubor Excel neotevře. Zapište je do buněk a vyberte tuto oblast.',
+  appDvMessageTooLong:
+    'Zpráva může mít nejvýše {max} znaků, stejně jako v Excelu. Zbytek se nezachová.',
   appRuleBrokenRef: 'Neplatný odkaz (#REF!) — toto pravidlo se nikdy nemůže uplatnit',
   appApplyTxFailed: 'Transakci nelze použít.',
   appPreviewOtherWorkbook: 'Náhled patřil jinému sešitu — vytvořte nový.',
@@ -404,6 +414,7 @@ export const cs = {
   appSelectTargetCellFirst: 'Nejprve vyberte cílovou buňku.',
   appConsolidateBadRef: 'Neplatný odkaz: {ref}.',
   appNoSheetNamed: 'Žádný list s názvem „{name}“.',
+  appSheetNameChanged: 'Excel takový název listu nepřijímá. Nyní se list jmenuje „{name}“.',
   appConsolidateEmptySources: 'Zdrojové oblasti jsou prázdné.',
   appConsolidateOverlap:
     'Výstupní oblast se překrývá se zdrojovou oblastí — zvolte jinou cílovou buňku.',
@@ -588,6 +599,15 @@ export const cs = {
   appSavingEdits: 'Ukládání úprav: {count}…',
   appSaved: 'Uloženo.',
   appSavingAs: 'Ukládání jako {format}…',
+  appThreadsBecameNotes:
+    'Upravená vlákna komentářů byla uložena jako poznámky, bez dat a značky „vyřešeno“: {count}',
+  appFormulaTooLong: 'Excel povoluje ve vzorci nejvýše 8\u00a0192 znaků. Tento vzorec nebyl zadán.',
+  appCellTextCut:
+    'Excel pojme do jedné buňky nejvýše 32\u00a0767 znaků. Text byl v tomto místě oříznut a formátování uvnitř textu bylo vynecháno.',
+  appHfTooLong:
+    'Levá, prostřední a pravá část mohou dohromady obsahovat 255 znaků včetně kódů polí. Některou z nich zkraťte.',
+  appSaveErrAt:
+    'Sešit nebyl uložen, protože soubor Excelu nemůže obsahovat to, co je na místě {place}. Změňte to nebo to vraťte zpět a uložte znovu.',
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
     'Toto pravidlo podmíněného formátování nelze uložit do xlsx — přepněte na jiný typ pravidla.',
@@ -1285,6 +1305,11 @@ export const cs = {
     'Uložený sešit by po rozbalení překročil limit prohlížeče 256 MiB a nešel by znovu otevřít.',
   appSaveOverPartLimit:
     'Uložený sešit by překročil limit prohlížeče 10 000 částí a nešel by znovu otevřít.',
+  appCsvSavedUtf8: 'Uloženo jako UTF-8, protože některé znaky nelze zapsat v kódování {encoding}.',
+  appInvalidBytes:
+    'Některé bajty nejsou textem v kódování {encoding} a zobrazují se jako �. Při prvním uložení se zobrazí dotaz na umístění, takže originál zůstane beze změny.',
+  appRecoveryTextCut:
+    'Kopie pro obnovení uchová z buňky jen 32 767 znaků. Chcete-li zachovat celý text, uložte soubor.',
   appCsvOpenedDecimal: 'Soubor byl otevřen s čárkami jako desetinnými oddělovači.',
   appCsvOpenSeparators: 'Otevřít s čárkami jako oddělovači sloupců',
   appFontsReplacedAsk: 'Tato písma zde nejsou dostupná a budou nahrazena: {fonts}',

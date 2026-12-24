@@ -327,11 +327,7 @@ async function html({ input, output, args, ctx }: ExportCall): Promise<Produced>
     { format, exact: flagBool(args, 'exact') },
   )
   warnFonts(ctx, fonts)
-  if (made.missingFonts.length)
-    ctx.warn({
-      code: 'fonts_not_embedded',
-      message: `not embedded, so other devices may show another font: ${made.missingFonts.join(', ')}`,
-    })
+  warnNotEmbedded(ctx, made.missingFonts)
   let written = output
   if (format === 'folder' && /\.html?$/i.test(output)) {
     written = output.replace(/\.html?$/i, '-html.zip')
@@ -362,11 +358,7 @@ async function svg({ input, output, args, ctx }: ExportCall): Promise<Produced> 
     missingFonts: string[]
   }>(input, ctx, 'gladofficeExportSvg', {}, pages(args))
   warnFonts(ctx, fonts)
-  if (made.missingFonts.length)
-    ctx.warn({
-      code: 'fonts_not_embedded',
-      message: `not embedded, so other devices may show another font: ${made.missingFonts.join(', ')}`,
-    })
+  warnNotEmbedded(ctx, made.missingFonts)
   let written = output
   if (made.pages > 1 && /\.svg$/i.test(output)) {
     written = output.replace(/\.svg$/i, '-svg.zip')
@@ -530,11 +522,7 @@ async function astro(call: ExportCall): Promise<Produced> {
     { name: basename(input).replace(/\.[^.]+$/, '') },
   )
   warnFonts(ctx, fonts)
-  if (made.missingFonts.length)
-    ctx.warn({
-      code: 'fonts_not_embedded',
-      message: `not embedded, so other devices may show another font: ${made.missingFonts.join(', ')}`,
-    })
+  warnNotEmbedded(ctx, made.missingFonts)
   return {
     bytes,
     ...(written !== call.output ? { output: written } : {}),
@@ -560,17 +548,7 @@ async function remotion(call: ExportCall): Promise<Produced> {
     missingFonts: string[]
   }>(input, ctx, 'gladofficeExportRemotion', {})
   warnFonts(ctx, fonts)
-  if (made.missingFonts.length)
-    ctx.warn({
-      code: 'fonts_not_embedded',
-      message: `not in the project, so another font may be used: ${made.missingFonts.join(', ')}`,
-    })
-  const left = [...new Set(made.leftOut.map((l) => l.name))]
-  if (left.length)
-    ctx.warn({
-      code: 'motion_left_out',
-      message: `some motion is left out (listed in the project's README): ${left.join(', ')}`,
-    })
+  warnNotEmbedded(ctx, made.missingFonts)
   return {
     bytes,
     ...(written !== call.output ? { output: written } : {}),
@@ -578,7 +556,7 @@ async function remotion(call: ExportCall): Promise<Produced> {
       format: 'Remotion project (zip): npm i, then npx remotion studio src/index.ts',
       kind,
       fonts,
-      ...(made.leftOut.length ? { left_out: made.leftOut } : {}),
+      ...(made.leftOut.length ? { lossy: made.leftOut } : {}),
     },
   }
 }
@@ -598,6 +576,14 @@ async function hyperframes(call: ExportCall): Promise<Produced> {
       ...(made.lossy.length ? { lossy: made.lossy } : {}),
     },
   }
+}
+
+function warnNotEmbedded(ctx: CommandContext, families: string[]): void {
+  if (families.length)
+    ctx.warn({
+      code: 'fonts_not_embedded',
+      message: `not embedded, so other devices may show another font: ${families.join(', ')}`,
+    })
 }
 
 function warnFonts(ctx: CommandContext, fonts: FontReport): void {
@@ -620,5 +606,4 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'fly_through_not_in_pptx',
   'svg_pages_zip',
   'missing_alt',
-  'motion_left_out',
 ] as const

@@ -237,6 +237,7 @@ const animation = obj(
       anyOf: [named(EASING_IDS), pattern(/^(steps|cubic-bezier|spring|back|elastic)\(.*\)$/)],
     },
     sync: { type: 'string', maxLength: 200 },
+    clickOn: { type: 'string', maxLength: 200 },
     split: oneOf(['line', 'word', 'grapheme']),
     sound,
     at: range(0, AT_MAX),

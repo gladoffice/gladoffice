@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
 import { awayMutations, forgetMutations, keepMutations, recentFiles } from './recent-files'
-import { equalFileContent, IndexedDbStorage } from './storage'
+import { equalFileContent, IndexedDbStorage, PART } from './storage'
 import { sameBytes } from './same-bytes'
-import { isTextFile } from './text'
+import { checkExtension, ownExtensions, requiredExtensions } from './save-extension'
+import { documentHandles, projectFolder } from './project-folder'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
 import type { RangeReader } from './write-guard'
 import {
@@ -27,6 +28,7 @@ import type {
   RecentFile,
   RenameOutcome,
   SaveOptions,
+  SaveQuestions,
   ExportMethod,
   SaveResult,
   StorageMutation,
@@ -39,14 +41,6 @@ import type {
  * (docs/spec/shell.md, Saving): no one reads and closes a save dialog in half a second.
  */
 const PICKER_FAILED_MS = 500
-/** Code & Text's project folder in the handles store; no file id has this form. */
-const PROJECT_FOLDER_KEY = 'code-project-folder'
-/** The documents' handles: the project folder is none, even when the same folder is opened as one. */
-const documentHandles = async (storage: PlatformStorage): Promise<StoredHandle[]> => {
-  const all = await storage.all<StoredHandle>('handles').catch((): StoredHandle[] => [])
-  return all.filter((entry) => entry.id !== PROJECT_FOLDER_KEY)
-}
-
 export interface PlatformOptions {
   storage?: PlatformStorage
   pickers?: () => BrowserPickers
@@ -91,7 +85,30 @@ export class SavePersistenceError extends PlatformError {
   }
 }
 
-export function copyOfficeFile(file: OfficeFile): OfficeFile {
+/** What a stored tab's or recovery copy's next Save asks. */
+export const questionsOf = (kept: SaveQuestions): SaveQuestions => ({
+  ...(kept.saveAsFirst === true || kept.saveAsFirst === 'opened'
+    ? { saveAsFirst: kept.saveAsFirst }
+    : {}),
+  ...(kept.signedInside === true ? { signedInside: true } : {}),
+  ...(kept.restoredFrom !== undefined ? { restoredFrom: kept.restoredFrom } : {}),
+  ...(kept.unrecorded !== undefined ? { unrecorded: kept.unrecorded } : {}),
+})
+
+/** A snapshot: later changes to the file's own bytes do not reach it. */
+export const copyOfficeFile = (file: OfficeFile): OfficeFile =>
+  officeFile(file, (bytes) => new Uint8Array(bytes))
+
+/** The same to store or save; large bytes stay the caller's, who leaves them unchanged (`PART`). */
+const heldFile = (file: OfficeFile): OfficeFile =>
+  file.bytes?.length > PART ? officeFile(file) : copyOfficeFile(file)
+
+/**
+ * The file's known fields, checked, with its bytes as they are. For bytes nothing else holds
+ * (just read from disk, or IndexedDB's own clone): a copy of a large sound holds the page for
+ * 0.4 s.
+ */
+function officeFile(file: OfficeFile, own = (bytes: Uint8Array) => bytes): OfficeFile {
   if (
     !file.id ||
     !file.name ||
@@ -103,26 +120,15 @@ export function copyOfficeFile(file: OfficeFile): OfficeFile {
   return {
     id: file.id,
     name: file.name,
-    bytes: new Uint8Array(file.bytes),
+    bytes: own(file.bytes),
     mimeType: file.mimeType || mimeTypeForName(file.name),
     lastModified: file.lastModified,
     ...(file.form === 'folder' ? { form: 'folder' as const } : {}),
-    ...(file.saveAsFirst === true ? { saveAsFirst: true as const } : {}),
+    ...(file.asNew === true ? { asNew: true as const } : {}),
     ...(file.keepsTags === true ? { keepsTags: true as const } : {}),
+    ...questionsOf(file),
     ...(file.base ? { base: file.base } : {}),
   }
-}
-
-/** Formats written as text that only their own editor reads: never plain text to rename. */
-const textFormats = new Set(['rtf', 'gladmusic', 'musicxml', 'abc'])
-/** Other spellings of a format's extension, accepted where the format's own is required. */
-const spellings: Record<string, string[]> = {
-  jpg: ['jpeg'],
-  jpeg: ['jpg'],
-  html: ['htm'],
-  htm: ['html'],
-  md: ['markdown'],
-  markdown: ['md'],
 }
 
 /**
@@ -159,6 +165,8 @@ export async function sameFileContent(disk: OfficeFile, known: OfficeFile): Prom
 
 /** a network drive or a cloud folder may never answer */
 const DISK_WAIT_MS = 3000
+/** what the desktop app is asked for at once: little enough for a slow drive in that time */
+const RANGE_BYTES = 1 << 20
 
 /** What `read` gives, or nothing when that takes too long. */
 async function within<T>(ms: number, read: Promise<T>): Promise<T | undefined> {
@@ -167,59 +175,6 @@ async function within<T>(ms: number, read: Promise<T>): Promise<T | undefined> {
     timer = setTimeout(() => resolve(undefined), ms)
   })
   return Promise.race([read, late]).finally(() => clearTimeout(timer))
-}
-
-function extensionOf(name: string): string {
-  return name.includes('.') ? name.split('.').pop()!.toLowerCase() : ''
-}
-
-/**
- * A file's own extension and its other spellings; none for a name without one, or whose last
- * part is no extension a save picker takes (`Contract v2.1 signed`, `x.code-workspace`).
- */
-function ownExtensions(name: string): string[] | undefined {
-  const own = extensionOf(name)
-  return /^[a-z0-9]{1,16}$/.test(own) ? [own, ...(spellings[own] ?? [])] : undefined
-}
-
-/**
- * The extensions a saved file's picked name must end in: the chosen format's, else the
- * file's own. Plain text may take any name; RTF stays a document and a design (JSON
- * text) a design.
- */
-function requiredExtensions(file: OfficeFile, extensions?: string[]): string[] | undefined {
-  if (extensions) return extensions
-  const own = extensionOf(file.name)
-  if (own && !textFormats.has(own) && isTextFile(file.bytes)) return undefined
-  return ownExtensions(file.name)
-}
-
-/**
- * Renaming encoded bytes is not a conversion: refused before any writer is opened. Chromium's
- * save picker has by then made the `picked` file, or emptied the one that had the name: the
- * empty file goes.
- */
-async function checkExtension(
-  handle: BrowserFileHandle,
-  required: string[] | undefined,
-  operation: string,
-  picked: boolean,
-): Promise<void> {
-  const own = extensionOf(handle.name)
-  if (!required || required.some((extension) => extension.toLowerCase() === own)) return
-  if (picked && handle.remove)
-    try {
-      if (!(await handle.getFile()).size) await handle.remove()
-    } catch {
-      // the refusal below is what the user must read
-    }
-  const extension = required[0]!
-  throw new PlatformError(
-    `Choose a filename ending in .${extension}. Changing the extension does not convert this file.`,
-    'wrong-extension',
-    operation,
-    { params: { extension } },
-  )
 }
 
 function browserId(): string {
@@ -272,6 +227,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   const unkept = new Map<string, PlatformError>()
   /** those of them whose handle it had no room for either: `handles` alone knows them */
   const unstoredHandles = new Set<string>()
+  /**
+   * The ids a Save As took to another file that storage has not recorded: what it holds under
+   * them is the file before. An id is the file its tab has (docs/spec/shell.md, Saving).
+   */
+  const savedElsewhere = new Set<string>()
   const recents = recentFiles(storage)
 
   async function visible<T>(operation: string, fn: () => Promise<T>): Promise<T> {
@@ -282,11 +242,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
   }
 
-  async function readInput(file: File, id = createId()): Promise<OfficeFile> {
+  async function readInput(file: File, id = createId(), bytes?: Uint8Array): Promise<OfficeFile> {
     return {
       id,
       name: file.name,
-      bytes: new Uint8Array(await file.arrayBuffer()),
+      bytes: bytes ?? new Uint8Array(await file.arrayBuffer()),
       mimeType: file.type || mimeTypeForName(file.name),
       lastModified: file.lastModified,
     }
@@ -364,12 +324,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const id = imported.get(file)
     if (id) {
       const previous = await storage.get<StoredFile>('files', id).catch(() => undefined)
-      if (previous) return copyOfficeFile(previous.file)
+      if (previous) return officeFile(previous.file)
     }
-    const officeFile = await readInput(file)
-    await keepOpened([{ file: officeFile }])
-    imported.set(file, officeFile.id)
-    return copyOfficeFile(officeFile)
+    const read = await readInput(file)
+    await keepOpened([{ file: read }])
+    imported.set(file, read.id)
+    return officeFile(read)
   }
 
   async function openFiles(openOptions: OpenOptions = {}): Promise<OfficeFile[]> {
@@ -385,7 +345,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       const records = imports.map((entry) => entry.file)
       await keepOpened(records.map((file) => ({ file })))
       imports.forEach(({ source, file }) => imported.set(source, file.id))
-      return records.map(copyOfficeFile)
+      return records.map((file) => officeFile(file))
     }
     let selected: BrowserFileHandle[]
     const types = pickerTypes(openOptions.accept)
@@ -415,6 +375,47 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return { id, name: handle.name, ...read, lastModified: now(), form: 'folder' }
   }
 
+  /**
+   * The same for a file the user waits for, or nothing once its drive gives none of it for
+   * `DISK_WAIT_MS`: however long a large file takes, it is read while the drive answers.
+   */
+  async function readAnswering(
+    handle: BrowserFileHandle | DirectoryHandleLike,
+    id: string,
+    signal?: AbortSignal,
+  ): Promise<OfficeFile | undefined> {
+    if (isDirectoryHandle(handle)) return within(DISK_WAIT_MS, readHandle(handle, id))
+    // the desktop app's `getFile` reads the whole file first
+    const parts = handle.ranges && (await within(DISK_WAIT_MS, handle.ranges()))
+    const file = handle.ranges
+      ? parts && new File([], handle.name, { lastModified: now() })
+      : await within(DISK_WAIT_MS, handle.getFile())
+    if (!file) return undefined
+    const bytes = new Uint8Array((parts ?? file).size)
+    let at = 0
+    const reader = parts ? undefined : file.stream().getReader()
+    const next = async () =>
+      parts
+        ? at < parts.size && (await parts.read(at, Math.min(at + RANGE_BYTES, parts.size)))
+        : (await reader!.read()).value
+    for (;;) {
+      const part = await within(
+        DISK_WAIT_MS,
+        next().then((value) => ({ value })),
+      )
+      if (!part || signal?.aborted) {
+        void reader?.cancel().catch(() => {})
+        return undefined
+      }
+      if (!part.value || !part.value.length) break
+      bytes.set(part.value, at)
+      at += part.value.length
+    }
+    // changed while it was read
+    const size = handle.ranges ? (await within(DISK_WAIT_MS, handle.ranges()))?.size : at
+    return at === bytes.length && size === at ? readInput(file, id, bytes) : undefined
+  }
+
   /** the other ids whose stored handle is this same file or folder */
   async function sameEntryIds(
     handle: BrowserFileHandle | DirectoryHandleLike,
@@ -433,9 +434,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     selected: (BrowserFileHandle | DirectoryHandleLike)[],
   ): Promise<OfficeFile[]> {
     if (!selected.length) return []
-    const known = await documentHandles(storage)
-    // and the files open here whose handle storage had no room for either
-    for (const id of unstoredHandles) {
+    const before = new Map(handles)
+    const stored = await documentHandles(storage)
+    const known = stored.filter(({ id }) => !savedElsewhere.has(id))
+    // and the files open here whose handle storage does not have
+    for (const id of new Set([...unstoredHandles, ...savedElsewhere])) {
       const handle = handles.get(id)
       if (handle) known.push({ id, handle })
     }
@@ -456,9 +459,13 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       // Duplicate handles returned by a picker should still use the same browser-local ID.
       if (!known.some((entry) => entry.id === id)) known.push({ id, handle })
     }
+    // a save took one of these ids to another file meanwhile: this one needs its own
+    const moved = () => opened.some(({ file: { id } }) => handles.get(id) !== before.get(id))
+    if (moved()) return importHandles(selected)
     await keepOpened(opened)
+    if (moved()) return importHandles(selected)
     for (const { handle } of opened) handles.set(handle.id, handle.handle)
-    return opened.map(({ file }) => copyOfficeFile(file))
+    return opened.map(({ file }) => officeFile(file))
   }
 
   /**
@@ -520,7 +527,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       throw guard.folderMissing(handle.name, error)
     })
     try {
-      await writer.write(new Uint8Array(bytes))
+      await writer.write(bytes as Uint8Array<ArrayBuffer>)
       await writer.close()
     } catch (error) {
       // Aborting keeps the previous on-disk file intact when the browser supports it.
@@ -547,7 +554,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       }
       pickerFailed = true
     }
-    await (options.download ?? downloadFile)(copyOfficeFile(file))
+    await (options.download ?? downloadFile)(file)
     return pickerFailed ? 'picker-failed' : 'download'
   }
 
@@ -645,15 +652,19 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       const entries = await writeTarget(handle, file.bytes, own, expected)
       if (entries) saveOptions.onEntries?.(entries)
       handles.set(file.id, handle)
+      if (picked) savedElsewhere.add(file.id)
       method = 'file-system'
     } else {
-      await (options.download ?? downloadFile)(copyOfficeFile(file))
+      await (options.download ?? downloadFile)(file)
       method = 'download'
       // Save As without a native target must never silently reuse the previous disk file.
-      if (saveOptions.saveAs) handles.set(file.id, null)
+      if (saveOptions.saveAs) {
+        handles.set(file.id, null)
+        savedElsewhere.add(file.id)
+      }
     }
     const result: SaveResult = {
-      file: copyOfficeFile(file),
+      file,
       method,
       persistedLocally: false,
       ...(pickerFailed ? { pickerFailed: true as const } : {}),
@@ -662,7 +673,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     saveResults.set(file.id, result)
     const mutations: StorageMutation[] = [
       ...keepMutations({ id: file.id, file, accessedAt: now() }),
-      { store: 'autosaves', key: file.id, delete: true, ifFileEquals: input },
+      ...[input, ...(saveOptions.obsolete ?? [])].map((copy): StorageMutation => ({
+        store: 'autosaves',
+        key: copy.id,
+        delete: true,
+        ifFileEquals: copy,
+      })),
     ]
     if (handle) {
       mutations.push({
@@ -685,6 +701,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         if (!handle || platformError(error, 'Save file').code !== 'quota-exceeded') throw error
         await replaceCopy(file.id, mutations)
       })
+      savedElsewhere.delete(file.id)
       result.persistedLocally = true
       kept(file.id)
     } catch (error) {
@@ -702,40 +719,55 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     id: string,
     copy: OfficeFile,
     quick: boolean,
+    ask: boolean,
+    signal?: AbortSignal,
   ): Promise<OfficeFile | undefined> {
-    const stored = await storage.get<StoredHandle>('handles', id)
+    const live = handles.get(id)
+    const stored = savedElsewhere.has(id)
+      ? live && { id, handle: live }
+      : await storage.get<StoredHandle>('handles', id)
     if (!stored || (!isDirectoryHandle(stored.handle) && stored.handle.writeOnly)) return undefined
     const leave = (await stored.handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
     if (leave !== 'granted') return undefined
     // moved, deleted or emptied since (a save picker empties its file): the copy is what there is
-    const read = readHandle(stored.handle, id)
-    const file = await (quick ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
+    const read = ask ? readAnswering(stored.handle, id, signal) : readHandle(stored.handle, id)
+    const file = await (quick && !ask ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
     if (!file?.bytes.length || (await sameFileContent(file, copy))) return undefined
+    // a save has taken the id elsewhere meanwhile
+    if (handles.get(id) !== live) return undefined
     await keepOpened([{ file, handle: stored }])
     handles.set(id, stored.handle)
-    return copyOfficeFile(file)
+    return officeFile(file)
   }
 
   /**
    * A file's stored copy, or the file itself where storage had no room for one and its handle
    * may be read without asking. When the user opens it (`ask`), or with `disk`, the file on
-   * disk comes first.
+   * disk comes first; where a Save As took the id elsewhere, the file before opens apart.
    */
   async function storedFile(
     id: string,
-    { ask = false, disk = ask, quick = ask }: Parameters<Platform['files']['get']>[1] = {},
+    { ask = false, disk = ask, quick = ask, signal }: Parameters<Platform['files']['get']>[1] = {},
   ): Promise<OfficeFile | undefined> {
+    const live = handles.get(id)
     const entry = await storage.get<StoredFile>('files', id)
+    if (ask && savedElsewhere.has(id)) {
+      const handle = (await storage.get<StoredHandle>('handles', id))?.handle
+      if (handle) return openAway({ id: createId(), handle }, signal)
+      return entry && officeFile({ ...entry.file, id: createId() })
+    }
     if (entry) {
-      const changed = disk ? await changedFile(id, entry.file, quick) : undefined
+      const changed = disk ? await changedFile(id, entry.file, quick, ask, signal) : undefined
       if (changed) return changed
+      const own = ask && ((await storage.get<StoredHandle>('handles', id))?.handle ?? null)
+      if (own !== false && handles.get(id) === live) handles.set(id, own)
       await recents.correct(entry)
-      if (ask) await recents.opened(id, now())
-      return copyOfficeFile(entry.file)
+      if (ask && !signal?.aborted) await recents.opened(id, now())
+      return officeFile(entry.file)
     }
     const handle = (await storage.get<StoredHandle>('handles', id))?.handle
     if (!handle) return undefined
-    if (ask) return openAway({ id, handle })
+    if (ask) return openAway({ id, handle }, signal)
     const leave = (await handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
     if (leave !== 'granted') return undefined
     const read = readHandle(handle, id)
@@ -744,7 +776,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   /** The user opens a file kept on disk only: its copy is stored again. */
-  async function openAway(stored: StoredHandle): Promise<OfficeFile> {
+  async function openAway(stored: StoredHandle, signal?: AbortSignal): Promise<OfficeFile> {
     const { id, handle } = stored
     const mode = { mode: 'read' } as const
     if (
@@ -754,9 +786,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     )
       throw new PlatformError('Reading the file was not allowed.', 'read-denied', 'Read file')
     const file = await readHandle(handle, id)
+    if (signal?.aborted) return file
     await keepOpened([{ file, handle: stored }])
     handles.set(id, handle)
-    return copyOfficeFile(file)
+    return officeFile(file)
   }
 
   /**
@@ -814,43 +847,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
       canSaveFolders: () => !!pickers().showDirectoryPicker,
-      rememberProjectFolder: (handle) =>
-        visible('Open files', () =>
-          storage.write([
-            handle
-              ? {
-                  store: 'handles',
-                  key: PROJECT_FOLDER_KEY,
-                  value: { id: PROJECT_FOLDER_KEY, handle } satisfies StoredHandle,
-                }
-              : { store: 'handles', key: PROJECT_FOLDER_KEY, delete: true },
-          ]),
-        ),
-      recallProjectFolder: async () => {
-        let handle: StoredHandle['handle'] | undefined
-        try {
-          handle = (await storage.get<StoredHandle>('handles', PROJECT_FOLDER_KEY))?.handle
-        } catch {
-          // a desktop folder that is gone, or storage that cannot be read: nothing to reopen
-          return null
-        }
-        if (!isDirectoryHandle(handle)) return null
-        const state = await handle.queryPermission?.({ mode: 'readwrite' })
-        return { handle, granted: state === undefined || state === 'granted' }
-      },
-      pickProjectFolder: () =>
-        visible('Open files', async () => {
-          try {
-            const picked = await pickers().showDirectoryPicker!.call(pickers(), {
-              mode: 'readwrite',
-            })
-            await ensureWritable(picked)
-            return picked
-          } catch (error) {
-            if (isPlatformCancellation(error)) return null
-            throw error
-          }
-        }),
+      ...projectFolder({ storage, visible, pickers, ensureWritable }),
       openFolder: () =>
         visible('Open files', async () => {
           let picked: DirectoryHandleLike
@@ -887,7 +884,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       },
       save(file, saveOptions = {}) {
         // Snapshot immediately, before the caller can mutate a view into engine-owned memory.
-        const snapshot = copyOfficeFile(file)
+        const snapshot = heldFile(file)
         const previous = saves.get(file.id)
         const run = () => visible('Save file', () => saveFile(snapshot, saveOptions))
         const pending = previous ? previous.then(run, run) : run()
@@ -932,7 +929,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     },
     autosave: {
       put(file) {
-        const snapshot = copyOfficeFile(file)
+        const snapshot = heldFile(file)
         return visible('Autosave document', () =>
           storage.write([{ store: 'autosaves', key: snapshot.id, value: snapshot }]),
         )
@@ -940,13 +937,13 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       get: (id) =>
         visible('Read recovery copy', async () => {
           const file = await storage.get<OfficeFile>('autosaves', id)
-          return file ? copyOfficeFile(file) : undefined
+          return file && officeFile(file)
         }),
       list: () =>
         visible('Read recovery copies', async () =>
           (await storage.all<OfficeFile>('autosaves'))
             .sort((a, b) => b.lastModified - a.lastModified)
-            .map(copyOfficeFile),
+            .map((file) => officeFile(file)),
         ),
       remove: (id, ifFileEquals) =>
         visible('Remove recovery copy', () =>

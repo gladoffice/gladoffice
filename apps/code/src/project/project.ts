@@ -78,7 +78,7 @@ async function parentAndName(root: PackageDirectory, path: string, create = fals
 }
 
 const byKindThenName = (a: ProjectEntry, b: ProjectEntry) =>
-  a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === 'directory' ? -1 : 1
+  a.kind === b.kind ? a.name.localeCompare(b.name, 'en') : a.kind === 'directory' ? -1 : 1
 
 /** One folder's entries, folders first; hidden names, links and odd entries left out. */
 export async function listProject(

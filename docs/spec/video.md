@@ -710,7 +710,10 @@ dimmed`.
     the sound; a loop sound (sound-effects.md, SFX1) is a looped clip, so lengthening it
     repeats it. Upload audio adds the file as it is (any lane, as the file's audio type).
   - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with
-    MediaRecorder (WebM/Opus, else MP4) with a level meter and the elapsed time; the
+    MediaRecorder (WebM/Opus, else MP4) with a level meter and the elapsed time. The
+    browser's voice processing (echo cancellation, noise suppression, automatic gain) stays
+    on, as this lane is for speech and has no cleaning tools of its own; an instrument is
+    recorded in Audio, which turns it off (audio.md, Record). The
     timeline is told `onRecordStart(at)` when the recording starts (after the count-in, so
     the take and the muted preview start together at the playhead) and `onRecordStop()`;
     the timeline then plays the preview from there with `timeline.play({ muted: true })`
@@ -2955,7 +2958,7 @@ needs a company licence otherwise; the generated README says so first.
   nothing of it in any first open); the workspace control's `exportAs('remotion')` and Batch
   convert likewise. The CLI and MCP `convert x.glad --to remotion` (a `.pptx`, `.pptm`, `.ppsx` or `.potx` deck too) run the same `exportRemotion` on the CLI's design page in the local
   browser and write `<name>-remotion.zip`; a design, website or app refuses with
-  `unsupported`; what is left out is `detail.left_out` and a `motion_left_out` warning.
+  `unsupported`; what is left out is `detail.lossy`.
 - **Files.** `package.json` (scripts `studio` and `render`; dependencies of the generated
   project only, pinned exactly: `remotion` 4.0.543 and `@remotion/cli` 4.0.543 as the
   docs' brownfield page installs them, `react` and `react-dom` 19.0.0 as its React 19
@@ -3070,6 +3073,9 @@ height })`; each with `linearTiming({ durationInFrames, easing: Easing.bezier(�
   `document.fonts.ready`.
 - **Notice.** The dialog's toast names the elements left out ("Exported. Some motion is
   left out: …"), as the HyperFrames export's does.
+- **Command line and MCP** (2026-12-24). `convert clip.glad --to remotion` runs the same export on
+  the CLI's design page and writes `<name>-remotion.zip`; `detail.lossy` names what is left out
+  (`packages/cli/tests/conversion-matrix.test.ts`, `glad→remotion`).
 
 Acceptance (`export/remotion/write.test.ts`): `a video exports a Remotion project with its
 files`, `the composition lasts the sum of the scene frames and the scenes chain as

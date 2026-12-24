@@ -23,6 +23,21 @@ gaining focus; the editor reads the pressed selection before that restore. A
 press inside the selected range, a modified press and a double click keep the
 browser's own handling.
 
+On a busy page a click and the keys after it wait together, and the browser runs the
+keys before it reports the click's selection (`selectionchange`). In the body, text
+boxes, headers and footers the editor therefore reads the browser's selection itself
+when the mouse button is released and before a key, a paste, a cut or a copy is
+handled, so the edit, a pasted format and the menu of Shift+F10 belong to the click. It
+does not read during a composition, and a selected object or cell range stays selected.
+
+- Unit (`packages/docs-core/tests/press-selection.test.ts`): `Docs <event> acts on the
+selection the browser has, before any handler sees it`, `Docs key of an input method
+leaves the selection to the composition`, `Docs key keeps a selected node, which the
+browser shows as a range`
+- E2E (`e2e/web/docs-busy-keys.spec.ts`): `Docs keys pressed after a click on a busy page
+edit where the click was`, `Docs menu key pressed after a click on a busy page opens the menu
+of the click`, `Docs format pasted after a click on a busy page goes where the click was`
+
 Recovery captures never close an in-place edit. While a header, footer or text box
 is being edited in a focused editor, the entry reports `gladofficeWeb.isEditing()` and
 the runtime defers the recovery capture; the end of that edit dispatches

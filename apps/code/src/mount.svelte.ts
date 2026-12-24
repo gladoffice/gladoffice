@@ -6,13 +6,13 @@ import {
   decodeText,
   decodeTextAs,
   encodeText,
-  EditorNotReadyError,
   isPlatformCancellation,
   isUnicodeEncoding,
   LEGACY_ENCODING_BY_LANG,
   TEXT_ENCODING_LABELS,
   TEXT_ENCODINGS,
   mimeTypeForName,
+  type DecodedText,
   type EditorCapture,
   type EditorContext,
   type EditorHandle,
@@ -84,6 +84,8 @@ const legacyText = () => import('@gladoffice/platform/text-legacy')
 
 /** the type parameter a capture names its encoding with (docs/spec/conversions.md) */
 const SAVE_ENCODING = /;\s*x-save-encoding=([\w-]+)/
+/** and one more in a recovery copy in UTF-8: the save encoding chosen, which cannot hold the text */
+const CHOSEN_ENCODING = /;\s*x-chosen-encoding=([\w-]+)/
 
 /** The Code & Text editor, mounted directly in the shell page. */
 export async function mountEditor(
@@ -102,8 +104,10 @@ export async function mountEditor(
   // file's own charset parameter is no choice of the user's (docs/spec/conversions.md)
   const named = SAVE_ENCODING.exec(original?.mimeType ?? '')?.[1]
   const kept = TEXT_ENCODINGS.find((encoding) => encoding === named)
+  const chosen = CHOSEN_ENCODING.exec(original?.mimeType ?? '')?.[1]
+  const pending = TEXT_ENCODINGS.find((encoding) => encoding === chosen)
   // the UI language breaks ties between legacy encodings (docs/spec/conversions.md)
-  const decoded = !original
+  const decoded: DecodedText | null = !original
     ? { text: '', encoding: 'utf-8' as const, bom: false }
     : kept
       ? decodeTextAs(original.bytes, kept)
@@ -111,6 +115,12 @@ export async function mountEditor(
         (await legacyText()).decodeText(original.bytes, LEGACY_ENCODING_BY_LANG[context.lang]))
   if (!decoded) throw new Error(translate(strings, 'notText', { name }))
 
+  // a save would lose the bytes shown as U+FFFD, so it never goes over the file unasked
+  const lossNotice = (reading: DecodedText) => {
+    if (!reading.lossy) return null
+    context.onSaveAsFirst?.()
+    return translate(strings, 'invalidBytes', { encoding: TEXT_ENCODING_LABELS[reading.encoding] })
+  }
   let text = decoded.text
   // A keystroke only marks the text stale: copying a 100 MB log on each one makes typing lag.
   // It is read from the editor when a save, export or compare needs it.
@@ -136,9 +146,13 @@ export async function mountEditor(
   let read = { encoding: decoded.encoding, bom: decoded.bom }
   const defaultSave = (from: typeof read) =>
     from.encoding === 'utf-8' || from.bom ? { ...from } : { encoding: 'utf-8' as const, bom: false }
-  let write: { encoding: TextEncodingName; bom: boolean } = kept ? { ...read } : defaultSave(read)
+  let write: { encoding: TextEncodingName; bom: boolean } = pending
+    ? { encoding: pending, bom: false }
+    : kept
+      ? { ...read }
+      : defaultSave(read)
   // the user picked the save encoding: an unedited file is then written, not returned
-  let encodingChosen = false
+  let encodingChosen = !!pending
   // what the last save() wrote, for saved()
   let written = read
   const keepsOriginal = () =>
@@ -168,8 +182,8 @@ export async function mountEditor(
     bom: decoded.bom,
     saveEncoding: write.encoding,
     canReopen: !!original,
-    /** what the last Save did differently from what was asked, until the next save */
-    notice: null as string | null,
+    /** bytes the reading lost, or what the last Save did differently, until the next save */
+    notice: lossNotice(decoded),
     lang: context.lang,
     strings,
     /** quick access's Save: an edit no save holds yet (docs/spec/shell.md, Quick access) */
@@ -198,6 +212,7 @@ export async function mountEditor(
       read = written = { encoding, bom: again.bom }
       // a chosen save encoding is what the next Save writes, whatever the text is read as
       if (!encodingChosen) write = defaultSave(read)
+      props.notice = lossNotice(again)
       props.encoding = encoding
       props.bom = again.bom
       props.saveEncoding = write.encoding
@@ -239,6 +254,8 @@ export async function mountEditor(
     },
     onCloseDiff() {
       props.diff = null
+      // the text is hidden until then, and takes no focus
+      flushSync()
       view?.focus()
     },
   })
@@ -399,7 +416,9 @@ export async function mountEditor(
       if (!options?.background) props.notice = null
       // the text, its encoding and its revision before any await (shell.md, Save state)
       const [source, encoding, captured] = [textNow(), write, rev]
-      const type = (original?.mimeType || mimeTypeForName(name)).replace(SAVE_ENCODING, '')
+      const type = (original?.mimeType || mimeTypeForName(name))
+        .replace(SAVE_ENCODING, '')
+        .replace(CHOSEN_ENCODING, '')
       // an unedited file reopened in another encoding names it, so a reload reads it so too
       const reopened = !!original && keepsOriginal() && read.encoding !== decoded.encoding
       const named = reopened ? read.encoding : encoding.encoding
@@ -410,12 +429,22 @@ export async function mountEditor(
         if (!options?.background) written = read
         return { ...original, mimeType, rev: captured }
       }
+      const id = original?.id ?? untitledId
       const bytes = isUnicodeEncoding(encoding.encoding)
         ? encodeText(source, encoding.encoding, encoding.bom)
         : (await legacyText()).encodeText(source, encoding.encoding, encoding.bom)
-      // a file is never rewritten in another encoding unasked, nor through a recovery copy that
-      // a restored tab would save over it: the recovery waits (docs/spec/conversions.md)
-      if (!bytes && options?.background) throw new EditorNotReadyError()
+      // a copy holds the text all the same; restored, it never replaces the file unasked
+      if (!bytes && options?.background)
+        return {
+          id,
+          name,
+          bytes: encodeText(source, 'utf-8', false),
+          mimeType: `${type};x-save-encoding=utf-8;x-chosen-encoding=${encoding.encoding}`,
+          lastModified: Date.now(),
+          rev: captured,
+          saveAsFirst: true,
+        }
+      // a file is never rewritten in another encoding unasked (docs/spec/conversions.md)
       if (!bytes) {
         props.notice = translate(props.strings, 'notInEncoding', {
           encoding: TEXT_ENCODING_LABELS[encoding.encoding],
@@ -424,7 +453,7 @@ export async function mountEditor(
       }
       if (!options?.background) written = encoding
       return {
-        id: original?.id ?? untitledId,
+        id,
         name,
         bytes,
         mimeType,

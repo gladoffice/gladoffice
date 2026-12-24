@@ -54,6 +54,8 @@ export default {
   reopenWithEncoding: 'Mở lại với bảng mã',
   saveWithEncoding: 'Lưu với bảng mã',
   lineEndingPicker: 'Kết thúc dòng',
+  invalidBytes:
+    'Một số byte không phải là văn bản {encoding} và hiển thị thành �. Lần lưu đầu tiên sẽ hỏi nơi lưu, nên tệp gốc được giữ nguyên.',
   notInEncoding:
     'Chưa lưu: một số ký tự không thể biểu diễn bằng bảng mã {encoding}. Hãy chọn bảng mã khác trong “Lưu với bảng mã”.',
   convertFailed: 'Không lưu được dưới dạng {format}: {reason}',

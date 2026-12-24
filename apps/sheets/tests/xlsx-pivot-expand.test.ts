@@ -147,8 +147,8 @@ ${extraCell}  </sheetData>
   <rowItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></rowItems>
   <colItems count="1"><i/></colItems>
   <dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0"/></dataFields>
-  ${opts.tableStyleInfo ?? '<pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1"/>'}
   ${opts.tableExtra ?? ''}
+  ${opts.tableStyleInfo ?? '<pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1"/>'}
 </pivotTableDefinition>`,
   )
 

@@ -39,7 +39,7 @@ import {
 } from '../sound-output'
 import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
 import { packageForm } from '../sniff'
-import { opSuggestion, type OpFailure } from '../op-errors'
+import { opSuggestion, RESEND_IN_ORDER, type OpFailure } from '../op-errors'
 import { rejectedBatch, runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -262,6 +262,7 @@ async function apply(
   const quiet = flagBool(args, 'quiet')
   // the ops of the run that applied, for the counts by name
   let ran: unknown[] = []
+  const suggest = (f: OpFailure) => opSuggestion(f, 'audio', RESEND_IN_ORDER)
   // a rejected batch changes nothing (the ops run on a scratch copy), so each run starts clean
   const batch = await runApplyBatch(
     args,
@@ -278,32 +279,21 @@ async function apply(
       })
       return 'failure' in r ? { failure: r.failure } : { ok: r }
     },
-    (f) => opSuggestion(f, 'audio'),
+    suggest,
+    true,
   ).catch((err: unknown) => {
     if (!(err instanceof CliError)) throw err
     const failures = err.detail?.failures as OpFailure[] | undefined
     if (!failures?.length) throw err
     const folded = withoutCascade(failures, tracks)
     if (!folded.dependent) throw err
-    const refused = rejectedBatch(folded.failures, ops.length, (f) => opSuggestion(f, 'audio'), {
+    const refused = rejectedBatch(folded.failures, ops.length, suggest, {
       dependent: folded.dependent,
     })
     refused.detail!.batch = err.detail?.batch
     throw refused
   })
-  const { outcome: result, applied } = batch
-  const done = (r: CommandResult) => {
-    const out = batch.done(r)
-    const failures = out.detail?.failures as OpFailure[] | undefined
-    if (!failures?.length) return out
-    const folded = withoutCascade(failures, tracks)
-    return folded.dependent
-      ? {
-          ...out,
-          detail: { ...out.detail, failures: folded.failures, dependent: folded.dependent },
-        }
-      : out
-  }
+  const { outcome: result, applied, done } = batch
   const warnings: Warning[] = result.lengthened
     ? [
         {
@@ -558,7 +548,7 @@ async function render(
   const kbps = bitrateFlag(args, format)
   const depth = bitsFlag(args) ?? bits
   if (flagBool(args, 'labels'))
-    return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags })
+    return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags, bytes })
   // the one destination: canonical once, checked there, written there; a render is an
   // encode, so never over its own file or inside its project (renderOverSource; review r13)
   const dest = resolveSoundOutput(
@@ -605,15 +595,17 @@ async function renderLabels(
     depth,
     kbps,
     tags,
+    bytes,
   }: {
     doc: OpenedAudio['doc']
     format: string
     depth: 16 | 24
     kbps?: number
     tags?: SoundTags
+    bytes: Uint8Array | undefined
   },
 ): Promise<CommandResult> {
-  const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps, tags)
+  const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps, tags, bytes)
   if (!parts.length)
     throw new CliError(EXIT.usage, `${basename(path)} has no range labels`, undefined, {
       reason: 'invalid_argument',

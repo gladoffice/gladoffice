@@ -24,7 +24,8 @@
   removes that exact folder again (`afterAll`, `onTestFinished`, node:test `after` or
   `try`/`finally`): leaked site builds of thousands of files each once filled the temp file
   system's inodes and stopped every run on the machine. Acceptance: `every test and tool
-that makes a temp folder removes it` (`tools/tests/temp-dirs.test.mjs`). So does the code
+that makes a temp folder removes it` (`tools/tests/temp-dirs.test.mjs`). An engine package's tests, which are
+  upstream's, share one folder that `tools/vitest-temp.mjs` removes. So does the code
   for its own folders: the stdio MCP server removes its scratch folder when the client
   closes stdin or on SIGINT or SIGTERM (`the stdio MCP server removes its scratch folder
 when the client closes stdin`), and the diagram browser asks Chrome to quit before it
@@ -181,7 +182,7 @@ nothing, or is refused
 any entry declares. A local header that differs from
 its central record in name, flags or method is refused too: JSZip opens the local name. Only the data-descriptor and UTF-8 flag bits (3 and 11) may differ, as real writers do (owner decision, 2026-12-03; `tolerates the data-descriptor and UTF-8 flag bits differing between the two records`). The
 gate caps the part count, directory entries included, from the end record before it reads
-any record (`packages/zip-gate/tests/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
+any record (`packages/zip-gate/tests/glad/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
 `a small zip written as ZIP64 opens within the same caps`, `a directory with records past
 its count, or another count on this disk, is refused`).
 
@@ -295,7 +296,23 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   the failure (`an HTML, EPUB or images export whose code fails to load says it failed`,
   `apps/docs/tests/file-export-load-failure.test.ts`; Sheets' Page Layout, Print and Export
   as PDF, `a Page Layout command, Print or Export as PDF whose code fails to load says why`,
-  `apps/sheets/tests/page-layout-load.test.ts`).
+  `apps/sheets/tests/page-layout-load.test.ts`; PDF to Office and OCR,
+  `apps/pdf/tests/app/convert-load-failure.test.ts`; 3D's Render image, `Render image whose
+code cannot load says so and can be tried again`, `apps/scene3d/tests/render-load-failure.test.ts`).
+- **Late results.** What a person chose for one element goes into that element, also when
+  another one is selected before it arrives (a library picture, an icon's weight, a shape's
+  picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
+  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`).
+  A dialog closed while it works changes nothing when the work ends, says nothing and leaves
+  a dialog opened since alone (background music, the equation, Print; Sheets' equation and
+  icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).
+- **A failed download is tried again.** Code that keeps a downloaded engine or font for the
+  session forgets it when the download fails, so the next use asks again, with no reload:
+  the PDF font subsetter (`a font is embedded once the network is back, after its first try
+failed`, `packages/pdf-text/tests/subset-retry.test.ts`), Music's notation font (`the
+notation font is asked for again after its download failed`,
+  `apps/music/tests/notation-font-retry.test.ts`), the picture editor's AVIF encoder and
+  PDFium (`packages/image-editor/tests/formats-retry.test.ts`).
 - **Templates stop after 30 s without bytes.** The template JSON and its translation
   shard have a 30 s quiet limit, including a request that never sends headers. A failed
   translation keeps the original language, as usual. Each non-empty body chunk restarts
@@ -922,7 +939,7 @@ pdf-lib in the chunk`; `tools/tests/check-web-build-lazy.test.mjs`: `no pdf-lib 
 docs-text's static closure`, `Docs fails the build when its navigation pane, text-file or
 chart parts enter the opening`).
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
-  at most 947 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`; 947 KiB since the context menu's inset focus
+  at most 950 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`; 950 KiB since 2026-12-24, 947 KiB since the context menu's inset focus
   ring, owner decision, 2026-12-11, measured 968,830 B; 946 KiB since the Docs agent surface
   loads on use, 2026-12-08, measured 953,160 B; 947 KiB from build 34, Settings › Region and
   the Docs agent parity ops with the rest moved to on-use loading; 946 KiB
@@ -947,6 +964,9 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     `docs-text` imports it statically, so it comes with that chunk while idle and is in the
     offline copy. The opening reads single parts with `readDocxPartBase64`, which is in
     `zip-load.ts` for this reason (2026-12-22);
+  - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
+    a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
+  - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
   - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in
@@ -1187,7 +1207,8 @@ dialog stay out of the shell and the catalogue index`.
 preview worker, within its gzip budget`.
 - Sheets opens without the English function-description catalogue or AI planning and
   execution surface. The catalogue loads on first formula editing or browsing Insert
-  Function, including editing an existing formula in the grid or formula bar. Loading
+  Function, including editing an existing formula in the grid or formula bar, and when a panel's
+  formula field (data validation, conditional formatting) gets a formula. Loading
   refreshes Univer's registered descriptions and the current autocomplete/help popup.
   Live language changes keep translated descriptions, with English fallback for
   languages without Univer packs.
@@ -1195,6 +1216,7 @@ preview worker, within its gzip budget`.
   editing and undo helpers stay available independently. Acceptance:
   `Sheets first open excludes the function catalogue and AI surface`,
   `formula descriptions load on demand and follow every UI language`,
+  `a formula in a rule's field loads the descriptions, a selected cell's does not`,
   `first formula editing loads autocomplete without another keystroke`,
   `first formula editing loads parameter help without another keystroke`,
   `an existing formula opens help from the formula bar after language changes`, and
@@ -1295,6 +1317,21 @@ preview worker, within its gzip budget`.
     `a bracketed or destructured read of a global is counted, a local binding is not`,
     `the allowlist holds a count that may only shrink`,
     `the allowlist may not grow against the base branch`.
+- **The computer's locale.** A date, a number or a comparison without a locale takes the
+  computer's, so the same document shows other dates (`24/12/2569` in Thai), digits or row
+  orders elsewhere. A date written into a document or an export is `writtenDate`
+  (`@gladoffice/platform/region`): the document's language or, without one, the Region,
+  always Gregorian with Latin digits. An order that is saved or compared takes `'en'`; a list on
+  screen, the interface language; a sort of the user's own cells, the Region
+  (editors/spreadsheet.md, Region formats). A time a file keeps without its zone (Word's `w:date`, a ZIP
+  entry's date, a calendar event without a zone) goes through `@gladoffice/platform/wall-time`.
+  `bun run check:locale-calls` (`tools/check-locale-calls.mjs`, in CI and `test:affected`)
+  refuses `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString` and `Intl` formats and
+  collators without a locale (`undefined`, `null`, `void 0` and `[]` are none), and
+  `localeCompare` without its second argument, in `apps/*/src`, `packages/*/src` and
+  `apps/desktop/electron`. Acceptance, `tools/tests/check-locale-calls.test.mjs`:
+  `a call that takes the computer's locale is refused`,
+  `a named locale and the computer's time zone are fine`.
 - **Replacement text.** `.replace(from, to)` with a string `to` expands `$&`, `$'`, `$1` and
   `$$` in it, so a user's `US$'000` or a sheet named `a$&b` breaks the part it is written to.
   Text that is not a literal goes in as a function: `.replace(from, () => to)`.
@@ -1382,7 +1419,8 @@ library controls are links to the library route that handle only a plain click`
   `the PDFium wasm package brings in the licenses of the libraries it links`.
   `bun run check:licence-headers` (`tools/check-licence-headers.mjs`) holds AGENTS.md ›
   Licenses: a source file at a path that exists in the GenOffice clone base (UPSTREAM.md;
-  `cd185020b5` in this history) and changed since then starts with
+  `cd185020b5` in this history; for an engine package, its last vendor commit) and changed
+  since then starts with
   `SPDX-License-Identifier: Apache-2.0`, then `Modified by GladOffice.`; a new source file has
   an `SPDX-License-Identifier` line. Gaining only the SPDX line is no change; vendored,
   generated and fixture folders are not checked; a GenOffice file rewritten so that no
@@ -1397,6 +1435,16 @@ library controls are links to the library route that handle only a plain click`
   `a changed GenOffice file without Apache-2.0 and the notice fails`,
   `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
   `the command compares with the base commit and names each problem`.
+- **Distance from upstream** (decision 2026-12-24). The engine packages stay GenOffice's code
+  plus a small, listed set of our own changes, so that an update is a `git merge` with few
+  conflicts. UPSTREAM.md says where a change goes, how an update works and what each engine
+  has changed; `bun run check:upstream` (`tools/upstream.mjs`) counts the lines changed in
+  upstream's files against the engine's last vendor commit. Acceptance
+  (`tools/tests/upstream.test.mjs`):
+  `the check passes at the recorded distance and fails above it or for an unlisted file`,
+  `an update keeps both sides where they do not meet, and records the new commit`,
+  `the first vendor commit changes no file and is an ancestor afterwards`,
+  `licence headers compare an engine with its vendor commit, not with the clone base`.
 - **Home-folder paths** (push-day rehearsal, 2026-12-14). No tracked text file names a
   contributor's home folder (`/home/<name>/`, `/Users/<name>/`): it names their machine and
   account, and every version of the file is published with the history. A path to work files
@@ -1608,6 +1656,39 @@ load`). The shell loads it on first use (the image editor's
   The parsed document still goes to the Docs save worker as a structured clone: the page
   keeps using it (its original bytes too), so a move would need a copy of its own first,
   which costs what the clone costs.
+
+  **A stored copy is not copied once more** (2026-12-24, `packages/platform/src/platform.ts`): a
+  copy of half an hour of sound (345 MB) holds the page for about 0.4 s. Bytes just read from disk
+  and IndexedDB's own clone belong to nobody else, so opening, reading a stored or recovery copy
+  and exporting hand them on, and a save makes one snapshot at most. IndexedDB's own clone
+  held the page for about 1 s at that size to store and 0.7 s to read, so more than 4 MiB of bytes
+  is stored and read in parts of 4 MiB, each in its own task (`packages/platform/src/storage.ts`):
+  the value holds `{ parts: length }` in place of its bytes, and the parts lie in the `settings`
+  store under the array keys `[0, store, key, offset]`, which no list of keys or values shows. All
+  of it is one transaction, so a page closed half-way keeps the older copy whole. Values stored
+  before are read as they are, and the database's version is the same.
+  A tab of a version before parts (dev.4) may still be open. It takes every key of `files` for a
+  file and every value of `autosaves` for a whole file, and one it cannot read fails its whole
+  list; so the value of a recovery copy in parts lies in `settings` too, under `[key]`. That tab
+  lists a file in parts and says that it cannot be read when opened or renamed; it does not see a
+  recovery copy in parts. What it stores itself is whole, and counts as the newer one here. The
+  parts of a file it removes stay until this version stores or removes a file of that id.
+  Reading goes by each part's own length, so the size may change.
+  Storing copies each part, so a save and a recovery copy of more than 4 MiB make no snapshot
+  either: whoever hands such a file over leaves its bytes unchanged (an editor's capture is a new
+  array or the opened file's own), and a buffer given away meanwhile stores nothing. A stored
+  recovery copy is compared with the saved file part by part too. For 350 MB the snapshot held
+  the page for 0.3 to 0.5 s and the comparison for 0.2 to 0.4 s; a part takes 30 to 50 ms on a
+  busy machine, below the 100 ms that a task may take here.
+  Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `reads
+a file stored in parts of another size`, `a tab from before parts lists what it can read, and the
+copy it stores is the newer one`, `a removed file leaves the recovery copy in parts of the same
+document`, `a large file whose buffer is given away while it is
+stored is not stored`, `a large recovery copy is compared part by part, and only an equal one is
+removed` (`packages/platform/tests/storage.test.ts`), `a file over 4 MiB is stored in parts and opens
+whole after a restart` (`e2e/web/recent-files.spec.ts`), `opens and reads a file without one more copy of
+its bytes`, `a save makes one snapshot of the bytes`, `a file over 4 MiB is saved and
+kept for recovery without a copy of its bytes` (`packages/platform/tests/platform.test.ts`).
 
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same
@@ -2068,8 +2149,11 @@ nothing`, `packages/platform/tests/error-report.test.ts`).
   offered for a report: a file name with another extension (`wrong-extension`), a folder
   that is not a GladOffice document (`not-a-package`), a document made by a newer GladOffice
   (`newer-package`, `newer-file`) or of another kind (`other-kind`), a recent file the user did not
-  let the browser read (`read-denied`), and a folder picked for
-  Keep history in a folder… that does not hold the document. `isInputError` in
+  let the browser read (`read-denied`), a folder picked for
+  Keep history in a folder… that does not hold the document, a password not given, a file under
+  a password or an encryption that cannot be opened here, and no connection to download the
+  converter. The last three carry `input` on their error; the open's `failed` message takes it
+  along, and the tab's failure panel then keeps Try again and leaves the report out. `isInputError` in
   `@gladoffice/platform/error-report` decides it once, following an error's `cause`:
   `canCopyEditorError(error)` is false for such an error (the editors' error toasts, the
   Export dialog's failure line, Code & Text's and Music's status errors), the shell's `notify`
@@ -2080,7 +2164,8 @@ nothing`, `packages/platform/tests/error-report.test.ts`).
   (`packages/platform/tests/error-report.test.ts`), `an error notice about the user's own
 input offers no report` (`apps/web/tests/components/error-report-ui.test.ts`), `an export
 refused for its file name reaches the frame as the user's input`
-  (`apps/web/tests/editor-file-bridge.test.ts`).
+  (`apps/web/tests/editor-file-bridge.test.ts`), `a refusal about the user's own input or a
+missing connection offers Try again, no report` (`apps/web/tests/components/error-report-ui.test.ts`).
 - **The addresses look like the app's links.** The two addresses (GitHub Issues and the
   email) take the accent colour (`--accent`), visited or not, in both themes, never the
   browser's default blue and purple (UI audit, 2026-11-17). Acceptance: `the failure
@@ -2175,7 +2260,9 @@ drafts of its own.
 
 - **Recovery copies.** An edit reports `dirty`; once input has rested the shell asks the
   editor for a background capture, in idle time, and writes it to IndexedDB
-  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it. Input rests
+  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it, except where the
+  file's own format does not hold the document (What a copy holds, below) and a layered
+  picture's (image-editor.md, Recovery copies). Input rests
   after 3 s with no key pressed and no pointer held down, in the shell page and in every
   editor frame (the shell listens on each same-origin frame's window; an edit report counts
   as input too, so an editor whose events the shell cannot see still delays it). The
@@ -2195,8 +2282,17 @@ drafts of its own.
   left open unsaved is not serialized again and again. A tab restored from its copy has
   that copy as its last one: it is captured again only after an edit, not when its editor
   first reports the document clean (the copy stays byte for byte what was stored; acceptance:
-  `a tab restored from its copy is not captured again until an edit`). A hidden page still
-  captures every unsaved tab at once.
+  `a tab restored from its copy is not captured again until an edit`). A hidden page captures at
+  once every tab with an edit since its last copy, and an unsaved one pressed or typed in since: a
+  cell or a header still being typed is no reported edit yet. After a copy, or a try that failed, that
+  took longer than a second, the tab gets no other for three times as long, at most 20 s; a crash
+  can then lose the edits of that pause too. A hidden page has no such pause, and when a copy was
+  being made as it was hidden, another follows if something was edited since.
+- **What a copy holds.** The whole open document. Where the file's own format cannot hold it, the
+  copy never leads to less or something else being written over the file. A Docs .txt, .md or .html
+  then has a .docx copy marked `asNew` (docs-markdown-ui.md), restored as a new document of that
+  format (shell.md, Restore). A text file whose chosen encoding lacks a character has a copy in
+  UTF-8 marked `saveAsFirst` (conversions.md, section 1): the restored tab's first Save asks where.
 - **One file in two windows.** One recovery copy per file, whichever window wrote it last.
   Only one window edits a file at a time (shell.md, Same file in several windows): a window
   that loses editing to Edit here writes its unsaved edit to the copy at once, and a read-only
@@ -2205,7 +2301,7 @@ drafts of its own.
 - **Crash or kill.** No `beforeunload` work is needed: the tab list (`shell.session`)
   and the copies are already stored. On the next start each tab comes back, unsaved
   when its copy differs from its saved file; copies no tab claims are offered in one
-  notice. At most the last 15 s of edits are lost (more in the cases below). A recording
+  notice. At most the last 15 s of edits are lost (more after a slow copy and in the cases below). A recording
   under way (Audio, a video's Voice lane, a screen recording) lives in memory only until it
   stops and is in the document: a crash or kill loses all of it. Closing or reloading asks
   first (shell.md, Long actions).
@@ -2262,8 +2358,11 @@ held pointer keeps the recovery copy waiting`, `the 15 second capture waits for 
 rest too`, `a hidden page writes the recovery copy at once`,
   `edits after the first are still copied every 15 seconds` (continuous typing, the upper
   bound), `a tab with no edit since
-its last copy is not captured again`, `a hidden page captures an unsaved tab even
-without a new edit`, `a hidden page captures every unsaved tab at once, not only the active
+its last copy is not captured again`, `a hidden page copies an unchanged tab again only when it was
+touched since`, `a slow copy is followed by a pause of three times its own time, at most 20 seconds`, `a hidden
+page waits for no pause, and copies once more what was edited during a copy`, `copies that do not
+fit in storage are followed by the same pause`,
+  `a layered picture's copy that storage has no room for is made again as a small one`, `a hidden page captures every unsaved tab at once, not only the active
 one`, `an unsaved new document comes back after a crash`, `a recovery
 copy that cannot be written is reported once and the tab stays unsaved`, `in Safari the
 restore notices say copies last 7 days unless installed`; with the existing Recovery

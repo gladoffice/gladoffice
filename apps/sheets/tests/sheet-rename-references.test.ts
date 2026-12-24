@@ -316,8 +316,8 @@ describe('a row shift reaches every formula location (Codex r8)', () => {
       replaceIn(
         parts,
         'xl/worksheets/sheet1.xml',
-        '<mergeCells',
-        '<hyperlinks><hyperlink ref="A2" location="Data!A10"/></hyperlinks><mergeCells',
+        '</dataValidations>',
+        '</dataValidations><hyperlinks><hyperlink ref="A2" location="Data!A10"/></hyperlinks>',
       )
     })
     const saved = await applyCellEditsToXlsx(
@@ -454,12 +454,12 @@ describe('anchors, grid edges and writers (Codex r10)', () => {
       parts.set('xl/worksheets/sheet1.xml', edit(parts.get('xl/worksheets/sheet1.xml')!))
     })
   const dataXml = async (buffer: Buffer) => (await text(buffer, 'xl/worksheets/sheet1.xml'))!
-  const beforeMerges = (xml: string) => (sheet: string) =>
-    sheet.replace('<mergeCells', `${xml}<mergeCells`)
+  const afterRules = (xml: string) => (sheet: string) =>
+    sheet.replace('</dataValidations>', `</dataValidations>${xml}`)
 
   it('deleting a row that holds a link and its destination removes the link', async () => {
     const source = await dataWith(
-      beforeMerges('<hyperlinks><hyperlink ref="A3" location="Data!B3"/></hyperlinks>'),
+      afterRules('<hyperlinks><hyperlink ref="A3" location="Data!B3"/></hyperlinks>'),
     )
     const saved = await applyCellEditsToXlsx(
       source,
@@ -539,8 +539,8 @@ describe('anchors, grid edges and writers (Codex r10)', () => {
           '<dataValidation type="list" sqref="A2&#10;B3">',
         )
         .replace(
-          '<mergeCells',
-          '<hyperlinks><hyperlink ref="B2" tooltip="Values > 0" location="Data!A2"/></hyperlinks><mergeCells',
+          '</dataValidations>',
+          '</dataValidations><hyperlinks><hyperlink ref="B2" tooltip="Values > 0" location="Data!A2"/></hyperlinks>',
         ),
     )
     const sheet = await dataXml(
@@ -648,17 +648,16 @@ describe('final regression check (Codex r11)', () => {
     expect(await otherXml(saved.buffer)).toContain('<f>SUM(Data!A10:Data!A5)</f>')
   })
 
-  it('a row move that would split a link destination is still refused', async () => {
+  it('a link destination follows a row moved out of it as a formula does', async () => {
     const source = await otherWith(
       '<hyperlinks><hyperlink ref="B1" location="Data!A2:A4"/></hyperlinks>',
     )
-    await expect(
-      applyCellEditsToXlsx(
-        source,
-        [],
-        [{ sheetName: 'Data', ops: [{ kind: 'move-rows', index: 2, count: 1, before: 5 }] }],
-      ),
-    ).rejects.toThrow(/partially overlaps/)
+    const { buffer } = await applyCellEditsToXlsx(
+      source,
+      [],
+      [{ sheetName: 'Data', ops: [{ kind: 'move-rows', index: 2, count: 1, before: 5 }] }],
+    )
+    expect(await otherXml(buffer)).toContain('<hyperlink ref="B1" location="Data!A2:A3"/>')
   })
 
   it('an x14 rule list keeps its count equal to its rules when one goes with a row', async () => {

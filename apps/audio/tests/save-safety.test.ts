@@ -4,12 +4,15 @@
 // WAVs that never pile up, a take is never lost, and a change the file does not hold keeps
 // the file's own bytes.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { unzipSync } from 'fflate'
 import { flushSync } from 'svelte'
 import type { OfficeFile } from '@gladoffice/platform'
-import { readWav } from '@gladoffice/audio-core'
+import { AudioDoc, readWav } from '@gladoffice/audio-core'
 import {
   RATE,
+  applyEffect,
   click,
+  controls,
   open,
   ramp,
   setup,
@@ -92,16 +95,64 @@ describe('saves that must not be lost', () => {
 
   it('a recovery copy of an MP3 tab is a WAV of the sound, named .wav', async () => {
     await open(mp3File())
-    click('toolbar.addTrack')
+    await applyEffect('effect.gain', [-1])
     const copy = await ui.handle!.save({ background: true })
     expect(copy).toMatchObject({ id: 'talk', name: 'talk.wav', mimeType: 'audio/wav' })
     expect(readWav(copy.bytes).channels[0]).toHaveLength(RATE)
     expect(encodeMp3).not.toHaveBeenCalled()
   })
 
+  it('a recovery copy of a sound tab with tracks or a mixer setting is a project', async () => {
+    // muted, the one track with sound left a silent WAV
+    await open(soundFile([ramp(1), ramp(1)]))
+    await applyEffect('effect.gain', [-1])
+    click('toolbar.addTrack')
+    click('track.mute')
+    const tracks = () => controls('track.mute').map((b) => b.getAttribute('aria-pressed'))
+    const before = tracks()
+    expect(before).toEqual(['true', 'false'])
+    const copy = await ui.handle!.save({ background: true })
+    expect(copy).toMatchObject({ id: 'voice.wav', name: 'voice.gladaudio', asNew: true })
+    // where storage has no room for it, the mix, which never goes over the file unasked
+    const small = await ui.handle!.save({ background: true, small: true })
+    expect(small).toMatchObject({ name: 'voice.wav', saveAsFirst: true })
+    expect(small.asNew).toBeUndefined()
+    // a save waiting for the copy stops it
+    const stopped = ui.handle!.save({ background: true })
+    ui.handle!.stopRecoveryCopy!()
+    await expect(stopped).rejects.toMatchObject({ name: 'AbortError' })
+    // its sounds are the files a save writes
+    const sounds = (file: OfficeFile) =>
+      Object.keys(unzipSync(file.bytes)).map((entry) => entry.replace(/^media\/.*\./, ''))
+    expect(sounds(copy)).toEqual(['mimetype', 'flac', 'project.json'])
+    const project = await ui.handle!.save({ format: 'gladaudio' })
+    expect(sounds(project)).toEqual(['mimetype', 'flac', 'project.json'])
+    ui.handle!.dispose()
+    await open(copy)
+    expect(tracks()).toEqual(before)
+    click('track.mute')
+    const sound = readWav((await ui.handle!.save({ format: 'wav24' })).bytes).channels[0]!
+    expect(Math.max(...sound)).toBeGreaterThan(0.5)
+  })
+
+  it('a project that cannot be made leaves the mix as the recovery copy', async () => {
+    // a project holds at most eight channels
+    await open(
+      soundFile(
+        Array.from({ length: 9 }, () => ramp(1)),
+        'amb.wav',
+      ),
+    )
+    click('toolbar.addTrack')
+    const copy = await ui.handle!.save({ background: true })
+    expect(copy).toMatchObject({ name: 'amb.wav', mimeType: 'audio/wav', saveAsFirst: true })
+    expect(copy.asNew).toBeUndefined()
+    expect(readWav(copy.bytes).channels).toHaveLength(9)
+  })
+
   it('a new recovery capture cancels the encode of the last one', async () => {
     await open(mp3File())
-    click('toolbar.addTrack')
+    await applyEffect('effect.gain', [-1])
     const encode = holdEncode()
     const first = ui.handle!.save({ background: true })
     await vi.waitFor(() => expect(encode.signals).toHaveLength(1))
@@ -231,14 +282,48 @@ describe('saves that must not be lost', () => {
     expect(kept).toMatchObject({ name: 'Recording 1.wav', mimeType: 'audio/wav', bytes: take })
     expect(onBusy).toHaveBeenLastCalledWith(null)
     expect(ui.host.querySelectorAll('.au-track')).toHaveLength(1)
-    // the take is lost if it cannot be saved either: said, never silent
-    vi.mocked(ui.ctx.exportFile).mockRejectedValueOnce(new Error('The disk is full'))
+    expect(ui.host.textContent).not.toContain('not kept')
+  })
+
+  // the user's own No, or another save prompt, which takes the place of the offer
+  it.each([
+    ['is dismissed', async () => false, 'damaged'],
+    ['fails', () => Promise.reject(new Error('The disk is full')), 'The disk is full'],
+  ])('says that a take is not kept when its download %s', async (_, download, reason) => {
+    stubMicrophone(Uint8Array.of(1, 2, 3, 4, 5))
+    const onBusy = vi.fn()
+    await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+    vi.mocked(ui.ctx.exportFile).mockImplementationOnce(download)
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith(null))
+    flushSync()
+    const said = ui.host.querySelector('[role="alert"]')?.textContent
+    expect(said).toContain('The recording was not kept.')
+    expect(said).toContain(reason)
+  })
+
+  it('a take that cannot be added is offered as a download, and Record works again', async () => {
+    stubMicrophone()
+    const onBusy = vi.fn()
+    await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+    vi.spyOn(AudioDoc.prototype, 'commit').mockImplementationOnce(() => {
+      throw new RangeError('Array buffer allocation failed')
+    })
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
+    click('toolbar.record')
+    const record = ui.host.querySelector('[data-command="toolbar.record"]')!
+    await vi.waitFor(() => expect(record.getAttribute('aria-disabled')).toBeNull())
+    expect(onBusy).toHaveBeenLastCalledWith(null)
+    expect(ui.ctx.exportFile).toHaveBeenCalledOnce()
+    expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('allocation failed')
+    // the next take is a track
     click('toolbar.record')
     await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith('Recording…'))
     click('toolbar.record')
-    await vi.waitFor(() =>
-      expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('The disk is full'),
-    )
+    await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2))
   })
 
   it('a file too long to decode in memory says so, never that it is damaged', async () => {

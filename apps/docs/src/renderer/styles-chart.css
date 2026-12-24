@@ -157,3 +157,12 @@
   outline: 1px solid color-mix(in srgb, var(--word-blue) 45%, transparent);
   border-radius: 2px;
 }
+
+/* the node the SmartArt panel acts on (docs/spec/smartart.md, Editing in Docs) */
+.doc-diagram-shape[data-node-id] {
+  cursor: pointer;
+}
+.doc-diagram-shape.doc-diagram-picked {
+  outline: 2px dashed var(--color-btn-primary);
+  outline-offset: -2px;
+}

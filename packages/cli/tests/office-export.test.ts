@@ -14,7 +14,7 @@ import { defaultRegistry } from '../src/cli'
 import { findBrowser } from '../src/formats/diagrams'
 import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
-import { officePdf } from '../src/exports/office'
+import { officePdf, pageImages } from '../src/exports/office'
 import { withEngineValues } from '../src/formats/xlsx-formulas'
 import { CliError, EXIT } from '../src/result'
 import { makeWorkbook, run, tempDir } from './helpers'
@@ -383,6 +383,11 @@ describe('Word and Excel to PDF', () => {
     async () => {
       const dir = tempDir()
       const book = await makeWorkbook(dir)
+      // a sheet that names no paper prints on the machine's region's (spreadsheet.md)
+      const ops = join(dir, 'ops.json')
+      writeFileSync(ops, JSON.stringify([{ op: 'setPageSetup', paperSize: 9 }]))
+      const set = await run(['sheet', 'apply', book, '--ops', ops])
+      expect(set.code, set.stderr).toBe(0)
       const out = join(dir, 'book.pdf')
       const r = await run(['convert', book, '--to', 'pdf', '--out', out, '--json'])
       expect(r.code, r.stdout + r.stderr).toBe(0)
@@ -390,7 +395,7 @@ describe('Word and Excel to PDF', () => {
       // the Sales sheet, then the Notes sheet (Which sheets)
       expect(pdf.pageCount).toBe(2)
       expect(r.json().detail.pages).toBe(2)
-      // a new workbook prints on A4 portrait
+      // the sheet's own A4, portrait
       expect(pdf.pages[0]!.width_pt).toBeCloseTo(595.3, 0)
       expect(pdf.pages[0]!.height_pt).toBeCloseTo(841.9, 0)
       // the active sheet's cells, the formula's value included
@@ -579,6 +584,33 @@ describe('Word and Excel to PDF', () => {
         await client.close()
         disposeContext(ctx)
       }
+    },
+    SLOW,
+  )
+
+  it("Word pages as pictures are a PNG a page under the app's names", async () => {
+    const pdf = await PDFDocument.create()
+    pdf.addPage([144, 72])
+    pdf.addPage([72, 72])
+    const { bytes, detail } = await pageImages('/x/report.docx', await pdf.save())
+    expect(detail).toMatchObject({ format: 'zip', pages: 2, dpi: 192 })
+    const zip = await JSZip.loadAsync(bytes!)
+    expect(Object.keys(zip.files)).toEqual(['report-01.png', 'report-02.png'])
+    const first = PNG.sync.read(await zip.file('report-01.png')!.async('nodebuffer'))
+    expect([first.width, first.height]).toEqual([384, 192])
+  })
+
+  it.skipIf(!browser)(
+    'convert docx→zip writes a picture of every page',
+    async () => {
+      const dir = tempDir()
+      const out = join(dir, 'report.zip')
+      const r = await run(['convert', await makeReport(dir), '--to', 'zip', '--out', out, '--json'])
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      const { pages } = r.json().detail
+      expect(pages).toBeGreaterThan(1)
+      const zip = await JSZip.loadAsync(readFileSync(out))
+      expect(Object.keys(zip.files)).toHaveLength(pages)
     },
     SLOW,
   )

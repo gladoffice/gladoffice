@@ -758,7 +758,9 @@ surface does not ask about a rename that rewrites many lines but keeps them`); M
     kept (`music does not ask about rewriting bars it fills again, or keeping half of
 them`); Audio `audio_apply` taking more than half of a track's sound away (`delete-content`,
     tried on a copy: cut, delete, trim, silence, removing silence or the track)
-    (`deleting most of a track asks first`); the
+    (`deleting most of a track asks first`), whatever sound the same batch adds; where only
+    that sound could tell whether the batch works, the dock asks unchecked (`deleting most of
+a track asks first, whatever sound the batch adds`); the
     workspace's `tab_close` with
     `discard` on a tab with unsaved changes (`close-discard`) and `document_save` of a
     tab that has a file (`overwrite-file`). Smaller edits run at once: every AI run is
@@ -2227,15 +2229,17 @@ command-line mistakes`, `packages/cli/tests/errors.test.ts`).
   sheet's whole rectangle). A stored error result is `formula_error` at level error, and
   so is an error of arithmetic on literals alone (`=1/0`); an error the local engine
   computes from cells, names or functions is `formula_error` at level warning, as the
-  engine is not Excel (a 3D reference such as `SUM(January:March!B8)` answers `#VALUE!`
-  there, and `=1/IFERROR(SUM(January:March!B8),0)` `#DIV/0!`), so `--fail-on error`
-  does not fail on it; a reference to a missing sheet is `missing_sheet_ref`, an error
+  engine is not Excel, so `--fail-on error` does not fail on it; a reference to a missing sheet is `missing_sheet_ref`, an error
   of its own. Only a formula the engine cannot compute (a
-  function it lacks, a formula it cannot parse, any formula of a workbook with array
-  formulas) is `formula_not_evaluated`. Acceptance
+  function it lacks, a reference over several sheets or into another workbook, a formula it
+  cannot parse, any formula of a workbook with array formulas) is `formula_not_evaluated`, also
+  where the formula hides it: `=IFERROR(AGGREGATE(9,0,A1:A2),0)` answers 0 there. The engine
+  itself is asked which functions it knows (`=NAME()` answers `#NAME?`). A formula that only
+  reads such a cell keeps the engine's answer (an error is a warning). Acceptance
   (`packages/cli/tests/mcp-workflows-office.test.ts`) `sheet_check over MCP names a
 broken formula and a missing sheet with their cells`; (`packages/cli/tests/xlsx-recalculation.test.ts`)
-  `sheet check warns, not errs, on an error only the local engine computes`, `sheet check
+  `sheet check warns, not errs, on an error only the local engine computes`, `sheet check does
+not take a result that hides what the engine cannot compute`, `sheet check
 reads only the cells of formulas without a stored result`.
 - **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
   objects such as `format`, with the closest field (`did_you_mean`), as `design apply`

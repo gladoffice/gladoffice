@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
+import { CellValueType } from '@univerjs/core'
 import { afterEach, expect, it } from 'vitest'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
@@ -14,6 +15,7 @@ import type {
   AddConditionalFormatOperation,
   WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { iconSetSaveable } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import { toSaveEdits, toSaveHyperlinkEdits, hyperlinkEditAt } from '../src/renderer/edit-journal'
 import {
@@ -26,7 +28,10 @@ import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 type Fixture = ReturnType<typeof ribbonOpsFixture>
 const fixtures: Fixture[] = []
-afterEach(() => fixtures.splice(0).forEach((f) => f.dispose()))
+afterEach(() => {
+  fixtures.splice(0).forEach((f) => f.dispose())
+  useRegionFormats(undefined)
+})
 function fixture() {
   const f = ribbonOpsFixture(true, (univer) => {
     univer.registerPlugin(UniverSheetsFilterPlugin)
@@ -245,6 +250,58 @@ it.each([4, 220])(
     expect(edits(f)).toContainEqual(
       expect.objectContaining({ row: height - 1, column: 9, value: 'pear pie' }),
     )
+  },
+)
+
+it.each([4, 220])(
+  'a replace whose text is cut at 32,767 characters says so in its answer (%i rows)',
+  async (height) => {
+    const f = fixture()
+    if (height > 40) f.sheet().insertRowsAfter(39, height - 40)
+    f.sheet().getRange('B2').setValue('pear'.repeat(8_000))
+    const range = `A1:J${height}`
+    const replace = (find: string, by: string) =>
+      f.runOps([{ op: 'find_replace', sheetId: 'data', range, find, replace: by }])
+    expect(await replace('pear', 'apple')).toMatchObject({
+      ok: true,
+      notices: [expect.stringContaining('32,767')],
+    })
+    await settle()
+    expect(String(f.sheet().getRange('B2').getValue())).toHaveLength(32_767)
+    expect(await replace('apple', 'fig')).toEqual({ ok: true })
+  },
+)
+
+it.each([4, 220])(
+  "the assistant's replace reads 1,5 as the Region does (%i rows)",
+  async (height) => {
+    useRegionFormats('DE')
+    const f = fixture()
+    if (height > 40) f.sheet().insertRowsAfter(39, height - 40)
+    const text = { s: { n: { pattern: '@' } } }
+    const texts = ['x1,5', 'x1234.5', 'x1,5', 'x9.3.2016', 'x', 'xyz']
+    f.sheet()
+      .getRange('A2:F2')
+      .setValues([texts.map((v, i) => ({ v, t: CellValueType.STRING, ...(i === 2 && text) }))])
+    await apply(f, {
+      op: 'find_replace',
+      sheetId: 'data',
+      range: `A1:J${height}`,
+      find: 'x',
+      replace: '',
+    })
+    const cells = f.sheet().getRange('A2:F2').getCellDatas()[0]!
+    expect(cells.map((cell) => [cell?.v, cell?.t])).toEqual([
+      [1.5, CellValueType.NUMBER],
+      ['1234.5', CellValueType.FORCE_STRING],
+      ['1,5', CellValueType.STRING],
+      [42438, CellValueType.NUMBER],
+      ['', CellValueType.STRING],
+      ['yz', CellValueType.STRING],
+    ])
+    expect(edits(f)).toContainEqual(expect.objectContaining({ row: 1, column: 0, value: 1.5 }))
+    await undo(f)
+    expect(f.sheet().getRange('A2:F2').getValues()).toEqual([texts])
   },
 )
 

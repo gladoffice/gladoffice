@@ -2,6 +2,7 @@
 // Save As › Save as type in Docs, and doc/odt/rtf without the converter
 // (docs/spec/docs-format-entry.md). With the converter, docs-converter.spec.ts covers them.
 import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 import JSZip from 'jszip'
 import { strFromU8, unzipSync } from 'fflate'
@@ -16,7 +17,9 @@ import {
   fileMenuItem,
   menuEntries,
   pickMenu,
+  repoRoot,
   saveDownload,
+  SAVE_ITEM,
 } from './helpers'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -68,6 +71,23 @@ for (const [format, check] of [
     expect(await zip.file('word/document.xml')!.async('string')).toContain(PROBE)
   })
 
+for (const format of ['md', 'html'])
+  test(`a docx saved as ${format} has its notes, linked with their marks`, async ({
+    page,
+  }, info) => {
+    const notes = await readFile(resolve(repoRoot, 'fixtures/docs/12-footnotes-endnotes.docx'))
+    await dropFile(page, 'Notes.docx', notes, DOCX)
+    const frame = await editor(page, 'docs')
+    await expect(frame.locator('.editor-scroll .tiptap').first()).toContainText('Notes and Sources')
+    const saved = await saveDownload(page, info, `Notes.${format}`, format)
+    const text = new TextDecoder().decode(saved.bytes)
+    const parts =
+      format === 'md'
+        ? ['Cell with a footnote[^6]', '[^6]: A footnote referenced from', '[^i]: ']
+        : ['<sup id="ref-6"><a href="#note-6">6</a></sup>', '<li id="note-6">', '<li id="note-i">']
+    for (const part of parts) expect(text.split(part), part).toHaveLength(2)
+  })
+
 test('a docx with a header and a comment saved as Markdown keeps its tab, header and comment', async ({
   page,
 }, info) => {
@@ -115,7 +135,7 @@ test('a docx with a header and a comment saved as Markdown keeps its tab, header
 
   // a later Save writes the docx, with both
   const download = page.waitForEvent('download')
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   const docx = await download
   expect(docx.suggestedFilename()).toBe('Reviewed.docx')
   const path = info.outputPath('Reviewed-saved.docx')
@@ -178,7 +198,7 @@ test('docx saves as a .gladdoc copy; a .gladdoc opens and saves with its ids', a
   await content.press('End')
   await content.pressSequentially(' more')
   const download = page.waitForEvent('download')
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   const again = await download
   expect(again.suggestedFilename()).toBe('Formats.gladdoc')
   const path = info.outputPath('Formats-again.gladdoc')

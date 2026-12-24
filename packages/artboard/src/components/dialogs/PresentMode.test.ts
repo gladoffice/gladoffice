@@ -109,8 +109,7 @@ describe('present mode', () => {
     expect(played).toEqual(['coin'])
     // the click plays the effect, and its sound as it starts
     key('ArrowRight')
-    await new Promise((r) => setTimeout(r, 20))
-    expect(played).toEqual(['coin', 'pop'])
+    await vi.waitFor(() => expect(played).toEqual(['coin', 'pop']))
     key('ArrowRight')
     key('ArrowLeft')
     expect(played).toEqual(['coin', 'pop'])
@@ -128,6 +127,47 @@ describe('present mode', () => {
     // unmuted for the next show
     mute.click()
     flushSync()
+    void unmount(app)
+  })
+
+  it('a click on an object plays its effects in turn and turns no page', async () => {
+    played.length = 0
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+    const step = { duration: 0, delay: 0, trigger: 'click' as const, clickOn: 'question' }
+    const answer = createShape({
+      id: 'answer',
+      animation: { ...step, effect: 'fade', order: 1, sound: 'pop' },
+      animations: [{ ...step, effect: 'disappear', order: 2 }],
+    })
+    doc.pages = [
+      { ...createPage(), elements: [createShape({ id: 'question' }), answer] },
+      { ...createPage(), transitionSound: 'coin' as const },
+    ]
+    editor.loadDoc(doc)
+    editor.setPageIndex(0)
+    ui.presenting = true
+    const app = mount(PresentMode, {
+      target: document.body.appendChild(document.createElement('div')),
+    })
+    flushSync()
+    const at = (id: string) => document.querySelector(`.present-mode [data-el-id="${id}"]`)
+    const hidden = () => at('answer')!.classList.contains('artboard-anim-hidden')
+    const ask = (gone: boolean) => {
+      at('question')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      return vi.waitFor(() => expect(hidden()).toBe(gone))
+    }
+    expect(hidden()).toBe(true)
+    await ask(false)
+    await vi.waitFor(() => expect(played).toEqual(['pop']))
+    await ask(true)
+    // after its last effect its first plays again
+    await ask(false)
+    await vi.waitFor(() => expect(played).toEqual(['pop', 'pop']))
+    // a click beside it turns the page
+    at('answer')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    flushSync()
+    expect(at('question')).toBeNull()
+    expect(played).toEqual(['pop', 'pop', 'coin'])
     void unmount(app)
   })
 

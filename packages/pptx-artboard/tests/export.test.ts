@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createDocument,
@@ -268,7 +269,7 @@ describe('PPTX export', () => {
     expect(el.transform.offset).toMatchObject({ x: 510 * 6350, y: 320 * 6350 })
   })
 
-  it('a hidden group, also inside a shown group, leaves its children out of the pptx', async () => {
+  it('a hidden group, also inside a shown group, is written hidden', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Hidden group' })
     const group = (children: unknown[], hidden = false) =>
       ({
@@ -283,8 +284,10 @@ describe('PPTX export', () => {
       }) as never
     const shape = () => createShape({ shapeId: 'rect', x: 10, y: 20, width: 100, height: 100 })
     doc.pages[0]!.elements.push(group([shape()], true), group([shape(), group([shape()], true)]))
-    const opened = await openPptx((await exportPptx(doc)).bytes)
-    expect(opened.deck.slides[0]!.elements).toHaveLength(1)
+    const slides = unzipSync((await exportPptx(doc)).bytes)
+    const xml = strFromU8(slides['ppt/slides/slide1.xml']!)
+    const shapes = [...xml.matchAll(/<p:nvSpPr><p:cNvPr\b[^>]*>/g)].map(([tag]) => tag)
+    expect(shapes.map((tag) => tag.includes(' hidden="1"'))).toEqual([true, false, true])
   })
 
   it('a template becomes a deck and exports a valid pptx', async () => {

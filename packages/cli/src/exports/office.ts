@@ -8,6 +8,7 @@
  * the input, the editor's modules and files and the GladOffice fonts.
  */
 import { basename, extname } from 'node:path'
+import { zipSync } from 'fflate'
 import { flagString } from '../args'
 import { readInput, type PathContext } from '../fs'
 import {
@@ -20,6 +21,7 @@ import {
 import { woff2ToSfntWith } from '@gladoffice/fonts/woff2'
 import type { PdfMarkup } from '@gladoffice/platform/export-settings'
 import { loadFontkit } from '@gladoffice/pdf-text/faces'
+import { loadPdfium } from '../formats/pdf'
 import { runPageExport } from '../formats/headless-export'
 import { bundledFontsDir, hostedFontsDir, officePageFiles } from '../resources'
 import { CliError, EXIT, type Warning, unavailable, BROWSER_INSTALL_HINT } from '../result'
@@ -261,11 +263,24 @@ export function noteWarnings(notes: string[]): Warning[] {
   }))
 }
 
+/** Docs' Export Pages as Images: its resolution and file names (file-export-more.ts) */
+export async function pageImages(input: string, pdf: Uint8Array): Promise<Produced> {
+  const dpi = 192
+  const pngs: Uint8Array[] = []
+  await loadPdfium()
+  const { encodeRgbaAsPng, pdfPagePixels } = await import('@gladoffice/pdf/headless')
+  const pages = await pdfPagePixels(pdf, dpi, async (page) => {
+    pngs.push(await encodeRgbaAsPng(page))
+  })
+  const stem = basename(input, extname(input))
+  const name = (i: number) => `${stem}-${String(i + 1).padStart(pages >= 100 ? 3 : 2, '0')}.png`
+  return {
+    bytes: zipSync(Object.fromEntries(pngs.map((png, i) => [name(i), png])), { level: 0 }),
+    detail: { format: 'zip', pages, dpi, via: 'browser' },
+  }
+}
+
 export async function produce(call: ExportCall): Promise<Produced> {
-  if (call.to !== 'pdf')
-    throw new CliError(EXIT.usage, `cannot export .${call.from} to .${call.to}`, undefined, {
-      reason: 'unsupported',
-    })
   const sheet = call.from === 'xlsx' ? flagString(call.args, 'sheet') : undefined
   const made = await officePdf(call.input, call.ctx, {
     onProgress: (done, total) => call.ctx.log(`page ${done}/${total}`),
@@ -273,6 +288,7 @@ export async function produce(call: ExportCall): Promise<Produced> {
     ...(sheet === undefined ? {} : { sheet }),
   })
   for (const warning of noteWarnings(made.notes)) call.ctx.warn(warning)
+  if (call.to === 'zip') return pageImages(call.input, made.bytes)
   return {
     bytes: made.bytes,
     detail: {

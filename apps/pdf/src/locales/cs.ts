@@ -8,6 +8,8 @@ export default {
   'app.untitled': 'Bez názvu.pdf',
   'app.largeFile': '„{name}“ je velký soubor ({size} MB). Otevření a úpravy mohou být pomalé.',
   'app.saveFailed': 'Soubor PDF se nepodařilo uložit. Vaše úpravy zůstávají otevřené.',
+  'app.signedSaveKeeps':
+    'Do podepsaného PDF se pouze přidává: co jste od podpisu odstranili, v souboru stále je.',
   'app.signedSaveUndo':
     'Uloženo jako nová revize podepsaného PDF. Úpravy textu a obrázků provedené před uložením již nelze vrátit zpět.',
   'welcome.open': 'Otevřít PDF',

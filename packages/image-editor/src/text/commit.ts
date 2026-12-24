@@ -32,7 +32,7 @@ export { baseStyle, fromRuns, runsOf } from './runs'
 
 type Box = [number, number, number, number]
 /** a text's lettering: the canvas part, and what reaches past the canvas */
-type Drawn = { pixels: Pixels; outside?: Outside }
+type Drawn = { pixels: Pixels; outside?: Outside | undefined }
 
 /** what a text layer keeps beside its pixels (docs/spec/image-editor.md, Text stays editable) */
 export interface TextSource {

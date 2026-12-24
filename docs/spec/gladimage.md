@@ -108,12 +108,8 @@ nothing writes over or removes the entries of a folder a newer version made, nor
   layer file no longer named and leaves anything else in the folder alone; a stack whose
   named layer file is missing is refused. A layered picture saved in it says nothing about
   flattening (it keeps its layers, as PSD).
-- **Recovery:** the recovery copy of a picture that a flat file would lose something of (more
-  than one layer; or one with pixels outside the canvas, a mask, its text or shape, a style, a
-  blend mode or an opacity, or hidden) and whose file's type does not keep the layers is a `.gladimage` (a PNG with layers is restored with its layers), named after it. One
-  that cannot be written (past a package's limits) falls back to the file's own type. A plain Save of the
-  restored tab writes its own file's format, without the options card, and asks where first, as
-  the copy has no EXIF or save options of the photo (shell.md, Restore).
+- **Recovery:** a `.gladimage`'s recovery copy is a `.gladimage`. A layered picture of another
+  type is restored from a PSD under its own name (image-editor.md, Recovery copies).
 - **Left (Beta):** E2E of the editor's open, Save As (file and folder) and restore; on the
   desktop, opening a `.gladimage` or its folder with a double click and the git folder's
   `.gitattributes` lines ([git-folder.md](git-folder.md)); a page and schema in `docs/format/`.
@@ -137,13 +133,8 @@ folder: convert --folder, and apply in place`, `a .gladimage folder of a newer v
 written over`, `the Info and pixels outside the canvas go into a .gladimage and come back`
 and `a colour profile goes from a PNG into a .gladimage, through an edit of its folder, and out
 again` (`packages/cli/tests/gladimage.test.ts`); `a .gladimage states sRGB, or holds the
-profile and gives it back` (`packages/image-editor/tests/carry.test.ts`); `a recovery copy
-keeps the colour profile of the file it was opened from`,
-`a .gladimage opens with its layers`, `Save As .gladimage keeps every layer and the active
-one`, `Save As offers .gladimage as a file and as a folder`, `a layered picture's recovery copy is
-a .gladimage, a Save its own format`, `one layer gets a layered recovery copy when a flat file
-would lose what it holds`, `a plain Save of a tab restored from its .gladimage copy
-writes the own format, no card`, `a recovery copy that no .gladimage can hold is the file’s own
-type`, `a folder save owns the layer
+profile and gives it back` (`packages/image-editor/tests/carry.test.ts`); `a .gladimage opens with its layers`, `Save As .gladimage keeps every layer and the active
+one`, `Save As offers .gladimage as a file and as a folder`, `a .gladimage's recovery copy is a .gladimage`, `a recovery copy keeps the pixels outside the
+canvas`, `a folder save owns the layer
 files image.json names and refuses a missing one`
 (`packages/image-editor/tests/gladimage-editor.test.ts`).

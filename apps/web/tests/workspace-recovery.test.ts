@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type {
   EditorContext,
   EditorHandle,
+  EditorSaveOptions,
   OfficeFile,
   Platform,
   PlatformStorage,
@@ -131,16 +132,35 @@ async function loadShell() {
   loaded.push(workspace)
 }
 
+/** The stored tab list is the one on screen: it follows a change 250 ms later. */
+const sessionSaved = () =>
+  vi.waitFor(
+    async () => {
+      const saved = await platform.settings.get<{
+        tabs: { id: string }[]
+        active: string
+        empty?: unknown[]
+      } | null>('shell.session', null)
+      const { tabs, active } = workspace.workspace
+      expect([saved?.tabs.map((tab) => tab.id), saved?.active]).toEqual([
+        tabs.filter((tab) => tab.docId).map((tab) => tab.id),
+        active,
+      ])
+      return saved!
+    },
+    { timeout: 10_000 },
+  )
+
 /** Mount a tab whose editor serializes whatever `content()` returns. */
 async function mount(
   tab: import('../src/lib/workspace.svelte').Tab,
-  serialized: () => OfficeFile | Promise<OfficeFile>,
+  serialized: (options?: EditorSaveOptions) => OfficeFile | Promise<OfficeFile>,
 ): Promise<EditorContext> {
   let context!: EditorContext
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({
     mountEditor: async (_container: HTMLElement, ctx: EditorContext): Promise<EditorHandle> => {
       context = ctx
-      return { save: async () => serialized(), dispose: vi.fn() }
+      return { save: async (options) => serialized(options), dispose: vi.fn() }
     },
   }))
   expect(tab.mounted).toBe(true)
@@ -578,7 +598,7 @@ it.each([
     await reload([...session])
     if (from === 'the notice') {
       const offer = f.notify.mock.calls.find((call: unknown[]) => Array.isArray(call[2]))!
-      offer[2][0].run()
+      await offer[2][0].run()
     }
     const tab = workspace.workspace.tabs[0]!
     const asked: unknown[] = []
@@ -680,27 +700,7 @@ it.each([
       ...(keepsTags ? { keepsTags } : {}),
     })
     await reload([{ id: 'a', kind: 'audio', fileId: 'talk', dirty: true }])
-    expect(workspace.workspace.tabs[0]!.saveAsFirst).toBe(asks)
-  },
-)
-
-it.each([
-  ['Beach.jpg', 'Beach.gladimage', true],
-  ['Beach.gladimage', 'Beach.gladimage', false],
-  ['Beach.jpg', 'Beach.jpg', false],
-] as const)(
-  'a picture restored from a .gladimage copy is never saved over its photo unasked (%s from %s)',
-  async (own, copy, asks) => {
-    await storage.write([
-      {
-        store: 'files',
-        key: 'beach',
-        value: { id: 'beach', file: officeFile('beach', own, 'photo'), accessedAt: 1 },
-      },
-    ])
-    await platform.autosave.put(officeFile('beach', copy, 'edited'))
-    await reload([{ id: 'p', kind: 'image', fileId: 'beach', dirty: true }])
-    expect(workspace.workspace.tabs[0]!.saveAsFirst).toBe(asks)
+    expect(!!workspace.workspace.tabs[0]!.asks?.saveAsFirst).toBe(asks)
   },
 )
 
@@ -721,7 +721,7 @@ it.each([
     ])
     await platform.autosave.put(officeFile('people', copy, 'edited'))
     await reload([{ id: 'p', kind, fileId: 'people', dirty: true }])
-    expect(workspace.workspace.tabs[0]!.saveAsFirst).toBe(asks)
+    expect(!!workspace.workspace.tabs[0]!.asks?.saveAsFirst).toBe(asks)
   },
 )
 
@@ -736,7 +736,7 @@ it.each([
     const { restoredFrom } = await import('../src/lib/workspace/save')
     const tab = workspace.createTab(kind, officeFile('own', name, 'original'))
     restoredFrom(tab, { ...officeFile('own', name, 'edited'), ...(base ? { base } : {}) })
-    expect(tab.saveAsFirst).toBe(asks)
+    expect(!!tab.asks?.saveAsFirst).toBe(asks)
   },
 )
 
@@ -753,6 +753,148 @@ it('the next recovery copy of a tab that saves as a new file keeps that mark', a
   await workspace.autosave(tab)
   expect((await platform.autosave.get('report'))?.saveAsFirst).toBe(true)
 })
+
+it.each([
+  ['the session', 'Notes.md', false],
+  ['the session of a renamed tab', 'Report.md', true],
+  ['the notice', 'Notes.md', false],
+  ['opening its file', 'Notes.md', false],
+] as const)(
+  'a copy in another format is restored as a new document of that format, whatever its tab is named (from %s)',
+  async (from, title, renamed) => {
+    const stored = { id: 'n', file: officeFile('n', 'Notes.md', 'plain'), accessedAt: 1 }
+    await storage.write([{ store: 'files', key: 'n', value: stored }])
+    const word = { ...officeFile('n', 'Notes.docx', 'word'), mimeType: 'application/docx' }
+    await platform.autosave.put({ ...word, asNew: true })
+    const suggested: string[] = []
+    const { createPlatform } = await import('@gladoffice/platform/platform')
+    f.platform = platform = createPlatform({ storage, pickers: () => pickers, abortIsClose: true })
+    pickers = {
+      showSaveFilePicker: async (options: { suggestedName: string }) => {
+        suggested.push(options.suggestedName)
+        throw new DOMException('closed', 'AbortError')
+      },
+    }
+    const session = { id: 't', kind: 'docs', fileId: 'n', title, dirty: true, renamed }
+    await reload(from.startsWith('the session') ? [session] : [])
+    // .md opens in Code & Text, which would show the copy's bytes as text
+    if (from === 'opening its file') await workspace.openFile((await platform.files.get('n'))!)
+    if (from === 'the notice') {
+      const offer = f.notify.mock.calls.find((call: unknown[]) => Array.isArray(call[2]))!
+      await offer[2][0].run()
+    }
+    const asked: unknown[] = []
+    const show = async () => {
+      const tab = workspace.workspace.tabs[0]!
+      expect([tab.kind, tab.file, tab.dirty]).toEqual(['docs', undefined, true])
+      let context!: EditorContext
+      await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+        mountEditor: async (_container, ctx): Promise<EditorHandle> => {
+          context = ctx
+          ctx.onTitle('Notes.docx')
+          return {
+            // the editor's own copies are of its Word document, unmarked
+            save: async (options) => {
+              if (!options?.background) asked.push(options?.format)
+              return { ...word, id: ctx.file!.id, bytes: encode('word, edited') }
+            },
+            saveFormats: () => [
+              { id: 'md', extensions: ['md'], mimeType: 'text/markdown' },
+              { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+            ],
+            dispose: vi.fn(),
+          }
+        },
+      }))
+      return { tab, context }
+    }
+    const { tab, context } = await show()
+    expect(tab.title).toBe(renamed ? 'Report.docx' : 'Notes.docx')
+    await workspace.renameTab(tab, 'Final.md')
+    expect(workspace.currentTabFormat(tab)?.id).toBe('docx')
+    expect(await workspace.saveTab(tab)).toBe(false)
+    expect([asked, suggested]).toEqual([[undefined], ['Final.md.docx']])
+    // its next copy is one of a new document too
+    context.onDirty(true)
+    await workspace.autosave(tab)
+    expect(await copies()).toEqual(['word, edited'])
+    await prepareReload()
+    await loadShell()
+    await workspace.restoreSession('home')
+    expect((await show()).tab.title).toBe('Final.md.docx')
+    expect(disk).toBe('v0')
+  },
+)
+
+/** Notes.md, and the Word copy a crash left of it. */
+async function wordCopy() {
+  const stored = { id: 'n', file: officeFile('n', 'Notes.md', 'plain'), accessedAt: 1 }
+  await storage.write([{ store: 'files', key: 'n', value: stored }])
+  await platform.autosave.put({ ...officeFile('n', 'Notes.docx', 'word'), asNew: true })
+}
+const copies = async () => (await platform.autosave.list()).map((file) => text(file)!)
+
+it('a crash while a copy becomes a document of its own leaves one', async () => {
+  await wordCopy()
+  const write = storage.write.bind(storage)
+  const left: string[][] = []
+  vi.spyOn(storage, 'write').mockImplementation(async (mutations) => {
+    await write(mutations)
+    if (mutations[0]?.store === 'autosaves') left.push(await copies())
+  })
+  await reload([{ id: 't', kind: 'docs', fileId: 'n', dirty: true }])
+  expect(left).toEqual([['word', 'word'], ['word']])
+  expect(await platform.autosave.get('n')).toBeUndefined()
+})
+
+it('Try again on a text file with a Word copy opens the copy as a document of its own', async () => {
+  await wordCopy()
+  const tab = workspace.createTab('docs', (await platform.files.get('n'))!)
+  tab.copy = { file: (await platform.autosave.get('n'))!, rev: tab.editRev }
+  workspace.retryTab(tab)
+  await vi.waitFor(() => expect(workspace.workspace.tabs[0]?.title).toBe('Notes.docx'))
+  expect(workspace.workspace.tabs[0]!.file).toBeUndefined()
+  expect(await copies()).toEqual(['word'])
+})
+
+it.each(['discard', 'restore'] as const)(
+  'a file opened again beside the document restored from its copy leaves that one alone (%s)',
+  async (answer) => {
+    await wordCopy()
+    // no room for the document's own copy at first: the file's stays, and is offered again
+    const write = storage.write.bind(storage)
+    const full = vi.spyOn(storage, 'write').mockImplementation(async (mutations) => {
+      if (mutations[0]?.store !== 'autosaves') return write(mutations)
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    await reload([{ id: 't', kind: 'docs', fileId: 'n', dirty: true }])
+    full.mockRestore()
+    expect(await copies()).toEqual(['word'])
+    const tab = workspace.workspace.tabs[0]!
+    const context = await mount(tab, () => officeFile(tab.docId!, 'Notes.docx', 'word, edited'))
+    context.onDirty(true)
+    await workspace.autosave(tab)
+    context.onDirty(true)
+    confirmAnswer = answer === 'discard' ? 'other' : true
+    try {
+      await workspace.openFile((await platform.files.get('n'))!)
+    } finally {
+      confirmAnswer = true
+    }
+    const [, opened] = workspace.workspace.tabs
+    expect(opened?.file?.name).toBe(answer === 'discard' ? 'Notes.md' : undefined)
+    expect((await copies()).sort()).toEqual(
+      answer === 'discard' ? ['word, edited'] : ['word', 'word, edited'],
+    )
+    // its newer edit still counts as in no copy
+    expect(tab.editRev).toBeGreaterThan(tab.copy!.rev)
+    // saved, it takes no place of the file's
+    vi.spyOn(platform.files, 'save').mockImplementation(async (file) => file)
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(tab.file?.id).not.toBe('n')
+    expect(text(await platform.files.get('n'))).toBe('plain')
+  },
+)
 
 it("Try again after an editor failed to load keeps a restored tab's recovery copy", async () => {
   await platform.autosave.put(officeFile('report', 'Report.docx', 'recovered work'))
@@ -809,7 +951,7 @@ it('a recovery copy accepted when its file opens keeps that file as the tab’s 
   const tab = (await workspace.openFile((await platform.files.get('report'))!))!
   // the editor shows the copy; the file stays the tab's own (shell.md, Save state)
   expect(text(tab.file)).toBe('v0')
-  expect(text(tab.recoveryFile)).toBe('recovered work')
+  expect(text(tab.copy?.file)).toBe('recovered work')
   expect(tab.dirty).toBe(true)
   expect(tab.named).toBe(true)
 })
@@ -829,7 +971,7 @@ it.each([
   expect(text(await platform.autosave.get('report'))).toBe('unanswered work')
   // opened again and restored this time
   const tab = await workspace.openFile((await platform.files.get('report'))!)
-  expect(text(tab!.recoveryFile)).toBe('unanswered work')
+  expect(text(tab!.copy?.file)).toBe('unanswered work')
 })
 
 it('two different files with the same name, time and size open in two tabs', async () => {
@@ -887,7 +1029,7 @@ it.each([
 })
 
 it('recovery copies no tab claims are offered in one notice, to restore or discard', async () => {
-  type Action = { label: () => string; run(): void }
+  type Action = { label: () => string; run(): unknown }
   const offer = () => {
     const calls = f.notify.mock.calls.filter(([message]: unknown[]) =>
       String(typeof message === 'function' ? message() : message).startsWith('recoveryAvailable'),
@@ -909,7 +1051,7 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
   )
   const [restore, discard] = offer()
   expect([restore!.label(), discard!.label()]).toEqual(['restore', 'discardRecovery'])
-  restore!.run()
+  await restore!.run()
   expect(workspace.workspace.tabs.map((tab) => tab.title).sort()).toEqual([
     'Report.docx',
     'Untitled.md',
@@ -934,7 +1076,7 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
 
   // Discard removes them, except one another window rewrote since the offer (the next
   // start has no tabs: the session the restored tabs saved is set aside)
-  await new Promise((resolve) => setTimeout(resolve, 300))
+  await sessionSaved()
   await platform.settings.set('shell.session', { tabs: [], active: 'home' })
   vi.clearAllMocks()
   await loadShell()
@@ -1101,7 +1243,7 @@ it('an empty new tab without a recovery copy comes back after a reload', async (
   expect(back?.blank).toEqual(blank)
   expect(workspace.workspace.active).toBe(tab.id)
   // once: closed by the reader, it does not return with the next session
-  await new Promise((resolve) => setTimeout(resolve, 400))
+  await vi.waitFor(async () => expect((await sessionSaved()).empty).toBeUndefined())
   await loadShell()
   await workspace.restoreSession('home')
   expect(workspace.workspace.tabs).toHaveLength(0)
@@ -1185,7 +1327,7 @@ it('the empty tab survives a session save while the reload waits for the new wor
   const empty = workspace.createTab('design')
   expect(await workspace.readyToReload()).toBe(true)
   workspace.activate('home')
-  await new Promise((resolve) => setTimeout(resolve, 400))
+  await sessionSaved()
   await loadShell()
   await workspace.restoreSession('home')
   expect(workspace.workspace.tabs.map((tab) => tab.id)).toEqual([empty.id])
@@ -1355,6 +1497,182 @@ it('a tab with no edit since its last copy is not captured again', async () => {
   }
 })
 
+/** a page clock the test moves, with the timers; `hide` hides the page */
+async function onPageClock(
+  run: (page: { step(ms: number): Promise<void>; hide(): void }) => Promise<void>,
+) {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  let now = 1000
+  const clock = vi.spyOn(performance, 'now').mockImplementation(() => now)
+  try {
+    workspace.startWorkspace()
+    await run({
+      async step(ms) {
+        for (let at = 0; at < ms; at += 500) {
+          now += 500
+          await vi.advanceTimersByTimeAsync(500)
+        }
+      },
+      hide() {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+        document.dispatchEvent(new Event('visibilitychange'))
+      },
+    })
+  } finally {
+    clock.mockRestore()
+    delete (document as { hidden?: boolean }).hidden
+    vi.useRealTimers()
+  }
+}
+/** a Docs tab whose copy takes `ms`: when each began, and what each held */
+async function slowCopyTab(ms: number) {
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const state = { text: 'v1', began: [] as number[] }
+  const context = await mount(tab, async () => {
+    state.began.push(performance.now())
+    const held = state.text
+    await new Promise((done) => setTimeout(done, ms))
+    return officeFile('report', 'Report.docx', held)
+  })
+  const edit = (value: string) => {
+    state.text = value
+    context.onDirty(true)
+  }
+  return { tab, state, edit }
+}
+
+it('a slow copy is followed by a pause of three times its own time, at most 20 seconds', () =>
+  onPageClock(async ({ step }) => {
+    const { state, edit } = await slowCopyTab(4000)
+    edit('v1')
+    await step(8000)
+    expect(state.began).toHaveLength(1)
+    edit('v2')
+    await step(9500)
+    expect(state.began).toHaveLength(1)
+    await step(17_000)
+    expect(state.began).toHaveLength(2)
+    expect(state.began[1]! - state.began[0]!).toBeGreaterThanOrEqual(16_000)
+    expect(text(await platform.autosave.get('report'))).toBe('v2')
+  }))
+
+it('a hidden page waits for no pause, and copies once more what was edited during a copy', () =>
+  onPageClock(async ({ step, hide }) => {
+    const { state, edit } = await slowCopyTab(6000)
+    edit('v1')
+    await step(4000)
+    expect(state.began).toHaveLength(1)
+    // an edit while the copy is made, then the page is hidden
+    edit('v2')
+    hide()
+    await step(12_500)
+    expect(text(await platform.autosave.get('report'))).toBe('v2')
+    expect(state.began).toHaveLength(2)
+    // nothing new: no third
+    await step(40_000)
+    expect(state.began).toHaveLength(2)
+    // an agent's edit on the hidden page: no pause after the slow copy either
+    edit('v3')
+    await step(10_000)
+    expect(text(await platform.autosave.get('report'))).toBe('v3')
+  }))
+
+it('copies that do not fit in storage are followed by the same pause', () =>
+  onPageClock(async ({ step }) => {
+    vi.spyOn(storage, 'write').mockImplementation(async (mutations) => {
+      if (mutations[0]?.store === 'autosaves') throw new DOMException('full', 'QuotaExceededError')
+    })
+    const asked: string[] = []
+    const tab = workspace.createTab('image', officeFile('photo', 'photo.png', 'v0'))
+    const context = await mount(tab, async (options) => {
+      asked.push(options?.small ? 'flat' : 'layers')
+      await new Promise((done) => setTimeout(done, 4000))
+      return officeFile('photo', 'photo.png', 'x')
+    })
+    context.onDirty(true)
+    await step(63_000)
+    // one try: 8 s, then 20 s of rest and the 15 s capture's turn
+    expect(asked).toEqual(['layers', 'flat', 'layers', 'flat'])
+  }))
+
+it.each(['image', 'audio'] as const)(
+  "a layered picture's copy that storage has no room for is made again as a small one (%s)",
+  async (kind) => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+    try {
+      workspace.startWorkspace()
+      const write = storage.write.bind(storage)
+      vi.spyOn(storage, 'write').mockImplementation(async (mutations) => {
+        const [first] = mutations
+        if (
+          first?.store === 'autosaves' &&
+          !first.delete &&
+          text(first.value as OfficeFile) === 'layers'
+        )
+          throw new DOMException('full', 'QuotaExceededError')
+        return write(mutations)
+      })
+      const tab = workspace.createTab(kind, officeFile('photo', 'photo.png', 'v0'))
+      const context = await mount(tab, (options) => ({
+        ...officeFile('photo', 'photo.png', options?.small ? 'flat' : 'layers'),
+        ...(kind === 'audio' && !options?.small ? { asNew: true as const } : {}),
+      }))
+      context.onDirty(true)
+      await vi.advanceTimersByTimeAsync(3100)
+      expect(text(await platform.autosave.get('photo'))).toBe('flat')
+      expect(notified()).not.toContain('recoveryFailed')
+    } finally {
+      vi.useRealTimers()
+    }
+  },
+)
+
+it("a plain sound's copy that storage has no room for is not made twice", async () => {
+  const asked: unknown[] = []
+  const tab = workspace.createTab('audio', officeFile('talk', 'talk.wav', 'v0'))
+  const context = await mount(tab, (options) => {
+    asked.push(options?.small)
+    return officeFile('talk', 'talk.wav', 'v1')
+  })
+  vi.spyOn(storage, 'write').mockRejectedValue(new DOMException('full', 'QuotaExceededError'))
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  expect(asked).toEqual([undefined])
+  expect(notified()).toContain('recoveryFailed')
+})
+
+it('a copy that is a document of its own never chooses the format of a plain Save', async () => {
+  const asked: unknown[] = []
+  const tab = workspace.createTab('audio', officeFile('take', 'take.wav', 'v0'))
+  let context!: EditorContext
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container, given): Promise<EditorHandle> => {
+      context = given
+      return {
+        save: async (options) => {
+          if (options?.background)
+            return { ...officeFile('take', 'take.gladaudio', 'copy'), asNew: true }
+          asked.push([options?.format, options?.ownFormat])
+          return officeFile('take', 'take.wav', 'v1')
+        },
+        // the file is a 24-bit WAV, which its name does not say
+        saveFormats: () => [
+          { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
+          { id: 'wav24', extensions: ['wav'], mimeType: 'audio/wav' },
+          { id: 'gladaudio', extensions: ['gladaudio'], mimeType: 'application/x-gladaudio' },
+        ],
+        dispose: vi.fn(),
+      }
+    },
+  }))
+  vi.spyOn(platform.files, 'save').mockImplementation(async (file) => file)
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  expect(tab.copy?.file.name).toBe('take.gladaudio')
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(asked).toEqual([[undefined, undefined]])
+})
+
 it('a tab restored from its copy is not captured again until an edit', async () => {
   // the copy a crash left behind
   await platform.autosave.put(officeFile('report', 'Report.docx', 'stored'))
@@ -1393,7 +1711,7 @@ it('a tab restored from its copy is not captured again until an edit', async () 
   }
 })
 
-it('a hidden page captures an unsaved tab even without a new edit', async () => {
+it('a hidden page copies an unchanged tab again only when it was touched since', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
   const hidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden')
   try {
@@ -1407,9 +1725,18 @@ it('a hidden page captures an unsaved tab even without a new edit', async () => 
     context.onDirty(true)
     await vi.advanceTimersByTimeAsync(3100)
     expect(captures).toBe(1)
+    const hide = async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      await vi.advanceTimersByTimeAsync(0)
+    }
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
-    document.dispatchEvent(new Event('visibilitychange'))
-    await vi.advanceTimersByTimeAsync(0)
+    await hide()
+    expect(captures).toBe(1)
+    // a cell half typed is no edit yet, but the capture takes it
+    window.dispatchEvent(new Event('input'))
+    await hide()
+    expect(captures).toBe(2)
+    await hide()
     expect(captures).toBe(2)
   } finally {
     delete (document as { hidden?: boolean }).hidden
@@ -1459,7 +1786,7 @@ it('an unsaved new document comes back after a crash', async () => {
   context.onDirty(true)
   await workspace.autosave(tab)
   // the tab list follows the copy shortly after
-  await new Promise((resolve) => setTimeout(resolve, 400))
+  await sessionSaved()
   // a crash: no unload handler, no last capture; the next start reads what is stored
   await loadShell()
   await workspace.restoreSession('home')
@@ -1476,7 +1803,7 @@ it('Open with on a restored never-saved tab offers no Discard', async () => {
   const context = await mount(tab, () => officeFile('new-note', 'Untitled.md', 'restored'))
   context.onDirty(true)
   await workspace.autosave(tab)
-  await new Promise((resolve) => setTimeout(resolve, 400))
+  await sessionSaved()
   await loadShell()
   await workspace.restoreSession('home')
   const dialogs = await import('../src/lib/dialogs.svelte')
@@ -1489,21 +1816,31 @@ it('Open with on a restored never-saved tab offers no Discard', async () => {
   expect(dialogs.askClose).toHaveBeenCalledWith(expect.anything(), 'code', { discard: true })
 })
 
-it('a recovery copy that cannot be written is reported once and the tab stays unsaved', async () => {
-  let content = 'v0'
-  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
-  const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
-  vi.spyOn(platform.autosave, 'put').mockRejectedValue(new Error('The disk is full'))
-  content = 'v1'
-  context.onDirty(true)
-  await workspace.autosave(tab)
-  content = 'v2'
-  context.onDirty(true)
-  await workspace.autosave(tab)
-  expect(notified().filter((message) => message === 'recoveryFailed')).toHaveLength(1)
-  expect(f.notify.mock.calls[0]![1]).toBe(true)
-  expect(tab.dirty).toBe(true)
-})
+it.each([
+  ['written', false],
+  ['made (a sound project over 2 GiB)', true],
+])(
+  'a recovery copy that cannot be %s is reported once and the tab stays unsaved',
+  async (_what, refused) => {
+    let content = 'v0'
+    const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+    const context = await mount(tab, () => {
+      if (refused) throw new Error('larger than 2 GiB in all')
+      return officeFile('report', 'Report.docx', content)
+    })
+    if (!refused)
+      vi.spyOn(platform.autosave, 'put').mockRejectedValue(new Error('The disk is full'))
+    content = 'v1'
+    context.onDirty(true)
+    await workspace.autosave(tab)
+    content = 'v2'
+    context.onDirty(true)
+    await workspace.autosave(tab)
+    expect(notified().filter((message) => message === 'recoveryFailed')).toHaveLength(1)
+    expect(f.notify.mock.calls[0]![1]).toBe(true)
+    expect(tab.dirty).toBe(true)
+  },
+)
 
 it('in Safari the restore notices say copies last 7 days unless installed', async () => {
   await workspace.restoreSession('home')
@@ -1511,7 +1848,7 @@ it('in Safari the restore notices say copies last 7 days unless installed', asyn
   const context = await mount(tab, () => officeFile('new-note', 'Untitled.md', 'typed'))
   context.onDirty(true)
   await workspace.autosave(tab)
-  await new Promise((resolve) => setTimeout(resolve, 400))
+  await sessionSaved()
   for (const safari of [false, true]) {
     f.notify.mockClear()
     await loadShell()
@@ -1593,8 +1930,10 @@ it('a failed Save As record never lets Save write the source', async () => {
   context.onDirty(true)
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect([elsewhere, disk]).toEqual(['v1', 'v0'])
-  expect(tab.saveAsFirst).toBe(true)
+  expect(tab.asks?.saveAsFirst).toBe(true)
   pickers = {}
+  // a reload forgets what only the window knew
+  f.platform = platform = createPlatform({ storage, pickers: () => pickers })
   expect(await reloadAndSave('v2')).toMatchObject({ saveAs: true })
   expect(disk).toBe('v0')
 })

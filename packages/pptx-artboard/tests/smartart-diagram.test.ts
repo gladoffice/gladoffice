@@ -173,7 +173,7 @@ describe('SmartArt data', () => {
     const group = { ...smartArt('basic-process', 800, 400, 'Step'), rotation: 30, name: 'Team' }
     doc.pages[0]!.elements.push(group)
     const { bytes, notice } = await exportPptx(doc)
-    expect(notice).toEqual([{ page: 0, kind: 'smartart', element: 'Team' }])
+    expect(notice).toEqual([{ page: 0, kind: 'smartart-shapes', element: 'Team' }])
     const opened = await openPptx(bytes)
     expect([...opened.archive.entries.keys()].some((p) => p.startsWith('ppt/diagrams/'))).toBe(
       false,
@@ -204,7 +204,7 @@ describe('SmartArt data', () => {
     const whole = { ...smartArt('basic-list', 800, 400, 'Text'), link: { url: 'https://a.test/' } }
     doc.pages[0]!.elements.push(linked, run, whole)
     const { bytes, notice } = await exportPptx(doc)
-    expect(notice.map((n) => n.kind)).toEqual(['smartart', 'smartart'])
+    expect(notice.map((n) => n.kind)).toEqual(['smartart-shapes', 'smartart-shapes'])
     const opened = await openPptx(bytes)
     const slide = opened.archive.readText('ppt/slides/slide1.xml')!
     expect(slide.match(/<p:graphicFrame>/g)).toHaveLength(1)

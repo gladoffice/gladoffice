@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Place image (docs/spec/svg-editor.md, Editing).
+import { setToastEmitter, type ToastData } from '@gladoffice/ui/toast-bus'
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -262,7 +263,7 @@ describe('place image in the editor', { timeout: 30_000 }, () => {
     expect(second.project().rootIds).toHaveLength(4)
   })
 
-  it('shapes paste where the clipboard could not be marked or read', async () => {
+  it('shapes paste where the clipboard could not be marked, and in an app that may not read it from the menu', async () => {
     stubCanvasLayout()
     const { editor, key, menu, project } = mountApp()
     systemClipboard.data = { 'text/plain': 'older' }
@@ -271,7 +272,22 @@ describe('place image in the editor', { timeout: 30_000 }, () => {
     menu('Edit', 'Copy')
     key({ key: 'v', ctrlKey: true })
     expect(project().rootIds).toHaveLength(3)
+    vi.stubGlobal('gladofficeDesktop', {})
     menu('Edit', 'Paste')
     await vi.waitFor(() => expect(project().rootIds).toHaveLength(4))
+    vi.unstubAllGlobals()
+  })
+
+  it('Edit › Paste names the keys where the clipboard may not be read, and pastes no older shapes', async () => {
+    stubCanvasLayout()
+    const { editor, menu, project } = mountApp()
+    const seen: ToastData[] = []
+    setToastEmitter((toast) => seen.push(toast))
+    editor.selection.select(['a'])
+    menu('Edit', 'Copy')
+    menu('Edit', 'Paste')
+    await vi.waitFor(() => expect(seen.at(-1)?.text).toBe('Press Ctrl+V to paste'))
+    setToastEmitter(null)
+    expect(project().rootIds).toHaveLength(2)
   })
 })

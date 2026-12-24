@@ -25,6 +25,7 @@ import {
   platformEntryErrors,
   openingListErrors,
   preloadErrors,
+  shellInEditorErrors,
   svgFontEmbedOpeningErrors,
   slidesCssErrors,
 } from './check-web-build/graph.mjs'
@@ -109,6 +110,7 @@ export {
   docsTextErrors,
   openingListErrors,
   preloadErrors,
+  shellInEditorErrors,
   SLIDES_FIRST_OPEN_CSS_BROTLI,
   slidesCssErrors,
   feature3dOffErrors,
@@ -353,6 +355,7 @@ async function main() {
   const viteManifest = JSON.parse(readFileSync(resolve(dist, '.vite', 'manifest.json'), 'utf8'))
   errors.push(...docsTextErrors(report, viteManifest))
   errors.push(...chunkCycleErrors(viteManifest))
+  errors.push(...shellInEditorErrors(viteManifest))
   // each first open's modelled time (quality.md, Budgets, First-open time)
   const graph = manifestGraph(viteManifest)
   const models = firstOpenModels(preload, graph, report)

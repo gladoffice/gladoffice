@@ -4,7 +4,7 @@
 import JSZip from 'jszip'
 import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
-import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import {
   echoStyleColor,
   fillDisplayColor,
@@ -327,12 +327,13 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
       }
       // formulas written without a cached value (e.g. by gladoffice itself) are evaluated on the fly
       let notEvaluated: NotEvaluated | undefined
-      let warnings: Warning[] | undefined
+      // copied before a calculation below opens the file again
+      const warnings: Warning[] = [...client.warnings]
       // a workbook with array formulas gets no recomputed result: its formulas show what it
       // stores, and the read warns even where every one is stored (a value may be stale after
       // an edit, also one read from an array on another sheet), so every sheet is checked
       const arrays = await arrayFormulaCells(client, wb)
-      if (arrays.length) warnings = [arrayFormulasWarning(arrays)]
+      if (arrays.length) warnings.push(arrayFormulasWarning(arrays))
       else if (pending.length) {
         const box = boundingBox(pending)
         const evaluated = await recalcRangeForRead(client, path, meta.name, box, pending.length)
@@ -388,7 +389,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         ...(keptColumns ? { columns: keptColumns.map(columnLabel) } : {}),
         features: sheetFeatures(wb, meta, result),
         ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
-        ...(warnings ? { warnings } : {}),
+        ...(warnings.length ? { warnings } : {}),
       }
       if (opts.where) {
         const cells: MatchedCell[] = []

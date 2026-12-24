@@ -4,6 +4,7 @@
 import { z } from 'zod'
 
 import { PATTERN_TYPES } from '../domain/style-color'
+import { cutText } from '../glad/excel-limits'
 
 export const richRunSchema = z
   .object({
@@ -11,6 +12,7 @@ export const richRunSchema = z
     bold: z.boolean(),
     italic: z.boolean(),
     underline: z.boolean(),
+    underlineStyle: z.enum(['double', 'singleAccounting', 'doubleAccounting']).optional(),
     strikethrough: z.boolean(),
     color: z.string().optional(),
     size: z.number().positive().optional(),
@@ -48,7 +50,10 @@ export const drawingAnchorSchema = z
 /// rewritten, instead of letting Apply succeed and every save fail.
 export const MAX_PATCH_ENTRY_BYTES = 500 * 1024 * 1024
 
-export const hexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/)
+export const hexColorSchema = z
+  .string()
+  .trim()
+  .regex(/^#[0-9A-Fa-f]{6}$/)
 
 /// styles.xml color: literal rgb, or a theme slot Excel re-resolves on theme change.
 export const themeColorSchema = z
@@ -123,6 +128,8 @@ export const workbookStyleEditSchema = z
     underline: z.boolean().optional(),
     underlineStyle: z.enum(['single', 'double']).optional(),
     strikethrough: z.boolean().optional(),
+    /// Whole-cell font <vertAlign>; null returns the cell to the baseline.
+    vertAlign: z.union([z.enum(['superscript', 'subscript']), z.null()]).optional(),
     fontFamily: z.string().min(1).max(128).optional(),
     fontSize: z.number().positive().max(409).optional(),
     /// null removes the explicit font color (back to the theme default).
@@ -154,18 +161,17 @@ export const workbookStyleEditSchema = z
   })
   .strict()
 
-/// Caps for chart strings that carry cell-derived text on the save wire.
-/// The save-request emitters clamp to these, so a long cell can never fail
-/// the whole save with a schema rejection.
-export const CHART_TEXT_WIRE_MAX = 255
-
-export const CHART_CATEGORY_WIRE_MAX = 1_024
+/// Copies of cell text, cut to the length Excel holds there: the cell keeps the
+/// whole text, so a long one must not fail the save.
+const cellCopy = (max: number) => z.string().overwrite((text) => cutText(text, max))
+export const captionSchema = cellCopy(255)
+export const chartCategorySchema = cellCopy(1_024)
 
 export const workbookChartEditSchema = z
   .object({
     /// Constrained to the charts directory — the renderer chooses the path.
     chartPath: z.string().regex(/^xl\/charts\/[A-Za-z0-9._-]+\.xml$/),
-    title: z.string().max(CHART_TEXT_WIRE_MAX).optional(),
+    title: captionSchema.optional(),
     chartType: z.enum(['column', 'bar', 'line', 'area', 'pie', 'doughnut']).optional(),
     seriesColors: z.record(z.string().regex(/^[0-9]{1,3}$/), hexColorSchema).optional(),
     /// 'none' removes the legend; a side re-positions (creating it if needed).
@@ -179,8 +185,8 @@ export const workbookChartEditSchema = z
     /// null removes that axis title. Axis-based charts only.
     axisTitles: z
       .object({
-        category: z.string().max(CHART_TEXT_WIRE_MAX).nullable().optional(),
-        value: z.string().max(CHART_TEXT_WIRE_MAX).nullable().optional(),
+        category: captionSchema.nullable().optional(),
+        value: captionSchema.nullable().optional(),
       })
       .strict()
       .optional(),
@@ -233,12 +239,19 @@ export const workbookChartEditSchema = z
       .array(
         z
           .object({
-            name: z.string().max(CHART_TEXT_WIRE_MAX),
+            name: captionSchema,
             values: z.array(z.number().finite()).max(1_000),
+            /// The empty cells among `values`, which hold 0 there.
+            blanks: z.array(z.number().int().min(0)).optional(),
             valuesRef: z.string().max(512).optional(),
-            categories: z.array(z.string().max(CHART_CATEGORY_WIRE_MAX)).max(1_000).optional(),
+            categories: z.array(chartCategorySchema).max(1_000).optional(),
             categoriesRef: z.string().max(512).optional(),
             color: hexColorSchema.optional(),
+            /// Combo charts: plot group the series joins. A fully-tagged set
+            /// re-derives the plotArea groups (single family = plain chart).
+            plot: z.enum(['barChart', 'lineChart']).optional(),
+            /// Combo charts: the series rides the secondary axis pair.
+            secondaryAxis: z.boolean().optional(),
           })
           .strict(),
       )
@@ -252,11 +265,12 @@ export const workbookChartEditSchema = z
         z
           .object({
             index: z.number().int().min(0).max(255),
-            name: z.string().max(CHART_TEXT_WIRE_MAX).optional(),
+            name: captionSchema.optional(),
             valuesRef: z.string().max(512).optional(),
             values: z.array(z.number().finite()).max(1_000).optional(),
+            blanks: z.array(z.number().int().min(0)).optional(),
             categoriesRef: z.string().max(512).optional(),
-            categories: z.array(z.string().max(CHART_CATEGORY_WIRE_MAX)).max(1_000).optional(),
+            categories: z.array(chartCategorySchema).max(1_000).optional(),
           })
           .strict()
           .refine(
@@ -296,6 +310,8 @@ export const workbookChartEditSchema = z
     { message: 'A chart edit needs at least one property.' },
   )
 
+export const shapePaintSchema = z.union([hexColorSchema, z.literal('none')])
+
 /// Edit to a visual that already lives in the file, located by the sidecar's
 /// (drawingPath, anchor index) pair. `remove` deletes the anchor (charts
 /// fail closed in the gateway); `anchor` rewrites its from/to markers.
@@ -319,9 +335,24 @@ export const workbookVisualEditSchema = z
       })
       .strict()
       .optional(),
-    /// a shape's new text, one paragraph per line, and its solid fill
+    /// GladOffice: a shape's new text, one paragraph per line
     text: z.string().max(1000).optional(),
-    fillColor: hexColorSchema.optional(),
+    /// Shape paint: explicit spPr solidFill / noFill ("none") replacing
+    /// whatever fill or style reference the shape had.
+    fillColor: shapePaintSchema.optional(),
+    lineColor: shapePaintSchema.optional(),
+    /// Target position among the part's surviving anchors (document order
+    /// is z-order); anchors without one keep their relative order.
+    zIndex: z.number().int().nonnegative().max(10_000).optional(),
+    /// a:xfrm rot in degrees clockwise; 0 clears the attribute.
+    rotation: z.number().finite().min(-360).max(360).optional(),
+    flipH: z.boolean().optional(),
+    flipV: z.boolean().optional(),
+    /// cNvPr descr; empty removes it.
+    altText: z.string().max(2_000).optional(),
+    editAs: z.enum(['twoCell', 'oneCell', 'absolute']).optional(),
+    /// cNvPr a:hlinkClick target; empty removes the link.
+    hyperlink: z.string().max(2_048).optional(),
   })
   .strict()
   .refine(
@@ -330,11 +361,16 @@ export const workbookVisualEditSchema = z
       edit.anchor !== undefined ||
       edit.image !== undefined ||
       edit.text !== undefined ||
-      edit.fillColor !== undefined,
-    {
-      message:
-        'A visual edit needs a removal, a new anchor, a replacement picture, text or a fill.',
-    },
+      edit.fillColor !== undefined ||
+      edit.lineColor !== undefined ||
+      edit.zIndex !== undefined ||
+      edit.rotation !== undefined ||
+      edit.flipH !== undefined ||
+      edit.flipV !== undefined ||
+      edit.altText !== undefined ||
+      edit.editAs !== undefined ||
+      edit.hyperlink !== undefined,
+    { message: 'A visual edit needs a removal or at least one property.' },
   )
 
 export type WorkbookStyleEdit = z.infer<typeof workbookStyleEditSchema>

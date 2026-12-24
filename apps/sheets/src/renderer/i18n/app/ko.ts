@@ -292,14 +292,16 @@ export const ko = {
     '수식을 기록했습니다 — 파일에는 저장되지만, 이 큰 통합 문서는 부분 스트리밍 방식으로 로드되어 화면의 결과가 불완전할 수 있습니다.',
   appFormulaTooExpensive:
     '이 수식은 큰 범위를 요소마다 평가하므로 계산으로 앱이 멈춥니다 — 취소되었습니다. 참조 범위를 줄인 뒤 다시 시도하세요.',
+  appMergeCleared:
+    '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 실행 취소하면 값이 복원됩니다.',
+  appMergeClearedNoUndo:
+    '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 작업이 너무 커서 실행 취소할 수 없습니다.',
   appPivotSheetNoStructural: '이 시트에는 피벗 테이블이 있어 아직 구조 변경을 지원하지 않습니다.',
   appPivotSourceNoStructural:
     '피벗 테이블은 이 시트에서 데이터를 가져옵니다 — 여기서는 행, 열, 셀을 삽입하거나 삭제할 수 없습니다. 값은 그 자리에서 변경하거나, 다른 시트에 복사본을 만들어 작업하세요.',
   appSaveErrPivotSourceShift:
     '피벗 테이블은 행 또는 열이 삽입되거나 삭제된 시트에서 데이터를 가져옵니다 — 이 상태로는 저장할 수 없습니다. 해당 변경을 실행 취소한 후 저장하세요.',
   appSaveSerializeFailed: '통합 문서를 저장할 수 없습니다. 편집 내용은 열린 상태로 유지됩니다',
-  appDeleteSpanFormulas:
-    '삭제할 행/열만 참조하는 수식이 있습니다 — 먼저 해당 수식을 수정하거나 삭제하세요.',
   appIconSetUnsupported:
     '이 아이콘 조합은 xlsx로 저장할 수 없습니다. 다른 아이콘 집합을 선택하세요.',
   appNeedFullLoadSort:
@@ -320,6 +322,10 @@ export const ko = {
   appDvNeedsIndexed:
     '데이터 유효성 검사를 편집하려면 먼저 이 시트의 인덱싱이 완료되어야 합니다 — 잠시 후 다시 시도하십시오.',
   appPivotSheetNoDuplicate: '이 시트에는 피벗 테이블이 있어 아직 시트 복제를 지원하지 않습니다.',
+  appDuplicateObjects:
+    '이 시트에는 슬라이서, 양식 컨트롤, 포함된 개체 또는 쿼리에서 불러온 표가 있어 아직 시트 복제를 지원하지 않습니다.',
+  appDuplicateVisuals:
+    '통합 문서를 저장한 후 다시 열면 복사본에 차트, 그림, 도형이 현재 파일에 있는 상태 그대로 표시됩니다.',
   appDuplicateScopedNames:
     '이 시트에는 시트 범위로 정의된 이름이 있어 아직 시트 복제를 지원하지 않습니다.',
   appMoveRowsColsUnsaved:
@@ -328,6 +334,10 @@ export const ko = {
   appNoWorkbookOpen: '열려 있는 통합 문서가 없습니다.',
   appDvListOptions: '목록: {items}',
   appDvListFromRange: '목록(범위 {range}에서)',
+  appDvListTooLong:
+    '선택 항목을 모두 합치면 {max}자를 넘어 Excel에서 열 수 없습니다. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvMessageTooLong:
+    '메시지는 Excel과 마찬가지로 {max}자까지 입력할 수 있습니다. 나머지는 보관되지 않습니다.',
   appRuleBrokenRef: '참조가 유효하지 않습니다(#REF!) — 이 규칙은 적용되지 않습니다',
   appApplyTxFailed: '이 트랜잭션을 적용할 수 없습니다.',
   appPreviewOtherWorkbook: '이 미리 보기는 다른 통합 문서의 것입니다 — 다시 만드십시오.',
@@ -403,6 +413,7 @@ export const ko = {
   appSelectTargetCellFirst: '먼저 대상 셀을 선택하십시오.',
   appConsolidateBadRef: '참조가 잘못되었습니다: {ref}.',
   appNoSheetNamed: '"{name}"(이)라는 이름의 시트가 없습니다.',
+  appSheetNameChanged: 'Excel에서는 그 시트 이름을 사용할 수 없습니다. 이제 이름은 “{name}”입니다.',
   appConsolidateEmptySources: '원본 영역이 모두 비어 있습니다.',
   appConsolidateOverlap: '출력 영역이 원본 영역과 겹칩니다 — 다른 대상 셀을 선택하십시오.',
   appConsolidateWriteFailed: '통합 결과를 쓸 수 없습니다.',
@@ -586,6 +597,16 @@ export const ko = {
   appSavingEdits: '편집 {count}개를 저장하는 중…',
   appSaved: '저장했습니다.',
   appSavingAs: '{format} 형식으로 저장하는 중…',
+  appThreadsBecameNotes:
+    '편집한 메모 스레드는 날짜와 ‘해결됨’ 표시 없이 노트로 저장되었습니다: {count}',
+  appFormulaTooLong:
+    'Excel 수식에는 최대 8,192자까지 넣을 수 있습니다. 이 수식은 입력되지 않았습니다.',
+  appCellTextCut:
+    'Excel 셀 하나에는 최대 32,767자까지 넣을 수 있습니다. 텍스트는 그 지점에서 잘렸으며 텍스트 안의 서식은 제외되었습니다.',
+  appHfTooLong:
+    '왼쪽, 가운데, 오른쪽 부분은 필드 코드를 포함해 합계 255자까지 넣을 수 있습니다. 그중 하나를 줄이세요.',
+  appSaveErrAt:
+    'Excel 파일에는 {place}에 있는 내용을 담을 수 없어 통합 문서를 저장하지 않았습니다. 해당 내용을 변경하거나 실행 취소한 뒤 다시 저장하세요.',
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
     '이 조건부 서식 규칙은 xlsx로 저장할 수 없습니다 — 다른 규칙 유형을 사용하십시오.',
@@ -1298,6 +1319,11 @@ export const ko = {
     '저장한 통합 문서가 압축 해제 후 브라우저 한도인 256 MiB를 초과해 다시 열 수 없게 됩니다.',
   appSaveOverPartLimit:
     '저장한 통합 문서의 구성 요소가 브라우저 한도인 10,000개를 초과해 다시 열 수 없게 됩니다.',
+  appCsvSavedUtf8: '{encoding}에서 표현할 수 없는 문자가 있어 UTF-8로 저장했습니다.',
+  appInvalidBytes:
+    '일부 바이트는 {encoding} 텍스트가 아니어서 �(으)로 표시됩니다. 처음 저장할 때 저장 위치를 묻기 때문에 원본은 그대로 유지됩니다.',
+  appRecoveryTextCut:
+    '복구 사본에는 셀당 32,767자만 남습니다. 전체 텍스트를 보존하려면 파일을 저장하세요.',
   appCsvOpenedDecimal: '쉼표를 소수점으로 해석해 파일을 열었습니다.',
   appCsvOpenSeparators: '쉼표를 구분 기호로 사용해 다시 열기',
   appFontsReplacedAsk: '다음 글꼴은 여기에서 사용할 수 없어 대체됩니다: {fonts}',

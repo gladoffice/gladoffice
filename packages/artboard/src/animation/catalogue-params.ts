@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Animate panel catalogue's parameter vocabulary (catalogue.ts): the controls its rows
 // share, each with its English label (a key of i18n/en.ts).
-import type { ParamOption, ParamSpec } from './catalogue'
+import type { ParamOption, ParamSpec } from './catalogue-types'
 
 export const SIDES_FROM: readonly ParamOption[] = [
   { value: 'left', label: 'From left' },

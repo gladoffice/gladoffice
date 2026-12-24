@@ -7,7 +7,7 @@
  * fresh per call so refs and state never go stale.
  */
 import { CellValueType, type ICellData } from '@univerjs/core'
-import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { ILayoutService } from '@univerjs/preset-sheets-core'
 import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
 import { regionCsvFormats } from '@gladoffice/sheets-core/region-formats'
@@ -93,7 +93,7 @@ export function handleImportCsv(ctx: DataToolsContext, choice: CsvChoice = {}): 
       return
     }
     // the CSV pipeline (and its zip writer) loads on first use
-    void Promise.all([file.arrayBuffer(), import('@gladoffice/xlsx-gateway/gateway/csv-import')])
+    void Promise.all([file.arrayBuffer(), import('@gladoffice/xlsx-gateway/glad/csv-import')])
       .then(([buffer, csv]) => {
         const text = csv.decodeCsvBuffer(new Uint8Array(buffer), LEGACY_ENCODING_BY_LANG[getLang()])
         // a .tsv names its delimiter, as File › Open takes it
@@ -105,7 +105,7 @@ export function handleImportCsv(ctx: DataToolsContext, choice: CsvChoice = {}): 
   input.click()
 }
 
-type CsvModule = typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')
+type CsvModule = typeof import('@gladoffice/xlsx-gateway/glad/csv-import')
 
 /**
  * The file's cells, read by the Region (or the decimal chosen) as an opened CSV is

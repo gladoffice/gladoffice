@@ -148,7 +148,9 @@ without a callout line draws its fill and keeps its border in the text colour`;
   `apps/pdf/tests/app/pdf-agent-markup.test.ts`: `PDF agent changes a callout's stroke
 colour through the annotation command`);
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
-  form widget, link, popup or redaction mark. `pdf_annotation_update` changes
+  form widget, link, popup or redaction mark. An annotation whose contents are locked keeps
+  its text and may be moved, restyled and deleted (`PDF agent keeps the text of an annotation
+whose contents are locked, and may move it`). `pdf_annotation_update` changes
   such an annotation as the annotation properties panel does
   (`annotationActions.update`): stroke `color` (not on notes, stamps and text boxes without a callout line), `fill`
   or `clearFill` (rectangles, ellipses, polygons, lines and text boxes), `width`
@@ -162,7 +164,7 @@ colour through the annotation command`);
   annotation's kind does not have is refused and nothing changes. `pdf_link_add` adds a link rectangle to a web address (http, https or
   mailto) or to a one-based page, as the Links tool and its dialog do (`addLink`
   through `runDocumentOp('link')`).
-- **Form fields** (`form-field-executor.ts`): `pdf_field_create` makes text,
+- **Form fields** (`form-field-ops.ts`, shared with the command line; run by `form-field-executor.ts`): `pdf_field_create` makes text,
   checkbox, radio, dropdown, list or signature fields as the Forms tools do
   (`formActions.create`, signature fields through `createSignatureField`; never
   signed); options, export values, initial values, length limits and the type
@@ -271,7 +273,14 @@ colour through the annotation command`);
   as a flat list (title, one-based level, page and the destination's `y` when it has one,
   or web link), so a list read, edited and set again keeps each position;
   `pdf_bookmarks_set` replaces the whole outline from such a list, as the
-  Bookmarks panel does (`bookmarkActions.write`); a level may go at most one
+  Bookmarks panel does (`bookmarkActions.write`). Only what differs is written
+  (`writeBookmarks`): a bookmark that stays keeps its object in the file, with what the list
+  does not hold (another file it opens, a zoom, a colour, open or closed), and a renamed one
+  keeps its target (`renaming one bookmark leaves the others byte for byte`, `adding, deleting
+and indenting a bookmark leave the others byte for byte`, in
+  `apps/pdf/tests/engine/navigation.test.ts`). A bookmark that opens another file has no page
+  here (`a bookmark to a page of another PDF is no page of this one`); one the panel moves still
+  opens it (`a bookmark that opens another file still does when it moves in the outline`). A level may go at most one
   deeper than the previous item, and links are limited to http, https and
   mailto (its check, `file-ops.ts`, is the command line's too). `pdf_links_list`
   (one-based pages), `pdf_attachments_list` and `pdf_security_read` give the items
@@ -484,7 +493,7 @@ command (`annotationActions`, `decorationActions`, `bookmarkActions`, `pageActio
 
 | Group        | Ops                                                                                                                                                                                            | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `forms`      | `pdf_fields_set`, `pdf_fields_reset`, `pdf_fields_flatten`                                                                                                                                     | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list                                                                                                                                                                                                                                                                                        |
+| `forms`      | `pdf_fields_set`, `pdf_field_create`, `pdf_field_update`, `pdf_field_delete`, `pdf_fields_reset`, `pdf_fields_flatten`                                                                         | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list. The field ops are the in-app tools' (`form-field-ops.ts`); the PDF is reopened after a new or changed field, so later ops of the batch find and fill it (`apps/pdf/tests/engine/headless-form-fields.test.ts`)                                                                        |
 | `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_insert_blank`, `pdf_pages_duplicate`, `pdf_pages_reorder`, `pdf_pages_reverse`, `pdf_pages_resize`, `pdf_pages_nup`, `pdf_pages_split_grid` | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation; N-up and grid split write `<name>-nup.pdf` and `<name>-grid.pdf` instead of opening a tab                                                                                                                                                                                                                                                                                                                           |
 | `page-files` | `pdf_pages_insert_file`, `pdf_pages_replace`, `pdf_pages_extract`, `pdf_pages_split`, `pdf_pages_crop`                                                                                         | insert and replace take `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                                                                                                                                                                                                                                                                                              |
 | `markup`     | `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`, `pdf_stamp_add`, `pdf_notes_add`, `pdf_notes_reply`, `pdf_annotation_update`, `pdf_annotation_remove`, `pdf_link_add`                    | the review annotations of the Review tab; new ones say author `--author`, else "AI"; a `pdf_textbox_add` with `pointTo` is a callout: a clear box with a dark border and a straight line from the point to the middle of the box's nearest side (nearest measured to the side, not to its middle), its `/Rect` widened to hold the line (also for the Callout tool) and the box kept as its `/RD`, which readers, moves and resizes use as its `rect`; a resize keeps the line's tip and ends the line on the new box |
@@ -706,6 +715,12 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
   `pdf apply replaces pages with pages of another PDF file`,
   `pdf apply compresses with the given JPEG encoder and keeps a PDF that would not shrink`
   (`apps/pdf/tests/engine/headless-file-ops.test.ts`)
+- `pdf apply creates, fills, renames, restyles and deletes form fields`,
+  `pdf apply sets a radio group and a list made in the same batch`,
+  `pdf apply takes the value of a deleted field out of the file`,
+  `pdf apply names the op whose tooltip a signed PDF cannot take`,
+  `pdf apply refuses field arguments as the PDF assistant does`
+  (`apps/pdf/tests/engine/headless-form-fields.test.ts`)
 - `PDF agent reads links, attachments and security as pdf read does` and
   `PDF agent moves, resizes and retypes an annotation through the annotation command`,
   `PDF agent draws polygons, polylines and callouts through the annotation command`,

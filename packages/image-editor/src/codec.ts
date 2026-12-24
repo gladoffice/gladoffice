@@ -15,7 +15,7 @@ import type { Loss } from './formats/losses'
 import type { ImageInfo } from './agent/info'
 import type { PaperId } from './brush/ids'
 import { withoutHiddenColour } from '@gladoffice/cutout/colour'
-import { blank, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
+import { blank, flatten, hasTransparency, isAdvanced, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
 export { canvasWrites, QUALITY_START, typeFor } from './save-formats'
 
@@ -56,9 +56,10 @@ export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
       | 'shape'
       | 'outside'
       | 'key'
+      | 'psdKept'
     >
   > & {
-    mask?: Pick<Layer, 'visible' | 'pixels' | 'outside'>
+    mask?: Pick<Layer, 'visible' | 'pixels' | 'outside' | 'psdKept'>
     psd?: { type: string }
     active?: true
   }
@@ -85,6 +86,12 @@ export interface Decoded {
   chosen?: [SaveType, SaveOptions][]
   /** what the file holds that a save in its format drops (formats/losses.ts) */
   loses?: Loss[]
+  /** what a PSD keeps though the picture shows without it (formats/psd.ts) */
+  undrawn?: Loss[]
+  /** a recovery copy in PSD: the parts of its picture's own file (`recoveryBytes`) */
+  own?: Uint8Array
+  /** a recovery copy's adjustment layers that came back as pixels, by name */
+  flattened?: string[]
 }
 
 /** the file's own size, when `width` × `height` is larger than the editor's limits */
@@ -200,6 +207,7 @@ async function layered(
   }
   return {
     ...(loses.length ? { loses } : {}),
+    ...(file.undrawn?.length ? { undrawn: file.undrawn } : {}),
     pixels: file.pixels ?? (await flatLayers(sized, w, h)),
     type,
     layers: sized,
@@ -207,6 +215,9 @@ async function layered(
     ...(file.paper ? { paper: file.paper } : {}),
     ...(file.info ? { info: file.info } : {}),
     ...(file.newer ? { newer: file.newer } : {}),
+    ...(file.own ? { own: file.own } : {}),
+    ...(file.flattened?.length ? { flattened: file.flattened } : {}),
+    ...(file.chosen?.length ? { chosen: file.chosen } : {}),
   }
 }
 
@@ -253,12 +264,20 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const decoded = await decodeFile(blob, all, options)
   // a camera RAW is a TIFF that is never saved over
   if (decoded.rawPreview) return decoded
+  // a recovery copy tells what its picture's own file does
+  const file = decoded.own ?? all
   // a PNG's Info (docs/spec/image-editor.md, Formats › Info), paper and colour profile
-  const { loses, ...told } = pngParts(all)
-    ? await (await import('./formats/run')).runFormat<PngReply>({ op: 'read-png', bytes: all })
-    : (await import('./formats/sniff')).toldBy(all)
-  // a layered file's own losses stay
-  return Object.assign(decoded, told, loses.length && { loses })
+  const { loses, ...told } = pngParts(file)
+    ? await (await import('./formats/run')).runFormat<PngReply>({ op: 'read-png', bytes: file })
+    : (await import('./formats/sniff')).toldBy(file)
+  // a layered file's own losses stay, and the options a recovery copy kept
+  const { chosen } = decoded
+  return Object.assign(
+    decoded,
+    told,
+    (decoded.own || loses.length) && { loses },
+    chosen && { chosen },
+  )
 }
 
 /**
@@ -558,7 +577,8 @@ export async function encodeLayers(
   // BMP and ICO: our own small writers, on the page
   if (type === 'image/bmp')
     return new Blob([(await import('./formats/bmp')).encodeBmp(await flat()).slice()], { type })
-  if (type === 'image/x-icon') return new Blob([(await icoBytes(await flat())).slice()], { type })
+  if (type === 'image/x-icon')
+    return new Blob([(await icoBytes(await flat(), o.sizes)).slice()], { type })
   const { runFormat } = await import('./formats/run')
   if (type === 'image/avif') {
     const pixels = await flat()
@@ -574,20 +594,9 @@ export async function encodeLayers(
     return new Blob([bytes.slice()], { type })
   }
   const plain = (list: readonly LayerData[]) =>
-    list.map(({ mask, ...rest }) => {
-      // what the worker needs: no adjustment values, the mask as its pixels and visibility
-      const layer: LayerData = {
-        ...rest,
-        ...(mask
-          ? {
-              mask: {
-                visible: mask.visible,
-                pixels: mask.pixels,
-                ...(mask.outside && { outside: mask.outside }),
-              },
-            }
-          : {}),
-      }
+    list.map((l) => {
+      // what the worker needs: no adjustment values
+      const layer: LayerData = { ...l }
       delete layer.adjustment
       return layer
     })
@@ -634,7 +643,7 @@ const CARRIES: ReadonlySet<SaveType> = new Set([
   GLADIMAGE_MIMETYPE,
 ])
 
-type SavedPicture = Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info'>
+type Saved = Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info'>
 
 /**
  * A Save's bytes (docs/spec/image-editor.md, Formats › Info): the opened file's EXIF, XMP and
@@ -644,7 +653,7 @@ type SavedPicture = Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 
  * `damaged`'s words when given. Here rather than in the tab, so its first open does not carry it.
  */
 export async function saveBytes(
-  doc: SavedPicture,
+  doc: Saved,
   type: SaveType,
   options?: SaveOptions | undefined,
   source?: Uint8Array | undefined,
@@ -676,36 +685,83 @@ export async function saveBytes(
   return done.bytes
 }
 
-/** whether a flat picture is all there is: one layer whose pixels are what the canvas shows */
-const isFlat = (layers: PictureDoc['layers']): boolean =>
-  !layers[1] &&
-  !isAdvanced(layers) &&
-  layers.every((l) => l.visible && l.opacity === 1 && !l.outside && !l.text)
+/** the names of the adjustment layers PSD has none of: they go there as pixels (layers/psd.ts, forPsd) */
+async function pixelsInPsd(layers: readonly LayerData[]): Promise<string[]> {
+  if (!layers.some((l) => l.adjustment)) return []
+  const { adjustmentDef } = await import('./adjust/registry')
+  return layers.flatMap((l) =>
+    l.adjustment && !adjustmentDef(l.adjustment.id)?.psd ? [l.name] : [],
+  )
+}
+
+/** a recovery copy of more layer pixels than this is flat: making the PSD takes up to 30 bytes for each */
+const LAYERED_COPY_PIXELS = 64_000_000
 
 /**
- * a picture's recovery copy as a .gladimage when `type` would flatten its layers (docs/spec/
- * gladimage.md, Recovery); undefined when it would not, or when no package can hold the picture
+ * A recovery copy's bytes (docs/spec/image-editor.md, Recovery copies): as `saveBytes` where the
+ * picture's own format `type` holds the picture (one plain layer, a .gladimage, a PSD without an
+ * adjustment PSD has none of) or its layers are too large, else a PSD of the layers. That takes along what PSD has
+ * no place for, and what else a Save writes, as one pixel saved in `type`: a restored tab reads it,
+ * and carries from it, as from the opened file.
+ * Where the PSD cannot be made (its layers' memory), the flat picture is still a copy.
  */
-export async function layeredCopy(
-  doc: SavedPicture,
+export async function recoveryBytes(
+  doc: Saved,
   type: SaveType,
-  name: string,
-  chosen: ReadonlyMap<SaveType, SaveOptions>,
-  /** the file the picture was opened from: its colour profile goes with the samples */
-  source?: Uint8Array | undefined,
-): Promise<{ bytes: Uint8Array; fileName: string; type: SaveType } | undefined> {
-  if (isFlat(doc.layers)) return
-  const { keepsLayers } = await import('./formats/save-options')
-  if (keepsLayers(doc.layers, type, chosen)) return
+  options: SaveOptions | undefined,
+  source: Uint8Array | undefined,
+  damaged?: (chunk: string) => string,
+): Promise<Uint8Array> {
+  const [first] = doc.layers
+  const area = (p: Pixels | undefined) => (p ? p.width * p.height : 0)
+  const pixels = doc.layers.reduce((sum, l) => sum + area(l.pixels) + area(l.mask?.pixels), 0)
+  const plain =
+    doc.layers.length === 1 &&
+    !isAdvanced(doc.layers) &&
+    !first!.text &&
+    !first!.outside &&
+    first!.visible &&
+    first!.opacity === 1 &&
+    first!.delay === undefined &&
+    (type !== 'image/jpeg' || !hasTransparency(first!.pixels))
+  const flattened = await pixelsInPsd(doc.layers)
+  const own =
+    type === GLADIMAGE_MIMETYPE || (type === 'image/vnd.adobe.photoshop' && !flattened.length)
+  if (plain || own || pixels > LAYERED_COPY_PIXELS)
+    return saveBytes(doc, type, options, source, damaged)
   try {
-    return {
-      bytes: await saveBytes(doc, GLADIMAGE_MIMETYPE, undefined, source),
-      fileName: `${name.replace(/\.[^.]+$/, '')}.gladimage`,
-      type: GLADIMAGE_MIMETYPE,
-    }
-  } catch (error) {
-    console.error('GladOffice could not keep the layers in a recovery copy', error)
-    return
+    const pixel = { id: 0, name: '', visible: true, opacity: 1, pixels: blank(1, 1) }
+    const file = CARRIES.has(type)
+      ? await saveBytes(
+          { ...doc, layers: [pixel], width: 1, height: 1, active: 0 },
+          type,
+          options,
+          source,
+          damaged,
+        )
+      : new Uint8Array()
+    const bytes = await saveBytes(doc, 'image/vnd.adobe.photoshop', undefined, undefined)
+    const { runFormat } = await import('./formats/run')
+    const done = await runFormat<{ bytes: Uint8Array }>(
+      {
+        op: 'finish',
+        bytes,
+        own: {
+          file,
+          chosen: options ? [[type, options]] : [],
+          flattened,
+          timing: doc.layers.map(({ delay, anim }) => ({
+            ...(delay !== undefined && { delay }),
+            ...(anim && { anim }),
+          })),
+        },
+        paper: doc.paper,
+      },
+      [bytes.buffer as ArrayBuffer],
+    )
+    return done.bytes
+  } catch {
+    return saveBytes(doc, type, options, source, damaged)
   }
 }
 
@@ -716,14 +772,17 @@ const withActive = (layers: readonly LayerData[], active?: number): readonly Lay
 /** the sizes of an ICO's pictures */
 export const ICO_SIZES = [16, 32, 48, 256] as const
 
-/** an ICO of PNGs at 16, 32, 48 and 256 px, each the picture resized to fit its square */
-export async function icoBytes(p: Pixels): Promise<Uint8Array> {
-  const [{ encodeIco }, { resizePixels }] = await Promise.all([
+/** an ICO of PNGs at `sizes` (and larger ones for a larger picture), each the picture resized to fit its square */
+export async function icoBytes(
+  p: Pixels,
+  sizes: readonly number[] = ICO_SIZES,
+): Promise<Uint8Array> {
+  const [{ encodeIco, grownSizes }, { resizePixels }] = await Promise.all([
     import('./formats/ico'),
     import('./size/resize'),
   ])
   const pngs = []
-  for (const size of ICO_SIZES) {
+  for (const size of grownSizes(sizes, Math.max(p.width, p.height))) {
     const k = size / Math.max(p.width, p.height)
     const w = Math.max(1, Math.round(p.width * k))
     const h = Math.max(1, Math.round(p.height * k))

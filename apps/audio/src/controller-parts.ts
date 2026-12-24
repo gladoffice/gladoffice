@@ -1,7 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The Audio controller's own shapes, constants and helpers (controller.svelte.ts). */
-import { isSilent, mixSteps, remap, type AudioDoc, type Channels } from '@gladoffice/audio-core'
+import {
+  isSilent,
+  mixSteps,
+  remap,
+  type AudioDoc,
+  type Channels,
+  type Track,
+} from '@gladoffice/audio-core'
 import type { Spoken } from '@gladoffice/audio-core/ops'
+
+/** The track plays as recorded: from 0, whole or cut into clips that adjoin, nothing set on it. */
+export function asRecorded(track: Track): boolean {
+  if (track.mute || track.volume !== 1 || track.pan || track.ducking) return false
+  let end = 0
+  return [...track.clips]
+    .sort((a, b) => a.at - b.at)
+    .every((clip) => {
+      const adjoins = clip.at === end
+      end += clip.length
+      return adjoins && (clip.volume ?? 1) === 1 && !clip.fadeIn && !clip.fadeOut
+    })
+}
 
 /**
  * A single mono or stereo track at volume 1 with one clip from 0: its own samples play as
@@ -16,14 +36,7 @@ function ownSamples(doc: AudioDoc): Channels | undefined {
     !track ||
     !clip ||
     track.clips.length !== 1 ||
-    track.mute ||
-    track.volume !== 1 ||
-    track.pan ||
-    track.ducking ||
-    (clip.volume ?? 1) !== 1 ||
-    clip.fadeIn ||
-    clip.fadeOut ||
-    clip.at !== 0 ||
+    !asRecorded(track) ||
     // a silence holds no samples: mixed, as zeros
     isSilent(clip.source) ||
     clip.source.length !== doc.channelCount
@@ -93,6 +106,21 @@ export function taskText(task: Task, lang: string): string {
   if (task.progress === undefined) return task.label()
   const percent = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 })
   return `${task.label()} ${percent.format(task.progress)}`
+}
+
+/** the ops that add a take at `at` seconds, under the first free name `nameOf` gives */
+export function takeOps(doc: AudioDoc, nameOf: (n: number) => string, at: number) {
+  const names = new Set(doc.tracks.map((t) => t.name))
+  let n = 1
+  while (names.has(nameOf(n))) n++
+  const name = nameOf(n)
+  const [only] = doc.tracks
+  const empty = doc.tracks.length === 1 && only && !only.clips.length
+  const ops = [
+    ...(empty ? [{ op: 'removeTrack', track: only.id }] : []),
+    { op: 'addTrack', name, file: name, at },
+  ]
+  return { name, ops }
 }
 
 /** the sound last played, for a seek or a resume that goes on with it */

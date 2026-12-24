@@ -9,6 +9,8 @@ export default {
   'app.largeFile':
     '「{name}」は大きなファイルです（{size} MB）。開いたり編集したりすると動作が遅くなる場合があります。',
   'app.saveFailed': 'PDFを保存できませんでした。編集内容は開いたままです。',
+  'app.signedSaveKeeps':
+    '署名済みPDFには追記しかできないため、署名後に削除した内容はファイルに残っています。',
   'app.signedSaveUndo':
     '署名済みPDFの新しいリビジョンとして保存しました。保存前に行ったテキストや画像の編集は、元に戻せなくなりました。',
   'welcome.open': 'PDFを開く',

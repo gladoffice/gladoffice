@@ -165,7 +165,7 @@ function drawWhole(
   shape: ShapeSource,
   width: number,
   height: number,
-): { pixels: Pixels; outside?: Outside } {
+): { pixels: Pixels; outside?: Outside | undefined } {
   const pad = Math.ceil(shape.stroke?.width ?? 0) + 2
   const points = outlines(shape.geometry).flatMap((o) => o.points)
   let [bx0, by0, bx1, by1] = [0, 0, width, height]

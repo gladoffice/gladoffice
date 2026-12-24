@@ -458,7 +458,7 @@ it("the shell control searches templates as Home does, by a name in any language
 it('the shell control marks a tab saved from delivered bytes and keeps later edits unsaved', async () => {
   const tab = await mounted()
   tab.dirty = true
-  tab.recoveryFile = { ...source, name: 'recovery' }
+  tab.copy = { file: { ...source, name: 'recovery' }, rev: 0 }
   const control = host.createShellControl({ caller: 'bridge' })
   const first = (await control.call('document_save', { tabId: tab.id, deliver: 'bytes' })) as {
     ok: true

@@ -311,7 +311,7 @@ const sameConfiguration = (a: AiConfiguration, b: AiConfiguration): boolean => {
   const fields = (c: AiConfiguration) => {
     const valid = validateConfiguration(c)
     if (valid.sealed) valid.apiKey = ''
-    return JSON.stringify(Object.entries(valid).sort(([x], [y]) => x.localeCompare(y)))
+    return JSON.stringify(Object.entries(valid).sort(([x], [y]) => x.localeCompare(y, 'en')))
   }
   return fields(a) === fields(b)
 }

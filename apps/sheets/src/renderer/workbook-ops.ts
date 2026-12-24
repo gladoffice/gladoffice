@@ -47,6 +47,7 @@ import {
   updateTableAdd,
 } from './edit-journal'
 import { t } from './i18n/locale'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import {
@@ -56,7 +57,10 @@ import {
   nextSessionTableName,
   topUndoElement,
 } from './univer-sync'
+import { aiBulkUndoGate } from './univer-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
+
+type UniverRange = ReturnType<UniverWorksheet['getRange']>
 
 export function applyAiTableAdd(
   runtime: UniverRuntime,
@@ -114,7 +118,7 @@ export function applyAiTableAdd(
     const base = raw.length === 0 ? `Column${index + 1}` : raw
     let candidate = base
     for (let suffix = 2; used.has(candidate.toLowerCase()); suffix += 1) {
-      candidate = `${base}${suffix}`
+      candidate = `${base.slice(0, 255 - String(suffix).length)}${suffix}`
     }
     used.add(candidate.toLowerCase())
     columnNames.push(candidate)
@@ -400,7 +404,7 @@ const LAYOUT_ERROR_KEYS = {
   tooManyColLines: 'appPivotTooManyColLines',
   tooManyRowLines: 'appPivotTooManyRowLines',
   needsValues: 'appPivotNeedsValues',
-} satisfies Record<PivotLayoutErrorCode, Parameters<typeof t>[0]>
+} satisfies Partial<Record<PivotLayoutErrorCode, Parameters<typeof t>[0]>>
 
 export function applyAiPivotAdd(
   runtime: UniverRuntime,
@@ -449,7 +453,9 @@ export function applyAiPivotAdd(
     })
   } catch (err) {
     if (err instanceof PivotLayoutError) {
-      throw new Error(t(LAYOUT_ERROR_KEYS[err.code], err.params), { cause: err })
+      // a code without a key comes from an agent's op only, no dialog can cause it
+      const key = Object.entries(LAYOUT_ERROR_KEYS).find(([code]) => code === err.code)?.[1]
+      throw new Error(key ? t(key, err.params) : err.message, { cause: err })
     }
     throw err
   }
@@ -871,6 +877,26 @@ export function applyGrownPivotOutput(
     `${columnLabel(oldBounds.startColumn)}${oldBounds.startRow + 1}` +
     `:${columnLabel(newEndColumn)}${newEndRow + 1}`
   )
+}
+
+/** Merges, and says how many filled cells that cleared (spreadsheet.md, Merging cells). */
+export function mergeRange(range: UniverRange, across = false, notices?: string[]): void {
+  const filled = (): number => {
+    let count = 0
+    range.forEach((_row, _column, cell) => {
+      if (cell?.f || cell?.si || cell?.p || (cell?.v ?? '') !== '') count += 1
+    })
+    return count
+  }
+  const before = filled()
+  if (across) range.mergeAcross()
+  else range.merge()
+  const count = before - filled()
+  if (count <= 0) return
+  const noUndo = aiBulkUndoGate.active && aiBulkUndoGate.dropped
+  const message = t(noUndo ? 'appMergeClearedNoUndo' : 'appMergeCleared', { count })
+  if (notices) notices.push(`merge_cells ${range.getA1Notation()}: ${message}`)
+  else showToast(message, 'info')
 }
 
 /** Excel-style default name for an inserted sheet: the lowest free SheetN. */

@@ -7,7 +7,7 @@ Part of [editors.md](../editors.md).
 ### Header and Footer (Slides P3)
 
 - **Insert › Header & Footer** (the Text panel): Date and time, updating automatically
-  (today, in the reader's format) or fixed (text as typed); Slide number; Footer (text);
+  (today, in the Region's format) or fixed (text as typed); Slide number; Footer (text);
   Don't show on title slide. **Apply** sets the current slide, **Apply to All** every
   slide; a box switched off is removed.
 - **Model:** the three boxes are text elements with `footer` (date, text, number) at
@@ -82,6 +82,45 @@ with no frame between`, `a path of two pieces eased as CSS cannot still jumps be
 - **Acceptance:** `a by-paragraph build plays paragraph by paragraph`, `paragraph builds
 round-trip through PowerPoint`.
 
+### Effects started by a click on an object (Slides)
+
+PowerPoint's Trigger › On Click of (2026-12-24): a quiz's answer that shows when its question is
+clicked, in any order, while the other clicks go on through the slide.
+
+- **Model:** `ElementAnimation.clickOn`, the id of an element of the same page, on an effect with
+  trigger `click`. With another trigger it means nothing. An element that is deleted, hidden or not
+  on the page leaves a plain click step, so the effect can still be played; an ungrouped one hands
+  it to its largest visible child, the upper of two as large (a button's label may cover it), and
+  effects that play with it to its first.
+- **Playing** (Present and both windows of presenter view): each such element has click groups of
+  its own, by `order` as the slide's are (`Timeline.triggers`). A click on it plays its next
+  group, and after the last its first again; it turns no page and uses up no click of the slide.
+  Its link, if it has one, wins. What such an effect brings in is hidden until then, and the next
+  key never waits for it. A click while the element still leaves shows it again, for good. A
+  motion path starts where the paths played so far left the element, in whatever order the
+  clicks came. Coming back to a slide shows its own clicks played and these not. In
+  presenter view a click in either window plays in both, as a link does (presentation.md, Links).
+- **Elsewhere** (the HTML, video, Remotion and HyperFrames exports, thumbnails) nothing can be
+  clicked for it, so these effects are left out: what they would bring in is visible.
+- **Animations pane:** the page's list names the element after the effect (`On click of
+{name}`), after the slide's own steps; a step moves among those of the same element. The
+  selection's pane says the same under Starts, and choosing another start drops the element. A new
+  one is not made there: a .pptx brings it, or the op below.
+- **AI, CLI and MCP:** `clickOn` of `addAnimation` and `setAnimation` (decks only; `null` makes it
+  a plain click step); `design read` lists it. The ops on a .pptx (`slides apply`) keep such
+  sequences and do not write them.
+- **Acceptance:** `a click on its element plays the effect, and the slide's clicks do not wait for
+it`, `effects started by a click on an element stay out of every other timeline`
+  `a click while the answer still fades out shows it again for good`, `each object's motion path
+starts where the shape stands` (`animation/triggers.test.ts`); `effects a click on the group
+started start by a click on its largest child, the upper of two` (`utils/ungroup.test.ts`); in a browser,
+  `e2e/web/slides-triggers.spec.ts`; `a click on an object plays its effects in turn and turns no
+page` (`PresentMode.test.ts`); `a click on an object plays its effect in both windows`
+  (`PresenterView.controls.test.ts`); `an effect started by a click on an object is listed with
+its name and keeps it until another start is chosen` (`AnimatePanel.test.ts`); `addAnimation and
+setAnimation start an effect by a click on another element` (`agent/surface-ops.test.ts`).
+  PowerPoint: pptx-mapping.md, Triggers.
+
 ### Remove Background (Slides P3)
 
 - **One dialog for every editor** (owner decision, 2026-11-02): `@gladoffice/cutout`
@@ -101,6 +140,9 @@ round-trip through PowerPoint`.
   command; Sheets uses its visual journal and undo stack. Cancel changes nothing.
   Sheets saves the replacement PNG in the selected picture's drawing relationship,
   preserving its anchor, crop, transforms and other pictures sharing the source.
+- **Code that cannot load** (offline before its first use), here or for Edit image: a toast
+  says so and the editor's keys work again (`Remove background or Edit image whose code cannot
+load says so and gives the keys back`, `RemoveBackgroundDialog.test.ts`).
 - **The dialog:** a segmented choice at the top, **One-click remove** (the default) and
   **By color**; the original picture on the left and the result on a checkerboard on the
   right; Apply and Cancel. Apply replaces the picture with the transparent PNG (one undo
@@ -204,7 +246,10 @@ SmartArt round-trips through PowerPoint as its shapes and text`.
 - **PowerPoint:** an equation saves as its picture named Equation, its LaTeX the
   picture's alternative text, so it comes back as an equation; OMML is not written
   (PowerPoint shows the picture, not an editable equation). PowerPoint's own equations
-  show as their stored picture and are listed as `text-layout` (not editable yet).
+  show as their stored picture and are listed as `text-layout` (not editable yet); moved,
+  resized, turned, animated or restacked, they stay equations in the saved file, and any
+  other change leaves the picture, which the save says (pptx-mapping.md, Saving onto the
+  original).
 - **Acceptance:** `equations round-trip through PowerPoint as pictures with their LaTeX`,
   `the equation dialog inserts and updates a formula`, `a formula the parser rejects says
 so in the UI language, not the parser’s`, `an equation that cannot be drawn says so and

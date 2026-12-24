@@ -3,7 +3,9 @@
 import type { OfficeFile, Platform } from '@gladoffice/platform'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { flushSync } from 'svelte'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { gladJsonEntries, readGlad, writeGlad } from './export/glad-package'
 import {
@@ -15,8 +17,25 @@ import {
 import { editor } from './store/editorStore.svelte'
 import { ui } from './components/uiState.svelte'
 import { overlays } from './components/overlays.svelte'
-import type { ArtboardDocument, Template } from './types'
-import { createDocument, createText } from './utils/factory'
+import type { ArtboardDocument, CanvasElement, Page, Template } from './types'
+import {
+  createDocument,
+  createFormControl,
+  createGroup,
+  createImage,
+  createLine,
+  createShape,
+  createText,
+  docFromTemplate,
+} from './utils/factory'
+import { createIconImage, createQrImage } from './utils/generated'
+import { forEachElement } from './utils/pages'
+import { restOf, sampleId } from './utils/sample'
+import { createTable } from './utils/table'
+import { keepInTemplate } from './utils/take-template'
+import { halfEmMeasurer, posterTemplate } from './agent/test-deck'
+import { keepContent } from './keep/apply'
+import { createMedia } from './media/media'
 import { exportPdf } from './export/pdf'
 import { createChart } from './chart/data'
 import { loadChartRenderer } from './chart/render'
@@ -290,6 +309,120 @@ describe('mountEditor', () => {
     expect(again.id).toBe('file-1')
     expect(again.name).toBe('poster.glad')
     handle.dispose()
+  })
+
+  describe('what opening a file and drawing it write is never an edit (template-semantics.md, Samples)', () => {
+    /** the print of each page and element, as if it had come in just now */
+    const prints = (doc: ArtboardDocument) => {
+      const print = (of: Page | CanvasElement) => [of.id, sampleId(of, 'x')]
+      const all = doc.pages.map(print)
+      for (const page of doc.pages) forEachElement(page, (el) => all.push(print(el)))
+      return Object.fromEntries(all) as Record<string, string>
+    }
+    /** saved, opened in the editor and every page shown, its pictures loaded */
+    async function open(doc: ArtboardDocument): Promise<ArtboardDocument> {
+      const bytes = await writeGlad(doc)
+      const host = container()
+      const file = { id: 'f', name: 'a.glad', bytes, mimeType: GLADOFFICE_MIME, lastModified: 0 }
+      const handle = await mountEditor(host, context({ file }))
+      for (const at of doc.pages.keys()) {
+        editor.setPageIndex(at)
+        flushSync()
+        for (const img of host.querySelectorAll('img')) img.dispatchEvent(new Event('load'))
+        await new Promise(requestAnimationFrame)
+      }
+      const opened = JSON.parse(JSON.stringify(editor.doc)) as ArtboardDocument
+      handle.dispose()
+      host.remove()
+      return opened
+    }
+    beforeEach(() => {
+      // jsdom loads no picture: each has loaded here, in a shape no file says
+      vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(640)
+      vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(90)
+    })
+
+    const TEMPLATES = join(__dirname, '../../templates/templates')
+    // every template is too slow here: a spread sample, and two whose shapes have a sure kind
+    const all = readdirSync(TEMPLATES).filter((f) => f.endsWith('.json'))
+    const spread = all.sort().filter((_, i) => i % Math.ceil(all.length / 8) === 7)
+    it.each([
+      'mobile-app-nature-stage-programme-g6568.json',
+      'presentation-a-bowl-your-way-g10181.json',
+      ...spread,
+    ])(
+      '%s',
+      async (name) => {
+        const picture = '"data:image/webp;base64,UklGRg=="'
+        const text = readFileSync(join(TEMPLATES, name), 'utf8').replace(/"asset:[^"]*"/g, picture)
+        const doc = docFromTemplate(JSON.parse(text) as Template)
+        const once = await open(doc)
+        expect(prints(once)).toEqual(prints(doc))
+        expect(prints(await open(once))).toEqual(prints(doc))
+      },
+      120_000,
+    )
+
+    it('every kind of thing a person puts on a page, and the page after it', async () => {
+      const at = (i: number) => ({ x: 60 + (i % 3) * 320, y: 60 + Math.floor(i / 3) * 220 })
+      const size = { width: 260, height: 160 }
+      const png = 'data:image/png;base64,bWluZQ=='
+      const video = {
+        kind: 'video',
+        src: 'data:video/mp4;base64,AA==',
+        mimeType: 'video/mp4',
+      } as const
+      const kinds: ((o: { x: number; y: number }) => CanvasElement)[] = [
+        (o) => createLine({ ...o, width: 260, height: 4 }),
+        (o) => createLine({ ...o, width: 260, height: 4, endCap: 'arrow' }),
+        (o) => createLine({ ...o, width: 260, height: 4, rotation: 30 }),
+        (o) => createShape({ ...o, ...size, fill: '#eeeeee' }),
+        (o) => createShape({ ...o, ...size, shapeId: 'arrow-right' }),
+        (o) => createShape({ ...o, width: 24, height: 24, shapeId: 'ellipse' }),
+        (o) => createShape({ ...o, ...size, path: 'M0 50 L100 40', ink: true }),
+        (o) => createImage({ ...o, ...size, src: png }),
+        (o) => createImage({ ...o, ...size, src: png, equation: 'x^2' }),
+        (o) =>
+          createIconImage(
+            { name: 'star', markup: '<path d="M1 1h9"/>', color: '#112233', strokeWidth: 2 },
+            o,
+          ),
+        (o) =>
+          createQrImage(
+            { text: 'https://mine.example', color: '#000000', background: '#ffffff' },
+            o,
+          ),
+        (o) => createTable({ ...o, ...size, rows: 2, cols: 2 }),
+        (o) => createChart({ ...o, ...size }),
+        (o) => createMedia({ ...o, ...size, ...video }),
+        (o) => createFormControl('text', o),
+        (o) => createText({ ...o, text: '✦', fontSize: 40 }),
+        (o) =>
+          createGroup({ ...o, ...size, children: [createShape(size), createLine({ width: 90 })] }),
+        (o) =>
+          createText({
+            ...o,
+            text: 'Words of my own',
+            width: 260,
+            link: { url: 'https://a.example' },
+          }),
+      ]
+      const doc: ArtboardDocument = {
+        ...createDocument({ width: 1080, height: 1350 }),
+        kind: 'deck',
+      }
+      doc.pages[0]!.elements = kinds.map((make, i) => make(at(i)))
+      const { pages } = keepContent(doc, posterTemplate('b', 'B', '#003366'), {
+        measurer: halfEmMeasurer,
+      })
+      keepInTemplate(doc, pages, 'b')
+      expect(restOf(doc.pages, 0)).toHaveLength(1)
+      const once = await open(doc)
+      expect(prints(once)).toEqual(prints(doc))
+      const twice = await open(once)
+      expect(prints(twice)).toEqual(prints(doc))
+      expect(restOf(twice.pages, 0)).toHaveLength(1)
+    })
   })
 
   it('an untitled design that takes a template in place keeps its name', async () => {
@@ -1646,6 +1779,32 @@ describe('Save as type for PowerPoint decks', () => {
     expect(converted).toHaveLength(2)
     // back to PowerPoint's own format
     expect((await handle.save({ format: 'pptx' })).name).toBe('Talk.pptx')
+    handle.dispose()
+  })
+
+  it('saving as .ppt or .odp says what PowerPoint cannot hold, once the file is made', async () => {
+    let works = false
+    const handle = await mountEditor(
+      container(),
+      context({
+        file: deck(),
+        fromPptx: async () => ({
+          ...imported(),
+          save: async () => ({ bytes: pptxStub('saved'), skipped: works ? 0 : 2 }),
+        }),
+        canConvertFromPptx: async () => true,
+        convertFromPptx: async () => {
+          if (!works) throw new Error('stopped')
+          return new Uint8Array(OLE)
+        },
+      }),
+    )
+    clearToast()
+    await expect(handle.save({ format: 'ppt' })).rejects.toThrow('stopped')
+    expect(lastToast()?.text ?? null).toBeNull()
+    works = true
+    await handle.save({ format: 'ppt' })
+    expect(lastToast()?.text).toBe('2 elements could not be exported to PowerPoint')
     handle.dispose()
   })
 

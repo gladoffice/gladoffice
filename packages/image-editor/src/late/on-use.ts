@@ -176,4 +176,26 @@ export const onUse = {
   maxSize: 'Max size',
   // the preview draws the found pixels red instead of filling them
   showMask: 'Show the mask',
+  patchSourceHint:
+    'Draw round what should go, or use the selection, then drag it onto the area to copy from',
+  shortcutTools: 'Tools',
+  shortcutColors: 'Colors',
+  shortcutSelection: 'Selection',
+  shortcutFile: 'File',
+  maskThumbHint:
+    'Click to paint on the mask. ⇧-click turns it off or on, ⌥-click shows it alone, ⌘-click selects it.',
+  makeSelection: 'Make selection',
+  nudge: 'Move by 1 px',
+  nudgeMore: 'Move by 10 px',
+  toolNext: 'Next tool in the group',
+  toolNextKeys: "⇧ and the tool's letter",
+  holdHand: 'Hold for the hand',
+  holdZoom: 'Hold for zoom',
+  brushPresetStep: 'Previous, next brush preset',
+  brushDrag: 'Brush size across, hardness up and down',
+  brushDragKeys: '⌥-right-drag',
+  brushDragKeysMac: '⌃⌥-drag',
+  stepBackward: 'Step backward',
+  fillForeground: 'Fill with foreground color',
+  fillBackground: 'Fill with background color',
 }

@@ -3,11 +3,14 @@
 import {
   blankXlsxBuffer,
   DECIMAL_CHOICES,
+  decodeCsv,
   decodeCsvBuffer,
   DELIMITER_CHOICES,
   type CsvChoice,
   parseCsvAuto,
-} from '@gladoffice/xlsx-gateway/gateway/csv-import'
+} from '@gladoffice/xlsx-gateway/glad/csv-import'
+import { TEXT_ENCODING_LABELS } from '@gladoffice/platform/text'
+import { dedupeSheetName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { CliError, EXIT, type Warning } from '../result'
 import { flagString, type ParsedArgs } from '../args'
@@ -72,9 +75,15 @@ export async function csvToXlsx(
   const region = marks === undefined ? undefined : { marks, shortDate: regionFormats().shortDate }
   const { XlsxEngineClient } = await import('./xlsx-engine')
   const client = new XlsxEngineClient()
+  const { text, encoding, lossy } = decodeCsv(bytes)
+  if (lossy)
+    warn({
+      code: 'invalid_bytes',
+      message: `some bytes of the CSV are not ${TEXT_ENCODING_LABELS[encoding]} text; each becomes U+FFFD`,
+    })
   try {
     const opened = await client.openCsv(
-      new TextEncoder().encode(decodeCsvBuffer(bytes)),
+      new TextEncoder().encode(text),
       new Uint8Array(await blankXlsxBuffer(sheetName, region !== undefined)),
       `${sheetName}.csv`,
       region,
@@ -94,13 +103,12 @@ export async function csvToXlsx(
 
 /** Excel sheet name from a file stem: forbidden characters become `_`, edge apostrophes go, 31 chars max. */
 export function sheetNameFromStem(stem: string): string {
-  const name = stem
-    .replace(/[\\/?*[\]:]/g, '_')
-    .replace(/^'+|'+$/g, '')
-    .slice(0, 31)
-    .replace(/'+$/, '')
-  return name || 'Sheet1'
+  return stem ? dedupeSheetName(stem) : 'Sheet1'
 }
 
 /** The warning codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const CSV_WARNING_CODES = ['csv_truncated', 'other_sheets_not_exported'] as const
+export const CSV_WARNING_CODES = [
+  'csv_truncated',
+  'invalid_bytes',
+  'other_sheets_not_exported',
+] as const

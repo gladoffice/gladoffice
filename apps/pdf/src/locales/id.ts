@@ -9,6 +9,8 @@ export default {
   'app.largeFile':
     '"{name}" adalah file besar ({size} MB). Membuka dan mengeditnya mungkin lambat.',
   'app.saveFailed': 'PDF tidak dapat disimpan. Hasil edit Anda masih terbuka.',
+  'app.signedSaveKeeps':
+    'PDF yang ditandatangani hanya dapat ditambahi: apa yang Anda hapus sejak ditandatangani masih ada di file.',
   'app.signedSaveUndo':
     'Disimpan sebagai revisi baru PDF yang ditandatangani. Edit teks dan gambar yang dilakukan sebelum penyimpanan tidak dapat diurungkan lagi.',
   'welcome.open': 'Buka PDF',

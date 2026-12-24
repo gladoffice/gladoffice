@@ -38,7 +38,10 @@ export const SHEETS_FIRST_OPEN_BROTLI = 1665 * 1024
 // headroom for later Docs work).
 // owner decision, 2026-12-11 (946 → 947 KiB: measured 968,830 B, 126 B over): the context menu's
 // focus ring drawn inset on its items and none on the menu itself (fix/context-menu-focus-ring)
-export const DOCS_FIRST_OPEN_BROTLI = 947 * 1024
+// decision 2026-12-24 (947 → 950 KiB: measured 969,740 B, 12 B over): the opening's words for a
+// file that cannot open now load on use; what is left is the code of the release's Track Changes,
+// notes and comment corrections, needed with the document
+export const DOCS_FIRST_OPEN_BROTLI = 950 * 1024
 /**
  * quality.md (Budgets): the CSS of the artboard editor's opening (Slides, Design, Website &
  * App), `editor-preload.json` → `opening.slides`, Brotli: the measured size plus about 3 %.
@@ -148,12 +151,37 @@ export function chunkCycleErrors(viteManifest) {
   return errors
 }
 
+/**
+ * The entries but the shell's (index.html) reach the shell's chunk by no import: main.ts would
+ * start a second shell inside the editor's frame. A worker is a build of its own, without it.
+ */
+export function shellInEditorErrors(viteManifest) {
+  const graph = manifestGraph(viteManifest)
+  const shell = viteManifest['index.html']?.file
+  const errors = []
+  for (const [key, { file, isEntry }] of Object.entries(viteManifest)) {
+    if (!isEntry || file === shell) continue
+    const path = new Map([[file, file]])
+    for (const [at, chain] of path) {
+      const { imports = [], dynamicImports = [] } = graph.get(at) ?? {}
+      for (const dep of imports) if (!path.has(dep)) path.set(dep, `${chain} → ${dep}`)
+      for (const dep of dynamicImports)
+        if (!path.has(dep)) path.set(dep, `${chain} → import() ${dep}`)
+    }
+    if (path.has(shell))
+      errors.push(
+        `${key} can load the shell's own start, apps/web/src/main.ts, inside an editor: ${path.get(shell)} (architecture.md, Chunk grouping rules 10)`,
+      )
+  }
+  return errors
+}
+
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
 const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|@univerjs\/(?:sheets-)?find-replace\/lib\/(?:es|cjs)\/index\.js$|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:calc-settle|error-checking|find-feature|lazy-find|sparse-find|replace-autosearch|shape-draw|touch-scroll|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|print-html|print-visuals|region-paste|table-export|text-to-columns|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|@univerjs\/(?:sheets-)?find-replace\/lib\/(?:es|cjs)\/index\.js$|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:calc-settle|error-checking|find-feature|lazy-find|sparse-find|replace-autosearch|shape-draw|touch-scroll|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|page-break-preview|print-html|print-scale|print-settings|print-visuals|region-paste|table-export|text-to-columns|validation-limits|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /**
  * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-help`, `dist-docs`): Cloudflare

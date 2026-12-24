@@ -283,6 +283,13 @@ export const en = {
     'Formula recorded — it saves to the file, but the on-screen result may be incomplete because this large workbook streams partially.',
   appFormulaTooExpensive:
     'This formula evaluates a large range once per element — the computation would freeze the app, so it was cancelled. Narrow the referenced range and try again.',
+  appFormulaTooLong: 'Excel takes at most 8,192 characters in a formula. This one was not entered.',
+  appCellTextCut:
+    'Excel holds at most 32,767 characters in a cell. The text was cut there, and formats inside it were left out.',
+  appMergeCleared:
+    'Merging keeps only the first value. {count, plural, one {# cell} other {# cells}} cleared. Undo brings the values back.',
+  appMergeClearedNoUndo:
+    'Merging keeps only the first value. {count, plural, one {# cell} other {# cells}} cleared. This is too large to undo.',
   appPivotSheetNoStructural:
     'This sheet contains a PivotTable — structural changes are not supported yet.',
   appPivotSourceNoStructural:
@@ -297,8 +304,6 @@ export const en = {
     "The saved workbook would exceed the browser's 256 MiB expanded limit, so it could not be opened again.",
   appSaveOverPartLimit:
     "The saved workbook would exceed the browser's 10,000-part limit, so it could not be opened again.",
-  appDeleteSpanFormulas:
-    'A formula references only the deleted rows/columns — update or remove it first.',
   appIconSetUnsupported:
     'This icon combination cannot be saved to xlsx — please choose a different icon set.',
   appNeedFullLoadSort:
@@ -321,6 +326,10 @@ export const en = {
     'Editing data validation needs this sheet fully indexed first — try again in a moment.',
   appPivotSheetNoDuplicate:
     'This sheet contains a PivotTable — duplicating it is not supported yet.',
+  appDuplicateObjects:
+    'This sheet has slicers, form controls, embedded objects or a table loaded from a query — duplicating it is not supported yet.',
+  appDuplicateVisuals:
+    'The copy shows its charts, pictures and shapes once the workbook is saved and opened again, as they are in the file now.',
   appDuplicateScopedNames:
     'This sheet has sheet-scoped defined names — duplicating it is not supported yet.',
   appMoveRowsColsUnsaved:
@@ -328,6 +337,9 @@ export const en = {
   appNoWorkbookOpen: 'No workbook is open.',
   appDvListOptions: 'List: {items}',
   appDvListFromRange: 'List (from range {range})',
+  appDvListTooLong:
+    'The choices hold more than {max} characters together, which Excel does not open. Put them in cells and choose that range.',
+  appDvMessageTooLong: 'The message can hold {max} characters, as in Excel. The rest is not kept.',
   appRuleBrokenRef: 'Broken reference (#REF!) — this rule can never apply',
   appApplyTxFailed: 'Unable to apply the transaction.',
   appPreviewOtherWorkbook: 'The preview belonged to a different workbook — create a new one.',
@@ -395,6 +407,7 @@ export const en = {
   appSelectTargetCellFirst: 'Select the target cell first.',
   appConsolidateBadRef: 'Not a valid reference: {ref}.',
   appNoSheetNamed: 'No sheet named "{name}".',
+  appSheetNameChanged: 'Excel does not take that sheet name. It is now "{name}".',
   appConsolidateEmptySources: 'The source areas are empty.',
   appConsolidateOverlap: 'The output area overlaps a source area — pick another target cell.',
   appConsolidateWriteFailed: 'Unable to write the consolidation.',
@@ -490,6 +503,12 @@ export const en = {
   appOpenFailed: 'Unable to open the workbook.',
   appCsvCut:
     'Only part of this file was opened: a sheet holds at most 1,048,576 rows and 16,384 columns.',
+  // {encoding}: a name such as Western (Windows-1252), never translated
+  appCsvSavedUtf8: 'Saved as UTF-8, as some characters do not exist in {encoding}.',
+  appInvalidBytes:
+    'Some bytes are not {encoding} text and show as \uFFFD. The first Save asks where, so the original stays as it is.',
+  appRecoveryTextCut:
+    'The recovery copy keeps only 32,767 characters of a cell. Save the file to keep the whole text.',
   // an ambiguous CSV's notice and its button (spreadsheet.md, CSV delimiter)
   appCsvOpenedDecimal: 'Opened with commas as decimal marks.',
   appCsvOpenSeparators: 'Open with commas as separators',
@@ -544,6 +563,8 @@ export const en = {
   appSelectRepeatRows: 'Select the rows to repeat first.',
   appRowsRepeat: 'Rows {rows} repeat on every printed page',
   appHfNeedsFile: 'Open an XLSX file first — headers and footers save into the file.',
+  appHfTooLong:
+    'The left, center and right parts can hold 255 characters together, with their field codes. Shorten one of them.',
   appActiveSheetUnavailable: 'The active sheet is unavailable.',
   appHfUpdated: 'Header & footer updated — save with ⌘S.',
   appPdfNeedsFullLoad: 'PDF export needs the fully loaded workbook — wait for loading to finish.',
@@ -595,7 +616,11 @@ export const en = {
   appSavingEdits: 'Saving {count} edit(s)…',
   appSaved: 'Saved.',
   appSavingAs: 'Saving as {format}…',
+  appThreadsBecameNotes:
+    'Edited comment threads were saved as notes, without dates and the “resolved” mark: {count}',
   appSaveFailed: 'Unable to save the workbook.',
+  appSaveErrAt:
+    'The workbook was not saved, as an Excel file cannot hold what is at {place}. Change or undo that, then save again.',
   appCfRuleUnsaveable:
     'This conditional formatting rule cannot be saved to xlsx — switch to another rule type.',
   appSaveErrX14Dv:

@@ -4,14 +4,12 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { GLADIMAGE_MIMETYPE } from '@gladoffice/platform/zip-head'
-import { icc, page, tiffBlock } from './file-parts'
 import { press, stubBrowser } from './harness'
 import type { LayerData } from '../src/codec'
 import type { FormatRequest } from '../src/formats/formats.worker'
 import { dec, enc } from '@gladoffice/gladformat'
 import { encodePng } from '@gladoffice/platform/png'
 import { newerFormatOf } from '@gladoffice/platform/newer-format'
-import * as layerKeys from '../src/layer-keys'
 
 // the formats worker's answer, run here (jsdom has no worker)
 vi.mock('../src/formats/run', () => ({
@@ -19,7 +17,7 @@ vi.mock('../src/formats/run', () => ({
     (await import('../src/formats/formats.worker')).answer(request),
 }))
 
-const { decode, encodeLayers, layeredCopy, typeFor } = await import('../src/codec')
+const { decode, encodeLayers, recoveryBytes, typeFor } = await import('../src/codec')
 const { FORMATS } = await import('../src/save-formats')
 const { gladImageEntries, gladimageFolderFormat, packGladImage, readGladImage, unpackGladImage } =
   await import('../src/formats/gladimage')
@@ -113,76 +111,26 @@ describe('.gladimage in the editor', () => {
     ])
   })
 
-  it("a layered picture's recovery copy is a .gladimage, a Save its own format", async () => {
-    const { handle } = await mounted('Poster.png')
+  it("a .gladimage's recovery copy is a .gladimage", async () => {
+    const { handle } = await mounted('Poster.gladimage')
     await edit()
     const recovery = await handle.save({ background: true })
     expect([recovery.name, recovery.mimeType]).toEqual(['Poster.gladimage', GLADIMAGE_MIMETYPE])
     expect(readGladImage(unpackGladImage(recovery.bytes)).layers).toHaveLength(3)
-    const own = await handle.save()
-    expect([own.name, own.mimeType]).toEqual(['Poster.png', 'image/png'])
   })
 
-  it('one layer gets a layered recovery copy when a flat file would lose what it holds', async () => {
-    const one: LayerData = {
-      name: 'Photo',
-      visible: true,
-      opacity: 1,
-      pixels: solid([9, 9, 9, 255]),
-    }
+  it('a recovery copy keeps the pixels outside the canvas', async () => {
     const outside = { x: -1, y: 0, pixels: { ...solid([1, 2, 3, 255]), width: 1, height: 12 } }
-    const copyOf = async (more: Partial<LayerData>) => {
-      const doc = { layers: [{ id: 1, ...one, ...more }], width: 4, height: 3, active: 0 }
-      return (await layeredCopy(doc as never, 'image/jpeg', 'Beach.jpg', new Map()))?.fileName
-    }
-    // a plain photo stays the file's own type, which keeps its EXIF and saves in place
-    expect(await copyOf({})).toBeUndefined()
-    for (const more of [
-      { outside },
-      { mask: { visible: true, pixels: solid([255, 255, 255, 255]) } },
-      { text: { spec: { box: {} }, box: [0, 0, 1, 1] } as never },
-      { shape: { geometry: {} } as never },
-      { opacity: 0.5 },
-      { visible: false },
-    ])
-      expect(await copyOf(more), Object.keys(more)[0]).toBe('Beach.gladimage')
-  })
-
-  it('a recovery copy keeps the colour profile of the file it was opened from', async () => {
-    const doc = {
-      layers: layers.map((l, id) => ({ id, ...l })),
-      width: 4,
-      height: 3,
-      active: 0,
-      paper: 'smooth',
-    }
-    const wide = tiffBlock([page(4, 8, [[34675, 7, icc('p3')]])])
-    const copy = await layeredCopy(doc as never, 'image/tiff', 'Scan.tif', new Map(), wide)
-    const files = unpackGladImage(copy!.bytes)
-    expect(files.get(JSON.parse(dec(files.get('image.json')!)).color)).toEqual(icc('p3'))
-  })
-
-  it('a plain Save of a tab restored from its .gladimage copy writes the own format, no card', async () => {
-    const { handle } = await mounted('Poster.gladimage')
-    const own = await handle.save({ format: 'png', ownFormat: true })
-    expect([own.name, own.mimeType]).toEqual(['Poster.png', 'image/png'])
-    expect(document.querySelector('[data-pe-dialog]')).toBeNull()
+    const layer = { id: 1, ...layers[0]!, outside }
+    const doc = { layers: [layer], width: 4, height: 3, active: 0, paper: 'smooth' }
+    const bytes = await recoveryBytes(doc as never, 'image/jpeg', undefined, undefined)
+    const back = await decode(new Blob([bytes.slice()]), { bytes })
+    expect(back.layers![0]!.outside).toMatchObject({ x: -1, y: 0 })
   })
 
   it('a plain Save of an unchanged file keeps its bytes though the shell names its format', async () => {
     const { handle, bytes } = await mounted('Poster.png')
     expect((await handle.save({ format: 'png', ownFormat: true })).bytes).toBe(bytes)
-  })
-
-  it('a recovery copy that no .gladimage can hold is the file’s own type', async () => {
-    const { handle } = await mounted('Poster.png')
-    await edit()
-    const pack = vi.spyOn(layerKeys, 'keyLayers').mockImplementationOnce(() => {
-      throw new Error('too large')
-    })
-    const copy = await handle.save({ background: true })
-    expect(pack).toHaveBeenCalledOnce()
-    expect([copy.name, copy.mimeType]).toEqual(['Poster.png', 'image/png'])
   })
 
   it('a .gladimage of a newer minor version asks where its first Save goes; a newer major is named', async () => {

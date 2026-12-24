@@ -254,6 +254,7 @@ export default {
   lossNotKept: 'Lưu tại đây sẽ không giữ lại những nội dung sau của tệp: {items}.',
   lossAsks: 'Lần lưu đầu tiên sẽ hỏi nơi lưu, để bản gốc có thể được giữ nguyên.',
   lossPages: 'các trang khác',
+  lossDrawings: 'các bản vẽ riêng cho từng kích thước của biểu tượng',
   lossFrames: 'hoạt ảnh',
   lossLayers: 'các lớp Photoshop',
   lossBits: 'độ sâu màu trên 8 bit mỗi kênh',
@@ -268,11 +269,20 @@ export default {
   lossMaskEdges: 'mật độ và độ mờ viền của mặt nạ',
   lossOutside: 'các phần lớp nằm ngoài ảnh',
   lossAdjustments: 'một số lớp điều chỉnh và lớp tô',
+  lossAdjustmentParts: 'một số cài đặt của lớp điều chỉnh',
+  lossKnockout: 'đục lỗ (knockout)',
+  lossArtboards: 'bảng vẽ',
+  lossArtboardsMoved: 'Cắt, xoay, lật hoặc đổi kích thước ảnh sẽ xóa các bảng vẽ.',
   lossGuides: 'đường dẫn hướng',
   lossChannels: 'kênh alpha',
   lossPaths: 'đường path đã lưu',
   lossComps: 'tổ hợp lớp',
+  lossGeo: 'vị trí trên bản đồ (GeoTIFF)',
   lossMotion: 'video của ảnh động',
+  lossUndrawn:
+    'Ảnh hiển thị không có những nội dung sau, nhưng lưu dưới dạng PSD sẽ giữ lại: {items}.',
   lossHdr: 'Khi lưu, bản đồ độ lợi HDR bị bỏ đi, nên ảnh trông kém sáng hơn trên màn hình HDR.',
+  restoredFlat:
+    'Đã khôi phục từ bản sao khôi phục. Các lớp điều chỉnh này giờ là điểm ảnh: {layers}',
   lossColors: 'Các màu ngoài sRGB đã được chuyển sang sRGB; khi lưu sẽ ghi các màu đã chuyển đổi.',
 } satisfies Record<keyof typeof en, string>

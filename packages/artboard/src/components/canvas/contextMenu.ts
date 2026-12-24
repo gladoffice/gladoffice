@@ -119,7 +119,7 @@ export function elementItems(opts: CanvasMenuOptions = {}): MenuItem[] {
         document.execCommand('copy')
       },
     },
-    { label: t('Paste'), shortcut: '⌘V', onClick: () => void pasteClipboard() },
+    pasteItem(),
     'divider',
   ]
   if (single?.type === 'table' && !locked) items.push(...tableMenuItems(single), 'divider')
@@ -333,11 +333,13 @@ export function newComment() {
 const sayPasteKeys = () =>
   toast(t('Press {key} to paste', { key: platformShortcuts('⌘V', locale.current) }))
 
-/** The menu's Paste: the system clipboard through the canvas's own paste; where it may not be
- * read, the editor's own copy, else the keys that paste. */
-async function pasteClipboard() {
-  if (!(await pasteFromMenu(document.body)) && !editor.paste()) sayPasteKeys()
-}
+/** The menu's Paste: the system clipboard through the canvas's own paste */
+const pasteItem = (): MenuItem => ({
+  label: t('Paste'),
+  shortcut: '⌘V',
+  command: 'canvas.paste',
+  onClick: () => void pasteFromMenu(document.body, () => editor.paste(), sayPasteKeys),
+})
 
 /** The slide background's menu, PowerPoint's: paste; ruler, gridlines and guides; the
  * slide's own commands; its background; a comment */
@@ -346,7 +348,7 @@ export function pageItems(): MenuItem[] {
   /** a video's pages are its scenes (docs/spec/video.md, 2) */
   const scene = isVideo(editor.doc)
   return [
-    { label: t('Paste'), shortcut: '⌘V', onClick: () => void pasteClipboard() },
+    pasteItem(),
     { label: t('Select all'), shortcut: '⌘A', onClick: () => editor.selectAll() },
     'divider',
     {
@@ -506,6 +508,7 @@ export function openTextMenu(x: number, y: number, id: string) {
     {
       label: t('Paste'),
       shortcut: '⌘V',
+      command: 'canvas.pasteText',
       onClick: () =>
         void navigator.clipboard
           ?.readText()

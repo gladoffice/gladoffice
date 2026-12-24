@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EntrySource, MutationPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
-import { canonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
-import { sheetParts } from '@gladoffice/xlsx-gateway/gateway/formula-results'
+import type { EntrySource, MutationPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { canonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
+import { sheetParts } from '@gladoffice/xlsx-gateway/glad/formula-results'
+import { placeSheetChild } from '@gladoffice/xlsx-gateway/glad/sheet-children'
 import type { PartPatch, SheetRows } from '@gladoffice/xlsx-wasm'
 
 export interface StreamingEntrySource extends EntrySource {
@@ -36,7 +37,7 @@ export function projectedXml(parts: SheetRows, part: string): string {
   // The normal planner can infer an absent dimension from a full worksheet.
   // A projection must carry the extent of the skipped rows as well.
   if (!/<dimension\b/.test(xml)) {
-    xml = xml.replace(/(<worksheet\b[^>]*>)/, `$1<dimension ref="${parts.dimension}"/>`)
+    xml = placeSheetChild(xml, 'dimension', `<dimension ref="${parts.dimension}"/>`)
   }
   return xml
 }

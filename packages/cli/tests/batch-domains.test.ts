@@ -314,6 +314,10 @@ describe.each(CASES)('$domain apply batches', (c) => {
   })
 
   it(`${c.domain} apply best-effort applies the ops around a bad one and lists it for retry`, async () => {
+    // these stop at the bad one (batch-in-order.test.ts)
+    const stops = ['image', 'audio'].includes(c.domain)
+    const batch = { total: 3, applied: stops ? 1 : 2, failed: 1, skipped: stops ? 1 : 0 }
+    const retry = stops ? [1, 2] : [1]
     const dir = tempDir()
     const file = await c.make(dir)
     const r = await cli(
@@ -323,13 +327,13 @@ describe.each(CASES)('$domain apply batches', (c) => {
     expect(r.code, r.stdout).toBe(0)
     const out = r.json()
     expect(out.status).toBe('partial')
-    expect(out.detail.batch).toEqual({ total: 3, applied: 2, failed: 1, skipped: 0 })
+    expect(out.detail.batch).toEqual(batch)
     expect(out.detail.failures).toHaveLength(1)
     expect(out.detail.failures[0]).toMatchObject({ index: 1, op: c.bad.op })
     expect(typeof out.detail.failures[0].code).toBe('string')
     expect(typeof out.detail.failures[0].message).toBe('string')
-    expect(out.detail.retry.indexes).toEqual([1])
-    expect(await goods(c, file, dir)).toBe(2)
+    expect(out.detail.retry.indexes).toEqual(retry)
+    expect(await goods(c, file, dir)).toBe(batch.applied)
     // the same over MCP, with mode
     const again = await c.make(tempDir())
     const viaMcp = await call(c.tool, {
@@ -339,7 +343,7 @@ describe.each(CASES)('$domain apply batches', (c) => {
     })
     expect(viaMcp.isError).toBe(false)
     expect(viaMcp.json().status).toBe('partial')
-    expect(viaMcp.json().detail.retry.indexes).toEqual([1])
+    expect(viaMcp.json().detail.retry.indexes).toEqual(retry)
   })
 
   it(`${c.domain} apply dry run reports both bad ops at once`, async () => {

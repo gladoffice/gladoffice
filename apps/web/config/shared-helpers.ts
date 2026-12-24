@@ -69,7 +69,7 @@ export const formatVersion =
  * of them (`playback`, below).
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings|ooxml-repair\/src\/main-part))\.ts$/
 
 /**
  * The playback report the tab's control reads (`@gladoffice/platform/playback`, about 0.4 KB
@@ -472,20 +472,21 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * `w:altChunk` part and the AI's create_document load on use; the HTML export writer
  * (`renderer/html-export.ts`) with the image, EPUB and HTML export actions
  * (`renderer/file-export-more.ts`, out of Docs' first open, 2026-12-11); the inline save's chart patcher and its data-binding pass, which
- * the inline parse also loads for a file with bound controls (`docx-data-binding.ts`); and the code of the AI's list,
+ * the inline parse also loads for a file with bound controls (`docx-data-binding.ts`); and the code of the AI's field, list,
  * tab-stop, row-height, cover-page, arrange, bookmark-delete and find-replace ops with the list marker overlay they share with the list dialogs
  * (`ai/more-ops.ts` and what it imports, `editor/numbering-overlay.ts`, the number styles
  * `editor/list-formats.ts` the define dialogs share, Word's multilevel list library
  * `renderer/multilevel-library.ts` of the Multilevel List gallery, the list dialogs' numbering
  * actions `renderer/numbering-dialog-actions.ts`; docs/spec/
  * docs-shared-agent.md, List numbering); and the save's serialization (`renderer/doc-bytes.ts`,
- * which the first save or recovery copy loads). ONE chunk, `docs-text`, fetched while idle
+ * which the first save or recovery copy loads); and the reading of a paste
+ * (`renderer/paste-html.ts`), which a paste before it is in waits for. ONE chunk, `docs-text`, fetched while idle
  * (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
  * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|file-export-more|html-export|markdown-files|html-import|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats)|ai\/(?:more-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
@@ -542,7 +543,7 @@ export const upscaleParts =
  * a press before they arrive waits for them, docs/spec/image-editor.md, Brush engine ›
  * Loading), and the loaders of Smart Upscale, Colorize, the shortcuts list and the command
  * search (`editor/on-use.ts`: their lists of files, 0.2 KB Brotli, left the first open on
- * 2026-12-16), and a layer's pixels outside the canvas (`outside.ts`: the Move tool, Crop,
+ * 2026-12-16) and of the packs' tools, options and commands (`packs/on-use.ts`, about 0.9 KB), and a layer's pixels outside the canvas (`outside.ts`: the Move tool, Crop,
  * the sizes, filters, shapes and texts, the AI's ops): ONE
  * chunk, `long-actions`, which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
@@ -550,7 +551,7 @@ export const upscaleParts =
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|outside|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|outside|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
  * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE
@@ -634,7 +635,7 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  * it too: every compressed export loads both, so one request instead of a chunk of its own.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

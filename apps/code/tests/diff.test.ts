@@ -152,6 +152,60 @@ describe('Code & Text compare', () => {
     handle.dispose()
   })
 
+  it('Enter on a fold of unchanged lines shows them and moves the caret there', async () => {
+    const lines = Array.from({ length: 30 }, (_, i) => `line ${i + 1}\n`).join('')
+    const { host, handle, type } = await open(lines)
+    type('new\n')
+    handle.compareWith!(file(lines))
+    flushSync()
+    const diff = await pane(host)
+    const folds = () => [...diff.querySelectorAll<HTMLElement>('.cm-collapsedLines')]
+    // Tab stops on the fold of each side, a button
+    await vi.waitFor(() => expect(folds().map((row) => row.tabIndex)).toEqual([0, 0]))
+    const contents = [...diff.querySelectorAll<HTMLElement>('.cm-content')]
+    expect(contents[0]!.getAttribute('aria-label')).toMatch(/^Version of/)
+    expect(contents[1]!.getAttribute('aria-label')).toBe('Current text')
+    folds()[1]!.focus()
+    folds()[1]!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    )
+    expect(folds()).toEqual([])
+    expect(document.activeElement).toBe(contents[1])
+    expect(EditorView.findFromDOM(contents[1]!)!.state.selection.main.head).toBe(0)
+    // Escape there still closes the pane, and the text shows again before it takes the focus, as
+    // a browser gives a hidden element none
+    const body = host.querySelector<HTMLElement>('.code-body')!
+    const shown: string[] = []
+    body.addEventListener('focusin', () => shown.push(body.style.display))
+    contents[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    expect(host.querySelector('.code-diff')).toBeNull()
+    expect(shown).toEqual([''])
+    handle.dispose()
+  })
+
+  it('a click on a fold leaves the focus in the pane, so Escape still closes it', async () => {
+    const lines = Array.from({ length: 30 }, (_, i) => `line ${i + 1}\n`).join('')
+    const { host, handle, type } = await open(lines)
+    type('new\n')
+    handle.compareWith!(file(lines))
+    flushSync()
+    const diff = await pane(host)
+    const folds = () => [...diff.querySelectorAll<HTMLElement>('.cm-collapsedLines')]
+    await vi.waitFor(() => expect(folds().map((row) => row.tabIndex)).toEqual([0, 0]))
+    // as a mouse press does: the row takes the focus, then the click removes it
+    folds()[0]!.focus()
+    folds()[0]!.click()
+    expect(folds()).toEqual([])
+    expect(document.activeElement).toBe(diff.querySelector('.cm-content'))
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+    flushSync()
+    expect(host.querySelector('.code-diff')).toBeNull()
+    handle.dispose()
+  })
+
   it('a version compares with the open text', async () => {
     const { host, handle, type } = await open('one\n')
     expect(handle.compareExtensions!()).toEqual(['*'])

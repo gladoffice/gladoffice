@@ -30,7 +30,11 @@ export type TextOpened<T = unknown> = CsvOpenResult<T> & {
   sha256: string
   /** a JSON file that a save of its table would write less over (json-table.ts, jsonSavesWhole) */
   partialJson?: true
+  /** the encoding in which some of its bytes are not valid: a save loses them */
+  invalidBytes?: string
 }
+/** A repaired package; `textCut`: a cell's text over Excel's limit was cut in it. */
+export type Repaired = { bytes: Uint8Array; textCut: boolean }
 
 /**
  * The archive commands over the engine in this worker: no copy crosses a thread. Each call
@@ -74,12 +78,13 @@ export const sheetsTasks = {
     raw: Uint8Array,
     options: TextOpenOptions,
   ): Promise<TextOpened | null> {
-    const { blankXlsxBuffer, decodeCsvBuffer } =
-      await import('@gladoffice/xlsx-gateway/gateway/csv-import')
+    const { blankXlsxBuffer, decodeCsv } = await import('@gladoffice/xlsx-gateway/glad/csv-import')
+    const { TEXT_ENCODING_LABELS } = await import('@gladoffice/platform/text')
     const { regionCsvMarks, regionFormats, useRegionFormats } =
       await import('@gladoffice/sheets-core/region-formats')
     useRegionFormats(options.region)
-    let text: string | null = decodeCsvBuffer(raw, options.charset)
+    const source = decodeCsv(raw, options.charset)
+    let text: string | null = source.text
     let partialJson = false
     if (options.kind === 'json') {
       const { jsonSavesWhole, jsonTableCsv } = await import('@gladoffice/sheets-core/json-table')
@@ -105,6 +110,7 @@ export const sheetsTasks = {
       ...opened,
       sha256: await contentDigest(opened.bytes),
       ...(partialJson ? { partialJson } : {}),
+      ...(source.lossy ? { invalidBytes: TEXT_ENCODING_LABELS[source.encoding] } : {}),
     }
   },
   digest: (_context: EngineTaskContext, bytes: Uint8Array) => contentDigest(bytes),
@@ -124,6 +130,24 @@ export const sheetsTasks = {
       (name) => names.has(name),
     )
     return [root!, ...(wanted.length ? await client.readEntries(bytes, wanted) : [])]
+  },
+  /** The sheets that cannot be duplicated: sheet id → why (glad/sheet-copy.ts in the gateway). */
+  async copyProblems(
+    context: EngineTaskContext,
+    bytes: Uint8Array,
+    sheetNames: [id: string, name: string][],
+    generated: boolean,
+  ): Promise<Map<string, string>> {
+    const { browserEntrySource } = await import('./archive-source')
+    const { sheetCopyProblems } = await import('@gladoffice/xlsx-gateway/glad/sheet-copy')
+    const source = await browserEntrySource(archiveClient(context, generated), bytes)
+    const problems = await sheetCopyProblems(source)
+    return new Map(
+      sheetNames.flatMap(([id, name]) => {
+        const problem = problems.get(name)
+        return problem === undefined ? [] : [[id, problem] as const]
+      }),
+    )
   },
   /** A save request planned and written against the session's archive. */
   async planSave(
@@ -153,9 +177,10 @@ export const sheetsTasks = {
     _context: EngineTaskContext,
     bytes: Uint8Array,
     input: Uint8Array | null,
-  ): Promise<Uint8Array | null> {
+  ): Promise<Repaired | null> {
     const { repairPackage } = await import('@gladoffice/ooxml-repair')
-    const repaired = await repairPackage(bytes, 'xlsx', { input })
-    return repaired === bytes ? null : repaired
+    let textCut = false
+    const repaired = await repairPackage(bytes, 'xlsx', { input, textCut: () => (textCut = true) })
+    return repaired === bytes ? null : { bytes: repaired, textCut }
   },
 }

@@ -1,0 +1,24 @@
+diff --git a/dist/es/shared/node-entry.js b/dist/es/shared/node-entry.js
+index 0c67f4b..e701e76 100644
+--- a/dist/es/shared/node-entry.js
++++ b/dist/es/shared/node-entry.js
+@@ -19965,11 +19965,14 @@ function analyzeModuleGraph(entries, manualChunkModules, manualChunkModulesByMod
+             }
+             for (const { node: { resolution } } of module.dynamicImports) {
+                 if (resolution instanceof Module &&
+-                    resolution.includedDynamicImporters.length > 0 &&
+-                    !allEntriesSet.has(resolution)) {
+-                    dynamicEntryModules.add(resolution);
+-                    allEntriesSet.add(resolution);
+-                    allEntriesAndManualChunks.push([resolution]);
++                    resolution.includedDynamicImporters.length > 0) {
++                    if (!allEntriesSet.has(resolution)) {
++                        dynamicEntryModules.add(resolution);
++                        allEntriesSet.add(resolution);
++                        allEntriesAndManualChunks.push([resolution]);
++                    }
++                    // GladOffice: recorded for every importer, not only the first one found, as
++                    // getAlreadyLoadedAtomsByEntry visits the target again when any of them changes
+                     dynamicImportsForCurrentEntry.add(resolution);
+                     for (const includedTopLevelAwaitingDynamicImporter of resolution.includedTopLevelAwaitingDynamicImporters) {
+                         if (staticDependencies.has(includedTopLevelAwaitingDynamicImporter)) {

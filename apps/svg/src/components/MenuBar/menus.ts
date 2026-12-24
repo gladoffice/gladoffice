@@ -2,7 +2,9 @@
 // The Edit and View menus beside File (docs/spec/svg-editor.md, Menus): the shared menu bar's
 // model, which MenuBar.svelte draws and the command search reads (src/command-search.ts).
 import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
+import { appIpc } from '@gladoffice/platform/desktop-window'
 import type { MenuBarMenu, MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
+import { msg } from '../../i18n'
 import type { Editor } from '../../store/editor.svelte'
 import {
   arrangeSelection,
@@ -104,10 +106,15 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
         {
           ...row('edit.paste'),
           shortcut: tr('shortcuts.keys.paste'),
-          disabled: !hasClipboardContent(),
+          disabled: !appIpc() && !hasClipboardContent(),
           run: async () => {
             const { pasteFromMenu } = await import('@gladoffice/ui/clipboard-target')
-            if (!(await pasteFromMenu(editor.keyTarget))) pasteClipboard(editor)
+            const key = platformShortcuts('⌘V', normalizeLang(editor.locale))
+            await pasteFromMenu(
+              editor.keyTarget,
+              () => pasteClipboard(editor),
+              () => editor.showToast(msg('toast.pressToPaste', { key })),
+            )
           },
         },
         {

@@ -6,6 +6,9 @@ import {
   encodeText as encodeUnicodeText,
   isTextFile as isUnicodeTextFile,
   LEGACY_ENCODING_BY_LANG,
+  TEXT_ENCODING_LABELS,
+  TEXT_ENCODINGS,
+  type TextEncodingName,
 } from '../src/text'
 import {
   decodeText,
@@ -181,12 +184,12 @@ describe('text files', () => {
   })
 
   it('the preferred encoding breaks a tie between legacy encodings', () => {
-    // these bytes decode to plausible CJK in both GBK and Shift-JIS
-    const text = '都市,人口\n東京,37\n'
-    const encoded = encodeText(text, 'shift_jis', false)!
-    expect(detectLegacyEncoding(encoded)).not.toBe('shift_jis')
-    expect(detectLegacyEncoding(encoded, 'shift_jis')).toBe('shift_jis')
-    expect(decodeText(encoded, LEGACY_ENCODING_BY_LANG.ja)?.text).toBe(text)
+    // both characters are everyday ones in GBK and in Big5
+    const text = '东京,37\n'
+    const encoded = encodeText(text, 'gb18030', false)!
+    expect(detectLegacyEncoding(encoded, 'gb18030')).toBe('gb18030')
+    expect(detectLegacyEncoding(encoded, 'big5')).toBe('big5')
+    expect(decodeText(encoded, LEGACY_ENCODING_BY_LANG.zh)?.text).toBe(text)
     expect(LEGACY_ENCODING_BY_LANG).toMatchObject({
       zh: 'gb18030',
       'zh-TW': 'big5',
@@ -208,6 +211,36 @@ describe('text files', () => {
       encoding: 'utf-16be',
       bom: false,
     })
+  })
+
+  it('long Chinese, Japanese and Korean UTF-16 without a BOM is detected in both byte orders', () => {
+    const texts = [
+      '他一共说了三次：“今天天气很好，我们去公园吧。”她回答：“好啊——不过要早点回来……”\r\n',
+      '　第一章　一九八四年の春、東京の人口はとても多いです。システムの設定を開きます。\r\n',
+      '회의는 내일 오전 열 시에 시작합니다. 자료를 가져오세요.\n',
+      '一二三',
+    ]
+    for (const line of texts)
+      for (const text of [line, line.repeat(400), `name${line.repeat(400)}`])
+        for (const encoding of ['utf-16le', 'utf-16be'] as const)
+          expect(decodeText(encodeText(text, encoding, false)), `${encoding}: ${line}`).toEqual({
+            text,
+            encoding,
+            bom: false,
+          })
+  })
+
+  it('binary that is even in length and holds letters or Chinese is not read as UTF-16', () => {
+    const strings = (text: string) =>
+      Uint8Array.from([...new TextEncoder().encode(text.repeat(50))].concat(0, 0))
+    expect(decodeText(strings('render\0update\0onclose\0value\0'))).toBeNull()
+    expect(decodeText(strings('打开\0保存\0关闭文件\0'))).toBeNull()
+    const gbk = encodeText('打开文件\0保存\0', 'gb18030', false)!
+    expect(
+      decodeText(Uint8Array.from({ length: 6000 }, (_, at) => gbk[at % gbk.length]!)),
+    ).toBeNull()
+    const letters = Uint8Array.from({ length: 4000 }, (_, at) => (at % 97 === 0 ? 1 : 0x61))
+    expect(decodeText(letters)).toBeNull()
   })
 
   it('GB18030 text with only a few four-byte characters is not read as UTF-16', () => {
@@ -236,11 +269,94 @@ describe('text files', () => {
     }
   })
 
+  it('every code an encoder of GBK, Big5, Shift-JIS or EUC-KR writes comes back unchanged', () => {
+    const range = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, index) => from + index)
+    // the second codes of a character, which are only read: checked against iconv's GB18030,
+    // CP932, CP949 and BIG5-HKSCS, and the WHATWG index rules, which take A27E and A2A1-A2A3
+    // for the four box corners as CP950 does
+    const readOnly: Partial<Record<TextEncodingName, (code: number) => boolean>> = {
+      gb18030: (code) => code === 0x80 || code === 0xa3a0,
+      big5: (code) =>
+        [0xa2cc, 0xa2ce, ...range(0xa2a4, 0xa2a7), ...range(0xf9fa, 0xf9fd)].includes(code),
+      shift_jis: (code) =>
+        // NEC's copy of IBM's characters, then NEC's and IBM's copies of the standard's signs
+        (code >= 0xed40 && code <= 0xeefc) ||
+        [0x8790, 0x8791, 0x8792, 0x8795, 0x8796, 0x8797, 0x879a, 0x879b, 0x879c].includes(code) ||
+        [...range(0xfa4a, 0xfa54), ...range(0xfa58, 0xfa5b)].includes(code),
+      'euc-kr': () => false,
+    }
+    const leads = range(0x81, 0xfe)
+    const trails = range(0x40, 0xfe).filter((trail) => trail !== 0x7f)
+    const codes = [
+      ...range(0x80, 0xff).map((byte) => [byte]),
+      ...leads.flatMap((lead) => trails.map((trail) => [lead, trail])),
+    ]
+    const hex = (code: Iterable<number>) =>
+      [...code].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    for (const [encoding, isReadOnly] of Object.entries(readOnly)) {
+      const name = encoding as TextEncodingName
+      const wrong: string[] = []
+      let written = 0
+      for (const code of codes) {
+        const { text } = decodeTextAs(Uint8Array.from(code), name)
+        if ([...text].length !== 1 || text === '\ufffd') continue
+        const back = hex(encodeText(text, name, false) ?? [])
+        const kept = !isReadOnly(parseInt(hex(code), 16))
+        if ((back === hex(code)) !== kept) wrong.push(`${text} ${hex(code)} ${back}`)
+        if (kept) written++
+      }
+      expect(wrong, name).toEqual([])
+      expect(written, name).toBeGreaterThan(8000)
+    }
+  })
+
+  it('every encoding offered reads and writes back the text of its languages', () => {
+    const texts: Partial<Record<TextEncodingName, string>> = {
+      'windows-1250': 'Příliš žluťoučký kůň – „Zażółć gęślą jaźń”',
+      'windows-1251': 'Привет, „мир“ – їжак № 5',
+      'windows-1253': 'Άνοιγμα αρχείου – Καλημέρα',
+      'windows-1254': 'İstanbul’da ığdır şöför',
+      'windows-1255': 'שלום עולם – ₪5',
+      'windows-1256': 'مرحبا بالعالم، گچ',
+      'windows-1257': 'Ąžuolas, šķūnis, õhtu',
+      // Vietnamese as the code page holds it: a tone mark is a character of its own
+      'windows-1258': 'Đươ\u0300ng phô\u0301',
+      'windows-874': 'สวัสดีชาวโลก',
+      'iso-8859-2': 'Žluťoučký kůň, jaźń',
+      'koi8-r': 'Привет, мир',
+      'euc-jp': 'これは日本語、ｶﾅ',
+    }
+    for (const encoding of TEXT_ENCODINGS) {
+      expect(TEXT_ENCODING_LABELS[encoding]).toBeTruthy()
+      const text = texts[encoding] ?? 'plain'
+      const encoded = encodeText(text, encoding, false)
+      expect(encoded, encoding).not.toBeNull()
+      expect(decodeTextAs(encoded!, encoding).text, encoding).toBe(text)
+    }
+    expect(Object.keys(texts).filter((name) => !TEXT_ENCODINGS.some((e) => e === name))).toEqual([])
+  })
+
   it('a character the encoding cannot hold makes encodeText return null', () => {
     expect(encodeText('한국어', 'windows-1252', false)).toBeNull()
     expect(encodeText('emoji 😀', 'shift_jis', false)).toBeNull()
     expect(encodeText('ΑΒΓ αβγ', 'big5', false)).not.toBeNull()
     expect(encodeText('😀', 'utf-8', false)).toEqual(new TextEncoder().encode('😀'))
+  })
+
+  it('EUC-JP writes every rarer character it reads from three bytes', () => {
+    let read = 0
+    for (let row = 0xa1; row <= 0xfe; row++)
+      for (let cell = 0xa1; cell <= 0xfe; cell++) {
+        const { text } = decodeTextAs(bytes(0x8f, row, cell), 'euc-jp')
+        if (text.includes('\ufffd')) continue
+        read++
+        const written = encodeText(text, 'euc-jp', false)
+        // a character of the two-byte rows too is written in those
+        expect(written && decodeTextAs(written, 'euc-jp').text).toBe(text)
+      }
+    expect(read).toBeGreaterThan(5000)
+    expect(encodeText('丂', 'euc-jp', false)).toEqual(bytes(0x8f, 0xb0, 0xa1))
   })
 
   it('GB18030 writes the characters only its four-byte forms hold', () => {
@@ -255,7 +371,14 @@ describe('text files', () => {
 
   it('decodeTextAs reads the bytes in the named encoding and never fails', () => {
     expect(decodeTextAs(bytes(0x63, 0x61, 0x66, 0xe9), 'windows-1252').text).toBe('café')
-    expect(decodeTextAs(bytes(0x63, 0x61, 0x66, 0xe9), 'utf-8').text).toBe('caf\ufffd')
+    expect(decodeTextAs(bytes(0x63, 0x61, 0x66, 0xe9), 'utf-8')).toEqual({
+      text: 'caf\ufffd',
+      encoding: 'utf-8',
+      bom: false,
+      lossy: true,
+    })
+    // a U+FFFD the file itself holds loses nothing
+    expect(decodeTextAs(bytes(0xef, 0xbf, 0xbd), 'utf-8').lossy).toBeUndefined()
     expect(decodeTextAs(bytes(0xef, 0xbb, 0xbf, 0x41), 'utf-8')).toEqual({
       text: 'A',
       encoding: 'utf-8',

@@ -6,8 +6,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { dynamicArrayMetadata } from '../src/gateway/dynamic-array-metadata'
-import { NonCanonicalPart } from '../src/gateway/canonical-xml'
+import { dynamicArrayMetadata } from '../src/glad/dynamic-array-metadata'
+import { NonCanonicalPart } from '../src/glad/canonical-xml'
 import {
   arrayRanges,
   changesValues,
@@ -22,7 +22,7 @@ import {
   type Area,
   type BatchCells,
   type SaveOperation,
-} from '../src/gateway/formula-results'
+} from '../src/glad/formula-results'
 import {
   createBufferEntrySource,
   planCellEditsToXlsx,
@@ -492,6 +492,7 @@ describe('SAVE_OPERATIONS', () => {
         'set-row-size',
         'set-col-size',
         'set-col-style',
+        'set-outline-pr',
         'set-sheet-hidden',
         'chart',
         'visual',

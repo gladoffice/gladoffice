@@ -403,6 +403,7 @@ export default {
   Starts: 'Dimulai',
   'With the page': 'Bersama halaman',
   'On click': 'Saat diklik',
+  'On click of {name}': 'Saat {name} diklik',
   Duration: 'Durasi',
   Delay: 'Jeda',
   Preview: 'Pratinjau',
@@ -1535,6 +1536,8 @@ export default {
   'The AI reply had no HTML file.': 'Balasan AI tidak berisi file HTML.',
   Gray: 'Abu-abu',
   'Dark red': 'Merah tua',
+  'The image could not be edited. Check your connection and try again.':
+    'Gambar tidak dapat diedit. Periksa koneksi dan coba lagi.',
   'Could not draw the equation': 'Tidak dapat menggambar persamaan',
   Hue: 'Rona',
   'Saturation {s}%, brightness {v}%': 'Saturasi {s}%, kecerahan {v}%',
@@ -1583,12 +1586,8 @@ export default {
   'Keeps your content': 'Isi Anda tetap dipertahankan',
   'Use the template’s sample content': 'Gunakan isi contoh dari template',
   'Replaces every slide': 'Mengganti semua slide',
-  'Template applied. Moved to the notes: {count}.':
-    'Template diterapkan. Dipindahkan ke catatan: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Template diterapkan. Gambar atau objek tanpa bingkai, tetap pada ukurannya: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Template diterapkan. Dipindahkan ke catatan: {notes}. Gambar atau objek yang tetap pada ukurannya: {placed}.',
   'Apply to every page': 'Terapkan ke semua halaman',
   'Apply to this page': 'Terapkan ke halaman ini',
   'Template applied. Text with no place in it is on new pages: {count}.':

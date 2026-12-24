@@ -119,8 +119,11 @@ continues at the reported end offset. Extraction modules load on that first read
 only (dynamic import); the shell's initial JavaScript and the attachment registry
 chunk carry none of them.
 
-- Word: the docx-engine parser through `file-parse`'s `docxToText` (headings, list
-  items, tables as `|` rows, text boxes, footnotes and endnotes).
+- Word: `file-parse`'s `docxToText`, a scan of the document's XML without its layout
+  (headings, list items, tables as `|` rows, text boxes, content controls, SmartArt, WordArt,
+  chart titles, footnotes and endnotes). As in Docs' plain text, an equation is `$LaTeX$`, a
+  footnote's mark `[1]` and an endnote's `[i]`; a form's check box is ☒ or ☐. Tests:
+  `packages/file-parse/tests/glad/other-text.test.ts`.
 - PowerPoint: `file-parse`'s `pptxToText`, one `## Slide N` section per slide in
   presentation order, with its `### Notes`.
 - Excel: `file-parse`'s `xlsxToText`, one `# Sheet` section per sheet, cells joined

@@ -2,7 +2,7 @@
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
-import { fallbackFileApis, fileMenuItem, closeActive, pickMenu } from './helpers'
+import { fallbackFileApis, fileMenuItem, closeActive, pickMenu, SAVE_ITEM } from './helpers'
 import { cell, openSheet } from './sheets-helpers'
 import { api, ribbonControl, select, selection } from './sheets-nightly-helpers'
 
@@ -44,11 +44,11 @@ test('CSV and TSV Save writes edited values without a warning', async ({ page },
   for (const format of ['csv', 'tsv'] as const) {
     const frame = await openText(page, info, format)
     await editA1(page, frame, 'edited')
-    const saved = await downloadBytes(page, info, () => fileMenuItem(page, /^Save(?! As)/))
+    const saved = await downloadBytes(page, info, () => fileMenuItem(page, SAVE_ITEM))
     expect(saved.name).toBe(`Values.${format}`)
-    expect([...saved.bytes.subarray(0, 3)]).toEqual([239, 187, 191])
+    // LF and no byte-order mark, as the file
     expect(saved.bytes.toString('utf8')).toBe(
-      format === 'csv' ? '\ufeffedited,count\r\nold,2\r\n' : '\ufeffedited\tcount\r\nold\t2\r\n',
+      format === 'csv' ? 'edited,count\nold,2\n' : 'edited\tcount\nold\t2\n',
     )
     await expect(frame.getByRole('dialog')).toHaveCount(0)
     await closeActive(page)
@@ -107,8 +107,8 @@ test('a cell keeps its text and line breaks through Enter without typing, Ctrl+E
   await expect(replaceAll).toBeEnabled()
   await replaceAll.click()
   await expect.poll(() => cell(frame, 'B2')).toBe('X1\nl2')
-  const saved = await downloadBytes(page, info, () => fileMenuItem(page, /^Save(?! As)/))
-  expect(saved.bytes.toString('utf8')).toBe('\ufeffid,note\r\n007,"X1\nl2"\r\n007,\r\n')
+  const saved = await downloadBytes(page, info, () => fileMenuItem(page, SAVE_ITEM))
+  expect(saved.bytes.toString('utf8')).toBe('id,note\n007,"X1\nl2"\n007,\n')
 })
 
 test('CSV Save keeps the text of cells whose row was sorted or whose neighbour was deleted', async ({
@@ -124,8 +124,21 @@ test('CSV Save keeps the text of cells whose row was sorted or whose neighbour w
   await (await ribbonControl(frame, 'ribbon.menu:appSort')).click()
   await frame.getByRole('option', { name: 'Sort A → Z' }).click()
   await expect.poll(() => cell(frame, 'A1')).toBe(1.5)
-  const saved = await downloadBytes(page, info, () => fileMenuItem(page, /^Save(?! As)/))
-  expect(saved.bytes.toString('utf8')).toBe('\ufeff1.50,a\r\n2.00,b\r\n3.0,c\r\n')
+  const saved = await downloadBytes(page, info, () => fileMenuItem(page, SAVE_ITEM))
+  expect(saved.bytes.toString('utf8')).toBe('1.50,a\n2.00,b\n3.0,c\n')
+})
+
+test('CSV Save keeps the separator, the quotes, the short rows and the encoding of the file', async ({
+  page,
+}, info) => {
+  const path = info.outputPath('Orte.csv')
+  const lines = ['"Stadt";"Land";"Straße"', '"Köln";"DE";"Große Straße"', '"Zürich"', '']
+  await writeFile(path, lines.join('\n'), 'latin1')
+  const frame = await openSheet(page, path)
+  await expect.poll(() => cell(frame, 'A3')).toBe('Zürich')
+  await editA1(page, frame, 'Ort')
+  const saved = await downloadBytes(page, info, () => fileMenuItem(page, SAVE_ITEM))
+  expect(saved.bytes.toString('latin1')).toBe(lines.join('\n').replace('Stadt', 'Ort'))
 })
 
 test('CSV Save warns, cancels and saves formula results', async ({ page }, info) => {
@@ -142,21 +155,21 @@ test('CSV Save warns, cancels and saves formula results', async ({ page }, info)
   await expect(dialog).toHaveCount(0)
   expect(downloads).toBe(0)
   await expect(page.locator('.tab[aria-selected="true"] .dirty-dot')).toBeVisible()
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   expect(downloads).toBe(0)
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   const saved = await downloadBytes(page, info, () =>
     dialog.getByRole('button', { name: 'Save as CSV', exact: true }).click(),
   )
-  expect(saved.bytes.toString('utf8')).toBe('\ufeff3,count\r\nold,2\r\n')
+  expect(saved.bytes.toString('utf8')).toBe('3,count\nold,2\n')
 })
 
 test('CSV Save can switch to xlsx and remember keeping CSV', async ({ page }, info) => {
   const frame = await openText(page, info, 'csv')
   await editA1(page, frame, '=1+2')
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   const dialog = frame.getByRole('dialog', { name: 'Save as CSV?' })
   const saved = await downloadBytes(page, info, () =>
     dialog.getByRole('button', { name: 'Save as .xlsx', exact: true }).click(),
@@ -173,7 +186,7 @@ test('CSV Save can switch to xlsx and remember keeping CSV', async ({ page }, in
   await expect(page.locator('.tab')).toHaveCount(0)
   const csv = await openText(page, info, 'csv')
   await editA1(page, csv, '=1+2')
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   const warning = csv.getByRole('dialog', { name: 'Save as CSV?' })
   await warning.getByRole('checkbox', { name: "Don't ask again" }).check()
   await downloadBytes(page, info, () =>
@@ -187,7 +200,7 @@ test('CSV Save can switch to xlsx and remember keeping CSV', async ({ page }, in
   await csv.locator('#univer-container [contenteditable="true"]').first().focus()
   await page.keyboard.type('another edit')
   await page.keyboard.press('Enter')
-  await downloadBytes(page, info, () => fileMenuItem(page, /^Save(?! As)/))
+  await downloadBytes(page, info, () => fileMenuItem(page, SAVE_ITEM))
   await expect(warning).toHaveCount(0)
 })
 
@@ -267,7 +280,7 @@ test('a Save As CSV writes a copy and the tab keeps both sheets and its xlsx', a
   await expect(frame.getByRole('tab', { name: 'Second', exact: true })).toBeVisible()
   // and a later Save writes the workbook as xlsx
   await editA1(page, frame, 'edited')
-  const saved = await downloadBytes(page, info, () => fileMenuItem(page, /^Save(?! As)/))
+  const saved = await downloadBytes(page, info, () => fileMenuItem(page, SAVE_ITEM))
   expect(saved.name).toBe('Two sheets.xlsx')
   const zip = await JSZip.loadAsync(saved.bytes)
   expect(zip.file('xl/worksheets/sheet2.xml')).not.toBeNull()

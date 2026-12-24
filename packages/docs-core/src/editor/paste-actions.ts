@@ -17,13 +17,13 @@ import {
   stashPastePayload,
   type PasteMode,
 } from './paste-options'
-import { isForeignPasteHtml } from './paste-web-html'
+import { isForeignPasteHtml, pasteReader, textOnlyPaste } from './paste-source'
 
 export type ClipboardPayload = {
   html: string
   text: string
   image: Blob | null
-  /** reading was refused (always in the desktop app): only the paste keys paste */
+  /** reading was refused: only the paste keys paste */
   refused?: true
 }
 
@@ -32,6 +32,7 @@ export type PasteChoice = PasteMode | 'picture'
 
 export async function readClipboardPayload(): Promise<ClipboardPayload> {
   const payload: ClipboardPayload = { html: '', text: '', image: null }
+  const ready = pasteReader.ready()
   try {
     for (const item of await navigator.clipboard.read()) {
       if (!payload.text && item.types.includes('text/plain')) {
@@ -49,6 +50,10 @@ export async function readClipboardPayload(): Promise<ClipboardPayload> {
     } catch {
       payload.refused = true
     }
+  }
+  if ((await ready) === null && payload.html) {
+    payload.text = textOnlyPaste(payload.html, payload.text, !!payload.image)
+    payload.html = ''
   }
   return payload
 }

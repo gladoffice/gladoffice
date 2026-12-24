@@ -5,11 +5,14 @@ import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import type { ReportFn, Voice } from './abc-read-types'
 
 // ── lyrics (ABC 2.1 §5.1) ──
-export function lyrics(v: Voice, text: string, report: ReportFn) {
+/** A `w:` line, or with `more` a `+:` line, which sets the verse again with its words added. */
+export function lyrics(v: Voice, line: string, report: ReportFn, more = false) {
   if (!v.lyricBlock) {
-    v.lyricBlock = { notes: v.lyricNotes, verse: 1 }
+    v.lyricBlock = { notes: v.lyricNotes, verse: 1, text: '' }
     v.lyricNotes = []
-  } else v.lyricBlock.verse++
+  } else if (!more) v.lyricBlock.verse++
+  const text = more ? `${v.lyricBlock.text} ${line}` : line
+  v.lyricBlock.text = text
   const { notes, verse } = v.lyricBlock
   if (verse > 8) {
     report('dropped', 'lyric verse above 8', v)

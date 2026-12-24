@@ -214,6 +214,21 @@ export function textboxBandTop(box: TextboxDisplay, height = box.heightPx): numb
   return (box.bandTopPx ?? 0) - quarterTurnInsetPx(box.widthPx ?? 0, height ?? 0, box.rotDeg)
 }
 
+/**
+ * A floating picture's X, block or run, as CSS from its column (docs-picture-tab-ui.md): `at`
+ * for a left edge, `shift` what a right edge's inset adds. The page's edge is measured for a
+ * run picture (run-picture-move.ts), and `indent` is what its paragraph's box starts in by.
+ */
+export function pictureX(relH: unknown, indent = '') {
+  const back =
+    (relH === 'page' ? ' - var(--pic-page,var(--doc-margin-left,0px))' : '') +
+    (indent && ` - ${indent}`)
+  return {
+    at: (x: number) => (back ? `calc(${x.toFixed(1)}px${back})` : `${x.toFixed(1)}px`),
+    shift: back.replaceAll(' - ', ' + '),
+  }
+}
+
 /** narrowest column gap beside a float that Word still fills with text (px) */
 const MIN_WRAP_SLIVER_PX = 36
 

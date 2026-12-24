@@ -275,10 +275,12 @@ it('with a provider configured the surface loads while idle, before the first pr
   vi.stubGlobal('requestIdleCallback', idle)
   try {
     const off = await fixture({}, false)
-    expect(idle).not.toHaveBeenCalled()
-    off.binding.dispose()
-    const f = await fixture()
+    // the code that reads pastes, as in every document
     expect(idle).toHaveBeenCalledTimes(1)
+    off.binding.dispose()
+    idle.mockClear()
+    const f = await fixture()
+    expect(idle).toHaveBeenCalledTimes(2)
     await vi.dynamicImportSettled()
     f.controller.editor.commands.setTextSelection({ from: 1, to: 9 })
     // loaded before the press: it captures at once

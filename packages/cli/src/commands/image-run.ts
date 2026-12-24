@@ -14,7 +14,7 @@ import { existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
-import { RESEND, type OpFailure } from '../op-errors'
+import { RESEND_IN_ORDER as RESEND, type OpFailure } from '../op-errors'
 import { createsFile, extension, resolveInput, resolveOutput, sameFile, writeChecked } from '../fs'
 import { INFO_OP } from '@gladoffice/gladformat/metadata-op'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
@@ -34,6 +34,7 @@ import {
   savedAs,
   saveFlags,
   warnLosses,
+  warnUndrawn,
   writeGladImageFolder,
   writePreview,
   WRITES,
@@ -107,8 +108,9 @@ async function read(
       reason: 'invalid_argument',
       suggestion: 'choose another --preview path',
     })
-  const { doc, format, loses } = await loadPicture(path, browser, ctx)
+  const { doc, format, loses, undrawn } = await loadPicture(path, browser, ctx)
   warnLosses(ctx, path, loses)
+  warnUndrawn(ctx, path, undrawn)
   const head = `${basename(path)}: ${formatName(format)}, ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)`
   const preview = await writePreview(doc, previewAt)
   const seen = `preview: ${preview.path} (${preview.width} × ${preview.height} px PNG; ${preview.text})`
@@ -204,12 +206,13 @@ async function apply(
       format: wanted!,
       bytes: new Uint8Array(),
       loses: [],
+      undrawn: [],
     }
   }
   const source = creating ? new Uint8Array() : pictureInput(path)
-  const { doc, format, scaled, animation, loses, newer, bytes: opened } = await load()
+  const { doc, format, scaled, animation, loses, undrawn, newer, bytes: opened } = await load()
   const target = wanted ?? format
-  const flags = saveFlags(args, target)
+  const flags = saveFlags(args, target, source)
   // the Info is written into a PNG or .gladimage only (image-editor.md, Formats › Info): refused
   // before anything runs or is written for any other output
   const infoOps = ops.filter((op) => (op as { op?: unknown } | null)?.op === INFO_OP)
@@ -320,6 +323,7 @@ async function apply(
         (f) =>
           (f.op === RECOGNIZE_TEXT_OP && f.code === 'unavailable' ? ocrAdvice : undefined) ??
           (f.code === 'unavailable' ? APP_ONLY : suggestion(f)),
+        true,
       )
   const saved = savedAs(target, flags, await qualityStart())
   const detail: Record<string, unknown> = {
@@ -356,7 +360,10 @@ async function apply(
     flags.colors === undefined &&
     ran.length > 0 &&
     ran.every((op) => (op as { op?: string } | null)?.op === INFO_OP || reads(op))
-  if (!infoOnly && !readsOnly) warnLosses(ctx, path, loses)
+  // a crop, a turn or a new size took them (image-editor.md, Kept, not drawn)
+  if (picture.layers.some((l) => l.psdKept?.artboard && l.psdKept.moved)) loses.push('artboards')
+  if (!infoOnly && !readsOnly)
+    warnLosses(ctx, path, target === 'psd' ? loses : [...new Set([...loses, ...undrawn])])
   if (flagBool(args, 'dry-run'))
     return done({
       summary: `dry run: ${applied} op(s) validated, nothing written`,

@@ -6,8 +6,9 @@
  * (w:trPr/w:ins|w:del). A w:ins / w:del element wrapped around a whole w:p or w:tbl is not valid WordprocessingML; Word reports the file as
  * damaged and LibreOffice drops the content without a revision.
  */
-import { splitXmlChildren } from './generate'
+import { nextRevisionId, splitXmlChildren } from './generate'
 import { decodeEntities } from './parse-xml-text'
+import type { GeneratedBlock } from './types'
 import { escapeXmlAttr } from './xml-utils'
 
 export interface BlockRevisionMark {
@@ -232,6 +233,45 @@ function markParagraphMark(pInner: string, mark: BlockRevisionMark): string {
     pPrXml = parts.open + pPrChildren.map((c) => c.xml).join('') + parts.close
   }
   return children.map((c, i) => (i === pPrIndex ? pPrXml : c.xml)).join('')
+}
+
+const MARK_TAGS = { ins: ['w:ins', 'w:moveTo'], del: ['w:del', 'w:moveFrom'] }
+
+/**
+ * A paragraph's w:pPr ('' without one) with the tracked changes its mark has: null takes one
+ * away, undefined leaves it. A change that is there already keeps its bytes.
+ */
+export function setMarkRevisions(
+  pPr: string,
+  { paraMarkIns, paraMarkDel }: Pick<GeneratedBlock, 'paraMarkIns' | 'paraMarkDel'>,
+): string {
+  const marks = { ins: paraMarkIns, del: paraMarkDel }
+  let out = pPr
+  for (const kind of ['ins', 'del'] as const) {
+    const info = marks[kind]
+    if (info === undefined) continue
+    let held = false
+    const settled = editChild(out, 'w:pPr', (inner) =>
+      editChild(inner, 'w:rPr', (rPr) =>
+        splitXmlChildren(rPr)
+          .filter(({ name, xml }) => {
+            if (!MARK_TAGS[kind].includes(name)) return true
+            const attrs = attrsOfTag(xml)
+            const same =
+              (attrs['w:author'] ?? '') === info?.author && attrs['w:date'] === info?.date
+            held ||= same
+            return same
+          })
+          .map(({ xml }) => xml)
+          .join(''),
+      ),
+    )
+    out =
+      info && !held
+        ? markParagraphMark(settled, { ...info, kind, id: info.id ?? nextRevisionId() })
+        : settled
+  }
+  return out
 }
 
 /**

@@ -405,6 +405,7 @@ export default {
   Starts: 'Start',
   'With the page': 'Met de pagina',
   'On click': 'Bij klikken',
+  'On click of {name}': 'Bij klikken op {name}',
   Duration: 'Duur',
   Delay: 'Vertraging',
   Preview: 'Voorbeeld',
@@ -1538,6 +1539,8 @@ export default {
   'The AI reply had no HTML file.': 'Het AI-antwoord bevatte geen HTML-bestand.',
   Gray: 'Grijs',
   'Dark red': 'Donkerrood',
+  'The image could not be edited. Check your connection and try again.':
+    'De afbeelding kan niet worden bewerkt. Controleer de verbinding en probeer het opnieuw.',
   'Could not draw the equation': 'De vergelijking kon niet worden getekend',
   Hue: 'Tint',
   'Saturation {s}%, brightness {v}%': 'Verzadiging {s}%, helderheid {v}%',
@@ -1586,12 +1589,8 @@ export default {
   'Keeps your content': 'Behoudt je inhoud',
   'Use the template’s sample content': 'Voorbeeldinhoud van het sjabloon gebruiken',
   'Replaces every slide': 'Vervangt alle dia’s',
-  'Template applied. Moved to the notes: {count}.':
-    'Sjabloon toegepast. Verplaatst naar de notities: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Sjabloon toegepast. Afbeeldingen of objecten zonder kader, op hun formaat gehouden: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Sjabloon toegepast. Verplaatst naar de notities: {notes}. Afbeeldingen of objecten op hun formaat gehouden: {placed}.',
   'Apply to every page': 'Toepassen op alle pagina’s',
   'Apply to this page': 'Toepassen op deze pagina',
   'Template applied. Text with no place in it is on new pages: {count}.':

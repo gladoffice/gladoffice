@@ -51,7 +51,7 @@ function keepLost(lost: Lost[], node: Xml, event: NoteEvent, report: Report): vo
   }
 }
 export const TYPES = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th']
-const typeBase = (name: string) => DURATION_BASES[TYPES.indexOf(name)]
+export const typeBase = (name: string) => DURATION_BASES[TYPES.indexOf(name)]
 export interface RawNote {
   event: NoteEvent
   start: number
@@ -603,13 +603,14 @@ const plainRest = (n: RawNote) =>
  * tuplet's notes either way (a backup or forward of 2 at 480 divisions): the group keeps its
  * notes at their written places.
  */
-const SLIP = 0.5
+export const SLIP = 0.5
 /**
  * The tuplet group that starts at `raw[i]` (docs/spec/music.md, MusicXML): its notes of one
  * ratio, in order, inside one span of `m × unit` ticks. The span starts at a note marked
  * as the group's start, else ends at a note marked as its stop, else starts at the first
- * note. Places in the span without a note of this voice (they were written on another
- * staff) become rests of the group, so the group closes and every note keeps its time.
+ * note and ends as soon as its notes fill a span. Places in the span without a note of this
+ * voice (they were written on another staff) become rests of the group, so the group closes
+ * and every note keeps its time.
  */
 function tupletGroup(
   raw: RawNote[],
@@ -631,18 +632,19 @@ function tupletGroup(
   let last: RawNote | undefined
   let groupStart = raw[i]!.begin ? raw[i]!.start : undefined
   const begun = groupStart
+  const first = raw[i]!.start
   // A group begun at a marked start closes at a marked start or stop only where its notes
   // fill a whole span of one of their values: without <normal-type> each note's value is
   // its own (a quarter and an eighth under 3:2 make one span of eighths). A mark before
   // that is a slip of the source (Cádiz: a triplet marked start, stop, start).
-  const closes = (to: number) => {
-    if (begun === undefined) return true
-    const whole = members.find((m) => m.ratio && Math.abs(to - begun - spanOf(m.ratio.unit)) < 1e-6)
+  const fills = (to: number, slip: number) => {
+    const whole = members.find((m) => m.ratio && Math.abs(to - first - spanOf(m.ratio.unit)) < slip)
     if (!whole) return false
     unit = whole.ratio!.unit
     span = spanOf(unit)
     return true
   }
+  const closes = (to: number) => begun === undefined || fills(to, 1e-6)
   while (end < raw.length) {
     const c = raw[end]!
     if (c.event.grace) {
@@ -666,6 +668,13 @@ function tupletGroup(
     last = c
     end++
     if (c.stop && closes(c.start + c.ticks)) break
+    // without marks the next group may follow at once (two triplets in a row)
+    if (
+      begun === undefined &&
+      onGrid(first) &&
+      fills(c.start + c.ticks, Math.min(SLIP, c.ticks / 2))
+    )
+      break
   }
   if (!last) return undefined
   // graces after the group's last note belong to the next group, and rests after it are not
@@ -676,7 +685,6 @@ function tupletGroup(
     end--
   }
   const lastEnd = last.start + last.ticks
-  const first = raw[i]!.start
   // a first note off the grid without marks (the marks are on the other staff of a cross-staff
   // group) starts in the span before it
   groupStart ??=

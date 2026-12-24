@@ -109,6 +109,7 @@ export {
 export {
   paragraphRevisionXml,
   readParagraphRevision,
+  setMarkRevisions,
   unwrapBlockRevision,
 } from './block-revision-xml'
 export { scanBody, type BodyElement, type BodyScan } from './scan'
@@ -176,6 +177,7 @@ export {
   SIMPLE_INLINE_FIELD_RE,
   themedRFonts,
 } from './parse-props'
+export { bookmarkNamesOf } from './parse-props'
 export { readThemeColors, readThemeFonts } from './theme'
 export {
   DEFAULT_SPIN_COUNT,

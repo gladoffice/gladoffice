@@ -404,6 +404,7 @@ export default {
   Starts: 'Início',
   'With the page': 'Com a página',
   'On click': 'Ao clicar',
+  'On click of {name}': 'Ao clicar em {name}',
   Duration: 'Duração',
   Delay: 'Atraso',
   Preview: 'Visualização',
@@ -1542,6 +1543,8 @@ export default {
   'The AI reply had no HTML file.': 'A resposta da IA não continha nenhum arquivo HTML.',
   Gray: 'Cinza',
   'Dark red': 'Vermelho escuro',
+  'The image could not be edited. Check your connection and try again.':
+    'Não foi possível editar a imagem. Verifique a conexão e tente novamente.',
   'Could not draw the equation': 'Não foi possível desenhar a equação',
   Hue: 'Matiz',
   'Saturation {s}%, brightness {v}%': 'Saturação {s}%, brilho {v}%',
@@ -1591,12 +1594,8 @@ export default {
   'Keeps your content': 'Mantém o seu conteúdo',
   'Use the template’s sample content': 'Usar o conteúdo de exemplo do modelo',
   'Replaces every slide': 'Substitui todos os slides',
-  'Template applied. Moved to the notes: {count}.':
-    'Modelo aplicado. Movido para as notas: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Modelo aplicado. Imagens ou objetos sem moldura, mantidos no tamanho original: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Modelo aplicado. Movido para as notas: {notes}. Imagens ou objetos mantidos no tamanho original: {placed}.',
   'Apply to every page': 'Aplicar a todas as páginas',
   'Apply to this page': 'Aplicar a esta página',
   'Template applied. Text with no place in it is on new pages: {count}.':

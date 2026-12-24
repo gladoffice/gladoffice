@@ -262,11 +262,11 @@ describe('decimal half-way rounding (Excel rounds the decimal literal)', () => {
     expect(decimalRoundForPattern('0.00%', 0.12345)).toBeCloseTo(0.1235, 10)
   })
 
-  it('skips multi-section, date, fraction and scientific patterns', () => {
+  it('skips multi-section, date and fraction patterns', () => {
     expect(decimalRoundForPattern('#,##0.0;(#,##0.00)', 1.005)).toBeNull()
     expect(decimalRoundForPattern('yyyy-mm-dd', 1.005)).toBeNull()
     expect(decimalRoundForPattern('# ?/?', 1.005)).toBeNull()
-    expect(decimalRoundForPattern('0.00E+00', 1.005)).toBeNull()
+    expect(decimalRoundForPattern('[>=2]0.00E+00;0.00', 1.005)).toBeNull()
   })
 })
 

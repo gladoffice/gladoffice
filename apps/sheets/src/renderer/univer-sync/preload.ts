@@ -35,9 +35,7 @@ import {
   resetStaleWrapAutoHeights,
   trackPreIndexMeasuredRows,
 } from './wrap-autofit'
-import { applySheetFilter } from './filters'
-import { applyDataValidations } from './data-validation'
-import { applyConditionalRules } from './conditional-format'
+import { installDecorations } from './decorations'
 
 /// Formula mode: pull every sheet block by block and patch cells with their
 /// Record the follower cells of legacy CSE array formulas: every cell
@@ -135,7 +133,9 @@ async function preloadEntireWorkbookInner(
             range,
           })
         }
-      } catch {
+      } catch (error: unknown) {
+        if (lazyWorkbookRef.current === state)
+          setMessage(error instanceof Error ? error.message : t('appReadRangeFailed'))
         return
       }
       if (lazyWorkbookRef.current !== state) return
@@ -225,25 +225,7 @@ async function preloadEntireWorkbookInner(
       } else {
         trackPreIndexMeasuredRows(sheetKey, qualifying)
       }
-      if (ops.length === 0) {
-        if (result.indexingComplete) {
-          await applyConditionalRules(worksheet, state, sheetId, result.conditionalRules)
-          applySheetFilter(
-            runtime,
-            worksheet,
-            state,
-            sheetId,
-            result.autoFilter,
-            result.autoFilterColumns,
-          )
-          applyDataValidations(runtime, state, sheetId, result.dataValidations)
-          state.decorationsPendingSheets.delete(sheetId)
-        } else {
-          state.decorationsPendingSheets.add(sheetId)
-        }
-      } else {
-        state.decorationsPendingSheets.delete(sheetId)
-      }
+      await installDecorations(runtime, worksheet, state, sheetId, result)
       if (result.indexingComplete) captureSheetFileState(state, sheetId, result)
     }
     const finalOps = state.editJournal.structuralOps.get(sheet.id) ?? []

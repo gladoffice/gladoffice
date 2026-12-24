@@ -41,7 +41,7 @@ export function authorChoices(
   for (const id of chosen) if (!counts.has(id)) counts.set(id, 0)
   return [...counts]
     .map(([id, count]) => ({ id, name: id, count }))
-    .sort((a, b) => b.id.localeCompare(a.id))
+    .sort((a, b) => b.id.localeCompare(a.id, 'en'))
 }
 
 /**

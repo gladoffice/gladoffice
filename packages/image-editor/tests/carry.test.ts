@@ -2,6 +2,7 @@
 // The opened file's EXIF, XMP and profile in the saved one (docs/spec/image-editor.md, What a
 // file holds beside the picture).
 import { readPsd, writePsdUint8Array } from 'ag-psd'
+import { zlibSync } from 'fflate'
 import UTIF from 'utif2'
 import { describe, expect, it } from 'vitest'
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
@@ -14,7 +15,8 @@ import {
   readGladImage,
   unpackGladImage,
 } from '../src/formats/gladimage'
-import { pngParts } from '../src/formats/png-info'
+import { pngParts, withChunksAfterHead } from '../src/formats/png-info'
+import { finish } from '../src/formats/finish'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { decodeTiff, encodeTiff } from '../src/formats/tiff'
 import { webpLossless } from '../src/formats/webp-lossless'
@@ -172,6 +174,19 @@ describe('carried', () => {
     }
   })
 
+  it('a PNG and a JPEG keep their dots per inch', () => {
+    // 11811 to the metre are 300 to the inch
+    const dots = pngChunk('pHYs', Uint8Array.of(0, 0, 0x2e, 0x23, 0, 0, 0x2e, 0x23, 1))
+    const pngDpi = withChunksAfterHead(png, [dots])
+    expect(carried(png, pngDpi)).toEqual(pngDpi)
+    const jpegDpi = jpegFile()
+    jpegDpi.set([1, 1, 44, 1, 44], 13)
+    expect(carried(jpegFile(), jpegDpi)).toEqual(jpegDpi)
+    // each format has its own way to say it
+    expect(carried(png, jpegDpi)).toEqual(png)
+    expect(carried(jpegFile(), pngDpi)).toEqual(jpegFile())
+  })
+
   it("a JPEG keeps its IPTC, without Photoshop's other data", () => {
     const from = jpegFile({
       photoshop: concat([resource(1036, THUMBNAIL), resource(1028, IPTC)]),
@@ -217,6 +232,47 @@ describe('carried', () => {
     expect(holds(adobe, Uint8Array.of(0x01, 0xa0, 3, 0, 1, 0, 0, 0, 1, 0))).toBe(true)
     // without a profile nothing was converted, and the tag stays true
     expect(holds(carried(jpegFile(), jpegFile({ exif: adobeRgbExif() })), 'R03')).toBe(true)
+  })
+
+  it('XMP keeps who made the picture and no words or pictures of its layers', () => {
+    const bag = (tag: string, body: string) =>
+      `<${tag}><rdf:Bag><rdf:li rdf:parseType="Resource">${body}</rdf:li></rdf:Bag></${tag}>`
+    const words = '<photoshop:LayerText>Secret</photoshop:LayerText>'
+    const xmp =
+      '<x:xmpmeta><rdf:RDF><rdf:Description dc:creator="Ada" ' +
+      `photoshop:History="typed 'Secret' once"><xmpRights:Marked>True</xmpRights:Marked>` +
+      bag('photoshop:TextLayers', words) +
+      bag('photoshop:DocumentAncestors', 'Secret') +
+      bag('xmpMM:Ingredients', '<stRef:filePath>Secret.psd</stRef:filePath>') +
+      bag('xmpMM:Manifest', '<stRef:filePath>Secret.psd</stRef:filePath>') +
+      bag('xmpMM:Pantry', bag('photoshop:TextLayers', words)) +
+      '<photoshop:History>Secret</photoshop:History>' +
+      '<dc:rights>All reserved</dc:rights></rdf:Description></rdf:RDF></x:xmpmeta>'
+    const saved = carried(jpegFile(), jpegFile({ xmp }))
+    for (const kept of ['Ada', 'xmpRights:Marked>True', 'All reserved'])
+      expect(holds(saved, kept), kept).toBe(true)
+    expect(holds(saved, 'Secret')).toBe(false)
+  })
+
+  it('a PNG saved as PNG keeps its other texts and the same of its XMP', () => {
+    const xmp = ascii(
+      '<rdf:Description dc:creator="Ada" tiff:Orientation="6"><photoshop:TextLayers>Secret' +
+        '</photoshop:TextLayers></rdf:Description>',
+    )
+    const note = pngChunk('tEXt', ascii('Comment\0Pier at dawn'))
+    for (const [packed, body] of [
+      [0, xmp],
+      [1, zlibSync(xmp)],
+    ] as const) {
+      const chunk = concat([ascii('XML:com.adobe.xmp'), [0, packed, 0], ascii('en\0XMP\0'), body])
+      const source = withChunksAfterHead(png, [pngChunk('iTXt', chunk), note])
+      const done = finish({ bytes: png, source, info: undefined, paper: 'smooth' })
+      const saved = (done as { bytes: Uint8Array }).bytes
+      const kept = '<rdf:Description dc:creator="Ada" tiff:Orientation="1"></rdf:Description>'
+      expect(Buffer.from(pngParts(saved).xmp!).toString()).toBe(kept)
+      expect(Buffer.from(saved).toString('latin1').split('adobe.xmp')).toHaveLength(2)
+      expect(holds(saved, note)).toBe(true)
+    }
   })
 
   it("the browser's own sRGB profile gives way to the carried one", () => {

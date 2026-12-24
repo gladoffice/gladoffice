@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Lottie import, part 3: colours, gradients and the fill and stroke of a shape list.
 import { parseColor } from '@gladoffice/ui/color'
-import { clamp, cleanNumber, transformPaint } from '../model/geometry'
-import type { GradientStop, Paint, Stroke, Vec2 } from '../model/types'
+import { clamp, cleanNumber, shiftPaint } from '../model/geometry'
+import type { GradientStop, Paint, Stroke } from '../model/types'
 import {
   type GeometryResult,
   type JsonObject,
@@ -291,11 +291,6 @@ export function readStyle(items: JsonObject[], path: string, context: ImportCont
     }
   })
   return { fill, stroke, tracks }
-}
-
-/** `paint` in the coordinates of a shape whose own origin sits at `offset`. */
-export function shiftPaint(paint: Paint, offset: Vec2): Paint {
-  return transformPaint(paint, { a: 1, b: 0, c: 0, d: 1, e: -offset.x, f: -offset.y })
 }
 
 /**

@@ -55,6 +55,8 @@ export default {
   reopenWithEncoding: 'Otwórz ponownie z kodowaniem',
   saveWithEncoding: 'Zapisz z kodowaniem',
   lineEndingPicker: 'Końce wierszy',
+  invalidBytes:
+    'Niektóre bajty nie są tekstem w kodowaniu {encoding} i są wyświetlane jako �. Przy pierwszym zapisie pojawi się pytanie o miejsce, więc oryginał pozostanie bez zmian.',
   notInEncoding:
     'Nie zapisano: kodowanie {encoding} nie obsługuje niektórych znaków. Wybierz inne kodowanie w menu „Zapisz z kodowaniem”.',
   convertFailed: 'Nie zapisano jako {format}: {reason}',

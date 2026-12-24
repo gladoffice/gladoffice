@@ -20,7 +20,7 @@ import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { soundInfo } from '@gladoffice/audio-core/tags-file'
-import { InfoNotWritten, writeSoundInfo } from '@gladoffice/audio-core/sound-write'
+import { InfoNotWritten, writeSoundInfo, type HowWritten } from '@gladoffice/audio-core/sound-write'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops-catalog'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -181,7 +181,7 @@ export function audioOpCatalog(): OpCatalog {
 }
 
 const AUDIO_GUIDE_INTRO = [
-  'Audio ops (`gladoffice audio apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest.',
+  'Audio ops (`gladoffice audio apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the ops before the first rejected one and reports it, as later ops act on what the ones before them left.',
   'Times are seconds. track is a track id from `gladoffice audio read` (a sound file opens as one track, t1 or the like; a .gladaudio project with its tracks); an op without track, from and to acts on the whole first track (after addTrack, the new track), or on the range a select op chose earlier in the batch; no other op changes that range, and a record says "(the selection)" or "(the whole track)" when it applied. loudnessMatch without track, from, to and a selected range acts on the mix.',
   'Files: WAV and FLAC open directly; MP3, M4A, Ogg and Opus are decoded in a local Chrome, Chromium or Edge (none: an unsupported error). join and addTrack take such a path in file, resampled to the document (a .gladaudio as its mix). A sound file saves as the mix of its tracks: in place as WAV, FLAC or MP3, other formats need --out. A .gladaudio project (file or folder; --out x.gladaudio makes one from a sound file, --folder its folder form) keeps every track, clip, label and the imported sounds as they are.',
   FIELD_NOTATION,
@@ -251,7 +251,7 @@ export async function encodeMix(
    * `toSource`: the destination is the opened file itself, so every field must fit (One save
    * rule); `source`: the opened file's bytes, whose FLAC pictures a FLAC carries
    */
-  how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
+  how: HowWritten = { toSource: false },
 ): Promise<Tagged> {
   const bytes = await encodeSound(mix(doc), doc.sampleRate, format, {
     ...(typeof depth === 'number' ? { bits: depth } : { float: depth.float }),
@@ -260,7 +260,8 @@ export async function encodeMix(
     // Bitrate); a file the batch creates has no source and is written as any new MP3
     inPlace: how.toSource && !!how.source,
   })
-  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags, how)
+  const labelled = format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes
+  return tagged(labelled, format, tags, { ...how, from: doc })
 }
 
 /** a sound file written with Info, and the fields its format could not hold */
@@ -286,7 +287,7 @@ export function tagged(
   bytes: Uint8Array,
   format: string,
   tags: SoundTags | undefined,
-  how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
+  how: HowWritten = { toSource: false },
 ): Tagged {
   try {
     return writeSoundInfo(bytes, tags ?? {}, how)
@@ -306,6 +307,7 @@ export async function encodeLabelParts(
   bits: 16 | 24,
   kbps?: number,
   tags?: SoundTags,
+  source?: Uint8Array,
 ): Promise<({ name: string } & Tagged)[]> {
   const parts = []
   for (const part of labelParts(doc))
@@ -315,6 +317,7 @@ export async function encodeLabelParts(
         await encodeSound(part.channels, doc.sampleRate, format, { bits, kbps }),
         format,
         tags,
+        { toSource: false, source, from: doc },
       ),
     })
   return parts

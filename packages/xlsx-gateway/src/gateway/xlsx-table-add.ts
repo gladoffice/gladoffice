@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { readRelationships } from '@gladoffice/ooxml-repair/opc'
-import { definedNameSpans } from './xlsx-workbook-xml'
+import { sheetChild } from '../glad/sheet-children'
+import { definedNameSpans } from '../glad/xlsx-workbook-xml'
 import { columnLabel } from '../domain/cell-address'
+import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
+import { isValidDefinedName } from './xlsx-defined-names'
 import {
   allocatePartPath,
   appendRelationship,
@@ -13,6 +16,7 @@ import {
   type MutablePackage,
 } from './xlsx-drawing-add'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
+import { rootTail } from './xlsx-root-tail'
 
 /// Persists tables (ListObjects) created in the editor as brand-new OOXML
 /// parts: xl/tables/tableN.xml, the worksheet's <tableParts> element, the
@@ -40,6 +44,17 @@ export interface TableAddition {
   /// Built-in style name; undefined = TableStyleMedium2.
   readonly style?: string | undefined
   readonly bandedRows: boolean
+  readonly options?: TableStyleOptions | undefined
+}
+
+/// Excel's Table Style Options; every field defaults to Excel's own default.
+export interface TableStyleOptions {
+  readonly headerRow?: boolean | undefined
+  readonly totalsRow?: boolean | undefined
+  readonly firstColumn?: boolean | undefined
+  readonly lastColumn?: boolean | undefined
+  readonly bandedColumns?: boolean | undefined
+  readonly filterButton?: boolean | undefined
 }
 
 export const TABLE_REL_TYPE =
@@ -88,7 +103,22 @@ export async function applyTableAdditions(
 
 function validateAddition(addition: TableAddition): void {
   const { area, columnNames } = addition
-  if (area.endRow <= area.startRow) {
+  if (!isValidDefinedName(addition.name)) {
+    throw new TableAddError(`"${addition.name}" is not a valid table name.`)
+  }
+  if (
+    area.startRow < 0 ||
+    area.startColumn < 0 ||
+    area.endRow < area.startRow ||
+    area.endColumn < area.startColumn ||
+    area.endRow >= MAX_GRID_ROWS ||
+    area.endColumn >= MAX_GRID_COLUMNS
+  ) {
+    throw new TableAddError(`Table "${addition.name}" lies outside the worksheet grid.`)
+  }
+  const bandRows =
+    (addition.options?.headerRow === false ? 0 : 1) + (addition.options?.totalsRow ? 1 : 0)
+  if (area.endRow - area.startRow + 1 <= bandRows) {
     throw new TableAddError(
       `Table "${addition.name}" needs a header row plus at least one data row.`,
     )
@@ -113,7 +143,7 @@ function validateAddition(addition: TableAddition): void {
 }
 
 /// name= and displayName= of every existing table part, lowercased.
-async function collectExistingTableNames(pkg: MutablePackage): Promise<Set<string>> {
+export async function collectExistingTableNames(pkg: MutablePackage): Promise<Set<string>> {
   const names = new Set<string>()
   for (const path of await tablePartPaths(pkg)) {
     const xml = await pkg.readText(path)
@@ -135,12 +165,12 @@ async function maxExistingTableId(pkg: MutablePackage): Promise<number> {
   return max
 }
 
-async function tablePartPaths(pkg: MutablePackage): Promise<string[]> {
+export async function tablePartPaths(pkg: MutablePackage): Promise<string[]> {
   return (await pkg.paths()).filter((path) => /^xl\/tables\/[^/]+\.xml$/.test(path))
 }
 
 /// Table names share Excel's defined-name namespace.
-async function assertNameNotDefined(pkg: MutablePackage, name: string): Promise<void> {
+export async function assertNameNotDefined(pkg: MutablePackage, name: string): Promise<void> {
   const workbookXml = await pkg.readText('xl/workbook.xml')
   for (const defined of definedNameSpans(workbookXml)) {
     if (defined.name.toLowerCase() === name.toLowerCase()) {
@@ -169,8 +199,11 @@ async function assertNoTableOverlap(pkg: MutablePackage, addition: TableAddition
 }
 
 /// Excel forbids a table overlapping the sheet auto-filter or merged cells.
-function assertNoSheetConflicts(addition: TableAddition, worksheetXml: string): void {
-  const autoFilterRef = /<autoFilter\b[^>]*\bref="([^"]+)"/.exec(worksheetXml)?.[1]
+export function assertNoSheetConflicts(
+  addition: Pick<TableAddition, 'name' | 'area'>,
+  worksheetXml: string,
+): void {
+  const autoFilterRef = /\bref="([^"]+)"/.exec(sheetChild(worksheetXml, 'autoFilter') ?? '')?.[1]
   if (autoFilterRef && areasOverlap(addition.area, parseRef(autoFilterRef))) {
     throw new TableAddError(
       `Table "${addition.name}" overlaps the sheet auto-filter (${autoFilterRef}) — clear it first.`,
@@ -186,9 +219,12 @@ function assertNoSheetConflicts(addition: TableAddition, worksheetXml: string): 
   }
 }
 
-function buildTableXml(id: number, addition: TableAddition): string {
+export function buildTableXml(id: number, addition: TableAddition): string {
   const ref = areaToRef(addition.area)
   const name = escapeAttribute(addition.name)
+  const options = addition.options ?? {}
+  const headerRows = options.headerRow === false ? 0 : 1
+  const totalsRows = options.totalsRow ? 1 : 0
   const columns = addition.columnNames
     .map(
       (columnName, index) =>
@@ -196,16 +232,29 @@ function buildTableXml(id: number, addition: TableAddition): string {
     )
     .join('')
   const style = escapeAttribute(addition.style ?? DEFAULT_TABLE_STYLE)
+  const flag = (on: boolean | undefined): string => (on ? '1' : '0')
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     '<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
-    `id="${id}" name="${name}" displayName="${name}" ref="${ref}" totalsRowShown="0">` +
-    `<autoFilter ref="${ref}"/>` +
+    `id="${id}" name="${name}" displayName="${name}" ref="${ref}"` +
+    (headerRows === 0 ? ' headerRowCount="0"' : '') +
+    (totalsRows === 1 ? ' totalsRowCount="1" totalsRowShown="1"' : ' totalsRowShown="0"') +
+    '>' +
+    // Excel drops the filter row with the header; the button toggle hides it.
+    (headerRows === 1 && options.filterButton !== false
+      ? `<autoFilter ref="${autoFilterRef(addition.area, totalsRows)}"/>`
+      : '') +
     `<tableColumns count="${addition.columnNames.length}">${columns}</tableColumns>` +
-    `<tableStyleInfo name="${style}" showFirstColumn="0" showLastColumn="0" ` +
-    `showRowStripes="${addition.bandedRows ? 1 : 0}" showColumnStripes="0"/>` +
+    `<tableStyleInfo name="${style}" showFirstColumn="${flag(options.firstColumn)}" ` +
+    `showLastColumn="${flag(options.lastColumn)}" ` +
+    `showRowStripes="${flag(addition.bandedRows)}" showColumnStripes="${flag(options.bandedColumns)}"/>` +
     '</table>'
   )
+}
+
+/// The filter range stops above the totals band.
+export function autoFilterRef(area: TableArea, totalsRows: number): string {
+  return areaToRef({ ...area, endRow: area.endRow - totalsRows })
 }
 
 /// Number of <tablePart> children the sheet already declares. `<tablePart\b`
@@ -237,11 +286,16 @@ function appendTablePart(worksheetXml: string, relId: string): string {
     return xml.replace(opener, reopened).replace('</tableParts>', `${part}</tableParts>`)
   }
   const element = `<tableParts count="1">${part}</tableParts>`
-  const extLstAt = xml.search(/<extLst\b/)
-  if (extLstAt >= 0) return xml.slice(0, extLstAt) + element + xml.slice(extLstAt)
-  const closeAt = xml.lastIndexOf('</worksheet>')
-  if (closeAt < 0) throw new TableAddError('The worksheet part is malformed.')
-  return xml.slice(0, closeAt) + element + xml.slice(closeAt)
+  const anchor = worksheetTailOffset(xml)
+  return xml.slice(0, anchor) + element + xml.slice(anchor)
+}
+
+/// Locate only the worksheet's own extension list or closing tag. A linked
+/// conditional-formatting rule may carry an earlier, nested extLst.
+function worksheetTailOffset(xml: string): number {
+  const tail = rootTail(xml, 'worksheet')
+  if (tail === null) throw new TableAddError('The worksheet part is malformed.')
+  return tail.extLst === null ? tail.rootClose : tail.extLst.open
 }
 
 export function areaToRef(area: TableArea): string {
@@ -269,7 +323,7 @@ function labelToIndex(label: string): number {
   return index - 1
 }
 
-function areasOverlap(a: TableArea, b: TableArea): boolean {
+export function areasOverlap(a: TableArea, b: TableArea): boolean {
   return (
     a.startRow <= b.endRow &&
     b.startRow <= a.endRow &&

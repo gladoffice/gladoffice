@@ -654,6 +654,34 @@ it('sheet check warns, not errs, on an error only the local engine computes', as
     if (path !== 'Summary!H11') expect(level, path).toBe('warning')
 })
 
+it('sheet check does not take a result that hides what the engine cannot compute', async () => {
+  const file = await book(tempDir(), [[1], [2]])
+  const formulas = {
+    C1: '=IFERROR(AGGREGATE(9,0,A1:A2),0)',
+    C2: '=1/IFERROR(AGGREGATE(9,0,A1:A2),0)',
+    C3: '=1/COUNT(FOOBARFN(A1))',
+    C4: '=1/IFERROR(SUM(table:table!A9),0)',
+    C5: '=IFERROR(1/A9,0)',
+    C6: '=1/A9',
+    C7: '=IF(A1=1,"AGGREGATE(9)","Jan:Mar!A1")',
+  }
+  await apply(
+    file,
+    Object.entries(formulas).map(([address, formula]) => ({
+      op: 'setFormula',
+      sheet: 'table',
+      address,
+      formula,
+    })),
+  )
+  const { issues } = (await run(['sheet', 'check', file, '--json'])).json().detail as {
+    issues: { code: string; path: string; context?: string }[]
+  }
+  const of = (code: string) => issues.filter((i) => i.code === code)
+  expect(of('formula_not_evaluated').map((i) => i.context)).toEqual(['C1, C2, C3, C4'])
+  expect(of('formula_error').map((i) => i.path)).toEqual(['table!C6'])
+})
+
 it('sheet check reads only the cells of formulas without a stored result', async () => {
   const { rowRuns } = await import('../src/formats/xlsx-formulas')
   expect(

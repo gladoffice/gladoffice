@@ -107,12 +107,25 @@ references, never another manifest`, `a .gladsheet save never removes a cache of
 that is not there, nor document.json`, `unpack keeps a file the previous design does not list
 (notes.txt beside a .glad)`), and one at an incoming path is refused with "save under
     another name", even with the same bytes (`a file the previous manifest does not list is
-refused at an incoming path even with the same bytes`).
-  - **A save run again.** A save leaves nothing of its own in the folder. A save that stopped
-    (a removal failed) leaves files the folder's manifest may not own, so running it again is
-    refused with "save under another name" (`a save run again after one that stopped is
-refused over what it wrote, and leaves no marker`, `unpack run again after a save that stopped
-is refused: save under another name`).
+refused at an incoming path even with the same bytes`): a later save could remove the
+    user's copy.
+  - **Named by its bytes: the one exception.** A medium (`media/<16 hex>.<ext>`) and a raw
+    fragment (`raw/<16 hex>.xml`) are named by the hash of their bytes, so a file at such a
+    path that already holds exactly the bytes to be written is a stopped save's (or the same
+    picture): it counts as written. The bytes are compared, never taken from the name or the
+    size; an empty file there (a browser makes a file before its bytes land) is written; any
+    other bytes are someone's, and the save is refused (`a file named by the hash of its bytes
+that holds them already counts as written; any other is refused`, both writers).
+  - **A save run again.** A save that fails puts the folder back (Write, below), so running it
+    again goes through. One that could not (the app quit, the grant was withdrawn, a removal
+    failed) leaves files the folder's manifest may not own. Those named by their bytes stop no
+    later save; one with another name (a new `text/footnotes.gdt`, a `.glad` page no
+    `document.json` lists) is refused with "save under another name" when a save needs its
+    path, and a sheet or page its reader finds unlisted refuses every save until it is gone. The
+    app's notice names that file, not one of the package's own, and says to save under another
+    name or to move it out of the folder; nothing removes it unasked (`a file an interrupted save
+left is named, with what to do about it`, `packages/platform/tests/package-folder.test.ts`) (`a save run again after one that stopped is refused over what it wrote, and leaves no
+marker`, `unpack run again after a save that stopped is refused: save under another name`).
   - **Plan.** Before anything is written it refuses, with "save under another name": a save
     that needs a file to become a folder or a folder a file (`a file that becomes a folder is
 refused, nothing written`, `a folder where a file now goes is refused, nothing written or
@@ -136,9 +149,15 @@ the byte limits, its kept line ends counted, is refused before anything is writt
     cannot write every file (a full disk) leaves the folder as it was: the new files go first,
     then each file the save replaces is written once beside itself (`.gladoffice-save-<n>`, a
     dot-file no reader lists) and only once all of them are on disk is each replaced, its copy
-    removed just before, so the disk already holds the room; a failed write removes the new
-    files, the copies and the folders the save made (`a save the disk cannot hold leaves the
-folder as it was`, both writers). A temporary
+    removed just before, so the disk already holds the room. A write that fails, at any of
+    these steps (a full disk, a file another program holds), puts back what was replaced and
+    removes the new files, the copies and the folders the save made (`a save the disk cannot
+hold leaves the folder as it was`, both writers; `a save that meets a file in use leaves the
+folder as it was, and goes through once it is free`; the CLI's `a save that stops while it
+replaces files leaves the folder as it was, and goes through later`). When a file cannot be
+    put back, the new files stay, for the new text may name them (`a stopped save that cannot
+be undone keeps its new files, which the old ones may name`). Both writers share these steps
+    (`@gladoffice/platform/folder-writes`). A temporary
     file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
 temporary file name stays short`). Each removal is an owned entry, never recursive; a
     folder goes only when it is left empty (`a folder that gained an entry after the listing is
@@ -150,10 +169,10 @@ editor replaced after the plan is never written over`), and the CLI compares eve
     read once more before the first write (agent-connector.md, A file changed since it was read),
     not again before each write, removal or folder creation: a file another
     program saves meanwhile can be overwritten, a folder swapped for a link meanwhile written
-    through. Past a failed write the save is not transactional either: one that stops while it
-    replaces files or removes them (the app quit, a removal refused) leaves the folder part
-    written, and may leave a `.gladoffice-save-<n>` copy, which no reader lists and the next
-    save writes over. Only save a package folder while nothing else is changing it.
+    through. A save the app cannot finish or undo is not transactional either: one that stops
+    while it writes (the app quit, the power went) or removes files (a removal refused) leaves
+    the folder part written, and may leave a `.gladoffice-save-<n>` copy, which no reader lists
+    and the next save writes over. Only save a package folder while nothing else is changing it.
 
   A folder is a package only when its `mimetype` is a
   regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a
@@ -465,7 +484,8 @@ are held to the total by their listed sizes before any is read`; `a folder over 
 the listed sizes is refused from the listing: only the manifest is read`). A file the previous package does not list is never removed
     and never written over (`a file the previous manifest does not list is kept, and never
 written over`), nor made the package's when the save's bytes are the same (`a file the
-previous package does not list is never adopted, even with the same bytes`, as the CLI). Removals happen only after every write has succeeded, each owned file by
+previous package does not list is never adopted, even with the same bytes`, as the CLI), but
+    for a file named by its bytes (Package folders, Named by its bytes). Removals happen only after every write has succeeded, each owned file by
     itself, looked at again as it goes (`remove(name, 'file')`), and then the folders that held
     them when they are left empty (`remove(name, 'directory')`): what appears after the
     listing is never removed (`a folder that gained an entry after the listing is left, not

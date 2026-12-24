@@ -34,12 +34,13 @@ import {
   type ListedName,
   type PackageFormat,
 } from '@gladoffice/platform/package-entries'
+import { isLeftover, writeAll } from '@gladoffice/platform/folder-writes'
+import type { FolderFiles, FolderWrite } from '@gladoffice/platform/folder-writes'
 import {
   assertSameKind,
   isFolderJunk,
   keepLineEnds,
   packageMimetype,
-  STAGED_COPY,
   TEXT_ENTRY,
   writeAudioFolder,
 } from '@gladoffice/platform/package-folder'
@@ -682,7 +683,7 @@ export async function writePackageFolder(
     if (kind === 'file') throw anotherName(folder, 'the file would become a folder')
     if (kind === 'other') throw conflict(folder, 'a link or special file is in its place')
   }
-  const writes: { name: string; out: Uint8Array; fresh: boolean }[] = []
+  const writes: FolderWrite[] = []
   // every file of the folder as it will be, by its size then
   const sizes = new Map<string, number>()
   for (const name of writeOrder(entries.keys())) {
@@ -698,8 +699,8 @@ export async function writePackageFolder(
     const given = entries.get(name)!
     const there = listing.stamps.get(name)
     // a file the previous manifest does not list is never written over nor made the
-    // package's, even with the same bytes
-    if (there && !owns(name))
+    // package's, even with the same bytes, but for what a stopped save left
+    if (there && !owns(name) && !(await isLeftover(name, there.size, given, () => read(name))))
       throw anotherName(name, "a file the folder's previous manifest does not list is in its place")
     // a medium is named by its bytes' hash: the same name at the same listed size holds the
     // same bytes, never read; at another size it is written again (a damaged one repaired);
@@ -713,7 +714,7 @@ export async function writePackageFolder(
     if (size > limits.maxPartBytes)
       throw notPackage(root, `${name} would be ${size} bytes (limit ${limits.maxPartBytes} a file)`)
     sizes.set(name, size)
-    if (out) writes.push({ name, out, fresh: !there })
+    if (out) writes.push({ path: name, bytes: out, fresh: !there })
   }
   // removals: the owned files the package no longer has
   const removals = listing.files.filter((name) => !entries.has(name) && owns(name)).sort()
@@ -744,52 +745,31 @@ export async function writePackageFolder(
   // the last look before the writes: past it, another program changing the folder is out of
   // scope (docs/spec/gladdoc.md, Known limits)
   assertFolderUnchanged(root)
-  // a full disk leaves the folder as it was, as the app's writer (`STAGED_COPY`): the new
-  // files, then a copy of each replacing file beside it, and only then the replacements
-  const written: string[] = []
-  const replacing = writes.filter((w) => !w.fresh)
-  const copies = replacing.map((w, i) => join(dirname(at(w.name)), `${STAGED_COPY}${i}`))
-  let copied = 0
-  try {
-    for (const { name, out } of writes.filter((w) => w.fresh)) {
-      const path = at(name)
-      mkdirSync(dirname(path), { recursive: true })
+  const files: FolderFiles = {
+    read,
+    create: async (name, bytes) => {
+      mkdirSync(dirname(at(name)), { recursive: true })
       // a new file is created exclusively: a name the walk skips (desktop.ini) or an NTFS
       // short name of another file may already be there
-      const there = () =>
-        anotherName(name, 'a file the folder listing did not show is in its place')
-      writeOutput(path, out, there)
-      written.push(name)
-    }
-    for (; copied < copies.length; copied++) writeOutput(copies[copied]!, replacing[copied]!.out)
-  } catch (error) {
-    for (const path of [...copies.slice(0, copied + 1), ...written.map(at)])
-      rmSync(path, { force: true })
-    const made = [...folders].filter((f) => !listing.kinds.has(f)).map(at)
-    for (const folder of made.sort((a, b) => b.length - a.length))
-      try {
-        rmdirSync(folder)
-      } catch {
-        // not empty, or gone: left
-      }
-    throw error
+      writeOutput(at(name), bytes, () =>
+        anotherName(name, 'a file the folder listing did not show is in its place'),
+      )
+    },
+    write: async (name, bytes) => writeOutput(at(name), bytes),
+    // a folder that is not empty, or gone, is left: the failure stays quiet
+    remove: async (name, kind) =>
+      kind === 'file' ? rmSync(at(name), { force: true }) : rmdirSync(at(name)),
   }
-  for (const [i, { name, out }] of replacing.entries()) {
-    rmSync(copies[i]!, { force: true })
-    writeOutput(at(name), out)
-  }
-  // then the removals, one by one, never recursive; their folders only when left empty
-  const removed: string[] = []
-  const emptied = new Set<string>()
-  for (const name of removals) {
-    const path = at(name)
-    rmSync(path, { force: true })
-    removed.push(name)
-    emptied.add(dirname(path))
-  }
-  // then each folder a removal touched, once, deepest first
-  pruneEmpty(emptied, root)
-  return { written: writes.map((w) => w.name), removed }
+  await writeAll(
+    files,
+    writes,
+    [...folders].filter((f) => !listing.kinds.has(f)).sort((x, y) => x.length - y.length),
+  )
+  // then the removals, one by one, never recursive
+  for (const name of removals) await files.remove(name, 'file')
+  // then each folder a removal touched, once, deepest first, only when left empty
+  pruneEmpty(new Set(removals.map((name) => dirname(at(name)))), root)
+  return { written: writes.map((w) => w.path), removed: removals }
 }
 
 export { readOnlyPackage } from './write-guard'

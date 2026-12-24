@@ -91,6 +91,7 @@ Acceptance criteria:
 - `flat-form stamps use ordinary annotation history for exact undo`
 - `flat marks use 24pt stamp placement with a captured current-permission guard`
 - `PDF form controls preserve focus and update labels without remounting`
+- `a password field of several lines hides its text and keeps its lines`
 - `PDF field commits made while another is saving apply in order instead of being dropped`
 - `PDF a second edit of the same field during its save is committed, not wiped`
 - `PDF chosen mark labels follow a live language switch`

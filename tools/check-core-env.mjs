@@ -104,17 +104,25 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/features',
   '@gladoffice/platform/video-categories',
   '@gladoffice/platform/text',
+  // reads the styles of a node it is given, no global
+  '@gladoffice/platform/text-case',
   '@gladoffice/platform/text-legacy',
   '@gladoffice/platform/composed-text',
   '@gladoffice/platform/escape',
   '@gladoffice/platform/expression',
   '@gladoffice/platform/part-path',
   '@gladoffice/platform/numbered-name',
+  // the alignment of two lists of strings (gladsheet's rows, Docs' HTML anchors)
+  '@gladoffice/platform/lcs',
   '@gladoffice/platform/sha256',
   // a CSS tokenizer over strings (markdown-docx refuses Mermaid sources that would load)
   '@gladoffice/platform/css-loads',
   // when the page's fonts have loaded: nothing without `document.fonts`
   '@gladoffice/platform/font-loads',
+  // the Region and the dates written into documents: without storage or a page, the system's
+  '@gladoffice/platform/region',
+  // Word's and ZIP's clock times: Date arithmetic only
+  '@gladoffice/platform/wall-time',
   // the byte comparison of the Word field guard (docs-core field-check): byte code only
   '@gladoffice/platform/same-bytes',
   '@gladoffice/platform/unzip-capped',
@@ -135,6 +143,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/package-entries',
   // the React-free subpaths of @gladoffice/ui (React-free subpaths of `@gladoffice/ui`)
   '@gladoffice/ui/color',
+  '@gladoffice/ui/css-colors',
   '@gladoffice/ui/font-list',
   '@gladoffice/ui/pasted-html',
   '@gladoffice/ui/safe-external-url',

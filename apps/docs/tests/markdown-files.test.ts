@@ -1,14 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor, type JSONContent } from '@tiptap/core'
+import { NodeSelection, type Transaction } from '@tiptap/pm/state'
 import { encodeText, decodeText } from '@gladoffice/platform'
 import { parseMarkdown } from '@gladoffice/markdown-docx'
+import { parseInlineFragment, serializeRangeToHtml } from '@gladoffice/docs-core/ai/protocol'
+import { inlineToRuns } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { importMarkdownFile, exportMarkdownFile } from '../src/renderer/markdown-files'
 import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
 import { importHtml } from '../src/renderer/html-import'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
+
+// jsdom has no ClipboardEvent; ProseMirror's pasteHTML only needs the constructor
+;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
 
 const editors: Editor[] = []
 afterEach(() => {
@@ -68,6 +74,92 @@ it('Markdown files import editable headings and inline formatting and save edits
   expect(saved.markdown).toContain('~~strike~~')
   expect(saved.markdown).toContain('`literal *code*`')
   expect(saved.markdown).toContain('[link](https://example.com "Title")')
+})
+
+it('Markdown files keep the link around a picture, and refuse an unsafe one', async () => {
+  const badges =
+    '[![Build](https://ci.example/badge.svg)](https://ci.example/run "Runs") [![npm](npm.svg)](https://npm.example)'
+  const view = await open(
+    `# Title\n\n${badges}\n\n- [![In a list](a.png)](https://example.com/a)\n\n| [![In a cell](b.png)](https://example.com/b) |\n| --- |\n| x |\n`,
+  )
+  view.editor.commands.insertContentAt(1, 'X')
+  const saved = await view.save()
+  expect(saved.markdown).toContain('# XTitle')
+  for (const picture of [
+    ...badges.split(/ (?=\[!)/),
+    '- [![In a list](a.png)](https://example.com/a)',
+    '| [![In a cell](b.png)](https://example.com/b) |',
+  ])
+    expect(saved.markdown).toContain(picture)
+  for (const text of ['[![a](a.png)](file:///etc/passwd)', '- [![a](a.png)](file:///etc/passwd)']) {
+    const refused = await importMarkdownFile(encodeText(text, 'utf-8', false))
+    expect(refused.ok, text).toBe(false)
+    expect(refused.diagnostics.map((item) => item.code)).toContain('unsafe-link')
+  }
+})
+
+it('Markdown files keep a wrapped line wrapped, and a forced break forced', async () => {
+  const body =
+    'Wrapped at a\nfixed **width, as\nmost** [read\nme](https://example.com) files.\n\n' +
+    'Forced  \nbreak.\n\n' +
+    '> quoted and\n> wrapped\n\n' +
+    '- an item over\n  two lines\n\n1. one and\n   more\n\n- [ ] a task\n  over two\n\n' +
+    'Text before\n![a picture](a.png)\nand after it.\n\n' +
+    '[![a](a.png)](https://a.example)\n[![b](b.png)](https://b.example) ![c](c.png)\n'
+  const view = await open(`# Title\n\n${body}`)
+  view.editor.commands.insertContentAt(1, 'X')
+  expect((await view.save()).markdown).toBe(`# XTitle\n\n${body}`)
+  // the canvas shows the lines of the file
+  expect(view.editor.state.doc.child(1).textBetween(0, 20, '', '|')).toBe('Wrapped at a|fixed w')
+})
+
+it('a wrapped paragraph gets no forced break when pasted, rewritten by the agent or saved as Word', async () => {
+  const text = 'one\ntwo\n\nlast  \nline\n'
+  const cut = (view: Awaited<ReturnType<typeof open>>, from: number, to: number) => {
+    const { dom } = view.editor.view.serializeForClipboard(view.editor.state.doc.slice(from, to))
+    view.editor.commands.deleteRange({ from, to })
+    return dom.innerHTML
+  }
+  const pasted = await open(text)
+  const html = cut(pasted, 1, 8)
+  pasted.editor.commands.setTextSelection(1)
+  pasted.editor.view.pasteHTML(html, new Event('paste') as ClipboardEvent)
+  expect((await pasted.save()).markdown).toBe(text)
+
+  // in a Word document, which has no such line end, it is the break it is shown as
+  const word = new Editor({ extensions: [...editorExtensions, MarkdownMetadata] })
+  editors.push(word)
+  word.view.pasteHTML(html, new Event('paste') as ClipboardEvent)
+  expect(inlineToRuns(word.getJSON().content![0].content!)[0].text).toBe('one\ntwo')
+
+  const rewritten = await open(text)
+  const seen = serializeRangeToHtml(rewritten.editor, 0, 1)
+  expect(seen).toContain('one two')
+  rewritten.editor.commands.insertContentAt({ from: 1, to: 8 }, parseInlineFragment('one two!'))
+  expect((await rewritten.save()).markdown).toBe('one two!\n\nlast  \nline\n')
+
+  const [wrapped, forced] = rewritten.imported.document.content!
+  expect(inlineToRuns(wrapped.content!).map((run) => run.text)).toEqual(['one two'])
+  expect(inlineToRuns(forced.content!).map((run) => run.text)).toEqual(['last\nline'])
+})
+
+it('a line emptied or a heading made of wrapped lines stays one block', async () => {
+  const view = await open('one\ntwo\nthree\n\nTwo line\nheading\n===\n\n- first\n  second\n')
+  // the words of the middle line, then of the item's first one
+  view.editor.commands.deleteRange({ from: 5, to: 8 })
+  let item = 0
+  view.editor.state.doc.descendants((node, pos) => {
+    if (node.text === 'first') item = pos
+  })
+  view.editor.commands.deleteRange({ from: item, to: item + 5 })
+  expect((await view.save()).markdown).toBe('one\nthree\n\nTwo line\nheading\n===\n\n- second\n')
+  // a space left on the line is as good as nothing
+  view.editor.commands.insertContentAt(5, ' ')
+  expect((await view.save()).markdown).toBe('one\nthree\n\nTwo line\nheading\n===\n\n- second\n')
+  view.editor.view.dispatch(
+    view.editor.state.tr.insertText('A ', view.editor.state.doc.child(0).nodeSize + 1),
+  )
+  expect((await view.save()).markdown).toBe('one\nthree\n\n# A Two line heading\n\n- second\n')
 })
 
 it('Markdown files preserve nested loose lists, ordered starts and task state', async () => {
@@ -146,11 +238,53 @@ it('Markdown block formulas outside the subset open as source and save', async (
   const view = await open('Water:\n\n$$\\ce{H2O}$$\n')
   view.editor.commands.insertContentAt(1, 'Pure ')
   const saved = await view.save()
-  expect(saved.markdown).toContain('$$\n\\ce{H2O}\n$$')
+  expect(saved.markdown).toBe('Pure Water:\n\n$$\\ce{H2O}$$\n')
   expect(saved.tree.content?.[1]).toMatchObject({
     type: 'blockMath',
     attrs: { latex: '\\ce{H2O}' },
   })
+})
+
+it('Markdown block formulas save as one only while their text still is one', async () => {
+  const text = 'A\n\n$$\\ce{H2O}$$\n\n$$\\ce{CO2}$$\n\nB\n'
+  const edited = async (edit: (tr: Transaction) => void) => {
+    const view = await open(text)
+    const { tr, doc } = view.editor.state
+    expect(doc.textBetween(4, 16)).toBe('$$\\ce{H2O}$$')
+    edit(tr)
+    view.editor.view.dispatch(tr)
+    const { markdown } = await view.save()
+    view.editor.commands.undo()
+    expect((await view.save()).markdown).toBe(text)
+    return markdown
+  }
+  const edits: [(tr: Transaction) => void, string][] = [
+    [(tr) => tr.insertText('_3', 13), 'A\n\n$$\n\\ce{H2O_3}\n$$\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.insertText(' ', 16), text],
+    [(tr) => tr.insertText('A sentence.', 4, 16), 'A\n\nA sentence.\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.insertText('Not $x$', 4, 16), 'A\n\nNot \\$x\\$\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.insertText('Pay $5', 4, 16), 'A\n\nPay $5\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.delete(4, 16), 'A\n\n\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.delete(6, 14), 'A\n\n\\$\\$\\$\\$\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.split(10), 'A\n\n\\$\\$\\\\ce{\n\nH2O}\\$\\$\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.join(3), 'A\\$\\$\\\\ce{H2O}\\$\\$\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.join(17), 'A\n\n\\$\\$\\\\ce{H2O}\\$\\$\\$\\$\\\\ce{CO2}\\$\\$\n\nB\n'],
+  ]
+  const saved: string[] = []
+  for (const [edit] of edits) saved.push(await edited(edit))
+  expect(saved).toEqual(edits.map(([, expected]) => expected))
+  // an equation of the model, selected and typed over
+  const equation = await open('A\n\n$$\ny^2\n$$\n')
+  const { tr, doc } = equation.editor.state
+  expect(doc.child(1).attrs.formulaDisplay).toBeTruthy()
+  equation.editor.view.dispatch(
+    tr.setSelection(NodeSelection.create(doc, 3)).insertText('A sentence.'),
+  )
+  expect((await equation.save()).markdown).toBe('A\n\nA sentence.\n')
+  // a formula of several lines
+  const lines = await open('A\n\n$$\n\\ce{H2O}\n\\ce{CO2}\n$$\n')
+  lines.editor.view.dispatch(lines.editor.state.tr.insertText('_3', 13))
+  expect((await lines.save()).markdown).toBe('A\n\n$$\n\\ce{H2O_3}\n\\ce{CO2}\n$$\n')
 })
 
 it('Markdown inline formulas outside the subset open as source and save as formulas', async () => {
@@ -410,14 +544,80 @@ it('Markdown raw HTML is diagnosed while code containing HTML stays editable', a
   expect((await view.save()).markdown).toContain('<video src="private.mp4">Caption</video>')
 })
 
-it('Markdown files disclose loose item spacing normalization and reject unsafe links', async () => {
+it('a save changes nothing but what was edited, through undo, moves, copies and paste', async () => {
+  const file =
+    '__One__ [r]\n* a\n* b\n    + c\n\n\n\n***\nTwo\n===\n| x | y\n|:-:|--:\n| _1_ | 2\n\n```js  \nz()\n```\n\n[r]: https://r.example'
+  const view = await open(file)
+  const { editor } = view
+  const saved = async () => (await view.save()).markdown
+  const at = (text: string) => {
+    let found = -1
+    editor.state.doc.descendants((node, pos) => {
+      const index = node.text?.indexOf(text) ?? -1
+      if (found < 0 && index >= 0) found = pos + index
+    })
+    return found
+  }
+  expect(await saved()).toBe(file)
+  editor.view.dispatch(editor.state.tr.insertText('!', at('2')))
+  expect((await saved()).replace(/ +\|/g, ' |')).toBe(file.replace('| _1_ | 2', '| *1* | !2 |'))
+  editor.commands.undo()
+  expect(await saved()).toBe(file)
+  // split and joined again
+  editor.commands.setTextSelection(at('wo'))
+  editor.commands.splitBlock()
+  expect(await saved()).toContain('***\n# T\n\n')
+  editor.commands.joinBackward()
+  expect(await saved()).toBe(file)
+  // moved down, and back
+  editor.commands.setTextSelection(at('One'))
+  expect(moveBlocks(editor, 1)).toBe(true)
+  expect(moveBlocks(editor, -1)).toBe(true)
+  expect(await saved()).toBe(file)
+  // copied, and pasted at the end
+  const code = editor.state.doc.childCount - 1
+  let start = 0
+  for (let i = 0; i < code; i++) start += editor.state.doc.child(i).nodeSize
+  const copy = editor.state.doc.child(code)
+  editor.view.dispatch(editor.state.tr.insert(start, copy))
+  expect(await saved()).toBe(file.replace('```js', '```js  \nz()\n```\n\n```js'))
+  editor.view.dispatch(editor.state.tr.delete(start, start + copy.nodeSize))
+  const { dom } = editor.view.serializeForClipboard(editor.state.doc.slice(0, at('a')))
+  expect(dom.innerHTML).not.toMatch(/__|r\.example"? ?raw/)
+  editor.commands.setTextSelection(at('a'))
+  editor.view.pasteHTML('<p>one <b>bold</b></p>', new Event('paste') as ClipboardEvent)
+  expect(await saved()).toBe(file.replace('* a', '* one **bold**a'))
+})
+
+it('the source of a Markdown file is not in its document', async () => {
+  const view = await open('__bold__ text\n\n[unused]: https://secret.example\n')
+  expect(JSON.stringify(view.editor.getJSON())).not.toMatch(/__bold__|secret/)
+  expect(view.editor.getHTML()).not.toMatch(/__bold__|secret/)
+  expect(JSON.stringify(view.imported.parsed.blocks)).not.toMatch(/__bold__|secret/)
+  view.editor.commands.insertContentAt(1, 'X')
+  expect((await view.save()).markdown).toBe('**Xbold** text\n\n[unused]: https://secret.example\n')
+})
+
+it('a list may start at 0, and lettered lists are written with numbers', async () => {
+  const view = await open('0. zero\n1. one\n')
+  const first = view.editor.state.doc.firstChild!
+  const definition = view.imported.parsed.numbering.get(String(first.attrs.numId))!
+  expect(definition.startOverrides[0]).toBe(0)
+  view.editor.commands.insertContentAt(1, 'X')
+  expect((await view.save()).markdown).toBe('0. Xzero\n1. one\n')
+  const html = await importHtml('<p>Do:</p><ol type="a"><li>one</li><li>two</li></ol>')
+  expect(html.ok && html.document.content!.map((node) => node.type)).toEqual([
+    'docParagraph',
+    'docListItem',
+    'docListItem',
+  ])
+})
+
+it('Markdown files keep the space between list items and reject unsafe links', async () => {
   const view = await open('- First\n\n- Second\n')
-  expect(view.imported.diagnostics).toContainEqual(
-    expect.objectContaining({ code: 'list-spacing-normalized', severity: 'warning' }),
-  )
-  expect((await view.save()).diagnostics).toContainEqual(
-    expect.objectContaining({ code: 'list-spacing-normalized' }),
-  )
+  expect(view.imported.diagnostics).toEqual([])
+  view.editor.commands.insertContentAt(1, 'X')
+  expect((await view.save()).markdown).toBe('- XFirst\n\n- Second\n')
   const link = await importMarkdownFile(
     encodeText('[unsafe](javascript:alert%281%29)', 'utf-8', false),
   )

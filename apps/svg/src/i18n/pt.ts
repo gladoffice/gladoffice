@@ -399,6 +399,7 @@ export default {
   'toast.openFailed': 'Não foi possível abrir esse arquivo.',
   'toast.importLottieFailed': 'Não foi possível importar esse arquivo do Lottie.',
   'toast.placeImageFailed': 'Não foi possível inserir essa imagem.',
+  'toast.pressToPaste': 'Pressione {key} para colar',
 
   'io.importedLottieName': 'Lottie importado',
 
@@ -550,8 +551,14 @@ export default {
   'io.svg.definitionHoisted': '{count} definição(ões) foram movidas para <defs>.',
   'io.svg.cssUnsupported':
     'Regras CSS não compatíveis foram mantidas como uma folha de estilo: {selectors}.',
+  'io.svg.cssStripped':
+    'As partes da folha de estilo carregadas de fora do arquivo, como uma fonte vinculada, foram removidas.',
   'io.svg.scriptStripped':
     'Scripts e manipuladores de eventos foram removidos da marcação importada.',
+  'io.svg.nestedTooDeep':
+    'Não é possível abrir este desenho: os grupos estão aninhados em mais de {levels} níveis. Desagrupe alguns deles no app em que o desenho foi criado.',
+  'io.svg.linkedPictures':
+    '{count} imagem(ns) vinculada(s) não são carregadas e aparecem vazias. Os endereços continuam no arquivo.',
   'io.svg.scriptPreserved':
     'Um elemento <script> no nível raiz foi mantido no cabeçalho do documento; ele não é executado no editor.',
   'io.svg.scriptSaved': 'O script do próprio arquivo é salvo com ele.',

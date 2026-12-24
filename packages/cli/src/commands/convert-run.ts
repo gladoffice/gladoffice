@@ -18,7 +18,7 @@ import {
 import {
   closeDocument,
   documentHtml,
-  notesHtml,
+  notesInHtml,
   notesMarkdown,
   warnHiddenText,
   openDocument,
@@ -72,7 +72,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   // several inputs, globs, a target per category or an --out folder: a batch
   // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
   if (!pair && isBatch(args, ctx)) return runBatch(args, ctx, batchRunner(ctx))
-  const input = resolveInput(args.positionals[0], ctx, 'any', flagString(args, 'password'))
+  const input = resolveInput(args.positionals[0], ctx, 'any')
   const to = pair?.to || flagString(args, 'to')?.toLowerCase()
   if (!to)
     throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
@@ -129,12 +129,7 @@ async function convertFile(
       },
     )
   }
-  // resolved before produce(): the legacy-workbook route writes the output itself
-  const output = resolveOutput(out, ctx, {
-    fallback: join(dirname(input), `${basename(input, extname(input))}.${to}`),
-    force: flagBool(args, 'force'),
-    fresh: true,
-  })
+  let output = ''
   // --embed-fonts: the chosen fonts go into the written file (docs/spec/font-embedding.md, 6)
   const fonts = embedFontsFlag(args)
   const form = () => outputForm(out ?? '', output, flagBool(args, 'folder'))
@@ -150,7 +145,22 @@ async function convertFile(
           ? fromMacroFile(input, plain, to, output, args, ctx)
           : produce(input, from, to, output, args, ctx)
   // an encrypted Office file is converted from its package decrypted in memory
-  const result = await withOfficePassword(input, flagString(args, 'password'), make)
+  const result = await withOfficePassword(input, flagString(args, 'password'), async (asked) => {
+    // resolved before produce(), as the legacy-workbook route writes the output itself, and
+    // after the password is checked, as it makes the output's folders
+    output = resolveOutput(out, ctx, {
+      fallback: join(dirname(input), `${basename(input, extname(input))}.${to}`),
+      force: flagBool(args, 'force'),
+      fresh: true,
+    })
+    const made = await make()
+    return asked ? { ...made, detail: { ...made.detail, password_removed: true } } : made
+  })
+  if (result.detail.password_removed)
+    ctx.warn({
+      code: 'password_removed',
+      message: `${basename(input)} is encrypted; the .${to} made from it has no password`,
+    })
   // every route that drops a file's macros says so (docs/spec/conversions.md, 11)
   if (result.detail.macros_removed)
     ctx.warn({
@@ -189,10 +199,12 @@ async function convertFile(
 
 /** the target that keeps a source's macros (docs/spec/conversions.md, 11) */
 const KEEPS_MACROS: Readonly<Record<string, string>> = {
-  docm: 'gladdoc',
+  docm: 'gladdoc or .dotm',
   dotm: 'gladdoc',
   xlsm: 'gladsheet',
   xltm: 'gladsheet',
+  potm: 'pptm',
+  ppsm: 'pptm',
   gladdoc: 'docm',
   gladsheet: 'xlsm',
 }
@@ -311,8 +323,12 @@ async function fromMacroFile(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<Produced> {
-  const { dropMacros, hasMacros } = await import('@gladoffice/ooxml-repair')
+  const { documentAsTemplate, dropMacros, hasMacros, templateAsDocument } =
+    await import('@gladoffice/ooxml-repair')
   const bytes = readInput(input)
+  // the family's other macro-enabled type keeps the macros
+  if (to === 'dotm') return { bytes: await documentAsTemplate(bytes), detail: {} }
+  if (to === 'pptm') return { bytes: await templateAsDocument(bytes), detail: {} }
   // the plain content type also for a macro-enabled file without a VBA project
   const document = await dropMacros(bytes, { asDocument: true })
   return macroFree(input, plain, document, hasMacros(bytes), to, (copy) =>
@@ -501,15 +517,18 @@ async function produce(
       return { bytes: Buffer.from(html, 'utf-8'), detail: { title, sheets } }
     })
   }
+  if (to === 'dotx') {
+    const { documentAsTemplate } = await import('@gladoffice/ooxml-repair')
+    return { bytes: await documentAsTemplate(readInput(input)), detail: {} }
+  }
   if (from === 'docx' && to === 'html') {
     const doc = await openDocument(readInput(input))
     try {
-      const exported = documentHtml(doc, { notes: 'html', images: true })
-      warnHiddenText(doc, ctx.warn)
+      const exported = documentHtml(doc, ctx.warn, { images: true })
       const title = basename(input, extname(input))
       const { stripPicturesIn } = await import('@gladoffice/ooxml-repair/picture')
       const pictures = stripPicturesIn(exported.html)
-      const body = await renderMathInHtml(pictures + notesHtml(exported.notes))
+      const body = await renderMathInHtml(notesInHtml(pictures, exported.notes))
       const html =
         '<!doctype html>\n<html><head><meta charset="utf-8">' +
         `<title>${escapeMarkup(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
@@ -535,11 +554,11 @@ async function produce(
     const doc = await openDocument(readInput(input))
     try {
       const { documentPlainText } = await import('@gladoffice/docs-core/plain-text')
-      const { text, formatted } = documentPlainText(doc.editor.getJSON(), {
+      const { text, formatted, hidden } = documentPlainText(doc.editor.getJSON(), {
         footnote: doc.side.footnotes,
         endnote: doc.side.endnotes,
       })
-      warnHiddenText(doc, ctx.warn)
+      if (hidden) warnHiddenText(ctx.warn)
       if (formatted)
         ctx.warn({
           code: 'formatting_dropped',
@@ -556,8 +575,7 @@ async function produce(
   if (to === 'md') {
     const doc = await openDocument(readInput(input))
     try {
-      const exported = documentHtml(doc, { notes: 'markers' })
-      warnHiddenText(doc, ctx.warn)
+      const exported = documentHtml(doc, ctx.warn)
       const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
       if (exported.skipped.images > 0) {
         ctx.warn({
@@ -652,5 +670,6 @@ export const CONVERT_WARNING_CODES = [
   'formatting_dropped',
   'macros_removed',
   'music_deviations',
+  'password_removed',
   'pictures_dropped',
 ] as const

@@ -67,8 +67,6 @@ const ROOT_ATTRIBUTES_MAPPED = new Set([
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTERS = /[\s\x00-\x1f]+/g
 
-const serializer = new XMLSerializer()
-
 export function isSvgElement(element: Element, name: string): boolean {
   return element.namespaceURI === SVG_NAMESPACE && element.localName === name
 }
@@ -113,7 +111,8 @@ function serializeElement(element: Element, root: Element): string {
     const value = root.getAttribute(declaration)
     if (value) element.setAttributeNS(XMLNS_NAMESPACE, declaration, value)
   }
-  const markup = serializer.serializeToString(element)
+  // made here, as the CLI loads this module before it has a DOM
+  const markup = new XMLSerializer().serializeToString(element)
   return element.namespaceURI === SVG_NAMESPACE
     ? markup.replace(` xmlns="${SVG_NAMESPACE}"`, '')
     : markup
@@ -161,6 +160,17 @@ const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'backgrou
 /** Pictures a `data:` address may carry; `blob:` addresses are this page's own. */
 const SAFE_IMAGE_URL = /^(data:image\/(png|jpe?g|gif|webp|avif|bmp|svg\+xml)[;,]|blob:)/
 
+/**
+ * A CSS call that may load: `url()` or `src()` of anything but a fragment (`%23`: one inside an
+ * embedded SVG) or an embedded picture or font. Every opening is judged by what follows it, never
+ * by where a string, comment or rule seems to end, so nothing before it can hide it.
+ */
+const LOADING_CALL =
+  /(?:url|src)\((?![ \t\r\n\f]*["']?[ \t\r\n\f]*(?:#|%23|blob:|data:(?:image\/(?:png|jpe?g|gif|webp|avif|bmp|svg\+xml)[;,]|font\/|application\/(?:x-)?font-)))\s*(?:"[^"]*"?|'[^']*'?)?[^)]*\)?/gi
+
+/** `image-set()` loads from a plain string too; one that does not close goes to the end of its value. */
+const IMAGE_SET = /(?:-webkit-)?image(?:-set)?\((?:(?:[^()]|\([^()]*\))*\)|[^;}]*)/gi
+
 /** A path relative to the file: no scheme, not `//host` or `/\host`, not the site root. */
 const RELATIVE_PATH = /^(?![a-z][a-z\d+.-]*:)(?![/\\])/
 
@@ -193,48 +203,35 @@ function isSafeUrl(value: string, tag: string | undefined): boolean {
   return false
 }
 
-/** The targets of every `url(…)` in a value, unquoted. */
-function urlTargets(value: string): string[] {
-  return [...value.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi)].map(
-    (m) => m[1] ?? m[2] ?? m[3] ?? '',
-  )
-}
-
-/** A `url(…)` reference to anything but a fragment or an embedded picture. */
-function hasRemoteUrl(value: string): boolean {
-  return urlTargets(value).some((target) => {
-    const url = compact(target)
-    return !url.startsWith('#') && !SAFE_IMAGE_URL.test(url)
+/** The CSS with the escapes of letters resolved, as `u\72l(` is `url(`; any other escape says it is none. */
+const plainNames = (css: string): string =>
+  css.replace(/\\(?:([0-9a-f]{1,6})(?:\r\n|\s)?|[^])/gi, (whole, hex?: string) => {
+    const char = hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0xffff)) : whole[1]!
+    return /[a-z-]/i.test(char) ? char : whole
   })
-}
 
-/** CSS escapes resolved, so `u\72l(` reads as `url(`. */
-function cssUnescaped(css: string): string {
-  return css.replace(/\\([0-9a-f]{1,6})\s?|\\([\s\S])/gi, (_, hex: string, char: string) =>
-    hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff) || 0xfffd) : char,
-  )
+/** Whether a value loads from an address that is no fragment and not embedded. */
+function hasRemoteUrl(value: string): boolean {
+  const plain = plainNames(value)
+  return plain.search(LOADING_CALL) >= 0 || /image-set\(/i.test(plain)
 }
 
 /**
  * A stylesheet or a `style` attribute without anything that loads or runs: no `@import`,
- * no `url(…)` but a fragment or an embedded picture, no `image-set()`, no `expression()`,
- * `behavior` or `-moz-binding`. `@keyframes`, `animation` and every other rule stay as
- * they are. Returns the text unchanged when there is nothing to drop.
+ * no `url(…)` but a fragment or an embedded picture or font, no `image-set()`, no
+ * `expression()`, `behavior` or `-moz-binding`. `@keyframes`, `animation` and every other rule stay
+ * as they are. Returns the text unchanged when there is nothing to drop.
  */
 export function sanitizeCss(css: string): { css: string; stripped: boolean } {
-  const clean = (text: string) =>
-    text
-      .replace(/@import\b[^;]*;?/gi, '')
-      .replace(/url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)/gi, (whole) =>
-        hasRemoteUrl(whole) ? 'none' : whole,
-      )
-      .replace(/(?:-webkit-)?image(?:-set)?\((?:[^()]|\([^()]*\))*\)/gi, 'none')
-      .replace(/expression\s*\(/gi, 'none(')
-      .replace(/(?:behavior|-moz-binding)\s*:[^;}]*;?/gi, '')
-  const decoded = css.includes('\\') ? cssUnescaped(css) : css
-  const result = clean(decoded)
-  if (result === decoded) return { css, stripped: false }
-  return { css: result, stripped: true }
+  const plain = plainNames(css)
+  // a space for what goes, or the text around it could join into a new name
+  const result = plain
+    .replace(/@import\b[^;]*;?/gi, ' ')
+    .replace(LOADING_CALL, 'none')
+    .replace(IMAGE_SET, 'none')
+    .replace(/expression\s*\(/gi, 'none(')
+    .replace(/(?:behavior|-moz-binding)\s*:[^;}]*;?/gi, ' ')
+  return result === plain ? { css, stripped: false } : { css: result, stripped: true }
 }
 
 /**
@@ -251,7 +248,7 @@ export function isUnsafeAttribute(name: string, value: string, tag?: string): bo
   if (compact(value).includes('javascript:')) return true
   if (URL_ATTRIBUTES.has(local) && !isSafeUrl(value, tag)) return true
   if (local === 'style') return sanitizeCss(value).stripped
-  return value.includes('url(') && hasRemoteUrl(value)
+  return hasRemoteUrl(value)
 }
 
 /**
@@ -299,11 +296,32 @@ function hasForeignObjectAncestor(element: Element): boolean {
   return false
 }
 
+const isPicture = (element: Element) =>
+  isSvgElement(element, 'image') || isSvgElement(element, 'feImage')
+
+const pictureAddress = (element: Element) =>
+  element.getAttribute('href') ?? element.getAttribute('xlink:href')
+
+/** A picture's address on another site goes under the name nothing loads (`WEB_ADDRESS`). */
+function keepWebAddress(element: Element): void {
+  const address = isPicture(element) ? pictureAddress(element) : null
+  if (address === null || !isWebAddress(address)) return
+  element.removeAttribute('href')
+  element.removeAttribute('xlink:href')
+  element.setAttribute(WEB_ADDRESS, address)
+}
+
 /** Whether `element` keeps attribute `attribute`. */
 function keepsAttribute(element: Element, attribute: Attr): boolean {
   const tag = element.localName
-  // the name of a modelled picture's address: a written file would have it as a second href
-  if (attribute.name.toLowerCase() === WEB_ADDRESS) return false
+  // a written file has it as the href: never a second one, nor another element's
+  if (attribute.name.toLowerCase() === WEB_ADDRESS)
+    return (
+      attribute.name === WEB_ADDRESS &&
+      isPicture(element) &&
+      pictureAddress(element) === null &&
+      isWebAddress(attribute.value)
+    )
   if (element.namespaceURI === XHTML_NAMESPACE) {
     const name = attribute.name.toLowerCase()
     const allowed =
@@ -330,12 +348,13 @@ function dropMarkupNodes(element: Element): void {
 
 /**
  * Keeps only what the allowlist allows (see `isAllowedElement`, `isUnsafeAttribute` and
- * `sanitizeCss`) and returns true when the tree changed. The document being imported is
+ * `sanitizeCss`) and returns true when something went. The document being imported is
  * a throwaway parse, so this mutates it. The caller has checked `element` itself.
  */
 function sanitizeElementTree(element: Element, inForeignObject = false): boolean {
   let changed = false
   dropMarkupNodes(element)
+  keepWebAddress(element)
   for (const attribute of Array.from(element.attributes)) {
     if (keepsAttribute(element, attribute)) continue
     element.removeAttributeNode(attribute)
@@ -408,6 +427,22 @@ const COMMON_PREFIXES = [
   'xmlns:dc="http://purl.org/dc/elements/1.1/"',
 ].join(' ')
 
+/** The markup in a wrapper `<svg>`, with the usual prefixes declared when it needs them. */
+const parseMarkup = (markup: string): Element | null =>
+  parseFragment(markup, '') ?? parseFragment(markup, ` ${COMMON_PREFIXES}`)
+
+/** Each definition of a drawing's kept `<defs>`, as markup of its own. */
+export function keptDefinitions(defs: string): string[] {
+  const root = defs ? parseMarkup(defs) : null
+  return root ? Array.from(root.children).map((child) => serializeElement(child, root)) : []
+}
+
+/** What the `url(#id)` or `<use>` of a written drawing shows, as a definition of its own. */
+export function drawnDefinition(drawing: Element, id: string): string | null {
+  const named = drawing.ownerDocument.getElementById(id)
+  return named && serializeElement(named.closest('svg > defs > *') ?? named, drawing)
+}
+
 function parseFragment(markup: string, declarations: string): Element | null {
   const parsed = new DOMParser().parseFromString(
     trustedHtml(`<svg xmlns="${SVG_NAMESPACE}"${declarations}>${markup}</svg>`),
@@ -423,13 +458,14 @@ function parseFragment(markup: string, declarations: string): Element | null {
  * with the usual prefixes declared — is dropped rather than injected as it is.
  */
 export function sanitizeMarkup(markup: string): { markup: string; stripped: boolean } {
-  const root = parseFragment(markup, '') ?? parseFragment(markup, ` ${COMMON_PREFIXES}`)
+  const root = parseMarkup(markup)
   if (!root) return { markup: '', stripped: true }
   // the fragment's own root is the wrapper `<svg>`: its children are checked like any
   const stripped = sanitizeElementTree(root)
   // XML has no other way to write a comment, processing instruction or CDATA, which the
   // walk drops without calling it stripped; untouched markup keeps its prefixes undeclared
-  if (!stripped && !/<!--|<\?|<!\[CDATA\[/i.test(markup)) return { markup, stripped }
+  const untouched = !/<!--|<\?|<!\[CDATA\[/i.test(markup) && !root.querySelector(`[${WEB_ADDRESS}]`)
+  if (!stripped && untouched) return { markup, stripped }
   return {
     markup: Array.from(root.children)
       .map((child) => serializeElement(child, root))

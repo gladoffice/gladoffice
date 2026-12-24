@@ -11,7 +11,7 @@
  * in i18n/locales/*.ts (catalogue.test.ts fails while a registered id has no row).
  */
 import { FEATURE_LIVING } from '@gladoffice/platform/features'
-import type { ElementAnimation, ElementType } from '../types'
+import type { ElementType } from '../types'
 import { EFFECTS } from './effects/index'
 import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'
 import { CATEGORY_TRIGGERS, type MotionCategory } from './motion-category'
@@ -38,6 +38,9 @@ import {
 } from './catalogue-params'
 import { CAMERA_ROWS } from './catalogue-camera'
 import { CARD_FLIP_AXES } from './catalogue-turn'
+import type { ParamSpec, PreviewSample, Trigger } from './catalogue-types'
+
+export type * from './catalogue-types'
 
 export { CAMERA_ROWS }
 
@@ -60,49 +63,6 @@ export type MotionGroup =
 /** what a document is for, as far as motion goes */
 export type { MotionCategory } from './motion-category'
 export { CATEGORY_TRIGGERS, motionCategory, triggerLabel } from './motion-category'
-
-export type Trigger = ElementAnimation['trigger']
-
-/** the sample page the picker's preview plays an entry on */
-export type PreviewSample =
-  | 'shape'
-  | 'text'
-  | 'number'
-  | 'lines'
-  | 'stroke'
-  | 'bar'
-  | 'chart'
-  /** no preview: it needs a scrolling viewport (Present shows it) */
-  | 'none'
-
-/** one choice of a `choice` parameter: its value and English label */
-export interface ParamOption {
-  value: string
-  label: string
-}
-
-/** a parameter the panel shows, with its control and English label */
-export type ParamSpec = { key: string; label: string } & (
-  | {
-      control: 'range'
-      min: number
-      max: number
-      step: number
-      /** shown after the number */
-      unit?: 'px' | 'ms' | 's' | '%' | '°' | 'em' | '×' | 'Hz' | 'px/s'
-      /** the value times this is what the control shows (0.6 → 60 %) */
-      scale?: number
-    }
-  | { control: 'choice'; options: readonly ParamOption[] }
-  | { control: 'toggle' }
-  | { control: 'color' }
-  | {
-      control: 'text'
-      placeholder?: string
-      /** at most this many characters */
-      max?: number
-    }
-)
 
 export interface CatalogueRow {
   id: string

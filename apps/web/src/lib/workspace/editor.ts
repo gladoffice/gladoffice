@@ -34,12 +34,11 @@ import {
   autosaveWhenIdle,
   exportForTab,
   exportFromEditor,
-  fontEmbeddingAnswer,
-  markSaved,
   requestSave,
   saveTab,
   unsavedEdit,
 } from './save'
+import { fontEmbeddingAnswer } from './save-fonts'
 import {
   beginRename,
   createTab,
@@ -55,7 +54,7 @@ import { currentLang, t } from '../../i18n/runtime.svelte'
 import { askConfirm } from '../dialogs.svelte'
 import { editorKinds, fileKind, isViewer, kindForFile, tileKind } from '../../file-kind'
 import type { ShellKey } from '../../i18n/en'
-import { errorDetails } from '@gladoffice/platform/error-report'
+import { errorDetails, isInputError } from '@gladoffice/platform/error-report'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { errorDetailsCopied } from '../bug-report'
 import { messageForError } from '../error-message'
@@ -142,11 +141,11 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (unsavedEdit(tab)) autosaveWhenIdle(tab, () => unsavedEdit(tab))
   } else if (data.type === 'reverted') {
     // a document in no file yet stays unsaved: nothing holds it
-    if (tab.file) markSaved(tab, tab.editRev)
+    if (tab.file) tab.dirty = false
   } else if (data.type === 'title') {
     // a restored tab's editor names the copy it opened, maybe in another format than the file
     // the tab saves over (shell.md, Restore): the tab keeps its file's name and format
-    if (tab.file && !tab.saveAsFirst && data.title === tab.recoveryFile?.name) return
+    if (tab.file && !tab.asks?.saveAsFirst && data.title === tab.copy?.file.name) return
     // an untitled tab keeps its "Untitled …" until the document takes a real name (shell.md, Names)
     if ((tab.named || data.named) && !tab.renamed && !tab.link && data.title.trim()) {
       tab.title = data.title
@@ -186,6 +185,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.failureMessage = notArrived ? data.message : undefined
       tab.failureStack = data.stack
       tab.failureLimit = data.limit === true
+      tab.failureInput = data.input === true
       tab.newerFormat = data.newer
       tab.mounted = false
       tab.saveOnMount = undefined
@@ -246,13 +246,13 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.importSummary = data.summary
     // Slides rebuilds the file: the first save never overwrites it unasked, unless the
     // user just picked where it goes (a tab reopened after a cross-format Save As)
-    if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
+    if (tab.file) saveAsFirst(tab)
   } else if (data.type === 'save-as-first') {
     // a newer GladOffice's file opens read-only: never saved over, as an import report;
     // a tab reopened after a Save As holds the copy the user just picked
-    if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
+    if (tab.file) keepNewerFile(tab)
   } else if (data.type === 'signed') {
-    tab.signedInside = true
+    if (tab.asks !== null) tab.asks = { ...tab.asks, signedInside: true }
   } else if (data.type === 'opened-as-copy') {
     // the opened file is only the copy's source: the tab has no file of its own yet, as a
     // seeded one (shell.md, Save as type)
@@ -261,7 +261,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     // a newer major opened read-only, what this version reads of it (an SVG's drawing, a 3D
     // scene's geometry): the strip says so, and the file is never saved over
     tab.newerFormat = data.newer
-    if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
+    if (tab.file) keepNewerFile(tab)
   } else if (data.type === 'font-report') {
     tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
@@ -310,8 +310,14 @@ function receive(tab: Tab, data: EditorToShell): void {
  * newer version; Linked tabs).
  */
 function keepNewerFile(tab: Tab): void {
-  tab.saveAsFirst = true
-  tab.link = undefined
+  if (saveAsFirst(tab)) tab.link = undefined
+}
+
+/** The opened file must not be saved over unasked, unless the user just picked it. */
+function saveAsFirst(tab: Tab): boolean {
+  if (tab.asks === null) return false
+  tab.asks = { saveAsFirst: 'opened', ...tab.asks }
+  return true
 }
 
 /**
@@ -353,10 +359,10 @@ async function armFirstRecovery(tab: Tab): Promise<void> {
     !!id &&
     (!!platform.files.notKept?.(id) || !!(await platform.files.get(id).catch(() => undefined)))
   // a tab restored from its copy already has one (docs/spec/quality.md, Recovery copies)
-  if (stored || tab.closed || tab.editRev === tab.copiedRev) return
+  if (stored || tab.closed || tab.editRev === tab.copy?.rev) return
   clearTimeout(tab.autosaveTimer)
   tab.autosaveTimer = window.setTimeout(
-    () => autosaveWhenIdle(tab, () => tab.editRev !== tab.copiedRev),
+    () => autosaveWhenIdle(tab, () => tab.editRev !== tab.copy?.rev),
     1800,
   )
 }
@@ -443,7 +449,7 @@ export function connect(tab: Tab): void {
       tab.sheetsEngines = pageSheetsEngines(tab.frame.contentWindow)
       watchActivity(tab.frame.contentWindow)
       // and a recovery copy waits for it to rest (docs/spec/quality.md, Recovery copies)
-      watchInput(tab.frame.contentWindow)
+      watchInput(tab.frame.contentWindow, () => (tab.touched = true))
     }
   } catch {
     /* a frame of another origin: its activity is not seen */
@@ -452,6 +458,11 @@ export function connect(tab: Tab): void {
   void agentParts(tab).then(
     (parts) => {
       if (tab.closed || tab.channel !== channel.port1) return
+      if (!tab.frame?.isConnected) {
+        // the frame left the page meanwhile: back in it, it loads again and asks for a channel
+        tab.channel = undefined
+        return
+      }
       attachAgent(tab, parts)
       initialize(tab, channel.port2)
     },
@@ -463,7 +474,7 @@ export function connect(tab: Tab): void {
 
 /** `EditorContext.unsaved`: the file the editor opens is not what the tab's own file holds */
 const opensUnsaved = (tab: Tab): boolean =>
-  !!tab.opens && (!tab.file || tab.saveAsFirst || tab.dirty)
+  !!tab.opens && (!tab.file || !!tab.asks?.saveAsFirst || tab.dirty)
 
 function initialize(tab: Tab, port: MessagePort): void {
   stopLoading(tab)
@@ -707,6 +718,7 @@ export async function mountInPage(
       message: messageForError(error),
       ...(stack ? { stack } : {}),
       ...(isBrowserLimit(error) ? { limit: true } : {}),
+      ...(isInputError(error) ? { input: true } : {}),
       ...(await newerField(error)),
     })
   }

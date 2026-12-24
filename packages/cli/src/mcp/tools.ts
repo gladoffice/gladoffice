@@ -203,7 +203,7 @@ function batchParams(tool: ToolSpec): ParamSpec[] {
       key: 'mode',
       choices: BATCH_MODES,
       description:
-        'strict (default): a rejected op writes nothing; best-effort: writes the valid ops, answers partial',
+        'strict (default): a rejected op writes nothing; best-effort: writes the valid ops (image, audio: those before the first rejected one), answers partial',
     },
   ]
 }

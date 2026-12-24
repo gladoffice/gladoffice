@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import { wordDate } from '@gladoffice/platform/wall-time'
 import {
   applyRevisions,
   collectRevisions,
@@ -82,11 +83,13 @@ function diffPairs(
   fields: readonly string[],
 ): string[] {
   const out: string[] = []
-  const norm = (v: unknown) => (v === undefined || v === false ? null : v)
+  // the old value of a list is a list, the current one its JSON text
+  const norm = (v: unknown) =>
+    v === undefined || v === false ? null : typeof v === 'object' && v ? JSON.stringify(v) : v
   for (const f of fields) {
     const a = norm(old[f])
     const b = norm(cur[f])
-    if (JSON.stringify(a) !== JSON.stringify(b)) out.push(`${f}: ${show(a)} → ${show(b)}`)
+    if (a !== b) out.push(`${f}: ${show(a)} → ${show(b)}`)
   }
   return out
 }
@@ -127,6 +130,20 @@ function paragraphFormatChange(doc: PmNode, r: RevisionRange): string | undefine
   return pairs.length ? pairs.join('; ') : undefined
 }
 
+/** the text of a change, with ¶ for each paragraph mark it takes in */
+function textOf(doc: PmNode, r: RevisionRange): string {
+  let text = ''
+  doc.nodesBetween(r.from, r.to, (node, pos) => {
+    if (!node.isTextblock) return true
+    const end = pos + node.nodeSize - 1
+    const from = Math.max(r.from, pos + 1)
+    text += doc.textBetween(Math.min(from, end), Math.min(r.to, end), ' ', ' ')
+    text += doc.resolve(r.from).parent.isTextblock && r.to > end && from <= end ? '¶' : ' '
+    return false
+  })
+  return text.replace(/\s+/g, ' ').trim()
+}
+
 /** Every pending tracked change with a positional id and enough context to pick it. */
 export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
   return collectRevisions(doc).map((r, i) => {
@@ -144,7 +161,7 @@ export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
       author: r.author || 'unknown',
       ...(r.date ? { date: r.date } : {}),
       blockIndex: blockIndexOfPos(doc, r.from),
-      text: doc.textBetween(r.from, r.to, '\n', ' ').replace(/\s+/g, ' ').trim(),
+      text: textOf(doc, r),
       ...(change ? { change } : {}),
       from: r.from,
       to: r.to,
@@ -233,7 +250,8 @@ export function selectRevisions(
         error: `unknown revision id(s) ${unknown.join(', ')}; valid ids are r1–r${all.length} (call read_revisions after every edit, ids are positional)`,
       }
   }
-  const beforeMs = sel.before ? Date.parse(sel.before) : null
+  // a day alone begins at the writer's midnight, as the dates of the changes are the writer's clock
+  const before = sel.before?.replace(/^\d{4}-\d\d-\d\d$/, '$&T00:00')
   const entries = all.filter((e) => {
     if (sel.ids && !sel.ids.includes(e.id)) return false
     if (sel.author !== undefined && e.author.toLowerCase() !== sel.author.toLowerCase())
@@ -242,7 +260,7 @@ export function selectRevisions(
     if (sel.blockIndex !== undefined && e.blockIndex !== sel.blockIndex) return false
     if (sel.blockRange && (e.blockIndex < sel.blockRange[0] || e.blockIndex > sel.blockRange[1]))
       return false
-    if (beforeMs !== null && (!e.date || Date.parse(e.date) >= beforeMs)) return false
+    if (before && !(e.date && wordDate(e.date) < new Date(before))) return false
     return true
   })
   if (entries.length === 0) {

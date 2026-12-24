@@ -90,7 +90,7 @@ describe('office page modules', () => {
     // repair reads relationships with ooxml-repair's OPC reader (opc.ts, xml.ts), never the repair
     expect(
       sources.filter((p) =>
-        /engine-tasks\.ts|save-plan|archive-source|ooxml-repair[\\/]src[\\/](?!opc\.ts$|xml\.ts$)|csv-import|json-table|xlsx-core/.test(
+        /engine-tasks\.ts|save-plan|archive-source|ooxml-repair[\\/]src[\\/](?!opc\.ts$|xml\.ts$)|csv-import|json-table|gateway[\\/]xlsx-gateway\.ts$/.test(
           p,
         ),
       ),
@@ -103,6 +103,15 @@ describe('office page modules', () => {
     // the page never saves a .docx; a build asked for runs on the page (office-page.mjs)
     expect([...files.keys()].filter((name) => /docx-build\.worker/.test(name))).toEqual([])
     expect(inputs.filter((p) => /docs[\\/]src[\\/]renderer[\\/]doc-bytes\.ts$/.test(p))).toEqual([])
+  })
+
+  it('office pages leave out the image editor, the cut-out dialog and the library searches', () => {
+    // opened by a person's click or an agent's call, and the page has neither (office-page.mjs)
+    expect(
+      inputs.filter((p) => /[\\/](image-editor|cutout)[\\/]src[\\/](?!index\.ts$)/.test(p)),
+    ).toEqual([])
+    expect(inputs.filter((p) => /apps[\\/]svg[\\/]|picture-library/.test(p))).toEqual([])
+    expect([...files.keys()].filter((name) => /\.webp$|cutout|image-editor/.test(name))).toEqual([])
   })
 
   it('office pages ship each metric-compatible face once, as WOFF2', () => {

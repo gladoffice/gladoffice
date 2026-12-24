@@ -11,6 +11,8 @@ export default {
     '„{name}“ ist eine große Datei ({size} MB). Das Öffnen und Bearbeiten kann langsam sein.',
   'app.saveFailed':
     'Die PDF-Datei konnte nicht gespeichert werden. Ihre Änderungen sind weiterhin geöffnet.',
+  'app.signedSaveKeeps':
+    'An ein signiertes PDF wird nur angehängt: Was Sie seit der Signatur gelöscht haben, ist noch in der Datei.',
   'app.signedSaveUndo':
     'Als neue Revision des signierten PDFs gespeichert. Text- und Bildänderungen, die vor dem Speichern vorgenommen wurden, können nicht mehr rückgängig gemacht werden.',
   'welcome.open': 'PDF öffnen',

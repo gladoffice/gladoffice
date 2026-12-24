@@ -291,6 +291,10 @@ export const id = {
     'Rumus direkam — akan disimpan ke file, tetapi hasil di layar mungkin tidak lengkap karena buku kerja besar ini dimuat sebagian secara streaming.',
   appFormulaTooExpensive:
     'Rumus ini mengevaluasi rentang besar per elemen — perhitungannya akan membekukan aplikasi, jadi dibatalkan. Persempit rentang yang dirujuk lalu coba lagi.',
+  appMergeCleared:
+    'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Urungkan untuk mengembalikan nilainya.',
+  appMergeClearedNoUndo:
+    'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk diurungkan.',
   appPivotSheetNoStructural: 'Lembar ini berisi PivotTable — perubahan struktur belum didukung.',
   appPivotSourceNoStructural:
     'PivotTable membaca datanya dari lembar ini — baris, kolom, dan sel tidak dapat disisipkan atau dihapus di sini. Ubah nilai langsung di tempat, atau kerjakan salinannya di lembar lain.',
@@ -298,8 +302,6 @@ export const id = {
     'PivotTable membaca datanya dari lembar yang baris atau kolomnya telah disisipkan atau dihapus — hal ini tidak dapat disimpan. Urungkan perubahan tersebut, lalu simpan.',
   appSaveSerializeFailed:
     'Buku kerja tidak dapat disimpan; perubahan Anda tetap ada di dokumen yang terbuka',
-  appDeleteSpanFormulas:
-    'Ada rumus yang hanya merujuk baris/kolom yang dihapus — perbarui atau hapus rumus itu dahulu.',
   appIconSetUnsupported: 'Kombinasi ikon ini tidak dapat disimpan ke xlsx — pilih set ikon lain.',
   appNeedFullLoadSort:
     'Mengurutkan, memfilter, memindahkan rentang, dan memisahkan teks ke kolom memerlukan mode muat penuh — buku kerja ini terlalu besar dan dimuat sebagian secara streaming.',
@@ -319,6 +321,10 @@ export const id = {
   appDvNeedsIndexed:
     'Mengedit validasi data memerlukan lembar ini terindeks penuh dahulu — coba lagi sebentar lagi.',
   appPivotSheetNoDuplicate: 'Lembar ini berisi PivotTable — menduplikasinya belum didukung.',
+  appDuplicateObjects:
+    'Lembar ini berisi pemotong, kontrol formulir, objek tersemat, atau tabel yang dimuat dari kueri — menduplikasinya belum didukung.',
+  appDuplicateVisuals:
+    'Salinan akan menampilkan bagan, gambar, dan bentuknya setelah buku kerja disimpan dan dibuka kembali, sebagaimana yang ada di file saat ini.',
   appDuplicateScopedNames:
     'Lembar ini memiliki nama terdefinisi berlingkup lembar — menduplikasinya belum didukung.',
   appMoveRowsColsUnsaved:
@@ -326,6 +332,10 @@ export const id = {
   appNoWorkbookOpen: 'Tidak ada buku kerja yang terbuka.',
   appDvListOptions: 'Daftar: {items}',
   appDvListFromRange: 'Daftar (dari rentang {range})',
+  appDvListTooLong:
+    'Jumlah karakter semua pilihan melebihi {max}, dan Excel tidak dapat membukanya. Masukkan pilihan ke dalam sel lalu pilih rentang tersebut.',
+  appDvMessageTooLong:
+    'Pesan dapat memuat {max} karakter, seperti di Excel. Sisanya tidak disimpan.',
   appRuleBrokenRef: 'Referensi rusak (#REF!) — aturan ini tidak akan pernah berlaku',
   appApplyTxFailed: 'Tidak dapat menerapkan transaksi.',
   appPreviewOtherWorkbook: 'Pratinjau itu milik buku kerja lain — buat yang baru.',
@@ -399,6 +409,7 @@ export const id = {
   appSelectTargetCellFirst: 'Pilih sel target dahulu.',
   appConsolidateBadRef: 'Referensi tidak valid: {ref}.',
   appNoSheetNamed: 'Tidak ada lembar bernama "{name}".',
+  appSheetNameChanged: 'Excel tidak menerima nama lembar tersebut. Namanya sekarang “{name}”.',
   appConsolidateEmptySources: 'Area sumber kosong semua.',
   appConsolidateOverlap: 'Area keluaran tumpang-tindih dengan area sumber — pilih sel target lain.',
   appConsolidateWriteFailed: 'Tidak dapat menulis hasil konsolidasi.',
@@ -582,6 +593,16 @@ export const id = {
   appSavingEdits: 'Menyimpan {count} pengeditan…',
   appSaved: 'Disimpan.',
   appSavingAs: 'Menyimpan sebagai {format}…',
+  appThreadsBecameNotes:
+    'Utas komentar yang diedit disimpan sebagai catatan, tanpa tanggal dan tanda “terselesaikan”: {count}',
+  appFormulaTooLong:
+    'Excel menerima paling banyak 8.192 karakter dalam rumus. Rumus ini tidak dimasukkan.',
+  appCellTextCut:
+    'Excel menampung paling banyak 32.767 karakter dalam satu sel. Teks dipotong di situ, dan format di dalamnya tidak disertakan.',
+  appHfTooLong:
+    'Bagian kiri, tengah, dan kanan dapat memuat total 255 karakter, termasuk kode bidangnya. Persingkat salah satunya.',
+  appSaveErrAt:
+    'Buku kerja tidak disimpan karena file Excel tidak dapat memuat isi di {place}. Ubah atau urungkan isinya, lalu simpan lagi.',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Aturan pemformatan bersyarat ini tidak dapat disimpan ke xlsx — gunakan jenis aturan lain.',
@@ -1281,6 +1302,12 @@ export const id = {
     'Jika disimpan, buku kerja akan melampaui batas peramban sebesar 256 MiB setelah diekstrak sehingga tidak dapat dibuka kembali.',
   appSaveOverPartLimit:
     'Jika disimpan, buku kerja akan melampaui batas 10.000 bagian di peramban sehingga tidak dapat dibuka kembali.',
+  appCsvSavedUtf8:
+    'Disimpan sebagai UTF-8 karena beberapa karakter tidak dapat ditulis dalam pengodean {encoding}.',
+  appInvalidBytes:
+    'Beberapa byte bukan teks {encoding} dan ditampilkan sebagai �. Penyimpanan pertama akan menanyakan lokasinya, sehingga file asli tetap seperti semula.',
+  appRecoveryTextCut:
+    'Salinan pemulihan hanya menyimpan 32.767 karakter dari satu sel. Simpan file untuk mempertahankan seluruh teks.',
   appCsvOpenedDecimal: 'File dibuka dengan koma sebagai tanda desimal.',
   appCsvOpenSeparators: 'Buka dengan koma sebagai pemisah',
   appFontsReplacedAsk: 'Font berikut tidak tersedia di sini dan akan diganti: {fonts}',

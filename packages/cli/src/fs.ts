@@ -37,6 +37,7 @@ import {
   assertNotOpen,
   noteInput,
   type OwnTab,
+  warnCellTextCut,
   warnOfficeLock,
   warnSignatureRemoved,
 } from './open-files'
@@ -161,14 +162,13 @@ export function resolveInputPath(path: string | undefined, ctx: PathContext): st
  * limits. A command that reads an Office file passes `office`: its kind (`docx`, `xlsx`,
  * `pptx`), or `any` for the kind the extension says; the file must then be a package of
  * that kind (sniff.ts). A `.gladdoc` (a ZIP or its folder) is a Word document's input, a
- * `.gladsheet` a workbook's. With `password`, an encrypted Office file passes too
- * (formats/docx-password.ts reads it).
+ * `.gladsheet` a workbook's. An encrypted Office file passes: formats/docx-password.ts opens
+ * it or refuses it.
  */
 export function resolveInput(
   path: string | undefined,
   ctx: PathContext,
   office?: OfficeFamily | 'any',
-  password?: string,
 ): string {
   const abs = resolveInputPath(path, ctx)
   // the folder form of a .gladdoc is a Word document's input (docs/spec/gladdoc.md), of a
@@ -188,14 +188,7 @@ export function resolveInput(
   }
   if (!statSync(abs).isFile()) throw new CliError(EXIT.file, `not a file: ${abs}`)
   assertPackageWithinLimits(abs, extension(abs))
-  if (office)
-    assertOfficeInput(
-      abs,
-      extension(abs),
-      office === 'any' ? undefined : office,
-      undefined,
-      password,
-    )
+  if (office) assertOfficeInput(abs, extension(abs), office === 'any' ? undefined : office)
   noteInput(realizedPath(abs))
   return abs
 }
@@ -261,7 +254,11 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
   const pictures = pictureConverter()
   try {
     // Node's DecompressionStream is no faster than fflate (the browser's is)
-    return await repairPackage(bytes, kind, { convertPicture: pictures.convert, inflate: null })
+    return await repairPackage(bytes, kind, {
+      convertPicture: pictures.convert,
+      inflate: null,
+      textCut: () => warnCellTextCut(abs),
+    })
   } finally {
     await pictures.close()
     const missed = pictures.missed()

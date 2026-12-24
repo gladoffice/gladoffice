@@ -291,6 +291,10 @@ export const ms = {
     'Formula direkodkan — ia disimpan ke fail, tetapi hasil pada skrin mungkin tidak lengkap kerana buku kerja besar ini distrim sebahagian.',
   appFormulaTooExpensive:
     'Formula ini menilai julat besar bagi setiap elemen — pengiraan akan membekukan aplikasi, jadi ia dibatalkan. Kecilkan julat yang dirujuk dan cuba lagi.',
+  appMergeCleared:
+    'Penggabungan hanya mengekalkan nilai pertama. {count, plural, other {# sel}} dikosongkan. Buat asal untuk mengembalikan nilai.',
+  appMergeClearedNoUndo:
+    'Penggabungan hanya mengekalkan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk dibuat asal.',
   appPivotSheetNoStructural:
     'Helaian ini mengandungi Jadual Pangsi — perubahan struktur belum disokong.',
   appPivotSourceNoStructural:
@@ -299,8 +303,6 @@ export const ms = {
     'Jadual Pangsi membaca datanya daripada helaian yang baris atau lajurnya telah disisipkan atau dipadam — ini tidak boleh disimpan. Buat asal perubahan tersebut, kemudian simpan.',
   appSaveSerializeFailed:
     'Buku kerja tidak dapat disimpan; suntingan anda kekal dalam dokumen yang dibuka',
-  appDeleteSpanFormulas:
-    'Ada formula yang hanya merujuk baris/lajur yang dipadam — kemas kini atau padam formula itu dahulu.',
   appIconSetUnsupported: 'Gabungan ikon ini tidak boleh disimpan ke xlsx — pilih set ikon lain.',
   appNeedFullLoadSort:
     'Mengisih, menapis, mengalihkan julat dan memisahkan teks memerlukan mod muat penuh — buku kerja ini terlalu besar dan distrim sebahagian.',
@@ -321,6 +323,10 @@ export const ms = {
   appDvNeedsIndexed:
     'Mengedit pengesahihan data memerlukan helaian ini diindeks sepenuhnya dahulu — cuba lagi sebentar.',
   appPivotSheetNoDuplicate: 'Helaian ini mengandungi Jadual Pangsi — penduaannya belum disokong.',
+  appDuplicateObjects:
+    'Helaian ini mengandungi penghiris, kawalan borang, objek terbenam atau jadual yang dimuatkan daripada pertanyaan — penduaannya belum disokong.',
+  appDuplicateVisuals:
+    'Salinan akan memaparkan carta, gambar dan bentuknya selepas buku kerja disimpan dan dibuka semula, seperti yang terdapat dalam fail sekarang.',
   appDuplicateScopedNames:
     'Helaian ini mempunyai nama tertakrif berskop helaian — penduaan belum disokong.',
   appMoveRowsColsUnsaved:
@@ -328,6 +334,10 @@ export const ms = {
   appNoWorkbookOpen: 'Tiada buku kerja dibuka.',
   appDvListOptions: 'Senarai: {items}',
   appDvListFromRange: 'Senarai (dari julat {range})',
+  appDvListTooLong:
+    'Semua pilihan bersama-sama melebihi {max} aksara, dan Excel tidak dapat membukanya. Letakkan pilihan dalam sel dan pilih julat tersebut.',
+  appDvMessageTooLong:
+    'Mesej boleh memuatkan {max} aksara, seperti dalam Excel. Selebihnya tidak disimpan.',
   appRuleBrokenRef: 'Rujukan rosak (#REF!) — peraturan ini tidak akan berkuat kuasa',
   appApplyTxFailed: 'Tidak dapat menggunakan transaksi.',
   appPreviewOtherWorkbook: 'Pratonton itu milik buku kerja lain — cipta yang baharu.',
@@ -400,6 +410,7 @@ export const ms = {
   appSelectTargetCellFirst: 'Pilih sel sasaran dahulu.',
   appConsolidateBadRef: 'Rujukan tidak sah: {ref}.',
   appNoSheetNamed: 'Tiada helaian bernama "{name}".',
+  appSheetNameChanged: 'Excel tidak menerima nama helaian itu. Namanya kini “{name}”.',
   appConsolidateEmptySources: 'Kawasan sumber kosong.',
   appConsolidateOverlap: 'Kawasan output bertindih dengan kawasan sumber — pilih sel sasaran lain.',
   appConsolidateWriteFailed: 'Tidak dapat menulis penyatuan.',
@@ -583,6 +594,16 @@ export const ms = {
   appSavingEdits: 'Menyimpan {count} suntingan…',
   appSaved: 'Disimpan.',
   appSavingAs: 'Menyimpan sebagai {format}…',
+  appThreadsBecameNotes:
+    'Bebenang komen yang disunting disimpan sebagai nota, tanpa tarikh dan tanda “diselesaikan”: {count}',
+  appFormulaTooLong:
+    'Excel menerima paling banyak 8,192 aksara dalam formula. Formula ini tidak dimasukkan.',
+  appCellTextCut:
+    'Excel memuatkan paling banyak 32,767 aksara dalam satu sel. Teks telah dipotong di situ, dan format di dalamnya telah ditinggalkan.',
+  appHfTooLong:
+    'Bahagian kiri, tengah dan kanan boleh memuatkan 255 aksara kesemuanya, termasuk kod medannya. Pendekkan salah satu daripadanya.',
+  appSaveErrAt:
+    'Buku kerja tidak disimpan kerana fail Excel tidak dapat memuatkan apa yang ada di {place}. Ubah atau buat asal perkara itu, kemudian simpan semula.',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Peraturan pemformatan bersyarat ini tidak boleh disimpan ke xlsx — gunakan jenis peraturan lain.',
@@ -1282,6 +1303,12 @@ export const ms = {
     'Buku kerja yang hendak disimpan akan melebihi had 256 MiB bagi saiz selepas dinyahmampat dalam penyemak imbas dan tidak dapat dibuka semula.',
   appSaveOverPartLimit:
     'Buku kerja yang hendak disimpan akan melebihi had 10,000 bahagian dalam penyemak imbas dan tidak dapat dibuka semula.',
+  appCsvSavedUtf8:
+    'Disimpan sebagai UTF-8 kerana sesetengah aksara tidak dapat diwakili dalam pengekodan {encoding}.',
+  appInvalidBytes:
+    'Sesetengah bait bukan teks {encoding} dan dipaparkan sebagai �. Simpanan pertama akan bertanya lokasinya, jadi fail asal kekal seperti sedia ada.',
+  appRecoveryTextCut:
+    'Salinan pemulihan hanya menyimpan 32,767 aksara daripada satu sel. Simpan fail untuk mengekalkan seluruh teks.',
   appCsvOpenedDecimal: 'Fail dibuka dengan koma sebagai tanda perpuluhan.',
   appCsvOpenSeparators: 'Buka dengan koma sebagai pemisah',
   appFontsReplacedAsk: 'Fon ini tidak tersedia di sini dan akan diganti: {fonts}',

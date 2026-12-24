@@ -5,6 +5,7 @@ import {
   firstElement,
   mergePPrFormat,
   parseLazyMediaUrl,
+  setMarkRevisions,
   setPPrChange,
   stripPPrChange,
   symbolGlyph,
@@ -23,7 +24,7 @@ import { parseGlowAttr, parseTextEffectAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
 import { WRAPPER_MARKS } from './to-pm-inline'
 import { indentSame, normalizedFormat } from './signatures'
-import { stripTrackMarker } from '../revision-fields'
+import { markRevision } from '../revision-fields'
 import { unitsFormat } from '../para-units'
 
 /**
@@ -52,7 +53,7 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     if ((!chars && !lines) || !structureSame || generated.type !== 'paragraph') return
     let built = mergePPrFormat('', generated.format, original.format)
     if (generated.pPrChange) built = setPPrChange(built, generated.pPrChange)
-    generated.rawPPr = built
+    generated.rawPPr = setMarkRevisions(built, generated)
     return
   }
   if (!structureSame) {
@@ -72,18 +73,7 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
   } else if (generated.pPrChange) {
     rawPPr = setPPrChange(rawPPr, generated.pPrChange)
   }
-  // only list items carry the mark into the editor (to-pm.ts), so only theirs can be accepted
-  if (original.type === 'listItem' && original.paraMarkIns && !generated.paraMarkIns)
-    rawPPr = stripParaMarkIns(rawPPr)
-  generated.rawPPr = rawPPr
-}
-
-/** an accepted inserted or moved-here paragraph mark: the marker leaves the mark's w:rPr */
-function stripParaMarkIns(rawPPr: string): string {
-  return rawPPr.replace(
-    /<w:rPr>[\s\S]*?<\/w:rPr>/,
-    (rPr) => stripTrackMarker(stripTrackMarker(rPr, 'w:ins', 'w:rPr'), 'w:moveTo', 'w:rPr') ?? '',
-  )
+  generated.rawPPr = setMarkRevisions(rawPPr, generated)
 }
 
 const PAGINATION_FLAG_KEYS = [
@@ -190,9 +180,12 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
         }
       })()
     : undefined
+  const marks = {
+    paraMarkIns: markRevision(node, 'ins'),
+    paraMarkDel: markRevision(node, 'del'),
+  }
   if (node.type === 'docHeading') {
     const pPrChange = node.attrs?.pPrChange as string | null | undefined
-    const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']
     return {
       type: 'heading',
       level: Number(node.attrs?.level) || 1,
@@ -206,14 +199,13 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
       runs,
       ...(sdtShell ? { sdtShell } : {}),
       ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
-      ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
+      ...marks,
     }
   }
   if (node.type === 'docListItem') {
     const numId = node.attrs?.numId as string | null
     if (numId) {
       const pPrChange = node.attrs?.pPrChange as string | null | undefined
-      const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']
       return {
         type: 'listItem',
         styleId: (node.attrs?.styleId as string) ?? undefined,
@@ -230,8 +222,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
         runs,
         ...(sdtShell ? { sdtShell } : {}),
         ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
-        ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
-        ...(node.attrs?.paraMarkIns ? { paraMarkIns: true as const } : {}),
+        ...marks,
       }
     }
     // list item without a docx numbering id degrades to a plain paragraph with marker
@@ -248,7 +239,6 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   }
   // pPrChange: propagate to GeneratedBlock so applyRawPPr can strip it when accepted
   const pPrChange = node.attrs?.pPrChange as string | null | undefined
-  const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']
   return {
     type: 'paragraph',
     styleId: (node.attrs?.styleId as string) ?? undefined,
@@ -261,7 +251,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
     ...(sdtShell ? { sdtShell } : {}),
     // carry pPrChange through: null means "user accepted/rejected, strip from rawPPr"
     ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
-    ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
+    ...marks,
   }
 }
 
@@ -284,13 +274,17 @@ export function inlineToRuns(content: PmNode[]): Run[] {
   const runs: Run[] = []
   for (const node of content) {
     if (node.type === 'hardBreak') {
+      // a soft line end is one space with the space before it
+      if (node.attrs?.softBreak && runs.at(-1)?.text.endsWith(' ')) continue
       const ch = node.attrs?.pageBreak
         ? '\f'
         : node.attrs?.colBreak
           ? '\v'
           : node.attrs?.wrapBreak
             ? '\u001e'
-            : '\n'
+            : node.attrs?.softBreak
+              ? ' '
+              : '\n'
       // a break without marks came from a plain run (Word writes <w:r><w:br/></w:r>):
       // it stays plain rather than joining a styled run before it; mergeRuns below
       // joins it to plain neighbours
@@ -305,6 +299,7 @@ export function inlineToRuns(content: PmNode[]): Run[] {
           kind: (node.attrs?.kind as 'footnote' | 'endnote') ?? 'footnote',
           id: String(node.attrs?.id ?? ''),
           ...(node.attrs?.mark != null ? { mark: String(node.attrs.mark) } : {}),
+          ...(node.attrs?.hidden ? { hidden: true } : {}),
         },
       })
       continue

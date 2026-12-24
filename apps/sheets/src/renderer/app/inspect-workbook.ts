@@ -5,7 +5,7 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import type { UniverRuntime } from '../univer-state'
 import { ILayoutService } from '@univerjs/ui'
 import type { WorkbookFile } from '../../shared/desktop-api'
-import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { t } from '../i18n/locale'
 
 /** The review notice names at most this many cells, then how many more. */
@@ -108,10 +108,14 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       // Save stays disabled (docs/spec/shell.md, Quick access); an opened file is saved.
       setNeedsSave(false)
       setMessage(t('appOpened', { name: selected.name }))
-      // a CSV larger than a sheet: say what was left out, as Excel does; an ambiguous CSV or
-      // one with comma decimals: one button opens it the other way (one toast shows at a time,
-      // so they share it)
-      const cut = selected.truncatedRows || selected.truncatedColumns ? t('appCsvCut') : ''
+      // a CSV larger than a sheet: say what was left out, as Excel does; bytes that are no text;
+      // an ambiguous CSV or one with comma decimals: one button opens it the other way (one toast
+      // shows at a time, so they share it)
+      const encoding = selected.invalidBytes
+      const cut = [
+        ...(selected.truncatedRows || selected.truncatedColumns ? [t('appCsvCut')] : []),
+        ...(encoding ? [t('appInvalidBytes', { encoding })] : []),
+      ].join(' ')
       const alternative = selected.delimiterAlternative
       const offer =
         alternative !== undefined

@@ -11,8 +11,8 @@ import {
   PlatformCancelledError,
   UnsupportedCapabilityError,
 } from '../src/errors'
-import { equalFileContent } from '../src/storage'
-import { MemoryStorage } from './memory-storage'
+import { equalFileContent, PART } from '../src/storage'
+import { CloningStorage, MemoryStorage } from './memory-storage'
 import { mimeTypeForName, pickerTypes, safeDownloadName } from '../src/browser'
 import type { BrowserFileHandle, OfficeFile, StoredFile } from '../src/types'
 
@@ -652,8 +652,52 @@ describe('browser platform', () => {
     expect(await storage.get('handles', gone.id)).toBeUndefined()
   })
 
+  it('opens and reads a file without one more copy of its bytes', async () => {
+    const { platform, storage } = fixture()
+    const { handle } = mockHandle()
+    const stored = async (id: string) => (await storage.get<StoredFile>('files', id))!.file.bytes
+    const dropped = await platform.files.fromFile(browserFile())
+    const [picked] = await platform.files.openHandles([handle])
+    for (const opened of [dropped, picked!]) {
+      // this storage hands out what it holds, where IndexedDB hands out a clone
+      expect(opened.bytes).toBe(await stored(opened.id))
+      expect((await platform.files.get(opened.id))!.bytes).toBe(await stored(opened.id))
+    }
+    await platform.autosave.put(dropped)
+    const kept = (await storage.get<OfficeFile>('autosaves', dropped.id))!.bytes
+    // a recovery copy is a snapshot of bytes the editor goes on changing
+    expect(kept).not.toBe(dropped.bytes)
+    expect((await platform.autosave.get(dropped.id))!.bytes).toBe(kept)
+    expect((await platform.autosave.list())[0]!.bytes).toBe(kept)
+  })
+
+  it('a save makes one snapshot of the bytes', async () => {
+    const { platform, storage, download } = fixture()
+    const { handle, writer } = mockHandle()
+    const [opened] = await platform.files.openHandles([handle])
+    const saved = await platform.files.save({ ...opened!, bytes: new Uint8Array([1, 2]) })
+    expect(writer.write.mock.calls[0]![0]).toBe(saved.bytes)
+    expect(platform.files.lastSaveResult(saved.id)!.file.bytes).toBe(saved.bytes)
+    expect((await storage.get<StoredFile>('files', saved.id))!.file.bytes).toBe(saved.bytes)
+    const input = file()
+    const downloaded = await platform.files.save(input)
+    expect(downloaded.bytes).not.toBe(input.bytes)
+    expect(download.mock.calls[0]![0].bytes).toBe(downloaded.bytes)
+  })
+
+  it('a file over 4 MiB is saved and kept for recovery without a copy of its bytes', async () => {
+    const { platform, storage } = fixture()
+    const large = file({ bytes: new Uint8Array(PART + 1) })
+    // compared here: `toBe` would print both arrays when it fails, for two minutes
+    const own = (held: OfficeFile) => held.bytes === large.bytes
+    await platform.autosave.put(large)
+    expect(own((await storage.get<OfficeFile>('autosaves', large.id))!)).toBe(true)
+    expect(own(await platform.files.save(large))).toBe(true)
+    expect(own((await storage.get<StoredFile>('files', large.id))!.file)).toBe(true)
+  })
+
   it('preserves original binary bytes and isolates caller mutations', async () => {
-    const { platform } = fixture()
+    const platform = createPlatform({ storage: new CloningStorage(), pickers: () => ({}) })
     const imported = await platform.files.fromFile(browserFile())
     expect(imported.bytes).toEqual(new Uint8Array(bytes))
     expect(imported.mimeType).toContain('wordprocessingml')
@@ -1006,6 +1050,18 @@ describe('browser platform', () => {
     await platform.autosave.put(file())
     await platform.files.save(file())
     expect(await platform.autosave.get(file().id)).toBeUndefined()
+  })
+
+  it('a save removes the recovery copy it makes obsolete only as its own record is stored', async () => {
+    const { platform, storage } = fixture()
+    const older = file({ id: 'import', bytes: new Uint8Array([7]) })
+    await platform.autosave.put(older)
+    storage.fail = new DOMException('Full', 'QuotaExceededError')
+    await expect(platform.files.save(file(), { obsolete: [older] })).rejects.toThrow()
+    storage.fail = undefined
+    expect(await platform.autosave.get('import')).toEqual(older)
+    await platform.files.save(file(), { obsolete: [older] })
+    expect(await platform.autosave.get('import')).toBeUndefined()
   })
 
   it('serializes concurrent saves in request order and recovers after failure', async () => {

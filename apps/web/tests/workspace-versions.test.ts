@@ -409,13 +409,13 @@ it('after a rename that saves anew, Restore keeps the name and the next save ask
   // a writable handle the browser cannot rename in place: the next save asks where
   f.files.rename.mockResolvedValueOnce('save-as')
   await workspace.renameTab(tab, 'Draft')
-  expect(tab.saveAsFirst).toBe(true)
+  expect(tab.asks?.saveAsFirst).toBe(true)
   f.store.read.mockResolvedValue({ ...source, bytes: new Uint8Array([7]) })
   const next = (await versions.restoreVersion(tab, entry()))!
   expect(next.title).toBe(tab.title)
   expect(next.file?.name).toBe('Draft.docx')
   expect(next.renamed).toBe(true)
-  expect(next.saveAsFirst).toBe(true)
+  expect(next.asks?.saveAsFirst).toBe(true)
   await workspace.mountInPage(next, document.createElement('div'), async () => ({
     mountEditor: async () =>
       ({ save: vi.fn(async () => ({ ...saved, name: 'Draft.docx' })), dispose: vi.fn() }) as never,
@@ -516,14 +516,14 @@ it('a file that carries the unsaved changes reopens the tab in its place without
   expect(f.files.save).not.toHaveBeenCalled()
 })
 
-it('an edit that lands while the recovery copy is removed keeps the tab open', async () => {
+it('an edit that lands while the recovery copy is replaced keeps the tab open', async () => {
   const { platform } = await import('@gladoffice/platform')
   const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
   const tab = await mounted()
   tab.dirty = true
-  tab.recoveryFile = { ...saved, id: 'recovery-report' }
+  tab.copy = { file: { ...saved, id: 'recovery-report' }, rev: 0 }
   const rev = tab.editRev
-  vi.mocked(platform.autosave.remove).mockImplementationOnce(async () => {
+  vi.mocked(platform.autosave.put).mockImplementationOnce(async () => {
     tab.editRev = rev + 1
   })
   const next = await reopenUnsaved(

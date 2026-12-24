@@ -90,6 +90,7 @@ export default {
   transport: 'Phát lại',
   microphoneBlocked:
     'Trình duyệt đã chặn micrô. Hãy cho phép trang web này dùng micrô trong thanh địa chỉ, rồi nhấn Ghi âm một lần nữa.',
+  recordingNotKept: 'Bản ghi đã không được giữ lại.',
   savedAsWav: 'Trình duyệt này không thể lưu tệp {format}; âm thanh sẽ được lưu thành {name}.',
   damaged: '{name} trống hoặc bị hỏng.',
   mutedLeftOut: '{count, plural, other {# rãnh đã tắt tiếng không có trong tệp đã lưu.}}',

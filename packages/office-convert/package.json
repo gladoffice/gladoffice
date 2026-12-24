@@ -15,9 +15,11 @@
   },
   "dependencies": {
     "@gladoffice/platform": "*",
-    "@gladoffice/ui": "*"
+    "@gladoffice/ui": "*",
+    "fflate": "^0.8.3"
   },
   "devDependencies": {
+    "jsdom": "^28.1.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   }

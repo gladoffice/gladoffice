@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { blankXlsxBuffer, decodeCsvBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { blankXlsxBuffer, decodeCsvBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { XlsxEngineClient } from '../src/formats/xlsx-engine'
 import { run, tempDir } from './helpers'
 
@@ -70,6 +70,20 @@ describe('a CSV as Sheets opens it', () => {
     const written = cells(new Uint8Array(readFileSync(out)))
     expect(written).toEqual(await opened(csv))
     expect(written).toMatchObject({ B2: 'n:42', C3: 'n:1000', E2: 's:007', B5: 's:=1+2' })
+  })
+
+  it('convert csv→xlsx keeps the columns of a Windows-1252 CSV with single quotes', async () => {
+    const dir = tempDir()
+    const csv = join(dir, 'orte.csv')
+    writeFileSync(csv, "id;'Name';'Ort'\n1;'Müller';'Köln'\n2;'Jäger';'Lübeck'\n", 'latin1')
+    const out = join(dir, 'orte.xlsx')
+    const r = await run(['convert', csv, '--to', 'xlsx', '--out', out, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(cells(new Uint8Array(readFileSync(out)))).toMatchObject({
+      A2: 'n:1',
+      B2: "s:'Müller'",
+      C3: "s:'Lübeck'",
+    })
   })
 
   it('convert csv→xlsx writes an empty CSV as an empty sheet', async () => {

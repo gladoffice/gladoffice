@@ -14,6 +14,7 @@ import {
 import { installGridGrowth } from '../grid-growth'
 import { installFontLoadRedraw, redrawGrid } from '../font-load-redraw'
 import { installRestBehind } from '../rest-behind'
+import { installSortOrder } from '../sort-order'
 import { drawOnChange } from '../draw-on-change'
 import { installMutationFontLoads } from '../mutation-fonts'
 import { installJournalSuppressionUndoFilter, installLoadAutoHeightGate } from '../univer-state'
@@ -49,6 +50,7 @@ import { greenTheme } from '@univerjs/themes'
 import { createUniver } from '../create-univer'
 import { provideFind } from '../find-loader'
 import { installCrossHighlight } from '../cross-highlight'
+import { installLineMoves } from '../line-moves'
 import { isSelectionDrag } from '../ai/selection-ask'
 import {
   SET_RANGE_VALUES_MUTATION,
@@ -124,6 +126,7 @@ import {
 import { installFormulaNullResultFix } from '../formula-null-result'
 import { installNumberFormatFix } from '../numfmt-fix'
 import { installRegionTyping } from '../region-typing'
+import { installValidationDates } from '../validation-dates'
 import { provideRegionPaste } from '../region-paste-loader'
 import { installIfsEmptySetFix } from '../ifs-empty-set'
 import { installCriteriaCompareCacheFix } from '../criteria-compare-cache'
@@ -266,6 +269,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   installLightCanvas(runtime)
   loadSnapshotIntoUniver(runtime, initialWorkbook, 'new-workbook', 'Untitled')
   univerRef.current = runtime
+  installSortOrder(runtime)
   // the Format Painter, the fill handle, find and replace and the drawing menus work from
   // the first click: Univer's Steady stage follows the first draw (steady.ts)
   steadyAfterFirstDraw(runtimeLifecycle(runtime))
@@ -419,6 +423,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   )
   const date1904 = () => lazyWorkbookRef.current?.file.date1904 === true
   const regionTypingDisposable = installRegionTyping(runtime, date1904)
+  const validationDatesDisposable = installValidationDates(runtime, date1904)
   provideRegionPaste(runtime, date1904, setMessage)
   const errorAlignDisposable = installErrorValueAlignment(runtime)
   // CELL("filename") resolves the session's file.
@@ -459,6 +464,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // Escaped quotes ("") no longer shift lexer indices and silently
   // rewrite committed formulas.
   const formulaLexerFixDisposable = installFormulaLexerFix(runtime)
+  const lineMovesDisposable = installLineMoves(runtime)
   // Renaming a sheet to a case variant of itself is not a duplicate.
   const sheetRenameFixDisposable = installSheetRenameFix()
   // Arrow keys stop at the sheet edge instead of wrapping to the far side.
@@ -899,6 +905,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     functionProbeDisposable.dispose()
     numberFormatFixDisposable.dispose()
     regionTypingDisposable.dispose()
+    validationDatesDisposable.dispose()
     errorAlignDisposable.dispose()
     cellFilenameDisposable.dispose()
     rateFallbackDisposable.dispose()
@@ -909,6 +916,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     ifsEmptySetDisposable.dispose()
     criteriaCompareCacheDisposable.dispose()
     formulaLexerFixDisposable.dispose()
+    lineMovesDisposable.dispose()
     sheetRenameFixDisposable.dispose()
     selectionWrapGuardDisposable.dispose()
     arrowCollapseDisposable.dispose()

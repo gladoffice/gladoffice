@@ -20,6 +20,7 @@ import {
   installJournalListener,
   installStructuralListener,
 } from '../src/renderer/app/sheet-listeners'
+import { installLineMoves } from '../src/renderer/line-moves'
 import type { SheetsChrome } from '../src/chrome/store.svelte'
 import { workbookFixture } from './shared-agent-fixture'
 
@@ -55,7 +56,13 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     Event: api.Event,
     executeCommand: api.executeCommand.bind(api),
   })
+  /** the Page Break Preview as the listener sees it: a sheet in `layers` is drawn again */
+  const pageBreaks = {
+    layers: { current: new Map<string, { dispose(): void }[]>() },
+    draw: (_sheetId: string) => {},
+  }
   const listeners = [
+    installLineMoves(f.runtime),
     installJournalListener({
       runtime: f.runtime,
       editingCellRef: { current: false },
@@ -64,8 +71,8 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
       queueChartDataSync: () => {},
       setMessage: (message) => messages.push(String(message)),
       setPendingEdits: () => {},
-      pageBreakLayersRef: { current: new Map() },
-      installPageBreakLayers: () => {},
+      pageBreakLayersRef: pageBreaks.layers,
+      installPageBreakLayers: (sheetId) => pageBreaks.draw(sheetId),
       refreshLazyVisuals: () => {},
       sparklineDisposablesRef: { current: [] },
       sparklineTimerRef: { current: null },
@@ -152,6 +159,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
   return {
     ...f,
     dispose,
+    pageBreaks,
     ribbon,
     pageLayout,
     data,

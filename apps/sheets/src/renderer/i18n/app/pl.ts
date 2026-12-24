@@ -303,6 +303,10 @@ export const pl = {
     'Formuła zarejestrowana — zostanie zapisana w pliku, ale wynik na ekranie może być niekompletny, ponieważ ten duży skoroszyt jest ładowany częściowo strumieniowo.',
   appFormulaTooExpensive:
     'Ta formuła przelicza duży zakres osobno dla każdego elementu — obliczenia zawiesiłyby aplikację, więc zostały anulowane. Zawęź zakres odwołań i spróbuj ponownie.',
+  appMergeCleared:
+    'Scalanie zachowuje tylko pierwszą wartość. {count, plural, one {Wyczyszczono # komórkę} few {Wyczyszczono # komórki} many {Wyczyszczono # komórek} other {Wyczyszczono # komórki}}. Cofnięcie przywróci wartości.',
+  appMergeClearedNoUndo:
+    'Scalanie zachowuje tylko pierwszą wartość. {count, plural, one {Wyczyszczono # komórkę} few {Wyczyszczono # komórki} many {Wyczyszczono # komórek} other {Wyczyszczono # komórki}}. Ta operacja jest zbyt duża, aby ją cofnąć.',
   appPivotSheetNoStructural:
     'Ten arkusz zawiera tabelę przestawną — zmiany strukturalne nie są jeszcze obsługiwane.',
   appPivotSourceNoStructural:
@@ -311,8 +315,6 @@ export const pl = {
     'Tabela przestawna czyta dane z arkusza, w którym wstawiono lub usunięto wiersze albo kolumny — nie można tego zapisać. Cofnij te zmiany, a potem zapisz.',
   appSaveSerializeFailed:
     'Nie można zapisać skoroszytu; wprowadzone zmiany pozostają w otwartym dokumencie',
-  appDeleteSpanFormulas:
-    'Formuła odwołuje się wyłącznie do usuwanych wierszy/kolumn — najpierw ją zaktualizuj lub usuń.',
   appIconSetUnsupported:
     'Tej kombinacji ikon nie można zapisać w pliku xlsx — wybierz inny zestaw ikon.',
   appNeedFullLoadSort:
@@ -338,6 +340,10 @@ export const pl = {
     'Edycja poprawności danych wymaga najpierw pełnego zaindeksowania tego arkusza — spróbuj ponownie za chwilę.',
   appPivotSheetNoDuplicate:
     'Ten arkusz zawiera tabelę przestawną — jego duplikowanie nie jest jeszcze obsługiwane.',
+  appDuplicateObjects:
+    'Ten arkusz zawiera fragmentatory, formanty formularza, obiekty osadzone lub tabelę załadowaną z zapytania — jego duplikowanie nie jest jeszcze obsługiwane.',
+  appDuplicateVisuals:
+    'Kopia pokaże swoje wykresy, obrazy i kształty po zapisaniu i ponownym otwarciu skoroszytu — w takiej postaci, w jakiej są teraz w pliku.',
   appDuplicateScopedNames:
     'Ten arkusz zawiera nazwy zdefiniowane o zasięgu arkusza — jego duplikowanie nie jest jeszcze obsługiwane.',
   appMoveRowsColsUnsaved:
@@ -345,6 +351,10 @@ export const pl = {
   appNoWorkbookOpen: 'Żaden skoroszyt nie jest otwarty.',
   appDvListOptions: 'Lista: {items}',
   appDvListFromRange: 'Lista (z zakresu {range})',
+  appDvListTooLong:
+    'Opcje mają łącznie więcej niż {max} znaków, a takiego pliku Excel nie otworzy. Wpisz je w komórkach i wybierz ten zakres.',
+  appDvMessageTooLong:
+    'Komunikat może mieć do {max} znaków, tak jak w programie Excel. Reszta nie zostanie zachowana.',
   appRuleBrokenRef: 'Uszkodzone odwołanie (#REF!) — ta reguła nigdy nie zadziała',
   appApplyTxFailed: 'Nie można zastosować transakcji.',
   appPreviewOtherWorkbook: 'Podgląd należał do innego skoroszytu — utwórz nowy.',
@@ -417,6 +427,7 @@ export const pl = {
   appSelectTargetCellFirst: 'Najpierw zaznacz komórkę docelową.',
   appConsolidateBadRef: 'Nieprawidłowe odwołanie: {ref}.',
   appNoSheetNamed: 'Brak arkusza o nazwie „{name}”.',
+  appSheetNameChanged: 'Excel nie przyjmuje takiej nazwy arkusza. Teraz nazwa to „{name}”.',
   appConsolidateEmptySources: 'Obszary źródłowe są puste.',
   appConsolidateOverlap:
     'Obszar wyników nakłada się na obszar źródłowy — wybierz inną komórkę docelową.',
@@ -606,6 +617,16 @@ export const pl = {
   appSavingEdits: 'Zapisywanie zmian: {count}…',
   appSaved: 'Zapisano.',
   appSavingAs: 'Zapisywanie jako {format}…',
+  appThreadsBecameNotes:
+    'Edytowane wątki komentarzy zapisano jako notatki, bez dat i oznaczenia „rozwiązane”: {count}',
+  appFormulaTooLong:
+    'Excel przyjmuje w formule najwyżej 8192 znaki. Ta formuła nie została wprowadzona.',
+  appCellTextCut:
+    'Excel mieści w komórce najwyżej 32\u00a0767 znaków. Tekst został w tym miejscu obcięty, a formatowanie wewnątrz niego pominięto.',
+  appHfTooLong:
+    'Lewa, środkowa i prawa część mogą łącznie zawierać 255 znaków wraz z kodami pól. Skróć jedną z nich.',
+  appSaveErrAt:
+    'Nie zapisano skoroszytu, ponieważ plik programu Excel nie może pomieścić tego, co znajduje się w {place}. Zmień to lub cofnij, a następnie zapisz ponownie.',
   appSaveFailed: 'Nie można zapisać skoroszytu.',
   appCfRuleUnsaveable:
     'Tej reguły formatowania warunkowego nie można zapisać w xlsx — użyj innego typu reguły.',
@@ -1309,6 +1330,12 @@ export const pl = {
     'Po rozpakowaniu zapisany skoroszyt przekroczyłby limit przeglądarki (256 MiB), więc nie można byłoby go ponownie otworzyć.',
   appSaveOverPartLimit:
     'Zapisany skoroszyt przekroczyłby limit przeglądarki wynoszący 10 000 części, więc nie można byłoby go ponownie otworzyć.',
+  appCsvSavedUtf8:
+    'Zapisano jako UTF-8, ponieważ kodowanie {encoding} nie obsługuje niektórych znaków.',
+  appInvalidBytes:
+    'Niektóre bajty nie są tekstem w kodowaniu {encoding} i są wyświetlane jako �. Przy pierwszym zapisie pojawi się pytanie o miejsce, więc oryginał pozostanie bez zmian.',
+  appRecoveryTextCut:
+    'Kopia odzyskiwania zachowuje tylko 32 767 znaków z komórki. Zapisz plik, aby zachować cały tekst.',
   appCsvOpenedDecimal: 'Otwarto plik, traktując przecinki jako separatory dziesiętne.',
   appCsvOpenSeparators: 'Otwórz z przecinkami jako ogranicznikami kolumn',
   appFontsReplacedAsk: 'Te czcionki nie są tu dostępne i zostaną zastąpione: {fonts}',

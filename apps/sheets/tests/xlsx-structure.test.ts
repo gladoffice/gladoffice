@@ -13,13 +13,13 @@ import {
   shiftCrossSheetFormulas,
   shiftDefinedNames,
   shiftDrawingAnchors,
-  shiftFormulaText,
   shiftOleObjectAnchors,
   shiftTablePart,
   shiftVmlObjectAnchors,
   StructuralShiftError,
   type TableColumnInsertion,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { moveFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { buildStructureFixture } from './fixture-builder'
 
 const SHEET = 'Data'
@@ -42,7 +42,9 @@ describe('applyStructuralOps rows', () => {
     expect(xml).toContain('<dimension ref="A1:D12"/>')
     expect(xml).toContain('<mergeCell ref="A7:B8"/>')
     expect(xml).toContain('<mergeCell ref="C1:D1"/>')
-    expect(xml).toContain('sqref="A1:A12"')
+    // each cell of the rule reads the one below it, and row 1 now reads three rows down
+    expect(xml).toContain('sqref="A1:A3"')
+    expect(xml).toContain('sqref="A4:A12"')
     expect(xml).toContain('sqref="B4:B5"')
   })
 
@@ -71,28 +73,25 @@ describe('applyStructuralOps rows', () => {
     expect(xml).not.toContain('A5:B6')
     expect(xml).toContain('<mergeCells count="1"><mergeCell ref="C1:D1"/></mergeCells>')
     expect(xml).toContain('<row r="8"><c r="A8"><v>10</v></c></row>')
-    expect(xml).toContain('sqref="A1:A8"')
+    // row 4 read the deleted row 5
+    expect(xml).toMatch(/sqref="A1:A3 A5:A8">.*<formula>\$A2&gt;5</)
+    expect(xml).toMatch(/sqref="A4">.*<formula>#REF!&gt;5</)
   })
 
-  it('aborts when a formula references only deleted cells', async () => {
-    expect(() =>
-      shiftFormulaText(
-        'A5*2',
-        SHEET,
-        { boundary: 4, delta: -2, deleted: { start: 4, end: 5 } },
-        'row',
-      ),
-    ).toThrow(StructuralShiftError)
+  const ROWS_5_6_DELETED = {
+    kind: 'delete',
+    axis: 'row',
+    sheet: SHEET,
+    at: 4,
+    count: 2,
+  } as const
+
+  it('a reference to deleted cells only becomes #REF!', async () => {
+    expect(moveFormula('A5*2', SHEET, ROWS_5_6_DELETED)).toBe('#REF!*2')
   })
 
   it('clamps a range formula that straddles the deleted rows', () => {
-    const shifted = shiftFormulaText(
-      'SUM(A1:A10)',
-      SHEET,
-      { boundary: 4, delta: -2, deleted: { start: 4, end: 5 } },
-      'row',
-    )
-    expect(shifted).toBe('SUM(A1:A8)')
+    expect(moveFormula('SUM(A1:A10)', SHEET, ROWS_5_6_DELETED)).toBe('SUM(A1:A8)')
   })
 })
 
@@ -122,8 +121,8 @@ describe('applyStructuralOps columns', () => {
     expect(xml).not.toContain('<c r="C1">')
     expect(xml).toContain('<c r="C2"><f>SUM(A1:A2)</f>')
     expect(xml).toContain('<mergeCell ref="A5:B6"/>')
-    // C1:D1 merge loses its deleted column and collapses to a single cell.
-    expect(xml).toContain('<mergeCell ref="C1:C1"/>')
+    // C1:D1 has one cell left, which is no merge
+    expect(xml).toContain('<mergeCells count="1"><mergeCell ref="A5:B6"/></mergeCells>')
   })
 
   it('ops compose in order', async () => {
@@ -251,10 +250,10 @@ describe('cross-sheet reference rewriting', () => {
     expect(shifted).not.toContain('&lt;v&gt;')
   })
 
-  it('fails closed when a qualified reference lands in a deleted range', () => {
-    expect(() =>
+  it('a qualified reference to a deleted range becomes #REF!', () => {
+    expect(
       shiftCrossSheetFormulas(otherSheet, SHEET, [{ kind: 'remove-rows', index: 7, count: 1 }]),
-    ).toThrow(StructuralShiftError)
+    ).toContain('Data!#REF!')
   })
 
   it('shifts defined names', () => {
@@ -797,7 +796,7 @@ describe('structural save integration', () => {
     expect(other).toContain('<f>Data!A8</f>')
   })
 
-  it('still fails closed when a cross-sheet reference is deleted', async () => {
+  it('a cross-sheet reference to deleted cells is saved as #REF!', async () => {
     const zip = await JSZip.loadAsync(await buildStructureFixture())
     zip.file(
       'xl/worksheets/sheet2.xml',
@@ -805,13 +804,14 @@ describe('structural save integration', () => {
       { createFolders: false },
     )
     const buffer = await zip.generateAsync({ type: 'nodebuffer' })
-    await expect(
-      applyCellEditsToXlsx(
-        buffer,
-        [],
-        [{ sheetName: SHEET, ops: [{ kind: 'remove-rows', index: 0, count: 1 }] }],
-      ),
-    ).rejects.toThrow('deleted range')
+    const mutation = await applyCellEditsToXlsx(
+      buffer,
+      [],
+      [{ sheetName: SHEET, ops: [{ kind: 'remove-rows', index: 0, count: 1 }] }],
+    )
+    const saved = await JSZip.loadAsync(mutation.buffer)
+    const other = await saved.file('xl/worksheets/sheet2.xml')?.async('text')
+    expect(other).toContain('<f>Data!#REF!</f>')
   })
 
   const anchoredTable =
@@ -1284,7 +1284,7 @@ describe('applyStructuralOps row moves', () => {
     expect(moved).toContain('<f>A3+SUM(A1:A3)+SUM(B:B)</f>')
   })
 
-  it('fails closed when a formula range is torn by the move', () => {
+  it('a range torn by the move keeps the rows that stayed', () => {
     const xml =
       '<worksheet><sheetData>' +
       '<row r="1"><c r="A1"><f>SUM(A2:A4)</f></c></row>' +
@@ -1293,10 +1293,10 @@ describe('applyStructuralOps row moves', () => {
       '<row r="4"><c r="A4"><v>4</v></c></row>' +
       '<row r="5"><c r="A5"><v>5</v></c></row>' +
       '</sheetData></worksheet>'
-    expect(() => applyStructuralOps(xml, [move(3, 2, 1)], SHEET)).toThrow(StructuralShiftError)
+    expect(applyStructuralOps(xml, [move(3, 2, 1)], SHEET)).toContain('<f>SUM(A4:A5)</f>')
   })
 
-  it('moves merges inside the block, keeps spanning merges, tears fail closed', () => {
+  it('moves merges inside the block, keeps spanning merges, drops torn ones', () => {
     const xml =
       '<worksheet><sheetData>' +
       '<row r="1"/><row r="2"/><row r="3"/><row r="4"/>' +
@@ -1309,10 +1309,10 @@ describe('applyStructuralOps row moves', () => {
     const torn =
       '<worksheet><sheetData><row r="1"/><row r="2"/><row r="3"/><row r="4"/></sheetData>' +
       '<mergeCells count="1"><mergeCell ref="A2:B3"/></mergeCells></worksheet>'
-    expect(() => applyStructuralOps(torn, [move(2, 2, 1)], SHEET)).toThrow(StructuralShiftError)
+    expect(applyStructuralOps(torn, [move(2, 2, 1)], SHEET)).not.toContain('merge')
   })
 
-  it('fails closed when a shared formula anchor overlaps the moved rows', () => {
+  it('a shared formula that overlaps the moved rows is written out', () => {
     const xml =
       '<worksheet><sheetData>' +
       '<row r="1"><c r="A1"><f t="shared" ref="A1:A4" si="0">B1*2</f></c></row>' +
@@ -1320,7 +1320,21 @@ describe('applyStructuralOps row moves', () => {
       '<row r="3"><c r="A3"><f t="shared" si="0"/></c></row>' +
       '<row r="4"><c r="A4"><f t="shared" si="0"/></c></row>' +
       '</sheetData></worksheet>'
-    expect(() => applyStructuralOps(xml, [move(1, 1, 4)], SHEET)).toThrow(/shared formula anchor/)
+    const moved = applyStructuralOps(xml, [move(1, 1, 4)], SHEET)
+    expect([...moved.matchAll(/<f>([^<]*)/g)].map((match) => match[1])).toEqual([
+      'B1*2',
+      'B2*2',
+      'B3*2',
+      'B4*2',
+    ])
+  })
+
+  it('fails closed when an array formula overlaps the moved rows', () => {
+    const xml =
+      '<worksheet><sheetData>' +
+      '<row r="1"><c r="A1"><f t="array" ref="A1:A4">B1:B4*2</f></c></row><row r="2"/>' +
+      '</sheetData></worksheet>'
+    expect(() => applyStructuralOps(xml, [move(1, 1, 4)], SHEET)).toThrow(/formula anchor/)
   })
 
   it('rejects a move whose target sits inside the moved block', () => {
@@ -1338,7 +1352,7 @@ describe('applyStructuralOps row moves', () => {
     expect(shiftDefinedNames(names, SHEET, [move(1, 1, 4)])).toContain('Data!$A$4')
   })
 
-  it('moves drawing anchors as pairs and fails closed on straddles', () => {
+  it('moves drawing anchors as pairs and leaves straddles in place', () => {
     const drawing =
       '<xdr:wsDr><xdr:twoCellAnchor>' +
       '<xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>5</xdr:rowOff></xdr:from>' +
@@ -1348,7 +1362,7 @@ describe('applyStructuralOps row moves', () => {
     expect(moved).toContain('<xdr:row>1</xdr:row>')
     expect(moved).toContain('<xdr:row>2</xdr:row>')
     expect(moved).toContain('<xdr:rowOff>5</xdr:rowOff>')
-    expect(() => shiftDrawingAnchors(drawing, [move(3, 2, 1)])).toThrow(StructuralShiftError)
+    expect(shiftDrawingAnchors(drawing, [move(3, 2, 1)])).toBe(drawing)
   })
 
   it('relocates a whole table inside the block and rejects header moves', () => {

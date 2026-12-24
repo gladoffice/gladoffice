@@ -40,7 +40,10 @@ const revisionSelectorSchema: AgentToolDef['inputSchema'] = {
       maxItems: 2,
       description: '[from, to] block indexes (0-based), inclusive',
     },
-    before: { type: 'string', description: 'ISO date; only changes recorded before it' },
+    before: {
+      type: 'string',
+      description: 'ISO date; only changes recorded before it (no Z: by the clock of their dates)',
+    },
   },
   required: [],
 }

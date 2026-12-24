@@ -55,6 +55,8 @@ export default {
   reopenWithEncoding: 'Reabrir com codificação',
   saveWithEncoding: 'Salvar com codificação',
   lineEndingPicker: 'Fins de linha',
+  invalidBytes:
+    'Alguns bytes não são texto {encoding} e aparecem como �. No primeiro salvamento, o local é perguntado, então o original fica como está.',
   notInEncoding:
     'Não foi possível salvar: a codificação {encoding} não aceita alguns caracteres. Escolha outra codificação em “Salvar com codificação”.',
   convertFailed: 'Não salvo como {format}: {reason}',

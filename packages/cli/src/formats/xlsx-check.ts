@@ -9,14 +9,14 @@ import {
 } from '@gladoffice/sheets-core/number-format-ids'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
+import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { createBufferEntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { readXmlTags } from '@gladoffice/platform/xml-tag'
-import { isNumericCell } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { isNumericCell } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { excerpt, PLACEHOLDER, textWidthPx, type IssueDraft } from '../check'
 
 export const SHEET_CHECKS = [
@@ -294,8 +294,7 @@ function checkFormulas(
     if (error) {
       // a stored error is Excel's, and so is one of arithmetic on literals alone (=1/0); an
       // error the local engine computes from cells, names or functions is a warning, as
-      // the engine is not Excel (a 3D reference gives #VALUE! there, and
-      // =1/IFERROR(SUM(Jan:Mar!B8),0) #DIV/0!) (docs/spec/ai.md)
+      // the engine is not Excel (docs/spec/ai.md)
       const certain = stored !== undefined || literalArithmetic(c.formula ?? '')
       issues.push({
         code: 'formula_error',

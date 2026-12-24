@@ -4,6 +4,7 @@
 // PowerPoint refuse a file or offer to repair it; a part that is already conformant comes
 // back untouched, so the pure functions return only the parts they changed.
 import {
+  cutCellTexts,
   idAllocator,
   ids,
   orderAll,
@@ -33,7 +34,7 @@ export {
   type ConvertPicture,
   type PixelSize,
 } from './pictures'
-export { dropMacros, templateAsDocument } from './macros'
+export { documentAsTemplate, dropMacros, templateAsDocument } from './macros'
 export { hasMacros } from './has-macros'
 
 /** part name -> bytes; a binary part may be an empty array (only its name is used) */
@@ -49,7 +50,7 @@ export const repairDocx = (parts: Parts): Parts => repair('docx', parts)
 export const repairXlsx = (parts: Parts): Parts => repair('xlsx', parts)
 export const repairPptx = (parts: Parts): Parts => repair('pptx', parts)
 
-function repair(kind: Kind, parts: Parts): Parts {
+function repair(kind: Kind, parts: Parts, textCut?: () => void): Parts {
   const decoder = new TextDecoder('utf-8', { fatal: true })
   const text = new Map<string, string>()
   for (const [name, bytes] of Object.entries(parts)) {
@@ -76,6 +77,7 @@ function repair(kind: Kind, parts: Parts): Parts {
   }
   // Word numbers drawings across the whole document
   const nextId = idAllocator([...trees.values()].flatMap((t) => ids(t.root, 'wp:docPr')))
+  let cut = false
   for (const [name, { head, root, source, restore }] of trees) {
     if (kind === 'docx') {
       wordDrawings(root, nextId)
@@ -84,6 +86,7 @@ function repair(kind: Kind, parts: Parts): Parts {
     } else if (kind === 'pptx') shapeIds(root, 'p')
     else if (name.startsWith('xl/drawings/')) shapeIds(root, 'xdr')
     else {
+      cut = cutCellTexts(root) || cut
       preserveSpaces(root)
       fileFormulas(root)
     }
@@ -94,6 +97,7 @@ function repair(kind: Kind, parts: Parts): Parts {
       changed.add(name)
     }
   }
+  if (cut) textCut?.()
   for (const name of repairPackageParts(kind, new Set(Object.keys(parts)), text)) changed.add(name)
   const encoder = new TextEncoder()
   return Object.fromEntries([...changed].map((n) => [n, encoder.encode(text.get(n)!)]))
@@ -137,12 +141,6 @@ function setAsidePlainRows(
   }
 }
 
-const REPAIR: Record<Kind, (parts: Parts) => Parts> = {
-  docx: repairDocx,
-  xlsx: repairXlsx,
-  pptx: repairPptx,
-}
-
 /** The format a file name saves as, or null when it is not an Office Open XML package. */
 export function officeKind(name: string): Kind | null {
   const ext = /\.(\w+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
@@ -166,6 +164,8 @@ export interface RepairOptions {
    * several times fflate's speed in a browser on a 190 MiB worksheet), null for fflate
    */
   inflate?: Inflate | null
+  /** called when a cell's text was over Excel's 32,767 characters and is cut */
+  textCut?: () => void
 }
 
 /** XML parts from this size are inflated by `RepairOptions.inflate`. */
@@ -248,7 +248,7 @@ export async function repairPackage(
   }
   const parts: Parts = {}
   for (const n of names) parts[n] = xml[n] ?? new Uint8Array(0)
-  const changed = REPAIR[kind](parts)
+  const changed = repair(kind, parts, options.textCut)
   if (!signed && Object.keys(changed).length === 0 && written.size === 0) return bytes
   all ??= unzipSync(bytes)
   const times = entryTimes(bytes)

@@ -792,7 +792,7 @@ async function otherValues(
     for (const piece of pieces)
       for (const value of piece[field]) counts.set(value, (counts.get(value) ?? 0) + 1)
     const values = [...counts]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'))
       .slice(0, 10)
       .map(([value, n]) => ({ value, pieces: n }))
     if (values.length) instead[facet] = values

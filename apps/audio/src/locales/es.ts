@@ -90,6 +90,7 @@ export default {
   transport: 'Reproducción',
   microphoneBlocked:
     'El navegador bloqueó el micrófono. Permítelo para este sitio en la barra de direcciones y vuelve a pulsar Grabar.',
+  recordingNotKept: 'La grabación no se ha conservado.',
   savedAsWav:
     'Este navegador no puede guardar archivos {format}; el audio se guardará como {name}.',
   damaged: '{name} está vacío o dañado.',

@@ -4,7 +4,7 @@ import {
   renameSheetInFormula,
   renameSheetInLinkTarget,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
-import type { RangeMove } from '@gladoffice/xlsx-gateway/gateway/xlsx-move-range'
+import type { RangeMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type {
   WorkbookBulkConstantFill,
   WorkbookChartEdit,
@@ -41,6 +41,8 @@ export {
   toSwapSpans,
   swapPosition,
   shiftVisualForStructuralOp,
+  movedWith,
+  moveLinks,
   removeStructuralOp,
   recordStructuralOp,
   toSaveStructuralOps,
@@ -570,7 +572,7 @@ export function recordSheetDuplicate(
 /// Walks duplicate-of-duplicate chains back to a sheet that exists in the
 /// file. Returns undefined when the chain ends at a sheet created this
 /// session — its content is entirely journal-owned, so a blank part works.
-function resolveDuplicateSource(journal: EditJournal, sheetId: string): string | undefined {
+export function resolveDuplicateSource(journal: EditJournal, sheetId: string): string | undefined {
   let current = sheetId
   for (;;) {
     const added = journal.sheets.added.get(current)

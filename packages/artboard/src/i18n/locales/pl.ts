@@ -404,6 +404,7 @@ export default {
   Starts: 'Start',
   'With the page': 'Wraz ze stroną',
   'On click': 'Po kliknięciu',
+  'On click of {name}': 'Po kliknięciu: {name}',
   Duration: 'Czas trwania',
   Delay: 'Opóźnienie',
   Preview: 'Podgląd',
@@ -1538,6 +1539,8 @@ export default {
   'The AI reply had no HTML file.': 'Odpowiedź AI nie zawierała pliku HTML.',
   Gray: 'Szary',
   'Dark red': 'Ciemnoczerwony',
+  'The image could not be edited. Check your connection and try again.':
+    'Nie udało się edytować obrazu. Sprawdź połączenie i spróbuj ponownie.',
   'Could not draw the equation': 'Nie można narysować równania',
   Hue: 'Odcień',
   'Saturation {s}%, brightness {v}%': 'Nasycenie {s}%, jasność {v}%',
@@ -1587,12 +1590,8 @@ export default {
   'Keeps your content': 'Zachowuje Twoją treść',
   'Use the template’s sample content': 'Użyj przykładowej treści szablonu',
   'Replaces every slide': 'Zastępuje wszystkie slajdy',
-  'Template applied. Moved to the notes: {count}.':
-    'Zastosowano szablon. Przeniesiono do notatek: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Zastosowano szablon. Obrazy lub obiekty bez ramki, zachowane w swoim rozmiarze: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Zastosowano szablon. Przeniesiono do notatek: {notes}. Obrazy lub obiekty zachowane w swoim rozmiarze: {placed}.',
   'Apply to every page': 'Zastosuj do wszystkich stron',
   'Apply to this page': 'Zastosuj do tej strony',
   'Template applied. Text with no place in it is on new pages: {count}.':

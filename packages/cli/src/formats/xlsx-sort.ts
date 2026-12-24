@@ -10,7 +10,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
-import { sortKeyError, sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
+import { sortKeyError, sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
 
 interface SortOp {
   range: string

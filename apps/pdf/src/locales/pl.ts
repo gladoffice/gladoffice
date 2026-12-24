@@ -9,6 +9,8 @@ export default {
   'app.largeFile': '„{name}” to duży plik ({size} MB). Otwieranie i edycja mogą być wolne.',
   'app.saveFailed':
     'Nie udało się zapisać pliku PDF. Wprowadzone zmiany nadal są dostępne w edytorze.',
+  'app.signedSaveKeeps':
+    'Do podpisanego pliku PDF można tylko dopisywać: to, co usunięto od czasu podpisania, nadal znajduje się w pliku.',
   'app.signedSaveUndo':
     'Zapisano jako nową wersję podpisanego pliku PDF. Nie można już cofnąć zmian w tekście i obrazach wprowadzonych przed zapisaniem.',
   'welcome.open': 'Otwórz PDF',

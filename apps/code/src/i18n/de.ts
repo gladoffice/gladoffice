@@ -55,6 +55,8 @@ export default {
   reopenWithEncoding: 'Mit Codierung erneut öffnen',
   saveWithEncoding: 'Mit Codierung speichern',
   lineEndingPicker: 'Zeilenenden',
+  invalidBytes:
+    'Einige Bytes sind kein {encoding}-Text und werden als � angezeigt. Beim ersten Speichern wird nach dem Speicherort gefragt, sodass das Original unverändert bleibt.',
   notInEncoding:
     'Nicht gespeichert: Einige Zeichen lassen sich mit {encoding} nicht darstellen. Wählen Sie unter „Mit Codierung speichern“ eine andere Codierung.',
   convertFailed: 'Nicht als {format} gespeichert: {reason}',

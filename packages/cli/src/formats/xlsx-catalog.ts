@@ -26,6 +26,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'clearRange',
     'fillRange',
     'copyRange',
+    'moveRange',
     'findReplace',
     'sortRange',
     'convertToValues',
@@ -155,7 +156,7 @@ const NOTES: Record<string, string> = {
   deleteTable:
     'turns the table back into a plain range (cells and formats stay); refused while a formula, defined name or pivot reads it by name',
   sortRange:
-    'The first key (byColumn and order) is primary. Later keys in thenBy break ties. Exact ties keep their original order. Entire rows in the selected range move together. hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused',
+    'The first key (byColumn and order) is primary. Later keys in thenBy break ties. Exact ties keep their original order. Entire rows in the selected range move together. hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused. Texts follow the language of this computer\'s region, "item 2" before "item 10"',
   removeDuplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
   textToColumns:
     'splits one column at the delimiter into the cells to its right (overwritten); numeric fields become numbers',
@@ -164,6 +165,8 @@ const NOTES: Record<string, string> = {
   groupRows:
     'group/ungroup move the outline level by one (0-7); hide_detail/show_detail hide or show the span and mark the next row as its summary',
   copyRange: 'paste values|formulas|formats and transpose are Paste Special; formats need the app',
+  moveRange:
+    'copies source to target as copyRange does (relative references shift, formulas elsewhere that read the block do not follow), then clears the source cells, keeping their formats; sourceSheet for another sheet; the two may not overlap',
   duplicateSheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
 }
 

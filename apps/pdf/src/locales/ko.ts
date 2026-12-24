@@ -9,6 +9,8 @@ export default {
   'app.largeFile':
     '"{name}" 파일은 용량이 큽니다({size} MB). 열거나 편집하는 데 시간이 오래 걸릴 수 있습니다.',
   'app.saveFailed': 'PDF를 저장할 수 없습니다. 편집 내용은 그대로 열려 있습니다.',
+  'app.signedSaveKeeps':
+    '서명된 PDF에는 내용이 덧붙여지기만 하므로, 서명 후 삭제한 내용은 파일에 그대로 남아 있습니다.',
   'app.signedSaveUndo':
     '서명된 PDF의 새 수정본으로 저장했습니다. 저장 전에 수행한 텍스트 및 이미지 편집은 더 이상 실행 취소할 수 없습니다.',
   'welcome.open': 'PDF 열기',

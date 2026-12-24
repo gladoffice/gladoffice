@@ -28,7 +28,8 @@ import { CloseGuard, FALLBACK_MS } from './close-guard'
 import { answersPermission, guardedCommands } from './agent-guard'
 import { choose, confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
-import { debuggingSwitch, launchArgv } from './launch'
+import { asksToClose, debuggingSwitch, launchArgv } from './launch'
+import { MenuPaste } from './menu-paste'
 import { quickBarLaunch } from './quickbar'
 import { startQuickBar } from './quickbar-window'
 import { desktopCsp, serveApp, serveContent } from './serve'
@@ -37,6 +38,7 @@ import {
   EmbedPreview,
   ExternalLinks,
   isAppDownload,
+  isAppUrl,
   keepOnTheApp,
   mayLeave,
   ownOrigins,
@@ -151,11 +153,14 @@ let offline: OfflineStore | undefined
 /** the user's last click, tap, Enter or Space in the app window (agent-guard.ts) */
 let lastInput = 0
 const embeds = new EmbedPreview()
+const menuPaste = new MenuPaste()
 let agents: ReturnType<typeof guardedCommands> | undefined
 let quickbar: ReturnType<typeof startQuickBar> | undefined
 // a recent file the quick bar opens waits until the page asks for it (quickbar_recent)
 let recent: { waiting: string | null; heard: boolean } = { waiting: null, heard: false }
 const guard = new CloseGuard()
+/** an installer asked for the window's next close (launch.ts, asksToClose) */
+let installerAsks = false
 let closeFallback: ReturnType<typeof setTimeout> | undefined
 // macOS can hand files over before `ready`, when the addon is not loaded yet
 const earlyFiles: string[] = []
@@ -252,7 +257,9 @@ function createWindow(): void {
     }
     // closed while the slides fill the other screen: the place the window left for them
     writeWindowState(windowState(), presenter?.home ?? place)
-    const held = guard.request()
+    const held = guard.request(installerAsks)
+    if (!installerAsks) updates?.giveWay(false)
+    installerAsks = false
     if (held === 'pass') return
     event.preventDefault()
     // a close from the taskbar or the Dock may come to a minimised window, whose question
@@ -261,6 +268,7 @@ function createWindow(): void {
     current.focus()
     if (held === 'held') return
     send('close-requested', null)
+    if (held === 'ask') return
     // a hung page never answers
     clearTimeout(closeFallback)
     closeFallback = setTimeout(() => current.isDestroyed() || current.destroy(), FALLBACK_MS)
@@ -275,6 +283,7 @@ function createWindow(): void {
     recent.heard = false
     guard.pageLoading()
     embeds.end()
+    menuPaste.pageLoading()
     addon?.pageLoading()
     agents?.pageLoading()
     compute.pageLoading()
@@ -375,6 +384,11 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
     permissionAllowed(permission, origin, details.mediaType ? [details.mediaType] : []),
   )
   ses.setPermissionRequestHandler((contents, permission, callback, details) => {
+    if (permission === 'clipboard-read') {
+      const focused = contents === window?.webContents && !!window?.isFocused()
+      const app = isAppUrl(details.requestingUrl)
+      return callback(menuPaste.mayRead({ app, focused }, Date.now()))
+    }
     const media = 'mediaTypes' in details ? (details.mediaTypes ?? []) : []
     const allowed = permissionAllowed(permission, details.requestingUrl, media)
     if (allowed && permission === 'fullscreen' && contents === window?.webContents)
@@ -624,6 +638,12 @@ function serveCommands(
       console.error('GladOffice could not grant a dropped file', error)
     }
   })
+  ipcMain.on('gladoffice:menu-paste', (event) => {
+    const from = caller(event)
+    if (from.mainWindow && from.origin === APP_ORIGIN) menuPaste.click(Date.now())
+    // sendSync waits for an answer
+    event.returnValue = null
+  })
   ipcMain.on('gladoffice:compute-port', (event, request: unknown) => {
     const from = caller(event)
     if (!from.mainWindow || from.origin !== APP_ORIGIN) return
@@ -636,12 +656,17 @@ function serveCommands(
   })
 }
 
-if (!app.requestSingleInstanceLock()) {
+if (!app.requestSingleInstanceLock() || asksToClose(process.argv)) {
   app.quit()
 } else {
   // Explorer starts one launch per selected file, some while the first is still starting
   const earlyLaunches: [string[], string][] = []
   const launched = (argv: string[], cwd: string, native: Addon) => {
+    if (asksToClose(argv)) {
+      installerAsks = true
+      updates?.giveWay(true)
+      return app.quit()
+    }
     const given = quickBarLaunch(launchArgv(argv, !app.isPackaged), cwd)
     if (given) return quickbar?.open(given)
     const opened = native.launchArgs(launchArgv(argv, !app.isPackaged), cwd)
@@ -661,6 +686,7 @@ if (!app.requestSingleInstanceLock()) {
   })
   // the Dock icon of an app running for the quick bar alone
   app.on('activate', () => addon && !window && createWindow())
+  app.on('before-quit', () => presenter?.beforeQuit())
   app.on('window-all-closed', () => app.quit())
   app.on('quit', (_, exitCode) => {
     if (exitCode === 0) updates?.quitting()

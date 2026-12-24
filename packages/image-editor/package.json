@@ -32,6 +32,7 @@
     "./formats/png-indexed": "./src/formats/png-indexed.ts",
     "./formats/png-info": "./src/formats/png-info.ts",
     "./formats/losses": "./src/formats/losses.ts",
+    "./late/en": "./src/late/locales/en.ts",
     "./formats/carry": "./src/formats/carry.ts",
     "./formats/orient": "./src/formats/orient.ts",
     "./formats/webp-lossless": "./src/formats/webp-lossless.ts",
@@ -42,8 +43,6 @@
     "./formats/gif-frames": "./src/formats/gif-frames.ts",
     "./formats/animated": "./src/formats/animated.ts",
     "./formats/save-options": "./src/formats/save-options.ts",
-    "./adjust/registry": "./src/adjust/registry.ts",
-    "./packs/filters": "./src/packs/filters.ts",
     "./library": "./src/library/PictureBrowser.svelte",
     "./library-file": "./src/library/file.ts"
   },

@@ -7,7 +7,7 @@ import { CliError, EXIT } from '../result'
 import { sheetNotFoundHints } from '../suggest'
 import type { Bounds } from './xlsx-formulas'
 import type { DrawingAnchor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
-import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 export { readSheet } from './xlsx-read'
 export { fileVisuals, type FileChart, type FileVisual, sheetToCsv } from './xlsx-csv'
 export {

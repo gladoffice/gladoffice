@@ -42,6 +42,8 @@ import {
 import {
   tableHasNewImages,
   retargetOf,
+  asDrawn,
+  offsetsOf,
   imageFromProtectedAttrs,
   stripAnchorMarkers,
   chartPatchOf,
@@ -56,6 +58,7 @@ import {
   formulaXmlPatch,
 } from './save-patches'
 import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
+import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
@@ -532,10 +535,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             if (align !== undefined) xml = patchImageParagraphXml(xml, { align })
           }
           if (imagePatch?.wrap !== undefined) {
-            const posOffset =
-              imagePatch.posOffsetX !== undefined && imagePatch.posOffsetY !== undefined
-                ? { x: imagePatch.posOffsetX, y: imagePatch.posOffsetY }
-                : undefined
+            const { imageRelH, imageRelV } = node.attrs!
+            const posOffset = offsetsOf(node.attrs!)
             const marginAlign =
               posOffset === undefined && imagePatch.posH && imagePatch.posV
                 ? { h: imagePatch.posH, v: imagePatch.posV }
@@ -543,15 +544,23 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             // a wrap-only change must not reset an existing stacking rank: the
             // patch carries zOrder only when the rank itself changed
             const wrap = imagePatch.wrap
-            xml = onPicture(xml, original.imageRId, (run) =>
-              applyImageWrap(
+            xml = onPicture(xml, original.imageRId, (run) => {
+              const placed = applyImageWrap(
                 run,
                 wrap,
                 posOffset,
                 marginAlign,
                 imagePatch.zOrder ?? original.imageZOrder,
-              ),
-            )
+              )
+              // the offsets count from the bases the picture is drawn from
+              return posOffset
+                ? placed.replace(
+                    /([HV]) relativeFrom="(column|paragraph)/g,
+                    (_, axis, base) =>
+                      `${axis} relativeFrom="${(axis === 'H' ? imageRelH : imageRelV) ?? base}`,
+                  )
+                : placed
+            })
           } else if (
             imagePatch?.zOrder !== undefined &&
             (node.attrs?.imageWrap as ImageWrap | null) != null
@@ -731,15 +740,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         }
         // apply wrap changes for floating textboxes/shapes
         const genWrap = node.attrs?.imageWrap as ImageWrap | null
-        const genOffsetX =
-          node.attrs?.imageOffsetXEmu != null ? Number(node.attrs.imageOffsetXEmu) : undefined
-        const genOffsetY =
-          node.attrs?.imageOffsetYEmu != null ? Number(node.attrs.imageOffsetYEmu) : undefined
         if (genWrap !== undefined && genWrap !== null) {
-          const posOffset =
-            genOffsetX !== undefined && genOffsetY !== undefined
-              ? { x: genOffsetX, y: genOffsetY }
-              : undefined
+          const posOffset = offsetsOf(node.attrs!)
           // A moved shape retains its explicit drag offsets; other wrap changes
           // preserve vertical position and apply the requested horizontal side.
           xml = posOffset
@@ -754,15 +756,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         const image = { ...(node.attrs.genImage as NewImage) }
         if (node.attrs.imageWidthPx) image.widthPx = Number(node.attrs.imageWidthPx)
         if (node.attrs.imageHeightPx) image.heightPx = Number(node.attrs.imageHeightPx)
-        const align = node.attrs.imageAlign as NewImage['align'] | null
-        if (align) image.align = align
-        const wrap = node.attrs.imageWrap as ImageWrap | null
-        if (wrap) image.wrap = wrap
-        if (node.attrs.imageZOrder != null) image.zOrder = Number(node.attrs.imageZOrder)
-        if (node.attrs.imageRotDeg) image.rotDeg = Number(node.attrs.imageRotDeg)
-        if (node.attrs.imageFlipH) image.flipH = true
-        if (node.attrs.imageFlipV) image.flipV = true
-        pushBlock({ kind: 'image', image })
+        pushBlock({ kind: 'image', image: asDrawn(image, node.attrs) })
       } else if (sizedDiagram(node.attrs ?? {})) {
         changedCount++
         pushBlock({ kind: 'diagram', ...sizedDiagram(node.attrs!)! })
@@ -787,7 +781,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     const idx = node.attrs?.docxIndex as number | null
     const original = idx !== null && idx !== undefined ? originalByIndex.get(idx) : undefined
     const replacesOriginal =
-      original !== undefined && !usedIndexes.has(idx!) && (sectionEnds.get(idx) ?? node) === node
+      original !== undefined && !usedIndexes.has(idx!) && markHolders.get(idx) === node
     if (replacesOriginal && signatureOfBlock(original) === signatureOfGenerated(generated)) {
       usedIndexes.add(idx!)
       mapAnchor(idx!)
@@ -803,13 +797,15 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         mapAnchor(idx!)
         applyRawPPr(generated, original!)
       } else if (original) {
-        // A split twin inherits the source node's attrs, but pPrChange and
-        // bookmark/comment anchors belong only to the anchored original.
+        // A split twin inherits the source node's attrs, but pPrChange belongs only to the
+        // anchored original, and so do the bookmark/comment anchors both hold.
         delete generated.pPrChange
-        delete generated.bookmarks
-        delete generated.hiddenBookmarks
-        delete generated.commentStarts
-        delete generated.commentEnds
+        const held = markHolders.get(idx)?.attrs
+        for (const name of PARAGRAPH_ANCHORS) {
+          const left = generated[name]?.filter((id) => !(held?.[name] as string[])?.includes(id))
+          if (left?.length) generated[name] = left
+          else delete generated[name]
+        }
         // A grouped shell (partial open/close of a multi-block sdt) must be
         // emitted exactly once, by the anchor.
         if (generated.sdtShell?.group !== undefined) delete generated.sdtShell
@@ -822,10 +818,14 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     }
   }
 
-  // a section ends with the last half of its split paragraph, so that one is the original
-  const sectionEnds = new Map<unknown, PmNode>()
-  for (const node of doc.content ?? [])
-    if (node.attrs?.sectionBreak) sectionEnds.set(node.attrs.docxIndex, node)
+  // of the halves of a split paragraph the first is the original, unless its mark was inserted
+  // or the section ends with the last
+  const markHolders = new Map<unknown, PmNode>()
+  for (const node of doc.content ?? []) {
+    const held = markHolders.get(node.attrs?.docxIndex)?.attrs
+    if (!held || node.attrs?.sectionBreak || (held.paraMarkIns && !held.sectionBreak))
+      markHolders.set(node.attrs?.docxIndex, node)
+  }
   for (const node of doc.content ?? []) {
     planNode(node)
     yield

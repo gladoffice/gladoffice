@@ -14,6 +14,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { readAudioFolder, writeAudioEntries } from './audio-folder'
 import { unzipAudioPackage } from './audio-package'
 import { PlatformCancelledError, PlatformError } from './errors'
+import { isLeftover, writeAll, type FolderWrite } from './folder-writes'
 import { sameBytes } from './same-bytes'
 import { unzipCapped } from './unzip-capped'
 import { assertWritableTarget } from './write-guard'
@@ -315,8 +316,7 @@ interface Found {
 }
 
 interface Plan {
-  /** `fresh`: no file is there to replace */
-  writes: { path: string; bytes: Uint8Array; fresh: boolean }[]
+  writes: FolderWrite[]
   /** the folders the writes make, parents first */
   made: string[]
   /** the owned files the document no longer has, by the paths the folder spells */
@@ -329,23 +329,15 @@ interface Plan {
 /** A name as every volume may compare it, in the platform and the CLI alike (`foldName`). */
 const fold = foldName
 
-/** What a save could only make by moving an entry or changing its kind: refused. */
-const notInPlace = (path: string) =>
-  new PlatformError(
-    `The document cannot be saved into this folder as it is: "${path}" is in the way. Save it under another name.`,
-    'io-error',
-    'Save file',
-    { params: { detail: `"${path}": save under another name` } },
-  )
-
 /** What the save could not make without the format's reader refusing the folder: refused. */
-const refusedAsLeft = (reason: string) =>
-  new PlatformError(
-    `The document cannot be saved into this folder as it is: ${reason}. Save it under another name.`,
-    'io-error',
-    'Save file',
-    { params: { detail: `${reason}: save under another name` } },
-  )
+const refusedAsLeft = (reason: string) => {
+  const detail = `${reason}. Save it under another name, or move a file that is not part of the document, as an interrupted save leaves, out of the folder.`
+  const message = `The document cannot be saved into this folder as it is: ${detail}`
+  return new PlatformError(message, 'io-error', 'Save file', { params: { detail } })
+}
+
+/** What a save could only make by moving an entry or changing its kind: refused. */
+const notInPlace = (path: string) => refusedAsLeft(`"${path}" is in the way`)
 
 /**
  * What the folder's previous package lists (docs/spec/gladdoc.md, Ownership), as its own
@@ -539,8 +531,20 @@ async function planWrite(
     let same = false
     if (found) {
       // a file the previous package does not list is never written over nor made the
-      // package's, even with the same bytes (the CLI's rule too)
-      if (!owns(path)) throw notInPlace(path)
+      // package's, even with the same bytes (the CLI's rule too), but for what a stopped save left
+      if (!owns(path)) {
+        const size = await sizeOf(path, found)
+        const left = await isLeftover(path, size, out, () => readListed(path, size))
+        if (!left) {
+          // a leftover page makes the old package unreadable, so it owns nothing: name that
+          // file, not the first one of the package's own
+          const reason =
+            !owned.length && listed.has('mimetype')
+              ? await format?.refuses({ names: [...listed.keys()], read, size: listedSize })
+              : undefined
+          throw reason ? refusedAsLeft(reason) : notInPlace(path)
+        }
+      }
       // a medium is named by its bytes' hash: the same name at the same listed size holds the
       // same bytes, never read; at another size it is written again (a damaged one repaired)
       if (GLAD_MEDIA.test(path)) same = (await sizeOf(path, found)) === out.length
@@ -629,9 +633,6 @@ async function planWrite(
   return plan
 }
 
-/** a copy a save writes beside a file it replaces: a dot-file, so no reader lists it */
-export const STAGED_COPY = '.gladoffice-save-'
-
 /** Carry the plan out: the writes in order, then, only once every write has succeeded, the
  * owned files, each looked at again as it goes, then the folders left empty. */
 async function carryOut(
@@ -650,6 +651,17 @@ async function carryOut(
   }
   const write = async (path: string, bytes: Uint8Array) =>
     (await folderAt(parentOf(path), true)).write(baseName(path), bytes)
+  const create = async (path: string, bytes: Uint8Array) => {
+    try {
+      await write(path, bytes)
+    } catch (error) {
+      // a browser makes the file before its bytes land
+      await remove(path, 'file').catch(() => {})
+      throw error
+    }
+  }
+  const read = async (path: string) =>
+    (await folderAt(parentOf(path), false)).read(baseName(path), LIMITS.entry)
   // a folder gone meanwhile (or no folder now) has nothing left to remove; any other error
   // fails the save
   const remove = async (path: string, kind: 'file' | 'directory') => {
@@ -659,30 +671,7 @@ async function carryOut(
     })
     await folder?.remove(baseName(path), kind)
   }
-  // A full disk must not mix old and new files: the new files, then a copy of each replacing
-  // file beside it; a copy goes just before its file is replaced, freeing the room it needs.
-  const created: string[] = []
-  const replacing = plan.writes.filter((w) => !w.fresh)
-  const copies = replacing.map((w, i) => `${parentOf(w.path)}${STAGED_COPY}${i}`)
-  let copied = 0
-  try {
-    for (const w of plan.writes.filter((w) => w.fresh)) {
-      // listed first: a browser makes the file before its bytes land, so a failed write leaves
-      // it empty, as a failed copy may be half written
-      created.push(w.path)
-      await write(w.path, w.bytes)
-    }
-    for (; copied < copies.length; copied++) await write(copies[copied]!, replacing[copied]!.bytes)
-  } catch (error) {
-    for (const path of [...copies.slice(0, copied + 1), ...created])
-      await remove(path, 'file').catch(() => {})
-    for (const path of [...plan.made].reverse()) await remove(path, 'directory').catch(() => {})
-    throw error
-  }
-  for (const [i, w] of replacing.entries()) {
-    await remove(copies[i]!, 'file')
-    await write(w.path, w.bytes)
-  }
+  await writeAll({ read, create, write, remove }, plan.writes, plan.made)
   for (const path of plan.removals) await remove(path, 'file')
   for (const path of plan.emptied) await remove(path, 'directory')
   const removed = [...plan.removals, ...plan.emptied]

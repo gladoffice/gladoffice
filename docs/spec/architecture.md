@@ -622,6 +622,10 @@ relationship or content type of its signature` (also xlsx and pptx), `a package 
 signature keeps its bytes, and only an Office package has one`.
   - text with leading or trailing spaces (`w:t`, `w:delText`, `w:instrText`, `x:t`)
     gets `xml:space="preserve"`.
+  - a cell's text (`x:si`, `x:is`) over 32,767 characters is cut there, as Excel cuts it with a
+    repair message; the caller is told (`RepairOptions.textCut`) and tells the person.
+    Acceptance (`packages/ooxml-repair/tests/repair.test.ts`): `cuts a cell's text at 32,767
+characters, as Excel does with a repair message`.
   - formulas in Excel's file form (2026-11-03; Excel refuses a workbook that stores a
     formula as typed, with no repair offered): in worksheet `x:f` and workbook
     `x:definedName` text, a spill reference `F2#` (also `$F$2#`, `Sheet1!F2#`,
@@ -1053,6 +1057,17 @@ chunk goes wherever its worker goes, its lazy parts too`.
      once), so Docs' editor extension list held an undefined extension once on CI.
      Acceptance (`packages/docs-core/tests/extensions-load-order.test.ts`):
      `no module the editor extensions come from sits in an import cycle`.
+  10. A chunk an editor can reach, by any chain of imports and import()s, never loads the
+      shell's chunk: `apps/web/src/main.ts` would start a second shell inside the editor's
+      frame. Rollup 4.62.2 grouped so on 2026-12-24 (Docs' picture tools, the document
+      library and Export in Design loaded the shell): it noted an import() only for the first
+      importer it met, so a part several editors load kept the promise "already loaded" after
+      another importer had broken it, and joined modules of the shell alone.
+      `patches/rollup@4.62.2.patch` notes every importer; a new Rollup version needs the patch
+      again unless its `analyzeModuleGraph` does so itself. `shellInEditorErrors` in
+      `tools/check-web-build/graph.mjs` fails a build that breaks the rule and prints the
+      chain. Acceptance (`tools/tests/check-web-build.test.mjs`):
+      `no chunk an editor can reach loads the shell's start`.
 - **Compressed sizes.** `gladoffice-build.json` records, for every `.js`, `.css`, `.wasm`,
   `.html`, `.json` and `.svg` file the build hashes into its version (not the style site),
   the raw size, the gzip size at level 9 and the Brotli size at quality 11 (`sizes`), which
@@ -1086,7 +1101,20 @@ chunk goes wherever its worker goes, its lazy parts too`.
 be searched again offline`). It also precaches its own registration and takeover module
   (`apps/web/src/service-worker.ts`, loaded after first paint): a page whose release was
   replaced while the worker was never cached on use can still take the newest worker over,
-  not reload into the old release. The shelf still executes only after first paint;
+  not reload into the old release. What else the shell and an editor frame's bootstrap can load
+  late, it precaches too: the build follows their import()s, stops at the editors (their own
+  lists hold their parts) and lists the files (`apps/web/config/late-shell.ts`), so the first
+  save to a picked file, a file with a password, a toast or Settings works offline without
+  having been used online. `LEFT_OUT` there names, each with its reason, what is not
+  precached: AI, the libraries, conversions, the package-folder formats, what an editor's
+  list holds, and command search, which works offline from the start only in Sheets and Audio. A
+  chunk several import()s share is left out only when all of them are. Another language's texts are not either: the worker keeps the ones shown, and
+  English stands in. A late part over 40 KB that neither `LEFT_OUT` nor `KEPT_LARGE` names
+  fails the build. Acceptance (`apps/web/tests/late-shell.test.ts`):
+  `what the shell can load late is precached, up to the editors, other languages and the parts left out`,
+  `a large late part that neither list names fails the build`,
+  `a chunk several import()s share is left out only when all of them are`; (E2E, `e2e/web/offline.spec.ts`)
+  `the first save to a picked file works offline in Docs`. The shelf still executes only after first paint;
   template documents and images remain cached on use. It caches editor chunks after first use (it
   answers with the network response as its bytes arrive and stores the copy meanwhile,
   so the shell's download progress moves: `answers a build file before its cached
@@ -1476,7 +1504,10 @@ content origin`, `packages/ui/tests/content-frame-ready.test.ts`). All but `embe
         preview kept the text without the diagram, 2026-12-18). Once the page has said so,
         a later ready from the frame is still answered (a frame that reloads by itself) but
         no longer makes new content wait: what the page shows may post its own ready (an
-        embed snippet) and never say shown. A frame whose load finished without a ready (the
+        embed snippet) and never say shown. Once its content shows, `show` also sends
+        `gladoffice-content-leave` when F6 is pressed in it (accessibility.md, No trap): no
+        other key, and nothing of the content; the app takes it from a `show` frame only, as an
+        embed's own scripts could send it too. A frame whose load finished without a ready (the
         content origin unreachable, an error page) is loaded again on new content. Tests in
         `packages/ui/tests/content-frame-ready.test.ts`:
         `new content waits until the page took the last, then loads the page again`,
@@ -2446,8 +2477,9 @@ commit}}` (`files`: how many it holds; `commit`: the commit of `gladoffice/asset
       `GLADOFFICE_ASSETS_CLONE`) in place of the links; a fetch then leaves the group alone.
       `bun run assets:save templates` mirrors the sources back into the clone, deletions
       too; it refuses when that would undo a change of the clone (uncommitted, or committed
-      since the edit began), unless `--replace`. After the commit there, `bun run assets:pack
---snapshot templates` refuses unless the clone is clean and equal, rebuilds the index,
+      since the edit began), or when the clone holds the group and the checkout has no record
+      of the commit its edit began from, unless `--replace`. After the commit there, `bun run
+assets:pack --snapshot templates` refuses unless the clone is clean and equal, rebuilds the index,
       compares the picture names with those of the pack pinned before (Pictures site), writes
       the pack, pins it and replaces the copies with links. `music` is the same; until its first
       `save` the clone holds no file of it, and `edit` copies from the store.

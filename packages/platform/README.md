@@ -26,7 +26,7 @@ If the external write/download completes but updating IndexedDB fails, Save reje
 
 IndexedDB is the baseline for files, handles, settings and independent autosaves. It is supported by the target browser families and avoids requiring OPFS. There is no in-memory fallback that would falsely promise recovery. All successful writes wait for transaction completion. Quota, unavailable storage, cloning errors, aborted transactions and blocked schema upgrades remain visible.
 
-Autosave never writes to the user's physical document and never overwrites the last saved/imported snapshot. Use `autosave.put`, `get`, `list` and `remove`. New unsaved documents are included in `autosave.list()` so recovery is not limited to recent files. A completed save removes a matching recovery copy atomically, while newer recovery bytes written during that save are retained. Save calls for a single ID are serialized; a failed save does not block later retries. Returned and incoming byte arrays are copied at boundaries to prevent engine buffer mutations from changing stored data.
+Autosave never writes to the user's physical document and never overwrites the last saved/imported snapshot. Use `autosave.put`, `get`, `list` and `remove`. New unsaved documents are included in `autosave.list()` so recovery is not limited to recent files. A completed save removes a matching recovery copy atomically, while newer recovery bytes written during that save are retained. Save calls for a single ID are serialized; a failed save does not block later retries. Incoming byte arrays are copied at the boundary, so an engine that goes on changing its buffer does not change stored data; one of more than 4 MiB is not (the copy would hold the page), so leave its bytes unchanged after you hand it over.
 
 Browser storage is origin-local, quota-limited and can be evicted or cleared. Private browsing may prevent persistence. On the web, the first write that stores the user's data (a setting, a recent file, a recovery copy) asks the browser once per tab to keep it (`navigator.storage.persist()`, through `keepWhenStored` and `persistentStorageRequest` in `./mobile`; docs/spec/mobile.md, Keep local copies); a browser may still refuse, and a granted request does not stop the user clearing the data. A user-visible storage error means the app must keep the editor open and offer Save As/download. These local copies are convenience recovery, not a backup guarantee. No API keys are stored by this package automatically; AI code must apply the user's explicit key-storage choice.
 
@@ -37,6 +37,11 @@ Browser storage is origin-local, quota-limited and can be evicted or cleared. Pr
 `./font-loads` (`onFontsLoaded`) calls back each time the page's fonts have finished loading, in
 every browser; listen through it, never to `loadingdone`, which WebKit does not fire
 (docs/spec/fonts.md, Late fonts).
+
+`./region` (`writtenDate`, `writtenDateParts`) is every date a document or an export shows: in the
+document's language, else the Region's, Gregorian, with Latin digits (docs/spec/shell.md, Region).
+`./wall-time` (`wallTime`, `wordNow`, `wordDate`) is for times a file keeps without their zone:
+Word's `w:date`, a ZIP entry's date (docs/spec/docs-review-ui.md, docs/spec/viewers.md).
 
 `./json-lines` (`formatJsonLines`) writes JSON laid out for git's line diffs: keys in a fixed
 order, a small object on one line, a larger one a field per line, chosen lists always an item

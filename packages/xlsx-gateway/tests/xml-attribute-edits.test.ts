@@ -10,15 +10,14 @@ import { describe, expect, it } from 'vitest'
 import { readXmlTags } from '@gladoffice/platform/xml-tag'
 import {
   createBufferEntrySource,
-  ensureFullCalcOnLoad,
-  hasFullCalcOnLoad,
-  patchFormulaCachedValue,
   planCellEditsToXlsx,
   type CellEdit,
 } from '../src/gateway/xlsx-gateway'
 import { normalizeOoxmlPartPrefix } from '../src/gateway/xlsx-namespace'
-import { NonCanonicalPart } from '../src/gateway/canonical-xml'
-import { workbookWithFullCalc } from '../src/gateway/formula-results'
+import { NonCanonicalPart } from '../src/glad/canonical-xml'
+import { patchFormulaCachedValue } from '../src/glad/formula-cells'
+import { ensureFullCalcOnLoad, hasFullCalcOnLoad } from '../src/glad/full-calc'
+import { workbookWithFullCalc } from '../src/glad/formula-results'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const STRICT = 'http://purl.oclc.org/ooxml/spreadsheetml/main'

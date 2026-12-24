@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Pure-function model for pivot grouped fields (date/numeric ranges): groups a
 /// dimension field's raw values into group labels by rule. Creation (baking the
 /// grid + writing cache records) and recompute share the same label functions,
@@ -9,6 +11,8 @@
 /// valid OOXML; a manual refresh in Excel degrades to grouping by raw values).
 /// After reopening the file our engine reads the params back from extLst and can
 /// still recompute with grouping.
+
+import { yearFirst } from '../glad/short-date-text'
 
 export type PivotDateUnit = 'year' | 'quarter' | 'month'
 
@@ -52,10 +56,8 @@ export interface PivotGroupValue {
 const EXCEL_EPOCH_UTC = Date.UTC(1899, 11, 30)
 const DAY_MS = 86_400_000
 
-/// Serials below 60 fall in the window Excel's phantom 1900-02-29 occupies: the
-/// 1899-12-30 epoch only lines up from serial 61 on, so those days sit one day
-/// early until the shift is applied. Serial 60 is the non-existent 1900-02-29,
-/// which Excel still accepts and displays.
+/// Excel's 1900 system counts a phantom 1900-02-29, so serials below 60 sit one
+/// day early on the 1899-12-30 epoch; 60 is the phantom day itself.
 const EXCEL_PHANTOM_LEAP_SERIAL = 60
 
 /// Parses a cell date: numbers as Excel serial dates, strings in YYYY-MM-DD /
@@ -65,13 +67,12 @@ export function parseDateParts(value: string | number): { year: number; month: n
   if (typeof value === 'number') {
     if (!Number.isFinite(value) || value < 0 || value > 2_958_465) return null
     const serial = Math.floor(value)
-    // 1900-02-29 does not exist; keep the serial Excel would display
     if (serial === EXCEL_PHANTOM_LEAP_SERIAL) return { year: 1900, month: 2 }
     const shift = serial < EXCEL_PHANTOM_LEAP_SERIAL ? 1 : 0
     const date = new Date(EXCEL_EPOCH_UTC + (serial + shift) * DAY_MS)
     return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1 }
   }
-  const direct = /^\s*(\d{4})[-/](\d{1,2})(?:[-/](\d{1,2}))?/.exec(value)
+  const direct = /^\s*(\d{4})[-/](\d{1,2})(?:[-/](\d{1,2}))?/.exec(yearFirst(value))
   if (direct) {
     const year = Number(direct[1])
     const month = Number(direct[2])
@@ -116,7 +117,9 @@ export function groupValue(
     }
     return { label: MONTH_LABELS[parts.month - 1]!, sort: parts.month }
   }
-  const numeric = typeof value === 'number' ? value : Number(String(value).trim())
+  const text = typeof value === 'number' ? '' : String(value).trim()
+  // Number('') is 0: whitespace-only text would otherwise count as zero
+  const numeric = typeof value === 'number' ? value : text === '' ? NaN : Number(text)
   if (!Number.isFinite(numeric)) return { label: String(value), sort: null }
   const start = grouping.rangeStart ?? 0
   const step = grouping.rangeStep

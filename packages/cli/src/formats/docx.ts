@@ -41,7 +41,7 @@ import {
   type HfDocStrips,
 } from '@gladoffice/docs-core/editor/hf-sections'
 export { documentHtml, warnHiddenText, fillFromHtml } from './docx-html'
-export { notesHtml, notesMarkdown } from '@gladoffice/docs-core/export-content'
+export { notesInHtml, notesMarkdown } from '@gladoffice/docs-core/export-content'
 export { importDesignMdDocx, applyDocOps } from './docx-apply'
 export type { DocOpsOutcome } from './docx-apply'
 export {
@@ -443,7 +443,8 @@ function readableText(
     if (diagram) return smartArtOutline(diagram)
     const xml = xmlOf(node.attrs.docxIndex)
     // previewText drops deleted text: a field paragraph with tracked changes reads from its XML
-    if (!within && xml && /<w:(?:ins|del)\b[^>]*(?<!\/)>/.test(xml)) return revisionText(xml)
+    if (!within && xml && /<w:(?:ins|del|moveFrom|moveTo)\b[^>]*(?<!\/)>/.test(xml))
+      return revisionText(xml)
     return String(node.attrs.previewText ?? '').trim()
   }
   if (!node.isTextblock) return node.textContent
@@ -480,15 +481,16 @@ function revisionMarked() {
   }
 }
 
-/** a protected paragraph's shown text (w:t, w:delText) from its XML, revisions marked */
+/** a protected paragraph's shown text (w:t, w:delText) from its XML, revisions marked; a tracked
+ * move is a deletion here and an insertion there, as in an editable paragraph */
 function revisionText(xml: string): string {
   const out = revisionMarked()
   let rev = ''
   const re =
-    /<w:(ins|del)\b[^>]*?(\/?)>|<\/w:(?:ins|del)>|<w:(t|delText)(?:\s[^>]*)?>([^<]*)<\/w:\3>/g
+    /<w:(ins|del|moveFrom|moveTo)\b[^>]*?(\/?)>|<\/w:(?:ins|del|moveFrom|moveTo)>|<w:(t|delText)(?:\s[^>]*)?>([^<]*)<\/w:\3>/g
   for (const m of xml.matchAll(re)) {
     if (m[1]) {
-      if (!m[2]) rev = m[1] === 'del' ? '-' : '+'
+      if (!m[2]) rev = m[1] === 'del' || m[1] === 'moveFrom' ? '-' : '+'
     } else if (m[0].startsWith('</')) rev = ''
     else out.add(rev, decodeEntities(m[4]!))
   }

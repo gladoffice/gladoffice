@@ -16,7 +16,9 @@ import type {
 import { NEUTRAL_FILTERS } from '../types'
 import { uid } from './id'
 import { shapeById } from '../data/shapes'
-import { docKindFor, remapCtaBar, remapPageLinks, remapSync } from './pages'
+import { docKindFor, remapPageLinks, remapSync } from './pages'
+import { clonePageMappingIds } from './resize'
+import { sampleId } from './sample'
 import { templateSound } from './template-sound'
 import { rekeyFlyThrough } from '../fly-through/sanitize'
 import { docHoldsFlyThrough } from '../fly-through/edit'
@@ -55,26 +57,14 @@ export function createPage(background: Page['background'] = '#ffffff'): Page {
 /** Build a fresh, editable document from a template: pages are deep-cloned with
  * new ids so edits never mutate the shared (module-cached) template data. */
 export function docFromTemplate(t: Template): ArtboardDocument {
-  const reId = (els: CanvasElement[], ids: Map<string, string>) => {
-    for (const el of els) {
-      const id = uid()
-      ids.set(el.id, id)
-      el.id = id
-      if (el.type === 'group') reId(el.children, ids)
-    }
-  }
   const idMap = new Map<string, string>()
   const elementIds = new Map<string, Map<string, string>>()
-  const pages = (JSON.parse(JSON.stringify(t.pages)) as Page[]).map((p) => {
-    const id = uid()
+  const pages = t.pages.map((p) => {
     const ids = new Map<string, string>()
-    idMap.set(p.id, id)
+    const copy = clonePageMappingIds(p, ids, sampleId)
+    idMap.set(p.id, copy.id)
     elementIds.set(p.id, ids)
-    p.id = id
-    reId(p.elements, ids)
-    remapCtaBar(p, ids)
-    remapSync(p.elements, ids)
-    return p
+    return copy
   })
   remapPageLinks(pages, idMap, elementIds)
   // a website page's fly-through, its stops the page's sections (fly-through.md, 4.1)

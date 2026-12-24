@@ -7,6 +7,7 @@ import { displayProjectAt } from '../engine/apply'
 import type { AnchorRef } from '../engine/path-edit'
 import { applyMatrix, outlineCache } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
+import { nestsTooDeep, TOO_DEEP } from '../model/levels'
 import {
   loadLocale,
   msg,
@@ -168,6 +169,11 @@ class DocumentState {
     const after = effectiveCommand.apply(before)
     if (after === before) {
       if (effectiveCommand.bonePreview) this.#editor.previewBones(effectiveCommand.bonePreview)
+      return
+    }
+
+    if (nestsTooDeep(after, before)) {
+      this.#editor.showToast(TOO_DEEP, 'error')
       return
     }
 
@@ -519,10 +525,19 @@ class NodeEditState {
 }
 
 /** Layers with what is in them, and the group each came from. */
+export interface SnapshotSource {
+  /** the kept definitions the nodes use */
+  defs: string[]
+  /** the namespace URI of each prefix its root declares */
+  namespaces: Record<string, string>
+}
+
 export interface ClipboardSnapshot {
   roots: NodeId[]
   nodes: Record<NodeId, SceneNode>
   parents: Record<NodeId, NodeId | null>
+  /** what the nodes need of the drawing they come from (brought-content.ts) */
+  source?: SnapshotSource
 }
 
 export class Editor {

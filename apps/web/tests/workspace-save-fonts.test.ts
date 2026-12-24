@@ -210,7 +210,7 @@ it('an AI save follows the stored setting without a dialog', async () => {
 it('a malformed font answer from an editor gives no list', async () => {
   fontEmbedding.mockResolvedValueOnce({ rows: [{ family: '' }], setting: {} } as never)
   const tab = await mounted([docx, md])
-  const { askFontEmbedding } = await import('../src/lib/workspace/save')
+  const { askFontEmbedding } = await import('../src/lib/workspace/save-fonts')
   expect(await askFontEmbedding(tab)).toBeUndefined()
   fontEmbedding.mockRejectedValueOnce(new Error('no fonts'))
   expect(await askFontEmbedding(tab)).toBeUndefined()

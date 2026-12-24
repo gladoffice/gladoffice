@@ -55,6 +55,8 @@ export default {
   reopenWithEncoding: 'Riapri con codifica',
   saveWithEncoding: 'Salva con codifica',
   lineEndingPicker: 'Fine riga',
+  invalidBytes:
+    'Alcuni byte non sono testo {encoding} e vengono mostrati come �. Al primo salvataggio viene chiesto dove salvare, così l’originale resta com’è.',
   notInEncoding:
     'File non salvato: la codifica {encoding} non supporta alcuni caratteri. Scegli un’altra codifica in «Salva con codifica».',
   convertFailed: 'Non salvato come {format}: {reason}',

@@ -8,6 +8,8 @@ export default {
   'app.untitled': 'Sin título.pdf',
   'app.largeFile': '"{name}" es un archivo grande ({size} MB). Abrirlo y editarlo puede ser lento.',
   'app.saveFailed': 'No se pudo guardar el PDF. Tus cambios siguen abiertos.',
+  'app.signedSaveKeeps':
+    'A un PDF firmado solo se le añade contenido: lo que eliminaste desde que se firmó sigue en el archivo.',
   'app.signedSaveUndo':
     'Guardado como una nueva revisión del PDF firmado. Ya no se pueden deshacer las ediciones de texto e imágenes realizadas antes de guardar.',
   'welcome.open': 'Abrir PDF',

@@ -14,6 +14,8 @@ import {
   type ChartGridValue,
   type SheetVisual,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { regionLocale } from '@gladoffice/platform/region'
+import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import {
   workbookOperationSchema,
@@ -25,8 +27,9 @@ import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { formulaSyntaxError } from './formula-syntax'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
-import { computedValues, type RecalcResult, withOpenWorkbook } from './xlsx'
-import { arrayFormulaCells, computedForOp } from './xlsx-formulas'
+import { computedValues } from './xlsx'
+import { computedForOp, isEngineGap } from './xlsx-formulas'
+import { engineResults } from './xlsx-op-values'
 import { sortWithFormulas } from './xlsx-sort'
 import { unknownOpField } from './xlsx-catalog'
 import { shiftBounds, shiftsAfter, type BatchOp } from './xlsx-batch-order'
@@ -236,6 +239,7 @@ export async function expandFormulaSort(
       reject,
     )
   }
+  setSortLocale(regionLocale())
   try {
     const writes = sortWithFormulas(
       { range, byColumn, order, ...(thenBy ? { thenBy } : {}), hasHeader },
@@ -244,6 +248,8 @@ export async function expandFormulaSort(
       (address) => {
         const { row, column } = parseAddress(address)
         const v = values?.get(`${row}|${column}`)
+        if (v && isEngineGap(v.value))
+          throw new Error(`the local engine cannot compute the sort key in ${address}`)
         return v && !v.isError ? (v.value as string | number | boolean | null) : null
       },
     )
@@ -255,6 +261,59 @@ export async function expandFormulaSort(
   } catch (err) {
     return reject(describeError(err))
   }
+}
+
+/**
+ * Merge as the grid does it: the merged cell shows the first value of the range and the
+ * others are cleared. Left in the file they would stay out of sight and still count in sums.
+ */
+export function expandMerge(
+  op: NormalizedOp,
+  current: WorkbookSnapshot,
+  warnings: string[],
+): NormalizedOp[] {
+  const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
+  if (!parsed.success || parsed.data.op !== 'merge_cells') return [op]
+  const { sheetId, range } = parsed.data
+  const bounds = parseRange(range)
+  const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
+  const filled = Object.entries(cells)
+    .map(([address, cell]) => ({ address, cell, ...parseAddress(address) }))
+    .filter(
+      ({ cell, row, column }) =>
+        (cell.formula || (cell.value !== null && cell.value !== '')) &&
+        row >= bounds.startRow &&
+        row <= bounds.endRow &&
+        column >= bounds.startColumn &&
+        column <= bounds.endColumn,
+    )
+    .sort((a, b) => a.row - b.row || a.column - b.column)
+  const [first] = filled
+  const corner = formatAddress(bounds.startRow, bounds.startColumn)
+  const cleared = filled.filter(({ address }) => address !== corner)
+  if (!first || !cleared.length) return [op]
+  const at = { sheetId, __index: op.__index }
+  const lost = cleared.filter((c) => c !== first).map((c) => c.address)
+  if (lost.length)
+    warnings.push(
+      `ops[${op.__index}] (mergeCells): ${range} keeps the first value only; cleared ${lost.slice(0, 5).join(', ')}${lost.length > 5 ? ` and ${lost.length - 5} more` : ''}`,
+    )
+  // down to the last filled row, as a whole column is over the op's limit
+  const [right, bottom] = [columnLabel(bounds.endColumn), cleared.at(-1)!.row + 1]
+  const [left, top] = [bounds.startColumn, bounds.startRow + 1]
+  return [
+    op,
+    ...(first.address === corner
+      ? []
+      : [
+          first.cell.formula
+            ? { op: 'setFormula', address: corner, formula: first.cell.formula, ...at }
+            : { op: 'setCell', address: corner, value: first.cell.value, ...at },
+        ]),
+    ...(left < bounds.endColumn ? [`${columnLabel(left + 1)}${top}:${right}${top}`] : [])
+      .concat(bottom > top ? `${columnLabel(left)}${top + 1}:${right}${bottom}` : [])
+      .map((range) => ({ op: 'clearRange', range, ...at })),
+  ]
 }
 
 export function idByName_(idByName: Map<string, string>, id: string): string {
@@ -500,43 +559,8 @@ export async function chartOverFormulas(
     reject(
       `${pending.slice(0, 3).join(', ')} hold formulas the engine cannot compute in this batch (it moves rows, columns or sheets); add the chart in a later batch`,
     )
-  const nameOf = (sheetId: string) => current.sheets.find((s) => s.id === sheetId)?.name ?? sheetId
-  const inFile = (ref: string) =>
-    before.sheets.some((s) => s.name === ref.slice(0, ref.lastIndexOf('!')))
-  const edits = editedCells(before, current, nameOf)
-    .filter(inFile)
-    .map((ref) => {
-      const at = ref.lastIndexOf('!')
-      const name = ref.slice(0, at)
-      const { row, column } = parseAddress(ref.slice(at + 1))
-      const cell = current.sheets.find((s) => s.name === name)?.cells[ref.slice(at + 1)]
-      const formula = cell?.formula
-      const input = formula
-        ? formula.startsWith('=')
-          ? formula
-          : `=${formula}`
-        : typeof cell?.value === 'boolean'
-          ? cell.value
-            ? 'TRUE'
-            : 'FALSE'
-          : String(cell?.value ?? '')
-      return { sheet: name, row, column, input }
-    })
-  const results = await withOpenWorkbook(sourcePath!, async (client, wb) => {
-    const arrays = await arrayFormulaCells(client, wb)
-    if (arrays.length)
-      reject(
-        `the workbook holds array formulas (${arrays.slice(0, 3).join(', ')}), which the local engine does not compute`,
-      )
-    return (
-      (await client.recalcCells({
-        path: sourcePath!,
-        edits,
-        reads: [{ sheet: sheet.name, range: bounds }],
-      })) as RecalcResult
-    ).cells
-  })
-  const byAddress = new Map(results.map((c) => [formatAddress(c.row, c.column), c]))
+  const state = { before, current, moved, sourcePath }
+  const byAddress = await engineResults(state, sheet.name, bounds, reject)
   const values = []
   for (let row = bounds.startRow; row <= bounds.endRow; row += 1) {
     const line: ChartGridValue[] = []

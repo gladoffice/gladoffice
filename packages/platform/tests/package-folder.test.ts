@@ -15,6 +15,7 @@ import {
   writePackageFolder,
   type PackageDirectory,
 } from '../src/package-folder'
+import type { PackageFormat } from '../src/package-entries'
 import { reportMessage } from '../src/report-text'
 import { fsaHandle } from './fsa-memory'
 import { refusing } from './doc-format'
@@ -621,6 +622,36 @@ describe('package folders', () => {
     expect(strFromU8(await dir.read('notes.txt'))).toBe('mine')
   })
 
+  it('a file an interrupted save left is named, with what to do about it', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({}))
+    await dir.write('footnotes.txt', strToU8('left'))
+    const why = (path: string) =>
+      new RegExp(`${path}.*under another name, or move .* out of the folder`)
+    const said = (path: string) => ({
+      message: expect.stringMatching(why(path)),
+      params: { detail: expect.stringMatching(why(path)) },
+    })
+    await expect(writePackageFolder(dir, doc({ 'footnotes.txt': 'new' }))).rejects.toMatchObject(
+      said('footnotes\\.txt'),
+    )
+    // a leftover the format's reader refuses makes the package own nothing: it is named, not
+    // the package's own first file
+    const format: PackageFormat = {
+      listedEntries: async ({ names }) =>
+        names.includes('pages/left.json') ? null : new Set(names),
+      refuses: async ({ names }) =>
+        names.includes('pages/left.json') ? 'pages/left.json is not in the list' : undefined,
+    }
+    const pages = (await dir.directory('pages', true)) as MemoryDirectory
+    await pages.write('left.json', strToU8('{}'))
+    dir.reset()
+    await expect(writePackageFolder(dir, doc({}), undefined, format)).rejects.toMatchObject(
+      said('pages/left\\.json'),
+    )
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
   it('without its format in the table a save writes over nothing and removes nothing', async () => {
     const glad = (pages: Record<string, string>) =>
       files({ mimetype: GLAD, 'document.json': '{}', ...pages })
@@ -1089,6 +1120,84 @@ describe('package folders', () => {
     ).rejects.toThrow(/cannot write/)
     expect([...dir.entries.keys()].sort()).toEqual(['a.gdt', 'document.json', 'mimetype', 'z.gdt'])
     expect(await readPackageFolder(dir)).toEqual(before)
+  })
+
+  it('a save that meets a file in use leaves the folder as it was, and goes through once it is free', async () => {
+    const dir = new MemoryDirectory()
+    const owned = [{ file: 'a.gdt' }, { file: 'z.gdt' }]
+    const before = doc({ 'a.gdt': 'a', 'z.gdt': 'z' }, owned)
+    await writePackageFolder(dir, before)
+    const parts = [...owned, { file: 'parts/new.gdt' }]
+    const next = (text: string) => doc({ 'a.gdt': 'A', 'parts/new.gdt': text, 'z.gdt': 'Z' }, parts)
+    // a.gdt is replaced by then, and parts/new.gdt written
+    for (const name of ['z.gdt', 'document.json']) {
+      dir.failing = (written) => written === name
+      await expect(writePackageFolder(dir, next('n'))).rejects.toThrow(`cannot write ${name}`)
+      expect(await readPackageFolder(dir)).toEqual(before)
+      expect(dir.entries.has('parts')).toBe(false)
+    }
+    delete dir.failing
+    // edited meanwhile
+    await writePackageFolder(dir, next('n, edited'))
+    expect(await readPackageFolder(dir)).toEqual(next('n, edited'))
+  })
+
+  it('a stopped save that cannot be undone keeps its new files, which the old ones may name', async () => {
+    const dir = new MemoryDirectory()
+    const owned = [{ file: 'a.gdt' }, { file: 'z.gdt' }]
+    await writePackageFolder(dir, doc({ 'a.gdt': 'a', 'z.gdt': 'z' }, owned))
+    // the grant is withdrawn once a.gdt is replaced
+    const write = dir.write.bind(dir)
+    let replaced = false
+    dir.write = async (name, bytes) => {
+      if (replaced) throw new Error(`cannot write ${name}`)
+      await write(name, bytes)
+      replaced = name === 'a.gdt'
+    }
+    const next = doc({ 'a.gdt': 'A', 'new.gdt': 'n', 'z.gdt': 'Z' }, owned)
+    await expect(writePackageFolder(dir, next)).rejects.toThrow('cannot write z.gdt')
+    expect(strFromU8(await dir.read('a.gdt'))).toBe('A')
+    expect(strFromU8(await dir.read('new.gdt'))).toBe('n')
+  })
+
+  it('a file named by the hash of its bytes that holds them already counts as written; any other is refused', async () => {
+    const picture = `media/${HASH}.png`
+    const fragment = `raw/${HASH}.xml`
+    const next = doc({ [picture]: 'pixels', [fragment]: '<a/>' })
+    // the manifest there is the one from before the save: it names neither
+    const before: PackageFormat = {
+      listedEntries: async () => new Set(['mimetype', 'document.json']),
+      refuses: async () => undefined,
+    }
+    const save = (dir: MemoryDirectory) => writePackageFolder(dir, next, undefined, before)
+    const stopped = async (left: Record<string, string>) => {
+      const dir = new MemoryDirectory()
+      await writePackageFolder(dir, doc({}))
+      // a crash or a closed tab: what the save had written, and the manifest from before it
+      for (const [path, text] of Object.entries(left)) {
+        const [folder, name] = path.split('/') as [string, string]
+        await (await dir.directory(folder, true)).write(name, strToU8(text))
+      }
+      dir.reset()
+      return dir
+    }
+    const dir = await stopped({ [picture]: 'pixels', [fragment]: '<a/>' })
+    expect((await save(dir)).written).toEqual([])
+    expect(await readPackageFolder(dir)).toEqual(next)
+    // a browser makes a file empty before its bytes land
+    const cut = await stopped({ [picture]: '', [fragment]: '' })
+    expect((await save(cut)).written).toEqual([picture, fragment])
+    expect(await readPackageFolder(cut)).toEqual(next)
+    // other bytes, at the same size too, are someone's: kept, the save refused
+    for (const left of [
+      { [picture]: 'PIXELS' },
+      { [picture]: 'more pixels' },
+      { [fragment]: '<b/>' },
+    ]) {
+      const theirs = await stopped(left)
+      await expect(save(theirs)).rejects.toThrow(/Save it under another name/)
+      expect(theirs.log()).toEqual({ writes: [], removes: [] })
+    }
   })
 
   it('a new file a browser made empty before the disk filled goes with the failed save', async () => {

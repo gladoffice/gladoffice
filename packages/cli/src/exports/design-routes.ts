@@ -46,7 +46,7 @@ export const DESIGN_EXPORTS: ExportArea = {
     'glad,pptx → hyperframes: a HyperFrames video composition, not a website; glad → zip is its alias, pptx (pptm, potx) → zip the slide pictures (PNG) in one zip',
     "glad,pptx → handouts: a deck's handouts, a Word table of slide pictures and speaker notes (<name>-handouts.docx)",
     'glad → astro: a website or app as an Astro project (<name>-astro.zip)',
-    'glad,pptx → remotion: a video or deck as a Remotion project (<name>-remotion.zip; React code to render with Remotion)',
+    'glad,pptx → remotion: a video or deck as a Remotion project (<name>-remotion.zip; React code to install and render with Remotion); detail.lossy names the motion it leaves out',
     "pptx,pptm,ppsx,potx → glad (Slides' project file, no browser)",
   ],
   load: () => import('./design'),

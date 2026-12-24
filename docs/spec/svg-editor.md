@@ -124,21 +124,37 @@ right-click`.
   closed meanwhile stops the reading (`EditorContext.closed`) and shows no notice. Kept markup is
   measured in one hidden, unanimated copy per file, so two files opened together do not disturb each
   other. The canvas then first draws 500 layers of the whole drawing,
-  whatever groups they are in, then half as many more a turn, in drawing order, until it is whole
+  whatever groups they are in, then in drawing order, until it is whole, as many more a turn as the
+  time the last one took lets fit in 100 ms: 250 at least, half as many again as the last at most
   (`CanvasStage/first-draw.svelte.ts`). A layer added meanwhile, and every change after it or
   in a smaller drawing, draws at once. The model, the Layers panel, undo, saving and exports have
   every layer from the first step; the drawing ends the same. A file saved by this editor is
   checked against its model (`markupDiffers`) in one task, not split. Acceptance:
   `a long layer list: drawn in steps, in order, then whole`, `many short groups: drawn in steps,
 in order, then whole`, `an edit and its undo during the first draw show at once, and the rest
-still comes`, `a layer added after the first draw shows at once`
-  (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`, `a file read in slices
+still comes`, `a turn that took long is not followed by a larger one`, `a layer added after the
+first draw shows at once` (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`, `a file read in slices
 is the same drawing, two at once too, and the page gets turns` (`io/svg-file.test.ts`), `a file
 still being read has no editor yet, and none that shows a part of it`, `a tab closed while its file is read stops the
 reading and shows no notice` (`mount.test.ts`), `two drawings imported in turn are each mounted once,
 still, and one stopped leaves none` (`utils/svg-measure.test.ts`); E2E
   (`e2e/web/large-open.spec.ts`): `a large SVG opens whole in the SVG Vector editor and as a
 picture`, `large SVGs opened together, one closed while it loads, open whole`.
+- **Deep nesting:** the import, the canvas and the exports recurse, and Chromium's canvas fails
+  first: it draws 130 levels, not 140 (Firefox 200, WebKit 400; the root and the shape counted). The
+  limit is less than half of that, 50 levels (`MAX_LEVELS`, `model/levels.ts`). Deeper markup is refused with a
+  sentence, in the app, Code mode, the assistant and the CLI, and so is a Lottie file. An edit that
+  nests a drawing deeper than the limit (Group, a move into a group, paste, an asset, an op) is
+  refused with the same sentence and changes nothing. A deeper drawing an earlier version saved still
+  opens from its model and can be edited, only not nested deeper. Tests:
+  `groups nested as deep as an import reads open and save, one more is refused with a sentence`
+  (`io/svg-file.test.ts`), `groups nested 2,000 deep are refused with a sentence` (`mount.test.ts`),
+  `a group past the nesting limit is refused with a sentence, however it is made`,
+  `a drawing already past the nesting limit is still edited, only not deepened`
+  (`store/structure-commands.test.ts`),
+  `group past the nesting limit is rejected with the sentence of the import`
+  (`agent/svg-ops.test.ts`), `an SVG nested as deep as the limit opens, a deeper one says why not`
+  (`e2e/web/large-open.spec.ts`).
 - **State:** all editor state is per instance (several SVG tabs at once), created by
   `mountEditor` and released by `dispose()`: no module-level stores, window listeners or
   timers outlive a tab.
@@ -153,8 +169,8 @@ picture`, `large SVGs opened together, one closed while it loads, open whole`.
 - **Model version** (owner decision, 2026-11-27): the JSON starts with
   `"format": "glad-svg"` and `"schema": 1`. The optional `minor` follows them and is
   written only above 0: a file writes the lowest minor its content needs. Minor 1
-  (2026-12-04) adds the gallery `shape` layer (Basic shapes); a file without one stays
-  minor 0. The metadata element uses the namespace
+  (2026-12-04) adds the gallery `shape` layer (Basic shapes), minor 2 (2026-12-24) a
+  layer's `origin` (Source coordinates); a file with neither stays minor 0. The metadata element uses the namespace
   `https://gladoffice.com/ns/svg/1` without a `version` attribute. Pre-Alpha files with
   no `format` and `version: 1` in the JSON or `version="1"` on the element open as schema 1.
   A higher major does not read the model (the reader's `NewerFormatError`, format
@@ -346,16 +362,26 @@ frame onto the page`). Dropping them is no stripping: no notice;
     frames never have as an `href`; a saved file, an exported SVG and Code mode's text do,
     and `svg_read` reports it; kept markup loses an attribute of that name
     (2026-12-24, `io/svg-save-keeps.test.ts`: `a Save keeps a web picture's address`). An
-    `<image>` in a `<pattern>`, a `<symbol>` or other kept markup still loses it, with the
-    notice below;
+    `<image>` or `<feImage>` in a `<pattern>`, a `<symbol>` or other kept markup keeps it the
+    same way (`a pattern keeps it too, and says the picture is not loaded`). A drawing with
+    such pictures says on opening how many are not loaded, as they show empty. An `<img>`
+    inside a `<foreignObject>` and a `url(…)` in CSS still lose the address, with the notice
+    below;
   - SMIL stays (`<animate>`, `<animateTransform>`, `<animateMotion>`, `<mpath>`,
     `<set>`), except an animation of `href`, `xlink:href`, `src`, `style` or an event
     attribute, or one whose `values`/`to`/`from`/`by` hold `javascript:` or a remote
     `url(…)`;
   - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
-    every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
-    picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
-    read first. A rule the importer consumes (a simple selector) writes onto the elements
+    every other rule stay; `@import`, `url(…)` and `src(…)` to anything but a fragment or an
+    embedded picture or font, `image-set()`, `expression()`, `behavior` and `-moz-binding` go. Every
+    `url(` and `src(` is judged by what follows it, wherever it stands and whether it closes; escaped
+    letters are read first, and an address with any other escape at its start goes (`no outside
+address stays unsaid in CSS`). An embedded font is `data:font/…`, `data:application/font-…` or
+    `data:application/x-font-…`, as Excalidraw and the Optimized export
+    with Embed fonts write it (`an embedded font keeps its bytes through an edit and a Save`,
+    `io/svg-import-safety.test.ts`; `svg apply keeps the bytes of an embedded font`, the CLI's
+    `svg.test.ts`). What goes from the kept stylesheet has its own notice, "Parts of the stylesheet
+    that load from outside the file, such as a linked font, were removed." A rule the importer consumes (a simple selector) writes onto the elements
     only the declarations that work as attributes: SVG 2's presentation attributes (but
     `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
     and custom properties. Every other declaration (`animation`, `-webkit-animation`,
@@ -423,9 +449,9 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   a `<circle>`, or was drawn with the Ellipse tool as a circle, is written as `<circle>`
   with `r`; it becomes `<ellipse>` only when its radii differ); a pure move folds into
   `cx`/`cy` or `x`/`y` where nothing else depends on the local coordinates (a kept
-  `<animateTransform>` does; a kept `<animate>` of `cx` or `y` needs the fold, its values
-  being the source's own coordinates: `svg-roundtrip.test.ts` › `an animated coordinate
-stays the shape's own, so the animation moves it where it did`); other
+  `<animateTransform>` does; a layer with an `origin` is written there instead, Source
+  coordinates; `svg-roundtrip.test.ts` › `an animated coordinate stays the shape's own, so
+the animation moves it where it did`); other
   transforms leave out identity parts; default attributes (`opacity="1"`, `rx="0"`, an
   initial `stroke="none"`) are not written, except below a group that sets a stroke, where a
   layer's own initial stroke parts (`stroke-dasharray="none"` too) are written so it does not
@@ -776,15 +802,39 @@ for a batch or a guide that needs it`.
   unit, with Shift by 10; each press is one undo step.
   Cut and copied layers paste into any drawing open in the app, also after the one they came
   from closed (`store/clipboard.ts` keeps them in `sharedCopy`, as Design keeps its elements:
-  editors/design-editing.md, Copied elements and the clipboard), without bones, keyframes and
-  what the source file's kept `<defs>` give them. A layer whose group is not in the drawing
-  goes on top of the root layers. The system clipboard gets the copy's id
+  editors/design-editing.md, Copied elements and the clipboard), without bones and keyframes. A
+  copy whose data has a million characters or more is not kept once the last tab closes. The
+  kept `<defs>` the layers use (a pattern, a gradient the model cannot hold, a symbol, a clip
+  path…) come with them, and with an inserted asset (`store/brought-content.ts`): those the drawing
+  has already are not added again, and all of them get new ids when one id is used there for
+  something else. What names an id (`href`, `url(…)`, a SMIL `begin`…) is known in one place,
+  `io/render-ids.ts`. A layer that is not among them but is named (by a `<use>`, say) comes as such
+  a definition too, as the saved file writes it, with the gradients, clips and markers it uses. The
+  ids the layers themselves have, in their attributes and kept markup (`<switch>`, `<animate>`),
+  are renamed with what names them where the drawing has them already. A prefix the layers' attributes
+  use (`inkscape:label`) is declared on the drawing's root, or on the layer where the root has it
+  for another namespace, so the saved file stays XML; an attribute of an unknown one goes. A layer whose group is not in the
+  drawing goes on top of the root layers. The system clipboard gets the copy's id
   (`application/x-gladoffice-svg-layers`) through Design's own `markCopy`, and a paste takes the
   layers only while it holds that id or nothing; anything copied elsewhere since wins. Where the
-  clipboard could not be marked, or the menu's Paste may not read it, the layers paste.
+  clipboard could not be marked, the layers paste. The menu's Paste follows Design's rule where
+  it may not read the clipboard: it names the keys, and only the apps paste the layers. In the
+  desktop app, which reads it for that click, Paste is on with nothing copied here
+  (`MenuBar.svelte.test.ts`: `Paste waits for a copy made here, but in the desktop app, which may
+read the clipboard`).
   Acceptance (`store/clipboard.test.ts`): `layers cut in a
 drawing that is closed paste into another, 10 units further each time`, `a layer copied out
-of a group pastes on top of a drawing without that group`.
+of a group pastes on top of a drawing without that group`, `a pattern fill pastes into another
+drawing with what the pattern uses, once`, `a name the drawing uses for another definition is
+changed on the pasted one`, `a paste into the drawing they came from adds none`, `a motion path and an animated paint
+come along, renamed with what names them`, `a renamed animation is still the one the next waits
+for`, `attributes of other programs bring their namespace, so the saved drawing opens again`;
+  `a <use> brings the layer it shows, with that layer's own paint`;
+  (`store/insert-asset.test.ts`) `two inserted assets whose kept markup has the same ids keep their
+own`, `an asset brings the kept definitions its shapes use`, `a drawing
+with an Inkscape file's layers inserted opens again`; E2E
+  (`e2e/web/svg-clipboard.spec.ts`): `shapes copied, cut and pasted with the keys, also into
+another drawing with their pattern`.
 - **Snapping** (owner decision 4, below): while a move or a resize drags, the selection's
   left, centre and right snap to the left, centre and right of every other visible shape
   (locked ones too; not the moving shapes or their own parts) and of the artboard, and
@@ -843,7 +893,8 @@ of a group pastes on top of a drawing without that group`.
   - `a picture dropped on the canvas is placed at the drop point`
   - `Ctrl+V pastes a picture when no shapes are copied`
   - `a picture copied elsewhere after shapes pastes as the picture, also in another drawing`
-  - `shapes paste where the clipboard could not be marked or read`
+  - `shapes paste where the clipboard could not be marked, and in an app that may not read it from the menu`
+  - `Edit › Paste names the keys where the clipboard may not be read, and pastes no older shapes`
   - `a picture that cannot be read shows a toast`
 - **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
   menu (Duplicate, Delete, Group, Ungroup, the four stacking commands, the bone entries); a
@@ -1093,6 +1144,41 @@ opening`).
   take `{"type":"radial","center":{x,y},"radius":n,"focal"?,"stops":[...]}`; a linear
   gradient may say `"type":"linear"` (the old form without `type` stays valid); `svg_read`
   shows a radial paint as `{type:"radial", center, radius, focal?, stops}`.
+- **Source coordinates** (one rule for every paint and reference of an imported layer): a
+  layer's own coordinates start at its shape's 0,0, so the import moves a `<rect>`'s,
+  `<text>`'s or `<image>`'s `x` and `y`, a circle's or ellipse's centre and a `<line>`'s
+  first end into the layer's transform.
+  - What the model holds moves with the shape: a `userSpaceOnUse` gradient is stored in the
+    layer's own coordinates.
+  - What stays as written (a kept `url()` pattern, gradient, clip, mask or filter; a kept
+    animation) is measured where the source put the shape. Such a layer keeps that point as
+    its `origin`: the canvas and every export draw the shape at `origin` and its transform
+    takes it back (`translate(-origin)` last), with its gradients and its filter region
+    there too. An unmoved layer is so written with its source `x` and `y` and no transform; a
+    move, turn or scale carries the reference along, as in a browser. A layer without a kept
+    reference has no `origin`.
+  - A path made from such a layer (Convert to Path) keeps the `origin` and its `x` and `y`; its
+    `d` is written at that point. A boolean's result has none, and replacing the last kept
+    reference (a new fill, say) drops it.
+  - A size edit from the right or bottom side leaves the paint and the references in place. The
+    top-left handle and a `<line>`'s first end move the layer's own 0,0, and they go with it.
+  - A kept `<animateTransform>` that replaces the transform (no `additive="sum"`) gets
+    `additive="sum"` where it is the only one in the drawing that animates the element, names no target
+    (`href`) and the element has no transform: that is
+    the same there, and it goes along when the layer is moved, turned or scaled. Limit: any other
+    one that replaces plays where the source had it.
+  - An `objectBoundingBox` gradient is mapped on the shape's box; a path's is its curve's own
+    box, whatever way its `d` is written (relative, `H` and `V`, arcs, also with their flags
+    unspaced, `a5 5 0 01-5 5`). A slanted linear one in a box that is not square gets the end point
+    that paints the same, as its colours do not run at right angles to its line there.
+  - Limit: the region of a filter the model takes over (a blur, a shadow) becomes the
+    editor's own (svg-effects.md, Filters).
+  - Acceptance (`io/svg-source-space.test.ts`, by pixels, each shape with each kind of
+    reference and transform): `a kept animateTransform that replaces the transform goes along with
+its layer`, `a diagonal gradient of the box keeps its angle`, `the canvas and the saved file draw it as the source does`,
+    `moved, turned and scaled, its paint and references go along`, `a path made from it looks
+the same`, `resized from its right and bottom sides, its paint and references stay`, `the
+gradient spans the path itself`.
 - **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,
   `context-stroke`, `currentColor`) on the element itself stays verbatim in the layer's kept
   attributes, and the model's paint is none. A layer's own kept stroke paint is a normal
@@ -1100,8 +1186,12 @@ opening`).
   cap, join, dash and dash offset are read, shown in Properties, edited (Properties,
   `setStyle`) and written exactly as any stroke's; the export and the canvas use the kept
   paint string as the stroke value. Such a layer draws no editor marker (its colour is
-  unknown); its markers stay as they were. A new marker, gradient, filter or clip id never
-  takes an id a kept definition has.
+  unknown); its markers stay as they were, one of this editor's too, as kept attributes
+  (`io/svg-markers.test.ts`: `an arrowhead of this editor on a currentColor line stays as it was
+written`). A new marker, gradient, filter or clip id never
+  takes an id a kept definition has. A gradient, filter, clip or marker the model took over also
+  stays a kept definition while a mask, a pattern, other kept markup or the kept stylesheet
+  names it (`io/svg-save-keeps.test.ts`: `a Save leaves no reference without its definition`).
   - **Edits:** an edit of other things, or of the width, cap, join or dash, keeps the kept
     paint. Another paint (None in the stroke picker too) drops it, as does Remove stroke or
     `setStyle` `stroke: "none"`; the model's stroke is then written as for any stroke.
@@ -1116,6 +1206,11 @@ against the viewport`).
     the same way: a percentage of the viewport's width (x lengths), height (y lengths) or
     normalised diagonal (`r`), so a `width="100%"` background stays full size
     (`io/svg-import.test.ts` › `a shape sized in percent keeps the viewport's size`).
+    A `<text>`'s `x` and `y` too (`em` of its own size; of a list, the first). A
+    `font-size` in `%`, `em` or `ex` is of the parent's size, in `pt` and the like it is
+    converted, and an `opacity` or `stop-opacity` may be a percentage
+    (`io/svg-import.test.ts` › `text sizes and places read their units`, `an opacity in percent
+is read as one`).
   - **Cascade** (every property the importer reads): presentation attribute < stylesheet
     rule < inline `style` < stylesheet `!important` < inline `!important`; in one block
     comments are dropped and of duplicates the last wins unless an earlier one is
@@ -1143,7 +1238,7 @@ refused as for its own`).
     the layers below write resets (`stroke="none"`, `stroke-dasharray="none"`) that block a
     `<use>`'s stroke and an inherited dash animation (Codex r1–r2 of fix/svg-stroke). A
     `rem` width is of 16 px whatever the root's font size, an `em` one of the font size as
-    the importer reads it (a percentage font size is taken as a number), and an inline
+    the importer reads it (a named size such as `larger` is ignored with a warning), and an inline
     custom property loses its `!important` on save (Codex r2–r3).
   - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as
 for a black stroke`, `an edit of other things keeps the kept paint and the parts`, `an edit
@@ -1454,6 +1549,9 @@ never name the tracing library or any other tracer.
   beside them; **Find the best settings** (with Ignore background › Subject it scores only
   the subject, `scores only the subject when Ignore background is Subject`); Cancel and Trace. A settings change re-traces
   after a short pause. Cancel (button, ×, Escape, scrim) terminates the worker at once.
+  A worker that cannot load says that the trace failed, also when its error comes before the
+  first request (`a trace worker that cannot load is told before the first request`,
+  `packages/trace-wasm/tests/client-error.test.ts`).
   When the picture is larger than the Quality limit, the dialog says it traces a scaled
   copy (`trace.scaled`). Above the node warning limit it says so before Trace
   (`trace.manyNodes`).
@@ -1956,6 +2054,10 @@ and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   Shift+Tab). Tests: `the canvas shows no focus ring after a press`, `keys after a press
 keep the focus ring off and Tab focus shows it`, `Tab to a control inside the canvas and
 Shift+Tab back shows the focus ring`.
+- **One pointer at a time:** while a finger is down on the canvas (a handle, a layer, a
+  drawing tool), a second one starts nothing of its own. Tests: `a second finger during a drag
+starts nothing of its own`; E2E (`e2e/web/svg-handles.spec.ts`): `a second finger during a handle
+drag changes nothing`.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
   takes the suite's shared disabled look (shell.md, Disabled controls), never hidden and
   with no disabled styling of its own.
@@ -2090,7 +2192,10 @@ artboard's first chunk; no new dependency.
   frame, the artwork's moment (its clock above) is asked of the page (the worker cannot
   decode SVG), which draws it with the editor's sampler: `exportStaticSvg(project, ms)`
   decoded through a Blob URL, as `paintSvg` does, at the layer's output size; a moment
-  already drawn is reused. An animated picture without the metadata (another app's, or
+  already drawn is reused. A frame is fitted into its box as the canvas's `<img>` fits the file:
+  by its `viewBox`, never stretched, also where the box has another shape (PowerPoint's stretch
+  crop, a picture whose aspect is not known yet); only a file without a `viewBox` stretches, as
+  it does in an `<img>`. An animated picture without the metadata (another app's, or
   this editor's animated SVG export) is drawn still (`artworkStill`) and the export notice
   says so ("An animated picture from another app is shown still in the video."; the
   editor's saved `.svg` plays).
@@ -2142,6 +2247,8 @@ paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
   `lottieToSvg turns a Lottie file into an animated SVG editor file`,
   `a Lottie file dropped on the canvas becomes an animated svg picture`,
   `a video export draws an SVG editor picture at its clock for every frame`,
+  `a frame is fitted into its box as the canvas shows it, whatever the picture’s fit`,
+  `an animated SVG in a stretched box keeps its shape in the video, as on the canvas` (E2E),
   `an animated picture from another app is still in the video export with a notice`,
   `the svg artwork code loads only when a document needs it`,
   `an animated SVG from the SVG editor plays in a design and moves in its video export`

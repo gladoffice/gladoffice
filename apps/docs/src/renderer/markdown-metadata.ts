@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { Extension, Mark } from '@tiptap/core'
+import { Extension, Mark, type JSONContent } from '@tiptap/core'
 import { htmlInert } from '@gladoffice/docs-core/editor/html-inert'
 
 /**
@@ -7,6 +7,8 @@ import { htmlInert } from '@gladoffice/docs-core/editor/html-inert'
  * markdown-files.ts, so Docs' opening names them without loading the Markdown import.
  */
 export const FILE_TOO_LARGE = 'file-too-large'
+/** bytes not valid in the file's encoding, read as U+FFFD: the first Save asks where */
+export const INVALID_BYTES = 'invalid-bytes'
 export const FILE_TOO_COMPLEX = 'file-too-complex'
 
 /** Syntax containers flattened by the DOCX editing model, retained in document order. */
@@ -19,6 +21,10 @@ export interface MarkdownBlockMetadata {
   containers: MarkdownContainer[]
   kind: string
   attrs?: Record<string, unknown>
+  /** a picture's link */
+  marks?: JSONContent['marks']
+  /** the space or line end between a picture and the one before it */
+  gap?: string
   group?: string
   groupType?: string
   groupAttrs?: Record<string, unknown>
@@ -68,6 +74,7 @@ export const MarkdownMetadata = Extension.create({
         'docProtected',
         'docTable',
         'docTableCell',
+        'docTableHeader',
       ],
       // pasted HTML never supplies Markdown metadata (html-inert.ts)
       attributes: htmlInert({ markdown: { default: null, rendered: false } }),

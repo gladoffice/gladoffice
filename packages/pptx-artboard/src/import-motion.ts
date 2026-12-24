@@ -16,17 +16,12 @@ import {
   type SlideAnimation,
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS } from './transitions'
-import {
-  SPLIT_DEFAULT,
-  presetKey,
-  presetOf,
-  splitParams,
-  subtyped,
-  type PresetClass,
-} from './anim-presets'
+import { SPLIT_DEFAULT, presetKey, splitParams, type PresetClass } from './anim-presets'
 import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note, round } from './import-context'
+import { listedPreset, nearestEffect } from './nearest-effect'
+import { asMain, presets, repeats, triggerSequences } from './triggers'
 
 const DIRECTIONS: Record<string, AnimationEffect> = {
   left: 'fly-left',
@@ -66,13 +61,6 @@ function animationParams(a: SlideAnimation): ElementAnimation['params'] {
   return undefined
 }
 
-/** a preset the engine keeps verbatim, as the preset table lists it */
-const listedPreset = (a: SlideAnimation) => {
-  const preset =
-    a.presetXml && a.preset && !isMediaEffect(a.effect) && presetOf(a.preset.cls, a.preset.id)
-  return preset ? subtyped(preset, a.preset!.sub) : undefined
-}
-
 /**
  * Entrances the engine plays itself but GladOffice only approximates: their preset is kept
  * like a listed one's, with the subtype the engine read or its own default
@@ -85,13 +73,13 @@ const ENGINE_APPROX: Partial<Record<SlideAnimation['effect'], [PresetClass, numb
 }
 
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
-  const listed = listedPreset(a)
-  if (listed) {
-    if (!listed.exact) note(ctx, 'animation.effect', 'approx')
-    return listed.effect
+  const nearest = nearestEffect(a)
+  if (nearest) {
+    note(ctx, 'animation.effect', 'approx')
+    return nearest
   }
-  // any other preset the engine keeps verbatim plays as the nearest effect of its class
-  if (a.presetXml && !isMediaEffect(a.effect)) note(ctx, 'animation.effect', 'approx')
+  const listed = listedPreset(a)
+  if (listed) return listed.effect
   switch (a.effect) {
     case 'fade':
     case 'appear':
@@ -113,10 +101,6 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
       return 'wipe'
     case 'splitIn':
       return 'barn-door'
-    case 'bounce':
-    case 'flipIn':
-      note(ctx, 'animation.effect', 'approx')
-      return 'fade'
     case 'pulse':
     case 'spin':
     case 'grow':
@@ -143,31 +127,46 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
 }
 
 /**
- * Effects a click on an object starts are not imported (docs/spec/pptx-mapping.md, Animations,
- * Triggers): the report lists them, but not the click on a clip that plays the clip itself.
+ * The slide's effects: the main sequence, then the ones a click on an object starts
+ * (docs/spec/pptx-mapping.md, Animations, Triggers). A sequence comes in whole or not at all:
+ * a save writes those that did (the ids returned), and keeps the others as they are.
  */
-function noteTriggers(bodySuffix: string, ctx: SlideContext) {
-  for (const [sequence] of bodySuffix.matchAll(/<p:seq\b(?:(?!<\/p:seq>).)*/gs)) {
-    if (!sequence.includes('nodeType="interactiveSeq"')) continue
-    const targets = new Set(
-      [...sequence.matchAll(/<p:spTgt\b[^>]*\bspid="(\d+)"/g)].map((m) => m[1]),
+export function importAnimations(slide: Slide, ctx: SlideContext, opened: OpenedPptx): number[] {
+  const readable = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
+  let order = importSequence(readable, ctx, opened, 0)
+  const sequences = triggerSequences(readable.bodySuffix).filter((s) => !s.own)
+  const readableEffects = (s: (typeof sequences)[number]) => {
+    const effects = getSlideAnimations(asMain(slide, s))
+    const quiet = { ...ctx, report: new Map() }
+    return (
+      effects.length === presets(s.xml).length &&
+      !repeats(s.xml) &&
+      effects.every((a) => ctx.bySpid.has(a.spid) && animationEffect(a, quiet))
     )
-    for (const [, kind] of sequence.matchAll(/<p:cTn\b[^>]*\bpresetClass="(\w+)"/g))
-      if (kind !== 'mediacall' || targets.size > 1) note(ctx, 'animation.trigger', 'lost')
   }
+  return sequences.flatMap((s) => {
+    const on = s.spid !== null && readableEffects(s) ? ctx.bySpid.get(s.spid) : undefined
+    if (on) order = importSequence(asMain(slide, s), ctx, opened, order, on.id)
+    else presets(s.xml).forEach(() => note(ctx, 'animation.trigger', 'lost'))
+    return on ? s.id : []
+  })
 }
 
 /**
- * The main sequence as artboard entrance animations: each click starts a step; a
- * step's delay counts from the start of the step before it in the same group.
+ * One sequence as artboard animations: each click starts a step; a step's delay counts from
+ * the start of the step before it in the same group. `order`: the last one taken; returns
+ * the last one it took. `clickOn`: the element whose click starts the sequence.
  */
-export function importAnimations(slide: Slide, ctx: SlideContext, opened: OpenedPptx) {
-  let order = 0
+function importSequence(
+  readable: Slide,
+  ctx: SlideContext,
+  opened: OpenedPptx,
+  order: number,
+  clickOn?: string,
+): number {
   let prev: { start: number; end: number } | null = null
-  const readable = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
-  noteTriggers(readable.bodySuffix, ctx)
   // each effect's sound, in the engine's reading order (docs/spec/sound-effects.md)
-  const sounds = readEffectSounds(opened, slide, readable.bodySuffix)
+  const sounds = readEffectSounds(opened, readable)
   let at = -1
   /** each text box's open By Paragraph build: its paragraph effects so far */
   const builds = new Map<CanvasElement, ElementAnimation>()
@@ -176,7 +175,8 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
   for (const a of getSlideAnimations(readable)) {
     at += 1
     const el = ctx.bySpid.get(a.spid)
-    if (a.trigger === 'onClick') {
+    // the click on its object starts a sequence's first effect, whatever its own start says
+    if (a.trigger === 'onClick' || (at === 0 && clickOn !== undefined)) {
       order += 1
       prev = null
     }
@@ -223,6 +223,7 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
         delay: Math.max(0, start - (prev?.start ?? 0)),
         trigger: order === 0 ? 'auto' : 'click',
         order,
+        ...(clickOn !== undefined && { clickOn }),
       }
       const listed = charted ? undefined : listedPreset(a)
       const params = charted ? undefined : listed ? listed.params : animationParams(a)
@@ -246,6 +247,7 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
     }
     prev = { start, end: start + duration }
   }
+  return order
 }
 
 // ── layouts and placeholders ────────────────────────────────────────────

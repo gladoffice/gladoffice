@@ -28,6 +28,8 @@ export type MenuItem =
       label: string
       shortcut?: string
       onClick: () => void
+      /** its `data-command` */
+      command?: string
       disabled?: boolean
       danger?: boolean
       /** why it is disabled, or what it does: a second, quieter line (and its tooltip) */

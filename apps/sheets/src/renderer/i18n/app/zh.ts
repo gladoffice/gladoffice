@@ -260,13 +260,16 @@ export const zh = {
     '公式已记录——会保存进文件，但这个大工作簿是部分流式加载的，屏幕上的结果可能不完整。',
   appFormulaTooExpensive:
     '该公式要对大区间做逐元素统计，计算量过大会导致界面卡死——已取消。请缩小引用区间后重试。',
+  appMergeCleared:
+    '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。可通过撤销恢复这些值。',
+  appMergeClearedNoUndo:
+    '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。此操作规模过大，无法撤销。',
   appPivotSheetNoStructural: '该工作表含数据透视表——暂不支持结构变更。',
   appPivotSourceNoStructural:
     '数据透视表的数据来自该工作表——这里不能插入或删除行、列和单元格。请直接修改单元格里的值，或在另一个工作表里处理副本。',
   appSaveErrPivotSourceShift:
     '数据透视表的数据来自一个行或列被插入或删除过的工作表——这样无法保存。请先撤销这些改动，再保存。',
   appSaveSerializeFailed: '无法保存工作簿；你的改动仍保留在打开的文档中',
-  appDeleteSpanFormulas: '有公式仅引用被删除的行/列——请先更新或删除这些公式。',
   appIconSetUnsupported: '该图标组合无法保存为xlsx文件，请换用其他图标集。',
   appNeedFullLoadSort:
     '排序、筛选、移动区域和分列需要完整加载模式——这个工作簿太大，只做了流式加载。',
@@ -283,12 +286,18 @@ export const zh = {
   appAutofillStreaming: '暂不允许向仍在流式加载的区域自动填充。',
   appDvNeedsIndexed: '编辑数据验证需要该工作表先完成索引——稍后再试。',
   appPivotSheetNoDuplicate: '该工作表含数据透视表——暂不支持复制该表。',
+  appDuplicateObjects: '该工作表含切片器、表单控件、嵌入对象或从查询加载的表格——暂不支持复制该表。',
+  appDuplicateVisuals:
+    '保存工作簿并重新打开后，副本会显示其图表、图片和形状，内容与文件中现有的一致。',
   appDuplicateScopedNames: '该工作表含表级定义名称——暂不支持复制该表。',
   appMoveRowsColsUnsaved: '整列移动暂时无法保存到导入的工作簿——整行移动已支持。',
   // Preview / apply / undo
   appNoWorkbookOpen: '当前没有打开的工作簿。',
   appDvListOptions: '列表：{items}',
   appDvListFromRange: '列表（来自区域{range}）',
+  appDvListTooLong:
+    '各选项合计超过{max}个字符，Excel无法打开这样的文件。请将选项填入单元格，然后选择该区域。',
+  appDvMessageTooLong: '消息最多可包含{max}个字符，与Excel相同。超出部分不会保留。',
   appRuleBrokenRef: '引用已失效（#REF!），此规则永不生效',
   appApplyTxFailed: '无法应用该事务。',
   appPreviewOtherWorkbook: '该预览属于另一个工作簿——请重新创建。',
@@ -359,6 +368,7 @@ export const zh = {
   appSelectTargetCellFirst: '请先选中目标单元格。',
   appConsolidateBadRef: '引用无效：{ref}。',
   appNoSheetNamed: '没有名为“{name}”的工作表。',
+  appSheetNameChanged: 'Excel不接受该工作表名称。现在的名称是“{name}”。',
   appConsolidateEmptySources: '源区域都是空的。',
   appConsolidateOverlap: '输出区域与源区域重叠——请换一个目标单元格。',
   appConsolidateWriteFailed: '无法写入合并计算结果。',
@@ -523,6 +533,12 @@ export const zh = {
   appSavingEdits: '正在保存{count}处编辑…',
   appSaved: '已保存。',
   appSavingAs: '正在保存为{format}…',
+  appThreadsBecameNotes: '已编辑的对话式批注已另存为注释，不含日期和“已解决”标记：{count}',
+  appFormulaTooLong: 'Excel的公式最多包含8,192个字符。此公式未输入。',
+  appCellTextCut: 'Excel的一个单元格最多容纳32,767个字符。文本已在此处截断，其内部的格式未保留。',
+  appHfTooLong: '左、中、右三部分连同域代码合计最多255个字符。请缩短其中一部分。',
+  appSaveErrAt:
+    '工作簿未保存，因为Excel文件无法容纳{place}处的内容。请修改或撤销该内容，然后重新保存。',
   appSaveFailed: '无法保存工作簿。',
   appCfRuleUnsaveable: '这种条件格式规则无法保存到xlsx——请换用其他规则类型。',
   appSaveErrX14Dv: '这个工作表带有扩展(x14)数据验证，暂不支持编辑它的验证规则。',
@@ -1214,6 +1230,10 @@ export const zh = {
   appSaveOverFileLimit: '工作簿保存后会超过浏览器128 MiB的输入大小上限，将无法重新打开。',
   appSaveOverExpandedLimit: '工作簿保存后解压大小会超过浏览器256 MiB的上限，将无法重新打开。',
   appSaveOverPartLimit: '工作簿保存后会超过浏览器10,000个组成部分的上限，将无法重新打开。',
+  appCsvSavedUtf8: '已按UTF-8保存，因为{encoding}无法表示部分字符。',
+  appInvalidBytes:
+    '部分字节不是{encoding}文本，显示为�。首次保存时会询问保存位置，因此原文件保持不变。',
+  appRecoveryTextCut: '恢复副本中每个单元格只保留32,767个字符。请保存文件以保留全部文本。',
   appCsvOpenedDecimal: '已打开文件，逗号按小数点处理。',
   appCsvOpenSeparators: '将逗号作为分隔符重新打开',
   appFontsReplacedAsk: '以下字体在此设备上不可用，将被替换：{fonts}',

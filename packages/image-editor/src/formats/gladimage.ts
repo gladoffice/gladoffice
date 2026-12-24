@@ -296,7 +296,7 @@ export function readGladImage(files: Entries, decode = true): GladImage & { newe
   const near = (width: number, height: number) =>
     width <= most && height <= most && width * height <= area
   /** what lies past the canvas, cut to what a layer keeps (image-editor.md, Pixels outside the canvas) */
-  const outsideOf = (v: unknown, fill: Fill): { outside?: Outside } => {
+  const outsideOf = (v: unknown, fill: Fill): { outside?: Outside | undefined } => {
     if (v === undefined) return {}
     if (!isObj(v) || !Number.isInteger(v.x) || !Number.isInteger(v.y))
       return bad('a layer has an outside without a place')

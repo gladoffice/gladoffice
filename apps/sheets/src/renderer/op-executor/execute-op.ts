@@ -5,6 +5,7 @@ import { ICommandService } from '@univerjs/core'
 import { SplitDelimiterEnum } from '@univerjs/sheets'
 import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
 import {
+  mergeRange,
   nextSheetName,
   applyAiTableAdd,
   applyAiTableRowAdd,
@@ -52,6 +53,7 @@ import {
   recordHyperlinkEdit,
 } from '../edit-journal'
 import { refreshPivotTables } from '../pivot-actions'
+import { holdsVisuals } from '../univer-state'
 import { lazyGateFailure, editPivotTarget, tableOverlapping } from '../plan-operations'
 import {
   absRangeRef,
@@ -146,8 +148,10 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         : undefined,
     )
   } else if (op.op === 'delete_sheet') workbook.deleteSheet(op.sheetId)
-  else if (op.op === 'merge_cells') sheetById(op.sheetId).getRange(op.range).merge()
-  else if (op.op === 'unmerge_cells') sheetById(op.sheetId).getRange(op.range).breakApart()
+  else if (op.op === 'merge_cells') {
+    const notes = run.userFacing ? undefined : notices
+    mergeRange(sheetById(op.sheetId).getRange(op.range), false, notes)
+  } else if (op.op === 'unmerge_cells') sheetById(op.sheetId).getRange(op.range).breakApart()
   else if (op.op === 'set_row_height') {
     sheetById(op.sheetId).setRowHeights(
       op.row - 1,
@@ -169,6 +173,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const copy = workbook.duplicateSheet(sheetById(op.sheetId))
     run.markApplied()
     if (op.name) copy.setName(op.name)
+    if (holdsVisuals(state, op.sheetId))
+      notices.push(`duplicate_sheet: ${t('appDuplicateVisuals')}`)
   } else if (op.op === 'set_sheet_hidden') {
     if (op.hidden) sheetById(op.sheetId).hideSheet()
     else sheetById(op.sheetId).showSheet()

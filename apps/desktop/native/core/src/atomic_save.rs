@@ -320,7 +320,6 @@ fn win32_code(hresult: i32) -> Option<u32> {
 /// An absolute Windows path as a verbatim (`\\?\`) one, which no Win32 call shortens or
 /// misreads past 260 characters: `C:\…` → `\\?\C:\…`, `\\server\share\…` →
 /// `\\?\UNC\server\share\…`, `/` turned into `\`; one already verbatim is kept.
-#[cfg_attr(not(windows), allow(dead_code))]
 pub(crate) fn verbatim(absolute: &str) -> String {
     let path = absolute.replace('/', "\\");
     if path.starts_with(r"\\?\") {

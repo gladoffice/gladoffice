@@ -9,25 +9,21 @@
  */
 import { IUniverInstanceService } from '@univerjs/core'
 import { beginUndoBatch } from './undo-batch'
-import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { ChangePlan, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { journalSize, recordNeutralStyleRange } from './edit-journal'
 import type { WorkbookStyleEdit } from '../shared/desktop-api'
+import { textCuts } from './excel-limits'
 import { buildLazyChangePlan } from './lazy-plan'
 import { t } from './i18n/locale'
+import { typedCellAt } from './text-to-columns'
 import {
   type StreamedRefSheet,
   streamedRefSheetList,
   collectStreamedFormulaPrecedents,
 } from './plan-operations'
-import { structuralDeleteFormulaError, type DeleteSpanError } from './structural-delete-formulas'
-import {
-  type LazyWorkbookState,
-  type ActiveWorkbook,
-  type UniverWorksheet,
-  aiBulkUndoGate,
-} from './univer-state'
+import { type ActiveWorkbook, type UniverWorksheet, aiBulkUndoGate } from './univer-state'
 import {
   measureImage,
   lazyWorkbookCellReader,
@@ -74,74 +70,6 @@ async function prefetchOpImages(
     imageData.set(op.path, { dataUrl, mediaType, ...size })
   }
   return imageData
-}
-
-/**
- * Names the formula a batch's first row/column-shifting delete would strand,
- * so the caller rejects before ANY op runs (the save-time guard would otherwise abort at
- * ⌘S). Only the FIRST shifting op is checked: pre-batch formula texts are
- * exact for it, while any later delete sees coordinates an earlier shift
- * already moved (a stale check would false-reject); those keep the save-time
- * guard as the backstop. Table row/column deletes are whole-sheet deletes
- * underneath, so they translate to the same span check.
- */
-export async function precheckStructuralDeletes(
-  state: LazyWorkbookState,
-  workbook: ActiveWorkbook,
-  ops: readonly PlannedOp[],
-): Promise<DeleteSpanError | null> {
-  const deleteSpanOf = (
-    op: PlannedOp,
-  ):
-    | { op: 'delete_rows'; sheetId: string; row: number; count: number }
-    | { op: 'delete_cols'; sheetId: string; column: string; count: number }
-    | 'shifts'
-    | null => {
-    if (op.op === 'delete_rows' || op.op === 'delete_cols') return op
-    if (op.op === 'delete_table_row' || op.op === 'delete_table_column') {
-      const entry = state.editJournal.tableAdds.find(
-        (table) =>
-          table.sheetId === op.sheetId && table.name.toLowerCase() === op.tableName.toLowerCase(),
-      )
-      if (!entry) return 'shifts'
-      // mirrors applyAiTableRowDelete/applyAiTableColumnDelete addressing
-      return op.op === 'delete_table_row'
-        ? {
-            op: 'delete_rows',
-            sheetId: op.sheetId,
-            row: entry.area.startRow + op.row + 1,
-            count: op.count ?? 1,
-          }
-        : {
-            op: 'delete_cols',
-            sheetId: op.sheetId,
-            column: columnLabel(entry.area.startColumn + op.column - 1),
-            count: op.count ?? 1,
-          }
-    }
-    if (
-      op.op === 'insert_rows' ||
-      op.op === 'insert_cols' ||
-      op.op === 'add_table_row' ||
-      op.op === 'add_table_column' ||
-      op.op === 'insert_cells' ||
-      op.op === 'delete_cells' ||
-      op.op === 'subtotal'
-    ) {
-      return 'shifts'
-    }
-    return null
-  }
-  for (const op of ops) {
-    const translated = deleteSpanOf(op)
-    if (translated === null) continue
-    if (translated !== 'shifts') {
-      const spanError = await structuralDeleteFormulaError(state, workbook, translated)
-      if (spanError) return spanError
-    }
-    break
-  }
-  return null
 }
 
 /** Wraps ops the UI built (ribbon, dialogs) into the plan shape the AI path applies. */
@@ -231,13 +159,6 @@ async function applyChangePlanNow(
   let imageData: Map<string, LoadedImage>
   try {
     imageData = await prefetchOpImages(plannedOps, options.images)
-    const spanError = await precheckStructuralDeletes(state, workbook, plannedOps)
-    if (spanError)
-      throw new Error(
-        options.userFacing
-          ? `${t('appDeleteSpanFormulas')} (${spanError.cell})`
-          : spanError.message,
-      )
   } catch (error: unknown) {
     const reason = error instanceof Error ? error.message : t('appCannotReadImage')
     setMessage(reason)
@@ -252,6 +173,7 @@ async function applyChangePlanNow(
   if (stale) return stale
   const undoBatch = beginUndoBatch(runtime)
   let anyApplied = false
+  const cutsBefore = textCuts.count
   try {
     // Structural and layout changes go through the same facade commands as
     // the ribbon, so BeforeCommandExecute gating and the edit journal apply.
@@ -332,7 +254,8 @@ async function applyChangePlanNow(
     }
     for (const change of plan.cellChanges) {
       run.assertCurrent()
-      const range = sheetById(change.sheetId).getRange(change.address)
+      const sheet = sheetById(change.sheetId)
+      const range = sheet.getRange(change.address)
       if (change.after.formula) range.setFormula(change.after.formula)
       else if (change.after.value === null) range.clearContent()
       else {
@@ -341,11 +264,18 @@ async function applyChangePlanNow(
         // A rich-text target also needs p cleared, or setValues merges and
         // the old document keeps rendering over the new value.
         const wasRich = range.getCellDatas()[0]?.[0]?.p != null
-        range.setValues([
-          wasRich
-            ? [{ v: change.after.value, f: null, si: null, p: null }]
-            : [{ v: change.after.value, f: null, si: null }],
-        ])
+        const { value } = change.after
+        const cell =
+          change.typed && typeof value === 'string'
+            ? typedCellAt(
+                sheet,
+                range.getRow(),
+                range.getColumn(),
+                value,
+                state.file.date1904 === true,
+              )
+            : { v: value }
+        range.setValues([[{ ...cell, f: null, si: null, ...(wasRich && { p: null }) }]])
       }
       run.markApplied()
     }
@@ -363,8 +293,10 @@ async function applyChangePlanNow(
       sheetById(rename.sheetId).setName(rename.after)
       run.markApplied()
     }
+    const cut = textCuts.count > cutsBefore
+    if (cut) notices.push('a text over 32,767 characters, the most Excel holds in a cell, was cut')
     if (options.successMessage !== null) {
-      setMessage(options.successMessage ?? t('appAppliedJournaled'))
+      setMessage(cut ? t('appCellTextCut') : (options.successMessage ?? t('appAppliedJournaled')))
     }
     undoBatch.settle()
     if (aiBulkUndoGate.dropped) {

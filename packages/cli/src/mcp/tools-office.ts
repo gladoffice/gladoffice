@@ -118,7 +118,12 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Lists what a file can become and the tool that makes each format; with to, makes it.',
     positionals: [{ key: 'file', description: 'path of the file' }],
-    options: [{ key: 'to', description: 'format to make; omit to list' }, 'out', 'force'],
+    options: [
+      { key: 'to', description: 'format to make; omit to list' },
+      'out',
+      'force',
+      'password',
+    ],
   },
   {
     name: 'create_docx',
@@ -301,6 +306,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'split', description: 'one file per record' },
       'force',
       { key: 'on_missing', option: 'on-missing', choices: ['keep', 'error'] },
+      'password',
     ],
   },
   {
@@ -310,6 +316,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks.',
     positionals: [{ key: 'file', description: 'path of the document' }],
+    options: ['password'],
   },
   {
     name: 'clean',
@@ -321,6 +328,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'remove', description: 'comma-separated ids, defaults or all', required: true },
       'out',
       'force',
+      'password',
     ],
   },
   {

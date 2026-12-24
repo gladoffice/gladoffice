@@ -7,6 +7,7 @@ import { TooManyFramesError } from '../bones/bake'
 import type { TranslationMessage } from '../i18n'
 import { readAssetMetadata, rigAsset } from '../library/asset-import'
 import { ASSET_NAMESPACE } from '../library/index'
+import { MAX_LEVELS, NestedTooDeepError } from '../model/levels'
 import type { Project } from '../model/types'
 import { measureMarkupBBox, releaseMarkupMeasurements } from '../utils/svg-measure'
 import { exportAnimatedSvg } from './animated-svg-export'
@@ -15,7 +16,7 @@ import { deserializeProject, serializeProject, SVG_VERSION } from './project-fil
 import { exportStaticSvg } from './svg-export'
 import { importSvgSteps } from './svg-import'
 import { takeDublinCore } from './svg-info'
-import { withWebAddresses, type SvgText } from './svg-serialization'
+import { linkedPictures, withWebAddresses, type SvgText } from './svg-serialization'
 import { prettySvg } from './svg-pretty'
 
 /**
@@ -175,12 +176,35 @@ function withoutMetadata(document: Document, element: Element): Document {
   return document
 }
 
+/** Says that the drawing's linked pictures are not loaded, so an empty frame is explained. */
+function pictureNotice(project: Project): TranslationMessage[] {
+  const count = linkedPictures(project)
+  return count > 0 ? [{ key: 'io.svg.linkedPictures', vars: { count } }] : []
+}
+
+function checkLevels(document: Document): void {
+  let level = 1
+  for (let at: Element | null = document.documentElement; at;) {
+    if (at.firstElementChild) {
+      at = at.firstElementChild
+      if (++level > MAX_LEVELS) throw new NestedTooDeepError()
+      continue
+    }
+    while (at && !at.nextElementSibling) {
+      at = at.parentElement
+      level -= 1
+    }
+    at = at?.nextElementSibling ?? null
+  }
+}
+
 /** The import of a parsed SVG, which it uses up; text that did not parse throws. */
 function* importedProject(
   svg: Document | string,
   fileName: string,
   boneGroups = false,
 ): Generator<void, OpenedSvg> {
+  if (typeof svg !== 'string') checkLevels(svg)
   // the Dublin Core becomes the project's info, not a kept copy beside it (svg-info.ts)
   const info = typeof svg === 'string' ? undefined : takeDublinCore(svg)
   yield
@@ -199,7 +223,7 @@ function* importedProject(
   }
   const opened: OpenedSvg = {
     project,
-    warnings: result.warningMessages,
+    warnings: [...result.warningMessages, ...pictureNotice(project)],
     fromMetadata: false,
     markupDiffers: false,
     importMarkup: () => opened,
@@ -311,7 +335,7 @@ function* readSvgSteps(text: string, fileName: string): Generator<void, OpenedSv
   let markup: OpenedSvg | undefined
   return {
     project: result.project,
-    warnings: result.warningMessages,
+    warnings: [...result.warningMessages, ...pictureNotice(result.project)],
     fromMetadata: true,
     markupDiffers: !artworkMatches(text, element, result.project),
     importMarkup: () => (markup ??= markupOnly(text, fileName)),

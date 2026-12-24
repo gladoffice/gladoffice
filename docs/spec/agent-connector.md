@@ -416,8 +416,7 @@ The skill says, in its Working in the open app section (`live.md`) and its error
 
 - install with `gladoffice setup` (or the connector from `gladoffice.com/connector`),
   not `mcp install`;
-- before editing a file the user may have open, check `live_status` / `gladoffice live
-status`; on `file_open_in_app`, connect and edit the tab with the live tools, then
+- `live_status` names no files, and every write is checked; on `file_open_in_app`, connect and edit the tab with the live tools, then
   save with `live save` to the same path, or ask the user to close the tab;
 - on `open_in_app_unsaved`, read the tab, not the file;
 - files the user opened in the browser by hand are not detected: when the user says a

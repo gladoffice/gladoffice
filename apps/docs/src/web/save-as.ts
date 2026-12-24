@@ -12,8 +12,7 @@ import type { DocsExportFormat } from '../renderer/file-export'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { latexParserReady } from '@gladoffice/docs-core/editor/equation'
 import {
-  noteMarker,
-  noteNumbering,
+  notesInHtml,
   notesMarkdown,
   type DocumentNotes,
 } from '@gladoffice/docs-core/export-content'
@@ -66,10 +65,11 @@ const fontFormats = new Set<DocsFormat>(['docx', 'docm', 'dotx', 'dotm', 'gladdo
 /**
  * A doc's VBA project never reaches the converter's docx, so its first Save is a Save As and
  * every type says the macros go (docs/spec/conversions.md, 11, A legacy file with macros).
+ * `lost`: opening it already lost something, which the file still has until it is saved over.
  */
-export function legacyMacrosFirst(context: EditorContext, source: DocsFormat): boolean {
+export function legacyMacrosFirst(context: EditorContext, source: DocsFormat, lost = false) {
   const found = !!context.file && isDocsLegacy(source) && hasLegacyMacros(context.file.bytes)
-  if (found) context.onSaveAsFirst?.()
+  if (found || lost) context.onSaveAsFirst?.()
   return found
 }
 
@@ -89,7 +89,7 @@ export function docsSaveFormats(
     .filter((format) => !isDocsLegacy(format) || format === source || options.canExport?.(format))
     .flatMap((format): SaveFormat[] => {
       const notice =
-        format === source
+        format === source && !isDocsLegacy(source)
           ? undefined
           : textFormats.has(format)
             ? 'lossy'
@@ -183,24 +183,31 @@ export async function encodeDocsAs(
   }
   const document = input.document!()
   if (target === 'txt') return plainText(document, input.notes?.())
-  const numbering = noteNumbering(input.notes?.())
-  const { markdown, diagnostics } = await lossyMarkdown(document, {
+  const exported = await lossyMarkdown(document, {
     styles: input.styles?.(),
-    // a Web Page has no notes: a placeholder would join an address before it
-    noteRef: target === 'md' ? (kind, id) => noteMarker(numbering.label(kind, id)) : undefined,
+    notes: input.notes?.() ?? {},
   })
+  const { diagnostics, notes } = exported
   let text: string
-  if (target === 'md') text = notesMarkdown(markdown, numbering.list())
+  if (target === 'md') text = notesMarkdown(exported.markdown, notes!)
   else {
-    const { markdownToHtml } = await import('@gladoffice/markdown-docx')
-    text = await markdownToHtml(markdown, input.title)
+    const [{ markdownToHtml, renderMathInHtml }, { stripPicturesIn }] = await Promise.all([
+      import('@gladoffice/markdown-docx'),
+      import('@gladoffice/ooxml-repair/picture'),
+    ])
+    text = notesInHtml(
+      await renderMathInHtml(
+        stripPicturesIn(await markdownToHtml(exported.document!, input.title)),
+      ),
+      notes!,
+    )
   }
   return { bytes: new TextEncoder().encode(text), diagnostics }
 }
 
 async function lossyMarkdown(
   document: JSONContent,
-  options: { styles?: StyleMap; noteRef?: (kind: unknown, id: unknown) => string },
+  options: { styles?: StyleMap; notes: DocumentNotes },
 ) {
   // the Markdown writer loads on the first such save (docs-text chunk)
   const { exportMarkdownFile } = await import('../renderer/markdown-files')

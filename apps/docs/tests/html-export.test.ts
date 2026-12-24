@@ -11,7 +11,7 @@ import { resolve } from 'node:path'
 import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
 import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { unzipSync } from 'fflate'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   buildBookHtml,
   buildStandaloneHtml,
@@ -91,14 +91,15 @@ describe('buildStandaloneHtml', () => {
     expect(out).toMatch(/blockquote,pre\{margin:0;padding:0\}/)
   })
 
-  it('drops widgets and tracked deletions, unwraps comments and insertions', () => {
+  it('drops what the editor marks as its own and what the walk leaves out, unwraps comments and insertions', () => {
     const root = mount(
       '<p class="doc-p">Hello <span class="doc-comment">noted</span> ' +
         '<span class="doc-ins">added</span><span class="doc-del">gone</span>' +
-        '<span class="ProseMirror-widget">⚑</span></p>' +
-        '<div class="page-gap">page 2</div>',
+        '<span class="ProseMirror-widget" data-not-exported>⚑</span></p>' +
+        '<div class="ProseMirror-widget page-gap" data-not-exported>page 2</div>',
     )
-    const out = buildStandaloneHtml(root, { title: 'T' })
+    const leftOut = new Map<Node, string[]>([[root.querySelector('.doc-del')!, []]])
+    const out = buildStandaloneHtml(root, { title: 'T', leftOut })
     expect(out).toContain('<p>Hello noted added</p>')
     expect(out).not.toContain('gone')
     expect(out).not.toContain('⚑')
@@ -106,18 +107,12 @@ describe('buildStandaloneHtml', () => {
     expect(out).not.toMatch(/class="doc-/)
   })
 
-  it('drops rows, cells and blocks deleted with Track Changes, index marks and field codes', () => {
+  it('Toggle Field Codes exports the result, not the code', () => {
     const root = mount(
-      '<p class="doc-block-del">BLOCK</p><p>Kept' +
-        '<span class="doc-xe-mark" title="TERM"></span>' +
-        '<span class="doc-field-result-hidden">result</span></p>' +
-        '<table><tbody><tr class="row-rev-del"><td>ROW</td></tr>' +
-        '<tr><td>cell</td><td class="cell-rev-del">CELL</td></tr></tbody></table>',
+      '<p>Kept<span class="ProseMirror-widget doc-field-code" data-not-exported>CODE</span>' +
+        '<span class="doc-field-result-hidden" style="display:none">result</span></p>',
     )
-    const out = buildStandaloneHtml(root, { title: 'T' })
-    expect(out).toContain('<p>Keptresult</p>')
-    expect(out).toContain('cell</td></tr>')
-    expect(out).not.toMatch(/BLOCK|TERM|ROW|CELL/)
+    expect(buildStandaloneHtml(root, { title: 'T' })).toContain('<p>Keptresult</p>')
   })
 
   it('a table of contents line keeps its text with a drawn leader, and no editor hint or author', () => {
@@ -132,8 +127,8 @@ describe('buildStandaloneHtml', () => {
     expect(buildBookHtml(root, {})).toMatch(/Intro<\/span> <span[^>]*>3</)
   })
 
-  it('the Original view exports the same document: insertions in, deletions out', () => {
-    const root = mount('<p>A <span class="doc-ins">new</span><span class="doc-del">old</span></p>')
+  it('the Original view exports the insertions it hides', () => {
+    const root = mount('<p>A <span class="doc-ins">new</span></p>')
     root.classList.add('rev-display-original')
     const style = document.head.appendChild(document.createElement('style'))
     style.textContent = '.rev-display-original .doc-ins{display:none}'
@@ -141,26 +136,27 @@ describe('buildStandaloneHtml', () => {
     style.remove()
   })
 
-  const note = (id: string, text: string) => ({ id, text })
+  const note = (id: string, text: string, kind: 'footnote' | 'endnote' = 'footnote') => ({
+    kind,
+    id,
+    label: kind === 'endnote' ? 'vii' : '7',
+    text,
+  })
   const mark = (kind: string, id: string, shown: string) =>
     `<sup class="doc-note-ref" data-note-ref="${id}" data-note-kind="${kind}">${shown}</sup>`
 
-  it('lists the notes after the text, linked with their marks; a deleted mark takes its note along', () => {
+  it('lists the notes after the text, linked with their marks, which have the numbers of the list', () => {
     const root = mount(
-      `<p>One${mark('footnote', '1', '*')}<span class="doc-del">${mark('footnote', '2', '1')}</span>` +
+      `<p>One${mark('footnote', '1', '*')}` +
         ` two${mark('endnote', '1', 'i')} again${mark('footnote', '1', '*')} lost${mark('footnote', '9', '3')}</p>`,
     )
-    const notes = {
-      // the page has no mark of note 4
-      footnote: [note('4', 'UNMARKED'), note('1', 'First\n<second>'), note('2', 'DELETEDNOTE')],
-      endnote: [note('1', 'The end')],
-    }
+    const notes = [note('1', 'First\n<second>'), note('1', 'The end', 'endnote')]
     const page = new DOMParser().parseFromString(
       buildStandaloneHtml(root, { title: 'T', notes }),
       'text/html',
     )
     const items = [...page.querySelectorAll('.doc > ol.notes > li')]
-    expect(items.map((li) => li.textContent)).toEqual(['*. First<second>', 'i. The end'])
+    expect(items.map((li) => li.textContent)).toEqual(['7. First<second>', 'vii. The end'])
     for (const item of items) {
       const back = item.querySelector('a')!.getAttribute('href')!.slice(1)
       expect(page.querySelectorAll(`[id="${back}"]`)).toHaveLength(1)
@@ -169,26 +165,44 @@ describe('buildStandaloneHtml', () => {
       )
     }
     // a mark whose note the document does not have stays a plain number
-    expect(page.querySelector('.doc > p')!.textContent).toBe('One* twoi again* lost3')
+    expect(page.querySelector('.doc > p')!.textContent).toBe('One7 twovii again7 lost3')
     expect(page.querySelectorAll('.doc > p a')).toHaveLength(3)
+  })
+
+  it('a mark drawn without its number, as in a caption, is written with it', () => {
+    const root = mount(
+      '<div>Figure 1<span data-note-ref="1" data-note-kind="footnote"></span> site</div>',
+    )
+    const out = buildBookHtml(root, { notes: [note('1', 'First')] })
+    expect(out).toContain(
+      'Figure 1<span id="ref-footnote-1"><a href="#note-footnote-1"><sup>7</sup></a></span> site',
+    )
+    expect(out).toContain('<a href="#ref-footnote-1">7</a>. First</li>')
   })
 
   it('a note mark in a link does not cut it, and links reach their bookmarks', () => {
     const root = mount(
-      `<p><a href="#here">linked${mark('footnote', '1', '1')} tail</a></p><p data-bookmarks="here there">Target</p>`,
+      `<p><a href="#here">linked${mark('footnote', '1', '1')} tail</a></p>` +
+        '<p data-idx="1" data-bookmarks="here there">Target</p>' +
+        '<table data-idx="2"><tbody><tr><td>Cell</td></tr></tbody></table>',
     )
-    const notes = { footnote: [note('1', 'First')], endnote: [] }
-    const out = buildStandaloneHtml(root, { title: 'T', notes })
+    const notes = [note('1', 'First')]
+    const targets = new Map([
+      ['1', ['here', '_Toc1']],
+      ['2', ['_Ref2']],
+    ])
+    const out = buildStandaloneHtml(root, { title: 'T', notes, targets })
+    expect(out).toMatch(/<span id="_Ref2"><\/span><table/)
     const page = new DOMParser().parseFromString(out, 'text/html')
-    expect(page.querySelector('.doc a')!.textContent).toBe('linked1 tail')
-    for (const name of ['ref-footnote-1', 'here', 'there'])
+    expect(page.querySelector('.doc a')!.textContent).toBe('linked7 tail')
+    for (const name of ['ref-footnote-1', 'here', 'there', '_Toc1', '_Ref2'])
       expect(page.querySelectorAll(`[id="${name}"]`)).toHaveLength(1)
     expect(page.getElementById('here')!.parentElement!.textContent).toBe('Target')
   })
 
   it('a page reference has the number the layout computed', () => {
     const root = mount(
-      '<p>Page <span class="doc-field-cached" style="display:none">3</span>' +
+      '<p>Page <span class="doc-field-cached" data-not-exported style="display:none">3</span>' +
         '<span class="ProseMirror-widget doc-field-result">12</span></p>',
     )
     expect(buildStandaloneHtml(root, { title: 'T' })).toMatch(/Page <span[^>]*>12<\/span><\/p>/)
@@ -275,6 +289,35 @@ describe('buildStandaloneHtml', () => {
     expect(out).toContain('<title>A &amp; B</title>')
     expect(wrap.classList.contains('page-dark')).toBe(true)
   })
+})
+
+it('a label the stylesheet marks as its own is not written, a list’s number is', () => {
+  const computed = window.getComputedStyle.bind(window)
+  const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+    if (!pseudo) return computed(el)
+    // jsdom has no pseudo-elements: the rule's declarations on an element of their own
+    const drawn = document.body.appendChild(document.createElement('span'))
+    const label = el.getAttribute(pseudo === '::before' ? 'data-marker' : 'data-label')
+    const own = computed(drawn)
+    return new Proxy(own, {
+      get: (style, key) => {
+        if (key === 'content') return label ? `"${label}"` : 'none'
+        if (key === 'getPropertyValue')
+          return (name: string) =>
+            name === '--not-exported'
+              ? pseudo === '::after'
+                ? '1'
+                : ''
+              : own.getPropertyValue(name)
+        return Reflect.get(style, key)
+      },
+    })
+  })
+  const root = mount('<p data-marker="1." data-label="Page Break">Item</p>')
+  const out = buildStandaloneHtml(root, { title: 'T' })
+  spy.mockRestore()
+  expect(out).toMatch(/<p><span[^>]*>1\.<\/span>Item<\/p>/)
+  expect(out).not.toContain('Page Break')
 })
 
 describe('resolveContent', () => {

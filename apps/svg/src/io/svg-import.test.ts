@@ -88,7 +88,8 @@ describe('importSvg', () => {
       height: 40,
       rx: 4,
       opacity: 0.8,
-      fill: { kind: 'linear-gradient', from: { x: 0, y: 0 }, to: { x: 100, y: 0 } },
+      // in the card's own coordinates, its x and y being 5 6
+      fill: { kind: 'linear-gradient', from: { x: -5, y: -6 }, to: { x: 95, y: -6 } },
       stroke: {
         paint: { kind: 'solid', color: '#123456' },
         width: 3,
@@ -618,5 +619,43 @@ describe('lengths in percent', () => {
     expect(dot?.type === 'ellipse' && dot.rx).toBeCloseTo(Math.sqrt((400 ** 2 + 200 ** 2) / 2) / 10)
     expect(byName('rule')).toMatchObject({ type: 'line', x2: 400, y2: 0, transform: { y: 100 } })
     expect(byName('photo')).toMatchObject({ type: 'image', width: 200, height: 200 })
+  })
+})
+
+describe('text units', () => {
+  const texts = (body: string) =>
+    Object.values(
+      importSvg(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">${body}</svg>`)
+        .project.nodes,
+    ).filter((node) => node.type === 'text')
+
+  it('text sizes and places read their units', () => {
+    const sizes = texts(
+      '<g font-size="20"><text font-size="150%">a</text><text font-size="2em">b</text>' +
+        '<text style="font-size:18pt">c</text><text font-size="1rem">d</text>' +
+        '<text font-size="24">e</text><text font-size="larger">f</text></g>',
+    )
+    expect(sizes.map((node) => node.fontSize)).toEqual([30, 40, 24, 16, 24, 20])
+    const places = texts(
+      '<text x="50%" y="25%">a</text><text font-size="20" x="2em" y="1in">b</text>' +
+        '<text x="5 20 40" y="7,9">c</text><text x="12px">d</text>',
+    )
+    expect(places.map(({ transform: { x, y } }) => [x, y])).toEqual([
+      [200, 50],
+      [40, 96],
+      [5, 7],
+      [12, 0],
+    ])
+  })
+
+  it('an opacity in percent is read as one', () => {
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><defs><linearGradient id="g"><stop stop-color="red" stop-opacity="50%"/><stop offset="1" stop-color="red" stop-opacity=".25"/></linearGradient></defs>' +
+        '<rect width="9" height="9" fill="url(#g)" style="opacity: 40%"/><rect width="9" height="9" opacity="0.3"/></svg>',
+    )
+    const [first, second] = project.rootIds.map((id) => project.nodes[id]!)
+    expect(first?.opacity).toBe(0.4)
+    expect(second?.opacity).toBe(0.3)
+    expect(first?.fill).toMatchObject({ stops: [{ opacity: 0.5 }, { opacity: 0.25 }] })
   })
 })

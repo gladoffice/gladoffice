@@ -387,6 +387,7 @@ export default {
   'toast.openFailed': '无法打开该文件。',
   'toast.importLottieFailed': '无法导入该Lottie文件。',
   'toast.placeImageFailed': '无法置入该图片。',
+  'toast.pressToPaste': '按{key}粘贴',
 
   'io.importedLottieName': '导入的Lottie',
 
@@ -532,7 +533,11 @@ export default {
   'io.svg.foreignPreserved': '{count}个编辑器无法建模的元素已保留为外部图层。',
   'io.svg.definitionHoisted': '{count}个定义已移入<defs>。',
   'io.svg.cssUnsupported': '不支持的CSS规则已保留为样式表：{selectors}。',
+  'io.svg.cssStripped': '样式表中从文件外部加载的部分（例如链接的字体）已移除。',
   'io.svg.scriptStripped': '已从导入的标记中移除脚本和事件处理程序。',
+  'io.svg.nestedTooDeep':
+    '无法打开此绘图：其中的编组嵌套超过{levels}层。请在制作它的应用中取消部分编组。',
+  'io.svg.linkedPictures': '{count}张链接图片未加载，显示为空白。它们的地址仍保留在文件中。',
   'io.svg.scriptPreserved': '文档头部保留了一个根级<script>元素，它不会在编辑器中运行。',
   'io.svg.scriptSaved': '文件自带的脚本会随文件一并保存。',
   'io.lottie.imported': 'Lottie动画已导入。',

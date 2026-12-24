@@ -12,7 +12,7 @@ import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import { listMarker, paragraphMarkers } from '../text/list'
 import { cleanVariation, variationSettings } from '../text/axes'
 import { fitted } from '../text/autofit'
-import { warpGlyphs, warpLength, warpPath, type WarpGlyph } from '../text/warp'
+import { cased, warpGlyphs, warpLength, warpPath, type WarpGlyph } from '../text/warp'
 import { isPlainShadow, shadowMatrix } from '../utils/shadow'
 import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../utils/outline'
 import type {
@@ -42,7 +42,7 @@ import { codeAppearance, drawableDocument, unknownAppearance } from '../media/un
 import { pageHeight } from '../utils/pages'
 import { pageShot } from '../fly-through/shot'
 import { pageSlugs } from './html/assets'
-import { inlineBlobImages } from './html/bundle'
+import { inlineBlobImages } from './picture-metadata'
 import { chartSvgNow, hasChart, loadChartRenderer } from '../chart/render'
 import { connectorSvg, lineCapSvg } from '../utils/connectors'
 import { scalePath } from '../utils/pathCommands'
@@ -503,13 +503,6 @@ function lineSvg(el: LineElement, defs: Defs): string {
   return `<g${squash}>${body}${cap(el.startCap, true)}${cap(el.endCap, false)}</g>`
 }
 
-function transformText(text: string, mode: TextElement['textTransform']): string {
-  if (mode === 'uppercase') return text.toUpperCase()
-  if (mode === 'lowercase') return text.toLowerCase()
-  if (mode === 'capitalize') return text.replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase())
-  return text
-}
-
 /** explicit line breaks only; x follows the alignment (used without a browser) */
 function simpleLines(el: TextElement): TextLine[] {
   const lh = el.fontSize * el.lineHeight
@@ -634,8 +627,8 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
       p.runs
         .filter((r) => r.text)
         .map(
-          (r, j) =>
-            `<tspan${runAttrs(el, r)}>${escapeMarkup((i > 0 && j === 0 ? ' ' : '') + transformText(r.text, resolveStyle(el, r).textTransform))}</tspan>`,
+          (r, j, runs) =>
+            `<tspan${runAttrs(el, r)}>${escapeMarkup((i > 0 && j === 0 ? ' ' : '') + cased(el, r, r.text, runs.slice(0, j)))}</tspan>`,
         ),
     )
     .join('')
@@ -699,8 +692,8 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
       line.segments
         .filter((s) => s.text.length > 0)
         .map(
-          (s) =>
-            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y + scriptShift(el, s.style))}"${line.anchor ? ` text-anchor="${line.anchor}"` : ''}`}${runAttrs(el, s.style)}>${escapeMarkup(transformText(s.text, resolveStyle(el, s.style ?? {}).textTransform))}</tspan>`,
+          (s, i, segments) =>
+            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y + scriptShift(el, s.style))}"${line.anchor ? ` text-anchor="${line.anchor}"` : ''}`}${runAttrs(el, s.style)}>${escapeMarkup(measure ? s.text : cased(el, s.style ?? {}, s.text, segments.slice(0, i)))}</tspan>`,
         ),
     )
     .join('')
@@ -961,6 +954,6 @@ export async function exportSvg(
       files[`${String(i + 1).padStart(2, '0')}-${slugs[i]}.svg`] = strToU8(await page(i))
     blob = await (await import('./glad-package')).zipOffPage(files)
   }
-  onMissingFonts?.([...missing].sort((a, b) => a.localeCompare(b)))
+  onMissingFonts?.([...missing].sort((a, b) => a.localeCompare(b, 'en')))
   return blob
 }

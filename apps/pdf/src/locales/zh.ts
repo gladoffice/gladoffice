@@ -8,6 +8,7 @@ export default {
   'app.untitled': '未命名.pdf',
   'app.largeFile': '“{name}”是大文件（{size} MB），打开和编辑可能较慢。',
   'app.saveFailed': '无法保存PDF。你的编辑仍保留在当前文档中。',
+  'app.signedSaveKeeps': '已签名的PDF只能追加内容：签名后你删除的内容仍保留在文件中。',
   'app.signedSaveUndo': '已保存为已签名PDF的新修订版本。保存前对文本和图片所做的编辑已无法撤销。',
   'welcome.open': '打开PDF',
   'welcome.new': '新建空白PDF',

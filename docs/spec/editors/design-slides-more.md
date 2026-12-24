@@ -102,7 +102,8 @@ sheet by its place, not 1`, `print shows handouts, notes and ranges` (E2E: the s
   with `aria-busy` and paints before the sheets are laid out; the dialog closes once they
   are ready, and that paints before the browser's print, so the editor is what stays on
   screen behind it. Acceptance: `Print paints its busy button before the sheets are laid
-out` (`PrintDialog.test.ts`).
+out` (`PrintDialog.test.ts`). Cancel while it prepares stops that print without a word, and
+  the next one keeps its sheets (`print-cancel.test.ts`).
 
 ### Schema 3: vertical alignment and hidden slides (8b step 6)
 

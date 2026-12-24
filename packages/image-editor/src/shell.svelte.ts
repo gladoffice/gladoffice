@@ -7,7 +7,6 @@ import { mount, unmount } from 'svelte'
 import type { EditorCapture, EditorContext, EditorHandle, SaveFormat } from '@gladoffice/platform'
 import { BrowserLimitError, EditorNotReadyError } from '@gladoffice/platform/browser-limit'
 import type { Decoded, DecodeOptions, SaveType } from './codec'
-import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc, type SavePoint } from './doc'
 import { cloneLayer } from './pixels'
@@ -17,6 +16,7 @@ import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
 import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import ImageTab from './ImageTab.svelte'
+import { loadOnUse } from './editor/load-on-use'
 import { dialogRequests, type OpenDialog, type ToolContext } from './tools/context'
 import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
 
@@ -92,9 +92,6 @@ export async function mountEditor(
   context: EditorContext,
 ): Promise<EditorHandle> {
   let original = context.file
-  // every Save carries what this file held (formats/carry.ts), not what the last Save wrote: the
-  // picture's samples stay the ones read from it
-  const opened = original?.bytes
   const formats = await offeredFormats()
   /** whether a file of this name saves in its own format here */
   const saves = (file: string) =>
@@ -113,6 +110,11 @@ export async function mountEditor(
         context.lang,
       )
     : null
+  // every Save carries what this file held (formats/carry.ts), not what the last Save wrote: the
+  // picture's samples stay the ones read from it
+  const opened = decoded?.own ?? original?.bytes
+  // `original` is a recovery copy in PSD under the name of the picture's file: never a Save's bytes
+  let recovered = !!decoded?.own
   const doc = decoded ? docFrom(decoded, en.background) : blankDoc()
   // an opened picture: a small one opens in Pixel art mode (docs/spec/image-editor.md, Pixel art)
   if (original) doc.openedAs = original.name
@@ -197,46 +199,6 @@ export async function mountEditor(
           },
         }),
   })
-  // Export frames… (docs/spec/image-editor.md, Full image editor → Formats): the layers
-  // as PNGs in one ZIP, through the shell's export; the module and fflate load on use
-  // as a long job, its notice paints before the work starts and stays until the ZIP is out
-  async function exportFrames() {
-    const ctx = props.editor?.context()
-    if (ctx?.busy) return
-    if (ctx) {
-      ctx.hold('export-frames')
-      ctx.notice(ctx.t('exportingFrames'))
-    }
-    let failure = ''
-    try {
-      await nextPaint()
-      const { framesZip } = await import('./formats/frames')
-      const bytes = await framesZip(
-        doc.layers,
-        async (p) => new Uint8Array(await (await (await codec()).encode(p)).arrayBuffer()),
-      )
-      await context.exportFile({
-        id: crypto.randomUUID(),
-        name: `${name.replace(/\.[^.]+$/, '')}-frames.zip`,
-        bytes,
-        mimeType: 'application/zip',
-        lastModified: Date.now(),
-      })
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error)
-      failure = ctx?.t('batchFailed', { error: reason }) ?? ''
-    } finally {
-      if (ctx) {
-        ctx.release('export-frames')
-        ctx.notice(failure)
-      }
-    }
-  }
-  // Batch convert… (docs/spec/conversions.md, 4): the dialog, its module and fflate load on use
-  async function batchConvert() {
-    const { default: BatchDialog } = await import('./batch/BatchDialog.svelte')
-    props.editor?.openDialog(BatchDialog, { exportFile: context.exportFile })
-  }
   async function fileItems(lang: string) {
     const code = uiLang(lang)
     const strings = await stringsFor(code)
@@ -248,9 +210,21 @@ export async function mountEditor(
     props.fileItems = [
       {
         label: `${text(strings, code, 'exportLayers')}…`,
-        onSelect: () => void props.editor?.enqueue(exportFrames),
+        onSelect: () =>
+          void props.editor?.enqueue(async () =>
+            (await loadOnUse()).exportFrames(
+              props.editor?.context(),
+              doc,
+              name,
+              context.exportFile,
+            ),
+          ),
       },
-      { label: `${text(strings, code, 'batchConvert')}…`, onSelect: () => void batchConvert() },
+      {
+        label: `${text(strings, code, 'batchConvert')}…`,
+        onSelect: () =>
+          void loadOnUse().then((m) => m.batchConvert(props.editor, context.exportFile)),
+      },
     ]
   }
   void fileItems(context.lang)
@@ -314,19 +288,14 @@ export async function mountEditor(
       { ...decoded.scaled, scaledWidth: decoded.pixels.width, scaledHeight: decoded.pixels.height },
     ])
   if (decoded?.truncated) notes.push(['truncated'])
-  if (notes.length || loses.length) void sayOnce(notes, loses)
-  async function sayOnce(notes: [Key, Params?][], loses: readonly Loss[] = []) {
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    const code = uiLang(props.lang)
-    const strings = await stringsFor(code)
-    const parts = notes.map(([key, params]) => text(strings, code, key, params))
-    if (loses.length) {
-      const { lossText } = await import('./formats/loss-text')
-      parts.push(await lossText(loses, code, !context.linked))
-    }
-    const message = parts.join(' ')
-    const { default: Notice } = await import('./formats/Notice.svelte')
-    props.editor?.openDialog(Notice, { message })
+  if (notes.length || loses.length || decoded?.flattened || decoded?.undrawn)
+    void sayOnce(notes, loses, decoded)
+  async function sayOnce(
+    notes: [Key, Params?][],
+    loses: readonly Loss[] = [],
+    told: Partial<Decoded> | null = null,
+  ) {
+    await (await loadOnUse()).sayOnce(props, notes, loses, told ?? {}, !context.linked)
   }
 
   let saidFlat = false
@@ -356,6 +325,7 @@ export async function mountEditor(
     fileName: string,
     options?: SaveOptions,
     background = false,
+    small = false,
   ): Promise<EditorCapture> {
     const editor = props.editor
     if (!background) editor?.context().hold('save')
@@ -369,17 +339,14 @@ export async function mountEditor(
       const picture = background
         ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info }
         : doc
-      const { layeredCopy, saveBytes } = await codec()
-      const layered = background && (await layeredCopy(picture, type, fileName, chosen, opened))
-      if (layered) ({ bytes, fileName, type } = layered)
-      else
-        bytes = await saveBytes(
-          picture,
-          type,
-          options,
-          opened,
-          editor && ((chunk) => editor.context().t('pngTextDamaged', { chunk })),
-        )
+      const { recoveryBytes, saveBytes } = await codec()
+      bytes = await (background && !small ? recoveryBytes : saveBytes)(
+        picture,
+        type,
+        options,
+        opened,
+        editor && ((chunk) => editor.context().t('pngTextDamaged', { chunk })),
+      )
       written.set(bytes, point)
     } finally {
       if (!background) editor?.context().release('save')
@@ -428,10 +395,12 @@ export async function mountEditor(
       // Hidden data) leave the user's dialog alone and wait until it closes (Busy)
       if (options?.copy && props.editor?.dialogOpen()) throw new EditorNotReadyError()
       if (!options?.background && !options?.copy) props.editor?.cancelDialog()
+      // a plain Save that names the file's own format is one without a choice
+      const wanted = options?.ownFormat ? undefined : options?.format
       const request =
-        options?.format && !options.background && !options.agent ? nextSaveRequest() : undefined
+        wanted && !options?.background && !options?.agent ? nextSaveRequest() : undefined
       const perform = async () => {
-        const format = formats.find((f) => f.id === options?.format)
+        const format = formats.find((f) => f.id === wanted)
         const type = format ? (format.mimeType as SaveType) : typeFor(name)
         // the tab's own format, which the shell names once its recovery copy is in another one
         // (shell.md, Restore): nobody chose it, so it saves as a plain Save does
@@ -444,9 +413,7 @@ export async function mountEditor(
         // editor dialog on an AI save)
         const [cards, askOptions] = await Promise.all([
           choosing ? saveOptions() : null,
-          choosing && !options?.agent
-            ? import('./formats/ask-options').then((m) => m.askOptions)
-            : null,
+          choosing && !options?.agent ? loadOnUse().then((m) => m.askOptions()) : null,
         ])
         if (cards?.hasOptions(type)) {
           const answer = askOptions
@@ -470,13 +437,15 @@ export async function mountEditor(
             : file
         // written under the format's name; the picture takes it only in `saved`, which a copy
         // in another format (an export, shell.md › Save as type) never calls
-        const same = !format || (own && typeFor(original?.name ?? '') === type)
-        if (original && !doc.dirty && !converted && same) {
+        const asOpened = !recovered || options?.background
+        if (original && !doc.dirty && !converted && !format && asOpened) {
           written.set(original.bytes, doc.savePoint())
           return { file: { ...original, rev } }
         }
         // in an object, so that the promise does not hold a recovery copy's turn
-        return { file: capture(type, named(name), picked, options?.background) }
+        return {
+          file: capture(type, named(name), picked, options?.background, options?.small),
+        }
       }
       if (options?.background && props.editor) {
         const context = props.editor.context()
@@ -514,6 +483,7 @@ export async function mountEditor(
         if (!point) return
         original = file
         converted = false
+        recovered = false
         doc.markSaved(point)
       }
       if (props.editor) void props.editor.enqueue(adopt, false)
@@ -551,7 +521,7 @@ export async function mountEditor(
     async insertLibraryItem(item) {
       const ctx = props.editor?.context()
       if (item.library !== 'pictures' || !ctx) return false
-      const { prepareLibraryPicture } = await import('./library/actions')
+      const { prepareLibraryPicture } = await (await loadOnUse()).libraryActions()
       return prepareLibraryPicture(
         ctx,
         item.file,

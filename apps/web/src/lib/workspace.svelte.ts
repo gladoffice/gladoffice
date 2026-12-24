@@ -20,19 +20,18 @@ export {
   serialize,
   autosave,
   exportFromEditor,
-  removeOwnRecovery,
   currentTabFormat,
   requestSave,
+  saveEnded,
   saveTab,
   saveAsReopens,
   captureTab,
-  replacedFontsOf,
   markTabSaved,
-  markSaved,
   captureRev,
-  savedMessage,
+  took,
   localVersionsSettled,
 } from './workspace/save'
+export { replacedFontsOf } from './workspace/save-fonts'
 export {
   closeTab,
   reopenIn,

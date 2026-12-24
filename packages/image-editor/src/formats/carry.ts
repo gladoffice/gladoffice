@@ -3,10 +3,12 @@
 // image-editor.md, What a file holds beside the picture). Loaded by a save of an opened file.
 import { concat, pngChunk } from '@gladoffice/platform/png'
 import { isGladimagePackage } from '@gladoffice/platform/zip-head'
+import type { LayerData, SaveType } from '../codec'
 import { jpegSegments } from '@gladoffice/ooxml-repair/jpeg'
 import { webpChunks } from '@gladoffice/ooxml-repair/webp'
 import { zlibSync } from 'fflate'
 import { latin1 as text, tiffAt, viewOf } from './ifd'
+import type { SaveOptions } from './save-options'
 import { ICC_ID, isRgbProfile, jpegParts, tiffPage, XMP_ID } from './losses'
 import { gladImageProfile, withKept } from './gladimage'
 import { pngParts, withChunksAfterHead, withPngChunks } from './png-info'
@@ -22,10 +24,12 @@ interface Parts {
   icc?: Uint8Array | undefined
   /** the browser converted the samples to sRGB from the file's profile */
   converted?: boolean
+  /** dots to a unit as the file has them: a PNG's pHYs, or the unit and dots of a JPEG's JFIF */
+  density?: Uint8Array | undefined
   /** a TIFF's own tags */
   tags?: Tag[]
-  /** a PSD's resolution resource */
-  resolution?: Uint8Array | undefined
+  /** a PSD's settings of the whole document */
+  settings?: [number, Uint8Array][]
 }
 
 const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
@@ -42,7 +46,10 @@ const TIFF_SIZES = [282, 283, 296]
 const [XMP_TAG, IPTC_TAG, ICC_TAG] = [700, 33723, 34675]
 
 /** Photoshop's image resources, in a PSD and in a JPEG's APP13 */
-const [RESOLUTION, IPTC, ICC, PSD_EXIF, PSD_XMP] = [1005, 1028, 1039, 1058, 1060]
+const [IPTC, ICC, PSD_EXIF, PSD_XMP] = [1028, 1039, 1058, 1060]
+/** the grid and guides; a PSD's settings: its resolution, light angle and altitude, and pixel shape */
+const GRID = 1032
+const PSD_SETTINGS = [1005, 1037, 1049, 1064, GRID]
 
 /**
  * the EXIF block for an upright picture, without its thumbnail (the picture before the edit);
@@ -84,16 +91,21 @@ function uprightExif(block: Uint8Array, converted: boolean): Uint8Array | undefi
 
 /**
  * the XMP packet for an upright picture, without what the saved file has not: thumbnails, an
- * extended part, a motion photo's video, a gain map, and our own PSD's texts and paper (psd-text.ts)
+ * extended part, a motion photo's video, a gain map, and our own PSD's texts and paper (psd-text.ts);
+ * nor what repeats the picture's layers, which an edit may have taken out: the words of Photoshop's
+ * type layers, its log of the edits, the files and documents placed in it
  */
 function uprightXmp(packet: Uint8Array): Uint8Array {
   const xml = new TextDecoder().decode(packet)
   const out = xml
     .replace(/(tiff:Orientation(?:=["']|>))\d/g, (_, name: string) => `${name}1`)
-    .replace(/<((?:xmp|xap):Thumbnails|Container:Directory)\b[^>]*>[\s\S]*?<\/\1>/g, '')
+    .replace(
+      /<((?:xmp|xap):(?:Thumbnails|PageInfo)|(?:xmp|xap)MM:(?:Ingredients|Manifest|Pantry)|photoshop:(?:TextLayers|DocumentAncestors|History)|Container:Directory)\b[^>]*>[\s\S]*?<\/\1>/g,
+      '',
+    )
     .replace(/<((?:hdrgm|gladoffice):\w+|\w+:(?:MotionPhoto|MicroVideo)\w*)>[^<]*<\/\1>/g, '')
     .replace(
-      /\s+(?:xmpNote:HasExtendedXMP|hdrgm:\w+|\w+:(?:MotionPhoto|MicroVideo)\w*)=(["'])[^"']*\1/g,
+      /\s+(?:xmpNote:HasExtendedXMP|photoshop:History|hdrgm:\w+|\w+:(?:MotionPhoto|MicroVideo)\w*)=(["'])[\s\S]*?\1/g,
       '',
     )
     .replace(/<rdf:Description rdf:about="" xmlns:gladoffice="[^"]*"><\/rdf:Description>/g, '')
@@ -143,7 +155,13 @@ function partsOf(b: Uint8Array, raw: boolean): Parts {
       xmp: all.get(PSD_XMP),
       iptc: all.get(IPTC),
       icc: all.get(ICC),
-      resolution: all.get(RESOLUTION),
+      settings: PSD_SETTINGS.flatMap((id): [number, Uint8Array][] => {
+        const data = all.get(id)
+        // the grid without the guides, whose places an edit moves
+        return data
+          ? [[id, id === GRID ? concat([data.subarray(0, 12), new Uint8Array(4)]) : data]]
+          : []
+      }),
     }
   }
   if (jpegSegments(b)) {
@@ -156,6 +174,7 @@ function partsOf(b: Uint8Array, raw: boolean): Parts {
       xmp: bodies(0xe1, XMP_ID)[0],
       iptc: resourcesIn(photoshop, 0, photoshop.length).get(IPTC),
       converted: jpegParts(b, 0xe2, ICC_ID).length > 0,
+      density: text(b, 6, 10) === 'JFIF' ? b.subarray(13, 18) : undefined,
     }
   }
   const chunks = webpChunks(b)?.list
@@ -197,9 +216,10 @@ function partsOf(b: Uint8Array, raw: boolean): Parts {
   }
 }
 
-function jpegWith(b: Uint8Array, { exif, xmp, iptc, icc }: Parts): Uint8Array {
+function jpegWith(b: Uint8Array, { exif, xmp, iptc, icc, density }: Parts): Uint8Array {
   const list = jpegSegments(b)?.list
   if (!list) return b
+  if (density?.length === 5 && text(b, 6, 10) === 'JFIF') b.set(density, 13)
   // a segment holds at most 65,533 bytes; a longer EXIF, XMP or IPTC does not fit a JPEG
   const segment = (marker: number, ...body: Uint8Array[]) => {
     const length = body.reduce((n, p) => n + p.length, 2)
@@ -312,7 +332,7 @@ function tiffWith(b: Uint8Array, tags: Tag[]): Uint8Array {
 }
 
 /** our own PSD with the parts among its image resources; its own XMP (psd-text.ts) goes into the carried */
-function psdWith(b: Uint8Array, { exif, xmp, iptc, icc, resolution }: Parts): Uint8Array {
+function psdWith(b: Uint8Array, { exif, xmp, iptc, icc, settings = [] }: Parts): Uint8Array {
   const { start, end, all } = psdResources(b)
   const own = all.get(PSD_XMP)
   const [ours] =
@@ -325,17 +345,62 @@ function psdWith(b: Uint8Array, { exif, xmp, iptc, icc, resolution }: Parts): Ui
     packet = joined === xml ? own : new TextEncoder().encode(joined)
   }
   for (const [id, data] of [
-    [RESOLUTION, resolution],
+    ...settings,
     [IPTC, iptc],
     [ICC, icc],
     [PSD_EXIF, exif],
     [PSD_XMP, packet],
   ] as const)
     if (data) all.set(id, data)
+  return withResources(b, { start, end, all })
+}
+
+function withResources(b: Uint8Array, { start, end, all }: ReturnType<typeof psdResources>) {
   const blocks = concat([...all].map(([id, data]) => resource(id, data)))
   const out = concat([b.subarray(0, start), blocks, b.subarray(end)])
   viewOf(out).setUint32(start - 4, blocks.length)
   return out
+}
+
+/** the resource a recovery copy keeps its file's parts in: Photoshop leaves 4000 to 4999 to plug-ins */
+const [OWN, OWN_ID] = [4719, 'GladOffice\0']
+
+/** what a recovery copy keeps beside its PSD (codec.ts, recoveryBytes) */
+export interface OwnParts {
+  /** the parts of the picture's own file, as one pixel saved in its format */
+  file: Uint8Array
+  /** the save options chosen for that format */
+  chosen: [SaveType, SaveOptions][]
+  /** each layer's place in an animation, which PSD has none of */
+  timing: Pick<LayerData, 'delay' | 'anim'>[]
+  /** the names of the adjustment layers PSD has none of, which are pixels in the copy */
+  flattened?: string[]
+}
+
+/** a recovery copy: the PSD `b` with `own` */
+export function withOwnParts(b: Uint8Array, { file, ...rest }: OwnParts): Uint8Array {
+  const resources = psdResources(b)
+  const told = new TextEncoder().encode(`${JSON.stringify(rest)}\0`)
+  resources.all.set(OWN, concat([ascii(OWN_ID), told, file]))
+  return withResources(b, resources)
+}
+
+/** what `withOwnParts` put into a PSD; none in any other PSD, or a damaged one */
+export function ownParts(b: Uint8Array): OwnParts | undefined {
+  try {
+    const data = psdResources(b).all.get(OWN)
+    if (!data || text(data, 0, OWN_ID.length) !== OWN_ID) return undefined
+    const end = data.indexOf(0, OWN_ID.length)
+    const {
+      chosen,
+      timing,
+      flattened = [],
+    } = JSON.parse(new TextDecoder().decode(data.subarray(OWN_ID.length, end))) as OwnParts
+    return { file: data.slice(end + 1), chosen, timing, flattened }
+  } catch (error) {
+    if (error instanceof RangeError || error instanceof SyntaxError) return undefined
+    throw error
+  }
 }
 
 /**
@@ -358,7 +423,7 @@ function withParts(bytes: Uint8Array, parts: Parts, source: Uint8Array): Uint8Ar
   const icc = parts.icc && isRgbProfile(parts.icc) ? parts.icc : undefined
   const exif = parts.exif && uprightExif(parts.exif, !!parts.converted)
   const xmp = parts.xmp && uprightXmp(parts.xmp)
-  const { iptc, resolution, tags = [] } = parts
+  const { iptc, settings, density, tags = [] } = parts
   if (tiffAt(bytes, 0)) {
     if (xmp) tags.push([XMP_TAG, 1, xmp])
     if (iptc) tags.push([IPTC_TAG, 7, iptc])
@@ -367,23 +432,21 @@ function withParts(bytes: Uint8Array, parts: Parts, source: Uint8Array): Uint8Ar
   }
   if (isGladimagePackage(bytes)) return withKept(bytes, source, icc)
   if (isPsd(bytes))
-    return exif || xmp || iptc || icc || resolution
-      ? psdWith(bytes, { exif, xmp, iptc, icc, resolution })
+    return exif || xmp || iptc || icc || settings?.length
+      ? psdWith(bytes, { exif, xmp, iptc, icc, settings: settings ?? [] })
       : bytes
   if (!isPng(bytes)) {
-    if (!webpChunks(bytes))
-      return exif || xmp || iptc || icc ? jpegWith(bytes, { exif, xmp, iptc, icc }) : bytes
+    if (!webpChunks(bytes)) return jpegWith(bytes, { exif, xmp, iptc, icc, density })
     return exif || xmp || icc ? webpWith(bytes, { exif, xmp, icc }) : bytes
   }
-  if (!exif && !xmp && !icc) return bytes
+  const dots = density?.length === 9 && density
+  if (!exif && !xmp && !icc && !dots) return bytes
   // an encoder's own sRGB chunk would contradict the profile
   const plain = icc ? withPngChunks(bytes, new Uint8Array(), new Set(['sRGB'])) : bytes
   return withChunksAfterHead(plain, [
     ...(icc ? [pngChunk('iCCP', concat([ascii('ICC\0\0'), zlibSync(icc)]))] : []),
+    ...(dots ? [pngChunk('pHYs', dots)] : []),
     ...(exif ? [pngChunk('eXIf', exif)] : []),
-    // a PNG's own text chunks are carried whole already (withPngInfo)
-    ...(xmp && !isPng(source)
-      ? [pngChunk('iTXt', concat([ascii('XML:com.adobe.xmp\0\0\0\0\0'), xmp]))]
-      : []),
+    ...(xmp ? [pngChunk('iTXt', concat([ascii('XML:com.adobe.xmp\0\0\0\0\0'), xmp]))] : []),
   ])
 }

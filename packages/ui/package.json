@@ -21,6 +21,7 @@
     "./ai-panel-prefs-store": "./src/ai-panel-prefs-store.ts",
     "./canvas-scroll": "./src/canvas-scroll.ts",
     "./color": "./src/color.ts",
+    "./css-colors": "./src/css-colors.ts",
     "./content-frame": "./src/content-frame.ts",
     "./content-preview": "./src/content-preview.ts",
     "./css-baseline": "./src/css-baseline.ts",

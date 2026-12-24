@@ -92,10 +92,10 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
     'accent1 accent2 accent3 accent4 accent5 accent6 dk1 dk2 folHlink hlink lt1 lt2',
   'doc.theme.fonts': 'major minor',
   'element.animation':
-    'at byParagraph delay duration easing effect order params path pptxPreset sound split sync trigger',
+    'at byParagraph clickOn delay duration easing effect order params path pptxPreset sound split sync trigger',
   'element.animation.sound': 'name src',
   'element.animations[]':
-    'at byParagraph delay duration easing effect order params path pptxPreset sound split sync trigger',
+    'at byParagraph clickOn delay duration easing effect order params path pptxPreset sound split sync trigger',
   'element.animations[].sound': 'name src',
   'element.clipShape': 'circle ellipse inset polygon round',
   'element.layout':

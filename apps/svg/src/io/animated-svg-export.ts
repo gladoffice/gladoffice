@@ -14,6 +14,7 @@ import type { BoneAnimation } from '../bones/bake'
 import type { BoneId, BoneLocal } from '../bones/types'
 import { EASING_PRESETS } from '../engine/easing'
 import { arePathDataCompatible } from '../engine/interpolate'
+import { drawnPath } from '../engine/path-edit'
 import { sampleTrack } from '../engine/sample'
 import { sampledProjectAt } from '../engine/apply'
 import {
@@ -259,12 +260,15 @@ function pathSmil(
   track: AnimTrack,
   duration: number,
   loop: boolean,
-  nodeId: string,
+  node: SceneNode,
 ): {
   animation: string
   warning: string
 } {
-  const points = animationPoints(track, duration)
+  const points = animationPoints(track, duration).map((point) => ({
+    ...point,
+    value: drawnPath(node, String(point.value)),
+  }))
   const pathValues = points.map((point) => String(point.value))
   const compatible = arePathDataCompatible(pathValues)
   if (!compatible) {
@@ -278,7 +282,7 @@ function pathSmil(
         keyTimes: points.map((point) => formatSvgNumber(point.offset)).join(';'),
         values: pathValues.join(';'),
       })}/>`,
-      warning: `<!-- Warning: incompatible pathD commands for node ${safeComment(nodeId)}; using discrete animation. -->`,
+      warning: `<!-- Warning: incompatible pathD commands for node ${safeComment(node.id)}; using discrete animation. -->`,
     }
   }
 
@@ -776,7 +780,7 @@ export function exportAnimatedSvg(
     }
 
     const pathTrack = tracks.get('pathD')
-    const path = pathTrack ? pathSmil(pathTrack, project.duration, opts.loop, node.id) : null
+    const path = pathTrack ? pathSmil(pathTrack, project.duration, opts.loop, node) : null
     animatedNodes.set(node.id, {
       className,
       pathAnimation: path?.animation ?? '',

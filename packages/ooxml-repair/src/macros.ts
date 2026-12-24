@@ -3,7 +3,8 @@
 // holds a VBA project. Docs, Sheets and the CLI drop it with this one helper when a
 // macro-enabled document is saved in a format without macros.
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
-import { resolveTarget } from './package'
+import { mainPart } from './main-part'
+import { addOverride, resolveTarget } from './opc'
 import { attr, children, localName, parse, serialize, setAttr, touch, type El } from './xml'
 import { entryTimes } from './zip'
 
@@ -29,7 +30,7 @@ const PLAIN_TEMPLATES = {
   [`${OOXML}presentationml.template.main+xml`]: `${OOXML}presentationml.presentation.main+xml`,
 }
 
-/** every template's main content type and the document's it makes, macros kept */
+/** every template's (and a macro show's) main content type and the document's it makes, macros kept */
 const TEMPLATE_DOCUMENT = {
   ...PLAIN_TEMPLATES,
   'application/vnd.ms-word.template.macroEnabledTemplate.main+xml':
@@ -37,6 +38,8 @@ const TEMPLATE_DOCUMENT = {
   'application/vnd.ms-excel.template.macroEnabled.main+xml':
     'application/vnd.ms-excel.sheet.macroEnabled.main+xml',
   'application/vnd.ms-powerpoint.template.macroEnabled.main+xml':
+    'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
+  'application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml':
     'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
 }
 
@@ -91,6 +94,17 @@ export function templateAsDocument(bytes: Uint8Array): Promise<Uint8Array> {
   return repackage(bytes, TEMPLATE_DOCUMENT, { dropVba: false, generated: false })
 }
 
+/**
+ * A Word document as the template of its kind, .docx as .dotx and .docm as .dotm, as Docs' Save
+ * as type writes it: only the main part's content type changes.
+ */
+export function documentAsTemplate(bytes: Uint8Array): Promise<Uint8Array> {
+  const templates = Object.entries(TEMPLATE_DOCUMENT)
+    .filter(([template]) => template.includes('word'))
+    .map(([template, document]) => [document, template])
+  return repackage(bytes, Object.fromEntries(templates), { dropVba: false, generated: false })
+}
+
 /** the package with its main content types mapped by `mainTypes`, the VBA project dropped on request */
 async function repackage(
   bytes: Uint8Array,
@@ -129,6 +143,8 @@ async function repackage(
     return bytes
   const types = parse(typesText)
   if (types) {
+    const rels = parse(decoder.decode(parts['_rels/.rels'] ?? new Uint8Array()))?.root
+    const main = mainPart(children(types.root), rels ? children(rels) : [], attr, resolveTarget)
     const left = Object.keys(parts).filter((name) => !removed.has(name))
     for (const node of children(types.root)) {
       const type = attr(node, 'ContentType') ?? ''
@@ -141,7 +157,11 @@ async function repackage(
         if (!left.some((name) => name.toLowerCase().endsWith(`.${ext}`))) cut(node)
       }
     }
-    rewritten.set('[Content_Types].xml', encoder.encode(types.head + serialize(types.root)))
+    // a Default types other parts too, so a main part typed by one takes an Override of its own
+    const own = !main.override && mainTypes[main.contentType ?? '']
+    const text = types.head + serialize(types.root)
+    const typed = own ? addOverride(text, main.path.slice(1), own) : text
+    rewritten.set('[Content_Types].xml', encoder.encode(typed))
   }
   const times = entryTimes(bytes)
   const fallback = times.values().next().value ?? new Date(1980, 0, 1)

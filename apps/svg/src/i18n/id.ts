@@ -397,6 +397,7 @@ export default {
   'toast.openFailed': 'Tidak dapat membuka file tersebut.',
   'toast.importLottieFailed': 'Tidak dapat mengimpor file Lottie tersebut.',
   'toast.placeImageFailed': 'Tidak dapat menyisipkan gambar itu.',
+  'toast.pressToPaste': 'Tekan {key} untuk menempel',
 
   'io.importedLottieName': 'Lottie yang diimpor',
 
@@ -548,7 +549,13 @@ export default {
   'io.svg.definitionHoisted': '{count} definisi dipindahkan ke <defs>.',
   'io.svg.cssUnsupported':
     'Aturan CSS yang tidak didukung dipertahankan sebagai stylesheet: {selectors}.',
+  'io.svg.cssStripped':
+    'Bagian stylesheet yang dimuat dari luar file, seperti font tertaut, telah dihapus.',
   'io.svg.scriptStripped': 'Skrip dan event handler dihapus dari markup yang diimpor.',
+  'io.svg.nestedTooDeep':
+    'Gambar ini tidak dapat dibuka: grupnya bertingkat lebih dari {levels} level. Pisahkan sebagian grup di aplikasi tempat gambar ini dibuat.',
+  'io.svg.linkedPictures':
+    '{count} gambar tertaut tidak dimuat dan tampil kosong. Alamatnya tetap ada di file.',
   'io.svg.scriptPreserved':
     'Elemen <script> tingkat root dipertahankan di header dokumen; elemen ini tidak dijalankan di editor.',
   'io.svg.scriptSaved': 'Skrip milik file ikut disimpan di dalamnya.',

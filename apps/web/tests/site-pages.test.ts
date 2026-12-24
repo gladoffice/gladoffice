@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { htmlDir, htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
 import { JSDOM, type DOMWindow } from 'jsdom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import { loadShellComponents } from '../config/topbar-renderer'
 import {
@@ -1156,8 +1156,7 @@ describe('site pages', () => {
     summary.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
     expect(menu.open).toBe(true)
     menu.dispatchEvent(Object.assign(new Event('pointerleave'), { pointerType: 'mouse' }))
-    await new Promise((resolve) => dom.window.setTimeout(resolve, 280))
-    expect(menu.open).toBe(false)
+    await vi.waitFor(() => expect(menu.open).toBe(false))
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
     summary.focus()
     expect(menu.open).toBe(true)
@@ -1482,6 +1481,13 @@ describe('site pages', () => {
     }
   })
 
+  it('the privacy page says what a connected AI tool sees of open and recent files', () => {
+    const page = files['privacy.html']!
+    expect(page).toContain('it reads without asking you again')
+    expect(page).toContain('The lists hold nothing of what is in the files.')
+    expect(page).toContain('whether that file is open in GladOffice and has unsaved changes')
+  })
+
   it('the privacy page ends with its date in the page language', () => {
     expect(PRIVACY_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     const last = (html: string) => {
@@ -1489,9 +1495,9 @@ describe('site pages', () => {
       return main.slice(main.lastIndexOf('<p'))
     }
     expect(last(files['privacy.html']!)).toContain(
-      `<time datetime="${PRIVACY_UPDATED}">December 11, 2026</time>`,
+      `<time datetime="${PRIVACY_UPDATED}">December 24, 2026</time>`,
     )
-    expect(last(files['zh/privacy.html']!)).toContain('2026年12月11日')
+    expect(last(files['zh/privacy.html']!)).toContain('2026年12月24日')
     for (const lang of LANGS) {
       const date = new Intl.DateTimeFormat(htmlLang(lang), {
         dateStyle: 'long',

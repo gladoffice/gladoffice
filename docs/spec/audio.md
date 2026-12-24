@@ -48,7 +48,10 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
 chance match further in`, `an M4A above 65,535 Hz gives the rate its track counts time in`.
 - A WAV is read by audio-core's own reader in every browser and in the CLI: PCM (8 to 32
   bits), float and WAVE_FORMAT_EXTENSIBLE, in a RIFF, RF64 or BW64 file (the over-4-GB
-  form recorders write; its 0xFFFFFFFF data size reads as the bytes there are).
+  form recorders write; its 0xFFFFFFFF data size reads as the bytes there are). A recorder
+  that never closed its file left the sizes of an empty one: the bytes there are are read
+  too. Acceptance (`packages/audio-core/tests/wav.test.ts`): `a WAV whose recorder never
+closed it opens with the sound that is there`.
 - **Save** writes the opened file's own format when the editor encodes it, else the
   document becomes a WAV of the same name, unsaved, as the image editor does with
   formats it only opens; a note in the toolbar's line says so when it opens ("This
@@ -255,8 +258,8 @@ frames, its date and time frames as one date, and leaves out what a field cannot
 tag for, or an encoding without a writer`, `readSoundTags reports more
 ambiguous tags as unreadable (review r6)`, `readSoundTags reads an ID3v2.3 comment whose
 empty description is UTF-16 with a BOM`, `neither reading nor tagging changes a Node Buffer
-the caller holds`, `a WAV is read only in the allowed layout: any other chunk locks its
-Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with a cue sheet,
+the caller holds`, `a WAV is read only in a layout this version knows; an id3 or bext chunk
+locks its Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with a cue sheet,
 application or picture block keeps its Info editable: every encode carries them`, `an Info
 edit of a FLAC with cover art keeps its picture blocks byte for byte`, `a sound edit saved into
 a FLAC keeps its cue sheet and application blocks byte for byte, in order`, `writeSoundInfo leaves out and
@@ -344,8 +347,8 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
   refused (gladaudio.md, One save rule).
 - **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
   its tracks at the document's rate and channels.
-- **Recovery** copies of a project tab are projects. A sound file's tab writes its recovery
-  copies as WAV, whatever format the tab saves as (owner decision, 2026-12-17): the file's own
+- **Recovery** copies of a project tab are projects. A sound file's tab of one plain track writes
+  its recovery copies as WAV, whatever format the tab saves as (owner decision, 2026-12-17): the file's own
   depth (16-bit, 24-bit, or 32-bit float for a float WAV), named `<name>.wav`, with its labels
   as cue points. A WAV is quick and lossless: an MP3, FLAC or Opus encode of a long sound
   outlasted the shell's capture timeout, and a restore would lose a generation. A restored
@@ -354,6 +357,21 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
   never pile up. Acceptance (`apps/audio/tests/save-safety.test.ts`): `a recovery copy of an
 MP3 tab is a WAV of the sound, named .wav`, `a new recovery capture cancels the encode of the
 last one`.
+  **More than one plain track** (decision 2026-12-24): a WAV holds only the mix, so a sound file's tab that is
+  more than one plain track (a second track; a mute, solo, volume, pan, ducking or colour; a
+  gap before or between its clips, or a clip faded or with its own volume; clips that adjoin, as a cut leaves them, are plain) writes its copy as a project,
+  `<name>.gladaudio`, marked `asNew` (shell.md, Restore): a restored WAV had one track, and was silent when
+  the only track with sound was muted. Its sounds are the files a save writes, FLACs where a sound
+  has none yet: they and the ZIP are made in the encode Worker, as for every save of a project (ten
+  minutes of stereo held the page for seconds), and a sound's file is kept for the next copy. One plain track stays a WAV, without the track's name.
+  A Save or a newer copy stops the Worker. Where a project cannot be
+  made (over the 2 GiB or eight channels a reader takes, a failing Worker) or storage has no
+  room for it (`EditorSaveOptions.small`), the copy is the WAV of the mix, marked `saveAsFirst`.
+  Acceptance (`apps/audio/tests/save-safety.test.ts`): `a recovery copy of a sound tab with
+tracks or a mixer setting is a project`, `a project that cannot be made leaves the mix as the
+recovery copy`; (`recovery-tags.test.ts`): `keeps the tags and the cover through one cut, whose
+two clips adjoin`; (`encode-resample.test.ts`): `a project's sounds and ZIP are made in the encode Worker, a sound once, and the document keeps its samples`, `a stopped
+recovery copy of a project terminates the encode Worker`.
   **A restored tab never writes less over the file than it had.** A WAV cannot hold an ID3
   frame, a Vorbis comment or a FLAC's cover, so the copy of an MP3, FLAC or Opus also keeps the
   start of that file, up to its sound, and the document's Info in one private chunk (`gSrc`,
@@ -475,7 +493,9 @@ selection cuts short, the buttons and time never`, `with a selection Play stops 
   gating), Noise reduction (spectral subtraction from a noise profile taken from a
   selection), Remove silence (threshold and minimum length), Tempo without pitch (WSOLA),
   Pitch (tempo change then resampling), EQ (low shelf, three peaks, high shelf:
-  biquads), Reverse.
+  biquads), Reverse. Tempo's search compares every channel with itself, so channels that
+  cancel each other in a sum keep their level (`packages/audio-core/tests/effects.test.ts`: `tempo keeps the level
+of channels that cancel each other`).
   The Effects menu takes the keyboard when it opens (the first effect focused, Up and Down
   go round, Home and End, Escape closes it and gives the focus back to Effects). Focus
   moving to another control outside closes it; focus moving to nothing or to the editor around
@@ -491,7 +511,8 @@ undoes` and `Audio: an effect dialog takes the dialog frame`. An
   keys do not act behind it, and a message in the toolbar goes when it opens. A value
   outside its field's range is brought to the nearest end, an empty field takes its
   default; an effect that still fails keeps the dialog open with its settings and says
-  why there.
+  why there. A dialog closed while its Preview is still being made plays nothing (`Cancel
+before a Preview is ready leaves it silent`).
 - **Noise reduction in two steps** (owner decision #25, A-N5, 2026-11-14). Its dialog is
   modeless: it floats at the top right of the tracks with no backdrop, so the selection
   can be changed on the waveform, and the editor's keys work, while it is open. It reads
@@ -517,7 +538,14 @@ the sound on both sides of the point and shortens the track`.
   the microphone only on Record; a level meter while recording, and the time shows how
   long it has recorded). The track is "Recording n", the first free number; in a
   document of one empty track (a new one) the recording takes that track's place, in the
-  same undo step. Stop recording, or the transport's Stop, ends it. A microphone the
+  same undo step. The browser's voice processing is off (echo cancellation, noise
+  suppression, automatic gain), as the take may be an instrument: it takes a held note for
+  noise and turns it down by about 19 dB within 4 seconds, for good. The transport is
+  stopped while recording, so there is no echo to cancel; noise and level are the effects'
+  to change afterwards. The take has the channels the device gives. (The other microphones
+  differ by purpose: a video's voice-over keeps the processing, video.md, 3. Audio rows;
+  Record melody only the echo cancellation, music/hum.md; Screen Recording opens no
+  microphone.) Stop recording, or the transport's Stop, ends it. A microphone the
   browser blocked (`NotAllowedError`) says so and where to allow it; any other failure
   says the microphone is not available. A message in the toolbar is about the last
   command: the next click on a button clears it. A microphone the browser grants after the
@@ -532,8 +560,15 @@ disappears ends the recording and keeps the take`). A recorder that cannot start
   microphone was given releases it (`a recording that cannot start releases the microphone`). A take that does not decode is offered as
   a download of its own bytes (`EditorContext.exportFile`, "Recording 1.webm", the extension by the
   recorder's type), with
-  the decoder's message: a take is never lost to its decoding (area review, 2026-12-17). Until it
-  is a track or saved the tab stays busy and Record waits.
+  the decoder's message: a take is never lost to its decoding (area review, 2026-12-17). So is
+  a take the document cannot take, as a read-only project of a newer minor or one too long for
+  memory, with its message, and Record works again
+  (`a take recorded in a read-only project is offered as a file`, project.test.ts; `a take that
+cannot be added is offered as a download, and Record works again`). When the download is
+  dismissed, by the user or by another save prompt that takes its place, or cannot be written,
+  the editor says that the recording was not kept, and why (`says that a take is not kept when
+its download is dismissed`, `… fails`). Until it
+  is a track, saved or said to be lost the tab stays busy and Record waits.
   Acceptance (`apps/audio/tests/save-safety.test.ts`): `the tab is busy while recording`, `a
 take that does not decode is offered as a download`.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
@@ -841,7 +876,8 @@ changed since the save.
   the `cue ` chunk holds each label's frame, a `LIST` chunk of type `adtl` its text (`labl`)
   and a range's length (`ltxt`, purpose `rgn `), the way sound editors that keep markers in
   a WAV write them; opening a WAV with cue points shows them as labels (a cue point without
-  a text is "Marker n"; the reader loads only when the file has a `cue ` chunk). FLAC, MP3,
+  a text is "Marker n"; a text that is not UTF-8 is read as Windows-1252, as older sound
+  editors wrote it; the reader loads only when the file has a `cue ` chunk). FLAC, MP3,
   M4A and Ogg do not keep them: Save or Save As in one of those with labels in the document
   carries the notice "Labels are kept only in WAV files; this file was saved without them."
   The multitrack project file (`.gladaudio`, Project file) keeps them too.
@@ -858,7 +894,8 @@ changed since the save.
 
 Acceptance: `packages/audio-core/tests/labels.test.ts`: `label ops add, move, rename and remove
 labels as one undo step each batch`, `labels round-trip through a WAV as cue points with texts
-and range lengths`, `each range label becomes a part of the mix named by its place and text`;
+and range lengths`, `a label an older sound editor wrote in Windows-1252 reads as it was typed`,
+`each range label becomes a part of the mix named by its place and text`;
 `apps/audio/tests/labels.test.ts`: `Add label names the selection and Enter keeps the text
 typed; a click selects its range`, `a WAV opens with its labels and saves them back; another
 format says it leaves them out`, `Export label ranges writes a ZIP of one WAV per range

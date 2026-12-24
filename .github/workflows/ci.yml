@@ -123,6 +123,11 @@ jobs:
       - name: Check composition keys go through the helper
         run: bun run check:composing
 
+      # A date, a number or a sorted list without a locale follows the computer's
+      # (docs/spec/quality.md, Code: The computer's locale).
+      - name: Check dates and sorting name their locale
+        run: bun run check:locale-calls
+
       # A test that compares elapsed time with a fixed limit fails on a busy machine:
       # budgets go through expectBudget (docs/testing/e2e.md, Timing in tests).
       - name: Check timing assertions in tests
@@ -183,6 +188,10 @@ jobs:
       # platformShortcuts shows in the system's form (docs/spec/quality.md, Shortcut display).
       - name: Check shortcuts are in Mac notation
         run: bun run check:shortcut-notation
+
+      # Our changes to GenOffice's engines stay the lines UPSTREAM.md lists, so its updates merge.
+      - name: Engines keep to their record of upstream
+        run: bun run check:upstream
 
       # A workspace imports another only through its package exports, never by a relative
       # path out of its own folder (tools/check-imports.mjs, docs/spec/architecture.md).

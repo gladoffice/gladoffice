@@ -181,13 +181,17 @@ at the slide on show`, `PresenterView.controls.test.ts`).
       while the pen or the laser is up. In its window the page's click still goes full screen
       first (not with the pen or the laser). A click beside a link turns no page here. A zoom with Return to zoom comes back
       to its slide after its target (a section's last shown slide), as in Present; the presenter's
-      next-slide preview shows that slide.
+      next-slide preview shows that slide. A followed zoom zooms into its slide in both windows,
+      in place of that slide's transition, as in Present. Where no link is, a click on an object
+      that starts effects plays them in both windows (design-slide-tools.md, Effects started by a
+      click on an object).
     - **Clips** (2026-12-24): a clip's copies in the two windows are one clip (`ShowClips`,
       `components/show/show-clips.ts`, held by the session): play, pause, a jump and the speed in
       either window's player reach the other; a copy that ends leaves the other its own end, and
       one that starts late never moves the other back. While both play, the presenter's silent
       copy is brought back when it has drifted 0.3 s from the audience's (looked at every 5 s);
-      the audience's is never moved for that. A copy the browser pauses because its
+      the audience's is never moved for that, nor when the presenter's copy of a looping clip
+      starts again. A copy the browser pauses because its
       window is minimised or covered (Chromium, a silent clip) stops alone, and catches up with
       the other when it plays again. The
       timeline's Play, Pause and Stop command the audience's copy, which the presenter's
@@ -263,6 +267,7 @@ full screen there; other keys move the show`, `a click on the slides asks for fu
       `a link in the presenter window goes to its slide in both windows`, `a link on the audience
 page goes to its slide once it is full screen`, `a web link opens from the window clicked`,
       `Return to zoom comes back to the zoom’s slide in both windows, also from the last slide`,
+      `a followed zoom zooms into its slide in both windows, a plain link does not`,
       `a section zoom comes back after the section’s last shown slide`;
       (`PresenterView.test.ts`) `play, pause and a jump in the presenter window reach the
 audience's clip`, `the audience's player moves the presenter's copy, which never stops it at

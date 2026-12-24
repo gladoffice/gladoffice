@@ -21,6 +21,7 @@ import {
   type AudioOpModules,
   type AudioOpsResult,
 } from '@gladoffice/audio-core/ops'
+import { LIMITS } from '@gladoffice/audio-core/project-fields'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EditorContext, LibraryApply } from '@gladoffice/platform'
 import { inSlices } from '@gladoffice/platform/slices'
@@ -35,6 +36,7 @@ import {
   cancelled,
   HeardMix,
   PREVIEW,
+  takeOps,
   taskText,
   type Heard,
   type Selection,
@@ -106,7 +108,7 @@ export class AudioController {
   #frame = 0
   #mix = new HeardMix()
   /** the Play still mixing, and the frame it will start from; Pause, Stop or a later Play ends it */
-  #pending: { from: number } | undefined
+  pending: { from: number } | undefined
   #heard: Heard | undefined
 
   constructor(
@@ -383,15 +385,6 @@ export class AudioController {
     if (this.doc.redo()) this.#changed()
   }
 
-  /** Undo or Redo, and on from the same second as after a pause (ai.md, Hear an AI edit) */
-  switchSide(step: 'undo' | 'redo'): void {
-    const plays = !this.previewing && (this.playing || !!this.#pending)
-    const at = this.#pending?.from ?? (plays ? this.player.position() : this.playhead)
-    this[step]()
-    this.seekTo(at)
-    if ((this.paused = plays && at < this.doc.length)) void this.play()
-  }
-
   /** a file decoded to the document's rate and channel count; "Decoding…" with Cancel, or
    * without it for a recording, which must not be lost */
   async #load(file: Blob, cancellable = true): Promise<Channels | undefined> {
@@ -489,7 +482,9 @@ export class AudioController {
   async importAudio(): Promise<void> {
     const file = await this.pickFile()
     const channels = file && (await this.#load(file))
-    if (channels) this.#newTrack(file.name.replace(/\.[^.]+$/, ''), channels, this.selection.start)
+    if (!channels) return
+    const name = [...file.name.replace(/\.[^.]+$/, '')].slice(0, LIMITS.trackName).join('')
+    this.#newTrack(name, channels, this.selection.start)
   }
 
   /** a built-in sound effect, rendered at the document's rate, played once on its own */
@@ -664,6 +659,8 @@ export class AudioController {
       : this.range()
     if (b <= a) return
     this.stop()
+    // as a Play still mixing: a Stop, or the dialog's close, before it is ready wins
+    const pending = (this.pending = { from: this.playhead })
     this.busy = true
     try {
       await nextPaint()
@@ -681,8 +678,10 @@ export class AudioController {
         op: crossfade ? this.#crossfadeOp(values[0]!, cursor - a) : effectOp(effect, values),
         ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
       })
-      this.#play(out, 0, undefined, undefined, true)
+      if (pending === this.pending) this.#play(out, 0, undefined, undefined, true)
     } catch (error) {
+      if (pending !== this.pending) return
+      this.pending = undefined
       this.message = error instanceof Error ? error.message : String(error)
     } finally {
       this.busy = false
@@ -706,7 +705,7 @@ export class AudioController {
       const steps = this.#prepare()
       while (tracks === this.doc.tracks && !steps.next().done) {
         yield
-        if (pending !== this.#pending) return
+        if (pending !== this.pending) return
       }
     }
   }
@@ -724,7 +723,7 @@ export class AudioController {
   ): void {
     // one animation loop at a time, whatever starts the next playback
     cancelAnimationFrame(this.#frame)
-    this.#pending = undefined
+    this.pending = undefined
     this.#playEnd = until !== undefined && until > from ? until : (channels[0]?.length ?? 0)
     this.player.play(channels, this.rate, from, loop, until)
     if (!this.player.playing) return
@@ -767,7 +766,7 @@ export class AudioController {
   async play(at?: number): Promise<void> {
     const range = this.hasRange ? this.range() : undefined
     const loop = this.loop ? range : undefined
-    let from = at ?? this.#pending?.from ?? (this.playing ? this.player.position() : this.playhead)
+    let from = at ?? this.pending?.from ?? (this.playing ? this.player.position() : this.playhead)
     // a selection plays from its start unless the playhead is inside it
     const inside = (frame: number) =>
       range && !loop && (frame < range[0] || frame >= range[1]) ? range[0] : frame
@@ -792,17 +791,17 @@ export class AudioController {
     try {
       const ready = this.#mix.ready(this.doc)
       if (!ready || (this.doc.length > LONG && !this.player.holds(ready, this.rate))) {
-        const pending = (this.#pending = { from })
+        const pending = (this.pending = { from })
         this.player.wake()
         this.busy = true
         try {
           await nextPaint()
-          if (pending !== this.#pending) return
+          if (pending !== this.pending) return
           await inSlices(this.#prepareFor(pending))
         } finally {
           this.busy = false
         }
-        if (pending !== this.#pending) return
+        if (pending !== this.pending) return
         from = inside(pending.from)
       }
     } catch (error) {
@@ -823,8 +822,8 @@ export class AudioController {
   }
 
   pause(): void {
-    const from = this.#pending?.from
-    this.#pending = undefined
+    const from = this.pending?.from
+    this.pending = undefined
     if (!this.playing) return
     this.playhead = from ?? this.player.position()
     this.player.stop()
@@ -840,8 +839,8 @@ export class AudioController {
    */
   seekTo(frame: number): void {
     let at = Math.max(0, Math.min(Math.round(frame), this.doc.length))
-    if (this.#pending) {
-      this.#pending.from = this.playhead = at
+    if (this.pending) {
+      this.pending.from = this.playhead = at
       return
     }
     const heard = this.#heard
@@ -865,7 +864,7 @@ export class AudioController {
 
   /** Playback is over (its end, or a seek past it): nothing resumes, its buffer goes. */
   #ended(at?: number): void {
-    this.#pending = undefined
+    this.pending = undefined
     this.player.stop()
     this.player.release()
     this.#heard = undefined
@@ -881,13 +880,13 @@ export class AudioController {
   }
 
   togglePlay(): void {
-    if (this.playing || this.#pending) this.pause()
+    if (this.playing || this.pending) this.pause()
     else void this.play()
   }
 
   /** stop and go back to the cursor */
   stop(): void {
-    this.#pending = undefined
+    this.pending = undefined
     this.player.stop()
     // a stopped sound is not resumed: its buffer goes, and so does the kept sound
     this.player.release()
@@ -907,28 +906,21 @@ export class AudioController {
 
   /**
    * The recording as a track at the cursor, one undo step: "Recording n", the first free
-   * number; a document of one empty track (a new one) records into it.
+   * number; a document of one empty track (a new one) records into it. False when it did not
+   * go in (a read-only project, no memory left), and the message says why.
    */
-  #recorded(channels: Channels): void {
-    const names = new Set(this.doc.tracks.map((t) => t.name))
-    let n = 1
-    while (names.has(this.t('recordingName', { n }))) n++
-    const name = this.t('recordingName', { n })
-    const [only] = this.doc.tracks
-    const empty = this.doc.tracks.length === 1 && only && !only.clips.length
+  #recorded(channels: Channels): boolean {
+    const at = this.selection.start / this.rate
+    const { name, ops } = takeOps(this.doc, (n) => this.t('recordingName', { n }), at)
     this.stop()
     this.message = ''
-    this.#took(
-      applyAudioOpsSync(
-        this.doc,
-        [
-          ...(empty ? [{ op: 'removeTrack', track: only.id }] : []),
-          { op: 'addTrack', name, file: name, at: this.selection.start / this.rate },
-        ],
-        this.#env(),
-        { files: new Map([[name, channels]]) },
-      ),
-    )
+    try {
+      const files = new Map([[name, channels]])
+      return !('failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), { files })))
+    } catch (error) {
+      this.message = error instanceof Error ? error.message : String(error)
+      return false
+    }
   }
   #recordStart = 0
   /** the recording's clock runs while recording in front; it reads the time, so it catches up */
@@ -950,8 +942,8 @@ export class AudioController {
       clearInterval(this.#clock)
       const take = await recording.stop()
       const channels = await this.#load(take, false)
-      if (channels) this.#recorded(channels)
-      await this.onTake?.(false, channels ? undefined : take)
+      const kept = !!channels && this.#recorded(channels)
+      await this.onTake?.(false, kept ? undefined : take)
       this.recordWaits = false
       return
     }

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   deleteAnchors,
+  drawnPath,
   insertAnchor,
   moveAnchors,
   moveHandle,
@@ -469,5 +470,16 @@ describe('segmentCount and pathStructureSignature', () => {
 
     expect(first).toBe(second)
     expect(first).not.toBe(third)
+  })
+})
+
+describe('drawnPath', () => {
+  it('moves the points to the origin and keeps every command, relative ones and arcs too', () => {
+    const d = 'm1 2h3v4H5V6a5 5 0 01-5 5A5 5 0 0 1 9 9zM0 0C0 0 4 4 4 4z'
+    expect(drawnPath({ origin: { x: 10, y: 20 } }, d)).toBe(
+      'm11 22 h3 v4 H15 V26 a5 5 0 0 1 -5 5 A5 5 0 0 1 19 29 z M10 20 C10 20 14 24 14 24 z',
+    )
+    expect(drawnPath({}, d)).toBe(d)
+    expect(drawnPath({ origin: { x: 1, y: 1 } }, 'no path')).toBe('no path')
   })
 })

@@ -425,6 +425,7 @@
       },
       "devDependencies": {
         "@astrojs/svelte": "9.1.2",
+        "@gladoffice/docs-core": "*",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/svelte": "^5.4.2",
         "@types/node": "^24.10.1",
@@ -485,6 +486,7 @@
       "devDependencies": {
         "@codemirror/view": "^6.43.14",
         "@gladoffice/templates": "*",
+        "@resvg/resvg-wasm": "2.6.2",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/svelte": "^5.4.2",
         "@types/node": "^24.10.1",
@@ -761,7 +763,6 @@
         "esbuild": "^0.25.12",
         "fflate": "0.8.3",
         "jszip": "^3.10.1",
-        "katex": "^0.18.2",
         "pdf-lib": "^1.17.1",
         "pngjs": "^7.0.0",
         "svelte": "^5.57.2",
@@ -900,8 +901,11 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/docx-engine": "*",
+        "@gladoffice/i18n": "*",
+        "@gladoffice/math-latex": "*",
+        "@gladoffice/xlsx-gateway": "*",
         "cfb": "^1.2.2",
-        "fast-xml-parser": "^5.3.4",
+        "fast-xml-parser": "^5.12.1",
         "jszip": "^3.10.1",
         "pdfjs-dist": "^6.2.108",
         "ppt-to-text": "^1.0.1",
@@ -1022,7 +1026,7 @@
         "jszip": "^3.10.1",
         "playwright-core": "^1.61.1",
         "typescript": "~6.0.3",
-        "vite": "^7.3.6",
+        "vite": "^7.3.8",
         "vitest": "^4.1.12",
       },
     },
@@ -1091,6 +1095,7 @@
         "@gladoffice/math-latex": "*",
         "@gladoffice/platform": "*",
         "@tiptap/core": "3.31.0",
+        "@tiptap/extension-code-block": "3.31.0",
         "@tiptap/extension-image": "3.31.0",
         "@tiptap/extension-list": "3.31.0",
         "@tiptap/extension-mathematics": "3.31.0",
@@ -1200,8 +1205,10 @@
       "dependencies": {
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
+        "fflate": "^0.8.3",
       },
       "devDependencies": {
+        "jsdom": "^28.1.0",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },
@@ -1291,6 +1298,7 @@
       "dependencies": {
         "@gladoffice/artboard": "*",
         "@gladoffice/diagram-core": "*",
+        "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/ooxml-repair": "*",
@@ -1803,6 +1811,7 @@
       "dependencies": {
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
         "jszip": "^3.10.1",
@@ -1837,9 +1846,13 @@
     },
   },
   "patchedDependencies": {
-    "@univerjs/sheets-ui@0.25.1": "patches/@univerjs%2Fsheets-ui@0.25.1.patch",
+    "playwright@1.62.1": "patches/playwright@1.62.1.patch",
     "@univerjs/sheets-formula-ui@0.25.1": "patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch",
     "@univerjs/sheets-note-ui@0.25.1": "patches/@univerjs%2Fsheets-note-ui@0.25.1.patch",
+    "@univerjs/sheets-find-replace@0.25.1": "patches/@univerjs%2Fsheets-find-replace@0.25.1.patch",
+    "@univerjs/ui@0.25.1": "patches/@univerjs%2Fui@0.25.1.patch",
+    "rollup@4.62.2": "patches/rollup@4.62.2.patch",
+    "@univerjs/sheets-ui@0.25.1": "patches/@univerjs%2Fsheets-ui@0.25.1.patch",
     "fflate@0.8.3": "patches/fflate@0.8.3.patch",
   },
   "overrides": {

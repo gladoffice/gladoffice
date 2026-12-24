@@ -55,6 +55,8 @@ export default {
   reopenWithEncoding: 'Znovu otevřít s kódováním',
   saveWithEncoding: 'Uložit s kódováním',
   lineEndingPicker: 'Konce řádků',
+  invalidBytes:
+    'Některé bajty nejsou textem v kódování {encoding} a zobrazují se jako �. Při prvním uložení se zobrazí dotaz na umístění, takže originál zůstane beze změny.',
   notInEncoding:
     'Neuloženo: některé znaky nelze zapsat v kódování {encoding}. Vyberte jiné kódování v nabídce „Uložit s kódováním“.',
   convertFailed: 'Neuloženo jako {format}: {reason}',

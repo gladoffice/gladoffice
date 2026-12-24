@@ -664,6 +664,31 @@ describe('ungroup keeps the design', () => {
     expect(effectsOf(findElement(after, 'o')!)[0]!.sync).toBe('a')
   })
 
+  it('effects a click on the group started start by a click on its largest child, the upper of two', () => {
+    const box = { y: 0, width: 20, height: 20 }
+    const g = group('g', [
+      createShape({ id: 'a', x: 0, ...box }),
+      createShape({ id: 'plate', x: 30, ...box, width: 60 }),
+      createText({ id: 'label', x: 30, ...box, width: 60 }),
+      createShape({ id: 'dot', x: 95, ...box, width: 5 }),
+    ])
+    const other = createShape({
+      id: 'o',
+      x: 300,
+      ...box,
+      animation: {
+        effect: 'fade',
+        duration: 300,
+        delay: 0,
+        trigger: 'click',
+        order: 1,
+        clickOn: 'g',
+      },
+    })
+    const { after } = ungroup(docOf({ elements: [g, other] }), 'g')
+    expect(effectsOf(findElement(after, 'o')!)[0]!.clickOn).toBe('label')
+  })
+
   it('undo restores the group', () => {
     const g = group('g', [createShape({ id: 'a', x: 1, y: 2, width: 3, height: 4 })], {
       x: 10,

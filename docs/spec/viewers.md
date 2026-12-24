@@ -547,6 +547,8 @@ with a plain reason.
 - A zip's names are UTF-8; those that are not, as Chinese Windows writes them in GBK, are read
   together in the encoding the platform's legacy text detection finds (`text-legacy`,
   conversions.md, Text encodings).
+- A ZIP keeps the clock time of the computer that made it, without a zone, so the assistant and the
+  CLI get it without `Z` (`a zip entry's time names no zone`).
 - A list of entries as a tree: name, size, packed size, modified; folders fold; sort by a
   column; a filter box.
 - **Open** on an entry (double click or Enter) opens it in its editor or viewer in a new
@@ -709,9 +711,11 @@ parsers.
   or a Windows zone name (Outlook, Exchange and Outlook.com write `W. Europe Standard Time`,
   `Pacific Standard Time`…), which becomes its main IANA zone through a table taken once from
   Unicode CLDR's `windowsZones.xml` (the "001" rows; `windows-zones.json`, made by
-  `tools/windows-zones.mjs`; Unicode License V3, NOTICE.md). Only a name neither knows falls back
-  to the file's `VTIMEZONE` `STANDARD` offset, all year (`a Windows time zone name keeps
-daylight saving time`).
+  `tools/windows-zones.mjs`; Unicode License V3, NOTICE.md). Only a name neither knows (Outlook's
+  `Customized Time Zone`) takes the file's own `VTIMEZONE`: the offset of the `STANDARD` or
+  `DAYLIGHT` part that began last by its yearly rule (`a Windows time zone name keeps
+daylight saving time`, `a file's own time zone keeps daylight saving time`). A time without a zone
+  is given to the assistant and the CLI without `Z` (`a time without a zone says no Z`).
 - **Rules**: `FREQ` daily to yearly with `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`,
   `BYMONTHDAY` and `BYMONTH`, in date order whatever order the file lists them in (`an
 unordered BYMONTH keeps every occurrence`). A rule with another `BY` part (`BYSETPOS`,
@@ -726,7 +730,7 @@ only`).
 - vcf: a list of contacts with a details pane.
 - **Save As** CSV and XLSX (one row per event or contact, a heading row in the UI
   language; a repeating event is one row with its rule as text; times in the reader's
-  time zone, all-day events as dates with their last day). CSV is UTF-8 with a byte-order
+  time zone, which the Start and End headings name, all-day events as dates with their last day). CSV is UTF-8 with a byte-order
   mark, RFC 4180 quoting, and a value a spreadsheet would run as a formula written as
   text: one starting with `=`, `@`, a tab or CR, or with `+` or `-` unless the rest is only
   digits, spaces, dashes, dots and parentheses, as in a number or a phone number (`a value

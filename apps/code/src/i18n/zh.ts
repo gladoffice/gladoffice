@@ -54,6 +54,8 @@ export default {
   reopenWithEncoding: '用编码重新打开',
   saveWithEncoding: '用编码保存',
   lineEndingPicker: '换行符',
+  invalidBytes:
+    '部分字节不是{encoding}文本，显示为�。首次保存时会询问保存位置，因此原文件保持不变。',
   notInEncoding: '未保存：{encoding}无法表示部分字符。请在“用编码保存”中选择其他编码。',
   convertFailed: '未保存为{format}：{reason}',
   convertCsvRecords: 'CSV需要记录列表（对象数组或数组的数组）。',

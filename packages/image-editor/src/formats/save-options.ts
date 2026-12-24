@@ -23,6 +23,8 @@ export interface SaveOptions {
   delay?: number
   /** GIF: each frame keeps its layer's own delay (a GIF opened with its frames) */
   original?: boolean
+  /** ICO: the sides of its pictures in px, those the opened icon had */
+  sizes?: number[]
   /** TIFF */
   compression?: TiffCompression
 }

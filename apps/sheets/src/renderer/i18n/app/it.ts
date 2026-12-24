@@ -310,6 +310,10 @@ export const it = {
     'Formula registrata — verrà salvata nel file, ma il risultato sullo schermo potrebbe essere incompleto perché questa cartella di lavoro di grandi dimensioni viene caricata parzialmente in streaming.',
   appFormulaTooExpensive:
     "Questa formula valuta un intervallo ampio per ogni elemento: il calcolo bloccherebbe l'app ed è stato annullato. Riduci l'intervallo di riferimento e riprova.",
+  appMergeCleared:
+    'L’unione conserva solo il primo valore. {count, plural, one {# cella svuotata} many {# di celle svuotate} other {# celle svuotate}}. Annulla ripristina i valori.',
+  appMergeClearedNoUndo:
+    'L’unione conserva solo il primo valore. {count, plural, one {# cella svuotata} many {# di celle svuotate} other {# celle svuotate}}. L’operazione è troppo grande per essere annullata.',
   appPivotSheetNoStructural:
     'Questo foglio contiene una tabella pivot — le modifiche strutturali non sono ancora supportate.',
   appPivotSourceNoStructural:
@@ -318,8 +322,6 @@ export const it = {
     'Una tabella pivot legge i suoi dati da un foglio in cui sono state inserite o eliminate righe o colonne — in questo stato non è possibile salvare. Annulla queste modifiche, poi salva.',
   appSaveSerializeFailed:
     'Impossibile salvare la cartella di lavoro; le tue modifiche restano nel documento aperto',
-  appDeleteSpanFormulas:
-    'Una formula fa riferimento solo alle righe/colonne eliminate — aggiornala o rimuovila prima.',
   appIconSetUnsupported:
     'Questa combinazione di icone non può essere salvata in xlsx — scegli un altro set di icone.',
   appNeedFullLoadSort:
@@ -345,6 +347,10 @@ export const it = {
     "La modifica della convalida dati richiede prima l'indicizzazione completa di questo foglio — riprova tra poco.",
   appPivotSheetNoDuplicate:
     'Questo foglio contiene una tabella pivot — la sua duplicazione non è ancora supportata.',
+  appDuplicateObjects:
+    'Questo foglio contiene filtri dati, controlli modulo, oggetti incorporati o una tabella caricata da una query — la sua duplicazione non è ancora supportata.',
+  appDuplicateVisuals:
+    'La copia mostrerà i suoi grafici, immagini e forme dopo che la cartella di lavoro sarà stata salvata e riaperta, così come sono ora nel file.',
   appDuplicateScopedNames:
     'Questo foglio contiene nomi definiti a livello di foglio — la duplicazione non è ancora supportata.',
   appMoveRowsColsUnsaved:
@@ -352,6 +358,10 @@ export const it = {
   appNoWorkbookOpen: 'Nessuna cartella di lavoro aperta.',
   appDvListOptions: 'Elenco: {items}',
   appDvListFromRange: 'Elenco (dall’intervallo {range})',
+  appDvListTooLong:
+    'Le scelte superano in totale {max} caratteri, ed Excel non riesce ad aprirle. Inseriscile in alcune celle e scegli quell’intervallo.',
+  appDvMessageTooLong:
+    'Il messaggio può contenere {max} caratteri, come in Excel. Il resto non viene conservato.',
   appRuleBrokenRef: 'Riferimento non valido (#REF!) — questa regola non si applicherà mai',
   appApplyTxFailed: 'Impossibile applicare la transazione.',
   appPreviewOtherWorkbook:
@@ -428,6 +438,7 @@ export const it = {
   appSelectTargetCellFirst: 'Seleziona prima la cella di destinazione.',
   appConsolidateBadRef: 'Riferimento non valido: {ref}.',
   appNoSheetNamed: 'Nessun foglio denominato "{name}".',
+  appSheetNameChanged: 'Excel non accetta quel nome di foglio. Ora è «{name}».',
   appConsolidateEmptySources: 'Le aree di origine sono vuote.',
   appConsolidateOverlap:
     "L'area di output si sovrappone a un'area di origine — scegli un'altra cella di destinazione.",
@@ -615,6 +626,16 @@ export const it = {
   appSavingEdits: 'Salvataggio di {count} modifica/e…',
   appSaved: 'Salvato.',
   appSavingAs: 'Salvataggio in {format}…',
+  appThreadsBecameNotes:
+    'Le discussioni dei commenti modificate sono state salvate come note, senza le date e il contrassegno «risolto»: {count}',
+  appFormulaTooLong:
+    'Excel accetta al massimo 8.192 caratteri in una formula. Questa non è stata inserita.',
+  appCellTextCut:
+    'Excel contiene al massimo 32.767 caratteri in una cella. Il testo è stato troncato in quel punto e la formattazione al suo interno è stata esclusa.',
+  appHfTooLong:
+    'Le parti sinistra, centrale e destra possono contenere in tutto 255 caratteri, inclusi i codici di campo. Accorciane una.',
+  appSaveErrAt:
+    'La cartella di lavoro non è stata salvata perché un file Excel non può contenere ciò che si trova in {place}. Modificalo o annullalo, poi salva di nuovo.',
   appSaveFailed: 'Impossibile salvare la cartella di lavoro.',
   appCfRuleUnsaveable:
     'Questa regola di formattazione condizionale non può essere salvata in xlsx — usa un altro tipo di regola.',
@@ -1321,6 +1342,12 @@ export const it = {
     'La cartella di lavoro salvata supererebbe il limite di 256 MiB del browser per i dati decompressi e non si potrebbe riaprire.',
   appSaveOverPartLimit:
     'La cartella di lavoro salvata supererebbe il limite di 10.000 componenti del browser e non si potrebbe riaprire.',
+  appCsvSavedUtf8:
+    'Salvato come UTF-8 perché la codifica {encoding} non supporta alcuni caratteri.',
+  appInvalidBytes:
+    'Alcuni byte non sono testo {encoding} e vengono mostrati come �. Al primo salvataggio viene chiesto dove salvare, così l’originale resta com’è.',
+  appRecoveryTextCut:
+    'La copia di ripristino conserva solo 32.767 caratteri di una cella. Salva il file per conservare tutto il testo.',
   appCsvOpenedDecimal: 'Il file è stato aperto usando la virgola come separatore decimale.',
   appCsvOpenSeparators: 'Riapri usando le virgole come delimitatori di colonna',
   appFontsReplacedAsk: 'Questi caratteri non sono disponibili qui e verranno sostituiti: {fonts}',

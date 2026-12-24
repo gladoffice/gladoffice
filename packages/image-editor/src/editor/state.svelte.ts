@@ -396,7 +396,7 @@ export class EditorState {
     /** an Alt-drag without a selection: the duplicate's step, which the move joins */
     join: Step | null
     /** the layer's pixels outside the canvas where the frame puts them now (Pixels outside the canvas) */
-    outside?: Outside
+    outside?: Outside | undefined
     /** no pixel of the layer would be kept at the frame: the commit cancels */
     stays?: boolean
   } | null>(null)

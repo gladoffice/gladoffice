@@ -8,7 +8,9 @@
  */
 import type { Author } from '@gladoffice/gladformat/metadata'
 import type { ProjectMeta } from './project-meta'
-import { withTags } from './tags'
+import { channelMask, MASK_COMMENT, wavFrames, withChannelMask } from './channel-mask'
+import type { AudioDoc } from './model'
+import { commentItem, withTags } from './tags'
 import { sniffCodec } from './sniff'
 import {
   flacCarried,
@@ -184,6 +186,21 @@ export const unfit = (meta: ProjectMeta, kind: SoundKind | undefined): string[] 
 const cannotHold = (fields: string[]) =>
   `its tags cannot hold ${fields.join('; ')} as asked, so nothing was written`
 
+/** a piece of the sound plays elsewhere than another of the same recording does */
+const swapped = (from: HowWritten['from']) =>
+  from?.tracks.some(({ clips }) =>
+    clips.some((a) =>
+      clips.some((b) => a.source === b.source && a.at - a.offset !== b.at - b.offset),
+    ),
+  )
+
+/** `source`: the file written from; `from`: the document mixed */
+export interface HowWritten {
+  toSource: boolean
+  source?: Uint8Array
+  from?: Pick<AudioDoc, 'channelCount' | 'sampleRate' | 'tracks'>
+}
+
 /**
  * The one write of Info, into a sound file just encoded. The fields are filtered once
  * (`fitFields`): into another file what does not fit is left out and named in `dropped` (the
@@ -191,13 +208,14 @@ const cannotHold = (fields: string[]) =>
  * `infoDropped`); into the source itself (`toSource`) every field must fit, else
  * InfoNotWritten names them before anything is written. `source`: the opened file the sound
  * came from; a FLAC written from a FLAC carries its pictures (cover art), cue sheet and
- * application blocks, and a file with the source's kind of tags its tags we do not map, byte
- * for byte; the tags not carried are named in `dropped`. `held`: the Info the file written holds, what a document records as saved.
+ * application blocks, a WAV from a WAV its own chunks, and a file with the source's kind of tags its tags we do not
+ * map, byte for byte; a WAV or a FLAC keeps the channel layout. The tags not carried or not read
+ * are named in `dropped`, and what a lossy format's mix leaves out of `from`. `held`: the Info the file written holds, what a document records as saved.
  */
 export function writeSoundInfo(
   bytes: Uint8Array,
   meta: ProjectMeta,
-  { toSource, source }: { toSource: boolean; source?: Uint8Array },
+  { toSource, source, from }: HowWritten,
 ): { bytes: Uint8Array; dropped: string[]; held: ProjectMeta } {
   const kind = soundKind(bytes)
   const { kept, dropped } = fitFields(meta, kind)
@@ -205,21 +223,42 @@ export function writeSoundInfo(
   // any other file names them (One save rule)
   const read = source ? readSoundTags(source) : undefined
   const same = kind && kind !== 'm4a' && read?.kept?.kind === TAG_KIND[kind]
-  const items = same ? read.kept!.items : []
+  const items = same ? [...read.kept!.items] : []
+  const chunks = same ? read.kept!.chunks : []
   if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
+  else if (read) dropped.push(`any tags of the original (${read.unreadable})`)
+  // a lossy file saved into itself was mixed down when it was made
+  if (from && !toSource && kind && !LOSSLESS.includes(kind)) {
+    if (from.channelCount > 2) dropped.push(`${from.channelCount} channels`)
+    if (from.sampleRate > 48000) dropped.push(`${from.sampleRate} Hz`)
+  }
+  if (source && (kind === 'wav' || kind === 'flac')) {
+    const at = read?.kept?.ids.indexOf(MASK_COMMENT) ?? -1
+    const comment = at < 0 ? '' : ascii(read!.kept!.items[at]!, 5 + MASK_COMMENT.length, 10)
+    const mask = channelMask(source, bytes, comment)
+    if (mask && kind === 'wav') {
+      bytes = withChannelMask(bytes, mask)
+      if (comment) dropped.splice(dropped.indexOf(MASK_COMMENT), 1)
+    } else if (mask && !same)
+      items.push(commentItem(MASK_COMMENT, `0x${mask.toString(16).toUpperCase().padStart(4, '0')}`))
+  }
   if (toSource && dropped.length) throw new InfoNotWritten(cannotHold(dropped))
+  // loops, the time of day and beats are carried as they were: named, never a refusal
+  const placed = chunks.map((c) => ascii(c, 0)).filter((id) => /smpl|bext|acid/.test(id))
+  if (placed.length && (wavFrames(source!) !== wavFrames(bytes) || swapped(from)))
+    dropped.push(`new places for its ${placed.join(', ')} chunks`)
   const blocks = source && kind === 'flac' ? flacCarried(source) : []
   // a new encode given no Info holds none (its encoder writes no tags); a FLAC still gets its
   // comment block and PADDING here (withTags), never in the encoder, so it is copied once
-  if (!Object.keys(kept).length && !blocks.length && !items.length && kind !== 'flac')
-    return { bytes, dropped, held: {} }
+  const bare = !blocks.length && !items.length && !chunks.length
+  if (!Object.keys(kept).length && bare && kind !== 'flac') return { bytes, dropped, held: {} }
   // authors nobody edited keep every role the source's tags give a name (Lennon in both the
   // artist and the composer tag), which the Info cannot say
   const asRead =
     read?.meta && groupValue(kept, ['authors']) === groupValue(read.meta, ['authors'])
       ? { ...kept, authors: read.credits }
       : kept
-  return { bytes: withTags(bytes, asRead, { blocks, items }), dropped, held: kept }
+  return { bytes: withTags(bytes, asRead, { blocks, items, chunks }), dropped, held: kept }
 }
 
 /**
@@ -274,6 +313,8 @@ export const ENCODINGS = {
   m4a: { name: 'AAC in M4A', extensions: ['m4a'], writer: { format: 'm4a' } },
   'mp4-other': { name: 'M4A of another codec', extensions: ['m4a', 'mp4'] },
   opus: { name: 'Ogg Opus', extensions: ['opus', 'ogg'], writer: { format: 'opus' } },
+  // the writer's Opus is stereo
+  'opus-multi': { name: 'Ogg Opus of more than two channels', extensions: ['opus', 'ogg'] },
   vorbis: { name: 'Ogg Vorbis', extensions: ['ogg', 'oga'] },
 } as const satisfies Record<
   string,
@@ -330,7 +371,9 @@ export function soundEncoding(b: Uint8Array): EncodingId | undefined {
   }
   if (head === 'OggS')
     return ascii(b, 28, 8) === 'OpusHead'
-      ? 'opus'
+      ? b[37]! > 2
+        ? 'opus-multi'
+        : 'opus'
       : ascii(b, 29, 6) === 'vorbis' && b[28] === 1
         ? 'vorbis'
         : undefined

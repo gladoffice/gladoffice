@@ -6,6 +6,7 @@ import type { LayerData } from '../codec'
 import { flatten, isAdvanced, type Layer, type Pixels } from '../pixels'
 import { drawnPixels } from './canvas-codec'
 import type { ImageInfo } from '../agent/info'
+import type { OwnParts } from './carry'
 import type { Finish, finish } from './finish'
 import type { GladImage } from './gladimage'
 import type { Loss } from './losses'
@@ -65,6 +66,12 @@ export type LayeredReply = {
   /** a .gladimage's Info, and whether a newer minor version wrote it */
   info?: ImageInfo
   newer?: true
+  /** what it holds that is kept, but not drawn */
+  undrawn?: Loss[]
+  /** a recovery copy's `Decoded.own`, `flattened` and `chosen` */
+  own?: Uint8Array
+  flattened?: OwnParts['flattened']
+  chosen?: OwnParts['chosen']
 } & From
 
 /** a camera RAW's embedded JPEG and how it is turned; no `bytes` for a RAW without one */
@@ -135,8 +142,13 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
   switch (request.op) {
     case 'decode-tiff':
       return fitted((await import('./tiff')).decodeTiff(request.bytes))
-    case 'decode-psd':
-      return fittedLayers((await import('./psd')).decodePsd(request.bytes))
+    case 'decode-psd': {
+      const own = (await import('./carry')).ownParts(request.bytes)
+      const psd = (await import('./psd')).decodePsd(request.bytes)
+      own?.timing.forEach((timing, i) => psd.layers[i] && Object.assign(psd.layers[i], timing))
+      const file = await fittedLayers(psd)
+      return own ? { ...file, own: own.file, chosen: own.chosen, flattened: own.flattened } : file
+    }
     case 'decode-gladimage': {
       const { readGladImage, unpackGladImage } = await import('./gladimage')
       try {

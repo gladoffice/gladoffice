@@ -182,6 +182,7 @@ packages/templates/.render/
 /packages/docs-core/src/i18n/ai/zh-TW.ts
 /packages/docs-core/src/i18n/app/zh-TW.ts
 /packages/docs-core/src/i18n/editor/zh-TW.ts
+/packages/docs-core/src/i18n/paste/zh-TW.ts
 /packages/docs-core/src/i18n/ribbon/zh-TW.ts
 /packages/docs-core/src/i18n/table/zh-TW.ts
 /packages/stylepick/src/prompt/strings-zh-TW.ts

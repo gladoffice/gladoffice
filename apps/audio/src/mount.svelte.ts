@@ -14,12 +14,13 @@ import type {
 import { AudioDoc, keepSourceMedia, mp3Kbps } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { EncodingId } from '@gladoffice/audio-core/sound-write'
+import type { EncodingId, HowWritten } from '@gladoffice/audio-core/sound-write'
 import type { RecoverySource } from '@gladoffice/audio-core/recovery-source'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
+import { asRecorded } from './controller-parts'
 import {
   ACCEPT,
   availableFormats,
@@ -56,6 +57,10 @@ const holdsLabels = (encoding: EncodingId | undefined) => !!encoding?.startsWith
 
 type TagParts = (typeof import('./sound-info'))['soundInfoParts']
 let tagParts: TagParts | undefined
+/** a document whose mix is all of it */
+const onePlainTrack = ([track, ...others]: AudioDoc['tracks']): boolean =>
+  !others.length && (!track || (asRecorded(track) && !track.solo && !track.colour))
+
 /**
  * The tag reader and the one writer of Info into sound files (docs/format/gladaudio.md, One
  * save rule; sound-info.ts), one chunk (`sound-tags`) kept out of the first open
@@ -276,7 +281,7 @@ export async function mountEditor(
   const tagged = (
     bytes: Uint8Array,
     meta: AudioDoc['meta'],
-    how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
+    how: HowWritten = { toSource: false },
   ) => {
     const { writeSoundInfo, InfoNotWritten } = tags()
     try {
@@ -356,7 +361,8 @@ export async function mountEditor(
   // Edit › Export label ranges and the agent's export
   async function labelsFile() {
     const [{ labelZip }] = await Promise.all([import('./label-export'), loadTagParts()])
-    const zip = labelZip(doc, bits, tagged)
+    const how = { toSource: false, source: tagSource(), from: doc }
+    const zip = labelZip(doc, bits, (part, meta) => tagged(part, meta, how))
     const file: OfficeFile = {
       id: crypto.randomUUID(),
       name: `${base(name)} labels.zip`,
@@ -388,10 +394,12 @@ export async function mountEditor(
   // a take is not in the document until it is a track: closing asks first, and one that does
   // not decode is offered as its own bytes (docs/spec/audio.md, Record)
   controller.onTake = async (recording, failed) => {
-    if (failed) await keepTake(failed).catch(sayFailure)
+    if (failed && !(await keepTake(failed).catch(sayFailure)))
+      controller.message = `${controller.t('recordingNotKept')} ${controller.message}`.trim()
     context.onBusy?.(recording ? controller.t('recordingBusy') : null)
   }
-  async function keepTake(take: Blob) {
+  /** false when the user, or another save prompt, dismissed the offer */
+  async function keepTake(take: Blob): Promise<boolean> {
     const type = take.type.split(';')[0] || 'audio/webm'
     const ext = /ogg/.test(type)
       ? 'ogg'
@@ -400,7 +408,7 @@ export async function mountEditor(
         : /wav/.test(type)
           ? 'wav'
           : 'webm'
-    await context.exportFile({
+    return context.exportFile({
       id: crypto.randomUUID(),
       name: `${controller.t('recordingName', { n: 1 })}.${ext}`,
       bytes: new Uint8Array(await take.arrayBuffer()),
@@ -479,7 +487,7 @@ export async function mountEditor(
         )
         // its sounds' first FLAC encode counts nothing
         const bytes = await withBeat(onProgress, async () =>
-          (await import('./project')).saveProject(frozen, info ?? { bits }),
+          (await import('./project')).saveProject(frozen, info ?? { bits }, signal),
         )
         return { bytes, state, rev: at, dropped: [] }
       }
@@ -499,7 +507,7 @@ export async function mountEditor(
         revision: () => rev,
         controller,
         source: ownSource(),
-        tagSource: restored?.head,
+        tagSource: tagSource(),
         diskMeta,
         tagged,
       },
@@ -509,6 +517,8 @@ export async function mountEditor(
   /** the opened file's bytes, when the file on disk holds this document's sound */
   const ownSource = () =>
     original && onDisk && !foreign && !converted && !adoptedUnknown ? original.bytes : undefined
+  /** the file whose tags a save keeps or names, also in a codec not written here */
+  const tagSource = () => restored?.head ?? (foreign && onDisk ? original?.bytes : ownSource())
 
   /** the WAV of a recovery copy with what the tab's own file holds beside its sound */
   const recoveryCopy = (wav: Uint8Array, meta: AudioDoc['meta']) =>
@@ -598,6 +608,9 @@ export async function mountEditor(
       // encoding under its name, so Save is Save As (One save rule)
       const unwritable = onDisk && !converted && doc.soundEdited && !sourceTarget()
       if ((foreign || unwritable) && !chosen && !options?.background) {
+        // only tags it would lose: for a coding not written here Save As offers the same format
+        const reason = !foreign && original && tags().tagLoss(original.bytes)
+        if (reason) controller.inform(controller.t('infoNotWritten', { reason }))
         // never rewritten in place silently: asked again as Save As, once this save ends
         setTimeout(() => context.request?.('save-as'))
         throw new DOMException('Save as another codec', 'AbortError')
@@ -614,10 +627,15 @@ export async function mountEditor(
       const own = chosen?.id ?? (onDisk && !converted ? sourceTarget()?.id : undefined) ?? format
       // a sound tab's recovery copy is a WAV at the file's depth, whatever the tab saves as:
       // quick and lossless (owner decision, 2026-12-17; docs/spec/audio.md, Recovery)
-      const recovery = !!options?.background && !isProjectFormat(own)
-      const writing: FormatId = recovery ? (bits === 24 ? 'wav24' : 'wav') : own
+      const background = !!options?.background && !isProjectFormat(own)
+      // more than a WAV holds is a project, restored as a new one; where storage has no room for
+      // that, or it cannot be made, the WAV of the mix, which a restored tab saves elsewhere
+      const layered = background && !onePlainTrack(doc.tracks)
+      let asProject = layered && !options?.small
+      const mixAs: FormatId = bits === 24 ? 'wav24' : 'wav'
+      let writing: FormatId = asProject ? 'gladaudio' : background ? mixAs : own
       if (!options?.background) savingFormat = own
-      const fileName = recovery
+      const fileName = background
         ? `${base(name)}.wav`
         : chosen && !chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`))
           ? `${base(name)}.${chosen.extensions[0]}`
@@ -660,20 +678,29 @@ export async function mountEditor(
         recoveryStop = stop
       }
       // only Save (no format chosen) may keep the file's own bytes
+      const write = () =>
+        bytesFor(writing, kbps, !!options?.background, {
+          inPlace,
+          chosen: !!chosen,
+          recovery: background && !asProject,
+          signal: stop.signal,
+          ...(options?.onProgress ? { onProgress: options.onProgress } : {}),
+        })
       const {
         bytes,
         state: mixed,
         rev: mixedRev,
         dropped,
-      } = await bytesFor(writing, kbps, !!options?.background, {
-        inPlace,
-        chosen: !!chosen,
-        recovery,
-        signal: stop.signal,
-        ...(options?.onProgress ? { onProgress: options.onProgress } : {}),
-      }).finally(() => {
-        if (recoveryStop === stop) recoveryStop = undefined
-      })
+      } = await write()
+        .catch((error: unknown) => {
+          if (!asProject || stop.signal.aborted) throw error
+          asProject = false
+          writing = mixAs
+          return write()
+        })
+        .finally(() => {
+          if (recoveryStop === stop) recoveryStop = undefined
+        })
       // a recovery copy is never adopted as the saved file
       if (!options?.background) handOut(bytes, mixed)
       const wav = writing === 'wav' || writing === 'wav24'
@@ -681,8 +708,10 @@ export async function mountEditor(
       const mimeType = FORMATS.find((f) => f.id === writing)!.mimeType
       const file = {
         id: original?.id ?? untitledId,
-        name: fileName,
-        ...(recovery ? recoveryCopy(bytes, mixed.meta) : { bytes }),
+        name: asProject ? fileName.replace(/wav$/, 'gladaudio') : fileName,
+        ...(background && !asProject ? recoveryCopy(bytes, mixed.meta) : { bytes }),
+        ...(asProject ? { asNew: true as const } : {}),
+        ...(layered && !asProject ? { saveAsFirst: true as const } : {}),
         mimeType,
         lastModified: Date.now(),
         rev: mixedRev,

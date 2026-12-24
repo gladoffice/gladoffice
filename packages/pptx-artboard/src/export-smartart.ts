@@ -103,9 +103,9 @@ export function lostOutlines(
 ): ExportNotice[] {
   const frames = new Set(written.map((w) => w.el))
   return elements.flatMap((el): ExportNotice[] => {
-    if (el.type !== 'group' || el.hidden || el.master || frames.has(el)) return []
+    if (el.type !== 'group' || el.master || frames.has(el)) return []
     return el.diagram
-      ? [{ page, kind: 'smartart', element: el.name ?? el.id }]
+      ? [{ page, kind: 'smartart-shapes', element: el.name ?? el.id }]
       : lostOutlines(page, el.children, written)
   })
 }

@@ -9,6 +9,8 @@ export default {
   'app.largeFile':
     '"{name}" ialah fail besar ({size} MB). Membuka dan menyuntingnya mungkin perlahan.',
   'app.saveFailed': 'PDF tidak dapat disimpan. Suntingan anda masih terbuka.',
+  'app.signedSaveKeeps':
+    'PDF yang ditandatangani hanya boleh ditambah: apa yang anda padam sejak ia ditandatangani masih ada dalam fail.',
   'app.signedSaveUndo':
     'Disimpan sebagai semakan baharu PDF yang ditandatangani. Suntingan teks dan imej yang dibuat sebelum penyimpanan tidak lagi boleh dibuat asal.',
   'welcome.open': 'Buka PDF',

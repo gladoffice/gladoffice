@@ -23,7 +23,7 @@ import {
   toSavePageSetupStates,
   toSaveStructuralOps,
 } from '../src/renderer/edit-journal'
-import { cleanSaveProblems, save, saveRequest } from './helpers/browser-save'
+import { cleanSaveProblems, parts, save, saveRequest } from './helpers/browser-save'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
@@ -38,7 +38,7 @@ type Grid = ReturnType<typeof ribbonOpsFixture>
 let f: Grid
 beforeEach(() => {
   f = ribbonOpsFixture()
-  // its formula on Data!A1 would refuse to let that row or column go
+  // its formula on Data!A1 would become #REF! with that row or column
   f.sheet('total').getRange('A1').clear()
   f.state.editJournal.cells.clear()
 })
@@ -120,6 +120,39 @@ it.each([
   60_000,
 )
 
+it.each([
+  ['15-cf-formula-rules.xlsx', 'cfRule', 0],
+  // the rule on N2 alone goes with its row
+  ['16-data-validation.xlsx', 'dataValidation', 1],
+])(
+  '%s: a delete of the first row a rule covers is saved, and every rule with cells left stays',
+  async (name, rule, gone) => {
+    const rules = (bytes: Uint8Array) =>
+      new TextDecoder()
+        .decode(parts(bytes)['xl/worksheets/sheet1.xml'])
+        .match(new RegExp(`<${rule}\\b`, 'g'))?.length
+    f.sheet().getRange('J30').setValue('kept')
+    const before = rules(await saved(name)) ?? 0
+    expect(before).toBeGreaterThan(1)
+    await remove('row', 1, 1)
+    expect(rules(await saved(name))).toBe(before - gone)
+  },
+  60_000,
+)
+
+it('a formula whose cells are deleted shows and saves #REF!, and Undo brings it back', async () => {
+  f.sheet().getRange('C9').setFormula('=A4*2')
+  await settle()
+  const formula = () => journal().edits.find((edit) => edit.formula)?.formula
+  expect(formula()).toBe('=A4*2')
+  await remove('row', 3, 3)
+  expect(f.sheet().getRange('C8').getFormula()).toBe('=#REF!*2')
+  expect(formula()).toBe('=#REF!*2')
+  await undo()
+  expect(f.sheet().getRange('C9').getFormula()).toBe('=A4*2')
+  expect(formula()).toBe('=A4*2')
+})
+
 it('what was edited on the deleted lines before the delete is back after Undo, and nothing else', async () => {
   const { editJournal } = f.state
   f.sheet().getRange('B4').setValue('typed')
@@ -199,7 +232,7 @@ it('one Undo of a batch that wrote cells and then deleted rows takes the cells b
   expect(journal().structuralOps).toEqual([])
 })
 
-it('rules and notes that a delete moved count as unchanged after its Undo, and as changed when they were', async () => {
+it('rules and notes that a delete and its Undo move count as changed only when they were', async () => {
   f.dispose()
   f = ribbonOpsFixture(true, (univer) => {
     univer.registerPlugin(UniverDataValidationPlugin)
@@ -225,13 +258,26 @@ it('rules and notes that a delete moved count as unchanged after its Undo, and a
   dvDirty.clear()
   noteDirty.clear()
   await remove('row', 3, 4)
-  expect([dvDirty.size, noteDirty.size]).toEqual([1, 1])
+  expect([dvDirty.size, noteDirty.size]).toEqual([0, 0])
   await undo()
   expect([dvDirty.size, noteDirty.size]).toEqual([0, 0])
   dvDirty.add('data')
   await remove('row', 3, 4)
   await undo()
   expect([dvDirty.size, noteDirty.size]).toEqual([1, 0])
+})
+
+it('allow-edit ranges cut or deleted with their rows are whole again after Undo', async () => {
+  const range = (name: string, sqref: string) => ({ name, sqref, hasPassword: false })
+  const ranges = [range('cut', 'A2:C5'), range('gone', 'A4:C5 E5'), range('below', 'A9')]
+  f.state.sheetProtectedRanges.set('data', ranges)
+  await remove('row', 3, 4)
+  expect(f.state.sheetProtectedRanges.get('data')).toEqual([
+    range('cut', 'A2:C3'),
+    range('below', 'A7'),
+  ])
+  await undo()
+  expect(f.state.sheetProtectedRanges.get('data')).toEqual(ranges)
 })
 
 it('merged cells and a size set after the delete do not keep the Undo from giving the lines back', async () => {

@@ -58,7 +58,7 @@ can:
 
 - `ci.yml` › `checks`: `bun run licenses`, `check:new-deps`, `cargo deny check licenses` (spreadsheet engine),
   `format:check`, `check:theme-colors`, `check:core-env`, `check:file-size`,
-  `check:duplicates`, `check:native-controls`, `check:storage-access`, `check:replacements`, `check:composing`, `check:timing-asserts`, `check:skill-version`, `check:versions` (every file of the release-check's version table agrees with the root `package.json`), `check:binaries`, `check:repo-growth`, `check:picture-sites`, `check:english-comments`,
+  `check:duplicates`, `check:native-controls`, `check:storage-access`, `check:replacements`, `check:composing`, `check:locale-calls`, `check:timing-asserts`, `check:skill-version`, `check:versions` (every file of the release-check's version table agrees with the root `package.json`), `check:binaries`, `check:repo-growth`, `check:picture-sites`, `check:english-comments`,
   `check:home-paths`, `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `check:worker-imports`, `lint` (Oxlint for
   TypeScript and JavaScript, then ESLint for every `.svelte` file), the committed docx fixtures
   against their generator, `check:dead-code`. The changed-file checks compare with the pull
@@ -390,6 +390,7 @@ web build on Linux, as that build needs all the memory GitHub's macOS runner has
   maximises no window), and on Windows and macOS the smoke and
   OS checks (`probe.spec.ts`: start, isolation and the module worker, codecs, the drop
   path, the window buttons, fonts and GPU; `mp4.spec.ts`: a deck and a video exported to MP4;
+  `spell.spec.ts`: the spelling languages, on Windows only;
   `native.spec.ts`: the package's native libraries, docs/spec/native-compute.md, In the
   packaged app;
   the OS-integration specs join them as they are written; the step's log ends with the probe's
@@ -398,7 +399,9 @@ web build on Linux, as that build needs all the memory GitHub's macOS runner has
   and uninstalled, with the registry read in between: another program's `.docx` default
   stays, GladOffice is under Open with and has its own formats, the Convert entry is there, a
   `.gladmusic` file opened as a double-click opens it starts the app with that file, and the
-  uninstall leaves other programs' defaults, one set after the install included. A packaged
+  uninstall leaves other programs' defaults, one set after the install included; then
+  `windows-installer.spec.ts` runs the installer over an open GladOffice, with unsaved work and
+  without (docs/spec/desktop-electron.md, An installer over the open app). A packaged
   app quits on Playwright's debugging switches, so the specs drive the development build.
   The unsigned macOS app itself is started once by `launch-check.mjs`, as `package.mjs` starts
   the Linux one. Start the macOS run by hand; no release and no other run waits for it:
@@ -785,7 +788,7 @@ bun run format:check             # the files changed since the merge base with n
 bun run licenses && bun run check:theme-colors && bun run check:core-env && bun run check:file-size \
   && bun run check:skill-version && bun run check:versions && bun run check:binaries && bun run check:repo-growth && bun run check:picture-sites && bun run check:english-comments \
   && bun run check:shortcut-notation && bun run check:imports && bun run check:layers && bun run check:cycles && bun run check:worker-imports && bun run check:duplicates \
-  && bun run check:native-controls && bun run check:storage-access && bun run check:replacements && bun run check:composing && bun run check:timing-asserts
+  && bun run check:native-controls && bun run check:storage-access && bun run check:replacements && bun run check:composing && bun run check:locale-calls && bun run check:timing-asserts
 bun run lint && bun run typecheck:all
 bun run fixtures && git diff --exit-code -- fixtures/generated
 NODE_OPTIONS=--max-old-space-size=8192 bun run check:dead-code

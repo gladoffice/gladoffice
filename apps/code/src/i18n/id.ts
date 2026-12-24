@@ -55,6 +55,8 @@ export default {
   reopenWithEncoding: 'Buka kembali dengan pengodean',
   saveWithEncoding: 'Simpan dengan pengodean',
   lineEndingPicker: 'Akhir baris',
+  invalidBytes:
+    'Beberapa byte bukan teks {encoding} dan ditampilkan sebagai �. Penyimpanan pertama akan menanyakan lokasinya, sehingga file asli tetap seperti semula.',
   notInEncoding:
     'Tidak disimpan: beberapa karakter tidak dapat ditulis dalam pengodean {encoding}. Pilih pengodean lain di “Simpan dengan pengodean”.',
   convertFailed: 'Tidak disimpan sebagai {format}: {reason}',

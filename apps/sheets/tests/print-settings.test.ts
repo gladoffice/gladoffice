@@ -14,6 +14,7 @@ import {
   resolveEffectivePageSetup,
   type EffectivePageSetup,
 } from '../src/renderer/print-settings'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { PrintWorksheet } from '../src/renderer/print-html'
 
 describe('decodeHeaderFooter', () => {
@@ -361,6 +362,14 @@ describe('renderHeaderFooterHtml', () => {
     expect(renderHeaderFooterHtml('Seite &P von &N', 'Book', 'S1', now)).toBe(
       'Seite <span class="pageNumber"></span> von <span class="totalPages"></span>',
     )
+  })
+
+  it("writes &D and &T in the Region's format with Gregorian years", () => {
+    useRegionFormats('TH')
+    expect(renderHeaderFooterHtml('&D &T', 'Book', 'S1', now)).toBe('2/1/2026 03:04:05')
+    useRegionFormats('DE')
+    expect(renderHeaderFooterHtml('&D &T', 'Book', 'S1', now)).toBe('2.1.2026 03:04:05')
+    useRegionFormats(undefined)
   })
 
   it('resolves static codes and escapes markup', () => {

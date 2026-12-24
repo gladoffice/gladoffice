@@ -753,6 +753,12 @@
 </Modal>
 
 <style>
+  /* a check box is hidden under its drawn box, which shows the focus ring for it */
+  :global(.artboard-modal .sr-only:focus-visible + .artboard-checkbox) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .quality-row {
     margin-top: 1rem;
   }

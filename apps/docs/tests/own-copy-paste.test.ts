@@ -40,6 +40,8 @@ const EQUATION =
 const TEXT_BOX = `<w:p><w:r><w:pict xmlns:v="urn:schemas-microsoft-com:vml"><v:shape style="width:200pt;height:60pt"><v:textbox><w:txbxContent>${para(run('Box text'))}</w:txbxContent></v:textbox></v:shape></w:pict></w:r></w:p>`
 const CHART =
   '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="3000000" cy="2000000"/><wp:docPr id="7" name="Chart 7"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId30"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
+const PAGE_SECTION =
+  '<w:p><w:pPr><w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr></w:pPr></w:p>'
 const TABLE =
   '<w:tbl><w:tblPr><w:tblW w:w="3000" w:type="dxa"/><w:tblBorders><w:top w:val="double" w:sz="12" w:space="0" w:color="FF0000"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="1000"/><w:gridCol w:w="2000"/></w:tblGrid><w:tr>' +
   `<w:tc><w:tcPr><w:tcW w:w="1000" w:type="dxa"/></w:tcPr>${para(run('c1'))}</w:tc><w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr>${para(run('c2'))}</w:tc></w:tr></w:tbl>`
@@ -220,21 +222,56 @@ describe('cut and paste inside one document', () => {
     }
   })
 
-  it('Docs cut and paste keeps a bookmark', async () => {
-    const controller = await open(
-      para(`<w:bookmarkStart w:id="40" w:name="here"/>${run('Target')}<w:bookmarkEnd w:id="40"/>`),
-    )
-    const { editor } = controller
-    // the paragraph with its mark: of the text alone, the bookmark stays with the empty line
+  const BOOKMARKED = para(
+    `<w:bookmarkStart w:id="40" w:name="here"/>${run('Target')}<w:bookmarkEnd w:id="40"/>`,
+  )
+  /** the bookmarked paragraph's text, `whole` with the mark before it */
+  function selectBookmarked(editor: Editor, whole: boolean) {
     const { doc } = editor.state
     const start = doc.child(0).nodeSize
-    select(editor, start - 1, start + doc.child(1).nodeSize - 1)
+    select(editor, whole ? start - 1 : start + 1, start + doc.child(1).nodeSize - 1)
+  }
+  it.each([
+    ['a bookmark', true],
+    ['a bookmark when its text alone is cut', false],
+  ])('Docs cut and paste keeps %s', async (_name, whole) => {
+    const controller = await open(BOOKMARKED)
+    const { editor } = controller
+    selectBookmarked(editor, whole)
     const held = take(editor, 'cut')
     toEnd(editor)
     paste(editor, held)
     const { tail, xml } = await saved(controller)
     expect(tail).toContain('w:name="here"')
     expect(xml.split('w:name="here"')).toHaveLength(2)
+  })
+
+  it('Docs paste of cut text into other text takes its bookmark along, and Undo gives it back', async () => {
+    const controller = await open(BOOKMARKED)
+    const { editor } = controller
+    const named = () => {
+      const found: unknown[] = []
+      editor.state.doc.forEach(
+        (n) => n.attrs.bookmarks && found.push([n.textContent, n.attrs.bookmarks]),
+      )
+      return found
+    }
+    selectBookmarked(editor, false)
+    const held = take(editor, 'cut')
+    selectIn(editor, 'Closing')
+    act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
+    paste(editor, held)
+    expect(named()).toEqual([['CTargetlosing', ['here']]])
+    act(() => editor.commands.undo())
+    expect(named()).toEqual([['', ['here']]])
+  })
+
+  it('Docs paste of cut text back on its own line keeps its bookmark', async () => {
+    const controller = await open(BOOKMARKED)
+    const { editor } = controller
+    selectBookmarked(editor, false)
+    paste(editor, take(editor, 'cut'))
+    expect(editor.state.doc.child(1).attrs.bookmarks).toEqual(['here'])
   })
 
   it('Docs cut and paste of a chart saves the data changed before and after', async () => {
@@ -569,11 +606,34 @@ describe('tokens of another copy', () => {
     selectBlocks(editor, 1, 3)
     const held = take(editor, 'copy')
     expect(held.html).toContain('Kept')
-    expect(held.html).not.toMatch(/secret|Bob|c1/)
+    // the random token may hold any two hex digits
+    expect(held.html.replace(/data-docs-clip="\w+"/, '')).not.toMatch(/secret|Bob|c1/)
     expect(held.text.split(/\n+/)).toEqual(['Kept', 'last'])
     toEnd(editor)
     paste(editor, held)
     expect((await saved(controller)).tail).toContain('secret')
+  })
+
+  it('Docs copy gives other programs nothing the editor draws of its own', async () => {
+    const controller = await open(EQUATION + TEXT_BOX + CHART + PAGE_SECTION)
+    const editor = controller.editor!
+    act(() => editor.commands.selectAll())
+    const { html, text } = take(editor, 'copy')
+    expect(html).not.toMatch(/data-not-exported|↕|⚓|Section break/)
+    expect(html).toContain('Box text')
+    // a section break is still pasted
+    const breaks = () =>
+      editor.state.doc.children.flatMap((node, i) =>
+        node.attrs.label === 'Section break paragraph' ? i : [],
+      )
+    expect(breaks()).toHaveLength(1)
+    selectNode(editor, breaks()[0]!)
+    const own = take(editor, 'copy')
+    expect(own.html).not.toContain('Section break')
+    toEnd(editor)
+    paste(editor, own)
+    expect(breaks()).toHaveLength(2)
+    expect(text).not.toMatch(/↕|⚓/)
   })
 
   it('Docs paste restores nothing from the document opened before', async () => {

@@ -401,6 +401,7 @@ export default {
   Starts: 'התחלה',
   'With the page': 'עם העמוד',
   'On click': 'בלחיצה',
+  'On click of {name}': 'בלחיצה על {name}',
   Duration: 'משך',
   Delay: 'השהיה',
   Preview: 'תצוגה מקדימה',
@@ -1525,6 +1526,8 @@ export default {
   'The AI reply had no HTML file.': 'תגובת ה-AI לא כללה קובץ HTML.',
   Gray: 'אפור',
   'Dark red': 'אדום כהה',
+  'The image could not be edited. Check your connection and try again.':
+    'לא ניתן לערוך את התמונה. יש לבדוק את החיבור ולנסות שוב.',
   'Could not draw the equation': 'לא ניתן היה לצייר את המשוואה',
   Hue: 'גוון',
   'Saturation {s}%, brightness {v}%': 'רוויה {s}%, בהירות {v}%',
@@ -1573,11 +1576,8 @@ export default {
   'Keeps your content': 'שומר על התוכן שלך',
   'Use the template’s sample content': 'שימוש בתוכן הדוגמה של התבנית',
   'Replaces every slide': 'מחליף את כל השקופיות',
-  'Template applied. Moved to the notes: {count}.': 'התבנית הוחלה. הועבר להערות: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'התבנית הוחלה. תמונות או אובייקטים ללא מסגרת, נשמר גודלם: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'התבנית הוחלה. הועבר להערות: {notes}. תמונות או אובייקטים שגודלם נשמר: {placed}.',
   'Apply to every page': 'החלה על כל העמודים',
   'Apply to this page': 'החלה על עמוד זה',
   'Template applied. Text with no place in it is on new pages: {count}.':

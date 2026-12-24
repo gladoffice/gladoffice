@@ -18,7 +18,6 @@ import {
   listSlideLayouts,
   model3dPartOf,
   openPptx,
-  parseMasterPart,
   savePptx,
   type LinkTarget,
   type OpenedPptx,
@@ -26,7 +25,11 @@ import {
   type Slide,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
+import { jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
+import { stripPictureMetadata } from '@gladoffice/ooxml-repair/picture'
+import { stripVideoMetadata } from '@gladoffice/ooxml-repair/video'
+import { toBase64 } from '@gladoffice/platform/base64'
 import {
   elementDurableId,
   listSlideAnimations,
@@ -36,10 +39,12 @@ import {
   type Op,
   type TxnResult,
 } from '@gladoffice/pptx-ops'
+import { masterOfOwnIds, slideOfOwnIds } from '@gladoffice/pptx-artboard/shape-ids'
 import { isModel3d } from '@gladoffice/scene3d-core/am3d'
 import { parseOpsJson } from '../ops-input'
 import { CliError, EXIT } from '../result'
 import { designMdError, designMdSlidesTheme } from './design-md'
+import { pictureConverter } from './picture-convert'
 import { clipText } from '../preview'
 import { fromEmu, type ReadUnit } from '../length-units'
 
@@ -171,16 +176,36 @@ async function inlineLocalFile(
   const next = structuredClone(op) as Op
   for (const field of fields) {
     const value = getPath(next, field)
-    if (typeof value !== 'string' || value.startsWith('data:')) continue
+    if (typeof value !== 'string') continue
+    const head = /^data:[^,]*,/.exec(value)?.[0] ?? ''
     const path = isAbsolute(value) ? value : resolve(ctx.cwd, value)
     // outside the roots it is left as it is, like a missing file: nothing there is probed
-    if (!isAllowed(path, ctx.env) || !existsSync(path)) continue
-    setPath(next, field, new Uint8Array(readFileSync(path)))
+    if (head || !isAllowed(path, ctx.env) || !existsSync(path)) {
+      const bytes = new Uint8Array(Buffer.from(value.slice(head.length), 'base64'))
+      const cut = await withoutCameraData(bytes, op)
+      if (cut !== bytes) setPath(next, field, head + toBase64(cut))
+      continue
+    }
+    setPath(next, field, await withoutCameraData(new Uint8Array(readFileSync(path)), op))
     // the op's sibling "ext" is implied by the file name
     const extField = field.replace(/bytes$/, 'ext')
     if (!getPath(next, extField)) setPath(next, extField, extname(path).slice(1).toLowerCase())
   }
   return next
+}
+
+/**
+ * What an op puts into a deck, without its camera data (docs/spec/office-hidden-data.md): a
+ * turned photo drawn upright where there is a browser, else its orientation stays.
+ */
+async function withoutCameraData(bytes: Uint8Array, op: Op): Promise<Uint8Array> {
+  if ((op as { kind?: unknown }).kind === 'video') bytes = stripVideoMetadata(bytes)
+  if (jpegOrientation(bytes) > 1) {
+    const converter = pictureConverter()
+    bytes = (await converter.convert(bytes, 'image/jpeg', 'jpg')) ?? bytes
+    await converter.close()
+  }
+  return stripPictureMetadata(bytes)
 }
 
 function getPath(obj: Record<string, unknown>, dotted: string): unknown {
@@ -196,12 +221,27 @@ function setPath(obj: Record<string, unknown>, dotted: string, value: unknown): 
   cur[keys[keys.length - 1]!] = value
 }
 
+/** Shapes that share an id get one each: a list of ids then names every shape apart. */
+export function ownIds(opened: OpenedPptx): void {
+  for (const index of opened.deck.slides.keys()) slideOfOwnIds(opened, index)
+}
+
+/** The same ids on the slide, layout or master `op` targets, before the op looks for a shape. */
+function targetOwnIds(opened: OpenedPptx, { target }: Op): void {
+  if (target?.part) masterOfOwnIds(opened.archive, target.part)
+  const slide = target?.slide
+  if (slide === undefined) return
+  const index = opened.deck.slides.findIndex((s, i) => slide === i || slide === slideDurableId(s))
+  if (index >= 0) slideOfOwnIds(opened, index)
+}
+
 interface ApplyOptions {
   isolation?: 'atomic' | 'per_op'
   dryRun?: boolean
 }
 
 export function applyOps(opened: OpenedPptx, ops: Op[], opts: ApplyOptions): TxnResult {
+  for (const op of ops) targetOwnIds(opened, op)
   const r = runTxn(opened, { ops, isolation: opts.isolation, dryRun: opts.dryRun })
   return r.records ? { ...r, records: r.records.map((rec) => withDurableIds(opened, rec)) } : r
 }
@@ -321,6 +361,7 @@ export function describeDeck(
   layouts = false,
   unit: ReadUnit = 'emu',
 ): DeckSummary {
+  ownIds(opened)
   const { deck } = opened
   const pages = deck.slides
     .map((slide, index) => ({ slide, index }))
@@ -350,7 +391,7 @@ export function describeDeck(
 /** The layouts a slide op can name and the masters, with the elements `target.part` edits. */
 function describeLayouts(opened: OpenedPptx, full: boolean, maxChars: number) {
   const elements = (path: string) =>
-    (parseMasterPart(opened.archive, path)?.elements ?? []).map((el) =>
+    (masterOfOwnIds(opened.archive, path)?.elements ?? []).map((el) =>
       summarizeElement(el, full, maxChars, new Map()),
     )
   return {
@@ -429,6 +470,8 @@ function summarizeElement(
   switch (el.type) {
     case 'text':
     case 'shape': {
+      // the preset geometry, as `addElement` takes it in `kind`
+      if (el.presetGeometry) out.kind = el.presetGeometry
       const { text, truncated } = clipText(paragraphsText(el.text?.paragraphs ?? []), maxChars)
       if (text) out.text = text
       if (truncated) out.truncated = true

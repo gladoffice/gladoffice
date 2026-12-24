@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
+import { wordNow } from '@gladoffice/platform/wall-time'
 import type { PmNode } from '../editor/convert'
 import {
   currentEquations,
@@ -13,7 +14,7 @@ import {
 } from './inherit-formatting'
 import { withHeadingStyles } from './heading-style'
 import { TRACK_IGNORE } from '../editor/revisions'
-import { deletedBlock } from '../editor/tracked-splits'
+import { insertedBlock, struckBlock } from '../editor/record-changes'
 import { countWords } from '../word-count'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { opSignatures } from './ops'
@@ -21,7 +22,7 @@ import { moreOpRecipes } from './more-op-catalog'
 import { DESIGN_MD_OP_SIGNATURE } from './design-tool'
 import { INFO_OP_SIGNATURE } from './info-tool'
 import { HTML_RULES } from './doc-writer-request'
-export { serializeRangeToHtml } from './protocol/serialize'
+export { blocksToHtml, serializeRangeToHtml } from './protocol/serialize'
 export type { InlineSelection } from './protocol/serialize'
 export {
   buildDocumentContext,
@@ -267,19 +268,6 @@ export interface AiTrack {
   author: string
 }
 
-function revisionDate(): string {
-  return new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
-}
-
-/** a block that is wholly this author's pending insertion: marked as one, or all its text is */
-function insertedBy(node: ProseMirrorNode, author: string): boolean {
-  const { kind, author: by } = node.attrs.blockRevision ?? {}
-  if (kind === 'ins' && by === author) return true
-  const own = (child: ProseMirrorNode) =>
-    child.marks.some((m) => m.type.name === 'ins' && m.attrs.author === author)
-  return node.isTextblock && node.childCount > 0 && node.children.every(own)
-}
-
 /** blocks whose content ins/del marks can fully represent (tracked replace) */
 const TRACKABLE_TYPES = new Set(['docParagraph', 'docHeading', 'docListItem'])
 
@@ -382,63 +370,26 @@ export function replaceBlockRange(
   const { from, to } = blockRangePositions(editor, startIndex, endIndex)
   const pmNodes = nodes.map((n) => editor.schema.nodeFromJSON(n))
 
-  let oldTrackable = true
-  editor.state.doc.nodesBetween(from, to, (node, _pos, parent) => {
-    if (parent === editor.state.doc && !TRACKABLE_TYPES.has(node.type.name)) oldTrackable = false
-    return false
-  })
-  const newTrackable = nodes.every((n) => TRACKABLE_TYPES.has(n.type))
-  if (track && oldTrackable && newTrackable) {
-    const { ins, del } = editor.schema.marks
-    const date = revisionDate()
-    // revision marks are the change indicator; no yellow aiChanged on top
-    const tracked = nodes.map((n) =>
-      editor.schema.nodeFromJSON({ ...n, attrs: { ...n.attrs, aiChanged: false } }),
-    )
-    const inserted = tracked.reduce((size, n) => size + n.nodeSize, 0)
-    const tr = editor.state.tr
-    tr.setMeta(TRACK_IGNORE, true)
-    if (editor.state.doc.textBetween(from, to, '\n', '\ufffc').trim() === '') {
-      // nothing to strike through (blank paragraphs, no picture or note): replace outright
-      tr.replaceWith(from, to, tracked)
-      tr.addMark(from, from + inserted, ins.create({ author: track.author, date }))
-    } else {
-      tr.insert(to, tracked)
-      tr.addMark(to, to + inserted, ins.create({ author: track.author, date }))
-      // text someone else deleted already stays their deletion
-      editor.state.doc.nodesBetween(from, to, (node, pos) => {
-        if (node.isInline && !del.isInSet(node.marks))
-          tr.addMark(pos, pos + node.nodeSize, del.create({ author: track.author, date }))
-      })
-    }
-    editor.view.dispatch(tr)
-    return true
-  }
   if (track) {
-    const date = revisionDate()
-    const oldNodes: ProseMirrorNode[] = []
-    editor.state.doc.nodesBetween(from, to, (node, _pos, parent) => {
-      // the author's own pending insertion goes for good: struck through, a rejection would keep it
-      if (parent === editor.state.doc && !insertedBy(node, track.author)) {
-        const live = node.type.create({ ...node.attrs, aiChanged: false }, node.content, node.marks)
-        oldNodes.push(deletedBlock(live, track.author, date))
-      }
-      return false
-    })
-    const inserted = pmNodes.map((node) =>
-      node.type.create(
-        {
-          ...node.attrs,
-          aiChanged: false,
-          blockRevision: { kind: 'ins', author: track.author, date },
-        },
-        node.content,
-        node.marks,
-      ),
-    )
-    const tr = editor.state.tr.replaceWith(from, to, [...oldNodes, ...inserted])
-    tr.setMeta(TRACK_IGNORE, true)
-    editor.view.dispatch(tr)
+    const by = { author: track.author, date: wordNow() }
+    // revision marks are the change indicator; no yellow aiChanged on top
+    const plain = (node: ProseMirrorNode) =>
+      node.type.create({ ...node.attrs, aiChanged: false }, node.content, node.marks)
+    const inserted = pmNodes.map((node) => insertedBlock(plain(node), by))
+    const old = editor.state.doc.slice(from, to).content.content
+    const last = inserted.at(-1)!
+    const isText = (node: ProseMirrorNode) => TRACKABLE_TYPES.has(node.type.name)
+    // nothing to strike through (blank paragraphs, no picture or note): replaced outright, the
+    // last one in the place of what was there
+    const blank =
+      old.every(isText) &&
+      isText(last) &&
+      editor.state.doc.textBetween(from, to, '\n', '\ufffc').trim() === ''
+    if (blank)
+      inserted.splice(-1, 1, last.type.create({ ...last.attrs, paraMarkIns: null }, last.content))
+    const struck = blank ? [] : old.flatMap((node) => struckBlock(plain(node), by) ?? [])
+    const tr = editor.state.tr.replaceWith(from, to, [...struck, ...inserted])
+    editor.view.dispatch(tr.setMeta(TRACK_IGNORE, true))
     return true
   }
   editor.view.dispatch(editor.state.tr.replaceWith(from, to, pmNodes))
@@ -462,7 +413,7 @@ export function replaceInlineRange(
   const blockPos = tr.doc.resolve(from).before(1)
   const inserted = nodes.reduce((size, n) => size + n.nodeSize, 0)
   if (track) {
-    const date = revisionDate()
+    const date = wordNow()
     const { ins, del } = editor.schema.marks
     tr.insert(to, nodes)
     if (inserted > 0) tr.addMark(to, to + inserted, ins.create({ author: track.author, date }))
@@ -490,27 +441,9 @@ export function insertBlocksAfter(
   const pmNodes = withHeadingStyles(editor, nodes).map((n) =>
     editor.schema.nodeFromJSON(track ? { ...n, attrs: { ...n.attrs, aiChanged: false } } : n),
   )
-  const tr = editor.state.tr.insert(to, pmNodes)
-  if (track) {
-    const date = revisionDate()
-    let offset = to
-    for (const node of pmNodes) {
-      if (TRACKABLE_TYPES.has(node.type.name)) {
-        tr.addMark(
-          offset,
-          offset + node.nodeSize,
-          editor.schema.marks.ins.create({ author: track.author, date }),
-        )
-      } else {
-        tr.setNodeMarkup(offset, undefined, {
-          ...node.attrs,
-          blockRevision: { kind: 'ins', author: track.author, date },
-        })
-      }
-      offset += node.nodeSize
-    }
-    tr.setMeta(TRACK_IGNORE, true)
-  }
+  const by = track && { author: track.author, date: wordNow() }
+  const tr = editor.state.tr.insert(to, by ? pmNodes.map((n) => insertedBlock(n, by)) : pmNodes)
+  if (track) tr.setMeta(TRACK_IGNORE, true)
   editor.view.dispatch(tr)
   return true
 }

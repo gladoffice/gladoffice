@@ -9,7 +9,7 @@ import {
   platform,
   sameFileContent,
 } from '@gladoffice/platform'
-import { Tab, activate, workspace } from './state.svelte'
+import { Tab, activate, restoredTab, workspace } from './state.svelte'
 import {
   type ViewerKind,
   editorChoiceFor,
@@ -19,15 +19,15 @@ import {
   isTemplate,
 } from '../../file-kind'
 import { contentDigest } from './editor'
+import { removeCopies } from './save'
 import { createTab, openFileWith, reopenTab, replaceTab } from './tabs'
 import { historyStep } from '../history-queue'
 import { settingsClosed, ui } from '../ui.svelte'
 import { hasRecoveryChanges } from '../../recovery'
 import { messageForError } from '../error-message'
-import { notify } from '../notices.svelte'
+import { dismiss, notify } from '../notices.svelte'
 import { askConfirmAnswer } from '../dialogs.svelte'
 import { notifyNotKept, refreshRecent } from './recent'
-import { restoredFrom } from './save'
 import { routeFile } from '../../route-file'
 import { t } from '../../i18n/runtime.svelte'
 
@@ -60,7 +60,7 @@ async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
 async function changedUnder(tab: Tab, file: OfficeFile): Promise<OfficeFile | undefined> {
   const own = tab.file
   if (own?.id !== file.id || tab.saveRunning || !(await platform.files.recall?.(file.id))) return
-  const bytes = await (tab.base ?? own.bytes)
+  const bytes = await tab.base?.bytes
   const same = (now: OfficeFile) => !!bytes && sameFileContent(now, { ...own, bytes })
   if (await same(file)) return
   // read again: a save may have ended since
@@ -129,12 +129,13 @@ export async function openFile(
     return
   }
   const existing = await findOpenTab(file)
-  if (existing && (!chosen || existing.kind === chosen)) {
+  // the tab that has the file, in whatever editor: its recovery copy is that tab's, never asked about
+  if (existing && (!chosen || existing.kind === chosen || existing.file?.id === file.id)) {
     // storage that refuses the look tells nothing: a Save still checks the file itself
     const changed = await changedUnder(existing, file).catch(() => undefined)
     if (changed && !existing.dirty) {
       const { kind, chosen: asChosen } = existing
-      const fresh = await reopenTab(existing, kind, changed, false, { front: show })
+      const fresh = await reopenTab(existing, kind, changed, { front: show })
       if (fresh) {
         fresh.chosen = asChosen
         return fresh
@@ -169,23 +170,14 @@ export async function openFile(
         other: { label: t('discardRecovery'), pick: () => (discard = true) },
       })
       if (recover) {
-        // the file stays the tab's own; the editor shows the copy (shell.md, Save state)
-        const restored = createTab(
-          kind,
-          file,
-          { id: crypto.randomUUID(), kind, fileId: file.id, title: file.name, dirty: true },
-          show,
-        )
-        restoredFrom(restored, recovery!)
-        // the file it opened is its own; the recovery copy only holds its edits
-        restored.named = true
-        return restored
+        const id = crypto.randomUUID()
+        const saved = { id, kind, fileId: file.id, title: file.name, dirty: true }
+        return await restoredTab(kind, file, recovery, saved, show)
       }
       // closed or replaced by a newer question: nothing opens, as edits in the file would
       // replace the copy, and opening the file asks again
       if (!discard) return
-      // the copy goes, unless another window has replaced it meanwhile
-      await platform.autosave.remove(file.id, recovery)
+      await removeCopies(undefined, [{ file: recovery!, rev: 0 }])
     }
     const tab = createTab(kind, file, undefined, show)
     if (chosen) tab.chosen = true
@@ -201,8 +193,13 @@ export async function openFile(
   }
 }
 
-/** the recent files being read, so a double click opens a file once */
-const readingRecent = new Set<string>()
+/**
+ * The recent files being opened, so a double click opens a file once: the tab shown when each
+ * was clicked, and its notice while it is read for long.
+ */
+const openingRecent = new Map<string, { from: string; say?: () => void }>()
+/** a file read for longer than this says that it is opening */
+const SLOW_OPEN_MS = 1000
 
 /** Open a file of the recent list, whose bytes are read only now (shell.md, Recent files). */
 export async function openRecent(
@@ -210,17 +207,47 @@ export async function openRecent(
   /** Open with: this editor, from now on for its format */
   kind?: EditorKind,
 ): Promise<void> {
-  if (readingRecent.has(id)) return
-  readingRecent.add(id)
+  const running = openingRecent.get(id)
+  if (running) return running.say?.()
+  const entry: { from: string; say?: () => void } = { from: workspace.active }
+  openingRecent.set(id, entry)
+  const stop = new AbortController()
+  const givenUp = new Promise<'given up'>((resolve) => {
+    stop.signal.onabort = () => resolve('given up')
+  })
+  const key = `opening:${id}`
+  let slow = false
+  const say = () => {
+    const text = () => `${name}: ${t('statusOpening')}`
+    const cancel = { label: () => t('cancel'), run: () => stop.abort() }
+    notify(text, false, cancel, { key })
+  }
+  const timer = setTimeout(() => {
+    slow = true
+    entry.say = say
+    say()
+  }, SLOW_OPEN_MS)
   try {
-    const file = await platform.files.get(id, { ask: true })
+    const read = platform.files.get(id, { ask: true, signal: stop.signal })
+    const file = await Promise.race([read, givenUp]).finally(() => {
+      clearTimeout(timer)
+      delete entry.say
+      if (slow) dismiss(key)
+    })
+    if (file === 'given up') return
+    // whoever went to another tab meanwhile stays there
+    const { active } = workspace
+    const background = slow && active !== entry.from
     if (!file) await refreshRecent()
-    else if (kind) await openFileWith(file, kind)
-    else await openFile(file)
+    else if (kind) await openFileWith(file, kind, { background })
+    else await openFile(file, { background })
+    // the others clicked there follow to the tab this one showed
+    for (const other of openingRecent.values())
+      if (!background && other.from === active) other.from = workspace.active
   } catch (error) {
     notify(() => t('openNamedFailed', { name, error: messageForError(error) }), error)
   } finally {
-    readingRecent.delete(id)
+    openingRecent.delete(id)
   }
 }
 

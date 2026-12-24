@@ -402,6 +402,7 @@ export default {
   Starts: 'Bắt đầu',
   'With the page': 'Cùng với trang',
   'On click': 'Khi nhấp',
+  'On click of {name}': 'Khi nhấp vào {name}',
   Duration: 'Thời lượng',
   Delay: 'Độ trễ',
   Preview: 'Xem trước',
@@ -1530,6 +1531,8 @@ export default {
   'The AI reply had no HTML file.': 'Phản hồi của AI không có tệp HTML.',
   Gray: 'Xám',
   'Dark red': 'Đỏ sẫm',
+  'The image could not be edited. Check your connection and try again.':
+    'Không thể chỉnh sửa ảnh. Kiểm tra kết nối và thử lại.',
   'Could not draw the equation': 'Không thể vẽ phương trình',
   Hue: 'Sắc độ',
   'Saturation {s}%, brightness {v}%': 'Độ bão hòa {s}%, độ sáng {v}%',
@@ -1579,12 +1582,8 @@ export default {
   'Keeps your content': 'Giữ nội dung của bạn',
   'Use the template’s sample content': 'Dùng nội dung mẫu có sẵn trong mẫu',
   'Replaces every slide': 'Thay thế mọi trang chiếu',
-  'Template applied. Moved to the notes: {count}.':
-    'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Đã áp dụng mẫu. Hình ảnh hoặc đối tượng không có khung, giữ nguyên kích thước: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {notes}. Hình ảnh hoặc đối tượng giữ nguyên kích thước: {placed}.',
   'Apply to every page': 'Áp dụng cho mọi trang',
   'Apply to this page': 'Áp dụng cho trang này',
   'Template applied. Text with no place in it is on new pages: {count}.':

@@ -398,6 +398,7 @@ export default {
   'toast.openFailed': 'Tento soubor se nepodařilo otevřít.',
   'toast.importLottieFailed': 'Tento soubor Lottie se nepodařilo importovat.',
   'toast.placeImageFailed': 'Tento obrázek se nepodařilo vložit.',
+  'toast.pressToPaste': 'Vložte stisknutím {key}',
 
   'io.importedLottieName': 'Importované Lottie',
 
@@ -552,8 +553,14 @@ export default {
   'io.svg.definitionHoisted': 'Definice byly přesunuty do <defs> (počet: {count}).',
   'io.svg.cssUnsupported':
     'Nepodporovaná pravidla CSS byla zachována jako šablona stylů: {selectors}.',
+  'io.svg.cssStripped':
+    'Části šablony stylů načítané mimo soubor, například propojené písmo, byly odstraněny.',
   'io.svg.scriptStripped':
     'Skripty a obslužné rutiny událostí byly z importovaného kódu odstraněny.',
+  'io.svg.nestedTooDeep':
+    'Tuto kresbu nelze otevřít: skupiny jsou v ní vnořené do více než {levels} úrovní. V aplikaci, ve které vznikla, některá seskupení zrušte.',
+  'io.svg.linkedPictures':
+    'Propojené obrázky se nenačítají a zobrazují se prázdné (počet: {count}). Jejich adresy v souboru zůstávají.',
   'io.svg.scriptPreserved':
     'Prvek <script> na kořenové úrovni byl ponechán v záhlaví dokumentu; v editoru se nespouští.',
   'io.svg.scriptSaved': 'Vlastní skript souboru se uloží spolu s ním.',

@@ -592,6 +592,7 @@ export class PictureDoc {
     if (from.shape) layer.shape = from.shape
     if (from.delay !== undefined) layer.delay = from.delay
     layer.outside = from.outside
+    if (from.psdKept) layer.psdKept = from.psdKept
     return layer
   }
   removeLayer(i = this.active): void {
@@ -668,17 +669,22 @@ export class PictureDoc {
     })()
     this.layers.splice(i, 1)
     this.active = i - 1
+    // as in the layer model's mergeDown (layers/model.ts)
+    const { psdKept } = below
+    delete below.psdKept
     this.record({
       label: 'mergeDown',
       bytes: step?.bytes ?? 0,
       holds: [...(step?.holds ?? []), ...buffersOf([top])],
       undo: () => {
         step?.undo()
+        if (psdKept) below.psdKept = psdKept
         this.layers.splice(i, 0, top)
         this.active = i
       },
       redo: () => {
         step?.redo()
+        delete below.psdKept
         this.layers.splice(i, 1)
         this.active = i - 1
       },
@@ -699,7 +705,7 @@ export class PictureDoc {
     height: number,
     pixels:
       | readonly Pixels[]
-      | ((p: Pixels, layer: Layer) => Pixels | { pixels: Pixels; outside?: Outside }),
+      | ((p: Pixels, layer: Layer) => Pixels | { pixels: Pixels; outside?: Outside | undefined }),
     label: Key,
     selection?: Uint8Array | null,
   ): void {
@@ -721,15 +727,16 @@ export class PictureDoc {
     if (next.some(({ pixels: p }) => p.width !== width || p.height !== height))
       throw new Error('resize needs one picture of the new size for every layer')
     if (selection && selection.length !== width * height)
-      throw new Error('the selection must be of the new size')
+      throw new Error('resize needs the selection at the new size')
     const before = {
       width: this.width,
       height: this.height,
       layers: layers.map(({ pixels, outside }) => ({ pixels, outside })),
       selection: this.selection,
     }
-    // the shape layers are rasterized in the step (Layer model › Shape layers)
-    const shapes = this.layers.flatMap((l) => (l.shape ? [[l, l.shape] as const] : []))
+    // the shape layers are rasterized in the step (Layer model › Shape layers), and what a PSD
+    // says of places is marked as no longer true (`Layer.psdKept`)
+    const were = this.layers.map((l) => [l, l.shape, l.psdKept] as const)
     const set = (w: number, h: number, list: typeof next, mask: Uint8Array | null) => {
       this.geometryVersion++
       this.width = w
@@ -739,9 +746,11 @@ export class PictureDoc {
         layer.outside = list[i]!.outside
       })
       this.selection = mask
-      for (const [l, shape] of shapes)
-        if (list === before.layers) l.shape = shape
-        else delete l.shape
+      for (const [l, shape, psdKept] of were) {
+        const back = list === before.layers
+        l.shape = back ? shape : undefined
+        l.psdKept = back ? psdKept : psdKept && { ...psdKept, moved: true }
+      }
     }
     this.structural(
       label,
@@ -813,6 +822,7 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         'shape',
         'outside',
         'key',
+        'psdKept',
       ] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
       if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), ...layer.mask }

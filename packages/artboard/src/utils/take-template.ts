@@ -4,8 +4,9 @@
 import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, CanvasElement, Page, Template } from '../types'
 import { takeTemplateSound } from './template-sound'
-import { docKindFor, kindFamily } from './pages'
+import { docKindFor, kindFamily, remapPageLinks, replacePage } from './pages'
 import { copyPages } from './resize'
+import { restOf, sampleId } from './sample'
 import { rekeyFlyThrough } from '../fly-through/sanitize'
 
 /**
@@ -17,7 +18,7 @@ import { rekeyFlyThrough } from '../fly-through/sanitize'
 export function takeTemplate(d: ArtboardDocument, template: Template) {
   d.width = template.width
   d.height = template.height
-  d.pages = copyPages(template)
+  d.pages = copyPages(template, undefined, sampleId)
   d.template = template.id
   // a deck's fly-through, its stops the slides (fly-through.md, 4.1), as docFromTemplate keys it
   if (template.flyThrough)
@@ -37,6 +38,19 @@ export function takeTemplate(d: ArtboardDocument, template: Template) {
 }
 
 /**
+ * One page's kept pages (`keepContent`) in its place; the page an earlier template made for
+ * what had no room on it goes, its content is in them.
+ */
+export function putKept(d: ArtboardDocument, kept: Page[], at: number) {
+  const [rest] = restOf(d.pages, at)
+  if (rest) {
+    remapPageLinks(d.pages, new Map([[rest.id, kept.at(-1)!.id]]))
+    replacePage(d, at + 1, kept.slice(1))
+  }
+  replacePage(d, at, rest ? kept.slice(0, 1) : kept)
+}
+
+/**
  * Keeping content in a template on every page (an immer draft or a copy): the kept pages
  * replace the document's and the design is the template's, so design items chosen for
  * the old design go, with the deck theme they wrote (owner decision 2026-10-25,
@@ -44,7 +58,15 @@ export function takeTemplate(d: ArtboardDocument, template: Template) {
  * panel, "Back to the template's design", the agent's apply_template and the CLI.
  */
 export function keepInTemplate(d: ArtboardDocument, pages: Page[], templateId: string) {
-  d.pages = pages
+  // page by page, so that sections and custom shows follow, also to pages with other ids
+  let at = 0
+  while (pages[at]) {
+    const kept = [pages[at]!, ...restOf(pages, at)]
+    if (d.pages[at]) putKept(d, kept, at)
+    else d.pages.push(...kept)
+    at += kept.length
+  }
+  while (d.pages[at]) replacePage(d, at, [])
   d.template = templateId
   if (!d.design) return
   delete d.design

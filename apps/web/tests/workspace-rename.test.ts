@@ -127,7 +127,7 @@ it('a rename the browser cannot do on disk makes the next save ask where', async
   const tab = await mounted()
   f.files.rename.mockResolvedValueOnce('save-as')
   await workspace.renameTab(tab, 'Q3 plan')
-  expect(tab.saveAsFirst).toBe(true)
+  expect(tab.asks?.saveAsFirst).toBe(true)
   expect(f.notify).toHaveBeenLastCalledWith(expect.any(Function))
 })
 
@@ -139,7 +139,7 @@ it("the desktop app's notice for a rename it cannot do on disk names no browser"
   f.app = 'desktop'
   f.files.rename.mockResolvedValueOnce('save-as')
   await workspace.renameTab(tab, 'Q4 plan')
-  expect(tab.saveAsFirst).toBe(true)
+  expect(tab.asks?.saveAsFirst).toBe(true)
   expect(f.notify.mock.lastCall![0]()).toBe('renameSavesAnewDesktop')
 })
 
