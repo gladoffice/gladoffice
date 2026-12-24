@@ -69,9 +69,22 @@ function streamFor(owner: object = legacyOwner): StreamState {
   }
   return state
 }
-/** Resolves the owning stream, or every active stream for legacy callers. */
+/** owners whose content still misses a paste (docs/spec/docs-native-clipboard.md, Loading) */
+const held = new WeakMap<object, Promise<void>>()
+/** The owner's content is incomplete until the returned function is called. */
+export function holdContent(owner: object): () => void {
+  let release!: () => void
+  held.set(owner, new Promise((resolve) => (release = resolve)))
+  return () => {
+    held.delete(owner)
+    release()
+  }
+}
+export const isContentHeld = (owner: object | undefined) => !!owner && held.has(owner)
+
+/** Resolves the owning stream and its waiting pastes, or every active stream for legacy callers. */
 export function waitForFullContent(owner?: object): Promise<void> {
-  if (owner) return streamFor(owner).settled
+  if (owner) return streamFor(owner).settled.then(() => held.get(owner))
   return Promise.all([...pendingStreams].map((stream) => stream.settled)).then(() => {})
 }
 /** A legacy unscoped stream retains the original guard behavior. */

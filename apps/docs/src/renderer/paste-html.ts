@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * What the document editor does with a paste (docs/spec/docs-native-clipboard.md): loaded while
- * idle, or by the first paste, which waits for it (paste-queue.ts).
+ * idle, or by a paste before that, which waits for it (paste-queue.ts).
  */
 import { linkRemotePictures } from '@gladoffice/ui/pasted-html'
 import { cleanPastedHtml, htmlFallbackText } from './paste-html-cleanup'
@@ -27,7 +27,7 @@ import {
 } from '@gladoffice/docs-core/editor/paste-web-html'
 import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
+import { pictureAttrsOf, placePicture } from '@gladoffice/docs-core/editor/image-actions'
 import {
   looksLikeMarkdown,
   markdownPasteHtmlOffThread,
@@ -43,6 +43,7 @@ import { getLang } from '@gladoffice/docs-core/i18n/locale'
 import { pasteStrings } from '@gladoffice/docs-core/i18n/strings-paste'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import type { DocumentPanels } from './document-panels.svelte'
+import type { Hold } from './paste-queue'
 
 pasteReader.cellBorders = pastedCellBorders
 
@@ -71,9 +72,7 @@ function pasteOwn(view: EditorView, { content, openStart, openEnd }: PmSlice): b
   return true
 }
 
-export type PasteHandling = ReturnType<typeof createPasteHandling>
-
-export function createPasteHandling(panels: DocumentPanels) {
+export function createPasteHandling(panels: DocumentPanels, hold: Hold) {
   const { editorRef } = panels
   /** pictures of other sites that became links; told only when that HTML is what gets pasted */
   let linkedPictures = 0
@@ -95,8 +94,8 @@ export function createPasteHandling(panels: DocumentPanels) {
     return read
   }
   /**
-   * The HTML of a Markdown paste, inserted at the selection as it is now; false when it
-   * cannot be (the caller pastes the text as it is).
+   * The HTML of a Markdown paste, inserted at the selection; false when it cannot be (the
+   * caller pastes the text as it is).
    */
   const insertMarkdownHtml = (view: EditorView, markdownHtml: string): boolean => {
     try {
@@ -300,13 +299,12 @@ export function createPasteHandling(panels: DocumentPanels) {
       // source URL (browser "Copy image" does that) — Word pastes the picture
       if (imageFile && (!text.trim() || imageOnlyHtml)) {
         // an unreadable picture pastes nothing
-        void blobToDataUrl(imageFile).then(
-          (dataUrl) => {
-            const ed = editorRef.current
-            if (ed) void insertImageFromDataUrl(ed, dataUrl, 'Image (pasted)')
-          },
-          () => {},
-        )
+        const picture = blobToDataUrl(imageFile)
+          .then((dataUrl) => pictureAttrsOf(dataUrl, 'Image (pasted)'))
+          .catch(() => null)
+        hold(view, picture, (attrs) => {
+          if (attrs && editorRef.current) placePicture(editorRef.current, attrs)
+        })
         return true
       }
       // a bitmap-less web image copy is never fetched (no third-party
@@ -320,10 +318,9 @@ export function createPasteHandling(panels: DocumentPanels) {
       // "## Heading" / "**bold**" characters
       if (!html && text && looksLikeMarkdown(text.replace(/\r\n?/g, '\n'))) {
         // parsed in a worker with a time limit (docs/spec/quality.md, Malformed
-        // files), so the paste lands a moment later, at the selection as it is then;
-        // past a limit the text pastes as it is
-        void markdownPasteHtmlOffThread(text).then((markdownHtml) => {
-          if (view.isDestroyed) return
+        // files), so the paste lands a moment later, where the selection is now; past a
+        // limit the text pastes as it is
+        hold(view, markdownPasteHtmlOffThread(text), (markdownHtml) => {
           if (markdownHtml !== null && insertMarkdownHtml(view, markdownHtml)) return
           const slice = pasteTextSlice(text, view.state.selection.$from, view)
           view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView())

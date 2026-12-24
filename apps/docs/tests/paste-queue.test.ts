@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Pastes before the code that reads them is in (docs/spec/docs-native-clipboard.md, Loading).
+import { strFromU8, unzipSync } from 'fflate'
 import { flushSync } from 'svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
+import { pasteStrings } from '@gladoffice/docs-core/i18n/strings-paste'
 import { pasteCode } from '../src/renderer/paste-queue'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
@@ -19,13 +22,19 @@ async function open(text = '') {
   const { controller, key } = await nativeRetirementDocs({ early: true })
   const { editor } = controller
   if (text) editor.commands.insertContent(text)
-  const paste = (html: string, plain = 'plain') => {
+  const said: string[] = []
+  setToastEmitter((toast) => said.push(toast.text))
+  const paste = (html: string, plain = 'plain', files: File[] = []) => {
     const event = new Event('paste', { bubbles: true, cancelable: true })
     const data: Record<string, string> = { 'text/html': html, 'text/plain': plain }
     // a browser empties the event's data once its handlers have run
     let live = true
     Object.defineProperty(event, 'clipboardData', {
-      value: { getData: (type: string) => (live && data[type]) || '', files: [], items: [] },
+      value: {
+        getData: (type: string) => (live && data[type]) || '',
+        files,
+        items: files.map(item),
+      },
     })
     editor.view.dom.dispatchEvent(event)
     live = false
@@ -38,8 +47,40 @@ async function open(text = '') {
     await vi.waitFor(() => expect(editor.state.doc.textContent).toBe(expected), 5000)
     flushSync()
   }
-  return { editor, key, paste, type, ready }
+  const saved = async (options = {}) => {
+    const { bytes } = await controller.serializeDocument({ embedFonts: false, ...options })
+    const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+    return [...xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)/g)].map((match) => match[1]).join('')
+  }
+  return { controller, editor, key, paste, type, ready, saved, said }
 }
+const item = (file: File) => ({ kind: 'file', type: file.type, getAsFile: () => file })
+const png = () =>
+  new File(
+    [
+      Uint8Array.from(
+        atob(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        ),
+        (char) => char.charCodeAt(0),
+      ),
+    ],
+    'a.png',
+    { type: 'image/png' },
+  )
+/** jsdom loads no picture */
+const picturesLoad = () =>
+  vi.stubGlobal(
+    'Image',
+    class {
+      naturalWidth = 10
+      naturalHeight = 10
+      onload?: () => void
+      set src(_: string) {
+        setTimeout(() => this.onload?.())
+      }
+    },
+  )
 const b = (text: string) => `<b>${text}</b>`
 
 it('an early paste is kept and lands before text typed after it, as one Undo step', async () => {
@@ -97,14 +138,71 @@ it('a caret that has moved on stays where it is', async () => {
   expect(editor.state.doc.textContent).toBe('AxBCD1')
 })
 
-it('Undo while an early paste waits takes it back', async () => {
-  const { editor, key, paste, ready } = await open('A')
+it('Undo while an early paste waits undoes the last edit; the paste still lands once', async () => {
+  const { editor, paste, ready } = await open('A')
   paste(b('1'))
-  paste(b('2'))
-  expect(key('KeyZ', 'z', { ctrlKey: true }).defaultPrevented).toBe(true)
-  await ready('A1')
-  expect(editor.state.doc.textContent).toBe('A1')
+  editor.commands.undo()
+  await ready('1')
+  editor.commands.undo()
+  expect(editor.state.doc.textContent).toBe('')
 })
+
+it('a paste that waits is kept when the document turns read-only', async () => {
+  const { editor, paste, ready } = await open('A')
+  paste(b('1'))
+  editor.setEditable(false)
+  await ready('A1')
+  expect(editor.view.editable).toBe(false)
+})
+
+for (const when of ['early', 'loaded'])
+  it(`a Markdown paste and a picture land where they were pasted (${when})`, async () => {
+    picturesLoad()
+    const { editor, paste, type } = await open('ABCD EFGH')
+    if (when === 'loaded') {
+      arrive()
+      await pasteCode.load()
+    }
+    editor.commands.setTextSelection({ from: 1, to: 5 })
+    paste('', 'This is **important** to know.')
+    editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+    paste('', '', [png()])
+    type('xy')
+    editor.commands.setTextSelection({ from: 6, to: 10 })
+    arrive()
+    await vi.waitFor(() => expect(editor.state.doc.textContent).toContain('important'), 5000)
+    const shown: string[] = []
+    await vi.waitFor(() => {
+      shown.length = 0
+      editor.state.doc.descendants((node) => {
+        if (node.isText) shown.push(node.text!)
+        else if (node.attrs.imageDataUrl) shown.push('[picture]')
+      })
+      expect(shown).toContain('[picture]')
+    }, 5000)
+    expect(shown.join('')).toBe('This is important to know. EFGH[picture]xy')
+    const { from, to } = editor.state.selection
+    expect(editor.state.doc.textBetween(from, to)).toBe('EFGH')
+  })
+
+it('the document is unsaved from the paste event on', async () => {
+  const { controller, paste, ready } = await open()
+  expect(controller.hasUnsavedChanges).toBe(false)
+  paste(b('1'))
+  expect(controller.hasUnsavedChanges).toBe(true)
+  await ready('1')
+  expect(controller.hasUnsavedChanges).toBe(true)
+})
+
+for (const options of [{}, { recovery: true }])
+  it(`a save waits for the paste made before it ${JSON.stringify(options)}`, async () => {
+    const { paste, saved } = await open('A')
+    paste(b('rich'))
+    paste('', 'This is **important**')
+    const written = saved(options)
+    arrive()
+    expect(await written).toBe('ArichThis is important')
+  })
 
 it('an early paste does not enter another document', async () => {
   const { editor, paste } = await open('A')
@@ -116,9 +214,68 @@ it('an early paste does not enter another document', async () => {
   expect(editor.state.doc.textContent).toBe('')
 })
 
-it('without the code an early paste is its plain text', async () => {
-  const { paste, ready } = await open('A')
+it('without the code a paste is its plain text, and says what is left out', async () => {
+  const { paste, ready, said } = await open('A')
   fails = true
-  paste(b('rich'), 'plain')
-  await ready('Aplain')
+  paste('', ' text')
+  await ready('A text')
+  expect(said).toEqual([])
+  paste(b('rich'), ' plain')
+  await ready('A text plain')
+  expect(said).toEqual(['Keep Text Only'])
+  paste(b(' only'), '')
+  await ready('A text plain only')
+  paste('', '', [png()])
+  await vi.waitFor(() => expect(said.at(-1)).toBe(pasteStrings.en.missing))
 })
+
+it('the code is run while idle after the open, before any paste', async () => {
+  await open()
+  await vi.waitFor(() => expect(pasteCode.load).toHaveBeenCalled(), 5000)
+})
+
+it(
+  'early pastes among typing, undo, saves and a close lose nothing',
+  { timeout: 120_000 },
+  async () => {
+    let seed = 20261224
+    const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below
+    const { controller, editor, paste, type, saved } = await open()
+    const text = () => editor.state.doc.textContent
+    for (let round = 0; round < 25; round++) {
+      editor.commands.setContent({ type: 'doc', content: [{ type: 'docParagraph' }] })
+      editor.commands.insertContent('start')
+      pasteCode.now = null
+      const gate = new Promise<void>((resolve) => (arrive = resolve))
+      vi.mocked(pasteCode.load).mockImplementation(() => gate.then(load))
+      const pasted: string[] = []
+      const typed: string[] = []
+      const saves: [Promise<string>, string[]][] = []
+      const steps: string[] = []
+      for (let step = 0; step < 8; step++) {
+        const what = ['paste', 'type', 'move', 'save', 'undo', 'arrive'][random(6)]!
+        steps.push(what)
+        const word = `[${round}.${step}]`
+        if (what === 'paste') pasted.push(word)
+        if (what === 'paste') paste(random(2) ? b(word) : '', word)
+        if (what === 'type') typed.push(word)
+        if (what === 'type') type(word)
+        // between words, so that no paste splits another
+      if (what === 'move') editor.commands.setTextSelection(random(2) ? 1 : 1 + text().length)
+        if (what === 'save') saves.push([saved(random(2) ? {} : { recovery: true }), [...pasted]])
+        // an undo may take back a paste that is in: only those still waiting are sure to stay
+        if (what === 'undo' && !pasteCode.now) editor.commands.undo()
+        if (what === 'arrive') arrive()
+        if (what === 'arrive') await pasteCode.load()
+      }
+      // what a close asks
+      if (pasted.length) expect(controller.hasUnsavedChanges, steps.join()).toBe(true)
+      const last = saved()
+      arrive()
+      expect(await last, steps.join()).toBe(text())
+      for (const word of pasted) expect(text().split(word), steps.join()).toHaveLength(2)
+      for (const [bytes, before] of saves)
+        for (const word of before) expect(await bytes, steps.join()).toContain(word)
+    }
+  },
+)

@@ -142,19 +142,26 @@ export async function insertImageFromDataUrl(
   extra?: { widthPx: number; heightPx: number; attrs: Record<string, unknown> },
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
-  if (/^data:image\/svg\+xml[;,]/.test(dataUrl)) {
-    const text = svgTextOf(dataUrl)
-    return text !== null && insertSvgPicture(editor, text, label, isCurrent)
-  }
   try {
     const size = extra && { width: extra.widthPx, height: extra.heightPx }
-    const attrs = await rasterPictureAttrs(dataUrl, label, size)
+    const attrs = await pictureAttrsOf(dataUrl, label, size)
     if (!attrs || editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
     placePicture(editor, { ...attrs, ...extra?.attrs })
     return true
   } catch {
     return false
   }
+}
+
+/** A picture's attributes from a data URL, SVG or raster; null when it is no picture Word holds. */
+export async function pictureAttrsOf(
+  dataUrl: string,
+  label: string,
+  size?: { width: number; height: number },
+): Promise<Record<string, unknown> | null> {
+  if (!/^data:image\/svg\+xml[;,]/.test(dataUrl)) return rasterPictureAttrs(dataUrl, label, size)
+  const text = svgTextOf(dataUrl)
+  return text === null ? null : svgPictureAttrsFor(text, label)
 }
 
 /**

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { showToast } from '@gladoffice/ui/toast-bus'
-import { getLang } from '../i18n/locale'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { getLang, t } from '../i18n/locale'
 
 /** Our own copies (and any other ProseMirror editor's) carry a data-pm-slice
  *  wrapper; explicit run payloads carry data-doc-style. Everything else is a
@@ -22,13 +23,26 @@ export const pasteReader = {
 /** a picture named by an address no page can read (Word's `file:`) */
 const UNREAD = /<img\b[^>]*?\ssrc\s*=\s*(?!["']?\s*(?:https?:|data:|\/\/)|["']\s*["']|>)/i
 
+/** Says that pictures of a paste are missing; `offline` when its text cannot load either. */
+function noteMissingPictures(offline = () => {}): void {
+  void import('../i18n/strings-paste').then(
+    ({ pasteStrings }) => showToast(pasteStrings[getLang()].missing, 'info'),
+    offline,
+  )
+}
+
+/** The text of a paste when the code that reads pastes cannot load; says what is left out. */
+export function textOnlyPaste(html: string, text: string, files: boolean): string {
+  const textOnly = () => showToast(t('appPasteTextOnly'), 'info')
+  if (files || /<img\b/i.test(html)) noteMissingPictures(textOnly)
+  else if (html) textOnly()
+  const page = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html')
+  return text || (page.body.textContent ?? '')
+}
+
 /** transformPastedHTML of the header and text-box editors, which take no pictures from the RTF:
  *  they say so. */
 export function namePastedMissing(html: string): string {
-  if (isForeignPasteHtml(html) && UNREAD.test(html))
-    void import('../i18n/strings-paste').then(
-      ({ pasteStrings }) => showToast(pasteStrings[getLang()].missing, 'info'),
-      () => {},
-    )
+  if (isForeignPasteHtml(html) && UNREAD.test(html)) noteMissingPictures()
   return html
 }

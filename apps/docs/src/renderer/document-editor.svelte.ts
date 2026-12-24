@@ -100,9 +100,8 @@ export function createDocumentEditor(
           (pasting.now()?.clipboardTextParser(text, context, plain, view) ??
             null) as unknown as PmSlice,
         handleDOMEvents: {
-          drop: (view, event) => noteDrop(view, event) || pasting.drop(view, event),
+          drop: noteDrop,
           paste: pasting.paste,
-          keydown: pasting.keydown,
         },
         // foreign-HTML paste, by the armed mode: 'source' fills runs that still
         // have no concrete font after the parse (generic-only family chains

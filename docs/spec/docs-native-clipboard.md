@@ -279,13 +279,19 @@ take pasted text only`, `AI content with a remote picture adds no picture` (AI
   `pasting HTML into a sheet's text box requests nothing from another origin`,
   `pasting HTML into a slide requests nothing from another origin`.
 
-Loading: the code that reads a paste (`apps/docs/src/renderer/paste-html.ts`) is out of Docs'
-first open. The idle fetch brings it (`docs-text`), and a paste before that loads it. Such a
-paste keeps what its clipboard event holds and is inserted, once the code is in, where the
-selection was: before text typed since, after a paste made before it, and without moving a caret
-that has moved on. It is one Undo step; Undo while it still waits takes it back. When the code
-cannot load, the plain text is pasted. HTML dropped from another window waits in the same way,
-at the drop point. Unit: `apps/docs/tests/paste-queue.test.ts`.
+Loading: the code that reads a paste (`apps/docs/src/renderer/paste-html.ts`, chunk `docs-text`)
+is out of Docs' first open and is run while the page is idle after it, so only a paste in the
+first seconds waits for it. A paste that waits, for that code or for what it awaits (Markdown read
+in its worker, a picture's size), is one thing: what its clipboard event held, and one place that
+follows every change of the document. It lands there: before text typed since, after a paste made
+before it, as one Undo step, without moving a caret that has moved on, and also when the document
+became read-only since. Undo before it lands undoes the last edit. From the paste event on the
+document counts as unsaved, and everything that writes it (Save, Save As, autosave, the recovery
+copy, export, print) waits for it in `waitForFullContent`. When the code cannot load, the plain
+text goes in, and a notice says what is left out: the missing images, or the formatting. HTML
+dropped from another window in those seconds is read by ProseMirror alone. Unit:
+`apps/docs/tests/paste-queue.test.ts`; E2E: `Docs paste at once, save at once: the file holds the
+paste`.
 
 Numbering fonts from an opened DOCX use the same CSS font-name sanitization as
 text fonts. Character border spacing from clipboard payloads accepts finite
