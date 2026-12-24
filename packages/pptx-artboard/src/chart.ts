@@ -2,7 +2,13 @@
 // Editable charts (docs/spec/editors.md, Charts): the artboard's chart data as the
 // engine's ChartModel, drawn by pptx-render's chart layout as SVG, so the editor, the
 // exports and PowerPoint agree.
-import { CHART_PALETTES, comboLayout, type ChartData } from '@gladoffice/artboard/model'
+import {
+  CHART_PALETTES,
+  comboLayout,
+  uid,
+  type ChartData,
+  type ChartElement,
+} from '@gladoffice/artboard/model'
 import type { ChartModel, EmuRect, NewChartKind, NewChartOptions } from '@gladoffice/pptx-engine'
 import {
   buildChartNode,
@@ -577,3 +583,15 @@ export function comboXml(xml: string, data: ChartData): string {
   const spPr = /(<c:spPr>(?:(?!<c:ser>)[\s\S])*?<\/c:spPr>)\s*$/.exec(tail)?.[1] ?? ''
   return xml.slice(0, start) + plot + spPr + xml.slice(end)
 }
+
+const MARK = 'com.gladoffice.pptx'
+/** What an imported chart element carries: every copy has it too, on any page or in any deck */
+export const fileChartMark = () => ({ [MARK]: { chart: uid() } })
+export const chartMark = (el: ChartElement): unknown =>
+  (el.extensions?.[MARK] as { chart?: unknown } | undefined)?.chart
+
+/** Gives the chart of `el`, written as the part `chart`, its workbook (./chart-books). False when
+ * it came from a file and has a new one with only its values. */
+export type ChartBooks = (el: ChartElement, chart: string) => boolean
+/** Without the file a chart came from, its workbook is not at hand. */
+export const noChartBooks: ChartBooks = (el) => chartMark(el) === undefined

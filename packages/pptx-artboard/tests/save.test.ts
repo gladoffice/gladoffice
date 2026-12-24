@@ -374,11 +374,13 @@ describe('saving onto the original pptx', () => {
     if (chart.type === 'chart') chart.chart.title = 'Another title'
     const titled = await savePptxOnto(structuredClone(doc), base)
     expect(titled.notice).toEqual([])
-    expect(same(parts(titled.bytes)[binary]!, zip[binary]!)).toBe(true)
+    const binaries = (bytes: Uint8Array) =>
+      Object.entries(parts(bytes)).flatMap(([name, part]) => (/\.xlsb$/.test(name) ? [part] : []))
+    expect(binaries(titled.bytes).map((part) => same(part, zip[binary]!))).toEqual([true])
     if (chart.type === 'chart') chart.chart.series[0]!.values[0] = 123
     const saved = await savePptxOnto(doc, base)
     expect(exportLosses(saved.notice)).toEqual({ lost: [], effects: [], workbooks: 1 })
-    expect(parts(saved.bytes)[binary]).toBeUndefined()
+    expect(binaries(saved.bytes)).toEqual([])
   })
 
   it('a moved or turned group keeps its children, only its frame changes', async () => {

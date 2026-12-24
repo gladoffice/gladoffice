@@ -242,7 +242,7 @@ describe('a changed group saved onto the original pptx', () => {
     const chart = group.children.find((el) => el.type === 'chart')!
     chart.chart.title = 'Another title'
     const book = (bytes: Uint8Array) =>
-      media(bytes).filter(([name]) => /embeddings\/.*\.xlsx$/.test(name!))
+      media(bytes).flatMap(([name, part]) => (/embeddings\/.*\.xlsx$/.test(name!) ? [part] : []))
     const titled = await savePptxOnto(structuredClone(doc), base)
     expect(titled.notice).toEqual([])
     expect(book(titled.bytes)).toEqual(book(original))

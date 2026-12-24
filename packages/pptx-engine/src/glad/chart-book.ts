@@ -25,7 +25,7 @@ import {
 } from './chart-cells'
 
 /** A chart part and its workbook, as they are now */
-interface ChartBook {
+export interface ChartBook {
   xml: string
   rel?: Relationship
   path?: string
@@ -35,7 +35,7 @@ interface ChartBook {
 
 const EXTERNAL = /(<cx?:externalData\b[^>]*\br:id=")([^"]+)"/
 
-function chartBook(archive: PackageArchive, chartPath: string): ChartBook {
+export function chartBook(archive: PackageArchive, chartPath: string): ChartBook {
   const xml = archive.readText(chartPath) ?? ''
   const rel = archive.readRels(chartPath).get(EXTERNAL.exec(xml)?.[2] ?? '')
   if (!rel || rel.targetMode === 'External') return { xml, rel }
@@ -53,32 +53,30 @@ const replaced = new WeakMap<OpenedPptx, number>()
 /** How many charts of the deck lost their workbook to a new one since it was opened. */
 export const replacedChartWorkbooks = (opened: OpenedPptx): number => replaced.get(opened) ?? 0
 
-/** The parts of the charts in `xml`, a piece of a slide, in order. */
-function chartPaths({ archive }: OpenedPptx, slide: string, xml: string): string[] {
-  const rels = archive.readRels(slide)
-  return [...xml.matchAll(/<cx?:chart\b[^>]*\br:id=["']([^"']+)["']/g)].flatMap(([, id]) => {
-    const rel = rels.get(id!)
-    return rel ? [resolveTarget(slide, rel.target)] : []
-  })
+/** The part of the chart whose shape on the slide part `slide` is `frame` */
+export function chartPartOf(
+  archive: PackageArchive,
+  slide: string,
+  frame: string,
+): string | undefined {
+  const id = /<cx?:chart\b[^>]*\br:id=["']([^"']+)["']/.exec(frame)?.[1]
+  const rel = id ? archive.readRels(slide).get(id) : undefined
+  return rel && resolveTarget(slide, rel.target)
 }
 
 /**
- * The charts in `xml` with their workbooks. The function returned is called when the charts
- * are written: those in its `xml`, in the same order, get their workbooks back. `sameData` says that no value,
- * name or category was changed.
+ * Gives the chart just written as the part `chart` the workbook of `old`, the chart it comes
+ * from. `sameData` says that no value, name or category was changed. False: it has a new one.
  */
-export function holdChartWorkbooks(
+export function putChartBook(
   opened: OpenedPptx,
-  slide: string,
-  xml: string,
-): (xml: string, sameData: boolean) => void {
-  const held = chartPaths(opened, slide, xml).map((path) => chartBook(opened.archive, path))
-  return (written, sameData) => {
-    const paths = chartPaths(opened, slide, written)
-    for (const [i, old] of held.entries())
-      if (old.rel && !(paths[i] && putBack(opened, paths[i], old, sameData)))
-        replaced.set(opened, replacedChartWorkbooks(opened) + 1)
-  }
+  chart: string,
+  old: ChartBook,
+  sameData: boolean,
+): boolean {
+  if (!old.rel || putBack(opened, chart, old, sameData)) return true
+  replaced.set(opened, replacedChartWorkbooks(opened) + 1)
+  return false
 }
 
 function putBack(opened: OpenedPptx, chart: string, old: ChartBook, sameData: boolean): boolean {
@@ -99,13 +97,13 @@ function putBack(opened: OpenedPptx, chart: string, old: ChartBook, sameData: bo
       .replace(`Id="${id}"`, (attr) => `${attr} TargetMode="External"`)
     archive.entries.set(rels, Buffer.from(linked, 'utf8'))
   } else {
-    // another chart still using the old workbook keeps it as it was
+    // the chart this one is a copy of, or another on the same workbook, keeps it as it was
     const shared = !!old.path && archive.entries.has(old.path)
     if (shared && old.bytes) archive.entries.set(old.path!, old.bytes)
     const bytes = next ? (next.bytes ?? old.bytes) : made.bytes
     const ext = next ? old.path!.split('.').pop()! : 'xlsx'
     let path = old.path!
-    if (!next || (shared && next.bytes))
+    if (!next || shared)
       for (let n = 1; path === old.path || archive.entries.has(path); n++)
         path = `ppt/embeddings/Microsoft_Excel_Worksheet${n}.${ext}`
     if (bytes) archive.entries.set(path, bytes)

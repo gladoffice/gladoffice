@@ -680,7 +680,15 @@ them`, `a master shape is moved or deleted alone`; (`packages/cli/tests/slides-s
     the way) a new `.xlsx` with only the chart's values replaces it. The app's save notice counts
     it, and `setChart` answers with a `warning`.
 
-  Another chart that uses the same workbook keeps it as it was. Acceptance
+  Another chart that uses the same workbook keeps it as it was.
+
+  In the app the workbook belongs to the chart, not to its place: an imported chart element
+  carries a mark (`extensions["com.gladoffice.pptx"].chart`), which every copy of it has too.
+  Written again on its slide or another, in or out of a group, a chart starts from the workbook of
+  the element with its id in the deck it is saved onto, a copy from that of the element it is a copy
+  of (`packages/pptx-artboard/src/chart-books.ts`), and has a part of its own. A marked chart whose
+  file is not at hand (pasted from another deck, exported from a `.glad`) gets a new workbook, and
+  the notice counts it; a chart made in the app has no other to lose. Acceptance
   (`packages/pptx-engine/tests/glad/chart-book.test.ts`): `stays byte for byte, with its
 references, when the title, colours, type or axes change`, `gets the changed values in its cells;
 its other sheets, formulas and formats stay`, `takes new names, a new category and a new series,
@@ -688,7 +696,9 @@ its table with them`, `is replaced, and that is said, when new data would need %
 slide's chart is edited apart from the original's`; (`tests/save.test.ts`) `a chart whose data
 changed gets them in the cells of its workbook, save after save`, `a chart whose title changed
 keeps its workbook, and an .xlsb is replaced, and that said, only for data`; (`tests/save-group.test.ts`)
-  `a chart changed in a group keeps its workbook`; (`packages/pptx-ops/tests/glad/ops.test.ts`)
+  `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `whatever is moved,
+grouped, copied or undone, each chart has its own workbook`, `a chart pasted from another deck has a
+new workbook, and the save says so once`; (`packages/pptx-ops/tests/glad/ops.test.ts`)
   `setChart takes a chart in a group, and warns when its workbook could not be kept`.
 
 - **Hidden objects.** `hidden="1"` on `p:cNvPr` (PowerPoint's Selection pane), and on the

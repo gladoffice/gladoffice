@@ -15,14 +15,12 @@ import {
   escapeXmlText,
   unescapeXml,
   groupChildSlices,
-  holdChartWorkbooks,
   ommlToText,
   patchedElementXml,
   patchElementXfrm,
   patchGroupChildXml,
   patchSlideXml,
   pruneTimingForSpids,
-  replacedChartWorkbooks,
   setElementConnection,
   setElementLink,
   type GroupElement as PptxGroup,
@@ -31,6 +29,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { linkTarget, writeElements, writeLinks } from './export'
 import type { ExportNotice, LoadImage, Written } from './export'
+import type { ChartBooks } from './chart'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
@@ -103,28 +102,12 @@ export function equationCopies(opened: OpenedPptx, base: PptxBase, notice: Expor
   }
 }
 
-/** The data of the charts in `el`, apart from their look */
-const chartValues = (el: CanvasElement | undefined): unknown[] =>
-  el?.type === 'chart'
-    ? [[el.chart.categories, el.chart.series.map((s) => [s.name, s.values])]]
-    : el?.type === 'group'
-      ? el.children.flatMap(chartValues)
-      : []
-
-/** Gives the charts of `el`, written again as `xml`, the workbooks of those in `old` (what
- * `was` is in the file), and says when one could not be kept. */
-export function keepWorkbooks(
-  opened: OpenedPptx,
-  page: number,
-  [was, old]: [CanvasElement | undefined, string],
-  [el, xml]: [CanvasElement, string],
-  notice: ExportNotice[],
-): void {
-  const before = replacedChartWorkbooks(opened)
-  const putBack = holdChartWorkbooks(opened, opened.deck.slides[page]!.path, old)
-  putBack(xml, same(chartValues(was), chartValues(el)))
-  if (replacedChartWorkbooks(opened) > before)
-    notice.push({ page, kind: 'workbook', element: el.name ?? el.id })
+/** Whether an element, whose notices are those after the first `before`, was not written whole:
+ * it goes, and what was said of the workbooks of its charts with it. */
+export function notWritten(notice: ExportNotice[], before: number): boolean {
+  const lost = notice.slice(before).filter((n) => n.kind !== 'workbook')
+  if (lost.length) notice.splice(before, Infinity, ...lost)
+  return lost.length > 0
 }
 
 /** Whether `xml` holds a SmartArt diagram; written again, it is loose shapes. */
@@ -423,6 +406,7 @@ export async function patchGroup(
   spids: Record<string, number[]>,
   load: LoadImage,
   notice: ExportNotice[],
+  books: ChartBooks,
   /** a group nested in a kept group: its XML in its parent group, and how much slide one
    * unit of the parent's child space is */
   nested?: { group: () => PptxGroup; sx: number; sy: number },
@@ -485,7 +469,7 @@ export async function patchGroup(
   /** replace the group's shapes `old` with `xml` (at the first one), or insert `xml` right
    * after the shapes `after` (at the start without them); the replaced ones go with what
    * only they used and their timing */
-  const splice = (old: number[], xml: string, after: number[] = [], written?: CanvasElement) => {
+  const splice = (old: number[], xml: string, after: number[] = []) => {
     const grp = group()
     let grpXml = grp.anchor.originalXml
     const slices = groupChildSlices(grpXml)
@@ -502,14 +486,6 @@ export async function patchGroup(
     slide().structureDirty = true
     const removed = gone.map((s) => s.xml).join('')
     if (!removed) return
-    if (xml)
-      keepWorkbooks(
-        opened,
-        index,
-        [written && before.get(written.id), removed],
-        [written ?? el, xml],
-        notice,
-      )
     if (xml && hasEquation(removed))
       notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
     if (xml && hasSmartArt(removed))
@@ -534,9 +510,9 @@ export async function patchGroup(
     }
     const failures = notice.length
     const pages = doc.pages.map((p) => p.id)
-    const written = await writeElements(opened, index, [c], load, notice, pages)
+    const written = await writeElements(opened, index, [c], load, notice, pages, undefined, books)
     // a picture that does not load leaves nothing written
-    if (notice.length > failures) {
+    if (notWritten(notice, failures)) {
       for (const x of written) deleteElement(opened, slide(), findBySpid(opened, index, x.spid)!.id)
       return null
     }
@@ -650,6 +626,7 @@ export async function patchGroup(
         spids,
         load,
         notice,
+        books,
         {
           group: inner(nvId),
           sx,
@@ -673,7 +650,7 @@ export async function patchGroup(
       if (pieces.length) previous = pieces
       continue
     }
-    splice(pieces, done.xml, previous, c)
+    splice(pieces, done.xml, previous)
     ids[c.id] = done.spids
     keepNested(c, false)
     previous = done.spids

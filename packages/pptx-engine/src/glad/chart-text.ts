@@ -4,8 +4,7 @@ import type { ChartModel } from '../chart'
 import * as engine from '../index'
 import type { Slide, SlideElement } from '../types'
 import { escapeXmlAttr } from '../xml-utils'
-import { resolveTarget } from '../zip'
-import { holdChartWorkbooks } from './chart-book'
+import { chartBook, chartPartOf, putChartBook } from './chart-book'
 
 /** Chart text (chart space c:txPr); what is unset is PowerPoint's 10 pt or the theme's */
 export interface ChartText {
@@ -68,9 +67,7 @@ function writeChartText(
   model: ChartModel,
   text: ChartText,
 ): void {
-  const rid = /<c:chart\b[^>]*\br:id=["']([^"']+)/.exec(frame)?.[1]
-  const rel = rid && archive.readRels(slide.path).get(rid)
-  const path = rel && resolveTarget(slide.path, rel.target)
+  const path = chartPartOf(archive, slide.path, frame)
   const xml = path && archive.readText(path)
   if (!xml) return
   archive.entries.set(path, Buffer.from(withChartText(xml, text), 'utf8'))
@@ -106,10 +103,14 @@ export function editChartElement(
   const el = slide && elementById(slide.elements, elementId)
   if (el?.type !== 'chart') return false
   const text = chartTextOf({ defaultTextPt, defaultTextColor, fontFamily }, el.chart)
-  const putWorkbookBack = holdChartWorkbooks(opened, slide!.path, frameXml(slide!, el, groupId))
+  const { archive } = opened
+  const was = chartPartOf(archive, slide!.path, frameXml(slide!, el, groupId))
+  const book = was && chartBook(archive, was)
   if (!engine.editChartElement(opened, slideIndex, elementId, patch, groupId)) return false
   const frame = frameXml(slide!, el, groupId)
-  putWorkbookBack(frame, !patch.categories && !patch.series && !patch.switchRowCol)
+  const now = chartPartOf(archive, slide!.path, frame)
+  if (book && now)
+    putChartBook(opened, now, book, !patch.categories && !patch.series && !patch.switchRowCol)
   writeChartText(opened, slide!, frame, el.chart, text)
   return true
 }

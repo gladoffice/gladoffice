@@ -23,7 +23,6 @@ import {
   setSlideHidden,
   setSlideNotes,
   setSlideBgGraphicsHidden,
-  type SlideElement,
 } from '@gladoffice/pptx-engine'
 import {
   background,
@@ -43,6 +42,7 @@ import {
   type Written,
 } from './export'
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
+import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
 import { nearestEffect } from './nearest-effect'
 import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
@@ -85,10 +85,10 @@ import {
   hasEquation,
   hasMissingPicture,
   hasSmartArt,
-  keepWorkbooks,
   labelEquation,
   loadModel3dFrames,
   moveFrame,
+  notWritten,
   patchGroup,
   same,
   typedTextXml,
@@ -118,6 +118,7 @@ export async function savePptxOnto(
   await loadModel3dFrames(opened)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
   const copiedEquations = equationCopies(opened, base, notice)
+  const books = chartBooks(opened, base)
   const copies = arrangeSlides(opened, doc, base, layouts)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
@@ -145,7 +146,16 @@ export async function savePptxOnto(
     }
 
     if (!from || !asOpened) {
-      const { written, fits } = await writeNewPage(opened, index, doc, page, base, load, notice)
+      const { written, fits } = await writeNewPage(
+        opened,
+        index,
+        doc,
+        page,
+        base,
+        load,
+        notice,
+        books,
+      )
       copiedEquations(index, written)
       const { members } = grouping(page.elements)
       const children: Record<string, number[]> = {}
@@ -221,7 +231,18 @@ export async function savePptxOnto(
       const live = findBySpid(opened, index, spid)
       const done =
         live?.type === 'group' &&
-        (await patchGroup(opened, index, doc, el, was, live, from.children ?? {}, load, notice))
+        (await patchGroup(
+          opened,
+          index,
+          doc,
+          el,
+          was,
+          live,
+          from.children ?? {},
+          load,
+          notice,
+          books,
+        ))
       if (!done) return false
       Object.assign(children, done.ids)
       // a child written again has a new shape id: the timing follows it
@@ -363,10 +384,11 @@ export async function savePptxOnto(
         notice,
         doc.pages.map((p) => p.id),
         slots,
+        books,
       )
       // An incomplete replacement keeps the original, including all group children.
       // Remove any children already written before a picture failed to load.
-      if (notice.length > failures && Array.isArray(mapped)) {
+      if (Array.isArray(mapped) && notWritten(notice, failures)) {
         remove(written.map((w) => w.spid))
         map[el.id] = mapped
         below = mapped.at(-1) ?? below
@@ -374,15 +396,9 @@ export async function savePptxOnto(
       }
       if (!mapped) copiedEquations(index, written)
       if (Array.isArray(mapped) && !kept.has(el.id)) {
-        const shapes = (spids: number[]) =>
-          opened.deck.slides[index]!.elements.filter((e) => spids.includes(elementSpid(e) ?? -1))
-        const xmlOf = (list: SlideElement[]) => list.map((e) => e.anchor.originalXml).join('')
-        const own = shapes(mapped)
-        if (written.length) {
-          const was = old.elements.find((e) => e.id === el.id)
-          const now = xmlOf(shapes(written.map((w) => w.spid)))
-          keepWorkbooks(opened, index, [was, xmlOf(own)], [el, now], notice)
-        }
+        const own = opened.deck.slides[index]!.elements.filter((e) =>
+          mapped.includes(elementSpid(e) ?? -1),
+        )
         if (written.length && own.some((e) => hasEquation(e.anchor.originalXml)))
           notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
         if (written.length && own.some((e) => hasSmartArt(e.anchor.originalXml)))
