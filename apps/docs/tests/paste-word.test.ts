@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Text, pictures and tables pasted from Word (docs/spec/docs-native-clipboard.md, Word's
 // pictures and Word's tables). The HTML and RTF have the form Word 16 copies, cut down.
+import { strFromU8, unzipSync } from 'fflate'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setToastEmitter } from '@gladoffice/ui/toast-bus'
@@ -177,9 +178,8 @@ it('missing pictures and linked ones are both named', async () => {
   ])
 })
 
-it('a header names the pictures a Word paste leaves out', async () => {
-  await open()
-  const strip = mountHfEditor(document.body.appendChild(document.createElement('div')), {
+const header = () =>
+  mountHfEditor(document.body.appendChild(document.createElement('div')), {
     value: { text: '', paras: [{ runs: [{ text: 'H' }] }] } as never,
     pageNo: '1',
     pageTotal: '1',
@@ -187,11 +187,96 @@ it('a header names the pictures a Word paste leaves out', async () => {
     onCommit() {},
     onExit() {},
   })
+
+it('a header names the pictures a Word paste leaves out', async () => {
+  await open()
+  const strip = header()
   strip.editor.view.pasteHTML(word(p(`Before ${img(1)}`)), new Event('paste') as ClipboardEvent)
   expect(strip.editor.getText()).toContain('Before')
   await vi.waitUntil(() => said.length, 15000)
   expect(said).toEqual([expect.stringMatching(/^Some images are missing/)])
   strip.discard()
+})
+
+it('a header takes the pictures of a Word paste from its RTF', async () => {
+  await open()
+  const strip = header()
+  const event = new Event('paste', { bubbles: true, cancelable: true })
+  const data: Record<string, string> = { 'text/html': MIXED, 'text/rtf': TWO }
+  Object.defineProperty(event, 'clipboardData', {
+    value: { getData: (type: string) => data[type] ?? '', types: [], files: [], items: [] },
+  })
+  strip.editor.view.dom.dispatchEvent(event)
+  const images = strip.changed()!.paras!.flatMap(({ runs }) => runs.flatMap((r) => r.image ?? []))
+  expect(images).toMatchObject([
+    { newImage: { base64: PNG, mime: 'image/png', widthPx: 200, heightPx: 100 } },
+    { newImage: { base64: JPEG, mime: 'image/jpeg', widthPx: 200, heightPx: 100 } },
+  ])
+  expect(said).toEqual([])
+  strip.discard()
+})
+
+// Word writes a control around the paragraphs of a cell, or inside one
+it('a table copied from Word keeps the content controls in its cells', async () => {
+  const { controller, editor, paste } = await open()
+  // a crafted `pr`, named like the mark's own attribute, brings nothing along
+  const control = (more: string, body: string) =>
+    `<w:Sdt ID="77" pr="<w:sdtPr><w:evil/></w:sdtPr>" ${more}>${body}</w:Sdt>`
+  paste(
+    word(
+      `<table class=MsoTableGrid><tr><td>${control('Title="Your &amp; name" SdtTag="who" Text="t"', p('Ann'))}</td>` +
+        `<td>${p(`Due ${control('ShowingPlcHdr="t" Title="Date"', 'pick one')}`)}</td></tr></table>`,
+    ),
+  )
+  expect(editor.state.doc.textContent).toMatch(/Ann.*Due.*pick one/)
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  const table = xml.slice(xml.indexOf('<w:tbl>'), xml.indexOf('</w:tbl>'))
+  expect(table).toMatch(
+    /<w:sdt><w:sdtPr><w:alias w:val="Your &amp; name"\/><w:tag w:val="who"\/><w:text\/><\/w:sdtPr><w:sdtContent>(?:(?!<\/w:sdt>).)*Ann/,
+  )
+  expect(table).toMatch(
+    /<w:sdtPr><w:alias w:val="Date"\/><w:showingPlcHdr\/><\/w:sdtPr><w:sdtContent>(?:(?!<\/w:sdt>).)*pick one/,
+  )
+  expect(table).not.toMatch(/evil|w:val="77"/)
+})
+
+const control = (more: string, body: string) => `<w:Sdt ${more}>${body}</w:Sdt>`
+const plcHdr = 'ShowingPlcHdr="t" Title="Date"'
+const sdt = (pr: string, content: string) =>
+  `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+const run = (words: string) => `<w:r><w:t xml:space="preserve">${words}</w:t></w:r>`
+const DATE = sdt('<w:alias w:val="Date"/><w:showingPlcHdr/>', run('Click or tap here.'))
+it.each([
+  // Word breaks the lines of its HTML at 80 characters
+  [
+    'a placeholder on two lines',
+    p(`Due ${control(plcHdr, 'Click or\r\ntap here.')}`),
+    run('Due ') + DATE,
+  ],
+  [
+    'a placeholder round its paragraph',
+    control(plcHdr, `\r\n${p('Click or tap here.')}\r\n`),
+    DATE,
+  ],
+  [
+    'a control inside another',
+    p(control('Title="A"', `x ${control('Title="B"', 'y')} z`)),
+    sdt('<w:alias w:val="A"/>', run('x ') + sdt('<w:alias w:val="B"/>', run('y')) + run(' z')),
+  ],
+  [
+    'a table of contents',
+    control('SdtDocPart="t" DocPartType="Table of Contents" ID="9"', p('Contents') + p('Intro')),
+    `${run('Contents')}</w:p><w:p>${run('Intro')}`,
+  ],
+])('Word’s content controls: %s', async (_, html, saved) => {
+  const { controller, paste } = await open()
+  paste(word(html))
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  expect(xml.replace(/<w:([rp])Pr>.*?<\/w:\1Pr>/g, '').replace(/<w:p [^>]*>/g, '<w:p>')).toContain(
+    `<w:p>${saved}</w:p>`,
+  )
 })
 
 it('Keep Text Only names no missing pictures', async () => {
