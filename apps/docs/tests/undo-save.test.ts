@@ -82,6 +82,7 @@ const assistant =
   (name: string, input: Record<string, unknown>): Edit =>
   async ({ adapter: { surface } }) => {
     const runId = `run${++runs}`
+    value(await surface.inspect({}))
     value(await surface.beginRun({ runId, attachmentIds: [] }))
     const result = value(await surface.execute({ runId, call: { id: runId, name, input } }))
     expect(result.isError, result.output).not.toBe(true)
