@@ -53,11 +53,12 @@ export async function redactExactText(
   phrase: string,
   password?: string,
   encodeJpeg?: JpegEncoder,
-): Promise<{ bytes: Uint8Array; picture: boolean }> {
+): Promise<{ bytes: Uint8Array; picture: boolean; removed: (string | number)[] }> {
   if (!phrase.trim() || phrase.length > 4096) refuse('The redaction text is empty or too long');
   const doc = await PdfDocument.open(bytes, password);
   let output: Uint8Array;
   let kept: VisibleCharacter[];
+  let removed: (string | number)[];
   try {
     // a blank signature field signs nothing (the shared check, saveDocument's isSigned)
     if (countSignatures(doc) > 0)
@@ -93,11 +94,12 @@ export async function redactExactText(
       refuse('There is no visible text to redact');
     if (kept.some((c) => quads.some((quad) => intersects(quad, c.rect)))) refuse(ENTANGLED);
     markTextRedaction(doc, pageIndex, quads);
-    const { pages, pictures } = await applyRedactions(doc, { phrase, encodeJpeg });
-    if (pages.length !== 1) refuse('The redaction did not affect exactly its page');
+    const applied = await applyRedactions(doc, { phrase, encodeJpeg });
+    if (applied.pages.length !== 1) refuse('The redaction did not affect exactly its page');
     output = doc.save();
+    removed = applied.removed;
     // nothing on a picture of the page can have moved
-    if (pictures.length) return { bytes: output, picture: true };
+    if (applied.pictures.length) return { bytes: output, picture: true, removed };
   } finally {
     doc.dispose();
   }
@@ -120,5 +122,5 @@ export async function redactExactText(
   } finally {
     reopened.dispose();
   }
-  return { bytes: output, picture: false };
+  return { bytes: output, picture: false, removed };
 }

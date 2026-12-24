@@ -26,6 +26,8 @@ export interface Redacted {
   places: readonly TextPlace[];
   /** one-based numbers of the pages that became pictures */
   pictures: readonly number[];
+  /** the form fields that went, by name, and the one-based numbers of the pages of notes */
+  removed: readonly (string | number)[];
 }
 /** A title, the text of a page, or that of a form its resources name, which another may draw. */
 type Kind = 'title' | 'page' | 'form';
@@ -59,6 +61,16 @@ const plain = (text: string) =>
     .replace(/\s\s+|[^\S ]/g, ' ')
     .trim();
 
+const escaped = (text: string) => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+
+/** Any of `terms`, but not inside a longer word; a script without spaces does not tell that. */
+export function wholeWords(terms: Iterable<string>): RegExp {
+  const letter = String.raw`(?![\p{sc=Han}\p{sc=Hira}\p{sc=Kana}\p{sc=Hang}\p{sc=Thai}\p{sc=Laoo}\p{sc=Khmr}\p{sc=Mymr}])[\p{L}\p{M}\p{N}]`;
+  const edge = `(?<!${letter}(?=${letter}))`;
+  const any = [...terms].map(escaped).join('|') || '(?!)';
+  return new RegExp(`${edge}(?:${any})${edge}`, 'u');
+}
+
 export async function findTextPlaces(
   doc: PdfDocument,
   terms: Iterable<string>,
@@ -67,7 +79,7 @@ export async function findTextPlaces(
   const wanted = [...new Set([...terms].map(plain))].filter((term) => term.length > 1);
   if (!wanted.length) return [];
   const lines = wanted.join('\n');
-  const any = new RegExp(lines.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&').replaceAll('\n', '|'), 'g');
+  const any = new RegExp(wanted.map(escaped).join('|'), 'g');
   const words = /[\p{L}\p{M}\p{N}]+/gu;
   const redacted = new Set([...terms].join('\n').match(words)?.map(plain));
   const found = new Set<Place>();
@@ -290,7 +302,14 @@ export const picturesNote = (pages: readonly number[]): string =>
     ? `${pages.length > 1 ? 'pages' : 'page'} ${pages.join(', ')} became a picture with searchable text, because a mark there touches more than plain text and lines (a picture, a form, a pattern or the like), which cannot surely be removed in place`
     : '';
 
+/** Which form fields and notes went with the text; '' for none. */
+export const removedNote = (removed: Redacted['removed']): string =>
+  removed.length
+    ? `also removed, as they lay under a mark or held the marked words: ${removed.map((what) => (typeof what === 'number' ? `notes on page ${what}` : `the form field "${what}"`)).join(', ')}`
+    : '';
+
 export const withNotes = (done: string, redacted: Redacted | null): string => {
-  const notes = redacted && [picturesNote(redacted.pictures), placesNote(redacted.places)];
-  return notes?.some(Boolean) ? `${done} Note: ${notes.filter(Boolean).join('; ')}.` : done;
+  const { pictures = [], removed = [], places = [] } = redacted ?? {};
+  const notes = [picturesNote(pictures), removedNote(removed), placesNote(places)].filter(Boolean);
+  return notes.length ? `${done} Note: ${notes.join('; ')}.` : done;
 };

@@ -31,6 +31,7 @@ import { visibleBox } from './pages';
 import type { JpegEncoder } from './compress';
 import { readPageImages } from './page-images';
 import { readLetters } from './text';
+import { wholeWords } from './text-places';
 import { intersects, leftUnder, removablePages, switchObjects, underMark } from './removable';
 
 export const FPDF_ANNOT_REDACT = 28;
@@ -228,25 +229,19 @@ export function redactedText(doc: PdfDocument): Set<string> {
   );
 }
 
-/** Remove the entire affected annotation/field, including linked popups and replies. */
+/**
+ * Remove the entire affected annotation/field, including linked popups and replies: those under
+ * a mark, and those that hold one of the terms as whole words. Returns what to tell of them.
+ */
 function removeSensitiveAnnotations(
   doc: PdfDocument,
   regions: Map<number, Rect[]>,
   terms: ReadonlySet<string>,
-): void {
+): Applied['removed'] {
   const m = doc.m;
-  const strings = (a: number, keys: string[]) =>
-    keys.map((key) => readUtf16(m, (b, l) => m.FPDFAnnot_GetStringValue(a, key, b, l))).join('\n');
-  const records: {
-    page: number;
-    index: number;
-    object: number;
-    field: number;
-    links: number[];
-    remove: boolean;
-  }[] = [];
-  const removedObjects = new Set<number>();
-  const removedFields = new Set<number>();
+  const held = wholeWords(terms);
+  const read = (get: Parameters<typeof readUtf16>[1]) => readUtf16(m, get);
+  const records = [];
   for (let p = 0; p < doc.pageCount; p++) {
     const page = doc.page(p);
     for (let i = 0; i < m.FPDFPage_GetAnnotCount(page); i++) {
@@ -255,85 +250,70 @@ function removeSensitiveAnnotations(
       try {
         const subtype = m.FPDFAnnot_GetSubtype(a);
         if (subtype === FPDF_ANNOT_REDACT) continue;
-        const object = m.EPDFAnnot_GetObjectNumber(a);
         const field =
           subtype === ANNOT.WIDGET ? m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, a) : 0;
-        const links: number[] = [];
-        for (const key of ['IRT', 'Popup', ...(subtype === ANNOT.POPUP ? ['Parent'] : [])]) {
-          const linked = m.FPDFAnnot_GetLinkedAnnot(a, key);
-          if (linked) {
-            links.push(m.EPDFAnnot_GetObjectNumber(linked));
-            m.FPDFPage_CloseAnnot(linked);
-          }
-        }
-        let text = strings(a, ['Contents', 'RC', 'T', 'Subj', 'TU', 'V', 'DV', 'RV']);
+        const linked = (key: string) => {
+          const other = m.FPDFAnnot_GetLinkedAnnot(a, key);
+          const object = other && m.EPDFAnnot_GetObjectNumber(other);
+          if (other) m.FPDFPage_CloseAnnot(other);
+          return object;
+        };
+        // `own` goes with the annotation, and it goes with any of `ties`
+        const own = [m.EPDFAnnot_GetObjectNumber(a), field, linked('Popup')];
+        const ties = [...own, linked('IRT'), subtype === ANNOT.POPUP ? linked('Parent') : 0];
+        const texts = ['Contents', 'RC', 'T', 'Subj', 'TU', 'V', 'DV', 'RV'].map((key) =>
+          read((b, l) => m.FPDFAnnot_GetStringValue(a, key, b, l)),
+        );
+        let name = '';
         if (field) {
-          text +=
-            '\n' + readUtf16(m, (b, l) => m.EPDFAnnot_GetFormFieldRawValue(doc.form, a, b, l));
-          text +=
-            '\n' + readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldAlternateName(doc.form, a, b, l));
-          for (let k = 0; k < m.FPDFAnnot_GetOptionCount(doc.form, a); k++) {
-            text += '\n' + readUtf16(m, (b, l) => m.FPDFAnnot_GetOptionLabel(doc.form, a, k, b, l));
-          }
+          name = read((b, l) => m.FPDFAnnot_GetFormFieldName(doc.form, a, b, l));
+          texts.push(read((b, l) => m.EPDFAnnot_GetFormFieldRawValue(doc.form, a, b, l)));
+          texts.push(read((b, l) => m.FPDFAnnot_GetFormFieldAlternateName(doc.form, a, b, l)));
+          for (let k = 0; k < m.FPDFAnnot_GetOptionCount(doc.form, a); k++)
+            texts.push(read((b, l) => m.FPDFAnnot_GetOptionLabel(doc.form, a, k, b, l)));
         }
         const remove =
           (regions.get(p) ?? []).some((r) => intersects(r, readAnnotRect(doc, a))) ||
-          [...terms].some((term) => text.includes(term));
-        records.push({ page: p, index: i, object, field, links, remove });
-        if (remove && object) removedObjects.add(object);
-        if (remove && field) removedFields.add(field);
+          held.test(texts.join('\n'));
+        const silent = subtype === ANNOT.POPUP || subtype === ANNOT.LINK;
+        // never the redacted words themselves
+        const told = silent ? '' : name && !held.test(name) ? name : p + 1;
+        records.push({ page: p, index: i, told, own, ties, remove });
       } finally {
         m.FPDFPage_CloseAnnot(a);
       }
     }
   }
   // A field can have widgets on several pages, and replies can themselves have replies.
-  let changed = true;
-  while (changed) {
-    changed = false;
+  const gone = new Set<number>();
+  for (let before = -1; before < gone.size;) {
+    before = gone.size;
     for (const record of records) {
-      if (
-        !record.remove &&
-        ((record.field && removedFields.has(record.field)) ||
-          record.links.some((n) => n && removedObjects.has(n)))
-      ) {
-        record.remove = true;
-        if (record.object) removedObjects.add(record.object);
-        if (record.field) removedFields.add(record.field);
-        changed = true;
-      }
-      if (record.remove)
-        for (const linked of record.links) {
-          // Popups must also disappear when only their owning annotation intersects.
-          const popup = records.find((r) => r.object === linked && r.links.includes(record.object));
-          if (popup && !popup.remove) {
-            popup.remove = true;
-            removedObjects.add(popup.object);
-            changed = true;
-          }
-        }
+      record.remove ||= record.ties.some((object) => gone.has(object));
+      if (record.remove) for (const object of record.own) if (object) gone.add(object);
     }
   }
-  doc.excludeRedactedObjects([...removedObjects, ...removedFields]);
+  const removed = records.filter((record) => record.remove);
+  doc.excludeRedactedObjects(gone);
   // a field's widget on another page shows its value in that page's thumbnail too
-  doc.scrubOnSave({ pageIndices: records.filter((r) => r.remove).map((r) => r.page) });
+  doc.scrubOnSave({ pageIndices: removed.map((record) => record.page) });
   // Indices are stable until this point; delete backwards on each page.
-  for (const record of records.reverse()) {
-    if (!record.remove) continue;
-    const page = doc.page(record.page);
-    if (!m.EPDFPage_RemoveAnnot(page, record.index))
+  for (const { page, index } of removed.toReversed())
+    if (!m.EPDFPage_RemoveAnnot(doc.page(page), index))
       throw new PdfError('INTERNAL', 'Cannot remove redacted annotation');
-  }
+  return [...new Set(removed.flatMap(({ told }) => told || []))];
 }
 
 /** What a save can hold: it is read as one string, which has at most 512 MB in Chrome. */
 const MAX_SAVED = 500e6;
 
-/** What applying the marks did, both by page index. */
+/** What applying the marks did, by page index. */
 interface Applied {
   pages: number[];
   /** those that became pictures, as a mark touches what cannot surely be removed (removable.ts) */
   pictures: number[];
+  /** the form fields that went, by name, and the pages of notes, by one-based number */
+  removed: (string | number)[];
 }
 
 /** Apply every pending redaction. */
@@ -348,14 +328,14 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
     regions.set(p, rects);
     boxes.set(p, marks.flatMap(lineBoxes));
   }
-  const applied: Applied = { pages: [...regions.keys()], pictures: [] };
+  const applied: Applied = { pages: [...regions.keys()], pictures: [], removed: [] };
   if (!regions.size) return applied;
   const terms = opts.phrase ? new Set([opts.phrase]) : selectedSensitiveTerms(doc, regions);
   const letters = new Map([...regions.keys()].map((page) => [page, readLetters(doc, page)]));
   const removable = opts.rasterizePages
     ? new Map<number, number[]>()
     : removablePages(doc, regions);
-  removeSensitiveAnnotations(doc, regions, terms);
+  applied.removed = removeSensitiveAnnotations(doc, regions, terms);
   let stored = 0;
   for (const [p, rects] of regions) {
     const others = removable.get(p);

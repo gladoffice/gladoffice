@@ -182,6 +182,7 @@ export async function executePdfRedaction(
 ): Promise<Redacted | null> {
   const { password } = documentStore.getState();
   const pictures = new Set<number>();
+  const removed = new Set<string | number>();
   const ok = await runBytesOp(
     'redactApply',
     async (bytes) => {
@@ -192,6 +193,7 @@ export async function executePdfRedaction(
           const done = await redactExactText(output, index, find, password, encodeJpeg);
           output = done.bytes;
           if (done.picture) pictures.add(index + 1);
+          for (const what of done.removed) removed.add(what);
           guard.assertCurrent();
         }
         return output;
@@ -207,5 +209,5 @@ export async function executePdfRedaction(
   const found = operations.map((operation) => operation.find);
   if (!ok) return null;
   const places = await readDocument('redactApply', (doc) => findTextPlaces(doc, found));
-  return places && { places, pictures: [...pictures] };
+  return places && { places, pictures: [...pictures], removed: [...removed] };
 }

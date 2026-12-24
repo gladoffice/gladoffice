@@ -588,7 +588,8 @@ page moves and refuses text edits`, `apps/pdf/tests/engine/headless-edits.test.t
   tool's answer, and in a batch as the warning `redacted_text_elsewhere`. A page whose marks touch more
   than plain text and lines becomes a picture with searchable text: the warning
   `redacted_page_became_picture` names it by its number at that op (editors/pdf.md, What redaction and
-  Remove metadata take out). A phrase `pdf_redact_text` cannot find names itself and
+  Remove metadata take out). Form fields and notes that a mark touches or that hold the text as whole words go too: the
+  warning `redacted_fields_and_notes` names the fields, and the pages of the notes. A phrase `pdf_redact_text` cannot find names itself and
   the page and says why: not in the page's text, in the value of a named form field (a filled
   value is not page text: flatten the form first, `pdf_fields_flatten`, or redact the field's
   area, `pdf_redact_area`), or found more than once (give more of the text around it). Tests

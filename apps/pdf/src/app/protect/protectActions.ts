@@ -135,7 +135,7 @@ export const protectActions = {
   ): Promise<Redacted | null> {
     const password = documentStore.getState().password;
     let text = new Set<string>();
-    let pictures: number[] = [];
+    let applied!: Awaited<ReturnType<typeof applyRedactions>>;
     const ok = await runBytesOp(
       'redactApply',
       async (bytes) => {
@@ -144,8 +144,7 @@ export const protectActions = {
         try {
           for (const area of areas) markAreaRedaction(doc, area.index, area.rect);
           text = redactedText(doc);
-          const applied = await applyRedactions(doc, { rasterizePages, encodeJpeg });
-          pictures = applied.pictures.map((page) => page + 1);
+          applied = await applyRedactions(doc, { rasterizePages, encodeJpeg });
           return applied.pages.length ? doc.save() : bytes;
         } finally {
           doc.dispose();
@@ -155,7 +154,8 @@ export const protectActions = {
     );
     if (!ok) return null;
     const places = await readDocument('redactApply', (doc) => findTextPlaces(doc, text));
-    return places && { places, pictures };
+    const pictures = applied.pictures.map((page) => page + 1);
+    return places && { places, pictures, removed: applied.removed };
   },
 
   // --- signatures -------------------------------------------------------

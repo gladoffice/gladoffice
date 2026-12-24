@@ -385,6 +385,7 @@ export const en = {
   'dialogs.applyRedactions.done': '{count} redaction(s) applied.',
   'dialogs.applyRedactions.pictures':
     'Converted to images, because a mark there touches more than plain text and lines: page {pages}',
+  'dialogs.applyRedactions.removed': 'Form fields and comments also removed: {items}',
   'dialogs.applyRedactions.elsewhere': 'The redacted text is still in: {places}',
   'dialogs.applyRedactions.unsearched': 'Not searched: {places}',
   'dialogs.removeMetadata.signed':

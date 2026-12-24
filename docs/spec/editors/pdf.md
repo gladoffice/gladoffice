@@ -376,6 +376,11 @@ command line (pdf-agent.md).
     there: letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
     first text it stands for is (review, 2026-12-24). Text on hidden layers counts as text; the layers' drawings
     go. Links, fields and notes that no mark touches stay.
+  - **A form field or note goes whole** when a mark touches it, or when it holds the marked words as whole words, on any page
+    (redacting "5" leaves the field "1500.00" and a note on "paragraph 15"; in Chinese, Japanese, Korean, Thai, Lao, Khmer and
+    Burmese, where spaces do not end every word, anywhere in the text), with its replies and its window. Every one that goes is
+    named, a field by its name, a note by its page: in the toast, the assistant's answer and the warning `redacted_fields_and_notes`
+    (review, 2026-12-24). A name that holds the marked words is given as its page.
   - **The person is told which pages became pictures, and why**: the toast after Apply, the assistant's answer, and the
     command line's and MCP's warning `redacted_page_became_picture`.
   - **No other page changes**: a page's own text and paths are in its own contents, which PDFium writes anew; what pages can

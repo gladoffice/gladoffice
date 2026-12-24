@@ -10,6 +10,8 @@ import { searchPage } from '@/engine/pdfium/textsel';
 import { extractPageText, withTextPage } from '@/engine/pdfium/text';
 import { readF64, withAlloc } from '@/engine/pdfium/memory';
 import { createTextObjects, generateContent, insertObject } from '@/engine/pdfium/objects';
+import { wholeWords } from '@/engine/pdfium/text-places';
+import { applyPdfOps } from '@/headless/apply';
 import { buildClassicPdf, streamBody } from './text/pdfFixtures';
 import type { Rect } from '@/engine/pdfium/links';
 
@@ -167,4 +169,46 @@ it('preserves deliberate single-character scope and geometric annotation removal
   await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['Keep this note']);
   doc.dispose();
+});
+
+it('a field or note goes only when it holds the marked words as whole words, and the answer names it', async () => {
+  const doc = await PdfDocument.open(await makeFixture('text'));
+  note(doc, 'Is this True?');
+  note(doc, 'Truest of all', 350);
+  for (const [i, [name, value]] of [
+    ['Answer', 'It is True.'],
+    ['Superlative', 'Truest'],
+    ['A True name', 'True'],
+  ].entries()) {
+    const rect = { left: 50, bottom: 200 + i * 40, right: 200, top: 230 + i * 40 };
+    createField(doc, 0, { type: FIELD.TEXTFIELD, name: name!, value, rect });
+  }
+  const bytes = doc.save();
+  doc.dispose();
+  const done = await applyPdfOps(bytes, [{ op: 'pdf_redact_text', page: 1, find: 'True' }], {
+    readFile: () => bytes,
+  });
+  if (!done.ok) throw new Error(done.failure.error);
+  const saved = await PdfDocument.open(done.bytes!);
+  expect(await contents(saved)).toEqual(['Truest of all']);
+  expect(readFields(saved, 0).map((field) => field.name)).toEqual(['Superlative']);
+  saved.dispose();
+  // a name that holds the words is not said
+  expect(done.warnings).toContainEqual({
+    code: 'redacted_fields_and_notes',
+    message: expect.stringMatching(/marked words: notes on page 1, the form field "Answer"$/),
+  });
+});
+
+it('whole words end at letters and digits, but in a script without spaces anywhere', () => {
+  const holds = (term: string, text: string) => wholeWords([term]).test(text);
+  expect(['5', 'flat 5', '5.', '第5条', '(5)'].every((text) => holds('5', text))).toBe(true);
+  expect(['1500.00', '15', 'A5', '5ème'].some((text) => holds('5', text))).toBe(false);
+  expect(holds('Lee', 'Leeds')).toBe(false);
+  expect(holds('Müller', 'Frau Müller-Lüdenscheidt')).toBe(true);
+  expect(holds('Иванов', 'Иванова')).toBe(false);
+  expect(holds('王小明', '客户王小明先生')).toBe(true);
+  expect(holds('김철수', '김철수는')).toBe(true);
+  expect(holds('a.b (c)', 'see a.b (c)!')).toBe(true);
+  expect(wholeWords([]).test('anything')).toBe(false);
 });

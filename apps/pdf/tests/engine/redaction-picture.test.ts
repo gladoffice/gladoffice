@@ -87,7 +87,7 @@ it.each([0, 90, 180, 270])(
       ['Public words', 'In a form'].map((text) => unionRect(searchPage(from, 0, text)[0]!.rects));
     const found = places(doc);
     const { applied, saved } = await redact(doc, at(MARK));
-    expect(applied).toEqual({ pages: [0], pictures: [0] });
+    expect(applied).toEqual({ pages: [0], pictures: [0], removed: [] });
 
     expect(extractPageText(saved, 0)).not.toContain('Secret');
     places(saved).forEach((rect, i) => {
@@ -128,7 +128,7 @@ it('a page as a picture has 200 dots per inch, and 300 when a picture on it is s
 it('a mark on plain text leaves a photo elsewhere on the page as it is', async () => {
   const doc = await PdfDocument.open(page());
   const { applied, saved } = await redact(doc, { left: 70, bottom: 355, right: 122, top: 375 });
-  expect(applied).toEqual({ pages: [0], pictures: [] });
+  expect(applied).toEqual({ pages: [0], pictures: [], removed: [] });
   expect(extractPageText(saved, 0)).toMatch(/^Secret\s+words\s+In a form$/);
   expect(readPageImages(saved, 0)).toMatchObject([
     { rect: PHOTO, pixels: { width: 8, height: 8 } },
@@ -157,8 +157,8 @@ it('the command line and the assistant name the pages that became pictures', asy
     ok: true,
     warnings: [],
   });
-  expect(withNotes('Done.', { places: [2], pictures: [1, 3] })).toMatch(
-    /^Done\. Note: pages 1, 3 became a picture .*; .*page 2/,
+  expect(withNotes('Done.', { places: [2], pictures: [1, 3], removed: ['Total', 4] })).toMatch(
+    /^Done\. Note: pages 1, 3 became a picture .*; also removed, .*: the form field "Total", notes on page 4; .*page 2/,
   );
 });
 

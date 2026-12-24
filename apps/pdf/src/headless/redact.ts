@@ -20,7 +20,7 @@ import {
   onVisiblePage,
   redactedText,
 } from '../engine/pdfium/redact';
-import { picturesNote } from '../engine/pdfium/text-places';
+import { picturesNote, removedNote, type Redacted } from '../engine/pdfium/text-places';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
 import { redactExactText } from '../engine/pdfdoc/page-tools-redaction';
 import { isSigned } from '../app/document/saveDocument';
@@ -61,10 +61,12 @@ async function reopenScrubbed(state: BatchState, env: { password?: string }): Pr
   state.edited = true;
 }
 
-/** Which pages the op turned into pictures, by their one-based numbers at that time. */
-function tellPictures(out: Parameters<Run>[3], pages: Iterable<number>): void {
-  const message = picturesNote([...pages].map((page) => page + 1));
-  if (message) out.warnings.push({ code: 'redacted_page_became_picture', message });
+/** Which pages the op turned into pictures, by their one-based numbers then, and what else went. */
+function tell(out: Parameters<Run>[3], pages: number[], removed: Redacted['removed']): void {
+  const became = picturesNote(pages.map((page) => page + 1));
+  if (became) out.warnings.push({ code: 'redacted_page_became_picture', message: became });
+  const went = removedNote(removed);
+  if (went) out.warnings.push({ code: 'redacted_fields_and_notes', message: went });
 }
 
 /** The checks every redaction makes first: owner access, an unsigned source. */
@@ -89,13 +91,15 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
       refuse('give page and find, or targets, not both');
     let bytes = state.doc.save();
     const pictures = new Set<number>();
+    const removed = new Set<string | number>();
     for (const target of targets) {
       const page = pageIndex(target.page!, state.doc);
       const done = await redactExactText(bytes, page, target.find!, env.password, env.encodeJpeg);
       bytes = done.bytes;
       if (done.picture) pictures.add(page);
+      for (const what of done.removed) removed.add(what);
     }
-    tellPictures(out, pictures);
+    tell(out, [...pictures], [...removed]);
     for (const target of targets) state.redacted.add(target.find!);
     state.doc.dispose();
     state.doc = await PdfDocument.open(bytes, env.password);
@@ -116,7 +120,7 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
     for (const text of redactedText(doc)) state.redacted.add(text);
     const applied = await applyRedactions(doc, env);
     if (!applied.pages.length) refuse('The areas could not be redacted.');
-    tellPictures(out, applied.pictures);
+    tell(out, applied.pictures, applied.removed);
     await reopenScrubbed(state, env);
     return `redacted ${plural(areas.length, 'area')}`;
   },
@@ -128,7 +132,7 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
     for (const text of redactedText(doc)) state.redacted.add(text);
     const rasterizePages = input.rasterizePages === true;
     const applied = await applyRedactions(doc, { ...env, rasterizePages });
-    tellPictures(out, applied.pictures);
+    tell(out, applied.pictures, applied.removed);
     await reopenScrubbed(state, env);
     return `applied ${plural(count, 'redaction mark')}`;
   },
