@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Redaction: mark text/areas with /Redact annotations and apply (true content removal). */
-import type { OcrWord } from '@gladoffice/ocr';
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
 import {
@@ -23,16 +22,17 @@ import {
   unionRect,
   type AnnotationInfo,
 } from './annots';
-import { deviceToPage, rectToDevice } from './coords';
+import { deviceToPage } from './coords';
 import { renderPage, type RenderedBitmap } from './render';
 import { ocrScale } from '../ocr/raster';
 import { createImageObject, createRectObject, generateContent, insertObject } from './objects';
 import { visibleBox } from './pages';
 import type { JpegEncoder } from './compress';
-import { readPageImages } from './page-images';
-import { readLetters } from './text';
+import { placed, readPageImages } from './page-images';
+import { letterAt, lineBoxes, readLetters, withTextPage, type Letter } from './text';
+import { selectionRects } from './textsel';
 import { wholeWords } from './text-places';
-import { intersects, leftUnder, removablePages, switchObjects, underMark } from './removable';
+import { intersects, leftUnder, letterUnder, removablePages, switchObjects } from './removable';
 
 export const FPDF_ANNOT_REDACT = 28;
 
@@ -115,22 +115,57 @@ interface ApplyOptions {
 }
 
 /**
- * The black boxes for one mark's regions: a text redaction's character boxes run together
- * into one bar per line (glyph boxes leave gaps and differ in height). Only one mark's boxes
- * merge, so two nearby marks never black out the unselected space between them.
+ * Where the print of a letter may be, as parts of the place of its invisible text: Tesseract's has
+ * no room for what hangs below the line, and in ours a word without tall letters stands lower.
  */
-function lineBoxes(regions: Rect[]): Rect[] {
-  const boxes: Rect[] = [];
-  for (const r of [...regions].sort((a, b) => a.left - b.left)) {
-    const line = boxes.find(
-      (b) =>
-        Math.min(b.top, r.top) > Math.max(b.bottom, r.bottom) &&
-        r.left - b.right < Math.max(b.top - b.bottom, r.top - r.bottom),
-    );
-    if (line) Object.assign(line, unionRect([line, r]));
-    else boxes.push({ ...r });
+const PRINT = { left: -0.25, bottom: -0.25, right: 1.25, top: 1.1 };
+
+/**
+ * What a text mark on `letters` from `from` to before `to` covers. Invisible text has no ink: its
+ * place, a little widened, stands for the print under it, and a word is covered whole, as where
+ * its letters are within it is a guess (not in scripts of even width). Null where a letter's
+ * place on the print cannot be told.
+ */
+export function markedRects(
+  doc: PdfDocument,
+  pageIndex: number,
+  letters: Letter[],
+  from: number,
+  to: number,
+): Rect[] | null {
+  const joined = (i: number) =>
+    !!letters[i]?.hidden &&
+    letters[i].text.trim() > ' ' &&
+    !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(letters[i].text);
+  while (joined(from) && joined(from - 1)) from--;
+  while (joined(to - 1) && joined(to)) to++;
+  const scans = readPageImages(doc, pageIndex).map(({ rect }) => rect);
+  const rects: Rect[] = [];
+  for (const letter of letters.slice(from, to)) {
+    const { text, box, hidden, place } = letter;
+    if (!text.trim()) continue;
+    const size = Math.hypot(place[2], place[3]);
+    const told = size >= 1 && size < doc.pageInfo(pageIndex).height;
+    if (!box || (hidden && !(told && (!scans.length || letterUnder(letter, scans))))) return null;
+    rects.push(hidden ? placed(place, PRINT) : box);
   }
-  return boxes;
+  return rects;
+}
+
+/** What Mark text covers for characters [start, start + count) of a page; null as `markedRects`. */
+export function redactionRects(
+  doc: PdfDocument,
+  pageIndex: number,
+  start: number,
+  count: number,
+): Rect[] | null {
+  const letters = withTextPage(doc, pageIndex, (tp) =>
+    Array.from({ length: doc.m.FPDFText_CountChars(tp) }, (_, i) => letterAt(doc, tp, i)),
+  );
+  if (!letters.slice(start, start + count).some(({ hidden }) => hidden))
+    return selectionRects(doc, pageIndex, start, count);
+  const rects = markedRects(doc, pageIndex, letters, start, start + count);
+  return rects && lineBoxes(rects);
 }
 
 /** Whether `rect` (native points) overlaps what the page shows, its crop box. */
@@ -198,14 +233,15 @@ function selectedSensitiveTerms(doc: PdfDocument, regions: Map<number, Rect[]>):
       }
       span = '';
     };
-    for (const { text, box } of readLetters(doc, pageIndex)) {
+    for (const letter of readLetters(doc, pageIndex)) {
+      const { text, box } = letter;
       const selected =
         !!text &&
         !!box &&
         rects.some((rect) => {
           if (++checks > 8_000_000)
             throw new PdfError('UNSUPPORTED', 'Redaction geometry exceeds its bounded work');
-          if (text.trim()) return intersects(rect, box);
+          if (text.trim()) return letterUnder(letter, [rect]);
           // Whitespace has no ink. Its advance box must itself be covered;
           // nearby selected glyphs alone do not authorize bridging the gap.
           const x = (box.left + box.right) / 2,
@@ -330,7 +366,7 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
   const letters = new Map([...regions.keys()].map((page) => [page, readLetters(doc, page)]));
   const removable = opts.rasterizePages
     ? new Map<number, number[]>()
-    : removablePages(doc, regions);
+    : removablePages(doc, regions, letters);
   applied.removed = removeSensitiveAnnotations(doc, regions, terms);
   let stored = 0;
   for (const [p, rects] of regions) {
@@ -365,38 +401,21 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
       throw new PdfError('OUT_OF_MEMORY', 'The redacted PDF would be too large: split it first');
     if (opts.rasterizePages) continue;
     applied.pictures.push(p);
-    const { addInvisibleText } = await import('../ocr/textLayer');
-    addInvisibleText(doc, p, wordsOutside(doc, p, letters.get(p)!, boxes.get(p)!, size), size);
+    const { addHiddenWords } = await import('../ocr/glyphless');
+    addHiddenWords(doc, p, wordsOutside(letters.get(p)!, boxes.get(p)!));
   }
   doc.scrubOnSave({ pageIndices: applied.pages, xfa: true });
   return applied;
 }
 
-/** The words of `letters` that no mark touches, placed on a picture of the page. */
-function wordsOutside(
-  doc: PdfDocument,
-  page: number,
-  letters: ReturnType<typeof readLetters>,
-  marks: Rect[],
-  { scale }: { scale: number },
-): Omit<OcrWord, 'block' | 'line'>[] {
-  const words: Omit<OcrWord, 'block' | 'line'>[] = [];
-  let word: (typeof words)[number] | null = null;
-  for (const { text, box } of letters) {
+/** The words of `letters` that no mark is on. */
+function wordsOutside(letters: Letter[], marks: Rect[]): Letter[][] {
+  const words: Letter[][] = [[]];
+  for (const letter of letters)
     // PDFium gives a line break or a control character where a word ends
-    if (text.trim() <= ' ' || !box || underMark(box, marks)) {
-      word = null;
-      continue;
-    }
-    const { left, top, width, height } = rectToDevice(doc, page, box, scale);
-    if (!word) words.push((word = { text: '', x0: left, y0: top, x1: 0, y1: 0, confidence: 100 }));
-    word.text += text;
-    word.x0 = Math.min(word.x0, left);
-    word.y0 = Math.min(word.y0, top);
-    word.x1 = Math.max(word.x1, left + width);
-    word.y1 = Math.max(word.y1, top + height);
-  }
-  return words;
+    if (letter.text.trim() <= ' ' || !letter.box || letterUnder(letter, marks)) words.push([]);
+    else words.at(-1)!.push(letter);
+  return words.filter((word) => word.length);
 }
 
 /** Dots per inch of a page as a picture, more where one on it is sharper, and if JPEGs fill it. */

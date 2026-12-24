@@ -1,19 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { JpegEncoder } from '../pdfium/compress';
 import { PdfDocument } from '../pdfium/document';
-import { applyRedactions, listRedactions, markTextRedaction } from '../pdfium/redact';
+import { applyRedactions, listRedactions, markedRects, markTextRedaction } from '../pdfium/redact';
 import { intersects } from '../pdfium/removable';
-import { readLetters } from '../pdfium/text';
+import { readLetters, type Letter } from '../pdfium/text';
 import { readFields } from '../pdfium/forms';
 import type { Rect } from '../pdfium/links';
 import { PdfError } from '../errors';
 import { countSignatures } from '../sign/verify';
 
-interface VisibleCharacter {
-  start: number;
-  text: string;
-  rect: Rect;
-}
+type VisibleCharacter = Letter & { start: number; box: Rect };
 
 const refuse = (message: string): never => {
   throw new PdfError('UNSUPPORTED', message);
@@ -21,23 +17,25 @@ const refuse = (message: string): never => {
 
 const ENTANGLED = 'The text cannot be redacted without changing text outside it';
 
-/** The page's Unicode text, its character boundaries and every visible character's box. */
+/** The page's Unicode text, where each of its letters starts, and every visible character's box. */
 function visibleText(
   doc: PdfDocument,
   pageIndex: number,
-): { text: string; boundaries: Set<number>; characters: VisibleCharacter[] } {
+): { text: string; letters: Letter[]; starts: number[]; characters: VisibleCharacter[] } {
   let text = '';
-  const boundaries = new Set<number>([0]);
+  const letters = readLetters(doc, pageIndex);
+  const starts = [0];
   const characters: VisibleCharacter[] = [];
-  for (const { text: value, box } of readLetters(doc, pageIndex)) {
+  for (const letter of letters) {
+    const { box } = letter;
     const start = text.length;
-    text += value;
-    boundaries.add(text.length);
-    if (!value.trim()) continue;
+    text += letter.text;
+    starts.push(text.length);
+    if (!letter.text.trim()) continue;
     if (!box) return refuse('A character has no position to redact');
-    characters.push({ start, text: value, rect: box });
+    characters.push({ ...letter, start, box });
   }
-  return { text, boundaries, characters };
+  return { text, letters, starts, characters };
 }
 
 /**
@@ -85,14 +83,19 @@ export async function redactExactText(
       refuse(
         `${quoted} is found more than once on page ${pageNumber}: give more of the text around it`,
       );
-    if (!page.boundaries.has(start) || !page.boundaries.has(end))
+    const [first, last] = [page.starts.indexOf(start), page.starts.indexOf(end)];
+    if (first < 0 || last < 0)
       refuse(`${quoted} starts or ends inside a character on page ${pageNumber}`);
-    const selected = page.characters.filter((c) => c.start >= start && c.start < end);
     kept = page.characters.filter((c) => c.start < start || c.start >= end);
-    const quads = selected.map((c) => c.rect).filter((r) => r.left < r.right && r.bottom < r.top);
-    if (!quads.length || quads.length !== selected.length)
+    const quads =
+      markedRects(doc, pageIndex, page.letters, first, last) ??
+      refuse(
+        `Where ${quoted} is printed on page ${pageNumber} cannot be told from the page's invisible text: redact its area instead (pdf_redact_area)`,
+      );
+    if (!quads.length || quads.some((r) => r.left >= r.right || r.bottom >= r.top))
       refuse('There is no visible text to redact');
-    if (kept.some((c) => quads.some((quad) => intersects(quad, c.rect)))) refuse(ENTANGLED);
+    if (kept.some((c) => !c.hidden && quads.some((quad) => intersects(quad, c.box))))
+      refuse(ENTANGLED);
     markTextRedaction(doc, pageIndex, quads);
     const applied = await applyRedactions(doc, { phrase, encodeJpeg });
     if (applied.pages.length !== 1) refuse('The redaction did not affect exactly its page');
@@ -112,8 +115,8 @@ export async function redactExactText(
         const original = kept[index]!;
         return (
           character.text !== original.text ||
-          (Object.keys(original.rect) as (keyof Rect)[]).some(
-            (key) => Math.abs(character.rect[key] - original.rect[key]) > 0.001,
+          (Object.keys(original.box) as (keyof Rect)[]).some(
+            (key) => Math.abs(character.box[key] - original.box[key]) > 0.001,
           )
         );
       })

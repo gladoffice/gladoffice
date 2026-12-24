@@ -10,10 +10,8 @@ import {
   objectsBounds,
 } from '../pdfium/objects';
 import { fallbackFontFor, fallbackSegments } from '../fonts/fallback';
-import { glyphlessText } from './glyphless';
+import { glyphlessText, TEXT_RENDER_MODE_INVISIBLE } from './glyphless';
 import type { OcrWord } from '@gladoffice/ocr';
-
-const TEXT_RENDER_MODE_INVISIBLE = 3;
 
 type ImageRotation = 0 | 1 | 2 | 3;
 

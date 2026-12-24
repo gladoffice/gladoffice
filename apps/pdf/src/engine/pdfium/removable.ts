@@ -11,7 +11,13 @@ import type { Rect } from './links';
 import { readF32, withAlloc } from './memory';
 import { generateContent, objectBounds } from './objects';
 import { compose, IDENTITY, matrix, placed, type Matrix } from './page-images';
-import { FPDF_PAGEOBJ_FORM, FPDF_PAGEOBJ_PATH, FPDF_PAGEOBJ_TEXT, readLetters } from './text';
+import {
+  FPDF_PAGEOBJ_FORM,
+  FPDF_PAGEOBJ_PATH,
+  FPDF_PAGEOBJ_TEXT,
+  readLetters,
+  type Letter,
+} from './text';
 
 /** Text render modes from this one on add the text to the clip. */
 const FIRST_CLIPPING_MODE = 4;
@@ -26,8 +32,18 @@ export function intersects(a: Rect, b: Rect, by = 0): boolean {
   );
 }
 
-export const underMark = (box: Rect, marks: Rect[]): boolean =>
+const underMark = (box: Rect, marks: Rect[]): boolean =>
   marks.some((mark) => intersects(mark, box, ROUNDING));
+
+/** The middle fifth: low enough for a mark that is drawn close around small letters. */
+const MIDDLE = { left: 0.4, bottom: 0.4, right: 0.6, top: 0.6 };
+
+/**
+ * Whether a mark is on a letter: on its ink, or for invisible text on the middle of its place, as
+ * a mark on a scan reaches a little over the words around.
+ */
+export const letterUnder = ({ box, place, hidden }: Letter, marks: Rect[]): boolean =>
+  !!box && underMark(hidden ? placed(place, MIDDLE) : box, marks);
 
 const listOf = (count: number, at: (i: number) => number): number[] =>
   Array.from({ length: Math.max(0, count) }, (_, i) => at(i));
@@ -79,6 +95,7 @@ function drawsPlainly(pdf: CanonicalPdf, page: number): boolean {
 export function removablePages(
   doc: PdfDocument,
   marks: ReadonlyMap<number, Rect[]>,
+  letters: ReadonlyMap<number, Letter[]>,
 ): Map<number, number[]> {
   const m = doc.m;
   const off = new Map<number, number[]>();
@@ -89,6 +106,8 @@ export function removablePages(
       m.FPDFPageObj_GetType(object) === FPDF_PAGEOBJ_TEXT &&
       m.FPDFTextObj_GetTextRenderMode(object) >= FIRST_CLIPPING_MODE;
     if (objects.some(clips)) continue;
+    // invisible text stands for print that something else draws
+    if (letters.get(index)!.some((letter) => letter.hidden && letterUnder(letter, rects))) continue;
     const others = objects.filter((object) => !touches(doc, object, rects));
     off.set(index, others);
     switchObjects(doc, others, false);
@@ -130,7 +149,7 @@ function runsUnder(doc: PdfDocument, segments: number[], transform: Matrix, mark
 export function leftUnder(doc: PdfDocument, index: number, marks: Rect[]): boolean {
   const m = doc.m;
   const letters = readLetters(doc, index);
-  if (letters.some(({ text, box }) => text.trim() && box && underMark(box, marks))) return true;
+  if (letters.some((letter) => letter.text.trim() && letterUnder(letter, marks))) return true;
   return objectsOf(doc, doc.page(index)).some((object) => {
     if (!touches(doc, object, marks)) return false;
     const path =

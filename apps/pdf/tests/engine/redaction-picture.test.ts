@@ -92,7 +92,8 @@ it.each([0, 90, 180, 270])(
     expect(extractPageText(saved, 0)).not.toContain('Secret');
     places(saved).forEach((rect, i) => {
       for (const side of ['left', 'right', 'bottom', 'top'] as const)
-        expect(Math.abs(rect[side] - found[i]![side]), side).toBeLessThan(3);
+        // of the ink before, of the place from ascent to descent now that the text is invisible
+        expect(Math.abs(rect[side] - found[i]![side]), side).toBeLessThan(3.5);
     });
     expect(readLinks(saved, 0).map((link) => link.uri)).toEqual(['https://example.com/']);
 
