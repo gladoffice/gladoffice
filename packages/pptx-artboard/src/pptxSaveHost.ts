@@ -46,9 +46,11 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
       pictures.delete(message.id)
     } else if (message.kind === 'save') {
       // one save at a time: each writes onto the one before
-      const { id, doc } = message
-      setRegionMark('region', message.region)
-      queue = queue.then(() => save(id, doc))
+      const { id, doc, region } = message
+      queue = queue.then(() => {
+        setRegionMark('region', region)
+        return save(id, doc)
+      })
     }
   }
 }
