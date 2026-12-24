@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { EditorView } from '@tiptap/pm/view'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { getLang, t } from '../i18n/locale'
@@ -19,6 +20,11 @@ export const pasteReader = {
   ready: (): Promise<unknown> => Promise.resolve(),
   cellBorders: (_cell: HTMLElement): Borders | null => null,
   control: (_el: HTMLElement): Record<string, unknown> | false => false,
+  /** a header's or text box's paste, which says what it leaves out: all pictures, until loaded */
+  pictures: (html: string, _view: EditorView): string => {
+    if (isForeignPasteHtml(html) && UNREAD.test(html)) noteMissingPictures()
+    return html
+  },
 }
 
 /** a picture named by an address no page can read (Word's `file:`) */
@@ -41,9 +47,6 @@ export function textOnlyPaste(html: string, text: string, files: boolean): strin
   return text || (page.body.textContent ?? '')
 }
 
-/** transformPastedHTML of the header and text-box editors, which take no pictures from the RTF:
- *  they say so. */
-export function namePastedMissing(html: string): string {
-  if (isForeignPasteHtml(html) && UNREAD.test(html)) noteMissingPictures()
-  return html
-}
+/** transformPastedHTML of the header and text-box editors */
+export const namePastedMissing = (html: string, view: EditorView) =>
+  pasteReader.pictures(html, view)

@@ -198,6 +198,24 @@ it('a header names the pictures a Word paste leaves out', async () => {
   strip.discard()
 })
 
+it('a header takes the pictures of a Word paste from its RTF', async () => {
+  await open()
+  const strip = header()
+  const event = new Event('paste', { bubbles: true, cancelable: true })
+  const data: Record<string, string> = { 'text/html': MIXED, 'text/rtf': TWO }
+  Object.defineProperty(event, 'clipboardData', {
+    value: { getData: (type: string) => data[type] ?? '', types: [], files: [], items: [] },
+  })
+  strip.editor.view.dom.dispatchEvent(event)
+  const images = strip.changed()!.paras!.flatMap(({ runs }) => runs.flatMap((r) => r.image ?? []))
+  expect(images).toMatchObject([
+    { newImage: { base64: PNG, mime: 'image/png', widthPx: 200, heightPx: 100 } },
+    { newImage: { base64: JPEG, mime: 'image/jpeg', widthPx: 200, heightPx: 100 } },
+  ])
+  expect(said).toEqual([])
+  strip.discard()
+})
+
 // Word writes a control around the paragraphs of a cell, or inside one
 it('a table copied from Word keeps the content controls in its cells', async () => {
   const { controller, editor, paste } = await open()

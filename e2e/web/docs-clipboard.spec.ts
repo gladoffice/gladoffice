@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
+import { subEditorPicturesDocx } from '../../apps/docs/tests/helpers/sub-editor-pictures'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
@@ -289,6 +290,56 @@ test('Docs paste from Word keeps its pictures and cell borders', async ({ page }
       [24, 48],
     ])
   await expect(content.locator('td')).toHaveCSS('border-top-color', 'rgb(192, 0, 0)')
+  await expect(frame.getByText('Some images are missing', { exact: false })).toHaveCount(0)
+})
+
+test('Docs a header takes the picture of a paste from Word', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await dropFile(
+    page,
+    'Header.docx',
+    Buffer.from(await subEditorPicturesDocx()),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const paste = (target: Locator, html: string, picture: boolean) =>
+    target.evaluate(
+      (element, [html, picture]) => {
+        const canvas = document.createElement('canvas')
+        canvas.width = 24
+        canvas.height = 12
+        canvas.getContext('2d')!.fillRect(0, 0, 24, 12)
+        const hex = [...atob(canvas.toDataURL('image/png').split(',')[1]!)]
+          .map((c) => c.charCodeAt(0).toString(16).padStart(2, '0'))
+          .join('')
+        const data = new DataTransfer()
+        data.setData('text/html', html)
+        if (picture)
+          data.setData('text/rtf', `{\\rtf1 {\\pict\\picwgoal360\\pichgoal180\\pngblip ${hex}}}`)
+        const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+        // Firefox drops the data a script gives a paste event
+        Object.defineProperty(event, 'clipboardData', { value: data })
+        element.dispatchEvent(event)
+      },
+      [html, picture] as const,
+    )
+  // a paste in the text waits for the code that reads pastes, which a header's does not
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  await content.click()
+  await paste(content, '<p>Pasted text</p>', false)
+  await expect(content).toContainText('Pasted text')
+  const header = frame.locator('.page-wrap .page-hf-header').first()
+  await header.dblclick()
+  const strip = header.locator('.page-hf-editor')
+  await expect(strip.locator('img.doc-inline-img')).toHaveCount(1)
+  await strip.press('End')
+  await paste(
+    strip,
+    '<p class=MsoNormal><img width=24 height=12 src="file:///C:/Temp/clip_image001.png"></p>',
+    true,
+  )
+  await expect(strip.locator('img.doc-inline-img[src^="data:image/png"]')).toHaveCount(2)
   await expect(frame.getByText('Some images are missing', { exact: false })).toHaveCount(0)
 })
 
