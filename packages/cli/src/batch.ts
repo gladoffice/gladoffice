@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { flagBool, flagString, type ParsedArgs } from './args'
+import type { Carried } from './carried'
 import { opFailure, type EngineFailure, type OpFailure } from './op-errors'
 import { CliError, EXIT, type CommandResult } from './result'
 
@@ -130,11 +131,12 @@ interface OpBatchRun<R> {
  * again from the start, so every later op is still validated in order against the state
  * the ops before it leave, ids created earlier in the batch included. Both modes collect
  * every rejection that way. `attempt` must start from the unchanged document each time it
- * is called.
+ * is called. With `carried`, an op that takes one of these from a rejected op is rejected too.
  */
 async function runOpBatch<R>(
   ops: readonly unknown[],
   attempt: (ops: unknown[]) => Promise<OpAttempt<R>> | OpAttempt<R>,
+  carried: readonly Carried[],
 ): Promise<OpBatchRun<R>> {
   let pending = ops.map((_, index) => index)
   const failures: OpFailure[] = []
@@ -151,7 +153,9 @@ async function runOpBatch<R>(
     // a rejection the executor could not pin to one of these ops ends the batch as it is
     if (index === undefined || !Number.isInteger(at)) throw unpinned(failure, ops.length)
     failures.push(reindex(failure, at, index))
-    pending = pending.filter((_, i) => i !== at)
+    // before the next run: what an orphan did would fail the ops after it
+    failures.push(...orphansOf(ops, failures, carried))
+    pending = pending.filter((i) => !failures.some((f) => f.index === i))
   }
   failures.sort((a, b) => a.index - b.index)
   const applied = outcome === undefined ? [] : pending
@@ -161,6 +165,36 @@ async function runOpBatch<R>(
     failures,
     counts: batchCounts(ops.length, applied.length, failures.length),
   }
+}
+
+/** the ops that would act on what a rejected op was to leave them, as rejections of their own */
+function orphansOf(
+  ops: readonly unknown[],
+  failures: readonly OpFailure[],
+  carried: readonly Carried[],
+): OpFailure[] {
+  const orphans: OpFailure[] = []
+  const rejected = new Set(failures.map((f) => f.index))
+  /** the rejected op each missing one was to come from */
+  const missing = new Map<Carried, string>()
+  for (const [index, given] of ops.entries()) {
+    const op = (given ?? {}) as Record<string, unknown>
+    const name = String(op.op)
+    const lost = rejected.has(index) ? undefined : carried.find((c) => missing.has(c) && c.uses(op))
+    if (lost)
+      orphans.push({
+        index,
+        op: name,
+        code: 'op_rejected',
+        message: `acts on ${lost.what}, which ${missing.get(lost)} was to set and was rejected: fix that op and resend both`,
+      })
+    for (const c of carried)
+      if (c.sets(op)) {
+        if (lost || rejected.has(index)) missing.set(c, `op ${index} (${name})`)
+        else missing.delete(c)
+      }
+  }
+  return orphans
 }
 
 /** the failure with the caller's index, also where its message names the op by place */
@@ -220,20 +254,23 @@ function settleBatch<R>(run: OpBatchRun<R>, mode: BatchMode, suggest: (f: OpFail
 /**
  * A `<domain> apply` in one call (docs/spec/agent-editors.md, Op batches): the mode from
  * the flags, every op through `attempt` (see runOpBatch), the refusal when nothing may be
- * written, and `done` to put the counts, failures and retry hint on the result.
+ * written, and `done` to put the counts, failures and retry hint on the result. A domain
+ * whose ops act on a selection or the like gives it as `carried`; strict writes nothing after
+ * a rejection, so there only the ops at fault are listed.
  */
 export async function runApplyBatch<R>(
   args: ParsedArgs,
   ops: readonly unknown[],
   attempt: (ops: unknown[]) => Promise<OpAttempt<R>> | OpAttempt<R>,
   suggest: (f: OpFailure) => string,
+  carried: readonly Carried[] = [],
 ): Promise<{
   outcome: NonNullable<R>
   applied: number
   done: (r: CommandResult) => CommandResult
 }> {
   const mode = batchMode(args)
-  const run = await runOpBatch(ops, attempt)
+  const run = await runOpBatch(ops, attempt, mode === 'strict' ? [] : carried)
   const outcome = settleBatch(run, mode, suggest) as NonNullable<R>
   return {
     outcome,

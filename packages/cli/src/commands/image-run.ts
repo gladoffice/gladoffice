@@ -14,6 +14,7 @@ import { existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
+import { imageCarried } from '../carried'
 import { RESEND, type OpFailure } from '../op-errors'
 import {
   createsFile,
@@ -304,6 +305,7 @@ async function apply(
           return 'failure' in r ? { failure: r.failure } : { ok: r }
         },
         (f) => (f.code === 'unavailable' ? APP_ONLY : suggestion(f)),
+        imageCarried(imageOps()),
       )
   const saved = savedAs(target, flags, await qualityStart())
   const detail = {

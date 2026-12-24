@@ -759,7 +759,12 @@ supported?, needs?, run_in? }` (`index` is the op's place in the batch as sent, 
   rest (the same pass best-effort makes), so ids created earlier in the batch exist for
   later ops. An op that depends on a rejected one (it targets an id the rejected op
   would have created, or an index it would have shifted) is reported with its own code
-  (usually `target_not_found` or `out_of_range`); fixing the first op fixes it. Checks
+  (usually `target_not_found` or `out_of_range`); fixing the first op fixes it. In
+  best-effort, an op that acts on something a rejected op was to leave it, without naming
+  it, is rejected too (`op_rejected`, its message names the op it depends on), until another
+  op sets that again: the selection and the active layer of an image, the selected track and
+  range and the clipboard of a sound (`packages/cli/src/carried.ts`). An op of an unknown
+  name may have been any of them. The other domains' ops name their targets. Checks
   that judge the whole batch (a design left invalid, a mix of sheet ops that cannot share
   a batch) stay one batch-level error. A strict batch still writes nothing.
 - **Suggestions.** A rejection's `suggestion` names the real ways on: fix op N (and the
@@ -781,6 +786,11 @@ apply domain, CLI and MCP; the modes' details per domain in `batch-modes.test.ts
 - `every MCP apply tool takes ops_file and mode`
 - `ops and ops_file together are refused before anything runs`
 - `a rejection suggests best-effort instead of resending the whole batch`
+- in `packages/cli/tests/carried.test.ts`: `a fill after a refused selection does not paint the
+whole layer`, `an op without a layer does not fall on the layer below a refused new one`,
+  `a delete after a refused select keeps the sound`, `a paste after a refused copy does not
+paste the copy before it`, `a refused op that carries nothing stops no other`, `strict lists
+only the ops at fault`
 
 ## Op aliases and unknown fields (every `*_apply`)
 

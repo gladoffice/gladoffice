@@ -8,6 +8,7 @@ import { applyAudioOps } from '@gladoffice/audio-core/ops'
 import { AAC_RATES } from '@gladoffice/audio-core/encoders/aac-choice'
 import {
   AUDIO_CHECKS,
+  audioOpCatalog,
   audioIssueDrafts,
   encodeLabelParts,
   encodeMix,
@@ -41,6 +42,7 @@ import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
 import { packageForm } from '../sniff'
 import { opSuggestion, type OpFailure } from '../op-errors'
 import { rejectedBatch, runApplyBatch } from '../batch'
+import { audioCarried } from '../carried'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
@@ -279,6 +281,7 @@ async function apply(
       return 'failure' in r ? { failure: r.failure } : { ok: r }
     },
     (f) => opSuggestion(f, 'audio'),
+    audioCarried(audioOpCatalog().ops),
   ).catch((err: unknown) => {
     if (!(err instanceof CliError)) throw err
     const failures = err.detail?.failures as OpFailure[] | undefined
