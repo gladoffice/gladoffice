@@ -203,7 +203,7 @@ export const pt = {
   appOpenWorkbookFirst: 'Abra uma pasta de trabalho primeiro.',
   appOpenXlsxFirst: 'Abra um arquivo XLSX primeiro.',
   appPivotCreated:
-    'Tabela Dinâmica criada em {cell} — gravada no arquivo ao salvar. Após salvar, você pode usar segmentações de dados, linhas do tempo e atualização.',
+    'Tabela Dinâmica criada em {cell}. Para editá-la ou atualizá-la, ou para adicionar segmentações de dados e linhas do tempo, salve a pasta de trabalho e abra-a novamente.',
   appPivotCreateFailed: 'Falha ao criar a Tabela Dinâmica.',
   appPutCursorInPivot: 'Posicione o cursor dentro da saída da Tabela Dinâmica que deseja editar.',
   appPivotNoCacheDef: 'Esta Tabela Dinâmica não tem definição de cache e não pode ser editada.',
@@ -359,6 +359,12 @@ export const pt = {
   appDvListFromRange: 'Lista (do intervalo {range})',
   appDvListTooLong:
     'As opções somam mais de {max} caracteres, o que o Excel não abre. Coloque-as em células e escolha esse intervalo.',
+  appDvListChoice:
+    'Em uma lista do Excel, uma opção não pode conter vírgula nem começar com =. Coloque as opções em células e escolha esse intervalo.',
+  appDvListLeftOut:
+    'O Excel não comporta as opções destas listas suspensas, por isso o arquivo salvo não tem nenhuma em: {places}. Coloque as opções em células e escolha esse intervalo.',
+  appDvMultipleSaved:
+    'Uma lista do Excel aceita uma só opção por célula, por isso estas foram salvas como listas suspensas comuns: {places}.',
   appDvMessageTooLong:
     'A mensagem pode ter {max} caracteres, como no Excel. O restante não é mantido.',
   appRuleBrokenRef: 'Referência quebrada (#REF!) — esta regra nunca será aplicada',

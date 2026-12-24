@@ -13,8 +13,9 @@ import {
   UpdateSheetDataValidationSettingCommand,
 } from '@univerjs/sheets-data-validation'
 import { ComponentManager } from '@univerjs/ui'
-import { DV_LIST_MAX, DV_TEXT_MAX } from '@gladoffice/sheets-core/data-validation'
+import { DV_TEXT_MAX } from '@gladoffice/sheets-core/data-validation'
 import { dvRuleSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { DV_LIST_MAX } from '@gladoffice/xlsx-gateway/glad/dv-list'
 import { installValidationLimits } from '../src/renderer/validation-limits'
 import { parityWorkbook } from './parity-workbook'
 
@@ -69,6 +70,46 @@ it('a list over the limit is not stored, and Done says why; a range is no list o
     formula1: expect.stringContaining('255'),
   })
   expect(says(`='${'x'.repeat(300)}'!A1`).success).toBe(true)
+})
+
+it("the panel's own list counts as Excel does; one without choices or with a comma in one is not stored", () => {
+  const { injector, stored, choose } = panel()
+  const list = injector.get(DataValidatorRegistryService).getValidatorItem('list')!
+  const says = (...choices: string[]) =>
+    list.validatorFormula(
+      { ...stored(), formula1: JSON.stringify(choices) },
+      at.unitId,
+      at.subUnitId,
+    )
+  expect(choose(JSON.stringify(['x'.repeat(DV_LIST_MAX - 2), 'y']))).toBe(true)
+  expect(says('x'.repeat(DV_LIST_MAX - 2), 'yz').formula1).toContain('255')
+  expect(says('Smith, John', 'b')).toMatchObject({
+    success: false,
+    formula1: expect.stringContaining('comma'),
+  })
+  expect(says('=b').formula1).toContain('comma')
+  expect(says('b', ' =x').formula1).toContain('comma')
+  expect(says().success).toBe(false)
+})
+
+it('a choice that looks like a cell of the range is a choice; a range that meets it is refused', () => {
+  const { injector, stored } = panel()
+  const list = injector.get(DataValidatorRegistryService).getValidatorItem('list')!
+  const says = (formula1: string) =>
+    list.validatorFormula({ ...stored(), formula1 }, at.unitId, at.subUnitId).success
+  expect(says('["XA1"]')).toBe(true)
+  expect(says('XA1')).toBe(true)
+  expect(says('=A1')).toBe(false)
+})
+
+it('the panel offers no list of several choices for a cell, which Excel has not', () => {
+  const { injector } = panel()
+  const registry = injector.get(DataValidatorRegistryService)
+  const offered = registry.getValidatorsByScope('sheet')!.map(({ id }) => id)
+  expect(offered).toContain('list')
+  expect(offered).not.toContain('listMultiple')
+  // one that is there already is still shown and edited
+  expect(registry.getValidatorItem('listMultiple')).toBeDefined()
 })
 
 it('of a message over the limit its beginning is kept, and the panel says so', () => {

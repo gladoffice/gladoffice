@@ -201,7 +201,7 @@ export const ja = {
   appOpenWorkbookFirst: '先にブックを開いてください。',
   appOpenXlsxFirst: '先にXLSXファイルを開いてください。',
   appPivotCreated:
-    'ピボットテーブルを作成しました。対象セルは{cell}です。保存するとファイルに書き込まれます。保存後はスライサー、タイムライン、更新を利用できます。',
+    'ピボットテーブルを作成しました。対象セルは{cell}です。編集や更新、スライサーやタイムラインの追加を行うには、ブックを保存してから開き直してください。',
   appPivotCreateFailed: 'ピボットテーブルを作成できませんでした。',
   appPutCursorInPivot: '先に編集するピボットテーブルの出力範囲内にカーソルを置いてください。',
   appPivotNoCacheDef: 'このピボットテーブルにはキャッシュ定義がないため編集できません。',
@@ -352,6 +352,12 @@ export const ja = {
   appDvListFromRange: 'リスト（範囲{range}から）',
   appDvListTooLong:
     '選択肢の合計が{max}文字を超えています。この状態のファイルはExcelで開けません。選択肢をセルに入力し、その範囲を指定してください。',
+  appDvListChoice:
+    'Excelのリストでは、選択肢にコンマを含めたり、=で始めたりすることはできません。選択肢をセルに入力し、その範囲を指定してください。',
+  appDvListLeftOut:
+    'Excelではこれらのドロップダウン リストの選択肢を保持できないため、保存したファイルの次の場所にはリストがありません：{places}。選択肢をセルに入力し、その範囲を指定してください。',
+  appDvMultipleSaved:
+    'Excelのリストではセルごとに選択肢を1つしか選べないため、次の場所は通常のドロップダウン リストとして保存しました：{places}。',
   appDvMessageTooLong:
     'メッセージはExcelと同様に{max}文字まで入力できます。超えた分は保持されません。',
   appRuleBrokenRef: '参照が無効です（#REF!）。このルールは適用されません',

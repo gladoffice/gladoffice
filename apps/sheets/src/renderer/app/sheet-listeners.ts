@@ -31,6 +31,7 @@ import {
   LocaleService,
   type IRange,
 } from '@univerjs/core'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { holdToExcelLimits } from '../excel-limits'
 import { collectCellFormulaTexts, quadraticFormulaError } from '../formula-cost'
@@ -861,7 +862,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         state.filterOrigins.get(subUnitId)?.origin === 'table'
       ) {
         event.cancel = true
-        setMessage(t('appTableFilterNoEdit'))
+        showToast(t('appTableFilterNoEdit'), 'info')
       }
       return
     }

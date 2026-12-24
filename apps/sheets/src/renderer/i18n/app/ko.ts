@@ -195,7 +195,7 @@ export const ko = {
   appOpenWorkbookFirst: '먼저 통합 문서를 여십시오.',
   appOpenXlsxFirst: '먼저 XLSX 파일을 여십시오.',
   appPivotCreated:
-    '피벗 테이블을 만들었습니다. 대상 셀은 {cell}이며, 저장하면 파일에 기록됩니다. 저장 후에는 슬라이서, 시간 표시 막대, 새로 고침을 사용할 수 있습니다.',
+    '피벗 테이블을 만들었습니다. 대상 셀은 {cell}입니다. 편집하거나 새로 고치거나 슬라이서와 시간 표시 막대를 추가하려면 통합 문서를 저장한 후 다시 여세요.',
   appPivotCreateFailed: '피벗 테이블을 만들지 못했습니다.',
   appPutCursorInPivot: '먼저 편집할 피벗 테이블 출력 영역 안에 커서를 두십시오.',
   appPivotNoCacheDef: '이 피벗 테이블에는 캐시 정의가 없어 편집할 수 없습니다.',
@@ -336,6 +336,12 @@ export const ko = {
   appDvListFromRange: '목록(범위 {range}에서)',
   appDvListTooLong:
     '선택 항목을 모두 합치면 {max}자를 넘어 Excel에서 열 수 없습니다. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvListChoice:
+    'Excel 목록에서는 선택 항목에 쉼표를 넣거나 =로 시작할 수 없습니다. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvListLeftOut:
+    'Excel은 이 드롭다운 목록의 선택 항목을 담을 수 없어 저장된 파일의 다음 위치에는 목록이 없습니다: {places}. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvMultipleSaved:
+    'Excel 목록은 셀마다 하나의 항목만 선택할 수 있어 다음 위치는 일반 드롭다운 목록으로 저장했습니다: {places}.',
   appDvMessageTooLong:
     '메시지는 Excel과 마찬가지로 {max}자까지 입력할 수 있습니다. 나머지는 보관되지 않습니다.',
   appRuleBrokenRef: '참조가 유효하지 않습니다(#REF!) — 이 규칙은 적용되지 않습니다',

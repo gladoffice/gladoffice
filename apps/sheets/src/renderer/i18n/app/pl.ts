@@ -199,7 +199,7 @@ export const pl = {
   appOpenWorkbookFirst: 'Najpierw otwórz skoroszyt.',
   appOpenXlsxFirst: 'Najpierw otwórz plik XLSX.',
   appPivotCreated:
-    'Utworzono tabelę przestawną w {cell} — zostanie zapisana w pliku przy zapisywaniu. Po zapisaniu dostępne będą fragmentatory, osie czasu i odświeżanie.',
+    'Utworzono tabelę przestawną w {cell}. Aby ją edytować lub odświeżyć albo dodać fragmentatory i osie czasu, zapisz skoroszyt i otwórz go ponownie.',
   appPivotCreateFailed: 'Nie udało się utworzyć tabeli przestawnej.',
   appPutCursorInPivot:
     'Umieść kursor w obszarze wyników tabeli przestawnej, którą chcesz edytować.',
@@ -353,6 +353,12 @@ export const pl = {
   appDvListFromRange: 'Lista (z zakresu {range})',
   appDvListTooLong:
     'Opcje mają łącznie więcej niż {max} znaków, a takiego pliku Excel nie otworzy. Wpisz je w komórkach i wybierz ten zakres.',
+  appDvListChoice:
+    'Na liście programu Excel opcja nie może zawierać przecinka ani zaczynać się od =. Wpisz opcje w komórkach i wybierz ten zakres.',
+  appDvListLeftOut:
+    'Excel nie może przechować opcji tych list rozwijanych, więc w zapisanym pliku nie ma ich w: {places}. Wpisz opcje w komórkach i wybierz ten zakres.',
+  appDvMultipleSaved:
+    'Lista programu Excel pozwala wybrać jedną opcję w komórce, więc te listy zapisano jako zwykłe listy rozwijane: {places}.',
   appDvMessageTooLong:
     'Komunikat może mieć do {max} znaków, tak jak w programie Excel. Reszta nie zostanie zachowana.',
   appRuleBrokenRef: 'Uszkodzone odwołanie (#REF!) — ta reguła nigdy nie zadziała',

@@ -202,7 +202,7 @@ export const it = {
   appOpenWorkbookFirst: 'Apri prima una cartella di lavoro.',
   appOpenXlsxFirst: 'Apri prima un file XLSX.',
   appPivotCreated:
-    'Tabella pivot creata in {cell} — scritta nel file al salvataggio. Dopo il salvataggio saranno disponibili filtri dati, sequenze temporali e aggiornamento.',
+    'Tabella pivot creata in {cell}. Per modificarla o aggiornarla, o per aggiungere filtri dati e sequenze temporali, salva la cartella di lavoro e riaprila.',
   appPivotCreateFailed: 'Creazione della tabella pivot non riuscita.',
   appPutCursorInPivot: "Posiziona il cursore nell'output della tabella pivot da modificare.",
   appPivotNoCacheDef:
@@ -360,6 +360,12 @@ export const it = {
   appDvListFromRange: 'Elenco (dall’intervallo {range})',
   appDvListTooLong:
     'Le scelte superano in totale {max} caratteri, ed Excel non riesce ad aprirle. Inseriscile in alcune celle e scegli quell’intervallo.',
+  appDvListChoice:
+    'In un elenco di Excel, una scelta non può contenere una virgola né iniziare con =. Inserisci le scelte in alcune celle e scegli quell’intervallo.',
+  appDvListLeftOut:
+    'Excel non può contenere le scelte di questi elenchi a discesa, quindi nel file salvato non ce ne sono in: {places}. Inserisci le scelte in alcune celle e scegli quell’intervallo.',
+  appDvMultipleSaved:
+    'Un elenco di Excel accetta una sola scelta per cella, quindi questi sono stati salvati come normali elenchi a discesa: {places}.',
   appDvMessageTooLong:
     'Il messaggio può contenere {max} caratteri, come in Excel. Il resto non viene conservato.',
   appRuleBrokenRef: 'Riferimento non valido (#REF!) — questa regola non si applicherà mai',

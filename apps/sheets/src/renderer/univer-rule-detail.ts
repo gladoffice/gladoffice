@@ -15,6 +15,7 @@ import {
   type IConditionFormattingRule,
 } from '@univerjs/preset-sheets-conditional-formatting'
 import { DataValidatorRegistryService } from '@univerjs/preset-sheets-data-validation'
+import { typedChoices } from '@gladoffice/xlsx-gateway/glad/dv-list'
 
 import { t } from './i18n/locale'
 import type { UniverRuntime } from './univer-state'
@@ -30,10 +31,7 @@ function listDetail(formula1: string | undefined): string | null {
   const f = formula1?.trim()
   if (!f) return null
   if (f.startsWith('=')) return t('appDvListFromRange', { range: f.slice(1) })
-  const items = f
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
+  const items = (typedChoices(f) ?? f.split(',')).map((s) => s.trim()).filter(Boolean)
   if (items.length === 0) return null
   return t('appDvListOptions', { items: items.join(', ') })
 }

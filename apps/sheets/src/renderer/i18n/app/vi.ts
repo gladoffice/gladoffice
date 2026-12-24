@@ -195,7 +195,7 @@ export const vi = {
   appOpenWorkbookFirst: 'Trước tiên hãy mở một sổ làm việc.',
   appOpenXlsxFirst: 'Trước tiên hãy mở một tệp XLSX.',
   appPivotCreated:
-    'Đã tạo PivotTable tại {cell} — sẽ ghi vào tệp khi lưu; hãy lưu để bật bộ cắt dữ liệu, dòng thời gian và làm mới.',
+    'Đã tạo PivotTable tại {cell}. Để chỉnh sửa hoặc làm mới, hoặc để thêm bộ cắt dữ liệu và dòng thời gian, hãy lưu sổ làm việc rồi mở lại.',
   appPivotCreateFailed: 'Tạo PivotTable thất bại.',
   appPutCursorInPivot: 'Đặt con trỏ vào bên trong đầu ra của PivotTable mà bạn muốn chỉnh sửa.',
   appPivotNoCacheDef: 'PivotTable này không có định nghĩa bộ nhớ đệm và không thể chỉnh sửa.',
@@ -333,6 +333,12 @@ export const vi = {
   appDvListFromRange: 'Danh sách (từ vùng {range})',
   appDvListTooLong:
     'Các lựa chọn gộp lại dài hơn {max} ký tự, Excel không mở được. Hãy nhập chúng vào các ô rồi chọn vùng đó.',
+  appDvListChoice:
+    'Trong danh sách của Excel, một lựa chọn không được chứa dấu phẩy hoặc bắt đầu bằng =. Hãy nhập các lựa chọn vào các ô rồi chọn vùng đó.',
+  appDvListLeftOut:
+    'Excel không thể chứa các lựa chọn của những danh sách thả xuống này, nên tệp đã lưu không có danh sách nào tại: {places}. Hãy nhập các lựa chọn vào các ô rồi chọn vùng đó.',
+  appDvMultipleSaved:
+    'Danh sách của Excel chỉ cho chọn một mục mỗi ô, nên những danh sách sau được lưu thành danh sách thả xuống thông thường: {places}.',
   appDvMessageTooLong:
     'Thông báo có thể chứa {max} ký tự, như trong Excel. Phần còn lại không được giữ lại.',
   appRuleBrokenRef: 'Tham chiếu bị hỏng (#REF!) — quy tắc này không bao giờ có thể áp dụng',

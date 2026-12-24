@@ -204,7 +204,7 @@ export const de = {
   appOpenWorkbookFirst: 'Öffnen Sie zuerst eine Arbeitsmappe.',
   appOpenXlsxFirst: 'Öffnen Sie zuerst eine XLSX-Datei.',
   appPivotCreated:
-    'PivotTable in {cell} erstellt — wird beim Speichern in die Datei geschrieben. Nach dem Speichern stehen Datenschnitte, Zeitachsen und Aktualisieren zur Verfügung.',
+    'PivotTable in {cell} erstellt. Um sie zu bearbeiten oder zu aktualisieren oder Datenschnitte und Zeitachsen hinzuzufügen, speichern Sie die Arbeitsmappe und öffnen Sie sie erneut.',
   appPivotCreateFailed: 'PivotTable konnte nicht erstellt werden.',
   appPutCursorInPivot:
     'Setzen Sie den Cursor in den Ausgabebereich der zu bearbeitenden PivotTable.',
@@ -357,6 +357,12 @@ export const de = {
   appDvListFromRange: 'Liste (aus Bereich {range})',
   appDvListTooLong:
     'Die Auswahlmöglichkeiten umfassen zusammen mehr als {max} Zeichen, was Excel nicht öffnen kann. Tragen Sie sie in Zellen ein und wählen Sie diesen Bereich.',
+  appDvListChoice:
+    'In einer Excel-Liste darf eine Auswahlmöglichkeit kein Komma enthalten und nicht mit = beginnen. Tragen Sie die Auswahlmöglichkeiten in Zellen ein und wählen Sie diesen Bereich.',
+  appDvListLeftOut:
+    'Excel kann die Auswahlmöglichkeiten dieser Dropdownlisten nicht speichern, daher enthält die gespeicherte Datei dort keine: {places}. Tragen Sie die Auswahlmöglichkeiten in Zellen ein und wählen Sie diesen Bereich.',
+  appDvMultipleSaved:
+    'Eine Excel-Liste erlaubt nur eine Auswahl pro Zelle, daher wurden diese als gewöhnliche Dropdownlisten gespeichert: {places}.',
   appDvMessageTooLong:
     'Die Meldung kann wie in Excel {max} Zeichen enthalten. Der Rest wird nicht übernommen.',
   appRuleBrokenRef: 'Ungültiger Bezug (#REF!) — diese Regel kann nie greifen',

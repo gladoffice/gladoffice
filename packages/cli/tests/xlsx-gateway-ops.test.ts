@@ -344,6 +344,51 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     ])
   })
 
+  it('a list value that looks like JSON is written and read as that text; one that starts with = after a space is refused', async () => {
+    const out = await book(tempDir())
+    const list = (range: string, ...values: string[]) => ({
+      op: 'setDataValidation',
+      range,
+      validation: { kind: 'list', values },
+    })
+    const r = await apply(out, [list('A2', '[]'), list('B2', '["a"]')])
+    expect(r.code, r.stdout).toBe(0)
+    const read = await run(['sheet', 'read', out, '--json'])
+    expect(read.json().detail.features.dataValidations).toEqual(['A2: list []', 'B2: list ["a"]'])
+    const refused = await apply(out, [list('A2', ' =x', 'y')])
+    expect(refused.code).toBe(1)
+    expect(refused.stdout).toContain('start with =')
+  })
+
+  it('repairs a list an older version saved as JSON on every sheet it writes', async () => {
+    const out = await book(tempDir())
+    const path = 'xl/worksheets/sheet1.xml'
+    const entry = (list: string) =>
+      `<dataValidation type="list" sqref="E2:E4"><formula1>"${list}"</formula1></dataValidation>`
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const sheet = await zip.file(path)!.async('string')
+    const rules = `<dataValidations count="1">${entry('[""Pen"",""Ink""]')}</dataValidations>`
+    zip.file(
+      path,
+      sheet.replace('</sheetData>', () => `</sheetData>${rules}`),
+    )
+    const old = await zip.generateAsync({ type: 'nodebuffer' })
+    const rule = { kind: 'number', operator: 'greaterThan', value: 0 }
+    for (const ops of [
+      [{ op: 'addSheet', name: 'Other' }],
+      [{ op: 'duplicateSheet', sheetId: 'sales', name: 'Copy' }],
+      [{ op: 'renameSheet', sheetId: 'sales', name: 'Sold' }],
+      [{ op: 'setDataValidation', range: 'B2', validation: rule }],
+    ]) {
+      writeFileSync(out, old)
+      const r = await apply(out, ops)
+      expect(r.code, r.stdout).toBe(0)
+      const texts = [...(await parts(out)).values()].join('')
+      expect(texts).toContain(entry('Pen,Ink'))
+      expect(texts).not.toContain('[""')
+    }
+  })
+
   it("sheet read lists a list rule naming a table column as the column's cells", async () => {
     const out = await book(tempDir())
     expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'tblStaff' }])).code).toBe(0)

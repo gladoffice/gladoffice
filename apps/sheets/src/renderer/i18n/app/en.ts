@@ -192,7 +192,7 @@ export const en = {
   appOpenWorkbookFirst: 'Open a workbook first.',
   appOpenXlsxFirst: 'Open an XLSX file first.',
   appPivotCreated:
-    'PivotTable created at {cell} — written into the file on save; save to enable slicers, timelines, and refresh.',
+    'PivotTable created at {cell}. To edit or refresh it or to add slicers and timelines, save the workbook and open it again.',
   appPivotCreateFailed: 'Failed to create the PivotTable.',
   appPutCursorInPivot: 'Place the cursor inside the output of the PivotTable you want to edit.',
   appPivotNoCacheDef: 'This PivotTable has no cache definition and cannot be edited.',
@@ -339,6 +339,12 @@ export const en = {
   appDvListFromRange: 'List (from range {range})',
   appDvListTooLong:
     'The choices hold more than {max} characters together, which Excel does not open. Put them in cells and choose that range.',
+  appDvListChoice:
+    'In an Excel list, a choice cannot hold a comma or start with =. Put the choices in cells and choose that range.',
+  appDvListLeftOut:
+    'Excel cannot hold the choices of these dropdown lists, so the saved file has none there: {places}. Put the choices in cells and choose that range.',
+  appDvMultipleSaved:
+    'An Excel list takes one choice for a cell, so these were saved as ordinary dropdown lists: {places}.',
   appDvMessageTooLong: 'The message can hold {max} characters, as in Excel. The rest is not kept.',
   appRuleBrokenRef: 'Broken reference (#REF!) — this rule can never apply',
   appApplyTxFailed: 'Unable to apply the transaction.',

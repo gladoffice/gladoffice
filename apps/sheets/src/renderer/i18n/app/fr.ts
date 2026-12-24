@@ -208,7 +208,7 @@ export const fr = {
   appOpenWorkbookFirst: "Ouvrez d'abord un classeur.",
   appOpenXlsxFirst: "Ouvrez d'abord un fichier XLSX.",
   appPivotCreated:
-    "Tableau croisé dynamique créé en {cell} — écrit dans le fichier à l'enregistrement. Après l'enregistrement, les segments, les chronologies et l'actualisation seront disponibles.",
+    'Tableau croisé dynamique créé en {cell}. Pour le modifier ou l’actualiser, ou pour ajouter des segments et des chronologies, enregistrez le classeur et rouvrez-le.',
   appPivotCreateFailed: 'Échec de la création du tableau croisé dynamique.',
   appPutCursorInPivot:
     'Placez le curseur dans la zone de sortie du tableau croisé dynamique à modifier.',
@@ -370,6 +370,12 @@ export const fr = {
   appDvListFromRange: 'Liste (depuis la plage {range})',
   appDvListTooLong:
     'Les choix dépassent {max} caractères au total, ce qu’Excel ne peut pas ouvrir. Placez-les dans des cellules et sélectionnez cette plage.',
+  appDvListChoice:
+    'Dans une liste Excel, un choix ne peut pas contenir de virgule ni commencer par =. Placez les choix dans des cellules et sélectionnez cette plage.',
+  appDvListLeftOut:
+    'Excel ne peut pas contenir les choix de ces listes déroulantes ; le fichier enregistré n’en a donc aucune ici : {places}. Placez les choix dans des cellules et sélectionnez cette plage.',
+  appDvMultipleSaved:
+    'Une liste Excel n’accepte qu’un choix par cellule ; les listes suivantes ont donc été enregistrées comme des listes déroulantes ordinaires : {places}.',
   appDvMessageTooLong:
     'Le message peut contenir {max} caractères, comme dans Excel. Le reste n’est pas conservé.',
   appRuleBrokenRef: 'Référence rompue (#REF!) — cette règle ne peut jamais s’appliquer',
