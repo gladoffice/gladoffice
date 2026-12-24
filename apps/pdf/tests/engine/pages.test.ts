@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { readBookmarks, writeBookmarks } from '@/engine/pdfium/bookmarks';
+import { notCopied } from '@/engine/pdfium/not-copied';
 import {
   chunkRanges,
   clearCropBox,
   cropPages,
   deletePages,
+  extractPageRanges,
   extractPages,
   getPageBoxes,
   importFilePages,
@@ -78,6 +81,31 @@ describe('page operations', () => {
     const ex = await PdfDocument.open(extracted);
     expect(widths(ex)).toEqual([842, 200]);
     ex.dispose();
+    doc.dispose();
+  });
+
+  it('extracted pages keep their bookmarks, under the titles above them', async () => {
+    const doc = await PdfDocument.open(await distinctPages(4));
+    const leaf = (title: string, pageIndex: number) => ({ title, pageIndex, y: 400, children: [] });
+    writeBookmarks(doc, [
+      { ...leaf('One', 0), children: [leaf('Two', 1), leaf('Three', 2)] },
+      { title: 'Site', pageIndex: null, uri: 'https://example.com/', children: [] },
+      { title: 'Part', pageIndex: null, children: [leaf('Four', 3)] },
+    ]);
+    const [two, last, none] = await Promise.all(
+      (await extractPageRanges(doc, [[2, 0], [3], [1]])).map(async (bytes) => {
+        const part = await PdfDocument.open(bytes);
+        const list = readBookmarks(part);
+        part.dispose();
+        return list;
+      }),
+    );
+    expect(two).toEqual([{ ...leaf('One', 1), children: [leaf('Three', 0)] }]);
+    expect(last).toEqual([{ title: 'Part', pageIndex: null, children: [leaf('Four', 0)] }]);
+    expect(none).toEqual([{ title: 'One', pageIndex: null, children: [leaf('Two', 0)] }]);
+    expect(notCopied(doc)).toEqual(['bookmarks']);
+    writeBookmarks(doc, [leaf('One', 0)]);
+    expect(notCopied(doc)).toEqual([]);
     doc.dispose();
   });
 

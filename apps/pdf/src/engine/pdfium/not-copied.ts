@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { bookmarksFollowPages } from './bookmarks';
 import type { PdfDocument } from './document';
 import { isEncrypted } from './security';
 
@@ -9,7 +10,7 @@ export type NotCopied =
 export function notCopied(doc: PdfDocument): NotCopied[] {
   const { m, handle } = doc;
   const has: Record<NotCopied, boolean> = {
-    bookmarks: m.FPDFBookmark_GetFirstChild(handle, 0) !== 0,
+    bookmarks: !bookmarksFollowPages(doc),
     'page labels': doc.allPageInfos().some((page) => page.label),
     tags: m.FPDFCatalog_IsTagged(handle),
     attachments: m.FPDFDoc_GetAttachmentCount(handle) > 0,

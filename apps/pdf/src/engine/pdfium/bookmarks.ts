@@ -135,6 +135,30 @@ function readOutline(doc: PdfDocument): OutlineBudget & { list: Bookmark[] } {
 /** The outline, at most `MAX_OUTLINE_NODES` bookmarks and `MAX_OUTLINE_DEPTH` levels. */
 export const readBookmarks = (doc: PdfDocument): Bookmark[] => readOutline(doc).list;
 
+/**
+ * Whether every bookmark can go with the page it opens, into a file of some pages: not one that
+ * opens a link or a file, nor any past the read limits.
+ */
+export function bookmarksFollowPages(doc: PdfDocument): boolean {
+  const { list, complete } = readOutline(doc);
+  const follows = (node: Bookmark): boolean =>
+    !node.uri && !node.file && node.children.every(follows);
+  return complete && list.every(follows);
+}
+
+/**
+ * The bookmarks of `pages`, for a file of these pages. One whose page is left out stays, without
+ * a target, over those it holds.
+ */
+export function bookmarksOfPages(list: readonly Bookmark[], pages: readonly number[]): Bookmark[] {
+  return list.flatMap((node) => {
+    const at = node.pageIndex === null ? -1 : pages.indexOf(node.pageIndex);
+    const children = bookmarksOfPages(node.children, pages);
+    if (at < 0 && !children.length) return [];
+    return [{ ...node, pageIndex: at < 0 ? null : at, children }];
+  });
+}
+
 /** A GoTo destination pointing at the top of a page (or `y` when given). */
 export function createPageDestination(doc: PdfDocument, pageIndex: number, y?: number): number {
   if (pageIndex < 0 || pageIndex >= doc.pageCount) {

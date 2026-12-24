@@ -98,14 +98,18 @@ strings are encrypted for its own object) the copies keep sharing the original's
 
 ## What extracted pages leave behind
 
-Extract and Split copy pages, not what belongs to the whole document. After the save, a notice
-names what the document has of these and the new files do not: bookmarks, page labels, tags,
-attached files, password protection (`notCopied`). The assistant's answer to
+Extract and Split copy pages, not what belongs to the whole document. The bookmarks that open a
+page go with it (2026-12-24), at the same height; a title above them whose own page is left out
+stays without a target. After the save, a notice
+names what the document has of these and the new files do not: page labels, tags,
+attached files, password protection, and bookmarks where one opens a link or another file or the
+outline is too large to be read whole (`notCopied`). The assistant's answer to
 `pdf_pages_extract` and `pdf_pages_split` names them too; the command line does not yet. The
 document properties are left out as well and not named, since nearly every PDF has some.
 
 - `Extract and Split name what they leave out of the new files, and nothing for a plain PDF`
 - `PDF agent says what extracted and split pages leave behind`
+- `extracted pages keep their bookmarks, under the titles above them`
 
 ## Form fields in extracted pages
 
