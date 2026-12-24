@@ -1336,6 +1336,12 @@ export const es = {
     'El libro guardado superaría el límite del navegador para datos descomprimidos (256 MiB) y no se podría volver a abrir.',
   appSaveOverPartLimit:
     'El libro guardado superaría el límite del navegador de 10 000 partes y no se podría volver a abrir.',
+  appCsvSavedUtf8:
+    'Se guardó como UTF-8 porque algunos caracteres no se pueden representar en {encoding}.',
+  appInvalidBytes:
+    'Algunos bytes no son texto {encoding} y se muestran como �. La primera vez que guardes se preguntará dónde, así que el original queda como está.',
+  appRecoveryTextCut:
+    'La copia de recuperación solo conserva 32.767 caracteres de una celda. Guarda el archivo para conservar todo el texto.',
   appCsvOpenedDecimal: 'El archivo se abrió con la coma como separador decimal.',
   appCsvOpenSeparators: 'Volver a abrir con la coma como delimitador',
   appCsvReopenAsk:

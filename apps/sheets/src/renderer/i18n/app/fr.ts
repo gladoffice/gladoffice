@@ -1361,6 +1361,12 @@ export const fr = {
     'Une fois décompressé, le classeur enregistré dépasserait la limite de 256 MiB du navigateur et ne pourrait pas être rouvert.',
   appSaveOverPartLimit:
     'Le classeur enregistré dépasserait la limite de 10 000 parties du navigateur et ne pourrait pas être rouvert.',
+  appCsvSavedUtf8:
+    'Enregistré en UTF-8, car certains caractères ne sont pas représentables en {encoding}.',
+  appInvalidBytes:
+    'Certains octets ne sont pas du texte {encoding} et s’affichent sous la forme �. Le premier enregistrement demande l’emplacement, l’original reste donc tel quel.',
+  appRecoveryTextCut:
+    'La copie de récupération ne conserve que 32 767 caractères par cellule. Enregistrez le fichier pour conserver tout le texte.',
   appCsvOpenedDecimal: 'Fichier ouvert avec la virgule comme séparateur décimal.',
   appCsvOpenSeparators: 'Rouvrir avec la virgule comme séparateur de colonnes',
   appCsvReopenAsk:

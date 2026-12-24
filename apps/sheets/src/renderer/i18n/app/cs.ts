@@ -1301,6 +1301,11 @@ export const cs = {
     'Uložený sešit by po rozbalení překročil limit prohlížeče 256 MiB a nešel by znovu otevřít.',
   appSaveOverPartLimit:
     'Uložený sešit by překročil limit prohlížeče 10 000 částí a nešel by znovu otevřít.',
+  appCsvSavedUtf8: 'Uloženo jako UTF-8, protože některé znaky nelze zapsat v kódování {encoding}.',
+  appInvalidBytes:
+    'Některé bajty nejsou textem v kódování {encoding} a zobrazují se jako �. Při prvním uložení se zobrazí dotaz na umístění, takže originál zůstane beze změny.',
+  appRecoveryTextCut:
+    'Kopie pro obnovení uchová z buňky jen 32 767 znaků. Chcete-li zachovat celý text, uložte soubor.',
   appCsvOpenedDecimal: 'Soubor byl otevřen s čárkami jako desetinnými oddělovači.',
   appCsvOpenSeparators: 'Otevřít s čárkami jako oddělovači sloupců',
   appCsvReopenAsk: 'Otevřít soubor znovu? Přijdete o změny provedené od jeho otevření.',

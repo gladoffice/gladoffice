@@ -1226,6 +1226,10 @@ export const zh = {
   appSaveOverFileLimit: '工作簿保存后会超过浏览器128 MiB的输入大小上限，将无法重新打开。',
   appSaveOverExpandedLimit: '工作簿保存后解压大小会超过浏览器256 MiB的上限，将无法重新打开。',
   appSaveOverPartLimit: '工作簿保存后会超过浏览器10,000个组成部分的上限，将无法重新打开。',
+  appCsvSavedUtf8: '已按UTF-8保存，因为{encoding}无法表示部分字符。',
+  appInvalidBytes:
+    '部分字节不是{encoding}文本，显示为�。首次保存时会询问保存位置，因此原文件保持不变。',
+  appRecoveryTextCut: '恢复副本中每个单元格只保留32,767个字符。请保存文件以保留全部文本。',
   appCsvOpenedDecimal: '已打开文件，逗号按小数点处理。',
   appCsvOpenSeparators: '将逗号作为分隔符重新打开',
   appCsvReopenAsk: '要重新打开文件吗？打开文件后所做的更改将丢失。',

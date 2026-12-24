@@ -1315,6 +1315,11 @@ export const ko = {
     '저장한 통합 문서가 압축 해제 후 브라우저 한도인 256 MiB를 초과해 다시 열 수 없게 됩니다.',
   appSaveOverPartLimit:
     '저장한 통합 문서의 구성 요소가 브라우저 한도인 10,000개를 초과해 다시 열 수 없게 됩니다.',
+  appCsvSavedUtf8: '{encoding}에서 표현할 수 없는 문자가 있어 UTF-8로 저장했습니다.',
+  appInvalidBytes:
+    '일부 바이트는 {encoding} 텍스트가 아니어서 �(으)로 표시됩니다. 처음 저장할 때 저장 위치를 묻기 때문에 원본은 그대로 유지됩니다.',
+  appRecoveryTextCut:
+    '복구 사본에는 셀당 32,767자만 남습니다. 전체 텍스트를 보존하려면 파일을 저장하세요.',
   appCsvOpenedDecimal: '쉼표를 소수점으로 해석해 파일을 열었습니다.',
   appCsvOpenSeparators: '쉼표를 구분 기호로 사용해 다시 열기',
   appCsvReopenAsk: '파일을 다시 열까요? 파일을 연 후 변경한 내용은 사라집니다.',

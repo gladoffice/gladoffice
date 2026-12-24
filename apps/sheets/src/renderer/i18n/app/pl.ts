@@ -1326,6 +1326,12 @@ export const pl = {
     'Po rozpakowaniu zapisany skoroszyt przekroczyłby limit przeglądarki (256 MiB), więc nie można byłoby go ponownie otworzyć.',
   appSaveOverPartLimit:
     'Zapisany skoroszyt przekroczyłby limit przeglądarki wynoszący 10 000 części, więc nie można byłoby go ponownie otworzyć.',
+  appCsvSavedUtf8:
+    'Zapisano jako UTF-8, ponieważ kodowanie {encoding} nie obsługuje niektórych znaków.',
+  appInvalidBytes:
+    'Niektóre bajty nie są tekstem w kodowaniu {encoding} i są wyświetlane jako �. Przy pierwszym zapisie pojawi się pytanie o miejsce, więc oryginał pozostanie bez zmian.',
+  appRecoveryTextCut:
+    'Kopia odzyskiwania zachowuje tylko 32 767 znaków z komórki. Zapisz plik, aby zachować cały tekst.',
   appCsvOpenedDecimal: 'Otwarto plik, traktując przecinki jako separatory dziesiętne.',
   appCsvOpenSeparators: 'Otwórz z przecinkami jako ogranicznikami kolumn',
   appCsvReopenAsk: 'Otworzyć plik ponownie? Utracisz zmiany wprowadzone od jego otwarcia.',
