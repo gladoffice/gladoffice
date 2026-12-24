@@ -55,12 +55,13 @@ describe('office page modules', () => {
     // the CLI decodes a .gladdoc to docx and a .gladsheet to xlsx in Node; the page opens only
     // those. The common metadata's field checks (gladformat metadata.ts, metadata-op.ts,
     // metadata-op-check.ts) are no codec: the Docs Info tool reads them (docs/format/README.md,
-    // Common metadata)
+    // Common metadata). Nor are its ids, which the image editor's layers have, with the hash
+    // they are made from (ids.ts, text.ts)
     expect(
       inputs.filter(
         (p) =>
           /(^|[\\/])(gladdoc|gladsheet|gladformat)[\\/]src[\\/]/.test(p) &&
-          !/gladformat[\\/]src[\\/]metadata(-op(-check)?)?\.ts$/.test(p),
+          !/gladformat[\\/]src[\\/](metadata(-op(-check)?)?|ids|text)\.ts$/.test(p),
       ),
     ).toEqual([])
     // pdf.js only as the stand-in that refuses (office-page.mjs)

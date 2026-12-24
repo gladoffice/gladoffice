@@ -68,7 +68,8 @@ const DOCS_SAVE = /^\.\/doc-bytes$/
 /**
  * The .gladdoc and .gladsheet codecs, which Docs and Sheets load when they open or save one:
  * the CLI decodes a .gladdoc to docx and a .gladsheet to xlsx before the page opens it
- * (formats/gladdoc.ts, formats/gladsheet.ts). Each editor's module and the names it exports.
+ * (formats/gladdoc.ts, formats/gladsheet.ts). The image editor's .gladimage: no command opens
+ * that editor on this page. Each editor's module and the names it exports.
  */
 const GIT_FORMATS = {
   gladdoc: {
@@ -76,8 +77,19 @@ const GIT_FORMATS = {
     names: ['gladdocToDocxBytes', 'docxToGladdocBytes'],
   },
   gladsheet: { dir: /[\\/]sheets[\\/]src[\\/]web$/, names: ['openGladsheet', 'encodeGladsheet'] },
+  gladimage: {
+    dir: /[\\/]image-editor[\\/]src[\\/]formats$/,
+    names: [
+      'gladImageEntries',
+      'gladImageProfile',
+      'packGladImage',
+      'readGladImage',
+      'unpackGladImage',
+      'withKept',
+    ],
+  },
 }
-const GIT_FORMAT = /^\.\/(gladdoc|gladsheet)-format$/
+const GIT_FORMAT = /^\.\/(?:(gladdoc|gladsheet)-format|(gladimage))$/
 /**
  * What Sheets runs in its engine worker besides the engine (apps/sheets/src/web/engine-tasks.ts):
  * the CSV open, the save plan and the Office compatibility repair. The page opens an xlsx and
@@ -334,14 +346,15 @@ function bundle(entry, files, format) {
         loader: 'js',
       }))
       b.onResolve({ filter: GIT_FORMAT }, (args) => {
-        const kind = GIT_FORMAT.exec(args.path)[1]
+        const [, office, picture] = GIT_FORMAT.exec(args.path)
+        const kind = office ?? picture
         return GIT_FORMATS[kind].dir.test(args.resolveDir)
           ? { path: kind, namespace: 'no-git-format' }
           : undefined
       })
       b.onLoad({ filter: /.*/, namespace: 'no-git-format' }, (args) => ({
         contents: [
-          `const refuse = () => { throw new Error(".${args.path} is decoded before this page") }`,
+          `const refuse = () => { throw new Error(".${args.path} is not read or written on this page") }`,
           ...GIT_FORMATS[args.path].names.map((name) => `export const ${name} = refuse`),
         ].join('\n'),
         loader: 'js',

@@ -33,6 +33,7 @@ const SKILLS: Record<string, string[]> = {
     'pdf.md',
     'sheets.md',
     'slides.md',
+    'subtitles.md',
     'svg.md',
     'text.md',
     'viewers.md',

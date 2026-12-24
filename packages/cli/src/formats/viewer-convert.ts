@@ -130,7 +130,7 @@ async function produce(
     const [{ convertToText }, { doubtWarnings, lossWarnings, namedFormat, readSubtitleFile }] =
       await Promise.all([import('@gladoffice/subtitles-core/document'), import('./subtitles')])
     const opened = await readSubtitleFile(bytes, input)
-    const format = namedFormat(`.${to}`)
+    const format = namedFormat(`subtitles.${to}`)
     const { text, cues, losses } = convertToText(opened.doc, format)
     for (const warning of [...doubtWarnings(opened), ...lossWarnings(format, losses)])
       ctx.warn(warning)

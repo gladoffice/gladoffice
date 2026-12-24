@@ -986,6 +986,18 @@ const ROWS: Row[] = [
       for (const [, png] of files) expect(strFromU8(png.subarray(1, 4))).toBe('PNG')
     },
   },
+  // a deck as a Remotion project, under the dialog's name (docs/spec/video.md, 13)
+  ...(['glad', 'pptx', 'pptm', 'ppsx', 'potx'] as const).map((from): Row => ({
+    source: from === 'glad' ? MATRIX_DECK_GLAD : DECK,
+    ...(from === 'glad' || from === 'pptx' ? {} : { alias: from, deckForm: true as const }),
+    to: 'remotion',
+    browser: true,
+    check: (out, detail) => {
+      expect(detail.format).toContain('Remotion project')
+      const files = zip(out.replace(/\.remotion$/, '-remotion.zip'))
+      expect(Object.keys(files)).toContain('package.json')
+    },
+  })),
   // Slides' project file, in Node (conversions.md, Headless exports, Designs and decks)
   ...(['pptx', 'pptm', 'ppsx', 'potx'] as const).map((form): Row => ({
     source: DECK,
