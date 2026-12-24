@@ -360,9 +360,11 @@ test('Resize design: the check box shows its focus', async ({ page }) => {
   const frame = await editor(page, 'design')
   await fileMenuItem(page, /^Resize design$/)
   const box = frame.getByRole('dialog', { name: 'Resize design' }).getByRole('checkbox')
-  // a key press makes the browser show the ring of a focus set by script
-  await page.keyboard.press('Shift')
-  await box.focus()
+  // by Tab, as a person gets there: Firefox shows no ring for a focus set by script
+  await expect(box).toBeVisible()
+  const isFocused = () => box.evaluate((el) => el === el.ownerDocument.activeElement)
+  for (let i = 0; i < 40 && !(await isFocused()); i++) await page.keyboard.press(tabKey(page))
+  await expect(box).toBeFocused()
   await expect(box.locator('+ .artboard-checkbox')).toHaveCSS('outline-style', 'solid')
 })
 
