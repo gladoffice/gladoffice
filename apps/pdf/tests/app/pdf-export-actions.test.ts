@@ -30,6 +30,11 @@ import { unzipSync } from 'fflate';
 import { imagesToPdf, imagePlacements } from '@/engine/convert';
 import { UserFacingError } from '@/app/error-message';
 import { recordToasts } from './toasts';
+import { t } from '@/app/i18n.svelte';
+import { addAttachment } from '@/engine/pdfium/attachments';
+import { writeBookmarks } from '@/engine/pdfium/bookmarks';
+import { notCopied } from '@/engine/pdfium/not-copied';
+import { buildClassicPdf } from '../engine/text/pdfFixtures';
 
 const saveAs = vi.fn<Platform['saveAs']>();
 const documents: PdfDocument[] = [];
@@ -201,6 +206,48 @@ describe('PDF export action audit', () => {
       expect(saveAs).not.toHaveBeenCalled();
     },
   );
+
+  it('Extract and Split name what they leave out of the new files, and nothing for a plain PDF', async () => {
+    const page = { body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] >>' };
+    const doc = await PdfDocument.open(
+      buildClassicPdf(
+        [
+          {
+            num: 1,
+            body: '<< /Type /Catalog /Pages 2 0 R /StructTreeRoot 5 0 R /MarkInfo << /Marked true >> /PageLabels << /Nums [0 << /S /r >>] >> >>',
+          },
+          { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>' },
+          { num: 3, ...page },
+          { num: 4, ...page },
+          { num: 5, body: '<< /Type /StructTreeRoot >>' },
+        ],
+        1,
+      ),
+    );
+    writeBookmarks(doc, [{ title: 'Two', pageIndex: 1, children: [] }]);
+    addAttachment(doc, 'data.txt', new Uint8Array([1]));
+    encryptDocument(doc, { userPassword: 'reader', ownerPassword: 'owner' });
+    const bytes = doc.save();
+    doc.dispose();
+    await documentStore.getState().openBytes({ name: 'full.pdf', bytes }, 'reader');
+    const toasts = recordToasts();
+    const parts = 'Bookmarks, Page labels, Tags, Attachments, Password protection';
+    expect(await pageActions.extract([0])).toBe(true);
+    const output = await PdfDocument.open(saveAs.mock.calls[0]![1]);
+    documents.push(output);
+    expect(notCopied(output)).toEqual([]);
+    expect(await pageActions.extract([0, 1], true)).toBe(true);
+    expect(await pageActions.split({ every: 1 })).toBe(true);
+    const notice = { text: t('dialogs.extract.notCopied', { parts }), kind: 'info' };
+    expect(toasts).toMatchObject([notice, notice, notice]);
+
+    saveAs.mockResolvedValue({ ok: false, cancelled: true });
+    expect(await pageActions.extract([0])).toBe(false);
+    saveAs.mockResolvedValue({ ok: true });
+    await openText();
+    expect(await pageActions.extract([0])).toBe(true);
+    expect(toasts).toHaveLength(3);
+  });
 
   it('splitting an authorized encrypted source reopens real PDF output without changing source security', async () => {
     const original = await openText();

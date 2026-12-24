@@ -96,6 +96,17 @@ strings are encrypted for its own object) the copies keep sharing the original's
 
 - `PDF Duplicate gives the copied form fields their own names and values`
 
+## What extracted pages leave behind
+
+Extract and Split copy pages, not what belongs to the whole document. After the save, a notice
+names what the document has of these and the new files do not: bookmarks, page labels, tags,
+attached files, password protection (`notCopied`). The assistant's answer to
+`pdf_pages_extract` and `pdf_pages_split` names them too; the command line does not yet. The
+document properties are left out as well and not named, since nearly every PDF has some.
+
+- `Extract and Split name what they leave out of the new files, and nothing for a plain PDF`
+- `PDF agent says what extracted and split pages leave behind`
+
 ## Form fields in extracted pages
 
 Extract and Split (`extractPageRanges`, also `pdf_pages_extract` and `pdf_pages_split`)
