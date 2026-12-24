@@ -47,6 +47,7 @@ const MATRIX_GLAD = join(tempDir(), 'matrix.glad')
 /** the same page as a deck and as a website, for the handouts and Astro rows */
 const MATRIX_DECK_GLAD = join(tempDir(), 'matrix-deck.glad')
 const MATRIX_SITE_GLAD = join(tempDir(), 'matrix-site.glad')
+const MATRIX_VIDEO_GLAD = join(tempDir(), 'matrix-video.glad')
 
 type Files = Record<string, Uint8Array>
 const zip = (path: string): Files => unzipSync(new Uint8Array(readFileSync(path)))
@@ -1041,6 +1042,18 @@ const ROWS: Row[] = [
       expect(Object.keys(files).some((n) => /^src\/pages\/.+\.astro$/.test(n))).toBe(true)
     },
   },
+  {
+    // a video's Remotion project (video.md, 13)
+    source: MATRIX_VIDEO_GLAD,
+    to: 'remotion',
+    browser: true,
+    check: (out, detail) => {
+      expect(detail.format).toBe('Remotion project (zip)')
+      const files = zip(out.replace(/\.remotion$/, '-remotion.zip'))
+      expect(strFromU8(files['package.json']!)).toContain('"remotion"')
+      expect(Object.keys(files)).toContain('README.md')
+    },
+  },
   // the PDF editor's Add files layout, in the local browser (conversions.md, Headless exports,
   // PDF editor): the pages are pictures of the laid-out text
   ...(['md', 'markdown', 'html', 'htm', 'txt'] as const).map((from): Row => ({
@@ -1153,6 +1166,7 @@ beforeAll(async () => {
   await writeGladFile(MATRIX_GLAD, design)
   await writeGladFile(MATRIX_DECK_GLAD, { ...design, kind: 'deck' })
   await writeGladFile(MATRIX_SITE_GLAD, { ...design, kind: 'site' })
+  await writeGladFile(MATRIX_VIDEO_GLAD, { ...design, kind: 'video' })
   await writeGladFile(CAPTIONED_GLAD, {
     ...design,
     captions: { cues: [{ id: 'c1', start: 200, end: 1500, text: 'A caption' }] },
