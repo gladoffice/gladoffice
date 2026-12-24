@@ -27,7 +27,6 @@ import {
   CtrlCheckboxMark,
   InlineSdtMark,
   DocPtabMark,
-  FormatOffClearExtension,
   InstrFieldMark,
   SymMark,
   ItalicMark,
@@ -39,6 +38,7 @@ import {
   TextStyleMark,
   UnderlineMark,
 } from './marks'
+import { FormatOffClearExtension } from './format-off-clear'
 import {
   DropCapExtension,
   EaHintQuotesExtension,

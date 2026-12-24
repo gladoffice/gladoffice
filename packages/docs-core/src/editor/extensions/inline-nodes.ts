@@ -46,7 +46,6 @@ import {
   CtrlCheckboxMark,
   InlineSdtMark,
   DocPtabMark,
-  FormatOffClearExtension,
   InstrFieldMark,
   SymMark,
   ItalicMark,
@@ -58,6 +57,7 @@ import {
   TextStyleMark,
   UnderlineMark,
 } from '../marks'
+import { FormatOffClearExtension } from '../format-off-clear'
 import { TabStopExtension } from '../decoration-extensions'
 import { InactiveSelectionExtension } from '../inactive-selection'
 import { CheckboxToggleExtension } from '../checkbox-toggle'
