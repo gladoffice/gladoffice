@@ -64,6 +64,51 @@ describe('form script sandbox', () => {
     expect(written.alerts).toEqual(['hi']);
   });
 
+  it('a decimal comma counts as one, and a comma that groups thousands does not', () => {
+    const total = (op: string, a: string, b: string, decimalComma?: true) =>
+      evaluateFormScript(
+        quickjs,
+        req(`AFSimple_Calculate("${op}", new Array("a", "b"));`, {
+          fields: {
+            t: { value: '', type: 'text' },
+            a: { value: a, type: 'text', decimalComma },
+            b: { value: b, type: 'text', decimalComma },
+          },
+        }),
+      ).value;
+    expect(total('PRD', '12,50', '2')).toBe('25');
+    expect(total('SUM', '12,50', '1,50')).toBe('14');
+    expect(total('SUM', '-0,500', '1')).toBe('0.5');
+    // both marks: the last one is the decimal mark
+    expect(total('SUM', '1.234,56', '1')).toBe('1235.56');
+    expect(total('SUM', '1,234.56', '1')).toBe('1235.56');
+    expect(total('SUM', '1.234.567,5', '1')).toBe('1234568.5');
+    // French groups with a (narrow) no-break space
+    expect(total('SUM', '1\u202f234,50', '1\u00a0000')).toBe('2234.5');
+    // three digits after a lone comma: thousands, unless the field's format has a decimal comma
+    expect(total('SUM', '1,234', '1,234,567')).toBe('1235801');
+    expect(total('SUM', '1,234', '1', true)).toBe('2.234');
+    // a mark that repeats groups, in India by two
+    expect(total('SUM', '12,34,567', '1.234.567')).toBe('2469134');
+  });
+
+  it('a script and a range check read a field whose format has a decimal comma', () => {
+    const fields = {
+      t: { value: '', type: 'text' as const, decimalComma: true as const },
+      x: { value: '12,50', type: 'text' as const, decimalComma: true as const },
+    };
+    const script = 'event.value = this.getField("x").value * 2;';
+    expect(evaluateFormScript(quickjs, req(script, { fields })).value).toBe('25');
+    const inRange = (value: string) =>
+      evaluateFormScript(
+        quickjs,
+        req('AFRange_Validate(true, 0, true, 100);', { event: 'Validate', value, fields }),
+      ).rc;
+    expect(inRange('12,50')).toBe(true);
+    expect(inRange('99,999')).toBe(true);
+    expect(inRange('100,5')).toBe(false);
+  });
+
   it('a validation script sees the typed text', () => {
     const zip = (value: string) =>
       evaluateFormScript(
@@ -123,6 +168,19 @@ describe('form calculations and validation', () => {
     const reopened = await PdfDocument.open(doc.save());
     expect(values(reopened)).toMatchObject({ a: '10', total: '13', double: '26' });
     reopened.dispose();
+    doc.dispose();
+  });
+
+  it('reads the decimal comma from the format of a field', async () => {
+    const doc = await PdfDocument.open(
+      formScriptPdf([
+        { name: 'a', value: '1,234', format: 'AFNumber_Format(3, 2, 0, 0, "", true);' },
+        { name: 'b', value: '1,234', format: 'AFNumber_Format(2, 0, 0, 0, "", true);' },
+        { name: 'total', calculate: 'AFSimple_Calculate("SUM", new Array("a", "b"));' },
+      ]),
+    );
+    await runCalculations(doc, run);
+    expect(values(doc).total).toBe('1235.234');
     doc.dispose();
   });
 

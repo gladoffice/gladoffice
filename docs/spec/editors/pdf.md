@@ -145,7 +145,16 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   filling, flattening, sandboxed scripts, password protection, digital and visual
   signatures, CJK font loading, page layout and the remaining imported browser flows
   are exercised through the shell's file lifecycle. Scripted forms run only after the
-  user enables scripts. A failed CJK font fetch preserves the original text.
+  user enables scripts. A number typed with a decimal comma counts as one in the calculations, in a
+  script's `getField(…).value` and in range checks: with both marks the last one is the decimal
+  mark (1.234,56 and 1,234.56); a mark that repeats groups thousands (1.234.567); a lone comma is
+  decimal (12,50) unless exactly three digits follow it (1,234), which are thousands. In a
+  field whose number format has a decimal comma (`AFNumber_Format` style 2 or 3) 1,234 is decimal
+  too. Spaces between groups of three are left out. A lone full stop is always decimal, as
+  calculated results are written with one
+  (`a decimal comma counts as one, and a comma that groups thousands does not`, `reads the
+decimal comma from the format of a field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
+  failed CJK font fetch preserves the original text.
   Downloaded font programs are hash-validated and persist across editor disposal and
   page reload through injected durable storage. Storage refusal may fall back to a
   network load; corrupted cached programs are discarded before retrying.

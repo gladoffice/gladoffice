@@ -19,6 +19,8 @@ export interface ScriptFieldValue {
   /** Field value as stored (check boxes: export value or "Off"). */
   value: string;
   type: 'text' | 'button' | 'checkbox' | 'radiobutton' | 'combobox' | 'listbox' | 'signature';
+  /** The field's number format has a decimal comma. */
+  decimalComma?: true;
 }
 
 export interface FormScriptRequest {
@@ -87,7 +89,11 @@ function __field(name) {
   return {
     name: name,
     type: f.type,
-    get value() { return __num(Object.prototype.hasOwnProperty.call(__writes, name) ? __writes[name] : f.value); },
+    get value() {
+      var v = Object.prototype.hasOwnProperty.call(__writes, name) ? __writes[name] : f.value;
+      var n = f.decimalComma ? __number(v, true) : null;
+      return n === null ? __num(v) : n;
+    },
     set value(v) { __writes[name] = v === null || v === undefined ? '' : String(v); },
     get valueAsString() { return String(Object.prototype.hasOwnProperty.call(__writes, name) ? __writes[name] : f.value); },
     readonly: false, required: false, hidden: false, display: 0, textColor: null, fillColor: null, strokeColor: null,
@@ -134,14 +140,22 @@ var util = {
     });
   },
 };
-function AFMakeNumber(v) {
+// The last mark is the decimal one and a mark that repeats groups thousands. A lone comma before
+// three digits does too, unless the field's format has a decimal comma.
+function __number(v, decimalComma) {
   if (typeof v === 'number') return v;
   if (v === null || v === undefined) return null;
-  var s = String(v).trim().replace(/,/g, '');
+  var s = String(v).trim().replace(/\s(?=\d{3}(?!\d))/g, '');
+  var comma = s.lastIndexOf(',');
+  var thousands = s.indexOf(',') < comma || (!decimalComma && /^[+-]?[1-9]\d{0,2},\d{3}$/.test(s));
+  if (/^[+-]?\d{1,3}(\.\d{3}){2,}$/.test(s)) s = s.replace(/\./g, '');
+  else if (comma < s.lastIndexOf('.') || thousands) s = s.replace(/,/g, '');
+  else if (comma >= 0) s = s.replace(/\./g, '').replace(',', '.');
   if (s === '') return null;
   var n = Number(s);
   return isNaN(n) ? null : n;
 }
+function AFMakeNumber(v) { return __number(v, false); }
 function __names(fields) {
   var list = typeof fields === 'string' ? fields.split(',') : Array.prototype.slice.call(fields);
   var out = [];
@@ -155,7 +169,8 @@ function __names(fields) {
 function AFSimple_Calculate(op, fields) {
   var values = __names(fields).map(function (n) {
     var f = __field(n);
-    var v = f.type === 'checkbox' || f.type === 'radiobutton' ? (f.valueAsString === 'Off' ? 0 : AFMakeNumber(f.valueAsString)) : AFMakeNumber(f.valueAsString);
+    var toggle = f.type === 'checkbox' || f.type === 'radiobutton';
+    var v = toggle && f.valueAsString === 'Off' ? 0 : __number(f.valueAsString, __in.fields[n].decimalComma);
     return v === null ? 0 : v;
   });
   var r;
@@ -171,7 +186,7 @@ function AFSimple_Calculate(op, fields) {
 }
 function AFRange_Validate(bGreater, nGreater, bLess, nLess) {
   if (event.value === '' || event.value === null) return;
-  var v = AFMakeNumber(event.value);
+  var v = __number(event.value, (__in.fields[__in.target] || {}).decimalComma);
   if (v === null) return;
   var bad = (bGreater && v < nGreater) || (bLess && v > nLess);
   if (!bad) return;
