@@ -246,6 +246,86 @@ describe('forms engine', () => {
     doc.dispose();
   });
 
+  it('XFDF carries the chosen button of a radio group, whichever it is', async () => {
+    const choices = ['Red', 'Green', 'Blue'];
+    const doc = await PdfDocument.open(await makeFixture('blank'));
+    choices.forEach((exportValue, i) =>
+      createField(doc, 0, {
+        type: FIELD.RADIOBUTTON,
+        rect: { left: 72, bottom: 600 - 30 * i, right: 86, top: 614 - 30 * i },
+        name: 'color',
+        exportValue,
+      }),
+    );
+    const checked = () => readFields(doc, 0).flatMap((f) => (f.checked ? [f.exportValue] : []));
+    const empty = exportXfdf(doc);
+    for (const [i, choice] of choices.entries()) {
+      setFieldValue(doc, 0, i, true);
+      expect(checked()).toEqual([choice]);
+      const xml = exportXfdf(doc);
+      expect(parseXfdfValues(xml)).toEqual(new Map([['color', [choice]]]));
+      importXfdf(doc, empty);
+      expect(checked()).toEqual([]);
+      importXfdf(doc, xml);
+      expect(checked()).toEqual([choice]);
+    }
+    doc.dispose();
+  });
+
+  it('XFDF is read as XML, however another program writes it', () => {
+    // Acrobat breaks lines inside its tags, so that they are no part of a value
+    const acrobat = `<?xml version="1.0" encoding="UTF-8"?>
+<xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve"
+><fields
+><field name="Name"
+><value
+>Ren&#233; &amp;amp; Co&#xD;line 2</value
+></field
+><field name="group"
+><field name="a"
+><value
+>1</value
+></field
+></field
+></fields
+></xfdf
+>`;
+    expect(parseXfdfValues(acrobat)).toEqual(
+      new Map([
+        ['Name', ['René &amp; Co\rline 2']],
+        ['group.a', ['1']],
+      ]),
+    );
+    const other = `<x:xfdf xmlns:x='http://ns.adobe.com/xfdf/'><x:fields>
+      <!-- <x:field name="old"><x:value>1</x:value></x:field> -->
+      <x:field name='a'><x:value/></x:field>
+      <x:field name='b'><x:value><![CDATA[<b> & c]]></x:value></x:field>
+      <x:field name='none'/>
+    </x:fields></x:xfdf>`;
+    expect(parseXfdfValues(other)).toEqual(
+      new Map([
+        ['a', ['']],
+        ['b', ['<b> & c']],
+      ]),
+    );
+    expect(() => parseXfdfValues('%FDF-1.2\n1 0 obj\n<< /FDF << >> >>')).toThrow();
+  });
+
+  it('XFDF keeps the line breaks of a value', async () => {
+    const doc = await PdfDocument.open(await makeFixture('blank'));
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      rect: { left: 72, bottom: 600, right: 300, top: 700 },
+      name: 'notes',
+      flags: FIELD_FLAG.MULTILINE,
+    });
+    for (const text of ['one\rtwo', 'one\r\ntwo', 'one\ntwo']) {
+      setFieldValue(doc, 0, 0, text);
+      expect(parseXfdfValues(exportXfdf(doc)).get('notes')).toEqual([readFields(doc, 0)[0]!.value]);
+    }
+    doc.dispose();
+  });
+
   it('a deleted field leaves neither its widget nor its value in the saved file; a radio group keeps its other buttons', async () => {
     const doc = await PdfDocument.open(await makeFixture('blank'));
     createField(doc, 0, {
