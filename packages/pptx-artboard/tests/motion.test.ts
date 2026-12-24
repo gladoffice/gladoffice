@@ -17,7 +17,7 @@ import {
 } from '@gladoffice/artboard/model'
 import { elementSpid, getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { exportLosses, exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 import { ANIMATION_EFFECTS, MEDIA_EFFECTS } from '@gladoffice/artboard/animation/effects'
 
 const fx = (effect: string, extra: Record<string, unknown> = {}) =>
@@ -396,7 +396,8 @@ describe('the batch 1 effects in PowerPoint (docs/spec/motion.md, 9.9)', () => {
   it("the new effects map to PowerPoint's nearest preset and are listed", async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Batch 1' })
     const cases: [string, Record<string, unknown>, string, string | undefined][] = [
-      ['iris', {}, 'zoom', undefined],
+      // an iris from the centre is PowerPoint's Circle (anim-presets.test.ts); off it, a zoom
+      ['iris', { params: { x: 20 } }, 'zoom', undefined],
       ['diagonal-wipe', { params: { from: 'right' } }, 'wipe', 'right'],
       ['ink-roll', { params: { from: 'top' } }, 'wipe', 'top'],
       // PowerPoint's own side (the bottom) reads back as no side
@@ -937,6 +938,56 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     if (xmllintAvailable()) expect(await validatePptx(on)).toEqual([])
     expect(showPr(on)).toContain('loop="1"')
     expect((await importPptx(on)).doc.show).toEqual({ loop: true })
+  })
+
+  it('a show setting a presProps part cannot take is named in the save notice', async () => {
+    const strict = unzipSync(withPresProps('<p:clrMru/>'))
+    strict['ppt/presProps.xml'] = strToU8(
+      strFromU8(strict['ppt/presProps.xml']!).replace(
+        'http://schemas.openxmlformats.org/presentationml/2006/main',
+        'http://purl.oclc.org/ooxml/presentationml/main',
+      ),
+    )
+    const bytes = zipSync(strict)
+    const { doc, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    const saved = await savePptxOnto({ ...doc, show: { loop: true } }, base)
+    expect(saved.notice).toContainEqual({ page: 0, kind: 'show-setting', element: 'loop' })
+    // the editor's save note: a setting, not an element left out
+    expect(exportLosses(saved.notice)).toEqual({
+      lost: [],
+      effects: [],
+      workbooks: 0,
+      smartArtAsShapes: [],
+      showSettings: true,
+    })
+    // a part it can edit: no notice
+    const fine = await saveLoop(withPresProps('<p:clrMru/>'), true)
+    expect(showPr(fine)).toContain('loop="1"')
+  })
+
+  it('a presProps link written ./presProps.xml and a single-quoted Override make no second part', async () => {
+    const files = unzipSync(withPresProps('<p:clrMru/>'))
+    const relsPath = 'ppt/_rels/presentation.xml.rels'
+    files[relsPath] = strToU8(
+      strFromU8(files[relsPath]!).replace(/Target="presProps\.xml"/, 'Target="./presProps.xml"'),
+    )
+    const types = strFromU8(files['[Content_Types].xml']!).replace(
+      /<Override PartName="\/ppt\/presProps\.xml" ContentType="([^"]*)"\/>/,
+      "<Override PartName='/ppt/presProps.xml' ContentType='$1'/>",
+    )
+    files['[Content_Types].xml'] = strToU8(types)
+    const on = unzipSync(await saveLoop(zipSync(files), true))
+    expect(
+      Object.keys(on).filter((p) => p.includes('presProps.xml') && !p.includes('_rels')),
+    ).toEqual(['ppt/presProps.xml'])
+    expect(strFromU8(on['ppt/presProps.xml']!)).toContain('loop="1"')
+    expect(strFromU8(on['[Content_Types].xml']!).match(/presProps\.xml/g)).toHaveLength(1)
+    // the part missing: written where the link points, its single-quoted Override kept as the one
+    delete files['ppt/presProps.xml']
+    const missing = unzipSync(await saveLoop(zipSync(files), true))
+    expect(strFromU8(missing['ppt/presProps.xml']!)).toContain('loop="1"')
+    expect(strFromU8(missing['[Content_Types].xml']!).match(/presProps\.xml/g)).toHaveLength(1)
   })
 
   it('show loop puts p:showPr directly in p:presentationPr, before clrMru and extLst', async () => {

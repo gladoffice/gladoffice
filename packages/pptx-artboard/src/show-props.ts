@@ -35,7 +35,8 @@ const AFTER_SHOW = new Set(['p:clrMru', 'p:extLst'])
 function presPropsPath(opened: OpenedPptx): string | null {
   for (const rel of opened.archive.readRels('ppt/presentation.xml').values())
     if (rel.type === PRES_PROPS || rel.type === PRES_PROPS_STRICT)
-      return `ppt/${rel.target.replace(/^\/?ppt\//, '')}`
+      // relative to ppt/ (`presProps.xml`, `./presProps.xml`) or absolute (`/ppt/…`)
+      return new URL(rel.target, 'http://package/ppt/').pathname.slice(1)
   return null
 }
 
@@ -69,25 +70,28 @@ export function readShowLoop(opened: OpenedPptx): boolean {
   return value === '1' || value === 'true'
 }
 
-/** Write whether the show plays its animations; a deck that does needs no presProps part. */
-export function writeShowAnimation(opened: OpenedPptx, animate: boolean): void {
-  writeShowAttribute(opened, 'showAnimation', animate ? null : '0')
+/** Write whether the show plays its animations; a deck that does needs no presProps part.
+ * False: the part could not take it (see writeShowAttribute). */
+export function writeShowAnimation(opened: OpenedPptx, animate: boolean): boolean {
+  return writeShowAttribute(opened, 'showAnimation', animate ? null : '0')
 }
 
-/** Write whether the show loops until Esc; a deck that does not needs no presProps part. */
-export function writeShowLoop(opened: OpenedPptx, loop: boolean): void {
-  writeShowAttribute(opened, 'loop', loop ? '1' : null)
+/** Write whether the show loops until Esc; a deck that does not needs no presProps part.
+ * False: the part could not take it (see writeShowAttribute). */
+export function writeShowLoop(opened: OpenedPptx, loop: boolean): boolean {
+  return writeShowAttribute(opened, 'loop', loop ? '1' : null)
 }
 
-/** Set one `p:showPr` attribute (null: the default, the attribute left out). */
-function writeShowAttribute(opened: OpenedPptx, name: string, value: string | null): void {
+/** Set one `p:showPr` attribute (null: the default, the attribute left out); false when the
+ * deck's part cannot be edited (Strict OOXML, not well formed, not UTF-8) and keeps its bytes. */
+function writeShowAttribute(opened: OpenedPptx, name: string, value: string | null): boolean {
   const { archive } = opened
   const encode = (xml: string) => new TextEncoder().encode(xml)
   const path = presPropsPath(opened)
   const text = path ? archive.readText(path) : null
   // no part, or a relationship to a part that is missing: a new part where it points
   if (text == null) {
-    if (value === null) return
+    if (value === null) return true
     const at = path ?? 'ppt/presProps.xml'
     archive.entries.set(
       at,
@@ -110,7 +114,7 @@ function writeShowAttribute(opened: OpenedPptx, name: string, value: string | nu
       )
     }
     const types = archive.readText('[Content_Types].xml') ?? ''
-    if (!types.includes(`"/${at}"`))
+    if (!types.includes(`"/${at}"`) && !types.includes(`'/${at}'`))
       archive.entries.set(
         '[Content_Types].xml',
         encode(
@@ -120,15 +124,15 @@ function writeShowAttribute(opened: OpenedPptx, name: string, value: string | nu
           ),
         ),
       )
-    return
+    return true
   }
   // a part this cannot edit (not well formed, Strict OOXML) is left as it is
   const tree = presTree(text)
-  if (!tree) return
+  if (!tree) return false
   const { root } = tree
   let show = child(root, 'p:showPr')
   if (!show) {
-    if (value === null) return
+    if (value === null) return true
     show = make(root, '<p:showPr/>')
     const before = root.kids.findIndex((k) => typeof k !== 'string' && AFTER_SHOW.has(k.name))
     insertChild(root, show, before < 0 ? root.kids.length : before)
@@ -137,4 +141,5 @@ function writeShowAttribute(opened: OpenedPptx, name: string, value: string | nu
   else setAttr(show, name, value)
   // (a text read means a path)
   if (root.dirty) archive.entries.set(path!, encode(tree.head + serialize(root) + tree.tail))
+  return true
 }

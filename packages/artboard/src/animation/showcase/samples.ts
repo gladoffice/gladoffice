@@ -86,6 +86,8 @@ const BY_ID: Readonly<Record<string, SampleKind>> = {
   // pictures and material reveals
   iris: 'picture',
   'diagonal-wipe': 'picture',
+  'barn-door': 'picture',
+  wheel: 'picture',
   blinds: 'picture',
   'torn-reveal': 'picture',
   'focus-in': 'picture',

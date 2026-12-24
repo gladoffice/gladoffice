@@ -10,6 +10,7 @@
   import PresenterPanel from './PresenterPanel.svelte'
   import { PresenterSession } from '../show/presenter-session.svelte'
   import { leftFullScreenEnds, openPresenterWindow, takePresenter } from '../show/presenter-launch'
+  import { mirrorHead } from '../show/head-mirror'
   import { EscapeLock, fullScreenLeft } from '../show/escape-lock'
   import { keepAwake } from '../show/wake-lock'
   import { calcLiveContext, provideCalcLive } from '../../calc/live.svelte'
@@ -58,18 +59,8 @@
     if (!win || gone) return
     detach?.()
     openedAt = Date.now()
-    const mirror = () => {
-      win.document.head.replaceChildren(
-        ...[...document.querySelectorAll('style, link[rel="stylesheet"]')].map((n) =>
-          win.document.importNode(n, true),
-        ),
-      )
-      win.document.title = `${session.show.doc.name} – ${t('Presenter view')}`
-    }
-    mirror()
     // fonts the slides need arrive later as new @font-face rules
-    const watch = new MutationObserver(mirror)
-    watch.observe(document.head, { childList: true, subtree: true, characterData: true })
+    const stopMirror = mirrorHead(document, win.document)
     win.document.body.style.margin = '0'
     win.document.body.replaceChildren()
     const app = mount(PresenterPanel, {
@@ -84,7 +75,7 @@
     detach = () => {
       detach = null
       win.removeEventListener('pagehide', closed)
-      watch.disconnect()
+      stopMirror()
       void unmount(app)
       presenter = null
     }

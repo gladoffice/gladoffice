@@ -299,6 +299,8 @@ export default {
   'Pictures without alt text: {list}': 'Immagini senza testo alternativo: {list}',
   'Picture|missing alt text': 'Immagine',
   '{count} more|missing alt text': '{count} in più',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Impossibile salvare «Ripeti fino a Esc» e «Nessuna animazione» in questo file PowerPoint',
   '{count} elements could not be exported to PowerPoint':
     'Non è stato possibile esportare {count} elementi in PowerPoint',
   'Show or hide the page strip': 'Mostra o nascondi la striscia delle pagine',
@@ -1770,6 +1772,13 @@ export default {
   'Center down': 'Centro verticale',
   Blinds: 'Veneziana',
   'Slats open to show it.': 'Le lamelle si aprono per mostrarlo.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Due ante si aprono dal centro o si chiudono dai bordi.',
+  'Close in from the edges': 'Chiudi dai bordi',
+  Wheel: 'Ruota',
+  'Spokes sweep round from the middle to show it.':
+    'I raggi ruotano a partire dal centro per rivelare l’elemento.',
+  Spokes: 'Raggi',
   Slats: 'Lamelle',
   'Slats run': 'Orientamento lamelle',
   Vertical: 'Verticale',

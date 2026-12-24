@@ -66,6 +66,7 @@ import {
   PPTX_MIME,
   ZIP_MIME,
   exportFormats,
+  exportsToRemotion,
   exportsToSlides,
   isCompositionFile,
   isPptx,
@@ -423,7 +424,7 @@ export async function mountEditor(
     : undefined
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
   const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
-  let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0 }
+  let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0, showSettings: false }
   /** the document as a .glad file, with the faces its setting chooses */
   const gladBytes = async (doc: ArtboardDocument) => {
     const [{ writeGlad }, embedding] = await Promise.all([
@@ -647,9 +648,8 @@ export async function mountEditor(
         background || options?.agent ? {} : { firstTitle: firstPageTitle(editor.documentNow) }
       if (source) {
         // with the slides, also while Slide Master view is open
-        const { bytes, skipped, effects, workbooks } = await savePptx!(
-          plainCopy(editor.documentNow),
-        )
+        const saved = await savePptx!(plainCopy(editor.documentNow))
+        const { bytes, skipped, effects, workbooks } = saved
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
@@ -678,9 +678,11 @@ export async function mountEditor(
         unsaid.skipped = Math.max(unsaid.skipped, skipped)
         for (const e of effects ?? []) unsaid.effects.add(e)
         unsaid.workbooks += workbooks ?? 0
+        if (saved.showSettings) unsaid.showSettings = true
         if (!background) {
-          const notice = pptxLossNotice(unsaid.skipped, [...unsaid.effects], unsaid.workbooks)
-          unsaid = { skipped: 0, effects: new Set(), workbooks: 0 }
+          const { skipped, effects, workbooks, showSettings } = unsaid
+          const notice = pptxLossNotice(skipped, [...effects], workbooks, showSettings)
+          unsaid = { skipped: 0, effects: new Set(), workbooks: 0, showSettings: false }
           if (notice) toast(notice)
         }
         const name = options?.format ? `${stem}.${options.format}` : fileName!
@@ -868,8 +870,7 @@ export async function mountEditor(
           motionNotice = t('Exported. Some motion stays at its end state: {elements}', {
             elements: kept.join(', '),
           })
-      } else if (format === 'remotion' && kind === 'video') {
-        // the Export dialog's Remotion project (docs/spec/video.md, 13)
+      } else if (format === 'remotion' && exportsToRemotion(kind)) {
         const out = await (await import('./export/remotion')).exportRemotion(doc)
         ;({ blob } = out)
         file = `${name}-remotion.zip`

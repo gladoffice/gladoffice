@@ -224,7 +224,9 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
 - **Model:** `ArtboardDocument.masters` lists the slide master and its layouts as pages
   (`MasterPage`: `id`, `name`, `kind` master or layout, `layout` the `SlideLayout` id a
   layout page stands for, `hidesMaster` for a layout that does not show the master's
-  shapes, `page`). A master or layout page holds its background, its
+  shapes, `copyOf` for a layout `addLayout` copied: `id`, the source's page id (of a copy of a copy, the first one's source), and `elements`,
+  the source's element ids to their copies', kept in `.glad` and by undo and read only by a save
+  onto a PowerPoint file, pptx-mapping.md; `page`). A master or layout page holds its background, its
   own shapes (PowerPoint's background graphics) and its placeholder text boxes
   (`placeholder` role, the prompt as text). A deck without `masters` gets them on first
   use (Slide Master view, PowerPoint export): derived from its own design when some slide

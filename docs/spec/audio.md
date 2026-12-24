@@ -260,7 +260,8 @@ Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with a cue she
 application or picture block keeps its Info editable: every encode carries them`, `an Info
 edit of a FLAC with cover art keeps its picture blocks byte for byte`, `a sound edit saved into
 a FLAC keeps its cue sheet and application blocks byte for byte, in order`, `writeSoundInfo leaves out and
-names what the format cannot hold, and writes the whole Info it holds`, `only a WAV's and a FLAC's tags are read with certainty: any other file's are shown
+names what the format cannot hold, and writes the whole Info it holds`, `a tagged FLAC export is
+copied once: encodeAudio writes the bare stream, writeSoundInfo the comments and PADDING`, `only a WAV's and a FLAC's tags are read with certainty: any other file's are shown
 as read and locked`; `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the
 same WAV, FLAC and MP3 bytes as before`;
   `packages/audio-core/tests/ops-meta.test.ts`: `a sound whose Info is locked refuses

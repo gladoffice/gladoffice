@@ -199,6 +199,15 @@ export function showStart(pages: Page[], order: number[] | undefined): number | 
 }
 
 /**
+ * Home (`dir` 1) or End (-1) in a show: its first or last shown slide; `at`, the slide on
+ * show, when it has none (a custom show of hidden slides only), never a slide outside it.
+ */
+export function showEnd(pages: Page[], dir: 1 | -1, at: number, order?: number[]): number {
+  const to = stepShown(pages, dir > 0 ? -1 : pages.length, dir, order)
+  return to >= 0 && to < pages.length ? to : at
+}
+
+/**
  * The slide Next turns to in a show: `stepShown` forward, and from the last slide the
  * first again when the show loops until Esc (design-slide-tools.md, Present button and
  * its menu). `from` itself at the end of a show that does not loop, and when no other slide

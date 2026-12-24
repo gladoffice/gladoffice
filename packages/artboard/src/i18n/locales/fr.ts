@@ -300,6 +300,8 @@ export default {
   'Pictures without alt text: {list}': 'Images sans texte de remplacement : {list}',
   'Picture|missing alt text': 'Image',
   '{count} more|missing alt text': '{count} de plus',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Les options « Lire en boucle jusqu’à Esc » et « Afficher sans animation » n’ont pas pu être enregistrées dans ce fichier PowerPoint',
   '{count} elements could not be exported to PowerPoint':
     '{count} éléments n’ont pas pu être exportés vers PowerPoint',
   'Show or hide the page strip': 'Afficher ou masquer la bande des pages',
@@ -1772,6 +1774,13 @@ export default {
   'Center down': 'Centre vertical',
   Blinds: 'Persiennes',
   'Slats open to show it.': 'Les lames s’ouvrent pour le révéler.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Deux portes s’ouvrent depuis le centre ou se referment depuis les bords.',
+  'Close in from the edges': 'Fermer depuis les bords',
+  Wheel: 'Roue',
+  'Spokes sweep round from the middle to show it.':
+    'Des rayons pivotent autour du centre pour révéler l’élément.',
+  Spokes: 'Rayons',
   Slats: 'Lames',
   'Slats run': 'Sens des lames',
   Vertical: 'Vertical',

@@ -16,6 +16,9 @@ import {
 } from '../../utils/factory'
 import { renderPageMarkup } from '../html/render'
 import { REACT_VERSION, REMOTION_VERSION, writeRemotion, zipRemotion } from './write'
+import { planVideo, type PlannedPage } from '../video/plan'
+import { flyThroughPlanes, type VideoFlyThrough } from '../video/fly-through'
+import { planeStyles, sceneDrives } from './fly-through'
 
 const fx = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
   effect: 'fade',
@@ -113,6 +116,30 @@ declare module 'remotion' {
   export function registerRoot(root: FC): void
   export function delayRender(label?: string): number
   export function continueRender(handle: number): void
+  export const Easing: { bezier(x1: number, y1: number, x2: number, y2: number): (t: number) => number }
+}
+declare module '@remotion/transitions' {
+  type FC<P = {}> = (props: P & { children?: any }) => any
+  export type Timing = { readonly timing: true }
+  export type Presentation = { readonly presentation: true }
+  export const TransitionSeries: FC & {
+    Sequence: FC<{ durationInFrames: number; name?: string }>
+    Transition: FC<{ presentation?: Presentation; timing: Timing }>
+  }
+  export function linearTiming(o: { durationInFrames: number; easing?: (t: number) => number }): Timing
+}
+declare module '@remotion/transitions/fade' {
+  export function fade(): import('@remotion/transitions').Presentation
+}
+declare module '@remotion/transitions/none' {
+  export function none(): import('@remotion/transitions').Presentation
+}
+declare module '@remotion/transitions/wipe' {
+  type Side = 'from-left' | 'from-right' | 'from-top' | 'from-bottom'
+  export function wipe(o?: { direction?: Side }): import('@remotion/transitions').Presentation
+}
+declare module '@remotion/transitions/iris' {
+  export function iris(o: { width: number; height: number }): import('@remotion/transitions').Presentation
 }
 declare module 'react' {
   export function useState<T>(init: () => T): [T, (v: T) => void]
@@ -182,8 +209,10 @@ describe('the Remotion project export', () => {
       'tsconfig.json',
     ])
     const pkg = JSON.parse(file(p, 'package.json'))
+    // the sample's fade is a TransitionSeries transition
     expect(pkg.dependencies).toEqual({
       '@remotion/cli': REMOTION_VERSION,
+      '@remotion/transitions': REMOTION_VERSION,
       react: REACT_VERSION,
       'react-dom': REACT_VERSION,
       remotion: REMOTION_VERSION,
@@ -214,18 +243,37 @@ describe('the Remotion project export', () => {
     expect(root).toMatch(/height=\{1080\}/)
     const v = file(p, 'src/Video.tsx')
     const scenes = [
-      ...v.matchAll(/<Sequence from=\{(\d+)\} durationInFrames=\{(\d+)\} name="Scene \d"/g),
+      ...v.matchAll(/<TransitionSeries.Sequence durationInFrames=\{(\d+)\} name="Scene \d"/g),
     ]
-    // the first scene stays under the second's 500 ms transition
-    expect(scenes.map((m) => [Number(m[1]), Number(m[2])])).toEqual([
-      [0, 105],
-      [90, 120],
-    ])
+    // the first scene stays under the second's 500 ms transition: 105 + 120 - 15 frames
+    expect(scenes.map((m) => Number(m[1]))).toEqual([105, 120])
+    expect(v).toContain(
+      '<TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: 15, easing: Easing.bezier(0.2, 0.7, 0.2, 1) })} />',
+    )
     expect(v).toContain('<Scene1 />')
     expect(v).toContain("import { Scene2 } from './scenes/Scene2'")
-    // the fade transition plays on the incoming scene
-    expect(file(p, 'src/scenes/Scene2.tsx')).toMatch(
-      /<AbsoluteFill style=\{\{ overflow: 'hidden', opacity: interpolate\(frame, \[0, [^\]]*15\], \[0, [^\]]*1\], CLAMP\) \}\}>/,
+    expect(v).toContain("import { fade } from '@remotion/transitions/fade'")
+    // the presentation draws the fade, not the scene
+    expect(file(p, 'src/scenes/Scene2.tsx')).toContain(
+      "<AbsoluteFill style={{ overflow: 'hidden' }}>",
+    )
+  })
+
+  it('scenes without transitions chain as plain sequences', () => {
+    const doc = sample()
+    delete doc.pages[1]!.transition
+    const p = write(doc)
+    const v = file(p, 'src/Video.tsx')
+    const scenes = [
+      ...v.matchAll(/<Sequence from=\{(\d+)\} durationInFrames=\{(\d+)\} name="Scene \d"/g),
+    ]
+    expect(scenes.map((m) => [Number(m[1]), Number(m[2])])).toEqual([
+      [0, 90],
+      [90, 120],
+    ])
+    expect(v).not.toContain('TransitionSeries')
+    expect(JSON.parse(file(p, 'package.json')).dependencies).not.toHaveProperty(
+      '@remotion/transitions',
     )
   })
 
@@ -453,5 +501,352 @@ describe('colour keyframes in the Remotion export (custom-motion-extras.md 12.9)
     }
     const p = write(video([page([knob], { advanceAfter: 1000 })]))
     expect(p.leftOut).toEqual([{ id: 'knob', name: 'Knob', what: 'other' }])
+  })
+})
+
+const deck = (pages: Page[]): ArtboardDocument => ({
+  ...createDocument({ width: 1280, height: 720, name: 'Quarterly Review' }),
+  kind: 'deck',
+  pages,
+})
+
+/** a small deck: timed and untimed slides, a hidden one, builds, notes, transitions */
+function sampleDeck(): ArtboardDocument {
+  return deck([
+    page([createText({ text: 'Welcome' })], {
+      advanceAfter: 2000,
+      notes: 'Greet the room.\nMention the agenda.',
+    }),
+    page(
+      [
+        { ...createText({ text: 'Point one' }), id: 'one', animation: fx({ trigger: 'click' }) },
+        {
+          ...createText({ text: 'Point two' }),
+          id: 'two',
+          animation: fx({ trigger: 'click', order: 1 }),
+        },
+      ],
+      { transition: { effect: 'wipe', duration: 600, params: { from: 'top' } } },
+    ),
+    page([createText({ text: 'Hidden' })], { hidden: true }),
+    page([createText({ text: 'Thanks' })], {
+      advanceAfter: 3000,
+      transition: { effect: 'circle', duration: 1000 },
+    }),
+    page([createText({ text: 'Questions' })], {
+      advanceAfter: 1000,
+      transition: { effect: 'push', duration: 500, params: { from: 'left' } },
+    }),
+  ])
+}
+
+describe('a deck as a Remotion project (docs/spec/video.md, 13)', () => {
+  it('a deck exports a Remotion project: each slide a sequence for its timing', () => {
+    const p = write(sampleDeck())
+    expect([...p.files.keys()].filter((f) => f.startsWith('src/')).sort()).toEqual([
+      'src/Root.tsx',
+      'src/Video.tsx',
+      'src/index.ts',
+      'src/scenes/Scene1.tsx',
+      'src/scenes/Scene2.tsx',
+      'src/scenes/Scene3.tsx',
+      'src/scenes/Scene4.tsx',
+    ])
+    const v = file(p, 'src/Video.tsx')
+    const slides = [
+      ...v.matchAll(/<TransitionSeries.Sequence durationInFrames=\{(\d+)\} name="(Slide \d)"/g),
+    ].map((m) => [m[2], Number(m[1])])
+    // slide 1: 2 s, under slide 2's 0.6 s wipe; slide 2: no timing, two builds a second apart
+    // (1 s gap, 1 s fade, 1 s gap, 1 s fade, then 1.5 s hold = 5.5 s) under the 1 s iris;
+    // slide 3 (the fourth, the hidden one skipped): 3 s under the 0.5 s push; slide 4: 1 s
+    expect(slides).toEqual([
+      ['Slide 1', 60 + 18],
+      ['Slide 2', 165 + 30],
+      ['Slide 3', 90 + 15],
+      ['Slide 4', 30],
+    ])
+    expect(p.durationInFrames).toBe(60 + 165 + 90 + 30)
+    expect(file(p, 'src/Root.tsx')).toContain(`durationInFrames={${60 + 165 + 90 + 30}}`)
+    const readme = file(p, 'README.md')
+    expect(readme).toContain('the presentation as React components, one per slide')
+    expect(readme).toContain('its speaker notes as comments at the top')
+    expect(readme).toContain('`<TransitionSeries>` transitions from `@remotion/transitions`')
+    expect(JSON.parse(file(p, 'package.json')).dependencies['@remotion/transitions']).toBe(
+      REMOTION_VERSION,
+    )
+  })
+
+  it('transitions become TransitionSeries presentations, or play on the slide over none()', () => {
+    const p = write(sampleDeck())
+    const v = file(p, 'src/Video.tsx')
+    const transitions = [...v.matchAll(/<TransitionSeries.Transition [^\n]*\/>/g)].map((m) => m[0])
+    expect(transitions[0]).toContain("presentation={wipe({ direction: 'from-top' })}")
+    expect(transitions[0]).toContain('durationInFrames: 18')
+    expect(transitions[1]).toContain('presentation={iris({ width: 1280, height: 720 })}')
+    expect(transitions[2]).toContain(
+      'presentation={none()} timing={linearTiming({ durationInFrames: 15 })}',
+    )
+    expect(v).toContain("import { TransitionSeries, linearTiming } from '@remotion/transitions'")
+    expect(v).toContain("import { iris } from '@remotion/transitions/iris'")
+    expect(v).toContain("import { none } from '@remotion/transitions/none'")
+    expect(v).toContain("import { wipe } from '@remotion/transitions/wipe'")
+    // the push slides its slide in from the left on the slide's own frame
+    const call =
+      /<AbsoluteFill style=\{\{ overflow: 'hidden', translate: `calc\(\$\{(interpolate\([^)]*\))\}% \+ 0px\)/.exec(
+        file(p, 'src/scenes/Scene4.tsx'),
+      )
+    expect(call).not.toBeNull()
+    const move = points(call![1]!)
+    expect(move[0]).toEqual([0, -100])
+    expect(move.at(-1)).toEqual([15, 0])
+  })
+
+  it('a transition nothing draws cuts in over none() and is listed', () => {
+    const doc = sampleDeck()
+    doc.pages[1]!.transition = { effect: 'split', duration: 600 }
+    doc.pages[3]!.transition = { effect: 'morph', duration: 600 }
+    const p = write(doc)
+    expect(p.leftOut).toEqual([
+      { id: 'scene-2', name: 'Slide 2', what: 'transition' },
+      { id: 'scene-3', name: 'Slide 3', what: 'morph' },
+    ])
+    expect(file(p, 'src/Video.tsx')).toContain(
+      '<TransitionSeries.Transition presentation={none()} timing={linearTiming({ durationInFrames: 18 })} />',
+    )
+    expect(file(p, 'src/scenes/Scene2.tsx')).toContain(
+      "<AbsoluteFill style={{ overflow: 'hidden' }}>",
+    )
+    const readme = file(p, 'README.md')
+    expect(readme).toContain('- Slide 2: a scene transition beyond fade, move, scale and rotate')
+    expect(readme).toContain('- Slide 3: a Morph transition: plays as a fade')
+  })
+
+  it("click builds play as automatic steps on the slide's frame", () => {
+    const s2 = file(write(sampleDeck()), 'src/scenes/Scene2.tsx')
+    const one = points(/data-el-id=\{"one"\}[^\n]*opacity: (interpolate\([^)]*\))/.exec(s2)![1]!)
+    const two = points(/data-el-id=\{"two"\}[^\n]*opacity: (interpolate\([^)]*\))/.exec(s2)![1]!)
+    // the first build at 1 s (frame 30) to 2 s, the second at 3 s (frame 90) to 4 s
+    expect(one.filter(([f]) => f <= 30).every(([, v]) => v === 0)).toBe(true)
+    expect(one.find(([f]) => f === 60)).toEqual([60, 1])
+    expect(two.filter(([f]) => f <= 90).every(([, v]) => v === 0)).toBe(true)
+    expect(two.find(([f]) => f === 120)).toEqual([120, 1])
+  })
+
+  it('speaker notes become comments that no line of them can end', () => {
+    const doc = sampleDeck()
+    const ls = String.fromCodePoint(0x2028)
+    doc.pages[1]!.notes = `Line one${ls}export const evil = 1\r\n*/ still a comment`
+    const p = write(doc)
+    expect(file(p, 'src/scenes/Scene1.tsx')).toContain(
+      '// Speaker notes:\n//   Greet the room.\n//   Mention the agenda.\n',
+    )
+    const s2 = file(p, 'src/scenes/Scene2.tsx')
+    expect(s2).toContain('//   Line one\n//   export const evil = 1\n//   */ still a comment\n')
+    expect(s2).not.toContain(ls)
+    expect(file(p, 'src/scenes/Scene3.tsx')).not.toContain('Speaker notes')
+    expect(typecheck(p.files)).toEqual([])
+  })
+
+  it("slides start on their own time's frame, as the sounds do", () => {
+    // ten quarter-second slides (7.5 frames each), one shown for no time, then a last one
+    const short = Array.from({ length: 10 }, () => page([], { advanceAfter: 250 }))
+    const doc = deck([...short, page([], { advanceAfter: 0 }), page([], { advanceAfter: 1000 })])
+    const p = write(doc)
+    const starts = [
+      ...file(p, 'src/Video.tsx').matchAll(/<Sequence from=\{(\d+)\} durationInFrames=\{(\d+)\}/g),
+    ].map((m) => [Number(m[1]), Number(m[2])])
+    expect(starts.slice(0, 3)).toEqual([
+      [0, 8],
+      [8, 7],
+      [15, 8],
+    ])
+    // the empty slide gets one frame at 2.5 s (frame 75); the last one catches up after it
+    expect(starts.slice(-2)).toEqual([
+      [75, 1],
+      [76, 29],
+    ])
+    expect(p.durationInFrames).toBe(105)
+  })
+
+  it("a deck's sounds play on the deck's clock", () => {
+    const doc = sampleDeck()
+    doc.audio = [{ id: 'bg', track: 'music', src: WAV, name: 'Bed', start: 0, duration: 4000 }]
+    expect(file(write(doc), 'src/Video.tsx')).toMatch(
+      /<Sequence from=\{0\} durationInFrames=\{120\} layout="none" name=\{"Bed"\}>\s*<Html5Audio src=\{staticFile\("media\/sound-1\.wav"\)\}/,
+    )
+  })
+
+  it("the deck's TSX type-checks and its tree matches the snapshot", () => {
+    const p = write(sampleDeck())
+    expect(typecheck(p.files)).toEqual([])
+    expect(file(p, 'src/Video.tsx')).toMatchSnapshot()
+    expect(file(p, 'src/Root.tsx')).toMatchSnapshot()
+  })
+})
+
+describe('a fly-through deck as a Remotion project (docs/spec/video.md, 13)', () => {
+  /** three slides on a strip, the second reached in a 1 s move */
+  const stripDeck = (): ArtboardDocument => {
+    const doc = deck([page([createText({ text: 'A' })]), page([createText({ text: 'B' })])])
+    doc.flyThrough = {
+      kind: 'strip',
+      theme: 'meadow',
+      stops: { [doc.pages[1]!.id]: { duration: 1000, ease: 'linear' } },
+    }
+    return doc
+  }
+  /** a `matrix()` part's points: its interpolate call, or one number held */
+  const part = (style: string, i: number) => {
+    const m = /transform: `matrix\((.*)\)`/.exec(style)![1]!
+    const parts = m.split(/, (?![^[]*\])(?![^(]*\))/)
+    const one = parts[i]!
+    return one.startsWith('${') ? points(one.slice(2, -1)) : [[0, Number(one)] as [number, number]]
+  }
+
+  it("a fly-through's move becomes the slides' interpolated planes on the shared canvas", async () => {
+    const doc = stripDeck()
+    const plan = planVideo(doc, { pages: [0, 1], perPage: 5000 })
+    const p = write(doc, { planes: await flyThroughPlanes(plan.flyThrough!) })
+    const v = file(p, 'src/Video.tsx')
+    // the move overlaps the slides as a transition would: 150 + 30 and 150 frames, 300 in all
+    expect(v).toContain('<TransitionSeries.Sequence durationInFrames={180} name="Slide 1">')
+    expect(v).toContain(
+      '<TransitionSeries.Transition presentation={none()} timing={linearTiming({ durationInFrames: 30 })} />',
+    )
+    expect(p.durationInFrames).toBe(300)
+    // the camera carries slide 2 in from the right (1280 px a stop) and slide 1 out to the left
+    const s2 = /<AbsoluteFill style=\{\{ overflow: 'hidden'[^\n]*/.exec(
+      file(p, 'src/scenes/Scene2.tsx'),
+    )![0]
+    expect(s2).toContain("transformOrigin: '0 0'")
+    const in2 = part(s2, 4)
+    // out of view at the move's first frame: hidden where it next shows
+    expect(in2[0]![1]).toBeGreaterThan(1200)
+    expect(in2.find(([f]) => f >= 14 && f <= 16)![1]).toBeCloseTo(640, -2)
+    expect(in2.find(([f]) => f === 30)![1]).toBeCloseTo(0, 0)
+    const s1 = /<AbsoluteFill style=\{\{ overflow: 'hidden'[^\n]*/.exec(
+      file(p, 'src/scenes/Scene1.tsx'),
+    )![0]
+    const out1 = part(s1, 4)
+    expect(out1.find(([f]) => f === 150)![1]).toBeCloseTo(0, 0)
+    expect(out1.find(([f]) => f >= 164 && f <= 166)![1]).toBeCloseTo(-640, -2)
+    // what still cannot be mapped is listed: the world between the slides
+    expect(p.leftOut).toEqual([{ id: 'fly-through', name: 'Fly-through', what: 'flyworld' }])
+    expect(typecheck(p.files)).toEqual([])
+  })
+
+  it('a stop without a board fills the frame at rest', () => {
+    const vs = {
+      flyThrough: { kind: 'strip', slides: 'canvas' },
+      track: { width: 1280, height: 720, stops: [] },
+    } as unknown as VideoFlyThrough
+    const rest = [
+      { index: 0, start: 0, duration: 1000, clicks: [], stop: 0 },
+    ] as unknown as PlannedPage[]
+    const drives = sceneDrives(vs, rest, [30], [0])
+    expect(planeStyles(vs, () => [], rest, drives)).toEqual([undefined])
+  })
+
+  it("a flat world is one layer under the slides, moved by the camera's inverse", async () => {
+    const doc = stripDeck()
+    const plan = planVideo(doc, { pages: [0, 1], perPage: 5000 })
+    const p = write(doc, {
+      planes: await flyThroughPlanes(plan.flyThrough!),
+      // the camera one stop (1280 px) further right at every t
+      world: {
+        camera: (t) => [1, 0, 0, 1, -1280 * t, 0],
+        stills: new Map(doc.pages.map((pg, i) => [pg.id, `media/world-${i + 1}.png`])),
+      },
+      media: new Map([
+        ['media/world-1.png', new Uint8Array([1])],
+        ['media/world-2.png', new Uint8Array([2])],
+      ]),
+    })
+    const v = file(p, 'src/Video.tsx')
+    const layer = (n: number) =>
+      new RegExp(
+        `<Sequence from=\\{(\\d+)\\} durationInFrames=\\{(\\d+)\\} layout="none" name="World ${n}">\\s*<Img src=\\{staticFile\\("media/world-${n}\\.png"\\)\\} style=\\{\\{ ([^\\n]*) \\}\\} />`,
+      ).exec(v)!
+    // under the slides: the layers come before the TransitionSeries
+    expect(v.indexOf('name="World 1"')).toBeLessThan(v.indexOf('<TransitionSeries>'))
+    const [, from2, , style2] = layer(2)
+    expect(Number(from2)).toBe(150)
+    // the second still, taken at stop 1, starts one stop to the right and fades in over the move
+    const x2 = part(style2!, 4)
+    expect(x2[0]).toEqual([150, 1280])
+    expect(x2.find(([f]) => f === 180)).toEqual([180, 0])
+    const fade = points(/opacity: (interpolate\([^)]*\))/.exec(style2!)![1]!)
+    expect(fade[0]).toEqual([150, 0])
+    expect(fade.find(([f]) => f === 180)).toEqual([180, 1])
+    // the first still leaves to the left over the same frames
+    const x1 = part(layer(1)[3]!, 4)
+    expect(x1.find(([f]) => f === 150)![1]).toBe(0)
+    expect(x1.at(-1)).toEqual([180, -1280])
+    expect(p.files.has('public/media/world-1.png')).toBe(true)
+    expect(p.leftOut).toEqual([])
+    expect(typecheck(p.files)).toEqual([])
+  })
+
+  it('zoom reveal fades the stop’s elements in as the camera arrives', async () => {
+    const doc = deck([
+      page([createText({ text: 'A' })]),
+      page([
+        createText({ text: 'Title', role: 'title' }),
+        createText({ text: 'Body', opacity: 0.5 }),
+      ]),
+    ])
+    doc.flyThrough = {
+      kind: 'strip',
+      theme: 'meadow',
+      stops: { [doc.pages[1]!.id]: { duration: 1000, ease: 'linear', reveal: true } },
+    }
+    const plan = planVideo(doc, { pages: [0, 1], perPage: 5000 })
+    const [title, body] = doc.pages[1]!.elements
+    const p = write(doc, { planes: await flyThroughPlanes(plan.flyThrough!) })
+    const s2 = file(p, 'src/scenes/Scene2.tsx')
+    const line = (id: string) => s2.split('\n').find((l) => l.includes(`data-el-id={"${id}"}`))!
+    // shown whole from a tenth of a move away, gone from half a move: by the camera, not a clock
+    // of its own half opacity
+    const shares = points(/opacity: \(0\.5\) \* (interpolate\([^)]*\))/.exec(line(body!.id))![1]!)
+    expect(shares[0]).toEqual([0, 0])
+    expect(shares.find(([f]) => f === 15)![1]).toBe(0)
+    expect(shares.find(([f]) => f >= 27)![1]).toBe(1)
+    expect(line(title!.id)).not.toContain('opacity: interpolate')
+    expect(p.leftOut.map((l) => l.what)).not.toContain('reveal')
+    expect(typecheck(p.files)).toEqual([])
+  })
+
+  it("a fly-through deck's world stills land in public/media", async () => {
+    const { exportRemotion } = await import('./index')
+    const { blob } = await exportRemotion(stripDeck())
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+    const worlds = Object.keys(files).filter((f) => f.startsWith('public/media/world-'))
+    expect(worlds.length).toBeGreaterThan(0)
+    const scene = strFromU8(files['src/scenes/Scene1.tsx']!)
+    expect(scene).toMatch(/staticFile\("media\/world-\d+\.\w+"\)/)
+    expect(scene).not.toContain('data:image')
+  })
+
+  it("a flat canvas deck's world stills are the layer under its slides", async () => {
+    const { exportRemotion } = await import('./index')
+    const doc = stripDeck()
+    doc.flyThrough = {
+      kind: 'canvas',
+      layers: [{ colors: ['#123'] }],
+      stops: { [doc.pages[1]!.id]: { duration: 1000, ease: 'linear' } },
+    }
+    const { blob, leftOut } = await exportRemotion(doc)
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+    const video = strFromU8(files['src/Video.tsx']!)
+    expect(video).toMatch(/name="World 1">\s*<Img src=\{staticFile\("media\/world-1\.\w+"\)\}/)
+    expect(Object.keys(files).some((f) => f.startsWith('public/media/world-1.'))).toBe(true)
+    expect(strFromU8(files['src/scenes/Scene1.tsx']!)).not.toContain('media/world-')
+    expect(leftOut).toEqual([])
+  })
+
+  it('without the kind planes a fly-through deck cuts and is listed', () => {
+    const p = write(stripDeck())
+    expect(file(p, 'src/Video.tsx')).not.toContain('TransitionSeries')
+    expect(p.leftOut).toEqual([{ id: 'fly-through', name: 'Fly-through', what: 'flythrough' }])
   })
 })

@@ -3569,6 +3569,22 @@
           "hidesMaster": {
             "type": "boolean"
           },
+          "copyOf": {
+            "description": "the layout it was copied from, and its element ids to their copies",
+            "type": "object",
+            "required": ["id", "elements"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "elements": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "page": {
             "$ref": "#/$defs/page"
           }
@@ -4327,6 +4343,8 @@
             "cursor-trail",
             "iris",
             "diagonal-wipe",
+            "barn-door",
+            "wheel",
             "blinds",
             "torn-reveal",
             "focus-in",
@@ -4650,6 +4668,10 @@
         },
         "byParagraph": {
           "type": "boolean"
+        },
+        "pptxPreset": {
+          "type": "string",
+          "pattern": "^(entr|emph|exit|path):\\d{1,3}:\\d{1,4}$"
         }
       }
     },
@@ -4730,6 +4752,8 @@
               "cursor-trail",
               "iris",
               "diagonal-wipe",
+              "barn-door",
+              "wheel",
               "blinds",
               "torn-reveal",
               "focus-in",
@@ -5053,6 +5077,10 @@
           },
           "byParagraph": {
             "type": "boolean"
+          },
+          "pptxPreset": {
+            "type": "string",
+            "pattern": "^(entr|emph|exit|path):\\d{1,3}:\\d{1,4}$"
           }
         }
       },

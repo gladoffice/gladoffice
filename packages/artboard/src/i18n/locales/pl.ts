@@ -299,6 +299,8 @@ export default {
   'Pictures without alt text: {list}': 'Obrazy bez tekstu alternatywnego: {list}',
   'Picture|missing alt text': 'Obraz',
   '{count} more|missing alt text': 'i jeszcze {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Nie udało się zapisać w tym pliku PowerPoint ustawień „Zapętlaj aż do naciśnięcia Esc” i „Pokaż bez animacji”',
   '{count} elements could not be exported to PowerPoint':
     'Nie udało się wyeksportować do PowerPointa elementów: {count}',
   'Show or hide the page strip': 'Pokaż lub ukryj pasek stron',
@@ -1768,6 +1770,13 @@ export default {
   'Center down': 'Środek w pionie',
   Blinds: 'Rolety',
   'Slats open to show it.': 'Listwy otwierają się i go odsłaniają.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Dwa skrzydła otwierają się od środka albo zamykają od krawędzi.',
+  'Close in from the edges': 'Zamknij od krawędzi',
+  Wheel: 'Koło',
+  'Spokes sweep round from the middle to show it.':
+    'Promienie obracają się wokół środka, stopniowo odsłaniając element.',
+  Spokes: 'Promienie',
   Slats: 'Listwy',
   'Slats run': 'Układ listew',
   Vertical: 'Pionowo',

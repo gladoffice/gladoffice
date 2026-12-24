@@ -50,6 +50,8 @@ export interface PptxModule {
     effects: string[]
     smartArtAsShapes: number[]
     workbooks: number
+    /** a save: a Set Up Slide Show setting it could not write */
+    showSettings?: true
   }
   loadDataUrl: PptxLoadImage
   /** starts the import worker the next `importPptxOffThread` uses, while the editor boots */

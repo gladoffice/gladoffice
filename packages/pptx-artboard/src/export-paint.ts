@@ -20,8 +20,18 @@ export type LoadImage = (src: string) => Promise<{ bytes: Uint8Array; ext: strin
 
 export interface ExportNotice {
   page: number
-  /** `smartart`: a diagram saved as its shapes, without its outline (docs/spec/smartart.md) */
-  kind: CanvasElement['type'] | 'image-source' | 'animation-effect' | 'workbook' | 'smartart'
+  /**
+   * `smartart`: a diagram saved as its shapes, without its outline (docs/spec/smartart.md);
+   * `show-setting`: a Set Up Slide Show setting (`element`: `loop` or `showAnimation`) the
+   * deck's presProps part could not take
+   */
+  kind:
+    | CanvasElement['type']
+    | 'image-source'
+    | 'animation-effect'
+    | 'workbook'
+    | 'smartart'
+    | 'show-setting'
   /** the element's name or id */
   element: string
 }
@@ -30,7 +40,8 @@ export interface ExportNotice {
  * What an export notice says (docs/spec/pptx-mapping.md, Lossy on export): each element, or
  * element's picture, the file leaves out, by 1-based slide and kind, and apart, whose elements
  * are in the file: the animation effects played as another or left out, how many changed charts
- * lost the workbook their data came from, and the SmartArt diagrams written as their shapes.
+ * lost the workbook their data came from, the SmartArt diagrams written as their shapes, and
+ * whether a save could not write a Set Up Slide Show setting.
  */
 export function exportLosses(notice: readonly ExportNotice[]): {
   lost: { slide: number; kind: string }[]
@@ -38,15 +49,27 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   workbooks: number
   /** the 1-based slides whose SmartArt is in the file as shapes */
   smartArtAsShapes: number[]
+  showSettings?: true
 } {
-  const inFile = new Set<ExportNotice['kind']>(['animation-effect', 'workbook', 'smartart'])
+  const inFile = new Set<ExportNotice['kind']>([
+    'animation-effect',
+    'workbook',
+    'smartart',
+    'show-setting',
+  ])
   const lost = notice
     .filter((n) => !inFile.has(n.kind))
     .map((n) => ({ slide: n.page + 1, kind: n.kind === 'image-source' ? 'picture' : n.kind }))
   const effects = notice.filter((n) => n.kind === 'animation-effect').map((n) => n.element)
   const workbooks = notice.filter((n) => n.kind === 'workbook').length
   const smartArtAsShapes = notice.filter((n) => n.kind === 'smartart').map((n) => n.page + 1)
-  return { lost, effects: [...new Set(effects)], workbooks, smartArtAsShapes }
+  return {
+    lost,
+    effects: [...new Set(effects)],
+    workbooks,
+    smartArtAsShapes,
+    ...(notice.some((n) => n.kind === 'show-setting') ? { showSettings: true as const } : {}),
+  }
 }
 
 export const EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tiff'])

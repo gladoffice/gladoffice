@@ -357,6 +357,60 @@ describe.skipIf(!browser)('design and deck exports (convert)', () => {
     expect(files.some((n) => n.startsWith('src/pages/'))).toBe(true)
   }, 120_000)
 
+  it('convert glad→remotion and pptx→remotion write a deck as a Remotion project', async () => {
+    const r = await convert([deck, '--to', 'remotion'])
+    expect(r.code, r.stdout).toBe(0)
+    // the dialog's name: <name>-remotion.zip
+    const out = join(dir, 'deck-remotion.zip')
+    expect(r.json().output_path).toBe(out)
+    expect(r.json().detail).toMatchObject({ kind: 'deck' })
+    const files = unzipSync(new Uint8Array(readFileSync(out)))
+    expect(Object.keys(files)).toEqual(
+      expect.arrayContaining([
+        'package.json',
+        'src/Root.tsx',
+        'src/Video.tsx',
+        'src/scenes/Scene1.tsx',
+        'src/scenes/Scene3.tsx',
+      ]),
+    )
+    // three slides of 5 s at 30 fps
+    expect(strFromU8(files['src/Root.tsx']!)).toContain('durationInFrames={450}')
+    const source = join(dir, 'talk.pptx')
+    copyFileSync(PPTX, source)
+    const p = await convert([source, '--to', 'remotion'])
+    expect(p.code, p.stdout).toBe(0)
+    expect(p.json().output_path).toBe(join(dir, 'talk-remotion.zip'))
+    // a template or a macro-enabled deck opens as the deck it holds
+    const template = join(dir, 'template.potx')
+    copyFileSync(PPTX, template)
+    const t = await convert([template, '--to', 'remotion'])
+    expect(t.code, t.stdout).toBe(0)
+    expect(t.json().detail).toMatchObject({ kind: 'deck' })
+  }, 240_000)
+
+  it('the MCP convert tool exports a deck as a Remotion project', async () => {
+    const ctx = createContext({
+      cwd: dir,
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
+    const server = await createMcpServer(ctx, { registry: defaultRegistry() })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const client = new Client({ name: 'design-exports', version: '0' })
+    await client.connect(b)
+    const out = join(dir, 'mcp-remotion.zip')
+    const r = (await client.callTool({
+      name: 'convert',
+      arguments: { file: deck, to: 'remotion', out },
+    })) as { content: { type: string; text: string }[]; isError?: boolean }
+    expect(r.isError, r.content[0]?.text).toBeFalsy()
+    expect(JSON.parse(r.content[0]!.text).detail).toMatchObject({ kind: 'deck' })
+    expect(Object.keys(unzipSync(new Uint8Array(readFileSync(out))))).toContain('src/Video.tsx')
+    await client.close()
+  }, 180_000)
+
   it('the MCP convert tool exports a design to PDF and PNG', async () => {
     const ctx = createContext({
       cwd: dir,
@@ -441,6 +495,12 @@ describe('design and deck exports without the browser', () => {
     const astro = await convert([deck, '--to', 'astro'])
     expect(astro.json()).toMatchObject({ code: 'unsupported' })
     expect(astro.json().suggestion).toContain('--to html')
+  })
+
+  it('convert refuses a Remotion project of a design', async () => {
+    const r = await convert([post, '--to', 'remotion'])
+    expect(r.json()).toMatchObject({ code: 'unsupported' })
+    expect(r.json().suggestion).toContain('--to hyperframes')
   })
 
   it('convert refuses a page range or seconds per page it cannot use', async () => {

@@ -5,12 +5,13 @@
  * page pictures, PowerPoint, HTML, SVG, Word, video and animated pictures) run on the CLI's
  * design page in a local browser by the shared headless export (formats/headless-export.ts,
  * src/design-page-files.ts, src/design-page-video.ts), the HyperFrames video composition,
- * and a deck as Slides' Project file (in Node). Loaded on first use.
+ * the Remotion project of a video or a deck, and a deck as Slides' Project file (in Node).
+ * Loaded on first use.
  */
 import { basename } from 'node:path'
 import { unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
-import { exportsToSlides } from '@gladoffice/artboard/export/formats'
+import { exportsToRemotion, exportsToSlides } from '@gladoffice/artboard/export/formats'
 import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { shownPages } from '@gladoffice/artboard/export/print'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
@@ -99,6 +100,7 @@ async function produceFile(call: ExportCall): Promise<Produced> {
   if (to === 'glad') return projectFile(call)
   if (to === 'handouts') return handouts(call)
   if (to === 'astro') return astro(call)
+  if (to === 'remotion') return remotion(call)
   if (to === 'srt' || to === 'vtt') return subtitles(call, to)
   throw new CliError(EXIT.usage, `cannot export .${call.from} to .${to}`, undefined, {
     reason: 'unsupported',
@@ -540,6 +542,47 @@ async function astro(call: ExportCall): Promise<Produced> {
   }
 }
 
+/** a video or a deck as a Remotion project (docs/spec/video.md, 13) */
+async function remotion(call: ExportCall): Promise<Produced> {
+  const { input, from, ctx } = call
+  const kind = from === 'glad' ? resolveKind(await openDesign(input)) : 'deck'
+  if (!exportsToRemotion(kind))
+    throw new CliError(
+      EXIT.usage,
+      `a ${kind} cannot be exported as a Remotion project: videos and decks can`,
+      undefined,
+      { reason: 'unsupported', suggestion: 'export it with --to hyperframes or --to mp4' },
+    )
+  const written = dialogName(call, 'zip')
+  const { bytes, made, fonts } = await headlessExport<{
+    bytes: number
+    leftOut: { name: string; what: string }[]
+    missingFonts: string[]
+  }>(input, ctx, 'gladofficeExportRemotion', {})
+  warnFonts(ctx, fonts)
+  if (made.missingFonts.length)
+    ctx.warn({
+      code: 'fonts_not_embedded',
+      message: `not in the project, so another font may be used: ${made.missingFonts.join(', ')}`,
+    })
+  const left = [...new Set(made.leftOut.map((l) => l.name))]
+  if (left.length)
+    ctx.warn({
+      code: 'motion_left_out',
+      message: `some motion is left out (listed in the project's README): ${left.join(', ')}`,
+    })
+  return {
+    bytes,
+    ...(written !== call.output ? { output: written } : {}),
+    detail: {
+      format: 'Remotion project (zip): npm i, then npx remotion studio src/index.ts',
+      kind,
+      fonts,
+      ...(made.leftOut.length ? { left_out: made.leftOut } : {}),
+    },
+  }
+}
+
 /** the HyperFrames video composition (docs/spec/video.md, 5 and 6) */
 async function hyperframes(call: ExportCall): Promise<Produced> {
   const { input, to, output, ctx } = call
@@ -577,4 +620,5 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'fly_through_not_in_pptx',
   'svg_pages_zip',
   'missing_alt',
+  'motion_left_out',
 ] as const

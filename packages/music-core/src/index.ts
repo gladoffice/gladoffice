@@ -48,6 +48,7 @@ export {
   describeDuration,
   musicOpCatalogBody,
   scoreImportFile,
+  sentAloneFailure,
   tempoDetectOp,
   nudgePitch,
   parseDuration,

@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest'
 import { encodeAudio, stereo } from '../src/encoders/encode'
 import { encodeFlacFile } from '../src/flac'
 import { mp3Kbps, sniffRate } from '../src/sniff'
-import { withTags } from '../src/tags'
 import type { Channels } from '../src/model'
 
 /** sines with a little seeded noise: the same samples on every machine */
@@ -35,7 +34,6 @@ describe('encode', () => {
     const hashes = {
       wav16: sha(await encodeAudio(pair, 44100, 'wav')),
       wav24: sha(await encodeAudio(surround, 22050, 'wav', { bits: 24 })),
-      // the encoder's own bytes; encodeAudio adds the comment block and PADDING (below)
       flac16: sha(encodeFlacFile(pair, 44100)),
       flac24: sha(encodeFlacFile(surround, 22050, 24)),
       mp3: sha(await encodeAudio(pair, 44100, 'mp3', { wasm, kbps: 192 })),
@@ -54,10 +52,8 @@ describe('encode', () => {
       mp3Default: mp3,
       mp3Resampled: 'ba533e92343e6d3f2aa7172679f53051f52477716f8bb84a9985b4101a74b37a',
     })
-    // review r7: every FLAC export has a comment block and PADDING, so Info fits in place
-    expect(await encodeAudio(pair, 44100, 'flac')).toEqual(
-      withTags(encodeFlacFile(pair, 44100), undefined),
-    )
+    // the bare stream: writeSoundInfo adds the comment block and PADDING (tags-file.test.ts)
+    expect(await encodeAudio(pair, 44100, 'flac')).toEqual(encodeFlacFile(pair, 44100))
   })
 
   it('stereo keeps an MPEG-1 rate and resamples others to 48 kHz', () => {

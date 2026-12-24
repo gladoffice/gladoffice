@@ -350,7 +350,7 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
  * The Export dialog's formats as entries "Export as <format>": Run is the tile's click, which
  * chooses the format. By document kind: video, GIF and HyperFrames where it plays as video,
  * PowerPoint and handouts for a deck, PowerPoint and Word for a design (the test host writes
- * PowerPoint), Remotion for a video document and Astro for a website or app.
+ * PowerPoint), Remotion for a video document or a deck and Astro for a website or app.
  */
 const exportIds = (...formats: string[]) =>
   formats.map((format) => (format === 'docx' ? 'dialog.export.docx' : `export.${format}`))
@@ -358,7 +358,7 @@ const COMMON_EXPORTS = ['png', 'jpeg', 'pdf', 'html', 'svg', 'gladoffice']
 const MOVING_EXPORTS = [...COMMON_EXPORTS, 'video', 'gif', 'hyperframes']
 const EXPORTS: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
   design: exportIds(...MOVING_EXPORTS, 'pptx', 'docx'),
-  deck: exportIds('pptx', 'handouts', ...MOVING_EXPORTS),
+  deck: exportIds('pptx', 'handouts', ...MOVING_EXPORTS, 'remotion'),
   site: exportIds(...COMMON_EXPORTS, 'astro'),
   video: exportIds(...MOVING_EXPORTS, 'remotion'),
 }

@@ -494,6 +494,8 @@ export const en = {
   'No notes for this slide': 'No notes for this slide',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Editable slides (.pptx)',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Loop until Esc and Show without animation could not be saved in this PowerPoint file',
   '{count} elements could not be exported to PowerPoint':
     '{count} elements could not be exported to PowerPoint',
   'PowerPoint plays {count} animation effects as others or leaves them out':
@@ -1845,6 +1847,13 @@ export const en = {
   'Center down': 'Center down',
   Blinds: 'Blinds',
   'Slats open to show it.': 'Slats open to show it.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Two doors open from the middle, or close in from the edges.',
+  'Close in from the edges': 'Close in from the edges',
+  Wheel: 'Wheel',
+  'Spokes sweep round from the middle to show it.':
+    'Spokes sweep round from the middle to show it.',
+  Spokes: 'Spokes',
   Slats: 'Slats',
   'Slats run': 'Slats run',
   Vertical: 'Vertical',

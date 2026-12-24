@@ -30,12 +30,12 @@ export const DESIGN_EXPORTS: ExportArea = {
   name: 'design',
   routes: {
     // srt, vtt: a video's captions as a subtitle file (Captions › Export subtitles; video.md, 10)
-    glad: [...DRAWN, 'pptx', 'handouts', 'astro', 'srt', 'vtt'],
+    glad: [...DRAWN, 'pptx', 'handouts', 'astro', 'remotion', 'srt', 'vtt'],
     // a deck: the design exports of the deck its import opens, and Slides' project file
-    pptx: [...DRAWN, 'handouts', 'glad'],
-    pptm: ['glad'],
-    ppsx: ['glad'],
-    potx: ['glad'],
+    pptx: [...DRAWN, 'handouts', 'remotion', 'glad'],
+    pptm: ['glad', 'remotion'],
+    ppsx: ['glad', 'remotion'],
+    potx: ['glad', 'remotion'],
   },
   notes: [
     "glad,pptx → pdf, png, jpg (the app's export, local Chrome; png/jpg: a file per page)",
@@ -46,6 +46,7 @@ export const DESIGN_EXPORTS: ExportArea = {
     'glad,pptx → hyperframes: a HyperFrames video composition, not a website; glad → zip is its alias, pptx (pptm, potx) → zip the slide pictures (PNG) in one zip',
     "glad,pptx → handouts: a deck's handouts, a Word table of slide pictures and speaker notes (<name>-handouts.docx)",
     'glad → astro: a website or app as an Astro project (<name>-astro.zip)',
+    'glad,pptx → remotion: a video or deck as a Remotion project (<name>-remotion.zip; React code to render with Remotion)',
     "pptx,pptm,ppsx,potx → glad (Slides' project file, no browser)",
   ],
   load: () => import('./design'),

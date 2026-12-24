@@ -52,14 +52,15 @@ interface LayoutPart {
   drawn: string
 }
 
-const NS =
+export const NS =
   'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
   'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
   'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
-const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
-const LAYOUT_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml'
+export const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+export const LAYOUT_TYPE =
+  'application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml'
 
-const isPlaceholder = (el: CanvasElement): el is TextElement =>
+export const isPlaceholder = (el: CanvasElement): el is TextElement =>
   el.type === 'text' && !!el.placeholder
 
 /** shapes as compared with what a layout draws: ids, locks and marks aside, in any order */
@@ -116,7 +117,7 @@ function levelXml(
 }
 
 /** a master's or layout's placeholder: its box, insets and anchor, the prompt, its style */
-function placeholderXml(el: TextElement, spid: number, lstStyle: string): string {
+export function placeholderXml(el: TextElement, spid: number, lstStyle: string): string {
   const slot = SLOTS[el.placeholder!]
   const ph = `<p:ph type="${slot.type}"` + (slot.idx ? ` idx="${slot.idx}"` : '') + '/>'
   const rot = el.rotation ? ` rot="${Math.round(el.rotation * 60000)}"` : ''
@@ -134,7 +135,7 @@ function placeholderXml(el: TextElement, spid: number, lstStyle: string): string
 }
 
 /** the part's slide, as the scratch deck wrote it: its namespaces, background, shapes */
-function scratch(opened: OpenedPptx, index: number) {
+export function scratch(opened: OpenedPptx, index: number) {
   const path = opened.deck.slides[index]!.path
   const xml = opened.archive.readText(path) ?? ''
   const root = /<p:sld\b([^>]*)>/.exec(xml)?.[1] ?? ''
@@ -153,11 +154,11 @@ function scratch(opened: OpenedPptx, index: number) {
   return { ns, bg, tree, next: Math.max(1, ...spids) + 1, rels: kept }
 }
 
-const relsXml = (rels: string[]) =>
+export const relsXml = (rels: string[]) =>
   '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' +
   `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join('')}</Relationships>`
 
-const put = (opened: OpenedPptx, path: string, xml: string) =>
+export const put = (opened: OpenedPptx, path: string, xml: string) =>
   opened.archive.entries.set(path, new TextEncoder().encode(xml))
 
 /** the theme's heading and body fonts in its latin, ea and cs slots */
@@ -182,6 +183,32 @@ function themeFonts(opened: OpenedPptx, theme: DocTheme): void {
         () => `<a:minorFont>${slots(theme.fonts.minor)}</a:minorFont>`,
       ),
   )
+}
+
+/** the master's text styles: its title's and its body's */
+function masterRoles(master: MasterPage | undefined) {
+  const role = (r: PlaceholderRole) =>
+    master?.page.elements.find((el): el is TextElement => isPlaceholder(el) && el.placeholder === r)
+  const mt = role('title')
+  return { mt, mb: role('body') ?? mt }
+}
+
+/** what a layout's placeholder says beyond the master's style for its role (no master: all) */
+export function layoutStyle(
+  master: MasterPage | undefined,
+  theme: DocTheme,
+): (el: TextElement) => string {
+  const { mt, mb } = masterRoles(master)
+  return (el) => {
+    const from = el.placeholder === 'title' ? mt : mb
+    const ref = el.placeholder === 'title' ? 'mj' : 'mn'
+    const font =
+      from && from.fontFamily === el.fontFamily
+        ? undefined
+        : fontXml(el.fontFamily, ref === 'mj' ? theme.fonts.major : theme.fonts.minor, ref)
+    const color = !from || hexColor(from.color) !== hexColor(el.color)
+    return `<a:lstStyle>${levelXml(1, el, { color, font }, false)}</a:lstStyle>`
+  }
 }
 
 /**
@@ -219,11 +246,7 @@ export async function masterPackage(
   }
   const written = await openPptx(await savePptx(opened))
 
-  // the master's text styles: its title's and its body's
-  const role = (mp: MasterPage, r: PlaceholderRole) =>
-    mp.page.elements.find((el): el is TextElement => isPlaceholder(el) && el.placeholder === r)
-  const mt = role(master, 'title')
-  const mb = role(master, 'body') ?? mt
+  const { mt, mb } = masterRoles(master)
   const style = (el: TextElement | undefined, ref: 'mj' | 'mn', levels: number) => {
     if (!el) return ''
     const font = fontXml(el.fontFamily, ref === 'mj' ? theme.fonts.major : theme.fonts.minor, ref)
@@ -234,17 +257,7 @@ export async function masterPackage(
   const txStyles =
     `<p:txStyles><p:titleStyle>${style(mt, 'mj', 1)}</p:titleStyle>` +
     `<p:bodyStyle>${style(mb, 'mn', 9)}</p:bodyStyle><p:otherStyle/></p:txStyles>`
-  /** what a layout's placeholder says beyond the master's style for its role */
-  const lstStyle = (el: TextElement) => {
-    const from = el.placeholder === 'title' ? mt : mb
-    const ref = el.placeholder === 'title' ? 'mj' : 'mn'
-    const font =
-      from && from.fontFamily === el.fontFamily
-        ? undefined
-        : fontXml(el.fontFamily, ref === 'mj' ? theme.fonts.major : theme.fonts.minor, ref)
-    const color = !from || hexColor(from.color) !== hexColor(el.color)
-    return `<a:lstStyle>${levelXml(1, el, { color, font }, false)}</a:lstStyle>`
-  }
+  const lstStyle = layoutStyle(master, theme)
 
   const layouts = new Map<string, LayoutPart>()
   const ids: string[] = []

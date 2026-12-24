@@ -297,6 +297,8 @@ export default {
   'Pictures without alt text: {list}': 'รูปภาพที่ไม่มีข้อความแสดงแทน: {list}',
   'Picture|missing alt text': 'รูปภาพ',
   '{count} more|missing alt text': 'อีก {count} รูป',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'ไม่สามารถบันทึกการตั้งค่า “เล่นวนจนกด Esc” และ “แสดงโดยไม่มีแอนิเมชัน” ในไฟล์ PowerPoint นี้ได้',
   '{count} elements could not be exported to PowerPoint':
     'ส่งออกองค์ประกอบ {count} รายการไปยัง PowerPoint ไม่ได้',
   'Show or hide the page strip': 'แสดงหรือซ่อนแถบหน้า',
@@ -1753,6 +1755,12 @@ export default {
   'Center down': 'จากกลางแนวตั้ง',
   Blinds: 'มู่ลี่',
   'Slats open to show it.': 'แผ่นมู่ลี่เปิดออกเผยให้เห็น',
+  'Two doors open from the middle, or close in from the edges.':
+    'บานประตูคู่เปิดออกจากตรงกลาง หรือปิดเข้ามาจากขอบ',
+  'Close in from the edges': 'ปิดเข้ามาจากขอบ',
+  Wheel: 'วงล้อ',
+  'Spokes sweep round from the middle to show it.': 'ซี่ล้อหมุนกวาดจากจุดกึ่งกลางเพื่อเผยเนื้อหา',
+  Spokes: 'ซี่ล้อ',
   Slats: 'แผ่นมู่ลี่',
   'Slats run': 'แนวของแผ่น',
   Vertical: 'แนวตั้ง',

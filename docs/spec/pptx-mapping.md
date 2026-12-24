@@ -482,20 +482,21 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 (E/animation.ts:128). Inside groups, match the child's `p:cNvPr id`. The target field is
 `ElementAnimation` (A/types.ts:40).
 
-| pptx                                                                                | Artboard                                                                                                               | Class                                                             |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `fade`; `appear`                                                                    | `'fade'`; `appear` with `duration: 1`                                                                                  | (a)                                                               |
-| `flyIn` + `direction` left, right, top or bottom                                    | `'fly-left'`, `'fly-right'`, `'fly-down'`, `'fly-up'` (it comes _from_ that side)                                      | (a)                                                               |
-| `zoom`; `wipe`, `wipeDown`                                                          | `'zoom'`; `'wipe'`                                                                                                     | (a). `wipeDown` is approx (the artboard wipe runs left to right). |
-| `splitIn`, `bounce`, `flipIn`                                                       | `'fade'`                                                                                                               | approx                                                            |
-| `pulse`, `spin`, `grow`, `teeter` (emphasis)                                        | the same names (`grow` returns to its size at the end: approx)                                                         | (a)                                                               |
-| `disappear`, `fadeOut`, `flyOut` + direction, `wipeOut`, `zoomOut`, `shrink` (exit) | `'disappear'`, `'fade-out'`, `'fly-out-*'`, `'wipe-out'`, `'zoom-out'`, `'shrink-turn'`                                | (a)                                                               |
-| A second effect on the same shape                                                   | one more of the element's `animations` (Add Animation)                                                                 | (a)                                                               |
-| Media commands on a clip the browser plays                                          | `'play'`, `'pause'`, `'stop'`                                                                                          | (a)                                                               |
-| `motionPath`                                                                        | `'path'` with `path` in page px                                                                                        | (a)                                                               |
-| An unmodelled preset (`presetXml`)                                                  | the nearest effect of its class (`animation.effect` approx); written as that effect if the slide's timing is rewritten | approx                                                            |
-| Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx)     | (a)                                                               |
-| Other media commands                                                                | none                                                                                                                   | (c) hard trigger                                                  |
+| pptx                                                                                | Artboard                                                                                                                                                                    | Class                                                             |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `fade`; `appear`                                                                    | `'fade'`; `appear` with `duration: 1`                                                                                                                                       | (a)                                                               |
+| `flyIn` + `direction` left, right, top or bottom                                    | `'fly-left'`, `'fly-right'`, `'fly-down'`, `'fly-up'` (it comes _from_ that side)                                                                                           | (a)                                                               |
+| `zoom`; `wipe`, `wipeDown`                                                          | `'zoom'`; `'wipe'`                                                                                                                                                          | (a). `wipeDown` is approx (the artboard wipe runs left to right). |
+| `splitIn`                                                                           | `'barn-door'`, its subtype as `axis` and `inward` ([Animation presets](#animation-presets))                                                                                 | (a)                                                               |
+| `bounce`, `flipIn`                                                                  | `'fade'`                                                                                                                                                                    | approx                                                            |
+| `pulse`, `spin`, `grow`, `teeter` (emphasis)                                        | the same names (`grow` returns to its size at the end: approx)                                                                                                              | (a)                                                               |
+| `disappear`, `fadeOut`, `flyOut` + direction, `wipeOut`, `zoomOut`, `shrink` (exit) | `'disappear'`, `'fade-out'`, `'fly-out-*'`, `'wipe-out'`, `'zoom-out'`, `'shrink-turn'`                                                                                     | (a)                                                               |
+| A second effect on the same shape                                                   | one more of the element's `animations` (Add Animation)                                                                                                                      | (a)                                                               |
+| Media commands on a clip the browser plays                                          | `'play'`, `'pause'`, `'stop'`                                                                                                                                               | (a)                                                               |
+| `motionPath`                                                                        | `'path'` with `path` in page px                                                                                                                                             | (a)                                                               |
+| An unmodelled preset (`presetXml`)                                                  | its effect in [Animation presets](#animation-presets) (not exact: `animation.effect` approx), with `pptxPreset`; an id not listed: the nearest effect of its class (approx) | approx                                                            |
+| Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx)                                                          | (a)                                                               |
+| Other media commands                                                                | none                                                                                                                                                                        | (c) hard trigger                                                  |
 
 PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) is unmodelled, and its
 nearest effect is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written again
@@ -518,6 +519,73 @@ PowerPoint writes for every clip, a click on the clip that plays or pauses it, i
 clip's own player does that. Acceptance (`packages/pptx-artboard/tests/motion.test.ts`): `the
 import report names the slide of a click-triggered animation, and a save keeps it`, `a clip's
 own click to play, which PowerPoint writes for every video, is no trigger`.
+
+#### Animation presets
+
+`packages/pptx-artboard/src/anim-presets.ts` lists every PowerPoint animation preset by
+`presetClass` and `presetID`: 52 entrance, 31 emphasis, 52 exit and 65 motion-path presets
+(200), each with the name PowerPoint shows and the effect GladOffice plays.
+
+- Sources: ECMA-376 Part 1, 19.5.33 cTn (the attributes `presetClass`, `presetID` and
+  `presetSubtype`; the standard leaves the ids to the application). [MS-OI29500]
+  (revision 25.0, 2026-08-18) 2.1.1157 a says only that PowerPoint reads `presetID="0"`
+  as a custom effect; [MS-PPTX] (current revision) does not mention the preset ids. Neither
+  lists them, so the ids are PowerPoint's own as LibreOffice's preset table records them
+  (`oox/source/ppt/commontimenodecontext.cxx`, ids only); the reference recordings in
+  PowerPoint confirm them (TODO.md).
+- **Exact** (85): Appear, Fly In, Fade, Wipe, Zoom, Split (`barn-door`, its four subtypes
+  as `axis` and `inward`; motion/effects.md, 2.4), Wheel (`wheel`, subtype = `spokes`,
+  written with its `wheel(n)` filter), Box, Circle, Diamond and Plus opening
+  out (`iris` with `shape` rectangle, circle, diamond or cross; closing in, subtype 16,
+  plays opening out: approx, and is written back as 16); Grow/Shrink, Spin, Pulse, Teeter;
+  Disappear, Fly Out, Fade, Wipe, Zoom (exit); every motion path (its path data is played
+  as written). A Split is written with its subtype and that direction's `barn(…)` filter,
+  an iris from the centre as its shape's preset with its filter (the engine's one-filter
+  entrance); an iris off the centre stays a zoom (approx).
+- **Nearest** (115): every other entrance, emphasis and exit preset plays as the nearest
+  effect of its class (Blinds as `blinds`, Wedge as
+  `iris`, Checkerboard and Dissolve In as `pixel-resolve`, Rise Up and Float In as `rise`,
+  Falling In and Descend as `drop`, Swivel and Flip as `card-flip`, colour and font
+  emphasis as `pulse`, Lighten as `glow-up`, Wave as `wiggle`, Shimmer as `shake`; exits as
+  `fade-out`, `zoom-out`, `wipe-out`, `fly-out-*` or `shrink-turn`). The import report
+  says `animation.effect` approx, as before; no new strings.
+- **Round trip:** the import keeps the preset as `ElementAnimation.pptxPreset`
+  (`class:id:subtype`, e.g. `entr:3:10`). The export writes those ids on the effect's
+  `p:cTn`, with the nearest effect's behaviours, while the element's effect is still the
+  preset's (a fly or a wipe may change side); another effect drops it and is written with
+  its own preset. PowerPoint then names the preset but plays the behaviours written, so a
+  nearest effect still plays as the nearest effect there too. A changed side or axis is
+  written as the subtype that names it (Crawl Out turned to the left saves subtype 8). The engine writes a caller's preset of the effect's own class
+  (`SlideAnimation.preset`) and reads a motion path's preset ids (an unavoidable engine
+  edit, marked `Modified by GladOffice.`).
+- Bounce and Float entrances (`entr:26`, `entr:30`) and Float Out (`exit:30`), which the
+  engine models itself, import as `fade` or `shrink-turn` (approx) and keep their preset
+  too: the engine reads back a subtype its effect does not model, and the import falls
+  back to the engine's own default subtype (0). A `shrink-turn` not from a file is written
+  as Shrink & Turn (`exit:31`), as LibreOffice's table has it. The engine names `entr:30`/`exit:30`
+  Grow & Turn and Shrink & Turn while LibreOffice's table has Float there and Grow & Turn
+  at 31; reference recordings in PowerPoint settle it (TODO.md).
+- **Subtypes:** the subtype bits name sides as Fly In's do (1 top, 2 right, 4 bottom,
+  8 left). Crawl In plays as the fly from that side, Crawl Out as the fly out towards it,
+  Peek In as a wipe `from` it, Peek Out as a wipe out `to` it; Strips (a corner) as the
+  diagonal wipe from its left or right side; Blinds and Random Bars read 10 as
+  `axis: 'vertical'` (5, horizontal, is the default; LibreOffice's `convert_subtype` list
+  in the same file). Other subtypes play the preset's
+  default side and are still written back unchanged.
+
+Acceptance: `preset %i (%s) imports as its listed effect and saves with the same ids` (per
+class: entrance, emphasis, exit, motion path), `the %s entrance (%i:%i) keeps its ids`,
+`%s:%i:%i plays as %s %j and keeps its ids`, `Split %i plays as barn-door %j and saves with
+its subtype and filter`, `is dropped once the effect changes to another one`, `a changed side
+or axis writes the subtype that names it`, `%s:%i:%i edited to %j saves subtype %i and
+reopens the same`, `shrink-turn saves as Shrink & Turn`, `preset %i plays as iris %s and saves
+with its filter`, `an iris of the editor saves as its shape; off the centre it stays a zoom`,
+`a changed shape drops the kept preset`, `Wheel with %i spokes plays as wheel and saves with
+its filter`, `wheel sweeps its spokes round the centre`, `iris opens a rectangle, a diamond or a cross from
+the centre`, `an edited effect saves with its own preset`, `timing written with kept presets is
+schema-valid` (one per class; xmllint, where installed; docs/testing/e2e.md);
+(`packages/pptx-engine/tests/animation-incremental.test.ts`) `a changed preset is a changed
+animation, also beside another change`.
 
 Sounds: an effect's `p:subTnLst` sound (`p:sndTgt`) and a transition's `p:sndAc` import as
 `ElementAnimation.sound` and `Page.transitionSound` and export the same way
@@ -590,13 +658,57 @@ PowerPoint onto its own file, keeping what it cannot edit`.
 
 A layout renamed by the agent (`renameLayout`) gets its new name in its part's
 `<p:cSld name>` (written literally, whatever the name holds), on every later save too.
-The package's layouts are never added or deleted on a save, and a fresh write would lose
-what Slides does not model (document properties, charts, other masters, custom XML), so
-the agent's `addLayout` and `removeLayout` refuse a deck whose layouts are a PowerPoint
-file's (agent-editors.md, Slide masters and layouts). Acceptance
+A layout the agent added (`addLayout`; agent-editors.md, Slide masters and layouts) is
+written into the package before the slides (`writeAddedLayouts`), as the fresh export
+writes one (Slide master and layouts on export): a new `ppt/slideLayouts/slideLayoutN.xml`
+part with its shapes, its placeholders (the master's text styles, with the font, colour,
+size, weight and alignment of the placeholder's first level in its own `a:lstStyle`, all of
+them, since the save keeps the master part's text styles as the file has them whatever the
+deck's master now says) and its own background when it has one, its relationship to the first master, that master's
+relationship and `p:sldLayoutId` (the next free id of the range master and layout ids
+share) and a content type override. A layout copied from one of the file's (its
+`copyOf`, which `addLayout` with `copy` records, the first one's for a copy of a copy; also when
+that one is deleted in the same save or was taken out by an earlier one) is a copy of
+that part instead, and one an earlier save took out, back by an undo, is that part again, kept in
+the source map (`removed`) with the parts it used: date, footer and slide number boxes, a content
+placeholder's kind and whatever else the deck does not hold stay. Only what the deck changed is
+written into it: the name, the background, moved, deleted, changed and new shapes and placeholders;
+the stacking order; a changed date, footer or slide number box is only moved, and is in the export
+notice as a text left out. A layout without `copyOf`, or whose source is neither in the file nor
+in the source map, is written anew: nothing is guessed, and its date, footer and slide number boxes
+are in the notice. From there on the save goes by the part: each layout
+id that is not its part's path (`custom-<n>`) is read as that part, on this save and on
+every later one (the source map keys the part to the layout page, whose id no other added
+layout ever has; the deck as saved and the deck now are each read by their own layout
+pages, so a `custom-<n>` removed and one added since are two parts). A slide moved onto the
+new layout shows its shapes from the layout, as a new slide does, without a copy of its
+own, unless it hides the master's shapes (the user hid them, or an earlier save wrote them as
+the slide's own): then it writes the shown ones as its own, on every later Change Layout or undo too
+(`Change Layout, saved and undone, keeps the master shapes over the next save`). A layout the agent
+deleted (`removeLayout`) takes no slide on this save, not even a new page that follows a
+slide on it (that page goes on the first layout), and leaves the package with its
+relationship, its `p:sldLayoutId`, its content type and the pictures only it used. A fresh
+write would lose what Slides does not model (document properties, charts, other masters,
+custom XML), so it is never used for this. The parts written pass the OOXML schemas
+(`tools/ooxml-validate`, no new problem against the original). Acceptance
 (`packages/pptx-artboard/tests/master-ops-export.test.ts`): `an opened PowerPoint file
-keeps layout renames and master edits over two saves, and refuses adding or deleting a
-layout`.
+keeps layout renames and master edits over two saves`, `an opened PowerPoint file writes
+an added layout as a new part and removes a deleted one, save after save`, `a layout
+removed and added again between two saves is a new part, never the old one`, `a deleted
+layout is not kept for a new page that followed a slide on it (review r1)`, `an added
+layout's placeholder keeps the font, colour and size it differs from the master by`, `an
+added layout's placeholder is styled against the master as the file has it (review r2)`, `a
+slide moved between custom layouts sharing an id across saves goes on the new one (review
+r2)`, `a slide with the master's shapes moved onto a new layout still shows the layout's
+(review r2)`, `a slide duplicated as another moves onto an added layout keeps what only its
+file has`, `a copied layout has the frame its original's title takes from the master`, `an
+added layout's picture leaves the file with it, and an undo after the save writes both
+again`, `a deleted layout undone after the save has its part again, date, footer and content boxes
+included`, `a copied layout has every placeholder of its original, and the changes made to the
+copy`, `every layout copied and recoloured keeps its placeholders, its source deleted in the same
+save or not`, `a copy of a copy keeps the placeholders of the file, in the same save and after
+one`, `a copied layout has its shapes in the order the deck has them`, `a date, footer or number box
+a layout cannot keep, or whose change it cannot take, is in the notice`.
 
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its

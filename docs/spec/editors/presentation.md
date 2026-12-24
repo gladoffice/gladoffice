@@ -26,6 +26,10 @@ Part of [editors.md](../editors.md).
     groups (flattened into their children), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
+  - **Remotion project (Beta):** Export › For developers › Remotion project (.zip), and
+    `convert deck.glad|deck.pptx --to remotion`, write the deck as a Remotion project: each
+    slide a scene for its timing, its builds, transitions, notes (as comments) and sounds
+    ([video.md](../video.md), 13, Decks).
 - **Resize by kind** (owner decisions, 2026-11-09 and 2026-11-17). Design's Resize (the top
   bar button, File › Resize design and the canvas menu) offers every
   design size, never a video size; in Slides it offers only slide sizes (16:9, 4:3 and a
@@ -128,13 +132,16 @@ video sizes`.
       (Chromium and Firefox), and the pop-up first leaves full screen refused. Checked with
       Playwright 1.62 with the pop-up blocker on (Chromium without
       `--disable-popup-blocking`, Firefox with `dom.disable_open_during_load`), 2026-12-04:
-      the pop-up in the first click and full screen in the second hold in Chromium, Firefox
-      and WebKit; a pop-up opened while the page is full screen (Alt+F5 from Present, the
-      fallback button) keeps full screen in Chromium and leaves it in Firefox and WebKit,
+      the pop-up in the first click and full screen in the second hold in Chromium and
+      Firefox (the blocker-on E2E below); WebKit was checked once with a separate probe page,
+      and the blocker-on E2E skips it, so this claim is not under test there; a pop-up
+      opened while the page is full screen (Alt+F5 from Present, the fallback button) keeps full screen in Chromium and leaves it in Firefox and WebKit,
       where the show goes on in the window with the prompt. The browser is not fought.
     - **Starting from Present** (Alt+F5): Present puts the whole page full screen
       (`document.documentElement`), so the hand-off keeps the same full-screen element and
-      asks for nothing; the key press opens the presenter window.
+      asks for nothing; the key press opens the presenter window. A custom show goes on in
+      presenter view at the slide on show (`Alt+F5 from a custom show starts presenter view
+at the slide on show`, `PresenterView.controls.test.ts`).
     - **Two screens** (Window Management API, `window.getScreenDetails`, Chromium): only
       when the desktop spans more than one screen (`screen.isExtended`), on the full-screen
       click on the page (never on the first click, which opens the pop-up), the page asks for
@@ -158,15 +165,21 @@ video sizes`.
       source of truth. The presenter window's buttons, filmstrip, keys and wheel drive the
       show; so do the keys and the wheel on the audience page (arrows, N, P, Space,
       Home, End, B, W, the pen and laser keys, S, H, F for full screen). The audience page
-      shows the presenter's ink, laser and blank screen. The pop-up's `lang` and `dir`
-      follow a live language switch.
+      shows the presenter's ink, laser and blank screen, and the pen and laser work there
+      too, with the mouse on the slide: a stroke drawn there shows in the presenter window,
+      and a click with the pen or laser draws or points rather than putting the page full
+      screen (F still does). As in Present, Advance Slide › After waits while the pen or
+      laser is picked, in either window. The pop-up's `lang` and `dir` follow a live
+      language switch. Its styles follow the page's: only the style and stylesheet nodes
+      added or removed (and a style whose text changed) are copied, so a font rule arriving
+      later never re-imports the others (`components/show/head-mirror.ts`).
     - **Links** (2026-12-24): a click on a link in the presenter window, or on the audience
       page once it is full screen, does what it does in Present (one handler, `followLink` in
       `components/show/stage.ts`): a chosen slide, hidden or not, the first, last, next or
       previous slide, or a web address in a new tab, opened from the window that was clicked,
       as only that one may open it. A link to a deleted slide does nothing, nor does any link
       while the pen or the laser is up. In its window the page's click still goes full screen
-      first. A click beside a link turns no page here. A zoom with Return to zoom comes back
+      first (not with the pen or the laser). A click beside a link turns no page here. A zoom with Return to zoom comes back
       to its slide after its target (a section's last shown slide), as in Present; the presenter's
       next-slide preview shows that slide.
     - **Clips** (2026-12-24): a clip's copies in the two windows are one clip (`ShowClips`,
@@ -201,8 +214,15 @@ video sizes`.
       leaves full screen on the page. Closing the presenter window leaves the show running on the page,
       which the keys still drive.
     - **Presenter view's code fails to load** (offline, a stale chunk): presenter view is
-      switched off, its window closed and the page left as the editor, with the usual error
-      toast; Presenter view can be chosen again.
+      switched off, its window closed and the page left as the editor, out of full screen
+      (Alt+F5 from Present hands over full screen; the editor never stays full screen in
+      front of the audience), with the usual error toast; Presenter view can be chosen
+      again. While the code loads, the window the gesture opened closes with the page
+      (`pagehide`), and a window the presenter closed meanwhile counts as a closed pop-up
+      (Open presenter view), never as the presenter window.
+    - **One window per editor:** each Slides frame names its presenter window with a name of
+      its own (`gladoffice-presenter-<frame>`), so a second Slides tab never takes over
+      another tab's presenter window; a second start in the same frame reuses its window.
     - **Pop-up blocked or closed:** the show still starts, and the audience page shows a
       small "Open presenter view" button in its bottom corner (theme tokens; it fades with
       the prompt and comes back when the pointer moves; focusable, and visible while
@@ -223,7 +243,11 @@ presenter window stays on the laptop`, `placeShow puts the audience on an extern
 presenter on the current one`, `leaving full screen ends the show only when the audience
 page has the focus`, `full screen asked for after the pop-up opened ends the show however
 soon it is left`, `a presenter view that fails to load switches presenter view off and
-closes its window`; (`PresenterView.controls.test.ts`) `the audience page shows the slides
+closes its window`, `a presenter view that fails to load after Alt+F5 from Present leaves
+full screen`, `the window the gesture opened closes when the page goes while the code
+loads`, `a presenter window closed while the code loads is not taken`, `each frame names
+its presenter window on its own and reuses it`; (`head-mirror.test.ts`) `copies only the added
+or removed head nodes, and a changed style text`; (`PresenterView.controls.test.ts`) `the audience page shows the slides
 and the presenter window the notes`, `Esc on the audience page ends the show and closes the
 presenter window`, `Esc soon after the slides went full screen in the window ends the
 show`, `Esc puts the pen down first, and full screen left with the pen keeps the
@@ -235,6 +259,7 @@ presenter window leaves the show running, and Open presenter view brings it back
 the pop-up blocked the show runs and Open presenter view opens it`, `End show leaves
 presenter view on the slide shown` (and full screen), `F in the audience window asks for
 full screen there; other keys move the show`, `a click on the slides asks for full screen`,
+      `the pen draws on the audience page too, and the presenter window shows the ink`,
       `a link in the presenter window goes to its slide in both windows`, `a link on the audience
 page goes to its slide once it is full screen`, `a web link opens from the window clicked`,
       `Return to zoom comes back to the zoom’s slide in both windows, also from the last slide`,

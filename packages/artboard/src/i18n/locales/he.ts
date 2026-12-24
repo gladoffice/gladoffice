@@ -297,6 +297,8 @@ export default {
   'Pictures without alt text: {list}': 'תמונות ללא טקסט חלופי: {list}',
   'Picture|missing alt text': 'תמונה',
   '{count} more|missing alt text': 'ועוד {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'לא ניתן לשמור את ״חזרה עד להקשה על Esc״ ואת ״הצגה ללא הנפשה״ בקובץ PowerPoint זה',
   '{count} elements could not be exported to PowerPoint':
     'לא ניתן היה לייצא {count} רכיבים אל PowerPoint',
   'Show or hide the page strip': 'הצגה או הסתרה של סרגל העמודים',
@@ -1749,6 +1751,12 @@ export default {
   'Center down': 'מרכז לגובה',
   Blinds: 'תריסים',
   'Slats open to show it.': 'הלמלות נפתחות וחושפות אותו.',
+  'Two doors open from the middle, or close in from the edges.':
+    'שתי דלתות נפתחות מהמרכז או נסגרות מהקצוות פנימה.',
+  'Close in from the edges': 'סגירה מהקצוות פנימה',
+  Wheel: 'גלגל',
+  'Spokes sweep round from the middle to show it.': 'חישורים מסתובבים סביב המרכז וחושפים את הפריט.',
+  Spokes: 'חישורים',
   Slats: 'למלות',
   'Slats run': 'כיוון הלמלות',
   Vertical: 'אנכי',

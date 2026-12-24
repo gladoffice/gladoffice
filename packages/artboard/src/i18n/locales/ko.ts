@@ -297,6 +297,8 @@ export default {
   'Pictures without alt text: {list}': '대체 텍스트가 없는 이미지: {list}',
   'Picture|missing alt text': '이미지',
   '{count} more|missing alt text': '외 {count}개',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '“Esc 키를 누를 때까지 반복”과 “애니메이션 없이 표시” 설정을 이 PowerPoint 파일에 저장할 수 없습니다',
   '{count} elements could not be exported to PowerPoint':
     '요소 {count}개를 PowerPoint로 내보내지 못했습니다',
   'Show or hide the page strip': '페이지 목록 표시 또는 숨기기',
@@ -1760,6 +1762,13 @@ export default {
   'Center down': '중심 세로 위치',
   Blinds: '블라인드',
   'Slats open to show it.': '슬랫이 열리며 나타납니다.',
+  'Two doors open from the middle, or close in from the edges.':
+    '가운데에서 문 두 짝이 열리거나 양쪽 가장자리에서 가운데로 닫힙니다.',
+  'Close in from the edges': '가장자리에서 가운데로 닫기',
+  Wheel: '바퀴',
+  'Spokes sweep round from the middle to show it.':
+    '바퀴살이 중심을 축으로 돌면서 요소를 드러냅니다.',
+  Spokes: '바퀴살 수',
   Slats: '슬랫 수',
   'Slats run': '슬랫 방향',
   Vertical: '세로',

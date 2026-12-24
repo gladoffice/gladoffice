@@ -227,6 +227,8 @@ export type AnimationEffect =
   /** masks and pictures, text and numbers, material reveals and assembly signatures (docs/spec/motion.md, 9.9) */
   | 'iris'
   | 'diagonal-wipe'
+  | 'barn-door'
+  | 'wheel'
   | 'blinds'
   | 'torn-reveal'
   | 'focus-in'
@@ -382,14 +384,14 @@ export interface ElementAnimation {
   sync?: string
   /** a text effect's segments: lines, words or graphemes (docs/spec/motion.md, 1.9) */
   split?: 'line' | 'word' | 'grapheme'
-  /**
-   * an automatic step's start, ms on the page's (a video scene's) clock: it starts then
+  /** an automatic step's start, ms on the page's (a video scene's) clock: it starts then
    * whatever its order, delay, sync and its element's time; a later step without one
-   * counts its delay from it (docs/spec/video.md, 1, Absolute starts)
-   */
+   * counts its delay from it (docs/spec/video.md, 1, Absolute starts) */
   at?: number
   /** the sound it plays when it starts (docs/spec/sound-effects.md); automatic and click steps only */
   sound?: EffectSound
+  /** its PowerPoint preset, `class:id:subtype` (docs/spec/pptx-mapping.md, Animation presets) */
+  pptxPreset?: string
 }
 
 /**
@@ -1004,6 +1006,7 @@ export interface MasterPage {
   ownBackground?: boolean
   /** a layout that does not show the master's shapes (PowerPoint's showMasterSp="0") */
   hidesMaster?: boolean
+  copyOf?: { id: string; elements: Record<string, string> } // its source (design-editing.md)
   /** its background, its own shapes and its placeholder boxes (role and prompt) */
   page: Page
 }

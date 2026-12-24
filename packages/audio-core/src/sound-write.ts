@@ -209,8 +209,9 @@ export function writeSoundInfo(
   if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
   if (toSource && dropped.length) throw new InfoNotWritten(cannotHold(dropped))
   const blocks = source && kind === 'flac' ? flacCarried(source) : []
-  // a new encode given no Info holds none (its encoder writes no tags)
-  if (!Object.keys(kept).length && !blocks.length && !items.length)
+  // a new encode given no Info holds none (its encoder writes no tags); a FLAC still gets its
+  // comment block and PADDING here (withTags), never in the encoder, so it is copied once
+  if (!Object.keys(kept).length && !blocks.length && !items.length && kind !== 'flac')
     return { bytes, dropped, held: {} }
   // authors nobody edited keep every role the source's tags give a name (Lennon in both the
   // artist and the composer tag), which the Info cannot say

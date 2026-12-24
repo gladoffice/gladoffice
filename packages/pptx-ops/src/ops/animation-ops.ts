@@ -49,7 +49,10 @@ export interface AnimationEntry {
   motionPath?: string
   /** the file's effect has no modeled writer: `effect` is the closest approximation, the bytes are kept verbatim */
   custom?: true
-  /** presetID/presetClass/presetSubtype of such a kept-verbatim effect */
+  /**
+   * presetID/presetClass/presetSubtype of such a kept-verbatim effect, of a preset motion
+   * path, or of a subtype the effect does not model (Split's directions)
+   */
   preset?: { id: number; cls: string; sub: number }
 }
 

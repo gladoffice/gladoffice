@@ -22,6 +22,16 @@ export const LINE_STYLES: readonly ParamOption[] = [
   { value: 'stitch', label: 'Stitched' },
   { value: 'chalk', label: 'Chalk' },
 ]
+export const AXES: readonly ParamOption[] = [
+  { value: 'horizontal', label: 'Horizontal' },
+  { value: 'vertical', label: 'Vertical' },
+]
+export const IRIS_SHAPES: readonly ParamOption[] = [
+  { value: 'circle', label: 'Circle' },
+  { value: 'rectangle', label: 'Rectangle' },
+  { value: 'diamond', label: 'Diamond' },
+  { value: 'cross', label: 'Cross' },
+]
 
 /** a named point of a group's bounds (orders.ts Origin) */
 export const ORIGIN_POINTS: readonly ParamOption[] = [

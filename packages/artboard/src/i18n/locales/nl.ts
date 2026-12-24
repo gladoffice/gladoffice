@@ -300,6 +300,8 @@ export default {
   'Pictures without alt text: {list}': 'Afbeeldingen zonder alternatieve tekst: {list}',
   'Picture|missing alt text': 'Afbeelding',
   '{count} more|missing alt text': 'nog {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '‘Herhalen tot Esc’ en ‘Geen animatie’ konden niet worden opgeslagen in dit PowerPoint-bestand',
   '{count} elements could not be exported to PowerPoint':
     '{count} elementen konden niet naar PowerPoint worden geëxporteerd',
   'Show or hide the page strip': 'Paginastrook tonen of verbergen',
@@ -1767,6 +1769,13 @@ export default {
   'Center down': 'Midden verticaal',
   Blinds: 'Jaloezieën',
   'Slats open to show it.': 'Lamellen openen zich en tonen het.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Twee deuren openen vanuit het midden of sluiten vanaf de randen.',
+  'Close in from the edges': 'Sluiten vanaf de randen',
+  Wheel: 'Wiel',
+  'Spokes sweep round from the middle to show it.':
+    'De spaken draaien vanuit het midden en maken het element zichtbaar.',
+  Spokes: 'Spaken',
   Slats: 'Lamellen',
   'Slats run': 'Richting lamellen',
   Vertical: 'Verticaal',

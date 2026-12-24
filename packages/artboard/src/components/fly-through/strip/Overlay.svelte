@@ -5,6 +5,8 @@
   import { flyThroughStops, type FlyThroughTarget } from '../../../fly-through/edit'
   import { flyThroughTrack } from '../../../fly-through/track'
   import { PARALLAX, stripScene } from '../../../fly-through/strip/world'
+  // stripScene reads the themes' registry, which the theme list fills
+  import '../../../fly-through/strip/themes'
   import {
     deleteItem,
     moveItem,

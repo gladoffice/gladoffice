@@ -298,6 +298,8 @@ export default {
   'Pictures without alt text: {list}': 'Hình ảnh không có văn bản thay thế: {list}',
   'Picture|missing alt text': 'Hình ảnh',
   '{count} more|missing alt text': 'và {count} hình ảnh khác',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Không thể lưu “Lặp đến khi nhấn Esc” và “Trình chiếu không có hiệu ứng chuyển động” trong tệp PowerPoint này',
   '{count} elements could not be exported to PowerPoint':
     'Không thể xuất {count} phần tử sang PowerPoint',
   'Show or hide the page strip': 'Hiện hoặc ẩn dải trang',
@@ -1760,6 +1762,13 @@ export default {
   'Center down': 'Tâm theo chiều dọc',
   Blinds: 'Rèm lá',
   'Slats open to show it.': 'Các thanh rèm mở ra để lộ nội dung.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Hai cánh cửa mở ra từ giữa hoặc khép lại từ hai mép.',
+  'Close in from the edges': 'Khép lại từ hai mép',
+  Wheel: 'Bánh xe',
+  'Spokes sweep round from the middle to show it.':
+    'Các nan hoa quét vòng từ tâm để dần hiện nội dung.',
+  Spokes: 'Nan hoa',
   Slats: 'Số thanh',
   'Slats run': 'Hướng thanh',
   Vertical: 'Dọc',

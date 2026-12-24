@@ -4,7 +4,8 @@ import type { FlyThroughKind } from '../types-fly-through'
 import type { FlyThroughKindModule } from './kind'
 
 const loaders: Record<FlyThroughKind, () => Promise<{ kind: FlyThroughKindModule }>> = {
-  strip: () => import('./strip/index'),
+  // the editor draws with every theme; an exported runtime gets its one from its data
+  strip: () => Promise.all([import('./strip/index'), import('./strip/themes')]).then(([m]) => m),
   // the editor draws and redraws posters; the exported runtime (site/model.ts) does neither
   model: () =>
     Promise.all([
@@ -19,10 +20,10 @@ const loaders: Record<FlyThroughKind, () => Promise<{ kind: FlyThroughKindModule
       )
       return kind
     }),
-  road: () => import('./road/index'),
+  road: () => Promise.all([import('./road/index'), import('./road/themes')]).then(([m]) => m),
   // three.js only when a space needs WebGL; the plain runtime (site/space.ts) has none
   space: () =>
-    import('./space/index').then((m) => {
+    Promise.all([import('./space/index'), import('./road/themes')]).then(([m]) => {
       m.setSpaceGl(
         () => import('./space/webgl'),
         () => import('./space/bodies/maps').then((b) => b.BODY_MAPS),

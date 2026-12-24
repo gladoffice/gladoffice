@@ -12,6 +12,7 @@
     pageHeight,
     showOrder,
     showStart,
+    showEnd,
     stepShown,
   } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
@@ -277,8 +278,8 @@
   const moves = {
     next: forward,
     previous: back,
-    first: () => go(stepShown(doc.pages, -1, 1, order)),
-    last: () => go(stepShown(doc.pages, doc.pages.length, -1, order), 'back'),
+    first: () => go(showEnd(doc.pages, 1, index, order)),
+    last: () => go(showEnd(doc.pages, -1, index, order), 'back'),
     end: exit,
     pause: () => (paused = !paused),
     hidden: () => {
@@ -379,6 +380,9 @@
       // Alt+F5: the presenter view of a deck, at the slide on show
       if (e.key === 'F5' && e.altKey && resolveKind(doc) === 'deck') {
         e.preventDefault()
+        // a rehearsal is timed here and asks to keep its timings on ending: no hand-off, so
+        // that question never opens over the audience's show
+        if (rehearsing) return
         // the custom show playing goes on in the presenter view
         const show = ui.customShow
         handOff = true
@@ -456,8 +460,12 @@
         timer = setTimeout(() => {
           // this slide's timer only: once the show has moved on it stops
           if (stopped || index !== shown) return
-          if (paused || tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid)
+          if (paused || tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid) {
+            // a looping show of one slide with nothing left to play has nothing to wait for
+            if (looping && nextIndex === index && clickAt >= (shownTimeline?.clicks.length ?? 0))
+              return
             return tick()
+          }
           const builds = clickAt
           forward()
           // still on this slide (a build played): wait again; a looping show of one slide

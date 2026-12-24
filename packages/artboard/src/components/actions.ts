@@ -289,6 +289,8 @@ export function startPresenter(): void {
     ui.presenter = false
     ui.customShow = null
     dropPresenter()
+    // Alt+F5 from Present handed its full screen over: the editor never stays full screen
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
   })
 }
 

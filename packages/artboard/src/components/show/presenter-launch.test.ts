@@ -56,6 +56,8 @@ function host(options: {
   }
   return { win: win as unknown as Window, calls, root }
 }
+/** this frame's presenter window name */
+const NAME = expect.stringMatching(/^gladoffice-presenter-/)
 const twoScreens = () => Promise.resolve({ screens: [laptop, projector], currentScreen: laptop })
 
 afterEach(() => {
@@ -69,9 +71,7 @@ describe('starting presenter view', () => {
     const page = host({ popup, extended: true, details: twoScreens })
     beginPresenter(page.win)
     // before the gesture's handler returns; full screen would use up the gesture
-    expect(page.calls).toEqual([
-      ['open', '', 'gladoffice-presenter', 'popup=yes,width=1280,height=720'],
-    ])
+    expect(page.calls).toEqual([['open', '', NAME, 'popup=yes,width=1280,height=720']])
     expect(takePresenter(page.win)).toBe(popup)
   })
 
@@ -87,6 +87,39 @@ describe('starting presenter view', () => {
     const page = host({ popup })
     expect(takePresenter(page.win)).toBe(popup)
     expect(page.calls.map((c) => c[0])).toEqual(['open'])
+  })
+
+  it('the window the gesture opened closes when the page goes while the code loads', () => {
+    const close = vi.fn()
+    const page = host({ popup: { close, closed: false } as unknown as Window })
+    const listeners: Record<string, () => void> = {}
+    ;(page.win as unknown as { addEventListener: unknown }).addEventListener = (
+      type: string,
+      fn: () => void,
+    ) => (listeners[type] = fn)
+    beginPresenter(page.win)
+    listeners.pagehide!()
+    expect(close).toHaveBeenCalledTimes(1)
+  })
+
+  it('a presenter window closed while the code loads is not taken', () => {
+    const page = host({ popup: { closed: true } as unknown as Window })
+    beginPresenter(page.win)
+    expect(takePresenter(page.win)).toBeNull()
+  })
+
+  it('each frame names its presenter window on its own and reuses it', async () => {
+    const page = host({})
+    openPresenterWindow(page.win)
+    openPresenterWindow(page.win)
+    const [first, again] = page.calls.map((c) => c[2] as string)
+    expect(first).toMatch(/^gladoffice-presenter-\w+$/)
+    expect(again).toBe(first)
+    // another frame loads its own copy of the module
+    vi.resetModules()
+    const other = await import('./presenter-launch')
+    other.openPresenterWindow(page.win)
+    expect(page.calls[2]![2]).not.toBe(first)
   })
 
   it('a click on the slides puts them full screen on this screen', async () => {
@@ -137,7 +170,7 @@ describe('starting presenter view', () => {
     expect(page.calls.at(-1)).toEqual([
       'open',
       '',
-      'gladoffice-presenter',
+      NAME,
       'popup=yes,left=0,top=25,width=1920,height=1055',
     ])
   })
@@ -162,7 +195,7 @@ describe('starting presenter view', () => {
     expect(page.calls.at(-1)).toEqual([
       'open',
       '',
-      'gladoffice-presenter',
+      NAME,
       'popup=yes,left=0,top=25,width=1920,height=1055',
     ])
   })

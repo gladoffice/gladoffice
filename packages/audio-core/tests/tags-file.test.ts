@@ -778,6 +778,17 @@ describe("a sound file's own tags", () => {
       ...more,
     })
 
+  it('a tagged FLAC export is copied once: encodeAudio writes the bare stream, writeSoundInfo the comments and PADDING', async () => {
+    const { encodeAudio } = await import('../src/encoders/encode')
+    const bare = await encodeAudio(tone, 8000, 'flac')
+    expect(bare).toEqual(plainFlac)
+    // tagged or not, a new encode leaves writeSoundInfo with its comment block and PADDING
+    expect(writeSoundInfo(bare, {}, ENCODED).bytes).toEqual(withTags(bare, undefined))
+    const tagged = writeSoundInfo(bare, { title: 'Radio', keywords: ['radio'] }, ENCODED)
+    expect(tagged.bytes).toEqual(withTags(bare, { title: 'Radio' }))
+    expect(tagged.held).toEqual({ title: 'Radio' })
+  })
+
   it('review r11: an Info-only save encodes a WAV or FLAC again with its own writer; any other file refuses, never encodes', () => {
     // tags are never rewritten in place (owner decision, 2026-12-07)
     expect(plan(floatWav([0.5]))).toMatchObject({

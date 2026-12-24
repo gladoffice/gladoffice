@@ -298,6 +298,8 @@ export default {
   'Pictures without alt text: {list}': 'Obrázky bez alternativního textu: {list}',
   'Picture|missing alt text': 'Obrázek',
   '{count} more|missing alt text': 'a ještě {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Do tohoto souboru PowerPoint se nepodařilo uložit nastavení „Opakovat do stisknutí Esc“ a „Zobrazit bez animací“',
   '{count} elements could not be exported to PowerPoint':
     'Prvky, které se nepodařilo exportovat do PowerPointu: {count}',
   'Show or hide the page strip': 'Zobrazit nebo skrýt pás stránek',
@@ -1761,6 +1763,13 @@ export default {
   'Center down': 'Střed svisle',
   Blinds: 'Žaluzie',
   'Slats open to show it.': 'Lamely se otevřou a objekt odhalí.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Dvě křídla se otevírají od středu nebo zavírají od okrajů.',
+  'Close in from the edges': 'Zavírat od okrajů',
+  Wheel: 'Kolo',
+  'Spokes sweep round from the middle to show it.':
+    'Paprsky se otáčejí kolem středu a postupně odhalují prvek.',
+  Spokes: 'Paprsky',
   Slats: 'Lamely',
   'Slats run': 'Směr lamel',
   Vertical: 'Svisle',

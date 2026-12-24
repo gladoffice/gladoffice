@@ -22,6 +22,7 @@ import {
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS, P14, P15 } from './transitions'
+import { irisPreset, keptPreset, splitSub, wheelSub } from './anim-presets'
 import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX } from './units'
@@ -215,7 +216,11 @@ function timing(
     // a group's step on its next child plays with the one before, not its delay later
     const again = animation === last
     last = animation
-    const preset = animationPreset(animation.effect)!
+    // an iris from the centre is PowerPoint's Circle, Box, Diamond or Plus (one filter)
+    const shaped = animation.effect === 'iris' ? irisPreset(animation.params) : null
+    const preset: NonNullable<ReturnType<typeof animationPreset>> = shaped
+      ? { effect: 'splitIn' }
+      : animationPreset(animation.effect)!
     // effects PowerPoint plays as another one; a group's wipe clips each child on its own
     if (preset.lossy || (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut')))
       note(animation.effect)
@@ -260,6 +265,18 @@ function timing(
       delayMs: again ? 0 : animation.delay,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     }
+    // the PowerPoint preset it came from keeps its name (docs/spec/pptx-mapping.md, Animation
+    // presets); a Split's subtype is always its params', an iris names its shape
+    const named =
+      animation.effect === 'barn-door'
+        ? { cls: 'entr', id: 16, sub: splitSub(animation.params) }
+        : animation.effect === 'wheel'
+          ? { cls: 'entr', id: 21, sub: wheelSub(animation.params) }
+          : (keptPreset(animation.pptxPreset, animation.effect, animation.params) ??
+            shaped ??
+            // the engine writes its shrink as id 30, Float Out in LibreOffice's table
+            (animation.effect === 'shrink-turn' ? { cls: 'exit', id: 31, sub: 0 } : null))
+    if (named) effect.preset = named
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
       const build = chartBuild(effect, chart, Number(animation.params?.stagger ?? 60) || 0)
       if (animation.sound !== undefined) sounds.set(build[0]!, animation.sound)

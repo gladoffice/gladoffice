@@ -299,6 +299,8 @@ export default {
   'Pictures without alt text: {list}': 'Изображения без замещающего текста: {list}',
   'Picture|missing alt text': 'Изображение',
   '{count} more|missing alt text': 'и ещё {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Не удалось сохранить параметры «Повторять до нажатия Esc» и «Показать без анимации» в этом файле PowerPoint',
   '{count} elements could not be exported to PowerPoint':
     'Не удалось экспортировать в PowerPoint элементов: {count}',
   'Show or hide the page strip': 'Показать или скрыть ленту страниц',
@@ -1763,6 +1765,13 @@ export default {
   'Center down': 'Центр по вертикали',
   Blinds: 'Жалюзи',
   'Slats open to show it.': 'Планки раскрываются и показывают объект.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Две створки открываются от центра или закрываются от краёв.',
+  'Close in from the edges': 'Закрывать от краёв',
+  Wheel: 'Колесо',
+  'Spokes sweep round from the middle to show it.':
+    'Спицы вращаются вокруг центра, постепенно открывая элемент.',
+  Spokes: 'Спицы',
   Slats: 'Планки',
   'Slats run': 'Направление планок',
   Vertical: 'Вертикально',

@@ -1571,6 +1571,28 @@
       "status": "covered"
     },
     {
+      "id": "effect.wheel",
+      "label": "Wheel",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/anim-presets.test.ts › spokes plays as wheel and saves with its filter",
+        "packages/pptx-artboard/tests/anim-presets.test.ts › wheel sweeps its spokes round the centre"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.barn-door",
+      "label": "Split",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/anim-presets.test.ts › plays as barn-door",
+        "packages/pptx-artboard/tests/anim-presets.test.ts › barn-door opens from the middle line, or closes in from the edges"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "effect.diagonal-wipe",
       "label": "Diagonal wipe",
       "surface": "panel",

@@ -11,6 +11,7 @@ import {
   snakeCase,
   type JsonSchema,
   type OpCatalogBody,
+  type OpFailure,
 } from '@gladoffice/platform/op-catalog'
 import { OP_SCHEMAS, type MusicOpName, MUSIC_OP_NAMES, type MusicOp } from './schemas'
 
@@ -222,6 +223,30 @@ function standaloneOp<N extends 'transcribeAudio' | 'detectTempo'>(
   const op = normalizeOp(opAliasIndex(musicOpCatalogBody().ops), ops[0])
   if ((op as { op?: unknown } | null)?.op !== name) return
   return OP_SCHEMAS[name].safeParse(op).data as Extract<MusicOp, { op: N }> | undefined
+}
+
+/** The ops a host resolves from a file, each sent alone, and the file each names. */
+const SENT_ALONE: Record<string, string> = {
+  importScore: 'a score file',
+  transcribeAudio: 'an audio file',
+  detectTempo: 'an audio file',
+}
+
+/**
+ * The refusal of a batch of several ops that holds an op sent alone, naming the first such
+ * op, so the editor, the CLI and MCP name the same one (music/hum.md, In the editor's AI panel)
+ */
+export function sentAloneFailure(ops: unknown[]): OpFailure | undefined {
+  if (ops.length < 2) return
+  const names = ops.map(
+    (op) => (normalizeOp(opAliasIndex(musicOpCatalogBody().ops), op) as { op?: unknown })?.op,
+  )
+  const index = names.findIndex(
+    (name) => typeof name === 'string' && Object.hasOwn(SENT_ALONE, name),
+  )
+  if (index < 0) return
+  const op = names[index] as string
+  return { index, op, reason: 'op_rejected', error: `Send ${op} alone with ${SENT_ALONE[op]}.` }
 }
 
 /** A validated standalone transcribeAudio op, for the host to read its file and resolve. */

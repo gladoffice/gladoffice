@@ -297,6 +297,8 @@ export default {
   'Pictures without alt text: {list}': 'बिना वैकल्पिक पाठ वाली तस्वीरें: {list}',
   'Picture|missing alt text': 'तस्वीर',
   '{count} more|missing alt text': 'और {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '“Esc दबाने तक दोहराएँ” और “बिना एनिमेशन दिखाएँ” इस PowerPoint फ़ाइल में सहेजे नहीं जा सके',
   '{count} elements could not be exported to PowerPoint':
     '{count} तत्व PowerPoint में निर्यात नहीं हो सके',
   'Show or hide the page strip': 'पेज स्ट्रिप दिखाएँ या छिपाएँ',
@@ -1764,6 +1766,13 @@ export default {
   'Center down': 'केंद्र ऊर्ध्वाधर',
   Blinds: 'ब्लाइंड्स',
   'Slats open to show it.': 'पट्टियाँ खुलकर इसे दिखाती हैं।',
+  'Two doors open from the middle, or close in from the edges.':
+    'दो पल्ले बीच से खुलते हैं या किनारों से बीच की ओर बंद होते हैं।',
+  'Close in from the edges': 'किनारों से बंद करें',
+  Wheel: 'पहिया',
+  'Spokes sweep round from the middle to show it.':
+    'केंद्र से घूमती तीलियाँ एलिमेंट को दिखाती हैं।',
+  Spokes: 'तीलियाँ',
   Slats: 'पट्टियाँ',
   'Slats run': 'पट्टियों की दिशा',
   Vertical: 'ऊर्ध्वाधर',

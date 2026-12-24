@@ -54,6 +54,8 @@
 
     "iris": { "kind": "entrance", "ms": 1000, "fallback": "zoom" },
     "diagonal-wipe": { "kind": "entrance", "ms": 1000, "fallback": "wipe" },
+    "barn-door": { "kind": "entrance", "ms": 500, "fallback": "wipe" },
+    "wheel": { "kind": "entrance", "ms": 500, "fallback": "wipe" },
     "blinds": { "kind": "entrance", "ms": 900, "fallback": "wipe" },
     "torn-reveal": { "kind": "entrance", "ms": 1000, "fallback": "wipe" },
     "focus-in": { "kind": "entrance", "ms": 900, "fallback": "fade" },

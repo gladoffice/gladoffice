@@ -96,6 +96,16 @@ const CURVES = {
   'ease-in-out': [0.42, 0, 0.58, 1],
 } satisfies Record<string, [number, number, number, number]>
 
+/** the four numbers of a cubic easing (a curve of the set or `cubic-bezier(…)`), else undefined */
+export function bezierOf(spec: string | undefined): [number, number, number, number] | undefined {
+  if (!spec) return undefined
+  if (spec in CURVES) return [...CURVES[spec as keyof typeof CURVES]]
+  const n = /^cubic-bezier\(([^)]*)\)$/.exec(spec)?.[1]!.split(',').map(Number)
+  return n?.length === 4 && n.every(Number.isFinite)
+    ? (n as [number, number, number, number])
+    : undefined
+}
+
 /** the ids an element's `easing` may name (docs/spec/motion.md, 1.4) */
 export const EASING_IDS = [
   'settle',

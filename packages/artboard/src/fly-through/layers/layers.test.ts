@@ -24,6 +24,9 @@ import { layersMarkup } from './svg'
 import { StripIds } from '../strip/render'
 import * as part from './part'
 import { setLayersPart } from './hook'
+// every theme, as the app's kind loader gives the editor (../load)
+import '../strip/themes'
+import '../road/themes'
 
 // the kinds take the layers' code from the hook, as the editor registers it (12.3)
 setLayersPart(part)
