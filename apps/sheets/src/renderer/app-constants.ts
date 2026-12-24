@@ -181,6 +181,8 @@ export const DV_EDIT_COMMAND_PATTERN =
   /^sheets?\.command\.(addDataValidation|updateDataValidationRuleRange|update-data-validation-(?:setting|options)|clear-range-data-validation|remove-data-validation-rule|remove-all-data-validation)$/
 export const FILTER_COMMAND_PATTERN =
   /^sheet\.command\.(set-filter-criteria|set-filter-range|smart-toggle-filter|clear-filter-criteria|remove-sheet-filter|re-calc-filter)$/
+/// The panel of a table's own button: the save reads the sheet's filter only, not this one.
+export const SET_TABLE_FILTER_COMMAND = 'sheet.command.set-table-filter'
 // Sheet management is journaled and replayed at save time. Renames rewrite
 // qualified references file-side; adds create blank parts; removals fail
 // closed when referenced.

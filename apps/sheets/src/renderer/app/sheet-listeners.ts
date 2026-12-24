@@ -83,6 +83,7 @@ import {
   SET_ZOOM_COMMAND,
   pixelsToCharacterWidth,
   SET_RANGE_VALUES_COMMAND,
+  SET_TABLE_FILTER_COMMAND,
   STRUCTURAL_EDIT_COMMAND_PATTERN,
   CF_RULE_COMMAND_PATTERN,
   SORT_COMMAND_PATTERN,
@@ -844,6 +845,11 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         event.cancel = true
         showToast(t('appTableFilterNoEdit'), 'info')
       }
+      return
+    }
+    if (event.id === SET_TABLE_FILTER_COMMAND) {
+      event.cancel = true
+      showToast(t('appTableFilterNoEdit'), 'info')
       return
     }
     if (event.id === AUTO_FILL_COMMAND && !state.flags.preloadComplete) {
