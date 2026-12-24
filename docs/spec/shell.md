@@ -3076,7 +3076,9 @@ tab is recorded opens in a tab of its own`, also from Recent files). Where readi
       the person opens from Recent files is read as it comes, and the 3 s count from the last part
       that came (in the desktop app, parts of 1 MB), so a large one on a slow drive that does answer
       opens as it is on disk, however long it takes. After 1 s a notice says that it is opening, with
-      Cancel; other work goes on, and whoever has gone to another tab stays there when it opens. The last
+      Cancel; other work goes on, and whoever has gone to another tab stays there when it opens. A
+      reading given up stores nothing and changes no handle, and a file whose handle was set
+      meanwhile (another opening of it, a save) is read again, never opened from the older copy. The last
       session's files (and a package folder) have 3 s in all, as the tabs wait for them; they are
       read together, so several such files are waited for once. Only the read
       for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
