@@ -42,7 +42,7 @@ export const PressSelectionSync = Extension.create({
         // a redraw before that `selectionchange` would put the old caret back on the page.
         view(view) {
           const { domObserver } = view as unknown as { domObserver: { flush(): void } }
-          const read = (event: Event) => {
+          const read = (event: Event & { isComposing?: boolean }) => {
             if (!view.composing && !isComposing(event)) domObserver.flush()
           }
           const types = ['mouseup', 'keydown', 'beforeinput', 'paste', 'cut', 'copy']
