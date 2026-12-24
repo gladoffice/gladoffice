@@ -239,6 +239,7 @@ track name alone keeps an MP3 as it is`), no Info change
   Acceptance: `packages/audio-core/tests/tags-file.test.ts`: `readSoundTags reads back what
 each format was tagged with, roles from the tags`, `readSoundTags reads ID3v2.3 UTF-16
 frames, its date and time frames as one date, and leaves out what a field cannot hold`,
+  `readSoundTags reads the year of an ID3v2.4 tag stored as TYER, and TDRC before it`,
   `readSoundTags reports tags it cannot read with certainty as unreadable, never as none`,
   `readSoundTags assembles an Ogg's comment packet across pages, and a cut one is unreadable`,
   `infoFault refuses an Info edit a save into the file cannot take: a field the format has no
