@@ -673,27 +673,51 @@ last column (XFD) are LET names, not a column range`.
   writes it, or not at all:
   - a number: `-`, digits with the region's group separator only between groups of three
     (`1.234,5`, never `192.168.1.1` or `1.5` in Germany), the region's decimal separator, an
-    exponent; a typed one may end in `%`. A space-like group separator accepts any space, the
-    Swiss `’` also `'`. `+`, a leading `0` (`007`) and integers past 15 digits are not read;
+    exponent; a typed one may end in `%`, also after a space (`12,5 %`), and may begin with `+`
+    unless spaces group it (`+33 123 456` is a telephone number). A space-like group separator accepts any space, the
+    Swiss `’` also `'`. A CSV's `+`, a leading `0` (`007`) and integers past 15 digits are not read;
   - a date: day, month and year in the order of the region's short date, split by `.`, `/` or
     `-` (`9.3.2016`, `09/03/16`), or year first with four digits (`2016-03-09`; day before month only where the short date
     has it so, `yyyy-dd-mm` in Kyrgyzstan); two-digit
     years are 1930–2029; the cell takes the region's short date (format 14). A typed date may
-    leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`), and may end in a
+    leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`) or the day (`1/2024`:
+    the first of the month, format `m/yyyy`), and may end in a
     24-hour time after a space (`9.3.2016 14:30`; seconds are kept in the value, as Excel
     keeps them): the cell takes the region's short date with `hh:mm`, which Save writes as
-    format 22.
+    format 22;
+  - typed only, in every region, en-US too (Univer reads none of them): an amount with a
+    currency sign or code before or after it (`$5.50`, `5,50 €`; the cell takes the sign in
+    its format, `#,##0.00 "€"`), a number in brackets as a negative one (`(1,234)`, shown in
+    brackets), the two as an accounting format draws them (`$ (1,234.50)`, `-   5,50 €`), and
+    hours over 24 (`25:30`, `25:30:15`: format `[h]:mm`, `[h]:mm:ss`). Letters count as a sign only when they are a currency's (`CHF`, `kr`, `zł`).
 
-  Typing (`apps/sheets/src/renderer/region-typing.ts`; not in en-US, where Univer's own
-  reading stays): the cell editor and the formula bar show a number with the region's decimal
-  separator (`1,5`, a percent `150,5%`), and Enter reads the text with `regionValue` before
-  Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
-  as Univer would read it as en-US; anything else (`TRUE`, `14:30`, `5 %`) goes on to
+  Typing (`apps/sheets/src/renderer/region-typing.ts`; in en-US only the amounts above, the
+  rest stays Univer's own reading): the cell editor and the formula bar show a number with the
+  region's decimal separator (`1,5`, a percent `150,5%`), and Enter reads the text with
+  `regionValue` before Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
+  as Univer would read it as en-US, unless it names a month (`May 5, 2024`); anything else (`TRUE`, `14:30`, `5 %`) goes on to
   Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). A cell, row or
   column formatted as Text is left to Univer (which, as in en-US, checks the cell's own
   format only); rich text Univer keeps as text (a superscript `10²`, a link, two paragraphs)
   is left to it; formulas keep en-US syntax (`=1.5*2`); a date in a
   1904 date system workbook is 1,462 days less.
+
+  Text that arrives in other ways is read as if it were typed, by the same
+  `regionTypedCell`:
+  - a paste from outside, plain text or HTML (`region-paste.ts`). A number format that
+    Excel's HTML names is used, but outside en-US not where the cell's text has a digit and
+    `.`, `,` or `/`, as Univer would read it as en-US. A cell or column formatted as Text keeps
+    the text, Paste Values keeps the cell's own format, and one
+    Undo restores everything. Cells copied inside GladOffice keep their values and types;
+  - the fields of Text to Columns, on the ribbon and in the agent's op;
+  - a text that Find and Replace leaves, in loaded and unloaded cells; a number stays a
+    number. These two also read what only Univer reads of typing (`1,234` and `12%` in en-US,
+    `12:30`), by `typedText` (`text-to-columns.ts`).
+
+  Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
+GladOffice keep their values` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
+by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Region`,
+  `letters that grow in lower case do not shift the replacement` (`lazy-find.test.ts`).
 
   CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
   found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
@@ -704,7 +728,8 @@ last column (XFD) are LET names, not a column range`.
   A JSON table is read as before. Data › From Text/CSV reads the same way into the open
   sheet: the same delimiter rule, and each field goes
   through `regionValue`; a date takes the region's short date (1,462 days less in a 1904
-  date system workbook).
+  date system workbook). In every region, en-US too, a field that is no number (spaces around
+  one do not count) is written as text, so `02134` and a 20-digit number keep every digit.
 
   The edit journal keeps what these reads give: a text value stays text after the window
   reloads, in fallback recalculation and on Save (`007`, `1.5`). A format taken off a cell
@@ -2386,6 +2411,10 @@ paints the next selection` (E2E).
     in the status bar. Tests: `Find opens on the first request, before its code has
 loaded`, `Find opens at once after the sheet opens`, `Sheets first open excludes Find and
 Replace`;
+  - the Region's reading of a paste from outside (`region-paste.ts`) and Text to Columns,
+    fetched while idle after the opening. A paste made before that waits for it; if it cannot
+    load, the status bar says so and nothing is pasted, as the numbers would be read wrongly.
+    Test: `Sheets first open excludes the reader of a paste and Text to Columns`;
   - the EMF and WMF picture converter, when a workbook or page header holds such a
     picture;
   - the workbook visuals (`WorkbookVisuals.tsx`: charts, pictures, shapes, text boxes,

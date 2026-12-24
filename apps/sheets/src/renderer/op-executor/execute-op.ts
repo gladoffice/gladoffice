@@ -523,6 +523,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       delimiter: SPLIT_DELIMITERS[op.delimiter],
       ...(op.custom === undefined ? {} : { customDelimiter: op.custom }),
       ...(op.treatConsecutiveAsOne ? { treatMultipleDelimitersAsOne: true } : {}),
+      date1904: state?.file.date1904 === true,
     }
     if (!(await commands.executeCommand(SPLIT_TEXT_TO_COLUMNS_ID, params))) {
       throw new Error(`text_to_columns could not split ${op.range}.`)
