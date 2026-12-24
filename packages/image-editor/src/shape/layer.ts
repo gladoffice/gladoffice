@@ -4,12 +4,15 @@
 // transform (`shapeMoves`, set as this module loads). Loaded with the shape tools, the Pen's
 // Make shape, or a document that has a shape layer.
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
-import type { Step } from '../history'
+import type { Step, TileEdit } from '../history'
 import type { Key } from '../i18n'
-import type { Layer } from '../pixels'
+import { OUTSIDE_REACH, splitWhole, withOutside, type Outside } from '../outside'
+import type { Layer, Pixels } from '../pixels'
+import { boxQuad, type Box } from '../transform'
 import {
   drawShape,
   mapShape,
+  outlines,
   type ShapeSource,
   type StrokeAlign,
   type StrokeCap,
@@ -119,7 +122,9 @@ export function addShapeLayer(
   name: string,
   label: Key,
 ): Layer {
-  const layer = doc.addLayer(drawShape(shape, doc.width, doc.height), name, label)
+  const drawn = drawWhole(shape, doc.width, doc.height)
+  const layer = doc.addLayer(drawn.pixels, name, label)
+  if (drawn.outside) layer.outside = drawn.outside
   layer.shape = shape
   return layer
 }
@@ -140,15 +145,48 @@ export function setShape(
   const edit = doc.begin(label, layer, true)
   if (!edit) return null
   edit.touchAll()
-  layer.pixels.data.set(drawShape(shape, doc.width, doc.height).data)
-  withShape(edit, layer, shape)
+  redrawWhole(doc, edit, layer, shape)
   return doc.commitInto(edit, join)
+}
+
+/**
+ * `layer` redrawn from `shape` in `edit`: its canvas part, and what reaches past the canvas
+ * within OUTSIDE_REACH as its outside (Pixels outside the canvas)
+ */
+function redrawWhole(doc: PictureDoc, edit: TileEdit, layer: Layer, shape: ShapeSource) {
+  const drawn = drawWhole(shape, doc.width, doc.height)
+  layer.pixels.data.set(drawn.pixels.data)
+  withOutside(edit, layer, drawn.outside)
+  withShape(edit, layer, shape)
+}
+
+/** `shape` drawn over a `width` × `height` canvas and as far past it as it reaches, within OUTSIDE_REACH */
+function drawWhole(
+  shape: ShapeSource,
+  width: number,
+  height: number,
+): { pixels: Pixels; outside?: Outside } {
+  const pad = Math.ceil(shape.stroke?.width ?? 0) + 2
+  const points = outlines(shape.geometry).flatMap((o) => o.points)
+  const r = OUTSIDE_REACH
+  const at = (v: number[], low: boolean, edge: number) =>
+    low
+      ? Math.max(-r, Math.min(0, Math.floor(Math.min(...v)) - pad))
+      : Math.min(edge + r, Math.max(edge, Math.ceil(Math.max(...v)) + pad))
+  const xs = points.map((p) => p[0])
+  const ys = points.map((p) => p[1])
+  const box: Box = points.length
+    ? [at(xs, true, 0), at(ys, true, 0), at(xs, false, width), at(ys, false, height)]
+    : [0, 0, width, height]
+  const [x0, y0, x1, y1] = box
+  if (!x0 && !y0 && x1 === width && y1 === height)
+    return { pixels: drawShape(shape, width, height) }
+  const moved = mapShape(shape, [0, 0, 1, 1], boxQuad([-x0, -y0, 1 - x0, 1 - y0]))
+  return splitWhole({ x: x0, y: y0, pixels: drawShape(moved, x1 - x0, y1 - y0) }, width, height)
 }
 
 // a Move drag, nudge or free transform of the active shape layer: the geometry is mapped and
 // the layer redrawn from it, crisp, in the Move's own step
 shapeMoves.map = (doc, edit, box, quad, layer) => {
-  const shape = mapShape(layer.shape!, box, quad)
-  layer.pixels.data.set(drawShape(shape, doc.width, doc.height).data)
-  withShape(edit, layer, shape)
+  redrawWhole(doc, edit, layer, mapShape(layer.shape!, box, quad))
 }

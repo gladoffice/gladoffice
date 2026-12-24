@@ -50,6 +50,8 @@ export default {
   rotateRight: 'סיבוב 90° ימינה',
   rotate180: 'סיבוב 180°',
   fitCanvas: 'התאמת הקנבס לתוכן',
+  revealAll: 'חשיפת הכול',
+  deleteCropped: 'מחיקת פיקסלים שנחתכו',
   layers: 'שכבות',
   newLayer: 'שכבה חדשה',
   addPicture: 'הוספת תמונה כשכבה',

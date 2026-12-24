@@ -4,6 +4,7 @@
 // it, so every reader shows it as drawn; reading one back (ours or Photoshop's) gives the text
 // source with its runs. Runs in the format worker with psd.ts.
 import type { LayerTextData, TextStyle } from 'ag-psd'
+import { contentBounds, type Outside } from '../outside'
 import type { Pixels } from '../pixels'
 import type { OnPath, TextSource } from '../text/commit'
 import { movedPath, onPathOf } from '../text/on-path'
@@ -11,7 +12,9 @@ import { WARP_STYLES, type TextWarp } from '../text/warp'
 import { textExtra, VERTICAL_CSS } from '../text/extra'
 import { LINE, splitLines } from '../text/layout'
 import { baseStyle, fromRuns, normalize, runsOf, type Run, type RunStyle } from '../text/runs'
-import { contentBox } from '../transform'
+
+/** a layer's lettering: its canvas pixels and those past the canvas (Pixels outside the canvas) */
+type Lettering = { pixels: Pixels; outside?: Outside }
 import type { Affine } from '../text/affine'
 import { isPaperId, type PaperId } from '../brush/ids'
 
@@ -48,11 +51,11 @@ function hex(color: TextStyle['fillColor']): string | undefined {
     : undefined
 }
 
-/** a text source as ag-psd's type-layer data, at the place its lettering in `pixels` has moved to */
-export function textToPsd(source: TextSource, pixels: Pixels): LayerTextData {
+/** a text source as ag-psd's type-layer data, at the place its lettering has moved to */
+export function textToPsd(source: TextSource, layer: Lettering): LayerTextData {
   const { spec } = source
   // a Move keeps the source where it was drawn (text/commit.ts, moved)
-  const now = contentBox(pixels) ?? source.box
+  const now = contentBounds(layer) ?? source.box
   const [dx, dy] = [now[0] - source.box[0], now[1] - source.box[1]]
   const extra = textExtra(spec.box.extra)
   const runs = runsOf(spec)
@@ -117,13 +120,13 @@ export interface TextRecord {
 }
 type Frame = { width: number; height: number }
 
-/** a text's GladOffice record, its path moved with its lettering in `pixels`; none when the type layer holds it all */
-export function textRecordToPsd(source: TextSource, pixels: Pixels): TextRecord | undefined {
+/** a text's GladOffice record, its path moved with its lettering; none when the type layer holds it all */
+export function textRecordToPsd(source: TextSource, layer: Lettering): TextRecord | undefined {
   const { path, frame, box } = source.spec
   // Photoshop's box text is horizontal only in ag-psd's writer: a vertical frame goes here
   const vertical = frame && textExtra(box.extra).vertical ? frame : undefined
   if (!path && !vertical) return undefined
-  const now = contentBox(pixels) ?? source.box
+  const now = contentBounds(layer) ?? source.box
   return {
     ...(path ? { path: movedPath(path, now[0] - source.box[0], now[1] - source.box[1]) } : {}),
     ...(vertical ? { frame: { width: vertical.width, height: vertical.height } } : {}),
@@ -228,7 +231,7 @@ export function familyOf(name: string): { family: string; bold: boolean; italic:
 /** ag-psd's type-layer data as a text source, the layer's pixels as drawn */
 export function textFromPsd(
   data: LayerTextData,
-  pixels: Pixels,
+  layer: Lettering,
   record: TextRecord = {},
 ): TextSource | undefined {
   // eslint-disable-next-line no-control-regex -- Photoshop uses U+0003 for a line break
@@ -303,7 +306,7 @@ export function textFromPsd(
     ...(record.path ? { path: record.path } : {}),
     ...warpFrom(data.warp),
   }
-  const box: [number, number, number, number] = contentBox(pixels) ?? [
+  const box: [number, number, number, number] = contentBounds(layer) ?? [
     Math.round(x),
     Math.round(y),
     Math.round(x) + 1,

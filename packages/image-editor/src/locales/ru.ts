@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Повернуть на 90° вправо',
   rotate180: 'Повернуть на 180°',
   fitCanvas: 'Подогнать холст под содержимое',
+  revealAll: 'Показать всё',
+  deleteCropped: 'Удалить обрезанные пиксели',
   layers: 'Слои',
   newLayer: 'Новый слой',
   addPicture: 'Добавить изображение как слой',

@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Girar 90° a la derecha',
   rotate180: 'Girar 180°',
   fitCanvas: 'Ajustar el lienzo al contenido',
+  revealAll: 'Mostrar todo',
+  deleteCropped: 'Eliminar píxeles recortados',
   layers: 'Capas',
   newLayer: 'Nueva capa',
   addPicture: 'Añadir imagen como capa',

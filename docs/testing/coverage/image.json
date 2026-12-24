@@ -1825,6 +1825,17 @@
       "status": "covered"
     },
     {
+      "id": "menu.revealAll",
+      "label": "revealAll",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
+      "tests": [
+        "packages/image-editor/tests/outside.test.ts › Reveal All grows the canvas to the union of the layer bounds",
+        "packages/image-editor/tests/image-size.test.ts › the Image menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and Recognize text…"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "menu.removeBackground",
       "label": "removeBackground",
       "surface": "menu",
@@ -4172,6 +4183,17 @@
       "defined": "packages/image-editor/src/agent/layer-tools.ts",
       "tests": [
         "packages/image-editor/tests/agent-layer-tools.test.ts › fitCanvas trims the transparent edges as Fit canvas to content does",
+        "packages/cli/tests/image.test.ts › image apply runs the layer tools on a PSD without a browser"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.revealAll",
+      "label": "revealAll",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-tools.ts",
+      "tests": [
+        "packages/image-editor/tests/outside.test.ts › revealAll grows the canvas as Image › Reveal All does",
         "packages/cli/tests/image.test.ts › image apply runs the layer tools on a PSD without a browser"
       ],
       "status": "covered"

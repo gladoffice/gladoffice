@@ -48,6 +48,7 @@ export const firstOpen = {
   rotateRight: 'Rotate 90° right',
   rotate180: 'Rotate 180°',
   fitCanvas: 'Fit canvas to content',
+  revealAll: 'Reveal All',
   layers: 'Layers',
   newLayer: 'New layer',
   addPicture: 'Add image as layer',

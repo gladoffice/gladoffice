@@ -4,6 +4,7 @@
 import type { Pixels } from '@gladoffice/cutout/colour'
 import type { ShapeSource } from './shape/model'
 import type { TextSource } from './text/commit'
+import type { Outside } from './outside'
 
 export type { Pixels }
 
@@ -76,7 +77,21 @@ export interface Layer {
   style?: LayerStyle
   /** Photoshop's Lock all: no pixel or position edit, no delete (docs/spec/image-editor.md, Layer model › Lock) */
   locked?: boolean
+  /** its pixels past the canvas edges, never changed in place (src/outside.ts; Pixels outside the canvas) */
+  outside?: Outside | undefined
 }
+
+/**
+ * What the first open needs of src/outside.ts, which sets it as it loads (after the first open:
+ * Budgets). It is there whenever a layer has an `outside`, as only that module makes one and
+ * the codec loads it for a file's; a move that lands waits for it (editor/transform.ts, outsideCode).
+ */
+export const beyond: {
+  code?: Pick<
+    typeof import('./outside'),
+    'contentBounds' | 'mergeOutside' | 'movedOut' | 'withOutside'
+  >
+} = {}
 
 /**
  * a layer to read while the picture is edited on: its own pixels and mask. The rest is shared,

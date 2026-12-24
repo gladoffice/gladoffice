@@ -17,15 +17,9 @@ import { changedShape, setShape, type ShapeState } from '../shape/layer'
 import type { StrokeAlign, StrokeCap, StrokeJoin } from '../shape/model'
 import { fitCanvas } from '../size/fit'
 import { ALIGNS, alignOffset, type Align } from '../align-offset'
-import {
-  boxQuad,
-  contentBox,
-  flipH,
-  flipV,
-  transformPixels,
-  type Box,
-  type Quad,
-} from '../transform'
+import { contentBounds, moveInEdit } from '../outside'
+import { revealAll } from '../size/reframe'
+import { boxQuad, flipH, flipV, type Box, type Quad } from '../transform'
 import type { Field, OpDef } from './catalog'
 import { COORD, int, LAYER, num, POINT, req } from './fields'
 import type { ExtraHelpers } from './layer-extras'
@@ -38,7 +32,14 @@ export const LAYER_TOOL_OPS: OpDef[] = [
     op: 'fitCanvas',
     group: 'size',
     name: 'fitCanvas',
-    note: "Fit canvas to content: the canvas cut to the smallest box holding every pixel layer's opaque pixels (image_read gives each layer's box); nothing changes when it fits already",
+    note: "Fit canvas to content: the canvas made the smallest box holding every pixel layer's opaque pixels, those outside the canvas included (image_read gives each layer's box); nothing changes when it fits already",
+    fields: {},
+  },
+  {
+    op: 'revealAll',
+    group: 'size',
+    name: 'revealAll',
+    note: 'Image › Reveal All: the canvas grown to show every pixel layer has outside it (moved past the edge, or cut off by crop or canvasSize), at most 4096 px a side; nothing changes when nothing lies outside',
     fields: {},
   },
   {
@@ -164,7 +165,7 @@ async function placeLayer(
   const e = doc.begin(label, layer, !mask)
   if (!e) return null
   e.touchAll()
-  const moved = transformPixels(layer.pixels, mask, box, quad)
+  const moved = moveInEdit(e, layer, mask, box, quad)
   if (!mask && layer.shape) shapeMoves.map?.(doc, e, box, quad, layer)
   else if (!mask && layer.text && !shapeMoves.text?.(doc, e, box, quad, layer)) withShape(e, layer)
   doc.commit(e)
@@ -262,11 +263,15 @@ export async function layerToolOp(
       const now = `${doc.width} × ${doc.height}`
       return now === was ? `the canvas fits its content already (${now})` : `canvas fitted: ${now}`
     }
+    case 'revealAll':
+      return revealAll(doc)
+        ? `canvas revealed: ${doc.width} × ${doc.height}`
+        : `nothing lies outside the canvas (${doc.width} × ${doc.height})`
     case 'alignLayer': {
       const i = h.pick()
       h.needPixels()
       const layer = doc.layers[i]!
-      const b = contentBox(layer.pixels)
+      const b = contentBounds(layer)
       if (!b) throw h.fail(`layer #${i} has no opaque pixels to align`)
       const to = (doc.selection && bounds(doc.selection, doc.width, doc.height)) || [
         0,
@@ -285,7 +290,7 @@ export async function layerToolOp(
       h.needPixels()
       const layer = doc.layers[i]!
       const mask = doc.selection
-      const box = mask ? bounds(mask, doc.width, doc.height) : contentBox(layer.pixels)
+      const box = mask ? bounds(mask, doc.width, doc.height) : contentBounds(layer)
       if (!box) throw h.fail(`layer #${i} has no opaque pixels to flip`)
       const vertical = raw.direction === 'vertical'
       const quad = (vertical ? flipV : flipH)(boxQuad(box as Box))

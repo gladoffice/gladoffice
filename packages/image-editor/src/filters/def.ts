@@ -47,6 +47,14 @@ export interface FilterDef {
   fields: readonly Field[]
   /** the filter with these values (and its `data`): reads `src`, writes `dst` of the same size */
   render(values: FilterValues, data?: FilterData): Render
+  /**
+   * the side of the grid its result is laid on from the picture's top-left corner (Pixelate's
+   * cells): a whole layer with pixels outside the canvas is filtered from a corner on that grid,
+   * so the cells on the canvas match the preview (Pixels outside the canvas)
+   */
+  grid?(values: FilterValues): number
+  /** laid out on the picture's frame (a vignette): it changes the canvas part alone, as its preview shows */
+  framed?(values: FilterValues): boolean
   /** its module's name (`src/filters/<file>.ts`), set when `loadFilter` loads it: the filter worker loads it by this name */
   file?: string
   /** goes with the pixels wherever it runs, the filter worker too */
@@ -64,6 +72,8 @@ export function defineFilter<V extends FilterValues>(def: {
   fields: readonly Field[]
   render(values: V, data?: FilterData): Render
   patchFill?: true
+  grid?(values: V): number
+  framed?(values: V): boolean
 }): FilterDef {
   return def as unknown as FilterDef
 }

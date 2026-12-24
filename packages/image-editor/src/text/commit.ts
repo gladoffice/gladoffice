@@ -8,21 +8,24 @@ import { fontExtents } from '@gladoffice/ui/css-baseline'
 import type { Step, TileEdit } from '../history'
 import type { Layer, Pixels } from '../pixels'
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
+import { contentBounds, OUTSIDE_REACH, splitWhole, withOutside, type Outside } from '../outside'
+import { contentBox } from '../transform'
 import type { ToolContext } from '../tools/context'
 import type { PenPath } from '../tools/pen/path'
-import { contentBox } from '../transform'
 import { affineOf, compose, isMove, translate, type Affine } from './affine'
 import { drawText } from './draw'
-import { hasEffects, textExtra } from './extra'
+import { hasEffects, textExtra, type TextExtra } from './extra'
 import { movedPath } from './on-path'
 import { sameWarp, warpPixels, type TextWarp } from './warp'
-import { aboveBaseline, canvasMeasure, cssFont, drawnLines, underline } from './layout'
+import { aboveBaseline, canvasMeasure, cssFont, drawnLines, LINE, underline } from './layout'
 import { baseStyle, largest, runsOf, type Run } from './runs'
 
 // the editor's Text tool reads a text layer's runs through the commit's module
 export { baseStyle, fromRuns, runsOf } from './runs'
 
 type Box = [number, number, number, number]
+/** a text's lettering: the canvas part, and what reaches past the canvas */
+type Drawn = { pixels: Pixels; outside?: Outside }
 
 /** what a text layer keeps beside its pixels (docs/spec/image-editor.md, Text stays editable) */
 export interface TextSource {
@@ -99,25 +102,93 @@ async function render(doc: PictureDoc, style: TextSpec | (() => TextSpec), trans
   const first = typeof style === 'function' ? style() : style
   await loadFonts(runsOf(first))
   const spec = typeof style === 'function' ? style() : style
-  return { spec, pixels: draw(doc, spec, transform) }
+  return { spec, drawn: draw(doc, spec, transform) }
+}
+
+/** where the lettering may reach as laid out, before its transform and effects: its path, its columns or its lines */
+function laidBox(spec: TextSpec, runs: readonly Run[], vertical: boolean): Box {
+  const { x, y, frame, path } = spec
+  if (path) {
+    const points = path.path.anchors.flatMap((a) => [[a.x, a.y], a.in ?? [], a.out ?? []])
+    const xs = points.flatMap((p) => p[0] ?? [])
+    const ys = points.flatMap((p) => p[1] ?? [])
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+  }
+  if (vertical) {
+    if (frame) return [x - frame.width, y, x, y + frame.height]
+    // an upright character is its size long, one on its side no longer
+    const size = largest(runs, spec.size)
+    const lines = spec.value.split('\n').map((l) => [...l].length)
+    return [x - lines.length * size * LINE, y, x, y + Math.max(...lines) * size]
+  }
+  const measure = canvasMeasure(document.createElement('canvas').getContext('2d')!)
+  const lines = drawnLines(runs, x, y, measure, baseStyle(spec), frame)
+  return [
+    x,
+    y,
+    Math.max(x, ...lines.flatMap((l) => l.pieces.map((p) => p.x + p.width))),
+    Math.max(y, ...lines.map((l) => l.bottom)),
+  ]
+}
+
+/**
+ * the box a text is drawn over: the canvas, and as far past it as the lettering may reach
+ * within OUTSIDE_REACH (Pixels outside the canvas)
+ */
+function drawBox(
+  doc: PictureDoc,
+  spec: TextSpec,
+  runs: readonly Run[],
+  extra: TextExtra,
+  transform?: Affine,
+): Box {
+  const [x0, y0, x1, y1] = laidBox(spec, runs, extra.vertical)
+  // letters lean and hang past their line, the stroke and the shadow past the letters, and a
+  // warp bows the lettering by up to three quarters of its box
+  const pad =
+    largest(runs, spec.size) +
+    extra.strokeWidth +
+    (extra.shadow
+      ? Math.max(Math.abs(extra.shadowX), Math.abs(extra.shadowY)) + extra.shadowBlur
+      : 0) +
+    (spec.warp && !spec.path ? 0.75 * Math.max(x1 - x0, y1 - y0) : 0)
+  const m = transform ?? translate(0, 0)
+  const corners = [
+    [x0 - pad, y0 - pad],
+    [x1 + pad, y0 - pad],
+    [x1 + pad, y1 + pad],
+    [x0 - pad, y1 + pad],
+  ].map(([x, y]) => [m[0] * x! + m[2] * y! + m[4], m[1] * x! + m[3] * y! + m[5]] as const)
+  const r = OUTSIDE_REACH
+  return [
+    Math.max(-r, Math.min(0, Math.floor(Math.min(...corners.map((c) => c[0]))))),
+    Math.max(-r, Math.min(0, Math.floor(Math.min(...corners.map((c) => c[1]))))),
+    Math.min(doc.width + r, Math.max(doc.width, Math.ceil(Math.max(...corners.map((c) => c[0]))))),
+    Math.min(
+      doc.height + r,
+      Math.max(doc.height, Math.ceil(Math.max(...corners.map((c) => c[1])))),
+    ),
+  ]
 }
 
 /** a text layer's lettering as it stands, drawn without its warp (Warp Text's preview) */
 export async function unwarped(doc: PictureDoc, layer: Layer): Promise<Pixels> {
   const { warp: _, ...spec } = textAt(layer)
-  return (await render(doc, spec, transformOf(layer))).pixels
+  return (await render(doc, spec, transformOf(layer))).drawn.pixels
 }
 
 /** Redraw an existing text from its loaded face inside the transform's tile edit. */
-function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Pixels {
+function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Drawn {
   const extra = textExtra(spec.box.extra)
   const runs = runsOf(spec)
+  const [bx0, by0, bx1, by1] = drawBox(doc, spec, runs, extra, transform)
   const c = document.createElement('canvas')
-  c.width = doc.width
-  c.height = doc.height
+  c.width = bx1 - bx0
+  c.height = by1 - by0
   const c2d = c.getContext('2d', { willReadFrequently: true })!
   // the text's transform: everything below is drawn through it, antialiased
-  if (transform) c2d.setTransform(...transform)
+  const shift = compose(translate(-bx0, -by0), transform ?? translate(0, 0))
+  if (transform || bx0 || by0) c2d.setTransform(...shift)
   c2d.font = cssFont(spec)
   if (hasEffects(extra) || spec.path) {
     drawText(c2d, spec, runs, extra)
@@ -142,13 +213,15 @@ function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Pixels {
       }
   }
   const pixels = {
-    width: doc.width,
-    height: doc.height,
-    data: c2d.getImageData(0, 0, doc.width, doc.height).data,
+    width: c.width,
+    height: c.height,
+    data: c2d.getImageData(0, 0, c.width, c.height).data,
   }
   // Warp Text: the drawn lettering through its envelope (none on a path, as Photoshop)
-  const box = spec.warp && !spec.path && contentBox(pixels)
-  return box ? warpPixels(pixels, box, spec.warp!) : pixels
+  const lettering = spec.warp && !spec.path && contentBox(pixels)
+  const drawn = lettering ? warpPixels(pixels, lettering, spec.warp!) : pixels
+  if (!bx0 && !by0 && c.width === doc.width && c.height === doc.height) return { pixels: drawn }
+  return splitWhole({ x: bx0, y: by0, pixels: drawn }, doc.width, doc.height)
 }
 
 /** an opened text's fonts loaded, so a transform redraws it in its own face (image-editor.md, Busy) */
@@ -186,9 +259,9 @@ function extent(spec: TextSpec): Box {
     ? [spec.x - deep, spec.y, spec.x, spec.y + long]
     : [spec.x, spec.y, spec.x + long, spec.y + deep]
 }
-const sourceOf = (pixels: Pixels, spec: TextSpec, transform?: Affine): TextSource => ({
+const sourceOf = (drawn: Drawn, spec: TextSpec, transform?: Affine): TextSource => ({
   spec,
-  box: contentBox(pixels) ?? extent(spec),
+  box: contentBounds(drawn) ?? extent(spec),
   ...(transform ? { transform } : {}),
 })
 
@@ -196,19 +269,20 @@ const sourceOf = (pixels: Pixels, spec: TextSpec, transform?: Affine): TextSourc
 export async function commitText(ctx: Pick<ToolContext, 'doc'>, spec: TextSpec): Promise<void> {
   const { doc } = ctx
   if (!spec.value.trim()) return
-  addTextLayer(doc, spec, (await render(doc, spec)).pixels)
+  addTextLayer(doc, spec, (await render(doc, spec)).drawn)
 }
 
 /** a drawn text as a new layer named after its first line (one undo step, 'text'), keeping its source */
-export function addTextLayer(doc: PictureDoc, spec: TextSpec, pixels: Pixels): void {
-  const layer = doc.addLayer(pixels, nameOf(spec.value), 'text')
-  layer.text = sourceOf(pixels, spec)
+export function addTextLayer(doc: PictureDoc, spec: TextSpec, drawn: Drawn): void {
+  const layer = doc.addLayer(drawn.pixels, nameOf(spec.value), 'text')
+  if (drawn.outside) layer.outside = drawn.outside
+  layer.text = sourceOf(drawn, spec)
 }
 
 /** how far a text layer's lettering has moved since it was drawn (Move, nudges) */
 function moved(layer: Layer): [number, number] {
   const source = layer.text!
-  const now = contentBox(layer.pixels) ?? source.box
+  const now = contentBounds(layer) ?? source.box
   return [now[0] - source.box[0], now[1] - source.box[1]]
 }
 
@@ -251,11 +325,11 @@ export async function editText(
 ): Promise<void> {
   if (!spec.value.trim() || !layer.text) return
   const transform = transformOf(layer)
-  const { pixels } = await render(ctx.doc, spec, transform)
+  const { drawn } = await render(ctx.doc, spec, transform)
   // the layer stopped being text while the lettering was drawn (rasterized, removed): the
   // typed text is never lost, it is a new text layer
   if (!layer.text || !ctx.doc.layers.includes(layer)) return commitText(ctx, spec)
-  redraw(ctx.doc, layer, spec, transform, pixels, 'editText')
+  redraw(ctx.doc, layer, spec, transform, drawn, 'editText')
 }
 
 /** the last layer restyle's step and when it ended (a run less than a second apart is one step) */
@@ -273,9 +347,9 @@ export async function rewarpText(
   const { warp: was, ...at } = textAt(layer)
   if (sameWarp(was ?? null, warp)) return
   const transform = transformOf(layer)
-  const { pixels, spec } = await render(doc, warp ? { ...at, warp } : at, transform)
+  const { drawn, spec } = await render(doc, warp ? { ...at, warp } : at, transform)
   if (!layer.text || !doc.layers.includes(layer)) return
-  redraw(doc, layer, spec, transform, pixels, 'textStyle')
+  redraw(doc, layer, spec, transform, drawn, 'textStyle')
 }
 
 /** Redraw after the font is ready. Adjacent size inputs can still change the size until then. */
@@ -286,14 +360,14 @@ export async function restyleText(
 ): Promise<void> {
   if (!layer.text) return
   const transform = transformOf(layer)
-  const { pixels, spec } = await render(ctx.doc, style, transform)
+  const { drawn, spec } = await render(ctx.doc, style, transform)
   if (!layer.text || !ctx.doc.layers.includes(layer)) return
   const now = performance.now()
   const join = restyled.layer === layer && now - restyled.time < 1000 ? restyled.step : null
   restyled = {
     time: now,
     layer,
-    step: redraw(ctx.doc, layer, spec, transform, pixels, 'textStyle', join),
+    step: redraw(ctx.doc, layer, spec, transform, drawn, 'textStyle', join),
   }
 }
 
@@ -303,20 +377,21 @@ function redraw(
   layer: Layer,
   spec: TextSpec,
   transform: Affine | undefined,
-  pixels: Pixels,
+  drawn: Drawn,
   label: 'editText' | 'textStyle',
   join: Step | null = null,
 ): Step | null {
   const before = { text: layer.text!, name: layer.name }
   // a layer named after its text takes the new first line
   const after = {
-    text: sourceOf(pixels, spec, transform),
+    text: sourceOf(drawn, spec, transform),
     name: layer.name === nameOf(before.text.spec.value) ? nameOf(spec.value) : layer.name,
   }
   const edit = doc.begin(label, layer, true)
   if (!edit) return null
   edit.touchAll()
-  layer.pixels.data.set(pixels.data)
+  layer.pixels.data.set(drawn.pixels.data)
+  withOutside(edit, layer, drawn.outside)
   Object.assign(layer, after)
   const tiles = edit.finish()
   const step: Step = {
@@ -355,12 +430,19 @@ shapeMoves.text = (doc, edit, box, quad, layer) => {
   const transform = compose(m, now)
   // The headless tools keep the transformed bitmap when no canvas renderer is available.
   if (typeof document !== 'undefined') {
-    const pixels = draw(doc, old.spec, transform)
-    layer.pixels.data.set(pixels.data)
+    const drawn = draw(doc, old.spec, transform)
+    layer.pixels.data.set(drawn.pixels.data)
+    withOutside(edit, layer, drawn.outside)
+    withShape(edit, layer, undefined, {
+      spec: old.spec,
+      box: contentBounds(drawn) ?? old.box,
+      transform,
+    })
+    return true
   }
   withShape(edit, layer, undefined, {
     spec: old.spec,
-    box: contentBox(layer.pixels) ?? old.box,
+    box: contentBounds(layer) ?? old.box,
     transform,
   })
   return true

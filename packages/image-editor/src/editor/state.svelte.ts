@@ -22,6 +22,7 @@ import { readLocalPref, removeLocalPref, writeLocalPref } from '@gladoffice/plat
 /** Brush settings › Mouse and finger: pressure from speed (Brush options UI › Without a pen) */
 const PRESSURE_FROM_SPEED = 'gladoffice.image.pressureFromSpeed'
 import type { Layer } from '../pixels'
+import type { Outside } from '../outside'
 import { bounds, type SelectMode } from '../selection'
 import type { Affine } from '../text/affine'
 import type { OnPath } from '../text/commit'
@@ -394,6 +395,8 @@ export class EditorState {
     copy: boolean
     /** an Alt-drag without a selection: the duplicate's step, which the move joins */
     join: Step | null
+    /** the layer's pixels outside the canvas where the frame puts them now (Pixels outside the canvas) */
+    outside?: Outside
   } | null>(null)
   /** a drag of the Move tool (`rotate`: just outside a corner of the frame); `duplicate`: an Alt-drag without a selection, the layer duplicated once the pointer moves */
   grab: {

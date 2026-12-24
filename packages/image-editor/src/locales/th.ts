@@ -50,6 +50,8 @@ export default {
   rotateRight: 'หมุนขวา 90°',
   rotate180: 'หมุน 180°',
   fitCanvas: 'ปรับผืนผ้าใบให้พอดีกับเนื้อหา',
+  revealAll: 'แสดงทั้งหมด',
+  deleteCropped: 'ลบพิกเซลนอกกรอบครอบตัด',
   layers: 'เลเยอร์',
   newLayer: 'เลเยอร์ใหม่',
   addPicture: 'เพิ่มรูปภาพเป็นเลเยอร์',

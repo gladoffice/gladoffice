@@ -238,7 +238,7 @@ describe('PSD type layers', () => {
     expect(decodePsd(bytes).layers[0]!.text!.spec.warp).toEqual(warp)
     // a style we do not draw opens unwarped
     const data = { ...psd.children![0]!.text!, warp: { style: 'cylinder' as const, value: 20 } }
-    expect(textFromPsd(data, pixels)!.spec.warp).toBeUndefined()
+    expect(textFromPsd(data, { pixels })!.spec.warp).toBeUndefined()
   })
 
   it('PSD round trip keeps a Photoshop warp we do not draw while the text is not redrawn', () => {
@@ -248,7 +248,7 @@ describe('PSD type layers', () => {
     const cylinder = { style: 'cylinder' as const, value: 20, perspective: 0, perspectiveOther: 0 }
     const text = textFromPsd(
       { text: 'Hi', transform: [1, 0, 0, 1, 4, 20], style: { fontSize: 20 }, warp: cylinder },
-      pixels,
+      { pixels },
     )!
     expect(text.spec.warp).toBeUndefined()
     const bytes = encodePsd(
@@ -274,7 +274,7 @@ describe('PSD type layers', () => {
     // 10 pt scaled twice and turned a quarter clockwise, its anchor at (50, 60)
     const text = textFromPsd(
       { text: 'Hi', transform: [0, 2, -2, 0, 50, 60], style: { fontSize: 10 } },
-      solid(80, 80, [0, 0, 0, 0]),
+      { pixels: solid(80, 80, [0, 0, 0, 0]) },
     )!
     expect(text.spec.size).toBe(20)
     expect(text.transform!.map((v) => Math.round(v * 1000) / 1000 + 0)).toEqual([
@@ -285,9 +285,18 @@ describe('PSD type layers', () => {
     expect(
       textFromPsd(
         { text: 'Hi', transform: [2, 0, 0, 2, 50, 60], style: { fontSize: 10 } },
-        solid(80, 80, [0, 0, 0, 0]),
+        { pixels: solid(80, 80, [0, 0, 0, 0]) },
       )!.transform,
     ).toBeUndefined()
+    // a text layer past the canvas's left edge: its box from its whole lettering
+    const past = {
+      pixels: solid(80, 80, [0, 0, 0, 0]),
+      outside: { x: -5, y: 10, pixels: solid(5, 4, [255, 0, 0, 255]) },
+    }
+    expect(
+      textFromPsd({ text: 'Hi', transform: [1, 0, 0, 1, -5, 12], style: { fontSize: 10 } }, past)!
+        .box,
+    ).toEqual([-5, 10, 0, 14])
   })
 
   it('a Photoshop font name gives its family and style', () => {

@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Girar 90° para a direita',
   rotate180: 'Girar 180°',
   fitCanvas: 'Ajustar a tela ao conteúdo',
+  revealAll: 'Revelar tudo',
+  deleteCropped: 'Excluir pixels recortados',
   layers: 'Camadas',
   newLayer: 'Nova camada',
   addPicture: 'Adicionar imagem como camada',

@@ -1,0 +1,425 @@
+// SPDX-License-Identifier: Apache-2.0
+// Pixels outside the canvas (docs/spec/image-editor.md, Pixels outside the canvas): a layer's
+// canvas part stays `layer.pixels`, which every tool paints, and what lies past the edges is
+// kept beside it in `layer.outside`. A "whole" layer is both put together on one buffer, for
+// the few steps that move pixels across the edge (Move, Canvas size, Crop, Reveal All, turns).
+import type { PictureDoc } from './doc'
+import type { FilterDef, FilterValues } from './filters/def'
+import type { TileEdit } from './history'
+import type { Key } from './i18n'
+import { beyond, blank, over, type Layer, type Pixels } from './pixels'
+import { placePixels, transformPixels, type Box, type Quad } from './transform'
+
+/** how far past each canvas edge a layer keeps pixels; the rest is dropped (the memory limit) */
+export const OUTSIDE_REACH = 1024
+
+/** a layer's pixels outside the canvas: a box at (x, y) in canvas pixels; its canvas part is unused */
+export interface Outside {
+  readonly x: number
+  readonly y: number
+  readonly pixels: Pixels
+}
+
+/** a layer put together: its pixels on a buffer whose top-left corner is (x, y) on the canvas */
+interface Whole {
+  x: number
+  y: number
+  pixels: Pixels
+}
+
+type Holder = { pixels: Pixels; outside?: Outside }
+
+/** what an empty pixel is: transparent on a layer, white on a mask (where it shows the layer) */
+export type Fill = 0 | 255
+
+const filled = (w: number, h: number, fill: Fill): Pixels => {
+  const p = blank(w, h)
+  if (fill) p.data.fill(fill)
+  return p
+}
+
+/** copies the part of `src` (at sx, sy) that overlaps `dst` (at dx, dy), both in canvas pixels */
+function copyOver(dst: Pixels, dx: number, dy: number, src: Pixels, sx: number, sy: number): void {
+  const x0 = Math.max(dx, sx)
+  const y0 = Math.max(dy, sy)
+  const x1 = Math.min(dx + dst.width, sx + src.width)
+  const y1 = Math.min(dy + dst.height, sy + src.height)
+  if (x1 <= x0) return
+  for (let y = y0; y < y1; y++) {
+    const from = ((y - sy) * src.width + (x0 - sx)) * 4
+    dst.data.set(
+      src.data.subarray(from, from + (x1 - x0) * 4),
+      ((y - dy) * dst.width + (x0 - dx)) * 4,
+    )
+  }
+}
+
+const union = (a: Box, b: Box): Box => [
+  Math.min(a[0], b[0]),
+  Math.min(a[1], b[1]),
+  Math.max(a[2], b[2]),
+  Math.max(a[3], b[3]),
+]
+
+/** the box a layer covers in canvas pixels: the canvas and its outside */
+export function wholeBox(layer: Holder): Box {
+  const { width, height } = layer.pixels
+  const o = layer.outside
+  return o
+    ? union([0, 0, width, height], [o.x, o.y, o.x + o.pixels.width, o.y + o.pixels.height])
+    : [0, 0, width, height]
+}
+
+/** the layer's whole box with its top-left corner on a `grid` laid from the canvas's (a filter's cells) */
+function gridBox(layer: Holder, grid = 1): Box {
+  const [x0, y0, x1, y1] = wholeBox(layer)
+  return [Math.floor(x0 / grid) * grid, Math.floor(y0 / grid) * grid, x1, y1]
+}
+
+/** the layer as one buffer covering `box` (its whole box by default) */
+export function wholeLayer(layer: Holder, fill: Fill = 0, box = wholeBox(layer)): Whole {
+  const pixels = filled(box[2] - box[0], box[3] - box[1], fill)
+  const o = layer.outside
+  if (o) copyOver(pixels, box[0], box[1], o.pixels, o.x, o.y)
+  copyOver(pixels, box[0], box[1], layer.pixels, 0, 0)
+  return { x: box[0], y: box[1], pixels }
+}
+
+/** whether the pixel at byte `i` holds something: alpha on a layer, a grey that is not white on a mask */
+const holds = (d: Uint8ClampedArray, i: number, fill: Fill) =>
+  fill ? d[i]! !== 255 : d[i + 3]! !== 0
+
+/**
+ * `whole` cut to a `width` × `height` canvas: the canvas part, and what lies outside it within
+ * `reach` (OUTSIDE_REACH round the canvas by default), kept only as far as it holds something
+ * (none when nothing does)
+ */
+export function splitWhole(
+  whole: Whole,
+  width: number,
+  height: number,
+  fill: Fill = 0,
+  reach: Box = [-OUTSIDE_REACH, -OUTSIDE_REACH, width + OUTSIDE_REACH, height + OUTSIDE_REACH],
+): { pixels: Pixels; outside?: Outside } {
+  const pixels = filled(width, height, fill)
+  copyOver(pixels, 0, 0, whole.pixels, whole.x, whole.y)
+  const p = whole.pixels
+  const rx0 = Math.max(whole.x, reach[0])
+  const ry0 = Math.max(whole.y, reach[1])
+  const rx1 = Math.min(whole.x + p.width, reach[2])
+  const ry1 = Math.min(whole.y + p.height, reach[3])
+  let [x0, y0, x1, y1] = [rx1, ry1, rx0, ry0]
+  for (let y = ry0; y < ry1; y++) {
+    const inRows = y >= 0 && y < height
+    for (let x = rx0; x < rx1; x++) {
+      if (inRows && x >= 0 && x < width) {
+        x = width - 1
+        continue
+      }
+      if (!holds(p.data, ((y - whole.y) * p.width + (x - whole.x)) * 4, fill)) continue
+      if (x < x0) x0 = x
+      if (x >= x1) x1 = x + 1
+      if (y < y0) y0 = y
+      if (y >= y1) y1 = y + 1
+    }
+  }
+  if (x1 <= x0) return { pixels }
+  const out = filled(x1 - x0, y1 - y0, fill)
+  copyOver(out, x0, y0, p, whole.x, whole.y)
+  // the canvas part is the layer's own pixels: none of it kept twice
+  const cx0 = Math.max(0, x0)
+  const cx1 = Math.min(width, x1)
+  if (cx1 > cx0)
+    for (let y = Math.max(0, y0); y < Math.min(height, y1); y++)
+      out.data.fill(
+        fill,
+        ((y - y0) * out.width + cx0 - x0) * 4,
+        ((y - y0) * out.width + cx1 - x0) * 4,
+      )
+  return { pixels, outside: { x: x0, y: y0, pixels: out } }
+}
+
+/** the box round a layer's content (alpha above 0) in canvas pixels, its outside included, or null */
+export function contentBounds(layer: Holder): Box | null {
+  const boxes = [
+    { x: 0, y: 0, p: layer.pixels },
+    ...(layer.outside ? [{ ...layer.outside, p: layer.outside.pixels }] : []),
+  ]
+  let found: Box | null = null
+  for (const { x: ox, y: oy, p } of boxes) {
+    let [x0, y0, x1, y1] = [p.width, p.height, 0, 0]
+    for (let y = 0; y < p.height; y++)
+      for (let x = 0, i = y * p.width * 4 + 3; x < p.width; x++, i += 4)
+        if (p.data[i]) {
+          if (x < x0) x0 = x
+          if (x >= x1) x1 = x + 1
+          if (y < y0) y0 = y
+          if (y >= y1) y1 = y + 1
+        }
+    if (x1 > x0) {
+      const b: Box = [x0 + ox, y0 + oy, x1 + ox, y1 + oy]
+      found = found ? union(found, b) : b
+    }
+  }
+  return found
+}
+
+/** `edit`'s step also sets `layer.outside` to `after`, back on undo (a move past the edge) */
+export function withOutside(edit: TileEdit, layer: Layer, after: Outside | undefined): void {
+  const before = layer.outside
+  if (before === after) return
+  const finish = edit.finish.bind(edit)
+  const set = (o: Outside | undefined) => {
+    if (o) layer.outside = o
+    else delete layer.outside
+  }
+  edit.finish = () => {
+    const step = finish()
+    if (step) set(after)
+    return (
+      step && {
+        ...step,
+        // both: the step that made `before` may be gone from the history (its oldest steps
+        // dropped) or never there (a file's own), and this one still holds it
+        bytes:
+          step.bytes + (after?.pixels.data.byteLength ?? 0) + (before?.pixels.data.byteLength ?? 0),
+        undo: () => (step.undo(), set(before)),
+        redo: () => (step.redo(), set(after)),
+      }
+    )
+  }
+}
+
+/** what an empty pixel of `layer` in `doc` is: white on a mask, transparent on a layer */
+export const fillOf = (doc: PictureDoc, layer: Layer): Fill =>
+  doc.layers.some((l) => l.mask === layer) ? 255 : 0
+
+/**
+ * what an adjustment or a filter runs on when nothing is selected: the whole of a layer with
+ * pixels outside the canvas as one picture, so a blur runs across the edge (Photoshop changes
+ * the whole layer). Null: the canvas part alone, as the layer has none, or the filter is laid
+ * out on the canvas's frame (a vignette) or carries a mask of the canvas's size
+ */
+export function filterWhole(
+  doc: PictureDoc,
+  layer: Layer,
+  def?: Pick<FilterDef, 'grid' | 'framed' | 'data'>,
+  values: FilterValues = {},
+): Whole | null {
+  if (!layer.outside || def?.data || def?.framed?.(values)) return null
+  return wholeLayer(layer, fillOf(doc, layer), gridBox(layer, def?.grid?.(values)))
+}
+
+/** `whole` (`filterWhole`) with its pixels changed to `result`, as one undo step named `label` */
+export function applyWhole(
+  doc: PictureDoc,
+  label: Key,
+  layer: Layer,
+  whole: Whole,
+  result: Pixels,
+): void {
+  if (doc.lockedLayer(layer)) return
+  const e = doc.begin(label, layer)
+  if (!e) return
+  e.touchAll()
+  const { width, height, data } = layer.pixels
+  const next = splitWhole({ ...whole, pixels: result }, width, height, fillOf(doc, layer))
+  data.set(next.pixels.data)
+  withOutside(e, layer, next.outside)
+  doc.commit(e)
+}
+
+/**
+ * a layer on a new `width` × `height` canvas once a step maps its whole box onto `quad` (new
+ * canvas pixels), sampled bilinearly as the free transform samples: Rotate by angle and a
+ * straightened crop. The whole is turned once, so outside pixels that land on the new canvas
+ * come onto it.
+ */
+export function placedWhole(
+  layer: Holder,
+  quad: Quad,
+  width: number,
+  height: number,
+  fill: Fill = 0,
+): { pixels: Pixels; outside?: Outside } {
+  const whole = wholeLayer(layer, fill)
+  const xs = quad.map((c) => c[0])
+  const ys = quad.map((c) => c[1])
+  const x0 = Math.max(-OUTSIDE_REACH, Math.floor(Math.min(...xs)))
+  const y0 = Math.max(-OUTSIDE_REACH, Math.floor(Math.min(...ys)))
+  const x1 = Math.min(width + OUTSIDE_REACH, Math.ceil(Math.max(...xs)))
+  const y1 = Math.min(height + OUTSIDE_REACH, Math.ceil(Math.max(...ys)))
+  if (x1 <= x0 || y1 <= y0) return { pixels: filled(width, height, fill) }
+  const dst = blank(x1 - x0, y1 - y0)
+  placePixels(dst, whole.pixels, quad.map(([x, y]) => [x - x0, y - y0]) as Quad)
+  // a mask's corners the turn uncovers are white, as its canvas part's are
+  if (fill)
+    for (let i = 0; i < dst.data.length; i += 4) {
+      const a = dst.data[i + 3]! / 255
+      for (let c = 0; c < 3; c++) dst.data[i + c] = dst.data[i + c]! * a + 255 * (1 - a)
+      dst.data[i + 3] = 255
+    }
+  return splitWhole({ x: x0, y: y0, pixels: dst }, width, height, fill)
+}
+
+/**
+ * what `below` keeps outside the canvas once `top` is merged into it: the two outsides, `top`
+ * drawn Normal at its opacity through its mask (its blend mode acts on the canvas part only)
+ */
+function mergedOutside(below: Layer, top: Layer): Outside | undefined {
+  if (!top.outside || !top.visible) return below.outside
+  const [bx0, by0, bx1, by1] = wholeBox(below)
+  const [tx0, ty0, tx1, ty1] = wholeBox(top)
+  const box: Box = [Math.min(bx0, tx0), Math.min(by0, ty0), Math.max(bx1, tx1), Math.max(by1, ty1)]
+  const whole = wholeLayer(below, 0, box)
+  const upper = wholeLayer(top, 0, box).pixels
+  // the upper layer's mask hides past the edge too (white where it keeps nothing there)
+  const mask = top.mask?.visible && top.mask.outside ? wholeLayer(top.mask, 255, box).pixels : null
+  if (mask)
+    for (let i = 3; i < upper.data.length; i += 4)
+      upper.data[i] = (upper.data[i]! * mask.data[i - 3]!) / 255
+  over(whole.pixels, upper, top.opacity)
+  return splitWhole(whole, below.pixels.width, below.pixels.height).outside
+}
+
+/** merging `top` down also merges the pixels outside the canvas, in `edit` of `below` */
+export function mergeOutside(edit: TileEdit, below: Layer, top: Layer): void {
+  withOutside(edit, below, mergedOutside(below, top))
+}
+
+/** a move that takes the whole layer: it has pixels outside the canvas, or `quad` leaves the canvas */
+export const reachesOut = (layer: Holder, q: Quad): boolean =>
+  !!layer.outside ||
+  q.some(([x, y]) => x < 0 || y < 0 || x > layer.pixels.width || y > layer.pixels.height)
+
+/**
+ * `box`'s selected pixels of `layer` moved onto `quad` inside `edit` (all of the layer touched
+ * already), its outside too, as the Move tool commits them (the AI's move, transform, Align and
+ * Flip); returns the moved selection
+ */
+export function moveInEdit(
+  edit: TileEdit,
+  layer: Layer,
+  mask: Uint8Array | null,
+  box: Box,
+  quad: Quad,
+): Uint8Array {
+  const p = layer.pixels
+  if (!reachesOut(layer, quad)) return transformPixels(p, mask, box, quad)
+  const r = transformWhole(
+    p,
+    new Uint8ClampedArray(p.data),
+    layer.outside,
+    mask,
+    box,
+    quad,
+    false,
+    false,
+  )
+  withOutside(edit, layer, r.outside)
+  return r.moved
+}
+
+/**
+ * The Move tool's transform of a layer that reaches past the canvas (it has an outside, or the
+ * frame leaves the canvas): the selected pixels (the whole box without a selection) of the
+ * layer made of `base` (its canvas pixels before the move) and `outside` move from `box` onto
+ * `quad`. Writes the canvas part into `p`; returns the new outside and the moved selection.
+ */
+function transformWhole(
+  p: Pixels,
+  base: Uint8ClampedArray,
+  outside: Outside | undefined,
+  mask: Uint8Array | null,
+  box: Box,
+  quad: Quad,
+  copy: boolean,
+  nearest: boolean,
+  fill: Fill = 0,
+): { outside?: Outside; moved: Uint8Array } {
+  const { width, height } = p
+  const xs = quad.map((c) => c[0])
+  const ys = quad.map((c) => c[1])
+  const reach: Box = [-OUTSIDE_REACH, -OUTSIDE_REACH, width + OUTSIDE_REACH, height + OUTSIDE_REACH]
+  const before = { pixels: { width, height, data: base }, ...(outside ? { outside } : {}) }
+  // every source pixel lies in the layer's whole box, inside the reach; the destination is cut to it
+  const to = union(wholeBox(before), [
+    Math.floor(Math.min(...xs)),
+    Math.floor(Math.min(...ys)),
+    Math.ceil(Math.max(...xs)),
+    Math.ceil(Math.max(...ys)),
+  ])
+  const work: Box = [
+    Math.max(to[0], reach[0]),
+    Math.max(to[1], reach[1]),
+    Math.min(to[2], reach[2]),
+    Math.min(to[3], reach[3]),
+  ]
+  const whole = wholeLayer(before, fill, work)
+  const w = whole.pixels.width
+  let wideMask: Uint8Array | null = null
+  if (mask) {
+    wideMask = new Uint8Array(w * whole.pixels.height)
+    for (let y = 0; y < height; y++)
+      wideMask.set(mask.subarray(y * width, (y + 1) * width), (y - whole.y) * w - whole.x)
+  }
+  const movedWide = transformPixels(
+    whole.pixels,
+    wideMask,
+    [box[0] - whole.x, box[1] - whole.y, box[2] - whole.x, box[3] - whole.y],
+    quad.map(([x, y]) => [x - whole.x, y - whole.y]) as Quad,
+    copy,
+    nearest,
+  )
+  const split = splitWhole(whole, width, height, fill)
+  p.data.set(split.pixels.data)
+  const moved = new Uint8Array(width * height)
+  for (let y = 0; y < height; y++)
+    moved.set(
+      movedWide.subarray((y - whole.y) * w - whole.x, (y - whole.y) * w - whole.x + width),
+      y * width,
+    )
+  return { ...(split.outside ? { outside: split.outside } : {}), moved }
+}
+
+/** what the Move tool moves (the editor's `moving`): its layer, the layer's pixels before the move, and the frame */
+interface Moving {
+  layer: Layer
+  base: Uint8ClampedArray
+  mask: Uint8Array | null
+  box: Box
+  copy: boolean
+  outside?: Outside
+}
+
+/**
+ * The Move tool's frame `quad` drawn into the layer when the layer or the frame reaches past
+ * the canvas; what lands outside waits in `moving.outside` for the commit. Null: all of it
+ * stays on the canvas.
+ */
+export function movedOut(
+  doc: PictureDoc,
+  moving: Moving,
+  quad: Quad,
+  nearest: boolean,
+): Uint8Array | null {
+  delete moving.outside
+  const { layer, base, mask, box, copy } = moving
+  if (!reachesOut(layer, quad)) return null
+  const fill = fillOf(doc, layer)
+  const { outside, moved } = transformWhole(
+    layer.pixels,
+    base,
+    layer.outside,
+    mask,
+    box,
+    quad,
+    copy,
+    nearest,
+    fill,
+  )
+  if (outside) moving.outside = outside
+  return moved
+}
+
+beyond.code = { contentBounds, mergeOutside, movedOut, withOutside }

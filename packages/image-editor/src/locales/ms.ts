@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Putar 90° ke kanan',
   rotate180: 'Putar 180°',
   fitCanvas: 'Suaikan kanvas dengan kandungan',
+  revealAll: 'Tunjukkan semua',
+  deleteCropped: 'Padam piksel di luar kawasan pangkasan',
   layers: 'Lapisan',
   newLayer: 'Lapisan baharu',
   addPicture: 'Tambah imej sebagai lapisan',

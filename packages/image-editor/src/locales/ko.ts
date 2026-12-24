@@ -50,6 +50,8 @@ export default {
   rotateRight: '오른쪽으로 90° 회전',
   rotate180: '180° 회전',
   fitCanvas: '캔버스를 콘텐츠에 맞추기',
+  revealAll: '모두 표시',
+  deleteCropped: '자르기 영역 밖의 픽셀 삭제',
   layers: '레이어',
   newLayer: '새 레이어',
   addPicture: '이미지를 레이어로 추가',

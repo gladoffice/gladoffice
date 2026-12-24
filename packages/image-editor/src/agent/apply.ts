@@ -6,7 +6,7 @@
  * in the command line; what needs a browser or a model comes from `ApplyEnv`.
  */
 import { adjustmentDef, renderOf } from '../adjust/registry'
-import { bounds, masked, type Render } from '../adjust/maths'
+import { bounds, type Render } from '../adjust/maths'
 import { MAX_SIDE, shapeMoves, withShape, type PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
 import {
@@ -35,6 +35,7 @@ import {
 import { ellipseMask, feather } from '../selection-shapes'
 import { nearColor } from './near-color'
 import { canvasSize, type Anchor } from '../size/canvas'
+import { cropTurned, reframe } from '../size/reframe'
 import { imageSize, ofRatio, type Ratio } from '../size/resize'
 import { turnImage } from '../size/turn'
 import type { UpscaleScale } from '../size/upscale'
@@ -43,13 +44,11 @@ import type { LateKey } from '../late/strings.svelte'
 import { normal, rotateByAngle } from '../rotate/angle'
 import type { TextSpec } from '../text/commit'
 import { textBoxOf } from '../text/extra'
-import { cropPixels } from '../tools/select/crop-frame'
+import { contentBounds, moveInEdit, wholeBox } from '../outside'
 import {
   boxQuad,
-  contentBox,
   rotate as turnQuad,
   scale as scaleQuad,
-  transformPixels,
   type Box,
   type Point,
   type Quad,
@@ -72,6 +71,7 @@ import {
 import { validateOp } from './validate-op'
 import { retouchOp } from './retouch'
 import { renderOpOf } from './auto'
+import { renderOn, wholeOf } from './render-on'
 import { MODEL_OP_NAMES, modelOp } from './models'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
@@ -247,18 +247,6 @@ function needPixels(doc: PictureDoc, def: OpDef, editing = true): void {
   if (editing) needUnlocked(doc, def)
 }
 
-/** `render` on the active layer (or its mask) inside the selection, one step named `label` */
-function renderOn(doc: PictureDoc, label: Key, render: Render): void {
-  const src = doc.layer.pixels
-  const dst = blank(src.width, src.height)
-  render(src, dst)
-  if (doc.selection) masked(src, dst, doc.selection)
-  const box = doc.selection
-    ? bounds(doc.selection, doc.width, doc.height)
-    : [0, 0, doc.width, doc.height]
-  if (box) doc.edit(label, (p) => p.data.set(dst.data), doc.layer, [...box])
-}
-
 /** `given` over `base`: objects key by key, lists item by item (objects in them merged too) */
 function merge(base: unknown, given: unknown): unknown {
   if (Array.isArray(given)) {
@@ -326,7 +314,8 @@ async function run(
     return renders(doc, def, raw, {
       pick: () => pick(doc, def, raw),
       needPixels: (editing) => needPixels(doc, def, editing),
-      renderOn: (label, render) => renderOn(doc, label, render),
+      whole: (filter, values) => wholeOf(doc, filter, values),
+      renderOn: (label, render, whole) => renderOn(doc, label, render, whole),
       ...(env.filter ? { filter: env.filter } : {}),
     })
   if (MODEL_OP_NAMES.has(def.op))
@@ -403,8 +392,11 @@ async function run(
       const values = { ...filter.defaults(), ...(fieldsOf(raw, 'layer') as Record<string, number>) }
       // the app's patch fill runs in its filter worker; the CLI's in this thread (agent/index.ts)
       const fill = filter.patchFill && env.filter
-      const out = fill ? await env.filter!(filter.file!, values, doc.layer.pixels) : null
-      renderOn(doc, filter.name, out ? (_s, dst) => dst.data.set(out.data) : filter.render(values))
+      const whole = wholeOf(doc, filter, values)
+      const src = whole?.pixels ?? doc.layer.pixels
+      const out = fill ? await env.filter!(filter.file!, values, src) : null
+      const render: Render = out ? (_, dst) => dst.data.set(out.data) : filter.render(values)
+      renderOn(doc, filter.name, render, whole)
       return `${def.op} on ${at()}`
     }
     case 'frames':
@@ -455,7 +447,12 @@ async function other(
       if (w < 1 || h < 1) throw fail('the box is empty', def, 'out_of_range')
       if (w > MAX_SIDE || h > MAX_SIDE)
         throw fail(`at most ${MAX_SIDE} px a side`, def, 'out_of_range')
-      doc.resize(w, h, (p) => cropPixels(p, x0, y0, w, h, angle), 'crop')
+      if (angle) cropTurned(doc, [x0, y0, x1, y1], angle, raw.deleteCropped === true)
+      else
+        reframe(doc, [x0, y0, x1, y1], 'crop', {
+          deleteCropped: raw.deleteCropped === true,
+          dropSelection: true,
+        })
       return `cropped to ${size()}`
     }
     case 'imageSize': {
@@ -624,8 +621,8 @@ async function other(
       const box: Box | null = doc.selection
         ? bounds(doc.selection, doc.width, doc.height)
         : def.op === 'move'
-          ? [0, 0, doc.width, doc.height]
-          : contentBox(layer.pixels)
+          ? wholeBox(layer)
+          : contentBounds(layer)
       if (!box) throw fail(`layer #${doc.active} has no opaque pixels to ${def.op}`, def)
       let quad: Quad = boxQuad(box)
       if (def.op === 'move') {
@@ -647,19 +644,17 @@ async function other(
         ]
         quad = turnQuad(scaleQuad(quad, sx, sy, about), angle, about)
       }
-      let moved: Uint8Array | null = null
-      if (!doc.selection && layer.text && !doc.lockedLayer(layer)) {
-        // a text layer moved, scaled or turned keeps its text, as the Move tool's (Tools › Text
-        // stays editable: a text keeps a transform)
-        await import('../text/commit')
-        const e = doc.begin(def.name, layer, true)
-        if (!e) return ''
-        e.touchAll()
-        transformPixels(layer.pixels, null, box, quad)
-        if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad, layer)) withShape(e, layer)
-        doc.commit(e)
-      } else
-        doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
+      // a text layer moved, scaled or turned keeps its text, as the Move tool's (Tools › Text
+      // stays editable: a text keeps a transform)
+      const text = !doc.selection && !!layer.text
+      if (text) await import('../text/commit')
+      const e = doc.begin(def.name, layer, text)
+      if (!e) return ''
+      e.touchAll()
+      const moved = moveInEdit(e, layer, doc.selection, box, quad)
+      if (text && def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad, layer))
+        withShape(e, layer)
+      doc.commit(e)
       const selected = !!doc.selection
       if (selected) doc.selection = moved && bounds(moved, doc.width, doc.height) ? moved : null
       const where = selected ? 'the selection' : `layer #${doc.active}`

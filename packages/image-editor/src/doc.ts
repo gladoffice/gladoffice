@@ -6,6 +6,7 @@ import type { Decoded } from './codec'
 import { History, TileEdit, type Step } from './history'
 import type { Key } from './i18n'
 import {
+  beyond,
   blank,
   clone,
   flatten,
@@ -16,6 +17,7 @@ import {
   type Pixels,
 } from './pixels'
 import type { Quad } from './transform'
+import type { Outside } from './outside'
 import type { ShapeSource } from './shape/model'
 import type { ImageInfo } from './agent/info'
 import type { PaperId } from './brush/ids'
@@ -576,6 +578,7 @@ export class PictureDoc {
     if (from.text) layer.text = from.text
     if (from.shape) layer.shape = from.shape
     if (from.delay !== undefined) layer.delay = from.delay
+    layer.outside = from.outside
     return layer
   }
   removeLayer(i = this.active): void {
@@ -645,6 +648,7 @@ export class PictureDoc {
     const e = this.begin('mergeDown', below)
     if (!e) return
     e.touchAll()
+    if (top.outside) beyond.code!.mergeOutside(e, below, top)
     const step = (() => {
       if (top.visible) over(below.pixels, top.pixels, top.opacity)
       return e.finish()
@@ -673,12 +677,15 @@ export class PictureDoc {
    * not used), or is a function that makes the new pixels of every layer and every mask.
    * The selection is dropped, or with `selection` given becomes it (one of the new size, or
    * null: Rotate and flip, Fit canvas) and comes back on undo; undo brings back the size and
-   * every layer's pixels.
+   * every layer's pixels. The function may also give a buffer's new outside (Pixels outside
+   * the canvas); a buffer it gives none, and every buffer of a list, keeps none.
    */
   resize(
     width: number,
     height: number,
-    pixels: readonly Pixels[] | ((p: Pixels) => Pixels),
+    pixels:
+      | readonly Pixels[]
+      | ((p: Pixels, layer: Layer) => Pixels | { pixels: Pixels; outside?: Outside }),
     label: Key,
     selection?: Uint8Array | null,
   ): void {
@@ -686,33 +693,40 @@ export class PictureDoc {
     this.settle()
     // every buffer of the picture's size: the pixel layers and the masks
     const layers = this.layers.flatMap((l) => [...(l.kind ? [] : [l]), ...(l.mask ? [l.mask] : [])])
-    let next: Pixels[]
-    if (typeof pixels === 'function') next = layers.map((l) => pixels(l.pixels))
+    let next: { pixels: Pixels; outside?: Outside | undefined }[]
+    if (typeof pixels === 'function')
+      next = layers.map((l) => {
+        const made = pixels(l.pixels, l)
+        return 'data' in made ? { pixels: made } : made
+      })
     else {
       if (pixels.length !== this.layers.length || this.layers.some((l) => l.mask))
         throw new Error('resize needs one picture of the new size for every layer')
-      next = this.layers.flatMap((l, i) => (l.kind ? [] : [pixels[i]!]))
+      next = this.layers.flatMap((l, i) => (l.kind ? [] : [{ pixels: pixels[i]! }]))
     }
-    if (next.some((p) => p.width !== width || p.height !== height))
+    if (next.some(({ pixels: p }) => p.width !== width || p.height !== height))
       throw new Error('resize needs one picture of the new size for every layer')
     if (selection && selection.length !== width * height)
       throw new Error('the selection must be of the new size')
     const before = {
       width: this.width,
       height: this.height,
-      pixels: layers.map((l) => l.pixels),
+      layers: layers.map(({ pixels, outside }) => ({ pixels, outside })),
       selection: this.selection,
     }
     // the shape layers are rasterized in the step (Layer model › Shape layers)
     const shapes = this.layers.flatMap((l) => (l.shape ? [[l, l.shape] as const] : []))
-    const set = (w: number, h: number, list: readonly Pixels[], mask: Uint8Array | null) => {
+    const set = (w: number, h: number, list: typeof next, mask: Uint8Array | null) => {
       this.geometryVersion++
       this.width = w
       this.height = h
-      layers.forEach((layer, i) => (layer.pixels = list[i]!))
+      layers.forEach((layer, i) => {
+        layer.pixels = list[i]!.pixels
+        layer.outside = list[i]!.outside
+      })
       this.selection = mask
       for (const [l, shape] of shapes)
-        if (list === before.pixels) l.shape = shape
+        if (list === before.layers) l.shape = shape
         else delete l.shape
     }
     this.structural(
@@ -722,10 +736,13 @@ export class PictureDoc {
         set(
           before.width,
           before.height,
-          before.pixels,
+          before.layers,
           selection !== undefined ? before.selection : null,
         ),
-      [...before.pixels, ...next].reduce((sum, p) => sum + p.data.byteLength, 0),
+      [...before.layers, ...next].reduce(
+        (sum, l) => sum + l.pixels.data.byteLength + (l.outside?.pixels.data.byteLength ?? 0),
+        0,
+      ),
     )
   }
 
@@ -783,10 +800,10 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         'locked',
         'text',
         'shape',
+        'outside',
       ] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
-      if (layer.mask)
-        made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
+      if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), ...layer.mask }
       return made
     })
     const active = decoded.layers.findIndex((layer) => layer.active)

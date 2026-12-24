@@ -5,6 +5,7 @@
 // redraws the layer in one undo step.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { applyImageOps } from '../src/agent'
 import { PictureDoc } from '../src/doc'
 import { commitTransform, layerAt, startTransform } from '../src/editor/transform'
 import type { EditorState } from '../src/editor/state.svelte'
@@ -64,6 +65,22 @@ describe('text layers', () => {
     // the box its lettering covers: two 4 px cells
     expect(layer.text!.box).toEqual([2, 2, 10, 6])
     expect(alpha(doc, 1, 3, 3)).toBe(255)
+  })
+
+  it('a text moved past the canvas edge is edited in place, its outside redrawn', async () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    await commitText(context(doc), spec('Hi'))
+    const layer = doc.layers[1]!
+    // 'Hi' at [2, 2, 10, 6] moved 6 px left: half of its first cell past the edge
+    const result = await applyImageOps(doc, [{ op: 'move', dx: -6 }])
+    expect('failure' in result).toBe(false)
+    expect(textBoxOf(layer)).toEqual([-4, 2, 4, 6])
+    await editText(context(doc), layer, { ...textAt(layer), value: 'H' })
+    // Pixels outside the canvas: drawn where it was, the old second cell gone
+    expect(textAt(layer).x).toBe(-4)
+    expect(layer.text!.box).toEqual([-4, 2, 0, 6])
+    expect(layer.outside).toMatchObject({ x: -4, y: 2 })
+    expect(alpha(doc, 1, 2, 3)).toBe(0)
   })
 
   it('editing a text redraws its layer in one undo step that brings back the old text', async () => {

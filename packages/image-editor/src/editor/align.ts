@@ -5,7 +5,8 @@
 import type { PictureDoc } from '../doc'
 import { bounds } from '../selection'
 import { alignOffset, type Align } from '../align-offset'
-import { contentBox, type Box, type Quad } from '../transform'
+import { contentBounds } from '../outside'
+import type { Box, Quad } from '../transform'
 import { draw } from './canvas'
 import type { EditorState } from './state.svelte'
 import { commitTransform, renderTransform, startTransform } from './transform'
@@ -18,7 +19,7 @@ export { ALIGNS, alignOffset } from '../align-offset'
  */
 export function layerBounds(doc: PictureDoc): Box | null {
   const layer = doc.layer
-  return layer.kind || !layer.visible ? null : contentBox(layer.pixels)
+  return layer.kind || !layer.visible ? null : contentBounds(layer)
 }
 /** `layerBounds`, found again only when the picture or the active layer changed */
 export function activeBounds(ed: EditorState): Box | null {
@@ -52,7 +53,7 @@ export function alignLayer(ed: EditorState, how: Align): void {
   const reference = target(ed)
   void ed.enqueue(() => {
     const layer = surface()
-    const b = layer?.visible && !layer.kind && contentBox(layer.pixels)
+    const b = layer?.visible && !layer.kind && contentBounds(layer)
     if (!layer || !b) return
     const [dx, dy] = alignOffset(how, b, reference)
     if (!dx && !dy) return

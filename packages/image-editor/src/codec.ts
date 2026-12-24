@@ -51,9 +51,10 @@ export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
       | 'locked'
       | 'text'
       | 'shape'
+      | 'outside'
     >
   > & {
-    mask?: Pick<Layer, 'visible' | 'pixels'>
+    mask?: Pick<Layer, 'visible' | 'pixels' | 'outside'>
     psd?: { type: string }
     active?: true
   }
@@ -182,6 +183,8 @@ async function layered(
         new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
       ])
   }
+  // the document's side of pixels outside the canvas comes with the first file that has some
+  if (sized.some((l) => l.outside || l.mask?.outside)) await import('./outside')
   const loses = [...(file.loses ?? [])]
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
   if (sized.some((l) => l.psd)) {
@@ -531,7 +534,15 @@ export async function encodeLayers(
       // what the worker needs: no adjustment values, the mask as its pixels and visibility
       const layer: LayerData = {
         ...rest,
-        ...(mask ? { mask: { visible: mask.visible, pixels: mask.pixels } } : {}),
+        ...(mask
+          ? {
+              mask: {
+                visible: mask.visible,
+                pixels: mask.pixels,
+                ...(mask.outside && { outside: mask.outside }),
+              },
+            }
+          : {}),
       }
       delete layer.adjustment
       return layer

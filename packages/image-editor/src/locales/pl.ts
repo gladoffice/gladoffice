@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Obróć o 90° w prawo',
   rotate180: 'Obróć o 180°',
   fitCanvas: 'Dopasuj kanwę do zawartości',
+  revealAll: 'Pokaż wszystko',
+  deleteCropped: 'Usuń przycięte piksele',
   layers: 'Warstwy',
   newLayer: 'Nowa warstwa',
   addPicture: 'Dodaj obraz jako warstwę',

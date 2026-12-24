@@ -50,6 +50,8 @@ export default {
   rotateRight: 'Xoay phải 90°',
   rotate180: 'Xoay 180°',
   fitCanvas: 'Vừa khít canvas với nội dung',
+  revealAll: 'Hiện toàn bộ ảnh',
+  deleteCropped: 'Xóa điểm ảnh ngoài khung cắt',
   layers: 'Lớp',
   newLayer: 'Lớp mới',
   addPicture: 'Thêm hình ảnh làm lớp',

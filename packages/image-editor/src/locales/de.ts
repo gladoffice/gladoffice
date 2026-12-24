@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Um 90° nach rechts drehen',
   rotate180: 'Um 180° drehen',
   fitCanvas: 'Arbeitsfläche an Inhalt anpassen',
+  revealAll: 'Alles sichtbar machen',
+  deleteCropped: 'Zugeschnittene Pixel löschen',
   layers: 'Ebenen',
   newLayer: 'Neue Ebene',
   addPicture: 'Bild als Ebene hinzufügen',

@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Ruota di 90° a destra',
   rotate180: 'Ruota di 180°',
   fitCanvas: 'Adatta la tela al contenuto',
+  revealAll: 'Mostra tutto',
+  deleteCropped: 'Elimina pixel ritagliati',
   layers: 'Livelli',
   newLayer: 'Nuovo livello',
   addPicture: 'Aggiungi immagine come livello',

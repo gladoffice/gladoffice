@@ -2,7 +2,7 @@
 // The image editor's long actions, loaded on their first use (docs/spec/image-editor.md,
 // Budgets): Patch and Content-aware fill, the Image menu's turns and Fit canvas, and Remove
 // background, a pasted or dropped picture's new layer and the Move tool's double-click on a
-// text, the Move options' flips and turns, and Content-aware fill's hint. The first open keeps
+// text, the Move options' flips and turns, its nudges, and Content-aware fill's hint. The first open keeps
 // only the calls (src/editor/actions.ts, src/editor/pointer.ts).
 import '../late/words'
 import { modalAnswer } from './modal-answer'
@@ -11,6 +11,7 @@ import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { dialogAnswer } from '../tools/context'
 import type { Point, Quad } from '../transform'
+import { withOutside } from '../outside'
 import { fitInto, type Layer } from '../pixels'
 import { lateText } from '../late/strings.svelte'
 import { bounds } from '../selection'
@@ -19,7 +20,7 @@ import { draw } from './canvas'
 import { choose } from './commands'
 import type { EditorState } from './state.svelte'
 import { textClick } from './text.svelte'
-import { renderTransform, startTransform } from './transform'
+import { mapShape, renderTransform, startTransform } from './transform'
 
 /** Patch: the selection takes the texture under the dragged outline, blended at its edge */
 export async function finishPatch(
@@ -138,6 +139,17 @@ export async function fitCanvas(ed: EditorState) {
     ;(await import('../size/fit')).fitCanvas(ed.doc)
   } finally {
     ed.release('fit-canvas')
+  }
+}
+
+/** Image › Reveal All (Pixels outside the canvas), after what is under way is applied */
+export async function revealAll(ed: EditorState) {
+  ed.hold('reveal-all')
+  try {
+    await nextPaint()
+    ;(await import('../size/reframe')).revealAll(ed.doc)
+  } finally {
+    ed.release('reveal-all')
   }
 }
 
@@ -272,6 +284,32 @@ export function transformBy(ed: EditorState, change: (q: Quad) => Quad) {
   ed.moving.steps.push(ed.moving.quad)
   ed.frameNudged = -Infinity
   renderTransform(ed)
+}
+
+/**
+ * an arrow key of the Move tool pressed at `now`: the selection's pixels, or the layer, moved
+ * by (dx, dy) and applied at once. Nudges less than a second apart are one undo step, the
+ * second counted from the end of the last nudge (a slow one still joins the next). The run's
+ * step is taken back and the whole offset applied from before the run, so the history holds
+ * one copy of the layer, not one per nudge.
+ */
+export function nudgePixels(ed: EditorState, layer: Layer, dx: number, dy: number, now: number) {
+  const { doc } = ed
+  const join = ed.nudged.layer === layer && now - ed.nudged.time < 1000 ? ed.nudged : null
+  const run = join?.step && doc.history.cancelLast(join.step) ? join : null
+  const [ox, oy] = run ? run.offset : [0, 0]
+  const mask = run ? run.mask : doc.selection
+  const started = startTransform(ed, 'move', false, false, layer, mask)
+  if (!started) return
+  const quad = started.quad.map(([x, y]) => [x + ox + dx, y + oy + dy]) as Quad
+  ed.moving = { ...started, quad }
+  renderTransform(ed)
+  const { edit } = started
+  withOutside(edit, layer, ed.moving?.outside)
+  ed.moving = null
+  mapShape(ed, layer, edit, started.box, quad, started.mask)
+  const step = doc.commitInto(edit)
+  ed.nudged = { time: performance.now(), step, layer, offset: [ox + dx, oy + dy], mask }
 }
 
 /** the Move tool's double-click on text layer `i`: the Text tool opens its box (Tools › Move, Double-click on a text) */

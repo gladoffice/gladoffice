@@ -14195,6 +14195,9 @@
             "type": "number",
             "unit": "degrees"
           },
+          "deleteCropped": {
+            "type": "boolean"
+          },
           "height": {
             "minimum": 1,
             "required": true,
@@ -15808,6 +15811,10 @@
         },
         "group": "frames",
         "needs": "app"
+      },
+      "revealAll": {
+        "fields": {},
+        "group": "size"
       },
       "rotate": {
         "fields": {

@@ -10,7 +10,7 @@ import { liveLimits } from '../src/editor/move-live'
 import type { Pixels } from '../src/pixels'
 import { addShapeLayer } from '../src/shape/layer'
 import { pixel } from '../src/packs/pixel'
-import { boxMask, found, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, boxMask, found, mountEditor, press, solid, stubBrowser } from './harness'
 
 // the pictures Cut and Copy put on the clipboard
 const copied = vi.hoisted(() => [] as { width: number; data: Uint8ClampedArray }[])
@@ -297,6 +297,49 @@ describe('Move live pixels', () => {
       expect(showing(canvas, 34, 15)).toEqual(RED)
     })
     expect(showing(canvas, 22, 15)).toEqual(WHITE)
+  })
+
+  it('a Move drag of a layer with pixels outside the canvas shows them coming in', async () => {
+    const doc = picture()
+    // red kept outside the right edge at 40–45 × 10–20 (Pixels outside the canvas)
+    doc.layers[1]!.outside = { x: 40, y: 10, pixels: solid(5, 10, RED) }
+    const { $ } = mountEditor({ doc })
+    await moveTool()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    expect(showing(canvas, 36, 15)).toEqual(WHITE)
+    await pressAndMove(canvas, [25, 15], [21, 15], [17, 15])
+    // moved 8 px left: the square at 12–22, the outside part at 32–37, live
+    expect(showing(canvas, 35, 15)).toEqual(RED)
+    expect(showing(canvas, 14, 15)).toEqual(RED)
+    expect(showing(canvas, 26, 15)).toEqual(WHITE)
+    await fireEvent.pointerUp(canvas, { clientX: 197, clientY: 150, button: 0, pointerId: 1 })
+    flush()
+    const red = doc.layers[1]!
+    expect([...red.pixels.data.subarray((15 * 40 + 35) * 4, (15 * 40 + 35) * 4 + 4)]).toEqual(RED)
+    expect(red.outside).toBeUndefined()
+  })
+
+  it('with no canvas memory left, a drag of a layer with pixels outside the canvas moves the frame alone', async () => {
+    const doc = picture()
+    doc.layers[1]!.outside = { x: 40, y: 10, pixels: solid(5, 10, RED) }
+    // the lifted 25 × 10 sprite gets no canvas (a browser's canvas memory used up)
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      if (this.width === 25 && this.height === 10) return null
+      return recorder(this) as unknown as CanvasRenderingContext2D
+    } as never)
+    const { $ } = mountEditor({ doc })
+    await moveTool()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    await pressAndMove(canvas, [25, 15], [21, 15], [17, 15])
+    // the layer as it was, no whole-layer buffer taken per drag
+    const red = doc.layers[1]!
+    expect(at(red.pixels, 25, 15)).toEqual(RED)
+    await fireEvent.pointerUp(canvas, { clientX: 197, clientY: 150, button: 0, pointerId: 1 })
+    flush()
+    expect(at(red.pixels, 14, 15)).toEqual(RED)
+    expect(at(red.pixels, 35, 15)).toEqual(RED)
   })
 
   it('a Move drag composites the picture once, not every frame', async () => {

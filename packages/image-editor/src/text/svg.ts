@@ -113,5 +113,5 @@ export async function commitSvgText(
   let pixels = await using.raster(svg, doc.width, doc.height)
   const box = spec.warp && !spec.path && contentBox(pixels)
   if (box) pixels = warpPixels(pixels, box, spec.warp!)
-  addTextLayer(doc, spec, pixels)
+  addTextLayer(doc, spec, { pixels })
 }

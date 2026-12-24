@@ -50,6 +50,8 @@ export default {
   rotateRight: '向右旋转90°',
   rotate180: '旋转180°',
   fitCanvas: '画布适应内容',
+  revealAll: '显示全部',
+  deleteCropped: '删除裁剪范围外的像素',
   layers: '图层',
   newLayer: '新建图层',
   addPicture: '添加图片为图层',

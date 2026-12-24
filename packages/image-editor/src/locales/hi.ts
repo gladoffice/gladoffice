@@ -51,6 +51,8 @@ export default {
   rotateRight: '90° दाएँ घुमाएँ',
   rotate180: '180° घुमाएँ',
   fitCanvas: 'कैनवास को सामग्री के अनुसार समायोजित करें',
+  revealAll: 'सब कुछ दिखाएँ',
+  deleteCropped: 'क्रॉप किए गए पिक्सेल हटाएँ',
   layers: 'लेयर',
   newLayer: 'नई लेयर',
   addPicture: 'इमेज को लेयर के रूप में जोड़ें',

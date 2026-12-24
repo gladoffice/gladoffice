@@ -51,6 +51,8 @@ export default {
   rotateRight: 'تدوير 90° لليمين',
   rotate180: 'تدوير 180°',
   fitCanvas: 'ملاءمة لوحة الرسم مع المحتوى',
+  revealAll: 'إظهار الكل',
+  deleteCropped: 'حذف البكسلات خارج القص',
   layers: 'الطبقات',
   newLayer: 'طبقة جديدة',
   addPicture: 'إضافة صورة كطبقة',

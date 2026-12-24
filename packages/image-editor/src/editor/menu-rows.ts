@@ -23,7 +23,7 @@ import {
   smartCommand,
   smartUpscale,
 } from './actions'
-import { fitCanvas, removeBackground, turnImage } from './long-actions'
+import { fitCanvas, removeBackground, revealAll, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
 import { deselect, invert, reselect, selectAll } from './select'
@@ -226,7 +226,20 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
   return [
     sub('adjustments', 'adjustments', adjustments),
     auto,
-    [...sizes.slice(0, 1), upscale, ...sizes.slice(1), fit],
+    [
+      ...sizes.slice(0, 1),
+      upscale,
+      ...sizes.slice(1),
+      fit,
+      // Image › Reveal All (docs/spec/image-editor.md, Pixels outside the canvas)
+      {
+        id: 'reveal-all',
+        label: ed.t('revealAll'),
+        run: () => void ed.enqueue(() => revealAll(ed), { finish: true }),
+        disabled: ed.busy,
+        mark: 'data-pe-reveal-all',
+      },
+    ],
     sub('image-rotation', 'imageRotation', rotation),
     tools,
     // Image › Pixel art, the picture's mode (docs/spec/image-editor.md, Pixel art)

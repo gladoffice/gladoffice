@@ -1081,6 +1081,130 @@ the pixels`.
   or the picture is saved or exported (owner, 2026-11-13; it replaces the earlier "Apply
   the crop?" question).
 
+## Pixels outside the canvas (Beta; owner, 2026-11-13)
+
+A layer keeps the pixels that leave the canvas, as Photoshop's layers do: its bounds are
+independent of the canvas, and the canvas is a window onto the layers.
+
+- **Model** (`src/outside.ts`): a pixel layer's or a mask's canvas part stays its pixels,
+  which every tool reads and paints, so painting and fills change the canvas part only.
+  **Filters and adjustments** with no selection change the whole layer, as Photoshop's do:
+  the canvas part and the outside are put together, the filter (in its worker) or the
+  adjustment runs on them as one picture, so a blur runs across the edge, and the result is
+  split again, one undo step (`filterWhole`, `applyWhole`; the Filter and Adjustments
+  menus and the AI's adjustment and filter ops alike). The result stays within the layer's
+  box (the canvas and its kept outside). With a selection they change the selected canvas
+  pixels only. The dialog's preview shows the canvas part filtered alone; the result sees
+  the pixels past the edge too, so near the edges a blur or an edge filter, and Add Noise's
+  grain, may differ a little from the preview. A filter laid on a grid (Pixelate's cells,
+  `FilterDef.grid`) runs from a corner on the grid laid from the canvas's corner, so its
+  cells on the canvas are the preview's (`gridBox`). What is laid out on the picture's frame
+  (Vignette, a look with a vignette; `FilterDef.framed`), Blur Background, whose mask is the
+  canvas's, and the models that see the canvas (Smart Denoise, Colorize) change the canvas
+  part only. The work grows with the layer's box: at most (width + 2,048) × (height + 2,048)
+  pixels. Acceptance: `Pixelate's cells on a layer with pixels outside the canvas start at the
+canvas's corner, as the preview's`, `a look and Auto Enhance change the whole layer in the
+app’s worker too, a vignette its canvas part alone`. What lies past the edges is
+  `Layer.outside`: a box in canvas pixels (it may start at negative x and y) and its pixels, the canvas part of the box unused. It is
+  kept only as far as the layer holds something there (alpha above 0; on a mask a grey that
+  is not white, white being where a mask has nothing kept) and is never changed in place: a
+  step sets a new one and undo brings the old one back.
+- **Loading:** the first open holds only the model's field and a hook (`beyond` in
+  `src/pixels.ts`); the code comes with the long actions, fetched while idle, or with a file
+  whose layers have an outside. A Move drag, a nudge or a free transform that lands before then
+  waits for it, so nothing that left the canvas is lost. Offline before it was cached, a
+  drag lands cut at the canvas's edge and a nudge, itself a long action, does nothing. Acceptance (`tests/outside-late.test.ts`): `a Move drag
+released before the code has loaded waits for it and keeps what left the canvas`.
+- **Limit** (memory): a step that moves, scales, turns or draws pixels keeps them at most
+  `OUTSIDE_REACH`, 1,024 px, beyond each canvas edge; what it puts further is dropped when the
+  step lands. Canvas size and Crop measure the reach from the old canvas as well as the new
+  one, so they never delete what the layer kept (owner, 2026-12-10): a layer's buffers stay
+  within the largest canvas it has had plus 1,024 px each side. Each step counts both outsides
+  it holds, the one it replaces and the one it sets (the step that made the first may be gone,
+  or it came with the file), so the history's memory limit (Document) covers them; an outside
+  two steps hold is counted twice, an upper bound. Acceptance: `a crop keeps what the old
+canvas kept, however far past the new edge`, `a step counts both the outside it replaces
+and the one it sets against the history’s memory`.
+- **Move and free transform** without a selection take the whole layer: the frame is the
+  box round its content outside the canvas included, and the pixels the frame takes past an
+  edge are kept. Moving a layer off the canvas and back brings every pixel back. With a
+  selection, the selected canvas pixels move and those that cross the edge are kept too. The
+  arrow-key nudges, Align and Flip, and the AI's `move`, `transform`, `alignLayer` and
+  `flipLayer` take the same path (`moveInEdit`, `transformWhole`). A drag of a layer that has
+  pixels outside the canvas shows them live as they come in (Move › Live pixels): the moved
+  pixels are lifted from the whole layer, and only its canvas part is lifted out of the
+  layer. With no canvas memory left (the outline way) such a layer stays where it was until
+  the release, so no whole-layer buffer is taken while memory is short. The Move tool's layer
+  bounds include the outside. Acceptance (`tests/move-live.test.ts`): `a Move drag of a layer
+with pixels outside the canvas shows them coming in`, `with no canvas memory left, a drag of
+a layer with pixels outside the canvas moves the frame alone`.
+- **Canvas size** never deletes: what the smaller canvas cuts off stays outside it, and the
+  area a larger one adds shows what was outside. **Crop** keeps the pixels outside the frame
+  unless its options' **Delete cropped pixels** is on (off by default), straightened or not:
+  a straightened crop (an angle not 0) turns what it keeps outside with the layer, sampled
+  bilinearly as the crop samples (`cropTurned`). The AI's `crop` op takes `deleteCropped`
+  (default false). Both go through `src/size/reframe.ts` (`reframe`, `cropTurned`), as Fit
+  canvas to content and Reveal All do.
+- **Reveal All** (Image menu, under Fit canvas to content; menu mark `data-pe-reveal-all`):
+  the canvas grows to the union of itself and every pixel layer's content (hidden layers
+  included; masks, groups and adjustment layers do not count), as one undo step named as the
+  row, the selection moved with the canvas. The canvas never grows past the editor's largest
+  picture (Document: `MAX_SIDE` a side, `MAX_AREA`): the growth is shared between the two ends
+  and the rest stays outside. Nothing outside: no step. The AI's
+  `revealAll {}` (group `size`) runs the same code, so `gladoffice image apply` and MCP
+  `image_apply` take it.
+- **Rotate and flip the image** turn the outside with the layer. **Image size** scales it by
+  the same factors and the same resampler as the canvas part (only what lands within the
+  limit is resampled, together with the canvas part so the edge has its neighbours, its ends
+  rounded as the canvas's: `Image size lines the outside up with the canvas part, its ends
+rounded as the canvas’s`); **Rotate by angle** and a straightened crop turn a layer that has an
+  outside as one picture, once, with the free transform's sampler (`placedWhole`), so outside
+  pixels that turn onto the new canvas land on it. Smart Upscale drops the upscaled layer's
+  outside (the model sees the canvas only; undo brings it back) and scales the other layers'
+  as Image size does (`scaling`).
+- **Layers:** Duplicate layer and Layer via copy (Ctrl/⌘+J, the AI's `layerViaCopy`) with no
+  selection copy the outside. The AI's `image_read` gives each layer's box with its outside.
+  Acceptance: `Rotate by angle brings outside pixels that turn into the grown canvas onto it`,
+  `Layer via copy without a selection, Smart Upscale of another layer and image_read keep the
+pixels outside the canvas`. Merge down merges the two outsides, the
+  upper one drawn Normal at its opacity through its mask, the mask's own outside included
+  (its blend mode acts on the canvas part only); undo brings both back. Acceptance: `merging
+down hides what the upper layer’s mask hides outside the canvas`. A shape or text layer is drawn from its source over the
+  canvas and as far past it as it reaches, within the limit, so a new one, an edit, a restyle
+  or a move never leaves stale pixels outside; a text's place is measured on its whole
+  lettering. Acceptance: `a shape past the canvas edge is redrawn outside it too`
+  (`tests/shape-layers.test.ts`), `a text moved past the canvas edge is edited in place, its
+outside redrawn` (`tests/text-edit.test.ts`). The command line's drawn text holds the canvas
+  part only.
+- **Export** flattens the canvas only. **PSD** writes each pixel layer with its whole
+  rectangle (left and top may be negative, right and bottom past the canvas) and reads such a
+  layer back with its pixels outside the canvas, up to the limit; a layered file scaled down
+  as it opens (Document) keeps none. A layer mask with pixels outside the canvas is written
+  with its whole rectangle and white as its default colour (where it keeps nothing the layer
+  shows); one without is written at the canvas's size, its default colour white when the
+  layer has pixels outside the canvas (so Photoshop shows them) and black otherwise, as
+  before. A PSD mask whose rectangle
+  reaches past the canvas is read back with those pixels outside it, up to the limit.
+- The selection stays the canvas's size: it never reaches outside.
+
+Acceptance (`tests/outside.test.ts`): `moving a layer off the canvas and back keeps its
+pixels`, `a move past the edge is one undo step that undo and redo restore with the outside`,
+`Reveal All grows the canvas to the union of the layer bounds`, `Reveal All with nothing
+outside records no step`, `Fit canvas to content grows to content outside the canvas`,
+`Canvas size keeps the pixels it cuts off`, `a crop keeps the pixels outside the frame unless
+Delete cropped pixels`, `a layer keeps no pixels further than the reach beyond the canvas`,
+`Image size scales the outside with the picture`, `Rotate by angle turns the outside about the
+canvas centre`, `a straightened crop keeps the pixels outside the frame unless Delete cropped
+pixels`, `adjustments and filters change the pixels outside the canvas when nothing is
+selected`, `merging down keeps both layers’ pixels outside the canvas`, `the Move tool’s nudges take a
+layer past the edge and back, and Image › Reveal All shows it`, `rotating the image turns the
+outside`, `a PSD round-trip keeps a layer’s pixels outside the canvas`, `a PSD round-trip
+keeps a layer mask’s pixels outside the canvas`, `revealAll grows the
+canvas as Image › Reveal All does`; E2E
+(`e2e/web/image-editor-outside.spec.ts`): `moving a layer off the canvas and
+Image › Reveal All brings it back`, `Crop with Delete cropped pixels off keeps the cut pixels
+for Reveal All`.
+
 ## Paint tools (owner, 2026-11-11)
 
 All keep to the selection, change the active layer, and are one undo step a stroke, click
@@ -3659,9 +3783,9 @@ the canvas and undo brings it back`.
 - **Fit canvas to content** (Image menu, after the five rows above; owner decision,
   2026-11-13): the canvas becomes the smallest box that holds every pixel layer's content
   (each pixel whose alpha is not 0, hidden layers included; masks, groups and adjustment
-  layers do not count). A layer holds exactly the canvas's size and keeps no pixels beyond
-  it (Document), so there is nothing outside to grow the canvas to: the command trims the
-  fully transparent edges. Content is never scaled. Every layer and mask is cut to the box
+  layers do not count), its pixels outside the canvas included (Pixels outside the canvas,
+  Beta), so it trims the fully transparent edges and grows to what lies past them, never past
+  the editor's largest picture (Document). Content is never scaled. Every layer and mask is cut to the box
   as Crop cuts them, one undo step named as the row; the selection is cut with it (dropped
   when nothing of it is left), and undo brings it back. When no layer has content (a fully
   transparent picture) or the content already reaches all four edges, nothing changes and
@@ -3673,6 +3797,8 @@ picture as it is`. **Its place** (owner decision, 2026-11-20): right under Canva
   rotation submenu (Menus beside File). Acceptance (`tests/image-size.test.ts`): `the Image
 menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
 Recognize text…`.
+- **Reveal All** (Image menu, right under Fit canvas to content; Beta, owner 2026-11-13):
+  the canvas grows to show every pixel a layer keeps outside it (Pixels outside the canvas).
 - **Smart Upscale & Enhance…** (Image menu, in the group of the sizes right after Image size…;
   owner decision, 2026-11-18, approved for Alpha; named "AI Upscale & Enhance" until the
   owner's decision of 2026-12-02: it runs a model on the device and needs no AI provider, so,
@@ -4758,9 +4884,12 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
   assistant, the CLI and MCP alike, all without a model or a browser). Each op runs the
   editor's own code and is a history step named as the user's command, inside the batch's
   one undo step:
-  - `fitCanvas {}` (group `size`; Image › Fit canvas to content, `fitCanvas`): the canvas cut
-    to the box round every pixel layer's content; a picture that fits already is left as it is
-    and the result says so.
+  - `fitCanvas {}` (group `size`; Image › Fit canvas to content, `fitCanvas`): the canvas made
+    the box round every pixel layer's content, outside the canvas included; a picture that fits
+    already is left as it is and the result says so.
+  - `revealAll {}` (group `size`; Image › Reveal All, `revealAll`; Beta): the canvas grown to
+    show every pixel the layers keep outside it (Pixels outside the canvas); nothing outside is
+    left as it is and the result says so. `crop` takes `deleteCropped` (default false).
   - `alignLayer {align, layer?}` (group `layer`; the Move tool's Align buttons): `align` is
     `left`, `hCenter`, `right`, `top`, `vCenter` or `bottom`; the layer's content box moves by
     whole pixels (`alignOffset`) onto the selection's box, or the canvas without a selection,

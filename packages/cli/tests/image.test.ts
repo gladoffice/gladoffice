@@ -600,6 +600,7 @@ describe('image command', () => {
       JSON.stringify([
         { op: 'removeColor', color: '#0000ff' },
         { op: 'fitCanvas' },
+        { op: 'revealAll' },
         { op: 'shapeLayer', shape: 'star', x: 2, y: 2, width: 10, height: 10, fill: '#ffff00' },
         { op: 'editShape', fill: '#00ff00' },
         { op: 'alignLayer', align: 'right' },
@@ -616,7 +617,8 @@ describe('image command', () => {
     expect(r.code, r.stdout + r.stderr).toBe(0)
     const records = JSON.parse(r.stdout).detail.records as string[]
     expect(records[1]).toBe('canvas fitted: 20 × 30')
-    expect(records[6]).toBe('colour at 15, 7: #00ff00, alpha 255')
+    expect(records[2]).toBe('nothing lies outside the canvas (20 × 30)')
+    expect(records[7]).toBe('colour at 15, 7: #00ff00, alpha 255')
     const back = decodePsd(new Uint8Array(readFileSync(join(dir, 'tools.psd'))))
     expect(back.width).toBe(20)
     expect(back.layers.map((l) => l.name)).toEqual(['Background', 'Star 1'])

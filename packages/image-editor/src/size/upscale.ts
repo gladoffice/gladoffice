@@ -12,7 +12,7 @@ import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { fitInto, type Layer, type Pixels } from '../pixels'
 import { dropSource } from '../shape/drop-source'
-import { resizePixels, resizeUniform } from './resize'
+import { resizeUniform, scaling } from './resize'
 
 /**
  * The denoiser's `result` (in place, returned) moved back toward `before` by Keep grain
@@ -64,12 +64,14 @@ export function upscaleSteps(
     return
   }
   if (layer.shape || layer.text) dropSource(doc, layer)
-  // the other text and shape layers keep their sources, scaled
+  // the other text and shape layers keep their sources, scaled, and their pixels outside the
+  // canvas; the upscaled one's are dropped (the model sees the canvas only)
+  const others = scaling(doc, width, height)
   resizeUniform(
     doc,
     width,
     height,
-    (p) => (p === layer.pixels ? result : resizePixels(p, width, height)),
+    (p, l) => (p === layer.pixels ? result : others(p, l)),
     label as Key,
   )
 }
@@ -128,7 +130,7 @@ export function placeUpscale(
     else if (scale > 1) {
       const width = doc.width * scale
       const height = doc.height * scale
-      resizeUniform(doc, width, height, (p) => resizePixels(p, width, height), label as Key)
+      resizeUniform(doc, width, height, scaling(doc, width, height), label as Key)
     }
     const fresh = doc.addLayer(pixels, label, label as Key, at >= 0 ? at + 1 : doc.layers.length)
     // right above the layer is inside its group (a group's layers lie below its header)

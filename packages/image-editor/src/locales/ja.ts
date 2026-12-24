@@ -50,6 +50,8 @@ export default {
   rotateRight: '右に90°回転',
   rotate180: '180°回転',
   fitCanvas: 'カンバスをコンテンツに合わせる',
+  revealAll: 'すべてを表示',
+  deleteCropped: '切り抜き範囲外のピクセルを削除',
   layers: 'レイヤー',
   newLayer: '新規レイヤー',
   addPicture: '画像をレイヤーとして追加',

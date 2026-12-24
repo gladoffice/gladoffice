@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Pivoter de 90° à droite',
   rotate180: 'Pivoter de 180°',
   fitCanvas: 'Ajuster la zone de travail au contenu',
+  revealAll: 'Tout faire apparaître',
+  deleteCropped: 'Supprimer les pixels rognés',
   layers: 'Calques',
   newLayer: 'Nouveau calque',
   addPicture: 'Ajouter l’image comme calque',

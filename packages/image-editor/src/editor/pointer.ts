@@ -22,6 +22,7 @@ import {
   commitTransform,
   layerAt,
   layersAt,
+  outsideCode,
   renderTransform,
   startTransform,
 } from './transform'
@@ -567,18 +568,26 @@ async function release(ed: EditorState, e: PointerEvent) {
     ed.grab = null
     const m = ed.moving
     const changed = m?.quad.some(([x, y], i) => x !== from[i]![0] || y !== from[i]![1])
-    if (m?.framed && (changed || !fresh)) {
-      // one adjustment of the free transform
-      if (changed) {
-        m.steps.push(m.quad)
-        ed.frameNudged = -Infinity
-      }
-      renderTransform(ed)
-    } else if (changed) {
-      // a Move drag: applied on release, one undo step
-      renderTransform(ed)
-      commitTransform(ed)
-    } else cancelTransform(ed)
+    const land = () => {
+      if (m?.framed && (changed || !fresh)) {
+        // one adjustment of the free transform
+        if (changed) {
+          m.steps.push(m.quad)
+          ed.frameNudged = -Infinity
+        }
+        renderTransform(ed)
+      } else if (changed) {
+        // a Move drag: applied on release, one undo step
+        renderTransform(ed)
+        commitTransform(ed)
+      } else cancelTransform(ed)
+    }
+    const code = changed && outsideCode()
+    if (code) {
+      await code
+      // after the wait the release's input turn is over
+      ed.queue.input(land)
+    } else land()
   }
   if (ed.textPress) {
     const { from, to } = ed.textPress

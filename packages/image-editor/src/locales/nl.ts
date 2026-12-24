@@ -51,6 +51,8 @@ export default {
   rotateRight: '90° naar rechts draaien',
   rotate180: '180° draaien',
   fitCanvas: 'Canvas aanpassen aan inhoud',
+  revealAll: 'Alles weergeven',
+  deleteCropped: 'Bijgesneden pixels verwijderen',
   layers: 'Lagen',
   newLayer: 'Nieuwe laag',
   addPicture: 'Afbeelding als laag toevoegen',

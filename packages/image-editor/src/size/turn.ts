@@ -5,6 +5,7 @@
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import type { Pixels } from '../pixels'
+import { splitWhole, wholeLayer } from '../outside'
 
 export type Turn = 'left' | 'right' | 'half' | 'flipH' | 'flipV'
 
@@ -20,7 +21,13 @@ const LABELS: Record<Turn, Key> = {
  * `src` (one element a pixel, `width` × `height`) turned into `out`. The source index of the
  * result's pixel (x, y) is `start + x · dx + y · dy`, the inverse of `turn`.
  */
-function turnInto<T extends Uint8Array | Uint32Array>(src: T, out: T, width: number, height: number, turn: Turn): T {
+function turnInto<T extends Uint8Array | Uint32Array>(
+  src: T,
+  out: T,
+  width: number,
+  height: number,
+  turn: Turn,
+): T {
   const side = turn === 'left' || turn === 'right'
   const w = side ? height : width
   const h = side ? width : height
@@ -41,14 +48,42 @@ export function turnPixels(p: Pixels, turn: Turn): Pixels {
   const side = turn === 'left' || turn === 'right'
   const data = new Uint8ClampedArray(p.data.length)
   const words = (a: Uint8ClampedArray) =>
-    a.byteOffset % 4 ? new Uint32Array(new Uint8ClampedArray(a).buffer) : new Uint32Array(a.buffer, a.byteOffset, a.length / 4)
+    a.byteOffset % 4
+      ? new Uint32Array(new Uint8ClampedArray(a).buffer)
+      : new Uint32Array(a.buffer, a.byteOffset, a.length / 4)
   turnInto(words(p.data), words(data), p.width, p.height, turn)
-  return side ? { width: p.height, height: p.width, data } : { width: p.width, height: p.height, data }
+  return side
+    ? { width: p.height, height: p.width, data }
+    : { width: p.width, height: p.height, data }
 }
 
 /** every layer and mask of `doc` (and its selection) turned or mirrored, as one undo step named `label` */
 export function turnImage(doc: PictureDoc, turn: Turn, label: Key = LABELS[turn]): void {
   const side = turn === 'left' || turn === 'right'
-  const selection = doc.selection && turnInto(doc.selection, new Uint8Array(doc.selection.length), doc.width, doc.height, turn)
-  doc.resize(side ? doc.height : doc.width, side ? doc.width : doc.height, (p) => turnPixels(p, turn), label, selection)
+  const { width: w, height: h } = doc
+  const selection =
+    doc.selection && turnInto(doc.selection, new Uint8Array(doc.selection.length), w, h, turn)
+  const masks = new Set(doc.layers.flatMap((l) => (l.mask ? [l.mask] : [])))
+  const [nw, nh] = side ? [h, w] : [w, h]
+  doc.resize(
+    nw,
+    nh,
+    (p, layer) => {
+      if (!layer.outside) return turnPixels(p, turn)
+      // the layer with its pixels outside the canvas, turned about the canvas
+      const fill = masks.has(layer) ? 255 : 0
+      const { x, y, pixels } = wholeLayer(layer, fill)
+      const [W, H] = [pixels.width, pixels.height]
+      const at = {
+        right: [h - y - H, x],
+        left: [y, w - x - W],
+        half: [w - x - W, h - y - H],
+        flipH: [w - x - W, y],
+        flipV: [x, h - y - H],
+      }[turn]
+      return splitWhole({ x: at[0]!, y: at[1]!, pixels: turnPixels(pixels, turn) }, nw, nh, fill)
+    },
+    label,
+    selection,
+  )
 }
