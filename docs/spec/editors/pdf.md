@@ -378,6 +378,20 @@ command line (pdf-agent.md).
     there: letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
     first text it stands for is (review, 2026-12-24). Text on hidden layers counts as text; the layers' drawings
     go. Links, fields and notes that no mark touches stay.
+  - **Invisible text has a place, no ink** (review, 2026-12-24). A scan's layer of recognized text says where the print is
+    only roughly, so the box of its glyphs, a hairline or the ink of another font, is never used. The place of such a letter is
+    the quadrilateral of its font's ascent and descent and its own advance through its whole matrix, whatever way it is turned
+    (`letterAt`, the one function that marking, covering, selecting and searching ask).
+    - A text mark covers the box around that place, widened by a quarter of it below and at both ends and by a tenth above (`PRINT`),
+      which is about the full height of the line: Tesseract's layer leaves out what hangs below the line, and in ours a word without
+      tall letters stands lower than its print. A word is covered whole, also when only a part of it was chosen, as where its letters
+      are within it is a guess; Chinese and Japanese letters have even widths and are covered singly. A little of the words around may be covered too.
+    - A mark is on such a letter when it reaches the middle fifth of its place, so the words around stay searchable. A page on which a mark is
+      on invisible text always becomes a picture, and the words that stay are written back over their very places, turned as they were,
+      so a second redaction finds them where the first did.
+    - Where the place cannot be told (none, text smaller than a point or larger than the page, or a layer that is not on the
+      page's picture), the text redaction is refused and nothing is changed: the command line and the assistant say to redact the
+      area instead, and Mark text in the app says to drag a box.
   - **A form field or note goes whole** when a mark touches it, or when it holds the marked words as whole words, on any page
     (redacting "5" leaves the field "1500.00" and a note on "paragraph 15"; in Chinese, Japanese, Korean, Thai, Lao, Khmer and
     Burmese, where spaces do not end every word, anywhere in the text), with its replies and its window. Every one that goes is
@@ -464,7 +478,8 @@ is left, whatever it touches, and no other page changes`, for every kind of cont
   not, protected and with an older revision; (`apps/pdf/tests/engine/redaction-shared.test.ts`): `a redaction
 changes nothing on another page`, for each thing pages can share; (`apps/pdf/tests/engine/redaction-picture.test.ts`): the
   picture of a page (rotation, crop box, text, links); (`apps/pdf/tests/engine/redaction-letters.test.ts`): the words found under a mark
-  and those written on a picture; command line
+  and those written on a picture; (`apps/pdf/tests/engine/redaction-scan.test.ts`): `no ink of a redacted word is left on a
+scan`, measured in the picture, for both layers, several scripts, slants and turns; command line
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
 signed source`, `pdf apply refuses an area outside the visible page`; assistant
   (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal
