@@ -60,11 +60,13 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
   stem holds is in synthesizer.md, Stems. All are as long as the same render of the mix: to the
   score's end with its 20 ms fade, or with `--tail` to the end of the last sound. WAV, FLAC, MP3
   and M4A with `--bits` as for the mix; `--start`, `--end`, `--reference` and `--mix` are
-  refused. `--include-muted` renders muted tracks and those another solo silences too. Each is
+  refused. `--include-muted` renders muted tracks and those another solo silences too, and is
+  refused without `--stems`. Each is
   rendered, encoded and written before the next starts; every destination is checked before the
   first is written. `detail` has `files`, `seconds`, `gainDb` and `leftOut` (the tracks without
   a file); a `stems_lowered` warning says that a track was too loud for its file, so all
-  were written quieter (decision 2026-12-23).
+  were written quieter (decision 2026-12-23). Stems of an earlier render that this one did not
+  write (`song NN ….wav` beside them) stay, named in a `stale_stems` warning, as PNG pages do.
 - **Library search, words.** The query is every word after `search`, quoted or not
   (`music search bach minuet` asks for both words, as `"bach minuet"` does).
 - **Library search, human mode.** Without `--json`, `music search` prints the pieces as a

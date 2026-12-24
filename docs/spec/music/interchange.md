@@ -109,13 +109,16 @@ tracks panel translates them), each with the song's tags. The reference recordin
 metronome are never in it.
 
 Each track is rendered in a render Worker of its own, encoded and let go before the next, so
-what stays in memory is the encoded files. The status, its percentage over all tracks, Cancel
+what stays in memory is the encoded files, and then their ZIP. When the stems written so far
+show that all would take over 2 GB, the export stops and says how much they would take, that MP3
+is smaller and that the CLI writes separate files. The status, its percentage over all tracks, Cancel
 (which ends the Worker), the refusal to start a second export and the question before the tab
 closes are those of every export. When a track was too loud for its file, a toast says by how
 many dB all stems were lowered; the percentage then runs a second time. A song in which no track
 sounds says so. Acceptance (`apps/music/tests/stems.test.ts`): `Export › Stems asks for the
 format and writes a ZIP of a file per track`, `Cancel during the stems ends the Worker and writes
-nothing`, `stems lowered to fit their files say so`; (`apps/music/tests/render-worker-stem.test.ts`)
+nothing`, `stems too big for one ZIP are refused after the first`, `stems lowered to fit their
+files say so`; (`apps/music/tests/render-worker-stem.test.ts`)
 `the render Worker renders one stem with its progress`; (E2E, `e2e/web/music-stems.spec.ts`)
 `the Music editor exports its tracks as stems of one length`.
 

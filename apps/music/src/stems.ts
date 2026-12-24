@@ -33,6 +33,9 @@ export interface StemsZip {
   lowered?: string
 }
 
+/** the encoded stems and their ZIP are both in memory, and the ZIP writer ends at 4 GB */
+const ZIP_LIMIT = 2e9
+
 /** Every stem in one ZIP, or null when no track sounds. */
 export async function stemsZip(
   doc: MusicDoc,
@@ -46,6 +49,7 @@ export async function stemsZip(
   ])
   const cancel = signal ? { signal } : {}
   let dropped: string[] = []
+  let size = 0
   const lossy = format !== 'wav' && format !== 'flac'
   const files: Record<string, [Uint8Array, { level: 0 }]> = {}
   const { count, gainDb } = await writeStems({
@@ -68,6 +72,13 @@ export async function stemsZip(
       // the song's tags, as on an export of the mix
       const tagged = writeSoundInfo(bytes, soundTags(doc.meta), { toSource: false })
       dropped = tagged.dropped
+      // the stems are written again from the first when one is too loud
+      size = (index ? size : 0) + tagged.bytes.length
+      const total = (size / (index + 1)) * stem.count
+      if (total > ZIP_LIMIT) {
+        const gb = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(total / 1e9)
+        throw new Error(lateText(lang, 'stemsTooBig', { gb }))
+      }
       const track = doc.tracks.find((other) => other.id === stem.id)!
       const name = numberedName(index, stem.count, trackName(track, strings), 'Track')
       files[`${name}.${format}`] = [tagged.bytes, { level: 0 }]

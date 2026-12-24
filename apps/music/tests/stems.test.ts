@@ -17,7 +17,7 @@ vi.mock('@gladoffice/ui/toast-bus', async (original) => ({
   showToast: vi.fn(),
 }))
 
-const stub = { peak: 0.5, hold: false, asked: [] as StemRequest[], ended: 0 }
+const stub = { peak: 0.5, count: 0, hold: false, asked: [] as StemRequest[], ended: 0 }
 class StemWorker extends EventTarget {
   onmessage: ((event: MessageEvent) => void) | null = null
   postMessage(request: StemRequest) {
@@ -31,7 +31,9 @@ class StemWorker extends EventTarget {
       answer({ progress: 0.5 })
       if (stub.hold) return
       const stem = { left: samples, right: samples.slice(), sampleRate: 44_100, peak: stub.peak }
-      answer({ stem: { ...stem, id: tracks[request.index]!.id, count: tracks.length } })
+      answer({
+        stem: { ...stem, id: tracks[request.index]!.id, count: stub.count || tracks.length },
+      })
     })
   }
   terminate() {
@@ -45,7 +47,7 @@ afterEach(() => {
   document.body.replaceChildren()
   vi.unstubAllGlobals()
   vi.clearAllMocks()
-  Object.assign(stub, { peak: 0.5, hold: false, asked: [], ended: 0 })
+  Object.assign(stub, { peak: 0.5, count: 0, hold: false, asked: [], ended: 0 })
 })
 
 async function dialog() {
@@ -151,6 +153,18 @@ it('Cancel during the stems ends the Worker and writes nothing', async () => {
   app.host.querySelector<HTMLButtonElement>('.music-status button.music-cancel')!.click()
   await vi.waitFor(() => expect(app.status()).toBeNull())
   expect(stub.ended).toBe(ended + 1)
+  expect(stub.asked).toHaveLength(1)
+  expect(app.context.exportFile).not.toHaveBeenCalled()
+})
+
+it('stems too big for one ZIP are refused after the first', async () => {
+  const app = await dialog()
+  stub.count = 10_000_000
+  app.submit()
+  await vi.waitFor(
+    () => expect(app.status()).toMatch(/would take about [\d.]+ GB.*MP3.*command line/),
+    { timeout: 30_000 },
+  )
   expect(stub.asked).toHaveLength(1)
   expect(app.context.exportFile).not.toHaveBeenCalled()
 })

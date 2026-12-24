@@ -542,6 +542,26 @@ describe('music command', () => {
     expect(without.json().detail.leftOut).toContain(doc.tracks[1]!.name)
     const all = await render('--include-muted')
     expect(all.json().detail.files.length).toBe(without.json().detail.files.length + 1)
+    // fewer stems over the same name: the files of the longer render are named, and kept
+    const again = await render()
+    const written = again.json().detail.files.map((file: string) => basename(file))
+    const left = all
+      .json()
+      .detail.files.map((file: string) => basename(file))
+      .filter((file: string) => !written.includes(file))
+    expect(left.length).toBeGreaterThan(0)
+    const stale = again.json().warnings.find((w: { code: string }) => w.code === 'stale_stems')
+    for (const file of left) {
+      expect(stale.message).toContain(file)
+      expect(existsSync(join(dir, file))).toBe(true)
+    }
+    const alone = await cli(
+      ['music', 'render', path, '--out', 'b.wav', '--include-muted', '--force'],
+      dir,
+    )
+    expect(alone.code).toBe(1)
+    expect(alone.json().message).toContain('--stems')
+    expect(existsSync(join(dir, 'b.wav'))).toBe(false)
     for (const more of [
       ['--end', '1'],
       ['--format', 'pdf'],

@@ -557,6 +557,10 @@ async function render(
       reason: 'invalid_argument',
     })
   const stems = flagBool(args, 'stems')
+  if (!stems && flagBool(args, 'include-muted'))
+    throw new CliError(EXIT.usage, '--include-muted applies with --stems only', undefined, {
+      reason: 'invalid_argument',
+    })
   if (stems && (format === 'pdf' || format === 'svg' || format === 'png'))
     throw new CliError(EXIT.usage, '--stems applies to a sound file only', undefined, {
       reason: 'invalid_argument',
@@ -822,14 +826,21 @@ async function open(
 }
 
 /**
- * The files beside `written[0]` named as the pages of `out` (`<stem>-<n><ext>`) that this
- * render did not write. They are only named, never deleted: a name of that shape may be the
- * user's own file (cli-and-acceptance.md, Render formats).
+ * The files beside `written[0]` named as the pages of `out` (`<stem>-<n><ext>`), or with
+ * another `joint` and `part` as its stems, that this render did not write. They are only
+ * named, never deleted: a name of that shape may be the user's own file
+ * (cli-and-acceptance.md, Render formats).
  */
-export function stalePages(beside: string, out: string, written: readonly string[]): string[] {
+export function stalePages(
+  beside: string,
+  out: string,
+  written: readonly string[],
+  joint = '-',
+  part = /^[1-9]\d*$/,
+): string[] {
   // Windows and macOS compare file names without case
   const ext = extname(out).toLowerCase()
-  const stem = `${out.slice(0, out.length - ext.length)}-`.toLowerCase()
+  const stem = `${out.slice(0, out.length - ext.length)}${joint}`.toLowerCase()
   const dir = dirname(beside)
   // the page number cut from the lower-case name: lower case may change a name's length (İ)
   const number = (name: string) => {
@@ -850,11 +861,11 @@ export function stalePages(beside: string, out: string, written: readonly string
       return (
         lower.startsWith(stem) &&
         lower.endsWith(ext) &&
-        /^[1-9]\d*$/.test(number(name)) &&
+        part.test(number(name)) &&
         !done.has(join(dir, name).toLowerCase())
       )
     })
-    .sort((a, b) => Number(number(a)) - Number(number(b)))
+    .sort((a, b) => parseInt(number(a), 10) - parseInt(number(b), 10))
     .map((name) => join(dir, name))
 }
 
@@ -866,5 +877,6 @@ export const MUSIC_WARNING_CODES = [
   'reference_mismatch',
   'silent_render',
   'stale_pages',
+  'stale_stems',
   'stems_lowered',
 ] as const

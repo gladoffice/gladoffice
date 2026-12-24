@@ -11,6 +11,7 @@ import { infoDroppedWarning } from '../formats/audio'
 import { preflightWrite, writeChecked } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
+import { stalePages } from './music-run'
 
 /** a stem is a whole track from the first bar on, and only a track */
 const NOT_WITH_STEMS = ['start', 'end', 'reference', 'mix'] as const
@@ -60,6 +61,13 @@ export async function renderStems(
     },
   })
   if (dropped.length) ctx.warn(infoDroppedWarning(format, dropped))
+  const stale = stalePages(files[0]!, `${basename(base)}.${format}`, files, ' ', /^\d{2,} ./)
+  if (stale.length)
+    ctx.warn({
+      code: 'stale_stems',
+      message: `older stems this render did not write are still there: ${stale.map((file) => basename(file)).join(', ')}`,
+      suggestion: 'delete them if they are from an earlier render of this song',
+    })
   const lowered = Math.round(gainDb * 10) / 10
   if (gainDb)
     ctx.warn({
