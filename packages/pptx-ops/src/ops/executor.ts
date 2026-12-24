@@ -21,9 +21,15 @@ import { Buffer } from 'buffer'
  * and testable in plain Node.
  */
 import {
+  connectorGlue,
   ensureCreationId,
+  followConnectors,
+  holdLockedPaths,
+  lockedPathOrigins,
   materializeSlide,
   patchSlideXml,
+  syncDiagramFrames,
+  type ConnectorGlue,
   type OpenedPptx,
   type Slide,
 } from '@gladoffice/pptx-engine'
@@ -47,14 +53,23 @@ import { normalizeLengthUnits } from './units'
     op shifts pages. Best-effort: part-targeted / deck-level ops carry no stamp. */
 function applyStamped(op: Op, ctx: OpContext): OpRecord {
   let slideId: string | undefined
+  let glued: { path: string; glue: ConnectorGlue } | undefined
   if (!op.target?.part && op.target?.slide != null) {
     try {
-      slideId = slideDurableId(resolveSlide(ctx, op).slide)
+      const { slide } = resolveSlide(ctx, op)
+      slideId = slideDurableId(slide)
+      const glue = connectorGlue(slide)
+      if (glue) glued = { path: slide.path, glue }
     } catch {
       // Non-standard slide addressing (op-specific semantics): leave unstamped.
     }
   }
   const rec = lookup(op.op).apply(op, ctx)
+  // whatever the op moved, resized, turned, flipped or removed, glued connectors follow within it
+  if (glued) {
+    const slide = ctx.opened.deck.slides.find((s) => s.path === glued.path)
+    if (slide) followConnectors(slide, glued.glue)
+  }
   return slideId ? { ...rec, slideId } : rec
 }
 
@@ -126,6 +141,18 @@ const STRUCTURAL_OR_DECK_OPS = new Set([
   'findReplace',
   'applyHeaderFooter',
   'applyTheme',
+  'replaceFont',
+  'setThemeColors',
+  'setShowSetup',
+  'setCustomShows',
+  'setMasterPlaceholder',
+  'applyPageHeaderFooter',
+  'setHandoutSetup',
+  'setViewSettings',
+  'setPartGuides',
+  'setProperties',
+  'setReadOnlyRecommended',
+  'setTransitionSound',
   'setSections',
   'addSection',
   'renameSection',
@@ -313,6 +340,7 @@ export function runTxn(opened: OpenedPptx, req: TxnRequest): TxnResult {
   // Parts resolved during validation were not mutated; only apply-phase
   // resolutions may dirty them, so the flush set starts clean here.
   ctx.touchedParts.clear()
+  const origins = lockedPathOrigins(opened.deck.slides)
   if (isolation === 'atomic') {
     const snap = takeSnapshot(opened)
     const records: OpRecord[] = []
@@ -338,6 +366,8 @@ export function runTxn(opened: OpenedPptx, req: TxnRequest): TxnResult {
       }
     }
     flushTouchedParts(opened, ctx)
+    syncDiagramFrames(opened)
+    holdLockedPaths(opened.deck.slides, origins, opened.deck.size)
     return { applied: true, records }
   }
 
@@ -356,7 +386,12 @@ export function runTxn(opened: OpenedPptx, req: TxnRequest): TxnResult {
       failures.push({ index: i, op, error: withUsage(op, message(e)) })
     }
   }
-  if (records.length > 0) flushTouchedParts(opened, ctx)
+  if (records.length > 0) {
+    flushTouchedParts(opened, ctx)
+    // whatever op changed a diagram's frame, the diagram is laid out for it before the edit is over
+    syncDiagramFrames(opened)
+    holdLockedPaths(opened.deck.slides, origins, opened.deck.size)
+  }
   failures.sort((a, b) => a.index - b.index)
   return {
     applied: records.length > 0,
