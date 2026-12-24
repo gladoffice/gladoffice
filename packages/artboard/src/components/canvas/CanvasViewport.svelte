@@ -781,19 +781,15 @@
       const picture = await pictureOf(file)
       if (picture) placed.push(picture)
     }
-    for (const { src, aspect } of placed) {
-      const width = 480
-      editor.addElements([
-        createImage({
-          src,
-          naturalAspect: aspect,
-          x: point.x - width / 2,
-          y: point.y - width / aspect / 2,
-          width,
-          height: width / aspect,
-        }),
-      ])
-    }
+    for (const picture of placed)
+      addPicture(picture, point.x - PICTURE_WIDTH / 2, point.y - PICTURE_WIDTH / picture.aspect / 2)
+  }
+
+  /** the width a dropped or pasted picture starts with */
+  const PICTURE_WIDTH = 480
+  function addPicture({ src, aspect }: { src: string; aspect: number }, x: number, y: number) {
+    const size = { width: PICTURE_WIDTH, height: PICTURE_WIDTH / aspect }
+    editor.addElements([createImage({ src, naturalAspect: aspect, x, y, ...size })])
   }
 
   $effect(() => {
@@ -855,17 +851,7 @@
         // a .json that is no Lottie animation: the rest of the clipboard
         if (picture === null) continue
         if (!picture) return
-        const { src, aspect } = picture
-        editor.addElements([
-          createImage({
-            src,
-            naturalAspect: aspect,
-            width: 480,
-            height: 480 / aspect,
-            x: 120,
-            y: 120,
-          }),
-        ])
+        addPicture(picture, 120, 120)
         return
       }
       // our own copy where the browser kept only its text (WebKit), else what is there now
