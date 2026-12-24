@@ -429,6 +429,7 @@ export const es = {
   appSelectTargetCellFirst: 'Selecciona primero la celda de destino.',
   appConsolidateBadRef: 'Referencia no válida: {ref}.',
   appNoSheetNamed: 'No hay ninguna hoja llamada "{name}".',
+  appSheetNameChanged: 'Excel no admite ese nombre de hoja. Ahora se llama «{name}».',
   appConsolidateEmptySources: 'Las áreas de origen están vacías.',
   appConsolidateOverlap:
     'El área de salida se superpone con un área de origen — elige otra celda de destino.',

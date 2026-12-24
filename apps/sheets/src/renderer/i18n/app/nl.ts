@@ -428,6 +428,7 @@ export const nl = {
   appSelectTargetCellFirst: 'Selecteer eerst de doelcel.',
   appConsolidateBadRef: 'Geen geldige verwijzing: {ref}.',
   appNoSheetNamed: 'Geen werkblad met de naam "{name}".',
+  appSheetNameChanged: 'Excel accepteert die bladnaam niet. De naam is nu ‘{name}’.',
   appConsolidateEmptySources: 'De brongebieden zijn leeg.',
   appConsolidateOverlap: 'Het uitvoergebied overlapt een brongebied — kies een andere doelcel.',
   appConsolidateWriteFailed: 'Kan de consolidatie niet schrijven.',

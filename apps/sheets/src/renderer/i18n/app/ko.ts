@@ -409,6 +409,7 @@ export const ko = {
   appSelectTargetCellFirst: '먼저 대상 셀을 선택하십시오.',
   appConsolidateBadRef: '참조가 잘못되었습니다: {ref}.',
   appNoSheetNamed: '"{name}"(이)라는 이름의 시트가 없습니다.',
+  appSheetNameChanged: 'Excel에서는 그 시트 이름을 사용할 수 없습니다. 이제 이름은 “{name}”입니다.',
   appConsolidateEmptySources: '원본 영역이 모두 비어 있습니다.',
   appConsolidateOverlap: '출력 영역이 원본 영역과 겹칩니다 — 다른 대상 셀을 선택하십시오.',
   appConsolidateWriteFailed: '통합 결과를 쓸 수 없습니다.',

@@ -391,6 +391,7 @@ export const ar = {
   appSelectTargetCellFirst: 'حدد خلية هدف أولاً.',
   appConsolidateBadRef: 'مرجع غير صالح: {ref}.',
   appNoSheetNamed: 'لا توجد ورقة باسم «{name}».',
+  appSheetNameChanged: 'لا يقبل Excel اسم الورقة هذا. أصبح الاسم الآن «{name}».',
   appConsolidateEmptySources: 'نواحي المصدر فارغة.',
   appConsolidateOverlap: 'تتداخل ناحية الإخراج مع ناحية مصدر — اختر خلية هدف أخرى.',
   appConsolidateWriteFailed: 'يتعذر كتابة الدمج.',

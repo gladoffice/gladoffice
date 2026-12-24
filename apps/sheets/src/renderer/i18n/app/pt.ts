@@ -434,6 +434,7 @@ export const pt = {
   appSelectTargetCellFirst: 'Selecione primeiro a célula de destino.',
   appConsolidateBadRef: 'Referência inválida: {ref}.',
   appNoSheetNamed: 'Não há planilha chamada "{name}".',
+  appSheetNameChanged: 'O Excel não aceita esse nome de planilha. Agora ele é “{name}”.',
   appConsolidateEmptySources: 'As áreas de origem estão vazias.',
   appConsolidateOverlap:
     'A área de saída sobrepõe uma área de origem — escolha outra célula de destino.',

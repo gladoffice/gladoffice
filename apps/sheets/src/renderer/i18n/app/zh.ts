@@ -364,6 +364,7 @@ export const zh = {
   appSelectTargetCellFirst: '请先选中目标单元格。',
   appConsolidateBadRef: '引用无效：{ref}。',
   appNoSheetNamed: '没有名为“{name}”的工作表。',
+  appSheetNameChanged: 'Excel不接受该工作表名称。现在的名称是“{name}”。',
   appConsolidateEmptySources: '源区域都是空的。',
   appConsolidateOverlap: '输出区域与源区域重叠——请换一个目标单元格。',
   appConsolidateWriteFailed: '无法写入合并计算结果。',

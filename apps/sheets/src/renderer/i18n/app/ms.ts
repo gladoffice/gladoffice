@@ -406,6 +406,7 @@ export const ms = {
   appSelectTargetCellFirst: 'Pilih sel sasaran dahulu.',
   appConsolidateBadRef: 'Rujukan tidak sah: {ref}.',
   appNoSheetNamed: 'Tiada helaian bernama "{name}".',
+  appSheetNameChanged: 'Excel tidak menerima nama helaian itu. Namanya kini “{name}”.',
   appConsolidateEmptySources: 'Kawasan sumber kosong.',
   appConsolidateOverlap: 'Kawasan output bertindih dengan kawasan sumber — pilih sel sasaran lain.',
   appConsolidateWriteFailed: 'Tidak dapat menulis penyatuan.',

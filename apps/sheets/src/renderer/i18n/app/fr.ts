@@ -448,6 +448,8 @@ export const fr = {
   appSelectTargetCellFirst: "Sélectionnez d'abord la cellule cible.",
   appConsolidateBadRef: 'Référence non valide : {ref}.',
   appNoSheetNamed: 'Aucune feuille nommée « {name} ».',
+  appSheetNameChanged:
+    'Excel n’accepte pas ce nom de feuille. Elle s’appelle maintenant « {name} ».',
   appConsolidateEmptySources: 'Les zones sources sont vides.',
   appConsolidateOverlap:
     'La zone de sortie chevauche une zone source — choisissez une autre cellule cible.',

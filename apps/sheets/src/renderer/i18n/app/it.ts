@@ -434,6 +434,7 @@ export const it = {
   appSelectTargetCellFirst: 'Seleziona prima la cella di destinazione.',
   appConsolidateBadRef: 'Riferimento non valido: {ref}.',
   appNoSheetNamed: 'Nessun foglio denominato "{name}".',
+  appSheetNameChanged: 'Excel non accetta quel nome di foglio. Ora è «{name}».',
   appConsolidateEmptySources: 'Le aree di origine sono vuote.',
   appConsolidateOverlap:
     "L'area di output si sovrappone a un'area di origine — scegli un'altra cella di destinazione.",

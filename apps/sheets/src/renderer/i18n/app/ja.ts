@@ -428,6 +428,7 @@ export const ja = {
   appSelectTargetCellFirst: '先に対象セルを選択してください。',
   appConsolidateBadRef: '参照が無効です：{ref}。',
   appNoSheetNamed: '"{name}"という名前のシートはありません。',
+  appSheetNameChanged: 'Excelではそのシート名を使用できません。現在の名前は「{name}」です。',
   appConsolidateEmptySources: 'ソース範囲がすべて空です。',
   appConsolidateOverlap: '出力範囲がソース範囲と重なります — 別の対象セルを選んでください。',
   appConsolidateWriteFailed: '統合の結果を書き込めません。',

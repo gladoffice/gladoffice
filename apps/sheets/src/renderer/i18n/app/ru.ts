@@ -418,6 +418,7 @@ export const ru = {
   appSelectTargetCellFirst: 'Сначала выделите целевую ячейку.',
   appConsolidateBadRef: 'Недопустимая ссылка: {ref}.',
   appNoSheetNamed: 'Нет листа с именем «{name}».',
+  appSheetNameChanged: 'Excel не принимает такое имя листа. Теперь он называется «{name}».',
   appConsolidateEmptySources: 'Исходные области пусты.',
   appConsolidateOverlap:
     'Область вывода пересекается с исходной областью — выберите другую целевую ячейку.',

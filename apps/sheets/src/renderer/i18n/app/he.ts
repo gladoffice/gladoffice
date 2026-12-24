@@ -372,6 +372,7 @@ export const he = {
   appSelectTargetCellFirst: 'בחר תחילה את תא היעד.',
   appConsolidateBadRef: 'הפניה לא חוקית: {ref}.',
   appNoSheetNamed: 'אין גיליון בשם "{name}".',
+  appSheetNameChanged: 'Excel לא מקבל את שם הגיליון הזה. השם הוא עכשיו „{name}”.',
   appConsolidateEmptySources: 'אזורי המקור ריקים.',
   appConsolidateOverlap: 'אזור הפלט חופף לאזור מקור — בחר תא יעד אחר.',
   appConsolidateWriteFailed: 'לא ניתן לכתוב את האיחוד.',

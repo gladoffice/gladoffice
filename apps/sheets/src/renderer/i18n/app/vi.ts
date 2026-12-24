@@ -401,6 +401,7 @@ export const vi = {
   appSelectTargetCellFirst: 'Trước tiên hãy chọn ô đích.',
   appConsolidateBadRef: 'Tham chiếu không hợp lệ: {ref}.',
   appNoSheetNamed: 'Không có trang tính nào tên là "{name}".',
+  appSheetNameChanged: 'Excel không chấp nhận tên trang tính đó. Tên hiện tại là “{name}”.',
   appConsolidateEmptySources: 'Các vùng nguồn đang trống.',
   appConsolidateOverlap: 'Vùng đầu ra chồng chéo với vùng nguồn — hãy chọn ô đích khác.',
   appConsolidateWriteFailed: 'Không thể ghi kết quả hợp nhất.',

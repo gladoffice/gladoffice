@@ -385,6 +385,7 @@ export const th = {
   appSelectTargetCellFirst: 'เลือกเซลล์เป้าหมายก่อน',
   appConsolidateBadRef: 'การอ้างอิงไม่ถูกต้อง: {ref}',
   appNoSheetNamed: 'ไม่มีแผ่นงานชื่อ "{name}"',
+  appSheetNameChanged: 'Excel ไม่รับชื่อแผ่นงานนั้น ตอนนี้ชื่อคือ “{name}”',
   appConsolidateEmptySources: 'พื้นที่ต้นทางทั้งหมดว่างเปล่า',
   appConsolidateOverlap: 'พื้นที่แสดงผลทับกับพื้นที่ต้นทาง — เลือกเซลล์เป้าหมายอื่น',
   appConsolidateWriteFailed: 'เขียนผลการรวมข้อมูลไม่ได้',

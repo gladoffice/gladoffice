@@ -405,6 +405,7 @@ export const id = {
   appSelectTargetCellFirst: 'Pilih sel target dahulu.',
   appConsolidateBadRef: 'Referensi tidak valid: {ref}.',
   appNoSheetNamed: 'Tidak ada lembar bernama "{name}".',
+  appSheetNameChanged: 'Excel tidak menerima nama lembar tersebut. Namanya sekarang “{name}”.',
   appConsolidateEmptySources: 'Area sumber kosong semua.',
   appConsolidateOverlap: 'Area keluaran tumpang-tindih dengan area sumber — pilih sel target lain.',
   appConsolidateWriteFailed: 'Tidak dapat menulis hasil konsolidasi.',

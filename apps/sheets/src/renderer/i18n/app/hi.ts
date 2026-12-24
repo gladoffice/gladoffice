@@ -405,6 +405,7 @@ export const hi = {
   appSelectTargetCellFirst: 'पहले लक्ष्य सेल चुनें।',
   appConsolidateBadRef: 'अमान्य संदर्भ: {ref}।',
   appNoSheetNamed: '"{name}" नाम की कोई शीट नहीं है।',
+  appSheetNameChanged: 'Excel शीट का वह नाम स्वीकार नहीं करता। अब नाम “{name}” है।',
   appConsolidateEmptySources: 'स्रोत क्षेत्र रिक्त हैं।',
   appConsolidateOverlap:
     'आउटपुट क्षेत्र स्रोत क्षेत्र से अतिव्याप्त होता है — कोई अन्य लक्ष्य सेल चुनें।',

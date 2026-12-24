@@ -435,6 +435,7 @@ export const de = {
   appSelectTargetCellFirst: 'Wählen Sie zuerst die Zielzelle aus.',
   appConsolidateBadRef: 'Kein gültiger Bezug: {ref}.',
   appNoSheetNamed: 'Kein Blatt namens „{name}“.',
+  appSheetNameChanged: 'Excel akzeptiert diesen Blattnamen nicht. Das Blatt heißt jetzt „{name}“.',
   appConsolidateEmptySources: 'Die Quellbereiche sind leer.',
   appConsolidateOverlap:
     'Der Ausgabebereich überschneidet sich mit einem Quellbereich — wählen Sie eine andere Zielzelle.',

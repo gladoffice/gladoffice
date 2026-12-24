@@ -410,6 +410,7 @@ export const cs = {
   appSelectTargetCellFirst: 'Nejprve vyberte cílovou buňku.',
   appConsolidateBadRef: 'Neplatný odkaz: {ref}.',
   appNoSheetNamed: 'Žádný list s názvem „{name}“.',
+  appSheetNameChanged: 'Excel takový název listu nepřijímá. Nyní se list jmenuje „{name}“.',
   appConsolidateEmptySources: 'Zdrojové oblasti jsou prázdné.',
   appConsolidateOverlap:
     'Výstupní oblast se překrývá se zdrojovou oblastí — zvolte jinou cílovou buňku.',
