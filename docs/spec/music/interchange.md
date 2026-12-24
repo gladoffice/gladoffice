@@ -500,7 +500,9 @@ piano, on two staves`. One section `score`, form
   A group whose notes are written partly on another staff (a cross-staff beam) is
   completed with rests of the group in each staff, so its notes keep their exact times:
   the group's span starts at the note marked `<tuplet type="start">`, else ends at the
-  note marked `stop`, else starts at its first note, or, where that note is off the grid
+  note marked `stop`, else starts at its first note and ends as soon as its notes fill a
+  span of one of their values, so two triplets in a row without marks stay two
+  (`musicxml ends a tuplet without marks where its notes fill a span`), or, where that note is off the grid
   (the marks are on the other staff), at the span boundary before it (the rests are
   reported as `voice gap filled with rests`). A gap in the group that is no written value
   of the group (a forward of 71 of 480 in a 63:16 run) takes the nearest one where that
