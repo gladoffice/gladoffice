@@ -17,7 +17,7 @@ export function tempo(
   progress?: (share: number) => void,
 ): Channels {
   const length = channels[0]?.length ?? 0
-  const size = 2 * Math.round(0.02 * rate)
+  const size = 2 * Math.max(1, Math.round(0.02 * rate))
   const hop = size / 2
   const tolerance = Math.round(0.012 * rate)
   const outLength = Math.round(length / factor)
@@ -32,6 +32,9 @@ export function tempo(
   // the channels' sum guides the search; every channel takes the same frames
   const guide = new Float32Array(length)
   for (const c of channels) for (let i = 0; i < length; i++) guide[i]! += c[i]!
+  // channels that cancel each other leave no sum to follow: the first one guides
+  const power = (x: Float32Array) => x.reduce((sum, v) => sum + v * v, 0)
+  if (power(guide) < 0.01 * power(channels[0]!)) guide.set(channels[0]!)
   const at = (i: number) => (i >= 0 && i < length ? guide[i]! : 0)
   const correlate = (a: number, b: number, stride: number) => {
     let sum = 0

@@ -89,6 +89,17 @@ describe('effects', () => {
     expect(Math.abs(frequency(slower!, RATE, RATE * 0.2, RATE * 2) - 440)).toBeLessThan(3)
   })
 
+  it('tempo keeps the level of channels that cancel each other', () => {
+    const x = sine(440, 2, RATE)
+    const [left] = tempo([x, x.map((v) => -v)], RATE, 1.25)
+    const [alone] = tempo([x], RATE, 1.25)
+    expect(left).toEqual(alone)
+  })
+
+  it('tempo ends at a rate too low for its frames', () => {
+    expect(tempo([new Float32Array(100).fill(0.1)], 20, 1.25)[0]).toHaveLength(80)
+  })
+
   it("pitch moves a sine's frequency and keeps the length", () => {
     const x = sine(440, 2, RATE)
     const [up] = pitch([x], RATE, 12)

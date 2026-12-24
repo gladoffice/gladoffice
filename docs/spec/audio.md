@@ -48,7 +48,10 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
 chance match further in`, `an M4A above 65,535 Hz gives the rate its track counts time in`.
 - A WAV is read by audio-core's own reader in every browser and in the CLI: PCM (8 to 32
   bits), float and WAVE_FORMAT_EXTENSIBLE, in a RIFF, RF64 or BW64 file (the over-4-GB
-  form recorders write; its 0xFFFFFFFF data size reads as the bytes there are).
+  form recorders write; its 0xFFFFFFFF data size reads as the bytes there are). A recorder
+  that never closed its file left the sizes of an empty one: the bytes there are are read
+  too. Acceptance (`packages/audio-core/tests/wav.test.ts`): `a WAV whose recorder never
+closed it opens with the sound that is there`.
 - **Save** writes the opened file's own format when the editor encodes it, else the
   document becomes a WAV of the same name, unsaved, as the image editor does with
   formats it only opens; a note in the toolbar's line says so when it opens ("This
@@ -474,7 +477,9 @@ selection cuts short, the buttons and time never`, `with a selection Play stops 
   gating), Noise reduction (spectral subtraction from a noise profile taken from a
   selection), Remove silence (threshold and minimum length), Tempo without pitch (WSOLA),
   Pitch (tempo change then resampling), EQ (low shelf, three peaks, high shelf:
-  biquads), Reverse.
+  biquads), Reverse. Tempo's search follows the channels' sum, or the first channel where
+  they cancel each other (`packages/audio-core/tests/effects.test.ts`: `tempo keeps the level
+of channels that cancel each other`).
   The Effects menu takes the keyboard when it opens (the first effect focused, Up and Down
   go round, Home and End, Escape closes it and gives the focus back to Effects). Focus
   moving to another control outside closes it; focus moving to nothing or to the editor around
@@ -847,7 +852,8 @@ changed since the save.
   the `cue ` chunk holds each label's frame, a `LIST` chunk of type `adtl` its text (`labl`)
   and a range's length (`ltxt`, purpose `rgn `), the way sound editors that keep markers in
   a WAV write them; opening a WAV with cue points shows them as labels (a cue point without
-  a text is "Marker n"; the reader loads only when the file has a `cue ` chunk). FLAC, MP3,
+  a text is "Marker n"; a text that is not UTF-8 is read as Windows-1252, as older sound
+  editors wrote it; the reader loads only when the file has a `cue ` chunk). FLAC, MP3,
   M4A and Ogg do not keep them: Save or Save As in one of those with labels in the document
   carries the notice "Labels are kept only in WAV files; this file was saved without them."
   The multitrack project file (`.gladaudio`, Project file) keeps them too.
@@ -864,7 +870,8 @@ changed since the save.
 
 Acceptance: `packages/audio-core/tests/labels.test.ts`: `label ops add, move, rename and remove
 labels as one undo step each batch`, `labels round-trip through a WAV as cue points with texts
-and range lengths`, `each range label becomes a part of the mix named by its place and text`;
+and range lengths`, `a label an older sound editor wrote in Windows-1252 reads as it was typed`,
+`each range label becomes a part of the mix named by its place and text`;
 `apps/audio/tests/labels.test.ts`: `Add label names the selection and Enter keeps the text
 typed; a click selects its range`, `a WAV opens with its labels and saves them back; another
 format says it leaves them out`, `Export label ranges writes a ZIP of one WAV per range
