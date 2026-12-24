@@ -16,7 +16,7 @@ import type { RevisionInfo } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import { t } from '../i18n/locale'
-import { recordable, recordChanges, type TrackedEdit } from './record-changes'
+import { recordable, withoutReopened, recordChanges, type TrackedEdit } from './record-changes'
 import {
   isIgnored,
   isParagraph,
@@ -47,7 +47,7 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
   // Text ins/del marks inside such a row/cell belong to the same revision and
   // are suppressed in the text pass (Word: one revision per inserted/deleted row).
   const tableRevs: RevisionRange[] = []
-  const suppressed: Array<{ from: number; to: number; kind: 'ins' | 'del' }> = []
+  const suppressed: Array<{ from: number; to: number; kind: 'ins' | 'del'; author: string }> = []
   doc.forEach((node, pos) => {
     const revision = node.attrs?.blockRevision as {
       kind?: 'ins' | 'del'
@@ -62,7 +62,8 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
       author: revision.author ?? '',
       ...(revision.date ? { date: revision.date } : {}),
     })
-    suppressed.push({ from: pos, to: pos + node.nodeSize, kind: revision.kind })
+    const { kind, author = '' } = revision
+    suppressed.push({ from: pos, to: pos + node.nodeSize, kind, author })
   })
   doc.descendants((node, pos) => {
     const name = node.type.name
@@ -87,11 +88,12 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
       author: rev.author ?? '',
       ...(rev.date ? { date: rev.date } : {}),
     })
-    suppressed.push({ from: pos, to: pos + node.nodeSize, kind: rev.kind })
+    const { kind, author = '' } = rev
+    suppressed.push({ from: pos, to: pos + node.nodeSize, kind, author })
   })
   // inserted text deleted inside such a block is a change of its own: settling one leaves the other
-  const isSuppressed = (pos: number, kind: 'ins' | 'del' | 'both') =>
-    suppressed.some((s) => pos >= s.from && pos < s.to && s.kind === kind)
+  const isSuppressed = (pos: number, kind: 'ins' | 'del' | 'both', author: string) =>
+    suppressed.some((s) => pos >= s.from && pos < s.to && s.kind === kind && s.author === author)
 
   // First pass: collect paragraph revisions at any depth, including table cells.
   doc.descendants((node, pos) => {
@@ -134,8 +136,8 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
   }
   const addContent = (from: number, to: number, ins?: RevisionInfo, del?: RevisionInfo) => {
     const kind = ins && del ? 'both' : ins ? 'ins' : 'del'
-    if (isSuppressed(from, kind)) return
     const by = (del ?? ins)!
+    if (isSuppressed(from, kind, by.author ?? '')) return
     add(from, to, by.move != null && kind !== 'both' ? (del ? 'moveFrom' : 'moveTo') : kind, by)
   }
   doc.descendants((block, start) => {
@@ -337,7 +339,11 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             return null
           }
           const steps = transactions.flatMap((t) =>
-            t.steps.map((step, i) => ({ step, docBefore: t.docs[i]!, ignored: isIgnored(t) })),
+            t.steps.map((step, i) => ({
+              step: withoutReopened(step, t.docs[i]!),
+              docBefore: t.docs[i]!,
+              ignored: isIgnored(t),
+            })),
           )
           const tracked = transactions.filter((t) => t.docChanged && !isIgnored(t))
           let composing = false

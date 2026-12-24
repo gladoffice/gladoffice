@@ -45,6 +45,24 @@ function joinedAttrs(first: PmNode, last: PmNode, deleted: boolean) {
   return attrs
 }
 
+/** An author's insertions, or deletions, inside a table, row or cell of the same kind are no changes of
+ *  their own (collectRevisions leaves them out): they go with it. */
+function settleWithin(
+  tr: Transaction,
+  from: number,
+  { nodeSize }: PmNode,
+  kind: 'ins' | 'del',
+  author: string,
+): void {
+  tr.doc.nodesBetween(from, from + nodeSize, (node, pos) => {
+    const mark = node.marks.find(({ type }) => type.name === kind)
+    if (mark && (mark.attrs.author ?? '') === author) tr.removeMark(pos, pos + node.nodeSize, mark)
+    const end = isParagraph(node) && markRevision(node, kind)
+    if (end && (end.author ?? '') === author)
+      tr.setNodeAttribute(pos, kind === 'ins' ? 'paraMarkIns' : 'paraMarkDel', null)
+  })
+}
+
 function settleMarks(tr: Transaction, marks: SettledMark[]): void {
   // last first: a paragraph joins one that has already taken what follows it
   for (const { end, goes, attr } of [...marks].sort((a, b) => b.end - a.end)) {
@@ -104,8 +122,7 @@ export function applyRevisions(
         if (tr.doc.childCount > 1) tr.delete(nodePos, nodePos + node.nodeSize)
       } else {
         tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, blockRevision: over })
-        // text of the same kind inside is no change of its own (collectRevisions leaves it out)
-        tr.removeMark(nodePos, nodePos + node.nodeSize, state.schema.marks[revisionKind])
+        settleWithin(tr, nodePos, node, revisionKind, r.author)
       }
       continue
     }
@@ -128,8 +145,12 @@ export function applyRevisions(
           const oldFormat = (
             old.format && typeof old.format === 'object' ? old.format : old
           ) as Record<string, unknown>
-          // a file's record that names no style and no list is of a plain paragraph
-          const oldType = state.schema.nodes[String(old.type ?? 'docParagraph')] ?? node.type
+          // a file's record that names no style and no list is of a plain paragraph; a cell holds
+          // no heading nodes
+          const named = state.schema.nodes[String(old.type ?? 'docParagraph')] ?? node.type
+          const $at = tr.doc.resolve(nodePos)
+          const fits = $at.parent.canReplaceWith($at.index(), $at.index() + 1, named)
+          const oldType = fits ? named : node.type
           const restore: Record<string, unknown> = {}
           const restoreFrom = (from: Record<string, unknown>, fields: readonly string[]) => {
             for (const field of fields) {
@@ -247,8 +268,7 @@ export function applyRevisions(
               ),
             }
         tr.setNodeMarkup(r.from, undefined, attrs)
-        const markType = state.schema.marks[revKind]
-        if (markType) tr.removeMark(r.from + 1, to - 1, markType)
+        settleWithin(tr, r.from, node, revKind, r.author)
       }
       continue
     }

@@ -39,15 +39,15 @@ for (const action of ['accept', 'reject'] as const) {
     for (const body of [
       PLAIN,
       table('', ''),
+      table('', '').replace('<w:p>', `<w:p>${mark}`),
       `<w:p>${mark}${inserted}</w:p><w:p>${run('Tail')}</w:p>`,
       `<w:p>${mark}${run('Text ')}${inserted}</w:p><w:p>${run('Tail')}</w:p>`,
     ])
       expect(await said(body, action)).toEqual({ status: t(all), left: false })
   })
 
-  it(`${action} all names what stays: marks in a cell, table and cell properties`, async () => {
+  it(`${action} all names what stays: table and cell properties`, async () => {
     for (const body of [
-      table('', '').replace('<w:p>', `<w:p>${mark}`),
       table(`<w:tblPrChange ${by}><w:tblPr/></w:tblPrChange>`, ''),
       table('', `<w:tcPrChange ${by}><w:tcPr/></w:tcPrChange>`),
     ])

@@ -402,7 +402,7 @@ import { holdsNoteMark, ownNoteMark } from './glad/note-marks'
 import { directIndent, withLeftOut, withRaise } from './glad/notes'
 import {
   cellParaControls,
-  paraMarkInserted,
+  paraMarkChanges,
   runPieces,
   tracksEquations,
 } from './glad/paragraph-parts'
@@ -7252,7 +7252,6 @@ function extractCell(
         )
       : null
     const cellPPrChange = pPrChangeInfoOf(pPr, ctx)
-    const paraMarkIns = paraMarkInserted(pPr)
     richParas.push({
       ...format,
       ...(cellPPrChange ? { pPrChange: JSON.stringify(cellPPrChange) } : {}),
@@ -7268,7 +7267,7 @@ function extractCell(
       ...(markSz ? { markSizeHalfPoints: markSz } : {}),
       ...(cellRef ? markPaintOf(eff, pPr) : {}),
       ...(list ? { list } : {}),
-      ...(paraMarkIns ? { paraMarkIns } : {}),
+      ...paraMarkChanges(pPr),
       ...(controls.has(block) ? { control: controls.get(block)! } : {}),
       runs,
     })

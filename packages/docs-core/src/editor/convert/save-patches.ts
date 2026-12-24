@@ -17,7 +17,6 @@ import {
   type FormulaDisplay,
   type ImageWrap,
   type NewImage,
-  type Run,
   type TableCell,
   type TableModel,
   type TextboxDisplay,
@@ -259,10 +258,15 @@ export function tableTextsPatchFromModel(
   // a join and an Enter in one cell keep its paragraph count, not each one's place
   const moved = (rich: { source?: number }[]) =>
     rich.some((p, i) => p.source !== undefined && p.source !== i)
-  const placed = ({ runs, source, before }: TableParagraph): CellParaPatch => ({
-    runs,
-    source,
-    before,
+  const marksOf = ({ paraMarkIns, paraMarkDel }: TableParagraph) => ({
+    ins: paraMarkIns ?? null,
+    del: paraMarkDel ?? null,
+  })
+  const placed = (paragraph: TableParagraph): CellParaPatch => ({
+    runs: paragraph.runs,
+    source: paragraph.source,
+    before: paragraph.before,
+    marks: marksOf(paragraph),
   })
   let changed = false
   let regenerate = false
@@ -312,10 +316,9 @@ export function tableTextsPatchFromModel(
           regenerate = true
           return null
         }
-        const same = (a: Run[], b: Run[]) =>
-          JSON.stringify(normalizedRuns(a)) === JSON.stringify(normalizedRuns(b))
+        const look = (p: TableParagraph) => JSON.stringify([normalizedRuns(p.runs), marksOf(p)])
         const patch = rich.map((p, i): CellParaPatch =>
-          same(p.runs, origRich[i]!.runs) ? null : { runs: p.runs },
+          look(p) === look(origRich[i]!) ? null : { runs: p.runs, marks: marksOf(p) },
         )
         if (patch.every((p) => p === null)) return null
         changed = true

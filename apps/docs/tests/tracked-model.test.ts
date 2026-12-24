@@ -319,6 +319,15 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
       p(run('two')) +
       TABLE +
       p(run('three'), PROPS.right),
+    'a cell':
+      p('') +
+      TABLE.replace(`<w:p>${run('cell')}</w:p>`, () =>
+        [
+          p(run('ab'), PROPS.centred) + p(named('here', 'cd')) + p(bold('ef'), PROPS.item),
+          p(run('gh'), `${PROPS.right}<w:rPr><w:ins ${by}/></w:rPr>`) + p(run('ij')),
+        ].join(''),
+      ) +
+      p(''),
     'the changes of another author':
       p(`<w:ins ${by}>${run('new')}</w:ins>`, `${PROPS.right}<w:rPr><w:ins ${by}/></w:rPr>`) +
       p(struck(bold('title'))) +
@@ -348,15 +357,16 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
     const random = randomOf(seed)
     editor.storage.trackChanges.author = author
     for (let left = count; left > 0; left--) {
-      const place = () => {
+      // no change holds a deletion from the text into a cell
+      const place = (beside?: PmNode) => {
         const { doc } = editor.state
-        let at = 0
-        // the marks of a cell's paragraphs are not saved yet
-        while (doc.resolve(at).depth !== 1 || !doc.resolve(at).parent.inlineContent)
-          at = 1 + random(doc.content.size - 1)
-        return at
+        for (;;) {
+          const $at = doc.resolve(1 + random(doc.content.size - 1))
+          if ($at.parent.inlineContent && (!beside || $at.node(-1) === beside)) return $at
+        }
       }
-      const [a, b] = [place(), place()]
+      const $a = place()
+      const [a, b] = [$a.pos, place($a.node(-1)).pos]
       const from = Math.min(a, b)
       editor.commands.setTextSelection({ from, to: random(2) ? Math.max(a, b) : from })
       const action = random(actions)
@@ -386,17 +396,21 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
   /** the document without the format the caret keeps in an empty paragraph, which no file holds */
   const whole = (node: PmNode) =>
     JSON.parse(JSON.stringify(node, (key, value) => (key === 'caretMarks' ? null : value)))
+  /** which paragraph of the file a paragraph is */
+  const PLACE = ['docxIndex', 'cellSource', 'cellBefore']
   /** without what stays with a paragraph's end or its text when it is joined, which an edit without
    *  tracking loses: the original it saves over, its section break and its bookmarks */
   const content = (editor: Editor) =>
     JSON.parse(
       JSON.stringify(editor.getJSON(), (key, value) =>
-        ['docxIndex', 'sectionBreak', 'bookmarks', 'caretMarks'].includes(key) ? null : value,
+        [...PLACE, 'sectionBreak', 'bookmarks', 'caretMarks'].includes(key) ? null : value,
       ),
     ).content
+  const paragraphs = (node: PmNode): PmNode[] =>
+    node.isTextblock || node.isAtom ? [node] : [node, ...node.children.flatMap(paragraphs)]
   /** what a reader sees, which a saved file gives back */
   const look = (editor: Editor) =>
-    editor.state.doc.children.map(({ type, attrs, textContent, children }) => [
+    paragraphs(editor.state.doc).map(({ type, attrs, textContent, children }) => [
       type.isTextblock,
       textContent,
       type.isTextblock &&
@@ -409,7 +423,8 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
       // a new list item without a style is saved in Word's own
       attrs.styleId === 'ListParagraph' ? null : (attrs.styleId ?? null),
       ...['numId', 'align', 'keepNext', 'pageBreakBefore', 'sectionBreak', 'bookmarks'].map(
-        (attr) => attrs[attr] ?? null,
+        // a table cell's alignment is that of its paragraphs when it was read
+        (attr) => (type.isTextblock ? (attrs[attr] ?? null) : null),
       ),
     ])
 
@@ -481,9 +496,14 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
     if (name === 'the changes of another author') continue
     // an Enter at the end of a heading or a list goes on as body text; over a selection, with
     // tracking, the empty paragraph keeps the look of the deleted end instead
+    const looksStay = name.includes('heading') || name === 'a cell'
     const settledContent = (editor: Editor) =>
-      content(editor).map((node: { content?: unknown }) =>
-        node.content || !name.includes('heading') ? node : 'empty',
+      JSON.parse(
+        JSON.stringify(content(editor), (_key, value) =>
+          looksStay && /^doc(?:Paragraph|Heading|ListItem)$/.test(value?.type) && !value.content
+            ? 'empty'
+            : value,
+        ),
       )
     it(`Accept All gives what the edit gives without tracking: ${name}`, async () => {
       for (let seed = 1; seed <= SEEDS; seed++) {

@@ -6,6 +6,7 @@ import {
   type Block,
   type TableCell,
   type TableModel,
+  type TableParagraph,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import { borderDrawnPx, collapsedEdgePx } from '../border-metrics'
@@ -28,10 +29,10 @@ import {
 } from './pm-table-model'
 import { runsToInline } from './to-pm-inline'
 
-const trackedAttrs = (block: Block) => {
+const trackedAttrs = (block: Block | TableParagraph) => {
   const json = (info: object | undefined) => (info ? JSON.stringify(info) : null)
   return {
-    pPrChange: json(block.pPrChangeInfo),
+    pPrChange: 'pPrChange' in block ? block.pPrChange : json((block as Block).pPrChangeInfo),
     paraMarkIns: json(block.paraMarkIns),
     paraMarkDel: json(block.paraMarkDel),
   }
@@ -471,10 +472,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     const list = 'list' in paragraph ? paragraph.list : undefined
     const styleId = ('styleId' in paragraph ? paragraph.styleId : undefined) ?? null
     const markHidden = !!cell.hideMark && pi === all.length - 1
-    const paraMarkIns =
-      'paraMarkIns' in paragraph && paragraph.paraMarkIns
-        ? JSON.stringify(paragraph.paraMarkIns)
-        : null
+    const tracked = trackedAttrs(paragraph as TableParagraph)
     const cellSdt =
       'control' in paragraph && paragraph.control ? JSON.stringify(paragraph.control) : null
     const commentEnds = {
@@ -490,7 +488,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
             markHidden,
             cellSource: pi,
             cellSdt,
-            paraMarkIns,
+            ...tracked,
             styleId,
             kind: list.kind,
             numId: list.numId,
@@ -507,6 +505,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
             styleId,
             cellSource: pi,
             cellSdt,
+            ...tracked,
           },
           content: runsToInline(paragraph.runs),
         }

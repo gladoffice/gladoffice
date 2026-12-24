@@ -4,6 +4,7 @@ import { type TableCell, type TableModel, type TextboxDisplay } from '@gladoffic
 import type { PmNode } from '../convert'
 import { nodeBookmarks, nodeFormat, inlineToRuns } from './generated-blocks'
 import { normalizedFormat } from './signatures'
+import { markRevision } from '../revision-fields'
 
 export function tableStructureSignature(table: PmNode): string {
   return JSON.stringify({
@@ -113,17 +114,16 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[] {
     for (const paragraph of cell.content ?? []) {
       const entry = [
         normalizedFormat(nodeFormat(paragraph)),
-        // list toggles and an accepted inserted mark must force regeneration (the text patch
+        // list toggles and a tracked format change must force regeneration (the text patch
         // keeps old pPr)
-        paragraph.type === 'docListItem'
-          ? [
-              paragraph.attrs?.kind,
-              paragraph.attrs?.numId,
-              paragraph.attrs?.ilvl,
-              paragraph.attrs?.paraMarkIns ?? null,
-            ]
-          : null,
+        [
+          paragraph.attrs?.kind ?? null,
+          paragraph.attrs?.numId ?? null,
+          paragraph.attrs?.ilvl ?? null,
+          paragraph.attrs?.pPrChange ?? null,
+        ],
         inlineFormattingSignature(paragraph.content),
+        [paragraph.attrs?.paraMarkIns ?? null, paragraph.attrs?.paraMarkDel ?? null],
       ]
       // the second half of an Enter with its source's properties is written by the cell
       // patch like its source, so it does not rewrite the table
@@ -348,6 +348,9 @@ export function pmTableToModel(table: PmNode): TableModel {
               ? { source: paragraph.attrs.cellSource }
               : {}),
             ...(paragraph.attrs?.cellBefore ? { before: true as const } : {}),
+            ...(paragraph.attrs?.pPrChange ? { pPrChange: String(paragraph.attrs.pPrChange) } : {}),
+            paraMarkIns: markRevision(paragraph, 'ins') ?? undefined,
+            paraMarkDel: markRevision(paragraph, 'del') ?? undefined,
             ...fresh(paragraph, 'commentStarts'),
             ...fresh(paragraph, 'commentEnds'),
             runs: inlineToRuns(paragraph.content ?? []),
