@@ -24,8 +24,10 @@ Part of [editors.md](../editors.md).
   counts as an unformatted run, each run's escapes decode in that run, and a run without text
   (empty, or emptied by the cut) is dropped, so the runs always spell the cell's value.
   A CSV field is kept whole, never cut: a CSV saved in place writes every cell back, and
-  an untouched cell must not lose text (a workbook saved from it holds the whole text,
-  which Excel and the reader cut on open). An edited cell saves the cut text it shows.
+  an untouched cell must not lose text. Where it becomes an `.xlsx`, whose cells hold no
+  more, the repair that ends every save cuts it at 32,767 characters (architecture.md, Office
+  compatibility on save); the app says so once a workbook, the CLI warns `cell_text_cut`.
+  An edited cell saves the cut text it shows.
   Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`,
   `cells_naming_one_shared_string_share_its_text_and_runs`,
   `shared_string_runs_spell_the_cell_value`,
@@ -65,32 +67,42 @@ durations display negatives and rounded zero`.
   Excel's limits are held where an edit is recorded (`apps/sheets/src/renderer/excel-limits.ts`,
   over `@gladoffice/xlsx-gateway/glad/excel-limits`), so the grid shows what is saved:
   - A sheet name has at most 31 characters, none of `\ / ? * [ ] :`, no apostrophe at an end,
-    and is not `History`, which Excel keeps. A name is corrected and numbered; a copy that
-    would pass 31 is numbered after its sheet, cut to make room. Ops refuse such a name.
-  - Row height 0 and column width 0 hide the lines. A height stops at 409.5 points, a width
-    at 255 characters.
+    and is not `History`, which Excel keeps. A name is corrected and numbered, and a rename
+    says the name it became; a copy that would pass 31 is numbered after its sheet, cut to
+    make room. Ops refuse such a name.
+  - Row height 0 and column width 0 hide the lines and leave the selection as it was. A height
+    stops at 409.5 points, a width at 255 characters.
   - A cell's text is cut at 32,767 characters, as Excel does when pasting, and a message says
     so: a refusal would lose the typed text or the whole paste, while Undo and the source
     still hold the rest. Formats inside a cut text go. Undo gives back what was there uncut, a
     CSV field past the limit too. Ops and the CLI refuse it with the cell, as an agent can send
-    another.
+    another; where a replace makes a text too long, the op's answer says it was cut.
   - A formula over 8,192 characters is not entered, and a header or footer whose parts pass 255
     together (with `&L`, `&C`, `&R`) is refused: cutting either would change what it means.
-  - Quoted text over 255 characters in a formula is written as pieces joined with `&`; one in
-    an array constant, which takes no `&`, stays whole.
+  - Quoted text over 255 characters in a formula, a defined name or a conditional format is
+    written as pieces joined with `&`; one in an array constant, which takes no `&`, stays
+    whole. A formula its pieces take past 8,192 is not entered.
+  - Copies of a cell's text elsewhere are cut by the save request's own schema, the one table
+    of these lengths: 255 for a chart's title, axis titles and series names and for a
+    PivotTable's fields, items, filters and value names; 1,024 for a chart category. A text the
+    person wrote there (a text box or a note, 32,767) is refused past its limit, never cut.
 
   A save the check refuses all the same says at which sheet and cell in a sentence. A recovery
   copy is then written without that part (not when it is a row, column or sheet operation, on
-  which the rest depends), and a save by the person never takes such a copy.
+  which the rest depends) and says once where it is; a save by the person never takes such a
+  copy.
   Acceptance (`apps/sheets/tests/excel-limits.test.ts`): `a copy of a sheet with a 25-character
 name fits 31 and the workbook saves`, `row height 0 and column width 0 hide, as in Excel, and
 Undo shows them again`, `a text over 32,767 characters is cut and said, and Undo takes the edit
 back`, `Undo gives back the whole text of a CSV cell past the limit, and it is saved whole`,
   `any sequence of grid operations gives a request the save takes`;
   (`apps/sheets/tests/save-request-schema.test.ts`) `takes any number of changes, and rows and
-columns only at Excel's limits`; (`apps/sheets/tests/save-refused.test.ts`) `says the sheet and
-the cell in a sentence, never the check's own words`, `a recovery copy is written without the
-part at fault`; (`packages/xlsx-gateway/tests/batched-ops.test.ts`,
+columns only at Excel's limits`, `cuts every copy of a cell text in a PivotTable at 255
+characters, never half a character`; (`apps/sheets/tests/save-refused.test.ts`) `says the sheet
+and the cell in a sentence, never the check's own words`, `a recovery copy is written without
+the part at fault and says once where it is`; (`apps/sheets/tests/bridge-engine.test.ts`) `a CSV
+text over 32,767 characters is cut and said once when it becomes an .xlsx`;
+  (`packages/xlsx-gateway/tests/batched-ops.test.ts`,
   `packages/xlsx-gateway/tests/excel-limits.test.ts`); (browser,
   `e2e/web/sheets-duplicate-filtered.spec.ts`) `a duplicated sheet with a 25-character name saves
 and opens again`.

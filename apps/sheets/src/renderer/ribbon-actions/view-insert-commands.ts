@@ -582,18 +582,19 @@ export function handleViewInsertCommand(
     // file units: points for rows (max 409.5), character width for columns (max 255)
     if (!Number.isFinite(value) || value < 0 || value > (isRow ? 409.5 : 255)) return
     const area = active.getRange()
-    // a line without a size is a hidden one, as in Excel
-    if (isRow) {
-      const [start, count] = [area.startRow, area.endRow - area.startRow + 1]
-      const pixels = Math.round((value * 96) / 72)
-      if (pixels === 0) worksheet.hideRows(start, count)
-      else worksheet.setRowHeightsForced(start, count, pixels)
-    } else {
-      const [start, count] = [area.startColumn, area.endColumn - area.startColumn + 1]
-      const pixels = Math.round(characterWidthToPixels(value))
-      if (pixels === 0) worksheet.hideColumns(start, count)
+    const [start, end] = isRow ? [area.startRow, area.endRow] : [area.startColumn, area.endColumn]
+    const count = end - start + 1
+    const pixels = Math.round(isRow ? (value * 96) / 72 : characterWidthToPixels(value))
+    if (pixels > 0) {
+      if (isRow) worksheet.setRowHeightsForced(start, count, pixels)
       else worksheet.setColumnWidths(start, count, pixels)
+      return
     }
+    // a line without a size is a hidden one, as in Excel
+    if (isRow) worksheet.hideRows(start, count)
+    else worksheet.hideColumns(start, count)
+    // Univer selects the line beside the hidden ones; the next command is for the same cells
+    runtime.univerAPI.getActiveWorkbook()?.setActiveRange(active)
     return
   }
   if (command.startsWith('zoom:')) {

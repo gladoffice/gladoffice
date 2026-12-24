@@ -5,7 +5,7 @@
  * so a corrected value is the one the person sees, saves, undoes and redoes.
  */
 import { IUndoRedoService, type ICellData, type IRange } from '@univerjs/core'
-import { CELL_TEXT_MAX, dedupeSheetName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { CELL_TEXT_MAX, cutText, dedupeSheetName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { getWorkbookMdw, SET_RANGE_VALUES_MUTATION } from './app-constants'
 import { t } from './i18n/locale'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -27,15 +27,15 @@ const held = (size: number | Record<number, number>, max: number): typeof size =
         Object.entries(size).map(([line, px]) => [line, Math.min(Math.max(px, 1), max)]),
       )
 
-/** `text` to Excel's limit, never half a surrogate pair. */
-const cut = (text: string) => text.slice(0, CELL_TEXT_MAX).replace(/[\ud800-\udbff]$/, '')
+/** How often an edit's text was cut, for the assistant's answer (op-executor.ts). */
+export const textCuts = { count: 0 }
 
 function cutCell(cell: ICellData | null): boolean {
   // lines typed in a cell and formatted text come as a document, which ends in \r\n
   const lines = cell?.p?.body?.dataStream.replace(/\r\n$/, '')
   const text = lines ?? cell?.v
   if (!cell || typeof text !== 'string' || text.length <= CELL_TEXT_MAX) return false
-  cell.v = cut(text.replace(/\r/g, '\n'))
+  cell.v = cutText(text.replace(/\r/g, '\n'), CELL_TEXT_MAX)
   if (lines !== undefined) cell.p = null
   return true
 }
@@ -62,10 +62,13 @@ export function holdToExcelLimits(
       ? undefined
       : (params.subUnitId ?? workbook?.getActiveSheet()?.getSheetId())
     const source = sheets.find((sheet) => sheet.getSheetId() === copied)?.getSheetName()
+    const asked = target.name
     target.name = dedupeSheetName(
-      source !== undefined && target.name.length > 31 ? source : target.name,
+      source !== undefined && asked.length > 31 ? source : asked,
       sheets.filter((sheet) => sheet.getSheetId() !== renamed).map((sheet) => sheet.getSheetName()),
     )
+    if (!params.sheet && target.name !== asked)
+      return t('appSheetNameChanged', { name: target.name })
   } else if (id === 'sheet.mutation.set-worksheet-row-height') {
     // 409.5 points
     if (params.rowHeight !== undefined) params.rowHeight = held(params.rowHeight, 546)
@@ -79,7 +82,10 @@ export function holdToExcelLimits(
     let left = false
     for (const row of Object.values(params.cellValue ?? {}))
       for (const cell of Object.values(row ?? {})) left = cutCell(cell) || left
-    if (left) return t('appCellTextCut')
+    if (left) {
+      textCuts.count += 1
+      return t('appCellTextCut')
+    }
   }
   return undefined
 }

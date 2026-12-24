@@ -403,6 +403,7 @@ export const en = {
   appSelectTargetCellFirst: 'Select the target cell first.',
   appConsolidateBadRef: 'Not a valid reference: {ref}.',
   appNoSheetNamed: 'No sheet named "{name}".',
+  appSheetNameChanged: 'Excel does not take that sheet name. It is now "{name}".',
   appConsolidateEmptySources: 'The source areas are empty.',
   appConsolidateOverlap: 'The output area overlaps a source area — pick another target cell.',
   appConsolidateWriteFailed: 'Unable to write the consolidation.',

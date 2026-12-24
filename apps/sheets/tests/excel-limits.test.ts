@@ -73,8 +73,13 @@ describe('sheet names', () => {
     const f = open()
     await f.rename('x'.repeat(32))
     expect(f.names()).toContain('x'.repeat(31))
+    expect(f.messages.at(-1)).toContain(`"${'x'.repeat(31)}"`)
     await f.rename('history')
     expect(f.names()).toContain('history (2)')
+    expect(f.messages.at(-1)).toContain('"history (2)"')
+    const said = f.messages.length
+    await f.rename('Sales')
+    expect(f.messages).toHaveLength(said)
     await f.command('sheet.command.insert-sheet', { sheet: { name: 'History' } })
     expect(f.names()).toContain('History (3)')
     await f.save()
@@ -204,6 +209,11 @@ describe('cell contents', () => {
     f.sheet().getRange('B3').setFormula(sum(8_193))
     await settle()
     expect(f.messages.at(-1)).toMatch(/8,192/)
+    // written in pieces of 255 characters it would pass the limit
+    f.sheet()
+      .getRange('B4')
+      .setFormula(`="${'q'.repeat(8_150)}"`)
+    await settle()
     expect((await f.save())!.edits.map((edit) => edit.row)).toEqual([1])
   })
 
@@ -274,12 +284,15 @@ describe('any sequence of grid operations', () => {
           f
             .sheet()
             .getRange(`C${1 + line()}`)
-            .setFormula(`="${'q'.repeat(pick(1, 255, 9_000))}"`),
+            .setFormula(`="${'q'.repeat(pick(1, 255, 8_150, 9_000))}"`),
         () => f.run(`link-set:${encodeURIComponent('e.com/'.padEnd(pick(9, 2_076, 2_083), 'x'))}`),
         () => f.runtime.univerAPI.undo(),
         () => f.runtime.univerAPI.undo(),
         () => f.runtime.univerAPI.redo(),
       ]
+      // the first edit registers Undo
+      f.sheet().getRange('A1').setValue('start')
+      await settle()
       for (let step = 1; step <= 24; step += 1) {
         f.select(`B${1 + line()}:D${6 + line()}`)
         await pick(...steps)()
