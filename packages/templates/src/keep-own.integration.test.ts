@@ -12,7 +12,9 @@ import { keepContent } from '@gladoffice/artboard/keep/apply'
 import { estimateMeasurer } from '@gladoffice/artboard/keep/fit'
 import type { ArtboardDocument, CanvasElement, Page, Template } from '@gladoffice/artboard/types'
 import * as make from '@gladoffice/artboard/utils/factory'
+import { createTable } from '@gladoffice/artboard/utils/table'
 import { keepInTemplate } from '@gladoffice/artboard/utils/take-template'
+import { resolveStyle, restyle } from '@gladoffice/stylepick/engine/resolve'
 import { applyTranslation } from '../scripts/translations-core.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -50,6 +52,8 @@ function load(id: string, lang: string): Template {
   return t
 }
 
+const STYLES = ['risograph', 'bauhaus', 'art-deco', 'swiss', 'memphis']
+
 const reopen = (d: ArtboardDocument) => parseGladOfficeFile(serializeDoc(d))
 function apply(d: ArtboardDocument, t: Template): ArtboardDocument {
   const spill = d.kind !== 'deck'
@@ -57,6 +61,49 @@ function apply(d: ArtboardDocument, t: Template): ArtboardDocument {
   const next = structuredClone(d)
   keepInTemplate(next, pages, t.id)
   return reopen(next)
+}
+
+/** a mark of its own on links, fields, cells, charts and videos: the template's and new ones */
+function mark(d: ArtboardDocument, random: () => number): string[] {
+  const marks: string[] = []
+  const next = () => `R${marks.push(`R${marks.length}r`) - 1}r`
+  const s = Math.min(d.width, d.height)
+  const at = () => ({ x: random() * s * 0.6, y: random() * s * 0.6 })
+  const { children: _, ...plain } = make.createGroup({ width: s * 0.3, height: s * 0.2 })
+  const media = { type: 'media', kind: 'video', mimeType: 'video/mp4' } as const
+  const video = () => ({ ...plain, ...media, id: `v${next()}`, src: 'data:video/mp4;base64,AA==' })
+  const visit = (els: CanvasElement[]) => {
+    for (const [i, el] of els.entries()) {
+      if (el.hidden) continue
+      if (el.type === 'group') visit(el.children)
+      if (random() < 0.7) continue
+      if (el.type === 'text' && el.role && !el.footer && /^\S+ [^\n]+$/.test(el.text)) {
+        const [first, ...rest] = el.text.split(' ')
+        const link = { text: rest.join(' '), href: `https://x.example/${next()}` }
+        el.paragraphs = [{ runs: [{ text: `${first} ` }, link] }]
+      } else if (el.type === 'form') el.placeholder = next()
+      else if (el.type === 'table') el.rows[0]!.cells[0] = { text: next() }
+      else if (el.type === 'chart') el.chart.categories[0] = next()
+      else if (el.type === 'image' && el.role === 'picture' && !el.src.includes('bWluZ')) {
+        const { x, y, width, height } = el
+        els[i] = { ...video(), role: 'picture', x, y, width, height }
+      }
+    }
+  }
+  for (const page of d.pages) {
+    visit(page.elements)
+    const table = createTable({ rows: 2, cols: 2, ...at(), width: s * 0.3, height: s * 0.1 })
+    const series = [{ name: 'S', values: [1, 2] }]
+    const chart = { type: 'column', legend: 'none', series } as const
+    const extra: (() => CanvasElement)[] = [
+      () => ({ ...video(), ...at() }),
+      () => ({ ...table, rows: [{ ...table.rows[0]!, cells: [{ text: next() }, { text: '' }] }] }),
+      () => ({ ...plain, ...at(), type: 'chart', chart: { ...chart, categories: [next(), 'B'] } }),
+      () => make.createFormControl('text', { ...at(), label: next() }),
+    ]
+    for (const add of extra) if (random() < 0.15) page.elements.push(add())
+  }
+  return marks
 }
 
 /** changes about half of the texts, some pictures, and draws on the pages */
@@ -121,9 +168,12 @@ describe('the person’s own through real templates', () => {
       )
 
       const own = edit(d, random)
+      const marks = mark(d, random)
       d = reopen(d)
       const pages = d.pages.length
       for (const id of [pick(), pick(), pick(), pick(), pick(), first]) {
+        const style = STYLES[Math.floor(random() * 2 * STYLES.length)]
+        if (style) d = reopen(restyle(d, resolveStyle(style)).doc)
         d = apply(d, load(id, run.lang))
         const where = `${first} in ${id}`
         const texts: string[] = []
@@ -143,6 +193,11 @@ describe('the person’s own through real templates', () => {
             pictures.filter((s) => s === src),
             `picture: ${where}`,
           ).toHaveLength(1)
+        const all = JSON.stringify(d.pages)
+        expect(
+          marks.filter((m) => !all.includes(m)),
+          `links, fields, cells, charts, videos: ${where}`,
+        ).toEqual([])
         expect(Math.max(...ids.values()), `ids once: ${where}`).toBe(1)
         expect(d.pages.length, where).toBeLessThanOrEqual(2 * pages)
         expect(d.pages.map((p) => p.notes ?? '').join(), where).not.toMatch(/Q\d+q/)
