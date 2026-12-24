@@ -7,6 +7,13 @@ edition = "2024"
 license = "Apache-2.0"
 publish = false
 
+[features]
+# Run indexing and recalc inline instead of on threads, as WebAssembly builds
+# without threads must; lets that path be tested on any machine.
+single-thread = []
+# every caller reads a sheet at once and has no request loop to wait in
+default = ["single-thread"]
+
 [dependencies]
 base64 = "0.22.1"
 calamine = "0.39.0"
@@ -14,10 +21,12 @@ calamine = "0.39.0"
 # (src/glad/xls_arrays.rs)
 cfb = "0.16"
 ironcalc = "0.7.1"
-quick-xml = { version = "0.41", features = ["encoding"] }
+memchr = "2"
+quick-xml = { version = "0.42", features = ["encoding"] }
 roxmltree = "0.21.1"
 # rc: cell text and runs are shared (Arc) between the cells that name one shared string
 serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
 uuid = { version = "1", features = ["v4", "js"] }
 zip = { version = "9.1", default-features = false, features = ["deflate"] }
 

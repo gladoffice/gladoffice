@@ -1,317 +1,574 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-//! Legacy-format import: reads an .xls (or anything calamine understands)
-//! and writes a minimal .xlsx with values, formulas (in Excel syntax; convert_formula.rs),
-//! and date and time number formats.
-//! Styles beyond date formats are not carried over — the converted file is a
-//! fresh workbook, not a byte-preserving edit.
+//! Legacy-format import: reads an .xls or .ods (anything calamine understands)
+//! and writes a minimal .xlsx with values, formulas, and date number formats.
+//! What the binary layer of an .xls holds beyond cells comes along too — the
+//! drawing group's embedded pictures with their anchors, merges, column
+//! widths, hand-set row heights, and the cell formatting — fonts, fills,
+//! borders, alignment, number formats (see `xls_biff`, `xls_styles` and
+//! `escher`). Charts and conditional formats are not carried over — the
+//! converted file is a fresh workbook, not a byte-preserving edit. ODF arrives in its own reference
+//! dialect, so formulas go through `odf::translate_formula` first and any
+//! that cannot be proven correct keep only their cached result; an `.ods`
+//! package's column widths, hand-set row heights, merges and page
+//! header/footer come from its own XML (see `ods_layout`).
 
-use std::borrow::Cow;
 use std::collections::HashMap;
-use std::io::{Cursor, Read, Seek, Write};
+use std::io::Read;
+use std::path::Path;
 
-use calamine::{Data, Ods, Reader, Sheets, Xls, Xlsb, Xlsx, open_workbook_auto_from_rs};
-use quick_xml::events::Event;
-use quick_xml::name::QName;
-use zip::write::SimpleFileOptions;
-use zip::{CompressionMethod, ZipArchive, ZipWriter};
+use calamine::{Data, Dimensions, Reader, Sheets};
 
 use crate::SidecarError;
-#[cfg(test)]
-use crate::glad::convert_formula::xls_formula;
-use crate::glad::convert_formula::{FormulaSource, duration_days, excel_formula, iso_serial};
+use crate::escher::{self, Blip, BlipKind};
+pub use crate::glad::convert::convert_to_xlsx_bytes;
+use crate::glad::convert::{FormulaElements, check_sheet_names, open_by_content};
+use crate::glad::convert_formula::{duration_days, iso_serial};
+use crate::glad::memory_files::File;
+use crate::spreadsheetml;
+use crate::xls_biff::{self, XlsSheetBinary};
+use crate::xls_styles::XlsStyles;
+use crate::xlsx_package::{
+    STYLES_XML, SheetArt, SheetSpec, cell_reference, escape_xml, worksheet_document,
+    write_package,
+};
 
-pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
-    if source.len() > crate::browser::MAX_WORKBOOK_BYTES {
-        return Err(SidecarError::Workbook(
-            "Legacy workbook exceeds the browser input limit".into(),
-        ));
+/// `s` indices the converter wrote: per cell, per row, and the column spans.
+#[derive(Default)]
+struct SheetStyles {
+    cells: HashMap<(u32, u32), u16>,
+    rows: HashMap<u32, u16>,
+    /// plain format -> (short date, date+time) twins: a date value in a
+    /// styled cell keeps the style and gains the date format (ODS)
+    date_variants: HashMap<u16, (u16, u16)>,
+}
+
+pub struct ConvertResult {
+    pub sheets: usize,
+    pub cells: usize,
+}
+
+/// Why the reader refused a file, when the refusal is about the container and
+/// a friendlier sentence helps. `None` keeps the reader's own error.
+///
+/// Legacy workbooks are OLE2/CFB containers; a file that starts with anything
+/// else was renamed rather than exported. Excel sniffs content over extension
+/// and opens plenty of those happily, so the reader's `Invalid OLE (signature
+/// ...)` tells the person holding the file nothing they can act on.
+///
+/// An XML spreadsheet is not one of these: genoffice#2044 reads it directly,
+/// and this only has to speak about files no reader should open at all.
+fn unreadable_container_hint(source: &Path) -> Option<String> {
+    let mut head = [0u8; 1024];
+    let read = File::open(source).ok()?.read(&mut head).ok()?;
+    let head = &head[..read];
+    if head.starts_with(&[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]) {
+        // a real CFB container: whatever is wrong inside is the reader's to explain
+        return None;
     }
-    // anything but an OLE2 .xls is a ZIP to calamine (XLSB, XLSX, ODS), and a ZIP reader
-    // accepts bytes before the archive, so the gate does not depend on the first bytes: every
-    // such input passes a fresh open's directory checks before calamine reads any part of it
-    if !source.starts_with(&OLE2) {
-        crate::browser::check_office_zip(source)?;
+    let text = String::from_utf8_lossy(head);
+    let trimmed = text.trim_start_matches('\u{FEFF}').trim_start();
+    if !trimmed.starts_with("<?xml") && !trimmed.starts_with('<') {
+        return None;
     }
-    let mut workbook = open_by_content(source)
-        .map_err(|error| SidecarError::Workbook(format!("Unable to read workbook: {error}")))?;
-    let arrays = match workbook {
-        Sheets::Xls(_) => crate::glad::xls_arrays::array_ranges(source),
-        _ => Vec::new(),
+    let first_line = trimmed.lines().next().unwrap_or("").trim();
+    let first_line = if first_line.chars().count() > 60 {
+        let cut: String = first_line.chars().take(60).collect();
+        format!("{cut}…")
+    } else {
+        first_line.to_string()
     };
-    Ok(convert_workbook(&mut workbook, &arrays, Cursor::new(Vec::new()))?.into_inner())
+    Some(format!(
+        "This file is not a workbook container: its content is text or XML rather than \
+         an Excel/ODF package, and it begins with \"{first_line}\"."
+    ))
 }
 
-type Source<'a> = Cursor<Cow<'a, [u8]>>;
-
-const OLE2: [u8; 8] = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
-
-/// Opens `source` with the reader for the format its content shows, so a damaged file
-/// reports that reader's error; calamine's auto-detection tries each reader in turn and
-/// reports only "Cannot detect file format".
-fn open_by_content(source: &[u8]) -> Result<Sheets<Source<'_>>, calamine::Error> {
-    let borrowed = || Cursor::new(Cow::Borrowed(source));
-    if source.starts_with(&OLE2) {
-        return Ok(Sheets::Xls(Xls::new(borrowed())?));
+// BIFF8 stores Unicode strings with per-string compression flags. With
+// calamine 0.38 a Windows-1252 CODEPAGE can override those flags and turn
+// UTF-16LE into mojibake. Keep legacy code pages for pre-BIFF8 workbooks.
+fn biff8_1252(mut data: &[u8]) -> bool {
+    if !data.starts_with(&[0x09, 0x08, 0x10, 0, 0, 6, 5, 0]) {
+        return false;
     }
-    if let Ok(mut zip) = ZipArchive::new(Cursor::new(source)) {
-        if zip.index_for_name("xl/workbook.bin").is_some() {
-            return Ok(Sheets::Xlsb(Xlsb::new(borrowed())?));
+    while let [a, b, lo, hi, rest @ ..] = data {
+        let len = u16::from_le_bytes([*lo, *hi]) as usize;
+        let Some((payload, next)) = rest.split_at_checked(len) else {
+            return false;
+        };
+        match u16::from_le_bytes([*a, *b]) {
+            0x0042 => return payload == 1252u16.to_le_bytes(),
+            0x000a | 0x002f => return false, // EOF or FILEPASS
+            _ => data = next,
         }
-        if zip.index_for_name("xl/workbook.xml").is_some() {
-            return Ok(Sheets::Xlsx(Xlsx::new(borrowed())?));
-        }
-        let mut mimetype = Vec::new();
-        if let Ok(entry) = zip.by_name("mimetype") {
-            let _ = entry.take(64).read_to_end(&mut mimetype);
-        }
-        if zip.index_for_name("content.xml").is_some()
-            || mimetype.starts_with(b"application/vnd.oasis.opendocument.spreadsheet")
+    }
+    false
+}
+
+fn needs_unicode_override(source: &Path) -> Option<bool> {
+    let mut prefix = [0; 512];
+    if let Ok(mut ole) = cfb::CompoundFile::open(File::open(source).ok()?) {
+        let mut stream = ole.open_stream("/Workbook").ok()?;
+        stream.read_exact(&mut prefix).ok()?;
+    } else {
+        // Some Java Excel API files have an out-of-order CFB directory.
+        // Only probe the first sector for this known layout. Calamine
+        // still reads and validates the actual workbook stream.
+        let mut file = File::open(source).ok()?;
+        file.read_exact(&mut prefix).ok()?;
+        if !prefix.starts_with(&[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
+            || prefix[30..32] != [9, 0]
         {
-            let normalized = without_layout_whitespace(&mut zip).map(Cow::Owned);
-            let bytes = normalized.unwrap_or(Cow::Borrowed(source));
-            return Ok(Sheets::Ods(Ods::new(Cursor::new(bytes))?));
-        }
-    }
-    open_workbook_auto_from_rs(borrowed())
-}
-
-/// The ods package again with whitespace-only text outside paragraphs dropped from
-/// `content.xml`. calamine fails on such text (0.39: "Expecting 'table:named-expressions',
-/// found Text" before a sheet's named ranges; 0.36 also between a row's cells), and
-/// LibreOffice writes indented content.xml. Inside `text:p` and `text:h` whitespace is
-/// text and stays. `None` leaves the package as it is (no or oversized content.xml,
-/// XML calamine then reports on).
-fn without_layout_whitespace(zip: &mut ZipArchive<Cursor<&[u8]>>) -> Option<Vec<u8>> {
-    let content = {
-        let mut entry = zip.by_name("content.xml").ok()?;
-        let declared = entry.size();
-        if declared > crate::browser::MAX_ENTRY_BYTES {
             return None;
         }
-        let mut bytes = Vec::with_capacity(declared as usize);
-        crate::xml_util::copy_entry_bounded(&mut entry, declared, declared, &mut bytes).ok()?;
-        bytes
-    };
-    let mut reader = quick_xml::Reader::from_reader(content.as_slice());
-    let config = reader.config_mut();
-    config.trim_text(false);
-    config.check_end_names = false;
-    let mut writer = quick_xml::Writer::new(Vec::with_capacity(content.len()));
-    let is_paragraph = |name: QName<'_>| name.as_ref() == b"text:p" || name.as_ref() == b"text:h";
-    let mut paragraphs = 0_usize;
-    loop {
-        let event = reader.read_event().ok()?;
-        match &event {
-            Event::Eof => break,
-            Event::Start(start) if is_paragraph(start.name()) => paragraphs += 1,
-            Event::End(end) if is_paragraph(end.name()) => {
-                paragraphs = paragraphs.saturating_sub(1)
-            }
-            Event::Text(text) if paragraphs == 0 && text.iter().all(u8::is_ascii_whitespace) => {
-                continue;
-            }
-            _ => {}
-        }
-        writer.write_event(event).ok()?;
-    }
-    let content = writer.into_inner();
-
-    let mut out = ZipWriter::new(Cursor::new(Vec::new()));
-    for index in 0..zip.len() {
-        let entry = zip.by_index_raw(index).ok()?;
-        if entry.name().ok()? == "content.xml" {
-            drop(entry);
-            out.start_file("content.xml", SimpleFileOptions::default())
-                .ok()?;
-            out.write_all(&content).ok()?;
-        } else {
-            out.raw_copy_file(entry).ok()?;
+        file.read_exact(&mut prefix).ok()?;
+        if !prefix[40..].starts_with(b"Java Excel API") {
+            return None;
         }
     }
-    Some(out.finish().ok()?.into_inner())
+    Some(biff8_1252(&prefix))
 }
 
-/// `arrays`: each sheet's array-formula ranges, by sheet index (an .xls file's only;
-/// xls_arrays.rs). Its anchor cell keeps the formula as `t="array"` over the range, the
-/// other cells their stored values.
-fn convert_workbook<R: Read + Seek, W: Write + Seek>(
-    workbook: &mut Sheets<R>,
-    arrays: &[Vec<crate::glad::xls_arrays::ArrayRange>],
-    target: W,
-) -> Result<W, SidecarError> {
-    let source = match workbook {
-        Sheets::Ods(_) => FormulaSource::Ods,
-        Sheets::Xls(_) => FormulaSource::Xls,
-        _ => FormulaSource::Excel,
+fn open_import(source: &Path) -> Result<Sheets<std::io::BufReader<File>>, calamine::Error> {
+    if source
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("xls"))
+        && needs_unicode_override(source) == Some(true)
+    {
+        let mut options = calamine::XlsOptions::default();
+        options.force_codepage = Some(1200);
+        let reader = std::io::BufReader::new(File::open(source)?);
+        return Ok(Sheets::Xls(calamine::Xls::new_with_options(
+            reader, options,
+        )?));
+    }
+    open_by_content(source)
+}
+
+pub fn convert_to_xlsx(source: &Path, target: &Path) -> Result<ConvertResult, SidecarError> {
+    let mut workbook = match open_import(source) {
+        Ok(workbook) => workbook,
+        Err(error) => {
+            // Excel opens an XML spreadsheet saved under a legacy name by
+            // sniffing content rather than extension, so one reaches here with
+            // nothing in its header for calamine to go on. The SpreadsheetML
+            // importer is the only reader that can still make sense of it;
+            // the container hint below covers everything left over.
+            if spreadsheetml::probe(source) {
+                return spreadsheetml::convert_to_xlsx(source, target);
+            }
+            return Err(SidecarError::Workbook(
+                match unreadable_container_hint(source) {
+                    Some(hint) => hint,
+                    None => format!("Unable to read the workbook: {error}"),
+                },
+            ));
+        }
     };
     let names: Vec<String> = workbook.sheet_names().to_vec();
     if names.is_empty() {
         return Err(SidecarError::Workbook("The workbook has no sheets.".into()));
     }
-    // two sheets of one name (Excel compares names without case): a damaged workbook whose
-    // sheets cannot be told apart, so a populated sheet never converts blank
-    let mut seen = std::collections::HashSet::new();
-    if let Some(name) = names.iter().find(|name| !seen.insert(name.to_lowercase())) {
-        return Err(SidecarError::Workbook(format!(
-            "The workbook has two sheets named {name}."
-        )));
-    }
-
-    let mut sheet_xmls: Vec<String> = Vec::new();
-    for (index, name) in names.iter().enumerate() {
-        let (cells, formulas) = sheet_cells(workbook, name)
-            .map_err(|error| SidecarError::Workbook(format!("Sheet {name}: {error}")))?;
-        let ranges = arrays.get(index).map(Vec::as_slice).unwrap_or_default();
-        let mut formula_map: HashMap<(u32, u32), String> = HashMap::new();
-        let mut array_refs: HashMap<(u32, u32), String> = HashMap::new();
-        let positions: Vec<(u32, u32)> = formulas.iter().map(|(position, _)| *position).collect();
-        let covering = crate::glad::xls_arrays::covering(ranges, &positions);
-        for (position, formula) in formulas {
-            match covering.get(&position) {
-                Some(&(anchor, end)) if anchor == position => {
-                    let range = format!(
-                        "{}:{}",
-                        cell_reference(anchor.0, anchor.1),
-                        cell_reference(end.0, end.1)
-                    );
-                    array_refs.insert(position, range);
-                }
-                Some(_) => continue,
-                None => {}
-            }
-            // a formula with no faithful Excel form is left out: the cell keeps its value
-            if let Some(formula) = (!formula.is_empty())
-                .then(|| excel_formula(source, &formula))
-                .flatten()
-            {
-                formula_map.insert(position, formula);
-            }
-        }
-        sheet_xmls.push(worksheet_xml(&cells, &formula_map, &array_refs));
-    }
-
-    let mut writer = ZipWriter::new(target);
-    let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
-    let mut add = |name: &str, content: &str| -> Result<(), SidecarError> {
-        writer.start_file(name, options)?;
-        writer.write_all(content.as_bytes())?;
-        Ok(())
+    check_sheet_names(&names)?;
+    let elements = FormulaElements::of(&workbook, source);
+    // The binary layer only exists for real .xls containers; ODF and XML
+    // spreadsheets convert without it.
+    let binary = xls_biff::read_xls_binary(source);
+    // ODF keeps its layout beside the cells calamine reads
+    let mut ods = match &workbook {
+        Sheets::Ods(_) => crate::ods_layout::read_ods_layout(source),
+        _ => None,
     };
 
-    add("[Content_Types].xml", &content_types_xml(names.len()))?;
-    add("_rels/.rels", ROOT_RELS)?;
-    add("xl/workbook.xml", &workbook_xml(&names))?;
-    add(
-        "xl/_rels/workbook.xml.rels",
-        &workbook_rels_xml(names.len()),
-    )?;
-    add("xl/styles.xml", STYLES_XML)?;
-    for (index, xml) in sheet_xmls.iter().enumerate() {
-        add(&format!("xl/worksheets/sheet{}.xml", index + 1), xml)?;
+    let mut sheet_xmls: Vec<String> = Vec::new();
+    let mut cells = 0usize;
+    for (index, name) in names.iter().enumerate() {
+        let range = workbook
+            .worksheet_range(name)
+            .map_err(|error| SidecarError::Workbook(format!("Sheet {name}: {error}")))?;
+        let formulas = workbook.worksheet_formula(name).ok();
+        let formula_map = elements.of_range(index, formulas);
+        let sheet_binary = binary.as_ref().and_then(|b| b.sheets.get(index));
+        let styles = binary.as_ref().map(|b| &b.styles);
+        // moved out, not copied: a large sheet's styles are as many entries as its cells
+        let ods_cells = ods
+            .as_mut()
+            .and_then(|layout| layout.sheets.get_mut(index))
+            .map(|sheet| std::mem::take(&mut sheet.cell_styles));
+        let ods_sheet = ods.as_ref().and_then(|layout| layout.sheets.get(index));
+        let columns = match (sheet_binary, styles) {
+            (Some(sheet), Some(styles)) => cols_xml(sheet, styles),
+            _ => ods_sheet
+                .map(|layout| layout.cols_xml.clone())
+                .unwrap_or_default(),
+        };
+        let sheet_styles = match (sheet_binary, styles) {
+            (Some(sheet), Some(styles)) => sheet_styles(sheet, styles),
+            _ => match (ods_cells, &ods) {
+                (Some(cells), Some(workbook)) => SheetStyles {
+                    cells,
+                    rows: HashMap::new(),
+                    date_variants: workbook.date_variants.clone(),
+                },
+                _ => SheetStyles::default(),
+            },
+        };
+        let heights = match sheet_binary {
+            Some(sheet) => sheet
+                .row_heights
+                .iter()
+                .map(|(row, twips, custom)| (*row, (*twips, *custom)))
+                .collect(),
+            None => ods_sheet
+                .map(|layout| layout.row_heights.clone())
+                .unwrap_or_default(),
+        };
+        let mut tail = match &mut workbook {
+            Sheets::Xls(reader) => {
+                merges_xml(&reader.merge_cells_by_sheet_name(name).unwrap_or_default())
+            }
+            _ => ods_sheet
+                .map(|layout| format!("{}{}", layout.merges_xml, layout.header_footer_xml))
+                .unwrap_or_default(),
+        };
+        if sheet_binary.is_some_and(|sheet| sheet.drawing.is_some()) {
+            // the drawing part is written beside this sheet, always rId1 there
+            tail.push_str(r#"<drawing r:id="rId1"/>"#);
+        }
+        let (xml, sheet_cells) = worksheet_xml(
+            &range,
+            &formula_map,
+            &columns,
+            &tail,
+            &heights,
+            &sheet_styles,
+        );
+        cells += sheet_cells;
+        sheet_xmls.push(xml);
     }
-    Ok(writer.finish()?)
+
+    let mut media_names: HashMap<usize, String> = HashMap::new();
+    let art: Vec<Option<SheetArt>> = names
+        .iter()
+        .enumerate()
+        .map(|(index, _)| {
+            let binary = binary.as_ref()?;
+            let sheet = binary.sheets.get(index)?;
+            let drawing = sheet.drawing.as_ref()?;
+            sheet_art(sheet, drawing, &binary.blips, &mut media_names)
+        })
+        .collect();
+
+    let sheets: Vec<SheetSpec> = names
+        .iter()
+        .map(|name| SheetSpec {
+            name: name.clone(),
+            state: None,
+        })
+        .collect();
+    let styles_xml = match (&binary, &ods) {
+        (Some(binary), _) if !binary.styles.is_empty() => binary.styles.styles_xml(),
+        (_, Some(ods)) => ods.styles_xml.clone(),
+        _ => STYLES_XML.to_string(),
+    };
+    write_package(target, &sheets, "", &sheet_xmls, &art, &styles_xml)?;
+    Ok(ConvertResult {
+        sheets: names.len(),
+        cells,
+    })
 }
 
-/// A sheet's cells that hold a value, and its formulas, each by absolute (row, column).
-/// An xlsx or xlsb sheet is read cell by cell: calamine's ranges are dense rectangles, so
-/// two populated cells far apart (A1 and XFD1048576) would ask for billions of slots.
-type SheetCells = (Vec<((u32, u32), Data)>, Vec<((u32, u32), String)>);
+/// `<mergeCells>` for the ranges calamine reports, or nothing at zero.
+fn merges_xml(merges: &[Dimensions]) -> String {
+    if merges.is_empty() {
+        return String::new();
+    }
+    let cells: String = merges
+        .iter()
+        .map(|range| {
+            format!(
+                r#"<mergeCell ref="{}:{}"/>"#,
+                cell_reference(range.start.0, range.start.1),
+                cell_reference(range.end.0, range.end.1),
+            )
+        })
+        .collect();
+    format!(
+        r#"<mergeCells count="{}">{cells}</mergeCells>"#,
+        merges.len()
+    )
+}
 
-fn sheet_cells<R: Read + Seek>(workbook: &mut Sheets<R>, name: &str) -> Result<SheetCells, String> {
-    macro_rules! streamed {
-        ($book:expr) => {{
-            let mut values = Vec::new();
-            let mut reader = $book
-                .worksheet_cells_reader(name)
-                .map_err(|e| e.to_string())?;
-            while let Some(cell) = reader.next_cell().map_err(|e| e.to_string())? {
-                let value: Data = cell.get_value().clone().into();
-                if value != Data::Empty {
-                    values.push((cell.get_position(), value));
-                }
-            }
-            drop(reader);
-            // formulas are optional: a sheet whose formulas cannot be read keeps its values
-            let mut formulas = Vec::new();
-            if let Ok(mut reader) = $book.worksheet_cells_reader(name) {
-                while let Ok(Some(cell)) = reader.next_formula() {
-                    if !cell.get_value().is_empty() {
-                        formulas.push((cell.get_position(), cell.get_value().clone()));
-                    }
-                }
-            }
-            Ok((values, formulas))
-        }};
+/// `<cols>` from the sheet's COLINFO entries. LibreOffice echoes the sheet's
+/// default width as one span covering every column; a span that wide is the
+/// default, not a custom width, and goes back out only through the anchor
+/// arithmetic.
+fn cols_xml(sheet: &XlsSheetBinary, styles: &XlsStyles) -> String {
+    let custom: Vec<_> = sheet
+        .col_infos
+        .iter()
+        .filter(|(_, last, _)| *last < 100)
+        .collect();
+    if custom.is_empty() {
+        return String::new();
     }
-    match workbook {
-        Sheets::Xlsx(book) => {
-            // a sheet the workbook names a chart sheet has no cells: an empty sheet, as
-            // calamine's range gives it; any other unreadable sheet stays an error
-            let chart = book
-                .sheets_metadata()
+    let entries: String = custom
+        .iter()
+        .map(|(first, last, width)| {
+            let style = sheet
+                .col_styles
                 .iter()
-                .any(|s| s.name == name && s.typ == calamine::SheetType::ChartSheet);
-            if chart {
-                return Ok((Vec::new(), Vec::new()));
-            }
-            streamed!(book)
-        }
-        Sheets::Xlsb(book) => streamed!(book),
-        _ => {
-            let range = workbook.worksheet_range(name).map_err(|e| e.to_string())?;
-            let (row0, col0) = range.start().unwrap_or((0, 0));
-            let values = range
-                .used_cells()
-                .map(|(r, c, v)| ((row0 + r as u32, col0 + c as u32), v.clone()))
-                .collect();
-            let formulas = workbook
-                .worksheet_formula(name)
-                .map(|range| {
-                    let (row0, col0) = range.start().unwrap_or((0, 0));
-                    range
-                        .used_cells()
-                        .map(|(r, c, f)| ((row0 + r as u32, col0 + c as u32), f.clone()))
-                        .collect()
-                })
+                .find(|(f, l, _)| f == first && l == last)
+                .and_then(|(_, _, ixfe)| styles.cell_style(*ixfe))
+                .map(|s| format!(r#" style="{s}""#))
                 .unwrap_or_default();
-            Ok((values, formulas))
+            format!(
+                r#"<col min="{}" max="{}" width="{:.2}" customWidth="1"{style}/>"#,
+                first + 1,
+                (*last).min(16383) + 1,
+                f64::from(*width) / 256.0,
+            )
+        })
+        .collect();
+    format!("<cols>{entries}</cols>")
+}
+
+/// Every `s` the sheet's records ask for, resolved against the XF table. The
+/// general XF (index 15 in a Excel-written file, 0 in a bare one) is the
+/// default and stays implicit, so untouched cells do not pick up an `s`.
+fn sheet_styles(sheet: &XlsSheetBinary, styles: &XlsStyles) -> SheetStyles {
+    let mut out = SheetStyles::default();
+    let default = default_xf(styles);
+    for (row, col, ixfe) in &sheet.cell_styles {
+        if *ixfe == default {
+            continue;
+        }
+        if let Some(s) = styles.cell_style(*ixfe) {
+            out.cells.insert((u32::from(*row), u32::from(*col)), s);
         }
     }
+    for (row, ixfe) in &sheet.row_styles {
+        if *ixfe == default {
+            continue;
+        }
+        if let Some(s) = styles.cell_style(*ixfe) {
+            out.rows.insert(u32::from(*row), s);
+        }
+    }
+    out
+}
+
+/// The cell XF Excel hands unformatted cells: the first XF that is not a
+/// style XF — index 15 in Excel's own files, where 0–14 are style XFs.
+fn default_xf(styles: &XlsStyles) -> u16 {
+    styles
+        .xfs
+        .iter()
+        .position(|xf| !xf.is_style)
+        .map_or(0, |index| index as u16)
+}
+
+/// The width of one column in characters of the default font, for the anchor
+/// arithmetic: a custom COLINFO entry when one covers it, else the wide
+/// default span, else the spec's 8.43.
+fn col_width_chars(sheet: &XlsSheetBinary, column: u16) -> f64 {
+    let mut default = 8.43;
+    for (first, last, width) in &sheet.col_infos {
+        let chars = f64::from(*width) / 256.0;
+        if *last >= 100 {
+            default = chars;
+        } else if column >= *first && column <= *last {
+            return chars;
+        }
+    }
+    default
+}
+
+/// Column width in pixels under Calibri-11 metrics — the same 7 px per
+/// character the workbook DSL's width ops use.
+fn col_px(sheet: &XlsSheetBinary, column: u16) -> f64 {
+    (col_width_chars(sheet, column) * 7.0).round() + 5.0
+}
+
+/// Row height in pixels: twips → points → pixels at 96 dpi. Rows the file
+/// describes carry their own height; the rest get the 12.75 pt default.
+fn row_px(sheet: &XlsSheetBinary, row: u16) -> f64 {
+    let twips = sheet
+        .row_heights
+        .iter()
+        .find(|(candidate, _, _)| *candidate == row)
+        .map(|(_, twips, _)| *twips)
+        .unwrap_or(255);
+    f64::from(twips) / 15.0
+}
+
+fn px_to_emu(px: f64) -> i64 {
+    (px * 9525.0).round() as i64
+}
+
+/// The drawing part of one sheet: every picture the Escher stream holds, as a
+/// twoCellAnchor over the sheet's own column widths and row heights. Pictures
+/// with an unsupported blip format, an out-of-range BSE index or an edge
+/// sentinel in the anchor are left out.
+fn sheet_art(
+    sheet: &XlsSheetBinary,
+    drawing: &[u8],
+    blips: &[Blip],
+    media_names: &mut HashMap<usize, String>,
+) -> Option<SheetArt> {
+    let pictures = escher::parse_pictures(drawing);
+    let mut anchors_xml = String::new();
+    let mut rels_xml = String::new();
+    let mut media: Vec<(String, Vec<u8>)> = Vec::new();
+    let mut rel_count = 0usize;
+    let mut rel_of_blip: HashMap<usize, usize> = HashMap::new();
+    for (position, picture) in pictures.iter().enumerate() {
+        let [col_l, dx_l, row_t, dy_t, col_r, dx_r, row_b, dy_b] = picture.anchor;
+        if col_r == u16::MAX || row_b == u16::MAX {
+            // "runs to the sheet's edge" — an extent the cell grid cannot name
+            continue;
+        }
+        let blip_index = match picture.blip.checked_sub(1) {
+            Some(index) if (index as usize) < blips.len() => index as usize,
+            _ => continue,
+        };
+        let blip = &blips[blip_index];
+        if blip.bytes.is_empty() || matches!(blip.kind, BlipKind::Other) {
+            continue;
+        }
+        let rel = match rel_of_blip.get(&blip_index) {
+            Some(rel) => *rel,
+            None => {
+                rel_count += 1;
+                let rel = rel_count;
+                // the media map carries the bare file name (the drawing's
+                // relationship target); the package part gets the media path
+                let name = match media_names.get(&blip_index) {
+                    Some(name) => name.clone(),
+                    None => {
+                        let name =
+                            format!("image{}.{}", media_names.len() + 1, blip.kind.extension());
+                        media_names.insert(blip_index, name.clone());
+                        media.push((format!("xl/media/{name}"), blip.bytes.clone()));
+                        name
+                    }
+                };
+                rels_xml.push_str(&format!(
+                    r#"<Relationship Id="rId{rel}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/{name}"/>"#,
+                ));
+                rel_of_blip.insert(blip_index, rel);
+                rel
+            }
+        };
+        let from_x = column_span_px(sheet, col_l, dx_l);
+        let from_y = row_span_px(sheet, row_t, dy_t);
+        let to_x = column_span_px(sheet, col_r, dx_r);
+        let to_y = row_span_px(sheet, row_b, dy_b);
+        anchors_xml.push_str(&format!(
+            r#"<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>{col_l}</xdr:col><xdr:colOff>{}</xdr:colOff><xdr:row>{row_t}</xdr:row><xdr:rowOff>{}</xdr:rowOff></xdr:from><xdr:to><xdr:col>{col_r}</xdr:col><xdr:colOff>{}</xdr:colOff><xdr:row>{row_b}</xdr:row><xdr:rowOff>{}</xdr:rowOff></xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="{}" name="Picture {}"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId{rel}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="{}" y="{}"/><a:ext cx="{}" cy="{}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>"#,
+            px_to_emu(col_px(sheet, col_l) * f64::from(dx_l) / 1024.0),
+            px_to_emu(row_px(sheet, row_t) * f64::from(dy_t) / 1024.0),
+            px_to_emu(col_px(sheet, col_r) * f64::from(dx_r) / 1024.0),
+            px_to_emu(row_px(sheet, row_b) * f64::from(dy_b) / 1024.0),
+            position + 1,
+            position + 1,
+            px_to_emu(from_x),
+            px_to_emu(from_y),
+            px_to_emu((to_x - from_x).max(0.0)),
+            px_to_emu((to_y - from_y).max(0.0)),
+        ));
+    }
+    if rel_count == 0 {
+        return None;
+    }
+    Some(SheetArt {
+        xml: format!(
+            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">{anchors_xml}</xdr:wsDr>"#,
+        ),
+        rels: format!(
+            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{rels_xml}</Relationships>"#,
+        ),
+        media,
+    })
+}
+
+/// The left edge of `column` plus `offset` 1024ths of its width, in pixels.
+fn column_span_px(sheet: &XlsSheetBinary, column: u16, offset: u16) -> f64 {
+    let full: f64 = (0..column).map(|step| col_px(sheet, step)).sum();
+    full + col_px(sheet, column) * f64::from(offset) / 1024.0
+}
+
+/// The top edge of `row` plus `offset` 1024ths of its height, in pixels.
+fn row_span_px(sheet: &XlsSheetBinary, row: u16, offset: u16) -> f64 {
+    let full: f64 = (0..row).map(|step| row_px(sheet, step)).sum();
+    full + row_px(sheet, row) * f64::from(offset) / 1024.0
 }
 
 fn worksheet_xml(
-    cells: &[((u32, u32), Data)],
+    range: &calamine::Range<Data>,
     formulas: &HashMap<(u32, u32), String>,
-    array_refs: &HashMap<(u32, u32), String>,
-) -> String {
-    let formula_xml = |position: &(u32, u32), text: &str| match array_refs.get(position) {
-        Some(range) => format!(r#"<f t="array" ref="{range}">{}</f>"#, escape_xml(text)),
-        None => format!("<f>{}</f>", escape_xml(text)),
-    };
-    // Rows carrying values plus rows carrying only formulas.
+    columns: &str,
+    tail: &str,
+    heights: &HashMap<u16, (u16, bool)>,
+    styles: &SheetStyles,
+) -> (String, usize) {
+    // Rows carrying values plus rows carrying only formulas or a height.
     let mut rows: HashMap<u32, Vec<(u32, String)>> = HashMap::new();
-    let mut covered = std::collections::HashSet::new();
-    for (absolute, value) in cells {
-        let formula = formulas
-            .get(absolute)
-            .map(|text| formula_xml(absolute, text));
-        if let Some(cell) = cell_xml(*absolute, value, formula.as_deref()) {
-            covered.insert(*absolute);
+    let mut cells = 0usize;
+    let (start_row, start_col) = range.start().unwrap_or((0, 0));
+    for (row, column, value) in range.used_cells() {
+        let absolute = (start_row + row as u32, start_col + column as u32);
+        let formula = formulas.get(&absolute).map(String::as_str);
+        let style = date_twin(value, styles.cells.get(&absolute).copied(), styles);
+        if let Some(cell) = cell_xml(absolute, value, formula, style) {
+            cells += 1;
             rows.entry(absolute.0).or_default().push((absolute.1, cell));
         }
     }
     for (position, formula) in formulas {
-        if !covered.contains(position) {
+        let covered = range
+            .get_value((position.0, position.1))
+            .is_some_and(|v| *v != Data::Empty);
+        if !covered {
+            cells += 1;
+            let style = styles
+                .cells
+                .get(position)
+                .map(|s| format!(r#" s="{s}""#))
+                .unwrap_or_default();
             rows.entry(position.0).or_default().push((
                 position.1,
                 format!(
-                    r#"<c r="{}">{}</c>"#,
+                    r#"<c r="{}"{style}>{formula}</c>"#,
                     cell_reference(position.0, position.1),
-                    formula_xml(position, formula),
                 ),
             ));
         }
+    }
+    for (row, (_, custom)) in heights {
+        if *custom && !rows.contains_key(&u32::from(*row)) {
+            rows.insert(u32::from(*row), Vec::new());
+        }
+    }
+    // A formatted empty cell (borders, a fill) has no value for calamine to
+    // report; it exists only through its style.
+    for (position, style) in &styles.cells {
+        let covered = range
+            .get_value((position.0, position.1))
+            .is_some_and(|v| *v != Data::Empty)
+            || formulas.contains_key(position);
+        if !covered {
+            rows.entry(position.0).or_default().push((
+                position.1,
+                format!(
+                    r#"<c r="{}" s="{style}"/>"#,
+                    cell_reference(position.0, position.1)
+                ),
+            ));
+        }
+    }
+    for row in styles.rows.keys() {
+        rows.entry(*row).or_default();
     }
 
     let mut row_numbers: Vec<u32> = rows.keys().copied().collect();
@@ -320,461 +577,427 @@ fn worksheet_xml(
     for row in row_numbers {
         let mut line = rows.remove(&row).unwrap_or_default();
         line.sort_unstable_by_key(|(column, _)| *column);
-        body.push_str(&format!(r#"<row r="{}">"#, row + 1));
+        let height = match heights.get(&u16::try_from(row).unwrap_or(u16::MAX)) {
+            // a hand-set height goes out with the custom flag; the sheet
+            // default the file echoed back stays with the reader
+            Some((twips, true)) => {
+                format!(r#" ht="{:.2}" customHeight="1""#, f64::from(*twips) / 20.0)
+            }
+            _ => String::new(),
+        };
+        let row_style = match styles.rows.get(&row) {
+            Some(s) => format!(r#" s="{s}" customFormat="1""#),
+            None => String::new(),
+        };
+        body.push_str(&format!(r#"<row r="{}"{height}{row_style}>"#, row + 1));
         for (_, cell) in line {
             body.push_str(&cell);
         }
         body.push_str("</row>");
     }
 
-    let dimension = match cells.first() {
-        Some(&((row, column), _)) => {
-            let (mut top, mut left, mut bottom, mut right) = (row, column, row, column);
-            for &((row, column), _) in cells {
-                (top, left) = (top.min(row), left.min(column));
-                (bottom, right) = (bottom.max(row), right.max(column));
-            }
-            format!(
-                "{}:{}",
-                cell_reference(top, left),
-                cell_reference(bottom, right),
-            )
-        }
-        None => "A1:A1".into(),
+    let dimension = match (range.start(), range.end()) {
+        (Some(start), Some(end)) => format!(
+            "{}:{}",
+            cell_reference(start.0, start.1),
+            cell_reference(end.0, end.1),
+        ),
+        _ => "A1:A1".into(),
     };
-    format!(
-        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="{dimension}"/><sheetData>{body}</sheetData></worksheet>"#,
-    )
+    (worksheet_document(&dimension, columns, &body, tail), cells)
 }
 
-/// `formula`: the cell's `<f>` element, written.
-fn cell_xml(position: (u32, u32), value: &Data, formula: Option<&str>) -> Option<String> {
+pub(crate) fn cell_xml(
+    position: (u32, u32),
+    value: &Data,
+    formula: Option<&str>,
+    style: Option<u16>,
+) -> Option<String> {
     let reference = cell_reference(position.0, position.1);
+    let head = match style {
+        Some(s) => format!(r#"r="{reference}" s="{s}""#),
+        None => format!(r#"r="{reference}""#),
+    };
     let formula_xml = formula.unwrap_or_default();
     let cell = match value {
         Data::Empty => {
             if formula.is_none() {
                 return None;
             }
-            format!(r#"<c r="{reference}">{formula_xml}</c>"#)
+            format!(r#"<c {head}>{formula_xml}</c>"#)
         }
         Data::String(text) => format!(
-            r#"<c r="{reference}" t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
+            r#"<c {head} t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
             escape_xml(text),
         ),
-        Data::Float(number) => format!(r#"<c r="{reference}">{formula_xml}<v>{number}</v></c>"#),
-        Data::Int(number) => format!(r#"<c r="{reference}">{formula_xml}<v>{number}</v></c>"#),
+        Data::Float(number) => format!(r#"<c {head}>{formula_xml}<v>{number}</v></c>"#),
+        Data::Int(number) => format!(r#"<c {head}>{formula_xml}<v>{number}</v></c>"#),
         Data::Bool(flag) => format!(
-            r#"<c r="{reference}" t="b">{formula_xml}<v>{}</v></c>"#,
+            r#"<c {head} t="b">{formula_xml}<v>{}</v></c>"#,
             if *flag { 1 } else { 0 },
         ),
-        Data::DateTime(datetime) => {
-            let serial = datetime.as_f64();
-            let style = if serial.fract() == 0.0 { 1 } else { 2 };
-            format!(r#"<c r="{reference}" s="{style}">{formula_xml}<v>{serial}</v></c>"#)
-        }
+        Data::DateTime(datetime) => date_cell(&reference, formula_xml, datetime.as_f64(), style),
         Data::Error(error) => format!(
-            r#"<c r="{reference}" t="e">{formula_xml}<v>{}</v></c>"#,
+            r#"<c {head} t="e">{formula_xml}<v>{}</v></c>"#,
             escape_xml(&error.to_string()),
         ),
-        // ods dates and times: Excel's serial number with a date or time style, as
-        // LibreOffice's own xlsx export writes them
-        Data::DateTimeIso(_) | Data::DurationIso(_) if iso_or_duration(value).is_some() => {
-            let (serial, style) = iso_or_duration(value)?;
-            format!(r#"<c r="{reference}" s="{style}">{formula_xml}<v>{serial}</v></c>"#)
-        }
-        Data::DateTimeIso(text) | Data::DurationIso(text) => format!(
-            r#"<c r="{reference}" t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
-            escape_xml(text),
-        ),
+        // ODF keeps a date as ISO text (`office:date-value="2026-03-05"`) rather
+        // than as a serial, so the text form is turned back into one here: left
+        // as text, every imported date would sort and calculate as a string.
+        Data::DateTimeIso(text) => match iso_serial(text) {
+            Some(serial) => date_cell(&reference, formula_xml, serial, style),
+            None => text_cell(&head, formula_xml, text),
+        },
+        Data::DurationIso(text) => match duration_days(text) {
+            Some(days) => date_cell(&reference, formula_xml, days, style.or(Some(3))),
+            None => text_cell(&head, formula_xml, text),
+        },
     };
     Some(cell)
 }
 
-fn iso_or_duration(value: &Data) -> Option<(f64, u32)> {
-    match value {
+/// The format a cell writes with: a date in a styled ODS cell takes the
+/// style's date twin (short date for a whole day, date+time otherwise).
+fn date_twin(value: &Data, style: Option<u16>, styles: &SheetStyles) -> Option<u16> {
+    let style = style?;
+    let Some((date, datetime)) = styles.date_variants.get(&style) else {
+        return Some(style);
+    };
+    let serial = match value {
+        Data::DateTime(datetime) => Some(datetime.as_f64()),
         Data::DateTimeIso(text) => iso_serial(text),
-        Data::DurationIso(text) => duration_days(text).map(|days| (days, 3)),
         _ => None,
-    }
+    };
+    Some(match serial {
+        Some(serial) if serial.fract() == 0.0 => *date,
+        Some(_) => *datetime,
+        None => style,
+    })
 }
 
-fn cell_reference(row: u32, column: u32) -> String {
-    let mut letters = String::new();
-    let mut remaining = column + 1;
-    while remaining > 0 {
-        remaining -= 1;
-        letters.insert(0, char::from(b'A' + (remaining % 26) as u8));
-        remaining /= 26;
-    }
-    format!("{letters}{}", row + 1)
+/// A date cell keeps the file's own number format when it has one; otherwise
+/// whole serials take the short-date format, timed ones the date+time one
+/// (xf 1 / xf 2 of STYLES_XML; xf 3 is a duration's).
+fn date_cell(reference: &str, formula_xml: &str, serial: f64, style: Option<u16>) -> String {
+    let style = style.unwrap_or(if serial.fract() == 0.0 { 1 } else { 2 });
+    format!(r#"<c r="{reference}" s="{style}">{formula_xml}<v>{serial}</v></c>"#)
 }
 
-fn escape_xml(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-}
-
-fn content_types_xml(sheet_count: usize) -> String {
-    let overrides: String = (1..=sheet_count)
-        .map(|index| format!(
-            r#"<Override PartName="/xl/worksheets/sheet{index}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>"#,
-        ))
-        .collect();
+fn text_cell(head: &str, formula_xml: &str, text: &str) -> String {
     format!(
-        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>{overrides}</Types>"#,
+        r#"<c {head} t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
+        escape_xml(text),
     )
 }
-
-const ROOT_RELS: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>"#;
-
-fn workbook_xml(names: &[String]) -> String {
-    let sheets: String = names
-        .iter()
-        .enumerate()
-        .map(|(index, name)| {
-            format!(
-                r#"<sheet name="{}" sheetId="{}" r:id="rId{}"/>"#,
-                escape_xml(name),
-                index + 1,
-                index + 1,
-            )
-        })
-        .collect();
-    format!(
-        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>{sheets}</sheets></workbook>"#,
-    )
-}
-
-fn workbook_rels_xml(sheet_count: usize) -> String {
-    let mut relationships: String = (1..=sheet_count)
-        .map(|index| format!(
-            r#"<Relationship Id="rId{index}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{index}.xml"/>"#,
-        ))
-        .collect();
-    relationships.push_str(&format!(
-        r#"<Relationship Id="rId{}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>"#,
-        sheet_count + 1,
-    ));
-    format!(
-        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{relationships}</Relationships>"#,
-    )
-}
-
-/// xf 1 = short date (numFmt 14), xf 2 = date+time (numFmt 22), xf 3 = time (numFmt 46,
-/// `[h]:mm:ss`, so a duration over a day shows its hours).
-const STYLES_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="22" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="46" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>"#;
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::xlsx_package::iso_serial;
+    use std::fs::File;
+    use std::io::{Read, Write};
+    use zip::ZipWriter;
+    use zip::write::SimpleFileOptions;
 
-    fn read_entry(bytes: &[u8], name: &str) -> String {
-        let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();
+    fn read_entry(path: &Path, name: &str) -> String {
+        let mut archive = zip::ZipArchive::new(File::open(path).unwrap()).unwrap();
         let mut entry = archive.by_name(name).unwrap();
         let mut content = String::new();
         entry.read_to_string(&mut content).unwrap();
         content
     }
 
+    fn read_bytes(path: &Path, name: &str) -> Vec<u8> {
+        let mut archive = zip::ZipArchive::new(File::open(path).unwrap()).unwrap();
+        let mut entry = archive.by_name(name).unwrap();
+        let mut content = Vec::new();
+        entry.read_to_end(&mut content).unwrap();
+        content
+    }
+
+    #[test]
+    fn unicode_override_requires_complete_biff8_globals_and_1252() {
+        let fixture = include_bytes!("../tests/fixtures/biff8-1252.xls");
+        let mut prefix = fixture[512..1024].to_vec();
+        assert!(biff8_1252(&prefix));
+        let cp = prefix
+            .windows(6)
+            .position(|w| w == [0x42, 0, 2, 0, 0xe4, 4])
+            .unwrap();
+        assert!(!biff8_1252(&prefix[..cp + 5]));
+        prefix[cp + 4] = 0xb0; // Unicode (1200).
+        assert!(!biff8_1252(&prefix));
+        prefix[cp + 4] = 0xe4;
+        prefix[5] = 5; // BIFF5.
+        assert!(!biff8_1252(&prefix));
+    }
+
+    #[test]
+    fn biff8_unicode_despite_1252_codepage() {
+        // Synthetic xlwt sheet with CODEPAGE changed from 1200 to 1252.
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("converted.xlsx");
+        let fixture = Path::new("tests/fixtures/biff8-1252.xls");
+        let original = std::fs::read(fixture).unwrap();
+        convert_to_xlsx(fixture, &target).unwrap();
+        assert_eq!(std::fs::read(fixture).unwrap(), original);
+        let mut book = calamine::open_workbook_auto(&target).unwrap();
+        assert_eq!(book.sheet_names(), ["\u{6d4b}\u{8bd5}Sheet"]);
+        let cells = book.worksheet_range("\u{6d4b}\u{8bd5}Sheet").unwrap();
+        assert_eq!(
+            cells[(0, 0)],
+            Data::String("\u{4e2d}\u{6587}\u{6d4b}\u{8bd5}".into())
+        );
+        assert_eq!(cells[(0, 1)], Data::String("Café".into()));
+        assert_eq!(cells[(0, 2)], Data::Float(123.45));
+    }
+
+    #[test]
+    fn carries_pictures_merges_widths_and_heights_from_a_legacy_workbook() {
+        // A real BIFF8 file written by LibreOffice: one PNG anchored beside
+        // the data, a merged banner, a custom first column and row height,
+        // and borders (which stay behind with the other styles).
+        let fixture = Path::new("tests/fixtures/merges-widths-picture.xls");
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("converted.xlsx");
+        convert_to_xlsx(fixture, &target).unwrap();
+
+        let image = read_bytes(&target, "xl/media/image1.png");
+        assert!(
+            image.starts_with(&[0x89, b'P', b'N', b'G']),
+            "the extracted picture is not a PNG: {:02x?}",
+            &image[..image.len().min(32)]
+        );
+        let drawing = read_entry(&target, "xl/drawings/drawing1.xml");
+        assert!(drawing.contains("<xdr:twoCellAnchor"));
+        assert!(drawing.contains("<xdr:col>4</xdr:col>"));
+        assert!(drawing.contains("<xdr:row>1</xdr:row>"));
+        assert!(drawing.contains(r#"<a:blip r:embed="rId1"/>"#));
+        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
+        assert!(sheet.contains(r#"<mergeCells count="1"><mergeCell ref="A5:C5"/></mergeCells>"#));
+        assert!(sheet.contains(r#"<col min="1" max="1" width="27.98" customWidth="1"/>"#));
+        assert!(sheet.contains(r#"<row r="2" ht="30.00" customHeight="1">"#));
+        assert!(sheet.contains(r#"<drawing r:id="rId1"/>"#));
+        let types = read_entry(&target, "[Content_Types].xml");
+        assert!(types.contains(r#"<Default Extension="png" ContentType="image/png"/>"#));
+        assert!(types.contains(r#"<Override PartName="/xl/drawings/drawing1.xml""#));
+    }
+
+    #[test]
+    fn carries_cell_styles_from_a_legacy_workbook() {
+        // A BIFF8 file written by LibreOffice: a merged banner with a white
+        // bold Arial on navy, a bordered yellow header row, a custom number
+        // format, a thick red bottom border, a bordered empty cell, a percent,
+        // a rotated cell and a picture.
+        let fixture = Path::new("tests/fixtures/cell-styles.xls");
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("converted.xlsx");
+        convert_to_xlsx(fixture, &target).unwrap();
+
+        let styles = read_entry(&target, "xl/styles.xml");
+        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
+        assert!(styles.contains(r#"<b/>"#));
+        assert!(styles.contains(r#"<name val="Arial"/>"#));
+        assert!(styles.contains(r#"<fgColor rgb="FF003366"/>"#));
+        assert!(styles.contains(r#"<fgColor rgb="FFFFFF99"/>"#));
+        assert!(styles.contains(r#"<bottom style="thick"><color rgb="FFFF0000"/></bottom>"#));
+        assert!(styles.contains(r##"formatCode="#,##0.00&quot; TL&quot;""##));
+        assert!(
+            styles.contains(r#"<alignment horizontal="center" vertical="center" wrapText="1"/>"#)
+        );
+        assert!(styles.contains(r#"textRotation="45""#));
+        assert!(styles.contains(r#"<strike/>"#));
+        assert!(styles.contains(r#"<u/>"#));
+        let percent = styles.find(r#"numFmtId="9""#).expect("the percent xf");
+        assert!(styles[percent..].starts_with(r#"numFmtId="9" fontId="#));
+        // the bordered empty cell exists only through its style
+        assert!(sheet.contains(r#"<c r="D3" s=""#));
+        assert!(sheet.contains(r#"<c r="A1" s=""#));
+        assert!(sheet.contains(r#"<col min="1" max="1" width="28"#));
+        assert!(sheet.contains(r#"<drawing r:id="rId1"/>"#));
+    }
+
     #[test]
     fn converts_a_calamine_readable_workbook_into_minimal_xlsx() {
         // calamine reads xlsx through the same auto-detect path as xls, so a
         // generated xlsx fixture exercises the converter end to end.
-        let target = convert_to_xlsx_bytes(&convert_fixture()).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("source.xlsx");
+        convert_fixture(&source);
+        let target = dir.path().join("converted.xlsx");
+
+        let result = convert_to_xlsx(&source, &target).unwrap();
+        assert_eq!(result.sheets, 1);
+        assert!(result.cells >= 4);
 
         let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
         assert!(sheet.contains(
             r#"<c r="A1" t="inlineStr"><is><t xml:space="preserve">Name &amp; Co</t></is></c>"#
         ));
         assert!(sheet.contains(r#"<c r="B1"><v>42</v></c>"#));
-        assert!(sheet.contains(r#"<c r="A2" t="b"><v>1</v></c>"#));
         assert!(sheet.contains(r#"<c r="B2"><f>B1*2</f>"#));
         let workbook = read_entry(&target, "xl/workbook.xml");
         assert!(workbook.contains(r#"<sheet name="Data" sheetId="1" r:id="rId1"/>"#));
     }
 
-    const ODS_NS: &str = r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0""#;
-
-    fn ods(entries: &[(&str, &str)]) -> Vec<u8> {
-        let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
-        let options = SimpleFileOptions::default();
-        writer.start_file("mimetype", options).unwrap();
-        writer
-            .write_all(b"application/vnd.oasis.opendocument.spreadsheet")
-            .unwrap();
-        writer.start_file("META-INF/manifest.xml", options).unwrap();
-        writer
-            .write_all(br#"<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/></manifest:manifest>"#)
-            .unwrap();
-        for (name, content) in entries {
-            writer.start_file(*name, options).unwrap();
-            writer.write_all(content.as_bytes()).unwrap();
-        }
-        writer.finish().unwrap().into_inner()
-    }
-
-    /// LibreOffice's QA files are often indented. calamine fails on the indentation
-    /// (0.39 before the named ranges, 0.36 also between a row's cells); inside a
-    /// paragraph, spaces are text and stay.
     #[test]
-    fn indented_ods_reads_like_unindented_ods() {
-        let content = format!(
-            r#"<?xml version="1.0" encoding="UTF-8"?>
-<office:document-content {ODS_NS} office:version="1.2">
- <office:body>
-  <office:spreadsheet>
-   <table:table table:name="Sheet1">
-    <table:table-row>
-     <table:table-cell office:value-type="string">
-      <text:p>A1</text:p>
-     </table:table-cell>
-     <table:table-cell office:value-type="float" office:value="2">
-      <text:p>2</text:p>
-     </table:table-cell>
-     <table:table-cell office:value-type="string">
-      <text:p><text:span>a</text:span> <text:span>b</text:span></text:p>
-     </table:table-cell>
-    </table:table-row>
-   </table:table>
-   <table:named-expressions>
-    <table:named-range table:name="First" table:base-cell-address="$Sheet1.$A$1" table:cell-range-address="$Sheet1.$A$1"/>
-   </table:named-expressions>
-  </office:spreadsheet>
- </office:body>
-</office:document-content>
-"#
-        );
-        let target = convert_to_xlsx_bytes(&ods(&[("content.xml", &content)])).unwrap();
-        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
-        assert!(
-            sheet.contains(r#"<row r="1"><c r="A1" t="inlineStr"><is><t xml:space="preserve">A1</t></is></c><c r="B1"><v>2</v></c><c r="C1" t="inlineStr"><is><t xml:space="preserve">a b</t></is></c></row>"#),
-            "{sheet}"
-        );
-    }
-
-    fn one_sheet_ods(cells: &str) -> Vec<u8> {
-        let content = format!(
-            r#"<?xml version="1.0" encoding="UTF-8"?><office:document-content {ODS_NS} xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2" office:version="1.2"><office:body><office:spreadsheet><table:table table:name="Sheet1">{cells}</table:table><table:table table:name="Other sheet"><table:table-row><table:table-cell office:value-type="float" office:value="10"><text:p>10</text:p></table:table-cell></table:table-row></table:table></office:spreadsheet></office:body></office:document-content>"#
-        );
-        ods(&[("content.xml", &content)])
-    }
-
-    fn formula_cell(formula: &str, value: &str) -> String {
-        format!(
-            r#"<table:table-cell table:formula="{formula}" office:value-type="float" office:value="{value}"><text:p>{value}</text:p></table:table-cell>"#
-        )
+    fn iso_dates_become_serials_and_suspicious_ones_stay_text() {
+        assert_eq!(iso_serial("2026-03-05"), Some(46_086.0));
+        assert_eq!(iso_serial("1900-03-01"), Some(61.0));
+        assert_eq!(iso_serial("2026-03-05T12:00:00"), Some(46_086.5));
+        let timed = iso_serial("2026-03-05T06:30:15.5").unwrap();
+        assert!((timed - 46_086.271_012_731_48).abs() < 1e-9);
+        // Excel's phantom 1900 leap day sits under the 61 line.
+        assert_eq!(iso_serial("1900-02-28"), None);
+        assert_eq!(iso_serial("2026-02-30"), None);
+        assert_eq!(iso_serial("2026-13-01"), None);
+        assert_eq!(iso_serial("2026-03-05T1:2"), None);
+        assert_eq!(iso_serial("2026-03-05T10:20:30Z"), None);
+        assert_eq!(iso_serial("PT1H30M"), None);
     }
 
     #[test]
-    fn ods_formulas_are_written_in_excel_syntax() {
-        let cells = [
-            formula_cell("of:=[.A1]*3", "6"),
-            formula_cell("of:=SUM([.$A$1:.B1];1)", "9"),
-            formula_cell("of:=[$&apos;Other sheet&apos;.A1]+1", "11"),
-            formula_cell("of:=SUMPRODUCT({1;2|3;4};{5;6|7;8})", "70"),
-            formula_cell("of:=COM.MICROSOFT.SEQUENCE(1)", "1"),
-            formula_cell("of:=IF([.A1]&gt;1;&quot;a;b&quot;;&quot;c&quot;)", "0"),
-            formula_cell("of:=ORG.OPENOFFICE.WEEKS([.A1];[.A1];0)", "4"),
-            formula_cell("of:=SUM([.A1:Other.B2])", "5"),
-        ]
-        .concat();
-        let row = format!(
-            r#"<table:table-row><table:table-cell office:value-type="float" office:value="2"><text:p>2</text:p></table:table-cell>{cells}</table:table-row>"#
-        );
-        let target = convert_to_xlsx_bytes(&one_sheet_ods(&row)).unwrap();
+    fn converts_an_odf_workbook_translating_formulas_and_dates() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("probe.ods");
+        ods_fixture(&source);
+        let target = dir.path().join("converted.xlsx");
+
+        let result = convert_to_xlsx(&source, &target).unwrap();
+        assert_eq!(result.sheets, 2);
+
         let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
-        for (cell, formula) in [
-            ("B1", "A1*3"),
-            ("C1", "SUM($A$1:B1,1)"),
-            ("D1", "'Other sheet'!A1+1"),
-            ("E1", "SUMPRODUCT({1,2;3,4},{5,6;7,8})"),
-            ("F1", "_xlfn.SEQUENCE(1)"),
-            ("G1", "IF(A1&gt;1,&quot;a;b&quot;,&quot;c&quot;)"),
-        ] {
-            assert!(
-                sheet.contains(&format!(r#"<c r="{cell}"><f>{formula}</f>"#)),
-                "{cell}: {sheet}"
-            );
-        }
-        // an ODF-only function and a range across sheets keep their value, without a formula
-        assert!(sheet.contains(r#"<c r="H1"><v>4</v></c>"#), "{sheet}");
-        assert!(sheet.contains(r#"<c r="I1"><v>5</v></c>"#), "{sheet}");
-        assert!(!sheet.contains("of:"), "{sheet}");
+        // the `of:` reference dialect comes back as A1 semantics
+        assert!(sheet.contains(r#"<c r="C1"><f>A1+B1*2</f><v>20</v></c>"#));
+        assert!(sheet.contains(r#"<c r="A2"><f>SUM(A1:B1)</f><v>15</v></c>"#));
+        assert!(sheet.contains(r#"<c r="B2"><f>Other!B1*2</f><v>100</v></c>"#));
+        // a construct with no OOXML spelling keeps its cached result only
+        assert!(sheet.contains(r#"<c r="D1"><v>7</v></c>"#));
+        assert!(!sheet.contains("$Sales"));
+        // office:date-value lands as a dated number, not the text it arrived as
+        assert!(sheet.contains(r#"<c r="A3" s="1"><v>46086</v></c>"#));
+        let workbook = read_entry(&target, "xl/workbook.xml");
+        assert!(workbook.contains(r#"<sheet name="Other" sheetId="2" r:id="rId2"/>"#));
     }
 
+    // A workbook saved by LibreOffice itself, committed rather than generated
+    // because CI has no LibreOffice. Regenerate with
+    /// `soffice --headless --convert-to ods --outdir <dir> <repo>/apps/sheets/native/xlsx-engine/tests/fixtures/cross-sheet-references.fods`
+    /// from the committed `.fods` source next to it.
+    ///
+    /// It pins the dialect a real save produces: every other-sheet reference is
+    /// absolute-sheet and apostrophe-quoted (`[$Other.A1]`, `[$'My Sheet'.A1]`,
+    /// `SUM([$Data.A1:$Data.B2])`), which a hand-written fixture never produces.
     #[test]
-    fn ods_dates_and_times_become_serial_numbers_with_a_date_style() {
-        let row = r#"<table:table-row><table:table-cell office:value-type="date" office:date-value="2025-01-07"><text:p>07/01/25</text:p></table:table-cell><table:table-cell office:value-type="date" office:date-value="2024-02-29T13:45:30"><text:p>x</text:p></table:table-cell><table:table-cell office:value-type="date" office:date-value="1896-08-12T10:22:22.08"><text:p>x</text:p></table:table-cell><table:table-cell office:value-type="time" office:time-value="PT13H45M30S"><text:p>13:45:30</text:p></table:table-cell></table:table-row>"#;
-        let target = convert_to_xlsx_bytes(&one_sheet_ods(row)).unwrap();
+    fn converts_a_libreoffice_saved_workbook_with_absolute_sheet_references() {
+        let dir = tempfile::tempdir().unwrap();
+        let source =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/cross-sheet-references.ods");
+        let target = dir.path().join("converted.xlsx");
+
+        let result = convert_to_xlsx(&source, &target).unwrap();
+        assert_eq!(result.sheets, 4);
+
         let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
-        assert!(
-            sheet.contains(r#"<c r="A1" s="1"><v>45664</v></c>"#),
-            "{sheet}"
+        assert!(sheet.contains(r#"<c r="C1"><f>Other!A1*2</f><v>200</v></c>"#));
+        assert!(sheet.contains(r#"<c r="D1"><f>'My Sheet'!A1+1</f><v>11</v></c>"#));
+        assert!(sheet.contains(r#"<c r="E1"><f>SUM(Data!A1:B2)</f><v>30</v></c>"#));
+        assert!(sheet.contains(r#"<c r="F1"><f>SUM(Data!$A$1:$B$2)</f><v>30</v></c>"#));
+        // the self-sheet form LibreOffice shares with every other ODF writer
+        assert!(sheet.contains(r#"<c r="G1"><f>SUM(A1:B1)</f><v>15</v></c>"#));
+        // no reference keeps ODF's `$` sheet marker or its doubled quoting
+        assert!(!sheet.contains("'$"), "{sheet}");
+        let workbook = read_entry(&target, "xl/workbook.xml");
+        assert!(workbook.contains(r#"<sheet name="My Sheet""#));
+    }
+
+    /// A minimal ODF spreadsheet: the `mimetype` entry first, then a
+    /// `content.xml` kept free of inter-element whitespace, which the ODF
+    /// reader treats as cell text.
+    fn ods_fixture(path: &Path) {
+        ods_fixture_with_mimetype(path, "application/vnd.oasis.opendocument.spreadsheet");
+    }
+
+    /// `.ots` templates carry the base mimetype with a `-template` suffix; the
+    /// ODF reader compares only the first 46 bytes, which keeps accepting them —
+    /// this pins that behavior, the .ots import route depends on it.
+    #[test]
+    fn converts_an_odf_spreadsheet_template() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("probe.ots");
+        ods_fixture_with_mimetype(
+            &source,
+            "application/vnd.oasis.opendocument.spreadsheet-template",
         );
-        let serial = |cell: &str| -> (String, f64) {
-            let start = sheet.find(&format!(r#"<c r="{cell}" s=""#)).unwrap();
-            let style = sheet[start..].split('"').nth(3).unwrap().to_string();
-            let value = sheet[start..]
-                .split("<v>")
-                .nth(1)
-                .unwrap()
-                .split('<')
-                .next()
-                .unwrap();
-            (style, value.parse().unwrap())
+        let target = dir.path().join("converted.xlsx");
+
+        let result = convert_to_xlsx(&source, &target).unwrap();
+        assert_eq!(result.sheets, 2);
+        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
+        assert!(sheet.contains(r#"<c r="C1"><f>A1+B1*2</f><v>20</v></c>"#));
+    }
+
+    fn ods_fixture_with_mimetype(path: &Path, mimetype: &str) {
+        const NAMESPACES: &str = r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.2""#;
+        let cell = |attributes: &str, text: &str| {
+            format!(r#"<table:table-cell {attributes}><text:p>{text}</text:p></table:table-cell>"#)
         };
-        let (style, value) = serial("B1");
-        assert_eq!(style, "2");
-        assert!(
-            (value - (45351.0 + 49530.0 / 86400.0)).abs() < 1e-9,
-            "{value}"
+        let probe = [
+            "<table:table table:name=\"Probe\"><table:table-row>",
+            &cell(r#"office:value-type="float" office:value="10""#, "10"),
+            &cell(r#"office:value-type="float" office:value="5""#, "5"),
+            &cell(
+                r#"table:formula="of:=[.A1]+[.B1]*2" office:value-type="float" office:value="20""#,
+                "20",
+            ),
+            &cell(
+                r#"table:formula="of:=$Sales" office:value-type="float" office:value="7""#,
+                "7",
+            ),
+            "</table:table-row><table:table-row>",
+            &cell(
+                r#"table:formula="of:=SUM([.A1:.B1])" office:value-type="float" office:value="15""#,
+                "15",
+            ),
+            &cell(
+                r#"table:formula="of:=[Other.B1]*2" office:value-type="float" office:value="100""#,
+                "100",
+            ),
+            "</table:table-row><table:table-row>",
+            &cell(
+                r#"office:value-type="date" office:date-value="2026-03-05""#,
+                "2026-03-05",
+            ),
+            "</table:table-row></table:table>",
+        ]
+        .join("");
+        let other = format!(
+            r#"<table:table table:name="Other"><table:table-row>{}</table:table-row></table:table>"#,
+            cell(r#"office:value-type="float" office:value="50""#, "50"),
         );
-        // before 1899-12-30: a negative serial, as LibreOffice and Excel's own number
-        let (_, value) = serial("C1");
-        assert!((value - -1234.5678).abs() < 1e-9, "{value}");
-        let (style, value) = serial("D1");
-        assert_eq!(style, "3");
-        assert!((value - 49530.0 / 86400.0).abs() < 1e-9, "{value}");
-        let styles = read_entry(&target, "xl/styles.xml");
-        assert!(styles.contains(r#"<cellXfs count="4">"#), "{styles}");
-        assert!(styles.contains(r#"numFmtId="46""#), "{styles}");
+        let content = format!(
+            r#"<?xml version="1.0" encoding="UTF-8"?><office:document-content {NAMESPACES}><office:body><office:spreadsheet>{probe}{other}</office:spreadsheet></office:body></office:document-content>"#
+        );
+
+        let file = File::create(path).unwrap();
+        let mut writer = ZipWriter::new(file);
+        let options = SimpleFileOptions::default();
+        let mut add = |name: &str, body: &str| {
+            writer.start_file(name, options).unwrap();
+            writer.write_all(body.as_bytes()).unwrap();
+        };
+        add("mimetype", mimetype);
+        add(
+            "META-INF/manifest.xml",
+            r#"<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>"#,
+        );
+        add("content.xml", &content);
+        writer.finish().unwrap();
     }
 
-    #[test]
-    fn xls_formulas_with_unknown_functions_or_references_past_iv65536_are_dropped() {
-        assert_eq!(
-            xls_formula("SUM(A1:B2)*IV65536").as_deref(),
-            Some("SUM(A1:B2)*IV65536")
-        );
-        assert_eq!(
-            xls_formula("'My sheet'!$C$3+LOG10(A1)").as_deref(),
-            Some("'My sheet'!$C$3+LOG10(A1)")
-        );
-        assert_eq!(
-            xls_formula("SUMPRODUCT($USN$1:$USN$20,$USO$1:$USO$20)"),
-            None
-        );
-        assert_eq!(xls_formula("User(_xlfn.SEQUENCE,5)"), None);
-        assert_eq!(xls_formula("A65537"), None);
-        assert_eq!(xls_formula("'Q XFD1'!A1").as_deref(), Some("'Q XFD1'!A1"));
-        // non-ASCII text and sheet names around references (a CJK workbook panicked here)
-        assert_eq!(
-            xls_formula("'多语言'!C2+LEN(\"straße 多\")").as_deref(),
-            Some("'多语言'!C2+LEN(\"straße 多\")")
-        );
-    }
-
-    /// LibreOffice's .xls of `{=A1:A3*10}` over B5:B7 and `=$B$1` typed into B2 and B3:
-    /// calamine 0.39 returns the array's text for all three cells; written so, each was
-    /// an ordinary formula over a range (#VALUE!). The repeated `=$B$1` stays in both cells.
-    #[test]
-    fn an_xls_array_formula_stays_one_array_formula_over_its_range() {
-        let source = include_bytes!("../../../tests/fixtures/legacy-array-formula.xls");
-        let target = convert_to_xlsx_bytes(source).unwrap();
-        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
-        assert!(
-            sheet.contains(r#"<c r="B2"><f>$B$1</f><v>7</v></c>"#),
-            "{sheet}"
-        );
-        assert!(
-            sheet.contains(r#"<c r="B3"><f>$B$1</f><v>7</v></c>"#),
-            "{sheet}"
-        );
-        assert!(
-            sheet.contains(r#"<c r="B5"><f t="array" ref="B5:B7">A1:A3*10</f><v>10</v></c>"#),
-            "{sheet}"
-        );
-        assert!(sheet.contains(r#"<c r="B6"><v>20</v></c>"#), "{sheet}");
-        assert!(sheet.contains(r#"<c r="B7"><v>30</v></c>"#), "{sheet}");
-    }
-
-    #[test]
-    fn an_ods_without_content_xml_names_the_missing_part() {
-        let error = convert_to_xlsx_bytes(&ods(&[])).unwrap_err().to_string();
-        assert!(error.contains("content.xml"), "{error}");
-        assert!(!error.contains("Cannot detect"), "{error}");
-    }
-
-    fn convert_fixture() -> Vec<u8> {
-        xlsx_fixture(
-            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:B2"/><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Name &amp; Co</t></is></c><c r="B1"><v>42</v></c></row><row r="2"><c r="A2" t="b"><v>1</v></c><c r="B2"><f>B1*2</f><v>84</v></c></row></sheetData></worksheet>"#,
-        )
-    }
-
-    /// Two populated cells at opposite corners of the grid: a dense range of them would be
-    /// 17 billion slots (a WASM worker has 4 GiB), so the sheet must be read cell by cell.
-    #[test]
-    fn far_apart_cells_convert_without_a_dense_grid() {
-        let target = convert_to_xlsx_bytes(&xlsx_fixture(
-            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>1</v></c></row><row r="2"><c r="B2"><f>A1*2</f><v>2</v></c></row><row r="1048576"><c r="XFD1048576"><v>3</v></c></row></sheetData></worksheet>"#,
-        ))
-        .unwrap();
-        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
-        assert!(
-            sheet.contains(r#"<dimension ref="A1:XFD1048576"/>"#),
-            "{sheet}"
-        );
-        assert!(sheet.contains(r#"<c r="A1"><v>1</v></c>"#), "{sheet}");
-        assert!(
-            sheet.contains(r#"<c r="B2"><f>A1*2</f><v>2</v></c>"#),
-            "{sheet}"
-        );
-        assert!(
-            sheet.contains(r#"<c r="XFD1048576"><v>3</v></c>"#),
-            "{sheet}"
-        );
-    }
-
-    fn xlsx_fixture(sheet: &str) -> Vec<u8> {
-        xlsx_book(sheet, None)
-    }
-
-    /// A data sheet and a chart sheet: the chart sheet has no cells and the data converts.
-    #[test]
-    fn a_chart_sheet_converts_as_an_empty_sheet_beside_its_data() {
-        let target = convert_to_xlsx_bytes(&xlsx_book(
-            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>7</v></c></row></sheetData></worksheet>"#,
-            Some("Chart"),
-        ))
-        .unwrap();
-        let data = read_entry(&target, "xl/worksheets/sheet1.xml");
-        assert!(data.contains(r#"<c r="A1"><v>7</v></c>"#), "{data}");
-        let chart = read_entry(&target, "xl/worksheets/sheet2.xml");
-        assert!(chart.contains("<sheetData></sheetData>"), "{chart}");
-    }
-
-    /// Only a sheet the workbook names a chart sheet is empty: a damaged worksheet (no
-    /// sheetData) is still an error, never a blank tab.
-    #[test]
-    fn a_worksheet_without_sheet_data_is_an_error_not_an_empty_sheet() {
-        let result = convert_to_xlsx_bytes(&xlsx_fixture(
-            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr/></worksheet>"#,
-        ));
-        assert!(result.is_err());
-    }
-
-    /// Two sheets of one name (a damaged workbook) are refused: which one is the chart sheet
-    /// cannot be told, and a populated sheet must never convert blank.
-    #[test]
-    fn a_workbook_with_two_sheets_of_one_name_is_refused() {
-        let result = convert_to_xlsx_bytes(&xlsx_book(
-            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>7</v></c></row></sheetData></worksheet>"#,
-            Some("data"),
-        ));
-        assert!(result.is_err());
-    }
-
-    fn xlsx_book(sheet: &str, chart_sheet: Option<&str>) -> Vec<u8> {
-        let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+    fn convert_fixture(path: &Path) {
+        let file = File::create(path).unwrap();
+        let mut writer = ZipWriter::new(file);
         let options = SimpleFileOptions::default();
         let mut add = |name: &str, content: &str| {
             writer.start_file(name, options).unwrap();
@@ -788,32 +1011,90 @@ mod tests {
             "_rels/.rels",
             r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>"#,
         );
-        let (chart_entry, chart_rel) = match chart_sheet {
-            Some(name) => (
-                format!(r#"<sheet name="{name}" sheetId="2" r:id="rId2"/>"#),
-                r#"<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chartsheet" Target="chartsheets/sheet1.xml"/>"#,
-            ),
-            None => (String::new(), ""),
-        };
         add(
             "xl/workbook.xml",
-            &format!(
-                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/>{chart_entry}</sheets></workbook>"#
-            ),
+            r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
         );
         add(
             "xl/_rels/workbook.xml.rels",
-            &format!(
-                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>{chart_rel}</Relationships>"#
-            ),
+            r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
         );
-        add("xl/worksheets/sheet1.xml", sheet);
-        if chart_sheet.is_some() {
-            add(
-                "xl/chartsheets/sheet1.xml",
-                r#"<?xml version="1.0"?><chartsheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr/><sheetViews><sheetView workbookViewId="0"/></sheetViews></chartsheet>"#,
-            );
-        }
-        writer.finish().unwrap().into_inner()
+        add(
+            "xl/worksheets/sheet1.xml",
+            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:B2"/><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Name &amp; Co</t></is></c><c r="B1"><v>42</v></c></row><row r="2"><c r="A2" t="b"><v>1</v></c><c r="B2"><f>B1*2</f><v>84</v></c></row></sheetData></worksheet>"#,
+        );
+        writer.finish().unwrap();
+    }
+
+    #[test]
+    fn an_xml_spreadsheet_is_the_converter_s_business_not_a_dead_end() {
+        // genoffice#2044 opens this shape instead of refusing it: the XML
+        // spreadsheet converts, and the container hint keeps speaking only
+        // for text a reader cannot open at all.
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("report.xls");
+        std::fs::write(
+            &source,
+            r#"<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Worksheet ss:Name="Data">
+  <Table><Row><Cell><Data ss:Type="Number">42</Data></Cell></Row></Table>
+ </Worksheet>
+</Workbook>
+"#,
+        )
+        .unwrap();
+        let result = convert_to_xlsx(&source, &dir.path().join("out.xlsx"))
+            .expect("an XML spreadsheet under a legacy name converts (genoffice#2044)");
+        assert_eq!(result.sheets, 1, "sheets: {}", result.sheets);
+        assert_eq!(result.cells, 1, "cells: {}", result.cells);
+    }
+
+    #[test]
+    fn a_binary_file_that_is_no_container_at_all_keeps_the_reader_error() {
+        // Neither a CFB nor anything text-shaped. Guessing what it might have
+        // been would be worse than the reader's own message, and this is the
+        // branch that keeps it.
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("blob.xls");
+        std::fs::write(&source, [0x00u8, 0x01, 0x02, 0x03, 0xFE, 0xFF]).unwrap();
+        let Err(error) = convert_to_xlsx(&source, &dir.path().join("out.xlsx")) else {
+            panic!("a binary blob must not convert");
+        };
+        let message = error.to_string();
+        assert!(message.contains("Unable to read the workbook"), "{message}");
+    }
+
+    #[test]
+    fn other_text_content_says_what_the_file_is_not() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("page.xls");
+        std::fs::write(
+            &source,
+            "<html><body><table><tr><td>1</td></tr></table></body></html>\n",
+        )
+        .unwrap();
+        let Err(error) = convert_to_xlsx(&source, &dir.path().join("out.xlsx")) else {
+            panic!("html is not a workbook");
+        };
+        let message = error.to_string();
+        assert!(message.contains("not a workbook container"), "{message}");
+        assert!(message.contains("<html>"), "{message}");
+    }
+
+    #[test]
+    fn a_real_container_keeps_the_reader_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("broken.xls");
+        let mut bytes = vec![0xD0u8, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+        bytes.extend(vec![0u8; 600]);
+        std::fs::write(&source, &bytes).unwrap();
+        let Err(error) = convert_to_xlsx(&source, &dir.path().join("out.xlsx")) else {
+            panic!("a truncated container must not convert");
+        };
+        let message = error.to_string();
+        assert!(message.contains("Unable to read the workbook"), "{message}");
     }
 }

@@ -22,6 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
 | xlsx-gateway | `6f20ab6380`    | 5933          |
+| xlsx-engine  | `6f20ab6380`    | 7097          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -214,3 +215,44 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `tests/read-sheet-rows.test.ts` (a package needs its `_rels/.rels`),
   `tests/structural-shared-group-cut.test.ts` (an unchanged formula keeps its `&quot;`),
   `tests/sheet-protection.test.ts` (more time for 200,000 digests).
+
+### xlsx-engine
+
+Upstream's reader in Rust: `apps/sheets/native/xlsx-engine`, there and here. Upstream runs it as a
+program of its own on files; we call it with bytes in a browser worker, the desktop app and the
+CLI. So its files are in memory (`src/glad/memory_files.rs`, named like `std::fs`), and a sheet is
+read to its end at the first question (feature `single-thread`, on by default). The tests of ours
+are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`.
+
+- `src/main.rs`, `src/protocol.rs`, `.cargo/config.toml`: left out, as nothing here runs a program.
+- `src/recalc.rs`: left out for `src/glad/recalc.rs`, as upstream's needs IronCalc 0.9 and ours is the
+  patched 0.7.1 in `packages/xlsx-wasm/vendor`. Goes when that is updated. Test:
+  `src/glad/recalc_tests.rs`.
+- `src/external_links.rs`, `src/valueless_cells.rs`, `src/rels_normalize.rs`: left out, as only
+  upstream's recalculation calls them.
+- `src/chunks.rs`: left out for `src/glad/chunks.rs`: a block of cells stays in memory as it is.
+- `src/lib.rs`: files in memory; no clock to wait by in a browser worker; which tabs are chart or dialog
+  sheets (`src/glad/chart_sheets.rs`); the workbook's date system for ISO dates. Tests:
+  `src/glad/browser_tests.rs`, reader tests.
+- `src/archive.rs`, `src/xml_util.rs`: the checks and readers take any source, for the archives of
+  `src/glad/browser.rs`. Test: `src/glad/package_tests.rs`.
+- `src/richdata.rs`, `src/spreadsheetml.rs`, `src/xls_biff.rs`, `src/visuals/source_formats.rs`: files in
+  memory.
+- `src/types.rs`, `src/shared_strings.rs`, `src/filter.rs`, `src/find.rs`: the cells that name one shared
+  string share its text and runs; fields for chart sheets and for the average rules. Reader tests.
+- `src/workbook.rs`: a shared string is cut to Excel's limit and its runs spell its text
+  (`src/glad/shared_text.rs`); only the names the save cannot copy block a sheet's copy. Reader tests.
+- `src/worksheet.rs`: page breaks of a saved custom view are not the sheet's; an empty logical value is
+  none; ISO dates; the average rules' attributes; `#`, `@` and LET names as Excel shows them
+  (`src/glad/display_forms.rs`). Reader tests.
+- `src/visuals.rs`, `src/visuals/charts.rs`, `src/visuals/drawing.rs`, `src/visuals/styles.rs`: linked
+  pictures, a chart's data table and trendline labels (`src/glad/visuals.rs`), "Justify distributed",
+  the year of number format 22, escapes in notes. Tests: `src/glad/visuals_tests.rs`, reader tests.
+- `src/convert.rs`: the readers and formulas of `src/glad/convert.rs` (array formulas, more of
+  OpenFormula, no dense ranges for .xlsx and .xlsb) and durations. Test: `src/glad/convert_tests.rs`.
+- `src/xlsx_package.rs`, `src/ods_layout.rs`: a duration's number format, and the cell styles without
+  which the formula engine refuses the file. Tests: `src/glad/convert_tests.rs`,
+  `src/glad/recalc_tests.rs`.
+- `Cargo.toml`, `Cargo.lock`: our formula engine, and `cfb` for the array formulas of an .xls.
+- `src/tests.rs`, `src/visuals/tests.rs`: shared text, files in memory, and the results above that
+  differ from upstream's.

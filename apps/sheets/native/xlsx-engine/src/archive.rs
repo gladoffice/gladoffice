@@ -1,18 +1,34 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-//! Package-level helpers shared by the readers and the byte-only archive
-//! operations in `browser.rs` (manifest, entry reads, text scans, save):
-//! entry-name canonicalization, relationship resolution, edit-set checks.
+//! Session-less archive commands backing the streaming save channel: the
+//! TypeScript gateway generates patched entry contents, this module reads
+//! individual entries and reassembles the package. Untouched entries are
+//! copied as raw compressed bytes, so preservation holds by construction.
 
 use std::collections::HashSet;
-use std::io::{Read, Seek};
+use std::io::{self, BufWriter, Read, Seek, Write};
+use std::path::{Path, PathBuf};
 
-use serde::Serialize;
-use zip::ZipArchive;
+use serde::{Deserialize, Serialize};
+use zip::write::SimpleFileOptions;
+use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
 use crate::SidecarError;
+use crate::glad::memory_files::{self as fs, File};
+use crate::stream_patch::{read_patch_program, stream_patch_entry};
+use crate::xml_util::copy_entry_bounded;
 
 const MAX_ENTRY_COUNT: usize = 10_000;
+/// Cap on a single decompressed entry handed to the patching layer. The
+/// archive itself has no size limit — only entries the gateway edits must
+/// fit in memory.
+// Densely styled worksheets can exceed 256 MiB as XML while remaining
+// ordinary workbooks on disk (the 88k-row suppliers fixture is ~307 MiB).
+// Keep a finite anti-bomb / memory bound, but allow that real-world case.
+// 500 MiB, not 512: the host patches entries as JavaScript strings, and
+// V8's maximum string length is 536,870,888 bytes — an entry between that
+// and 512 MiB would pass a 512 MiB cap and then fail to materialize.
+pub(crate) const MAX_EXTRACTED_ENTRY_BYTES: u64 = 500 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -23,25 +39,77 @@ pub struct ArchiveEntry {
     pub uncompressed_size: u64,
 }
 
-/// Streams an entry through the XML parser and reports whether `needle`
-/// occurs, in any letter case, in its decoded text nodes, CDATA or attribute values (a
-/// hyperlink keeps its target in `location`). Constant memory: entity references are
-/// decoded (openpyxl writes CJK as `&#NNNN;`), consecutive text events
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExtractedEntry {
+    pub name: String,
+    pub path: PathBuf,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EntryContent {
+    pub name: String,
+    pub content_path: PathBuf,
+}
+
+/// An existing entry rewritten in a streaming pass: `patch_path` holds the
+/// JSON cell-upsert program (see `stream_patch`). Used for parts above the
+/// host's string-patching cap.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StreamPatchEntry {
+    pub name: String,
+    pub patch_path: PathBuf,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SaveArchiveResult {
+    pub before_entries: Vec<ArchiveEntry>,
+    pub after_entries: Vec<ArchiveEntry>,
+}
+
+pub fn archive_manifest(path: &Path) -> Result<Vec<ArchiveEntry>, SidecarError> {
+    let mut archive = open_validated(path)?;
+    manifest_of(&mut archive)
+}
+
+/// Streams each entry through the XML parser and reports which ones contain
+/// `needle` in their decoded text nodes. Constant memory: entity references
+/// are decoded (openpyxl writes CJK as `&#NNNN;`), consecutive text events
 /// accumulate until the enclosing element closes, and oversized runs keep a
 /// sliding tail. Lets the gateway skip rewriting entries too large to patch
 /// when they cannot reference the edited sheet.
-pub(crate) fn entry_text_contains(
-    entry: impl std::io::Read,
+pub fn scan_entries_for_text(
+    path: &Path,
+    names: &[String],
     needle: &str,
-) -> Result<bool, SidecarError> {
+) -> Result<Vec<String>, SidecarError> {
+    if needle.is_empty() {
+        return Err(SidecarError::InvalidRequest(
+            "Scan needle must not be empty.".into(),
+        ));
+    }
+    let mut archive = open_validated(path)?;
+    let mut matches = Vec::new();
+    for name in names {
+        let entry = crate::zip_entry(&mut archive, name)
+            .map_err(|_| SidecarError::Workbook(format!("Workbook is missing {name}.")))?;
+        if entry_text_contains(entry, needle)? {
+            matches.push(name.clone());
+        }
+    }
+    Ok(matches)
+}
+
+fn entry_text_contains(entry: impl std::io::Read, needle: &str) -> Result<bool, SidecarError> {
     use quick_xml::events::Event;
     // Text runs are searched when the element closes; the tail keeps needle
     // matches alive across the accumulation cap.
     const RUN_CAP: usize = 1 << 20;
-    let mut reader = quick_xml::Reader::from_reader(std::io::BufReader::new(entry));
+    let mut reader = crate::xml_util::xml_reader(entry)?;
     let mut buf = Vec::new();
-    let needle = needle.to_lowercase();
-    let needle = needle.as_str();
     let mut run = String::new();
     loop {
         let event = reader
@@ -49,22 +117,10 @@ pub(crate) fn entry_text_contains(
             .map_err(|error| SidecarError::Workbook(error.to_string()))?;
         match event {
             Event::Text(text) => {
-                let decoded = text
-                    .decode()
-                    .map_err(|error| SidecarError::Workbook(error.to_string()))?;
-                run.push_str(&decoded.to_lowercase());
+                run.push_str(&text.xml10_content());
             }
             Event::GeneralRef(reference) => {
-                run.push_str(&crate::general_ref_text(&reference)?.to_lowercase());
-            }
-            // a sparkline source may be written as CDATA
-            Event::CData(data) => {
-                run.push_str(&String::from_utf8_lossy(&data).to_lowercase());
-            }
-            Event::Start(ref element) | Event::Empty(ref element)
-                if attributes_contain(element, reader.decoder(), needle)? =>
-            {
-                return Ok(true);
+                run.push_str(&crate::general_ref_text(&reference)?);
             }
             Event::Eof => return Ok(run.contains(needle)),
             _ => {
@@ -89,128 +145,164 @@ pub(crate) fn entry_text_contains(
     }
 }
 
-fn attributes_contain(
-    element: &quick_xml::events::BytesStart<'_>,
-    decoder: quick_xml::encoding::Decoder,
-    needle: &str,
-) -> Result<bool, SidecarError> {
-    for attribute in element.attributes() {
-        let attribute = attribute.map_err(|error| SidecarError::Workbook(error.to_string()))?;
-        let value = attribute
-            .decoded_and_normalized_value(quick_xml::XmlVersion::Implicit1_0, decoder)
-            .map_err(|error| SidecarError::Workbook(error.to_string()))?;
-        if value.to_lowercase().contains(needle) {
-            return Ok(true);
-        }
+pub fn read_entries_to_dir(
+    path: &Path,
+    names: &[String],
+    output_dir: &Path,
+) -> Result<Vec<ExtractedEntry>, SidecarError> {
+    if !output_dir.is_dir() {
+        return Err(SidecarError::InvalidRequest(
+            "Entry output directory does not exist.".into(),
+        ));
     }
-    Ok(false)
+    let mut archive = open_validated(path)?;
+    let mut extracted = Vec::with_capacity(names.len());
+    for (index, name) in names.iter().enumerate() {
+        let mut entry = crate::zip_entry(&mut archive, name)
+            .map_err(|_| SidecarError::Workbook(format!("Workbook is missing {name}.")))?;
+        let declared = entry.size();
+        if declared > MAX_EXTRACTED_ENTRY_BYTES {
+            return Err(SidecarError::Workbook(format!(
+                "Entry {name} is {declared} bytes uncompressed, above the {MAX_EXTRACTED_ENTRY_BYTES} byte patch limit."
+            )));
+        }
+        let output_path = output_dir.join(format!("entry-{index}.bin"));
+        let mut output = BufWriter::new(File::create(&output_path)?);
+        copy_entry_bounded(&mut entry, declared, MAX_EXTRACTED_ENTRY_BYTES, &mut output)?;
+        output.flush()?;
+        extracted.push(ExtractedEntry {
+            name: name.clone(),
+            path: output_path,
+        });
+    }
+    Ok(extracted)
 }
 
-/// The `ref` of every array formula (`<f t="array" ref="…">`, attribute values decoded)
-/// in a worksheet entry, streamed in constant memory beyond the refs themselves: the
-/// browser's save of a worksheet too large to read whole refuses a value edit inside one
-/// (docs/spec/editors/spreadsheet.md, Large worksheets; Codex review 13). Only a
-/// SpreadsheetML `<f>` inside `<sheetData>` counts, with its own unprefixed `t` and `ref`
-/// (an extension's `vendor:f` or `vendor:t` is no array), and every XML token stays under
-/// the 64 MiB allocation limit (`EventBudget`, as the row reader; Codex review 14). A
-/// namespace declaration spelled with a character or entity reference is refused, never
-/// guessed at: the reader would not see the element it binds (Codex review 15). So are
-/// a worksheet with no SpreadsheetML `<sheetData>` and an element on an unbound prefix
-/// inside it: what the scan would skip, it refuses.
-pub(crate) fn entry_array_ranges(entry: impl std::io::Read) -> Result<Vec<String>, SidecarError> {
-    use quick_xml::events::Event;
-    use quick_xml::name::{Namespace, ResolveResult};
-    const MAIN: [&[u8]; 2] = [
-        b"http://schemas.openxmlformats.org/spreadsheetml/2006/main",
-        b"http://purl.oclc.org/ooxml/spreadsheetml/main",
-    ];
-    let ours = |resolved: &ResolveResult| matches!(resolved, ResolveResult::Bound(Namespace(uri)) if MAIN.contains(uri));
-    let mut reader = quick_xml::NsReader::from_reader(crate::glad::part_stream::EventBudget::new(
-        std::io::BufReader::with_capacity(64 * 1024, entry),
-    ));
-    let mut buf = Vec::new();
-    let mut found = Vec::new();
-    let mut in_data = false;
-    let mut seen_data = false;
-    let refuse = |what: &str| {
-        Err(SidecarError::Workbook(format!(
-            "This worksheet {what}; save it again from Excel before changing a value in it."
-        )))
-    };
-    loop {
-        reader.get_mut().reset();
-        let (resolved, event) = reader.read_resolved_event_into(&mut buf)?;
-        if let Event::Start(tag) | Event::Empty(tag) = &event {
-            for attribute in tag.attributes().with_checks(false) {
-                let attribute =
-                    attribute.map_err(|error| SidecarError::Workbook(error.to_string()))?;
-                let key = attribute.key.as_ref();
-                if (key == b"xmlns" || key.starts_with(b"xmlns:"))
-                    && attribute.value.contains(&b'&')
-                {
-                    return refuse("spells a namespace with a character reference");
-                }
-            }
-            if in_data && matches!(resolved, ResolveResult::Unknown(_)) {
-                return refuse("has an element on an undeclared prefix");
-            }
-        }
-        match event {
-            Event::Start(tag) if ours(&resolved) && tag.local_name().as_ref() == b"sheetData" => {
-                in_data = true;
-                seen_data = true;
-            }
-            Event::Empty(tag) if ours(&resolved) && tag.local_name().as_ref() == b"sheetData" => {
-                seen_data = true
-            }
-            Event::End(tag) if ours(&resolved) && tag.local_name().as_ref() == b"sheetData" => {
-                in_data = false
-            }
-            Event::Start(tag) | Event::Empty(tag)
-                if in_data && ours(&resolved) && tag.local_name().as_ref() == b"f" =>
-            {
-                let mut array = false;
-                let mut range = None;
-                for attribute in tag.attributes().with_checks(false) {
-                    let attribute =
-                        attribute.map_err(|error| SidecarError::Workbook(error.to_string()))?;
-                    if attribute.key.prefix().is_some() {
-                        continue;
-                    }
-                    let value = attribute.decoded_and_normalized_value(
-                        quick_xml::XmlVersion::Implicit1_0,
-                        reader.decoder(),
-                    )?;
-                    match attribute.key.local_name().as_ref() {
-                        b"t" => array = value == "array",
-                        b"ref" => range = Some(value.into_owned()),
-                        _ => {}
-                    }
-                }
-                if let (true, Some(range)) = (array, range) {
-                    found.push(range);
-                }
-            }
-            Event::Eof if !seen_data => return refuse("has no SpreadsheetML sheetData"),
-            Event::Eof => return Ok(found),
-            _ => {}
-        }
-        buf.clear();
+pub fn save_archive(
+    source_path: &Path,
+    target_path: &Path,
+    replacements: &[EntryContent],
+    removals: &[String],
+    additions: &[EntryContent],
+    stream_patches: &[StreamPatchEntry],
+) -> Result<SaveArchiveResult, SidecarError> {
+    if crate::canonicalize(source_path)? == crate::canonicalize(target_path).unwrap_or_default() {
+        return Err(SidecarError::InvalidRequest(
+            "Save target must differ from the source archive.".into(),
+        ));
     }
+    let mut archive = open_validated(source_path)?;
+    let before_entries = manifest_of(&mut archive)?;
+    let source_names: HashSet<&str> = before_entries
+        .iter()
+        .map(|entry| entry.name.as_str())
+        .collect();
+    validate_edit_sets(&source_names, replacements, removals, additions, stream_patches)?;
+
+    let replacement_by_name: std::collections::HashMap<&str, &EntryContent> = replacements
+        .iter()
+        .map(|item| (item.name.as_str(), item))
+        .collect();
+    let stream_patch_by_name: std::collections::HashMap<&str, &StreamPatchEntry> = stream_patches
+        .iter()
+        .map(|item| (item.name.as_str(), item))
+        .collect();
+    let removal_set: HashSet<&str> = removals.iter().map(String::as_str).collect();
+
+    let target_file = File::create(target_path)?;
+    let mut writer = ZipWriter::new(target_file);
+    let names = canonical_names(&archive);
+    for (index, name) in names.into_iter().enumerate() {
+        let Some(name) = name else { continue };
+        if removal_set.contains(name.as_str()) {
+            continue;
+        }
+        match (replacement_by_name.get(name.as_str()), stream_patch_by_name.get(name.as_str())) {
+            (Some(replacement), _) => write_entry(&mut writer, &name, &replacement.content_path)?,
+            (None, Some(patched)) => {
+                let program = read_patch_program(&patched.patch_path)?;
+                let options = SimpleFileOptions::default()
+                    .compression_method(CompressionMethod::Deflated)
+                    .large_file(true);
+                writer.start_file(name.as_str(), options)?;
+                let entry = archive.by_index(index)?;
+                stream_patch_entry(entry, &mut writer, &program)?;
+            }
+            (None, None) => writer.raw_copy_file_rename(archive.by_index_raw(index)?, &name)?,
+        }
+    }
+    for addition in additions {
+        write_entry(&mut writer, &addition.name, &addition.content_path)?;
+    }
+    let target_file = writer.finish()?;
+    sync_best_effort(&target_file)?;
+
+    let mut saved = ZipArchive::new(File::open(target_path)?)?;
+    Ok(SaveArchiveResult {
+        before_entries,
+        after_entries: manifest_of(&mut saved)?,
+    })
+}
+
+/// SMB mounts on macOS answer `F_FULLFSYNC` with ENOTSUP, and some cloud-sync
+/// or network filesystems refuse fsync outright. The bytes are already
+/// written, so a refused flush only weakens power-loss durability and must
+/// not fail the save (mirrors the Node writer's tolerated codes).
+pub(crate) fn sync_best_effort(file: &File) -> io::Result<()> {
+    match file.sync_all() {
+        Err(error) if is_tolerated_sync_error(&error) => Ok(()),
+        result => result,
+    }
+}
+
+// ENOTSUP is `Uncategorized` in std on macOS, so match the errno directly.
+#[cfg(target_os = "macos")]
+const TOLERATED_SYNC_ERRNOS: [i32; 2] = [45, 78]; // ENOTSUP, ENOSYS
+#[cfg(target_os = "linux")]
+const TOLERATED_SYNC_ERRNOS: [i32; 2] = [95, 38]; // EOPNOTSUPP, ENOSYS
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+const TOLERATED_SYNC_ERRNOS: [i32; 0] = [];
+
+fn is_tolerated_sync_error(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::Unsupported
+            | io::ErrorKind::InvalidInput
+            | io::ErrorKind::PermissionDenied
+            | io::ErrorKind::ResourceBusy
+    ) || error
+        .raw_os_error()
+        .is_some_and(|raw| TOLERATED_SYNC_ERRNOS.contains(&raw))
+}
+
+fn write_entry(
+    writer: &mut ZipWriter<File>,
+    name: &str,
+    content_path: &Path,
+) -> Result<(), SidecarError> {
+    let content = fs::read(content_path)?;
+    let options = SimpleFileOptions::default()
+        .compression_method(CompressionMethod::Deflated)
+        .large_file(content.len() as u64 >= u64::from(u32::MAX));
+    writer.start_file(name, options)?;
+    writer.write_all(&content)?;
+    Ok(())
 }
 
 pub(crate) fn validate_edit_sets(
     source_names: &HashSet<&str>,
-    replacements: &[&str],
-    removals: &[&str],
-    additions: &[&str],
+    replacements: &[EntryContent],
+    removals: &[String],
+    additions: &[EntryContent],
+    stream_patches: &[StreamPatchEntry],
 ) -> Result<(), SidecarError> {
     let mut seen: HashSet<&str> = HashSet::new();
     let edited = replacements
         .iter()
-        .chain(removals)
-        .chain(additions)
-        .copied();
+        .map(|item| item.name.as_str())
+        .chain(removals.iter().map(String::as_str))
+        .chain(additions.iter().map(|item| item.name.as_str()))
+        .chain(stream_patches.iter().map(|item| item.name.as_str()));
     for name in edited {
         if !seen.insert(name) {
             return Err(SidecarError::InvalidRequest(format!(
@@ -224,23 +316,33 @@ pub(crate) fn validate_edit_sets(
         }
     }
     for replacement in replacements {
-        if !source_names.contains(replacement) {
+        if !source_names.contains(replacement.name.as_str()) {
             return Err(SidecarError::InvalidRequest(format!(
-                "Cannot replace missing entry {replacement}."
+                "Cannot replace missing entry {}.",
+                replacement.name
             )));
         }
     }
     for removal in removals {
-        if !source_names.contains(removal) {
+        if !source_names.contains(removal.as_str()) {
             return Err(SidecarError::InvalidRequest(format!(
                 "Cannot remove missing entry {removal}."
             )));
         }
     }
     for addition in additions {
-        if source_names.contains(addition) {
+        if source_names.contains(addition.name.as_str()) {
             return Err(SidecarError::InvalidRequest(format!(
-                "Cannot add entry {addition} — it already exists."
+                "Cannot add entry {} — it already exists.",
+                addition.name
+            )));
+        }
+    }
+    for patched in stream_patches {
+        if !source_names.contains(patched.name.as_str()) {
+            return Err(SidecarError::InvalidRequest(format!(
+                "Cannot stream-patch missing entry {}.",
+                patched.name
             )));
         }
     }
@@ -329,7 +431,7 @@ fn has_uri_scheme(value: &str) -> bool {
 
 /// The package-relative form of a ZIP entry name: '\' separators, a leading
 /// '/', `./` and empty segments are producer quirks Excel tolerates
-/// (gladoffice#196 shipped `/xl/workbook.xml`). None only when the name
+/// (genoffice#196 shipped `/xl/workbook.xml`). None only when the name
 /// escapes the package root, which is the one case worth rejecting since
 /// entries are never extracted onto the filesystem.
 pub(crate) fn canonical_entry_name(raw: &str) -> Option<String> {
@@ -362,7 +464,13 @@ pub(crate) fn validate_entries<R: Read + Seek>(
         ));
     }
     for index in 0..archive.len() {
-        if canonical_entry_name(&archive.by_index_raw(index)?.name()?).is_none() {
+        let entry = archive.by_index_raw(index)?;
+        let safe = entry
+            .name()
+            .ok()
+            .and_then(|name| canonical_entry_name(&name))
+            .is_some();
+        if !safe {
             return Err(SidecarError::Workbook(
                 "Workbook contains an unsafe ZIP path.".into(),
             ));
@@ -371,13 +479,20 @@ pub(crate) fn validate_entries<R: Read + Seek>(
     Ok(())
 }
 
+fn open_validated(path: &Path) -> Result<ZipArchive<File>, SidecarError> {
+    let mut archive = ZipArchive::new(File::open(path)?)?;
+    validate_entries(&mut archive)?;
+    Ok(archive)
+}
+
 /// Canonical name of every entry, first occurrence winning when two raw
 /// names collapse to the same canonical one (matches `zip_entry` lookup).
 pub(crate) fn canonical_names<R: Read + Seek>(archive: &ZipArchive<R>) -> Vec<Option<String>> {
     let mut seen = HashSet::new();
     (0..archive.len())
         .map(|index| {
-            let name = canonical_entry_name(&archive.name_for_index(index)?.ok()?)?;
+            let raw = archive.name_for_index(index)?.ok()?;
+            let name = canonical_entry_name(&raw)?;
             (!name.is_empty() && seen.insert(name.clone())).then_some(name)
         })
         .collect()
@@ -407,47 +522,31 @@ pub(crate) fn manifest_of<R: Read + Seek>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::browser::{self, BytesEntry};
-    use std::io::{Cursor, Write};
-    use zip::write::SimpleFileOptions;
-    use zip::{CompressionMethod, ZipWriter};
+    use std::fs;
 
-    fn zip_of(entries: &[(&str, &str)]) -> Vec<u8> {
-        let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
-        let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
-        for (name, content) in entries {
-            writer.start_file(*name, options).unwrap();
-            writer.write_all(content.as_bytes()).unwrap();
-        }
-        writer.finish().unwrap().into_inner()
-    }
-
-    fn build_fixture() -> Vec<u8> {
-        zip_of(&[
+    fn build_fixture(dir: &Path) -> PathBuf {
+        let path = dir.join("fixture.zip");
+        let mut writer = ZipWriter::new(File::create(&path).unwrap());
+        let stored = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+        for (name, content) in [
             ("keep/a.xml", "<a>untouched</a>"),
             ("replace/b.xml", "<b>old</b>"),
             ("remove/c.xml", "<c>drop me</c>"),
-        ])
-    }
-
-    fn entry(name: &str, content: &str) -> BytesEntry {
-        BytesEntry {
-            name: name.into(),
-            bytes: content.as_bytes().to_vec(),
+        ] {
+            writer.start_file(name, stored).unwrap();
+            writer.write_all(content.as_bytes()).unwrap();
         }
+        writer.finish().unwrap();
+        path
     }
 
-    fn names(bytes: &[u8]) -> Vec<String> {
-        browser::manifest(bytes, false)
-            .unwrap()
-            .into_iter()
-            .map(|entry| entry.name)
-            .collect()
-    }
-
-    fn read_entry(bytes: &[u8], name: &str) -> String {
-        let entries = browser::read_entries(bytes, &[name.into()], false).unwrap();
-        String::from_utf8(entries[0].bytes.clone()).unwrap()
+    fn write_content(dir: &Path, name: &str, content: &str) -> EntryContent {
+        let content_path = dir.join(name);
+        fs::write(&content_path, content).unwrap();
+        EntryContent {
+            name: String::new(),
+            content_path,
+        }
     }
 
     #[test]
@@ -475,152 +574,265 @@ mod tests {
         assert_eq!(canonical_entry_name("xl/a\0.xml"), None);
     }
 
-    /// gladoffice#196: `/xl/...` entry names must open, and a save writes the
+    /// genoffice#196: `/xl/...` entry names must open, and a save writes the
     /// package back with conformant names.
     #[test]
     fn saves_leading_slash_source_with_canonical_names() {
-        let source = zip_of(&[("/keep/a.xml", "<a/>"), (r"replace\b.xml", "<b>old</b>")]);
-        assert_eq!(names(&source), ["keep/a.xml", "replace/b.xml"]);
+        let dir = tempdir();
+        let source = dir.join("slashes.zip");
+        let mut writer = ZipWriter::new(File::create(&source).unwrap());
+        let stored = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+        for (name, content) in [("/keep/a.xml", "<a/>"), (r"replace\b.xml", "<b>old</b>")] {
+            writer.start_file(name, stored).unwrap();
+            writer.write_all(content.as_bytes()).unwrap();
+        }
+        writer.finish().unwrap();
+        let target = dir.join("saved.zip");
+        let mut replacement = write_content(&dir, "b.new.xml", "<b>new</b>");
+        replacement.name = "replace/b.xml".into();
 
-        let saved =
-            browser::save_archive(&source, &[entry("replace/b.xml", "<b>new</b>")], &[], &[])
-                .unwrap();
+        let result = save_archive(&source, &target, &[replacement], &[], &[], &[]).unwrap();
 
-        assert_eq!(names(&saved), ["keep/a.xml", "replace/b.xml"]);
-        assert_eq!(read_entry(&saved, "replace/b.xml"), "<b>new</b>");
-        assert_eq!(read_entry(&saved, "keep/a.xml"), "<a/>");
+        let before: Vec<&str> = result
+            .before_entries
+            .iter()
+            .map(|e| e.name.as_str())
+            .collect();
+        assert_eq!(before, ["keep/a.xml", "replace/b.xml"]);
+        let after: Vec<&str> = result
+            .after_entries
+            .iter()
+            .map(|e| e.name.as_str())
+            .collect();
+        assert_eq!(after, ["keep/a.xml", "replace/b.xml"]);
+        let mut saved = ZipArchive::new(File::open(&target).unwrap()).unwrap();
+        let mut content = String::new();
+        saved
+            .by_name("replace/b.xml")
+            .unwrap()
+            .read_to_string(&mut content)
+            .unwrap();
+        assert_eq!(content, "<b>new</b>");
+        assert_eq!(
+            read_entries_to_dir(&target, &["keep/a.xml".into()], &dir)
+                .unwrap()
+                .len(),
+            1
+        );
     }
 
     #[test]
     fn saves_with_raw_copy_replacement_removal_and_addition() {
-        let source = build_fixture();
-        let saved = browser::save_archive(
+        let dir = tempdir();
+        let source = build_fixture(&dir);
+        let target = dir.join("saved.zip");
+        let mut replacement = write_content(&dir, "b.new.xml", "<b>new</b>");
+        replacement.name = "replace/b.xml".into();
+        let mut addition = write_content(&dir, "d.new.xml", "<d>added</d>");
+        addition.name = "added/d.xml".into();
+
+        let result = save_archive(
             &source,
-            &[entry("replace/b.xml", "<b>new</b>")],
+            &target,
+            &[replacement],
             &["remove/c.xml".into()],
-            &[entry("added/d.xml", "<d>added</d>")],
+            &[addition],
+            &[],
         )
         .unwrap();
 
-        let before = browser::manifest(&source, false).unwrap();
-        let after = browser::manifest(&saved, false).unwrap();
-        assert_eq!(
-            names(&source),
-            ["keep/a.xml", "remove/c.xml", "replace/b.xml"]
-        );
-        assert_eq!(
-            names(&saved),
-            ["added/d.xml", "keep/a.xml", "replace/b.xml"]
-        );
-        let untouched = |manifest: &[ArchiveEntry]| {
-            manifest
-                .iter()
-                .find(|e| e.name == "keep/a.xml")
-                .unwrap()
-                .clone()
-        };
-        assert_eq!(untouched(&before), untouched(&after));
+        let before: Vec<&str> = result
+            .before_entries
+            .iter()
+            .map(|e| e.name.as_str())
+            .collect();
+        assert_eq!(before, ["keep/a.xml", "remove/c.xml", "replace/b.xml"]);
+        let after: Vec<&str> = result
+            .after_entries
+            .iter()
+            .map(|e| e.name.as_str())
+            .collect();
+        assert_eq!(after, ["added/d.xml", "keep/a.xml", "replace/b.xml"]);
 
-        assert_eq!(read_entry(&saved, "replace/b.xml"), "<b>new</b>");
-        assert_eq!(read_entry(&saved, "added/d.xml"), "<d>added</d>");
-        assert_eq!(read_entry(&saved, "keep/a.xml"), "<a>untouched</a>");
-        assert!(browser::read_entries(&saved, &["remove/c.xml".into()], false).is_err());
+        let untouched_before = result
+            .before_entries
+            .iter()
+            .find(|e| e.name == "keep/a.xml")
+            .unwrap();
+        let untouched_after = result
+            .after_entries
+            .iter()
+            .find(|e| e.name == "keep/a.xml")
+            .unwrap();
+        assert_eq!(untouched_before, untouched_after);
+
+        let mut saved = ZipArchive::new(File::open(&target).unwrap()).unwrap();
+        assert_eq!(read_entry(&mut saved, "replace/b.xml"), "<b>new</b>");
+        assert_eq!(read_entry(&mut saved, "added/d.xml"), "<d>added</d>");
+        assert_eq!(read_entry(&mut saved, "keep/a.xml"), "<a>untouched</a>");
+        assert!(saved.by_name("remove/c.xml").is_err());
     }
 
     #[test]
     fn rejects_edits_on_missing_or_conflicting_entries() {
-        let source = build_fixture();
-        let error = browser::save_archive(&source, &[entry("missing/x.xml", "<x/>")], &[], &[])
-            .unwrap_err();
+        let dir = tempdir();
+        let source = build_fixture(&dir);
+        let target = dir.join("saved.zip");
+        let mut missing = write_content(&dir, "x.xml", "<x/>");
+        missing.name = "missing/x.xml".into();
+        let error = save_archive(&source, &target, &[missing], &[], &[], &[]).unwrap_err();
         assert!(error.to_string().contains("missing entry"));
 
-        let error = browser::save_archive(
+        let mut duplicate = write_content(&dir, "dup.xml", "<b/>");
+        duplicate.name = "replace/b.xml".into();
+        let error = save_archive(
             &source,
-            &[entry("replace/b.xml", "<b/>")],
+            &target,
+            &[duplicate],
             &["replace/b.xml".into()],
+            &[],
             &[],
         )
         .unwrap_err();
         assert!(error.to_string().contains("more than one edit set"));
 
-        let error =
-            browser::save_archive(&source, &[], &[], &[entry("keep/a.xml", "<a/>")]).unwrap_err();
+        let mut existing = write_content(&dir, "a.xml", "<a/>");
+        existing.name = "keep/a.xml".into();
+        let error = save_archive(&source, &target, &[], &[], &[existing], &[]).unwrap_err();
         assert!(error.to_string().contains("already exists"));
 
-        let error =
-            browser::save_archive(&source, &[], &[], &[entry("../evil.xml", "<e/>")]).unwrap_err();
+        let mut unsafe_name = write_content(&dir, "evil.xml", "<e/>");
+        unsafe_name.name = "../evil.xml".into();
+        let error = save_archive(&source, &target, &[], &[], &[unsafe_name], &[]).unwrap_err();
         assert!(error.to_string().contains("unsafe archive path"));
     }
 
     #[test]
     fn scans_decoded_text_across_entity_references() {
+        let dir = tempdir();
+        let path = dir.join("scan.zip");
+        let mut writer = ZipWriter::new(File::create(&path).unwrap());
+        let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
         // openpyxl-style numeric entities: CJK chars encoded as &#37319;&#36141; etc.
-        let source = zip_of(&[
-            (
-                "refs.xml",
-                "<sheet><f>SUM('&#37319;&#36141;'!A1:A5)</f></sheet>",
-            ),
-            ("plain.xml", "<sheet><v>12</v></sheet>"),
-        ]);
-        let matches = browser::scan_entries(
-            &source,
+        writer.start_file("refs.xml", options).unwrap();
+        writer
+            .write_all("<sheet><f>SUM('&#37319;&#36141;'!A1:A5)</f></sheet>".as_bytes())
+            .unwrap();
+        writer.start_file("plain.xml", options).unwrap();
+        writer.write_all(b"<sheet><v>12</v></sheet>").unwrap();
+        writer.finish().unwrap();
+
+        let matches = scan_entries_for_text(
+            &path,
             &["refs.xml".into(), "plain.xml".into()],
             "\u{91c7}\u{8d2d}",
-            false,
         )
         .unwrap();
         assert_eq!(matches, ["refs.xml"]);
 
-        let ascii = browser::scan_entries(&source, &["plain.xml".into()], "12", false).unwrap();
+        let ascii = scan_entries_for_text(&path, &["plain.xml".into()], "12").unwrap();
         assert_eq!(ascii, ["plain.xml"]);
     }
 
     #[test]
-    fn scans_text_and_attributes_in_any_letter_case() {
-        let source = zip_of(&[
-            ("upper.xml", "<sheet><f>DATA!A1</f></sheet>"),
-            (
-                "link.xml",
-                "<sheet><hyperlinks><hyperlink ref=\"A1\" location=\"Data!A1\"/></hyperlinks></sheet>",
-            ),
-            ("none.xml", "<sheet><f>Other!A1</f></sheet>"),
-            (
-                "cdata.xml",
-                "<sheet><xm:f><![CDATA[Data!A2:C2]]></xm:f></sheet>",
-            ),
-            (
-                "single.xml",
-                "<sheet><cfvo type=\"formula\" val='&#68;ata!A1'/></sheet>",
-            ),
-        ]);
-        let matches = browser::scan_entries(
-            &source,
-            &[
-                "upper.xml".into(),
-                "link.xml".into(),
-                "none.xml".into(),
-                "cdata.xml".into(),
-                "single.xml".into(),
-            ],
-            "Data",
-            false,
-        )
-        .unwrap();
-        assert_eq!(
-            matches,
-            ["upper.xml", "link.xml", "cdata.xml", "single.xml"]
-        );
-    }
-
-    #[test]
     fn extracts_requested_entries_and_reports_manifest() {
-        let source = build_fixture();
-        let manifest = browser::manifest(&source, false).unwrap();
+        let dir = tempdir();
+        let source = build_fixture(&dir);
+        let manifest = archive_manifest(&source).unwrap();
         assert_eq!(manifest.len(), 3);
         assert!(manifest.iter().all(|entry| entry.uncompressed_size > 0));
 
-        assert_eq!(read_entry(&source, "replace/b.xml"), "<b>old</b>");
-        let error = browser::read_entries(&source, &["missing.xml".into()], false).unwrap_err();
+        let output_dir = dir.join("out");
+        fs::create_dir(&output_dir).unwrap();
+        let extracted =
+            read_entries_to_dir(&source, &["replace/b.xml".into()], &output_dir).unwrap();
+        assert_eq!(extracted.len(), 1);
+        assert_eq!(
+            fs::read_to_string(&extracted[0].path).unwrap(),
+            "<b>old</b>"
+        );
+
+        let error = read_entries_to_dir(&source, &["missing.xml".into()], &output_dir).unwrap_err();
         assert!(error.to_string().contains("missing"));
+    }
+
+    fn read_entry(archive: &mut ZipArchive<File>, name: &str) -> String {
+        let mut entry = archive.by_name(name).unwrap();
+        let mut content = String::new();
+        entry.read_to_string(&mut content).unwrap();
+        content
+    }
+
+    fn tempdir() -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "xlsx-archive-test-{}-{}",
+            std::process::id(),
+            COUNTER.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    static COUNTER: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+}
+
+#[cfg(test)]
+mod sync_tests {
+    use super::*;
+
+    #[test]
+    fn refused_flushes_are_tolerated() {
+        for kind in [
+            io::ErrorKind::Unsupported,
+            io::ErrorKind::InvalidInput,
+            io::ErrorKind::PermissionDenied,
+            io::ErrorKind::ResourceBusy,
+        ] {
+            assert!(is_tolerated_sync_error(&io::Error::from(kind)), "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn platform_flush_errors_are_tolerated() {
+        // OS error numbers are platform-specific: Windows error 5 is access
+        // denied, while Unix errno 5 is an I/O failure that must be propagated.
+        #[cfg(unix)]
+        let raw_errors = [22, 1, 13, 16]; // EINVAL, EPERM, EACCES, EBUSY
+        #[cfg(windows)]
+        let raw_errors = [87, 5, 170]; // Invalid parameter, access denied, busy
+        #[cfg(not(any(unix, windows)))]
+        let raw_errors: [i32; 0] = [];
+
+        for raw in raw_errors.into_iter().chain(TOLERATED_SYNC_ERRNOS) {
+            assert!(
+                is_tolerated_sync_error(&io::Error::from_raw_os_error(raw)),
+                "errno {raw}"
+            );
+        }
+    }
+
+    #[test]
+    fn real_write_failures_still_fail() {
+        for kind in [
+            io::ErrorKind::StorageFull,
+            io::ErrorKind::ReadOnlyFilesystem,
+            io::ErrorKind::Other,
+        ] {
+            assert!(!is_tolerated_sync_error(&io::Error::from(kind)), "{kind:?}");
+        }
+
+        #[cfg(unix)]
+        let raw_errors = [5, 28, 30]; // EIO, ENOSPC, EROFS
+        #[cfg(windows)]
+        let raw_errors = [1117, 112, 19]; // I/O device error, disk full, write protected
+        #[cfg(not(any(unix, windows)))]
+        let raw_errors: [i32; 0] = [];
+
+        for raw in raw_errors {
+            assert!(
+                !is_tolerated_sync_error(&io::Error::from_raw_os_error(raw)),
+                "errno {raw}"
+            );
+        }
     }
 }

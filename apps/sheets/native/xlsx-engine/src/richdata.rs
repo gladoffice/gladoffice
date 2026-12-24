@@ -4,8 +4,8 @@
 //! carries a `vm` index and a cached #VALUE! error; the picture itself lives
 //! behind xl/metadata.xml → xl/richData/richValueRel.xml → xl/media/*.
 
-use crate::glad::source_file::SourceFile as File;
 use std::collections::HashMap;
+use crate::glad::memory_files::File;
 
 use roxmltree::Node;
 use zip::ZipArchive;

@@ -3,6 +3,9 @@
 //! ods or xls: OpenFormula translated to Excel A1, xls formulas calamine could not decode
 //! dropped, and ods dates, times and durations as Excel serial numbers.
 
+use crate::CellValue;
+use crate::xml_util::normalize_cell_text;
+
 /// Which reader a formula's text came from: the text each one gives differs.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum FormulaSource {
@@ -163,7 +166,8 @@ fn open_formula_to_excel(text: &str) -> Option<String> {
                 index += 1;
                 continue;
             }
-            '~' | '!' | '|' | ']' => return None,
+            // `$` before a name: Excel offers to repair such a formula
+            '~' | '!' | '|' | ']' | '$' => return None,
             _ => {}
         }
         if character.is_ascii_alphabetic() || character == '_' {
@@ -284,9 +288,8 @@ fn excel_sheet_name(name: &str) -> String {
 }
 
 /// An ISO date, date-time or time as calamine gives it for an ods cell, as the day count
-/// from 1899-12-30 (the ods default null date, and Excel's serial from 1900-03-01 on),
-/// with its style: 1 a date, 2 a date-time, 3 a time (`[h]:mm:ss`).
-pub(crate) fn iso_serial(text: &str) -> Option<(f64, u32)> {
+/// from 1899-12-30 (the ods default null date, and Excel's serial from 1900-03-01 on).
+pub(crate) fn iso_serial(text: &str) -> Option<f64> {
     let (date, time) = match text.split_once('T') {
         Some((date, time)) => (date, Some(time)),
         None => (text, None),
@@ -303,14 +306,21 @@ pub(crate) fn iso_serial(text: &str) -> Option<(f64, u32)> {
         Some(time) => clock_fraction(time)?,
         None => 0.0,
     };
-    let style = if days == 0 && time.is_some() {
-        3
-    } else if fraction == 0.0 {
-        1
-    } else {
-        2
-    };
-    Some((days as f64 + fraction, style))
+    Some(days as f64 + fraction)
+}
+
+/// The value of an ISO 8601 date cell (`t="d"`, ECMA-376 18.18.11): the date's serial in the
+/// workbook's date system, as Excel reads it; other text stays text.
+pub(crate) fn iso_cell(mut text: String, date_1904: bool) -> CellValue {
+    /// Days from the 1900 date system's serial 0 to the 1904 system's (1904-01-01).
+    const OFFSET_1904: f64 = 1462.0;
+    match iso_serial(text.trim()) {
+        Some(serial) => CellValue::Number(serial - if date_1904 { OFFSET_1904 } else { 0.0 }),
+        None => {
+            normalize_cell_text(&mut text);
+            CellValue::String(text.into())
+        }
+    }
 }
 
 /// `13:45:30.5` as a fraction of a day.

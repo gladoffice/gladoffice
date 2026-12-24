@@ -253,7 +253,7 @@ fn a_csv_session_reads_like_its_own_package() {
 
     // the package the session saves holds the same sheet
     let (package, name) = sessions.source(&opened.metadata.session_id).unwrap();
-    assert_eq!(package, &*opened.bytes);
+    assert_eq!(package, opened.bytes);
     assert_eq!(name, "data.xlsx");
     let reopened = sessions
         .open_bytes(opened.bytes.to_vec(), "data.xlsx", "en", None)
