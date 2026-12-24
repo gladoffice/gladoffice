@@ -58,7 +58,8 @@
   import { beginFlowMove, flowMove, reordersOnDrag } from './flowMove.svelte'
   import { inAutoLayout } from '../responsive/ops'
   import { canvasClipboard } from './middlePaste'
-  import { markCopy, pasteRoute } from '../../slides/paste-route'
+  import { GLAD_CLIPBOARD, markCopy, pasteRoute } from '../../slides/paste-route'
+  import { copiedElements } from '../../store/shared-copy'
   import {
     IMAGE_DRAG_MIME,
     fillPlaceholder,
@@ -811,7 +812,7 @@
         text,
       })
       if (route === 'text') return
-      if (route === 'own' && editor.paste()) {
+      if (route === 'own' && editor.paste(data!.getData(GLAD_CLIPBOARD))) {
         e.preventDefault()
         return
       }
@@ -868,8 +869,8 @@
         ])
         return
       }
-      // priority: image file (handled above) > internal clipboard > plain text
-      if (editor.paste()) {
+      // our own copy where the browser kept only its text (WebKit), else what is there now
+      if (text === copiedElements.get()?.text && editor.paste()) {
         e?.preventDefault()
         return
       }

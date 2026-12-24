@@ -79,8 +79,8 @@ export function elementItems(opts: CanvasMenuOptions = {}): MenuItem[] {
       disabled: locked,
       // the copy event marks the system clipboard as holding the editor's elements
       onClick: () => {
-        document.execCommand('copy')
         editor.cutSelection()
+        document.execCommand('copy')
       },
     },
     {
@@ -91,7 +91,7 @@ export function elementItems(opts: CanvasMenuOptions = {}): MenuItem[] {
         document.execCommand('copy')
       },
     },
-    { label: t('Paste'), shortcut: '⌘V', onClick: () => editor.paste() },
+    { label: t('Paste'), shortcut: '⌘V', onClick: () => void pasteClipboard() },
     'divider',
   ]
   if (single?.type === 'table' && !locked) items.push(...tableMenuItems(single), 'divider')
@@ -302,6 +302,34 @@ export function newComment() {
   ui.commentFocus = true
 }
 
+const sayPasteKeys = () =>
+  toast(t('Press {key} to paste', { key: platformShortcuts('⌘V', locale.current) }))
+
+/** The menu's Paste: the system clipboard through the canvas's own paste; where it may not be
+ * read, the editor's own copy, else the keys that paste. */
+async function pasteClipboard() {
+  const data: Record<string, string> = {}
+  const files: File[] = []
+  try {
+    for (const item of await navigator.clipboard.read())
+      for (const type of item.types) {
+        const blob = await item.getType(type)
+        if (type.startsWith('text/')) data[type] = await blob.text()
+        else files.push(new File([blob], 'clipboard', { type }))
+      }
+  } catch {
+    if (!editor.paste()) sayPasteKeys()
+    return
+  }
+  const clipboardData = {
+    types: Object.keys(data),
+    getData: (type: string) => data[type] ?? '',
+    items: files.map((file) => ({ getAsFile: () => file })),
+  }
+  const event = new Event('paste', { bubbles: true, cancelable: true })
+  document.body.dispatchEvent(Object.assign(event, { clipboardData }))
+}
+
 /** The slide background's menu, PowerPoint's: paste; ruler, gridlines and guides; the
  * slide's own commands; its background; a comment */
 export function pageItems(): MenuItem[] {
@@ -309,7 +337,7 @@ export function pageItems(): MenuItem[] {
   /** a video's pages are its scenes (docs/spec/video.md, 2) */
   const scene = isVideo(editor.doc)
   return [
-    { label: t('Paste'), shortcut: '⌘V', onClick: () => editor.paste() },
+    { label: t('Paste'), shortcut: '⌘V', onClick: () => void pasteClipboard() },
     { label: t('Select all'), shortcut: '⌘A', onClick: () => editor.selectAll() },
     'divider',
     {
@@ -473,9 +501,7 @@ export function openTextMenu(x: number, y: number, id: string) {
         void navigator.clipboard
           ?.readText()
           .then((text) => document.execCommand('insertText', false, text))
-          .catch(() =>
-            toast(t('Press {key} to paste', { key: platformShortcuts('⌘V', locale.current) })),
-          ),
+          .catch(sayPasteKeys),
     },
     'divider',
     { label: t('Bold'), shortcut: '⌘B', onClick: () => toggleText([id], el, 'bold') },
