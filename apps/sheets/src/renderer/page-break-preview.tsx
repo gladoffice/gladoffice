@@ -10,6 +10,7 @@
  */
 import type { PageSetupJournalState } from './edit-journal'
 import { t } from './i18n/locale'
+import { regionPaperSize } from './paper-sizes'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 import { fileToScreen } from './view-transform'
 
@@ -45,7 +46,7 @@ export function printablePagePt(pageSetup: PageSetupJournalState): {
   width: number
   height: number
 } {
-  const paper = PAPER_INCHES[pageSetup.paperSize ?? 9] ?? PAPER_INCHES[9]!
+  const paper = PAPER_INCHES[pageSetup.paperSize ?? regionPaperSize()] ?? PAPER_INCHES[9]!
   const margins = MARGIN_PRESETS[pageSetup.margins ?? 'normal']
   const landscape = pageSetup.orientation === 'landscape'
   const width = (landscape ? paper.height : paper.width) - margins.left - margins.right

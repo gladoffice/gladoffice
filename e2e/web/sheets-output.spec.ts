@@ -17,6 +17,8 @@ type Prints = Window & { __prints?: string[] }
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.addInitScript(() => {
+    // A4, with the same number format as the US
+    localStorage.setItem('gladoffice.ui.region', 'GB')
     // Headless browsers print silently; record which document asked instead.
     window.print = () => {
       const top = window.top as Prints
@@ -140,7 +142,7 @@ test('File › Export PDF saves one PDF page per print page', async ({ page }, t
   expect(bytes.subarray(0, 5).toString('latin1')).toBe('%PDF-')
   const pdf = await PDFDocument.load(bytes)
   expect(pdf.getPageCount()).toBe(pages)
-  // A4 portrait, the default page setup
+  // portrait on the region's paper, the default page setup
   const { width, height } = pdf.getPage(0).getSize()
   expect(Math.round(width)).toBe(595)
   expect(Math.round(height)).toBe(842)
@@ -149,6 +151,14 @@ test('File › Export PDF saves one PDF page per print page', async ({ page }, t
   expect(text).toContain('Item 1')
   expect(text).toContain('Item 120')
   await expect(frame.locator('.status-msg')).toContainText('ledger.pdf')
+
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.region', 'US'))
+  const letter = page.waitForEvent('download')
+  await fileMenu(frame, /^Export PDF/)
+  const letterPath = testInfo.outputPath('letter.pdf')
+  await (await letter).saveAs(letterPath)
+  const size = (await PDFDocument.load(await readFile(letterPath))).getPage(0).getSize()
+  expect([Math.round(size.width), Math.round(size.height)]).toEqual([612, 792])
 })
 
 test("Export PDF prints fixture 02's overflowing text on a second page across", async ({

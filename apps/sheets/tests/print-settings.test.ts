@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   buildSheetPrintPayload,
@@ -131,7 +131,20 @@ describe('printTitleRowsFromFormula', () => {
 })
 
 describe('resolveEffectivePageSetup', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("a sheet without a paper size prints on the region's paper", () => {
+    const paper = (region: string, file: { paperSize?: number } | null = null) => {
+      vi.stubGlobal('localStorage', { getItem: () => region })
+      return resolveEffectivePageSetup({}, file, null).paperSize
+    }
+    expect(paper('US')).toBe(1)
+    expect(paper('DE')).toBe(9)
+    expect(paper('US', { paperSize: 9 })).toBe(9)
+  })
+
   it('defaults to A4 portrait at 100% with normal margins', () => {
+    vi.stubGlobal('localStorage', { getItem: () => 'DE' })
     const setup = resolveEffectivePageSetup({}, null, null)
     expect(setup.orientation).toBe('portrait')
     expect(setup.paperSize).toBe(9)

@@ -1521,6 +1521,14 @@ but not for ever`). A picture set to move but not size with the cells shrinks to
       `only the cells that print count against the limit of 50,000`,
       `a chart shrinks by the hidden rows and columns under it and goes with them`,
       `text in a hidden row or column adds no column for its run-on`.
+    - **Paper of a sheet that names none.** A sheet whose file has no paper size, and none
+      chosen on Page Layout › Size, uses the Region's paper (Letter or A4; shell.md, Region) in
+      Print, Export PDF, the AI's printed render and Page Break Preview; it was always A4 until
+      2026-12-24. Nothing is written to the file for it. Acceptance (unit):
+      `a sheet without a paper size prints on the region's paper`
+      (`apps/sheets/tests/print-settings.test.ts`), `defaults to the region's paper, portrait
+with normal margins` (`apps/sheets/tests/page-break-preview.test.ts`); (E2E,
+      `e2e/web/sheets-output.spec.ts`) `File › Export PDF saves one PDF page per print page`.
     - **Manual page breaks on paper.** Print, Export PDF and the AI's printed render start a
       page at each manual page break, across and down: the file's, moved with the rows and
       columns inserted or removed since, and those of Page Layout › Breaks (they showed in

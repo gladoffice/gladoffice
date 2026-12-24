@@ -3870,7 +3870,8 @@ keep their own controls in the top bar.
   and another tab's change. The region brings:
   - **the default paper**: Letter in the Letter regions (US, CA, MX, PH, LR, MM, PR, CL,
     CO, VE, GT, CR, PA, DO), A4 elsewhere (`paperForRegion`), for a new Docs document, a
-    Word section without a page size (docs-word-fidelity.md, 4) and a score PDF
+    Word section without a page size (docs-word-fidelity.md, 4), a sheet without a paper size
+    (editors/spreadsheet.md, Paper of a sheet that names none) and a score PDF
     (music/interchange.md, Score PDF and image). Design, Slides and the PDF editor's
     picture pages keep their own paper choices. The CLI has no Region: Word files stay A4
     and a score PDF takes its locale's paper.
@@ -3879,7 +3880,7 @@ keep their own controls in the top bar.
     gallery's papers (`PAPER_SIZES`: Letter, Legal, Executive, A3, A4, A5, B4 and B5 (JIS),
     Tabloid, Statement, the envelopes; `gladoffice.docs.defaultPaper` = the paper's key).
     A chosen paper takes the Region's place for a new Docs document and a Word section
-    without a page size (`defaultPaper()`); the score PDF, Design, Slides, the PDF editor
+    without a page size (`defaultPaper()`); Sheets, the score PDF, Design, Slides, the PDF editor
     and the CLI keep their rules.
   - **dates and numbers in Sheets** (editors/spreadsheet.md, Region formats): Excel's
     region-dependent built-in formats are shown, and typed numbers, dates and CSV files
