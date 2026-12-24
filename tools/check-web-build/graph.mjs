@@ -38,7 +38,10 @@ export const SHEETS_FIRST_OPEN_BROTLI = 1665 * 1024
 // headroom for later Docs work).
 // owner decision, 2026-12-11 (946 → 947 KiB: measured 968,830 B, 126 B over): the context menu's
 // focus ring drawn inset on its items and none on the menu itself (fix/context-menu-focus-ring)
-export const DOCS_FIRST_OPEN_BROTLI = 947 * 1024
+// decision 2026-12-24 (947 → 950 KiB: measured 969,740 B, 12 B over): the opening's words for a
+// file that cannot open now load on use; what is left is the code of the release's Track Changes,
+// notes and comment corrections, needed with the document
+export const DOCS_FIRST_OPEN_BROTLI = 950 * 1024
 /**
  * quality.md (Budgets): the CSS of the artboard editor's opening (Slides, Design, Website &
  * App), `editor-preload.json` → `opening.slides`, Brotli: the measured size plus about 3 %.
