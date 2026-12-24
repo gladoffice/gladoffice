@@ -258,7 +258,10 @@ const barSchema = z.strictObject({
       'duplicate chord beats are not allowed in a bar',
     )
     .optional(),
-  notes: z.record(z.string(), z.array(noteEventSchema).max(MAX_EVENTS)),
+  notes: z.record(
+    z.string(),
+    z.array(noteEventSchema).max(MAX_EVENTS, 'a track writes at most 1,024 events in a bar'),
+  ),
   patterns: overridesSchema.optional(),
   key: z.string().max(20).optional(),
   timeSig: timeSigSchema.optional(),

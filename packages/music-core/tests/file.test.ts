@@ -96,7 +96,9 @@ describe('gladmusic file', () => {
     long.notes.melody = Array.from({ length: 1024 }, () => ({ pitch: 60, dur: { base: 64 } }))
     expect(() => parseMusicFile(serialize(doc))).not.toThrow()
     long.notes.melody.push({ pitch: 60, dur: { base: 64 } })
-    expect(() => parseMusicFile(serialize(doc))).toThrow('sections[0].bars[1].notes.melody')
+    expect(() => parseMusicFile(serialize(doc))).toThrow(
+      'sections[0].bars[1].notes.melody: a track writes at most 1,024 events in a bar',
+    )
   })
 
   it('opens a score whose bars are not full, for check to report', () => {

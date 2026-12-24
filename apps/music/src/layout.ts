@@ -329,16 +329,17 @@ export function flowSystems(
       : 0) +
     (changedTime(i) ? TIME : 0) +
     (b.marks.repeatStart ? 16 : 0)
+  const rooms = new Map(bars.map((bar) => [bar, natural(bar)]))
   const systems: FlowBar[][] = []
   let row: FlowBar[] = [],
     used = 0
   bars.forEach((bar, i) => {
-    let need = natural(bar) + heading(bar, i, !row.length)
+    let need = rooms.get(bar)! + heading(bar, i, !row.length)
     if (row.length && used + need > usable) {
       systems.push(row)
       row = []
       used = 0
-      need = natural(bar) + heading(bar, i, true)
+      need = rooms.get(bar)! + heading(bar, i, true)
     }
     used += need
     row.push(bar)
@@ -354,7 +355,7 @@ export function flowSystems(
   const ottavaIn: StaffSpec['ottavaIn'][] = staves.map(() => undefined)
   const trillIn: NonNullable<StaffSpec['trillIn']>[] = staves.map(() => [])
   return systems.map((row, s) => {
-    const widths = row.map((b, i) => natural(b) + heading(b, bars.indexOf(b), i === 0))
+    const widths = row.map((b, i) => rooms.get(b)! + heading(b, bars.indexOf(b), i === 0))
     const total = widths.reduce((a, b) => a + b, 0)
     const scale = s === systems.length - 1 && total < usable * fillLast ? 1 : usable / total
     let x = MARGIN
