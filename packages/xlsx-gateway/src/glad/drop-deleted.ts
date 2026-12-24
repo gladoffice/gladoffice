@@ -5,7 +5,7 @@
 import { holdsRelationships, relType, withoutSpans } from '@gladoffice/ooxml-repair/opc'
 import { relsPathFor, type MutablePackage } from '../gateway/xlsx-drawing-add'
 import type { EntrySource } from '../gateway/xlsx-gateway'
-import { cellCopies } from './cell-copies'
+import { cellCopies, changedRows } from './cell-copies'
 import { blankCellPictures, CELL_PICTURE } from './cell-pictures'
 import { relationshipsOf, type SavePackage, type WorkbookReader } from './save-parts'
 import { PartNames, removePartOverrides } from './xlsx-part-names'
@@ -90,8 +90,8 @@ export async function dropDeleted(
     source.releaseText?.(part)
     let now = planned ? await pkg.readText(part) : ''
     if (sheet) {
-      const still = namedIn(now)
-      for (const name of namedIn(was)) if (!still.has(name)) free.add(name)
+      const [old, fresh] = changedRows(was, now).map(namedIn)
+      for (const name of old!) if (!fresh!.has(name)) free.add(name)
       await writeCopies(part, was, now, write)
       now = planned ? await pkg.readText(part) : ''
     }

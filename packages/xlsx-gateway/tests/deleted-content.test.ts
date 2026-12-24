@@ -2,6 +2,7 @@
 // What a save made unreachable leaves the file, and nothing else does (docs/spec/editors/
 // spreadsheet.md, Deleted content). `fixtures/deleted-content.xlsx` has a `TK…KT` word in each
 // thing a person can delete, in the shape Excel 365 writes.
+import { changedRows } from '../src/glad/cell-copies'
 import { describe, expect, it } from 'vitest'
 import {
   cell,
@@ -71,6 +72,40 @@ describe('shared strings', () => {
     )
     const plan = await planOf(odd, { edits: [clear(1)] })
     expect(plan.replaced.has('xl/sharedStrings.xml')).toBe(false)
+  })
+})
+
+describe('a large sheet', () => {
+  // over several of the pieces the two texts are compared in
+  const row = (r: number, text = r) => `<row r="${r}"><c r="A${r}" t="s"><v>${text}</v></c></row>`
+  const sheet = (rows: readonly string[], tail = '') =>
+    `<worksheet><dimension ref="A1"/><sheetData>${rows.join('')}</sheetData>${tail}</worksheet>`
+  const rows = Array.from({ length: 9000 }, (_, n) => row(n + 1))
+
+  it('is searched only between its first and last changed row', () => {
+    const none = changedRows(sheet(rows), sheet(rows, '<pageMargins/>'))
+    expect(none[0]).toBe(none[1])
+    expect(none[0].length).toBeLessThan(140_000)
+    for (const at of [0, 1, 4321, 8998, 8999]) {
+      const edited = rows.map((one, n) => (n === at ? row(at + 1, 99_999) : one))
+      const [was, now] = changedRows(sheet(rows), sheet(edited))
+      expect(was).toContain(rows[at])
+      expect(now).toContain('<v>99999</v>')
+      expect(was.length).toBeLessThan(200_000)
+    }
+  })
+
+  it.each([1, 2, 3, 4, 5, 6])('no change is outside the rows searched (seed %i)', (seed) => {
+    const next = random(seed)
+    const pick = (n: number) => Math.floor(next() * n)
+    const now = [...rows]
+    for (let n = pick(4); n >= 0; n -= 1) now.splice(pick(now.length), pick(3), row(50_000 + n))
+    const cells = (xml: string) => xml.match(/<c [\s\S]*?<\/c>/g) ?? []
+    const [was, is] = changedRows(sheet(rows), sheet(now)).map(cells)
+    const [old, fresh] = [rows, now].map((list) => list.flatMap(cells))
+    const start = old!.indexOf(was![0]!)
+    expect(start).toBeGreaterThanOrEqual(0)
+    expect([...old!.slice(0, start), ...is!, ...old!.slice(start + was!.length)]).toEqual(fresh)
   })
 })
 

@@ -92,6 +92,29 @@ async function referenceReader(reader: WorkbookReader) {
   }
 }
 
+const CHUNK = 65_536
+/** The rows between the first and the last difference of a sheet's cells before and now: a large
+ *  sheet is not searched for one cell. */
+export function changedRows(was: string, now: string): [string, string] {
+  const [a, b] = [was, now].map((xml) => {
+    const end = xml.lastIndexOf('sheetData')
+    return end < 0 ? xml : xml.slice(xml.indexOf('sheetData'), end)
+  }) as [string, string]
+  const most = Math.min(a.length, b.length)
+  let start = 0
+  while (start < most && a.startsWith(b.slice(start, start + CHUNK), start)) start += CHUNK
+  start = a.lastIndexOf('row>', Math.min(start, most) - 4) + 1
+  let same = 0
+  while (
+    same + CHUNK < most - start &&
+    a.endsWith(b.slice(-same - CHUNK, b.length - same), a.length - same)
+  )
+    same += CHUNK
+  const end = a.indexOf('row>', a.length - same)
+  same = end < 0 ? 0 : a.length - end
+  return [a.slice(start, a.length - same), b.slice(start, b.length - same)]
+}
+
 /** The cells of `areas` as a function that lists an area's or a union's cells in order. */
 function readCells(worksheetXml: string, areas: readonly RangeBounds[]) {
   const cells = new Map<number, string>()
@@ -200,7 +223,12 @@ export async function cellCopies(
     collect(sheet, sheet, tails)
     const entry = spoken.get(sheet)
     if (entry === undefined) return
-    const [before, after] = [readCells(was, entry.areas[0]), readCells(now, entry.areas[1])]
+    const { areas } = entry
+    const touched = changedRows(was, now).some((rows, n) =>
+      readCells(rows, areas[n]!)(areas[n]!).some(Boolean),
+    )
+    if (!touched && JSON.stringify(areas[0]) === JSON.stringify(areas[1])) return
+    const [before, after] = [readCells(was, areas[0]), readCells(now, areas[1])]
     // a reading aid is no part of a text
     shared ??= parseSharedStringsXml((await strings()).replace(/<rPh\b[\s\S]*?<\/rPh>/g, ''))
     for (const part of entry.parts) {
