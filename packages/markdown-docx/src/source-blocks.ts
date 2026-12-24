@@ -11,7 +11,7 @@ export interface SourceBlock extends JSONContent {
   content?: SourceBlock[]
 }
 
-const DEFINITION = /^ {0,3}(\[.+?\]):/
+const DEFINITION = /^ {0,3}(\[.+?\]):.*(?:\n[ \t]+\S.*)*/
 const DEFINITIONS = new RegExp(DEFINITION, 'gm')
 
 /**
@@ -25,9 +25,7 @@ export function keepSource(
   tokens: MarkdownToken[],
   text: string,
 ): void {
-  // a list has the length of its items: a token can be read as several
-  const lengths = new Map(nodes.map((node) => [node, node.raw?.length ?? 0]))
-  for (const node of nodes) Object.assign(node, { lead: '', raw: '', gap: '' })
+  for (const node of nodes) Object.assign(node, { lead: '', raw: node.raw ?? '', gap: '' })
   let [at, end, k] = [0, 0, 0]
   let last: SourceBlock | undefined
   const cut = (to: number) => {
@@ -50,17 +48,16 @@ export function keepSource(
       while (end < text.length && !text.startsWith(line, end))
         end = text.indexOf('\n', end) + 1 || text.length
     rest(end)
-    const start = end
+    let to = end
     end += token.raw!.length
-    const own = token.type === 'space' ? [] : read[k++]!
-    let to = start
-    own.forEach((node, i) => {
-      to += lengths.get(node) ?? 0
-      const part = cut(i === own.length - 1 ? end : to)
+    for (const node of token.type === 'space' ? [] : read[k++]!) {
+      // a token read as several lists: they have the length of their items
+      to += node.raw!.length
+      const part = cut(node.raw ? to : end)
       node.raw = part.replace(/\n\s*$/, '')
       node.gap = part.slice(node.raw.length)
       last = node
-    })
+    }
     rest(end)
   }
   if (DEFINITION.test(text.slice(end))) rest(text.length)
@@ -86,71 +83,18 @@ export function withSource(node: JSONContent, { content, ...texts }: SourceBlock
   }
 }
 
-const plain = ({ raw, gap, lead, content, ...node }: SourceBlock): JSONContent => ({
+const plain = ({ raw: _r, gap: _g, lead: _l, content, ...node }: SourceBlock): JSONContent => ({
   ...node,
   content: content?.[0]?.raw === undefined ? content : content.map(plain),
 })
 const dataOf = (node: SourceBlock) => JSON.stringify(plain(node))
 
-/**
- * For each node the block `i` it was, or -1: the `same` one, wherever it went, or else the changed
- * one in its place.
- */
-function pair(
-  nodes: JSONContent[],
-  blocks: SourceBlock[],
-  keyOf: (node: JSONContent) => string,
-): { i: number; same: boolean }[] {
-  if (!blocks.length) return nodes.map(() => ({ i: -1, same: false }))
-  // most blocks are equal as data; only the others are written to be compared
-  const [now, then] = [nodes, blocks].map((all) => all.map(dataOf)) as [string[], string[]]
-  const [inNow, inThen] = [new Set(now), new Set(then)]
-  const keys = now.map((data, j) => (inThen.has(data) ? data : keyOf(nodes[j]!)))
-  const was = then.map((data, i) => (inNow.has(data) ? data : keyOf(blocks[i]!)))
-  const at = keys.map(() => -1)
-  const free = new Map<string, Set<number>>()
-  was.forEach((key, i) => free.set(key, (free.get(key) ?? new Set()).add(i)))
-  const take = (j: number, i: number) => {
-    at[j] = i
-    free.get(was[i]!)!.delete(i)
-  }
-  for (let end = 1; end <= keys.length && end <= was.length; end++) {
-    if (keys.at(-end) !== was.at(-end)) break
-    take(keys.length - end, was.length - end)
-  }
-  let next = 0
-  keys.forEach((key, j) => {
-    const rest = free.get(key)
-    if (at[j]! < 0 && rest?.size) take(j, rest.has(next) ? next : [...rest][0]!)
-    if (at[j]! >= 0) next = at[j]! + 1
-  })
-  next = 0
-  nodes.forEach((node, j) => {
-    for (let i = next; at[j]! < 0 && free.get(was[i]!)?.has(i); i++)
-      if (blocks[i]!.type === node.type) take(j, i)
-    if (at[j]! >= 0) next = at[j]! + 1
-    // a copy of a block that is still there
-    else if (node.content?.length) at[j] = was.indexOf(keys[j]!)
-    // the rest of a list or quote that was split
-    if (at[j]! < 0 && /List$|quote$/.test(node.type!)) {
-      const parts = new Set(node.content?.map(dataOf))
-      at[j] = blocks.findIndex(
-        ({ type, content }) =>
-          type === node.type && content?.some((part) => parts.has(dataOf(part))),
-      )
-    }
-  })
-  return at.map((i, j) => ({ i, same: i >= 0 && keys[j] === was[i] }))
-}
-
 const MARKER = /^( *)(?:[-*+]|(\d+)([.)]))([ \t]*)/
 const FENCE = /^ {0,3}(`{3,}|~{3,})/
 const isEmpty = (node?: JSONContent) => node?.type === 'paragraph' && !node.content?.length
-const textsAround = ({ lead, gap, content }: SourceBlock): string[] => [
-  lead ?? '',
-  ...(content ?? []).flatMap(textsAround),
-  gap ?? '',
-]
+/** the text between the blocks: blank, or link definitions */
+const gapsOf = ({ lead = '', gap = '', content = [] }: SourceBlock): string =>
+  `${lead}\n${content.map(gapsOf).join('')}\n${gap}`
 
 /** marked reads a tab as spaces: the lines and indents of `raw` that have them get them back. */
 function withTabs(text: string, raw?: string | false): string {
@@ -173,8 +117,6 @@ export function writeBlocks(
   was: SourceBlock | undefined,
   leaf: (node: JSONContent) => string,
 ): string {
-  /** the text between blocks that lost its place: blank, or link definitions */
-  const lost: string[] = []
   const keys = new WeakMap<JSONContent, string>()
 
   /** What a block is written as without its source: no change the file can show is missed. */
@@ -186,10 +128,53 @@ export function writeBlocks(
     return keys.get(node)!
   }
 
+  /**
+   * For each node the block `i` it was, or -1: the `same` one, wherever it went, or else the changed
+   * one in its place.
+   */
+  function pair(nodes: JSONContent[], blocks: SourceBlock[]): { i: number; same: boolean }[] {
+    if (!blocks.length) return nodes.map(() => ({ i: -1, same: false }))
+    // most blocks are equal as data; only the others are written to be compared
+    const [now, then] = [nodes, blocks].map((all) => all.map(dataOf)) as [string[], string[]]
+    const [inNow, inThen] = [new Set(now), new Set(then)]
+    const keys = now.map((data, j) => (inThen.has(data) ? data : keyOf(nodes[j]!)))
+    const was = then.map((data, i) => (inNow.has(data) ? data : keyOf(blocks[i]!)))
+    const at = keys.map(() => -1)
+    const free = new Map<string, Set<number>>()
+    was.forEach((key, i) => free.set(key, (free.get(key) ?? new Set()).add(i)))
+    const take = (j: number, i: number) => {
+      at[j] = i
+      free.get(was[i]!)!.delete(i)
+    }
+    let next = 0
+    keys.forEach((key, j) => {
+      const rest = free.get(key)
+      if (at[j]! < 0 && rest?.size) take(j, rest.has(next) ? next : [...rest][0]!)
+      if (at[j]! >= 0) next = at[j]! + 1
+    })
+    next = 0
+    nodes.forEach((node, j) => {
+      for (let i = next; at[j]! < 0 && free.get(was[i]!)?.has(i); i++)
+        if (blocks[i]!.type === node.type) take(j, i)
+      if (at[j]! >= 0) next = at[j]! + 1
+      // a copy of a block that is still there
+      else if (node.content?.length) at[j] = was.indexOf(keys[j]!)
+      // the rest of a list or quote that was split
+      if (at[j]! < 0 && /List$|quote$/.test(node.type!)) {
+        const parts = new Set(node.content?.map(dataOf))
+        at[j] = blocks.findIndex(
+          ({ type, content }) =>
+            type === node.type && content?.some((part) => parts.has(dataOf(part))),
+        )
+      }
+    })
+    return at.map((i, j) => ({ i, same: i >= 0 && keys[j] === was[i] }))
+  }
+
   function children(parent: JSONContent, old?: SourceBlock): string {
     const blocks = old?.content?.[0]?.raw === undefined ? [] : old.content
     const nodes = parent.content ?? []
-    const at = pair(nodes, blocks, keyOf)
+    const at = pair(nodes, blocks)
     const root = parent === document
     const list = /List$/.test(parent.type!)
     const item = /Item$/.test(parent.type!)
@@ -211,30 +196,21 @@ export function writeBlocks(
         ? writeItem(parent, j, blocks, i, asIs)
         : (asIs ?? withTabs(write(node, block), root && block?.raw))
       const afterText = nodes[j - 1]?.type === 'paragraph' && !isEmpty(nodes[j - 1])
-      const parted = [before, i - 1].filter(
-        (each) =>
-          !kept && each !== end && !written.has(each) && gapAfter(each).search(DEFINITIONS) >= 0,
-      )
+      // definitions stay between the blocks that are new neighbours
+      const parted = [before, i - 1]
+        .filter((each) => !kept && each !== end && !written.has(each))
+        .filter((each) => gapAfter(each).search(DEFINITIONS) >= 0)
+      const noText = /^(?:[-*+]|\d+[.)])\s*(?:\n|$)/.test(text)
       let gap = '\n\n'
-      if (parted.length) {
-        for (const each of parted) {
-          gap += `${gapAfter(each).trim()}\n\n`
-          written.add(each)
-        }
-        if (!out) gap = gap.slice(2)
-      } else if (!j || kept) {
-        gap = kept ? gapAfter(before) : ''
-        if (kept) written.add(before)
-        // an item without text does not end a paragraph
-        if (
-          afterText &&
-          !same &&
-          !/\n\s*\n/.test(gap) &&
-          /^(?:[-*+]|\d+[.)])\s*(?:\n|$)/.test(text)
-        )
-          gap = '\n\n'
-      } else if (list) gap = /^\n+$/.test(blocks[0]?.gap ?? '') ? blocks[0]!.gap! : '\n'
+      if (kept) gap = gapAfter(before)
+      else if (parted.length)
+        gap = `${out && gap}${parted.map((each) => gapAfter(each).trim()).join('\n\n')}\n\n`
+      else if (!j) gap = ''
+      else if (list) gap = /^\n+$/.test(blocks[0]?.gap ?? '') ? blocks[0]!.gap! : '\n'
       else if (item && afterText && /^(?:[-*+] |1[.)] |`{3}|~{3}|>)/.test(text)) gap = '\n'
+      // an item without text does not end a paragraph
+      if (kept && afterText && !same && noText && !/\n\s*\n/.test(gap)) gap = '\n\n'
+      for (const each of kept ? [before] : parted) written.add(each)
       if (item && j && !out) gap = '\n'
       // not asked of `out`, which would be joined for each block
       if (text && out && !(gap || last).endsWith('\n')) gap += '\n\n'
@@ -243,48 +219,32 @@ export function writeBlocks(
       if (text) afterList = /List$/.test(node.type!)
     })
     if (end >= 0 && at.at(-1)?.i === end) {
-      written.add(end)
       out += root ? blocks[end]!.gap : blocks[end]!.gap!.trimEnd()
       // written on the empty line the file ended with
-      if (root && !blocks[end]!.raw && !out.endsWith('\n')) out += '\n'
+      if (root && !at.at(-1)!.same && !blocks[end]!.raw && !out.endsWith('\n')) out += '\n'
     } else if (root && was) out = `${out.trimEnd()}\n`
-    if (blocks[0] && !written.has(-1)) lost.push(blocks[0].lead ?? '')
-    const left = new Set(at.map(({ i }) => i))
-    blocks.forEach((block, i) => {
-      if (!left.has(i)) lost.push(...textsAround({ ...block, gap: '' }))
-      if (!written.has(i)) lost.push(block.gap!)
-    })
     return out
   }
 
   /** A block's own text, unless it would read otherwise where the block stands now. */
   function asRead(raw: string, indented: boolean, followed: boolean): string | undefined {
-    const fence = FENCE.exec(raw)?.[1]
-    if (
-      fence &&
-      !followed &&
-      !FENCE.exec(raw.split('\n').slice(1).at(-1) ?? '')?.[1]!.startsWith(fence)
+    const [open, close = ''] = [raw, raw.slice(raw.lastIndexOf('\n') + 1)].map(
+      (line) => FENCE.exec(line)?.[1],
     )
-      return
+    if (open && !followed && !(raw.includes('\n') && close.startsWith(open))) return
     if (indented || !/^[ \t]/.test(raw)) return raw
     // under a list, an indent belongs to its last item
     const indent = /^ {1,3}(?=\S)/.exec(raw)?.[0].length
     return indent ? raw.replace(new RegExp(`^ {1,${indent}}`, 'gm'), '') : undefined
   }
 
-  function writeItem(
-    list: JSONContent,
-    j: number,
-    blocks: SourceBlock[],
-    i: number,
-    asIs?: string,
-  ) {
+  function writeItem(list: JSONContent, j: number, was: SourceBlock[], i: number, asIs?: string) {
     const node = list.content![j]!
-    const raw = (blocks[i] ?? blocks[0])?.raw ?? ''
+    const raw = (was[i] ?? was[0])?.raw ?? ''
     const [, indent = '', own, dot = '.', space = ''] = MARKER.exec(raw) ?? []
     let marker = MARKER.exec(raw)?.[0].trim() || '-'
     if (list.type === 'orderedList') {
-      const [first, second] = [0, 1].map((n) => MARKER.exec(blocks[n]?.raw ?? '')?.[2])
+      const [first, second] = [0, 1].map((n) => MARKER.exec(was[n]?.raw ?? '')?.[2])
       const start = Number(list.attrs?.start ?? 1)
       const number = first && first === second ? start : start + j
       if (i !== j || Number(first) !== start) marker = `${number}${dot}`
@@ -292,10 +252,10 @@ export function writeBlocks(
     }
     if (asIs !== undefined) return asIs
     const prefix = `${indent}${marker}${/^(?: {1,4}|\t)$/.test(space) ? space : ' '}`
-    let body = children(node, blocks[i])
+    let body = children(node, was[i])
     if (node.type === 'taskItem') body = `[${node.attrs?.checked ? 'x' : ' '}] ${body}`
     // a box in a numbered list is text here, but not to every reader
-    else if (blocks[i] && /^\s*\d+[.)]\s+\[[ xX]\]\s/.test(raw))
+    else if (was[i] && /^\s*\d+[.)]\s+\[[ xX]\]\s/.test(raw))
       body = body.replace(/^\\\[([ xX])\\\] /, '[$1] ')
     body = body.replace(/\n(?=[^\n])/g, '\n'.padEnd(prefix.replace('\t', '   ').length + 1))
     // marked takes a marker with nothing but a space after it for text
@@ -335,22 +295,19 @@ export function writeBlocks(
     const columns = (table: JSONContent) => leaf(table).trim().split('\n')[1]!.replace(/-+/g, '-')
     if (!old || lines.length !== old.content!.length + 1 || columns(node) !== columns(old)) return
     const [delimiter] = lines.splice(1, 1)
-    const rows = pair(node.content!, old.content!, keyOf).map(({ i, same }, j) =>
+    const rows = pair(node.content!, old.content!).map(({ i, same }, j) =>
       same ? lines[i]! : writeRow(node.content![j]!),
     )
     return [rows[0], delimiter, ...rows.slice(1)].join('\n')
   }
 
-  let out = children(document, was)
+  const out = children(document, was)
   const uses = (text: string, label: string) =>
     text.replace(DEFINITIONS, '').toLowerCase().includes(label.toLowerCase())
   const read = (was?.content ?? []).map((block) => block.raw).join('\n')
   // a definition goes with the last link to it, not one that had none: a comment is written as one
-  for (const text of lost)
-    if (
-      !out.includes(text.trim()) &&
-      [...text.matchAll(DEFINITIONS)].some(([, label]) => uses(out, label!) || !uses(read, label!))
-    )
-      out = `${out.trimEnd()}\n\n${text.trim()}\n`
-  return out
+  const gone = [...gapsOf(was ?? {}).matchAll(DEFINITIONS)]
+    .filter(([text, label]) => !out.includes(text) && (uses(out, label!) || !uses(read, label!)))
+    .map(([text]) => text)
+  return gone.length ? `${out.trimEnd()}\n\n${gone.join('\n')}\n` : out
 }

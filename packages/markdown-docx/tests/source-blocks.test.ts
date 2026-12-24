@@ -75,7 +75,13 @@ Last \\* one`
 
 describe('the source text of blocks', () => {
   it('a document that was not changed is written as the file has it', async () => {
-    for (const markdown of [FILE, `\n\n${FILE}\n\n\n`, '- a\n\n[x]: y\n', '[x]: y\n\n# [x]\n\n'])
+    for (const markdown of [
+      FILE,
+      `\n\n${FILE}\n\n\n`,
+      '[//]: # (a)\nb\n\n[//]: # (c)',
+      '- a\n\n[x]: y\n',
+      '[x]: y\n\n# [x]\n\n',
+    ])
       expect(await edited(markdown, () => {})).toBe(markdown)
   })
 
