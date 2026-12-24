@@ -190,6 +190,7 @@ export function createDocumentSections(
         setPendingNumbering,
         numIdFloorRef,
         setStatus,
+        withStoreUndo: late.withStoreUndo,
         linkStyle: (styleId, numId, ilvl) =>
           setStyleUpserts((prev) => ({
             ...prev,
@@ -289,7 +290,7 @@ export function createDocumentSections(
 
   const applyDefinedList = $derived.by(() => {
     void [editor]
-    return (levels: CustomNumberingLevel[], kind: 'bullets' | 'numbers' | 'multi') => {
+    const apply = (levels: CustomNumberingLevel[], kind: 'bullets' | 'numbers' | 'multi') => {
       if (!editor) return
       const numId = createCustomListDefImpl(numberingCtxRef.current, levels)
       if (!numId) return
@@ -309,6 +310,7 @@ export function createDocumentSections(
         .run()
       setListDialog(null)
     }
+    return (...defined: Parameters<typeof apply>) => late.withStoreUndo(() => apply(...defined))
   })
 
   const changeListLevel = $derived.by(() => {
