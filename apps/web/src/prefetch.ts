@@ -56,8 +56,11 @@ function compileWasm(href: string): void {
   compiling++
   compiler.postMessage(href)
 }
-/** Which files of an editor a prefetch asks for. */
-type Part = 'opening' | 'likely' | 'all'
+/**
+ * Which files of an editor a prefetch asks for. `work`: all of them once there is work to
+ * save, on an unmetered connection.
+ */
+type Part = 'opening' | 'likely' | 'all' | 'work'
 /** prefetches asked for before the first paint */
 const queued: [EditorKind, Part][] = []
 /** speculative files waiting for an idle moment, in order */
@@ -437,11 +440,11 @@ function startSpeculative(href: string, then?: (failed: boolean) => void): void 
 /**
  * Fetch files of an editor at low priority while the page is idle (docs/spec/shell.md, No
  * editor before the first open): by default the lazy parts an opened editor will likely
- * need; `opening` for an editor used recently; `all` for the installed app's offline copy.
- * Waits for the first paint.
+ * need; `opening` for an editor used recently; `all` for the installed app's offline copy;
+ * `work` after a document's first edit. Waits for the first paint.
  */
 export async function prefetchEditor(kind: EditorKind, part: Part = 'likely'): Promise<void> {
-  if (filesOnDisk()) return
+  if (filesOnDisk() || (part === 'work' && meteredHere())) return
   if (!painted) {
     // asked again on every switch to a tab (Background tabs rest): queued once
     if (!queued.some(([k, p]) => k === kind && p === part)) queued.push([kind, part])

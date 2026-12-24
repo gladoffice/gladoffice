@@ -573,6 +573,20 @@ describe('no editor before the first open', () => {
     )
   })
 
+  it("the first edit fetches the open editor's save and recovery code at once, unless metered", async () => {
+    const editors = { ...openings, code: ['assets/code.js', 'assets/code-save.js'] }
+    for (const metered of [false, true]) {
+      const browser = installBrowser(editors, openings)
+      const tab = await startTab(metered ? { connection: { saveData: true } } : {})
+      await tab.prefetch.prefetchEditor('code', 'work')
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(browser.fetched.includes(`${base}assets/code-save.js`)).toBe(!metered)
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+      vi.resetModules()
+    }
+  })
+
   it('the idle preload adds the editors used before', async () => {
     const browser = installBrowser(openings, openings)
     await startTab({

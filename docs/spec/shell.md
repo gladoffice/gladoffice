@@ -2564,6 +2564,15 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
       together 2.1 MB, as they share the PDF writer), and once used before Image 1.4 MB (0.95 MB of it the AVIF
       encoder), Sheets 1.8 MB, Music 1.1 MB, Audio 0.3 MB, SVG and Code under 0.1 MB. First
       opens fetch what they did.
+    - **The first edit** of a document asks for its editor's offline list at once, low priority,
+      without the 10 s idle, on an unmetered connection: the second net, and the only one in a
+      browser without a service worker, whose HTTP cache then holds the files.
+    - Acceptance: `an editor stored for later comes with its save and recovery code, after every
+opening`, `the first edit fetches the open editor's save and recovery code at once, unless
+metered` (`apps/web/tests/prefetch.test.ts`), `a tab's first edit asks for its editor's save and
+recovery code, once` (`apps/web/tests/workspace-recovery.test.ts`); E2E, for every editor of the
+      registry, `a new <kind> document made in a window of the previous release is recovered and
+saved` (`e2e/web/stale-chunk.spec.ts`).
     - Measured 2026-11-10 against next without it (production build, Chromium, cold
       cache, CPU 2x, 40 ms RTT, median of 3 alternating runs, load average 3 to 26):
       Home on a first visit, idle 15 s after load, 2.56 → 6.45 MB Brotli (editor code
