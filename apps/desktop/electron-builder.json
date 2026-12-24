@@ -35,7 +35,8 @@
     "enableNodeCliInspectArguments": false,
     "enableEmbeddedAsarIntegrityValidation": true,
     "onlyLoadAppFromAsar": true,
-    "grantFileProtocolExtraPrivileges": false
+    "grantFileProtocolExtraPrivileges": false,
+    "resetAdHocDarwinSignature": true
   },
   "npmRebuild": false,
   "nodeGypRebuild": false,

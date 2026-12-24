@@ -367,7 +367,8 @@ system's release) picks the entries, and the run's
 name carries them (`Desktop suite (linux)`), which the release gate reads back: a desktop
 release needs a green run on its commit that built every system it publishes (Release gate,
 below). A failed run opens or comments on the issue "Desktop suite failing" (label
-`desktop-suite`). Jobs: `plan` turns `systems` into the matrix, then
+`desktop-suite`). Jobs: `plan` turns `systems` into the matrix; for macOS `web` makes the app's
+web build on Linux, as that build needs all the memory GitHub's macOS runner has; then
 
 - `desktop`, one per system (Linux x64, Windows x64, macOS arm64): the desktop script tests
   (`node --test 'apps/desktop/scripts/*.test.mjs'`, Linux), `cargo test`, the addon's test
@@ -389,6 +390,8 @@ below). A failed run opens or comments on the issue "Desktop suite failing" (lab
   maximises no window), and on Windows and macOS the smoke and
   OS checks (`probe.spec.ts`: start, isolation and the module worker, codecs, the drop
   path, the window buttons, fonts and GPU; `mp4.spec.ts`: a deck and a video exported to MP4;
+  `native.spec.ts`: the package's native libraries, docs/spec/native-compute.md, In the
+  packaged app;
   the OS-integration specs join them as they are written; the step's log ends with the probe's
   record, which names the encoders the system has); on Windows the file commands' folder hold is tested on a FAT32 and an exFAT volume (a
   virtual disk) and a network share made for it, and the NSIS installer is installed silently
@@ -397,13 +400,17 @@ below). A failed run opens or comments on the issue "Desktop suite failing" (lab
   `.gladmusic` file opened as a double-click opens it starts the app with that file, and the
   uninstall leaves other programs' defaults, one set after the install included. A packaged
   app quits on Playwright's debugging switches, so the specs drive the development build.
+  The unsigned macOS app itself is started once by `launch-check.mjs`, as `package.mjs` starts
+  the Linux one. Start the macOS run by hand; no release and no other run waits for it:
+  `gh workflow run desktop-suite.yml --ref main -f systems=macos`.
   A step of several commands names its shell (`bash`, or `pwsh` that starts with
   `$ErrorActionPreference = 'Stop'` and checks the exit codes that matter):
   Windows runs a step without one in PowerShell, which goes on past a failed command.
   Acceptance in `apps/desktop/scripts/ci.test.mjs`: `desktop CI builds each system with
 electron-builder, macOS on Apple silicon`, `desktop CI runs the electron E2E project
 on Linux under Xvfb and the smoke elsewhere`, `desktop CI rejects native Clippy warnings on
-all targets before packaging`, `a desktop step with several commands names its shell, so a
+all targets before packaging`, `the macOS job takes its web build from Linux and starts the
+unsigned app`, `a desktop step with several commands names its shell, so a
 failed one fails the step on Windows too`.
 
 ### Release suite (lite)
