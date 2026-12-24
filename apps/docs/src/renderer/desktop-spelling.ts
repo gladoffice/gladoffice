@@ -181,7 +181,13 @@ export function startSpellMarks(root: HTMLElement): () => void {
   if (!app() || !view || typeof Highlight !== 'function' || !CSS.highlights) return () => {}
   const highlights = CSS.highlights
   let timer: ReturnType<typeof setTimeout> | undefined
-  const draw = () => highlights.set(SPELL_HIGHLIGHT, new Highlight(...misspelledRanges(root)))
+  // Windows checks some languages itself, and the preload does not hear that checker (electron
+  // issue 28684): it accepts every word, or with a second language refuses the first one's correct
+  // words. Only Chromium's own line is right there
+  const ours = !/Windows/.test(navigator.userAgent)
+  const draw = () => {
+    if (ours) highlights.set(SPELL_HIGHLIGHT, new Highlight(...misspelledRanges(root)))
+  }
   const later = () => {
     clearTimeout(timer)
     timer = setTimeout(draw, REDRAW_MS)
@@ -194,10 +200,8 @@ export function startSpellMarks(root: HTMLElement): () => void {
   redraws.add(later)
   // a word added or a language set in another tab: this tab's answers are stale too
   if (redraws.size === 1) stopHearing = app()?.on?.('spelling-changed', respell)
-  // Chromium marks an editor's words itself once it has the focus: desktop-spelling.css hides that
-  // line. Not on Windows: for a language the system checks, the preload accepts every word
-  // (electron issue 28684), and Chromium's line is the only one
-  if (!/Windows/.test(navigator.userAgent)) root.dataset.ownSpelling = ''
+  // Chromium marks an editor's words itself once it has the focus: desktop-spelling.css hides that line
+  if (ours) root.dataset.ownSpelling = ''
   void respell()
   return () => {
     delete root.dataset.ownSpelling

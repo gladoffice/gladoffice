@@ -2,7 +2,7 @@
 // The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's three
 // schemes (the third for offline mode, desktop.md), the IPC gate in front of the addon, the system dialogs, the close guard, the
 // window's state, launches and the rules that keep the page to its own origin.
-import { rmSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import {
   BrowserWindow,
@@ -579,7 +579,6 @@ function serveCommands(
     clear_app_data: async () => {
       quickbar?.forget()
       recent.waiting = null
-      rmSync(spellingFile(), { force: true })
       await native.clear_app_data()
       await session.defaultSession.clearStorageData()
       await session.defaultSession.clearCache()
@@ -587,6 +586,7 @@ function serveCommands(
       await offline?.setNoNetwork(false)
       spellingNetwork(session.defaultSession, true)
       updating.forget(join(getAppCacheDir(), UPDATER_CACHE))
+      await spelling.forget(app.getLocale())
     },
     quickbar_settings: () => quickbar?.settings(),
     quickbar_set_shortcut: (shortcut: string | null) => quickbar?.setShortcut(shortcut),
@@ -676,6 +676,9 @@ if (!app.requestSingleInstanceLock()) {
       // a dictionary that arrives after the tabs asked: their answers were "accepted"
       session.defaultSession.on('spellcheck-dictionary-initialized', () =>
         send('spelling-changed', null),
+      )
+      session.defaultSession.on('spellcheck-dictionary-download-failure', (_, language) =>
+        spelling.downloadFailed(language),
       )
       spelling.resume()
       // the page has its own menus and shortcuts: Electron's default menu would add Reload and

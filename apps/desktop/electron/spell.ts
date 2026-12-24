@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Spelling in the documents editor (docs/spec/desktop-electron.md, Spelling in the documents
 // editor): the page checks words through the preload; languages and the dictionary are here.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import type { Session } from 'electron'
 
 type SpellSession = Pick<
@@ -11,6 +11,7 @@ type SpellSession = Pick<
   | 'setSpellCheckerLanguages'
   | 'addWordToSpellCheckerDictionary'
   | 'listWordsInSpellCheckerDictionary'
+  | 'removeWordFromSpellCheckerDictionary'
   | 'setSpellCheckerDictionaryDownloadURL'
 >
 
@@ -83,6 +84,29 @@ export function spellCommands(
       if (fixed) return
       const saved = savedLanguages(file, session.availableSpellCheckerLanguages)
       if (saved.length || used.length) session.setSpellCheckerLanguages(saved.length ? saved : used)
+    },
+    /**
+     * While a language in use has no dictionary, Chromium accepts every word, whatever the others
+     * say. It is dropped for this run; `file` keeps the choice, and the next start tries again.
+     */
+    downloadFailed(language: string) {
+      const left = session.getSpellCheckerLanguages().filter((code) => code !== language)
+      if (!left.length || left.length === session.getSpellCheckerLanguages().length) return
+      session.setSpellCheckerLanguages(left)
+      changed()
+    },
+    /** Clear all data: no added words, and the app's language as at a first start. */
+    async forget(locale: string) {
+      for (const word of await session.listWordsInSpellCheckerDictionary())
+        session.removeWordFromSpellCheckerDictionary(word)
+      if (!fixed) {
+        const available = session.availableSpellCheckerLanguages
+        const first =
+          available.find((code) => code === locale) ??
+          available.find((code) => code.split('-')[0] === locale.split('-')[0])
+        session.setSpellCheckerLanguages(first ? [first] : [])
+      }
+      rmSync(file, { force: true })
     },
     // the added words go with them, as `webFrame.isWordMisspelled` refuses those still (seen
     // 2026-12-23, Electron 45.7.0): the page accepts them itself

@@ -177,6 +177,48 @@ test('a misspelled word gets a red line and a suggestion, with a dictionary from
   expect(thirdParties(urls)).toEqual([])
 })
 
+test('a language whose dictionary cannot arrive leaves the others checking', async () => {
+  const launched = await launchApp([LANG], [letter])
+  try {
+    const { page, userData } = launched
+    const { content } = await letterIn(launched)
+    await noUpdates(launched)
+    await expectLine(launched, content, 'recieve', true)
+    expect(await invoke(page, 'offline_set_no_network', { on: true })).toHaveProperty('ok')
+    await invoke(page, 'spell_set_languages', { languages: ['en-US', 'de-DE'] })
+    await expect
+      .poll(() => invoke(page, 'spell_languages'))
+      .toMatchObject({ ok: { active: ['en-US'] } })
+    await expectLine(launched, content, 'recieve', true)
+    await expectLine(launched, content, 'parcel', false)
+    // chosen still, for a start with a network
+    const chosen = await readFile(join(userData, 'spelling.json'), 'utf8')
+    expect(JSON.parse(chosen)).toEqual(['en-US', 'de-DE'])
+  } finally {
+    await launched.close()
+  }
+})
+
+test('Clear all data forgets the added words and the chosen languages', async () => {
+  const launched = await launchApp([LANG])
+  try {
+    const { page, userData } = launched
+    await homeReady(page)
+    await invoke(page, 'spell_add_word', { word: 'gladwerk' })
+    await invoke(page, 'spell_set_languages', { languages: ['en-US', 'de-DE'] })
+    expect(await invoke(page, 'spell_languages')).toMatchObject({
+      ok: { active: ['en-US', 'de-DE'], words: ['gladwerk'] },
+    })
+    expect(await invoke(page, 'clear_app_data')).toHaveProperty('ok')
+    expect(await invoke(page, 'spell_languages')).toMatchObject({
+      ok: { active: ['en-US'], words: [] },
+    })
+    await expect(readFile(join(userData, 'spelling.json'))).rejects.toThrow('ENOENT')
+  } finally {
+    await launched.close()
+  }
+})
+
 test('a restart marks words though no language was ever chosen', async () => {
   test.setTimeout(360_000)
   const launched = await launchApp([LANG], [letter])

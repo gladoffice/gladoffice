@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,12 +7,14 @@ import { checkCall } from './commands'
 import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 
 function fakeSession(active: string[] = ['en-US']) {
+  const words = new Set(['gladwerk'])
   return {
     availableSpellCheckerLanguages: ['de-DE', 'en-GB', 'en-US'],
     getSpellCheckerLanguages: vi.fn(() => active),
     setSpellCheckerLanguages: vi.fn((languages: string[]) => void (active = languages)),
     addWordToSpellCheckerDictionary: vi.fn(() => true),
-    listWordsInSpellCheckerDictionary: vi.fn(async () => ['gladwerk']),
+    listWordsInSpellCheckerDictionary: vi.fn(async () => [...words]),
+    removeWordFromSpellCheckerDictionary: vi.fn((word: string) => words.delete(word)),
     setSpellCheckerDictionaryDownloadURL: vi.fn(),
   }
 }
@@ -40,6 +42,51 @@ describe('spelling in the documents editor', () => {
       spellCommands(session, 'linux', file).resume()
       expect(session.getSpellCheckerLanguages(), text).toEqual(['en-GB'])
     }
+  })
+
+  it('a language whose dictionary cannot be downloaded is dropped until the next start', () => {
+    const session = fakeSession(['en-US'])
+    const changed = vi.fn()
+    const commands = spellCommands(session, 'linux', file, changed)
+    commands.spell_set_languages(['en-US', 'de-DE'])
+    changed.mockClear()
+    // with it Chromium accepts every word, English too
+    commands.downloadFailed('de-DE')
+    expect(session.getSpellCheckerLanguages()).toEqual(['en-US'])
+    expect(changed).toHaveBeenCalledTimes(1)
+    // the only one left stays: an empty list would mark no more
+    commands.downloadFailed('en-US')
+    commands.downloadFailed('de-DE')
+    expect(session.getSpellCheckerLanguages()).toEqual(['en-US'])
+    expect(changed).toHaveBeenCalledTimes(1)
+
+    const next = fakeSession(['en-US'])
+    spellCommands(next, 'linux', file).resume()
+    expect(next.getSpellCheckerLanguages()).toEqual(['en-US', 'de-DE'])
+  })
+
+  it("Clear all data forgets the added words and goes back to the app's language", async () => {
+    for (const [locale, language] of [
+      ['en-GB', 'en-GB'],
+      ['de', 'de-DE'],
+    ] as const) {
+      const session = fakeSession(['en-US'])
+      const commands = spellCommands(session, 'linux', file)
+      commands.spell_set_languages(['en-US', 'de-DE'])
+      await commands.forget(locale)
+      expect(await commands.spell_languages()).toMatchObject({ active: [language], words: [] })
+      expect(existsSync(file)).toBe(false)
+    }
+    // a file that cannot be deleted is said once the rest is cleared
+    mkdirSync(file)
+    const session = fakeSession(['en-US', 'de-DE'])
+    const commands = spellCommands(session, 'win32', file)
+    await expect(commands.forget('en-US')).rejects.toThrow()
+    expect(await commands.spell_languages()).toMatchObject({ active: ['en-US'], words: [] })
+    // macOS picks the language itself
+    const mac = fakeSession()
+    await spellCommands(mac, 'darwin', join(folder, 'none.json')).forget('en-US')
+    expect(mac.setSpellCheckerLanguages).not.toHaveBeenCalled()
   })
 
   it('spelling is turned on again at each start, though no language was ever chosen', () => {

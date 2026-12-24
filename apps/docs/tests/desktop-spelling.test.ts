@@ -216,17 +216,22 @@ describe('desktop spelling in the documents editor', () => {
     editor.destroy()
   })
 
-  it("Chromium's own line is hidden, but not on Windows, where it can be the only one", () => {
-    stubHighlights()
+  it("our lines replace Chromium's, but on Windows only Chromium's shows", () => {
+    const highlights = stubHighlights()
     const { wrap } = page()
-    for (const [system, hidden] of [
+    for (const [system, ours] of [
       ['X11; Linux x86_64', true],
       ['Macintosh; Intel Mac OS X 10_15_7', true],
       ['Windows NT 10.0; Win64; x64', false],
     ] as const) {
       vi.stubGlobal('navigator', { userAgent: `Mozilla/5.0 (${system})` })
       const stop = startSpellMarks(wrap)
-      expect('ownSpelling' in wrap.dataset, system).toBe(hidden)
+      expect('ownSpelling' in wrap.dataset, system).toBe(ours)
+      vi.useFakeTimers()
+      document.dispatchEvent(new Event('selectionchange'))
+      vi.runAllTimers()
+      vi.useRealTimers()
+      expect(highlights.has(SPELL_HIGHLIGHT), system).toBe(ours)
       stop()
     }
   })

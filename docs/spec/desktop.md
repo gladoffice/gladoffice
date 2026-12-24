@@ -697,7 +697,8 @@ comparison table:
   app deletes an update waiting to install with the updater's cache folder,
   turns local agents off and stops them (their settings back to the defaults,
   docs/spec/ai-acp.md), deletes the keychain's AI entry, the update setting and any downloaded installer,
-  the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder))
+  the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder)),
+  the spelling languages and added words (desktop-electron.md, Spelling in the documents editor)
   and every bit of Chromium's web data (`clear_app_data`, with `clearStorageData()`), and Home
   reloads.
 - **How to uninstall**, for the running package: Windows, Settings › Apps › Installed apps
