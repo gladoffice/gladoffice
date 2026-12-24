@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Las tabulaciones entre campos pasan a comas."
+      "text": "Las tabulaciones entre campos pasan a comas, o a punto y coma si tu Región escribe los decimales con coma."
     },
     {
       "text": "Las filas terminan con finales de línea Windows (CRLF), sea cual sea el TSV."

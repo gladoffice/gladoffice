@@ -37,7 +37,7 @@
       "text": "Il WAV occupa circa il doppio del FLAC, spesso di più."
     },
     {
-      "text": "Tag e immagine di copertina non vengono copiati nel WAV."
+      "text": "Titolo, artista e album vengono copiati nel WAV; l'immagine di copertina no."
     },
     {
       "text": "Salva con nome legge la profondità in bit dall’intestazione del FLAC e la propone per prima. Per un FLAC a 24 bit, la prima opzione è **Audio WAV, 24 bit**."

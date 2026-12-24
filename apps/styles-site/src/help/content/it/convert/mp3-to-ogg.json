@@ -43,7 +43,7 @@
       "text": "Un MP3 mono diventa Ogg Opus stereo."
     },
     {
-      "text": "Il tag ID3 non viene copiato; i tag Ogg indicano solo l'encoder, GladOffice."
+      "text": "Titolo, artista e album passano dal tag ID3 ai tag Ogg; la copertina no."
     }
   ],
   "sections": [

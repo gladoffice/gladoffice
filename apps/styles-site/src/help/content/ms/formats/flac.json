@@ -52,7 +52,7 @@
       "h2": "FLAC yang ditulis oleh GladOffice",
       "paragraphs": [
         "Aplikasi Audio mempunyai pengekod FLAC sendiri, dengan peramal tetap dan LPC serta pengekodan Rice. Ia mengekalkan setiap saluran, sehingga lapan, dan kadar sampel fail, serta menulis 16 atau 24 bit. Menyahkod fail mengembalikan setiap sampel.",
-        "Simpan mengekalkan kedalaman bit fail yang dibuka, iaitu 16 atau 24 bit, yang dibaca daripada pengepala fail. Simpan Sebagai menyenaraikan **Audio FLAC, 16-bit** dan **Audio FLAC, 24-bit**, dengan kedalaman fail asal didahulukan. Satu-satunya blok metadata ialah `STREAMINFO` dengan jumlah semak MD5. Tiada tag atau imej kulit album disimpan."
+        "Simpan mengekalkan kedalaman bit fail yang dibuka, iaitu 16 atau 24 bit, yang dibaca daripada pengepala fail. Simpan Sebagai menyenaraikan **Audio FLAC, 16-bit** dan **Audio FLAC, 24-bit**, dengan kedalaman fail asal didahulukan. Tag fail yang dibuka ditulis sebagai blok `VORBIS_COMMENT`."
       ]
     }
   ],
@@ -98,7 +98,7 @@
     },
     {
       "q": "Adakah tag dan imej kulit dikekalkan?",
-      "a": "Tidak selepas suntingan. FLAC yang ditulis oleh aplikasi Audio hanya mempunyai blok `STREAMINFO`. Menyimpan tanpa perubahan menulis semula fail asal."
+      "a": "Ya, apabila anda menyimpan FLAC sebagai FLAC, juga selepas suntingan. Disimpan sebagai WAV, MP3 atau Ogg Opus, ia mengekalkan tajuk, artis dan album tetapi bukan kulit, dan sebagai M4A tiada satu pun; notis menamakan apa yang ditinggalkan."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

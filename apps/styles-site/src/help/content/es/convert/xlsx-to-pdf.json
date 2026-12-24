@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Solo se exporta la hoja activa."
+      "text": "Solo se exporta la hoja activa, sin sus filas y columnas ocultas ni las filas que oculta un filtro."
     },
     {
       "text": "Una exportación admite como máximo 50,000 celdas. Una hoja mayor necesita un área de impresión menor y la aplicación lo indica."
@@ -72,7 +72,7 @@
     },
     {
       "q": "¿Qué tamaño de papel usa el PDF?",
-      "a": "El establecido en el libro. Sin tamaño de papel se usa A4 vertical al 100 %. Cámbialo en Diseño de página › Tamaño."
+      "a": "El establecido en el libro. Una hoja sin tamaño de papel usa el de tu Región en Configuración, Carta o A4. Cámbialo en Diseño de página › Tamaño."
     }
   ],
   "related": [

@@ -49,7 +49,7 @@
       "text": "Bitová hloubka 24bitového WAV nebo WAV s plovoucí desetinnou čárkou se nepřenese: MP3 vlastní bitovou hloubku nemá."
     },
     {
-      "text": "Tagy WAV, například název v bloku `LIST`, se do MP3 nezapisují."
+      "text": "Tagy WAV, například název v bloku `LIST`, se v MP3 změní na tagy ID3."
     }
   ],
   "sections": [

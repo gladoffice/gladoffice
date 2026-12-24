@@ -49,7 +49,7 @@
       "text": "Kedalaman bit WAV 24-bit atau floating-point tidak terbawa: MP3 tidak memiliki kedalaman bit sendiri."
     },
     {
-      "text": "Tag dalam WAV, seperti judul dalam chunk `LIST`, tidak ditulis ke MP3."
+      "text": "Tag dalam WAV, seperti judul dalam chunk `LIST`, menjadi tag ID3 dalam MP3."
     }
   ],
   "sections": [

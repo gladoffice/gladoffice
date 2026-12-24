@@ -95,7 +95,7 @@
   "faq": [
     {
       "q": "Les métadonnées sont-elles gardées ?",
-      "a": "Pas après modification. L’Ogg Opus écrit par l’application Audio ne nomme que l’encodeur, GladOffice, dans ses métadonnées. Un fichier enregistré sans changements est réécrit intact."
+      "a": "Oui. L’Ogg Opus écrit par l’application Audio reprend les métadonnées du fichier Ogg ouvert, même après modification. Un fichier enregistré sans changements est réécrit intact."
     }
   ]
 }

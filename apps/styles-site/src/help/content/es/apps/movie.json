@@ -74,7 +74,7 @@
     {
       "h2": "Guardar y exportar",
       "paragraphs": [
-        "La exportación mezcla todos los clips, efectos de sonido y pistas de música en una pista de audio. Tu navegador la codifica: AAC en un MP4 si puede; si no, Opus. Si no puede codificar audio, el vídeo se guarda sin sonido y aparece un aviso. Un GIF animado nunca tiene sonido."
+        "La exportación mezcla todos los clips, efectos de sonido y pistas de música en una pista de audio. En un MP4 es AAC, del codificador de tu navegador o del que viene con GladOffice. Si el navegador no puede codificar audio, el vídeo se guarda sin sonido y aparece un aviso. Un GIF animado nunca tiene sonido."
       ]
     },
     {

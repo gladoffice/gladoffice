@@ -44,7 +44,7 @@
           "text": "Set karakter dideteksi dari megabyte pertama: penanda urutan byte, UTF-8 atau UTF-16, lalu GB18030, Shift_JIS, Big5, EUC-KR, atau Windows-1252."
         },
         {
-          "text": "Angka biasa menjadi angka. Nol awal (`007`), tanda `+`, dan bilangan bulat lebih dari 15 digit tetap berupa teks, sehingga kode, nomor telepon, dan ID dipertahankan. Tanggal tetap berupa teks."
+          "text": "Angka biasa menjadi angka. Nol awal (`007`), tanda `+`, dan bilangan bulat lebih dari 15 digit tetap berupa teks, sehingga kode, nomor telepon, dan ID dipertahankan. Tanggal tetap berupa teks jika Pengaturan › Wilayah adalah Amerika Serikat; dengan Wilayah lain, tanggal dan angka yang ditulis menurut cara wilayah itu dibaca sebagai tanggal dan angka."
         },
         {
           "text": "Hingga 1,048,576 baris dan 16,384 kolom dapat dibuka, seperti Excel. Jika berkas lebih panjang, aplikasi membuka baris awal dan memberi tahu."
@@ -54,7 +54,7 @@
     {
       "h2": "Cara GladOffice menyimpan CSV",
       "paragraphs": [
-        "Simpan menulis kembali sebagai CSV: nilai tampilan lembar aktif, dalam UTF-8 dengan penanda urutan byte dan akhir baris Windows, yang dibaca Excel dengan benar. Jika buku kerja memiliki lebih dari nilai biasa (rumus, pemformatan, lembar tambahan), aplikasi menanyakan apakah tetap CSV atau disimpan sebagai `.xlsx`.",
+        "Simpan menulis kembali sebagai CSV: nilai tampilan lembar aktif, dengan pemisah, set karakter, dan akhir baris milik berkas semula. Jika karakter baru tidak termuat dalam set karakter itu, berkas menjadi UTF-8 dan pemberitahuan menjelaskannya. CSV baru yang dibuat dari format lain memakai UTF-8 dengan penanda urutan byte dan akhir baris Windows, yang dibaca Excel dengan benar. Jika buku kerja memiliki lebih dari nilai biasa (rumus, pemformatan, lembar tambahan), aplikasi menanyakan apakah tetap CSV atau disimpan sebagai `.xlsx`.",
         "Data › Dari Teks/CSV mengimpor CSV ke pilihan aktif di buku kerja lain, hingga 50,000 sel."
       ]
     }

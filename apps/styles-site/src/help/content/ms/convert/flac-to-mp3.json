@@ -44,7 +44,7 @@
       "text": "Audio 24 bit dikodkan seperti audio lain: MP3 tiada kedalaman bit untuk dikekalkan."
     },
     {
-      "text": "Tag (tajuk, artis, album, nombor trek) dan imej kulit tidak disalin ke MP3."
+      "text": "Tajuk, artis dan album disalin ke dalam MP3; nombor trek dan imej kulit tidak, dan notis menyatakannya."
     },
     {
       "text": "FLAC keliling hanya mengekalkan dua saluran pertamanya."
@@ -54,7 +54,7 @@
     {
       "h2": "Pustaka muzik anda",
       "paragraphs": [
-        "Oleh sebab tag dan kulit tidak dipindahkan, aplikasi pustaka muzik akan menyenaraikan MP3 baharu mengikut nama failnya. Tambah semula tajuk, artis dan kulit dalam aplikasi itu, atau gunakan nama fail yang menjelaskan treknya."
+        "Aplikasi pustaka muzik menyenaraikan MP3 baharu mengikut tajuk, artis dan albumnya, tetapi tanpa kulit dan nombor trek. Tambah semula kedua-duanya dalam aplikasi itu."
       ]
     }
   ],

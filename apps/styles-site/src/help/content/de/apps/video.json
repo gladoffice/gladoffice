@@ -63,7 +63,7 @@
           "text": "Mit WebCodecs werden Bild oder Ton ohne Neucodierung kopiert, wenn sie bereits in einem Codec des Zielformats vorliegen und der gespeicherte Ausschnitt am Videoanfang beginnt."
         },
         {
-          "text": "Andernfalls erhält ein MP4 H.264-Video und AAC-Ton. Kann der Browser kein AAC codieren, wird Opus verwendet. Ein WebM erhält VP9-Video oder, falls der Encoder VP9 nicht unterstützt, VP8 sowie Ton in Opus oder Vorbis."
+          "text": "Andernfalls erhält ein MP4 H.264-Video und AAC-Ton, oder Opus-Ton, wenn weder Ihr Browser noch der Encoder in GladOffice AAC erzeugen kann. Ein WebM erhält VP9-Video oder, falls der Encoder VP9 nicht unterstützt, VP8 sowie Ton in Opus oder Vorbis."
         },
         {
           "text": "Kann Ihr Browser keinen vom Zielformat unterstützten Audiocodec codieren, wird die Datei ohne Ton geschrieben. Ein Hinweis macht darauf aufmerksam."

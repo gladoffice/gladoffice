@@ -37,7 +37,7 @@
       "text": "Imagens com mais de 4096 pixels no lado maior são reduzidas a 4096."
     },
     {
-      "text": "Etiquetas TIFF como resolução (dpi), EXIF e perfis de cor não são copiadas."
+      "text": "Etiquetas TIFF como resolução (dpi) e EXIF não são copiadas; dados XMP e um perfil de cor RGB são."
     }
   ],
   "sections": [

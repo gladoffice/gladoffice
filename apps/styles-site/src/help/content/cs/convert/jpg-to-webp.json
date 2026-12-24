@@ -34,7 +34,7 @@
       "text": "Safari neumí zapisovat WebP. Příkaz Uložit jako ho nabízí jen v Chrome, Edge, Firefoxu a dalších prohlížečích s kodérem WebP. Ztrátový soubor zapisuje vlastní kodér prohlížeče."
     },
     {
-      "text": "Data EXIF fotografie (datum pořízení, fotoaparát, poloha) se nekopírují, takže se nedostanou ani na váš web."
+      "text": "Data EXIF fotografie (datum pořízení, fotoaparát, poloha) se do WebP zkopírují. Aby se nedostala na váš web, vytvořte WebP přes Soubor › Hromadný převod…."
     },
     {
       "text": "Fotografie s delší stranou přes 4096 pixelů se při otevření zmenší na 4096."

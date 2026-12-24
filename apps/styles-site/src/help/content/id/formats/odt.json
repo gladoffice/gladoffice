@@ -55,7 +55,7 @@
       "h2": "Cara GladOffice membuka ODT",
       "paragraphs": [
         "Aplikasi Dokumen mengedit dokumen sebagai DOCX. ODT melewati konverter dokumen, LibreOffice untuk WebAssembly yang berjalan di browser: menjadi DOCX saat dibuka dan ODT kembali saat disimpan. Simpan mempertahankan format `.odt`.",
-        "Konverter berukuran sekitar 35 MB, diunduh dari situs GladOffice saat pertama membuka atau menyimpan berkas tersebut, lalu disimpan untuk penggunaan offline. Sebagian pemformatan mungkin berubah setelah konversi bolak-balik, dan konverter belum mencantumkan bagian yang tidak dipindahkan."
+        "Konverter berukuran sekitar 35 MB, diunduh dari situs GladOffice saat pertama membuka atau menyimpan berkas tersebut, lalu disimpan untuk penggunaan offline. Sebagian pemformatan mungkin berubah setelah konversi bolak-balik. Bagian yang tidak terbawa disebutkan saat berkas dibuka, dan Simpan pertama menanyakan lokasi penyimpanan."
       ]
     }
   ],

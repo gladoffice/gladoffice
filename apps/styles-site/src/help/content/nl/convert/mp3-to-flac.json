@@ -37,7 +37,7 @@
       "text": "Details die de MP3-encoder heeft weggelaten, komen niet terug."
     },
     {
-      "text": "De ID3-tag en omslag worden niet gekopieerd. De FLAC bevat alleen het blok `STREAMINFO`."
+      "text": "De titel, artiest en het album uit de ID3-tag worden gekopieerd; de omslag niet."
     }
   ],
   "sections": [

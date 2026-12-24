@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Bez ustawień strony PDF to pionowe A4 w skali 100 %, bez linii siatki, ponieważ CSV nie zawiera ustawień strony."
+      "text": "Bez ustawień strony PDF jest pionowy, w skali 100 %, na papierze Twojego regionu, Letter lub A4, bez linii siatki, ponieważ CSV nie zawiera ustawień strony."
     },
     {
       "text": "Kolumny zachowują szerokości arkusza, więc tekst dłuższy niż kolumna jest obcinany przy kolejnej zajętej komórce. Poszerz takie kolumny przed eksportem."

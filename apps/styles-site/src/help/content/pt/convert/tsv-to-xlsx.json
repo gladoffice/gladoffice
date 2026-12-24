@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Datas são lidas como texto e mantêm a forma exata original."
+      "text": "Datas só viram datas quando são escritas como sua Região em Configurações as escreve; com Estados Unidos, permanecem texto."
     },
     {
-      "text": "Números com vírgula decimal, como `3,14`, continuam texto."
+      "text": "Números com vírgula decimal, como `3,14`, continuam texto, a menos que sua Região os escreva assim."
     },
     {
       "text": "Linhas após 1,048,576 não são abertas, e o app informa."

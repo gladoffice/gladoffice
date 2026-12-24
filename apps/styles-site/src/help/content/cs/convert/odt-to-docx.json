@@ -34,7 +34,7 @@
       "text": "Funkce dostupné jen v ODF, například některé typy rámců a polí, se mohou zjednodušit, protože formát Wordu nemá přesný protějšek."
     },
     {
-      "text": "Konvertor zatím nevypisuje, co se nepřeneslo."
+      "text": "Části ODT, které dokumenty Word neumí obsáhnout, se vynechají a aplikace je při otevření souboru vyjmenuje."
     },
     {
       "text": "Zalomení řádků a stránek se mohou posunout, protože aplikace Dokument rozvrhuje stránky sama a může používat jiná písma než váš počítač."

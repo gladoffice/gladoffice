@@ -52,14 +52,14 @@
       "h2": "Yang ditulis GladOffice sebagai M4A",
       "paragraphs": [
         "Aplikasi Audio menulis AAC-LC pada 192 kbit/s, mono atau stereo, pada 44.1 atau 48 kHz; laju lain disampel ulang ke 48 kHz. Penulis MP4-nya menaruh deskripsi trek sebelum suara agar pemutaran dapat dimulai sebelum seluruh berkas dimuat, dan menambahkan daftar edit untuk melewati sampel awal encoder.",
-        "Pengodean AAC dilakukan encoder WebCodecs browser. Firefox tidak memiliki encoder AAC, sehingga tidak menawarkan M4A. Jika M4A tidak dapat ditulis, Simpan mengubah M4A yang dibuka menjadi WAV bernama sama, tanpa mengubah berkas asli."
+        "Pengodean AAC dilakukan encoder WebCodecs browser Anda atau, di browser tanpa encoder itu, seperti Firefox, oleh encoder yang disertakan dengan GladOffice. Jadi semua browser saat ini dapat menyimpan M4A."
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "Membuka M4A jika browser Anda dapat mendekodenya, dan menyimpan sebagai M4A jika browser mengenkode AAC, atau sebagai MP3, WAV, FLAC, dan Ogg Opus."
+      "text": "Membuka M4A jika browser Anda dapat mendekodenya, dan menyimpannya sebagai M4A, MP3, WAV, FLAC, atau Ogg Opus."
     }
   ],
   "compare": {
@@ -86,7 +86,7 @@
   "faq": [
     {
       "q": "Apa yang terjadi pada M4A Apple Lossless saat disimpan?",
-      "a": "Jika browser membuka dan mengenkode AAC, Simpan menulisnya kembali sebagai AAC dengan kehilangan data; jika tidak dapat mengenkode AAC, Simpan membuat WAV bernama sama. Pilih File › Simpan Sebagai… lalu FLAC atau WAV untuk mempertahankan data tanpa kehilangan."
+      "a": "Setelah diedit, Simpan membuka Simpan Sebagai, karena aplikasi Audio tidak menulis Apple Lossless. M4A di sana menulis AAC, yang bersifat lossy. Pilih FLAC atau WAV untuk menjaga suara tanpa kehilangan."
     },
     {
       "q": "Apakah gambar sampul dan tag dipertahankan?",

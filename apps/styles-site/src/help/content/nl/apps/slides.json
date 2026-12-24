@@ -98,7 +98,7 @@
       "paragraphs": [
         "Een nieuwe presentatie wordt opgeslagen als `.glad`, het GladOffice-formaat dat alles bewaart wat de editor kan. Een vanuit PowerPoint geopende presentatie bewaart als PowerPoint. Je kunt altijd het andere formaat exporteren: PowerPoint via Bestand › Ontwerp exporteren of **Projectbestand** voor `.glad`.",
         "Sommige functies bestaan alleen in `.glad`: bijvoorbeeld andere letterdiktes dan normaal en vet en de schrijfmachine-animatie, die in PowerPoint een veeganimatie wordt. De export meldt hoeveel elementen niet konden worden geschreven.",
-        "Een MP4-export gebruikt AAC-audio als je browser dat kan coderen en anders Opus."
+        "Een MP4-export krijgt AAC-audio, ook in browsers zonder eigen AAC-encoder, zoals Firefox."
       ]
     }
   ],

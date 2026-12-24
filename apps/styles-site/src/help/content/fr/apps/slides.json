@@ -98,7 +98,7 @@
       "paragraphs": [
         "Une nouvelle présentation s’enregistre en `.glad`, le format GladOffice qui conserve toutes les fonctions de l’éditeur. Une présentation ouverte depuis PowerPoint se réenregistre en PowerPoint. Vous pouvez toujours exporter l’autre format : PowerPoint via Fichier › Exporter le design, ou **Fichier projet** pour `.glad`.",
         "Certaines fonctions n’existent qu’en `.glad` : graisses autres que normal et gras, par exemple, et animation machine à écrire, convertie en balayage dans PowerPoint. L’exportation indique le nombre d’éléments qu’elle n’a pas pu écrire.",
-        "À l’exportation en MP4, le son est encodé en AAC si votre navigateur le permet, sinon en Opus."
+        "À l’exportation en MP4, le son est encodé en AAC, même dans les navigateurs sans encodeur AAC, comme Firefox."
       ]
     }
   ],

@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Jedna strona PDF na slajd, w kolejności i proporcjach prezentacji. Slajd 16:9 staje się stroną 13.33 × 7.5 cala, tak jak w PowerPoint."
+      "text": "Jedna strona PDF na slajd, w kolejności i proporcjach prezentacji. Slajd 16:9 staje się stroną 13,33 × 7,5 cala, tak jak w PowerPoint. Ukryte slajdy są pomijane, chyba że zaznaczysz **Uwzględnij ukryte slajdy**."
     },
     {
       "text": "Tekst jako prawdziwy tekst, który można zaznaczać i przeszukiwać, we własnej czcionce, której podzbiór jest osadzony w PDF."

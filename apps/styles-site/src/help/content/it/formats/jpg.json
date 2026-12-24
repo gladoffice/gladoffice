@@ -59,7 +59,7 @@
       "h2": "Cosa fa l'app Immagine con JPG",
       "paragraphs": [
         "L'app Immagine apre JPG con il decodificatore del browser. File › Salva con nome in JPEG chiede una qualità da 1 a 100 e mostra le dimensioni del file; parte da 90. Un normale Salva su JPG mantiene l'ultima qualità scelta per quel file o 92 se non ne hai scelta una. JPEG non ha trasparenza, quindi le aree trasparenti vengono salvate su bianco.",
-        "Quando salvi un'immagine modificata vengono scritti solo i pixel: dati EXIF come data, fotocamera e posizione vengono rimossi. Se non hai modificato l'immagine, Salva mantiene il file originale."
+        "Quando salvi un'immagine modificata, i suoi dati EXIF, come data, fotocamera e posizione, restano nel file; viene rimossa solo la piccola anteprima. Se non hai modificato l'immagine, Salva mantiene il file originale."
       ]
     }
   ],
@@ -101,7 +101,7 @@
     },
     {
       "q": "Come rimuovo la posizione da una foto?",
-      "a": "Apri il JPG nell'app Immagine, fai una qualsiasi modifica e salvalo. Il file salvato contiene solo i pixel, senza dati EXIF come la posizione GPS."
+      "a": "Nell'app Immagine, scegli File › Conversione batch…, aggiungi la foto e crea una nuova copia. La copia contiene solo i pixel, senza dati EXIF come la posizione GPS. Salva e Salva con nome conservano questi dati in un JPG."
     },
     {
       "q": "Come riduco le dimensioni di un JPG?",

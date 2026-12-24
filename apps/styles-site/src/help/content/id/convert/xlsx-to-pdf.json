@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Hanya lembar aktif yang diekspor."
+      "text": "Hanya lembar aktif yang diekspor, tanpa baris dan kolom tersembunyi serta baris yang disembunyikan filter."
     },
     {
       "text": "Paling banyak 50,000 sel masuk dalam satu ekspor. Lembar lebih besar memerlukan Area Cetak yang lebih kecil, dan aplikasi memberitahukannya."
@@ -72,7 +72,7 @@
     },
     {
       "q": "Ukuran kertas apa yang digunakan PDF?",
-      "a": "Ukuran yang diatur dalam buku kerja. Buku kerja tanpa ukuran kertas menggunakan A4 potret pada 100 %. Ubah melalui Tata Letak Halaman › Ukuran."
+      "a": "Ukuran yang diatur dalam buku kerja. Lembar tanpa ukuran kertas menggunakan ukuran Wilayah Anda di Pengaturan, Letter atau A4. Ubah melalui Tata Letak Halaman › Ukuran."
     }
   ],
   "related": [

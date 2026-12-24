@@ -52,14 +52,14 @@
       "h2": "GladOffice ghi gì thành M4A",
       "paragraphs": [
         "Ứng dụng Âm thanh ghi AAC-LC ở 192 kbit/s, mono hoặc stereo, ở 44.1 hay 48 kHz; tần số khác lấy mẫu lại về 48 kHz. Bộ ghi MP4 riêng đặt mô tả rãnh trước âm thanh để phát trước khi tải hết tệp, thêm danh sách chỉnh sửa bỏ các mẫu khởi động bộ mã hóa.",
-        "Mã hóa AAC do bộ mã hóa WebCodecs trình duyệt thực hiện. Firefox không có bộ mã hóa AAC nên không có M4A. Nếu không ghi được M4A, Lưu chuyển M4A đã mở thành WAV cùng tên; tệp gốc giữ nguyên."
+        "Mã hóa AAC do bộ mã hóa WebCodecs của trình duyệt thực hiện, hoặc với trình duyệt không có bộ này, như Firefox, do bộ mã hóa đi kèm GladOffice. Vì vậy mọi trình duyệt hiện nay đều lưu được M4A."
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "Mở M4A nếu trình duyệt giải mã được, lưu M4A nếu mã hóa AAC được, hoặc MP3, WAV, FLAC, Ogg Opus."
+      "text": "Mở M4A nếu trình duyệt giải mã được, và lưu thành M4A, MP3, WAV, FLAC hoặc Ogg Opus."
     }
   ],
   "compare": {
@@ -86,7 +86,7 @@
   "faq": [
     {
       "q": "Apple Lossless M4A sẽ ra sao khi tôi lưu?",
-      "a": "Nếu trình duyệt mở được và mã hóa AAC được, Lưu ghi lại AAC mất dữ liệu; nếu không mã hóa AAC được, tạo WAV cùng tên. Chọn Tệp › Lưu dưới dạng… rồi FLAC hoặc WAV để không mất dữ liệu."
+      "a": "Sau khi chỉnh sửa, Lưu mở Lưu dưới dạng, vì ứng dụng Âm thanh không ghi Apple Lossless. M4A ở đó ghi AAC, là định dạng mất dữ liệu. Chọn FLAC hoặc WAV để giữ âm thanh không mất dữ liệu."
     },
     {
       "q": "Có giữ ảnh bìa và thẻ không?",

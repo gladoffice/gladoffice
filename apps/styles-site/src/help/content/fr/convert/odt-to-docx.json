@@ -34,7 +34,7 @@
       "text": "Les fonctions propres à ODF, comme certains types de cadres et champs, peuvent être simplifiées, faute d’équivalent exact dans Word."
     },
     {
-      "text": "Le convertisseur ne répertorie pas encore les éléments non conservés."
+      "text": "Les parties de l’ODT que les documents Word ne peuvent pas contenir sont laissées de côté, et l’application les nomme à l’ouverture du fichier."
     },
     {
       "text": "Les sauts de ligne et de page peuvent se déplacer, car Document effectue sa propre mise en page et peut utiliser d’autres polices que votre ordinateur."

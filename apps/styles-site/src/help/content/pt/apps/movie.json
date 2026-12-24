@@ -74,7 +74,7 @@
     {
       "h2": "Salvar e exportar",
       "paragraphs": [
-        "A exportação mixa todos os clipes, efeitos sonoros e faixas de música em uma faixa de áudio. Seu navegador a codifica: AAC em MP4 quando possível; caso contrário, Opus. Quando o navegador não consegue codificar áudio, o vídeo é salvo sem som e um aviso informa isso. Um GIF animado nunca tem som."
+        "A exportação mixa todos os clipes, efeitos sonoros e faixas de música em uma faixa de áudio. Em um MP4 ela é AAC, do codificador do seu navegador ou do que vem com o GladOffice. Quando o navegador não consegue codificar áudio, o vídeo é salvo sem som e um aviso informa isso. Um GIF animado nunca tem som."
       ]
     },
     {

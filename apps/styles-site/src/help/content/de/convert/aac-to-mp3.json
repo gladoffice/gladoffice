@@ -44,7 +44,7 @@
     {
       "h2": "Eine AAC-Datei im ursprünglichen Format speichern",
       "paragraphs": [
-        "Die Audio-App schreibt keine reinen `.aac`-Dateien. Bearbeiten Sie eine AAC-Datei und klicken auf Speichern, entsteht eine WAV-Datei gleichen Namens; das Original bleibt unverändert. Für AAC-Audio speichern Sie als **M4A-Audio, AAC** in einem Browser, der AAC codieren kann."
+        "Die Audio-App schreibt keine reinen `.aac`-Dateien. Bearbeiten Sie eine AAC-Datei und klicken auf Speichern, entsteht eine WAV-Datei gleichen Namens; das Original bleibt unverändert. Für AAC-Audio speichern Sie als **M4A-Audio, AAC**."
       ]
     }
   ],

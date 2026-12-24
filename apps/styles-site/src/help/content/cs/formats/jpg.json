@@ -59,7 +59,7 @@
       "h2": "Co dělá aplikace Obrázek s JPG",
       "paragraphs": [
         "Aplikace Obrázek otevírá JPG vlastním dekodérem prohlížeče. Soubor › Uložit jako… JPEG se zeptá na kvalitu od 1 do 100 a zobrazí velikost výsledného souboru; začíná na 90. Běžné Uložit u JPG zachovává poslední zvolenou kvalitu, nebo 92, pokud jste žádnou nevybrali. JPEG nemá průhlednost, takže průhledné oblasti se ukládají na bílé.",
-        "Při uložení změněného obrázku se zapisují jen pixely: data EXIF jako datum, fotoaparát a poloha se odstraní. Pokud jste obrázek nezměnili, Uložit zachová původní soubor."
+        "Když uložíte změněný obrázek, jeho data EXIF, například datum, fotoaparát a poloha, v souboru zůstanou; odstraní se jen malý náhled. Pokud jste obrázek nezměnili, Uložit zachová původní soubor."
       ]
     }
   ],
@@ -101,7 +101,7 @@
     },
     {
       "q": "Jak z fotky odstraním polohu?",
-      "a": "Otevřete JPG v aplikaci Obrázek, proveďte libovolnou změnu a uložte ho. Uložený soubor obsahuje jen pixely, bez dat EXIF, například polohy GPS."
+      "a": "V aplikaci Obrázek zvolte Soubor › Hromadný převod…, přidejte fotografii a vytvořte novou kopii. Kopie obsahuje jen pixely, bez dat EXIF, například polohy GPS. Uložit a Uložit jako tato data v JPG zachovávají."
     },
     {
       "q": "Jak zmenším JPG?",

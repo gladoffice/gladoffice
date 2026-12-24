@@ -34,7 +34,7 @@
       "text": "De WAV is vele malen groter, ongeveer 10 MB per minuut voor stereo op 44.1 kHz en 16 bits."
     },
     {
-      "text": "De Vorbis-opmerkingen (titel, artiest) worden niet gekopieerd."
+      "text": "Van de Vorbis-opmerkingen worden de titel, artiest en het album gekopieerd; een omslagafbeelding niet."
     },
     {
       "text": "Details die de Ogg-encoder wegliet, komen niet terug."

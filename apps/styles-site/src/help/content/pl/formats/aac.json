@@ -52,7 +52,7 @@
       "h2": "Jak GladOffice obsługuje AAC",
       "paragraphs": [
         "Aplikacja Audio otwiera `.aac` w zakresie dekodowanym przez przeglądarkę, ale nie zapisuje samodzielnych `.aac`. Zapis edytowanego AAC tworzy WAV o tej samej nazwie, a oryginał pozostaje bez zmian.",
-        "Aby zachować dźwięk AAC, wybierz Plik › Zapisz jako… i **Dźwięk M4A, AAC**. Zapisuje to AAC-LC przy 192 kbit/s w pliku M4A w przeglądarkach z koderem AAC. Firefox go nie ma."
+        "Aby zachować dźwięk AAC, wybierz Plik › Zapisz jako… i **Audio M4A, AAC**. Zapisuje to AAC-LC przy 192 kbit/s w pliku M4A."
       ]
     }
   ],

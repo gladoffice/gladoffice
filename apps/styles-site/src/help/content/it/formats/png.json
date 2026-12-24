@@ -59,7 +59,7 @@
       "h2": "Cosa fa l'app Immagine con PNG",
       "paragraphs": [
         "L'app Immagine apre PNG con il decodificatore del browser e lo salva senza perdita, trasparenza inclusa. Una nuova immagine si salva in PNG se non scegli altro e anche SVG, HEIC, JPEG XL e RAW delle fotocamere, che l'app apre ma non scrive, vengono salvati in PNG.",
-        "L’editor funziona a 8 bit per canale, quindi apre un PNG a 16 bit come immagine a 8 bit. I PNG animati (APNG) si aprono come fotogrammi con le relative durate. Un’animazione salvata come PNG viene scritta come APNG. Salva con nome può anche ridurre un PNG statico a una tavolozza da 256 a 16 colori per occupare meno spazio. Quando salvi un’immagine modificata, non vengono scritti i blocchi di testo né i profili colore."
+        "L’editor funziona a 8 bit per canale, quindi apre un PNG a 16 bit come immagine a 8 bit. I PNG animati (APNG) si aprono come fotogrammi con le relative durate. Un’animazione salvata come PNG viene scritta come APNG. Salva con nome può anche ridurre un PNG statico a una tavolozza da 256 a 16 colori per occupare meno spazio. Quando salvi un PNG modificato, i suoi blocchi di testo vengono conservati e i colori vengono convertiti in sRGB senza il profilo colore."
       ]
     }
   ],

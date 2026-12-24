@@ -40,7 +40,7 @@
       "text": "Áreas transparentes ficam brancas, e o JPG tem perdas na qualidade escolhida."
     },
     {
-      "text": "Etiquetas TIFF como resolução (dpi), EXIF e perfis de cor não são copiadas."
+      "text": "Etiquetas TIFF como resolução (dpi) e EXIF não são copiadas; dados XMP e um perfil de cor RGB são."
     }
   ],
   "sections": [

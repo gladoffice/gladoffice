@@ -40,7 +40,7 @@
       "text": "Przezroczyste obszary stają się białe, a JPG jest stratny z wybraną jakością."
     },
     {
-      "text": "Tagi TIFF, takie jak rozdzielczość (dpi), EXIF i profile kolorów, nie są kopiowane."
+      "text": "Tagi TIFF, takie jak rozdzielczość (dpi) i EXIF, nie są kopiowane; dane XMP i profil kolorów RGB są."
     }
   ],
   "sections": [

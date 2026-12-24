@@ -37,7 +37,7 @@
       "text": "Le immagini con il lato maggiore oltre 4096 pixel vengono ridimensionate a 4096."
     },
     {
-      "text": "I tag TIFF, come risoluzione (dpi), EXIF e profili colore, non vengono copiati."
+      "text": "I tag TIFF, come risoluzione (dpi) ed EXIF, non vengono copiati; i dati XMP e un profilo colore RGB sì."
     }
   ],
   "sections": [

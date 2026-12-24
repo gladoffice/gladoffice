@@ -63,7 +63,7 @@
           "text": "Khi đoạn lưu bắt đầu ngay từ đầu video, WebCodecs sao chép hình ảnh hoặc âm thanh đã được mã hóa theo kiểu tương thích với định dạng mới mà không mã hóa lại."
         },
         {
-          "text": "Nếu không, MP4 dùng video H.264 và âm thanh AAC, hoặc Opus nếu trình duyệt không mã hóa AAC được. WebM dùng video VP9, hoặc VP8 nếu không mã hóa được VP9, và âm thanh Opus hoặc Vorbis."
+          "text": "Nếu không, MP4 dùng video H.264 và âm thanh AAC, hoặc Opus nếu cả trình duyệt lẫn bộ mã hóa trong GladOffice đều không tạo được AAC. WebM dùng video VP9, hoặc VP8 nếu không mã hóa được VP9, và âm thanh Opus hoặc Vorbis."
         },
         {
           "text": "Nếu trình duyệt không mã hóa được âm thanh theo bất kỳ kiểu nào mà định dạng mới hỗ trợ, tệp được ghi không có âm thanh và hiển thị thông báo."

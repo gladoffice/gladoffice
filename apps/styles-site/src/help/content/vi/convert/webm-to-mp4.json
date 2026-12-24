@@ -30,7 +30,7 @@
       "text": "Toàn bộ thời lượng video hoặc chỉ phần nằm giữa hai mốc do bạn chọn bằng “Đặt điểm đầu” và “Đặt điểm cuối”."
     },
     {
-      "text": "Âm thanh được giữ ở dạng AAC nếu trình duyệt mã hóa được, nếu không thì dùng Opus."
+      "text": "Âm thanh, được mã hóa lại thành AAC."
     }
   ],
   "changes": [

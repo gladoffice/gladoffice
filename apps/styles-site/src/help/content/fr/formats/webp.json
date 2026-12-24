@@ -55,7 +55,7 @@
     {
       "h2": "Ce que l’application Image fait avec WebP",
       "paragraphs": [
-        "L’application Image ouvre les WebP avec le décodeur du navigateur et les enregistre avec transparence, avec perte à la qualité choisie (90 par défaut) ou, si **Sans perte** est coché, en préservant chaque pixel. Un WebP animé s’ouvre avec ses images et leurs durées et se réenregistre comme animation. Après modification, l’enregistrement ne conserve ni les métadonnées EXIF et XMP ni le profil colorimétrique.",
+        "L’application Image ouvre les WebP avec le décodeur du navigateur et les enregistre avec transparence, avec perte à la qualité choisie (90 par défaut) ou, si **Sans perte** est coché, en préservant chaque pixel. Un WebP animé s’ouvre avec ses images et leurs durées et se réenregistre comme animation. Quand vous enregistrez une image modifiée, ses métadonnées EXIF et XMP sont conservées et ses couleurs sont converties en sRGB sans le profil colorimétrique.",
         "Le WebP avec perte utilise l’encodeur du navigateur, disponible dans Chrome, Edge et Firefox. Le résultat peut donc varier légèrement. Le WebP sans perte utilise l’encodeur de GladOffice. Safari ne peut pas écrire de WebP : Enregistrer sous n’y propose pas ce format et enregistre un `.webp` modifié en PNG à côté de l’original."
       ]
     }

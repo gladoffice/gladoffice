@@ -40,7 +40,7 @@
       "text": "JPG通常比WebP大，因为相同质量下WebP压缩更好。"
     },
     {
-      "text": "不复制WebP中的元数据（EXIF、XMP）。"
+      "text": "WebP中的元数据（EXIF、XMP）会复制，但色彩配置文件不会：颜色会转换为sRGB。"
     }
   ],
   "sections": [

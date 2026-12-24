@@ -60,7 +60,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Lo apre e salva in una di otto codifiche, con terminatori LF o CRLF, ricerca, controllo ortografico e stampa."
+      "text": "Lo apre e salva in una di 20 codifiche, con terminatori LF o CRLF, ricerca, controllo ortografico e stampa."
     },
     {
       "app": "doc",

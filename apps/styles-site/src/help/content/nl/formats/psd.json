@@ -77,7 +77,7 @@
           "text": "Vormlagen met een verloop- of patroonvulling en slimme objecten worden als pixels geopend."
         },
         {
-          "text": "Andere laageffecten, zoals Schaduw binnen, Schuine kant, Satijn of Verloopbedekking, worden niet weergegeven en gaan verloren wanneer je het bestand opslaat."
+          "text": "Andere laageffecten, zoals Schaduw binnen, Schuine kant, Satijn of Verloopbedekking, worden niet weergegeven, maar opslaan als PSD behoudt ze. Effecten met een patroon gaan verloren."
         },
         {
           "text": "Andere aanpassingslagen, zoals Levendigheid of Belichting, worden bij het openen van het bestand weggelaten."
