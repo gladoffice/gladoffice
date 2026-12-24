@@ -214,6 +214,11 @@ describe('presenter view controls', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'f' }))
     flushSync()
     expect(full).toHaveBeenCalledTimes(1)
+    // the F place of a Russian layout; Ctrl+F there is the browser's
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'а', code: 'KeyF' }))
+    expect(full).toHaveBeenCalledTimes(2)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'а', code: 'KeyF', ctrlKey: true }))
+    expect(full).toHaveBeenCalledTimes(2)
     expect(shownIndex()).toBe('0')
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
     flushSync()

@@ -377,8 +377,10 @@ its order` (E2E).
   while paused); H goes to the next slide when it is a hidden one (otherwise nothing);
   Alt+F5 in a deck opens the presenter view, from the editor at the current slide and from
   the show at the slide on show. Letter keys with Ctrl, ⌘ or Alt held do nothing here.
+  The letters, F too (also in the HTML export), follow the keyboard layout (quality.md,
+  Shortcut letters).
   Acceptance (`show/tools.test.ts`): `N, P, S, + and H are show keys only without a
-modifier`; (`PresentMode.controls.test.ts`): `a click anywhere moves on`, `S pauses an
+modifier`, `the show’s letters follow the keyboard layout`; (`PresentMode.controls.test.ts`): `a click anywhere moves on`, `S pauses an
 automatic show and resumes it`, `H shows the hidden slide after this one`, `Alt+F5 in the
 show opens the presenter view at the slide on show`; (`shortcuts.test.ts`): `Alt+F5 opens
 the presenter view in a deck and leaves a design alone`; (`PresenterView.test.ts`): `the

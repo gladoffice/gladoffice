@@ -387,7 +387,7 @@
         startPresenter()
         return
       }
-      const move = showMove(e.key, !(e.ctrlKey || e.metaKey || e.altKey))
+      const move = showMove(e)
       if (!move) return
       if (e.key === 'Escape') {
         const esc = showEscapeDown(escLock.held, e.repeat)

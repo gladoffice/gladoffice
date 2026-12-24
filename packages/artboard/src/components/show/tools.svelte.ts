@@ -17,12 +17,13 @@ const LETTERS: Record<string, ShowMove> = {
 
 /**
  * PowerPoint's keys that move through a show, also in presenter view; null for others.
- * `plain`: no Ctrl, ⌘ or Alt is held (the letter keys need it).
  */
-export function showMove(key: string, plain = true): ShowMove | null {
+export function showMove(e: KeyboardEvent): ShowMove | null {
+  const { key } = e
   if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(key)) return 'next'
   if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(key)) return 'previous'
-  if (plain && LETTERS[key.toLowerCase()]) return LETTERS[key.toLowerCase()]!
+  const letter = !(e.ctrlKey || e.metaKey || e.altKey) && LETTERS[letterKey(e)]
+  if (letter) return letter
   return key === 'Home' ? 'first' : key === 'End' ? 'last' : key === 'Escape' ? 'end' : null
 }
 
