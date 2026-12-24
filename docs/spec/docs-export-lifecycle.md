@@ -40,11 +40,11 @@ change were accepted, whatever markup view is on:
 - **Notes** follow the text as one list, footnotes before endnotes, each in the order of its
   marks and linked both ways (`notesHtml` in `@gladoffice/docs-core/export-content`, shared
   with the CLI). Only a note whose mark is written is listed: one whose mark is deleted or
-  hidden stays out with it, as does one marked in a caption or text box, which shows no linked
-  mark yet. A mark inside a link has no link of its own. A
+  hidden stays out with it, as does one marked in a caption, or in a text box in the text formats
+  and the CLI. A mark inside a link has no link of its own. A
   note is plain text with its line breaks. The text formats and the CLI number the notes anew
-  (`noteNumbering`: 1, 2, 3 and i, ii, iii): plain text writes `[1]`, Markdown `[^1]`, and
-  Save As Web Page the linked list.
+  (`noteNumbering`: 1, 2, 3 and i, ii, iii): plain text writes `[1]` and Markdown `[^1]`.
+  Save As › Web Page has neither notes nor their marks yet; File › Export › HTML has them.
 - A page reference has the number the layout computed. A block with bookmarks has their names
   as `id`s, so links to them work.
 - A book writes a right-to-left block's direction as `dir`, never as CSS, which EPUB forbids.
@@ -105,7 +105,7 @@ Acceptance criteria:
   (`packages/docs-core/tests/left-out-text.test.ts`)
 - `what an export writes of text boxes, captions, nested tables and boxes in cells`
   (`packages/docs-core/tests/export-content.test.ts`)
-- `Save As Markdown and Web Page keep captions, text boxes, whole cells and notes`
+- `Save As Markdown and Web Page keep captions, text boxes and whole cells, Markdown the notes`
   (`apps/docs/tests/docs-save-as.test.ts`)
 - `lists the notes after the text, linked with their marks; a deleted mark takes its note along`,
   `a note mark in a link does not cut it, and links reach their bookmarks`,

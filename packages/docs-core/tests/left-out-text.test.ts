@@ -114,6 +114,10 @@ it('the text of a kept block is told apart from its hidden and moved-away pieces
   // a piece is found where it stood, not at the first text like it
   const twice = await open(caption(run(' the site') + hidden('the') + run(' end')))
   expect(keptLines(twice.node)).toEqual(['Figure 1 the site end'])
+  // retyped text before it: of two words alike the visible one is never dropped
+  const doubled = await open(caption(run(' see the old map') + hidden('the') + run(' end')))
+  retype(doubled.node, 'old map', 'new plan')
+  expect(keptLines(doubled.node)).toEqual(['Figure 1 see the new planthe end'])
   const gone = await open(contentsLine(moved('Chapter')))
   expect(keptLines(gone.node)).toEqual(['3'])
   expect(hasHiddenText(gone.node)).toBe(false)

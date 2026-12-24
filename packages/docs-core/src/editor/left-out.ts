@@ -10,7 +10,9 @@ export function leftOutSplitter(pieces: unknown) {
   return function split(text: string): (LeftOutText | { text: string; before?: undefined })[] {
     for (const piece of rest) {
       const near = text.indexOf(piece.before + piece.text)
-      const at = near < 0 ? text.indexOf(piece.text) : near + piece.before.length
+      // the text before it was edited: a word standing there twice could be the visible one
+      const once = text.split(piece.text).length === 2
+      const at = near >= 0 ? near + piece.before.length : once ? text.indexOf(piece.text) : -1
       if (at < 0) continue
       rest.delete(piece)
       return [{ text: text.slice(0, at) }, piece, ...split(text.slice(at + piece.text.length))]

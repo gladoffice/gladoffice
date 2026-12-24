@@ -63,7 +63,9 @@ const boxParas = (box: TextboxDisplay): Run[][][] =>
 export function keptLines({ attrs = {} }: ContentNode): string[] {
   // a picture's preview is its description
   if (attrs.blockType === 'image') return []
-  const shown = (runs: Run[]) => runs.map((r) => (r.del || r.vanish ? '' : r.text)).join('')
+  // a note's mark here is a bare number, whose note no list has
+  const shown = (runs: Run[]) =>
+    runs.map((r) => (r.del || r.vanish || r.noteRef ? '' : r.text)).join('')
   const boxes = (attrs.textboxes as TextboxDisplay[] | null) ?? []
   const field = attrs.fieldDisplay as FieldDisplay | null | undefined
   const drawn = attrs.diagramDisplay || attrs.chartDisplay
@@ -148,12 +150,6 @@ export function notesMarkdown(markdown: string, notes: ExportNote[]): string {
 
 export const noteRefHtml = (label: string): string =>
   `<sup id="ref-${label}"><a href="#note-${label}">${label}</a></sup>`
-
-/** An HTML page with placeholders in its body: linked marks, and the notes at its end. */
-export const withNotesHtml = (page: string, notes: ExportNote[]): string =>
-  page
-    .replace(NOTE_MARKER, (_marker, label: string) => noteRefHtml(label))
-    .replace('</body>', () => `${notesHtml(notes)}\n</body>`)
 
 /**
  * The notes as an HTML list after the body, each linked back to its reference mark

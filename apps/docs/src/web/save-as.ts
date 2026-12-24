@@ -15,7 +15,6 @@ import {
   noteMarker,
   noteNumbering,
   notesMarkdown,
-  withNotesHtml,
   type DocumentNotes,
 } from '@gladoffice/docs-core/export-content'
 import { documentPlainText } from '@gladoffice/docs-core/plain-text'
@@ -187,20 +186,21 @@ export async function encodeDocsAs(
   const numbering = noteNumbering(input.notes?.())
   const { markdown, diagnostics } = await lossyMarkdown(document, {
     styles: input.styles?.(),
-    noteRef: (kind, id) => noteMarker(numbering.label(kind, id)),
+    // a Web Page has no notes: a placeholder would join an address before it
+    noteRef: target === 'md' ? (kind, id) => noteMarker(numbering.label(kind, id)) : undefined,
   })
   let text: string
   if (target === 'md') text = notesMarkdown(markdown, numbering.list())
   else {
     const { markdownToHtml } = await import('@gladoffice/markdown-docx')
-    text = withNotesHtml(await markdownToHtml(markdown, input.title), numbering.list())
+    text = await markdownToHtml(markdown, input.title)
   }
   return { bytes: new TextEncoder().encode(text), diagnostics }
 }
 
 async function lossyMarkdown(
   document: JSONContent,
-  options: { styles?: StyleMap; noteRef: (kind: unknown, id: unknown) => string },
+  options: { styles?: StyleMap; noteRef?: (kind: unknown, id: unknown) => string },
 ) {
   // the Markdown writer loads on the first such save (docs-text chunk)
   const { exportMarkdownFile } = await import('../renderer/markdown-files')
