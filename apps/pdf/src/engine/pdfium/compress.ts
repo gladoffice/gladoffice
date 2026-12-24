@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Shrink a document: resample oversized images, drop metadata, rewrite. */
 import type { PdfDocument } from './document';
-import { FPDF_PAGEOBJ_IMAGE } from './text';
-import { objectBounds } from './objects';
+import { get, resolveValue } from '../pdfdoc/compact';
+import { matrix } from './page-images';
+import { FPDF_PAGEOBJ_IMAGE, objectsOf } from './text';
 import { readI32, withAlloc, free } from './memory';
 import { clearMetadata } from './metadata';
+import { inflate } from '../text/pdfdoc/bytes';
 import { copyRgbaToBgraHeap } from '../text/pdfiumBitmapUtils';
 import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 
@@ -146,6 +148,45 @@ function setImageFromRgba(
   }
 }
 
+/** The sizes of the pictures with transparency, which PDFium's bitmap leaves out. */
+async function maskedSizes(doc: PdfDocument): Promise<Set<string>> {
+  const pdf = doc.readForCopy();
+  const sizes = new Set<string>();
+  for (const num of pdf.numbers) {
+    const { value } = pdf.object(num);
+    const mask = get(value, 'SMask') ?? get(value, 'Mask');
+    if (!mask) continue;
+    // PDFium gives every picture it makes from pixels a mask, also an opaque one.
+    const alpha = mask.kind === 'ref' && (await inflate(pdf.object(mask.num).stream!));
+    if (alpha && alpha.every((byte) => byte === 255)) continue;
+    const [width, height] = ['Width', 'Height'].map((key) => resolveValue(pdf, get(value, key)));
+    if (width?.kind === 'atom' && height?.kind === 'atom') sizes.add(`${width.raw}x${height.raw}`);
+  }
+  return sizes;
+}
+
+const imagesOf = (doc: PdfDocument, page: number) =>
+  objectsOf(doc, page).filter(
+    (obj) => obj && doc.m.FPDFPageObj_GetType(obj) === FPDF_PAGEOBJ_IMAGE,
+  );
+
+function readPicture(doc: PdfDocument, page: number, obj: number) {
+  const { m } = doc;
+  const [width, height, bitsPerPixel] = withAlloc(m, 28, (ptr) =>
+    m.FPDFImageObj_GetImageMetadata(obj, page, ptr)
+      ? [readI32(m, ptr), readI32(m, ptr + 4), readI32(m, ptr + 16)]
+      : [0, 0, 0],
+  );
+  const [a, b, c, d] = matrix(doc, obj);
+  const dpi = Math.max(
+    (72 * width) / Math.max(1, Math.hypot(a, b)),
+    (72 * height) / Math.max(1, Math.hypot(c, d)),
+  );
+  const stored = m.FPDFImageObj_GetImageDataRaw(obj, 0, 0);
+  // the same in every place that draws the picture
+  return { id: `${width}x${height}:${stored}`, width, height, bitsPerPixel, dpi, stored };
+}
+
 export async function compressDocument(
   doc: PdfDocument,
   opts: CompressOptions,
@@ -155,28 +196,36 @@ export async function compressDocument(
     throw new Error('Invalid compression resolution');
   const m = doc.m;
   const report: CompressReport = { imagesResampled: 0, imagesSeen: 0 };
-  const done = new Set<number>();
+  // PDFium changes a shared picture for every place at once: the largest place decides.
+  const lowestDpi = new Map<string, number>();
   for (let p = 0; p < doc.pageCount; p++) {
     opts.signal?.throwIfAborted();
     const page = doc.page(p);
-    const n = m.FPDFPage_CountObjects(page);
+    for (const obj of imagesOf(doc, page)) {
+      const { id, dpi } = readPicture(doc, page, obj);
+      lowestDpi.set(id, Math.min(dpi, lowestDpi.get(id) ?? dpi));
+    }
+    await yieldToMain();
+  }
+  const masked = await maskedSizes(doc);
+  const made = new Set<string>();
+  for (let p = 0; p < doc.pageCount; p++) {
+    opts.signal?.throwIfAborted();
+    const page = doc.page(p);
     let changed = false;
-    for (let i = 0; i < n; i++) {
+    for (const obj of imagesOf(doc, page)) {
       opts.signal?.throwIfAborted();
-      const obj = m.FPDFPage_GetObject(page, i);
-      if (!obj || m.FPDFPageObj_GetType(obj) !== FPDF_PAGEOBJ_IMAGE || done.has(obj)) continue;
-      done.add(obj);
       report.imagesSeen++;
-      const [pw, ph] = withAlloc(m, 8, (ptr) =>
-        m.FPDFImageObj_GetImagePixelSize(obj, ptr, ptr + 4)
-          ? [readI32(m, ptr), readI32(m, ptr + 4)]
-          : [0, 0],
-      );
-      if (pw <= 0 || ph <= 0) continue;
-      const b = objectBounds(doc, obj);
-      const drawnW = Math.max(1, b.right - b.left);
-      const drawnH = Math.max(1, b.top - b.bottom);
-      const dpi = Math.max(pw / (drawnW / 72), ph / (drawnH / 72));
+      const { id, width: pw, height: ph, stored, bitsPerPixel } = readPicture(doc, page, obj);
+      // The page still names the picture as it was; PDFium writes again only what was touched.
+      if (made.has(id)) {
+        m.FPDFPageObj_Transform(obj, 1, 0, 0, 1, 0, 0);
+        changed = true;
+        continue;
+      }
+      // one bit is a scan that JPEG makes larger, or a stencil that takes the colour of the page
+      if (pw <= 0 || ph <= 0 || bitsPerPixel === 1 || masked.has(`${pw}x${ph}`)) continue;
+      const dpi = lowestDpi.get(id) ?? 0;
       if (dpi <= opts.maxDpi * 1.05) continue;
       const scale = opts.maxDpi / dpi;
       const dw = Math.max(1, Math.round(pw * scale));
@@ -194,6 +243,7 @@ export async function compressDocument(
       let ok = false;
       if (encodeJpeg && opts.jpegQuality !== undefined) {
         const jpeg = await encodeJpeg(small, dw, dh, opts.jpegQuality);
+        if (jpeg && jpeg.length >= stored) continue;
         if (jpeg) {
           const ptr = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(
             jpeg.length,
@@ -209,6 +259,7 @@ export async function compressDocument(
       if (ok) {
         report.imagesResampled++;
         changed = true;
+        made.add(readPicture(doc, page, obj).id);
       }
     }
     if (changed) m.FPDFPage_GenerateContent(page);

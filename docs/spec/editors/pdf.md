@@ -605,6 +605,11 @@ command line (pdf-agent.md).
   under Remove document metadata while it is ticked; the assistant's and the command
   line's `pdf_metadata_remove`, and `pdf_compress` with `removeMetadata`, refuse a signed
   source, as redaction does there.
+- **Compress** (`compressDocument`) redraws each picture above the preset's resolution, measured
+  along the picture's own sides, as a smaller JPEG. A picture with transparency and a 1-bit one (a
+  black and white scan, a stencil that takes a colour) stay as they are, as does one whose JPEG
+  would be larger. A picture that several pages share is made once, for the largest place it
+  is drawn (`apps/pdf/tests/engine/compress.test.ts`).
 - **Signed PDFs**: the assistant and the command line refuse to redact one. In the app Apply
   redactions goes on: its dialog says that signatures become invalid, and the person decides.
 - **Tests** (`apps/pdf/tests/engine/redaction-scrub.test.ts`): `redaction drops the thumbnail
