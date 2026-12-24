@@ -56,6 +56,23 @@ it('a field over 32,767 characters is cut with a cell_text_cut warning, by conve
   }
 }, 120_000)
 
+it('bytes that are no text give an invalid_bytes warning, by convert and create', async () => {
+  const dir = tempDir()
+  const csv = join(dir, 'bytes.csv')
+  writeFileSync(csv, Buffer.concat([Buffer.from('\ufeffa,b\n1,'), Buffer.from([0xff, 0x0a])]))
+  const created = join(dir, 'created.xlsx')
+  for (const args of [
+    ['convert', csv, '--to', 'xlsx'],
+    ['create', '--type', 'xlsx', '--from', csv, '--out', created],
+  ]) {
+    const r = await run([...args, '--json'])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(warningsOf(r)).toMatchObject([
+      { code: 'invalid_bytes', message: expect.stringContaining('not UTF-8 text') },
+    ])
+  }
+}, 60_000)
+
 it('a CSV a sheet holds whole converts with no csv_truncated warning', async () => {
   const dir = tempDir()
   const csv = join(dir, 'small.csv')

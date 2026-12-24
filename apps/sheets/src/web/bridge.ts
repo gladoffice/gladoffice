@@ -278,8 +278,10 @@ export async function createSheetsBridge(
       file = { ...file, bytes: opened.bytes }
       sha256 = opened.sha256
       partial ||= !!opened.partialJson || opened.truncatedRows > 0 || opened.truncatedColumns
+      partial ||= !!opened.invalidBytes
       raw = {
         ...opened.metadata,
+        invalidBytes: opened.invalidBytes,
         ...(opened.truncatedRows > 0 ? { truncatedRows: opened.truncatedRows } : {}),
         ...(opened.truncatedColumns ? { truncatedColumns: true } : {}),
         ...(csv.options.kind === 'json'

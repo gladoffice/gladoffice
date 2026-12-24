@@ -1392,6 +1392,22 @@ describe('delimited saves', () => {
     bridge.dispose()
   })
 
+  it('a CSV with bytes that are no text says so and is never saved over unasked', async () => {
+    const bytes = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('a,b\n1,?\n')])
+    const file = { ...book('Data.csv'), bytes }
+    const whole = await mount({ file, delimited: delimited() })
+    expect(whole.metadata.invalidBytes).toBeUndefined()
+    expect(whole.onSaveAsFirst).not.toHaveBeenCalled()
+    whole.bridge.dispose()
+    bytes[bytes.indexOf(0x3f)] = 0xff
+    const { bridge, metadata, onSaveAsFirst } = await mount({ file, delimited: delimited() })
+    expect(metadata.invalidBytes).toBe('UTF-8')
+    expect(onSaveAsFirst).toHaveBeenCalledOnce()
+    await expect(bridge.save({ agent: true, copy: true })).rejects.toThrow('format "csv"')
+    await expect(bridge.save()).resolves.toMatchObject({ name: 'Data.csv' })
+    bridge.dispose()
+  })
+
   it('a workbook saves as CSV and TSV through Save As, asking first what the format loses', async () => {
     for (const format of ['csv', 'tsv'] as const) {
       const hooks = delimited(true)

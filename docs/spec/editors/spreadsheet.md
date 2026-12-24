@@ -1050,7 +1050,8 @@ typing, Ctrl+Enter and Replace All`.
       the column's width: a General number in full (15 significant digits, whole numbers whole),
       no `####` and no `*x` fill. Text comes from `cellText` (JSON too): the value, line breaks
       included, or the rich text as it shows.
-    - A file with more rows or columns than a sheet holds makes the first Save a Save As
+    - A file with more rows or columns than a sheet holds, or with bytes that are not valid in its
+      encoding (said at opening; conversions.md, Text encodings), makes the first Save a Save As
       (shell.md, A file that must not be saved over); an outside agent's `document_save` of it is
       refused, as for JSON (conversions.md, 6). So does a tab restored from its recovery copy, a
       workbook that knows neither the file's own texts nor the rows left out.
@@ -1063,7 +1064,8 @@ one edit changes one field`, the group `a saved CSV is written as its file is`;
       (`web-bridge.test.ts`) `a saved CSV keeps its encoding and byte-order mark, and says when it
 cannot`; (E2E, `sheets-csv-save.spec.ts`) `CSV Save keeps the text of cells
 whose row was sorted or whose neighbour was deleted`; (`web-bridge.test.ts`) `a CSV with
-more rows than a sheet holds is never saved over unasked`.
+more rows than a sheet holds is never saved over unasked`, `a CSV with bytes that are no text
+says so and is never saved over unasked`.
     - A single sheet containing plain values saves without a warning. More than
       one sheet, formulas, cell/row/column styles or number formats, merges, notes,
       charts/pictures/shapes, conditional formatting, validation, tables, filters,
