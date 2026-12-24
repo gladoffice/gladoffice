@@ -2,7 +2,6 @@
 // The common metadata every GladOffice format carries (docs/format/README.md, Common
 // metadata): its fields, the one reader every format calls and the joins and splits of the
 // export mappings. DOM-free.
-import { cutText } from '@gladoffice/platform/cut-text'
 
 /** the author roles this version names; `author` is the default and is never written */
 export const AUTHOR_ROLES = [
@@ -78,6 +77,10 @@ const UNWRITABLE =
   /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g
 /** `s` without the characters XML cannot hold, for text an import takes from another format */
 export const writableText = (s: string): string => s.replace(UNWRITABLE, '')
+// the web build's configuration loads this file, where no @gladoffice package can be imported:
+// so not the shared cut (@gladoffice/platform/cut-text)
+const cutText = (s: string, max: number): string =>
+  s.length > max ? s.slice(0, max).replace(/[\uD800-\uDBFF]$/, '') : s
 const SPDX_OPERATORS = new Set(['AND', 'OR', 'WITH'])
 
 /** Whether `s` is an SPDX license expression by its syntax (no list of identifiers). */
