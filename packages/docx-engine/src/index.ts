@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+// one definition, in the package both carriers and both apps can reach
+export { REDACT_EL, REDACT_NS, REDACT_PREFIX } from '@gladoffice/agent-core/redact-range'
+export * from './glad/index'
 export * from './types'
 export {
   deobfuscateOdttf,
@@ -11,40 +14,170 @@ export {
 export { decodeEntities } from './parse-xml-text'
 export { sdtCheckboxGlyphs, sdtCheckboxIsChecked } from './checkbox-control'
 export {
-  drawingRunImage,
-  hfDrawingImage,
-  isAnchorRun,
+  buildContentControlXml,
+  isContentControlLock,
+  nextContentControlId,
+  CONTENT_CONTROL_LOCKS,
+  type ContentControlLock,
+  type ContentControlShell,
+  type ContentControlSpec,
+} from './content-control'
+export { reconcileGridColumns } from './table-widths'
+export {
+  effectiveCellBorders,
+  effectiveCellFill,
+  styledCell,
+  type StyledCell,
+  type StyledCellAt,
+} from './table-style-cells'
+export {
   parseDocx,
-  reconcileGridColumns,
+  paraCsFormat,
   styleRunFormat,
-  type DocumentPass,
   type ParseExtras,
   type ParseOptions,
 } from './parse'
 export {
-  assertZipInflatesWithinLimits,
-  assertZipWithinLimits,
-  DOCX_ZIP_LIMITS,
-  readDocxPartBase64,
-} from './zip-load'
-export { LINKED_PICTURE_PLACEHOLDER } from './linked-picture'
+  compareOperands,
+  conditionHolds,
+  controlEffect,
+  ifBranch,
+  mergeBlockTree,
+  mergeDataFromRows,
+  mergeFieldInstruction,
+  mergeFieldName,
+  mergeFieldSwitches,
+  mergeFieldText,
+  mergeOutputFileName,
+  mergeRecords,
+  placeholderText,
+  splitInstruction,
+  valueOf,
+  type ControlEffect,
+  type MergeCursorState,
+  type MergeData,
+  type MergeFieldSwitches,
+  type MergeRecord,
+} from './mail-merge'
+export { assertZipInflatesWithinLimits, assertZipWithinLimits, DOCX_ZIP_LIMITS } from './zip-load'
 export { LAZY_MEDIA_SCHEME, isLazyMediaPart, lazyMediaUrl, parseLazyMediaUrl } from './lazy-media'
-export { setAltChunkHtmlConverter, type AltChunkHtmlConverter } from './alt-chunk'
-export { tocLevelOf } from './parse-fields'
 export {
+  croppedPixelRect,
+  planMediaReduction,
+  rasterInfo,
+  reducedPixelSize,
+  replaceDocxParts,
+  type MediaCrop,
+  type MediaKeepReason,
+  type MediaReductionPlan,
+  type MediaReductionTarget,
+  type RasterInfo,
+  type RasterMime,
+} from './media-reduce'
+export { tiffToDataUrlAsync } from './glad/image-decoders'
+export { pictureCropOf, type PictureCrop } from './picture-crop'
+export {
+  KCM_ALT,
+  KCM_COMMAND,
+  KCM_CONTROL,
+  KCM_SHIFT,
+  readKeymaps,
+  writeKeymaps,
+  type KeymapEntry,
+} from './key-customizations'
+export { setAltChunkHtmlConverter, type AltChunkHtmlConverter } from './alt-chunk'
+export { readEquationNumberField } from './equation-number-fields'
+export {
+  bookmarkNamesOf,
+  EMPTY_EA_THEME_FONT,
+  mergeStyleBorders,
+  rawPPrOf,
+  shdPatternDisplay,
+  themeLangEaSlotFont,
+} from './parse-props'
+export {
+  APP_PROPERTIES_PATH,
+  APP_PROPERTY_KEYS,
+  CORE_PROPERTIES_PATH,
+  CORE_PROPERTY_KEYS,
+  NEW_DOCUMENT_APPLICATION,
+  NEW_DOCUMENT_APP_VERSION,
+  NEW_DOCUMENT_TEMPLATE,
+  applyPropertyChanges,
+  customPropertyKind,
+  emptyDocumentProperties,
+  newDocumentAppPropertiesXml,
+  newDocumentCorePropertiesXml,
+  parseAppPropertiesXml,
+  parseCorePropertiesXml,
+  parseCustomPropertiesXml,
+  parseCustomPropertyTypesXml,
+  parsePropertyChanges,
+  patchAppPropertiesXml,
+  patchCorePropertiesXml,
+  patchCustomPropertiesXml,
+  readDocumentProperties,
+  w3cdtfStamp,
+  type CustomPropertyKind,
+  type DocumentProperties,
+  type PropertyChanges,
+  type PropertyValue,
+} from './doc-properties'
+export {
+  pairRangeBookmarks,
+  retargetImageBlip,
   saveDocx,
   findChartWorkbookPath,
+  missingHeadingLevels,
+  nextBookmarkIdAllocator,
+  readDocxPartBase64,
   type SaveBlock,
   type SaveOptions,
   type StyleUpsert,
   type ParsedDocFull,
 } from './patch'
 export {
+  REMOVE_PARTS_KINDS,
+  applyRemoveParts,
+  planRemoveParts,
+  removePartsRefusalMessage,
+  removePartsRefusalMessageFor,
+  type RemovePartsKind,
+  type RemovePartsOptions,
+  type RemovePartsPlan,
+  type RemovedPartBinding,
+} from './remove-parts'
+export {
+  seqFieldsOfXml,
+  parseSeqInstruction,
+  rewriteSeqResultsXml,
+  unreliableSeqLabels,
+  SeqCounter,
+  NUMBERING_FIELD,
+  STYLEREF_NOT_FOUND,
+  numberingEventsOfXml,
+  parseStyleRefInstruction,
+  styleRefResult,
+  type NumberingEvent,
+  type StyleRefInstruction,
+  type StyleRefSurroundings,
+  type StyledParagraph,
+  type SeqInstruction,
+  type XmlSeqField,
+} from './seq-fields'
+export {
+  captionNumberingOfXml,
+  setCaptionNumberingXml,
+  type CaptionNumbering,
+} from './caption-numbering'
+export {
   TABLE_HEADER_FILL,
   applyImageWrap,
   applyImageZOrder,
   applyShapeWrapAt,
   applyShapeZOrderAt,
+  moveShapeAnchorAt,
+  type ShapeAnchorMove,
   type ShapeDrawingLocation,
   buildAnchoredTextboxParagraphXml,
   buildShapeParagraphXml,
@@ -53,23 +186,50 @@ export {
   type AnchoredTextboxOptions,
   type TextboxContentParagraph,
   generateCaptionXml,
+  formatSeqNumber,
+  SEQ_NUMBER_FORMATS,
+  type SeqNumberFormat,
+  type CaptionOptions,
   generateIndexFieldXml,
   generateParagraphXml,
+  mergeRPrModel,
   generateTableModelXml,
   generateTableXml,
   generateTocFieldXml,
+  generateTableOfFiguresFieldXml,
+  generateTableOfAuthoritiesFieldXml,
+  generateRubyXml,
+  setRubyReadingXml,
+  setRubyBaseXml,
+  setRubyAlignXml,
+  rubyAlignOf,
+  rubyReadingStyleOf,
+  setRubyReadingStyleXml,
+  type RubyReadingStyle,
+  RUBY_ALIGNS,
+  type RubyAlign,
   mergePPrFormat,
   setPPrChange,
   stripPPrChange,
-  firstElement,
+  paraMarkRevisionXml,
+  setParaMarkRevision,
+  stripParaMarkRevision,
+  resolveParaMarkRPrChange,
+  paraMarkColor,
+  stripParaMarkColor,
   patchFieldParagraphXml,
-  onPicture,
+  patchFieldTablePageXml,
+  generateFieldTableXml,
+  type FieldTableLayout,
+  type FieldTableLeader,
+  type FieldTableLine,
+  type FieldTablePageRun,
   patchImageParagraphXml,
   patchMathTokens,
   patchTableCellTexts,
-  raiseRevisionIds,
   patchTextboxHeights,
   patchTextboxParas,
+  textboxParaTexts,
   patchTextboxSizes,
   patchShapeStyles,
   type ShapeStylePatch,
@@ -84,52 +244,102 @@ export {
   type ImagePatch,
   type TextboxParaPatch,
   type TextboxParasPatchSet,
+  inlinePictureDrawingXml,
+  resizeInlinePictureXml,
+  setPictureCrop,
+  NEW_PICTURE_SVG_SUFFIX,
+  NEW_PICTURE_TOKEN_PREFIX,
+  type InlinePictureXmlOptions,
   type TableGenOptions,
   type TocEntry,
 } from './generate'
+export { ENCLOSURES, eqLayoutOf } from './eq-field'
+export {
+  fieldInstructionOfXml,
+  fieldSwitchArg,
+  formatFieldInstruction,
+  parseFieldInstruction,
+  withFieldSwitch,
+  type FieldInstruction,
+  type FieldSwitch,
+} from './field-switches'
+export {
+  groupAnchoredDrawings,
+  maxDrawingId,
+  regroupDrawings,
+  splitGroupParagraph,
+  ungroupAnchoredDrawing,
+  type DrawingGroup,
+  type GroupMember,
+  type SplitGroupParagraph,
+  type GroupCorner,
+  type UngroupedMember,
+} from './group-drawings'
 export {
   buildChartPartXml,
+  scatterXValues,
   buildChartWorkbookXlsxBase64,
   patchChartWorkbookXlsxBase64,
   parseChartPartXml,
   patchChartPartXml,
-  lumHex,
   colLetter,
   CHART_WORKBOOK_REL_TYPE,
   type ChartPatch,
   type ChartSeriesPatch,
 } from './chart'
 export {
-  displayMathAlign,
+  latexToOmml,
   mathParagraphXml,
   mathTokensOf,
   ommlFragmentsOf,
+  ommlToLatex,
   ommlToMathML,
 } from './math'
+export { extractEquationNativeStream, isMathTypeProgId, mtefToOmml, oleBytesToOmml } from './mtef'
 export {
-  paragraphRevisionXml,
-  readParagraphRevision,
-  setMarkRevisions,
-  unwrapBlockRevision,
-} from './block-revision-xml'
+  DEFAULT_MATH_BREAKS,
+  DEFAULT_MATH_PR,
+  readMathPr,
+  type MathJc,
+  type MathLimLoc,
+  type MathLimits,
+  type MathPr,
+  type MathPrEdit,
+} from './math-pr'
+export {
+  patchHfPicturesXml,
+  patchRunPictureXml,
+  runPictureAltOf,
+  setRunPictureAlt,
+  type RunPictureGeometry,
+} from './run-picture'
 export { scanBody, type BodyElement, type BodyScan } from './scan'
 export {
-  BLANK_BULLET_NUM_ID,
-  BLANK_ORDERED_NUM_ID,
+  BLANK_STYLES_BY_NAME,
+  BLANK_STYLE_ON_TOGGLES_BY_ID,
   buildBlankDocx,
-  customLevelFromNumberingLevel,
   customLevelXml,
   mergeLevelXml,
-  numberingLevelFromCustom,
   paperSizeForLocale,
   paperSizeForRegion,
   type BlankDocxOptions,
   type BlankPaperSize,
+  type BlankStyleToggles,
   type CustomNumberingLevel,
 } from './blank'
 export {
+  BUILT_IN_TABLE_NORMAL_XML,
+  BUILT_IN_TABLE_STYLES,
+  builtInTableStyle,
+  type BuiltInTableStyle,
+  type BuiltInTableStyleGroup,
+} from './builtin-table-styles'
+export { builtInTableStyleInfos } from './builtin-table-style-infos'
+export {
   DEFAULT_SECTION,
   applySectionSettings,
+  defaultSectPrXml,
+  DEFAULT_LINE_PITCH_TWIPS,
   applyPageNumType,
   applySectionStartType,
   applyTitlePg,
@@ -138,13 +348,17 @@ export {
   readSections,
   readSectionSettings,
   sectionSettingsFromXml,
+  gutterSide,
+  pageBordersXml,
+  LINE_BORDER_VALS,
   notePropsFromXml,
   xmlFlagOn,
 } from './section'
-export { nextNoteId, parseNotesXml, type NoteKind } from './notes'
+export { parseNoteSeparator, parseNotesXml, type NoteKind } from './notes'
 export {
   isPictureWatermark,
-  pictureWatermarkPreviewImage,
+  textWatermarkPreviewImage,
+  textWatermarkBoxPt,
   readPictureWatermark,
   readWatermarkText,
   type PictureWatermarkInfo,
@@ -153,6 +367,8 @@ export {
   type WatermarkSpec,
 } from './watermark'
 export {
+  BUILT_IN_HF_TAB_STOPS,
+  builtInHeadingStyleUpsert,
   mergeStyleXml,
   mergeDefaultFontsXml,
   type DefaultFonts,
@@ -160,7 +376,21 @@ export {
   type StyleHeadingInfo,
   type StyleParaProps,
   type StyleRunProps,
+  upsertStyleXml,
 } from './style-upsert'
+export {
+  customStyleSetUpserts,
+  listStylesXml,
+  readDocxStylesXml,
+  STYLE_SET_IDS,
+  styleCopyUpserts,
+  styleRestoreUpserts,
+  styleSetUpserts,
+  styleSetXmlOf,
+  writeDocxStyles,
+  type OrganizerStyle,
+  type StyleSetId,
+} from './style-organizer'
 export {
   INK_NAME_PREFIX,
   anchoredInkRunXml,
@@ -168,11 +398,38 @@ export {
   injectInkRunsIntoParagraph,
   stripInkRuns,
 } from './ink'
-export { bibliographyLine, citationText, parseSourcesXml } from './sources'
+export {
+  bibliographyEntries,
+  bibliographyFieldXml,
+  citationFieldOf,
+  citationInstruction,
+  citationStyleOfXml,
+  citationText,
+  CITATION_STYLES,
+  formatCitation,
+  parseSourcesXml,
+  sourceAuthors,
+  type CitationSegment,
+  type CitationStyleId,
+} from './sources'
 export { parseZoteroDocumentDataXml, patchZoteroDocumentDataXml } from './zotero-doc-props'
-export { CITATION_FIELD_RE } from './citation-fields'
-export { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE, themedRFonts } from './parse-props'
-export { readThemeColors, readThemeFonts } from './theme'
+export {
+  DEFAULT_THEME_COLORS,
+  editedThemeXml,
+  readThemeColors,
+  readThemeFonts,
+  resolveThemeColor,
+  type ThemeFormat,
+} from './theme'
+export { OFFICE_THEMES, OFFICE_THEME_COLORS, OFFICE_THEME_FONTS } from './office-themes-data'
+export {
+  buildThmx,
+  readDocxThemeXml,
+  readThemeFileXml,
+  themeOfXml,
+  themeXmlOf,
+  type ThemeFileTheme,
+} from './theme-file'
 export {
   DEFAULT_SPIN_COUNT,
   MAX_SPIN_COUNT,
@@ -189,16 +446,158 @@ export {
   toSymbolPua,
 } from './symbol-fonts'
 export {
-  bulletMarkerScale,
+  type BulletSubstitute,
+  substituteBullet,
+  markerFallbackFace,
+  SEGOE_UI_SYMBOL_RE,
   computeListMarkerInfos,
   computeListMarkers,
+  computeListNumberSites,
   computeListValues,
   customEnumItems,
   formatNumber,
   markerTabAdvance,
+  paragraphNumberText,
   type ListItemRef,
   type ListMarkerInfo,
+  type ListNumberSite,
+  type ParagraphNumberContext,
 } from './list-markers'
+export { fieldNumberText, isFieldNumberFormat } from './field-number-format'
+export { docxWithBody, unlinkFieldsXml } from './unlink-fields'
 
-export { previewFontSettings } from './font-settings'
-export { paraIdOf } from './para-id'
+export {
+  previewFontSettings,
+  previewTheme,
+  readDocxThemeFormat,
+  themedDocxBytes,
+  type ThemeEdit,
+} from './font-settings'
+export {
+  replaceFontsInDocx,
+  replaceFontsXml,
+  writeFontConversions,
+  type WrittenFontConversion,
+} from './font-replace'
+export {
+  applyRevisionResolutions,
+  applyTrackedChangesXml,
+  cleanMoveRangeMarkers,
+  countTrackedChangesXml,
+  isWhollyDeletedParagraph,
+  dropStoryOwnedRecords,
+  readPropChangeXml,
+  readTrackedChangeRecords,
+  resolvePropChangeXml,
+  type PropChangeRecord,
+  type RevisionResolution,
+  type RevisionXmlFilter,
+  type RevisionXmlMode,
+  type CellParagraphPropertiesPatch,
+  type RevisionXmlResult,
+  type RevisionXmlType,
+  type TrackedChangeRecord,
+  liveTextOfDeletedBlock,
+} from './revision-xml'
+export { findReplaceStoryXml, type StoryFindReplaceResult } from './story-find-replace'
+export {
+  resolveParagraphProps,
+  resolveCtxOf,
+  resolveParagraphPropsXml,
+  resolveRunProps,
+  shadowCompare,
+  type EffectivePPr,
+  type EffectiveRPr,
+  type PropSource,
+  type ResolveCompat,
+  type ResolveCtx,
+  type ResolveDiff,
+  type TableCond,
+} from './resolve-props'
+export {
+  alignTexts,
+  compareBlocks,
+  compareDocuments,
+  DEFAULT_COMPARE_AUTHOR,
+  DEFAULT_COMPARE_SETTINGS,
+  diffText,
+  diffTrackedText,
+  type TextAlignment,
+  type TextChunk,
+  type TrackedState,
+  type CompareGranularity,
+  type CompareIgnore,
+  type CompareOptions,
+  type CompareResult,
+  type CompareSettings,
+  type CompareSummary,
+  type TextCompareIgnore,
+} from './compare'
+export {
+  hasTrackedRevisions,
+  labelUnattributedRevisions,
+  labelUnattributedRevisionsXml,
+} from './revision-label'
+export { keepsHangulKanaSingle } from './parse-block-passes'
+export {
+  charClass,
+  isCjkLetterChar,
+  isDoubleByteChar,
+  isEastAsianChar,
+  isEastAsianLangTag,
+  isHangulChar,
+  isLatinAlnumChar,
+  textHasEastAsian,
+  textHasHangulChars,
+  type CharClass,
+} from './char-class'
+export * from './table-width-thresholds'
+export {
+  docxAsTemplate,
+  templateAsDocx,
+  templateThumbnail,
+  withTemplateThumbnail,
+} from './template'
+export { carriableBlockXml, carriableSectionBreakXml, docxRootNamespaces } from './carry-block'
+export { docxBookmarkNames, docxBookmarkRange, type BookmarkRange } from './bookmark-range'
+export { docxAutoTextBody, docxAutoTextEntries, type GlossaryAutoText } from './glossary-autotext'
+export { buildChartexPartXml } from './chartex-build'
+export {
+  REL_SIZE_FROM_H,
+  REL_SIZE_FROM_V,
+  drawingRelSizeOf,
+  relSizeBaseTwips,
+  relSizeTwips,
+  type DrawingRelSize,
+  type RelSize,
+  type RelSizeFrom,
+} from './relative-size'
+export {
+  LINK_FIELD_RE,
+  blockLinkFields,
+  breakBlockLinkField,
+  applyLinkFieldEdits,
+  editBlockLinkField,
+  editedBlockLinkFields,
+  includeTextInstruction,
+  isWordDocumentLink,
+  LINK_SOURCE_PREFIX,
+  linkResultIsPlain,
+  parseLinkInstruction,
+  wordLinkInstruction,
+  pendingPictureLink,
+  pictureLinkToken,
+  withLinkAutomatic,
+  withLinkSource,
+  withPictureLink,
+  type BlockLinkField,
+  type LinkFieldEdit,
+  type LinkFieldEdits,
+  type LinkFieldInfo,
+  type LinkFieldKind,
+} from './link-fields'
+export {
+  dropPictureParagraphRevision,
+  pictureParagraphRevision,
+  type PictureParagraphRevision,
+} from './picture-paragraph-revision'

@@ -221,7 +221,8 @@ Apache-2.0 licence files of the PDF editor and the style picker say `Copyright 2
 GladOffice contributors` (owner decision, 2026-11-28), the template library's MIT licence
 `Copyright (c) 2026 Tom Chen & GladOffice contributors`; so do the desktop installers' and bundles'
 copyright (`apps/desktop/electron-builder.json`, `copyright`) and the crate
-authors. Lines about others never change: NOTICE.md's GenOffice attribution, fonts, libraries
+authors, and the `author` of the npm packages, without an address (decision 2026-12-24). Lines
+about others never change: NOTICE.md's GenOffice attribution, fonts, libraries
 and vendored code keep their own. Acceptance: `GladOffice's own licence files name the owner
 and the contributors` (`tools/web-notices/tests/generator.test.mjs`).
 

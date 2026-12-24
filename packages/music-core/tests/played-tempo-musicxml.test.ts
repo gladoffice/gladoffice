@@ -2,6 +2,7 @@
 // MusicXML's tempo ramps and sound-only dynamics (docs/spec/music/interchange.md, MusicXML ›
 // Played tempo and loudness).
 import { describe, expect, it } from 'vitest'
+import { arrange } from '../src/arrange'
 import { exportMusicXml, importMusicXml as importWithMix } from '../src/interchange/musicxml'
 import type { MusicDoc, NoteEvent } from '../src/model'
 
@@ -262,6 +263,15 @@ describe('music MusicXML sound-only dynamics', () => {
     const twice = bars((await importMusicXml(exportMusicXml(doc).text)).doc)
     expect(twice[3]!.tempo).toBe(90)
     expect(twice[4]!.ramp).toEqual({ bpm: 60, bars: 1 })
+  })
+
+  it('music MusicXML ends a ramp with its section, as playback does', async () => {
+    const { doc } = await importMusicXml(score([bar(), bar(), bar()]))
+    bars(doc)[1]!.ramp = { bpm: 60, bars: 4 }
+    doc.form = [doc.sections[0]!.id, doc.sections[0]!.id]
+    const back = (await importMusicXml(exportMusicXml(doc).text)).doc
+    expect(bars(back)[1]!.ramp).toEqual({ bpm: 60, bars: 2 })
+    expect(arrange(back).tempo).toEqual(arrange(doc).tempo)
   })
 
   it('music MusicXML round-trips a mid-bar ramp and soundLevel', async () => {

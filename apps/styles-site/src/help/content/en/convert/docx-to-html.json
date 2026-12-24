@@ -60,12 +60,13 @@
   "changes": [
     {
       "text": "The page is one long column without page breaks, and headers and footers are left out.",
-      "src": ["apps/docs/src/renderer/html-export.ts SKIP_CLASSES page-gap, page-hf"]
+      "src": ["apps/docs/src/renderer/page-words.ts CHROME ProseMirror-widget"]
     },
     {
       "text": "Tracked deletions are left out and comments are not shown.",
       "src": [
-        "apps/docs/src/renderer/html-export.ts SKIP_CLASSES doc-del, UNWRAP_CLASSES doc-comment"
+        "packages/docs-core/src/export-content.ts isDeleted",
+        "apps/docs/src/renderer/html-export.ts UNWRAP_CLASSES doc-comment"
       ]
     },
     {

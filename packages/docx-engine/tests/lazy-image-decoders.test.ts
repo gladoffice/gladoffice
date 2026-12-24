@@ -4,7 +4,7 @@ import { parseDocx } from '../src/index'
 import {
   isMetafileMime as lazyMetafileMime,
   isTiffMime as lazyTiffMime,
-} from '../src/image-decoders'
+} from '../src/glad/image-decoders'
 import { buildDocx } from './helpers/build-docx'
 
 // quality.md (Budgets): the EMF/WMF and TIFF decoders load only for a document

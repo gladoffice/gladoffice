@@ -4,6 +4,7 @@
 import { z } from 'zod'
 
 import { PATTERN_TYPES } from '../domain/style-color'
+import { cutText } from '../glad/excel-limits'
 
 export const richRunSchema = z
   .object({
@@ -160,18 +161,17 @@ export const workbookStyleEditSchema = z
   })
   .strict()
 
-/// Caps for chart strings that carry cell-derived text on the save wire.
-/// The save-request emitters clamp to these, so a long cell can never fail
-/// the whole save with a schema rejection.
-export const CHART_TEXT_WIRE_MAX = 255
-
-export const CHART_CATEGORY_WIRE_MAX = 1_024
+/// Copies of cell text, cut to the length Excel holds there: the cell keeps the
+/// whole text, so a long one must not fail the save.
+const cellCopy = (max: number) => z.string().overwrite((text) => cutText(text, max))
+export const captionSchema = cellCopy(255)
+export const chartCategorySchema = cellCopy(1_024)
 
 export const workbookChartEditSchema = z
   .object({
     /// Constrained to the charts directory — the renderer chooses the path.
     chartPath: z.string().regex(/^xl\/charts\/[A-Za-z0-9._-]+\.xml$/),
-    title: z.string().max(CHART_TEXT_WIRE_MAX).optional(),
+    title: captionSchema.optional(),
     chartType: z.enum(['column', 'bar', 'line', 'area', 'pie', 'doughnut']).optional(),
     seriesColors: z.record(z.string().regex(/^[0-9]{1,3}$/), hexColorSchema).optional(),
     /// 'none' removes the legend; a side re-positions (creating it if needed).
@@ -185,8 +185,8 @@ export const workbookChartEditSchema = z
     /// null removes that axis title. Axis-based charts only.
     axisTitles: z
       .object({
-        category: z.string().max(CHART_TEXT_WIRE_MAX).nullable().optional(),
-        value: z.string().max(CHART_TEXT_WIRE_MAX).nullable().optional(),
+        category: captionSchema.nullable().optional(),
+        value: captionSchema.nullable().optional(),
       })
       .strict()
       .optional(),
@@ -239,10 +239,10 @@ export const workbookChartEditSchema = z
       .array(
         z
           .object({
-            name: z.string().max(CHART_TEXT_WIRE_MAX),
+            name: captionSchema,
             values: z.array(z.number().finite()).max(1_000),
             valuesRef: z.string().max(512).optional(),
-            categories: z.array(z.string().max(CHART_CATEGORY_WIRE_MAX)).max(1_000).optional(),
+            categories: z.array(chartCategorySchema).max(1_000).optional(),
             categoriesRef: z.string().max(512).optional(),
             color: hexColorSchema.optional(),
             /// Combo charts: plot group the series joins. A fully-tagged set
@@ -263,11 +263,11 @@ export const workbookChartEditSchema = z
         z
           .object({
             index: z.number().int().min(0).max(255),
-            name: z.string().max(CHART_TEXT_WIRE_MAX).optional(),
+            name: captionSchema.optional(),
             valuesRef: z.string().max(512).optional(),
             values: z.array(z.number().finite()).max(1_000).optional(),
             categoriesRef: z.string().max(512).optional(),
-            categories: z.array(z.string().max(CHART_CATEGORY_WIRE_MAX)).max(1_000).optional(),
+            categories: z.array(chartCategorySchema).max(1_000).optional(),
           })
           .strict()
           .refine(

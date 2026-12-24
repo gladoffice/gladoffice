@@ -89,8 +89,11 @@ function normVal(x: unknown): unknown {
   if (Array.isArray(x)) return mergeTexts(x.map(normVal))
   if (x && typeof x === 'object') {
     const o: Record<string, unknown> = {}
-    for (const [k, v] of Object.entries(x))
+    for (const [k, v] of Object.entries(x)) {
+      // the codec writes w:history on every link (canon.ts leaves it out too)
+      if (k === 'kept' && JSON.stringify(v) === '{"history":"1"}') continue
       o[k] = MASKED.has(k) || (k === 'id' && typeof v !== 'object') ? '#' : normVal(v)
+    }
     return o
   }
   return x

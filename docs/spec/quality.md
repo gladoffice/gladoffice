@@ -940,14 +940,31 @@ chart parts enter the opening`).
 none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   What Docs loads only on use, outside its first open:
   - the EMF/WMF and TIFF picture decoders, on both the main thread and the parse
-    worker, for a document that has such pictures (`docx-engine/src/image-decoders.ts`).
+    worker, for a document that has such pictures (`docx-engine/src/glad/image-decoders.ts`).
     Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
     (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
   - the engine's save (`docx-engine/src/patch.ts`), which the page needs only when the save
     worker cannot start, and for Markdown and HTML files: `renderer/doc-bytes.ts` in
     `docs-text` imports it statically, so it comes with that chunk while idle and is in the
-    offline copy. The opening reads single parts with `readDocxPartBase64`, which is in
-    `zip-load.ts` for this reason (2026-12-22);
+    offline copy. The opening reads single parts with `docxPartBase64`, which is in
+    `glad/read-part.ts` for this reason (2026-12-22) and inflates the one part itself, without
+    JSZip (2026-12-24);
+  - the page's own copy of the engine's parser (`docx-engine/src/parse.ts`) and JSZip
+    (2026-12-24, about 100 KB). The parse worker reads every opened file and makes and reads
+    every new document (`parseBlankOffThread`, `renderer/parse-off-thread.ts`); the page parses
+    only when the worker cannot, through `renderer/engine-on-use.ts`, which is in `docs-text`
+    and so comes while idle and is in the offline copy. When it cannot load, the open fails with
+    the worker's own reason. The small helpers of large engine modules that the opening calls
+    (`glad/drawing-images.ts`, `glad/field-code.ts`, `glad/page-helpers.ts`) get instances of those
+    modules to themselves, of which the build keeps the helpers only
+    (`apps/web/config/engine-slices.ts`), as upstream's text does not move to other files.
+    Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`
+    (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
+    `a new document is made on the page after a worker crash, which loses a file`, `a file the
+worker refuses shows the worker's reason when the page's parser cannot load`
+    (`apps/docs/tests/parse-off-thread.test.ts`);
+  - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
+    a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
   - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in
@@ -1627,9 +1644,17 @@ load`). The shell loads it on first use (the image editor's
   **A stored copy is not copied once more** (2026-12-24, `packages/platform/src/platform.ts`): a
   copy of half an hour of sound (345 MB) holds the page for about 0.4 s. Bytes just read from disk
   and IndexedDB's own clone belong to nobody else, so opening, reading a stored or recovery copy
-  and exporting hand them on, and a save makes one snapshot. IndexedDB's clone itself still holds
-  the page, about 1 s at that size to store and 0.7 s to read: only a worker that stores and
-  reads could take it off the page. Acceptance: `opens and reads a file without one more copy of
+  and exporting hand them on, and a save makes one snapshot. IndexedDB's own clone
+  held the page for about 1 s at that size to store and 0.7 s to read, so more than 8 MiB of bytes
+  is stored and read in parts of 8 MiB, each in its own task (`packages/platform/src/storage.ts`):
+  the value holds `{ parts: length }` in place of its bytes, and the parts lie in the same store
+  under the array keys `[key, offset]`, which no list of keys or values shows. All of it is one
+  transaction, so a page closed half-way keeps the older copy whole. Values stored before are read
+  as they are; the database's version is the same, but an older build cannot read a copy in parts.
+  Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `a
+large file whose buffer is given away while it is stored is not stored`
+  (`packages/platform/tests/storage.test.ts`), `a file over 8 MiB is stored in parts and opens
+whole after a restart` (`e2e/web/recent-files.spec.ts`), `opens and reads a file without one more copy of
 its bytes`, `a save makes one snapshot of the bytes` (`packages/platform/tests/platform.test.ts`).
 
 The work is the same code the page ran: the same bytes, the same document, the same

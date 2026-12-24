@@ -237,9 +237,7 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     converts an ODS in its own frame and does not apply these checks to the original. Document Properties reads a generated
     workbook's parts with the session's own limits. A DEFLATE file entry with both sizes
     zero is empty, as a directory is. The Kenney importer loads its ZIP reader through tsx,
-    so it runs on Node 22.12. Restoring
-    lazy DOCX media charges a deflated part its compressed size, retained and written once
-    each. A packed package bundles any dependency the monorepo patches (npm cannot apply the
+    so it runs on Node 22.12. A packed package bundles any dependency the monorepo patches (npm cannot apply the
     patch) and ships its licence beside its own. Offline delivery checks
     read from disk and use the split workflow budget for joined deliveries. The Dot importer
     writes and hashes one picture at a time. A delta without navigation changes can complete
@@ -249,11 +247,6 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
 
     - `charges short deflated entries their full declarations against the total`
     - `the CLI refuses a directory with a nonzero declaration before inflating parts`
-    - `the lazy DOCX reader counts directories before reading the central directory`
-    - `the DOCX loader refuses an over-budget total before inflating the first part`
-    - `reads the payload of word/ in bounded chunks`
-    - `reads the payload of word/document.xml in bounded chunks`
-    - `opens a ZIP64 document for lazy media`
     - `meters a document with a Unicode Path field once`
     - `refuses an XPS over the package entry limit`
     - `refuses an FBZ over the package entry limit`
@@ -272,11 +265,9 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     - `preflights stored media without reading its payload`
     - `completes the delta nav step without module hooks`
     - `clean inspects and writes one workbook snapshot`
-    - `reserves all restored parts and the output ZIP before reading media`
     - `writes and hashes delivery pictures on disk`
     - `Save As and recovery keep edits to a generated CSV workbook`
     - `browser_refuses_to_write_a_workbook_a_fresh_open_would_refuse`
-    - `charges deflated restored media at their compressed size`
     - `bundles a dependency the monorepo patches, so the packed package keeps the patch`
     - `a patched dependency is bundled only when declared, and named for its licence`
     - `every save checks its final workbook against a fresh open, recovery copies included`
@@ -621,6 +612,10 @@ relationship or content type of its signature` (also xlsx and pptx), `a package 
 signature keeps its bytes, and only an Office package has one`.
   - text with leading or trailing spaces (`w:t`, `w:delText`, `w:instrText`, `x:t`)
     gets `xml:space="preserve"`.
+  - a cell's text (`x:si`, `x:is`) over 32,767 characters is cut there, as Excel cuts it with a
+    repair message; the caller is told (`RepairOptions.textCut`) and tells the person.
+    Acceptance (`packages/ooxml-repair/tests/repair.test.ts`): `cuts a cell's text at 32,767
+characters, as Excel does with a repair message`.
   - formulas in Excel's file form (2026-11-03; Excel refuses a workbook that stores a
     formula as typed, with no repair offered): in worksheet `x:f` and workbook
     `x:definedName` text, a spill reference `F2#` (also `$F$2#`, `Sheet1!F2#`,

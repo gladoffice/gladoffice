@@ -4,10 +4,9 @@ import {
   displayMathAlign,
   mathParagraphXml,
   mathTokensOf,
-  ommlFragmentsOf,
-  ommlToMathML,
   type FormulaDisplay,
 } from '@gladoffice/docx-engine'
+import { ommlFragmentsOf, ommlToMathML } from '@gladoffice/math-latex'
 import { t } from '../i18n/locale'
 import type { PmNode } from './convert'
 

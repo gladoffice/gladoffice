@@ -17,12 +17,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 136           |
+| pdf2docx     | `6f20ab6380`    | 122           |
 | pptx-engine  | `6f20ab6380`    | 190           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
-| xlsx-gateway | `6f20ab6380`    | 5585          |
-| docx-engine  | `2490e20db8`    | open          |
+| xlsx-gateway | `6f20ab6380`    | 5999          |
+| docx-engine  | `6f20ab6380`    | 3021          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -133,8 +133,6 @@ Per engine: file, why, and the test that fails without it.
 - `src/analyze/lists.ts`, `src/extract/fontname.ts`: the symbol-font bullets, and `SimSun,Bold`, as
   Word writes them. Test: `tests/glad/names-and-bullets.test.ts`.
 - `src/rebuild-pptx/rebuild.ts`: a fill painted twice is one shape. Test: `tests/glad/fills.test.ts`.
-- `tests/canvas-rebuild.test.ts`, `tests/links.test.ts`, `tests/rebuild.test.ts`: a saved `<w:p>` has a
-  `w14:paraId`, which is our docx-engine's.
 - Given up: our wording of the note on repeated headers; upstream's says the same.
 
 ### pptx-engine
@@ -242,6 +240,14 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-structure.ts`: deleted cells become `#REF!` in place of a refused save; every
   part with a formula follows. Tests: `tests/structural-deleted-references.test.ts`,
   `tests/structural-cross-sheet.test.ts` and `tests/structural-pivot-source.test.ts`.
+- `src/gateway/xlsx-structure.ts`, `src/gateway/xlsx-filter.ts`, `src/gateway/xlsx-hyperlinks.ts`,
+  `src/gateway/xlsx-defined-names.ts`: rows, merges, links and names take one pass for all their
+  changes (`src/glad/batched-ops.ts`), as a save has no count limit. Test: `tests/batched-ops.test.ts`.
+- `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-gateway.ts` (`formulaXml`),
+  `src/gateway/xlsx-cf.ts` (`element`), `src/gateway/xlsx-defined-names.ts`,
+  `src/gateway/xlsx-pivot-add.ts` and `src/gateway/xlsx-pivot-expand.ts` (`longText`),
+  `src/shared/edit-schemas.ts` (chart texts), `src/domain/workbook-dsl.ts`: Excel's
+  limits (`src/glad/excel-limits.ts`). Test: `tests/excel-limits.test.ts`.
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
   `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
   `src/gateway/xlsx-namespace.ts`: XML reader.
@@ -278,3 +284,102 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `tests/read-sheet-rows.test.ts` (a package needs its `_rels/.rels`),
   `tests/structural-shared-group-cut.test.ts` (an unchanged formula keeps its `&quot;`),
   `tests/sheet-protection.test.ts` (more time for 200,000 digests).
+
+### docx-engine
+
+Our fields on upstream's interfaces stand in `src/glad/model.ts`. Where no test is named, it is in
+`tests/glad/upstream-corrections.test.ts`. What a save must keep is in
+docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-word-fidelity.md.
+
+- `src/parse.ts`: calls into `src/glad/` for whole-block revisions (`tests/block-revision-xml.test.ts`),
+  field code kept as read (`tests/fields-set-symbol.test.ts`, `tests/citation-notes.test.ts`), inline
+  content controls (`tests/inline-sdt.test.ts`), the lines, boxes and pictures of headers
+  (`tests/hf-paragraphs.test.ts`), hidden drawings, canvases and side wrap
+  (`tests/drawing-shapes-fidelity.test.ts`), text beside charts and SmartArt
+  (`tests/anchored-drawing-text.test.ts`), linked pictures as a placeholder
+  (`tests/linked-image.test.ts`), our equation converter (`tests/math-display.test.ts`), page paper
+  (`tests/sections.test.ts`), the link around an equation, note mark or field, and the grid space
+  after a short row, what an export leaves out of a note, and a note marked in a field's result
+  (`tests/notes.test.ts`, `apps/docs/tests/citation-fields.test.ts`). In its lines: a picture deleted
+  with the words beside it (`tests/block-revision-xml.test.ts`); a field without a result is a run without text that holds the
+  field as read (`tests/merge-field.test.ts`, `tests/citation-fields.test.ts`,
+  `tests/field-eq-result.test.ts`, `tests/mail-merge-main-document.test.ts`,
+  `tests/field-chars-one-run.test.ts`); a colour read from the run's fill marked as read, conditions of a table style that switch bold or a colour
+  off (`tests/table-style-cond-off.test.ts`), a row's own cell margins
+  (`tests/row-cell-margin-exception.test.ts`), and colours that are no colour
+  (`tests/colour-attributes.test.ts`).
+- `src/patch.ts`: calls into `src/glad/` for edited paragraphs, pictures, ids, header parts, notes and
+  comments (`tests/para-id.test.ts`, `tests/hf-unlink-copy.test.ts`, `tests/notes.test.ts`,
+  `tests/comments.test.ts`, `tests/svg-image.test.ts`). In its lines: a relationship id written `r:id`,
+  a section without a page size, a header reference written as an element pair
+  (`tests/watermark-spec.test.ts`, `tests/hf-reference-quote-forms.test.ts`).
+- `src/generate.ts`: calls into `src/glad/` for runs with markup around them, cells, kept rows, box
+  content, a turned picture's room and paragraph settings from a clipboard
+  (`tests/ppr-attribute-escaping.test.ts`, `tests/tracked-properties.test.ts`). In its lines: `w:jc` put
+  in schema order, comments and white space in tags (`tests/image-edit.test.ts`,
+  `tests/hostile-input.test.ts`), a list's second and third level
+  (`tests/numbering-defs.test.ts`), `w:em` escaped,
+  a `w:hAnsi` that stands alone kept (`apps/docs/tests/inline-kept.test.ts`), one range around moved text that was changed since.
+- `src/section.ts`: a section's tracked older copy is neither read nor changed; A4 is the page of a
+  section without one. Test: `tests/sections.test.ts`.
+- `src/parse-sdt.ts`: a control nested in a control, and tracked tables in one. Test: `tests/sdt.test.ts`.
+- `src/parse-xml-text.ts`, `src/xml-utils.ts`: references decoded once, characters XML does not allow,
+  line breaks in attributes, a colour that is no colour. Tests: `tests/entity-decoding.test.ts`,
+  `tests/xml-attr-escape.test.ts`, `tests/colour-attributes.test.ts`.
+- `src/blank.ts`, `src/doc-properties.ts`: three styles of our gallery, any page size, settings always
+  written, our name as the application. Test: `tests/blank-template.test.ts`.
+- `src/chart.ts`: colours of the chart area and title, labels off, a workbook that inflates past the
+  limits. Tests: `tests/chart-insert.test.ts`, `tests/chart-workbook-bomb.test.ts`.
+- `src/parse-block-passes.ts`: the order of a drawing at the base. Test: `tests/drawing-shapes-fidelity.test.ts`.
+- `src/parse-drawing-geometry.ts`, `src/parse-vml.ts`, `src/watermark.ts`: line strokes, and WordArt
+  as painted. Tests: `tests/drawing-shapes-fidelity.test.ts`, `tests/watermark-paint.test.ts`.
+- `src/parse-fields.ts`, `src/parse-props.ts`, `src/eq-field.ts`: SET and SYMBOL results, the fields of
+  every reference manager, positional tabs and controls as runs of their own, `zh-Hant-TW`. Tests:
+  `tests/fields-set-symbol.test.ts`, `tests/citation-notes.test.ts`, `tests/inline-sdt.test.ts`.
+- `src/table-style-cells.ts`: the first condition that says so switches bold or a colour on or off.
+  Test: `tests/table-style-cond-off.test.ts`.
+- `src/parse-styles.ts`: Word's own defaults without `w:docDefaults`; bold and colour switched off.
+  Tests: `tests/built-in-doc-defaults.test.ts`, `tests/table-style-cond-off.test.ts`.
+- `src/resolve-props.ts`: `w:numId` 0 takes the list's indent away too.
+- `src/sources.ts`: a corporate author ends with a stop in an APA bibliography.
+- `src/style-upsert.ts`: shading and gallery order of a style. Test: `tests/built-in-style-upsert.test.ts`.
+- `src/text-patch.ts`: a changed number of paragraphs. Test: `tests/text-patch.test.ts`.
+- `src/metafile.ts`, `src/tiff.ts`: limits before the decoders. Test: `tests/tiff-dims.test.ts`.
+- `src/notes.ts`: the indent of a note, and a field without a result at its start. Test: `tests/note-styles.test.ts`.
+- `src/list-markers.ts`: Arabic letters as numbers. Test: `tests/numbering-defs.test.ts`.
+- `src/compare.ts`: a field without a result taken from the other document leaves nothing.
+- `src/resource-cleanup.ts`: the picture under Word's artistic effect. Test: `tests/replace-image-vml.test.ts`.
+- `src/run-picture.ts`: turned and resized in one step. Test: `tests/image-edit.test.ts`.
+- `src/revision-xml.ts`: a table that loses its last row goes.
+- `src/blank.ts`, `src/chart.ts`: JSZip loads with the first zip they write or patch, and
+  `src/index.ts`: the small helpers Docs' first open calls come from `src/glad/page-helpers.ts`
+  (docs/spec/quality.md, What Docs loads only on use). Test: `apps/web/tests/engine-slices.test.ts`.
+- `src/index.ts`, `src/types.ts`: our exports, and fields inside upstream's nested types.
+- `src/zip-load.ts`, `tests/roundtrip.test.ts`: only line breaks, which `bun run format:check` asks for.
+- `tests/compare-leftovers.test.ts`, `tests/compare-merged-columns.test.ts`,
+  `tests/compare.test.ts`: a changed table is its old rows deleted and its new rows inserted, as
+  Word writes it, not one wrapper around the table (docs/spec/docs-source-roundtrip.md).
+- `tests/blank-template.test.ts`, `tests/bugfix-regressions.test.ts`,
+  `tests/built-in-doc-defaults.test.ts`, `tests/caption-number-format.test.ts`,
+  `tests/chart-insert.test.ts`, `tests/comments.test.ts`,
+  `tests/content-loss-pic-caption-cell-math.test.ts`, `tests/deep-nested-table.test.ts`,
+  `tests/drawing-docpr-id.test.ts`, `tests/entity-decoding.test.ts`, `tests/field-display.test.ts`,
+  `tests/font-settings.test.ts`, `tests/header-footer-rich.test.ts`, `tests/helpers/build-docx.ts`,
+  `tests/hf-anchored-textbox.test.ts`, `tests/hf-cell-rewrite.test.ts`,
+  `tests/hf-deleted-content.test.ts`, `tests/hf-field-results.test.ts`, `tests/hf-images.test.ts`,
+  `tests/hf-picture-edit.test.ts`, `tests/hf-picture-empty-rels.test.ts`,
+  `tests/hf-picture-links.test.ts`,
+  `tests/hf-reference-quote-forms.test.ts`, `tests/hf-strip-rows.test.ts`,
+  `tests/hf-variants.test.ts`, `tests/hostile-input.test.ts`, `tests/image-edit.test.ts`,
+  `tests/image-wrap.test.ts`, `tests/insert-and-layout.test.ts`, `tests/linked-image.test.ts`,
+  `tests/math.test.ts`, `tests/mathtype-roundtrip.test.ts`, `tests/metafile-render.test.ts`,
+  `tests/new-cell-picture.test.ts`, `tests/notes.test.ts`, `tests/numbering-defs.test.ts`,
+  `tests/page-rel-v-from.test.ts`, `tests/para-mark-color.test.ts`,
+  `tests/rels-id-quote-styles.test.ts`, `tests/resource-cleanup.test.ts`,
+  `tests/scan-multiple-body.test.ts`, `tests/sdt.test.ts`, `tests/sections.test.ts`,
+  `tests/smartart-ole.test.ts`, `tests/style-link-bidi-defaults.test.ts`,
+  `tests/svg-picture.test.ts`, `tests/table-formula-field.test.ts`,
+  `tests/table-grid-reconcile.test.ts`, `tests/text-patch.test.ts`, `tests/tiff-dims.test.ts`,
+  `tests/verify16-p1p2.test.ts`, `tests/vml-textbox.test.ts`, `tests/w14-text-outline.test.ts`,
+  `tests/watermark-spec.test.ts`, `tests/zip-local-names.test.ts`: cases of ours beside upstream's,
+  and expectations that a change above turns.

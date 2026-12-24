@@ -2,7 +2,7 @@
 // Save As › Save as type (docs/spec/docs-format-entry.md): the formats Docs writes and
 // the encoders that turn the current document into each of them.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import JSZip from 'jszip'
+import type JSZip from 'jszip'
 import type { JSONContent } from '@tiptap/core'
 import type { EditorContext, SaveFormat } from '@gladoffice/platform'
 import { hasLegacyMacros, withMacrosCaution } from '@gladoffice/platform/compound-file'
@@ -12,8 +12,7 @@ import type { DocsExportFormat } from '../renderer/file-export'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { latexParserReady } from '@gladoffice/docs-core/editor/equation'
 import {
-  noteMarker,
-  noteNumbering,
+  notesInHtml,
   notesMarkdown,
   type DocumentNotes,
 } from '@gladoffice/docs-core/export-content'
@@ -183,24 +182,31 @@ export async function encodeDocsAs(
   }
   const document = input.document!()
   if (target === 'txt') return plainText(document, input.notes?.())
-  const numbering = noteNumbering(input.notes?.())
-  const { markdown, diagnostics } = await lossyMarkdown(document, {
+  const exported = await lossyMarkdown(document, {
     styles: input.styles?.(),
-    // a Web Page has no notes: a placeholder would join an address before it
-    noteRef: target === 'md' ? (kind, id) => noteMarker(numbering.label(kind, id)) : undefined,
+    notes: input.notes?.() ?? {},
   })
+  const { diagnostics, notes } = exported
   let text: string
-  if (target === 'md') text = notesMarkdown(markdown, numbering.list())
+  if (target === 'md') text = notesMarkdown(exported.markdown, notes!)
   else {
-    const { markdownToHtml } = await import('@gladoffice/markdown-docx')
-    text = await markdownToHtml(markdown, input.title)
+    const [{ markdownToHtml, renderMathInHtml }, { stripPicturesIn }] = await Promise.all([
+      import('@gladoffice/markdown-docx'),
+      import('@gladoffice/ooxml-repair/picture'),
+    ])
+    text = notesInHtml(
+      await renderMathInHtml(
+        stripPicturesIn(await markdownToHtml(exported.document!, input.title)),
+      ),
+      notes!,
+    )
   }
   return { bytes: new TextEncoder().encode(text), diagnostics }
 }
 
 async function lossyMarkdown(
   document: JSONContent,
-  options: { styles?: StyleMap; noteRef?: (kind: unknown, id: unknown) => string },
+  options: { styles?: StyleMap; notes: DocumentNotes },
 ) {
   // the Markdown writer loads on the first such save (docs-text chunk)
   const { exportMarkdownFile } = await import('../renderer/markdown-files')
@@ -252,7 +258,7 @@ async function repackage(source: Uint8Array, target: DocsFamily): Promise<DocsEn
       diagnostics.push({ code: 'macros-removed', path: 'word/vbaProject.bin', severity: 'warning' })
     }
   }
-  const zip = await JSZip.loadAsync(bytes)
+  const zip = await (await import('jszip')).default.loadAsync(bytes)
   const types = await xmlPart(zip, '[Content_Types].xml')
   const overrides = [...types.document.getElementsByTagNameNS('*', 'Override')]
   const main = overrides.find((node) => node.getAttribute('PartName') === '/word/document.xml')

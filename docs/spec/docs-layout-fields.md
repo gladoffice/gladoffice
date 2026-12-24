@@ -8,13 +8,14 @@ or the file's cached values (Word 2024 on Windows, PDF export, owner check 2026-
 
 ## Absent default run properties
 
-With styles.xml present but no default run properties (`w:docDefaults/w:rPrDefault/w:rPr`),
-Word uses Aptos / DengXian at 12 pt. The Office `corpus-simple.pdf` and
+With styles.xml present but no `w:docDefaults` in it, Word uses Aptos / DengXian at 12 pt. The Office `corpus-simple.pdf` and
 `corpus-fixture-simple.pdf` embed those faces; `pdftotext -bbox` measures the four
 body glyphs at 48 pt wide, and `pdftohtml -xml -zoom 1` reports 12 pt (the review's
 11 pt was approximate). Existing font fallback chains provide both faces.
 Explicit run, character-style and paragraph-style sizes still override this
-display default. A present, empty `w:rPr` retains the existing 10 pt fallback.
+display default. A `w:docDefaults` without `w:rPrDefault` is the same, with the theme's body
+font when the document has a theme; a `w:rPrDefault` that names no Latin font is Times New Roman
+at 10 pt (both GenOffice's measurements in Word).
 Saving an empty font patch must not create empty default run properties or an
 empty docDefaults; existing defaults remain unchanged without a font edit.
 
@@ -28,7 +29,7 @@ Acceptance:
 - `renders fixture-simple.docx with Word's 12pt absent-run defaults`
 - `explicit sizes override absent-run defaults at every level`
 - `present empty run defaults keep the 10pt fallback`
-- `absent run properties use Word defaults without changing paragraph defaults`
+- `document defaults without run properties are Word's own, Aptos 12pt, their paragraph defaults kept`
 
 ## East Asian line boxes
 

@@ -56,14 +56,14 @@ const WORKSHEET = `<?xml version="1.0" encoding="UTF-8"?>
   </sheetData>
 </worksheet>`
 
-async function fixture(): Promise<Buffer> {
+async function fixture(worksheet = WORKSHEET): Promise<Buffer> {
   const zip = new JSZip()
   zip.file('[Content_Types].xml', CONTENT_TYPES)
   zip.file('_rels/.rels', PACKAGE_RELS)
   zip.file('xl/workbook.xml', WORKBOOK)
   zip.file('xl/_rels/workbook.xml.rels', WORKBOOK_RELS)
   zip.file('xl/styles.xml', STYLES)
-  zip.file('xl/worksheets/sheet1.xml', WORKSHEET)
+  zip.file('xl/worksheets/sheet1.xml', worksheet)
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
 
@@ -169,9 +169,11 @@ describe('relayout round trip over a pivot the gateway built', () => {
 
     // First layout edit: rows switch from Region to Product; the same save
     // flags the cache with refreshOnLoad="1".
-    const firstPlan = await planRelayout(withPivot, relayout(cachePath!, 1, ['A', 'B']))
+    const items = ['A', 'B'.repeat(300)]
+    const firstPlan = await planRelayout(withPivot, relayout(cachePath!, 1, items))
     const firstCache = firstPlan.replaced.get(cachePath!)!
     expect(firstCache).toContain('refreshOnLoad="1"')
+    expect(firstCache).toContain('longText="1"')
     const tablePath = [...firstPlan.replaced.keys()].find((path) =>
       /^xl\/pivotTables\//.test(path),
     )!
@@ -185,6 +187,25 @@ describe('relayout round trip over a pivot the gateway built', () => {
       '<rowFields count="1"><field x="0"/></rowFields>',
     )
     expect(secondPlan.replaced.get(cachePath!)).toContain('refreshOnLoad="1"')
+  })
+
+  // docs/spec/editors/spreadsheet.md, Limits
+  it('items over 255 characters stay whole and apart, and the cache says it holds long text', async () => {
+    const [a, b] = ['a', 'b'].map((end) => `${'x'.repeat(255)}${end}`) as [string, string]
+    const long = WORKSHEET.replaceAll('East', a).replaceAll('West', b)
+    const plan = await planAdd(await fixture(long), { ...ADDITION, rowItems: [a, b] })
+    const cache = [...plan.added].filter(([path]) => path.startsWith('xl/pivotCache/pivotCache'))
+    const [definition, records] = ['Definition', 'Records'].map(
+      (part) => cache.find(([path]) => path.includes(part))![1],
+    )
+    expect(definition).toContain(
+      `<sharedItems count="2" longText="1"><s v="${a}"/><s v="${b}"/></sharedItems>`,
+    )
+    expect([...records!.matchAll(/<r>(<[^>]*>)/g)].map(([, item]) => item)).toEqual([
+      '<x v="0"/>',
+      '<x v="1"/>',
+      '<x v="0"/>',
+    ])
   })
 
   // docs/spec/sheets-agent.md, Pivot number format

@@ -12,8 +12,8 @@ import {
   patchTextboxSizes,
   patchShapeStyles,
   patchTextboxParas,
+  blockRunGroups,
   generateTableModelXml,
-  raiseRevisionIds,
   unwrapBlockRevision,
   type Block,
   type ChartDisplay,
@@ -22,7 +22,7 @@ import {
   type ImageWrap,
   type NewChart,
   type NewImage,
-  type SaveBlock,
+  type EditorSaveBlock as SaveBlock,
   type SdtShell,
   type TableModel,
   type TextboxDisplay,
@@ -106,23 +106,12 @@ export function altChunkGroups(originalBlocks: Block[], elements: ElementRanges)
   return groups
 }
 
-const highestIds = new WeakMap<Block[], number>()
-
-/**
- * The highest w:id among the document's blocks, once per opened document: the revisions a
- * cell or text box patch writes while planning take ids above it (the save raises its own
- * sequence too, but in the save worker, after the plan)
- */
-function highestId(blocks: Block[]): number {
-  let highest = highestIds.get(blocks)
-  if (highest === undefined) {
-    highest = 0
-    for (const block of blocks)
-      for (const m of block.originalXml?.matchAll(/\bw:id\s*=\s*["'](\d{1,9})["']/g) ?? [])
-        highest = Math.max(highest, Number(m[1]))
-    highestIds.set(blocks, highest)
-  }
-  return highest
+/** the file's own stacking values were replaced by ranks when it was opened (its XML holds them) */
+function reRankedFile(blocks: Block[]): boolean {
+  return (
+    blocks.some((b) => b.imageZOrderNormalized || b.textboxes?.some((box) => box.zNormalized)) ||
+    blockRunGroups(blocks).some((runs) => runs?.some((run) => run.image?.zOrderNormalized))
+  )
 }
 
 /** a block's own markup, without the tags of a content control it shares with other blocks */
@@ -214,7 +203,6 @@ function* savePlanSteps(
 }
 
 function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, SavePlan, void> {
-  raiseRevisionIds(highestId(originalBlocks))
   const zoteroDoc = keepCommentEnds(normalizeZoteroFieldParts(inputDoc), originalBlocks)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {
@@ -247,8 +235,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     return false
   }
   // the walk only for a re-ranked file: a stepped save must not walk the whole document first
-  const harmonizeZOrders =
-    originalBlocks.some((b) => b.zOrderNormalized) && hasZOrderEdit(zoteroDoc.content)
+  const harmonizeZOrders = reRankedFile(originalBlocks) && hasZOrderEdit(zoteroDoc.content)
   const reRanked = (n: PmNode): PmNode =>
     n.type === 'docInlineImage' && n.attrs?.zNormalized === true
       ? {
@@ -411,7 +398,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         let unpatched = false
         const patched =
           tableTexts && tableTexts !== 'regenerate' && baseXml
-            ? patchTableCellTexts(baseXml, tableTexts, () => (unpatched = true))
+            ? patchTableCellTexts(baseXml, tableTexts, original.table, () => (unpatched = true))
             : null
         if (patched !== null && !unpatched) {
           changedCount++
@@ -513,7 +500,11 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             : null
         const imageReplace =
           original.type === 'image'
-            ? (node.attrs?.imageReplace as { base64: string; mime: string; svg?: string } | null)
+            ? (node.attrs?.imageReplace as {
+                base64: string
+                mime: string
+                svgBase64?: string
+              } | null)
             : null
         if ((imagePatch || imageReplace) && original.originalXml) {
           changedCount++
@@ -574,7 +565,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
                   replaceImage: {
                     base64: imageReplace.base64,
                     mime: imageReplace.mime as NewImage['mime'],
-                    ...(imageReplace.svg ? { svg: imageReplace.svg } : {}),
+                    ...(imageReplace.svgBase64 ? { svgBase64: imageReplace.svgBase64 } : {}),
                     ...(original.imageRId ? { rId: original.imageRId } : {}),
                   },
                 }
