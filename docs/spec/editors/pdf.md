@@ -180,9 +180,13 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   Rare Han, and for Arabic, Hebrew, Thai, Devanagari and Hangul the fonts of
   `@gladoffice/fonts/scripts`) with a ToUnicode map, by the module the visible signature uses
   (`engine/fonts/embedded-text.ts`). Arabic letters are joined and right-to-left text is
-  ordered. Lines wrap at words, or inside a word wider than the box; an automatic size is the
-  largest of PDFium's steps that fits. The stored value stays as it was typed. A field that its
+  ordered. Each field embeds the glyphs of its own text only. Lines wrap at words, or inside a
+  word wider than the box; an automatic size is the largest of PDFium's steps that fits. The stored value stays as it was typed. A field that its
   own font can draw is left to PDFium, and no font is loaded for it.
+  - `/NeedAppearances` asks readers to draw every field again in its own font, which would undo
+    this. When the form has it, all its text, drop-down and list fields are drawn as such a
+    reader would, once, and the saved file no longer asks for it; an incremental save writes
+    that as part of its new revision, so signatures stay valid.
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field
@@ -194,7 +198,10 @@ field` (and Polish and Cyrillic, Arabic, Hebrew, Thai, Korean), `joined letters 
 shapes and right-to-left text runs from the right`, `long text wraps in a multi-line field,
 and an automatic size fits the box`, `alignment and comb cells are those of the field`,
     `a list box and a drop-down show choices in any script`, `a text box shows text in any
-script`, `a character no font has is refused by name, and shows as ? when the file already
+script`, `a syllable typed as separate Korean letters shows whole`, `a field whose own font is a
+subset shows the characters outside it`, `a form that has readers draw its fields again keeps
+the text drawn here`, `a field carries its own characters only, not those of the fields before
+it`, `a character no font has is refused by name, and shows as ? when the file already
 had it`, `without a connection the fill fails with a message, not with an empty field`.
 - **Acceptance:**
   - `pdf opens, annotates, edits text and saves`

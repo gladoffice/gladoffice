@@ -14,6 +14,7 @@ import { appendRevision, streamObject, type RevisionObject } from '../text/pdfdo
 import { ANNOT, readOpacity, rectDifferences } from './annots';
 import { createBlankDocument } from './create';
 import { PdfDocument } from './document';
+import { redrawFields } from './forms';
 import { readAnnotRect } from './links';
 import { readF32, withAlloc, writeF32 } from './memory';
 import { appearanceOf, type UndrawnText } from './undrawn-text';
@@ -151,7 +152,7 @@ function layOut(
   let { size } = frame;
   const place = (line: string, x: number, y: number, start?: number, end?: number) =>
     `1 0 0 1 ${x.toFixed(3)} ${y.toFixed(3)} Tm ${fonts.line(line, start, end).show(String(size))}`;
-  if (layout === 'comb' && zeros.length > 1)
+  if (layout === 'comb' && (zeros.length > 1 || lettersOf(text) === 1))
     return visualOrder(text).map((letter, i) => {
       // past the last cell, as PDFium leaves out what is longer than the field
       const { x, y } = zeros[i] ?? { x: right, y: zero.y };
@@ -159,8 +160,9 @@ function layOut(
     });
   const room = right - left - 2;
   // PDFium's own alignment, from where its `0` is
-  const spare = right - zero.x - ZERO * size * (layout === 'comb' ? lettersOf(text) : 1);
-  const align = zero.x - left <= 6 ? 0 : spare <= 6 ? 1 : 0.5;
+  const before = zero.x - left;
+  const after = right - zero.x - ZERO * size;
+  const align = Math.abs(after - before) < size / 2 ? 0.5 : before < after ? 0 : 1;
   const fit = (at: number): Span[] =>
     layout === 'lines'
       ? wrap(fonts, text, room / at)
@@ -200,7 +202,7 @@ async function setAppearance(
   const [form, wrapper] = [next++, next++];
   const objects: RevisionObject[] = [];
   const opacity = readOpacity(doc, annot);
-  const resources = `<< /Font << ${fonts.fonts(() => next++, objects)} >> /ExtGState << /GS << /CA ${opacity} /ca ${opacity} >> >> >>`;
+  const resources = `<< /Font << ${await fonts.fonts(() => next++, objects)} >> /ExtGState << /GS << /CA ${opacity} /ca ${opacity} >> >> >>`;
   objects.push(
     {
       num: form,
@@ -234,7 +236,11 @@ async function setAppearance(
 }
 
 async function drawText(doc: PdfDocument, annot: number, drawing: UndrawnText): Promise<void> {
-  const { text, layout, render } = drawing;
+  const { layout, render } = drawing;
+  // a Korean syllable typed as its letters has a glyph as a whole only
+  const text = Array.isArray(drawing.text)
+    ? drawing.text.map((label) => label.normalize())
+    : drawing.text.normalize();
   const fonts = new EmbeddedText();
   const show = (block: string, lines: string) =>
     `BT\n${/^[-\d. ]+ (?:g|rg|k)$/m.exec(block)?.[0] ?? ''}\n${lines}\nET`;
@@ -255,7 +261,7 @@ async function drawText(doc: PdfDocument, annot: number, drawing: UndrawnText): 
   } else {
     render(annot, layout === 'comb' ? '0'.repeat(lettersOf(text)) : '0');
     appearance = appearanceOf(doc, annot);
-    render(annot, text);
+    render(annot, drawing.text as string);
     const lines = layOut(fonts, text, drawing, readFrame(doc, annot, appearance)).join('\n');
     appearance = appearance.replace(TEXT, (block) => show(block, lines));
   }
@@ -263,6 +269,7 @@ async function drawText(doc: PdfDocument, annot: number, drawing: UndrawnText): 
 }
 
 export async function drawMissingText(doc: PdfDocument): Promise<void> {
+  if (doc.keepAppearances()) redrawFields(doc);
   const noted = [...doc.undrawnText];
   doc.undrawnText.clear();
   for (const [id, drawing] of noted) {

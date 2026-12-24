@@ -6,7 +6,8 @@
  * composite font from the subset the editor already makes for the text.
  */
 import { postscriptName, table } from '@gladoffice/fonts/sfnt';
-import { SCRIPTS } from '@gladoffice/fonts/scripts';
+import { scriptRuns } from '@gladoffice/fonts/scripts';
+import type { GlyphCodes } from '@gladoffice/pdf-text/shaping';
 import { sha256Hex } from '@gladoffice/platform/sha256';
 import {
   ensureFamilyFont,
@@ -15,6 +16,7 @@ import {
   fallbackSegments,
   FallbackFontError,
   familyFontFor,
+  subsetOf,
   type FallbackFont,
 } from './fallback';
 import { concatBytes, fromLatin1 } from '../text/pdfdoc/bytes';
@@ -25,91 +27,41 @@ export const HELVETICA = /^[\x20-\x7e\xa0-\xff]*$/;
 
 /** Needs joining, mark positions or right-to-left order, which only `shaping` gives. */
 const SHAPED = /[\p{scx=Arabic}\p{scx=Hebrew}\p{scx=Thai}\p{scx=Devanagari}]/u;
-/** The scripts neither Noto Sans nor the regional Chinese and Japanese fonts draw. */
-const SCRIPT_FAMILIES = SCRIPTS.flatMap(({ name, re, fallback: family }) => {
-  if (name === 'Hangul') return [{ re, family }];
-  // with the marks and punctuation a script shares, such as the Arabic comma
-  return SHAPED.source.includes(`=${name}`)
-    ? [{ re: new RegExp(`\\p{scx=${name}}`, 'u'), family }]
-    : [];
-});
-/** The accents Latin shares with Hebrew stay with Noto Sans. */
-const familyOf = (ch: string) =>
-  /[\u0300-\u036f]/.test(ch) ? undefined : SCRIPT_FAMILIES.find(({ re }) => re.test(ch))?.family;
+/** Scripts that Noto Sans and the regional fonts draw; `scriptRuns` names the others' fonts. */
+const DRAWN = ['japanese', 'greek', 'cyrillic'];
 const IGNORABLE = /\p{Default_Ignorable_Code_Point}/gu;
 
+type Shaping = typeof import('@gladoffice/pdf-text/shaping');
 type Fontkit = Awaited<ReturnType<(typeof import('@gladoffice/pdf-text/faces'))['loadFontkit']>>;
-let shaping: (typeof import('@gladoffice/pdf-text/shaping') & { fontkit: Fontkit }) | undefined;
+let shaping: Shaping | undefined;
+let fontkit: Fontkit | undefined;
 
 /**
  * Prepare the fonts (and for right-to-left and joined scripts the shaper) `text` needs. Throws
  * `FallbackFontError`: `download`, or `coverage` once every other character is ready.
  */
 export async function prepareText(text: string): Promise<void> {
-  const chars = [...new Set(text.replace(IGNORABLE, ''))];
+  const wanted = new Map([['', ' ?\xa0']]);
+  for (const run of scriptRuns(DRAWN, text.normalize().replace(IGNORABLE, ''))) {
+    const family = run.fallback ?? '';
+    wanted.set(family, (wanted.get(family) ?? '') + run.text);
+  }
+  try {
+    shaping ??= await import('@gladoffice/pdf-text/shaping');
+    if (SHAPED.test(text))
+      fontkit ??= await (await import('@gladoffice/pdf-text/faces')).loadFontkit();
+  } catch {
+    throw new FallbackFontError('download', text);
+  }
   let missing = '';
-  for (const { family } of SCRIPT_FAMILIES) {
-    const own = chars.filter((ch) => familyOf(ch) === family).join('');
-    if (own && (await ensureFamilyFont(family, `${own} \u200c\u200d`)))
-      throw new FallbackFontError('download', own);
-    missing += [...own].filter((ch) => !familyFontFor(family, ch)).join('');
+  for (const [family, chars] of wanted) {
+    if (!family) continue;
+    if (await ensureFamilyFont(family, `${chars}\u200c\u200d`))
+      throw new FallbackFontError('download', chars);
+    missing += [...new Set(chars)].filter((ch) => !familyFontFor(family, ch)).join('');
   }
-  if (SHAPED.test(text) && !shaping) {
-    try {
-      const [module, { loadFontkit }] = await Promise.all([
-        import('@gladoffice/pdf-text/shaping'),
-        import('@gladoffice/pdf-text/faces'),
-      ]);
-      shaping = { ...module, fontkit: await loadFontkit() };
-    } catch {
-      throw new FallbackFontError('download', text);
-    }
-  }
-  // `?` stands for a character without a font; the no-break space has even ASCII prepared
-  await ensureFontsForText(`${chars.filter((ch) => !familyOf(ch)).join('')}?\xa0`);
+  await ensureFontsForText(wanted.get('')!);
   if (missing) throw new FallbackFontError('coverage', missing);
-}
-
-const hex4 = (n: number) => n.toString(16).padStart(4, '0').toUpperCase();
-const utf16Hex = (text: string) =>
-  Array.from({ length: text.length }, (_, i) => hex4(text.charCodeAt(i))).join('');
-
-/** A glyph as the content writes it: one code for each (glyph, text) pair, as letters of
- *  Arabic share an outline. */
-interface Code {
-  code: number;
-  glyph: number;
-  text: string;
-}
-
-function toUnicode(codes: Code[]): Uint8Array {
-  const entries = codes.flatMap(({ code, text }) =>
-    text ? [`<${hex4(code)}> <${utf16Hex(text)}>`] : [],
-  );
-  const blocks: string[] = [];
-  // a bfchar block holds at most 100 entries (PDF 32000-1, 9.10.3)
-  for (let i = 0; i < entries.length; i += 100) {
-    const block = entries.slice(i, i + 100);
-    blocks.push(`${block.length} beginbfchar\n${block.join('\n')}\nendbfchar`);
-  }
-  return fromLatin1(
-    [
-      '/CIDInit /ProcSet findresource begin',
-      '12 dict begin',
-      'begincmap',
-      '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def',
-      '/CMapName /Adobe-Identity-UCS def',
-      '/CMapType 2 def',
-      '1 begincodespacerange',
-      '<0000> <FFFF>',
-      'endcodespacerange',
-      ...blocks,
-      'endcmap',
-      'CMapName currentdict /CMap defineresource pop',
-      'end',
-      'end',
-    ].join('\n'),
-  );
 }
 
 interface Metrics {
@@ -145,7 +97,7 @@ function readMetrics({ family, bytes }: FallbackFont): Metrics {
 interface UsedFont extends Metrics {
   name: string;
   bytes: Uint8Array;
-  codes: Map<string, Code>;
+  codes: GlyphCodes;
   shape(text: string, rtl: boolean): Shape;
 }
 
@@ -157,10 +109,10 @@ interface Shape {
 
 function useFont(name: string, font: FallbackFont): UsedFont {
   const metrics = readMetrics(font);
-  const parsed = shaping?.fontkit.create(font.bytes);
+  const parsed = fontkit?.create(font.bytes);
   const shape = (text: string, rtl: boolean): Shape => {
-    if (shaping && parsed) {
-      const { glyphs, advance, unitsPerEm } = shaping.shapeText(parsed, text, rtl ? 'rtl' : 'ltr');
+    if (parsed) {
+      const { glyphs, advance, unitsPerEm } = shaping!.shapeText(parsed, text, rtl ? 'rtl' : 'ltr');
       const scale = 1000 / unitsPerEm;
       return {
         glyphs: glyphs.map((g) => ({ id: g.id, text: g.text, x: g.x * scale, y: g.y * scale })),
@@ -176,12 +128,18 @@ function useFont(name: string, font: FallbackFont): UsedFont {
     });
     return { glyphs, width };
   };
-  return { ...metrics, name, bytes: font.bytes, codes: new Map(), shape };
+  return { ...metrics, name, bytes: font.bytes, codes: new shaping!.GlyphCodes(), shape };
 }
 
-function compositeFont(font: UsedFont, allocate: () => number, objects: RevisionObject[]): number {
-  const { bytes, bbox, ascent, descent } = font;
-  const codes = [...font.codes.values()];
+async function compositeFont(
+  font: UsedFont,
+  allocate: () => number,
+  objects: RevisionObject[],
+): Promise<number> {
+  const { bbox, ascent, descent } = font;
+  const ids = font.codes.entries.map(({ id }) => id);
+  // the prepared font grows with every text of the session: only this one's glyphs go in
+  const bytes = await subsetOf(font.bytes, '', ids);
   // A subset's name starts with six capital letters (PDF 32000-1, 9.6.4).
   const tag = [...sha256Hex(bytes).slice(0, 6)]
     .map((c) => String.fromCharCode(65 + parseInt(c, 16)))
@@ -201,9 +159,7 @@ function compositeFont(font: UsedFont, allocate: () => number, objects: Revision
     {
       num: cidFont,
       body: fromLatin1(
-        `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${name} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /W [1 [${codes
-          .map(({ glyph }) => font.advance(glyph))
-          .join(' ')}]] /CIDToGIDMap ${glyphs} 0 R >>`,
+        `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${name} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /W [1 [${ids.map(font.advance).join(' ')}]] /CIDToGIDMap ${glyphs} 0 R >>`,
       ),
     },
     {
@@ -213,15 +169,12 @@ function compositeFont(font: UsedFont, allocate: () => number, objects: Revision
       ),
     },
     { num: file, body: streamObject(`<< /Length1 ${bytes.length} >>`, bytes) },
-    { num: unicode, body: streamObject('<< >>', toUnicode(codes)) },
+    { num: unicode, body: streamObject('<< >>', fromLatin1(font.codes.toUnicode())) },
     {
       num: glyphs,
       body: streamObject(
         '<< >>',
-        concatBytes([
-          new Uint8Array(2),
-          ...codes.map(({ glyph }) => Uint8Array.of(glyph >> 8, glyph & 255)),
-        ]),
+        concatBytes([0, ...ids].map((id) => Uint8Array.of(id >> 8, id & 255))),
       ),
     },
   );
@@ -229,39 +182,23 @@ function compositeFont(font: UsedFont, allocate: () => number, objects: Revision
 }
 
 function show(font: UsedFont, { glyphs, width }: Shape, size: string): string {
-  let out = `/${font.name} ${size} Tf`;
-  let array = '';
   let pen = 0;
   let rise = 0;
   const moveTo = (x: number) => {
     const by = Math.round(pen - x);
-    if (by) array += ` ${by} `;
     pen -= by;
+    return by ? ` ${by} ` : '';
   };
-  const flush = () => {
-    if (array) out += ` [${array}] TJ`;
-    array = '';
-  };
-  for (const glyph of glyphs) {
-    if (Math.abs(glyph.y - rise) > 0.5) {
-      flush();
-      rise = glyph.y;
-      out += ` ${((rise * Number(size)) / 1000).toFixed(3)} Ts`;
-    }
-    const key = `${glyph.id}:${glyph.text}`;
-    let entry = font.codes.get(key);
-    if (!entry)
-      font.codes.set(
-        key,
-        (entry = { code: font.codes.size + 1, glyph: glyph.id, text: glyph.text }),
-      );
-    moveTo(glyph.x);
-    array += `<${hex4(entry.code)}>`;
-    pen += font.advance(glyph.id);
-  }
-  moveTo(width);
-  flush();
-  return rise ? `${out} 0 Ts` : out;
+  const drawn = glyphs.map(({ id, text, x, y }) => {
+    const lift = Math.abs(y - rise) > 0.5 ? ` ${((y * Number(size)) / 1000).toFixed(3)} Ts` : '';
+    if (lift) rise = y;
+    // readers guess a character for a part of a letter without one: a joiner shows nothing
+    const glyph = `${moveTo(x)}<${font.codes.code(id, text || '\u200d')}>`;
+    pen += font.advance(id);
+    return `${lift} [${glyph}] TJ`;
+  });
+  const line = `${drawn.join('')} [${moveTo(width)}] TJ`.replaceAll('] TJ [', '');
+  return `/${font.name} ${size} Tf${line}${rise ? ' 0 Ts' : ''}`;
 }
 
 interface TextLine {
@@ -272,8 +209,8 @@ interface TextLine {
 }
 
 const directionRuns = (text: string, start = 0, end = text.length) =>
-  shaping && SHAPED.test(text) && end > start
-    ? shaping.bidiRuns(text, undefined, start, end)
+  SHAPED.test(text) && end > start
+    ? shaping!.bidiRuns(text, undefined, start, end)
     : [{ start, end, direction: 'ltr' }];
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
@@ -289,6 +226,7 @@ export function visualOrder(text: string): string[] {
 /** The lines of one appearance and the fonts they use; `prepareText` comes first. */
 export class EmbeddedText {
   private used = new Map<FallbackFont, UsedFont>();
+  private lines = new Map<string, TextLine>();
 
   /** `helvetica` draws the parts it can instead of a fallback font (their width counts 0). */
   constructor(private helvetica?: (text: string, size: string) => string) {}
@@ -303,29 +241,29 @@ export class EmbeddedText {
   private parts(text: string, start: number, end: number) {
     return directionRuns(text, start, end).flatMap((run) => {
       const rtl = run.direction === 'rtl';
-      const pieces: { text: string; family: string | undefined }[] = [];
-      for (const ch of text.slice(run.start, run.end)) {
-        const last = pieces.at(-1);
-        const family = familyOf(ch);
-        // a space or a mark stays with the word it follows
-        if (last && (last.family === family || /[\s\p{Script=Inherited}]/u.test(ch)))
-          last.text += ch;
-        else pieces.push({ text: ch, family });
-      }
-      const parts = pieces.flatMap(({ text: piece, family }) =>
-        fallbackSegments(piece, family).flatMap((part) => {
+      const parts = scriptRuns(DRAWN, text.slice(run.start, run.end)).flatMap((piece) => {
+        const family = piece.fallback ?? undefined;
+        return fallbackSegments(piece.text, family).flatMap((part) => {
           const font = (family && familyFontFor(family, part)) || fallbackFontFor(part);
           if (font) return [{ text: part, rtl, font }];
           const shown = part.replace(IGNORABLE, '').replace(/[^\s]/gu, '?');
           return shown ? [{ text: shown, rtl, font: fallbackFontFor(shown) }] : [];
-        }),
-      );
+        });
+      });
       return rtl ? parts.reverse() : parts;
     });
   }
 
   /** The characters of `text` from `start` to `end`, in the direction the whole text has. */
   line(text: string, start = 0, end = text.length): TextLine {
+    // a line is wrapped again for each size tried
+    const key = `${start} ${end} ${text}`;
+    const laid = this.lines.get(key) ?? this.layLine(text, start, end);
+    this.lines.set(key, laid);
+    return laid;
+  }
+
+  private layLine(text: string, start: number, end: number): TextLine {
     let width = 0;
     const shows = this.parts(text.replace(/\p{Cc}/gu, ' '), start, end).map((part) => {
       if (this.helvetica && (!part.font || HELVETICA.test(part.text)))
@@ -340,10 +278,11 @@ export class EmbeddedText {
   }
 
   /** The `/Font` entries of the lines shown so far; their objects are added to `objects`. */
-  fonts(allocate: () => number, objects: RevisionObject[]): string {
-    return [...this.used.values()]
-      .filter((font) => font.codes.size)
-      .map((font) => `/${font.name} ${compositeFont(font, allocate, objects)} 0 R`)
-      .join(' ');
+  async fonts(allocate: () => number, objects: RevisionObject[]): Promise<string> {
+    let entries = '';
+    for (const font of this.used.values())
+      if (font.codes.entries.length)
+        entries += `/${font.name} ${await compositeFont(font, allocate, objects)} 0 R `;
+    return entries;
   }
 }

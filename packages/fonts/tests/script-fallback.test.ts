@@ -19,6 +19,11 @@ describe('script fallback', () => {
       { text: 'แสงทอง', family: 'Noto Sans Thai' },
       { text: '老师', family: 'Noto Sans SC' },
     ])
+    // the Arabic comma, which other scripts share
+    expect(fallbackRuns('Inter', 'نعم، لا')[0]).toEqual({
+      text: 'نعم،',
+      family: 'Noto Sans Arabic',
+    })
     // an Arabic vowel sign (a combining mark of no script) stays with its letter
     expect(fallbackRuns('Noto Serif SC', 'كَتَبَ')).toEqual([
       { text: 'كَتَبَ', family: 'Noto Sans Arabic' },

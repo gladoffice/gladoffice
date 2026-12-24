@@ -39,11 +39,11 @@ export async function appearanceText(
       if (!(error instanceof FallbackFontError && error.reason === 'coverage')) throw error;
     }
   const shown = lines.map((line) =>
-    HELVETICA.test(line) ? helv(line) : text.line(line).show(size),
+    HELVETICA.test(line) ? helv(line) : text.line(line.normalize()).show(size),
   );
   return {
     lines: shown,
-    fonts: `/Helv ${helvetica} 0 R ${text.fonts(allocate, objects)}`,
+    fonts: `/Helv ${helvetica} 0 R ${await text.fonts(allocate, objects)}`,
     objects,
   };
 }

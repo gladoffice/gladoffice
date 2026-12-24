@@ -6,7 +6,7 @@
  */
 
 /**
- * Each script a text may contain, the catalogue tags (Google Fonts subset names) of a
+ * Each script a text may contain (with the punctuation it shares, as the Arabic comma), the catalogue tags (Google Fonts subset names) of a
  * family that draws it, and the GladOffice family that draws it otherwise.
  */
 export const SCRIPTS = [
@@ -23,11 +23,11 @@ export const SCRIPTS = [
     fallback: 'Noto Sans JP',
   },
   { name: 'Hangul', re: /\p{Script=Hangul}/u, tags: ['korean'], fallback: 'Noto Sans KR' },
-  { name: 'Arabic', re: /\p{Script=Arabic}/u, tags: ['arabic'], fallback: 'Noto Sans Arabic' },
+  { name: 'Arabic', re: /\p{scx=Arabic}/u, tags: ['arabic'], fallback: 'Noto Sans Arabic' },
   { name: 'Thai', re: /\p{Script=Thai}/u, tags: ['thai'], fallback: 'Noto Sans Thai' },
   {
     name: 'Devanagari',
-    re: /\p{Script=Devanagari}/u,
+    re: /\p{scx=Devanagari}/u,
     tags: ['devanagari'],
     fallback: 'Noto Sans Devanagari',
   },

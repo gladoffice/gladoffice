@@ -484,6 +484,16 @@ function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: bo
   }
 }
 
+/** Draw what every field holds, except in those with text still to be drawn. */
+export function redrawFields(doc: PdfDocument): void {
+  const drawn = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX, FIELD.LISTBOX]);
+  for (const { pageIndex, field } of allFields(doc))
+    withWidget(doc, pageIndex, field.index, (annot) => {
+      if (drawn.has(field.type) && !doc.undrawnText.has(doc.m.EPDFAnnot_GetObjectNumber(annot)))
+        drawField(doc, pageIndex, annot, false);
+    });
+}
+
 /** Draw a field's value in every widget that shows it. */
 function redrawField(doc: PdfDocument, pageIndex: number, annot: number, typed: boolean): void {
   const m = doc.m;

@@ -24,13 +24,16 @@ export function appearanceOf(doc: PdfDocument, annot: number): string {
   return readUtf16(doc.m, (buf, len) => doc.m.FPDFAnnot_GetAP(annot, 0, buf, len));
 }
 
-/** Whether the strings PDFium wrote hold every character of `text` (two bytes each in a CID font). */
+/** Whether the strings PDFium wrote hold every character of `text`. */
 function drawnFully(appearance: string, text: string): boolean {
   const drawn = [...appearance.matchAll(/\(((?:\\.|[^\\)])*)\) Tj/gs)]
     .map((match) => match[1]!.replace(/\\(.)/gs, '$1'))
     .join('');
   const count = (s: string) => s.replace(/[\s\p{Cc}\p{Cf}]/gu, '').length;
-  return count(drawn) >= count(text) || drawn.length >= 2 * count(text);
+  // a CID font has two bytes for each, and zeros for one it lacks
+  return drawn.length > text.length
+    ? drawn.length >= 2 * count(text) && !/^(?:..)*?\0\0/s.test(drawn)
+    : count(drawn) >= count(text);
 }
 
 /** Note what PDFium left out of the appearance it has just drawn for `annot`. */

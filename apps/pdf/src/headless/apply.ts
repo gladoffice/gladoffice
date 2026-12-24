@@ -464,7 +464,7 @@ function failure(index: number, op: string, err: unknown, def?: PdfHeadlessOp): 
   if (err instanceof Rejected)
     return { index, op, error: err.message, reason: err.reason, ...usage, ...err.extra };
   const message =
-    err instanceof FallbackFontError
+    err instanceof FallbackFontError && err.reason === 'coverage'
       ? `The text could not render these characters: ${err.characters}.`
       : isPdfError(err)
         ? err.message

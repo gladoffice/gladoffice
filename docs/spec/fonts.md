@@ -678,7 +678,8 @@ page's CJK and Arabic fallbacks`).
     or bold), fetched from our origin on first use, so it no longer falls back to a
     standard PDF font.
   - Its CJK fallback uses the GladOffice Noto Sans SC, TC and JP families through
-    `sfntBytes`; the bundled `NotoSansSC/TC/JP-Regular.ttf` files are deleted.
+    `sfntBytes`; the bundled `NotoSansSC/TC/JP-Regular.ttf` files are deleted. It is asked
+    for every character the Latin fallback lacks, as it has symbols too (→, ㎡, ①).
     `RareHan.ttf.gz` and `NotoSans-Regular.ttf` stay, since no GladOffice family covers
     them; they too are embedded only as subsets (HarfBuzz, as `sfntBytes` does).
     Historical comparison on 2026-10-14, before the static CJK slice refresh above
