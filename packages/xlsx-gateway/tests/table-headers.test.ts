@@ -135,6 +135,105 @@ describe('table headers', () => {
     expect(again.report).toContain('SUM(Sales[Amount])')
   })
 
+  describe('a table on a dragged block', () => {
+    const area = (startRow: number, endRow: number, startColumn: number, endColumn: number) => ({
+      startRow,
+      endRow,
+      startColumn,
+      endColumn,
+    })
+    const drag = (from: ReturnType<typeof area>, rows: number, columns: number) => ({
+      kind: 'move-range' as const,
+      from,
+      to: area(
+        from.startRow + rows,
+        from.endRow + rows,
+        from.startColumn + columns,
+        from.endColumn + columns,
+      ),
+    })
+    const headers = (row: number, column: number, names: string[]) =>
+      names.map((name, at) => edit(column + at, name, {}, row))
+    const sorted = (xml: string) =>
+      xml.replace(
+        '<autoFilter ref="A1:C3"/>',
+        () =>
+          '<autoFilter ref="A1:C3"><filterColumn colId="1"><top10 val="3"/></filterColumn></autoFilter>' +
+          '<sortState ref="A2:C3"><sortCondition ref="B2:B3"/></sortState>',
+      )
+
+    it('goes along with its filter and its sort, and keeps its columns', async () => {
+      const ops = [{ sheetName: 'Data', ops: [drag(area(0, 2, 0, 2), 4, 5)] }]
+      const edits = [
+        ...headers(0, 0, ['', '', '']).map((one) => ({ ...one, cell: { value: null } })),
+        ...headers(4, 5, ['Item', 'Amount', 'Tax']),
+      ]
+      // Excel leaves the sort of a table that got shorter past its edge
+      const longer = (xml: string) => sorted(xml).replace('B2:B3', () => 'B2:B9')
+      const saved = await save(await book(longer), edits, ops)
+      expect(saved.names).toEqual(['Item', 'Amount', 'Tax'])
+      expect(saved.table).toContain(' ref="F5:H7">')
+      expect(saved.table).toContain('<autoFilter ref="F5:H7"><filterColumn colId="1">')
+      expect(saved.table).toContain('<sortState ref="F6:H7"><sortCondition ref="G6:G13"/>')
+      expect(saved.header('A1')).toBeUndefined()
+      expect(saved.report).toContain('SUM(Sales[Amount])')
+    })
+
+    it('stays when the block takes only a part of it, with its filter and its sort', async () => {
+      const ops = [{ sheetName: 'Data', ops: [drag(area(0, 2, 1, 2), 0, 5)] }]
+      const saved = await save(await book(sorted), headers(0, 6, ['Amount', 'Tax']), ops)
+      for (const ref of ['A1:C3', 'A2:C3', 'B2:B3']) expect(saved.table).toContain(` ref="${ref}"`)
+    })
+
+    it('takes along a column inserted before', async () => {
+      const insert = { kind: 'insert-cols', index: 1, count: 1 } as const
+      const ops = [{ sheetName: 'Data', ops: [insert, drag(area(0, 2, 0, 3), 4, 0)] }]
+      const saved = await save(await book(sorted), headers(4, 0, ['Item']), ops)
+      expect(saved.table).toContain('<autoFilter ref="A5:D7"><filterColumn colId="2">')
+      expect(saved.names).toEqual(['Item', 'Column1', 'Amount', 'Tax'])
+      expect(saved.header('B5')).toBe('Column1')
+      expect(saved.header('B1')).toBeUndefined()
+    })
+
+    it('has the header of a new column where it stands after all operations', async () => {
+      const saved = await save(
+        await book(),
+        [],
+        [
+          { sheetName: 'Data', ops: [{ kind: 'insert-cols', index: 1, count: 1 }] },
+          { sheetName: 'Report', ops: [{ kind: 'insert-rows', index: 0, count: 1 }] },
+          { sheetName: 'Data', ops: [{ kind: 'insert-rows', index: 0, count: 2 }] },
+        ],
+      )
+      expect(saved.names).toEqual(['Item', 'Column1', 'Amount', 'Tax'])
+      expect([saved.header('B1'), saved.header('B3')]).toEqual([undefined, 'Column1'])
+    })
+
+    it('is refused where another table stands', async () => {
+      const zip = await JSZip.loadAsync(await book())
+      const part = async (path: string, edit: (xml: string) => string) =>
+        zip.file(path, edit(await zip.file(path)!.async('string')))
+      await part('xl/worksheets/sheet1.xml', (xml) =>
+        xml.replace('</tableParts>', () => '<tablePart r:id="rId2"/></tableParts>'),
+      )
+      await part('xl/worksheets/_rels/sheet1.xml.rels', () =>
+        relationships(
+          ['rId1', 'table', '../tables/table1.xml'],
+          ['rId2', 'table', '../tables/table2.xml'],
+        ),
+      )
+      zip.file(
+        'xl/tables/table2.xml',
+        `<table xmlns="${MAIN}" id="2" name="Costs" displayName="Costs" ref="F1:F3"><tableColumns count="1"><tableColumn id="1" name="Cost"/></tableColumns></table>`,
+      )
+      const source = await zip.generateAsync({ type: 'nodebuffer' })
+      const ops = [{ sheetName: 'Data', ops: [drag(area(0, 2, 0, 2), 0, 4)] }]
+      await expect(save(source, headers(0, 4, ['Item', 'Amount', 'Tax']), ops)).rejects.toThrow(
+        'Table "Costs" would overlap another table',
+      )
+    })
+  })
+
   it('an emptied header gets a ColumnN name, a duplicate one a number, as in Excel', async () => {
     const saved = await save(await book(), [edit(0, null), edit(1, 'tax')])
     expect(saved.names).toEqual(['Column1', 'tax2', 'Tax'])

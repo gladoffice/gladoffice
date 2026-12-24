@@ -2,6 +2,7 @@
 // The journal when cells move (docs/spec/editors/spreadsheet.md, Moved references): the move
 // is one operation, and what the user wrote goes along with it, formulas rewritten as in the
 // file. The file's own cells never go from the journal into the file.
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import {
   cellMover,
   moveFormula,
@@ -9,10 +10,11 @@ import {
   type Move,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf, type CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
-import type { WorkbookStructuralOp } from '../shared/desktop-api'
+import type { WorkbookStructuralOp, WorkbookTableAdd } from '../shared/desktop-api'
 import {
   bulkConstantFillValueAt,
   isSheetRemoved,
+  updateTableAdd,
   type EditJournal,
   type JournalBulkConstantFill,
   type JournalEntry,
@@ -252,6 +254,8 @@ export function pushOperation(
 /** what recording an operation did, for its Undo */
 interface Recorded {
   readonly entries: MovedEntries
+  /** the tables made in this session that went along, where they were */
+  readonly tables: readonly WorkbookTableAdd[]
   readonly unspread: () => void
 }
 const recordedMoves = new WeakMap<CellMoveOp, Recorded>()
@@ -275,6 +279,8 @@ export function recordMovedCells(
     const back = inverseOf(move)!
     moveEntries(journal, names, back, past?.entries)
     past?.unspread()
+    for (const { name, area } of past?.tables ?? [])
+      updateTableAdd(journal, sheetId, name, { area })
     // a copy of either sheet, itself undone by now, keeps it for its Redo
     removeStructuralOp(journal, sheetId, op)
     const arrived = journal.arrivals.get(receiver) ?? []
@@ -287,7 +293,10 @@ export function recordMovedCells(
   }
   const unspread = [...new Set([sheetId, receiver])].map((id) => spreadFills(journal, id))
   const entries = moveEntries(journal, names, move)
-  recordedMoves.set(op, { entries, unspread: () => unspread.forEach((back) => back()) })
+  const tables = journal.tableAdds.filter((table) => table.sheetId === sheetId)
+  for (const { name, area } of tables)
+    updateTableAdd(journal, sheetId, name, { area: shiftCellArea(area, [op])! })
+  recordedMoves.set(op, { entries, tables, unspread: () => unspread.forEach((back) => back()) })
   pushOperation(journal, sheetId, op)
   if (receiver !== sheetId)
     journal.arrivals.set(receiver, [...(journal.arrivals.get(receiver) ?? []), op])

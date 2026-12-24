@@ -10,7 +10,10 @@ import {
   toDisposable,
   Tools,
   UniverInstanceType,
+  type ICommandInfo,
   type IMutationInfo,
+  type Injector,
+  type IRange,
   type Workbook,
   type Worksheet,
 } from '@univerjs/core'
@@ -31,6 +34,13 @@ import {
   UpdateRuleType,
 } from '@univerjs/data-validation'
 import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
+import {
+  AddSheetTableMutation,
+  DeleteSheetTableMutation,
+  TableManager,
+} from '@univerjs/preset-sheets-table'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { Move } from '@gladoffice/xlsx-gateway/glad/move-references'
 import {
   CF_MUTATIONS,
@@ -167,6 +177,49 @@ function moveValidations(
   return { redos, undos }
 }
 
+/** Rows deleted around rows a filter hides: Univer takes the notes of these for deleted too. What
+ *  is not deleted is left to the note plugin's second pass. */
+function onlyDeletedNotes(undos: readonly IMutationInfo[], hidden: (row: number) => boolean) {
+  type Params = { note?: { id: string }; noteId?: string; row?: number }
+  const deleted = undos.flatMap(({ params }) => {
+    const { note, row } = params as Params
+    return note && row !== undefined && !hidden(row) ? note.id : []
+  })
+  return ({ id, params }: IMutationInfo) => {
+    const { note, noteId = note?.id } = params as Params
+    return !NOTE_MUTATIONS.has(id) || (!('newPosition' in params!) && deleted.includes(noteId!))
+  }
+}
+
+/** Univer's tables stay where they are when cells move by themselves; in the file one goes along
+ *  whose cells all go, on its sheet. */
+function moveTables(injector: Injector, unitId: string, known: GridMove | undefined) {
+  const { op, sheetId: subUnitId = '' } = known ?? {}
+  if (!op || op.kind === 'remove-sheet' || !injector.has(TableManager)) return []
+  const tables = injector.get(TableManager).getTablesBySubunitId(unitId, subUnitId)
+  return tables.map((table) => {
+    const { id: tableId, name, range, columns, options: more, filters } = table.toJSON()
+    const header = columns.map((column) => column.displayName)
+    const options = { ...more, columns, filters: filters.tableColumnFilterList }
+    const at = { unitId, subUnitId, tableId }
+    const area = shiftCellArea(range, [op])!
+    const stays = area.startRow === range.startRow && area.startColumn === range.startColumn
+    const put = (range: IRange): IMutationInfo[] => [
+      { id: DeleteSheetTableMutation.id, params: at },
+      { id: AddSheetTableMutation.id, params: { ...at, name, header, range, options } },
+    ]
+    return { area, redos: stays ? [] : put(area), undos: stays ? [] : put(range) }
+  })
+}
+
+/** Whether a dragged block would lay a table over another, which no file can hold. */
+export function laysTableOnTable(runtime: UniverRuntime, info: ICommandInfo) {
+  const unitId = runtime.univerAPI.getActiveWorkbook()!.getId()
+  const injector = runtime.univer.__getInjector()
+  const tables = moveTables(injector, unitId, gridMoveOf(info, undefined, injector))
+  return tables.some((a, at) => tables.slice(at + 1).some((b) => areasOverlap(a.area, b.area)))
+}
+
 const isRule = ({ id }: IMutationInfo): boolean => CF_MUTATIONS.has(id) || DV_MUTATIONS.has(id)
 const isMark = (info: IMutationInfo): boolean =>
   isRule(info) ||
@@ -219,6 +272,7 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
       injector.has(ConditionalFormattingRuleModel) && injector.get(ConditionalFormattingRuleModel)
     const validations =
       injector.has(SheetDataValidationModel) && injector.get(SheetDataValidationModel)
+    moveTables(injector, unitId, known).forEach(add)
     for (const sheet of workbook.getSheets()) {
       if (formats)
         add(
@@ -228,8 +282,13 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
         )
       if (validations) add(moveValidations(validations, unitId, sheet, moves))
     }
+    const losesRows = moves.some((move) => move.kind === 'delete' && move.axis === 'row')
+    const sheet = losesRows && workbook.getSheetBySheetId(known.sheetId)
+    const counts = sheet
+      ? onlyDeletedNotes(result.undos, (row) => sheet.getRowFiltered(row))
+      : () => true
     const others = (list: IMutationInfo[] | undefined) =>
-      (list ?? []).filter((mutation) => !isRule(mutation))
+      (list ?? []).filter((mutation) => !isRule(mutation) && counts(mutation))
     const all = {
       preRedos: others(result.preRedos),
       redos: [...others(result.redos), ...rules.redos],

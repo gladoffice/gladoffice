@@ -20,6 +20,7 @@ import {
 } from '../univer-state'
 import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
+import { laysTableOnTable } from '../line-moves'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import {
@@ -826,6 +827,12 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       ) {
         event.cancel = true
         setMessage(t('appPivotSheetNoMove'))
+        return
+      }
+      if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, event)) {
+        event.cancel = true
+        const locale = runtime.univer.__getInjector().get(LocaleService)
+        setMessage(locale.t('sheets-table-ui.tableRangeWithOtherTableError'))
         return
       }
       if (

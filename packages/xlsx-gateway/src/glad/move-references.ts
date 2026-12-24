@@ -417,6 +417,36 @@ export function ownCell(kind: Rule['kind'], areas: readonly Area[]): Area {
   )
 }
 
+/** `area` in rectangles that lie inside `block` or outside it. */
+function cutOut(area: Area, block: Area): Area[] {
+  const apart = AXES.some((axis) => {
+    const [[start, end], [from, to]] = [spanOf(area, axis), spanOf(block, axis)]
+    return start > to || end < from
+  })
+  if (apart) return [area]
+  return cutSpan(spanOf(area, 'row'), [block.startRow, block.endRow + 1]).flatMap((rows) => {
+    const lines = within(rows, spanOf(block, 'row')) ? [block.startColumn, block.endColumn + 1] : []
+    const strip = withSpan(area, 'row', rows)
+    return cutSpan(spanOf(area, 'column'), lines).map((span) => withSpan(strip, 'column', span))
+  })
+}
+
+/** A rule belongs to its cells: its ranges, cut where a move takes or covers only some of them. */
+function cutForMove(areas: readonly Area[], sheet: string, move: Move): readonly Area[] {
+  const here = sameSheetName(sheet, move.sheet)
+  if (move.kind === 'block') {
+    const parts = here ? areas.flatMap((area) => cutOut(area, move.from)) : areas
+    if (!sameSheetName(sheet, move.toSheet)) return parts
+    const goes = (area: Area) => here && holds(move.from, area)
+    return parts.flatMap((area) => (goes(area) ? [area] : cutOut(area, landing(move))))
+  }
+  if (!here || (move.kind !== 'insert-cells' && move.kind !== 'delete-cells')) return areas
+  const { area: cells, axis } = move
+  const band = withSpan(cells, axis, [0, LIMIT[axis] - 1])
+  const before = (area: Area) => spanOf(area, axis)[1] < spanOf(cells, axis)[0]
+  return areas.flatMap((area) => (before(area) ? [area] : cutOut(area, band)))
+}
+
 /**
  * The rule after the move. Every cell that stays in its ranges keeps the formula it had, moved as
  * if it stood in the cell; ends that no longer go along with the cell get a `$`. Where cells come to
@@ -431,11 +461,14 @@ export function moveRule(rule: Rule, sheet: string, move: Move): Rule[] {
   // a sort leaves the rules where they are
   if (move.kind === 'sort' || move.kind === 'rename' || move.kind === 'rename-name')
     return [{ ...rule, formulas: moved(rule.formulas) }]
-  const ranges = moveRanges(rule.ranges, sheet, move)
+  const own = areasOf(rule.ranges)
+  const old = cutForMove(own, sheet, move)
+  const cut = old.length === own.length ? rule.ranges : old.map(areaText).join(' ')
+  const ranges = moveRanges(cut, sheet, move)
   if (ranges === null) return []
-  const [old, now] = [areasOf(rule.ranges), areasOf(ranges)]
+  const now = areasOf(ranges)
   if (old.length === 0) return [{ ...rule, ranges }]
-  const base = ownCell(rule.kind, old)
+  const base = ownCell(rule.kind, own)
   const go = cellMover(sheet, move)
   const inCell = (row: number, column: number) =>
     rule.formulas.map((formula) =>

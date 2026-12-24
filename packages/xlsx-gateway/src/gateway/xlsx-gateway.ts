@@ -172,16 +172,18 @@ import {
   applyStructuralOps,
   inferWorksheetAddresses,
   isShiftingOp,
+  listTableColumns,
   materializeSharedFormulaGroups,
   type SharedFormulaCell,
   shiftChartReferences,
   shiftCrossSheetFormulas,
   shiftDefinedNames,
   shiftDrawingAnchors,
+  parseTablePart,
   shiftTablePart,
   shiftVmlObjectAnchors,
   StructuralShiftError,
-  type TableColumnInsertion,
+  type InsertedTableColumn,
 } from './xlsx-structure'
 import { StylesheetEditor } from './xlsx-styles'
 
@@ -1437,7 +1439,7 @@ export async function planCellEditsToXlsx(
   const pendingTableColumnSyncs: Array<{
     sheetName: string
     partPath: string
-    insertions: TableColumnInsertion[]
+    insertions: InsertedTableColumn[]
   }> = []
   // Only shifting ops desync a pivot cache's recorded source range; sizing,
   // visibility, and outline ops on the source sheet are safe to save.
@@ -1477,7 +1479,7 @@ export async function planCellEditsToXlsx(
     }
     const editedPath = worksheetPaths.get(sheetName)
     if (editedPath !== undefined) {
-      const tableInsertions: Array<{ partPath: string; insertions: TableColumnInsertion[] }> = []
+      const tableInsertions: Array<{ partPath: string; insertions: InsertedTableColumn[] }> = []
       await shiftAnchoredSheetParts(
         pkg,
         editedPath,
@@ -1661,28 +1663,29 @@ export async function planCellEditsToXlsx(
       for (const match of tableXml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)) {
         names.add(decodeXmlText(match[1] ?? '').toLowerCase())
       }
-      for (const insertion of sync.insertions) {
-        if (insertion.headerRow === null) continue
-        for (const column of insertion.columns) {
-          const address = toA1Address(insertion.headerRow, column.column)
-          const header = readHeaderCellText(worksheetXml, address, sharedStrings)
-          if (header.kind === 'blank') {
-            worksheetXml = writeHeaderCellText(worksheetXml, address, column.name)
-            continue
-          }
-          if (header.kind !== 'text') continue
-          const unique = uniqueTableColumnName(header.text, names, column.name)
-          // A non-string header (number/boolean) only adopts its text form
-          // when unique as-is — the stored value is never rewritten.
-          if (!header.plain && unique !== header.text) continue
-          if (unique.toLowerCase() !== column.name.toLowerCase()) {
-            names.delete(column.name.toLowerCase())
-            names.add(unique.toLowerCase())
-            tableXml = renameTableColumn(tableXml, column.id, unique)
-          }
-          if (header.plain && unique !== header.text) {
-            worksheetXml = writeHeaderCellText(worksheetXml, address, unique)
-          }
+      const { headerRows, startRow, startColumn } = parseTablePart(tableXml)
+      const places = listTableColumns(tableXml).map(({ id }) => id)
+      for (const column of headerRows > 0 ? sync.insertions : []) {
+        const place = places.indexOf(column.id)
+        if (place < 0) continue
+        const address = toA1Address(startRow, startColumn + place)
+        const header = readHeaderCellText(worksheetXml, address, sharedStrings)
+        if (header.kind === 'blank') {
+          worksheetXml = writeHeaderCellText(worksheetXml, address, column.name)
+          continue
+        }
+        if (header.kind !== 'text') continue
+        const unique = uniqueTableColumnName(header.text, names, column.name)
+        // A non-string header (number/boolean) only adopts its text form
+        // when unique as-is — the stored value is never rewritten.
+        if (!header.plain && unique !== header.text) continue
+        if (unique.toLowerCase() !== column.name.toLowerCase()) {
+          names.delete(column.name.toLowerCase())
+          names.add(unique.toLowerCase())
+          tableXml = renameTableColumn(tableXml, column.id, unique)
+        }
+        if (header.plain && unique !== header.text) {
+          worksheetXml = writeHeaderCellText(worksheetXml, address, unique)
         }
       }
       worksheetXmls.set(sync.sheetName, worksheetXml)
@@ -2594,9 +2597,11 @@ async function shiftAnchoredSheetParts(
   worksheetXml: string,
   ops: readonly StructuralOp[],
   touchedEntries: Set<string>,
-  tableInsertions?: Array<{ partPath: string; insertions: TableColumnInsertion[] }>,
+  tableInsertions?: Array<{ partPath: string; insertions: InsertedTableColumn[] }>,
 ): Promise<void> {
-  if (!ops.some((op) => isShiftingOp(op) || isCellMove(op))) return
+  const dragged = ops.some(isCellMove)
+  if (!dragged && !ops.some(isShiftingOp)) return
+  const tables: ReturnType<typeof parseTablePart>[] = []
   await movePivots(pkg, worksheetPath, ops, touchedEntries)
   const parts: Array<{ relId: string; kind: 'drawing' | 'table' | 'vml' }> = []
   const drawingRelId = /<drawing\b[^>]*\br:id="([^"]+)"/.exec(worksheetXml)?.[1]
@@ -2635,13 +2640,19 @@ async function shiftAnchoredSheetParts(
       )
     }
     const xml = await pkg.readText(partPath)
-    const insertions: TableColumnInsertion[] = []
+    const insertions: InsertedTableColumn[] = []
     const shifted =
       kind === 'drawing'
         ? shiftDrawingAnchors(xml, ops)
         : kind === 'vml'
           ? shiftVmlObjectAnchors(xml, ops)
           : shiftTablePart(xml, ops, insertions)
+    if (dragged && kind === 'table') {
+      const table = parseTablePart(shifted)
+      if (tables.some((other) => areasOverlap(other, table)))
+        throw new StructuralShiftError(`Table "${table.name}" would overlap another table.`)
+      tables.push(table)
+    }
     if (insertions.length > 0) tableInsertions?.push({ partPath, insertions })
     if (shifted === xml) continue
     pkg.write(partPath, shifted)
