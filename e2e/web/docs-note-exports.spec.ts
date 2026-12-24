@@ -71,7 +71,10 @@ for (const format of ['HTML (single file)', 'EPUB (.epub)'])
     await page.goto('/')
     await dropFile(page, 'Reviewed.docx', await reviewed(), DOCX)
     const frame = await editor(page, 'docs')
-    await expect(frame.locator('.editor-scroll .tiptap')).toContainText('Notes and Sources')
+    // the page, not the text box on it
+    await expect(frame.locator('.editor-scroll .doc-page.tiptap')).toContainText(
+      'Notes and Sources',
+    )
     const bytes = await exported(page, frame, format)
     const text = format.startsWith('HTML')
       ? bytes.toString('utf8')
