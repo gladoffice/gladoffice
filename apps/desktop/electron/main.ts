@@ -378,6 +378,13 @@ function optionalPath(name: 'documents' | 'home'): string | null {
   }
 }
 
+const installedAs = packageKind(
+  process.platform,
+  app.isPackaged,
+  process.env,
+  process.resourcesPath,
+)
+
 function startAddon(): Addon {
   const files = nativeFiles(app.isPackaged, process.resourcesPath, desktop)
   const loaded = loadAddon(files.addon)
@@ -394,7 +401,7 @@ function startAddon(): Addon {
       engine: files.engine,
     },
     __GLADOFFICE_VERSION__,
-    packageKind(process.platform, app.isPackaged, process.env, process.resourcesPath),
+    installedAs,
     join(userData, 'Cache'),
     ({ event, payload }) => {
       agents?.heard(event, payload)
@@ -465,7 +472,7 @@ function startUpdates(native: Addon): Updates {
     quit: () => app.quit(),
     feed,
     key: updateKey,
-    appImage: process.platform === 'linux' ? process.env.APPIMAGE : undefined,
+    appImage: installedAs === 'appimage' ? process.env.APPIMAGE : undefined,
   })
   network.webRequest.onBeforeRequest((details, callback) => {
     const allowed = updaterMayReach(details.url, started, offline, feed)

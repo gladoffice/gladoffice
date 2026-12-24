@@ -832,14 +832,17 @@ domain" for this request, and AGENTS.md says so.
   then moves the new one out of the cache, often from another disk: a full disk or a power cut
   in between leaves no app. So for an AppImage electron-updater only downloads, and
   `electron/appimage.ts` installs. The download is copied beside the installed file
-  (`.<its name>.update`), written to the disk, given the installed file's mode, and deleted
+  (`.<its name>.<user id>.update`, as two accounts may share one AppImage), written to the disk, given the installed file's mode, and deleted
   from the cache; the signature check reads that copy, the file that is installed. When the app
   quits, one rename puts it in the installed file's place, under the name the user gave it, and
-  Update now starts it (the old version, if the rename failed). A copy left by a run that did
+  Update now starts it (the old version, if the rename failed), unpacked by its runtime
+  (`APPIMAGE_EXTRACT_AND_RUN`) when the old one ran so, as without FUSE. The rename replaces
+  only the file the app started from, known by its device and inode: one the user deleted,
+  moved or replaced meanwhile is left as it is and the copy is deleted. A copy left by a run that did
   not quit normally is deleted at the next start; a package cleaned away while it waited, on
   Windows too, is downloaded again by Update now.
-- **An AppImage that cannot be replaced.** When its folder takes no new file (looked at before
-  the download), or the copy fails (a full disk), nothing quits and nothing is installed: the
+- **An AppImage that cannot be replaced.** When its folder takes no new file or the file is no
+  longer the one the app started from (looked at before the download and on Update now), or the copy fails (a full disk), nothing quits and nothing is installed: the
   status becomes `available` with the action `download`, and the notice and the dialog say
   "GladOffice {version} is available. GladOffice cannot replace its own file here, so download
   the new version." with **Download**, the release page.
@@ -851,10 +854,11 @@ domain" for this request, and AGENTS.md says so.
   `updatesDownloadUrl` in the browser for `updates_open_download`. `GLADOFFICE_UPDATE_URL`
   names a local feed for tests (electron-updater's generic provider), with the same
   signature check, in a development run only; a packaged app ignores it.
-- **Which package this is.** An AppImage is known by the `APPIMAGE` variable its runtime
-  sets; a packaged Windows app is the NSIS install (the core tells a Store install from its
+- **Which package this is.** A packaged Windows app is the NSIS install (the core tells a Store install from its
   app package); a packaged Linux app whose electron-builder `package-type` file says `deb` is
-  the `.deb`; anything else, a development run included, is `other` and never checks by
+  the `.deb`; one without that file is an AppImage when its runtime's `APPIMAGE` is set and the
+  app runs from inside its `APPDIR` (GladOffice opened by another program's AppImage inherits
+  both variables, whose file must never be replaced); anything else, a development run included, is `other` and never checks by
   itself.
 - **No request before an answer.** Until the user has answered the first-run question, the
   app makes no update request, automatic or otherwise; **Check for updates** in Updates &
@@ -941,8 +945,10 @@ channel or a steadier one, as the GitHub provider did`, `the Windows installer s
 window, and opens the app only after Update now` (over electron-updater's own class), `the
 installed AppImage stays whole until the verified new one, beside it, takes its place at
 quit`, `Update now starts the new AppImage, or the old one when it could not be replaced`,
-`an AppImage in a folder it cannot write offers the download page, before anything is
-downloaded`, `a new AppImage that cannot be put beside the installed one offers the download
+`an AppImage deleted, moved or replaced while the app runs is left as it is`, `two accounts
+that share one AppImage keep their updates apart`, `an AppImage that runs unpacked, for want
+of FUSE, starts its new version unpacked too`, `an AppImage in a folder it cannot write offers
+the download page, before anything is downloaded`, `a new AppImage that cannot be put beside the installed one offers the download
 page and quits nothing`, `a verified package cleaned away meanwhile is downloaded again, and
 one a crash left is deleted at start`.
 Installer (`scripts/file-associations.test.mjs`): `the installer opens the app after a first

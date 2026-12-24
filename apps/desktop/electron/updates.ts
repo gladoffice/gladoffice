@@ -2,9 +2,10 @@
 // Updates in the main process (docs/spec/desktop-electron.md, Updates): electron-updater
 // checks and downloads, the addon keeps the policy and checks each package's signature, and
 // only a verified package installs, when the app quits.
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { dropStaged, replaceable, stage, swapIn } from './appimage'
+import { dropStaged, identity, replaceable, stage, swapIn } from './appimage'
+import { within } from './paths'
 
 export interface Status {
   state: 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'ready' | 'failed'
@@ -117,14 +118,21 @@ export function packageKind(
   packaged: boolean,
   env: Record<string, string | undefined>,
   resources: string,
+  execPath = process.execPath,
 ): 'appimage' | 'nsis' | 'deb' | 'other' {
-  if (platform === 'linux' && env.APPIMAGE) return 'appimage'
-  if (!packaged) return 'other'
-  if (platform === 'win32') return 'nsis'
+  if (platform === 'win32' && packaged) return 'nsis'
   if (platform !== 'linux') return 'other'
+  if (!packaged) return env.APPIMAGE ? 'appimage' : 'other'
   try {
     // electron-builder's mark in a .deb or .rpm
     return readFileSync(join(resources, 'package-type'), 'utf8').trim() === 'deb' ? 'deb' : 'other'
+  } catch {
+    // none: an AppImage or an unpacked copy, which has another AppImage's variables when that
+    // program opened it
+  }
+  try {
+    const own = env.APPIMAGE && env.APPDIR && within(execPath, realpathSync(env.APPDIR), platform)
+    return own ? 'appimage' : 'other'
   } catch {
     return 'other'
   }
@@ -138,8 +146,12 @@ export class Updates {
   private ready?: { version: string; file: string }
   /** a verified update installs when the app quits; true starts the new version */
   private installAtQuit?: boolean
+  /** the AppImage's file as the app started from it */
+  private readonly ownFile?: string
 
-  constructor(private readonly options: Options) {}
+  constructor(private readonly options: Options) {
+    if (options.appImage) this.ownFile = identity(options.appImage)
+  }
 
   /** A check or download the policy allowed is running: the request guard lets it out. */
   get requesting(): boolean {
@@ -169,6 +181,12 @@ export class Updates {
   /** Update now: download and verify, then quit, install and start the new version. */
   install(current: Status): Status {
     if (this.downloading || !current.version) return current
+    const { appImage } = this.options
+    if (appImage && !replaceable(appImage, this.ownFile)) {
+      const status = this.set({ state: 'available', version: current.version, action: 'download' })
+      this.options.send(status)
+      return status
+    }
     if (current.state === 'ready') {
       // a package cleaned away meanwhile is downloaded again
       if (!this.waiting(current.version)) return this.download(current.version, true)
@@ -206,7 +224,7 @@ export class Updates {
   quitting(): void {
     if (this.installAtQuit === undefined) return
     const { appImage } = this.options
-    if (appImage) return swapIn(appImage, this.installAtQuit)
+    if (appImage) return swapIn(appImage, this.ownFile, this.installAtQuit)
     try {
       // never silent: electron-builder's installer removes the old version before it unpacks the
       // new one, and only with its window does it hold Windows back from shutting down meanwhile
@@ -249,7 +267,7 @@ export class Updates {
       return this.set({ state: 'ready', version: status.version })
     const { appImage } = this.options
     // looked at before hundreds of megabytes are downloaded for nothing
-    if (status.state === 'available' && appImage && !replaceable(appImage))
+    if (status.state === 'available' && appImage && !replaceable(appImage, this.ownFile))
       status = this.set({ ...status, action: 'download' })
     if (status.state === 'available' && status.action === 'install')
       return this.download(status.version!, false)

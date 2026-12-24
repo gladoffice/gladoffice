@@ -5,6 +5,8 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -25,6 +27,7 @@ import {
 
 const folders: string[] = []
 afterEach(() => {
+  vi.unstubAllEnvs()
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true })
 })
 
@@ -165,7 +168,7 @@ describe('updates in the main process', () => {
 })
 
 // a new version that is a script, which leaves a mark when it runs
-const NEW = '#!/bin/sh\ntouch "$0.ran"\n'
+const NEW = '#!/bin/sh\nprintf %s "$APPIMAGE_EXTRACT_AND_RUN" > "$0.ran"\n'
 
 describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
   function installed(action: Status['action']) {
@@ -222,6 +225,58 @@ describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
         () => expect(existsSync(`${appImage}.${replaced ? 'ran' : 'old-ran'}`)).toBe(true),
         10_000,
       )
+    }
+  })
+
+  it('an AppImage deleted, moved or replaced while the app runs is left as it is', async () => {
+    const newer = 'a newer version, put there by hand'
+    const changes: ((appImage: string) => void)[] = [
+      (appImage) => rmSync(appImage),
+      (appImage) => renameSync(appImage, `${appImage}.moved`),
+      (appImage) => {
+        writeFileSync(`${appImage}.new`, newer)
+        renameSync(`${appImage}.new`, appImage)
+      },
+    ]
+    for (const [index, change] of changes.entries()) {
+      const { updates, options, settled, status, appImage, staged } = installed('install')
+      await updates.check(true)
+      await settled()
+      expect(status().state).toBe('ready')
+      change(appImage)
+      // Update now would quit and have nothing of its own to start
+      const offered = { state: 'available', version: '1.1.0', action: 'download' }
+      expect(updates.install(status())).toEqual(offered)
+      expect(options.send).toHaveBeenLastCalledWith(offered)
+      expect(options.quit).not.toHaveBeenCalled()
+      updates.quitting()
+      expect(existsSync(appImage) && readFileSync(appImage, 'utf8')).toBe(index === 2 && newer)
+      expect(existsSync(staged)).toBe(false)
+    }
+  })
+
+  it('two accounts that share one AppImage keep their updates apart', () => {
+    const uid = vi.spyOn(process, 'getuid')
+    const names = [1000, 1001].map((id) => {
+      uid.mockReturnValue(id)
+      return stagedPath('/srv/G.AppImage')
+    })
+    uid.mockRestore()
+    expect(names).toEqual(['/srv/.G.AppImage.1000.update', '/srv/.G.AppImage.1001.update'])
+  })
+
+  it('an AppImage that runs unpacked, for want of FUSE, starts its new version unpacked too', async () => {
+    for (const [appDir, value] of [
+      ['/tmp/appimage_extracted_0a1b', '1'],
+      ['/tmp/.mount_GladOfAbCd', ''],
+    ] as const) {
+      vi.stubEnv('APPDIR', appDir)
+      const { updates, settled, appImage } = installed('offer')
+      updates.install(await updates.check(true))
+      await settled()
+      updates.quitting()
+      await vi.waitFor(() => expect(existsSync(`${appImage}.ran`)).toBe(true), 10_000)
+      await vi.waitFor(() => expect(readFileSync(`${appImage}.ran`, 'utf8')).toBe(value))
     }
   })
 
@@ -403,7 +458,6 @@ describe('which release (the owner order of 2026-12-14: web first, then Linux, t
 })
 
 it('the package kind: an AppImage by its variable, NSIS when packaged on Windows, else other', () => {
-  expect(packageKind('linux', true, { APPIMAGE: '/a/G.AppImage' }, '/nowhere')).toBe('appimage')
   expect(packageKind('linux', false, { APPIMAGE: '/a/G.AppImage' }, '/nowhere')).toBe('appimage')
   expect(packageKind('win32', true, {}, '/nowhere')).toBe('nsis')
   expect(packageKind('win32', false, {}, '/nowhere')).toBe('other')
@@ -413,4 +467,15 @@ it('the package kind: an AppImage by its variable, NSIS when packaged on Windows
   folders.push(resources)
   writeFileSync(join(resources, 'package-type'), 'deb\n')
   expect(packageKind('linux', true, {}, resources)).toBe('deb')
+
+  // an AppImage runs from where its runtime put it, under whatever name a link gives that
+  const mount = join(resources, 'mount')
+  mkdirSync(mount)
+  const own = { APPIMAGE: '/a/G.AppImage', APPDIR: mount }
+  const inside = join(realpathSync(mount), 'gladoffice')
+  expect(packageKind('linux', true, own, '/nowhere', inside)).toBe('appimage')
+  // GladOffice opened by another program's AppImage inherits its variables
+  expect(packageKind('linux', true, own, resources, '/opt/GladOffice/gladoffice')).toBe('deb')
+  expect(packageKind('linux', true, own, '/nowhere', '/home/a/unpacked/gladoffice')).toBe('other')
+  expect(packageKind('linux', true, { APPIMAGE: '/a/G.AppImage' }, '/nowhere')).toBe('other')
 })
