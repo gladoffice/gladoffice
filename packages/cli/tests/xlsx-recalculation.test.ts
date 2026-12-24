@@ -757,6 +757,38 @@ it("an ODS converted to xlsx has the engine's values, not the converted ones", a
   expect(await part(out, 'xl/workbook.xml')).toMatch(FULL_CALC)
 })
 
+it('a formula that hides an engine gap, or reads one that does, gets no value', async () => {
+  const dir = tempDir()
+  const rows = [
+    [
+      1,
+      '=IFERROR(AGGREGATE(9,6,A1:A1),"none")',
+      '=B1&"!"',
+      '=IF(COUNTA(B:C)>0,1,2)',
+      '=IFERROR(LEN("_x0041_"),0)',
+      '=E1+1',
+    ],
+    [
+      2,
+      '=SUM(A1:A2)',
+      '=IFERROR(1/0,B2)',
+      '=SUM(INDIRECT("B1"),1)',
+      '=IFERROR(CELL("filename"),"x")',
+      '=1/0',
+    ],
+  ]
+  const spec = join(dir, 'rows.json')
+  writeFileSync(spec, JSON.stringify(rows))
+  const file = join(dir, 'gaps.xlsx')
+  const made = await run(['create', '--type', 'xlsx', '--from', spec, '--out', file, '--json'])
+  expect(made.code, made.stdout).toBe(0)
+  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
+  for (const ref of ['B1', 'C1', 'D1', 'E1', 'F1', 'D2', 'E2'])
+    expect(grid.get(ref), ref).toMatchObject({ value: null })
+  expect(grid.get('B2')).toMatchObject({ value: 3 })
+  expect(grid.get('C2')).toMatchObject({ value: 3 })
+})
+
 // Codex review 12: the legacy converter writes through the open-file guard
 it('an ODS converted over a workbook open in the app is refused and writes nothing', async () => {
   const app = await startFakeApp()

@@ -9,7 +9,6 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { encodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
 import {
@@ -30,6 +29,17 @@ import {
 const UNKNOWN_FUNCTION_RESULT = '#NAME?'
 /** The engine could not parse the formula at all — a reference it cannot read, not a missing function. */
 const UNPARSED_RESULT = '#ERROR!'
+/** Any other error result is the engine's own: a part of a function it does not implement. */
+const EXCEL_ERRORS = new Set([
+  '#NULL!',
+  '#DIV/0!',
+  '#VALUE!',
+  '#REF!',
+  '#NUM!',
+  '#N/A',
+  '#SPILL!',
+  '#CALC!',
+])
 export const list = (cells: readonly string[]) =>
   cells.slice(0, 3).join(', ') + (cells.length > 3 ? ', …' : '')
 
@@ -222,20 +232,30 @@ async function engineValuesFor(
     values = await withOpenWorkbook(path, async (client, wb) => {
       const out: SheetFormulaValues[] = []
       if ((await arrayFormulaCells(client, wb)).length) return out
-      for (const sheet of wb.sheets) {
-        const missing = (await sheetFormulaCells(client, wb.sessionId, sheet)).filter(
-          (cell) =>
-            cell.formula !== undefined &&
-            cell.value == null &&
-            // the vendored engine computes with a formula's escapes undecoded: no wrong result
-            encodeXlsxEscapes(cell.formula) === cell.formula,
-        )
-        if (!missing.length) continue
-        const cells = (await recalcCellsAt(client, path, sheet.name, missing))
-          .filter(
-            (cell) =>
-              cell.formatted !== UNKNOWN_FUNCTION_RESULT && cell.formatted !== UNPARSED_RESULT,
-          )
+      const formulas: (FormulaCell & { value?: Scalar })[] = []
+      for (const sheet of wb.sheets)
+        for (const { formula, ...cell } of await sheetFormulaCells(client, wb.sessionId, sheet))
+          if (formula !== undefined) formulas.push({ ...cell, formula, sheetName: sheet.name })
+      const isMissing = (cell: { value?: Scalar }) => cell.value == null
+      if (!formulas.some(isMissing)) return out
+      const results: (RecalcResult['cells'][number] & SheetCell)[] = []
+      for (const { name } of wb.sheets) {
+        const cells = formulas.filter((cell) => cell.sheetName === name)
+        for (const cell of await recalcCellsAt(client, path, name, cells))
+          results.push({ ...cell, sheetName: name })
+      }
+      const failed = results.filter(
+        (cell) =>
+          (cell.isError && !EXCEL_ERRORS.has(cell.formatted)) ||
+          cell.formatted === UNKNOWN_FUNCTION_RESULT,
+      )
+      const { engineGaps, gapKey } = await import('./xlsx-engine-gaps')
+      const gaps = await engineGaps(client, path, formulas, wb.definedNames ?? [], failed)
+      const missing = new Set(formulas.filter(isMissing).map(gapKey))
+      for (const { name } of wb.sheets) {
+        const cells = results
+          .filter((cell) => cell.sheetName === name)
+          .filter((cell) => missing.has(gapKey(cell)) && !gaps.has(gapKey(cell)))
           .map((cell) => ({
             row: cell.row,
             column: cell.column,
@@ -245,7 +265,7 @@ async function engineValuesFor(
                   cell.number ??
                   (cell.formatted === '' ? null : cell.formatted)) as Scalar),
           }))
-        if (cells.length) out.push({ sheetName: sheet.name, cells })
+        if (cells.length) out.push({ sheetName: name, cells })
       }
       return out
     })

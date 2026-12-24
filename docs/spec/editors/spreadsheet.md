@@ -1832,10 +1832,16 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     destination. `fullCalcOnLoad` stays set, so Excel and GladOffice still compute every
     result on open. A formula the engine cannot compute (a function it lacks, one it
     cannot parse, one with `_xHHHH_` escapes, which it does not decode) and every formula of a workbook with array formulas stay without a
-    value, as before; an error result is stored as the error. An existing workbook that
+    value, as before. So does one that holds such a function or text anywhere inside
+    (`IFERROR(AGGREGATE(…),"none")`) or reads a formula that does, directly or through others
+    (`packages/cli/src/formats/xlsx-engine-gaps.ts`): the engine itself is asked which
+    functions it knows, `CELL` and `INFO` count as lacking, and in a workbook with such a gap a
+    formula whose cells its text does not tell (a name, a table, a 3-D reference, `INDIRECT`,
+    `OFFSET`) gets none either; an error result is stored as the error. An existing workbook that
     `sheet apply` changes keeps the rule above: no engine value. The report's
     `engine_values` says how many formulas got one. Tests (`packages/cli/tests`):
-    `builds a workbook from a JSON table with formulas` (xlsx.test.ts) and
+    `builds a workbook from a JSON table with formulas` (xlsx.test.ts), `a formula that hides
+an engine gap, or reads one that does, gets no value` and
     `sheet apply leaves every formula without a value and sets fullCalcOnLoad`
     (xlsx-recalculation.test.ts).
   - **Former spills come from the original sheet (round 12):** the array and data-table
