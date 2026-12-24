@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { finishEdit, type RawSave } from '@/engine/pdfdoc/finish-save';
 
-/** Below this a save is finished before a worker has started. */
-const SMALL = 1 << 19;
+/** Below this a save is finished, and an operation done, before a worker has started. */
+export const SMALL = 1 << 19;
 
 /**
  * The save that `take` starts, finished off the page. `take` reads the document at once, before

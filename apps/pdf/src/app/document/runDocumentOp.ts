@@ -22,7 +22,9 @@ import {
   unrecordedEditBase,
 } from '@/app/editor/editorSession';
 import type { RawSave } from '@/engine/pdfdoc/finish-save';
-import { finishedSave } from './finishedSave';
+import { openDocumentWorker } from '@/app/render/pageMirror';
+import { SMALL, finishedSave } from './finishedSave';
+import { operate, type OperationArgs, type OperationName } from './operations';
 import { rawDocument } from './saveDocument';
 import { blocked, takeTurn, typedCommit, typedIn } from './turns';
 import { errorMessage } from '@/app/error-message';
@@ -196,7 +198,38 @@ export function runDocumentOp(
   });
 }
 
-/** Apply a bytes → bytes transformation (e.g. page reorder) and commit. */
+/**
+ * Apply an operation of `operations.ts` and commit: in the PDFium worker when the document is
+ * large, on the page when it is small or the worker fails or gives no answer.
+ */
+export function runNamedOp<Name extends OperationName>(
+  name: Name,
+  args: OperationArgs<Name>,
+  opts: DocumentOpGuard = {},
+): Promise<boolean> {
+  return commitOp(name, opts, async (before, assertCurrent, password) => {
+    const shared = before.length < SMALL ? null : await openDocumentWorker();
+    if (shared) {
+      const bytes = before.slice();
+      // a browser short of memory can end a worker without a word (finish-off-page.ts)
+      const silent = setTimeout(() => shared.worker.dispose(), 60_000);
+      try {
+        const after = await shared.worker.call<Uint8Array>(
+          { type: 'run', name, bytes, password, args },
+          [bytes.buffer],
+        );
+        return sameBytes(before, after) ? before : after;
+      } catch {
+        assertCurrent();
+      } finally {
+        clearTimeout(silent);
+      }
+    }
+    return operate({ name, bytes: before, password, args });
+  });
+}
+
+/** Apply a bytes → bytes transformation (e.g. a text replacement) and commit. */
 export function runBytesOp(
   label: string,
   op: (bytes: Uint8Array) => Promise<Uint8Array>,

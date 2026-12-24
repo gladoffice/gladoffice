@@ -111,6 +111,8 @@ function follow(state: ReturnType<typeof documentStore.getState>): void {
       starting = null;
       worker?.dispose();
       worker = null;
+      // the next file may have one again: what ended it can be an operation on a large one
+      pageThreadOnly = false;
       return;
     }
     if (worker?.alive) openCopy();

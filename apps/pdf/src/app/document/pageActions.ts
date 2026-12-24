@@ -16,10 +16,8 @@ import {
   importFilePages,
   insertBlankPages,
   replacePages,
-  rotatePages,
 } from '@/engine/pdfium/pages';
 import { notCopied, type NotCopied } from '@/engine/pdfium/not-copied';
-import { movePages, reorderPages } from '@/engine/pdfdoc/reorder';
 import { scalePagesToPaper, type PaperSize } from '@/engine/pdfdoc/page-tools-size';
 import {
   capturePageTool,
@@ -34,7 +32,7 @@ import { isEncrypted } from '@/engine/pdfium/security';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { captureCopySource } from './exportActions';
-import { readDocument, runBytesOp, runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
+import { readDocument, runDocumentOp, runNamedOp, type DocumentOpGuard } from './runDocumentOp';
 
 /** The pages an operation applies to: the explicit selection, else the current page. */
 export function targetPages(): number[] {
@@ -118,11 +116,7 @@ async function saveCopies(name: string, bytes: Uint8Array, left: NotCopied[]): P
 
 export const pageActions = {
   rotate(indices: number[], quarterTurns: number, guard: SourcePageGuard = {}) {
-    return runDocumentOp(
-      'rotate',
-      (doc) => rotatePages(doc, indices, quarterTurns),
-      sourceGuard(guard),
-    );
+    return runNamedOp('rotate', [indices, quarterTurns], sourceGuard(guard));
   },
 
   async delete(indices: number[], guard: SourcePageGuard = {}) {
@@ -210,12 +204,8 @@ export const pageActions = {
 
   async reorder(order: number[], guard: SourcePageGuard = {}) {
     const { doc } = documentStore.getState();
-    const ok = await (doc && isEncrypted(doc)
-      ? runDocumentOp('reorder', (copy) => movePages(copy, order), {
-          ...sourceGuard(guard),
-          keep: () => order.some((from, to) => from !== to),
-        })
-      : runBytesOp('reorder', (bytes) => reorderPages(bytes, order), sourceGuard(guard)));
+    const encrypted = !!doc && isEncrypted(doc);
+    const ok = await runNamedOp('reorder', [order, encrypted], sourceGuard(guard));
     if (ok) viewStore.getState().setSelectedPages([]);
     return ok;
   },

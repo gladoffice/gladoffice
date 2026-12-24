@@ -176,11 +176,46 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     - Recovery copies have a worker of their own, so a Save never waits behind one, and
       `stopRecoveryCopy` ends the one being made.
     - An undo that also keeps edits undone in edit mode writes those on the page.
-  - **What stays on the page:** an operation is code that runs on the page's engine, so its
-    working copy, its change, PDFium's write and the store's reopen are there. Thread time for
-    Rotate, measured in Node on a machine at load 35, before and after: a 50 MB scan 0.9 s and
-    0.3 s; 2,000 pages of text 0.7 s and 0.4 s; the same tagged 1.8 s and 0.5 s; a 300 MB scan
-    6.9 s and 1.0 s.
+  - **Operations by name** (`app/document/operations.ts`, `runNamedOp`): Rotate, and Reorder with
+    Reverse, run whole in the PDFium worker for a document of 512 KB or more: bytes, password and
+    plain arguments in, finished bytes out. The page copies the document's bytes for it and opens the
+    result. The worker and the page run the same function, so the bytes are the same, but for the
+    half of the file ID and the ciphers' first blocks that every write draws anew.
+    - The operation holds the document as any other, is one step to undo, and what the worker sends
+      is dropped when the document was closed or replaced meanwhile. Pages are drawn by the same
+      worker, so a drawing asked for meanwhile waits for the operation, under its overlay.
+    - What the worker refuses is done again on the page, which words the refusal. A worker that fails
+      or gives no answer for 60 s leaves the operation to the page, which then draws and works alone
+      until the file is closed.
+    - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB, as it holds the
+      copy it draws, the operation's and what it writes, until the document is closed; the page's
+      stays at 880 MB, where the same operation done there took it to 1,173 MB.
+  - **What stays on the page:** the other operations run on the page's engine: their working copy,
+    their change and PDFium's write. Thread time in ms in Node on a machine at load 30 to 50,
+    without the clean-up, for a 50 MB scan of 100 pages and for 2,000 pages of text (5 MB):
+
+    | Operation                        | 50 MB | 2,000 pages |
+    | -------------------------------- | ----- | ----------- |
+    | Rotate all (now in the worker)   | 100   | 1,999       |
+    | Reorder, Reverse (now there too) | 1,372 | 201         |
+    | Pages on one sheet (N-up)        | 515   | 36,167      |
+    | Split pages into a grid          | 719   | 19,337      |
+    | Flatten forms                    | 250   | 1,808       |
+    | Paper size                       | 122   | 1,352       |
+    | Duplicate all pages              | 465   | 1,294       |
+    | Crop all pages                   | 110   | 1,161       |
+    | Insert a file as large as this   | 510   | 1,059       |
+    | Split into files of 10 pages     | 235   | 320         |
+    | Delete half of the pages         | 52    | 269         |
+    | One page: rotate, delete, crop   | 98    | 212         |
+    | One page: insert, replace        | 141   | 131         |
+    | Extract half of the pages        | 201   | 148         |
+
+    Of the two in the worker the page keeps the copy (at most 48 ms at 50 MB, 0.25 s at 300 MB) and
+    the opening of the result (at most 43 ms and 74 ms, 0.23 s at 300 MB). In Chromium the longest
+    task is 0.2 s at 50 MB; at 2,000 pages it is 0.4 to 0.8 s, nearly all of it the browser laying
+    out the 2,000 page frames again.
+
   - Acceptance: `a save takes the document again of PDFium memory, and a few times its largest
 stream`, `an object is read whole wherever the text read at first ends`
     (`tests/engine/write.test.ts`); `a save finished in a worker has the bytes of one finished on the
@@ -211,6 +246,12 @@ while a page is deleted`, `a bookmark renamed by the click that adds another kee
     (`tests/app/typed-while-busy.test.ts`); `a page operation and Undo first take the text being
 typed, and give the input and the focus back` (`e2e/web/pdf-forms.spec.ts`); `PDF: an edit made while a save is finished is a later
 revision, and the save still holds` (`tests/app/pdf-host-lifecycle.test.ts`).
+  - Acceptance of the operations by name (`tests/app/named-operations.test.ts`): `random operations,
+undos and redos have the bytes of the same done on the page`, `an operation in the worker is one
+step, and what is asked for meanwhile waits or is refused`, `pages in the order they have are no step,
+and a protected document keeps its password`, `a document closed while the worker has its bytes gets
+nothing of them`, `an operation the worker refuses says why, and changes nothing`, `a worker that dies
+leaves the operation to the page, and the next file has one again`.
   - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread
 until the worker starts, then in the worker`, `a page changed in place is drawn on the
