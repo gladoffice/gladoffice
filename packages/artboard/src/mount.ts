@@ -737,7 +737,7 @@ export async function mountEditor(
     ...(agent ? { agent } : {}),
     // the workspace control's history and navigation (docs/spec/agent-rpc.md)
     undo() {
-      if (!editor.past.length) return false
+      if (!editor.canUndo) return false
       editor.undo()
       return true
     },

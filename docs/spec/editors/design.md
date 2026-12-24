@@ -1231,7 +1231,9 @@ text open on its slide`, `that removes the slide being typed on ends the session
 - **Undo** in a session with no step of its own left takes back the last step of the document and
   ends the session; typing notes after it begins a new one. During a drag it takes back the drag so
   far, and the drag goes on. Undo and Redo show the page they brought back, or the one page they
-  changed.
+  changed. The Undo button is on as soon as the open session or drag changed something, the first
+  one after opening included. Acceptance: `Undo is on for the first words typed after opening, while
+their box is open` (`toolbar/top-bar.test.ts`).
 - **What is no edit** (the name the tab gives, the font setting, folded sections) is no step, and
   stays through Undo and Redo. Acceptance: `Undo and Redo keep the new name, the font setting and
 folded sections`, `a new name during a text session is no part of its step`, `Slide Master view

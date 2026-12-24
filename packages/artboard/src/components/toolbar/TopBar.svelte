@@ -127,7 +127,7 @@
     lang={locale.current}
     separator={false}
     canSave={!!config.request && editor.unsaved}
-    canUndo={editor.past.length > 0}
+    canUndo={editor.canUndo}
     canRedo={editor.future.length > 0}
     onSave={() => config.request?.('save')}
     onUndo={() => editor.undo()}
