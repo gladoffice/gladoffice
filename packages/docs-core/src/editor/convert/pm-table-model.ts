@@ -79,7 +79,7 @@ function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
         ? JSON.stringify(
             [...(node.marks ?? [])]
               .filter((mark) => !PATCHED_MARKS.has(mark.type))
-              .sort((a, b) => a.type.localeCompare(b.type))
+              .sort((a, b) => a.type.localeCompare(b.type, 'en'))
               .map((mark) => [mark.type, mark.attrs ?? null]),
           )
         : // an edited or replaced run picture (run-picture.ts) goes to the cell patch

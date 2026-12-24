@@ -3937,13 +3937,17 @@ keep their own controls in the top bar.
     are read, with the region's date formats and decimal and group separators, from `Intl`
     for the region's main language (`de-CH`, `en-US`), the Gregorian calendar and Latin
     digits; Save as CSV writes semicolons where the decimal is a comma, and copied cells are
-    their shown text (owner decision, 2026-12-09).
+    their shown text (owner decision, 2026-12-09);
+  - **dates in documents**: an updating date in Slides and Design, a PDF header's `{date}` and
+    `{time}`, a Sheets print header's `&D` and `&T`, and in Docs the dates of a document that names
+    no language (`writtenDate`), Gregorian and with Latin digits.
 
   Acceptance (`packages/platform/tests/region.test.ts`): `the region follows the system,
 then the browser's languages, then the interface language`, `a stored region wins and an
 unknown one is ignored`, `Letter regions print on Letter and the rest on A4`, `Region
 default follows the region`, `an editor frame reads the shell's refused Region choice, not its
-own document's`;
+own document's`, `a written date is Gregorian with Latin digits, in the document's language
+or the Region's`;
   (`apps/web/tests/components/settings-dialog.test.ts`) `Region lists named regions and
 stores only a change from the default`, `Default paper (Docs) starts with Region default and
 stores only a chosen size`, `Region and Default paper follow another tab, and an import drops a
