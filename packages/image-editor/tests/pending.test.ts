@@ -20,6 +20,11 @@ afterEach(() => {
 const RED = [255, 0, 0, 255]
 const undoKey = () => press('z', { ctrlKey: true })
 const redoKey = () => press('Z', { ctrlKey: true, shiftKey: true })
+/** an arrow key, its move landed (a nudge's code loads on use): the red pixel is at (x, y) */
+async function nudged(doc: PictureDoc, x: number, y: number) {
+  await press('ArrowRight')
+  await waitFor(() => expect(at(doc.layer.pixels, x, y)).toEqual(RED))
+}
 /** a white 40 × 30 picture with a red pixel at (0, 0), after one earlier step (a grey pixel at (20, 15)) */
 function picture() {
   const pixels = solid(40, 30, [255, 255, 255, 255])
@@ -223,7 +228,7 @@ describe('move', () => {
     // three nudges within a second: one more step
     now += 2000
     for (let i = 0; i < 3; i++) {
-      await press('ArrowRight')
+      await nudged(doc, 16 + i, 12)
       now += 300
     }
     expect(labels(doc)).toEqual(['move', 'move'])
@@ -243,11 +248,11 @@ describe('move', () => {
     const doc = new PictureDoc(40, 30, pixels)
     mountEditor({ doc })
     await press('v')
-    await press('ArrowRight')
+    await nudged(doc, 11, 10)
     const one = doc.history.bytes
     for (let i = 0; i < 19; i++) {
       now += 100
-      await press('ArrowRight')
+      await nudged(doc, 12 + i, 10)
     }
     expect(labels(doc)).toEqual(['move'])
     expect(at(doc.layer.pixels, 30, 10)).toEqual(RED)
@@ -274,14 +279,14 @@ describe('move', () => {
     mountEditor({ doc })
     await press('v')
     for (let i = 0; i < 3; i++) {
-      await press('ArrowRight')
+      await nudged(doc, 11 + i, 10)
       now += 100
     }
     expect(labels(doc)).toEqual(['move'])
     expect(at(doc.layer.pixels, 13, 10)).toEqual(RED)
     // a pause of more than a second after the last one starts a new step
     now += 1100
-    await press('ArrowRight')
+    await nudged(doc, 14, 10)
     expect(labels(doc)).toEqual(['move', 'move'])
   })
 })

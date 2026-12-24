@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Putar 90° ke kanan',
   rotate180: 'Putar 180°',
   fitCanvas: 'Sesuaikan kanvas dengan konten',
+  revealAll: 'Tampilkan semua',
+  deleteCropped: 'Hapus piksel di luar area pangkas',
   layers: 'Lapisan',
   newLayer: 'Lapisan baru',
   addPicture: 'Tambahkan gambar sebagai lapisan',
@@ -351,7 +353,8 @@ export default {
   scaledDown:
     'Gambar ini ({width} × {height} px) dibuka setelah diperkecil menjadi {scaledWidth} × {scaledHeight} px, ukuran terbesar yang dapat diedit di sini; penyimpanan akan menulis gambar yang lebih kecil.',
   truncated: 'File ini rusak: sebagian gambar hilang.',
-  savedFlat: 'Disimpan sebagai satu gambar datar: hanya file PSD yang mempertahankan lapisan.',
+  savedFlat:
+    'Disimpan sebagai satu gambar datar: hanya file PSD atau .gladimage yang mempertahankan lapisan.',
   rawNoPreview: 'File RAW kamera ini tidak memiliki gambar pratinjau untuk dibuka.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Konversi massal',

@@ -33,7 +33,11 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'out',
       'force',
       { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
-      { key: 'folder', kind: 'boolean', description: 'gladdoc, gladsheet: the folder form' },
+      {
+        key: 'folder',
+        kind: 'boolean',
+        description: 'gladdoc, gladsheet, gladimage: the folder form',
+      },
       'password',
       {
         key: 'ocr_lang',

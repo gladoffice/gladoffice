@@ -717,6 +717,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'Projet audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Dossier de projet audio GladOffice (.gladaudio)',
+  saveFormat_gladimage: 'Image GladOffice avec calques (.gladimage)',
+  saveFormat_gladimage_folder: 'Dossier d’image GladOffice avec calques (.gladimage)',
   errorNewerPackage:
     '« {name} » a été créé avec une version plus récente de GladOffice. Enregistrez-le dans un autre dossier.',
   errorNewerFile:

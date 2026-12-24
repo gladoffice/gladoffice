@@ -11,7 +11,8 @@ import { bounds } from '../selection'
 import { handleReach } from '../frame-reach'
 import type { ToolContext, ToolFactory, ToolHandler, ToolPointer } from './context'
 import CropOptions from './select/CropOptions.svelte'
-import { cropPixels, fitInside, reach, withRatio, type Frame } from './select/crop-frame'
+import { fitInside, reach, withRatio, type Frame } from './select/crop-frame'
+import { cropTurned, reframe } from '../size/reframe'
 
 export const ASPECTS = ['free', 'original', '1:1', '4:3', '3:2', '16:9', '5:4', 'custom'] as const
 export type Aspect = (typeof ASPECTS)[number]
@@ -24,6 +25,8 @@ class CropState {
   swapped = $state(false)
   /** Straighten, in degrees: the picture turns clockwise under the frame */
   angle = $state(0)
+  /** Delete cropped pixels: off, the layers keep what the frame leaves out (Pixels outside the canvas) */
+  deleteCropped = $state(false)
   frame = $state.raw<Frame>([0, 0, 0, 0])
   /** the picture's size the frame belongs to */
   size = $state.raw<[number, number]>([0, 0])
@@ -333,7 +336,12 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
       // no longer pending before the step: the document applies what is pending before a step
       reset()
       // every layer and every mask
-      doc.resize(w, h, (p) => cropPixels(p, x0, y0, w, h, angle), 'crop')
+      if (angle) cropTurned(doc, [x0, y0, x0 + w, y0 + h], angle, state.deleteCropped)
+      else
+        reframe(doc, [x0, y0, x0 + w, y0 + h], 'crop', {
+          deleteCropped: state.deleteCropped,
+          dropSelection: true,
+        })
       reset()
       ctx.draw()
       return true

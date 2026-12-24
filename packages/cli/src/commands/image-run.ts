@@ -15,34 +15,30 @@ import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
-import {
-  createsFile,
-  extension,
-  readInput,
-  resolveInput,
-  resolveOutput,
-  sameFile,
-  writeChecked,
-} from '../fs'
+import { createsFile, extension, resolveInput, resolveOutput, sameFile, writeChecked } from '../fs'
 import { INFO_OP } from '@gladoffice/gladformat/metadata-op'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
 import type { Need } from '@gladoffice/image-editor/agent'
+import { RECOGNIZE_TEXT_OP } from '@gladoffice/image-editor/agent/ocr'
 import { NEW_IMAGE_OP } from '@gladoffice/image-editor/agent/new-image'
 import {
   encodePicture,
   formatName,
   loadPicture,
   notKept,
+  pictureInput,
   previewPath,
   qualityStart,
   savedAs,
   saveFlags,
   warnLosses,
+  writeGladImageFolder,
   writePreview,
   WRITES,
 } from '../formats/image-file'
+import { outputForm } from '../package-folder'
 import { pictureBrowser } from '../formats/image-browser'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
 import { cutoutModelDir, denoiseModelDir, pictureLibrary } from '../resources'
@@ -210,17 +206,17 @@ async function apply(
       loses: [],
     }
   }
-  const source = creating ? new Uint8Array() : readInput(path)
-  const { doc, format, scaled, animation, loses } = await load()
+  const source = creating ? new Uint8Array() : pictureInput(path)
+  const { doc, format, scaled, animation, loses, newer, bytes: opened } = await load()
   const target = wanted ?? format
   const flags = saveFlags(args, target)
-  // the Info is written into a PNG only (image-editor.md, Formats › Info): refused before
-  // anything runs or is written for any other output
+  // the Info is written into a PNG or .gladimage only (image-editor.md, Formats › Info): refused
+  // before anything runs or is written for any other output
   const infoOps = ops.filter((op) => (op as { op?: unknown } | null)?.op === INFO_OP)
-  if (infoOps.length && target !== 'png')
+  if (infoOps.length && target !== 'png' && target !== 'gladimage')
     throw new CliError(
       EXIT.usage,
-      `setDocumentInfo: a ${formatName(target)} file holds no Info here; only a PNG does`,
+      `setDocumentInfo: a ${formatName(target)} file holds no Info here; only a PNG or .gladimage does`,
       undefined,
       {
         reason: 'invalid_argument',
@@ -255,6 +251,7 @@ async function apply(
   // the ops change the picture in place: every run after the first starts from the file again
   let picture = doc
   let first = true
+  let ocrAdvice: string | undefined
   // the ops of the last run: the ones applied once the batch settles
   let ran: unknown[] = []
   // an empty batch with --out only converts: nothing to run
@@ -281,6 +278,21 @@ async function apply(
                 run_in: 'live_tab_execute',
               },
             }
+          // language data that cannot be had rejects its recognizeText alone, before the run
+          for (const [index, op] of some.entries()) {
+            if (names[index] !== RECOGNIZE_TEXT_OP) continue
+            const missing = await (await import('../formats/ocr-node')).ocrMissing(op, ctx)
+            if (!missing) continue
+            ocrAdvice = missing.suggestion
+            return {
+              failure: {
+                index,
+                op: RECOGNIZE_TEXT_OP,
+                code: 'unavailable',
+                message: missing.message,
+              },
+            }
+          }
           // a retry opens the very bytes the run read first, never the file again
           if (!first) picture = (await load()).doc
           first = false
@@ -295,6 +307,8 @@ async function apply(
               (await import('../formats/image-text')).headlessText(doc, spec),
             ...(find ? { subject: (p: Pixels) => subject(p, find) } : {}),
             ...(denoise ? { denoise } : {}),
+            ocr: async (pixels, language) =>
+              (await import('../formats/ocr-node')).readPixels(pixels, language, ctx),
             library: async (name) => {
               const path = libraryPicturePath(name) ?? resolveInput(name, ctx)
               const { doc } = await loadPicture(path, browser, ctx)
@@ -303,10 +317,12 @@ async function apply(
           })
           return 'failure' in r ? { failure: r.failure } : { ok: r }
         },
-        (f) => (f.code === 'unavailable' ? APP_ONLY : suggestion(f)),
+        (f) =>
+          (f.op === RECOGNIZE_TEXT_OP && f.code === 'unavailable' ? ocrAdvice : undefined) ??
+          (f.code === 'unavailable' ? APP_ONLY : suggestion(f)),
       )
   const saved = savedAs(target, flags, await qualityStart())
-  const detail = {
+  const detail: Record<string, unknown> = {
     ops: ops.length,
     ...aliasedDetail(aliased),
     records: result.summary,
@@ -317,13 +333,14 @@ async function apply(
   }
   const warnings = (result as { warnings?: Warning[] }).warnings
   const warned = warnings?.length ? { warnings } : {}
-  // reads and selections (pickColor, autoEnhance's analyse, the select group) change nothing
+  // reads and selections (pickColor, recognizeText, autoEnhance's analyse, the select group) change nothing
   // a file keeps
   const selecting = new Set(imageOps().flatMap((d) => (d.group === 'select' ? [d.op] : [])))
   const reads = (op: unknown) => {
-    const o = op as { op?: unknown; analyse?: unknown } | null
+    const o = op as { op?: unknown; analyse?: unknown; addLayers?: unknown } | null
     return (
       o?.op === 'pickColor' ||
+      (o?.op === RECOGNIZE_TEXT_OP && !o.addLayers) ||
       (o?.op === 'autoEnhance' && o.analyse === true) ||
       selecting.has(String(o?.op))
     )
@@ -353,6 +370,10 @@ async function apply(
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
+  // a .gladimage folder (an existing one, --folder or a path ending in a separator) is
+  // written as one (docs/spec/gladimage.md, Folder form)
+  const folder =
+    target === 'gladimage' && outputForm(out ?? '', output, flagBool(args, 'folder')) === 'folder'
   if (animation && !infoOnly && sameFile(output, path))
     throw new CliError(
       EXIT.usage,
@@ -366,7 +387,7 @@ async function apply(
     )
   // nor over a file that holds more than a save keeps (image-editor.md, What a file holds
   // beside the picture)
-  const dropped = notKept(loses)
+  const dropped = newer ? 'what a newer GladOffice added' : notKept(loses)
   if (dropped && out === undefined && !infoOnly)
     throw new CliError(
       EXIT.usage,
@@ -385,18 +406,14 @@ async function apply(
       undefined,
       { reason: 'invalid_argument', suggestion: 'add --out <file>' },
     )
-  await writeChecked(
-    output,
-    infoOnly
-      ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(
-          source,
-          picture.info,
-        )
-      : await encodePicture(picture, target, flags, browser, source),
-  )
+  const bytes = infoOnly
+    ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(source, picture.info)
+    : await encodePicture(picture, target, flags, browser, opened)
+  if (folder) detail.gladimage = await writeGladImageFolder(output, bytes)
+  else await writeChecked(output, bytes)
   const what = ops.length ? `applied ${applied} op(s) to` : 'wrote'
   return done({
-    summary: `${what} ${basename(output)} (${saved.format as string}, ${picture.width} × ${picture.height} px${target === 'psd' ? `, ${picture.layers.length} layer(s)` : ''})`,
+    summary: `${what} ${basename(output)} (${saved.format as string}, ${picture.width} × ${picture.height} px${target === 'psd' || target === 'gladimage' ? `, ${picture.layers.length} layer(s)` : ''})`,
     outputPath: output,
     detail: {
       ...detail,

@@ -709,6 +709,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'Аудиопроект GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Папка аудиопроекта GladOffice (.gladaudio)',
+  saveFormat_gladimage: 'Многослойное изображение GladOffice (.gladimage)',
+  saveFormat_gladimage_folder: 'Папка многослойного изображения GladOffice (.gladimage)',
   errorNewerPackage:
     '«{name}» создан в более новой версии GladOffice. Сохраните проект в другой папке.',
   errorNewerFile:

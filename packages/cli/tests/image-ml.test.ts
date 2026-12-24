@@ -2,8 +2,8 @@
 // The models on the command line (docs/spec/image-editor.md, AI → CLI and MCP;
 // docs/spec/pdf-agent.md, Command line and MCP): image apply's and design apply's
 // removeBackground run the cut-out model in this process, and image apply's smartDenoise the
-// denoise model when it is installed; Recognize text and the PDF editor's OCR and image cut-out
-// are refused with where they run instead, the live connection.
+// denoise model when it is installed; the PDF editor's image cut-out is refused with where it
+// runs instead, the live connection. recognizeText is in ocr-node.test.ts.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PDFDocument } from 'pdf-lib'
@@ -14,7 +14,6 @@ import { readGladFile, run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
-const APP_RUNTIME = "needs the app's browser runtime; offered through the live connection"
 
 /** a 96 × 64 PNG: a red disc on a light grey ground */
 function disc(dir: string): string {
@@ -127,24 +126,6 @@ describe('models on the command line', () => {
     },
     120_000,
   )
-
-  it('image apply refuses recognizeText and names the live connection', async () => {
-    const dir = tempDir()
-    const path = disc(dir)
-    const before = readFileSync(path)
-    const r = await cli(
-      ['image', 'apply', path, '--ops', opsFile(dir, [{ op: 'recognizeText' }])],
-      dir,
-    )
-    expect(r.code).toBe(4)
-    expect(JSON.parse(r.stdout || r.stderr).detail.failures[0]).toMatchObject({
-      op: 'recognizeText',
-      code: 'unavailable',
-      message: `recognizeText: ${APP_RUNTIME}`,
-      run_in: 'live_tab_execute',
-    })
-    expect(readFileSync(path).equals(before)).toBe(true)
-  })
 
   it('the command line runs smartDenoise with the installed model and refuses it without', async () => {
     const dir = tempDir()

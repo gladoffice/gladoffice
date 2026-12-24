@@ -701,6 +701,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'Proyek audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Folder proyek audio GladOffice (.gladaudio)',
+  saveFormat_gladimage: 'Gambar berlapis GladOffice (.gladimage)',
+  saveFormat_gladimage_folder: 'Folder gambar berlapis GladOffice (.gladimage)',
   errorNewerPackage:
     '{name} dibuat dengan versi GladOffice yang lebih baru. Simpan di folder lain.',
   errorNewerFile: '{name} dibuat dengan versi GladOffice yang lebih baru. Simpan dengan nama lain.',

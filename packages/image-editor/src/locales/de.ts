@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Um 90° nach rechts drehen',
   rotate180: 'Um 180° drehen',
   fitCanvas: 'Arbeitsfläche an Inhalt anpassen',
+  revealAll: 'Alles sichtbar machen',
+  deleteCropped: 'Zugeschnittene Pixel löschen',
   layers: 'Ebenen',
   newLayer: 'Neue Ebene',
   addPicture: 'Bild als Ebene hinzufügen',
@@ -355,7 +357,7 @@ export default {
     'Dieses Bild ({width} × {height} px) wurde auf {scaledWidth} × {scaledHeight} px verkleinert geöffnet, weil dies die größte Größe ist, die sich hier bearbeiten lässt; beim Speichern wird das kleinere Bild gespeichert.',
   truncated: 'Diese Datei ist beschädigt: Ein Teil des Bildes fehlt.',
   savedFlat:
-    'Als einzelnes, auf eine Ebene reduziertes Bild gespeichert: Nur eine PSD-Datei behält die Ebenen.',
+    'Als einzelnes, auf eine Ebene reduziertes Bild gespeichert: Nur eine PSD- oder .gladimage-Datei behält die Ebenen.',
   rawNoPreview: 'Diese Kamera-RAW-Datei enthält kein Vorschaubild zum Öffnen.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Stapelkonvertierung',

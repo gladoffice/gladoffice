@@ -713,6 +713,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'Proyecto de audio de GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Carpeta de proyecto de audio de GladOffice (.gladaudio)',
+  saveFormat_gladimage: 'Imagen de GladOffice con capas (.gladimage)',
+  saveFormat_gladimage_folder: 'Carpeta de imagen de GladOffice con capas (.gladimage)',
   errorNewerPackage:
     '«{name}» se creó con una versión más reciente de GladOffice. Guárdalo en otra carpeta.',
   errorNewerFile:

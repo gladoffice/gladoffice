@@ -708,6 +708,7 @@
         "tif",
         "tiff",
         "psd",
+        "gladimage",
         "bmp",
         "ico",
         "tga",
@@ -778,6 +779,11 @@
           "ext": "gif",
           "via": "save",
           "notice": "lossy"
+        },
+        {
+          "id": "gladimage",
+          "ext": "gladimage",
+          "via": "save"
         },
         {
           "id": "tga",

@@ -51,6 +51,8 @@ export default {
   rotateRight: '90° naar rechts draaien',
   rotate180: '180° draaien',
   fitCanvas: 'Canvas aanpassen aan inhoud',
+  revealAll: 'Alles weergeven',
+  deleteCropped: 'Bijgesneden pixels verwijderen',
   layers: 'Lagen',
   newLayer: 'Nieuwe laag',
   addPicture: 'Afbeelding als laag toevoegen',
@@ -353,7 +355,8 @@ export default {
   scaledDown:
     'Deze afbeelding ({width} × {height} px) is verkleind geopend op {scaledWidth} × {scaledHeight} px, de grootste afmeting die hier kan worden bewerkt; bij het opslaan wordt de kleinere afbeelding opgeslagen.',
   truncated: 'Dit bestand is beschadigd: een deel van de afbeelding ontbreekt.',
-  savedFlat: 'Opgeslagen als één afgevlakte afbeelding: alleen een PSD-bestand behoudt de lagen.',
+  savedFlat:
+    'Opgeslagen als één afgevlakte afbeelding: alleen een PSD- of .gladimage-bestand behoudt de lagen.',
   rawNoPreview: 'Dit RAW-bestand van de camera bevat geen voorbeeldafbeelding om te openen.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Bulkconversie',

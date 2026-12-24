@@ -62,6 +62,7 @@
     "@gladoffice/gladdoc": "*",
     "@gladoffice/gladformat": "*",
     "@gladoffice/gladsheet": "*",
+    "@gladoffice/i18n": "*",
     "@gladoffice/image-editor": "*",
     "@gladoffice/markdown-docx": "*",
     "@gladoffice/math-latex": "*",

@@ -154,9 +154,10 @@ With OCR on, images are recognized as a whole and PDF pages whose text layer has
 fewer than 10 non-space characters are rendered and recognized (up to the OCR page
 limit). With OCR off, such PDF pages read as `[Page N has no text layer; text
 recognition (OCR) is off.]`. tesseract.js, its worker, its core and the language
-data load only when a recognition actually starts, always from the page origin
-(`tesseract.js/dist/worker.min.js`, `tesseract-core-simd-lstm.wasm.js` and
-`pdf/tessdata`, the files the PDF editor already ships). Stop terminates the OCR
+data load only when a recognition actually starts, always from the page origin, through
+the shared OCR package (`@gladoffice/ocr` and its `browser-assets`: the files the PDF and image
+editors use); in the desktop app its own Tesseract reads (native-compute.md, OCR; `the
+desktop app’s own OCR, which answers words only, gives the same kind of text`). Stop terminates the OCR
 worker, and the recognition in flight settles as canceled at once (tesseract.js
 never settles it on termination), so the next document in the tab is extracted and
 the file's charge is released.

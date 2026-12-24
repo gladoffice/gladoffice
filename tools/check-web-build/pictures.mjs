@@ -35,7 +35,10 @@
 // the engine, presets and media to long-actions
 // owner decision 2026-12-15 (312,320 → 322,560 B, 315 KiB; measured 320,411 B on
 // feat/looks-1215): Looks, Film grain and Vignette, all loaded on use; first open unchanged
-export const IMAGE_EDITOR_BROTLI = 322_560
+// 2026-12-24 (322,560 → 329,728 B, 322 KiB; estimated 328,500 B from the changed modules, the
+// editor before them 322,606 B): pixels outside the canvas, Reveal All and Delete cropped
+// pixels, loaded with the long actions; first open about +140 B, within its budget
+export const IMAGE_EDITOR_BROTLI = 329_728
 /**
  * docs/spec/image-editor.md (Full image editor, Budgets): the image editor's first open
  * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series

@@ -7,9 +7,12 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { OcrAssets } from '@gladoffice/ocr'
+import { ocrLanguagesWith } from '@gladoffice/i18n/ocr-languages'
+import type { Pixels } from '@gladoffice/image-editor/pixels'
+import type { OcrAssets, OcrPass } from '@gladoffice/ocr'
 import { TESSDATA_FOLDER, TESSDATA_SHA256 } from '@gladoffice/ocr/tessdata'
 import type { ImageInput } from '@gladoffice/pdf/headless'
+import { encodePng } from '@gladoffice/platform/png'
 import { flagString, type ParsedArgs } from '../args'
 import { gladofficeCacheDir } from '../config-dir'
 import { readInput } from '../fs'
@@ -111,11 +114,10 @@ export async function tessdataDir(
   return dir
 }
 
+type OcrContext = Pick<CommandContext, 'env' | 'log'>
+
 /** tesseract.js's files for `langs` in Node: no browser, no cache of its own */
-export async function nodeOcrAssets(
-  langs: string[],
-  ctx: Pick<CommandContext, 'env' | 'log'>,
-): Promise<OcrAssets> {
+export async function nodeOcrAssets(langs: string[], ctx: OcrContext): Promise<OcrAssets> {
   const langPath = await tessdataDir(langs, ctx.env, {
     fetch: globalThis.fetch,
     checkout: checkoutTessdataDir(),
@@ -139,6 +141,45 @@ async function loadRecognizer(): Promise<void> {
     await import('@gladoffice/ocr')
   } finally {
     if (own) Object.defineProperty(g, 'document', own)
+  }
+}
+
+/** recognizeText's languages here: its own and English; English alone without one */
+const opLanguages = (language: string | undefined) => ocrLanguagesWith(language ?? 'eng')
+
+/**
+ * Why `op`, a recognizeText of a batch, cannot read here (its language data cannot be had), or
+ * undefined. A language the op does not take is left to the op's own check.
+ */
+export async function ocrMissing(op: unknown, ctx: OcrContext): Promise<CliError | undefined> {
+  const { language } = op as { language?: string }
+  if (language !== undefined && !TESSDATA_SHA256[language]) return undefined
+  try {
+    await nodeOcrAssets(opLanguages(language), ctx)
+    return undefined
+  } catch (err) {
+    if (err instanceof CliError) return err
+    throw err
+  }
+}
+
+/** `image apply`'s recognizeText: the Image tab's own reading (image-editor.md, One core) */
+export async function readPixels(
+  pixels: Pixels,
+  language: string | undefined,
+  ctx: OcrContext,
+): Promise<OcrPass> {
+  const langs = opLanguages(language)
+  const assets = await nodeOcrAssets(langs, ctx)
+  const [{ createOcrWorker }, { readPicture }] = await Promise.all([
+    import('@gladoffice/ocr'),
+    import('@gladoffice/image-editor/ocr-read'),
+  ])
+  const worker = await createOcrWorker(langs, assets)
+  try {
+    return await readPicture(worker, pixels, async (p) => encodePng(p.width, p.height, p.data))
+  } finally {
+    await worker.terminate()
   }
 }
 

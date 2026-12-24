@@ -6,7 +6,7 @@
  */
 import type { PictureDoc } from '../doc'
 import { lookById, LOOKS } from '../looks/looks'
-import { renderLook } from '../looks/render'
+import lookFilter from '../filters/look'
 import type { RenderHelpers } from './auto'
 import type { OpDef } from './catalog'
 import { LAYER, num, req } from './fields'
@@ -61,9 +61,11 @@ export async function lookOp(
   h.needPixels()
   const look = lookById(raw.look as string)!
   const amount = (raw.amount as number | undefined) ?? 100
+  const values = { look: look.id, amount, scale: 1 }
+  const whole = h.whole(lookFilter, values)
   if (h.filter) {
-    const out = await h.filter('look', { look: look.id, amount, scale: 1 }, doc.layer.pixels)
-    h.renderOn(def.name, (_, dst) => dst.data.set(out.data))
-  } else h.renderOn(def.name, (src, dst) => dst.data.set(renderLook(src, look, amount).data))
+    const out = await h.filter('look', values, whole?.pixels ?? doc.layer.pixels)
+    h.renderOn(def.name, (_, dst) => dst.data.set(out.data), whole)
+  } else h.renderOn(def.name, lookFilter.render(values), whole)
   return `${look.id} look at ${amount} % on #${doc.active}`
 }

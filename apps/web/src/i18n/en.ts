@@ -740,6 +740,8 @@ export const en = {
   saveFormat_glad_folder: 'GladOffice Design Folder (.glad)',
   saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  saveFormat_gladimage: 'GladOffice Layered Image (.gladimage)',
+  saveFormat_gladimage_folder: 'GladOffice Layered Image Folder (.gladimage)',
   saveFormat_lottie: 'Lottie Animation (.json)',
   saveFormat_dotlottie: 'dotLottie Animation (.lottie)',
   saveFormat_svg_optimized: 'Optimized SVG (.svg)',

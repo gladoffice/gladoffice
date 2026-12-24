@@ -262,6 +262,21 @@ describe('shape layers', () => {
     expect(doc.layer.shape!.stroke).toEqual({ color: '#000000', width: 4 })
   })
 
+  it('a shape past the canvas edge is redrawn outside it too', () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    addShapeLayer(doc, rect([30, 5, 45, 15]), 'Rectangle 1', 'shapeRect')
+    const tool = shape('shapeRect')(context(doc)) as ShapeHandler
+    tool.set({ fillColor: '#0000ff' })
+    // Pixels outside the canvas: the part past the right edge is blue too, none of it stale
+    expect(at(doc.layer.pixels, 39, 10)).toEqual(BLUE)
+    const o = doc.layer.outside!
+    expect([o.x, o.y, o.pixels.width, o.pixels.height]).toEqual([40, 5, 5, 10])
+    expect(at(o.pixels, 4, 5)).toEqual(BLUE)
+    doc.undo()
+    expect(at(doc.layer.pixels, 39, 10)).toEqual(RED)
+    expect(at(doc.layer.outside!.pixels, 4, 5)).toEqual(RED)
+  })
+
   it('moving a shape layer moves its geometry', async () => {
     const doc = withShape()
     const { $, edit } = mountEditor({ doc })
@@ -276,7 +291,9 @@ describe('shape layers', () => {
     expect(at(doc.layer.pixels, 12, 6)[3]).toBe(0)
     // nudges move it too
     await press('ArrowLeft')
-    expect(doc.layer.shape!.geometry).toEqual({ kind: 'rect', box: [14, 7, 24, 17] })
+    await waitFor(() =>
+      expect(doc.layer.shape!.geometry).toEqual({ kind: 'rect', box: [14, 7, 24, 17] }),
+    )
     await edit(() => doc.undo())
     await edit(() => doc.undo())
     expect(doc.layer.shape!.geometry).toEqual({ kind: 'rect', box: [10, 5, 20, 15] })

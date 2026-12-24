@@ -543,9 +543,9 @@ locked while it is compared with what was read is tried again`.
   `"app"` (only the GladOffice app runs it), `"model"`, `"library:<templates|pictures|music|styles|models|svg-assets>"`,
   `"addon:<id>"` or `"feature:<id>"`; an optional `detail.install_hint`; and
   `detail.run_in: "live_tab_execute"` when the open app can do it. An op of a batch that
-  only the app runs (sheets editor-only ops, the image editor's frames, upscale and
-  recognizeText, the PDF editor's `pdf_image_cutout`; `pdf_ocr` runs here, pdf-agent.md,
-  OCR without the app) is refused with `needs`
+  only the app runs (sheets editor-only ops, the image editor's frames and
+  upscale, the PDF editor's `pdf_image_cutout`; `pdf_ocr` and `recognizeText` run here,
+  pdf-agent.md, OCR without the app) is refused with `needs`
   and `run_in` on its failure (`detail.failures[i]`); the live connection passes every tab
   tool through, with no list of its own (`a bridge caller reaches the editors' OCR and
 cut-out ops, which the command line refuses`, apps/web/tests/control.test.ts). `unsupported` is kept for what is never possible here: a wrong file

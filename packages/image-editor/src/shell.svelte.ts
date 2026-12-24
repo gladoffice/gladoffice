@@ -28,9 +28,10 @@ export async function offeredFormats(): Promise<SaveFormat[]> {
   const webp = await canvasWrites('image/webp')
   return FORMATS.filter((f) => webp || f.id !== 'webp')
 }
+
 /** what the file pickers offer: the browser's formats and those loaded on use */
 export const ACCEPT =
-  'image/*,.heic,.heif,.tif,.tiff,.psd,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
+  'image/*,.heic,.heif,.tif,.tiff,.psd,.gladimage,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
 
 /** the dictionary message of a format the browser or the file cannot give */
 /** the decoders and encoders load when a file opens or saves: a new image draws without them (image-editor.md, Budgets) */
@@ -302,7 +303,7 @@ export async function mountEditor(
   // a file go over one that holds more than a save keeps (What a file holds beside the picture)
   const loses = original && saves(original.name) ? (decoded?.loses ?? []) : []
   const asks = loses.some((loss) => loss !== 'colors' && loss !== 'hdr')
-  if ((decoded?.scaled || asks) && !context.linked) context.onSaveAsFirst?.()
+  if ((decoded?.scaled || decoded?.newer || asks) && !context.linked) context.onSaveAsFirst?.()
   // a camera RAW opened as its preview, an image scaled down and a file cut short: said once
   // (docs/spec/image-editor.md, Document and Formats)
   const notes: [Key, Params?][] = []
@@ -368,15 +369,17 @@ export async function mountEditor(
       const picture = background
         ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info }
         : doc
-      bytes = await (
-        await codec()
-      ).saveBytes(
-        picture,
-        type,
-        options,
-        opened,
-        editor && ((chunk) => editor.context().t('pngTextDamaged', { chunk })),
-      )
+      const { layeredCopy, saveBytes } = await codec()
+      const layered = background && (await layeredCopy(picture, type, fileName, chosen, opened))
+      if (layered) ({ bytes, fileName, type } = layered)
+      else
+        bytes = await saveBytes(
+          picture,
+          type,
+          options,
+          opened,
+          editor && ((chunk) => editor.context().t('pngTextDamaged', { chunk })),
+        )
       written.set(bytes, point)
     } finally {
       if (!background) editor?.context().release('save')
@@ -430,10 +433,13 @@ export async function mountEditor(
       const perform = async () => {
         const format = formats.find((f) => f.id === options?.format)
         const type = format ? (format.mimeType as SaveType) : typeFor(name)
+        // the tab's own format, which the shell names once its recovery copy is in another one
+        // (shell.md, Restore): nobody chose it, so it saves as a plain Save does
+        const own = options?.ownFormat
         // a plain Save takes the options chosen last for the file's type (the codec's defaults
         // otherwise: a GIF's frames keep their own delays)
         let picked = chosen.get(type)
-        const choosing = format && !options?.background
+        const choosing = format && !own && !options?.background
         // the card's code loads beside the options' (an AI's save asks nothing: agent-rpc.md, No
         // editor dialog on an AI save)
         const [cards, askOptions] = await Promise.all([
@@ -464,7 +470,8 @@ export async function mountEditor(
             : file
         // written under the format's name; the picture takes it only in `saved`, which a copy
         // in another format (an export, shell.md › Save as type) never calls
-        if (original && !doc.dirty && !converted && !format) {
+        const same = !format || (own && typeFor(original?.name ?? '') === type)
+        if (original && !doc.dirty && !converted && same) {
           written.set(original.bytes, doc.savePoint())
           return { file: { ...original, rev } }
         }
@@ -511,7 +518,7 @@ export async function mountEditor(
       }
       if (props.editor) void props.editor.enqueue(adopt, false)
       else adopt()
-      // a layered image saved to a flat format: said once that only a PSD keeps the layers
+      // a layered image saved to a flat format: said once that only a PSD or .gladimage keeps the layers
       if (!saidFlat && doc.layers.length > 1)
         void saveOptions().then(({ keepsLayers }) => {
           if (keepsLayers(doc.layers, typeFor(file.name), chosen)) return

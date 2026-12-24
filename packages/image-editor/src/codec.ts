@@ -3,6 +3,8 @@
 // codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { sniffMagic } from '@gladoffice/platform/magic'
+import type { NewerFormat } from '@gladoffice/platform/newer-format'
+import { GLADIMAGE_MIMETYPE, isGladimagePackage } from '@gladoffice/platform/zip-head'
 import { fitScale, isChromium, type PictureDoc } from './doc'
 import { animated } from './formats/animated'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
@@ -28,6 +30,7 @@ export type SaveType =
   | 'image/x-tga'
   | 'image/bmp'
   | 'image/x-icon'
+  | typeof GLADIMAGE_MIMETYPE
 
 /**
  * A layer as a file holds it, the size of the picture, with the layer model's extras (PSD):
@@ -51,9 +54,11 @@ export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
       | 'locked'
       | 'text'
       | 'shape'
+      | 'outside'
+      | 'key'
     >
   > & {
-    mask?: Pick<Layer, 'visible' | 'pixels'>
+    mask?: Pick<Layer, 'visible' | 'pixels' | 'outside'>
     psd?: { type: string }
     active?: true
   }
@@ -70,8 +75,10 @@ export interface Decoded {
   scaled?: { width: number; height: number }
   /** a PNG or JPEG without its end marker: the file was cut short */
   truncated?: true
-  /** a PNG's Info, from its text chunks (formats/png-info.ts) */
+  /** a PNG's Info, from its text chunks (formats/png-info.ts), or a .gladimage's */
   info?: ImageInfo
+  /** a .gladimage of a newer minor version: a Save never goes back over it unasked */
+  newer?: true
   /** the paper a PNG or PSD was painted on (Brush options UI › Paper is the picture's) */
   paper?: PaperId
   /** the save options its file was written with, by type (formats/losses.ts, writtenWith) */
@@ -182,6 +189,8 @@ async function layered(
         new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
       ])
   }
+  // the document's side of pixels outside the canvas comes with the first file that has some
+  if (sized.some((l) => l.outside || l.mask?.outside)) await import('./outside')
   const loses = [...(file.loses ?? [])]
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
   if (sized.some((l) => l.psd)) {
@@ -196,6 +205,8 @@ async function layered(
     layers: sized,
     ...scaledFrom(width, height),
     ...(file.paper ? { paper: file.paper } : {}),
+    ...(file.info ? { info: file.info } : {}),
+    ...(file.newer ? { newer: file.newer } : {}),
   }
 }
 
@@ -296,6 +307,20 @@ async function decodeFile(src: Blob, all: Uint8Array, options: DecodeOptions): P
     if (!preview.bytes) throw named('RawNoPreview')
     blob = new Blob([preview.bytes as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' })
     turn = preview.orientation
+  }
+  // the git-friendly layered format, a ZIP (docs/spec/gladimage.md); its folder opens as one
+  if (isGladimagePackage(all)) {
+    const { runFormat } = await import('./formats/run')
+    const bytes = all.slice()
+    const file = await runFormat<LayeredReply | { newerFormat: NewerFormat }>(
+      { op: 'decode-gladimage', bytes },
+      [bytes.buffer],
+    )
+    if ('newerFormat' in file) {
+      const { NewerFormatError } = await import('@gladoffice/platform/newer-format')
+      throw new NewerFormatError(file.newerFormat)
+    }
+    return layered(file, GLADIMAGE_MIMETYPE)
   }
   const kind = extra === 'raw' ? null : sniff(all.subarray(0, 64))
   if (extra === 'tga' || kind === 'tiff') {
@@ -474,7 +499,7 @@ export async function encode(
 }
 
 /**
- * encodes a layered picture: PSD keeps the layers, an animation (a Frames group) saves as
+ * encodes a layered picture: PSD and .gladimage keep the layers, an animation (a Frames group) saves as
  * APNG, animated WebP or GIF, a GIF of plain layers makes a frame of each visible layer when
  * they carry a GIF's delays or `options` has a delay, the others save the layers flattened
  * (`options` as for `encode`)
@@ -487,6 +512,7 @@ export async function encodeLayers(
   options?: SaveOptions | number,
   active?: number,
   paper?: PaperId,
+  info?: ImageInfo,
 ): Promise<Blob> {
   const o = optionsOf(options)
   const flat = async () => withoutHiddenColour(await flatLayers(layers, width, height))
@@ -502,6 +528,27 @@ export async function encodeLayers(
       type,
       o,
     )
+  // .gladimage keeps every layer as the model has it (docs/spec/gladimage.md)
+  if (type === GLADIMAGE_MIMETYPE) {
+    const { runFormat } = await import('./formats/run')
+    const { bytes } = await runFormat<{ bytes: Uint8Array }>({
+      op: 'encode-gladimage',
+      width,
+      height,
+      layers: withActive(layers, active).map(({ pixels, outside, mask, ...rest }) => ({
+        // image.json's part goes as JSON: a dialog's values may be a proxy no worker takes
+        ...(JSON.parse(JSON.stringify(rest)) as typeof rest),
+        pixels,
+        outside,
+        ...(mask
+          ? { mask: { visible: mask.visible, pixels: mask.pixels, outside: mask.outside } }
+          : {}),
+      })),
+      paper,
+      info,
+    })
+    return new Blob([bytes as Uint8Array<ArrayBuffer>], { type })
+  }
   if (
     byCanvas(type, o) ||
     // a GIF is one picture until frames are asked for (save-options.ts, keepsLayers)
@@ -531,7 +578,15 @@ export async function encodeLayers(
       // what the worker needs: no adjustment values, the mask as its pixels and visibility
       const layer: LayerData = {
         ...rest,
-        ...(mask ? { mask: { visible: mask.visible, pixels: mask.pixels } } : {}),
+        ...(mask
+          ? {
+              mask: {
+                visible: mask.visible,
+                pixels: mask.pixels,
+                ...(mask.outside && { outside: mask.outside }),
+              },
+            }
+          : {}),
       }
       delete layer.adjustment
       return layer
@@ -576,7 +631,10 @@ const CARRIES: ReadonlySet<SaveType> = new Set([
   'image/webp',
   'image/tiff',
   'image/vnd.adobe.photoshop',
+  GLADIMAGE_MIMETYPE,
 ])
+
+type SavedPicture = Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info'>
 
 /**
  * A Save's bytes (docs/spec/image-editor.md, Formats › Info): the opened file's EXIF, XMP and
@@ -586,12 +644,14 @@ const CARRIES: ReadonlySet<SaveType> = new Set([
  * `damaged`'s words when given. Here rather than in the tab, so its first open does not carry it.
  */
 export async function saveBytes(
-  doc: Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info'>,
+  doc: SavedPicture,
   type: SaveType,
-  options: SaveOptions | undefined,
-  source: Uint8Array | undefined,
+  options?: SaveOptions | undefined,
+  source?: Uint8Array | undefined,
   damaged?: (chunk: string) => string,
 ): Promise<Uint8Array> {
+  // the layers keep their .gladimage ids on the document, for the next save's diff
+  if (type === GLADIMAGE_MIMETYPE) (await import('./layer-keys')).keyLayers(doc.layers)
   const blob = await encodeLayers(
     doc.layers,
     doc.width,
@@ -600,6 +660,7 @@ export async function saveBytes(
     options,
     doc.active,
     doc.paper,
+    doc.info,
   )
   const bytes = new Uint8Array(await blob.arrayBuffer())
   if (!CARRIES.has(type)) return bytes
@@ -613,6 +674,39 @@ export async function saveBytes(
   )
   if ('damaged' in done) throw new Error(damaged ? damaged(done.damaged) : done.message)
   return done.bytes
+}
+
+/** whether a flat picture is all there is: one layer whose pixels are what the canvas shows */
+const isFlat = (layers: PictureDoc['layers']): boolean =>
+  !layers[1] &&
+  !isAdvanced(layers) &&
+  layers.every((l) => l.visible && l.opacity === 1 && !l.outside && !l.text)
+
+/**
+ * a picture's recovery copy as a .gladimage when `type` would flatten its layers (docs/spec/
+ * gladimage.md, Recovery); undefined when it would not, or when no package can hold the picture
+ */
+export async function layeredCopy(
+  doc: SavedPicture,
+  type: SaveType,
+  name: string,
+  chosen: ReadonlyMap<SaveType, SaveOptions>,
+  /** the file the picture was opened from: its colour profile goes with the samples */
+  source?: Uint8Array | undefined,
+): Promise<{ bytes: Uint8Array; fileName: string; type: SaveType } | undefined> {
+  if (isFlat(doc.layers)) return
+  const { keepsLayers } = await import('./formats/save-options')
+  if (keepsLayers(doc.layers, type, chosen)) return
+  try {
+    return {
+      bytes: await saveBytes(doc, GLADIMAGE_MIMETYPE, undefined, source),
+      fileName: `${name.replace(/\.[^.]+$/, '')}.gladimage`,
+      type: GLADIMAGE_MIMETYPE,
+    }
+  } catch (error) {
+    console.error('GladOffice could not keep the layers in a recovery copy', error)
+    return
+  }
 }
 
 /** the layers with the one at `active` marked as the active layer */

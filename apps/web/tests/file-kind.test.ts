@@ -395,7 +395,7 @@ describe('Home categories', () => {
       web: '.glad',
       movie: '.glad',
       music: '.gladmusic',
-      image: '.png .jpg .webp .gif .avif .tif .psd .bmp .tga',
+      image: '.png .jpg .webp .gif .avif .tif .psd .gladimage .bmp .tga',
       svg: '.svg',
       audio: '.mp3 .wav .m4a .flac .ogg .opus .gladaudio',
       subtitles: '.srt .vtt .ass .ssa .sbv .ttml .lrc',

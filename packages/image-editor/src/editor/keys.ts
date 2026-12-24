@@ -33,7 +33,7 @@ import {
 } from './select'
 import type { EditorState } from './state.svelte'
 import { dropText } from './text.svelte'
-import { cancelTransform, commitTransform, nudge, startTransform } from './transform'
+import { cancelTransform, commitTransform, nudge, outsideCode, startTransform } from './transform'
 
 /** Enter: what is under way is finished */
 function commitKey(ed: EditorState): boolean {
@@ -102,7 +102,9 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
     nudge: (e) => nudge(ed, e, 1),
     nudgeMore: (e) => nudge(ed, e, 10),
     freeTransform: () => {
-      void choose(ed, 'move').then(() => ed.interact(() => ed.moving || startTransform(ed)))
+      void choose(ed, 'move')
+        .then(outsideCode)
+        .then(() => ed.interact(() => ed.moving || startTransform(ed)))
     },
     layerViaCopy: () => layerViaCopy(ed),
     mergeDown: () => enqueueLayer(ed.ctx, (i) => doc.mergeDown(i)),

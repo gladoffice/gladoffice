@@ -144,7 +144,7 @@ export const convertCommand: CommandDef = {
     {
       name: 'folder',
       description:
-        'gladdoc, gladsheet: write the folder form (also when the output ends in / or is a folder)',
+        'gladdoc, gladsheet, gladimage: write the folder form (also when the output ends in / or is a folder)',
     },
     {
       name: 'password',

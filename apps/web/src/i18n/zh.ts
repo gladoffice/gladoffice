@@ -658,6 +658,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'GladOffice音频项目(.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice音频项目文件夹(.gladaudio)',
+  saveFormat_gladimage: 'GladOffice分层图片(.gladimage)',
+  saveFormat_gladimage_folder: 'GladOffice分层图片文件夹(.gladimage)',
   errorNewerPackage: '“{name}”由较新版本的GladOffice创建，请保存到其他文件夹。',
   errorNewerFile: '“{name}”由较新版本的GladOffice创建，请换个文件名保存。',
   errorOtherKind: '“{name}”中已有其他类型的GladOffice文档，请另选文件名。',

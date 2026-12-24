@@ -50,6 +50,8 @@ export default {
   rotateRight: 'סיבוב 90° ימינה',
   rotate180: 'סיבוב 180°',
   fitCanvas: 'התאמת הקנבס לתוכן',
+  revealAll: 'חשיפת הכול',
+  deleteCropped: 'מחיקת פיקסלים שנחתכו',
   layers: 'שכבות',
   newLayer: 'שכבה חדשה',
   addPicture: 'הוספת תמונה כשכבה',
@@ -350,7 +352,7 @@ export default {
   scaledDown:
     'תמונה זו ({width} × {height} פיקסלים) נפתחה מוקטנת ל-{scaledWidth} × {scaledHeight} פיקסלים, הגודל הגדול ביותר שאפשר לערוך כאן; בשמירה תישמר התמונה הקטנה יותר.',
   truncated: 'הקובץ הזה פגום: חלק מהתמונה חסר.',
-  savedFlat: 'נשמר כתמונה אחת שטוחה: רק קובץ PSD שומר את השכבות.',
+  savedFlat: 'נשמר כתמונה אחת שטוחה: רק קובץ PSD או .gladimage שומר את השכבות.',
   rawNoPreview: 'בקובץ ה-RAW הזה מהמצלמה אין תמונת תצוגה מקדימה לפתיחה.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'המרה בכמות',

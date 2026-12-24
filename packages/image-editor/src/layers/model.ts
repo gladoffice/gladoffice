@@ -4,8 +4,9 @@
 // layers, each one undo step with a name. The stack is flat, bottom first; a group sits right
 // above its layers, which name it as `parent` (see `Layer` in `src/pixels.ts`).
 import { makeLayer, type FullModel, type PictureDoc } from '../doc'
-import type { Step } from '../history'
+import { weightOf, type Step } from '../history'
 import type { Key } from '../i18n'
+import { mergeOutside } from '../outside'
 import { blank, clone, type BlendMode, type Layer, type LayerStyle, type Pixels } from '../pixels'
 import { composite, mergeInto } from './composite'
 
@@ -47,6 +48,7 @@ export function restructure(
   const after = snapshot()
   doc.record({
     label,
+    ...weightOf(pixels),
     bytes: bytes + (pixels?.bytes ?? 0),
     undo: () => {
       pixels?.undo()
@@ -179,7 +181,12 @@ function duplicateLayer(doc: PictureDoc, i: number): Layer {
     Object.assign(copy, { visible: l.visible, opacity: l.opacity })
     // a duplicate is unlocked, as in Photoshop
     delete copy.locked
-    if (l.mask) copy.mask = { ...makeLayer(clone(l.mask.pixels), ''), visible: l.mask.visible }
+    if (l.mask)
+      copy.mask = {
+        ...makeLayer(clone(l.mask.pixels), ''),
+        visible: l.mask.visible,
+        ...(l.mask.outside ? { outside: l.mask.outside } : {}),
+      }
     if (l.adjustment) copy.adjustment = structuredClone(l.adjustment)
     ids.set(l.id, copy.id)
     return copy
@@ -210,6 +217,7 @@ function mergeDown(doc: PictureDoc, i: number): void {
       const edit = doc.begin('mergeDown', below)
       if (!edit) return
       edit.touchAll()
+      mergeOutside(edit, below, top)
       if (top.visible) mergeInto(below.pixels, top)
       doc.layers.splice(i, 1)
       doc.active = i - 1

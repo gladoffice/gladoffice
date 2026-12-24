@@ -161,7 +161,8 @@ down as the app does`; test depth, 2026-11-19).
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
   touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
-  256 MB. Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
+  256 MB, a buffer that several steps hold counted once; the newest two steps stay whatever
+  they weigh. Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
   panel lists them (History panel, below). While an operation is pending (a free
   transform, a crop frame, a warp, an outline), Ctrl/⌘+Z steps back inside it first and
   never undoes a step before it (Pending operations, below).
@@ -1081,6 +1082,143 @@ the pixels`.
   or the picture is saved or exported (owner, 2026-11-13; it replaces the earlier "Apply
   the crop?" question).
 
+## Pixels outside the canvas (Beta; owner, 2026-11-13)
+
+A layer keeps the pixels that leave the canvas, as Photoshop's layers do: its bounds are
+independent of the canvas, and the canvas is a window onto the layers.
+
+- **Model** (`src/outside.ts`): a pixel layer's or a mask's canvas part stays its pixels,
+  which every tool reads and paints, so painting and fills change the canvas part only.
+  **Filters and adjustments** with no selection change the whole layer, as Photoshop's do:
+  the canvas part and the outside are put together, the filter (in its worker) or the
+  adjustment runs on them as one picture, so a blur runs across the edge, and the result is
+  split again, one undo step (`filterWhole`, `applyWhole`; the Filter and Adjustments
+  menus and the AI's adjustment and filter ops alike). The result stays within the layer's
+  box (the canvas and its kept outside). With a selection they change the selected canvas
+  pixels only. The dialog's preview shows the canvas part filtered alone; the result sees
+  the pixels past the edge too, so near the edges a blur or an edge filter, and Add Noise's
+  grain, may differ a little from the preview. A filter laid on a grid (Pixelate's cells,
+  `FilterDef.grid`) runs from a corner on the grid laid from the canvas's corner, so its
+  cells on the canvas are the preview's (`gridBox`). What is laid out on the picture's frame
+  (Vignette, a look with a vignette; `FilterDef.framed`), Blur Background, whose mask is the
+  canvas's, and the models that see the canvas (Smart Denoise, Colorize) change the canvas
+  part only. The work grows with the layer's box (Limit, below). Acceptance: `Pixelate's cells on a layer with pixels outside the canvas start at the
+canvas's corner, as the preview's`, `a look and Auto Enhance change the whole layer in the
+app’s worker too, a vignette its canvas part alone`. What lies past the edges is
+  `Layer.outside`: a box in canvas pixels (it may start at negative x and y) and its pixels, the canvas part of the box unused. It is
+  kept only as far as the layer holds something there (alpha above 0; on a mask a grey that
+  is not white, white being where a mask has nothing kept) and is never changed in place: a
+  step sets a new one and undo brings the old one back.
+- **Loading:** the first open holds only the model's field and a hook (`beyond` in
+  `src/pixels.ts`); the code comes with the long actions, fetched while idle, or with a file
+  whose layers have an outside. A Move drag, a nudge or a free transform that lands before then
+  waits for it, so nothing that left the canvas is lost. Offline before it was cached, a
+  drag lands cut at the canvas's edge and a nudge, itself a long action, does nothing. Acceptance (`tests/outside-late.test.ts`): `a Move drag
+released before the code has loaded waits for it and keeps what left the canvas`.
+- **Limit** (memory): one rule, `keptBox` in `src/outside.ts`. A layer's box, the canvas
+  included, is kept whole up to twice the largest picture any engine edits: 16,384 px a side
+  and 100 megapixels (`LARGEST_LAYER`), on every device alike, as a file moves between them.
+  What a step puts past that is dropped when it lands, from the sides farthest from the
+  canvas. A move or a transform that would leave nothing of the layer is refused: the layer
+  stays where it is (the frame is cancelled; the AI's op says it is too large).
+  Every step that sets an outside and every reader (PSD, `.gladimage`) cuts through it
+  (`splitWhole`) and no writer has a bound of its own, so what the editor holds, a file holds
+  and opens again. A crop or a smaller canvas never makes the box larger, so it never deletes
+  what the layer kept (owner, 2026-12-10). Acceptance (`tests/outside-kept.test.ts`): `a
+layer’s box is kept whole within twice the largest picture, else cut to it, the canvas always
+in it`, `random crops, moves and undo keep every pixel, and .gladimage and PSD open with the
+same`, `a large crop saves a .gladimage and a PSD that open with every cropped pixel`, `Move
+after a large crop moves the picture, not a cut of it stretched`, `a move past the limit cuts
+what lies past it alone, and the file opens with the rest`, `a box over the limit is cut from
+its farthest sides, a near one whole`, `a layer no part of which could be kept stays where it
+is`, `a nudge that would leave nothing of the layer keeps the run’s last place and its step`, `a
+crop is undone after a Move, however large the picture`. Each step holds both
+  outsides, the one it replaces and the one it sets (the step that made the first may be gone,
+  or it came with the file), and the history's memory limit (Document) counts each once over
+  all its steps. Acceptance: `a crop keeps what the old canvas kept, however far past the new
+edge`, `the history counts the outside a step replaces and the one it sets, each once`, `a
+buffer several steps hold counts once, and the newest two steps stay whatever they weigh`
+  (`tests/core.test.ts`).
+- **Move and free transform** without a selection take the whole layer: the frame is the
+  box round its content outside the canvas included, and the pixels the frame takes past an
+  edge are kept. Moving a layer off the canvas and back brings every pixel back. With a
+  selection, the selected canvas pixels move and those that cross the edge are kept too. The
+  arrow-key nudges, Align and Flip, and the AI's `move`, `transform`, `alignLayer` and
+  `flipLayer` take the same path (`moveInEdit`, `transformWhole`). A drag of a layer that has
+  pixels outside the canvas shows them live as they come in (Move › Live pixels): the moved
+  pixels are lifted from the whole layer, and only its canvas part is lifted out of the
+  layer. With no canvas memory left (the outline way) such a layer stays where it was until
+  the release, so no whole-layer buffer is taken while memory is short. The Move tool's layer
+  bounds include the outside. Acceptance (`tests/move-live.test.ts`): `a Move drag of a layer
+with pixels outside the canvas shows them coming in`, `with no canvas memory left, a drag of
+a layer with pixels outside the canvas moves the frame alone`.
+- **Canvas size** never deletes: what the smaller canvas cuts off stays outside it, and the
+  area a larger one adds shows what was outside. **Crop** keeps the pixels outside the frame
+  unless its options' **Delete cropped pixels** is on (off by default), straightened or not:
+  a straightened crop (an angle not 0) turns what it keeps outside with the layer, sampled
+  bilinearly as the crop samples (`cropTurned`). The AI's `crop` op takes `deleteCropped`
+  (default false). Both go through `src/size/reframe.ts` (`reframe`, `cropTurned`), as Fit
+  canvas to content and Reveal All do.
+- **Reveal All** (Image menu, under Fit canvas to content; menu mark `data-pe-reveal-all`):
+  the canvas grows to the union of itself and every pixel layer's content (hidden layers
+  included; masks, groups and adjustment layers do not count), as one undo step named as the
+  row, the selection moved with the canvas. The canvas never grows past the editor's largest
+  picture (Document: `MAX_SIDE` a side, `MAX_AREA`): the growth is shared between the two ends
+  and the rest stays outside. Nothing outside: no step. The AI's
+  `revealAll {}` (group `size`) runs the same code, so `gladoffice image apply` and MCP
+  `image_apply` take it.
+- **Rotate and flip the image** turn the outside with the layer. **Image size** scales it by
+  the same factors and the same resampler as the canvas part (only what lands within the
+  limit is resampled, together with the canvas part so the edge has its neighbours, its ends
+  rounded as the canvas's: `Image size lines the outside up with the canvas part, its ends
+rounded as the canvas’s`); **Rotate by angle** and a straightened crop turn a layer that has an
+  outside as one picture, once, with the free transform's sampler (`placedWhole`), so outside
+  pixels that turn onto the new canvas land on it. Smart Upscale drops the upscaled layer's
+  outside (the model sees the canvas only; undo brings it back) and scales the other layers'
+  as Image size does (`scaling`).
+- **Layers:** Duplicate layer and Layer via copy (Ctrl/⌘+J, the AI's `layerViaCopy`) with no
+  selection copy the outside. The AI's `image_read` gives each layer's box with its outside.
+  Acceptance: `Rotate by angle brings outside pixels that turn into the grown canvas onto it`,
+  `Layer via copy without a selection, Smart Upscale of another layer and image_read keep the
+pixels outside the canvas`. Merge down merges the two outsides, the
+  upper one drawn Normal at its opacity through its mask, the mask's own outside included
+  (its blend mode acts on the canvas part only); undo brings both back. Acceptance: `merging
+down hides what the upper layer’s mask hides outside the canvas`. A shape or text layer is drawn from its source over the
+  canvas and as far past it as it reaches, within the limit, so a new one, an edit, a restyle
+  or a move never leaves stale pixels outside; a text's place is measured on its whole
+  lettering. Acceptance: `a shape past the canvas edge is redrawn outside it too`
+  (`tests/shape-layers.test.ts`), `a text moved past the canvas edge is edited in place, its
+outside redrawn` (`tests/text-edit.test.ts`). The command line's drawn text holds the canvas
+  part only.
+- **Export** flattens the canvas only. **PSD** writes each pixel layer with its whole
+  rectangle (left and top may be negative, right and bottom past the canvas) and reads such a
+  layer back with its pixels outside the canvas, up to the limit; a layered file scaled down
+  as it opens (Document) keeps none. A layer mask with pixels outside the canvas is written
+  with its whole rectangle and white as its default colour (where it keeps nothing the layer
+  shows); one without is written at the canvas's size, its default colour white when the
+  layer has pixels outside the canvas (so Photoshop shows them) and black otherwise, as
+  before. A PSD mask whose rectangle
+  reaches past the canvas is read back with those pixels outside it, up to the limit.
+- The selection stays the canvas's size: it never reaches outside.
+
+Acceptance (`tests/outside.test.ts`): `moving a layer off the canvas and back keeps its
+pixels`, `a move past the edge is one undo step that undo and redo restore with the outside`,
+`Reveal All grows the canvas to the union of the layer bounds`, `Reveal All with nothing
+outside records no step`, `Fit canvas to content grows to content outside the canvas`,
+`Canvas size keeps the pixels it cuts off`, `a crop keeps the pixels outside the frame unless
+Delete cropped pixels`,
+`Image size scales the outside with the picture`, `Rotate by angle turns the outside about the
+canvas centre`, `a straightened crop keeps the pixels outside the frame unless Delete cropped
+pixels`, `adjustments and filters change the pixels outside the canvas when nothing is
+selected`, `merging down keeps both layers’ pixels outside the canvas`, `the Move tool’s nudges take a
+layer past the edge and back, and Image › Reveal All shows it`, `rotating the image turns the
+outside`, `a PSD round-trip keeps a layer’s pixels outside the canvas`, `a PSD round-trip
+keeps a layer mask’s pixels outside the canvas`, `revealAll grows the
+canvas as Image › Reveal All does`; E2E
+(`e2e/web/image-editor-outside.spec.ts`): `moving a layer off the canvas and
+Image › Reveal All brings it back`, `Crop with Delete cropped pixels off keeps the cut pixels
+for Reveal All`.
+
 ## Paint tools (owner, 2026-11-11)
 
 All keep to the selection, change the active layer, and are one undo step a stroke, click
@@ -1911,7 +2049,8 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   (English is read beside it, as `ocrLanguagesWith` gives); without it, the language last
   chosen in either OCR dialog, else the interface language's. The text comes back in the
   op's summary line (lines and blocks as the Result shows them; "no text found" when there is
-  none), and the picture is unchanged. `addLayers: true` adds the lines as text layers as Add
+  none), followed by `; lines: ` and the lines as JSON, each `{ "text", "box": [left, top,
+right, bottom], "block" }` in picture pixels, and the picture is unchanged. `addLayers: true` adds the lines as text layers as Add
   as text layers does (sans-serif, not bold, the foreground colour), one step of the batch.
   Every layer holds the whole picture's pixels, so the op refuses, adding none, when the
   lines' layers would take more than 512 MB together (lines × width × height × 4 bytes; a
@@ -1919,17 +2058,24 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   or read without `addLayers` (review 2026-12-16: 60 lines at 600 dpi took about 7.5 GB and
   crashed the tab). The Image tab's summary of a run that changed neither the picture nor the
   selection is "Read the picture".
-  It runs in the Image tab and through the live connection; the command line refuses it as
-  `unavailable` ("needs the app's browser runtime; offered through the live connection";
-  the recognizer's worker and language files are the app's).
+- **One core.** Reading a picture (`readPicture`, `src/ocr/read.ts`: the best orientation, each
+  turn encoded as PNG) is shared: the Image tab encodes with the browser's codec and takes its
+  own origin's language files; the command line (`gladoffice image apply`, MCP `image_apply`)
+  runs the same `@gladoffice/ocr` in Node with the language data of `image read --ocr`
+  (pdf-agent.md, OCR without the app). There the default language is English; a batch of
+  recognizeText without `addLayers` and other reads writes nothing; and language data that
+  cannot be had refuses the op as `unavailable` with what to do, so best-effort keeps the
+  other ops.
 
 Acceptance (`tests/agent-ocr.test.ts`, the recognizer faked): `returns the text of the whole
 picture and changes nothing`, `reads the selection box and adds a text layer a line at its
 place, as one step`, `refuses text layers that would take more memory than the bound, adding
 none`, `says when there is no text, and is refused where no recognizer runs`,
 `the Image tab's surface reads in the chosen language and English, else the interface
-language's`; CLI (`packages/cli/tests/image-ml.test.ts`): `image apply refuses recognizeText
-and names the live connection`.
+language's`, `the summary gives each line with its box`; CLI
+(`packages/cli/tests/ocr-node.test.ts`): `image apply recognizeText reads a picture here and
+leaves its file as it is` (the real recognizer), `recognizeText without its language data is
+refused alone, with what to do`.
 
 Acceptance (`tests/ocr.test.ts`, with a stub engine, never real tessdata):
 `the Image menu has Recognize text after Remove background`,
@@ -3583,7 +3729,7 @@ VP8L stream of the picture's size`, `the save options card shows each format's o
 an indexed PNG`, `an animated GIF keeps its frame timing through Save As`, `lossless WebP
 decodes to the same pixels and a Deflate TIFF opens again`.
 - **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
-  format but PSD (or as an animation, whose frames are its layers), the notice says once a tab: "Saved as one flat image: only a PSD file keeps
+  format but PSD or `.gladimage` (or as an animation, whose frames are its layers), the notice says once a tab: "Saved as one flat image: only a PSD or .gladimage file keeps
   the layers." A still GIF says it too (`tests/save-dialogs.test.ts`: `a still GIF saved with a
 second layer says so too`).
 - **Image size…** (Image menu): width and height in pixels, percent, and Keep proportions
@@ -3659,9 +3805,9 @@ the canvas and undo brings it back`.
 - **Fit canvas to content** (Image menu, after the five rows above; owner decision,
   2026-11-13): the canvas becomes the smallest box that holds every pixel layer's content
   (each pixel whose alpha is not 0, hidden layers included; masks, groups and adjustment
-  layers do not count). A layer holds exactly the canvas's size and keeps no pixels beyond
-  it (Document), so there is nothing outside to grow the canvas to: the command trims the
-  fully transparent edges. Content is never scaled. Every layer and mask is cut to the box
+  layers do not count), its pixels outside the canvas included (Pixels outside the canvas,
+  Beta), so it trims the fully transparent edges and grows to what lies past them, never past
+  the editor's largest picture (Document). Content is never scaled. Every layer and mask is cut to the box
   as Crop cuts them, one undo step named as the row; the selection is cut with it (dropped
   when nothing of it is left), and undo brings it back. When no layer has content (a fully
   transparent picture) or the content already reaches all four edges, nothing changes and
@@ -3673,6 +3819,8 @@ picture as it is`. **Its place** (owner decision, 2026-11-20): right under Canva
   rotation submenu (Menus beside File). Acceptance (`tests/image-size.test.ts`): `the Image
 menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
 Recognize text…`.
+- **Reveal All** (Image menu, right under Fit canvas to content; Beta, owner 2026-11-13):
+  the canvas grows to show every pixel a layer keeps outside it (Pixels outside the canvas).
 - **Smart Upscale & Enhance…** (Image menu, in the group of the sizes right after Image size…;
   owner decision, 2026-11-18, approved for Alpha; named "AI Upscale & Enhance" until the
   owner's decision of 2026-12-02: it runs a model on the device and needs no AI provider, so,
@@ -4758,9 +4906,12 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
   assistant, the CLI and MCP alike, all without a model or a browser). Each op runs the
   editor's own code and is a history step named as the user's command, inside the batch's
   one undo step:
-  - `fitCanvas {}` (group `size`; Image › Fit canvas to content, `fitCanvas`): the canvas cut
-    to the box round every pixel layer's content; a picture that fits already is left as it is
-    and the result says so.
+  - `fitCanvas {}` (group `size`; Image › Fit canvas to content, `fitCanvas`): the canvas made
+    the box round every pixel layer's content, outside the canvas included; a picture that fits
+    already is left as it is and the result says so.
+  - `revealAll {}` (group `size`; Image › Reveal All, `revealAll`; Beta): the canvas grown to
+    show every pixel the layers keep outside it (Pixels outside the canvas); nothing outside is
+    left as it is and the result says so. `crop` takes `deleteCropped` (default false).
   - `alignLayer {align, layer?}` (group `layer`; the Move tool's Align buttons): `align` is
     `left`, `hCenter`, `right`, `top`, `vCenter` or `bottom`; the layer's content box moves by
     whole pixels (`alignOffset`) onto the selection's box, or the canvas without a selection,
@@ -4859,7 +5010,7 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
 - **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
   `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk,
   everything local; ops that need a browser or a model the command line lacks (by
-  description, upscale, editText, recognizeText) are rejected there with that reason
+  description, upscale, editText) are rejected there with that reason
   unless a live tab is connected (`live_connect`), in which case the same ops run in the tab.
   **Text without the app** (owner decision, Alpha, 2026-12-11): the CLI and MCP run `text` in
   their own process. The editor's own layout (`drawnLines`: the same line boxes and paragraph
@@ -4945,7 +5096,7 @@ only selection ops writes nothing back, so an animated GIF keeps its frames`, `i
 refuses to write an edited animation over itself, naming its frames`, `image apply sets an
 APNG's Info in place beside selections, keeping its frames`).
   - **Out:** the file's own format, or `--out` by its extension: PNG, JPEG, WebP, GIF,
-    TIFF, PSD (the layers), TGA, BMP, AVIF. AVIF is written without a browser: by the
+    TIFF, PSD (the layers), `.gladimage` (the layers; [gladimage.md](gladimage.md)), TGA, BMP, AVIF. AVIF is written without a browser: by the
     desktop app's native encoder (rav1e, all cores) when the CLI's platform package loads
     (`encodeAvif`; native-compute.md, The command line), else by the app's own WebAssembly
     encoder (`avifBytes`, src/formats/avif-encode.ts: jSquash's single-threaded libavif
@@ -4965,7 +5116,8 @@ convert write AVIF with the app encoder`). The app's save options (Save options 
     without `--ops` writes the picture in the new format (a PSD flattened to PNG, a WebP
     from the library to JPEG); without `--out` an empty batch is refused (nothing to do).
     `gladoffice convert` has the same routes (`exports/image-routes.ts`): png, jpg, jpeg,
-    webp, gif, psd, tif, tiff, tga, bmp, avif → png, jpg, webp, gif, psd, tif, tga, bmp, avif, with
+    webp, gif, psd, gladimage, tif, tiff, tga, bmp, avif → png, jpg, webp, gif, psd, gladimage, tif,
+    tga, bmp, avif, with
     `--quality`, `--colors`, `--dither` and `--lossless`.
   - **Preview:** every `image read` writes the flattened picture as a PNG an agent can
     open (`previewOf` above: at most 1024 px on the longer side, transparency over the
@@ -4978,7 +5130,7 @@ convert write AVIF with the app encoder`). The app's save options (Save options 
     names that section.
   - **Descriptions:** the `image_read` and `image_apply` tool descriptions, `gladoffice help
 image` and the skill's `image.md` name no other formats or options than these. `convert --to` lists
-    the picture routes as one phrase (`png/jpg/webp/gif/psd/tif/tga/bmp→each other`, the
+    the picture routes as one phrase (`png/jpg/webp/gif/psd/gladimage/tif/tga/bmp/avif→each other`, the
     area's `brief`), and sources with the same targets share one entry.
 - **Active layer in the file** (decision, 2026-11-18, capability audit b-5): a PSD saved by
   the app or the CLI keeps the active layer as Photoshop's selected layer (image resource
@@ -5184,7 +5336,8 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     photo's video and a gain map, which are not in the saved file. Where the browser converted
     the pixels by a profile, the EXIF says sRGB.
   - **Colour profile:** where our reader hands on the samples as stored (TIFF, PSD, and the
-    command line's PNG), an RGB profile goes into the saved JPEG, WebP, PNG, TIFF or PSD. Where
+    command line's PNG), an RGB profile goes into the saved JPEG, WebP, PNG, TIFF, PSD or `.gladimage` ([gladimage.md](gladimage.md),
+    `color`; its samples are handed on as stored too). Where
     the browser decodes, the pixels are already sRGB: the file's own profile on them would
     show wrong colours, so it is never written. A carried profile takes the place of the sRGB
     one that Chromium's and Safari's canvases write into a JPEG and a WebP. A file whose profile reaches outside sRGB (Display P3,
@@ -5223,6 +5376,9 @@ saves back into its host`, `a wide-gamut photo says its colours are converted an
 place`; (`packages/cli/tests/image-losses.test.ts`): `image apply never writes a multi-page
 TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
 lacks it`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
+- **`.gladimage`** (2026-11-24, Beta): the git-friendly layered format, a ZIP or an
+  identical folder of one PNG per layer and a JSON layer stack ([gladimage.md](gladimage.md)),
+  in Save As, the recovery copy of a layered picture, the CLI and MCP.
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for

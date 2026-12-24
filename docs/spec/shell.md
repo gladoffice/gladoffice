@@ -1390,22 +1390,22 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
         named in the test with their reason.
       - Per editor (Alpha):
 
-        | Card              | Opens                                                                                  | Saves                                             | Exports                                                                |
-        | ----------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
-        | Document          | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf` | `.pdf .html .png .md .txt .epub`                                       |
-        | Spreadsheet       | `.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json`          | `.xlsx .xlsm .gladsheet .xls .ods`                | `.pdf .csv .tsv .html .json`                                           |
-        | Presentation      | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key`                                         | `.pptx .glad .pptm .ppsx .ppt .odp`               | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx`          |
-        | Design            | `.glad .vsdx .vsd .pub`                                                                | `.glad`                                           | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp`    |
-        | Website & App     | `.glad`                                                                                | `.glad`                                           | `.html .png .pdf .jpg .svg`                                            |
-        | Video             | `.glad`                                                                                | `.glad`                                           | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg`                |
-        | PDF               | `.pdf`                                                                                 | `.pdf`                                            | `.docx .pptx .xlsx .png .jpg .txt`                                     |
-        | Image             | the image formats, HEIC, JPEG XL, camera RAW, `.svg`                                   | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga`  | `.ico`                                                                 |
-        | SVG Vector        | `.svg .lottie .json`                                                                   | `.svg`                                            | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
-        | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                  | `.docx .epub .json .yaml .toml .xml .csv .tsv .srt .vtt`               |
-        | Music             | `.musicxml .gladmusic .mid .mxl .abc .xml`                                             | `.gladmusic`                                      | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png`         |
-        | Audio             | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v`                            | `.mp3 .wav .m4a .flac .ogg .opus`                 | none                                                                   |
-        | Subtitles         | `.srt .vtt .ass .ssa .sbv .ttml .lrc`                                                  | the same                                          | none                                                                   |
-        | 3D (off in Alpha) | `.glb .gltf .obj .stl`                                                                 | `.glb`                                            | `.obj .stl .png .jpg .webp .mp4 .webm .gif`                            |
+        | Card              | Opens                                                                                  | Saves                                                       | Exports                                                                |
+        | ----------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------- |
+        | Document          | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf`           | `.pdf .html .png .md .txt .epub`                                       |
+        | Spreadsheet       | `.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json`          | `.xlsx .xlsm .gladsheet .xls .ods`                          | `.pdf .csv .tsv .html .json`                                           |
+        | Presentation      | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key`                                         | `.pptx .glad .pptm .ppsx .ppt .odp`                         | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx`          |
+        | Design            | `.glad .vsdx .vsd .pub`                                                                | `.glad`                                                     | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp`    |
+        | Website & App     | `.glad`                                                                                | `.glad`                                                     | `.html .png .pdf .jpg .svg`                                            |
+        | Video             | `.glad`                                                                                | `.glad`                                                     | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg`                |
+        | PDF               | `.pdf`                                                                                 | `.pdf`                                                      | `.docx .pptx .xlsx .png .jpg .txt`                                     |
+        | Image             | the image formats, HEIC, JPEG XL, camera RAW, `.svg`                                   | `.png .jpg .webp .gif .avif .tif .psd .gladimage .bmp .tga` | `.ico`                                                                 |
+        | SVG Vector        | `.svg .lottie .json`                                                                   | `.svg`                                                      | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
+        | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                            | `.docx .epub .json .yaml .toml .xml .csv .tsv .srt .vtt`               |
+        | Music             | `.musicxml .gladmusic .mid .mxl .abc .xml`                                             | `.gladmusic`                                                | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png`         |
+        | Audio             | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v`                            | `.mp3 .wav .m4a .flac .ogg .opus`                           | none                                                                   |
+        | Subtitles         | `.srt .vtt .ass .ssa .sbv .ttml .lrc`                                                  | the same                                                    | none                                                                   |
+        | 3D (off in Alpha) | `.glb .gltf .obj .stl`                                                                 | `.glb`                                                      | `.obj .stl .png .jpg .webp .mp4 .webm .gif`                            |
 
         Music saves `.gladmusic` only: an opened MusicXML, MIDI or ABC file becomes a new
         `.gladmusic` song, and those formats are written by Export (`apps/music/src/formats.ts`).
@@ -3159,7 +3159,10 @@ format`), and the tab keeps its file's name when that editor reports the copy's.
 comments`, `a mono 22.05 kHz MP3 saves over its file as one, unasked, after a reload` and `… once it
 has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy that lacks what the file holds makes that first Save a Save As
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
-      Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
+      Recovery; `a restored sound saves over its file only when its copy kept the tags`), a
+      layered picture's `.gladimage` copy, which has no EXIF or save options
+      (gladimage.md, Recovery; `a picture restored from a .gladimage copy is never saved over
+its photo unasked`), or
       the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV
       Save; `a text file restored from a workbook copy is never saved over unasked`), or an image
       or 3D copy without a `base`, which 1.0.0-alpha.0.dev.4 and older wrote: it does not say

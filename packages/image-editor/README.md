@@ -26,6 +26,7 @@ on RGBA buffers, tested without a browser. Remove Background's dialog is `@glado
 - `src/tools/`: the tool registry and handlers; `src/packs/`: packs that add tools, commands and panels.
 - `src/pixel/`: Pixel art (the mode, the Pencil, the tools' pixel options, the grid), loaded on use.
 - `src/layers/`, `src/adjust/`, `src/filters/`, `src/text/`, `src/size/`: layers, adjustments, filters, text, image size.
+- `src/outside.ts`, `src/size/reframe.ts`: a layer's pixels outside the canvas, and the canvas moved over the layers (Canvas size, Crop, Fit canvas to content, Reveal All).
 - `src/formats/`: format readers and writers (PSD, TIFF, GIF, AVIF, HEIC, ICO, BMP, TGA, PDF page), loaded on use.
 - `src/patch.ts`, `src/patchmatch.ts`, `src/patch.worker.ts`: content-aware fill in a worker.
 - `src/photo/`: the photo fixes' pixel work, Blur Background (lens blur by the cut-out's mask) and Remove Scratches & Dust (detector and fill).

@@ -111,13 +111,15 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       'dry-run',
       {
         key: 'out',
-        description: 'png jpg webp gif tif psd tga bmp; required for a picture over 4096 px',
+        description:
+          'png jpg webp gif tif psd gladimage tga bmp; required for a picture over 4096 px',
       },
       { key: 'quality', kind: 'number', description: 'jpg webp 1-100' },
       { key: 'lossless', kind: 'boolean', description: 'webp' },
       { key: 'colors', kind: 'number', description: 'png 0|2-256, gif' },
       { key: 'dither', kind: 'boolean', description: 'with colors' },
       'force',
+      { key: 'folder', kind: 'boolean', description: 'gladimage: the folder form' },
     ],
   },
   {

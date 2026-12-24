@@ -22,6 +22,7 @@ export const onUse = {
   aspectCustom: 'Custom',
   swapSides: 'Swap width and height',
   straighten: 'Straighten',
+  deleteCropped: 'Delete cropped pixels',
   allLayers: 'All layers',
   gradientType: 'Type',
   linear: 'Linear',

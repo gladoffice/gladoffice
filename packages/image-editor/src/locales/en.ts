@@ -48,6 +48,7 @@ export const firstOpen = {
   rotateRight: 'Rotate 90° right',
   rotate180: 'Rotate 180°',
   fitCanvas: 'Fit canvas to content',
+  revealAll: 'Reveal All',
   layers: 'Layers',
   newLayer: 'New layer',
   addPicture: 'Add image as layer',
@@ -268,7 +269,7 @@ export const firstOpen = {
   scaledDown:
     'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
-  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
+  savedFlat: 'Saved as one flat image: only a PSD or .gladimage file keeps the layers.',
   rawNoPreview: 'This camera RAW file has no preview image to open.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',

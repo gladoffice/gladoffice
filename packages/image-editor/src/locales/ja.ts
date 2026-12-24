@@ -50,6 +50,8 @@ export default {
   rotateRight: '右に90°回転',
   rotate180: '180°回転',
   fitCanvas: 'カンバスをコンテンツに合わせる',
+  revealAll: 'すべてを表示',
+  deleteCropped: '切り抜き範囲外のピクセルを削除',
   layers: 'レイヤー',
   newLayer: '新規レイヤー',
   addPicture: '画像をレイヤーとして追加',
@@ -351,7 +353,8 @@ export default {
   scaledDown:
     'この画像({width}×{height}px)は、ここで編集できる最大サイズの{scaledWidth}×{scaledHeight}pxに縮小して開きました。保存すると縮小後の画像が書き込まれます。',
   truncated: 'このファイルは破損しています。画像の一部が欠けています。',
-  savedFlat: '1枚の統合画像として保存しました。レイヤーを保持できるのはPSDファイルだけです。',
+  savedFlat:
+    '1枚の統合画像として保存しました。レイヤーを保持できるのはPSDまたは.gladimageファイルだけです。',
   rawNoPreview: 'このカメラRAWファイルには、開けるプレビュー画像がありません。',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '一括変換',

@@ -703,6 +703,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'GladOfficeオーディオプロジェクト(.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOfficeオーディオプロジェクトフォルダー(.gladaudio)',
+  saveFormat_gladimage: 'GladOfficeレイヤー付き画像(.gladimage)',
+  saveFormat_gladimage_folder: 'GladOfficeレイヤー付き画像フォルダー(.gladimage)',
   errorNewerPackage:
     '「{name}」は新しいバージョンのGladOfficeで作成されています。別のフォルダーに保存してください。',
   errorNewerFile:

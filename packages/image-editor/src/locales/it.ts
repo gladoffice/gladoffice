@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Ruota di 90° a destra',
   rotate180: 'Ruota di 180°',
   fitCanvas: 'Adatta la tela al contenuto',
+  revealAll: 'Mostra tutto',
+  deleteCropped: 'Elimina pixel ritagliati',
   layers: 'Livelli',
   newLayer: 'Nuovo livello',
   addPicture: 'Aggiungi immagine come livello',
@@ -352,7 +354,8 @@ export default {
   scaledDown:
     'Questa immagine ({width} × {height} px) è stata aperta ridotta a {scaledWidth} × {scaledHeight} px, la dimensione massima modificabile qui; il salvataggio scrive l’immagine più piccola.',
   truncated: 'Questo file è danneggiato: manca una parte dell’immagine.',
-  savedFlat: 'Salvato come un’unica immagine appiattita: solo un file PSD conserva i livelli.',
+  savedFlat:
+    'Salvato come un’unica immagine appiattita: solo un file PSD o .gladimage conserva i livelli.',
   rawNoPreview:
     'Questo file RAW della fotocamera non contiene alcuna immagine di anteprima da aprire.',
   // Batch convert (docs/spec/conversions.md, 4)

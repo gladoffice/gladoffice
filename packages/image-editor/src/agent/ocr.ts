@@ -17,7 +17,7 @@ export const RECOGNIZE_TEXT_OP_DEF: OpDef = {
   op: 'recognizeText',
   group: 'picture',
   name: 'text',
-  note: "Recognize text (OCR, 识别文字): reads the text of the picture as it is shown, in the selection's box when there is a selection, and returns it in the result (a line each, a blank line between blocks); addLayers also adds each line as a text layer at its place. Takes a few seconds",
+  note: "Recognize text (OCR, 识别文字): reads the text of the picture as it is shown, in the selection's box when there is a selection, and returns it in the result (a line each, a blank line between blocks; then each line with its box [left, top, right, bottom] in pixels); addLayers also adds each line as a text layer at its place. Takes a few seconds",
   fields: {
     language: {
       type: 'enum',
@@ -52,7 +52,9 @@ export async function recognizeText(
   ])
   const where = area.selection ? 'the selection' : 'the picture'
   if (!lines.length) return `no text found in ${where}`
-  const read = `${lines.length} line(s) read in ${where}: ${JSON.stringify(textOf(lines))}`
+  // each line with its box, for an agent that places or checks text
+  const boxes = lines.map(({ text, box, block }) => ({ text, box, block }))
+  const read = `${lines.length} line(s) read in ${where}: ${JSON.stringify(textOf(lines))}; lines: ${JSON.stringify(boxes)}`
   if (!raw.addLayers) return read
   if (!env.text) throw fail("addLayers needs the browser's text drawing (the GladOffice app)")
   const { mb, tooMany } = textLayersSize(lines.length, doc.width, doc.height)

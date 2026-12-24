@@ -69,7 +69,6 @@
     "sheets:autofitColWidth": "Beta: widths are measured from the editor's text layout (SH4)",
     "sheets:autofitRowHeight": "Beta: heights are measured from the editor's text layout (SH4)",
     "image:selectDescription": "Beta: needs a model that reads pictures (IM1)",
-    "image:recognizeText": "needs the app's browser runtime; offered through the live connection",
     "image:upscale": "Beta: needs the upscale model, whose pack is not in the CLI (IM1)",
     "image:colorize": "owner decision (photo-ai.md, D7, 2026-12-10): needs the colorize model (130 MB), which runs in the GladOffice app; offered through the live connection",
     "image:editText": "Beta: needs the browser's text drawing (IM3)",

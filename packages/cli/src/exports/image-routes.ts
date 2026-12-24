@@ -5,8 +5,21 @@
 import type { OptionDef } from '../registry'
 import type { ExportArea } from './types'
 
-const IN = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'psd', 'tif', 'tiff', 'tga', 'bmp', 'avif']
-const OUT = ['png', 'jpg', 'webp', 'gif', 'psd', 'tif', 'tga', 'bmp', 'avif']
+const IN = [
+  'png',
+  'jpg',
+  'jpeg',
+  'webp',
+  'gif',
+  'psd',
+  'gladimage',
+  'tif',
+  'tiff',
+  'tga',
+  'bmp',
+  'avif',
+]
+const OUT = ['png', 'jpg', 'webp', 'gif', 'psd', 'gladimage', 'tif', 'tga', 'bmp', 'avif']
 /** one name a format (a JPEG to .jpg is no conversion) */
 const SAME: Record<string, string> = { jpeg: 'jpg', tiff: 'tif' }
 
@@ -38,6 +51,6 @@ export const IMAGE_EXPORTS: ExportArea = {
   notes: [
     `${IN.join(',')} → ${OUT.join(',')} (the image editor's codecs; JPEG, lossy WebP, BMP and AVIF input need a local Chrome, Chromium or Edge; --quality, --lossless, --colors, --dither)`,
   ],
-  brief: 'png/jpg/webp/gif/psd/tif/tga/bmp/avif→each other',
+  brief: 'png/jpg/webp/gif/psd/gladimage/tif/tga/bmp/avif→each other',
   load: () => import('./image'),
 }

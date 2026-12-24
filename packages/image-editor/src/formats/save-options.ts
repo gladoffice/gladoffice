@@ -2,6 +2,7 @@
 // The save options of a Save As (docs/spec/image-editor.md, Full image editor → Formats,
 // Save options): what each format offers and where its card starts. Loaded with the first
 // Save As or save that needs them, never in the first open.
+import { GLADIMAGE_MIMETYPE } from '@gladoffice/platform/zip-head'
 import type { LayerData, SaveType } from '../codec'
 import type { PictureDoc } from '../doc'
 import { QUALITY_START } from '../save-formats'
@@ -81,6 +82,7 @@ export const keepsLayers = (
   chosen: ReadonlyMap<SaveType, SaveOptions>,
 ): boolean =>
   type === 'image/vnd.adobe.photoshop' ||
+  type === GLADIMAGE_MIMETYPE ||
   (/png|webp|gif/.test(type) && layers.some((l) => l.anim)) ||
   (type === 'image/gif' && !!(chosen.get(type)?.delay || layers.some((l) => l.delay !== undefined)))
 

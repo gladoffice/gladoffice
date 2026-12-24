@@ -10,7 +10,7 @@ import { bounds } from '../selection'
 import type { PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
 import { fitInto, type Layer, type Pixels } from '../pixels'
-import { contentBox } from '../transform'
+import { contentBounds } from '../outside'
 
 export const READ_SECTIONS = ['layers', 'selection', 'history', 'pixels'] as const
 export type ReadSection = (typeof READ_SECTIONS)[number]
@@ -52,8 +52,9 @@ function layerLine(doc: PictureDoc, layer: Layer, i: number, boxes: boolean): st
     if (group >= 0) parts.push(`in #${group}`)
   }
   if (boxes && !layer.kind) {
-    // the content box, so that alignLayer, fitCanvas and crop can be measured
-    const box = layer.pixels.width ? contentBox(layer.pixels) : null
+    // the content box, so that alignLayer, fitCanvas and crop can be measured; past the canvas
+    // edges too (Pixels outside the canvas), as move and Align measure it
+    const box = layer.pixels.width ? contentBounds(layer) : null
     parts.push(box ? `box [${box.join(', ')}]` : 'empty')
   }
   return parts.join(', ')

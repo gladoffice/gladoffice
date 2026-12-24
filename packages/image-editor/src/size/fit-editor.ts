@@ -39,11 +39,21 @@ export function fitLayersToEditor<
       const fitted = {
         ...l,
         pixels: fit(l.pixels),
-        ...(l.mask ? { mask: { ...l.mask, pixels: fit(l.mask.pixels) } } : {}),
+        ...(l.mask
+          ? {
+              mask: {
+                ...l.mask,
+                pixels: fit(l.mask.pixels),
+                ...(k < 1 ? { outside: undefined } : {}),
+              },
+            }
+          : {}),
         ...(k < 1 && l.text ? { text: scaleSource(l.text, w / width) } : {}),
       }
       // a shape's geometry is not scaled with it: a scaled-down shape layer opens as pixels
       if (k < 1) delete (fitted as { shape?: unknown }).shape
+      // nor are its pixels outside the canvas (Pixels outside the canvas)
+      if (k < 1) delete (fitted as { outside?: unknown }).outside
       return fitted
     }),
   }

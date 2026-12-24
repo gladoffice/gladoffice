@@ -51,6 +51,8 @@ export default {
   rotateRight: 'Putar 90° ke kanan',
   rotate180: 'Putar 180°',
   fitCanvas: 'Suaikan kanvas dengan kandungan',
+  revealAll: 'Tunjukkan semua',
+  deleteCropped: 'Padam piksel di luar kawasan pangkasan',
   layers: 'Lapisan',
   newLayer: 'Lapisan baharu',
   addPicture: 'Tambah imej sebagai lapisan',
@@ -351,7 +353,8 @@ export default {
   scaledDown:
     'Imej ini ({width} × {height} px) dibuka dalam saiz yang dikecilkan kepada {scaledWidth} × {scaledHeight} px, saiz terbesar yang boleh disunting di sini; menyimpan akan menulis imej yang lebih kecil.',
   truncated: 'Fail ini rosak: sebahagian imej tiada.',
-  savedFlat: 'Disimpan sebagai satu imej rata: hanya fail PSD yang mengekalkan lapisan.',
+  savedFlat:
+    'Disimpan sebagai satu imej rata: hanya fail PSD atau .gladimage yang mengekalkan lapisan.',
   rawNoPreview: 'Fail RAW kamera ini tidak mempunyai imej pratonton untuk dibuka.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Tukar kelompok',

@@ -696,6 +696,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'Dự án âm thanh GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Thư mục dự án âm thanh GladOffice (.gladaudio)',
+  saveFormat_gladimage: 'Ảnh có lớp của GladOffice (.gladimage)',
+  saveFormat_gladimage_folder: 'Thư mục ảnh có lớp của GladOffice (.gladimage)',
   errorNewerPackage: '{name} được tạo bằng phiên bản GladOffice mới hơn. Hãy lưu vào thư mục khác.',
   errorNewerFile: '{name} được tạo bằng phiên bản GladOffice mới hơn. Hãy lưu với tên khác.',
   errorOtherKind: '{name} chứa một loại tài liệu GladOffice khác. Hãy chọn tên khác.',

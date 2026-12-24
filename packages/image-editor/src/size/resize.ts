@@ -5,7 +5,8 @@
 // bilinear sampling elsewhere (tests, a worker without OffscreenCanvas).
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
-import { blank, sample, type Pixels } from '../pixels'
+import { blank, sample, type Layer, type Pixels } from '../pixels'
+import { keptBox, splitWhole, wholeBox, wholeLayer, type Fill, type Outside } from '../outside'
 import { scaleShape, scaleSource } from './scale-sources'
 import { resizeNearest } from '../pixel/stroke'
 
@@ -70,7 +71,7 @@ export function resizeUniform(
   doc: PictureDoc,
   width: number,
   height: number,
-  pixels: (p: Pixels) => Pixels,
+  pixels: Parameters<PictureDoc['resize']>[2],
   label: Key,
   k = width / doc.width,
 ): void {
@@ -119,6 +120,60 @@ export function resizeUniform(
     })
 }
 
+/**
+ * a layer's pixels outside the canvas scaled with it by `kx`, `ky` onto the new `width` ×
+ * `height` canvas, by the same resampler; only the part a layer keeps (`keptBox`) is resampled
+ */
+function scaledOutside(
+  layer: Layer,
+  width: number,
+  height: number,
+  kx: number,
+  ky: number,
+  fill: Fill,
+  resample: Resample,
+): Outside | undefined {
+  const [bx0, by0, bx1, by1] = wholeBox(layer)
+  const kept = keptBox(
+    [Math.round(bx0 * kx), Math.round(by0 * ky), Math.round(bx1 * kx), Math.round(by1 * ky)],
+    width,
+    height,
+  )
+  const x0 = Math.max(bx0, Math.floor(kept[0] / kx))
+  const y0 = Math.max(by0, Math.floor(kept[1] / ky))
+  const x1 = Math.min(bx1, Math.ceil(kept[2] / kx))
+  const y1 = Math.min(by1, Math.ceil(kept[3] / ky))
+  // the box holds the canvas too, so the edge is resampled with its neighbours on both sides;
+  // its ends are rounded as the canvas's are, so the result lines up with the canvas part
+  const whole = wholeLayer(layer, fill, [x0, y0, x1, y1])
+  const [nx0, ny0] = [Math.round(x0 * kx), Math.round(y0 * ky)]
+  const pixels = resizePixels(
+    whole.pixels,
+    Math.max(1, Math.round(x1 * kx) - nx0),
+    Math.max(1, Math.round(y1 * ky) - ny0),
+    resample,
+  )
+  return splitWhole({ x: nx0, y: ny0, pixels }, width, height, fill).outside
+}
+
+/** every layer and mask of `doc` scaled to `width` × `height`, the pixels outside the canvas with them (Image size, Smart Upscale) */
+export function scaling(
+  doc: PictureDoc,
+  width: number,
+  height: number,
+  resample: Resample = 'smooth',
+): (p: Pixels, layer: Layer) => Pixels | { pixels: Pixels; outside: Outside } {
+  const masks = new Set(doc.layers.flatMap((l) => (l.mask ? [l.mask] : [])))
+  const [kx, ky] = [width / doc.width, height / doc.height]
+  return (p, layer) => {
+    const pixels = resizePixels(p, width, height, resample)
+    if (!layer.outside) return pixels
+    const fill = masks.has(layer) ? 255 : 0
+    const outside = scaledOutside(layer, width, height, kx, ky, fill, resample)
+    return outside ? { pixels, outside } : pixels
+  }
+}
+
 /** a factor as a fraction, `by` / `of` (Keep proportions: the side typed over the picture's) */
 export type Ratio = readonly [by: number, of: number]
 /** side `n` scaled by `ratio`, rounded: the one expression the dialog, the AI and the check use */
@@ -140,7 +195,7 @@ export function imageSize(
   resample: Resample = doc.pixelArt ? 'nearest' : 'smooth',
 ): void {
   if (width === doc.width && height === doc.height) return
-  const resize = (p: Pixels) => resizePixels(p, width, height, resample)
+  const resize = scaling(doc, width, height, resample)
   if (ofRatio(doc.width, ratio) === width && ofRatio(doc.height, ratio) === height)
     resizeUniform(doc, width, height, resize, 'imageSize', ratio[0] / ratio[1])
   else doc.resize(width, height, resize, 'imageSize')
