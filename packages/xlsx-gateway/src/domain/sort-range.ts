@@ -53,7 +53,7 @@ function compareScalars(a: CellScalar, b: CellScalar): number {
     return 0
   }
   if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b)
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+  return String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' })
 }
 
 /// Stable data-row order for a sort: returns source-row indexes in their

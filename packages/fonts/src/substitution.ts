@@ -42,7 +42,7 @@ export function fontSubstitutions(families: Iterable<string>, here: FontsHere): 
     if (substitution) seen.set(key, substitution)
   }
   return [...seen.values()].sort(
-    (a, b) => Number(a.sameWidths) - Number(b.sameWidths) || a.family.localeCompare(b.family),
+    (a, b) => Number(a.sameWidths) - Number(b.sameWidths) || a.family.localeCompare(b.family, 'en'),
   )
 }
 
