@@ -18,11 +18,11 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 122           |
-| pptx-engine  | `6f20ab6380`    | 190           |
+| pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `6f20ab6380`    | 6430          |
-| docx-engine  | `6f20ab6380`    | 3049          |
+| docx-engine  | `6f20ab6380`    | 3054          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -173,6 +173,7 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `packages/pptx-render/tests/glad/chart.test.ts`.
 - `src/insert.ts`: a picture already in the deck keeps its part's extension. Test:
   `tests/glad/picture-ext.test.ts`.
+- `src/font-replace.ts`: the font list a save writes has a fixed order (`check:locale-calls`).
 - `src/xml-utils.ts`: a line break in an attribute. Test: `packages/pptx-artboard/tests/save.test.ts`.
   A renamed prefix is renamed in `mc:Ignorable` too (`src/glad/prefix-lists.ts`). Test:
   `tests/glad/prefix-lists.test.ts`.
@@ -361,7 +362,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/parse-styles.ts`: Word's own defaults without `w:docDefaults`; bold and colour switched off.
   Tests: `tests/built-in-doc-defaults.test.ts`, `tests/table-style-cond-off.test.ts`.
 - `src/resolve-props.ts`: `w:numId` 0 takes the list's indent away too.
-- `src/sources.ts`: a corporate author ends with a stop in an APA bibliography.
+- `src/sources.ts`: a corporate author ends with a stop in an APA bibliography, and its caller gives
+  the order of the authors (`check:locale-calls`).
 - `src/style-upsert.ts`: shading and gallery order of a style. Test: `tests/built-in-style-upsert.test.ts`.
 - `src/text-patch.ts`: a changed number of paragraphs. Test: `tests/text-patch.test.ts`.
 - `src/metafile.ts`, `src/tiff.ts`: limits before the decoders. Test: `tests/tiff-dims.test.ts`.

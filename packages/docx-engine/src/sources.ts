@@ -455,14 +455,13 @@ export function bibliographyEntries(
   sources: SourceInfo[],
   style: CitationStyleId,
   citedOrder: string[] = [],
+  compare = (a: string, b: string): number => a.localeCompare(b, 'en'),
 ): CitationSegment[][] {
   const def = STYLES[style]
   const numbers = sourceNumbers(sources, citedOrder)
   const key = (s: SourceInfo) => `${s.author || s.title}\u0000${s.year}`.toLowerCase()
   const ordered = [...sources].sort((a, b) =>
-    def.numeric
-      ? (numbers.get(a.tag) ?? 0) - (numbers.get(b.tag) ?? 0)
-      : key(a).localeCompare(key(b)),
+    def.numeric ? (numbers.get(a.tag) ?? 0) - (numbers.get(b.tag) ?? 0) : compare(key(a), key(b)),
   )
   return ordered.map((s) => entrySegments(def, s, numbers.get(s.tag) ?? 0))
 }

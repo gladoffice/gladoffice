@@ -173,6 +173,28 @@ it('the name of a corporate author ends with a stop in an APA bibliography line'
   expect(line!.map((part) => part.text).join('')).toBe('Lee. (2026). Notes.')
 })
 
+it('a bibliography by author takes the order it is given, and a numbered one keeps its numbers', () => {
+  const sources = ['Zetterlund', 'Ångström', '王芳', 'Öberg', '安琪'].map((author) => ({
+    tag: author,
+    type: 'Book' as const,
+    author,
+    title: 'T',
+    year: '2026',
+  }))
+  const names = (...args: [Parameters<typeof bibliographyEntries>[1], string[]?, string?]) => {
+    const [style, cited, lang] = args
+    const compare = lang ? new Intl.Collator(lang).compare : undefined
+    return bibliographyEntries(sources, style, cited, compare).map(
+      ([first]) => /^(?:\[\d\] )?[^.,]+/.exec(first!.text)![0],
+    )
+  }
+  expect(names('apa')).toEqual(['Ångström', 'Öberg', 'Zetterlund', '安琪', '王芳'])
+  expect(names('apa', [], 'sv').slice(0, 3)).toEqual(['Zetterlund', 'Ångström', 'Öberg'])
+  expect(names('mla', [], 'zh').slice(0, 2)).toEqual(['安琪', '王芳'])
+  const numbered = ['[1] 王芳', '[2] Öberg', '[3] Zetterlund', '[4] Ångström', '[5] 安琪']
+  expect(names('ieee', ['王芳', 'Öberg'], 'sv')).toEqual(numbered)
+})
+
 it.each(['SET DCN "x"', 'ASK b "q"', 'FILLIN "q"', 'NEXT', '=1+1', 'DOCVARIABLE v'])(
   'an edit beside a field without a result writes it once: %s',
   async (code) => {
