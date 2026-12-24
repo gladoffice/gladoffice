@@ -69,13 +69,7 @@ test('an equation left alone in an indented paragraph is centred on one line', a
   await expect(doc.locator('math')).toHaveCount(2)
   for (const i of [0, 1]) {
     const paragraph = paragraphs.nth(i)
-    // the missing fonts' notice can move the page down under the click
-    await expect(async () => {
-      await paragraph.click()
-      expect(
-        await paragraph.evaluate((p) => p.contains(p.ownerDocument.getSelection()!.focusNode)),
-      ).toBe(true)
-    }).toPass()
+    await paragraph.click()
     await page.keyboard.press('End')
     await page.keyboard.press('Backspace')
     await expect(paragraph.locator('.doc-inline-math')).toHaveAttribute('data-display', 'center')
