@@ -14,7 +14,9 @@ import { uiStore } from '@/app/stores/uiStore';
 import { ALL_PERMISSIONS, PERMISSION } from '@/engine/pdfium/security';
 import { protectActions, signStore } from '@/app/protect/protectActions';
 import { createSelfSignedId } from '@/engine/sign';
+import { ANNOT, createAnnotation } from '@/engine/pdfium/annots';
 import { addAttachment } from '@/engine/pdfium/attachments';
+import { createField, FIELD } from '@/engine/pdfium/forms';
 import { writeMetadata } from '@/engine/pdfium/metadata';
 import { searchPage } from '@/engine/pdfium/textsel';
 import { runDocumentOp } from '@/app/document/runDocumentOp';
@@ -203,12 +205,15 @@ it.each([...cases, createId])(
   },
 );
 
-it('PDF Apply redactions names where the redacted text still stands', async () => {
+it('PDF Apply redactions names what else went and where the redacted text still stands', async () => {
   await openAgent(await textPdf()).then((agent) => agent.dispose());
   await runDocumentOp('metadata', (doc) => {
     writeMetadata(doc, { title: 'Page one of two' });
     addAttachment(doc, 'copy.txt', new TextEncoder().encode('Page one'));
     addAttachment(doc, 'old.pdf', new TextEncoder().encode('%PDF-1.7'));
+    const place = { left: 20, bottom: 20, right: 90, top: 40 };
+    createField(doc, 1, { type: FIELD.TEXTFIELD, rect: place, name: 'Total', value: 'Page one' });
+    createAnnotation(doc, 1, { subtype: ANNOT.TEXT, rect: place, contents: 'See Page one.' });
   });
   const [hit] = searchPage(documentStore.getState().doc!, 0, 'Page one');
   const [box] = hit!.rects;
@@ -224,7 +229,7 @@ it('PDF Apply redactions names where the redacted text still stands', async () =
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
   // an earlier test's toast waits for the host and comes first
   expect(toasts.at(-1)).toMatchObject({
-    text: '1 redaction(s) applied. The redacted text is still in: Document properties, Attachments; Not searched: old.pdf',
+    text: '1 redaction(s) applied. Form fields and comments also removed: "Total", Page 2; The redacted text is still in: Document properties, Attachments; Not searched: old.pdf',
     kind: 'info',
   });
 });

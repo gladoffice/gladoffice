@@ -4,9 +4,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { loadReportPage } from '@gladoffice/platform/error-report';
+import { errorMessage } from '@/app/error-message';
 import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 import { uiStore } from '@/app/stores/uiStore';
 import ErrorDialog from '@/app/components/dialogs/ErrorDialog.svelte';
+import { PdfError } from '@/engine/errors';
 
 let component: ReturnType<typeof mount> | undefined;
 let clipboard: string[];
@@ -69,4 +71,10 @@ it('the PDF error dialog opens the issue page and copies an error report without
   fireEvent.click(screen.getByRole('button', { name: 'OK' }));
   expect(uiStore.getState().errorDialog).toBeNull();
   vi.restoreAllMocks();
+});
+
+it('work whose result cannot be held says so, and not to try again', () => {
+  expect(errorMessage(new PdfError('OUT_OF_MEMORY', 'malloc failed'))).toBe(
+    'The result would be too large to save, so nothing was changed. Split the PDF and try again with its parts.',
+  );
 });

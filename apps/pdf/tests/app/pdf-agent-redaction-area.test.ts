@@ -8,6 +8,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { historyStore } from '@/app/stores/historyStore';
 import { listRedactions } from '@/engine/pdfium/redact';
+import { createField, FIELD } from '@/engine/pdfium/forms';
 import { writeMetadata } from '@/engine/pdfium/metadata';
 import { extractPageText } from '@/engine/pdfium/text';
 import { searchPage } from '@/engine/pdfium/textsel';
@@ -174,9 +175,13 @@ it('PDF agent refuses an area outside the visible page', async () => {
   expect(documentStore.getState().file!.bytes).toBe(before);
 });
 
-it('PDF agent is told where the redacted text still stands', async () => {
+it('PDF agent is told what else went and where the redacted text still stands', async () => {
   agent = await openAgent(await textPdf());
-  await runDocumentOp('metadata', (doc) => writeMetadata(doc, { title: 'Page one' }));
+  await runDocumentOp('metadata', (doc) => {
+    writeMetadata(doc, { title: 'Page one' });
+    const place = { left: 20, bottom: 20, right: 90, top: 40 };
+    createField(doc, 1, { type: FIELD.TEXTFIELD, rect: place, name: 'Total', value: 'Page one' });
+  });
   const rect = around(0, 'Page one');
   for (const [name, input] of [
     ['pdf_redact_area', { areas: [{ page: 1, rect }] }],
@@ -186,6 +191,7 @@ it('PDF agent is told where the redacted text still stands', async () => {
     if (name === 'pdf_redactions_apply') await protectActions.markArea(0, rect);
     const [result] = await send(agent, name, [call(name, input)]);
     expect(JSON.stringify(result)).toContain('still in: properties (');
+    expect(JSON.stringify(result)).toMatch(/also removed, [^;]*the form field \\\\*"Total/);
     await agent.undoRun({ runId: name });
   }
 });
