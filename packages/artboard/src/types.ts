@@ -1005,6 +1005,7 @@ export interface MasterPage {
   ownBackground?: boolean
   /** a layout that does not show the master's shapes (PowerPoint's showMasterSp="0") */
   hidesMaster?: boolean
+  copyOf?: { id: string; elements: Record<string, string> } // its source (design-editing.md)
   /** its background, its own shapes and its placeholder boxes (role and prompt) */
   page: Page
 }

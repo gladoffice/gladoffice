@@ -1513,7 +1513,7 @@ imported numbered paragraph reads with`, `design read tells autofit resize from 
     does the same). The record lists the inner ops' records.
   - `addLayout {name, copy?, placeholders?}`: a new layout page after the others (or
     after `copy`, a layout it copies with new ids, its connectors and animations on the
-    copies, `clonePageWithNewIds`); without `copy` it has the master's
+    copies, `clonePageMappingIds`, and its source in `copyOf`); without `copy` it has the master's
     background and a placeholder per role in `placeholders` (default `["title"]`, each
     role once), each
     the master's placeholder of that role, else the built-in layouts' box in the master's

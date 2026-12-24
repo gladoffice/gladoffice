@@ -23,7 +23,7 @@ import { propagateMasters } from '../masters/masters'
 import type { ArtboardDocument, MasterPage, Page, PlaceholderRole, TextElement } from '../types'
 import { cloneElement } from '../utils/factory'
 import { uid } from '../utils/id'
-import { clonePageWithNewIds } from '../utils/resize'
+import { clonePageMappingIds } from '../utils/resize'
 import { pictureSummary, summarize, type ElementSummary } from './element-summary'
 import type { OpRecord } from './op-common'
 import { checkDesign } from './validate'
@@ -314,8 +314,9 @@ export function applyMasterOp(
       const master = masters.find((m) => m.kind === 'master')
       const source = op.copy === undefined ? undefined : layoutPage(masters, op.copy)
       // a copy keeps its connectors and animations on its own copies
+      const ids = new Map<string, string>()
       const page: Page = source
-        ? clonePageWithNewIds(clone(source.page))
+        ? clonePageMappingIds(source.page, ids)
         : {
             id,
             background: clone(master?.page.background ?? '#ffffff'),
@@ -330,6 +331,7 @@ export function applyMasterOp(
         layout,
         ...(source?.ownBackground ? { ownBackground: true } : {}),
         ...(source?.hidesMaster ? { hidesMaster: true } : {}),
+        ...(source ? { copyOf: { id: source.id, elements: Object.fromEntries(ids) } } : {}),
         page: { ...page, id: `${id}-page` },
       }
       masters.splice(source ? masters.indexOf(source) + 1 : masters.length, 0, added)

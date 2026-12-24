@@ -634,6 +634,96 @@ describe('master ops on export', () => {
       expect(newProblems(await validatePptx(original), await validatePptx(bytes))).toEqual([])
   })
 
+  it('every layout copied and recoloured keeps its placeholders, its source deleted in the same save or not', async () => {
+    const original = drawn()
+    const { doc, source } = await importPptx(original)
+    for (const layout of doc.masters!.filter((m) => m.kind === 'layout')) {
+      const used = doc.pages.some((p) => p.layout === layout.layout)
+      for (const gone of used ? [false] : [false, true]) {
+        const copied = run(doc, [{ op: 'addLayout', name: 'Dark', copy: layout.layout }])
+        const boxes = copied
+          .masters!.find((m) => m.name === 'Dark')!
+          .page.elements.filter((e) => e.type === 'text' && e.placeholder)
+        const dark = run(copied, [
+          ...(boxes.length
+            ? [
+                {
+                  op: 'editMasters',
+                  ops: boxes.map((e) => ({
+                    op: 'updateElement',
+                    id: e.id,
+                    set: { color: '#aa1122' },
+                  })),
+                },
+              ]
+            : []),
+          ...(gone ? [{ op: 'removeLayout', layout: layout.layout }] : []),
+        ])
+        const saved = await savePptxOnto(dark, { bytes: original, source, snapshot: doc })
+        const said = `${layout.name}, source deleted: ${gone}`
+        expect(await placeholdersOf(saved.bytes, 'Dark'), said).toEqual(
+          await placeholdersOf(original, layout.name),
+        )
+        expect(saved.notice, said).toEqual([])
+      }
+    }
+  })
+
+  it('a copy of a copy keeps the placeholders of the file, in the same save and after one', async () => {
+    const original = drawn()
+    const { doc, source } = await importPptx(original)
+    const phs = await placeholdersOf(original, 'Two Content')
+    const base = { bytes: original, source, snapshot: doc }
+    const one = run(doc, [{ op: 'addLayout', name: 'One', copy: 'Two Content' }])
+    const two = run(one, [{ op: 'addLayout', name: 'Two', copy: 'One' }])
+    expect(await placeholdersOf((await savePptxOnto(two, base)).bytes, 'Two')).toEqual(phs)
+    const first = await savePptxOnto(one, base)
+    const next = await savePptxOnto(two, {
+      bytes: first.bytes,
+      source: first.source,
+      snapshot: one,
+    })
+    expect(await placeholdersOf(next.bytes, 'Two')).toEqual(phs)
+  })
+
+  it('a copied layout has its shapes in the order the deck has them', async () => {
+    const original = drawn()
+    const { doc, source } = await importPptx(original)
+    const copied = structuredClone(
+      run(doc, [{ op: 'addLayout', name: 'Order', copy: 'Two Content' }]),
+    )
+    const order = (d: ArtboardDocument) =>
+      d.masters!.find((m) => m.name === 'Order')!.page.elements.map((e) => e.name)
+    copied.masters!.find((m) => m.name === 'Order')!.page.elements.reverse()
+    const { bytes } = await savePptxOnto(copied, { bytes: original, source, snapshot: doc })
+    expect(order((await importPptx(bytes)).doc)).toEqual(order(copied))
+  })
+
+  it('a date, footer or number box a layout cannot keep, or whose change it cannot take, is in the notice', async () => {
+    const original = drawn()
+    const { doc, source } = await importPptx(original)
+    const base = { bytes: original, source, snapshot: doc }
+    const copied = structuredClone(
+      run(doc, [{ op: 'addLayout', name: 'Mine', copy: 'Two Content' }]),
+    )
+    const mine = copied.masters!.find((m) => m.name === 'Mine')!
+    const date = mine.page.elements.find((e) => e.type === 'text' && e.field)!
+    ;(date as { color: string }).color = '#aa1122'
+    const changed = await savePptxOnto(copied, base)
+    expect(changed.notice.map((n) => [n.kind, n.element])).toEqual([['text', date.name]])
+    expect(await placeholdersOf(changed.bytes, 'Mine')).toEqual(
+      await placeholdersOf(original, 'Two Content'),
+    )
+    // without the mark of its source nothing is guessed: written anew
+    delete mine.copyOf
+    const anew = await savePptxOnto(copied, base)
+    const boxes = mine.page.elements.filter((e) => e.type === 'text' && (e.field || e.footer))
+    expect(anew.notice.map((n) => n.element)).toEqual(boxes.map((e) => e.name))
+    expect(
+      (await placeholdersOf(anew.bytes, 'Mine')).some((ph) => /"(dt|ftr|sldNum)"/.test(ph)),
+    ).toBe(false)
+  })
+
   it("an added layout's picture leaves the file with it, and an undo after the save writes both again", async () => {
     const original = business()
     const { doc, source } = await importPptx(original)

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
-import { serializeDoc } from '../export/gladoffice-file'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { layoutElements, layoutsOf } from '../layouts/layouts'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, Template, TextElement } from '../types'
@@ -329,6 +329,18 @@ describe('master ops keep the rest of the deck right', () => {
     doc.masters!.find((m) => m.layout === 'title-slide')!.page.elements.push(wire)
     const { doc: copied } = run(doc, [{ op: 'addLayout', name: 'Copy', copy: 'title-slide' }])
     const copy = copied.masters!.find((m) => m.layout === 'custom-1')!
+    // it says which layout it was copied from, and which element is the copy of which
+    const from = copied.masters!.find((m) => m.layout === 'title-slide')!
+    expect(copy.copyOf!.id).toBe(from.id)
+    expect(from.page.elements.map((e) => copy.copyOf!.elements[e.id])).toEqual(
+      copy.page.elements.map((e) => e.id),
+    )
+    expect(parseGladOfficeFile(serializeDoc(copied)).masters).toEqual(copied.masters)
+    const broken = structuredClone(copied)
+    broken.masters!.find((m) => m.id === copy.id)!.copyOf = { id: 'x', elements: [1] } as never
+    const read = parseGladOfficeFile(serializeDoc(broken)).masters!
+    expect(read).toHaveLength(copied.masters!.length)
+    expect(read.find((m) => m.id === copy.id)!.copyOf).toBeUndefined()
     const line = copy.page.elements.find((e) => e.type === 'line')!
     const box = copy.page.elements.find((e) => e.type === 'shape' && e.x === 300)!
     expect(box.id).not.toBe('tbox')

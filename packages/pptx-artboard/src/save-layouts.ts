@@ -6,6 +6,7 @@ import {
   deriveTheme,
   graphics,
   type ArtboardDocument,
+  type CanvasElement,
   type MasterPage,
   type TextElement,
 } from '@gladoffice/artboard/model'
@@ -44,7 +45,7 @@ import {
 import { toBase64 } from '@gladoffice/platform/base64'
 import type { RemovedLayout } from './import-context'
 import { moveFrame, placementOf, same, unframed } from './save-elements'
-import { named, placeAbove, withIdsOf, type PptxBase } from './save-slides'
+import { named, placeAbove, type PptxBase } from './save-slides'
 
 type MasterSource = NonNullable<PptxBase['source']['masters']>
 
@@ -118,8 +119,7 @@ export async function writeAddedLayouts(
     )
     const own: ExportNotice[] = []
     const path = nextLayoutPath(opened)
-    const origin =
-      restoredLayout(opened, mp, masterPart, path, base) ?? copiedLayout(opened, doc, mp, base)
+    const origin = originOf(opened, doc, mp, masterPart, path, base, added)
     const elements = origin
       ? await writeFrom(opened, mp, path, origin, style, load, own)
       : await writeAfresh(opened, mp, path, masterPart, style, load, own)
@@ -144,72 +144,62 @@ interface Origin {
   elements: Record<string, number[]>
 }
 
-/** a layout an earlier save took out, back in the deck by an undo: its part as it was */
-function restoredLayout(
+/**
+ * The part `mp` starts from: its own, which an earlier save took out (back by an undo), else
+ * that of the layout it was copied from (`copyOf`), in the file or taken out of it
+ */
+function originOf(
   opened: OpenedPptx,
+  doc: ArtboardDocument,
   mp: MasterPage,
   masterPart: string,
   path: string,
   base: PptxBase,
+  added: MasterSource,
 ): Origin | undefined {
-  const kept = base.source.removed?.[mp.id]
-  if (!kept) return undefined
+  const { removed, masters } = base.source
+  const { id, elements: ids } = removed?.[mp.id] ? { id: mp.id, elements: {} } : (mp.copyOf ?? {})
+  if (!id) return undefined
+  const kept = removed?.[id]
+  const from = kept ?? masters?.[id] ?? added[id]
+  const was = kept?.layout ?? (added[id] ? doc : base.snapshot).masters?.find((m) => m.id === id)
+  if (!from || !was) return undefined
+  const copies = new Map(Object.entries(ids ?? {}))
+  const idOf = (v: string) => copies.get(v) ?? v
+  const origin = {
+    was: JSON.parse(JSON.stringify(was), (_key, v) =>
+      typeof v === 'string' ? idOf(v) : v,
+    ) as MasterPage,
+    elements: Object.fromEntries(Object.entries(from.elements).map(([e, v]) => [idOf(e), v])),
+  }
+  if ('part' in from) {
+    const xml = opened.archive.readText(from.part)
+    return xml
+      ? { ...origin, xml, rels: opened.archive.readText(relsOf(from.part)) ?? relsXml([]) }
+      : undefined
+  }
   // what the file still has is used from there
   const parts = Object.fromEntries(
-    Object.entries(kept.bundle.parts).filter(([part, base64]) => {
+    Object.entries(from.bundle.parts).filter(([part, base64]) => {
       const now = opened.archive.readBytes(part)
       return !now || toBase64(now) !== base64
     }),
   )
-  const rels = materializeSlideBundle(opened.archive, { ...kept.bundle, parts }, path, '')
+  const rels = materializeSlideBundle(opened.archive, { ...from.bundle, parts }, path, '')
   return {
-    xml: kept.bundle.slideXml,
+    ...origin,
+    xml: from.bundle.slideXml,
     rels: rels.replace('</Relationships>', () => `${masterRel(masterPart)}</Relationships>`),
-    was: kept.layout,
-    elements: kept.elements,
   }
 }
 
-/**
- * The file's layout `mp` is a copy of (addLayout with `copy`): the one with the most equal
- * elements, at least half of its own; of equals the nearest before it, where a copy is put
- */
-function copiedLayout(
-  opened: OpenedPptx,
-  doc: ArtboardDocument,
-  mp: MasterPage,
-  base: PptxBase,
-): Origin | undefined {
-  const at = doc.masters!.indexOf(mp)
-  const before = (m: MasterPage) => {
-    const i = doc.masters!.findIndex((x) => x.id === m.id)
-    return i < 0 || i > at ? doc.masters!.length : at - i
-  }
-  const now = new Map(mp.page.elements.map((e) => [e.id, e]))
-  let best: Origin | undefined
-  let most = 0
-  for (const old of [...(base.snapshot.masters ?? [])].sort((a, b) => before(a) - before(b))) {
-    const from = base.source.masters?.[old.id]
-    const xml = old.kind === 'layout' && from && opened.archive.readText(from.part)
-    if (!xml) continue
-    const { ids, page } = withIdsOf(old.page, mp.page)
-    const equal = page.elements.filter((e) => {
-      const x = now.get(e.id)
-      return x && same(unframed(e), unframed(x))
-    }).length
-    if (equal < page.elements.length / 2 || equal <= most) continue
-    most = equal
-    best = {
-      xml,
-      rels: opened.archive.readText(relsOf(from.part)) ?? relsXml([]),
-      was: { ...old, page },
-      elements: Object.fromEntries(
-        Object.entries(from.elements).map(([id, spids]) => [ids.get(id) ?? id, spids]),
-      ),
-    }
-  }
-  return best
-}
+/** a date, footer or slide number box: only a part that has it keeps it, as the file has it */
+const isBox = (el: CanvasElement) => el.type === 'text' && !!(el.field || el.footer)
+const lostBox = (el: CanvasElement): ExportNotice => ({
+  page: 0,
+  kind: 'text',
+  element: el.name ?? el.id,
+})
 
 /** the layout as a copy of the part it goes on from, with what the deck changed; returns the
  * shape ids of its elements */
@@ -239,15 +229,25 @@ async function writeFrom(
   const fresh: TextElement[] = []
   const liveOf = (id: string) => part.elements.find((e) => from[id]?.includes(elementSpid(e) ?? -1))
   let below: number | null = null
+  const place = (spids: number[], move: boolean) => {
+    for (const spid of spids) {
+      if (move) placeAbove(opened, at, spid, below)
+      below = spid
+    }
+  }
+  const now = new Set(mp.page.elements.map((e) => e.id))
+  const moved = !same(
+    was.page.elements.flatMap((e) => (now.has(e.id) ? [e.id] : [])),
+    mp.page.elements.flatMap((e) => (before.has(e.id) ? [e.id] : [])),
+  )
   for (const el of mp.page.elements) {
     const old = before.get(el.id)
     const live = old && liveOf(el.id)
-    // a date, footer or slide number box stays the file's: written again, it would be a text box
-    const box = el.type === 'text' && !!(el.field || el.footer)
-    if (old && (box || same(unframed(el), unframed(old)))) {
+    const kept = old && same(unframed(el), unframed(old))
+    if (isBox(el) && !(kept && live)) notice.push(lostBox(el))
+    if (old && (kept || isBox(el))) {
       if (live && !same(placementOf(el), placementOf(old))) moveFrame(live, el, old)
-      elements[el.id] = from[el.id] ?? []
-      below = elements[el.id]!.at(-1) ?? below
+      place((elements[el.id] = from[el.id] ?? []), moved)
       continue
     }
     if (isPlaceholder(el)) {
@@ -263,21 +263,16 @@ async function writeFrom(
         (own) => ph?.[0] ?? own,
       )
       part.structureDirty = true
-      elements[el.id] = [spid]
-      below = spid
+      place((elements[el.id] = [spid]), moved)
       continue
     }
     if (live) deleteElement(opened, part, live.id)
     if (!graphics(mp).includes(el)) continue
     const written = await writeElements(opened, at, [el], load, notice)
-    for (const w of written) {
-      placeAbove(opened, at, w.spid, below)
-      below = w.spid
-    }
-    elements[el.id] = written.map((w) => w.spid)
+    place((elements[el.id] = written.map((w) => w.spid)), true)
   }
   for (const old of was.page.elements) {
-    const live = !mp.page.elements.some((e) => e.id === old.id) && liveOf(old.id)
+    const live = !now.has(old.id) && liveOf(old.id)
     if (live) deleteElement(opened, part, live.id)
   }
   const { background: fill, backgroundImage: picture } = mp.page
@@ -325,6 +320,7 @@ async function writeAfresh(
     if (mp.page.backgroundImage) await backgroundImage(opened, slide, mp.page.backgroundImage, load)
   }
   const written = await writeElements(opened, 1, graphics(mp), load, notice)
+  notice.push(...mp.page.elements.filter(isBox).map(lostBox))
   // the writers change the slide's model; its part is written when the package is saved
   put(opened, slide.path, patchSlideXml(slide))
   const s = scratch(opened, 1)

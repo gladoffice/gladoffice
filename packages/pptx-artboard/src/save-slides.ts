@@ -115,7 +115,7 @@ export function seedSlide(opened: OpenedPptx): boolean {
 type Origin = { from: PptxSource['pages'][string]; old: Page }
 
 /** `was` with the ids of the elements of the same type and name on `page`, its copy. */
-export function withIdsOf(was: Page, page: Page): { ids: Map<string, string>; page: Page } {
+function withIdsOf(was: Page, page: Page): { ids: Map<string, string>; page: Page } {
   const ids = new Map<string, string>()
   const pair = (a: CanvasElement[], b: CanvasElement[]) => {
     const left = [...b]
