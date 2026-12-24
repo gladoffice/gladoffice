@@ -87,7 +87,7 @@ function handlerText(file: string, name: string): { text: string; file: string }
   const target = [base, `${base}.ts`, `${base}/index.ts`].find(
     (path) => /\.(ts|svelte)$/.test(path) && existsSync(path),
   )
-  return target && handlerText(target, other ?? name)
+  return target ? handlerText(target, other ?? name) : undefined
 }
 
 /** `file: handler` → why it needs no guard */
