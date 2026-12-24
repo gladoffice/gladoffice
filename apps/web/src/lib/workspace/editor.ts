@@ -146,7 +146,7 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'title') {
     // a restored tab's editor names the copy it opened, maybe in another format than the file
     // the tab saves over (shell.md, Restore): the tab keeps its file's name and format
-    if (tab.file && !tab.saveAsFirst && data.title === tab.recoveryFile?.name) return
+    if (tab.file && !tab.saveAsFirst && data.title === tab.copy?.file.name) return
     // an untitled tab keeps its "Untitled …" until the document takes a real name (shell.md, Names)
     if ((tab.named || data.named) && !tab.renamed && !tab.link && data.title.trim()) {
       tab.title = data.title
@@ -353,10 +353,10 @@ async function armFirstRecovery(tab: Tab): Promise<void> {
     !!id &&
     (!!platform.files.notKept?.(id) || !!(await platform.files.get(id).catch(() => undefined)))
   // a tab restored from its copy already has one (docs/spec/quality.md, Recovery copies)
-  if (stored || tab.closed || tab.editRev === tab.copiedRev) return
+  if (stored || tab.closed || tab.editRev === tab.copy?.rev) return
   clearTimeout(tab.autosaveTimer)
   tab.autosaveTimer = window.setTimeout(
-    () => autosaveWhenIdle(tab, () => tab.editRev !== tab.copiedRev),
+    () => autosaveWhenIdle(tab, () => tab.editRev !== tab.copy?.rev),
     1800,
   )
 }

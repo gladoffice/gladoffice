@@ -17,7 +17,15 @@ import {
   isSaveRefused,
   platform,
 } from '@gladoffice/platform'
-import { Tab, findTab, linkedTabs, requests, scheduleSession, workspace } from './state.svelte'
+import {
+  type RecoveryCopy,
+  Tab,
+  findTab,
+  linkedTabs,
+  requests,
+  scheduleSession,
+  workspace,
+} from './state.svelte'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
 import { storedMimetype } from '@gladoffice/platform/zip-head'
 import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
@@ -192,8 +200,7 @@ export async function noteBase(tab: Tab, saved = false): Promise<void> {
  * after an edit (docs/spec/quality.md, Recovery copies).
  */
 export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
-  tab.recoveryFile = recovery
-  tab.copiedRev = tab.editRev
+  tab.copy = { file: recovery, rev: tab.editRev }
   if (recovery.signedInside) tab.signedInside = true
   // its edits were made on another file than the tab's: a Save asks first
   const own = tab.file?.bytes
@@ -224,7 +231,7 @@ export function autosave(tab: Tab): Promise<void> {
 }
 
 /** The tab has an edit its last recovery copy does not hold. */
-export const unsavedEdit = (tab: Tab): boolean => tab.dirty && tab.editRev !== tab.copiedRev
+export const unsavedEdit = (tab: Tab): boolean => tab.dirty && tab.editRev !== tab.copy?.rev
 
 /** A recovery copy waits for input to rest at most this long (docs/spec/quality.md). */
 const RECOVERY_MAX_WAIT_MS = 15_000
@@ -264,10 +271,11 @@ async function persistRecovery(tab: Tab): Promise<void> {
     const file = recoveryCopy(tab, captured)
     await platform.autosave.put(file)
     // a separate record: never the tab's own file (docs/spec/shell.md, Save state)
-    tab.recoveryFile = file
-    tab.copiedRev = captureRev(file) ?? tab.editRev
+    const { rev } = (tab.copy = { file, rev: captureRev(file) ?? tab.editRev })
     tab.lastAutosaveError = undefined
     scheduleSession()
+    const handed = tab.handed.filter((copy) => copy.rev <= rev)
+    if (handed.length) await removeCopies(tab, handed)
   } catch (error) {
     // an editor that cannot capture now (busy, or edits still landing) is asked again later
     if (error instanceof BackgroundCaptureDeferred || isPlatformCancellation(error)) return
@@ -354,17 +362,29 @@ export async function exportForTab(tab: Tab, requestId: string, file: OfficeFile
   }
 }
 
-/**
- * Remove the recovery copy this tab wrote or opened, only while it is still that copy:
- * another window may have replaced it with newer work. A failure is reported, never thrown.
- */
+/** The recovery copies that go with the tab: its own and those linked tabs handed it. */
+export const copiesOf = (tab: Tab): RecoveryCopy[] => [
+  ...(tab.copy ? [tab.copy] : []),
+  ...tab.handed,
+]
+/** Those whose work a file of the revision `rev` holds (docs/spec/shell.md, Save state). */
+const obsoleteAt = (tab: Tab, rev: number) => copiesOf(tab).filter((copy) => copy.rev <= rev)
+
+function forgetCopies(tab: Tab, gone: RecoveryCopy[]): void {
+  if (tab.copy && gone.includes(tab.copy)) tab.copy = undefined
+  tab.handed = tab.handed.filter((copy) => !gone.includes(copy))
+}
+
+/** Remove copies, each only while it is still that one: another window may hold newer work. */
+export async function removeCopies(tab: Tab, gone: RecoveryCopy[]): Promise<void> {
+  for (const { file } of gone) await platform.autosave.remove(file.id, file)
+  forgetCopies(tab, gone)
+}
+
+/** Remove the copies the tab's saved file made obsolete; a failure is reported, never thrown. */
 export async function removeOwnRecovery(tab: Tab): Promise<void> {
-  const own = tab.recoveryFile
-  // a copy holding an edit the saved file lacks stays (docs/spec/shell.md, Save state)
-  if (!own || tab.copiedRev > tab.savedRev) return
   try {
-    await platform.autosave.remove(own.id, own)
-    if (tab.recoveryFile === own) tab.recoveryFile = undefined
+    await removeCopies(tab, obsoleteAt(tab, tab.savedRev))
   } catch (error) {
     notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
   }
@@ -617,9 +637,7 @@ export async function saveTab(
     // (Sheets keeps a CSV's as a workbook): a plain Save names the tab's own (Restore), also in
     // a tab that only wrote such a copy, so the editor is told that nobody chose it
     const recovered =
-      tab.recoveryFile &&
-      tab.saveFormats &&
-      currentSaveFormat(tab.saveFormats, tab.recoveryFile.name)
+      tab.copy && tab.saveFormats && currentSaveFormat(tab.saveFormats, tab.copy.file.name)
     const own =
       !format && tab.file && recovered && recovered.id !== current?.id ? current : undefined
     // the outside agent's edits this capture holds; one noted later is its own version
@@ -697,8 +715,8 @@ export async function saveTab(
               name: fileNameFor(firstSaveStem(firstTitle) || tab.title, file.name, false),
             }
           : written
-    const obsolete =
-      !copy && tab.copiedRev <= (captureRev(file) ?? tab.editRev) ? tab.recoveryFile : undefined
+    const rev = captureRev(file)
+    const obsolete = copy ? [] : obsoleteAt(tab, rev ?? tab.editRev)
     const write = (replace?: true) =>
       saveWithUserGesture(
         toWrite,
@@ -706,7 +724,7 @@ export async function saveTab(
           saveAs: asksWhere,
           ...(base === undefined ? {} : { base }),
           ...(replace ? { replace } : {}),
-          ...(obsolete ? { obsolete } : {}),
+          ...(obsolete.length ? { obsolete: obsolete.map((old) => old.file) } : {}),
           ...(target ? { extensions: target.extensions } : {}),
           // a package written as a folder (docs/spec/gladdoc.md, Folder form)
           ...(target?.folder ? { folder: true } : {}),
@@ -745,11 +763,7 @@ export async function saveTab(
     if (unrecorded) notifyUnrecorded(unrecorded)
     else notify(savedNotice(result, saved.name))
     for (const notice of notices) notify(notice)
-    const rev = captureRev(file)
-    if (obsolete && !unrecorded) {
-      tab.recoveryFile = undefined
-      tab.copiedRev = -1
-    }
+    if (!unrecorded) forgetCopies(tab, obsolete)
     // an adopt that would reopen the tab on a file without an edit made while it was written
     // leaves the tab as it was: still unsaved, on its own file
     // a host whose linked tabs are unsaved asks before it reopens; Cancel leaves it as it was

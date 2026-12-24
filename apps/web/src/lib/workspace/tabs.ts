@@ -35,8 +35,10 @@ import { askClose, askConfirm } from '../dialogs.svelte'
 import {
   autosave,
   captureTab,
+  copiesOf,
   noteBase,
   recoveryCopy,
+  removeCopies,
   removeOwnRecovery,
   restoredFrom,
   saveTab,
@@ -117,10 +119,7 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
       tab.closing = true
       try {
         // only this tab's copy: another window may hold newer work on the same file
-        await tab.recovery.discard(async () => {
-          const own = tab.recoveryFile
-          if (own) await platform.autosave.remove(own.id, own)
-        })
+        await tab.recovery.discard(() => removeCopies(tab, copiesOf(tab)))
       } catch (error) {
         notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
         tab.closing = false
@@ -129,14 +128,11 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
         return
       }
     }
-  } else if (tab.recoveryFile && !options.keepRecovery) {
+  } else if (copiesOf(tab).length && !options.keepRecovery) {
     // Only this tab's last capture can be discarded; another window may have replaced it.
     tab.closing = true
     try {
-      await tab.recovery.discard(async () => {
-        const file = tab.recoveryFile
-        if (file) await platform.autosave.remove(file.id, file)
-      })
+      await tab.recovery.discard(() => removeCopies(tab, copiesOf(tab)))
     } catch (error) {
       notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
     }
@@ -153,7 +149,7 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
 /** A tab that stays open though its recovery copy went, or became the reopened tab's. */
 function copyAgain(tab: Tab): undefined {
   tab.closing = false
-  tab.copiedRev = -1
+  if (tab.copy) tab.copy = { ...tab.copy, rev: -1 }
   tab.recovery.resume()
   void (tab.dirty ? autosave(tab) : removeOwnRecovery(tab))
 }
@@ -269,7 +265,7 @@ export async function reopenUnsaved(
     copy = recoveryCopy(tab, { ...file, id: tab.docId ?? own.id, name: own.name })
     // without a copy it opens all the same, as every tab does
     await platform.autosave.put(copy).catch(() => (copy = undefined))
-    tab.recoveryFile = copy ?? tab.recoveryFile
+    if (copy) tab.copy = { file: copy, rev: tab.editRev }
   }
   const next = await reopenTab(tab, tab.kind, { ...file, id: own.id, name: own.name }, false, {
     ...options,
@@ -286,8 +282,7 @@ export async function reopenUnsaved(
     next.firstReplaced = tab.firstReplaced
     next.base = tab.base ?? Promise.resolve(own.bytes)
     next.signedInside = tab.signedInside
-    next.recoveryFile = copy
-    if (copy) next.copiedRev = next.editRev
+    if (copy) next.copy = { file: copy, rev: next.editRev }
     void noteBase(next)
   }
   return next
@@ -528,15 +523,15 @@ export const closeAllTabs = (): Promise<void> => closeTabs([...workspace.tabs])
 
 /** Close a tab that failed to start and open the same file again. */
 export function retryTab(tab: Tab): void {
-  const { file, seed, recoveryFile, kind, template, templateLang } = tab
+  const { file, seed, copy, kind, template, templateLang } = tab
   const dirty = tab.dirty
   // its editor never showed the recovery copy, so nothing is lost: the copy opens again
-  void closeTab(tab, recoveryFile ? { keepRecovery: true } : {}).then(() => {
+  void closeTab(tab, copy ? { keepRecovery: true } : {}).then(() => {
     if (findTab(tab.id)) return
     const next = createTab(kind, file ?? seed, undefined, true, template, tab.blank, templateLang)
     if (!file) next.seedFromFile()
-    if (recoveryFile) {
-      restoredFrom(next, recoveryFile)
+    if (copy) {
+      restoredFrom(next, copy.file)
       next.dirty = dirty
     }
   })

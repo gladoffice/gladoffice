@@ -19,11 +19,9 @@ import {
   createTab,
   findTab,
   markSaved,
-  removeOwnRecovery,
   saveTab,
   savedMessage,
   serialize,
-  unsavedEdit,
   workspace,
   type Tab,
 } from './workspace.svelte'
@@ -102,10 +100,12 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
     }
     if (answer.outcome === 'failed') throw new Error(answer.message || t('editorNotReady'))
     markSaved(tab, captureRev(file))
-    // the tab's copy goes once the document's holds the edit too
-    void autosave(host).then(() => {
-      if (!unsavedEdit(host)) return removeOwnRecovery(tab)
-    })
+    // the tab's copy is the document's now, which removes it once its own holds the edit
+    if (tab.copy && tab.copy.rev <= tab.savedRev) {
+      host.handed.push({ file: tab.copy.file, rev: host.editRev })
+      tab.copy = undefined
+    }
+    void autosave(host)
     tab.send(savedMessage(file, file, !tab.dirty))
     notify(() => t(notices.updated), false, {
       label: () => t('linkedUndo'),

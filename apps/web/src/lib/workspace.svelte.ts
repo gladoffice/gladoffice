@@ -18,10 +18,8 @@ export {
 } from './workspace/state.svelte'
 export {
   serialize,
-  unsavedEdit,
   autosave,
   exportFromEditor,
-  removeOwnRecovery,
   currentTabFormat,
   requestSave,
   saveTab,

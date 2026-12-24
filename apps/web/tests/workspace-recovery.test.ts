@@ -789,7 +789,7 @@ it('a recovery copy accepted when its file opens keeps that file as the tab’s 
   const tab = (await workspace.openFile((await platform.files.get('report'))!))!
   // the editor shows the copy; the file stays the tab's own (shell.md, Save state)
   expect(text(tab.file)).toBe('v0')
-  expect(text(tab.recoveryFile)).toBe('recovered work')
+  expect(text(tab.copy?.file)).toBe('recovered work')
   expect(tab.dirty).toBe(true)
   expect(tab.named).toBe(true)
 })
@@ -809,7 +809,7 @@ it.each([
   expect(text(await platform.autosave.get('report'))).toBe('unanswered work')
   // opened again and restored this time
   const tab = await workspace.openFile((await platform.files.get('report'))!)
-  expect(text(tab!.recoveryFile)).toBe('unanswered work')
+  expect(text(tab!.copy?.file)).toBe('unanswered work')
 })
 
 it('two different files with the same name, time and size open in two tabs', async () => {

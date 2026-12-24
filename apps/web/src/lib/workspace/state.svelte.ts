@@ -47,6 +47,12 @@ import { refreshRecent } from './recent'
 import { t } from '../../i18n/runtime.svelte'
 import { ui } from '../ui.svelte'
 
+/** A recovery copy and the revision of the document whose work it holds. */
+export interface RecoveryCopy {
+  file: OfficeFile
+  rev: number
+}
+
 export interface SessionTab {
   id: string
   kind: EditorKind
@@ -99,11 +105,11 @@ export class Tab {
    * copy's, which an import's editor may give a new id, else its file's, else its seed's
    */
   get docId(): string | undefined {
-    return (this.recoveryFile ?? this.file ?? this.seed)?.id
+    return (this.copy?.file ?? this.file ?? this.seed)?.id
   }
   /** what the editor opens: a restored tab's recovery copy, else the seed, else its own file */
   get opens(): OfficeFile | undefined {
-    return this.recoveryFile ?? this.seed ?? this.file
+    return this.copy?.file ?? this.seed ?? this.file
   }
   mounted = $state(false)
   /** Save (false) or Save As (true) was pressed while the editor loaded: runs once it has mounted. */
@@ -185,13 +191,13 @@ export class Tab {
   editRev = $state(0)
   /** the revision the tab's own file holds; -1: the document exists in no file yet */
   savedRev = $state(0)
-  /** the revision the recovery copy holds: the 15 s capture skips a tab still at it */
-  copiedRev = -1
   closed = false
   closing = false
   recovery = new RecoveryQueue(() => this.send({ type: 'stop-recovery-copy' }))
-  /** the tab's recovery copy: never its own file (`file`) */
-  recoveryFile?: OfficeFile
+  /** the tab's recovery copy, never its own file (`file`): the 15 s capture skips a tab still at it */
+  copy?: RecoveryCopy | undefined
+  /** linked tabs' copies of work saved into this document, until its own copy or file holds it */
+  handed: RecoveryCopy[] = []
   /**
    * A seeded tab's start (a template, a library piece, a duplicate, a newer file, an import
    * report): it has no own `file`, so its first Save asks where, starting from this one.
@@ -418,7 +424,7 @@ export const activeTab = () => findTab(workspace.active)
 export const hasUnsavedWork = () => workspace.tabs.some((tab) => tab.dirty || !!tab.busy)
 
 /** A new tab made from a file or from pictures that only its first recovery copy keeps. */
-const uncopiedStart = (tab: Tab) => !tab.recoveryFile && !tab.file && !!(tab.seed ?? tab.sources)
+const uncopiedStart = (tab: Tab) => !tab.copy && !tab.file && !!(tab.seed ?? tab.sources)
 
 /** Whether a reload that asks nothing could lose something: then it is offered instead. */
 export const reloadRisksWork = () => hasUnsavedWork() || workspace.tabs.some(uncopiedStart)

@@ -282,9 +282,9 @@ it('a recovery copy never becomes the file a Save As or Open with reads', async 
   editor.capture = () => ({ ...file('data', 'Data.xlsx', [5]), rev: editor.rev })
   await workspace.autosave(tab)
   expect(f.autosave.put).toHaveBeenCalledWith(expect.objectContaining({ name: 'Data.xlsx' }))
-  expect(tab.recoveryFile?.name).toBe('Data.xlsx')
+  expect(tab.copy?.file.name).toBe('Data.xlsx')
   expect(tab.file?.name).toBe('Data.csv')
-  expect(tab.copiedRev).toBe(1)
+  expect(tab.copy?.rev).toBe(1)
   // a rename derives the name from the tab's own file
   await workspace.renameTab(tab, 'Budget')
   expect(tab.file?.name).toBe('Budget.csv')
@@ -477,7 +477,7 @@ it('a recovery copy does not stop a new picture adopting its first file in anoth
   editor.edit()
   editor.capture = () => ({ ...file('pic', 'Untitled.png'), rev: editor.rev })
   await workspace.autosave(tab)
-  expect(tab.recoveryFile?.id).toBe('pic')
+  expect(tab.copy?.file.id).toBe('pic')
   editor.capture = () => ({ ...file('pic', 'Untitled.jpg'), rev: editor.rev })
   expect(await workspace.saveTab(tab, true, { format: 'jpeg' })).toBe(true)
   expect(saves(editor).at(-1)).not.toHaveProperty('copy')
@@ -605,9 +605,9 @@ it('unsaved work that goes on in a reopened tab is in a recovery copy at every m
   }))
   expect(await workspace.saveTab(next)).toBe(true)
   expect(f.files.save.mock.calls.at(-1)![1]).toMatchObject({
-    obsolete: { id: 'deck', bytes: new Uint8Array([9]) },
+    obsolete: [{ id: 'deck', bytes: new Uint8Array([9]) }],
   })
-  expect(next.recoveryFile).toBeUndefined()
+  expect(next.copy).toBeUndefined()
 })
 
 it('a Remove given up on a document without unsaved work leaves no recovery copy', async () => {
@@ -621,7 +621,7 @@ it('a Remove given up on a document without unsaved work leaves no recovery copy
   vi.mocked(askConfirm).mockResolvedValueOnce(false)
   const cleaned = file('cleaned', 'Report.docx', [9])
   expect(await reopenUnsaved(host.tab, cleaned, { carried: true })).toBeUndefined()
-  await vi.waitFor(() => expect(host.tab.recoveryFile).toBeUndefined())
+  await vi.waitFor(() => expect(host.tab.copy).toBeUndefined())
   const put = f.autosave.put.mock.calls as unknown as [OfficeFile][]
   expect(f.autosave.remove).toHaveBeenLastCalledWith('report', put.at(-1)![0])
   expect([host.tab.closed, host.tab.dirty]).toEqual([false, false])

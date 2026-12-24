@@ -3099,7 +3099,7 @@ file changed on disk answers Replace, Save As or nothing`
     - **Revisions.** The editor numbers its document: `rev` starts at 0 and grows by one on every
       change the user or an agent makes, an undo and a redo included, never back. It reports
       `onEdit(rev)` (replacing `onDirty`; a clean report no longer exists). The tab keeps
-      `editRev` (last reported), `savedRev` (what its own file holds) and `copiedRev` (what its
+      `editRev` (last reported), `savedRev` (what its own file holds) and `copy.rev` (what its
       recovery copy holds). **Unsaved is `editRev > savedRev`**, nothing else; an undo back to
       the saved text is still unsaved until a Save, as in Audio today. One exception: an
       editor that reopens the tab's own file and drops every edit (Sheets' Reopen as…) reports
@@ -3118,7 +3118,7 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       cannot edit: they report no revision, and a capture of theirs is a copy. A late answer to a capture the shell stopped waiting for (timeout, closed host)
       is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
-      recovery copy is a separate record (`recovery`, with `copiedRev`) and is never assigned to
+      recovery copy is a separate record (`copy`, with its revision) and is never assigned to
       `own`; Open with, rename, Save As and Discard read `own` only.
     - **Phases.** `idle` → `choosing` (type dialog, picker) → `writing` → `idle`. Before the
       editor is asked, the shell decides the target once: **own** (Save, or Save As in the same
@@ -3131,7 +3131,7 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       names the file it came from),
       `savedRev = max(savedRev, capture.rev)`, and the editor gets `saved({ rev, captureId })`
       to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
-      `writing`; a recovery copy is removed only if `copiedRev <= savedRev`, by the write that
+      `writing`; a recovery copy is removed only if its revision is `<= savedRev`, by the write that
       records the saved file (`SaveOptions.obsolete`), so a crash leaves one or the other.
     - **Seeded tabs** (a template, a library piece, a duplicate, a version preview, a linked
       picture whose host closed, a derived document an editor opens, such as Docs' New Window or
@@ -3149,7 +3149,7 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       decision, 2026-12-08).
     - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
       holds unsaved work (the session says so, or its recovery copy differs from its file), and,
-      when it shows its recovery copy, `copiedRev = editRev`, so the copy is taken again only
+      when it shows its recovery copy, `copy.rev = editRev`, so the copy is taken again only
       after an edit. A recovery copy may be in another format than the tab's own file (an
       `.xls` file's `.xlsx`): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor,
@@ -3490,12 +3490,15 @@ as newer`.
     after its copy was removed (a Restore given up, an edit made meanwhile) takes one again at once.
     A tab that reopens with its unsaved work (Inspect document › Remove) puts that work in the
     place of its copy in one write, before the old tab goes; given up, a tab without unsaved work
-    keeps no copy, and a read-only window writes none. A linked tab's Save removes its copy
-    once its document's copy holds the edit. Tests: `a tab that stays open once its
+    keeps no copy, and a read-only window writes none. A linked tab's Save hands its copy to
+    its document, which removes it once its own copy or file holds the edit, the linked tab
+    closed or not. Tests: `a tab that stays open once its
 recovery copy was removed gets one again`, `a Remove given up on a document without unsaved work
 leaves no recovery copy`, `a read-only window's Remove leaves the editing window's recovery copy`, `unsaved work that goes on in a reopened tab is in a
 recovery copy at every moment`, `a linked tab's recovery copy goes only once its document has one
-with the edit` (`apps/web/tests/save-state.test.ts`).
+with the edit` (`apps/web/tests/save-state.test.ts`), `a linked tab closed right after its Save
+leaves its work in a copy until its document has one`, `a linked tab's copy does not outlive its
+document's Save` (`apps/web/tests/save-model.test.ts`).
   - Discarding changes and reopening the file in its other editor (Markdown in Docs,
     CSV as text) opens the saved file, not the discarded edit. Test: `reopening in
 the other editor after Discard opens the saved file, not the discarded edit`.

@@ -654,8 +654,8 @@ export interface SaveOptions {
   base?: Uint8Array | null
   /** the user chose to replace the file as it is on disk now */
   replace?: true
-  /** the recovery copy this save makes obsolete: it goes as the saved file is recorded, never before */
-  obsolete?: OfficeFile
+  /** the recovery copies this save makes obsolete: they go as the saved file is recorded, never before */
+  obsolete?: OfficeFile[]
 }
 export type RenameOutcome = 'save-as' | 'none'
 export interface SaveResult {

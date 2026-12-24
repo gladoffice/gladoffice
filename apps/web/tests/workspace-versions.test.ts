@@ -521,7 +521,7 @@ it('an edit that lands while the recovery copy is replaced keeps the tab open', 
   const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
   const tab = await mounted()
   tab.dirty = true
-  tab.recoveryFile = { ...saved, id: 'recovery-report' }
+  tab.copy = { file: { ...saved, id: 'recovery-report' }, rev: 0 }
   const rev = tab.editRev
   vi.mocked(platform.autosave.put).mockImplementationOnce(async () => {
     tab.editRev = rev + 1

@@ -408,6 +408,68 @@ it('a linked tab keeps its recovery copy until its document has one', async () =
   expect(world.durable()).toContain('e1')
 })
 
+/** a document whose picture, open in a linked tab, has the edit e1 and a recovery copy */
+async function linkedPart() {
+  const found = await opened({ 'a.docx': 'docx::a' })
+  const { world, process, editor } = found
+  editor.openPart('a')
+  await process.settle()
+  await process.mountAll()
+  const part = [...process.editors.values()][1]!
+  world.type(part)
+  await process.advance(20_000)
+  const copies = () => process.platform.autosave.list()
+  expect(await copies()).toHaveLength(1)
+  return { ...found, part, copies }
+}
+
+it('a linked tab closed right after its Save leaves its work in a copy until its document has one', async () => {
+  const { world, process, editor, part, copies } = await linkedPart()
+  const { save } = editor.handle
+  let answer = () => {}
+  editor.handle.save = async (options) => {
+    await new Promise<void>((resolve) => (answer = resolve))
+    return save(options)
+  }
+  expect(await process.shell.saveTab(part.tab)).toBe(true)
+  await process.shell.closeTab(part.tab)
+  await process.settle()
+  expect(world.durable()).toContain('e1')
+  answer()
+  await process.settle()
+  expect(world.durable()).toContain('e1')
+  expect(await copies()).toHaveLength(1)
+})
+
+it.each(['cannot be copied', 'is being copied'])(
+  "a linked tab's copy does not outlive its document's Save, though the document %s meanwhile",
+  async (when) => {
+    const { world, process, tab, editor, part, copies } = await linkedPart()
+    const { save } = editor.handle
+    let answer = () => {}
+    editor.handle.save = async (options) => {
+      if (when === 'cannot be copied') throw new Error('busy')
+      const capture = save(options)
+      await new Promise<void>((resolve) => (answer = resolve))
+      return capture
+    }
+    if (when === 'is being copied') {
+      world.type(editor)
+      void process.shell.autosave(tab)
+      await process.settle()
+    }
+    expect(await process.shell.saveTab(part.tab)).toBe(true)
+    await process.shell.closeTab(part.tab)
+    editor.handle.save = save
+    answer()
+    await process.settle()
+    expect(world.durable()).toContain('e1')
+    expect(await process.shell.saveTab(tab)).toBe(true)
+    await process.settle()
+    expect(await copies()).toEqual([])
+  },
+)
+
 it.fails(
   'a Save As of a linked tab leaves no edit its document lacks behind a saved dot',
   async () => {

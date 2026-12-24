@@ -1013,10 +1013,10 @@ describe('browser platform', () => {
     const older = file({ id: 'import', bytes: new Uint8Array([7]) })
     await platform.autosave.put(older)
     storage.fail = new DOMException('Full', 'QuotaExceededError')
-    await expect(platform.files.save(file(), { obsolete: older })).rejects.toThrow()
+    await expect(platform.files.save(file(), { obsolete: [older] })).rejects.toThrow()
     storage.fail = undefined
     expect(await platform.autosave.get('import')).toEqual(older)
-    await platform.files.save(file(), { obsolete: older })
+    await platform.files.save(file(), { obsolete: [older] })
     expect(await platform.autosave.get('import')).toBeUndefined()
   })
 

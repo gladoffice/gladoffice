@@ -242,7 +242,7 @@ it('unsaved work restored after a restart still asks, also when the stored copy 
   await vi.waitFor(() => expect(tab.baseDigest).toBeDefined())
   await shell.autosave(tab)
   tab = await restart(tab)
-  expect([textOf(tab.recoveryFile), tab.dirty]).toEqual(['mine', true])
+  expect([textOf(tab.copy?.file), tab.dirty]).toEqual(['mine', true])
   await edit(tab, 'mine too')
   expect(await shell.saveTab(tab)).toBe(false)
   expect(f.ask).toHaveBeenCalledTimes(1)
@@ -354,7 +354,7 @@ it('files on a drive that does not answer are waited for together, and open as l
     ['b', false],
     ['c', true],
   ])
-  expect(textOf(shell.workspace.tabs[2]!.recoveryFile)).toBe('mine')
+  expect(textOf(shell.workspace.tabs[2]!.copy?.file)).toBe('mine')
 }, 30_000)
 
 it('a package folder with CRLF line ends, saved here and opened again, keeps its tab', async () => {
