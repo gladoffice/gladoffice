@@ -300,7 +300,6 @@ export default {
   removeRecoveryFailed: 'לא ניתן להסיר את עותק השחזור: {error}',
   unsupportedType:
     '“{name}” אינו סוג קובץ נתמך. יש לפתוח DOCX,‏ XLSX,‏ PPTX,‏ PDF,‏ Markdown או HTML.',
-  newerRecovery: 'קיים עותק שחזור מקומי חדש יותר של “{name}”. לשחזר אותו?',
   openNamedFailed: 'לא ניתן לפתוח את “{name}”: {error}',
   compositionOpened: 'הקובץ “{name}” נפתח כקובץ וידאו חדש.',
   compositionLeftOut: 'הקובץ “{name}” נפתח כקובץ וידאו חדש. הושמט: {items}',

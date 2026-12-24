@@ -98,7 +98,9 @@ formula keeps the grid's last result").
   unsaveable (recovery and Save As failed).
 - Deleting rows or columns is refused before it applies when a formula outside the
   deleted span references only that span (the save cannot rewrite it to `#REF!` yet).
-  Formulas inside the deleted span go with it and do not count.
+  Formulas inside the deleted span go with it and do not count. The rows a filter hides stay
+  when the rows around them are deleted, so formulas that read only those do not count either,
+  and the refusal names the cell of the formula, in the status line too (2026-12-24).
 - `formatRange` alignment maps to the grid's own values (`right` is the facade's
   `normal`); a null alignment clears it.
 - `formatRange` and `setHyperlink` change only the style, as the ribbon does: a formula
@@ -865,6 +867,7 @@ editable and the shell host can read run attachments.
 - `addTable over the sheet auto-filter is refused with the workbook unchanged`
 - `setFilter over a table and criteria on a table's filter are refused`
 - `formulas inside the deleted rows do not block the deletion`
+- `rows a filter hides stay, so formulas that read only them do not block the deletion`
 - `a batch that would be refused is not asked about`
 - `the dock prompt asks for the destructive change before preparing it`
 - `reads a range past the data extent as its part inside, not as an error`

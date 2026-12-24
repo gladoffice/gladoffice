@@ -508,7 +508,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       open: () => openTarget(handle, guard.blobReader, own),
       expected,
     })
-    const writer = await handle.createWritable()
+    const writer = await handle.createWritable().catch((error: unknown) => {
+      throw guard.folderMissing(handle.name, error)
+    })
     try {
       await writer.write(new Uint8Array(bytes))
       await writer.close()

@@ -307,7 +307,6 @@ export default {
   removeRecoveryFailed: '복구 사본을 삭제할 수 없습니다: {error}',
   unsupportedType:
     '“{name}”은(는) 지원하지 않는 파일 형식입니다. DOCX, XLSX, PPTX, PDF, Markdown 또는 HTML을 여세요.',
-  newerRecovery: '“{name}”의 더 최신 로컬 복구 사본이 있습니다. 복원할까요?',
   openNamedFailed: '“{name}”을(를) 열 수 없습니다: {error}',
   compositionOpened: '“{name}”을(를) 새 동영상으로 열었습니다.',
   compositionLeftOut: '“{name}”을(를) 새 동영상으로 열었습니다. 제외됨: {items}',

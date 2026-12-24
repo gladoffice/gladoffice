@@ -10,6 +10,7 @@ use std::path::Path;
 use serde::Serialize;
 
 use crate::folder::{Folder, Kind};
+use crate::grants::FOLDER_MISSING;
 use crate::Grants;
 
 #[derive(Serialize)]
@@ -25,7 +26,10 @@ pub struct Entry {
 /// folder is listed with a `limit`; the folder picked for Save As, the user's own, without.
 pub fn list_dir(grants: &Grants, path: String, limit: Option<usize>) -> Result<Vec<Entry>, String> {
     let resolved = grants.check_folder(&path)?;
-    let folder = Folder::open_checked(&resolved).map_err(|error| format!("Cannot list {path}: {error}"))?;
+    let folder = Folder::open_checked(&resolved).map_err(|error| {
+        let start = if error.kind() == std::io::ErrorKind::NotFound { FOLDER_MISSING } else { "" };
+        format!("{start}Cannot list {path}: {error}")
+    })?;
     entries_of(&folder, limit)
 }
 

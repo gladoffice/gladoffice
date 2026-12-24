@@ -313,8 +313,6 @@ export default {
   removeRecoveryFailed: 'Die Wiederherstellungskopie konnte nicht entfernt werden: {error}',
   unsupportedType:
     '„{name}“ ist kein unterstützter Dateityp. Öffnen Sie DOCX, XLSX, PPTX, PDF, Markdown oder HTML.',
-  newerRecovery:
-    'Eine neuere lokale Wiederherstellungskopie von „{name}“ ist verfügbar. Wiederherstellen?',
   openNamedFailed: '„{name}“ konnte nicht geöffnet werden: {error}',
   compositionOpened: '„{name}“ als neues Video geöffnet.',
   compositionLeftOut: '„{name}“ als neues Video geöffnet. Ausgelassen: {items}',

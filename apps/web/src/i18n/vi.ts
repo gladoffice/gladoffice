@@ -309,7 +309,6 @@ export default {
   removeRecoveryFailed: 'Không xóa được bản sao khôi phục: {error}',
   unsupportedType:
     '“{name}” không phải loại tệp được hỗ trợ. Hãy mở DOCX, XLSX, PPTX, PDF, Markdown hoặc HTML.',
-  newerRecovery: 'Có bản sao khôi phục cục bộ mới hơn của “{name}”. Khôi phục?',
   openNamedFailed: 'Không mở được “{name}”: {error}',
   compositionOpened: 'Đã mở “{name}” thành video mới.',
   compositionLeftOut: 'Đã mở “{name}” thành video mới. Đã bỏ qua: {items}',

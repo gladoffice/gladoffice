@@ -310,7 +310,6 @@ export default {
   removeRecoveryFailed: 'Tidak dapat mengalih keluar salinan pemulihan: {error}',
   unsupportedType:
     '“{name}” bukan jenis fail yang disokong. Buka DOCX, XLSX, PPTX, PDF, Markdown atau HTML.',
-  newerRecovery: 'Salinan pemulihan setempat yang lebih baharu untuk “{name}” tersedia. Pulihkan?',
   openNamedFailed: 'Tidak dapat membuka “{name}”: {error}',
   compositionOpened: '“{name}” dibuka sebagai video baharu.',
   compositionLeftOut: '“{name}” dibuka sebagai video baharu. Ditinggalkan: {items}',

@@ -202,7 +202,11 @@ export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
     // its next copies are of edits on that same file
     tab.baseDigest = recovery.base
   }
-  if (recovery.saveAsFirst || (tab.file && lacksOwn(tab.file, recovery))) tab.saveAsFirst = true
+  // a picture's or 3D model's copy from before copies had a `base` does not say that its file
+  // held parts a save leaves out
+  const unsaid = !recovery.base && (tab.kind === 'image' || tab.kind === 'scene3d')
+  if (recovery.saveAsFirst || (tab.file && (unsaid || lacksOwn(tab.file, recovery))))
+    tab.saveAsFirst = true
 }
 
 /** @public tests reach it through `typeof import()` */

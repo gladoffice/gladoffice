@@ -312,7 +312,6 @@ export default {
   removeRecoveryFailed: 'De herstelkopie kan niet worden verwijderd: {error}',
   unsupportedType:
     '‘{name}’ is geen ondersteund bestandstype. Open DOCX, XLSX, PPTX, PDF, Markdown of HTML.',
-  newerRecovery: 'Er is een nieuwere lokale herstelkopie van ‘{name}’. Herstellen?',
   openNamedFailed: '‘{name}’ kan niet worden geopend: {error}',
   compositionOpened: '‘{name}’ geopend als nieuwe video.',
   compositionLeftOut: '‘{name}’ geopend als nieuwe video. Weggelaten: {items}',

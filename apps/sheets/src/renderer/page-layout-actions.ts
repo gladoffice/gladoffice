@@ -8,10 +8,10 @@
  * page-layout view), everything lands in the saved file.
  */
 import { mediaDataUrl } from './media-data-url'
-import type { DesktopApi, PdfExportRequest, WorkbookExportPdfRequest } from '../shared/desktop-api'
+import type { DesktopApi, PdfExportRequest } from '../shared/desktop-api'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
-import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   isSheetRemoved,
   journalSize,
@@ -295,7 +295,7 @@ async function activeSheetPrintPayload(
   ctx: PageLayoutContext,
   messages: { readonly notLoaded: string; readonly preparing: string; readonly late?: string },
   worksheet = activeSheetTarget(ctx.univerRef.current).sheet,
-): Promise<WorkbookExportPdfRequest | null> {
+): Promise<PdfExportRequest | null> {
   const runtime = ctx.univerRef.current
   if (!runtime || !worksheet) {
     ctx.setMessage(t('appActiveSheetUnavailable'))
@@ -322,7 +322,7 @@ export async function sheetPrintPayload(
   worksheet: UniverWorksheet,
   state: LazyWorkbookState | null,
   printAreas?: readonly string[],
-): Promise<WorkbookExportPdfRequest> {
+): Promise<PdfExportRequest> {
   const sheetId = worksheet.getSheetId()
   const journal = state?.editJournal.pageSetup.get(sheetId) ?? {}
   const fileSetup = state?.sheetFilePageSetups.get(sheetId) ?? null
@@ -340,11 +340,12 @@ export async function sheetPrintPayload(
   const pictures = state
     ? await loadHeaderFooterPictures(state.file.sessionId, setup.headerFooterPictures)
     : new Map<string, HeaderFooterPictureImage>()
-  const [frames, { buildSheetPrintPayload }, { snapshotPrintVisuals }] = await Promise.all([
-    settledVisualFrames(ctx, state, worksheet),
-    import('./print-html'),
-    import('./print-visuals'),
-  ])
+  const [frames, { buildSheetPrintPayload }, { snapshotPrintVisuals, visualReady }] =
+    await Promise.all([
+      settledVisualFrames(ctx, state, worksheet),
+      import('./print-html'),
+      import('./print-visuals'),
+    ])
   const chartSheet = fileSheet?.chartSheet === true
   // Excel ignores manual page breaks while the sheet is fitted to pages
   const breaks = state && !setup.fitToPage ? effectivePageBreaks(state, sheetId) : null
@@ -352,24 +353,48 @@ export async function sheetPrintPayload(
   const orientation = chartSheet
     ? (journal.orientation ?? fileSetup?.orientation ?? 'landscape')
     : setup.orientation
-  return buildSheetPrintPayload(
+  const snapshot = snapshotPrintVisuals(document, frames)
+  const payload = buildSheetPrintPayload(
     worksheet as unknown as PrintWorksheet,
     { ...setup, ...breaks, orientation, ...(printAreas ? { printAreas } : {}) },
     `${baseName}.pdf`,
     worksheet.getSheetName(),
     pictures,
-    snapshotPrintVisuals(document, frames),
+    snapshot,
     { chartSheet },
   )
+  const ready = new Set(snapshot.visuals.filter(visualReady).map((visual) => visual.id))
+  const areas = chartSheet ? [] : (printAreas ?? setup.printAreas).map(parseRange)
+  const visualsMissing = sheetVisuals(state, sheetId).some(
+    ({ id, anchor }) =>
+      !ready.has(id) &&
+      (areas.length === 0 ||
+        areas.some(
+          (area) =>
+            anchor.fromRow <= area.endRow &&
+            anchor.toRow >= area.startRow &&
+            anchor.fromColumn <= area.endColumn &&
+            anchor.toColumn >= area.startColumn,
+        )),
+  )
+  return visualsMissing ? { ...payload, visualsMissing } : payload
 }
 
+/// A result's status, which says when a chart or picture was left out.
+const withMissing = (message: string, payload: PdfExportRequest): string =>
+  payload.visualsMissing ? `${message} ${t('appVisualsNotReady')}` : message
+
 /// The status after Export PDF; it names the fonts drawn in a substitute (fonts.md).
-function pdfExportMessage(result: Awaited<ReturnType<DesktopApi['exportPdf']>>): string {
+function pdfExportMessage(
+  result: Awaited<ReturnType<DesktopApi['exportPdf']>>,
+  payload: PdfExportRequest,
+): string {
   if (result.canceled) return t('appPdfCanceled')
   const fonts = result.substitutedFonts ?? []
-  return fonts.length
+  const exported = fonts.length
     ? t('appPdfExportedSubstituted', { path: result.path, fonts: fonts.join(', ') })
     : t('appPdfExported', { path: result.path })
+  return withMissing(exported, payload)
 }
 
 /// Lays the active sheet out as HTML with its Page Layout settings and asks
@@ -391,7 +416,7 @@ export async function handleExportPdf(
     )
     if (!payload) return false
     const result = await window.desktopApi.exportPdf(payload)
-    ctx.setMessage(pdfExportMessage(result))
+    ctx.setMessage(pdfExportMessage(result, payload))
     return !result.canceled
   } catch (error: unknown) {
     ctx.setMessage(error instanceof Error ? error.message : t('appPdfExportFailed'))
@@ -513,7 +538,7 @@ export async function handlePrint(
     ).finally(() => (preparingPrint = false))
     if (!payload) return false
     const result = await window.desktopApi.printWorkbook(payload)
-    if (result.ok) ctx.setMessage(t('appPrintSent'))
+    if (result.ok) ctx.setMessage(withMissing(t('appPrintSent'), payload))
     else ctx.setMessage(result.error === undefined ? t('appPrintCanceled') : t('appPrintFailed'))
     return result.ok
   } catch (error: unknown) {
@@ -522,6 +547,15 @@ export async function handlePrint(
     return false
   }
 }
+
+/// The sheet's charts, pictures and shapes that are not deleted.
+const sheetVisuals = (state: LazyWorkbookState | null, sheetId: string) =>
+  state
+    ? [...state.file.visuals, ...state.editJournal.visualAdds].filter(
+        (visual) =>
+          visual.sheetId === sheetId && !state.editJournal.visualEdits.get(visual.id)?.remove,
+      )
+    : []
 
 /// The floating visuals of the sheet with their float DOM laid out. Install
 /// runs on a timer after load and after viewport changes, so an export that
@@ -534,12 +568,7 @@ async function settledVisualFrames(
   worksheet: UniverWorksheet,
 ): Promise<readonly InstalledVisualFrame[]> {
   const sheetId = worksheet.getSheetId()
-  const expected = state
-    ? [...state.file.visuals, ...state.editJournal.visualAdds].filter(
-        (visual) =>
-          visual.sheetId === sheetId && !state.editJournal.visualEdits.get(visual.id)?.remove,
-      ).length
-    : 0
+  const expected = sheetVisuals(state, sheetId).length
   if (expected === 0) return []
   const before = installedVisualFrames(sheetId)
   // a filter resizes no frame until the next scroll, so they are always measured again: a

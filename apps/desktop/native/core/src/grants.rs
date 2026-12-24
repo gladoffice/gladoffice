@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The paths the user granted, kept across restarts (docs/spec/desktop-file-access.md).
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use crate::granted_paths::{self, GrantedPaths};
@@ -98,7 +98,7 @@ impl Grants {
     /// was checked: the command uses that, not `path` (desktop-file-access.md, Checked, then used).
     pub(crate) fn check_folder(&self, path: &str) -> Result<PathBuf, String> {
         let resolved = self.paths.lock().unwrap().granted_in_folder(path);
-        self.not_private(resolved).ok_or_else(|| FOLDER_REFUSED.into())
+        self.not_private(resolved).ok_or_else(|| self.refusal(path, FOLDER_REFUSED))
     }
 
     /// An entry inside a granted folder to remove, by its own name in its resolved folder (a
@@ -117,7 +117,20 @@ impl Grants {
     pub(crate) fn check(&self, path: &str) -> Result<PathBuf, String> {
         let resolved = self.paths.lock().unwrap().granted(path);
         self.not_private(resolved)
-            .ok_or_else(|| "GladOffice can only use files you opened or saved with it. Open the file again.".into())
+            .ok_or_else(|| self.refusal(path, "GladOffice can only use files you opened or saved with it. Open the file again."))
+    }
+
+    /// Why a check failed: `otherwise`, or the drive or folder of a path that was granted is not
+    /// there. Only a granted path is looked at, so the page learns of no other folder.
+    fn refusal(&self, path: &str, otherwise: &str) -> String {
+        let gone = |folder: &Path| match std::fs::metadata(folder) {
+            Ok(meta) => !meta.is_dir(),
+            Err(error) => error.kind() != std::io::ErrorKind::PermissionDenied,
+        };
+        if self.holds(path) && Path::new(path).parent().is_some_and(gone) {
+            return format!("{FOLDER_MISSING}The drive or folder of {path} cannot be found.");
+        }
+        otherwise.into()
     }
 
     /// The app's own folders are judged on the path the grant check resolved, not resolved again.
@@ -136,11 +149,42 @@ impl Grants {
     }
 }
 
+/// The start of that refusal: the desktop adapter (packages/platform/src/desktop.ts) shows it in
+/// the user's language.
+pub(crate) const FOLDER_MISSING: &str = "folder-missing: ";
+
 const FOLDER_REFUSED: &str = "GladOffice can only use folders you opened or saved with it. Open the folder again.";
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// a drive unplugged or a folder renamed since; a path never granted learns nothing of it
+    #[test]
+    fn a_granted_file_whose_folder_is_gone_says_so() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-gone-{}", std::process::id()));
+        let inner = dir.join("usb");
+        std::fs::create_dir_all(inner.join("Report.gladdoc")).unwrap();
+        let path = |name: &str| inner.join(name).to_string_lossy().into_owned();
+        std::fs::write(path("a.txt"), b"a").unwrap();
+        let grants = Grants::default();
+        grants.grant(&[path("a.txt")]);
+        grants.grant_folder(&path("Report.gladdoc"));
+        // the file alone gone: a save writes it anew
+        std::fs::remove_file(path("a.txt")).unwrap();
+        assert!(grants.check(&path("a.txt")).is_ok());
+        // a package folder alone renamed
+        let renamed = inner.join("Old.gladdoc");
+        std::fs::rename(path("Report.gladdoc"), &renamed).unwrap();
+        let listed = crate::package_folders::list_dir(&grants, path("Report.gladdoc"), None);
+        assert!(listed.err().unwrap().starts_with("folder-missing:"));
+        std::fs::rename(&renamed, path("Report.gladdoc")).unwrap();
+        std::fs::rename(&inner, dir.join("renamed")).unwrap();
+        assert!(grants.check(&path("a.txt")).unwrap_err().starts_with("folder-missing:"));
+        assert!(!grants.check(&path("b.txt")).unwrap_err().starts_with("folder-missing:"));
+        assert!(grants.check_folder(&path("Report.gladdoc")).unwrap_err().starts_with("folder-missing:"));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn the_apps_own_folders_are_refused_on_the_resolved_path() {

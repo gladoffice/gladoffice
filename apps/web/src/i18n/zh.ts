@@ -299,7 +299,6 @@ export default {
   removeRecoveryFailed: '无法删除恢复副本：{error}',
   unsupportedType:
     '“{name}”不是受支持的文件类型。请打开DOCX、XLSX、PPTX、PDF、Markdown或HTML文件。',
-  newerRecovery: '“{name}”有一个较新的本地恢复副本。要恢复吗？',
   openNamedFailed: '无法打开“{name}”：{error}',
   compositionOpened: '已将“{name}”打开为新视频。',
   compositionLeftOut: '已将“{name}”打开为新视频。已省略：{items}',

@@ -304,7 +304,6 @@ export default {
   removeRecoveryFailed: 'تعذّرت إزالة نسخة الاسترداد: {error}',
   unsupportedType:
     '«{name}» ليس نوع ملف مدعومًا. افتح ملف DOCX أو XLSX أو PPTX أو PDF أو Markdown أو HTML.',
-  newerRecovery: 'تتوفر نسخة استرداد محلية أحدث من «{name}». هل تريد استعادتها؟',
   openNamedFailed: 'تعذّر فتح «{name}»: {error}',
   compositionOpened: 'تم فتح «{name}» كفيديو جديد.',
   compositionLeftOut: 'تم فتح «{name}» كفيديو جديد. تم تخطي: {items}',

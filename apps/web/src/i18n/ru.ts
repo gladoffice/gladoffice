@@ -311,7 +311,6 @@ export default {
   removeRecoveryFailed: 'Не удалось удалить копию для восстановления: {error}',
   unsupportedType:
     '«{name}» — неподдерживаемый тип файла. Откройте DOCX, XLSX, PPTX, PDF, Markdown или HTML.',
-  newerRecovery: 'Есть более новая локальная копия «{name}» для восстановления. Восстановить её?',
   openNamedFailed: 'Не удалось открыть «{name}»: {error}',
   compositionOpened: '«{name}» открыт как новое видео.',
   compositionLeftOut: '«{name}» открыт как новое видео. Пропущено: {items}',

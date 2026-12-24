@@ -305,7 +305,6 @@ export default {
   removeRecoveryFailed: 'ลบสำเนากู้คืนไม่ได้: {error}',
   unsupportedType:
     '“{name}” ไม่ใช่ประเภทไฟล์ที่รองรับ โปรดเปิดไฟล์ DOCX, XLSX, PPTX, PDF, Markdown หรือ HTML',
-  newerRecovery: 'มีสำเนากู้คืนในเครื่องของ “{name}” ที่ใหม่กว่า ต้องการกู้คืนหรือไม่?',
   openNamedFailed: 'เปิด “{name}” ไม่ได้: {error}',
   compositionOpened: 'เปิด “{name}” เป็นวิดีโอใหม่แล้ว',
   compositionLeftOut: 'เปิด “{name}” เป็นวิดีโอใหม่แล้ว ข้ามไป: {items}',
