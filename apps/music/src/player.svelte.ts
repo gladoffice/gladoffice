@@ -19,7 +19,7 @@ import {
 } from '@gladoffice/music-core'
 import type { MusicRenderer } from '@gladoffice/music-core/engine'
 import { clicksIn, type MetronomeSettings } from './metronome'
-import { wrapPosition } from './loop'
+import { samePlace, wrapPosition } from './loop'
 import type { RenderReply, WorkerRequest } from './render-worker'
 import type { MusicMessage } from './strings'
 
@@ -59,8 +59,10 @@ interface Playback {
   at: number
   /** the sample the scheduled audio ends at */
   end: number
-  /** one looped node over the loop */
-  looped: boolean
+  /** the loop one looped node goes round */
+  loop: LoopRange | null
+  /** the score shown since `moveTo`: the one that sounds, and the other's time for its own */
+  moved?: { from: MusicDoc; place: (seconds: number) => number }
 }
 
 export class Player {
@@ -376,7 +378,7 @@ export class Player {
     const track = this.track
     if (!track) return
     if (playback?.track === track) {
-      if (playback.looped || playback.end >= track.left.length) return
+      if (playback.loop || playback.end >= track.left.length) return
       // schedule the audio that arrived after the scheduled end
       const end = this.readyEnd(playback.end / track.sampleRate)
       if (end > playback.end) this.extend(playback, end)
@@ -409,15 +411,28 @@ export class Player {
     return buffer
   }
 
-  /** Seconds into the score. */
-  position(): number {
+  /** Seconds into the score, now or at the context time `when`. */
+  position(when = this.context?.currentTime ?? 0): number {
     const playback = this.playback
     if (!this.playing || !this.context || !playback) return this.at
     const sr = playback.track.sampleRate
-    const elapsed = Math.max(0, this.context.currentTime - playback.at)
-    const at = playback.from / sr + elapsed
-    if (playback.looped) return wrapPosition(at, this.loop)
-    return Math.min(at, playback.end / sr)
+    const at = playback.from / sr + Math.max(0, when - playback.at)
+    const own = playback.loop ? wrapPosition(at, playback.loop) : Math.min(at, playback.end / sr)
+    return playback.moved ? playback.moved.place(own) : own
+  }
+
+  /**
+   * The score went from `from` to `to`, the other side of an assistant's run: the same bar and
+   * beat, not the same second (docs/spec/ai.md, Hear an AI edit before it is kept). What
+   * sounds goes on until `to` is rendered; there and back meanwhile is exactly where it was.
+   */
+  moveTo(from: MusicDoc, to: MusicDoc): void {
+    const playback = this.playback
+    if (!playback) this.at = samePlace(from, to)(this.at)
+    else {
+      const first = playback.moved?.from ?? from
+      playback.moved = { from: first, place: samePlace(first, to) }
+    }
   }
 
   async play(from?: number): Promise<void> {
@@ -507,7 +522,7 @@ export class Player {
     let at =
       Math.ceil((context.currentTime + SCHEDULE_AHEAD) * context.sampleRate) / context.sampleRate
     if (handover) {
-      seconds = wrapPosition(seconds + (at - context.currentTime), this.loop)
+      seconds = wrapPosition(this.position(at), this.loop)
       this.silence(at)
     } else {
       this.silence()
@@ -538,7 +553,7 @@ export class Player {
       )
       node.start(at, track.complete ? from / sr : 0)
     }
-    const playback: Playback = { track, nodes: [node], from, at, end, looped: !!loop }
+    const playback: Playback = { track, nodes: [node], from, at, end, loop }
     this.playback = playback
     this.watch(playback, node)
     this.at = from / sr
@@ -586,8 +601,9 @@ export class Player {
         return
       }
       // the audio ran out before the render: wait there, and go on when it arrives
+      const end = playback.end / playback.track.sampleRate
+      this.at = playback.moved ? playback.moved.place(end) : end
       this.playback = null
-      this.at = playback.end / playback.track.sampleRate
       this.waiting = true
       this.prioritize(this.at)
       this.advance()
@@ -655,6 +671,8 @@ export class Player {
       }
       return
     }
+    // the audio of a run's other side goes on in its own loop until this one's is there
+    if (keepPosition && this.playback?.moved) return
     const where = keepPosition || !range ? at : range.start
     if (this.playback && this.canPlay(where)) this.start(where)
     else if (this.playback || this.waiting) {
@@ -738,7 +756,7 @@ export class Player {
       }
       const until = Math.max(0, context.currentTime - playback.at) + CLICK_AHEAD
       const from = playback.from / playback.track.sampleRate
-      const loop = playback.looped ? this.loop : null
+      const { loop } = playback
       for (const c of clicksIn(this.clickList().list, from, this.clicksUntil, until, loop))
         this.click(c.accent, playback.at + c.at)
       this.clicksUntil = until

@@ -179,6 +179,23 @@ export class MusicController {
     return this.undoStack.slice(-count).map((s) => s.id)
   }
 
+  /** the step Redo would bring back */
+  get nextRedo(): number | undefined {
+    return this.redoStack.at(-1)?.id
+  }
+
+  /** the latest step's scores, before and after it */
+  get lastEdit(): { before: MusicDoc; after: MusicDoc } | undefined {
+    return this.undoStack.at(-1)
+  }
+
+  /** the latest `count` steps become one (docs/spec/ai.md, Hear an AI edit before it is kept) */
+  join(count: number): void {
+    const steps = this.undoStack.splice(-count)
+    const retired = [...new Set(steps.flatMap((s) => s.retired))]
+    this.undoStack.push({ ...steps.at(-1)!, before: steps[0]!.before, retired })
+  }
+
   undo(): boolean {
     if (this.lockedElsewhere) return false
     const step = this.undoStack.pop()

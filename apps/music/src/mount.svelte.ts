@@ -562,6 +562,7 @@ export async function mountEditor(
     flushSync()
     agent = createLazyMusicAgentSurface(
       controller,
+      player,
       () => props.strings,
       context.agentHost?.readAttachment?.bind(context.agentHost),
     )

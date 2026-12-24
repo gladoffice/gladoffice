@@ -166,7 +166,7 @@ describe('music agent surface', () => {
     const { run, handle, context } = await open()
     context.onEdit = vi.fn()
     const edit = (pitch: string) =>
-      run('edit', [
+      run(`edit ${pitch}`, [
         {
           name: 'music_apply',
           input: { ops: [{ op: 'set_note', section: 'a', bar: 1, note: 1, pitch }] },

@@ -6,6 +6,7 @@
  */
 import {
   applyMusicOps,
+  arrange,
   audioTranscribeOp,
   checkScore,
   loadStretchRhythm,
@@ -22,7 +23,6 @@ import type {
   AgentHostPort,
   DestructiveNotice,
   ToolExecution,
-  UndoStatus,
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
@@ -32,6 +32,7 @@ import {
   type AgentSurfaceRun,
 } from '@gladoffice/platform/agent-surface'
 import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
+import { createRunEdits } from '@gladoffice/platform/run-edits'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { SCORE_IMPORT_EXTENSIONS } from '../formats'
 import {
@@ -44,6 +45,7 @@ import {
 } from '@gladoffice/platform/op-catalog'
 import type { MusicDoc, MusicOp } from '@gladoffice/music-core'
 import type { Address, MusicController } from '../controller.svelte'
+import type { Player } from '../player.svelte'
 import { trackName } from '../names'
 import { en, translate, type MusicKey, type MusicStrings } from '../strings'
 
@@ -345,14 +347,48 @@ function editSummary(before: MusicDoc, after: MusicDoc, strings: MusicStrings): 
   return t('aiChangedScore')
 }
 
+/** What of a score is heard, to tell whether a run changed it (docs/spec/ai.md, Hear an AI edit). */
+function sounding(doc: MusicDoc): string {
+  const { bars, tempo, tracks } = arrange(doc)
+  const solo = doc.tracks.some((t) => t.mix.solo)
+  const heard = tracks.filter(
+    ({ track: { mix }, events }) => events.length && !mix.mute && (!solo || mix.solo),
+  )
+  return JSON.stringify([
+    doc.reference,
+    heard.length && [
+      doc.seed,
+      doc.master,
+      tempo,
+      heard.map(({ track, events }) => [track.id, track.instrument, track.mix, events]),
+      bars.flatMap(({ section: { mix, cutTails }, start }) =>
+        mix || cutTails ? [[start, mix, cutTails]] : [],
+      ),
+    ],
+  ])
+}
+
 export function createMusicAgentSurface(
   controller: MusicController,
+  player: Pick<Player, 'moveTo'>,
   /** the interface strings, for step summaries in the dock (English by default) */
   strings: () => MusicStrings = () => en,
   readAttachment?: AgentHostPort['readAttachment'],
 ): HostedAgentSurface<Address[]> {
-  /** the history steps of each run */
-  const runs = new Map<string, number[]>()
+  /** a step is told by its id */
+  const edits = createRunEdits<number>({
+    latest: (count) => controller.latestSteps(count),
+    next: () => controller.nextRedo,
+    join: (count) => controller.join(count),
+    step(to) {
+      const before = controller.doc
+      if (controller[to]()) player.moveTo(before, controller.doc)
+    },
+    heard() {
+      const { before, after } = controller.lastEdit!
+      return sounding(before) !== sounding(after)
+    },
+  })
   /** transcriptions the dock asked about, by their ops, and the score's revision then */
   const assessed = new Map<string, number>()
   const topics = opGroupTopics(musicOpCatalogBody())
@@ -468,7 +504,7 @@ export function createMusicAgentSurface(
         isError: true,
         summary: rejected,
       }
-    runs.set(run.id, [...(runs.get(run.id) ?? []), result.step])
+    edits.add(run.id)
     // bars left to write keep the run budget in its composing mode (ai.md, Run budget)
     const emptyBars = imported ? 0 : barsToWrite(before, controller.doc)
     return {
@@ -561,15 +597,8 @@ export function createMusicAgentSurface(
       if (call.name === 'music_apply') return apply(call.input.ops, run)
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
-    undoRun(runId): UndoStatus {
-      const steps = runs.get(runId)
-      if (!steps) return 'gone'
-      const latest = controller.latestSteps(steps.length)
-      if (latest.length !== steps.length || latest.some((id, i) => id !== steps[i]))
-        return 'not-latest'
-      for (let i = 0; i < steps.length; i++) controller.undo()
-      runs.delete(runId)
-      return 'undone'
-    },
+    endRun: edits.end,
+    undoRun: edits.undoRun,
+    listen: edits.listen,
   })
 }
