@@ -984,7 +984,7 @@ it('a tab reopened after a cross-format Save As ignores save-as-first', async ()
   const tab = workspace.createTab('docs', source)
   tab.asks = null
   await workspace.mountInPage(tab, document.createElement('div'), newerLoader())
-  expect(tab.asks?.saveAsFirst).toBeUndefined()
+  expect(tab.asks).toBeNull()
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
     ...phases,

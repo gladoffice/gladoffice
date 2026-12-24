@@ -485,6 +485,7 @@ export class Process {
       if (mutations.some(({ store }) => store === 'files') && world.take('storage'))
         throw new DOMException('storage failed', 'UnknownError')
       await write.call(storage, mutations)
+      if (mutations.some(({ store }) => store === 'files')) world.unrecorded.clear()
       await this.gate()
     }
     // handles work in the run that holds them only: each run reads its own by their names
@@ -650,6 +651,10 @@ export class World {
   /** the words that survive a crash now, and the files another program wrote last */
   private safe = new Set<string>()
   private readonly foreign = new Set<string>()
+  /** written, and no record of it stored yet */
+  readonly unrecorded = new Set<string>()
+  /** tabs whose file the person had another tab write over: their next Save asks */
+  private readonly under = new WeakSet<Tab>()
   /** typed in the step under way */
   typed = 0
   writes = 0
@@ -715,6 +720,9 @@ export class World {
     this.forgiveDiscarded(true)
     // a version is written after the file: one a crash cut off is not asked for
     this.replaced = []
+    // a file written as the app went, before its record: as if another program had written it
+    for (const name of this.unrecorded) this.foreign.add(name)
+    this.unrecorded.clear()
     const now = this.durable()
     for (const word of this.owed)
       if (!now.has(word)) {
@@ -785,6 +793,12 @@ export class World {
     this.trace.push(`  writes ${name} = ${text}`)
     this.writes += 1
     this.foreign.delete(name)
+    this.unrecorded.add(name)
+    for (const tab of this.process.open()) {
+      if (tab.saveRunning) this.under.delete(tab)
+      else if (tab.file && this.process.platform.files.path?.(tab.file.id) === name)
+        this.under.add(tab)
+    }
     this.disk.set(name, text)
     this.seen.add(doc.words.join(' '))
   }
@@ -796,6 +810,11 @@ export class World {
   }
   /** the other window saved: its document was made from the file, so nothing is lost by it */
   saysOther(name: string, text: string) {
+    const { words } = docOf(text)
+    const before = this.disk.get(name)
+    // it went on with a version this window's person restored
+    if (before !== undefined && words.some((word) => this.mayReplace.get(word)?.includes(before)))
+      this.forgive(docOf(before).words.filter((word) => !words.includes(word)))
     this.trace.push(`  the other window writes ${name} = ${text}`)
     this.foreign.add(name)
     this.disk.set(name, text)
@@ -810,16 +829,20 @@ export class World {
   }
   /** the other window opens, or edits here again, the file a tab shows */
   async otherOpens(tab: Tab, path: string) {
+    const { process } = this
+    // this window has asked for the file's lock, which it does a moment after the tab opens
+    await process.advance(300)
     const { docId } = tab
     const there = this.disk.get(path)
-    if (!docId || there === undefined || docOf(there).marks.length) return
+    if (!docId || there === undefined || docOf(there).marks.length || this.other) return
+    if (!process.alive || this.locks.owner(`gladoffice-file:${docId}`) !== process) return
     this.trace.push(`  another window edits ${path}`)
     const other = new OtherWindow(this, docId, path, [], there)
-    this.other = other
     // this window's unsaved work is in the copy before the other one reads it
-    await this.process.settle()
+    await process.settle()
     const copy = other.copy()
     other.words.push(...docOf(copy ? read(copy)! : there).words)
+    this.other = other
   }
   /** another program writes `name` */
   outside(name: string) {
@@ -857,7 +880,9 @@ export class World {
     const editor = tab && process.editors.get(tab)
     const path = tab?.file && process.platform.files.path?.(tab.file.id)
     const there = path && this.disk.get(path)
-    if (editor && there && startsWith(editor.doc.words, docOf(there).words))
+    // a copy written while a save's digest was still counted does not know its file, and asks
+    const unknown = tab?.base?.digest === 'unknown'
+    if (editor && there && !unknown && startsWith(editor.doc.words, docOf(there).words))
       this.fault('the question about a changed file was raised by the file the tab knows')
     const answer = this.random.pick(['replace', 'save-as', undefined] as const)
     this.trace.push(
@@ -918,6 +943,8 @@ export class World {
     await Promise.race([Promise.all([restoring, during?.(process)]), process.crashed])
     await process.settle()
     if (process.alive) await process.mountAll()
+    // it learns at once which files the other window edits
+    if (process.alive && this.other) await process.advance(300)
     await process.settle()
     return process
   }
@@ -932,8 +959,12 @@ export class World {
     for (const words of this.copies()) for (const word of words) held.add(word)
     const { other } = this
     for (const word of other?.words ?? []) held.add(word)
-    if (other?.holds && other.copied && read(other.copy()) !== other.copied)
-      this.fault("a read-only window replaced or removed the editing window's recovery copy")
+    if (other?.holds && other.copied) {
+      // a tab may still copy an edit of its own, made before it knew of the other window
+      const copy = docOf(read(other.copy()) ?? '').words
+      if (read(other.copy()) !== other.copied && !copy.some((word) => !other.words.includes(word)))
+        this.fault("a read-only window replaced or removed the editing window's recovery copy")
+    }
     for (const [tab, { doc }] of process.editors) {
       if (tab.closed || !tab.mounted) continue
       if (tab.dirty) for (const word of doc.words) held.add(word)
@@ -942,7 +973,7 @@ export class World {
         this.fault(`the dot says saved, but no file holds the document`)
       const path = tab.file && process.platform.files.path?.(tab.file.id)
       const there = path === undefined ? undefined : this.disk.get(path)
-      if (tab.link || there === undefined) continue
+      if (tab.link || there === undefined || this.under.has(tab)) continue
       if (!tab.dirty && !same(docOf(there).words, doc.words) && !this.foreign.has(path!))
         this.fault(`the dot says saved, but the tab's file holds something else`)
       if (!tab.renamed && !tab.asks?.saveAsFirst && tab.title !== path)

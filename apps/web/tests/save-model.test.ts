@@ -342,11 +342,6 @@ async function shrink(steps: Step[], seed: number, faults: string[]) {
 
 afterEach(() => void vi.unstubAllGlobals())
 
-/** the faults it finds in today's code (their own tests: below); the redesign empties this list */
-const KNOWN: string[] = ['the question about a changed file was raised by the file the tab knows']
-
-/** one sequence run again shows its fault, known or not */
-const known = (fault: string) => RUNS > 1 && KNOWN.includes(fault)
 const RUNS = Number(process.env.SAVE_MODEL_RUNS ?? 40)
 const SEED = Number(process.env.SAVE_MODEL_SEED ?? 20261224)
 
@@ -360,20 +355,19 @@ it('random edits, saves, failures, outside changes, closes, crashes and restarts
       const before = found.get(fault)
       if (before) before.count += 1
       else {
-        const small = known(fault) ? world : ((await shrink(steps, seed, [fault])) ?? world)
+        const small = (await shrink(steps, seed, [fault])) ?? world
         found.set(fault, { seed, count: 1, trace: small.trace.join('\n') })
       }
     }
   }
-  const news = [...found].filter(([fault]) => !known(fault))
   expect(
-    news
+    [...found]
       .map(([fault, { seed, count, trace }]) => `${fault} (${count}×, seed ${seed})\n${trace}`)
       .join('\n\n'),
   ).toBe('')
 }, 600_000)
 
-// ---- the faults found in today's code, each expected to fail until the redesign mends it
+// ---- the faults the random sequences or a review found, each played on its own
 
 /** the app with these files on disk, the first of them open */
 async function opened(
