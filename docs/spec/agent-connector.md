@@ -577,7 +577,7 @@ envelope with its findings, not an error.
 
 ### API version and features
 
-- **`api`** is an integer, 1 since 2026-11-19, kept apart from the package version
+- **`api`** is an integer, 1 since 2026-11-19, 2 since 2026-12-24, kept apart from the package version
   (`API_VERSION`, `packages/cli/src/api-version.ts`). It goes up with every breaking
   change to tools, parameters, ops, fields, error or issue codes and result shapes.
 - **`features`**: `{ svg, model3d, video, browser, libraries: { templates, pictures,
@@ -624,7 +624,7 @@ decision 1, 2026-11-19; the review's proposal, accepted):
 
 The op names and fields an agent writes in `*_apply` are part of the public API from Alpha.
 Canonical op names use camelCase, with the existing `pdf_`-prefixed PDF names as the
-exception. The former Music and Sheets snake_case op names remain aliases at API version 1.
+exception. The former Music and Sheets snake_case op names remain aliases.
 They change only by adding: a new name for an op or a field is an alias the old name keeps
 working beside, read the same way by the CLI, the MCP server, the in-app agent and
 `live_tab_execute` (one `normalizeOps`, [agent-editors.md](agent-editors.md#op-aliases-and-unknown-fields-every-_apply)).

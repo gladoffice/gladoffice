@@ -39,7 +39,7 @@ const data: DocsData = {
     },
   })),
   cli: {
-    version: 'gladoffice 1.0.0 (API 1)',
+    version: 'gladoffice 1.0.0 (API 2)',
     readme: read('packages/cli/README.md'),
     commands: [
       parseHelp(
@@ -49,7 +49,7 @@ const data: DocsData = {
     ],
   },
   mcp: {
-    api: 1,
+    api: 2,
     tools: [
       {
         name: 'info',
