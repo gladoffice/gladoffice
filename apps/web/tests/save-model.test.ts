@@ -100,7 +100,8 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
   restore: (world, process, r) =>
     each(process, r, async ({ tab }) => {
       const own = tab.file
-      if (!own) return
+      // a linked picture has no versions of its own
+      if (!own || tab.link) return
       // a tab restored from the notice knows no path before its first save
       const path = () => process.platform.files.path?.(own.id) ?? own.name
       const old = world.word('old')
@@ -296,6 +297,7 @@ async function play(steps: Step[], seed: number): Promise<World> {
     ['d.png', 'png::d'],
   ] as const) {
     world.disk.set(name, text)
+    if (/signed|locked|newer/.test(text)) world.marked.add(name)
     world.seen.add(name[0]!)
   }
   world.begin(first)

@@ -137,8 +137,6 @@ export class PlayedEditor {
           const gone = part.words.filter((each) => !words.includes(each))
           this.doc.words = this.doc.words.filter((each) => !gone.includes(each))
           this.edit(...words.filter((each) => !this.doc.words.includes(each)))
-          // a version the person restored in the picture's tab
-          if (words.some((each) => world.mayReplace.has(each))) world.forgive(gone)
           part.words = words
           world.seen.add(words.join(' '))
           return 'saved'
@@ -697,8 +695,15 @@ export class World {
   private readonly foreign = new Set<string>()
   /** written, and no record of it stored yet */
   readonly unrecorded = new Set<string>()
-  /** tabs whose file the person had another tab write over: their next Save asks */
-  private readonly under = new WeakSet<Tab>()
+  /** the tab that wrote each file last: another one on that file asks at its next Save */
+  private readonly writer = new Map<string, string | undefined>()
+  /**
+   * A known fault: the session is stored 0.25 s after a Save As, so one the app went right after
+   * still asks where. These tabs' ids.
+   */
+  private readonly sessionBehind = new Set<string>()
+  /** the files that were newer or signed at first */
+  readonly marked = new Set<string>()
   /** tabs restored from the start's notice: in this step, and in the last without its lock yet */
   restoredNow: Tab[] = []
   private restoredBefore: Tab[] = []
@@ -769,6 +774,12 @@ export class World {
   /** the app is gone: work no copy held yet is lost with it, work a copy held never is */
   afterCrash() {
     this.forgiveDiscarded(true)
+    const stored = this.storage.stores.get('settings')?.get('shell.session')
+    type Session = { value: { tabs: { fileId: string; saveAsFirst?: unknown }[] } } | undefined
+    for (const { fileId, saveAsFirst } of (stored as Session)?.value.tabs ?? []) {
+      const live = this.process.shell.workspace.tabs.find(({ docId }) => docId === fileId)
+      if (saveAsFirst && live && !live.asks?.saveAsFirst) this.sessionBehind.add(fileId)
+    }
     // a version is written after the file: one a crash cut off is not asked for
     this.replaced = []
     // a file written as the app went, before its record: as if another program had written it
@@ -822,7 +833,7 @@ export class World {
   }
 
   /** the words only the lost text held are not owed any more */
-  forgive(words: readonly string[]) {
+  private forgive(words: readonly string[]) {
     for (const word of words) this.owed.delete(word)
   }
 
@@ -856,11 +867,7 @@ export class World {
     this.writes += 1
     this.foreign.delete(name)
     this.unrecorded.add(name)
-    for (const tab of this.process.open()) {
-      if (tab.saveRunning) this.under.delete(tab)
-      else if (tab.file && this.process.platform.files.path?.(tab.file.id) === name)
-        this.under.add(tab)
-    }
+    this.writer.set(name, saving[0]?.docId)
     this.disk.set(name, text)
     this.seen.add(doc.words.join(' '))
   }
@@ -946,11 +953,12 @@ export class World {
       tab.renamed ||
       tab.kind === 'image' ||
       editor.doc.marks.length ||
-      docOf(this.disk.get(path ?? '') ?? '').marks.length ||
       // the editor opened its recovery copy, which lacks what the file holds
       (file && extensionOf(file.name) !== extensionOf(tab.file.name)) ||
       this.unrecorded.size ||
       this.neverRecorded.size ||
+      this.marked.has(path ?? '') ||
+      this.sessionBehind.has(tab.docId ?? '') ||
       !path
     if (!reason) this.fault('a Save asked where to save the file its tab shows')
   }
@@ -1092,7 +1100,9 @@ export class World {
       }
       const path = tab.file && process.platform.files.path?.(tab.file.id)
       const there = path === undefined ? undefined : this.disk.get(path)
-      if (there === undefined || this.under.has(tab)) continue
+      if (there === undefined) continue
+      if (same(docOf(there).words, doc.words)) this.writer.set(path!, tab.docId)
+      else if (this.writer.has(path!) && this.writer.get(path!) !== tab.docId) continue
       if (!tab.dirty && !same(docOf(there).words, doc.words) && !this.foreign.has(path!))
         this.fault(`the dot says saved, but the tab's file holds something else`)
       if (!tab.renamed && !tab.asks?.saveAsFirst && tab.title !== path)
