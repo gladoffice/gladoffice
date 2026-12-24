@@ -6,6 +6,7 @@ import { univerDefinedNames, workbookStructureLocked } from '../univer-sync'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { allowEditRanges, setAllowEditRanges } from '../protection-actions'
 import { journalSize } from '../edit-journal'
+import { inOneStep } from '../undo-batch'
 import { t } from '../i18n/locale'
 import type { DefinedNameRow, DefinedNameAction } from '../dialog-models'
 
@@ -127,9 +128,10 @@ export function namesProtection(deps: NamesProtectionDeps) {
 
   function applyProtectedRanges(ranges: readonly { name: string; sqref: string }[]): string | null {
     const state = lazyWorkbookRef.current
-    const sheetId = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
-    if (!state || !sheetId) return t('appProtectionNeedsFile')
-    const refused = setAllowEditRanges(state, sheetId, ranges)
+    const runtime = univerRef.current
+    const sheetId = runtime?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
+    if (!runtime || !state || !sheetId) return t('appProtectionNeedsFile')
+    const refused = inOneStep(runtime, state, () => setAllowEditRanges(state, sheetId, ranges))
     if (refused !== null) return t(refused)
     setPendingEdits(journalSize(state.editJournal))
     setMessage(t('appRangesRecorded', { count: ranges.length }))

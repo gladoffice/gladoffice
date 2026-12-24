@@ -67,6 +67,15 @@ const steps = () => {
   }
   return history._undoStacks.get(f.workbook.getId())?.length ?? 0
 }
+/** the saved parts, without the default format and cells with nothing in them spelled out */
+const file = async () => {
+  const { parts } = await f.saved()
+  parts[SHEET] = parts[SHEET]!.replaceAll(' s="0"', '').replace(
+    /<dimension [^>]*>|<c r="[A-Z]+\d+"\/>/g,
+    '',
+  )
+  return parts
+}
 const undo = () => f.command('univer.command.undo')
 const redo = () => f.command('univer.command.redo')
 
@@ -147,12 +156,7 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     allowed: f.state.sheetProtectedRanges.get('data'),
   })
   const look = async () => {
-    const { parts } = await f.saved()
-    // the default format and a cell with nothing in it, spelled out or not
-    parts[SHEET] = parts[SHEET]!.replaceAll(' s="0"', '').replace(
-      /<dimension [^>]*>|<c r="[A-Z]+\d+"\/>/g,
-      '',
-    )
+    const parts = await file()
     return { shown: structuredClone(shown()), parts }
   }
 
@@ -245,13 +249,13 @@ describe('while an assistant works', () => {
       handleApplyHeaderFooter(f.pageLayout, { header: { center: 'Draft' }, footer: null })
     })
     expect(steps() - at).toBe(1)
-    const after = (await f.saved()).parts[SHEET]!
-    expect(after).toContain('Draft')
+    const after = await file()
+    expect(after[SHEET]).toContain('Draft')
     await undo()
     expect(f.worksheet.getRange('A9').getValue()).toBe(90)
-    expect((await f.saved()).parts[SHEET]).not.toMatch(/Draft|landscape|999/)
+    expect((await file())[SHEET]).not.toMatch(/Draft|landscape|999/)
     await redo()
-    expect((await f.saved()).parts[SHEET]).toBe(after)
+    expect(await file()).toEqual(after)
   })
 })
 

@@ -33,6 +33,7 @@ import {
 } from './data-tools-actions'
 import { setWorkbookStructureLock } from './protection-actions'
 import { isSheetRemoved, journalSize } from './edit-journal'
+import { inOneStep } from './undo-batch'
 import { t } from './i18n/locale'
 import type { ChromeDialog } from '../chrome/types'
 import { type PivotActionContext, handleRefreshAllPivots } from './pivot-actions'
@@ -321,7 +322,8 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         return
       }
       const current = workbookStructureLocked(state)
-      if (setWorkbookStructureLock(state, !current) === 'password') {
+      const lock = () => setWorkbookStructureLock(state, !current)
+      if (inOneStep(runtime, state, lock) === 'password') {
         ctx.setMessage(t('appWorkbookProtectedWithPassword'))
         return
       }
