@@ -16,8 +16,7 @@ import {
   workbookChartEditSchema,
   workbookVisualEditSchema,
 } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
-import { cellScalarSchema, cellAreaSchema } from './file-schema'
-import { filterColumnStateSchema } from './range-schema'
+import { cellScalarSchema, cellAreaSchema, filterColumnStateSchema } from './file-schema'
 
 export const workbookCellEditSchema = z
   .object({
@@ -342,6 +341,7 @@ export const workbookVisualAddSchema = z
                 name: captionSchema,
                 categories: z.array(chartCategorySchema).max(1_000),
                 values: z.array(z.number().finite()).max(1_000),
+                blanks: z.array(z.number().int().min(0)).optional(),
                 valuesRef: z.string().max(512).optional(),
                 categoriesRef: z.string().max(512).optional(),
                 color: hexColorSchema.optional(),
@@ -638,6 +638,7 @@ export const workbookSaveRequestSchema = z
     pivotRefreshUpdates: z.array(
       z
         .object({
+          path: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
           cachePath: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
           sheetId: z.string().min(1),
           newOutputRef: z.string().min(3).max(64),

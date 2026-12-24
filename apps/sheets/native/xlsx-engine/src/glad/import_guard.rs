@@ -130,14 +130,12 @@ fn sheet_properties_are_importable<R: Read + Seek>(
         match reader.read_event_into(&mut buffer) {
             Ok(Event::Start(element) | Event::Empty(element)) => {
                 let local = element.local_name();
-                if local.as_ref() == b"sheetData" {
+                if local.as_ref() == "sheetData" {
                     return Ok(true);
                 }
-                if local.as_ref() == b"tabColor"
+                if local.as_ref() == "tabColor"
                     && !color_is_importable(|attribute| {
-                        attribute_value(&reader, &element, attribute.as_bytes())
-                            .ok()
-                            .flatten()
+                        attribute_value(&reader, &element, attribute).ok().flatten()
                     })
                 {
                     return Ok(false);
@@ -167,9 +165,9 @@ fn comment_runs_have_text<R: Read + Seek>(
             Err(_) => return Ok(true),
         };
         match event {
-            Event::Empty(element) if element.local_name().as_ref() == b"t" => return Ok(false),
-            Event::Start(element) => open_run = element.local_name().as_ref() == b"t",
-            Event::End(element) if element.local_name().as_ref() == b"t" && open_run => {
+            Event::Empty(element) if element.local_name().as_ref() == "t" => return Ok(false),
+            Event::Start(element) => open_run = element.local_name().as_ref() == "t",
+            Event::End(element) if element.local_name().as_ref() == "t" && open_run => {
                 return Ok(false);
             }
             Event::Eof => return Ok(true),

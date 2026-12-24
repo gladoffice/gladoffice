@@ -74,8 +74,6 @@ export interface DvApplyOptions {
   /** keep the existing rules, replace those on the same ranges, drop `remove`, add the rest */
   readonly append?: boolean | undefined
   readonly remove?: readonly DvCellArea[] | undefined
-  /** GladOffice: no extended rules, which our reader does not show yet (glad/unread-parts.ts) */
-  readonly plainForm?: boolean | undefined
 }
 
 export function applyDvRules(
@@ -83,8 +81,8 @@ export function applyDvRules(
   rules: readonly DvWireRule[],
   options: DvApplyOptions = {},
 ): string {
-  if (options.append) return appendDvRules(worksheetXml, rules, options)
-  const prepared = prepareRules(rules, options)
+  if (options.append) return appendDvRules(worksheetXml, rules, options.remove ?? [])
+  const prepared = rules.map(prepareRule)
   const legacy = prepared.filter((rule) => !rule.needsX14)
   const x14 = prepared.filter((rule) => rule.needsX14)
   let xml = worksheetXml.replace(
@@ -105,18 +103,12 @@ const DV_SECTION_RE =
 const DV_ENTRY_RE =
   /<dataValidation\b(?:[^>"']|"[^"]*"|'[^']*')*?\/>|<dataValidation\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/dataValidation>/g
 
-function prepareRules(rules: readonly DvWireRule[], options: DvApplyOptions): PreparedRule[] {
-  const prepared = rules.map(prepareRule)
-  return options.plainForm ? prepared.map((rule) => ({ ...rule, needsX14: false })) : prepared
-}
-
 function appendDvRules(
   worksheetXml: string,
   rules: readonly DvWireRule[],
-  options: DvApplyOptions,
+  remove: readonly DvCellArea[],
 ): string {
-  const { remove = [] } = options
-  const prepared = prepareRules(rules, options)
+  const prepared = rules.map(prepareRule)
   const section = DV_SECTION_RE.exec(worksheetXml)
   const replaced = new Set(
     [...rules.flatMap((rule) => rule.ranges), ...remove].map((area) => normalizeRef(toRef(area))),

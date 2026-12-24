@@ -5,7 +5,7 @@ import type { IRange, ICellData } from '@univerjs/core'
 import type { WorkbookFile, WorkbookRangeResult } from '../../shared/desktop-api'
 import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
-import { mapProtectedRanges } from '../protected-ranges'
+import { mapProtectedRanges, targetNow } from '../moved-file-state'
 import { changesStructure } from '../edit-journal'
 import { moveCellKey } from '../range-move'
 import {
@@ -53,9 +53,7 @@ import {
   takeContaminatedRows,
   resetStaleWrapAutoHeights,
 } from './wrap-autofit'
-import { applySheetFilter } from './filters'
-import { applyDataValidations } from './data-validation'
-import { applyConditionalRules } from './conditional-format'
+import { installDecorations } from './decorations'
 
 /// After horizontal scrolling the viewport range no longer covers frozen
 /// columns; fetch that strip separately (patched without eviction).
@@ -613,31 +611,7 @@ export async function loadRange(
         trackPreIndexMeasuredRows(sheetKey, freshRows)
       }
     }
-    // Conditional formatting, filters, and validations install once with
-    // file-space ranges; Univer shifts the installed models itself on later
-    // structural edits, but a fresh install after a shift would be stale —
-    // skip it (rare: the sheet was being edited before it first rendered).
-    if (!hasStructuralOps) {
-      await applyConditionalRules(worksheet, state, sheetId, result.conditionalRules)
-      if (result.indexingComplete) {
-        applySheetFilter(
-          runtime,
-          worksheet,
-          state,
-          sheetId,
-          result.autoFilter,
-          result.autoFilterColumns,
-        )
-        applyDataValidations(runtime, state, sheetId, result.dataValidations)
-        state.decorationsPendingSheets.delete(sheetId)
-      } else {
-        state.decorationsPendingSheets.add(sheetId)
-      }
-    } else {
-      // Structurally-edited sheets never install decorations (see above), so
-      // a pending entry would only force pointless sidecar re-reads.
-      state.decorationsPendingSheets.delete(sheetId)
-    }
+    await installDecorations(runtime, worksheet, state, sheetId, result, range)
     if (result.indexingComplete) captureSheetFileState(state, sheetId, result)
     const sheet = sheetMeta
     if (!result.indexingComplete) {
@@ -877,7 +851,7 @@ export function recordHyperlinks(
   const ops = state.editJournal.structuralOps.get(sheetId) ?? []
   for (const link of hyperlinks) {
     const cell = moveCellKey(`${link.row}:${link.column}`, ops)
-    if (cell !== undefined) targets.set(cell, link.target)
+    if (cell !== undefined) targets.set(cell, targetNow(state, sheetId, link.target))
   }
 }
 
