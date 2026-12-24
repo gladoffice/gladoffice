@@ -1,36 +1,44 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
-/// Edits to a workbook's own tables (docs/spec/sheets-agent.md, A file's own tables, shapes
-/// and visuals): rows or columns added past a table's end or before its start (the structural
-/// pass has already inserted them in the sheet; inserts inside the table reshape it there), and a table turned
-/// back into a plain range. Runs on the flushed worksheet XML, before new tables are added.
-/// Fail-closed: a table some formula, defined name or pivot reads by name, and one with parts
-/// of its own, is not removed.
 import { relsPathFor, resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
+import { escapeRegExp, removeRelationshipById } from './xlsx-sheets'
 import {
-  parseRelationships,
-  pivotCacheReadsFromTable,
-  removePartOverrides,
-  removeRelationshipById,
-} from './xlsx-sheets'
-import { areaToRef, escapeAttribute, parseRef, TABLE_REL_TYPE } from './xlsx-table-add'
+  TABLE_REL_TYPE,
+  areaToRef,
+  areasOverlap,
+  assertNameNotDefined,
+  autoFilterRef,
+  collectExistingTableNames,
+  escapeAttribute,
+  parseRef,
+  type TableArea,
+  type TableStyleOptions,
+} from './xlsx-table-add'
+
+/// Table Design changes to tables already in the file: the table part is
+/// rewritten in place (name, ref, columns, header/totals bands, style info)
+/// or unregistered for Convert to Range. Fail-closed like table additions.
 
 export class TableEditError extends Error {}
 
-export interface TableEdit {
+export interface TableEdit extends TableStyleOptions {
   readonly worksheetPath: string
-  /// the table's name, letter case ignored
-  readonly name: string
-  readonly remove?: true
-  /// rows appended under the table's last row
-  readonly appendRows?: number
-  /// columns appended right of its last column, by name
-  readonly appendColumns?: readonly string[]
-  /// rows inserted above its first row (the structural pass moved the table down past them)
-  readonly prependRows?: number
-  /// columns inserted left of its first column, by name (the structural pass moved the table
-  /// right past them)
-  readonly prependColumns?: readonly string[]
+  /// displayName (or name) of the table part at open time.
+  readonly tableName: string
+  readonly name?: string | undefined
+  readonly area?: TableArea | undefined
+  readonly columnNames?: readonly string[] | undefined
+  readonly style?: string | undefined
+  readonly bandedRows?: boolean | undefined
+  readonly remove?: true | undefined
+}
+
+const CONTENT_TYPES_PATH = '[Content_Types].xml'
+const TABLE_NAME_RULE = /^[\p{L}_\\][\p{L}\p{N}_.\\]*$/u
+const CELL_LIKE = /^(\$?[A-Za-z]{1,3}\$?[0-9]+|[rR]\d*[cC]\d*)$/
+
+export interface LocatedTable {
+  readonly path: string
+  readonly relId: string
+  readonly xml: string
 }
 
 export async function applyTableEdits(
@@ -38,159 +46,338 @@ export async function applyTableEdits(
   edits: readonly TableEdit[],
   touchedEntries: Set<string>,
 ): Promise<void> {
+  if (edits.length === 0) return
   for (const edit of edits) {
-    const table = await findTable(pkg, edit)
+    const located = await locateTable(pkg, edit)
     if (edit.remove) {
-      await removeTable(pkg, edit, table, touchedEntries)
+      await removeTable(pkg, edit.worksheetPath, located, touchedEntries)
       continue
     }
-    pkg.write(table.path, appended(await pkg.readText(table.path), edit))
-    touchedEntries.add(table.path)
+    const rewritten = await rewriteTable(pkg, edit, located)
+    pkg.write(located.path, rewritten)
+    touchedEntries.add(located.path)
   }
 }
 
-interface FoundTable {
-  readonly path: string
-  readonly relId: string
-}
-
-async function findTable(pkg: MutablePackage, edit: TableEdit): Promise<FoundTable> {
-  const relsPath = relsPathFor(edit.worksheetPath)
-  const rels = (await pkg.has(relsPath)) ? parseRelationships(await pkg.readText(relsPath)) : []
-  for (const rel of rels) {
-    if (rel.type !== TABLE_REL_TYPE || rel.external || rel.id === undefined) continue
-    const path = resolveRelTarget(edit.worksheetPath, rel.target)
+/// The table parts related from a worksheet, in relationship order. Shared
+/// with the filter save path, which routes table-overlapping filters into
+/// the table part instead of the worksheet.
+export async function sheetTableParts(
+  pkg: MutablePackage,
+  worksheetPath: string,
+): Promise<readonly LocatedTable[]> {
+  const relsPath = relsPathFor(worksheetPath)
+  if (!(await pkg.has(relsPath))) return []
+  const relsXml = await pkg.readText(relsPath)
+  const parts: LocatedTable[] = []
+  for (const match of relsXml.matchAll(/<Relationship\b[^>]*\/?>/g)) {
+    const tag = match[0]
+    if (!tag.includes(`Type="${TABLE_REL_TYPE}"`)) continue
+    const target = /\bTarget="([^"]+)"/.exec(tag)?.[1]
+    const relId = /\bId="([^"]+)"/.exec(tag)?.[1]
+    if (!target || !relId) continue
+    const path = resolveRelTarget(worksheetPath, target)
     if (!(await pkg.has(path))) continue
-    const open = /<table\b[^>]*>/.exec(await pkg.readText(path))?.[0] ?? ''
-    const names = [/\bname="([^"]*)"/, /\bdisplayName="([^"]*)"/].map((p) => p.exec(open)?.[1])
-    if (names.some((name) => name?.toLowerCase() === edit.name.toLowerCase())) {
-      return { path, relId: rel.id }
-    }
+    parts.push({ path, relId, xml: await pkg.readText(path) })
   }
-  throw new TableEditError(`No table "${edit.name}" on the sheet.`)
+  return parts
 }
 
-/// The table's ref and auto-filter grown by the appended and prepended rows and columns, and a
-/// tableColumn for each new column.
-function appended(tableXml: string, edit: TableEdit): string {
-  const rows = edit.appendRows ?? 0
-  const rowsBefore = edit.prependRows ?? 0
-  const names = edit.appendColumns ?? []
-  const namesBefore = edit.prependColumns ?? []
-  const grow = (ref: string) => {
-    const area = parseRef(ref)
-    return areaToRef({
-      startRow: area.startRow - rowsBefore,
-      endRow: area.endRow + rows,
-      startColumn: area.startColumn - namesBefore.length,
-      endColumn: area.endColumn + names.length,
-    })
+function tableNames(xml: string): string[] {
+  const open = /<table\b[^>]*>/.exec(xml)?.[0] ?? ''
+  const names: string[] = []
+  for (const attribute of ['displayName', 'name']) {
+    const value = new RegExp(`\\b${attribute}="([^"]*)"`).exec(open)?.[1]
+    if (value) names.push(unescapeAttribute(value))
   }
-  let xml = tableXml.replace(
-    /(<(?:table|autoFilter)\b[^>]*?\bref=")([^"]+)(")/g,
-    (_m, prefix: string, ref: string, suffix: string) => `${prefix}${grow(ref)}${suffix}`,
-  )
-  if (names.length + namesBefore.length === 0) return xml
-  const taken = new Set(
-    [...xml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)].map((m) => m[1]!.toLowerCase()),
-  )
-  let id = Math.max(
-    0,
-    ...[...xml.matchAll(/<tableColumn\b[^>]*?\bid="(\d+)"/g)].map((m) => Number(m[1])),
-  )
-  const columns = (list: readonly string[]) =>
-    list
-      .map((name) => {
-        const escaped = escapeAttribute(name)
-        if (!name.trim() || taken.has(escaped.toLowerCase())) {
-          throw new TableEditError(`Table "${edit.name}" already has a column "${name}".`)
-        }
-        taken.add(escaped.toLowerCase())
-        id += 1
-        return `<tableColumn id="${id}" name="${escaped}"/>`
-      })
-      .join('')
-  const before = columns(namesBefore)
-  const after = columns(names)
-  xml = xml.replace(
-    /(<tableColumns\b[^>]*?\bcount=")(\d+)(")/,
-    (_m, prefix: string, count: string, suffix: string) =>
-      `${prefix}${Number(count) + names.length + namesBefore.length}${suffix}`,
-  )
-  if (!xml.includes('</tableColumns>'))
-    throw new TableEditError(`Table "${edit.name}" has no column list.`)
-  return xml
-    .replace(/<tableColumns\b[^>]*>/, (open) => `${open}${before}`)
-    .replace('</tableColumns>', () => `${after}</tableColumns>`)
-    .replace(
-      /(<filterColumn\b[^>]*?\bcolId=")(\d+)(")/g,
-      (_m, prefix: string, colId: string, suffix: string) =>
-        `${prefix}${Number(colId) + namesBefore.length}${suffix}`,
-    )
+  return names
+}
+
+async function locateTable(pkg: MutablePackage, edit: TableEdit): Promise<LocatedTable> {
+  const wanted = edit.tableName.toLowerCase()
+  for (const part of await sheetTableParts(pkg, edit.worksheetPath)) {
+    if (tableNames(part.xml).some((name) => name.toLowerCase() === wanted)) return part
+  }
+  throw new TableEditError(`Table "${edit.tableName}" was not found on its worksheet.`)
 }
 
 async function removeTable(
   pkg: MutablePackage,
-  edit: TableEdit,
-  table: FoundTable,
+  worksheetPath: string,
+  table: LocatedTable,
   touchedEntries: Set<string>,
 ): Promise<void> {
-  if (await pkg.has(relsPathFor(table.path))) {
-    throw new TableEditError(
-      `Table "${edit.name}" has parts of its own (a query table) — not removed.`,
-    )
-  }
-  await assertNotReadByName(pkg, edit.name)
-  const worksheet = withoutTablePart(await pkg.readText(edit.worksheetPath), table.relId)
-  const relsPath = relsPathFor(edit.worksheetPath)
-  const rels = removeRelationshipById(await pkg.readText(relsPath), table.relId)
-  const contentTypes = removePartOverrides(
-    await pkg.readText('[Content_Types].xml'),
-    [table.path],
-    await pkg.paths(),
-  )
-  pkg.write(edit.worksheetPath, worksheet)
-  pkg.write(relsPath, rels)
-  pkg.write('[Content_Types].xml', contentTypes)
+  const relsPath = relsPathFor(worksheetPath)
+  pkg.write(relsPath, removeRelationshipById(await pkg.readText(relsPath), table.relId))
+  touchedEntries.add(relsPath)
+  pkg.write(worksheetPath, removeTablePart(await pkg.readText(worksheetPath), table.relId))
+  touchedEntries.add(worksheetPath)
   pkg.remove(table.path)
-  for (const path of [edit.worksheetPath, relsPath, '[Content_Types].xml']) touchedEntries.add(path)
+  touchedEntries.add(table.path)
+  const contentTypes = await pkg.readText(CONTENT_TYPES_PATH)
+  const stripped = contentTypes.replace(
+    new RegExp(`<Override\\b[^>]*PartName="/${escapeRegExp(table.path)}"[^>]*/>`),
+    '',
+  )
+  if (stripped !== contentTypes) {
+    pkg.write(CONTENT_TYPES_PATH, stripped)
+    touchedEntries.add(CONTENT_TYPES_PATH)
+  }
 }
 
-/// The table's name in any formula or defined name (`Sales`, `Sales[Amount]`, `Sales[#All]`;
-/// not in a string literal or a quoted sheet name, not as `Sales!A1`), or a pivot cache reading
-/// the table, would break with it.
-async function assertNotReadByName(pkg: MutablePackage, name: string): Promise<void> {
-  const escaped = name.replace(/[.\\]/g, (char) => `\\${char}`)
-  const reference = new RegExp(`(^|[^\\p{L}\\p{N}_.\\\\])${escaped}(?![\\p{L}\\p{N}_.\\\\!])`, 'iu')
-  const namesTable = (xml: string): boolean =>
-    [...xml.matchAll(/<(f|definedName)\b[^>]*>([^<]*)<\/\1>/g)].some((match) =>
-      reference.test(
-        match[2]!
-          .replace(/&quot;/g, '"')
-          .replace(/&apos;/g, "'")
-          .replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'/g, ' '),
-      ),
+/// Drops one <tablePart>; an emptied <tableParts> container goes with it.
+export function removeTablePart(worksheetXml: string, relId: string): string {
+  const without = worksheetXml.replace(
+    new RegExp(`<tablePart\\b[^>]*\\br:id="${escapeRegExp(relId)}"[^>]*/>\\s*`),
+    '',
+  )
+  const container = /<tableParts\b([^>]*?)(\/?)>/.exec(without)
+  if (!container) return without
+  const remaining = (without.match(/<tablePart\b/g) ?? []).length
+  if (remaining === 0) {
+    return without.replace(/<tableParts\b[^>]*?(?:\/>|>\s*<\/tableParts>)/, '')
+  }
+  if (/count="\d+"/.test(container[1] ?? '')) {
+    return without.replace(
+      container[0],
+      container[0].replace(/count="\d+"/, `count="${remaining}"`),
     )
-  for (const path of await pkg.paths()) {
-    if (
-      /^xl\/(?:worksheets\/[^/]+|workbook)\.xml$/.test(path) &&
-      namesTable(await pkg.readText(path))
-    ) {
-      throw new TableEditError(`A formula or defined name reads table "${name}" — not removed.`)
+  }
+  return without
+}
+
+async function rewriteTable(
+  pkg: MutablePackage,
+  edit: TableEdit,
+  table: LocatedTable,
+): Promise<string> {
+  let xml = table.xml
+  const openMatch = /<table\b[^>]*>/.exec(xml)
+  if (!openMatch) throw new TableEditError(`Table part ${table.path} is malformed.`)
+  const attributes = parseAttributes(openMatch[0])
+  const currentRef = attributes.get('ref')
+  if (!currentRef) throw new TableEditError(`Table part ${table.path} has no ref.`)
+
+  if (edit.name !== undefined) {
+    await assertRenameAllowed(pkg, edit, table)
+    attributes.set('name', escapeAttribute(edit.name))
+    attributes.set('displayName', escapeAttribute(edit.name))
+  }
+
+  const headerRows =
+    edit.headerRow === undefined
+      ? Number(attributes.get('headerRowCount') ?? '1')
+      : edit.headerRow
+        ? 1
+        : 0
+  const totalsRows =
+    edit.totalsRow === undefined
+      ? Number(attributes.get('totalsRowCount') ?? '0')
+      : edit.totalsRow
+        ? 1
+        : 0
+  const area = edit.area ?? parseRef(currentRef)
+  if (area.endRow - area.startRow + 1 <= headerRows + totalsRows) {
+    throw new TableEditError(
+      `Table "${edit.tableName}" needs at least one data row beside its header and totals rows.`,
+    )
+  }
+  if (edit.area) {
+    await assertAreaFree(pkg, edit, table, area)
+    attributes.set('ref', areaToRef(area))
+  }
+  if (headerRows === 0) attributes.set('headerRowCount', '0')
+  else attributes.delete('headerRowCount')
+  if (totalsRows > 0) {
+    attributes.set('totalsRowCount', String(totalsRows))
+    attributes.set('totalsRowShown', '1')
+  } else {
+    attributes.delete('totalsRowCount')
+    if (edit.totalsRow === false) attributes.set('totalsRowShown', '0')
+  }
+  xml = xml.replace(openMatch[0], `<table ${serializeAttributes(attributes)}>`)
+
+  const previousArea = parseRef(currentRef)
+  xml = rewriteColumns(xml, edit, area, previousArea)
+
+  const filterPattern = /<autoFilter\b[^>]*\/>|<autoFilter\b[^>]*>[\s\S]*?<\/autoFilter>/
+  const existingFilter = filterPattern.exec(xml)?.[0]
+  const wantsFilter =
+    headerRows > 0 &&
+    (edit.filterButton ?? (edit.headerRow === true ? true : existingFilter !== undefined)) === true
+  const columnsMoved =
+    area.startColumn !== previousArea.startColumn || area.endColumn !== previousArea.endColumn
+  const filterRef = autoFilterRef(area, totalsRows)
+  if (!wantsFilter) {
+    xml = xml.replace(filterPattern, '')
+  } else if (existingFilter === undefined) {
+    xml = xml.replace(/<table\b[^>]*>/, (open) => `${open}<autoFilter ref="${filterRef}"/>`)
+  } else if (columnsMoved || edit.headerRow !== undefined) {
+    // Criteria index columns from the filter's left edge: a column shift or
+    // a re-headed table would point them at the wrong cells, so they drop.
+    xml = xml.replace(filterPattern, `<autoFilter ref="${filterRef}"/>`)
+  } else {
+    xml = xml.replace(
+      existingFilter,
+      existingFilter.replace(/(<autoFilter\b[^>]*?\bref=")[^"]*(")/, `$1${filterRef}$2`),
+    )
+  }
+
+  return rewriteStyleInfo(xml, edit)
+}
+
+async function assertRenameAllowed(
+  pkg: MutablePackage,
+  edit: TableEdit,
+  table: LocatedTable,
+): Promise<void> {
+  const name = edit.name ?? ''
+  if (
+    name.length === 0 ||
+    name.length > 255 ||
+    !TABLE_NAME_RULE.test(name) ||
+    CELL_LIKE.test(name)
+  ) {
+    throw new TableEditError(`"${name}" is not a valid table name.`)
+  }
+  const own = new Set(tableNames(table.xml).map((value) => value.toLowerCase()))
+  const reserved = await collectExistingTableNames(pkg)
+  for (const value of own) reserved.delete(value)
+  if (reserved.has(name.toLowerCase())) {
+    throw new TableEditError(`Table name "${name}" is already taken in this workbook.`)
+  }
+  await assertNameNotDefined(pkg, name)
+}
+
+async function assertAreaFree(
+  pkg: MutablePackage,
+  edit: TableEdit,
+  table: LocatedTable,
+  area: TableArea,
+): Promise<void> {
+  for (const part of await sheetTableParts(pkg, edit.worksheetPath)) {
+    if (part.path === table.path) continue
+    const ref = /<table\b[^>]*\bref="([^"]+)"/.exec(part.xml)?.[1]
+    if (ref && areasOverlap(area, parseRef(ref))) {
+      throw new TableEditError(`Table "${edit.tableName}" would overlap table ${ref}.`)
     }
-    if (
-      /^xl\/pivotCache\/pivotCacheDefinition[^/]*\.xml$/.test(path) &&
-      pivotCacheReadsFromTable(await pkg.readText(path), new Set([name.toLowerCase()]))
-    ) {
-      throw new TableEditError(`A pivot table reads table "${name}" — not removed.`)
+  }
+  const worksheetXml = await pkg.readText(edit.worksheetPath)
+  for (const match of worksheetXml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)) {
+    const ref = match[1]
+    if (ref && areasOverlap(area, parseRef(ref))) {
+      throw new TableEditError(
+        `Table "${edit.tableName}" would overlap merged cells (${ref}) — unmerge them first.`,
+      )
     }
   }
 }
 
-function withoutTablePart(worksheetXml: string, relId: string): string {
-  const part = new RegExp(`<tablePart\\b[^>]*?\\br:id="${relId}"[^>]*?/>`)
-  const xml = worksheetXml.replace(part, '')
-  const left = (xml.match(/<tablePart\b/g) ?? []).length
-  if (left === 0) return xml.replace(/<tableParts\b[^>]*?(?:\/>|>\s*<\/tableParts>)/, '')
-  return xml.replace(/(<tableParts\b[^>]*?\bcount=")\d+(")/, `$1${left}$2`)
+/// Existing <tableColumn> elements follow their sheet column, so a left-edge
+/// resize keeps ids, formulas and totals metadata with the right cells.
+function rewriteColumns(
+  xml: string,
+  edit: TableEdit,
+  area: TableArea,
+  previousArea: TableArea,
+): string {
+  const width = area.endColumn - area.startColumn + 1
+  const block = /<tableColumns\b[^>]*>([\s\S]*?)<\/tableColumns>/.exec(xml)
+  if (!block) throw new TableEditError(`Table "${edit.tableName}" has no tableColumns.`)
+  const existing = [
+    ...(block[1] ?? '').matchAll(/<tableColumn\b[^>]*?(?:\/>|>[\s\S]*?<\/tableColumn>)/g),
+  ].map((match) => match[0])
+  if (edit.columnNames === undefined) {
+    if (existing.length !== width) {
+      throw new TableEditError(
+        `Table "${edit.tableName}" spans ${width} columns but lists ${existing.length} column names.`,
+      )
+    }
+    return xml
+  }
+  if (edit.columnNames.length !== width) {
+    throw new TableEditError(
+      `Table "${edit.tableName}" spans ${width} columns but has ${edit.columnNames.length} column names.`,
+    )
+  }
+  const seen = new Set<string>()
+  for (const name of edit.columnNames) {
+    const key = name.trim().toLowerCase()
+    if (key.length === 0)
+      throw new TableEditError(`Table "${edit.tableName}" has a blank column name.`)
+    if (seen.has(key)) {
+      throw new TableEditError(`Table "${edit.tableName}" has duplicate column name "${name}".`)
+    }
+    seen.add(key)
+  }
+  let nextId = existing.reduce(
+    (max, element) => Math.max(max, Number(/\bid="(\d+)"/.exec(element)?.[1] ?? 0)),
+    0,
+  )
+  const columns = edit.columnNames.map((name, index) => {
+    const previousIndex = area.startColumn + index - previousArea.startColumn
+    const element = previousIndex >= 0 ? existing[previousIndex] : undefined
+    const escaped = escapeAttribute(name)
+    if (element === undefined) {
+      nextId += 1
+      return `<tableColumn id="${nextId}" name="${escaped}"/>`
+    }
+    return /\bname="/.test(element)
+      ? element.replace(/\bname="[^"]*"/, `name="${escaped}"`)
+      : element.replace(/<tableColumn\b/, `<tableColumn name="${escaped}"`)
+  })
+  return xml.replace(
+    block[0],
+    `<tableColumns count="${columns.length}">${columns.join('')}</tableColumns>`,
+  )
+}
+
+function rewriteStyleInfo(xml: string, edit: TableEdit): string {
+  const existing =
+    /<tableStyleInfo\b[^>]*\/>|<tableStyleInfo\b[^>]*>[\s\S]*?<\/tableStyleInfo>/.exec(xml)
+  const attributes = existing
+    ? parseAttributes(existing[0])
+    : new Map<string, string>([
+        ['showFirstColumn', '0'],
+        ['showLastColumn', '0'],
+        ['showRowStripes', '1'],
+        ['showColumnStripes', '0'],
+      ])
+  if (edit.style !== undefined) attributes.set('name', escapeAttribute(edit.style))
+  const flags: [keyof TableEdit, string][] = [
+    ['firstColumn', 'showFirstColumn'],
+    ['lastColumn', 'showLastColumn'],
+    ['bandedRows', 'showRowStripes'],
+    ['bandedColumns', 'showColumnStripes'],
+  ]
+  for (const [key, attribute] of flags) {
+    const value = edit[key]
+    if (typeof value === 'boolean') attributes.set(attribute, value ? '1' : '0')
+  }
+  const element = `<tableStyleInfo ${serializeAttributes(attributes)}/>`
+  if (existing) return xml.replace(existing[0], element)
+  const extLstAt = xml.search(/<extLst\b/)
+  if (extLstAt >= 0) return xml.slice(0, extLstAt) + element + xml.slice(extLstAt)
+  return xml.replace('</table>', `${element}</table>`)
+}
+
+function parseAttributes(openTag: string): Map<string, string> {
+  const attributes = new Map<string, string>()
+  const body = openTag.replace(/^<[^\s/>]+/, '').replace(/\/?>$/, '')
+  for (const match of body.matchAll(/([^\s=]+)="([^"]*)"/g)) {
+    attributes.set(match[1]!, match[2]!)
+  }
+  return attributes
+}
+
+function serializeAttributes(attributes: Map<string, string>): string {
+  return [...attributes].map(([key, value]) => `${key}="${value}"`).join(' ')
+}
+
+function unescapeAttribute(input: string): string {
+  return input
+    .replace(/&quot;/g, '"')
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<')
+    .replace(/&amp;/g, '&')
 }

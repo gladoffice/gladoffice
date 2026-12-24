@@ -10,7 +10,7 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
-import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   ensureRelationshipNamespace,
@@ -121,6 +121,10 @@ describe('non-numeric relationship ids', () => {
   it('maxRelationshipId ignores them so new ids start fresh without colliding', () => {
     expect(maxRelationshipId(workbookRels)).toBe(0)
     expect(workbookRels).not.toContain('Id="rId1"')
+  })
+
+  it('maxRelationshipId reads single-quoted ids too', () => {
+    expect(maxRelationshipId("<Relationship Id='rId7' Type='t' Target='x'/>")).toBe(7)
   })
 })
 

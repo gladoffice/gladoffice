@@ -311,8 +311,6 @@ export const pl = {
     'Tabela przestawna czyta dane z arkusza, w którym wstawiono lub usunięto wiersze albo kolumny — nie można tego zapisać. Cofnij te zmiany, a potem zapisz.',
   appSaveSerializeFailed:
     'Nie można zapisać skoroszytu; wprowadzone zmiany pozostają w otwartym dokumencie',
-  appDeleteSpanFormulas:
-    'Formuła odwołuje się wyłącznie do usuwanych wierszy/kolumn — najpierw ją zaktualizuj lub usuń.',
   appIconSetUnsupported:
     'Tej kombinacji ikon nie można zapisać w pliku xlsx — wybierz inny zestaw ikon.',
   appNeedFullLoadSort:
@@ -338,6 +336,10 @@ export const pl = {
     'Edycja poprawności danych wymaga najpierw pełnego zaindeksowania tego arkusza — spróbuj ponownie za chwilę.',
   appPivotSheetNoDuplicate:
     'Ten arkusz zawiera tabelę przestawną — jego duplikowanie nie jest jeszcze obsługiwane.',
+  appDuplicateObjects:
+    'Ten arkusz zawiera fragmentatory, formanty formularza, obiekty osadzone lub tabelę załadowaną z zapytania — jego duplikowanie nie jest jeszcze obsługiwane.',
+  appDuplicateVisuals:
+    'Kopia pokaże swoje wykresy, obrazy i kształty po zapisaniu i ponownym otwarciu skoroszytu — w takiej postaci, w jakiej są teraz w pliku.',
   appDuplicateScopedNames:
     'Ten arkusz zawiera nazwy zdefiniowane o zasięgu arkusza — jego duplikowanie nie jest jeszcze obsługiwane.',
   appMoveRowsColsUnsaved:
@@ -606,6 +608,8 @@ export const pl = {
   appSavingEdits: 'Zapisywanie zmian: {count}…',
   appSaved: 'Zapisano.',
   appSavingAs: 'Zapisywanie jako {format}…',
+  appThreadsBecameNotes:
+    'Edytowane wątki komentarzy zapisano jako notatki, bez dat i oznaczenia „rozwiązane”: {count}',
   appSaveFailed: 'Nie można zapisać skoroszytu.',
   appCfRuleUnsaveable:
     'Tej reguły formatowania warunkowego nie można zapisać w xlsx — użyj innego typu reguły.',

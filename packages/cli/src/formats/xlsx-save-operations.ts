@@ -17,8 +17,8 @@ import {
   type BatchCells,
   type CellRef,
   type SaveOperation,
-} from '@gladoffice/xlsx-gateway/gateway/formula-results'
-import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
+} from '@gladoffice/xlsx-gateway/glad/formula-results'
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { CliError, EXIT } from '../result'
 import type { GatewayPayloads } from './xlsx-gateway-ops'
 

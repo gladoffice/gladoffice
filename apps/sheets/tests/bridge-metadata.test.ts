@@ -8,7 +8,7 @@ import { BaselineOffset, TextDecoration, type ICellData, type IStyleData } from 
 import { patchWorksheetRangeInner, wrapAutoFitRows } from '../src/renderer/univer-sync'
 import type { WorkbookRangeResult } from '../src/shared/desktop-api'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { csvToXlsxBufferForOpen } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { csvToXlsxBufferForOpen } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { workbookMetadata } from '../src/web/bridge'
 import { nodeWorker } from './helpers/node-worker'
 

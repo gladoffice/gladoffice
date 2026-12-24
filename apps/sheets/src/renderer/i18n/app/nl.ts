@@ -311,8 +311,6 @@ export const nl = {
     'Een draaitabel haalt zijn gegevens uit een werkblad waarin rijen of kolommen zijn ingevoegd of verwijderd — dit kan niet worden opgeslagen. Maak die wijzigingen ongedaan en sla daarna op.',
   appSaveSerializeFailed:
     'De werkmap kan niet worden opgeslagen; je wijzigingen blijven in het geopende document staan',
-  appDeleteSpanFormulas:
-    'Een formule verwijst alleen naar de verwijderde rijen/kolommen — werk deze eerst bij of verwijder deze.',
   appIconSetUnsupported:
     'Deze pictogramcombinatie kan niet worden opgeslagen als xlsx — kies een andere pictogramset.',
   appNeedFullLoadSort:
@@ -337,6 +335,10 @@ export const nl = {
     'Voor het bewerken van gegevensvalidatie moet dit werkblad eerst volledig geïndexeerd zijn — probeer het zo opnieuw.',
   appPivotSheetNoDuplicate:
     'Dit werkblad bevat een draaitabel — dupliceren wordt nog niet ondersteund.',
+  appDuplicateObjects:
+    'Dit werkblad bevat slicers, formulierbesturingselementen, ingesloten objecten of een tabel die uit een query is geladen — dupliceren wordt nog niet ondersteund.',
+  appDuplicateVisuals:
+    'De kopie toont de grafieken, afbeeldingen en vormen nadat de werkmap is opgeslagen en opnieuw is geopend, zoals ze nu in het bestand staan.',
   appDuplicateScopedNames:
     'Dit blad bevat gedefinieerde namen op bladniveau — dupliceren wordt nog niet ondersteund.',
   appMoveRowsColsUnsaved:
@@ -613,6 +615,8 @@ export const nl = {
   appSavingEdits: '{count} bewerking(en) opslaan…',
   appSaved: 'Opgeslagen.',
   appSavingAs: 'Opslaan als {format}…',
+  appThreadsBecameNotes:
+    'Bewerkte opmerkingenthreads zijn opgeslagen als notities, zonder datums en de markering ‘opgelost’: {count}',
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
     'Deze regel voor voorwaardelijke opmaak kan niet in xlsx worden opgeslagen — gebruik een ander regeltype.',

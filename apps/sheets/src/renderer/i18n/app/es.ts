@@ -314,8 +314,6 @@ export const es = {
   appSaveErrPivotSourceShift:
     'Una tabla dinámica lee sus datos de una hoja en la que se insertaron o eliminaron filas o columnas — esto no se puede guardar. Deshaz esos cambios y luego guarda.',
   appSaveSerializeFailed: 'No se pudo guardar el libro; tus cambios siguen en el documento abierto',
-  appDeleteSpanFormulas:
-    'Una fórmula solo hace referencia a las filas/columnas eliminadas: actualízala o elimínala primero.',
   appIconSetUnsupported:
     'Esta combinación de iconos no se puede guardar en xlsx — elige otro conjunto de iconos.',
   appNeedFullLoadSort:
@@ -339,6 +337,10 @@ export const es = {
     'Editar la validación de datos requiere que esta hoja esté totalmente indexada — inténtalo de nuevo en un momento.',
   appPivotSheetNoDuplicate:
     'Esta hoja contiene una tabla dinámica — su duplicación aún no se admite.',
+  appDuplicateObjects:
+    'Esta hoja contiene segmentaciones de datos, controles de formulario, objetos incrustados o una tabla cargada desde una consulta: duplicarla aún no es compatible.',
+  appDuplicateVisuals:
+    'La copia mostrará sus gráficos, imágenes y formas cuando se guarde el libro y se vuelva a abrir, tal como están ahora en el archivo.',
   appDuplicateScopedNames:
     'Esta hoja tiene nombres definidos con ámbito de hoja: duplicarla aún no es compatible.',
   appMoveRowsColsUnsaved:
@@ -616,6 +618,8 @@ export const es = {
   appSavingEdits: 'Guardando {count} edición(es)…',
   appSaved: 'Guardado.',
   appSavingAs: 'Guardando como {format}…',
+  appThreadsBecameNotes:
+    'Los hilos de comentarios editados se guardaron como notas, sin las fechas ni la marca «resuelto»: {count}',
   appSaveFailed: 'No se puede guardar el libro.',
   appCfRuleUnsaveable:
     'Esta regla de formato condicional no se puede guardar en xlsx — usa otro tipo de regla.',

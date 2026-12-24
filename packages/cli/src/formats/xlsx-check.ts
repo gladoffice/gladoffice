@@ -9,14 +9,14 @@ import {
 } from '@gladoffice/sheets-core/number-format-ids'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
+import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { createBufferEntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { readXmlTags } from '@gladoffice/platform/xml-tag'
-import { isNumericCell } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { isNumericCell } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { excerpt, PLACEHOLDER, textWidthPx, type IssueDraft } from '../check'
 
 export const SHEET_CHECKS = [
