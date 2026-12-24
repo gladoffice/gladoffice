@@ -1609,6 +1609,14 @@ load`). The shell loads it on first use (the image editor's
   keeps using it (its original bytes too), so a move would need a copy of its own first,
   which costs what the clone costs.
 
+  **A stored copy is not copied once more** (2026-12-24, `packages/platform/src/platform.ts`): a
+  copy of half an hour of sound (345 MB) holds the page for about 0.4 s. Bytes just read from disk
+  and IndexedDB's own clone belong to nobody else, so opening, reading a stored or recovery copy
+  and exporting hand them on, and a save makes one snapshot. IndexedDB's clone itself still holds
+  the page, about 1 s at that size to store and 0.7 s to read: only a worker that stores and
+  reads could take it off the page. Acceptance: `opens and reads a file without one more copy of
+its bytes`, `a save makes one snapshot of the bytes` (`packages/platform/tests/platform.test.ts`).
+
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same
 message as before ("Not a valid .glad design file: …", the import's and the save's own
@@ -2175,7 +2183,8 @@ drafts of its own.
 
 - **Recovery copies.** An edit reports `dirty`; once input has rested the shell asks the
   editor for a background capture, in idle time, and writes it to IndexedDB
-  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it. Input rests
+  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it, except a layered
+  picture's (image-editor.md, Recovery copies). Input rests
   after 3 s with no key pressed and no pointer held down, in the shell page and in every
   editor frame (the shell listens on each same-origin frame's window; an edit report counts
   as input too, so an editor whose events the shell cannot see still delays it). The
@@ -2195,8 +2204,12 @@ drafts of its own.
   left open unsaved is not serialized again and again. A tab restored from its copy has
   that copy as its last one: it is captured again only after an edit, not when its editor
   first reports the document clean (the copy stays byte for byte what was stored; acceptance:
-  `a tab restored from its copy is not captured again until an edit`). A hidden page still
-  captures every unsaved tab at once.
+  `a tab restored from its copy is not captured again until an edit`). A hidden page captures at
+  once every tab with an edit since its last copy, and an unsaved one pressed or typed in since: a
+  cell or a header still being typed is no reported edit yet. After a copy, or a try that failed, that
+  took longer than a second, the tab gets no other for three times as long, at most 20 s; a crash
+  can then lose the edits of that pause too. A hidden page has no such pause, and when a copy was
+  being made as it was hidden, another follows if something was edited since.
 - **One file in two windows.** One recovery copy per file, whichever window wrote it last.
   Only one window edits a file at a time (shell.md, Same file in several windows): a window
   that loses editing to Edit here writes its unsaved edit to the copy at once, and a read-only
@@ -2205,7 +2218,7 @@ drafts of its own.
 - **Crash or kill.** No `beforeunload` work is needed: the tab list (`shell.session`)
   and the copies are already stored. On the next start each tab comes back, unsaved
   when its copy differs from its saved file; copies no tab claims are offered in one
-  notice. At most the last 15 s of edits are lost (more in the cases below). A recording
+  notice. At most the last 15 s of edits are lost (more after a slow copy and in the cases below). A recording
   under way (Audio, a video's Voice lane, a screen recording) lives in memory only until it
   stops and is in the document: a crash or kill loses all of it. Closing or reloading asks
   first (shell.md, Long actions).
@@ -2262,8 +2275,11 @@ held pointer keeps the recovery copy waiting`, `the 15 second capture waits for 
 rest too`, `a hidden page writes the recovery copy at once`,
   `edits after the first are still copied every 15 seconds` (continuous typing, the upper
   bound), `a tab with no edit since
-its last copy is not captured again`, `a hidden page captures an unsaved tab even
-without a new edit`, `a hidden page captures every unsaved tab at once, not only the active
+its last copy is not captured again`, `a hidden page copies an unchanged tab again only when it was
+touched since`, `a slow copy is followed by a pause of three times its own time, at most 20 seconds`, `a hidden
+page waits for no pause, and copies once more what was edited during a copy`, `copies that do not
+fit in storage are followed by the same pause`,
+  `a layered picture's copy that storage has no room for is made again as a small one`, `a hidden page captures every unsaved tab at once, not only the active
 one`, `an unsaved new document comes back after a crash`, `a recovery
 copy that cannot be written is reported once and the tab stays unsaved`, `in Safari the
 restore notices say copies last 7 days unless installed`; with the existing Recovery

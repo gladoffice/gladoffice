@@ -163,11 +163,16 @@ export class PresenterSession {
 
   /** the slide shown before this one (Last Slide Viewed) */
   #lastViewed: number | null = null
-  go = (i: number, how: ShowStep['nav'] = i < this.show.index ? 'back' : 'forward') => {
+  go = (
+    i: number,
+    how: ShowStep['nav'] = i < this.show.index ? 'back' : 'forward',
+    zoomed = false,
+  ) => {
     const to = Math.max(0, Math.min(this.count - 1, i))
     if (to === this.show.index) return
     this.show.nav = how
     this.show.clicks = 0
+    this.show.zoomed = zoomed
     this.#lastViewed = this.show.index
     this.show.index = to
     this.arrive()
@@ -194,7 +199,7 @@ export class PresenterSession {
     const go = (i: number, how: ShowStep['nav'], linked?: Element) => {
       const back = zoomReturn(doc, index, i, linked)
       if (back) this.#returns = [...this.#returns, back]
-      this.go(i, how)
+      this.go(i, how, linked?.hasAttribute('data-zoom'))
     }
     followLink(e.target as Element, { ...place, moves, go })
   }

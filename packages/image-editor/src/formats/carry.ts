@@ -2,10 +2,12 @@
 // The EXIF, XMP and colour profile of the opened file in the file a save writes (docs/spec/
 // image-editor.md, What a file holds beside the picture). Loaded by a save of an opened file.
 import { concat, pngChunk } from '@gladoffice/platform/png'
+import type { LayerData, SaveType } from '../codec'
 import { jpegSegments } from '@gladoffice/ooxml-repair/jpeg'
 import { webpChunks } from '@gladoffice/ooxml-repair/webp'
 import { zlibSync } from 'fflate'
 import { latin1 as text, tiffAt, viewOf } from './ifd'
+import type { SaveOptions } from './save-options'
 import { ICC_ID, isRgbProfile, jpegParts, tiffPage, XMP_ID } from './losses'
 import { pngParts, withChunksAfterHead, withPngChunks } from './png-info'
 
@@ -329,10 +331,51 @@ function psdWith(b: Uint8Array, { exif, xmp, iptc, icc, resolution }: Parts): Ui
     [PSD_XMP, packet],
   ] as const)
     if (data) all.set(id, data)
+  return withResources(b, { start, end, all })
+}
+
+function withResources(b: Uint8Array, { start, end, all }: ReturnType<typeof psdResources>) {
   const blocks = concat([...all].map(([id, data]) => resource(id, data)))
   const out = concat([b.subarray(0, start), blocks, b.subarray(end)])
   viewOf(out).setUint32(start - 4, blocks.length)
   return out
+}
+
+/** the resource a recovery copy keeps its file's parts in: Photoshop leaves 4000 to 4999 to plug-ins */
+const [OWN, OWN_ID] = [4719, 'GladOffice\0']
+
+/** what a recovery copy keeps beside its PSD (codec.ts, recoveryBytes) */
+export interface OwnParts {
+  /** the parts of the picture's own file, as one pixel saved in its format */
+  file: Uint8Array
+  /** the save options chosen for that format */
+  chosen: [SaveType, SaveOptions][]
+  /** each layer's place in an animation, which PSD has none of */
+  timing: Pick<LayerData, 'delay' | 'anim'>[]
+}
+
+/** a recovery copy: the PSD `b` with `own` */
+export function withOwnParts(b: Uint8Array, { file, ...rest }: OwnParts): Uint8Array {
+  const resources = psdResources(b)
+  const told = new TextEncoder().encode(`${JSON.stringify(rest)}\0`)
+  resources.all.set(OWN, concat([ascii(OWN_ID), told, file]))
+  return withResources(b, resources)
+}
+
+/** what `withOwnParts` put into a PSD; none in any other PSD, or a damaged one */
+export function ownParts(b: Uint8Array): OwnParts | undefined {
+  try {
+    const data = psdResources(b).all.get(OWN)
+    if (!data || text(data, 0, OWN_ID.length) !== OWN_ID) return undefined
+    const end = data.indexOf(0, OWN_ID.length)
+    const { chosen, timing } = JSON.parse(
+      new TextDecoder().decode(data.subarray(OWN_ID.length, end)),
+    ) as OwnParts
+    return { file: data.slice(end + 1), chosen, timing }
+  } catch (error) {
+    if (error instanceof RangeError || error instanceof SyntaxError) return undefined
+    throw error
+  }
 }
 
 /**
