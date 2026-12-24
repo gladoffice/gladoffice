@@ -218,6 +218,7 @@ describe('PDF delete object (DeleteImageCommand, DeleteObjectCommand)', () => {
     const before = objectOrder(s);
     expect(before).toEqual([1, 3, 1, 3]);
     const looks = pixel(s, 120, 712);
+    const order = runs(s).map((run) => run.text);
 
     s.store.dispatch(
       new CompositeCommand([
@@ -227,6 +228,7 @@ describe('PDF delete object (DeleteImageCommand, DeleteObjectCommand)', () => {
     );
     expect(objectOrder(s)).toEqual([1, 3]);
     s.store.undo();
+    expect(runs(s).map((run) => run.text)).toEqual(order);
     expect(objectOrder(track(await reopen(s)))).toEqual(before);
     expect(pixel(s, 120, 712)).toEqual(looks);
 

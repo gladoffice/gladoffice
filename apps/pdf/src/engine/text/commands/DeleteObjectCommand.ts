@@ -28,6 +28,8 @@ export class DeleteObjectCommand implements Command {
   private cachedPtrs: CapturedPtr[];
   /** The live run instance, re-attached on revert to keep all fields intact. */
   private removedRun: TextRun | null = null;
+  /** Its place among the page's runs, which Tab follows. */
+  private place = 0;
 
   constructor(opts: { pageIndex: number; runId: string }) {
     this.pageIndex = opts.pageIndex;
@@ -65,6 +67,7 @@ export class DeleteObjectCommand implements Command {
       new Map(this.cachedPtrs.map((c) => [c.ptr, c.containerPtr])),
       run.containerPtr,
     );
+    this.place = page.runs.indexOf(run);
     page.setRuns(page.runs.filter((r) => r.id !== run.id));
     page.markDirty();
     page.markNeedsGenerate();
@@ -95,7 +98,8 @@ export class DeleteObjectCommand implements Command {
     // Re-attach the live instance so every field (mergedFrom*, paragraph*,
     // coverRectPtr, containerPtr) is restored exactly as before delete.
     if (!page.findRun(this.removedRun.id)) {
-      page.setRuns([...page.runs, this.removedRun]);
+      const { runs } = page;
+      page.setRuns([...runs.slice(0, this.place), this.removedRun, ...runs.slice(this.place)]);
     }
     page.markDirty();
     page.markNeedsGenerate();
