@@ -165,6 +165,38 @@ describe('an imported SVG keeps no frame, script or remote load', () => {
     })
   })
 
+  it('an embedded font keeps its bytes through an edit and a Save', () => {
+    const face = (src: string) => `@font-face{font-family:"F";src:${src} format("woff2")}`
+    const keys = (svg: string) => importSvg(svg).warningMessages.map((message) => message.key)
+    const drawing = (css: string) =>
+      `<svg ${SVG} width="9" height="9"><defs><style>${css}</style></defs><text font-family="F">a</text></svg>`
+    for (const type of ['font/woff2', 'application/font-woff', 'application/x-font-ttf'])
+      for (const quote of ['"', "'", '']) {
+        const css = face(`url(${quote}data:${type};base64,d09GMgABAAAAAAAB+/8=${quote})`)
+        const { project } = readSvgFile(drawing(css), 'font.svg')
+        const shape = createForeign({ id: 'new', tag: 'switch', markup: '<switch/>', bbox: null })
+        const edited = {
+          ...project,
+          nodes: { ...project.nodes, new: shape },
+          rootIds: [...project.rootIds, 'new'],
+        }
+        const saved = serializeSvgFile(edited)
+        expect(saved.replace(/<metadata>[^]*<\/metadata>/, '')).toContain(css)
+        // the model read back has them too
+        expect(serializeSvgFile(readSvgFile(saved, 'font.svg').project)).toBe(saved)
+        expect(keys(drawing(css))).toEqual(['io.svg.cssUnsupported'])
+      }
+    // no font outside @font-face, no other data in it; what goes is no script
+    for (const css of [
+      '@media print{.a{background:url(data:font/woff2;base64,AAAA)}}',
+      face('url(data:text/html;base64,AAAA)'),
+      face('url(https://x.example/f.woff2)'),
+    ]) {
+      expect(sanitizeCss(css).stripped).toBe(true)
+      expect(keys(drawing(css))).toEqual(['io.svg.cssStripped', 'io.svg.cssUnsupported'])
+    }
+  })
+
   it('markup from a project file and the markup editor get the same allowlist', () => {
     const result = sanitizeMarkup(
       `<foreignObject width="9" height="9"><iframe ${XHTML} src="/embed-frame.html#${PAYLOAD}"/><p ${XHTML}>ok</p></foreignObject>`,
