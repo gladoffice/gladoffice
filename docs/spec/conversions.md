@@ -1309,7 +1309,8 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   as it was unless the user picks it. A signed OpenDocument file
   (`META-INF/documentsignatures.xml`) is one too. A file protected with a password hides its
   signature from the shell, so its editor tells once the password is given
-  (`EditorContext.onSigned`). A signed file nobody edited is written as its own bytes,
+  (`EditorContext.onSigned`), and its recovery copy, which holds no signature, says so for a
+  tab restored from it (`OfficeFile.signedInside`). A signed file nobody edited is written as its own bytes,
   its signature kept; saved as another type it is a new file without one. An AI's save shows
   only the picker, and an AI edit in a git folder makes no version before the user's own Save
   has written the file. A tab reopened on other bytes of a signed file (its hidden data removed,
@@ -1329,6 +1330,8 @@ of its signature` (`apps/docs/tests/docs-save-as.test.ts`); `a signed file reope
 bytes, its hidden data removed or an earlier version, still says so`
 (`apps/web/tests/workspace-save-as.test.ts`); `an AI edit of a signed file makes no version, and
 opens no save picker, until the user saved it` (`apps/web/tests/workspace-git-folder.test.ts`);
+`a protected file whose package is signed still says so when its recovery copy is restored`
+(`apps/web/tests/workspace-save-as.test.ts`);
 `an edit of a signed file warns that its signature is removed, one of an unsigned file does not`
 (`packages/cli/tests/macros.test.ts`).
 

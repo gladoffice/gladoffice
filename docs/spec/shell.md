@@ -3476,6 +3476,16 @@ original opens it in a tab of its own` (also after a Save that asks where).
     of an XLS or ODS where the office converter cannot write it back). Tests: `closing an untouched new document leaves no recovery copy`,
     `closing a clean tab removes its recovery copy, so an older copy is never offered
 as newer`.
+  - Unsaved work is in a recovery copy until another holds it (2026-12-24). A tab that stays open
+    after its copy was removed (a Restore given up, an edit made meanwhile) takes one again at once.
+    A tab that reopens with its unsaved work (Inspect document › Remove) puts that work in the
+    place of its copy in one write, before the old tab goes; given up, a tab without unsaved work
+    keeps no copy, and a read-only window writes none. A linked tab's Save removes its copy
+    once its document's copy holds the edit. Tests: `a tab that stays open once its
+recovery copy was removed gets one again`, `a Remove given up on a document without unsaved work
+leaves no recovery copy`, `a read-only window's Remove leaves the editing window's recovery copy`, `unsaved work that goes on in a reopened tab is in a
+recovery copy at every moment`, `a linked tab's recovery copy goes only once its document has one
+with the edit` (`apps/web/tests/save-state.test.ts`).
   - Discarding changes and reopening the file in its other editor (Markdown in Docs,
     CSV as text) opens the saved file, not the discarded edit. Test: `reopening in
 the other editor after Discard opens the saved file, not the discarded edit`.

@@ -25,23 +25,34 @@ export interface SheetReference {
   readonly address: string
   /** what follows the `!` when it is not an address (a sheet-scoped name), else empty */
   readonly name: string
+  /** a reference into another workbook; reported only when asked for */
+  readonly external?: true
 }
 import { columnIndex, columnLabel } from '../domain/cell-address'
 
-const SHEET = String.raw`[\p{L}_][\p{L}\p{N}_.]*`
+const GRID_ROWS = 1_048_576
+const GRID_COLUMNS = 16_384
+
+/// What a sheet's or a name's word goes on with. Vowel signs of Thai or Hindi are marks (\p{M}).
+const WORD = String.raw`\p{L}\p{M}\p{N}_`
+const SHEET = String.raw`[\p{L}_][${WORD}.]*`
 const ADDRESS =
   String.raw`(?:\$?[A-Za-z]{1,3}\$?[0-9]+(?::\$?[A-Za-z]{1,3}\$?[0-9]+)?` +
   String.raw`|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3}` +
-  String.raw`|\$?[0-9]+:\$?[0-9]+)(?![\p{L}\p{N}_.(!])`
+  // a period belongs to a name, but `A5.:.A10` is A5:A10 without its empty edges
+  String.raw`|\$?[0-9]+:\$?[0-9]+)(?![${WORD}(!]|\.(?!:))`
 const ADDRESS_AT = new RegExp(ADDRESS, 'uy')
-const NAME_AT = new RegExp(String.raw`[\p{L}_\\][\p{L}\p{N}_.\\?]*(?![\p{L}\p{N}_(])`, 'uy')
+const NAME_AT = new RegExp(String.raw`[\p{L}_\\][${WORD}.\\?]*`, 'uy')
 const QUALIFIER_AT = new RegExp(String.raw`(${SHEET})(?::(${SHEET}))?!`, 'uy')
 const EXTERNAL_TAIL_AT = new RegExp(String.raw`(?:${SHEET}(?::${SHEET})?)?!`, 'uy')
-const RUN_AT = /[\p{L}\p{N}_.\\$?]+/uy
+const RUN_AT = new RegExp(String.raw`[${WORD}.\\$?]+`, 'uy')
+const ERROR_AT = /#(?:N\/A|DIV\/0!|[A-Z_]+[!?]?)/y
 const STARTS_TOKEN = /[\p{L}\p{N}_\\$]/u
 // a token glued to these is part of something else (a name, a number, a qualifier); after
 // a ':' a token starts the other end of a range (`Data!A1:Data!A10`, `INDEX(…):Data!A10`)
-const GLUED = /[\p{L}\p{N}_.$'!\]#]/u
+const GLUED = new RegExp(String.raw`[${WORD}.$'!\]#]`, 'u')
+const isGlued = (text: string, index: number) =>
+  GLUED.test(text[index - 1] ?? '') && !(text[index - 1] === '.' && text[index - 2] === ':')
 
 function matchAt(pattern: RegExp, text: string, index: number): RegExpExecArray | null {
   pattern.lastIndex = index
@@ -70,18 +81,16 @@ function quotedEnd(text: string, index: number): number {
   return -1
 }
 
-/// What follows a qualifier's `!`: [address, name, end].
 /// An end of an address inside Excel's grid: column XFD at most, row 1,048,576 at most
 /// (`YTD2025` is a name).
 function inGrid(address: string): boolean {
-  return address.split(':').every((end) => {
-    const match = /^\$?([A-Za-z]*)\$?([0-9]*)$/.exec(end)
-    if (!match) return false
-    const letters = (match[1] ?? '').toUpperCase()
-    const row = match[2] === '' ? 1 : Number(match[2])
-    const column = letters.length < 3 || letters <= 'XFD'
-    return column && row >= 1 && row <= 1_048_576
-  })
+  const match = /^\$?([A-Za-z]*)\$?([0-9]*)(?::\$?([A-Za-z]*)\$?([0-9]*))?$/.exec(address)
+  const holds = (letters = '', digits = '') => {
+    const row = digits === '' ? 1 : Number(digits)
+    const column = letters.length < 3 || letters.toUpperCase() <= 'XFD'
+    return column && row >= 1 && row <= GRID_ROWS
+  }
+  return match !== null && holds(match[1], match[2]) && holds(match[3], match[4])
 }
 
 /// The address at `index` (ADDRESS, never followed by '!', inside the grid), or null.
@@ -94,6 +103,7 @@ function readAddress(text: string, index: number): string | null {
   return match[0].includes(':') && /[0-9]$/.test(first) && inGrid(first) ? first : null
 }
 
+/// What follows a qualifier's `!`: [address, name, end].
 function readTarget(text: string, index: number): [string, string, number] {
   const address = readAddress(text, index)
   if (address !== null) return [address, '', index + address.length]
@@ -102,9 +112,11 @@ function readTarget(text: string, index: number): [string, string, number] {
   return ['', '', index]
 }
 
-/// Every sheet reference of this workbook in the formula, in order.
-export function scanSheetReferences(formula: string): SheetReference[] {
+/// Every sheet reference of this workbook in the formula, in order. `all` adds the names that
+/// stand without a sheet (`[0]!Rate` with an empty one) and references into other workbooks.
+export function scanSheetReferences(formula: string, all = false): SheetReference[] {
   const found: SheetReference[] = []
+  const hasSheets = formula.includes('!')
   let i = 0
   while (i < formula.length) {
     const character = formula[i] ?? ''
@@ -124,8 +136,9 @@ export function scanSheetReferences(formula: string): SheetReference[] {
       const content = formula.slice(i + 1, end - 1).replaceAll("''", "'")
       const [address, name, after] = readTarget(formula, end + 1)
       // a bracket is never part of a sheet name: another workbook's sheet
-      if (!/[[\]]/.test(content)) {
-        const [first = '', last] = content.split(':')
+      const external = /[[\]]/.test(content)
+      if (!external || all) {
+        const [first = '', last] = external ? [content] : content.split(':')
         found.push({
           start: i,
           end: after,
@@ -136,6 +149,7 @@ export function scanSheetReferences(formula: string): SheetReference[] {
           },
           address,
           name,
+          ...(external ? { external } : {}),
         })
       }
       i = after
@@ -145,14 +159,30 @@ export function scanSheetReferences(formula: string): SheetReference[] {
       const end = bracketEnd(formula, i)
       if (end < 0) break
       const tail = matchAt(EXTERNAL_TAIL_AT, formula, end)
-      i = tail ? readTarget(formula, end + tail[0].length)[2] : end
+      if (!tail) {
+        i = end
+        continue
+      }
+      const [address, name, after] = readTarget(formula, end + tail[0].length)
+      if (all) {
+        const text = formula.slice(i, end + tail[0].length - 1)
+        const own = text === '[0]'
+        const qualifier = { first: own ? '' : text, text }
+        const external = own ? {} : ({ external: true } as const)
+        found.push({ start: i, end: after, qualifier, address, name, ...external })
+      }
+      i = after
       continue
     }
-    if (!STARTS_TOKEN.test(character) || (i > 0 && GLUED.test(formula[i - 1] ?? ''))) {
+    if (character === '#') {
+      i += matchAt(ERROR_AT, formula, i)?.[0].length ?? 1
+      continue
+    }
+    if (!STARTS_TOKEN.test(character) || isGlued(formula, i)) {
       i++
       continue
     }
-    const qualifier = matchAt(QUALIFIER_AT, formula, i)
+    const qualifier = hasSheets ? matchAt(QUALIFIER_AT, formula, i) : null
     if (qualifier) {
       const qualifierEnd = i + qualifier[0].length
       const [address, name, after] = readTarget(formula, qualifierEnd)
@@ -176,29 +206,32 @@ export function scanSheetReferences(formula: string): SheetReference[] {
       i += address.length
       continue
     }
-    const run = matchAt(RUN_AT, formula, i)
-    i += run ? run[0].length : 1
+    const run = matchAt(RUN_AT, formula, i)?.[0] ?? character
+    const start = i
+    i += run.length
     // Table1[Column]: the bracket group belongs to the table name
     if (formula[i] === '[') {
       const end = bracketEnd(formula, i)
       i = end < 0 ? formula.length : end
+    } else if (all && /^[^\p{N}$][^$]*$/u.test(run)) {
+      found.push({ start, end: i, address: '', name: run })
     }
   }
   return found
 }
 
-/// A reference, or a range written as two qualified ends on one sheet (`Data!A1:Data!A10`,
-/// spaces around the ':' allowed), which a shift must move as one range.
+/// A reference, or a range written as two ends on one sheet (`Data!A1:Data!A10`, `A1 : A10`,
+/// `A1.:.A10`), which a shift must move as one range.
 export interface SheetRange {
   readonly first: SheetReference
   readonly second?: SheetReference
-  /** the text between the two ends, ':' and any spaces */
+  /** the text between the two ends, ':' with any spaces and periods */
   readonly separator: string
   readonly start: number
   readonly end: number
 }
 
-/// The formula's references with each two-ended qualified range joined.
+/// The formula's references with each two-ended range joined.
 export function scanSheetRanges(formula: string): SheetRange[] {
   const references = scanSheetReferences(formula)
   const ranges: SheetRange[] = []
@@ -208,12 +241,11 @@ export function scanSheetRanges(formula: string): SheetRange[] {
     const separator = second === undefined ? '' : formula.slice(first.end, second.start)
     const joined =
       second !== undefined &&
-      /^\s*:\s*$/.test(separator) &&
-      first.qualifier !== undefined &&
-      second.qualifier !== undefined &&
-      first.qualifier.last === undefined &&
-      second.qualifier.last === undefined &&
-      sameSheetName(first.qualifier.first, second.qualifier.first) &&
+      /^\s*\.?:\.?\s*$/.test(separator) &&
+      first.qualifier?.last === undefined &&
+      second.qualifier?.last === undefined &&
+      (second.qualifier === undefined ||
+        sameSheetName(first.qualifier?.first ?? '', second.qualifier.first)) &&
       /^\$?[A-Za-z]+\$?[0-9]+$/.test(first.address) &&
       /^\$?[A-Za-z]+\$?[0-9]+$/.test(second.address)
     if (joined) {
@@ -319,9 +351,6 @@ export function renameSheetInLinkTarget(target: string, oldName: string, newName
   const hash = target.startsWith('#') ? '#' : ''
   return hash + renameSheetInLocation(target.slice(hash.length), oldName, newName)
 }
-
-const GRID_ROWS = 1_048_576
-const GRID_COLUMNS = 16_384
 
 /// The one grid-edge rule for a shifted address (the save writer and the CLI): a range's
 /// far end pushed past the last row or column stops there, as Excel keeps

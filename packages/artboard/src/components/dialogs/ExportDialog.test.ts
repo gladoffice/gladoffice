@@ -348,3 +348,36 @@ it('PNG, PDF and SVG leave generated pages out, and Current page is the last des
   // a website has no PowerPoint tile
   expect(document.querySelector('[data-export-format="pptx"]')).toBeNull()
 }, 60_000)
+
+it('the keyboard focus stays in the footer while a video is made and after Cancel', async () => {
+  await openOn('video')
+  const button = (name: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('.modal-footer button')].find(
+      (b) => b.textContent!.trim() === name,
+    )
+  const footer = document.querySelector('.modal-footer [role="group"]')
+  button('Export')!.focus()
+  await fireEvent.click(button('Export')!)
+  await vi.waitFor(() => expect(button('Cancel')).toBeDefined())
+  // on the footer, not on Cancel: Enter still held on Export must not press it
+  expect(document.activeElement).toBe(footer)
+  button('Cancel')!.focus()
+  await fireEvent.click(button('Cancel')!)
+  await vi.waitFor(() => expect(button('Export')?.disabled).toBe(false))
+  expect(document.activeElement).toBe(footer)
+  // a focus the user has put elsewhere meanwhile stays there
+  await fireEvent.click(button('Export')!)
+  await vi.waitFor(() => expect(button('Cancel')).toBeDefined())
+  const close = document.querySelector<HTMLElement>('[data-close]')!
+  close.focus()
+  await fireEvent.click(button('Cancel')!)
+  await vi.waitFor(() => expect(button('Export')?.disabled).toBe(false))
+  expect(document.activeElement).toBe(close)
+})
+
+it('the chosen format says it is pressed', async () => {
+  await openOn('video')
+  const state = (id: string) =>
+    document.querySelector(`[data-export-format="${id}"]`)!.getAttribute('aria-pressed')
+  expect([state('video'), state('gif')]).toEqual(['true', 'false'])
+})
