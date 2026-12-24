@@ -110,8 +110,9 @@
       } catch {
         // offline or a stale chunk after a deploy: the field stays closed, a later press retries
       }
-      if (given || !loaded) return
+      if (given) return
       giveUp()
+      if (!loaded) return
     }
     open = true
   }

@@ -4689,7 +4689,9 @@ a month's grid has every day once in any time zone`.
   square, and the colour waits for it. The palette loads on the field's first open, and the
   square on More Colors' first press, so a field costs only its well when an editor opens.
   A first open still loading is given up by Escape, a press elsewhere or the well again, so a
-  slow palette never opens after the user moved on; a field given a CSS colour that is not
+  slow palette never opens after the user moved on; one that failed to load is asked for again by
+  the next press (`a palette that failed to load is asked for again by the next press`,
+  `color-dropdown-offline.test.ts`); a field given a CSS colour that is not
   `#rrggbb` (SVG's `rgba()` project background) shows it opaque in the palette (`a palette
 still loading when the user pressed Escape or clicked away does not open`,
   `color-dropdown-slow.test.ts`; `a value given as CSS rgba() shows as that colour in the
