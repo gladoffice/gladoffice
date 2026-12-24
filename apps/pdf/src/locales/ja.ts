@@ -386,7 +386,7 @@ export default {
   'dialogs.applyRedactions.submit': '適用',
   'dialogs.applyRedactions.done': '{count}件の墨消しを適用しました。',
   'dialogs.applyRedactions.pictures':
-    'マークが通常のテキストと線以外にもかかっているため、画像に変換しました：{pages}ページ',
+    '非表示のテキスト、または通常のテキストと線以外の内容を取り除く必要があったため、画像に変換しました（「テキストを認識」で再び検索できるようになります）：{pages}ページ',
   'dialogs.applyRedactions.removed': 'フォームフィールドとコメントも削除しました：{items}',
   'dialogs.applyRedactions.elsewhere': '墨消ししたテキストは次の場所に残っています：{places}',
   'dialogs.applyRedactions.unsearched': '検索していない場所：{places}',
@@ -676,6 +676,8 @@ export default {
   'protect.certifyHint': 'ドキュメントを認証し、以降の変更を制限します。',
   'protect.redactTextHint': 'テキスト上をドラッグして墨消しのマークを付けます。',
   'protect.redactAreaHint': 'ドラッグして枠を作成し、領域に墨消しのマークを付けます。',
+  'protect.redactScan':
+    'このページのテキストは非表示か画像の下にあるため、ここでは「テキストをマーク」を使用できません。「領域をマーク」を使用して、語句の上に枠を描いてください。',
   'signatures.none': 'このドキュメントには電子署名がありません。',
   'signatures.status.valid': '署名は有効です',
   'signatures.status.modified': '署名後にドキュメントが変更されました',

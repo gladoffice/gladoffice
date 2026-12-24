@@ -374,7 +374,7 @@ export default {
   'dialogs.applyRedactions.submit': '应用',
   'dialogs.applyRedactions.done': '已应用{count}处涂黑。',
   'dialogs.applyRedactions.pictures':
-    '以下页面已转换为图像，因为其上的标记涉及纯文本和线条以外的内容：第{pages}页',
+    '以下页面已转换为图像，因为需要移除隐藏文本或纯文本和线条以外的内容（使用“识别文本”可使页面重新可搜索）：第{pages}页',
   'dialogs.applyRedactions.removed': '同时移除了以下表单域和批注：{items}',
   'dialogs.applyRedactions.elsewhere': '涂黑的文字仍存在于：{places}',
   'dialogs.applyRedactions.unsearched': '未搜索：{places}',
@@ -649,6 +649,8 @@ export default {
   'protect.certifyHint': '认证文档并限制后续更改。',
   'protect.redactTextHint': '拖动选取文本，将其标记为涂黑。',
   'protect.redactAreaHint': '拖出方框，将该区域标记为涂黑。',
+  'protect.redactScan':
+    '此页面上的文本是隐藏的或位于图片下方，因此这里无法使用“标记文本”。请使用“标记区域”，在这些文字上画一个框。',
   'signatures.none': '本文档没有数字签名。',
   'signatures.status.valid': '签名有效',
   'signatures.status.modified': '签名后文档已更改',

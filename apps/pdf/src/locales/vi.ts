@@ -70,7 +70,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Sang PowerPoint',
   'ribbon.convert.toImages': 'Sang hình ảnh',
   'ribbon.convert.toText': 'Sang văn bản',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Nhận dạng văn bản',
   'ribbon.convert.extractImages': 'Trích xuất hình ảnh',
   'ribbon.convert.extractText': 'Trích xuất văn bản',
   'ribbon.review.highlight': 'Đánh dấu nổi bật',
@@ -383,7 +383,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Áp dụng',
   'dialogs.applyRedactions.done': 'Đã áp dụng {count} vùng che giấu.',
   'dialogs.applyRedactions.pictures':
-    'Đã chuyển thành hình ảnh vì có vùng đánh dấu ở đó chạm tới nhiều thứ hơn văn bản thuần và đường kẻ: trang {pages}',
+    'Đã chuyển thành hình ảnh vì phải xóa văn bản ẩn hoặc nhiều thứ hơn văn bản thuần và đường kẻ (Nhận dạng văn bản giúp tìm kiếm được trở lại): trang {pages}',
   'dialogs.applyRedactions.removed': 'Các trường biểu mẫu và nhận xét cũng đã bị xóa: {items}',
   'dialogs.applyRedactions.elsewhere': 'Văn bản đã che giấu vẫn còn trong: {places}',
   'dialogs.applyRedactions.unsearched': 'Chưa được tìm kiếm: {places}',
@@ -668,6 +668,8 @@ export default {
   'protect.certifyHint': 'Chứng nhận tài liệu và hạn chế các thay đổi về sau.',
   'protect.redactTextHint': 'Kéo qua văn bản để đánh dấu che giấu.',
   'protect.redactAreaHint': 'Kéo một khung để đánh dấu vùng cần che giấu.',
+  'protect.redactScan':
+    'Văn bản trên trang này bị ẩn hoặc nằm dưới một hình ảnh nên không thể dùng Đánh dấu văn bản ở đây. Hãy dùng Đánh dấu vùng và vẽ một khung lên các từ.',
   'signatures.none': 'Tài liệu này không có chữ ký số.',
   'signatures.status.valid': 'Chữ ký hợp lệ',
   'signatures.status.modified': 'Tài liệu đã thay đổi sau khi ký',
