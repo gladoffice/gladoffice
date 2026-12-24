@@ -103,6 +103,8 @@ vi.mock('../src/prefetch', () => ({
 }))
 
 let workspace: typeof import('../src/lib/workspace.svelte')
+const prepareReload = async () =>
+  (await import('../src/lib/workspace/state.svelte')).prepareReload()
 let shell: typeof import('../src/git-folder/shell')
 type Tab = import('../src/lib/workspace/state.svelte').Tab
 const source: OfficeFile = {
@@ -652,7 +654,7 @@ it('a tab Restore reopened and recovered after a restart still asks before its S
   const version = { id: 'c0', time: 5, message: 'Save: Report.svg' }
   const next = await shell.restoreGitVersion(tab, '/work/report', version, 'then')
   await mount(next!, next!.file!, next!.file!.bytes)
-  await workspace.prepareReload()
+  await prepareReload()
   const [, session] = vi
     .mocked(platform.settings.set)
     .mock.calls.filter(([key]) => key === 'shell.session')
