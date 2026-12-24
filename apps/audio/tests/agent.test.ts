@@ -526,6 +526,8 @@ describe('audio agent', () => {
     await expect(h.save()).rejects.toMatchObject({ name: 'AbortError' })
     await new Promise((resolve) => setTimeout(resolve))
     expect(ctx.request).toHaveBeenCalledWith('save-as')
+    // and the reason is said before the picker opens
+    expect(host.textContent).toMatch(/could not be read \(its ID3 tag has an extended header\)/)
   })
 
   it('review r11: an Info edit of an 8-bit WAV is refused at once: no writer here saves it', async () => {

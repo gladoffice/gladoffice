@@ -14,7 +14,7 @@ import type {
 import { AudioDoc, keepSourceMedia, mp3Kbps } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { EncodingId } from '@gladoffice/audio-core/sound-write'
+import type { EncodingId, HowWritten } from '@gladoffice/audio-core/sound-write'
 import type { RecoverySource } from '@gladoffice/audio-core/recovery-source'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
@@ -276,7 +276,7 @@ export async function mountEditor(
   const tagged = (
     bytes: Uint8Array,
     meta: AudioDoc['meta'],
-    how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
+    how: HowWritten = { toSource: false },
   ) => {
     const { writeSoundInfo, InfoNotWritten } = tags()
     try {
@@ -600,6 +600,8 @@ export async function mountEditor(
       // encoding under its name, so Save is Save As (One save rule)
       const unwritable = onDisk && !converted && doc.soundEdited && !sourceTarget()
       if ((foreign || unwritable) && !chosen && !options?.background) {
+        const reason = !foreign && original && tags().saveFault(original.bytes)
+        if (reason) controller.inform(controller.t('infoNotWritten', { reason }))
         // never rewritten in place silently: asked again as Save As, once this save ends
         setTimeout(() => context.request?.('save-as'))
         throw new DOMException('Save as another codec', 'AbortError')
