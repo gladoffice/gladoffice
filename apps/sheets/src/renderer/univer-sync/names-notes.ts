@@ -133,8 +133,9 @@ export function univerDefinedNames(runtime: UniverRuntime | null): UniverDefined
   ).getDefinedNames()
 }
 
-/// Snapshots the full defined-name model when it changed this session. Names
-/// scoped to a sheet map back to the file's sheet order index.
+/// Snapshots the full defined-name model when it changed this session. A scope is the
+/// sheet's position in the final tab order: a save with sheet changes writes the names
+/// after the tabs. A deleted sheet's names go with it.
 export function collectDefinedNamesState(
   runtime: UniverRuntime | null,
   state: LazyWorkbookState,
@@ -144,19 +145,14 @@ export function collectDefinedNamesState(
 } | null {
   if (!state.editJournal.definedNames.dirty) return null
   const names: { name: string; formula: string; sheetIndex?: number }[] = []
+  const tabs = runtime?.univerAPI.getActiveWorkbook()?.getSheets() ?? []
+  const position = (id: string) => tabs.findIndex((sheet) => sheet.getSheetId() === id)
   for (const defined of univerDefinedNames(runtime)) {
     const localSheetId = defined.getLocalSheetId()
     // Univer reports workbook scope as the literal string 'AllDefaultWorkbook'.
     const scoped = localSheetId !== undefined && localSheetId !== 'AllDefaultWorkbook'
-    const sheetIndex = scoped
-      ? state.file.sheets.findIndex((sheet) => sheet.id === localSheetId)
-      : -1
-    if (scoped && sheetIndex === -1) {
-      throw new Error(
-        `The defined name "${defined.getName()}" is scoped to a sheet the file does ` +
-          'not contain — it cannot be saved.',
-      )
-    }
+    const sheetIndex = scoped ? position(localSheetId) : -1
+    if (scoped && sheetIndex === -1) continue
     names.push({
       name: defined.getName(),
       formula: defined.getFormulaOrRefString().replace(/^=/, ''),

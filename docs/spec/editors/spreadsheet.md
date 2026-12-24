@@ -1913,7 +1913,10 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     read-time prefix pass leaves as it is) never silently loses one of those writes. A
     guard test refuses a literal workbook, relationships or content-types tag (such as
     `</sheets>` or `</Relationships>`) anywhere in the gateway's code, a new-package
-    template (CSV import) aside. Pivot cache definitions, like worksheets and charts, are
+    template (CSV import) aside. A sheet-scoped name is saved with the position of its
+    sheet in the final tab order, whatever tabs were added, deleted or moved; a deleted
+    sheet's names go with it. Every `workbookView` keeps its active tab and the first tab
+    in its bar. Pivot cache definitions, like worksheets and charts, are
     the parts their Office relationship names, never a folder pattern. Each relationships
     part has one id allocator per save: an id handed out early (a new sheet's, written to
     the workbook before its relationship) is reserved, so a later relationship in the same
@@ -2143,6 +2146,9 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a chain of renames rewrites each reference once` (CLI and gateway),
     `swapped tab names rewrite each reference to its own tab`,
     `a formula evicted from the grid follows a later rename` (Sheets journal),
+    `sheet-scoped names after the tabs changed are saved with the position of their sheet in the final tab order`,
+    `sheet-scoped names after the tabs changed go with their deleted sheet, and may be scoped to an added one`,
+    `every view keeps its active tab and its first tab in the bar` (`scoped-names-save.test.ts`),
     `a row inserted on a new tab named like a renamed one shifts only its own references`,
     `the rename parser reads lowercase addresses and leaves other workbooks alone`,
     `a print area set before a rename stays on its tab`,

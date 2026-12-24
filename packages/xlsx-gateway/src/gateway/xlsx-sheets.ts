@@ -434,13 +434,15 @@ export function applySheetPlanToWorkbookXml(
   )
   result = withoutEmptyWorkbookChild(result, 'definedNames')
 
-  const view = workbookElements(result, ['bookViews', 'workbookView'])[0]
-  const activeTab = view?.attributes.get('activeTab')
-  if (view && activeTab !== undefined && /^\d+$/.test(activeTab)) {
-    const mapped = oldIndexToNew(Number(activeTab))
-    const fallback = plan.order.findIndex((name) => !finalElements.get(name)?.hidden)
+  const fallback = plan.order.findIndex((name) => !finalElements.get(name)?.hidden)
+  // from the last view on, so that the spans before it stay right
+  for (const view of workbookElements(result, ['bookViews', 'workbookView']).reverse()) {
     result = editOpenTag(result, view, (tag) =>
-      setAttribute(tag, 'activeTab', String(mapped ?? Math.max(fallback, 0))),
+      ['firstSheet', 'activeTab'].reduce((edited, attribute) => {
+        const index = view.attributes.get(attribute)
+        if (index === undefined || !/^\d+$/.test(index)) return edited
+        return setAttribute(edited, attribute, String(oldIndexToNew(Number(index)) ?? fallback))
+      }, tag),
     )
   }
 
