@@ -228,7 +228,9 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   - `VLOOKUP` of an empty lookup value with column index 0 (errors.xlsx) answers `#N/A` in
     Excel, `#REF!` in Univer; `VAR.P` over a hidden-row `AGGREGATE` (functions-excel-2010.xlsx
     M22) differs from Excel in the 16th digit, visible only to `ROUND(…,12)`.
-  - IronCalc (the CLI and the recalculation overlay) still answers `#VALUE!` for 3D
+  - IronCalc (the CLI and the recalculation overlay) counts `TODAY` and `NOW` in the computer's
+    time zone (`today_and_now_are_in_the_given_time_zone`, `recalc.rs`).
+  - IronCalc still answers `#VALUE!` for 3D
     references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
     external-link cache is not used, so `IFERROR(…,0)` over it answers 0), and computes
