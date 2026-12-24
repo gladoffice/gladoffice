@@ -32,7 +32,7 @@ it('a custom footnote mark stays when its paragraph is edited, and takes no numb
       expect(again.map((mark) => mark.textContent)).toEqual(['1', '†', '*', '2'])
     }),
   )
-  expect(xml).toMatch(/<w:footnoteReference w:customMarkFollows="1" w:id="2"\/><w:t>†<\/w:t>/)
+  expect(xml).toMatch(/<w:footnoteReference w:customMarkFollows="1" w:id="2"\/><w:t[^>]*>†<\/w:t>/)
   expect(xml).toContain(`<w:footnoteReference w:customMarkFollows="1" w:id="3"/>${SYMBOL}`)
   expect(xml).toContain('<w:footnoteReference w:id="4"/>')
 })
@@ -51,8 +51,8 @@ it('a custom footnote mark is deleted text inside a tracked deletion only', asyn
       editor.commands.deleteRange({ from: after(editor, 'A'), to: after(editor, 'A') + 1 })
     }),
   )
-  expect(struck.xml).toContain('<w:delText>†</w:delText>')
-  expect(struck.xml).not.toContain('<w:t>†')
+  expect(struck.xml).toMatch(/<w:delText[^>]*>†<\/w:delText>/)
+  expect(struck.xml).not.toMatch(/<w:t[ >][^<]*†/)
 })
 
 it('an index entry keeps its switches when its paragraph is edited', async () => {
@@ -105,6 +105,41 @@ it('two mail-merge rules side by side stay two when their paragraph is edited', 
     }),
   )
   expect(fields(xml)).toEqual(fields(body))
+})
+
+describe('a field without a result', () => {
+  const simple = (instr: string) => `<w:fldSimple w:instr=" ${instr} "/>`
+  it.each([
+    ['a MERGEFIELD', field('MERGEFIELD Name')],
+    ['a MERGEFIELD with a separate', field('MERGEFIELD "First Name"', '<w:r/>')],
+    ['a simple MERGEFIELD', simple('MERGEFIELD Name')],
+    ['a REF', field('REF Target \\h')],
+    ['a simple REF', simple('REF Target')],
+    ['a DATE', field('DATE')],
+    ['a simple PAGE', simple('PAGE')],
+    ['a CITATION', field('CITATION Lee24 \\l 1033')],
+  ])('%s gets none when its paragraph is edited', async (_name, inner) => {
+    const { xml } = saved(
+      await editAndSave(p(run('Lead') + inner + run('end')), (editor) => {
+        editor.commands.insertContentAt(after(editor, 'Lead'), '!')
+      }),
+    )
+    expect([...xml.matchAll(/<w:t[ >][^<]*</g)].map((m) => m[0].replace(/<[^>]*>|</g, ''))).toEqual(
+      ['Lead!', 'end'],
+    )
+    expect(xml).toContain(/MERGEFIELD|REF|DATE|PAGE|CITATION/.exec(inner)![0])
+  })
+
+  it('text typed at its placeholder is all that is written', async () => {
+    const { xml } = saved(
+      await editAndSave(p(field('MERGEFIELD Name') + run('end')), (editor) => {
+        const at = after(editor, '«Name»')
+        editor.view.dispatch(editor.state.tr.insertText('Ann', at))
+      }),
+    )
+    expect(xml).toContain('Ann')
+    expect(xml).not.toContain('«')
+  })
 })
 
 it('a font for the high ANSI range alone stays when its paragraph is edited', async () => {

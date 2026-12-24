@@ -369,7 +369,7 @@ export function splitSdtShell(xml: string): { head: string; inner: string; tail:
       if (xml.slice(t.start, t.end).trim()) return none
       continue
     }
-    if ((t.name === 'w:sdt' || t.name === 'w:sdtContent') && t.kind !== 'empty') {
+    if (['w:sdt', 'w:sdtContent', 'w:customXml'].includes(t.name) && t.kind !== 'empty') {
       shell = true
       continue
     }
@@ -381,6 +381,7 @@ export function splitSdtShell(xml: string): { head: string; inner: string; tail:
     const outside =
       t.name === 'w:sdtPr' ||
       t.name === 'w:sdtEndPr' ||
+      t.name === 'w:customXmlPr' ||
       RANGE_MARKERS.has(t.name) ||
       /Range(?:Start|End)$/.test(t.name)
     if (!outside) {

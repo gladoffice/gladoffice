@@ -213,6 +213,14 @@ describe('splitSdtShell', () => {
     expect(splitSdtShell(open + p + paired)).toEqual({ head: open, inner: p, tail: paired })
   })
 
+  it('takes the tags of custom XML around the paragraph for the shell too', () => {
+    const open =
+      '<w:sdt><w:sdtContent><w:customXml w:element="x"><w:customXmlPr><w:attr w:name="a" w:val="b"/></w:customXmlPr>'
+    const close = '</w:customXml></w:sdtContent></w:sdt>'
+    const p = '<w:p><w:r><w:t>x</w:t></w:r></w:p>'
+    expect(splitSdtShell(open + p + close)).toEqual({ head: open, inner: p, tail: close })
+  })
+
   it('takes whitespace and comments between the closing tags into the tail', () => {
     const p = '<w:p><w:r><w:t>x</w:t></w:r></w:p>'
     const close = '</w:sdtContent>\n  <!-- end --></w:sdt>\r\n'

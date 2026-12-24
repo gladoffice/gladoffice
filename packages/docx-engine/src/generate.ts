@@ -46,6 +46,7 @@ import {
 } from './revision-xml'
 import { markerXml } from './glad/block-revision-xml'
 import { cellPlacement } from './glad/cell'
+import { ownText } from './glad/field-code'
 import { soundFormat } from './glad/format-values'
 import { ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
@@ -5975,6 +5976,10 @@ const fieldFlags = (run: Run): string =>
   (run.fldDirty ? ' w:dirty="true"' : '') + (run.fldLock ? ' w:fldLock="true"' : '')
 
 function generateRunXml(run: Run, insideLink: boolean): string {
+  if (run.fldStandIn !== undefined) {
+    const text = ownText(run)
+    return text && generateRunXml({ ...run, text, fldStandIn: undefined }, insideLink)
+  }
   const rPr = runRPrXml(run, insideLink)
 
   // Translate embedded control characters back to OOXML elements.

@@ -15,10 +15,23 @@ export function tracksEquations(xml: string): boolean {
 /** An inserted or moved-here paragraph mark: the paragraph did not exist before (Original view). */
 export function paraMarkInserted(pPr: XNode | undefined): RevisionInfo | undefined {
   const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
-  const el = pRPr ? (findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo')) : undefined
+  const inserted = pRPr && findChild(pRPr, 'w:ins')
+  const el = inserted ?? (pRPr && findChild(pRPr, 'w:moveTo'))
   if (!el) return undefined
-  const { 'w:author': author = '', 'w:date': date, 'w:id': id } = attrsOf(el)
-  return { author, ...(date ? { date } : {}), ...(id ? { id } : {}) }
+  const {
+    'w:author': author = '',
+    'w:date': date,
+    'w:id': id,
+    'w16du:dateUtc': dateUtc,
+  } = attrsOf(el)
+  return {
+    author,
+    ...(date ? { date } : {}),
+    ...(dateUtc ? { dateUtc } : {}),
+    ...(id ? { id } : {}),
+    // as a body paragraph's mark: it does not say which move it goes with
+    ...(inserted ? {} : { move: '' }),
+  }
 }
 
 /**

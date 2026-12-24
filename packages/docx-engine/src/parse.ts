@@ -382,6 +382,7 @@ import {
   keptCode,
   openFieldRuns,
   otherSimpleField,
+  resultOr,
 } from './glad/field-code'
 import { isHiddenDrawing, stripHiddenDrawings } from './glad/hidden-drawings'
 import { holdInControl } from './glad/inline-sdt'
@@ -5260,7 +5261,7 @@ function extractRuns(
     runs.push(run)
   }
   const pushZoteroCachedRuns = (part: ZoteroFieldPart, rev?: RevCtx) => {
-    const cachedRuns = fieldCachedRuns.length > 0 ? fieldCachedRuns : [{ text: fieldCached || ' ' }]
+    const cachedRuns = fieldCachedRuns.length > 0 ? fieldCachedRuns : [resultOr(fieldCached, ' ')]
     const id = zoteroField?.id ?? ctx.nextZoteroFieldId ?? 1
     if (!zoteroField) ctx.nextZoteroFieldId = id + 1
     const code = keptCode(fieldRunNodes)
@@ -5352,7 +5353,7 @@ function extractRuns(
             const name = ref[1] ?? ref[2]
             pushRun(
               {
-                text: fieldCached || name,
+                ...resultOr(fieldCached, name),
                 refField: name,
                 refInstr: fieldInstr,
                 ...(fieldDirty ? { fldDirty: true } : {}),
@@ -5421,7 +5422,7 @@ function extractRuns(
             pushRun(
               {
                 ...resultFormat(),
-                text: fieldCached || `«${merge[1] ?? merge[2]}»`,
+                ...resultOr(fieldCached, `«${merge[1] ?? merge[2]}»`),
                 instrField: fieldInstr.trim(),
                 ...(fieldDirty ? { fldDirty: true } : {}),
                 ...(fieldLock ? { fldLock: true } : {}),
@@ -5433,7 +5434,7 @@ function extractRuns(
             pushRun(
               {
                 ...resultFormat(),
-                text: fieldCached || (/^\s*IF\b/.test(mergeIf) ? ' ' : NO_FIELD_RESULT),
+                ...resultOr(fieldCached, /^\s*IF\b/.test(mergeIf) ? ' ' : NO_FIELD_RESULT),
                 instrField: mergeIf.trim(),
                 ...(fieldDirty ? { fldDirty: true } : {}),
                 ...(fieldLock ? { fldLock: true } : {}),
@@ -5462,7 +5463,7 @@ function extractRuns(
             pushRun(
               {
                 ...resultFormat(),
-                text: fieldCached || ' ',
+                ...resultOr(fieldCached, ' '),
                 instrField: fieldInstr.trim(),
                 ...(fieldDirty ? { fldDirty: true } : {}),
                 ...(fieldLock ? { fldLock: true } : {}),
@@ -5490,7 +5491,7 @@ function extractRuns(
             pushRun(
               {
                 ...resultFormat(),
-                text: fieldCached || ' ',
+                ...resultOr(fieldCached, ' '),
                 instrField: '',
                 ...(link ? { link } : {}),
               },
@@ -5697,7 +5698,7 @@ function extractRuns(
       pushRun(
         {
           ...format,
-          text: text || name,
+          ...resultOr(text, name),
           refField: name,
           refInstr: ` ${instr.trim()} `,
           ...(dirty ? { fldDirty: true } : {}),
@@ -5710,7 +5711,7 @@ function extractRuns(
       pushRun(
         {
           ...format,
-          text: text || `«${merge[1] ?? merge[2]}»`,
+          ...resultOr(text, `«${merge[1] ?? merge[2]}»`),
           instrField: instr.trim(),
           ...(dirty ? { fldDirty: true } : {}),
           ...(locked ? { fldLock: true } : {}),
@@ -5722,7 +5723,7 @@ function extractRuns(
       pushRun(
         {
           ...format,
-          text: text || ' ',
+          ...resultOr(text, ' '),
           instrField: instr.trim(),
           fldSimple: fldSimpleAttrs(node),
           ...(dirty ? { fldDirty: true } : {}),

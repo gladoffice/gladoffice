@@ -3,18 +3,21 @@
 // Word's Insert Symbol writes a w:sym there, which upstream's text of the mark cannot hold, and
 // inside a tracked deletion the mark's text is w:delText.
 import type { Run } from '../types'
-import { childrenOf, serializeXNode, type XNode } from '../xml-utils'
+import { childrenOf, nameOf, serializeXNode, type XNode } from '../xml-utils'
 import { plainText } from '../parse-xml-text'
 
-/** the mark after `ref` in its run, held as live text, and what the editor shows for it */
+/** what the editor shows for the mark after `ref` in its run, and the mark itself, held as live
+ * text, when it is more than its text */
 export function ownNoteMark(run: XNode, ref: XNode): Pick<Run, 'text' | 'noteMark'> {
   const nodes = childrenOf(run)
-  const noteMark = nodes
-    .slice(nodes.indexOf(ref) + 1)
+  const mark = nodes.slice(nodes.indexOf(ref) + 1)
+  const noteMark = mark
     .map(serializeXNode)
     .join('')
     .replace(/(<\/?w:)delText\b/g, '$1t')
-  return { text: plainText(noteMark) || (noteMark && '*'), noteMark }
+  const text = plainText(noteMark)
+  if (mark.every((node) => nameOf(node) === 'w:t')) return { text }
+  return { text: text || '*', noteMark }
 }
 
 /** the mark to write: as read, else `made` from its text */

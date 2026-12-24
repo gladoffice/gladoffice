@@ -209,3 +209,15 @@ it('typing in a run with a gradient fill keeps the gradient', async () => {
   // a colour picked over it takes its place, as in Word
   expect(await write({ color: '00FF00' })).not.toContain('gradFill')
 })
+
+it('the mark of a cell paragraph moved here says so, an inserted one does not', async () => {
+  const by = 'w:id="7" w:author="Ann" w:date="2026-01-01T00:00:00Z"'
+  const cell = (tag: string) =>
+    `<w:tc><w:p><w:pPr><w:rPr><w:${tag} ${by}/></w:rPr></w:pPr><w:r><w:t>x</w:t></w:r></w:p></w:tc>`
+  const parsed = await parseDocx(
+    await buildDocx({ bodyXml: `<w:tbl><w:tr>${cell('moveTo')}${cell('ins')}</w:tr></w:tbl>` }),
+  )
+  const ann = { author: 'Ann', date: '2026-01-01T00:00:00Z', id: '7' }
+  const marks = parsed.blocks[0]!.table!.rows[0]!.map((c) => c.richParas![0]!.paraMarkIns)
+  expect(marks).toEqual([{ ...ann, move: '' }, ann])
+})
