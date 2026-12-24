@@ -155,7 +155,9 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
       const played: EditorKind[] = ['docs', 'sheets', 'code', 'svg']
       const kinds = process.tabs
         .fileMenuState(tab)
-        .openWith.flatMap(({ kind, current }) => (!current && played.includes(kind) ? [kind] : []))
+        .openWith.flatMap(({ kind, current }) =>
+          current ? [] : played.filter((each) => each === kind),
+        )
       if (kinds.length) await process.tabs.openWith(tab, r.pick(kinds))
       else await process.tabs.reopenTab(tab, tab.kind)
     }),
