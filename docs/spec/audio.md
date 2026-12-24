@@ -487,6 +487,9 @@ selection cuts short, the buttons and time never`, `with a selection Play stops 
   cursor, Join (import a file after the end), Silence (replace the selection). Paste is
   enabled as soon as something is cut or copied; Split only with the cursor inside the
   sound. A thin line in the waveform marks where clips meet (after Split, Cut or Paste).
+  Paste goes to the cursor, also past the end of the track's sound or on an empty track, with
+  silence before it (`packages/audio-core/tests/ops-each.test.ts`: `paste at a cursor past the
+end of the track keeps the cursor, with silence before it`).
 - **Effects** on the selection or everything, each one undo step, each with a preview:
   Gain, Normalize, Fade in, Fade out, Crossfade (at the cursor, below), Loudness match (to a target in LUFS, ITU-R BS.1770
   gating), Noise reduction (spectral subtraction from a noise profile taken from a
