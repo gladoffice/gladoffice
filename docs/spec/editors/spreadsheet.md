@@ -613,7 +613,8 @@ last column (XFD) are LET names, not a column range`.
   (347.99232604148267 under fifteen decimals is 347.992326041483000, 0.0595 under `0.0%` is 6.0%,
   1.87e-8 under ten decimals is 0.0000000187), `#` decimals dropping their trailing zeros
   (3174499.9999999995 under `#0.#################` is `3174500.`, the point kept as Excel
-  keeps it), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
+  keeps it), a scientific pattern rounds its mantissa the same way (1035 under `0.00E+00` is
+  `1.04E+03`, in `TEXT` too), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
   02 to 10) gives that script's digits (123 under `[$-3000401]0` is U+0661 U+0662 U+0663;
   Persian 03 under an Arabic locale is the Eastern Arabic digits, as LibreOffice reads it); a
   `[$-411]` date spells out the Japanese era (`g` its letter, `gg` its first character, `ggg`
@@ -624,6 +625,7 @@ last column (XFD) are LET names, not a column range`.
   `display-text.test.ts`, `apps/sheets/tests/numfmt-fix.test.ts`, the reader's Rust tests):
   `keeps 15 significant digits and pads the rest with zeros`,
   `rounds the decimal digits half away from zero`,
+  `rounds the mantissa of a scientific format on its decimal digits`,
   `rebuilds tiny values numfmt prints in exponent form`,
   `drops trailing zeros down to the required decimals under # placeholders`,
   `tells calendar dates from times`,
