@@ -7,6 +7,7 @@ import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { exportStaticSvg } from '../io/svg-export'
 import { readSvgFile, serializeSvgFile } from '../io/svg-file'
 import { makeProject, rect } from '../bones/testing'
+import { MAX_LEVELS, NestedTooDeepError } from '../model/levels'
 import type { GroupNode } from '../model/types'
 import { Editor, type EditorHost } from './editor.svelte'
 import { insertAsset, insertLibraryItem } from './insert-asset'
@@ -137,6 +138,21 @@ describe('insert an SVG asset', () => {
     // one undo step takes it out again
     editor.document.undo()
     expect(editor.document.project.rootIds).toEqual(before.rootIds)
+  })
+
+  it('an asset its own group would nest too deep is refused before anything changes', () => {
+    const editor = editorWith()
+    const before = editor.document.project
+    const deep = (groups: number) => ({
+      name: 'deep.svg',
+      bytes: new TextEncoder().encode(
+        `<svg xmlns="http://www.w3.org/2000/svg">${'<g>'.repeat(groups)}<rect width="4" height="4"/>${'</g>'.repeat(groups)}</svg>`,
+      ),
+    })
+    expect(() => insertAsset(editor, deep(MAX_LEVELS - 2))).toThrow(NestedTooDeepError)
+    expect(editor.document.project).toBe(before)
+    insertAsset(editor, deep(MAX_LEVELS - 3))
+    expect(editor.document.canUndo()).toBe(true)
   })
 
   it('two inserted assets with the same gradient id keep their own colours', () => {
