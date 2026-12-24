@@ -720,22 +720,26 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       (request) => void closeSaveRef.current(request?.background === true),
     ) ?? (() => undefined)
   const gridHost = document.getElementById('univer-container')
-  const disposePictureTransfer = gridHost
-    ? installPictureTransfer(gridHost, {
-        isCellEditing: () => editingCellRef.current,
-        cellAtPoint: (x, y) => cellAtClientPoint(runtime, x, y),
-        insert: (file, anchor) => handleInsertPictureFile(visualContext(), file, anchor),
-      })
-    : () => undefined
-  const disposeWheelZoom = gridHost
-    ? installWheelZoomSteps(gridHost, {
-        isCellEditing: () => editingCellRef.current,
-        getZoom: () => runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getZoom(),
-        setZoom: (zoom) => {
-          runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.zoom(zoom)
-        },
-      })
-    : () => undefined
+  const disposePictureTransfer =
+    gridHost &&
+    installPictureTransfer(gridHost, {
+      isCellEditing: () => editingCellRef.current,
+      cellAtPoint: (x, y) => cellAtClientPoint(runtime, x, y),
+      insert: (file, anchor) => handleInsertPictureFile(visualContext(), file, anchor),
+    })
+  const disposeWheelZoom =
+    gridHost &&
+    installWheelZoomSteps(gridHost, {
+      isCellEditing: () => editingCellRef.current,
+      getZoom: () => runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getZoom(),
+      setZoom: (zoom) => {
+        runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.zoom(zoom)
+      },
+    })
+  if (gridHost && navigator.maxTouchPoints)
+    void import('../touch-scroll')
+      .then((m) => runtime.univer.onDispose(m.installTouchScroll(runtime, gridHost)))
+      .catch(() => undefined)
   let selectionAskRaf: number | null = null
   let selectionAskSettleRaf: number | null = null
   let selectionAskSettling = false
@@ -936,8 +940,8 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     selectionDisposable.dispose()
     formatEchoDisposable.dispose()
     clickDisposable.dispose()
-    disposePictureTransfer()
-    disposeWheelZoom()
+    disposePictureTransfer?.()
+    disposeWheelZoom?.()
     gridHost?.removeEventListener('pointerdown', onSelectionPointerDown, true)
     window.removeEventListener('pointermove', onSelectionPointerMove, true)
     window.removeEventListener('pointerup', finishSelectionPointer, true)

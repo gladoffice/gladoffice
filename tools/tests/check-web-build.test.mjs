@@ -236,9 +236,10 @@ test('Sheets first open excludes the workbook visuals', () => {
   assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
 })
 
-test('Sheets first open excludes the shape gallery and draw mode', () => {
+test('Sheets first open excludes the shape gallery, the draw mode and touch scrolling', () => {
   for (const module of [
     'apps/sheets/src/renderer/shape-draw.ts',
+    'apps/sheets/src/renderer/touch-scroll.ts',
     'packages/ui/src/shape-library.ts',
   ]) {
     const build = {
