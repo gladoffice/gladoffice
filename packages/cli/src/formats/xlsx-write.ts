@@ -8,7 +8,7 @@ import {
   parseCsv,
   parseCsvAuto,
   type CsvChoice,
-} from '@gladoffice/xlsx-gateway/gateway/csv-import'
+} from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { regionCsvFormats } from '@gladoffice/sheets-core/region-formats'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
@@ -24,7 +24,7 @@ import {
   nextFreeRelationshipId,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
-import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { batchCells, batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
@@ -366,6 +366,13 @@ export async function writeWorkbook(
       null,
       gateway.workbookProtectionState,
       [],
+      [],
+      [],
+      [],
+      [],
+      null,
+      null,
+      null,
       [],
       gateway.tableEdits,
     )

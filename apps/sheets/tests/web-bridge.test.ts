@@ -146,8 +146,8 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
     dispose() {}
   },
 }))
-vi.mock('@gladoffice/xlsx-gateway/gateway/csv-import', async (importOriginal) => {
-  const csv = await importOriginal<typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')>()
+vi.mock('@gladoffice/xlsx-gateway/glad/csv-import', async (importOriginal) => {
+  const csv = await importOriginal<typeof import('@gladoffice/xlsx-gateway/glad/csv-import')>()
   return {
     ...csv,
     decodeCsvBuffer: (...args: Parameters<typeof csv.decodeCsvBuffer>) => {
@@ -413,8 +413,8 @@ describe('saving through the shell', () => {
     const { DEFAULT_ZIP_LIMITS } = await import('@gladoffice/zip-gate')
     const csv = new TextEncoder().encode('Name,Count\nTea,42')
     const { blankXlsxBuffer } = await vi.importActual<
-      typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')
-    >('@gladoffice/xlsx-gateway/gateway/csv-import')
+      typeof import('@gladoffice/xlsx-gateway/glad/csv-import')
+    >('@gladoffice/xlsx-gateway/glad/csv-import')
     const engine = await loadXlsxEngine()
     try {
       worker.csvWorkbook = engine.open_csv(

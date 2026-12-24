@@ -122,3 +122,26 @@ test('an open entry its rule refuses stops the export, though the limit is in a 
   expect(await readFile(path, 'utf8')).not.toContain('99')
   expect(saved).toEqual(['regions.csv'])
 })
+
+test('the panel says that a message over 255 characters is cut', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const path = test.info().outputPath('regions.xlsx')
+  await writeFile(path, await workbook())
+  const frame = await openSheet(page, path)
+  await api(frame, "api.executeCommand('data-validation.operation.open-validation-panel', {})")
+  await frame.getByText('A1:A5', { exact: true }).click()
+  const detail = frame.locator('[data-u-comp="data-validation-detail"]')
+  await detail.getByText('Advanced options').click()
+  const message = detail.locator('input[value^="Give a whole number"]')
+  await message.fill('e'.repeat(256))
+  await expect(detail.getByRole('alert')).toContainText('255')
+  await expect
+    .poll(() =>
+      api<number>(
+        frame,
+        'return api.getActiveWorkbook().getActiveSheet().getDataValidations()[0].rule.error.length',
+      ),
+    )
+    .toBe(255)
+})
