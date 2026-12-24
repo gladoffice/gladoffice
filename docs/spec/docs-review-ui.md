@@ -50,10 +50,11 @@ An edit that deletes no commented text leaves the comment its anchor, as in Word
   painter has too. All else is content and stays: a comment, a note reference, a bookmark, a link,
   a tracked change, a field, a content control.
 - A spelling correction, Replace, Replace All, Change Case and the assistant's `findReplace` go
-  through `replaceText`: the new text takes the marks of the first text it replaces that is no
-  tracked change, and every comment that covers any part of it.
+  through `replaceText`: the new text takes the format of the first text it replaces, a link, a
+  field or a tracked change that is on all of it, and every comment that covers any part of it.
 - A comment over paragraphs that loses its first one, joined or deleted, stands at its last with
-  its reference: in the file, in Previous and Next Comment and for the assistant.
+  its reference: in the file, in Previous and Next Comment and for the assistant. Without its
+  first and its last it is saved, with its replies, at the last paragraph left between them.
 
 Acceptance criteria:
 
@@ -63,6 +64,8 @@ Acceptance criteria:
 - `an undone comment and footnote are not in the saved file` (E2E, `e2e/web/docs-review.spec.ts`)
 - `a comment stays in the list and in the file`: `through <edit>, its Undo and its Redo`,
   `on the new text, when Replace puts it over <text>`,
+  `with its reply, at the paragraph left of it when its first and its last are deleted`,
+  `and a <link, field> takes only the new text of a Replace within it`,
   `when Replace All leaves live text live, and struck text struck`,
   `and so does all else that is content, when Clear Formatting takes the format`,
   `at its paragraph when its text is typed over, and goes from the text with that`; and

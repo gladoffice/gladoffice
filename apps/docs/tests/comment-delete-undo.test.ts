@@ -366,6 +366,41 @@ describe('a comment stays in the list and in the file', () => {
     expect(await bodies(c)).toEqual(['Comment 1'])
   })
 
+  it('with its reply, at the paragraph left of it when its first and its last are deleted', async () => {
+    const c = await open(THREE)
+    act(() => c.replyToComment('1', 'Comment reply'))
+    removeParagraph(c, 'First')
+    removeParagraph(c, 'Third')
+    const saved = (await partsOf(c))('document')
+    expect(saved).toMatch(/Second<.*commentReference w:id="1".*commentReference w:id="2".*Close</)
+    expect(await bodies(c)).toEqual(['Comment 1', 'Comment reply'])
+    act(() => c.deleteComment('1'))
+    expect(await anchored(c)).toEqual([])
+    undo(c)
+    expect(await anchored(c)).toEqual(['1', '2'])
+  })
+
+  it.each([
+    ['link', '<w:hyperlink w:anchor="Mark">', '</w:hyperlink>', /<w:hyperlink.*?<\/w:hyperlink>/],
+    ['field', '<w:fldSimple w:instr=" DATE ">', '</w:fldSimple>', /<w:fldSimple.*?<\/w:fldSimple>/],
+  ])(
+    'and a %s takes only the new text of a Replace within it',
+    async (_name, open_, close, all) => {
+      const body = para(run('See ') + open_ + run('Fig 1') + close + run(' shows')) + ONE
+      const replaced = async (find: string, text: string) => {
+        const c = await open(body)
+        await replaceInPanel(c, find, text)
+        expect((await savedText(c)).split('|')[0]).toBe('See Fig 1 shows'.replace(find, text))
+        return all.exec((await partsOf(c))('document'))?.[0].replace(/<[^>]*>/g, '')
+      }
+      expect(await replaced('Fig 1', 'Fig 2')).toBe('Fig 2')
+      expect(await replaced('1', '2')).toBe('Fig 2')
+      expect(await replaced('1 shows', '2 displays')).toBe('Fig ')
+      expect(await replaced('Fig 1 shows', 'Fig 2 displays')).toBeUndefined()
+      expect(await replaced('See Fig', 'In Fig')).toBe(' 1')
+    },
+  )
+
   it('when Replace All leaves live text live, and struck text struck', async () => {
     const del = (text: string) =>
       `<w:del w:id="9" w:author="Ann"><w:r><w:delText>${text}</w:delText></w:r></w:del>`
@@ -414,6 +449,7 @@ describe('a comment stays in the list and in the file', () => {
     expect(await bodies(c)).toEqual(['Comment 1'])
     expect(await anchored(c)).toEqual(['1'])
     removeParagraph(c, 'Start')
+    expect(await bodies(c)).toEqual(['Comment 1'])
     expect(await anchored(c)).toEqual([])
     expect(commentAnchors(c.editor.state.doc)).toEqual([])
     expect(c.comments).toHaveLength(1)

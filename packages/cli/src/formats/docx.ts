@@ -288,8 +288,9 @@ export async function blankDocument(): Promise<OpenDocument> {
 
 export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const pmJson = doc.editor.getJSON()
-  const plan = doc.mods.convert.pmDocToSavePlan(pmJson as never, doc.parsed.blocks)
-  const { side } = doc
+  const { side, parsed } = doc
+  const { pmDocToSavePlan } = doc.mods.convert
+  const plan = pmDocToSavePlan(pmJson as never, parsed.blocks, undefined, side.comments)
   const sectionEdits = applySectionEdits(doc, plan)
   const options: SaveOptions = {
     ...sectionEdits.options,

@@ -18,7 +18,7 @@ it('the save plan in steps equals the plan in one go', async () => {
   const plan = pmDocToSavePlan(doc, parsed.blocks, elements)
   expect(plan.changedCount).toBeGreaterThan(0)
   expect(plan.saveBlockIndexByDocx.has(Number(paragraph.attrs!.docxIndex))).toBe(true)
-  expect(await pmDocToSavePlanInSteps(doc, parsed.blocks, elements, async () => {}, 0)).toEqual(
+  expect(await pmDocToSavePlanInSteps(doc, parsed.blocks, elements, [], async () => {}, 0)).toEqual(
     plan,
   )
 })
@@ -39,6 +39,7 @@ it('the save plan in steps gives the page back between blocks', async () => {
     doc,
     [],
     undefined,
+    [],
     async () => {
       await Promise.resolve()
       slices.push([...new Set(planned)])
