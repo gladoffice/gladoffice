@@ -11,6 +11,7 @@ import {
 registerArtboardCapabilities({
   templates: () => import('@gladoffice/templates'),
   pptx: () => import('@gladoffice/pptx-artboard'),
+  pptxOpen: () => import('@gladoffice/pptx-artboard/open'),
   pptxEmbeddedFonts: () => import('@gladoffice/pptx-artboard/embedded-fonts'),
   pptxChart: () => import('@gladoffice/pptx-artboard/chart'),
   svgSamples: () => import('@gladoffice/svg/samples'),

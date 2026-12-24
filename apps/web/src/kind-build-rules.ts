@@ -258,6 +258,20 @@ export const pdfOutput: AfterOpenRule[] = [
   { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
 ]
 
+/** the artboard editor's likely parts, for a deck and a design (`likelyAfterOpen`) */
+export const artboardLikely: AfterOpenRule[] = [
+  {
+    module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
+    why: 'Export as PDF or PNG, page thumbnails',
+  },
+  {
+    module: /\/packages\/pptx-artboard\/src\/index\.ts$/,
+    why: "the page's own PowerPoint code: its export, and a .pptx whose worker cannot run, so the first one offline finds it",
+  },
+  lazySelect("the context toolbar's fields, the font picker's script filter"),
+  ...pdfOutput,
+]
+
 /**
  * A viewer's own lazy parts, its other languages' strings left out, and the shared ones `also`
  * names (`onUseAfterOpen`; viewers.md, Budgets): what it loads to open a file of one format,

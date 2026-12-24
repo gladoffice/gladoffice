@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import { parseChartXml } from '../src/chart'
 import { buildChartSpaceXml } from '../src/chart-insert'
@@ -461,6 +459,25 @@ describe('buildChartSpaceXml style options (generate → parse round-trip)', () 
     expect(m.gapWidthPct).toBe(80)
   })
 
+  it('an empty axis <c:title> (no c:tx) reads as the "Axis Title" placeholder', () => {
+    const xml = buildChartSpaceXml({ ...BASE, valAxisTitle: 'Sales' }).replace(
+      /(<c:valAx>.*?<c:title>)<c:tx>.*?<\/c:tx>/s,
+      '$1',
+    )
+    expect(xml).toContain('<c:title>')
+    const m = parseChartXml(xml)!
+    expect(m.valAxis?.title).toBe('Axis Title')
+    expect(m.catAxis?.title).toBeUndefined()
+  })
+
+  it('a cell-linked axis title (c:tx/c:strRef) keeps its cached text', () => {
+    const xml = buildChartSpaceXml({ ...BASE, valAxisTitle: 'Sales' }).replace(
+      /(<c:valAx>.*?<c:title>)<c:tx>.*?<\/c:tx>/s,
+      '$1<c:tx><c:strRef><c:f>Sheet1!$$A$$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>Linked</c:v></c:pt></c:strCache></c:strRef></c:tx>',
+    )
+    expect(parseChartXml(xml)!.valAxis?.title).toBe('Linked')
+  })
+
   it('legendPos none writes no c:legend', () => {
     const xml = buildChartSpaceXml({ ...BASE, legendPos: 'none' })
     expect(xml).not.toContain('<c:legend>')
@@ -606,10 +623,12 @@ describe('buildChartSpaceXml 3D kinds (generate → parse round-trip)', () => {
     expect(m.rotXDeg).toBe(30)
     expect(m.series[0]!.values).toEqual([3, 1, 2])
   })
-  it('bar3D writes c:bar3DChart with three axes + c:view3D and parses back as pseudo-3D bar', () => {
+  it('bar3D writes c:bar3DChart + c:view3D as PowerPoint does and parses back as pseudo-3D bar', () => {
     const xml = buildChartSpaceXml({ kind: 'bar3D', ...data })
     expect(xml).toContain('<c:bar3DChart>')
-    expect(xml).toContain('<c:serAx>')
+    // clustered columns share one depth row: no series axis, a third axis id of 0
+    expect(xml).not.toContain('<c:serAx>')
+    expect(xml).toContain('<c:axId val="0"/></c:bar3DChart>')
     expect(xml).toContain('<c:view3D><c:rotX val="15"/>')
     const m = parseChartXml(xml)!
     expect(m.kind).toBe('bar')
@@ -773,6 +792,24 @@ describe('date axis and stacked area', () => {
       [3, 4],
       [1, 2],
     ])
+  })
+
+  it.each([
+    ['mmmm yyyy', ['January 2002', 'January 2002']],
+    ['mmmmm', ['J', 'J']],
+    ['ddd d-mmm', ['Sat 5-Jan', 'Sun 6-Jan']],
+    ['dddd, mmmm dd', ['Saturday, January 05', 'Sunday, January 06']],
+    ['d-mmm AM/PM', ['5-Jan AM/PM', '6-Jan AM/PM']],
+    ['ddmmyyyy', ['05012002', '06012002']],
+  ])('spells out month and weekday names for %s', (format, expected) => {
+    expect(parseChartXml(AREA.replace('m/d/yyyy', format))!.categories).toEqual(expected)
+  })
+
+  it('does not reread the letters of an inserted month name as tokens', () => {
+    // 37383 is 2002-05-07: "May" must not have its M turned into the month number
+    const xml = AREA.replace('37261', '37383').replace('37262', '37384')
+    expect(parseChartXml(xml.replace('m/d/yyyy', 'mmmmm d'))!.categories).toEqual(['M 7', 'M 8'])
+    expect(parseChartXml(xml.replace('m/d/yyyy', 'mmm d'))!.categories).toEqual(['May 7', 'May 8'])
   })
 
   it('leaves non-date numeric and string categories unchanged', () => {
@@ -950,6 +987,41 @@ describe('chart title and axis-title styling', () => {
       <c:catAx><c:axId val="1"/></c:catAx><c:valAx><c:axId val="2"/></c:valAx></c:plotArea></c:chart></c:chartSpace>`
     const m = parseChartXml(xml)!
     expect(m.titleBold).toBe(false)
+  })
+
+  it('a title with no b attribute: regular when its paragraph has no a:pPr, default weight otherwise', () => {
+    const chart = (title: string) =>
+      `<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+      <c:style val="2"/><c:chart>${title}<c:autoTitleDeleted val="0"/>
+      <c:plotArea><c:lineChart><c:ser><c:idx val="0"/><c:val><c:numRef><c:numCache><c:pt idx="0"><c:v>1</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser></c:lineChart>
+      <c:catAx><c:axId val="1"/></c:catAx><c:valAx><c:axId val="2"/></c:valAx></c:plotArea></c:chart></c:chartSpace>`
+    const rich = (p: string) =>
+      chart(
+        `<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/>${p}</c:rich></c:tx><c:overlay val="0"/></c:title>`,
+      )
+    const run = (rPr: string) => `<a:r>${rPr}<a:t>T</a:t></a:r>`
+    const bare = parseChartXml(rich(`<a:p>${run('<a:rPr lang="en-US"/>')}</a:p>`))!
+    expect(bare.titleBold).toBe(false)
+    expect(bare.titleFontFamily).toBe('Arial')
+    expect(parseChartXml(rich(`<a:p>${run('')}</a:p>`))!.titleBold).toBe(false)
+    expect(parseChartXml(rich(`<a:p>${run('<a:rPr lang="en-US" b="1"/>')}</a:p>`))!.titleBold).toBe(
+      true,
+    )
+    expect(
+      parseChartXml(rich(`<a:p>${run('<a:rPr><a:latin typeface="Georgia"/></a:rPr>')}</a:p>`))!
+        .titleFontFamily,
+    ).toBeUndefined()
+    expect(
+      parseChartXml(rich(`<a:p><a:pPr><a:defRPr/></a:pPr>${run('<a:rPr lang="en-US"/>')}</a:p>`))!
+        .titleBold,
+    ).toBeUndefined()
+    expect(
+      parseChartXml(rich(`<a:p><a:pPr><a:defRPr sz="1400"/></a:pPr>${run('')}</a:p>`))!.titleBold,
+    ).toBeUndefined()
+    const auto = parseChartXml(chart('<c:title><c:overlay val="0"/></c:title>'))!
+    expect(auto.title).toBe('Chart Title')
+    expect(auto.titleBold).toBeUndefined()
+    expect(auto.titleFontFamily).toBeUndefined()
   })
 
   it('parses c15 datalabelsRange cell labels when the show flag is on', () => {
@@ -1242,13 +1314,13 @@ describe('per-point picture fills (c:dPt blipFill)', () => {
 describe('chart text font, tick label position and per-point label overrides', () => {
   const wrap = (body: string) =>
     `<?xml version="1.0"?><c:chartSpace xmlns:c="c" xmlns:a="a"><c:chart><c:plotArea><c:layout/>${body}</c:plotArea></c:chart></c:chartSpace>`
-  const bar = (extra: string, axExtra = '') =>
+  const bar = (extra: string, axExtra = '', plotExtra = '') =>
     wrap(
       `<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/>
       <c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:strCache><c:pt idx="0"><c:v>S</c:v></c:pt></c:strCache></c:strRef></c:tx>${extra}
       <c:cat><c:strRef><c:strCache><c:pt idx="0"><c:v>A</c:v></c:pt><c:pt idx="1"><c:v>B</c:v></c:pt></c:strCache></c:strRef></c:cat>
       <c:val><c:numRef><c:numCache><c:pt idx="0"><c:v>24</c:v></c:pt><c:pt idx="1"><c:v>-19</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser>
-      <c:axId val="1"/><c:axId val="2"/></c:barChart>
+      ${plotExtra}<c:axId val="1"/><c:axId val="2"/></c:barChart>
       <c:catAx><c:axId val="1"/><c:axPos val="b"/>${axExtra}<c:crossAx val="2"/></c:catAx>
       <c:valAx><c:axId val="2"/><c:axPos val="l"/><c:crossAx val="1"/></c:valAx>`,
     )
@@ -1274,6 +1346,68 @@ describe('chart text font, tick label position and per-point label overrides', (
     const none = parseChartXml(bar('', '<c:tickLblPos val="none"/>'))!.catAxis
     expect(none?.tickLblHidden).toBe(true)
     expect(none?.tickLblPos).toBeUndefined()
+  })
+
+  it('reads data-label rotation, cap="all" and letter spacing from c:dLbls txPr', () => {
+    const m = parseChartXml(
+      bar(`<c:dLbls><c:txPr><a:bodyPr rot="-5400000" vert="horz"/><a:lstStyle/>
+        <a:p><a:pPr><a:defRPr sz="1800" cap="all" spc="120"/></a:pPr></a:p></c:txPr>
+        <c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/></c:dLbls>`),
+    )!
+    expect(m.dataLabelRotDeg).toBe(-90)
+    expect(m.dataLabelCaps).toBe(true)
+    expect(m.dataLabelSpcPt).toBeCloseTo(1.2, 5)
+    const plain = parseChartXml(
+      bar(`<c:dLbls><c:txPr><a:bodyPr rot="-60000000"/><a:p><a:pPr><a:defRPr spc="0"/></a:pPr></a:p></c:txPr>
+        <c:showVal val="1"/></c:dLbls>`),
+    )!
+    expect(plain.dataLabelRotDeg).toBeUndefined()
+    expect(plain.dataLabelCaps).toBeUndefined()
+    expect(plain.dataLabelSpcPt).toBeUndefined()
+  })
+
+  it('a series dLbls showing only values inherits cap/spc from the plot-level block', () => {
+    const m = parseChartXml(
+      bar(
+        `<c:dLbls><c:showVal val="1"/></c:dLbls>`,
+        '',
+        `<c:dLbls><c:txPr><a:bodyPr/><a:p><a:pPr><a:defRPr cap="all" spc="120"/></a:pPr></a:p></c:txPr><c:showVal val="1"/></c:dLbls>`,
+      ),
+    )!
+    expect(m.dataLabels).toBe(true)
+    expect(m.dataLabelCaps).toBe(true)
+    expect(m.dataLabelSpcPt).toBeCloseTo(1.2, 5)
+  })
+
+  it('a blank title paragraph stays an empty line; an all-blank title is dropped', () => {
+    const title = (paras: string) =>
+      parseChartXml(
+        bar('').replace(
+          '<c:plotArea>',
+          `<c:title><c:tx><c:rich>${paras}</c:rich></c:tx></c:title><c:plotArea>`,
+        ),
+      )!.title
+    const blank = '<a:p><a:endParaRPr lang="en-US"/></a:p>'
+    const run = (t: string) => `<a:p><a:r><a:t>${t}</a:t></a:r></a:p>`
+    expect(title(run('A') + blank + run('B'))).toBe('A\n\nB')
+    expect(title(blank)).toBeUndefined()
+  })
+
+  it('reads cap="all" and spc on the category axis labels and the title', () => {
+    const m = parseChartXml(
+      bar(
+        '',
+        `<c:txPr><a:bodyPr rot="-60000000"/><a:p><a:pPr><a:defRPr sz="1800" cap="all" spc="120"/></a:pPr></a:p></c:txPr>`,
+      ).replace(
+        '<c:plotArea>',
+        `<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="2160" b="1" cap="all" spc="120"/></a:pPr><a:r><a:rPr lang="en-US"/><a:t>Output</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:plotArea>`,
+      ),
+    )!
+    expect(m.catAxis?.labelCaps).toBe(true)
+    expect(m.catAxis?.labelSpcPt).toBeCloseTo(1.2, 5)
+    expect(m.title).toBe('Output')
+    expect(m.titleCaps).toBe(true)
+    expect(m.titleSpcPt).toBeCloseTo(1.2, 5)
   })
 
   it('per-point c:dLbl flags, size and color override the series block', () => {
@@ -1462,23 +1596,55 @@ describe('series-level data-label format and box', () => {
   })
 })
 
-describe('chart text options', () => {
-  it('writes the chart text size, colour and typeface as the chart space txPr', () => {
-    const xml = buildChartSpaceXml({
-      kind: 'bar',
-      categories: ['Q1', 'Q2'],
-      series: [{ name: 'S', values: [1, 2] }],
-      offset: { x: 0, y: 0, cx: 1, cy: 1 },
-      defaultTextPt: 16,
-      defaultTextColor: '#16302B',
-      fontFamily: 'Georgia',
-    })
-    expect(xml).toMatch(
-      /<\/c:chart><c:txPr>.*sz="1600".*16302B.*typeface="Georgia".*<\/c:txPr><\/c:chartSpace>/,
-    )
+describe('parseChartXml: data table and value cache format', () => {
+  const xml = `<?xml version="1.0"?><c:chartSpace xmlns:c="c" xmlns:a="a"><c:chart><c:plotArea><c:layout/>
+<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/>
+<c:ser><c:idx val="0"/>
+  <c:cat><c:strRef><c:f>x</c:f><c:strCache><c:ptCount val="2"/><c:pt idx="0"><c:v>A</c:v></c:pt><c:pt idx="1"><c:v>B</c:v></c:pt></c:strCache></c:strRef></c:cat>
+  <c:val><c:numRef><c:f>y</c:f><c:numCache><c:formatCode>0.0%</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>0.5</c:v></c:pt><c:pt idx="1"><c:v>0.6</c:v></c:pt></c:numCache></c:numRef></c:val>
+</c:ser><c:axId val="1"/><c:axId val="2"/></c:barChart>
+<c:catAx><c:axId val="1"/><c:crossAx val="2"/></c:catAx>
+<c:valAx><c:axId val="2"/><c:numFmt formatCode="0.0%" sourceLinked="1"/><c:crossAx val="1"/></c:valAx>
+<c:dTable><c:showHorzBorder val="1"/><c:showVertBorder val="0"/><c:showOutline val="1"/><c:showKeys val="1"/>
+  <c:spPr><a:ln><a:solidFill><a:srgbClr val="D9D9D9"/></a:solidFill></a:ln></c:spPr>
+  <c:txPr><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1197"><a:solidFill><a:srgbClr val="595959"/></a:solidFill></a:defRPr></a:pPr></a:p></c:txPr>
+</c:dTable>
+</c:plotArea></c:chart></c:chartSpace>`
+
+  it('reads c:dTable flags, text style and border color', () => {
     const m = parseChartXml(xml)!
-    expect(m.defaultTextPt).toBe(16)
-    expect(m.defaultTextColor?.toUpperCase()).toBe('#16302B')
-    expect(m.fontFamily).toBe('Georgia')
+    expect(m.dataTable).toEqual({
+      showKeys: true,
+      horzBorder: true,
+      vertBorder: false,
+      outline: true,
+      sizePt: 11.97,
+      textColor: '#595959',
+      lineColor: '#D9D9D9',
+    })
+  })
+
+  it('keeps the value cache formatCode on the series', () => {
+    const m = parseChartXml(xml)!
+    expect(m.series[0]!.valFmt).toBe('0.0%')
+    expect(
+      parseChartXml(
+        xml.replace('<c:formatCode>0.0%</c:formatCode>', '<c:formatCode>General</c:formatCode>'),
+      )!.series[0]!.valFmt,
+    ).toBeUndefined()
+    expect(
+      parseChartXml(xml.replace(/<c:dTable>[\s\S]*<\/c:dTable>/, ''))!.dataTable,
+    ).toBeUndefined()
+  })
+})
+
+describe('seriesless chart', () => {
+  it('keeps a plot with no c:ser as a chart model (title survives, no series)', () => {
+    const m = parseChartXml(
+      `<c:chartSpace xmlns:c="c" xmlns:a="a"><c:chart><c:title><c:tx><c:rich><a:p><a:r><a:t>Orders</a:t></a:r></a:p></c:rich></c:tx></c:title><c:plotArea><c:barChart><c:barDir val="col"/><c:axId val="1"/><c:axId val="2"/></c:barChart><c:catAx><c:axId val="1"/><c:delete val="1"/></c:catAx><c:valAx><c:axId val="2"/><c:delete val="1"/></c:valAx></c:plotArea></c:chart></c:chartSpace>`,
+    )
+    expect(m).not.toBeNull()
+    expect(m!.series).toEqual([])
+    expect(m!.title).toBe('Orders')
   })
 })

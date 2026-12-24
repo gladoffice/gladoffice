@@ -293,8 +293,8 @@ export default {
   'Editable slides (.pptx)': 'Slaid boleh diedit (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint menggantikan {count} kesan animasi dengan kesan lain atau melangkaunya',
-  'Changed charts saved without their Excel data: {count}':
-    'Carta diubah yang disimpan tanpa data Excelnya: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'Carta yang diubah hanya mengekalkan nilainya dalam Excel, tanpa formula atau helaian lain: {count}',
   'Pictures without alt text: {list}': 'Imej tanpa teks alternatif: {list}',
   'Picture|missing alt text': 'Imej',
   '{count} more|missing alt text': '{count} lagi',

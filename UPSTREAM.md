@@ -18,9 +18,9 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 136           |
-| pptx-engine  | `2490e20db8`    | open          |
-| pptx-ops     | `2490e20db8`    | open          |
-| pptx-render  | `2490e20db8`    | open          |
+| pptx-engine  | `6f20ab6380`    | 190           |
+| pptx-ops     | `6f20ab6380`    | 21            |
+| pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `6f20ab6380`    | 5585          |
 | docx-engine  | `2490e20db8`    | open          |
 
@@ -47,7 +47,7 @@ would say so.
 Each engine has a line of vendor commits: upstream's package alone at one commit, after a few
 mechanical rules (`vendorText` in `tools/upstream.mjs`: the package scope, our type checker and
 TypeScript version, the `Buffer` import where the code runs in a browser, a temp folder for the
-tests, and the notice in a file the rules changed). They are parents of our own commits, so git
+tests, the names the PowerPoint engine writes into people's files, and the notice in a file the rules changed). They are parents of our own commits, so git
 merges from the right base in any full clone. **Merge a branch that holds one with a merge
 commit; a rebase, a squash or a cherry-pick loses it.** If that happened, run `update` with the
 commit in the table above again (`init` if the engine has no vendor commit left).
@@ -64,14 +64,16 @@ git log --oneline <commit in the table>..upstream/main -- packages/<engine>   # 
 node tools/upstream.mjs update <engine> <new upstream commit>
 ```
 
-The command takes only a commit of `upstream/main` that is newer than the last one. It writes the
-vendor commit, merges it and prints the conflict places. Then:
+The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
+again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the conflict places. Then:
 
 1. Resolve them: read why each side changed the line, and use the order above.
 2. `bun install --lockfile-only` if a `package.json` changed; check a new dependency's licence and
    add it to NOTICE.md.
 3. `bun run --filter @gladoffice/<engine> typecheck`, the same for the packages and apps that
    import it, and their tests.
+   A kind that is renamed or new (a transition, an effect, a chart) is often no type error in
+   them: import real files with the old and the new engine and compare the result.
 4. Set the engine's commit and changed lines in the table, and correct its list below.
    `bun run check:upstream` prints the number.
 5. `bun run check:licence-headers`, then `git commit` (the merge message is ready).
@@ -134,6 +136,79 @@ Per engine: file, why, and the test that fails without it.
 - `tests/canvas-rebuild.test.ts`, `tests/links.test.ts`, `tests/rebuild.test.ts`: a saved `<w:p>` has a
   `w14:paraId`, which is our docx-engine's.
 - Given up: our wording of the note on repeated headers; upstream's says the same.
+
+### pptx-engine
+
+The package's entry is `src/glad/index.ts`: upstream's functions, with ours around those that
+open, delete a slide or a comment, write a chart or an animation. Beside them stand chart builds
+by category and series (`chart-build.ts`), a chart's text (`chart-text.ts`), the workbook a changed
+chart keeps (`chart-book.ts`, `chart-cells.ts`), links to a deleted
+slide (`slide-links.ts`), the authors of deleted comments (`comment-authors.ts`), the check of
+each changed part before a save (`save-check.ts`), the order of a changed slide's children
+(`slide-order.ts`).
+
+- `src/zip.ts`: attributes in one spelling when a part is read, and prefixes renamed then and not
+  when the file is opened, so a part nobody edited keeps its bytes
+  (`tests/glad/corpus-save.test.ts`), our zip limits, the checksum for a browser. Tests: `tests/glad/quotes.test.ts`, `tests/glad/single-quoted-attributes.test.ts`,
+  `tests/glad/zip-limits.test.ts`, `tests/glad/browser-boundary.test.ts`. GenOffice's names for its
+  SmartArt are read as ours, and an edited diagram's parts written so (`src/glad/diagram-ids.ts`,
+  `src/dgm-write.ts`). Test: `tests/glad/diagram-ids.test.ts`.
+- `src/parse.ts`, `src/placeholder.ts`: the parser that keeps a master's tree for every slide. Test:
+  `tests/glad/parse-memo.test.ts`. In `parse.ts` also a SmartArt node filled with a picture. Test:
+  `packages/pptx-artboard/tests/smartart.test.ts`.
+- `src/index.ts`: `openPptx` can give the main thread back between two slides; a slide that hides
+  the master's graphics hides its footers too (`packages/pptx-artboard/tests/background.test.ts`);
+  a layout's placeholder without a frame takes its master's, as in `src/layout.ts`
+  (`tests/glad/layout-frames.test.ts`); the text of merged cells; a save checks what it writes
+  (`tests/glad/save-check.test.ts`), leaves a list of content types nobody edited as it is
+  (`tests/content-types-prune.test.ts` has it edited first), and puts a changed slide's children in
+  order (`tests/glad/narration-timing.test.ts`).
+- `src/generate.ts`, `src/index.ts`, `src/media-insert.ts`, `src/table-edit.ts`, `src/theme-apply.ts`,
+  `src/animation.ts`: text of the document never reaches `String.replace` as a pattern. Test:
+  `tests/glad/replacement-patterns.test.ts`.
+- `src/generate.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
+- `src/animation.ts`: a deleted chart takes its `p:bldGraphic` along. Test:
+  `tests/glad/animation-chart-build.test.ts`.
+- `src/chart.ts`: what a series and a label carry beyond upstream's model (`src/glad/chart-style.ts`),
+  and the legend of flat horizontal bars, reversed only beside the plot. Tests:
+  `tests/chart-series-legend.test.ts`, where upstream reverses it everywhere, and
+  `packages/pptx-render/tests/glad/chart.test.ts`.
+- `src/insert.ts`: a picture already in the deck keeps its part's extension. Test:
+  `tests/glad/picture-ext.test.ts`.
+- `src/xml-utils.ts`: a line break in an attribute. Test: `packages/pptx-artboard/tests/save.test.ts`.
+  A renamed prefix is renamed in `mc:Ignorable` too (`src/glad/prefix-lists.ts`). Test:
+  `tests/glad/prefix-lists.test.ts`.
+- `tests/embedded-fonts.test.ts` (its fixture is well-formed here, as a save checks it), `tests/clipboard-quoted-rid.test.ts`, `tests/ole-insert.test.ts`: a part
+  is read with its attributes in double quotes (`src/zip.ts`).
+- `package.json`: @noble/hashes and fflate stand in for Node's crypto and zlib; esbuild for our tests;
+  `sideEffects`, so a bundle leaves out what it does not use.
+
+### pptx-ops
+
+`src/glad/ops.ts` registers each op of ours over upstream's, or around it; `src/glad/guide.ts` holds
+our words in upstream's prompt files, and its test names each one whose place upstream has changed.
+
+- `src/ops/index.ts`, `src/op-docs.ts`: one import each, and our words on the way in. Tests:
+  `tests/glad/ops.test.ts`, `tests/glad/guide.test.ts`.
+- `src/ops/insert-ops.ts`: the chart's text, legend and labels for `addChart`. Test:
+  `tests/glad/ops.test.ts`.
+- `src/ops/slide-ops.ts`: `resolveLayoutPath` is exported. Test: `tests/glad/layout-ops.test.ts`.
+- `src/ops/table-ops.ts`: `resolveChart` is exported. Test: `tests/glad/ops.test.ts`.
+- `tests/op-docs-sync.test.ts`: our three layout ops have their headings in our guide.
+- `tests/connector-group-follow.test.ts`: attributes in double quotes, as in pptx-engine.
+
+### pptx-render
+
+The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's chart layout.
+
+- `src/build-chart.ts`: `dashArray` is exported, a label's own separator, no more x labels of a
+  scatter chart than fit, and room for a line's legend key beside the plot. Test: `tests/glad/chart.test.ts`.
+- `src/build-slide.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
+- `src/preset-geometry.ts`: the rounded callout as one outline. Test: `tests/glad/callout.test.ts`.
+- `src/render-tree.ts`: a marker's symbol, and the line and marker of a legend key. Test:
+  `tests/glad/chart.test.ts`.
+- `package.json`: `image-dpi` is exported, for packages/docs-core and the CLI; `sideEffects`, as in pptx-engine. `tsconfig.json`: no `baseUrl`,
+  which our TypeScript refuses.
 
 ### xlsx-gateway
 

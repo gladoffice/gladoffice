@@ -54,7 +54,14 @@ import { isNumberField, numberInputGroup } from './form'
 import { tableXml } from './table'
 import { writeTableStyle } from './table-styles'
 import { writeTableImages } from './table-images'
-import { chartAreaXml, chartOptions, chartStyleXml, comboXml } from './chart'
+import {
+  chartAreaXml,
+  chartOptions,
+  chartStyleXml,
+  comboXml,
+  noChartBooks,
+  type ChartBooks,
+} from './chart'
 import { urlBytes } from './media'
 import { patchMediaTimingXml } from './media-timing'
 import { writeComments } from './comments'
@@ -237,6 +244,8 @@ export async function writeElements(
   pages: string[] = [],
   /** text boxes written as their slide layout's placeholders, by element id */
   placeholders?: Map<string, PlaceholderSlot>,
+  /** the workbooks of the charts that came from the file */
+  books: ChartBooks = noChartBooks,
 ): Promise<Written> {
   const written: Written = []
   for (const top of elements) {
@@ -332,6 +341,7 @@ export async function writeElements(
               path,
               new TextEncoder().encode(chartAreaXml(chartStyleXml(xml, el.chart), el.chart)),
             )
+            if (!books(el, path)) notice.push({ page: index, kind: 'workbook', element: name })
           }
       } else if (el.type === 'table') {
         let missingImage = false

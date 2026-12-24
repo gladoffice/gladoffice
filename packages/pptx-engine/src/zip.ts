@@ -9,13 +9,15 @@ import { Buffer } from 'buffer'
  * unmodified entries are written back byte-for-byte (handled by the patch layer).
  * This module only handles reading and metadata.
  */
+import { ownDiagramIds } from './glad/diagram-ids'
+import { plainAttributes } from './glad/quotes'
+import { trustParts } from './glad/save-check'
 import JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
-import { sha256 } from '@noble/hashes/sha2.js'
-import { bytesToHex } from '@noble/hashes/utils.js'
+import { createHash } from './glad/node-crypto'
 import { XMLParser } from 'fast-xml-parser'
 import type { SlideSize } from './types'
-import { asXmlNode, xmlArray } from './xml-utils'
+import { asXmlNode, canonicalizeNsPrefixes, xmlArray } from './xml-utils'
 
 const relsParser = new XMLParser({
   ignoreAttributes: false,
@@ -67,14 +69,13 @@ export function assertZipWithinLimits(zip: JSZip): void {
 
 export class PackageArchive {
   private constructor(
-    private readonly zip: JSZip,
     /** Original bytes of every entry, keyed by path inside the zip */
     readonly entries: Map<string, Uint8Array>,
     readonly originalHash: string,
   ) {}
 
   static async open(bytes: Uint8Array): Promise<PackageArchive> {
-    const originalHash = bytesToHex(sha256(bytes))
+    const originalHash = createHash('sha256').update(bytes).digest('hex')
     // The declared-size pass below is advisory; this metered gate is the one
     // that holds when a part lies about its size (GH #759, measured at
     // 1.2 GB of RSS from a 1.1 MB deck).
@@ -88,7 +89,10 @@ export class PackageArchive {
       if (file.dir) continue
       entries.set(name, await file.async('uint8array'))
     }
-    return new PackageArchive(zip, entries, originalHash)
+    // The JSZip object is not kept: it pins the caller's compressed bytes (a second copy of
+    // every part next to the inflated entries) and nothing reads it after this point — saves
+    // rebuild the package from `entries`.
+    return trustParts(new PackageArchive(entries, originalHash))
   }
 
   has(path: string): boolean {
@@ -99,7 +103,8 @@ export class PackageArchive {
   readText(path: string): string | null {
     const bytes = this.entries.get(path)
     if (!bytes) return null
-    return Buffer.from(bytes).toString('utf8')
+    const text = Buffer.from(bytes).toString('utf8')
+    return plainAttributes(ownDiagramIds(canonicalizeNsPrefixes(text)))
   }
 
   readBytes(path: string): Uint8Array | null {

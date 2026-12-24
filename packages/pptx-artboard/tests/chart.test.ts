@@ -71,8 +71,8 @@ describe('Office chart fidelity', () => {
     expect(s).toContain('#0B7A75')
     expect(s).toContain('#E07A1F')
     const n = node(7)
-    // noFill series: only the trendline connects points; the second line is its legend sample
-    expect(n.polylines).toHaveLength(2)
+    // noFill series: only the trendline connects points
+    expect(n.polylines).toHaveLength(1)
     expect(n.polylines[0]!.dash).toBeDefined()
     const [x1, y1, x2, y2] = n.polylines[0]!.points
     const urban = n.markers.slice(0, 8)
@@ -97,15 +97,14 @@ describe('Office chart fidelity', () => {
     expect(at('Urban routes')).toBeLessThan(at('Rural routes'))
     expect(at('Rural routes')).toBeLessThan(at('Linear (Urban routes)'))
     // the entry's sample is the trendline's own dashed line, inside the chart
-    const sample = n.polylines[1]!
-    expect(sample.dash).toEqual(n.polylines[0]!.dash)
-    expect(sample.color.toUpperCase()).toBe('#0B7A75')
-    expect(sample.points[1]).toBe(sample.points[3])
+    const sample = n.swatches[2]!
+    expect(sample.line!.dash).toBeDefined()
+    expect(sample.line!.dash).toEqual(n.polylines[0]!.dash)
     const label = n.labels[at('Linear (Urban routes)')]!
-    expect(label.x).toBeGreaterThan(sample.points[2]!)
+    expect(label.x).toBeGreaterThan(sample.x + sample.w)
     expect(label.y).toBeLessThan(600)
     // marker-only series show their marker colours
-    expect(n.swatches.map((s) => s.color.toUpperCase())).toEqual(['#0B7A75', '#E07A1F'])
+    expect(n.swatches.map((s) => s.color.toUpperCase())).toEqual(['#0B7A75', '#E07A1F', '#0B7A75'])
     // a named trendline shows its own name
     const named = parseChartXml(
       xml(7).replace(
@@ -177,7 +176,7 @@ describe('Office chart fidelity', () => {
 
   it('Office pie labels sit outside the slices', () => {
     const n = node(5)
-    expect(model(5).dataLabelPos).toBe('outEnd')
+    expect(model(5).pieLabelPos).toBe('outEnd')
     const w = n.wedges![0]!
     const texts = n.labels.filter((l) => /%/.test(l.text) || /,$/.test(l.text))
     expect(texts.length).toBeGreaterThanOrEqual(5)

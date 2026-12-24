@@ -4,7 +4,7 @@
  * placeholder (lstStyle defRPr default colors) to avoid a circular dependency.
  */
 import { type Theme, resolveSchemeColor, sysColorHex } from './theme'
-import { asXmlNode, type XmlNode } from './xml-utils'
+import { asXmlNode, percentFraction, srgbHexValue, xmlArray, type XmlNode } from './xml-utils'
 
 /**
  * Resolve a color node + modifiers: srgbClr/schemeClr/sysClr, supporting alpha
@@ -23,9 +23,9 @@ export function resolveColorNode(
     mods = asXmlNode(n['a:srgbClr'])
     // A missing val must stay unresolved: '#' + String(undefined) is the truthy string
     // '#UNDEFINED', which hexToRgb then reinterprets as an authored colour (an empty
-    // val yields '#000000'). Unresolvable is what the sibling branches already return.
-    const raw = String(mods['@_val'] ?? '')
-    if (raw) base = '#' + raw.toUpperCase()
+    // val yields '#000000'). A val that is not six hex digits is the same trap.
+    // Unresolvable is what the sibling branches already return.
+    base = srgbHexValue(mods['@_val'])
   } else if (n['a:schemeClr']) {
     mods = asXmlNode(n['a:schemeClr'])
     base = resolveSchemeColor(String(mods['@_val']), theme, phClr)
@@ -242,21 +242,41 @@ const PRESET_COLORS_LOWER = new Map<string, string>(
   Object.entries(PRESET_COLORS).map(([k, v]) => [k.toLowerCase(), v]),
 )
 
-/** Apply lumMod/lumOff/tint/shade/satMod/alpha modifiers (percentages, in units of 1/1000%). */
+/** Apply lumMod/lumOff/tint/shade/satMod/alpha modifiers (ST_Percentage: 1/1000 % or "50%"). */
 export function applyColorMods(hex: string, mods: XmlNode | undefined): string {
   let { r, g, b } = hexToRgb(hex)
-  const pct = (k: string): number | undefined => {
-    const v = asXmlNode(mods?.[k])['@_val']
-    return v != null ? (parseInt(String(v), 10) || 0) / 100000 : undefined
+  // Repeated modifiers apply in order: multipliers compound, offsets add, alpha is
+  // overridden (Google Slides exports two alpha children; PowerPoint keeps the last).
+  const vals = (k: string): number[] =>
+    xmlArray(mods?.[k])
+      .map((n) => n['@_val'])
+      .filter((v) => v != null)
+      .map((v) => percentFraction(v) ?? 0)
+  const last = (k: string): number | undefined => {
+    const v = vals(k)
+    return v.length ? v[v.length - 1] : undefined
   }
-  const lumMod = pct('a:lumMod')
-  const lumOff = pct('a:lumOff')
-  const shade = pct('a:shade')
-  const tint = pct('a:tint')
+  const product = (k: string): number | undefined => {
+    const v = vals(k)
+    return v.length ? v.reduce((a, b) => a * b, 1) : undefined
+  }
+  const sum = (k: string, rawDivisor?: number): number | undefined => {
+    const v = xmlArray(mods?.[k])
+      .map((n) => n['@_val'])
+      .filter((raw) => raw != null)
+      // hueOff is an angle in 1/60000 degree, everything else is a percentage
+      .map((raw) =>
+        rawDivisor ? (parseInt(String(raw), 10) || 0) / rawDivisor : (percentFraction(raw) ?? 0),
+      )
+    return v.length ? v.reduce((a, b) => a + b, 0) : undefined
+  }
+  const lumMod = product('a:lumMod')
+  const lumOff = sum('a:lumOff')
+  const shade = product('a:shade')
+  const tint = product('a:tint')
   // SmartArt colorful cycles rotate node colors via HSL offsets (hueOff 1/60000 deg, satOff 1/1000 %)
-  const hueOffV = asXmlNode(mods?.['a:hueOff'])['@_val']
-  const hueOff = hueOffV != null ? (parseInt(String(hueOffV), 10) || 0) / 60000 : undefined
-  const satOff = pct('a:satOff')
+  const hueOff = sum('a:hueOff', 60000)
+  const satOff = sum('a:satOff')
   if ((hueOff != null && hueOff !== 0) || (satOff != null && satOff !== 0)) {
     const { h, s, l } = rgbToHsl(r, g, b)
     const h2 = (((h + (hueOff ?? 0) / 360) % 1) + 1) % 1
@@ -267,7 +287,7 @@ export function applyColorMods(hex: string, mods: XmlNode | undefined): string {
     b = rgb2.b
   }
   // satMod (frequent in theme gradient templates): HSL saturation multiplier
-  const satMod = pct('a:satMod')
+  const satMod = product('a:satMod')
   if (satMod != null) {
     const { h, s, l } = rgbToHsl(r, g, b)
     const rgb2 = hslToRgb(h, Math.max(0, Math.min(1, s * satMod)), l)
@@ -307,12 +327,12 @@ export function applyColorMods(hex: string, mods: XmlNode | undefined): string {
       .map((v) => v.toString(16).padStart(2, '0'))
       .join('')
       .toUpperCase()
-  const alpha = pct('a:alpha')
+  const alpha = last('a:alpha')
   if (alpha != null && alpha < 1) {
-    out += Math.round(alpha * 255)
-      .toString(16)
-      .padStart(2, '0')
-      .toUpperCase()
+    // Broken input can carry a negative (or non-finite) alpha; clamping keeps the
+    // suffix two hex digits, where Math.round(-2.5 * 255) used to write "-27D".
+    const byte = Math.max(0, Math.min(255, Math.round(alpha * 255)))
+    out += byte.toString(16).padStart(2, '0').toUpperCase()
   }
   return out
 }
@@ -341,6 +361,11 @@ function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: n
   else if (max === g) h = ((b - r) / d + 2) / 6
   else h = ((r - g) / d + 4) / 6
   return { h, s, l }
+}
+
+export function hexLuminance(hex: string): number {
+  const { r, g, b } = hexToRgb(hex)
+  return rgbToHsl(r, g, b).l
 }
 
 /** Scale HSL luminance by a factor (legacy chart-style monochrome ramps). */

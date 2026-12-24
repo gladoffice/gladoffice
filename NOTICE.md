@@ -745,5 +745,6 @@ and is not shipped; the generated text is.
 `tools/ooxml-validate/schemas` contains the ISO/IEC 29500-4:2016 (ECMA-376 Part 4,
 Transitional) XML Schema files for PresentationML and DrawingML, as distributed in the
 python-docx repository (ref/xsd), with one marked local amendment (see
-`tools/ooxml-validate/README.md`). They are used only by tests and development tooling and
-are not shipped in the application.
+`tools/ooxml-validate/README.md`). `am3d.xsd` there is the 3D model schema of Microsoft's
+[MS-ODRAWXML], used under Microsoft's Open Specifications terms. They are used only by tests
+and development tooling and are not shipped in the application.

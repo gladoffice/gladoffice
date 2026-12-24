@@ -13,6 +13,7 @@ export type { FeatureSwitch }
 // the build view of a kind and the rules several kinds share: kind-build-rules.ts (with its .ts
 // extension, because Node reads this file directly)
 import {
+  artboardLikely,
   artboardOnUse,
   artboardWorkerParts,
   artboardWorkers,
@@ -718,14 +719,7 @@ export const kindBuild = {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
     firstOpenMs: 6970,
-    likelyAfterOpen: [
-      {
-        module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
-        why: 'Export as PDF or PNG, page thumbnails',
-      },
-      lazySelect("the context toolbar's fields, the font picker's script filter"),
-      ...pdfOutput,
-    ],
+    likelyAfterOpen: artboardLikely,
     onUseAfterOpen: artboardOnUse,
     workersOnUse: artboardWorkers,
     workerPartsOnUse: artboardWorkerParts,
@@ -764,14 +758,7 @@ export const kindBuild = {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
     firstOpenMs: 6970,
-    likelyAfterOpen: [
-      {
-        module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
-        why: 'Export as PDF or PNG, page thumbnails',
-      },
-      lazySelect("the context toolbar's fields, the font picker's script filter"),
-      ...pdfOutput,
-    ],
+    likelyAfterOpen: artboardLikely,
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: artboardWorkers,
     workerPartsOnUse: artboardWorkerParts,
