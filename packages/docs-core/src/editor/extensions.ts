@@ -42,7 +42,6 @@ import {
 import {
   DropCapExtension,
   EaHintQuotesExtension,
-  MoveRevisionExtension,
   PPrChangeExtension,
   ParaBorderMergeExtension,
   ParaMarkDelExtension,
@@ -309,7 +308,6 @@ export const editorExtensions = withHtmlInertAttributes([
   DropCapExtension,
   ParaBorderMergeExtension,
   SdtExtension,
-  MoveRevisionExtension,
   PPrChangeExtension,
   ParaMarkDelExtension,
   RevisionOriginalExtension,

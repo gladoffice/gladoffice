@@ -124,7 +124,7 @@ describe('hidden rows and columns on paper', () => {
       installPageBreakPreview(
         { univerAPI: { registerComponent: () => ({ dispose() {} }) } } as never,
         sheet as never,
-        { paperSize: 9 },
+        resolveEffectivePageSetup({ paperSize: 9 }, null, null),
         { rowBreaks: [], colBreaks: [] },
         { rows: 40, columns: 9 },
         'p',

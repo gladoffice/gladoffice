@@ -12,6 +12,7 @@ import {
   parseRange,
   rangeCellCount,
 } from './cell-address'
+import { replaceOccurrences } from './occurrences'
 import { computeSortChanges } from './sort-range'
 import { MAX_THEN_BY, sortKeys, sortKeysLabel } from './sort-keys'
 import {
@@ -21,6 +22,8 @@ import {
   THEME_SHORTHAND_PATTERN,
   THEME_SLOT_NAMES,
 } from './style-color'
+
+export { replaceOccurrences }
 
 const MAX_GRID_ROWS = 1_048_576
 const MAX_GRID_COLUMNS = 16_384
@@ -1717,6 +1720,8 @@ export type CellContentOperation = SetCellOperation | SetFormulaOperation | Clea
  * instead of per-cell edits. */
 export type PrimitiveOperation =
   | CellContentOperation
+  /** `typed`: a text find_replace leaves, read as if it were typed */
+  | (SetCellOperation & { typed: true })
   | FormatRangeOperation
   | FillRangeOperation
   | CopyRangeOperation
@@ -2141,22 +2146,6 @@ export function sortOpLabel(op: SortRangeOperation): string {
   return `Sort ${op.range} by ${sortKeysLabel(sortKeys(op))}`
 }
 
-export function replaceOccurrences(
-  text: string,
-  find: string,
-  replace: string,
-  matchCase: boolean,
-): string {
-  // An empty needle matches every gap (split('') / /(?:)/gi): callers validate
-  // non-empty via the find_replace schema, but a direct call must stay a no-op
-  // rather than corrupting the cell — mirrors lazy-find's empty-needle guard.
-  if (!find) return text
-  if (matchCase) return text.split(find).join(replace)
-  const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  // Callback form: a literal `$` in the replacement must stay literal.
-  return text.replace(new RegExp(escaped, 'gi'), () => replace)
-}
-
 export type ExpandCellReader = (
   address: string,
   sheetId: string,
@@ -2433,7 +2422,13 @@ export function expandToPrimitiveOps(
           }
           if (next === null || next === content) continue
           countCell()
-          expanded.push({ op: 'set_cell', sheetId: operation.sheetId, address, value: next })
+          expanded.push({
+            op: 'set_cell',
+            sheetId: operation.sheetId,
+            address,
+            value: next,
+            typed: true,
+          })
         }
       }
     } else if (operation.op === 'sort_range') {

@@ -49,6 +49,7 @@ import {
   addToDictionary,
   replaceSpelling,
   spellLanguages,
+  systemChecksSpelling,
   toggleSpellLanguage,
   type SpellTarget,
 } from './desktop-spelling'
@@ -104,10 +105,28 @@ function enterFirstTableCell(editor: Editor) {
     )
   }
 }
+/** Spelling Language, when the checker has any to offer. */
+function spellLanguageItem(lang: Lang): ContextMenuItem[] {
+  const languages = spellLanguages()
+  if (!languages?.available.length) return []
+  const names = new Intl.DisplayNames([lang], { type: 'language', fallback: 'code' })
+  return [
+    {
+      id: 'spellLanguage',
+      label: translate(lang, 'appSpellLanguage'),
+      spelling: true,
+      children: languages.available.map((code) => ({
+        id: `spellLanguage-${code}`,
+        label: `${languages.active.includes(code) ? '✓ ' : ''}${names.of(code) ?? code}`,
+        checked: languages.active.includes(code),
+        spelling: true,
+        run: () => toggleSpellLanguage(code),
+      })),
+    },
+  ]
+}
 /** desktop-electron.md, Spelling in the documents editor */
 function spellingItems(target: SpellTarget, lang: Lang): ContextMenuItem[] {
-  const languages = spellLanguages()
-  const names = new Intl.DisplayNames([lang], { type: 'language', fallback: 'code' })
   const suggestions = target.suggestions.map((to, at) => ({
     id: `spellSuggestion${at}`,
     label: to,
@@ -125,22 +144,7 @@ function spellingItems(target: SpellTarget, lang: Lang): ContextMenuItem[] {
       spelling: true,
       run: () => addToDictionary(target.word),
     },
-    ...(languages?.available.length
-      ? [
-          {
-            id: 'spellLanguage',
-            label: translate(lang, 'appSpellLanguage'),
-            spelling: true,
-            children: languages.available.map((code) => ({
-              id: `spellLanguage-${code}`,
-              label: `${languages.active.includes(code) ? '✓ ' : ''}${names.of(code) ?? code}`,
-              checked: languages.active.includes(code),
-              spelling: true,
-              run: () => toggleSpellLanguage(code),
-            })),
-          },
-        ]
-      : []),
+    ...spellLanguageItem(lang),
     { id: 'separator-spelling', label: '', separator: true },
   ]
 }
@@ -486,5 +490,11 @@ export function contextMenuItems(
       run: props.onNewComment,
     }),
   )
+  // no word is found misspelled there with languages Windows checks itself, so the menu's
+  // spelling entries never come: the languages could not be changed
+  if (!menu.spell && systemChecksSpelling()) {
+    const language = spellLanguageItem(lang)
+    if (language.length) items.push(separator('spelling'), ...language)
+  }
   return items
 }

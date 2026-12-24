@@ -79,18 +79,23 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   one decodes the whole file. The scoring is the one Sheets used for CSV, moved here
   (`detectLegacyEncoding`), and `preferred` (from the UI language: `zh` → GB18030,
   `zh-TW` → Big5, `ja` → Shift-JIS, `ko` → EUC-KR; `LEGACY_ENCODING_BY_LANG`) breaks
-  ties. GB18030 reads the bytes of Shift-JIS and EUC-KR text as ideographs too, so the
-  score counts kana and the most frequent hangul syllables above an ideograph: Japanese
-  and Korean text is told from GBK by its bytes, whatever the UI language (2026-11-12,
-  found by the conversion matrix). Bopomofo scores below zero: it is how Big5 reads GBK's full-width
-  punctuation, so GBK prose with “” —— …… is not taken for Big5 (2026-11-18, found by the
-  text corpus). An accented Latin letter inside a word (letters on both sides, one of them
-  ASCII: München, Fläche, Ação) scores above an ideograph: its byte and the next letter
-  form a valid GBK or Big5 pair, and without this Western Windows-1252 text (a German CSV,
-  the US Census county file) opened as Chinese, whatever the UI language (2026-11-19,
-  found by the Sheets corpus). An emoji or dingbat (U+1F000–U+1FAFF, U+2600–U+27BF) scores above two of any other
-  character: GB18030 writes it in four bytes, which UTF-16 reads as two rare ideographs, and
-  a GB18030 file holding little more than an emoji opened as UTF-16 LE (2026-12-09). Sheets' CSV import calls the same function; the duplicate is deleted
+  ties. **The score** (2026-12-24; one rule in place of a list of cases) is how much of a
+  reading is everyday text. An ASCII character, or a character the encoding's everyday rows
+  hold, is worth the bytes it was written in; a rare one is worth nothing; a broken or control
+  one costs ten. The everyday rows are where each standard put its common characters: the signs
+  and the first level of ideographs, or the hangul syllables (`EVERYDAY_ROWS`). The bytes of
+  one encoding's everyday text fall mostly outside another's rows, so GBK, Big5, Shift-JIS and
+  EUC-KR are told apart by the bytes, with or without the UI language. Korean and Chinese share
+  their rows: a frequent hangul syllable counts more, another a little less, than an ideograph.
+  In Western text an accented letter or sign stands beside ASCII letters (Köln, d’onde,
+  ¿Puedo), while the halves of a double-byte character stand beside each other: beside one
+  letter it is worth its byte, inside a word half a byte more, alone half. UTF-16 comes last: any
+  two ASCII letters are also one of its ideographs, and `&` or `'` beside a letter one of its
+  dingbats, so it wins only over readings that are not text. A whole UTF-8 sequence hardly ever
+  occurs by chance, so a UTF-8 file cut inside a character stays UTF-8. Central European,
+  Cyrillic and Greek code pages are not offered: such a file opens as Western, which keeps every
+  byte, sign and column, never as East Asian text. A text of two or three characters can still
+  be read wrong. Sheets' CSV import calls the same function; the duplicate is deleted
   (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
   `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
   `Modified by GladOffice.`; when the gateway cannot import the platform package without
@@ -131,9 +136,11 @@ Code & Text (`apps/code`):
   (coordinator decision, 2026-12-07: a file is never rewritten in another encoding unasked):
   the save fails with "Not saved: some characters do not exist in {encoding}. Choose another
   encoding under Save with encoding." (`notInEncoding`), the status line shows the same, and
-  the tab stays unsaved. A background recovery capture is declined meanwhile (retried later,
-  never shown as an error): a UTF-8 recovery copy would let a restored tab save over the file
-  in another encoding.
+  the tab stays unsaved. The recovery copy is in UTF-8 meanwhile (quality.md, Recovery copies)
+  and names both encodings in its type
+  (`text/plain;x-save-encoding=utf-8;x-chosen-encoding=windows-1252`): the restored tab keeps
+  the chosen encoding, so its Save still writes that or nothing, and its first Save asks where
+  (`saveAsFirst`), so the file is never rewritten in another encoding unasked.
 - A capture written in an encoding other than UTF-8 (a recovery copy or a saved file) names
   it in its type (`text/plain;x-save-encoding=gb18030`); a tab restored from it after a
   reload reads it in that encoding and keeps it as the save encoding, so the next Save does
@@ -158,6 +165,12 @@ Acceptance (`packages/platform/tests/text.test.ts`):
 
 - `GBK, Big5, Shift-JIS and EUC-KR text is detected and decoded`
 - `Shift-JIS and EUC-KR text is told from GBK by its kana and hangul, without a hint`
+- (`text-detection.test.ts`, a table of eight Western languages, Chinese in both scripts,
+  Japanese, Korean, Czech, Polish, Russian and Greek; each as a line, a list, CSV, quoted CSV,
+  code, SQL, HTML and long prose, at even and odd lengths, with every UI language) `… files
+open as Western`, `… files open in their own encoding, whatever the UI language`, `… files
+open as Western, never as East Asian text`, `small Western files with quotes and & keep their
+encoding`, `a UTF-8 file cut inside a character stays UTF-8`
 - `the preferred encoding breaks a tie between legacy encodings`
 - `UTF-16 without a BOM is detected in both byte orders`
 - `binary bytes are still refused`
@@ -180,6 +193,7 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `the outline goes to a heading's own line in a mixed file` (`apps/code/tests/chrome.test.ts`)
 - `an unedited file is saved byte for byte`
 - `a recovery copy keeps the chosen save encoding after a reload`
+- `text the chosen encoding cannot hold is in a UTF-8 recovery copy, which keeps the choice`
 - `a file's own charset parameter is not a save encoding the user chose`
 
 Acceptance (`apps/sheets/tests/csv-import.test.ts`, existing tests keep passing):
@@ -646,7 +660,7 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   kept in Excel's cells (2026-12-22).
 
 Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`,
-`packages/pdf2docx/tests/convert-pages.test.ts`):
+`packages/pdf2docx/tests/glad/convert-pages.test.ts`):
 
 - `AVIF, TIFF, HEIC and PSD pictures are decoded before they become PDF pages`
 - `the picture decoder loads only for those formats`
@@ -656,7 +670,7 @@ Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.t
 - `Excel carries the running header as each sheet’s print header, page number as &P`
 - `a two-page letterhead loses only the lines that became the header` and
   `only numbers that count with the pages are page numbers without a seat`
-  (`packages/pdf2docx/tests/furniture.test.ts`)
+  (`packages/pdf2docx/tests/glad/furniture.test.ts`)
 
 E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
 
@@ -1311,7 +1325,8 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   as it was unless the user picks it. A signed OpenDocument file
   (`META-INF/documentsignatures.xml`) is one too. A file protected with a password hides its
   signature from the shell, so its editor tells once the password is given
-  (`EditorContext.onSigned`). A signed file nobody edited is written as its own bytes,
+  (`EditorContext.onSigned`), and its recovery copy, which holds no signature, says so for a
+  tab restored from it (`OfficeFile.signedInside`). A signed file nobody edited is written as its own bytes,
   its signature kept; saved as another type it is a new file without one. An AI's save shows
   only the picker, and an AI edit in a git folder makes no version before the user's own Save
   has written the file. A tab reopened on other bytes of a signed file (its hidden data removed,
@@ -1331,6 +1346,8 @@ of its signature` (`apps/docs/tests/docs-save-as.test.ts`); `a signed file reope
 bytes, its hidden data removed or an earlier version, still says so`
 (`apps/web/tests/workspace-save-as.test.ts`); `an AI edit of a signed file makes no version, and
 opens no save picker, until the user saved it` (`apps/web/tests/workspace-git-folder.test.ts`);
+`a protected file whose package is signed still says so when its recovery copy is restored`
+(`apps/web/tests/workspace-save-as.test.ts`);
 `an edit of a signed file warns that its signature is removed, one of an unsigned file does not`
 (`packages/cli/tests/macros.test.ts`).
 

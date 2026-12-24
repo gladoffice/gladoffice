@@ -32,6 +32,8 @@ import {
 import Chrome from '../src/chrome/Chrome.svelte'
 import RibbonItem from '../src/chrome/RibbonItem.svelte'
 import { runChromeCommand } from '../src/chrome/commands'
+import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
+import '@univerjs/sheets-filter/facade'
 import { SheetsChrome } from '../src/chrome/store.svelte'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 import { ribbonDispatch, type RibbonDispatchDeps } from '../src/renderer/app/ribbon-dispatch'
@@ -215,13 +217,13 @@ describe('Ribbon view toggles', () => {
     }
   })
 
-  it('toggle-page-break-preview draws manual boundaries and removes every overlay when switched off', () => {
+  it('toggle-page-break-preview draws manual boundaries and removes every overlay when switched off', async () => {
     const f = fixture()
     f.state.sheetPageBreaks.set('data', { rowBreaks: [5], colBreaks: [3] })
     const floats = floatLayers(f)
     const app = appDispatch(f)
     app.run('toggle-page-break-preview')
-    expect([...app.previewSheets()]).toEqual(['data'])
+    await vi.waitFor(() => expect([...app.previewSheets()]).toEqual(['data']))
     expect(
       activePageLayoutEcho({ ...f.refs, pageBreakPreviewSheets: app.previewSheets() })
         .pageBreakPreview,
@@ -249,18 +251,37 @@ describe('Ribbon view toggles', () => {
     expect(f.messages.at(-1)).toBe(t('appPageBreakPreviewOff'))
   })
 
+  it('a filter draws the pages of the preview again', async () => {
+    const f = ribbonOpsFixture(true, (univer) => univer.registerPlugin(UniverSheetsFilterPlugin))
+    fixtures.push(f)
+    f.pageBreaks.layers.current.set('data', [])
+    let shown: boolean[] = []
+    f.pageBreaks.draw = () => {
+      shown = [1, 2, 3].map((row) => f.sheet().getSheet().getRowVisible(row))
+    }
+    f.sheet()
+      .getRange('A1:A4')
+      .setValues([['x'], ['a'], ['b'], ['a']])
+    const filter = f.sheet().getRange('A1:A4').createFilter()!
+    filter.setColumnFilterCriteria(0, { colId: 0, filters: { filters: ['a'] } })
+    await settle()
+    expect(shown).toEqual([true, false, true])
+    filter.remove()
+    await settle()
+    expect(shown).toEqual([true, true, true])
+  })
+
   it.each(['file', 'index'] as const)(
     'toggle-page-break-preview explains the missing %s and leaves the preview off',
-    (missing) => {
+    async (missing) => {
       const f = fixture()
       if (missing === 'file') f.refs.lazyWorkbookRef.current = null
       const app = appDispatch(f)
       app.run('toggle-page-break-preview')
+      const why = t(missing === 'file' ? 'appPageSetupNeedsFile' : 'appBreaksNeedIndexed')
+      await vi.waitFor(() => expect(f.messages.at(-1)).toBe(why))
       expect([...app.previewSheets()]).toEqual([])
       expect(app.layers.current.size).toBe(0)
-      expect(f.messages.at(-1)).toBe(
-        t(missing === 'file' ? 'appPageSetupNeedsFile' : 'appBreaksNeedIndexed'),
-      )
     },
   )
 })

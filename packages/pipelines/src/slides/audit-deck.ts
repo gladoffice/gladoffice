@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { elementDurableId, openPptx, slideDurableId } from '@gladoffice/pptx-engine'
+import {
+  elementDurableId,
+  openPptx,
+  slideDurableId,
+  type OpenedPptx,
+} from '@gladoffice/pptx-engine'
 import {
   buildRenderSlide,
   EMU_PER_PX_96,
@@ -26,9 +31,15 @@ export interface DeckAuditPage {
  */
 export async function auditDeck(
   bytes: Uint8Array,
-  opts: { metrics?: FontMetricsProvider; only?: number } = {},
+  opts: {
+    metrics?: FontMetricsProvider
+    only?: number
+    /** runs on the opened deck first, so that its ids are the caller's */
+    prepare?: (opened: OpenedPptx) => void
+  } = {},
 ): Promise<DeckAuditPage[]> {
   const opened = await openPptx(bytes)
+  opts.prepare?.(opened)
   const fitWidthPx = opened.deck.size.cx / EMU_PER_PX_96
   const sizes = new Map<string, ImageSize | null>()
   const sizeOf = (mediaRef: string): ImageSize | undefined => {

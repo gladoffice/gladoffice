@@ -26,6 +26,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { HeuristicMetrics } from '@gladoffice/pptx-render'
 import { extract } from '@gladoffice/pdf2docx'
+import { renderPageAsShownPng } from '@gladoffice/pdf2docx/render-as-shown'
 import { assertAllowed, isAllowed, type PathContext } from '../fs'
 import { CliError, EXIT, type ErrorHints } from '../result'
 
@@ -33,6 +34,7 @@ const INVALID: ErrorHints = { reason: 'invalid_argument' }
 import { imageSize } from './image-size'
 import { readImageSource } from './image-source'
 import { assertPdfExportable, loadPdfium } from './pdf'
+import { ownIds } from './pptx'
 
 /**
  * The app measures text with the system fonts it indexes at startup; the CLI
@@ -405,7 +407,7 @@ export async function replaceSlideFromSpec(
 }
 
 export function auditDeckBytes(bytes: Uint8Array, only?: number): Promise<DeckAuditPage[]> {
-  return auditDeck(bytes, { metrics, ...(only === undefined ? {} : { only }) })
+  return auditDeck(bytes, { metrics, prepare: ownIds, ...(only === undefined ? {} : { only }) })
 }
 
 /**
@@ -476,7 +478,7 @@ export async function rasterizePdf(
     const out: RasterizedPage[] = []
     for (let i = 0; i < count; i++) {
       if (only !== undefined && i !== only) continue
-      const r = extract.renderPageAsShownPng(m, doc, i, scale)
+      const r = renderPageAsShownPng(m, doc, i, scale)
       if (!r) throw new CliError(EXIT.conversion, `could not render page ${i + 1}`)
       out.push({ index: i, png: r.data, width: r.pixelWidth, height: r.pixelHeight })
     }

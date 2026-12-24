@@ -160,7 +160,9 @@ describe('find_replace large-range expansion', () => {
       [{ op: 'find_replace', sheetId: 's1', range: 'A1:A3', find: 'x', replace: 'y' }],
       (address) => (address === 'A2' ? { value: 'x marks' } : { value: null }),
     )
-    expect(expanded).toEqual([{ op: 'set_cell', sheetId: 's1', address: 'A2', value: 'y marks' }])
+    expect(expanded).toEqual([
+      { op: 'set_cell', sheetId: 's1', address: 'A2', value: 'y marks', typed: true },
+    ])
   })
 
   it('passes ranges above the expansion cap through range-level, without reading cells', () => {

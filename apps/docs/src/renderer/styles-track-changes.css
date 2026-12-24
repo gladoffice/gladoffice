@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Whole-paragraph revisions and deleted paragraph marks in the Markup views
+/* Revisions of whole blocks and of paragraph marks in the Markup views
    (docs/spec/docs-word-fidelity.md, 10); loaded right after styles.css. */
 
-/* All Markup: an inserted or deleted paragraph looks like inserted or deleted text */
+/* All Markup: an inserted or deleted table, picture or equation looks like inserted or deleted text */
 .doc-block-ins {
   color: var(--docs-paper-rev-ink);
   text-decoration: underline;
@@ -29,14 +29,19 @@
 .rev-display-simple .doc-block-del,
 .rev-balloon .doc-block-del,
 .rev-display-original .doc-block-ins,
+.rev-display-original .doc-para-ins-collapse,
 .rev-display-none .doc-para-del-collapse,
 .rev-display-simple .doc-para-del-collapse {
   display: none;
 }
 
-/* a paragraph whose mark is deleted joins the next paragraph in the final views:
-   its text and the next paragraph's run on in one line (22-accept-across); list
-   items keep their own lines (their markers need a block box) */
+/* a paragraph whose mark is deleted joins the next paragraph in the final views, and one
+   whose mark is inserted joins it in Original: its text and the next paragraph's run on in
+   one line (22-accept-across); list items keep their own lines (their markers need a block box) */
+.rev-display-original :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-ins:not(.doc-para-ins-collapse),
+.rev-display-original
+  :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-ins:not(.doc-para-ins-collapse)
+  + :is(p, h1, h2, h3, h4, h5, h6),
 .rev-display-none :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse),
 .rev-display-simple :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse),
 .rev-display-none

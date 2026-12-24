@@ -44,6 +44,7 @@ import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/conver
 import { setLazyMediaHashes } from '@gladoffice/docs-core/editor/extensions'
 import {
   cancelPhasedContent,
+  isContentHeld,
   isPhasedContentPending,
   waitForFullContent,
 } from '@gladoffice/docs-core/phased-content'
@@ -353,7 +354,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
 export function printDoc(ctx: FileActionContext): void {
   if (!ctx.doc) return
   // the print sheet prints the live preview pages: needs the whole document mounted
-  if (isPhasedContentPending(ctx.editor?.view)) {
+  if (isPhasedContentPending(ctx.editor?.view) || isContentHeld(ctx.editor?.view)) {
     void waitForFullContent(ctx.editor?.view).then(() => printDoc(ctx))
     return
   }

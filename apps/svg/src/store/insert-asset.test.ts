@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { LibraryInsertItem } from '@gladoffice/platform'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { exportStaticSvg } from '../io/svg-export'
+import { readSvgFile, serializeSvgFile } from '../io/svg-file'
 import { makeProject, rect } from '../bones/testing'
 import type { GroupNode } from '../model/types'
 import { Editor, type EditorHost } from './editor.svelte'
@@ -51,6 +52,70 @@ function editorWith(host: Partial<EditorHost> = {}) {
 }
 
 describe('insert an SVG asset', () => {
+  it("a drawing with an Inkscape file's layers inserted opens again", () => {
+    const editor = editorWith()
+    insertAsset(editor, {
+      name: 'Ink.svg',
+      bytes: new TextEncoder().encode(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"' +
+          ' xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"' +
+          ' xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.0.dtd">' +
+          '<g inkscape:label="Layer 1"><path d="M0 0L9 9Z" sodipodi:nodetypes="ccc"/></g></svg>',
+      ),
+    })
+    const file = serializeSvgFile(editor.document.project)
+    expect(readSvgFile(file, 'a.svg').fromMetadata).toBe(true)
+    expect(file).toContain('inkscape:label="Layer 1"')
+  })
+
+  it('an asset brings the kept definitions its shapes use', () => {
+    const editor = editorWith()
+    insertAsset(editor, {
+      name: 'Dots.svg',
+      bytes: new TextEncoder().encode(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><defs>' +
+          '<pattern id="dots" width="4" height="4"><circle r="1"/></pattern></defs>' +
+          '<rect width="9" height="9" fill="url(#dots)"/></svg>',
+      ),
+    })
+    expect(exportStaticSvg(editor.document.project)).toMatch(
+      /<pattern id="dots".*<rect[^>]*fill="url\(#dots\)"/s,
+    )
+  })
+
+  it('two inserted assets whose kept markup has the same ids keep their own', () => {
+    const editor = editorWith()
+    const asset = (color: string) =>
+      new TextEncoder().encode(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">' +
+          `<switch><g><linearGradient id="g"><stop stop-color="${color}"/></linearGradient>` +
+          '<rect width="9" height="9" fill="url(#g)"/></g></switch>' +
+          '<circle id="c" r="2"><animate id="one" attributeName="r" to="3" dur="1s"/>' +
+          '<animate attributeName="r" to="1" begin="one.end" dur="1s"/></circle><use href="#c"/></svg>',
+      )
+    insertAsset(editor, { name: 'Red.svg', bytes: asset('red') })
+    insertAsset(editor, { name: 'Blue.svg', bytes: asset('blue') })
+    const written = new DOMParser().parseFromString(
+      exportStaticSvg(editor.document.project),
+      'image/svg+xml',
+    )
+    const ids = Array.from(written.querySelectorAll('[id]'), (element) => element.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    const colours = Array.from(written.querySelectorAll('switch rect'), (element) => {
+      const id = /#([^)]+)/.exec(element.getAttribute('fill')!)![1]!
+      return written.getElementById(id)!.firstElementChild!.getAttribute('stop-color')
+    })
+    expect(colours).toEqual(['red', 'blue'])
+    const circles = Array.from(written.querySelectorAll('circle'))
+    for (const circle of circles)
+      expect(circle.lastElementChild!.getAttribute('begin')).toBe(
+        `${circle.firstElementChild!.id}.end`,
+      )
+    expect(Array.from(written.querySelectorAll('use'), (use) => use.getAttribute('href'))).toEqual(
+      circles.map((circle) => `#${circle.id}`),
+    )
+  })
+
   it('an asset is inserted as one centred, selected group of editable shapes', () => {
     const editor = editorWith()
     const before = editor.document.project

@@ -269,6 +269,9 @@ export async function confirmHtmlExport(frame: EditorRoot): Promise<void> {
     .click()
 }
 
+/** File › Save alone: not Save As…, Save as template or Save with note… */
+export const SAVE_ITEM = /^Save( (Ctrl\+|⌘)S)?$/
+
 /** File › `name`, or File › `submenu` ▸ `name` (Music's File › Export ▸) */
 export async function fileMenuItem(page: Page, name: RegExp, submenu?: RegExp): Promise<void> {
   const frame = await activeEditor(page)

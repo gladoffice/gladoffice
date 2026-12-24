@@ -92,7 +92,8 @@ export function markSaved(tab: Tab, rev: number | undefined): void {
 /** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
 export function serialize(
   tab: Tab,
-  background = false,
+  /** a recovery copy; `small`: again, as storage had no room for the last */
+  background: boolean | 'small' = false,
   format?: string,
   agent = false,
   /** the font embedding Save As chose (docs/spec/font-embedding.md, 2) */
@@ -108,24 +109,32 @@ export function serialize(
   // a legacy editor's capture holds at least what it reported before it was asked
   const asked = tab.editRev
   return new Promise<OfficeFile>((resolve, reject) => {
-    const resolved = ({ rev, ...file }: EditorCapture) => {
+    // the mark is the tab's to give: an editor may answer with the fields of the copy it opened
+    const resolved = ({ rev, signedInside: _, ...file }: EditorCapture) => {
       // a recovery capture that answers with the very bytes of a capture the host keeps (an
       // unchanged SVG) never takes that capture's id: the host keeps only the other one
       if (ArrayBuffer.isView(file.bytes) && !(background && captures.has(file.bytes)))
         captures.set(file.bytes, { id: requestId, rev: typeof rev === 'number' ? rev : asked })
       resolve(file)
     }
-    requests.set(requestId, { tabId: tab.id, resolve: resolved, reject, timer: 0, background })
+    requests.set(requestId, {
+      tabId: tab.id,
+      resolve: resolved,
+      reject,
+      timer: 0,
+      background: !!background,
+    })
     armCaptureTimeout(requestId)
     tab.send({
       type: 'serialize',
       requestId,
-      background,
+      background: !!background,
       ...(format ? { format } : {}),
       ...(agent ? { agent } : {}),
       ...(fonts ? { fonts } : {}),
       ...(copy ? { copy } : {}),
       ...(ownFormat ? { ownFormat } : {}),
+      ...(background === 'small' ? { small: true } : {}),
     })
   })
 }
@@ -192,6 +201,7 @@ export async function noteBase(tab: Tab): Promise<void> {
 export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   tab.recoveryFile = recovery
   tab.copiedRev = tab.editRev
+  if (recovery.signedInside) tab.signedInside = true
   // its edits were made on another file than the tab's: a Save asks first
   const own = tab.file?.bytes
   if (own && recovery.base) {
@@ -225,6 +235,9 @@ export const unsavedEdit = (tab: Tab): boolean => tab.dirty && tab.editRev !== t
 
 /** A recovery copy waits for input to rest at most this long (docs/spec/quality.md). */
 const RECOVERY_MAX_WAIT_MS = 15_000
+/** after a try that took longer than a second, none for three times that, at most 20 s */
+const SLOW_COPY_MS = 1000
+const COPY_REST_MAX_MS = 20_000
 /** tabs whose recovery copy waits for input to rest, with what must still hold when it may run */
 const resting = new Map<Tab, () => boolean>()
 
@@ -241,35 +254,69 @@ export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
     scheduleIdle(() => {
       const still = resting.get(tab)
       resting.delete(tab)
-      if (still?.()) void autosave(tab)
+      // the 15 s capture asks again
+      if (still?.() && performance.now() >= tab.copyRestsUntil) void autosave(tab)
     }, 1000),
   )
 }
 
+/** `captured` as the tab's recovery copy: what its next Save asks first stays so when restored. */
+export const recoveryCopy = (tab: Tab, captured: OfficeFile): OfficeFile => ({
+  ...captured,
+  ...(tab.saveAsFirst ? { saveAsFirst: true as const } : {}),
+  ...(tab.signedInside ? { signedInside: true as const } : {}),
+  ...(tab.baseDigest ? { base: tab.baseDigest } : {}),
+})
+
 async function persistRecovery(tab: Tab): Promise<void> {
+  const started = performance.now()
+  const { touched } = tab
+  tab.touched = false
+  let stored = false
   try {
-    const captured = await serialize(tab, true)
+    let file = recoveryCopy(tab, await serialize(tab, true))
     if (tab.closed) return
-    // a tab that never saves over its file unasked stays so when restored from this copy
-    const file = {
-      ...captured,
-      ...(tab.saveAsFirst ? { saveAsFirst: true as const } : {}),
-      ...(tab.baseDigest ? { base: tab.baseDigest } : {}),
+    try {
+      await platform.autosave.put(file)
+    } catch (error) {
+      if (tab.kind !== 'image' || (error as { code?: unknown }).code !== 'quota-exceeded')
+        throw error
+      // the flat picture may fit where its layers do not (docs/spec/image-editor.md, Recovery copies)
+      file = recoveryCopy(tab, await serialize(tab, 'small'))
+      if (tab.closed) return
+      await platform.autosave.put(file)
     }
-    await platform.autosave.put(file)
+    stored = true
     // a separate record: never the tab's own file (docs/spec/shell.md, Save state)
     tab.recoveryFile = file
     tab.copiedRev = captureRev(file) ?? tab.editRev
     tab.lastAutosaveError = undefined
     scheduleSession()
   } catch (error) {
+    tab.touched ||= touched
     // an editor that cannot capture now (busy, or edits still landing) is asked again later
     if (error instanceof BackgroundCaptureDeferred || isPlatformCancellation(error)) return
     const message = messageForError(error)
     if (message !== tab.lastAutosaveError)
       notify(() => t('recoveryFailed', { name: tab.title, error: message }), true)
     tab.lastAutosaveError = message
+  } finally {
+    const now = performance.now()
+    const took = now - started
+    // nobody waits for a hidden page, which may be gone at any moment
+    const rests = took > SLOW_COPY_MS && !(stored && document.hidden)
+    tab.copyRestsUntil = rests ? now + Math.min(COPY_REST_MAX_MS, 3 * took) : 0
   }
+}
+
+/** The page is hidden: a copy at once of what no copy holds, also after one still being made. */
+export async function copyHidden(tab: Tab): Promise<void> {
+  const uncopied = () => unsavedEdit(tab) || (tab.dirty && tab.touched)
+  tab.copyRestsUntil = 0
+  if (!uncopied()) return
+  const { running } = tab.recovery
+  await autosave(tab)
+  if (running && uncopied()) await autosave(tab)
 }
 
 /** What a finished save says: written, downloaded, or downloaded because the picker failed. */

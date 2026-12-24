@@ -99,7 +99,7 @@ async function read(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const password = flagString(args, 'password')
-  const path = resolveInput(file, ctx, 'docx', password)
+  const path = resolveInput(file, ctx, 'docx')
   const input = await docsInput(path, password)
   const { docx } = input
   const doc = await openDocument(docx)
@@ -141,7 +141,7 @@ async function check(
   password: string | undefined,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx, 'docx', password)
+  const path = resolveInput(file, ctx, 'docx')
   // a .gladdoc is checked as a package first (a merge left a conflict marker): those issues
   // come alone, as its docx cannot be read until they are fixed
   const gladdoc = await readGladdoc(path)
@@ -189,7 +189,7 @@ async function apply(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const password = flagString(args, 'password')
-  const path = resolveInput(file, ctx, 'docx', password)
+  const path = resolveInput(file, ctx, 'docx')
   assertOfficeOut(args, 'docx', path, 'gladdoc')
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'docs')

@@ -218,12 +218,14 @@ limit of a field does not cut its formatted number`); a comb with too few cells,
     `1.500`, which may be either amount (`a form whose fields are all drawn again keeps the
 number format of the others`, `apps/pdf/tests/engine/form-text.test.ts`; `filling a name in
 another script keeps the number format of the amount beside it`, `e2e/web/pdf-forms.spec.ts`).
+    PDFium draws every field of such a form anew when the page loads, so Flatten still bakes
+    the bare value in; in a form without the entry Flatten keeps the file's own drawing.
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field
     is not left empty.
-  - Open: a field whose `/DA` names a font the form does not define stays empty in every script,
-    Latin too, because PDFium draws no text in it.
+  - In a form without font resources PDFium draws no text in a field; its font then becomes
+    Helvetica, in the size and colour it had.
   - Acceptance (`apps/pdf/tests/engine/form-text.test.ts`): `a Japanese value shows in a text
 field` (and Polish and Cyrillic, Arabic, Hebrew, Thai, Korean), `joined letters take their
 shapes and right-to-left text runs from the right`, `long text wraps in a multi-line field,
@@ -232,7 +234,7 @@ and an automatic size fits the box`, `alignment and comb cells are those of the 
 script`, `a syllable typed as separate Korean letters shows whole`, `a field whose own font is a
 subset shows the characters outside it`, `a form that has readers draw its fields again keeps
 the text drawn here`, `a field carries its own characters only, not those of the fields before
-it`, `a character no font has is refused by name, and shows as ? when the file already
+it`, `a field whose font the form does not define shows its text in any script`, `a character no font has is refused by name, and shows as ? when the file already
 had it`, `without a connection the fill fails with a message, not with an empty field`.
 - **Acceptance:**
   - `pdf opens, annotates, edits text and saves`
@@ -312,6 +314,30 @@ gone`; (`apps/pdf/tests/app/runDocumentOp.test.ts`): `a deleted page takes its f
 the file, and Undo brings them back`; (`metadata.test.ts`): `keeps the Info set on a PDF that had
 none`.
 
+### A save keeps nothing that was deleted (audit, 2026-12-24)
+
+Every full save, of the document (`PdfDocument.save`) and of the text editor (`PdfiumSave`), ends in one
+rewrite (`withoutDeleted`, `scrub.ts`) that keeps only the objects the file still refers to: PDFium also writes
+the ones it made or replaced in the session, such as the drawing of a line deleted after an earlier save. The
+rewrite also takes out what still refers to deleted content:
+
+- **A deleted note** goes with its pop-up window (Acrobat writes one for each note), whose `/Parent` would keep it.
+- **A deleted page or picture**: the `/Alt`, `/ActualText`, `/E` and `/T` of its structure elements, and
+  what shared resources name and nothing draws (`dropUndrawn`, below).
+- **A page edited in the text editor**: its thumbnail and `/PieceInfo` (a program's private copy of the page), and the `/ActualText`, `/E` and `/T` of its elements,
+  which repeat the old text. `/Alt` stays with every picture that is still there.
+- **A changed title, author, subject, keywords or creator**: that entry of the document's XMP, which Acrobat
+  shows. The XMP's other entries stay. An XMP that cannot be read (compressed, UTF-16, or in a protected PDF,
+  whose XMP PDFium does not decrypt) goes whole.
+
+A signed PDF is saved as a new revision, so its earlier revision keeps everything. A save whose structure
+the rewrite cannot read stays as PDFium wrote it; a redaction fails instead. The rewrite adds about 1.5 seconds for
+5,000 pages with 35,000 objects, and under 0.5 seconds for a 40 MB scan.
+Extract and Combine read the fields they copy before the rewrite (`readForCopy`), as they find a page's
+annotations by their place.
+**Tests** (`apps/pdf/tests/app/deleted-content.test.ts`; `tests/engine/pages-merge-forms.test.ts`: `a page that lists
+the pop-up of a deleted note before its fields`).
+
 ### What redaction and Remove metadata take out (review, 2026-12-16)
 
 A privacy command's result must not hold what the user asked to remove, in any copy the
@@ -322,7 +348,7 @@ command line (pdf-agent.md).
   objects (`PdfDocument.save`, `compact.ts`), and that save also removes, on every page a
   redaction touched (including a page that held only a removed annotation, such as another
   widget of a removed field): the page's embedded thumbnail (`/Thumb`), and the `/Alt`,
-  `/ActualText` and `/E` of every structure element tied to that page (its own `/Pg`, else
+  `/ActualText`, `/E` and `/T` of every structure element tied to that page (its own `/Pg`, else
   the one it inherits, or a marked-content or object reference on the page, at any depth).
   The marked pages' `/PieceInfo` (a program's private copy of the page) goes with the thumbnail.
   Any applied redaction drops the form's XFA data (`/AcroForm /XFA`, with the catalog's
@@ -600,6 +626,7 @@ element took.
 - **Acceptance:**
   - `PDF add-files model mixes kinds, skips unsupported files and keeps the order` (unit)
   - `PDF add-files model reorders, removes and validates page ranges` (unit)
+  - `Create takes the open document as it is, without writing it again` (unit)
   - `PDF add-files model adds blank pages with their size` (unit)
   - `PDF add-files model resolves insert positions` (unit)
   - `PDF add-files build keeps the list order, ranges and blank pages in a new PDF` (unit)

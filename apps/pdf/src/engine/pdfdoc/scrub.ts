@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Copies of removed content that live outside the page content, dropped in the full
- * rewrite of a redaction or Remove metadata (docs/spec/editors/pdf.md, What redaction and
- * Remove metadata take out).
+ * What deleted content leaves outside the page content, dropped in every full save
+ * (docs/spec/editors/pdf.md, A save keeps nothing that was deleted), and the copies that a
+ * redaction or Remove metadata takes out (What redaction and Remove metadata take out).
  */
+import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { decodeFormContent } from '../text/pdfdoc/formContent';
 import {
   get,
   name,
+  pageNumbers,
   resolveValue,
   resourcesOf,
+  rewriteCanonicalPdf,
   set,
   type CanonicalPdf,
   type Value,
@@ -18,13 +21,21 @@ import {
 export interface Scrub {
   /** object numbers of the pages a redaction touched */
   pages: Set<number>;
+  /** and of those whose text or pictures were edited, with the marked contents they still draw */
+  edited?: ReadonlyMap<number, ReadonlySet<number>>;
+  /** whether pages were deleted */
+  deleted?: boolean;
+  /** the entries of the Info that changed, by their names in the XMP */
+  info: Set<string>;
   /** the form's XFA data (a second copy of field values and page text) */
-  xfa: boolean;
+  xfa?: boolean;
   /** the XMP metadata streams of every object */
-  xmp: boolean;
+  xmp?: boolean;
 }
 
-const ALTERNATES = ['Alt', 'ActualText', 'E'];
+/** The words of a structure element that repeat its text, and what stands for a picture. */
+const REPEATS = ['ActualText', 'E', 'T'];
+const ALTERNATE = 'Alt';
 
 /** The streams any object names as its /Metadata; a page can also call a picture that. */
 export function xmpStreams(pdf: CanonicalPdf): Set<number> {
@@ -56,8 +67,8 @@ function heldBy(value: Value, not = /^(Stm|Obj)$/): Value[] {
 
 /**
  * Takes out of every table of resources what nothing draws, and adds the objects that only it
- * held to `removed`: what a redaction took off one page stays named in a table that other pages
- * share. `readable` is `pdf` unprotected.
+ * held to `removed`: what was taken off one page stays named in a table that other pages share.
+ * `readable` is `pdf` unprotected.
  */
 function dropUndrawn(pdf: CanonicalPdf, readable: CanonicalPdf, removed: Set<number>): void {
   /** The names in a drawing; null for one that cannot be read, which may draw anything. */
@@ -123,42 +134,116 @@ function dropUndrawn(pdf: CanonicalPdf, readable: CanonicalPdf, removed: Set<num
   }
 }
 
+/** The annotations the pages list. */
+function listedAnnots(pdf: CanonicalPdf, tree: ReadonlySet<number>): Set<number> {
+  const lists = [...tree].map((page) => resolveValue(pdf, get(pdf.object(page).value, 'Annots')));
+  const items = lists.flatMap((list) => (list?.kind === 'array' ? list.items : []));
+  return new Set(items.flatMap((annot) => (annot.kind === 'ref' ? [annot.num] : [])));
+}
+
+const subtype = (pdf: CanonicalPdf, num: number) => {
+  const value = get(pdf.object(num).value, 'Subtype');
+  return value?.kind === 'atom' ? value.raw : undefined;
+};
+
+/** Takes `names` out of the document's XMP; an XMP that cannot be read goes whole. */
+function scrubXmp(pdf: CanonicalPdf, root: Value, names: string, removed: Set<number>): void {
+  const held = get(root, 'Metadata');
+  if (!names || held?.kind !== 'ref') return;
+  const xmp = pdf.object(held.num);
+  const text = xmp.stream && !get(xmp.value, 'Filter') ? toLatin1(xmp.stream) : '';
+  if (!text.includes('<rdf:RDF')) removed.add(held.num);
+  const entry = `<(${names})(\\s[^>]*)?(/>|>[^]*?</\\1>)|\\s(${names})=("[^"]*"|'[^']*')`;
+  xmp.stream = fromLatin1(text.replace(new RegExp(entry, 'g'), ''));
+  set(xmp.value, 'Length', { kind: 'atom', raw: String(xmp.stream.length) });
+}
+
+/**
+ * A full save without what was deleted: PDFium still writes the objects it made or replaced in
+ * the session, so the rewrite keeps only what the file refers to. `removed` are the objects that a
+ * redaction or Remove metadata takes out as well; without it, a save this cannot read stays as
+ * PDFium wrote it.
+ */
+export function withoutDeleted(
+  bytes: Uint8Array,
+  scrub: Scrub,
+  readable: () => CanonicalPdf,
+  removed: ReadonlySet<number> | null = null,
+): Uint8Array {
+  const out = new Set(removed);
+  try {
+    return rewriteCanonicalPdf(bytes, {
+      removed: out,
+      mutate: (pdf) => scrubCopies(pdf, scrub, out, readable),
+    });
+  } catch (error) {
+    if (removed) throw error;
+    return bytes;
+  }
+}
+
 /** `removed` takes the objects the rewrite is to leave out, `readable` is `pdf` unprotected. */
-export function scrubCopies(
+function scrubCopies(
   pdf: CanonicalPdf,
   scrub: Scrub,
   removed: Set<number>,
   readable: () => CanonicalPdf,
 ): void {
   if (scrub.xmp) for (const num of xmpStreams(pdf)) removed.add(num);
+  const tree = pageNumbers(pdf);
+  const listed = listedAnnots(pdf, tree);
+  // the window of a deleted note, which would keep it
+  for (const num of listed) {
+    const note = subtype(pdf, num) === '/Popup' && get(pdf.object(num).value, 'Parent');
+    if (note && note.kind === 'ref' && !listed.has(note.num)) removed.add(num);
+  }
   const root = resolveValue(pdf, get(pdf.trailer, 'Root'));
   if (root?.kind !== 'dict') return;
+  scrubXmp(pdf, root, [...scrub.info].join('|'), removed);
   // a small picture of the page, and a program's private copy of it
-  for (const key of ['Thumb', 'PieceInfo'])
-    for (const num of scrub.pages)
+  for (const num of [...scrub.pages, ...(scrub.edited?.keys() ?? [])])
+    for (const key of ['Thumb', 'PieceInfo'])
       if (pdf.numbers.includes(num)) set(pdf.object(num).value, key, undefined);
   if (scrub.xfa) {
     const form = resolveValue(pdf, get(root, 'AcroForm'));
     if (form?.kind === 'dict') set(form, 'XFA', undefined);
     set(root, 'NeedsRendering', undefined);
   }
-  if (!scrub.pages.size) return;
-  dropUndrawn(pdf, get(pdf.trailer, 'Encrypt') ? readable() : pdf, removed);
-  const onPage = (value: Value | undefined) => value?.kind === 'ref' && scrub.pages.has(value.num);
+  if (scrub.pages.size || scrub.edited?.size || scrub.deleted)
+    dropUndrawn(pdf, get(pdf.trailer, 'Encrypt') ? readable() : pdf, removed);
+  /** What became of a page or one of its marked contents: 2 is gone, 1 may be changed. */
+  const change = (page: Value | undefined, mcid?: Value): number => {
+    if (page?.kind !== 'ref') return 0;
+    if (!tree.has(page.num) || scrub.pages.has(page.num)) return 2;
+    const marked = scrub.edited?.get(page.num);
+    return marked ? (mcid?.kind === 'atom' && !marked.has(Number(mcid.raw)) ? 2 : 1) : 0;
+  };
   const seen = new Set<Value>();
   // an element touches a page through its own or an inherited /Pg, or any kid's
-  const visit = (value: Value | undefined, inherited: boolean): boolean => {
+  const visit = (value: Value | undefined, inherited?: Value): number => {
     const node = resolveValue(pdf, value);
-    if (!node || seen.has(node)) return false;
+    if (!node || seen.has(node)) return 0;
     seen.add(node);
-    if (node.kind === 'array') return node.items.map((k) => visit(k, inherited)).some(Boolean);
-    if (node.kind !== 'dict') return inherited;
-    const page = get(node, 'Pg');
-    const here = page ? onPage(page) : inherited;
-    const kids = visit(get(node, 'K'), here) || (here && !get(node, 'K'));
-    const obj = onPage(get(node, 'Pg')) || kids;
-    if (obj) for (const key of ALTERNATES) set(node, key, undefined);
-    return obj;
+    if (node.kind === 'array')
+      return node.items.reduce((most, kid) => Math.max(most, visit(kid, inherited)), 0);
+    if (node.kind !== 'dict') return change(inherited, node);
+    const own = get(node, 'Pg');
+    const page = own ?? inherited;
+    const mcid = get(node, 'MCID');
+    // the numbers of a form's own marked contents (/Stm) are not the page's
+    if (mcid) return change(page, get(node, 'Stm') ? undefined : mcid);
+    const object = get(node, 'Obj');
+    // a deleted note or link; a field needs no page
+    if (object?.kind === 'ref' && !listed.has(object.num))
+      if (/^\/(?!Widget|Image|Form)/.test(subtype(pdf, object.num) ?? '')) {
+        removed.add(object.num);
+        return 2;
+      }
+    const kids = get(node, 'K');
+    const most = Math.max(change(kids ? own : page), visit(kids, page));
+    if (most) for (const key of REPEATS) set(node, key, undefined);
+    if (most > 1) set(node, ALTERNATE, undefined);
+    return most;
   };
-  visit(get(root, 'StructTreeRoot'), false);
+  visit(get(root, 'StructTreeRoot'));
 }

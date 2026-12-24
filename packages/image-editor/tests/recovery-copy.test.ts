@@ -1,0 +1,324 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// What a recovery copy holds and what a tab restored from it saves (docs/spec/image-editor.md,
+// Recovery copies).
+import { fireEvent } from '@testing-library/svelte'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { EditorCapture, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { encodePng } from '@gladoffice/platform/png'
+import { decode, recoveryBytes, saveBytes, type SaveType } from '../src/codec'
+import { docFrom, makeLayer, PictureDoc } from '../src/doc'
+import { ownParts } from '../src/formats/carry'
+import { gifFrames } from '../src/formats/gif-frames'
+import { readPngInfo } from '../src/formats/png-info'
+import { decodeTga, encodeTga } from '../src/formats/tga'
+import { decodeTiff } from '../src/formats/tiff'
+import type { Layer } from '../src/pixels'
+import { mountEditor } from '../src/shell.svelte'
+import { ascii, exifBlock, icc, jpegFile, page, tiffBlock, XMP_PACKET } from './file-parts'
+import { at, found, press, solid, stubBrowser } from './harness'
+
+vi.mock('@gladoffice/fonts', () => ({ ensureFont: vi.fn() }))
+// the default tools, not Pixel art's, on a small picture
+vi.mock('../src/pixel/mode', async (actual) => ({
+  ...(await actual<typeof import('../src/pixel/mode')>()),
+  opened: async () => {},
+}))
+// the format worker's answers, on the page (jsdom has no Worker), or no memory for a PSD
+let psdFails = false
+vi.mock('../src/formats/run', () => ({
+  runFormat: async (request: { op: string }) => {
+    if (psdFails && request.op === 'encode-psd')
+      throw new RangeError('Array buffer allocation failed')
+    return (await import('../src/formats/formats.worker')).answer(request as never)
+  },
+}))
+
+const white = [255, 255, 255, 255]
+const black = [0, 0, 0, 255]
+const red = [255, 0, 0, 255]
+const tabs: EditorHandle[] = []
+
+beforeEach(() => {
+  stubBrowser()
+  // the canvas writes a file of the type without the picture in it
+  vi.stubGlobal(
+    'OffscreenCanvas',
+    class {
+      getContext() {
+        return { putImageData() {}, fillRect() {}, drawImage() {} }
+      }
+      async convertToBlob({ type = 'image/png' } = {}) {
+        const bytes =
+          type === 'image/jpeg' ? jpegFile() : encodePng(1, 1, new Uint8Array(4).fill(255))
+        return new Blob([bytes.slice()], { type })
+      }
+    },
+  )
+})
+afterEach(async () => {
+  psdFails = false
+  for (const handle of tabs.splice(0)) handle.dispose()
+  await new Promise((resolve) => setTimeout(resolve))
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+})
+
+async function openTab(file?: OfficeFile) {
+  const container = document.body.appendChild(document.createElement('div'))
+  const onEdit = vi.fn<(rev: number) => void>()
+  const onTitle = vi.fn<(title: string) => void>()
+  const onSaveAsFirst = vi.fn()
+  const context = { file, lang: 'en', platform: {}, onEdit, onTitle, onSaveAsFirst, onDirty() {} }
+  const handle = await mountEditor(container, context as never)
+  tabs.push(handle)
+  const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
+  await found($, '[data-pe-canvas]')
+  await vi.dynamicImportSettled()
+  $('[data-image-editor]')!.focus()
+  const layers = () => container.querySelectorAll('[data-pe-layer]').length
+  return { handle, $, onEdit, onTitle, onSaveAsFirst, layers }
+}
+const picture = (): OfficeFile => ({
+  id: 'picture',
+  name: 'picture.tga',
+  mimeType: 'image/x-tga',
+  bytes: encodeTga(solid(40, 30, white)),
+  lastModified: 1,
+})
+/** a tab with a black layer over its picture, and its recovery copy */
+async function layered(file?: OfficeFile) {
+  const tab = await openTab(file)
+  await fireEvent.click(await found(tab.$, '[data-pe-new-layer]'))
+  await vi.waitFor(() => expect(tab.onEdit).toHaveBeenCalled())
+  await press('Backspace', { altKey: true })
+  await vi.waitFor(() => expect(tab.onEdit.mock.calls.length).toBeGreaterThan(1))
+  return { ...tab, copy: await tab.handle.save({ background: true }) }
+}
+/** the copy as the shell stores it */
+const stored = ({ rev: _, ...file }: EditorCapture): OfficeFile => file
+
+describe('a tab restored from its recovery copy', () => {
+  it('shows the layers and saves in the format its name says, asking nothing', async () => {
+    const { copy } = await layered(picture())
+    expect(copy.name).toBe('picture.tga')
+    const tab = await openTab(stored(copy))
+    expect(tab.layers()).toBe(2)
+    expect(tab.onTitle).toHaveBeenLastCalledWith('picture.tga')
+    expect(tab.onSaveAsFirst).not.toHaveBeenCalled()
+    // never edited since: still the picture's own format, not the copy's bytes
+    const saved = await tab.handle.save()
+    expect(saved.name).toBe('picture.tga')
+    expect(at(decodeTga(saved.bytes), 20, 15)).toEqual(black)
+    expect(tab.$('[data-pe-quality]')).toBeNull()
+    expect((await tab.handle.save({ background: true })).bytes).toEqual(copy.bytes)
+    const tiff = await tab.handle.save({ format: 'tiff', agent: true, copy: true })
+    expect(at(decodeTiff(tiff.bytes), 20, 15)).toEqual(black)
+    // the file once written is handed back as it is
+    tab.handle.saved!(saved, saved.rev!)
+    await vi.waitFor(async () => expect((await tab.handle.save()).bytes).toBe(saved.bytes))
+  })
+
+  it('a plain Save that names its own format asks nothing and keeps the spelling of the name', async () => {
+    const { handle, $ } = await layered({
+      ...picture(),
+      name: 'picture.jpeg',
+      mimeType: 'image/jpeg',
+    })
+    const saved = await handle.save({ format: 'jpeg', ownFormat: true })
+    expect([saved.name, saved.mimeType]).toEqual(['picture.jpeg', 'image/jpeg'])
+    expect($('[data-pe-quality]')).toBeNull()
+  })
+
+  it('a small copy, asked for when storage is full, is the flat picture', async () => {
+    const { handle } = await layered(picture())
+    const copy = await handle.save({ background: true, small: true })
+    expect(at(decodeTga(copy.bytes), 20, 15)).toEqual(black)
+  })
+
+  it('keeps the layers and the name of a picture never saved', async () => {
+    const { copy } = await layered()
+    const tab = await openTab(stored(copy))
+    expect([copy.name, tab.layers()]).toEqual(['Untitled.png', 2])
+    const saved = await tab.handle.save()
+    expect([saved.name, saved.bytes[1]]).toEqual(['Untitled.png', 'P'.charCodeAt(0)])
+  })
+})
+
+/** what a tab restored from the recovery copy of `doc` has */
+async function restored(
+  doc: PictureDoc,
+  type: SaveType,
+  source?: Uint8Array,
+  options?: Parameters<typeof recoveryBytes>[2],
+) {
+  const bytes = await recoveryBytes(doc, type, options, source)
+  const decoded = await decode(new Blob([bytes.slice()]), { bytes })
+  return { decoded, doc: docFrom(decoded, 'Background') }
+}
+const twoLayers = () => {
+  const doc = new PictureDoc(4, 4, solid(4, 4, white))
+  doc.layers.push(makeLayer(solid(4, 4, red), 'Red'))
+  return doc
+}
+const holds = (b: Uint8Array, part: string) => Buffer.from(b).includes(part)
+/** the layers are blended here, not on the canvas's stand-in */
+const noCanvas = () => vi.stubGlobal('OffscreenCanvas', undefined)
+
+describe('recoveryBytes', () => {
+  it('keeps texts, masks, groups, blend modes, opacity, hidden and locked layers, and adjustments', async () => {
+    noCanvas()
+    const doc = new PictureDoc(40, 30, solid(40, 30, white))
+    const none = () => solid(0, 0, [])
+    const group: Layer = { ...makeLayer(none(), 'Group'), kind: 'group', folded: true }
+    const style = { font: 'Inter', size: 12, bold: true, italic: false, underline: false }
+    const text: NonNullable<Layer['text']> = {
+      spec: { x: 5, y: 5, value: 'Pier', color: '#ff0000', ...style, box: { extra: {}, css: '' } },
+      box: [0, 0, 40, 30],
+    }
+    const made = (name: string, more: Partial<Layer>): Layer => ({
+      ...makeLayer(solid(40, 30, red), name),
+      ...more,
+    })
+    doc.layers.push(
+      made('Text', { text, parent: group.id }),
+      group,
+      made('Masked', {
+        blend: 'multiply',
+        opacity: 0.5,
+        mask: makeLayer(solid(40, 30, black), ''),
+      }),
+      made('Hidden', { visible: false, locked: true }),
+      {
+        ...makeLayer(none(), 'Threshold'),
+        kind: 'adjustment',
+        adjustment: { id: 'threshold', values: { level: 90 } },
+      },
+    )
+    doc.active = 3
+    const back = (await restored(doc, 'image/bmp')).doc
+    expect(back.layers.map((l) => l.name)).toEqual(doc.layers.map((l) => l.name))
+    expect(back.active).toBe(3)
+    const [, written, folder, masked, hidden, threshold] = back.layers
+    expect(written!.text!.spec).toMatchObject({ value: 'Pier', bold: true, color: '#ff0000' })
+    expect(written!.parent).toBe(folder!.id)
+    expect(folder).toMatchObject({ kind: 'group', folded: true })
+    expect(masked!.blend).toBe('multiply')
+    expect(masked!.opacity).toBeCloseTo(0.5, 2)
+    expect(at(masked!.mask!.pixels, 3, 3)).toEqual(black)
+    expect(hidden).toMatchObject({ visible: false, locked: true })
+    expect(at(hidden!.pixels, 3, 3)).toEqual(red)
+    expect(threshold!.adjustment).toMatchObject({ id: 'threshold', values: { level: 90 } })
+  })
+
+  it("a restored photo's Save keeps its camera data", async () => {
+    const photo = jpegFile({ exif: exifBlock(), xmp: XMP_PACKET, icc: icc('p3') })
+    const { doc, decoded } = await restored(twoLayers(), 'image/jpeg', photo)
+    const straight = await saveBytes(twoLayers(), 'image/jpeg', undefined, photo)
+    expect(holds(straight, 'Kamera')).toBe(true)
+    expect(await saveBytes(doc, 'image/jpeg', undefined, decoded.own)).toEqual(straight)
+  })
+
+  it("a restored TIFF's Save keeps its text tags and profile, and nothing is told as lost", async () => {
+    const tiff = tiffBlock([
+      page(4, 8, [
+        [315, 2, ascii('Ada Lovelace\0')],
+        [34675, 7, icc('p3')],
+      ]),
+    ])
+    const { doc, decoded } = await restored(twoLayers(), 'image/tiff', tiff)
+    expect(decoded.loses).toEqual([])
+    const saved = await saveBytes(doc, 'image/tiff', undefined, decoded.own)
+    expect(holds(saved, 'Ada Lovelace')).toBe(true)
+    expect(holds(saved, 'rXYZ')).toBe(true)
+  })
+
+  it("a restored PNG keeps the picture's Info and paper", async () => {
+    const own = twoLayers()
+    own.info = { title: 'Harbour' }
+    own.paper = 'xuan'
+    const { doc, decoded } = await restored(own, 'image/png')
+    expect([doc.info, doc.paper]).toEqual([{ title: 'Harbour' }, 'xuan'])
+    expect(readPngInfo(await saveBytes(doc, 'image/png', undefined, decoded.own))).toEqual({
+      title: 'Harbour',
+    })
+  })
+
+  it('a restored lossless WebP is told as one', async () => {
+    const { decoded } = await restored(twoLayers(), 'image/webp', undefined, { lossless: true })
+    expect(decoded.chosen).toEqual([['image/webp', { lossless: true }]])
+  })
+
+  it("one plain layer stays in the file's format, unless that cannot hold it", async () => {
+    const one = (rgba: number[], more: Partial<Layer> = {}) => {
+      const doc = new PictureDoc(4, 4, solid(4, 4, rgba))
+      Object.assign(doc.layers[0]!, more)
+      return doc
+    }
+    const isPsd = async (doc: PictureDoc, type: SaveType) =>
+      holds((await recoveryBytes(doc, type, undefined, undefined)).subarray(0, 4), '8BPS')
+    expect(await isPsd(one(red), 'image/jpeg')).toBe(false)
+    expect(await isPsd(one([255, 0, 0, 90]), 'image/png')).toBe(false)
+    // a JPEG has no transparency
+    expect(await isPsd(one([255, 0, 0, 90]), 'image/jpeg')).toBe(true)
+    expect(await isPsd(one(red, { visible: false }), 'image/png')).toBe(true)
+  })
+
+  it("an animation's copy keeps its frames, their delays, the loop and the layers over them", async () => {
+    noCanvas()
+    const own = new PictureDoc(4, 4, solid(4, 4, white))
+    const group: Layer = {
+      ...makeLayer(solid(0, 0, []), 'Frames'),
+      kind: 'group',
+      anim: { loop: 3 },
+    }
+    const frame = (rgba: number[], delay?: number, visible = true): Layer => ({
+      ...makeLayer(solid(4, 4, rgba), 'Frame'),
+      parent: group.id,
+      ...(delay ? { delay } : {}),
+      visible,
+    })
+    const logo = makeLayer(solid(4, 4, [0, 0, 0, 0]), 'Logo')
+    own.layers = [frame(white, 70), frame(red, 250), frame(black, undefined, false), group, logo]
+    const { doc, decoded } = await restored(own, 'image/gif')
+    const [first, second, skipped, frames, over] = doc.layers
+    expect([first!.delay, second!.delay, skipped!.delay]).toEqual([70, 250, undefined])
+    expect(skipped!.visible).toBe(false)
+    expect(frames!.anim).toEqual({ loop: 3 })
+    expect([over!.name, over!.parent]).toEqual(['Logo', undefined])
+    const saved = await saveBytes(doc, 'image/gif', undefined, decoded.own)
+    expect(saved).toEqual(await saveBytes(own, 'image/gif', undefined, undefined))
+    expect(gifFrames(saved)!.layers.map((l) => l.delay)).toEqual([70, 250])
+  })
+
+  it('the save options chosen for the format are kept: layers saved as frames stay frames', async () => {
+    noCanvas()
+    const options = { colors: 64, dither: false, delay: 200 }
+    const { decoded } = await restored(twoLayers(), 'image/gif', undefined, options)
+    expect(decoded.chosen).toEqual([['image/gif', options]])
+  })
+
+  it('more than 64 megapixels of layers get a flat copy', async () => {
+    noCanvas()
+    const doc = twoLayers()
+    const shared = solid(1000, 1000, red)
+    doc.width = doc.height = 1000
+    doc.layers = Array.from({ length: 65 }, () => makeLayer(shared, 'Layer'))
+    const copy = await recoveryBytes(doc, 'image/x-tga', undefined, undefined)
+    expect(at(decodeTga(copy), 1, 1)).toEqual(red)
+  })
+
+  it('a picture too large for a PSD gets a flat copy rather than none', async () => {
+    psdFails = true
+    noCanvas()
+    const copy = await recoveryBytes(twoLayers(), 'image/x-tga', undefined, undefined)
+    expect(at(decodeTga(copy), 1, 1)).toEqual(red)
+  })
+
+  it("a PSD of the user's, a cut one too, holds no such parts", async () => {
+    const psd = await saveBytes(twoLayers(), 'image/vnd.adobe.photoshop', undefined, undefined)
+    expect(ownParts(psd)).toBeUndefined()
+    expect(ownParts(psd.subarray(0, 40))).toBeUndefined()
+  })
+})

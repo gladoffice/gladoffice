@@ -8,14 +8,12 @@
  * Region (region-typing.ts).
  */
 import {
-  CellValueType,
   CommandType,
   ICommandService,
   IUndoRedoService,
   IUniverInstanceService,
   ObjectMatrix,
   getNumfmtParseValueFilter,
-  isTextFormat,
   sequenceExecute,
   type ICellData,
   type ICommand,
@@ -33,14 +31,26 @@ import {
   type SplitDelimiterEnum,
 } from '@univerjs/sheets'
 import { numberCell, regionTypedCell } from './region-typing'
+import type { UniverWorksheet } from './univer-state'
 
 /** A text a command writes, read as if typed: by the Region, then as Univer reads en-US. */
 export function typedText(text: string, pattern: string | undefined, date1904: boolean): ICellData {
-  if (isTextFormat(pattern)) return { v: text, t: CellValueType.STRING }
   const cell = regionTypedCell({ v: text }, pattern, date1904)!
   const read = cell.t ? null : getNumfmtParseValueFilter(text.trim())
   // a plain number needs no format: the grid reads it, and keeps a long one whole
   return read?.z ? numberCell(cell, { v: Number(read.v), z: read.z }, pattern, date1904) : cell
+}
+
+/** `typedText` for one cell of a sheet, by the format the cell shows. */
+export function typedCellAt(
+  sheet: UniverWorksheet,
+  row: number,
+  column: number,
+  text: string,
+  date1904: boolean,
+): ICellData {
+  const pattern = sheet.getSheet().getComposedCellStyle(row, column)?.n?.pattern
+  return typedText(text, pattern, date1904)
 }
 
 export const SPLIT_TEXT_TO_COLUMNS_ID = 'gladoffice.command.split-text-to-columns'

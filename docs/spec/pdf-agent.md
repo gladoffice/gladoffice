@@ -152,7 +152,9 @@ without a callout line draws its fill and keeps its border in the text colour`;
   `apps/pdf/tests/app/pdf-agent-markup.test.ts`: `PDF agent changes a callout's stroke
 colour through the annotation command`);
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
-  form widget, link, popup or redaction mark. `pdf_annotation_update` changes
+  form widget, link, popup or redaction mark. An annotation whose contents are locked keeps
+  its text and may be moved, restyled and deleted (`PDF agent keeps the text of an annotation
+whose contents are locked, and may move it`). `pdf_annotation_update` changes
   such an annotation as the annotation properties panel does
   (`annotationActions.update`): stroke `color` (not on notes, stamps and text boxes without a callout line), `fill`
   or `clearFill` (rectangles, ellipses, polygons, lines and text boxes), `width`
@@ -275,7 +277,20 @@ colour through the annotation command`);
   as a flat list (title, one-based level, page and the destination's `y` when it has one,
   or web link), so a list read, edited and set again keeps each position;
   `pdf_bookmarks_set` replaces the whole outline from such a list, as the
-  Bookmarks panel does (`bookmarkActions.write`); a level may go at most one
+  Bookmarks panel does (`bookmarkActions.write`). Only what differs is written
+  (`writeBookmarks`): a bookmark that stays keeps its object in the file, with what the list
+  does not hold (another file it opens, a zoom, a colour, open or closed), and a renamed one
+  keeps its target (`renaming one bookmark leaves the others byte for byte`, `adding, deleting
+and indenting a bookmark leave the others byte for byte`, in
+  `apps/pdf/tests/engine/navigation.test.ts`). A bookmark that opens another file has no page
+  here (`a bookmark to a page of another PDF is no page of this one`); one that moves still
+  opens it, also from the assistant's list, which does not name the file (`a bookmark that opens another file still does when it moves in the outline`).
+  PDFium cannot move a bookmark, so one that moves is made anew and each full save gives it
+  every entry the old one had (`finishOutline`); it also counts every `/Count` again
+  (`a moved bookmark keeps its target, colour, style and open state, and the counts follow`).
+  In a protected PDF a target that holds a string (a named place, a web or file link) is PDFium's
+  rewrite of it (`bookmarks moved one after another, and in a protected PDF, keep their
+colour`). A signed PDF, saved as an incremental update, keeps page and position only. A level may go at most one
   deeper than the previous item, and links are limited to http, https and
   mailto (its check, `file-ops.ts`, is the command line's too). `pdf_links_list`
   (one-based pages), `pdf_attachments_list` and `pdf_security_read` give the items

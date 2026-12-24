@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /**
  * Extraction layer — the ONLY layer that talks to PDFium. Produces plain data
  * (chars, images, page geometry, quality flags) for the pure-geometry analysis
@@ -454,7 +452,10 @@ function readChars(m: PdfiumModule, textPage: number): PdfChar[] {
       const info = font ?? lastFont
       chars.push({
         code,
-        text: code > 0 ? String.fromCodePoint(code) : '',
+        // malformed/crafted PDFs surface sentinels above Unicode's ceiling
+        // (0xFFFFFFFF, 0x110000); degrade to '' like other malformed chars —
+        // fromCodePoint would throw RangeError on them
+        text: code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '',
         box,
         looseBox,
         originX,
@@ -1873,29 +1874,19 @@ function renderPageBackground(
   }
 }
 
-/** FPDF_RenderPageBitmap flag: draw the page's annotations */
-const FPDF_ANNOT = 0x01
-
-/**
- * Render the whole page to an opaque white-backed PNG (fallback fidelity path). With
- * `form` (a form-fill handle the page is bound to), annotations and form fields are
- * drawn too, as a reader shows the page.
- */
-export function renderPagePng(
-  m: PdfiumModule,
-  page: number,
-  scale: number,
-  form = 0,
-): PageRender | null {
+/** Render the whole page to an opaque white-backed PNG (fallback fidelity path). */
+export function renderPagePng(m: PdfiumModule, page: number, scale: number): PageRender | null {
   const width = Math.max(1, Math.round(m._FPDF_GetPageWidthF(page) * scale))
   const height = Math.max(1, Math.round(m._FPDF_GetPageHeightF(page) * scale))
   const bitmap = m._FPDFBitmap_Create(width, height, 0)
   if (!bitmap) return null
   try {
     m._FPDFBitmap_FillRect(bitmap, 0, 0, width, height, 0xffffffff)
-    const flags = form ? FPDF_ANNOT : 0
-    m._FPDF_RenderPageBitmap(bitmap, page, 0, 0, width, height, 0, flags)
-    if (form) m._FPDF_FFLDraw?.(form, bitmap, page, 0, 0, width, height, 0, flags)
+    // FPDF_ANNOT (1): a mark-up drawn in the app is saved as an annotation with
+    // an appearance stream, not as page content. Without the flag the bitmap is
+    // blank wherever the page holds only drawings, and a rasterized page loses
+    // them; the bytes on disk already carry them, so the render must too.
+    m._FPDF_RenderPageBitmap(bitmap, page, 0, 0, width, height, 0, 1 /* FPDF_ANNOT */)
     const px = bitmapToRgba(m, bitmap)
     if (!px) return null
     return {
@@ -2086,35 +2077,6 @@ export function renderPageByIndexPng(
     return renderPagePng(m, page, scale)
   } finally {
     m._FPDF_ClosePage(page)
-  }
-}
-
-/**
- * Load a page by index and render it as a reader shows it: annotations and form fields
- * included (the page picture an agent checks its work with). Falls back to the plain
- * render when the module has no form-fill environment.
- */
-export function renderPageAsShownPng(
-  m: PdfiumModule,
-  doc: number,
-  pageIndex: number,
-  scale: number,
-): PageRender | null {
-  const formInfo = m._PDFiumExt_OpenFormFillInfo?.() ?? 0
-  const form = formInfo ? (m._PDFiumExt_InitFormFillEnvironment?.(doc, formInfo) ?? 0) : 0
-  const page = m._FPDF_LoadPage(doc, pageIndex)
-  try {
-    if (!page) return null
-    if (form) m._FORM_OnAfterLoadPage?.(page, form)
-    try {
-      return renderPagePng(m, page, scale, form)
-    } finally {
-      if (form) m._FORM_OnBeforeClosePage?.(page, form)
-      m._FPDF_ClosePage(page)
-    }
-  } finally {
-    if (form) m._PDFiumExt_ExitFormFillEnvironment?.(form)
-    if (formInfo) m._PDFiumExt_CloseFormFillInfo?.(formInfo)
   }
 }
 

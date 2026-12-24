@@ -4,7 +4,7 @@
  * Remove metadata take out): PDFium surely removes a page's own plain text and paths and
  * nothing else, so a page whose marks touch anything else becomes a picture (redact.ts).
  */
-import { get, name, readCanonicalPdf, resolveValue, type CanonicalPdf } from '../pdfdoc/compact';
+import { get, name, resolveValue, type CanonicalPdf } from '../pdfdoc/compact';
 import { boundsOf } from './annots';
 import type { PdfDocument } from './document';
 import type { Rect } from './links';
@@ -94,7 +94,7 @@ export function removablePages(
     switchObjects(doc, others, false);
     generateContent(doc, index);
   }
-  const pdf = readCanonicalPdf(doc.saveWithoutSecurity());
+  const pdf = doc.readForCopy();
   for (const [index, others] of off) {
     if (drawsPlainly(pdf, m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, index))) continue;
     switchObjects(doc, others, true);

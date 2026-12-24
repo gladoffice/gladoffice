@@ -12,6 +12,7 @@ import type { Rect } from '../geometry'
 import { approxEq, bboxOfPoints, median, rectArea, rectUnion } from '../geometry'
 import type { PdfChar, RawPath, RawSubpath } from '../ir'
 import { rectOfSubpath } from './shapes'
+import { ART_VETO_CUT_LINES, cutTextLineCount } from '../glad/watermark'
 
 /** subpath bboxes within this distance (pt) cluster into one region */
 const ART_CLUSTER_TOL_PT = 10
@@ -80,50 +81,6 @@ function bodyTextLineCount(
     if (row.count >= VETO_LINE_MIN_CHARS && row.x1 - row.x0 >= VETO_LINE_MIN_WIDTH_PT) lines++
   }
   return lines
-}
-
-/** this many text lines cut by a candidate's edge veto it (a watermark over a page) */
-export const ART_VETO_CUT_LINES = 2
-
-/**
- * Body text lines the candidate's edge cuts through: a character inside and its
- * neighbour on the same line outside, closer than half the font size (one
- * word or one run of text). An illustration's labels sit wholly inside it; a
- * diagonal watermark or a large outlined logo laid over the page cuts every
- * line it crosses, and rasterizing it would drop the inside half of each line.
- */
-function cutTextLineCount(
-  visibleChars: readonly PdfChar[],
-  region: Rect,
-  pageBodySize: number,
-): number {
-  const rows = new Map<number, PdfChar[]>()
-  const bodyMin = Math.max(VETO_BODY_SIZE_RATIO * pageBodySize, VETO_ABS_MIN_FONT_PT)
-  for (const c of visibleChars) {
-    // body-size text only: chart tick labels may straddle the art's edge
-    if (c.fontSize < bodyMin) continue
-    const cy = (c.box.y0 + c.box.y1) / 2
-    if (cy < region.y0 || cy > region.y1) continue
-    const key = Math.round(c.originY / Math.max(1, c.fontSize / 2))
-    const row = rows.get(key)
-    if (row) row.push(c)
-    else rows.set(key, [c])
-  }
-  let cut = 0
-  for (const row of rows.values()) {
-    if (row.length < VETO_LINE_MIN_CHARS) continue
-    row.sort((a, b) => a.box.x0 - b.box.x0)
-    for (let i = 1; i < row.length; i++) {
-      const a = row[i - 1]!
-      const b = row[i]!
-      if (centerInside(a.box, region) === centerInside(b.box, region)) continue
-      if (b.box.x0 - a.box.x1 < Math.max(a.fontSize, b.fontSize) / 2) {
-        cut++
-        break
-      }
-    }
-  }
-  return cut
 }
 
 const bboxOfSubpath = (sub: RawSubpath): Rect | null =>
@@ -230,7 +187,12 @@ export function detectVectorRegions(
     // running-text veto: body paragraphs inside the box → not an illustration
     if (bodyTextLineCount(visibleChars, candidate, pageBodySize) >= ART_VETO_MIN_LINES) return null
     // an edge through running text: the art lies over the text (a watermark), not beside it
-    if (cutTextLineCount(visibleChars, candidate, pageBodySize) >= ART_VETO_CUT_LINES) return null
+    const bodyLine = {
+      minSize: Math.max(VETO_BODY_SIZE_RATIO * pageBodySize, VETO_ABS_MIN_FONT_PT),
+      minChars: VETO_LINE_MIN_CHARS,
+    }
+    if (cutTextLineCount(visibleChars, candidate, bodyLine, centerInside) >= ART_VETO_CUT_LINES)
+      return null
     return candidate
   }
 

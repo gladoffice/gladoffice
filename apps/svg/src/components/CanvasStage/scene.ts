@@ -112,8 +112,11 @@ export function preservedAttributes(node: SceneNode): Record<string, string> {
 
 /** Preserved attributes, then the modelled paint and opacity of a shape. */
 export function shapeAttributes(node: SceneNode, prefix = ''): Attributes {
+  const { origin } = node
   return {
     ...preservedAttributes(node),
+    // the shape is drawn at its origin: this takes it back to its own 0,0
+    ...(origin ? { transform: `translate(${-origin.x} ${-origin.y})` } : {}),
     // A paint the importer could not map stays in `attrs`; the canvas lets it show
     // through exactly like the exporter does.
     ...(keepsPreservedPaint(node, 'fill')

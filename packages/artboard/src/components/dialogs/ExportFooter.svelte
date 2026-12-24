@@ -33,76 +33,98 @@
     onReport: () => void
     onCopy: () => void
   } = $props()
+
+  // Export turns off and gives way to the progress and Cancel, then comes back: the focus that
+  // was on one of them stays in the footer, a Tab before the control now there and on none, so
+  // Enter held on Export never presses Cancel (docs/spec/accessibility.md, Keyboard)
+  let footer: HTMLElement
+  let held = false
+  const watched = () => [exporting, !!frames]
+  $effect.pre(() => {
+    watched()
+    held = !!footer?.contains(document.activeElement)
+  })
+  $effect(() => {
+    watched()
+    if (held && !document.activeElement?.matches(':enabled')) footer.focus({ preventScroll: true })
+  })
 </script>
 
-{#if failure}
-  <p role="alert" class="failure">
-    {failure}
-    {#if canCopyEditorError(failureError)}
-      <button
-        type="button"
-        class="report"
-        onclick={onReport}
-        data-command="dialog.export-footer.Report on GitHub">{t('Report on GitHub')}</button
-      >
-    {/if}
-  </p>
-{/if}
-{#if frames}
-  <!-- a video in the making: frames done of all, and Cancel -->
-  <div class="progress-box" data-video-progress>
-    <progress
-      class="video-progress"
-      aria-label={t('Exporting…')}
-      max={frames.total || 1}
-      value={frames.done}
-    ></progress>
-    <div class="artboard-option-row wide-gap">
-      <span class="frame-count">
-        {frames.realtime
-          ? t('Recording in real time, frame {n} of {total}', {
-              n: frames.done,
-              total: frames.total,
-            })
-          : t('Frame {n} of {total}', { n: frames.done, total: frames.total })}
-      </span>
-      <button
-        type="button"
-        onclick={onCancel}
-        class="cancel"
-        data-command="dialog.export-footer.Cancel"
-      >
-        {t('Cancel')}
-      </button>
+<div class="footer" role="group" aria-label={t('Export')} tabindex="-1" bind:this={footer}>
+  {#if failure}
+    <p role="alert" class="failure">
+      {failure}
+      {#if canCopyEditorError(failureError)}
+        <button
+          type="button"
+          class="report"
+          onclick={onReport}
+          data-command="dialog.export-footer.Report on GitHub">{t('Report on GitHub')}</button
+        >
+      {/if}
+    </p>
+  {/if}
+  {#if frames}
+    <!-- a video in the making: frames done of all, and Cancel -->
+    <div class="progress-box" data-video-progress>
+      <progress
+        class="video-progress"
+        aria-label={t('Exporting…')}
+        max={frames.total || 1}
+        value={frames.done}
+      ></progress>
+      <div class="artboard-option-row wide-gap">
+        <span class="frame-count">
+          {frames.realtime
+            ? t('Recording in real time, frame {n} of {total}', {
+                n: frames.done,
+                total: frames.total,
+              })
+            : t('Frame {n} of {total}', { n: frames.done, total: frames.total })}
+        </span>
+        <button
+          type="button"
+          onclick={onCancel}
+          class="cancel"
+          data-command="dialog.export-footer.Cancel"
+        >
+          {t('Cancel')}
+        </button>
+      </div>
     </div>
-  </div>
-{:else}
-  <!-- the actions: Copy this page as an image (secondary) first, Export (primary) last -->
-  <div class="gladoffice-dialog-actions">
-    {#if copyImage}
+  {:else}
+    <!-- the actions: Copy this page as an image (secondary) first, Export (primary) last -->
+    <div class="gladoffice-dialog-actions">
+      {#if copyImage}
+        <button
+          type="button"
+          disabled={exporting}
+          onclick={onCopy}
+          data-command="dialog.export-footer.Copy this page as an image"
+        >
+          {t('Copy this page as an image')}
+        </button>
+      {/if}
       <button
         type="button"
         disabled={exporting}
-        onclick={onCopy}
-        data-command="dialog.export-footer.Copy this page as an image"
+        aria-busy={exporting}
+        onclick={onExport}
+        class="gladoffice-dialog-primary"
+        data-command="dialog.export.Export"
       >
-        {t('Copy this page as an image')}
+        {exporting ? (progress ?? t('Exporting…')) : t('Export')}
       </button>
-    {/if}
-    <button
-      type="button"
-      disabled={exporting}
-      aria-busy={exporting}
-      onclick={onExport}
-      class="gladoffice-dialog-primary"
-      data-command="dialog.export.Export"
-    >
-      {exporting ? (progress ?? t('Exporting…')) : t('Export')}
-    </button>
-  </div>
-{/if}
+    </div>
+  {/if}
+</div>
 
 <style>
+  .footer:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .progress-box {
     margin-top: 20px;
   }

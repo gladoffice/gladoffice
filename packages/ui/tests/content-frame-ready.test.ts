@@ -140,3 +140,20 @@ it('a same-origin content page is answered only from the content origin', () => 
   )
   stop()
 })
+
+it('F6 told by a page that runs no script of its content is pressed on its frame', () => {
+  const { frame, say } = watchedPage()
+  const pressed = vi.fn()
+  const listen = (event: KeyboardEvent) => pressed(event.key, event.target)
+  addEventListener('keydown', listen)
+  const stopShow = contentFrame('show', { html: 'x' })(frame)
+  say('gladoffice-content-leave')
+  expect(pressed).toHaveBeenCalledExactlyOnceWith('F6', frame)
+  stopShow()
+  // an embed's own scripts could say it too: they never move the app's focus
+  const stopEmbed = contentFrame('embed', { html: 'x' })(frame)
+  say('gladoffice-content-leave')
+  expect(pressed).toHaveBeenCalledOnce()
+  stopEmbed()
+  removeEventListener('keydown', listen)
+})
