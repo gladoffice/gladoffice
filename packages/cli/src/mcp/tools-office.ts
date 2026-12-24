@@ -382,7 +382,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     options: [
       'sheet',
       'range',
-      'cols',
+      { key: 'cols', kind: 'string', description: 'only these columns of the range, e.g. A,C,E:G' },
       'max-rows',
       'where',
       'stats',

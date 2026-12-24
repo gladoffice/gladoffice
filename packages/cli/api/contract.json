@@ -35011,9 +35011,7 @@
       },
       "params": {
         "cols": {
-          "maximum": 9007199254740991,
-          "minimum": 1,
-          "type": "integer"
+          "type": "string"
         },
         "decimal": {
           "type": "string"
