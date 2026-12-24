@@ -6,13 +6,13 @@
 import { readFileSync } from 'node:fs'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { formulaResultsRemoved, SAVE_OPERATIONS } from '../src/gateway/formula-results'
+import { formulaResultsRemoved, SAVE_OPERATIONS } from '../src/glad/formula-results'
 import {
   applyCellEditsToXlsx,
   createBufferEntrySource,
   type CellEdit,
 } from '../src/gateway/xlsx-gateway'
-import { FORMAT_ONLY_STRUCTURE } from '../src/gateway/xlsx-core'
+import { FORMAT_ONLY_STRUCTURE } from '../src/glad/writes-values'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'

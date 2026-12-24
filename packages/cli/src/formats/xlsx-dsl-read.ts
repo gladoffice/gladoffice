@@ -26,10 +26,11 @@ import {
   parseRelationships,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
-import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
+import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import { parseLegacyComments } from '@gladoffice/xlsx-gateway/gateway/xlsx-threaded-comments'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { sheetOpDiagnostic } from '@gladoffice/sheets-core/op-catalog'
 import { closestField } from '@gladoffice/platform/op-catalog'
@@ -188,19 +189,7 @@ async function readNotes(file: PartFile, sheetPath: string): Promise<SheetNote[]
   if (!rel) return []
   const xml = await file(resolveRelTarget(sheetPath, rel.target))
   if (!xml) return []
-  const authors = [...xml.matchAll(/<author>([\s\S]*?)<\/author>/g)].map((m) => unescapeXml(m[1]!))
-  const notes: SheetNote[] = []
-  for (const m of xml.matchAll(/<comment\b([^>]*)>([\s\S]*?)<\/comment>/g)) {
-    const ref = /\bref="([^"]+)"/.exec(m[1]!)?.[1]
-    if (!ref) continue
-    const authorId = /\bauthorId="(\d+)"/.exec(m[1]!)?.[1]
-    const { row, column } = parseAddress(ref)
-    const text = [...m[2]!.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)]
-      .map((t) => unescapeXml(t[1]!))
-      .join('')
-    notes.push({ row, column, author: authors[Number(authorId ?? 0)] ?? '', text })
-  }
-  return notes
+  return [...parseLegacyComments(xml)].map(([ref, note]) => ({ ...parseAddress(ref), ...note }))
 }
 
 /** Modeled names only: Excel's `_xlnm.*` built-ins and hidden names stay in the file untouched. */

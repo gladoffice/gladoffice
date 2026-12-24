@@ -38,10 +38,10 @@ import type {
   SheetSparklineAddition,
   SheetStructuralOps,
   SheetTableAddition,
-  SheetTableEdit,
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type {
   WorkbookChartEdit,
@@ -103,7 +103,7 @@ interface GatewayBuildInput {
   /** the file's visuals by id, when editShape or deleteVisual address them */
   visuals?: Map<string, FileVisual>
   /** the file's tables grown past their end or removed (xlsx-file-objects.ts) */
-  tableEdits?: SheetTableEdit[]
+  tableEdits?: SheetTableGrowth[]
   ctx: PathContext | undefined
   /** formula results the workbook engine computes from the file on disk; absent when the batch runs on a buffer */
   computed?: (

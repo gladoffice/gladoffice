@@ -80,7 +80,7 @@ const OPENERS = {
   },
   async csv(bytes, name) {
     const { blankXlsxBuffer, decodeCsvBuffer } =
-      await import('@gladoffice/xlsx-gateway/gateway/csv-import')
+      await import('@gladoffice/xlsx-gateway/glad/csv-import')
     const engine = await xlsxEngine()
     const text = new TextEncoder().encode(decodeCsvBuffer(bytes, 'windows-1252'))
     const opened = engine.open_csv(text, new Uint8Array(await blankXlsxBuffer()), name, 'en')

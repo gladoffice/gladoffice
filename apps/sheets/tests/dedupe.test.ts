@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { dedupeRows } from '@gladoffice/xlsx-gateway/domain/dedupe'
+import { dedupeRows } from '@gladoffice/xlsx-gateway/glad/dedupe'
 
 describe('dedupeRows', () => {
   it('keeps the first occurrence and reports the removed count', () => {
