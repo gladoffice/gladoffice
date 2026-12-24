@@ -32,15 +32,9 @@ const lineModel: ChartModel = {
 }
 
 describe('buildChartNode', () => {
-  /**
-   * These build 130,000-element series, which is genuine CPU work rather than
-   * an I/O wait: measured 1.8–3.9 s on an idle machine and 4.7 s with ten
-   * competing processes. vitest's default 5 s budget therefore leaves under 2x
-   * headroom, and a shared CI runner running the monorepo suite blew through it
-   * (see #1788, where it failed a docs-only PR). The sibling file
-   * `build-chart-series-bounds.test.ts` already budgets 60 s for the same
-   * 130,000-point workload; this matches it.
-   */
+  // 130,000-element series are real CPU work (up to ~5 s on a loaded CI
+  // runner), so vitest's default 5 s budget flakes; this matches the 60 s
+  // budget of build-chart-series-bounds.test.ts for the same workload
   const TIMEOUT = 60_000
 
   it(
@@ -82,27 +76,31 @@ describe('buildChartNode', () => {
     TIMEOUT,
   )
 
-  it('renders 130,000 scatter points without spreading axis values', () => {
-    const values = Array<number>(130_000).fill(10)
-    const model: ChartModel = {
-      kind: 'scatter',
-      scatterStyle: 'marker',
-      categories: [],
-      series: [{ values }],
-    }
-    expect(
-      buildChartNode('large-scatter', 'large-scatter', model, box, vp, metrics)?.markers,
-    ).toHaveLength(values.length)
-  })
+  it(
+    'renders 130,000 scatter points without spreading axis values',
+    () => {
+      const values = Array<number>(130_000).fill(10)
+      const model: ChartModel = {
+        kind: 'scatter',
+        scatterStyle: 'marker',
+        categories: [],
+        series: [{ values }],
+      }
+      expect(
+        buildChartNode('large-scatter', 'large-scatter', model, box, vp, metrics)?.markers,
+      ).toHaveLength(values.length)
+    },
+    TIMEOUT,
+  )
 
   it('builds line chart: polylines within plot, markers, gridlines, legend', () => {
     const node = buildChartNode('r_1', 'el1', lineModel, box, vp, metrics)!
     expect(node.type).toBe('chart')
-    expect(node.polylines).toHaveLength(2)
-    expect(node.markers.length).toBe(8)
+    // 2 series polylines + 2 legend line keys (with their markers)
+    expect(node.polylines).toHaveLength(4)
+    expect(node.markers.length).toBe(10)
     expect(node.gridLines.length).toBeGreaterThan(2)
-    // Legend: 2 swatches + at least 2 texts (more with tick/category labels)
-    expect(node.swatches).toHaveLength(2)
+    expect(node.swatches).toHaveLength(0)
     // All polyline points are inside the chart box
     for (const p of node.polylines) {
       for (let i = 0; i < p.points.length; i += 2) {
@@ -178,11 +176,13 @@ describe('buildChartNode', () => {
     // The bar series yields only 3 bars (not 6), the line series yields 1 polyline
     expect(node.bars).toHaveLength(3)
     expect(node.bars.every((b) => b.color === '#4472C4')).toBe(true)
-    expect(node.polylines).toHaveLength(1)
+    // series polyline + the line series' legend key
+    expect(node.polylines).toHaveLength(2)
     expect(node.polylines[0]!.color).toBe('#ED7D31')
     expect(node.polylines[0]!.points).toHaveLength(6)
-    // The legend includes both series
-    expect(node.swatches).toHaveLength(2)
+    // The legend includes both series: bar swatch + line key
+    expect(node.swatches).toHaveLength(1)
+    expect(node.polylines[1]!.points).toHaveLength(4)
   })
 
   it('combo dual axis: line maps to the right secondary value-axis range, right axis line and tick labels drawn', () => {
@@ -1342,5 +1342,32 @@ describe('per-point picture fills', () => {
       kind: 'image',
       dataUrl: 'data:image/png;base64,AAAA',
     })
+  })
+})
+
+describe('legend top slot under a title with a manual plot layout', () => {
+  const base: ChartModel = {
+    kind: 'bar',
+    barDir: 'col',
+    categories: ['T1', 'T2'],
+    series: [
+      { name: 'Y1', color: '#5B9BD5', values: [1, 2] },
+      { name: 'Y2', color: '#ED7D31', values: [2, 3] },
+    ],
+    title: 'Total output',
+    titlePt: 30,
+    legendPos: 't',
+    plotLayout: { x: 0.05, y: 0.14, w: 0.95, h: 0.73 },
+  }
+  const legendY = (model: ChartModel) =>
+    buildChartNode('lg', 'lg', model, box, vp, metrics)!.labels.find((l) => l.text === 'Y1')!.y
+  const titleH = ptToPx(30, vp.scale) * (0.5 + 1.17) - 1
+
+  it('keeps the auto-placed legend below the title row', () => {
+    expect(legendY(base)).toBeGreaterThanOrEqual(titleH)
+  })
+
+  it('an overlay title reserves nothing', () => {
+    expect(legendY({ ...base, titleOverlay: true })).toBeLessThan(titleH)
   })
 })

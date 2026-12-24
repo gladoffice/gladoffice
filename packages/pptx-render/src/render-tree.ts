@@ -207,6 +207,13 @@ export interface GlyphRun {
   rotate270?: boolean
   /** Bullet glyph (non-body content injected by layout; text editors should skip it) */
   isBullet?: boolean
+  /**
+   * Withheld from the model: this run's words are marked, and `text` still holds
+   * them — the canvas draws the real thing, only the model's view substitutes the
+   * label. Set from the engine's `TextRun.redact`; layout splits a run into tokens,
+   * so every token of a marked run carries the same label.
+   */
+  redact?: string
   /** Numbered bullet: its buAutoNum scheme (ribbon highlight / toggle semantics) */
   numType?: string
   /** Numbered bullet: the paragraph's explicit startAt (editing preview counts from it) */
@@ -336,9 +343,20 @@ export interface ShapeRenderNode extends RenderNodeBase {
 
 export interface PictureRenderNode extends RenderNodeBase {
   type: 'picture'
+  /**
+   * Withheld from the model. A picture, a video or an audio clip has no words to
+   * redact: the point is that the model is not handed a reference it could fetch.
+   * Note the render tree carries only `media`'s *kind* — `PictureRenderNode.media`
+   * is `'video' | 'audio'`, never the target — so an external `r:link` URL does
+   * not reach this layer at all. This flag is what keeps it from reaching the
+   * model view.
+   */
+  redact?: string
   dataUrl?: string
   /** Opaque backdrop behind the image (OLE previews render on a white canvas; metafiles are often transparent) */
   bgColor?: string
+  /** Read-only preview of an embedded OLE object (PowerPoint treats the frame as a shape, not a picture) */
+  ole?: true
   /** Shape fill from the pic's own spPr, always drawn behind the (possibly translucent) image */
   fill?: RenderFill
   /** [dark, light] duotone colors applied to the picture pixels */
@@ -359,6 +377,8 @@ export interface PictureRenderNode extends RenderNodeBase {
   softEdgePx?: number
   /** Audio/video (the image is the poster frame): the render layer overlays a play/speaker badge */
   media?: 'video' | 'audio'
+  /** A 3D model (the image is its latest rendering): am3d:rot, 60,000ths of a degree */
+  model3d?: { ax: number; ay: number; az: number }
   stroke?: RenderStroke
   shadow?: RenderShadow
   glow?: RenderGlow
@@ -438,6 +458,8 @@ export interface ChartLabel {
   fontFamily?: string
   /** Rotation angle (e.g. -90 for a value-axis title) */
   rotationDeg?: number
+  /** <a:rPr spc> letter spacing (px after each char) */
+  letterSpacingPx?: number
   /** Data-label box (c:dLbls/c:spPr): fill / outline color and the measured text width it wraps */
   fill?: string
   stroke?: string

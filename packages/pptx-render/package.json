@@ -6,7 +6,7 @@
   "type": "module",
   "description": "pptx high-fidelity render layer: EMU->px coordinate system, data-driven RenderTree (shapes/pictures/fills/strokes + text layout via opentype.js metrics). Konva adapter is a thin layer on top.",
   "exports": {
-    ".": "./src/index.ts",
+    ".": "./src/glad/index.ts",
     "./preset-geometry": "./src/preset-geometry.ts",
     "./auto-num": "./src/auto-num.ts"
   },
@@ -16,6 +16,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "buffer": "^6.0.3",
     "@gladoffice/pptx-engine": "*",
     "opentype.js": "^2.0.0",
     "bidi-js": "^1.0.3"
@@ -25,7 +26,7 @@
     "@types/opentype.js": "^1.3.8",
     "tsx": "^4.21.0",
     "typescript": "~6.0.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }
