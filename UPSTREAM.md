@@ -13,11 +13,11 @@ The commit above is the clone. The engine packages have moved on since; each has
 
 | engine       | upstream commit | changed lines |
 | ------------ | --------------- | ------------- |
-| zip-gate     | `2490e20db8`    | open          |
-| font-metrics | `2490e20db8`    | open          |
-| html2docx    | `2490e20db8`    | open          |
-| file-parse   | `2490e20db8`    | open          |
-| pdf2docx     | `2490e20db8`    | open          |
+| zip-gate     | `6f20ab6380`    | 6             |
+| font-metrics | `6f20ab6380`    | 14            |
+| html2docx    | `6f20ab6380`    | 229           |
+| file-parse   | `6f20ab6380`    | 0             |
+| pdf2docx     | `6f20ab6380`    | 133           |
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
@@ -79,3 +79,48 @@ To give up: `git merge --abort`.
 ## Our changes
 
 Per engine: file, why, and the test that fails without it.
+
+### zip-gate
+
+- `src/index.ts`: `verifiedSize` is exported, for our gate. The package's entry is
+  `src/glad/index.ts`: it reads the directory as JSZip does, ZIP64 included, refuses layouts that
+  two readers could take differently, and has our lower limits (docs/spec/quality.md, Malformed
+  files). Tests: `tests/glad/`.
+
+### font-metrics
+
+- `tests/font-covering.test.ts`: a noncharacter in place of U+0378, which GNU Unifont on GitHub's
+  Ubuntu maps.
+- `tests/woff2.test.ts`: our name of the Korean subset; we have no Thai one.
+
+### html2docx
+
+- `src/drivers/electron.ts`: left out, as nothing here runs it and it needs Electron's types.
+- `src/generate.ts`, `src/generate/page-settings.ts`, `src/generate/table-renderers.ts`: bytes
+  without Node's Buffer, zlib and process, as we convert in a browser
+  (`tests/glad/png.test.ts`, e2e/web/code.spec.ts).
+
+### file-parse
+
+Nothing.
+
+### pdf2docx
+
+- `src/pipeline.ts`: `readIrDocument` runs the page loop over any reader of pages, and
+  `graphicsGuard` can be off: the Design export (docs/spec/design-docx-export.md). Test:
+  `tests/glad/convert-pages.test.ts`.
+- `src/analyze/blocks.ts`, `src/analyze/chars.ts`: the Design export's own paragraphs. Test:
+  `tests/glad/names-and-bullets.test.ts`.
+- `src/rebuild/index.ts`: a picture pinned behind the text can leave the margins alone. Test:
+  `tests/glad/margins.test.ts`.
+- `src/analyze/furniture.ts`, `src/analyze/footnotes.ts`: a repeated line leaves the page only when
+  the header or footer carries it; a two-page document has headers too. Tests:
+  `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`, where upstream expects one copy
+  to stay.
+- `src/analyze/vector.ts`: a watermark over the text is not rasterized with it. Test:
+  `tests/glad/watermark.test.ts`.
+- `src/analyze/lists.ts`, `src/extract/fontname.ts`: the symbol-font bullets, and `SimSun,Bold`, as
+  Word writes them. Test: `tests/glad/names-and-bullets.test.ts`.
+- `src/rebuild-pptx/rebuild.ts`: a fill painted twice is one shape. Test: `tests/glad/fills.test.ts`.
+- `tests/canvas-rebuild.test.ts`, `tests/links.test.ts`, `tests/rebuild.test.ts`: a saved `<w:p>` has a
+  `w14:paraId`, which is our docx-engine's.

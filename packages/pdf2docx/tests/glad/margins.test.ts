@@ -7,7 +7,7 @@ import { pagesToSaveBlocks } from '../../src/rebuild'
 import { mkText } from '../helpers/chars'
 
 it('leaves the horizontal margins to the text when behind floats do not measure', () => {
-  const pages = (): IrPage[] => {
+  const pages = (picture = true): IrPage[] => {
     const { irPages } = analyzeExtractedPages([
       {
         index: 0,
@@ -33,12 +33,12 @@ it('leaves the horizontal margins to the text when behind floats do not measure'
       pixelHeight: 4,
       float: { wrap: 'behind', xOffsetPt: 0 },
     }
-    irPages[0]!.blocks.push(bleed)
+    if (picture) irPages[0]!.blocks.push(bleed)
     return irPages
   }
-  const left = (from: IrPage[]) => pagesToSaveBlocks(from).section.marginLeft / 20
-  expect(left(pages())).toBe(12)
+  const left = (from: IrPage[]) => pagesToSaveBlocks(from).section.marginLeft
+  expect(left(pages())).toBeLessThan(left(pages(false)))
   const kept = pages()
   leaveBehindFloatsOutOfMargins(kept)
-  expect(left(kept)).toBe(72)
+  expect(left(kept)).toBe(left(pages(false)))
 })
