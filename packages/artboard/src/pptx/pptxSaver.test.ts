@@ -103,6 +103,28 @@ describe('pptx saver', () => {
     },
   )
 
+  it('a worker that could not load a part of its code is replaced for the next save', async () => {
+    const { opened, base } = await deck()
+    const offline = new LocalWorker()
+    const message = 'Failed to fetch dynamically imported module: /assets/model3d-a.js'
+    offline.postMessage = (m: ToSaver) => {
+      const data = { kind: 'failed', id: m.kind === 'save' ? m.id : 0, message }
+      if (m.kind === 'save')
+        queueMicrotask(() => offline.dispatchEvent(new MessageEvent('message', { data })))
+    }
+    const workers = [offline, new LocalWorker()]
+    const saver = pptxSaver(
+      base,
+      async () => null,
+      () => workers.shift() as unknown as Worker,
+    )
+    const edited = structuredClone(opened)
+    edited.pages[0]!.elements.push(createShape({ x: 10, y: 10, width: 200, height: 100 }))
+    await expect(saver.save(edited)).rejects.toThrow(message)
+    const { bytes } = await saver.save(edited)
+    expect((await importPptx(bytes)).doc.pages[0]!.elements).toHaveLength(1)
+  })
+
   it("a save whose worker failed while the page's own copy cannot load is refused, and the next save works", async () => {
     const { opened, base } = await deck()
     const broken = new LocalWorker()

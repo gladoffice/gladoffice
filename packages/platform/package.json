@@ -82,6 +82,7 @@
     "./yield-to-main": "./src/yield-to-main.ts",
     "./slices": "./src/slices.ts",
     "./shared-copy": "./src/shared-copy.ts",
+    "./stale-chunk": "./src/stale-chunk.ts",
     "./worker-task": "./src/worker-task.ts",
     "./map-limited": "./src/map-limited.mjs",
     "./trusted-types": "./src/trusted-types.ts",

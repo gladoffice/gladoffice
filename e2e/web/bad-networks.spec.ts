@@ -15,17 +15,27 @@
 // host can be reached.
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { expect, test, type BrowserContext, type Download, type Page } from '@playwright/test'
+import {
+  expect,
+  test,
+  type BrowserContext,
+  type Download,
+  type FrameLocator,
+  type Page,
+} from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { TEMPLATE_FOLDER, templateShardFile } from '@gladoffice/templates/shards'
 import {
   closeActive,
   converterManifest,
   dropFile,
   editor,
+  emulateConnection,
   fallbackFileApis,
   lanePort,
   openFile,
+  recoveryBytes,
   repoRoot,
   sparseBuild,
   sparseNoPictures,
@@ -34,6 +44,9 @@ import {
 } from './helpers'
 import { TestNetwork, type SiteRoot } from './net-host'
 import { GLAD_MIME, gladBytes } from './glad-file'
+import { cell, openSheet } from './sheets-helpers'
+
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 const port = Number(process.env.GLADOFFICE_TEST_NET_PORT ?? lanePort(40))
 const main = `http://127.0.0.1:${port}`
@@ -199,6 +212,110 @@ async function cutLora(page: Page) {
   return frame
 }
 
+/** what an opened editor of `kind` fetches while idle, its save's code first */
+const likelyFiles = (kind: string): string[] =>
+  built
+    ? (JSON.parse(readFileSync(join(dist, 'editor-preload.json'), 'utf8')).likely[kind] ?? [])
+    : []
+
+const activeTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
+
+async function save(page: Page) {
+  const next = page.waitForEvent('download', { timeout: 120_000 })
+  await page.keyboard.press('ControlOrMeta+s')
+  return next
+}
+
+// docs/spec/shell.md, No editor before the first open: a save's code is there before it is needed
+test.describe('the connection lost after a document has opened', () => {
+  const workbook = resolve(repoRoot, 'apps/sheets/fixtures/generated/compatibility-basic.xlsx')
+
+  async function editA1(page: Page, frame: FrameLocator, value: string) {
+    await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+    await page.keyboard.type(value)
+    await page.keyboard.press('Enter')
+    await expect.poll(() => cell(frame, 'A1')).toBe(value)
+  }
+  /** the text of every XML part of an Office file */
+  async function textOf(bytes: Uint8Array): Promise<string> {
+    const { strFromU8, unzipSync } = await import('fflate')
+    const parts = Object.entries(unzipSync(bytes)).filter(([name]) => name.endsWith('.xml'))
+    return parts.map(([, part]) => strFromU8(part)).join()
+  }
+  /** Opened on a metered line, which fetches the likely parts alone; then the line drops. */
+  async function lostOnceFetched(page: Page, kind: string) {
+    const files = likelyFiles(kind)
+    expect(files.length).toBeGreaterThan(0)
+    const missing = () =>
+      page.evaluate(async (files) => {
+        const kept = await Promise.all(
+          files.map((file) => caches.match(new URL(file, document.baseURI))),
+        )
+        return files.filter((_, at) => !kept[at])
+      }, files)
+    await expect.poll(missing, { timeout: 120_000 }).toEqual([])
+    net.goDown()
+  }
+  /** The edit `text` gets a recovery copy and is saved, with the connection still gone. */
+  async function keptAndSaved(page: Page, name: string, text: string) {
+    const copy = async () => {
+      const bytes = await recoveryBytes(page, name)
+      return bytes ? textOf(bytes) : ''
+    }
+    await expect.poll(copy, { timeout: 60_000 }).toContain(text)
+    const file = await (await save(page)).path()
+    expect(await textOf(new Uint8Array(readFileSync(file)))).toContain(text)
+    await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+  }
+
+  test('an .xlsx edited for the first time offline has a recovery copy and saves', async ({
+    page,
+  }) => {
+    await emulateConnection(page, { saveData: true })
+    await controlledShell(page)
+    const frame = await openSheet(page, workbook)
+    await lostOnceFetched(page, 'sheets')
+    await editA1(page, frame, 'Typed offline')
+    await keptAndSaved(page, 'compatibility-basic.xlsx', 'Typed offline')
+  })
+
+  test('a .docx edited for the first time offline has a recovery copy and saves', async ({
+    page,
+  }) => {
+    await emulateConnection(page, { saveData: true })
+    await controlledShell(page)
+    const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Dear Ann</w:t></w:r></w:p>' })
+    await dropFile(page, 'letter.docx', bytes, DOCX_MIME)
+    const text = (await editor(page, 'docs')).locator('.editor-scroll .tiptap').first()
+    await expect(text).toHaveText('Dear Ann')
+    await lostOnceFetched(page, 'docs')
+    await text.click()
+    await page.keyboard.type('Typed offline ')
+    await expect(text).toContainText('Typed offline')
+    await keptAndSaved(page, 'letter.docx', 'Typed offline')
+  })
+
+  test('a workbook whose save lost the connection before its code came saves once it is back', async ({
+    page,
+  }) => {
+    await controlledShell(page)
+    net.hold = [(url) => assetFile(url) && url.pathname.includes('/save-plan-')]
+    const frame = await openSheet(page, workbook)
+    await editA1(page, frame, 'Typed offline')
+    net.goDown()
+    await page.keyboard.press('ControlOrMeta+s')
+    await expect(
+      page.locator('#notices').getByText(/^Could not save “compatibility-basic/),
+    ).toBeVisible({ timeout: 60_000 })
+    await expect(activeTab(page)).toHaveClass(/is-dirty/)
+    net.up()
+    const file = await (await save(page)).path()
+    expect(await textOf(new Uint8Array(readFileSync(file)))).toContain('Typed offline')
+    // the workbook stays open in its engine
+    await expect.poll(() => cell(frame, 'A1')).toBe('Typed offline')
+  })
+})
+
 // Slides' opening leaves out the page's own PowerPoint code (`artboardLikely`,
 // apps/web/src/kind-build-rules.ts) and the workers (`artboardWorkers`)
 test.describe('a .pptx before the code after the opening is there', () => {
@@ -207,26 +324,15 @@ test.describe('a .pptx before the code after the opening is there', () => {
   const saveWorker = (url: URL) =>
     assetFile(url) && url.pathname.includes('/pptxSave.worker-modules-')
   const pagePptx = new Set(
-    built
-      ? (
-          JSON.parse(readFileSync(join(dist, 'editor-preload.json'), 'utf8')) as {
-            likely: { slides: string[] }
-          }
-        ).likely.slides.filter(
-          (file) =>
-            file.endsWith('.js') &&
-            readFileSync(join(dist, file), 'utf8').includes('ppt/presentation.xml'),
-        )
-      : [],
+    likelyFiles('slides').filter(
+      (file) =>
+        file.endsWith('.js') &&
+        !file.includes('/pptxSave.worker') &&
+        readFileSync(join(dist, file), 'utf8').includes('ppt/presentation.xml'),
+    ),
   )
   const pageCode = (url: URL) => pagePptx.has(below(`${main}/`, url) ?? '')
-  const activeTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
 
-  async function save(page: Page) {
-    const next = page.waitForEvent('download', { timeout: 120_000 })
-    await page.keyboard.press('ControlOrMeta+s')
-    return next
-  }
   async function partsOf(download: Download): Promise<string[]> {
     const { unzipSync } = await import('fflate')
     return Object.keys(unzipSync(new Uint8Array(readFileSync(await download.path()))))

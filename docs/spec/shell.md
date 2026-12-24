@@ -2639,15 +2639,31 @@ worker's own lazy chunks in the offline copy`, `e2e/web/offline.spec.ts`).
       `apps/web/tests/editor-preload.test.ts`).
     - Every part a Save or a recovery copy loads is in the kind's offline list: a save whose
       part does not load is refused, and a browser keeps a failed `import()` failed for as
-      long as the page is open. Docs, Sheets, Slides and Design name the modules their save
-      runs through (`saveCode` in the `kindBuild` entry, with the parts those load for
-      something else, `notSaves`), and the build fails on a part of theirs that the list
-      leaves out. The page and each worker have copies of their own, and each is asked for
-      its own (`the build fails on a part of a kind's save that its offline copy leaves out`,
+      long as the page is open. Every kind that saves names the modules its save runs through
+      (`saveCode` in the `kindBuild` entry, with the parts those load for something else,
+      `notSaves`; empty when a save loads nothing), or the registry does not compile, and the
+      build fails on a part of theirs that the list leaves out. The page and each worker have
+      copies of their own, and each is asked for its own (`the build fails on a part of a
+kind's save that its offline copy leaves out`,
       `a first offline save of %s finds the page's last steps, the document properties and the
 macros left out`, the same
       file; E2E `a .pptx opens, presents and saves with a new picture for the first time
 offline`, `e2e/web/offline.spec.ts`).
+    - Those files are the first of the opened editor's likely parts, so on any connection a
+      document opened online gets its recovery copy and saves when the connection is lost
+      before its first edit (`what a save runs is fetched while idle on any connection, before
+the other likely parts`, the same file; E2E `an .xlsx edited for the first time offline has a
+recovery copy and saves` and the same for a .docx, `e2e/web/bad-networks.spec.ts`).
+    - A connection lost before they came refuses the save, and the next one asks again: a
+      worker that could not load a part is replaced once it has no other call (`a worker that
+could not load a part of its code is replaced for the next call, as it keeps the failed
+import`, `packages/platform/tests/timed-worker.test.ts`; the same in Image's
+      `format-pool.test.ts` and artboard's `pptxSaver.test.ts`), and Sheets, whose engine
+      worker holds the open workbooks, runs the task in a worker of its own (`a save whose code
+could not load in the engine worker is written in a worker of its own`,
+      `apps/sheets/tests/web-bridge.test.ts`; E2E `a workbook whose save lost the connection
+before its code came saves once it is back`). A part that failed on the page itself stays
+      failed until the page is loaded again.
     - Design and Website & App run in the Slides editor and share its opening, but an open
       design's on-use parts are its own (`the idle preload fetches an open design's own
 on-use parts, not Slides'`, `apps/web/tests/prefetch.test.ts`).
