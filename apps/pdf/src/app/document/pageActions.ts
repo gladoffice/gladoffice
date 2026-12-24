@@ -17,7 +17,7 @@ import {
   replacePages,
   rotatePages,
 } from '@/engine/pdfium/pages';
-import { reorderPages } from '@/engine/pdfdoc/reorder';
+import { movePages, reorderPages } from '@/engine/pdfdoc/reorder';
 import { scalePagesToPaper, type PaperSize } from '@/engine/pdfdoc/page-tools-size';
 import {
   capturePageTool,
@@ -28,6 +28,7 @@ import { createNup } from '@/engine/pdfdoc/page-tools-nup';
 import type { NupOptions } from '@/engine/pdfdoc/page-tools-layout';
 import { createGridSplit, type GridCount } from '@/engine/pdfdoc/page-tools-grid';
 import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
+import { isEncrypted } from '@/engine/pdfium/security';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { captureCopySource } from './exportActions';
@@ -78,8 +79,12 @@ export function rotateEntries(): ActionMenuEntry[] {
 
 type SourcePageGuard = PageToolGuard & DocumentOpGuard;
 
-function sourceGuard(guard: SourcePageGuard): DocumentOpGuard {
-  const pageGuard = capturePageTool(guard);
+/** Turning, adding, deleting and moving pages is assembling; the rest changes the document. */
+function sourceGuard(
+  guard: SourcePageGuard,
+  need: 'modify' | 'assemble' = 'assemble',
+): DocumentOpGuard {
+  const pageGuard = capturePageTool(guard, need);
   return {
     assertCurrent: () => {
       pageGuard();
@@ -159,12 +164,16 @@ export const pageActions = {
     margins: { top: number; right: number; bottom: number; left: number },
     guard: SourcePageGuard = {},
   ) {
-    return runDocumentOp('crop', (doc) => cropPages(doc, indices, margins), sourceGuard(guard));
+    return runDocumentOp(
+      'crop',
+      (doc) => cropPages(doc, indices, margins),
+      sourceGuard(guard, 'modify'),
+    );
   },
 
   /** Restore the full page (crop box = media box). */
   clearCrop(indices: number[], guard: SourcePageGuard = {}) {
-    return runDocumentOp('crop', (doc) => clearCropBox(doc, indices), sourceGuard(guard));
+    return runDocumentOp('crop', (doc) => clearCropBox(doc, indices), sourceGuard(guard, 'modify'));
   },
 
   duplicate(indices: number[], guard: SourcePageGuard = {}) {
@@ -179,11 +188,13 @@ export const pageActions = {
   },
 
   async reorder(order: number[], guard: SourcePageGuard = {}) {
-    const ok = await runBytesOp(
-      'reorder',
-      (bytes) => reorderPages(bytes, order),
-      sourceGuard(guard),
-    );
+    const { doc } = documentStore.getState();
+    const ok = await (doc && isEncrypted(doc)
+      ? runDocumentOp('reorder', (copy) => movePages(copy, order), {
+          ...sourceGuard(guard),
+          keep: () => order.some((from, to) => from !== to),
+        })
+      : runBytesOp('reorder', (bytes) => reorderPages(bytes, order), sourceGuard(guard)));
     if (ok) viewStore.getState().setSelectedPages([]);
     return ok;
   },
@@ -194,7 +205,11 @@ export const pageActions = {
   },
 
   scaleToPaper(size: PaperSize, guard: SourcePageGuard = {}) {
-    return runDocumentOp('pageSize', (doc) => scalePagesToPaper(doc, size), sourceGuard(guard));
+    return runDocumentOp(
+      'pageSize',
+      (doc) => scalePagesToPaper(doc, size),
+      sourceGuard(guard, 'modify'),
+    );
   },
 
   nup(options: NupOptions, guard: PageToolGuard = {}) {

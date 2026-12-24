@@ -16,14 +16,14 @@ PDF's pages, extracts and splits into files with the same engine functions
 
 - `PDF Reverse reverses every page once while retaining bookmark and link targets`
 - `PDF Reverse undo restores the original order and flushed text edits`
-- `PDF Reverse preserves encryption or leaves the source untouched on an unsupported transform`
+- `PDF Reverse works in a protected PDF, whose password, bookmarks and links stay`
 - `PDF Reverse leaves a one-page document and empty history unchanged`
 
 Reverse uses the existing page-tree permutation implementation, preserving page
 object identities. It applies to the whole document, independent of the selected
-thumbnails. The existing encrypted-reorder limitation remains explicit: failure
-leaves bytes, security, selection and history intact. It does not disable other
-encrypted-document operations.
+thumbnails. In a protected document, whose bytes that implementation cannot read,
+Reverse and moving pages use PDFium's own move (`movePages`), which keeps the objects too;
+`pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one.
 
 ## Scale to paper
 
