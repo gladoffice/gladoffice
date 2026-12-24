@@ -7,6 +7,8 @@ export default {
     '„{name}“ ist eine große Datei ({size} MB). Das Öffnen und Bearbeiten kann langsam sein.',
   'app.saveFailed':
     'Die PDF-Datei konnte nicht gespeichert werden. Ihre Änderungen sind weiterhin geöffnet.',
+  'app.signedSaveKeeps':
+    'An ein signiertes PDF wird nur angehängt: Was Sie seit der Signatur gelöscht haben, ist noch in der Datei.',
   'app.signedSaveUndo':
     'Als neue Revision des signierten PDFs gespeichert. Text- und Bildänderungen, die vor dem Speichern vorgenommen wurden, können nicht mehr rückgängig gemacht werden.',
   'welcome.open': 'PDF öffnen',
@@ -72,7 +74,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'In PowerPoint',
   'ribbon.convert.toImages': 'In Bilder',
   'ribbon.convert.toText': 'In Text',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Text erkennen',
   'ribbon.convert.extractImages': 'Bilder extrahieren',
   'ribbon.convert.extractText': 'Text extrahieren',
   'ribbon.review.highlight': 'Hervorheben',
@@ -393,7 +395,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Anwenden',
   'dialogs.applyRedactions.done': '{count} Schwärzung(en) angewendet.',
   'dialogs.applyRedactions.pictures':
-    'In Bilder umgewandelt, da eine Markierung dort mehr als einfachen Text und Linien berührt: Seite(n) {pages}',
+    'In Bilder umgewandelt, da ausgeblendeter Text oder mehr als einfacher Text und Linien entfernt werden musste („Text erkennen“ macht sie wieder durchsuchbar): Seite(n) {pages}',
   'dialogs.applyRedactions.removed': 'Außerdem entfernte Formularfelder und Kommentare: {items}',
   'dialogs.applyRedactions.elsewhere': 'Der geschwärzte Text steht noch hier: {places}',
   'dialogs.applyRedactions.unsearched': 'Nicht durchsucht: {places}',
@@ -629,6 +631,8 @@ export default {
   'forms.signatureHint':
     'Ziehen, um ein leeres Signaturfeld zu platzieren; signieren Sie es mit Schützen ▸ Signieren.',
   'forms.name': 'Name',
+  'forms.nameTaken': 'Ein anderes Feld heißt bereits „{name}“. Wählen Sie einen anderen Namen.',
+  'forms.nameDot': 'Der Name eines Felds darf keinen Punkt enthalten.',
   'forms.tooltip': 'QuickInfo',
   'forms.tooltipSigned':
     'Dieses PDF ist digital signiert. Das Ändern der QuickInfo eines Felds würde die Signaturen ungültig machen, daher wurde die QuickInfo nicht geändert.',
@@ -691,6 +695,8 @@ export default {
   'protect.certifyHint': 'Das Dokument zertifizieren und spätere Änderungen einschränken.',
   'protect.redactTextHint': 'Über Text ziehen, um ihn zum Schwärzen zu markieren.',
   'protect.redactAreaHint': 'Einen Rahmen aufziehen, um einen Bereich zum Schwärzen zu markieren.',
+  'protect.redactScan':
+    'Der Text auf dieser Seite ist ausgeblendet oder liegt unter einem Bild, daher kann „Text markieren“ hier nicht verwendet werden. Verwenden Sie „Bereich markieren“ und ziehen Sie einen Rahmen über die Wörter.',
   'signatures.none': 'Dieses Dokument enthält keine digitalen Signaturen.',
   'signatures.status.valid': 'Signatur gültig',
   'signatures.status.modified': 'Dokument nach dem Signieren geändert',

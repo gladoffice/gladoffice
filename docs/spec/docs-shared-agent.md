@@ -103,7 +103,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   on a cell selection of the batch document. AutoFit and Distribute use the text width of
   the table's section. Distribute Rows measures rendered rows and is not offered.
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
-  with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone.
+  with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
+  Azeri text (the run's `w:lang`, else the document's, in text boxes and headers too) keeps
+  its own i and ı.
 - `insert_break {blockIndex, kind, afterText?}`: Layout › Breaks (page, column, text
   wrapping) and Shift+Enter (line) at the spot `insert_footnote` also uses, with the
   Track Changes recorder on for tracked runs.
@@ -173,7 +175,8 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   `expandReplacement`, `editor/find.ts`), paragraph by paragraph: `wholeWord`, `mode`
   `literal` (Word's `^` codes), `wildcard` (Word wildcards, `\1` in the replacement) or
   `regex` (`$1`, `$&`). `matchCase` keeps the op's default, true. A pattern that does
-  not compile is refused with the engine's reason. The engine finds an accented letter
+  not compile is refused with the engine's reason. The engine, the op without a mode,
+  `setMatchedFont`, `containsText` and a note's edit find an accented letter
   however its accent is stored (editors/design-formatting.md, Find and Replace), except by
   a regular expression, a `^` code by number and a lone accent, which name the characters
   as stored. Also refused is `^p` in the replacement
@@ -183,6 +186,7 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   `findReplace wholeWord replaces only whole words`,
   `findReplace runs Word wildcards and regular expressions with their groups`,
   `findReplace takes an accent stored as its own character, and changes exactly the letters found`,
+  `a note edit takes an accent stored as its own character`,
   `findReplace without a mode stays literal, and a bad pattern or a paragraph mark is refused`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply findReplace takes whole words and regular expressions`.
@@ -445,16 +449,53 @@ finds ink on a page with text (no blank note).
 
 ## Edits by block index
 
-The model addresses blocks by index, as it last saw them: in the document context of
-the message, in a read (`read_blocks`, `find_text` and the other read tools) or after
-its own edit. When the user typed, inserted, deleted or undid blocks since then, a call
-whose input holds a block index (`startBlockIndex`, `afterBlockIndex`, `blockIndexes`…)
-is refused as `stale` with "the document changed since you last read it … read the
-blocks again", and nothing changes. A read clears it. Attribute-only changes (such as
-the AI-change highlight going away) do not count; selection-based edits are mapped and
-never refused this way.
+The model addresses blocks by their numbers (below). An edit after the user changed the
+document is refused with the changed blocks in words ([agent-rpc.md](agent-rpc.md), Places),
+whatever it addresses and however: a block, the selection or a document-wide setting. Layout
+results (contents page numbers) and a large file's streamed tail are no one's change.
 
-- `an edit by block index after the user changed the blocks is refused until the model reads again`
+## Block numbers
+
+A `blockIndex` in the app is a block's name, not its place (2026-12-24;
+`packages/docs-core/src/ai/block-numbers.ts`). The first look at the document numbers its
+blocks 0, 1, 2…; from then on a number stays with its block, whoever types, adds, moves,
+deletes or undoes, and a new block gets a number no block ever had. So calls of one turn and
+the ops of one batch never shift each other, a `docnav://block/N` link leads to the block it
+was written for, and a number from any read means what was read. The block list keeps document
+order (`4, 57, 5`), a range `4-5` reads what stands between the two now, an edit's answer
+names the new blocks by their numbers, and a call that names a block that is gone is refused.
+Whether the model has seen what the block holds now is another question (above).
+
+After a change a block is found first as the same ProseMirror node (Undo brings the node
+back, so a move undone has its numbers back), then by where its content went, then by its
+words, then as the one written anew after the same block. Tracked changes (`r1`, `r2`…) keep
+their ids too: accepting one renames no other, and one that is gone or was edited since is
+refused by its id. Track Changes marks only the blocks a `moveBlocks` moves, and their numbers
+go with the inserted ones. A document nobody numbered counts from its top, so `docs apply` and
+its batches are as before (stable ids there: [agent-editors.md](agent-editors.md), Docs block
+ids). A `section` keeps its number by its last block, so a break added before it does not shift
+it; one whose break is gone is refused. Table rows and columns have no names: a call after one
+that adds a row counts the table as it then is. `replace_blocks` refuses a range when other blocks
+stand between its two now, or one it names stands elsewhere.
+
+Matches are counted by one function (`liveMatches`) for `find_text`, `setLink` and
+`add_comment`: in the text without tracked deletions, also across formatting.
+
+- `while the user types, adds, joins and moves blocks`
+- `when blocks are pasted at its start`
+- `when a move is undone and redone`
+- `and a deleted one has it again after Undo`
+- `and the ops of one batch and the calls of one turn never shift it`
+- `an index written as text is the number too, not a place`
+- `a moved paragraph without words keeps its number`
+- `a range whose blocks were moved apart is not replaced`
+- `a section keeps its number when a section break is added before it`
+- `the answer of setCoverPage gives the numbers its blocks have`
+- `a tracked move marks only the moved block, and its number goes with it`
+- `a tracked change keeps its id while others are accepted, a changed one is refused`
+- `find_text, setLink and add_comment count the same matches, without tracked deletions`
+- `random steps of a person and an agent, run %i`
+- `a cited block is found after the user added one before it, a deleted one leaves the view`
 
 Step summaries (the dock shows them as given) are in the interface language and never
 show block indexes: they count paragraphs and name the heading the range sits under
@@ -539,9 +580,9 @@ be undone alone and filled again at once, so neither Undo run nor the editor's U
 could get past it. Undo run counts the run's history events as they are created, including when a
 ribbon refresh closes a group. Pruning older history leaves that count intact.
 
-Layout-only field updates are not later edits. After a repagination the editor
-rewrites the page numbers of the contents lines (`applyTocPageDisplays`) outside the
-history and marks the transaction `LAYOUT_ONLY_META`; a run whose last edit left the
+What changes the document outside the history is no later edit. After a repagination the editor
+rewrites the page numbers of the contents lines (`applyTocPageDisplays`) that way, and a large
+file's tail is added that way as it loads; a run whose last edit left the
 document just before such an update still counts as the latest, so its next edit
 joins its event and Undo run still works (`a contents page-number refresh after the
 run's edit is not a later edit`).
@@ -578,6 +619,9 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   formatting the cell has: `setTableCell with tracking records the old and the new text`.
   Without tracking it refuses a cell whose replaced text carries a comment or a tracked
   change: `setTableCell without tracking refuses a cell with someone's tracked change`.
+- `before` picks changes by the writer's clock, which `w:date` keeps with a `Z` it does not mean:
+  a moment with a zone is turned into it, a day alone begins at midnight:
+  `a change is before a moment by the writer's clock`.
 - An edit made while tracking that leaves no tracked change (headers and footers, notes,
   page setup, styles, pictures…) says in its answer that it was applied directly. This is
   measured on the document before and after, not kept as a list of ops:
@@ -598,6 +642,9 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   Without tracking, `replace_blocks` refuses a range whose marks the new blocks do not
   carry, each tracked change counted; the refusal names the blocks, what they
   hold, and what to do instead (`findReplace` on the block, or remove the marks first).
+  `replace_selection` refuses in the same words; a comment that also covers words beside the
+  selection, or the first of the replaced ones, stays:
+  `replace_selection refuses to drop a note, a comment or a tracked change inside the selection, and names them`.
   With tracking the old blocks stay, struck through, with all they hold, and text another
   author deleted stays their deletion: `docs read names what a block holds`,
   `replaceBlocks refuses to drop a note, a comment or a tracked change, and names them`,
@@ -722,7 +769,8 @@ the same code.
   line) and `font` (`bold`, `italic`, `underline`, `fontSize` in points, `fontFamily`,
   `color` `#RRGGBB`: every run of the written lines). Besides `{PAGE}` and `{NUMPAGES}`,
   the tokens `{DATE}` and `{TIME}` become Insert › Date & Time fields (the result is the
-  date when the call runs; Word refreshes it). Reading shows a date or time field as its
+  date when the call runs, in the document's language as in `insertField` and `updateFields`, whose
+  month and day names follow it too; Word refreshes it). Reading shows a date or time field as its
   token again, so a header with a date field keeps it when its other text changes
   (`hf-text.ts`). A text without `{PAGE}` leaves the header without a page number
   (`a page number taken out of the footer text is gone after the save`, CLI).
@@ -842,7 +890,7 @@ and in `e2e/web/docs-header-footer.spec.ts`,
   `e2e/web/docs-ai-undo-run.spec.ts`)
 - `body tools preserve track changes and mapped edit queues`
 - `a manual edit while a tool prepares refuses the call`
-- `a captured selection follows manual edits made before and between tool calls`
+- `words typed in the captured selection are named before it is replaced, and it follows them`
 - `a captured image remains the AI deletion target after another paragraph changes`
 - `an unreleased selection keeps mapping while temporary captures are released`
 - `an active selection keeps mapping after its capture is released or evicted`

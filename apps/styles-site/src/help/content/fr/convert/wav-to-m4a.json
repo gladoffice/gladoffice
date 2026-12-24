@@ -1,8 +1,8 @@
 {
   "title": "Convertir WAV en M4A (AAC) gratuit, sans envoi | GladOffice",
-  "description": "Convertissez WAV en M4A AAC à 192 kbit/s sur votre appareil, dans les navigateurs qui encodent AAC. Gratuit, sans envoi ni compte. Éléments conservés.",
+  "description": "Convertissez WAV en M4A AAC à 192 kbit/s sur votre appareil, dans tous les navigateurs actuels. Gratuit, sans envoi ni compte. Ce qui est conservé et ce qui change.",
   "h1": "Convertir WAV en M4A",
-  "lead": "Compressez un WAV en petit fichier AAC dans un conteneur M4A, le format d’Apple Music et de nombreux téléphones. Votre navigateur assure l’encodage.",
+  "lead": "Compressez un WAV en petit fichier AAC dans un conteneur M4A, le format d’Apple Music et de nombreux téléphones. L’encodage s’effectue dans votre navigateur.",
   "app": "audio",
   "why": {
     "h2": "Pourquoi convertir WAV en M4A",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez en M4A",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio M4A, AAC (.m4a)** dans Type de fichier, puis enregistrez. Si M4A n’est pas dans la liste, votre navigateur ne peut pas encoder AAC."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio M4A, AAC (.m4a)** dans Type de fichier, puis enregistrez."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Quels navigateurs peuvent enregistrer en M4A",
       "paragraphs": [
-        "L’application Audio demande de l’AAC à l’encodeur WebCodecs de votre navigateur et écrit elle-même le conteneur M4A, en plaçant la description de piste avant le son pour que la lecture commence aussitôt. Firefox n’a pas d’encodeur AAC et ne propose pas M4A. Quand M4A est absent, MP3 est le choix le plus proche."
+        "L’application Audio demande de l’AAC à l’encodeur WebCodecs de votre navigateur et écrit elle-même le conteneur M4A, en plaçant la description de piste avant le son pour que la lecture commence aussitôt. Un navigateur sans encodeur AAC, comme Firefox, utilise celui fourni avec GladOffice : tous les navigateurs actuels peuvent donc enregistrer en M4A."
       ]
     }
   ],

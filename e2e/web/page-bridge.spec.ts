@@ -85,6 +85,15 @@ test('an outside client edits a document through the page bridge', async ({ page
     value: { tabId: string }
   }
   expect(created.ok).toBe(true)
+  // an AI looks at a document before it edits it (docs/spec/agent-rpc.md, Places)
+  await send(page, {
+    type: 'call',
+    id: 'look',
+    session: 's1',
+    tool: 'tab_inspect',
+    input: { tabId: created.value.tabId },
+  })
+  expect((await answer(page, 'result', 'look')).reply).toMatchObject({ ok: true })
   await send(page, {
     type: 'call',
     id: 'c2',
@@ -124,6 +133,14 @@ test('a Docs block an outside client wrote shows at once with no AI provider set
     input: { kind: 'docs' },
   })
   const created = (await answer(page, 'result', 'd1')).reply as { value: { tabId: string } }
+  await send(page, {
+    type: 'call',
+    id: 'look',
+    session: 's1',
+    tool: 'tab_inspect',
+    input: { tabId: created.value.tabId },
+  })
+  expect((await answer(page, 'result', 'look')).reply).toMatchObject({ ok: true })
   await send(page, {
     type: 'call',
     id: 'd2',

@@ -40,7 +40,7 @@
       "text": "Transparante gebieden worden wit en de JPG heeft verlies op de gekozen kwaliteit."
     },
     {
-      "text": "TIFF-tags zoals resolutie (dpi), EXIF en kleurprofielen worden niet gekopieerd."
+      "text": "TIFF-tags zoals resolutie (dpi) en EXIF worden niet gekopieerd; XMP-gegevens en een RGB-kleurprofiel wel."
     }
   ],
   "sections": [

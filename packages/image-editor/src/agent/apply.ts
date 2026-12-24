@@ -7,7 +7,7 @@
  */
 import { adjustmentDef, renderOf } from '../adjust/registry'
 import { bounds, masked, type Render } from '../adjust/maths'
-import { MAX_SIDE, shapeMoves, withShape, type PictureDoc } from '../doc'
+import { MAX_SIDE, type PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
 import {
   addAdjustmentLayer,
@@ -34,6 +34,7 @@ import {
 } from '../selection'
 import { ellipseMask, feather } from '../selection-shapes'
 import { nearColor } from './near-color'
+import { batchStep } from './batch-step'
 import { canvasSize, type Anchor } from '../size/canvas'
 import { imageSize, ofRatio, type Ratio } from '../size/resize'
 import { turnImage } from '../size/turn'
@@ -49,7 +50,6 @@ import {
   contentBox,
   rotate as turnQuad,
   scale as scaleQuad,
-  transformPixels,
   type Box,
   type Point,
   type Quad,
@@ -76,7 +76,7 @@ import { MODEL_OP_NAMES, modelOp } from './models'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
-import { LAYER_TOOL_OP_NAMES, layerToolOp } from './layer-tools'
+import { LAYER_TOOL_OP_NAMES, layerToolOp, placeLayer } from './layer-tools'
 import { frameOp } from './frames'
 import { layerStyleOp } from './layer-style'
 import { warpOf } from './fields'
@@ -124,6 +124,8 @@ export interface ApplyEnv {
   filter?(name: string, values: FilterValues, src: Pixels): Promise<Pixels>
   /** why an op of this need cannot run here (the catalogue's reason without it) */
   unavailable?(need: Need): string
+  /** runs `write`, which records the batch as one step: a throw takes the batch back */
+  commit?(write: () => void): void
 }
 
 /** what an op did that the caller may not expect */
@@ -134,9 +136,6 @@ interface ApplyWarning {
 
 type ApplyResult =
   { summary: string[]; changed: boolean; warnings?: ApplyWarning[] } | { failure: OpFailure }
-
-/** shown before a batch's name in the History panel: "AI: Levels" */
-const AI_PREFIX = 'AI' // M: move to the dictionary
 
 type Raw = Record<string, unknown>
 
@@ -647,19 +646,7 @@ async function other(
         ]
         quad = turnQuad(scaleQuad(quad, sx, sy, about), angle, about)
       }
-      let moved: Uint8Array | null = null
-      if (!doc.selection && layer.text && !doc.lockedLayer(layer)) {
-        // a text layer moved, scaled or turned keeps its text, as the Move tool's (Tools › Text
-        // stays editable: a text keeps a transform)
-        await import('../text/commit')
-        const e = doc.begin(def.name, layer, true)
-        if (!e) return ''
-        e.touchAll()
-        transformPixels(layer.pixels, null, box, quad)
-        if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad, layer)) withShape(e, layer)
-        doc.commit(e)
-      } else
-        doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
+      const moved = await placeLayer(doc, layer, box, quad, doc.selection, def.name)
       const selected = !!doc.selection
       if (selected) doc.selection = moved && bounds(moved, doc.width, doc.height) ? moved : null
       const where = selected ? 'the selection' : `layer #${doc.active}`
@@ -957,15 +944,11 @@ export async function applyImageOps(
     }
   const defs: OpDef[] = []
   let index = 0
-  const failure = (err: OpError): ApplyResult => ({
-    failure: {
-      index,
-      op: String((ops[index] as Raw | null)?.op ?? '?'),
-      error: err.message,
-      reason: err.reason,
-      ...err.extra,
-    },
-  })
+  const failure = (err: unknown): ApplyResult => {
+    if (!(err instanceof OpError)) throw err
+    const op = String((ops[index] as Raw | null)?.op ?? '?')
+    return { failure: { index, op, error: err.message, reason: err.reason, ...err.extra } }
+  }
   try {
     for (; index < ops.length; index++) {
       const def = validateOp(ops[index])
@@ -975,26 +958,19 @@ export async function applyImageOps(
       defs.push(def)
     }
   } catch (err) {
-    if (err instanceof OpError) return failure(err)
-    throw err
+    return failure(err)
   }
   const summary: string[] = []
   const warnings: ApplyWarning[] = []
   try {
     index = 0
-    const step = await doc.group(
-      labelOf(defs[0]!, ops[0] as Raw, env),
-      async () => {
-        for (; index < ops.length; index++)
-          summary.push(
-            await run(doc, defs[index]!, ops[index] as Raw, env, (w) => warnings.push(w)),
-          )
-      },
-      AI_PREFIX,
-    )
+    const change = async () => {
+      for (; index < ops.length; index++)
+        summary.push(await run(doc, defs[index]!, ops[index] as Raw, env, (w) => warnings.push(w)))
+    }
+    const step = await batchStep(doc, labelOf(defs[0]!, ops[0] as Raw, env), change, env.commit)
     return { summary, changed: !!step, ...(warnings.length ? { warnings } : {}) }
   } catch (err) {
-    if (err instanceof OpError) return failure(err)
-    throw err
+    return failure(err)
   }
 }

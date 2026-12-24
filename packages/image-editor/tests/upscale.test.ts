@@ -1170,6 +1170,7 @@ describe('Save never runs during a long action (the Image tab)', () => {
     model.hold = true
     const { handle } = await openTab()
     const agent = handle.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r', attachmentIds: [] } as never)
     const batch = agent.execute({
       runId: 'r',

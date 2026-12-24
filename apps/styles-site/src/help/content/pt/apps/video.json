@@ -63,7 +63,7 @@
           "text": "Com WebCodecs, se o trecho salvo começar no início do vídeo, a imagem ou o áudio que já estiver em um codec compatível com o novo formato será copiado sem recodificação."
         },
         {
-          "text": "Nos demais casos, o MP4 recebe vídeo H.264 e áudio AAC, ou Opus se o navegador não codificar AAC. O WebM recebe vídeo VP9, ou VP8 se o navegador não codificar VP9, e áudio Opus ou Vorbis."
+          "text": "Nos demais casos, o MP4 recebe vídeo H.264 e áudio AAC, ou Opus se nem o navegador nem o codificador do GladOffice puderem gerar AAC. O WebM recebe vídeo VP9, ou VP8 se o navegador não codificar VP9, e áudio Opus ou Vorbis."
         },
         {
           "text": "Se o navegador não conseguir codificar o áudio com nenhum dos codecs aceitos no novo formato, o arquivo será gravado sem som e um aviso informará isso."

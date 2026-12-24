@@ -30,7 +30,8 @@ import {
   numberPresetLevels,
 } from './list-presets'
 import { untrack } from 'svelte'
-import { htmlLang } from '@gladoffice/i18n'
+import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
+import { dateResult } from '@gladoffice/docs-core/editor/date-field'
 import { insertInlineField } from './inline-field-actions'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
@@ -190,6 +191,7 @@ export function createDocumentSections(
         setPendingNumbering,
         numIdFloorRef,
         setStatus,
+        withStoreUndo: late.withStoreUndo,
         linkStyle: (styleId, numId, ilvl) =>
           setStyleUpserts((prev) => ({
             ...prev,
@@ -206,12 +208,13 @@ export function createDocumentSections(
   const createCustomListDef = $derived.by(() => {
     void []
     return (levels: CustomNumberingLevel[]) =>
-      createCustomListDefImpl(numberingCtxRef.current, levels)
+      late.withNextEdit(() => createCustomListDefImpl(numberingCtxRef.current, levels))
   })
 
   const allocateListNumId = $derived.by(() => {
     void []
-    return (kind: 'bullet' | 'ordered') => allocateListNumIdImpl(numberingCtxRef.current, kind)
+    return (kind: 'bullet' | 'ordered') =>
+      late.withNextEdit(() => allocateListNumIdImpl(numberingCtxRef.current, kind))
   })
 
   const restartNumbering = $derived.by(() => {
@@ -289,7 +292,7 @@ export function createDocumentSections(
 
   const applyDefinedList = $derived.by(() => {
     void [editor]
-    return (levels: CustomNumberingLevel[], kind: 'bullets' | 'numbers' | 'multi') => {
+    const apply = (levels: CustomNumberingLevel[], kind: 'bullets' | 'numbers' | 'multi') => {
       if (!editor) return
       const numId = createCustomListDefImpl(numberingCtxRef.current, levels)
       if (!numId) return
@@ -309,6 +312,7 @@ export function createDocumentSections(
         .run()
       setListDialog(null)
     }
+    return (...defined: Parameters<typeof apply>) => late.withStoreUndo(() => apply(...defined))
   })
 
   const changeListLevel = $derived.by(() => {
@@ -341,17 +345,18 @@ export function createDocumentSections(
 
   const fieldValue = $derived.by(() => {
     void [st.pageInfo, st.doc]
-    const locale = htmlLang(st.lang)
     return (instr: string): string => {
       const kw = instr.trim().split(/\s+/)[0]?.toUpperCase()
-      const now = new Date()
       switch (kw) {
         case 'DATE':
-        case 'CREATEDATE':
-        case 'SAVEDATE':
-          return now.toLocaleDateString(locale)
         case 'TIME':
-          return now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+          if (!editor) return ''
+          return dateResult(
+            kw,
+            instr,
+            new Date(),
+            dateLang(st.doc?.parsed.docDefaults, editor.state.doc),
+          )
         case 'NUMPAGES':
           return String(st.pageInfo.total)
         case 'PAGE':

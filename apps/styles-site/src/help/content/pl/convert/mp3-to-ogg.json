@@ -43,7 +43,7 @@
       "text": "Mono MP3 staje się stereo Ogg Opus."
     },
     {
-      "text": "ID3 nie jest kopiowany; znaczniki Ogg podają tylko koder, GladOffice."
+      "text": "Tytuł, wykonawca i album przechodzą ze znacznika ID3 do znaczników Ogg; okładka nie."
     }
   ],
   "sections": [

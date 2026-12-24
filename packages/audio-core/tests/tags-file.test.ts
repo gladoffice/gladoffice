@@ -486,14 +486,14 @@ describe("a sound file's own tags", () => {
     expect(meta(long)).toEqual(big)
   })
 
-  it('a WAV is read only in the allowed layout: any other chunk locks its Info', () => {
+  it('a WAV is read only in a layout this version knows; an id3 or bext chunk locks its Info', () => {
     // review r7: an id3 chunk kept a cleared title; LIST wavl and a second data moved samples
     const fmt = floatWav([0.5]).subarray(12, 36)
     const data = chunk('data', new Uint8Array(Float32Array.of(0.5, 1.25).buffer))
     const title = info(['INAM', 'Old'])
     const id3 = chunk('id3 ', cat(enc('ID3'), new Uint8Array(7)))
-    expect(meta(riff(fmt, title, id3, data))).toMatch(/^unreadable: .*id3/)
-    expect(meta(riff(fmt, chunk('bext', new Uint8Array(8)), data))).toMatch(/bext/)
+    expect(soundInfo(riff(fmt, title, id3, data)).locked).toMatch(/id3/)
+    expect(soundInfo(riff(fmt, chunk('bext', new Uint8Array(8)), data)).locked).toMatch(/bext/)
     expect(meta(riff(fmt, title, chunk('LIST', cat(enc('wavl'), data))))).toMatch(/LIST wavl/)
     expect(meta(riff(fmt, data, title, data))).toMatch(/data chunk or two/)
     expect(meta(riff(fmt, title))).toMatch(/data chunk or two/)

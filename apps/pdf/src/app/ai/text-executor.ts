@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolDef } from '@gladoffice/platform';
-import { redactExactText } from '@/engine/pdfdoc/page-tools-redaction';
+import { redactExactTexts } from '@/engine/pdfdoc/page-tools-redaction';
 import { findTextPlaces, type Redacted } from '@/engine/pdfium/text-places';
 import { PdfError } from '@/engine/errors';
+import { onPages } from '@/app/document/edits';
 import { readDocument, runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { ensureFontsForText } from '@/engine/fonts/fallback';
@@ -169,33 +170,26 @@ export function executePdfTextOperation(
 ): Promise<boolean> {
   const { password } = documentStore.getState();
   return runBytesOp(
-    'editText',
+    `edit: ${onPages([operation.index])}`,
     (bytes) => replaceText(bytes, operation, password, guard.assertCurrent),
     guard,
   );
 }
 
-/** Redacts the operations in order, all in one history entry. */
+/** Redacts the operations together, in one history entry. */
 export async function executePdfRedaction(
   operations: PdfTextOperation[],
   guard: DocumentOpGuard & { assertCurrent(): void },
 ): Promise<Redacted | null> {
   const { password } = documentStore.getState();
-  const pictures = new Set<number>();
-  const removed = new Set<string | number>();
+  let done!: Awaited<ReturnType<typeof redactExactTexts>>;
   const ok = await runBytesOp(
-    'redactApply',
+    `redact: ${onPages(operations.map((operation) => operation.index))}`,
     async (bytes) => {
       try {
-        let output = bytes;
-        for (const { index, find } of operations) {
-          const done = await redactExactText(output, index, find, password, encodeJpeg);
-          output = done.bytes;
-          if (done.picture) pictures.add(index + 1);
-          for (const what of done.removed) removed.add(what);
-          guard.assertCurrent();
-        }
-        return output;
+        done = await redactExactTexts(bytes, operations, password, encodeJpeg);
+        guard.assertCurrent();
+        return done.bytes;
       } catch (error) {
         // The engine's refusals are application-written messages.
         if (error instanceof PdfError && error.code === 'UNSUPPORTED')
@@ -208,5 +202,6 @@ export async function executePdfRedaction(
   const found = operations.map((operation) => operation.find);
   if (!ok) return null;
   const places = await readDocument('redactApply', (doc) => findTextPlaces(doc, found));
-  return places && { places, pictures: [...pictures], removed: [...removed] };
+  const pictures = done.pictures.map((page) => page + 1);
+  return places && { places, pictures, removed: done.removed };
 }

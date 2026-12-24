@@ -92,6 +92,7 @@ const ALLOWED_SUBPATHS = new Set([
   // the libraries' colour names (IMAGES.md §12, `colours`): plain data and pure functions
   '@gladoffice/platform/picture-colours.mjs',
   '@gladoffice/platform/agent-surface',
+  '@gladoffice/platform/document-edits',
   // the XML tag reader and PNG writer the xlsx gateway's package reader uses: string and byte code only
   '@gladoffice/platform/xml-tag',
   '@gladoffice/platform/png',
@@ -102,18 +103,30 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/features',
   '@gladoffice/platform/video-categories',
   '@gladoffice/platform/text',
+  // numbers as a Region writes them: Intl and strings, no globals
+  '@gladoffice/platform/region-number',
+  // the same by the viewer's Region (the Docs chart's cells): no storage or page reads as unset
+  '@gladoffice/platform/typed-number',
   // reads the styles of a node it is given, no global
   '@gladoffice/platform/text-case',
   '@gladoffice/platform/text-legacy',
   '@gladoffice/platform/composed-text',
   '@gladoffice/platform/escape',
+  '@gladoffice/platform/cut-text',
+  '@gladoffice/platform/digits',
   '@gladoffice/platform/expression',
   '@gladoffice/platform/part-path',
+  // the alignment of two lists of strings (gladsheet's rows, Docs' HTML anchors)
+  '@gladoffice/platform/lcs',
   '@gladoffice/platform/sha256',
   // a CSS tokenizer over strings (markdown-docx refuses Mermaid sources that would load)
   '@gladoffice/platform/css-loads',
   // when the page's fonts have loaded: nothing without `document.fonts`
   '@gladoffice/platform/font-loads',
+  // the Region and the dates written into documents: without storage or a page, the system's
+  '@gladoffice/platform/region',
+  // Word's and ZIP's clock times: Date arithmetic only
+  '@gladoffice/platform/wall-time',
   // the byte comparison of the Word field guard (docs-core field-check): byte code only
   '@gladoffice/platform/same-bytes',
   '@gladoffice/platform/unzip-capped',

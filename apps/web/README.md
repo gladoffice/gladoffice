@@ -28,6 +28,12 @@ Run Lighthouse with the pinned development dependency, desktop preset, and the p
 
 The app-specific browser entrypoints are typechecked and tested separately by their owning apps. The shell's explicit typed `import.meta.glob` list deliberately does not merge their six ambient `Window` namespaces into one TypeScript program. It still compiles to six real dynamic imports. Preserve upstream engine unit tests and round-trip tests; passing the shell suite alone is not a substitute.
 
+The save model test plays 40 fixed sequences with the unit tests. After a change to saving, recovery copies, linked tabs or the file lock, run it longer on new seeds; it names the seed of what it finds, and `SAVE_MODEL_RUNS=1` with that seed plays it again:
+
+```bash
+(cd apps/web && SAVE_MODEL_RUNS=600 SAVE_MODEL_SEED=1000000 bunx vitest run --project shell tests/save-model.test.ts)
+```
+
 ## Isolation and file lifetime
 
 Every open tab owns a same-origin editor iframe. This isolates upstream CSS, keyboard handlers, and legacy renderer API globals while retaining the real upstream editor. Hidden frames remain mounted, so switching tabs preserves selection, undo state, and unsaved changes. The iframe is an application-isolation boundary, not a sandbox for arbitrary document JavaScript; HTML preview has its own stricter sandbox.

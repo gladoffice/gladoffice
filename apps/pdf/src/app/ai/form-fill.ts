@@ -3,7 +3,7 @@
  * Filling, resetting and flattening form fields (docs/spec/pdf-agent.md): the tools and the
  * rule a fill must pass, shared by the in-app executors and the headless ops (src/headless).
  */
-import { FIELD, FIELD_FLAG, type FormField } from '../../engine/pdfium/forms';
+import { FIELD, FIELD_FLAG, type FieldInput, type FormField } from '../../engine/pdfium/forms';
 import { opTool } from './op-schema';
 
 /** The field types by the name the tools give them. */
@@ -30,11 +30,12 @@ export const PDF_FIELDS_SET_TOOL = opTool(
     value: {
       anyOf: [
         { type: 'string', maxLength: 4096 },
+        { type: 'number' },
         { type: 'boolean' },
         { type: 'array', items: { type: 'string', maxLength: 512 }, maxItems: 100 },
       ],
       description:
-        'Text for text fields and dropdowns; true or false for a checkbox or a radio button (true on the widget of the choice); text or a list of labels for a list.',
+        'Text for text fields and dropdowns, or a number, stored as given; a text is read as typed, so "12.125" is 12125 in a field whose format has a decimal comma; true or false for a checkbox or a radio button (true on the widget of the choice); text or a list of labels for a list.',
     },
   },
 );
@@ -51,6 +52,9 @@ export const PDF_FIELDS_FLATTEN_TOOL = opTool(
   {},
 );
 
+export const overLimit = (limit: number) =>
+  `The value is longer than the field's limit of ${limit} characters.`;
+
 /** Why `value` cannot fill `field` (the widget found at the fill's page and index), or null. */
 interface FillProblem {
   /** `missing`: no field of that name there; `forbidden`: not fillable; `invalid`: the value */
@@ -61,7 +65,7 @@ interface FillProblem {
 export function fieldFillProblem(
   field: FormField | undefined,
   name: string,
-  value: string | boolean | string[],
+  value: FieldInput,
 ): FillProblem | null {
   if (!field || field.name !== name)
     return { code: 'missing', message: 'No form field has that page, fieldIndex and name.' };
@@ -81,7 +85,7 @@ export function fieldFillProblem(
     ? typeof value === 'boolean'
     : field.type === FIELD.LISTBOX
       ? typeof value === 'string' || Array.isArray(value)
-      : typeof value === 'string';
+      : typeof value === 'string' || typeof value === 'number';
   if (!validValue)
     return {
       code: 'invalid',
@@ -91,10 +95,7 @@ export function fieldFillProblem(
           ? 'A list takes text or a list of labels.'
           : 'This field takes text.',
     };
-  if (typeof value === 'string' && field.maxLen && value.length > field.maxLen)
-    return {
-      code: 'invalid',
-      message: `The value is longer than the field's limit of ${field.maxLen} characters.`,
-    };
+  if (!toggle && !Array.isArray(value) && field.maxLen && String(value).length > field.maxLen)
+    return { code: 'invalid', message: overLimit(field.maxLen) };
   return null;
 }

@@ -179,6 +179,7 @@ describe('audio agent', () => {
   it('audio_read describes tracks, selection and loudness without samples', async () => {
     const h = await open()
     const agent = h.agent!
+    await agent.inspect({})
     expect((await agent.beginRun({ runId: 'r1', attachmentIds: [] })).ok).toBe(true)
     const result = await call(agent, 'audio_read')
     const info = JSON.parse(result.output)
@@ -200,6 +201,7 @@ describe('audio agent', () => {
   it("audio_apply cuts and fades through the editor's undo", async () => {
     const h = await open()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const result = await call(agent, 'audio_apply', {
       ops: [
@@ -229,6 +231,7 @@ describe('audio agent', () => {
   it("the agent sets the project's tags with setDocumentInfo through the editor's undo, and reads them back", async () => {
     const h = await open()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const result = await call(agent, 'audio_apply', {
       ops: [
@@ -277,6 +280,7 @@ describe('audio agent', () => {
     handle = await mountEditor(host, context({ ...file, bytes }))
     flushSync()
     const agent = handle.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const read = JSON.parse((await call(agent, 'audio_read')).output)
     expect(read.meta).toBeUndefined()
@@ -296,6 +300,7 @@ describe('audio agent', () => {
     handle = await mountEditor(host, context({ ...wavFile(), name: 'float.wav', bytes }))
     flushSync()
     const agent = handle.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const set = await call(agent, 'audio_apply', {
       ops: [{ op: 'setDocumentInfo', title: 'Take' }],
@@ -326,6 +331,7 @@ describe('audio agent', () => {
     expect(new DataView(chosen.buffer, chosen.byteOffset).getUint16(20, true)).toBe(1)
     expect(readWav(chosen).channels[0]![1]).toBeLessThan(1)
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const set = await call(agent, 'audio_apply', {
       ops: [{ op: 'setDocumentInfo', title: 'Take', keywords: ['radio'] }],
@@ -360,6 +366,7 @@ describe('audio agent', () => {
     ))
     flushSync()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const set = await call(agent, 'audio_apply', {
       ops: [
@@ -383,6 +390,7 @@ describe('audio agent', () => {
     const h = (handle = await mountEditor(host, context({ ...wavFile(), name: 'take.flac' })))
     flushSync()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const set = await call(agent, 'audio_apply', {
       ops: [{ op: 'setDocumentInfo', title: 'Take' }],
@@ -421,6 +429,7 @@ describe('audio agent', () => {
     const h = (handle = await mountEditor(host, context({ ...wavFile(), name, bytes })))
     flushSync()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const gain = await call(agent, 'audio_apply', { ops: [{ op: 'gain', db: -1 }] })
     expect(gain.isError, gain.output).toBeFalsy()
@@ -443,6 +452,7 @@ describe('audio agent', () => {
     flushSync()
     const agent = h.agent!
     const run = async (ops: unknown[]) => {
+      await agent.inspect({})
       await agent.beginRun({ runId: 'r1', attachmentIds: [] })
       const r = await call(agent, 'audio_apply', { ops })
       expect(r.isError, r.output).toBeFalsy()
@@ -481,6 +491,7 @@ describe('audio agent', () => {
     const h = (handle = await mountEditor(host, ctx))
     flushSync()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const r = await call(agent, 'audio_apply', { ops: [{ op: 'setTrack', mute: false }] })
     expect(r.isError, r.output).toBeFalsy()
@@ -489,6 +500,8 @@ describe('audio agent', () => {
     await expect(h.save()).rejects.toMatchObject({ name: 'AbortError' })
     await new Promise((resolve) => setTimeout(resolve))
     expect(ctx.request).toHaveBeenCalledWith('save-as')
+    // the Info was not touched, and Save As offers a WAV: nothing to say
+    expect(host.textContent).not.toMatch(/could not be written/)
   })
 
   it('review r17: an MP3 whose tags cannot be read is Save As after a gain edit, the file left as it was', async () => {
@@ -517,6 +530,7 @@ describe('audio agent', () => {
     const h = (handle = await mountEditor(host, ctx))
     flushSync()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const gain = await call(agent, 'audio_apply', { ops: [{ op: 'gain', db: -3 }] })
     expect(gain.isError, gain.output).toBeFalsy()
@@ -526,6 +540,8 @@ describe('audio agent', () => {
     await expect(h.save()).rejects.toMatchObject({ name: 'AbortError' })
     await new Promise((resolve) => setTimeout(resolve))
     expect(ctx.request).toHaveBeenCalledWith('save-as')
+    // and the reason is said before the picker opens
+    expect(host.textContent).toMatch(/could not be read \(its ID3 tag has an extended header\)/)
   })
 
   it('review r11: an Info edit of an 8-bit WAV is refused at once: no writer here saves it', async () => {
@@ -552,6 +568,7 @@ describe('audio agent', () => {
     ))
     flushSync()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const r = await call(agent, 'audio_apply', { ops: [{ op: 'setDocumentInfo', title: 'Eight' }] })
     expect(r.isError).toBeTruthy()
@@ -564,6 +581,7 @@ describe('audio agent', () => {
     const h = (handle = await mountEditor(host, context()))
     flushSync()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const r = await call(agent, 'audio_apply', {
       ops: [{ op: 'setDocumentInfo', title: 'Rec', language: ['fr'] }],
@@ -588,6 +606,7 @@ describe('audio agent', () => {
     const h = (handle = await mountEditor(host, context()))
     flushSync()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const r = await call(agent, 'audio_apply', {
       ops: [{ op: 'setDocumentInfo', title: 'Rec', language: ['fr'] }],
@@ -613,6 +632,7 @@ describe('audio agent', () => {
     // one run at a time, each under the id `call` uses
     const info = async (title: string) => {
       const runId = 'r1'
+      await agent.inspect({})
       await agent.beginRun({ runId, attachmentIds: [] })
       const r = await call(agent, 'audio_apply', { ops: [{ op: 'setDocumentInfo', title }] })
       expect(r.isError, r.output).toBeFalsy()
@@ -631,6 +651,7 @@ describe('audio agent', () => {
     const h = await open()
     const agent = h.agent!
     const run = async (runId: string, name: string, input: Record<string, unknown> = {}) => {
+      await agent.inspect({})
       await agent.beginRun({ runId, attachmentIds: [] })
       const reply = await agent.execute({ runId, call: { id: name, name, input } })
       await agent.endRun({ runId })
@@ -666,6 +687,7 @@ describe('audio agent', () => {
     handle = await mountEditor(host, ctx)
     flushSync()
     const agent = handle.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: ['a1'] })
     const result = await call(agent, 'audio_apply', {
       ops: [{ op: 'addTrack', name: 'Take', file: 'attachment:0' }],
@@ -682,6 +704,7 @@ describe('audio agent', () => {
   it('silence at the end keeps the length in the editor', async () => {
     const h = await open()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const result = await call(agent, 'audio_apply', { ops: [{ op: 'silence', from: 1.5, to: 2 }] })
     expect(result.isError).toBeFalsy()
@@ -697,6 +720,7 @@ describe('audio agent', () => {
     const pop = renderSfx('pop', RATE).length / RATE
     const h = await open()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const result = await call(agent, 'audio_apply', {
       ops: [{ op: 'insertSound', sound: 'pop', at: 1 }],
@@ -727,6 +751,7 @@ describe('audio agent', () => {
   it('seconds after a manual edit are refused until the agent reads again', async () => {
     const h = await open()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const cut = { ops: [{ op: 'delete', from: 0, to: 0.5 }] }
     const apply = () =>
@@ -738,7 +763,7 @@ describe('audio agent', () => {
     expect(h.undo!()).toBe(true)
     const refused = await apply()
     expect(refused).toMatchObject({ ok: false, code: 'stale' })
-    expect(!refused.ok && refused.message).toContain('audio_read')
+    expect(!refused.ok && refused.message).toContain('Read the document again')
     expect(await savedSeconds(h)).toBe(1.5)
     await call(agent, 'audio_read')
     expect(await apply()).toMatchObject({ ok: true })
@@ -760,6 +785,7 @@ describe('audio agent', () => {
       await vi.waitFor(() => expect(speech.speakAll).toHaveBeenCalled())
       return { working, spoken }
     }
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     await call(agent, 'audio_apply', { ops: [{ op: 'delete', from: 0, to: 0.5 }] })
     const edited = await speak()
@@ -780,6 +806,7 @@ describe('audio agent', () => {
   it("audio_apply speaks text through the editor's undo", async () => {
     const h = await open()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const result = await call(agent, 'audio_apply', {
       ops: [{ op: 'tts', text: 'Hello.', voice: 'af_maple', at: 1 }],
@@ -803,6 +830,7 @@ describe('audio agent', () => {
     speech.speakAll.mockClear()
     const h = await open()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const result = await call(agent, 'audio_apply', { ops: [{ op: 'tts', text: 'Hello.' }] })
     expect(result.isError).toBe(true)
@@ -815,6 +843,7 @@ describe('audio agent', () => {
   it('deleting most of a track asks first', async () => {
     const h = await open()
     const agent = h.agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const assess = (ops: unknown[]) =>
       agent.assess!({ runId: 'r1', call: { id: 'a', name: 'audio_apply', input: { ops } } })
@@ -856,6 +885,7 @@ describe('audio agent', () => {
 
   it('deleting most of a track asks first, whatever sound the batch adds', async () => {
     const agent = (await open()).agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const call = (ops: unknown[]) => ({
       runId: 'r1',

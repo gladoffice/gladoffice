@@ -85,13 +85,13 @@
       "h2": "Speichern und exportieren",
       "list": [
         {
-          "text": "**WAV**: unkomprimiertes PCM mit 16 oder 24 Bit, allen Kanälen und der Abtastrate des Dokuments. Nur dieses Format erhält Marken als Cue-Punkte, die andere Audioeditoren lesen können."
+          "text": "**WAV**: unkomprimiertes PCM mit 16 oder 24 Bit, allen Kanälen und der Abtastrate des Dokuments. Nur dieses Audioformat erhält Marken als Cue-Punkte, die andere Audioeditoren lesen können."
         },
         {
           "text": "**FLAC**: verlustfrei mit 16 oder 24 Bit. Beim Speichern bleibt die Bittiefe der geöffneten Datei erhalten; unter „Speichern unter“ steht sie an erster Stelle."
         },
         {
-          "text": "**MP3**: Stereo mit 32, 44,1 oder 48 kHz. Unter „Speichern unter“ wählen Sie eine Bitrate zwischen 96 und 320 kbit/s. Voreingestellt sind 192."
+          "text": "**MP3**: Stereo mit 32, 44,1 oder 48 kHz. Unter „Speichern unter“ wählen Sie eine Bitrate zwischen 96 und 320 kbit/s. Voreingestellt sind 192. Beim Speichern einer geöffneten MP3 bleiben ihre Abtastrate erhalten und ein Mono-Ton mono."
         },
         {
           "text": "**M4A**: AAC-LC mit 192 kbit/s, Mono oder Stereo, bei 44.1 oder 48 kHz."
@@ -103,7 +103,7 @@
           "text": "**Ogg Opus**: Stereo mit 48 kHz. Unter „Speichern unter“ wählen Sie eine Bitrate zwischen 64 und 256 kbit/s. Voreingestellt sind 160."
         },
         {
-          "text": "Kein Format erhält Titel, Interpret, Album oder Coverbild: Die App schreibt nur den Ton. Eine Datei, die Sie ohne Änderungen öffnen und speichern, wird unverändert samt Tags zurückgeschrieben."
+          "text": "WAV, FLAC, MP3 und Ogg Opus erhalten Titel, Interpret, Album und die anderen Text-Tags der geöffneten Datei; M4A erhält keine. Ein Coverbild bleibt nur von FLAC zu FLAC oder von MP3 zu MP3 erhalten, und ein Hinweis nennt, was wegfällt. Eine Datei, die Sie ohne Änderungen öffnen und speichern, wird unverändert samt Tags zurückgeschrieben."
         },
         {
           "text": "Gespeichert wird der hörbare Mix: Stummgeschaltete Spuren entfallen; ist Solo aktiv, entfallen alle Spuren ohne Solo. Die App nennt die Anzahl der ausgelassenen Spuren."
@@ -114,7 +114,7 @@
       "h2": "Browserunterstützung",
       "paragraphs": [
         "Die App Audio öffnet Dateien mit dem browserinternen Decoder. WAV liest sie dagegen selbst. Kann der Browser eine Datei nicht dekodieren, erscheint „Dieser Browser kann“ mit dem Dateinamen und „nicht dekodieren.“",
-        "M4A und Ogg Opus werden mit dem WebCodecs-Audioencoder des Browsers geschrieben. Kann er ein Format nicht schreiben, etwa M4A in Firefox oder in Chrome unter Linux, fehlt es unter „Speichern unter“. WAV, FLAC und MP3 bleiben verfügbar.",
+        "Jeder aktuelle Browser kann WAV, FLAC, MP3 und M4A speichern: Hat der Browser keinen AAC-Encoder, wie Firefox, verwendet die App den, der mit GladOffice geliefert wird. Ogg Opus benötigt den WebCodecs-Audioencoder des Browsers; fehlt er, erscheint Ogg Opus nicht unter „Speichern unter“.",
         "„Sprache einfügen“ nutzt WebAssembly und funktioniert daher in allen aktuellen Browsern. Beim ersten Mal werden das Sprachmodell (42 MB), die chinesischen und englischen Aussprachedaten und eine Stimme von der GladOffice-Website geladen. Der Dialog zeigt die Größe vorab. Weitere Stimmen (je etwa 0,5 MB) werden bei der ersten Auswahl geladen. Danach bleiben die Dateien im Browser und funktionieren offline."
       ]
     }
@@ -127,6 +127,10 @@
     {
       "q": "Brauche ich für „Sprache einfügen“ einen Schlüssel für einen KI-Anbieter?",
       "a": "Nein. Das Sprachmodell gehört zu GladOffice und läuft auf Ihrem Gerät. „Sprache einfügen“ versendet Ihren Text nie. Der separate KI-Assistent benötigt Ihren eigenen Anbieterschlüssel und bleibt verborgen, bis Sie ihn eingerichtet haben."
+    },
+    {
+      "q": "Enthält ein GladOffice-Audioprojekt noch die Teile, die ich herausgeschnitten habe?",
+      "a": "Ja. Ein .gladaudio-Projekt bewahrt jeden Ton, von dem es noch einen Teil abspielt, vollständig auf. Die herausgeschnittenen Teile sind also auch enthalten, und jeder, dem Sie das Projekt geben, könnte sie zurückholen. Um nur das Hörbare weiterzugeben, wählen Sie **Datei › Speichern unter** und dann WAV oder MP3: Diese Datei enthält die fertige Mischung ohne diese Teile."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

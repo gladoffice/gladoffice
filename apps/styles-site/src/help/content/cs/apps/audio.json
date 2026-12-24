@@ -85,13 +85,13 @@
       "h2": "Ukládání a export",
       "list": [
         {
-          "text": "**WAV**: nekomprimované PCM, 16 nebo 24 bitů, všechny kanály a vzorkovací frekvence dokumentu. Jako jediný uchovává značky v podobě časových bodů (cue points), které čtou i jiné zvukové editory."
+          "text": "**WAV**: nekomprimované PCM, 16 nebo 24 bitů, všechny kanály a vzorkovací frekvence dokumentu. Jako jediný zvukový formát uchovává značky v podobě časových bodů (cue points), které čtou i jiné zvukové editory."
         },
         {
           "text": "**FLAC**: bezztrátový, 16 nebo 24 bitů. Uložit zachová bitovou hloubku otevřeného souboru; Uložit jako ji nabídne na prvním místě."
         },
         {
-          "text": "**MP3**: stereo při 32, 44,1 nebo 48 kHz. Při uložení přes Uložit jako vyberete datový tok od 96 do 320 kbit/s, výchozí je 192."
+          "text": "**MP3**: stereo při 32, 44,1 nebo 48 kHz. Při uložení přes Uložit jako vyberete datový tok od 96 do 320 kbit/s, výchozí je 192. Uložit u otevřeného MP3 zachová jeho vzorkovací frekvenci a monofonní zvuk ponechá monofonní."
         },
         {
           "text": "**M4A**: AAC-LC při 192 kbit/s, mono nebo stereo, při 44,1 nebo 48 kHz."
@@ -103,7 +103,7 @@
           "text": "**Ogg Opus**: stereo při 48 kHz. Při uložení přes Uložit jako vyberete datový tok od 64 do 256 kbit/s, výchozí je 160."
         },
         {
-          "text": "Žádný formát nedostane název, interpreta, album ani obrázek obalu: aplikace zapisuje jen zvuk. Soubor otevřený a uložený beze změn se zapíše beze změn i se svými značkami."
+          "text": "WAV, FLAC, MP3 a Ogg Opus dostanou název, interpreta, album a další textové tagy otevřeného souboru; M4A nedostane žádné. Obrázek obalu se zachová jen z FLAC do FLAC nebo z MP3 do MP3 a upozornění uvede, co se vynechává. Soubor otevřený a uložený beze změn se zapíše beze změn i se svými tagy."
         },
         {
           "text": "Uložený soubor odpovídá tomu, co slyšíte. Ztlumené stopy se vynechají, a při přehrávání sólo zůstanou jen stopy označené pro tento režim. Aplikace uvede, kolik stop vynechala."
@@ -114,7 +114,7 @@
       "h2": "Podpora prohlížečů",
       "paragraphs": [
         "Aplikace Zvuk otevírá soubory vlastním dekodérem prohlížeče, kromě WAV, který čte sama. U souboru, který prohlížeč nedokáže dekódovat, zobrazí hlášení „Tento prohlížeč nedokáže dekódovat“ s názvem souboru.",
-        "M4A a Ogg Opus zapisuje zvukový kodér WebCodecs prohlížeče. Formáty, které prohlížeč nezapíše, například M4A ve Firefoxu nebo v Chrome na Linuxu, se v nabídce Uložit jako nezobrazí. WAV, FLAC a MP3 zůstávají dostupné.",
+        "Každý současný prohlížeč umí uložit WAV, FLAC, MP3 i M4A: pokud prohlížeč nemá kodér AAC, jako Firefox, aplikace použije ten, který je součástí GladOffice. Ogg Opus potřebuje zvukový kodér WebCodecs prohlížeče; pokud chybí, Ogg Opus se v nabídce Uložit jako nezobrazí.",
         "Vložení řeči využívá WebAssembly, a proto funguje ve všech současných prohlížečích. Poprvé stáhne z webu GladOffice hlasový model (42 MB), data čínské a anglické výslovnosti a jeden hlas. Velikost se zobrazí před stažením. Další hlasy, každý asi 0,5 MB, se stáhnou při první volbě. Soubory pak zůstávají v prohlížeči a fungují offline."
       ]
     }
@@ -127,6 +127,10 @@
     {
       "q": "Potřebuji k vložení řeči klíč poskytovatele AI?",
       "a": "Ne. Hlasový model je součástí GladOffice a běží na vašem zařízení. Vložení řeči text nikam neodesílá. Asistent AI je samostatný: potřebuje klíč vašeho poskytovatele a nezobrazí se, dokud si ho nenastavíte."
+    },
+    {
+      "q": "Obsahuje zvukový projekt GladOffice stále části, které jsem vystřihl?",
+      "a": "Ano. Projekt .gladaudio uchovává celý každý zvuk, ze kterého ještě nějakou část přehrává, takže vystřižené části v něm jsou také a každý, komu projekt dáte, by je mohl získat zpět. Chcete-li sdílet jen to, co je slyšet, zvolte **Soubor › Uložit jako** a WAV nebo MP3: takový soubor obsahuje hotový mix bez nich."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

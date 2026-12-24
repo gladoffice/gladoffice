@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Applying the lyrics ops: syllables and lyric versions (../ops.ts; format-ops.md, Op catalog;
 // docs/format/gladmusic.md, Lyric versions).
-import type { MusicDoc } from '../model'
+import type { MusicDoc, NoteEvent } from '../model'
 import { splitLyrics, withLyric } from '../lyrics'
 import { MAX_LYRIC_VERSIONS, lyricVersionId, scoreEvents, sortScoreLyrics } from '../lyric-versions'
 import type { MusicOp } from './schemas'
@@ -116,16 +116,16 @@ export function applyLyricsOp(doc: MusicDoc, op: LyricsOp): string {
       findBar(section, op.bar)
       const version = wordsVersion(doc, op.version, op.lang, op.op)
       const order = Object.keys(doc.lyrics!.versions)
-      const steps = splitLyrics(op.text)
-      if (!steps.length) throw rejected('the text has no syllables', op.op)
+      const most = splitLyrics(op.text).length
+      if (!most) throw rejected('the text has no syllables', op.op)
       const verse = op.verse ?? 1
-      let i = 0
+      const sung: { event: NoteEvent; save(): void }[] = []
       let tiedIn = false
-      for (let b = op.bar; b <= section.bars.length && i < steps.length; b++) {
+      for (let b = op.bar; b <= section.bars.length && sung.length < most; b++) {
         const list = voiceList(doc, section, b, track, op.voice)
         if (b === op.bar && op.note) checkNote(list.events, op.note)
         const start = b === op.bar && op.note ? op.note - 1 : 0
-        for (let k = start; k < list.events.length && i < steps.length; k++) {
+        for (let k = start; k < list.events.length && sung.length < most; k++) {
           const event = list.events[k]!
           if (event.grace) continue
           if (event.pitch === null) {
@@ -134,22 +134,18 @@ export function applyLyricsOp(doc: MusicDoc, op: LyricsOp): string {
           }
           const continues = tiedIn
           tiedIn = !!event.tie
-          if (continues) continue
-          const step = steps[i++]!
-          setLyric(
-            event,
-            withLyric(
-              event.lyric,
-              version,
-              verse,
-              'hold' in step ? undefined : { ...step, version, ...(verse !== 1 ? { verse } : {}) },
-              order,
-            ),
-          )
+          if (!continues) sung.push({ event, save: () => list.save() })
         }
-        list.save()
       }
-      const left = steps.slice(i).filter((s) => !('hold' in s)).length
+      const steps = splitLyrics(op.text, sung.length)
+      sung.slice(0, steps.length).forEach(({ event, save }, i) => {
+        const step = steps[i]!
+        const next =
+          'hold' in step ? undefined : { ...step, version, ...(verse !== 1 ? { verse } : {}) }
+        setLyric(event, withLyric(event.lyric, version, verse, next, order))
+        save()
+      })
+      const left = steps.slice(sung.length).filter((s) => !('hold' in s)).length
       if (left)
         throw rejected(
           `${left} syllable${left === 1 ? ' has' : 's have'} no note left in the section`,

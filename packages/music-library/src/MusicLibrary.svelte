@@ -398,7 +398,7 @@
           ? order.indexOf(a.value) - order.indexOf(b.value)
           : rank(a.value) - rank(b.value) ||
             b.count - a.count ||
-            valueLabel(facet, a.value).localeCompare(valueLabel(facet, b.value)),
+            valueLabel(facet, a.value).localeCompare(valueLabel(facet, b.value), lang),
       )
   }
   /** a group's values over the whole catalogue, not only the listed ones (Author groups) */

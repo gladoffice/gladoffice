@@ -47,6 +47,7 @@ import {
   updateTableAdd,
 } from './edit-journal'
 import { t } from './i18n/locale'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import {
@@ -56,7 +57,10 @@ import {
   nextSessionTableName,
   topUndoElement,
 } from './univer-sync'
+import { aiBulkUndoGate } from './univer-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
+
+type UniverRange = ReturnType<UniverWorksheet['getRange']>
 
 export function applyAiTableAdd(
   runtime: UniverRuntime,
@@ -198,11 +202,11 @@ function withTableEntryUndo(
  * cells stay), as one undo step. Tables from the file are refused (the save cannot
  * remove them).
  */
-export async function applyAiTableDelete(
+export function applyAiTableDelete(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   op: { sheetId: string; tableName: string },
-): Promise<void> {
+): void {
   const journal = state.editJournal
   const entry = journal.tableAdds.find(
     (table) =>
@@ -212,7 +216,8 @@ export async function applyAiTableDelete(
   const top = topUndoElement(runtime)
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const live = workbook?.getTableInfoByName?.(entry.name)
-  if (live) await workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
+  // not awaited: the table is gone already, and the rest belongs to the same write
+  if (live) void workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
   removeTableAdd(journal, op.sheetId, entry.name)
   attachVisualUndoToLastStep(
     runtime,
@@ -873,6 +878,26 @@ export function applyGrownPivotOutput(
     `${columnLabel(oldBounds.startColumn)}${oldBounds.startRow + 1}` +
     `:${columnLabel(newEndColumn)}${newEndRow + 1}`
   )
+}
+
+/** Merges, and says how many filled cells that cleared (spreadsheet.md, Merging cells). */
+export function mergeRange(range: UniverRange, across = false, notices?: string[]): void {
+  const filled = (): number => {
+    let count = 0
+    range.forEach((_row, _column, cell) => {
+      if (cell?.f || cell?.si || cell?.p || (cell?.v ?? '') !== '') count += 1
+    })
+    return count
+  }
+  const before = filled()
+  if (across) range.mergeAcross()
+  else range.merge()
+  const count = before - filled()
+  if (count <= 0) return
+  const noUndo = aiBulkUndoGate.active && aiBulkUndoGate.dropped
+  const message = t(noUndo ? 'appMergeClearedNoUndo' : 'appMergeCleared', { count })
+  if (notices) notices.push(`merge_cells ${range.getA1Notation()}: ${message}`)
+  else showToast(message, 'info')
 }
 
 /** Excel-style default name for an inserted sheet: the lowest free SheetN. */

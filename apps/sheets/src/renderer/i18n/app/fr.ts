@@ -320,6 +320,10 @@ export const fr = {
     "Formule enregistrée — elle sera sauvegardée dans le fichier, mais le résultat à l'écran peut être incomplet, car ce grand classeur est chargé partiellement en flux.",
   appFormulaTooExpensive:
     "Cette formule évalue une grande plage élément par élément — le calcul figerait l'application, elle a donc été annulée. Réduisez la plage référencée et réessayez.",
+  appMergeCleared:
+    'La fusion ne conserve que la première valeur. {count, plural, one {# cellule effacée} many {# de cellules effacées} other {# cellules effacées}}. Annuler rétablit les valeurs.',
+  appMergeClearedNoUndo:
+    'La fusion ne conserve que la première valeur. {count, plural, one {# cellule effacée} many {# de cellules effacées} other {# cellules effacées}}. Cette opération est trop volumineuse pour être annulée.',
   appPivotSheetNoStructural:
     'Cette feuille contient un tableau croisé dynamique — les modifications structurelles ne sont pas encore prises en charge.',
   appPivotSourceNoStructural:
@@ -1361,6 +1365,12 @@ export const fr = {
     'Une fois décompressé, le classeur enregistré dépasserait la limite de 256 MiB du navigateur et ne pourrait pas être rouvert.',
   appSaveOverPartLimit:
     'Le classeur enregistré dépasserait la limite de 10 000 parties du navigateur et ne pourrait pas être rouvert.',
+  appCsvSavedUtf8:
+    'Enregistré en UTF-8, car certains caractères ne sont pas représentables en {encoding}.',
+  appInvalidBytes:
+    'Certains octets ne sont pas du texte {encoding} et s’affichent sous la forme �. Le premier enregistrement demande l’emplacement, l’original reste donc tel quel.',
+  appRecoveryTextCut:
+    'La copie de récupération ne conserve que 32 767 caractères par cellule. Enregistrez le fichier pour conserver tout le texte.',
   appCsvOpenedDecimal: 'Fichier ouvert avec la virgule comme séparateur décimal.',
   appCsvOpenSeparators: 'Rouvrir avec la virgule comme séparateur de colonnes',
   appCsvReopenAsk:

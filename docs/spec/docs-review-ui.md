@@ -38,15 +38,42 @@ omitted. Editor roots pass `editor.view.dom` (or null while unavailable), and a 
 change updates summaries and subsequent navigation without losing comment drafts.
 Comment dates are formatted in the UI language.
 
-Deleting a comment (one thread, or Delete All) is one undoable step for its anchor and
-its body: Undo lists the comment again at its place and saves it, Redo removes it again.
-The bodies of deleted comments are kept until another document opens.
+The body of a comment, reply, footnote or endnote is added in the undo step of its mark, and
+deleted in one step with it (a thread, or Delete All, in one): Undo and Redo take both, at their
+place in the list, and nothing of an undone one is saved. A reply, a new text and Resolve are
+steps of their own. A missing mark is never read as a deletion: the list keeps the comment until
+a command deletes it.
+
+An edit that deletes no commented text leaves the comment its anchor, as in Word:
+
+- Clear Formatting takes the marks in `FORMAT_MARKS` (`caret-marks.ts`), the list the format
+  painter has too. All else is content and stays: a comment, a note reference, a bookmark, a link,
+  a tracked change, a field, a content control.
+- A spelling correction, Replace, Replace All, Change Case and the assistant's `findReplace` go
+  through `replaceText`: the new text takes the format of the first text it replaces, a link, a
+  field or a tracked change that is on all of it, and every comment that covers any part of it.
+- A comment over paragraphs that loses its first one, joined or deleted, stands at its last with
+  its reference: in the file, in Previous and Next Comment and for the assistant. Without its
+  first and its last it is saved, with its replies, at the last paragraph left between them.
 
 Acceptance criteria:
 
 - `shows comment dates in the UI language`
+- Word writes `w:date` as the writer's clock time, although it ends in `Z`, and the true time as
+  `dateUtc`. We write clock time too, for comments and tracked changes (`wordNow`), and show a
+  comment's `dateUtc` where the file has one, else its clock time (`wordDate`;
+  `packages/platform/tests/wall-time.test.ts`).
 - `a deleted comment comes back with Undo, and stays through save and reopen` (E2E,
-  `e2e/web/docs-review.spec.ts`), and `reconcileDeletedComments`
+  `e2e/web/docs-review.spec.ts`)
+- `an undone comment and footnote are not in the saved file` (E2E, `e2e/web/docs-review.spec.ts`)
+- `a comment stays in the list and in the file`: `through <edit>, its Undo and its Redo`,
+  `on the new text, when Replace puts it over <text>`,
+  `with its reply, at the paragraph left of it when its first and its last are deleted`,
+  `and a <link, field> takes only the new text of a Replace within it`,
+  `when Replace All leaves live text live, and struck text struck`,
+  `and so does all else that is content, when Clear Formatting takes the format`,
+  `at its paragraph when its text is typed over, and goes from the text with that`; and
+  `the body of a comment or note is part of the step of its mark`
   (`apps/docs/tests/comment-delete-undo.test.ts`)
 
 - `Docs Svelte Review dispatches comment commands and revision menus`

@@ -40,7 +40,7 @@
       "text": "Les zones transparentes deviennent blanches, et le JPG utilise une compression avec perte à la qualité choisie."
     },
     {
-      "text": "Les balises TIFF comme la résolution (dpi), EXIF et les profils colorimétriques ne sont pas copiées."
+      "text": "Les balises TIFF comme la résolution (dpi) et EXIF ne sont pas copiées ; les données XMP et un profil colorimétrique RVB le sont."
     }
   ],
   "sections": [

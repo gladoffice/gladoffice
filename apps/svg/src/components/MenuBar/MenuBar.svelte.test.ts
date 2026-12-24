@@ -148,6 +148,28 @@ describe('the menu bar', () => {
     expect(labels).toContain(navigator.platform.includes('Mac') ? '⌘Z' : 'Ctrl+Z')
   })
 
+  it('Paste waits for a copy made here, but in the desktop app, which may read the clipboard', () => {
+    const paste = () => {
+      const editor = new Editor()
+      const view = render(MenuBar, {
+        context: editorContext(editor),
+        props: { onImportLottie: () => {} },
+      })
+      view.getByRole('button', { name: 'Edit' }).click()
+      flushSync()
+      const row = view.container.querySelector<HTMLButtonElement>(
+        '[data-command="svg.edit.paste"]',
+      )!
+      const { disabled } = row
+      view.unmount()
+      return disabled
+    }
+    expect(paste()).toBe(true)
+    vi.stubGlobal('gladofficeDesktop', {})
+    expect(paste()).toBe(false)
+    vi.unstubAllGlobals()
+  })
+
   it('Edit offers Union, Subtract, Intersect and Exclude for two shapes', () => {
     const editor = new Editor()
     editor.document.replaceProject(

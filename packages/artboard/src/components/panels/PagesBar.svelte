@@ -29,6 +29,7 @@
   import TemplatePages from '../pickers/TemplatePages.svelte'
   import { layoutsOf, nextLayout } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
+  import { LIMITS } from '../../export/glad-limits'
   import { isGenerated } from '../../site/standard'
   import { ui } from '../uiState.svelte'
   import { RAIL_CHROME } from './paneSize'
@@ -326,6 +327,7 @@
           <input
             autofocus
             class="section-name-input"
+            maxlength={LIMITS.name}
             value={section.name}
             aria-label={t('Section name')}
             onkeydown={(e) => {

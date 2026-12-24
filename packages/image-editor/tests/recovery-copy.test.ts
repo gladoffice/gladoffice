@@ -6,6 +6,7 @@ import { fireEvent } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorCapture, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import { encodePng } from '@gladoffice/platform/png'
+import { adjustmentDef } from '../src/adjust/registry'
 import { decode, recoveryBytes, saveBytes, type SaveType } from '../src/codec'
 import { docFrom, makeLayer, PictureDoc } from '../src/doc'
 import { ownParts } from '../src/formats/carry'
@@ -137,6 +138,28 @@ describe('a tab restored from its recovery copy', () => {
     expect(at(decodeTga(copy.bytes), 20, 15)).toEqual(black)
   })
 
+  it('says once which adjustment layers came back as pixels, as a PSD cannot hold them', async () => {
+    const { doc, warm } = adjusted()
+    for (const [name, type] of [
+      ['picture.tga', 'image/x-tga'],
+      ['picture.psd', 'image/vnd.adobe.photoshop'],
+    ] as const) {
+      const bytes = await recoveryBytes(doc, type, undefined, undefined)
+      const tab = await openTab({ ...picture(), name, mimeType: type, bytes })
+      await vi.waitFor(() =>
+        expect(tab.$('.pe-notice')?.textContent).toContain(
+          'Restored from a recovery copy. These adjustment layers are now pixels: Warm',
+        ),
+      )
+      expect(tab.onSaveAsFirst).not.toHaveBeenCalled()
+      expect(tab.layers()).toBe(3)
+    }
+    // nothing to say where every layer came back
+    doc.layers.splice(doc.layers.indexOf(warm), 1)
+    const bytes = await recoveryBytes(doc, 'image/x-tga', undefined, undefined)
+    expect((await decode(new Blob([bytes.slice()]), { bytes })).flattened).toBeUndefined()
+  })
+
   it('keeps the layers and the name of a picture never saved', async () => {
     const { copy } = await layered()
     const tab = await openTab(stored(copy))
@@ -145,6 +168,20 @@ describe('a tab restored from its recovery copy', () => {
     expect([saved.name, saved.bytes[1]]).toEqual(['Untitled.png', 'P'.charCodeAt(0)])
   })
 })
+
+/** a picture under Temperature and tint, which PSD has none of, and Threshold, which it has */
+function adjusted() {
+  noCanvas()
+  const layer = (id: string, name: string): Layer => ({
+    ...makeLayer(solid(0, 0, []), name),
+    kind: 'adjustment',
+    adjustment: { id, values: adjustmentDef(id)!.defaults({} as never) },
+  })
+  const doc = new PictureDoc(4, 4, solid(4, 4, white))
+  const warm = layer('temperatureTint', 'Warm')
+  doc.layers.push(warm, layer('threshold', 'Edge'))
+  return { doc, warm }
+}
 
 /** what a tab restored from the recovery copy of `doc` has */
 async function restored(

@@ -95,7 +95,7 @@
   "faq": [
     {
       "q": "Bleiben die Tags erhalten?",
-      "a": "Nach einer Bearbeitung nicht. Die von der App Audio geschriebene Ogg-Opus-Datei nennt in ihren Tags nur den Encoder GladOffice. Ohne Änderungen gespeicherte Dateien werden unberührt zurückgeschrieben."
+      "a": "Ja. Die von der App Audio geschriebene Ogg-Opus-Datei übernimmt die Tags der geöffneten Ogg-Datei, auch nach einer Bearbeitung. Ohne Änderungen gespeicherte Dateien werden unberührt zurückgeschrieben."
     }
   ]
 }

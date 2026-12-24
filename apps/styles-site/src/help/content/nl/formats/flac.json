@@ -52,7 +52,7 @@
       "h2": "Wat GladOffice als FLAC schrijft",
       "paragraphs": [
         "De Audio-app heeft een eigen FLAC-encoder met vaste en LPC-voorspellers en Rice-codering. Die behoudt elk kanaal, tot maximaal acht, en de samplefrequentie van het bestand en schrijft 16 of 24 bits. Het decoderen van het bestand levert elke sample terug.",
-        "Opslaan behoudt de bitdiepte van het geopende bestand, 16 of 24 bits, uit de eigen bestandskop. Opslaan als toont **FLAC-audio, 16-bits** en **FLAC-audio, 24-bits**, met de bitdiepte van het bestand bovenaan. Het enige metagegevensblok is `STREAMINFO` met de MD5-controlesom. Tags en hoesafbeeldingen worden niet opgeslagen."
+        "Opslaan behoudt de bitdiepte van het geopende bestand, 16 of 24 bits, uit de eigen bestandskop. Opslaan als toont **FLAC-audio, 16-bits** en **FLAC-audio, 24-bits**, met de bitdiepte van het bestand bovenaan. De tags van het geopende bestand worden als `VORBIS_COMMENT`-blok geschreven."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "Blijven tags en de hoesafbeelding behouden?",
-      "a": "Niet na een bewerking. De FLAC die de Audio-app schrijft bevat alleen het blok `STREAMINFO`. Opslaan zonder wijzigingen schrijft het oorspronkelijke bestand terug."
+      "a": "Ja, als je een FLAC als FLAC opslaat, ook na een bewerking. Opgeslagen als WAV, MP3 of Ogg Opus behoudt het de titel, artiest en het album maar niet de hoesafbeelding, en als M4A niets daarvan; een melding noemt wat wordt weggelaten."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

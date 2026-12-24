@@ -77,6 +77,7 @@ describe('code ops', () => {
   it('an agent-added script is not trusted', async () => {
     editor.loadDoc(createDocument({ width: 1000, height: 600 }))
     const agent = createArtboardAgentSurface()
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r', attachmentIds: [] })
     const reply = await agent.execute({
       runId: 'r',
@@ -101,6 +102,7 @@ describe('code ops', () => {
     await trustScript(added.code.src)
     expect(await trustedCode(added.code)).toBe(true)
     const agent = createArtboardAgentSurface()
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r', attachmentIds: [] })
     const replaced = 'glad.render = () => glad.ctx.clearRect(0, 0, 9, 9)'
     const reply = await agent.execute({

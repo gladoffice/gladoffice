@@ -43,37 +43,50 @@ export function extractPageText(doc: PdfDocument, index: number): string {
   });
 }
 
+export const listOf = (count: number, at: (i: number) => number): number[] =>
+  Array.from({ length: Math.max(0, count) }, (_, i) => at(i));
+
+export const objectsOf = ({ m }: PdfDocument, page: number): number[] =>
+  listOf(m.FPDFPage_CountObjects(page), (i) => m.FPDFPage_GetObject(page, i));
+
+/** The objects of a form; none for any other object. */
+export const partsOf = ({ m }: PdfDocument, form: number): number[] =>
+  listOf(m.FPDFFormObj_CountObjects(form), (i) => m.FPDFFormObj_GetObject(form, i));
+
+/** The given objects and every one in forms among them. */
+export const withParts = (doc: PdfDocument, objects: number[]): number[] =>
+  objects.flatMap((object) => [object, ...withParts(doc, partsOf(doc, object))]);
+
+export type Letter = { text: string; drawn: boolean; box: Rect | null };
+
 /**
  * The characters of a page in reading order, '' for one without a letter, and their boxes in
  * page space: of the ink, or of the place it takes for a space or a letter without ink. Null
- * where PDFium knows none. The page is read anew without its marks: PDFium puts the whole of an
- * /ActualText where the first text it stands for is.
+ * where PDFium knows none. The page is read anew without its marks, as PDFium puts the whole of
+ * an /ActualText where the first text it stands for is; `marked` counts as a selection does.
  */
-export function readLetters(doc: PdfDocument, index: number): { text: string; box: Rect | null }[] {
+export function readLetters(doc: PdfDocument, index: number, marked = false): Letter[] {
   const m = doc.m;
-  const unmark = (count: number, at: (i: number) => number) => {
-    for (let i = 0; i < count; i++) {
-      const object = at(i);
-      while (m.FPDFPageObj_RemoveMark(object, m.FPDFPageObj_GetMark(object, 0)));
-      unmark(m.FPDFFormObj_CountObjects(object), (j) => m.FPDFFormObj_GetObject(object, j));
-    }
-  };
   const page = m.FPDF_LoadPage(doc.handle, index);
-  unmark(m.FPDFPage_CountObjects(page), (i) => m.FPDFPage_GetObject(page, i));
+  for (const object of marked ? [] : withParts(doc, objectsOf(doc, page)))
+    while (m.FPDFPageObj_RemoveMark(object, m.FPDFPageObj_GetMark(object, 0)));
   const tp = m.FPDFText_LoadPage(page);
   try {
     return withAlloc(m, 32, (p) =>
       Array.from({ length: Math.max(0, m.FPDFText_CountChars(tp)) }, (_, i) => {
         const code = m.FPDFText_GetUnicode(tp, i);
         const text = code && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+        const mode = m.FPDFTextObj_GetTextRenderMode(m.FPDFText_GetTextObject(tp, i));
+        // modes 3 and 7 fill and stroke nothing
+        const drawn = mode !== 3 && mode !== 7;
         if (text.trim() && m.FPDFText_GetCharBox(tp, i, p, p + 8, p + 16, p + 24)) {
           const [left, right, bottom, top] = [0, 8, 16, 24].map((at) => readF64(m, p + at)) as Box;
           if (right > left && top - bottom > NO_INK)
-            return { text, box: { left, right, bottom, top } };
+            return { text, drawn, box: { left, right, bottom, top } };
         }
-        if (!m.FPDFText_GetLooseCharBox(tp, i, p)) return { text, box: null };
+        if (!m.FPDFText_GetLooseCharBox(tp, i, p)) return { text, drawn, box: null };
         const [left, top, right, bottom] = [0, 4, 8, 12].map((at) => readF32(m, p + at)) as Box;
-        return { text, box: { left, right, bottom, top } };
+        return { text, drawn, box: { left, right, bottom, top } };
       }),
     );
   } finally {

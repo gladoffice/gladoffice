@@ -40,7 +40,7 @@
       "text": "Os detalhes descartados pelo codificador MP3 não voltam: o WAV soa igual ao MP3."
     },
     {
-      "text": "A etiqueta ID3 com título, artista e imagem da capa não é copiada para o WAV."
+      "text": "O título, o artista e o álbum da etiqueta ID3 são copiados para o WAV; a imagem da capa não."
     }
   ],
   "sections": [

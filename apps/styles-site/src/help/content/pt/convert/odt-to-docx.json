@@ -34,7 +34,7 @@
       "text": "Recursos exclusivos de ODF, como alguns tipos de quadros e campos, podem ser simplificados, pois o formato Word não tem correspondência exata."
     },
     {
-      "text": "O conversor ainda não lista o que não foi preservado."
+      "text": "Partes do ODT que documentos do Word não comportam são deixadas de fora, e o app as informa quando o arquivo abre."
     },
     {
       "text": "Quebras de linha e de página podem mudar, pois o app Documento diagrama as páginas e pode usar fontes diferentes das do seu computador."

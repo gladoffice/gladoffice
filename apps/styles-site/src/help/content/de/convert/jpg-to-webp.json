@@ -34,7 +34,7 @@
       "text": "Safari kann kein WebP schreiben. „Speichern unter“ bietet es daher nur in Chrome, Edge, Firefox und anderen Browsern mit WebP-Encoder an. Dort erstellt der browsereigene Encoder die verlustbehaftete Datei."
     },
     {
-      "text": "EXIF-Daten wie Aufnahmedatum, Kamera und Standort werden nicht kopiert und gelangen so auch nicht auf Ihre Website."
+      "text": "EXIF-Daten wie Aufnahmedatum, Kamera und Standort werden ins WebP kopiert. Damit sie nicht auf Ihre Website gelangen, erstellen Sie das WebP mit Datei › Stapelkonvertierung…."
     },
     {
       "text": "Fotos über 4096 Pixel an der längeren Seite werden beim Öffnen auf 4096 verkleinert."

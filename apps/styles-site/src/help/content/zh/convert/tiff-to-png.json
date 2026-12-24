@@ -37,7 +37,7 @@
       "text": "长边超过4096像素的图像会缩小至4096。"
     },
     {
-      "text": "不复制分辨率（dpi）、EXIF和色彩配置文件等TIFF标签。"
+      "text": "不复制分辨率（dpi）和EXIF等TIFF标签；XMP数据和RGB色彩配置文件会复制。"
     }
   ],
   "sections": [

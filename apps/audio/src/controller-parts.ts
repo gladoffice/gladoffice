@@ -1,7 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The Audio controller's own shapes, constants and helpers (controller.svelte.ts). */
-import { isSilent, mixSteps, remap, type AudioDoc, type Channels } from '@gladoffice/audio-core'
+import {
+  isSilent,
+  mixSteps,
+  remap,
+  type AudioDoc,
+  type Channels,
+  type Track,
+} from '@gladoffice/audio-core'
 import type { Spoken } from '@gladoffice/audio-core/ops'
+
+/** The track plays as recorded: from 0, whole or cut into clips that adjoin, nothing set on it. */
+export function asRecorded(track: Track): boolean {
+  if (track.mute || track.volume !== 1 || track.pan || track.ducking) return false
+  let end = 0
+  return [...track.clips]
+    .sort((a, b) => a.at - b.at)
+    .every((clip) => {
+      const adjoins = clip.at === end
+      end += clip.length
+      return adjoins && (clip.volume ?? 1) === 1 && !clip.fadeIn && !clip.fadeOut
+    })
+}
 
 /**
  * A single mono or stereo track at volume 1 with one clip from 0: its own samples play as
@@ -16,14 +36,7 @@ function ownSamples(doc: AudioDoc): Channels | undefined {
     !track ||
     !clip ||
     track.clips.length !== 1 ||
-    track.mute ||
-    track.volume !== 1 ||
-    track.pan ||
-    track.ducking ||
-    (clip.volume ?? 1) !== 1 ||
-    clip.fadeIn ||
-    clip.fadeOut ||
-    clip.at !== 0 ||
+    !asRecorded(track) ||
     // a silence holds no samples: mixed, as zeros
     isSilent(clip.source) ||
     clip.source.length !== doc.channelCount
@@ -67,6 +80,15 @@ export interface SpeechMade {
   speed: number
   speechLang: 'zh' | 'en'
 }
+
+/** the `tts` op of what the dialog handed back */
+export const speechOp = ({ text, voice, speed, speechLang }: SpeechMade) => ({
+  op: 'tts',
+  text,
+  voice,
+  speed,
+  lang: speechLang,
+})
 
 export interface Selection {
   track: string

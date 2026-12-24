@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'Chưa đặt tên.pdf',
   'app.largeFile': '"{name}" là tệp lớn ({size} MB). Việc mở và chỉnh sửa có thể chậm.',
   'app.saveFailed': 'Không thể lưu PDF. Các chỉnh sửa của bạn vẫn đang mở.',
+  'app.signedSaveKeeps':
+    'PDF đã ký chỉ được ghi thêm vào: những gì bạn đã xóa sau khi ký vẫn còn trong tệp.',
   'app.signedSaveUndo':
     'Đã lưu thành bản sửa đổi mới của PDF đã ký số. Không thể hoàn tác các chỉnh sửa văn bản và hình ảnh đã thực hiện trước khi lưu nữa.',
   'welcome.open': 'Mở PDF',
@@ -70,7 +72,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Sang PowerPoint',
   'ribbon.convert.toImages': 'Sang hình ảnh',
   'ribbon.convert.toText': 'Sang văn bản',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Nhận dạng văn bản',
   'ribbon.convert.extractImages': 'Trích xuất hình ảnh',
   'ribbon.convert.extractText': 'Trích xuất văn bản',
   'ribbon.review.highlight': 'Đánh dấu nổi bật',
@@ -383,7 +385,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Áp dụng',
   'dialogs.applyRedactions.done': 'Đã áp dụng {count} vùng che giấu.',
   'dialogs.applyRedactions.pictures':
-    'Đã chuyển thành hình ảnh vì có vùng đánh dấu ở đó chạm tới nhiều thứ hơn văn bản thuần và đường kẻ: trang {pages}',
+    'Đã chuyển thành hình ảnh vì phải xóa văn bản ẩn hoặc nhiều thứ hơn văn bản thuần và đường kẻ (Nhận dạng văn bản giúp tìm kiếm được trở lại): trang {pages}',
   'dialogs.applyRedactions.removed': 'Các trường biểu mẫu và nhận xét cũng đã bị xóa: {items}',
   'dialogs.applyRedactions.elsewhere': 'Văn bản đã che giấu vẫn còn trong: {places}',
   'dialogs.applyRedactions.unsearched': 'Chưa được tìm kiếm: {places}',
@@ -608,6 +610,8 @@ export default {
   'quickSign.visualHint': 'Thao tác này đặt một dấu hiển thị vào trường. Nó không ký số cho PDF.',
   'forms.signatureHint': 'Kéo để đặt trường chữ ký trống; ký bằng Bảo vệ ▸ Ký.',
   'forms.name': 'Tên',
+  'forms.nameTaken': 'Đã có một trường khác tên là “{name}”. Hãy chọn tên khác.',
+  'forms.nameDot': 'Tên trường không được chứa dấu chấm.',
   'forms.tooltip': 'Chú giải công cụ',
   'forms.tooltipSigned':
     'PDF này đã được ký số. Thay đổi chú giải công cụ của trường sẽ làm mất hiệu lực các chữ ký của nó, nên chú giải công cụ không được thay đổi.',
@@ -668,6 +672,8 @@ export default {
   'protect.certifyHint': 'Chứng nhận tài liệu và hạn chế các thay đổi về sau.',
   'protect.redactTextHint': 'Kéo qua văn bản để đánh dấu che giấu.',
   'protect.redactAreaHint': 'Kéo một khung để đánh dấu vùng cần che giấu.',
+  'protect.redactScan':
+    'Văn bản trên trang này bị ẩn hoặc nằm dưới một hình ảnh nên không thể dùng Đánh dấu văn bản ở đây. Hãy dùng Đánh dấu vùng và vẽ một khung lên các từ.',
   'signatures.none': 'Tài liệu này không có chữ ký số.',
   'signatures.status.valid': 'Chữ ký hợp lệ',
   'signatures.status.modified': 'Tài liệu đã thay đổi sau khi ký',

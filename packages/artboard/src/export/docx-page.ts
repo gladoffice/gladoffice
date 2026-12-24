@@ -53,12 +53,6 @@ export function flatHex(color: string, opacity = 1, under = '#ffffff'): string |
   )
 }
 
-/** The first family of a CSS `font-family` list, unquoted: the design's own family. */
-export function firstFamily(fontFamily: string): string {
-  const first = fontFamily.split(',')[0] ?? ''
-  return first.trim().replace(/^(['"])(.*)\1$/, '$2')
-}
-
 /** A filled and/or stroked axis-aligned rectangle (PDF points). */
 export function rectPath(
   box: Rect,

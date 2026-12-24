@@ -44,7 +44,7 @@
       "text": "Los mensajes de voz suelen tener una tasa de bits baja. Por eso, el MP3 suele ocupar varias veces más que el archivo `.opus`, incluso a 96 kbit/s."
     },
     {
-      "text": "No se copian las etiquetas de la cabecera `OpusTags`."
+      "text": "El título, el artista y el álbum de la cabecera `OpusTags` se copian; la portada no."
     }
   ],
   "sections": [

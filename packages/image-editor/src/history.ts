@@ -14,6 +14,8 @@ export interface Step {
   bytes: number
   /** its name, a dictionary key (the tool or command: Brush, Crop, Merge down…) */
   label: Key
+  /** the layer it was made on (`PictureDoc.record` adds it) */
+  layer?: string
   /** shown before the name, as "AI: Levels" (a step the AI made, `PictureDoc.group`) */
   prefix?: string
   /** changes no saved bytes (the Pixel art mode): it never makes the picture unsaved */

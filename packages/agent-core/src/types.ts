@@ -18,6 +18,11 @@ export interface AgentToolCall {
   truncated?: boolean | undefined
   /** Opaque provider token that must travel back with the call in history (Gemini 3 thoughtSignature; a 400 otherwise) */
   signature?: string | undefined
+  /**
+   * The model turn that wrote the call, counted within its run; 'app' when the app calls for
+   * itself, as the design review does: the model may never see the answer. Set only as a tool runs
+   */
+  turn?: number | 'app' | undefined
 }
 
 export interface AgentToolResult {

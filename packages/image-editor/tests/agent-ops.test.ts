@@ -536,6 +536,7 @@ describe('picture_search', () => {
       finishPending: () => {},
       undo: () => doc.undo(),
     })
+    await surface.inspect({})
     await surface.beginRun({ runId: 'r', attachmentIds: [] })
     const run = (input: Record<string, unknown>) =>
       surface.execute({ runId: 'r', call: { id: 's', name: 'picture_search', input } } as never)
@@ -568,6 +569,7 @@ describe('picture_search', () => {
     const properties = tool?.inputSchema.properties as Record<string, { enum?: string[] }>
     // the Type filter's nine choices
     expect(properties.type!.enum).toHaveLength(9)
+    await surface.inspect({})
     await surface.beginRun({ runId: 'r', attachmentIds: [] })
     const run = (input: Record<string, unknown>) =>
       surface.execute({ runId: 'r', call: { id: 's', name: 'picture_search', input } } as never)

@@ -40,7 +40,7 @@
       "text": "WAV 8-bit ditulis sebagai FLAC 16-bit."
     },
     {
-      "text": "FLAC tidak memiliki tag atau sampul; satu-satunya blok metadata adalah `STREAMINFO` dengan checksum MD5 suara."
+      "text": "Judul, artis, dan album dalam chunk `LIST` pada WAV menjadi tag FLAC."
     }
   ],
   "sections": [

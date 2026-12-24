@@ -192,7 +192,7 @@ export interface FileActionContext {
   setComments: (value: CommentInfo[]) => void
   setCommentsDirty: (dirty: boolean) => void
   /** another document starts without the bodies kept for Undo of a deleted comment or note */
-  forgetDeleted?: () => void
+  forgetCopy?: () => void
   setShowComments: (show: boolean) => void
   setCommentComposing: (composing: boolean) => void
   watermark: string | null
@@ -298,7 +298,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
     ctx.setHfVariantsDirty([])
     resetCrossDocEditState(ctx)
     ctx.setShowComments(false)
-    ctx.forgetDeleted?.()
+    ctx.forgetCopy?.()
     ctx.setComments([])
     ctx.setCommentsDirty(false)
     ctx.setWatermark(null)

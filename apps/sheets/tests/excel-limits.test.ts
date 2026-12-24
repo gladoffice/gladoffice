@@ -204,7 +204,8 @@ describe('cell contents', () => {
 
   it('a formula over 8,192 characters is not entered and the message says why', async () => {
     const f = open()
-    const sum = (length: number) => `=${'1+'.repeat(length)}1`.slice(-length).replace(/^./, '=')
+    // one flat list: a sum of 4,095 terms is as deep as the grid's engine can go
+    const sum = (length: number) => `=SUM(${'1,'.repeat(length)}`.slice(0, length - 2) + '1)'
     f.sheet().getRange('B2').setFormula(sum(8_191))
     f.sheet().getRange('B3').setFormula(sum(8_193))
     await settle()

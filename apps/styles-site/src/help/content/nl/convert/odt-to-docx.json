@@ -34,7 +34,7 @@
       "text": "Functies die alleen ODF heeft, zoals bepaalde kader- en veldtypen, kunnen worden vereenvoudigd omdat het Word-formaat geen exacte tegenhanger heeft."
     },
     {
-      "text": "De converter vermeldt nog niet wat niet is overgenomen."
+      "text": "Delen van de ODT die Word-documenten niet kunnen bevatten worden weggelaten, en de app noemt ze wanneer het bestand wordt geopend."
     },
     {
       "text": "Regel- en pagina-einden kunnen verschuiven omdat de Document-app zelf de pagina's opmaakt en mogelijk andere lettertypen gebruikt dan je computer."

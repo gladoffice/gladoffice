@@ -5,6 +5,7 @@ export default {
   'app.untitled': '未命名.pdf',
   'app.largeFile': '“{name}”是大文件（{size} MB），打开和编辑可能较慢。',
   'app.saveFailed': '无法保存PDF。你的编辑仍保留在当前文档中。',
+  'app.signedSaveKeeps': '已签名的PDF只能追加内容：签名后你删除的内容仍保留在文件中。',
   'app.signedSaveUndo': '已保存为已签名PDF的新修订版本。保存前对文本和图片所做的编辑已无法撤销。',
   'welcome.open': '打开PDF',
   'welcome.new': '新建空白PDF',
@@ -374,7 +375,7 @@ export default {
   'dialogs.applyRedactions.submit': '应用',
   'dialogs.applyRedactions.done': '已应用{count}处涂黑。',
   'dialogs.applyRedactions.pictures':
-    '以下页面已转换为图像，因为其上的标记涉及纯文本和线条以外的内容：第{pages}页',
+    '以下页面已转换为图像，因为需要移除隐藏文本或纯文本和线条以外的内容（使用“识别文本”可使页面重新可搜索）：第{pages}页',
   'dialogs.applyRedactions.removed': '同时移除了以下表单域和批注：{items}',
   'dialogs.applyRedactions.elsewhere': '涂黑的文字仍存在于：{places}',
   'dialogs.applyRedactions.unsearched': '未搜索：{places}',
@@ -592,6 +593,8 @@ export default {
   'quickSign.visualHint': '这会在表单域中放置一个可视标记，不会对PDF进行数字签名。',
   'forms.signatureHint': '拖动以放置空白签名域；请通过“保护 ▸ 签名”为其签名。',
   'forms.name': '名称',
+  'forms.nameTaken': '已有另一个字段名为“{name}”。请换一个名称。',
+  'forms.nameDot': '字段名称不能包含点号。',
   'forms.tooltip': '提示文字',
   'forms.tooltipSigned':
     '此PDF已进行数字签名。更改域的提示文字会使其签名失效，因此未更改提示文字。',
@@ -649,6 +652,8 @@ export default {
   'protect.certifyHint': '认证文档并限制后续更改。',
   'protect.redactTextHint': '拖动选取文本，将其标记为涂黑。',
   'protect.redactAreaHint': '拖出方框，将该区域标记为涂黑。',
+  'protect.redactScan':
+    '此页面上的文本是隐藏的或位于图片下方，因此这里无法使用“标记文本”。请使用“标记区域”，在这些文字上画一个框。',
   'signatures.none': '本文档没有数字签名。',
   'signatures.status.valid': '签名有效',
   'signatures.status.modified': '签名后文档已更改',

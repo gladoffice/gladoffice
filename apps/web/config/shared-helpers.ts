@@ -46,7 +46,7 @@ export const formatVersion =
 
 /**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping
- * and base64 (`@gladoffice/platform/escape`, `/base64`), the lazy agent surface, the "does
+ * and base64 (`@gladoffice/platform/escape`, `/base64`), the cut of a long text (`/cut-text`), the lazy agent surface, the "does
  * the user type here" check (`@gladoffice/ui/editable-target`), the viewers' lazy
  * dictionaries (`@gladoffice/i18n/lazy-strings`), and the loader of parts used on first
  * use (`@gladoffice/ui/svelte/lazy-part`, Docs and the artboard editor) with the toast bus
@@ -69,7 +69,7 @@ export const formatVersion =
  * of them (`playback`, below).
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|cut-text|base64|lazy-agent-surface)|i18n\/src\/lazy-strings|ooxml-repair\/src\/main-part))\.ts$/
 
 /**
  * The playback report the tab's control reads (`@gladoffice/platform/playback`, about 0.4 KB
@@ -631,7 +631,7 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  * it too: every compressed export loads both, so one request instead of a chunk of its own.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

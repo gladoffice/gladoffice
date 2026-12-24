@@ -5,6 +5,7 @@ import type { Node as PmDocNode } from '@tiptap/pm/model'
 import type { FindPlace, Op, OpResult, RunEnv } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
 import { t } from '../i18n/locale'
+import { blockNumber } from './block-numbers'
 import { isTrackedDeleted } from './doc-utils'
 import {
   compileFind,
@@ -13,6 +14,7 @@ import {
   type FindMode,
   type FindOptions,
 } from '../editor/find'
+import { replaceText } from '../editor/caret-marks'
 import { validateShape } from './ops/validate'
 import {
   topLevelBlocks,
@@ -72,12 +74,7 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
   const matchCase = op.matchCase !== false
   const places: FindPlace[] = op.target ? [] : (ctx.outsideBody?.() ?? [])
   const blocks = op.target ? matchTarget(tr.doc, targetOf(op), sel) : topLevelBlocks(tr.doc)
-  const replacements: Array<{
-    from: number
-    to: number
-    marks: PmDocNode['marks']
-    text: string
-  }> = []
+  const replacements: Array<{ from: number; to: number; text: string }> = []
   const touchedIndexes = new Set<number>()
   let skippedProtected = 0
   let skippedDeleted = 0
@@ -102,8 +99,8 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
       (from >= scoped.from && to <= scoped.to))
   for (const b of blocks) {
     if (b.node.type.name === 'docProtected') {
-      if (!op.target)
-        places.push({ name: `block ${b.index}`, text: String(b.node.attrs.previewText ?? '') })
+      const name = `block ${blockNumber(tr.doc, b.index)}`
+      if (!op.target) places.push({ name, text: String(b.node.attrs.previewText ?? '') })
       if (blockText(b.node).includes(find)) skippedProtected++
       continue
     }
@@ -115,8 +112,7 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
           if (deleted || (del && tr.doc.rangeHasMark(match.from, match.to, del))) skippedDeleted++
           else if (inScope(b, match.from, match.to)) {
             const text = expandReplacement(replace, match, options.mode!)[0]!
-            const marks = tr.doc.nodeAt(match.from)?.marks ?? []
-            replacements.push({ from: match.from, to: match.to, marks, text })
+            replacements.push({ from: match.from, to: match.to, text })
             touchedIndexes.add(b.index)
           }
         }
@@ -124,10 +120,11 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
       }
       for (const match of textMatches(p.node, find, matchCase, deleted)) {
         const from = p.pos + 1 + match.offset
+        const to = p.pos + 1 + match.end
         if (match.struck) {
           skippedDeleted++
-        } else if (inScope(b, from, from + find.length)) {
-          replacements.push({ from, to: from + find.length, marks: match.marks, text: replace })
+        } else if (inScope(b, from, to)) {
+          replacements.push({ from, to, text: replace })
           touchedIndexes.add(b.index)
         }
       }
@@ -136,7 +133,7 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
 
   // apply back-to-front so earlier positions stay valid
   for (const r of [...replacements].reverse()) {
-    if (r.text) tr.replaceWith(r.from, r.to, schema.text(r.text, r.marks))
+    if (r.text) replaceText(tr, r.from, r.to, r.text)
     else tr.delete(r.from, r.to)
   }
   if (touchedIndexes.size > 0) {

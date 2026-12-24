@@ -292,6 +292,10 @@ export const ko = {
     '수식을 기록했습니다 — 파일에는 저장되지만, 이 큰 통합 문서는 부분 스트리밍 방식으로 로드되어 화면의 결과가 불완전할 수 있습니다.',
   appFormulaTooExpensive:
     '이 수식은 큰 범위를 요소마다 평가하므로 계산으로 앱이 멈춥니다 — 취소되었습니다. 참조 범위를 줄인 뒤 다시 시도하세요.',
+  appMergeCleared:
+    '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 실행 취소하면 값이 복원됩니다.',
+  appMergeClearedNoUndo:
+    '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 작업이 너무 커서 실행 취소할 수 없습니다.',
   appPivotSheetNoStructural: '이 시트에는 피벗 테이블이 있어 아직 구조 변경을 지원하지 않습니다.',
   appPivotSourceNoStructural:
     '피벗 테이블은 이 시트에서 데이터를 가져옵니다 — 여기서는 행, 열, 셀을 삽입하거나 삭제할 수 없습니다. 값은 그 자리에서 변경하거나, 다른 시트에 복사본을 만들어 작업하세요.',
@@ -1315,6 +1319,11 @@ export const ko = {
     '저장한 통합 문서가 압축 해제 후 브라우저 한도인 256 MiB를 초과해 다시 열 수 없게 됩니다.',
   appSaveOverPartLimit:
     '저장한 통합 문서의 구성 요소가 브라우저 한도인 10,000개를 초과해 다시 열 수 없게 됩니다.',
+  appCsvSavedUtf8: '{encoding}에서 표현할 수 없는 문자가 있어 UTF-8로 저장했습니다.',
+  appInvalidBytes:
+    '일부 바이트는 {encoding} 텍스트가 아니어서 �(으)로 표시됩니다. 처음 저장할 때 저장 위치를 묻기 때문에 원본은 그대로 유지됩니다.',
+  appRecoveryTextCut:
+    '복구 사본에는 셀당 32,767자만 남습니다. 전체 텍스트를 보존하려면 파일을 저장하세요.',
   appCsvOpenedDecimal: '쉼표를 소수점으로 해석해 파일을 열었습니다.',
   appCsvOpenSeparators: '쉼표를 구분 기호로 사용해 다시 열기',
   appCsvReopenAsk: '파일을 다시 열까요? 파일을 연 후 변경한 내용은 사라집니다.',

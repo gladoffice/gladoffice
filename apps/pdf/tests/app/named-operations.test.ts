@@ -9,13 +9,15 @@ import { FakePdfiumWorker, isPdfiumWorker } from './helpers/pdfium-worker';
 import { preparePdfOutput } from '@/app/ai/page-executor';
 import { operate, type OperationCall } from '@/app/document/operations';
 import { pageActions } from '@/app/document/pageActions';
-import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
+import { pdfEdits } from '@/app/document/edits';
+import { DocumentOpCancelled, redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { formActions } from '@/app/forms/formActions';
 import { initI18n, t } from '@/app/i18n.svelte';
 import { PdfError } from '@/engine/errors';
+import { withLabels } from '@/engine/pdfdoc/page-labels';
 import { ANNOT, createAnnotation } from '@/engine/pdfium/annots';
 import { addAttachment } from '@/engine/pdfium/attachments';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -46,7 +48,8 @@ afterEach(() => {
 const PAGES = 5;
 /** Above the size that an operation goes to the worker with. */
 async function open(password?: string, change?: (doc: PdfDocument) => void) {
-  const doc = await PdfDocument.open(await numberedPages(PAGES));
+  const labelled = withLabels(await numberedPages(PAGES), ['i', 'ii', '1', '2', 'A-1'], []);
+  const doc = await PdfDocument.open(labelled);
   change?.(doc);
   addAttachment(doc, 'data.bin', new Uint8Array(randomBytes(600_000)));
   if (password) encryptDocument(doc, { userPassword: password, ownerPassword: `${password}!` });
@@ -69,6 +72,11 @@ const pages = () => {
   ]);
 };
 const names = () => pages().map(([text]) => text);
+const labels = () =>
+  documentStore
+    .getState()
+    .doc!.allPageInfos()
+    .map(({ label }) => label);
 const bytesNow = () => documentStore.getState().file!.bytes;
 /** PDFium makes half of the file ID anew at each write, and dates a document it creates. */
 const sameId = (bytes: Uint8Array) =>
@@ -96,7 +104,9 @@ async function begin(operation: () => Promise<boolean>) {
 it('random operations, undos and redos have the bytes of the same done on the page', async () => {
   let seed = 1224;
   const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below;
-  const other = await PdfDocument.open(await numberedPages(2, true));
+  const other = await PdfDocument.open(
+    withLabels(await numberedPages(2, true), ['X-1', 'X-2'], []),
+  );
   fill(other, 'two');
   const inserted = other.save();
   other.dispose();
@@ -149,8 +159,14 @@ it('random operations, undos and redos have the bytes of the same done on the pa
       }
       const why = `round ${round}: ${name}`;
       const before = bytesNow();
+      const own = labels();
+      if (name === 'duplicate') own.splice(at % count, 0, own[at % count]);
+      if (name === 'insert') own.splice(at, 0, 'X-2', 'X-1');
+      if (name === 'delete') own.splice(at % count, 1);
+      if (name === 'replace') own[at % count] = 'X-2';
       const onPage = await operate({ name, args, bytes: before, password });
       expect(await ask(), why).toBe(true);
+      expect(labels(), why).toEqual(name === 'reorder' ? order.map((i) => own[i]) : own);
       // two writes of a protected document never agree: each draws the ciphers' first blocks anew
       const [worker, page] = await Promise.all(
         [bytesNow(), onPage].map(async (bytes) =>
@@ -170,7 +186,10 @@ it('random operations, undos and redos have the bytes of the same done on the pa
 it('an operation in the worker is one step, and what is asked for meanwhile waits or is refused', async () => {
   await open();
   const op = await begin(() => pageActions.reverse());
-  expect(uiStore.getState()).toMatchObject({ busy: 'reorder', inert: true });
+  expect(uiStore.getState()).toMatchObject({
+    busy: 'reorder: now page 5, 4, 3, 2, 1',
+    inert: true,
+  });
   expect(await pageActions.rotate([0], 1)).toBe(false);
   expect(names()[0]).toBe('P01');
   op.start();
@@ -179,6 +198,30 @@ it('an operation in the worker is one step, and what is asked for meanwhile wait
   expect(steps()).toBe(1);
   expect(await undoDocumentOp()).toBe(true);
   expect(names()[0]).toBe('P01');
+});
+
+it('an assistant asks its gate after the worker is done, and its write goes through the one step', async () => {
+  await open();
+  let stopped = false;
+  const commit = vi.fn((write: () => void) => write());
+  const guard = {
+    run: 'ai',
+    commit,
+    assertCurrent: () => {
+      if (stopped) throw new DocumentOpCancelled();
+    },
+  };
+  const { rev } = pdfEdits;
+  const op = await begin(() => pageActions.rotate([0], 1, guard));
+  stopped = true;
+  op.start();
+  expect(await op.done).toBe(false);
+  expect([steps(), commit.mock.calls.length, pdfEdits.rev]).toEqual([0, 0, rev]);
+  stopped = false;
+  expect(await pageActions.rotate([0], 1, guard)).toBe(true);
+  expect([steps(), commit.mock.calls.length, pdfEdits.rev]).toEqual([1, 1, rev + 1]);
+  expect(historyStore.getState().past[0]).toMatchObject({ label: 'rotate: page 1', run: 'ai' });
+  expect(FakePdfiumWorker.ran).toEqual(['rotate', 'rotate']);
 });
 
 it('pages in the order they have are no step, and a protected document keeps its password', async () => {
@@ -221,6 +264,7 @@ it('a large file inserted into a small document goes to the worker', async () =>
   await documentStore.getState().openBytes({ name: 'small.pdf', bytes: await numberedPages(1) });
   expect(await pageActions.insertFromFile(1, { name: 'large.pdf', bytes: large }, [4])).toBe(true);
   expect(names()).toEqual(['P01', 'P05']);
+  expect(labels()).toEqual(['1', 'A-1']);
   expect(FakePdfiumWorker.ran).toEqual(['insert']);
   expect(await pageActions.rotate([0], 1)).toBe(true);
 });

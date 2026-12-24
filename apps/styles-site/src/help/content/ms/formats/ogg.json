@@ -95,7 +95,7 @@
   "faq": [
     {
       "q": "Adakah tag dikekalkan?",
-      "a": "Tidak selepas penyuntingan. Fail Ogg Opus yang ditulis oleh aplikasi Audio hanya menamakan pengekod, GladOffice, dalam tagnya. Fail yang disimpan tanpa perubahan ditulis semula tanpa diubah."
+      "a": "Ya. Fail Ogg Opus yang ditulis oleh aplikasi Audio mengambil tag fail Ogg yang anda buka, juga selepas penyuntingan. Fail yang disimpan tanpa perubahan ditulis semula tanpa diubah."
     }
   ]
 }

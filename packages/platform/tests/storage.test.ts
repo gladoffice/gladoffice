@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { IDBFactory, IDBKeyRange, IDBObjectStore } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { equalFileContent, IndexedDbStorage } from '../src/storage'
+import { equalFileContent, IndexedDbStorage, PART } from '../src/storage'
 import { createPlatform } from '../src/platform'
+import { sameBytes } from '../src/same-bytes'
 import type { OfficeFile, StoredFile } from '../src/types'
+
+vi.mock('../src/same-bytes', { spy: true })
 
 const document = (): OfficeFile => ({
   id: 'opaque-id',
@@ -74,7 +77,6 @@ describe('IndexedDB durability', () => {
 
   it('stores and reads a large file in parts, one short task each, as one value', async () => {
     const storage = new IndexedDbStorage('parts-test', () => factory)
-    const PART = 8 * 1024 * 1024
     const bytes = new Uint8Array(PART * 2 + 5).map((_, at) => (at >> 10) & 0xff)
     const file = { ...document(), bytes }
     const put = vi.spyOn(IDBObjectStore.prototype, 'put')
@@ -113,11 +115,75 @@ describe('IndexedDB durability', () => {
       const open = factory.open('parts-test')
       open.onsuccess = () => resolve(open.result)
     })
-    const tx = db.transaction(['files', 'autosaves'])
-    const counts = ['files', 'autosaves'].map((store) => tx.objectStore(store).count())
+    const tx = db.transaction(['files', 'autosaves', 'settings'])
+    const counts = ['files', 'autosaves', 'settings'].map((store) => tx.objectStore(store).count())
     await new Promise((resolve) => (tx.oncomplete = resolve))
-    expect(counts.map((count) => count.result)).toEqual([1, 0])
+    expect(counts.map((count) => count.result)).toEqual([1, 0, 0])
     db.close()
+    await storage.close()
+  })
+
+  it('reads a file stored in parts of another size', async () => {
+    const storage = new IndexedDbStorage('other-parts-test', () => factory)
+    const file = document()
+    await storage.keys('autosaves')
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = factory.open('other-parts-test')
+      open.onsuccess = () => resolve(open.result)
+    })
+    const store = db.transaction('settings', 'readwrite').objectStore('settings')
+    store.put({ ...file, bytes: { parts: 6 } }, [file.id])
+    store.put(file.bytes.slice(0, 4), [0, 'autosaves', file.id, 0])
+    store.put(file.bytes.slice(4), [0, 'autosaves', file.id, 4])
+    expect(await storage.get('autosaves', file.id)).toEqual(file)
+    db.close()
+    await storage.close()
+  })
+
+  it('a tab from before parts lists what it can read, and the copy it stores is the newer one', async () => {
+    const storage = new IndexedDbStorage('older-tab-test', () => factory)
+    const file = { ...document(), bytes: new Uint8Array(PART + 1).fill(7) }
+    const small = { ...document(), id: 'small' }
+    await storage.write([
+      { store: 'files', key: file.id, value: { id: file.id, file, accessedAt: 3 } },
+      { store: 'autosaves', key: file.id, value: file },
+      { store: 'autosaves', key: small.id, value: small },
+    ])
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = factory.open('older-tab-test')
+      open.onsuccess = () => resolve(open.result)
+    })
+    // as it asks: every key of `files`, every value of `autosaves`, `settings` by a prefix
+    const tx = db.transaction(['files', 'autosaves', 'settings'], 'readwrite')
+    const files = tx.objectStore('files').getAllKeys()
+    const copies = tx.objectStore('autosaves').getAll()
+    const records = tx.objectStore('settings').getAll(IDBKeyRange.bound('recent:', 'recent:\uffff'))
+    await new Promise((resolve) => (records.onsuccess = resolve))
+    expect([files.result, copies.result, records.result]).toEqual([[file.id], [small], []])
+    const newer = { ...file, bytes: new Uint8Array([1]) }
+    tx.objectStore('autosaves').put(newer, file.id)
+    expect(await storage.get('autosaves', file.id)).toEqual(newer)
+    expect(await storage.all('autosaves')).toEqual([newer, small])
+    expect((await storage.keys('autosaves')).sort()).toEqual([file.id, small.id])
+    await storage.write([{ store: 'autosaves', key: file.id, delete: true }])
+    expect(await storage.all('autosaves')).toEqual([small])
+    db.close()
+    await storage.close()
+  })
+
+  it('a removed file leaves the recovery copy in parts of the same document', async () => {
+    const storage = new IndexedDbStorage('same-id-test', () => factory)
+    const file = { ...document(), bytes: new Uint8Array(PART + 1).fill(7) }
+    await storage.write([
+      { store: 'files', key: file.id, value: { id: file.id, file, accessedAt: 3 } },
+      { store: 'autosaves', key: file.id, value: file },
+    ])
+    await storage.write([{ store: 'files', key: file.id, delete: true }])
+    await storage.update({ store: 'files', key: file.id }, ['autosaves'], (stored, copies) => {
+      expect([stored, copies]).toEqual([undefined, [file.id]])
+      return []
+    })
+    expect(equalFileContent(await storage.get('autosaves', file.id), file)).toBe(true)
     await storage.close()
   })
 
@@ -138,6 +204,27 @@ describe('IndexedDB durability', () => {
     const written = storage.write([{ store: 'autosaves', key: file.id, value: file }])
     await expect(written).rejects.toThrow()
     expect(await storage.get('autosaves', file.id)).toEqual(document())
+    await storage.close()
+  })
+
+  it('a large recovery copy is compared part by part, and only an equal one is removed', async () => {
+    const storage = new IndexedDbStorage('compare-test', () => factory)
+    const file = { ...document(), bytes: new Uint8Array(PART * 2 + 5).fill(7) }
+    const changed = { ...file, bytes: file.bytes.slice() }
+    changed.bytes[PART * 2 + 4] = 8
+    await storage.write([{ store: 'autosaves', key: file.id, value: file }])
+    const removeEqual = (ifFileEquals: OfficeFile) =>
+      storage.write([{ store: 'autosaves', key: file.id, delete: true, ifFileEquals }])
+    for (const other of [changed, { ...file, name: 'b.xlsx' }, document()]) {
+      await removeEqual(other)
+      expect(await storage.keys('autosaves')).toEqual([file.id])
+    }
+    const compared = vi.mocked(sameBytes).mockClear()
+    await removeEqual(file)
+    expect(await storage.get('autosaves', file.id)).toBeUndefined()
+    // the same array on both sides is answered at once
+    const read = compared.mock.calls.filter(([left, right]) => left !== right)
+    expect(read.map(([left]) => left.length)).toEqual([PART, PART, 5])
     await storage.close()
   })
 

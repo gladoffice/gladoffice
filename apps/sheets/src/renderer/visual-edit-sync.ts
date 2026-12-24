@@ -16,6 +16,7 @@ import {
   type ChartVisualState,
   type SheetVisual,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { blanksOf } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
@@ -26,6 +27,7 @@ import {
 } from './chart-sync-pending'
 import {
   isSheetRemoved,
+  journalSize,
   recordChartEdit,
   recordVisualEdit,
   removeVisualAdd,
@@ -41,6 +43,7 @@ import {
   restoreVisualJournal,
 } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import type { pendingEditsReporter } from './app/save-status'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from './WorkbookVisuals'
 import { clearVisualSelection } from './visual-state'
 
@@ -57,6 +60,7 @@ export interface VisualSyncContext {
     }
   }
   setMessage: (message: string) => void
+  setPendingEdits: ReturnType<typeof pendingEditsReporter>
   refreshLazyVisuals: (state: LazyWorkbookState) => void
   refreshDemoVisuals: () => void
 }
@@ -223,8 +227,10 @@ async function runChartDataSync(ctx: VisualSyncContext): Promise<void> {
             const numeric = typeof value === 'number' ? value : Number(String(value ?? '').trim())
             return Number.isFinite(numeric) ? numeric : 0
           })
-          if (JSON.stringify(values) !== JSON.stringify(series.values)) {
+          const { blanks } = blanksOf(read.vector)
+          if (JSON.stringify([values, blanks]) !== JSON.stringify([series.values, series.blanks])) {
             entry.values = values
+            if (blanks) entry.blanks = blanks
             entry.valuesRef = series.valuesRef
           }
         }
@@ -271,6 +277,7 @@ async function runChartDataSync(ctx: VisualSyncContext): Promise<void> {
         }
       }
     }
+    if (state) ctx.setPendingEdits(journalSize(state.editJournal), '', 'chart data after its cells')
   }
   if (!changed) return
   if (state) ctx.refreshLazyVisuals(state)
@@ -399,6 +406,7 @@ export function applyChartEdit(ctx: VisualSyncContext, editKey: string, edit: Ch
       },
     })
   }
+  ctx.setPendingEdits(journalSize(state.editJournal), `chart ${editKey}`)
   ctx.setMessage(t('appChartEditRecorded'))
   ctx.refreshLazyVisuals(state)
 }
@@ -510,6 +518,7 @@ export function applyShapeEdit(
     }
   }
   const after = captureVisualJournal(state, visualId, chartPath)
+  ctx.setPendingEdits(journalSize(state.editJournal), `visual ${visualId}`)
   pushVisualUndo(runtime, {
     undo: () => {
       restoreVisualJournal(state, visualId, chartPath, before)

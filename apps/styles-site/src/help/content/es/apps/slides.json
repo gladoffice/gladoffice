@@ -98,7 +98,7 @@
       "paragraphs": [
         "Una presentación nueva se guarda como `.glad`, el formato de GladOffice que conserva todo lo que hace el editor. Una presentación abierta desde PowerPoint se guarda como PowerPoint. Siempre puedes exportar al otro formato: PowerPoint desde Archivo › Exportar diseño, o **Archivo de proyecto** para `.glad`.",
         "Algunas funciones solo existen en `.glad`: por ejemplo, grosores de fuente distintos de normal y negrita, y la animación de máquina de escribir, que pasa a ser un barrido en PowerPoint. La exportación indica cuántos elementos no pudo escribir.",
-        "Al exportar a MP4 se usa audio AAC si el navegador puede codificarlo; de lo contrario, se usa Opus."
+        "Al exportar a MP4 se obtiene audio AAC, también en navegadores sin codificador AAC propio, como Firefox."
       ]
     }
   ],

@@ -4,7 +4,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
-  import { t } from '../i18n'
+  import { locale, t } from '../i18n'
   import { editor } from '../store/editorStore.svelte'
   import { toast } from '../components/overlays.svelte'
   import IconBtn from '../components/ui/IconBtn.svelte'
@@ -76,7 +76,7 @@
     ...(geo?.countries ?? [])
       .filter((c) => c.id)
       .map((c) => ({ value: c.id, label: c.name }))
-      .sort((a, b) => a.label.localeCompare(b.label)),
+      .sort((a, b) => a.label.localeCompare(b.label, locale.current)),
   ])
   const placeOptions = $derived(places.map((p) => ({ value: p.name, label: p.name })))
   const colors = $derived(mapColors(editor.doc, spec))

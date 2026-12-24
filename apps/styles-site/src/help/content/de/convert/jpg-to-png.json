@@ -38,7 +38,7 @@
       "text": "Bilder über 4096 Pixel an der längeren Seite werden beim Öffnen auf 4096 verkleinert."
     },
     {
-      "text": "EXIF-Daten wie Aufnahmedatum, Kamera und Standort werden nicht ins PNG kopiert."
+      "text": "EXIF-Daten wie Aufnahmedatum, Kamera und Standort werden ins PNG kopiert. Für ein PNG ohne sie verwenden Sie Datei › Stapelkonvertierung…."
     }
   ],
   "sections": [

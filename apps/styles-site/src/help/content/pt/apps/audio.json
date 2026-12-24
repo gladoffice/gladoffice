@@ -85,13 +85,13 @@
       "h2": "Salvar e exportar",
       "list": [
         {
-          "text": "**WAV**: PCM sem compactação, de 16 ou 24 bits, com todos os canais e a taxa de amostragem do documento. É o único formato que preserva os marcadores como pontos de referência legíveis por outros editores de áudio."
+          "text": "**WAV**: PCM sem compactação, de 16 ou 24 bits, com todos os canais e a taxa de amostragem do documento. É o único formato de áudio que preserva os marcadores como pontos de referência legíveis por outros editores de áudio."
         },
         {
           "text": "**FLAC**: sem perdas, de 16 ou 24 bits. Salvar mantém a profundidade de bits do arquivo aberto; Salvar como mostra essa profundidade em primeiro lugar."
         },
         {
-          "text": "**MP3**: estéreo a 32, 44,1 ou 48 kHz. Em Salvar como, escolha a taxa de bits de 96 a 320 kbit/s; o padrão é 192."
+          "text": "**MP3**: estéreo a 32, 44,1 ou 48 kHz. Em Salvar como, escolha a taxa de bits de 96 a 320 kbit/s; o padrão é 192. Salvar um MP3 aberto mantém a taxa de amostragem e mantém mono um som mono."
         },
         {
           "text": "**M4A**: AAC-LC a 192 kbit/s, mono ou estéreo, a 44.1 ou 48 kHz."
@@ -103,7 +103,7 @@
           "text": "**Ogg Opus**: estéreo a 48 kHz. Em Salvar como, escolha a taxa de bits de 64 a 256 kbit/s; o padrão é 160."
         },
         {
-          "text": "Nenhum formato recebe título, artista, álbum ou imagem de capa: o app grava apenas o som. Um arquivo aberto e salvo sem alterações é regravado intacto, com suas tags."
+          "text": "WAV, FLAC, MP3 e Ogg Opus recebem o título, o artista, o álbum e as outras tags de texto do arquivo aberto; M4A não recebe nenhuma. A imagem de capa só é preservada de FLAC para FLAC ou de MP3 para MP3, e um aviso informa o que fica de fora. Um arquivo aberto e salvo sem alterações é regravado intacto, com suas tags."
         },
         {
           "text": "O arquivo salvo contém a mixagem que você ouve. Faixas silenciadas ficam de fora; se houver faixas em solo, só elas são incluídas. O aplicativo informa quantas foram excluídas."
@@ -114,7 +114,7 @@
       "h2": "Compatibilidade dos navegadores",
       "paragraphs": [
         "O app Áudio abre os arquivos com o decodificador do próprio navegador, exceto WAV, que ele mesmo lê. Um arquivo que o navegador não consegue decodificar mostra a mensagem \"Este navegador não consegue decodificar\" com o nome do arquivo.",
-        "M4A e Ogg Opus usam o codificador de áudio WebCodecs do navegador. Se não for possível gravar um formato, como M4A no Firefox ou no Chrome para Linux, ele não aparece em Salvar como. WAV, FLAC e MP3 continuam disponíveis.",
+        "Todos os navegadores atuais podem salvar WAV, FLAC, MP3 e M4A: quando o navegador não tem codificador AAC, como o Firefox, o app usa o que vem com o GladOffice. Ogg Opus precisa do codificador de áudio WebCodecs do navegador; quando ele falta, Ogg Opus não aparece em Salvar como.",
         "Inserir fala usa WebAssembly e funciona em todos os navegadores atuais. No primeiro uso, baixa do próprio site do GladOffice o modelo de fala (42 MB), os dados de pronúncia em chinês e inglês e uma voz. A janela informa o tamanho antes de começar. Cada voz adicional, de cerca de 0,5 MB, é baixada quando você a escolhe pela primeira vez. Os arquivos ficam no navegador e passam a funcionar offline."
       ]
     }
@@ -127,6 +127,10 @@
     {
       "q": "Inserir fala exige uma chave de provedor de IA?",
       "a": "Não. O modelo de fala faz parte do GladOffice e funciona no seu dispositivo. Inserir fala nunca envia o texto para fora dele. O assistente de IA é independente: exige uma chave do seu provedor e fica oculto até você configurá-la."
+    },
+    {
+      "q": "Um projeto de áudio do GladOffice ainda guarda as partes que eu cortei?",
+      "a": "Sim. Um projeto .gladaudio guarda por inteiro cada som do qual ainda reproduz algum trecho, portanto as partes que você cortou também estão nele, e qualquer pessoa que receber o projeto poderia recuperá-las. Para compartilhar só o que se ouve, escolha **Arquivo › Salvar como** e WAV ou MP3: esse arquivo contém a mixagem final sem elas."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

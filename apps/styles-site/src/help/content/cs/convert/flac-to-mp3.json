@@ -44,7 +44,7 @@
       "text": "24bitový zvuk se kóduje jako každý jiný: MP3 nemá bitovou hloubku, kterou by zachoval."
     },
     {
-      "text": "Značky (název, interpret, album, číslo stopy) a obrázek obalu se do MP3 nekopírují."
+      "text": "Název, interpret a album se do MP3 zkopírují; číslo stopy a obrázek obalu ne a upozornění to oznámí."
     },
     {
       "text": "Prostorový FLAC zachová jen první dva kanály."
@@ -54,7 +54,7 @@
     {
       "h2": "Vaše hudební knihovna",
       "paragraphs": [
-        "Protože značky a obal se nepřenášejí, aplikace hudební knihovny zařadí nový MP3 podle názvu souboru. Přidejte v ní název, interpreta a obal znovu nebo ponechte výstižný název souboru."
+        "Aplikace hudební knihovny zařadí nový MP3 podle názvu, interpreta a alba, ale bez obalu a čísla stopy. Ty v ní přidejte znovu."
       ]
     }
   ],

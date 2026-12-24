@@ -49,6 +49,7 @@ import {
 } from '../univer-state'
 import { autosumRange } from '../autosum-range'
 import type { RibbonCommandContext } from '../ribbon-actions'
+import { mergeRange } from '../workbook-ops'
 
 /// Resolves interned style references and merges row/col/sheet styles —
 /// raw getCellData().s can be a style-id string with no fields on it.
@@ -112,7 +113,7 @@ export function handleStyleCommand(
       style: delta,
     }
     recordStructuralOp(state.editJournal, sheetId, op)
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} format of whole columns`)
     // ⌘Z must also retract the column default, or a save after undo would
     // still write <col style> and new cells would inherit the undone format.
     // Attached to the font command's own undo entry: one press reverts the
@@ -120,14 +121,8 @@ export function handleStyleCommand(
     attachVisualUndoToLastStep(
       runtime,
       {
-        undo: () => {
-          removeStructuralOp(state.editJournal, sheetId, op)
-          ctx.setPendingEdits(journalSize(state.editJournal))
-        },
-        redo: () => {
-          recordStructuralOp(state.editJournal, sheetId, op)
-          ctx.setPendingEdits(journalSize(state.editJournal))
-        },
+        undo: () => removeStructuralOp(state.editJournal, sheetId, op),
+        redo: () => recordStructuralOp(state.editJournal, sheetId, op),
       },
       undoTopBefore,
     )
@@ -255,7 +250,7 @@ export function handleStyleCommand(
           },
           delta,
         )
-        ctx.setPendingEdits(journalSize(state.editJournal))
+        ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} cells locked or hidden`)
         ctx.setMessage(t('appProtectionFlagsRecorded'))
         return
       }
@@ -294,10 +289,8 @@ export function handleStyleCommand(
         try {
           if (argument === 'unmerge') {
             range.breakApart()
-          } else if (argument === 'across') {
-            range.mergeAcross()
           } else {
-            range.merge()
+            mergeRange(range, argument === 'across')
             if (argument === 'center') range.setHorizontalAlignment('center')
           }
         } finally {
@@ -703,7 +696,7 @@ export function handleStyleCommand(
         }
         recordSparklineAdd(state.editJournal, entry)
         const refreshSparklinesHere = (): void => {
-          ctx.setPendingEdits(journalSize(state.editJournal))
+          ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} sparklines`)
           queueSparklineInstall(
             runtime,
             ctx.lazyWorkbookRef,

@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'Naamloos.pdf',
   'app.largeFile': '“{name}” is een groot bestand ({size} MB). Openen en bewerken kan traag zijn.',
   'app.saveFailed': 'De PDF kan niet worden opgeslagen. Uw wijzigingen blijven geopend.',
+  'app.signedSaveKeeps':
+    'Aan een ondertekende PDF wordt alleen toegevoegd: wat je sinds de ondertekening hebt verwijderd, staat nog in het bestand.',
   'app.signedSaveUndo':
     'Opgeslagen als een nieuwe revisie van de ondertekende PDF. Bewerkingen van tekst en afbeeldingen die vóór het opslaan zijn uitgevoerd, kunnen niet meer ongedaan worden gemaakt.',
   'welcome.open': 'PDF openen',
@@ -70,7 +72,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Naar PowerPoint',
   'ribbon.convert.toImages': 'Naar afbeeldingen',
   'ribbon.convert.toText': 'Naar tekst',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Tekst herkennen',
   'ribbon.convert.extractImages': 'Afbeeldingen extraheren',
   'ribbon.convert.extractText': 'Tekst extraheren',
   'ribbon.review.highlight': 'Markeren',
@@ -387,7 +389,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Toepassen',
   'dialogs.applyRedactions.done': '{count} markering(en) weggelakt.',
   'dialogs.applyRedactions.pictures':
-    'Omgezet in afbeeldingen omdat een markering daar meer raakt dan gewone tekst en lijnen: pagina(’s) {pages}',
+    'Omgezet in afbeeldingen omdat verborgen tekst of meer dan gewone tekst en lijnen moest worden verwijderd (met Tekst herkennen zijn ze weer doorzoekbaar): pagina(’s) {pages}',
   'dialogs.applyRedactions.removed': 'Ook verwijderde formuliervelden en opmerkingen: {items}',
   'dialogs.applyRedactions.elsewhere': 'De weggelakte tekst staat nog in: {places}',
   'dialogs.applyRedactions.unsearched': 'Niet doorzocht: {places}',
@@ -621,6 +623,8 @@ export default {
   'forms.signatureHint':
     'Sleep om een leeg handtekeningveld te plaatsen; onderteken het met Beveiligen ▸ Ondertekenen.',
   'forms.name': 'Naam',
+  'forms.nameTaken': 'Een ander veld heet al “{name}”. Kies een andere naam.',
+  'forms.nameDot': 'De naam van een veld mag geen punt bevatten.',
   'forms.tooltip': 'Knopinfo',
   'forms.tooltipSigned':
     'Deze PDF is digitaal ondertekend. Als je de knopinfo van een veld wijzigt, worden de handtekeningen ongeldig, dus de knopinfo is niet gewijzigd.',
@@ -684,6 +688,8 @@ export default {
   'protect.certifyHint': 'Het document certificeren en latere wijzigingen beperken.',
   'protect.redactTextHint': 'Sleep over tekst om die te markeren om weg te lakken.',
   'protect.redactAreaHint': 'Trek een kader om een gebied te markeren om weg te lakken.',
+  'protect.redactScan':
+    'De tekst op deze pagina is verborgen of ligt onder een afbeelding, dus Tekst markeren kan hier niet worden gebruikt. Gebruik Gebied markeren en teken een kader over de woorden.',
   'signatures.none': 'Dit document bevat geen digitale handtekeningen.',
   'signatures.status.valid': 'Handtekening geldig',
   'signatures.status.modified': 'Document gewijzigd na ondertekening',

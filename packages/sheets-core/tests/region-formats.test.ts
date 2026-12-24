@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, Region formats (owner decision, 2026-12-07)
 import { afterEach, expect, it } from 'vitest'
+import { compareText } from '@gladoffice/xlsx-gateway/glad/text-order'
 import { displayText } from '../src/display-text'
 import { regionFormats, useRegionFormats } from '../src/region-formats'
 
@@ -81,6 +82,18 @@ it('a region numfmt does not know takes its names from Intl', () => {
   expect(show(SERIAL, 'mmmm')).toBe('Mac')
   useRegionFormats('TH')
   expect(show(SERIAL, '[$-F800]')).toBe('วันพุธที่ 9 มีนาคม ค.ศ. 2016')
+})
+
+it("texts sort in the Region's language, in English without one", () => {
+  for (const [region, order] of [
+    ['SE', 1],
+    ['US', -1],
+    ['SE', 1],
+    [undefined, -1],
+  ] as const) {
+    useRegionFormats(region)
+    expect(Math.sign(compareText('Öberg', 'Zebra')), region).toBe(order)
+  }
 })
 
 it('a/p shows a or p in every region', () => {

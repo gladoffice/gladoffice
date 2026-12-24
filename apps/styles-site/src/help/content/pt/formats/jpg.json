@@ -59,7 +59,7 @@
       "h2": "O que o app Imagem faz com JPG",
       "paragraphs": [
         "O app Imagem abre JPG com o decodificador do navegador. Arquivo › Salvar Como… JPEG pede qualidade de 1 a 100 e mostra o tamanho resultante; começa em 90. Salvar um JPG mantém a última qualidade escolhida para ele, ou 92 se você não escolheu nenhuma. JPEG não tem transparência, então áreas transparentes são salvas em branco.",
-        "Ao salvar uma imagem alterada, só os pixels são gravados: dados EXIF como data, câmera e localização são removidos. Se você não alterou a imagem, Salvar mantém o arquivo original."
+        "Quando você salva uma imagem alterada, os dados EXIF, como data, câmera e localização, permanecem no arquivo; só a pequena prévia é removida. Se você não alterou a imagem, Salvar mantém o arquivo original."
       ]
     }
   ],
@@ -101,7 +101,7 @@
     },
     {
       "q": "Como removo a localização de uma foto?",
-      "a": "Abra o JPG no app Imagem, faça qualquer alteração e salve. O arquivo salvo contém apenas pixels, sem dados EXIF como localização GPS."
+      "a": "No app Imagem, escolha Arquivo › Conversão em lote…, adicione a foto e crie uma nova cópia. A cópia contém apenas os pixels, sem dados EXIF como a localização GPS. Salvar e Salvar como mantêm esses dados em um JPG."
     },
     {
       "q": "Como reduzo um JPG?",

@@ -41,7 +41,7 @@
           "text": "Un `.tsv` siempre usa tabulador como delimitador. Detecta la codificación como en CSV."
         },
         {
-          "text": "Guardar escribe TSV: los valores mostrados de la hoja activa, en UTF-8 con marca de orden de bytes."
+          "text": "Guardar escribe TSV: los valores mostrados de la hoja activa, con el juego de caracteres y los finales de línea que tenía el archivo. Un TSV nuevo es UTF-8 con marca de orden de bytes."
         },
         {
           "text": "Un campo con tabulador, salto de línea o comilla se encierra entre comillas dobles, como en CSV."

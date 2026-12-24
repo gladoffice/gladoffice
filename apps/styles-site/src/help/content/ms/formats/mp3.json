@@ -51,8 +51,8 @@
     {
       "h2": "MP3 yang ditulis oleh GladOffice",
       "paragraphs": [
-        "Apl Audio menulis MP3 stereo pada kadar bit tetap yang dipilih dalam Simpan Sebagai, iaitu 96 hingga 320 kbit/s (nilai awal 192), pada 32, 44.1 atau 48 kHz. Audio dengan kadar lain disampel semula kepada 48 kHz dahulu. Fail mono disimpan dengan bunyi yang sama pada kedua-dua saluran.",
-        "Bingkai pertama merekodkan lengah pengekod dan pelapik hujung, supaya pemain yang membacanya memangkas fail kepada tempoh tepat. Aplikasi tidak menulis tag ID3."
+        "Aplikasi Audio menulis MP3 stereo pada kadar bit tetap yang dipilih dalam Simpan Sebagai, iaitu 96 hingga 320 kbit/s (nilai awal 192), pada 32, 44.1 atau 48 kHz. Audio dengan kadar lain disampel semula kepada 48 kHz dahulu. Fail mono dalam format lain disimpan dengan bunyi yang sama pada kedua-dua saluran; MP3 dibuka yang anda simpan mengekalkan kadar pensampelannya dan kekal mono.",
+        "Bingkai pertama merekodkan lengah pengekod dan pelapik hujung, supaya pemain yang membacanya memangkas fail kepada tempoh tepat. Tag ID3 memegang tajuk, artis, album dan tag teks lain daripada fail yang anda buka, serta kulit jika fail itu juga MP3."
       ]
     }
   ],

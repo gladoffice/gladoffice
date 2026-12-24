@@ -40,7 +40,7 @@
       "text": "Il JPG è spesso più grande del WebP, perché WebP comprime meglio a parità di qualità."
     },
     {
-      "text": "I metadati del WebP (EXIF, XMP) non vengono copiati."
+      "text": "I metadati del WebP (EXIF, XMP) vengono copiati, ma non il profilo colore: i colori vengono convertiti in sRGB."
     }
   ],
   "sections": [

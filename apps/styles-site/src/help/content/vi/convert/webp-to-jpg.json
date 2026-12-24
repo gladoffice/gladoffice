@@ -40,7 +40,7 @@
       "text": "JPG thường lớn hơn WebP vì WebP nén tốt hơn ở cùng chất lượng."
     },
     {
-      "text": "Không sao chép siêu dữ liệu trong WebP (EXIF, XMP)."
+      "text": "Siêu dữ liệu trong WebP (EXIF, XMP) được sao chép, nhưng hồ sơ màu thì không: màu được chuyển sang sRGB."
     }
   ],
   "sections": [

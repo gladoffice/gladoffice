@@ -85,13 +85,13 @@
       "h2": "Guardar y exportar",
       "list": [
         {
-          "text": "**WAV**: PCM sin comprimir, de 16 o 24 bits, con todos los canales y la frecuencia de muestreo del documento. Es el único formato que conserva las etiquetas como puntos de referencia que pueden leer otros editores de audio."
+          "text": "**WAV**: PCM sin comprimir, de 16 o 24 bits, con todos los canales y la frecuencia de muestreo del documento. Es el único formato de sonido que conserva las etiquetas como puntos de referencia que pueden leer otros editores de audio."
         },
         {
           "text": "**FLAC**: sin pérdidas, de 16 o 24 bits. Guardar conserva la profundidad de bits del archivo abierto y Guardar como la muestra como primera opción."
         },
         {
-          "text": "**MP3**: estéreo a 32, 44,1 o 48 kHz. Guardar como te pide una tasa de bits de 96 a 320 kbit/s; el valor inicial es 192."
+          "text": "**MP3**: estéreo a 32, 44,1 o 48 kHz. Guardar como te pide una tasa de bits de 96 a 320 kbit/s; el valor inicial es 192. Guardar en un MP3 abierto conserva su frecuencia de muestreo y mantiene en mono el sonido mono."
         },
         {
           "text": "**M4A**: AAC-LC a 192 kbit/s, mono o estéreo, a 44.1 o 48 kHz."
@@ -103,7 +103,7 @@
           "text": "**Ogg Opus**: estéreo a 48 kHz. Guardar como te pide una tasa de bits de 64 a 256 kbit/s; el valor inicial es 160."
         },
         {
-          "text": "Ningún formato recibe título, artista, álbum ni portada: la aplicación solo escribe el sonido. Un archivo que abres y guardas sin cambios se vuelve a escribir intacto, con sus etiquetas."
+          "text": "WAV, FLAC, MP3 y Ogg Opus reciben el título, artista, álbum y demás etiquetas de texto del archivo que abriste; M4A no recibe ninguna. La portada solo se conserva de FLAC a FLAC o de MP3 a MP3, y un aviso indica qué se omite. Un archivo que abres y guardas sin cambios se vuelve a escribir intacto, con sus etiquetas."
         },
         {
           "text": "El archivo guardado contiene la mezcla que oyes: se omiten las pistas silenciadas o, si has activado Solo, todas las que no estén en solo. La aplicación indica cuántas se han omitido."
@@ -114,7 +114,7 @@
       "h2": "Compatibilidad del navegador",
       "paragraphs": [
         "La aplicación Audio abre archivos con el descodificador del navegador, salvo WAV, que lee directamente. Si el navegador no puede descodificar un archivo, aparece «Este navegador no puede decodificar» junto a su nombre.",
-        "M4A y Ogg Opus se guardan con el codificador de audio WebCodecs del navegador. Si no se puede escribir un formato, como M4A en Firefox o en Chrome para Linux, no aparece en Guardar como. WAV, FLAC y MP3 siguen disponibles.",
+        "Todos los navegadores actuales pueden guardar WAV, FLAC, MP3 y M4A: si el navegador no tiene codificador AAC, como Firefox, la aplicación usa el que viene con GladOffice. Ogg Opus necesita el codificador de audio WebCodecs del navegador; si falta, Ogg Opus no aparece en Guardar como.",
         "Insertar voz utiliza WebAssembly y funciona en todos los navegadores actuales. La primera vez descarga del sitio de GladOffice el modelo de voz (42 MB), sus datos de pronunciación en chino e inglés y una voz. El cuadro de diálogo indica el tamaño antes de empezar. Cada voz adicional, de unos 0,5 MB, se descarga la primera vez que la seleccionas. Los archivos quedan en el navegador y funcionan sin conexión."
       ]
     }
@@ -127,6 +127,10 @@
     {
       "q": "¿Insertar voz necesita una clave de proveedor de IA?",
       "a": "No. El modelo de voz forma parte de GladOffice y se ejecuta en tu dispositivo. Insertar voz nunca envía tu texto a ningún sitio. Es independiente del asistente de IA, que necesita tu propia clave de proveedor y permanece oculto hasta que la configuras."
+    },
+    {
+      "q": "¿Un proyecto de audio de GladOffice sigue conteniendo las partes que corté?",
+      "a": "Sí. Un proyecto .gladaudio conserva entero cada sonido del que todavía reproduce alguna parte, así que las partes que cortaste también están en él, y cualquiera a quien le des el proyecto podría recuperarlas. Para compartir solo lo que se oye, elige **Archivo › Guardar como** y WAV o MP3: ese archivo contiene la mezcla final sin ellas."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

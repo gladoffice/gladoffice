@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { strToU8, zipSync } from 'fflate'
 import { MAX_XML_PART_BYTES, PartTooLargeError, assertXmlPartsWithinLimit } from '../src/zip-parts'
+import { toZip64 } from './zip64'
 
 /** Sets a part's declared uncompressed size in both of its headers. */
 function declare(zip: Uint8Array, name: string, size: number): Uint8Array {
@@ -52,6 +53,12 @@ describe('XML part limit', () => {
     expect(() =>
       assertXmlPartsWithinLimit(declare(deck(), 'ppt/slides/slide1.xml', MAX_XML_PART_BYTES)),
     ).not.toThrow()
+  })
+
+  it('an XML part over 64 MiB is refused in a ZIP64 file too', () => {
+    const big = declare(deck(), 'ppt/slides/slide1.xml', MAX_XML_PART_BYTES + 1)
+    expect(() => assertXmlPartsWithinLimit(toZip64(big))).toThrow(PartTooLargeError)
+    expect(() => assertXmlPartsWithinLimit(toZip64(deck()))).not.toThrow()
   })
 
   it('media parts keep the engines’ limits', () => {

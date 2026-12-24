@@ -51,7 +51,7 @@
   ],
   "changes": [
     {
-      "text": "Tabs between fields become commas.",
+      "text": "Tabs between fields become commas, or semicolons where your Region writes decimals with a comma.",
       "src": ["apps/sheets/src/renderer/csv-export.ts DELIMITERS"]
     },
     {

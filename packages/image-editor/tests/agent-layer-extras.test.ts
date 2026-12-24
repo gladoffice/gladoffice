@@ -127,6 +127,7 @@ describe('edit text', () => {
       finishPending: () => {},
       undo: () => doc.undo(),
     })
+    await surface.inspect({})
     await surface.beginRun({ runId: 'text', attachmentIds: [] })
     const apply = (...ops: unknown[]) =>
       surface.execute({

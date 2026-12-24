@@ -38,7 +38,7 @@
       "h2": "Ce que l’application Image fait avec ICO",
       "paragraphs": [
         "L’application Image ouvre un ICO avec le décodeur du navigateur. Une icône à plusieurs tailles s’ouvre comme une image, à la taille choisie par le navigateur. Vous pouvez la modifier, et Fichier › Enregistrer sous… avec **Image PNG (.png)** donne un PNG avec sa transparence.",
-        "Enregistrer sous **Icône Windows (.ico)** écrit un ICO depuis toute image : quatre PNG de 16, 32, 48 et 256 px, chacun redimensionné pour tenir dans son carré, le reste restant transparent. Fichier › Enregistrer sur une icône ouverte l’écrit de la même manière."
+        "Enregistrer sous **Icône Windows (.ico)** écrit un ICO depuis toute image : quatre PNG de 16, 32, 48 et 256 px, chacun redimensionné pour tenir dans son carré, le reste restant transparent. Fichier › Enregistrer sur une icône ouverte écrit les tailles qu’elle avait, et de plus grandes si vous avez agrandi l’image."
       ]
     }
   ],

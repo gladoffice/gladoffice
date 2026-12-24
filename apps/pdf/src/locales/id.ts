@@ -6,6 +6,8 @@ export default {
   'app.largeFile':
     '"{name}" adalah file besar ({size} MB). Membuka dan mengeditnya mungkin lambat.',
   'app.saveFailed': 'PDF tidak dapat disimpan. Hasil edit Anda masih terbuka.',
+  'app.signedSaveKeeps':
+    'PDF yang ditandatangani hanya dapat ditambahi: apa yang Anda hapus sejak ditandatangani masih ada di file.',
   'app.signedSaveUndo':
     'Disimpan sebagai revisi baru PDF yang ditandatangani. Edit teks dan gambar yang dilakukan sebelum penyimpanan tidak dapat diurungkan lagi.',
   'welcome.open': 'Buka PDF',
@@ -71,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Ke PowerPoint',
   'ribbon.convert.toImages': 'Ke gambar',
   'ribbon.convert.toText': 'Ke teks',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Kenali teks',
   'ribbon.convert.extractImages': 'Ekstrak gambar',
   'ribbon.convert.extractText': 'Ekstrak teks',
   'ribbon.review.highlight': 'Sorot',
@@ -386,7 +388,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Terapkan',
   'dialogs.applyRedactions.done': '{count} penyensoran diterapkan.',
   'dialogs.applyRedactions.pictures':
-    'Diubah menjadi gambar, karena ada tanda di sana yang mengenai lebih dari teks biasa dan garis: halaman {pages}',
+    'Diubah menjadi gambar, karena ada teks tersembunyi atau lebih dari teks biasa dan garis yang harus dihapus (Kenali teks membuatnya dapat dicari lagi): halaman {pages}',
   'dialogs.applyRedactions.removed': 'Bidang formulir dan komentar yang juga dihapus: {items}',
   'dialogs.applyRedactions.elsewhere': 'Teks yang disensor masih ada di: {places}',
   'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
@@ -616,6 +618,8 @@ export default {
   'forms.signatureHint':
     'Seret untuk menempatkan bidang tanda tangan kosong; tandatangani dengan Lindungi ▸ Tanda tangani.',
   'forms.name': 'Nama',
+  'forms.nameTaken': 'Bidang lain sudah bernama “{name}”. Pilih nama yang berbeda.',
+  'forms.nameDot': 'Nama bidang tidak boleh mengandung titik.',
   'forms.tooltip': 'Teks petunjuk',
   'forms.tooltipSigned':
     'PDF ini ditandatangani secara digital. Mengubah teks petunjuk bidang akan membatalkan tanda tangannya, sehingga teks petunjuk tidak diubah.',
@@ -677,6 +681,8 @@ export default {
   'protect.certifyHint': 'Sertifikasi dokumen dan batasi perubahan selanjutnya.',
   'protect.redactTextHint': 'Seret pada teks untuk menandainya agar disensor.',
   'protect.redactAreaHint': 'Seret kotak untuk menandai area yang akan disensor.',
+  'protect.redactScan':
+    'Teks di halaman ini tersembunyi atau berada di bawah gambar, sehingga Tandai teks tidak dapat digunakan di sini. Gunakan Tandai area dan gambar kotak di atas kata-katanya.',
   'signatures.none': 'Dokumen ini tidak memiliki tanda tangan digital.',
   'signatures.status.valid': 'Tanda tangan valid',
   'signatures.status.modified': 'Dokumen berubah setelah ditandatangani',

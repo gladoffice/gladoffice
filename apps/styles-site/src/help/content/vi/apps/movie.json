@@ -74,7 +74,7 @@
     {
       "h2": "Lưu và xuất",
       "paragraphs": [
-        "Bản xuất trộn mọi đoạn, hiệu ứng âm thanh và rãnh nhạc thành một rãnh âm thanh. Trình duyệt mã hóa thành AAC trong MP4 nếu có thể, nếu không dùng Opus. Nếu trình duyệt không mã hóa được âm thanh, video được lưu không tiếng và có thông báo. GIF động không bao giờ có âm thanh."
+        "Bản xuất trộn mọi đoạn, hiệu ứng âm thanh và rãnh nhạc thành một rãnh âm thanh. Trong MP4 đó là AAC, từ bộ mã hóa của trình duyệt hoặc bộ mã hóa đi kèm GladOffice. Nếu trình duyệt không mã hóa được âm thanh, video được lưu không tiếng và có thông báo. GIF động không bao giờ có âm thanh."
       ]
     },
     {

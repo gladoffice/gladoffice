@@ -7,6 +7,7 @@ import { RemoveSheetMutation } from '@univerjs/sheets'
 import type { AgentAttachmentRequest, AgentAttachmentFile, Reply } from '@gladoffice/platform'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { t } from '../src/renderer/i18n/locale'
+import { characterWidthToPixels } from '../src/renderer/univer-sync'
 import { value, workbookFixture } from './shared-agent-fixture'
 
 const fixtures: ReturnType<typeof workbookFixture>[] = []
@@ -106,6 +107,26 @@ describe('Sheets merge_attached_workbooks', () => {
     expect(ui.reads[0]!.accept).toEqual(['xlsx', 'xlsm', 'xls', 'csv', 'tsv'])
     expect(ui.opened[0]!.map((file) => file.name)).toEqual(['Sales.csv', 'Costs.xlsx'])
     expect(ui.closeWorkbook).toHaveBeenCalledTimes(2)
+    await ui.f.end()
+    expect(await ui.f.undo()).toBe('undone')
+    expect(ui.names()).toEqual(['Data', 'Total'])
+  })
+
+  it('a sheet with set column widths arrives with them', async () => {
+    const ui = setup(['att-xlsx'])
+    const open = ui.openForMerge.getMockImplementation()!
+    ui.openForMerge.mockImplementation(async (sources) => {
+      const opened = await open(sources)
+      const columnWidths = [{ startColumn: 1, endColumn: 1, width: 30 }]
+      Object.assign(opened[0]!.sheets[0]!, { columnWidths })
+      return opened
+    })
+    await ui.begin()
+    const reply = result(await ui.merge())
+    expect(reply.isError, reply.output).toBeFalsy()
+    const costs = ui.f.workbook.getSheetByName('Costs')!
+    expect(costs.getColumnWidth(1)).toBe(characterWidthToPixels(30))
+    expect(costs.getRange('B2').getValue()).toBe(5)
     await ui.f.end()
     expect(await ui.f.undo()).toBe('undone')
     expect(ui.names()).toEqual(['Data', 'Total'])

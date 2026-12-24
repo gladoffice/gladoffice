@@ -40,7 +40,7 @@
       "text": "Szczegóły pominięte przez koder MP3 nie wracają: WAV brzmi tak samo jak MP3."
     },
     {
-      "text": "Znacznik ID3 z tytułem, wykonawcą i okładką nie jest kopiowany do WAV."
+      "text": "Tytuł, wykonawca i album ze znacznika ID3 są kopiowane do WAV; okładka nie."
     }
   ],
   "sections": [

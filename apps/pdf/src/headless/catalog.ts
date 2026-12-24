@@ -57,7 +57,7 @@ export interface PdfHeadlessOp {
 }
 
 const GROUP_SUMMARY: Record<PdfOpGroup, string> = {
-  forms: 'fill, reset and flatten form fields',
+  forms: 'fill, create, change, delete, reset and flatten form fields',
   pages:
     'rotate, delete, insert blank, duplicate, reorder, reverse and resize pages; N-up and grid split into new files',
   'page-files':

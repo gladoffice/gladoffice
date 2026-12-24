@@ -57,6 +57,8 @@ gladoffice convert pairs.csv --to xlsx --delimiter comma    # pin the split: aut
 gladoffice convert prices.csv --to xlsx --decimal comma     # read 1,5 as 1.5: auto (default), point, comma
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)
 gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
+gladoffice convert report.docx --to zip                     # its pages as PNGs, in a local Chrome
+gladoffice convert report.docx --to dotx                    # a Word template; .docm to .dotm, .potm and .ppsm to .pptm keep the macros
 gladoffice convert poster.glad --to pdf|png|jpg             # the app's own exports in a local Chrome; also deck.pptx
 gladoffice convert deck.pptx --to png --out shots --scale 1  # a file per page (<stem>-NN.png); --quality 1-100 for jpg (default 92; picture conversions 90)
 gladoffice convert talk.glad --to pptx                       # a deck or design as PowerPoint, as the Export dialog writes it
@@ -69,6 +71,7 @@ gladoffice convert site.glad --to html --exact               # pages with auto l
 gladoffice convert site.glad --to astro                      # a website or app as an Astro project: site-astro.zip
 gladoffice convert deck.pptx --to handouts                   # a deck's slide pictures and notes in Word: deck-handouts.docx
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
+gladoffice convert clip.glad --to remotion                  # a video as a Remotion project: clip-remotion.zip
 gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, .srt beside
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
 gladoffice convert clip.glad --to mp4 --run-code            # code elements you trust drawn frame by frame (sandboxed, offline); else posters
@@ -652,11 +655,11 @@ same workspace control the in-app assistant uses (`docs/spec/browser-bridge.md`)
 user allows the connection once per page load.
 
 ```bash
-gladoffice live status                                  # running apps and their tabs
+gladoffice live status                                  # running apps and their pages, unnamed
 gladoffice live tabs                                    # tabs_list
 gladoffice live open ~/Reports/Q3.docx                  # open a file of this computer
-gladoffice live inspect t1                              # the tab's own tools and text
-gladoffice live run t1 apply_ops '{"ops":[]}'           # one of the tab's tools
+gladoffice live inspect t1                              # the tab's own tools and text, and a look
+gladoffice live run t1 apply_ops '{"ops":[]}' --look 5f0c21ab   # one of the tab's tools
 gladoffice live save t1 ~/Reports/Q3.docx               # write it; the tab is saved
 gladoffice live save t1 ~/Reports/Q3.odt --format odt   # a copy in another format
 gladoffice live export t1 pdf ~/Reports/Q3.pdf
@@ -671,6 +674,12 @@ arguments may be `@file`. A refused call exits 1 with code `live_refused` and th
 app's own code in `detail.app_code`; no running app, a declined connection or a closed
 tab is `live_unavailable` (exit 4). The MCP `live_*` tools answer the same envelope. Each command is one connection, so each `live run` is its
 own undo group (`tab_undo_run`).
+
+An AI edits only what it has seen. `live inspect` answers with a `look`, and an edit by `live run`
+needs it: `--look <id>`. Every `live run` answers with the look for the next one, so a chain of
+runs needs one inspect. When the user changes something in between, the edit is refused and says
+what changed: read it (a run of a reading tool with the same look), then edit. Two AIs on one
+computer each have their own look.
 
 `GLADOFFICE_LIVE_APP`, `GLADOFFICE_LIVE_PAGE` and `GLADOFFICE_LIVE_CLIENT` are the
 defaults of `--app`, `--page-id` (and `live_connect`'s) and the client name the user
@@ -761,7 +770,7 @@ URLs a client passes for its files.
 ## Stability
 
 - **API version.** `api` is an integer, separate from the package version: 1 since
-  2026-11-19. It goes up with every breaking change to the tools, parameters, ops, fields,
+  2026-11-19, 2 since 2026-12-24. It goes up with every breaking change to the tools, parameters, ops, fields,
   error and issue codes or result shapes listed below.
 - **From Alpha on** (`1.0.0-alpha` and every later release) changes are additive and
   compatible (owner decision, 2026-11-27). A rename goes through an alias: the old name

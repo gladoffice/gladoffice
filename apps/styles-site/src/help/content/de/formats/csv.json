@@ -44,7 +44,7 @@
           "text": "Der Zeichensatz wird anhand des ersten Megabytes erkannt: eine Byte-Reihenfolgemarkierung, UTF-8 oder UTF-16, dann GB18030, Shift_JIS, Big5, EUC-KR oder Windows-1252."
         },
         {
-          "text": "Einfache Zahlen werden zu Zahlen. Führende Nullen (`007`), ein `+`-Zeichen und Ganzzahlen mit mehr als 15 Ziffern bleiben Text, damit Codes, Telefonnummern und IDs erhalten bleiben. Datumswerte bleiben Text."
+          "text": "Einfache Zahlen werden zu Zahlen. Führende Nullen (`007`), ein `+`-Zeichen und Ganzzahlen mit mehr als 15 Ziffern bleiben Text, damit Codes, Telefonnummern und IDs erhalten bleiben. Datumswerte bleiben Text, wenn unter Einstellungen › Region „Vereinigte Staaten“ gewählt ist; bei einer anderen Region werden Datums- und Zahlenangaben in deren Schreibweise als solche gelesen."
         },
         {
           "text": "Bis zu 1.048.576 Zeilen und 16.384 Spalten werden wie in Excel geöffnet. Ist eine Datei länger, öffnet die App die ersten Zeilen und weist darauf hin."
@@ -54,7 +54,7 @@
     {
       "h2": "Wie GladOffice eine CSV speichert",
       "paragraphs": [
-        "Speichern schreibt die Datei wieder als CSV: die angezeigten Werte des aktiven Blatts in UTF-8 mit Byte-Reihenfolgemarkierung und Windows-Zeilenenden, die Excel korrekt liest. Enthält die Arbeitsmappe mehr als reine Werte (Formeln, Formatierung, weitere Blätter), fragt die App zuerst, ob Sie CSV behalten oder als `.xlsx` speichern möchten.",
+        "Speichern schreibt die Datei wieder als CSV: die angezeigten Werte des aktiven Blatts, mit dem Trennzeichen, dem Zeichensatz und den Zeilenenden, die die Datei hatte. Passt ein neues Zeichen nicht in diesen Zeichensatz, wird die Datei zu UTF-8, und ein Hinweis macht darauf aufmerksam. Eine neue, aus einem anderen Format erstellte CSV ist UTF-8 mit Byte-Reihenfolgemarkierung und Windows-Zeilenenden, die Excel korrekt liest. Enthält die Arbeitsmappe mehr als reine Werte (Formeln, Formatierung, weitere Blätter), fragt die App zuerst, ob Sie CSV behalten oder als `.xlsx` speichern möchten.",
         "Daten › Aus Text/CSV importiert eine CSV in die aktuelle Auswahl einer anderen Arbeitsmappe, bis zu 50.000 Zellen."
       ]
     }

@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'Bez názvu.pdf',
   'app.largeFile': '„{name}“ je velký soubor ({size} MB). Otevření a úpravy mohou být pomalé.',
   'app.saveFailed': 'Soubor PDF se nepodařilo uložit. Vaše úpravy zůstávají otevřené.',
+  'app.signedSaveKeeps':
+    'Do podepsaného PDF se pouze přidává: co jste od podpisu odstranili, v souboru stále je.',
   'app.signedSaveUndo':
     'Uloženo jako nová revize podepsaného PDF. Úpravy textu a obrázků provedené před uložením již nelze vrátit zpět.',
   'welcome.open': 'Otevřít PDF',
@@ -70,7 +72,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Do PowerPointu',
   'ribbon.convert.toImages': 'Do obrázků',
   'ribbon.convert.toText': 'Do textu',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Rozpoznat text',
   'ribbon.convert.extractImages': 'Extrahovat obrázky',
   'ribbon.convert.extractText': 'Extrahovat text',
   'ribbon.review.highlight': 'Zvýraznit',
@@ -384,7 +386,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Použít',
   'dialogs.applyRedactions.done': 'Začerněno oblastí: {count}.',
   'dialogs.applyRedactions.pictures':
-    'Převedeno na obrázky, protože označení tam zasahuje i do něčeho jiného než prostého textu a čar: strany: {pages}',
+    'Převedeno na obrázky, protože bylo nutné odstranit skrytý text nebo něco víc než prostý text a čáry (příkaz Rozpoznat text v nich opět umožní hledat): strany: {pages}',
   'dialogs.applyRedactions.removed': 'Odstraněna byla také pole formuláře a komentáře: {items}',
   'dialogs.applyRedactions.elsewhere': 'Začerněný text se stále nachází zde: {places}',
   'dialogs.applyRedactions.unsearched': 'Neprohledáno: {places}',
@@ -611,6 +613,8 @@ export default {
   'forms.signatureHint':
     'Přetažením umístíte prázdné pole podpisu; podepište jej přes Ochrana ▸ Podepsat.',
   'forms.name': 'Název',
+  'forms.nameTaken': 'Jiné pole se už jmenuje „{name}“. Zvolte jiný název.',
+  'forms.nameDot': 'Název pole nesmí obsahovat tečku.',
   'forms.tooltip': 'Popisek',
   'forms.tooltipSigned':
     'Toto PDF je digitálně podepsané. Změna popisku pole by zneplatnila jeho podpisy, proto popisek nebyl změněn.',
@@ -672,6 +676,8 @@ export default {
   'protect.certifyHint': 'Certifikovat dokument a omezit pozdější změny.',
   'protect.redactTextHint': 'Přetažením přes text jej označíte k začernění.',
   'protect.redactAreaHint': 'Přetažením vytvořte rámeček a označte oblast k začernění.',
+  'protect.redactScan':
+    'Text na této stránce je skrytý nebo leží pod obrázkem, takže zde nelze použít Označit text. Použijte Označit oblast a nakreslete přes slova rámeček.',
   'signatures.none': 'Tento dokument neobsahuje žádné digitální podpisy.',
   'signatures.status.valid': 'Podpis je platný',
   'signatures.status.modified': 'Dokument byl po podepsání změněn',

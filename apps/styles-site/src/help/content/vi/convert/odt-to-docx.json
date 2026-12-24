@@ -34,7 +34,7 @@
       "text": "Tính năng chỉ ODF có, như một số kiểu khung và trường, có thể đơn giản hóa vì Word không có tương đương chính xác."
     },
     {
-      "text": "Bộ chuyển đổi chưa liệt kê nội dung không được giữ."
+      "text": "Những phần của ODT mà tài liệu Word không chứa được sẽ bị bỏ, và ứng dụng nêu tên chúng khi mở tệp."
     },
     {
       "text": "Ngắt dòng, trang có thể dịch vì ứng dụng Tài liệu tự dàn, có thể dùng phông khác máy bạn."

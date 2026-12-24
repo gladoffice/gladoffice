@@ -41,13 +41,13 @@
   ],
   "changes": [
     {
-      "text": "Tarikh dibaca sebagai teks, bukan tarikh, jadi bentuk tepatnya dalam fail dikekalkan."
+      "text": "Apabila Tetapan › Rantau ialah Amerika Syarikat, tarikh dibaca sebagai teks dan mengekalkan bentuk tepatnya dalam fail. Dengan Rantau lain, tarikh yang ditulis mengikut caranya menjadi tarikh."
     },
     {
       "text": "Baris selepas 1,048,576 dan lajur selepas 16,384 tidak dibuka; aplikasi memaklumkannya semasa membuka fail."
     },
     {
-      "text": "Format nombor wilayah lain, seperti `1.234,5`, kekal sebagai teks."
+      "text": "Nombor yang ditulis mengikut cara Rantau lain kekal sebagai teks, seperti `1.234,5` apabila Rantau anda ialah Amerika Syarikat."
     }
   ],
   "sections": [

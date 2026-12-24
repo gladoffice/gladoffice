@@ -304,6 +304,10 @@ export const ja = {
     '数式を記録しました — ファイルには保存されますが、この大きなブックは部分的なストリーミング読み込みのため、画面上の結果は不完全な場合があります。',
   appFormulaTooExpensive:
     'この数式は大きな範囲を要素ごとに評価するため、計算でアプリがフリーズします — キャンセルしました。参照範囲を狭めて再試行してください。',
+  appMergeCleared:
+    '結合すると最初の値だけが残ります。{count, plural, other {#個のセル}}をクリアしました。元に戻すと値を復元できます。',
+  appMergeClearedNoUndo:
+    '結合すると最初の値だけが残ります。{count, plural, other {#個のセル}}をクリアしました。この操作は大きすぎるため、元に戻せません。',
   appPivotSheetNoStructural:
     'このシートにはピボットテーブルが含まれています — 構造の変更には未対応です。',
   appPivotSourceNoStructural:
@@ -1338,6 +1342,11 @@ export const ja = {
     '保存後のブックがブラウザーの展開後サイズ上限（256 MiB）を超え、開き直せなくなります。',
   appSaveOverPartLimit:
     '保存後のブックがブラウザーのパーツ数上限（10,000個）を超え、開き直せなくなります。',
+  appCsvSavedUtf8: '{encoding}では表せない文字があるため、UTF-8で保存しました。',
+  appInvalidBytes:
+    '一部のバイトは{encoding}のテキストではないため、�と表示されます。最初の保存では保存先を確認するので、元のファイルはそのまま残ります。',
+  appRecoveryTextCut:
+    '復元用コピーに残るのは、1つのセルにつき32,767文字までです。テキスト全体を残すには、ファイルを保存してください。',
   appCsvOpenedDecimal: 'カンマを小数点として扱ってファイルを開きました。',
   appCsvOpenSeparators: 'カンマを区切り文字として開き直す',
   appCsvReopenAsk: 'ファイルを開き直しますか？開いてからの変更は失われます。',

@@ -19,7 +19,7 @@
     },
     {
       "title": "Eksportuj",
-      "text": "Naciśnij **Eksportuj**. Jeden slajd daje `.png`; wszystkie slajdy dają jeden ZIP z obrazami `.png`."
+      "text": "Naciśnij **Eksportuj**. Jeden slajd daje `.png`; wszystkie slajdy dają jeden ZIP z obrazami `.png`, bez ukrytych, chyba że zaznaczysz **Uwzględnij ukryte slajdy**."
     }
   ],
   "kept": [

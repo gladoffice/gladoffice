@@ -79,7 +79,8 @@ document still holds when the paste arrives (after a copy, a second paste, or a 
 Track Changes only marked) is not held twice:
 
 - a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
-  body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
+  body joins the list with its mark, and Undo and Redo take it out and back;
+- a footnote, endnote or comment deleted since the copy is left out of the paste;
 - a bookmark or content control stays with the original. A bookmark whose paragraph is empty in
   the document, as its text alone was cut, is no original: the paste takes it off that line and
   gives it to the pasted paragraph, or to the one the text joined.
@@ -200,7 +201,7 @@ beside the HTML, which a browser gives to a paste by the keyboard (`text/rtf` of
 event). `packages/docs-core/src/editor/paste-word.ts` takes them from there: PNG and JPEG,
 matched to the HTML's pictures by their order, in the line of text and in table cells, at the
 size the HTML gives. A picture cropped in Word pastes whole, at the same scale. Paste Options
-and the Paste Special field keep them.
+and the Paste Special field keep them. A header's or footer's editor takes them the same way.
 
 What cannot be had, on the web or in the desktop app:
 
@@ -212,7 +213,8 @@ What cannot be had, on the web or in the desktop app:
   several pictures in one drawing, and any one whose size in the RTF is not the HTML's (over 2 px
   and 3 % apart): a wrong picture is worse than a missing one;
 - the pictures of footnotes, endnotes and comments, which the two hold in different places;
-- pictures pasted into a header, a footer or a text box, whose editors take none from the RTF.
+- pictures pasted into a text box, whose saved XML has no way to add a picture's bytes, and into
+  a header or footer before the code that reads pastes has loaded.
 
 HTML of nothing but one such picture then pastes the bitmap that is on the clipboard, on an
 empty line too. Every other paste leaves the picture out, keeps the text, and says: "Some images
@@ -224,6 +226,13 @@ says both. Keep Text Only says nothing.
 `border-top`…, and Word's `mso-border-alt`, which holds the real width): single, double,
 dotted, dashed or none, ¼ to 12 pt (1 px is ½ pt), a colour as six hex digits. A cell that declares none, and
 the table's own borders, stay as they were.
+
+**Word's content controls.** Word's HTML names a control by an element of its own
+(`<w:Sdt Title SdtTag Text ShowingPlcHdr>`), in a table cell or in other text. The paste makes a
+new control from it around the same text, with its title, its tag, whether it holds plain text
+only and whether it shows its placeholder; a control inside another stays inside it. A control
+without title and tag round what Word generated, such as a table of contents, is not made. No XML
+and no id is read from the clipboard, and what kind of list, date or checkbox it was is not kept.
 
 Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 
@@ -238,14 +247,18 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `a floating picture has the size of its shape`
 - `missing pictures and linked ones are both named`
 - `a header names the pictures a Word paste leaves out`
+- `a header takes the pictures of a Word paste from its RTF`
 - `Keep Text Only names no missing pictures`
 - `text between Word pictures survives beside a picture from another site`
 - `a table copied from Word keeps the borders of its cells`
+- `a table copied from Word keeps the content controls in its cells`
+- `Word’s content controls: <case>`
 - E2E (`e2e/web/docs-clipboard.spec.ts`): `Docs paste from Word keeps its pictures and cell
-borders`
+borders`, `Docs a header takes the picture of a paste from Word`
 
 **Paste buttons.** Paste in the ribbon and in the right-click menu read the clipboard, which a
-browser may refuse and the desktop app always does. They then say which keys paste, as those
+browser may refuse (the desktop app allows it for that click: desktop-electron.md,
+Permissions). They then say which keys paste, as those
 need no permission (`apps/docs/tests/paste-word-picture.test.ts`: `the ribbon’s Paste names the
 paste keys when the clipboard may not be read`).
 

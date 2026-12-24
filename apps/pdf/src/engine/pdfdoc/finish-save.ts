@@ -12,6 +12,7 @@ import { withCopiedFields } from './form-copy';
 import { separateCopiedFields } from './form-duplicate';
 import { removeFields } from './form-remove';
 import { finishOutline } from './outline';
+import { withLabels } from './page-labels';
 import { withoutDeleted, type Scrub } from './scrub';
 import { stringEncryptor } from './stringSecurity';
 
@@ -33,6 +34,8 @@ export interface RawSave {
   infoKey?: string;
   /** What each bookmark had before it moved, by its place, depth first. */
   outline?: (Value | undefined)[];
+  /** The label of every page, once the pages changed in a file that has labels. */
+  labels?: string[];
   copiedFields?: ReadonlyMap<number, string>;
   deletedWidgets?: ReadonlySet<number>;
   /** The files that pages came from, with each page and its copy. */
@@ -71,6 +74,7 @@ export function finishSave(raw: RawSave): Uint8Array {
   // a rewrite would break the signatures an appended revision keeps
   if (raw.appendedAt !== undefined) return exact(bytes);
   if (raw.outline) bytes = finishOutline(bytes, raw.outline);
+  if (raw.labels) bytes = withLabels(bytes, raw.labels, raw.passwords ?? []);
   if (copiedFields?.size) bytes = separateCopiedFields(bytes, copiedFields);
   // before added fields take their names, so a replaced page's names are free
   const added = sources.flatMap(({ pages }) => pages.map(([, copy]) => copy));

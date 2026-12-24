@@ -29,6 +29,7 @@ import { historyStore } from '@/app/stores/historyStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { readCanonicalPdf } from '@/engine/pdfdoc/compact';
 import { finishEdit, type RawSave } from '@/engine/pdfdoc/finish-save';
+import { withLabels } from '@/engine/pdfdoc/page-labels';
 import { withoutDeleted } from '@/engine/pdfdoc/scrub';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { deletePages } from '@/engine/pdfium/pages';
@@ -243,7 +244,7 @@ it('a save that the page cannot finish either fails, and hands over nothing', as
 });
 
 it('a page deleted from a file protected in the same session is in no object of the save', async () => {
-  const doc = await PdfDocument.open(large());
+  const doc = await PdfDocument.open(withLabels(large(), ['i', 'A-1', 'A-2', '7'], []));
   deletePages(doc, [1]);
   encryptDocument(doc, { userPassword: 'a', ownerPassword: 'b' });
   const raw = rawDocument(doc);
@@ -252,6 +253,7 @@ it('a page deleted from a file protected in the same session is in no object of 
   const plain = toLatin1(saved.saveWithoutSecurity());
   expect(plain).toContain('Pixel0');
   expect(plain).not.toContain('Pixel1');
+  expect(saved.allPageInfos().map(({ label }) => label)).toEqual(['i', 'A-2', '7']);
   saved.dispose();
   doc.dispose();
 });

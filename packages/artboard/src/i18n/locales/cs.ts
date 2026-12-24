@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Vložit data',
   'No table on the clipboard': 'Ve schránce není žádná tabulka',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Buňky ponechané prázdné, protože neobsahují číslo: {count}',
   'Your page is empty': 'Vaše stránka je prázdná',
   'Press T for text, R for a rectangle — or drop an image here':
     'Stiskněte T pro text, R pro obdélník — nebo sem přetáhněte obrázek',
@@ -1525,6 +1527,8 @@ export default {
   'The AI reply had no HTML file.': 'Odpověď AI neobsahovala soubor HTML.',
   Gray: 'Šedá',
   'Dark red': 'Tmavě červená',
+  'The image could not be edited. Check your connection and try again.':
+    'Obrázek se nepodařilo upravit. Zkontrolujte připojení a zkuste to znovu.',
   'Could not draw the equation': 'Rovnici se nepodařilo vykreslit',
   Hue: 'Odstín',
   'Saturation {s}%, brightness {v}%': 'Sytost {s} %, jas {v} %',
@@ -1554,6 +1558,14 @@ export default {
   Calligraphy: 'Kaligrafie',
   Decorative: 'Dekorativní',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'Tento text je pro QR kód příliš dlouhý',
+  'A chart holds at most 1,000 categories and 255 series':
+    'Graf pojme nejvýše 1 000 kategorií a 255 řad',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'Stránky byly upraveny tak, aby se vešly na snímky o rozměrech 1 až 56 palců',
+  'A PowerPoint chart holds at most 255 series': 'Graf v PowerPointu pojme nejvýše 255 řad',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'Vynecháno nebo obnoveno na výchozí, protože formát .glad je neumí uložit (hodnoty): {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Exportováno. Písmo není vloženo, jiná zařízení proto mohou zobrazit jiné písmo: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':
@@ -1573,12 +1585,8 @@ export default {
   'Keeps your content': 'Zachová váš obsah',
   'Use the template’s sample content': 'Použít ukázkový obsah šablony',
   'Replaces every slide': 'Nahradí všechny snímky',
-  'Template applied. Moved to the notes: {count}.':
-    'Šablona použita. Přesunuto do poznámek: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Šablona použita. Obrázky nebo objekty bez rámečku, ponechané ve své velikosti: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Šablona použita. Přesunuto do poznámek: {notes}. Obrázky nebo objekty ponechané ve své velikosti: {placed}.',
   'Apply to every page': 'Použít na všechny stránky',
   'Apply to this page': 'Použít na tuto stránku',
   'Template applied. Text with no place in it is on new pages: {count}.':

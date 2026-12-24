@@ -11,7 +11,7 @@ import { t } from '../i18n'
 import { pptx } from '../host/capabilities'
 import type { ArtboardDocument } from '../types'
 
-type Picture = { bytes: Uint8Array; ext: string } | null
+export type Picture = { bytes: Uint8Array; ext: string } | null
 
 /** Decoded pictures of the last export: a .pptx tab rebuilds its file on every save. */
 let pictures = new Map<string, Promise<Picture>>()
@@ -19,13 +19,12 @@ let pictures = new Map<string, Promise<Picture>>()
 /**
  * A deck as PowerPoint, its pictures from the document itself (nothing is fetched). A
  * shader background goes as its still frame, rendered here in the browser
- * (docs/spec/motion.md, 9.14).
+ * (docs/spec/motion.md, 9.14). No picture keeps its camera data (office-hidden-data.md).
  */
-export async function toPptx(doc: ArtboardDocument) {
-  const [{ exportPptx, exportLosses }, { withShaderStills }] = await Promise.all([
-    pptx(),
-    import('../animation/shader-still'),
-  ])
+export async function toPptx(source: ArtboardDocument) {
+  const [{ exportPptx, exportLosses }, { withShaderStills }, { inlineBlobImages, upright }] =
+    await Promise.all([pptx(), import('../animation/shader-still'), import('./picture-metadata')])
+  const doc = await inlineBlobImages(source)
   const previous = pictures
   pictures = new Map()
   // a fly-through: each slide's still and the transition that maps, and what it loses
@@ -37,17 +36,18 @@ export async function toPptx(doc: ArtboardDocument) {
     : []
   const { bytes, notice } = await exportPptx(await withStills(withShaderStills(withFlyThrough)), {
     loadImage: (src) => {
-      const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
+      const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src).then(upright)
       pictures.set(src, picture)
       return picture
     },
   })
-  const { lost, effects } = exportLosses(notice)
+  const { lost, effects, scaled } = exportLosses(notice)
   return {
     bytes: await officeRepaired(bytes),
     skipped: lost.length,
     lost,
     effects,
+    scaled,
     flyThroughLosses,
   }
 }

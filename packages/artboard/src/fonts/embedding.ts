@@ -20,7 +20,7 @@ import { storedFaces } from './deck-fonts'
 import { docFontsOf, gladFontSetting } from '../export/glad-fonts'
 
 /** the artboard editor's store, as components hold it */
-type Editor = Pick<typeof editorStore, 'documentNow' | 'mapDocument' | 'dirty'>
+type Editor = Pick<typeof editorStore, 'documentNow' | 'outside' | 'dirty'>
 
 /** a weight drawn as PowerPoint's and Word's bold */
 const styleOf = (weight: number, italic: boolean): FaceStyle =>
@@ -57,12 +57,10 @@ export async function fontEmbedState(editor: Pick<Editor, 'documentNow'>): Promi
  */
 export function setFontEmbedSetting(editor: Editor, setting: FontEmbedSetting): void {
   if (sameFontEmbedSetting(gladFontSetting(editor.documentNow.fonts), setting)) return
-  editor.mapDocument(
-    (doc) => {
-      doc.fonts = docFontsOf(setting, [])
-    },
-    { noHistory: true },
-  )
+  editor.outside((doc) => {
+    doc.fonts = docFontsOf(setting, [])
+    doc.updatedAt = Math.max(Date.now(), doc.updatedAt + 1)
+  })
   editor.dirty = true
 }
 

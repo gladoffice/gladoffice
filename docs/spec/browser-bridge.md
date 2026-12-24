@@ -77,7 +77,9 @@ contract.
 - **`client.token`.** Optional, 1 to 128 characters without control characters: the
   run token an agent host gave the AI panel's MCP server (`GLADOFFICE_LIVE_TOKEN`;
   docs/spec/ai-acp.md, The approval prompt). The CLI's live client sends it when that
-  variable is set. Only the page reads it; it is never shown or kept.
+  variable is set; else a one-shot command that reads or edits a document sends its `look`
+  (below, CLI), and the MCP server none. Sessions with one token are one reader of the documents (agent-rpc.md, Places); it
+  allows nothing. Only the page reads it; it is never shown or stored.
 - **Reasons.** `bye`: `disconnect` (the user pressed Disconnect, or the client quits),
   `closed` (the socket client went away), `page-closed`, `unsupported-version`,
   `too-large`, `agent-ended` (the AI panel's agent whose run welcomed it ended;
@@ -115,7 +117,10 @@ client), all through one endpoint and, for the web, one native port.
   decision, 2026-12-07, replacing the tab-long approvals of 2026-10-23). Allowing a client
   makes the outside AI the AI in use, and while this app's AI is in use a `hello` is
   refused without asking ([ai.md](ai.md), One AI at a time). `open_check` is no session
-  message: it is answered whatever AI is in use. The approval is keyed by the
+  message: it is answered whatever AI is in use. After the Allow no read asks again, `tabs_list`
+  and `recent_list` (file names) included; the Privacy page says what the two return, so it changes
+  with them (`extensionSees`, and `extensionOpenCheck` for `open_check`; `the privacy page says what a connected AI tool sees of open and
+recent files`, `apps/web/tests/site-pages.test.ts`). The approval is keyed by the
   client name: another program on this computer that connects with the same name is not
   asked again within that tab (it shows in the header). A `hello` that arrives while a prompt is open
   waits for it: the same name gets the same answer, another name is asked next. A call or `list_tools` from a session the page
@@ -299,7 +304,8 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
   GladOffice tab whenever a harness starts):
   - `live_status { app? }` lists the endpoints (`kind`, `pid`, `label`, `startedAt`)
     with their GladOffice tabs (`pages`, answered without `hello`, so without asking
-    the user) and the current connection.
+    the user, and therefore without the pages' titles) and the current connection. `hint` then
+    says that the names come after Allow (`live status says that page names come after Allow`).
   - `live_connect { app?, page_id? }` is the endpoint and page selection: it sends
     `hello` (the user approves), then `list_tools`, registers one `live_<tool>` per
     control tool and notifies the client (`notifications/tools/list_changed`). Its
@@ -340,16 +346,23 @@ as text`).
     reloading") and `live_connect` connects once more after 1.5 s before it gives up (`live_connect retries once when
 the page is still loading`).
 - **`gladoffice live …`** commands with the same operations and built-in help:
-  `live status` (endpoints and their pages; no `hello`), `live tools`, `live tabs`,
+  `live status` (endpoints and their pages, unnamed; no `hello`), `live tools`, `live tabs`,
   `live open <path> [--editor kind]` (File › Open with), `live save <tab> <path> [--format f]` (`document_save`, or
   `document_save_as` with `--format`), `live export <tab> <format> <path> [--options json]`
   (the export dialog's choices, as `document_export` takes them),
-  `live inspect <tab>`, `live run <tab> <tool> <json>`, `live call <tool> [json]`
+  `live inspect <tab>`, `live run <tab> <tool> <json> [--look id]`, `live call <tool> [json]`
   (any control tool, its input as JSON; `@file` reads the JSON from a file); options
   `--app <kind|pid>` and `--page-id <id>`. They print the control's answer (with
   `--json`, the CLI's usual envelope with the answer under `detail`). Each invocation
   is one session named `gladoffice CLI` (asked once per page load) that ends with
-  `bye { reason: 'disconnect' }`, so each `live run` is its own AI run, undone with
+  `bye { reason: 'disconnect' }`. An AI edits only what it has seen
+  ([agent-rpc.md](agent-rpc.md), Places), and the session is a new one with every command, so
+  `live inspect` answers with a random `look`, which `live run --look <id>` (and
+  `live call tab_execute`) sends as `client.token`; the answer of every run carries it for the next
+  one. An edit without it is refused with that hint, and two AIs on one computer never share what
+  one of them read (`live inspect gives a look, live run takes it and gives the next, and no two
+readers share one`). The process that ran the command is no identity: agents start a new shell for
+  each. Each `live run` is its own AI run, undone with
   `tab_undo_run` or the editor's Undo. A refused call exits 1 with the control's own code under
   `detail.app_code` (code `live_refused`); no endpoint, a declined `hello` or a lost
   connection is `live_unavailable` (exit 4, `detail.needs: "app"`). The MCP `live_*` tools
@@ -479,7 +492,9 @@ remove).
     (dropped for an unknown one), and a tab whose port goes away (closed, reloaded,
     navigated) sends `agent_stop` with only its `pageId`.
   - **`pages`.** `title` is the tab's `document.title` as its content script reports it
-    (the API gives no titles without `tabs`); `focused` marks the tab a `hello` without
+    (the API gives no titles without `tabs`). It names the person's file, and clients ask for
+    `pages` before Allow, so the answer always says `''` (2026-12-24: `extension never tells a
+client a page's title`); the extension's own popup shows it; `focused` marks the tab a `hello` without
     `pageId` would go to: the last one focused, else the newest.
   - **The host.** A native port that stays open 400 ms (`SETTLE_MS`) or sends a message
     is connected. When it closes, every session's tab gets `bye { reason: 'closed' }`
@@ -559,7 +574,7 @@ The desktop app (`apps/desktop`, wave 3) is an endpoint itself: no relay, no ext
   `agent_settings_set`, `native/core/src/agents.rs`; [ai-acp.md](ai-acp.md)), never over
   hop B.
 - **The page.** The app has one page, `pageId: 'main'` (the main window). The endpoint
-  answers `pages` itself (`[{ pageId: 'main', title: 'GladOffice', focused: true }]`
+  answers `pages` itself (`[{ pageId: 'main', title: 'GladOffice', focused: true }]`, a fixed title that names no file,
   once the page listens, else none), adds `pageId: 'main'` to a welcome, and treats a
   request for another `pageId` like a missing page (`denied { reason: 'no-page' }` for
   `hello` and `list_tools`, a `stale` result for `call`). A `bye` from a client that
@@ -727,6 +742,8 @@ To be written by W2a/b/c (names to keep):
 - `mcp uninstall keeps the native host while another agent is registered` (W2b)
 - `extension routes a hello to the last focused page and binds the session` (W2c)
 - `extension answers pages and no-page without a GladOffice tab` (W2c)
+- `extension never tells a client a page's title`,
+  `live status says that page names come after Allow` (2026-12-24)
 - `extension drops a bye from a client that never said hello` (W2c)
 - `extension manifests ask only for nativeMessaging, storage and gladoffice.com` (W2c)
 - `extension admits a page only from an exact GladOffice origin` (W2c)

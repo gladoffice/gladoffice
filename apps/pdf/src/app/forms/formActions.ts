@@ -6,10 +6,14 @@ import {
   createField,
   deleteField,
   FIELD,
+  freeSignatureName,
   readFields,
+  renamedTo,
   resetFields,
   setFieldValue,
+  typedValue,
   updateField,
+  type FieldInput,
   type FieldPatch,
   type FieldSpec,
   type FieldType,
@@ -17,6 +21,7 @@ import {
 } from '@/engine/pdfium/forms';
 import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import type { PdfDocument } from '@/engine/pdfium/document';
+import { onPages } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import {
@@ -207,7 +212,7 @@ async function recalculate(doc: PdfDocument): Promise<ScriptOutcome | null> {
 async function applyFieldValue(
   pageIndex: number,
   index: number,
-  value: string | boolean | string[],
+  value: FieldInput,
   guard: DocumentOpGuard,
 ): Promise<boolean> {
   const captured = documentStore.getState();
@@ -238,15 +243,16 @@ async function applyFieldValue(
   };
   let outcome: ScriptOutcome | null = null;
   const ok = await runDocumentOp(
-    'fill',
+    `fill: ${onPages([pageIndex])}, field "${field.name}"`,
     async (doc) => {
       assertCurrent();
       const target = readFields(doc, pageIndex).find((item) => item.index === index);
       if (!target || target.name !== field.name || target.type !== field.type || target.readOnly)
         throw new DocumentOpCancelled();
-      if (!captured.formScripts) setFieldValue(doc, pageIndex, index, value);
+      const typed = typedValue(doc, pageIndex, index, value);
+      if (!captured.formScripts) setFieldValue(doc, pageIndex, index, typed);
       else {
-        outcome = await commitFieldValue(doc, pageIndex, index, value, getFormScriptRunner());
+        outcome = await commitFieldValue(doc, pageIndex, index, typed, getFormScriptRunner());
         if (!outcome.accepted) throw new DocumentOpCancelled();
       }
     },
@@ -268,20 +274,17 @@ export const formActions = {
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     const { doc } = documentStore.getState();
-    // Names are document-wide: two fields of one name are one logical field.
-    const taken = new Set(doc ? allFields(doc).map((f) => f.field.name) : []);
-    let n = 1;
-    while (taken.has(`Signature${n}`)) n++;
+    const fieldName = name ?? (doc ? freeSignatureName(doc) : 'Signature1');
     return runBytesOp(
-      'field',
-      (bytes) => addSignatureField(bytes, pageIndex, rect, name ?? `Signature${n}`),
+      `field: ${onPages([pageIndex])}, "${fieldName}"`,
+      (bytes) => addSignatureField(bytes, pageIndex, rect, fieldName),
       guard,
     );
   },
   async create(pageIndex: number, spec: FieldSpec, guard: DocumentOpGuard = {}): Promise<boolean> {
     let name = '';
     const ok = await runDocumentOp(
-      'field',
+      `field: ${onPages([pageIndex])}, new`,
       (doc) => {
         const idx = createField(doc, pageIndex, spec);
         name = readFields(doc, pageIndex).find((f) => f.index === idx)?.name ?? '';
@@ -305,14 +308,19 @@ export const formActions = {
     patch: FieldPatch,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    return commitTyped(() => {
-      if (patch.name !== undefined) {
-        const sel = formStore.getState().selected;
-        if (sel && sel.pageIndex === pageIndex && sel.index === index)
-          formStore.getState().select({ ...sel, name: patch.name });
-      }
-      return runDocumentOp(
-        'field',
+    return commitTyped(async () => {
+      const { selected: sel, select } = formStore.getState();
+      const { doc } = documentStore.getState();
+      let name: string | undefined;
+      if (doc && patch.name && sel?.pageIndex === pageIndex && sel.index === index)
+        try {
+          ({ name } = renamedTo(doc, pageIndex, index, patch.name));
+        } catch {
+          // the operation refuses the name with its sentence
+        }
+      if (name) select({ ...sel!, name });
+      const ok = await runDocumentOp(
+        `field: ${onPages([pageIndex])}, ${JSON.stringify(patch)}`,
         (doc) => {
           // A tooltip edit rewrites the file, which would invalidate its signatures.
           if (patch.alternateName !== undefined && isSigned(doc))
@@ -321,12 +329,14 @@ export const formActions = {
         },
         { ...guard, typing: true },
       );
+      if (!ok && name && formStore.getState().selected?.name === name) select(sel);
+      return ok;
     });
   },
   setValue(
     pageIndex: number,
     index: number,
-    value: string | boolean | string[],
+    value: FieldInput,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     return commitTyped(() => applyFieldValue(pageIndex, index, value, guard));
@@ -419,7 +429,7 @@ export const formActions = {
   },
   async remove(pageIndex: number, index: number, guard: DocumentOpGuard = {}): Promise<boolean> {
     const ok = await runDocumentOp(
-      'field',
+      `field: ${onPages([pageIndex])}, one deleted`,
       // a signed file keeps its old revisions (and the value in them) to keep its signatures
       (doc) => deleteField(doc, pageIndex, index, !isSigned(doc)),
       guard,
@@ -430,7 +440,7 @@ export const formActions = {
   async reset(guard: DocumentOpGuard = {}): Promise<boolean> {
     let outcome: ScriptOutcome | null = null;
     const ok = await runDocumentOp(
-      'reset',
+      'reset: every form field',
       async (doc) => {
         resetFields(doc);
         outcome = await recalculate(doc);
@@ -445,7 +455,7 @@ export const formActions = {
     documentStore.getState().setFormScripts(on);
   },
   flatten(guard: DocumentOpGuard = {}): Promise<boolean> {
-    return runNamedOp('flatten', [], guard);
+    return runNamedOp('flatten', [], 'every form field', guard);
   },
   async exportXfdf(): Promise<boolean> {
     if (typedCommit() && !(await typedIn())) return false;
@@ -479,7 +489,7 @@ export const formActions = {
     const xml = new TextDecoder().decode(file.bytes);
     let applied = 0;
     let outcome: ScriptOutcome | null = null;
-    const ok = await runDocumentOp('import', async (doc) => {
+    const ok = await runDocumentOp('import: form fields', async (doc) => {
       applied = importXfdf(doc, xml).applied;
       outcome = await recalculate(doc);
     });

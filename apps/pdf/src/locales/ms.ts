@@ -6,6 +6,8 @@ export default {
   'app.largeFile':
     '"{name}" ialah fail besar ({size} MB). Membuka dan menyuntingnya mungkin perlahan.',
   'app.saveFailed': 'PDF tidak dapat disimpan. Suntingan anda masih terbuka.',
+  'app.signedSaveKeeps':
+    'PDF yang ditandatangani hanya boleh ditambah: apa yang anda padam sejak ia ditandatangani masih ada dalam fail.',
   'app.signedSaveUndo':
     'Disimpan sebagai semakan baharu PDF yang ditandatangani. Suntingan teks dan imej yang dibuat sebelum penyimpanan tidak lagi boleh dibuat asal.',
   'welcome.open': 'Buka PDF',
@@ -71,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Ke PowerPoint',
   'ribbon.convert.toImages': 'Ke imej',
   'ribbon.convert.toText': 'Ke teks',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Kenal pasti teks',
   'ribbon.convert.extractImages': 'Ekstrak imej',
   'ribbon.convert.extractText': 'Ekstrak teks',
   'ribbon.review.highlight': 'Serlah',
@@ -386,7 +388,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Gunakan',
   'dialogs.applyRedactions.done': '{count} bahagian kandungan dipadam.',
   'dialogs.applyRedactions.pictures':
-    'Ditukar kepada imej kerana terdapat tanda di situ yang menyentuh lebih daripada teks biasa dan garisan: halaman {pages}',
+    'Ditukar kepada imej kerana teks tersembunyi atau lebih daripada teks biasa dan garisan perlu dibuang (Kenal pasti teks menjadikannya boleh dicari semula): halaman {pages}',
   'dialogs.applyRedactions.removed': 'Medan borang dan komen yang turut dialih keluar: {items}',
   'dialogs.applyRedactions.elsewhere': 'Teks yang dipadam masih terdapat dalam: {places}',
   'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
@@ -616,6 +618,8 @@ export default {
   'forms.signatureHint':
     'Seret untuk meletakkan medan tandatangan kosong; tandatangani dengan Lindungi ▸ Tandatangani.',
   'forms.name': 'Nama',
+  'forms.nameTaken': 'Medan lain sudah dinamakan “{name}”. Pilih nama yang berbeza.',
+  'forms.nameDot': 'Nama medan tidak boleh mengandungi titik.',
   'forms.tooltip': 'Petua alat',
   'forms.tooltipSigned':
     'PDF ini ditandatangani secara digital. Menukar petua alat medan akan membatalkan tandatangannya, jadi petua alat tidak ditukar.',
@@ -677,6 +681,8 @@ export default {
   'protect.certifyHint': 'Perakui dokumen dan sekat perubahan seterusnya.',
   'protect.redactTextHint': 'Seret merentasi teks untuk menandakannya bagi pemadaman kandungan.',
   'protect.redactAreaHint': 'Seret kotak untuk menandakan kawasan bagi pemadaman kandungan.',
+  'protect.redactScan':
+    'Teks pada halaman ini tersembunyi atau berada di bawah gambar, jadi Tandakan teks tidak boleh digunakan di sini. Gunakan Tandakan kawasan dan lukis kotak di atas perkataan tersebut.',
   'signatures.none': 'Dokumen ini tidak mempunyai tandatangan digital.',
   'signatures.status.valid': 'Tandatangan sah',
   'signatures.status.modified': 'Dokumen berubah selepas ditandatangani',

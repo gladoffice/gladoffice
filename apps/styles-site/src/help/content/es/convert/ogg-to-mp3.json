@@ -34,7 +34,7 @@
       "text": "El sonido se decodifica y vuelve a codificarse como MP3 a la tasa de bits que elijas: es una segunda compresión con pérdidas."
     },
     {
-      "text": "Los comentarios Vorbis (título, artista) no se copian al MP3."
+      "text": "El título, el artista y el álbum de los comentarios Vorbis se copian al MP3; la portada no."
     },
     {
       "text": "Un archivo mono pasa a ser MP3 estéreo; uno de más de dos canales conserva los dos primeros."

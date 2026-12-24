@@ -58,11 +58,8 @@
       "src": ["general: PCM data rate"]
     },
     {
-      "text": "The Vorbis comments (title, artist) are not copied.",
-      "src": [
-        "packages/audio-core/src/wav.ts writeWav 44-byte header",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
+      "text": "Of the Vorbis comments, the title, artist and album are copied; a cover image is not.",
+      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
     },
     {
       "text": "The detail the Ogg encoder left out does not come back.",

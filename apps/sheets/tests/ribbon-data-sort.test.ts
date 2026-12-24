@@ -17,6 +17,8 @@ import {
 } from '../src/renderer/pivot-actions'
 import { toSaveEdits, toSaveSheetOps } from '../src/renderer/edit-journal'
 import { t } from '../src/renderer/i18n/locale'
+import { installSortOrder } from '../src/renderer/sort-order'
+import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 import { buildSheetsFixture } from './fixture-builder'
@@ -95,6 +97,26 @@ describe('Ribbon sorting on opened workbooks', () => {
           )
     },
   )
+
+  it("sort orders text as the assistant does, in the Region's language", async () => {
+    const f = fixture(true)
+    installSortOrder(f.runtime)
+    setSortLocale('zh-CN')
+    const sorted = async (direction: string, values: (string | number | boolean)[]) => {
+      const range = f.sheet().getRange(`A2:A${values.length + 1}`)
+      range.setValues(values.map((value) => [value]))
+      f.select(`A2:A${values.length + 1}`)
+      await f.run(`sort:${direction}`)
+      return range.getValues().flat()
+    }
+    try {
+      expect(await sorted('asc', ['张伟', '李娜', '陈静'])).toEqual(['陈静', '李娜', '张伟'])
+      expect(await sorted('desc', ['张伟', '李娜', '陈静'])).toEqual(['张伟', '李娜', '陈静'])
+      expect(await sorted('asc', ['item 10', 7, 'Item 2'])).toEqual([7, 'Item 2', 'item 10'])
+    } finally {
+      setSortLocale('en')
+    }
+  })
 
   it.each(['asc', 'desc'])(
     'sort:%s refuses a single row without editing its cells or journal',

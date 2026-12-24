@@ -989,6 +989,9 @@
     "packages/i18n": {
       "name": "@gladoffice/i18n",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/platform": "*",
+      },
       "devDependencies": {
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
@@ -1161,8 +1164,10 @@
       "dependencies": {
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
+        "fflate": "^0.8.3",
       },
       "devDependencies": {
+        "jsdom": "^28.1.0",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },

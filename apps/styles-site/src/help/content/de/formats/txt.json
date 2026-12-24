@@ -60,7 +60,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Öffnet und speichert in acht Codierungen mit LF- oder CRLF-Zeilenenden, Suche, Rechtschreibprüfung und Druck."
+      "text": "Öffnet und speichert in 20 Codierungen mit LF- oder CRLF-Zeilenenden, Suche, Rechtschreibprüfung und Druck."
     },
     {
       "app": "doc",

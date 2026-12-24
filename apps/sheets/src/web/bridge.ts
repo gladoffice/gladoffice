@@ -12,6 +12,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadReadFonts } from './range-fonts'
 import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
+import { documentEdits, type NobodysChange } from '@gladoffice/platform/document-edits'
 import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { Repaired, TextOpened } from './engine-tasks'
@@ -219,15 +220,10 @@ export async function createSheetsBridge(
   let closed = false
   /** an edit since the tab opened its file, also one saved since: a reopen asks first */
   let edited = false
-  // the workbook's revision for the shell (docs/spec/shell.md, Save state), and the one the
-  // running capture's journal holds: read just before the renderer reads the journal
-  let rev = 0
+  // the workbook's changes for the shell (docs/spec/shell.md, Save state) and the AI, and the
+  // revision the running capture's journal holds: read just before the renderer reads the journal
+  const edits = documentEdits(context)
   let journalRev = 0
-  const changed = () => {
-    rev += 1
-    if (context.onEdit) context.onEdit(rev)
-    else context.onDirty(true)
-  }
   /** a save wrote the tab's file since it opened: a reopen no longer gives the file's content */
   let savedSinceOpen = false
   /** the tab's own text file holds more than its sheet: a JSON (conversions.md, 6), or a CSV
@@ -243,7 +239,7 @@ export async function createSheetsBridge(
   /** The last capture's repair: null `changed` when the package needed none. */
   let lastRepair: { from: Uint8Array; changed: Repaired | null } | undefined
   /** That a cell's text is cut: `said` once a save that says it is written, as each cuts it again. */
-  const cut = { saying: false, said: false }
+  const cut = { saying: false, said: false, inCopy: false }
   /** the Info chosen in this session; null = the workbook's own (docs/spec/document-info.md) */
   let chosenInfo: DocInfo | null = null
   /** Sessions whose every save leaves formula values out: opened from a conversion, or on
@@ -278,8 +274,10 @@ export async function createSheetsBridge(
       file = { ...file, bytes: opened.bytes }
       sha256 = opened.sha256
       partial ||= !!opened.partialJson || opened.truncatedRows > 0 || opened.truncatedColumns
+      partial ||= !!opened.invalidBytes
       raw = {
         ...opened.metadata,
+        invalidBytes: opened.invalidBytes,
         ...(opened.truncatedRows > 0 ? { truncatedRows: opened.truncatedRows } : {}),
         ...(opened.truncatedColumns ? { truncatedColumns: true } : {}),
         ...(csv.options.kind === 'json'
@@ -516,6 +514,7 @@ export async function createSheetsBridge(
       if (!savedSinceOpen) context.onReverted?.()
       edited = false
       chosenInfo = null
+      edits.replaced()
       return current.metadata
     },
     readWorkbookRange: async (request: Parameters<DesktopApi['readWorkbookRange']>[0]) => {
@@ -597,9 +596,10 @@ export async function createSheetsBridge(
       splitPhases.delete(id)
       await client.close(id)
     },
-    notifyPendingEdits: (count: number) => {
-      edited ||= count > 0
-      if (count > 0) changed()
+    notifyPendingEdits: (place: string, nobodys?: NobodysChange) => {
+      edited = true
+      if (nobodys) edits.nobody(nobodys)
+      else edits.changed(place)
     },
     reportCloseSaveResult: (ok: boolean, reason?: string | null) => {
       if (!exporting) return
@@ -682,7 +682,7 @@ export async function createSheetsBridge(
           .catch(() => undefined)
           .then(() => {
             // handleSave reads the journal synchronously when it starts
-            journalRev = rev
+            journalRev = edits.rev
             return run()
           })
           .finally(async () => {
@@ -744,10 +744,10 @@ export async function createSheetsBridge(
       await savePromise.catch(() => {})
       return capture(options)
     }
-    journalRev = rev
+    journalRev = edits.rev
     if (queued) {
       // the editor has not shown it yet: the file as opened, without converted values
-      const held = rev
+      const held = edits.rev
       const stripped = valuesChangedSessions.has(current.metadata.sessionId)
         ? await (
             await import('./formula-results')
@@ -827,23 +827,10 @@ export async function createSheetsBridge(
             switchToXlsx = true
           } else {
             if (options?.agent) await delimited.fullLoad?.()
-            const held = rev
-            const { csv, metadata } = current
-            // the opened text, for the cells nobody edited; a CSV the sheet cut is not read again
-            const own =
-              csv &&
-              (csv.options.kind === 'json') === (target === 'json') &&
-              !metadata.truncatedRows &&
-              !metadata.truncatedColumns
-            const request = own
-              ? await delimited.request(
-                  target,
-                  (await import('@gladoffice/xlsx-gateway/glad/csv-import')).decodeCsvBuffer(
-                    csv.raw,
-                    csv.options.charset,
-                  ),
-                )
-              : await delimited.request(target)
+            const held = edits.rev
+            const { openedText, textBytes } = await import('./text-save')
+            const source = openedText(current, target)
+            const request = await delimited.request(target, ...(source ? [source.text] : []))
             if (typeof request === 'string') throw new Error(request)
             // no sheet yet (the controller or Univer still starting): not ready, so a
             // batch's hidden host asks again (spreadsheet.md, Formats and output)
@@ -856,11 +843,7 @@ export async function createSheetsBridge(
               name: options?.format
                 ? `${current.file.name.replace(/\.[^.]+$/, '')}.${target}`
                 : current.file.name,
-              // JSON is UTF-8 without a byte-order mark (RFC 8259)
-              bytes:
-                target === 'json'
-                  ? new TextEncoder().encode(request.content)
-                  : csvBytes(request.content),
+              ...textBytes(request.content, target, target === current.csv?.options.kind && source),
               mimeType: mimeTypeFor(target),
               lastModified: Date.now(),
               rev: held,
@@ -886,7 +869,13 @@ export async function createSheetsBridge(
           ]),
         }
       let repaired = lastRepair.changed?.bytes.slice() ?? captured.bytes
-      if (!options?.background) cut.saying = !cut.said && lastRepair.changed?.textCut === true
+      const textCut = lastRepair.changed?.textCut === true
+      if (!options?.background) cut.saying = !cut.said && textCut
+      // the CSV itself is saved whole, but not from its recovery copy, which is a workbook
+      else if (textCut && isTextFormat(own) && !cut.inCopy) {
+        cut.inCopy = true
+        showToast(t('appRecoveryTextCut'), 'error')
+      }
       // an .xlsx never holds a VBA project: Save As xlsx (or xls, ods through the converter)
       // from a workbook with macros drops them (docs/spec/gladsheet.md, Macros; Save as type
       // shows the macros notice)
@@ -953,8 +942,10 @@ export async function createSheetsBridge(
         lastModified: Date.now(),
       }
     },
+    edits,
     // File › Document properties' Info (docs/spec/document-info.md, Editors)
     docInfo: {
+      chosen: () => chosenInfo,
       read: async (): Promise<DocInfo> => {
         if (chosenInfo) return chosenInfo
         // a .gladsheet's in full: roles, license, every language (docs/spec/gladsheet.md, Info)
@@ -973,7 +964,7 @@ export async function createSheetsBridge(
       choose(info: DocInfo): void {
         chosenInfo = info
         edited = true
-        changed()
+        edits.changed(`Info: ${JSON.stringify(info)}`)
       },
     },
     saveFormats: () => {

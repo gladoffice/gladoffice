@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Seule la feuille active est exportée."
+      "text": "Seule la feuille active est exportée, sans ses lignes et colonnes masquées ni les lignes qu’un filtre masque."
     },
     {
       "text": "Un export contient au maximum 50,000 cellules. Une feuille plus grande nécessite une Zone d’impression plus petite, et l’application le signale."
@@ -72,7 +72,7 @@
     },
     {
       "q": "Quel format de papier le PDF utilise-t-il ?",
-      "a": "Celui défini dans le classeur. Un classeur sans format de papier utilise A4 en portrait à 100 %. Modifiez-le avec Mise en page › Taille."
+      "a": "Celui défini dans le classeur. Une feuille sans format de papier utilise celui de votre Région dans les Paramètres, Lettre US ou A4. Modifiez-le avec Mise en page › Taille."
     }
   ],
   "related": [

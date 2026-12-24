@@ -7,9 +7,9 @@
  * ReviewContext built fresh per call so state never goes stale.
  */
 import type { Editor } from '@tiptap/core'
-import type { Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
 import { nextNoteId, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
+import { wordNow } from '@gladoffice/platform/wall-time'
 import { currentDocGeneration } from './file-actions'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { parseDocxOffThread } from './parse-off-thread'
@@ -22,7 +22,6 @@ import {
   commentAnchors,
   commentIdsAt,
   nextCommentId,
-  removeCommentFromDoc,
   removeCommentsFromDoc,
   wordRangeAtCaret,
 } from '@gladoffice/docs-core/editor/comments'
@@ -53,94 +52,52 @@ export interface NotePrompt {
   id?: string
 }
 
-/** The App state the review actions need; built fresh per call. */
-export interface Deleted<T> {
-  info: T
-  index: number
-}
-export type DeletedComment = Deleted<CommentInfo>
-export type DeletedNotes = Record<NotePrompt['kind'], Map<string, Deleted<NoteInfo>>>
-
-/**
- * Comment and note bodies follow their anchors through undo and redo: a deleted one whose
- * anchor is back in the document is listed again at its old place, and one whose
- * anchor went again leaves the list, kept as it is now. Only bodies that were deleted are
- * considered.
- * Returns the new list, or null when nothing changed.
- */
-export function reconcileDeleted<T extends { id: string }>(
-  comments: T[],
-  deleted: Map<string, Deleted<T>>,
-  anchored: Set<string>,
-): T[] | null {
-  if (deleted.size === 0) return null
-  let next = comments.filter((c) => {
-    const kept = deleted.get(c.id)
-    if (!kept || anchored.has(c.id)) return true
-    kept.info = c
-    return false
-  })
-  const listed = new Set(next.map((c) => c.id))
-  const back = [...deleted.values()]
-    .filter((d) => anchored.has(d.info.id) && !listed.has(d.info.id))
-    .sort((a, b) => a.index - b.index)
-  for (const d of back) {
-    next = [...next.slice(0, d.index), d.info, ...next.slice(d.index)]
-  }
-  return next.length === comments.length && next.every((c, i) => c === comments[i]) ? null : next
-}
-
-type NotesContext = Pick<
-  ReviewContext,
-  'footnotes' | 'endnotes' | 'setFootnotes' | 'setEndnotes' | 'setNotesDirty'
-> & { deletedNotes: DeletedNotes }
-
-export function reconcileDeletedNotes(ctx: NotesContext, doc: PmNode): void {
-  for (const kind of ['footnote', 'endnote'] as const) {
-    const deleted = ctx.deletedNotes[kind]
-    if (!deleted.size) continue
-    const anchored = new Set<string>()
-    doc.descendants((node) => {
-      if (node.type.name === 'docNoteRef' && node.attrs.kind === kind)
-        anchored.add(String(node.attrs.id))
-    })
-    const next = reconcileDeleted(
-      kind === 'footnote' ? ctx.footnotes : ctx.endnotes,
-      deleted,
-      anchored,
-    )
-    if (!next) continue
-    ;(kind === 'footnote' ? ctx.setFootnotes : ctx.setEndnotes)(next)
-    ctx.setNotesDirty(true)
-  }
+/** The body of a copied note or comment, for the paste that brings its mark. */
+export interface CopiedBody {
+  kind: NotePrompt['kind'] | 'comment'
+  info: CommentInfo | NoteInfo
 }
 
 /**
- * The note or comment a pasted mark names, copied under a new id (its replies with it). The body
- * waits with the deleted ones: it joins the list with its mark, and Undo takes it out again.
+ * The id of a pasted note or comment: its own, or, while the document still holds its mark, that
+ * of a copy (its replies with it), whose body goes to `copied`. Null for one no longer listed.
  */
 export function copyBody(
-  ctx: NotesContext & Required<Pick<ReviewContext, 'comments' | 'deletedComments'>>,
-  kind: 'footnote' | 'endnote' | 'comment',
+  lists: Pick<ReviewContext, 'comments' | 'footnotes' | 'endnotes'>,
+  copied: CopiedBody[],
+  kind: CopiedBody['kind'],
   id: string,
+  held: boolean,
   rename: (kind: 'comment', id: string) => string | null,
 ): string | null {
-  const list: CommentInfo[] | NoteInfo[] = ctx[`${kind}s`]
-  const kept: Map<string, Deleted<CommentInfo | NoteInfo>> = kind === 'comment'
-    ? ctx.deletedComments
-    : ctx.deletedNotes[kind]
+  const list: CopiedBody['info'][] = lists[`${kind}s`]
   const info: Partial<CommentInfo> | undefined = list.find((entry) => entry.id === id)
-  if (!info) return null
+  if (!info || !held) return info ? id : null
   // before the new id is chosen: the parent takes one too
   const parentId = info.parentId && (rename('comment', info.parentId) ?? undefined)
-  const next = nextNoteId([...list, ...[...kept.values()].map((deleted) => deleted.info)])
-  const copy = { ...(info as CommentInfo), id: next }
+  const taken = copied.filter((body) => body.kind === kind).map((body) => body.info)
+  const copy = { ...(info as CommentInfo), id: nextNoteId([...list, ...taken]) }
   delete copy.paraId
   if (parentId !== copy.parentId) copy.parentId = parentId
-  kept.set(next, { info: copy, index: list.length + kept.size })
-  return next
+  copied.push({ kind, info: copy })
+  return copy.id
 }
 
+export function addBodies(
+  ctx: Pick<
+    ReviewContext,
+    'setComments' | 'setFootnotes' | 'setEndnotes' | 'setCommentsDirty' | 'setNotesDirty'
+  >,
+  bodies: CopiedBody[],
+): void {
+  for (const { kind, info } of bodies) {
+    if (kind === 'comment') ctx.setComments((list) => [...list, info as CommentInfo])
+    else (kind === 'footnote' ? ctx.setFootnotes : ctx.setEndnotes)((list) => [...list, info])
+    ;(kind === 'comment' ? ctx.setCommentsDirty : ctx.setNotesDirty)(true)
+  }
+}
+
+/** The App state the review actions need; built fresh per call. */
 export interface ReviewContext {
   pickComparisonFile(): Promise<ComparisonFile | null>
   editor: Editor | null
@@ -161,13 +118,6 @@ export interface ReviewContext {
   setShowComments: (show: boolean) => void
   /** highlight one thread in the comments pane (Previous / Next) */
   setCommentFocus: (focus: { id: string; nonce: number } | null) => void
-  /**
-   * Bodies of deleted comments, by id, with their place in the list. Undo brings a
-   * comment's anchor back, and the body returns with it (`reconcileDeleted`).
-   */
-  deletedComments?: Map<string, DeletedComment>
-  /** the same for the bodies of deleted footnotes and endnotes (`reconcileDeletedNotes`) */
-  deletedNotes?: DeletedNotes
   setInkAnnotations: StateSetter<InkAnnotation[]>
   setInksDirty: (dirty: boolean) => void
   setCompareResult: (value: { otherName: string; entries: CompareEntry[] } | null) => void
@@ -184,9 +134,7 @@ export function submitNote(ctx: ReviewContext, text: string): void {
   if (id !== undefined) {
     setList(list.map((n) => (n.id === id ? { ...n, text } : n)))
   } else {
-    // a deleted note keeps its id while Undo can bring it back
-    const deleted = [...(ctx.deletedNotes?.[kind].values() ?? [])].map((d) => d.info)
-    const newId = nextNoteId([...list, ...deleted])
+    const newId = nextNoteId(list)
     setList([...list, { id: newId, text }])
     ctx.editor
       .chain()
@@ -209,8 +157,6 @@ export function submitNote(ctx: ReviewContext, text: string): void {
 /** delete a note, remove its in-text marker, renumber the remaining markers */
 export function deleteNote(ctx: ReviewContext, kind: 'footnote' | 'endnote', id: string): void {
   const list = kind === 'footnote' ? ctx.footnotes : ctx.endnotes
-  const index = list.findIndex((n) => n.id === id)
-  if (index >= 0) ctx.deletedNotes?.[kind].set(id, { info: list[index]!, index })
   const next = list.filter((n) => n.id !== id)
   ;(kind === 'footnote' ? ctx.setFootnotes : ctx.setEndnotes)(next)
   ctx.setNotesDirty(true)
@@ -267,22 +213,16 @@ export function startNewComment(ctx: ReviewContext): void {
   ctx.setCommentComposing(true)
 }
 
-/** a deleted comment keeps its id: Undo can bring it back (reconcileDeleted) */
-function newCommentId(ctx: ReviewContext): string {
-  const deleted = [...(ctx.deletedComments?.values() ?? [])].map((d) => d.info)
-  return nextCommentId([...ctx.comments, ...deleted])
-}
-
 export function submitNewComment(ctx: ReviewContext, text: string): void {
   if (!ctx.editor) return
   setPendingCommentRange(ctx, null)
-  const id = newCommentId(ctx)
+  const id = nextCommentId(ctx.comments)
   if (!addCommentToSelection(ctx.editor, id)) {
     ctx.setStatus(t('appCommentSelectionLost'))
     ctx.setCommentComposing(false)
     return
   }
-  const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+  const now = wordNow()
   ctx.setComments((prev) => [...prev, { id, author: 'User', date: now, text }])
   ctx.setCommentsDirty(true)
   ctx.setCommentComposing(false)
@@ -299,9 +239,9 @@ export function addCommentAt(
   initials?: string,
 ): string | null {
   if (!ctx.editor) return null
-  const id = newCommentId(ctx)
+  const id = nextCommentId(ctx.comments)
   if (!addCommentToRange(ctx.editor, range.from, range.to, id)) return null
-  const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+  const now = wordNow()
   ctx.setComments((prev) => [
     ...prev,
     { id, author, date: now, text, ...(initials ? { initials } : {}) },
@@ -320,12 +260,12 @@ export function replyToComment(
   author = 'User',
 ): boolean {
   if (!ctx.editor) return false
-  const id = newCommentId(ctx)
+  const id = nextCommentId(ctx.comments)
   if (!addReplyToCommentRange(ctx.editor, parentId, id)) {
     ctx.setStatus(t('appCommentAnchorGone'))
     return false
   }
-  const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+  const now = wordNow()
   ctx.setComments((prev) => [...prev, { id, author, date: now, text, parentId }])
   ctx.setCommentsDirty(true)
   ctx.dirtyRef.current = true
@@ -351,19 +291,11 @@ export function resolveComment(ctx: ReviewContext, id: string, done: boolean): v
   ctx.setStatus(done ? t('appCommentResolvedMsg') : t('appCommentReopenedMsg'))
 }
 
-/** keep the bodies of comments about to be deleted, so Undo can bring them back */
-function rememberDeleted(ctx: ReviewContext, ids: readonly string[]): void {
-  ctx.comments.forEach((info, index) => {
-    if (ids.includes(info.id)) ctx.deletedComments?.set(info.id, { info, index })
-  })
-}
-
 export function deleteComment(ctx: ReviewContext, id: string): void {
   if (!ctx.editor) return
   // cascade: deleting a parent comment also deletes its replies (including their anchor marks)
   const victims = [id, ...ctx.comments.filter((c) => c.parentId === id).map((c) => c.id)]
-  rememberDeleted(ctx, victims)
-  for (const v of victims) removeCommentFromDoc(ctx.editor, v)
+  removeCommentsFromDoc(ctx.editor, victims)
   ctx.setComments((prev) => prev.filter((c) => !victims.includes(c.id)))
   ctx.setCommentsDirty(true)
   ctx.dirtyRef.current = true
@@ -394,7 +326,6 @@ export function deleteAllComments(ctx: ReviewContext, resolvedOnly: boolean): vo
     .filter((c) => !resolvedOnly || c.done || (c.parentId && doneThreads.has(c.parentId)))
     .map((c) => c.id)
   if (victims.length === 0) return
-  rememberDeleted(ctx, victims)
   removeCommentsFromDoc(ctx.editor, victims)
   const gone = new Set(victims)
   ctx.setComments((prev) => prev.filter((c) => !gone.has(c.id)))

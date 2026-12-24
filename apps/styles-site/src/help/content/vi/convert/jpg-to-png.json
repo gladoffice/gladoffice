@@ -38,7 +38,7 @@
       "text": "Ảnh cạnh dài vượt 4096 pixel bị thu xuống 4096 khi mở."
     },
     {
-      "text": "Dữ liệu EXIF ảnh (ngày chụp, máy ảnh, vị trí) không được chép vào PNG."
+      "text": "Dữ liệu EXIF ảnh (ngày chụp, máy ảnh, vị trí) được chép vào PNG. Để có PNG không chứa dữ liệu này, dùng Tệp › Chuyển đổi hàng loạt…."
     }
   ],
   "sections": [

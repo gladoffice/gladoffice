@@ -30,7 +30,7 @@
       "text": "Toda la duración o solo el fragmento delimitado con Fijar inicio y Fijar fin."
     },
     {
-      "text": "El sonido, como AAC si tu navegador lo puede codificar o como Opus en caso contrario."
+      "text": "El sonido, codificado de nuevo como AAC."
     }
   ],
   "changes": [

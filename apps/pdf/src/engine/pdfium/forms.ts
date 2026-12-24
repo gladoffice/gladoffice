@@ -2,6 +2,7 @@
 /** AcroForm fields: read, create, edit, fill, reset, flatten. */
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
+import { get, readCanonicalPdf } from '../pdfdoc/compact';
 import { flattenPageWidgets } from '../pdfdoc/page-tools-widgets';
 import { free, readF32, readI32, readUtf16, withAlloc, withUtf16 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
@@ -9,7 +10,7 @@ import { ANNOT, newAnnotName } from './annots';
 import { defaultAppearance } from './annot-fields';
 import type { Base14 } from './objects';
 import { appearanceOf, drawnFully, noteUndrawnText } from './undrawn-text';
-import { formattedNumber } from '../forms/number-format';
+import { formattedNumber, typedNumber } from '../forms/number-format';
 
 export const FIELD = {
   UNKNOWN: 0,
@@ -321,6 +322,51 @@ function suggestFieldName(doc: PdfDocument, type: FieldType): string {
   return `${prefix}${n}`;
 }
 
+/**
+ * The full name a field of `type` gets when `typed` is asked for it in `group` (`addr.`), or a
+ * refusal: readers show one value in two fields of one name, and take a field named as a group for
+ * the group. The buttons of a radio group share their name. A dot parts a group from its field, and
+ * PDFium cannot make groups.
+ */
+export function freeName(
+  doc: PdfDocument,
+  typed: string,
+  type: FieldType,
+  group = '',
+  own = '',
+): string {
+  const part = typed.startsWith(group) ? typed.slice(group.length) : typed;
+  const name = group + part;
+  if (typed === own || name === own) return own;
+  if (!part || part.includes('.'))
+    throw new PdfError('NAME_DOT', 'A field name cannot hold a dot: groups cannot be made here');
+  const taken = ({ field }: { field: FormField }) =>
+    (field.name === name && !(type === FIELD.RADIOBUTTON && field.type === type)) ||
+    (field.name !== own && field.name.startsWith(`${name}.`));
+  if (allFields(doc).some(taken))
+    throw new PdfError(
+      'NAME_TAKEN',
+      `Another field or group is already named "${name}"; only radio buttons share a name`,
+      name,
+    );
+  return name;
+}
+
+/** The full name a field gets when it is renamed to `typed`, and the group it stays in. */
+export function renamedTo(doc: PdfDocument, pageIndex: number, index: number, typed: string) {
+  const [{ name, type }, num] = withWidget(doc, pageIndex, index, (annot) => [
+    readField(doc, annot, index),
+    fieldOf(doc, annot),
+  ]);
+  // a name can hold a dot without a group, as other programs and earlier versions wrote it
+  const field =
+    name.includes('.') && num
+      ? readCanonicalPdf(doc.saveWithoutSecurity()).object(num).value
+      : undefined;
+  const group = field && get(field, 'Parent') ? name.slice(0, name.lastIndexOf('.') + 1) : '';
+  return { name: freeName(doc, typed.trim(), type, group, name), group };
+}
+
 /** Create a widget + field on a page. Returns the annotation index. */
 export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec): number {
   const m = doc.m;
@@ -330,7 +376,8 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
     // PDFium cannot author signature fields; `engine/sign` writes them as a raw revision.
     throw new PdfError('UNSUPPORTED', 'Signature fields are created through the signing module');
   }
-  const name = spec.name?.trim() || suggestFieldName(doc, spec.type);
+  const given = spec.name?.trim();
+  const name = given ? freeName(doc, given, spec.type) : suggestFieldName(doc, spec.type);
   const annot = withUtf16(m, name, (ptr) =>
     m.EPDFPage_CreateFormField(page, doc.form, spec.type, ptr),
   );
@@ -402,7 +449,9 @@ export function updateField(
   patch: FieldPatch,
 ): void {
   const m = doc.m;
+  const renamed = patch.name?.trim() ? renamedTo(doc, pageIndex, index, patch.name) : null;
   withWidget(doc, pageIndex, index, (annot) => {
+    const { name } = readField(doc, annot, index);
     if (patch.alternateName !== undefined)
       doc.setFieldTooltip(
         m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot),
@@ -428,8 +477,10 @@ export function updateField(
     drawField(doc, pageIndex, annot, !!patch.options);
     // Renaming invalidates the form environment's field lookup until the
     // document is reloaded, so it must come last.
-    if (patch.name !== undefined && patch.name.trim())
-      withUtf16(m, patch.name.trim(), (p) => m.EPDFAnnot_SetFormFieldName(doc.form, annot, p));
+    if (renamed && renamed.name !== name)
+      withUtf16(m, renamed.name.slice(renamed.group.length), (p) =>
+        m.EPDFAnnot_SetFormFieldName(doc.form, annot, p),
+      );
   });
 }
 
@@ -545,6 +596,20 @@ function redrawField(doc: PdfDocument, pageIndex: number, annot: number, typed: 
     drawField(doc, widget.pageIndex, widget.annot, typed);
 }
 
+/** What a fill may give: a number is stored as it is, a text as a person types it. */
+export type FieldInput = string | number | boolean | string[];
+
+/** `value` as typed into a text field: see `typedNumber`. One that is not changed stays. */
+export function typedValue(doc: PdfDocument, pageIndex: number, index: number, value: FieldInput) {
+  if (typeof value === 'number') return String(value);
+  return withWidget(doc, pageIndex, index, (annot) => {
+    const field = readField(doc, annot, index);
+    if (typeof value !== 'string' || field.type !== FIELD.TEXTFIELD || value === field.value)
+      return value;
+    return typedNumber(value, fieldScript(doc, annot, AACTION.FORMAT));
+  });
+}
+
 /**
  * Fill a field, in every widget that shows it. Text/combo: the string; check box/radio:
  * `true`/`false` (or the export value); list box: the selected labels. A drop-down takes the
@@ -634,16 +699,21 @@ export function deleteField(
   doc.excludeRedactedObjects(field && !other ? [widget, field] : [widget]);
 }
 
+/** `Signature<n>`, free in the document: two fields of one name are one logical field. */
+export function freeSignatureName(doc: PdfDocument): string {
+  const taken = new Set(allFields(doc).map(({ field }) => field.name));
+  let n = 1;
+  while (taken.has(`Signature${n}`)) n++;
+  return `Signature${n}`;
+}
+
 /** Clear every field's value. */
 export function resetFields(doc: PdfDocument): void {
   for (const { pageIndex, field } of allFields(doc)) {
     if (field.type === FIELD.PUSHBUTTON || field.type === FIELD.SIGNATURE) continue;
-    setFieldValue(
-      doc,
-      pageIndex,
-      field.index,
-      field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON ? false : '',
-    );
+    const toggle = field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON;
+    const list = field.type === FIELD.LISTBOX;
+    setFieldValue(doc, pageIndex, field.index, toggle ? false : list ? [] : '');
   }
 }
 

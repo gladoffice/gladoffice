@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { Editor } from '@tiptap/core'
+import type { Editor, Storage } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection, type Transaction } from '@tiptap/pm/state'
+import { replaceText } from './caret-marks'
 
 export type CaseMode =
   'upper' | 'lower' | 'title' | 'sentence' | 'toggle' | 'halfWidth' | 'fullWidth'
@@ -56,27 +57,23 @@ function toHalfWidth(s: string): string {
   return out
 }
 
-function toggleCase(s: string): string {
-  let out = ''
-  for (const ch of s) {
-    const lower = ch.toLowerCase()
-    out += ch === lower ? ch.toUpperCase() : lower
-  }
-  return out
-}
-
-export function transformCase(s: string, mode: CaseMode): string {
+/** `language` (a w:lang tag) decides the letters of Turkish and Azeri: i ↔ İ and ı ↔ I. */
+export function transformCase(s: string, mode: CaseMode, language = ''): string {
+  // every other language as the letters alone say, never as the computer's
+  const locale = /^(?:tr|az)\b/i.exec(language)?.[0] ?? 'und'
+  const upper = (text: string) => text.toLocaleUpperCase(locale)
+  const lower = (text: string) => text.toLocaleLowerCase(locale)
   switch (mode) {
     case 'upper':
-      return s.toUpperCase()
+      return upper(s)
     case 'lower':
-      return s.toLowerCase()
+      return lower(s)
     case 'title':
-      return s.toLowerCase().replace(/(^|\s)(\p{L})/gu, (m) => m.toUpperCase())
+      return lower(s).replace(/(^|\s)(\p{L})/gu, (m) => upper(m))
     case 'sentence':
-      return s.toLowerCase().replace(/(^\s*\p{L})|([.!?。!?]\s*\p{L})/gu, (m) => m.toUpperCase())
+      return lower(s).replace(/(^\s*\p{L})|([.!?。!?]\s*\p{L})/gu, (m) => upper(m))
     case 'toggle':
-      return toggleCase(s)
+      return Array.from(s, (ch) => (ch === lower(ch) ? upper(ch) : lower(ch))).join('')
     case 'halfWidth':
       return toHalfWidth(s)
     case 'fullWidth':
@@ -97,6 +94,14 @@ export function nextCaseMode(text: string): CaseMode {
   return 'lower'
 }
 
+/** the run's own language (`w:lang`), which Word goes by, else the document's */
+function languageOf(node: PmNode, storage: Partial<Storage>): string | undefined {
+  const raw = node.marks.find((mark) => mark.type.name === 'docTextStyle')?.attrs.rawRPr as
+    string | null | undefined
+  const own = /<w:lang\b[^>]*?\bw:val="([^"]+)"/.exec(raw ?? '')?.[1]
+  return own ?? storage.listNumbering?.docDefaults?.lang
+}
+
 /**
  * Rewrite every text run of `doc` (the document `tr` currently holds) in [from, to),
  * keeping its marks; `skip` leaves some runs alone. Returns how many runs changed.
@@ -107,6 +112,7 @@ export function rewriteCase(
   from: number,
   to: number,
   mode: CaseMode,
+  storage: Partial<Storage>,
   skip: (node: PmNode) => boolean = () => false,
 ): number {
   const mapFrom = tr.mapping.maps.length
@@ -117,24 +123,27 @@ export function rewriteCase(
     const start = Math.max(from, pos)
     const end = Math.min(to, pos + node.nodeSize)
     const slice = node.text.slice(start - pos, end - pos)
-    const next = transformCase(slice, mode)
+    const next = transformCase(slice, mode, languageOf(node, storage))
     if (next !== slice) {
-      tr.replaceWith(map(start), map(end), node.type.schema.text(next, node.marks))
+      replaceText(tr, map(start), map(end), next)
       changed++
     }
   })
   return changed
 }
 
-/** rewrite every text run in the selection, keeping its marks */
-export function applyCase(editor: Editor, mode: CaseMode): boolean {
+/**
+ * Rewrite every text run in the selection, keeping its marks. `main` is the document's editor,
+ * which alone knows the document's language, when `editor` is a text box's or a header's.
+ */
+export function applyCase(editor: Editor, mode: CaseMode, main = editor): boolean {
   const { from, to } = editor.state.selection
   if (from === to) return false
   return editor
     .chain()
     .focus()
     .command(({ state, tr }) => {
-      rewriteCase(tr, state.doc, from, to, mode)
+      rewriteCase(tr, state.doc, from, to, mode, main.storage)
       // Restore the range: without this, replacing the leading run pushes the
       // anchor to its end and the next Shift+F3 only sees the tail of the
       // phrase. Every rewrite happened inside the selection, so the document's

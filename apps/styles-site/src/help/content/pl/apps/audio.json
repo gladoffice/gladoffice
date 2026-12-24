@@ -85,13 +85,13 @@
       "h2": "Zapisywanie i eksport",
       "list": [
         {
-          "text": "**WAV**: nieskompresowany PCM, 16- lub 24-bitowy, ze wszystkimi kanałami i częstotliwością próbkowania dokumentu. Tylko ten format zachowuje znaczniki jako punkty cue czytelne dla innych edytorów dźwięku."
+          "text": "**WAV**: nieskompresowany PCM, 16- lub 24-bitowy, ze wszystkimi kanałami i częstotliwością próbkowania dokumentu. Tylko ten format dźwięku zachowuje znaczniki jako punkty cue czytelne dla innych edytorów dźwięku."
         },
         {
           "text": "**FLAC**: bezstratny, 16- lub 24-bitowy. Polecenie Zapisz zachowuje głębię bitową otwartego pliku, a Zapisz jako pokazuje ją na początku listy."
         },
         {
-          "text": "**MP3**: stereo przy 32, 44,1 lub 48 kHz. W oknie Zapisz jako wybierz przepływność od 96 do 320 kbit/s. Domyślnie wynosi ona 192."
+          "text": "**MP3**: stereo przy 32, 44,1 lub 48 kHz. W oknie Zapisz jako wybierz przepływność od 96 do 320 kbit/s. Domyślnie wynosi ona 192. Zapisz dla otwartego MP3 zachowuje jego częstotliwość próbkowania, a dźwięk mono pozostaje mono."
         },
         {
           "text": "**M4A**: AAC-LC przy 192 kbit/s, mono lub stereo, przy 44.1 lub 48 kHz."
@@ -103,7 +103,7 @@
           "text": "**Ogg Opus**: stereo przy 48 kHz. W oknie Zapisz jako wybierz przepływność od 64 do 256 kbit/s. Domyślnie wynosi ona 160."
         },
         {
-          "text": "Żaden format nie otrzymuje tytułu, wykonawcy, albumu ani okładki: aplikacja zapisuje tylko dźwięk. Plik otwarty i zapisany bez zmian jest zapisywany niezmieniony, wraz ze znacznikami."
+          "text": "WAV, FLAC, MP3 i Ogg Opus otrzymują tytuł, wykonawcę, album i inne znaczniki tekstowe otwartego pliku; M4A nie otrzymuje żadnych. Okładka jest zachowywana tylko z FLAC do FLAC lub z MP3 do MP3, a powiadomienie wymienia, co pominięto. Plik otwarty i zapisany bez zmian jest zapisywany niezmieniony, wraz ze znacznikami."
         },
         {
           "text": "Zapisany plik zawiera miks, który słychać w aplikacji. Pomija ścieżki wyciszone, a w trybie solo zachowuje tylko ścieżki odtwarzane solo. Aplikacja podaje liczbę pominiętych ścieżek."
@@ -114,7 +114,7 @@
       "h2": "Obsługa w przeglądarkach",
       "paragraphs": [
         "Aplikacja Audio otwiera plik dekoderem przeglądarki, z wyjątkiem WAV, który odczytuje samodzielnie. Jeśli przeglądarka nie może zdekodować pliku, pojawia się komunikat „Ta przeglądarka nie może zdekodować pliku” z nazwą pliku.",
-        "M4A i Ogg Opus są zapisywane przez koder dźwięku WebCodecs w przeglądarce. Formaty, których nie da się zapisać, np. M4A w Firefoksie lub Chrome w systemie Linux, nie pojawiają się na liście Zapisz jako. WAV, FLAC i MP3 pozostają dostępne.",
+        "Każda współczesna przeglądarka może zapisać WAV, FLAC, MP3 i M4A: gdy przeglądarka nie ma kodera AAC, jak Firefox, aplikacja używa kodera dołączonego do GladOffice. Ogg Opus wymaga kodera dźwięku WebCodecs w przeglądarce; gdy go brakuje, Ogg Opus nie pojawia się na liście Zapisz jako.",
         "Funkcja Wstaw mowę działa w WebAssembly, więc można z niej korzystać we wszystkich współczesnych przeglądarkach. Przy pierwszym uruchomieniu pobiera z witryny GladOffice model mowy (42 MB), dane wymowy chińskiej i angielskiej oraz jeden głos. Przed pobraniem okno pokazuje rozmiar danych. Każdy kolejny głos, około 0,5 MB, pobiera się przy pierwszym wyborze. Pliki pozostają w przeglądarce i działają bez połączenia z siecią."
       ]
     }
@@ -127,6 +127,10 @@
     {
       "q": "Czy funkcja Wstaw mowę wymaga klucza dostawcy AI?",
       "a": "Nie. Model mowy jest częścią GladOffice i działa na twoim urządzeniu. Funkcja Wstaw mowę nie wysyła nigdzie tekstu. To odrębne narzędzie od asystenta AI, który wymaga klucza własnego dostawcy i pozostaje ukryty do czasu jego skonfigurowania."
+    },
+    {
+      "q": "Czy projekt audio GladOffice nadal zawiera wycięte przeze mnie fragmenty?",
+      "a": "Tak. Projekt .gladaudio przechowuje w całości każdy dźwięk, którego jakiś fragment nadal odtwarza, więc wycięte fragmenty też w nim są i każdy, komu przekażesz projekt, może je odzyskać. Aby udostępnić tylko to, co słychać, wybierz **Plik › Zapisz jako** i format WAV lub MP3: taki plik zawiera gotowy miks bez tych fragmentów."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

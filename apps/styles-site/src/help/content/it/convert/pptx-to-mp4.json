@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Il formato audio dipende dal browser. L’MP4 contiene AAC se il browser può codificarlo, come Chrome, Edge e Safari, e Opus in Firefox. Se non può codificare audio, il browser scrive un video muto e l’avviso lo indica."
+      "text": "L'audio viene codificato di nuovo in AAC, con l'encoder del browser o con quello incluso in GladOffice. Se nessuno dei due può funzionare, l'MP4 riceve audio Opus e un avviso lo indica. Se non può codificare audio, il browser scrive un video muto e l’avviso lo indica."
     },
     {
       "text": "Le diapositive nascoste vengono saltate."

@@ -6,6 +6,8 @@ export default {
   'app.largeFile':
     '"{name}" è un file di grandi dimensioni ({size} MB). L\'apertura e la modifica potrebbero essere lente.',
   'app.saveFailed': 'Impossibile salvare il PDF. Le modifiche sono ancora aperte.',
+  'app.signedSaveKeeps':
+    'A un PDF firmato si può solo aggiungere: ciò che hai eliminato dopo la firma è ancora nel file.',
   'app.signedSaveUndo':
     'Salvato come nuova revisione del PDF firmato. Le modifiche a testo e immagini effettuate prima del salvataggio non possono più essere annullate.',
   'welcome.open': 'Apri PDF',
@@ -71,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'In PowerPoint',
   'ribbon.convert.toImages': 'In immagini',
   'ribbon.convert.toText': 'In testo',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Riconosci testo',
   'ribbon.convert.extractImages': 'Estrai immagini',
   'ribbon.convert.extractText': 'Estrai testo',
   'ribbon.review.highlight': 'Evidenzia',
@@ -386,7 +388,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Applica',
   'dialogs.applyRedactions.done': '{count} oscuramento/i applicato/i.',
   'dialogs.applyRedactions.pictures':
-    'Conversione in immagini, perché lì un segno tocca altro oltre a testo semplice e linee: pagine: {pages}',
+    'Conversione in immagini, perché andava rimosso del testo nascosto o altro oltre a testo semplice e linee (Riconosci testo le rende di nuovo ricercabili): pagine: {pages}',
   'dialogs.applyRedactions.removed': 'Rimossi anche campi del modulo e commenti: {items}',
   'dialogs.applyRedactions.elsewhere': 'Il testo oscurato è ancora presente in: {places}',
   'dialogs.applyRedactions.unsearched': 'Ricerca non eseguita in: {places}',
@@ -617,6 +619,8 @@ export default {
   'forms.signatureHint':
     'Trascina per inserire un campo firma vuoto; firmalo con Proteggi ▸ Firma.',
   'forms.name': 'Nome',
+  'forms.nameTaken': 'Un altro campo si chiama già «{name}». Scegli un nome diverso.',
+  'forms.nameDot': 'Il nome di un campo non può contenere un punto.',
   'forms.tooltip': 'Descrizione comando',
   'forms.tooltipSigned':
     'Questo PDF è firmato digitalmente. Modificare la descrizione comando di un campo invaliderebbe le sue firme, quindi la descrizione comando non è stata modificata.',
@@ -679,6 +683,8 @@ export default {
   'protect.certifyHint': 'Certifica il documento e limita le modifiche successive.',
   'protect.redactTextHint': "Trascina sul testo per segnarlo per l'oscuramento.",
   'protect.redactAreaHint': "Trascina un riquadro per segnare un'area per l'oscuramento.",
+  'protect.redactScan':
+    'Il testo di questa pagina è nascosto o si trova sotto un’immagine, quindi qui non si può usare Segna testo. Usa Segna area e disegna un riquadro sulle parole.',
   'signatures.none': 'Questo documento non contiene firme digitali.',
   'signatures.status.valid': 'Firma valida',
   'signatures.status.modified': 'Documento modificato dopo la firma',

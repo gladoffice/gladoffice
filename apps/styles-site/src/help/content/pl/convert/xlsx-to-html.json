@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Ukryte arkusze i arkusze wykresów są pomijane, podobnie jak obrazy i wykresy."
+      "text": "Ukryte arkusze, ukryte wiersze i kolumny, wiersze ukryte przez filtr i arkusze wykresów są pomijane, podobnie jak obrazy i wykresy."
     },
     {
       "text": "Tabela jest statyczna: na stronie nie działają formuły, sortowanie ani filtrowanie."

@@ -150,7 +150,7 @@ export class PictureDoc {
     if (this.mayWrite()) this._selection = value
   }
   /** the selection of the history's current state (the selection is part of each step) */
-  private recordedSelection: Uint8Array | null = null
+  recordedSelection: Uint8Array | null = null
   readonly history = new History(undefined, undefined, () => this.mayWrite())
   /** bumps on every change; the view redraws when it moves */
   version = 0
@@ -362,6 +362,7 @@ export class PictureDoc {
     }
     return {
       label: step.label,
+      layer: this.layer.name,
       ...(step.prefix ? { prefix: step.prefix } : {}),
       ...(step.noPixels ? { noPixels: true } : {}),
       bytes: step.bytes + (after && after !== before ? after.byteLength : 0),
@@ -418,6 +419,7 @@ export class PictureDoc {
     label: Key,
     change: () => void | Promise<void>,
     prefix?: string,
+    commit = (write: () => void) => write(),
   ): Promise<Step | null> {
     if (!this.mayWrite()) return null
     if (this.grouped) throw new Error('one group at a time')
@@ -426,6 +428,22 @@ export class PictureDoc {
     const before = { selection: this.selection, active: this.active, target: this.target }
     try {
       await change()
+      this.grouped = null
+      if (!steps.length) return null
+      const step: Step = {
+        label,
+        ...(prefix ? { prefix } : {}),
+        ...(steps.every((s) => s.noPixels) ? { noPixels: true } : {}),
+        bytes: steps.reduce((sum, s) => sum + s.bytes, 0),
+        undo: () => {
+          for (const s of [...steps].reverse()) s.undo()
+        },
+        redo: () => {
+          for (const s of steps) s.redo()
+        },
+      }
+      commit(() => this.record(step))
+      return step
     } catch (error) {
       for (const step of [...steps].reverse()) step.undo()
       Object.assign(this, before)
@@ -435,21 +453,6 @@ export class PictureDoc {
     } finally {
       this.grouped = null
     }
-    if (!steps.length) return null
-    const step: Step = {
-      label,
-      ...(prefix ? { prefix } : {}),
-      ...(steps.every((s) => s.noPixels) ? { noPixels: true } : {}),
-      bytes: steps.reduce((sum, s) => sum + s.bytes, 0),
-      undo: () => {
-        for (const s of [...steps].reverse()) s.undo()
-      },
-      redo: () => {
-        for (const s of steps) s.redo()
-      },
-    }
-    this.record(step)
-    return step
   }
 
   /** says that an edit was refused because its layer is locked (the editor shows a notice) */
@@ -576,6 +579,7 @@ export class PictureDoc {
     if (from.text) layer.text = from.text
     if (from.shape) layer.shape = from.shape
     if (from.delay !== undefined) layer.delay = from.delay
+    if (from.psdKept) layer.psdKept = from.psdKept
     return layer
   }
   removeLayer(i = this.active): void {
@@ -651,16 +655,21 @@ export class PictureDoc {
     })()
     this.layers.splice(i, 1)
     this.active = i - 1
+    // as in the layer model's mergeDown (layers/model.ts)
+    const { psdKept } = below
+    delete below.psdKept
     this.record({
       label: 'mergeDown',
       bytes: (step?.bytes ?? 0) + top.pixels.data.byteLength,
       undo: () => {
         step?.undo()
+        if (psdKept) below.psdKept = psdKept
         this.layers.splice(i, 0, top)
         this.active = i
       },
       redo: () => {
         step?.redo()
+        delete below.psdKept
         this.layers.splice(i, 1)
         this.active = i - 1
       },
@@ -686,34 +695,37 @@ export class PictureDoc {
     this.settle()
     // every buffer of the picture's size: the pixel layers and the masks
     const layers = this.layers.flatMap((l) => [...(l.kind ? [] : [l]), ...(l.mask ? [l.mask] : [])])
-    let next: Pixels[]
-    if (typeof pixels === 'function') next = layers.map((l) => pixels(l.pixels))
-    else {
-      if (pixels.length !== this.layers.length || this.layers.some((l) => l.mask))
-        throw new Error('resize needs one picture of the new size for every layer')
-      next = this.layers.flatMap((l, i) => (l.kind ? [] : [pixels[i]!]))
-    }
-    if (next.some((p) => p.width !== width || p.height !== height))
-      throw new Error('resize needs one picture of the new size for every layer')
+    const made = typeof pixels === 'function'
+    const next = made
+      ? layers.map((l) => pixels(l.pixels))
+      : this.layers.flatMap((l, i) => (l.kind ? [] : [pixels[i]!]))
+    if (
+      (!made && (pixels.length !== this.layers.length || this.layers.some((l) => l.mask))) ||
+      next.some((p) => p.width !== width || p.height !== height)
+    )
+      throw new Error('resize needs every layer at the new size')
     if (selection && selection.length !== width * height)
-      throw new Error('the selection must be of the new size')
+      throw new Error('resize needs the selection at the new size')
     const before = {
       width: this.width,
       height: this.height,
       pixels: layers.map((l) => l.pixels),
       selection: this.selection,
     }
-    // the shape layers are rasterized in the step (Layer model › Shape layers)
-    const shapes = this.layers.flatMap((l) => (l.shape ? [[l, l.shape] as const] : []))
+    // the shape layers are rasterized in the step (Layer model › Shape layers), and what a PSD
+    // says of places is marked as no longer true (`Layer.psdKept`)
+    const were = this.layers.map((l) => [l, l.shape, l.psdKept] as const)
     const set = (w: number, h: number, list: readonly Pixels[], mask: Uint8Array | null) => {
       this.geometryVersion++
       this.width = w
       this.height = h
       layers.forEach((layer, i) => (layer.pixels = list[i]!))
       this.selection = mask
-      for (const [l, shape] of shapes)
-        if (list === before.pixels) l.shape = shape
-        else delete l.shape
+      for (const [l, shape, psdKept] of were) {
+        const back = list === before.pixels
+        l.shape = back ? shape : undefined
+        l.psdKept = back ? psdKept : psdKept && { ...psdKept, moved: true }
+      }
     }
     this.structural(
       label,
@@ -783,10 +795,10 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         'locked',
         'text',
         'shape',
+        'psdKept',
       ] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
-      if (layer.mask)
-        made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
+      if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), ...layer.mask }
       return made
     })
     const active = decoded.layers.findIndex((layer) => layer.active)

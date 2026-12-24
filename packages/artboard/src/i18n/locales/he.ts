@@ -25,6 +25,7 @@ export default {
   'Paste data': 'הדבקת נתונים',
   'No table on the clipboard': 'אין טבלה בלוח ההעתקה',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': 'תאים שנותרו ריקים כי אין בהם מספר: {count}',
   'Your page is empty': 'העמוד שלך ריק',
   'Press T for text, R for a rectangle — or drop an image here':
     'לחץ T לטקסט, R למלבן — או גרור תמונה לכאן',
@@ -1517,6 +1518,8 @@ export default {
   'The AI reply had no HTML file.': 'תגובת ה-AI לא כללה קובץ HTML.',
   Gray: 'אפור',
   'Dark red': 'אדום כהה',
+  'The image could not be edited. Check your connection and try again.':
+    'לא ניתן לערוך את התמונה. יש לבדוק את החיבור ולנסות שוב.',
   'Could not draw the equation': 'לא ניתן היה לצייר את המשוואה',
   Hue: 'גוון',
   'Saturation {s}%, brightness {v}%': 'רוויה {s}%, בהירות {v}%',
@@ -1546,6 +1549,14 @@ export default {
   Calligraphy: 'קליגרפיה',
   Decorative: 'דקורטיבי',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'הטקסט הזה ארוך מדי לקוד QR',
+  'A chart holds at most 1,000 categories and 255 series':
+    'תרשים יכול להכיל עד 1,000 קטגוריות ו-255 סדרות',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'קנה המידה של העמודים שונה כדי להתאים לשקופיות בגודל 1 עד 56 אינץ׳',
+  'A PowerPoint chart holds at most 255 series': 'תרשים PowerPoint יכול להכיל עד 255 סדרות',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'ערכים שהושמטו או אופסו כי הפורמט .glad לא יכול להכיל אותם: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'הייצוא הושלם. הגופנים הבאים לא הוטמעו, ולכן ייתכן שיוחלפו בגופן אחר במכשירים אחרים: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':
@@ -1565,11 +1576,8 @@ export default {
   'Keeps your content': 'שומר על התוכן שלך',
   'Use the template’s sample content': 'שימוש בתוכן הדוגמה של התבנית',
   'Replaces every slide': 'מחליף את כל השקופיות',
-  'Template applied. Moved to the notes: {count}.': 'התבנית הוחלה. הועבר להערות: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'התבנית הוחלה. תמונות או אובייקטים ללא מסגרת, נשמר גודלם: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'התבנית הוחלה. הועבר להערות: {notes}. תמונות או אובייקטים שגודלם נשמר: {placed}.',
   'Apply to every page': 'החלה על כל העמודים',
   'Apply to this page': 'החלה על עמוד זה',
   'Template applied. Text with no place in it is on new pages: {count}.':

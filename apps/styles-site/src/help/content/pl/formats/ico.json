@@ -38,7 +38,7 @@
       "h2": "Co aplikacja Obraz robi z ICO",
       "paragraphs": [
         "Aplikacja Obraz otwiera ICO dekoderem przeglądarki. Ikona z kilkoma rozmiarami otwiera się jako jeden obraz w rozmiarze wybranym przez przeglądarkę. Możesz go edytować, a Plik › Zapisz jako… z **Obraz PNG (.png)** daje PNG z przezroczystością.",
-        "Zapisz jako **Ikona systemu Windows (.ico)** tworzy ICO z dowolnego obrazu: cztery PNG w rozmiarach 16, 32, 48 i 256 px, każdy dopasowany do swojego kwadratu, z pozostałym obszarem przezroczystym. Plik › Zapisz dla otwartej ikony zapisuje ją tak samo."
+        "Zapisz jako **Ikona systemu Windows (.ico)** tworzy ICO z dowolnego obrazu: cztery PNG w rozmiarach 16, 32, 48 i 256 px, każdy dopasowany do swojego kwadratu, z pozostałym obszarem przezroczystym. Plik › Zapisz dla otwartej ikony zapisuje rozmiary, które miała, oraz większe, jeśli obraz został powiększony."
       ]
     }
   ],

@@ -75,7 +75,7 @@ describe('an uncommitted editor draft marks the workbook unsaved', () => {
     d.editingCellRef.current = true
     await d.type(unitId)
     expect(d.setNeedsSave).toHaveBeenCalledWith(true)
-    expect(d.notifyPendingEdits).toHaveBeenCalledWith(1)
+    expect(d.notifyPendingEdits).toHaveBeenCalledWith('a cell the user is typing in')
   })
 
   it('merely opening an editor remains clean', async () => {

@@ -298,7 +298,7 @@ export function placesNote(places: readonly TextPlace[]): string {
 /** Which pages a redaction turned into pictures, and why; '' for none. */
 export const picturesNote = (pages: readonly number[]): string =>
   pages.length
-    ? `${pages.length > 1 ? 'pages' : 'page'} ${pages.join(', ')} became a picture with searchable text, because a mark there touches more than plain text and lines (a picture, a form, a pattern or the like), which cannot surely be removed in place`
+    ? `${pages.length > 1 ? 'pages' : 'page'} ${pages.join(', ')} became a picture without any text, because a mark there touches more than plain text and lines (a picture, a form, a pattern or the like) or the page is a scan with hidden text, which cannot surely be removed in place; recognizing the text (pdf_ocr) makes it searchable again`
     : '';
 
 /** Which form fields and notes went with the text; '' for none. */

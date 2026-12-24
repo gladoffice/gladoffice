@@ -61,9 +61,10 @@
       "h2": "What GladOffice writes as FLAC",
       "paragraphs": [
         "The Audio app has its own FLAC encoder, with fixed and LPC predictors and Rice coding. It keeps every channel, up to eight, and the file's sample rate, and writes 16 or 24 bits. Decoding the file gives back every sample.",
-        "Save keeps the bit depth of the file you opened, 16 or 24 bits, read from its own header. Save As lists **FLAC Audio, 16-bit** and **FLAC Audio, 24-bit**, the file's own depth first. The only metadata block is `STREAMINFO` with the MD5 sum; there are no tags and no cover image."
+        "Save keeps the bit depth of the file you opened, 16 or 24 bits, read from its own header. Save As lists **FLAC Audio, 16-bit** and **FLAC Audio, 24-bit**, the file's own depth first. The opened file's tags are written as a `VORBIS_COMMENT` block."
       ],
       "src": [
+        "packages/audio-core/src/sound-write.ts writeSoundInfo",
         "docs/spec/audio.md › Formats",
         "packages/music-core/src/flac.ts encodeFlac",
         "packages/audio-core/src/flac.ts encodeFlacFile",
@@ -120,9 +121,10 @@
     },
     {
       "q": "Are the tags and cover image kept?",
-      "a": "Not after an edit. The FLAC the Audio app writes has only the `STREAMINFO` block. Saving without changes writes the original file back.",
+      "a": "Yes, when you save a FLAC as FLAC, also after an edit. Saved as WAV, MP3 or Ogg Opus, it keeps the title, artist and album but not the cover, and as M4A none of them; a notice names what is left out.",
       "src": [
-        "packages/music-core/src/flac.ts STREAMINFO is the only metadata block",
+        "packages/audio-core/src/sound-write.ts writeSoundInfo",
+        "packages/audio-core/src/tags-file.ts flacCarried",
         "apps/audio/src/mount.svelte.ts save returns original"
       ]
     }

@@ -346,7 +346,7 @@ A page file holds one page:
 
 | Field          | Required | Meaning |
 | -------------- | -------- | ------- |
-| `id`           | yes | a string, unique in the document; links point at it |
+| `id`           | yes | a string, unique in the document; links point at it ([ids of samples](#ids-of-samples)) |
 | `elements`     | yes | the page's elements, back to front (may be empty) |
 | `background`   | default | a colour (`"#f7f3ea"`) or a gradient `{type: "linear" \| "radial", angle, stops: [{color, offset}, …]}`; white when absent |
 | `height`       | no | this page's height when it differs from the document's (a long web page) |
@@ -375,7 +375,7 @@ Every element has these fields:
 | ---------- | -------- | ------- |
 | `type`     | yes | a string. Known types are `text`, `image`, `shape`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d`, `lightfield` or `code` |
 | `x`, `y`, `width`, `height` | yes | its box in px from the page's top left (in a group, from the group's) |
-| `id`       | written | a string, unique in the document |
+| `id`       | written | a string, unique in the document ([ids of samples](#ids-of-samples)) |
 | `rotation` | default | degrees clockwise around the centre; 0 |
 | `opacity`  | default | 0 to 1; 1 |
 | `name`     | no | a label in the Layers panel |
@@ -394,6 +394,19 @@ Every element has these fields:
 | `app`      | no | GladOffice's own fields (App fields, below) |
 | `extensions` | no | data of other programs, kept verbatim and never interpreted |
 
+#### Ids of samples
+
+An id is any string, and a reader needs to know nothing about its form. GladOffice gives an
+element that comes in with a template an id of 10 letters or digits, `_` and 7 characters, a
+print of the element's fields without its look and place, and gives the template's pages such an
+id for their notes. While
+the print fits, another template takes the element away as a sample; an element with any other id,
+or changed since, is the user's and is kept
+([docs/spec/template-semantics.md](../spec/template-semantics.md), Samples). A program that writes
+`.glad` files gives its elements ids of its own, such as `t1`. The page GladOffice adds for what
+had no room on a page has that page's id, `_rest_` and 7 characters, a print of what the user has
+on it; a page with any other id, or changed since, is a page of the user's.
+
 Each type adds its own fields. The required ones decide whether the file opens:
 
 | Type         | Required besides the common fields | Main other fields |
@@ -404,7 +417,7 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `line`       | (none) | `stroke`, `strokeWidth`, `strokeStyle`, `startCap`, `endCap` |
 | `group`      | `children` (a list of elements, at most 64 groups deep) | `autoLayout`, `map` (a map: its region, projection, places, routes, highlighted countries, values, camera and colours, from which an editor rebuilds its parts; a reader without it keeps the group, whose parts still draw and animate; [docs/spec/map-element.md](../spec/map-element.md)) |
 | `table`      | `columns` (widths above 0), `rows` (each with a `height`) | `cells` in each row, `fontFamily`, `fontSize`, `color`, `padding`, `borderColor`, `borderWidth` |
-| `chart`      | `chart: {type, categories, series}` (at least one series) | `legend` and the chart's other options |
+| `chart`      | `chart: {type, categories, series}` (1 to 255 series, at most 1,000 categories, names of at most 500 characters) | `legend` and the chart's other options |
 | `media`      | `kind` (`video` or `audio`), `src` (the file, from the package), `mimeType` | `poster`, `loop`, `volume`, `music` (a library piece, its score as a `.gladmusic` file, `edited: true` when edited in GladOffice); a video's framing, the picture's numbers: `fit` (`"cover"`; absent: contained), `cropScale` (1 to 10), `cropX`, `cropY` (0 to 1; 0.5 centred) and `filters` ([docs/spec/video.md](../spec/video.md), 11, Framing a clip) |
 | `embed`      | `kind` (`iframe` or `snippet`), `code` (the embed code a site gives) | the rest is filled from the code |
 | `form`       | `control`, `label` | ([docs/spec/editors/website-app.md](../spec/editors/website-app.md)) |

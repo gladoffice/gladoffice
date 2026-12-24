@@ -211,7 +211,11 @@ export function collectNoteStates(
       const comment =
         fromFile.get(note.id ?? '') ??
         byWords.get(note.note) ??
-        fromFile.get(fileNoteId(fileId, note.row, note.col))
+        fromFile.get(fileNoteId(fileId, note.row, note.col)) ??
+        // a thread's name is its own, so it tells an edited note of a copied sheet too
+        comments.find(
+          ({ author }) => author.startsWith('tc=') && note.note.startsWith(`${author}:\n`),
+        )
       // Untouched since the load: that IS the file comment, so take it exactly.
       if (comment && encodeNoteText(comment.author, comment.text) === note.note) {
         return { ...cell, author: comment.author, text: comment.text }

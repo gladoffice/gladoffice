@@ -40,7 +40,7 @@
       "text": "I dettagli esclusi dall'encoder MP3 non ritornano: il WAV suona come l'MP3."
     },
     {
-      "text": "Il tag ID3 con titolo, artista e copertina non viene copiato nel WAV."
+      "text": "Titolo, artista e album del tag ID3 vengono copiati nel WAV; l'immagine di copertina no."
     }
   ],
   "sections": [

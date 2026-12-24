@@ -278,6 +278,7 @@ export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
   if (pass && passes) passes.attachModel3d(json as never, parsed.blocks, pass.found)
   editor.commands.setContent(json as never)
   editor.storage.listNumbering.styles = parsed.styles
+  editor.storage.listNumbering.docDefaults = parsed.docDefaults
   const { numIds, numbering } = listNumIds(parsed, mods.protocol.findNumId)
   return { parsed, editor, numIds, mods, side: { ...sideStateOf(parsed), numbering } }
 }
@@ -288,8 +289,9 @@ export async function blankDocument(): Promise<OpenDocument> {
 
 export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const pmJson = doc.editor.getJSON()
-  const plan = doc.mods.convert.pmDocToSavePlan(pmJson as never, doc.parsed.blocks)
-  const { side } = doc
+  const { side, parsed } = doc
+  const { pmDocToSavePlan } = doc.mods.convert
+  const plan = pmDocToSavePlan(pmJson as never, parsed.blocks, undefined, side.comments)
   const sectionEdits = applySectionEdits(doc, plan)
   const options: SaveOptions = {
     ...sectionEdits.options,

@@ -5,7 +5,7 @@
  * file bytes, which the CLI turns into paths.
  */
 import { basename } from 'node:path'
-import { MAX_FILE_BYTES, type Json, type Reply } from '@gladoffice/bridge-protocol'
+import { MAX_FILE_BYTES, type ClientInfo, type Json, type Reply } from '@gladoffice/bridge-protocol'
 import {
   extension,
   readInput,
@@ -23,12 +23,12 @@ import { listEndpoints } from '@gladoffice/bridge-protocol/node'
 export type JsonObject = { [key: string]: Json }
 
 /** A refused control call: the control's own code goes to `detail.app_code`. */
-export function refused(reply: Extract<Reply, { ok: false }>): CliError {
+export function refused(reply: Extract<Reply, { ok: false }>, suggestion?: string): CliError {
   return new CliError(
     EXIT.usage,
     reply.message,
     { app_code: reply.code },
-    { reason: 'live_refused' },
+    { reason: 'live_refused', ...(suggestion ? { suggestion } : {}) },
   )
 }
 
@@ -41,13 +41,16 @@ export async function liveStatus(env: NodeJS.ProcessEnv, app?: string) {
   const all = await listEndpoints(liveDirectory(env))
   const chosen = app ? all.filter((e) => e.kind === app || String(e.pid) === app) : all
   const endpoints = []
+  let unnamed = false
   for (const endpoint of chosen) {
     const { kind, pid, label, startedAt } = endpoint
     const row: JsonObject = { kind, pid, label, startedAt }
     try {
       const connection = await LiveConnection.open(env, String(pid))
       try {
-        row.pages = (await connection.pages()) as unknown as Json
+        const pages = await connection.pages()
+        unnamed ||= pages.some((page) => !page.title)
+        row.pages = pages as unknown as Json
       } finally {
         connection.close()
       }
@@ -56,7 +59,14 @@ export async function liveStatus(env: NodeJS.ProcessEnv, app?: string) {
     }
     endpoints.push(row)
   }
-  return { endpoints }
+  return {
+    endpoints,
+    ...(unnamed
+      ? {
+          hint: 'A page is named only after the user allows a connection: `gladoffice live tabs`, or live_connect and live_tabs_list, asks and lists its documents.',
+        }
+      : {}),
+  }
 }
 
 /** A connection whose `hello` was welcomed. */
@@ -69,7 +79,7 @@ export class LiveSession {
 
   static async start(
     env: NodeJS.ProcessEnv,
-    options: { app?: string; pageId?: string; client: { name: string; version: string } },
+    options: { app?: string; pageId?: string; client: ClientInfo },
   ): Promise<LiveSession> {
     // an agent host pins its agent's MCP server to one page (docs/spec/ai-acp.md)
     const app = options.app ?? (env.GLADOFFICE_LIVE_APP || undefined)

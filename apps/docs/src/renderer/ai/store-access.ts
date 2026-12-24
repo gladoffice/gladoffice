@@ -10,6 +10,7 @@ import {
   pendingHeadingLevel,
   type SectionInfo,
 } from '@gladoffice/docx-engine'
+import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
 import { hfTexts, readHf, setHf, type HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import { applyResolvedPageSetup, describeSection } from '@gladoffice/docs-core/ai/page-setup'
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
@@ -52,6 +53,8 @@ function paraIdsOf(blocks: Parameters<typeof paraIdLookup>[0] | undefined): Para
 
 export interface DocsAgentStorePort extends DocsStoreAuthority {
   read(): DocsAgentReads
+  /** The Info chosen in this session (File › Document properties), if any. */
+  info?(): unknown
   prepare(editor: Editor): {
     accesses: DocsAgentReads
     before: DocsStoreSnapshot
@@ -70,6 +73,7 @@ export function createDocsAgentStores(
     capture: () => captureDocsStores(getFile()),
     install: (next) => installDocsStores(getFile(), next),
     read: () => accesses(getFile(), getReview(), false, getHeaderSections?.(), getTrackMode),
+    info: () => getFile().docInfo,
     prepare(editor) {
       const before = captureDocsStores(getFile())
       const draft = draftDocsContext(getFile(), editor)
@@ -150,7 +154,9 @@ function accesses(
         }
       : {}),
   }
+  const lang = () => dateLang(file.doc?.parsed.docDefaults, editor.state.doc)
   const hfStore: HfStore = {
+    lang,
     state: () => ({
       sections: headerSections ?? file.sections,
       edits: file.sectionHfEdits,
@@ -266,7 +272,7 @@ function accesses(
     },
     headerFooter: {
       read: () => readHf(hfStore),
-      texts: () => hfTexts(hfStore),
+      texts: (numbers) => hfTexts(hfStore, numbers),
       set: (req) => setHf(hfStore, req),
     },
     extras: {
@@ -346,6 +352,7 @@ function accesses(
         },
       },
       styles: {
+        lang: lang(),
         list() {
           const styles = new Map<string, AiStyleInfo>()
           for (const style of file.doc?.parsed.styles.values() ?? [])

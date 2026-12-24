@@ -5,6 +5,7 @@ import { ICommandService } from '@univerjs/core'
 import { SplitDelimiterEnum } from '@univerjs/sheets'
 import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
 import {
+  mergeRange,
   nextSheetName,
   applyAiTableAdd,
   applyAiTableRowAdd,
@@ -44,7 +45,6 @@ import {
 import {
   recordSparklineAdd,
   removeSparklineAdd,
-  journalSize,
   recordSheetProtection,
   type PageSetupJournalState,
   recordPageSetup,
@@ -52,7 +52,7 @@ import {
   recordHyperlinkEdit,
 } from '../edit-journal'
 import { refreshPivotTables } from '../pivot-actions'
-import { holdsVisuals } from '../univer-state'
+import { aiBulkUndoGate, holdsVisuals } from '../univer-state'
 import { lazyGateFailure, editPivotTarget, tableOverlapping } from '../plan-operations'
 import {
   absRangeRef,
@@ -113,10 +113,13 @@ const SPLIT_DELIMITERS = {
   custom: SplitDelimiterEnum.Custom,
 } as const
 
-/** One structural / layout / range-level op against the live workbook. */
+/**
+ * One structural / layout / range-level op against the live workbook. It changes the workbook
+ * before its first wait, or in parts of its own after one (`run.write`).
+ */
 export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   const { ctx, workbook, sheetById, imageData, notices } = run
-  const { runtime, state, lazyWorkbookRef, setPendingEdits } = ctx
+  const { runtime, state, lazyWorkbookRef } = ctx
   // BeforeCommandExecute gates cancel commands silently; re-check them
   // here so a gated op fails loud instead of reporting success.
   const gate = lazyGateFailure(state, op)
@@ -147,8 +150,10 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         : undefined,
     )
   } else if (op.op === 'delete_sheet') workbook.deleteSheet(op.sheetId)
-  else if (op.op === 'merge_cells') sheetById(op.sheetId).getRange(op.range).merge()
-  else if (op.op === 'unmerge_cells') sheetById(op.sheetId).getRange(op.range).breakApart()
+  else if (op.op === 'merge_cells') {
+    const notes = run.userFacing ? undefined : notices
+    mergeRange(sheetById(op.sheetId).getRange(op.range), false, notes)
+  } else if (op.op === 'unmerge_cells') sheetById(op.sheetId).getRange(op.range).breakApart()
   else if (op.op === 'set_row_height') {
     sheetById(op.sheetId).setRowHeights(
       op.row - 1,
@@ -158,7 +163,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'set_col_width') {
     sheetById(op.sheetId).setColumnWidths(columnIndex(op.column), op.count, Math.round(op.widthPx))
   } else if (op.op === 'autofit_col_width' || op.op === 'autofit_row_height') {
-    await executeAutofit(op, run)
+    executeAutofit(op, run)
   } else if (op.op === 'set_rows_hidden') {
     if (op.hidden) sheetById(op.sheetId).hideRows(op.row - 1, op.count)
     else sheetById(op.sheetId).showRows(op.row - 1, op.count)
@@ -205,7 +210,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     }
     recordSparklineAdd(state.editJournal, entry)
     const refreshSparklines = (): void => {
-      setPendingEdits(journalSize(state.editJournal))
       queueSparklineInstall(
         runtime,
         lazyWorkbookRef,
@@ -232,17 +236,9 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     if (!visual) throw new Error(`Unknown visual: ${op.visualId}`)
     ctx.shapeEditRef.current(visual.id, { remove: true })
   } else if (op.op === 'delete_table') {
-    await applyAiTableDelete(runtime, state, op)
-    setPendingEdits(journalSize(state.editJournal))
+    applyAiTableDelete(runtime, state, op)
   } else if (op.op === 'add_chart') {
-    await insertAiChartVisual(
-      ctx.visualContext(),
-      runtime,
-      state,
-      op,
-      run.assertCurrent,
-      run.markApplied,
-    )
+    await insertAiChartVisual(ctx.visualContext(), runtime, state, op, run.write)
     return
   } else if (op.op === 'add_shape') {
     insertAiShapeVisual(ctx.visualContext(), runtime, state, op)
@@ -325,10 +321,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         range.endColumn = to.end.column
       }
       if (meta && to.outputRef !== undefined) meta.outputRef = to.outputRef
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'set_hyperlink') {
     // The cell's link style undoes natively; the target lives in the journal and the
     // loaded-link index, so the op takes an undo step for them (sheets-agent.md, Undo).
@@ -358,7 +352,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       if (value.loaded === undefined) loaded?.delete(key)
       else if (loaded) loaded.set(key, value.loaded)
       else state.hyperlinkTargets.set(op.sheetId, new Map([[key, value.loaded]]))
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, { undo: restoreLink(before), redo: restoreLink(after) })
   } else if (op.op === 'protect_sheet') {
@@ -371,11 +364,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const restore = (desired: boolean | undefined) => () => {
       if (desired === undefined) state.editJournal.sheetProtection.delete(op.sheetId)
       else state.editJournal.sheetProtection.set(op.sheetId, desired)
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
-    run.markApplied()
-    return
   } else if (op.op === 'set_filter') {
     const target = sheetById(op.sheetId)
     const existing = target.getFilter()
@@ -473,7 +463,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const restorePageSetup = (value: PageSetupJournalState | undefined) => () => {
       if (value === undefined) state.editJournal.pageSetup.delete(op.sheetId)
       else state.editJournal.pageSetup.set(op.sheetId, { ...value })
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, {
       undo: restorePageSetup(hadPrior ? prior : undefined),
@@ -528,7 +517,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       ...(op.treatConsecutiveAsOne ? { treatMultipleDelimitersAsOne: true } : {}),
       date1904: state?.file.date1904 === true,
     }
-    if (!(await commands.executeCommand(SPLIT_TEXT_TO_COLUMNS_ID, params))) {
+    if (!commands.syncExecuteCommand(SPLIT_TEXT_TO_COLUMNS_ID, params)) {
       throw new Error(`text_to_columns could not split ${op.range}.`)
     }
   } else if (op.op === 'insert_cells' || op.op === 'delete_cells') {
@@ -540,11 +529,12 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const choice =
       op.shift === 'right' || op.shift === 'left' ? 'shift-horizontal' : 'shift-vertical'
     const mode = op.op === 'insert_cells' ? 'insert' : 'delete'
-    if (
-      !(await commands.executeCommand(cellsCommandId(mode, choice), {
-        range: parseRange(op.range),
-      }))
-    ) {
+    // the command answers late, though it has changed the grid and pushed its step at once
+    const { pushed } = aiBulkUndoGate
+    void commands
+      .executeCommand(cellsCommandId(mode, choice), { range: parseRange(op.range) })
+      .catch(() => false)
+    if (aiBulkUndoGate.pushed === pushed) {
       throw new Error(
         `${op.op} ${op.range} was refused — merged cells, a table or an array formula across the shifted cells can block it.`,
       )
@@ -569,7 +559,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // journaled write; inside the batch they are one undo step.
     let result: GoalSeekResult
     try {
-      result = await solveGoalSeek(runtime, op, sheetById(op.sheetId))
+      result = await solveGoalSeek(runtime, op, sheetById(op.sheetId), run)
     } catch (error) {
       throw new Error(goalSeekReason(error, op), { cause: error })
     }
@@ -581,6 +571,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     notices.push(
       `goal_seek: ${op.setCell} = ${result.reached} with ${op.byCell} = ${result.solution} (${result.iterations} steps)`,
     )
+    return
   } else if (op.op === 'set_theme') {
     // Page Layout › Themes (page-layout-actions.ts), with an undo step that
     // restores the palette, fonts, styles and the journaled scheme.
@@ -609,10 +600,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       state.file.styles = to.styles
       if (lazyWorkbookRef.current !== state) return
       restyleForTheme(runtime, lazyWorkbookRef, state)
-      setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'set_tab_color') {
     // Univer's tab color command paints the tab; the journal's page-setup
     // state carries it to the save (<sheetPr><tabColor>), with an undo step.
@@ -623,11 +612,9 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       const current = state.editJournal.pageSetup.get(op.sheetId)
       if (color !== undefined) recordPageSetup(state.editJournal, op.sheetId, { tabColor: color })
       else if (current) delete current.tabColor
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
     }
     recordPageSetup(state.editJournal, op.sheetId, { tabColor: op.color })
     pushVisualUndo(runtime, { undo: restore(prior), redo: restore(op.color) })
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'protect_workbook') {
     // Review › Protect Workbook (protection-actions.ts), plus the undo step
     // the ribbon's toggle does not take, so the run can revert it.
@@ -647,10 +634,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const after = state.editJournal.workbookProtection.desired
     const restore = (desired: boolean | null) => () => {
       state.editJournal.workbookProtection.desired = desired
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'set_allow_edit_ranges') {
     // Review › Allow Edit Ranges (protection-actions.ts), with an undo step.
     sheetById(op.sheetId)
@@ -676,10 +661,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         else state.sheetProtectedRanges.delete(op.sheetId)
         if (dirty) state.editJournal.protectedRangesDirty.add(op.sheetId)
         else state.editJournal.protectedRangesDirty.delete(op.sheetId)
-        if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
       }
     pushVisualUndo(runtime, { undo: restore(ranges, wasDirty), redo: restore(next, true) })
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'group_rows' || op.op === 'group_cols') {
     // The ribbon's Data › Outline core (data-tools-actions.ts).
     const start = op.op === 'group_rows' ? op.row - 1 : columnIndex(op.column)
@@ -690,9 +673,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       { start, end: start + op.count - 1 },
       OUTLINE_ACTIONS[op.action ?? 'group'],
       op.op === 'group_rows' ? 'rows' : 'cols',
-      () => {
-        if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
-      },
     )
     if (!result.changed) {
       throw new Error(
@@ -701,7 +681,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           : `${op.op}: the span is not grouped, nothing to ungroup.`,
       )
     }
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'subtotal') {
     // The Data › Subtotal dialog's core (data-tools-actions.ts).
     const result = insertSubtotals(runtime, sheetById(op.sheetId), parseRange(op.range), {
@@ -753,8 +732,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     pushVisualUndo(runtime, { undo: showNote(before && { ...before }), redo: showNote(after) })
   } else {
     const edit = await buildAiChartEdit(ctx.visualContext(), state, workbook, op)
-    run.assertCurrent()
-    ctx.chartEditRef.current(op.chartPath, edit)
+    run.write(() => ctx.chartEditRef.current(op.chartPath, edit))
+    return
   }
   run.markApplied()
 }

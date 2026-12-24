@@ -32,7 +32,7 @@ const cards = style.templates
   // the style's own first, then by category and name
   .sort(
     (a, b) =>
-      a.category.localeCompare(b.category) ||
+      a.category.localeCompare(b.category, 'en') ||
       templateName(a, lang).localeCompare(templateName(b, lang), lang),
   )
 /** by category, singles in Other, each group in the gallery's order (Templates in this style) */

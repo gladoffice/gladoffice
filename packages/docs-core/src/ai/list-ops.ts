@@ -4,6 +4,7 @@ import {
   type CustomNumberingLevel,
   type NumberingDef,
 } from '@gladoffice/docx-engine'
+import { blockNumber } from './block-numbers'
 import type { Op, OpResult, RunEnv } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
 import { validateShape } from './ops/validate'
@@ -180,7 +181,9 @@ function firstListItem(
   if (!hit) throw new Error(`${op.op}: the target holds no list item`)
   const numId = hit.node.attrs.numId as string | null
   if (numId == null || !lists.def(String(numId)))
-    throw new Error(`${op.op}: the list at block ${hit.index} has no numbering definition`)
+    throw new Error(
+      `${op.op}: the list at block ${blockNumber(env.tr.doc, hit.index)} has no numbering definition`,
+    )
   return { ...hit, numId: String(numId), ilvl: Number(hit.node.attrs.ilvl) || 0 }
 }
 

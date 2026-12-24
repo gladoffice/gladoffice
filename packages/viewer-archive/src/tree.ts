@@ -67,18 +67,18 @@ interface Row {
   label: string
 }
 
-const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
-
-function compare(key: SortKey, a: Node, b: Node): number {
-  if (key === 'name') return collator.compare(a.name, b.name)
+function compare(key: SortKey, a: Node, b: Node, names: Intl.Collator): number {
+  if (key === 'name') return names.compare(a.name, b.name)
   if (key === 'modified') return (a.modified?.getTime() ?? 0) - (b.modified?.getTime() ?? 0)
   return (a[key] ?? 0) - (b[key] ?? 0)
 }
 
 function sorted(nodes: Node[], key: SortKey, descending: boolean): Node[] {
+  const lang = globalThis.document?.documentElement.lang || 'en'
+  const names = new Intl.Collator(lang, { numeric: true, sensitivity: 'base' })
   return [...nodes].sort((a, b) => {
     if (a.dir !== b.dir) return a.dir ? -1 : 1
-    const order = compare(key, a, b) || collator.compare(a.name, b.name)
+    const order = compare(key, a, b, names) || names.compare(a.name, b.name)
     return descending ? -order : order
   })
 }

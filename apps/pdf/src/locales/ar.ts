@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'بدون عنوان.pdf',
   'app.largeFile': '“{name}” ملف كبير ({size} ميغابايت). قد يكون فتحه وتحريره بطيئًا.',
   'app.saveFailed': 'تعذّر حفظ ملف PDF. لا تزال تعديلاتك مفتوحة.',
+  'app.signedSaveKeeps':
+    'لا يقبل ملف PDF الموقّع إلا الإضافة إليه: ما حذفته منذ توقيعه لا يزال في الملف.',
   'app.signedSaveUndo':
     'تم الحفظ كمراجعة جديدة لملف PDF الموقّع. لم يعد بالإمكان التراجع عن تعديلات النصوص والصور التي أُجريت قبل الحفظ.',
   'welcome.open': 'فتح PDF',
@@ -70,7 +72,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'إلى PowerPoint',
   'ribbon.convert.toImages': 'إلى صور',
   'ribbon.convert.toText': 'إلى نص',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'التعرف على النص',
   'ribbon.convert.extractImages': 'استخراج الصور',
   'ribbon.convert.extractText': 'استخراج النص',
   'ribbon.review.highlight': 'تمييز',
@@ -381,7 +383,7 @@ export default {
   'dialogs.applyRedactions.submit': 'تطبيق',
   'dialogs.applyRedactions.done': 'تم تطبيق {count} علامة حجب.',
   'dialogs.applyRedactions.pictures':
-    'تم التحويل إلى صور لأن علامة هناك تمس أكثر من النص العادي والخطوط: الصفحات: {pages}',
+    'تم التحويل إلى صور لأنه كان لا بد من إزالة نص مخفي أو أكثر من النص العادي والخطوط (يجعلها «التعرف على النص» قابلة للبحث مرة أخرى): الصفحات: {pages}',
   'dialogs.applyRedactions.removed': 'أُزيلت أيضًا حقول النماذج والتعليقات: {items}',
   'dialogs.applyRedactions.elsewhere': 'لا يزال النص المحجوب موجودًا في: {places}',
   'dialogs.applyRedactions.unsearched': 'لم يتم البحث في: {places}',
@@ -602,6 +604,8 @@ export default {
   'quickSign.visualHint': 'يضع هذا علامة مرئية في الحقل. ولا يوقّع ملف PDF رقميًا.',
   'forms.signatureHint': 'اسحب لوضع حقل توقيع فارغ؛ وقّعه عبر حماية ▸ توقيع.',
   'forms.name': 'الاسم',
+  'forms.nameTaken': 'يوجد حقل آخر باسم “{name}” بالفعل. اختر اسمًا مختلفًا.',
+  'forms.nameDot': 'لا يمكن أن يحتوي اسم الحقل على نقطة.',
   'forms.tooltip': 'تلميح الأداة',
   'forms.tooltipSigned':
     'ملف PDF هذا موقّع رقميًا. سيؤدي تغيير تلميح أداة الحقل إلى إبطال توقيعاته، لذلك لم يتم تغيير تلميح الأداة.',
@@ -661,6 +665,8 @@ export default {
   'protect.certifyHint': 'اعتمد المستند وقيّد التغييرات اللاحقة.',
   'protect.redactTextHint': 'اسحب فوق النص لتحديده للحجب.',
   'protect.redactAreaHint': 'اسحب مربعًا لتحديد منطقة للحجب.',
+  'protect.redactScan':
+    'النص في هذه الصفحة مخفي أو يقع تحت صورة، لذا لا يمكن استخدام «تحديد النص» هنا. استخدم «تحديد منطقة» وارسم مربعًا فوق الكلمات.',
   'signatures.none': 'لا يحتوي هذا المستند على توقيعات رقمية.',
   'signatures.status.valid': 'التوقيع صالح',
   'signatures.status.modified': 'تم تغيير المستند بعد التوقيع',

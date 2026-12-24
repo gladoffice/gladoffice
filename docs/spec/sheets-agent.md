@@ -83,13 +83,29 @@ formula keeps the grid's last result").
   for ribbon actions) so a value and a format written to the same cell both revert. Invalid DSL leaves the workbook, the edit
   journal and the history unchanged. Formulas recalculate as for a manual edit, in
   fully loaded and streaming (lazy) workbooks alike.
-- Stop is checked between operations of a plan; operations already applied stay.
+- Stop is checked between the operations of a plan, and between the parts of one that waits: the
+  plan is rolled back.
+- What the person does while a plan waits (rows that stream in, results, Goal Seek's
+  recalculations) stops it there, a header or a page setup as much as a cell
+  ([agent-rpc.md](agent-rpc.md), Places). Nothing is rolled back then: the part of the plan that
+  landed stays, the tool says so, and Undo run is not offered for it. Univer has one undo step for
+  the open plan and puts what the person does meanwhile into the same step, so taking back the plan
+  would take the person's words with it. For the same reason one Ctrl/Cmd+Z of the person's takes
+  back both.
+- Goal Seek stopped by the person leaves no guess behind: the changing cell gets its number back
+  while it still holds the last guess. When the person typed in that very cell, theirs stays.
+- An operation of a plan changes the workbook before its first wait, or in parts of its own after
+  one: `every operation changes the workbook and tells of it before its first wait`.
 - A plan that fails part-way (an operation the grid refuses after others landed) is
   rolled back with the batch's own undo item: the workbook is unchanged and the tool
   says so. Only when the batch was too large for the undo history does the result
   say that the part before the failure stayed. The rollback also drops what the plan
   registered for the save: a table it added frees its name and range again, as Ctrl/Cmd+Z
   on an added table does.
+- `mergeCells` keeps the first value of the range and clears the others, as the ribbon does. Its
+  result names the range and how many other filled cells were cleared, and nothing when no value is
+  lost. Acceptance (`apps/sheets/tests/merge-notice.test.ts`): `the assistant's merge_cells reports
+the cleared cells in its result, not in a toast`.
 - A table and the sheet's auto-filter never overlap: a table keeps its own filter, and
   the save refuses a table over the sheet auto-filter. `addTable` (and Home › Format as
   Table) over the auto-filter is refused with the workbook unchanged, `setFilter` over a
@@ -203,6 +219,25 @@ answer "not available headless … use the GladOffice app".
   case-insensitively, kept rows move up as raw values (dates stay numbers), formats stay, the
   rows left over clear. Like the ribbon it needs the fully loaded workbook. Headless the same
   algorithm (`dedupeRows`) runs on the CLI's snapshot.
+- **Formula values headless.** An op that reads the value of a formula cell
+  (`removeDuplicates`, `copyRange` with `filterColumn`, `subtotal`'s `groupBy`,
+  `setFilterCriteria`) takes the local engine's result, the batch's edits applied
+  (`withFormulaValues`); the file's stored results are not read. The op is refused, the cells
+  named, where the engine gives an error, where the formula holds what the engine cannot
+  compute, as `sheet check` finds it (`dropBeyondEngine`: `=IFERROR(AGGREGATE(…),0)` is 0 there),
+  or where the batch has moved rows, columns or sheets; it never reads an empty value. A filter
+  takes an error as a value like any other. `sortRange` keys, pivots, charts and
+  `convertToValues` leave out the same formulas (`computedValues`). Acceptance (`packages/cli/tests/xlsx-op-values.test.ts`):
+  `removeDuplicates compares and moves the results of formulas`, `a formula's value counts the
+batch's earlier edits`, `a filtered copy, a subtotal and a filter read the results of
+formulas`, `an op that cannot have a value of a formula is refused and writes nothing`, `an op that
+decides by a formula the engine cannot compute is refused and names the cells`, `a filter
+takes the error of a formula as a value like any other`.
+- **mergeCells** headless does what the grid's merge does: the merged cell takes the first value
+  of the range and the other cells are cleared, as values left under a merge are out of sight
+  and still count in sums. The answer warns with the cleared cells (`mergeCells keeps the first
+value, clears the others and names them`, `mergeCells clears a filled block of 3,000 cells in
+one step`).
 - **textToColumns** `{sheetId, range (one column), delimiter, custom?, treatConsecutiveAsOne?}`
   runs the ribbon's corrected split command (`text-to-columns.ts`) addressed to the op's sheet;
   fields overwrite the cells to the right and are read by the Region, as if typed.
@@ -463,7 +498,8 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
   A range is one row or one column of at most 1,000 cells (the editor's rule, checked
   before any cell is read). A formula cell without a result (set in the same batch) takes
   the engine's result from the file on disk when the batch edits no cell, and is refused
-  otherwise: it is never plotted as 0. A formula error (`#DIV/0!`, `#N/A`…, stored or
+  otherwise: it is never plotted as 0. An empty cell is a gap: the model names it (`blanks`),
+  and the file leaves its point out, as Excel does; text counts as 0, as there. A formula error (`#DIV/0!`, `#N/A`…, stored or
   computed) is refused as well, naming the cell and the error. A later `editChart` in the
   batch sees the series an
   earlier one left. The chart keeps at least one series.
@@ -477,8 +513,12 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
 Acceptance (test names):
 
 - `packages/sheets-core/tests/chart-series.test.ts › renames and repoints as series edits`,
-  `adds and removes series as a full replacement`, `refuses a new series without values and
+  `adds and removes series as a full replacement`,
+  `names the empty cells of a range, and forgets those of the range before`, `refuses a new series without values and
 a chart without series`, `refuses a range that is not one row or column, or over 1,000 cells`.
+- `packages/xlsx-gateway/tests/chart-values.test.ts › is told from text, which Excel plots as 0`,
+  `has no point in the file of a new line chart`, `has none after an edit of the values or of
+the whole set`.
 - `packages/cli/tests/xlsx-chart-series.test.ts › editChart repoints, adds and removes series
 headless`, `refuses a series range of two rows and columns, or a whole column`, `a later
 editChart sees a series added earlier in the batch`, `a formula set in the same batch is
@@ -805,7 +845,7 @@ listener reads the active sheet's layout for each value change, and none is read
 after the active sheet is removed in the middle of an Undo: a value change after a removal
 threw there, the Undo stopped half way and Undo run left the first merged sheet behind
 (full E2E pass, 2026-11-18). Acceptance: `a merge's undo removes its sheets only after
-clearing them all` (`apps/sheets/tests/shared-agent-merge.test.ts`); E2E `the dock merges
+clearing them all`, `a sheet with set column widths arrives with them` (`apps/sheets/tests/shared-agent-merge.test.ts`); E2E `the dock merges
 attached spreadsheets into the open workbook` (`e2e/web/agent-dock.spec.ts`).
 
 The manifest lists the tool, and the system prompt its guidance (call it first,

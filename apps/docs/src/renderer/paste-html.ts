@@ -7,7 +7,11 @@ import { linkRemotePictures } from '@gladoffice/ui/pasted-html'
 import { cleanPastedHtml, htmlFallbackText } from './paste-html-cleanup'
 import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/editor/paste-text'
 import { noteMissingPictures, pasteReader } from '@gladoffice/docs-core/editor/paste-source'
-import { pastedCellBorders, withRtfPictures } from '@gladoffice/docs-core/editor/paste-word'
+import {
+  pastedCellBorders,
+  pastedControl,
+  withRtfPictures,
+} from '@gladoffice/docs-core/editor/paste-word'
 import {
   beginForeignPaste,
   stashPastePayload,
@@ -32,7 +36,7 @@ import {
   looksLikeMarkdown,
   markdownPasteHtmlOffThread,
 } from '@gladoffice/docs-core/editor/markdown-paste'
-import { copyBody } from './review-actions'
+import { addBodies, copyBody, type CopiedBody } from './review-actions'
 import { moveBookmarks, ownCopy } from '@gladoffice/docs-core/editor/own-copy'
 import { renumber } from '@gladoffice/docs-core/ai/note-ops'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
@@ -42,10 +46,23 @@ import { freshDragCopy } from '@gladoffice/docs-core/editor/drag-copy'
 import { getLang } from '@gladoffice/docs-core/i18n/locale'
 import { pasteStrings } from '@gladoffice/docs-core/i18n/strings-paste'
 import { showToast } from '@gladoffice/ui/toast-bus'
+import type { StoreUndo } from './document-controller.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { Hold } from './paste-queue'
 
-pasteReader.cellBorders = pastedCellBorders
+Object.assign(pasteReader, {
+  cellBorders: pastedCellBorders,
+  control: pastedControl,
+  // ProseMirror hands over the HTML only; a text box has no part to put a picture in
+  pictures: (source: string, view: EditorView) => {
+    const event = window.event as ClipboardEvent | undefined
+    const header = view.dom.classList.contains('page-hf-editor')
+    const rtf = header && event?.clipboardData?.getData('text/rtf')
+    const { html, missing } = withRtfPictures(source, rtf || '')
+    if (missing) noteMissingPictures()
+    return html
+  },
+} satisfies Partial<typeof pasteReader>)
 
 const NOTHING_READ = { source: '', html: '', missing: 0 }
 
@@ -72,7 +89,11 @@ function pasteOwn(view: EditorView, { content, openStart, openEnd }: PmSlice): b
   return true
 }
 
-export function createPasteHandling(panels: DocumentPanels, hold: Hold) {
+export function createPasteHandling(
+  panels: DocumentPanels,
+  hold: Hold,
+  withNextEdit: StoreUndo['withNextEdit'],
+) {
   const { editorRef } = panels
   /** pictures of other sites that became links; told only when that HTML is what gets pasted */
   let linkedPictures = 0
@@ -87,6 +108,7 @@ export function createPasteHandling(panels: DocumentPanels, hold: Hold) {
   }
   /** what this document copied itself, when the paste in hand names it */
   let own: PmSlice | null = null
+  let copied: CopiedBody[] = []
   /** the HTML of the paste in hand, with the pictures its RTF holds */
   let read = NOTHING_READ
   const readPasted = (source: string, rtf = '') => {
@@ -160,7 +182,8 @@ export function createPasteHandling(panels: DocumentPanels, hold: Hold) {
     clipboardTextParser: (text, pasteContext, _plain, view) =>
       pasteTextSlice(text, pasteContext, view),
     transformPasted: (dropped, view) => {
-      own = ownCopy(view, (...copied) => copyBody(panels, ...copied))
+      copied = []
+      own = ownCopy(view, (...named) => copyBody(panels, copied, ...named))
       if (own) return own
       const slice = freshDragCopy(dropped, view)
       const mode = consumeForeignPaste()
@@ -192,7 +215,10 @@ export function createPasteHandling(panels: DocumentPanels, hold: Hold) {
     handlePaste: (view, event, slice) => {
       const data = event.clipboardData
       if (!data) return false
-      if (own && slice === own) return pasteOwn(view, slice)
+      if (own && slice === own) {
+        if (copied.length) withNextEdit(() => addBodies(panels, copied))
+        return pasteOwn(view, slice)
+      }
       const { html } = readPasted(data.getData('text/html'))
       read = NOTHING_READ
       if (!html) missingPictures = 0

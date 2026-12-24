@@ -164,7 +164,7 @@
       "h2": "Saving and exporting",
       "list": [
         {
-          "text": "**WAV**: uncompressed PCM, 16-bit or 24-bit, every channel and the document's sample rate. It is the only format that keeps the labels, as cue points other sound editors read.",
+          "text": "**WAV**: uncompressed PCM, 16-bit or 24-bit, every channel and the document's sample rate. It is the only sound format that keeps the labels, as cue points other sound editors read.",
           "src": [
             "packages/audio-core/src/wav.ts writeWav",
             "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24",
@@ -180,7 +180,7 @@
           ]
         },
         {
-          "text": "**MP3**: stereo at 32, 44.1 or 48 kHz. Save As asks for the bitrate, from 96 to 320 kbit/s, starting at 192.",
+          "text": "**MP3**: stereo at 32, 44.1 or 48 kHz. Save As asks for the bitrate, from 96 to 320 kbit/s, starting at 192. Save of an opened MP3 keeps its sample rate and a mono sound mono.",
           "src": [
             "docs/spec/audio.md › Formats (Bitrate)",
             "apps/audio/src/formats.ts",
@@ -208,13 +208,10 @@
           ]
         },
         {
-          "text": "No format gets a title, artist, album or cover image: the app writes the sound only. A file you open and save without changes is written back unchanged, with its tags.",
+          "text": "WAV, FLAC, MP3 and Ogg Opus get the title, artist, album and other text tags of the file you opened; M4A gets none. A cover image is kept only from FLAC to FLAC or MP3 to MP3, and a notice names what is left out. A file you open and save without changes is written back unchanged, with its tags.",
           "src": [
-            "apps/audio/src/decode.ts decodeAudio",
-            "packages/audio-core/src/wav.ts writeWav",
-            "packages/music-core/src/flac.ts STREAMINFO is the only metadata block",
-            "tools/mp3-wasm/README.md rewrites no metadata",
-            "packages/audio-core/src/encoders/ogg-mux.ts OpusTags",
+            "packages/audio-core/src/tags.ts TAG_IDS",
+            "packages/audio-core/src/sound-write.ts writeSoundInfo",
             "apps/audio/src/mount.svelte.ts save returns original"
           ]
         },
@@ -231,7 +228,7 @@
       "h2": "Browser support",
       "paragraphs": [
         "The Audio app opens a file with your browser's own decoder, except WAV, which it reads itself. A file the browser cannot decode shows the message \"This browser cannot decode\" with the file name.",
-        "M4A and Ogg Opus are written with the browser's WebCodecs audio encoder. Where a format cannot be written, such as M4A in Firefox or in Chrome on Linux, it is left out of the Save As list, and WAV, FLAC and MP3 stay available.",
+        "Every current browser can save WAV, FLAC, MP3 and M4A: where the browser has no AAC encoder, as in Firefox, the app uses the one that comes with GladOffice. Ogg Opus needs the browser's WebCodecs audio encoder; where that is missing, Ogg Opus is left out of the Save As list.",
         "Insert speech runs on WebAssembly, so it works in every current browser. The first time, it downloads the speech model (42 MB), its Chinese and English pronunciation data and one voice from GladOffice's own site, and the dialog shows the size before it starts. Each other voice, about 0.5 MB, comes the first time you pick it. The files are then kept in the browser and work without a connection."
       ],
       "src": [
@@ -239,7 +236,7 @@
         "apps/audio/src/locales/en.ts cannotDecode",
         "apps/audio/src/formats.ts availableFormats",
         "docs/spec/music.md › M4A (AAC)",
-        "TODO.md (Chrome on Linux has no AAC encoder, 2026-11-14)",
+        "packages/audio-core/src/encoders/aac-fallback.ts",
         "docs/spec/tts.md › 1. Decisions (q4, 42 MB), 6 (files, WebAssembly only)",
         "docs/spec/architecture.md › Heavy files on use (tts/<hash>/, gladoffice-tts cache)",
         "packages/tts/src/client.ts availability (download bytes)",
@@ -265,6 +262,15 @@
         "docs/spec/tts.md (intro: speech made on the user's device, no request to anyone else)",
         "docs/spec/ai.md",
         "AGENTS.md › UI rules (AI controls hidden until a provider is configured)"
+      ]
+    },
+    {
+      "q": "Does a GladOffice Audio Project still hold the parts I cut out?",
+      "a": "Yes. A .gladaudio project keeps in full every sound it still plays a part of, so the parts you cut out are in it too, and anyone you give the project to could get them back. To share only what is heard, choose **File › Save As** and WAV or MP3: that file holds the finished mix without them.",
+      "src": [
+        "docs/format/gladaudio.md (clips are slices of the sounds, which stay the bytes imported)",
+        "packages/audio-core/src/project.ts writeProject (each played sound's own bytes)",
+        "docs/spec/audio.md › Project file"
       ]
     }
   ],

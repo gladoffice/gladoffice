@@ -18,6 +18,7 @@
     setChartPalette,
     switchRowColumn,
   } from '../../chart/data'
+  import { chartHolds } from './chart-room'
   import { CHART_TYPE_UI } from '../../chart/types-ui'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
@@ -142,13 +143,16 @@
   when={ui.chartData === el.id}
   open={ui.chartData === el.id}
   onClose={() => (ui.chartData = null)}
+  onfail={() => (ui.chartData = null)}
   {el}
 />
 {#if !pie && chart.type !== 'scatter'}
   <IconBtn
     label={t('Switch Row/Column')}
     data-command="toolbar.chart.Switch Row/Column"
-    onclick={() => change(switchRowColumn)}
+    onclick={() => {
+      if (chartHolds(chart, chart.series.length, chart.categories.length)) change(switchRowColumn)
+    }}
   >
     <Icon icon={ArrowLeftRight} size={15} />
   </IconBtn>

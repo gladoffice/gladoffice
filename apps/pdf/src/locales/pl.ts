@@ -6,6 +6,8 @@ export default {
   'app.largeFile': '„{name}” to duży plik ({size} MB). Otwieranie i edycja mogą być wolne.',
   'app.saveFailed':
     'Nie udało się zapisać pliku PDF. Wprowadzone zmiany nadal są dostępne w edytorze.',
+  'app.signedSaveKeeps':
+    'Do podpisanego pliku PDF można tylko dopisywać: to, co usunięto od czasu podpisania, nadal znajduje się w pliku.',
   'app.signedSaveUndo':
     'Zapisano jako nową wersję podpisanego pliku PDF. Nie można już cofnąć zmian w tekście i obrazach wprowadzonych przed zapisaniem.',
   'welcome.open': 'Otwórz PDF',
@@ -71,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Do PowerPoint',
   'ribbon.convert.toImages': 'Do obrazów',
   'ribbon.convert.toText': 'Do tekstu',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Rozpoznaj tekst',
   'ribbon.convert.extractImages': 'Wyodrębnij obrazy',
   'ribbon.convert.extractText': 'Wyodrębnij tekst',
   'ribbon.review.highlight': 'Zakreślacz',
@@ -386,7 +388,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Zastosuj',
   'dialogs.applyRedactions.done': 'Zastosowano oznaczenia usunięcia treści: {count}.',
   'dialogs.applyRedactions.pictures':
-    'Przekonwertowano na obrazy, ponieważ oznaczenie obejmuje tam coś więcej niż zwykły tekst i linie: strony: {pages}',
+    'Przekonwertowano na obrazy, ponieważ trzeba było usunąć ukryty tekst lub coś więcej niż zwykły tekst i linie (polecenie Rozpoznaj tekst przywraca możliwość wyszukiwania): strony: {pages}',
   'dialogs.applyRedactions.removed': 'Usunięto także pola formularza i komentarze: {items}',
   'dialogs.applyRedactions.elsewhere': 'Usunięta treść nadal znajduje się w: {places}',
   'dialogs.applyRedactions.unsearched': 'Nie przeszukano: {places}',
@@ -618,6 +620,8 @@ export default {
   'forms.signatureHint':
     'Przeciągnij, aby umieścić puste pole podpisu; podpisz je poleceniem Zabezpieczenia ▸ Podpisz.',
   'forms.name': 'Nazwa',
+  'forms.nameTaken': 'Inne pole ma już nazwę „{name}”. Wybierz inną nazwę.',
+  'forms.nameDot': 'Nazwa pola nie może zawierać kropki.',
   'forms.tooltip': 'Podpowiedź',
   'forms.tooltipSigned':
     'Ten plik PDF jest podpisany cyfrowo. Zmiana podpowiedzi pola unieważniłaby jego podpisy, dlatego podpowiedź nie została zmieniona.',
@@ -679,6 +683,8 @@ export default {
   'protect.certifyHint': 'Uwierzytelnij dokument i ogranicz późniejsze zmiany.',
   'protect.redactTextHint': 'Przeciągnij po tekście, aby zaznaczyć go do trwałego usunięcia.',
   'protect.redactAreaHint': 'Zaznacz prostokąt, aby wskazać obszar do trwałego usunięcia.',
+  'protect.redactScan':
+    'Tekst na tej stronie jest ukryty lub leży pod obrazem, więc nie można tu użyć polecenia Zaznacz tekst. Użyj polecenia Zaznacz obszar i narysuj ramkę na słowach.',
   'signatures.none': 'Ten dokument nie zawiera podpisów cyfrowych.',
   'signatures.status.valid': 'Podpis ważny',
   'signatures.status.modified': 'Dokument zmieniono po podpisaniu',
