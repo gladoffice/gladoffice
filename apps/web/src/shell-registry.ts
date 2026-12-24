@@ -707,8 +707,8 @@ export const kindBuild = {
     onUseAfterOpen: [
       {
         module:
-          /\/apps\/sheets\/src\/renderer\/shape-draw\.ts$|\/packages\/ui\/src\/shape-library\.ts$/,
-        why: 'Insert > Shapes: the gallery and the draw mode with their preset geometry',
+          /\/apps\/sheets\/src\/renderer\/(?:shape-draw|touch-scroll)\.ts$|\/packages\/ui\/src\/shape-library\.ts$/,
+        why: 'Insert > Shapes: the gallery and draw mode with their geometry; a finger on the grid',
       },
       colorField,
     ],

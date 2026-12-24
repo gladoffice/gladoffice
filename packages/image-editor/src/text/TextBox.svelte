@@ -199,6 +199,11 @@
     if (change.from === change.to && !change.text) return draw()
     editing.replace(change.from, change.to, change.text)
   }
+  editing.takeComposed = () => {
+    if (!composing) return
+    composing = false
+    input()
+  }
   /** what the model does itself: line breaks, the box's own undo, the style keys; drops do nothing */
   function beforeInput(e: InputEvent) {
     const type = e.inputType
@@ -300,10 +305,7 @@
   ondragover={(e) => e.preventDefault()}
   ondrop={(e) => e.preventDefault()}
   oncompositionstart={() => (composing = true)}
-  oncompositionend={() => {
-    composing = false
-    input()
-  }}
+  oncompositionend={editing.takeComposed}
   onblur={(e) => void import('../editor/text-box').then((box) => box.textBlur(ed, e))}
 ></div>
 {#each handles as h (h.which)}

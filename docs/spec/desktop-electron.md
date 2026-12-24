@@ -333,8 +333,8 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   origin's frames keep their sandbox without `allow-same-origin`
   ([architecture.md](architecture.md), Outside content).
 - **Permissions.** `setPermissionRequestHandler` and `setPermissionCheckHandler` allow only
-  the app's origin and only `clipboard-sanitized-write`, `fullscreen`, `local-fonts` and
-  `media` (microphone, for hum to score and recording); everything else is denied.
+  the app's origin and only `clipboard-sanitized-write`, `fullscreen`, `local-fonts`,
+  `media` (microphone, for hum to score and recording) and `screen-wake-lock` (Present); everything else is denied.
 - **No runtime requests of Electron's own.** Spelling: Windows and macOS use the system's
   checker (no download). On Linux Chromium fetches Hunspell dictionaries, from Google by
   default and even with the window's `spellcheck: false` (seen 2026-12-10): the download URL

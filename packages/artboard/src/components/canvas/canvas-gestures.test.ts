@@ -10,6 +10,7 @@ import { openUnknown } from '../../export/glad-unknown'
 import { editor } from '../../store/editorStore.svelte'
 import { createImage, createShape } from '../../utils/factory'
 import type { GroupElement } from '../../types'
+import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import { pageItems } from './contextMenu'
 import {
@@ -283,6 +284,68 @@ describe('zoom and pan on the canvas', () => {
     expect(editor.zoom).toBeCloseTo(2)
     touch('pointerup', 2, 400, 200)
     touch('pointerup', 1, 200, 200)
+  })
+
+  it('a finger held still on the canvas opens its context menu', async () => {
+    await openEditor([box('a', 100, 100)])
+    vi.useFakeTimers()
+    try {
+      const finger = (type: string, x: number, init: PointerEventInit = {}) =>
+        pointer(type === 'pointerdown' ? nodeOf('a') : window, type, x, 150, {
+          pointerType: 'touch',
+          ...init,
+        })
+      const held = () => {
+        vi.advanceTimersByTime(500)
+        flushSync()
+        return !!overlays.menu
+      }
+      // a drag, a second finger, a mouse: no menu
+      finger('pointerdown', 150)
+      finger('pointermove', 180)
+      expect(held()).toBe(false)
+      finger('pointerup', 180)
+      finger('pointerdown', 180)
+      finger('pointerdown', 220, { pointerId: 2, isPrimary: false })
+      expect(held()).toBe(false)
+      finger('pointerup', 220, { pointerId: 2, isPrimary: false })
+      finger('pointerup', 180)
+      finger('pointerdown', 180, { pointerType: 'mouse' })
+      expect(held()).toBe(false)
+      finger('pointerup', 180, { pointerType: 'mouse' })
+
+      finger('pointerdown', 180)
+      expect(held()).toBe(true)
+      expect(overlays.menu).toMatchObject({ x: 180, y: 150 })
+      expect(editor.selection).toEqual(['a'])
+      // the finger may still slide: the element stays, and the menu too
+      const x = at('a').x
+      finger('pointermove', 300)
+      finger('pointerup', 300)
+      expect(at('a').x).toBe(x)
+      expect(overlays.menu).not.toBeNull()
+    } finally {
+      overlays.menu = null
+      vi.useRealTimers()
+    }
+  })
+
+  it('a held finger that shakes moves nothing, and a slide after the menu moves nothing', async () => {
+    await openEditor([box('a', 100, 100)])
+    const finger = (type: string, x: number) =>
+      pointer(type === 'pointerdown' ? nodeOf('a') : window, type, x, 150, { pointerType: 'touch' })
+    const steps = editor.past.length
+    finger('pointerdown', 150)
+    finger('pointermove', 158)
+    // Android's own long press comes before the timer's
+    nodeOf('a').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+    flushSync()
+    expect(overlays.menu).not.toBeNull()
+    finger('pointermove', 300)
+    finger('pointerup', 300)
+    overlays.menu = null
+    expect(at('a')).toEqual({ x: 100, y: 100 })
+    expect(editor.past.length).toBe(steps)
   })
 
   it('Space+drag pans the canvas and selects nothing', async () => {

@@ -2366,6 +2366,18 @@ paints the next selection` (E2E).
   exists before Univer starts. The React controller (`App.tsx`) then publishes a state
   snapshot to a `$state` store and renders only what stays React into slots of the
   frame.
+- **Touch.** On a device with a touch screen one finger dragged over the cells scrolls the
+  grid (`touch-scroll.ts`, loaded once the grid stands; Univer's desktop grid would select);
+  a tap selects a cell, and a press held still for 500 ms selects as the finger moves on. The
+  fill handle, the scroll bars and the headers keep their own drags, and a mouse and a pen
+  work as before. Scrolling does not glide on after the finger lifts, and two fingers do not
+  zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
+one-finger drag scrolls the grid and selects nothing`, `a tap reaches Univer as one press
+where the finger came down`, `a finger held still selects as it moves on`, `Android's own long
+press, which may come first, selects too`, `a second finger,
+or a press the system takes, changes nothing`, `the fill handle, the scroll bars, the
+headers, a mouse and a pen keep their drags`; E2E (`e2e/web/phone-touch.spec.ts`) `Sheets: a
+finger scrolls the grid, and a tap selects a cell`.
 - **Floating panels.** The chart Format pane and Select Data, Find and Replace, the
   slicer and timeline panels, and the Watch Window are Svelte too
   (`src/chrome/panels/`). They render after the frame's `<main>`, where the React
@@ -2429,7 +2441,8 @@ chart loads the visuals code and shows the chart`;
   - Insert › Shapes: the gallery's shape library and the draw mode with the shared preset
     geometry, when the gallery first opens and when the first shape is drawn (on-use
     parts, `onUseAfterOpen`). Test: `shapes gallery inserts the picked rectangle on click,
-saves its drawing and undoes`.
+saves its drawing and undoes`;
+  - scrolling with a finger, on a device with a touch screen (Touch, above).
 
   A ribbon command or shortcut that opens a lazy dialog shows the dialog's dimmed
   backdrop at once, marked `aria-busy` with the progress cursor, until the card appears;

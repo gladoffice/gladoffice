@@ -47,6 +47,7 @@
     "./keep-focus": "./src/keep-focus.ts",
     "./while-mounted": "./src/while-mounted.ts",
     "./linked-picture": "./src/linked-picture.ts",
+    "./long-press": "./src/long-press.ts",
     "./menu-position": "./src/menu-position.ts",
     "./menu-select.css": "./src/menu-select.css",
     "./modal": "./src/modal.ts",

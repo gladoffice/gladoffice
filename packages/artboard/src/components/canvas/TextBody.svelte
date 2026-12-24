@@ -196,7 +196,7 @@
 
   /** the editing box; while it exists the DOM owns the text and typing flows into the model */
   let editBox: HTMLElement | null = null
-  /** an IME composition is open: the DOM must not be touched or read */
+  /** an IME composition is open: the DOM must not be touched */
   let composing = false
   /** the style revision the editing box shows */
   let shownRevision = -1
@@ -432,9 +432,7 @@
         bridge.onTextHistory(redo)
       }
     }}
-    oninput={(e) => {
-      if (!composing && !isComposing(e as unknown as InputEvent)) push(e.currentTarget)
-    }}
+    oninput={(e) => push(e.currentTarget)}
     oncompositionstart={() => (composing = true)}
     oncompositionend={(e) => {
       composing = false
