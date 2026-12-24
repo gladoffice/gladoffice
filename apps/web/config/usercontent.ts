@@ -40,6 +40,15 @@ export type ContentPage =
 
 const write =
   'function (data) { document.open(); document.write(String(data.html)); document.close() }'
+/**
+ * the show page's: the app cannot see a key pressed in the frame, so the page tells it of F6,
+ * the way out of the editor (docs/spec/accessibility.md, No trap; @gladoffice/ui/region-keys).
+ * After the write: document.open takes the page's listeners off
+ */
+const writeWithExit =
+  `function (data) { (${write})(data); addEventListener('keydown', function (event) {` +
+  " if (event.key !== 'F6' || event.altKey || event.metaKey) return; event.preventDefault();" +
+  " parent.postMessage({ type: 'gladoffice-content-leave' }, '*') }) }"
 const playLottie =
   'function (data) { document.body.style.margin = 0; lottie.loadAnimation({ container: document.body,' +
   " renderer: 'svg', loop: true, autoplay: true, animationData: data.animation }) }"
@@ -131,7 +140,7 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
   return {
     // e-mail, HTML and Markdown previews, notebook outputs: no script but ours
     show: {
-      scripts: [contentReceiver(appOrigins, write)],
+      scripts: [contentReceiver(appOrigins, writeWithExit)],
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
       sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
       isolated: true,

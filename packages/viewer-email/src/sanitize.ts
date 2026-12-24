@@ -111,6 +111,12 @@ export async function sanitizeHtml(
   })
 }
 
+// The page is a Tab stop itself, with a ring: browsers stop on a frame that only scrolls but
+// neither show it nor let the app's CSS see it (docs/spec/accessibility.md, Keyboard)
+const FOCUS_CSS =
+  'html:focus{outline:0}html:focus-visible::after{content:"";position:fixed;inset:0;' +
+  'border:2px solid Highlight;pointer-events:none}'
+
 /**
  * The page a sandboxed frame shows: its own policy loads nothing from outside, runs no
  * script and allows inline styles and data pictures only.
@@ -119,9 +125,9 @@ export function bodyDocument(html: string, css = ''): string {
   const policy =
     "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; form-action 'none'"
   return (
-    '<!doctype html><meta charset="utf-8">' +
+    '<!doctype html><html tabindex="0"><meta charset="utf-8">' +
     `<meta http-equiv="Content-Security-Policy" content="${policy}">` +
-    (css ? `<style>${css}</style>` : '') +
+    `<style>${FOCUS_CSS}${css}</style>` +
     html
   )
 }

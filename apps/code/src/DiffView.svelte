@@ -3,7 +3,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { EditorState, type Extension } from '@codemirror/state'
-  import { EditorView, lineNumbers } from '@codemirror/view'
+  import { EditorView, ViewPlugin, lineNumbers } from '@codemirror/view'
   import { syntaxHighlighting } from '@codemirror/language'
   import { MergeView, unifiedMergeView } from '@codemirror/merge'
   import { codeHighlight, codeTheme } from './theme'
@@ -41,8 +41,37 @@
     },
     '&.cm-merge-a .cm-changedLineGutter, .cm-deletedLineGutter': { background: 'var(--danger)' },
     '&.cm-merge-b .cm-changedLineGutter': { background: 'var(--success)' },
-    '.cm-collapsedLines': { color: 'var(--text-secondary)', background: 'var(--surface-subtle)' },
+    '.cm-collapsedLines': {
+      color: 'var(--text-secondary)',
+      background: 'var(--surface-subtle)',
+      outlineOffset: '-2px',
+    },
   })
+
+  // the merge view's "unchanged lines" rows are buttons for the mouse only: Tab stops on them
+  // too (docs/spec/accessibility.md, Keyboard), and `keydown` below presses them
+  const reachableRows = ViewPlugin.define((view) => {
+    const reach = () => {
+      for (const row of view.contentDOM.querySelectorAll<HTMLElement>('.cm-collapsedLines'))
+        row.tabIndex = 0
+    }
+    // the rows of the first drawing are there only after this constructor
+    view.requestMeasure({ read: reach })
+    return { docViewUpdate: reach }
+  })
+
+  function keydown(event: KeyboardEvent) {
+    if (event.key === 'Escape') return onClose()
+    const row = event.target as HTMLElement
+    if (!row.matches('.cm-collapsedLines') || (event.key !== 'Enter' && event.key !== ' ')) return
+    event.preventDefault()
+    const view = EditorView.findFromDOM(row)!
+    const anchor = view.posAtDOM(row)
+    row.click()
+    // the row is gone: the caret goes to the first of the lines it hid
+    view.dispatch({ selection: { anchor } })
+    view.focus()
+  }
 
   let host: HTMLDivElement
   let close: HTMLButtonElement
@@ -58,8 +87,10 @@
       syntaxHighlighting(codeHighlight),
       codeTheme,
       diffTheme,
+      reachableRows,
       language,
     ]
+    const named = (label: string) => EditorView.contentAttributes.of({ 'aria-label': label })
     const collapseUnchanged = {}
     // one column where the preview stacks too (code.css)
     const view = matchMedia('(max-width: 720px)').matches
@@ -68,21 +99,21 @@
           doc: after,
           extensions: [
             ...extensions,
+            named(afterLabel),
             unifiedMergeView({ original: before, mergeControls: false, collapseUnchanged }),
           ],
         })
       : new MergeView({
           parent: host,
-          a: { doc: before, extensions },
-          b: { doc: after, extensions },
+          a: { doc: before, extensions: [...extensions, named(beforeLabel)] },
+          b: { doc: after, extensions: [...extensions, named(afterLabel)] },
           collapseUnchanged,
         })
-    // Escape closes while focus is in the pane, never another tab's
-    const escape = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
-    root.addEventListener('keydown', escape)
+    // on the pane: Escape closes while focus is in it, never another tab's
+    root.addEventListener('keydown', keydown)
     close.focus()
     return () => {
-      root.removeEventListener('keydown', escape)
+      root.removeEventListener('keydown', keydown)
       view.destroy()
     }
   })

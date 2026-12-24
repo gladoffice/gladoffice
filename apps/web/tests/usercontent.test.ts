@@ -167,13 +167,15 @@ describe('the content site', () => {
     const receiver = scriptsOf('show')[0]!
     const shown: unknown[] = []
     const listeners = new Set<(event: unknown) => void>()
+    const keys: ((event: unknown) => void)[] = []
     const told: unknown[] = []
     const parent = { postMessage: (data: { type: string }) => told.push(data.type) }
     runInNewContext(receiver, {
       location: { protocol: 'https:', hostname: 'usercontent.gladoffice.com', port: '' },
       parent,
       self: {},
-      addEventListener: (_: string, listener: (event: unknown) => void) => listeners.add(listener),
+      addEventListener: (type: string, listener: (event: unknown) => void) =>
+        type === 'keydown' ? keys.push(listener) : listeners.add(listener),
       removeEventListener: (_: string, listener: (event: unknown) => void) =>
         listeners.delete(listener),
       document: {
@@ -199,6 +201,22 @@ describe('the content site', () => {
     send(parent, '<p>replacement</p>')
     expect(shown).toEqual(['<p>first</p>'])
     expect(listeners.size).toBe(0)
+    // of the keys pressed in it the page tells its parent F6 alone, the way out of the editor
+    // (docs/spec/accessibility.md, Keyboard › No trap)
+    told.length = 0
+    const preventDefault = vi.fn()
+    for (const event of [
+      { key: 'a' },
+      { key: 'Tab' },
+      { key: 'F6', altKey: true },
+      { key: 'F6', metaKey: true },
+    ])
+      keys[0]!({ ...event, preventDefault })
+    expect(told).toEqual([])
+    keys[0]!({ key: 'F6', ctrlKey: true, preventDefault })
+    expect(told).toEqual(['gladoffice-content-leave'])
+    expect(preventDefault).toHaveBeenCalledOnce()
+    expect(keys).toHaveLength(1)
   })
 
   it('a local content server is framed by its app at the address it was reached by', () => {

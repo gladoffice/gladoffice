@@ -117,6 +117,10 @@ test('HTML bodies lose scripts and remote pictures', async () => {
   const page = bodyDocument(clean)
   expect(page).toContain("default-src 'none'")
   expect(page).not.toContain('script-src')
+  // the page itself is a Tab stop with a ring, a message with no link in it too
+  const shown = new DOMParser().parseFromString(page, 'text/html')
+  expect(shown.documentElement.tabIndex).toBe(0)
+  expect(page).toContain('html:focus-visible::after')
 })
 
 /** a little msg file: the compound file Outlook writes, with MAPI property streams */
