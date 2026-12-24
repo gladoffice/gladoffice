@@ -16,7 +16,9 @@
     "./named-action": "./src/named-action.ts",
     "./background-promote": "./src/background-promote.ts",
     "./chart-workbook": "./src/chart-workbook.ts",
-    "./dgm-hier": "./src/dgm-hier.ts"
+    "./chartex-build": "./src/chartex-build.ts",
+    "./dgm-hier": "./src/dgm-hier.ts",
+    "./dgm-parts": "./src/dgm-parts.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

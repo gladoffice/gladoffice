@@ -31,11 +31,11 @@ export function runsToInline(runs: Run[]): PmNode[] {
       })
       continue
     }
-    if (run.eqLayout) {
+    if (run.eqLayout || run.mathTypeFieldXml !== undefined) {
       nodes.push({
         type: 'docEqLayout',
         ...around,
-        attrs: { base: run.text, layout: run.eqLayout },
+        attrs: { base: run.text, layout: run.eqLayout ?? null, ...keptOf(run, 'label') },
       })
       continue
     }

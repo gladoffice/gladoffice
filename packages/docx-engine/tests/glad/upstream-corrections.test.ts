@@ -7,6 +7,7 @@ import * as decoders from '../../src/glad/image-decoders'
 import { withoutWatermark } from '../../src/glad/hf-part'
 import { splitXmlChildren } from '../../src/generate'
 import * as metafile from '../../src/metafile'
+import { parseSdtBlock } from '../../src/parse-sdt'
 import { applyTrackedChangesXml } from '../../src/revision-xml'
 import { buildDocx } from '../helpers/build-docx'
 
@@ -25,6 +26,15 @@ it('accepting a table whose every row is deleted leaves no table without rows', 
   const table = `<w:tbl><w:tblPr/><w:tblGrid/>${row}</w:tbl>`
   const { xml } = applyTrackedChangesXml(`<w:body>${p('a')}${table}${p('b')}</w:body>`, 'accept')
   expect(xml).toBe(`<w:body>${p('a')}${p('b')}</w:body>`)
+})
+
+it('an empty paragraph with attributes in a control keeps the bookmark after it', () => {
+  const sdt =
+    '<w:sdt><w:sdtPr/><w:sdtContent><w:bookmarkStart w:id="1" w:name="who"/>' +
+    '<w:p w:rsidR="00000001"/><w:bookmarkEnd w:id="1"/></w:sdtContent></w:sdt>'
+  const block = parseSdtBlock(sdt)!
+  expect(block.pXml).toBe('<w:p w:rsidR="00000001"/>')
+  expect(block.shell.closeXml).toBe('<w:bookmarkEnd w:id="1"/></w:sdtContent></w:sdt>')
 })
 
 it('a SET field shows nothing beside text, whether its result has the bookmark or not', async () => {

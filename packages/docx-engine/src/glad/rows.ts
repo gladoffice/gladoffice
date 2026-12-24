@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // Rows of a table, read and written from its model.
 import { xmlSegments } from '../generate'
-import type { TableCondFormat, TableModel } from '../types'
+import type { TableCondFormat, TableModel, TableStyleDisplay } from '../types'
 import { firstElement } from './values'
 
 /**
- * a row band's format for a row of this height: a row with its own w:trHeight takes no band
+ * a table style for a row of this height: a row with its own w:trHeight takes no band
  * border, as its height already holds the rule in Word (docs-word-fidelity.md, Tables)
  */
-export const bandInRow = (band: TableCondFormat | undefined, height: number | null | undefined) =>
-  band?.borders && height != null ? { ...band, borders: undefined } : band
+export function bandsInRow(style: TableStyleDisplay, height: number | null | undefined) {
+  if (height == null) return style
+  const plain = (band?: TableCondFormat) => band && { ...band, borders: undefined }
+  return { ...style, band1Horz: plain(style.band1Horz), band2Horz: plain(style.band2Horz) }
+}
 
 /** the original bytes of the rows an edit left alone (`TableModel.keepRows`), by row index */
 export function keptRows(model: TableModel, originalTableXml?: string): (string | undefined)[] {

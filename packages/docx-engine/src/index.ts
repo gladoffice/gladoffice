@@ -24,6 +24,13 @@ export {
 } from './content-control'
 export { reconcileGridColumns } from './table-widths'
 export {
+  effectiveCellBorders,
+  effectiveCellFill,
+  styledCell,
+  type StyledCell,
+  type StyledCellAt,
+} from './table-style-cells'
+export {
   parseDocx,
   paraCsFormat,
   styleRunFormat,
@@ -68,6 +75,7 @@ export {
   type RasterMime,
 } from './media-reduce'
 export { tiffToDataUrlAsync } from './glad/image-decoders'
+export { pictureCropOf, type PictureCrop } from './picture-crop'
 export {
   KCM_ALT,
   KCM_COMMAND,
@@ -79,9 +87,12 @@ export {
 } from './key-customizations'
 export { setAltChunkHtmlConverter, type AltChunkHtmlConverter } from './alt-chunk'
 export { tocLevelOf } from './parse-fields'
+export { readEquationNumberField } from './equation-number-fields'
 export {
+  bookmarkNamesOf,
   EMPTY_EA_THEME_FONT,
   mergeStyleBorders,
+  rawPPrOf,
   shdPatternDisplay,
   themeLangEaSlotFont,
 } from './parse-props'
@@ -166,6 +177,8 @@ export {
   applyImageZOrder,
   applyShapeWrapAt,
   applyShapeZOrderAt,
+  moveShapeAnchorAt,
+  type ShapeAnchorMove,
   type ShapeDrawingLocation,
   buildAnchoredTextboxParagraphXml,
   buildShapeParagraphXml,
@@ -234,6 +247,7 @@ export {
   type TextboxParasPatchSet,
   inlinePictureDrawingXml,
   resizeInlinePictureXml,
+  setPictureCrop,
   NEW_PICTURE_SVG_SUFFIX,
   NEW_PICTURE_TOKEN_PREFIX,
   type InlinePictureXmlOptions,
@@ -320,6 +334,14 @@ export {
   type CustomNumberingLevel,
 } from './blank'
 export {
+  BUILT_IN_TABLE_NORMAL_XML,
+  BUILT_IN_TABLE_STYLES,
+  builtInTableStyle,
+  type BuiltInTableStyle,
+  type BuiltInTableStyleGroup,
+} from './builtin-table-styles'
+export { builtInTableStyleInfos } from './builtin-table-style-infos'
+export {
   DEFAULT_SECTION,
   applySectionSettings,
   defaultSectPrXml,
@@ -332,6 +354,7 @@ export {
   readSections,
   readSectionSettings,
   sectionSettingsFromXml,
+  gutterSide,
   pageBordersXml,
   LINE_BORDER_VALS,
   notePropsFromXml,
@@ -468,6 +491,7 @@ export {
   applyTrackedChangesXml,
   cleanMoveRangeMarkers,
   countTrackedChangesXml,
+  isWhollyDeletedParagraph,
   dropStoryOwnedRecords,
   readPropChangeXml,
   readTrackedChangeRecords,
@@ -476,10 +500,13 @@ export {
   type RevisionResolution,
   type RevisionXmlFilter,
   type RevisionXmlMode,
+  type CellParagraphPropertiesPatch,
   type RevisionXmlResult,
   type RevisionXmlType,
   type TrackedChangeRecord,
+  liveTextOfDeletedBlock,
 } from './revision-xml'
+export { findReplaceStoryXml, type StoryFindReplaceResult } from './story-find-replace'
 export {
   resolveParagraphProps,
   resolveCtxOf,
@@ -513,7 +540,11 @@ export {
   type CompareSummary,
   type TextCompareIgnore,
 } from './compare'
-export { labelUnattributedRevisions, labelUnattributedRevisionsXml } from './revision-label'
+export {
+  hasTrackedRevisions,
+  labelUnattributedRevisions,
+  labelUnattributedRevisionsXml,
+} from './revision-label'
 export { keepsHangulKanaSingle } from './parse-block-passes'
 export {
   charClass,
@@ -552,7 +583,9 @@ export {
   LINK_FIELD_RE,
   blockLinkFields,
   breakBlockLinkField,
+  applyLinkFieldEdits,
   editBlockLinkField,
+  editedBlockLinkFields,
   includeTextInstruction,
   isWordDocumentLink,
   LINK_SOURCE_PREFIX,
@@ -565,6 +598,13 @@ export {
   withLinkSource,
   withPictureLink,
   type BlockLinkField,
+  type LinkFieldEdit,
+  type LinkFieldEdits,
   type LinkFieldInfo,
   type LinkFieldKind,
 } from './link-fields'
+export {
+  dropPictureParagraphRevision,
+  pictureParagraphRevision,
+  type PictureParagraphRevision,
+} from './picture-paragraph-revision'

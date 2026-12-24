@@ -397,7 +397,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         let unpatched = false
         const patched =
           tableTexts && tableTexts !== 'regenerate' && baseXml
-            ? patchTableCellTexts(baseXml, tableTexts, () => (unpatched = true))
+            ? patchTableCellTexts(baseXml, tableTexts, original.table, () => (unpatched = true))
             : null
         if (patched !== null && !unpatched) {
           changedCount++

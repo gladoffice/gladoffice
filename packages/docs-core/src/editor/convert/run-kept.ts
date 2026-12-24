@@ -9,6 +9,8 @@ const KEPT = {
   field: ['fldLock', 'fldBookmarkText'],
   noteRef: ['rawRPr', 'noteRef'],
   math: ['math'],
+  /** a MathType equation number: a protected field drawn as its cached label */
+  label: ['mathTypeFieldXml'],
 } as const satisfies Record<string, readonly (keyof Run)[]>
 
 const LINK = ['anchor', 'history', 'targetFrame', 'docLocation'] as const
@@ -44,7 +46,7 @@ export const keptLink = (attrs: Attrs): Partial<NonNullable<Run['link']>> =>
 /** what tells two runs' kept fields apart, for the merging and the dirty check */
 export function keptKey(run: Run): unknown[] {
   return [
-    ...[...KEPT.marker, 'fldBookmarkText' as const].map((key) => run[key] ?? null),
+    ...[...KEPT.marker, ...KEPT.label, 'fldBookmarkText' as const].map((key) => run[key] ?? null),
     run.link ? LINK.map((key) => run.link?.[key] ?? null) : null,
     run.eqLayout ?? null,
   ]

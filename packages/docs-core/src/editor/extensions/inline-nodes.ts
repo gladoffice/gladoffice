@@ -203,7 +203,10 @@ const ENCLOSURES: Record<string, string> = {
   '\u25c7': 'diamond',
 }
 
-/** Enclosed or combined characters (an EQ field of the file): shown overlaid, saved as read. */
+/**
+ * Enclosed or combined characters (an EQ field of the file), shown overlaid, and a MathType
+ * equation number, shown as its cached label: saved as read.
+ */
 export const DocEqLayout = Node.create({
   name: 'docEqLayout',
   inline: true,
@@ -211,14 +214,17 @@ export const DocEqLayout = Node.create({
   atom: true,
   selectable: true,
   addAttributes() {
-    return { base: { default: '' }, layout: KEPT_ATTR }
+    return { base: { default: '' }, layout: KEPT_ATTR, kept: KEPT_ATTR }
   },
   renderText({ node }) {
     return String(node.attrs.base ?? '')
   },
   renderHTML({ node }) {
     const layout = node.attrs.layout as EqLayout | null
-    if (!layout) return ['span', { class: 'doc-kept-mark' }]
+    if (!layout)
+      return node.attrs.kept
+        ? ['span', String(node.attrs.base)]
+        : ['span', { class: 'doc-kept-mark' }]
     const { kind, a, b, style } = layout
     if (kind === 'combine') return ['span', { class: 'doc-combine' }, ['span', a], ['span', b]]
     const look = `${style === 'enlarge' ? ' enlarge' : ''}${[...b].length > 1 ? ' two' : ''}`

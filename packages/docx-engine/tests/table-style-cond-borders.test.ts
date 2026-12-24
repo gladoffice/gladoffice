@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { parseDocx } from '../src/index'
+import { effectiveCellBorders, effectiveCellFill, parseDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
 // Rec2013_005's "Table Style GA Header Row": 1 pt white rules around every banded row
@@ -28,7 +28,14 @@ const table = (rows: string[]) =>
 
 async function rows(body: string) {
   const parsed = await parseDocx(await buildDocx({ extraStylesXml: STYLES, bodyXml: body }))
-  return parsed.blocks.find((b) => b.type === 'table')!.table!.rows
+  return parsed.blocks
+    .find((b) => b.type === 'table')!
+    .table!.rows.map((cells) =>
+      cells.map((cell) => ({
+        borders: effectiveCellBorders(cell),
+        fill: effectiveCellFill(cell),
+      })),
+    )
 }
 
 describe('conditional cell borders of a table style (docs-word-fidelity 9)', () => {

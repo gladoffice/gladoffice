@@ -50,10 +50,21 @@ import {
   recordedPPr,
   withPPrChange,
 } from './compare-ppr'
+import { splitContentControlHalves } from './content-control'
 import { NEW_PICTURE_TOKEN_PREFIX, paraMarkRevisionXml, setParaMarkRevision } from './generate'
 import { NOTE_PART_PATH, type NoteKind } from './notes'
 import { parseRels, resolveMainDocumentPath, resolveRelationshipTargetPath } from './parse-package'
-import { saveDocx, type ParsedDocFull, type SaveBlock, type SaveOptions } from './patch'
+import {
+  isLoneParagraph,
+  markParagraphRevision,
+  revisionAttributes,
+  saveDocx,
+  wrapRuns,
+  type ParsedDocFull,
+  type SaveBlock,
+  type SaveOptions,
+} from './patch'
+import { applyTrackedChangesXml, countTrackedChangesXml } from './revision-xml'
 import { hfReferenceRId, hfReferenceTags, hfReferenceType } from './section'
 import type { Block, GeneratedBlock, RevisionInfo, Run } from './types'
 import { escapeXmlAttr } from './xml-utils'
@@ -289,6 +300,28 @@ export function compareBlocks(
   return { ...plan, nextRevisionId: ids.peek() }
 }
 
+/** Drops every w:sectPr; a tracked section change nests one inside another. */
+export function withoutSectionBreaks(xml: string): string {
+  const tag = /<(\/?)w:sectPr\b[^>]*?(\/?)>/g
+  let out = ''
+  let depth = 0
+  let kept = 0
+  for (let m = tag.exec(xml); m; m = tag.exec(xml)) {
+    if (m[2]) {
+      if (depth === 0) {
+        out += xml.slice(kept, m.index)
+        kept = tag.lastIndex
+      }
+    } else if (!m[1]) {
+      if (depth === 0) out += xml.slice(kept, m.index)
+      depth++
+    } else if (depth > 0 && --depth === 0) {
+      kept = tag.lastIndex
+    }
+  }
+  return depth > 0 ? xml : out + xml.slice(kept)
+}
+
 function planBody(
   original: ParsedDocFull,
   revised: ParsedDocFull,
@@ -314,6 +347,19 @@ function planBody(
   const aligned = alignUnits(left, right, rules)
 
   const blocks: SaveBlock[] = []
+  const ofOriginal = new WeakSet<SaveBlock>()
+  // a section break of the original names its headers and footers by ids of that package
+  const taken = (block: SaveBlock): SaveBlock => {
+    ofOriginal.add(block)
+    if (block.kind === 'xml') block.xml = withoutSectionBreaks(block.xml)
+    else if (block.kind === 'generated') {
+      if (block.block.rawPPr) block.block.rawPPr = withoutSectionBreaks(block.block.rawPPr)
+      // its comments stay in the original package
+      delete block.block.commentStarts
+      delete block.block.commentEnds
+    }
+    return block
+  }
   const summary: CompareSummary = {
     insertedParagraphs: 0,
     deletedParagraphs: 0,
@@ -344,7 +390,7 @@ function planBody(
     if (move) {
       if (entry.kind === 'removed') {
         summary.moves++
-        blocks.push(movedBlock(entry.left.block, 'del', move, author, date, ids))
+        blocks.push(taken(movedBlock(entry.left.block, 'del', move, author, date, ids)))
       } else if (entry.kind === 'added') {
         blocks.push(movedBlock(entry.right.block, 'ins', move, author, date, ids))
       }
@@ -567,7 +613,7 @@ function planBody(
       summary.insertedParagraphs++
       summary.deletions++
       summary.insertions++
-      blocks.push(deletedBlock(leftBlock, author, date, ids))
+      blocks.push(taken(deletedBlock(leftBlock, author, date, ids)))
       blocks.push(insertedBlock(rightBlock, author, date, ids))
       continue
     }
@@ -581,12 +627,12 @@ function planBody(
         )
         if (block.rawPPr) block.rawPPr = renumberedParaMark(block.rawPPr, () => ids.take())
         if (!block.runs.some(isTracked)) summary.carried++
-        blocks.push({ kind: 'generated', block })
+        blocks.push(taken({ kind: 'generated', block }))
         continue
       }
       summary.deletedParagraphs++
       summary.deletions++
-      blocks.push(deletedBlock(gone, author, date, ids, keepRevisions ? carry : undefined))
+      blocks.push(taken(deletedBlock(gone, author, date, ids, keepRevisions ? carry : undefined)))
       continue
     }
     const added = entry.right.block
@@ -600,6 +646,7 @@ function planBody(
   }
 
   carry.settle(blocks)
+  settleControls(blocks, (block) => ofOriginal.has(block))
   if (settings.moves) moveFragments(fragments, rules, summary)
   const names = { next: 0 }
   const held = blocks.filter((block) => block.kind === 'xml')
@@ -614,8 +661,8 @@ function planBody(
   return { blocks, summary, newPictures: objects.pictures, storyMoves: names.next }
 }
 
-/** moves are read in the stories of a comparison; a combination keeps each side's own changes apart */
-const storyMoves = (setup: Setup): boolean => setup.settings.moves && !setup.keepRevisions
+/** moves are read in the stories; under a combination only among the changes the comparison itself makes */
+const storyMoves = (setup: Setup): boolean => setup.settings.moves
 
 /**
  * Text the comparison deleted in one place of a story (a header, a footer,
@@ -1289,33 +1336,52 @@ function pairRegion<U extends { text: string }>(left: U[], right: U[], rules: Ru
       ...right.map((u) => ({ kind: 'added' as const, right: u })),
     ]
   }
-  const score = (a: U, b: U): number =>
-    similarity(comparableText(a.text, rules), comparableText(b.text, rules))
-  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0))
-  const paired: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(-1))
+  const intern = new Map<string, number>()
+  const internWordTokens = (text: string): number[] => {
+    const ids: number[] = []
+    for (const match of comparableText(text, rules).matchAll(WORDS)) {
+      const tok = match[0]
+      let id = intern.get(tok)
+      if (id === undefined) {
+        id = intern.size
+        intern.set(tok, id)
+      }
+      ids.push(id)
+    }
+    return ids
+  }
+  const leftTokens = left.map((u) => internWordTokens(u.text))
+  const rightTokens = right.map((u) => internWordTokens(u.text))
+
+  const w = m + 1
+  const dp = new Float64Array((n + 1) * w)
+  const paired = new Int8Array((n + 1) * w).fill(-1)
   for (let i = 1; i <= n; i++) {
+    const lt = leftTokens[i - 1]!
+    const row = i * w
+    const prevRow = (i - 1) * w
     for (let j = 1; j <= m; j++) {
-      let best = dp[i - 1]![j]!
+      let best = dp[prevRow + j]!
       let from = -1
-      if (dp[i]![j - 1]! > best) {
-        best = dp[i]![j - 1]!
+      const leftVal = dp[row + j - 1]!
+      if (leftVal > best) {
+        best = leftVal
         from = -2
       }
-      const sim = score(left[i - 1]!, right[j - 1]!)
-      if (sim >= PAIR_THRESHOLD && dp[i - 1]![j - 1]! + sim > best) {
-        best = dp[i - 1]![j - 1]! + sim
+      const sim = tokenSimilarity(lt, rightTokens[j - 1]!)
+      if (sim >= PAIR_THRESHOLD && dp[prevRow + j - 1]! + sim > best) {
+        best = dp[prevRow + j - 1]! + sim
         from = -3
       }
-      dp[i]![j] = best
-      paired[i]![j] = from
+      dp[row + j] = best
+      paired[row + j] = from
     }
   }
-  const out: Aligned<U>[] = []
   let i = n
   let j = m
   const region: Aligned<U>[] = []
   while (i > 0 || j > 0) {
-    const from = i > 0 && j > 0 ? paired[i]![j]! : -1
+    const from = i > 0 && j > 0 ? paired[i * w + j]! : -1
     if (from === -3) {
       region.push({ kind: 'pair', left: left[i - 1]!, right: right[j - 1]! })
       i--
@@ -1332,18 +1398,65 @@ function pairRegion<U extends { text: string }>(left: U[], right: U[], rules: Ru
     }
   }
   region.reverse()
-  out.push(...region)
-  return out
+  return region
 }
 
-/** the share of words two texts have in common, 0 to 1 */
-function similarity(a: string, b: string): number {
-  const left = tokenize(a, 'word').map((t) => t.text)
-  const right = tokenize(b, 'word').map((t) => t.text)
-  if (!left.length && !right.length) return 1
-  if (!left.length || !right.length) return 0
-  const common = lcsPairs(left, right, (x, y) => x === y).length
-  return (2 * common) / (left.length + right.length)
+/** the share of words two token-id sequences have in common, 0 to 1 */
+function tokenSimilarity(left: readonly number[], right: readonly number[]): number {
+  const n = left.length
+  const m = right.length
+  if (!n && !m) return 1
+  if (!n || !m) return 0
+  const total = n + m
+  if ((2 * Math.min(n, m)) / total < PAIR_THRESHOLD) return 0
+  const common = lcsLength(left, right)
+  return (2 * common) / total
+}
+
+/** LCS length via common prefix/suffix trimming and two-row O(min(n, m)) DP */
+function lcsLength(a: readonly number[], b: readonly number[]): number {
+  let aStart = 0
+  let aEnd = a.length
+  let bStart = 0
+  let bEnd = b.length
+  while (aStart < aEnd && bStart < bEnd && a[aStart] === b[bStart]) {
+    aStart++
+    bStart++
+  }
+  while (aStart < aEnd && bStart < bEnd && a[aEnd - 1] === b[bEnd - 1]) {
+    aEnd--
+    bEnd--
+  }
+  const trimmed = aStart + (a.length - aEnd)
+  let longSeq = a
+  let longStart = aStart
+  let longEnd = aEnd
+  let shortSeq = b
+  let shortStart = bStart
+  let shortEnd = bEnd
+  if (longEnd - longStart < shortEnd - shortStart) {
+    longSeq = b
+    longStart = bStart
+    longEnd = bEnd
+    shortSeq = a
+    shortStart = aStart
+    shortEnd = aEnd
+  }
+  const shortLen = shortEnd - shortStart
+  if (shortLen === 0) return trimmed
+  let prev = new Int32Array(shortLen + 1)
+  let curr = new Int32Array(shortLen + 1)
+  for (let i = longStart; i < longEnd; i++) {
+    const av = longSeq[i]!
+    for (let j = 0; j < shortLen; j++) {
+      curr[j + 1] =
+        av === shortSeq[shortStart + j]! ? prev[j]! + 1 : Math.max(prev[j + 1]!, curr[j]!)
+    }
+    const tmp = prev
+    prev = curr
+    curr = tmp
+  }
+  return trimmed + prev[shortLen]!
 }
 
 /** the pieces of a changed paragraph: what stays, what was deleted, what was added */
@@ -1362,6 +1475,17 @@ function paragraphChunks(
 
   const leftStarts = runStarts(leftRuns)
   const rightStarts = runStarts(rightRuns)
+  const leftStyleCache = new Array<string | undefined>(leftRuns.length)
+  const rightStyleCache = new Array<string | undefined>(rightRuns.length)
+  const cachedStyle = (runs: Run[], cache: Array<string | undefined>, index: number): string => {
+    if (index < 0) return ''
+    let s = cache[index]
+    if (s === undefined) {
+      s = styleKey(runs[index])
+      cache[index] = s
+    }
+    return s
+  }
   const chunks: Chunk[] = []
   let keepLeft: [number, number] | null = null
   let keepRight: [number, number] | null = null
@@ -1411,11 +1535,14 @@ function paragraphChunks(
       })
       continue
     }
-    const leftRun = leftRuns[runIndexAt(leftStarts, op.l.start)]
-    const rightRun = rightRuns[runIndexAt(rightStarts, op.r.start)]
+    const leftIdx = runIndexAt(leftStarts, op.l.start)
+    const rightIdx = runIndexAt(rightStarts, op.r.start)
+    const leftRun = leftRuns[leftIdx]
+    const rightRun = rightRuns[rightIdx]
     const styled =
       !rules.ignoreFormatting &&
-      (styleKey(leftRun) !== styleKey(rightRun) ||
+      (cachedStyle(leftRuns, leftStyleCache, leftIdx) !==
+        cachedStyle(rightRuns, rightStyleCache, rightIdx) ||
         // a formatting change the original tracks and the revised one does not show
         (!!tracked && !!leftRun?.rPrChange && !rightRun?.rPrChange))
     if (styled) {
@@ -1424,7 +1551,7 @@ function paragraphChunks(
         kind: 'fmt',
         left: [op.l.start, op.l.end],
         right: [op.r.start, op.r.end],
-        leftRun: runIndexAt(leftStarts, op.l.start),
+        leftRun: leftIdx,
       })
       continue
     }
@@ -1444,7 +1571,24 @@ type TokenOp =
   { kind: 'eq'; l: Token; r: Token } | { kind: 'del'; l: Token } | { kind: 'ins'; r: Token }
 
 function tokenOps(leftTokens: Token[], rightTokens: Token[], rules: Rules): TokenOp[] {
-  const pairs = lcsPairs(leftTokens, rightTokens, (a, b) => tokenEqual(a.text, b.text, rules))
+  const intern = new Map<string, number>()
+  const internList = (tokens: Token[]): number[] => {
+    const ids = new Array<number>(tokens.length)
+    const { ignoreWhitespace, ignoreCase } = rules
+    for (let i = 0; i < tokens.length; i++) {
+      let x = tokens[i]!.text
+      if (ignoreWhitespace) x = x.replace(/\s+/g, ' ')
+      if (ignoreCase) x = x.toLowerCase()
+      let id = intern.get(x)
+      if (id === undefined) {
+        id = intern.size
+        intern.set(x, id)
+      }
+      ids[i] = id
+    }
+    return ids
+  }
+  const pairs = lcsIdPairs(internList(leftTokens), internList(rightTokens))
   const ops: TokenOp[] = []
   let li = 0
   let ri = 0
@@ -1687,19 +1831,43 @@ function lcsPairs<T>(
   return out
 }
 
-/** two tokens are the same when the ignored differences are set aside */
-function tokenEqual(a: string, b: string, rules: Rules): boolean {
-  let x = a
-  let y = b
-  if (rules.ignoreWhitespace) {
-    x = x.replace(/\s+/g, ' ')
-    y = y.replace(/\s+/g, ' ')
+/** LCS pairs for integer-interned token sequences, trimming any matching prefix first */
+function lcsIdPairs(a: readonly number[], b: readonly number[]): Array<[number, number]> {
+  const n = a.length
+  const m = b.length
+  const out: Array<[number, number]> = []
+  let p = 0
+  while (p < n && p < m && a[p] === b[p]) {
+    out.push([p, p])
+    p++
   }
-  if (rules.ignoreCase) {
-    x = x.toLowerCase()
-    y = y.toLowerCase()
+  const nr = n - p
+  const mr = m - p
+  if (nr === 0 || mr === 0) return out
+  const w = mr + 1
+  const lcs = new Int32Array((nr + 1) * w)
+  for (let i = nr - 1; i >= 0; i--) {
+    const ai = a[p + i]!
+    const row = i * w
+    const nextRow = (i + 1) * w
+    for (let j = mr - 1; j >= 0; j--) {
+      lcs[row + j] =
+        ai === b[p + j]!
+          ? lcs[nextRow + j + 1]! + 1
+          : Math.max(lcs[nextRow + j]!, lcs[row + j + 1]!)
+    }
   }
-  return x === y
+  let i = 0
+  let j = 0
+  while (i < nr && j < mr) {
+    if (a[p + i] === b[p + j]) {
+      out.push([p + i, p + j])
+      i++
+      j++
+    } else if (lcs[(i + 1) * w + j]! >= lcs[i * w + j + 1]!) i++
+    else j++
+  }
+  return out
 }
 
 /** the runs covering a char range of the paragraph text */
@@ -1836,6 +2004,46 @@ function originalPassthrough(block: Block): SaveBlock {
   return { kind: 'generated', block: generatedFrom(block, block.runs ?? []) }
 }
 
+/**
+ * Blocks of the original carry the halves of its content controls: the first
+ * block of a control its opening, the last one its closing. They stay only
+ * where a run of such blocks holds whole controls; a half whose other half the
+ * revised document did not take would leave the control open.
+ */
+function settleControls(blocks: SaveBlock[], fromOriginal: (block: SaveBlock) => boolean): void {
+  const depthOf = (xml: string): number =>
+    xml.split('<w:sdt>').length - xml.split('</w:sdt>').length
+  const halves = (block: SaveBlock): [string, string] => {
+    if (block.kind === 'generated')
+      return [block.block.sdtShell?.openXml ?? '', block.block.sdtShell?.closeXml ?? '']
+    if (block.kind !== 'xml') return ['', '']
+    const { head, tail } = splitContentControlHalves(block.xml)
+    return [head, tail]
+  }
+  for (let start = 0; start < blocks.length;) {
+    let end = start
+    while (end < blocks.length && fromOriginal(blocks[end]!)) end++
+    if (end === start) {
+      start++
+      continue
+    }
+    let depth = 0
+    let whole = true
+    for (const block of blocks.slice(start, end)) {
+      const [open, close] = halves(block)
+      depth += depthOf(open) + depthOf(close)
+      if (depth < 0) whole = false
+    }
+    if (depth !== 0 || !whole) {
+      for (const block of blocks.slice(start, end)) {
+        if (block.kind === 'generated') delete block.block.sdtShell
+        else if (block.kind === 'xml') block.xml = splitContentControlHalves(block.xml).body
+      }
+    }
+    start = end
+  }
+}
+
 /** a block the revised document dropped */
 function deletedBlock(
   block: Block,
@@ -1874,11 +2082,60 @@ function deletedBlock(
       revision: { kind: 'del', author, date, id: ids.take() },
     }
   }
-  return {
-    kind: 'xml',
-    xml: withoutForeignObjects(block.originalXml ?? ''),
-    revision: { kind: 'del', author, date, id: ids.take() },
+  const original = block.originalXml ?? ''
+  const { openXml = '', closeXml = '' } = block.sdtShell ?? {}
+  const body = settledXml(
+    withoutForeignObjects(original.slice(openXml.length, original.length - closeXml.length)),
+  )
+  const mark = { kind: 'del' as const, author, date, id: ids.take() }
+  if (isLoneParagraph(body) && /<w:r[\s>]/.test(body)) {
+    const paragraph = markParagraphRevision(
+      struckParagraph(body, revision),
+      'del',
+      revisionAttributes(mark),
+    )
+    return { kind: 'xml', xml: openXml + paragraph + closeXml }
   }
+  return { kind: 'xml', xml: openXml + body + closeXml, revision: mark }
+}
+
+/** a deletion cannot hold another one: what the original still tracked inside the block is accepted */
+function settledXml(xml: string): string {
+  return countTrackedChangesXml(xml) > 0 ? applyTrackedChangesXml(xml, 'accept').xml : xml
+}
+
+/**
+ * A lone paragraph kept as its XML, struck the way Word strikes one: each run
+ * inside a deletion and a link to a bookmark as a HYPERLINK field. Word stops
+ * responding on a table of contents removed under one deletion around its
+ * paragraphs, or with link elements left around the struck runs.
+ */
+function struckParagraph(xml: string, revision: RevisionInfo): string {
+  const open = `<w:del${revisionAttributes(revision)}>`
+  const struck = (runs: string): string => `${open}${runs}</w:del>`
+  return wrapRuns(xml, open, '</w:del>')
+    .replace(/<(\/?)w:(t|instrText)(?=[\s>/])/g, (_, slash: string, name: string) =>
+      name === 't' ? `<${slash}w:delText` : `<${slash}w:delInstrText`,
+    )
+    .replace(
+      /<w:hyperlink\b([^>]*)>([\s\S]*?)<\/w:hyperlink>/g,
+      (_, attrs: string, inner: string) => {
+        const anchor = /\bw:anchor=(?:"([^"]*)"|'([^']*)')/
+          .exec(attrs)
+          ?.slice(1)
+          .find((v) => v !== undefined)
+        if (!anchor) return inner
+        return (
+          struck(
+            '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+              `<w:r><w:delInstrText xml:space="preserve"> HYPERLINK \\l "${anchor}" </w:delInstrText></w:r>` +
+              '<w:r><w:fldChar w:fldCharType="separate"/></w:r>',
+          ) +
+          inner +
+          struck('<w:r><w:fldChar w:fldCharType="end"/></w:r>')
+        )
+      },
+    )
 }
 
 /** a block the revised document added */

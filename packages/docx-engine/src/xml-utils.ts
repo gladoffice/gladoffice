@@ -43,7 +43,10 @@ export const xmlParser = new XmlParser(parserOptions)
 export const deepXmlParser = new XmlParser({ ...parserOptions, maxNestedTags: 100_000 })
 
 export function nameOf(node: XNode): string | undefined {
-  return Object.keys(node).find((k) => k !== ':@' && k !== '#text')
+  for (const k in node) {
+    if (Object.prototype.hasOwnProperty.call(node, k) && k !== ':@' && k !== '#text') return k
+  }
+  return undefined
 }
 
 export function childrenOf(node: XNode): XNode[] {
@@ -80,7 +83,12 @@ export function textOf(node: XNode): string {
 }
 
 export function findChild(node: XNode, name: string): XNode | undefined {
-  return childrenOf(node).find((c) => nameOf(c) === name)
+  const children = childrenOf(node)
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i]!
+    if (nameOf(child) === name) return child
+  }
+  return undefined
 }
 
 export function findChildren(node: XNode, name: string): XNode[] {

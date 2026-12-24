@@ -17,7 +17,14 @@ import {
 } from '../../line-metrics'
 import { DK_SIDE, dkBackground, dkBorder, dkColor } from '../dark-page'
 import { fillInk } from '../shading-ink'
-import type { Run, TableModel, TableParagraph, TextboxDisplay } from '@gladoffice/docx-engine'
+import {
+  effectiveCellBorders,
+  effectiveCellFill,
+  type Run,
+  type TableModel,
+  type TableParagraph,
+  type TextboxDisplay,
+} from '@gladoffice/docx-engine'
 import type { DomSpec } from '../extensions/block-attrs'
 import {
   type TableBordersAttr,
@@ -190,6 +197,8 @@ export function renderTableSpec(model: TableModel, nested = false): DomSpec {
         }
       }
       const collapsedBw = collapsedCellBw(row, ci)
+      const fill = effectiveCellFill(cell)
+      const lines = effectiveCellBorders(cell)
       const style = [
         // gridBefore/gridAfter placeholder: bare grid space, never bordered/filled
         cell.gridGap ? 'border:none;background:none' : '',
@@ -198,7 +207,7 @@ export function renderTableSpec(model: TableModel, nested = false): DomSpec {
         // authored colors stay the declarations; --dk-* twins feed the dark page (dark-page.ts)
         cell.styleColor ? `color:#${cell.styleColor};${dkColor(cell.styleColor)}` : '',
         cell.styleBold ? 'font-weight:600' : '',
-        cell.fill ? `background-color:#${cell.fill};${dkBackground(`#${cell.fill}`)}` : '',
+        fill ? `background-color:#${fill};${dkBackground(`#${fill}`)}` : '',
         cell.align ? `text-align:${cell.align}` : '',
         cell.vAlign && cell.vAlign !== 'top'
           ? `vertical-align:${cell.vAlign === 'center' ? 'middle' : 'bottom'}`
@@ -206,18 +215,18 @@ export function renderTableSpec(model: TableModel, nested = false): DomSpec {
         // w:tcBorders — nested/read-only tables get no default gridlines, so
         // per-cell borders are the only line source for style-less documents
         ...(['top', 'left', 'bottom', 'right'] as const).map((side) => {
-          const v = borderLineCss(cell.borders?.[side])
+          const v = borderLineCss(lines?.[side])
           const collapsed =
             side === 'left' ? collapsedBw?.l : side === 'right' ? collapsedBw?.r : undefined
           const bw =
             side === 'left' || side === 'right'
-              ? (collapsed ?? borderWidthPx(cell.borders?.[side]))
+              ? (collapsed ?? borderWidthPx(lines?.[side]))
               : undefined
           if (!v) return collapsed !== undefined ? `--cell-bw-${DK_SIDE[side]}:${collapsed}px` : ''
           const css = `border-${side}:${v};${dkBorder(DK_SIDE[side], v)}`
           return side === 'left' || side === 'right'
             ? `${css};--cell-bw-${DK_SIDE[side]}:${bw}px`
-            : `${css};${bdDeltaCss(side, cell.borders?.[side])}`
+            : `${css};${bdDeltaCss(side, lines?.[side])}`
         }),
         ...(['top', 'left', 'bottom', 'right'] as const).map((side) =>
           cell.cellMarTwips?.[side] !== undefined
@@ -230,7 +239,7 @@ export function renderTableSpec(model: TableModel, nested = false): DomSpec {
       const tdAttrs: Record<string, string> = {}
       if (style) tdAttrs.style = style
       {
-        const ink = fillInk(cell.fill)
+        const ink = fillInk(fill)
         if (ink) tdAttrs['data-ink'] = ink
       }
       // not in-flow evidence for the .cell-vert switch (same as tableCellHtml)
@@ -314,7 +323,7 @@ export function renderTableSpec(model: TableModel, nested = false): DomSpec {
       const inFlow = row.filter((cell) => !cell.gridGap)
       trAttrs.style = rowHeightCss(
         rh,
-        inFlow.map((cell) => cell.borders),
+        inFlow.map((cell) => effectiveCellBorders(cell)),
         inFlow.map((cell) => cell.cellMarTwips),
         model.rowHeightRules?.[ri] ?? null,
       )

@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./math": "./src/math.ts",
+    "./doc-properties": "./src/doc-properties.ts",
     "./metafile": "./src/metafile.ts",
     "./tiff": "./src/tiff.ts",
     "./zip-splice": "./src/zip-splice.ts",
@@ -25,7 +26,7 @@
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/zip-gate": "*",
-    "fast-xml-parser": "^5.12.0",
+    "fast-xml-parser": "^5.12.1",
     "jszip": "^3.10.1",
     "utif2": "^4.1.0",
     "@gladoffice/agent-core": "*",

@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
 | xlsx-gateway | `2490e20db8`    | open          |
-| docx-engine  | `25b6e55784`    | 2933          |
+| docx-engine  | `6f20ab6380`    | 2982          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -161,7 +161,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/ppr-attribute-escaping.test.ts`, `tests/tracked-properties.test.ts`). In its lines: `w:jc` put
   in schema order, comments and white space in tags (`tests/image-edit.test.ts`,
   `tests/hostile-input.test.ts`), a list's second and third level
-  (`tests/numbering-defs.test.ts`), `w:em` escaped, one range around moved text that was changed since.
+  (`tests/numbering-defs.test.ts`), `w:em` escaped,
+  a `w:hAnsi` that stands alone kept (`apps/docs/tests/inline-kept.test.ts`), one range around moved text that was changed since.
 - `src/section.ts`: a section's tracked older copy is neither read nor changed; A4 is the page of a
   section without one. Test: `tests/sections.test.ts`.
 - `src/parse-sdt.ts`: a control nested in a control, and tracked tables in one. Test: `tests/sdt.test.ts`.
@@ -178,6 +179,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/parse-fields.ts`, `src/parse-props.ts`, `src/eq-field.ts`: SET and SYMBOL results, the fields of
   every reference manager, positional tabs and controls as runs of their own, `zh-Hant-TW`. Tests:
   `tests/fields-set-symbol.test.ts`, `tests/citation-notes.test.ts`, `tests/inline-sdt.test.ts`.
+- `src/table-style-cells.ts`: the first condition that says so switches bold or a colour on or off.
+  Test: `tests/table-style-cond-off.test.ts`.
 - `src/parse-styles.ts`: Word's own defaults without `w:docDefaults`; bold and colour switched off.
   Tests: `tests/built-in-doc-defaults.test.ts`, `tests/table-style-cond-off.test.ts`.
 - `src/resolve-props.ts`: `w:numId` 0 takes the list's indent away too.
@@ -205,7 +208,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/font-settings.test.ts`, `tests/header-footer-rich.test.ts`, `tests/helpers/build-docx.ts`,
   `tests/hf-anchored-textbox.test.ts`, `tests/hf-cell-rewrite.test.ts`,
   `tests/hf-deleted-content.test.ts`, `tests/hf-field-results.test.ts`, `tests/hf-images.test.ts`,
-  `tests/hf-picture-edit.test.ts`, `tests/hf-picture-links.test.ts`,
+  `tests/hf-picture-edit.test.ts`, `tests/hf-picture-empty-rels.test.ts`,
+  `tests/hf-picture-links.test.ts`,
   `tests/hf-reference-quote-forms.test.ts`, `tests/hf-strip-rows.test.ts`,
   `tests/hf-variants.test.ts`, `tests/hostile-input.test.ts`, `tests/image-edit.test.ts`,
   `tests/image-wrap.test.ts`, `tests/insert-and-layout.test.ts`, `tests/linked-image.test.ts`,

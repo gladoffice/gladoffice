@@ -903,18 +903,12 @@ Tests:
 
 ## 15. Large files
 
-Metafiles, including OLE previews, keep the converter's 2× raster whenever it fits the
+The engine draws a metafile, OLE previews included, at most 2048 pixels to a side
+(`MAX_METAFILE_RASTER_PX`). A WMF keeps the converter's 2× raster whenever that fits the
 original 8192-pixel side limit. A placeable WMF that would hit that limit uses a 1× raster
 if both sides fit and its area is at most 12 million pixels. This keeps the replay at an
-integer scale. Otherwise, it scales proportionally to at most twice the longest displayed
-side and at most 3464 pixels per side, keeping the raster within the pixel budget. DrawingML
-uses the drawing extent. VML uses the shape style, with the OLE object's original dimensions
-as a fallback. When neither side is known, this last step caps the longest side at 2048 pixels.
-Each reference keeps its own display size and position.
-
-Repeated references to an embedded metafile share one conversion per media part and raster
-cap during a DOCX open. Run pictures resolved together by relationship use the largest cap
-needed by that relationship in the part. The archive owns the cache and releases it after parsing.
+integer scale. Otherwise its longest side is 2048 pixels too. Each reference keeps its own
+display size and position.
 
 During progressive open, a tail append schedules another whole-document pagination pass
 only after the mounted prefix has doubled since the last pass. The first available pages
@@ -928,7 +922,7 @@ within their placed boxes, including the small previews on page 24. GladOffice m
 opening and paginating the entire file within the fidelity harness's 400-second run.
 Twenty-eight placeable WMF media parts exceed the original side limit at 2×, accounting
 for 895 million pixels before repeated placements. The 12-million-pixel budget keeps 11 of
-those parts at 1× and bounds the other 17 by their displayed size.
+those parts at 1× and bounds the other 17 at 2048 pixels to a side.
 The harness uses the per-file deadline for settling and capturing the layout.
 It applies the screenshot styles once per editor frame.
 Word exported nine pages for `complex2010.docx` and keeps the embedded PowerPoint preview
@@ -943,11 +937,7 @@ Tests:
 - `packages/docx-engine/tests/metafile-render.test.ts`:
   `keeps the legacy raster or steps down when a placeable WMF exceeds its budget`
 - `packages/docx-engine/tests/metafile-render.test.ts`:
-  `rasterizes oversized DrawingML, VML and OLE pictures at display density and shares equal caps`
-- `packages/docx-engine/tests/metafile-render.test.ts`:
   `caps an oversized metafile without a declared display size at 2048 pixels`
-- `packages/docx-engine/tests/metafile-render.test.ts`:
-  `keeps enough pixels for the largest run picture that reuses a relationship`
 - `apps/docs/tests/pagination-controller.test.ts`:
   `Docs paginates a growing tail when its mounted prefix doubles and when it finishes`
 - `apps/docs/tests/pagination-controller.test.ts`:

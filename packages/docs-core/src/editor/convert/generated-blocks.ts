@@ -297,7 +297,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   }
 }
 
-function nodeBookmarks(
+export function nodeBookmarks(
   node: PmNode,
   attr: 'bookmarks' | 'hiddenBookmarks' | 'commentStarts' | 'commentEnds',
 ): string[] | undefined {
@@ -346,7 +346,14 @@ export function inlineToRuns(content: PmNode[]): Run[] {
     }
     if (node.type === 'docEqLayout') {
       const eqLayout = node.attrs?.layout as Run['eqLayout'] | null
-      if (eqLayout) runs.push({ ...wrappersOf(node), text: String(node.attrs?.base), eqLayout })
+      const kept = keptRun(node.attrs)
+      if (eqLayout || kept.mathTypeFieldXml !== undefined)
+        runs.push({
+          ...wrappersOf(node),
+          ...kept,
+          text: String(node.attrs?.base),
+          ...(eqLayout ? { eqLayout } : {}),
+        })
       continue
     }
     if (node.type === 'docXeMark') {
@@ -600,8 +607,10 @@ export function mergeRuns(runs: Run[]): Run[] {
       run.ptab ||
       run.ruby ||
       run.eqLayout ||
+      run.mathTypeFieldXml !== undefined ||
       run.image ||
       prev?.eqLayout ||
+      prev?.mathTypeFieldXml !== undefined ||
       prev?.noteRef ||
       prev?.xeTerm !== undefined ||
       prev?.instrField !== undefined ||

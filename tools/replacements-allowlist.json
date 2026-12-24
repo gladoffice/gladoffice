@@ -16,7 +16,6 @@
   "packages/docx-engine/src/checkbox-control.ts": 1,
   "packages/docx-engine/src/compare-story.ts": 6,
   "packages/docx-engine/src/compare.ts": 3,
-  "packages/docx-engine/src/doc-properties.ts": 2,
   "packages/docx-engine/src/font-replace.ts": 2,
   "packages/docx-engine/src/generate.ts": 62,
   "packages/docx-engine/src/glad/block-revision-xml.ts": 2,
