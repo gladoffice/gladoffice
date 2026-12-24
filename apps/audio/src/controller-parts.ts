@@ -68,6 +68,15 @@ export interface SpeechMade {
   speechLang: 'zh' | 'en'
 }
 
+/** the `tts` op of what the dialog handed back */
+export const speechOp = ({ text, voice, speed, speechLang }: SpeechMade) => ({
+  op: 'tts',
+  text,
+  voice,
+  speed,
+  lang: speechLang,
+})
+
 export interface Selection {
   track: string
   /** frames; start === end is the cursor */

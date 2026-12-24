@@ -13,13 +13,14 @@ import type {
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
-  changedSteps,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
   type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
+import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import { guideTool, opNamesArray } from '@gladoffice/platform/op-catalog'
+import { sceneEdits } from '../doc/edits'
 import type { SceneDoc, Step } from '../doc/doc'
 import type { SceneNode } from '../doc/types'
 import { applyOps, canonicalSceneOps, type ApplyResult } from './apply'
@@ -168,6 +169,8 @@ export function stepSummary(result: Applied): string {
 }
 
 export interface SceneAgentHooks {
+  /** the scene's changes as the editor's mount tells the shell (`sceneEdits`) */
+  edits?: DocumentEdits
   /** the selected node ids (none: no selection) */
   selection?(): string[]
   /** whether the scene can be edited now (true when left out) */
@@ -256,6 +259,8 @@ export function createSceneAgentSurface(
     return ids.length > 5 ? `${names.join(', ')} and ${ids.length - 5} more` : names.join(', ')
   }
 
+  const edits = hooks.edits ?? sceneEdits(doc, { onDirty() {} })
+
   return createAgentSurface<string[]>({
     domain: 'scene3d',
     systemPrompt: () => SCENE_SYSTEM_PROMPT,
@@ -275,9 +280,7 @@ export function createSceneAgentSurface(
               }
             : entry,
         ),
-    now: () => ({ doc, step: doc.stepId, also: [doc.base, ...doc.done] }),
-    changes: (before, now) =>
-      changedSteps(before, now, (step: Step) => `${step.ids.join(', ')} ${step.label ?? ''}`),
+    edits: () => edits,
     selection: () => {
       const ids = hooks.selection?.() ?? []
       return ids.length ? [...ids] : null

@@ -60,6 +60,7 @@ export function setFontEmbedSetting(editor: Editor, setting: FontEmbedSetting): 
   editor.mapDocument(
     (doc) => {
       doc.fonts = docFontsOf(setting, [])
+      doc.updatedAt = Math.max(Date.now(), doc.updatedAt + 1)
     },
     { noHistory: true },
   )

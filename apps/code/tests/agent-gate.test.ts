@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { vi } from 'vitest'
+import { undo } from '@codemirror/commands'
 import { EditorView } from '@codemirror/view'
 import type { AgentSurface, EditorContext } from '@gladoffice/platform'
 import { agentGateContract } from '../../../packages/platform/tests/agent-gate-contract'
@@ -11,6 +12,7 @@ Range.prototype.getBoundingClientRect ??= () => new DOMRect()
 
 agentGateContract('Code & Text', async () => {
   const host = document.body.appendChild(document.createElement('div'))
+  let shell = 0
   const handle = await mountEditor(host, {
     file: {
       id: 'f1',
@@ -22,6 +24,7 @@ agentGateContract('Code & Text', async () => {
     lang: 'en',
     platform: {} as EditorContext['platform'],
     agentSessionId: 'gate',
+    onEdit: (rev) => (shell = rev),
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     exportFile: vi.fn(async () => true),
@@ -29,6 +32,8 @@ agentGateContract('Code & Text', async () => {
   const view = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
   return {
     surface: handle.agent as AgentSurface,
+    shell: () => shell,
+    takeBack: () => undo(view),
     person(n) {
       view.dispatch({ changes: { from: 0, insert: `typed ${n}\n` }, userEvent: 'input.type' })
       return `typed ${n}`

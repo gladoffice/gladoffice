@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { newScore, scoreText } from '@gladoffice/music-core'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { agentGateContract } from '../../../packages/platform/tests/agent-gate-contract'
 import { createMusicAgentSurface } from '../src/agent/surface'
 import { MusicController } from '../src/controller.svelte'
@@ -8,12 +9,16 @@ const ABC = 'X:1\nT:Imported\nM:4/4\nL:1/4\nK:C\nC D E F|\n'
 
 agentGateContract('Music', () => {
   const controller = new MusicController(newScore('Song'))
+  let shell = 0
+  controller.edits = documentEdits({ onEdit: (rev) => (shell = rev), onDirty() {} })
   const surface = createMusicAgentSurface(controller, undefined, async () => {
     await new Promise((resolve) => setTimeout(resolve, 15))
     return { ok: true, value: { name: 'song.abc', bytes: new TextEncoder().encode(ABC) } }
   })
   return {
     surface,
+    shell: () => shell,
+    takeBack: () => controller.undo(),
     person(n) {
       controller.apply([{ op: 'setMeta', title: `Typed ${n}` }])
       return `Typed ${n}`

@@ -26,6 +26,7 @@ import { previewKindFor } from './preview'
 import { codeSaveFormats, convertibleFormat } from './save-formats'
 import { codeExportFormats, DOCX_MIME } from './export-formats'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings'
 import { loadStrings, translate } from './strings'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
@@ -127,12 +128,7 @@ export async function mountEditor(
   let edited = false
   // the text's revision for the shell: one more on every change, an undo or an encoding chosen
   // included (docs/spec/shell.md, Save state)
-  let rev = 0
-  const changed = () => {
-    rev += 1
-    if (context.onEdit) context.onEdit(rev)
-    else context.onDirty(true)
-  }
+  const edits = documentEdits(context)
   // what the file was read as, and what the next Save writes: UTF-8 unless the file is
   // UTF-8 or UTF-16 with a BOM, or the user picks another encoding
   let read = { encoding: decoded.encoding, bom: decoded.bom }
@@ -182,7 +178,7 @@ export async function mountEditor(
       if (!edited) edited = true
       props.canReopen = false
       props.unsaved = true
-      changed()
+      edits.changed(COMPARED)
       // a new document is named from its first heading until it is saved
       if (!original && !nameGiven && view) {
         // the heading is near the top, after any front matter
@@ -215,7 +211,7 @@ export async function mountEditor(
       // other encoding meanwhile must not mark it saved
       if (!keepsOriginal() || !wasOriginal) {
         props.unsaved = true
-        changed()
+        edits.changed('the encoding the file is saved in')
       }
     },
     onOpen: () => context.request?.('open'),
@@ -319,6 +315,7 @@ export async function mountEditor(
     flushSync()
     agent = createTextAgentSurface({
       view: () => view,
+      edits,
       // what the file was read as and, when it differs, what Save writes
       file: () => ({
         name,
@@ -357,7 +354,7 @@ export async function mountEditor(
   async function convertTo(format: string): Promise<EditorCapture> {
     const target = saveFormats!.find((entry) => entry.id === format)!
     props.failure = null
-    const [source, captured] = [textNow(), rev]
+    const [source, captured] = [textNow(), edits.rev]
     let data: typeof import('./convert/data') | undefined
     try {
       data = await import('./convert/data')
@@ -399,7 +396,7 @@ export async function mountEditor(
         return convertTo(options.format)
       if (!options?.background) props.notice = null
       // the text, its encoding and its revision before any await (shell.md, Save state)
-      const [source, encoding, captured] = [textNow(), write, rev]
+      const [source, encoding, captured] = [textNow(), write, edits.rev]
       const type = (original?.mimeType || mimeTypeForName(name))
         .replace(SAVE_ENCODING, '')
         .replace(CHOSEN_ENCODING, '')
@@ -453,7 +450,7 @@ export async function mountEditor(
       edited =
         savedRev === undefined
           ? textNow() !== decodeTextAs(file.bytes, written.encoding).text
-          : savedRev !== rev
+          : savedRev !== edits.rev
       // the file on disk is now in the encoding that was written, and the next Save writes it
       // again unless another one was chosen while it was written
       read = written

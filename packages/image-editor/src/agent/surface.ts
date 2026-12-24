@@ -13,7 +13,6 @@ import type {
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
-  changedSteps,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
   type AgentSurfaceRun,
@@ -25,11 +24,13 @@ import {
   PICTURE_ATTACHMENTS,
   readRunAttachment,
 } from '@gladoffice/platform/agent-attachment'
+import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { ocrLanguagesWith, rememberedOcrLanguage } from '@gladoffice/i18n/ocr-languages'
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
 import { bounds } from '../adjust/maths'
 import type { PictureDoc } from '../doc'
+import { pictureEdits } from '../edits'
 import { en, type Key } from '../i18n'
 import { lateTexts } from '../late/strings.svelte'
 import { subject } from './cut-out'
@@ -47,6 +48,8 @@ import { libraryPicture, pictureSearchTool, searchLibraryPictures } from './pict
 /** what the surface needs from the open Image tab */
 export interface PictureAgentHost {
   doc(): PictureDoc
+  /** the changes the shell is told (docs/spec/agent-rpc.md, Places); without a shell, its own */
+  edits?(): DocumentEdits
   /** the foreground and background colours */
   colors(): { foreground: string; background: string }
   /** whether the configured model reads pictures (`EditorHandle.setAi`) */
@@ -294,13 +297,7 @@ export function createPictureAgentSurface(
     domain: 'image',
     systemPrompt: () => PICTURE_SYSTEM_PROMPT,
     tools: () => pictureTools(),
-    now() {
-      const doc = host.doc()
-      const { revision, baseRevision, steps, position } = doc.history
-      return { doc, revision, also: [baseRevision, ...steps.slice(0, position)] }
-    },
-    changes: (before, now) =>
-      changedSteps(before, now, (step: Step) => `${name(step.label)}, layer "${step.layer}"`),
+    edits: host.edits ?? pictureEdits(host.doc(), { onDirty() {} }),
     selection: () => {
       const doc = host.doc()
       return doc.selection ? bounds(doc.selection, doc.width, doc.height) : null

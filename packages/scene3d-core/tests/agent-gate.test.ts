@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 import { agentGateContract } from '../../platform/tests/agent-gate-contract'
 import { createSceneAgentSurface } from '../src/agent/index'
-import { SceneDoc } from '../src/doc/index'
+import { SceneDoc, sceneEdits } from '../src/doc/index'
 
 agentGateContract('3D', async () => {
   const doc = SceneDoc.create()
   await doc.apply([{ op: 'add', id: 'mine', node: { kind: 'group' } }])
   let n = 0
-  const surface = createSceneAgentSurface(doc)
+  let shell = 0
+  const edits = sceneEdits(doc, { onEdit: (rev) => (shell = rev), onDirty() {} })
+  const surface = createSceneAgentSurface(doc, { edits })
   return {
     surface,
+    shell: () => shell,
+    takeBack: () => doc.undo(),
     async person(n) {
       await doc.apply([{ op: 'add', id: `p${n}`, node: { kind: 'group', name: `typed ${n}` } }])
       return `p${n}`

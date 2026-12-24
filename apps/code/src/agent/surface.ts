@@ -3,6 +3,7 @@ import { isolateHistory, undo, undoDepth } from '@codemirror/commands'
 import { ChangeSet, Text, Transaction } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 import type { DestructiveNotice, ToolExecution, UndoStatus } from '@gladoffice/platform'
+import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import {
   AgentSurfaceError,
   createAgentSurface,
@@ -94,6 +95,7 @@ const SYSTEM_PROMPT = [
 
 interface TextAgentOptions {
   view: () => EditorView | undefined
+  edits: DocumentEdits
   /** File name, encoding and byte-order mark for the context (saving stays with the mount). */
   file: () => { name: string; encoding: string; bom: boolean }
   /** The preview pane's frame or SVG picture; null while hidden, undefined for a file type without one. */
@@ -289,8 +291,9 @@ export function createTextAgentSurface(
       const live = options.view()
       return !!live && !live.state.readOnly
     },
-    now: () => ({ text: options.view()?.state.doc }),
-    changes: ({ text: before }, { text: now }) => textDiff(String(before), String(now)),
+    edits: () => options.edits,
+    content: () => options.view()?.state.doc,
+    changes: (before, now) => textDiff(String(before), String(now)),
     selection: () => {
       const live = options.view()
       const range = live?.state.selection.main

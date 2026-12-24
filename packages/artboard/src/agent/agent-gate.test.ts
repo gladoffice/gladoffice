@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { agentGateContract } from '../../../platform/tests/agent-gate-contract'
 import type { PictureHit, TemplateLibrary } from '../components/config'
+import { setFontEmbedSetting } from '../fonts/embedding'
+import { designEdits } from '../store/edit-stamp'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument } from '../types'
 import { createDocument, createImage, createPage, createText } from '../utils/factory'
@@ -38,9 +40,21 @@ for (const kind of [undefined, 'deck', 'site', 'video'] as ArtboardDocument['kin
     const photo = { ...createImage({ src: '', width: 600, height: 400 }), id: 'photo', y: 600 }
     doc.pages[0]!.elements = [mine, ai, photo]
     editor.loadDoc(doc)
-    const surface = createArtboardAgentSurface({ templates })
+    let shell = 0
+    const edits = designEdits(editor, { onEdit: (rev) => (shell = rev), onDirty() {} })
+    const surface = createArtboardAgentSurface({ templates, edits })
+    let n = 0
     return {
       surface,
+      shell() {
+        edits()
+        return shell
+      },
+      takeBack: () => editor.undo(),
+      late: {
+        'late template part': () =>
+          editor.amendFrom(editor.doc, (d) => void (d.pages[0]!.elements[2]!.y += 1)),
+      },
       person(n) {
         editor.mapDocument((d) => {
           const first = d.pages[0]!.elements[0]!
@@ -50,6 +64,14 @@ for (const kind of [undefined, 'deck', 'site', 'video'] as ArtboardDocument['kin
       },
       kept: () => JSON.stringify(editor.doc.pages).includes('"typed 1"'),
       others: {
+        'the fonts a save embeds, of a design already unsaved': () => {
+          setFontEmbedSetting(editor, {
+            embed: ++n % 2 === 1,
+            scope: 'characters',
+            families: null,
+          })
+          return '/fonts'
+        },
         'an element moved': () => {
           editor.mapDocument((d) => void (d.pages[0]!.elements[1]!.x += 7))
           return '/pages/0'

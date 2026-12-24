@@ -505,8 +505,9 @@ export function createMusicAgentSurface(
             }
           : entry,
       ),
-    now: () => ({ doc: controller.doc }),
-    changes: ({ doc: before }, { doc: now }) =>
+    edits: () => controller.edits,
+    content: () => controller.doc,
+    changes: (before, now) =>
       changedParts(
         scoreText(before as MusicDoc).split('\n'),
         scoreText(now as MusicDoc).split('\n'),

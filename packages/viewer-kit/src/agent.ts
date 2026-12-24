@@ -7,6 +7,7 @@
  * viewer.
  */
 import type { AgentToolCapability, OfficeFile, ToolExecution } from '@gladoffice/platform'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import {
   AgentSurfaceError,
   createAgentSurface,
@@ -217,11 +218,13 @@ export function viewerAgent(
     }
   }
 
+  // nothing in a viewed file changes
+  const edits = documentEdits({ onDirty() {} })
   return createAgentSurface<never>({
     domain: 'viewer',
     systemPrompt: () => VIEWER_SYSTEM_PROMPT,
     tools: () => tools,
-    now: () => ({}),
+    edits: () => edits,
     selection: () => null,
     summarize: () => '',
     async document() {

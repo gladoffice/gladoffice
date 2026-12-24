@@ -32,6 +32,7 @@ import {
   type FormatId,
 } from './formats'
 import { stringsFor, text, uiLang, type Key } from './i18n'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { playbackReporter } from '@gladoffice/platform/playback'
@@ -302,11 +303,6 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
   })
-  // the project's revision for the shell: one more on every change of its state, an undo and a
-  // redo included (docs/spec/shell.md, Save state); a converted file is a change from the file
-  let rev = converted ? 1 : 0
-  let current = doc.state
-  const tell = () => (context.onEdit ? context.onEdit(rev) : context.onDirty(true))
   const controller = new AudioController(
     doc,
     () => {
@@ -315,20 +311,13 @@ export async function mountEditor(
       // the tab stays unsaved until a save, even when undo comes back to the saved sound, as
       // the shell's does
       props.unsaved ||= doc.dirty || converted
-      const now = doc.state
-      if (
-        now.tracks === current.tracks &&
-        now.labels === current.labels &&
-        now.meta === current.meta
-      )
-        return
-      current = now
-      rev += 1
-      tell()
     },
     () => sound.update(),
     pickFile,
   )
+  // the project's revision for the shell: one more on every change of its state, an undo and a
+  // redo included (docs/spec/shell.md, Save state); a converted file is a change from the file
+  controller.edits = documentEdits(context, converted ? 1 : 0)
   // the tab's speaker and its playback control (docs/spec/shell.md, Playback control on the tab)
   const sound = playbackReporter(context.onPlaying, () => ({
     playing: controller.playing,
@@ -423,7 +412,7 @@ export async function mountEditor(
     )
   const app = mount(AudioEditor, { target: container, props })
   context.onTitle(name)
-  if (converted) tell()
+  if (converted) controller.edits.tell()
   // a project of a newer minor: read-only until Save As, with the shell's newer-minor strip
   if (info?.newer) {
     context.onSaveAsFirst?.()
@@ -471,7 +460,7 @@ export async function mountEditor(
       // written stays unsaved (docs/spec/audio.md, Long actions)
       const write = async () => {
         const state = doc.state
-        const at = rev
+        const at = controller.edits.rev
         const frozen = new AudioDoc(
           doc.sampleRate,
           doc.channelCount,
@@ -498,7 +487,7 @@ export async function mountEditor(
         ...(onProgress ? { onProgress } : {}),
         ...(signal ? { signal } : {}),
         doc,
-        revision: () => rev,
+        revision: () => controller.edits.rev,
         controller,
         source: ownSource(),
         tagSource: restored?.head,
@@ -590,7 +579,7 @@ export async function mountEditor(
     async save(options): Promise<EditorCapture> {
       // the revision of the state handed back unencoded; an encoded save answers with the one
       // it mixed (docs/spec/shell.md, Save state)
-      const captured = rev
+      const captured = controller.edits.rev
       // a plain Save that names the format the document is in already chooses nothing
       const plain = options?.ownFormat && options.format === format
       const chosen = plain ? undefined : FORMATS.find((f) => f.id === options?.format)

@@ -76,7 +76,7 @@ import { fitScriptFonts } from './script-fonts'
 import { imageTarget, locate, message, type OpContext, type ResolvedAudio } from './op-common'
 import { needsPictures } from './picture-ops'
 import { hostData } from './batch-host'
-import { designContent } from './changes'
+import { designGate, type CountedDesign } from './changes'
 import { designCheck } from './design-check'
 import { attachedSound, giveLengths, inlineAttachments } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
@@ -119,7 +119,7 @@ import { toBase64 } from '@gladoffice/platform/base64'
 
 export type { Decider } from './decider'
 
-export interface ArtboardSurfaceOptions {
+export interface ArtboardSurfaceOptions extends CountedDesign {
   store?: Store
   /** the editor's template library; the template tools need it */
   templates?: TemplateLibrary
@@ -534,7 +534,7 @@ export function createArtboardAgentSurface(
           : []),
       ].join('\n'),
     editable: () => !store.masterView,
-    now: () => designContent(store),
+    ...designGate(store, options),
     selection: () => {
       const page = store.page
       if (!page || store.masterView) return null

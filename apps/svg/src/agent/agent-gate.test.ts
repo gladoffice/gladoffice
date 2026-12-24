@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { vi } from 'vitest'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { agentGateContract } from '../../../../packages/platform/tests/agent-gate-contract'
 import { createBlankProject } from '../model/factories'
 import { AgentBatchCommand } from '../store/agent-commands'
@@ -14,9 +15,13 @@ agentGateContract('SVG', () => {
       '<svg xmlns="http://www.w3.org/2000/svg"><rect width="4" height="5"/></svg>',
     )
   })
+  let shell = 0
+  editor.document.edits = documentEdits({ onEdit: (rev) => (shell = rev), onDirty() {} })
   const surface = createSvgAgentSurface({ editor })
   return {
     surface,
+    shell: () => shell,
+    takeBack: () => editor.document.undo(),
     person(n) {
       const { project } = editor.document
       editor.document.execute(AgentBatchCommand(project, { ...project, name: `typed ${n}` }))

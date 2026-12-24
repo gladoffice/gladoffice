@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { vi } from 'vitest'
 import { AudioDoc, writeWav } from '@gladoffice/audio-core'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { agentGateContract } from '../../../packages/platform/tests/agent-gate-contract'
 import { createAudioAgentSurface } from '../src/agent/surface'
 import { AudioController } from '../src/controller.svelte'
@@ -13,6 +14,8 @@ agentGateContract('Audio', () => {
     vi.fn(),
     async () => null,
   )
+  let shell = 0
+  controller.edits = documentEdits({ onEdit: (rev) => (shell = rev), onDirty() {} })
   const surface = createAudioAgentSurface(controller, async () => {
     await new Promise((resolve) => setTimeout(resolve, 15))
     return { ok: true, value: { name: 'take.wav', bytes: writeWav([sound], 8000) } }
@@ -20,6 +23,8 @@ agentGateContract('Audio', () => {
   let n = 0
   return {
     surface,
+    shell: () => shell,
+    takeBack: () => controller.undo(),
     async person(n) {
       await controller.apply([{ op: 'addLabel', at: 0.1, to: 0.2, text: `typed ${n}` }])
       return `typed ${n}`
