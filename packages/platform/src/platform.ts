@@ -41,6 +41,11 @@ import type {
 const PICKER_FAILED_MS = 500
 /** Code & Text's project folder in the handles store; no file id has this form. */
 const PROJECT_FOLDER_KEY = 'code-project-folder'
+/** The documents' handles: the project folder is none, even when the same folder is opened as one. */
+const documentHandles = async (storage: PlatformStorage): Promise<StoredHandle[]> => {
+  const all = await storage.all<StoredHandle>('handles').catch((): StoredHandle[] => [])
+  return all.filter((entry) => entry.id !== PROJECT_FOLDER_KEY)
+}
 
 export interface PlatformOptions {
   storage?: PlatformStorage
@@ -416,7 +421,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     id: string,
   ): Promise<string[]> {
     if (!handle.isSameEntry) return []
-    const known = await storage.all<StoredHandle>('handles').catch(() => [])
+    const known = await documentHandles(storage)
     const same: string[] = []
     for (const entry of known)
       if (entry.id !== id && (await handle.isSameEntry(entry.handle).catch(() => false)))
@@ -428,7 +433,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     selected: (BrowserFileHandle | DirectoryHandleLike)[],
   ): Promise<OfficeFile[]> {
     if (!selected.length) return []
-    const known = await storage.all<StoredHandle>('handles').catch((): StoredHandle[] => [])
+    const known = await documentHandles(storage)
     // and the files open here whose handle storage had no room for either
     for (const id of unstoredHandles) {
       const handle = handles.get(id)

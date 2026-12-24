@@ -297,7 +297,8 @@ shows it as a file tree beside the text.
   shown. Refresh lists the expanded folders again and keeps those that still exist expanded.
 - **Next visit:** the opened folder is kept (`files.rememberProjectFolder`: the handle in the
   handles store on the web, its path in the desktop app) and comes back when the panel next
-  opens (`files.recallProjectFolder`). Where the browser must ask for permission again, the
+  opens (`files.recallProjectFolder`). It is never one of the documents' handles: a package
+  folder opened both ways keeps a document id of its own. Where the browser must ask for permission again, the
   panel shows Reopen <name>, whose click asks; nothing is read before that.
 - **Keyboard:** the tree follows the ARIA tree pattern (`tree`, `treeitem` with level, expanded
   and selected; one row in the tab order): Up and Down move, Home and End go to the first and
@@ -376,6 +377,7 @@ the open file`, `a write the assistant stages is one undoable edit in the fileâ€
 ending`.
   - CLI (`packages/cli/tests/text-list.test.ts`): `text list shows a folder like the editor`.
   - Unit (`packages/platform/tests/platform-folders.test.ts`): `a project folder is
-remembered, recalled with its permission state, and forgotten`.
+remembered, recalled with its permission state, and forgotten`, `a package folder opened as the
+project and as a document keeps an id of its own`.
   - E2E (`e2e/web/code-project-folder.spec.ts`): `a project folder opens, edits and saves a
 file in its tree`, `the project folder comes back after a reload`.

@@ -239,4 +239,24 @@ describe('the project folder kept across visits', () => {
     await later.files.rememberProjectFolder?.(null)
     expect(await later.files.recallProjectFolder?.()).toBeNull()
   })
+
+  it('a package folder opened as the project and as a document keeps an id of its own', async () => {
+    const report = fsaHandle('Report.gladdoc')
+    report.isSameEntry = async (other) => other === report
+    const entries = { mimetype: DOC, ...MANIFEST, 'body.gdt': 'one\n' }
+    await writePackageFolder(fsaDirectory(report), unpackPackage(zip(entries)))
+    const storage = new MemoryStorage()
+    const platform = createPlatform({ storage })
+    await platform.files.rememberProjectFolder?.(report)
+    const [opened] = await platform.files.openHandles([report])
+    const other = fsaHandle('source')
+    await platform.files.rememberProjectFolder?.(other)
+    await createPlatform({ storage }).files.save({
+      ...opened!,
+      bytes: zip({ ...entries, 'body.gdt': 'two\n' }),
+    })
+    expect(await fsaDirectory(other).list()).toEqual([])
+    expect(strFromU8(await fsaDirectory(report).read('body.gdt'))).toBe('two\n')
+    expect((await platform.files.recallProjectFolder?.())?.handle).toBe(other)
+  })
 })
