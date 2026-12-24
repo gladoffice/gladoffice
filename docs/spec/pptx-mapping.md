@@ -658,7 +658,9 @@ every later one (the source map keys the part to the layout page, whose id no ot
 layout ever has; the deck as saved and the deck now are each read by their own layout
 pages, so a `custom-<n>` removed and one added since are two parts). A slide moved onto the
 new layout shows its shapes from the layout, as a new slide does, without a copy of its
-own, unless it hides the master's shapes: then it writes them all as its own. A layout the agent
+own, unless it hides the master's shapes (the user hid them, or an earlier save wrote them as
+the slide's own): then it writes the shown ones as its own, on every later Change Layout or undo too
+(`Change Layout, saved and undone, keeps the master shapes over the next save`). A layout the agent
 deleted (`removeLayout`) takes no slide on this save, not even a new page that follows a
 slide on it (that page goes on the first layout), and leaves the package with its
 relationship, its `p:sldLayoutId`, its content type and the pictures only it used. A fresh

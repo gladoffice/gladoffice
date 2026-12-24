@@ -29,6 +29,11 @@ const business = () =>
       resolve(import.meta.dirname, '../../pptx-engine/tests/fixtures/01_standard_business.pptx'),
     ),
   )
+/** a deck whose master and layouts draw shapes on their slides */
+const drawn = () =>
+  new Uint8Array(
+    readFileSync(resolve(import.meta.dirname, '../../../fixtures/slides/01-masters-layouts.pptx')),
+  )
 const run = (doc: ArtboardDocument, ops: unknown[]) => {
   const out = applyDesignOps(doc, ops)
   if ('failure' in out) throw new Error(`${out.failure.op}: ${out.failure.error}`)
@@ -473,6 +478,76 @@ describe('master ops on export', () => {
       return [x, y, cx, cy].map((v) => Math.round(v / 10_000))
     }
     expect(frame((l) => l.name === 'Copy')).toEqual(frame((l) => l.path === path))
+  })
+
+  it('Change Layout, saved and undone, keeps the master shapes over the next save', async () => {
+    const original = drawn()
+    const { doc, source } = await importPptx(original)
+    const shapes = async (bytes: Uint8Array) =>
+      (await importPptx(bytes)).doc.pages[0]!.elements.filter(
+        (e) => e.type === 'shape' && !e.hidden,
+      ).length
+    const count = await shapes(original)
+    expect(count).toBeGreaterThan(0)
+    const home = doc.pages[0]!.layout!
+    const moved = run(doc, [
+      { op: 'addLayout', name: 'Mine', copy: home },
+      { op: 'setSlideLayout', page: 0, layout: 'Mine' },
+    ])
+    const one = await savePptxOnto(moved, { bytes: original, source, snapshot: doc })
+    const next: PptxBase = { bytes: one.bytes, source: one.source, snapshot: moved }
+    expect(await shapes(one.bytes)).toBe(count)
+    expect(await shapes((await savePptxOnto(doc, next)).bytes)).toBe(count)
+    const back = run(moved, [{ op: 'setSlideLayout', page: 0, layout: home }])
+    expect(await shapes((await savePptxOnto(back, next)).bytes)).toBe(count)
+  })
+
+  it('a slide whose file hides the master shapes is saved with those the deck shows after Change Layout, and none after its undo', async () => {
+    const files = unzipSync(drawn())
+    const path = 'ppt/slides/slide1.xml'
+    files[path] = strToU8(strFromU8(files[path]!).replace(/<p:sld\b/, '<p:sld showMasterSp="0"'))
+    const original = zipSync(files)
+    const { doc, source } = await importPptx(original)
+    const shapes = async (bytes: Uint8Array) =>
+      (await importPptx(bytes)).doc.pages[0]!.elements.filter(
+        (e) => e.type === 'shape' && !e.hidden,
+      ).length
+    const seen = doc.pages[0]!.elements.filter((e) => e.type === 'shape' && !e.hidden).length
+    const moved = run(doc, [
+      { op: 'addLayout', name: 'Mine', copy: doc.pages[0]!.layout },
+      { op: 'setSlideLayout', page: 0, layout: 'Mine' },
+    ])
+    const want = moved.pages[0]!.elements.filter((e) => e.type === 'shape' && !e.hidden).length
+    const one = await savePptxOnto(moved, { bytes: original, source, snapshot: doc })
+    expect(await shapes(one.bytes)).toBe(want)
+    const two = await savePptxOnto(doc, { bytes: one.bytes, source: one.source, snapshot: moved })
+    expect(await shapes(two.bytes)).toBe(seen)
+  })
+
+  it('master shapes hidden in the deck stay hidden over Change Layout and its undo', async () => {
+    const original = drawn()
+    const { doc, source } = await importPptx(original)
+    const hidden = structuredClone(doc)
+    for (const el of hidden.pages[0]!.elements) if (el.master) el.hidden = true
+    const one = await savePptxOnto(hidden, { bytes: original, source, snapshot: doc })
+    const moved = run(hidden, [
+      { op: 'addLayout', name: 'Mine', copy: doc.pages[0]!.layout },
+      { op: 'setSlideLayout', page: 0, layout: 'Mine' },
+    ])
+    const two = await savePptxOnto(moved, {
+      bytes: one.bytes,
+      source: one.source,
+      snapshot: hidden,
+    })
+    const three = await savePptxOnto(hidden, {
+      bytes: two.bytes,
+      source: two.source,
+      snapshot: moved,
+    })
+    for (const { bytes } of [one, two, three]) {
+      const [page] = (await importPptx(bytes)).doc.pages
+      expect(page!.elements.filter((e) => e.type === 'shape' && !e.hidden)).toEqual([])
+    }
   })
 
   it("an added layout's picture leaves the file with it, and an undo after the save writes both again", async () => {

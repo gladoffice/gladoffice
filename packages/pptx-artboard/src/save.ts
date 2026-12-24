@@ -281,7 +281,9 @@ export async function savePptxOnto(
     for (const el of page.elements)
       if (el.type === 'group' && kept.has(el.id) && !patched.has(el.id)) keepIds(el.children)
     // master graphics that are not the new layout's are the slide's own from now on
-    const fits = relaid && mastersFit(opened, index, doc, page, base)
+    // (a slide that hides the master's shapes, as an earlier save may have made it, shows none)
+    const hides = opened.deck.slides[index]!.masterSpHidden
+    const fits = relaid && !hides && mastersFit(opened, index, doc, page, base)
     const decorationsChanged =
       (relaid && !fits) ||
       old.elements.some((e) => from.elements[e.id] === 'decoration' && !kept.has(e.id))
