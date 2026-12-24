@@ -99,6 +99,29 @@ describe('Zotero fields inside notes', () => {
   })
 })
 
+it('a note lists the hidden and moved-away pieces of its text, which keeps them', () => {
+  const run = (text: string, rPr = '') =>
+    `<w:r><w:rPr>${rPr}</w:rPr><w:t xml:space="preserve">${text}</w:t></w:r>`
+  const hidden = '<w:vanish/>'
+  const xml = FOOTNOTES_XML.replace(
+    '</w:footnotes>',
+    `<w:footnote w:id="3"><w:p><w:r><w:footnoteRef/></w:r>${run(' FIRST', hidden)}${run(' Kept ')}` +
+      `<w:moveFrom w:id="9" w:author="Ann">${run('MOVED')}</w:moveFrom></w:p>` +
+      `<w:p>${run('Kept', hidden)}${run('Kept &amp; end')}</w:p>` +
+      `<w:p><w:pPr><w:pStyle w:val="Secret"/></w:pPr>${run('STYLED')}</w:p></w:footnote></w:footnotes>`,
+  )
+  const styles = new Map([['Secret', { display: { vanish: true } }]])
+  const [plain, mixed] = parseNotesXml(xml, 'footnote', styles)
+  expect(plain).not.toHaveProperty('leftOut')
+  expect(mixed!.text).toBe('FIRST Kept MOVED\nKeptKept & end\nSTYLED')
+  expect(mixed!.leftOut).toEqual([
+    { text: 'FIRST', before: '', hidden: true },
+    { text: 'MOVED', before: ' Kept ', hidden: false },
+    { text: 'Kept', before: '\n', hidden: true },
+    { text: 'STYLED', before: 't & end\n', hidden: true },
+  ])
+})
+
 describe('footnotes / endnotes', () => {
   it('parses word/footnotes.xml and keeps the reference paragraph editable', async () => {
     const doc = await parseDocx(await buildFootnoteDocx())

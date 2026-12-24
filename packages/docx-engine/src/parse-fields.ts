@@ -5,7 +5,15 @@ import { inlineComputedFieldResults } from './computed-fields'
 import { inlineEqFieldResults } from './eq-field'
 import { computeListMarkers, type ListItemRef } from './list-markers'
 import { decodeEntities, lineTwipsOf, onOffTagIn, plainText } from './parse-xml-text'
-import type { Block, FieldDisplay, NumberingDef, StyleInfo, TabStop } from './types'
+import type {
+  Block,
+  FieldDisplay,
+  LeftOutText,
+  NumberingDef,
+  StyleDisplay,
+  StyleInfo,
+  TabStop,
+} from './types'
 
 /**
  * Display-only rendering hint for protected field paragraphs. The visible
@@ -66,8 +74,16 @@ const RUN_RE =
   /(<w:r(?:\s[^>]*)?>\s*(?:<w:rPr>([\s\S]*?)<\/w:rPr>)?)((?:(?!<w:r[\s>]|<\/w:r>)[\s\S])*)/g
 
 /** The hidden and moved-away pieces of the text (plainText) of a block, in order. */
-export function leftOutText(source: string, styles?: Map<string, StyleInfo>): Block['leftOut'] {
-  // noncharacters mark the pieces: U+FDD0 moved away, U+FDD1 hidden, U+FDD2 the end
+export const leftOutText = (source: string, styles?: DisplayStyles): Block['leftOut'] =>
+  leftOutPieces(plainText(markLeftOut(source, styles)))
+
+type DisplayStyles = ReadonlyMap<string, { display?: StyleDisplay }>
+
+/**
+ * The source of a paragraph or block with its hidden and moved-away words between
+ * noncharacters: U+FDD0 moved away, U+FDD1 hidden, U+FDD2 the end.
+ */
+export function markLeftOut(source: string, styles?: DisplayStyles): string {
   const mark = (xml: string, start: string) =>
     xml.replace(
       /(<w:t(?:\s[^>]*)?>\s*)([^<\s](?:[^<]*[^<\s])?)/g,
@@ -75,18 +91,20 @@ export function leftOutText(source: string, styles?: Map<string, StyleInfo>): Bl
     )
   const vanishOf = (styleId = '') => styles?.get(styleId)?.display?.vanish
   const inherited = /^<w:p[\s>]/.test(source) && vanishOf(tagAttr(source, 'w:pStyle', 'w:val'))
-  const text = plainText(
-    source
-      .replace(DEL_WRAPPER_RE, '')
-      .replace(/<w:rPrChange[\s>][\s\S]*?<\/w:rPrChange>/g, '')
-      .replace(MOVED_AWAY_RE, (xml) => mark(xml, '\uFDD0'))
-      .replace(RUN_RE, (run, start: string, rPr = '', content: string) => {
-        const vanish =
-          onOffTagIn(rPr, 'w:vanish') ?? vanishOf(tagAttr(rPr, 'w:rStyle', 'w:val')) ?? inherited
-        // a style separator (w:specVanish) stays visible
-        return vanish && !onOffTagIn(rPr, 'w:specVanish') ? start + mark(content, '\uFDD1') : run
-      }),
-  )
+  return source
+    .replace(DEL_WRAPPER_RE, '')
+    .replace(/<w:rPrChange[\s>][\s\S]*?<\/w:rPrChange>/g, '')
+    .replace(MOVED_AWAY_RE, (xml) => mark(xml, '\uFDD0'))
+    .replace(RUN_RE, (run, start: string, rPr = '', content: string) => {
+      const vanish =
+        onOffTagIn(rPr, 'w:vanish') ?? vanishOf(tagAttr(rPr, 'w:rStyle', 'w:val')) ?? inherited
+      // a style separator (w:specVanish) stays visible
+      return vanish && !onOffTagIn(rPr, 'w:specVanish') ? start + mark(content, '\uFDD1') : run
+    })
+}
+
+/** The pieces a text read from a marked source (markLeftOut) has. */
+export function leftOutPieces(text: string): LeftOutText[] | undefined {
   let last = ''
   const pieces = text.split(/(?=[\uFDD0\uFDD1])|\uFDD2/).flatMap((part) => {
     const before = last.slice(-8)

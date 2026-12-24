@@ -53,6 +53,12 @@ function reviewed(): string {
     '>Plain cell</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENCELL</w:t></w:r>',
   )
   zip['word/document.xml'] = strToU8(xml)
+  xml = strFromU8(zip['word/footnotes.xml']!)
+  swap(
+    'supplier’s calorific value.</w:t></w:r>',
+    'supplier’s calorific value.</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENNOTE</w:t></w:r>',
+  )
+  zip['word/footnotes.xml'] = strToU8(xml)
   const path = join(tempDir(), 'reviewed.docx')
   writeFileSync(path, zipSync(zip))
   return path

@@ -1014,6 +1014,8 @@ export interface NoteInfo {
   id: string
   /** plain text, paragraphs joined with \n */
   text: string
+  /** what an export leaves out of the text, as Block.leftOut */
+  leftOut?: LeftOutText[]
   /** rich display runs (one group per paragraph); gone when an edit rebuilds the note as plain text */
   richParas?: NoteRun[][]
   /** no w:footnoteRef/w:endnoteRef run in the note body: Word renders the entry without a number mark */

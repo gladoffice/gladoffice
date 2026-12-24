@@ -152,7 +152,14 @@ describe('buildStandaloneHtml', () => {
     )
     const notes = {
       // the page has no mark of note 4
-      footnote: [note('4', 'UNMARKED'), note('1', 'First\n<second>'), note('2', 'DELETEDNOTE')],
+      footnote: [
+        note('4', 'UNMARKED'),
+        {
+          ...note('1', 'First SECRET\n<second>'),
+          leftOut: [{ text: ' SECRET', before: 'First', hidden: true }],
+        },
+        note('2', 'DELETEDNOTE'),
+      ],
       endnote: [note('1', 'The end')],
     }
     const page = new DOMParser().parseFromString(

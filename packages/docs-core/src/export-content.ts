@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // What an export hands to a reader (docs/spec/docs-export-lifecycle.md, What an export leaves
 // out), shared by Docs and the CLI.
-import type { FieldDisplay, Run, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
+import type {
+  FieldDisplay,
+  NoteInfo,
+  Run,
+  TableModel,
+  TextboxDisplay,
+} from '@gladoffice/docx-engine'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { runsToInline } from './editor/convert/to-pm-inline'
 import { tableModelToPmNode } from './editor/convert/to-pm'
@@ -100,8 +106,18 @@ export function readerContent<T extends ContentNode>(node: T): T {
   }
 }
 
+type DocumentNote = Pick<NoteInfo, 'id' | 'text' | 'leftOut'>
+
 /** The document's notes, whose text stands outside its content. */
-export type DocumentNotes = Partial<Record<NoteKind, { id: string; text: string }[]>>
+export type DocumentNotes = Partial<Record<NoteKind, DocumentNote[]>>
+
+const shownText = (text: string, leftOut: unknown): string =>
+  leftOutSplitter(leftOut)(text)
+    .map((part) => (part.before === undefined ? part.text : ''))
+    .join('')
+
+/** A note's text without its hidden and moved-away pieces. */
+export const noteText = ({ text, leftOut }: DocumentNote): string => shownText(text, leftOut)
 
 export type ExportNote = { label: string; text: string }
 
@@ -122,7 +138,7 @@ export function noteNumbering(notes: DocumentNotes = {}) {
   }
   const list = (): ExportNote[] =>
     (['footnote', 'endnote'] as const).flatMap((kind) => {
-      const texts = new Map(notes[kind]?.map(({ id, text }) => [`${kind}:${id}`, text]))
+      const texts = new Map(notes[kind]?.map((note) => [`${kind}:${note.id}`, noteText(note)]))
       return [...labels].flatMap(([key, label]) =>
         texts.has(key) ? { label, text: texts.get(key)! } : [],
       )

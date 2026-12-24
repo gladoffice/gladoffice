@@ -6,8 +6,7 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import type { NoteInfo } from '@gladoffice/docx-engine'
-import { notesHtml } from '@gladoffice/docs-core/export-content'
+import { noteText, notesHtml, type DocumentNotes } from '@gladoffice/docs-core/export-content'
 
 /** The same serialized document and resources, inline or laid out as a website folder. */
 export async function htmlExportFiles(
@@ -446,7 +445,7 @@ interface HtmlExportOptions {
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
   /** the document's notes: those whose marks are written follow the text */
-  notes?: Record<NoteKind, Pick<NoteInfo, 'id' | 'text'>[]>
+  notes?: DocumentNotes
 }
 
 type NoteKind = 'footnote' | 'endnote'
@@ -553,11 +552,11 @@ type StyleElement = (el: Element) => (typeof STYLE_ELEMENTS)[string] | undefined
 function markedNote(el: HTMLElement, walk: Walk): { anchor: string; first: boolean } | null {
   const { noteRef: id, noteKind } = el.dataset
   const kind: NoteKind = noteKind === 'endnote' ? 'endnote' : 'footnote'
-  const note = id === undefined ? undefined : walk.notes?.[kind].find((n) => n.id === id)
+  const note = id === undefined ? undefined : walk.notes?.[kind]?.find((n) => n.id === id)
   if (!note) return null
   const anchor = `${kind}-${id}`
   const first = !walk.marked.some((n) => n.anchor === anchor)
-  if (first) walk.marked.push({ kind, anchor, label: el.textContent ?? '', text: note.text })
+  if (first) walk.marked.push({ kind, anchor, label: el.textContent ?? '', text: noteText(note) })
   return { anchor, first }
 }
 
