@@ -9,6 +9,7 @@ import { zlibSync } from 'fflate'
 import { latin1 as text, tiffAt, viewOf } from './ifd'
 import type { SaveOptions } from './save-options'
 import { ICC_ID, isRgbProfile, jpegParts, tiffPage, XMP_ID } from './losses'
+import { dropKeywords, iptcWithout, withoutPeople } from './people'
 import { pngParts, withChunksAfterHead, withPngChunks } from './png-info'
 
 /** a TIFF tag: its number, its field type and its bytes, or its numbers (SHORT and RATIONAL) */
@@ -53,9 +54,13 @@ const PSD_GUIDES = [1092, 1097]
 
 /**
  * the EXIF block for an upright picture, without its thumbnail (the picture before the edit);
- * `converted` samples are sRGB, whatever the camera wrote
+ * `converted` samples are sRGB, whatever the camera wrote; no keyword names one of `gone`
  */
-function uprightExif(block: Uint8Array, converted: boolean): Uint8Array | undefined {
+function uprightExif(
+  block: Uint8Array,
+  converted: boolean,
+  gone: ReadonlySet<string>,
+): Uint8Array | undefined {
   const b = block.slice()
   const head = tiffAt(b, 0)
   const main = head?.tiff.ifd(head.first)
@@ -63,6 +68,8 @@ function uprightExif(block: Uint8Array, converted: boolean): Uint8Array | undefi
   const { tiff, first } = head
   const orientation = main.entries.get(0x112)
   if (orientation) viewOf(b).setUint16(orientation.at, 1, tiff.le)
+  const keywords = main.entries.get(0x9c9e)
+  if (keywords) dropKeywords(b.subarray(keywords.at, keywords.at + keywords.count), gone)
   const thumbnail = main.next ? tiff.ifd(main.next) : null
   // the offset and the length of the thumbnail: a JPEG's, or an uncompressed one's strips
   for (const [offsets, lengths] of [
@@ -93,14 +100,10 @@ function uprightExif(block: Uint8Array, converted: boolean): Uint8Array | undefi
  * the XMP packet for an upright picture, without what the saved file has not: thumbnails, an
  * extended part, a motion photo's video, a gain map, and our own PSD's texts and paper (psd-text.ts);
  * nor what repeats the picture's layers, which an edit may have taken out: the words of Photoshop's
- * type layers, its log of the edits, the files and documents placed in it; nor, once the picture is
- * `moved` (`PictureDoc.moved`), the people marked in it, one of whom may be cut out
+ * type layers, its log of the edits, the files and documents placed in it
  */
-function uprightXmp(packet: Uint8Array, moved: boolean): Uint8Array {
-  const xml = new TextDecoder().decode(packet)
-  const out = (
-    moved ? xml.replace(/<(mwg-rs:Regions|MP:RegionInfo)\b[^>]*>[\s\S]*?<\/\1>/g, '') : xml
-  )
+const uprightXmp = (xml: string): string =>
+  xml
     .replace(/(tiff:Orientation(?:=["']|>))\d/g, (_, name: string) => `${name}1`)
     .replace(
       /<((?:xmp|xap):(?:Thumbnails|PageInfo)|(?:xmp|xap)MM:(?:Ingredients|Manifest|Pantry)|photoshop:(?:TextLayers|DocumentAncestors|History)|Container:Directory)\b[^>]*>[\s\S]*?<\/\1>/g,
@@ -112,8 +115,6 @@ function uprightXmp(packet: Uint8Array, moved: boolean): Uint8Array {
       '',
     )
     .replace(/<rdf:Description rdf:about="" xmlns:gladoffice="[^"]*"><\/rdf:Description>/g, '')
-  return out === xml ? packet : new TextEncoder().encode(out)
-}
 
 /** the image resources in `b` from `at` to `end`: the data of each by its number */
 function resourcesIn(b: Uint8Array, at: number, end: number): Map<number, Uint8Array> {
@@ -432,9 +433,14 @@ export function carried(
 
 function withParts(bytes: Uint8Array, parts: Parts, moved: boolean): Uint8Array {
   const icc = parts.icc && isRgbProfile(parts.icc) ? parts.icc : undefined
-  const exif = parts.exif && uprightExif(parts.exif, !!parts.converted)
-  const xmp = parts.xmp && uprightXmp(parts.xmp, moved)
-  const { iptc, settings, density, tags = [] } = parts
+  const packet = new TextDecoder().decode(parts.xmp)
+  // one of the people marked in it may be cut out
+  const { xml, names } = moved ? withoutPeople(packet) : { xml: packet, names: new Set<string>() }
+  const upright = uprightXmp(xml)
+  const xmp = upright === packet ? parts.xmp : new TextEncoder().encode(upright)
+  const exif = parts.exif && uprightExif(parts.exif, !!parts.converted, names)
+  const iptc = parts.iptc && iptcWithout(parts.iptc, names)
+  const { settings, density, tags = [] } = parts
   if (tiffAt(bytes, 0)) {
     if (xmp) tags.push([XMP_TAG, 1, xmp])
     if (iptc) tags.push([IPTC_TAG, 7, iptc])

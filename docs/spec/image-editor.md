@@ -5224,10 +5224,15 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     picture's content: the words of Photoshop's type layers (`photoshop:TextLayers`), its log of
     the edits, and the documents and files placed in it (who made the picture and its rights
     stay). So is what the XMP says of a motion
-    photo's video and a gain map, which are not in the saved file. The people marked in the
-    picture (their names and places in the XMP, `mwg-rs:Regions` and `MP:RegionInfo`) go once it was cropped,
-    turned, flipped or given another canvas size (`PictureDoc.moved`, which undo takes back), as someone cut
-    out would still be named; scaling keeps them, as the places are shares of the picture. Where the browser converted
+    photo's video and a gain map, which are not in the saved file. The people named or marked
+    in the picture go once it was cropped, turned, flipped or given another canvas size
+    (`PictureDoc.moved`, which undo takes back), as someone cut out would still be named: every XMP
+    field of the one list in `src/formats/people.ts` (the regions of Lightroom, digiKam, Windows, ACDSee and
+    IPTC, and the lists of people), and the keywords in XMP, IPTC and EXIF that repeat the name of a
+    region. A name that is only a keyword stays, as nothing says that it is a person's. Scaling
+    keeps them all, as the places are shares of the picture. The XMP and EXIF that ImageMagick
+    writes into a PNG's text chunks (`Raw profile type xmp`, `exif` and `APP1`) are read as the PNG's own,
+    and saved as such. Where the browser converted
     the pixels by a profile, the EXIF says sRGB.
   - **Colour profile:** where our reader hands on the samples as stored (TIFF, PSD, and the
     command line's PNG), an RGB profile goes into the saved JPEG, WebP, PNG, TIFF or PSD. Where
@@ -5286,6 +5291,9 @@ editor's own XMP`, `a JPEG keeps its IPTC, without Photoshop's other data`, `a T
 resolution in the saved file's byte order`, `XMP and EXIF say nothing of parts and colours the
 saved file has not`, `XMP keeps who made the picture and no words or pictures of its
 layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `the browser's own sRGB profile gives way to the carried one`;
+    (`tests/people.test.ts`): `a JPEG names nobody in it once it was cut or turned` (and a PNG, TIFF and
+    PSD), `IPTC and EXIF keywords go only where a region has their name`, `a PNG's XMP and EXIF in
+ImageMagick's text chunks are treated as its own`;
     (`tests/open-notices.test.ts`): `a PSD says what it keeps though the picture shows without it, and
 saves in place`, `every Save of the tab carries what the opened file held,
 not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`, `the people marked in a photo go once it is cut or turned, and stay when it is scaled`), `a photo with an HDR gain map says so and saves in place, a
