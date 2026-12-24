@@ -74,7 +74,7 @@ describe('Name Manager', () => {
     const add = (length: number) =>
       controller(f).handleDefinedNameAction({
         kind: 'add',
-        name: `N${length}`,
+        name: 'Long',
         ref: `="${'x'.repeat(length)}"`,
         sheetId: null,
       })
