@@ -12,8 +12,9 @@ Part of [editors.md](../editors.md); the other rules of Sheets are in
   already loaded and in those still in the file, and in formulas. A plain `e` is not found
   inside an `é`.
 - Replace and Replace All change exactly the letters found and leave the rest of the cell as it
-  is stored. The assistant's and the CLI's replace share the replacing
-  (`replaceOccurrences`), not yet the finding.
+  is stored. The assistant's `find_cells` and its replace over a large range
+  find the same letters; a replace of up to 2,000 cells and the CLI's share the replacing
+  (`replaceOccurrences`), not yet the finding (`expandToPrimitiveOps`).
 - Replace of a rich text ends when the new text holds the old one (`caf` by `cafe`): Univer's own
   searched the new text again, without an end, and froze the tab.
 - Univer compares the loaded cells itself:
@@ -21,7 +22,8 @@ Part of [editors.md](../editors.md); the other rules of Sheets are in
 - Acceptance (unit): `an accent stored as its own character is found in the file's cells`,
   `Replace changes exactly the accented letters found` (`apps/sheets/tests/lazy-find.test.ts`),
   `Univer finds and replaces an accent stored as its own character`
-  (`apps/sheets/tests/find-accents.test.ts`).
+  (`apps/sheets/tests/find-accents.test.ts`), `finds an accent stored as its own character`
+  (`apps/sheets/tests/workbook-search.test.ts`).
 
 ### Page Break Preview
 

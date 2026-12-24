@@ -29,14 +29,13 @@ import {
   FOLDER_LIMITS,
   foldName,
   GLAD_MEDIA,
-  HASH_NAMED,
   namesOf,
   PackageOverLimits,
   type ListedName,
   type PackageFormat,
 } from '@gladoffice/platform/package-entries'
-import { writeAll, type FolderFiles, type FolderWrite } from '@gladoffice/platform/folder-writes'
-import { sameBytes } from '@gladoffice/platform/same-bytes'
+import { isLeftover, writeAll } from '@gladoffice/platform/folder-writes'
+import type { FolderFiles, FolderWrite } from '@gladoffice/platform/folder-writes'
 import {
   assertSameKind,
   isFolderJunk,
@@ -700,19 +699,9 @@ export async function writePackageFolder(
     const given = entries.get(name)!
     const there = listing.stamps.get(name)
     // a file the previous manifest does not list is never written over nor made the
-    // package's, even with the same bytes, but for what a stopped save left under the name of
-    // its own bytes: those bytes, or a file still empty
-    if (there && !owns(name)) {
-      const left =
-        HASH_NAMED.test(name) &&
-        (there.size === 0 ||
-          (there.size === given.byteLength && sameBytes(await read(name), given)))
-      if (!left)
-        throw anotherName(
-          name,
-          "a file the folder's previous manifest does not list is in its place",
-        )
-    }
+    // package's, even with the same bytes, but for what a stopped save left
+    if (there && !owns(name) && !(await isLeftover(name, there.size, given, () => read(name))))
+      throw anotherName(name, "a file the folder's previous manifest does not list is in its place")
     // a medium is named by its bytes' hash: the same name at the same listed size holds the
     // same bytes, never read; at another size it is written again (a damaged one repaired);
     // a text file a checkout gave CRLF line ends keeps them, and is not written for them

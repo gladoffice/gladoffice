@@ -303,6 +303,10 @@ export const pl = {
     'Formuła zarejestrowana — zostanie zapisana w pliku, ale wynik na ekranie może być niekompletny, ponieważ ten duży skoroszyt jest ładowany częściowo strumieniowo.',
   appFormulaTooExpensive:
     'Ta formuła przelicza duży zakres osobno dla każdego elementu — obliczenia zawiesiłyby aplikację, więc zostały anulowane. Zawęź zakres odwołań i spróbuj ponownie.',
+  appMergeCleared:
+    'Scalanie zachowuje tylko pierwszą wartość. {count, plural, one {Wyczyszczono # komórkę} few {Wyczyszczono # komórki} many {Wyczyszczono # komórek} other {Wyczyszczono # komórki}}. Cofnięcie przywróci wartości.',
+  appMergeClearedNoUndo:
+    'Scalanie zachowuje tylko pierwszą wartość. {count, plural, one {Wyczyszczono # komórkę} few {Wyczyszczono # komórki} many {Wyczyszczono # komórek} other {Wyczyszczono # komórki}}. Ta operacja jest zbyt duża, aby ją cofnąć.',
   appPivotSheetNoStructural:
     'Ten arkusz zawiera tabelę przestawną — zmiany strukturalne nie są jeszcze obsługiwane.',
   appPivotSourceNoStructural:

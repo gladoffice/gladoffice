@@ -110,6 +110,12 @@ interface GatewayBuildInput {
     sheetName: string,
     bounds: RangeBounds,
   ) => Promise<Map<string, { value: PivotScalar; isError: boolean }>>
+  /** the workbook after the batch with the results of the formulas in `areas` (xlsx-op-values.ts) */
+  withValues: (
+    sheetId: string,
+    areas: RangeBounds[],
+    reject: (message: string) => never,
+  ) => Promise<WorkbookSnapshot>
 }
 
 const MAX_SPARKLINES_PER_OP = 200
@@ -800,10 +806,24 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       v.chartPath && visualEdits.get(v.id)?.remove ? [v.chartPath] : [],
     ),
   )
-  const filterStates: SheetFilterState[] = [...filters].map(([sheetName, draft]) => {
-    const state = sheetAfter([...namesById].find(([, n]) => n === sheetName)?.[0] ?? '')
+  const filterStates: SheetFilterState[] = []
+  for (const [sheetName, draft] of filters) {
+    const sheetId = [...namesById].find(([, n]) => n === sheetName)?.[0] ?? ''
+    const areas = [...draft.columns.keys()].map((colId) => {
+      const column = draft.range.startColumn + colId
+      return { ...draft.range, startColumn: column, endColumn: column }
+    })
+    const at = ops
+      .filter((op) => op.op === 'setFilterCriteria' && name(op.sheetId) === sheetName)
+      .at(-1)
+    const valued = areas.length
+      ? await input.withValues(sheetId, areas, (message) =>
+          reject(at!.__index, 'setFilterCriteria', message),
+        )
+      : after
+    const state = valued.sheets.find((s) => s.id === sheetId)
     const hiddenRows = draft.cleared ? [] : filteredRows(draft, state)
-    return {
+    filterStates.push({
       sheetName,
       filter: draft.cleared
         ? null
@@ -813,8 +833,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           },
       hiddenRows,
       visibilityRange: draft.range,
-    }
-  })
+    })
+  }
 
   return {
     hyperlinkEdits: [...hyperlinks].map(([sheetName, edits]) => ({ sheetName, edits })),

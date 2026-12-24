@@ -19,6 +19,7 @@ import { dkBackground } from './dark-page'
 import { runBorderDecls } from './run-border'
 import { fillInk } from './shading-ink'
 import { safeLinkHref } from './link-actions'
+import { pasteReader } from './paste-source'
 import { hexColor, textColorDecls } from './text-color'
 import {
   protectedHasFormatRevision,
@@ -542,8 +543,8 @@ export const DocPtabMark = Mark.create({
 })
 
 /** An inline content control (w:sdt in a paragraph): `pr`/`endPr` are its properties as
- * written, `text` what it held when read (docs-source-roundtrip.md). Never made from
- * pasted HTML: it has no parse rule. */
+ * written, `text` what it held when read (docs-source-roundtrip.md). Pasted HTML gives none of
+ * them: Word's own control there is made anew from its title and tag (paste-word.ts). */
 export const InlineSdtMark = Mark.create({
   name: 'inlineSdt',
   inclusive: false,
@@ -555,6 +556,9 @@ export const InlineSdtMark = Mark.create({
       text: { default: '' },
       parent: { default: null },
     }
+  },
+  parseHTML() {
+    return [{ tag: '*', getAttrs: (el) => pasteReader.control(el) }]
   },
   renderHTML() {
     return ['span', { 'data-inline-sdt': '' }, 0]

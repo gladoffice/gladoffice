@@ -64,6 +64,16 @@ describe('findWorkbookCells: demo workbook', () => {
     expect(result.truncated).toBe(false)
   })
 
+  it('finds an accent stored as its own character', async () => {
+    const cells = { A1: { value: 'Cafe\u0301' }, A2: { value: 'caf\u00e9' }, A3: { value: 'cafe' } }
+    const sheets = [{ id: 's', name: 'S', cells }]
+    const found = async (query: string) =>
+      (await findWorkbookCells(demoCtx(sheets), options({ query }))).matches.map((m) => m.address)
+    expect(await found('caf\u00e9')).toEqual(['A1', 'A2'])
+    expect(await found('cafe\u0301')).toEqual(['A1', 'A2'])
+    expect(await found('cafe')).toEqual(['A3'])
+  })
+
   it('restricts matching to formulas when asked', async () => {
     const result = await findWorkbookCells(
       demoCtx(DEMO_SHEETS),

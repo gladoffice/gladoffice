@@ -171,6 +171,31 @@ paragraph is drawn from the column, and a drop, a nudge or an alignment writes i
 from the column and is drawn where it landed. A Position gallery place lines up with the
 margin's edges or centre likewise.
 
+A picture alone in its paragraph (a picture block) keeps the same frame (2026-12-24). An offset
+always counts from the base its anchor names, on the page, in a drag and in the file, and the
+column is the paragraph without its indents. One function (`pictureX`, `protected-box-spec.ts`)
+turns an X into its place on the page for blocks and run pictures, whatever the wrap. A drag adds
+its distance to the offset the picture has and keeps its bases: one placed vertically from the
+page or a margin stays with its anchor paragraph. A picture without an offset (in line with text,
+aligned, or new) is measured from the column where it is drawn, so out of an indented paragraph it
+lands where it is dropped, and the save writes that place; an anchored text box is measured the
+same way. Set in line with text or given a gallery place, a picture gives up its offset and the
+base it counted from together (`NO_OWN_PLACE`). Not yet: a block's page-edge X in a
+later text column, and the bases the parse does not hand on (`character`, `leftMargin`,
+`rightMargin`, `insideMargin`, `outsideMargin`), which are drawn from the column.
+
+Acceptance (`apps/docs/tests/block-picture-frame.test.ts`):
+
+- `a picture dragged out of an indented paragraph lands where it is dropped`
+- `a wrapped picture block placed from the page edge is drawn from it`
+- `a picture block placed from the page keeps that base through a drag and its save`
+- `a picture block aligned in the margin saves the place it is dragged to`
+- `a picture placed from the page, then <change>, forgets the page`
+- `a text box aligned <side>, drawn at <x>, is dragged from there`
+- `a new picture saves the place it is dragged to`
+- E2E (`e2e/web/docs-picture-select.spec.ts`): `Docs a picture block dragged out of an indented
+paragraph lands where it is dropped, and saves and reopens there`
+
 Align Left, Center and Right on a floating run picture place it at the left of its column,
 centred in it or at its right, the paragraph's indents not counted: a horizontal move written
 like a drag's, with its anchor and vertical position kept. The pressed button is the one the picture sits at. A run picture in

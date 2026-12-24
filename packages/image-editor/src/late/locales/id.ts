@@ -277,6 +277,8 @@ export default {
   lossMotion: 'video dari foto bergerak',
   lossHdr:
     'Penyimpanan tidak menyertakan peta gain HDR, sehingga foto tampak kurang terang di layar HDR.',
+  restoredFlat:
+    'Dipulihkan dari salinan pemulihan. Lapisan penyesuaian berikut kini berupa piksel: {layers}',
   lossColors:
     'Warna di luar sRGB telah dikonversi ke sRGB; penyimpanan menulis warna hasil konversi.',
 } satisfies Record<keyof typeof en, string>

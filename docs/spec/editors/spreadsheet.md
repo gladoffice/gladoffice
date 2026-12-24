@@ -112,6 +112,21 @@ and apart, and the cache says it holds long text`; (browser,
   `e2e/web/sheets-duplicate-filtered.spec.ts`) `a duplicated sheet with a 25-character name saves
 and opens again`.
 
+- **Merging cells (decision 2026-12-24):** Merge & Center, Merge Across and Merge Cells keep the
+  first value of each merged range, in its corner, and clear the others, as Excel does. When a
+  command clears at least one filled cell (a value or a formula; an empty text and a format are
+  none), one notice says how many and that Undo brings them back, or that the change is too large
+  to undo. There is no dialog, and no notice when nothing is lost, on Undo or on Redo. Every way
+  in merges through `mergeRange` (`apps/sheets/src/renderer/workbook-ops.ts`), which counts the
+  filled cells before and after, so a refused merge says nothing. In a workbook that streams, only
+  the cells loaded so far are counted. The assistant's result: sheets-agent.md, Edits and undo.
+  Acceptance (`apps/sheets/tests/merge-notice.test.ts`): `merge:center says once how many cells it
+cleared, and Undo brings them back` (also `merge:cells`), `Merge Across counts the cells of all its
+rows in one notice`, `one cleared cell is said in the singular, and a formula counts whatever it
+shows`, `merge:center says nothing when no value is lost` (also `cells`, `across`), `a merge that is
+refused says nothing about cleared cells`, `a merge too large for the undo history does not promise
+Undo`.
+
 - **Closing a workbook (2026-12-15):** the editor disposes Univer through one helper
   (`disposeUniver`, `apps/sheets/src/renderer/univer-dispose.ts`, which the Sheets tests
   use too). A workbook closed within a second of a formula calculation starting raised an
@@ -668,7 +683,7 @@ last column (XFD) are LET names, not a column range`.
   1.87e-8 under ten decimals is 0.0000000187), `#` decimals dropping their trailing zeros
   (3174499.9999999995 under `#0.#################` is `3174500.`, the point kept as Excel
   keeps it), a scientific pattern rounds its mantissa the same way (1035 under `0.00E+00` is
-  `1.04E+03`, in `TEXT` too), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
+  `1.04E+03`, in `TEXT` too, and in the section of the value's sign), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
   02 to 10) gives that script's digits (123 under `[$-3000401]0` is U+0661 U+0662 U+0663;
   Persian 03 under an Arabic locale is the Eastern Arabic digits, as LibreOffice reads it); a
   `[$-411]` date spells out the Japanese era (`g` its letter, `gg` its first character, `ggg`

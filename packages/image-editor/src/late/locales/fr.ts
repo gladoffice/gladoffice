@@ -278,6 +278,8 @@ export default {
   lossMotion: 'la vidéo de la photo animée',
   lossHdr:
     'L’enregistrement omet la carte de gain HDR ; la photo paraît donc moins lumineuse sur un écran HDR.',
+  restoredFlat:
+    'Restauré à partir d’une copie de récupération. Ces calques de réglage sont désormais des pixels : {layers}',
   lossColors:
     'Les couleurs hors sRGB ont été converties en sRGB ; l’enregistrement écrit les couleurs converties.',
 } satisfies Record<keyof typeof en, string>

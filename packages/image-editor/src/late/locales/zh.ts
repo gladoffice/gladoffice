@@ -266,5 +266,6 @@ export default {
   lossComps: '图层复合',
   lossMotion: '动态照片中的视频',
   lossHdr: '保存时不会保留HDR增益图，因此照片在HDR屏幕上看起来没有那么亮。',
+  restoredFlat: '已从恢复副本还原。以下调整图层现在已变为像素：{layers}',
   lossColors: 'sRGB以外的颜色已转换为sRGB；保存时写入的是转换后的颜色。',
 } satisfies Record<keyof typeof en, string>

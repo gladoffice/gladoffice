@@ -4,8 +4,8 @@
 // Mounted when a run picture is first selected (run-picture-plugin.ts).
 import type { EditorView } from '@tiptap/pm/view'
 import { selectedPicture, setPictureAttrs } from '../run-picture'
-import { resizeGeometry } from './pictures'
-import { imgAt, zoomOf } from './run-picture-plugin'
+import { resizeGeometry, zoomOf } from './pictures'
+import { imgAt } from './run-picture-plugin'
 
 const DIRECTIONS = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
 

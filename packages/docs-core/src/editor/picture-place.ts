@@ -5,7 +5,13 @@ import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection, type Transaction } from '@tiptap/pm/state'
 import { drawingRunImage } from '@gladoffice/docx-engine'
-import { DISPLAY_FIELDS, runPictureAttrs, selectedPicture, type Attrs } from './run-picture'
+import {
+  DISPLAY_FIELDS,
+  NO_OWN_PLACE,
+  runPictureAttrs,
+  selectedPicture,
+  type Attrs,
+} from './run-picture'
 
 export type PlaceH = 'left' | 'center' | 'right'
 export type PlaceV = 'top' | 'center' | 'bottom'
@@ -13,11 +19,10 @@ export type PlaceV = 'top' | 'center' | 'bottom'
 /** the place in the block picture's attribute names: square wrapping, on the right for the
  *  right-hand places, and the place aligned in the margin */
 const placeAttrs = (h: PlaceH, v: PlaceV): Attrs => ({
+  ...NO_OWN_PLACE,
   imageWrap: h === 'right' ? 'square-right' : 'square-left',
   imagePosH: h,
   imagePosV: v,
-  imageOffsetXEmu: null,
-  imageOffsetYEmu: null,
 })
 
 const aligned = (xml: string, tag: string, align: string) =>
