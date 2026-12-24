@@ -202,3 +202,17 @@ export function imageSizeOf(dataUrl: string): Promise<{ width: number; height: n
     img.src = dataUrl
   })
 }
+
+/** top-level index of the block containing the caret (doc end as fallback);
+ *  a frozen scope wins over the live caret — it is what the prompt described */
+export function getCursorBlockIndex(editor: Editor, scope?: SelectionScope | null): number {
+  if (scope) return Math.min(Math.max(scope.endIndex, 0), editor.state.doc.childCount - 1)
+  const { from } = editor.state.selection
+  let result = editor.state.doc.childCount - 1
+  let index = 0
+  editor.state.doc.forEach((node, offset) => {
+    if (from >= offset && from <= offset + node.nodeSize) result = index
+    index++
+  })
+  return result
+}
