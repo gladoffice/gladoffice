@@ -157,11 +157,15 @@ Wrap decides what a line does that grows as it is typed: off (the default), it w
 right; on, it is broken again within the box. An edit that takes out a line end of a paragraph
 (words replaced across it, Delete at the end of a line) joins two lines the document had
 broken, so with Wrap off as well they are broken again within the width the paragraph had, in
-the same undo step, when they would be wider. The other lines keep their breaks. Tests
-(`apps/pdf/tests/app/cov-edit-text-overlay.test.ts`): `Wrap: off breaks lines that an edit
-joined within the paragraph's width, while typing` and `… when the edit ends`, `Wrap: off leaves
-an edited run that outgrew its box as it is`; `pdf words replaced across a line end stay in the
-paragraph` (`e2e/web/pdf-edit.spec.ts`).
+the same undo step, when they would be wider. The other lines keep their breaks, and every line
+its own left edge, as lines are centred, indented or hanging in a list: what is broken off a
+joined line goes to the edge its words had before, what is broken off another line to that
+line's. Tests (`apps/pdf/tests/app/cov-edit-text-overlay.test.ts`): `Wrap: off breaks lines that
+an edit joined within the paragraph's width, while typing` and `… when the edit ends`, `Wrap: off
+leaves an edited run that outgrew its box as it is`; `…: a joined line too wide is broken, its
+rest at the edge its words had, the others stay` for centred lines, a first line indented and a
+hanging list (`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
+a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font
 (fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile
