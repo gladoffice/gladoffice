@@ -135,7 +135,9 @@ async function preloadEntireWorkbookInner(
             range,
           })
         }
-      } catch {
+      } catch (error: unknown) {
+        if (lazyWorkbookRef.current === state)
+          setMessage(error instanceof Error ? error.message : t('appReadRangeFailed'))
         return
       }
       if (lazyWorkbookRef.current !== state) return
