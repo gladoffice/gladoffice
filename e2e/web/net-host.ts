@@ -54,6 +54,9 @@ export class TestNetwork {
   slow: Slow[] = []
   /** responses that send headers and then stay open without body bytes */
   stall: ((url: URL) => boolean)[] = []
+  /** files not delivered until `release`, as on a slow line, however fast the machine is */
+  hold: ((url: URL) => boolean)[] = []
+  private held: { url: URL; send: () => void }[] = []
   /** the origins whose connections are refused at once; every site while `down` */
   private downSites = new Set<string>()
   private downFiles: ((url: URL) => boolean)[] = []
@@ -123,6 +126,17 @@ export class TestNetwork {
     this.downFiles = []
     this.slow = []
     this.stall = []
+    this.release()
+  }
+
+  /** Deliver the held files matching `test` (all without), and hold them no more. */
+  release(test?: (url: URL) => boolean): void {
+    this.hold = test ? this.hold.filter((one) => one !== test) : []
+    const [ready, still] = [true, false].map((now) =>
+      this.held.filter(({ url }) => (!test || test(url)) === now),
+    )
+    this.held = still!
+    for (const { send } of ready!) send()
   }
 
   /** Whether a response matching `test` is being sent and has sent at least `bytes`. */
@@ -165,6 +179,15 @@ export class TestNetwork {
       this.sending.set(response, url)
       response.flushHeaders()
       response.on('close', () => this.sending.delete(response))
+      return
+    }
+    if (this.hold.some((test) => test(url))) {
+      this.sending.set(response, url)
+      response.on('close', () => this.sending.delete(response))
+      this.held.push({
+        url,
+        send: () => void (this.sending.delete(response) && response.end(file)),
+      })
       return
     }
     const slow = this.slow.find((rule) => rule.test(url))

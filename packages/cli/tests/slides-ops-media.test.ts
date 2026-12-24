@@ -10,7 +10,6 @@ import {
   copyElementData,
   copySlide,
   extractMergeSlideSource,
-  model3dPartOf,
   openPptx,
   type PictureElement,
   type TextElement,
@@ -67,7 +66,7 @@ describe('slides ops: duplicate, paste and import', () => {
       deck = await readDeck(file)
       expect(deck.slides).toBe(7)
       const copy = deck.pages[4].elements
-      expect(copy.map((e: { type: string }) => e.type)).toEqual(['text', 'shape', 'picture'])
+      expect(copy.map((e: { type: string }) => e.type)).toEqual(['text', 'text', 'picture'])
       expect(copy.every((e: { text?: string }) => !e.text)).toBe(true)
     },
     T,
@@ -177,7 +176,7 @@ describe('slides ops: duplicate, paste and import', () => {
       const els = (await model(file)).slides[4]!.elements
       expect(els).toHaveLength(4)
       const source = slide.elements
-      const text = els.find((e) => e.type === 'shape') as TextElement
+      const text = els[2] as TextElement
       expect(text.text!.paragraphs[0]!.runs[0]!.text).toBe('Key Results')
       expect(text.transform.offset.x).toBe(named(source, 'TextBox 2').transform.offset.x + INCH)
       const pic = els.find((e) => e.type === 'picture') as PictureElement
@@ -276,8 +275,8 @@ describe('slides ops: media and pictures', () => {
       const pic = els[2] as PictureElement
       expect(pic.type).toBe('picture')
       expect(pic.transform.offset).toEqual(box)
-      // the poster picture names the model part, which holds the GLB's bytes
-      const path = model3dPartOf(pic)!
+      // the poster picture stands for the model part, which holds the GLB's bytes
+      const path = pic.model3d!.target!
       expect(path).toMatch(/^ppt\/media\/[^/]+\.glb$/)
       const zip = await JSZip.loadAsync(readFileSync(file))
       const glb = await zip.file(path)!.async('uint8array')

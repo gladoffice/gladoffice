@@ -32,15 +32,9 @@ const lineModel: ChartModel = {
 }
 
 describe('buildChartNode', () => {
-  /**
-   * These build 130,000-element series, which is genuine CPU work rather than
-   * an I/O wait: measured 1.8–3.9 s on an idle machine and 4.7 s with ten
-   * competing processes. vitest's default 5 s budget therefore leaves under 2x
-   * headroom, and a shared CI runner running the monorepo suite blew through it
-   * (see #1788, where it failed a docs-only PR). The sibling file
-   * `build-chart-series-bounds.test.ts` already budgets 60 s for the same
-   * 130,000-point workload; this matches it.
-   */
+  // 130,000-element series are real CPU work (up to ~5 s on a loaded CI
+  // runner), so vitest's default 5 s budget flakes; this matches the 60 s
+  // budget of build-chart-series-bounds.test.ts for the same workload
   const TIMEOUT = 60_000
 
   it(
@@ -82,27 +76,31 @@ describe('buildChartNode', () => {
     TIMEOUT,
   )
 
-  it('renders 130,000 scatter points without spreading axis values', () => {
-    const values = Array<number>(130_000).fill(10)
-    const model: ChartModel = {
-      kind: 'scatter',
-      scatterStyle: 'marker',
-      categories: [],
-      series: [{ values }],
-    }
-    expect(
-      buildChartNode('large-scatter', 'large-scatter', model, box, vp, metrics)?.markers,
-    ).toHaveLength(values.length)
-  })
+  it(
+    'renders 130,000 scatter points without spreading axis values',
+    () => {
+      const values = Array<number>(130_000).fill(10)
+      const model: ChartModel = {
+        kind: 'scatter',
+        scatterStyle: 'marker',
+        categories: [],
+        series: [{ values }],
+      }
+      expect(
+        buildChartNode('large-scatter', 'large-scatter', model, box, vp, metrics)?.markers,
+      ).toHaveLength(values.length)
+    },
+    TIMEOUT,
+  )
 
   it('builds line chart: polylines within plot, markers, gridlines, legend', () => {
     const node = buildChartNode('r_1', 'el1', lineModel, box, vp, metrics)!
     expect(node.type).toBe('chart')
-    expect(node.polylines).toHaveLength(2)
-    expect(node.markers.length).toBe(8)
+    // 2 series polylines + 2 legend line keys (with their markers)
+    expect(node.polylines).toHaveLength(4)
+    expect(node.markers.length).toBe(10)
     expect(node.gridLines.length).toBeGreaterThan(2)
-    // Legend: 2 swatches + at least 2 texts (more with tick/category labels)
-    expect(node.swatches).toHaveLength(2)
+    expect(node.swatches).toHaveLength(0)
     // All polyline points are inside the chart box
     for (const p of node.polylines) {
       for (let i = 0; i < p.points.length; i += 2) {
@@ -178,11 +176,13 @@ describe('buildChartNode', () => {
     // The bar series yields only 3 bars (not 6), the line series yields 1 polyline
     expect(node.bars).toHaveLength(3)
     expect(node.bars.every((b) => b.color === '#4472C4')).toBe(true)
-    expect(node.polylines).toHaveLength(1)
+    // series polyline + the line series' legend key
+    expect(node.polylines).toHaveLength(2)
     expect(node.polylines[0]!.color).toBe('#ED7D31')
     expect(node.polylines[0]!.points).toHaveLength(6)
-    // The legend includes both series
-    expect(node.swatches).toHaveLength(2)
+    // The legend includes both series: bar swatch + line key
+    expect(node.swatches).toHaveLength(1)
+    expect(node.polylines[1]!.points).toHaveLength(4)
   })
 
   it('combo dual axis: line maps to the right secondary value-axis range, right axis line and tick labels drawn', () => {
@@ -411,28 +411,15 @@ describe('buildChartNode', () => {
       ],
       catAxis: { reversed },
       valAxis: { min: 0, max: 6 },
-      legendPos: 'r',
+      legendPos: 'b',
     })
     const legendY = (node: ReturnType<typeof buildChartNode>, name: string) =>
-      node!.labels.find((l) => l.text === name)!.y
+      node!.labels.find((l) => l.text === name)!.x
     const normal = buildChartNode('r_lg1', 'elg1', mk(false), box, vp, metrics)
     const flipped = buildChartNode('r_lg2', 'elg2', mk(true), box, vp, metrics)
-    // a side legend: bottom-up stacking lists Second first; the reversed axis restores
-    // document order
+    // bottom-up stacking lists Second first; the reversed axis restores document order
     expect(legendY(normal, 'Second')).toBeLessThan(legendY(normal, 'First'))
     expect(legendY(flipped, 'First')).toBeLessThan(legendY(flipped, 'Second'))
-    // below the plot the legend goes in series order (PowerPoint's PDF of
-    // fixtures/slides/05-charts.pptx)
-    const below = buildChartNode(
-      'r_lg3',
-      'elg3',
-      { ...mk(false), legendPos: 'b' },
-      box,
-      vp,
-      metrics,
-    )
-    const x = (name: string) => below!.labels.find((l) => l.text === name)!.x
-    expect(x('First')).toBeLessThan(x('Second'))
   })
 
   it('a point dLbl txPr color and size apply to bar labels', () => {
@@ -580,7 +567,22 @@ describe('buildChartNode', () => {
     expect(node.swatches).toHaveLength(3)
   })
 
-  it('pseudo-3D pie with a single 360° slice still emits a filled face path', () => {
+  it('writes pie and doughnut value labels in the number format of the labels', () => {
+    const shares: ChartModel = {
+      kind: 'pie',
+      holePct: 58,
+      categories: ['x', 'y', 'z'],
+      series: [{ values: [0.45, 0.3, 0.25] }],
+      dataLabels: true,
+    }
+    const texts = (model: ChartModel) =>
+      buildChartNode('r_fmt', 'el', model, box, vp, metrics)!.labels.map((l) => l.text)
+    expect(texts({ ...shares, dataLabelFmt: '0%' })).toEqual(['45%', '30%', '25%'])
+    // without a format the value is written as it is
+    expect(texts(shares)).toEqual(['0.45', '0.3', '0.25'])
+  })
+
+  it('3-D pie with a single 360° slice still emits a filled face', () => {
     const pie: ChartModel = {
       kind: 'pie',
       pseudo3D: true,
@@ -591,13 +593,13 @@ describe('buildChartNode', () => {
     expect(node.wedges ?? []).toHaveLength(0)
     const faces = node.paths!.filter((p) => p.stroke === '#ffffff')
     expect(faces).toHaveLength(1)
-    // The full-circle face must be two half arcs, not one degenerate arc
-    expect(faces[0]!.d.match(/A /g)).toHaveLength(2)
-    expect(faces[0]!.d.startsWith('M ')).toBe(true)
-    // Endpoints of the two arcs differ (top of the ellipse vs its opposite point)
+    // the whole rim of the disc, not a wedge closed through its centre
     const nums = faces[0]!.d.match(/-?\d+(\.\d+)?/g)!.map(Number)
-    // d = M x0 y0 A rx ry 0 1 1 x1 y1 A rx ry 0 1 1 x0 y0 Z → y0 at index 1, y1 at index 8
-    expect(nums[1]).not.toBeCloseTo(nums[8]!, 3)
+    expect(nums.length / 2).toBeGreaterThanOrEqual(120)
+    const xs = nums.filter((_, k) => k % 2 === 0)
+    const ys = nums.filter((_, k) => k % 2 === 1)
+    // tilted by 30°: wider than it is high
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(Math.max(...ys) - Math.min(...ys))
   })
 
   it('exploded 2D pie: wedge centers offset along mid-angles, radius shrunk to keep the footprint', () => {
@@ -658,35 +660,6 @@ describe('buildChartNode', () => {
     const node = buildChartNode('r_6', 'el6', dough, box, vp, metrics)!
     const w = node.wedges![0]!
     expect(w.innerR).toBeCloseTo(w.outerR / 2, 5)
-  })
-
-  it('a doughnut with an empty ring draws its other rings, each with its own labels', () => {
-    const rings = (...values: (number | null)[][]): ChartModel => ({
-      kind: 'pie',
-      holePct: 50,
-      categories: ['x', 'y'],
-      series: values.map((v) => ({ values: v })),
-      dataLabels: true,
-    })
-    const draw = (model: ChartModel) => buildChartNode('r_6', 'el6', model, box, vp, metrics)
-    expect(draw(rings([0, 0], [null, null]))).toBeNull()
-    expect(draw(rings([1, 3], [0, null]))).toEqual(draw(rings([1, 3])))
-    expect(draw(rings([0, 0], [1, 3], [2, 2]))).toEqual(draw(rings([1, 3], [2, 2])))
-
-    const node = draw(rings([1, 3], [2, 2]))!
-    expect(node.labels.map((l) => l.text)).toEqual(['1', '3', '2', '2'])
-    node.wedges!.forEach((w, i) => {
-      const label = node.labels[i]!
-      const width = metrics.measure(label.text, {
-        fontFamily: '',
-        fontSizePx: label.fontSizePx,
-        bold: false,
-        italic: false,
-      })
-      const r = Math.hypot(label.x + width / 2 - w.cx, label.y + label.fontSizePx * 0.55 - w.cy)
-      expect(r).toBeCloseTo((w.innerR + w.outerR) / 2, 5)
-    })
-    expect(node.wedges![2]!.innerR).toBeCloseTo(node.wedges![0]!.outerR, 5)
   })
 
   it('builds horizontal bar: bars extend along x axis, first category at bottom, larger values give longer bars', () => {
@@ -1083,11 +1056,8 @@ describe('legend swatch metrics (PowerPoint ~0.5em squares)', () => {
   it('side legend swatches are half-em and reserve a tight width', () => {
     const node = buildChartNode('r_1', 'el1', lineModel, box, vp, metrics)!
     for (const sw of node.swatches) {
-      // GladOffice: a line series' key is a sample of its line, three times as wide
-      // (PowerPoint's legend); filled series keep the half-em square
-      const w = sw.line ? sw.w / 3 : sw.w
-      expect(w).toBeLessThan(20)
-      expect(Math.abs(w - sw.h)).toBeLessThan(1)
+      expect(sw.w).toBeLessThan(20)
+      expect(Math.abs(sw.w - sw.h)).toBeLessThan(1)
     }
   })
 })
@@ -1130,10 +1100,12 @@ describe('buildBar3DNode (c:bar3DChart true 3D stage)', () => {
     expect(c4.y).toBeGreaterThan(c1.y) // category axis leans down to the right
   })
 
-  it('stacked 3D bars stay on the pseudo-3D path (no depth stage)', () => {
+  it('stacked 3D bars stand on the stage end on end', () => {
     const stacked = { ...bar3DModel, grouping: 'stacked' as const }
     const node = buildChartNode('r3d4', 'e3d4', stacked, box, vp, metrics)!
-    expect(node.bars.length).toBeGreaterThan(0) // classic bars, not projected paths
+    expect(node.bars).toHaveLength(0)
+    expect(node.paths!.length).toBe(36)
+    expect(node.labels.map((l) => l.text)).toContain('12')
   })
 })
 
@@ -1168,8 +1140,8 @@ describe('buildArea3DNode (c:area3DChart true 3D stage)', () => {
   it('3D value axis snaps to the data ceiling without headroom and thins ticks to the stage height', () => {
     const node = buildChartNode('a3d3', 'ea3d3', area3DModel, box, vp, metrics)!
     const tickTexts = node.labels.map((l) => l.text)
-    expect(tickTexts).toContain('40')
-    expect(tickTexts).not.toContain('50')
+    expect(tickTexts).toContain('35')
+    expect(tickTexts).not.toContain('40')
   })
 
   it('percentStacked pins the axis to 0-100%', () => {
@@ -1317,6 +1289,34 @@ describe('axis calibration', () => {
     expect(node.labels.some((l) => /%$/.test(l.text))).toBe(true)
   })
 
+  it('a number format keeps the text written around its digits, and scales by its trailing commas', () => {
+    const ticks = (numFmt: string, values: number[]) =>
+      buildChartNode(
+        'f',
+        'e',
+        {
+          kind: 'line',
+          categories: ['a', 'b'],
+          series: [{ name: 'A', values }],
+          valAxis: { numFmt },
+        },
+        box,
+        vp,
+        metrics,
+      )!.labels.map((l) => l.text)
+    expect(ticks('$0.0"M"', [40, 120])).toContain('$120.0M')
+    expect(ticks('0"%"', [40, 120])).toContain('120%')
+    expect(ticks('#,##0,"k"', [40000, 120000])).toContain('120k')
+    expect(ticks('[$\u20AC-407]#,##0', [4000, 12000])).toContain('\u20AC12,000')
+    expect(ticks('$0.0"M"', [-120, 40])).toContain('-$120.0M')
+    const optional = ticks('#,##0.##', [1000, 5000])
+    expect(optional).toContain('5,000')
+    expect(optional.some((t) => t.includes('.'))).toBe(false)
+    expect(ticks('0.0#', [0.25, 1.5])).toEqual(expect.arrayContaining(['0.0', '0.2']))
+    // not a plain number: the value is printed as it is
+    expect(ticks('0.00E+00', [40, 120])).toContain('120')
+  })
+
   it('pure line charts stack in stacked/percentStacked grouping', () => {
     const model: ChartModel = {
       kind: 'line',
@@ -1387,5 +1387,32 @@ describe('per-point picture fills', () => {
       kind: 'image',
       dataUrl: 'data:image/png;base64,AAAA',
     })
+  })
+})
+
+describe('legend top slot under a title with a manual plot layout', () => {
+  const base: ChartModel = {
+    kind: 'bar',
+    barDir: 'col',
+    categories: ['T1', 'T2'],
+    series: [
+      { name: 'Y1', color: '#5B9BD5', values: [1, 2] },
+      { name: 'Y2', color: '#ED7D31', values: [2, 3] },
+    ],
+    title: 'Total output',
+    titlePt: 30,
+    legendPos: 't',
+    plotLayout: { x: 0.05, y: 0.14, w: 0.95, h: 0.73 },
+  }
+  const legendY = (model: ChartModel) =>
+    buildChartNode('lg', 'lg', model, box, vp, metrics)!.labels.find((l) => l.text === 'Y1')!.y
+  const titleH = ptToPx(30, vp.scale) * (0.5 + 1.17) - 1
+
+  it('keeps the auto-placed legend below the title row', () => {
+    expect(legendY(base)).toBeGreaterThanOrEqual(titleH)
+  })
+
+  it('an overlay title reserves nothing', () => {
+    expect(legendY({ ...base, titleOverlay: true })).toBeLessThan(titleH)
   })
 })

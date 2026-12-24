@@ -61,6 +61,7 @@ const chart = {
   series: [{ name: 'Sales', values: [41] }],
   kind: 'bar',
 }
+const emptyField = { instrField: 'MERGEFIELD NAME', fldXml: '<w:r/>' }
 const caption = { kind: 'text', left: 'Caption 1' }
 const placed = { widthPx: 90, heightPx: 40 }
 const diagram = { ...placed, shapes: [{ xPx: 0, yPx: 0, wPx: 9, hPx: 9, texts: ['Shape'] }] }
@@ -90,7 +91,27 @@ const KINDS: Record<string, [JSONContent, words: string][]> = {
   docNoteRef: [
     [line(text('Noted'), { type: 'docNoteRef', attrs: { kind: 'footnote', id: '1' } }), 'Noted1'],
   ],
-  docXeMark: [[line(text('Marked'), { type: 'docXeMark', attrs: { term: 'TERM' } }), 'Marked']],
+  docXeMark: [
+    [line(text('Marked'), { type: 'docXeMark', attrs: { term: 'TERM' } }), 'Marked'],
+    // a field without a result: its label is no word
+    [line(text('Dear'), { type: 'docXeMark', attrs: { kept: emptyField } }), 'Dear'],
+  ],
+  docEqLayout: [
+    [
+      line({
+        type: 'docEqLayout',
+        attrs: { base: 'ab', layout: { kind: 'combine', a: 'a', b: 'b' } },
+      }),
+      'ab',
+    ],
+    [
+      line({
+        type: 'docEqLayout',
+        attrs: { base: 'c', layout: { kind: 'enclose', a: '\u25cb', b: 'c' } },
+      }),
+      'c',
+    ],
+  ],
   docRuby: [[line({ type: 'docRuby', attrs: { base: 'base', rt: 'over' } }), 'base']],
   docInlineMath: [
     [line(text('Sum'), { type: 'docInlineMath', attrs: equation }), 'Sumxy'],
@@ -205,6 +226,8 @@ const EMPTY = [
   '.doc-rule-line, .doc-diagram-shape, .doc-chart-canvas',
   // a kept block or note mark with nothing to show here
   '.doc-protected, [data-note-ref]',
+  // a field without a result
+  '[data-field-label]',
   // the MathML goes in after the drawing
   'svg, svg *, math *, .doc-formula-math',
 ].join()
@@ -248,7 +271,7 @@ it.each(samples)('$name is its words in every export', async ({ node, words }) =
     expect(parts(written), format).toBe(parts(expected))
   expect(letters(markdown).replaceAll('dataimagepngbase64iVBORw0KGgo', '')).toBe(all + listed)
   expect(unmarkedControls(made.editor.view.dom)).toEqual([])
-  expect(unmarkedSigns(made.editor.view.dom, walkWords(walk.document) + '+')).toEqual([])
+  expect(unmarkedSigns(made.editor.view.dom, walkWords(walk.document) + '+\u25cb')).toEqual([])
 })
 
 it('what each node draws outside the editor has no control without the mark either', () => {
@@ -258,7 +281,7 @@ it('what each node draws outside the editor has no control without the mark eith
     const drawn = document.createElement('div')
     drawn.append(serializer.serializeNode(schema.nodeFromJSON(node)))
     expect(unmarkedControls(drawn), name).toEqual([])
-    expect(unmarkedSigns(drawn, words + '+'), name).toEqual([])
+    expect(unmarkedSigns(drawn, words + '+\u25cb'), name).toEqual([])
   }
 })
 

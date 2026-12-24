@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { Editor, JSONContent } from '@tiptap/core'
 import {
-  bibliographyLine,
+  bibliographyEntries,
   citationText,
   decodeEntities,
   generateCaptionXml,
@@ -14,6 +14,8 @@ import {
 } from '@gladoffice/docx-engine'
 import { htmlLang } from '@gladoffice/i18n'
 import type { Lang } from '@gladoffice/i18n'
+import { regionLocale } from '@gladoffice/platform/region'
+import { textOrder } from '@gladoffice/platform/text-order'
 import type { TFunc } from '../i18n/locale'
 import { collectHeadings, visibleText } from './headings'
 
@@ -88,15 +90,18 @@ function tocInstruction(xml: string): string | null {
 function tocFieldNodes(
   entries: TocEntry[],
   t: TFunc,
+  /** `tab`: the lines' own right tab stop, '' when their style has it */
   field?: { instruction: string; tab?: string },
 ): JSONContent[] {
-  return generateTocFieldXml(entries, field).map((xml, i) => ({
+  const { instruction: instr, tab } = field ?? {}
+  const tabs = tab ? `<w:tabs>${tab}</w:tabs>` : ''
+  return generateTocFieldXml(entries, { instr }).map((xml, i) => ({
     type: 'docProtected',
     attrs: {
       docxIndex: null,
       blockType: 'passthrough',
       label: t('ribbonTocFieldLabel'),
-      genXml: xml,
+      genXml: tab === undefined ? xml : xml.replace(/<w:tabs>.*?<\/w:tabs>/, () => tabs),
       fieldDisplay: {
         kind: 'tocLine',
         left: entries[i]!.text,
@@ -194,10 +199,14 @@ export function insertReferencesBibliography(
         attrs: { docxIndex: null, styleId: null, aiChanged: false, level: 1 },
         content: [{ type: 'text', text: t('ribbonBibliographyHeading') }],
       },
-      ...sources.map((source) => ({
+      ...bibliographyEntries(sources, 'apa', [], textOrder(regionLocale())).map((segments) => ({
         type: 'docParagraph',
         attrs: { docxIndex: null, styleId: null, aiChanged: false },
-        content: [{ type: 'text', text: bibliographyLine(source) }],
+        content: segments.map(({ text, italic }) => ({
+          type: 'text',
+          text,
+          ...(italic ? { marks: [{ type: 'italic' }] } : {}),
+        })),
       })),
     ],
     at,
@@ -205,7 +214,8 @@ export function insertReferencesBibliography(
 }
 export function nextCaptionNumber(editor: Editor, blocks: Block[], label: string): number {
   const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const pattern = new RegExp(`SEQ\\s+${escaped}[\\s\\\\]`)
+  // a label with a space stands in quotes
+  const pattern = new RegExp(`SEQ\\s+(?:"${escaped}"|${escaped}[\\s\\\\])`)
   let count = 0
   editor.state.doc.forEach((node) => {
     if (node.type.name === 'docProtected' && pattern.test(xmlOfNode(node, blocks))) count++

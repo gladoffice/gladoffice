@@ -5,8 +5,11 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
-import { parseDocx, saveDocx } from '../src/index'
+import { parseDocx, saveDocx as save } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
+
+const saveDocx: typeof save = (parsed, blocks, options) =>
+  save(parsed, blocks, { ...options, paraIds: true })
 
 const W14 = 'xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"'
 const para = (id: string, text: string) =>

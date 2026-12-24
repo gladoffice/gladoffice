@@ -17,12 +17,11 @@ import {
   elementSpid,
   patchSlideTimingXml,
   setSlideAnimations,
-  setSlideTransition,
   type OpenedPptx,
   type SlideAnimation,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
-import { NATIVE_TRANSITIONS, P14, P15 } from './transitions'
+import { NATIVE_TRANSITIONS, P14, P15, setPlainTransition } from './transitions'
 import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { splitTriggers, withoutTriggers } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
@@ -396,14 +395,9 @@ export function writeTransition(
   const nearest = effect ? TRANSITIONS[effect]?.pptx : undefined
   const native = effect ? NATIVE_TRANSITIONS[effect] : undefined
   if (effect && nearest?.lossy) note(effect)
-  type Kind = Parameters<typeof setSlideTransition>[1]
-  setSlideTransition(
+  setPlainTransition(
     live,
-    effect === 'uncover'
-      ? 'pull'
-      : nearest?.lossy || native
-        ? (nearest!.effect as Kind)
-        : ((effect ?? 'none') as Kind),
+    effect === 'uncover' ? 'pull' : nearest?.lossy || native ? nearest!.effect : effect,
   )
   // the effect options PowerPoint has: a side (its dir is the way the move goes, away from
   // the side the new page comes from) and a fade through black

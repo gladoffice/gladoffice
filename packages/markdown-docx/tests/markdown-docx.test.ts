@@ -394,7 +394,7 @@ describe('markdown pipeline', () => {
     const xml = documentXml(
       await markdownToDocx(markdown, undefined, async ({ lang, source }) => {
         drawn.push(`${lang}:${source}`)
-        return lang === 'mermaid' ? { ...png, svg: btoa('<svg/>') } : null
+        return lang === 'mermaid' ? { ...png, svgBase64: btoa('<svg/>') } : null
       }),
     )
     // only diagram fences reach the renderer

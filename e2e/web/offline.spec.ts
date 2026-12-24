@@ -2,9 +2,11 @@
 import { readFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test'
+import type { Editor } from '@tiptap/core'
 import JSZip from 'jszip'
 import { writeWav } from '../../packages/audio-core/src/wav'
 import { withWavLabels } from '../../packages/audio-core/src/wav-labels'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import {
   closeActive,
   editor,
@@ -401,6 +403,8 @@ test('a compressed MusicXML file opens for the first time offline once the insta
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
 // docs/spec/shell.md, Idle preload of the main editors: the .docx save worker imports its
 // field check and OOXML repair on every save, which must be in Docs' offline copy
 test("a first offline DOCX save finds the save worker's own lazy chunks in the offline copy", async ({
@@ -423,11 +427,106 @@ test("a first offline DOCX save finds the save worker's own lazy chunks in the o
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
+// docs/spec/docs-source-roundtrip.md, A field more never refuses
+test('a .docx with a copied field saves for the first time offline', async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'docs'))) return
+  const run = (inner: string) => `<w:r>${inner}</w:r>`
+  const mark = (type: string) => run(`<w:fldChar w:fldCharType="${type}"/>`)
+  const bytes = await buildDocx({
+    bodyXml: `<w:p>${run('<w:t xml:space="preserve">Dear </w:t>')}${mark('begin')}${run(
+      '<w:instrText xml:space="preserve"> MERGEFIELD Name </w:instrText>',
+    )}${mark('separate')}${run('<w:t>Ann</w:t>')}${mark('end')}</w:p>`,
+  })
+  await dropFile(page, 'letter.docx', bytes, DOCX_MIME)
+  const text = (await editor(page, 'docs')).locator('.editor-scroll .tiptap').first()
+  await expect(text).toHaveText('Dear Ann')
+  await text.evaluate(() => {
+    const { view, state } = (window as Window & { __gladofficeDocs?: { editor: Editor } })
+      .__gladofficeDocs!.editor
+    view.dispatch(state.tr.insert(state.doc.content.size, state.doc.child(0)))
+  })
+  await expect(text).toHaveText('Dear AnnDear Ann')
+  const saved = await saveDownload(page, testInfo, 'letter-offline.docx', 'docx')
+  const { strFromU8, unzipSync } = await import('fflate')
+  const body = strFromU8(unzipSync(new Uint8Array(saved.bytes))['word/document.xml']!)
+  expect(body.split('MERGEFIELD Name')).toHaveLength(3)
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
+// the workers of its open and save, the show, and the page's PowerPoint code, which reads the
+// picture for the save worker, are in Slides' offline list (kind-build-rules.ts)
+test('a .pptx opens, presents and saves with a new picture for the first time offline', async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'slides'))) return
+  const deck = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
+  await dropFile(
+    page,
+    'review.pptx',
+    readFileSync(deck),
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  )
+  const frame = await editor(page, 'slides')
+  await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  await expect(frame.locator('[data-show-ink]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(frame.locator('[data-show-ink]')).toHaveCount(0)
+
+  const pictures = frame.locator(
+    '[data-artboard-page]:not([data-page-thumb] *) [data-el-type="image"]',
+  )
+  const before = await pictures.count()
+  await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+  const uploads = frame.locator('[aria-label="Uploads"]')
+  await uploads
+    .locator('input[type="file"]')
+    .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
+  await uploads.locator('[role="button"][draggable="true"]').first().click()
+  await expect(pictures).toHaveCount(before + 1)
+  const { bytes } = await saveDownload(page, testInfo, 'review.pptx', 'pptx')
+  const { unzipSync } = await import('fflate')
+  const media = (file: Uint8Array) =>
+    Object.keys(unzipSync(file)).filter((name) => /^ppt\/media\/./.test(name)).length
+  expect(media(new Uint8Array(bytes))).toBe(media(new Uint8Array(readFileSync(deck))) + 1)
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
+// the exporter comes while idle after the opening (kind-build-rules.ts, artboardLikely), its
+// slide size and package code on use: all are in the offline copy
+test('a new deck exports to PowerPoint for the first time offline', async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'slides'))) return
+  await page.getByRole('link', { name: homeCardName('New Slides') }).click()
+  const frame = await editor(page, 'slides')
+  await expect(frame.locator('[data-slide-rail]').first()).toBeVisible()
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.locator('[data-command="export.pptx"]').click()
+  const next = page.waitForEvent('download')
+  await dialog.locator('[data-command="dialog.export.Export"]').click()
+  const file = await next
+  const path = testInfo.outputPath('deck.pptx')
+  await file.saveAs(path)
+  const { unzipSync } = await import('fflate')
+  expect(Object.keys(unzipSync(readFileSync(path)))).toContain('ppt/slides/slide1.xml')
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
 // docs/spec/docs-model3d.md, Laziness and budgets: the 3D passes of a .docx's open and save,
 // and the stale check of a shown 3D picture, are in Docs' offline copy; three.js is not, so a
 // stale poster stays as it is offline. The fixture is docs-core's own save of a picture made by
 // packages/docs-core/tests/model3d-helpers.ts (`pictureNode`, its tiny GLB), with a raster
-const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const model3dDocx = readFileSync(resolve(repoRoot, 'e2e/fixtures/docs/model3d-picture.docx'))
 for (const poster of ['drawn for its camera', 'stale'] as const) {
   test(`a .docx with a 3D picture whose poster is ${poster} opens and saves for the first time offline`, async ({
