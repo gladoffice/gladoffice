@@ -529,7 +529,7 @@ function id3Text(enc: number, b: Uint8Array): string {
 }
 
 /** a frame's text: a text frame's values with "; " between, a COMM's text if its description is empty */
-function id3Value(id: string, body: Uint8Array): string | undefined {
+export function id3Value(id: string, body: Uint8Array): string | undefined {
   const enc = body[0] ?? 0xff
   if (enc > 3) fail(`its ${id} frame is empty or of an unknown text encoding`)
   if (id !== 'COMM')

@@ -27,6 +27,7 @@ import {
   type RecoverySource,
 } from '@gladoffice/audio-core/recovery-source'
 import { soundInfo, tagLoss } from '@gladoffice/audio-core/tags-file'
+import { projectTags } from '@gladoffice/audio-core/text-tags'
 import { inSlices } from '@gladoffice/platform/slices'
 import { withBeat } from './alive'
 import type { AudioController } from './controller.svelte'
@@ -251,6 +252,7 @@ export const soundInfoParts = {
   chapterLabels,
   infoFault,
   InfoNotWritten,
+  projectTags,
   recoveryCopy,
   recoverySource,
   sameInfo,

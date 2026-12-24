@@ -310,7 +310,8 @@ export async function encodeLabelParts(
   bits: 16 | 24,
   kbps?: number,
   tags?: SoundTags,
-  source?: Uint8Array,
+  /** the opened sound's bytes, or the opened project's other tags */
+  carried?: Pick<HowWritten, 'source' | 'tags'>,
 ): Promise<({ name: string } & Tagged)[]> {
   const parts = []
   for (const part of labelParts(doc))
@@ -320,7 +321,7 @@ export async function encodeLabelParts(
         await encodeSound(part.channels, doc.sampleRate, format, { bits, kbps }),
         format,
         tags,
-        { toSource: false, source, from: doc },
+        { toSource: false, ...carried, from: doc },
       ),
     })
   return parts

@@ -24,6 +24,7 @@ import {
   tagLoss,
   type Field,
 } from './tags-file'
+import { writtenTags, type TextTags } from './text-tags'
 
 /** an Info write refused: nothing is written; `message` says why */
 export class InfoNotWritten extends Error {}
@@ -205,6 +206,8 @@ export interface HowWritten {
   source?: Uint8Array
   from?: Pick<AudioDoc, 'channelCount' | 'sampleRate' | 'tracks'>
   marked?: Marked
+  /** a project's (text-tags.ts), for a file without a `source` whose own are carried */
+  tags?: TextTags
 }
 
 /**
@@ -221,7 +224,7 @@ export interface HowWritten {
 export function writeSoundInfo(
   bytes: Uint8Array,
   meta: ProjectMeta,
-  { toSource, source, from, marked }: HowWritten,
+  { toSource, source, from, marked, tags }: HowWritten,
 ): { bytes: Uint8Array; dropped: string[]; held: ProjectMeta } {
   const kind = soundKind(bytes)
   const { kept, dropped } = fitFields(meta, kind)
@@ -233,6 +236,11 @@ export function writeSoundInfo(
   let chunks = same ? read.kept!.chunks : []
   if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
   else if (read) dropped.push(`any tags of the original (${read.unreadable})`)
+  else if (tags && kind) {
+    const written = writtenTags(tags, kind)
+    items.push(...written.items)
+    dropped.push(...written.left)
+  }
   // a lossy file saved into itself was mixed down when it was made
   if (from && !toSource && kind && !LOSSLESS.includes(kind)) {
     if (from.channelCount > 2) dropped.push(`${from.channelCount} channels`)

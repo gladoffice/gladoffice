@@ -625,14 +625,14 @@ export const audioModelParts =
  * src/shell-registry.ts; the static import of review r11 put Audio's first open at 873 ms of
  * its 810 ms budget); the Music editor's audio export loads the writer with its reader on
  * use, one request instead of two. A WAV's cue-point reader and writer (`wav-labels.ts`, about
- * 1 KB, used only beside them) and the chapters' (`chapters.ts`) join it: left to Rollup the
+ * 1 KB, used only beside them) and the chapters' and a project's tags (`chapters.ts`, `text-tags.ts`) join it: left to Rollup the
  * first sat in the 500 KB MP3 encoder's chunk, which a WAV with cue points then loaded and the
  * offline copy lacked. Music's compressed audio encoder (`apps/music/src/audio-encode.ts`, about
  * 1 KB, out of Music's first open) joins it too: every compressed export loads both, so one
  * request instead of a chunk of its own.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels|chapters)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels|chapters|text-tags)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

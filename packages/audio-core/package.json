@@ -34,6 +34,7 @@
     "./source-keep": "./src/source-keep.ts",
     "./tags": "./src/tags.ts",
     "./tags-file": "./src/tags-file.ts",
+    "./text-tags": "./src/text-tags.ts",
     "./sound-write": "./src/sound-write.ts",
     "./recovery-source": "./src/recovery-source.ts"
   },

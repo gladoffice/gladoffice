@@ -126,6 +126,8 @@ export async function mountEditor(
   let codec: string | undefined
   // a project's own fields (docs/spec/audio.md, Project file); absent for a sound file
   let info: ProjectInfo | undefined
+  // an opened sound's text tags for the project made of it, and what a project cannot hold
+  let otherTags: ReturnType<TagParts['projectTags']> = { left: [] }
   // what the project's reader found, shown once the editor is up
   let warnings: ProjectWarning[] = []
   // the sound file on disk holds this document's sound: a save with no sound or Info edit
@@ -206,7 +208,7 @@ export async function mountEditor(
       ),
       loadTagParts(),
     ])
-    const { chapterLabels, soundInfo, soundEncoding, recoverySource } = parts
+    const { chapterLabels, projectTags, soundInfo, soundEncoding, recoverySource } = parts
     bits = decoded.bits
     codec = decoded.codec
     const kept = recoverySource(file.bytes)
@@ -240,6 +242,7 @@ export async function mountEditor(
     if (labels || Object.keys(meta ?? {}).length)
       doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, labels, meta)
     if (tags.locked) doc.infoLocked = tags.locked
+    otherTags = projectTags(restored?.head ?? bytes)
     doc.labelsHeld = holdsLabels(sourceEncoding)
     onDisk = true
     diskMeta = doc.meta
@@ -296,7 +299,7 @@ export async function mountEditor(
   ) => {
     const { writeSoundInfo, InfoNotWritten } = tags()
     try {
-      return writeSoundInfo(bytes, meta, how)
+      return writeSoundInfo(bytes, meta, { tags: info?.tags, ...how })
     } catch (error) {
       if (!(error instanceof InfoNotWritten)) throw error
       throw new Error(controller.t('infoNotWritten', { reason: error.message }), { cause: error })
@@ -512,9 +515,9 @@ export async function mountEditor(
         )
         // its sounds' first FLAC encode counts nothing
         const bytes = await withBeat(onProgress, async () =>
-          (await import('./project')).saveProject(frozen, info ?? { bits }, signal),
+          (await import('./project')).saveProject(frozen, projectInfo(), signal),
         )
-        return { bytes, state, rev: at, dropped: [] }
+        return { bytes, state, rev: at, dropped: info ? [] : otherTags.left }
       }
       return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
     }
@@ -540,6 +543,9 @@ export async function mountEditor(
     )
   }
 
+  /** what a project keeps beside the document: its own, or for one made of a sound its text tags */
+  const projectInfo = (): ProjectInfo =>
+    info ?? { bits, ...(otherTags.tags ? { tags: otherTags.tags } : {}) }
   /** the opened file's bytes, when the file on disk holds this document's sound */
   const ownSource = () =>
     original && onDisk && !foreign && !converted && !adoptedUnknown ? original.bytes : undefined
@@ -783,7 +789,7 @@ export async function mountEditor(
       // saved as this version's project, or as a sound file the tab now edits: editable from
       // now on, written in place (a newer project's own file is never handed back as saved)
       if (isProjectFormat(format) || info?.newer) {
-        const { newer: _newer, ...own } = info ?? { bits }
+        const { newer: _newer, ...own } = projectInfo()
         info = own
         doc.readOnly = false
       }

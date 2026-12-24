@@ -56,8 +56,8 @@ of a newer minor version opens read-only ([README.md](README.md), Status).
 | Extension       | `.gladaudio` (a ZIP file, or a folder conventionally named `<name>.gladaudio`) |
 | Media type      | `application/vnd.gladoffice.audio+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 0) |
-| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.0.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
+| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 1, which added `tags`) |
+| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.1.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
 | Reader, writer  | `readProject`, `decodeProject`, `writeProject`, `packProject` (`@gladoffice/audio-core/project`, DOM-free, loaded on use) |
 | The two forms   | `packPackage`, `unpackPackage`, `readPackageFolder`, `writePackageFolder` (`@gladoffice/platform/package-folder`, shared with `.glad`, `.gladdoc` and `.gladsheet`) |
 | Checker         | `checkProject` (`@gladoffice/audio-core/project-check`); `gladoffice audio check` |
@@ -248,6 +248,7 @@ A worked example, two tracks, a label and the project's tags:
 | `bits`       | no  | `16` (default) or `24`: the depth the mix is written at when the project is rendered to WAV or FLAC with no depth asked (the depth of the file the project was made from) |
 | `name`       | no  | a label for people, never taken from the file or folder name (renaming changes no byte); kept and written back |
 | `meta`       | no  | the common metadata ([README.md](README.md), Common metadata: `title`, `description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and two fields of a sound's own, `album` and `date` (the recording's date, content and not a save time), strings of at most 1 000 UTF-16 units, as the common metadata counts; in that order (The project's tags, below). Written into the tags of a rendered file where its format has tags. This version keeps and writes it; no dialog edits it yet |
+| `tags`       | no  | minor 1: the text tags of the sound file the project was made from that `meta` has no field for, each a name and its text (The project's other tags) |
 | `sources`    | yes | every sound a clip plays, once each, sorted by `file` (Sources) |
 | `tracks`     | yes | the tracks in their order on screen, top first (Tracks); may be empty |
 | `labels`     | no  | the timeline's labels, in time order (Labels) |
@@ -474,6 +475,27 @@ write).
 Neither the reader nor a writer ever writes into the bytes it is given (a Node `Buffer`
 included, whose `slice` shares memory): each works on its own copy.
 
+### The project's other tags
+
+`tags` (minor 1) keeps what a sound file's tags say in words and `meta` has no field for, such as
+`{ "TRACKNUMBER": "3/12", "GENRE": "Podcast" }`: at most 500 names of 1 to 100 characters, as a Vorbis
+comment allows them (printable ASCII without `=` and `~`), each with a text of at most 65 536 UTF-16
+units. A file that has them is minor 1; any other project stays minor 0, which every reader edits.
+
+A name is the Vorbis comment's; an ID3v2.4 frame and a `LIST INFO` item that say the same have that
+name too: `TRACKNUMBER` (`TRCK`, `ITRK`), `DISCNUMBER` (`TPOS`), `GENRE` (`TCON`, `IGNR`),
+`ALBUMARTIST` (`TPE2`), `CONDUCTOR` (`TPE3`), `REMIXER` (`TPE4`), `GROUPING` (`TIT1`), `SUBTITLE`
+(`TIT3`), `BPM` (`TBPM`), `INITIALKEY` (`TKEY`), `ISRC` (`TSRC`), `PUBLISHER` (`TPUB`). A `TXXX` frame has
+its description as its name; any other text frame or item keeps its own id. A tag given twice keeps
+both texts, with `"; "` between.
+
+They are filled when a project is made from an opened sound file (Save As, `audio apply --out
+x.gladaudio`), and that save names what is no text and so not in the project (a cover, private data,
+a WAV's own chunks, an M4A's tags, which are read by name only). A file made from the project has
+them again: a FLAC and an Ogg all, an MP3 all (as `TXXX` where ID3 has no frame), a WAV those that
+`LIST INFO` has an item for, an M4A none; the others are named, as every field a format cannot hold.
+The chapters are the project's labels. Nothing edits the tags yet; `audio read` lists them.
+
 ### Sources
 
 A source is one sound file under `media/`, as it was imported, recorded or rendered.
@@ -623,8 +645,8 @@ other change:
   the clip's tooltip and the CLI's `check` warns `unknown_effect`. A known effect's `params` are
   strict.
 
-The minor that adds `effects` is the first a reader of 1.0 sees as newer: it opens such a file
-read-only, as every newer minor.
+The minor that adds `effects` is a newer one to a reader of 1.1: it opens such a file read-only, as
+every newer minor.
 
 ## Media
 
@@ -930,8 +952,9 @@ Malformed files).
 - **A sound file stays a sound file.** Opening a WAV and saving writes the WAV, as today.
   **Save As** lists "GladOffice Audio Project (.gladaudio)" and, where the browser or the
   desktop app writes folders, "GladOffice Audio Project Folder (.gladaudio)" beside the sound
-  formats; a project save leaves nothing out, so it carries neither the muted-tracks notice
-  nor the labels notice. From an opened sound file too, the project becomes the tab's
+  formats; a project save keeps every track and label, so it carries neither the muted-tracks notice
+  nor the labels notice, but it names the tags of an opened sound file that are no text (The project's
+  other tags). From an opened sound file too, the project becomes the tab's
   document (owner decision, 2026-12-02). **Save As** WAV, FLAC, MP3, M4A or Ogg
   from a project writes the mix, a copy (the tab stays the project), with the project's
   `meta` as its tags. **Export label ranges** works on a project as on a sound.
@@ -1138,6 +1161,14 @@ to every author`.
 `setDocumentInfo sets a project's meta and keeps the fields it does not name`,
 `setDocumentInfo refuses a malformed field and Office's fields in audio`, `setDocumentInfo on
 a sound file tags the file apply writes`.
+
+`packages/audio-core/tests/text-tags.test.ts`: `a project keeps every text tag of the sound it is made
+from, and what is no text is named`, `a FLAC, an MP3 and a WAV made from the project have them again,
+or name them`, `the tags of a FLAC and a WAV read by the same names; a chapter is a label and no
+tag`, `a malformed tag is refused with its name, and left out of a newer minor`;
+`apps/audio/tests/project.test.ts`: `Save As .gladaudio keeps the track number and genre, a sound file
+made from it has them, and the save names a cover`; `packages/cli/tests/audio-project.test.ts`: `a
+project made from a sound file keeps its text tags, and a render has them again`.
 
 `packages/audio-core/tests/ops-meta.test.ts`: `setDocumentInfo sets the tags as one undo step
 the editor undoes and redoes`, `setDocumentInfo refuses what every domain's setDocumentInfo

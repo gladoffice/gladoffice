@@ -212,6 +212,7 @@ async function read(file: string | undefined, ctx: CommandContext): Promise<Comm
       form: project.form,
       bits: project.info.bits,
       ...(project.info.name !== undefined ? { name: project.info.name } : {}),
+      ...(project.info.tags ? { tags: project.info.tags } : {}),
       ...(project.info.newer ? { newer: project.info.newer, readOnly: true } : {}),
       ...(project.warnings.length
         ? { warnings: project.warnings.map((w) => `${w.code}: ${w.message}`) }
@@ -401,7 +402,15 @@ async function apply(
     if (out === undefined && project?.info.newer) throw readOnlyPackage(output)
     const form = out === undefined ? project!.form : outputForm(out, output, folder)
     const depth = bitsFlag(args)
-    const info = { ...(project?.info ?? { bits }), ...(depth ? { bits: depth } : {}) }
+    // a sound file's other text tags go into the project made of it; what is no text is named
+    const { projectTags } = await import('@gladoffice/audio-core/text-tags')
+    const { left, ...tags } = bytes ? projectTags(bytes) : { left: [] }
+    if (left.length)
+      warnings.push({
+        code: 'info_dropped',
+        message: `a project cannot hold ${left.join(', ')}, so it was written without them`,
+      })
+    const info = { ...(project?.info ?? { bits, ...tags }), ...(depth ? { bits: depth } : {}) }
     const { saveProject } = await import('../formats/audio-project')
     // a newer project is never written over, --force or not (writeChecked's check)
     const written = await saveProject(output, doc, info, form)
@@ -496,7 +505,7 @@ async function apply(
     // an MP3 written back into itself keeps its own bitrate (docs/spec/audio.md, Bitrate)
     toSource && target === 'mp3' && bytes ? mp3Kbps(bytes) : undefined,
     doc.meta,
-    { toSource, source: bytes },
+    { toSource, source: bytes, tags: project?.info.tags },
   )
   if (encoded.dropped.length) warnings.push(infoDroppedWarning(target, encoded.dropped))
   await writeChecked(dest.path, encoded.bytes)
@@ -535,7 +544,7 @@ async function render(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, bits, bytes } = await load(file, ctx)
+  const { path, doc, bits, bytes, project } = await load(file, ctx)
   const tags = doc.meta
   const out = flagString(args, 'out')
   if (!out)
@@ -555,8 +564,9 @@ async function render(
     )
   const kbps = bitrateFlag(args, format)
   const depth = bitsFlag(args) ?? bits
+  const carried = { source: bytes, tags: project?.info.tags }
   if (flagBool(args, 'labels'))
-    return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags, bytes })
+    return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags, carried })
   // the one destination: canonical once, checked there, written there; a render is an
   // encode, so never over its own file or inside its project (renderOverSource; review r13)
   const dest = resolveSoundOutput(
@@ -570,7 +580,7 @@ async function render(
   if (dest.toSource) throw renderOverSource(path)
   const rendered = await encodeMix(doc, format as AudioRenderFormat, depth, kbps, tags, {
     toSource: dest.toSource,
-    source: bytes,
+    ...carried,
   })
   if (rendered.dropped.length) ctx.warn(infoDroppedWarning(format, rendered.dropped))
   await writeChecked(dest.path, rendered.bytes)
@@ -603,17 +613,17 @@ async function renderLabels(
     depth,
     kbps,
     tags,
-    bytes,
+    carried,
   }: {
     doc: OpenedAudio['doc']
     format: string
     depth: 16 | 24
     kbps?: number
     tags?: SoundTags
-    bytes: Uint8Array | undefined
+    carried: Parameters<typeof encodeLabelParts>[5]
   },
 ): Promise<CommandResult> {
-  const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps, tags, bytes)
+  const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps, tags, carried)
   if (!parts.length)
     throw new CliError(EXIT.usage, `${basename(path)} has no range labels`, undefined, {
       reason: 'invalid_argument',

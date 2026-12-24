@@ -21,6 +21,7 @@ import {
   NEWER_MEDIA_FILE,
   PROJECT_FIELDS,
   SOURCE_FIELDS,
+  TAG_NAME,
   TRACK_FIELDS,
 } from './project-fields'
 
@@ -85,6 +86,8 @@ export interface ProjectJson {
   bits?: 16 | 24
   name?: string
   meta?: ProjectMeta
+  /** the text tags `meta` has no field for, by name (minor 1) */
+  tags?: Record<string, string>
   sources: ProjectSource[]
   tracks: ProjectTrack[]
   labels?: ProjectLabel[]
@@ -245,6 +248,19 @@ function readMeta(r: Reader, v: unknown): ProjectMeta {
   return cleanProjectMeta(meta)
 }
 
+/** `tags` (The project's other tags): texts by name; a newer minor's malformed ones are left out */
+function readTags(r: Reader, v: unknown): Record<string, string> {
+  if (!isObj(v)) fail('tags: not an object')
+  const entries = Object.entries(v as Obj)
+  if (entries.length > LIMITS.tags) fail(`tags: more than ${LIMITS.tags}`)
+  const tags = entries.filter(([name, text]) => {
+    if (TAG_NAME.test(name) && typeof text === 'string' && text.length <= LIMITS.tagText)
+      return true
+    return r.newer ? false : fail(`tags.${name}: not a tag's name and text`)
+  })
+  return Object.fromEntries(tags) as Record<string, string>
+}
+
 /** a parsed `project.json` */
 interface ParsedProject {
   project: ProjectJson
@@ -301,6 +317,7 @@ export function parseProjectJson(text: string): ParsedProject {
   const unplayable = new Set<string>()
   const name = r.optString(p, 'name', 'project', LIMITS.text)
   const meta = p.meta === undefined ? undefined : readMeta(r, p.meta)
+  const tags = p.tags === undefined ? {} : readTags(r, p.tags)
 
   const sources: ProjectSource[] = []
   const files = new Map<string, ProjectSource>()
@@ -449,6 +466,7 @@ export function parseProjectJson(text: string): ParsedProject {
   if (bits === 24) project.bits = 24
   if (name !== undefined) project.name = name
   if (meta && Object.keys(meta).length) project.meta = meta
+  if (Object.keys(tags).length) project.tags = tags
   if (labels.length) project.labels = labels
   const ext = r.extensions(p, '')
   if (ext) project.extensions = ext

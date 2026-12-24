@@ -193,7 +193,9 @@ label and sound of the document, the sounds kept as the bytes they were imported
   format; the next Save writes the project), without reopening. This is the one exception to
   "Media keep their document" (shell.md, Save as type), which still holds for the flat and
   lossy formats: Save As WAV, FLAC, MP3, M4A or Ogg writes a copy. A project save keeps every
-  track and label, so it carries no muted-tracks or labels notice. Save As a
+  track and label, so it carries no muted-tracks or labels notice. It keeps the text tags of an opened
+  sound file too (track number, genre…), and names those that are no text, such as a cover
+  (gladaudio.md, The project's other tags). Save As a
   sound format from a project writes the mix, a copy: the tab stays the project, as Save As in
   another format always does (Formats). The sounds the clips play are written as they came:
   an imported file's own bytes (`keepSourceMedia`, noted where Import, Join, a recording or

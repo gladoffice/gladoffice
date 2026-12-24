@@ -85,6 +85,8 @@ export interface ProjectInfo {
   bits: 16 | 24
   name?: string
   extensions?: ProjectExtensions
+  /** the text tags `meta` has no field for, of the sound it was made from (text-tags.ts) */
+  tags?: Record<string, string>
   /** the file's minor when it is newer than this version's: read-only until Save As */
   newer?: { schema: number; minor: number }
 }
@@ -424,6 +426,7 @@ export async function decodeProject(
     bits: project.bits ?? 16,
     ...(project.name !== undefined ? { name: project.name } : {}),
     ...(project.extensions ? { extensions: project.extensions } : {}),
+    ...(project.tags ? { tags: project.tags } : {}),
     ...(pkg.newer ? { newer: { schema: GLADAUDIO_SCHEMA, minor: project.minor ?? 0 } } : {}),
   }
   return { doc, info, warnings }
@@ -572,6 +575,8 @@ export async function writeProject(
   const project: ProjectJson = {
     format: 'gladaudio',
     schema: GLADAUDIO_SCHEMA,
+    // the lowest minor that has what the file uses (README, Versions and extensions)
+    ...(info.tags ? { minor: GLADAUDIO_MINOR, tags: info.tags } : {}),
     sampleRate: rate,
     channels: doc.channelCount,
     ...(info.bits === 24 ? { bits: 24 as const } : {}),
