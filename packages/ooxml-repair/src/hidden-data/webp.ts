@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Metadata chunks of a WebP (Exif, XMP), found and cut without touching the other chunks
 // (docs/spec/office-hidden-data.md, picture-metadata).
+import { concat } from '@gladoffice/platform/png'
+import { orientationExif, readExif } from './jpeg'
 
 const KINDS: Record<string, string> = { EXIF: 'Exif', 'XMP ': 'XMP' }
 /** the extended header's flags for the Exif and XMP chunks */
-const FLAGS = 0x08 | 0x04
+const [EXIF_FLAG, XMP_FLAG] = [0x08, 0x04]
 
 const ascii = (b: Uint8Array, at: number) => String.fromCharCode(...b.subarray(at, at + 4))
 
@@ -33,27 +35,43 @@ function chunks(
 
 export { chunks as webpChunks }
 
+/** an EXIF chunk's Exif; some writers put a JPEG's `Exif\0\0` before it */
+const exifOf = (b: Uint8Array, c: { start: number; end: number }) =>
+  readExif(b, c.start + (ascii(b, c.start + 8) === 'Exif' ? 14 : 8), c.end)
+
 /** What metadata the WebP carries (Exif, XMP), or null when none. */
 export function webpMetadata(b: Uint8Array): { kinds: string[] } | null {
-  const kinds = [...new Set((chunks(b)?.list ?? []).flatMap((c) => KINDS[c.type] ?? []))]
+  const kinds = [
+    ...new Set(
+      (chunks(b)?.list ?? []).flatMap((c) =>
+        c.type === 'EXIF' && exifOf(b, c).onlyOrientation ? [] : (KINDS[c.type] ?? []),
+      ),
+    ),
+  ]
   return kinds.length ? { kinds } : null
 }
 
-/** The WebP without its Exif and XMP chunks; its header's flags and size follow. */
+/**
+ * The WebP without its Exif and XMP chunks; its header's flags and size follow. A turn the Exif
+ * gives the picture stays as an Exif of only that.
+ */
 export function stripWebpMetadata(b: Uint8Array): Uint8Array {
   const read = chunks(b)
   if (!read) return b
-  const keep = read.list.filter((c) => !(c.type in KINDS))
-  const size = 12 + keep.reduce((n, c) => n + c.end - c.start, 0)
-  const out = new Uint8Array(size + b.length - read.end)
-  out.set(b.subarray(0, 12))
-  let at = 12
-  for (const c of keep) {
-    out.set(b.subarray(c.start, c.end), at)
-    if (c.type === 'VP8X') out[at + 8] = out[at + 8]! & ~FLAGS
-    at += c.end - c.start
+  let turn = 1
+  const pieces = [b.subarray(0, 12)]
+  for (const c of read.list) {
+    if (c.type === 'EXIF' && turn === 1) {
+      turn = exifOf(b, c).orientation ?? 1
+      const exif = orientationExif(turn)
+      if (turn > 1) pieces.push(concat([[0x45, 0x58, 0x49, 0x46, exif.length, 0, 0, 0], exif]))
+    }
+    if (!(c.type in KINDS)) pieces.push(b.subarray(c.start, c.end))
   }
-  out.set(b.subarray(read.end), at)
-  new DataView(out.buffer).setUint32(4, size - 8, true)
+  const out = concat([...pieces, b.subarray(read.end)])
+  // the extended header is the first chunk
+  if (ascii(out, 12) === 'VP8X')
+    out[20] = (out[20]! & ~(EXIF_FLAG | XMP_FLAG)) | (turn > 1 ? EXIF_FLAG : 0)
+  new DataView(out.buffer).setUint32(4, out.length - (b.length - read.end) - 8, true)
   return out
 }
