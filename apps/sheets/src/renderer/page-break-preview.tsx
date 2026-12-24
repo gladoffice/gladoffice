@@ -4,13 +4,13 @@
  * Page Break Preview overlay (View tab): page boundaries drawn as float DOM
  * layers anchored to cell ranges, so they scroll and zoom with the grid.
  * Manual breaks are solid blue, automatic ones dashed; each page carries a
- * centered watermark label. Boundaries are computed from the session's page
- * setup (paper, margins, orientation, scale) against current row heights and
- * column widths — the same pt math the PDF export uses.
+ * centered watermark label. Boundaries are computed from the page setup Print uses
+ * (docs/spec/editors/spreadsheet-screen.md) against current row heights and column
+ * widths — the same pt math the PDF export uses.
  */
-import type { PageSetupJournalState } from './edit-journal'
 import { t } from './i18n/locale'
-import { regionPaperSize } from './paper-sizes'
+import { fitToPageScale, MAX_PRINT_SCALE, MIN_PRINT_SCALE } from './print-scale'
+import type { EffectivePageSetup } from './print-settings'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 import { fileToScreen } from './view-transform'
 
@@ -24,8 +24,6 @@ interface PageBoundary {
   readonly manual: boolean
 }
 
-/// Printable page size in points for the session's page setup, mirroring the
-/// export pipeline's paper/margin tables.
 const PAPER_INCHES: Record<number, { width: number; height: number }> = {
   1: { width: 8.5, height: 11 },
   3: { width: 11, height: 17 },
@@ -36,19 +34,11 @@ const PAPER_INCHES: Record<number, { width: number; height: number }> = {
   11: { width: 5.83, height: 8.27 },
 }
 
-const MARGIN_PRESETS = {
-  normal: { left: 0.7, right: 0.7, top: 0.75, bottom: 0.75 },
-  wide: { left: 1, right: 1, top: 1, bottom: 1 },
-  narrow: { left: 0.25, right: 0.25, top: 0.75, bottom: 0.75 },
-} as const
-
-export function printablePagePt(pageSetup: PageSetupJournalState): {
-  width: number
-  height: number
-} {
-  const paper = PAPER_INCHES[pageSetup.paperSize ?? regionPaperSize()] ?? PAPER_INCHES[9]!
-  const margins = MARGIN_PRESETS[pageSetup.margins ?? 'normal']
-  const landscape = pageSetup.orientation === 'landscape'
+/// The part of the page inside its margins, in points.
+export function printablePagePt(setup: EffectivePageSetup): { width: number; height: number } {
+  const paper = PAPER_INCHES[setup.paperSize] ?? PAPER_INCHES[9]!
+  const { margins } = setup
+  const landscape = setup.orientation === 'landscape'
   const width = (landscape ? paper.height : paper.width) - margins.left - margins.right
   const height = (landscape ? paper.width : paper.height) - margins.top - margins.bottom
   return { width: Math.max(width, 1) * 72, height: Math.max(height, 1) * 72 }
@@ -72,31 +62,14 @@ export function computePageBoundaries(
       used = 0
     }
     const size = sizeOf(index) * 0.75 * scale
-    if (used > 0 && used + size > printableSizePt) {
+    // a fitted sheet fills its pages exactly: rounding must not start another
+    if (used > 0 && used + size > printableSizePt + 0.01) {
       if (!manualSet.has(index)) boundaries.push({ index, manual: false })
       used = 0
     }
     used += size
   }
   return boundaries
-}
-
-/// Effective print scale: explicit scale, or fit-to-width against the
-/// content's total width (fit-to-height is approximated the same way the
-/// export pipeline does — width only).
-function effectiveScale(
-  pageSetup: PageSetupJournalState,
-  contentWidthPt: number,
-  printableWidthPt: number,
-): number {
-  const fitPages = pageSetup.fitToPage === true ? (pageSetup.fitToWidth ?? 0) : 0
-  if (fitPages > 0 && contentWidthPt > 0) {
-    return Math.min(Math.max((printableWidthPt * fitPages) / contentWidthPt, 0.1), 1)
-  }
-  if (pageSetup.fitToPage !== true && pageSetup.scale !== undefined) {
-    return Math.min(Math.max(pageSetup.scale / 100, 0.1), 2)
-  }
-  return 1
 }
 
 /// The sheet's manual break set in screen coordinates: the journal's
@@ -133,7 +106,7 @@ const MAX_BOUNDARY_LINES = 200
 export function installPageBreakPreview(
   runtime: UniverRuntime,
   worksheet: UniverWorksheet,
-  pageSetup: PageSetupJournalState,
+  pageSetup: EffectivePageSetup,
   breaks: { rowBreaks: readonly number[]; colBreaks: readonly number[] },
   /// File-declared sheet extent in screen space: under lazy streaming
   /// getLastRow/getLastColumn only see the rows already loaded into Univer.
@@ -155,21 +128,31 @@ export function installPageBreakPreview(
   for (let column = 0; column < columns; column += 1) {
     contentWidthPt += widthOf(column) * 0.75
   }
-  const scale = effectiveScale(pageSetup, contentWidthPt, page.width)
-  const rowBoundaries = computePageBoundaries(
-    heightOf,
-    rows,
-    page.height,
-    scale,
-    breaks.rowBreaks,
-  ).slice(0, MAX_BOUNDARY_LINES)
-  const colBoundaries = computePageBoundaries(
-    widthOf,
-    columns,
-    page.width,
-    scale,
-    breaks.colBreaks,
-  ).slice(0, MAX_BOUNDARY_LINES)
+  const scale = pageSetup.fitToPage
+    ? fitToPageScale({
+        printableWidthPt: page.width,
+        printableHeightPt: page.height,
+        fitToWidth: pageSetup.fitToWidth,
+        fitToHeight: pageSetup.fitToHeight,
+        contentWidthPt,
+        areas: [
+          {
+            repeatedHeightPt: 0,
+            rowHeightsPt: Array.from({ length: rows }, (_, row) => heightOf(row) * 0.75),
+          },
+        ],
+      })
+    : Math.min(Math.max(pageSetup.scale / 100, MIN_PRINT_SCALE), MAX_PRINT_SCALE)
+  // Excel ignores manual page breaks while the sheet is fitted to pages
+  const { rowBreaks, colBreaks } = pageSetup.fitToPage ? { rowBreaks: [], colBreaks: [] } : breaks
+  const rowBoundaries = computePageBoundaries(heightOf, rows, page.height, scale, rowBreaks).slice(
+    0,
+    MAX_BOUNDARY_LINES,
+  )
+  const colBoundaries = computePageBoundaries(widthOf, columns, page.width, scale, colBreaks).slice(
+    0,
+    MAX_BOUNDARY_LINES,
+  )
 
   const disposables: Disposable[] = []
   const layer = (

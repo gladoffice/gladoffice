@@ -12,22 +12,29 @@ import {
   effectivePageBreaks,
   printablePagePt,
 } from '../src/renderer/page-break-preview'
+import { pageBreakPreview } from '../src/renderer/app/page-break-preview'
+import { resolveEffectivePageSetup } from '../src/renderer/print-settings'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
+
+const setupOf = (journal: Parameters<typeof resolveEffectivePageSetup>[0]) =>
+  resolveEffectivePageSetup(journal, null, null)
 
 describe('printablePagePt', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it("defaults to the region's paper, portrait with normal margins", () => {
     vi.stubGlobal('localStorage', { getItem: () => 'DE' })
-    const page = printablePagePt({})
+    const page = printablePagePt(setupOf({}))
     expect(page.width).toBeCloseTo((8.27 - 1.4) * 72, 5)
     expect(page.height).toBeCloseTo((11.69 - 1.5) * 72, 5)
     vi.stubGlobal('localStorage', { getItem: () => 'US' })
-    expect(printablePagePt({}).height).toBeCloseTo((11 - 1.5) * 72, 5)
+    expect(printablePagePt(setupOf({})).height).toBeCloseTo((11 - 1.5) * 72, 5)
   })
 
   it('swaps the axes in landscape and honors paper/margin choices', () => {
-    const page = printablePagePt({ paperSize: 1, orientation: 'landscape', margins: 'narrow' })
+    const page = printablePagePt(
+      setupOf({ paperSize: 1, orientation: 'landscape', margins: 'narrow' }),
+    )
     expect(page.width).toBeCloseTo((11 - 0.5) * 72, 5)
     expect(page.height).toBeCloseTo((8.5 - 1.5) * 72, 5)
   })
@@ -61,6 +68,83 @@ describe('computePageBoundaries', () => {
 
   it('an oversized single row never yields a boundary at index 0', () => {
     expect(computePageBoundaries(() => 1000, 2, 200, 1, [])).toEqual([{ index: 1, manual: false }])
+  })
+})
+
+/** Where the preview's pages start on a sheet of 40 rows of 40px and 16 columns of 100px. */
+function previewStarts(
+  file: Record<string, unknown>,
+  journal: Parameters<typeof recordPageSetup>[2] = {},
+) {
+  const state = stateWith((current) => {
+    current.sheetPageBreaks.set('s', { rowBreaks: [3], colBreaks: [] })
+    Object.assign(current, {
+      file: { sheets: [{ id: 's', name: 'S', rowCount: 40, columnCount: 16 }] },
+      sheetFilePageSetups: new Map([['s', file]]),
+    })
+    recordPageSetup(current.editJournal, 's', journal)
+  })
+  const starts = { rows: [] as number[], columns: [] as number[] }
+  const worksheet = {
+    getLastRow: () => 39,
+    getLastColumn: () => 15,
+    getRowHeight: () => 40,
+    getColumnWidth: () => 100,
+    getSheet: () => ({ getRowVisible: () => true, getColVisible: () => true }),
+    getRange: (row: number, column: number) => ({ row, column }),
+    addFloatDomToRange: (
+      at: { row: number; column: number },
+      _: unknown,
+      __: unknown,
+      id: string,
+    ) => {
+      if (id.includes('-row-')) starts.rows.push(at.row)
+      if (id.includes('-col-')) starts.columns.push(at.column)
+    },
+  }
+  const univerAPI = {
+    getActiveWorkbook: () => ({ getSheetBySheetId: () => worksheet }),
+    registerComponent: () => ({ dispose() {} }),
+  }
+  pageBreakPreview({
+    pageBreakLayersRef: { current: new Map() },
+    univerRef: { current: { univerAPI } },
+    lazyWorkbookRef: { current: state },
+    pageBreakIdRef: { current: 0 },
+    pageBreakPreviewSheets: new Set(),
+    setMessage: () => {},
+    setPageBreakPreviewSheets: () => {},
+  } as never).installPageBreakLayers('s')
+  return starts
+}
+
+describe('the page setup of the preview', () => {
+  const margins = { left: 0.5, right: 0.5, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 }
+
+  it("the preview of a landscape file has the file's orientation, margins and scale", () => {
+    // 75pt columns and 30pt rows; the manual break before row 4 stays
+    expect(previewStarts({ paperSize: 9 })).toEqual({ rows: [3, 27], columns: [6, 12] })
+    const landscape = { paperSize: 9, orientation: 'landscape' }
+    expect(previewStarts(landscape)).toEqual({ rows: [3, 19, 35], columns: [9] })
+    expect(previewStarts({ ...landscape, margins })).toEqual({ rows: [3, 20, 37], columns: [10] })
+    expect(previewStarts({ ...landscape, margins, scale: 50 })).toEqual({
+      rows: [3, 37],
+      columns: [],
+    })
+    // a choice of this session wins over the file's
+    expect(previewStarts(landscape, { orientation: 'portrait' }).columns).toEqual([6, 12])
+  })
+
+  it('a sheet fitted to one page shows no page break', () => {
+    const none = { rows: [], columns: [] }
+    expect(previewStarts({ paperSize: 9, fitToPage: true })).toEqual(none)
+    expect(
+      previewStarts({ paperSize: 9 }, { fitToPage: true, fitToWidth: 1, fitToHeight: 1 }),
+    ).toEqual(none)
+    // two pages across, as many down as it takes; the manual break is ignored
+    expect(previewStarts({ paperSize: 9, fitToPage: true, fitToWidth: 2, fitToHeight: 0 })).toEqual(
+      { rows: [29], columns: [8] },
+    )
   })
 })
 

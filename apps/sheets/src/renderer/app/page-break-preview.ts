@@ -3,6 +3,7 @@
 import type { RefObject, Dispatch, SetStateAction } from 'react'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { effectivePageBreaks, installPageBreakPreview } from '../page-break-preview'
+import { sheetPageSetup } from '../print-settings'
 import { t } from '../i18n/locale'
 import { netAxisDelta } from '../view-transform'
 
@@ -52,14 +53,12 @@ export function pageBreakPreview(deps: PageBreakPreviewDeps) {
     pageBreakIdRef.current += 1
     const fileSheet = state.file.sheets.find((sheet) => sheet.id === sheetId)
     const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-    const pageSetup = state.editJournal.pageSetup.get(sheetId) ?? {}
-    const filePaper = state.sheetFilePageSetups.get(sheetId)?.paperSize
     pageBreakLayersRef.current.set(
       sheetId,
       installPageBreakPreview(
         runtime,
         worksheet,
-        filePaper === undefined ? pageSetup : { paperSize: filePaper, ...pageSetup },
+        sheetPageSetup(state, sheetId),
         breaks,
         {
           rows: (fileSheet?.rowCount ?? 0) + netAxisDelta(ops, 'row'),

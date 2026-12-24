@@ -404,6 +404,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
     }
     if (FILTER_MUTATIONS.has(event.id)) {
       recordFilterChange(state.editJournal, params.subUnitId)
+      if (params.subUnitId && pageBreakLayersRef.current.has(params.subUnitId))
+        installPageBreakLayers(params.subUnitId)
       reportMark(state)
       return
     }

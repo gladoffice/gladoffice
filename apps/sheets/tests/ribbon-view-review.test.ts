@@ -32,6 +32,8 @@ import {
 import Chrome from '../src/chrome/Chrome.svelte'
 import RibbonItem from '../src/chrome/RibbonItem.svelte'
 import { runChromeCommand } from '../src/chrome/commands'
+import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
+import '@univerjs/sheets-filter/facade'
 import { SheetsChrome } from '../src/chrome/store.svelte'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 import { ribbonDispatch, type RibbonDispatchDeps } from '../src/renderer/app/ribbon-dispatch'
@@ -247,6 +249,26 @@ describe('Ribbon view toggles', () => {
     expect(document.querySelector('.page-break-line')).toBeNull()
     expect(app.layers.current.size).toBe(0)
     expect(f.messages.at(-1)).toBe(t('appPageBreakPreviewOff'))
+  })
+
+  it('a filter draws the pages of the preview again', async () => {
+    const f = ribbonOpsFixture(true, (univer) => univer.registerPlugin(UniverSheetsFilterPlugin))
+    fixtures.push(f)
+    f.pageBreaks.layers.current.set('data', [])
+    let shown: boolean[] = []
+    f.pageBreaks.draw = () => {
+      shown = [1, 2, 3].map((row) => f.sheet().getSheet().getRowVisible(row))
+    }
+    f.sheet()
+      .getRange('A1:A4')
+      .setValues([['x'], ['a'], ['b'], ['a']])
+    const filter = f.sheet().getRange('A1:A4').createFilter()!
+    filter.setColumnFilterCriteria(0, { colId: 0, filters: { filters: ['a'] } })
+    await settle()
+    expect(shown).toEqual([true, false, true])
+    filter.remove()
+    await settle()
+    expect(shown).toEqual([true, true, true])
   })
 
   it.each(['file', 'index'] as const)(
