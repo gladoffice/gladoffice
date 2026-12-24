@@ -12,6 +12,7 @@
   import { cssFont, frameMin, LINE } from './layout'
   import { diffAt, type RunStyle } from './runs'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { letterKey } from '@gladoffice/ui/letter-key'
 
   let { ed }: { ed: EditorState } = $props()
 
@@ -228,7 +229,7 @@
   }
   function keydown(e: KeyboardEvent) {
     const mod = e.ctrlKey || e.metaKey
-    const key = e.key.toLowerCase()
+    const key = letterKey(e)
     // a text on a path is one line: Enter commits it (Tools › Text: type on a path)
     if (e.key === 'Enter' && !isComposing(e) && (mod || (ed.text?.path && !composing))) {
       e.preventDefault()

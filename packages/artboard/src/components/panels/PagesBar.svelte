@@ -21,6 +21,7 @@
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { pageShot } from '../../fly-through/shot'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
@@ -230,7 +231,7 @@
   let rail = $state<HTMLDivElement>()
   const railKey = (e: KeyboardEvent) => {
     const mod = e.ctrlKey || e.metaKey
-    const key = e.key.toLowerCase()
+    const key = letterKey(e)
     if (mod && !e.altKey && (key === 'c' || key === 'x' || key === 'v')) {
       // the master and its layouts are not copied, cut or pasted
       if (editor.masterView) return

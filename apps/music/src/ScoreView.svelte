@@ -26,6 +26,7 @@
   import { fitOverlay } from './overlay'
   import { lyricFieldAt, type LyricField } from './lyrics'
   import { platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
   import { cursorAt, first, glides, halfSpace, slots, staffAt, stepAt, tickAt } from './score-hit'
@@ -1104,7 +1105,7 @@
           maxlength="200"
           use:focusField
           onkeydown={(event) => {
-            if (event.key !== 'Enter' && event.key !== 'Escape') return
+            if (isComposing(event) || (event.key !== 'Enter' && event.key !== 'Escape')) return
             event.preventDefault()
             event.stopPropagation()
             endRename(event.currentTarget, event.key === 'Escape')

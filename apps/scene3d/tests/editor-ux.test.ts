@@ -65,10 +65,11 @@ const menuItem = (name: string) =>
   )
 function key(
   key: string,
-  options: { mod?: boolean; shift?: boolean; target?: HTMLElement } = {},
+  options: { mod?: boolean; shift?: boolean; target?: HTMLElement; code?: string } = {},
 ): KeyboardEvent {
   const event = new KeyboardEvent('keydown', {
     key,
+    code: options.code ?? '',
     bubbles: true,
     cancelable: true,
     shiftKey: options.shift ?? false,
@@ -259,6 +260,11 @@ describe('3D editor usability', () => {
     ])
     const all = key('a', { mod: true })
     expect(all.defaultPrevented).toBe(true)
+    flushSync()
+    expect(FakeView.last!.selected).toEqual(['a', 'g', 'c'])
+    // a Russian layout's key at the same place does the same
+    key('Escape')
+    key('ф', { mod: true, code: 'KeyA' })
     flushSync()
     expect(FakeView.last!.selected).toEqual(['a', 'g', 'c'])
     // a group and its child move once

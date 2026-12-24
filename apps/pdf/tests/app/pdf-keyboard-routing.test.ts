@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { listenKeyboardShortcuts } from '@/app/hooks/keyboardShortcuts';
 import { viewStore } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
+import { annotationStore } from '@/app/stores/annotationStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
 let stop: () => void;
@@ -61,6 +62,14 @@ it('PDF keyboard navigation respects form, editor, dialog and button ownership',
 it('PDF global print retains its existing shortcut while a form field is focused', () => {
   const view = setup();
   fireEvent.keyDown(view.getByRole('textbox'), { key: 'p', ctrlKey: true });
+  expect(uiStore.getState().dialog?.kind).toBe('print');
+});
+it('PDF prints and finds on a layout without Latin letters', () => {
+  const view = setup();
+  fireEvent.keyDown(view.getByTestId('page-stage'), { key: 'а', code: 'KeyF', ctrlKey: true });
+  expect(annotationStore.getState().findOpen).toBe(true);
+  annotationStore.getState().setFindOpen(false);
+  fireEvent.keyDown(view.getByTestId('page-stage'), { key: 'з', code: 'KeyP', ctrlKey: true });
   expect(uiStore.getState().dialog?.kind).toBe('print');
 });
 it('PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code', () => {

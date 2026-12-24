@@ -134,7 +134,8 @@ describe('the text box', () => {
     const { $, doc, area } = await openBox()
     await fireEvent.click($('[data-pe-text-style="italic"]')!)
     await waitFor(() => expect(area.innerHTML).toContain('italic'))
-    await fireEvent.keyDown(area, { key: 'z', ctrlKey: true })
+    // a Russian Z, by its place
+    await fireEvent.keyDown(area, { key: 'я', code: 'KeyZ', ctrlKey: true })
     expect(area.innerHTML).not.toContain('italic')
     expect(textOf(area)).toBe('Hello')
     await fireEvent.keyDown(area, { key: 'z', ctrlKey: true, shiftKey: true })

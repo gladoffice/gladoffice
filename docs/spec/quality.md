@@ -1783,7 +1783,35 @@ sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-te
 tab rename; Enter does` (`apps/web/tests/components/tab-keys.test.ts`), `Sheets Ask AI keeps the
 instruction while an input method commits it, and sends it on Enter`
   (`apps/sheets/tests/ai-mark-failure.test.ts`), `a read of the event's own composition state is
-refused` (`tools/tests/check-composing.test.mjs`).
+refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it stops a run) and the
+  rename fields of Audio's labels, the image editor's layers, the 3D outliner and Music's title
+  ask it too.
+- **Shortcut letters** follow the keyboard layout: a key handler asks `letterKey`
+  (`@gladoffice/ui/letter-key`), never `event.code` alone (AZERTY's A is on the `KeyQ` place) nor
+  `event.key` alone (a Russian S types `ы`). A Latin letter is itself, so AZERTY and Dvorak
+  keep their own places; accented letters and the marks `, . ; : ' " ? ! < >`, which those
+  layouts have among the letters, are never a letter. A key that types another script (Russian, Greek, Arabic, Hebrew), and
+  one macOS turns into a sign with Option, is the letter of its place. The shell, Docs, Design,
+  Slides, SVG, Music, Audio, 3D, the image editor, the PDF editor's Ctrl shortcuts and the video
+  timeline's S read their letters through it. A key an input
+  method converts with (`Process`, or any key while it composes) is no letter, so it opens, saves
+  and prints nothing. Docs matches its other shortcuts the same way (`shortcutCode`,
+  `@gladoffice/docs-core/commands`): `+ = - / [ ]` by the sign the layout types (German has `-` on
+  the US slash key and `+` on the bracket's), the digits it uses and all other keys by their place,
+  and a place that types a letter is never a sign (Dvorak's V is on the full stop). On a Hebrew
+  layout the W place, and on a Greek one the Q place, type punctuation, so those two have no
+  letter there. Acceptance: `a shortcut letter is the one the layout types, on AZERTY and Dvorak
+too`, `a layout without Latin letters, and Option on macOS, give the letter by its place`, `a key
+an input method converts with is no letter` (`packages/ui/tests/letter-key.test.ts`), `Ctrl+S, Ctrl+O and
+Ctrl+P work on a layout without Latin letters, by the letter on Dvorak`, `Ctrl+O, P and S of an
+input method that converts leave the shell alone` (`apps/web/tests/shell-keys.test.ts`), `a Docs
+shortcut is the letter or the sign the layout types, else the place of the key`
+  (`packages/docs-core/tests/commands.test.ts`), `Docs %s is not the shortcut of its US key` and `Docs letter keys
+follow the layout: AZERTY Ctrl+A and Dvorak Ctrl+; keep the paragraph formatting`
+  (`apps/docs/tests/coverage-a1-shortcuts.test.ts`), `a Russian layout selects all, cuts, undoes
+and saves by the place of the key` (`packages/artboard/src/components/shortcuts-keys.test.ts`),
+  `Docs keeps the paragraph formatting on AZERTY Ctrl+A, and Ctrl+S saves on a Russian layout`
+  (`e2e/web/shortcut-letters.spec.ts`).
 - **Form errors** are announced and named: a field is `aria-invalid` only while its error
   is visible (an empty field that is merely incomplete shows none), and then
   `aria-describedby` points at the error text (`role="alert"`), as in the PDF editor's

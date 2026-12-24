@@ -4,6 +4,7 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { keepFocus } from '@gladoffice/ui/keep-focus'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import type { SceneController } from './controller.svelte'
   import Outliner from './Outliner.svelte'
   import Properties from './Properties.svelte'
@@ -67,7 +68,7 @@
     )
       return
     const mod = IS_MAC ? event.metaKey : event.ctrlKey
-    const key = event.key.toLowerCase()
+    const key = letterKey(event)
     const run = (fn: () => unknown) => {
       event.preventDefault()
       void fn()
@@ -89,7 +90,7 @@
     }
     if (event.altKey) return
     // the open timeline's keys (scene3d.md, Timeline): Space, K, comma and full stop
-    if (c.timelineOpen && c.timeline && [' ', 'k', 'K', ',', '.'].includes(event.key)) {
+    if (c.timelineOpen && c.timeline && [' ', 'k', ',', '.'].includes(key)) {
       if (c.timeline.state.keydown(event)) return
     }
     const arrows: Record<string, [number, number]> = {

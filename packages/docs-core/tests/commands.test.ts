@@ -4,7 +4,7 @@ import { Editor } from '@tiptap/core'
 import { undoDepth } from '@tiptap/pm/history'
 import { editorExtensions } from '../src/editor/extensions'
 import { setModuleLang } from '../src/i18n/locale'
-import { createCommandRegistry, type DocsCommand } from '../src/commands'
+import { createCommandRegistry, shortcutCode, type DocsCommand } from '../src/commands'
 
 const editors: Editor[] = []
 afterEach(() => {
@@ -123,4 +123,26 @@ it('Docs document shortcuts remain available outside the editing surface', async
   expect(event.defaultPrevented).toBe(true)
   expect(run).toHaveBeenCalledOnce()
   expect(registry.state('print').checked).toBeUndefined()
+})
+
+it('a Docs shortcut is the letter or the sign the layout types, else the place of the key', () => {
+  const code = (key: string, place: string, init: KeyboardEventInit = {}) =>
+    shortcutCode(new KeyboardEvent('keydown', { key, code: place, ctrlKey: true, ...init }))
+  // Dvorak: L on the P key, V on the full stop's, the slash on the bracket's
+  expect(code('l', 'KeyP')).toBe('KeyL')
+  expect(code('v', 'Period')).toBe('KeyV')
+  expect(code('/', 'BracketLeft')).toBe('Slash')
+  // Colemak's semicolon is on the P key
+  expect(code(';', 'KeyP')).toBe('')
+  // German and Spanish: the minus on the slash key, the plus on the bracket's
+  expect(code('-', 'Slash')).toBe('Minus')
+  expect(code('+', 'BracketRight')).toBe('Equal')
+  // French types - on the 6; Czech types + on the 1, which Docs has its own shortcut for
+  expect(code('-', 'Digit6')).toBe('Minus')
+  expect(code('+', 'Digit1')).toBe('Digit1')
+  // Russian, a shifted US key, an input method
+  expect(code('з', 'KeyP')).toBe('KeyP')
+  expect(code('х', 'BracketLeft')).toBe('BracketLeft')
+  expect(code('}', 'BracketRight', { shiftKey: true })).toBe('BracketRight')
+  expect(code('Process', 'Comma')).toBe('')
 })

@@ -35,6 +35,7 @@ interface ScriptedField {
   widgets: { pageIndex: number; index: number }[];
   calculate?: string;
   validate?: string;
+  decimalComma?: true;
 }
 
 interface FormScripts {
@@ -69,6 +70,9 @@ const TYPE_NAME: Record<number, ScriptFieldValue['type']> = {
   [FIELD.TEXTFIELD]: 'text',
   [FIELD.SIGNATURE]: 'signature',
 };
+
+/** AFNumber_Format(decimals, style, …): styles 2 and 3 write 1.234,56 and 1234,56. */
+const DECIMAL_COMMA = /AF(?:Number|Percent)_Format\s*\(\s*\d+\s*,\s*[23]\b/;
 
 /** Calculations may only write fields that hold free text. */
 const WRITABLE = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX]);
@@ -106,6 +110,8 @@ export function readFormScripts(doc: PdfDocument): FormScripts {
           const validate = fieldScript(doc, annot, AACTION.VALIDATE);
           if (calculate) entry.calculate = calculate;
           if (validate) entry.validate = validate;
+          if (DECIMAL_COMMA.test(fieldScript(doc, annot, AACTION.FORMAT)))
+            entry.decimalComma = true;
           fields.set(object, entry);
         }
         if (field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON) {
@@ -150,7 +156,7 @@ function snapshot(form: FormScripts): Record<string, ScriptFieldValue> {
   return Object.fromEntries(
     [...form.fields.values()].map((f) => [
       f.name,
-      { value: f.value, type: TYPE_NAME[f.type] ?? 'text' },
+      { value: f.value, type: TYPE_NAME[f.type] ?? 'text', decimalComma: f.decimalComma },
     ]),
   );
 }
