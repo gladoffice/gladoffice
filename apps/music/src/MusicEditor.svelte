@@ -236,14 +236,14 @@
     const event = controller.event(address)
     const section = controller.doc.sections.find((s) => s.id === address.section)
     if (!event || !section) return ''
-    const key =
-      parseKey(sectionContexts(controller.doc, section)[address.bar - 1]!.key) ??
-      parseKey('C major')!
+    const context = sectionContexts(controller.doc, section)[address.bar - 1]!
+    const key = parseKey(context.key) ?? parseKey('C major')!
     return t('selectionInfo', {
       section: section.name,
       bar: address.bar,
       note: address.note,
-      pitch: event.pitch === null ? t('rest') : pitchName(chordPitch ?? event.pitch, key),
+      pitch:
+        event.pitch === null ? t('rest') : pitchName(chordPitch ?? event.pitch, key, event.spelled),
       duration: t(durationKey(event.dur)),
     })
   }
