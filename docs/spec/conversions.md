@@ -1353,7 +1353,12 @@ Data below); their rows run on `matrix.txt`, `matrix.json`, `matrix.yaml`, `matr
 (`@gladoffice/docs-core/plain-text`, warning `formatting_dropped` when something was lost: run
 marks, tables, pictures, a paragraph style other than Normal, or a paragraph's alignment,
 indents, spacing, shading or page break before; `plain text warns when only paragraph alignment
-or a heading style is lost`, `packages/docs-core/tests/plain-text.test.ts`), and
+or a heading style is lost`, `packages/docs-core/tests/plain-text.test.ts`). A paragraph the editor keeps as it is (one with a
+text box or shape, a caption, a form line) writes its visible text, each box on a line of its own;
+a note mark is `[1]`, and the notes follow the text (`plain text writes the text of a text box,
+shape, caption or form line, and the notes`; cli `docx-html.test.ts`: `Word to text keeps
+paragraphs with text boxes, captions, form lines and notes`, `Word to text leaves out a table
+deleted with Track Changes`), and
 a workbook → TSV and JSON write Sheets' Save As of the active sheet (or `--sheet`): TSV with a
 byte-order mark like CSV, JSON as section 6's records. The
 viewers' other Save As (V3 to V5, 2026-12-06: EML and MSG → PDF, ICS and VCF → XLSX, IPYNB →

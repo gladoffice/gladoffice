@@ -32,7 +32,7 @@ change were accepted, whatever markup view is on:
 - **Notes** follow the text as one list, footnotes before endnotes, each in the order of its
   marks and linked both ways (`notesHtml` in `@gladoffice/docs-core/export-content`, shared
   with the CLI). A note whose mark is deleted or hidden stays out with it. A note is plain
-  text with its line breaks.
+  text with its line breaks. Plain text writes a mark as `[1]` and its note as `[1] …`.
 - **Markdown, plain text and the CLI** take the same content from `readerContent` (same
   module): Save As › Markdown, Web Page and Plain text, and `convert` from Word to Markdown,
   HTML, EPUB and text. Hidden text left out is a warning: `unsupported-mark` or

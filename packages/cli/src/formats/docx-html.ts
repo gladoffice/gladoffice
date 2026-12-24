@@ -3,8 +3,7 @@
 // The Word document as HTML and Markdown for export and preview, and filling it from HTML (docx.ts).
 import { romanNumeral } from '@gladoffice/artboard/utils/roman'
 import type { NoteKind } from '@gladoffice/docs-core/ai/note-ops'
-import { hasHiddenText, readerContent } from '@gladoffice/docs-core/export-content'
-import type { JSONContent } from '@tiptap/core'
+import { hasHiddenText, notesLeftOut } from '@gladoffice/docs-core/export-content'
 import { CliError, EXIT, type Warning } from '../result'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { OpenDocument } from './docx'
@@ -149,9 +148,7 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
   // one whose mark stands in the document and was left out
   const notes: ExportHtml['notes'] = []
   if (opts.notes) {
-    const json = doc.editor.getJSON()
-    const shown = new Set(noteKeys(readerContent(json)))
-    const leftOut = new Set(noteKeys(json).filter((key) => !shown.has(key)))
+    const leftOut = notesLeftOut(doc.editor.getJSON())
     for (const kind of ['footnote', 'endnote'] as const) {
       const list = kind === 'footnote' ? doc.side.footnotes : doc.side.endnotes
       const ordered = list
@@ -168,12 +165,6 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
   }
   return { html, skipped, formulasAsText, notes }
 }
-
-/** The notes whose marks stand in the content, as `kind:id`. */
-const noteKeys = (node: JSONContent): string[] =>
-  node.type === 'docNoteRef'
-    ? [`${node.attrs?.kind}:${node.attrs?.id}`]
-    : (node.content ?? []).flatMap(noteKeys)
 
 /** Says that an export left out text Word hides. */
 export function warnHiddenText(doc: OpenDocument, warn: (warning: Warning) => void): void {

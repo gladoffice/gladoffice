@@ -2,6 +2,7 @@
 // What an export hands to a reader (docs/spec/docs-export-lifecycle.md, What an export leaves
 // out), shared by Docs and the CLI.
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import type { NoteKind } from './note-format'
 
 interface ContentNode {
   type?: string
@@ -33,6 +34,21 @@ export function readerContent<T extends ContentNode>(node: T): T {
       .filter((child) => !isHidden(child) && !isDeleted(child))
       .map(readerContent),
   }
+}
+
+/** The document's notes, whose text stands outside its content. */
+export type DocumentNotes = Partial<Record<NoteKind, { id: string; text: string }[]>>
+
+/** The notes whose marks stand in the content, as `kind:id`. */
+const noteKeys = (node: ContentNode): string[] =>
+  node.type === 'docNoteRef'
+    ? [`${node.attrs?.kind}:${node.attrs?.id}`]
+    : (node.content ?? []).flatMap(noteKeys)
+
+/** The notes an export leaves out with their marks, as `kind:id`. */
+export function notesLeftOut(document: ContentNode): Set<string> {
+  const shown = new Set(noteKeys(readerContent(document)))
+  return new Set(noteKeys(document).filter((key) => !shown.has(key)))
 }
 
 /**

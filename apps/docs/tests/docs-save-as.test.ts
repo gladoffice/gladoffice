@@ -307,8 +307,18 @@ it('Docs plain text keeps block text, separates table cells by tabs and leaves o
       },
     ],
   }
-  const result = await encodeDocsAs('txt', { ...unused, document: () => document, title: 'T' })
-  expect(new TextDecoder().decode(result.bytes)).toBe('Title\nKept bold\n\nA\tB\n')
+  document.content!.push({
+    type: 'docParagraph',
+    content: [{ type: 'docNoteRef', attrs: { kind: 'footnote', id: '1', num: 1 } }],
+  })
+  const notes = () => ({ footnote: [{ id: '1', text: 'Note' }] })
+  const result = await encodeDocsAs('txt', {
+    ...unused,
+    document: () => document,
+    notes,
+    title: 'T',
+  })
+  expect(new TextDecoder().decode(result.bytes)).toBe('Title\nKept bold\n\nA\tB\n[1]\n\n[1] Note\n')
   expect(result.diagnostics.map((item) => item.code)).toEqual(['plain-text-formatting'])
 })
 

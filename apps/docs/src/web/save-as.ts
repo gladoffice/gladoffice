@@ -11,6 +11,7 @@ import type { StyleMap } from '../renderer/style-gallery'
 import type { DocsExportFormat } from '../renderer/file-export'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { latexParserReady } from '@gladoffice/docs-core/editor/equation'
+import type { DocumentNotes } from '@gladoffice/docs-core/export-content'
 import { documentPlainText } from '@gladoffice/docs-core/plain-text'
 import {
   DocsFormatError,
@@ -138,6 +139,8 @@ interface DocsEncodeInput {
   docx(): Promise<Uint8Array>
   /** the live editor document */
   document(): JSONContent
+  /** the document's notes, read with it */
+  notes?(): DocumentNotes
   /** the document's styles (Word's built-ins under localized ids map like Word's own) */
   styles?(): StyleMap | undefined
   /** the page title of an HTML file */
@@ -174,7 +177,7 @@ export async function encodeDocsAs(
     }
   }
   const document = input.document!()
-  if (target === 'txt') return plainText(document)
+  if (target === 'txt') return plainText(document, input.notes?.())
   const markdown = await lossyMarkdown(document, input.styles?.())
   if (target === 'md') return markdown
   const { markdownToHtml } = await import('@gladoffice/markdown-docx')
@@ -206,9 +209,9 @@ async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<
   return { bytes: exported.bytes, diagnostics: exported.diagnostics }
 }
 
-async function plainText(document: JSONContent): Promise<DocsEncoded> {
+async function plainText(document: JSONContent, notes?: DocumentNotes): Promise<DocsEncoded> {
   await latexParserReady
-  const { text, formatted } = documentPlainText(document)
+  const { text, formatted } = documentPlainText(document, notes)
   return {
     bytes: new TextEncoder().encode(text),
     diagnostics: formatted

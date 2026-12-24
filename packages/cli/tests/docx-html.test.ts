@@ -46,6 +46,41 @@ function reviewed(): string {
   return path
 }
 
+const plainText = async (docx: string): Promise<string> => {
+  const out = join(tempDir(), 'out.txt')
+  expect((await run(['convert', docx, '--to', 'txt', '--out', out])).code).toBe(0)
+  return readFileSync(out, 'utf8')
+}
+
+it('Word to text keeps paragraphs with text boxes, captions, form lines and notes', async () => {
+  const fixture = (name: string) => plainText(join(__dirname, '../../../fixtures/docs', name))
+  const boxes = await fixture('08-textboxes-shapes.docx')
+  for (const words of ['The regional operations review covers', 'New!', 'Sidebar', 'CONFIDENTIAL'])
+    expect(boxes).toContain(words)
+  const fields = await fixture('28-fields-captions.docx')
+  for (const words of ['Figure 1. The Leeds site at dusk', 'Table 1. Cost breakdown'])
+    expect(fields).toContain(words)
+  const forms = await fixture('29-content-controls-forms.docx')
+  for (const words of ['Anna Kowalski', 'REF-2026-0419']) expect(forms).toContain(words)
+  const notes = await fixture('12-footnotes-endnotes.docx')
+  expect(notes).toContain('Cell with a footnote[6]')
+  expect(notes).toMatch(/^\[1\] .*Output figures are net of rejects/m)
+  expect(notes).toMatch(/^\[i\] /m)
+})
+
+it('Word to text leaves out a table deleted with Track Changes', async () => {
+  const input = join(__dirname, '../../../fixtures/docs/12-footnotes-endnotes.docx')
+  expect(await plainText(input)).toContain('Plain cell')
+  const ops = join(tempDir(), 'ops.json')
+  const out = join(tempDir(), 'tracked.docx')
+  writeFileSync(ops, JSON.stringify([{ op: 'deleteBlocks', target: { nodeType: 'table' } }]))
+  const args = ['docs', 'apply', input, '--ops', ops, '--track', '--author', 'Ann', '--out', out]
+  expect((await run(args)).code).toBe(0)
+  const text = await plainText(out)
+  expect(text).toContain('Energy includes electricity')
+  expect(text).not.toContain('Plain cell')
+})
+
 it.each(['html', 'md', 'txt', 'epub'])(
   'Word to %s leaves out hidden text and the notes whose marks are deleted or hidden, and warns',
   async (to) => {
@@ -62,10 +97,8 @@ it.each(['html', 'md', 'txt', 'epub'])(
         : bytes.toString('utf8')
     expect(text).toContain('Plain cell')
     expect(text).not.toContain('HIDDEN')
-    if (to !== 'txt') {
-      expect(text).not.toContain('Output figures are net of rejects')
-      expect(text).toContain('Energy includes electricity')
-    }
+    expect(text).not.toContain('Output figures are net of rejects')
+    expect(text).toContain('Energy includes electricity')
     expect(result.json().warnings).toContainEqual(
       expect.objectContaining({
         code: 'formatting_dropped',

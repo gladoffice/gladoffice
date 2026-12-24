@@ -524,7 +524,10 @@ async function produce(
     const doc = await openDocument(readInput(input))
     try {
       const { documentPlainText } = await import('@gladoffice/docs-core/plain-text')
-      const { text, formatted } = documentPlainText(doc.editor.getJSON())
+      const { text, formatted } = documentPlainText(doc.editor.getJSON(), {
+        footnote: doc.side.footnotes,
+        endnote: doc.side.endnotes,
+      })
       warnHiddenText(doc, ctx.warn)
       if (formatted)
         ctx.warn({
