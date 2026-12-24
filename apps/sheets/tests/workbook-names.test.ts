@@ -111,6 +111,10 @@ it('a name of the user that is taken is refused where it is given', async () => 
   expect(
     handleDefinedNameAction({ kind: 'add', name: 'Sales', ref: 'Data!$A$1' } as never),
   ).toContain('Sales')
+  // a name of the file that the grid could not take is still in the file
+  f.state.uninstalledDefinedNames.add({ name: 'Rates', formula: '1' } as never)
+  expect(await run(define('rates'))).toContain('rates')
+  f.state.uninstalledDefinedNames.clear()
   // PivotTables have a list of their own, as in Excel
   expect(await run(pivot('M1', 'Sales'))).toBe('')
   expect(await savedNames()).toEqual(['Regions', 'Sales', 'Sales'])
