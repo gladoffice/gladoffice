@@ -417,18 +417,18 @@ export const appUpdates =
   /\/apps\/web\/src\/components\/(?:AppUpdatesDialog|UpdateSettingPrompt|UpdateReadyPrompt)\.svelte(?:\?|$)/
 
 /**
- * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the font subsetter
- * (`@gladoffice/pdf-text/subset`, PDF's `likelyAfterOpen` chunk) with the page-side clients of the
- * PDFium worker (`worker-client.ts`) and of the one that finishes saves (`finish-off-page.ts`),
- * under 1 KB each, one chunk fetched when the open page is idle instead of tiny chunks of their
- * own (AGENTS.md pitfall 9). The clients stay out of every first open: their
- * `new Worker(new URL(...))` would put the worker scripts there.
+ * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the page-side clients
+ * of the PDFium worker (`worker-client.ts`) and of the one that finishes saves
+ * (`finish-off-page.ts`), one chunk fetched when the open page is idle instead of two tiny ones
+ * (AGENTS.md pitfall 9). They stay out of every first open: their `new Worker(new URL(...))`
+ * would put the worker scripts there. The font subsetter is a chunk of its own: other editors
+ * and the shell load it, and would load PDF's parts with it.
  */
 export const pdfIdle =
-  /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/(?:pdfium\/worker-client|pdfdoc\/finish-off-page))\.ts$/
+  /\/apps\/pdf\/src\/engine\/(?:pdfium\/worker-client|pdfdoc\/finish-off-page)\.ts$/
 
 /**
- * `@gladoffice/pdf-text` without the subsetter (`pdf-idle`) and the shaper: ONE chunk,
+ * `@gladoffice/pdf-text` without the subsetter and the shaper: ONE chunk,
  * `pdf-text`, which every PDF export loads (Docs' `docs-print`, Sheets' print pages, the
  * artboard's, the e-book's and the email viewer's). Rollup leaves it unnamed; it is named here
  * so the page pictures (`page-svg.ts`), which only Docs' export and Sheets' print pages use,

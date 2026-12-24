@@ -60,6 +60,8 @@ export type ServeHandle<Request, Response> = (
 export interface RunOptions {
   /** the time limit once the worker has loaded; left out, the call has none */
   timeoutMs?: number
+  /** what a worker that is still loading has on top of it; left out, 60 s */
+  loadMs?: number
   /** buffers in the request to move to the worker instead of copying */
   transfer?: Transferable[]
   /** hears each value the handler reports */
@@ -150,8 +152,8 @@ export function createTimedWorker<Request, Response>(
   /** the clock of call `id`: the load allowance until the worker is ready, then its limit */
   const clock = (id: number, entry: Pending) => {
     clearTimeout(entry.timer)
-    const limit = entry.options.timeoutMs
-    const ms = ready ? limit : (limit ?? 0) + LOAD_ALLOWANCE_MS
+    const { timeoutMs: limit, loadMs = LOAD_ALLOWANCE_MS } = entry.options
+    const ms = ready ? limit : (limit ?? 0) + loadMs
     entry.timer = ms === undefined || !Number.isFinite(ms) ? undefined : expire(id, ms)
   }
   const expire = (id: number, ms: number) =>

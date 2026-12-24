@@ -115,8 +115,8 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     client (`worker-client.ts`) and its script are not in the opening: they load then, and
     the idle preload fetches them as a likely part (`likelyAfterOpen` in the PDF
     `kindBuild` entry, `apps/web/src/shell-registry.ts`); the client shares the `pdf-idle`
-    chunk with the font subsetter, PDF's other likely part (`apps/web/config/shared-helpers.ts`,
-    `pdfIdle`), so it is no request of its own. A worker that
+    chunk with the client of the worker that finishes saves (`apps/web/config/shared-helpers.ts`,
+    `pdfIdle`), and with nothing that another editor loads. A worker that
     fails, a copy that does not open, or an engine without workers leaves drawing and
     searching on the page thread. Closing the document stops the worker.
   - **Operations and recovery copies.** After an operation (and after undo or redo) the
@@ -126,20 +126,36 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     before).
   - **What a save costs** (2026-12-24). PDFium writes into a buffer of ours, block by block
     (`write.ts`): its own file writer doubled in WASM memory that is never given back (1.9 GB
-    for a 300 MB file, now 0.6 GB). The clean-up reads only the text around the streams
-    (`compact.ts`), in Node and the CLI too.
+    for a 300 MB file, now 0.6 GB). A save takes the document again of that memory, and about
+    three times its largest stream, which PDFium copies as it writes: 28 MB for 24 MB in 48
+    pictures, 92 MB for one picture of 24 MB (143 MB before). The clean-up reads only the text
+    around the streams (`compact.ts`), in Node and the CLI too.
   - **Saves are finished in a worker** (2026-12-24). Only PDFium's write needs the page's
     instance. What follows, our own additions and taking out what was deleted, is bytes and
-    plain data in, bytes out (`finish-save.ts`), and runs in a worker without PDFium for every
-    operation, Save, recovery copy and edit-mode save of 512 KB or more
-    (`app/document/finishedSave.ts`). The bytes are moved, so at 300 MB the worker holds what
-    PDFium wrote and the result, and the page no further copy.
+    plain data in, bytes out (`finish-save.ts`), and runs in a worker without PDFium for a Save, a
+    recovery copy, an edit-mode save and an operation of 512 KB or more
+    (`app/document/finishedSave.ts`). Apply redactions still finishes its save on the page. The
+    bytes are moved, so at 300 MB the worker holds what PDFium wrote and the result, and the page
+    no further copy.
     - The document and its revision are read in one step; an edit made while the worker
       finishes is a later revision, and an operation or undo it overtakes gives way to it.
-    - A worker that fails, cannot start or gives no answer for 60 s (a browser short of memory
-      can end one without a word) leaves the clean-up to the page, from a new write: it is
-      never skipped. When the page cannot do it either, the save fails with its message, before
-      anything is written: the file on disk is as it was and the tab stays unsaved.
+    - **One after the other** (`app/document/turns.ts`): an operation now lasts many tasks, so
+      other requests arrive while it is open. An operation, an undo or a redo holds the document
+      until it is through. A Save asked for meanwhile waits and has its result; an undo or redo
+      waits for another one; everything else that needs the document (a second operation, print,
+      export, an assistant's operation) is refused as busy, under the overlay. A recovery copy
+      does not wait: it is the document before the operation, whose change is a later revision.
+      A Save asked for first is written without the operation, which stays unsaved. Bytes that no
+      operation made (those of a finished save, which the document is opened from again, and edit
+      mode's repairs) go in only when no operation, print or export is open, and never when the
+      document has changed since: an operation begun while they are being opened keeps its
+      document. Closing the tab asks while the overlay shows, as before.
+    - A worker that fails, cannot start or gives no answer for 60 s, its loading included (a
+      browser short of memory can end one without a word), leaves the clean-up to the page, from
+      a new write: it is never skipped. After one that gave no answer, the page finishes the later
+      saves of the session at once. When the page cannot do it either, as it is short of memory,
+      the save fails with its message, before anything is written: the file on disk is as it was
+      and the tab stays unsaved.
     - Recovery copies have a worker of their own, so a Save never waits behind one, and
       `stopRecoveryCopy` ends the one being made.
     - An undo that also keeps edits undone in edit mode writes those on the page.
@@ -148,11 +164,17 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     Rotate, measured in Node on a machine at load 35, before and after: a 50 MB scan 0.9 s and
     0.3 s; 2,000 pages of text 0.7 s and 0.4 s; the same tagged 1.8 s and 0.5 s; a 300 MB scan
     6.9 s and 1.0 s.
-  - Acceptance: `a save takes no more of PDFium memory than the document again`, `an object is
-read whole wherever the text read at first ends` (`tests/engine/write.test.ts`); `a save finished
-in a worker has the bytes of one finished on the page, and is moved there`, `a worker that dies
-leaves the clean-up to the page, never out, also without a word`, `a save that the page cannot
-finish either fails, and hands over nothing`, `a page deleted from a file protected in the same
+  - Acceptance: `a save takes the document again of PDFium memory, and a few times its largest
+stream`, `an object is read whole wherever the text read at first ends`
+    (`tests/engine/write.test.ts`); `a save finished in a worker has the bytes of one finished on the
+page, and is moved there`, `a worker that dies leaves the clean-up to the page, never out`, `a
+worker that never answers is given a minute, and later saves stay on the page`, `a clean-up short of
+memory is an error, never the bytes with what was deleted`, `a save that the page cannot finish
+either fails, and hands over nothing`, `a Save pressed while a page is deleted waits for that and is
+without the page`, `a page deleted while a Save is finished, written or taken over stays deleted,
+and unsaved`, `a save is taken over once the operation, print or export that was running is
+through`, `random saves, undos, edits and closings during an operation lose nothing and save what
+was there`, `a page deleted from a file protected in the same
 session is in no object of the save`, `a Save does not wait behind a recovery copy, which stops
 when it is told to`, `an edit made while an undo waits for its worker is kept, and the undo gives
 way`, `random edits, saves, undos, edits during a save and dead workers save what was there`

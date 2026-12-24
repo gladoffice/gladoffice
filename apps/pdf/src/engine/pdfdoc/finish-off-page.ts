@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The page's end of the workers that finish saves (docs/spec/editors/pdf.md, PDFium off the page thread). */
-import { createTimedWorker } from '@gladoffice/platform/timed-worker';
-import { finishEdit, type RawSave } from './finish-save';
+import { WorkerTimeoutError, createTimedWorker } from '@gladoffice/platform/timed-worker';
+import type { RawSave } from './finish-save';
+
+// not a static import: this chunk would then bring the whole clean-up with it
+const finishHere = async (raw: RawSave) => (await import('./finish-save')).finishEdit(raw);
 
 const finisher = () =>
   createTimedWorker<RawSave, Uint8Array>({
@@ -9,7 +12,7 @@ const finisher = () =>
       typeof Worker === 'undefined'
         ? null
         : new Worker(new URL('./finish-save.worker.ts', import.meta.url), { type: 'module' }),
-    inline: finishEdit,
+    inline: finishHere,
   });
 // two, as a worker does one job at a time and a Save never waits behind a recovery copy
 const saves = finisher();
@@ -27,9 +30,14 @@ const written = (raw: RawSave): ArrayBuffer[] => [
  * save, so the page still finishes it in time; the longest measured took 4 s.
  */
 const LIMIT_MS = 60_000;
+/** One did: nobody waits that long twice, so the page finishes the rest of the session's saves. */
+let silent = false;
 
 /** `raw` is used up, whether or not this succeeds. Aborting `recovery` stops a recovery copy. */
-export function finishOffPage(raw: RawSave, recovery?: AbortSignal): Promise<Uint8Array> {
-  const call = { transfer: written(raw), timeoutMs: LIMIT_MS };
-  return recovery ? recoveries.run(raw, { ...call, signal: recovery }) : saves.run(raw, call);
+export async function finishOffPage(raw: RawSave, recovery?: AbortSignal): Promise<Uint8Array> {
+  if (silent) return finishHere(raw);
+  const call = { transfer: written(raw), timeoutMs: LIMIT_MS, loadMs: 0 };
+  const work = recovery ? recoveries.run(raw, { ...call, signal: recovery }) : saves.run(raw, call);
+  work.catch((error) => (silent ||= error instanceof WorkerTimeoutError));
+  return work;
 }

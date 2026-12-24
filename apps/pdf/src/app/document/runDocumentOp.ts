@@ -24,19 +24,10 @@ import {
 import type { RawSave } from '@/engine/pdfdoc/finish-save';
 import { finishedSave } from './finishedSave';
 import { rawDocument } from './saveDocument';
+import { blocked, holdDocument, restoring } from './turns';
 import { errorMessage } from '@/app/error-message';
 
-let running = false;
-
-/**
- * Another operation owns the document: one of ours, or an overlay that does not
- * hold `running` (N-up, split, print, conversion). A pending font load is waited
- * out instead, by `currentDocumentBytes`.
- */
-export function blocked(): boolean {
-  const busy = uiStore.getState().busy;
-  return running || (!!busy && busy !== 'textFonts');
-}
+export { blocked };
 
 /** Thrown by an operation to abandon it quietly (nothing changes, no error dialog). */
 export class DocumentOpCancelled extends Error {
@@ -142,7 +133,7 @@ async function commitOp(
   password?: string | null,
 ): Promise<boolean> {
   if (blocked()) return false;
-  running = true;
+  const release = holdDocument();
   try {
     return await withBusy(label, async () => {
       // edits typed before the operation land first: they are not a change during it
@@ -183,7 +174,7 @@ async function commitOp(
       uiStore.getState().showError(t('dialogs.error.title'), errorMessage(e));
     return false;
   } finally {
-    running = false;
+    release();
   }
 }
 
@@ -222,21 +213,6 @@ export function runBytesOp(
   return commitOp(label, opts, (before) => op(before));
 }
 
-/** The running undo or redo, until it is through. */
-let restoring: Promise<void> | null = null;
-
-/**
- * Waits for the running undo or redo and those queued behind it. After a text edit one
- * takes many tasks (the page's streams are read again), so the next key or a save can
- * arrive meanwhile. Synchronous `null` with nothing to wait for, as `settleFieldCommits`.
- */
-export function settleRestores(): Promise<void> | null {
-  if (!restoring) return null;
-  return (async () => {
-    while (restoring) await restoring;
-  })();
-}
-
 /**
  * Restore the state before the newest `steps` undo (or redo) snapshots in one
  * replacement, when `matches` accepts them. Runs after a running restore; ignored while
@@ -248,11 +224,9 @@ async function restoreSnapshot(
   steps = 1,
   matches: (entries: readonly Snapshot[]) => boolean = () => true,
 ): Promise<boolean> {
-  while (restoring) await restoring;
-  if (running || uiStore.getState().busy) return false;
-  running = true;
-  let through!: () => void;
-  restoring = new Promise((resolve) => (through = resolve));
+  while (restoring()) await restoring();
+  if (uiStore.getState().busy) return false;
+  const release = holdDocument();
   try {
     const stack = () => {
       const history = historyStore.getState();
@@ -302,9 +276,7 @@ async function restoreSnapshot(
     if (error instanceof DocumentOpCancelled) return false;
     throw error;
   } finally {
-    running = false;
-    restoring = null;
-    through();
+    release();
   }
 }
 
@@ -323,8 +295,8 @@ export function redoDocumentOp(): Promise<boolean> {
 
 /** Edit mode consumes its current command stack before the older document entries. */
 export async function undoEditorOp(): Promise<boolean> {
-  while (restoring) await restoring;
-  if (running || uiStore.getState().busy) return false;
+  while (restoring()) await restoring();
+  if (uiStore.getState().busy) return false;
   if (isEditorAttached() && editorStore.history.canUndo) {
     editorStore.undo();
     return true;
@@ -333,8 +305,8 @@ export async function undoEditorOp(): Promise<boolean> {
 }
 
 export async function redoEditorOp(): Promise<boolean> {
-  while (restoring) await restoring;
-  if (running || uiStore.getState().busy) return false;
+  while (restoring()) await restoring();
+  if (uiStore.getState().busy) return false;
   if (isEditorAttached() && editorStore.history.canRedo) {
     editorStore.redo();
     return true;

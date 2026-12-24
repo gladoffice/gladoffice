@@ -18,6 +18,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { finishedSave } from '@/app/document/finishedSave';
 import { isSigned, rawDocument } from '@/app/document/saveDocument';
+import { adoptBytes } from '@/app/document/turns';
 import {
   ensureFamilyFont,
   ensureFontsForText,
@@ -132,7 +133,7 @@ export async function attachToCurrentDocument(): Promise<void> {
     const prepared = isSigned(st.doc!) ? st.file!.bytes : await prepareBytes(st.file!.bytes);
     if (!isCurrent()) return;
     if (prepared !== st.file!.bytes) {
-      const adopted = await st.replaceBytes(prepared, undefined, () => {
+      const adopted = await adoptBytes(prepared, () => {
         if (!isCurrent()) throw new EditorAttachmentSuperseded();
       });
       if (!adopted) return;

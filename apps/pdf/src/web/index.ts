@@ -28,7 +28,8 @@ import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/c
 import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
 import { isSigned } from '@/app/document/saveDocument';
 import { isFocusInContentEditable } from '@/engine/text/util/dom';
-import { redoEditorOp, settleRestores, undoEditorOp } from '@/app/document/runDocumentOp';
+import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
+import { adoptBytes, operating } from '@/app/document/turns';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { getPlatform, setPlatform } from '@/platform';
@@ -244,17 +245,16 @@ export async function mountEditor(
     // A signed one adopts its incremental update, which restarts the editor history.
     const dropsEditorHistory = isEditorAttached() && editorStore.history.canUndo;
     // The asynchronous reopen validates again immediately before installation.
-    void state
-      .replaceBytes(receipt.bytes, undefined, () => {
-        if (
-          disposed ||
-          getPlatform() !== platform ||
-          changes !== receipt.changes ||
-          userSaveGeneration !== receipt.generation
-        )
-          throw cancelled();
-        adopting = true;
-      })
+    void adoptBytes(receipt.bytes, () => {
+      if (
+        disposed ||
+        getPlatform() !== platform ||
+        changes !== receipt.changes ||
+        userSaveGeneration !== receipt.generation
+      )
+        throw cancelled();
+      adopting = true;
+    })
       .then((installed) => {
         if (
           !installed ||
@@ -331,9 +331,8 @@ export async function mountEditor(
         // The shell takes Ctrl+S before the editor's own handler: end the text edit in
         // progress first, as that handler does, so what the edit commits on blur is saved.
         if (isFocusInContentEditable()) (document.activeElement as HTMLElement | null)?.blur();
-        // an Undo pressed before the save is in the saved file
-        const restored = settleRestores();
-        if (restored) await restored;
+        // a page operation or an Undo asked for before the save is in the saved file
+        while (operating()) await operating();
         // A form field commits on blur through the async document pipeline, which
         // replaces the document; save what it leaves.
         const settled = settleFieldCommits();

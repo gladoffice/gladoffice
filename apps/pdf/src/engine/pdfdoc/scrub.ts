@@ -186,7 +186,9 @@ export function withoutDeleted(
       mutate: (pdf) => scrubCopies(pdf, scrub, out, readable),
     });
   } catch (error) {
-    if (removed) throw error;
+    // short of memory says nothing about the file; nested too deep is one it cannot read
+    const short = error instanceof RangeError && !/call stack/i.test(error.message);
+    if (removed || short) throw error;
     return bytes;
   }
 }

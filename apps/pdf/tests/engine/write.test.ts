@@ -13,30 +13,40 @@ import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 
 const MB = 1 << 20;
 
-it('a save takes no more of PDFium memory than the document again', async () => {
-  const picture = randomBytes(24 * MB).toString('latin1');
-  const doc = await PdfDocument.open(
-    buildClassicPdf(
-      [
-        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
-        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
-        {
-          num: 3,
-          body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 9 9] /Contents 4 0 R /X 5 0 R >>',
-        },
-        { num: 4, body: streamBody('', 'q Q') },
-        { num: 5, body: streamBody('', picture) },
-      ],
-      1,
-    ),
-  );
-  rotatePages(doc, [0], 1);
-  const memory = heapU8(await getPdfium()).length;
-  const saved = doc.save();
-  expect(heapU8(await getPdfium()).length - memory).toBeLessThan(36 * MB);
-  expect(saved.length).toBeGreaterThan(24 * MB);
-  doc.dispose();
-});
+// in this order, as PDFium's memory never shrinks; it copies the largest stream a few times
+it.each([
+  [48, 36],
+  [1, 100],
+])(
+  'a save takes the document again of PDFium memory, and a few times its largest stream (%i of 24 MB)',
+  async (streams, limit) => {
+    const names = Array.from({ length: streams }, (_, i) => `/X${i} ${5 + i} 0 R`).join(' ');
+    const doc = await PdfDocument.open(
+      buildClassicPdf(
+        [
+          { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+          { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+          {
+            num: 3,
+            body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 9 9] /Contents 4 0 R ${names} >>`,
+          },
+          { num: 4, body: streamBody('', 'q Q') },
+          ...Array.from({ length: streams }, (_, i) => ({
+            num: 5 + i,
+            body: streamBody('', randomBytes((24 * MB) / streams).toString('latin1')),
+          })),
+        ],
+        1,
+      ),
+    );
+    rotatePages(doc, [0], 1);
+    const memory = heapU8(await getPdfium()).length;
+    const saved = doc.save();
+    expect(heapU8(await getPdfium()).length - memory).toBeLessThan(limit * MB);
+    expect(saved.length).toBeGreaterThan(24 * MB);
+    doc.dispose();
+  },
+);
 
 it('an object is read whole wherever the text read at first ends', () => {
   const lengths = Array.from({ length: 160 }, (_, i) => 880 + i);

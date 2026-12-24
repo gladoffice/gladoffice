@@ -25,9 +25,9 @@ import {
   readDocument,
   runBytesOp,
   runDocumentOp,
-  settleRestores,
   type DocumentOpGuard,
 } from '@/app/document/runDocumentOp';
+import { restoring } from '@/app/document/turns';
 import {
   commitFieldValue,
   hasFormScripts,
@@ -345,7 +345,7 @@ export const formActions = {
     const work = (async () => {
       if (previous) await previous.catch(() => false);
       // asked again after each wait: an Undo queued meanwhile may have taken the document
-      for (let restores; (restores = settleRestores());) await restores;
+      while (restoring()) await restoring();
       if (documentStore.getState().sourceGeneration !== sourceGeneration) return false;
       return applyFieldValue(pageIndex, index, value, guard);
     })();
