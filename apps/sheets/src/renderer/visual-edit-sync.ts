@@ -274,12 +274,11 @@ async function runChartDataSync(ctx: VisualSyncContext): Promise<void> {
         }
       }
     }
+    if (state) ctx.setPendingEdits(journalSize(state.editJournal), '', 'chart data after its cells')
   }
   if (!changed) return
-  if (state) {
-    ctx.setPendingEdits(journalSize(state.editJournal), '', 'chart data after its cells')
-    ctx.refreshLazyVisuals(state)
-  } else ctx.refreshDemoVisuals()
+  if (state) ctx.refreshLazyVisuals(state)
+  else ctx.refreshDemoVisuals()
 }
 
 /// The silent chart↔data sync records no undo step, so an undo/redo that
