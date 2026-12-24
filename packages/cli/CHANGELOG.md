@@ -50,6 +50,7 @@
 
 ### Added
 
+- `design apply` (MCP `design_apply`) `addAnimation` and `setAnimation` take `clickOn`: in a presentation, the element a click on which starts the effect (PowerPoint's Trigger › On Click of; `null`: any click). `design read` shows it in `animationSteps`, and a `.pptx` import and export keep it.
 - `--password` for an encrypted `.xlsx` or `.pptx`: `sheet read|apply|check`, `slides read|apply|audit|replace`, `info`, `convert`, `export` and `render` (MCP `password` in `sheet_read`, `sheet_apply`, `sheet_check`, `slides_read`, `slides_apply`, `slides_audit` and `slides_replace`); an edit keeps the password, a converted file has none.
 - `sheet read --stats` (MCP `sheet_read.stats`) and `info` say `hidden: true` for each hidden sheet of the list.
 - The new error code `not_writable` (exit 2): the output's folder or drive refuses the write; it was `conversion_failed` with the name of a temporary file.

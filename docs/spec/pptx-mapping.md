@@ -512,14 +512,25 @@ The play order follows the main sequence:
 - `withPrev` and `afterPrev` before the first click go to `trigger: 'auto'`.
 - `durationMs` and `delayMs` copy directly.
 
-**Triggers** (2026-12-24): effects that a click on an object, or a bookmark in a clip, starts are
-sequences of their own (`nodeType="interactiveSeq"`). They do not import: the effects never play
-and what they would bring in is visible from the start. The import report lists them with their
-slide (`animation.trigger`, lost, one count per effect), and a save keeps the sequences. The one
-PowerPoint writes for every clip, a click on the clip that plays or pauses it, is not listed: the
-clip's own player does that. Acceptance (`packages/pptx-artboard/tests/motion.test.ts`): `the
-import report names the slide of a click-triggered animation, and a save keeps it`, `a clip's
-own click to play, which PowerPoint writes for every video, is no trigger`.
+**Triggers** (2026-12-24): effects that a click on an object starts are sequences of their own
+(`nodeType="interactiveSeq"`, started by `evt="onClick"` on a `p:spTgt`). They import as the main
+sequence does, each effect with trigger `click` and `clickOn`, the object's element
+([editors/design-slide-tools.md](editors/design-slide-tools.md), Effects started by a click on an
+object). A slide's timing written again writes them from the model, one sequence per object, after
+the main one; an object written as several shapes is clicked on its first. Two kinds are not
+imported and stay in the file as they are: the sequence PowerPoint writes for every clip, a click
+on the clip that plays or pauses it, which the clip's own player does; and one that starts
+otherwise (a bookmark in a clip), on an object the import skipped, or with an effect that would be
+lost (then all the sequences of its object), whose effects the import report lists with their
+slide (`animation.trigger`, lost, one count per effect). Acceptance
+(`packages/pptx-artboard/tests/triggers.test.ts`): `effects started by a click on an object import
+with it`, `a save writes the sequences again when a shape in them is written again, and keeps their
+bytes otherwise`, `an exported deck has a sequence for each object, with its sounds, paragraphs and
+builds`, `the last effect taken off leaves no empty timing`, `a deleted object leaves its effects
+plain click steps`, `a bookmark's sequence is listed as lost and kept`, `an object written as several
+shapes is clicked on its first`; `tests/motion.test.ts`: `the import report names the slide of a
+click-triggered animation, and a save keeps it`, `a clip's own click to play, which PowerPoint
+writes for every video, is no trigger`.
 
 Sounds: an effect's `p:subTnLst` sound (`p:sndTgt`) and a transition's `p:sndAc` import as
 `ElementAnimation.sound` and `Page.transitionSound` and export the same way

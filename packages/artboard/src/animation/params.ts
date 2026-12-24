@@ -15,6 +15,10 @@ const LINK_MAX_LENGTH = 4096
 
 const maxLength = (k: string) => (k === 'kf' ? KF_MAX_LENGTH : k === 'link' ? LINK_MAX_LENGTH : 200)
 
+/** the elements an effect names (its `sync`, its `clickOn`), each absent or an id */
+export const validIds = (...ids: unknown[]): boolean =>
+  ids.every((id) => id === undefined || (typeof id === 'string' && id.length <= 200))
+
 /**
  * an effect's parameters: a few names with plain values (docs/spec/motion.md, 1.9); a
  * string up to 200 characters, the keyframes effect's `kf` up to KF_MAX_LENGTH and `link`

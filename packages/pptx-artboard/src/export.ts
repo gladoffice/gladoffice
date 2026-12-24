@@ -448,7 +448,8 @@ export function writeSlideSettings(
     ...cameraAnimated(page, pageContext(doc, page), written, noteEffect),
     ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
   ]
-  if (animated.length) writeTiming(opened, index, animated, notice)
+  const spidOf = (id: string) => written.find((w) => w.el.id === id || w.top === id)?.spid
+  if (animated.length) writeTiming(opened, index, animated, notice, spidOf)
   if (page.transition || page.transitionSound)
     writeTransition(opened, index, page.transition, noteEffect, page.transitionSound)
   if (page.advanceAfter !== undefined)

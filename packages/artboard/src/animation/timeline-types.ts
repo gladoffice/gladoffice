@@ -146,6 +146,8 @@ export interface StepPart {
 export interface Timeline {
   auto: Step[]
   clicks: Step[][]
+  /** what clicks on an element (`on`) play, group by group (`TimelineContext.triggers`) */
+  triggers?: { on: string; clicks: Step[][] }[]
   camera?: Step[]
   loops?: Step[]
   hover?: Step[]
@@ -170,6 +172,11 @@ export interface TimelineContext {
    * steps, and timed elements show in their time with their automatic steps from its start
    */
   video?: boolean
+  /**
+   * the reader can tell which element is clicked (the show, the Animations pane): it gets
+   * `Timeline.triggers`; for others what they hold is left out
+   */
+  triggers?: boolean
 }
 
 export const DEFAULT_CONTEXT: TimelineContext = { width: 1920, height: 1080, seed: '' }

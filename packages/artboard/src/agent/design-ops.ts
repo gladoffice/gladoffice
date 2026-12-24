@@ -146,7 +146,13 @@ export interface PageSummary {
   transitionSound?: ReturnType<typeof soundSummary>
   advanceAfter?: number
   /** the play order: step n of reorderAnimation is entry n (id and index of its effect) */
-  animationSteps?: { id: string; index: number; effect: string; on: 'click' | 'auto' }[]
+  animationSteps?: {
+    id: string
+    index: number
+    effect: string
+    on: 'click' | 'auto'
+    clickOn?: string
+  }[]
   fields: string[]
   /** a website's or app's page laid out by auto layout, and its tablet and phone overrides */
   autoLayout?: Page['autoLayout']
@@ -254,6 +260,7 @@ function animationSteps(page: Page): Pick<PageSummary, 'animationSteps'> {
       index: s.index ?? 0,
       effect: s.effect,
       on: s.click ? 'click' : 'auto',
+      ...(s.on !== undefined && { clickOn: s.on }),
     })),
   }
 }

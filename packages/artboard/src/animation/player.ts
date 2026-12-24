@@ -18,6 +18,8 @@ export type Player = {
   cancel(): void
   /** jump to the end state: everything visible, no motion */
   finish(): void
+  /** play these steps of `Timeline.triggers` now */
+  run(steps: Step[]): void
   /** the clock: ms since the page started playing */
   time(): number
   /** show the moment `t` of what has been played so far, and stay there (paused) */
@@ -46,7 +48,11 @@ export function artboardPlayer(
   let clickIndex = 0
   let timers: ReturnType<typeof setTimeout>[] = []
   let raf = 0
-  const all = timeline.auto.concat(...timeline.clicks)
+  /** the steps the page plays by itself and by its next clicks */
+  const main = timeline.auto.concat(...timeline.clicks)
+  const all = main.concat(
+    ...(timeline.triggers || []).map((t) => ([] as Step[]).concat(...t.clicks)),
+  )
   /** a step played at clock time `at` on its targets, with the animations it runs */
   type Run = {
     s: Step
@@ -76,10 +82,13 @@ export function artboardPlayer(
   function target(s: { id: string; paragraph?: number }): string {
     return s.paragraph == null ? s.id : s.id + '#' + s.paragraph
   }
-  /** a target's first or last entrance or exit (an emphasis, a loop, a path do not count) */
+  /**
+   * a target's first entrance or exit, or the last of the page's own steps (an emphasis, a
+   * loop, a path do not count)
+   */
   function edgeKind(of: { id: string; paragraph?: number }, last: boolean): string | null {
     let found: string | null = null
-    for (const s of all) {
+    for (const s of last ? main : all) {
       const kind = s.kind || 'entrance'
       if (target(s) !== target(of) || (kind !== 'entrance' && kind !== 'exit')) continue
       if (!last) return kind
@@ -701,7 +710,7 @@ export function artboardPlayer(
   }
   /** back at rest: no element moved along its paths, every clip paused at its start */
   function rest() {
-    pathEnds().forEach((_, el) => {
+    pathEnds(all).forEach((_, el) => {
       el.style.translate = ''
       el.style.rotate = ''
     })
@@ -719,9 +728,9 @@ export function artboardPlayer(
    * where an element's motion paths leave it (the last one that ran on it), and its turn
    * when the path orients it (custom-motion-extras.md, 12.4)
    */
-  function pathEnds(): Map<HTMLElement, [string, string]> {
+  function pathEnds(steps: Step[]): Map<HTMLElement, [string, string]> {
     const out = new Map<HTMLElement, [string, string]>()
-    for (const s of all)
+    for (const s of steps)
       if (s.kind === 'path' && s.kf && s.kf.length) {
         const end = s.kf[s.kf.length - 1]!
         const turn = end.rotate === undefined ? '' : end.rotate + 'deg'
@@ -779,18 +788,24 @@ export function artboardPlayer(
       runs = []
       clickIndex = timeline.clicks.length
       // every motion path played: each element where its paths end; the camera at rest
-      pathEnds().forEach(([at, turn], el) => {
+      pathEnds(main).forEach(([at, turn], el) => {
         el.style.translate = at
         el.style.rotate = turn
       })
       for (const s of all) {
         if (s.kind === 'media') continue
         for (const el of nodes(s)) {
-          // the end state: gone after an exit, there otherwise
-          if (edgeKind(s, true) === 'exit') el.classList.add(HIDDEN)
+          // the end state: gone after an exit, there otherwise; what only a click on an
+          // element brings in still waits for it
+          const edge = edgeKind(s, true)
+          if (edge === 'exit' || (!edge && edgeKind(s, false) === 'entrance'))
+            el.classList.add(HIDDEN)
           else el.classList.remove(HIDDEN)
         }
       }
+    },
+    run(steps) {
+      play(steps, time())
     },
     time,
     seek(t) {

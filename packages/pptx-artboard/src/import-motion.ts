@@ -20,6 +20,7 @@ import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note, round } from './import-context'
 import { nearestEffect } from './nearest-effect'
+import { asMain, presets, triggerSequences } from './triggers'
 
 const DIRECTIONS: Record<string, AnimationEffect> = {
   left: 'fly-left',
@@ -108,31 +109,45 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
 }
 
 /**
- * Effects a click on an object starts are not imported (docs/spec/pptx-mapping.md, Animations,
- * Triggers): the report lists them, but not the click on a clip that plays the clip itself.
+ * The slide's effects: the main sequence, then the ones a click on an object starts
+ * (docs/spec/pptx-mapping.md, Animations, Triggers). An object's sequences come in whole or
+ * not at all: a save writes those that did, and keeps the others as they are.
  */
-function noteTriggers(bodySuffix: string, ctx: SlideContext) {
-  for (const [sequence] of bodySuffix.matchAll(/<p:seq\b(?:(?!<\/p:seq>).)*/gs)) {
-    if (!sequence.includes('nodeType="interactiveSeq"')) continue
-    const targets = new Set(
-      [...sequence.matchAll(/<p:spTgt\b[^>]*\bspid="(\d+)"/g)].map((m) => m[1]),
+export function importAnimations(slide: Slide, ctx: SlideContext, opened: OpenedPptx) {
+  const readable = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
+  let order = importSequence(readable, ctx, opened, 0)
+  const sequences = triggerSequences(readable.bodySuffix).filter((s) => !s.own)
+  const readableEffects = (s: (typeof sequences)[number]) => {
+    const effects = getSlideAnimations(asMain(slide, s))
+    const quiet = { ...ctx, report: new Map() }
+    return (
+      effects.length === presets(s.xml).length &&
+      effects.every((a) => ctx.bySpid.has(a.spid) && animationEffect(a, quiet))
     )
-    for (const [, kind] of sequence.matchAll(/<p:cTn\b[^>]*\bpresetClass="(\w+)"/g))
-      if (kind !== 'mediacall' || targets.size > 1) note(ctx, 'animation.trigger', 'lost')
+  }
+  const left = new Set(sequences.filter((s) => !readableEffects(s)).map((s) => s.spid))
+  for (const s of sequences) {
+    const on = s.spid === null || left.has(s.spid) ? undefined : ctx.bySpid.get(s.spid)
+    if (on) order = importSequence(asMain(slide, s), ctx, opened, order, on.id)
+    else presets(s.xml).forEach(() => note(ctx, 'animation.trigger', 'lost'))
   }
 }
 
 /**
- * The main sequence as artboard entrance animations: each click starts a step; a
- * step's delay counts from the start of the step before it in the same group.
+ * One sequence as artboard animations: each click starts a step; a step's delay counts from
+ * the start of the step before it in the same group. `order`: the last one taken; returns
+ * the last one it took. `clickOn`: the element whose click starts the sequence.
  */
-export function importAnimations(slide: Slide, ctx: SlideContext, opened: OpenedPptx) {
-  let order = 0
+function importSequence(
+  readable: Slide,
+  ctx: SlideContext,
+  opened: OpenedPptx,
+  order: number,
+  clickOn?: string,
+): number {
   let prev: { start: number; end: number } | null = null
-  const readable = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
-  noteTriggers(readable.bodySuffix, ctx)
   // each effect's sound, in the engine's reading order (docs/spec/sound-effects.md)
-  const sounds = readEffectSounds(opened, slide, readable.bodySuffix)
+  const sounds = readEffectSounds(opened, readable)
   let at = -1
   /** each text box's open By Paragraph build: its paragraph effects so far */
   const builds = new Map<CanvasElement, ElementAnimation>()
@@ -141,7 +156,8 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
   for (const a of getSlideAnimations(readable)) {
     at += 1
     const el = ctx.bySpid.get(a.spid)
-    if (a.trigger === 'onClick') {
+    // the click on its object starts a sequence's first effect, whatever its own start says
+    if (a.trigger === 'onClick' || (at === 0 && clickOn !== undefined)) {
       order += 1
       prev = null
     }
@@ -188,6 +204,7 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
         delay: Math.max(0, start - (prev?.start ?? 0)),
         trigger: order === 0 ? 'auto' : 'click',
         order,
+        ...(clickOn !== undefined && { clickOn }),
       }
       const params = charted ? undefined : animationParams(a)
       if (params) animation.params = params
@@ -204,6 +221,7 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
     }
     prev = { start, end: start + duration }
   }
+  return order
 }
 
 // ── layouts and placeholders ────────────────────────────────────────────

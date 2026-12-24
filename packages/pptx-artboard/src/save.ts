@@ -43,6 +43,7 @@ import {
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import type { PptxSource } from './import'
 import { nearestEffect } from './nearest-effect'
+import { asMain, triggerSequences } from './triggers'
 import { writeComments } from './comments'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
@@ -86,6 +87,13 @@ import {
 } from './save-elements'
 
 export { type PptxBase } from './save-slides'
+
+/** the elements a click on which starts effects of these ones, groups' children included */
+const startersIn = (els: readonly CanvasElement[]): string[] =>
+  els.flatMap((el) => [
+    ...effectsOf(el).flatMap((a) => (a.trigger === 'click' && a.clickOn) || []),
+    ...(el.type === 'group' ? startersIn(el.children) : []),
+  ])
 
 export async function savePptxOnto(
   doc: ArtboardDocument,
@@ -161,15 +169,21 @@ export async function savePptxOnto(
         m,
       ]),
     )
+    // the objects whose clicks started effects, and their shapes: their sequences are ours
+    const starters = startersIn(old.elements)
+    const triggers = new Set(
+      starters.flatMap((id) => [from.elements[id], from.children?.[id]].flat()).filter(Number),
+    ) as Set<number>
     // read before a shape written again takes its effects out of the timing
-    const { bodySuffix } = opened.deck.slides[index]!
-    const inexact = getSlideAnimations({
-      ...opened.deck.slides[index]!,
-      bodySuffix: normalizedTimingXml(bodySuffix),
-    }).flatMap((a) => {
-      const effect = nearestEffect(a)
-      return effect ? [{ spid: a.spid, effect }] : []
-    })
+    const slide = opened.deck.slides[index]!
+    const timed = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
+    const sequences = triggerSequences(timed.bodySuffix).filter((s) => triggers.has(s.spid ?? -1))
+    const inexact = [timed, ...sequences.map((s) => asMain(slide, s))]
+      .flatMap(getSlideAnimations)
+      .flatMap((a) => {
+        const effect = nearestEffect(a)
+        return effect ? [{ spid: a.spid, effect }] : []
+      })
     // Change Layout: the slide goes on the page's new layout, and its placeholders that
     // would take their look or place from it are written again as the page has them
     const relaid =
@@ -374,8 +388,12 @@ export async function savePptxOnto(
       if (page.backgroundImage)
         await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
     }
+    const spidOf = (id: string) =>
+      (Array.isArray(map[id]) ? map[id][0] : undefined) ?? children[id]?.[0]
     const animationsChanged =
       !same(page.camera, old.camera) ||
+      // effects of a deleted object are plain click steps now
+      starters.some((id) => spidOf(id) === undefined) ||
       page.elements.some(
         (e) =>
           !same(e.animation, oldById.get(e.id)?.animation) ||
@@ -408,7 +426,7 @@ export async function savePptxOnto(
       const camera = cameraAnimated(page, pageContext(doc, page), targets, (effect) =>
         notice.push({ page: index, kind: 'animation-effect', element: effect }),
       )
-      writeTiming(opened, index, [...camera, ...animated], notice)
+      writeTiming(opened, index, [...camera, ...animated], notice, spidOf, triggers)
       // a preset we do not have is now the effect it plays as: the save says so
       const replacedIn = (els: CanvasElement[]) => {
         for (const el of els) {

@@ -17,7 +17,7 @@ const TIME_NODES = /<!--[\s\S]*?-->|<p:cTn\b[^>]*>/g
 const attribute = (tag: string, name: string) =>
   new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`, 's').exec(tag)?.[2]?.trim()
 
-interface Span {
+export interface Span {
   start: number
   openEnd: number
   close: number
@@ -26,7 +26,7 @@ interface Span {
 }
 
 /** A balanced element span, including self-closing containers. */
-function span(xml: string, tag: string, from = 0): Span | null {
+export function span(xml: string, tag: string, from = 0): Span | null {
   const re = new RegExp(`<!--[\\s\\S]*?-->|</?${tag}\\b[^>]*>`, 'g')
   re.lastIndex = from
   let start = -1
