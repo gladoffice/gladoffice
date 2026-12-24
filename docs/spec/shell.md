@@ -3071,7 +3071,10 @@ unrecorded save of it wrote`, `save-model.test.ts`). An id is the file its tab h
       opens under an id of its own (`a file opened again from the picker before the Save As of its
 tab is recorded opens in a tab of its own`, also from Recent files). Where reading it would ask, the stored copy opens and the
       check above protects the file. So it does for a file that is gone or was emptied (a save
-      picker empties the file it is given): the copy may be the only one left. A network drive or
+      picker empties the file it is given): the copy may be the only one left. So it does, too, for a
+      file whose length changes while it is read from Recent files, and for one whose reading fails.
+      In all these cases the copy opens without a message, and Save asks before it replaces a file
+      that differs from it. A network drive or
       a cloud folder that does not answer is given 3 s, then the stored copy opens too. A file
       the person opens from Recent files is read as it comes, and the 3 s count from the last part
       that came (in the desktop app, parts of 1 MB), so a large one on a slow drive that does answer
