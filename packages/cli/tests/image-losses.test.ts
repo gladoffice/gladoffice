@@ -11,6 +11,7 @@ import { concat, pngChunk } from '@gladoffice/platform/png'
 import { pngProfile } from '@gladoffice/image-editor/formats/png-info'
 import { decodePsd, encodePsd } from '@gladoffice/image-editor/formats/psd'
 import { encodeTiff } from '@gladoffice/image-editor/formats/tiff'
+import { en } from '@gladoffice/image-editor/late/en'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -50,6 +51,21 @@ function flip(dir: string): string {
   writeFileSync(ops, JSON.stringify([{ op: 'flip', direction: 'horizontal' }]))
   return ops
 }
+
+it('image read says what a PSD keeps though no picture shows it, as the app does', async () => {
+  const dir = tempDir()
+  const pixels = { width: 4, height: 4, data: new Uint8ClampedArray(64).fill(200) }
+  const layer = { name: 'a', visible: true, opacity: 1, pixels, psdKept: { fillOpacity: 0.4 } }
+  writeFileSync(join(dir, 'a.psd'), encodePsd([layer], 4, 4, pixels))
+  const read = await cli(['image', 'read', 'a.psd'], dir)
+  expect(read.code, read.stdout + read.stderr).toBe(0)
+  expect(JSON.parse(read.stdout).warnings).toEqual([
+    expect.objectContaining({
+      code: 'content_not_shown',
+      message: `a.psd: ${en.lossUndrawn.replace('{items}', 'Fill opacity')}`,
+    }),
+  ])
+})
 
 it('image apply never writes a multi-page TIFF or a 16-bit PNG over itself', async () => {
   const dir = tempDir()

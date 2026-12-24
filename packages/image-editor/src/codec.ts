@@ -79,6 +79,8 @@ export interface Decoded {
   chosen?: [SaveType, SaveOptions][]
   /** what the file holds that a save in its format drops (formats/losses.ts) */
   loses?: Loss[]
+  /** what a PSD keeps though the picture shows without it (formats/psd.ts) */
+  undrawn?: Loss[]
   /** a recovery copy in PSD: the parts of its picture's own file (`recoveryBytes`) */
   own?: Uint8Array
   /** a recovery copy's adjustment layers that came back as pixels, by name */
@@ -196,6 +198,7 @@ async function layered(
   }
   return {
     ...(loses.length ? { loses } : {}),
+    ...(file.undrawn?.length ? { undrawn: file.undrawn } : {}),
     pixels: file.pixels ?? (await flatLayers(sized, w, h)),
     type,
     layers: sized,

@@ -5215,8 +5215,11 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
   - **Kept, not drawn:** a PSD layer's Fill opacity and Blend If and its mask's density and
     feather. The picture shows without them, as we do not draw them, and a save as PSD writes
     them back as they were read (`Layer.psdKept`); a layer that another is merged into loses its
-    Fill opacity and Blend If, so that the result stays as shown. The notice does not name them;
-    the command line warns of them where it writes another format than PSD.
+    Fill opacity and Blend If, so that the result stays as shown. The notice names them
+    (`lossUndrawn`), and the first Save does not ask for them; `image read` warns with the same
+    sentence (`content_not_shown`), and `image apply` and `convert` name them among what is not
+    kept where they write another format than PSD. The app and the command line take the words from
+    one place, the late strings `loss…` in English.
   - Acceptance (`tests/losses.test.ts`): `a multi-page TIFF, an animated AVIF, 16 bits and
 AVIF metadata are named`, `a motion photo and an HDR gain map are named`, `a TIFF's reduced copy is no page`, `a PSD names what it loses, and
 our own PSD nothing`, `a PSD keeps Fill opacity, Blend If, mask density and feather as they

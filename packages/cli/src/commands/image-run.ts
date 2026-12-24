@@ -40,6 +40,7 @@ import {
   savedAs,
   saveFlags,
   warnLosses,
+  warnUndrawn,
   writePreview,
   WRITES,
 } from '../formats/image-file'
@@ -111,8 +112,9 @@ async function read(
       reason: 'invalid_argument',
       suggestion: 'choose another --preview path',
     })
-  const { doc, format, loses } = await loadPicture(path, browser, ctx)
+  const { doc, format, loses, undrawn } = await loadPicture(path, browser, ctx)
   warnLosses(ctx, path, loses)
+  warnUndrawn(ctx, path, undrawn)
   const head = `${basename(path)}: ${formatName(format)}, ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)`
   const preview = await writePreview(doc, previewAt)
   const seen = `preview: ${preview.path} (${preview.width} × ${preview.height} px PNG; ${preview.text})`

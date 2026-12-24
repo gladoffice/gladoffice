@@ -29,6 +29,7 @@ export type Loss =
   | 'maskEdges'
   | 'outside'
   | 'adjustments'
+  | 'adjustmentParts'
   | 'guides'
   | 'channels'
   | 'paths'
@@ -36,6 +37,9 @@ export type Loss =
   | 'motion'
   | 'colors'
   | 'hdr'
+
+/** the late string that names a loss: the app's notice and the command line use the same words */
+export type LossKey = `loss${Capitalize<Exclude<Loss, 'colors' | 'hdr'>>}`
 
 /** whether an ICC profile describes RGB samples */
 export const isRgbProfile = (icc: Uint8Array) => text(icc, 16, 20) === 'RGB '
