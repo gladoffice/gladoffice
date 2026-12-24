@@ -225,7 +225,9 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
 - **Crop** measures its margins on what the page shows: its crop box, else its media box, own
   or inherited from the page tree, unrotated (`getPageBoxes`). Remove crop gives the whole
   media box back.
-- **Added pages** (Insert, Combine, Replace) bring their form fields and comments whole. (pdf-page-tools.md, Form fields in added pages).
+- **Added pages** (Insert, Combine, Replace) bring their form fields and comments whole. The
+  fields of a second copy of a form get names of their own, so two filled copies keep two
+  people's answers (pdf-page-tools.md, Form fields in added pages).
 - **Tests** (`apps/pdf/tests/engine/pages.test.ts`): `crops a rotated page that inherits its
   boxes from the page tree`.
 

@@ -134,6 +134,19 @@ of this.
 - `PDF merge keeps fields with a parent and comments with pop-ups of the added file`
 - `PDF merge into a protected PDF leaves no field pointing at an unrelated object`
 
+A field the document already has by that name keeps apart: the added top-level field gets the
+first free `_2`, `_3`… as Duplicate gives it (`Name` → `Name_2`; `address.city` →
+`address_2.city`, so a whole branch moves together), and a radio group stays one group. The
+added copy's own scripts and Reset, Submit and Hide actions follow (`form-rename.ts`): a string
+that is a renamed field's name, or a comma-separated list of the copy's fields, gets the new
+names. A name a script puts together (`"row" + i`) and the document's own scripts are not
+changed. The command line and MCP reopen the document after an insert or a replace, so the next
+op of the batch sees the new names.
+
+- `PDF merge keeps the other pages of an open form apart and undamaged on a second save`
+- `two filled copies of one form keep their own values, choices and calculations`
+- `pdf apply gives the fields of inserted and replacing pages their own names at once`
+
 ## Dialog and operation lifetime
 
 - `PDF paper dialog submits every preset in portrait or landscape`

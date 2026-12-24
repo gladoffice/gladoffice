@@ -2,12 +2,19 @@
 // Form fields and comments of pages added from other PDFs, and fields left by deleted pages.
 import './helpers/pdfium';
 import { expect, it } from 'vitest';
+import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
+import releaseSync from '@jitl/quickjs-wasmfile-release-sync';
 import { zlibSync } from 'fflate';
 import { buildPdf, type Piece } from '@/app/add-files/build';
-import { readAnnotations } from '@/engine/pdfium/annots';
+import { saveDocument } from '@/app/document/saveDocument';
+import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { allFields } from '@/engine/pdfium/forms';
-import { importFilePages } from '@/engine/pdfium/pages';
+import { allFields, FIELD, setFieldValue } from '@/engine/pdfium/forms';
+import { deletePages, duplicatePages, importFilePages, replacePages } from '@/engine/pdfium/pages';
+import { encryptDocument } from '@/engine/pdfium/security';
+import { evaluateFormScript } from '@/engine/forms/sandbox';
+import { calculationOrder, commitFieldValue, readFormScripts } from '@/engine/forms/scripts';
+import { applyPdfOps } from '@/headless/apply';
 import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { encryptFixture, makeFixture } from './helpers/fixtures';
 import { buildClassicPdf, streamBody } from './text/pdfFixtures';
@@ -115,6 +122,60 @@ it('PDF merge keeps fields with a parent and comments with pop-ups of the added 
   });
 });
 
+it('PDF merge keeps the other pages of an open form apart and undamaged on a second save', async () => {
+  await using(filledForm('Alice', '5'), async (doc) => {
+    expect(await importFilePages(doc, filledForm('Bob', '7'), 2, [0])).toBe(1);
+    doc.save();
+    await using(doc.save(), (back) => {
+      expect(list(back)).toEqual([
+        ...FIRST,
+        '2 Name_2=Bob',
+        '2 Pay_2=Bank',
+        '2 Pay_2=Bank',
+        '2 a_2=7',
+        '2 b_2=1',
+        '2 Total_2=',
+        '2 Clear_2=',
+      ]);
+    });
+    expect(toLatin1(doc.save()).includes('Hidden-Bob')).toBe(false);
+  });
+});
+
+it('two filled copies of one form keep their own values, choices and calculations', async () => {
+  const merged = await buildPdf([pdf(filledForm('Alice', '5')), pdf(filledForm('Bob', '7'))]);
+  await using(merged, async (doc) => {
+    const at = (page: number, name: string) =>
+      allFields(doc).find((f) => f.pageIndex === page && f.field.name === name)!;
+    expect(at(0, 'Name').field.value).toBe('Alice');
+    expect(at(2, 'Name_2').field.value).toBe('Bob');
+    expect(at(3, 'Name_2').field.value).toBe('Bob');
+    // one radio group in each copy
+    const cash = allFields(doc).filter((f) => f.field.name === 'Pay_2')[1]!;
+    setFieldValue(doc, cash.pageIndex, cash.field.index, true);
+    expect(at(0, 'Pay').field.checked).toBe(true);
+    expect(at(2, 'Pay_2').field.checked).toBe(false);
+    // the second Total is calculated from the second a and b, in the form's order
+    const scripts = readFormScripts(doc);
+    expect(calculationOrder(doc)).toEqual([
+      scripts.byName.get('Total')!.object,
+      scripts.byName.get('Total_2')!.object,
+    ]);
+    const quickjs = await newQuickJSWASMModuleFromVariant(releaseSync);
+    const { field } = at(2, 'a_2');
+    await commitFieldValue(doc, 2, field.index, '9', async (request) =>
+      evaluateFormScript(quickjs, request),
+    );
+    expect(at(2, 'Total_2').field.value).toBe('10');
+    expect(at(0, 'Total').field.value).toBe('6');
+  });
+  const text = toLatin1(merged);
+  const hex = (s: string) => Buffer.from(s, 'latin1').toString('hex');
+  expect(text.includes(`/Fields [<${hex('a_2')}>]`)).toBe(true);
+  // a list of field names follows them; a text that names something else stays
+  expect(text.includes(hex('app.alert("a_2, b_2"); f("a, c")'))).toBe(true);
+});
+
 it('PDF merge into a protected PDF leaves no field pointing at an unrelated object', async () => {
   const target = await PdfDocument.open(
     await encryptFixture(await makeFixture('text'), 'user', 'owner'),
@@ -130,4 +191,3 @@ it('PDF merge into a protected PDF leaves no field pointing at an unrelated obje
   );
   doc.dispose();
 });
-

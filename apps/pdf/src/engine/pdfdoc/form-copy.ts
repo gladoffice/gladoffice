@@ -6,6 +6,8 @@
  */
 import { get, pageNumbers, resolveValue, rewriteCanonicalPdf, set } from './compact';
 import type { CanonicalPdf, EditablePdf, Ref, Value } from './compact';
+import { renameInActions } from './form-rename';
+import { isText, readText, textValue } from './stringSecurity';
 
 const NULL: Value = { kind: 'atom', raw: 'null' };
 // another page's content or the whole source would travel with the copy
@@ -137,6 +139,9 @@ function copyFields(pdf: EditablePdf, source: CanonicalPdf, pages: [number, numb
     else if (refs.length) set(own, key, { kind: 'array', items: refs });
   };
   const dictOf = (ref: Ref) => pdf.object(ref.num).value;
+  const names = freeNames(pdf, resolveValue(pdf, get(own, 'Fields')), roots.map(dictOf));
+  if ([...names].some(([name, next]) => name !== next))
+    renameInActions(pdf, [...annotations, ...fields.values()].map(dictOf), names);
   append('Fields', roots);
   const order = resolveValue(source, get(form, 'CO'));
   if (order?.kind === 'array')
@@ -163,4 +168,31 @@ function copyFields(pdf: EditablePdf, source: CanonicalPdf, pages: [number, numb
     if (joined && FIELD_DEFAULTS.has(key)) for (const ref of roots) fill(dictOf(ref), entry, 0);
     else fill(own, entry, 2);
   }
+}
+
+/**
+ * Names the top-level fields `added` apart from the form's own, as Duplicate does: a taken
+ * name gets the first free `_2`, `_3`…. Returns every added name with its new one.
+ */
+function freeNames(pdf: CanonicalPdf, own: Value | undefined, added: Value[]): Map<string, string> {
+  const nameOf = (field: Value | undefined) => {
+    const name = field && resolveValue(pdf, get(field, 'T'));
+    return name && isText(name) ? readText(name) : '';
+  };
+  const taken = new Set(
+    own?.kind === 'array' ? own.items.map((item) => nameOf(resolveValue(pdf, item))) : [],
+  );
+  const names = new Map(added.map((field) => [nameOf(field), nameOf(field)]));
+  names.delete('');
+  for (const name of names.keys()) {
+    let next = name;
+    for (let n = 2; taken.has(next) || (next !== name && names.has(next)); n++)
+      next = `${name}_${n}`;
+    names.set(name, next);
+  }
+  for (const field of added) {
+    const name = nameOf(field);
+    if (names.has(name) && names.get(name) !== name) set(field, 'T', textValue(names.get(name)!));
+  }
+  return names;
 }
