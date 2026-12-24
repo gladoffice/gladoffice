@@ -154,6 +154,7 @@ function markSides(tr: Transaction, pos: number, from: number, to: number): void
     const part = sides.slice(start, Math.max(start, Math.min(to, offset + child.nodeSize)))
     // a field's result stays one run: cut in two it would be saved as two fields
     const field = child.marks.some((mark) => /^(instr|ref)Field$/.test(mark.type.name))
+    if (field && part.length < child.nodeSize) return
     for (const { 0: side, index } of part.matchAll(field ? /.+/g : /l+|r+/g)) {
       const at = pos + 1 + start + index
       const rtl = side.includes('r')

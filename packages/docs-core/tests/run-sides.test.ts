@@ -248,6 +248,23 @@ describe('text put in as a whole', () => {
     })
     expect(fields).toEqual(['24 Dec, 24 דצמבר'])
   })
+
+  it('a field beside typed text keeps its result as it was', () => {
+    const marks = [{ type: 'instrField', attrs: { instr: 'DATE' } }]
+    const editor = editorOf({
+      type: 'doc',
+      content: [{ type: 'docParagraph', content: [{ type: 'text', text: '3 Jan', marks }] }],
+    })
+    editor.view.dispatch(editor.state.tr.insertText('שלום', 1).removeMark(1, 5))
+    const found: [string, string[]][] = []
+    blocks(editor)[0]!.forEach((node) =>
+      found.push([node.text!, node.marks.map((mark) => mark.type.name)]),
+    )
+    expect(found).toEqual([
+      ['שלום', ['docTextStyle']],
+      ['3 Jan', ['instrField']],
+    ])
+  })
 })
 
 it.each(['25-rtl-arabic-hebrew', '26-mixed-scripts'])(
