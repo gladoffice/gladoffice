@@ -4,6 +4,7 @@ import { createDiagram, DiagramOpError } from '@gladoffice/diagram-core'
 import { SMARTART_LAYOUTS, smartArt } from './smartart'
 import { editDiagram, isDiagram, nodeOfChild, syncDiagramText } from './element'
 import type { GroupElement, TextElement } from '../types'
+import { createText } from '../utils/factory'
 import { sanitizeLayout } from '../layout/sanitize'
 import { convertGroup } from '../layout/convert'
 import { estimateTextHeight } from '../layout/cut'
@@ -82,6 +83,20 @@ describe('SmartArt', () => {
     editDiagram(g, { op: 'setLayout', layout: 'basic-cycle' })
     expect(texts(g)[0]).toMatchObject({ color: '#FFFFFF', fontFamily: 'Lora' })
     expect(g.children.find((c) => c.id === shape.id)).toMatchObject({ fill: '#4472C4' })
+  })
+
+  it('a node op keeps what else is in the group, in its place, and draws the connectors anew', () => {
+    const g = smartArt('basic-process', 900, 300, 'Text')
+    if (!isDiagram(g)) throw new Error('not a diagram')
+    const behind = createText({ text: 'Behind' })
+    const above = createText({ text: 'Above' })
+    g.children = [behind, ...g.children, above]
+    editDiagram(g, { op: 'add', text: 'x' })
+    editDiagram(g, { op: 'add', text: 'y' })
+    expect(g.children.at(0)?.id).toBe(behind.id)
+    expect(g.children.at(-1)?.id).toBe(above.id)
+    const arrows = g.children.filter((c) => c.type === 'shape' && c.shapeId === 'arrow-right')
+    expect(arrows).toHaveLength(4)
   })
 
   it('a remote node picture is never drawn or kept', () => {

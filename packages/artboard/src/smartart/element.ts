@@ -89,7 +89,8 @@ function draw(
   const nodes = new Map(diagram.nodes.map((n) => [n.id, n]))
   const children: CanvasElement[] = []
   const parts: Record<string, string> = {}
-  const add = (el: CanvasElement, nodeId: string) => {
+  // a connector is of no node: ''
+  const add = (el: CanvasElement, nodeId = '') => {
     children.push(el)
     parts[el.id] = nodeId
   }
@@ -157,7 +158,7 @@ function draw(
   }
   for (const c of out.connectors) {
     if (c.kind === 'arrow')
-      children.push(
+      add(
         createShape({
           shapeId: 'arrow-right',
           x: c.x,
@@ -172,7 +173,7 @@ function draw(
     else {
       // a line runs through its box's middle, turned about the box's centre
       const length = Math.hypot(c.x2 - c.x1, c.y2 - c.y1)
-      children.push(
+      add(
         createLine({
           x: (c.x1 + c.x2) / 2 - length / 2,
           y: (c.y1 + c.y2) / 2 - 1,
@@ -230,7 +231,7 @@ export function syncDiagramText(group: DiagramGroup): Diagram {
 
 /**
  * One core op on a diagram group, in place: the typed text read back first, then the
- * children laid out again in the group's box. Returns the node the op made or moved and the
+ * children laid out again in the group's box, what else is in the group kept below or above. Returns the node the op made or moved and the
  * id of that node's text box. Throws DiagramOpError when the op cannot apply.
  */
 export function editDiagram(group: DiagramGroup, op: DiagramOp) {
@@ -244,9 +245,17 @@ export function editDiagram(group: DiagramGroup, op: DiagramOp) {
     previous,
     op.op === 'setLayout',
   )
+  // without parts the children are a file's drawing, which ours takes the place of
+  const drawn = group.diagramParts
+  const first = group.children.findIndex((c) => drawn && Object.hasOwn(drawn, c.id))
+  const kept = (c: CanvasElement) => drawn && !Object.hasOwn(drawn, c.id)
+  group.children = [
+    ...group.children.slice(0, Math.max(0, first)).filter(kept),
+    ...children,
+    ...group.children.slice(Math.max(0, first)).filter(kept),
+  ]
   group.diagram = diagram
   group.diagramParts = parts
-  group.children = children
   return { nodeId, textId: nodeId ? nodeTextIds(group)[nodeId] : undefined }
 }
 

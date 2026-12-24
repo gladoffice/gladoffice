@@ -9,6 +9,7 @@ export interface GroupArrangement {
   /** a SmartArt diagram, its children laid out from it (smartart/element.ts;
    * docs/spec/smartart.md) */
   diagram?: Diagram
-  /** with `diagram`: the node each node child draws (child id → node id) */
+  /** with `diagram`: the node each child our layout drew stands for (child id → node id, '' for a
+   * connector); any other child is the user's own */
   diagramParts?: Record<string, string>
 }
