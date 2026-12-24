@@ -1322,6 +1322,9 @@ export const pt = {
     'A pasta de trabalho salva ultrapassaria o limite do navegador de 10.000 partes e não poderia ser aberta novamente.',
   appCsvOpenedDecimal: 'O arquivo foi aberto com vírgulas como separadores decimais.',
   appCsvOpenSeparators: 'Reabrir com vírgulas como delimitadores de coluna',
+  appFontsReplacedAsk: 'Estas fontes não estão disponíveis aqui e serão substituídas: {fonts}',
+  appFontsSimilar: 'uma fonte semelhante',
+  appFontsReplacedContinue: 'Continuar',
   appCsvReopenAsk:
     'Reabrir o arquivo? As alterações feitas desde que ele foi aberto serão perdidas.',
   appCsvDelimiter: 'Delimitador',

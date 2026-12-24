@@ -411,6 +411,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face}（文字幅が同じ）',
   fontNoticeOtherLook: '{family} → {face}（見た目が異なる）',
   fontNoticeSimilarFont: '似たフォント',
+  fontsReplacedAsk: '次のフォントはここでは使用できないため、置き換えられます：{fonts}',
+  fontsReplacedContinue: '続行',
   editorChoiceLabel: 'このファイルのエディター',
   openWithEditor: '{editor}で開く',
   markdownAsSource: 'Markdownのソースを編集しています。',

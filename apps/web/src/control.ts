@@ -24,7 +24,7 @@ import type {
   SaveFormat,
   ShownControl,
 } from '@gladoffice/platform'
-import { toBase64 } from '@gladoffice/platform/base64'
+import type { ReplacedFont } from '@gladoffice/platform/font-embed'
 import {
   ControlError,
   MAX_FILE_BYTES,
@@ -35,6 +35,7 @@ import {
   type NewKind,
   type Schema,
 } from './control-catalog'
+import { checkFileName, decodeBase64, fileJson } from './control-files'
 import { controlFinders } from './control-find'
 
 export { ControlError, newKinds, type NewKind } from './control-catalog'
@@ -177,6 +178,8 @@ export interface WorkspaceControlHost {
     tabId: string,
     format?: string,
   ): Promise<OfficeFile & { notices?: string[]; infoDropped?: string[] }>
+  /** The fonts writing `format` draws in another face (docs/spec/font-embedding.md, 10). */
+  fontsReplaced?(tabId: string, format?: string): Promise<{ fontsReplaced?: ReplacedFont[] }>
   /** The tab's change counter: it grows with every edit. */
   revision(tabId: string): number
   /**
@@ -268,35 +271,6 @@ export const DECLINED =
 
 // ---- results ----
 
-/** A file as JSON, its bytes in base64. */
-function fileJson(file: OfficeFile): Json {
-  if (file.bytes.byteLength > MAX_FILE_BYTES)
-    throw new ControlError('unsupported', 'The file is larger than 64 MiB.')
-  return {
-    name: file.name,
-    mimeType: file.mimeType,
-    size: file.bytes.byteLength,
-    base64: toBase64(file.bytes),
-  }
-}
-/** Bytes from base64, or undefined when it is not base64. */
-function fromBase64(text: string): Uint8Array<ArrayBuffer> | undefined {
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(text) || text.length % 4 !== 0) return undefined
-  let binary: string
-  try {
-    binary = atob(text)
-  } catch {
-    return undefined
-  }
-  const bytes = new Uint8Array(binary.length)
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
-  return bytes
-}
-/** A refusal unless `name` is a plain file name. */
-function checkFileName(name: string): void {
-  if (/[/\\]/.test(name) || [...name].some((c) => c < ' ') || name === '.' || name === '..')
-    throw new ControlError('invalid', 'name must be a file name without folders.')
-}
 const extension = (name: string) =>
   name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : ''
 const json = (value: unknown): Json => JSON.parse(JSON.stringify(value)) as Json
@@ -578,7 +552,7 @@ export function createWorkspaceControl(
         throw new ControlError('invalid', 'Give both name and bytesBase64.')
       const name = input.name as string
       checkFileName(name)
-      const decoded = fromBase64(input.bytesBase64 as string)
+      const decoded = decodeBase64(input.bytesBase64 as string)
       if (!decoded) throw new ControlError('invalid', 'bytesBase64 is not base64.')
       if (decoded.byteLength > MAX_FILE_BYTES)
         throw new ControlError('unsupported', 'The file is larger than 64 MiB.')
@@ -618,12 +592,15 @@ export function createWorkspaceControl(
           'forbidden',
           "Saving this conversation's own tab in another format would close the conversation; the user can do it with File > Save As, or use document_export to write a converted copy.",
         )
-      if (input.deliver === 'bytes') return deliverBytes(target, format)
-      return host.save(target.id, {
+      // read first: a Save As in another format reopens, so closes, this tab
+      const fonts = await host.fontsReplaced?.(target.id, format).catch(() => undefined)
+      if (input.deliver === 'bytes') return { ...(await deliverBytes(target, format)), ...fonts }
+      const saved = await host.save(target.id, {
         saveAs: true,
         ...(format ? { format } : {}),
         ...(signal ? { signal } : {}),
       })
+      return saved.saved ? { ...saved, ...fonts } : saved
     },
     async document_export(input, signal, onProgress) {
       const target = tab(input.tabId)
@@ -658,6 +635,7 @@ export function createWorkspaceControl(
       const dropped = {
         ...(infoDropped?.length ? { infoDropped } : {}),
         ...(notices?.length ? { notices } : {}),
+        ...(await host.fontsReplaced?.(target.id, chosen.id).catch(() => undefined)),
       }
       if (input.deliver === 'bytes') return { file: fileJson(file), ...dropped }
       const exported = await host.exportFile(file, signal)

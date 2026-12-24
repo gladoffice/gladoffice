@@ -573,4 +573,7 @@ export const ar = {
   appDocInfoKeywords: 'الكلمات الأساسية',
   appDocInfoCategory: 'الفئة',
   appDocInfoCompany: 'الشركة',
+  appFontsReplacedAsk: 'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
+  appFontsSimilar: 'خط مشابه',
+  appFontsReplacedContinue: 'متابعة',
 } satisfies Record<keyof typeof zh, string>

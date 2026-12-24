@@ -398,6 +398,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (רוחבי תווים זהים)',
   fontNoticeOtherLook: '{family} → {face} (מראה שונה)',
   fontNoticeSimilarFont: 'גופן דומה',
+  fontsReplacedAsk: 'הגופנים האלה אינם זמינים כאן, ויוחלפו: {fonts}',
+  fontsReplacedContinue: 'המשך',
   editorChoiceLabel: 'עורך עבור קובץ זה',
   openWithEditor: 'פתח באמצעות {editor}',
   markdownAsSource: 'עריכת מקור Markdown.',

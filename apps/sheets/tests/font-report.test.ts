@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/fonts.md, Font substitution notice (Sheets)
 import { resetDeviceFonts } from '@gladoffice/fonts/device'
-import { needsFontNotice } from '@gladoffice/fonts/substitution'
+import { needsFontNotice, replacedFonts } from '@gladoffice/fonts/substitution'
 import { afterEach, expect, it, vi } from 'vitest'
-import { cellFontReport } from '../src/renderer/font-report'
+import {
+  cellFontReport,
+  cellFontState,
+  confirmReplacedCellFonts,
+} from '../src/renderer/font-report'
 
 /** A FontFace whose `local()` source loads only for the installed names. */
 function installedFonts(...names: string[]) {
@@ -65,4 +69,39 @@ it('Calibri Light draws in Carlito like Calibri and needs no notice', async () =
 it('an installed Calibri Light draws itself', async () => {
   installedFonts('Calibri Light')
   expect(await cellFontReport(['Calibri Light'])).toEqual([])
+})
+
+it('Save As names the cell fonts that will be replaced with the face the alias table draws', async () => {
+  // docs/spec/font-embedding.md, 10
+  installedFonts('Hiragino Sans', 'Segoe UI')
+  const state = await cellFontState(['Calibri', 'MS PGothic', 'Foo Sans', 'Lato', 'Segoe UI'])
+  expect(replacedFonts(state.rows)).toEqual([
+    { family: 'MS PGothic', face: 'Hiragino Sans' },
+    { family: 'Foo Sans', face: null },
+  ])
+  expect(state.setting.embed).toBe(false)
+})
+
+it("Sheets' Export PDF asks before writing when cell fonts will be replaced", async () => {
+  installedFonts('Hiragino Sans')
+  const ask = vi.fn(async (_fonts: string) => false)
+  expect(await confirmReplacedCellFonts(['Calibri', 'Foo Sans'], ask, 'similar')).toBe(false)
+  expect(ask).toHaveBeenCalledExactlyOnceWith('Foo Sans → similar')
+  // Export HTML asks the same, without counting fonts the browser will not hand over
+  ask.mockClear()
+  expect(await confirmReplacedCellFonts(['Foo Sans'], ask, 'similar', false)).toBe(false)
+  expect(ask).toHaveBeenCalledExactlyOnceWith('Foo Sans → similar')
+  // every font draws itself: no question
+  ask.mockClear()
+  expect(await confirmReplacedCellFonts(['Calibri'], ask, 'similar')).toBe(true)
+  expect(ask).not.toHaveBeenCalled()
+  // a failing check never stops the export
+  vi.stubGlobal('FontFace', undefined)
+  const broken = {
+    [Symbol.iterator]: () => {
+      throw new Error('broken')
+    },
+  }
+  expect(await confirmReplacedCellFonts(broken, ask, 'similar')).toBe(true)
+  expect(ask).not.toHaveBeenCalled()
 })

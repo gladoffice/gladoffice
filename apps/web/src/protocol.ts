@@ -259,8 +259,15 @@ export type EditorToShell =
   | { type: 'dropped-files'; files: File[] }
   /** save an export (a PNG, a zip…) through the shell's platform */
   | { type: 'export'; requestId: string; file: OfficeFile }
-  /** the platform's `dialogs` in a frame: the shell's own dialog (`alone`: an alert) */
-  | { type: 'confirm'; requestId: string; message: string; alone?: boolean; title?: string }
+  /** the platform's `dialogs` in a frame: the shell's own dialog (`alone`: an alert; `button`: the go-on label) */
+  | {
+      type: 'confirm'
+      requestId: string
+      message: string
+      alone?: boolean
+      title?: string
+      button?: string
+    }
   /**
    * a blank document of a kind, or an unsaved one the editor derived (`file`); `untitled`: it
    * keeps the "Untitled …" of its kind, not the file's name (a template's New file)

@@ -502,6 +502,9 @@ export const en = {
   fontNoticeSameWidths: '{family} → {face} (same widths)',
   fontNoticeOtherLook: '{family} → {face} (different look)',
   fontNoticeSimilarFont: 'a similar font',
+  // Save As names the fonts drawn here in another face (docs/spec/font-embedding.md, 10)
+  fontsReplacedAsk: 'These fonts aren’t available here and will be replaced: {fonts}',
+  fontsReplacedContinue: 'Continue',
   editorChoiceLabel: 'Editor for this file',
   openWithEditor: 'Open with {editor}',
   markdownAsSource: 'Editing the Markdown source.',

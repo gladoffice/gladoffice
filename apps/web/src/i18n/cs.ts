@@ -410,6 +410,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (stejné šířky znaků)',
   fontNoticeOtherLook: '{family} → {face} (jiný vzhled)',
   fontNoticeSimilarFont: 'podobné písmo',
+  fontsReplacedAsk: 'Tato písma zde nejsou dostupná a budou nahrazena: {fonts}',
+  fontsReplacedContinue: 'Pokračovat',
   editorChoiceLabel: 'Editor pro tento soubor',
   openWithEditor: 'Otevřít v: {editor}',
   markdownAsSource: 'Úprava zdroje Markdownu.',

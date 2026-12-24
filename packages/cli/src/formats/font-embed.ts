@@ -13,6 +13,7 @@ import { assertPackageWithinLimits } from '../limits'
 import JSZip from 'jszip'
 import { unzipSync } from 'fflate'
 import { parseFontTable, readEmbeddedFonts } from '@gladoffice/docx-engine'
+import { drawsText, replacedFontsList } from '@gladoffice/fonts/substitution'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import {
   DEFAULT_FONT_EMBED_SETTING,
@@ -26,7 +27,7 @@ import {
 } from '@gladoffice/platform/font-embed'
 import type { CommandContext } from '../registry'
 import { configureLocalFontFiles } from '../resources'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 
 async function fontCore() {
   configureLocalFontFiles()
@@ -102,6 +103,34 @@ export async function fontsField(bytes: Uint8Array, target: FontTarget): Promise
       })),
       note: `font status unavailable: ${message(error)}`,
     }
+  }
+}
+
+/**
+ * The `fonts_replaced` warning of a converted file (font-embedding.md, 10): the families it
+ * names that are drawn in another face. The CLI has no device fonts, so every family that is
+ * not hosted or stored and has no metric-compatible face counts. Never throws: a file whose
+ * fonts cannot be read gives none, and so does a package folder (a .glad folder), which
+ * `read` cannot read as one file.
+ */
+export async function fontsReplacedWarning(
+  read: () => Uint8Array,
+  target: FontTarget,
+  format: string,
+): Promise<Warning | undefined> {
+  try {
+    // a docx, md or txt keeps the font's name and draws nothing
+    if (!drawsText(format)) return undefined
+    const file = await readFileFonts(read(), target)
+    const { unavailableFonts } = await fontCore()
+    const replaced = await unavailableFonts(file.uses, file.stored)
+    if (!replaced.length) return undefined
+    return {
+      code: 'fonts_replaced',
+      message: `fonts not available here, replaced: ${replacedFontsList(replaced, 'a similar font')}`,
+    }
+  } catch {
+    return undefined
   }
 }
 
@@ -420,4 +449,4 @@ function message(error: unknown): string {
 }
 
 /** The warning codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const FONT_EMBED_WARNING_CODES = ['fonts_kept'] as const
+export const FONT_EMBED_WARNING_CODES = ['fonts_kept', 'fonts_replaced'] as const

@@ -415,6 +415,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (mêmes largeurs de caractères)',
   fontNoticeOtherLook: '{family} → {face} (aspect différent)',
   fontNoticeSimilarFont: 'une police similaire',
+  fontsReplacedAsk: 'Ces polices ne sont pas disponibles ici et seront remplacées : {fonts}',
+  fontsReplacedContinue: 'Continuer',
   editorChoiceLabel: 'Éditeur de ce fichier',
   openWithEditor: 'Ouvrir avec {editor}',
   markdownAsSource: 'Modification de la source Markdown.',

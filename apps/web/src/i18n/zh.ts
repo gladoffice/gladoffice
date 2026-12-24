@@ -391,6 +391,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face}（字符宽度相同）',
   fontNoticeOtherLook: '{family} → {face}（外观不同）',
   fontNoticeSimilarFont: '相似字体',
+  fontsReplacedAsk: '以下字体在此设备上不可用，将被替换：{fonts}',
+  fontsReplacedContinue: '继续',
   editorChoiceLabel: '此文件的编辑器',
   openWithEditor: '使用{editor}打开',
   markdownAsSource: '正在编辑Markdown源码。',

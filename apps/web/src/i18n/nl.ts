@@ -415,6 +415,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (dezelfde tekenbreedtes)',
   fontNoticeOtherLook: '{family} → {face} (ander uiterlijk)',
   fontNoticeSimilarFont: 'een vergelijkbaar lettertype',
+  fontsReplacedAsk: 'Deze lettertypen zijn hier niet beschikbaar en worden vervangen: {fonts}',
+  fontsReplacedContinue: 'Doorgaan',
   editorChoiceLabel: 'Editor voor dit bestand',
   openWithEditor: 'Openen met {editor}',
   markdownAsSource: 'De Markdown-bron wordt bewerkt.',

@@ -6,6 +6,8 @@
  * reading, the list and the writer load on use (`../renderer/font-embed-save`).
  */
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
+import type { TFunc } from '@gladoffice/docs-core/i18n/locale'
+import { platform } from '@gladoffice/platform'
 import {
   sameFontEmbedSetting,
   type FontEmbedSetting,
@@ -58,6 +60,44 @@ export function currentFontEmbedding(): DocsFontEmbedding | null {
       bound.choose({ ...setting, families: setting.families && [...setting.families] })
     },
   }
+}
+
+/**
+ * Whether the user's export goes on: true at once when every font is available here, else
+ * the answer to the list of fonts that will be replaced (font-embedding.md, 10).
+ */
+export function confirmReplacedFonts(t: TFunc, format: string): Promise<boolean> {
+  // a second click while the question is open joins it rather than asking twice
+  asking ??= askReplacedFonts(t, format).finally(() => (asking = null))
+  return asking
+}
+let asking: Promise<boolean> | null = null
+
+async function askReplacedFonts(t: TFunc, format: string): Promise<boolean> {
+  let fonts: string
+  try {
+    const embedding = currentFontEmbedding()
+    if (!embedding) return true
+    const [{ rows }, { replacedFonts, replacedFontsList }] = await Promise.all([
+      embedding.state(),
+      import('@gladoffice/fonts/substitution'),
+    ])
+    // the PDF writer needs each font's bytes, so a device font it cannot read is replaced too
+    fonts = replacedFontsList(
+      replacedFonts(rows, { unreadable: format === 'pdf' }),
+      t('appFontsSimilar'),
+    )
+  } catch {
+    // a failing check never stops the export it only warns about
+    return true
+  }
+  return (
+    !fonts ||
+    platform.dialogs.confirm(t('appFontsReplacedAsk', { fonts }), {
+      title: t('appExport'),
+      confirm: t('appFontsReplacedContinue'),
+    })
+  )
 }
 
 /**

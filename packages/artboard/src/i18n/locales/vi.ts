@@ -3402,4 +3402,7 @@ export default {
   'The map already has {name}': 'Bản đồ đã có {name}',
   'No city or country called {name} in the map data':
     'Không có thành phố hay quốc gia nào tên là {name} trong dữ liệu bản đồ',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Các phông chữ này không có ở đây và sẽ được thay thế: {fonts}',
+  'a similar font': 'một phông chữ tương tự',
 } satisfies Record<keyof typeof en, string>

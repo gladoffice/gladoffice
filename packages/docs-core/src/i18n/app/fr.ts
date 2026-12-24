@@ -598,4 +598,7 @@ export const fr = {
   appDocInfoKeywords: 'Mots clés',
   appDocInfoCategory: 'Catégorie',
   appDocInfoCompany: 'Société',
+  appFontsReplacedAsk: 'Ces polices ne sont pas disponibles ici et seront remplacées : {fonts}',
+  appFontsSimilar: 'une police similaire',
+  appFontsReplacedContinue: 'Continuer',
 } satisfies Record<keyof typeof zh, string>

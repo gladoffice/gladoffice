@@ -582,4 +582,7 @@ export const vi = {
   appDocInfoKeywords: 'Từ khóa',
   appDocInfoCategory: 'Thể loại',
   appDocInfoCompany: 'Công ty',
+  appFontsReplacedAsk: 'Các phông chữ này không có ở đây và sẽ được thay thế: {fonts}',
+  appFontsSimilar: 'một phông chữ tương tự',
+  appFontsReplacedContinue: 'Tiếp tục',
 } satisfies Record<keyof typeof zh, string>

@@ -53,7 +53,7 @@ import { gladdocDocx, previousGladdoc, readGladdoc, writeGladdoc } from '../form
 import { outputForm } from '../package-folder'
 import { withDocxPassword } from '../formats/docx-password'
 import { embedFontsFlag } from '../embed-fonts'
-import { embedFontsInto, fontTarget } from '../formats/font-embed'
+import { embedFontsInto, fontTarget, fontsReplacedWarning } from '../formats/font-embed'
 
 /**
  * `convert <file> <output>`: two paths, no --to and no glob; the output's extension is
@@ -175,6 +175,10 @@ async function convertFile(
       fonts: { embedded: embedded.embedded, kept: embedded.kept },
     }
   }
+  // the fonts drawn in another face are named, never asked about (font-embedding.md, 10)
+  const source = fontTarget(from)
+  const replaced = source && (await fontsReplacedWarning(() => readInput(input), source, to))
+  if (replaced) ctx.warn(replaced)
   if (bytes) await writeChecked(written, bytes)
   return { output: written, detail: result.detail }
 }

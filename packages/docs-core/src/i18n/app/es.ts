@@ -592,4 +592,7 @@ export const es = {
   appDocInfoKeywords: 'Palabras clave',
   appDocInfoCategory: 'Categoría',
   appDocInfoCompany: 'Compañía',
+  appFontsReplacedAsk: 'Estas fuentes no están disponibles aquí y se sustituirán: {fonts}',
+  appFontsSimilar: 'una fuente similar',
+  appFontsReplacedContinue: 'Continuar',
 } satisfies Record<keyof typeof zh, string>

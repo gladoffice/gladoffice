@@ -3440,4 +3440,7 @@ export default {
   'The map already has {name}': 'Miejsce „{name}” jest już na mapie',
   'No city or country called {name} in the map data':
     'W danych mapy nie ma miasta ani kraju o nazwie „{name}”',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Te czcionki nie są tu dostępne i zostaną zastąpione: {fonts}',
+  'a similar font': 'podobna czcionka',
 } satisfies Record<keyof typeof en, string>

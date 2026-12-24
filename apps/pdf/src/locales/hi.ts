@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': 'ये फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए इन्हें बदला जाएगा: {fonts}',
+  'app.fontsSimilar': 'मिलता-जुलता फ़ॉन्ट',
+  'app.fontsReplacedContinue': 'जारी रखें',
   'app.untitled': 'शीर्षकहीन.pdf',
   'app.largeFile':
     '"{name}" एक बड़ी फ़ाइल है ({size} MB). इसे खोलने और संपादित करने में समय लग सकता है.',

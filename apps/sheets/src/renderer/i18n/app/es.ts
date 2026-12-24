@@ -1320,6 +1320,9 @@ export const es = {
     'El libro guardado superaría el límite del navegador de 10 000 partes y no se podría volver a abrir.',
   appCsvOpenedDecimal: 'El archivo se abrió con la coma como separador decimal.',
   appCsvOpenSeparators: 'Volver a abrir con la coma como delimitador',
+  appFontsReplacedAsk: 'Estas fuentes no están disponibles aquí y se sustituirán: {fonts}',
+  appFontsSimilar: 'una fuente similar',
+  appFontsReplacedContinue: 'Continuar',
   appCsvReopenAsk:
     '¿Quieres volver a abrir el archivo? Se perderán los cambios que hayas hecho desde que lo abriste.',
   appCsvDelimiter: 'Delimitador',

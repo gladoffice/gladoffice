@@ -3353,4 +3353,7 @@ export default {
   'The map already has {name}': 'الخريطة تتضمن {name} بالفعل',
   'No city or country called {name} in the map data':
     'لا توجد في بيانات الخريطة مدينة أو دولة باسم {name}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
+  'a similar font': 'خط مشابه',
 } satisfies Record<keyof typeof en, string>

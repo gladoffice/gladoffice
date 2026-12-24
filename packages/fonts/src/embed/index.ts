@@ -5,6 +5,6 @@
  * `@gladoffice/fonts` does not re-export it, and the subsetter loads on the first face.
  */
 export * from '@gladoffice/platform/font-embed'
-export { chosenFamilies, familyStatus, fontEmbedRows } from './status'
+export { chosenFamilies, familyStatus, fontEmbedRows, unavailableFonts } from './status'
 export { embedFaces } from './faces'
 export { mergeSlices } from './merge'

@@ -405,6 +405,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (문자 너비가 같음)',
   fontNoticeOtherLook: '{family} → {face} (모양이 다름)',
   fontNoticeSimilarFont: '비슷한 글꼴',
+  fontsReplacedAsk: '다음 글꼴은 여기에서 사용할 수 없어 대체됩니다: {fonts}',
+  fontsReplacedContinue: '계속',
   editorChoiceLabel: '이 파일의 편집기',
   openWithEditor: '{editor}(으)로 열기',
   markdownAsSource: 'Markdown 소스를 편집하고 있습니다.',

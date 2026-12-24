@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Font embedding from the command line (docs/spec/font-embedding.md, 6): --embed-fonts and
 // the `fonts` field of docs read, slides read and design read.
-import { readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import JSZip from 'jszip'
 import { unzipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
@@ -17,8 +17,14 @@ import { embedFontsInto, readFileFonts } from '../src/formats/font-embed'
 import { run, tempDir } from './helpers'
 
 // the core decides the statuses; here every family the file embeds is stored, Lora is hosted
-vi.mock('@gladoffice/fonts/embed', () => ({
-  fontEmbedRows: async (uses: FontUse[], stored: { family: string }[]): Promise<EmbedFontRow[]> =>
+vi.mock('@gladoffice/fonts/embed', async () => {
+  const { replacedFonts } = await vi.importActual<typeof import('@gladoffice/fonts/substitution')>(
+    '@gladoffice/fonts/substitution',
+  )
+  const fontEmbedRows = async (
+    uses: FontUse[],
+    stored: { family: string }[],
+  ): Promise<EmbedFontRow[]> =>
     uses.map((use) => {
       const isStored = stored.some((face) => face.family === use.family)
       const status = isStored ? 'stored' : use.family === 'Lora' ? 'hosted' : 'missing'
@@ -30,21 +36,26 @@ vi.mock('@gladoffice/fonts/embed', () => ({
         star: false,
         styles: Object.keys(use.text) as EmbedFontRow['styles'],
       }
+    })
+  return {
+    fontEmbedRows,
+    unavailableFonts: async (uses: FontUse[], stored: { family: string }[]) =>
+      replacedFonts(await fontEmbedRows(uses, stored)),
+    // a face for every family and style the text uses (the real core subsets the hosted files),
+    // its characters after the header in UTF-8, standing in for the glyphs a cut keeps
+    embedFaces: async (uses: FontUse[]) => ({
+      faces: uses.flatMap((use) =>
+        (Object.keys(use.text) as EmbedFontRow['styles']).map((style) => ({
+          family: use.family,
+          style,
+          bytes: Uint8Array.from([...FACE, ...new TextEncoder().encode(use.text[style])]),
+          stored: false,
+        })),
+      ),
+      kept: [],
     }),
-  // a face for every family and style the text uses (the real core subsets the hosted files),
-  // its characters after the header in UTF-8, standing in for the glyphs a cut keeps
-  embedFaces: async (uses: FontUse[]) => ({
-    faces: uses.flatMap((use) =>
-      (Object.keys(use.text) as EmbedFontRow['styles']).map((style) => ({
-        family: use.family,
-        style,
-        bytes: Uint8Array.from([...FACE, ...new TextEncoder().encode(use.text[style])]),
-        stored: false,
-      })),
-    ),
-    kept: [],
-  }),
-}))
+  }
+})
 
 const REPO = resolve(__dirname, '../../..')
 const DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-english.docx')
@@ -146,6 +157,49 @@ describe('--embed-fonts', () => {
     expect(entry).toContain('<w:charset w:val="88"/>')
     const face = readDocxFontEmbedding(out.bytes).stored.find((f) => f.family === 'Noto Sans TC')
     expect(new TextDecoder().decode(face?.bytes.subarray(FACE.length))).toBe('中文')
+  })
+})
+
+describe('fonts that will be replaced (font-embedding.md, 10)', () => {
+  it('convert warns fonts_replaced with the families and their stand-ins', async () => {
+    const dir = tempDir()
+    const zip = await JSZip.loadAsync(readFileSync(await docxWithFonts(join(dir, 'fonts.docx'))))
+    const document = await zip.file('word/document.xml')!.async('string')
+    zip.file(
+      'word/document.xml',
+      document.replace(
+        '</w:body>',
+        '<w:p><w:r><w:rPr><w:rFonts w:ascii="Nowhere Sans"/></w:rPr><w:t>Gone</w:t></w:r></w:p></w:body>',
+      ),
+    )
+    const source = join(dir, 'in.docx')
+    writeFileSync(source, await zip.generateAsync({ type: 'uint8array' }))
+    const replacedIn = async (out: string) => {
+      const r = await run(['convert', source, join(dir, out), '--json'])
+      expect(r.code, r.stdout).toBe(0)
+      return (r.json().warnings as { code: string; message: string }[] | undefined)?.find(
+        (w) => w.code === 'fonts_replaced',
+      )
+    }
+    const warning = await replacedIn('out.html')
+    expect(warning?.message).toContain('Nowhere Sans → a similar font')
+    // hosted and stored families are available
+    expect(warning?.message).not.toMatch(/Lora|Gelasio/)
+    // a text file keeps no face, so nothing is replaced in it
+    expect(await replacedIn('out.txt')).toBeUndefined()
+  })
+
+  it('a .glad folder still converts: the check never fails a conversion', async () => {
+    const dir = tempDir()
+    const doc = createDocument({ name: 'Folder', width: 400, height: 300 })
+    doc.pages[0]!.elements = [createText({ text: 'Hi', fontFamily: 'Nowhere Sans' })]
+    const folder = join(dir, 'Folder.glad')
+    for (const [name, bytes] of Object.entries(unzipSync(await writeGlad(doc)))) {
+      mkdirSync(dirname(join(folder, name)), { recursive: true })
+      writeFileSync(join(folder, name), bytes)
+    }
+    const r = await run(['convert', folder, join(dir, 'out.html'), '--json'])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
   })
 })
 

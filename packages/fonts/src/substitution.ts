@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { FontSubstitution } from '@gladoffice/platform'
+import type { EmbedFontRow, ReplacedFont } from '@gladoffice/platform/font-embed'
 import { metricCompatible } from './metric-compatible'
 
 /**
@@ -44,6 +45,42 @@ export function fontSubstitutions(families: Iterable<string>, here: FontsHere): 
   return [...seen.values()].sort(
     (a, b) => Number(a.sameWidths) - Number(b.sameWidths) || a.family.localeCompare(b.family),
   )
+}
+
+/**
+ * The families a save or export writes that are drawn here in another look
+ * (docs/spec/font-embedding.md, section 10): `missing`, and Office families whose stand-in
+ * has other widths. Metric-compatible and installed families keep their look.
+ */
+export function replacedFonts(
+  rows: readonly EmbedFontRow[],
+  /** the writer needs the font's bytes: an installed font it cannot read is replaced too */
+  { unreadable = false } = {},
+): ReplacedFont[] {
+  const replaced = (row: EmbedFontRow) => {
+    if (row.status === 'missing') return true
+    const other = !metricCompatible(row.family.trim())
+    if (row.status === 'metric-only') return other
+    return unreadable && other && (row.status === 'no-access' || row.status === 'no-browser-access')
+  }
+  return rows.filter(replaced).map((row) => ({ family: row.family, face: row.standIn ?? null }))
+}
+
+/**
+ * The formats whose writer draws the text or carries its font files, so a font missing here
+ * changes the file (section 10): pictures, PDF, video, SVG, HTML and EPUB. Documents (docx, pptx,
+ * xlsx, .glad, Markdown, CSV…) keep the font's name and ask nothing.
+ */
+const DRAWS_TEXT = new Set(
+  'pdf png jpg jpeg webp gif apng svg html htm epub mp4 webm mov video handouts images'.split(' '),
+)
+
+export const drawsText = (format: string | undefined): boolean =>
+  !!format && DRAWS_TEXT.has(format.toLowerCase())
+
+/** "Foo Sans → Noto Serif, Bar → a similar font": `similar` names a face the browser picks. */
+export function replacedFontsList(fonts: readonly ReplacedFont[], similar: string): string {
+  return fonts.map((font) => `${font.family} → ${font.face ?? similar}`).join(', ')
 }
 
 /** The notice shows only for a different look; metric-compatible faces keep the layout. */

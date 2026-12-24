@@ -3290,4 +3290,7 @@ export default {
   'The map reaches off the page; move or resize it': '地图超出页面范围，请移动地图或调整其尺寸',
   'The map already has {name}': '地图上已有{name}',
   'No city or country called {name} in the map data': '地图数据中没有名为“{name}”的城市或国家',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    '以下字体在此设备上不可用，将被替换：{fonts}',
+  'a similar font': '相似字体',
 } satisfies Record<keyof typeof en, string>

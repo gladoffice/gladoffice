@@ -599,4 +599,7 @@ export const nl = {
   appDocInfoKeywords: 'Trefwoorden',
   appDocInfoCategory: 'Categorie',
   appDocInfoCompany: 'Bedrijf',
+  appFontsReplacedAsk: 'Deze lettertypen zijn hier niet beschikbaar en worden vervangen: {fonts}',
+  appFontsSimilar: 'een vergelijkbaar lettertype',
+  appFontsReplacedContinue: 'Doorgaan',
 } satisfies Record<keyof typeof zh, string>

@@ -593,4 +593,7 @@ export const pl = {
   appDocInfoKeywords: 'Słowa kluczowe',
   appDocInfoCategory: 'Kategoria',
   appDocInfoCompany: 'Firma',
+  appFontsReplacedAsk: 'Te czcionki nie są tu dostępne i zostaną zastąpione: {fonts}',
+  appFontsSimilar: 'podobna czcionka',
+  appFontsReplacedContinue: 'Kontynuuj',
 } satisfies Record<keyof typeof zh, string>

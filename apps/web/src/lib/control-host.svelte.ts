@@ -42,6 +42,7 @@ import {
   recent,
   refreshRecent,
   renameTab,
+  replacedFontsOf,
   saveAsReopens,
   saveTab,
   workspace,
@@ -343,6 +344,10 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         : { saved }
     },
     capture: (tabId, format) => captureTab(tabOf(tabId), format, true),
+    async fontsReplaced(tabId, format) {
+      const fonts = await replacedFontsOf(tabOf(tabId), format)
+      return fonts.length ? { fontsReplaced: fonts } : {}
+    },
     revision: (tabId) => tabOf(tabId).editRev,
     async outsideEditsSeen() {
       if (!platform.gitFolder) return undefined

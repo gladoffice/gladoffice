@@ -202,7 +202,12 @@ else {
   }, 500)
   // an editor's question or message is the shell's own dialog, in every mode (shell.md, UI consistency)
   setDialogHost({
-    confirm: (message) => askConfirm({ message, confirm: t('ok') }),
+    confirm: (message, labels) =>
+      askConfirm({
+        message,
+        confirm: labels?.confirm || t('ok'),
+        ...(labels?.title ? { title: labels.title } : {}),
+      }),
     alert: async (message, title) =>
       void (await askConfirm({
         message,

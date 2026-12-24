@@ -197,10 +197,10 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'export') {
     void exportForTab(tab, data.requestId, data.file)
   } else if (data.type === 'confirm') {
-    const { requestId, message, alone, title } = data
+    const { requestId, message, alone, title, button } = data
     void askConfirm({
       message,
-      confirm: t('ok'),
+      confirm: typeof button === 'string' && button ? button : t('ok'),
       ...(alone ? { alone } : {}),
       ...(typeof title === 'string' ? { title } : {}),
     }).then((yes) => tab.send({ type: 'confirmed', requestId, yes }))

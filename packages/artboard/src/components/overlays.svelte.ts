@@ -12,7 +12,7 @@ import { showToast, type ToastData } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n'
 import { retryDocumentFonts } from '../fonts/loader'
 import type { editor } from '../store/editorStore.svelte'
-import type { Page } from '../types'
+import type { ArtboardDocument, Page } from '../types'
 
 interface DialogChoice<T extends string = string> {
   id: T
@@ -148,6 +148,39 @@ export function closeContextMenu() {
 export function closeOverlays() {
   finishDialog(null)
   overlays.menu = null
+}
+
+/**
+ * Name the fonts drawn here in another face before an export writes anything, and let the
+ * user go on or stop (docs/spec/font-embedding.md, 10).
+ */
+export async function confirmReplacedFonts(
+  doc: ArtboardDocument,
+  format: string,
+): Promise<boolean> {
+  let fonts: string
+  try {
+    const [{ fontEmbedState }, { drawsText, replacedFonts, replacedFontsList }] = await Promise.all(
+      [import('../fonts/embedding'), import('@gladoffice/fonts/substitution')],
+    )
+    if (!drawsText(format)) return true
+    const replaced = replacedFonts((await fontEmbedState({ documentNow: doc })).rows)
+    fonts = replacedFontsList(replaced, t('a similar font'))
+  } catch {
+    // a failing check never stops the export it only warns about
+    return true
+  }
+  if (!fonts) return true
+  return (
+    (await choiceDialog({
+      title: t('Export'),
+      message: t('These fonts aren’t available here and will be replaced: {fonts}', { fonts }),
+      choices: [
+        { id: 'cancel', label: t('Cancel') },
+        { id: 'export', label: t('Export'), primary: true },
+      ],
+    })) === 'export'
+  )
 }
 
 /** Retry failed document fonts, then let the user choose whether to use fallbacks. */

@@ -9,7 +9,7 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { loadReadFonts } from './range-fonts'
+import { exportFontsAgreed, loadReadFonts } from './range-fonts'
 import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 import { region } from '@gladoffice/platform/region'
@@ -67,6 +67,8 @@ type Session = {
   sheetNames: Map<string, string>
   /** a CSV session reopens from its raw bytes: its package's sheet may exceed the part limit */
   csv?: CsvSource | undefined
+  /** the families of the cells read so far (font-embedding.md, 10) */
+  cellFamilies: Set<string>
 }
 /**
  * The engine's open result plus what the browser knows about the file, checked strictly.
@@ -323,6 +325,7 @@ export async function createSheetsBridge(
       metadata,
       sheetNames: new Map(metadata.sheets.map((sheet) => [sheet.id, sheet.name])),
       csv,
+      cellFamilies: new Set<string>(),
     }
     sessions.set(metadata.sessionId, session)
     if (converted) valuesChangedSessions.add(metadata.sessionId)
@@ -373,6 +376,8 @@ export async function createSheetsBridge(
   // session. A snapshot session exists only for the second phase of a split save
   // and never replaces the live model.
   let serializedFile = current.file
+  const fontsAgreed = (unreadable: boolean) =>
+    exportFontsAgreed(current.cellFamilies, context.platform.dialogs, unreadable)
   const sessionFor = (id: string) => {
     const session = sessions.get(id)
     if (!session || closed) throw new Error('This workbook session is no longer open.')
@@ -520,7 +525,7 @@ export async function createSheetsBridge(
       const session = sessionFor(request.sessionId)
       const result =
         await client.readRange<Awaited<ReturnType<DesktopApi['readWorkbookRange']>>>(request)
-      await loadReadFonts(result, session.metadata.styles)
+      await loadReadFonts(result, session.metadata.styles, session.cellFamilies)
       return result
     },
     readWorkbookFormulas: (request: Parameters<DesktopApi['readWorkbookFormulas']>[0]) => {
@@ -623,6 +628,7 @@ export async function createSheetsBridge(
     },
     captureScreenSource: captureDisplayFrame,
     exportPdf: async (request: WorkbookExportPdfRequest) => {
+      if (!(await fontsAgreed(true))) return { canceled: true as const }
       context.onBusy?.(t('appPdfRendering'))
       try {
         const { bytes, substituted } = await renderPdf(request)
@@ -650,6 +656,7 @@ export async function createSheetsBridge(
         : { canceled: true as const }
     },
     exportHtml: async (request: WorkbookExportCsvRequest) =>
+      (await fontsAgreed(false)) &&
       (await saveExport(request.fileName, new TextEncoder().encode(request.content), 'text/html'))
         ? { canceled: false as const, path: request.fileName }
         : { canceled: true as const },
@@ -959,6 +966,8 @@ export async function createSheetsBridge(
       const formats = sheetsSaveFormats(current.file.name, writable, hasMacros(current.file.bytes))
       return legacyMacros ? withMacrosCaution(formats) : formats
     },
+    fontEmbedding: async () =>
+      (await import('../renderer/font-report')).cellFontState(current.cellFamilies),
     // what Export PDF and Export CSV write, for the workspace control's export
     renderPdf,
     csvBytes,

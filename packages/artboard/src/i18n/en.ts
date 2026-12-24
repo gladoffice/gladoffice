@@ -2710,6 +2710,10 @@ export const en = {
     'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
+  // Export names the fonts drawn here in another face (docs/spec/font-embedding.md, 10)
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'These fonts aren’t available here and will be replaced: {fonts}',
+  'a similar font': 'a similar font',
   // ── light and dark colours (docs/spec/editors.md, Light and dark colours)
   'Light and dark': 'Light and dark',
   'Light|color scheme': 'Light|color scheme',

@@ -410,6 +410,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (te same szerokości znaków)',
   fontNoticeOtherLook: '{family} → {face} (inny wygląd)',
   fontNoticeSimilarFont: 'podobna czcionka',
+  fontsReplacedAsk: 'Te czcionki nie są tu dostępne i zostaną zastąpione: {fonts}',
+  fontsReplacedContinue: 'Kontynuuj',
   editorChoiceLabel: 'Edytor tego pliku',
   openWithEditor: 'Otwórz w: {editor}',
   markdownAsSource: 'Edycja źródła Markdown.',

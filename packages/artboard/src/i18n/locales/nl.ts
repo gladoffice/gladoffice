@@ -3441,4 +3441,7 @@ export default {
   'The map already has {name}': '{name} staat al op de kaart',
   'No city or country called {name} in the map data':
     'De kaartgegevens bevatten geen stad of land met de naam {name}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Deze lettertypen zijn hier niet beschikbaar en worden vervangen: {fonts}',
+  'a similar font': 'een vergelijkbaar lettertype',
 } satisfies Record<keyof typeof en, string>

@@ -407,6 +407,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (độ rộng ký tự giữ nguyên)',
   fontNoticeOtherLook: '{family} → {face} (trông khác)',
   fontNoticeSimilarFont: 'một phông chữ tương tự',
+  fontsReplacedAsk: 'Các phông chữ này không có ở đây và sẽ được thay thế: {fonts}',
+  fontsReplacedContinue: 'Tiếp tục',
   editorChoiceLabel: 'Trình chỉnh sửa cho tệp này',
   openWithEditor: 'Mở bằng {editor}',
   markdownAsSource: 'Đang chỉnh sửa nguồn Markdown.',

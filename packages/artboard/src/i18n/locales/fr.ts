@@ -3470,4 +3470,7 @@ export default {
   'The map already has {name}': '{name} figure déjà sur la carte',
   'No city or country called {name} in the map data':
     'Aucune ville ni aucun pays du nom de {name} dans les données de la carte',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Ces polices ne sont pas disponibles ici et seront remplacées : {fonts}',
+  'a similar font': 'une police similaire',
 } satisfies Record<keyof typeof en, string>

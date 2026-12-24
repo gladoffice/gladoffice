@@ -157,6 +157,11 @@ export class Tab {
    * gladaudio.md, One save rule): a live save returns them as `infoDropped`.
    */
   infoDropped: string[] | undefined = undefined
+  /**
+   * The fonts that will be replaced the user last let a plain Save write, as one key: the
+   * PDF editor asks again only when that set changes (docs/spec/font-embedding.md, 10).
+   */
+  fontsAgreed: string | undefined = undefined
   /** the copy the last save wrote while the tab stayed on its own file: a live save names it */
   savedCopy: { name: string; method?: 'file-system' | 'download' } | undefined = undefined
   /**

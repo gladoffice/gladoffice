@@ -475,7 +475,9 @@ its caller ended is ended at once, so the tab is not left busy`, control.test.ts
   file goes through the shell's export path (picker or download, with the same prompt)
   or, for a bridge, `deliver: "bytes"`. A sound file written with Info (Audio, Music) adds `infoDropped`: the fields
   its format could not hold, left out (docs/format/gladaudio.md, One save rule); a
-  `document_save_as` delivery carries it too. `options` are the export dialog's choices
+  `document_save_as` delivery carries it too. A document naming fonts drawn here in another
+  face adds `fontsReplaced: [{ family, face }]` to an export and a `document_save_as`, never
+  asking (font-embedding.md, 10). `options` are the export dialog's choices
   (headless parity H3 and A1, 2026-12-08): the `ExportSettings` Batch convert already
   hands an editor's `exportAs` (`@gladoffice/platform/export-settings`; video resolution,
   frame rate and quality, GIF width and frame rate, page image quality and scale, EPUB

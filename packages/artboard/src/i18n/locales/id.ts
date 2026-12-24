@@ -3439,4 +3439,7 @@ export default {
   'The map already has {name}': '{name} sudah ada di peta',
   'No city or country called {name} in the map data':
     'Tidak ada kota atau negara bernama {name} dalam data peta',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Font berikut tidak tersedia di sini dan akan diganti: {fonts}',
+  'a similar font': 'font serupa',
 } satisfies Record<keyof typeof en, string>

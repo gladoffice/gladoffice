@@ -607,4 +607,7 @@ export const ko = {
   appDocInfoKeywords: '키워드',
   appDocInfoCategory: '범주',
   appDocInfoCompany: '회사',
+  appFontsReplacedAsk: '다음 글꼴은 여기에서 사용할 수 없어 대체됩니다: {fonts}',
+  appFontsSimilar: '비슷한 글꼴',
+  appFontsReplacedContinue: '계속',
 } satisfies Record<keyof typeof zh, string>

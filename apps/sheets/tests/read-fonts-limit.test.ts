@@ -14,7 +14,7 @@ it('a font that never arrives holds a read range for 3 seconds at most', async (
   vi.stubGlobal('document', { fonts: { load } })
   let done = false
   const result = { cells: [{ value: '日本語' }] } as unknown as Parameters<typeof loadReadFonts>[0]
-  void loadReadFonts(result, []).then(() => (done = true))
+  void loadReadFonts(result, [], new Set()).then(() => (done = true))
   await vi.advanceTimersByTimeAsync(2900)
   expect(load).toHaveBeenCalled()
   expect(done).toBe(false)

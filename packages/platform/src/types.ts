@@ -523,7 +523,8 @@ export interface EditorHandle {
   saveFormats?(): SaveFormat[]
   /**
    * The fonts the document uses with their embedding status, and its stored setting, for
-   * the Save As row (docs/spec/font-embedding.md, 2). Only editors whose formats embed fonts.
+   * the Save As row (docs/spec/font-embedding.md, 2) and its question about fonts that will
+   * be replaced (10): Sheets gives it for the question only.
    */
   fontEmbedding?(): Promise<FontEmbedState>
   /**
@@ -672,6 +673,12 @@ export interface SaveResult {
 /** How an export went: `picker-failed` is a download after the save picker failed to open. */
 export type ExportMethod = SaveResult['method'] | 'picker-failed'
 
+/** A confirm dialog's title and go-on button, where OK would not say what happens. */
+export interface ConfirmLabels {
+  title?: string
+  confirm?: string
+}
+
 export interface Platform {
   files: {
     open(options?: OpenOptions): Promise<OfficeFile[]>
@@ -756,7 +763,8 @@ export interface Platform {
     remove(id: string, ifFileEquals?: OfficeFile): Promise<void>
   }
   dialogs: {
-    confirm(message: string): Promise<boolean>
+    /** `labels.confirm`: the go-on button, OK when absent */
+    confirm(message: string, labels?: ConfirmLabels): Promise<boolean>
     /** `title` stays in view above a long message (Music's Conversion report) */
     alert(message: string, title?: string): Promise<void>
   }

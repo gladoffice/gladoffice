@@ -410,6 +410,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (lebar karakter sama)',
   fontNoticeOtherLook: '{family} → {face} (tampilan berbeda)',
   fontNoticeSimilarFont: 'font serupa',
+  fontsReplacedAsk: 'Font berikut tidak tersedia di sini dan akan diganti: {fonts}',
+  fontsReplacedContinue: 'Lanjutkan',
   editorChoiceLabel: 'Editor untuk file ini',
   openWithEditor: 'Buka dengan {editor}',
   markdownAsSource: 'Mengedit sumber Markdown.',

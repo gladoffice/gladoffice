@@ -401,6 +401,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (عرض الأحرف نفسه)',
   fontNoticeOtherLook: '{family} → {face} (مظهر مختلف)',
   fontNoticeSimilarFont: 'خط مشابه',
+  fontsReplacedAsk: 'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
+  fontsReplacedContinue: 'متابعة',
   editorChoiceLabel: 'محرر هذا الملف',
   openWithEditor: 'فتح باستخدام {editor}',
   markdownAsSource: 'تحرير مصدر Markdown.',

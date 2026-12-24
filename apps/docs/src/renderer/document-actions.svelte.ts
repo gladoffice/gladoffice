@@ -10,6 +10,7 @@ import {
 import { createDocumentCommands } from './document-commands'
 import { documentProperties } from './document-properties.svelte'
 import { htmlExportDialog } from './html-export-dialog.svelte'
+import { confirmReplacedFonts } from '../web/font-embedding'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import { stepDocsZoom } from './wheel-zoom'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
@@ -75,16 +76,21 @@ export function createDocumentActions(
   const { editor } = ed
   const exportHtml = (format: 'single' | 'folder' = 'single', fontScope?: FontEmbedScope) =>
     exportHtmlImpl(fileCtxRef.current, undefined, format, fontScope)
+  /** the user's exports name the fonts that will be replaced first (font-embedding.md, 10) */
+  const fontsAgreed = (format: string) => confirmReplacedFonts(t, format)
   /** File › Export › HTML asks How much of each font first (font-embedding.md, 7) */
-  const askHtmlExport = (format: 'single' | 'folder') => {
+  const askHtmlExport = async (format: 'single' | 'folder') => {
+    if (!(await fontsAgreed('html'))) return
     htmlExportDialog.request = { run: (scope) => void exportHtml(format, scope) }
   }
 
   /** the user's PDF and page-image exports: busy at once, a second request joins */
-  const exportPdfForUser = () => runUserExport(fileCtxRef.current, 'pdf')
-  const exportImages = () => runUserExport(fileCtxRef.current, 'images')
+  const exportPdfForUser = async () =>
+    (await fontsAgreed('pdf')) && runUserExport(fileCtxRef.current, 'pdf')
+  const exportImages = async () =>
+    (await fontsAgreed('images')) && runUserExport(fileCtxRef.current, 'images')
 
-  const exportEpub = () => exportEpubImpl(fileCtxRef.current)
+  const exportEpub = async () => (await fontsAgreed('epub')) && exportEpubImpl(fileCtxRef.current)
 
   const printDoc = () => printDocImpl(fileCtxRef.current)
 

@@ -35317,6 +35317,7 @@
     "fonts_in_picture",
     "fonts_kept",
     "fonts_not_embedded",
+    "fonts_replaced",
     "form_fields_flattened",
     "form_scripts_not_run",
     "form_unsent",

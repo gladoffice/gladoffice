@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': 'Estas fontes não estão disponíveis aqui e serão substituídas: {fonts}',
+  'app.fontsSimilar': 'uma fonte semelhante',
+  'app.fontsReplacedContinue': 'Continuar',
   'app.untitled': 'Sem título.pdf',
   'app.largeFile': '"{name}" é um arquivo grande ({size} MB). Abri-lo e editá-lo pode ser lento.',
   'app.saveFailed': 'Não foi possível salvar o PDF. Suas edições continuam abertas.',

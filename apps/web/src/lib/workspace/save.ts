@@ -18,7 +18,11 @@ import {
   platform,
 } from '@gladoffice/platform'
 import { Tab, findTab, linkedTabs, requests, scheduleSession, workspace } from './state.svelte'
-import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
+import type {
+  FontEmbedSetting,
+  FontEmbedState,
+  ReplacedFont,
+} from '@gladoffice/platform/font-embed'
 import { storedMimetype } from '@gladoffice/platform/zip-head'
 import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
 import {
@@ -151,6 +155,49 @@ export function askFontEmbedding(tab: Tab): Promise<FontEmbedState | undefined> 
     const timer = setTimeout(done, 30_000)
     fontRequests.set(requestId, { tabId: tab.id, done })
     tab.send({ type: 'font-embedding', requestId })
+  })
+}
+
+/**
+ * The tab's fonts that writing `format` draws in another face (docs/spec/font-embedding.md,
+ * 10): none for a format that keeps font names, when the editor gives no font list, or when
+ * the check fails, which never blocks a save. `read`: the list, perhaps already asked for.
+ */
+export async function replacedFontsOf(
+  tab: Tab,
+  format: string | undefined,
+  read: () => Promise<FontEmbedState | undefined> = () => askFontEmbedding(tab),
+): Promise<ReplacedFont[]> {
+  try {
+    const { drawsText, replacedFonts } = await import('@gladoffice/fonts/substitution')
+    if (!drawsText(format)) return []
+    const rows = (await read())?.rows ?? []
+    // Docs and Sheets PDFs write real text and need the font's bytes; the artboard editors
+    // draw a font they cannot read into the page picture instead (fonts.md, Exports)
+    const unreadable = format === 'pdf' && (tab.kind === 'docs' || tab.kind === 'sheets')
+    return replacedFonts(rows, { unreadable })
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Whether the save goes on: true at once when every font is available here, else the
+ * user's answer to the list of fonts that will be replaced.
+ */
+async function confirmReplacedFonts(replaced: ReplacedFont[]): Promise<boolean> {
+  if (!replaced.length) return true
+  // the list was just worked out with this module, so it is loaded already
+  const { replacedFontsList } = await import('@gladoffice/fonts/substitution').catch(() => ({
+    replacedFontsList: undefined,
+  }))
+  if (!replacedFontsList) return true
+  return askConfirm({
+    title: t('saveAs'),
+    message: t('fontsReplacedAsk', {
+      fonts: replacedFontsList(replaced, t('fontNoticeSimilarFont')),
+    }),
+    confirm: t('fontsReplacedContinue'),
   })
 }
 
@@ -553,10 +600,13 @@ export async function saveTab(
     // the Embed fonts row of a format that embeds fonts (docs/spec/font-embedding.md, 2);
     // unchanged, or for an AI's save, the stored setting holds
     let fonts: FontEmbedSetting | undefined
+    // read once: the Embed fonts row and the replaced-fonts question share it
+    let fontState: Promise<FontEmbedState | undefined> | undefined
+    const readFonts = () => (fontState ??= askFontEmbedding(tab))
     const preselected = tab.saveFormats?.find((entry) => entry.id === options.preselect) ?? current
     const fontsChoice: SaveFontsChoice | undefined =
       !options.agent && tab.saveFormats?.some((entry) => entry.fonts)
-        ? { state: () => askFontEmbedding(tab), choose: (setting) => (fonts = setting) }
+        ? { state: readFonts, choose: (setting) => (fonts = setting) }
         : undefined
     // a first Save whose own type loses the macros says so, as Save As does (conversions.md, 11)
     // and an edited signed file that its signature ends (A signed file): the file on disk, as a
@@ -580,6 +630,19 @@ export async function saveTab(
             tileKind(tab.kind, tab.docKind),
           )
         : undefined
+    // the user's Save As names the fonts drawn here in another face before anything is
+    // written (docs/spec/font-embedding.md, 10); the workspace control's `format` never asks.
+    // The PDF editor's plain Save asks too, as it is how a PDF is usually written, but once
+    // per set of fonts in the session.
+    const plainAsks = !saveAs && tab.kind === 'pdf'
+    if ((saveAs || plainAsks) && !viewer && !options.agent && !options.format) {
+      const fallen = await replacedFontsOf(tab, (format ?? current)?.id, readFonts)
+      const key = fallen.map((font) => font.family).join('\n')
+      if (!plainAsks || key !== tab.fontsAgreed) {
+        if (!(await confirmReplacedFonts(fallen))) return false
+        if (plainAsks) tab.fontsAgreed = key
+      }
+    }
     // a save in a git folder is a version there, maybe with a note (git-folder.md); a plain
     // Save plans it now, any save commits where it went
     const git = !viewer && platform.gitFolder ? await import('../../git-folder/shell') : undefined

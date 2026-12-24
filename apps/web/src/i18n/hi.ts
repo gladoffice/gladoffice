@@ -405,6 +405,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (अक्षरों की चौड़ाई समान)',
   fontNoticeOtherLook: '{family} → {face} (दिखने में अलग)',
   fontNoticeSimilarFont: 'मिलता-जुलता फ़ॉन्ट',
+  fontsReplacedAsk: 'ये फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए इन्हें बदला जाएगा: {fonts}',
+  fontsReplacedContinue: 'जारी रखें',
   editorChoiceLabel: 'इस फ़ाइल का संपादक',
   openWithEditor: '{editor} के साथ खोलें',
   markdownAsSource: 'Markdown स्रोत संपादित किया जा रहा है।',

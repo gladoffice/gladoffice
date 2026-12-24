@@ -16,6 +16,7 @@ import {
 import type {
   BrowserFileHandle,
   BrowserPickers,
+  ConfirmLabels,
   GitFolderHost,
   OfficeFile,
   PlatformApp,
@@ -46,7 +47,7 @@ export interface PlatformOptions {
   handleOf?: (file: File) => BrowserFileHandle | undefined
   inputFiles?: (options: OpenOptions) => Promise<File[]>
   download?: (file: OfficeFile) => Promise<void>
-  confirm?: (message: string) => boolean | Promise<boolean>
+  confirm?: (message: string, labels?: ConfirmLabels) => boolean | Promise<boolean>
   alert?: (message: string, title?: string) => void | Promise<void>
   now?: () => number
   createId?: () => string
@@ -914,11 +915,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         ),
     },
     dialogs: {
-      confirm: (message) =>
+      confirm: (message, labels) =>
         visible('Confirm', async () => {
           const confirm = options.confirm ?? dialogHost.confirm
           if (!confirm) throw new UnsupportedCapabilityError('Confirmation dialog')
-          return confirm(message)
+          return labels ? confirm(message, labels) : confirm(message)
         }),
       alert: (message, title) =>
         visible('Show alert', async () => {

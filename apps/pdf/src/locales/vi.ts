@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': 'Các phông chữ này không có ở đây và sẽ được thay thế: {fonts}',
+  'app.fontsSimilar': 'một phông chữ tương tự',
+  'app.fontsReplacedContinue': 'Tiếp tục',
   'app.untitled': 'Chưa đặt tên.pdf',
   'app.largeFile': '"{name}" là tệp lớn ({size} MB). Việc mở và chỉnh sửa có thể chậm.',
   'app.saveFailed': 'Không thể lưu PDF. Các chỉnh sửa của bạn vẫn đang mở.',

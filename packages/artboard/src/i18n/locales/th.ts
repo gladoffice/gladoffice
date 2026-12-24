@@ -3360,4 +3360,7 @@ export default {
   'The map already has {name}': 'แผนที่มี {name} อยู่แล้ว',
   'No city or country called {name} in the map data':
     'ไม่พบเมืองหรือประเทศชื่อ {name} ในข้อมูลแผนที่',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'แบบอักษรเหล่านี้ไม่มีให้ใช้ที่นี่และจะถูกแทนที่: {fonts}',
+  'a similar font': 'แบบอักษรที่คล้ายกัน',
 } satisfies Record<keyof typeof en, string>

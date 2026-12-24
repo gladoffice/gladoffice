@@ -3336,4 +3336,7 @@ export default {
     'חלק מהמפה חורג מגבולות העמוד; יש להזיז את המפה או לשנות את גודלה',
   'The map already has {name}': 'המקום {name} כבר מופיע במפה',
   'No city or country called {name} in the map data': 'בנתוני המפה אין עיר או מדינה בשם {name}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'הגופנים האלה אינם זמינים כאן, ויוחלפו: {fonts}',
+  'a similar font': 'גופן דומה',
 } satisfies Record<keyof typeof en, string>

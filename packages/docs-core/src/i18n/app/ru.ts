@@ -590,4 +590,7 @@ export const ru = {
   appDocInfoKeywords: 'Ключевые слова',
   appDocInfoCategory: 'Категории',
   appDocInfoCompany: 'Организация',
+  appFontsReplacedAsk: 'Эти шрифты здесь недоступны и будут заменены: {fonts}',
+  appFontsSimilar: 'похожий шрифт',
+  appFontsReplacedContinue: 'Продолжить',
 } satisfies Record<keyof typeof zh, string>

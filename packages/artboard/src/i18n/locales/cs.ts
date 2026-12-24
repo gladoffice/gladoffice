@@ -3411,4 +3411,7 @@ export default {
   'The map already has {name}': 'Místo s názvem „{name}“ už na mapě je',
   'No city or country called {name} in the map data':
     'V mapových datech není město ani země s názvem „{name}“',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Tato písma zde nejsou dostupná a budou nahrazena: {fonts}',
+  'a similar font': 'podobné písmo',
 } satisfies Record<keyof typeof en, string>

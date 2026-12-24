@@ -3399,4 +3399,7 @@ export default {
   'The map already has {name}': 'マップにはすでに{name}があります',
   'No city or country called {name} in the map data':
     'マップデータに「{name}」という都市や国はありません',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    '次のフォントはここでは使用できないため、置き換えられます：{fonts}',
+  'a similar font': '似たフォント',
 } satisfies Record<keyof typeof en, string>
