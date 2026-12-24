@@ -8,6 +8,7 @@
      mask for the active layer's mask; the eye, the lock and a 32 px thumbnail lead each row, and
      a shape layer's row has the shape badge. -->
 <script lang="ts">
+  import '../late/words'
   import { enqueueLayer } from '../editor/command-queue.svelte'
   import { Contrast, Eye, EyeOff, Lock, LockOpen } from '../vendor/lucide/icons'
   import { ChevronDown, ChevronRight, Folder, Shapes } from '../vendor/lucide/late-icons'

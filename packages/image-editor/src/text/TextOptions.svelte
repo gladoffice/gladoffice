@@ -2,6 +2,7 @@
 <!-- The text pack's Text options (docs/spec/image-editor.md, Full image editor → Text):
      orientation, stroke and shadow; loaded when the Text tool is first chosen. -->
 <script lang="ts">
+  import '../late/words'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
