@@ -396,7 +396,7 @@ describe('ensureLazyRangeLoaded', () => {
     ).resolves.toBe(false)
   })
 
-  it('evicts nothing from a fully loaded workbook', async () => {
+  it('reads and evicts nothing in a fully loaded workbook', async () => {
     const all = { startRow: 0, endRow: 9, startColumn: 0, endColumn: 4 }
     const state = streamedState({
       loaded: all,
@@ -414,7 +414,7 @@ describe('ensureLazyRangeLoaded', () => {
       univerAPI: { getActiveWorkbook: () => ({ getActiveSheet: () => worksheet }) },
     }
     await loadRange(runtime as never, { current: state }, worksheet as never, inserted, () => {})
-    expect(written).toEqual([{}, {}])
+    expect(written).toEqual([])
     expect(state.loadedRanges.get('sheet-1')).toEqual(all)
   })
 
