@@ -225,6 +225,8 @@ export default {
     '« {name} » utilise un gestionnaire de sécurité non pris en charge.',
   'dialogs.error.outOfMemory':
     "« {name} » est trop volumineux pour la mémoire disponible. Fermez d'autres onglets et réessayez.",
+  'dialogs.error.tooLarge':
+    'Le résultat serait trop volumineux pour être enregistré, rien n’a donc été modifié. Fractionnez le PDF et réessayez avec ses parties.',
   'dialogs.error.unexpected': "L'opération n'a pas pu être terminée. Réessayez.",
   'dialogs.error.copyNotAllowed':
     'Les autorisations de ce PDF ne permettent pas d’en copier les pages sans le mot de passe du propriétaire.',
@@ -386,8 +388,12 @@ export default {
     'Supprime tous les objets texte et vectoriels de ces pages pour empêcher leur récupération. Le texte ne pourra plus être recherché.',
   'dialogs.applyRedactions.submit': 'Appliquer',
   'dialogs.applyRedactions.done': '{count} caviardage(s) appliqué(s).',
+  'dialogs.applyRedactions.pictures':
+    'Conversion en images, car une marque y touche autre chose que du texte simple et des lignes : page(s) {pages}',
+  'dialogs.applyRedactions.removed':
+    'Champs de formulaire et commentaires également supprimés : {items}',
   'dialogs.applyRedactions.elsewhere': 'Le texte caviardé figure encore dans : {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Recherche non effectuée dans : {places}',
   'dialogs.removeMetadata.signed':
     'Ce PDF porte une signature numérique. La suppression des métadonnées réécrit tout le fichier et invalide ses signatures.',
   'dialogs.createId.title': 'Nouvel ID numérique',

@@ -16,7 +16,7 @@ it('scanned copy rebuilds as editable Word and PowerPoint', async () => {
   try {
     const originalText = extractPageText(source, 0);
     expect(originalText).toContain('Annual Meeting Minutes');
-    rasterizePage(source, 0, 150);
+    await rasterizePage(source, 0, 150);
     const pdf = await prepareOfficePdf(source.saveWithoutSecurity(), {
       assets: { langPath: join(process.cwd(), 'assets', 'tessdata'), cacheMethod: 'none' },
     });
