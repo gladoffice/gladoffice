@@ -7,6 +7,7 @@ import { TooManyFramesError } from '../bones/bake'
 import type { TranslationMessage } from '../i18n'
 import { readAssetMetadata, rigAsset } from '../library/asset-import'
 import { ASSET_NAMESPACE } from '../library/index'
+import { MAX_LEVELS, NestedTooDeepError } from '../model/levels'
 import type { Project } from '../model/types'
 import { measureMarkupBBox, releaseMarkupMeasurements } from '../utils/svg-measure'
 import { exportAnimatedSvg } from './animated-svg-export'
@@ -181,12 +182,29 @@ function pictureNotice(project: Project): TranslationMessage[] {
   return count > 0 ? [{ key: 'io.svg.linkedPictures', vars: { count } }] : []
 }
 
+function checkLevels(document: Document): void {
+  let level = 1
+  for (let at: Element | null = document.documentElement; at;) {
+    if (at.firstElementChild) {
+      at = at.firstElementChild
+      if (++level > MAX_LEVELS) throw new NestedTooDeepError()
+      continue
+    }
+    while (at && !at.nextElementSibling) {
+      at = at.parentElement
+      level -= 1
+    }
+    at = at?.nextElementSibling ?? null
+  }
+}
+
 /** The import of a parsed SVG, which it uses up; text that did not parse throws. */
 function* importedProject(
   svg: Document | string,
   fileName: string,
   boneGroups = false,
 ): Generator<void, OpenedSvg> {
+  if (typeof svg !== 'string') checkLevels(svg)
   // the Dublin Core becomes the project's info, not a kept copy beside it (svg-info.ts)
   const info = typeof svg === 'string' ? undefined : takeDublinCore(svg)
   yield
