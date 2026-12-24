@@ -2,12 +2,8 @@
 import type { EditorContext } from '@gladoffice/platform'
 import { openContentPreview } from '@gladoffice/ui/content-preview'
 import { msg } from '../i18n'
-import {
-  MAX_IMPORT_LEVELS,
-  NestedTooDeepError,
-  readSvgFileInSlices,
-  serializeSvgFile,
-} from '../io/svg-file'
+import { readSvgFileInSlices, serializeSvgFile } from '../io/svg-file'
+import { NestedTooDeepError, TOO_DEEP } from '../model/levels'
 import type { Project } from '../model/types'
 import type { Command } from '../store/commands'
 import type { Editor, EditorMode } from '../store/editor.svelte'
@@ -38,7 +34,7 @@ export async function openSvgText(
 ): Promise<void> {
   const opened = await readSvgFileInSlices(text, fileName, context.closed).catch((error) => {
     if (!(error instanceof NestedTooDeepError)) throw error
-    throw new Error(editor.t('io.svg.nestedTooDeep', { levels: MAX_IMPORT_LEVELS }))
+    throw new Error(editor.translateMessage(TOO_DEEP))
   })
   editor.document.replaceProject(opened.project, true)
   resetView(editor, opened.fromMetadata ? defaultModeForProject(opened.project) : 'design')
@@ -114,7 +110,8 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
     editor.document.execute(ReplaceProjectCommand(project))
     resetView(editor, 'animate')
     editor.showToast(notices, 'info', previewOriginal)
-  } catch {
-    editor.showToast(msg('toast.importLottieFailed'), 'error')
+  } catch (error) {
+    const deep = error instanceof NestedTooDeepError
+    editor.showToast(deep ? TOO_DEEP : msg('toast.importLottieFailed'), 'error')
   }
 }

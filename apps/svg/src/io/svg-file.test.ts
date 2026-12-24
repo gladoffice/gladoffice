@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { bone, group, makeProject, rect } from '../bones/testing'
 import { PERSON } from '../library/testing'
 import { createDefaultProject, createRect } from '../model/factories'
+import { MAX_LEVELS } from '../model/levels'
 import type { Project } from '../model/types'
 import {
   GLADOFFICE_SVG_NAMESPACE,
-  MAX_IMPORT_LEVELS,
   readSvgFile,
   readSvgFileInSlices,
   serializeSvgFile,
@@ -210,9 +210,9 @@ describe('SVG file format', () => {
     // the root and the shape are levels too
     const nested = (groups: number) =>
       `<svg xmlns="http://www.w3.org/2000/svg"><rect/>${'<g>'.repeat(groups)}<rect id="in" width="4" height="4"/>${'</g>'.repeat(groups)}</svg>`
-    const { project } = readSvgFile(nested(MAX_IMPORT_LEVELS - 2), 'deep.svg')
-    expect(Object.keys(project.nodes)).toHaveLength(MAX_IMPORT_LEVELS)
-    // grouped once more here, it opens again: the limit is not for this editor's own files
+    const { project } = readSvgFile(nested(MAX_LEVELS - 2), 'deep.svg')
+    expect(Object.keys(project.nodes)).toHaveLength(MAX_LEVELS)
+    // a deeper one saved by an earlier version still opens from its model
     const outer = group('outer', project.rootIds, {})
     const saved = serializeSvgFile({
       ...project,
@@ -223,8 +223,10 @@ describe('SVG file format', () => {
       fromMetadata: true,
       markupDiffers: false,
     })
-    for (const groups of [MAX_IMPORT_LEVELS - 1, 2_000])
-      expect(() => readSvgFile(nested(groups), 'deep.svg')).toThrow(/nested more than 500 levels/)
+    for (const groups of [MAX_LEVELS - 1, 2_000])
+      expect(() => readSvgFile(nested(groups), 'deep.svg')).toThrow(
+        `nested more than ${MAX_LEVELS} levels`,
+      )
   })
 
   it('imports an SVG from elsewhere', () => {

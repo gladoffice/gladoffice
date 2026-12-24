@@ -147,12 +147,12 @@ test('an SVG nested as deep as the limit opens, a deeper one says why not', asyn
     `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30">${'<g>'.repeat(groups)}` +
     `<rect width="9" height="9"/>${'</g>'.repeat(groups)}</svg>`
   await page.goto('/')
-  await open(page, testInfo, 'deep.svg', nested(498))
+  await open(page, testInfo, 'deep.svg', nested(48))
   const layers = (await editor(page, 'svg')).locator('.artboard [data-node-id]')
-  await expect(layers).toHaveCount(499)
-  await open(page, testInfo, 'deeper.svg', nested(2000))
+  await expect(layers).toHaveCount(49)
+  await open(page, testInfo, 'deeper.svg', nested(49))
   await expect(page.locator('.editor-panel:not([hidden]) .editor-error')).toContainText(
-    'nested more than 500 levels deep',
+    'nested more than 50 levels deep',
   )
 })
 

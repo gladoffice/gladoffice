@@ -7,6 +7,7 @@ import { TooManyFramesError } from '../bones/bake'
 import type { TranslationMessage } from '../i18n'
 import { readAssetMetadata, rigAsset } from '../library/asset-import'
 import { ASSET_NAMESPACE } from '../library/index'
+import { MAX_LEVELS, NestedTooDeepError } from '../model/levels'
 import type { Project } from '../model/types'
 import { measureMarkupBBox, releaseMarkupMeasurements } from '../utils/svg-measure'
 import { exportAnimatedSvg } from './animated-svg-export'
@@ -181,25 +182,12 @@ function pictureNotice(project: Project): TranslationMessage[] {
   return count > 0 ? [{ key: 'io.svg.linkedPictures', vars: { count } }] : []
 }
 
-/** The most levels of elements an import reads: it, the canvas and the exports recurse. */
-export const MAX_IMPORT_LEVELS = 500
-
-/** An SVG nested deeper than MAX_IMPORT_LEVELS is not imported. */
-export class NestedTooDeepError extends Error {
-  constructor() {
-    super(
-      `Unable to import SVG: its groups are nested more than ${MAX_IMPORT_LEVELS} levels deep. Ungroup some of them in the app it was made in.`,
-    )
-    this.name = 'NestedTooDeepError'
-  }
-}
-
 function checkLevels(document: Document): void {
   let level = 1
   for (let at: Element | null = document.documentElement; at;) {
     if (at.firstElementChild) {
       at = at.firstElementChild
-      if (++level > MAX_IMPORT_LEVELS) throw new NestedTooDeepError()
+      if (++level > MAX_LEVELS) throw new NestedTooDeepError()
       continue
     }
     while (at && !at.nextElementSibling) {

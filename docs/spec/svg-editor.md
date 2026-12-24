@@ -140,11 +140,21 @@ reading and shows no notice` (`mount.test.ts`), `two drawings imported in turn a
 still, and one stopped leaves none` (`utils/svg-measure.test.ts`); E2E
   (`e2e/web/large-open.spec.ts`): `a large SVG opens whole in the SVG Vector editor and as a
 picture`, `large SVGs opened together, one closed while it loads, open whole`.
-- **Deep nesting:** the import, the canvas and the exports recurse, so markup nested more than 500
-  levels deep (the root and the shape counted) is refused with a sentence, in the app, Code mode, the
-  assistant and the CLI. A file this editor saved opens from its model, without that limit. Tests:
+- **Deep nesting:** the import, the canvas and the exports recurse, and Chromium's canvas fails
+  first: it draws 130 levels, not 140 (Firefox 200, WebKit 400; the root and the shape counted). The
+  limit is less than half of that, 50 levels (`MAX_LEVELS`, `model/levels.ts`). Deeper markup is refused with a
+  sentence, in the app, Code mode, the assistant and the CLI, and so is a Lottie file. An edit that
+  nests a drawing deeper than the limit (Group, a move into a group, paste, an asset, an op) is
+  refused with the same sentence and changes nothing. A deeper drawing an earlier version saved still
+  opens from its model and can be edited, only not nested deeper. Tests:
   `groups nested as deep as an import reads open and save, one more is refused with a sentence`
-  (`io/svg-file.test.ts`), `groups nested 2,000 deep are refused with a sentence` (`mount.test.ts`).
+  (`io/svg-file.test.ts`), `groups nested 2,000 deep are refused with a sentence` (`mount.test.ts`),
+  `a group past the nesting limit is refused with a sentence, however it is made`,
+  `a drawing already past the nesting limit is still edited, only not deepened`
+  (`store/structure-commands.test.ts`),
+  `group past the nesting limit is rejected with the sentence of the import`
+  (`agent/svg-ops.test.ts`), `an SVG nested as deep as the limit opens, a deeper one says why not`
+  (`e2e/web/large-open.spec.ts`).
 - **State:** all editor state is per instance (several SVG tabs at once), created by
   `mountEditor` and released by `dispose()`: no module-level stores, window listeners or
   timers outlive a tab.
