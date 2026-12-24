@@ -4017,7 +4017,9 @@ null, "macos": null }`; null = not yet). The web app goes live before any deskto
   and with none shipped the Desktop column is hidden. The dialog asks no other site
   which releases exist (AGENTS.md, No third-party requests at runtime): the file is part
   of the build, so a system appears with the next web deploy after its release. Linux
-  offers two links, AppImage and .deb. Each link opens that release's download in a new
+  offers two links, .deb first (Debian and Ubuntu) and AppImage, with a short note under them
+  that the AppImage must be allowed to run as a program (`installAppImageNote`), as a
+  downloaded file is not. Each link opens that release's download in a new
   tab (`target="_blank" rel="noopener noreferrer"`):
   `https://github.com/gladoffice/gladoffice/releases/download/<tag>/<asset>`, so a later
   release without that system's packages never breaks it; the app it installs updates
@@ -5130,7 +5132,7 @@ programmatically refocuses its own input. In Sheets, a selection the grid sets o
 the File menu or its trigger while the user's last press was there, on a ribbon button whose
 menu that press opened (the Number format list flashed and was gone, 2026-12-23; `Sheets cell
 focus leaves an open ribbon menu the focus until a row is picked`), and on any control of the
-ribbon or status bar that Tab, F6 or the shell's hand-over gave it; a press anywhere else, a
+ribbon or status bar that Tab, F6, an arrow key or the shell's hand-over gave it; a press anywhere else, a
 cell or a menu's row included, and a Ctrl/⌘ chord on File (handed to the grid, editors.md, Sheets chrome) give
 the grid its focus back (`apps/sheets/src/web/editor-focus-guard.ts`; editor-focus-guard.test.ts).
 The grid never takes the focus from another window or the shell, but it takes it for the rest

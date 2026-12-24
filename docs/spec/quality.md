@@ -1825,7 +1825,7 @@ where the browser has it`, `yieldToMain falls back to a new task without schedul
   (`packages/platform/tests/yield-to-main.test.ts`). Long computing of our own is a generator
   that yields between small steps: `inSlices` (`@gladoffice/platform/slices`) runs it on a page
   in 12 ms slices, each a task of its own, and `atOnce` where nothing waits (the CLI, a
-  worker). Users: the first template search, 7z, zip and WOFF2 in the viewers, the WAV reader,
+  worker). Users: the first template search, the SVG import, 7z, zip and WOFF2 in the viewers, the WAV reader,
   the audio mix and the first waveform, the password hash of encrypted Word files, the pages of
   an HTML export. The last step of a design's export is one long call, so it runs in the
   `.glad` worker, or on the page where there is none: the zip of an HTML, Astro or SVG export
@@ -1836,7 +1836,7 @@ refused, one whose worker cannot load is made on the page`
   (`packages/artboard/src/export/glad-off-thread.test.ts`), `an HTML export leaves the page
 free between its pages` (`packages/artboard/src/export/html/bundle-slices.test.ts`), `a
 PowerPoint export yields after each slide` (`packages/pptx-artboard/tests/export-yields.test.ts`). Acceptance: `inSlices lets other tasks run
-between slices and returns the result`, `inSlices stops at the next slice once aborted`
+between slices and returns the result`, `inSlices stops at the next slice once aborted, and the steps clean up`
   (`packages/platform/tests/slices.test.ts`).
 - **Feedback paints before heavy work.** A long action sets its busy state or progress,
   then awaits `nextPaint()` (same module: a task after the next animation frame, or 100 ms

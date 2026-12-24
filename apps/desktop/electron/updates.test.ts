@@ -1,8 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { stagedPath } from './appimage'
 import {
   Updates,
   packageKind,
@@ -14,13 +27,18 @@ import {
 
 const folders: string[] = []
 afterEach(() => {
+  vi.unstubAllEnvs()
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true })
 })
 
-function setup(action: Status['action'], valid: boolean[]) {
+const newFolder = () => {
   const folder = mkdtempSync(join(tmpdir(), 'gladoffice-updates-'))
   folders.push(folder)
-  const file = join(folder, 'GladOffice-linux-x86_64.AppImage')
+  return folder
+}
+
+function setup(action: Status['action'], valid: boolean[], appImage?: string) {
+  const file = join(newFolder(), 'GladOffice-linux-x86_64.AppImage')
   let status: Status = { state: 'idle' }
   const feed = { version: '1.1.0', systemManaged: false }
   const addon: UpdatesAddon = {
@@ -57,9 +75,10 @@ function setup(action: Status['action'], valid: boolean[]) {
     quit: vi.fn(),
     feed: 'http://127.0.0.1:4190/feed',
     key: null,
+    appImage,
   }
   const updates = new Updates(options)
-  const settled = () => vi.waitFor(() => expect(['ready', 'failed']).toContain(status.state))
+  const settled = () => vi.waitFor(() => expect(status.state).not.toBe('downloading'))
   return { updates, updater, options, seen, settled, feed, file, status: () => status }
 }
 
@@ -84,7 +103,7 @@ describe('updates in the main process', () => {
     expect(status()).toEqual({ state: 'ready', version: '1.1.0' })
     expect(options.quit).toHaveBeenCalledOnce()
     updates.quitting()
-    expect(updater.install).toHaveBeenCalledWith(true, true)
+    expect(updater.install).toHaveBeenCalledWith(false, true)
     expect(seen).toEqual([true, true, true])
     expect(updates.requesting).toBe(false)
   })
@@ -100,7 +119,42 @@ describe('updates in the main process', () => {
     expect(await updates.check(true)).toEqual({ state: 'ready', version: '1.1.0' })
     expect(updater.downloadUpdate).toHaveBeenCalledOnce()
     updates.quitting()
-    expect(updater.install).toHaveBeenCalledWith(true, false)
+    expect(updater.install).toHaveBeenCalledWith(false, false)
+  })
+
+  it('the Windows installer shows its window, and opens the app only after Update now', async () => {
+    // electron-updater's own class: what it starts the downloaded installer with
+    const { NsisUpdater } = createRequire(import.meta.url)('electron-updater/out/NsisUpdater.js')
+    for (const now of [true, false]) {
+      const { updates, updater, settled } = setup(now ? 'offer' : 'install', [true])
+      const started = vi.fn(async () => true)
+      const nsis = Object.assign(Object.create(NsisUpdater.prototype), {
+        downloadedUpdateHelper: { file: 'C:\\setup.exe', downloadedFileInfo: {} },
+        _logger: { info() {} },
+        spawnLog: started,
+      })
+      updater.install.mockImplementation((...args: unknown[]) => nsis.install(...args))
+      const found = await updates.check(true)
+      if (now) updates.install(found)
+      await settled()
+      updates.quitting()
+      // no /S: a silent installer lets Windows shut down while no version is installed
+      expect(started).toHaveBeenCalledWith(
+        'C:\\setup.exe',
+        now ? ['--updated', '--force-run'] : ['--updated'],
+      )
+    }
+  })
+
+  it('Clear all data forgets an update waiting to install and deletes its cache', async () => {
+    const { updates, updater, settled, status, file } = setup('install', [true])
+    await updates.check(true)
+    await settled()
+    updates.forget(join(file, '..'))
+    expect(existsSync(file)).toBe(false)
+    expect(status()).toEqual({ state: 'idle' })
+    updates.quitting()
+    expect(updater.install).not.toHaveBeenCalled()
   })
 
   it("a check the user asked for answers in the dialog; a failed one counts as the day's", async () => {
@@ -110,6 +164,165 @@ describe('updates in the main process', () => {
     updater.checkForUpdates.mockRejectedValueOnce(new Error('offline'))
     expect(await updates.check(false)).toEqual({ state: 'failed' })
     expect(updater.downloadUpdate).not.toHaveBeenCalled()
+  })
+})
+
+// a new version that is a script, which leaves a mark when it runs
+const NEW = '#!/bin/sh\nprintf %s "$APPIMAGE_EXTRACT_AND_RUN" > "$0.ran"\n'
+
+describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
+  function installed(action: Status['action']) {
+    const appImage = join(newFolder(), 'My GladOffice.AppImage')
+    writeFileSync(appImage, '#!/bin/sh\ntouch "$0.old-ran"\n', { mode: 0o700 })
+    const run = setup(action, [true, true], appImage)
+    run.updater.downloadUpdate.mockImplementation(async () => {
+      writeFileSync(run.file, NEW)
+      return [run.file]
+    })
+    return { ...run, appImage, staged: stagedPath(appImage), old: readFileSync(appImage, 'utf8') }
+  }
+
+  it('the installed AppImage stays whole until the verified new one, beside it, takes its place at quit', async () => {
+    const { updates, updater, options, settled, status, file, appImage, staged, old } =
+      installed('install')
+    await updates.check(true)
+    await settled()
+    expect(status().state).toBe('ready')
+    expect(readFileSync(appImage, 'utf8')).toBe(old)
+    // what is checked is the file that is installed, not the download it was copied from
+    expect(options.addon.updatesVerify).toHaveBeenCalledWith(
+      staged,
+      `${file}.minisig`,
+      '1.1.0',
+      null,
+    )
+    expect(options.fetchSignature).toHaveBeenCalledWith(
+      'http://127.0.0.1:4190/feed/GladOffice-linux-x86_64.AppImage.minisig',
+    )
+    expect(existsSync(file)).toBe(false)
+    const { ino } = statSync(staged)
+    updates.quitting()
+    // a rename: the same file, never half written under the installed name
+    expect(statSync(appImage)).toMatchObject({ ino })
+    expect(statSync(appImage).mode & 0o777).toBe(0o700)
+    expect(readFileSync(appImage, 'utf8')).toBe(NEW)
+    expect(existsSync(staged)).toBe(false)
+    // electron-updater's own install deletes the installed file first
+    expect(updater.install).not.toHaveBeenCalled()
+  })
+
+  it('Update now starts the new AppImage, or the old one when it could not be replaced', async () => {
+    for (const replaced of [true, false]) {
+      const { updates, options, settled, status, appImage, staged, old } = installed('offer')
+      updates.install(await updates.check(true))
+      await settled()
+      expect(options.quit).toHaveBeenCalledOnce()
+      if (!replaced) rmSync(staged)
+      expect(status().state).toBe('ready')
+      updates.quitting()
+      expect(readFileSync(appImage, 'utf8')).toBe(replaced ? NEW : old)
+      await vi.waitFor(
+        () => expect(existsSync(`${appImage}.${replaced ? 'ran' : 'old-ran'}`)).toBe(true),
+        10_000,
+      )
+    }
+  })
+
+  it('an AppImage deleted, moved or replaced while the app runs is left as it is', async () => {
+    const newer = 'a newer version, put there by hand'
+    const changes: ((appImage: string) => void)[] = [
+      (appImage) => rmSync(appImage),
+      (appImage) => renameSync(appImage, `${appImage}.moved`),
+      (appImage) => {
+        writeFileSync(`${appImage}.new`, newer)
+        renameSync(`${appImage}.new`, appImage)
+      },
+    ]
+    for (const [index, change] of changes.entries()) {
+      const { updates, options, settled, status, appImage, staged } = installed('install')
+      await updates.check(true)
+      await settled()
+      expect(status().state).toBe('ready')
+      change(appImage)
+      // Update now would quit and have nothing of its own to start
+      const offered = { state: 'available', version: '1.1.0', action: 'download' }
+      expect(updates.install(status())).toEqual(offered)
+      expect(options.send).toHaveBeenLastCalledWith(offered)
+      expect(options.quit).not.toHaveBeenCalled()
+      updates.quitting()
+      expect(existsSync(appImage) && readFileSync(appImage, 'utf8')).toBe(index === 2 && newer)
+      expect(existsSync(staged)).toBe(false)
+    }
+  })
+
+  it('two accounts that share one AppImage keep their updates apart', () => {
+    const uid = vi.spyOn(process, 'getuid')
+    const names = [1000, 1001].map((id) => {
+      uid.mockReturnValue(id)
+      return stagedPath('/srv/G.AppImage')
+    })
+    uid.mockRestore()
+    expect(names).toEqual(['/srv/.G.AppImage.1000.update', '/srv/.G.AppImage.1001.update'])
+  })
+
+  it('an AppImage that runs unpacked, for want of FUSE, starts its new version unpacked too', async () => {
+    for (const [appDir, value] of [
+      ['/tmp/appimage_extracted_0a1b', '1'],
+      ['/tmp/.mount_GladOfAbCd', ''],
+    ] as const) {
+      vi.stubEnv('APPDIR', appDir)
+      const { updates, settled, appImage } = installed('offer')
+      updates.install(await updates.check(true))
+      await settled()
+      updates.quitting()
+      await vi.waitFor(() => expect(existsSync(`${appImage}.ran`)).toBe(true), 10_000)
+      await vi.waitFor(() => expect(readFileSync(`${appImage}.ran`, 'utf8')).toBe(value))
+    }
+  })
+
+  it('an AppImage in a folder it cannot write offers the download page, before anything is downloaded', async () => {
+    for (const action of ['install', 'offer'] as const) {
+      const { updates, updater, options, appImage } = installed(action)
+      chmodSync(join(appImage, '..'), 0o555)
+      const offered = { state: 'available', version: '1.1.0', action: 'download' }
+      expect(await updates.check(true)).toEqual(offered)
+      expect(options.send).toHaveBeenLastCalledWith(offered)
+      expect(updater.downloadUpdate).not.toHaveBeenCalled()
+      chmodSync(join(appImage, '..'), 0o755)
+    }
+  })
+
+  it('a new AppImage that cannot be put beside the installed one offers the download page and quits nothing', async () => {
+    const { updates, options, settled, status, appImage, staged, old } = installed('offer')
+    const found = await updates.check(true)
+    // as a full disk: the copy fails
+    mkdirSync(staged)
+    writeFileSync(join(staged, 'x'), '')
+    updates.install(found)
+    await settled()
+    const offered = { state: 'available', version: '1.1.0', action: 'download' }
+    expect(status()).toEqual(offered)
+    expect(options.send).toHaveBeenLastCalledWith(offered)
+    expect(options.quit).not.toHaveBeenCalled()
+    updates.quitting()
+    expect(readFileSync(appImage, 'utf8')).toBe(old)
+  })
+
+  it('a verified package cleaned away meanwhile is downloaded again, and one a crash left is deleted at start', async () => {
+    const { updates, updater, options, settled, status, staged } = installed('install')
+    writeFileSync(staged, 'half')
+    vi.useFakeTimers()
+    updates.start()
+    vi.useRealTimers()
+    expect(existsSync(staged)).toBe(false)
+    await updates.check(true)
+    await settled()
+    rmSync(staged)
+    expect(updates.install(status()).state).toBe('downloading')
+    await settled()
+    expect(updater.downloadUpdate).toHaveBeenCalledTimes(2)
+    expect(options.quit).toHaveBeenCalledOnce()
+    expect(existsSync(staged)).toBe(true)
   })
 })
 
@@ -245,7 +458,6 @@ describe('which release (the owner order of 2026-12-14: web first, then Linux, t
 })
 
 it('the package kind: an AppImage by its variable, NSIS when packaged on Windows, else other', () => {
-  expect(packageKind('linux', true, { APPIMAGE: '/a/G.AppImage' }, '/nowhere')).toBe('appimage')
   expect(packageKind('linux', false, { APPIMAGE: '/a/G.AppImage' }, '/nowhere')).toBe('appimage')
   expect(packageKind('win32', true, {}, '/nowhere')).toBe('nsis')
   expect(packageKind('win32', false, {}, '/nowhere')).toBe('other')
@@ -255,4 +467,15 @@ it('the package kind: an AppImage by its variable, NSIS when packaged on Windows
   folders.push(resources)
   writeFileSync(join(resources, 'package-type'), 'deb\n')
   expect(packageKind('linux', true, {}, resources)).toBe('deb')
+
+  // an AppImage runs from where its runtime put it, under whatever name a link gives that
+  const mount = join(resources, 'mount')
+  mkdirSync(mount)
+  const own = { APPIMAGE: '/a/G.AppImage', APPDIR: mount }
+  const inside = join(realpathSync(mount), 'gladoffice')
+  expect(packageKind('linux', true, own, '/nowhere', inside)).toBe('appimage')
+  // GladOffice opened by another program's AppImage inherits its variables
+  expect(packageKind('linux', true, own, resources, '/opt/GladOffice/gladoffice')).toBe('deb')
+  expect(packageKind('linux', true, own, '/nowhere', '/home/a/unpacked/gladoffice')).toBe('other')
+  expect(packageKind('linux', true, { APPIMAGE: '/a/G.AppImage' }, '/nowhere')).toBe('other')
 })

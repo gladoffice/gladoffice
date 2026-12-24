@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Favourite styles shared by the app's gallery and the style site, which are one origin in
 // production (docs/spec/editors.md, Style card, Favourites shared with the style site;
-// docs/spec/styles-site.md, Favourites). Needs the app and the style site served together,
-// as a deploy merges them (`bun run build:site`, then
-// `node tools/serve-static.mjs dist <port> --pages`); skipped where /styles/ is not served.
+// docs/spec/styles-site.md, Favourites). Needs the app and the style site on one origin. A
+// deploy merges no folders, but `vite preview` answers /styles/ from dist-styles/
+// (docs/spec/styles-site.md, Local review), so build both and run against a preview:
+//   bun run build:web
+//   bun run build:styles-site
+//   (cd apps/web && bunx vite preview --config vite.config.ts --port 4174 --strictPort)
+//   GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test \
+//     -c e2e/web/playwright.config.ts style-favourites
+// Skipped where /styles/ is not served.
 import { expect, type Page } from '@playwright/test'
 // the style site's pictures and fonts are on live sites (docs/testing/e2e.md, Site modes)
 import { test } from '../styles-site/guard'

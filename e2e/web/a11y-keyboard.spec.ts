@@ -2,9 +2,18 @@
 // Keyboard regressions of the interface (docs/spec/accessibility.md, Keyboard regressions): the
 // skip link, the tab strip without nested controls, Escape and focus return in the File menu,
 // and the way out of every editor (Shift+Tab from File, F6 from anywhere). The test names are the acceptance list in the spec.
+import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { homeCardRegistry, type HomeCardEntry } from '../../apps/web/src/shell-registry'
-import { editor, fallbackFileApis, feature3d, featureSvg, featureVideo } from './helpers'
+import {
+  editor,
+  fallbackFileApis,
+  feature3d,
+  featureSvg,
+  featureVideo,
+  openFile,
+  repoRoot,
+} from './helpers'
 import { tabKey } from './helpers/keyboard'
 
 test.beforeEach(async ({ page }) => {
@@ -192,6 +201,62 @@ test('Sheets: the Gridlines button of the sheet bar shows the focus ring', async
   await button.focus()
   await expect(button).toHaveCSS('outline-style', 'solid')
   await expect(button).toHaveCSS('outline-width', '2px')
+})
+
+test('e-book: Tab goes through the page to Next page and on, and Escape in the side panel gives the focus back to its button', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await openFile(page, resolve(repoRoot, 'e2e/fixtures/conversion-matrix/matrix.epub'))
+  const root = await editor(page, 'ebook')
+  const named = (name: string) => root.getByRole('button', { name, exact: true })
+  // the page has been laid out: its place is known
+  await expect(root.locator('.eb-chapter')).not.toBeEmpty()
+  await named('Previous page').focus()
+  const next = named('Next page')
+  const isFocused = () => next.evaluate((el) => el === document.activeElement)
+  for (let i = 0; i < 10 && !(await isFocused()); i++) await page.keyboard.press(tabKey(page))
+  await expect(next).toBeFocused()
+  await page.keyboard.press(tabKey(page))
+  await expect(root.getByRole('slider', { name: 'Reading progress' })).toBeFocused()
+
+  const panel = named('Contents, bookmarks and notes')
+  await panel.press('Enter')
+  const tab = (name: string) => root.getByRole('tab', { name, exact: true })
+  await tab('Contents').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(tab('Bookmarks')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(root.locator('.eb-panel')).toHaveCount(0)
+  await expect(panel).toBeFocused()
+})
+
+test("a viewer's Next page hands the focus on at the last page", async ({ page }) => {
+  await page.goto('./')
+  await openFile(page, resolve(repoRoot, 'packages/djvu/tests/fixtures/bundle.djvu'))
+  const root = await editor(page, 'paged')
+  const next = root.locator('[data-pv-next]')
+  await expect(next).toBeEnabled()
+  await next.focus()
+  for (let i = 0; i < 20 && (await next.isEnabled()); i++) await page.keyboard.press('Enter')
+  await expect(next).toBeDisabled()
+  await expect(root.locator('[data-pv-page]')).toBeFocused()
+})
+
+test("Home: a section's Move button keeps the focus", async ({ page }) => {
+  await page.goto('./')
+  const sections = page.locator('[data-home-section]')
+  await expect(sections).toHaveCount(3)
+  const first = (await sections.first().getAttribute('data-home-section'))!
+  const tools = page.locator(`[data-home-section="${first}"] .home-section-tools button`)
+  const down = tools.nth(1)
+  await down.press('Enter')
+  await expect(sections.nth(1)).toHaveAttribute('data-home-section', first)
+  await expect(down).toBeFocused()
+  // at the end the button is off: the other one, Move up, has the focus
+  await page.keyboard.press('Enter')
+  await expect(sections.nth(2)).toHaveAttribute('data-home-section', first)
+  await expect(tools.nth(0)).toBeFocused()
 })
 
 const on = { svg: featureSvg, video: featureVideo, '3d': feature3d }

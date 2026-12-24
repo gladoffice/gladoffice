@@ -305,9 +305,11 @@ export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.t
  * editors/design-editing.md, Canvas clipboard keys in Safari) joins them: Slides and Design
  * open with it, and the image editor fetches it right after its first open, where it put that
  * first open over its cap (100.0 KiB of 99.5, 2026-12-21).
+ * What keeps the focus of a control that its own press removes (`@gladoffice/ui/keep-focus`,
+ * about 0.5 KB) joins them, as the Tab wrap reads its Tab stops: the viewers open with it.
  */
 export const dialogShared =
-  /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view|user-name|clipboard-target)\.ts$/
+  /\/packages\/ui\/src\/(?:modal|dialog-tab|keep-focus|in-view|user-name|clipboard-target)\.ts$/
 
 /**
  * Version history (docs/spec/version-history.md): the store, its actions and the dialog as ONE
@@ -543,6 +545,16 @@ export const upscaleParts =
  */
 export const imageOnUse =
   /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+
+/**
+ * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE
+ * chunk, `image-filters`, loaded with the first filter chosen: 4.4 KB instead of 7.9 KB in 14
+ * chunks, as they compress together. Not `look.ts`, which imports the looks and through them
+ * these filters, nor `blur-background.ts`, which has a chunk with its command's parts, nor
+ * `blur.ts` and `def.ts`, which layer styles and the filter dialog import without a filter.
+ */
+export const imageFilters =
+  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|emboss|film-grain|find-edges|gaussian-blur|high-pass|median|motion-blur|pixelate|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
 
 /**
  * The image editor's late strings in one language (`late/locales/<lang>.ts`, loaded when a

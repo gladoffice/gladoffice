@@ -2,6 +2,7 @@
 <script lang="ts">
   import { IS_MAC } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import type { SceneController } from './controller.svelte'
   import Outliner from './Outliner.svelte'
@@ -40,25 +41,7 @@
 
   // a deleted row, key or menu entry takes the focus with it to the page: the editor takes
   // it back, so Ctrl/⌘+Z and the other keys still work (scene3d.md, Viewport)
-  let focused: Element | null = null
-  $effect(() => {
-    const editor = root
-    if (!editor) return
-    const into = (event: FocusEvent) => (focused = event.target as Element)
-    const observer = new MutationObserver(() => {
-      const now = document.activeElement
-      if (focused && !focused.isConnected && (!now || now === document.body)) {
-        focused = null
-        editor.focus({ preventScroll: true })
-      }
-    })
-    editor.addEventListener('focusin', into)
-    observer.observe(editor, { childList: true, subtree: true })
-    return () => {
-      editor.removeEventListener('focusin', into)
-      observer.disconnect()
-    }
-  })
+  $effect(() => (root ? keepFocus(root, root) : undefined))
 
   const everyNode = () => {
     const ids: string[] = []
@@ -208,6 +191,10 @@
     font-family: var(--font-ui);
     font-size: var(--text-sm);
     outline: none;
+  }
+  .s3-editor:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
   .s3-file-row {
     display: flex;

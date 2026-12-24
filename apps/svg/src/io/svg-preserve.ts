@@ -365,15 +365,17 @@ export function canvasMarkup(markup: string): string {
   return holder.innerHTML
 }
 
-/** An element measuring needs: drawn SVG (no `<metadata>`) or a foreign label's HTML. */
+/** An element measuring needs: drawn SVG (no `<metadata>`, no SMIL) or a foreign label's HTML. */
 const isDrawn = (element: Element) =>
   element.namespaceURI === XHTML_NAMESPACE ||
-  (element.namespaceURI === SVG_NAMESPACE && element.localName !== 'metadata')
+  (element.namespaceURI === SVG_NAMESPACE &&
+    element.localName !== 'metadata' &&
+    !ANIMATION_ELEMENTS.has(element.localName))
 
 /**
  * A copy of the source document safe to mount in the live page for measuring
- * (`utils/svg-measure.ts`): every element the allowlist refuses, every `<metadata>` and
- * every other namespace's element (kept RDF, another program's own) becomes an empty
+ * (`utils/svg-measure.ts`): every element the allowlist refuses, every `<metadata>`,
+ * SMIL animation and other namespace's element (kept RDF, another program's own) becomes an empty
  * `<g>`, so child indices keep matching the source, and every refused attribute goes.
  */
 export function neutralizeForMount(element: Element, inForeignObject = false): void {

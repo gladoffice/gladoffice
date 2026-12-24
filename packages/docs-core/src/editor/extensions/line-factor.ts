@@ -209,9 +209,23 @@ function leadingSizedBreaks(node: PmNode): number[] {
   return offsets
 }
 
+/**
+ * Word: an equation alone in its paragraph is a display one (docs-word-fidelity.md, 6). Not in
+ * a list item, whose marker could wrap onto a line of its own
+ */
+function pushDisplayMath(node: PmNode, pos: number, decos: Decoration[]): void {
+  if (node.childCount !== 1 || node.firstChild!.type.name !== 'docInlineMath') return
+  if (node.type.name === 'docListItem') return
+  decos.push(
+    Decoration.node(pos, pos + node.nodeSize, { class: 'doc-math-alone' }),
+    Decoration.node(pos + 1, pos + 2, {}, { displayMath: true }),
+  )
+}
+
 /** decorations of one node; returns whether to descend into its children */
 function pushLineFactorDecos(node: PmNode, pos: number, decos: Decoration[]): boolean {
   if (!LINE_FACTOR_BLOCKS.has(node.type.name)) return true
+  pushDisplayMath(node, pos, decos)
   // Word sizes a line holding only a w:br by the break run; a block wrapper
   // keeps the paragraph strut (and shared enclosing marks) off that line
   for (const off of leadingSizedBreaks(node)) {

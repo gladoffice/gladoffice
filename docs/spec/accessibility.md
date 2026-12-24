@@ -92,6 +92,23 @@ stored, and undo brings the old text back`,
   opens and gives it back on Escape or its close button, to the ribbon button or, when a folded
   group took that away, to the grid (`the Watch Window takes the focus, and Escape or its close
 button gives it back`, `apps/sheets/tests/keyboard-focus.test.ts`).
+- **A press never loses the focus.** A control that its own press removes, moves or turns off
+  (Undo at the last step, the last page's Next page, a deleted bookmark, Clear part, a Home
+  section's Move down) hands the keyboard focus to the next control left, else the one before;
+  one that only moved keeps it. `keepFocus` (`@gladoffice/ui/keep-focus`) does this for
+  every viewer (`ViewerTab`) and the 3D editor, which takes the
+  focus itself, for its keys (scene3d.md, Viewport), except from a control of an open dialog.
+  Only the keyboard's focus is handed on: after a mouse press a later Space must run nothing.
+  Tab out of a menu that closes on it stays the browser's.
+  The Undo and Redo buttons beside File give it to the next of the group still on, else the one
+  before, else File; Save gives it to File, so a second Enter never undoes, and Enter held on
+  any of them presses once (`packages/ui/tests/quick-access-focus.svelte.test.ts`).
+  Acceptance: `a control that its own press turns off or removes hands the focus to the next
+one, else the one before`, `a control that its own press moves keeps the focus`, `a modal
+dialog keeps the focus of its own controls, and home takes the rest`
+  (`packages/ui/tests/keep-focus.test.ts`). In the 3D editor's outliner the renamed row and
+  the row a context menu was for get the focus back (`Rename from the menu and F2 rename the
+row; Escape keeps the name`, `apps/scene3d/tests/editor-commands.test.ts`).
 - **Modal dialogs keep Tab.** What says `aria-modal="true"` wraps Tab at its first and last
   control, a hand-made overlay too (`wrapTab`, `@gladoffice/ui/dialog-tab`; hidden controls and
   a group's unpicked radios are no edge). Acceptance: `every modal dialog keeps Tab inside`
@@ -103,7 +120,7 @@ focus back to the opener` (`apps/svg/src/components/ExportDialog/ExportDialog.te
   (shell.md, Menus); a tab list moves with Right and Left (mirrored right to left, wrapping),
   Home and End, and Enter or Space picks the tab; only the picked tab is in the Tab order
   (`tabListKeydown`, `@gladoffice/ui/tab-keys`): the Docs, Sheets and PDF ribbons, SVG Vector's
-  inspector and Music's panel. A toolbar keeps plain Tab between its controls (an editor's
+  inspector, Music's panel, the e-book reader's side panel and the Font viewer's sections. A toolbar keeps plain Tab between its controls (an editor's
   toolbar has many groups, and Tab through it is what the owner tested). Acceptance:
   `arrows move the focus to the next and previous tab and wrap at the ends`, `Home and End go
 to the ends; right-to-left mirrors the arrows` (`packages/ui/tests/tab-keys.test.ts`), `PDF
@@ -111,6 +128,10 @@ ribbon tabs take the arrow keys and Tab enters the tab list once`
   (`apps/pdf/tests/app/ribbon.test.ts`), `Sheets ribbon tabs …`
   (`apps/sheets/tests/keyboard-focus.test.ts`), `the panel tabs take the arrow keys and Tab enters the
 tab list once` (`apps/svg/src/components/SidePanel/SidePanel.test.ts`, `apps/music/tests/editor.test.ts`).
+- **What only scrolls is a Tab stop.** A viewer's scrolling text with no control in it (a plain
+  text message, a notebook, the Font viewer's Info) takes the focus, with a name, so the arrow
+  and Page keys scroll it. Leaving a video's full screen puts the focus back on its Full screen
+  button.
 - **Focus shows.** Every keyboard focus has a visible ring: `:focus-visible` with the shared
   outline (`packages/ui/src/tokens.css`, 2 px `--accent`, offset 2 px) or a component's own
   visible change; both themes; never `outline: none` without a replacement. A focus the shell
@@ -241,6 +262,10 @@ Acceptance:
 - `Sheets: the ribbon tabs take the arrow keys, and the Watch Window takes the focus and gives
 it back`
 - `Sheets: the Gridlines button of the sheet bar shows the focus ring`
+- `e-book: Tab goes through the page to Next page and on, and Escape in the side panel gives the
+focus back to its button`
+- `a viewer's Next page hands the focus on at the last page`
+- `Home: a section's Move button keeps the focus`
 
 The scan leaves out, by name, buttons whose letters are a picture of what they do (Bold's B,
 Strikethrough's ab, Numbering's 1 2 3, Triplet's 3, the image editor's Layer style fx: WCAG

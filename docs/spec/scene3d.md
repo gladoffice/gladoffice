@@ -764,7 +764,9 @@ two panels become drawers opened from the toolbar.
   the last selected row scrolls into view; double click renames; the
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
   Delete, Group, Rename, opened by a right click, Shift+F10 or the Menu key, or a touch
-  held still for 500 ms (a phone has no right click; iOS sends no `contextmenu`).
+  held still for 500 ms (a phone has no right click; iOS sends no `contextmenu`). Up, Down,
+  Home and End move between rows; Right unfolds a group, then goes to its first child, and
+  Left folds it, or goes from a child to its parent (the two swap in right-to-left).
 - **Menus:** a context menu (the outliner's, the timeline's key menu) opens at the pointer
   and stays inside the window, scrolling when the window is shorter than it (shell.md,
   Menus stay in the window; `packages/ui/src/menu-position.ts`).
