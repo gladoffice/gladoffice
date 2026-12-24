@@ -19,8 +19,6 @@ import ts from 'typescript'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SHIPPED = /^(?:apps|packages)\/[^/]+\/src\/.*\.(?:ts|mts|mjs|js|svelte)$/
 const SKIP = /\/vendor\/|\.(?:test|spec)\.\w+$|\.d\.m?ts$/
-// upstream code whose fix waits for the engine's own update; the list only shrinks
-const PENDING = new Set(['packages/xlsx-gateway/src/gateway/xlsx-core.ts'])
 
 const CALL =
   /\.(localeCompare|toLocale(?:Date|Time)?String)\s*\(|\bIntl\.(?:DateTimeFormat|NumberFormat|Collator|ListFormat|RelativeTimeFormat)\s*\(/g
@@ -60,7 +58,7 @@ export function refused(text) {
 
 export const check = (files, read = (file) => readFileSync(join(ROOT, file), 'utf8')) =>
   files
-    .filter((file) => SHIPPED.test(file) && !SKIP.test(file) && !PENDING.has(file))
+    .filter((file) => SHIPPED.test(file) && !SKIP.test(file))
     .flatMap((file) => refused(read(file)).map((line) => `${file}:${line}`))
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
