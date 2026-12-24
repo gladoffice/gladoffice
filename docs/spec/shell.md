@@ -5130,7 +5130,7 @@ programmatically refocuses its own input. In Sheets, a selection the grid sets o
 the File menu or its trigger while the user's last press was there, on a ribbon button whose
 menu that press opened (the Number format list flashed and was gone, 2026-12-23; `Sheets cell
 focus leaves an open ribbon menu the focus until a row is picked`), and on any control of the
-ribbon or status bar that Tab, F6 or the shell's hand-over gave it; a press anywhere else, a
+ribbon or status bar that Tab, F6, an arrow key or the shell's hand-over gave it; a press anywhere else, a
 cell or a menu's row included, and a Ctrl/⌘ chord on File (handed to the grid, editors.md, Sheets chrome) give
 the grid its focus back (`apps/sheets/src/web/editor-focus-guard.ts`; editor-focus-guard.test.ts).
 The grid never takes the focus from another window or the shell, but it takes it for the rest

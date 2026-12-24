@@ -47,6 +47,7 @@
   let muted = $state(false)
   let fullScreen = $state(false)
   let stage: HTMLDivElement | undefined = $state()
+  let fullButton: HTMLButtonElement | undefined = $state()
   /** one frame's length: the shortest step seen between painted frames, else 1/30 s */
   let frame = 1 / 30
 
@@ -83,7 +84,11 @@
       handle = video.requestVideoFrameCallback(onFrame)
     }
     if (watch) handle = video.requestVideoFrameCallback(onFrame)
-    const onFull = () => (fullScreen = document.fullscreenElement === stage)
+    // the bar is not part of the full screen, which drops the focus of its button
+    const onFull = () => {
+      fullScreen = document.fullscreenElement === stage
+      if (!fullScreen && document.activeElement === document.body) fullButton?.focus()
+    }
     document.addEventListener('fullscreenchange', onFull)
     return () => {
       for (const e of events) video.removeEventListener(e, sync)
@@ -260,6 +265,7 @@
       <button
         type="button"
         class="vv-btn"
+        bind:this={fullButton}
         aria-label={fullScreen ? t('exitFullScreen') : t('fullScreen')}
         title={fullScreen ? t('exitFullScreen') : t('fullScreen')}
         onclick={toggleFullScreen}
