@@ -60,9 +60,10 @@ async function modules() {
           title: decodeAttr(token.title),
           alt: decodeAttr(token.text),
         }),
-      renderMarkdown: ({ attrs }) =>
-        `![${writtenAlt(attrs?.alt ?? '')}](${writtenAddress(attrs?.src ?? '')}` +
-        `${attrs?.title ? ` "${writtenTitle(attrs.title)}"` : ''})`,
+      renderMarkdown: ({ attrs }) => {
+        const picture = `![${writtenAlt(attrs?.alt ?? '')}]${target(attrs?.src, attrs?.title)}`
+        return attrs?.link ? `[${picture}]${target(attrs.link.href, attrs.link.title)}` : picture
+      },
     }).configure({ inline: true, allowBase64: true }),
     math.BlockMath.extend({
       markdownTokenizer: {
@@ -107,6 +108,7 @@ async function modules() {
           encodeTextForMarkdown(text: string, node: JSONContent, parent?: JSONContent): string
           renderNodesWithMarkBoundaries(nodes: JSONContent[], ...rest: unknown[]): string
           parseInlineTokens(tokens: MarkdownToken[]): JSONContent[]
+          applyMarkToContent(type: string, content: JSONContent[], attrs?: object): JSONContent[]
           renderNodeToMarkdown(node: JSONContent, parent?: JSONContent, ...rest: unknown[]): string
           getMarkOpening: MarkWriter
           getMarkClosing: MarkWriter
@@ -123,6 +125,12 @@ async function modules() {
                   ? { ...token, href: decodeAttr(token.href), title: decodeAttr(token.title) }
                   : token,
             ),
+          )
+        // upstream marks text only: a picture would lose the link around it
+        const applyMark = manager.applyMarkToContent.bind(manager)
+        manager.applyMarkToContent = (type, content, attrs) =>
+          applyMark(type, content, attrs).map((node) =>
+            type === 'link' && node.type === 'image' ? { ...node, marks: [{ type, attrs }] } : node,
           )
         // a link is written in two halves, each from the mark
         for (const half of ['getMarkOpening', 'getMarkClosing'] as const) {
@@ -171,7 +179,7 @@ async function modules() {
             const apart =
               node.type === 'inlineMath' &&
               (after?.type === 'inlineMath' || /^\d/.test(after?.text ?? ''))
-            return apart ? [node, { type: 'text', text: ' ' }] : [withCodeFence(node)]
+            return apart ? [node, { type: 'text', text: ' ' }] : [withCodeFence(withOwnLink(node))]
           })
           nodes.forEach((node, i) => {
             const after = nodes[i + 1]
@@ -209,6 +217,16 @@ const escapePipes = (markdown: string) =>
   markdown.replace(/(\\*)\|/g, (pipe, slashes: string) =>
     slashes.length % 2 ? pipe : `${slashes}\\|`,
   )
+
+/** the address and title after a link's or picture's brackets */
+const target = (address?: string, title?: string) =>
+  `(${writtenAddress(address ?? '')}${title ? ` "${writtenTitle(title)}"` : ''})`
+
+/** a linked picture with its link among its attributes: upstream writes the marks of text only */
+function withOwnLink(node: JSONContent): JSONContent {
+  const link = node.type === 'image' && node.marks?.find((mark) => mark.type === 'link')
+  return link ? { ...node, marks: [], attrs: { ...node.attrs, link: link.attrs } } : node
+}
 
 const isCode = (mark: { type: string }) => mark.type === 'code'
 

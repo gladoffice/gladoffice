@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { Extension, Mark } from '@tiptap/core'
+import { Extension, Mark, type JSONContent } from '@tiptap/core'
 import { htmlInert } from '@gladoffice/docs-core/editor/html-inert'
 
 /**
@@ -19,6 +19,8 @@ export interface MarkdownBlockMetadata {
   containers: MarkdownContainer[]
   kind: string
   attrs?: Record<string, unknown>
+  /** a picture's link */
+  marks?: JSONContent['marks']
   group?: string
   groupType?: string
   groupAttrs?: Record<string, unknown>

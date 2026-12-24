@@ -70,6 +70,28 @@ it('Markdown files import editable headings and inline formatting and save edits
   expect(saved.markdown).toContain('[link](https://example.com "Title")')
 })
 
+it('Markdown files keep the link around a picture, and refuse an unsafe one', async () => {
+  const badges =
+    '[![Build](https://ci.example/badge.svg)](https://ci.example/run "Runs") [![npm](npm.svg)](https://npm.example)'
+  const view = await open(
+    `# Title\n\n${badges}\n\n- [![In a list](a.png)](https://example.com/a)\n\n| [![In a cell](b.png)](https://example.com/b) |\n| --- |\n| x |\n`,
+  )
+  view.editor.commands.insertContentAt(1, 'X')
+  const saved = await view.save()
+  expect(saved.markdown).toContain('# XTitle')
+  for (const picture of [
+    ...badges.split(/ (?=\[!)/),
+    '- [![In a list](a.png)](https://example.com/a)',
+    '| [![In a cell](b.png)](https://example.com/b) |',
+  ])
+    expect(saved.markdown).toContain(picture)
+  for (const text of ['[![a](a.png)](file:///etc/passwd)', '- [![a](a.png)](file:///etc/passwd)']) {
+    const refused = await importMarkdownFile(encodeText(text, 'utf-8', false))
+    expect(refused.ok, text).toBe(false)
+    expect(refused.diagnostics.map((item) => item.code)).toContain('unsafe-link')
+  }
+})
+
 it('Markdown files preserve nested loose lists, ordered starts and task state', async () => {
   const view = await open(
     '7. Seven\n\n   Continuation\n\n   - Nested\n8. Eight\n\n- [ ] Open\n- [x] Done\n',

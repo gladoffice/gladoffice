@@ -204,7 +204,13 @@ function planBlocks(document: JSONContent, diagnostics: MarkdownDiagnostic[]): P
           flush()
           plans.push({
             source: child,
-            metadata: { ...metadata, ...extra, kind: 'image', attrs: child.attrs },
+            metadata: {
+              ...metadata,
+              ...extra,
+              kind: 'image',
+              attrs: child.attrs,
+              marks: child.marks,
+            },
           })
         }
       }
@@ -227,6 +233,14 @@ function planBlocks(document: JSONContent, diagnostics: MarkdownDiagnostic[]): P
   return plans
 }
 
+/** the Docs link of a text or picture; an unsafe one refuses the file */
+function importLink(node: JSONContent, diagnostics: MarkdownDiagnostic[], path: string) {
+  const link = node.marks?.find((mark) => mark.type === 'link')?.attrs
+  if (!link) return []
+  if (unsafeLink(link.href)) diagnostics.push(diagnostic('unsafe-link', path))
+  return [{ type: 'link', attrs: { href: link.href, tooltip: link.title ?? null } }]
+}
+
 function importInline(
   nodes: JSONContent[] | undefined,
   diagnostics: MarkdownDiagnostic[],
@@ -243,12 +257,7 @@ function importInline(
               attrs: { font: 'Consolas', fontAscii: 'Consolas', styleId: 'HTMLCode' },
             },
           ]
-        if (mark.type === 'link') {
-          if (unsafeLink(mark.attrs?.href)) diagnostics.push(diagnostic('unsafe-link', path))
-          return [
-            { type: 'link', attrs: { href: mark.attrs?.href, tooltip: mark.attrs?.title ?? null } },
-          ]
-        }
+        if (mark.type === 'link') return importLink(node, diagnostics, path)
         if (['bold', 'italic', 'strike'].includes(mark.type)) return [mark]
         diagnostics.push(diagnostic('unsupported-source-mark', path))
         return []
@@ -280,7 +289,10 @@ function importInline(
         {
           type: 'text',
           text: placeholder,
-          marks: [{ type: 'markdownImage', attrs: { source: node.attrs, placeholder } }],
+          marks: [
+            { type: 'markdownImage', attrs: { source: node.attrs, placeholder } },
+            ...importLink(node, diagnostics, path),
+          ],
         },
       ]
     }
@@ -294,6 +306,7 @@ function enrich(node: PmNode, plan: Plan, diagnostics: MarkdownDiagnostic[], pat
     metadata = plan.metadata
   const attrs = { ...node.attrs, markdown: metadata }
   if (source.type === 'image') {
+    importLink(source, diagnostics, path)
     const loaded =
       node.type === 'docProtected' && node.attrs?.blockType === 'image' && node.attrs.imageDataUrl
     if (!loaded) diagnostics.push(diagnostic('image-not-embedded', path, 'warning'))
@@ -501,12 +514,6 @@ function exportInline(
       const text = plain(node)
       return text ? [{ type: 'text', text }] : []
     }
-    const image = node.marks?.find((mark) => mark.type === 'markdownImage')
-    if (image) {
-      if (node.text !== image.attrs?.placeholder)
-        diagnostics.push(diagnostic('edited-image-placeholder', path))
-      return [{ type: 'image', attrs: image.attrs?.source }]
-    }
     if (isFormulaSource(node)) {
       const formula = matchInlineMath(node.text ?? '')
       if (formula && formula.raw === node.text)
@@ -528,10 +535,17 @@ function exportInline(
         const kind = CHAR_STYLE_MARKS[builtInStyleId(mark.attrs?.styleId, styles) ?? '']
         return kind ? [{ type: kind }] : []
       }
-      if (mark.type === 'ins' || mark.type === 'markdownFormula') return []
+      if (['ins', 'markdownFormula', 'markdownImage'].includes(mark.type)) return []
       diagnostics.push(diagnostic('unsupported-mark', path))
       return []
     })
+    const image = node.marks?.find((mark) => mark.type === 'markdownImage')
+    if (image) {
+      if (node.text !== image.attrs?.placeholder)
+        diagnostics.push(diagnostic('edited-image-placeholder', path))
+      const link = marks.filter((mark) => mark.type === 'link')
+      return [{ type: 'image', attrs: image.attrs?.source, marks: link }]
+    }
     // a run with both the Code style and the Markdown code mark is one code span
     const unique = marks.filter(
       (mark, index) => marks.findIndex((other) => other.type === mark.type) === index,
@@ -602,6 +616,7 @@ function exportBlock(
           alt: original?.alt ?? node.attrs.label ?? '',
           title: original?.title ?? null,
         },
+        marks: metadata?.marks,
       }
     }
     const blockLatex = formulaLatex(node.attrs?.formulaDisplay)

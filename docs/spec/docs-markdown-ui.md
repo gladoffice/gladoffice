@@ -44,7 +44,11 @@ not read back bare (`[a]` or `&copy;` in it, inside bold text, more text right a
 inline code keep the shared converter's monospace run formatting in the canvas.
 External and
 relative image references remain inert and are never fetched. The editor shows
-their existing alt-text fallback; saving retains the authored reference. Embedded
+their existing alt-text fallback; saving retains the authored reference. A link around a
+picture (`[![Build](badge.svg)](https://…)`, most READMEs' badges) stays on the picture, as a mark
+of its node, in every conversion of the shared parser: a save writes it back, HTML has it, and in
+Word the alt text of a picture that is not embedded carries it. Text and a picture in one link
+save as links beside each other with the same address. Embedded
 PNG/JPEG/GIF images use a data-only loader. New image bytes export as data URLs.
 
 YAML frontmatter stays outside the editing canvas and is retained verbatim,
@@ -65,6 +69,8 @@ Acceptance criteria (test names):
 - `exposes the shared Markdown document without changing conversions`
 - `serializes shared Markdown documents without mounting authored images`
 - `Markdown files import editable headings and inline formatting and save edits`
+- `a picture keeps the link around it, to Markdown, HTML and Word`
+- `Markdown files keep the link around a picture, and refuse an unsafe one`
 - `Markdown files preserve nested loose lists, ordered starts and task state`
 - `Markdown files preserve quotes, code languages, dividers and formulas`
 - `prices stay text with their dollars, and text that would read as math saves with \$`
