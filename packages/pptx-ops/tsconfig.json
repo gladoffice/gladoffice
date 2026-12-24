@@ -7,8 +7,10 @@
       "@gladoffice/pptx-engine/table-grid": ["../pptx-engine/src/table-grid.ts"],
       "@gladoffice/pptx-engine/identity": ["../pptx-engine/src/identity.ts"],
       "@gladoffice/pptx-engine/background-promote": ["../pptx-engine/src/background-promote.ts"],
+      "@gladoffice/pptx-engine/chart-subkind": ["../pptx-engine/src/chart-subkind.ts"],
+      "@gladoffice/pptx-render": ["../pptx-render/src/glad/index.ts"],
       "@gladoffice/docx-engine/math": ["../docx-engine/src/math.ts"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "../pptx-render/src/bidi-js.d.ts"]
 }
