@@ -362,6 +362,7 @@ import {
   readParagraphRevision,
   readTableRevision,
 } from './glad/block-revision-xml'
+import { readCommentTimes } from './glad/comment-times'
 import { placeByKeyword, placeWrappingBox } from './glad/box-position'
 import { inlineComputedFieldResults } from './glad/computed-fields'
 import { diagramFrames } from './glad/diagram-frames'
@@ -563,6 +564,7 @@ export async function parseDocx(
     levels: (head.numId !== undefined && numbering.get(head.numId)?.levels) || {},
   }))
   const comments = await parseComments(zip)
+  await readCommentTimes(zip, comments)
   const protection = await parseProtection(zip)
   const writeProtection = await parseWriteProtection(zip)
   const removePersonalInfo = await parseRemovePersonalInfo(zip)

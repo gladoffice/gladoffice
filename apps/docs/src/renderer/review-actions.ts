@@ -9,7 +9,7 @@
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { nextNoteId, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
-import { wordNow } from '@gladoffice/platform/wall-time'
+import { wordTimes } from '@gladoffice/platform/wall-time'
 import { currentDocGeneration } from './file-actions'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { parseDocxOffThread } from './parse-off-thread'
@@ -225,8 +225,8 @@ export function submitNewComment(ctx: ReviewContext, text: string): void {
     ctx.setCommentComposing(false)
     return
   }
-  const now = wordNow()
-  ctx.setComments((prev) => [...prev, { id, author: 'User', date: now, text }])
+  const times = wordTimes()
+  ctx.setComments((prev) => [...prev, { id, author: 'User', ...times, text }])
   ctx.setCommentsDirty(true)
   ctx.setCommentComposing(false)
   ctx.dirtyRef.current = true
@@ -244,10 +244,10 @@ export function addCommentAt(
   if (!ctx.editor) return null
   const id = nextCommentId(ctx.comments)
   if (!addCommentToRange(ctx.editor, range.from, range.to, id)) return null
-  const now = wordNow()
+  const times = wordTimes()
   ctx.setComments((prev) => [
     ...prev,
-    { id, author, date: now, text, ...(initials ? { initials } : {}) },
+    { id, author, ...times, text, ...(initials ? { initials } : {}) },
   ])
   ctx.setCommentsDirty(true)
   ctx.dirtyRef.current = true
@@ -268,8 +268,8 @@ export function replyToComment(
     ctx.setStatus(t('appCommentAnchorGone'))
     return false
   }
-  const now = wordNow()
-  ctx.setComments((prev) => [...prev, { id, author, date: now, text, parentId }])
+  const times = wordTimes()
+  ctx.setComments((prev) => [...prev, { id, author, ...times, text, parentId }])
   ctx.setCommentsDirty(true)
   ctx.dirtyRef.current = true
   ctx.setStatus(t('appCommentReplied'))
