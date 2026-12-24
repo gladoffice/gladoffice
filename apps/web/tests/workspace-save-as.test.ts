@@ -493,7 +493,7 @@ it('a Sheets Save As in a text type writes a copy and the tab keeps its workbook
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Book.xlsx' }),
-    { ...phases, saveAs: false },
+    { ...phases, saveAs: false, obsolete: expect.objectContaining({ id: book.id }) },
   )
 })
 
@@ -586,7 +586,7 @@ for (const [name, kind, own, lossy, file] of [
     expect(await workspace.saveTab(tab)).toBe(true)
     expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ name: file.name }),
-      { ...phases, saveAs: false },
+      { ...phases, saveAs: false, obsolete: expect.objectContaining({ id: file.id }) },
     )
   })
 

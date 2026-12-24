@@ -174,11 +174,12 @@ const lacksOwn = (own: OfficeFile, copy: OfficeFile): boolean =>
 
 /**
  * Counts which file on disk the tab's edits are made on, ahead of its recovery copies: a hidden
- * page's copy is written at once, so it waits for nothing.
+ * page's copy is written at once, so it waits for nothing. `saved`: a copy written meanwhile
+ * says that it does not know, as after a crash older work could replace the file just saved.
  */
-export async function noteBase(tab: Tab): Promise<void> {
+export async function noteBase(tab: Tab, saved = false): Promise<void> {
   const { file, base: source } = tab
-  tab.baseDigest = undefined
+  tab.baseDigest = saved ? 'unknown' : undefined
   const base = await (source ?? file?.bytes)
   // not counted: the copy is held to the stored one, as an older app's is
   const digest = base ? await contentDigest(base).catch(() => undefined) : 'unknown'
@@ -696,6 +697,8 @@ export async function saveTab(
               name: fileNameFor(firstSaveStem(firstTitle) || tab.title, file.name, false),
             }
           : written
+    const obsolete =
+      !copy && tab.copiedRev <= (captureRev(file) ?? tab.editRev) ? tab.recoveryFile : undefined
     const write = (replace?: true) =>
       saveWithUserGesture(
         toWrite,
@@ -703,6 +706,7 @@ export async function saveTab(
           saveAs: asksWhere,
           ...(base === undefined ? {} : { base }),
           ...(replace ? { replace } : {}),
+          ...(obsolete ? { obsolete } : {}),
           ...(target ? { extensions: target.extensions } : {}),
           // a package written as a folder (docs/spec/gladdoc.md, Folder form)
           ...(target?.folder ? { folder: true } : {}),
@@ -742,6 +746,10 @@ export async function saveTab(
     else notify(savedNotice(result, saved.name))
     for (const notice of notices) notify(notice)
     const rev = captureRev(file)
+    if (obsolete && !unrecorded) {
+      tab.recoveryFile = undefined
+      tab.copiedRev = -1
+    }
     // an adopt that would reopen the tab on a file without an edit made while it was written
     // leaves the tab as it was: still unsaved, on its own file
     // a host whose linked tabs are unsaved asks before it reopens; Cancel leaves it as it was
@@ -776,8 +784,6 @@ export async function saveTab(
     // a version Restore reopened is written: later saves are ordinary ones
     tab.restoredFrom = undefined
     markSaved(tab, rev)
-    // its recovery copy may not come back over the saved file, unless it holds a later edit
-    await removeOwnRecovery(tab)
     // a file adopted in another format: the editor reopens on it in its place
     if (reopens) reopen = saved
     // a save that asked where (Save As, or a Save the picker had to place) may have left the
@@ -787,7 +793,7 @@ export async function saveTab(
     tab.file = saved
     tab.base = undefined
     if (!untouched) tab.signedInside = false
-    void noteBase(tab)
+    void noteBase(tab, true)
     tab.title = saved.name
     tab.named = true
     // the app saved it somewhere of its own: the outside tool's path is not this file's now
@@ -904,7 +910,7 @@ export async function markTabSaved(tab: Tab, file: OfficeFile, revision: number)
     tab.openedAs = undefined
     tab.file = stored
     tab.base = undefined
-    void noteBase(tab)
+    void noteBase(tab, true)
     tab.seed = undefined
     tab.title = stored.name
     tab.named = true

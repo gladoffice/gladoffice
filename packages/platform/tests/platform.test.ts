@@ -1008,6 +1008,18 @@ describe('browser platform', () => {
     expect(await platform.autosave.get(file().id)).toBeUndefined()
   })
 
+  it('a save removes the recovery copy it makes obsolete only as its own record is stored', async () => {
+    const { platform, storage } = fixture()
+    const older = file({ id: 'import', bytes: new Uint8Array([7]) })
+    await platform.autosave.put(older)
+    storage.fail = new DOMException('Full', 'QuotaExceededError')
+    await expect(platform.files.save(file(), { obsolete: older })).rejects.toThrow()
+    storage.fail = undefined
+    expect(await platform.autosave.get('import')).toEqual(older)
+    await platform.files.save(file(), { obsolete: older })
+    expect(await platform.autosave.get('import')).toBeUndefined()
+  })
+
   it('serializes concurrent saves in request order and recovers after failure', async () => {
     const { platform, download } = fixture()
     const order: number[] = []

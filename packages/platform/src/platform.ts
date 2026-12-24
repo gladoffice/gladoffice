@@ -645,9 +645,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       ...(picked && handle ? { picked: true as const } : {}),
     }
     saveResults.set(file.id, result)
+    const { obsolete = input } = saveOptions
     const mutations: StorageMutation[] = [
       ...keepMutations({ id: file.id, file, accessedAt: now() }),
-      { store: 'autosaves', key: file.id, delete: true, ifFileEquals: input },
+      { store: 'autosaves', key: obsolete.id, delete: true, ifFileEquals: obsolete },
     ]
     if (handle) {
       mutations.push({

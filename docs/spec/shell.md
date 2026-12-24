@@ -3022,7 +3022,9 @@ folder that is gone says so`).
       A tab restored from it on any other file asks at its next Save. The digest is counted
       ahead, as the file opens (which a second pick needs anyway) and after each save, in a
       worker from 1 MB on, so no recovery copy waits for it; a copy written before it is
-      counted goes without, and the stored copy then counts as the file.
+      counted goes without as the file opens, and the stored copy then counts as the file; after a save
+      it says `unknown`, and its tab asks (`a crash at any moment of a save never lets older work
+replace the saved file unasked`, `save-model.test.ts`).
     - What a tab opens is the file as it is on disk now, where it can be read without a
       prompt: from Recent files, and as a tab without unsaved work comes back after a restart;
       the stored copy follows it. Where reading it would ask, the stored copy opens and the
@@ -3129,7 +3131,8 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       names the file it came from),
       `savedRev = max(savedRev, capture.rev)`, and the editor gets `saved({ rev, captureId })`
       to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
-      `writing`; a recovery copy is removed only if `copiedRev <= savedRev`.
+      `writing`; a recovery copy is removed only if `copiedRev <= savedRev`, by the write that
+      records the saved file (`SaveOptions.obsolete`), so a crash leaves one or the other.
     - **Seeded tabs** (a template, a library piece, a duplicate, a version preview, a linked
       picture whose host closed, a derived document an editor opens, such as Docs' New Window or
       a design's generated page) have `own` none plus `seed` (the file they started from, for the

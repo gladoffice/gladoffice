@@ -309,7 +309,6 @@ afterEach(() => void vi.unstubAllGlobals())
 /** the faults it finds in today's code (their own tests: below); the redesign empties this list */
 const KNOWN: string[] = [
   'a locked file was replaced unasked',
-  'a file was replaced unasked by a document not made from it',
   'the question about a changed file was raised by the file the tab knows',
   "the dot says saved, but the tab's file holds something else",
   'the tab names another file than a Save writes',
@@ -489,43 +488,40 @@ it.fails('a file written though its record failed is not shown as it was before'
   expect(restored.dirty || new TextDecoder().decode(restored.file!.bytes) !== 'docx::a').toBe(true)
 })
 
-it.fails(
-  'a crash at any moment of a save never lets older work replace the saved file unasked',
-  async () => {
-    const faults: string[] = []
-    for (let gate = 1; gate <= 40 && !faults.length; gate++) {
-      const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
-      // an edit made while a save writes: its recovery copy is taken as the save ends, before
-      // the saved file's digest is counted (its code still loads, or the file is large)
-      const digest = vi.mocked(crypto.subtle.digest)
-      const count = digest.getMockImplementation()!
-      digest.mockImplementation(async (...args) => {
-        for (let i = 0; i < 8; i++) await new Promise((resolve) => setImmediate(resolve))
-        return count(...args)
-      })
-      const { written } = world
-      world.written = (name, text) => {
-        written.call(world, name, text)
-        world.written = written
-        world.type(editor)
-      }
-      await process.shell.saveTab(tab)
-      await process.settle()
+it('a crash at any moment of a save never lets older work replace the saved file unasked', async () => {
+  const faults: string[] = []
+  for (let gate = 1; gate <= 40 && !faults.length; gate++) {
+    const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
+    // an edit made while a save writes: its recovery copy is taken as the save ends, before
+    // the saved file's digest is counted (its code still loads, or the file is large)
+    const digest = vi.mocked(crypto.subtle.digest)
+    const count = digest.getMockImplementation()!
+    digest.mockImplementation(async (...args) => {
+      for (let i = 0; i < 8; i++) await new Promise((resolve) => setImmediate(resolve))
+      return count(...args)
+    })
+    const { written } = world
+    world.written = (name, text) => {
+      written.call(world, name, text)
+      world.written = written
       world.type(editor)
-      world.begin(random(1), { crash: gate })
-      void process.shell.saveTab(tab)
-      await process.settle()
-      process.end()
-      await restart(world)
-      const [restored] = world.process.open()
-      world.process.allowed.add('a.docx')
-      world.answerChanged = () => undefined
-      if (restored) await world.process.shell.saveTab(restored)
-      faults.push(...world.faults)
     }
-    expect(faults).toEqual([])
-  },
-)
+    await process.shell.saveTab(tab)
+    await process.settle()
+    world.type(editor)
+    world.begin(random(1), { crash: gate })
+    void process.shell.saveTab(tab)
+    await process.settle()
+    process.end()
+    await restart(world)
+    const [restored] = world.process.open()
+    world.process.allowed.add('a.docx')
+    world.answerChanged = () => undefined
+    if (restored) await world.process.shell.saveTab(restored)
+    faults.push(...world.faults)
+  }
+  expect(faults).toEqual([])
+})
 
 it.fails('an outside tool cannot save a tab whose file is edited in another window', async () => {
   const { process, tab } = await opened({ 'a.docx': 'docx::a' })

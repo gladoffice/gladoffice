@@ -604,7 +604,10 @@ it('unsaved work that goes on in a reopened tab is in a recovery copy at every m
     mountEditor: async () => ({ save: async () => cleaned, dispose: vi.fn() }),
   }))
   expect(await workspace.saveTab(next)).toBe(true)
-  expect(f.autosave.remove).toHaveBeenCalledOnce()
+  expect(f.files.save.mock.calls.at(-1)![1]).toMatchObject({
+    obsolete: { id: 'deck', bytes: new Uint8Array([9]) },
+  })
+  expect(next.recoveryFile).toBeUndefined()
 })
 
 it("a linked tab's recovery copy goes only once its document has one with the edit", async () => {
