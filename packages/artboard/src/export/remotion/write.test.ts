@@ -292,7 +292,7 @@ describe('the Remotion project export', () => {
   it('audio clips become Html5Audio with trim, volume and fades', () => {
     const v = file(write(sample()), 'src/Video.tsx')
     const seq =
-      /<Sequence from=\{(\d+)\} durationInFrames=\{(\d+)\} layout="none" name="Theme">\s*<Html5Audio ([^\n]*) \/>/.exec(
+      /<Sequence from=\{(\d+)\} durationInFrames=\{(\d+)\} layout="none" name=\{"Theme"\}>\s*<Html5Audio ([^\n]*) \/>/.exec(
         v,
       )!
     expect([seq[1], seq[2]]).toEqual(['45', '150'])
@@ -303,6 +303,15 @@ describe('the Remotion project export', () => {
     expect(attrs).toContain(
       'volume={interpolate(frame, [45, 75, 135, 195], [0, 0.5, 0.5, 0], CLAMP)}',
     )
+  })
+
+  it("a sound's name with quotes, braces and line breaks stays a text", () => {
+    const doc = sample()
+    const name = 'My "best" {song} \\ <b>\n2'
+    doc.audio![0]!.name = name
+    const p = write(doc)
+    expect(typecheck(p.files)).toEqual([])
+    expect(file(p, 'src/Video.tsx')).toContain(`name={${JSON.stringify(name)}}`)
   })
 
   it('a video clip keeps its offset, rate and mute', () => {
