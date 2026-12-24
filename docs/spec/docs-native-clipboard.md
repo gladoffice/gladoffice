@@ -176,6 +176,11 @@ the bitmap, on an empty line too (`apps/docs/tests/paste-word-picture.test.ts`: 
 copied from Word pastes on a line with "<text>"`). Known limit: in HTML of text and pictures
 together the pictures are lost, as the clipboard holds no bitmap for them.
 
+**Paste buttons.** Paste in the ribbon and in the right-click menu read the clipboard, which a
+browser may refuse and the desktop app always does. They then say which keys paste, as those
+need no permission (`apps/docs/tests/paste-word-picture.test.ts`: `the ribbon’s Paste names the
+paste keys when the clipboard may not be read`).
+
 **Text fields.** A table cell inside a nested table, a chart's title and labels, a
 table of contents' title and page numbers, a field's text and other cells edited in
 place are `contenteditable` fields outside the editor's own paste handling; the

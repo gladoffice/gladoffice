@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Pasting into the mounted Docs editor (docs/spec/docs-native-clipboard.md, Word's pictures).
+// Pasting into the mounted Docs editor (docs/spec/docs-native-clipboard.md, Remote pictures
+// and Paste buttons).
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
 const PNG = Uint8Array.from(
@@ -47,4 +49,20 @@ it.each(['', 'Typed '])('a picture copied from Word pastes on a line with "%s"',
     flushSync()
     expect(JSON.stringify(editor.getJSON())).toContain('data:image/png')
   })
+})
+
+it('the ribbon’s Paste names the paste keys when the clipboard may not be read', async () => {
+  const refused = vi.fn(() => Promise.reject(new DOMException('denied', 'NotAllowedError')))
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { read: refused, readText: refused },
+  })
+  const said: string[] = []
+  const { target } = await nativeRetirementDocs()
+  setToastEmitter((toast) => said.push(toast.text))
+  target.querySelector<HTMLButtonElement>('[data-command="home.paste"]')!.click()
+  await vi.waitFor(() =>
+    expect(said).toEqual([expect.stringMatching(/^Press .+ to paste here\.$/)]),
+  )
+  setToastEmitter(null)
 })
