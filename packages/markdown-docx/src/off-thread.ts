@@ -6,10 +6,9 @@
  * of seconds. Every page-side parse goes through here: refused when too large or nested
  * too deeply, run in a worker, stopped when it outruns the time limit.
  */
-import type { JSONContent } from '@tiptap/core'
 import type { Token } from 'marked'
 import { createTimedWorker, WorkerTimeoutError } from '@gladoffice/platform/timed-worker'
-import { runMarkupJob, type MarkupRequest } from './markup-jobs'
+import { runMarkupJob, type MarkdownRead, type MarkupRequest } from './markup-jobs'
 
 export const MARKUP_LIMITS = {
   /** characters of Markdown or HTML (bytes of a file) */
@@ -67,7 +66,7 @@ export function assertMarkdownWithinLimits(markdown: string): void {
   }
 }
 
-const worker = createTimedWorker<MarkupRequest, JSONContent | Token[] | null>({
+const worker = createTimedWorker<MarkupRequest, MarkdownRead | Token[] | null>({
   create: () =>
     typeof Worker === 'undefined'
       ? null
@@ -79,7 +78,7 @@ async function run(
   request: MarkupRequest,
   timeoutMs: number,
   signal?: AbortSignal,
-): Promise<JSONContent | Token[] | null> {
+): Promise<MarkdownRead | Token[] | null> {
   assertMarkdownWithinLimits(request.markdown)
   try {
     return await worker.run(request, { timeoutMs, ...(signal ? { signal } : {}) })
@@ -97,8 +96,8 @@ async function run(
 export async function parseMarkdownOffThread(
   markdown: string,
   timeoutMs: number = MARKUP_LIMITS.timeoutMs,
-): Promise<JSONContent> {
-  const parsed = (await run({ op: 'tiptap', markdown }, timeoutMs)) as JSONContent | null
+): Promise<MarkdownRead> {
+  const parsed = (await run({ op: 'tiptap', markdown }, timeoutMs)) as MarkdownRead | null
   if (parsed) return parsed
   // no Markdown block: Tiptap reads the text as HTML, on the page that has a DOM
   const { withEditor } = await import('./editor')
