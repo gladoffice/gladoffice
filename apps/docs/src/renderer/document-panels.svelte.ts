@@ -407,9 +407,13 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
   // (transformPastedHTML runs before handlePaste); the notice shows only when that HTML
   // is what gets pasted
   let linkedPictures = 0
+  /** pictures the clipboard names but does not hold (paste-word.ts) */
+  let missingPictures = 0
   const noteLinkedPictures = (count = linkedPictures) => {
-    linkedPictures = 0
-    if (count) showToast(t('editorPastedRemotePictures'), 'info')
+    const missing = missingPictures
+    linkedPictures = missingPictures = 0
+    if (missing) showToast(t('editorPastedMissingPictures'), 'info')
+    else if (count) showToast(t('editorPastedRemotePictures'), 'info')
   }
   /**
    * The HTML of a Markdown paste, inserted at the selection as it is now; false when it
@@ -567,6 +571,9 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
     },
     set linkedPictures(value) {
       linkedPictures = value
+    },
+    set missingPictures(value: number) {
+      missingPictures = value
     },
     noteLinkedPictures,
     insertMarkdownHtml,

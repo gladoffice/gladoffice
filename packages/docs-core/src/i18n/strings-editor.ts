@@ -64,6 +64,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Facet',
     editorCoverAnnual: 'Annual Report',
     editorPastedRemotePictures: 'Images from other sites were pasted as links.',
+    editorPastedMissingPictures:
+      'Some images are missing: the clipboard did not hold them for this page. Paste with the keyboard, copy each image on its own, or open the original file.',
   },
   ja: {
     editorFootnote: '脚注',
