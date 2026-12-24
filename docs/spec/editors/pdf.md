@@ -344,6 +344,10 @@ field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
   ordered. Each field embeds the glyphs of its own text only. Lines wrap at words, or inside a
   word wider than the box; an automatic size is the largest of PDFium's steps that fits. The stored value stays as it was typed. A field that its
   own font can draw is left to PDFium, and no font is loaded for it.
+  - PDFium keeps a text box's font in a form dictionary, which it adds to a file without a form;
+    the save gives it the `/Fields` it needs, as Poppler calls the file damaged without (`a text
+box in a PDF without a form leaves a form dictionary with its /Fields`,
+    `apps/pdf/tests/engine/annots.test.ts`).
   - `/NeedAppearances` asks readers to draw every field again in its own font, which would undo
     this. When the form has it, all its text, drop-down and list fields are drawn as such a
     reader would, once, and the saved file no longer asks for it; an incremental save writes

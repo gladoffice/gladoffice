@@ -61,6 +61,7 @@ export class PdfDocument {
   readonly movedBookmarks = new Map<number, Value>();
   private disposed = false;
   private formInfo: number;
+  private formless: boolean;
 
   private constructor(
     readonly m: Pdfium,
@@ -68,6 +69,7 @@ export class PdfDocument {
     private bufferPtr: number,
     private bufferLen: number,
   ) {
+    this.formless = m.FPDF_GetFormType(handle) === 0;
     this.formInfo = m.PDFiumExt_OpenFormFillInfo();
     this.form = m.PDFiumExt_InitFormFillEnvironment(handle, this.formInfo);
   }
@@ -214,6 +216,7 @@ export class PdfDocument {
       copying,
       scrub: this.scrub,
       keepAppearances: this.appearancesKept,
+      newForm: this.formless && this.m.FPDF_GetFormType(this.handle) !== 0,
       infoKey: firstInfoKey(this),
     };
     if (flags === INCREMENTAL) return { ...raw, appendedAt: this.bufferLen };
