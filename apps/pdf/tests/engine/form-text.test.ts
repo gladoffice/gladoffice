@@ -218,6 +218,24 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     }
   });
 
+  it('a field whose font the form does not define shows its text in any script', async () => {
+    // a form without resources: /DR becomes a key no reader knows
+    const text = (bytes: Uint8Array) => new TextDecoder('latin1').decode(bytes);
+    const source = text(form([textField('50 700 300 720', '/DA (/Foo 12 Tf 1 0 0 rg)')]));
+    const bare = Uint8Array.from(source.replace('/DR', '/XR'), (c) => c.charCodeAt(0));
+    for (const value of ['Jane', '山田太郎']) {
+      const ops = [{ op: 'pdf_fields_set', page: 1, fieldIndex: 1, name: 'F', value }];
+      const result = await applyPdfOps(bare, ops, { readFile: readFileSync });
+      if (!result.ok) throw new Error(JSON.stringify(result.failure));
+      expect(await shown(result.bytes!)).toBe(letters(value));
+      const doc = await PdfDocument.open(result.bytes!);
+      expect(readFields(doc, 0)[1]).toMatchObject({
+        ...{ value, fontSize: 12, textColor: { r: 255, g: 0, b: 0 } },
+      });
+      doc.dispose();
+    }
+  });
+
   it('a field carries its own characters only, not those of the fields before it', async () => {
     const size = async () => {
       const text = new EmbeddedText();
