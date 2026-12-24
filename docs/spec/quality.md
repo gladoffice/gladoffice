@@ -296,7 +296,9 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   the failure (`an HTML, EPUB or images export whose code fails to load says it failed`,
   `apps/docs/tests/file-export-load-failure.test.ts`; Sheets' Page Layout, Print and Export
   as PDF, `a Page Layout command, Print or Export as PDF whose code fails to load says why`,
-  `apps/sheets/tests/page-layout-load.test.ts`).
+  `apps/sheets/tests/page-layout-load.test.ts`; PDF to Office and OCR,
+  `apps/pdf/tests/app/convert-load-failure.test.ts`; 3D's Render image, `Render image whose
+code cannot load says so and can be tried again`, `apps/scene3d/tests/render-load-failure.test.ts`).
 - **Late results.** What a person chose for one element goes into that element, also when
   another one is selected before it arrives (a library picture, an icon's weight, a shape's
   picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
