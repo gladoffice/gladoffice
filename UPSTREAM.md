@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 6431          |
-| docx-engine  | `6f20ab6380`    | 3218          |
+| docx-engine  | `6f20ab6380`    | 3243          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -357,7 +357,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/colour-attributes.test.ts`).
 - `src/patch.ts`: calls into `src/glad/` for edited paragraphs, pictures, ids, header parts, notes and
   comments (`tests/para-id.test.ts`, `tests/hf-unlink-copy.test.ts`, `tests/notes.test.ts`,
-  `tests/comments.test.ts`, `tests/svg-image.test.ts`). In its lines: a relationship id written `r:id`,
+  `tests/comments.test.ts`, `tests/svg-image.test.ts`), and for a copied chart with data of its own
+  (`packages/docs-core/tests/chart-copy.test.ts`). In its lines: a relationship id written `r:id`,
   a section without a page size, a header reference written as an element pair
   (`tests/watermark-spec.test.ts`, `tests/hf-reference-quote-forms.test.ts`).
 - `src/parse.ts`, `src/patch.ts`: one call each into `src/glad/comment-times.ts`, for the true time of
@@ -379,7 +380,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/blank.ts`, `src/doc-properties.ts`: three styles of our gallery, any page size, settings always
   written, our name as the application. Test: `tests/blank-template.test.ts`.
 - `src/chart.ts`: colours of the chart area and title, labels off, a workbook that inflates past the
-  limits. Tests: `tests/chart-insert.test.ts`, `tests/chart-workbook-bomb.test.ts`.
+  limits, a chart of the 2014 extension marked as shown only. Tests: `tests/chart-insert.test.ts`,
+  `tests/chart-workbook-bomb.test.ts`, `apps/docs/tests/ai-chart-tools.test.ts`.
 - `src/parse-block-passes.ts`: the order of a drawing at the base. Test: `tests/drawing-shapes-fidelity.test.ts`.
 - `src/parse-drawing-geometry.ts`, `src/parse-vml.ts`, `src/watermark.ts`: line strokes, and WordArt
   as painted. Tests: `tests/drawing-shapes-fidelity.test.ts`, `tests/watermark-paint.test.ts`.

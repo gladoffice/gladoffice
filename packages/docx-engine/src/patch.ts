@@ -174,6 +174,7 @@ import {
 import { applyPropertyChanges, type PropertyChanges } from './doc-properties'
 import { patchHfPicturesXml } from './run-picture'
 import type { BlockRevisionMark } from './glad/block-revision-xml'
+import { freeNumber, ownChart, type ChartEdit } from './glad/chart-copy'
 import { passOnSave, withoutOldContent } from './glad/document-pass'
 import { writeCommentTimes } from './glad/comment-times'
 import { dropUnreachable } from './glad/unreachable'
@@ -501,6 +502,8 @@ export type SaveBlock = (
       replaceImage?: { base64: string; mime: NewImage['mime']; svgBase64?: string }
       /** the outside file the fragment's picture is linked to from now on; null breaks the link */
       imageLink?: string | null
+      /** a copied chart: its data differ, so it gets parts of its own (glad/chart-copy.ts) */
+      chart?: ChartEdit
     }
   /** a new inline image; bytes become word/media/... + relationship */
   | { kind: 'image'; image: NewImage }
@@ -1374,13 +1377,10 @@ export async function saveDocx(
     // a chart of the 2014 extension is a part of its own kind, with its own names
     const ex = chart.layout
     const stem = ex ? 'chartEx' : 'chart'
-    let n = 1
-    while (
-      zip.file(`word/charts/${stem}${n}.xml`) ||
-      newChartParts.some((p) => p.path === `word/charts/${stem}${n}.xml`)
-    ) {
-      n++
-    }
+    const n = freeNumber(
+      (part) => !!zip.file(part) || newChartParts.some((p) => p.path === part),
+      (i) => [`word/charts/${stem}${i}.xml`],
+    )
     const path = `word/charts/${stem}${n}.xml`
     const rId = `rId${nextRelNum++}`
     newRels.push({
@@ -2390,6 +2390,14 @@ export async function saveDocx(
       }
       if (fb.imageLink !== undefined)
         xml = withPictureLink(xml, fb.imageLink === null ? null : linkImageFile(fb.imageLink))
+      const chart =
+        fb.chart &&
+        (await ownChart({ zip, parsed }, fb.chart, newChartParts, newChartWorkbooks, hfRelsOut))
+      if (chart) {
+        const rId = `rId${nextRelNum++}`
+        newRels.push({ rId, type: CHART_REL_TYPE, target: `/${chart}`, external: false })
+        xml = xml.replace(/(<c:chart\b[^>]*\br:id=")[^"]+/, `$1${rId}`)
+      }
     } else if (fb.kind === 'chart') {
       xml = await embedChart(fb.chart, fb.extentPx)
     } else if (fb.kind === 'images') {
