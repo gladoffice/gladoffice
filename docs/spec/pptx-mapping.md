@@ -1163,7 +1163,9 @@ animation effects as others or leaves them out` (each effect counted once, as
 `exportLosses` lists them; `export/pptx-notice.ts`), and, on a save onto a .pptx,
 `Changed charts saved without their Excel data: {count}` (Saving onto the original). A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
-already wrote those slides): `saving onto a PowerPoint file says when it plays animations as
+already wrote those slides). A save as .ppt or .odp says the same, once the converter has made
+the file: `saving as .ppt or .odp says what PowerPoint cannot hold, once the file is made`,
+`saving onto a PowerPoint file says when it plays animations as
 others`, `mount.test.ts`. An element without a name of its own is written under PowerPoint's default name
 (`Video 3`), never under its `.glad` id. Acceptance: `approximated animation effects are not
 counted as elements left out` (`tests/export.test.ts`), `an unnamed clip is written under

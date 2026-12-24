@@ -58,6 +58,7 @@ import { imageFilterCss } from '../utils/image-filters'
 import { grainSvg } from '../textures/grain'
 import { dublinCoreMarkup } from '@gladoffice/gladformat/metadata-dc'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { caseText } from '@gladoffice/platform/text-case'
 
 /**
  * Editable vector SVG of a page: shapes are real paths, text is real <text> (Google Fonts
@@ -503,11 +504,10 @@ function lineSvg(el: LineElement, defs: Defs): string {
   return `<g${squash}>${body}${cap(el.startCap, true)}${cap(el.endCap, false)}</g>`
 }
 
-function transformText(text: string, mode: TextElement['textTransform']): string {
-  if (mode === 'uppercase') return text.toUpperCase()
-  if (mode === 'lowercase') return text.toLowerCase()
-  if (mode === 'capitalize') return text.replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase())
-  return text
+/** a run's text in its case; its first word may begin in the runs before it */
+function cased(el: TextElement, style: TextRunStyle, text: string, before: { text: string }[]) {
+  const mode = resolveStyle(el, style).textTransform
+  return caseText(text, mode, null, before.map((r) => r.text).join(''))?.join('') ?? text
 }
 
 /** explicit line breaks only; x follows the alignment (used without a browser) */
@@ -634,8 +634,8 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
       p.runs
         .filter((r) => r.text)
         .map(
-          (r, j) =>
-            `<tspan${runAttrs(el, r)}>${escapeMarkup((i > 0 && j === 0 ? ' ' : '') + transformText(r.text, resolveStyle(el, r).textTransform))}</tspan>`,
+          (r, j, runs) =>
+            `<tspan${runAttrs(el, r)}>${escapeMarkup((i > 0 && j === 0 ? ' ' : '') + cased(el, r, r.text, runs.slice(0, j)))}</tspan>`,
         ),
     )
     .join('')
@@ -699,8 +699,8 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
       line.segments
         .filter((s) => s.text.length > 0)
         .map(
-          (s) =>
-            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y + scriptShift(el, s.style))}"${line.anchor ? ` text-anchor="${line.anchor}"` : ''}`}${runAttrs(el, s.style)}>${escapeMarkup(transformText(s.text, resolveStyle(el, s.style ?? {}).textTransform))}</tspan>`,
+          (s, i, segments) =>
+            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y + scriptShift(el, s.style))}"${line.anchor ? ` text-anchor="${line.anchor}"` : ''}`}${runAttrs(el, s.style)}>${escapeMarkup(measure ? s.text : cased(el, s.style ?? {}, s.text, segments.slice(0, i)))}</tspan>`,
         ),
     )
     .join('')
