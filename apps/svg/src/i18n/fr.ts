@@ -403,6 +403,7 @@ export default {
   'toast.openFailed': 'Impossible d’ouvrir ce fichier.',
   'toast.importLottieFailed': 'Impossible d’importer ce fichier Lottie.',
   'toast.placeImageFailed': 'Impossible de placer cette image.',
+  'toast.pressToPaste': 'Appuyez sur {key} pour coller',
 
   'io.importedLottieName': 'Lottie importé',
 

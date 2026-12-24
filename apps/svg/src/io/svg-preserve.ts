@@ -67,8 +67,6 @@ const ROOT_ATTRIBUTES_MAPPED = new Set([
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTERS = /[\s\x00-\x1f]+/g
 
-const serializer = new XMLSerializer()
-
 export function isSvgElement(element: Element, name: string): boolean {
   return element.namespaceURI === SVG_NAMESPACE && element.localName === name
 }
@@ -113,7 +111,8 @@ function serializeElement(element: Element, root: Element): string {
     const value = root.getAttribute(declaration)
     if (value) element.setAttributeNS(XMLNS_NAMESPACE, declaration, value)
   }
-  const markup = serializer.serializeToString(element)
+  // made here, as the CLI loads this module before it has a DOM
+  const markup = new XMLSerializer().serializeToString(element)
   return element.namespaceURI === SVG_NAMESPACE
     ? markup.replace(` xmlns="${SVG_NAMESPACE}"`, '')
     : markup

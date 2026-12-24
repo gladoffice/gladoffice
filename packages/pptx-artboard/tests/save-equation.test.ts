@@ -40,9 +40,10 @@ const patched = (zip: Record<string, Uint8Array>, path: string, from: string, to
 /** the chart deck with an equation box on its slide, opened, `edit` done to the box, saved */
 async function edited(
   edit: (el: CanvasElement, page: CanvasElement[], doc: ArtboardDocument) => void,
+  before = '',
 ) {
   const zip = unzipSync(read('fixtures/generated/chart-deck.pptx'))
-  patched(zip, SLIDE, '</p:spTree>', `${EQUATION}</p:spTree>`)
+  patched(zip, SLIDE, '</p:spTree>', `${before}${EQUATION}</p:spTree>`)
   patched(
     zip,
     RELS,
@@ -129,6 +130,28 @@ describe('a PowerPoint equation box', () => {
       page.splice(page.indexOf(el), 1)
     })
     expect(onNew.saved.notice).toEqual([{ page: 1, kind: 'equation', element: 'Maths' }])
+  })
+
+  it('an equation box with the id of another shape is still the one moved, hidden or copied', async () => {
+    const other =
+      '<p:sp><p:nvSpPr><p:cNvPr id="40" name="Other"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+      '<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="635000" cy="635000"/></a:xfrm>' +
+      '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:sp>'
+    const moved = await edited((el) => (el.x += 40), other)
+    expect(moved.saved.notice).toEqual([])
+    expect(moved.slide).toContain(MATH)
+    expect(frames(moved.slide)).toEqual(
+      Array(2).fill(FRAME.replace('914400', `${914400 + 40 * 6350}`)),
+    )
+    const hidden = await edited((el) => (el.hidden = true), other)
+    expect(hidden.saved.notice).toEqual([])
+    expect(hidden.slide).toContain(MATH)
+    expect(hidden.slide.match(/<p:cNvPr\b[^>]*name="Maths" hidden="1"/g)).toHaveLength(2)
+    const copied = await edited(
+      (el, page) => page.push({ ...structuredClone(el), id: 'copy' }),
+      other,
+    )
+    expect(copied.saved.notice).toEqual([{ page: 0, kind: 'equation', element: 'Maths' }])
   })
 
   it('a deleted equation box is no loss to tell', async () => {

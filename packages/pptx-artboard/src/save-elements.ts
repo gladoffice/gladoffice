@@ -33,6 +33,7 @@ import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
 import type { PptxBase } from './save-slides'
+import { ownIds } from './shape-ids'
 
 /** JSON with sorted keys and no undefined values: equal data gives equal strings. */
 export function canonical(value: unknown): string {
@@ -81,10 +82,10 @@ export function equationCopies(opened: OpenedPptx, base: PptxBase, notice: Expor
   for (const { id, elements } of base.snapshot.pages) {
     const from = base.source.pages[id]
     const slide = opened.deck.slides.find((s) => s.path === from?.slide)
-    for (const box of slide?.elements ?? [])
-      if (hasEquation(box.anchor.originalXml))
-        for (const el of elements)
-          if ([from!.elements[el.id]].flat()[0] === elementSpid(box)) equations.add(picture(el))
+    if (!slide?.elements.some((box) => hasEquation(box.anchor.originalXml))) continue
+    const boxes = ownIds(slide).filter((_, i) => hasEquation(slide.elements[i]!.anchor.originalXml))
+    for (const el of elements)
+      if (boxes.includes(Number([from!.elements[el.id]].flat()[0]))) equations.add(picture(el))
   }
   equations.delete(undefined)
   return (page: number, written: Written) => {
@@ -104,6 +105,9 @@ export function hasWorkbook({ archive }: OpenedPptx, slide: string, xml: string)
     return [...own].some((rel) => /\/(?:package|oleObject)$/.test(rel.type))
   })
 }
+
+/** Whether `xml` holds a SmartArt diagram; written again, it is loose shapes. */
+export const hasSmartArt = (xml: string): boolean => /<dgm:relIds\b/.test(xml)
 
 export const hasMissingPicture = (el: CanvasElement): boolean =>
   el.type === 'group' ? el.children.some(hasMissingPicture) : el.type === 'image' && !el.src
@@ -446,6 +450,8 @@ export async function patchGroup(
       notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
     if (xml && hasEquation(removed))
       notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
+    if (xml && hasSmartArt(removed))
+      notice.push({ page: index, kind: 'smartart', element: el.name ?? el.id })
     cleanupSupersededSlideResources(opened, slide(), removed, patchSlideXml(slide()))
     const ids = cNvPrIdsInXml(removed)
     // a clip's timing node is found by its exact spelling (as on the slide)
@@ -600,8 +606,7 @@ export async function patchGroup(
       }
     }
     const done = await write(c)
-    // what could not be written again, or writes nothing (hidden), stays as it was (a new
-    // child is not added)
+    // what could not be written again stays as it was (a new child is not added)
     if (!done?.spids.length) {
       if (pieces.length) previous = pieces
       continue

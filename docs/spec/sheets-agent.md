@@ -632,7 +632,9 @@ older kinds stay valid.
   shorthands' too) are in the op's schema, so `sheet apply`, which does not expand this
   op, refuses them as the dock does. A file's rule is installed with the OOXML defaults
   Excel leaves out (`toUniverDvRule`): no operator is `between` and no error style is Stop,
-  so a reopened rule refuses what Excel refuses; a rule with `showErrorMessage="0"` lets
+  so a reopened rule refuses what Excel refuses. A limit that is a cell or a formula
+  (`$C$1`, `TODAY()`) is installed as one, with its `=`: as plain text Univer allowed every
+  value. A rule with `showErrorMessage="0"` lets
   any entry in, as in Excel, so it is never Stop. `read_sheet_features` lists a rule's input
   message and, when it is not a plain Stop, its error alert
   (`input "Title": "Message"`, `alert warning "Title": "Message"`); `sheet read` (CLI and MCP)
@@ -650,7 +652,9 @@ Acceptance (test names):
 - `packages/sheets-core/tests/data-validation.test.ts › maps every kind of the Data
 Validation dialog to the Univer rule the save writes`, `carries ignore blank, the input
 message and the error alert`, `gives a 1904-dated workbook's dates in its own system`, `fileDvRuleModel › reads a literal list
-"1,0" as the dropdown the file holds, with its messages`.
+"1,0" as the dropdown the file holds, with its messages`, `reads a limit that is a cell or a
+formula as one, and a number as it is`.
+- `apps/sheets/tests/data-validation-limit.test.ts › a limit in a cell refuses a value past it`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog:
 operators, text length, input message and error alert`, `writes a data-validation date in a
 1904-dated workbook's own system`.

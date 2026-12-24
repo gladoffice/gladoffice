@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /**
  * Intermediate representation between extraction (PDFium) and rebuild
  * (docx-engine): Page → Block(Text/Image) → Line → Span → Char, plus
@@ -71,12 +69,6 @@ export interface PdfChar {
   noteRef?: string
   /** link annotation covering this char: a URI, or `#_pdfpageN` for an in-document GoTo */
   href?: string
-  /**
-   * the source document's own paragraph, from a source that knows it (the Design
-   * export; PDFs never set it): lines of different source paragraphs never join one
-   * paragraph
-   */
-  sourceParagraph?: number
 }
 
 /** A run of same-styled, same-script text inside one line. */
@@ -123,8 +115,6 @@ export interface Line {
    * intentional line break, rebuilt as <w:br/> instead of a soft join
    */
   hardBreakBefore?: boolean
-  /** the source paragraph every char of the line belongs to (see PdfChar.sourceParagraph) */
-  sourceParagraph?: number
 }
 
 /** list-item annotation (P4): the paragraph is one item of a detected list */

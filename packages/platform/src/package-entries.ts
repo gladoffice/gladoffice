@@ -39,6 +39,8 @@ export const FOLDER_LIMITS: Readonly<Record<string, FolderLimits>> = {
 /** A medium: `media/<16 hex>.<ext>`, named by its bytes' hash, so the same name holds the same
  * bytes; a `.glad` reads one only when the document names it. */
 export const GLAD_MEDIA = /^media\/[0-9a-f]{16}\.[a-z0-9]{1,10}$/
+/** An entry named by its bytes' hash: a medium, or a `.gladdoc`'s raw fragment. */
+export const HASH_NAMED = /^(?:media\/[0-9a-f]{16}\.[a-z0-9]{1,10}|raw\/[0-9a-f]{16}\.xml)$/
 
 /** Each package's fixed entries by its media type; `.gladdoc` parts and `.glad` media apart. */
 export const PACKAGE_ENTRY: Readonly<Record<string, RegExp>> = {

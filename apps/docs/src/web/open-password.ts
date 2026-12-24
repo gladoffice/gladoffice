@@ -18,6 +18,10 @@ import type { PasswordDialogProps } from '../web-svelte/protection-props'
 
 const WRONG_PASSWORD = Symbol('wrong password')
 
+/** Cancel: told, never offered for a bug report (`isInputError`). */
+export const passwordCancelled = (lang: Lang): Error =>
+  Object.assign(new Error(translate(lang, 'appDocsPasswordCancelled')), { input: true })
+
 interface OpenPasswordPrompt<T> {
   /** The attempt's result, or null when the user cancels. */
   result: Promise<T | null>

@@ -12,15 +12,14 @@ import { mp3Kbps } from '../../packages/audio-core/src/sniff'
 import { withTags } from '../../packages/audio-core/src/tags'
 import { encodeTiff } from '../../packages/image-editor/src/formats/tiff'
 import { exifBlock, THUMBNAIL } from '../../packages/image-editor/tests/file-parts'
-import { editor, fileMenuItem, recoveryBytes, repoRoot } from './helpers'
+import { editor, fileMenuItem, recoveryBytes, repoRoot, SAVE_ITEM } from './helpers'
 import { cell } from './sheets-helpers'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium has the file pickers')
 
 const enc = (text: string) => new TextEncoder().encode(text)
 // our encoder's file (packages/audio-core/tests/mp3-native.test.ts), not made here: its import.meta
-// rules out a static import, and import() fails in a run where another spec imports its
-// `../model` statically, as Playwright compiles a file once per run, to CommonJS or ES module
+// rules out a static import
 const monoMp3 = readFileSync(
   join(__dirname, '../../packages/audio-core/tests/fixtures/tone-1s-mono-22050-64.mp3'),
 )
@@ -112,7 +111,7 @@ test('a FLAC tab restored after a reload saves over the file with its cover and 
   await editor(page, 'audio')
   await expect(dirty(page)).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('talk.flac')
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   await expect
     .poll(async () => (await onDisk(page, 'talk.flac'))!.equals(Buffer.from(flac)))
     .toBe(false)
@@ -136,7 +135,7 @@ for (const reloaded of [false, true])
       await editor(page, 'audio')
       await expect(dirty(page)).toBeVisible()
     }
-    await fileMenuItem(page, /^Save(?! As)/)
+    await fileMenuItem(page, SAVE_ITEM)
     await expect.poll(async () => (await onDisk(page, 'memo.mp3'))!.equals(monoMp3)).toBe(false)
     const saved = (await onDisk(page, 'memo.mp3'))!
     // the first frame's header: MPEG 2, 22.05 kHz, one channel
@@ -151,7 +150,7 @@ async function rotateAndSave(page: Page) {
   await image.locator('[data-pe-image-rotation]').hover()
   await image.getByRole('menuitem', { name: 'Rotate 90° right' }).click()
   await expect(dirty(page)).toBeVisible()
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
 }
 
 test('a two-page TIFF saves elsewhere and stays as it was', async ({ page }) => {
@@ -168,7 +167,8 @@ test('a two-page TIFF saves elsewhere and stays as it was', async ({ page }) => 
   expect((await onDisk(page, 'scan.tif'))!.equals(tiff)).toBe(true)
 })
 
-test('a photo saves over its file with its EXIF, upright', async ({ page }) => {
+/** A 40 × 20 JPEG whose EXIF turns it by 90° and names its camera, "Kamera". */
+async function cameraPhoto(page: Page) {
   await page.goto('/')
   const plain = await page.evaluate(async () => {
     const canvas = new OffscreenCanvas(40, 20)
@@ -178,12 +178,11 @@ test('a photo saves over its file with its EXIF, upright', async ({ page }) => {
   })
   const exif = Buffer.concat([Buffer.from('Exif\0\0'), exifBlock()])
   const length = Buffer.from([0xff, 0xe1, (exif.length + 2) >> 8, (exif.length + 2) & 255])
-  const photo = Buffer.concat([
-    Buffer.from(plain.slice(0, 2)),
-    length,
-    exif,
-    Buffer.from(plain.slice(2)),
-  ])
+  return Buffer.concat([Buffer.from(plain.slice(0, 2)), length, exif, Buffer.from(plain.slice(2))])
+}
+
+test('a photo saves over its file with its EXIF, upright', async ({ page }) => {
+  const photo = await cameraPhoto(page)
   await openOnDisk(page, 'photo.jpg', photo)
   await rotateAndSave(page)
   await expect.poll(async () => (await onDisk(page, 'photo.jpg'))!.equals(photo)).toBe(false)
@@ -205,6 +204,33 @@ test('a photo saves over its file with its EXIF, upright', async ({ page }) => {
   expect(size).toEqual([40, 20])
 })
 
+// docs/spec/image-editor.md, Recovery copies
+test('a layered photo comes back with its layers after a reload and saves over its file, unasked', async ({
+  page,
+}) => {
+  const photo = await cameraPhoto(page)
+  await openOnDisk(page, 'photo.jpeg', photo)
+  await (await editor(page, 'image')).locator('[data-pe-new-layer]').click()
+  await expect(dirty(page)).toBeVisible()
+  await expect
+    .poll(async () =>
+      String.fromCharCode(...((await recoveryBytes(page, 'photo.jpeg')) ?? []).slice(0, 4)),
+    )
+    .toBe('8BPS')
+
+  await page.reload()
+  const image = await editor(page, 'image')
+  await expect(image.locator('[data-pe-layer]')).toHaveCount(2)
+  await expect(dirty(page)).toBeVisible()
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('photo.jpeg')
+  await fileMenuItem(page, SAVE_ITEM)
+  await expect(dirty(page)).toBeHidden()
+  const saved = (await onDisk(page, 'photo.jpeg'))!
+  expect(saved.equals(photo)).toBe(false)
+  expect([saved[0], saved[1], saved.includes('Kamera')]).toEqual([0xff, 0xd8, true])
+  expect(await onDisk(page, 'picked-photo.jpeg'), 'no save picker').toBeNull()
+})
+
 async function editAndSave(page: Page, name: string, json: string) {
   await page.addInitScript(() => localStorage.setItem('gladoffice.shell.openWith:json', 'sheets'))
   await openOnDisk(page, name, enc(json))
@@ -215,7 +241,7 @@ async function editAndSave(page: Page, name: string, json: string) {
   await page.keyboard.press('Enter')
   await expect.poll(() => cell(sheets, 'A1')).toBe('key')
   await expect(dirty(page)).toBeVisible()
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
 }
 
 test('a JSON list opened in Sheets saves over its file', async ({ page }) => {
@@ -262,7 +288,7 @@ test('an edited signed deck says its signature ends, saves elsewhere without it 
   await slides.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await slides.locator('[data-insert-table]').click()
   await expect(dirty(page)).toBeVisible()
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   const chooser = page.locator('#save-format-dialog')
   await expect(chooser).toContainText('Editing this file ends its digital signature.')
   await chooser.getByRole('button', { name: 'Save', exact: true }).click()

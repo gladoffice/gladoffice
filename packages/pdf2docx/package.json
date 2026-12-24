@@ -4,10 +4,11 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "description": "local PDF \u2192 DOCX conversion: PDFium char-level extraction, pure-geometry layout analysis, docx-engine rebuild",
+  "description": "local PDF → DOCX conversion: PDFium char-level extraction, pure-geometry layout analysis, docx-engine rebuild",
   "exports": {
     ".": "./src/index.ts",
-    "./convert-pages": "./src/convert-pages.ts",
+    "./convert-pages": "./src/glad/convert-pages.ts",
+    "./render-as-shown": "./src/glad/render-as-shown.ts",
     "./script": "./src/script.ts"
   },
   "scripts": {

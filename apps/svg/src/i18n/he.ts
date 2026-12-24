@@ -389,6 +389,7 @@ export default {
   'toast.openFailed': 'לא ניתן לפתוח את הקובץ הזה.',
   'toast.importLottieFailed': 'לא ניתן לייבא את קובץ ה-Lottie הזה.',
   'toast.placeImageFailed': 'לא ניתן היה להוסיף את התמונה הזו.',
+  'toast.pressToPaste': 'לחץ על {key} כדי להדביק',
 
   'io.importedLottieName': 'Lottie מיובא',
 

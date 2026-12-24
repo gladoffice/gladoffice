@@ -43,6 +43,20 @@ function rules(css: string, selector: string): string {
     .join('\n')
 }
 
+it('a save whose AI run is stopped closes the "ready to save" dialog', async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  const run = new AbortController()
+  const save = askGesture('a.pdf', async () => 0, run.signal, 'docs')
+  flushSync()
+  const dialog = target.querySelector<HTMLDialogElement>('#save-dialog')!
+  expect(dialog.open).toBe(true)
+  run.abort()
+  await expect(save).rejects.toMatchObject({ name: 'AbortError' })
+  flushSync()
+  expect(dialog.open).toBe(false)
+})
+
 it('shell: the Close, Save, confirm, bridge and Save as type dialogs use the shared dialog frame', () => {
   const target = document.body.appendChild(document.createElement('div'))
   component = mount(Dialogs, { target })

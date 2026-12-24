@@ -30,7 +30,7 @@ vi.mock('@gladoffice/svg/artwork', () => {
             loop: true,
             frameAt: (ms: number) => {
               state.frames.push(ms)
-              return '<svg/>'
+              return '<svg width="160" height="90" viewBox="0 0 160 90"/>'
             },
           }
         : null,
@@ -44,6 +44,7 @@ import { planVideo } from './plan'
 import { splitLayers, stillArtwork } from './split'
 import { runFrames, type PageSource } from './run'
 import { openArtwork, type CapturedPage } from './layers'
+import { cropGeometry } from '../../utils/crop'
 import type { Picture } from './draw'
 
 const NS = 'https://gladoffice.com/ns/svg/1'
@@ -132,6 +133,61 @@ describe('SVG editor artwork in the video export', () => {
     const drawn: Picture | null = await clips[0]!.draw(250)
     expect(drawn).toBeNull()
     expect(state.frames).toEqual([250])
+  })
+
+  it('a frame is fitted into its box as the canvas shows it, whatever the picture’s fit', async () => {
+    // a canvas draws an image's own size stretched to the box it is given; an <img> fits the
+    // drawing into that box by its viewBox, unless the file has none
+    const blobs: Blob[] = []
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => `blob:${blobs.push(b as Blob) - 1}`)
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = ''
+        width = 0
+        height = 0
+        async decode() {
+          const root = await blobs[Number(this.src.slice(5))]!.text()
+          const side = (name: string) => Number(new RegExp(` ${name}="([^"]+)"`).exec(root)![1])
+          Object.assign(this, { width: side('width'), height: side('height') })
+        }
+      },
+    )
+    const drawImage = vi.fn()
+    const context = { drawImage, scale() {}, translate() {} }
+    vi.stubGlobal('document', { createElement: () => ({ getContext: () => context }) })
+    vi.stubGlobal('createImageBitmap', async () => ({}))
+    /** how much wider than tall a unit of the drawing's picture is drawn */
+    const distortion = async (el: ImageElement) => {
+      const doc = docOf([el])
+      const [clip] = await openArtwork(doc.pages[0]!, layersOf(doc).meta, 2)
+      expect(await clip!.draw(0)).not.toBeNull()
+      const [image, , , w, h] = drawImage.mock.lastCall!
+      const { imgW, imgH } = cropGeometry(el)
+      expect([w, h]).toEqual([imgW, imgH])
+      return w / image.width / (h / image.height)
+    }
+    const square = { width: 300, height: 300 }
+    const fits: Record<string, Partial<ImageElement>> = {
+      cover: {},
+      zoomed: { cropScale: 1.5, cropX: 0.2 },
+      'its aspect not known yet': { naturalAspect: undefined },
+      'PowerPoint’s stretch': { stretch: { l: 0, t: 0, r: 0, b: 0 } },
+      'PowerPoint’s stretch, cropped': { stretch: { l: 0.25, t: 0, r: 0.25, b: 0 } },
+    }
+    const drawn: Record<string, string> = {}
+    for (const [name, fit] of Object.entries(fits))
+      drawn[name] = (await distortion(picture(EDITOR, { ...square, ...fit }))).toFixed(3)
+    expect(drawn).toEqual(Object.fromEntries(Object.keys(fits).map((name) => [name, '1.000'])))
+    const bare = svgDataUrl(
+      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:gladoffice="${NS}" width="160" height="90">` +
+        `<metadata><gladoffice:svg hash="ok"/></metadata>${MOVES}</svg>`,
+    )
+    expect(
+      await distortion(picture(bare, { ...square, stretch: { l: 0, t: 0, r: 0, b: 0 } })),
+    ).toBeCloseTo(90 / 160, 5)
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
   it('a video export draws an SVG editor picture at its clock for every frame', async () => {

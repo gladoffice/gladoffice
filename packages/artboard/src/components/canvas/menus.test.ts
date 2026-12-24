@@ -96,8 +96,11 @@ describe('the element menu', () => {
     await choose('a', 'context.Cut')
     expect(exec).toHaveBeenCalledWith('copy')
     expect(elements().map((e) => e.id)).toEqual(['b'])
+    // a browser gives the page no mark of the copy, and the shape has no text
+    const clipboard = { read: async () => [] }
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard })
     await choose(null, 'context.Paste')
-    expect(elements()).toHaveLength(2)
+    await vi.waitFor(() => expect(elements()).toHaveLength(2))
     expect(elements()[1]).toMatchObject({ type: 'shape', x: 116, y: 116 })
   })
 

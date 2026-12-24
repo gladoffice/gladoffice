@@ -19,6 +19,7 @@ import { NATIVE_TRANSITIONS } from './transitions'
 import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note, round } from './import-context'
+import { nearestEffect } from './nearest-effect'
 
 const DIRECTIONS: Record<string, AnimationEffect> = {
   left: 'fly-left',
@@ -57,8 +58,11 @@ function animationParams(a: SlideAnimation): ElementAnimation['params'] {
 }
 
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
-  // a preset the engine keeps verbatim plays as the nearest effect of its class
-  if (a.presetXml && !isMediaEffect(a.effect)) note(ctx, 'animation.effect', 'approx')
+  const nearest = nearestEffect(a)
+  if (nearest) {
+    note(ctx, 'animation.effect', 'approx')
+    return nearest
+  }
   switch (a.effect) {
     case 'fade':
     case 'appear':
@@ -78,11 +82,6 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
     case 'wipe':
     case 'wipeDown':
       return 'wipe'
-    case 'splitIn':
-    case 'bounce':
-    case 'flipIn':
-      note(ctx, 'animation.effect', 'approx')
-      return 'fade'
     case 'pulse':
     case 'spin':
     case 'grow':
