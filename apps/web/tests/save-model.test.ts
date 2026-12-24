@@ -308,8 +308,6 @@ afterEach(() => void vi.unstubAllGlobals())
 
 /** the faults it finds in today's code (their own tests: below); the redesign empties this list */
 const KNOWN: string[] = [
-  'work 40 s old is in no recovery copy',
-  'a crash lost work that a file or recovery copy held',
   'a locked file was replaced unasked',
   'a file was replaced unasked by a document not made from it',
   'the question about a changed file was raised by the file the tab knows',
@@ -370,27 +368,24 @@ async function opened(
 }
 const holding = (tab: Tab, text: string) => ({ ...tab.file!, bytes: encode(text) })
 
-it.fails(
-  'an edit made while Inspect document removes the recovery copy is copied again',
-  async () => {
-    const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
-    world.type(editor)
-    await process.advance(20_000)
-    const rev = tab.editRev
-    const removing = process.tabs.reopenUnsaved(tab, holding(tab, 'docx::a e1'), {
-      carried: true,
-      canClose: () => tab.editRev <= rev,
-    })
-    world.type(editor)
-    await removing
-    await process.advance(20_000)
-    await process.advance(20_000)
-    expect(process.open()).toEqual([tab])
-    expect([...world.durable()]).toEqual(expect.arrayContaining(['e1', 'e2']))
-  },
-)
+it('an edit made while Inspect document removes the recovery copy is copied again', async () => {
+  const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
+  world.type(editor)
+  await process.advance(20_000)
+  const rev = tab.editRev
+  const removing = process.tabs.reopenUnsaved(tab, holding(tab, 'docx::a e1'), {
+    carried: true,
+    canClose: () => tab.editRev <= rev,
+  })
+  world.type(editor)
+  await removing
+  await process.advance(20_000)
+  await process.advance(20_000)
+  expect(process.open()).toEqual([tab])
+  expect([...world.durable()]).toEqual(expect.arrayContaining(['e1', 'e2']))
+})
 
-it.fails('a tab reopened with its unsaved work is never without a recovery copy', async () => {
+it('a tab reopened with its unsaved work is never without a recovery copy', async () => {
   const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
   world.type(editor)
   await process.advance(20_000)
@@ -400,7 +395,7 @@ it.fails('a tab reopened with its unsaved work is never without a recovery copy'
   expect(world.durable()).toContain('e1')
 })
 
-it.fails('a linked tab keeps its recovery copy until its document has one', async () => {
+it('a linked tab keeps its recovery copy until its document has one', async () => {
   const { world, process, editor } = await opened({ 'a.docx': 'docx::a' })
   editor.openPart('a')
   await process.settle()
@@ -429,7 +424,7 @@ it.fails(
   },
 )
 
-it.fails('a signed file behind a password is not replaced unasked after a restart', async () => {
+it('a signed file behind a password is not replaced unasked after a restart', async () => {
   const { world, process, editor } = await opened({ 'a.docx': 'docx:locked:a' })
   world.type(editor)
   await process.advance(20_000)
