@@ -194,6 +194,8 @@ export function recordNeutralStyleRange(
   }
 }
 
+/// Every write of a cell comes through here. A cell whose value the step an Undo takes back was the
+/// first to change is the file's again, with what the grid cannot hold, such as a picture in it.
 function mergeIntoJournal(
   journal: EditJournal,
   sheetId: string,
@@ -201,16 +203,22 @@ function mergeIntoJournal(
   column: number,
   cell: unknown,
 ): JournalEntry | null {
+  const { params, undone } = journal.step ?? {}
   let sheetEntries = journal.cells.get(sheetId)
   const previous = sheetEntries?.get(`${row}:${column}`)
-  const entry = mergeCellIntoEntry(previous, row, column, cell)
-  if (!entry) return null
+  const merged = mergeCellIntoEntry(previous, row, column, cell)
+  if (!merged) return null
+  const { text: _text, formula: _formula, rich: _rich, ...file } = merged
+  const by = previous?.hasValue || !params ? previous?.by : [...(previous?.by ?? []), params]
+  const back = by?.some((one) => undone?.includes(one))
   if (!sheetEntries) {
     sheetEntries = new Map()
     journal.cells.set(sheetId, sheetEntries)
   }
-  sheetEntries.set(`${row}:${column}`, entry)
-  return entry
+  const entry = back ? { ...file, hasValue: false, value: null } : merged
+  sheetEntries.set(`${row}:${column}`, by ? { ...entry, by } : entry)
+  // charts and formulas that read the cell follow an Undo too
+  return merged
 }
 
 function mergeCellIntoEntry(
@@ -493,6 +501,7 @@ export function toSaveEdits(journal: EditJournal): WorkbookCellEdit[] {
   for (const [sheetId, sheetEntries] of journal.cells) {
     if (isSheetRemoved(journal, sheetId)) continue
     for (const entry of sheetEntries.values()) {
+      if (!entry.hasValue && !entry.style && !entry.styleReset) continue
       edits.push({
         sheetId,
         row: entry.row,
