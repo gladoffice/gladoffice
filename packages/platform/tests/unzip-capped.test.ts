@@ -212,21 +212,6 @@ test('an entry that inflates to more or fewer bytes than it declares is refused,
   expect(unzipCapped(zip, { entry: 4096, total: 4096, count: 8 })['part.bin']).toHaveLength(1000)
 })
 
-test('a stored entry the caller picks is a view into the zip, not a copy', () => {
-  const sound = new Uint8Array(4096).map((_, i) => i & 0xff)
-  const zip = zipSync({
-    'a.json': [strToU8('{"a":1}'), { level: 6 }],
-    'media/s.wav': [sound, { level: 0 }],
-  })
-  const files = unzipCapped(zip, { entry: 1 << 20, total: 1 << 20, count: 8 }, undefined, (name) =>
-    name.startsWith('media/'),
-  )
-  expect(files['media/s.wav']!.buffer).toBe(zip.buffer)
-  expect(Buffer.compare(files['media/s.wav']!, sound)).toBe(0)
-  expect(files['a.json']!.buffer).not.toBe(zip.buffer)
-  expect(new TextDecoder().decode(files['a.json'])).toBe('{"a":1}')
-})
-
 test('a small zip is read whole only within what its entries may declare', () => {
   const zip = zipSync({ 'a.json': strToU8('{"a":1}'), 'b/c.txt': strToU8('hello') })
   const files = unzipCapped(zip, { entry: 1024, total: 4096, count: 8 })

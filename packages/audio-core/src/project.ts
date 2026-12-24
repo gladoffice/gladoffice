@@ -7,12 +7,7 @@
  * of a document, `packProject` their ZIP form. DOM-free and loaded on use.
  */
 import { zipSync, type Zippable } from 'fflate'
-import {
-  AUDIO_PACKAGE_LIMITS,
-  checkAudioSizes,
-  unzipAudioPackage,
-} from '@gladoffice/platform/audio-package'
-import { unzipCapped } from '@gladoffice/platform/unzip-capped'
+import { checkAudioSizes, unzipAudioPackage } from '@gladoffice/platform/audio-package'
 import { GLADAUDIO_MIMETYPE, storedMimetype } from '@gladoffice/platform/zip-head'
 import { readFlac } from './flac-decode'
 import {
@@ -479,8 +474,6 @@ const CLIP_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 export async function writeProject(
   doc: AudioDoc,
   info: ProjectInfo,
-  /** filled with the note of each source written, by its entry */
-  notes?: Map<string, SourceMedia>,
   render = renderSourceBytes,
 ): Promise<ProjectEntries> {
   // before its sounds are rendered, whose encoder would refuse them in words of its own
@@ -509,7 +502,6 @@ export async function writeProject(
         ...(note.extensions ? { extensions: note.extensions } : {}),
       })
       media.set(note.file, note.bytes)
-      notes?.set(note.file, note)
     }
     files.set(channels, note.file)
     return note.file
@@ -663,9 +655,8 @@ export function packProject(entries: ProjectEntries): Uint8Array {
 }
 
 /**
- * A document's project as ZIP bytes. Each source written now reads its bytes from the new
- * file (a view into it), so the file it was opened from, or an earlier save, is not held.
- * `render` and `pack`: the two long steps, for a page that runs them in a Worker.
+ * A document's project as ZIP bytes. `render` and `pack`: the two long steps, for a page that
+ * runs them in a Worker.
  */
 export async function projectBytes(
   doc: AudioDoc,
@@ -673,18 +664,5 @@ export async function projectBytes(
   render = renderSourceBytes,
   pack: (entries: ProjectEntries) => Uint8Array | Promise<Uint8Array> = packProject,
 ): Promise<Uint8Array> {
-  const notes = new Map<string, SourceMedia>()
-  const zip = await pack(await writeProject(doc, info, notes, render))
-  const views = unzipCapped(
-    zip,
-    {
-      entry: AUDIO_PACKAGE_LIMITS.entryBytes,
-      total: AUDIO_PACKAGE_LIMITS.totalBytes,
-      count: AUDIO_PACKAGE_LIMITS.entries,
-    },
-    undefined,
-    (name) => notes.has(name),
-  )
-  for (const [file, note] of notes) if (views[file]) note.bytes = views[file]
-  return zip
+  return pack(await writeProject(doc, info, render))
 }

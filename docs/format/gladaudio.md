@@ -638,8 +638,9 @@ its contents").
 MP3 stays that MP3, a 24-bit WAV that WAV with its chunks. Nothing is decoded and encoded again
 on save, so a project costs what its sounds cost and loses nothing. The editor holds each
 source's bytes beside its decoded samples while the project is open: a view into the file it
-opened (a stored entry is not copied), and after a save a view into the file it wrote, so
-the earlier file is let go.
+opened (a stored entry is not copied), the imported file or the render. A save never makes them
+views into the file it wrote: a sound that only the undo history still has is in no later save,
+so it would hold that whole file, one more after every edit and recovery copy.
 
 **Kept only when it reads back the same.** A file is kept as it is only when this reader
 reads it back to the same sound: a format of the table below, not a video, and a WAV or FLAC
@@ -1008,7 +1009,7 @@ Malformed files).
 - `labels and sources keep their extensions, and silent clips their ids and extensions`
 - `a WAV or FLAC is kept only when audio-core reads it to the same length, and a video never`
 - `an ID3 tag before FLAC or AAC does not make the file an MP3`
-- `a project's sounds are views into its file, and after a save into the new file`
+- `a project's sounds are views into its file, and no sound holds a saved copy`
 - `the platform owns the sounds the reader takes, of any version, and writes this version`
 - `a read-only document (a newer minor) refuses every edit, a batch of ops included`
 - `hashing the sounds reports its progress and stops at a cancel`
@@ -1119,8 +1120,7 @@ after it was looked at is refused, never read whole`;
 desktop.ini) is not an entry, and a save never removes it`, `an audio project folder save
 removes the owned sounds it no longer names and keeps every other file`, `a Save As never writes over an
 audio project folder of a newer version`;
-`packages/platform/tests/unzip-capped.test.ts`: `a stored entry the caller picks is a view into
-the zip, not a copy`; `apps/desktop/native/core/src/git_gix_tests.rs`:
+`apps/desktop/native/core/src/git_gix_tests.rs`:
 `a_history_folder_made_before_a_format_gets_its_gitattributes_lines_at_the_next_save`,
 `a_gitattributes_that_links_to_a_file_outside_is_never_updated`,
 `turning_on_never_writes_through_a_dangling_gitattributes_link`,
