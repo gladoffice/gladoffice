@@ -27,16 +27,16 @@ import { uid } from '../utils/id'
 import { deleteComment } from '../utils/comments'
 import { clamp, onDevicePixels } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
-import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils/resize'
+import { clonePageWithNewIds, resizeDocument } from '../utils/resize'
 import { stackAdded } from './stack'
-import { copiedSlides, copySlides, pastedLayout } from './slideClipboard'
+import { copiedSlides, copySlides, pastedPages } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
 import { findContainer, findElement, forEachElement, pageHeight, replacePage } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
 import { withMasters } from '../masters/derive'
-import { masterGraphicsFor, placeOnLayout, propagateMasters } from '../masters/masters'
+import { placeOnLayout, propagateMasters } from '../masters/masters'
 import {
   addSection as addSectionTo,
   keepSections,
@@ -489,8 +489,15 @@ class EditorStore {
     return true
   }
 
+  /** a gesture still open (Edit Points, Crop, a drag) that has changed something */
+  get #gestureChanged(): boolean {
+    return this.doc !== this.#gestureStart && !!this.#gestureStart
+  }
+
   undo() {
     if (this.#textHistory(false)) return
+    // that change is the step to take back
+    if (this.#gestureChanged) this.endGesture()
     const prev = this.past.at(-1)
     if (!prev) return
     this.future = [this.doc, ...this.future].slice(0, HISTORY_LIMIT)
@@ -500,6 +507,8 @@ class EditorStore {
 
   redo() {
     if (this.#textHistory(true)) return
+    // as after any new change, nothing is left to redo
+    if (this.#gestureChanged) return
     const next = this.future[0]
     if (!next) return
     this.past = [...this.past, this.doc].slice(-HISTORY_LIMIT)
@@ -1209,35 +1218,7 @@ class EditorStore {
   pastePages(i = this.pageIndex, mode: 'theme' | 'source' = 'theme'): boolean {
     const slides = copiedSlides()
     if (!slides?.pages.length || this.masterView) return false
-    const to = { width: this.doc.width, height: this.doc.height }
-    this.#mutate((d) => {
-      const here = d.pages[i] ?? d.pages[0]!
-      const pages = slides.pages.map((p) => {
-        const copy = clonePageWithNewIds(p)
-        resizePageContent(copy, slides, to)
-        if (mode === 'theme') {
-          // (JSON: the destination slide is a draft, which structuredClone refuses)
-          copy.background = JSON.parse(JSON.stringify(here.background)) as Page['background']
-          if (here.backgroundImage)
-            copy.backgroundImage = JSON.parse(JSON.stringify(here.backgroundImage)) as NonNullable<
-              Page['backgroundImage']
-            >
-          else delete copy.backgroundImage
-        }
-        const layout = pastedLayout(copy.layout, slides, d, mode)
-        if (layout) copy.layout = layout
-        else delete copy.layout
-        // the background graphics of its layout here, else those of slide `i`
-        if (mode === 'theme')
-          copy.elements = [
-            ...((layout ? masterGraphicsFor(d, layout) : undefined) ??
-              cloneElements(here.elements.filter((e) => e.master))),
-            ...copy.elements.filter((e) => !e.master),
-          ]
-        return copy
-      })
-      d.pages.splice(i + 1, 0, ...pages)
-    })
+    this.#mutate((d) => void d.pages.splice(i + 1, 0, ...pastedPages(slides, d, i, mode)))
     this.pageIndex = i + 1
     this.selection = []
     return true
