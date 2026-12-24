@@ -254,6 +254,25 @@ it.each([4, 220])(
 )
 
 it.each([4, 220])(
+  'a replace whose text is cut at 32,767 characters says so in its answer (%i rows)',
+  async (height) => {
+    const f = fixture()
+    if (height > 40) f.sheet().insertRowsAfter(39, height - 40)
+    f.sheet().getRange('B2').setValue('pear'.repeat(8_000))
+    const range = `A1:J${height}`
+    const replace = (find: string, by: string) =>
+      f.runOps([{ op: 'find_replace', sheetId: 'data', range, find, replace: by }])
+    expect(await replace('pear', 'apple')).toMatchObject({
+      ok: true,
+      notices: [expect.stringContaining('32,767')],
+    })
+    await settle()
+    expect(String(f.sheet().getRange('B2').getValue())).toHaveLength(32_767)
+    expect(await replace('apple', 'fig')).toEqual({ ok: true })
+  },
+)
+
+it.each([4, 220])(
   "the assistant's replace reads 1,5 as the Region does (%i rows)",
   async (height) => {
     useRegionFormats('DE')

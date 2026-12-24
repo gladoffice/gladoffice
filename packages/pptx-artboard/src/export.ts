@@ -16,6 +16,7 @@ import {
   type ImageElement,
   embedAsTextBox,
   deriveTheme,
+  findElement,
   mastersForExport,
 } from '@gladoffice/artboard/model'
 import {
@@ -450,7 +451,13 @@ export function writeSlideSettings(
     ...cameraAnimated(page, pageContext(doc, page), written, noteEffect),
     ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
   ]
-  const spidOf = (id: string) => written.find((w) => w.el.id === id || w.top === id)?.spid
+  // a group in a group is its children's shapes, as a top one is
+  const spidOf = (id: string): number | undefined => {
+    const own = written.find((w) => w.el.id === id || w.top === id)?.spid
+    const el = own === undefined ? findElement(page, id) : undefined
+    if (el?.type !== 'group') return own
+    return el.children.map((c) => spidOf(c.id)).find((spid) => spid !== undefined)
+  }
   if (animated.length) writeTiming(opened, index, animated, notice, spidOf)
   if (page.transition || page.transitionSound)
     writeTransition(opened, index, page.transition, noteEffect, page.transitionSound)

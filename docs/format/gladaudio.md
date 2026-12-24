@@ -146,7 +146,18 @@ A folder's files are held to the same limits by the size their listing gives (th
 app's `list_dir` gives each file's size) before each is read. An entry may be as large as the whole package
 (a 2 GiB 16-bit WAV, which decodes to the 4 GiB decoded-size limit): a ZIP is one buffer for
 fflate and the browser, so the package's 2 GiB, not ZIP32's 4 GiB − 1, is the bound. Every
-clip and label ends within 24 hours of the timeline at the project's rate. Sound limits are
+clip and label ends within 24 hours of the timeline at the project's rate. The editor, its
+agent, the CLI and MCP refuse an edit past the limits of names, texts, tracks, clips, labels,
+sources or the timeline when it is made, not at the save (`AudioDoc.commit`); a sound with more
+channels than a source may have is imported mixed down and written as a render source. A sound file
+opened past a limit (a WAV with more than 10 000 markers, nine channels) keeps everything and
+saves as a sound file; only a project refuses it. The numbers stay as they are: a version already
+released refuses a project past them as invalid, so none can be raised compatibly. A file's long name and a WAV's long
+label are cut to them when the sound opens (`an op past a limit is refused, so what the ops accept
+can be saved`, `an edit past 10,000 clips, labels or 1,000 separate sounds is
+refused before it is made`, `a sound of nine channels imports into a project that saves; opened, a
+project refuses it in words`, `a sound opened past 24 hours still takes the edits that do not lengthen it`, `a
+file's long name and a WAV's long label are cut to the limits`). Sound limits are
 under [Security](#security). How long a mix GladOffice holds in memory is not a limit of the
 format: a project with one clip near hour 24 is valid, opens and edits, and what mixes the
 whole timeline at once (Play, Save As a sound file, `audio render`, `audio check`, Import

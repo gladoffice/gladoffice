@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { ToolListChangedNotificationSchema } from '@modelcontextprotocol/sdk/types.js'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { writeEndpointManifest } from '@gladoffice/bridge-protocol/node'
 import { packPackage } from '@gladoffice/platform/package-folder'
 import { createContext, disposeContext } from '../src/mcp/run'
@@ -301,8 +301,7 @@ describe('MCP live tools', () => {
         tools: FAKE_TOOLS.map((t) => `live_${t.name}`),
       })
       expect(app.hellos).toEqual(['claude-code'])
-      await new Promise((resolve) => setTimeout(resolve, 20))
-      expect(changed).toBeGreaterThan(0)
+      await vi.waitFor(() => expect(changed).toBeGreaterThan(0))
 
       const tools = new Map((await client.listTools()).tools.map((t) => [t.name, t]))
       const { $schema: _draft, ...tabs } = tools.get('live_tabs_list')!.inputSchema as any

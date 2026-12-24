@@ -888,7 +888,7 @@ async function buildBlock(
   xml: string,
   ctx: BuildContext,
   zoteroField?: ZoteroFieldParagraph,
-  asRuns = false,
+  plainXml?: string,
 ): Promise<Block> {
   const base = { id: `b${index}`, docxIndex: index, originalXml: xml }
 
@@ -927,14 +927,14 @@ async function buildBlock(
     }
   }
 
-  if (!asRuns && (el.name === 'w:p' || el.name === 'w:tbl')) {
+  if (plainXml === undefined && (el.name === 'w:p' || el.name === 'w:tbl')) {
     // a whole picture, equation or table inserted or deleted, in Word's form: its runs and rows
     // marked. Text keeps the change on its runs and its paragraph mark.
     const revised = el.name === 'w:p' ? readParagraphRevision(xml) : readTableRevision(xml)
     if (revised) {
       const inner = await buildBlock(el, index, revised.plainXml, ctx, zoteroField)
       if (inner.runs && ['paragraph', 'heading', 'listItem'].includes(inner.type))
-        return buildBlock(el, index, xml, ctx, zoteroField, true)
+        return buildBlock(el, index, xml, ctx, zoteroField, revised.plainXml)
       inner.originalXml = xml
       inner.blockRevision = revised.mark
       return inner
@@ -1021,11 +1021,13 @@ async function buildBlock(
   // from the save options; hide them from detection so an annotated text
   // paragraph stays an editable paragraph instead of a protected drawing.
   // Drawings Word hides (wp:docPr hidden) are not drawn either.
+  // Deleted words are words here: a picture beside them is no picture alone.
+  const read = plainXml ?? xml
   const detect = stripHiddenDrawings(
     stripInkRuns(
-      xml.includes('<mc:Fallback')
-        ? xml.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
-        : xml,
+      read.includes('<mc:Fallback')
+        ? read.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
+        : read,
     ),
   )
 
@@ -4010,6 +4012,8 @@ function extractRuns(
   let fieldSeparated = zoteroField !== undefined && zoteroField.part !== 'begin'
   let fieldCached = ''
   let fieldCachedRuns: Run[] = []
+  // the note marks in a field's result, a citation's for one: they follow it in the model
+  let fieldNoteMarks: [XNode, RevCtx | undefined][] = []
   let fieldBeginRun: XNode | null = null
   let fieldDirty = false
   // the runs of the open field's code, begin through separate (a citation keeps them as read)
@@ -4231,6 +4235,9 @@ function extractRuns(
           fieldCachedRuns = []
           fieldBeginRun = null
           fieldCode = null
+          const marks = fieldNoteMarks
+          fieldNoteMarks = []
+          for (const [mark, markRev] of marks) handleRun(mark, link, markRev)
         }
       }
       return
@@ -4238,6 +4245,11 @@ function extractRuns(
     if (fieldDepth > 0) {
       // keep the fragment index aligned even for ruby inside a field cache
       if (findChild(node, 'w:ruby')) rubyIndex++
+      if (
+        fieldSeparated &&
+        (findChild(node, 'w:footnoteReference') ?? findChild(node, 'w:endnoteReference'))
+      )
+        fieldNoteMarks.push([node, rev])
       const instr = findChild(node, 'w:instrText')
       if (instr) fieldInstr += textOf(instr)
       else if (fieldSeparated && fieldDepth === 1) {
@@ -4293,7 +4305,18 @@ function extractRuns(
             .replace(/(<\/?w:)delText\b/g, '$1t')
           text = plainText(mark) || (mark && '*')
         }
-        const noteRef = { kind, id, ...(mark === undefined ? {} : { mark }) } as const
+        const rPr = findChild(node, 'w:rPr')
+        const style = attrsOf(findChild(rPr ?? {}, 'w:rStyle') ?? {})['w:val']
+        const hidden =
+          (rPr && onOffOf(rPr, 'w:vanish')) ??
+          (style ? ctx.styles?.get(style)?.display?.vanish : undefined) ??
+          paraVanish
+        const noteRef = {
+          kind,
+          id,
+          ...(mark === undefined ? {} : { mark }),
+          ...(hidden ? { hidden } : {}),
+        } as const
         pushRun({ text, noteRef, ...(link ? { link } : {}) }, rev)
         return
       }

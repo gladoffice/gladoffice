@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { IDBFactory } from 'fake-indexeddb'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { IndexedDbStorage } from '../src/storage'
+import { IDBFactory, IDBKeyRange, IDBObjectStore } from 'fake-indexeddb'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { equalFileContent, IndexedDbStorage } from '../src/storage'
 import { createPlatform } from '../src/platform'
-import type { OfficeFile } from '../src/types'
+import type { OfficeFile, StoredFile } from '../src/types'
 
 const document = (): OfficeFile => ({
   id: 'opaque-id',
@@ -15,6 +15,11 @@ const document = (): OfficeFile => ({
 let factory: IDBFactory
 beforeEach(() => {
   factory = new IDBFactory()
+  vi.stubGlobal('IDBKeyRange', IDBKeyRange)
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('IndexedDB durability', () => {
@@ -64,6 +69,75 @@ describe('IndexedDB durability', () => {
     expect(read?.bytes).toEqual(document().bytes)
     read!.bytes.fill(8)
     expect((await storage.get<OfficeFile>('autosaves', input.id))?.bytes).toEqual(document().bytes)
+    await storage.close()
+  })
+
+  it('stores and reads a large file in parts, one short task each, as one value', async () => {
+    const storage = new IndexedDbStorage('parts-test', () => factory)
+    const PART = 8 * 1024 * 1024
+    const bytes = new Uint8Array(PART * 2 + 5).map((_, at) => (at >> 10) & 0xff)
+    const file = { ...document(), bytes }
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put')
+    await storage.write([
+      { store: 'autosaves', key: file.id, value: file },
+      { store: 'files', key: file.id, value: { id: file.id, file, accessedAt: 3 } },
+      { store: 'files', key: 'version', value: bytes },
+    ])
+    const cloned = put.mock.calls.map(([value]) => {
+      const held = value instanceof Uint8Array ? value : (value.file ?? value).bytes
+      return held instanceof Uint8Array ? held.buffer.byteLength : 0
+    })
+    expect(Math.max(...cloned)).toBe(PART)
+    const same = async (read: Promise<OfficeFile | undefined>) =>
+      expect(equalFileContent(await read, file)).toBe(true)
+    await same(storage.get<OfficeFile>('autosaves', file.id))
+    await same(storage.all<OfficeFile>('autosaves').then(([first]) => first))
+    const stored = await storage.get<StoredFile>('files', file.id)
+    expect(stored).toMatchObject({ id: file.id, accessedAt: 3 })
+    await same(Promise.resolve(stored!.file))
+    const version = await storage.get<Uint8Array>('files', 'version')
+    await same(Promise.resolve({ ...file, bytes: version! }))
+    // the parts are no files of their own, and a plan gets the whole value
+    expect(await storage.keys('files')).toEqual([file.id, 'version'])
+    await storage.update<StoredFile>({ store: 'files', key: file.id }, ['files'], (value, keys) => {
+      expect(value!.file.bytes.length).toBe(bytes.length)
+      expect(keys).toEqual([file.id, 'version'])
+      return [{ store: 'files', key: 'version', delete: true }]
+    })
+    // a smaller file in its place and an equal recovery removed leave no part behind
+    await storage.write([
+      { store: 'files', key: file.id, value: { id: file.id, file: document(), accessedAt: 4 } },
+      { store: 'autosaves', key: file.id, delete: true, ifFileEquals: file },
+    ])
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = factory.open('parts-test')
+      open.onsuccess = () => resolve(open.result)
+    })
+    const tx = db.transaction(['files', 'autosaves'])
+    const counts = ['files', 'autosaves'].map((store) => tx.objectStore(store).count())
+    await new Promise((resolve) => (tx.oncomplete = resolve))
+    expect(counts.map((count) => count.result)).toEqual([1, 0])
+    db.close()
+    await storage.close()
+  })
+
+  it('a large file whose buffer is given away while it is stored is not stored', async () => {
+    const storage = new IndexedDbStorage('detached-test', () => factory)
+    const file = { ...document(), bytes: new Uint8Array(20 * 1024 * 1024) }
+    await storage.write([{ store: 'autosaves', key: file.id, value: document() }])
+    const put = IDBObjectStore.prototype.put
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      value,
+      key,
+    ) {
+      if (value instanceof Uint8Array && file.bytes.length)
+        structuredClone(file.bytes, { transfer: [file.bytes.buffer] })
+      return put.call(this, value, key)
+    })
+    const written = storage.write([{ store: 'autosaves', key: file.id, value: file }])
+    await expect(written).rejects.toThrow()
+    expect(await storage.get('autosaves', file.id)).toEqual(document())
     await storage.close()
   })
 

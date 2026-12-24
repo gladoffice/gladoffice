@@ -428,6 +428,7 @@ export const ja = {
   appSelectTargetCellFirst: '先に対象セルを選択してください。',
   appConsolidateBadRef: '参照が無効です：{ref}。',
   appNoSheetNamed: '"{name}"という名前のシートはありません。',
+  appSheetNameChanged: 'Excelではそのシート名を使用できません。現在の名前は「{name}」です。',
   appConsolidateEmptySources: 'ソース範囲がすべて空です。',
   appConsolidateOverlap: '出力範囲がソース範囲と重なります — 別の対象セルを選んでください。',
   appConsolidateWriteFailed: '統合の結果を書き込めません。',
@@ -616,6 +617,13 @@ export const ja = {
   appSavingAs: '{format}形式で保存中…',
   appThreadsBecameNotes:
     '編集したコメント スレッドはメモとして保存されました。日付と「解決済み」のマークは含まれません：{count}',
+  appFormulaTooLong: 'Excelの数式は8,192文字までです。この数式は入力されませんでした。',
+  appCellTextCut:
+    'Excelの1つのセルに入るのは32,767文字までです。テキストはそこで切り捨てられ、テキスト内の書式は除かれました。',
+  appHfTooLong:
+    '左、中央、右の各部分は、フィールドコードを含めて合計255文字までです。いずれかを短くしてください。',
+  appSaveErrAt:
+    'ブックは保存されませんでした。{place}にある内容はExcelファイルに保存できません。その内容を変更するか元に戻してから、もう一度保存してください。',
   appSaveFailed: 'ブックを保存できません。',
   appCfRuleUnsaveable:
     'この条件付き書式ルールはxlsxに保存できません — 別のルールの種類をお使いください。',

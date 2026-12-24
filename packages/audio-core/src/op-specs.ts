@@ -7,7 +7,7 @@
 import type { JsonSchema } from '@gladoffice/platform/op-catalog'
 import { LABEL_OPS } from './ops-labels'
 import { LAZY_EFFECTS, type LazyEffectSpec } from './ops-effects'
-import { COLOURS } from './project-fields'
+import { COLOURS, LIMITS } from './project-fields'
 import { SOUND_OPS } from './ops-sound'
 import { META_OPS } from './ops-meta'
 
@@ -24,6 +24,7 @@ const track: JsonSchema = {
 const from = num('start, seconds (default: the range select set, else the whole track)', 0)
 const to = num('end, seconds (default: the range select set, else the whole track)', 0)
 const RANGE = { track, from, to }
+const NAME = { type: 'string', maxLength: LIMITS.trackName }
 const file: JsonSchema = {
   type: 'string',
   description: 'the sound file: a path for the CLI, "attachment:<index>" in the app',
@@ -86,7 +87,7 @@ const BASE_OPS = {
       lang: { type: 'string', enum: ['zh', 'en'], description: "the text's language" },
       track,
       at: num('where, seconds', 0),
-      name: { type: 'string', description: "the new track's name, when there is no track" },
+      name: { ...NAME, description: "the new track's name, when there is no track" },
     },
     required: ['text'],
   },
@@ -189,7 +190,7 @@ const BASE_OPS = {
   addTrack: {
     group: 'tracks',
     fields: {
-      name: { type: 'string', description: 'default "Track <n>"' },
+      name: { ...NAME, description: 'default "Track <n>"' },
       file,
       at: num('seconds', 0),
     },
@@ -199,7 +200,7 @@ const BASE_OPS = {
     group: 'tracks',
     fields: {
       track,
-      name: { type: 'string' },
+      name: NAME,
       volume: num('linear gain as a multiple, 0 to 2, 1 as recorded', 0, 2),
       pan: num('ratio, -1 (left) to 1 (right), 0 centred', -1, 1),
       mute: { type: 'boolean' },

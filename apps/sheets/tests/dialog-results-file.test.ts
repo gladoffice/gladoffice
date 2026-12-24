@@ -69,6 +69,20 @@ describe('Name Manager', () => {
     expect(f.workbook.getDefinedNames()).toEqual([])
   })
 
+  it('a formula its pieces of 255 characters take past 8,192 is refused', () => {
+    const f = fixture()
+    const add = (length: number) =>
+      controller(f).handleDefinedNameAction({
+        kind: 'add',
+        name: 'Long',
+        ref: `="${'x'.repeat(length)}"`,
+        sheetId: null,
+      })
+    expect(add(8_150)).toMatch(/8,192/)
+    expect(add(8_000)).toBeNull()
+    expect(f.workbook.getDefinedNames()).toHaveLength(1)
+  })
+
   it('a sheet-scoped name is listed with its sheet and editing a gone name is refused', () => {
     const f = fixture()
     const names = controller(f)

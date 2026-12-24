@@ -43,7 +43,9 @@ of the other voice stays inside the drawing`). A staff of one voice keeps its re
   length. Changes show cancelling key naturals and the new time signature; a pickup
   reserves proportionally less rhythmic space and does not introduce a time signature,
   except the piece's opening pickup, which carries it as printed scores do (the full bar
-  after it then shows none; trial, 2026-12-11).
+  after it then shows none; trial, 2026-12-11). A bar is never narrower than its noteheads
+  with the accidentals they show, so dense chords stay inside it (`music layout: a bar is wide
+enough for the accidentals of its chords`).
   Tempo marks use quarter-note BPM, printed only where the tempo changes in a way a player
   needs (trial, 2026-12-11): a written tempo (a bar's `tempo` or a mid-bar `tempoAt`) shows
   when it differs from the last tempo shown by at least 8 % and holds for at least a bar

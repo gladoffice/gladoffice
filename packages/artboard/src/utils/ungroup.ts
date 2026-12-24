@@ -971,7 +971,12 @@ function ungroupFixed(
   children = handOver(doc, page, group, children)
   const place = locate(target, id)!
   place.list.splice(place.index, 1, ...children)
-  if (children[0]) retarget(target, group.id, children[0].id)
+  if (children[0]) {
+    // the largest child, the upper of two: a label over all of a button would take every click
+    const area = (c: CanvasElement) => (c.hidden ? -1 : c.width * c.height)
+    const clicked = children.reduce((a, b) => (area(b) >= area(a) ? b : a))
+    retarget(target, group.id, children[0].id, clicked.id)
+  }
   return children.map((c) => c.id)
 }
 

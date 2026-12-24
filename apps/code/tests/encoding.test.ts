@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { TEXT_ENCODINGS } from '@gladoffice/platform/text'
 import { encodeText } from '@gladoffice/platform/text-legacy'
 import { mountEditor } from '../src/index'
 
@@ -14,6 +15,7 @@ function context(file?: OfficeFile, lang = 'zh'): EditorContext {
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     request: vi.fn(),
+    onSaveAsFirst: vi.fn(),
     exportFile: vi.fn(async () => true),
   }
 }
@@ -184,9 +186,34 @@ describe('encodings and line endings in Code & Text', () => {
     const reopen = host.querySelectorAll<HTMLButtonElement>(
       '.code-status-menu [data-group="reopen"] [data-value]',
     )
-    expect(reopen.length).toBe(8)
+    expect(reopen.length).toBe(TEXT_ENCODINGS.length)
     expect([...reopen].every((button) => button.disabled)).toBe(true)
     handle.dispose()
+  })
+
+  it('a file with a byte that is not UTF-8 says so, and its first Save asks where', async () => {
+    const start = [...new TextEncoder().encode(`${'naïve café, 東京\n'.repeat(3)}error `)]
+    const bytes = Uint8Array.of(...start, 0xe9, 0x0a)
+    for (const damaged of [bytes, Uint8Array.of(0xef, 0xbb, 0xbf, ...bytes)]) {
+      const { ctx, host, handle, choose } = await open(file('server.log', damaged), 'en')
+      const notice = () => host.querySelector('.code-notice')?.textContent
+      expect(notice()).toBe(
+        'Some bytes are not UTF-8 text and show as \uFFFD. The first Save asks where, so the original stays as it is.',
+      )
+      expect(ctx.onSaveAsFirst).toHaveBeenCalledOnce()
+      // read in an encoding that has a character for every byte, nothing is lost
+      choose('encoding', 'reopen', 'windows-1252')
+      expect(notice()).toBeUndefined()
+      // unedited, the bytes go back as they were
+      expect((await handle.save()).bytes).toEqual(damaged)
+      handle.dispose()
+      host.remove()
+    }
+    // U+FFFD written in the file itself is a character like any other
+    const whole = await open(file('a.txt', new TextEncoder().encode('a\uFFFDb')), 'en')
+    expect(whole.ctx.onSaveAsFirst).not.toHaveBeenCalled()
+    expect(whole.host.querySelector('.code-notice')).toBeNull()
+    whole.handle.dispose()
   })
 
   it('the line-ending picker converts CRLF to LF and back', async () => {

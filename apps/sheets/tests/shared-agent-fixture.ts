@@ -34,6 +34,7 @@ import {
   type LazyWorkbookState,
   type UniverRuntime,
 } from '../src/renderer/univer-state'
+import univerEnglish from '../src/renderer/univer-core-en'
 import { ensureLazyRangeLoaded } from '../src/renderer/univer-sync'
 import { installCellWriteRule } from '../src/renderer/cell-write-rule'
 import type { OpExecutorContext } from '../src/renderer/op-executor'
@@ -57,7 +58,9 @@ export function workbookFixture(
   // As in the App: grid writes of lazy loads never enter the undo history.
   installJournalSuppressionUndoFilter()
   installCellWriteRule()
-  const univer = new Univer({ logLevel: LogLevel.ERROR, locale: LocaleType.EN_US, locales: {} })
+  // the App's texts: without them Univer finds no free name for a sheet's second copy and never ends
+  const locales = { [LocaleType.EN_US]: univerEnglish }
+  const univer = new Univer({ logLevel: LogLevel.ERROR, locale: LocaleType.EN_US, locales })
   univer.registerPlugin(UniverFormulaEnginePlugin)
   univer.registerPlugin(UniverSheetsPlugin)
   univer.registerPlugin(UniverSheetsFormulaPlugin)

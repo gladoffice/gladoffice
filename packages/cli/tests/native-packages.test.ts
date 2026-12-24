@@ -59,6 +59,7 @@ describe('the native platform packages', () => {
         name: `@gladoffice/cli-${key}`,
         version: '1.2.3',
         license: 'Apache-2.0',
+        author: 'Tom Chen & GladOffice contributors',
         repository: cliPackage().repository,
         os: [os],
         cpu: [cpu],

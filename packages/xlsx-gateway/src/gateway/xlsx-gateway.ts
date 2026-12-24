@@ -128,6 +128,7 @@ import {
 import { applyDvRules, type DvCellArea, type DvWireRule } from './xlsx-dv'
 import { keepFileFormats } from '../glad/file-formats'
 import { unreadRules } from '../glad/unread-parts'
+import { joinLongTexts } from '../glad/excel-limits'
 import { sparklinesOfCopy } from '../glad/sheet-copy'
 import { moveCells } from '../glad/move-cells'
 import { moveSheetNotes } from '../glad/move-notes'
@@ -3544,7 +3545,7 @@ function lettersToColumn(letters: string): number {
 }
 
 function formulaXml(address: string, formula: string, arrayRef?: string): string {
-  const text = escapeXmlText(withFutureFunctionMarkers(formula))
+  const text = escapeXmlText(withFutureFunctionMarkers(joinLongTexts(formula)))
   // An existing array extent wins over the spill heuristic, which can only
   // guess the master's own address.
   const ref = arrayRef ?? (spillsDynamicArray(formula) ? address : undefined)

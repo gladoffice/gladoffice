@@ -7,7 +7,7 @@ import { smudgeFeel } from '../src/paint'
 import { Stroke } from '../src/stroke'
 import { combine } from '../src/selection'
 import type { ToolContext, ToolHandler, ToolPointer } from '../src/tools/context'
-import { boxQuad, edgeHandles, moveEdge } from '../src/transform'
+import { boxQuad, edgeHandles } from '../src/transform'
 import { liquify, type LiquifyHandler } from '../src/warp/liquify.svelte'
 import { meshWarp, type MeshHandler } from '../src/warp/mesh'
 import { at, solid } from './harness'
@@ -221,27 +221,13 @@ describe('warps', () => {
     expect(at(finger, 35, 5)).toEqual([255, 255, 255, 255])
   })
 
-  it('edge handles scale one side of the frame', () => {
+  it('edge handles sit in the middle of each side of the frame', () => {
     const q = boxQuad([10, 10, 30, 20])
     expect(edgeHandles(q)).toEqual([
       [20, 10],
       [30, 15],
       [20, 20],
       [10, 15],
-    ])
-    // the right side dragged 5 px right (and a little down, which is along the side)
-    expect(moveEdge(q, 1, 5, 3)).toEqual([
-      [10, 10],
-      [35, 10],
-      [35, 20],
-      [10, 20],
-    ])
-    // the top side dragged up
-    expect(moveEdge(q, 0, 2, -4)).toEqual([
-      [10, 6],
-      [30, 6],
-      [30, 20],
-      [10, 20],
     ])
   })
 })

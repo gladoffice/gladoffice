@@ -674,8 +674,8 @@ it('a refused save keeps the file and its notice offers Save As', async () => {
   // the offer is a Save As; refused again, its notice offers nothing more
   f.notify.mockClear()
   action.run()
+  await vi.waitFor(() => expect(saves(editor)).toHaveLength(2))
   await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
-  expect(saves(editor)).toHaveLength(2)
   expect(f.notify.mock.calls.at(-1)![2]).toBeUndefined()
   expect(f.files.save).not.toHaveBeenCalled()
   // any other failure offers nothing
