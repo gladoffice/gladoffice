@@ -9,8 +9,6 @@ export interface DocxBuildInput {
   saveBlocks: SavePlan['saveBlocks']
   options: SaveOptions
   pmJson: PmNode
-  /** the fields the document holds (field-check.ts) */
-  heldFields: string[]
   chartPatches: SavePlan['chartPatches']
   docInfo?: DocInfo | null
   recovery?: boolean
@@ -58,8 +56,13 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
   // a field the editor does not model, lost, refuses the save; never the recovery copy, which
   // keeps the unsaved edits (docs-source-roundtrip.md, Every field written once)
   if (!request.recovery) {
-    const { checkFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
-    checkFields(request.parsed.internal.originalBytes, bytes, request.heldFields)
+    const { addedFields, checkFields, heldFields } =
+      await import('@gladoffice/docs-core/editor/convert/field-check')
+    const { blocksToPmDoc } = await import('@gladoffice/docs-core/editor/convert')
+    const { parsed, pmJson } = request
+    checkFields(parsed.internal.originalBytes, bytes, heldFields(pmJson), () =>
+      addedFields(pmJson, blocksToPmDoc(parsed.blocks)),
+    )
   }
   const withModels = await savePass(bytes, request.pmJson)
   const { repairPackage } = await import('@gladoffice/ooxml-repair')
