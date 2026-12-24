@@ -79,6 +79,40 @@ it("the region follows the system, then the browser's languages, then the interf
   expect(region()).toBe('US')
 })
 
+it("the first of the browser's languages decides the region, in every browser's default list", () => {
+  // Firefox: intl.accept_languages of l10n-central; Chrome: IDS_ACCEPT_LANGUAGES of its locale
+  // settings (none of its own for Malay); Safari: the first language with the system's region
+  const lists: Record<string, string[]> = {
+    US: ['en-US, en', 'en-US,en', 'en', 'en, eo', 'en-001, en'],
+    CN: ['zh-CN, zh, zh-TW, zh-HK, en-US, en', 'zh-CN,zh', 'zh, en-US', 'zh-Hans, en-US'],
+    TW: ['zh-tw, zh, en-us, en', 'zh-TW,zh,en-US,en', 'zh-Hant, en-US'],
+    JP: ['ja, en-US, en', 'ja,en-US,en', 'ja-JP'],
+    KR: ['ko-KR, ko, en-US, en', 'ko-KR,ko,en-US,en'],
+    FR: ['fr, fr-fr, en-us, en', 'fr-FR,fr,en-US,en', 'fr-FR'],
+    DE: ['de, en-US, en', 'de-DE,de,en-US,en', 'de-DE', 'en, de-DE', 'en-DE'],
+    ES: ['es-ES, es, en-US, en', 'es-ES,es', 'es-419,es'],
+    TH: ['th, en-US, en', 'th-TH,th'],
+    ID: ['id, en-us, en', 'id-ID,id,en-US,en'],
+    RU: ['ru-RU, ru, en-US, en', 'ru-RU,ru,en-US,en'],
+    EG: ['ar, en-us, en', 'ar,en-US,en'],
+    BR: ['pt-BR, pt, en-US, en', 'pt-BR,pt,en-US,en', 'pt, en-US, en'],
+    PT: ['pt-PT, pt, en, en-US', 'pt-PT,pt,en-US,en'],
+    IT: ['it-IT, it, en-US, en', 'it-IT,it,en-US,en'],
+    PL: ['pl, en-US, en', 'pl-PL,pl,en-US,en'],
+    CZ: ['cs, sk, en-US, en', 'cs-CZ,cs'],
+    NL: ['nl, en-US, en', 'nl-NL,nl,en-US,en'],
+    MY: ['ms,en-us, en', 'ms-MY'],
+    IL: ['he, he-IL, en-US, en', 'he-IL,he,en-US,en'],
+    IN: ['hi-in, hi, en-us, en', 'hi-IN,hi,en-US,en'],
+    VN: ['vi-vn, vi, en-us, en', 'vi-VN,vi,fr-FR,fr,en-US,en'],
+  }
+  for (const [code, own] of Object.entries(lists))
+    for (const list of own) {
+      browser(list.split(/, ?/))
+      expect(region(), list).toBe(code)
+    }
+})
+
 it('a stored region wins and an unknown one is ignored', () => {
   browser(['en-US'])
   stored.set(REGION_KEY, 'CH')

@@ -3908,9 +3908,11 @@ keep their own controls in the top bar.
   By default nothing is stored and the region follows the system: in the desktop app the
   operating system's regional format (the `system_region` command, read at startup:
   Windows' user locale, macOS's current locale, on Linux `LC_ALL`, `LC_TIME` or `LANG`;
-  kept in `gladoffice.desktop.systemRegion`, never exported), else the first of the
-  browser's languages that names a region (`de-DE` → DE), else the interface language's
-  main region (`de` → DE, `en` → US). Choosing the default region stores nothing. A choice
+  kept in `gladoffice.desktop.systemRegion`, never exported), else the
+  browser's first language decides: the region it names (`de-DE` → DE), else its main one
+  (`de` → DE, as Firefox lists `de, en-US, en`). A bare `en` says nothing of a region: there
+  the first later language that names one counts, else US. A browser without languages gives
+  the interface language's region. Choosing the default region stores nothing. A choice
   that storage refuses holds for the visit, marked on the shell's root (`data-region`), which
   editors in the shell's frames read from the shell's document, not their own; an import of
   the settings drops that mark, so the imported Region (or Region default) applies. Editors
@@ -3948,7 +3950,8 @@ keep their own controls in the top bar.
 
   Acceptance (`packages/platform/tests/region.test.ts`): `a typed or pasted number is read as
 the Region writes it, or not at all`, `the region follows the system,
-then the browser's languages, then the interface language`, `a stored region wins and an
+then the browser's languages, then the interface language`, `the first of the browser's languages
+decides the region, in every browser's default list`, `a stored region wins and an
 unknown one is ignored`, `Letter regions print on Letter and the rest on A4`, `Region
 default follows the region`, `an editor frame reads the shell's refused Region choice, not its
 own document's`;
