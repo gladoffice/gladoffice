@@ -1021,14 +1021,25 @@ without a change never changes the cell`, `an edit in the cell editor`;
 typing, Ctrl+Enter and Replace All`.
   - **CSV and TSV Save** (owner decision, 2026-10-27). Opening either keeps its
     id, name and file handle. Save and Ctrl/Command+S write that format through the
-    shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: active
-    sheet display values, comma for CSV or tab for TSV, UTF-8 BOM, CRLF rows and the
-    existing quoting rules. The full-load and text-size limits are those of Export.
+    shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: the active
+    sheet's display values, with Export's full-load and text-size limits.
+    - **As the file is written** (2026-12-24; `csvForm` in `csv-source.ts`, `web/text-save.ts`).
+      A save in the file's own format, Save As under another name and an outside agent's save
+      too, keeps its separator, its `sep=` line, its line end (the first one in the file, for
+      every row), whether a line end closes it, its encoding and its byte-order mark. An edited
+      field is quoted where its own was without need, a new row's where the last row's is, and
+      every field where the file quotes all. A short row stays short, and blank last rows and columns stay. An edited
+      number takes the decimal the file was opened with; where that is not the Region's, a formatted
+      number is written in full and a date as ISO 8601, as the format would draw the Region's marks.
+      Text the encoding cannot hold is saved as UTF-8 with a byte-order mark, and a notice says
+      so. An export, a save in another format, and the copy of a file larger than a sheet are
+      written as Export writes: the Region's separator or the tab, UTF-8 with a byte-order mark
+      and CR LF.
     - **Never less than the file had.** A cell nobody changed is written as the file had it
       (`1.50`, `1e5`, `2024-01-05`, a CR LF inside quotes): the tab hands its opened text to the
       writer. A cell is untouched exactly when it equals the cell its field opens as (value, type,
       rich text, number format, no formula), made by the load's own `constantCell`
-      (`csv-source.ts`). Not when the file was opened with another decimal than the save writes.
+      (`csv-source.ts`), read with the file's decimal.
       A cell keeps its text where it goes: the edit journal lists the rows and columns inserted,
       deleted and moved and the rows sorted since the file opened (`cell-moves.ts`), which gives
       the field to compare with. The list only chooses that field, so an entry it lacks costs the
@@ -1039,9 +1050,6 @@ typing, Ctrl+Enter and Replace All`.
       the column's width: a General number in full (15 significant digits, whole numbers whole),
       no `####` and no `*x` fill. Text comes from `cellText` (JSON too): the value, line breaks
       included, or the rich text as it shows.
-    - What an untouched file does not get back: quotes a field did not need, LF row ends (written
-      as CR LF), a `sep=` line, and rows of unequal length or blank last rows and columns, since
-      the sheet's used range is written as a rectangle.
     - A file with more rows or columns than a sheet holds makes the first Save a Save As
       (shell.md, A file that must not be saved over); an outside agent's `document_save` of it is
       refused, as for JSON (conversions.md, 6). So does a tab restored from its recovery copy, a
@@ -1051,7 +1059,9 @@ edited`, `a file keeps its own delimiter rules: TSV, and a new row and column`, 
 keeps its text, its line breaks and its whole number`, `any mix of inserts, deletes, moves, sorts
 and edits writes each cell as its own field`, `a wrapped cell with line breaks saves its
 text: moved, edited, or a formula result`, `random files come back byte for byte, and
-one edit changes one field`; (E2E, `sheets-csv-save.spec.ts`) `CSV Save keeps the text of cells
+one edit changes one field`, the group `a saved CSV is written as its file is`;
+      (`web-bridge.test.ts`) `a saved CSV keeps its encoding and byte-order mark, and says when it
+cannot`; (E2E, `sheets-csv-save.spec.ts`) `CSV Save keeps the text of cells
 whose row was sorted or whose neighbour was deleted`; (`web-bridge.test.ts`) `a CSV with
 more rows than a sheet holds is never saved over unasked`.
     - A single sheet containing plain values saves without a warning. More than

@@ -828,22 +828,9 @@ export async function createSheetsBridge(
           } else {
             if (options?.agent) await delimited.fullLoad?.()
             const held = rev
-            const { csv, metadata } = current
-            // the opened text, for the cells nobody edited; a CSV the sheet cut is not read again
-            const own =
-              csv &&
-              (csv.options.kind === 'json') === (target === 'json') &&
-              !metadata.truncatedRows &&
-              !metadata.truncatedColumns
-            const request = own
-              ? await delimited.request(
-                  target,
-                  (await import('@gladoffice/xlsx-gateway/glad/csv-import')).decodeCsvBuffer(
-                    csv.raw,
-                    csv.options.charset,
-                  ),
-                )
-              : await delimited.request(target)
+            const { openedText, textBytes } = await import('./text-save')
+            const source = openedText(current, target)
+            const request = await delimited.request(target, ...(source ? [source.text] : []))
             if (typeof request === 'string') throw new Error(request)
             // no sheet yet (the controller or Univer still starting): not ready, so a
             // batch's hidden host asks again (spreadsheet.md, Formats and output)
@@ -856,11 +843,7 @@ export async function createSheetsBridge(
               name: options?.format
                 ? `${current.file.name.replace(/\.[^.]+$/, '')}.${target}`
                 : current.file.name,
-              // JSON is UTF-8 without a byte-order mark (RFC 8259)
-              bytes:
-                target === 'json'
-                  ? new TextEncoder().encode(request.content)
-                  : csvBytes(request.content),
+              ...textBytes(request.content, target, target === current.csv?.options.kind && source),
               mimeType: mimeTypeFor(target),
               lastModified: Date.now(),
               rev: held,
