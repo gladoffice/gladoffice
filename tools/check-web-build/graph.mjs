@@ -46,7 +46,9 @@ export const DOCS_FIRST_OPEN_BROTLI = 947 * 1024
 // owner 2026-11-20: unified Keyboard shortcuts button (17,760 → 17,810 B: the shared button's
 // rule in the FileMenu CSS measured 17,807 B together; the list itself loads on use)
 // owner 2026-11-20: Settings button (17,810 → 17,880 B: measured 17,871 B with the Settings work)
-export const SLIDES_FIRST_OPEN_CSS_BROTLI = 17_880
+// decision 2026-12-24 (17,880 → 17,920 B: measured 17,885 B): no fade on the menu bar's buttons and
+// Safari's picture menu kept off a long press
+export const SLIDES_FIRST_OPEN_CSS_BROTLI = 17_920
 
 /**
  * The Slides first-open CSS budget: the Brotli sizes (`sizeOf`, from gladoffice-build.json)

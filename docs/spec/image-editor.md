@@ -4358,7 +4358,7 @@ with a permissive licence); load everything on use.
   in `src/locales/`, checked against the full key set: moved to the late files, a part opened
   before its late file arrived would show English in another language. History step names stay
   in `firstOpen`, as do the save options card's words, so a Save As needs no further file for
-  them. First open 102,866 → about 101,690 B, cap 102,106 B. Tests: `tests/words.test.ts`.
+  them. First open 102,866 → about 101,690 B, cap 102,106 B (102,400 B since 2026-12-24). Tests: `tests/words.test.ts`.
 - **Release-candidate tier move** (2026-12-16, after a refused workbook's Save As and the lazy
   dictionaries' retry grew shared chunks): a Save's encoding with a PNG's Info, carried text
   chunks and paper leaves the tab for `src/codec.ts` (`saveBytes`, which the capture already

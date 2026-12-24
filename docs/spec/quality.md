@@ -964,7 +964,7 @@ are one chunk, and nothing else joins it`;
     The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
 - Slides first-open CSS (coordinator, 2026-11-15): the CSS files of `opening.slides` in
   `editor-preload.json` (the artboard editor's opening, which Design and Website & App
-  share) are at most 17,880 B Brotli together (`SLIDES_FIRST_OPEN_CSS_BROTLI`: the measured
+  share) are at most 17,920 B Brotli together (`SLIDES_FIRST_OPEN_CSS_BROTLI`: the measured
   size plus about 3 %; 17,760 B until the owner's unified Keyboard shortcuts button, 17,810 B
   until the owner's Settings button, both 2026-11-20), Brotli quality 11 as in `gladoffice-build.json` → `sizes`.
   Removing Tailwind (2026-11-15) gave every component its own scoped rules and took this

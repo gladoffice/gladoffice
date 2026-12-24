@@ -86,7 +86,9 @@ export const IMAGE_EDITOR_BROTLI = 322_560
 // editable-target selector) took the last ~0.1 KiB; the next trim is moving the ~147 English
 // strings only later modules use out of the first-open dictionary (TODO.md)
 // 2026-12-23 (lowered to 102,106 B; measured 101,594 B): the late parts' English left the first open
-export const PICTURE_FIRST_OPEN_BROTLI = 102_106
+// decision 2026-12-24 (102,106 → 102,400 B, 100 KiB; measured 102,215 B): Safari's long-press menu,
+// letter keys on other keyboard layouts and the protected-file check, all needed at first open
+export const PICTURE_FIRST_OPEN_BROTLI = 102_400
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
