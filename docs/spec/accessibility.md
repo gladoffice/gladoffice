@@ -75,7 +75,9 @@ Transpose dialog takes the keyboard focus and Cancel gives it back to the button
   `apps/music/tests/ui2.test.ts`). A control that goes away or gets disabled by its own press
   never drops it on the page's body: `PDF Home › Edit from the keyboard hands the focus to the
 Edit tab it opens` (`apps/pdf/tests/app/ribbon.test.ts`), `PDF Forms buttons keep the keyboard
-focus after their work` (`apps/pdf/tests/app/form-fill-host.test.ts`), and the image editor's
+focus after their work` (`apps/pdf/tests/app/form-fill-host.test.ts`), `Escape out of a text
+gives the canvas the focus` (Design and Slides, the text box still selected;
+  `packages/artboard/src/components/canvas/habits-text.test.ts`), and the image editor's
   Add mask, off once the layer has its mask, hands it to the next button
   (`packages/image-editor/tests/frame2.test.ts`). A control that is drawn anew or folded away
   under the focus keeps it too, or hands it to what replaced it, unless the user has put it

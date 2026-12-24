@@ -182,6 +182,16 @@ it('a direction set by hand stays, in an empty box too', async () => {
   expect(firstRtl()).toBe(undefined)
 })
 
+it('Escape out of a text gives the canvas the focus', async () => {
+  await openEditor([createText({ id: 'text', text: 'Your headline' })])
+  const box = editText('text')
+  expect(document.activeElement).toBe(box)
+  box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  flushSync()
+  expect(document.activeElement).toBe(cmd('canvas.marquee'))
+  expect(editor.selection).toEqual(['text'])
+})
+
 it('a composition cancelled with Escape leaves no undo step', async () => {
   const text = createText({ id: 'text', text: 'Your headline' })
   await openEditor([text])
