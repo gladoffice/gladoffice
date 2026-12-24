@@ -724,7 +724,8 @@ by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Reg
   A JSON table is read as before. Data › From Text/CSV reads the same way into the open
   sheet: the same delimiter rule, and each field goes
   through `regionValue`; a date takes the region's short date (1,462 days less in a 1904
-  date system workbook).
+  date system workbook). In every region, en-US too, a field that is no number is written as
+  text, so `02134` and a 20-digit number keep every digit.
 
   The edit journal keeps what these reads give: a text value stays text after the window
   reloads, in fallback recalculation and on Save (`007`, `1.5`). A format taken off a cell

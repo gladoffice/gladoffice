@@ -133,8 +133,16 @@ it('Data From Text/CSV reads by the Region', () => {
   ])
 
   useRegionFormats(undefined)
-  expect(csvImportValues('1.5,1,5,9.3.2016,007\n', csv, false)).toEqual([
-    [{ v: 1.5 }, { v: 1 }, { v: 5 }, { v: '9.3.2016' }, { v: '007' }],
+  // codes and long numbers stay text in every region: the grid would make them numbers
+  expect(csvImportValues(`1.5,1,5,9.3.2016,02134,${id}\n`, csv, false)).toEqual([
+    [
+      { v: 1.5 },
+      { v: 1 },
+      { v: 5 },
+      { v: '9.3.2016', t: STRING },
+      { v: '02134', t: STRING },
+      { v: id, t: STRING },
+    ],
   ])
 })
 
@@ -144,7 +152,10 @@ it('From Text/CSV parses a semicolon file once', () => {
   const parseCsvAuto = vi.fn(csv.parseCsvAuto)
   const read = { ...csv, parseCsv, parseCsvAuto }
   expect(csvImportValues('a;b\n1;2\n', read, false)).toEqual([
-    [{ v: 'a' }, { v: 'b' }],
+    [
+      { v: 'a', t: CellValueType.STRING },
+      { v: 'b', t: CellValueType.STRING },
+    ],
     [{ v: 1 }, { v: 2 }],
   ])
   expect(parseCsvAuto).toHaveBeenCalledOnce()

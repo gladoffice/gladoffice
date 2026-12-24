@@ -6,7 +6,7 @@
  * Extracted from App.tsx; the App component passes a DataToolsContext built
  * fresh per call so refs and state never go stale.
  */
-import type { ICellData } from '@univerjs/core'
+import { CellValueType, type ICellData } from '@univerjs/core'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { ILayoutService } from '@univerjs/preset-sheets-core'
 import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
@@ -129,7 +129,7 @@ export function csvImportValues(
       const cell = row[index] ?? ''
       return (
         regionCsvCell(cell, date1904, formats) ??
-        (isNumericCell(cell) ? { v: Number(cell) } : { v: cell })
+        (isNumericCell(cell) ? { v: Number(cell) } : { v: cell, t: CellValueType.STRING })
       )
     }),
   )
