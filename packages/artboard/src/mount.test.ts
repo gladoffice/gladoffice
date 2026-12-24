@@ -1648,6 +1648,32 @@ describe('Save as type for PowerPoint decks', () => {
     handle.dispose()
   })
 
+  it('saving as .ppt or .odp says what PowerPoint cannot hold, once the file is made', async () => {
+    let works = false
+    const handle = await mountEditor(
+      container(),
+      context({
+        file: deck(),
+        fromPptx: async () => ({
+          ...imported(),
+          save: async () => ({ bytes: pptxStub('saved'), skipped: works ? 0 : 2 }),
+        }),
+        canConvertFromPptx: async () => true,
+        convertFromPptx: async () => {
+          if (!works) throw new Error('stopped')
+          return new Uint8Array(OLE)
+        },
+      }),
+    )
+    clearToast()
+    await expect(handle.save({ format: 'ppt' })).rejects.toThrow('stopped')
+    expect(lastToast()?.text ?? null).toBeNull()
+    works = true
+    await handle.save({ format: 'ppt' })
+    expect(lastToast()?.text).toBe('2 elements could not be exported to PowerPoint')
+    handle.dispose()
+  })
+
   it('a deck saved as .ppt reopens as a .ppt that keeps saving .ppt', async () => {
     const converted: Uint8Array[] = []
     const handle = await mountEditor(

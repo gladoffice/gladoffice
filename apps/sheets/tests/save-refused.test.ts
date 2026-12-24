@@ -3,7 +3,7 @@
 // (docs/spec/editors/spreadsheet.md, A refused workbook is never saved in place).
 import { expect, it } from 'vitest'
 import { isSaveRefused } from '@gladoffice/platform/browser-limit'
-import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { markRefused, saveFailure } from '../src/web/save-refused'
 
 it('a save the canonical reader refuses is marked as refused', () => {

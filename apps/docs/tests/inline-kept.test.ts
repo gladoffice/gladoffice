@@ -128,8 +128,11 @@ describe('a content control inserted with Track Changes', () => {
     `${range('Start', 30)}<w:sdt><w:sdtPr><w:id w:val="123"/></w:sdtPr><w:sdtContent>` +
     `${range('End', 30)}${line(11, 'first')}${line(21, 'second')}${range('Start', 31)}` +
     `</w:sdtContent></w:sdt>${range('End', 31)}${p(run('end'))}`
+  // the runs aside: text typed without tracking stands outside Ann's insertion
   const tags = (xml: string) =>
-    [...xml.matchAll(/<(\/?[\w:]+)[^>]*?(\/?)>/g)].map((m) => m[1]! + m[2]!)
+    [...xml.matchAll(/<(\/?[\w:]+)[^>]*?(\/?)>/g)]
+      .map((m) => m[1]! + m[2]!)
+      .filter((tag) => !/^\/?w:(?:r|t|ins)$/.test(tag))
 
   it.each(['first', 'second'])('keeps its markup when its %s paragraph is edited', async (text) => {
     const { xml } = saved(

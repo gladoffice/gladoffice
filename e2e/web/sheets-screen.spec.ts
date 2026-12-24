@@ -4,8 +4,10 @@
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
-import { editor, fallbackFileApis, openFile } from './helpers'
+import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis, openFile } from './helpers'
 import { api, newSheet, select } from './sheets-nightly-helpers'
+
+test.use(clipboardTestOptions)
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -96,7 +98,12 @@ test('Find and Replace All find an accent stored as its own character', async ({
     .toEqual(['tea noir', 'tea', 'cafe'])
 })
 
-test('Paste says that the browser refuses the clipboard, and pastes nothing', async ({ page }) => {
+test('Paste says that the browser refuses the clipboard, and pastes nothing', async ({
+  page,
+  context,
+}) => {
+  // Copy may write: a refused Copy says the same words
+  await allowClipboard(context)
   const frame = await newSheet(page)
   const sheet = 'const sheet = api.getActiveWorkbook().getActiveSheet()'
   await api(frame, `${sheet}; sheet.getRange('A1').setValue('older')`)

@@ -403,6 +403,7 @@ export default {
   Starts: 'Start',
   'With the page': 'Met de pagina',
   'On click': 'Bij klikken',
+  'On click of {name}': 'Bij klikken op {name}',
   Duration: 'Duur',
   Delay: 'Vertraging',
   Preview: 'Voorbeeld',

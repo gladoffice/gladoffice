@@ -35,7 +35,12 @@ import { formatNumber } from './i18n/numbers'
 import { ownReplacements, replaceAllOccurrences, replacedCell } from './find-replaced-cells'
 import { installSparseFind, type SpillLookup } from './sparse-find'
 import { netAxisDelta } from './view-transform'
-import { lazySheetMeta, type LazyWorkbookState, type UniverRuntime } from './univer-state'
+import {
+  lazySheetMeta,
+  type LazyWorkbookState,
+  type UniverRuntime,
+  type UniverWorksheet,
+} from './univer-state'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from './univer-sync'
 
 /** Same match shape the built-in sheets provider produces (ISheetCellMatch). */
@@ -50,6 +55,8 @@ export interface LazyCellMatch extends IFindMatch {
   /// replace path write numbers/booleans back with their type instead of the
   /// stringified display text. Absent for formula hits and inner-model hits.
   rawValue?: string | number | boolean | null | undefined
+  /// The number format of an out-of-window hit's cell in the file.
+  numberFormat?: string | undefined
 }
 
 interface LazyCellTexts {
@@ -142,6 +149,8 @@ interface ScanCell {
   readonly column: number
   readonly value: string | number | boolean | null
   readonly formula: string | undefined
+  /** the format of the cell's own style in the file; none where it takes its row's or column's */
+  numberFormat?: string | undefined
 }
 
 /** Journal edits of one sheet that sit outside the loaded window. */
@@ -203,6 +212,7 @@ function makeCellMatch(
     replaceable: isFormula ? findByFormula : cell.value !== null && cell.value !== undefined,
     matchedText: (findByFormula && isFormula ? cell.formula : scalarToText(cell.value)) ?? null,
     rawValue: isFormula ? undefined : cell.value,
+    numberFormat: cell.numberFormat,
     range: {
       subUnitId: sheetId,
       range: {
@@ -776,13 +786,25 @@ class LazyExtendedFindModel extends FindModel {
       } else {
         const replaced = replaceAllOccurrences(match.matchedText ?? '', this.query, replaceString)
         const date1904 = this.state.file.date1904 === true
-        // the unloaded cell's own format is not known here
-        target.setValues([[replacedCell(match.rawValue, replaced, undefined, date1904)]])
+        const pattern = this.numberFormatOf(match, worksheet)
+        target.setValues([[replacedCell(match.rawValue, replaced, pattern, date1904)]])
       }
       return true
     } catch {
       return false
     }
+  }
+
+  /** The format an unloaded cell will show: this session's, the file's, its row's or column's. */
+  private numberFormatOf(match: LazyCellMatch, worksheet: UniverWorksheet): string | undefined {
+    const { startRow, startColumn } = match.range.range
+    const cells = this.state.editJournal.cells.get(match.range.subUnitId)
+    const edited = cells?.get(`${startRow}:${startColumn}`)
+    return (
+      edited?.style?.numberFormat ??
+      (edited?.styleReset ? undefined : match.numberFormat) ??
+      worksheet.getSheet().getComposedCellStyle(startRow, startColumn)?.n?.pattern
+    )
   }
 
   private emitMerged(): void {
@@ -813,8 +835,11 @@ class LazyExtendedFindModel extends FindModel {
     for (const worksheet of targets) {
       const sheetId = worksheet.getSheetId()
       // Session edits first — they shadow file cells at the same coordinates.
+      const edited = new Map<string, ScanCell>()
       for (const cell of collectJournalMatches(this.state, sheetId, test)) {
-        collected.push({ ...cell, sheetId })
+        const found = { ...cell, sheetId }
+        collected.push(found)
+        edited.set(`${cell.row}:${cell.column}`, found)
       }
       const meta = lazySheetMeta(this.state, sheetId)
       // Sheets added this session live entirely in the journal.
@@ -858,7 +883,12 @@ class LazyExtendedFindModel extends FindModel {
           this.truncated = true
         }
         for (const cell of mapped.screen.cells) {
-          if (shadowed.has(`${cell.row}:${cell.column}`)) continue
+          const key = `${cell.row}:${cell.column}`
+          const style = this.state.file.styles[cell.styleIndex ?? -1]
+          const numberFormat = style && (style.numberFormat ?? 'General')
+          const own = edited.get(key)
+          if (own) own.numberFormat = numberFormat
+          if (shadowed.has(key)) continue
           if (coveredByWindow(this.state, sheetId, cell.row, cell.column)) continue
           if (!test({ value: scalarToText(cell.value), formula: cell.formula })) continue
           collected.push({
@@ -866,6 +896,7 @@ class LazyExtendedFindModel extends FindModel {
             column: cell.column,
             value: cell.value,
             formula: cell.formula,
+            numberFormat,
             sheetId,
           })
         }

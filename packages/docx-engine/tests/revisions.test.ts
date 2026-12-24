@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { mergePPrFormat, parseDocx, saveDocx, setPPrChange, type SaveBlock } from '../src/index'
@@ -128,51 +126,46 @@ describe('tracked change parsing', () => {
 })
 
 describe('tracked change save fidelity', () => {
-  // the body reader still gives such a paragraph a blockRevision (glad/block-revision-xml.ts);
-  // this passes again when it keeps the mark and the runs apart
-  it.fails(
-    'a paragraph revision rides the paragraph mark, a table one keeps the wrapper',
-    async () => {
-      const parsed = await parseDocx(
-        await buildDocx({ bodyXml: '<w:p><w:r><w:t>base</w:t></w:r></w:p>' }),
-      )
-      const revision = {
-        kind: 'ins' as const,
-        author: 'Structural Reviewer',
-        date: '2026-07-30T10:00:00Z',
-      }
-      // a whole paragraph takes the shape Word's Compare writes: the mark
-      // carries the record, so readers resolve it (a w:ins wrapper around w:p
-      // is the shape for tables)
-      // the caller marks the runs (compare and --track both do) and asks for
-      // the block revision on top
-      const paragraph = await saveDocx(parsed, [
-        {
-          kind: 'generated',
-          block: {
-            type: 'paragraph',
-            runs: [{ text: 'inserted paragraph', ins: { ...revision, id: '9002' } }],
-          },
-          revision: { ...revision, id: '9001' },
+  it('a paragraph revision rides the paragraph mark, a table one keeps the wrapper', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: '<w:p><w:r><w:t>base</w:t></w:r></w:p>' }),
+    )
+    const revision = {
+      kind: 'ins' as const,
+      author: 'Structural Reviewer',
+      date: '2026-07-30T10:00:00Z',
+    }
+    // a whole paragraph takes the shape Word's Compare writes: the mark
+    // carries the record, so readers resolve it (a w:ins wrapper around w:p
+    // is the shape for tables)
+    // the caller marks the runs (compare and --track both do) and asks for
+    // the block revision on top
+    const paragraph = await saveDocx(parsed, [
+      {
+        kind: 'generated',
+        block: {
+          type: 'paragraph',
+          runs: [{ text: 'inserted paragraph', ins: { ...revision, id: '9002' } }],
         },
-      ])
-      const reopenedParagraph = await parseDocx(paragraph)
-      expect(reopenedParagraph.blocks[0].blockRevision).toBeUndefined()
-      expect(reopenedParagraph.blocks[0].paraMarkIns).toMatchObject({
-        author: revision.author,
-        date: revision.date,
-      })
-      expect(reopenedParagraph.blocks[0].runs?.[0].text).toBe('inserted paragraph')
-      expect(reopenedParagraph.blocks[0].runs?.[0].ins).toMatchObject({
-        author: revision.author,
-      })
+        revision: { ...revision, id: '9001' },
+      },
+    ])
+    const reopenedParagraph = await parseDocx(paragraph)
+    expect(reopenedParagraph.blocks[0].blockRevision).toBeUndefined()
+    expect(reopenedParagraph.blocks[0].paraMarkIns).toMatchObject({
+      author: revision.author,
+      date: revision.date,
+    })
+    expect(reopenedParagraph.blocks[0].runs?.[0].text).toBe('inserted paragraph')
+    expect(reopenedParagraph.blocks[0].runs?.[0].ins).toMatchObject({
+      author: revision.author,
+    })
 
-      const table = await saveDocx(parsed, [{ kind: 'xml', xml: TABLE_XML, revision }])
-      const reopenedTable = await parseDocx(table)
-      expect(reopenedTable.blocks[0].type).toBe('table')
-      expect(reopenedTable.blocks[0].blockRevision).toMatchObject(revision)
-    },
-  )
+    const table = await saveDocx(parsed, [{ kind: 'xml', xml: TABLE_XML, revision }])
+    const reopenedTable = await parseDocx(table)
+    expect(reopenedTable.blocks[0].type).toBe('table')
+    expect(reopenedTable.blocks[0].blockRevision).toMatchObject(revision)
+  })
 
   it('re-emits w:ins / w:del wrappers when the paragraph is regenerated', async () => {
     const parsed = await parseDocx(await buildDocx({ bodyXml: REVISED_P }))

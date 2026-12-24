@@ -4,6 +4,10 @@
 export interface Script {
   name: string
   re: RegExp
+  /** signs it shares with other scripts: they go with the text before them */
+  shared?: RegExp
+  /** its money sign, which Unicode counts to no script */
+  sign?: RegExp
   /** catalogue tags (Google Fonts subset names) of a family that draws the script */
   tags: string[]
   /** the GladOffice family that draws it where a family lacks it */

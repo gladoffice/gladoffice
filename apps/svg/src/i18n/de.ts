@@ -403,6 +403,7 @@ export default {
   'toast.openFailed': 'Diese Datei konnte nicht geöffnet werden.',
   'toast.importLottieFailed': 'Diese Lottie-Datei konnte nicht importiert werden.',
   'toast.placeImageFailed': 'Dieses Bild konnte nicht platziert werden.',
+  'toast.pressToPaste': 'Zum Einfügen {key} drücken',
 
   'io.importedLottieName': 'Importierte Lottie-Datei',
 
@@ -557,6 +558,8 @@ export default {
     'Nicht unterstützte CSS-Regeln wurden als Stylesheet beibehalten: {selectors}.',
   'io.svg.scriptStripped':
     'Skripte und Ereignis-Handler wurden aus dem importierten Markup entfernt.',
+  'io.svg.linkedPictures':
+    '{count} verknüpfte(s) Bild(er) werden nicht geladen und bleiben leer. Ihre Adressen bleiben in der Datei.',
   'io.svg.scriptPreserved':
     'Ein <script>-Element auf Stammebene wurde im Dokumentkopf beibehalten; es wird im Editor nicht ausgeführt.',
   'io.svg.scriptSaved': 'Das eigene Skript der Datei wird mit ihr gespeichert.',

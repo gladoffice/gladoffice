@@ -130,16 +130,12 @@ export const anchorAttrs = {
   textDirection: { default: null as string | null },
   /** SDT shell: JSON SdtShell (alias, tag, controlType, openXml, closeXml) */
   sdtShell: { default: null as string | null },
-  /** move revision type: 'from' (content moved away) or 'to' (content moved here) */
-  moveRevision: { default: null as string | null },
   /** JSON {author,date?,id?} when the paragraph has a pPrChange tracked format change */
   pPrChange: { default: null as string | null },
   /** JSON {author,date?,id?} when the paragraph mark is a tracked deletion (w:pPr/w:rPr/w:del) */
   paraMarkDel: { default: null as string | null },
-  /** the paragraph mark is a tracked insertion or moved here: Original view leaves it out */
-  paraMarkIns: { default: null as boolean | null },
-  /** top-level insertion/deletion revision ({kind,author,date?}) */
-  blockRevision: { default: null as Record<string, string> | null },
+  /** the same for a tracked insertion; a mark moved away or here has `move` as well */
+  paraMarkIns: { default: null as string | null },
   /** JSON marks snapshot for an empty block's caret (Word's pilcrow
       formatting): stamped while the caret holds stored marks in an empty
       block, restored as storedMarks when the caret re-enters bare — arrow
@@ -744,9 +740,6 @@ export function blockAttrs(
   }
   if (node.attrs.sdtShell) {
     attrs['data-sdt'] = 'true'
-  }
-  if (node.attrs.moveRevision) {
-    attrs['data-move-revision'] = String(node.attrs.moveRevision)
   }
   if (node.attrs.pPrChange) {
     attrs['data-ppr-change'] = 'true'

@@ -2567,9 +2567,9 @@ export interface Block {
   /** Block insertion/deletion wrapper (w:ins/w:del around a w:tbl &c). A whole paragraph takes the paragraph-mark record instead — the shape readers resolve. */
   blockRevision?: { kind: 'ins' | 'del' } & RevisionInfo
   /** Tracked deletion of the paragraph mark (w:pPr/w:rPr/w:del): Word joins the paragraph into the next one. */
-  paraMarkDel?: { author: string; date?: string; dateUtc?: string; id?: string }
+  paraMarkDel?: RevisionInfo
   /** Tracked insertion of the paragraph mark (w:pPr/w:rPr/w:ins): rejecting joins the paragraph into the next one. */
-  paraMarkIns?: { author: string; date?: string; dateUtc?: string; id?: string }
+  paraMarkIns?: RevisionInfo
   /** Tracked formatting change of the paragraph mark (w:pPr/w:rPr/w:rPrChange). */
   paraMarkRPrChange?: { author: string; date?: string; dateUtc?: string; id?: string }
   /** Tracked numbering change (w:pPr/w:numPr/w:numberingChange); the record lives in rawPPr. */

@@ -2,8 +2,8 @@
 // What the reader asks of a paragraph besides its text (docs/spec/docs-source-roundtrip.md).
 import { IMAGE_RUN_CHILDREN } from '../parse-props'
 import { sdtMeta } from '../parse-sdt'
-import type { Run, TableParagraph } from '../types'
-import { childrenOf, findChild, nameOf, serializeXNode, type XNode } from '../xml-utils'
+import type { RevisionInfo, Run, TableParagraph } from '../types'
+import { attrsOf, childrenOf, findChild, nameOf, serializeXNode, type XNode } from '../xml-utils'
 
 /** a tracked change around content of the paragraph; one inside an equation is the equation's own */
 export function tracksEquations(xml: string): boolean {
@@ -13,9 +13,12 @@ export function tracksEquations(xml: string): boolean {
 }
 
 /** An inserted or moved-here paragraph mark: the paragraph did not exist before (Original view). */
-export function paraMarkInserted(pPr: XNode | undefined): boolean {
+export function paraMarkInserted(pPr: XNode | undefined): RevisionInfo | undefined {
   const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
-  return !!pRPr && !!(findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo'))
+  const el = pRPr ? (findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo')) : undefined
+  if (!el) return undefined
+  const { 'w:author': author = '', 'w:date': date, 'w:id': id } = attrsOf(el)
+  return { author, ...(date ? { date } : {}), ...(id ? { id } : {}) }
 }
 
 /**

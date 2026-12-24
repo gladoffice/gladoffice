@@ -143,7 +143,7 @@ declare module '../types' {
     /** made by Enter at the very start of its source: written before it; set by the editor */
     before?: true
     /** as Block.paraMarkIns */
-    paraMarkIns?: true
+    paraMarkIns?: RevisionInfo
     /** the block content control around this cell paragraph (display-only: the cell patch keeps
      *  the control's bytes); group numbers the controls of one cell, item = a repeating-section
      *  item, which takes the paragraphs Enter adds in it; first/last = the paragraph opens or

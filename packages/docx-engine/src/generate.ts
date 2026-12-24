@@ -44,6 +44,7 @@ import {
   resolvePropChangeXml,
   type CellParagraphPropertiesPatch,
 } from './revision-xml'
+import { markerXml } from './glad/block-revision-xml'
 import { cellPlacement } from './glad/cell'
 import { soundFormat } from './glad/format-values'
 import { ownNoteMarkXml } from './glad/note-marks'
@@ -2615,9 +2616,8 @@ export function paraMarkRevisionXml(
 ): string {
   if (!record) return ''
   try {
-    const info = JSON.parse(record) as { author?: string; date?: string }
-    const date = info.date ? ` w:date="${escapeXmlAttr(info.date)}"` : ''
-    return `<w:${kind} w:id="${mintId()}" w:author="${escapeXmlAttr(info.author ?? '')}"${date}/>`
+    const info = JSON.parse(record) as RevisionInfo
+    return markerXml({ ...info, kind, id: info.id ?? mintId() })
   } catch {
     return ''
   }
@@ -2858,8 +2858,8 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     if (revision) children.push({ name: 'w:pPrChange', xml: revision })
   }
   const markRevision =
-    paraMarkRevisionXml('del', block.paraMarkDel, ctx.allocateRevisionId) +
-    paraMarkRevisionXml('ins', block.paraMarkIns, ctx.allocateRevisionId)
+    paraMarkRevisionXml('ins', block.paraMarkIns, ctx.allocateRevisionId) +
+    paraMarkRevisionXml('del', block.paraMarkDel, ctx.allocateRevisionId)
   if (markRevision) {
     const rPr = children.find((c) => c.name === 'w:rPr')
     if (rPr) rPr.xml = rPr.xml.replace('<w:rPr>', `<w:rPr>${markRevision}`)

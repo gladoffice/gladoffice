@@ -5,6 +5,7 @@ export { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE, themedRFonts } from '../p
 export {
   paragraphRevisionXml,
   readParagraphRevision,
+  setMarkRevisions,
   unwrapBlockRevision,
 } from './block-revision-xml'
 export { PLUGIN_CITATION_FIELD_RE, RUN_GROUP_FIELD_RE } from './citation-fields'

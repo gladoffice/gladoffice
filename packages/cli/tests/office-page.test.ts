@@ -89,7 +89,7 @@ describe('office page modules', () => {
     // repair reads relationships with ooxml-repair's OPC reader (opc.ts, xml.ts), never the repair
     expect(
       sources.filter((p) =>
-        /engine-tasks\.ts|save-plan|archive-source|ooxml-repair[\\/]src[\\/](?!opc\.ts$|xml\.ts$)|csv-import|json-table|xlsx-core/.test(
+        /engine-tasks\.ts|save-plan|archive-source|ooxml-repair[\\/]src[\\/](?!opc\.ts$|xml\.ts$)|csv-import|json-table|gateway[\\/]xlsx-gateway\.ts$/.test(
           p,
         ),
       ),

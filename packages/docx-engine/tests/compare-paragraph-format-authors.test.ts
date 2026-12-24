@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { compareDocuments, parseDocx, type CompareOptions } from '../src/index'
@@ -300,31 +298,26 @@ describe('combining: tracked changes keep their authors', () => {
     expect(textOf(acceptAll(without.body))[1]).toBe('Two cats sat here.')
   })
 
-  // the body reader still gives such a paragraph a blockRevision (glad/block-revision-xml.ts);
-  // this and the empty paragraph below pass again when it keeps the mark and the runs apart
-  it.fails(
-    'a paragraph the original inserted as a tracked change is carried, not deleted',
-    async () => {
-      const { body, summary } = await combine(
-        p('First clause of the contract.') +
-          `<w:p><w:pPr><w:rPr><w:ins w:id="8" ${ABE}/></w:rPr></w:pPr><w:ins w:id="9" ${ABE}>${r('A clause Abe proposed.')}</w:ins></w:p>` +
-          p('Last clause of the contract.'),
-        p('First clause of the contract.') + p('Last clause of the contract.'),
-      )
-      expect(authorsOf(body)).toEqual(['ins Abe Origin: A clause Abe proposed.'])
-      expect(body).toMatch(
-        /<w:pPr><w:rPr><w:ins [^>]*w:author="Abe Origin"[^>]*\/><\/w:rPr><\/w:pPr>/,
-      )
-      expect(summary).toMatchObject({ deletedParagraphs: 0, deletions: 0 })
-      expect(body).not.toMatch(/w:id="[89]"/)
-      expect(textOf(acceptAll(body))).toContain('A clause Abe proposed.')
-      expect(textOf(rejectAll(body))).toEqual([
-        'This paragraph stays as it is.',
-        'First clause of the contract.',
-        'Last clause of the contract.',
-      ])
-    },
-  )
+  it('a paragraph the original inserted as a tracked change is carried, not deleted', async () => {
+    const { body, summary } = await combine(
+      p('First clause of the contract.') +
+        `<w:p><w:pPr><w:rPr><w:ins w:id="8" ${ABE}/></w:rPr></w:pPr><w:ins w:id="9" ${ABE}>${r('A clause Abe proposed.')}</w:ins></w:p>` +
+        p('Last clause of the contract.'),
+      p('First clause of the contract.') + p('Last clause of the contract.'),
+    )
+    expect(authorsOf(body)).toEqual(['ins Abe Origin: A clause Abe proposed.'])
+    expect(body).toMatch(
+      /<w:pPr><w:rPr><w:ins [^>]*w:author="Abe Origin"[^>]*\/><\/w:rPr><\/w:pPr>/,
+    )
+    expect(summary).toMatchObject({ deletedParagraphs: 0, deletions: 0 })
+    expect(body).not.toMatch(/w:id="[89]"/)
+    expect(textOf(acceptAll(body))).toContain('A clause Abe proposed.')
+    expect(textOf(rejectAll(body))).toEqual([
+      'This paragraph stays as it is.',
+      'First clause of the contract.',
+      'Last clause of the contract.',
+    ])
+  })
 
   it('a paragraph only one side has is new, except the text it already tracks', async () => {
     const { body } = await combine(
@@ -423,46 +416,43 @@ describe('combining: tracked changes keep their authors', () => {
     }
   })
 
-  it.fails(
-    'an empty paragraph that is only a tracked paragraph mark stays under its author',
-    async () => {
-      const mark = (who: string) =>
-        `<w:p><w:pPr><w:rPr><w:ins w:id="8" ${who}/></w:rPr></w:pPr></w:p>`
-      const result = await compareDocuments(
-        await parseDocx(
-          await buildDocx({
-            bodyXml: STAY + p('First clause.') + mark(ABE) + p('Last clause.'),
-            headerXml: p('Draft contract') + mark(ABE) + p('Second line'),
-          }),
+  it('an empty paragraph that is only a tracked paragraph mark stays under its author', async () => {
+    const mark = (who: string) =>
+      `<w:p><w:pPr><w:rPr><w:ins w:id="8" ${who}/></w:rPr></w:pPr></w:p>`
+    const result = await compareDocuments(
+      await parseDocx(
+        await buildDocx({
+          bodyXml: STAY + p('First clause.') + mark(ABE) + p('Last clause.'),
+          headerXml: p('Draft contract') + mark(ABE) + p('Second line'),
+        }),
+      ),
+      await parseDocx(
+        await buildDocx({
+          bodyXml: STAY + p('First clause.') + p('Last clause.') + mark(BEA) + p('The end.'),
+          headerXml: p('Draft contract') + p('Second line') + mark(BEA) + p('Third line'),
+        }),
+      ),
+      { author: LABEL, date: DATE, keepRevisions: true },
+    )
+    // the original's two marks (body and header) are what the status line counts
+    expect(result.summary.carried).toBe(2)
+    const zip = await JSZip.loadAsync(result.bytes)
+    for (const part of ['word/document.xml', 'word/header1.xml']) {
+      const xml = (await zip.file(part)?.async('string')) ?? ''
+      const marks = [
+        ...xml.matchAll(
+          /<w:p><w:pPr><w:rPr>((?:<w:(?:ins|del) [^>]*\/>)+)<\/w:rPr><\/w:pPr><\/w:p>/g,
         ),
-        await parseDocx(
-          await buildDocx({
-            bodyXml: STAY + p('First clause.') + p('Last clause.') + mark(BEA) + p('The end.'),
-            headerXml: p('Draft contract') + p('Second line') + mark(BEA) + p('Third line'),
-          }),
-        ),
-        { author: LABEL, date: DATE, keepRevisions: true },
-      )
-      // the original's two marks (body and header) are what the status line counts
-      expect(result.summary.carried).toBe(2)
-      const zip = await JSZip.loadAsync(result.bytes)
-      for (const part of ['word/document.xml', 'word/header1.xml']) {
-        const xml = (await zip.file(part)?.async('string')) ?? ''
-        const marks = [
-          ...xml.matchAll(
-            /<w:p><w:pPr><w:rPr>((?:<w:(?:ins|del) [^>]*\/>)+)<\/w:rPr><\/w:pPr><\/w:p>/g,
-          ),
-        ]
-        expect(marks.map((m) => /w:author="([^"]+)"/.exec(m[1]!)?.[1]).sort()).toEqual([
-          'Abe Origin',
-          'Bea Revise',
-        ])
-        expect(marks.every((m) => (m[1]!.match(/<w:/g) ?? []).length === 1)).toBe(true)
-        const ids = [...xml.matchAll(/<w:(?:ins|del) w:id="(\d+)"/g)].map((m) => m[1])
-        expect(new Set(ids).size).toBe(ids.length)
-      }
-    },
-  )
+      ]
+      expect(marks.map((m) => /w:author="([^"]+)"/.exec(m[1]!)?.[1]).sort()).toEqual([
+        'Abe Origin',
+        'Bea Revise',
+      ])
+      expect(marks.every((m) => (m[1]!.match(/<w:/g) ?? []).length === 1)).toBe(true)
+      const ids = [...xml.matchAll(/<w:(?:ins|del) w:id="(\d+)"/g)].map((m) => m[1])
+      expect(new Set(ids).size).toBe(ids.length)
+    }
+  })
 
   it('nothing either side tracks, combining gives what comparing gives', async () => {
     const pair = [

@@ -29,10 +29,11 @@ const RUN_CONTAINERS = new Set([
   'w:sdtContent',
 ])
 
-function markerXml(mark: BlockRevisionMark): string {
+/** the empty w:ins or w:del of a paragraph mark or row, an open tag's text otherwise */
+export function markerXml(mark: BlockRevisionMark): string {
   return (
     `<w:${mark.kind} w:id="${escapeXmlAttr(mark.id ?? '0')}"` +
-    ` w:author="${escapeXmlAttr(mark.author)}"` +
+    ` w:author="${escapeXmlAttr(mark.author ?? '')}"` +
     (mark.date ? ` w:date="${escapeXmlAttr(mark.date)}"` : '') +
     (mark.dateUtc ? ` w16du:dateUtc="${escapeXmlAttr(mark.dateUtc)}"` : '') +
     '/>'
@@ -241,6 +242,42 @@ function markParagraphMark(pInner: string, mark: BlockRevisionMark): string {
     pPrXml = parts.open + pPrChildren.map((c) => c.xml).join('') + parts.close
   }
   return children.map((c, i) => (i === pPrIndex ? pPrXml : c.xml)).join('')
+}
+
+const MARK_TAGS = { ins: ['w:ins', 'w:moveTo'], del: ['w:del', 'w:moveFrom'] }
+
+/**
+ * A paragraph's w:pPr ('' without one) with the tracked changes its mark has: null takes one
+ * away, undefined leaves it. A change that is there already keeps its bytes; the save gives a
+ * new one its id.
+ */
+export function setMarkRevisions(
+  pPr: string,
+  marks: { ins?: RevisionInfo | null; del?: RevisionInfo | null },
+): string {
+  let out = pPr
+  for (const kind of ['ins', 'del'] as const) {
+    const info = marks[kind]
+    if (info === undefined) continue
+    let held = false
+    const settled = editChild(out, 'w:pPr', (inner) =>
+      editChild(inner, 'w:rPr', (rPr) =>
+        splitXmlChildren(rPr)
+          .filter(({ name, xml }) => {
+            if (!MARK_TAGS[kind].includes(name)) return true
+            const attrs = attrsOfTag(xml)
+            const same =
+              (attrs['w:author'] ?? '') === info?.author && attrs['w:date'] === info?.date
+            held ||= same
+            return same
+          })
+          .map(({ xml }) => xml)
+          .join(''),
+      ),
+    )
+    out = info && !held ? markParagraphMark(settled, { ...info, kind, id: info.id ?? '' }) : settled
+  }
+  return out
 }
 
 /**

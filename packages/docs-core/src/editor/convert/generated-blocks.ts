@@ -5,6 +5,7 @@ import {
   firstElement,
   mergePPrFormat,
   parseLazyMediaUrl,
+  setMarkRevisions,
   setPPrChange,
   stripPPrChange,
   symbolGlyph,
@@ -14,6 +15,7 @@ import {
   type InlineSdt,
   type NewImage,
   type ParaFormat,
+  type RevisionInfo,
   type Run,
 } from '@gladoffice/docx-engine'
 import { symbolFontCovers } from '../../font-check'
@@ -24,7 +26,6 @@ import type { PmMark, PmNode } from '../convert'
 import { WRAPPER_MARKS } from './to-pm-inline'
 import { keptKey, keptLink, keptRun } from './run-kept'
 import { indentSame, normalizedFormat } from './signatures'
-import { stripTrackMarker } from '../revision-fields'
 
 /**
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
@@ -52,7 +53,7 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
       return
     let built = mergePPrFormat('', generated.format, original.format)
     if (generated.pPrChange) built = setPPrChange(built, generated.pPrChange)
-    generated.rawPPr = built
+    generated.rawPPr = withMarks(built, generated)
     return
   }
   if (!structureSame) {
@@ -76,10 +77,14 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
   } else if (generated.pPrChange) {
     rawPPr = setPPrChange(rawPPr, generated.pPrChange)
   }
-  // only list items carry the mark into the editor (to-pm.ts), so only theirs can be accepted
-  if (original.type === 'listItem' && original.paraMarkIns && !generated.paraMarkIns)
-    rawPPr = stripParaMarkIns(rawPPr)
-  generated.rawPPr = rawPPr
+  generated.rawPPr = withMarks(rawPPr, generated)
+}
+
+/** `rawPPr` with the tracked changes the editor holds for the paragraph's mark */
+function withMarks(rawPPr: string, { paraMarkIns, paraMarkDel }: GeneratedBlock): string {
+  const read = (json: string | null | undefined): RevisionInfo | null =>
+    json ? (JSON.parse(json) as RevisionInfo) : null
+  return setMarkRevisions(rawPPr, { ins: read(paraMarkIns), del: read(paraMarkDel) })
 }
 
 /** paragraph settings the editor shows or ignores but never sets */
@@ -108,14 +113,6 @@ function unmodelledFormat(
   if (original.shadingFill === edited?.shadingFill) kept.push('shadingPattern')
   return Object.fromEntries(
     kept.flatMap((key) => (original[key] === undefined ? [] : [[key, original[key]]])),
-  )
-}
-
-/** an accepted inserted or moved-here paragraph mark: the marker leaves the mark's w:rPr */
-function stripParaMarkIns(rawPPr: string): string {
-  return rawPPr.replace(
-    /<w:rPr>[\s\S]*?<\/w:rPr>/,
-    (rPr) => stripTrackMarker(stripTrackMarker(rPr, 'w:ins', 'w:rPr'), 'w:moveTo', 'w:rPr') ?? '',
   )
 }
 
@@ -222,9 +219,12 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
         }
       })()
     : undefined
+  const marks = {
+    paraMarkIns: (node.attrs?.paraMarkIns as string | null | undefined) ?? null,
+    paraMarkDel: (node.attrs?.paraMarkDel as string | null | undefined) ?? null,
+  }
   if (node.type === 'docHeading') {
     const pPrChange = node.attrs?.pPrChange as string | null | undefined
-    const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']
     return {
       type: 'heading',
       level: Number(node.attrs?.level) || 1,
@@ -238,14 +238,13 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
       runs,
       ...(sdtShell ? { sdtShell } : {}),
       ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
-      ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
+      ...marks,
     }
   }
   if (node.type === 'docListItem') {
     const numId = node.attrs?.numId as string | null
     if (numId) {
       const pPrChange = node.attrs?.pPrChange as string | null | undefined
-      const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']
       return {
         type: 'listItem',
         styleId: (node.attrs?.styleId as string) ?? undefined,
@@ -262,8 +261,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
         runs,
         ...(sdtShell ? { sdtShell } : {}),
         ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
-        ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
-        ...(node.attrs?.paraMarkIns ? { paraMarkIns: JSON.stringify(node.attrs.paraMarkIns) } : {}),
+        ...marks,
       }
     }
     // list item without a docx numbering id degrades to a plain paragraph with marker
@@ -280,7 +278,6 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   }
   // pPrChange: propagate to GeneratedBlock so applyRawPPr can strip it when accepted
   const pPrChange = node.attrs?.pPrChange as string | null | undefined
-  const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']
   return {
     type: 'paragraph',
     styleId: (node.attrs?.styleId as string) ?? undefined,
@@ -293,7 +290,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
     ...(sdtShell ? { sdtShell } : {}),
     // carry pPrChange through: null means "user accepted/rejected, strip from rawPPr"
     ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
-    ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
+    ...marks,
   }
 }
 

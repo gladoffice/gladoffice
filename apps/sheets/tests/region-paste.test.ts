@@ -181,6 +181,133 @@ it("Excel's number formats stay where their text has no mark another region read
   expect(['B2', 'C2', 'D2'].map(g.shown)).toEqual(['02134', '5 kg', '1.234'])
 })
 
+/** One row as Excel's HTML writes it: each cell's text and its number format in CSS. */
+const excelRow = (...cells: [text: string, format: string][]) =>
+  '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><style>td{mso-number-format:General}' +
+  cells.map(([, format], i) => `.x${i}{mso-number-format:${format}}`).join('') +
+  `</style><table><tr>${cells.map(([text], i) => `<td class="x${i}">${text}</td>`).join('')}</tr></table></html>`
+
+it("cells of Excel's Text columns stay text and keep the format", async () => {
+  const texts = ['1.10', '1/2', '007', 'TRUE', '=1+2', 'Apfel']
+  const html = excelRow(...texts.map((text): [string, string] => [text, '"\\@"']))
+  const addresses = ['B2', 'C2', 'D2', 'E2', 'F2', 'G2']
+  for (const region of [undefined, 'DE']) {
+    const g = await grid(region)
+    g.sheet.getRange('C2').setNumberFormat('0.00')
+    await g.paste('B2', '', html)
+    expect(addresses.map((address) => g.raw(address)?.v)).toEqual(texts)
+    expect(addresses.map((address) => g.sheet.getRange(address).getNumberFormat())).toEqual(
+      texts.map(() => '@'),
+    )
+    await g.undo()
+    expect(g.sheet.getRange('C2').getNumberFormat()).toBe('0.00')
+    // Paste Values leaves the cell's format, and the text a text
+    await g.pasteAs('B2', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE)
+    expect(addresses.map((address) => g.raw(address)?.v)).toEqual(texts)
+    expect(g.sheet.getRange('C2').getNumberFormat()).toBe('0.00')
+    // All except borders leaves nothing of the way the format came
+    await g.pasteAs('B4', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_BESIDES_BORDER)
+    expect(g.raw('B4')).toMatchObject({ v: '1.10' })
+    expect(g.raw('B4')?.custom ?? null).toBeNull()
+    await g.pasteAs('B6', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_FORMAT)
+    expect(['B6', 'C6', 'G6'].map((at) => g.sheet.getRange(at).getNumberFormat())).toEqual([
+      '@',
+      '@',
+      '@',
+    ])
+    expect(g.raw('C6')?.v ?? null).toBeNull()
+  }
+})
+
+/** A cell as Google Sheets and LibreOffice (26.2) mark it; type 2 is a text, 3 a number. */
+const marked = (text: string, type: number, more = '') =>
+  `<td ${more} data-sheets-value='${JSON.stringify({ 1: type, 2: text })}'>${text}</td>`
+
+it('text cells of Google Sheets and LibreOffice stay text, their numbers numbers', async () => {
+  const texts = ['1.10', '1/2', '007', 'TRUE', '=1+2', 'Apfel']
+  const row = texts.map((text) => marked(text, 2)).join('')
+  const html = `<table><tr>${row}${marked('7', 3)}<td sdval="8" sdnum="1033;">8</td></tr></table>`
+  const addresses = ['B2', 'C2', 'D2', 'E2', 'F2', 'G2']
+  for (const region of [undefined, 'DE']) {
+    const g = await grid(region)
+    g.sheet.getRange('C2').setNumberFormat('0.00')
+    await g.paste('B2', '', html)
+    expect(addresses.map((address) => g.raw(address)?.v)).toEqual(texts)
+    expect(g.raw('F2')?.f ?? null).toBeNull()
+    // a text in a General cell: what is typed there next is read again
+    expect(g.sheet.getRange('D2').getNumberFormat()).not.toBe('@')
+    expect(['H2', 'I2'].map((address) => g.raw(address))).toMatchObject([
+      { v: 7, t: CellValueType.NUMBER },
+      { v: 8, t: CellValueType.NUMBER },
+    ])
+    await g.undo()
+    expect(g.raw('B2')?.v ?? null).toBeNull()
+    await g.pasteAs('B2', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE)
+    expect(addresses.map((address) => g.raw(address)?.v)).toEqual(texts)
+    expect(g.sheet.getRange('C2').getNumberFormat()).toBe('0.00')
+  }
+})
+
+it('the Text format of Google Sheets and LibreOffice comes along', async () => {
+  const g = await grid('DE')
+  const google = marked('1.10', 2, `data-sheets-numberformat='{"1":1}'`)
+  const libre = '<td align="left" sdnum="1033;0;@">1/2</td>'
+  await g.paste('B2', '', `<table><tr>${google}${libre}</tr></table>`)
+  expect(['B2', 'C2'].map((address) => g.raw(address)?.v)).toEqual(['1.10', '1/2'])
+  expect(['B2', 'C2'].map((at) => g.sheet.getRange(at).getNumberFormat())).toEqual(['@', '@'])
+})
+
+it('a text in a column formatted as Text stays text, whatever it looks like', async () => {
+  const g = await grid('DE')
+  g.sheet.setColumnDefaultStyle(1, { n: { pattern: '@' } })
+  g.sheet.getRange('B3').setFormula('=1+1')
+  await g.paste('B2', 'TRUE\n=1+2\n1.10\n')
+  const cells = ['TRUE', '=1+2', '1.10'].map((v) => ({ v, t: CellValueType.STRING }))
+  expect(['B2', 'B3', 'B4'].map(g.raw)).toMatchObject(cells)
+  expect(g.raw('B3')?.f ?? null).toBeNull()
+  await g.paste('B5', 'TRUE')
+  expect(g.raw('B5')).toMatchObject({ v: 'TRUE', t: CellValueType.STRING })
+})
+
+it("a date with hyphens is read in the Region's order, or its Excel format's", async () => {
+  for (const region of ['IN', 'NL', 'DE']) {
+    const g = await grid(region)
+    const dayFirst = '"dd\\-mm\\-yyyy"'
+    await g.paste(
+      'B2',
+      '',
+      excelRow(
+        ['01-05-2024', dayFirst],
+        ['25-05-2024', dayFirst],
+        ['01-05-2024', 'General'],
+        ['05-01-2024', '"mm\\-dd\\-yyyy"'],
+      ),
+    )
+    const cells = ['B2', 'C2', 'D2', 'E2']
+    expect(cells.map((at) => g.raw(at)?.v)).toEqual([45413, 45437, 45413, 45413])
+    expect(['B2', 'E2'].map(g.shown)).toEqual(['01-05-2024', '05-01-2024'])
+  }
+})
+
+it("a number Excel's format draws in the Region keeps that format", async () => {
+  const g = await grid('DE')
+  const kg = '"0\\.0\\0022 kg\\0022"'
+  await g.paste(
+    'B2',
+    '',
+    excelRow(
+      ['1,5 kg', kg],
+      ['1,50', 'Fixed'],
+      ['2,50', '"0\\.00"'],
+      ['01.05.2024', '"dd\\.mm\\.yyyy"'],
+    ),
+  )
+  expect(['B2', 'C2', 'D2', 'E2'].map((address) => g.raw(address)?.v)).toEqual([
+    1.5, 1.5, 2.5, 45413,
+  ])
+  expect(['B2', 'D2', 'E2'].map(g.shown)).toEqual(['1,5 kg', '2,50', '01.05.2024'])
+})
+
 it('Britain reads a plus, a month in words and a month with its year', async () => {
   const g = await grid('GB')
   await g.paste('B2', '+1.25%\nMay 5, 2024\n1/2024\n')

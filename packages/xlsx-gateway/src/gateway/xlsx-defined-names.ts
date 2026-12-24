@@ -12,7 +12,7 @@ import {
   definedNameMarkup,
   definedNameSpans,
   withoutEmptyWorkbookChild,
-} from './xlsx-workbook-xml'
+} from '../glad/xlsx-workbook-xml'
 
 export class DefinedNameError extends Error {}
 
@@ -30,11 +30,13 @@ export interface DefinedNamesState {
 
 /// Excel name rules (simplified): starts with a letter, `_`, or `\`;
 /// continues with letters, digits, `_`, `.`, or `\`; must not look like an
-/// A1 or R1C1 cell reference. Letters are Unicode — Excel accepts CJK names,
-/// and Create from Selection builds them from localized headers, so this
-/// must accept everything definedNameFromLabel produces.
+/// A1 or R1C1 cell reference (the lone letters R and C included: they are
+/// R1C1 shorthand for the current row and column). Letters are Unicode —
+/// Excel accepts CJK names, and Create from Selection builds them from
+/// localized headers, so this must accept everything definedNameFromLabel
+/// produces.
 const NAME_PATTERN = /^[\p{L}_\\][\p{L}\p{N}_.\\]*$/u
-const CELL_REF_PATTERN = /^(?:[A-Za-z]{1,3}[0-9]+|[Rr][0-9]*[Cc][0-9]*)$/
+const CELL_REF_PATTERN = /^(?:[A-Za-z]{1,3}[0-9]+|[Rr][0-9]*[Cc][0-9]*|[RrCc])$/
 
 export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesState): string {
   // Same name may repeat across different scopes, never within one.
@@ -90,15 +92,61 @@ export function isUnmodeledDefinedName(element: {
   return element.name.startsWith('_xlnm') || element.hidden
 }
 
+/**
+ * Append entries to the workbook's `<definedNames>` section, creating the
+ * section where there is none.
+ *
+ * Shared with the redaction mirror (`applyRedactionNameMirror`), which writes
+ * into the same section with a different idea of what an entry means. The
+ * schema order is the fiddly part — `<definedNames>` follows `<sheets>`, but
+ * only after `<functionGroups>` and `<externalReferences>` when those are
+ * present — so it is done once here rather than twice.
+ */
+export function appendDefinedNames(workbookXml: string, additions: string): string {
+  const section = /<definedNames\b[^>]*>([\s\S]*?)<\/definedNames>|<definedNames\b[^>]*\/>/.exec(
+    workbookXml,
+  )
+  if (section) {
+    const inner = (section[1] ?? '') + additions
+    const replacement = inner === '' ? '' : `<definedNames>${inner}</definedNames>`
+    return (
+      workbookXml.slice(0, section.index) +
+      replacement +
+      workbookXml.slice(section.index + section[0].length)
+    )
+  }
+  if (additions === '') return workbookXml
+  // Schema order: definedNames follows sheets (and functionGroups/externalReferences).
+  const anchor = /<\/sheets>|<sheets\b[^>]*\/>/.exec(workbookXml)
+  if (!anchor) throw new DefinedNameError('workbook.xml has no sheets element.')
+  const groups = /<functionGroups\b[^>]*>[\s\S]*?<\/functionGroups>|<functionGroups\b[^>]*\/>/.exec(
+    workbookXml,
+  )
+  const externals =
+    /<externalReferences\b[^>]*>[\s\S]*?<\/externalReferences>|<externalReferences\b[^>]*\/>/.exec(
+      workbookXml,
+    )
+  let at = externals ? externals.index + externals[0].length : anchor.index + anchor[0].length
+  // functionGroups only counts when externalReferences is absent: the later
+  // element is the one the section must follow
+  if (!externals && groups) at = groups.index + groups[0].length
+  return `${workbookXml.slice(0, at)}<definedNames>${additions}</definedNames>${workbookXml.slice(at)}`
+}
+
+/** Shared by table names, which follow the same rules (minus the `_xlnm` reservation). */
+export function isValidDefinedName(name: string): boolean {
+  return (
+    name.length > 0 &&
+    name.length <= 255 &&
+    NAME_PATTERN.test(name) &&
+    !CELL_REF_PATTERN.test(name) &&
+    name.toLowerCase() !== 'true' &&
+    name.toLowerCase() !== 'false'
+  )
+}
+
 function validateName(name: string): void {
-  if (
-    name.length === 0 ||
-    name.length > 255 ||
-    !NAME_PATTERN.test(name) ||
-    CELL_REF_PATTERN.test(name) ||
-    name.toLowerCase() === 'true' ||
-    name.toLowerCase() === 'false'
-  ) {
+  if (!isValidDefinedName(name)) {
     throw new DefinedNameError(`"${name}" is not a valid defined name.`)
   }
   if (name.startsWith('_xlnm')) {
@@ -106,6 +154,14 @@ function validateName(name: string): void {
   }
 }
 
-function escapeXmlText(input: string): string {
+export function unescapeXml(input: string): string {
+  return input
+    .replaceAll('&quot;', '"')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&')
+}
+
+export function escapeXmlText(input: string): string {
   return input.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }

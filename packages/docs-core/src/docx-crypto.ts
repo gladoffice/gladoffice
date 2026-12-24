@@ -11,6 +11,7 @@ import { sha1 } from '@noble/hashes/legacy.js'
 import { sha256, sha384, sha512 } from '@noble/hashes/sha2.js'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { inSlices } from '@gladoffice/platform/slices'
+import { nextTask } from '@gladoffice/platform/yield-to-main'
 
 type DocxCryptoFailure = 'wrong-password' | 'unsupported' | 'damaged'
 export class DocxCryptoError extends Error {
@@ -20,6 +21,10 @@ export class DocxCryptoError extends Error {
   ) {
     super(message)
     this.name = 'DocxCryptoError'
+  }
+  /** told, never offered for a bug report (`isInputError`); a damaged file is */
+  get input(): boolean {
+    return this.reason === 'unsupported'
   }
 }
 
@@ -31,6 +36,11 @@ export interface DecryptedDocx {
 }
 
 const SEGMENT = 4096
+/**
+ * Segments between two returns to the event loop, about 5 ms: Chromium answers WebCrypto calls in
+ * a row within one task, 0.9 s at 40 MB.
+ */
+const SEGMENTS_A_TASK = 64
 const NS_ENCRYPTION = 'http://schemas.microsoft.com/office/2006/encryption'
 const NS_PASSWORD = 'http://schemas.microsoft.com/office/2006/keyEncryptor/password'
 const NS_CERTIFICATE = 'http://schemas.microsoft.com/office/2006/keyEncryptor/certificate'
@@ -69,6 +79,9 @@ const padTo = (bytes: Uint8Array, block: number) =>
 const equal = (a: Uint8Array, b: Uint8Array) =>
   a.length === b.length && a.every((value, index) => value === b[index])
 const random = (size: number) => crypto.getRandomValues(new Uint8Array(size))
+/** A Node Buffer as an array of its own bytes: its `slice` shares memory, which holds others too. */
+const plainArray = (bytes: Uint8Array) =>
+  new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
 const buffer = (bytes: Uint8Array) => bytes.slice().buffer as ArrayBuffer
 
 async function aesKey(raw: Uint8Array): Promise<CryptoKey> {
@@ -161,10 +174,79 @@ interface Streams {
   info: Uint8Array
   pkg: Uint8Array
 }
+/**
+ * The encrypted package, and the compound file for cfb with nothing in the package's sectors:
+ * cfb makes a stream number by number, which held the page for 1.6 s at 40 MB (MS-CFB 2.2-2.6).
+ * Nothing for a small package or an odd file, which cfb then reads whole and judges.
+ */
+function takePackage(bytes: Uint8Array): { pkg: Uint8Array; rest: Uint8Array } | undefined {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const word = (at: number) => view.getInt32(at, true)
+  try {
+    const sectorSize = 1 << view.getUint16(30, true)
+    if (sectorSize !== 512 && sectorSize !== 4096) return undefined
+    const perSector = sectorSize / 4
+    const sectors = Math.ceil(bytes.length / sectorSize)
+    const place = (sector: number) => (sector + 1) * sectorSize
+    // the sectors of the allocation table: 109 in the header, more in sectors of their own
+    const table = Array.from({ length: 109 }, (_, index) => word(76 + index * 4))
+    for (let more = word(68); more >= 0 && table.length < sectors;)
+      for (let index = 0; index < perSector; index++) {
+        const value = word(place(more) + index * 4)
+        if (index < perSector - 1) table.push(value)
+        else more = value
+      }
+    const next = (sector: number) =>
+      word(place(table[Math.floor(sector / perSector)]!) + (sector % perSector) * 4)
+    const utf16le = new TextDecoder('utf-16le')
+    let entry = 0
+    for (
+      let dir = word(48), left = sectors;
+      dir >= 0 && left > 0 && !entry;
+      dir = next(dir), left--
+    )
+      for (let at = place(dir); at < place(dir + 1); at += 128)
+        if (utf16le.decode(bytes.subarray(at, at + 34)) === `${ENCRYPTED_PACKAGE}\0`) entry = at
+    const size = entry && view.getUint32(entry + 120, true)
+    if (size < 4096 || size > bytes.length) return undefined
+    const pkg = new Uint8Array(size)
+    const taken = new Uint8Array(sectors)
+    // neighbouring sectors are copied at once: a file has 80 000 of them at 40 MB
+    for (let at = 0, first = word(entry + 116); at < size;) {
+      let last = first
+      let end = at + sectorSize
+      let following = -1
+      for (taken[last] = 1; end < size; end += sectorSize) {
+        following = next(last)
+        if (following !== last + 1) break
+        taken[++last] = 1
+      }
+      const part = bytes.subarray(place(first), place(first) + Math.min(end, size) - at)
+      if (first < 0 || part.length < Math.min(end, size) - at) return undefined
+      pkg.set(part, at)
+      at = end
+      first = following
+    }
+    const none = new Uint8Array()
+    // all that cfb asks of an array
+    const rest = {
+      0: bytes[0],
+      1: bytes[1],
+      length: bytes.length,
+      slice: (from: number, to?: number) =>
+        taken[from / sectorSize - 1] ? none : bytes.slice(from, to),
+    }
+    return { pkg, rest: rest as unknown as Uint8Array }
+  } catch {
+    return undefined
+  }
+}
+
 function readStreams(bytes: Uint8Array): Streams {
+  const taken = takePackage(bytes)
   let container: CFB.CFB$Container
   try {
-    container = CFB.read(bytes, { type: 'array' })
+    container = CFB.read(taken?.rest ?? bytes, { type: 'array' })
   } catch (error) {
     throw Object.assign(new DocxCryptoError('damaged', 'The compound file cannot be read.'), {
       cause: error,
@@ -175,7 +257,7 @@ function readStreams(bytes: Uint8Array): Streams {
     return entry?.content ? new Uint8Array(entry.content as ArrayLike<number>) : null
   }
   const info = stream('EncryptionInfo')
-  const pkg = stream(ENCRYPTED_PACKAGE)
+  const pkg = taken?.pkg ?? stream(ENCRYPTED_PACKAGE)
   if (!info || !pkg) throw new DocxCryptoError('unsupported', 'No encrypted package.')
   return { container, info, pkg }
 }
@@ -283,6 +365,7 @@ async function decryptAgile(streams: Streams, password: string | undefined) {
     offset < body.length && offset < size;
     offset += SEGMENT, index++
   ) {
+    if (index % SEGMENTS_A_TASK === SEGMENTS_A_TASK - 1) await nextTask()
     const segment = body.subarray(offset, Math.min(body.length, offset + SEGMENT))
     parts.push(await cbcDecrypt(key, blockIv(keyData, keySalt, le32(index)), padTo(segment, 16)))
   }
@@ -375,7 +458,8 @@ async function encryptAgile(profile: AgileProfile, plain: Uint8Array) {
   new DataView(size.buffer).setUint32(0, plain.length % 2 ** 32, true)
   new DataView(size.buffer).setUint32(4, Math.floor(plain.length / 2 ** 32), true)
   const parts: Uint8Array[] = [size]
-  for (let offset = 0, index = 0; offset < plain.length; offset += SEGMENT, index++)
+  for (let offset = 0, index = 0; offset < plain.length; offset += SEGMENT, index++) {
+    if (index % SEGMENTS_A_TASK === SEGMENTS_A_TASK - 1) await nextTask()
     parts.push(
       await cbcEncrypt(
         key,
@@ -383,6 +467,7 @@ async function encryptAgile(profile: AgileProfile, plain: Uint8Array) {
         padTo(plain.subarray(offset, offset + SEGMENT), keyData.blockSize),
       ),
     )
+  }
   const pkg = concat(...parts)
   const hmacKey = random(keyData.hashSize)
   const keyHash = hashOf(keyData.hashAlgorithm) as Parameters<typeof hmac>[0]
@@ -457,7 +542,7 @@ export async function openUnasked<T extends { name: string; bytes: Uint8Array }>
  * one is `wrong-password`, so `unsupported` is known before anybody is asked.
  */
 export async function decryptDocx(bytes: Uint8Array, password?: string): Promise<DecryptedDocx> {
-  const streams = readStreams(bytes)
+  const streams = readStreams(plainArray(bytes))
   if (streams.info.length < 8) throw new DocxCryptoError('damaged', 'No encryption information.')
   const major = streams.info[0] | (streams.info[1] << 8)
   const minor = streams.info[2] | (streams.info[3] << 8)
@@ -473,7 +558,7 @@ export async function decryptDocx(bytes: Uint8Array, password?: string): Promise
   return {
     plain,
     async encrypt(next) {
-      const { info, pkg } = await encryptAgile(profile, next)
+      const { info, pkg } = await encryptAgile(profile, plainArray(next))
       return writeContainer(streams.container, info, pkg)
     },
   }

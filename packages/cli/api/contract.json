@@ -143,9 +143,10 @@
       "options": {
         "force": "switch",
         "out": "value",
+        "password": "value",
         "remove": "value"
       },
-      "usage": "clean <file.docx|xlsx|pptx> --remove <ids|defaults|all> [--out <path>] [--force]"
+      "usage": "clean <file.docx|xlsx|pptx> --remove <ids|defaults|all> [--out <path>] [--force] [--password <pw>]"
     },
     "convert": {
       "options": {
@@ -399,8 +400,10 @@
       "usage": "info <file> [--password <pw>]"
     },
     "inspect": {
-      "options": {},
-      "usage": "inspect <file.docx|xlsx|pptx> [--json]"
+      "options": {
+        "password": "value"
+      },
+      "usage": "inspect <file.docx|xlsx|pptx> [--password <pw>] [--json]"
     },
     "live": {
       "options": {
@@ -429,9 +432,10 @@
         "force": "switch",
         "on-missing": "value",
         "out": "value",
+        "password": "value",
         "split": "switch"
       },
-      "usage": "merge <template.docx|pptx|xlsx> --data <json-file|csv-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error]"
+      "usage": "merge <template.docx|pptx|xlsx> --data <json-file|csv-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error] [--password <pw>]"
     },
     "model3d": {
       "options": {
@@ -937,6 +941,9 @@
         "type": "string"
       },
       "out": {
+        "type": "string"
+      },
+      "password": {
         "type": "string"
       },
       "split": {
@@ -2784,6 +2791,16 @@
           },
           "byParagraph": {
             "type": "boolean"
+          },
+          "clickOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "delay": {
             "maximum": 10000,
@@ -6451,6 +6468,16 @@
           },
           "byParagraph": {
             "type": "boolean"
+          },
+          "clickOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "delay": {
             "maximum": 10000,
@@ -22933,6 +22960,14 @@
             "required": true,
             "type": "string"
           },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 13,
+            "minItems": 2,
+            "type": "array"
+          },
           "dataRange": {
             "required": true,
             "type": "string"
@@ -23620,7 +23655,23 @@
           },
           "pageFields": {
             "items": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "properties": {
+                    "field": {
+                      "required": true,
+                      "type": "string"
+                    },
+                    "item": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
             },
             "maxItems": 4,
             "type": "array"
@@ -23664,9 +23715,21 @@
                     "count",
                     "average",
                     "max",
-                    "min"
+                    "min",
+                    "product",
+                    "countNums",
+                    "stdDev",
+                    "stdDevp",
+                    "var",
+                    "varp"
                   ],
                   "required": true,
+                  "type": "string"
+                },
+                "baseField": {
+                  "type": "string"
+                },
+                "baseItem": {
                   "type": "string"
                 },
                 "field": {
@@ -23676,6 +23739,9 @@
                 "formula": {
                   "type": "string"
                 },
+                "name": {
+                  "type": "string"
+                },
                 "numFmt": {
                   "type": "string"
                 },
@@ -23683,7 +23749,12 @@
                   "enum": [
                     "percentOfTotal",
                     "percentOfRow",
-                    "percentOfCol"
+                    "percentOfCol",
+                    "index",
+                    "percentOf",
+                    "difference",
+                    "percentDiff",
+                    "runTotal"
                   ],
                   "type": "string"
                 }
@@ -25260,6 +25331,28 @@
           }
         },
         "group": "layout"
+      },
+      "moveRange": {
+        "aliases": [
+          "move_range"
+        ],
+        "fields": {
+          "sheet": {
+            "type": "string"
+          },
+          "source": {
+            "required": true,
+            "type": "string"
+          },
+          "sourceSheet": {
+            "type": "string"
+          },
+          "target": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "content"
       },
       "moveSheet": {
         "aliases": [
@@ -32742,6 +32835,9 @@
         "out": {
           "type": "string"
         },
+        "password": {
+          "type": "string"
+        },
         "remove": {
           "required": true,
           "type": "string"
@@ -33773,6 +33869,9 @@
         "out": {
           "type": "string"
         },
+        "password": {
+          "type": "string"
+        },
         "to": {
           "type": "string"
         }
@@ -33930,6 +34029,9 @@
         "file": {
           "required": true,
           "type": "string"
+        },
+        "password": {
+          "type": "string"
         }
       }
     },
@@ -33994,6 +34096,9 @@
         },
         "out": {
           "required": true,
+          "type": "string"
+        },
+        "password": {
           "type": "string"
         },
         "split": {
@@ -35377,6 +35482,7 @@
     "option_ignored",
     "other_sheets_not_exported",
     "parse",
+    "password_removed",
     "pdf_export",
     "pictures_dropped",
     "pictures_not_converted",

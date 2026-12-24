@@ -220,21 +220,56 @@ describe('cut and paste inside one document', () => {
     }
   })
 
-  it('Docs cut and paste keeps a bookmark', async () => {
-    const controller = await open(
-      para(`<w:bookmarkStart w:id="40" w:name="here"/>${run('Target')}<w:bookmarkEnd w:id="40"/>`),
-    )
-    const { editor } = controller
-    // the paragraph with its mark: of the text alone, the bookmark stays with the empty line
+  const BOOKMARKED = para(
+    `<w:bookmarkStart w:id="40" w:name="here"/>${run('Target')}<w:bookmarkEnd w:id="40"/>`,
+  )
+  /** the bookmarked paragraph's text, `whole` with the mark before it */
+  function selectBookmarked(editor: Editor, whole: boolean) {
     const { doc } = editor.state
     const start = doc.child(0).nodeSize
-    select(editor, start - 1, start + doc.child(1).nodeSize - 1)
+    select(editor, whole ? start - 1 : start + 1, start + doc.child(1).nodeSize - 1)
+  }
+  it.each([
+    ['a bookmark', true],
+    ['a bookmark when its text alone is cut', false],
+  ])('Docs cut and paste keeps %s', async (_name, whole) => {
+    const controller = await open(BOOKMARKED)
+    const { editor } = controller
+    selectBookmarked(editor, whole)
     const held = take(editor, 'cut')
     toEnd(editor)
     paste(editor, held)
     const { tail, xml } = await saved(controller)
     expect(tail).toContain('w:name="here"')
     expect(xml.split('w:name="here"')).toHaveLength(2)
+  })
+
+  it('Docs paste of cut text into other text takes its bookmark along, and Undo gives it back', async () => {
+    const controller = await open(BOOKMARKED)
+    const { editor } = controller
+    const named = () => {
+      const found: unknown[] = []
+      editor.state.doc.forEach(
+        (n) => n.attrs.bookmarks && found.push([n.textContent, n.attrs.bookmarks]),
+      )
+      return found
+    }
+    selectBookmarked(editor, false)
+    const held = take(editor, 'cut')
+    selectIn(editor, 'Closing')
+    act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
+    paste(editor, held)
+    expect(named()).toEqual([['CTargetlosing', ['here']]])
+    act(() => editor.commands.undo())
+    expect(named()).toEqual([['', ['here']]])
+  })
+
+  it('Docs paste of cut text back on its own line keeps its bookmark', async () => {
+    const controller = await open(BOOKMARKED)
+    const { editor } = controller
+    selectBookmarked(editor, false)
+    paste(editor, take(editor, 'cut'))
+    expect(editor.state.doc.child(1).attrs.bookmarks).toEqual(['here'])
   })
 
   it('Docs cut and paste of a chart saves the data changed before and after', async () => {
@@ -569,7 +604,8 @@ describe('tokens of another copy', () => {
     selectBlocks(editor, 1, 3)
     const held = take(editor, 'copy')
     expect(held.html).toContain('Kept')
-    expect(held.html.replace(/ data-docs-clip="\w+"/, '')).not.toMatch(/secret|Bob|c1/)
+    // the random token may hold any two hex digits
+    expect(held.html.replace(/data-docs-clip="\w+"/, '')).not.toMatch(/secret|Bob|c1/)
     expect(held.text.split(/\n+/)).toEqual(['Kept', 'last'])
     toEnd(editor)
     paste(editor, held)

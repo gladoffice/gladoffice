@@ -3,7 +3,7 @@
 // through Open with and saves back as JSON; a workbook exports as one HTML page.
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
-import { dropFile, editor, fallbackFileApis, fileMenuItem } from './helpers'
+import { dropFile, editor, fallbackFileApis, fileMenuItem, SAVE_ITEM } from './helpers'
 import { cell, openSheet } from './sheets-helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -46,7 +46,7 @@ test('a JSON list opens in Sheets through Open with and saves back as JSON', asy
   await page.keyboard.type('label')
   await page.keyboard.press('Enter')
   await expect.poll(() => cell(sheets, 'A1')).toBe('label')
-  const saved = await downloaded(page, info, () => fileMenuItem(page, /^Save(?! As)/))
+  const saved = await downloaded(page, info, () => fileMenuItem(page, SAVE_ITEM))
   expect(saved.name).toBe('People.json')
   expect(saved.text.startsWith('[')).toBe(true)
   expect(JSON.parse(saved.text)).toEqual([

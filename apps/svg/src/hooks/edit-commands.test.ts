@@ -12,8 +12,16 @@ import { mountApp, stubCanvasLayout } from './test/app-testing'
 
 // the layer menu and the shape handles load on first use (lazy-parts.ts): here at once
 beforeAll(loadLazyParts)
-beforeEach(stubCanvasLayout)
+beforeEach(() => {
+  stubCanvasLayout()
+  // the menu's Paste may read the clipboard, which shows a page no mark of the copied layers
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { read: async () => [] },
+  })
+})
 afterEach(() => {
+  Reflect.deleteProperty(navigator, 'clipboard')
   vi.restoreAllMocks()
   document.body.replaceChildren()
 })

@@ -357,7 +357,11 @@ import {
   type VmlGroupScale,
   type VmlOrigin,
 } from './parse-vml'
-import { readParagraphRevision, readTableRevision } from './glad/block-revision-xml'
+import {
+  paragraphRevisionXml,
+  readParagraphRevision,
+  readTableRevision,
+} from './glad/block-revision-xml'
 import { placeByKeyword, placeWrappingBox } from './glad/box-position'
 import { inlineComputedFieldResults } from './glad/computed-fields'
 import { diagramFrames } from './glad/diagram-frames'
@@ -1325,8 +1329,9 @@ async function buildBlock(
   xml: string,
   ctx: BuildContext,
   zoteroField?: ZoteroFieldParagraph,
+  asRuns = false,
 ): Promise<Block> {
-  const block = await buildBlockOf(el, index, xml, ctx, zoteroField)
+  const block = await buildBlockOf(el, index, xml, ctx, zoteroField, asRuns)
   // a picture paragraph inserted or deleted as a whole (its runs in w:ins /
   // w:del, its mark marked too) is a block revision: hidden in No Markup,
   // removed or kept as a unit by Accept / Reject
@@ -1343,6 +1348,7 @@ async function buildBlockOf(
   xml: string,
   ctx: BuildContext,
   zoteroField?: ZoteroFieldParagraph,
+  asRuns = false,
 ): Promise<Block> {
   const base = { id: `b${index}`, docxIndex: index, originalXml: xml }
 
@@ -1355,13 +1361,6 @@ async function buildBlockOf(
     if (child) {
       // the wrapper is the deletion: the text it holds reads as the block's own
       const childXml = el.name === 'w:del' ? liveTextOfDeletedBlock(child.xml) : child.xml
-      // wrapper offsets keep sectionAt on the right section for the inner block
-      const inner = await buildBlock(
-        { name: child.name, start: el.start, end: el.end },
-        index,
-        childXml,
-        ctx,
-      )
       let revisionAttrs: Record<string, string> = {}
       try {
         const parsed = xmlParser.parse(xml) as XNode[]
@@ -1370,23 +1369,35 @@ async function buildBlockOf(
       } catch {
         /* malformed wrapper remains a protected passthrough */
       }
-      inner.originalXml = xml
-      inner.blockRevision = {
-        kind: el.name === 'w:ins' ? 'ins' : 'del',
+      const mark = {
+        kind: el.name === 'w:ins' ? ('ins' as const) : ('del' as const),
         author: revisionAttrs['w:author'] ?? '',
         ...(revisionAttrs['w:date'] ? { date: revisionAttrs['w:date'] } : {}),
         ...(revisionAttrs['w16du:dateUtc'] ? { dateUtc: revisionAttrs['w16du:dateUtc'] } : {}),
         ...(revisionAttrs['w:id'] ? { id: revisionAttrs['w:id'] } : {}),
       }
+      const paragraph = paragraphRevisionXml(child.xml, mark)
+      // wrapper offsets keep sectionAt on the right section for the inner block
+      const inner = await buildBlock(
+        { name: child.name, start: el.start, end: el.end },
+        index,
+        paragraph ?? childXml,
+        ctx,
+      )
+      inner.originalXml = xml
+      if (!paragraph) inner.blockRevision = mark
       return inner
     }
   }
 
-  if (el.name === 'w:p' || el.name === 'w:tbl') {
-    // a whole paragraph or table inserted or deleted, in Word's form: its runs and rows marked
+  if (!asRuns && (el.name === 'w:p' || el.name === 'w:tbl')) {
+    // a whole picture, equation or table inserted or deleted, in Word's form: its runs and rows
+    // marked. Text keeps the change on its runs and its paragraph mark.
     const revised = el.name === 'w:p' ? readParagraphRevision(xml) : readTableRevision(xml)
     if (revised) {
       const inner = await buildBlock(el, index, revised.plainXml, ctx, zoteroField)
+      if (inner.runs && ['paragraph', 'heading', 'listItem'].includes(inner.type))
+        return buildBlock(el, index, xml, ctx, zoteroField, true)
       inner.originalXml = xml
       inner.blockRevision = revised.mark
       return inner
@@ -3108,6 +3119,8 @@ function buildTextParagraph(
     if (a['w:date']) info.date = a['w:date']
     if (a['w16du:dateUtc']) info.dateUtc = a['w16du:dateUtc']
     if (a['w:id']) info.id = a['w:id']
+    // a mark does not say which move it goes with
+    if (tag.startsWith('w:move')) info.move = ''
     return info
   }
   const paraMarkDel = paraMarkRevision('w:del') ?? paraMarkRevision('w:moveFrom')
@@ -7208,6 +7221,7 @@ function extractCell(
         )
       : null
     const cellPPrChange = pPrChangeInfoOf(pPr, ctx)
+    const paraMarkIns = paraMarkInserted(pPr)
     richParas.push({
       ...format,
       ...(cellPPrChange ? { pPrChange: JSON.stringify(cellPPrChange) } : {}),
@@ -7223,7 +7237,7 @@ function extractCell(
       ...(markSz ? { markSizeHalfPoints: markSz } : {}),
       ...(cellRef ? markPaintOf(eff, pPr) : {}),
       ...(list ? { list } : {}),
-      ...(paraMarkInserted(pPr) ? { paraMarkIns: true as const } : {}),
+      ...(paraMarkIns ? { paraMarkIns } : {}),
       ...(controls.has(block) ? { control: controls.get(block)! } : {}),
       runs,
     })

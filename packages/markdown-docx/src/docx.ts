@@ -32,11 +32,17 @@ import { isDiagramLang, type DiagramLang, type DiagramRenderer } from './diagram
  * A link target the document may carry: http, https, mailto or a bookmark, as Docs takes
  * them (security review 2026-11-13); any other link stays its text.
  */
-function safeHref(href: unknown): boolean {
+function safeHref(href: unknown): href is string {
   if (typeof href !== 'string') return false
   const text = href.trim()
   if (text.startsWith('#')) return text.length > 1
   return /^(?:https?:\/\/|mailto:)/i.test(text)
+}
+
+/** A text's or picture's link, when the document may carry it. */
+function linkOf(node: JSONContent): Pick<Run, 'link'> {
+  const href = node.marks?.find((mark) => mark.type === 'link')?.attrs?.href
+  return safeHref(href) ? { link: { href } } : {}
 }
 
 /** Resolve an authored image src to embeddable bytes; null → fall back to alt text */
@@ -92,10 +98,9 @@ function runsFromInline(content: JSONContent[] | undefined): Run[] {
       else if (mark.type === 'code') {
         run.font = CODE_FONT
         run.styleId = CODE_CHAR_STYLE
-      } else if (mark.type === 'link' && safeHref(mark.attrs?.href)) {
-        run.link = { href: mark.attrs!.href as string }
       }
     }
+    Object.assign(run, linkOf(child))
     runs.push(run)
   }
   return runs
@@ -112,7 +117,7 @@ interface WalkContext {
   blocks: SaveBlock[]
   restartNums: NonNullable<NonNullable<SaveOptions['numbering']>['restartNums']>
   nextOrderedNumId: number
-  pendingImages: Array<{ index: number; src: string; alt: string }>
+  pendingImages: Array<{ index: number; image: JSONContent }>
   /** diagram fences, drawn after the walk; each keeps its code block if it cannot be */
   pendingDiagrams: Array<{ index: number; lang: DiagramLang; source: string }>
   /** the section's text width (twips): a table's columns share it */
@@ -129,7 +134,7 @@ function pushParagraph(ctx: WalkContext, block: GeneratedBlock): void {
 
 function altTextRun(image: JSONContent): Run {
   const alt = String(image.attrs?.alt ?? '') || String(image.attrs?.src ?? '')
-  return { text: `[${alt}]`, italic: true, color: '888888' }
+  return { text: `[${alt}]`, italic: true, color: '888888', ...linkOf(image) }
 }
 
 /**
@@ -158,11 +163,7 @@ function pushTextblock(
       continue
     }
     flush()
-    ctx.pendingImages.push({
-      index: ctx.blocks.length,
-      src: String(child.attrs?.src ?? ''),
-      alt: String(child.attrs?.alt ?? ''),
-    })
+    ctx.pendingImages.push({ index: ctx.blocks.length, image: child })
     ctx.blocks.push({ kind: 'generated', block: { type: 'paragraph', runs: [] } })
   }
   flush()
@@ -371,16 +372,11 @@ export async function mapDocToSaveBlocks(
   }
   for (const node of doc.content ?? []) walkBlock(ctx, node)
 
-  for (const pending of ctx.pendingImages) {
-    const image = await loadImage(pending.src).catch(() => null)
-    if (image) {
-      ctx.blocks[pending.index] = { kind: 'image', image }
-    } else {
-      ctx.blocks[pending.index] = {
-        kind: 'generated',
-        block: { type: 'paragraph', runs: [altTextRun({ attrs: pending })] },
-      }
-    }
+  for (const { index, image: source } of ctx.pendingImages) {
+    const image = await loadImage(String(source.attrs?.src ?? '')).catch(() => null)
+    ctx.blocks[index] = image
+      ? { kind: 'image', image }
+      : { kind: 'generated', block: { type: 'paragraph', runs: [altTextRun(source)] } }
   }
 
   // one at a time: Mermaid renders serially anyway

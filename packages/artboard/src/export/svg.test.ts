@@ -881,6 +881,20 @@ it('PowerPoint line details reach the exported SVG and canvas', async () => {
   cleanup()
 })
 
+it('an SVG export writes text in the case the canvas shows, a word across two styles as one', () => {
+  const doc = createDocument({ width: 400, height: 100 })
+  const paragraphs = [{ runs: [{ text: "don't sh" }, { text: 'out loud', color: '#ff0000' }] }]
+  doc.pages[0].elements = [
+    createText({ text: "don't shout loud", paragraphs, textTransform: 'capitalize' }),
+    createText({ text: 'LOUD', textTransform: 'lowercase' }),
+  ]
+  const texts = (svg: string) =>
+    [...new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('text')].map(
+      (el) => el.textContent,
+    )
+  expect(texts(pageToSvg(doc, 0))).toEqual(["Don't Shout Loud", 'loud'])
+})
+
 it('an SVG export carries the Info as Dublin Core', () => {
   const doc = createDocument({ width: 100, height: 100 })
   expect(pageToSvg(doc, 0)).not.toContain('<metadata')

@@ -634,6 +634,25 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     )
   })
 
+  it('an external link in the collapsed menu opens in a new tab, as in the nav', () => {
+    const doc = site([])
+    const link = (id: string, to: { url: string } | { page: string }) => ({
+      ...createText({ id, text: id, role: 'nav' }),
+      link: to,
+    })
+    const links = [
+      link('Home', { page: doc.pages[0]!.id }),
+      link('Shop', { url: 'https://example.org/shop' }),
+    ]
+    doc.pages[0]!.elements = [
+      setOverride(group('nav', links, { autoLayout: al() }), 'tablet', { collapse: true }),
+    ]
+    const dom = new DOMParser().parseFromString(page(doc), 'text/html')
+    const [home, shop] = [...dom.querySelectorAll<HTMLAnchorElement>('details.al-menu a')]
+    expect([shop!.target, shop!.rel]).toEqual(['_blank', 'noopener noreferrer'])
+    expect(home!.hasAttribute('target')).toBe(false)
+  })
+
   describe("the collapsed nav's menu (docs/spec/auto-layout.md, Nav)", () => {
     const LIGHT = {
       ground: '#f3f6ee',

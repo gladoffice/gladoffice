@@ -110,6 +110,7 @@ const SKIP_CLASSES = new Set([
   'doc-del',
   'doc-left-out',
   'doc-block-del',
+  'doc-para-del-collapse',
   'row-rev-del',
   'cell-rev-del',
   'doc-xe-mark',
@@ -578,6 +579,23 @@ function bookDecls(decls: string[], parentCs: CSSStyleDeclaration): string[] {
     })
 }
 
+const isLeftOut = (el: Element) => hasClass(el, SKIP_CLASSES) && !hasClass(el, KEEP_WIDGET_CLASSES)
+
+const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, .doc-li'
+
+/** The paragraph beside `el`, past what the export leaves out. */
+function paragraphBeside(el: Element, side: 'nextElementSibling' | 'previousElementSibling') {
+  let beside = el[side]
+  while (beside && isLeftOut(beside)) beside = beside[side]
+  return beside?.matches(PARAGRAPH) ? beside : null
+}
+
+/** The paragraphs whose deleted marks join them to the paragraph `el`. */
+function joinedBefore(el: Element): Element[] {
+  const before = paragraphBeside(el, 'previousElementSibling')
+  return before?.classList.contains('doc-para-mark-del') ? [...joinedBefore(before), before] : []
+}
+
 function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[], walk: Walk): void {
   const { win, styleElement } = walk
   if (node.nodeType === Node.TEXT_NODE) {
@@ -586,7 +604,9 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   }
   if (node.nodeType !== Node.ELEMENT_NODE) return
   const el = node as HTMLElement
-  if (hasClass(el, SKIP_CLASSES) && !hasClass(el, KEEP_WIDGET_CLASSES)) return
+  if (isLeftOut(el)) return
+  if (el.classList.contains('doc-para-mark-del') && paragraphBeside(el, 'nextElementSibling'))
+    return
   const cs = win.getComputedStyle(el)
   // hidden text included: Word's Hidden is display:none here
   if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return
@@ -684,6 +704,10 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   for (const name of el.dataset.bookmarks?.split(' ') ?? [])
     out.push(`<span id="${escapeMarkup(name)}"></span>`)
   if (before) out.push(before)
+  if (el.parentElement === walk.root && el.matches(PARAGRAPH))
+    for (const joined of joinedBefore(el))
+      for (const child of Array.from(joined.childNodes))
+        serializeNode(child, win.getComputedStyle(joined), out, walk)
   for (const child of Array.from(el.childNodes)) serializeNode(child, cs, out, walk)
   if (after) out.push(after)
   out.push(`${inner && `</${inner}>`}</${tag}>`)

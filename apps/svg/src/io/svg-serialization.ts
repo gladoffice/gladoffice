@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
+import { drawnPath } from '../engine/path-edit'
 import { clipShapeOf } from '../model/clip'
+import { idsIn, renameMarkupIds } from './render-ids'
 import { shapeMarkupAttributes } from './shape-file'
 import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
-import { isIdentityTransform } from '../model/geometry'
+import { drawnPaint, isIdentityTransform, transformAtOrigin } from '../model/geometry'
 import {
   SWATCH_ATTR,
   WEB_ADDRESS,
@@ -262,7 +264,8 @@ export function createSvgSerializationContext(
     elementIds.set(node.id, candidate)
   }
   // a new definition never takes an id a kept definition has
-  for (const [, id] of (project.preserved?.defs ?? '').matchAll(/\sid="([^"]*)"/g)) usedIds.add(id)
+  const kept = idsIn((rename) => renameMarkupIds(project.preserved?.defs ?? '', rename))
+  for (const id of kept.own) usedIds.add(id)
 
   const gradientIds = new Map<string, string>()
   let gradientIndex = 0
@@ -390,14 +393,17 @@ export function serializeGradientDefinitions(context: SvgSerializationContext): 
   for (const node of context.reachable) {
     if (isGradient(node.fill)) {
       definitions.push(
-        gradientDefinition(context.gradientIds.get(gradientKey(node.id, 'fill'))!, node.fill),
+        gradientDefinition(
+          context.gradientIds.get(gradientKey(node.id, 'fill'))!,
+          drawnPaint(node, node.fill),
+        ),
       )
     }
     if (node.stroke && isGradient(node.stroke.paint)) {
       definitions.push(
         gradientDefinition(
           context.gradientIds.get(gradientKey(node.id, 'stroke'))!,
-          node.stroke.paint,
+          drawnPaint(node, node.stroke.paint),
         ),
       )
     }
@@ -520,6 +526,21 @@ function mergeAttributes(
 export const withWebAddresses = (svg: string): string =>
   svg.replaceAll(` ${WEB_ADDRESS}="`, ' href="')
 
+/** How many pictures of kept markup have only a web address. */
+export const linkedInMarkup = (markup: string): number =>
+  markup.split(` ${WEB_ADDRESS}="`).length - 1
+
+/** How many pictures of the drawing have only a web address, which nothing here loads. */
+export function linkedPictures(project: Project): number {
+  return Object.values(project.nodes).reduce(
+    (count, node) =>
+      count +
+      (node.type === 'foreign' ? linkedInMarkup(node.markup) : 0) +
+      (node.type === 'image' && !node.href && node.attrs?.[WEB_ADDRESS] ? 1 : 0),
+    linkedInMarkup(project.preserved?.defs ?? ''),
+  )
+}
+
 function element(tag: string, attributes: string, inner: string): string {
   return inner === '' ? `<${tag}${attributes}/>` : `<${tag}${attributes}>${inner}</${tag}>`
 }
@@ -542,6 +563,15 @@ function foldsTranslation(node: SceneNode): boolean {
 }
 
 const FOLDABLE_TYPES = new Set<SceneNode['type']>(['rect', 'ellipse', 'line', 'text', 'image'])
+const UNMOVED: Transform = {
+  x: 0,
+  y: 0,
+  rotation: 0,
+  scaleX: 1,
+  scaleY: 1,
+  anchorX: 0,
+  anchorY: 0,
+}
 
 /** A coordinate, left out when it is the default 0. */
 function coordinate(value: number): string | undefined {
@@ -557,11 +587,17 @@ export function serializeNodeElement(
   const placed = options.includeTransform !== false
   // an outlined text layer is a path in the text's own coordinates: its move stays a transform
   const outline = node.type === 'text' ? context.outlines?.get(node.id) : undefined
+  const { origin } = node
   const fold =
-    placed && outline === undefined && FOLDABLE_TYPES.has(node.type) && foldsTranslation(node)
-  const transform = placed && !fold ? transformToSvg(node.transform) : undefined
-  const offsetX = fold ? node.transform.x : 0
-  const offsetY = fold ? node.transform.y : 0
+    placed &&
+    !origin &&
+    outline === undefined &&
+    FOLDABLE_TYPES.has(node.type) &&
+    foldsTranslation(node)
+  // an animated layer's own transform is on the group around it
+  const own = placed && !fold ? node.transform : UNMOVED
+  const transform = transformToSvg(origin ? transformAtOrigin(own, origin) : own)
+  const { x: offsetX, y: offsetY } = origin ?? (fold ? node.transform : UNMOVED)
   if (node.type === 'foreign') {
     const className = classAttribute(node, options)
     const filterId = context.filterIds.get(node.id)
@@ -695,7 +731,7 @@ export function serializeNodeElement(
     case 'path':
       return element(
         tag,
-        mergeAttributes(node, context, { ...common, d: node.d }, options),
+        mergeAttributes(node, context, { ...common, d: drawnPath(node, node.d) }, options),
         `${preserved}${options.embeddedContent ?? ''}`,
       )
     case 'shape':
@@ -713,7 +749,7 @@ export function serializeNodeElement(
       if (outline !== undefined)
         return element(
           'path',
-          mergeAttributes(node, context, { ...common, d: outline }, options),
+          mergeAttributes(node, context, { ...common, d: drawnPath(node, outline) }, options),
           preserved,
         )
       return element(

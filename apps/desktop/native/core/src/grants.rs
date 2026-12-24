@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+use crate::atomic_save::verbatim;
 use crate::granted_paths::{self, GrantedPaths};
 use crate::write_atomically;
 
@@ -110,7 +111,9 @@ impl Grants {
 
     /// `path` was granted exactly as written: compared as text, with no file system call.
     pub(crate) fn holds(&self, path: &str) -> bool {
-        self.paths.lock().unwrap().holds(path)
+        let granted = self.paths.lock().unwrap();
+        // Windows resolves a granted folder to its `\\?\` form
+        granted.holds(path) || (cfg!(windows) && granted.holds(&verbatim(path)))
     }
 
     /// A granted file as resolved when it was checked, which the command then uses.
@@ -162,7 +165,9 @@ mod tests {
     /// a drive unplugged or a folder renamed since; a path never granted learns nothing of it
     #[test]
     fn a_granted_file_whose_folder_is_gone_says_so() {
-        let dir = std::env::temp_dir().join(format!("gladoffice-gone-{}", std::process::id()));
+        // as a dialog gives it: Windows' temporary folder may have a short name
+        let temp = std::fs::canonicalize(std::env::temp_dir()).unwrap().to_string_lossy().into_owned();
+        let dir = Path::new(temp.trim_start_matches(r"\\?\")).join(format!("gladoffice-gone-{}", std::process::id()));
         let inner = dir.join("usb");
         std::fs::create_dir_all(inner.join("Report.gladdoc")).unwrap();
         let path = |name: &str| inner.join(name).to_string_lossy().into_owned();

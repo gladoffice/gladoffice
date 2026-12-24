@@ -2,7 +2,13 @@
 // The cell editor shows and reads numbers and dates as the Region writes them
 // (docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files). Univer's
 // own editor (sheets-numfmt-ui) shows and reads en-US text only.
-import { CellValueType, isTextFormat, numfmt, type ICellData } from '@univerjs/core'
+import {
+  CellValueType,
+  getNumfmtParseValueFilter,
+  isTextFormat,
+  numfmt,
+  type ICellData,
+} from '@univerjs/core'
 import { AFTER_CELL_EDIT, BEFORE_CELL_EDIT, SheetInterceptorService } from '@univerjs/sheets'
 import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionValue, type RegionValue } from '@gladoffice/sheets-core/region-input'
@@ -12,8 +18,10 @@ type Cell = ICellData | null | undefined
 
 const EN_NUMBER = /^-?\d*\.?\d+(?:e[+-]?\d+)?%?$/i
 const DAYS_1904 = 1462
-// digits with a mark, and no month in words, which is the same date everywhere
-const MARKED = /^(?!.*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))(?=.*\d).*[.,/]/i
+// digits alone, with a sign, an exponent or a percent; a time; a month and its four-digit year
+const PLAIN =
+  /^(?:[+-]?\d+(?:e[+-]?\d+)?\s*%?|\d\d?(?::\d\d?){0,2}(?:\s*[ap]m?)?|\d{4}-\d\d?|\d\d?-\d{4})$/i
+const MONTH = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i
 
 /** The editor's text of a number (or the percent Univer shows) with the Region's decimal. */
 export function regionEditorCell(cell: Cell): Cell {
@@ -37,20 +45,31 @@ function richText(cell: ICellData): boolean {
   )
 }
 
-/** Univer would read the text as en-US (`1.5`, `3/9/2016`), and the Region is another. */
-export function enUsMarks(text: string): boolean {
-  return regionFormats().locale !== 'en-US' && MARKED.test(text)
+// The only texts Univer's en-US reader may get. In `24 May 05` a Region whose date starts with the
+// year leaves open which number that is.
+export function sameEverywhere(text: string): boolean {
+  const { locale, shortDate } = regionFormats()
+  if (locale === 'en-US' || PLAIN.test(text)) return true
+  return MONTH.test(text) && (!shortDate.startsWith('y') || /\d{4}|^\D*\d+\D*$/.test(text))
 }
 
-/** The typed cell as the Region reads it; the cell itself for formulas, text and what Univer reads. */
+/**
+ * The typed cell as the Region reads it; the cell itself for formulas and what Univer reads. The
+ * one place that keeps a text as it is where `pattern`, the format the cell shows, is Text.
+ */
 export function regionTypedCell(cell: Cell, pattern: string | undefined, date1904: boolean): Cell {
-  if (!cell || cell.f || cell.si) return cell
-  const typed = cell.p?.body?.dataStream?.replace(/\r\n$/, '') ?? cell.v
-  if (cell.t === CellValueType.FORCE_STRING || isTextFormat(pattern)) return cell
-  if (typeof typed !== 'string' || typed.startsWith('=') || richText(cell)) return cell
+  const asText = isTextFormat(pattern)
+  if (!cell || cell.si || (cell.f && !asText)) return cell
+  const typed = cell.f ?? cell.p?.body?.dataStream?.replace(/\r\n$/, '') ?? cell.v
+  if (cell.t === CellValueType.FORCE_STRING) return cell
+  if (typeof typed !== 'string' || !typed || (asText && cell.t === CellValueType.STRING))
+    return cell
+  if (asText) return { ...cell, ...(cell.f && { v: typed, f: null }), t: CellValueType.STRING }
+  if (typed.startsWith('=') || richText(cell)) return cell
   const text = typed.trim()
   const read = regionValue(text, true)
-  if (!read) return enUsMarks(text) ? { ...cell, t: CellValueType.FORCE_STRING } : cell
+  if (!read && (sameEverywhere(text) || !getNumfmtParseValueFilter(text))) return cell
+  if (!read) return { ...cell, t: CellValueType.FORCE_STRING }
   const { p: _, ...rest } = cell
   return numberCell(rest, read, pattern, date1904)
 }
@@ -113,7 +132,10 @@ export function installRegionTyping(
     priority: 10,
     handler: (value, context, next) => {
       const pattern = context.worksheet.getComposedCellStyle(context.row, context.col)?.n?.pattern
-      return next(regionTypedCell(value as Cell, pattern, date1904()) as typeof value)
+      const read = regionTypedCell(value as Cell, pattern, date1904())
+      // Univer keeps a text by the cell's own Text format, not by its row's or column's
+      const keep = read !== value && read?.t === CellValueType.STRING
+      return next((keep ? { ...read, t: CellValueType.FORCE_STRING } : read) as typeof value)
     },
   })
   return {

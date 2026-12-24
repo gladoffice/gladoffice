@@ -158,6 +158,19 @@ describe('updates in the main process', () => {
     }
   })
 
+  it('an app an installer closes starts no installer of its own; kept open, it does when the user closes it', async () => {
+    const { updates, updater, settled } = setup('install', [true])
+    await updates.check(true)
+    await settled()
+    updates.giveWay(true)
+    updates.quitting()
+    expect(updater.install).not.toHaveBeenCalled()
+    // Cancel in the app's question, and later the user's own close
+    updates.giveWay(false)
+    updates.quitting()
+    expect(updater.install).toHaveBeenCalledWith(false, false)
+  })
+
   it('Clear all data forgets an update waiting to install and deletes its cache', async () => {
     const { updates, updater, settled, status, file } = setup('install', [true])
     await updates.check(true)

@@ -235,7 +235,7 @@ function serializeRange(
 ): string {
   const json = editor.getJSON() as PmNode
   const range = (json.content ?? []).slice(startIndex, endIndex + 1)
-  const children = reader ? range.map(readerContent) : range
+  const children = reader ? (readerContent({ type: 'doc', content: range }).content ?? []) : range
   const parts: string[] = []
   // open lists, outermost first; a deeper item nests inside the item above it, whose
   // </li> waits until the next item at its level or above (parseHtmlFragment reads
@@ -282,7 +282,7 @@ function serializeRange(
 
   for (let i = 0; i < children.length; i++) {
     const node = children[i]
-    if (isTrackedDeleted(editor.state.doc.child(startIndex + i))) {
+    if (!reader && isTrackedDeleted(editor.state.doc.child(startIndex + i))) {
       // the deleted block still separates the surrounding lists in the document
       flushList()
       continue

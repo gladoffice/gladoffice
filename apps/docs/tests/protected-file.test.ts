@@ -11,6 +11,7 @@ import { flushSync } from 'svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { EditorCapture, EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import { decryptDocx, isEncryptedPackage } from '@gladoffice/docs-core/docx-crypto'
+import { isInputError } from '@gladoffice/platform/error-report'
 import { mountProtected } from '../src/web/protected-file'
 
 const SLOW = { timeout: 20_000 }
@@ -100,6 +101,8 @@ it('a protected workbook keeps its password on save, and its bytes when untouche
   await view.submit(PASSWORD)
   const handle = await view.opening
   expect((await handle.save()).bytes).toEqual(locked)
+  // Save As names the format even when it is the file's own
+  expect((await handle.save({ format: 'xlsx' })).bytes).toEqual(locked)
 
   captured = { bytes: new Uint8Array([80, 75, 3, 4, 9]), rev: 1 }
   const saved = await handle.save()
@@ -128,7 +131,9 @@ it('a protected template opens as a document, and its first save is one under th
 it('cancelling the password leaves the workbook closed, with the reason', async () => {
   const view = start()
   ;(await view.dialog()).querySelector<HTMLButtonElement>('[data-close]')!.click()
-  await expect(view.opening).rejects.toThrow('it needs its password')
+  const refusal: unknown = await view.opening.catch((error: unknown) => error)
+  expect(String(refusal)).toContain('it needs its password')
+  expect(isInputError(refusal), 'no bug report').toBe(true)
   expect(view.editor).not.toHaveBeenCalled()
 })
 
@@ -185,6 +190,8 @@ it('a file no password opens is refused before the prompt', async () => {
   CFB.utils.cfb_add(irm, '/EncryptedPackage', new Uint8Array(8192))
   const bytes = new Uint8Array(CFB.write(irm, { type: 'array' }) as number[])
   const view = start(undefined, { ...file, name: 'Talk.pptx', bytes })
-  await expect(view.opening).rejects.toThrow(/an encryption GladOffice cannot open/)
+  const refusal: unknown = await view.opening.catch((error: unknown) => error)
+  expect(String(refusal)).toContain('an encryption GladOffice cannot open')
+  expect(isInputError(refusal), 'no bug report').toBe(true)
   expect(view.onOpeningProgress).not.toHaveBeenCalled()
 })

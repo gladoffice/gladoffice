@@ -90,6 +90,7 @@ export default {
   transport: 'Riproduzione',
   microphoneBlocked:
     'Il browser ha bloccato il microfono. Consentilo per questo sito nella barra degli indirizzi, poi premi di nuovo Registra.',
+  recordingNotKept: 'La registrazione non è stata conservata.',
   savedAsWav: 'Questo browser non può salvare file {format}; l’audio verrà salvato come {name}.',
   damaged: '{name} è vuoto o danneggiato.',
   mutedLeftOut:
