@@ -12,6 +12,7 @@ import type { Rect } from '../geometry'
 import { approxEq, bboxOfPoints, median, rectArea, rectUnion } from '../geometry'
 import type { PdfChar, RawPath, RawSubpath } from '../ir'
 import { rectOfSubpath } from './shapes'
+import { isFilledHairline } from '../glad/fills'
 import { ART_VETO_CUT_LINES, cutTextLineCount } from '../glad/watermark'
 
 /** subpath bboxes within this distance (pt) cluster into one region */
@@ -90,7 +91,7 @@ const bboxOfSubpath = (sub: RawSubpath): Rect | null =>
 function isArtSubpath(path: RawPath, sub: RawSubpath): boolean {
   if (sub.hasCurves) return true
   if (rectOfSubpath(sub)) return false
-  if (path.filled) return true // non-rect filled polygon
+  if (path.filled) return !isFilledHairline(sub) // non-rect filled polygon
   // stroked polyline: art when any segment is diagonal
   const pts = sub.closed && sub.points.length > 2 ? [...sub.points, sub.points[0]!] : sub.points
   for (let i = 1; i < pts.length; i++) {
