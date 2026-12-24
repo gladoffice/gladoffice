@@ -1,8 +1,17 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script module lang="ts">
+  /**
+   * What was typed in a run whose edit waits for a font. Kept outside the boxes, which come and
+   * go as pages scroll; with its document, as another one may have the same run ids.
+   */
+  let typed = $state.raw<Record<string, { document: unknown; text: string }>>({});
+</script>
+
 <script lang="ts">
   import { untrack } from 'svelte';
   import { watch } from '@/web-svelte/reactive';
   import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
+  import type { TextRunSnapshot } from '@/engine/text/types';
   import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
   import { ReflowWrapCommand } from '@/engine/text/commands/ReflowWrapCommand';
   import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
@@ -49,6 +58,35 @@
     untrack(() => ensurePageRead(index));
   });
 
+  /** The run as its box shows it: with the text typed in it, also while that waits for a font. */
+  function shown(run: TextRunSnapshot): TextRunSnapshot {
+    const own = typed[run.id];
+    if (!own || own.document !== editorStore.document) return run;
+    // the engine's glyph places are those of the text it has
+    return { ...run, text: own.text, charStartsX: undefined, charEndsX: undefined };
+  }
+
+  function editRun(run: TextRunSnapshot, nextText: string): void {
+    const landing = withTextFonts(
+      nextText,
+      () => {
+        const current = editorStore.document?.page(pageIndex).findRun(run.id);
+        if (!current || current.text === nextText) return;
+        editorStore.dispatch(new EditTextCommand({ pageIndex, runId: run.id, nextText }));
+      },
+      run.text,
+      familyOf(run.fontId),
+    );
+    if (!landing) return;
+    const own = { document: editorStore.document, text: nextText };
+    typed = { ...typed, [run.id]: own };
+    void landing.then(() => {
+      if (typed[run.id] !== own) return;
+      const { [run.id]: _, ...others } = typed;
+      typed = others;
+    });
+  }
+
   function pageClick(e: MouseEvent & { currentTarget: HTMLDivElement }) {
     if (tool !== 'addText') return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -90,7 +128,7 @@
     {/each}
     {#each page.runs as run (run.id)}
       <TextRunOverlay
-        {run}
+        run={shown(run)}
         pageHeight={page.height}
         pageWidth={page.width}
         {transform}
@@ -105,17 +143,7 @@
           if (shiftKey) editorStore.selection.toggle(run.id);
           else editorStore.selection.selectOne(run.id);
         }}
-        onEdit={(nextText) =>
-          withTextFonts(
-            nextText,
-            () => {
-              const current = editorStore.document?.page(pageIndex).findRun(run.id);
-              if (!current || current.text === nextText) return;
-              editorStore.dispatch(new EditTextCommand({ pageIndex, runId: run.id, nextText }));
-            },
-            run.text,
-            familyOf(run.fontId),
-          )}
+        onEdit={(nextText) => editRun(run, nextText)}
         onMove={(dx, dy) =>
           editorStore.dispatch(new MoveTextRunCommand({ pageIndex, runId: run.id, dx, dy }))}
         onWrap={(maxWidthPt) =>

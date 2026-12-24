@@ -2,7 +2,11 @@
 // Adapted from the imported PDF editor browser suite (cb677b18).
 import { expect, test } from '@playwright/test'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { extractPageText, pageTextObjectFonts } from '../../apps/pdf/src/engine/pdfium/text'
+import {
+  extractPageText,
+  pageTextObjectFonts,
+  readLetters,
+} from '../../apps/pdf/src/engine/pdfium/text'
 import { buildClassicPdf, streamBody } from '../../apps/pdf/tests/engine/text/pdfFixtures'
 import { fallbackFileApis } from './helpers'
 import {
@@ -13,6 +17,7 @@ import {
   saveAndReopenPdf,
   subsetPdf,
   chromiumPdf,
+  paragraphsPdf,
   independentlyReadPdfText,
 } from './pdf-helpers'
 
@@ -139,6 +144,39 @@ test('redaction removes content', async ({ page }, info) => {
   await saved.frame.getByTestId('home-find').click()
   await saved.frame.getByTestId('find-input').fill('Sample')
   await expect(saved.frame.getByTestId('find-count')).toContainText('1 of 1')
+})
+
+// docs/spec/pdf-reading-ui.md: Wrap is off, and the joined lines are broken again all the same.
+test('pdf words replaced across a line end stay in the paragraph', async ({ page }, info) => {
+  const frame = await openPdf(page, paragraphsPdf)
+  await frame.getByTestId('tab-edit').click()
+  const run = frame.locator('[data-testid^="pdf-editor-run-"]', { hasText: 'The board' }).first()
+  await run.click({ position: { x: 4, y: 4 } })
+  const lines = run.locator('[data-pdf-editor-line]')
+  await expect(lines).toHaveCount(3)
+  await run.evaluate((el) => {
+    const place = (text: string, end: boolean): [Node, number] => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const at = node.textContent!.indexOf(text)
+        if (at >= 0) return [node, end ? at + text.length : at]
+      }
+      throw new Error(`"${text}" not found`)
+    }
+    getSelection()!.setBaseAndExtent(...place('members', false), ...place('agreed', true))
+  })
+  await page.keyboard.type('chair and all others agreed')
+  await expect(lines).toHaveCount(3)
+  await page.keyboard.type(' again')
+  await page.keyboard.press('Escape')
+  const saved = await saveAndReopenPdf(page, info, 'joined-lines.pdf')
+  expect((await independentlyReadPdfText(saved.bytes)).replace(/\s+/g, ' ')).toContain(
+    'the chair and all others agreed again to increase spending',
+  )
+  await inspectPdf(saved.bytes, (doc) => {
+    const right = Math.max(...readLetters(doc, 0).map((letter) => letter.box?.right ?? 0))
+    expect(right).toBeLessThan(doc.pageInfo(0).width)
+  })
 })
 
 test('pdf selection replaces a word without substituting its font', async ({ page }, info) => {
