@@ -219,6 +219,44 @@ it("cells of Excel's Text columns stay text and keep the format", async () => {
   }
 })
 
+/** A cell as Google Sheets and LibreOffice (26.2) mark it; type 2 is a text, 3 a number. */
+const marked = (text: string, type: number, more = '') =>
+  `<td ${more} data-sheets-value='${JSON.stringify({ 1: type, 2: text })}'>${text}</td>`
+
+it('text cells of Google Sheets and LibreOffice stay text, their numbers numbers', async () => {
+  const texts = ['1.10', '1/2', '007', 'TRUE', '=1+2', 'Apfel']
+  const row = texts.map((text) => marked(text, 2)).join('')
+  const html = `<table><tr>${row}${marked('7', 3)}<td sdval="8" sdnum="1033;">8</td></tr></table>`
+  const addresses = ['B2', 'C2', 'D2', 'E2', 'F2', 'G2']
+  for (const region of [undefined, 'DE']) {
+    const g = await grid(region)
+    g.sheet.getRange('C2').setNumberFormat('0.00')
+    await g.paste('B2', '', html)
+    expect(addresses.map((address) => g.raw(address)?.v)).toEqual(texts)
+    expect(g.raw('F2')?.f ?? null).toBeNull()
+    // a text in a General cell: what is typed there next is read again
+    expect(g.sheet.getRange('D2').getNumberFormat()).not.toBe('@')
+    expect(['H2', 'I2'].map((address) => g.raw(address))).toMatchObject([
+      { v: 7, t: CellValueType.NUMBER },
+      { v: 8, t: CellValueType.NUMBER },
+    ])
+    await g.undo()
+    expect(g.raw('B2')?.v ?? null).toBeNull()
+    await g.pasteAs('B2', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE)
+    expect(addresses.map((address) => g.raw(address)?.v)).toEqual(texts)
+    expect(g.sheet.getRange('C2').getNumberFormat()).toBe('0.00')
+  }
+})
+
+it('the Text format of Google Sheets and LibreOffice comes along', async () => {
+  const g = await grid('DE')
+  const google = marked('1.10', 2, `data-sheets-numberformat='{"1":1}'`)
+  const libre = '<td align="left" sdnum="1033;0;@">1/2</td>'
+  await g.paste('B2', '', `<table><tr>${google}${libre}</tr></table>`)
+  expect(['B2', 'C2'].map((address) => g.raw(address)?.v)).toEqual(['1.10', '1/2'])
+  expect(['B2', 'C2'].map((at) => g.sheet.getRange(at).getNumberFormat())).toEqual(['@', '@'])
+})
+
 it('a text in a column formatted as Text stays text, whatever it looks like', async () => {
   const g = await grid('DE')
   g.sheet.setColumnDefaultStyle(1, { n: { pattern: '@' } })
