@@ -20,9 +20,9 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pdf2docx     | `6f20ab6380`    | 122           |
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
-| pptx-render  | `6f20ab6380`    | 26            |
+| pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 6507          |
-| xlsx-engine  | `6f20ab6380`    | 7194          |
+| xlsx-engine  | `6f20ab6380`    | 7196          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -55,31 +55,57 @@ commit in the table above again (`init` if the engine has no vendor commit left)
 
 ## Update an engine
 
-In a worktree of its own, with nothing uncommitted. One engine at a time, in the order of the
-table; pptx-engine, pptx-ops and pptx-render belong together.
+In a worktree of its own, with nothing uncommitted, after `bun install` and `bun run assets:fetch`
+(the type checks and tests need both). `packages/xlsx-wasm/generated` is built
+(`packages/xlsx-wasm/README.md`) or copied from another worktree.
 
 ```bash
 git remote add upstream https://github.com/genspark-ai/genoffice   # once in a new clone
 git fetch upstream
-git log --oneline <commit in the table>..upstream/main -- packages/<engine>   # what is new
-node tools/upstream.mjs update <engine> <new upstream commit>
+git log -1 --format=%h upstream/main                               # <new>: the same for every engine
+git log --oneline <commit in the table>..<new> -- packages/<engine>   # what is new
+node tools/upstream.mjs update <engine> <new>
 ```
 
-The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
-again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the conflict places. Then:
+One engine at a time, in the order of the table. pptx-engine, pptx-ops and pptx-render belong
+together, and come before docx-engine, which imports pptx-engine.
 
-1. Resolve them: read why each side changed the line, and use the order above.
+The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
+again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the
+conflict places. `git merge --abort` gives it up. Then:
+
+1. Resolve them: read why each side changed the line, and use the order above. "Deleted by us"
+   (`DU` in `git status --short`) is a file we left out: read upstream's change for what our
+   replacement needs too, then `git rm` it.
 2. `bun install --lockfile-only` if a `package.json` changed; check a new dependency's licence and
    add it to NOTICE.md.
-3. `bun run --filter @gladoffice/<engine> typecheck`, the same for the packages and apps that
-   import it, and their tests.
+3. `git add` the files and `git commit` (the message is ready). The checks below compare with the
+   history, so they report false problems before it.
+4. Look for lines of ours that are gone (`<`), before another commit follows:
+
+   ```bash
+   E=packages/<engine>
+   diff <(git diff -U0 HEAD^2^ HEAD^1 -- $E | grep '^+') <(git diff -U0 HEAD^2 HEAD -- $E | grep '^+')
+   ```
+
+   Each needs a reason: upstream has it now, or it stands there in another form (`>`). No check
+   fails for a lost line.
+
+5. `bun run --filter @gladoffice/<engine> typecheck`, and the same for what imports it, also where
+   nothing conflicted: a name of upstream's that our files call or stand in for may have changed.
+
+   ```bash
+   grep -rlE "@gladoffice/<engine>['/]" packages apps --include=*.ts --include=*.svelte \
+     --exclude-dir=node_modules | cut -d/ -f1,2 | sort -u
+   ```
+
+6. The engine's tests that changed, its `tests/glad/`, every test its list below names, and the
+   tests of what imports it. Only they find a call of ours in a function that upstream no longer
+   uses. The browser tests of html2docx need a short `TMPDIR` (Chrome's socket path has a limit).
    A kind that is renamed or new (a transition, an effect, a chart) is often no type error in
    them: import real files with the old and the new engine and compare the result.
-4. Set the engine's commit and changed lines in the table, and correct its list below.
-   `bun run check:upstream` prints the number.
-5. `bun run check:licence-headers`, then `git commit` (the merge message is ready).
-
-To give up: `git merge --abort`.
+7. Set the engine's commit and changed lines in the table, and correct its list below.
+   `bun run check:upstream` prints the number. `bun run check:licence-headers`, then commit.
 
 ## Our changes
 
@@ -207,6 +233,8 @@ The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's c
 - `src/preset-geometry.ts`: the rounded callout as one outline. Test: `tests/glad/callout.test.ts`.
 - `src/render-tree.ts`: a marker's symbol, and the line and marker of a legend key. Test:
   `tests/glad/chart.test.ts`.
+- `src/image-dpi.ts`: no `buffer` import, which `vendorText` adds: the file asks whether there is a
+  `Buffer`, and the import put its polyfill into the first open of Docs (docs/spec/quality.md, Budgets).
 - `package.json`: `image-dpi` is exported, for packages/docs-core and the CLI; `sideEffects`, as in pptx-engine. `tsconfig.json`: no `baseUrl`,
   which our TypeScript refuses.
 

@@ -1235,8 +1235,14 @@ preview worker, within its gzip budget`.
   Live language changes keep translated descriptions, with English fallback for
   languages without Univer packs.
   AI readers, planning and execution load on the first agent request; shared manual
-  editing and undo helpers stay available independently. Acceptance:
-  `Sheets first open excludes the function catalogue and AI surface`,
+  editing and undo helpers stay available independently. Nor does it open with opentype.js
+  (50 KB Brotli): Univer's renderer imports it for a text shaping nothing asks for, and with
+  the browser's permission to see the installed fonts it read every font's file at each opening;
+  `patches/@univerjs%2Fengine-render@0.25.1.patch` takes both out, and a new Univer needs the
+  patch again unless it does so itself. Acceptance:
+  `Sheets first open excludes the function catalogue, the AI surface and opentype.js`,
+  `the grid reads no installed font file where the browser lets the page see its fonts`
+  (`apps/sheets/tests/grid-reads-no-font-files.test.ts`),
   `formula descriptions load on demand and follow every UI language`,
   `a formula in a rule's field loads the descriptions, a selected cell's does not`,
   `first formula editing loads autocomplete without another keystroke`,

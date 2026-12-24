@@ -1721,6 +1721,7 @@ fn unit_anchor() -> DrawingAnchor {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: true,
+        edit_as: None,
     }
 }
 
@@ -2167,6 +2168,7 @@ fn grouped_children_read_alt_text_hyperlink_and_picture_xfrm() {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: false,
+        edit_as: None,
     };
     let mut visuals = Vec::new();
     let mut counter = 0;
