@@ -161,7 +161,8 @@ down as the app does`; test depth, 2026-11-19).
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
   touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
-  256 MB. Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
+  256 MB, always keeping the newest; a step counts the layers and masks it adds or takes away
+  (`tests/layers.test.ts`: `the history counts the layers and masks a step takes away or adds`). Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
   panel lists them (History panel, below). While an operation is pending (a free
   transform, a crop frame, a warp, an outline), Ctrl/⌘+Z steps back inside it first and
   never undoes a step before it (Pending operations, below).
@@ -4565,7 +4566,9 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     selection's pixels or the whole layer by `dx`, `dy` picture pixels (the Move tool), and
     **transform** them (the free transform: `scaleX`, `scaleY` in percent, `angle` in
     degrees clockwise, about `center`, by default the middle of the selection's box or of
-    the layer's opaque pixels); the selection follows its pixels, as in the app; **layer
+    the layer's opaque pixels); the selection follows its pixels, as in the app, and a shape or
+    text layer keeps its geometry or text by the Move tool's rule (`tests/agent-layer-tools.test.ts`:
+    `move and transform keep a shape layer's geometry, as the Move tool does`); **layer
     via copy** and **delete selected** (Layer extras and shape layers, below);
   - **paint:** fill the selection or layer with a colour, gradient, a shape, text (with
     its options). Fill, gradient and shape paint the layer's pixels, never its mask, in

@@ -21,13 +21,9 @@ function restoreLayer(layer: Layer, state: LayerState): void {
  * A change of the stack (order, groups, blend modes, masks, adjustment values) as one step
  * named `label`: `change` does it and may return the step of a pixel edit made with it,
  * which undoes and redoes together with it.
+ * It counts the pixels and masks it adds and those it takes away, which it keeps for undo.
  */
-export function restructure(
-  doc: PictureDoc,
-  label: Key,
-  change: () => Step | null | void,
-  bytes = 0,
-): void {
+export function restructure(doc: PictureDoc, label: Key, change: () => Step | null | void): void {
   if (!doc.mayWrite()) return
   doc.settle()
   const snapshot = () => ({
@@ -35,6 +31,9 @@ export function restructure(
     fields: doc.layers.map((l) => ({ ...l }) as LayerState),
     active: doc.active,
     target: doc.target,
+    held: new Set(
+      doc.layers.flatMap((l) => [l.pixels.data, ...(l.mask ? [l.mask.pixels.data] : [])]),
+    ),
   })
   const restore = (s: ReturnType<typeof snapshot>) => {
     doc.layers = [...s.layers]
@@ -45,9 +44,11 @@ export function restructure(
   const before = snapshot()
   const pixels = change() ?? null
   const after = snapshot()
+  const only = (a: typeof before, b: typeof before) =>
+    [...a.held].reduce((sum, data) => sum + (b.held.has(data) ? 0 : data.byteLength), 0)
   doc.record({
     label,
-    bytes: bytes + (pixels?.bytes ?? 0),
+    bytes: only(before, after) + only(after, before) + (pixels?.bytes ?? 0),
     undo: () => {
       pixels?.undo()
       restore(before)
@@ -189,15 +190,10 @@ function duplicateLayer(doc: PictureDoc, i: number): Layer {
   })
   for (const copy of copies)
     if (copy.parent !== undefined && ids.has(copy.parent)) copy.parent = ids.get(copy.parent)!
-  restructure(
-    doc,
-    'duplicateLayer',
-    () => {
-      doc.layers.splice(end + 1, 0, ...copies)
-      doc.active = end + copies.length
-    },
-    copies.reduce((sum, c) => sum + c.pixels.data.byteLength, 0),
-  )
+  restructure(doc, 'duplicateLayer', () => {
+    doc.layers.splice(end + 1, 0, ...copies)
+    doc.active = end + copies.length
+  })
   return copies.at(-1)!
 }
 
@@ -206,23 +202,18 @@ function mergeDown(doc: PictureDoc, i: number): void {
   const top = doc.layers[i]!
   const below = doc.layers[i - 1]
   if (!below || top.kind || below.kind || below.parent !== top.parent) return
-  restructure(
-    doc,
-    'mergeDown',
-    () => {
-      const edit = doc.begin('mergeDown', below)
-      if (!edit) return
-      edit.touchAll()
-      if (top.visible) mergeInto(below.pixels, top)
-      // merged as shown here, so a PSD's Fill opacity or Blend If would change the result
-      delete below.psdKept
-      doc.layers.splice(i, 1)
-      doc.active = i - 1
-      doc.target = 'pixels'
-      return edit.finish()
-    },
-    top.pixels.data.byteLength,
-  )
+  restructure(doc, 'mergeDown', () => {
+    const edit = doc.begin('mergeDown', below)
+    if (!edit) return
+    edit.touchAll()
+    if (top.visible) mergeInto(below.pixels, top)
+    // merged as shown here, so a PSD's Fill opacity or Blend If would change the result
+    delete below.psdKept
+    doc.layers.splice(i, 1)
+    doc.active = i - 1
+    doc.target = 'pixels'
+    return edit.finish()
+  })
 }
 
 /** Ctrl/⌘+G: the active layer (or group) into a new group, which becomes active */
@@ -296,16 +287,11 @@ export function addMask(doc: PictureDoc, i = doc.active): void {
   const layer = doc.layers[i]!
   if (layer.mask) return
   const mask = makeLayer(greyFrom(doc.width, doc.height, doc.selection), '')
-  restructure(
-    doc,
-    'addMask',
-    () => {
-      layer.mask = mask
-      doc.active = i
-      doc.target = 'mask'
-    },
-    mask.pixels.data.byteLength,
-  )
+  restructure(doc, 'addMask', () => {
+    layer.mask = mask
+    doc.active = i
+    doc.target = 'mask'
+  })
 }
 
 export function deleteMask(doc: PictureDoc, i = doc.active): void {
