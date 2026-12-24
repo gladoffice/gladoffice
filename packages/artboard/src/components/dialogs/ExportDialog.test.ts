@@ -273,16 +273,16 @@ const fontsLoaded = () =>
     value: Object.assign(new Set<FontFace>(), { ready: Promise.resolve() }),
   })
 /** Export as `format` with the Pages choice `range`; `hidden`: the hidden slides too */
-const exportAs = async (format: string, range: RegExp, hidden = false) => {
+const exportAs = async (format: string, range: RegExp | null, hidden = false) => {
   ui.dialog = 'export'
   flushSync()
   await tick()
   await fireEvent.click(document.querySelector(`[data-export-format="${format}"]`)!)
-  if (hidden) await fireEvent.click(document.querySelector('[data-testid="export-hidden"]')!)
   const button = [...document.querySelectorAll('button')].find((b) =>
-    range.test(b.textContent ?? ''),
+    range?.test(b.textContent ?? ''),
   )
   if (button) await fireEvent.click(button)
+  if (hidden) await fireEvent.click(document.querySelector('[data-testid="export-hidden"]')!)
   await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
   await vi.waitFor(() => expect(ui.dialog).toBeNull())
 }
@@ -299,10 +299,10 @@ it('every export leaves hidden slides out unless asked; the current page always 
   await exportAs('png', /^All \(2\)$/)
   await exportAs('pdf', /^All \(2\)$/)
   await exportAs('svg', /^All \(2\)$/)
-  await exportAs('handouts', /^$/)
-  await exportAs('pdf', /^All \(3\)$/, true)
+  await exportAs('handouts', null)
+  await exportAs('pdf', /^All \(2\)$/, true)
   // the choice is for that export only
-  await exportAs('handouts', /^$/)
+  await exportAs('handouts', null)
   expect(handed.map(([format, , indexes]) => [format, indexes])).toEqual([
     ['png', [1]],
     ['png', [0, 2]],

@@ -627,7 +627,8 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   if (walk.book) {
     decls = bookDecls(decls, parentCs)
     // the page's own direction, which no wrapper carries in a book
-    if (el.parentElement === walk.root && cs.direction === 'rtl' && parentCs.direction === 'rtl')
+    const inherits = !decls.some((decl) => decl.startsWith('direction:'))
+    if (el.parentElement === walk.root && parentCs.direction === 'rtl' && inherits)
       decls.push('direction:rtl')
     if (tag === 'img') decls.push('max-width:100%', 'height:auto')
   }
