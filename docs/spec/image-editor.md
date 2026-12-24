@@ -5618,7 +5618,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `the Quality card of a Save As sits in the middle of the canvas`, `a layered image saved to a flat format says the layers are not in the file` (`tests/save-dialogs.test.ts`)
 - `the Move tool shows move inside its frame and resize cursors over its handles` (`tests/toolbar.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
-- `while a tool's code loads the canvas is busy and refuses a press; once loaded the tool takes it` (`tests/toolbar.test.ts`)
+- `while a tool's code loads the canvas is busy and refuses a press; once loaded the tool takes it`, `a tool whose code failed to load is tried again by the next press`, `tools chosen in turn while their code loads: the last one starts, once, and the canvas is busy until then`, `a mode asked for twice while its code loads starts once` (`tests/toolbar.test.ts`)
 - `the notice is a live region that is there before its first message`, `content-aware fill shows its share done`, `Cancel stops a content-aware fill and leaves the layer and history unchanged`, `Escape stops a content-aware fill and records no step`, `Enter while a content-aware fill runs starts no second fill` (`tests/long-actions.test.ts`), `a cancelled spot heal records no step and leaves the layer` (`tests/retouch-tools.test.ts`)
 - `inpaint reports the share done after each pass, up to 1` (`tests/core.test.ts`), `cancelling a fill terminates its worker` (`tests/patch-cancel.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)

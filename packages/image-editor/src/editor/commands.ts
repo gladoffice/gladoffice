@@ -30,20 +30,24 @@ export function exitMode(ed: EditorState) {
   ed.handler = saved
   draw(ed)
 }
+/** editors whose mode is loading: a second press would apply the first and start again */
+const startingMode = new WeakSet<EditorState>()
 /** a tool's mode button or keys: chooses the tool, then loads and starts the mode */
 export async function startMode(ed: EditorState, def: ModeDef) {
-  if (ed.mode) return
-  if (ed.tool !== def.tool) await choose(ed, def.tool)
-  if (ed.tool !== def.tool) return
-  ed.loadingTool = true
+  if (ed.mode || startingMode.has(ed)) return
+  startingMode.add(ed)
   try {
+    if (ed.tool !== def.tool) await choose(ed, def.tool)
+    if (ed.tool !== def.tool) return
+    ed.loadingTool = true
     const target = ed.doc.captureTarget()
     await ed.enqueue(async () => {
       const create = await def.load()
       if (ed.tool === def.tool && target() === ed.doc.layer) enterMode(ed, create(ed.ctx))
     })
   } finally {
-    ed.loadingTool = false
+    startingMode.delete(ed)
+    if (ed.tool === def.tool) ed.loadingTool = false
   }
 }
 
@@ -170,7 +174,8 @@ export async function choose(ed: EditorState, next: ToolId) {
   const def = ed.toolDefs.get(next)
   if (!def || ed.mode) return
   ed.lastUsed[def.group] = next
-  if (next === ed.tool) return
+  // chosen already, unless its code failed to load: a press then tries again
+  if (next === ed.tool && ('builtin' in def || ed.handler || ed.loadingTool)) return
   const release = releaseHeld(ed)
   if (release) await release
   if (ed.text) void commitText(ed)
@@ -187,6 +192,7 @@ export async function choose(ed: EditorState, next: ToolId) {
   // Brush, Eraser and Smudge each keep their own preset and its changes (Brush options UI)
   if (next === 'brush' || next === 'eraser' || next === 'smudge') ed.holdBrushOf(next)
   ed.handler = null
+  ed.loadingTool = false
   if ('builtin' in def) return draw(ed)
   let made = ed.handlers.get(next)
   if (!made) {
@@ -196,10 +202,11 @@ export async function choose(ed: EditorState, next: ToolId) {
       try {
         factory = await def.load()
       } finally {
-        ed.loadingTool = false
+        if (ed.tool === next) ed.loadingTool = false
       }
     }
-    if (!factory || ed.tool !== next) return
+    // chosen again while it loaded: the first of the two has started it
+    if (!factory || ed.tool !== next || ed.handler) return
     made = factory(ed.ctx)
     ed.handlers.set(next, made)
   }
