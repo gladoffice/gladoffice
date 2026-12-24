@@ -2175,7 +2175,8 @@ drafts of its own.
 
 - **Recovery copies.** An edit reports `dirty`; once input has rested the shell asks the
   editor for a background capture, in idle time, and writes it to IndexedDB
-  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it. Input rests
+  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it, except a layered
+  picture's (image-editor.md, Recovery copies). Input rests
   after 3 s with no key pressed and no pointer held down, in the shell page and in every
   editor frame (the shell listens on each same-origin frame's window; an edit report counts
   as input too, so an editor whose events the shell cannot see still delays it). The

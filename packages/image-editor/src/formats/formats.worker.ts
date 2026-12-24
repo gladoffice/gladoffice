@@ -58,6 +58,8 @@ export type LayeredReply = {
   paper?: PaperId
   /** what a PSD holds that a save drops */
   loses?: Loss[]
+  /** a recovery copy's `Decoded.own` */
+  own?: Uint8Array
 } & From
 
 /** a camera RAW's embedded JPEG and how it is turned; no `bytes` for a RAW without one */
@@ -126,8 +128,11 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
   switch (request.op) {
     case 'decode-tiff':
       return fitted((await import('./tiff')).decodeTiff(request.bytes))
-    case 'decode-psd':
-      return fittedLayers((await import('./psd')).decodePsd(request.bytes))
+    case 'decode-psd': {
+      const own = (await import('./carry')).ownParts(request.bytes)
+      const file = await fittedLayers((await import('./psd')).decodePsd(request.bytes))
+      return own ? { ...file, own } : file
+    }
     case 'decode-gif': {
       const frames = (await import('./gif-frames')).gifFrames(request.bytes)
       return frames ? fittedLayers(frames) : { still: true }

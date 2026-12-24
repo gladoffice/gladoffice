@@ -91,9 +91,6 @@ export async function mountEditor(
   context: EditorContext,
 ): Promise<EditorHandle> {
   let original = context.file
-  // every Save carries what this file held (formats/carry.ts), not what the last Save wrote: the
-  // picture's samples stay the ones read from it
-  const opened = original?.bytes
   const formats = await offeredFormats()
   /** whether a file of this name saves in its own format here */
   const saves = (file: string) =>
@@ -112,6 +109,11 @@ export async function mountEditor(
         context.lang,
       )
     : null
+  // every Save carries what this file held (formats/carry.ts), not what the last Save wrote: the
+  // picture's samples stay the ones read from it
+  const opened = decoded?.own ?? original?.bytes
+  // `original` is a recovery copy in PSD under the name of the picture's file: never a Save's bytes
+  let recovered = !!decoded?.own
   const doc = decoded ? docFrom(decoded, en.background) : blankDoc()
   // an opened picture: a small one opens in Pixel art mode (docs/spec/image-editor.md, Pixel art)
   if (original) doc.openedAs = original.name
@@ -368,9 +370,8 @@ export async function mountEditor(
       const picture = background
         ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info }
         : doc
-      bytes = await (
-        await codec()
-      ).saveBytes(
+      const { recoveryBytes, saveBytes } = await codec()
+      bytes = await (background ? recoveryBytes : saveBytes)(
         picture,
         type,
         options,
@@ -425,10 +426,12 @@ export async function mountEditor(
       // Hidden data) leave the user's dialog alone and wait until it closes (Busy)
       if (options?.copy && props.editor?.dialogOpen()) throw new EditorNotReadyError()
       if (!options?.background && !options?.copy) props.editor?.cancelDialog()
+      // a plain Save that names the file's own format is one without a choice
+      const wanted = options?.ownFormat ? undefined : options?.format
       const request =
-        options?.format && !options.background && !options.agent ? nextSaveRequest() : undefined
+        wanted && !options?.background && !options?.agent ? nextSaveRequest() : undefined
       const perform = async () => {
-        const format = formats.find((f) => f.id === options?.format)
+        const format = formats.find((f) => f.id === wanted)
         const type = format ? (format.mimeType as SaveType) : typeFor(name)
         // a plain Save takes the options chosen last for the file's type (the codec's defaults
         // otherwise: a GIF's frames keep their own delays)
@@ -464,7 +467,8 @@ export async function mountEditor(
             : file
         // written under the format's name; the picture takes it only in `saved`, which a copy
         // in another format (an export, shell.md › Save as type) never calls
-        if (original && !doc.dirty && !converted && !format) {
+        const asOpened = !recovered || options?.background
+        if (original && !doc.dirty && !converted && !format && asOpened) {
           written.set(original.bytes, doc.savePoint())
           return { file: { ...original, rev } }
         }
@@ -502,6 +506,7 @@ export async function mountEditor(
         if (!point) return
         original = file
         converted = false
+        recovered = false
         doc.markSaved(point)
       }
       if (props.editor) void props.editor.enqueue(adopt, false)

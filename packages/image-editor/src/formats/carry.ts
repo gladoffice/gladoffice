@@ -329,10 +329,35 @@ function psdWith(b: Uint8Array, { exif, xmp, iptc, icc, resolution }: Parts): Ui
     [PSD_XMP, packet],
   ] as const)
     if (data) all.set(id, data)
+  return withResources(b, { start, end, all })
+}
+
+function withResources(b: Uint8Array, { start, end, all }: ReturnType<typeof psdResources>) {
   const blocks = concat([...all].map(([id, data]) => resource(id, data)))
   const out = concat([b.subarray(0, start), blocks, b.subarray(end)])
   viewOf(out).setUint32(start - 4, blocks.length)
   return out
+}
+
+/** the resource a recovery copy keeps its file's parts in: Photoshop leaves 4000 to 4999 to plug-ins */
+const [OWN, OWN_ID] = [4719, 'GladOffice\0']
+
+/** a recovery copy: the PSD `b` with `own` (codec.ts, recoveryBytes) */
+export function withOwnParts(b: Uint8Array, own: Uint8Array): Uint8Array {
+  const resources = psdResources(b)
+  resources.all.set(OWN, concat([ascii(OWN_ID), own]))
+  return withResources(b, resources)
+}
+
+/** what `withOwnParts` put into a PSD; none in any other PSD, or a damaged one */
+export function ownParts(b: Uint8Array): Uint8Array | undefined {
+  try {
+    const data = psdResources(b).all.get(OWN)
+    return data && text(data, 0, OWN_ID.length) === OWN_ID ? data.slice(OWN_ID.length) : undefined
+  } catch (error) {
+    if (error instanceof RangeError) return undefined
+    throw error
+  }
 }
 
 /**
