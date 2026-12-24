@@ -153,6 +153,7 @@ describe('a restored sound tab', () => {
     await restore(copy)
     const saved = await ui.handle!.save({ format: 'flac', ownFormat: true })
     expect(readSoundTags(saved.bytes)).toEqual(readSoundTags(file.bytes))
+    expect(Buffer.from(saved.bytes).includes(cover.body)).toBe(true)
   })
 
   it('asks where first when a Save of the file itself would: tags or a coding not written here', async () => {
