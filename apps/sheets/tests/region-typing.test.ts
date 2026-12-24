@@ -1,13 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files
-import { CellValueType } from '@univerjs/core'
+import { CellValueType, type ICellData } from '@univerjs/core'
+import { AFTER_CELL_EDIT, SheetInterceptorService } from '@univerjs/sheets'
 import { afterEach, expect, it, vi } from 'vitest'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import * as csv from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { csvImportValues } from '../src/renderer/data-tools-actions'
-import { regionEditorCell, regionTypedCell } from '../src/renderer/region-typing'
+import {
+  installRegionTyping,
+  regionEditorCell,
+  regionTypedCell,
+} from '../src/renderer/region-typing'
+import { disposeGrids, openedCsv } from './helpers/live-grid'
 
-afterEach(() => useRegionFormats(undefined))
+afterEach(() => {
+  disposeGrids()
+  useRegionFormats(undefined)
+})
 const NUMBER = CellValueType.NUMBER
 
 it('a typed value is read as the Region writes it', () => {
@@ -34,8 +44,7 @@ it('a typed value is read as the Region writes it', () => {
   })
   const kept = [{ v: 'Apfel' }, { v: '14:30' }, { v: '007' }, { v: '=1.5*2' }, { f: '=A1' }]
   for (const cell of kept) expect(regionTypedCell(cell, undefined, false)).toBe(cell)
-  const text = { v: '1,5' }
-  expect(regionTypedCell(text, '@', false)).toBe(text)
+  expect(regionTypedCell({ v: '1,5' }, '@', false)).toEqual({ v: '1,5', t: CellValueType.STRING })
 
   useRegionFormats(undefined)
   const typed = { v: '3/9/2016' }
@@ -67,6 +76,27 @@ it('a month in words is no en-US date: Univer reads it', () => {
   // a weekday's name does not say which number is the month
   const v = 'Mon 3/4/2024'
   expect(regionTypedCell({ v }, undefined, false)).toEqual({ v, t: CellValueType.FORCE_STRING })
+})
+
+it('a text typed into a column formatted as Text stays text', async () => {
+  const { runtime, sheet } = await openedCsv('x,y\n')
+  installRegionTyping(runtime, () => false)
+  sheet.setColumnDefaultStyle(1, { n: { pattern: '@' } })
+  const cells = runtime.univer.__getInjector().get(SheetInterceptorService).writeCellInterceptor
+  // Univer's own reader (sheets-numfmt-ui) leaves only this type alone there
+  const univers = vi.fn((value: ICellData | null | undefined) => value)
+  cells.intercept(AFTER_CELL_EDIT, { priority: 0, handler: univers })
+  const typed = (column: number, cell: ICellData) =>
+    cells.fetchThroughInterceptors(AFTER_CELL_EDIT)(cell, {
+      worksheet: sheet.getSheet(),
+      row: 4,
+      col: column,
+    } as never)
+  for (const v of ['1.10', '1/2', '007'])
+    expect(typed(1, { v })).toEqual({ v, t: CellValueType.FORCE_STRING })
+  expect(typed(1, { v: '007', t: CellValueType.STRING })?.t).toBe(CellValueType.STRING)
+  expect(typed(1, { f: '=A1' })).toEqual({ f: '=A1' })
+  expect(typed(2, { v: '007' })).toEqual({ v: '007' })
 })
 
 it('styled rich text is left to Univer', () => {

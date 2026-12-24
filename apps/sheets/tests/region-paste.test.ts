@@ -181,6 +181,52 @@ it("Excel's number formats stay where their text has no mark another region read
   expect(['B2', 'C2', 'D2'].map(g.shown)).toEqual(['02134', '5 kg', '1.234'])
 })
 
+/** One row as Excel's HTML writes it: each cell's text and its number format in CSS. */
+const excelRow = (...cells: [text: string, format: string][]) =>
+  '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><style>td{mso-number-format:General}' +
+  cells.map(([, format], i) => `.x${i}{mso-number-format:${format}}`).join('') +
+  `</style><table><tr>${cells.map(([text], i) => `<td class="x${i}">${text}</td>`).join('')}</tr></table></html>`
+
+it("cells of Excel's Text columns stay text and keep the format", async () => {
+  const texts = ['1.10', '1/2', '007', '1234', 'Apfel']
+  const html = excelRow(...texts.map((text): [string, string] => [text, '"\\@"']))
+  const addresses = ['B2', 'C2', 'D2', 'E2', 'F2']
+  for (const region of [undefined, 'DE']) {
+    const g = await grid(region)
+    g.sheet.getRange('C2').setNumberFormat('0.00')
+    await g.paste('B2', '', html)
+    expect(addresses.map((address) => g.raw(address)?.v)).toEqual(texts)
+    expect(addresses.map((address) => g.sheet.getRange(address).getNumberFormat())).toEqual(
+      texts.map(() => '@'),
+    )
+    await g.undo()
+    expect(g.sheet.getRange('C2').getNumberFormat()).toBe('0.00')
+    // Paste Values leaves the cell's format, and the text a text
+    await g.pasteAs('B2', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE)
+    expect(addresses.map((address) => g.raw(address)?.v)).toEqual(texts)
+    expect(g.sheet.getRange('C2').getNumberFormat()).toBe('0.00')
+  }
+})
+
+it("a number Excel's format draws in the Region keeps that format", async () => {
+  const g = await grid('DE')
+  const kg = '"0\\.0\\0022 kg\\0022"'
+  await g.paste(
+    'B2',
+    '',
+    excelRow(
+      ['1,5 kg', kg],
+      ['1,50', 'Fixed'],
+      ['2,50', '"0\\.00"'],
+      ['01.05.2024', '"dd\\.mm\\.yyyy"'],
+    ),
+  )
+  expect(['B2', 'C2', 'D2', 'E2'].map((address) => g.raw(address)?.v)).toEqual([
+    1.5, 1.5, 2.5, 45413,
+  ])
+  expect(['B2', 'D2', 'E2'].map(g.shown)).toEqual(['1,5 kg', '2,50', '01.05.2024'])
+})
+
 it('Britain reads a plus, a month in words and a month with its year', async () => {
   const g = await grid('GB')
   await g.paste('B2', '+1.25%\nMay 5, 2024\n1/2024\n')

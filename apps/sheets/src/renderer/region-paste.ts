@@ -9,6 +9,7 @@ import {
   ObjectMatrix,
   getNumfmtParseValueFilter,
   isTextFormat,
+  numfmt,
   type ICellData,
   type IStyleData,
   type Workbook,
@@ -20,7 +21,9 @@ import {
   PREDEFINED_HOOK_NAME_PASTE,
   type ISheetDiscreteRangeLocation,
 } from '@univerjs/sheets-ui'
-import { enUsMarks, regionTypedCell } from './region-typing'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
+import { regionValue } from '@gladoffice/sheets-core/region-input'
+import { enUsMarks, numberCell, regionTypedCell } from './region-typing'
 import type { UniverRuntime } from './univer-state'
 
 // as Univer's own write, which ours replaces whole: what the paste lacks is reset
@@ -37,28 +40,82 @@ const STYLES: Record<string, (pasted?: IStyleData) => IStyleData | null> = {
   [PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_BESIDES_BORDER]: (s) => ({ ...s, bd: null }),
 }
 
+/** The property that carries the number format Excel's HTML names to the paste. */
+const FORMAT = 'mso-number-format'
+
+/** Univer's HTML reader, as far as the paste changes it. */
+interface HtmlReader {
+  _getMsoNumfmtForNode(node: Element): string | undefined
+  _getStyle(node: Element, inherited: string): string
+  _parseTableByHtml(...args: unknown[]): ObjectMatrix<{ style?: string }>
+  _parseTable(...args: unknown[]): { cellMatrix: ObjectMatrix<ICellData> }
+}
+
+/**
+ * Univer reads a cell whose number format Excel's HTML names as en-US, and Text as a number:
+ * such a cell comes as its text, and every table cell brings its format along.
+ */
+function keepExcelFormats(reader: HtmlReader): void {
+  const { _getMsoNumfmtForNode: formatOf, _getStyle, _parseTableByHtml, _parseTable } = reader
+  let source: ObjectMatrix<{ style?: string }>
+  reader._getMsoNumfmtForNode = function (node) {
+    const format = formatOf.call(this, node)
+    return isTextFormat(format) || enUsMarks(node.textContent ?? '') ? '' : format
+  }
+  // the style text is all that Univer's table keeps of a cell's element
+  reader._getStyle = function (node, inherited) {
+    const style = _getStyle.call(this, node, inherited)
+    const format = node.matches('td, th') && formatOf.call(this, node)
+    return format ? `${style}${FORMAT}:${encodeURIComponent(format)};` : style
+  }
+  reader._parseTableByHtml = function (...args) {
+    return (source = _parseTableByHtml.apply(this, args))
+  }
+  reader._parseTable = function (...args) {
+    const table = _parseTable.apply(this, args)
+    table.cellMatrix.forValue((row, column, cell) => {
+      const [, format] = source.getValue(row, column)?.style?.split(`${FORMAT}:`) ?? []
+      if (!format) return
+      const pattern = decodeURIComponent(format.split(';')[0]!)
+      cell.custom = { [FORMAT]: pattern }
+      if (isTextFormat(pattern)) cell.s = { ...(cell.s as IStyleData), n: { pattern } }
+    })
+    return table
+  }
+}
+
+/** The number the text shows under Excel's format (`1,5 kg`), where the Region draws it so. */
+function drawnNumber(text: string, pattern: string, date1904: boolean): ICellData | null {
+  if (pattern === 'General') return null
+  const read = regionValue(text, true) ?? regionValue(/-?\d(?:.*\d)?/.exec(text)?.[0] ?? '', true)
+  if (!read) return null
+  const { locale } = regionFormats()
+  const drawn = numfmt.format(pattern, read.v, { locale, throws: false })
+  const plain = (shown: string) => shown.replace(/\s+/g, ' ').trim()
+  if (plain(drawn) !== plain(text)) return null
+  return numberCell({}, { v: read.v, z: pattern }, undefined, date1904)
+}
+
 /** The pasted cell as the Region reads it, or kept as text; null where Univer's reading is right. */
 function readCell(cell: ICellData, own: string | undefined, date1904: boolean): ICellData | null {
-  const read = regionTypedCell(cell, own, date1904)
-  if (read !== cell && read?.t === CellValueType.NUMBER) return read
   const text = (cell.p?.body?.dataStream ?? String(cell.v)).trim()
-  const isText = isTextFormat(own)
-  if ((read === cell && !isText) || !getNumfmtParseValueFilter(text)) return null
-  return { v: text, t: isText ? CellValueType.STRING : CellValueType.FORCE_STRING }
+  const excel = cell.custom?.[FORMAT] as string | undefined
+  const textFormat = [excel, own].find(isTextFormat)
+  if (!textFormat && excel && enUsMarks(text)) {
+    const drawn = drawnNumber(text, excel, date1904)
+    if (drawn) return drawn
+  }
+  const read = regionTypedCell(cell, textFormat ?? own, date1904)
+  if (read !== cell && read?.t === CellValueType.NUMBER) return read
+  if (read === cell || !getNumfmtParseValueFilter(text)) return null
+  return { v: text, t: read?.t, ...(textFormat && { s: { n: { pattern: textFormat } } }) }
 }
 
 export function installRegionPaste(runtime: UniverRuntime, date1904: () => boolean): void {
   const injector = runtime.univer.__getInjector()
   const clipboard = injector.get(ISheetClipboardService)
 
-  // Univer reads the text of a cell whose number format Excel's HTML names as en-US
-  const converter = (
-    clipboard as unknown as { _htmlToUSM: { _getMsoNumfmtForNode(node: Element): string } }
-  )._htmlToUSM
-  const formatOf = converter._getMsoNumfmtForNode
-  converter._getMsoNumfmtForNode = function (node) {
-    return enUsMarks(node.textContent ?? '') ? '' : formatOf.call(this, node)
-  }
+  keepExcelFormats((clipboard as unknown as { _htmlToUSM: HtmlReader })._htmlToUSM)
 
   const write = (
     { unitId, subUnitId, range }: ISheetDiscreteRangeLocation,

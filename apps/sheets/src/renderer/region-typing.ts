@@ -42,11 +42,16 @@ export function enUsMarks(text: string): boolean {
   return regionFormats().locale !== 'en-US' && MARKED.test(text)
 }
 
-/** The typed cell as the Region reads it; the cell itself for formulas, text and what Univer reads. */
+/**
+ * The typed cell as the Region reads it; the cell itself for formulas and what Univer reads. The
+ * one place that keeps a text as it is where `pattern`, the format the cell shows, is Text.
+ */
 export function regionTypedCell(cell: Cell, pattern: string | undefined, date1904: boolean): Cell {
   if (!cell || cell.f || cell.si) return cell
   const typed = cell.p?.body?.dataStream?.replace(/\r\n$/, '') ?? cell.v
-  if (cell.t === CellValueType.FORCE_STRING || isTextFormat(pattern)) return cell
+  if (cell.t === CellValueType.FORCE_STRING) return cell
+  if (typeof typed === 'string' && isTextFormat(pattern))
+    return typed && cell.t !== CellValueType.STRING ? { ...cell, t: CellValueType.STRING } : cell
   if (typeof typed !== 'string' || typed.startsWith('=') || richText(cell)) return cell
   const text = typed.trim()
   const read = regionValue(text, true)
@@ -113,7 +118,10 @@ export function installRegionTyping(
     priority: 10,
     handler: (value, context, next) => {
       const pattern = context.worksheet.getComposedCellStyle(context.row, context.col)?.n?.pattern
-      return next(regionTypedCell(value as Cell, pattern, date1904()) as typeof value)
+      const read = regionTypedCell(value as Cell, pattern, date1904())
+      // Univer keeps a text by the cell's own Text format, not by its row's or column's
+      const keep = read !== value && read?.t === CellValueType.STRING
+      return next((keep ? { ...read, t: CellValueType.FORCE_STRING } : read) as typeof value)
     },
   })
   return {

@@ -673,7 +673,8 @@ last column (XFD) are LET names, not a column range`.
   writes it, or not at all:
   - a number: `-`, digits with the region's group separator only between groups of three
     (`1.234,5`, never `192.168.1.1` or `1.5` in Germany), the region's decimal separator, an
-    exponent; a typed one may end in `%`, also after a space (`12,5 %`), and may begin with `+`
+    exponent; where the region writes them (India, Bangladesh, Nepal), a typed one may have groups
+    of two before the last three digits (`1,23,456`); a typed one may end in `%`, also after a space (`12,5 %`), and may begin with `+`
     unless spaces group it (`+33 123 456` is a telephone number). A space-like group separator accepts any space, the
     Swiss `’` also `'`. A CSV's `+`, a leading `0` (`007`) and integers past 15 digits are not read;
   - a date: day, month and year in the order of the region's short date, split by `.`, `/` or
@@ -696,28 +697,33 @@ last column (XFD) are LET names, not a column range`.
   region's decimal separator (`1,5`, a percent `150,5%`), and Enter reads the text with
   `regionValue` before Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
   as Univer would read it as en-US, unless it names a month (`May 5, 2024`); anything else (`TRUE`, `14:30`, `5 %`) goes on to
-  Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). A cell, row or
-  column formatted as Text is left to Univer (which, as in en-US, checks the cell's own
-  format only); rich text Univer keeps as text (a superscript `10²`, a link, two paragraphs)
+  Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). In every
+  region a text for a cell that shows the Text format, its own or its row's or column's, stays
+  that text (`1.10`, `1/2`, `007`); `regionTypedCell` holds this rule for typing, a paste, Text
+  to Columns, Replace and the agent alike; rich text Univer keeps as text (a superscript `10²`, a link, two paragraphs)
   is left to it; formulas keep en-US syntax (`=1.5*2`); a date in a
   1904 date system workbook is 1,462 days less.
 
   Text that arrives in other ways is read as if it were typed, by the same
   `regionTypedCell`:
   - a paste from outside, plain text or HTML (`region-paste.ts`). A number format that
-    Excel's HTML names is used, but outside en-US not where the cell's text has a digit and
-    `.`, `,` or `/`, as Univer would read it as en-US. A cell or column formatted as Text keeps
+    Excel's HTML names is used; outside en-US, where the cell's text has a digit and `.`, `,`
+    or `/`, which Univer would read as en-US, only when the format draws the number read as
+    that text (`1,5 kg`). A cell of an Excel Text column stays text and brings the Text format
+    (Paste Values: only to a cell without a number format). A cell or column formatted as Text keeps
     the text, Paste Values keeps the cell's own format, and one
     Undo restores everything. Cells copied inside GladOffice keep their values and types;
   - the fields of Text to Columns, on the ribbon and in the agent's op;
-  - a text that Find and Replace leaves, in loaded and unloaded cells; a number stays a
-    number;
+  - a text that Find and Replace leaves, in loaded and unloaded cells (these by the format of
+    this session, else the file's, else the row's or column's); a number stays a number;
   - a text the agent's `find_replace` leaves, in a small range and a large one. These
     three also read what only Univer reads of typing (`1,234` and `12%` in en-US, `12:30`), by `typedText` (`text-to-columns.ts`).
 
   Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
-GladOffice keep their values` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
+GladOffice keep their values`, `cells of Excel's Text columns stay text and keep the format`,
+  `a number Excel's format draws in the Region keeps that format` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
 by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Region`,
+  `an unloaded cell formatted as Text stays text`,
   `letters that grow in lower case do not shift the replacement` (`lazy-find.test.ts`),
   `the assistant's replace reads 1,5 as the Region does` (`editor-ops-data.test.ts`).
 
@@ -837,10 +843,11 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
   cases.
 
   Not region-dependent: formulas and chart labels.
-  Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `the region reads
+  Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `India groups by two before the last three digits`, `the region reads
 numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`,
   `a typed date may end in a time`;
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
+  `a text typed into a column formatted as Text stays text`,
   `the editor shows a number with the Region's decimal separator`, `styled rich text is left
 to Univer`,
   `Data From Text/CSV reads by the Region`; (`apps/sheets/tests/edit-journal.test.ts`)
