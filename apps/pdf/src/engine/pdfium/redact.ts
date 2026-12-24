@@ -110,7 +110,7 @@ interface ApplyOptions {
   rasterizePages?: boolean;
   /** The very words that were chosen; without them, the text under the marks. */
   phrase?: string;
-  /** Stores the pages that JPEGs filled, a scan or a photo; without it, or for null, a PNG. */
+  /** Stores the pages that JPEGs filled, a scan or a photo; where it cannot, they are PNG. */
   encodeJpeg?: JpegEncoder;
 }
 
@@ -303,9 +303,6 @@ function removeSensitiveAnnotations(
   return [...new Set(removed.flatMap(({ told }) => told || []))];
 }
 
-/** What a save can hold: it is read as one string, which has at most 512 MB in Chrome. */
-const MAX_SAVED = 500e6;
-
 /** What applying the marks did, by page index. */
 interface Applied {
   pages: number[];
@@ -361,9 +358,10 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
     const { dpi, photo } = pictureOf(doc, p);
     const size = await rasterizePage(doc, p, dpi, photo ? opts.encodeJpeg : undefined);
     stored += size.bytes;
-    // many pages alike are not made for minutes before they turn out not to fit
+    // a save reads the file as one string, at most 512 MB in Chrome; ten pages tell what many
+    // alike come to
     const alike = applied.pages[9] === p ? (stored / 10) * regions.size : 0;
-    if (Math.max(stored, alike / 2) > MAX_SAVED)
+    if (Math.max(stored, alike / 2) > 500e6)
       throw new PdfError('OUT_OF_MEMORY', 'The redacted PDF would be too large: split it first');
     if (opts.rasterizePages) continue;
     applied.pictures.push(p);
@@ -466,7 +464,6 @@ export async function rasterizePage(
   const drawn = renderPage(doc, pageIndex, { scale, annotations: false, forms: false });
   const { width, height } = drawn;
   const rgba = new Uint8Array(drawn.data.buffer);
-  // without a browser the command line's encoder fails
   const jpeg = await encodeJpeg?.(rgba, width, height, 85).catch(() => null);
   const page = doc.page(pageIndex);
   for (let i = m.FPDFPage_CountObjects(page) - 1; i >= 0; i--) {

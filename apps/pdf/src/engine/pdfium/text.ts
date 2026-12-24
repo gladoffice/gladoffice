@@ -46,8 +46,8 @@ export function extractPageText(doc: PdfDocument, index: number): string {
 /**
  * The characters of a page in reading order, '' for one without a letter, and their boxes in
  * page space: of the ink, or of the place it takes for a space or a letter without ink. Null
- * where PDFium knows none. They are the letters that the page's contents draw, not an /ActualText,
- * all of which PDFium puts where the first of its texts is: a page of its own is read, without marks.
+ * where PDFium knows none. The page is read anew without its marks: PDFium puts the whole of an
+ * /ActualText where the first text it stands for is.
  */
 export function readLetters(doc: PdfDocument, index: number): { text: string; box: Rect | null }[] {
   const m = doc.m;
@@ -55,8 +55,7 @@ export function readLetters(doc: PdfDocument, index: number): { text: string; bo
     for (let i = 0; i < count; i++) {
       const object = at(i);
       while (m.FPDFPageObj_RemoveMark(object, m.FPDFPageObj_GetMark(object, 0)));
-      if (m.FPDFPageObj_GetType(object) === FPDF_PAGEOBJ_FORM)
-        unmark(m.FPDFFormObj_CountObjects(object), (j) => m.FPDFFormObj_GetObject(object, j));
+      unmark(m.FPDFFormObj_CountObjects(object), (j) => m.FPDFFormObj_GetObject(object, j));
     }
   };
   const page = m.FPDF_LoadPage(doc.handle, index);

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Annotations: read, create (with appearance streams), update, delete, reply. */
-import { escapeText } from '@gladoffice/ooxml-repair/xml';
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
 import { free, readF32, readI32, withAlloc, writeF32 } from './memory';
@@ -13,6 +12,7 @@ import {
   defaultAppearance,
   readColor,
   setColor,
+  setContents,
   setStr,
   str,
   type RGB,
@@ -739,13 +739,7 @@ export function updateAnnotation(
   const m = doc.m;
   withAnnot(doc, pageIndex, index, (annot) => {
     const subtype = m.FPDFAnnot_GetSubtype(annot);
-    if (patch.contents !== undefined) {
-      setStr(doc, annot, 'Contents', patch.contents);
-      // the formatted copy of the text, which viewers show, would keep the old words
-      const text = escapeText(patch.contents).replace(/\r\n?|\n/g, '</p><p>');
-      const rich = `<body xmlns="http://www.w3.org/1999/xhtml"><p>${text}</p></body>`;
-      if (m.FPDFAnnot_HasKey(annot, 'RC')) setStr(doc, annot, 'RC', rich);
-    }
+    if (patch.contents !== undefined) setContents(doc, annot, patch.contents);
     if (patch.author !== undefined) setStr(doc, annot, 'T', patch.author);
     if (patch.subject !== undefined) setStr(doc, annot, 'Subj', patch.subject);
     if (patch.flags !== undefined) m.FPDFAnnot_SetFlags(annot, patch.flags);
