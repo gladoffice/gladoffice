@@ -283,6 +283,7 @@ const sample: Record<string, { file: string } | { template: string }> = {
   code: { file: `${samples}/matrix.json` },
   music: { file: resolve(repoRoot, 'fixtures/music/morning-light.gladmusic') },
   audio: { file: `${samples}/viewers/tone.wav` },
+  subtitles: { file: `${samples}/matrix.srt` },
   scene3d: { file: `${samples}/viewers/cube.glb` },
 }
 

@@ -34,7 +34,7 @@ export const homeCards = listHomeCards()
 const itemIds = [...homeCards, ...sectionIds, 'install']
 const cardIds = homeCards
 /** cards added after layouts were first saved: one saved without them gets them (shell.md) */
-const laterCards: HomeCard[] = ['audio', 'svg', 'scene3d', 'movie', ...pageCardIds]
+const laterCards: HomeCard[] = ['audio', 'subtitles', 'svg', 'scene3d', 'movie', ...pageCardIds]
 const defaults = (): HomeLayout => ({
   version: 1,
   hidden: [],
@@ -43,7 +43,7 @@ const defaults = (): HomeLayout => ({
 })
 
 /**
- * every card once; a layout saved before Audio, SVG, Video and the page cards existed lacks
+ * every card once; a layout saved before Audio, Subtitles, SVG, Video and the page cards existed lacks
  * only those (`withLaterCards` puts them in)
  */
 const validCards = (cards: unknown[]) =>

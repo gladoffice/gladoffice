@@ -414,7 +414,8 @@ out`). CSV ↔ TSV skips the value: the same rows of text cells with the
   unless the tab has no file of its own yet, which then reopens on the saved file). The file's
   own format is never an export format. Acceptance: `only JSON to YAML is a lossless
 conversion; every other one writes a copy`.
-- `.srt` and `.vtt` open in Code & Text (viewers.md, More formats; this package adds the
+- `.srt` and `.vtt` open in the Subtitle editor, or in Code & Text through Open with
+  (subtitles.md, 9; viewers.md, More formats; this package adds the
   two extensions only when that one has not landed).
 
 Acceptance (`apps/code/tests/convert.test.ts`):
@@ -1136,7 +1137,7 @@ The Batch convert page shows what converts to what with the Help site's conversi
   Pictures (no group of their own), and so is an animated PNG (`apng`, beside `gif` and
   `webp`); Visio drawings (`vsd`, `vsdx`) and Publisher (`pub`) are
   Vector and design; Lottie (`lottie`) is Video; `fbz` is E-books; `glad` stays in Vector and
-  design, subtitles (`srt`, `vtt`) in Text. A new format goes at the end of its category's
+  design, subtitles (`srt`, `vtt`, `ass`, `ssa`, `sbv`, `ttml`, `lrc`) in Text. A new format goes at the end of its category's
   list (the Help icons' shade order).
 - **Collapsed by default.** At the top of the page, under the heading, one `<details>` line
   "Which formats are supported?" (`convertMapToggle`). The map's code (the component, the

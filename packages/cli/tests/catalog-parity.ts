@@ -22,6 +22,7 @@ import { createSvgAgentSurface } from '@gladoffice/svg/agent/surface'
 import { createBlankProject } from '@gladoffice/svg/model/factories'
 import { svgOpCatalogBody } from '@gladoffice/svg/agent-ops'
 import { audioTools } from '@gladoffice/audio/agent/surface'
+import { subtitleTools } from '@gladoffice/subtitles/agent/surface'
 import { defaultRegistry } from '../src/cli'
 import { designOpCatalog } from '../src/formats/design'
 import { DOC_INFO_OP } from '../src/formats/doc-info'
@@ -70,6 +71,7 @@ const IN_APP_ONLY = {
   model3d: ['model3d_render'],
   svg: [] as string[],
   audio: [] as string[],
+  subtitles: [] as string[],
 }
 /**
  * in-app tools an outside agent reaches as an op of the domain's apply tool, not as an MCP
@@ -85,6 +87,7 @@ const UNPREFIXED = {
   model3d: [] as string[],
   svg: [] as string[],
   audio: [] as string[],
+  subtitles: [] as string[],
 }
 /**
  * The template and picture tools keep their in-app names; their MCP names follow the
@@ -167,6 +170,7 @@ export function describeCatalogParity(): void {
         ...(FEATURE_3D ? { model3d: { prefix: 'model3d_', tools: sceneTools() } } : {}),
         svg: { prefix: 'svg_', tools: await svgTools() },
         audio: { prefix: 'audio_', tools: audioTools() },
+        subtitles: { prefix: 'subtitles_', tools: subtitleTools() },
       }
       // the library search stays: addModel3d takes its ids (scene3d.md, Feature switch)
       if (!FEATURE_3D)

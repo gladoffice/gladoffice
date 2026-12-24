@@ -495,6 +495,7 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
         'music',
         'svg',
         'audio',
+        'subtitles',
         'scene3d',
         'viewers',
         'convert',
@@ -518,6 +519,7 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
         'music',
         'svg',
         'audio',
+        'subtitles',
         'scene3d',
         'viewers',
         'convert',
@@ -680,22 +682,22 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
   const expected: [string[], number[][]][] = [
     ...(feature3d
       ? [
-          [['convert'], [[7, 7], [5, 5, 4], [4, 4, 3, 3], [4, 4, 3, 3], Array(14).fill(1)]] as [
-            string[],
-            number[][],
-          ],
+          [
+            ['subtitles', 'convert'],
+            [[7, 7], [5, 5, 4], [4, 4, 3, 3], [4, 4, 3, 3], Array(14).fill(1)],
+          ] as [string[], number[][]],
         ]
       : []),
     [
-      ['scene3d', 'movie', 'viewers', 'convert'],
+      ['subtitles', 'scene3d', 'movie', 'viewers', 'convert'],
       [[6, 5], [6, 5], [4, 4, 3], [4, 4, 3], Array(11).fill(1)],
     ],
     [
-      ['svg', 'audio', 'scene3d', 'movie', 'viewers', 'convert'],
+      ['svg', 'audio', 'subtitles', 'scene3d', 'movie', 'viewers', 'convert'],
       [[5, 4], [5, 4], [3, 3, 3], [3, 3, 3], Array(9).fill(1)],
     ],
     [
-      ['music', 'image', 'svg', 'audio', 'scene3d', 'movie', 'viewers', 'convert'],
+      ['music', 'image', 'svg', 'audio', 'subtitles', 'scene3d', 'movie', 'viewers', 'convert'],
       [[7], [4, 3], [4, 3], [4, 3], Array(7).fill(1)],
     ],
   ]
@@ -735,13 +737,13 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
       expect(columns, label).toBe(balancedColumns(shown, room))
     }
   }
-  // room 2: seven rows of two for fourteen with 3D off (fifteen with 3D on: the last row one)
+  // room 2: rows of two for fifteen with 3D off, the last row one (sixteen with 3D on)
   await page.evaluate((key) => localStorage.removeItem(key), hiddenKey)
   await page.reload()
   await page.setViewportSize({ width: 600, height: 900 })
   await expect
     .poll(() => createRows(page))
-    .toEqual(feature3d ? [...Array(7).fill(2), 1] : Array(7).fill(2))
+    .toEqual(feature3d ? Array(8).fill(2) : [...Array(7).fill(2), 1])
 })
 
 test('thirteen cards make 5 + 4 + 4 where six columns fit', async ({ page }) => {

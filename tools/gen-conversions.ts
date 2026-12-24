@@ -36,6 +36,7 @@ import { FORMATS as PICTURE_FORMATS } from '../packages/image-editor/src/save-fo
 import { BATCH_TARGETS } from '../packages/image-editor/src/batch/batch'
 import { QUALITY_START } from '../packages/image-editor/src/codec'
 import { BITRATES, FORMATS as AUDIO_FORMATS } from '../apps/audio/src/formats'
+import { FORMATS as SUBTITLE_FORMATS } from '../apps/subtitles/src/formats'
 import { EXPORTS as SCENE_EXPORTS, FORMATS as SCENE_FORMATS } from '../apps/scene3d/src/formats'
 import { bookConverters } from '../packages/ebook/src/convert/index'
 import { videoFormats } from '../packages/viewer-video/src/formats'
@@ -200,6 +201,7 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
     ],
     // Export offers the same list as Save As
     audio: () => save(AUDIO_FORMATS, SOUND),
+    subtitles: () => save(SUBTITLE_FORMATS),
     ebook: (ext) => save(bookConverters(async () => ({}) as never, ext === 'cbz')),
     archive: () => save(Object.values(ARCHIVE_FORMATS)),
     // TrueType, or OpenType for CFF outlines: told by the file's name where it says

@@ -164,6 +164,10 @@ describe("the editors' shared helpers", () => {
     expect(readFileSync(resolve(repo, playback), 'utf8')).not.toMatch(
       /^\s*import\s(?!type\s)[^'"]*['"]/m,
     )
+    // a long save's keep-alive, which Audio opens with and the Subtitle editor shares
+    const beat = 'packages/platform/src/with-beat.ts'
+    expect(sharedLibraryChunk(`/repo/${beat}`)).toBe('playback')
+    expect(readFileSync(resolve(repo, beat), 'utf8')).not.toMatch(/^\s*import\s/m)
     // the platform's errors and text decoding, out of its entry chunk: the viewers, the image
     // editor and the SVG editor open with them alone; they import nothing but each other
     for (const file of [

@@ -11,6 +11,7 @@ import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { textTools } from '@gladoffice/code/agent/tools'
 import { musicTools } from '@gladoffice/music/agent/surface'
 import { audioTools } from '@gladoffice/audio/agent/surface'
+import { subtitleTools } from '@gladoffice/subtitles/agent/surface'
 import { artboardTools } from '@gladoffice/artboard/agent/tools'
 import { defaultRegistry } from '../src/cli'
 import { loadCatalog } from '../src/commands/guide-run'
@@ -175,6 +176,7 @@ describe('the skill', () => {
       ...textTools().map((t) => t.tool.name),
       ...musicTools().map((t) => t.tool.name),
       ...audioTools().map((t) => t.tool.name),
+      ...subtitleTools().map((t) => t.tool.name),
       ...Object.values(artboardTools())
         .flat()
         .map((t) => t.tool.name),
