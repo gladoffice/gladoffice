@@ -5,7 +5,8 @@ import { fireEvent } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadLazyParts } from '../lazy-parts'
-import { createPath } from '../model/factories'
+import { createPath, createPolygon } from '../model/factories'
+import { AddNodeCommand } from '../store/structure-commands'
 import { mountApp, stubCanvasLayout } from './test/app-testing'
 
 // the Node tool's points load on first use (lazy-parts.ts): here at once
@@ -79,6 +80,42 @@ describe('the Node tool', { timeout: 30_000 }, () => {
     flushSync()
     expect(app.d()).toMatch(/^M\s*0 0 L\s*50 0 L\s*100 0 L\s*100 100$/)
     expect(app.editor.nodeEdit.selected).toEqual([{ nodeId: 'p', subpath: 0, index: 1 }])
+  })
+
+  it('undo with the Node tool makes no step, so Redo brings every layer back', () => {
+    const app = mountApp([])
+    const { document, selection } = app.editor
+    for (const id of ['p', 'q']) document.execute(AddNodeCommand(createPolygon({ id })))
+    const types = () => ['p', 'q'].map((id) => app.project().nodes[id]?.type)
+    selection.select(['p', 'q'])
+    app.key({ key: 'n' })
+    expect(types()).toEqual(['path', 'path'])
+    while (types()[1]) app.key({ key: 'z', ctrlKey: true })
+    expect(types()).toEqual(['polygon', undefined])
+    expect(selection.selectedIds).toEqual(['p'])
+    while (document.canRedo()) app.key({ key: 'y', ctrlKey: true })
+    expect(types()).toEqual(['path', 'path'])
+    // chosen again by the person, the shape an undo left is a path once more
+    while (types()[1]) app.key({ key: 'z', ctrlKey: true })
+    selection.select(['p'])
+    flushSync()
+    expect(types()).toEqual(['path', undefined])
+  })
+
+  it('undo and redo drop the selected points of a path whose points changed', () => {
+    const app = editing('M0 0 L100 0 L100 100')
+    const segment = app.at('[data-segment="p:0:0"]')
+    document.elementFromPoint = () => segment.firstElementChild ?? segment
+    fireEvent.dblClick(app.viewport, { clientX: 50, clientY: 0 })
+    flushSync()
+    // a move keeps the points, and the selection
+    app.key({ key: 'ArrowRight' })
+    app.key({ key: 'z', ctrlKey: true })
+    expect(app.editor.nodeEdit.selected).toEqual([{ nodeId: 'p', subpath: 0, index: 1 }])
+    app.key({ key: 'z', ctrlKey: true })
+    expect(app.editor.nodeEdit.selected).toEqual([])
+    app.key({ key: 'Delete' })
+    expect(app.d()).toBe('M0 0 L100 0 L100 100')
   })
 
   it('Properties › Path sets the point type, adds, deletes, closes and opens, and moves an anchor', () => {

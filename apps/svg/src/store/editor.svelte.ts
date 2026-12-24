@@ -220,6 +220,7 @@ class DocumentState {
     this.#redoStack = [...this.#redoStack, entry]
     this.project = entry.undoProject
     this.historyRevision = entry.previousRevision
+    this.#editor.keepViewState(entry.after)
     this.#changed()
   }
 
@@ -230,6 +231,7 @@ class DocumentState {
     this.#undoStack = [...this.#undoStack, entry]
     this.project = entry.after
     this.historyRevision = entry.revision
+    this.#editor.keepViewState(entry.undoProject)
     this.#changed()
   }
 
@@ -267,10 +269,12 @@ class DocumentState {
 /** Layers, or one bone: selecting either clears the other. */
 class SelectionState {
   selectedIds = $state.raw<NodeId[]>([])
+  /** the last selection that was made, not one an undo narrowed (the Node tool converts it) */
+  chosen = $state.raw<NodeId[]>([])
   selectedBoneId = $state<BoneId | null>(null)
 
   select(ids: NodeId[], additive = false): void {
-    this.selectedIds = unique(additive ? [...this.selectedIds, ...ids] : ids)
+    this.chosen = this.selectedIds = unique(additive ? [...this.selectedIds, ...ids] : ids)
     if (this.selectedBoneId !== null) this.selectedBoneId = null
   }
 
@@ -645,6 +649,25 @@ export class Editor {
       this.timeline.poseNoticeShown = true
       this.showToast(msg('bones.poseNotSaved'))
     }
+  }
+
+  /** The selection, keyframe selection, node editing and playhead, where they still exist. */
+  keepViewState(previous: Project): void {
+    const { selection: chosen, timeline, nodeEdit, playback } = this
+    const { project } = this.document
+    const layers = chosen.selectedIds.filter((id) => project.nodes[id])
+    if (layers.length !== chosen.selectedIds.length) chosen.selectedIds = layers
+    if (chosen.selectedBoneId !== null && !project.bones?.[chosen.selectedBoneId])
+      chosen.selectedBoneId = null
+    const keys = new Set(project.tracks.flatMap((track) => track.keyframes.map((key) => key.id)))
+    const keptKeys = timeline.selectedKeyframeIds.filter((id) => keys.has(id))
+    if (keptKeys.length !== timeline.selectedKeyframeIds.length) timeline.selectKeyframes(keptKeys)
+    // a point is selected by its number, which names another one once the path has more or fewer
+    const points = (id: NodeId, { nodes } = project) =>
+      nodes[id]?.type === 'path' ? nodes[id].d.match(/[a-df-y]/gi)?.length : NaN
+    const kept = nodeEdit.selected.filter(({ nodeId: id }) => points(id) === points(id, previous))
+    if (kept.length !== nodeEdit.selected.length) nodeEdit.select(kept)
+    if (playback.currentTime > project.duration) playback.seek(project.duration)
   }
 
   /**
