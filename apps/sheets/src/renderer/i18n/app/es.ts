@@ -307,6 +307,10 @@ export const es = {
     'Fórmula registrada — se guardará en el archivo, pero el resultado en pantalla puede estar incompleto porque este libro grande se carga parcialmente de forma progresiva.',
   appFormulaTooExpensive:
     'Esta fórmula evalúa un rango grande elemento por elemento — el cálculo congelaría la aplicación, así que se canceló. Reduce el rango referenciado y vuelve a intentarlo.',
+  appMergeCleared:
+    'Al combinar solo se conserva el primer valor. {count, plural, one {Se borró # celda} many {Se borraron # de celdas} other {Se borraron # celdas}}. Deshacer recupera los valores.',
+  appMergeClearedNoUndo:
+    'Al combinar solo se conserva el primer valor. {count, plural, one {Se borró # celda} many {Se borraron # de celdas} other {Se borraron # celdas}}. La operación es demasiado grande para deshacerla.',
   appPivotSheetNoStructural:
     'Esta hoja contiene una tabla dinámica — los cambios estructurales aún no se admiten.',
   appPivotSourceNoStructural:

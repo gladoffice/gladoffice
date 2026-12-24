@@ -43,6 +43,7 @@ import {
   coerceBytes,
   dataUrlExt,
   GuidedError,
+  onlyMatch,
   matchesElementRef,
   register,
   requireFinite,
@@ -219,7 +220,10 @@ function toRef(
 ): { id: number; idx: number } | null | undefined {
   if (v === undefined) return undefined
   if (v === null) return null
-  const target = slide.elements.find((x) => matchesElementRef(x, v.targetId))
+  const target = onlyMatch(
+    slide.elements.filter((x) => matchesElementRef(x, v.targetId)),
+    v.targetId,
+  )
   const spid = target ? elementSpid(target) : null
   if (spid == null) {
     throw new GuidedError(
@@ -251,7 +255,10 @@ register({
       .map((id) =>
         groupId
           ? findGroupChild(slide, groupId, resolveGroupChildId(slide, groupId, id))?.child
-          : slide.elements.find((x) => matchesElementRef(x, id)),
+          : onlyMatch(
+              slide.elements.filter((x) => matchesElementRef(x, id)),
+              id,
+            ),
       )
       .filter((el): el is SlideElement => !!el && !!el.transform)
     if (targets.length === 0) {

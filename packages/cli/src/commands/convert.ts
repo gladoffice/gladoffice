@@ -235,7 +235,11 @@ export const convertCommand: CommandDef = {
         "mp4, webm, gif, apng, webp: the frame's short side in px (default 1080; animated pictures 720 wide), or page (svg: the height, default page)",
     },
     // svg: `svg export`'s options (docs/spec/svg-editor.md, Samples, (f))
-    { name: 'time', value: 'ms', description: 'svg→pdf/png/webp: the moment drawn (default 0)' },
+    {
+      name: 'time',
+      value: 'ms',
+      description: 'svg→pdf or a picture: the moment drawn (default 0)',
+    },
     {
       name: 'width',
       value: 'px',

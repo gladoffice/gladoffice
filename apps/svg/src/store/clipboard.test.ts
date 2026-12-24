@@ -49,6 +49,25 @@ it('a layer copied out of a group pastes on top of a drawing without that group'
   expect(Object.keys(nodes)).toHaveLength(2)
 })
 
+it('layers pasted deeper than drawings nest are refused, and nothing is selected', async () => {
+  const { MAX_LEVELS } = await import('../model/levels')
+  // the chain in `parent` is as deep as drawings nest
+  const chain = Array.from({ length: MAX_LEVELS - 3 }, (_, i) =>
+    group(`g${i}`, [i ? `g${i - 1}` : 'a'], {}),
+  )
+  const top = chain.at(-1)!.id
+  const open = await tab(rect('a', { x: 0, y: 0 }), ...chain, group('parent', [top], {}))
+  open.editor.selection.select([top])
+  open.copySelection(open.editor)
+  const nodes = [group('parent', [], {}), group('over', ['parent'], {})]
+  open.editor.document.replaceProject(makeProject({ bones: [], nodes }), true)
+  open.editor.selection.clear()
+  const before = open.project()
+  open.pasteClipboard(open.editor)
+  expect(open.project()).toBe(before)
+  expect(open.editor.selection.selectedIds).toEqual([])
+})
+
 describe('the definitions kept from a file go with the layers that use them', () => {
   const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90">'
   const dots = (color: string) =>

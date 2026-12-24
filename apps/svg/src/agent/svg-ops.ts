@@ -16,6 +16,7 @@ import {
   rejectedOp,
   signatureOf,
 } from '@gladoffice/platform/op-catalog'
+import { NestedTooDeepError, nestsTooDeep } from '../model/levels'
 import type { Project } from '../model/types'
 import { loadClipper, type Clipper } from './boolean'
 import { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics } from './guide'
@@ -142,7 +143,9 @@ export function applySvgOpsWith(
         created: [],
         warnings: [],
       }
-      next = ALL_APPLY[op.op](next, op as never, context)
+      const changed = ALL_APPLY[op.op](next, op as never, context)
+      if (nestsTooDeep(changed, next)) throw new OpError(new NestedTooDeepError().message)
+      next = changed
       records.push({
         op: op.op,
         ...(context.created.length ? { created: context.created } : {}),

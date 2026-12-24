@@ -274,5 +274,6 @@ export default {
   lossComps: 'लेयर कम्प',
   lossMotion: 'मोशन फ़ोटो का वीडियो',
   lossHdr: 'सहेजने पर HDR गेन मैप छूट जाता है, इसलिए HDR स्क्रीन पर फ़ोटो कम चमकीली दिखती है।',
+  restoredFlat: 'रिकवरी कॉपी से पुनर्स्थापित किया गया। ये एडजस्टमेंट लेयर अब पिक्सेल हैं: {layers}',
   lossColors: 'sRGB से बाहर के रंग sRGB में बदल दिए गए; सहेजने पर बदले हुए रंग लिखे जाते हैं।',
 } satisfies Record<keyof typeof en, string>
