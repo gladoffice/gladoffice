@@ -132,6 +132,27 @@ it('Docs save formats add the macros caution to the converter and text types of 
   expect(caution(listed('docx', false))).toEqual([])
 })
 
+it('a signed document saved as another Word type keeps nothing of its signature', async () => {
+  // docs/spec/conversions.md, 11, A signed file: nobody edited it, so nothing repaired it before
+  const zip = await JSZip.loadAsync(await withMacros('docm'))
+  const rels = await zip.file('_rels/.rels')!.async('string')
+  zip.file(
+    '_rels/.rels',
+    rels.replace(
+      '</Relationships>',
+      '<Relationship Id="rIdSig" Type="http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/origin" Target="_xmlsignatures/origin.sigs"/></Relationships>',
+    ),
+  )
+  zip.file('_xmlsignatures/origin.sigs', new Uint8Array())
+  const signed = await zip.generateAsync({ type: 'uint8array' })
+  for (const target of ['docx', 'dotm'] as const) {
+    const { bytes } = await encodeDocsAs(target, { title: 'x', docx: async () => signed })
+    const saved = await JSZip.loadAsync(bytes)
+    expect(Object.keys(saved.files).filter((name) => name.startsWith('_xmlsig'))).toEqual([])
+    expect(await saved.file('_rels/.rels')!.async('string')).not.toContain('digital-signature')
+  }
+})
+
 it('a legacy file with macros never saves over itself without the macros caution', () => {
   // docs/spec/conversions.md, 11, A legacy file with macros: the converted docx has no VBA
   // project, so Save would write the doc back without it

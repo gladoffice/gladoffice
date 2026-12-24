@@ -210,6 +210,7 @@ export async function repairPackage(
   const { unzipSync, zipSync } = await import('fflate')
   let xml: Record<string, Uint8Array>
   const names: string[] = []
+  let signed = false
   const inflate = options.inflate === undefined ? nativeInflate() : options.inflate
   const directory = inflate ? zipDirectory(bytes) : new Map<string, Entry>()
   const large: Entry[] = []
@@ -217,7 +218,10 @@ export async function repairPackage(
     xml = unzipSync(bytes, {
       filter: (f) => {
         // the package rules drop the relationship and content types of a part that is gone
-        if (SIGNATURE_PART.test(f.name)) return false
+        if (SIGNATURE_PART.test(f.name)) {
+          signed = true
+          return false
+        }
         names.push(f.name)
         if (!/\.(xml|rels)$/i.test(f.name)) return false
         const entry = directory.get(f.name)
@@ -245,7 +249,7 @@ export async function repairPackage(
   const parts: Parts = {}
   for (const n of names) parts[n] = xml[n] ?? new Uint8Array(0)
   const changed = REPAIR[kind](parts)
-  if (Object.keys(changed).length === 0 && written.size === 0) return bytes
+  if (!signed && Object.keys(changed).length === 0 && written.size === 0) return bytes
   all ??= unzipSync(bytes)
   const times = entryTimes(bytes)
   const fallback = times.values().next().value ?? new Date(1980, 0, 1)

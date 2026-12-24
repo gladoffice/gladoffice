@@ -874,6 +874,22 @@ it.each(['docs', 'sheets', 'slides'] as const)(
   },
 )
 
+it('a signed file reopened on other bytes, its hidden data removed or an earlier version, still says so', async () => {
+  const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
+  const tab = await mounted(signedFile())
+  const next = await reopenUnsaved(tab, { ...source, bytes: zipSync({ a: new Uint8Array() }) })
+  await workspace.mountInPage(next!, document.createElement('div'), loader())
+  f.askSaveFormat.mockImplementationOnce(async (_name, list: SaveFormat[]) => list[0])
+  expect(await workspace.saveTab(next!)).toBe(true)
+  expect(f.askSaveFormat.mock.calls[0]?.[1]).toEqual(
+    formats.map((format) => ({ ...format, signed: true })),
+  )
+  expect(f.files.save).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ saveAs: true }),
+  )
+})
+
 it('a signed file nobody edited is saved as its own bytes, its signature kept', async () => {
   const file = signedFile()
   const tab = await mounted(file)

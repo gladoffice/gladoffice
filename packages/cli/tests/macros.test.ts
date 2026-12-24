@@ -332,6 +332,23 @@ describe('macro-enabled files in the apply commands', () => {
     kept(pptm, deckParts, false)
   }, 120_000)
 
+  it('an edit of a signed file warns that its signature is removed, one of an unsigned file does not', async () => {
+    const dir = tempDir()
+    const signed = join(dir, 'signed.docx')
+    writeFileSync(
+      signed,
+      zipSync({ ...parts(DOCX), '_xmlsignatures/origin.sigs': new Uint8Array() }),
+    )
+    const edit = ops(dir, [{ op: 'insert_content', afterBlockIndex: 0, html: '<p>Edited.</p>' }])
+    for (const removed of [true, false]) {
+      const r = await run(['docs', 'apply', signed, '--ops', edit, '--json'])
+      expect(r.code, r.stdout).toBe(0)
+      const codes = (r.json().warnings ?? []).map((warning: { code: string }) => warning.code)
+      expect(codes.includes('signature_removed')).toBe(removed)
+    }
+    expect(Object.keys(parts(signed)).filter((name) => /signature/.test(name))).toEqual([])
+  })
+
   it('convert ods to xlsx says a Basic macro is not kept, and nothing without one', async () => {
     const dir = tempDir()
     const plain = join(REPO, 'fixtures/generated/styled-workbook.ods')

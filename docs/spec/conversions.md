@@ -1294,15 +1294,24 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   `@gladoffice/ooxml-repair/has-signature`): the first Save of an edited one shows Save as type
   with "Editing this file ends its digital signature.", then the picker, and the original stays
   as it was unless the user picks it. A signed file nobody edited is written as its own bytes,
-  its signature kept. An AI's save shows only the picker; the CLI and MCP write the file
-  without the signature and say so on stderr.
+  its signature kept; saved as another type it is a new file without one. An AI's save shows
+  only the picker, and an AI edit in a git folder makes no version before the user's own Save
+  has written the file. A tab reopened on other bytes of a signed file (its hidden data removed,
+  an earlier version restored) asks too, as its Save would replace the signed one. The CLI and
+  MCP write the file without the signature and give the warning `signature_removed`.
 
 Acceptance: `the first Save of an edited signed file says its signature ends and asks where`,
 `a signed file nobody edited is saved as its own bytes, its signature kept`
 (`apps/web/tests/workspace-save-as.test.ts`), `an edited signed file says that editing ends its
 signature` (`apps/web/tests/components/save-format-labels.test.ts`); `an edited signed deck says its
 signature ends, saves elsewhere without it and stays as it was`
-(`e2e/web/save-over-original.spec.ts`).
+(`e2e/web/save-over-original.spec.ts`); `a signed document saved as another Word type keeps nothing
+of its signature` (`apps/docs/tests/docs-save-as.test.ts`); `a signed file reopened on other
+bytes, its hidden data removed or an earlier version, still says so`
+(`apps/web/tests/workspace-save-as.test.ts`); `an AI edit of a signed file makes no version, and
+opens no save picker, until the user saved it` (`apps/web/tests/workspace-git-folder.test.ts`);
+`an edit of a signed file warns that its signature is removed, one of an unsigned file does not`
+(`packages/cli/tests/macros.test.ts`).
 
 Acceptance: `hasLegacyMacros finds the VBA project of an xls, a doc and a ppt`, `a legacy
 file without macros has none`, `hasLegacyMacros finds a Basic module and a script of an

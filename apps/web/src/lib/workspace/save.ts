@@ -539,8 +539,9 @@ export async function saveTab(
     // the tab's file in a git folder, looked up afresh (never a cached mark)
     const here = tab.file ? await git?.planGitSave(tab) : undefined
     const plan = !saveAs && !format ? here : undefined
-    // an AI edit's version is made only in a git folder: never an AI save outside one
-    if (options.message !== undefined && !plan) return false
+    // an AI edit's version is made only in a git folder: never an AI save outside one, nor a
+    // question where to save, which waits for the user's own Save
+    if (options.message !== undefined && (!plan || tab.saveAsFirst || ends)) return false
     // a version Restore reopened replaces the file on disk only when the user agrees, also
     // when the folder stopped keeping history since
     const restored = git && !saveAs && !format ? await git.askRestoredSave(tab) : undefined
