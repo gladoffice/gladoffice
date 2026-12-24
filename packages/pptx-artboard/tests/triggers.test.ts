@@ -369,6 +369,20 @@ describe('effects started by a click on an object in PowerPoint', () => {
   })
 })
 
+it('a fresh export makes a group in a group the object to click on, by its first shape', async () => {
+  const doc = quiz()
+  const page = doc.pages[0]!
+  groupElements(page, ['q1', 'title'], 'inner')
+  groupElements(page, ['inner', 'q2'], 'outer')
+  for (const a of effectsOf(page.elements.find((e) => e.id === 'a1')!)) a.clickOn = 'inner'
+  const { bytes, notice } = await exportPptx(doc)
+  await valid(bytes)
+  expect(notice).toEqual([])
+  expect(sequences(slide(bytes))).toHaveLength(2)
+  const { doc: again } = await importPptx(bytes)
+  expect(played(again).a1).toEqual(PLAYED.a1)
+})
+
 /** what a save says when effects of a kept sequence are not in it */
 const TOLD = { page: 0, kind: 'animation-effect', element: 'trigger' }
 
@@ -397,6 +411,26 @@ describe('a sequence kept as it was in the file (PowerPoint has more than the mo
       expect(sequences(slide(saved.bytes)), name).toHaveLength(2)
       expect(slide(saved.bytes), name).toContain('repeatCount="indefinite"')
       expect(saved.notice, name).toEqual([])
+    }
+  })
+
+  it('keeps the build entries of its effects when the timing is written again', async () => {
+    const builds = (bytes: Uint8Array, spids: unknown) =>
+      [...slide(bytes).matchAll(/<p:bldP spid="(\d+)" grpId="(\d+)"/g)]
+        .filter((m) => (spids as number[]).includes(Number(m[1])))
+        .map((m) => m[2])
+    for (const name of ['a2', 'a1', 'q1']) {
+      const { bytes, doc, base, el } = await opened(repeated)
+      const page = doc.pages[0]!
+      const id = el('a1').id
+      expect(builds(bytes, base.source.pages[page.id]!.elements[id])).toEqual(['0', '1'])
+      // a sequence that goes with its button has none to keep
+      if (name === 'q1') without(page, el('q1'))
+      el(name === 'q1' ? 'a2' : name).color = '#123456'
+      const saved = await savePptxOnto(doc, base)
+      await valid(saved.bytes)
+      const spids = saved.source.pages[page.id]!.elements[id]
+      expect(builds(saved.bytes, spids), name).toEqual(name === 'q1' ? [] : ['0', '1'])
     }
   })
 
