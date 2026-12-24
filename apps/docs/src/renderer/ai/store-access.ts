@@ -228,7 +228,8 @@ function accesses(
       list: (kind) => (kind === 'footnote' ? file.footnotes : file.endnotes),
       add(kind, text) {
         const list = kind === 'footnote' ? file.footnotes : file.endnotes
-        const id = nextNoteId(list)
+        const away = [...(review.awayBodies?.[kind].values() ?? [])].map(({ info }) => info)
+        const id = nextNoteId([...list, ...away])
         ;(kind === 'footnote' ? file.setFootnotes : file.setEndnotes)([...list, { id, text }])
         file.setNotesDirty(true)
         return id

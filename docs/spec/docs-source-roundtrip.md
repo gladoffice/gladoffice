@@ -425,8 +425,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   with its reference alone, never given a range. Limits until Beta's strict writer: a comment range kept
   this way covers the whole paragraph; a field without a result moves to the end of its
   paragraph, and one inside a tracked change or a link is not kept; a field's result runs
-  after the first take its format; a comment the user keeps after deleting all its text stays
-  at that paragraph; a table row written again whole (a paragraph format changed in a cell), a
+  after the first take its format; a table row written again whole (a paragraph format changed in a cell), a
   nested table and a text box paragraph keep neither (the guard refuses where a field goes);
   Enter inside a
   kept field's result writes the field in both paragraphs; two adjacent fields with the same
@@ -493,6 +492,22 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   ids already in the file keep theirs; the ink layer keeps its own names.
   - `a new picture is stored under a name made from its bytes, and the same bytes once`
   - `two separate edits that add different pictures take different names and docPr ids`
+
+## Undo and the file
+
+What is saved follows from the document as it stands: after Undo the file is, part by part, the
+one from before the edit, also when a save lay between, and after Redo the one from after it.
+Nothing of what was undone is in it. A list of comments or notes equal to the opened file's
+leaves its part as it was. The one exception is a built-in style's definition, which stays after
+Undo, as in Word (docs-built-in-styles.md). Acceptance (`apps/docs/tests/undo-save.test.ts`):
+
+- `Undo before a save` and `Undo after a save`, each `of <edit>`: a comment, a reply, a footnote,
+  an endnote, a header's text, a text box, a tracked insertion, a content control, a bookmark, a
+  picture, the assistant's comment and footnote, deleted comments, notes and paragraphs, lists
+- `a deleted paragraph takes its comment and notes out of the lists and the file`
+- `a comment that the file holds without an anchor stays through edits, Undo and a save`
+- `the file is always the one of that place in the history, whatever was edited, undone, redone and
+saved`: random walks against the files saved at each step
 
 ## Every field written once
 

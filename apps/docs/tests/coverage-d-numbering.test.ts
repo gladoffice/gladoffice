@@ -39,6 +39,7 @@ async function harness() {
   let pending: PendingNumbering = EMPTY_PENDING_NUMBERING
   const statuses: string[] = []
   const ctx: NumberingContext = {
+    withStoreUndo: (change) => change(),
     editor,
     doc: { parsed } as never,
     pendingNumbering: pending,

@@ -304,7 +304,7 @@ it('a later manual store change makes Undo run not-latest without changing anyth
   expect(f.controller.editor.getJSON()).toEqual(body)
 })
 
-it('a manual comment edit after an AI run keeps it and still lets older edits undo', async () => {
+it('a comment edited after an AI run goes with its anchor on Undo and lets older edits undo', async () => {
   const f = await fixture()
   const editor = f.controller.editor
   value(await f.adapter.surface.endRun({ runId: 'run' }))
@@ -328,7 +328,7 @@ it('a manual comment edit after an AI run keeps it and still lets older edits un
   expect(editor.commands.undo()).toBe(true)
   flushSync()
   expect(editor.state.doc.child(0).textContent).toBe('Alpha source.')
-  expect(f.controller.comments).toEqual([edited])
+  expect(f.controller.comments).toEqual([])
 })
 
 it('ordinary typing never snapshots the external stores', async () => {

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { equalStoreValue } from './ai/document-stores'
 import type { FileActionContext } from './file-actions'
 
 declare const saveReceiptBrand: unique symbol
@@ -64,7 +65,7 @@ export function documentSaveSnapshotsEqual(
     !!b.body &&
     a.body.eq(b.body) &&
     a.values.length === b.values.length &&
-    a.values.every((value, index) => Object.is(value, b.values[index])) &&
+    a.values.every((value, index) => equalStoreValue(value, b.values[index])) &&
     (a.draft && b.draft && a.draft.editor === b.draft.editor
       ? a.draft.body.eq(b.draft.body)
       : !b.draft?.dirty)
