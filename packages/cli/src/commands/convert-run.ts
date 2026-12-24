@@ -72,7 +72,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   // several inputs, globs, a target per category or an --out folder: a batch
   // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
   if (!pair && isBatch(args, ctx)) return runBatch(args, ctx, batchRunner(ctx))
-  const input = resolveInput(args.positionals[0], ctx, 'any', flagString(args, 'password'))
+  const input = resolveInput(args.positionals[0], ctx, 'any')
   const to = pair?.to || flagString(args, 'to')?.toLowerCase()
   if (!to)
     throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {

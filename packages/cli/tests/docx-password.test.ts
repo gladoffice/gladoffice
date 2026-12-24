@@ -1,13 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/docs-encrypted-files.md, CLI and MCP: an encrypted Office file opens with --password,
 // an edit keeps its encryption, and a missing or wrong password is refused.
-import { copyFileSync, readdirSync, readFileSync, readSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  readSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { describe, expect, it, vi } from 'vitest'
 import { decryptDocx, isEncryptedPackage } from '@gladoffice/docs-core/docx-crypto'
+import { unzipSync } from 'fflate'
 import { defaultRegistry } from '../src/cli'
 import { readInput, withHeldInput } from '../src/fs'
 import { createContext, disposeContext } from '../src/mcp/run'
@@ -335,5 +343,223 @@ describe('encrypted workbooks and decks in the CLI', () => {
     copyFileSync(path, misnamed)
     const r = await run(['sheet', 'read', misnamed, '--password', PASSWORD, '--json'])
     expect(r.json()).toMatchObject({ code: 'invalid_file', detail: { found: 'pptx' } })
+  })
+})
+
+// each test runs many commands, and each command hashes the password 100,000 times
+describe('the other commands that read an Office file', { timeout: 180_000 }, () => {
+  const OWN = join(REPO, 'e2e/fixtures/protected/excel-own.xlsx')
+  const EXCEL = 'VelvetSweatshop'
+  /** `plain` encrypted under PASSWORD at `path` */
+  async function lock(plain: string, path: string) {
+    const { encrypt } = await decryptDocx(new Uint8Array(readFileSync(FIXTURE)), PASSWORD)
+    writeFileSync(path, await encrypt(new Uint8Array(readFileSync(plain))))
+    return path
+  }
+  const cli = async (...argv: string[]) => {
+    const r = await run([...argv, '--json'])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    return r.json()
+  }
+  /** the text parts of the package `path` holds under `password` */
+  const partsOf = async (path: string, password = PASSWORD) => {
+    const bytes = new Uint8Array(readFileSync(path))
+    expect(isEncryptedPackage(bytes), path).toBe(true)
+    const parts = unzipSync((await decryptDocx(bytes, password)).plain)
+    return Object.entries(parts)
+      .filter(([name]) => name.endsWith('.xml'))
+      .map(([, part]) => Buffer.from(part).toString())
+      .join('\n')
+  }
+  /** a locked template of each kind with {{name}} in it */
+  async function templates(dir: string) {
+    const md = join(dir, 'letter.md')
+    writeFileSync(md, 'Dear {{name}}')
+    await cli('create', '--type', 'docx', '--from', md, '--out', join(dir, 'plain.docx'))
+    const csv = join(dir, 'table.csv')
+    writeFileSync(csv, 'To,{{name}}\n')
+    await cli('create', '--type', 'xlsx', '--from', csv, '--out', join(dir, 'plain.xlsx'))
+    const ops = join(dir, 'deck.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        {
+          op: 'addElement',
+          target: { slide: 0 },
+          kind: 'textbox',
+          offset: { x: 914400, y: 914400, cx: 3657600, cy: 914400 },
+          paragraphs: [{ runs: [{ text: 'For {{name}}' }] }],
+        },
+      ]),
+    )
+    await cli('create', '--type', 'pptx', '--ops', ops, '--out', join(dir, 'plain.pptx'))
+    return Promise.all(
+      ['docx', 'xlsx', 'pptx'].map((ext) =>
+        lock(join(dir, `plain.${ext}`), join(dir, `locked.${ext}`)),
+      ),
+    )
+  }
+  const DATA = '{"name":"Ada Lovelace"}'
+
+  it('inspect and clean open an encrypted file with --password, and clean keeps it encrypted', async () => {
+    const dir = tempDir()
+    const md = join(dir, 'a.md')
+    writeFileSync(md, '# Report')
+    const plain = join(dir, 'plain.docx')
+    await cli('create', '--type', 'docx', '--from', md, '--out', plain)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'setDocumentInfo', title: 'Hush-hush' }]))
+    await cli('docs', 'apply', plain, '--ops', ops)
+    const doc = await lock(plain, join(dir, 'secret.docx'))
+    const found = async (path: string) =>
+      (await cli('inspect', path, '--password', PASSWORD)).detail.categories.map(
+        (c: { id: string }) => c.id,
+      )
+    expect(await found(doc)).toContain('properties')
+    for (const argv of [
+      ['inspect', doc],
+      ['clean', doc, '--remove', 'all'],
+    ]) {
+      expect((await run([...argv, '--json'])).json()).toMatchObject({ code: 'missing_argument' })
+      expect((await run([...argv, '--password', 'nope', '--json'])).json()).toMatchObject({
+        code: 'invalid_argument',
+      })
+    }
+    const copy = join(dir, 'copy.docx')
+    await cli('clean', doc, '--remove', 'all', '--out', copy, '--password', PASSWORD)
+    expect(await partsOf(copy)).not.toContain('Hush-hush')
+    expect(await partsOf(doc)).toContain('Hush-hush')
+    await cli('clean', doc, '--remove', 'all', '--password', PASSWORD)
+    expect(await partsOf(doc)).not.toContain('Hush-hush')
+    expect(await found(doc)).not.toContain('properties')
+  })
+
+  it('merge fills an encrypted docx, pptx and xlsx template, and each file it writes is encrypted', async () => {
+    const dir = tempDir()
+    for (const path of await templates(dir)) {
+      const out = path.replace('locked', 'filled')
+      const refused = await run(['merge', path, '--data', DATA, '--out', out, '--json'])
+      expect(refused.json()).toMatchObject({ code: 'missing_argument' })
+      expect(existsSync(out)).toBe(false)
+      const done = await cli('merge', path, '--data', DATA, '--out', out, '--password', PASSWORD)
+      expect(done.detail).toMatchObject({ filled: 1, unresolved_placeholders: [] })
+      expect(await partsOf(out)).toContain('Ada Lovelace')
+      const split = path.replace('locked', 'split-{n}')
+      const records = '[{"name":"Ada"},{"name":"Grace"}]'
+      const many = ['--data', records, '--split', '--out', split, '--password', PASSWORD]
+      await cli('merge', path, ...many)
+      expect(await partsOf(split.replace('{n}', '1'))).toContain('Ada')
+      expect(await partsOf(split.replace('{n}', '2'))).toContain('Grace')
+      // nothing to fill: the copy is encrypted all the same
+      const same = path.replace('locked', 'same')
+      await cli('merge', path, '--data', '{}', '--out', same, '--password', PASSWORD)
+      expect(await partsOf(same)).toContain('{{name}}')
+    }
+    const joined = join(dir, 'joined.docx')
+    const records = '[{"name":"Ada"},{"name":"Grace"}]'
+    const locked = join(dir, 'locked.docx')
+    await cli('merge', locked, '--data', records, '--out', joined, '--password', PASSWORD)
+    expect(await partsOf(joined)).toMatch(/Ada[\s\S]*Grace/)
+  })
+
+  it("a workbook under Excel's own password opens without --password and keeps it", async () => {
+    const dir = tempDir()
+    const book = join(dir, 'book.xlsx')
+    copyFileSync(OWN, book)
+    await cli('info', book)
+    await cli('sheet', 'read', book)
+    await cli('sheet', 'check', book)
+    await cli('inspect', book)
+    await cli('convert', book, '--to', 'csv', '--out', join(dir, 'one.csv'))
+    await cli('export', book, '--to', 'csv', '--out', join(dir, 'two.csv'))
+    // a batch gives one password for all its files
+    const other = await lock(
+      join(REPO, 'fixtures/sheets/08-formulas-basic-shared.xlsx'),
+      join(dir, 'other.xlsx'),
+    )
+    const all = ['--to', 'csv', '--out', join(dir, 'all'), '--password', PASSWORD]
+    expect((await cli('convert', book, other, ...all)).detail.converted).toHaveLength(2)
+    const cells = join(dir, 'cells.json')
+    writeFileSync(cells, JSON.stringify([{ cell: 'Z1', value: '{{name}}' }]))
+    await cli('sheet', 'apply', book, '--cells', cells)
+    await cli('clean', book, '--remove', 'all')
+    const out = join(dir, 'merged.xlsx')
+    await cli('merge', book, '--data', DATA, '--out', out)
+    expect(await partsOf(book, EXCEL)).toContain('{{name}}')
+    expect(await partsOf(out, EXCEL)).toContain('Ada Lovelace')
+  })
+
+  it('the commands that take a password never say it and leave no decrypted copy on disk', async () => {
+    const dir = tempDir()
+    const files = await templates(dir)
+    const temp = tempDir()
+    const log = join(dir, 'audit.jsonl')
+    const wrote = vi.mocked(writeFileSync)
+    wrote.mockClear()
+    vi.stubEnv('TMPDIR', temp)
+    vi.stubEnv('GLADOFFICE_AUDIT_LOG', log)
+    try {
+      for (const path of files) {
+        const out = path.replace('locked', 'out')
+        for (const argv of [
+          ['inspect', path],
+          ['clean', path, '--remove', 'all'],
+          ['merge', path, '--data', DATA, '--out', out],
+        ])
+          for (const password of ['hunter2-wrong', PASSWORD]) {
+            // the answer as text and as JSON
+            const json = password === PASSWORD ? ['--json'] : []
+            const r = await run([...argv, '--password', password, ...json])
+            expect(r.code, r.stdout + r.stderr).toBe(password === PASSWORD ? 0 : 1)
+            expect(r.stdout + r.stderr, argv.join(' ')).not.toContain(password)
+          }
+      }
+    } finally {
+      vi.unstubAllEnvs()
+    }
+    const packages = wrote.mock.calls.filter(
+      ([, data]) => typeof data !== 'string' && Buffer.from(data as Uint8Array)[0] === 0x50,
+    )
+    expect(packages.map(([path]) => path)).toEqual([])
+    expect(readdirSync(temp)).toEqual([])
+    const audit = readFileSync(log, 'utf8')
+    expect(audit).toContain('***')
+    expect(audit).not.toContain(PASSWORD)
+    expect(audit).not.toContain('hunter2')
+  })
+
+  it('MCP export, inspect, clean and merge take password', async () => {
+    const dir = tempDir()
+    const [doc] = await templates(dir)
+    const ctx = createContext({
+      cwd: dir,
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
+    const server = await createMcpServer(ctx, { registry: defaultRegistry(true) })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const client = new Client({ name: 'test', version: '0' })
+    await client.connect(b)
+    try {
+      for (const [name, args] of [
+        ['export', { to: 'md', out: join(dir, 'letter.out.md') }],
+        ['inspect', {}],
+        ['merge', { data: { name: 'Ada' }, out: join(dir, 'filled.docx') }],
+        ['clean', { remove: 'all' }],
+      ] as const) {
+        const r = (await client.callTool({
+          name,
+          arguments: { file: doc, password: PASSWORD, ...args },
+        })) as { isError?: boolean; content: { text: string }[] }
+        expect(r.isError, `${name}: ${r.content[0]?.text}`).not.toBe(true)
+        expect(JSON.stringify(r)).not.toContain(PASSWORD)
+      }
+      expect(readFileSync(join(dir, 'letter.out.md'), 'utf8')).toContain('{{name}}')
+      expect(await partsOf(join(dir, 'filled.docx'))).toContain('Ada')
+    } finally {
+      await client.close()
+      await disposeContext(ctx)
+    }
   })
 })
