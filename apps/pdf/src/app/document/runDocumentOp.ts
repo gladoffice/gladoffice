@@ -23,8 +23,10 @@ import {
 } from '@/app/editor/editorSession';
 import type { RawSave } from '@/engine/pdfdoc/finish-save';
 import { finishedSave } from './finishedSave';
+import type { OperationArgs, OperationName } from './operations';
 import { rawDocument } from './saveDocument';
 import { blocked, takeTurn, typedCommit, typedIn } from './turns';
+import { runOperation } from './workerOperation';
 import { errorMessage } from '@/app/error-message';
 
 export { blocked };
@@ -196,7 +198,18 @@ export function runDocumentOp(
   });
 }
 
-/** Apply a bytes → bytes transformation (e.g. page reorder) and commit. */
+/** Apply an operation of `operations.ts`, in the PDFium worker when it can, and commit. */
+export function runNamedOp<Name extends OperationName>(
+  name: Name,
+  args: OperationArgs<Name>,
+  opts: DocumentOpGuard = {},
+): Promise<boolean> {
+  return commitOp(name, opts, (before, assertCurrent, password) =>
+    runOperation(name, before, password, args, assertCurrent),
+  );
+}
+
+/** Apply a bytes → bytes transformation (e.g. a text replacement) and commit. */
 export function runBytesOp(
   label: string,
   op: (bytes: Uint8Array) => Promise<Uint8Array>,

@@ -5,6 +5,7 @@ import { flushSync } from 'svelte';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { EditorContext, OfficeFile } from '@gladoffice/platform';
 import '../engine/helpers/pdfium';
+import { FakePdfiumWorker, isPdfiumWorker } from './helpers/pdfium-worker';
 import { mountEditor, type PdfEditorHandle } from '@/web/index';
 import { buildClassicPdf, streamBody } from '../engine/text/pdfFixtures';
 import { finishedSave } from '@/app/document/finishedSave';
@@ -101,7 +102,14 @@ beforeEach(() => {
   waiting = [];
   loads = 'at once';
   memory.short = false;
-  vi.stubGlobal('Worker', FakeWorker);
+  FakePdfiumWorker.hold = (start) => (plan === 'wait' ? void waiting.push(start) : start());
+  vi.stubGlobal(
+    'Worker',
+    // a constructor's object is what `new` gives
+    function (url: URL) {
+      return isPdfiumWorker(url) ? new FakePdfiumWorker() : new FakeWorker();
+    },
+  );
 });
 afterEach(() => {
   flushSync(() => handle?.dispose());
@@ -495,7 +503,7 @@ it('random saves, undos, edits and closings during an operation lose nothing and
   /** what each Undo is to bring back, as the person made them */
   let past: State[] = [];
   let saved: State = now();
-  for (let round = 0; round < 60; round++) {
+  for (let round = 0; round < 80; round++) {
     const why = `round ${round}`;
     const before = now();
     const page = random(before.length);
@@ -520,7 +528,8 @@ it('random saves, undos, edits and closings during an operation lose nothing and
     const op = await begin(run);
     if (during === 0) {
       const saving = handle!.save();
-      if (random(2)) op.end();
+      // a dead PDFium worker is not started again (named-operations.test.ts)
+      if (!remove || !random(5)) op.end();
       else {
         // its worker is gone without an answer: the page ends the operation
         made.filter((worker) => !worker.stopped).forEach((worker) => worker.fail());
