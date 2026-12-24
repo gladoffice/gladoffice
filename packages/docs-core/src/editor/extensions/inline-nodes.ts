@@ -36,7 +36,7 @@ import {
 import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
 import { inlineMathLatex, inlineMathML } from '../equation'
-import { heldMath } from '../math-clipboard'
+import { heldMarker, heldMath } from '../math-clipboard'
 import {
   BoldMark,
   CommentMark,
@@ -147,26 +147,28 @@ export const DocXeMark = Node.create({
     return {
       term: { default: '' },
       switches: { default: null as string | null, parseHTML: () => null },
-      kept: KEPT_ATTR,
+      kept: { ...KEPT_ATTR, parseHTML: heldMarker },
+      clip: { default: null as string | null, parseHTML: () => null },
     }
   },
   parseHTML() {
-    return [{ tag: 'span[data-xe-term]' }]
+    return [
+      { tag: 'span[data-xe-term]' },
+      { tag: 'span[data-marker-clip]', getAttrs: (el) => (heldMarker(el) ? null : false) },
+    ]
   },
   renderHTML({ node }) {
     // another invisible field or a range's end in an index entry's place
     if (!node.attrs.term) {
-      const label = emptyFieldLabel(keptRun(node.attrs))
+      const run = keptRun(node.attrs)
+      const label = emptyFieldLabel(run)
+      const clip = node.attrs.clip ? { 'data-marker-clip': String(node.attrs.clip) } : {}
       return label
         ? [
             'span',
-            {
-              'data-field-label': label,
-              class: 'doc-ref-field',
-              title: String(keptRun(node.attrs).instrField),
-            },
+            { 'data-field-label': label, class: 'doc-ref-field', title: run.instrField, ...clip },
           ]
-        : ['span', { class: 'doc-kept-mark' }]
+        : ['span', { class: 'doc-kept-mark', ...clip }]
     }
     return [
       'span',

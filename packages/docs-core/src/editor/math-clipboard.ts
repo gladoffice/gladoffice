@@ -9,6 +9,7 @@
  * from a token of the latest copy.
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { keptRun } from './convert/run-kept'
 import { inlineMathLatex } from './equation'
 import { joinDeletedMarks } from './revision-fields'
 import { getText, getTextSerializersFromSchema } from '@tiptap/core'
@@ -27,7 +28,11 @@ interface HeldMath {
 interface HeldField {
   field: Record<'beginXml' | 'dirty' | 'code' | 'simple' | 'kept', unknown> & { instr: string }
 }
-type Held = Record<string, HeldMath | HeldField>
+/** A field without a result: its node's `kept` data. */
+interface HeldMarker {
+  marker: Record<string, unknown>
+}
+type Held = Record<string, HeldMath | HeldField | HeldMarker>
 
 /** Where sessionStorage is blocked, a copy and a paste in the same frame still work. */
 let memory: Held = {}
@@ -56,7 +61,7 @@ const token = (): string =>
     b.toString(16).padStart(2, '0'),
   ).join('')
 
-function heldEntry(el: HTMLElement, attribute: string): HeldMath | HeldField | null {
+function heldEntry(el: HTMLElement, attribute: string): Held[string] | null {
   const id = el.getAttribute(attribute)
   if (!id || !TOKEN.test(id)) return null
   return load()[id] ?? null
@@ -72,6 +77,12 @@ export function heldMath(el: HTMLElement): HeldMath | null {
 export function heldField(el: HTMLElement): HeldField['field'] | null {
   const entry = heldEntry(el, 'data-field-clip')
   return entry && 'field' in entry && typeof entry.field?.instr === 'string' ? entry.field : null
+}
+
+/** The data of a field without a result a pasted element names, or null. */
+export function heldMarker(el: HTMLElement): HeldMarker['marker'] | null {
+  const entry = heldEntry(el, 'data-marker-clip')
+  return entry && 'marker' in entry ? entry.marker : null
 }
 
 /** `fn` gives null for a node to leave out; `join` what is left of the nodes beside one another. */
@@ -155,8 +166,12 @@ function tagFragments(slice: Slice): Slice {
       )
       return node.mark(marks)
     }
-    if (node.type.name !== 'docInlineMath' || !node.attrs.omml) return node
     const id = token()
+    if (keptRun(node.attrs).instrField) {
+      held[id] = { marker: node.attrs.kept }
+      return node.type.create({ ...node.attrs, clip: id }, null, node.marks)
+    }
+    if (node.type.name !== 'docInlineMath' || !node.attrs.omml) return node
     held[id] = {
       omml: String(node.attrs.omml),
       latex: inlineMathLatex(node.attrs),
