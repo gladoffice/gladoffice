@@ -157,11 +157,15 @@ Wrap decides what a line does that grows as it is typed: off (the default), it w
 right; on, it is broken again within the box. An edit that takes out a line end of a paragraph
 (words replaced across it, Delete at the end of a line) joins two lines the document had
 broken, so with Wrap off as well they are broken again within the width the paragraph had, in
-the same undo step, when they would be wider. The other lines keep their breaks. Tests
-(`apps/pdf/tests/app/cov-edit-text-overlay.test.ts`): `Wrap: off breaks lines that an edit
-joined within the paragraph's width, while typing` and `… when the edit ends`, `Wrap: off leaves
-an edited run that outgrew its box as it is`; `pdf words replaced across a line end stay in the
-paragraph` (`e2e/web/pdf-edit.spec.ts`).
+the same undo step, when they would be wider. The other lines keep their breaks, and every line
+its own left edge, as lines are centred, indented or hanging in a list: what is broken off a
+joined line goes to the edge its words had before, what is broken off another line to that
+line's. Tests (`apps/pdf/tests/app/cov-edit-text-overlay.test.ts`): `Wrap: off breaks lines that
+an edit joined within the paragraph's width, while typing` and `… when the edit ends`, `Wrap: off
+leaves an edited run that outgrew its box as it is`; `…: a joined line too wide is broken, its
+rest at the edge its words had, the others stay` for centred lines, a first line indented and a
+hanging list (`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
+a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font
 (fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile
@@ -169,14 +173,18 @@ goes into the box at once and into the document in the same order, once the font
 box does not go back to the document's text before that, also when it is left and entered again.
 Undo, Redo, Duplicate, Merge and every key outside the box wait, as they would act on a text
 that is not in the document yet. When the font cannot be had, the message says that the edit was
-not applied, and closing it gives the caret back to the box with all that was typed: the next
-key tries the font again, and taking the letter out is enough. Only leaving the box brings back
-the text the document has. Tests (`apps/pdf/tests/app/typing-while-font-loads.test.ts`): `every
-letter typed, pasted or deleted while a font loads is in the text, in order`, `a word composed
-while a font loads is in the text`, `a box left and entered again while its text waits for a font
-still shows what was typed`, `when the font fails the box keeps what was typed after the message,
-and a letter less is enough`, `when the font fails and the box is left, it shows the text of the
-document again`; `letters typed while a fallback font loads are all saved`
+not applied, and the box shows the text the document has again: with the message, never without a
+word. A box always shows its run's text, with what was typed in it while that waits; this holds
+for a box that first appears or scrolls back into view meanwhile too, so the next letter never
+replaces the line. Tests (`apps/pdf/tests/app/typing-while-font-loads.test.ts`): `every letter
+typed, pasted or deleted while a font loads is in the text, in order`, `a box that appears while a
+font loads has its line, and a letter typed is added to it`, `a box scrolled away and back while
+its text waits for a font shows what was typed`, `a box left and entered again …`, `two boxes
+typed in by turns …`, `letters typed in the middle keep the caret, and Undo waits for them`, `a
+word composed while a font loads …`, `a word an input method composes while the font arrives goes
+on`, `another document opened while a font loads has its own text only`, `a font that cannot be
+had: the message says so as the box goes back to the text of the document`, `a box left before the
+font fails …`; `letters typed while a fallback font loads are all saved`
 (`e2e/web/pdf-cjk.spec.ts`).
 
 These letters, copy, cut and paste, and the viewer's H (hand) and V (Select) follow the keyboard
