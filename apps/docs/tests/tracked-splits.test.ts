@@ -221,3 +221,18 @@ describe('a deletion over paragraphs while tracking', () => {
     })
   })
 })
+
+describe('Backspace behind struck text', () => {
+  it('deletes a whole emoji, and Reject All puts it back', async () => {
+    const family = '👨‍👩‍👧'
+    const { xml, accepted, rejected } = await outcomes(p(`Hi 👍🏽${family}x`), (editor) => {
+      caret(editor, 'x')
+      editor.commands.deleteRange({ from: after(editor, 'x', 0), to: after(editor, 'x') })
+      caret(editor, 'x')
+      press(editor, 'Backspace')
+    })
+    expect(xml).toContain(`>${family}x</w:delText>`)
+    expect(accepted.lines).toEqual(['Hi 👍🏽'])
+    expect(rejected.lines).toEqual([`Hi 👍🏽${family}x`])
+  })
+})

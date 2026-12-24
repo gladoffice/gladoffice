@@ -37,6 +37,7 @@ import {
   TRACK_IGNORE,
   TRACKED_FORMAT_MARKS,
 } from './revision-fields'
+import { lastGrapheme } from './word-range'
 import { NEW_PARAGRAPH, placesOf, restoreJoin, splitsAndJoins } from './tracked-splits'
 
 export interface RevisionRange {
@@ -567,7 +568,9 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
         if (dispatch) dispatch(tr)
         return true
       })
-      return this.editor.commands.deleteRange({ from: runStart - 1, to: runStart })
+      const { node } = $pos.parent.childBefore(offset)
+      const size = node?.isText ? lastGrapheme(node.text!).length : 1
+      return this.editor.commands.deleteRange({ from: runStart - size, to: runStart })
     }
     return { Backspace: skipStruckRun }
   },
