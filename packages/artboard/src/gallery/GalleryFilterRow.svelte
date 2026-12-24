@@ -127,6 +127,7 @@
       aria-haspopup="dialog"
       class="style-filter"
       class:on={!!style}
+      aria-pressed={!!style}
       data-style-filter
     >
       {t('Style|design style')}

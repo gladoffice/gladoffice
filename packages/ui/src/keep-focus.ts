@@ -65,7 +65,8 @@ export function tabStops(root: HTMLElement): HTMLElement[] {
  * keyboard's focus is kept: after a mouse press a later Space must run nothing. With `home`,
  * which holds no such command, the focus goes there, a mouse's too; a `root` beside its `home`
  * is a list: the same control of the row after or before comes first. An open modal dialog keeps
- * the focus of its own controls. Returns the teardown, so it fits an attachment.
+ * the focus of its own controls. Enter or Space still held never presses the control that was
+ * handed the focus. Returns the teardown, so it fits an attachment.
  */
 export function keepFocus(root: HTMLElement, home?: HTMLElement): () => void {
   const document = root.ownerDocument
@@ -73,12 +74,15 @@ export function keepFocus(root: HTMLElement, home?: HTMLElement): () => void {
   let scope = root
   let order: HTMLElement[] = []
   let key: KeyboardEvent | null = null
+  let given: HTMLElement | null = null
   const usable = (el: HTMLElement) =>
     // jsdom has no checkVisibility
     el.isConnected && !el.matches(':disabled') && el.checkVisibility?.() !== false
   const into = (event: Event): void => {
     const target = event.target as HTMLElement
     key = event.type === 'keydown' ? (event as KeyboardEvent) : null
+    if (key && !key.repeat) given = null
+    if (key && target === given && /^(?:Enter| )$/.test(key.key)) key.preventDefault()
     if (target === last) return
     last = home || event.type === 'keydown' || target.matches(':focus-visible') ? target : null
     if (!last) return
@@ -110,6 +114,7 @@ export function keepFocus(root: HTMLElement, home?: HTMLElement): () => void {
     const kept = !home || scope !== root ? near : [...(root.contains(home) ? [] : rows), home]
     const next = [lost, ...kept, scope].find(usable)
     last = null
+    given = next ?? null
     next?.focus({ preventScroll: true })
   })
   root.addEventListener('focusin', into)

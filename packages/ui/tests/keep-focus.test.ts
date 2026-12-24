@@ -114,3 +114,21 @@ it('a removed list row hands the focus to the same control of the next row, else
     expect(document.activeElement).toBe(next)
   }
 })
+
+it('a key still held does not press the control that was handed the focus', async () => {
+  const hold = (key: string, repeat: boolean) => {
+    const event = new KeyboardEvent('keydown', { key, repeat, bubbles: true, cancelable: true })
+    document.activeElement!.dispatchEvent(event)
+    return event.defaultPrevented
+  }
+  button('a').focus()
+  hold('Enter', false)
+  button('a').disabled = true
+  await settled()
+  expect(document.activeElement).toBe(button('b'))
+  expect(hold('Enter', true)).toBe(true)
+  expect(hold('ArrowDown', true)).toBe(false)
+  // pressed anew, it is the control's own press
+  expect(hold('Enter', false)).toBe(false)
+  expect(hold('Enter', true)).toBe(false)
+})

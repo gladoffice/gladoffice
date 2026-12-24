@@ -123,3 +123,41 @@ it('a take that reaches its limit behind its tab is handed over there', async ()
     unmount(app)
   }
 })
+
+// docs/spec/accessibility.md, Keyboard › A press never loses the focus
+it('Record melody takes the keyboard focus, keeps it when Stop goes away and gives it back', async () => {
+  startHumTake.mockResolvedValue({
+    position: () => ({ beatsLeft: 0, seconds: 1, ended: false }),
+    level: () => 0.5,
+    stop: () => ({ samples: new Float32Array(16), sampleRate: 16_000, downbeat: 0 }),
+    cancel: () => {},
+  })
+  const opener = document.body.appendChild(document.createElement('button'))
+  opener.focus()
+  const app = mount(HumRecord, {
+    target: document.body,
+    props: {
+      controller: new MusicController(newScore()),
+      t: (key: MusicKey, params?: Record<string, string | number>) => translate(en, key, params),
+      lang: 'en',
+      countIn: 1,
+      at: { x: 0, y: 0 },
+      front: true,
+      onClose: () => {},
+    },
+  })
+  flushSync()
+  const popover = document.querySelector<HTMLElement>('.music-hum')!
+  expect(document.activeElement).toBe(popover)
+  const stop = () => document.querySelector<HTMLButtonElement>('.music-hum-stop')!
+  await vi.waitFor(() => expect(stop().disabled).toBe(false))
+  stop().focus()
+  stop().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  stop().click()
+  flushSync()
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(document.querySelector('.music-hum-stop')).toBeNull()
+  expect(popover.contains(document.activeElement)).toBe(true)
+  unmount(app)
+  expect(document.activeElement).toBe(opener)
+})
