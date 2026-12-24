@@ -141,7 +141,7 @@ function mainPartByRelationship(
   return undefined
 }
 
-type Sniffed = { family: OfficeFamily } | { problem: string }
+type Sniffed = { family: OfficeFamily } | { problem: string; encrypted?: boolean }
 
 /** The family the file's own parts say, or what is wrong with it: read through one handle. */
 const sniffOffice = (path: string): Sniffed =>
@@ -192,12 +192,15 @@ function sniffOpen(
         'is a ZIP archive without word/document.xml, xl/workbook.xml or ppt/presentation.xml, so not an Office document',
     }
   }
-  if (start.subarray(0, 4).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0])))
+  if (start.subarray(0, 4).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0]))) {
+    const encrypted = isEncryptedPackage(readAt(source, 0, size))
     return {
-      problem: isEncryptedPackage(readAt(source, 0, size))
+      encrypted,
+      problem: encrypted
         ? 'is a password-protected Office file: read and edit it with --password <pw>, or save it without a password in Office first'
         : 'is an OLE compound file: a legacy .doc, .xls or .ppt; save it as .docx, .xlsx or .pptx in Office first',
     }
+  }
   if (start.subarray(0, 5).toString('latin1') === '%PDF-')
     return { problem: 'is a PDF, not a ZIP package; read it with `gladoffice pdf read`' }
   const text = !start.includes(0)
@@ -271,8 +274,6 @@ export function assertOfficeInput(
   const named = FAMILY[ext]
   const want = expected ?? named
   if (!want) return
-  // an encrypted file's kind and password are formats/docx-password.ts's to check
-  if (!opened && isEncryptedFile(path)) return
   // a .gladdoc under any name is a Word document to the docs commands (formats/gladdoc.ts),
   // a .gladsheet a workbook to the sheet commands (formats/gladsheet.ts)
   if (!opened && want === 'docx' && packageForm(path, 'gladdoc')) return
@@ -282,6 +283,8 @@ export function assertOfficeInput(
     : sniffOffice(path)
   const name = basename(path)
   if ('problem' in found) {
+    // an encrypted file's kind and password are formats/docx-password.ts's to check
+    if (!opened && found.encrypted) return
     if (!named) return
     throw new CliError(EXIT.conversion, `${name} ${found.problem}`, undefined, {
       reason: 'invalid_file',
