@@ -12,6 +12,7 @@ import {
 import { FontCache } from '@univerjs/engine-render'
 import { AFTER_CELL_EDIT, SheetInterceptorService } from '@univerjs/sheets'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { setWorkbookMdw } from '../src/renderer/app-constants'
 import { installTypedWidth } from '../src/renderer/typed-width'
 import { createColumnData } from '../src/renderer/univer-sync/load'
 import { workbookFileSchema } from '../src/shared/desktop-api'
@@ -65,6 +66,11 @@ async function type(row: number, column: number, cell: ICellData, fill = 1) {
 const undo = async (redo = false) => {
   await f.runtime.univerAPI.executeCommand(`univer.command.${redo ? 'redo' : 'undo'}`)
   await settle()
+}
+const reopened = async () => {
+  const opened = (await loadXlsxEngine()).open((await f.saved()).bytes, 'a.xlsx', 'en', undefined)
+  const read = { ...(opened as object), sha256: '0'.repeat(64), readOnly: false }
+  return workbookFileSchema.parse(read).sheets[0]!
 }
 const cols = async () =>
   /<cols>.*?<\/cols>/.exec((await f.saved()).parts['xl/worksheets/sheet1.xml']!)?.[0]
@@ -121,9 +127,35 @@ it('a long number widens it to eleven characters at most, decimals are rounded i
   await type(11, 0, { v: 12_345.678_901_2, t: CellValueType.NUMBER })
   expect(width(0)).toBe(DEFAULT)
   await type(11, 1, { v: 1_234_567_890, t: CellValueType.NUMBER })
-  expect(width(1)).toBe(75)
+  expect(width(1)).toBe(76)
   await type(11, 2, { v: 123_456_789_012_345, t: CellValueType.NUMBER })
-  expect(width(2)).toBe(82)
+  expect(width(2)).toBeCloseTo(82.67, 2)
+})
+
+it.each([5, 7, 8, 11])('what shows shows after reopening, digits of %i pixels', async (digit) => {
+  setWorkbookMdw(digit)
+  await type(11, 0, date)
+  await type(11, 1, { v: 1_234_567_890, t: CellValueType.NUMBER })
+  await type(11, 2, { v: 123_456_789_012_345, t: CellValueType.NUMBER })
+  const shown = [0, 1, 2].map(width)
+  const sheet = await reopened()
+  setWorkbookMdw(digit)
+  const read = createColumnData(sheet, [], 26)
+  expect([0, 1, 2].map((column) => read[column]?.w ?? DEFAULT)).toEqual(shown)
+  setWorkbookMdw(7)
+})
+
+it('a hidden column and a cell shrunk to its column stay as they are', async () => {
+  f.worksheet.hideColumns(1)
+  f.worksheet
+    .getSheet()
+    .getCellMatrix()
+    .setValue(11, 2, { v: 1, custom: { shrinkToFit: true } })
+  await settle()
+  await type(11, 1, date)
+  await type(11, 2, date)
+  expect([width(1), width(2)]).toEqual([DEFAULT, DEFAULT])
+  expect(await cols()).not.toContain('bestFit')
 })
 
 it('text, a formula and a paste leave it, and so does a column whose width was set', async () => {
@@ -152,14 +184,10 @@ it('Ctrl+Enter widens each filled column, a merged cell none', async () => {
 
 it('the file says the width was fitted, and the reader hands that on', async () => {
   await type(11, 1, date)
-  const { bytes } = await f.saved()
   expect(await cols()).toMatch(
     /^<cols><col min="2" max="2" width="[\d.]+" customWidth="1" bestFit="1"\/><\/cols>$/,
   )
-  const engine = await loadXlsxEngine()
-  const opened = engine.open(bytes, 'a.xlsx', 'en', undefined) as object
-  const file = workbookFileSchema.parse({ ...opened, sha256: '0'.repeat(64), readOnly: false })
-  const { w, custom } = createColumnData(file.sheets[0]!, [], 26)[1]!
-  expect(w).toBeCloseTo(width(1), 0)
+  const { w, custom } = createColumnData(await reopened(), [], 26)[1]!
+  expect(w).toBe(width(1))
   expect(custom).toEqual({ fitted: w })
 })

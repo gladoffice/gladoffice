@@ -23,7 +23,7 @@ import {
   SheetInterceptorService,
 } from '@univerjs/sheets'
 import { SET_NUMFMT_MUTATION } from './app-constants'
-import { widthToShow } from './numfmt-fix'
+import { SHRINK_TO_FIT_KEY, widthToShow } from './numfmt-fix'
 import type { UniverRuntime } from './univer-state'
 
 interface Widths {
@@ -35,11 +35,14 @@ interface Widths {
   readonly fitted: true
 }
 
-/** A column nobody gave a width: it has the sheet's own, or the one it last grew to. */
+/** A shown column nobody gave a width: it has the sheet's own, or the one it last grew to. */
 const mayGrow = (sheet: Worksheet, column: number): boolean => {
-  const { w, custom } = sheet.getColumnManager().getColumn(column) ?? {}
-  return w === undefined || w === custom?.fitted
+  const { w, hd, custom } = sheet.getColumnManager().getColumn(column) ?? {}
+  return !hd && (w === undefined || w === custom?.fitted)
 }
+
+/** Whole points, as the reader gives a width back (characterWidthToPixels). */
+const inPoints = (pixels: number): number => (Math.ceil(pixels * 0.75) * 4) / 3
 
 export function installTypedWidth(
   runtime: UniverRuntime,
@@ -83,10 +86,13 @@ export function installTypedWidth(
     const after: Record<number, number> = {}
     for (const column of Object.keys(cells).map(Number)) {
       if (!mayGrow(sheet, column) || sheet.getMergedCell(Number(row), column)) continue
+      if (sheet.getCellRaw(Number(row), column)?.custom?.[SHRINK_TO_FIT_KEY]) continue
       const style = sheet.getComposedCellStyle(Number(row), column)
       if (style?.tb === WrapStrategy.WRAP || style?.tr?.a || style?.tr?.v) continue
       const now = sheet.getColumnWidth(column)
-      const width = widthToShow(value, pattern ?? style?.n?.pattern, style, now, date1904())
+      const width = inPoints(
+        widthToShow(value, pattern ?? style?.n?.pattern, style, now, date1904()),
+      )
       if (width <= now) continue
       before[column] = now
       after[column] = width

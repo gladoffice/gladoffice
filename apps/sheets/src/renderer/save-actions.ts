@@ -7,9 +7,9 @@
  * The shell asks for it (EditorHandle.save); the bridge applies the request
  * to the original archive, so the live workbook and its journal never change.
  */
+import { isLineMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { WorkbookFilterState } from '../shared/desktop-api'
 import {
-  changesStructure,
   isSheetRemoved,
   toSaveChartEdits,
   toSaveBulkConstantFills,
@@ -149,9 +149,7 @@ export async function handleSave(
   // the exception and keep the explicit error.
   const hasShifts = structuralOps.length > 0 || sheetOps.length > 0
   const heldPivots = hasShifts ? pivotAdditions : []
-  const heldTables = [...state.editJournal.structuralOps.values()].some(changesStructure)
-    ? tableAdditions
-    : []
+  const heldTables = structuralOps.some(isLineMove) ? tableAdditions : []
   const heldNames = hasShifts ? definedNamesState : null
   const splitSave = heldPivots.length > 0 || heldTables.length > 0 || heldNames !== null
   if (splitSave) {

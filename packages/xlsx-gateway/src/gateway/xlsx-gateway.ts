@@ -217,7 +217,7 @@ import {
   tablesOnSheet,
   worksheetPartPaths,
 } from '../glad/save-parts'
-import { isCellMove, runsOf, sheetsOf } from '../glad/sheet-positions'
+import { isCellMove, isLineMove, runsOf, sheetsOf } from '../glad/sheet-positions'
 import { applySheetRenames, assertDistinctSheetNames, forgetSheets } from '../glad/sheet-renames'
 import { workbookParts } from '../glad/workbook-parts'
 import { sheetOrder, writesValues } from '../glad/writes-values'
@@ -1191,9 +1191,9 @@ export async function planCellEditsToXlsx(
     const pivotSheets = new Set(
       pivotAdditions.flatMap((pivot) => [pivot.sheetName, pivot.sourceSheetName]),
     )
-    // sizes, merges, hiding and outlines move no cell
-    const moves = (op: StructuralOp) => /^(insert|remove|move)-(rows|cols)$/.test(op.kind)
-    if (structuralOps.some((sheet) => pivotSheets.has(sheet.sheetName) && sheet.ops.some(moves))) {
+    if (
+      structuralOps.some((sheet) => pivotSheets.has(sheet.sheetName) && sheet.ops.some(isLineMove))
+    ) {
       throw new Error(
         'A new pivot cannot be saved together with row/column changes on its ' +
           'sheets — save the pivot first.',
@@ -1214,8 +1214,9 @@ export async function planCellEditsToXlsx(
   // further structural work, so this is a defensive fail-closed check.
   if (tableAdditions.length > 0) {
     const tableSheets = new Set(tableAdditions.map((table) => table.sheetName))
-    const shifts = (op: StructuralOp) => !isCellMove(op)
-    if (structuralOps.some((sheet) => sheet.ops.some(shifts) && tableSheets.has(sheet.sheetName))) {
+    if (
+      structuralOps.some((sheet) => sheet.ops.some(isLineMove) && tableSheets.has(sheet.sheetName))
+    ) {
       throw new Error(
         'A new table cannot be saved together with row/column changes on its ' +
           'sheet — save the table first.',

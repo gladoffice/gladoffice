@@ -41,6 +41,10 @@ const CELL_MOVES = new Set(['move-range', 'insert-cells', 'delete-cells', 'sort-
 export const isCellMove = (op: { readonly kind: string }): op is CellMoveOp =>
   CELL_MOVES.has(op.kind)
 
+/** Whole rows or columns move; sizes, merges, hiding and outlines move no cell. */
+export const isLineMove = (op: { readonly kind: string }): boolean =>
+  /^(insert|remove|move)-(rows|cols)$/.test(op.kind)
+
 /** The operations in runs of one sheet, each move of cells in a run of its own. */
 export function runsOf(
   sheets: readonly SheetStructuralOps[],

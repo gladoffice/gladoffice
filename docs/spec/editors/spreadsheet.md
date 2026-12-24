@@ -967,10 +967,15 @@ full-load budget takes the text the grid shows in the Region`.
   from the standard and from memory, not yet compared with Excel). Under General only the
   whole part counts, in at most 11 characters, as decimals are rounded to the column. The width
   only grows. A column whose width was set by hand keeps it, and so does one that gets text, a
-  formula, a paste, a fill or an edit of the assistant; a merged, wrapped or turned cell widens
-  none. The file gets the width with `bestFit` beside `customWidth`, as Excel writes it (ISO/IEC
-  29500-1, 18.3.1.13); a column read with `bestFit`, or with a width but no `customWidth`, may
-  still grow. Acceptance (`typed-width.test.ts`):
+  formula, a paste, a fill or an edit of the assistant; a merged, wrapped, turned or shrunk cell
+  widens none, and a hidden column stays as it is. The width is in whole points, as the reader
+  gives a width back, so what shows whole does so after reopening. The file gets it with `bestFit`
+  beside `customWidth`, as Excel writes it (ISO/IEC 29500-1, 18.3.1.13); a column read with
+  `bestFit`, or with a width but no `customWidth`, may still grow. A width moves no cell: a table
+  made in the session is saved beside it, on a new sheet too (`browser-save-snapshot.test.ts`:
+  `a table on a new sheet is saved at once beside a column width, held only by moved lines`).
+  Acceptance (`typed-width.test.ts`): `what shows shows after reopening, digits of %i pixels`,
+  `a hidden column and a cell shrunk to its column stay as they are`,
   `a typed date widens the column nobody set, in one Undo step with it`,
   `the format Univer sets beside the date counts`,
   `a long number widens it to eleven characters at most, decimals are rounded instead`,
