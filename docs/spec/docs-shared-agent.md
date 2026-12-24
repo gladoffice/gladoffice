@@ -584,6 +584,13 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   author deleted stays their deletion: `docs read names what a block holds`,
   `replaceBlocks refuses to drop a note, a comment or a tracked change, and names them`,
   `a tracked rewrite leaves another author's deletion theirs`.
+- `findReplace` without a target changes body text only. Its answer (and its refusal, when
+  the body holds no match) names the headers, footers, notes, comments and protected blocks
+  where the text is still found:
+  `findReplace over the whole document names where matches remain`.
+  In a deck, `remaining` names speaker notes, charts and SmartArt
+  (`packages/cli/tests/slides-ops-core.test.ts`):
+  `findReplace names the notes and charts where the text is still found`.
 - `findReplace` and `setMatchedFont` match text across formatting runs inside one
   paragraph, table cells included (each cell paragraph on its own); the replacement takes the formatting of the run the match starts in (Word's rule). A
   search that finds nothing says the text does not occur, not "No matching paragraphs".

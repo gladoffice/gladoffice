@@ -217,3 +217,29 @@ describe('replaceBlocks over notes, comments and tracked changes', () => {
     T,
   )
 })
+
+it(
+  'findReplace over the whole document names where matches remain',
+  async () => {
+    const docx = await contract()
+    const op = { op: 'findReplace', find: 'Acme', replace: 'Apex' }
+    const r = await apply(docx, [op])
+    expect(r.code, r.stdout).toBe(0)
+    const { output } = r.json().detail.results[0]
+    expect(output).toContain(
+      'matches remain where findReplace does not reach: header, footnote 2, comment 0, block 5',
+    )
+    expect(output).toContain('setHeaderFooter')
+    // nothing left in the body: the warning, or the refusal, still says where the text is
+    expect((await apply(docx, [op])).stdout).toMatch(/matches remain where .*reach: header, foot/)
+    const headerOnly = await apply(await contract(BODY), [{ ...op, find: 'Contract' }])
+    expect(headerOnly.code).not.toBe(0)
+    expect(headerOnly.stdout).toMatch(
+      /No matching text: .* Matches remain where .*reach: header \(/,
+    )
+    const target = { blockIndexes: [4] }
+    const scoped = await apply(docx, [{ ...op, find: 'Plain', target }])
+    expect(scoped.stdout).not.toContain('matches remain')
+  },
+  T,
+)

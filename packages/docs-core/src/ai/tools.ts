@@ -12,6 +12,7 @@ import { hasDesignMdOp, importDesignMdOps, type AiDesignAccess } from './design-
 import { hasInfoOp, infoContextLines, setInfoOps, type AiInfoAccess } from './info-tool'
 import type { AiTrackChangesAccess } from './track-mode'
 import { recordedChanges, UNTRACKED_NOTE } from './held-marks'
+import type { FindPlace } from './ops'
 import type { AiPageSetupAccess } from './page-setup'
 import type { AiWatermarkAccess } from './floating-ops'
 import type { AiStyleAccess } from './style-ops'
@@ -53,6 +54,8 @@ export { sniffImageMime } from './tools/image-tools'
  */
 export interface AiHeaderFooterAccess {
   read(): AiHfState
+  /** every header and footer with its text (hf-access.ts hfTexts) */
+  texts?(): FindPlace[]
   /** returns an error message, or null on success (hf-access.ts setHf) */
   set(req: HfRequest): string | null
 }

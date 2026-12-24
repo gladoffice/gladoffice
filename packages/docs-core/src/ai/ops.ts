@@ -126,6 +126,12 @@ export interface Op {
   [key: string]: unknown
 }
 
+/** text outside the body that findReplace does not change, named for the model */
+export interface FindPlace {
+  name: string
+  text: string
+}
+
 export interface OpContext {
   /** numbering context so converted list items join real docx numbering on save */
   numIds?: { bullet: string | null; ordered: string | null } | null
@@ -158,6 +164,8 @@ export interface OpContext {
   contentWidthPx?: (blockIndex: number) => number | null
   /** the opened file's w14:paraId by docxIndex, for { id } targets (docs/spec/agent-editors.md, Docs block ids) */
   paraIdOf?: ParaIdLookup
+  /** headers, footers, notes and comments, for findReplace over the whole document */
+  outsideBody?: () => FindPlace[]
 }
 
 export interface OpResult {

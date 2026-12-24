@@ -242,13 +242,13 @@ export async function applyDocOps(
       if (exec.isError || /^No matching (blocks|paragraphs)/i.test(exec.output))
         rejected(opNames(executorError(exec.output, op)))
       else if (call.name === 'apply_ops' && !exec.mutated && doc.editor.state.doc === before)
-        noops.push({ index, op: name, output: executorError(exec.output, op) })
+        noops.push({ index, op: name, output: opNames(executorError(exec.output, op)) })
       else
         results.push({
           index,
           op: name,
           // a reading quotes the document, which no tool-name wording may change
-          output: READING_OPS.has(name) ? exec.output : batchIndexOutput(exec.output, index),
+          output: READING_OPS.has(name) ? exec.output : batchIndexOutput(exec.output, index, name),
         })
     }
     // results only gets this op when it applied
@@ -309,8 +309,10 @@ function insideFieldError(doc: OpenDocument, op: Record<string, unknown>): strin
  * A successful executor output as the CLI tells it: the op's own batch index where the
  * one-op in-app batch says "op #0", and the app-only tools named as the CLI command.
  */
-function batchIndexOutput(output: string, index: number): string {
-  return outsideApp(output.replace(/\bop #0 /g, `op #${index} `), 'cli')
+function batchIndexOutput(output: string, index: number, name: string): string {
+  const said = outsideApp(output.replace(/\bop #0 /g, `op #${index} `), 'cli')
+  // its answer names the ops for the matches that remain, and quotes no document text
+  return /^find_?replace$/i.test(name) ? opNames(said) : said
 }
 
 /**
@@ -323,7 +325,7 @@ function executorError(output: string, op: Record<string, unknown>): string {
   const searched =
     op.op === 'findReplace' ? op.find : op.op === 'setMatchedFont' ? op.text : undefined
   if (typeof searched === 'string' && /^No matching (blocks|paragraphs)/i.test(output))
-    return `No matching text: ${JSON.stringify(searched)} does not occur in the ${op.target ? 'target blocks' : 'document text'} (tracked deletions and protected blocks are not searched).`
+    return `No matching text: ${JSON.stringify(searched)} does not occur in the ${op.target ? 'target blocks' : 'document text'} (tracked deletions and protected blocks are not searched).${/\nop #0 findReplace: .*/.exec(output)?.[0].replace(/^.* findReplace: m/s, ' M') ?? ''}`
   return outsideApp(output, 'cli')
     .replace(/^op #0:? /, '')
     .replace(/\nNothing was applied \(atomic\)[^\n]*$/, '')
