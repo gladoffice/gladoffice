@@ -51,7 +51,9 @@ export async function transcribeOpened(
   const { whisper, vad, tok, suppressed } = opened
   const { audio } = request
   const s = tok.specials
-  const probs = await speechProbabilities(vad, audio, signal)
+  const probs = await speechProbabilities(vad, audio, signal, (done) =>
+    onProgress?.({ stage: 'transcribe', done: VAD_SHARE * done }),
+  )
   const windows = speechWindows(speechRegions(probs, audio.length), probs)
   const speech = windows.reduce((n, w) => n + w.end - w.start, 0)
   let done = 0

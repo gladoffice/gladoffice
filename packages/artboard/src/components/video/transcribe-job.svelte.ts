@@ -3,6 +3,7 @@
 // and Cancel over the canvas while the person keeps working. Loaded with the dialog, on use.
 import { mount, unmount } from 'svelte'
 import type { TranscribeRequest } from '../../agent/op-common'
+import { SpeechTooLong } from '@gladoffice/stt'
 import { sameSpeech, speechPlan, type SpeechPlan } from '../../export/video/speech-sound'
 import { t } from '../../i18n'
 import { editor } from '../../store/editorStore.svelte'
@@ -87,7 +88,9 @@ export async function transcribeInBackground(
     if (result?.cues.length && !(await stillFits(doc, request, job, signal))) return
     applyTranscript(result)
   } catch (error) {
-    if (!signal.aborted) errorToast(t('The speech could not be transcribed.'), error)
+    if (error instanceof SpeechTooLong)
+      errorToast(t('The sound to transcribe is longer than an hour.'))
+    else if (!signal.aborted) errorToast(t('The speech could not be transcribed.'), error)
   } finally {
     closed?.removeEventListener('abort', stop)
     void unmount(notice)

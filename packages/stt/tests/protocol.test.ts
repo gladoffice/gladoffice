@@ -59,7 +59,7 @@ describe('protocol', () => {
       tried.push(native)
       return (native ? { native: { provider: 'cpu', close } } : {}) as never
     }
-    const handle = sttHandler(open, (r) => replies.push(r))
+    const handle = sttHandler(open, (r) => replies.push(r), true)
     run.mockRejectedValueOnce(new Error('The value fresh_k is not kept.'))
     await handle({ type: 'transcribe', id: 1, request, ...folders })
     await handle({ type: 'transcribe', id: 2, request: { ...request, model: 'small' }, ...folders })
@@ -76,7 +76,7 @@ describe('protocol', () => {
     await handle({ type: 'transcribe', id: 3, request, ...folders })
     expect(replies.at(-1)).toEqual({ type: 'error', id: 3, message: 'out of memory' })
     tried.length = 0
-    const other = sttHandler(open, (r) => replies.push(r))
+    const other = sttHandler(open, (r) => replies.push(r), true)
     run.mockImplementationOnce(async (_opened, _request, { signal }) => {
       await other({ type: 'cancel', id: 4 })
       throw signal.reason
@@ -85,6 +85,28 @@ describe('protocol', () => {
     expect(replies.at(-1)).toEqual({ type: 'error', id: 4, message: 'AbortError' })
     expect(tried).toEqual([true])
     warn.mockRestore()
+  })
+
+  it('the desktop app’s runtime is not tried unless it is turned on', async () => {
+    const open = vi.fn<OpenStt>(async () => ({}) as never)
+    await sttHandler(open, () => {})({ type: 'transcribe', id: 1, request, ...folders })
+    expect(open.mock.calls[0]![4]).toBe(false)
+  })
+
+  it('a runtime that failed is opened again for the next request, not after a Cancel', async () => {
+    const open = vi.fn<OpenStt>(async () => ({}) as never)
+    const handle = sttHandler(open, () => {})
+    run.mockRejectedValueOnce(new Error('memory access out of bounds'))
+    await handle({ type: 'transcribe', id: 1, request, ...folders })
+    await handle({ type: 'transcribe', id: 2, request, ...folders })
+    expect(open).toHaveBeenCalledTimes(2)
+    run.mockImplementationOnce(async (_opened, _request, { signal }) => {
+      await handle({ type: 'cancel', id: 3 })
+      throw signal.reason
+    })
+    await handle({ type: 'transcribe', id: 3, request, ...folders })
+    await handle({ type: 'transcribe', id: 4, request, ...folders })
+    expect(open).toHaveBeenCalledTimes(2)
   })
 
   it('a model that failed to open is opened again for the next request', async () => {

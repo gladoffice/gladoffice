@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Speech regions by Silero VAD and the ≤ 30 s windows Whisper reads (docs/spec/stt.md, 2).
 // Whisper invents text over silence and music, so it only ever sees the speech.
+import { nextTask } from '@gladoffice/platform/yield-to-main'
 import type { VadModel } from './model'
 import { SAMPLE_RATE, WINDOW_SAMPLES } from './mel'
 
@@ -20,18 +21,24 @@ interface Span {
   end: number
 }
 
-/** each frame's speech probability */
+/** each frame's speech probability; `onProgress` hears the share done */
 export async function speechProbabilities(
   vad: VadModel,
   audio: Float32Array,
   signal?: AbortSignal,
+  onProgress?: (done: number) => void,
 ): Promise<Float32Array> {
   const count = Math.ceil(audio.length / FRAME)
   const out = new Float32Array(count)
   let state: Float32Array = new Float32Array(2 * 128)
   const input = new Float32Array(CONTEXT + FRAME)
   for (let f = 0; f < count; f++) {
-    if (f % 256 === 0) signal?.throwIfAborted()
+    if (f % 256 === 0) {
+      onProgress?.(f / count)
+      // a model's run holds the worker's thread: Cancel, a message, is heard between tasks
+      await nextTask()
+      signal?.throwIfAborted()
+    }
     input.copyWithin(0, FRAME)
     input.fill(0, CONTEXT)
     input.set(audio.subarray(f * FRAME, (f + 1) * FRAME), CONTEXT)

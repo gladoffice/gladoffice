@@ -68,6 +68,20 @@ it('transcribeCaptions of one clip leaves the captions elsewhere', () => {
   expect(result.doc.captions!.cues.map((c) => c.text)).toEqual(['Old caption', 'Hello there.'])
 })
 
+it('transcribeCaptions that hears no speech keeps the captions and says so', () => {
+  const ops = [{ op: 'transcribeCaptions' }]
+  const doc = video()
+  const result = applyDesignOps(doc, ops, {
+    transcripts: new Map([
+      [transcribeKey(transcribeRequests(ops)[0]!.request), { language: 'en', cues: [] }],
+    ]),
+  })
+  if ('failure' in result) throw new Error(result.failure.error)
+  expect(result.doc.captions).toEqual(doc.captions)
+  expect(result.records[0]).toMatchObject({ changed: 0 })
+  expect(result.records[0]!.warnings?.[0]).toContain('no speech was heard')
+})
+
 it('transcribeCaptions takes Chinese by its script', () => {
   const asked = (language: string) =>
     transcribeRequests([{ op: 'transcribeCaptions', language }])[0]!.request

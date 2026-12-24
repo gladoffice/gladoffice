@@ -28,6 +28,16 @@ export interface Transcript {
   segments: SttSegment[]
 }
 
+/** the longest sound a host decodes for one transcript, ms (docs/spec/stt.md, 4) */
+export const MAX_SOUND = 3_600_000
+
+/** a sound, or a video's sounds together, longer than `MAX_SOUND` */
+export class SpeechTooLong extends RangeError {
+  constructor() {
+    super('the sound to transcribe is longer than an hour')
+  }
+}
+
 export interface TranscribeRequest {
   /** mono samples at 16 kHz (`toSpeechRate`); the browser client takes their buffer over */
   audio: Float32Array

@@ -3,10 +3,10 @@
 // the video clips' own sound, mixed as the export mixes them; the whole sound when the video
 // has neither. Music and effect sounds stay out when there is speech to hear, since Whisper
 // reads them as words. The host decodes (the browser in the app, the CLI's decoder in Node).
-import { resample } from '@gladoffice/audio-core'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
+import { MAX_SOUND, SpeechTooLong, toSpeechRate } from '@gladoffice/stt'
 import type { ArtboardDocument } from '../../types'
-import { framesIn, mixWindow, RATE, sourceKey } from './audio-mix'
+import { mixWindow, RATE, sourceKey } from './audio-mix'
 import { planAudio, type PlannedSound } from './audio-plan'
 import { readSources, type Decoded } from './audio-read'
 import { planVideo } from './plan'
@@ -15,13 +15,8 @@ import { planVideo } from './plan'
 const PER_PAGE = 5000
 /** Whisper's rate */
 export const SPEECH_RATE = 16_000
-/**
- * Mixed a block at a time straight into the 16 kHz result: an hour at 48 kHz stereo would
- * hold gigabytes on the page at once. 30 s at 48 kHz is a whole number of 16 kHz samples.
- */
-const BLOCK = 30 * RATE
-/** frames mixed past each block's edges, then dropped: the resampler's taps (32 × 3) read them */
-const MARGIN = 96
+/** frames mixed at a time */
+const BLOCK = 30 * SPEECH_RATE
 
 const planned = (doc: ArtboardDocument) => {
   const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE })
@@ -80,34 +75,75 @@ export function sameSpeech(a: SpeechPlan | null, b: SpeechPlan | null): boolean 
   return times(a) === times(b) && a.sounds.every((s, i) => s.src === b.sounds[i]!.src)
 }
 
-/** the speech, mono at 16 kHz; null when none of its sounds can be read */
+/** a sound's times on `mixWindow`'s clock of 48 kHz frames, so that it counts 16 kHz ones */
+function atSpeechRate(s: PlannedSound): PlannedSound {
+  const by = SPEECH_RATE / RATE
+  return {
+    ...s,
+    start: s.start * by,
+    offset: s.offset * by,
+    fadeIn: s.fadeIn * by,
+    fadeOut: s.fadeOut * by,
+    ...(s.duration !== undefined ? { duration: s.duration * by } : {}),
+    ...(s.duck ? { duck: s.duck.map(([t, gain]) => [t * by, gain] as [number, number]) } : {}),
+  }
+}
+
+/**
+ * the speech, mono at 16 kHz; null when none of its sounds can be read. A file is decoded
+ * whole, so files longer than an hour together are refused (`SpeechTooLong`) before the first;
+ * one whose container does not say its length (FLAC), once it is decoded.
+ */
 export async function speechSound(
   { sounds, duration }: SpeechPlan,
   decode: (src: string) => Promise<Decoded>,
   signal?: AbortSignal,
 ): Promise<Float32Array | null> {
   signal?.throwIfAborted()
+  const { probeMedia } = await import('../../media/probe')
+  let length = 0
+  for (const src of new Set(sounds.map((s) => s.src)))
+    if (/^(data|blob):/.test(src)) length += (await probeMedia(src))?.duration ?? 0
+  if (length > MAX_SOUND) throw new SpeechTooLong()
+  let refused: SpeechTooLong | undefined
+  let decoded = 0
   const { renderSfx } = await import('@gladoffice/music-core/sfx')
   const { sources } = await readSources(sounds, {
-    decode,
+    rate: SPEECH_RATE,
+    async decode(src) {
+      signal?.throwIfAborted()
+      try {
+        const { channels, sampleRate } = await decode(src)
+        const mono = toSpeechRate(channels, sampleRate)
+        decoded += (mono.length * 1000) / SPEECH_RATE
+        // a decoder may add padding to the length the header gave
+        if (decoded > MAX_SOUND + 1000) throw new SpeechTooLong()
+        return { channels: [mono], sampleRate: SPEECH_RATE }
+      } catch (error) {
+        if (error instanceof SpeechTooLong) refused = error
+        throw error
+      }
+    },
     sfx: (id, rate) => renderSfx(id, rate),
     synth: async (s, rate) =>
       (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),
   })
-  const playing = sounds.filter((s) => sources.has(sourceKey(s)))
+  // readSources leaves out a sound whose decoding threw, for these two reasons too
+  signal?.throwIfAborted()
+  if (refused) throw refused
+  const playing = sounds.filter((s) => sources.has(sourceKey(s))).map(atSpeechRate)
   if (!playing.length) return null
-  const total = framesIn(duration)
-  const out = new Float32Array(Math.round((total * SPEECH_RATE) / RATE))
-  for (let from = 0; from < total; from += BLOCK) {
+  const out = new Float32Array(Math.round((duration * SPEECH_RATE) / 1000))
+  for (let from = 0; from < out.length; from += BLOCK) {
     signal?.throwIfAborted()
-    const length = Math.min(BLOCK, total - from)
-    const before = Math.min(MARGIN, from)
-    const span = length + before + Math.min(MARGIN, total - from - length)
-    const [left, right] = mixWindow(playing, sources, from - before, span, total)
-    for (let i = 0; i < span; i++) left[i] = (left[i]! + right[i]!) / 2
-    const at = (n: number) => Math.round((n * SPEECH_RATE) / RATE)
-    const mono = resample([left], RATE, SPEECH_RATE)[0]!
-    out.set(mono.subarray(at(before), at(before) + at(length)), at(from))
+    const [left, right] = mixWindow(
+      playing,
+      sources,
+      from,
+      Math.min(BLOCK, out.length - from),
+      out.length,
+    )
+    for (let i = 0; i < left.length; i++) out[from + i] = (left[i]! + right[i]!) / 2
     // the page stays responsive, and Cancel is heard between blocks
     await yieldToMain()
   }

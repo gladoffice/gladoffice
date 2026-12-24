@@ -76,6 +76,16 @@ describe('transcribe', () => {
     })
   })
 
+  it('refuses a sound longer than an hour before it decodes it', async () => {
+    // an hour and a second, a sample a second
+    writeFileSync(join(dir, 'long.wav'), writeWav([new Float32Array(3601)], 1))
+    engine.transcribe.mockClear()
+    const r = await cli(['transcribe', 'long.wav', '--out', 'long.srt'], dir)
+    expect(r.code).not.toBe(0)
+    expect(r.stdout + r.stderr).toContain('long.wav is longer than an hour')
+    expect(engine.transcribe).not.toHaveBeenCalled()
+  })
+
   it('refuses a bad language, model or format, and says when the models are missing', async () => {
     for (const argv of [
       ['--lang', 'xx'],

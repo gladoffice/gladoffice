@@ -35,13 +35,16 @@ export type OpenStt = (
   native: boolean,
 ) => Promise<OpenedStt>
 
-/** handles the page's messages */
+/**
+ * handles the page's messages; `native`: tries the desktop app's runtime first, off until it is
+ * proven (docs/spec/stt.md, 6)
+ */
 export function sttHandler(
   open: OpenStt,
   post: (reply: SttReply) => void,
+  native = false,
 ): (message: SttRequest) => Promise<void> {
   const opened = new Map<SttModel, Promise<OpenedStt>>()
-  let native = true
   let queue = Promise.resolve()
   const running = new Map<number, AbortController>()
   return (message) => {
@@ -77,11 +80,13 @@ export function sttHandler(
             onProgress: (progress) => post({ type: 'progress', id, progress }),
           })
         } catch (error) {
-          if (signal.aborted || !stt.native) throw error
+          if (signal.aborted) throw error
+          // a runtime that failed is not used again
+          opened.delete(model)
+          if (!stt.native) throw error
           // the recording once more on the page's runtime, which later requests use at once
           console.warn('GladOffice: native speech to text failed, using WebAssembly', error)
           native = false
-          opened.delete(model)
           void stt.native.close()
           return transcribe()
         }

@@ -2,6 +2,7 @@
 // One window decoded (docs/spec/stt.md, 2), after whisper/decoding.py and transcribe.py:
 // greedy with the timestamp rules, temperature fallback for a window that repeats itself or
 // the model doubts, and the no-speech check.
+import { nextTask } from '@gladoffice/platform/yield-to-main'
 import type { Cache, Encoded, WhisperModel } from './model'
 import type { Tokenizer } from './tokenizer'
 
@@ -132,6 +133,8 @@ async function sample(
   let sumLogprob = 0
   let { logits, cache } = start
   while (tokens.length < limit) {
+    // Cancel is heard between tasks (vad.ts)
+    await nextTask()
     signal?.throwIfAborted()
     const ruled = logits.slice()
     applyRules(ruled, tokens, tok, suppressed)

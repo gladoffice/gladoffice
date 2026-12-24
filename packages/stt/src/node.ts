@@ -36,7 +36,13 @@ export function nodeTranscriber(
         session.catch(() => opened.delete(model))
         opened.set(model, session)
       }
-      return transcribeOpened(await session, request, options)
+      const stt = await session
+      try {
+        return await transcribeOpened(stt, request, options)
+      } catch (error) {
+        if (!options?.signal?.aborted) opened.delete(model)
+        throw error
+      }
     },
   }
 }

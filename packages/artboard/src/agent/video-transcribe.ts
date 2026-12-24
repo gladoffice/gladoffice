@@ -83,6 +83,13 @@ export function applyTranscribeOp(
 ): OpRecord {
   const transcript = context.transcripts?.get(transcribeKey(requestOf(op)))
   if (!transcript) throw new OpError('transcribeCaptions: speech to text is not available here')
+  if (!transcript.cues.length)
+    return {
+      op: op.op,
+      changed: 0,
+      language: transcript.language,
+      warnings: ['no speech was heard: the captions are as they were'],
+    }
   const next = replaceCues(doc, transcript.cues, transcript.within)
   if (next.captions) doc.captions = next.captions
   else delete doc.captions

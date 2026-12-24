@@ -54,3 +54,37 @@ it('a build that lists no model says so, and a list that cannot be fetched rejec
   vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('Failed to fetch')))
   await expect(offline.availability()).rejects.toThrow('Failed to fetch')
 })
+
+it('a worker whose runtime failed is replaced for the next request', async () => {
+  const workers: { sent: { id?: number }[]; stopped: boolean }[] = []
+  vi.stubGlobal(
+    'Worker',
+    class {
+      sent: { id?: number }[] = []
+      stopped = false
+      onmessage: (event: unknown) => void = () => {}
+      constructor() {
+        workers.push(this)
+      }
+      postMessage(message: { id?: number }) {
+        this.sent.push(message)
+        const id = message.id
+        const failure = workers.length === 1 ? 'memory access out of bounds' : 'AbortError'
+        queueMicrotask(() => this.onmessage({ data: { type: 'error', id, message: failure } }))
+      }
+      terminate() {
+        this.stopped = true
+      }
+    },
+  )
+  const transcriber = await client([])
+  const ask = () => transcriber.transcribe({ audio: new Float32Array(1) })
+  await expect(ask()).rejects.toThrow('memory access')
+  await expect(ask()).rejects.toMatchObject({ name: 'AbortError' })
+  // a Cancel keeps its worker, with the models open
+  await expect(ask()).rejects.toMatchObject({ name: 'AbortError' })
+  expect(workers.map((w) => [w.stopped, w.sent.length])).toEqual([
+    [true, 1],
+    [false, 2],
+  ])
+})

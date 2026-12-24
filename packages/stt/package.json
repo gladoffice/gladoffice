@@ -18,6 +18,7 @@
     "@gladoffice/audio-core": "*",
     "@gladoffice/cutout": "*",
     "@gladoffice/heavy-files": "*",
+    "@gladoffice/platform": "*",
     "@gladoffice/subtitles-core": "*",
     "onnxruntime-web": "1.31.1"
   },

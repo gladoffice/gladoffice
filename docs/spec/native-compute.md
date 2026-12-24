@@ -455,7 +455,7 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   onnxruntime-web the models use (`packages/heavy-files/src/native-onnx.ts`):
   `InferenceSession.create(model)` (`native_onnx_load` with the model's bytes and
   `{ "providers": ["cuda", "directml", "coreml"] }`, unless the caller names others (speech to
-  text asks for `cpu`; [stt.md](stt.md), 6): a GPU or nothing, since native on the
+  text will ask for `cpu`, once it is turned on; [stt.md](stt.md), 6): a GPU or nothing, since native on the
   CPU is no faster than WebAssembly and slower than WebGPU; an answer whose `provider` was
   not asked for is released and refused, so the model takes its web path), a session's `inputNames`, `outputNames`,
   `run(feeds)` (`native_onnx_run`, the feeds' bytes one after another, `offset` and `length`

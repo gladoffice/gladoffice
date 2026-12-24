@@ -6,7 +6,6 @@
 import { modelFolder, modelsSite, ortFolder } from '@gladoffice/cutout/folder'
 import { missingPieces, readDownloads, storedAll } from '@gladoffice/heavy-files'
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
-import { serveNativeOnnx } from '@gladoffice/heavy-files/native-page'
 import { readOrt, RUNTIMES, runtimeBytes } from '@gladoffice/heavy-files/ort'
 import type { SttAvailability, SttModel, Transcriber, Transcript } from './api'
 import { listedName, neededFiles } from './model'
@@ -22,15 +21,18 @@ function start(): Worker {
     type: 'module',
     name: 'transcription',
   })
-  serveNativeOnnx(worker, { cpu: true })
   worker.onmessage = (event: MessageEvent<SttReply>) => listeners.get(event.data.id)?.(event.data)
   worker.onerror = (event) => {
     for (const [id, listen] of listeners)
       listen({ type: 'error', id, message: event.message || 'The transcription worker failed' })
-    worker?.terminate()
-    worker = null
+    stop()
   }
   return worker
+}
+
+function stop() {
+  worker?.terminate()
+  worker = null
 }
 
 const abortError = () => new DOMException('Cancelled', 'AbortError')
@@ -72,8 +74,11 @@ export const transcriber: Transcriber = {
           return
         }
         done()
-        if (reply.type === 'result') resolve(reply.transcript)
-        else reject(reply.message === 'AbortError' ? abortError() : new Error(reply.message))
+        if (reply.type === 'result') return resolve(reply.transcript)
+        if (reply.message === 'AbortError') return reject(abortError())
+        // a WebAssembly runtime that crashed stays broken: the next request starts a new worker
+        if (!listeners.size) stop()
+        reject(new Error(reply.message))
       })
       const message: SttRequest = {
         type: 'transcribe',

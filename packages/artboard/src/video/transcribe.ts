@@ -12,15 +12,19 @@ export async function transcribeVideo(
   { from, ...request }: TranscribeRequest,
   options: { signal?: AbortSignal; onProgress?: (progress: SttProgress) => void } = {},
 ): Promise<ResolvedTranscript | null> {
-  const [{ speechPlan, speechSound }, { decodeAudio }, { transcriptCues }, { transcriber }] =
-    await Promise.all([
-      import('../export/video/speech-sound'),
-      import('../export/video/audio-decode'),
-      import('@gladoffice/stt'),
-      import('@gladoffice/stt/client'),
-    ])
+  const [
+    { SPEECH_RATE, speechPlan, speechSound },
+    { decodeAudio },
+    { transcriptCues },
+    { transcriber },
+  ] = await Promise.all([
+    import('../export/video/speech-sound'),
+    import('../export/video/audio-decode'),
+    import('@gladoffice/stt'),
+    import('@gladoffice/stt/client'),
+  ])
   const plan = speechPlan(doc, from)
-  const decode = (src: string) => decodeAudio(src, { copy: false })
+  const decode = (src: string) => decodeAudio(src, { copy: false, rate: SPEECH_RATE })
   const audio = plan && (await speechSound(plan, decode, options.signal))
   if (!audio) return null
   const { language, ...transcript } = await transcriber.transcribe({ ...request, audio }, options)

@@ -3376,6 +3376,8 @@ export default {
     'The video changed while its speech was transcribed. Replace the captions anyway?',
   'Replace the captions under this clip with the transcript?':
     'Replace the captions under this clip with the transcript?',
+  'The sound to transcribe is longer than an hour.':
+    'The sound to transcribe is longer than an hour.',
   'The speech stays on this device.': 'The speech stays on this device.',
   'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
   'Transcribing… {percent}%': 'Transcribing… {percent}%',

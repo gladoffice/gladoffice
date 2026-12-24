@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { WINDOW_SAMPLES } from '../src/mel'
-import { FRAME, speechRegions, speechWindows } from '../src/vad'
+import { FRAME, speechProbabilities, speechRegions, speechWindows } from '../src/vad'
 
 /** frame probabilities from runs of [value, frames] */
 const probs = (...runs: [number, number][]) =>
@@ -14,6 +14,27 @@ describe('vad', () => {
     const length = p.length * FRAME
     const regions = speechRegions(p, length)
     expect(regions).toEqual([{ start: 31 * FRAME - 3200, end: (31 + 32) * FRAME + 3200 }])
+  })
+
+  it('tells its progress, and hears a Cancel that comes as a message', async () => {
+    const audio = new Float32Array(FRAME * 2000)
+    const vad = { run: async (_input: Float32Array, state: Float32Array) => ({ p: 0, state }) }
+    const shares: number[] = []
+    await speechProbabilities(vad, audio, undefined, (done) => shares.push(done))
+    expect(shares.length).toBeGreaterThan(5)
+    expect(shares).toEqual([...shares].sort((a, b) => a - b))
+    expect(shares.at(-1)).toBeGreaterThan(0.5)
+
+    // no timer or message runs while the model's answers are microtasks only
+    const stop = new AbortController()
+    const { port1, port2 } = new MessageChannel()
+    port1.onmessage = () => stop.abort(new Error('Cancelled'))
+    port2.postMessage(null)
+    try {
+      await expect(speechProbabilities(vad, audio, stop.signal)).rejects.toThrow('Cancelled')
+    } finally {
+      port1.close()
+    }
   })
 
   it('windows of at most 30 seconds', () => {
