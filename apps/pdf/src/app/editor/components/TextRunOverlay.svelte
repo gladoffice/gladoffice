@@ -41,7 +41,6 @@
   } from '@/engine/text/util/textMetrics';
   import { isComposing } from '@gladoffice/ui/composing';
   import { commitComposition, setComposed } from '@/app/editor/editorSession';
-  import { uiStore } from '@/app/stores/uiStore';
   import '@/app/editor/components/TextRunOverlay.css';
 
   const RENDER_MODE_INVISIBLE = 3;
@@ -250,8 +249,7 @@
     highlighted?: boolean;
     pageRevision?: number;
     onSelect: (shiftKey: boolean) => void;
-    /** An edit that waits for its font gives a promise of whether it was made. */
-    onEdit: (nextText: string) => Promise<boolean> | void;
+    onEdit: (nextText: string) => void;
     /** Fires when the user Ctrl+drags the run to a new position. dx/dy are PDF points. */
     onMove?: (dx: number, dy: number) => void;
     // Fires on blur in Wrap mode when the edited content overflows the locked box
@@ -339,22 +337,12 @@
   // Text content captured when the box gains focus, so blur can tell whether
   // the user actually edited it (and a Wrap reflow is warranted).
   let focusText: string = '';
-  // The box holds text the run does not have: it waits for its font, or the font could not be
-  // had and the user, still in the box, may change the text or try again.
-  let refused = $state(false);
-  const ahead = $derived(refused || uiStore.current.busy === 'textFonts');
-  // Undo gives the run another text: the box follows it.
-  $effect(() => {
-    void run.text;
-    refused = false;
-  });
   // The edit in progress took out a line end, so two lines the document broke run on as one.
   let joined = $state(false);
   const linesIn = (text: string): number => text.split('\n').length;
   function edit(text: string): void {
-    refused = false;
     joined ||= linesIn(text) < linesIn(run.text);
-    void onEdit(text)?.then((made) => (refused = !made && focused));
+    onEdit(text);
   }
   // Drag-to-move state. `dragOffset` is the live cursor delta applied as a
   // CSS transform so the box follows the cursor during the drag.
@@ -539,7 +527,6 @@
 
   $effect(() => {
     void [run.text, freshExact, font, fontSizePx, touched, faceEpoch];
-    if (ahead) return;
     return untrack(() => {
       const el = element;
       if (!el) return;
@@ -811,7 +798,6 @@
     onSelect(false);
   }}
   onfocusin={(e) => {
-    if (focused) return; // back from the message: the browser kept the caret
     focused = true;
     joined = false;
     touched = false;
@@ -827,9 +813,6 @@
     }
   }}
   onfocusout={(e) => {
-    // the message that the font could not be had takes the focus and gives it back
-    if (ahead && e.relatedTarget instanceof Element && e.relatedTarget.closest('dialog')) return;
-    refused = false;
     touched = false;
     maskColor = null;
     focused = false;
