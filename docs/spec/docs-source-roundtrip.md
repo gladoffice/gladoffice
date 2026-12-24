@@ -357,8 +357,10 @@ one; an unedited paragraph costs nothing.
   shown when it was opened: a letter that stays keeps its run, a typed one goes where the text it
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
 - **A note or a comment** changes only the text of its own `w:t`, and needs no merge.
-- **Not merged:** the second half of a paragraph split by Enter is a new paragraph; the first
-  keeps the original. Joined paragraphs of the body keep the original of the first.
+- **Not merged:** the second half of a paragraph split by Enter is a new paragraph with the
+  original's paragraph properties and the look of its mark; the first keeps the original. After
+  Enter before a paragraph's text the one with the text keeps it. Joined paragraphs of the body
+  keep the original of the first.
 
 Tests: `packages/docx-engine/tests/paragraph-merge.test.ts`,
 `apps/docs/tests/edited-paragraph.test.ts`, `apps/docs/tests/field-paragraph-text.test.ts`.

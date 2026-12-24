@@ -281,13 +281,11 @@ export const DocListItem = Node.create({
               const pos = tr.selection.$from.before(tr.selection.$from.depth)
               const created = tr.doc.nodeAt(pos)
               if (!created) return false
-              // The split half is a fresh paragraph: turn it back into a sibling
-              // list item, without inheriting the original's docx anchor, unless a section
-              // ends there: the break goes with the last half
+              // The split half is a fresh paragraph: turn it back into a sibling list item
               if (dispatch) {
                 tr.setNodeMarkup(pos, state.schema.nodes.docListItem, {
                   ...created.attrs,
-                  docxIndex: node.attrs.sectionBreak ? node.attrs.docxIndex : null,
+                  docxIndex: node.attrs.docxIndex,
                   kind: node.attrs.kind,
                   numId: node.attrs.numId,
                   ilvl: node.attrs.ilvl,

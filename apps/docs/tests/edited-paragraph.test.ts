@@ -50,6 +50,11 @@ const bold = (editor: Editor, text: string) => {
   select(editor, text)
   editor.commands.setMark('bold')
 }
+const pressEnter = (editor: Editor, at: number) => {
+  editor.commands.setTextSelection(at)
+  const enter = new KeyboardEvent('keydown', { key: 'Enter' })
+  editor.view.someProp('handleKeyDown', (handle) => handle(editor.view, enter))
+}
 const track = (editor: Editor) => {
   editor.storage.trackChanges.enabled = true
   editor.storage.trackChanges.author = 'Me'
@@ -188,6 +193,24 @@ describe.each([
     for (const id of [...MARK, ...PERM]) expect(xml.split(id)).toHaveLength(2)
     expect(first + second).toContain('Smith')
   })
+  it.each([
+    ['paragraph', ''],
+    ['list item', '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'],
+  ])('Enter in a %s: the second half has its settings and the look of its mark', async (_, num) => {
+    const paragraph = (text: string) =>
+      `<w:p><w:pPr><w:keepNext/>${num}<w:spacing w:after="60"/><w:textAlignment w:val="center"/><w:rPr><w:color w:val="FF0000"/><w:sz w:val="28"/></w:rPr></w:pPr>${text}</w:p>`
+    const xml = await save((e) => pressEnter(e, after(e, 'one')), paragraph(own('onetwo')))
+    expect(xml).toBe(paragraph(own('one')) + paragraph(run('two')))
+  })
+  it.runIf(!head).each(['Heading1', 'Caption'])(
+    'Enter before a paragraph with text (%s): that one stays the original',
+    async (style) => {
+      const whole = `<w:p w:rsidR="00AA0009"><w:pPr><w:pStyle w:val="${style}"/></w:pPr>${MARK.join(own('Aims'))}</w:p>`
+      const xml = await save((e) => pressEnter(e, after(e, 'Aims', 0)), whole)
+      expect(xml.endsWith(whole)).toBe(true)
+      expect(xml.slice(0, -whole.length)).toMatch(/^<w:p>(?:(?!<w:p[ >]|bookmark).)*<\/w:p>$/)
+    },
+  )
   it('joined paragraphs: the first keeps its markup, in a cell the second too', async () => {
     const xml = await save((e) => {
       e.commands.setTextSelection(after(e, 'Next', 0))
@@ -212,8 +235,7 @@ describe.each([
       expect(xml).toContain(run('Next'))
     },
   )
-  // in a cell they rewrite the row
-  it.runIf(!head)('the paragraph properties alone', async () => {
+  it('the paragraph properties alone', async () => {
     const xml = await save(
       (e) =>
         void (select(e, 'you'), e.commands.updateAttributes('docParagraph', { align: 'center' })),

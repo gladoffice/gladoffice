@@ -13,7 +13,9 @@ import {
   patchShapeStyles,
   patchTextboxParas,
   blockRunGroups,
+  firstElement,
   generateTableModelXml,
+  stripPPrChange,
   unwrapBlockRevision,
   type Block,
   type ChartDisplay,
@@ -798,9 +800,13 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         mapAnchor(idx!)
         applyRawPPr(generated, original!)
       } else if (original) {
-        // A split twin inherits the source node's attrs, but pPrChange belongs only to the
-        // anchored original, and so do the bookmark/comment anchors both hold.
+        // A split twin has the settings and the mark's look of its source, but pPrChange and the
+        // section's end belong only to the anchored original, and so do the bookmark/comment
+        // anchors both hold.
         delete generated.pPrChange
+        const rawPPr = stripPPrChange(original.rawPPr ?? '')
+        const sectPr = firstElement(rawPPr, 'w:sectPr')
+        if (rawPPr) applyRawPPr(generated, { ...original, rawPPr: rawPPr.replace(sectPr, '') })
         const held = markHolders.get(idx)?.attrs
         for (const name of PARAGRAPH_ANCHORS) {
           const left = generated[name]?.filter((id) => !(held?.[name] as string[])?.includes(id))
@@ -819,12 +825,14 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     }
   }
 
-  // of the halves of a split paragraph the first is the original, unless its mark was inserted
-  // or the section ends with the last
+  // of the halves of a split paragraph the first with text is the original, unless its mark was
+  // inserted or the section ends with the last
   const markHolders = new Map<unknown, PmNode>()
   for (const node of doc.content ?? []) {
-    const held = markHolders.get(node.attrs?.docxIndex)?.attrs
-    if (!held || node.attrs?.sectionBreak || (held.paraMarkIns && !held.sectionBreak))
+    const first = markHolders.get(node.attrs?.docxIndex)
+    const held = first?.attrs
+    const later = held?.paraMarkIns || (!first?.content?.length && node.content?.length)
+    if (!held || node.attrs?.sectionBreak || (later && !held.sectionBreak))
       markHolders.set(node.attrs?.docxIndex, node)
   }
   for (const node of doc.content ?? []) {
