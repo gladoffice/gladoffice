@@ -146,8 +146,8 @@ export const libraryAgentTools: AfterOpenRule = {
 /** embedded fonts, in the save of Docs, Slides and Design (`onUseAfterOpen`; font-embedding.md) */
 const fontEmbedding: AfterOpenRule = {
   module:
-    /\/packages\/fonts\/src\/(?:FontEmbedList\.svelte|embed\/index\.ts)$|\/apps\/docs\/src\/renderer\/font-embed-save\.ts$|\/packages\/artboard\/src\/(?:fonts\/embedding|pptx\/embed-fonts)\.ts$/,
-  why: "Save As' Embed fonts row, and what every Save and recovery copy of a document with embedded fonts loads, which fails without it",
+    /\/packages\/fonts\/src\/embed\/index\.ts$|\/apps\/docs\/src\/renderer\/font-embed-save\.ts$|\/packages\/artboard\/src\/(?:fonts\/embedding|pptx\/embed-fonts)\.ts$/,
+  why: "what every Save and recovery copy of a document with embedded fonts loads, which fails without it (Save As' Embed fonts row, the shell's, stays hidden without its own code)",
 }
 
 /**

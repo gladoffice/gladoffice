@@ -345,18 +345,17 @@ it('Docs, Slides and Design keep the embedded-font code of their saves, outside 
     return fileName
   }
   const code = lazy('embed-E', 'packages/fonts/src/embed/index.ts')
-  const list = lazy('FontEmbedList-L', 'packages/fonts/src/FontEmbedList.svelte', [code])
   const docs = lazy('font-embed-save-D', 'apps/docs/src/renderer/font-embed-save.ts', [code])
   const pptx = lazy('embed-fonts-P', 'packages/artboard/src/pptx/embed-fonts.ts')
   const board = lazy('embedding-B', 'packages/artboard/src/fonts/embedding.ts', [code, pptx])
   const kept = {
-    docs: [list, docs, code],
-    slides: [list, board, pptx, code],
-    design: [list, board, pptx, code],
+    docs: [docs, code],
+    slides: [board, pptx, code],
+    design: [board, pptx, code],
   }
-  ;(bundle['assets/docs.js'] as OutputChunk).dynamicImports.push(list, docs)
+  ;(bundle['assets/docs.js'] as OutputChunk).dynamicImports.push(docs)
   // the design island's own import() is its opening: the editor, which loads these on use
-  const editor = lazy('editor-A', 'packages/artboard/src/mount.ts', [list, board])
+  const editor = lazy('editor-A', 'packages/artboard/src/mount.ts', [board])
   for (const island of ['slides', 'design'])
     (bundle[`assets/${island}.js`] as OutputChunk).dynamicImports.push(editor)
   const preload = editorPreload(bundle, chunks, [], (message) => {
