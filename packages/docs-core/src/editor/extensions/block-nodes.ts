@@ -26,17 +26,24 @@ export const DocParagraph = Node.create({
   },
   addKeyboardShortcuts() {
     return {
-      // Word: Backspace at the start of a paragraph with its own left indent
-      // (a list item after its number was removed) takes the indent away
-      // before it can join the previous paragraph
+      // Word: Backspace at the start of a paragraph takes its first-line indent away, then its
+      // own left indent (a list item after its number was removed), and only then joins the
+      // previous paragraph
       Backspace: () => {
         const { state } = this.editor
         const { $from, empty } = state.selection
         if (!empty || $from.parentOffset !== 0) return false
         const node = $from.parent
-        if (node.type.name !== 'docParagraph' || !(Number(node.attrs.indentLeft) > 0)) return false
-        const styleLeft = styleIndentLeftTw(node.attrs.styleId as string | null, this.editor)
+        if (node.type.name !== 'docParagraph') return false
+        const styleFirst = styleFirstLineTw(node.attrs.styleId as string | null, this.editor)
         const firstLine = node.attrs.indentFirstLine as number | null
+        if ((firstLine ?? styleFirst) > 0)
+          return this.editor.commands.command(({ tr }) => {
+            tr.setNodeAttribute($from.before(), 'indentFirstLine', styleFirst > 0 ? 0 : null)
+            return true
+          })
+        if (!(Number(node.attrs.indentLeft) > 0)) return false
+        const styleLeft = styleIndentLeftTw(node.attrs.styleId as string | null, this.editor)
         return this.editor.commands.command(({ tr }) => {
           tr.setNodeMarkup($from.before(), undefined, {
             ...node.attrs,
@@ -81,6 +88,16 @@ function markCellBefore(trs: readonly Transaction[], _old: EditorState, state: E
       tr.setNodeAttribute($pos.before(), 'cellBefore', true)
   }
   return tr.docChanged ? tr : null
+}
+
+/** the style's first-line indent; a paragraph without a style has the default one's */
+function styleFirstLineTw(styleId: string | null, editor: Editor): number {
+  const storage = editor.storage.listNumbering as ListNumberingStorage | undefined
+  const styles = storage?.styles
+  const style = styleId
+    ? styles?.get(styleId)
+    : [...(styles?.values() ?? [])].find((s) => s.isDefault && s.type === 'paragraph')
+  return style?.display?.indentFirstLineTwips ?? 0
 }
 
 function styleIndentLeftTw(styleId: string | null, editor: Editor): number | null {
