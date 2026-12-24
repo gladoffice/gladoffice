@@ -70,8 +70,11 @@
       ]
     },
     {
-      "text": "The photo's EXIF data (date taken, camera, location) is not copied, which also keeps it off your website.",
-      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
+      "text": "The photo's EXIF data (date taken, camera, location) is copied into the WebP. To keep it off your website, make the WebP with File › Batch convert….",
+      "src": [
+        "packages/image-editor/src/formats/carry.ts carried",
+        "packages/image-editor/src/batch/batch.ts convertPictures (pixels only)"
+      ]
     },
     {
       "text": "Photos larger than 4096 pixels on the longer side are scaled down to 4096 when they open.",

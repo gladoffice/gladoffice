@@ -166,9 +166,6 @@ export async function applyDocOps(
     const blocksBefore = doc.editor.state.doc
     const changesBefore = opts.trackAuthor ? recordedChanges(blocksBefore) : ''
     let ownPath = true
-    // headless, every change is the batch's own: no op may look like a user edit to the
-    // in-app stale-document guard (a References op or a picture swap runs outside executeTool)
-    doc.mods.tools.markDocSeen(doc.editor)
     const fieldError =
       unknownFieldError(name, sent, fields.get(name)) ??
       ('error' in resolved ? String(resolved.error) : insideFieldError(doc, op))

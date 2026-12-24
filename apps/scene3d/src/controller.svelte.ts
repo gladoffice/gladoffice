@@ -128,6 +128,7 @@ export class SceneController {
   private nodes = $state.raw(new Map<string, { node: SceneNode; parent: SceneNode | null }>())
   private chain: Promise<void> = Promise.resolve()
   private liveKey: string | null = null
+  private liveStep = 0
   private pendingLive: { key: string; ops: SceneOp[]; label: string } | null = null
   private readonly stop: () => void
 
@@ -431,10 +432,13 @@ export class SceneController {
     void this.run(async () => {
       const next = this.pendingLive!
       this.pendingLive = null
-      if (this.liveKey === next.key) this.doc.undo()
+      await this.doc.settled()
+      // a step the AI made since stays
+      if (this.liveKey === next.key && this.liveStep === this.doc.stepId) this.doc.undo()
       this.liveKey = null
       await this.doc.apply(next.ops, next.label, this.applyOptions())
       this.liveKey = next.key
+      this.liveStep = this.doc.stepId
     })
   }
 
@@ -454,15 +458,18 @@ export class SceneController {
     return this.edit(ops, label)
   }
 
+  /** after a batch of the AI: one that fails is taken back, which an Undo meanwhile would mix up */
   undo(): Promise<void> {
-    return this.run(() => {
+    return this.run(async () => {
+      await this.doc.settled()
       this.liveKey = null
       this.doc.undo()
     })
   }
 
   redo(): Promise<void> {
-    return this.run(() => {
+    return this.run(async () => {
+      await this.doc.settled()
       this.liveKey = null
       this.doc.redo()
     })

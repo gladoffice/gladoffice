@@ -41,13 +41,13 @@
   ],
   "changes": [
     {
-      "text": "Tanggal dibaca sebagai teks, bukan tanggal, sehingga mempertahankan bentuk persisnya dalam berkas."
+      "text": "Jika Pengaturan › Wilayah adalah Amerika Serikat, tanggal dibaca sebagai teks dan mempertahankan bentuk persisnya dalam berkas. Dengan Wilayah lain, tanggal yang ditulis menurut cara wilayah itu menjadi tanggal."
     },
     {
       "text": "Baris setelah 1,048,576 dan kolom setelah 16,384 tidak dibuka; aplikasi memberi tahu saat membuka berkas."
     },
     {
-      "text": "Format angka lokal lain, seperti `1.234,5`, tetap berupa teks."
+      "text": "Angka yang ditulis menurut cara Wilayah lain tetap berupa teks, seperti `1.234,5` jika wilayah Anda Amerika Serikat."
     }
   ],
   "sections": [

@@ -25,7 +25,7 @@ describe('table style conditional formats through basedOn (docs-word-fidelity 9)
     )
     const [derived, base] = parsed.blocks.filter((b) => b.type === 'table')
     const cell = derived.table!.rows[0][0]
-    expect(cell.fill).toBe('DADADA')
+    expect(cell.styleFill).toBe('DADADA')
     expect(cell.bold).not.toBe(true)
     expect(cell.color).toBeUndefined()
     const baseCell = base.table!.rows[0][0]

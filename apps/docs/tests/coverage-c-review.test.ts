@@ -139,9 +139,9 @@ async function commented() {
   controller.submitNewComment('Parent note')
   flushSync()
   const parent = controller.comments[0].id
-  expect(controller.replyToComment(parent, 'First reply')).toBe(true)
+  controller.replyToComment(parent, 'First reply')
   flushSync()
-  expect(controller.replyToComment(parent, 'Second reply')).toBe(true)
+  controller.replyToComment(parent, 'Second reply')
   flushSync()
   const pane = view.target.querySelector<HTMLElement>('.comments-pane')!
   expect(pane.querySelectorAll('.comment-reply')).toHaveLength(2)

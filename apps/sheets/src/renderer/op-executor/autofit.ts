@@ -13,10 +13,10 @@ import type { PlannedOp, OpRun } from './types'
 /** Univer's column autofit (its UI plugin): it measures the text the shown sheet lays out */
 const SET_COL_AUTO_WIDTH_COMMAND = 'sheet.command.set-col-auto-width'
 
-export async function executeAutofit(
+export function executeAutofit(
   op: Extract<PlannedOp, { op: 'autofit_col_width' | 'autofit_row_height' }>,
   run: OpRun,
-): Promise<void> {
+): void {
   const { ctx, workbook, sheetById } = run
   const target = sheetById(op.sheetId)
   // the measuring command reads the shown sheet's layout
@@ -32,7 +32,7 @@ export async function executeAutofit(
     ranges = fullColumnSpans([span], target.getMaxRows())
   }
   const commands = ctx.runtime.univer.__getInjector().get(ICommandService)
-  const done = await commands.executeCommand(
+  const done = commands.syncExecuteCommand(
     op.op === 'autofit_row_height' ? SET_ROW_IS_AUTO_HEIGHT_COMMAND : SET_COL_AUTO_WIDTH_COMMAND,
     { unitId: workbook.getId(), subUnitId: op.sheetId, ranges },
   )

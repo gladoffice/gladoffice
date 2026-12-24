@@ -55,7 +55,7 @@
       "h2": "Wie GladOffice ODT öffnet",
       "paragraphs": [
         "Die App Dokument bearbeitet Dokumente als DOCX. ODT wird durch den im Browser laufenden Dokumentkonverter, LibreOffice für WebAssembly, verarbeitet: Beim Öffnen wird es DOCX, beim Speichern wieder ODT. Speichern behält das Format `.odt` bei.",
-        "Der Konverter ist etwa 35 MB groß, wird beim ersten Öffnen oder Speichern einer solchen Datei von GladOffices eigener Website heruntergeladen und für die Offlinenutzung aufbewahrt. Beim Hin- und Zurückwandeln können sich Formatierungen ändern; der Konverter listet noch nicht auf, was nicht übernommen wurde."
+        "Der Konverter ist etwa 35 MB groß, wird beim ersten Öffnen oder Speichern einer solchen Datei von GladOffices eigener Website heruntergeladen und für die Offlinenutzung aufbewahrt. Beim Hin- und Zurückwandeln können sich Formatierungen ändern. Was nicht übernommen wurde, wird beim Öffnen der Datei genannt, und beim ersten Speichern werden Sie nach dem Speicherort gefragt."
       ]
     }
   ],

@@ -44,7 +44,7 @@
     {
       "h2": "Menyimpan berkas AAC apa adanya",
       "paragraphs": [
-        "Aplikasi Audio tidak menulis berkas `.aac` mentah. Jika Anda mengedit AAC lalu menekan Simpan, berkas menjadi WAV dengan nama yang sama dan aslinya tidak berubah. Untuk mempertahankan suara AAC, simpan sebagai **Audio M4A, AAC** di browser yang mengenkode AAC."
+        "Aplikasi Audio tidak menulis berkas `.aac` mentah. Jika Anda mengedit AAC lalu menekan Simpan, berkas menjadi WAV dengan nama yang sama dan aslinya tidak berubah. Untuk mempertahankan suara AAC, simpan sebagai **Audio M4A, AAC**."
       ]
     }
   ],

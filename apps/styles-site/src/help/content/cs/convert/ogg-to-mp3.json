@@ -34,7 +34,7 @@
       "text": "Zvuk se dekóduje a znovu zakóduje jako MP3 se zvoleným datovým tokem. Jde o druhý ztrátový krok."
     },
     {
-      "text": "Komentáře Vorbis (název, interpret) se do MP3 nekopírují."
+      "text": "Název, interpret a album z komentářů Vorbis se do MP3 zkopírují; obrázek obalu ne."
     },
     {
       "text": "Monofonní soubor se změní na stereofonní MP3; soubor s více než dvěma kanály si ponechá první dva."

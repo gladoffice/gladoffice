@@ -257,7 +257,6 @@ export default {
   'dialogs.extract.remove': "Elimina le pagine da questo documento dopo l'estrazione",
   'dialogs.extract.submit': 'Estrai…',
   'dialogs.extract.notCopied': 'Non copiato dall’originale: {parts}',
-  'dialogs.extract.pageLabels': 'Etichette di pagina',
   'dialogs.extract.tags': 'Tag',
   'dialogs.replace.title': 'Sostituisci pagine',
   'dialogs.replace.file': 'File sostitutivo',
@@ -619,6 +618,8 @@ export default {
   'forms.signatureHint':
     'Trascina per inserire un campo firma vuoto; firmalo con Proteggi ▸ Firma.',
   'forms.name': 'Nome',
+  'forms.nameTaken': 'Un altro campo si chiama già «{name}». Scegli un nome diverso.',
+  'forms.nameDot': 'Il nome di un campo non può contenere un punto.',
   'forms.tooltip': 'Descrizione comando',
   'forms.tooltipSigned':
     'Questo PDF è firmato digitalmente. Modificare la descrizione comando di un campo invaliderebbe le sue firme, quindi la descrizione comando non è stata modificata.',

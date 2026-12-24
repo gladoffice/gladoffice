@@ -191,6 +191,7 @@ export const CONTRACT_SOURCES = [
   'packages/cli/',
   'packages/platform/src/op-catalog.ts',
   'packages/platform/src/op-alias.ts',
+  'packages/platform/src/op-check.ts',
   'packages/artboard/src/agent/',
   'packages/docs-core/src/ai/',
   'apps/sheets/src/renderer/ai/',

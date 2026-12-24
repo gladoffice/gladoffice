@@ -34,7 +34,7 @@
       "text": "O áudio é decodificado e recodificado como MP3 na taxa de bits escolhida: uma segunda etapa de compactação com perdas."
     },
     {
-      "text": "Os comentários Vorbis (título, artista) não são copiados para o MP3."
+      "text": "O título, o artista e o álbum dos comentários Vorbis são copiados para o MP3; uma imagem de capa não."
     },
     {
       "text": "Um arquivo mono vira MP3 estéreo; um arquivo com mais de dois canais mantém os dois primeiros."

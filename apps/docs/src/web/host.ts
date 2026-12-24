@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { FontSubstitution, OfficeFile } from '@gladoffice/platform'
+import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import type { DocsHost as EditorCapabilities } from '@gladoffice/docs-core/host'
 import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
 
@@ -32,6 +33,12 @@ export interface DocsHost extends EditorCapabilities {
    * it the editor falls back to a blank document.
    */
   initialOpened?(failure: string | null): void
+  /** The document's changes, as the shell and the AI's gate count them (agent-rpc.md, Places). */
+  readonly edits: DocumentEdits
+  /** Somebody, or nobody, changed the document, outside its opening. */
+  changed: DocumentEdits['changed']
+  nobody: DocumentEdits['nobody']
+  /** The document has unsaved changes or none, for a shell that takes no revision. */
   onDirty(dirty: boolean): void
   onTitle(title: string): void
   /** The opened file's fonts drawn in another face, for the shell's font notice (fonts.md). */

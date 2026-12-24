@@ -32,6 +32,7 @@ async function setup(decorated = false) {
       position: 'center',
     });
   surface = createPdfAgentSurface();
+  await surface.inspect({});
   await surface.beginRun({ runId: 'run', attachmentIds: [] });
 }
 const execute = (name: string, input: Record<string, unknown>) =>
@@ -160,6 +161,7 @@ it('PDF additional tool gates cannot be widened by provider arguments', async ()
     'guide',
     'pdf_security_read',
   ]);
+  await surface.inspect({});
   await surface.beginRun({ runId: 'run', attachmentIds: [] });
   const file = await execute('guide', { topic: 'file' });
   expect(file.ok && file.value.output).toContain('pdf_security_read');

@@ -40,7 +40,7 @@
       "text": "Chi tiết bộ mã hóa MP3 bỏ không trở lại: WAV nghe giống MP3."
     },
     {
-      "text": "Thẻ ID3 chứa tiêu đề, nghệ sĩ và bìa không được chép vào WAV."
+      "text": "Tiêu đề, nghệ sĩ và album từ thẻ ID3 được chép vào WAV; ảnh bìa thì không."
     }
   ],
   "sections": [

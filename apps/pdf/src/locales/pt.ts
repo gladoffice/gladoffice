@@ -257,7 +257,6 @@ export default {
   'dialogs.extract.remove': 'Excluir as páginas deste documento após a extração',
   'dialogs.extract.submit': 'Extrair…',
   'dialogs.extract.notCopied': 'Não copiado do original: {parts}',
-  'dialogs.extract.pageLabels': 'Rótulos de página',
   'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Substituir páginas',
   'dialogs.replace.file': 'Arquivo de substituição',
@@ -616,6 +615,8 @@ export default {
   'forms.signatureHint':
     'Arraste para colocar um campo de assinatura vazio; assine-o com Proteger ▸ Assinar.',
   'forms.name': 'Nome',
+  'forms.nameTaken': 'Outro campo já se chama “{name}”. Escolha um nome diferente.',
+  'forms.nameDot': 'O nome de um campo não pode conter um ponto.',
   'forms.tooltip': 'Dica de ferramenta',
   'forms.tooltipSigned':
     'Este PDF está assinado digitalmente. Alterar a dica de ferramenta de um campo invalidaria as assinaturas, por isso a dica de ferramenta não foi alterada.',

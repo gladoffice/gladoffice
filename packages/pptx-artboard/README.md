@@ -11,11 +11,11 @@ editor UI is `packages/artboard`; slide ops for AI and the CLI are `@gladoffice/
 
 ## API
 
-Exports `.`, `./chart`, `./embedded-fonts`, `./model3d`, `./model3d-camera`:
+Exports `.`, `./open`, `./chart`, `./embedded-fonts`, `./model3d`, `./model3d-camera`:
 
 - `importPptx` (`ImportReport`), `exportPptx` (`ExportNotice`), `savePptxOnto`.
-- `importPptxOffThread(bytes, { name, progress, signal })` opens a deck in a module
-  worker, with an inline fallback. The editor keeps its original PPTX bytes for
+- `importPptxOffThread(bytes, { name, progress, signal })` (`./open`, which is small) opens a
+  deck in a module worker; where none can run, it loads the package and opens it on the page. The editor keeps its original PPTX bytes for
   in-place saves and sends a copy to the worker. The worker reports progress after
   each slide, transfers the decoded font buffers and draws TIFF pictures with
   OffscreenCanvas. Metafiles (EMF, WMF) are drawn on the page once the deck is back,

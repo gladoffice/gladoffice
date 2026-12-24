@@ -52,14 +52,14 @@
       "h2": "Qué escribe GladOffice como M4A",
       "paragraphs": [
         "Audio escribe AAC-LC a 192 kbit/s, mono o estéreo, a 44.1 o 48 kHz; otras frecuencias se remuestrean a 48 kHz. Su escritor MP4 coloca la descripción antes del sonido para empezar a reproducir antes de cargar todo el archivo, y añade una lista de edición que omite las muestras iniciales del codificador.",
-        "AAC se codifica con WebCodecs del navegador. Firefox no tiene codificador AAC, así que no ofrece M4A. Donde no se puede escribir M4A, Guardar convierte el M4A abierto en un WAV del mismo nombre y deja intacto el original."
+        "AAC se codifica con el codificador WebCodecs del navegador o, en un navegador que no lo tenga, como Firefox, con el codificador que viene con GladOffice. Así, todos los navegadores actuales pueden guardar M4A."
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "Abre M4A si tu navegador lo descodifica y lo guarda como M4A si codifica AAC, o como MP3, WAV, FLAC u Ogg Opus."
+      "text": "Abre M4A si tu navegador lo descodifica y lo guarda como M4A, MP3, WAV, FLAC u Ogg Opus."
     }
   ],
   "compare": {
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "¿Qué pasa al guardar un M4A Apple Lossless?",
-      "a": "Si tu navegador lo abre y codifica AAC, Guardar lo escribe como AAC, con pérdidas; si no codifica AAC, crea un WAV del mismo nombre. Elige Archivo › Guardar como… y FLAC o WAV para conservarlo sin pérdidas."
+      "a": "Después de editar, Guardar abre Guardar como, porque la aplicación Audio no escribe Apple Lossless. Allí M4A escribe AAC, con pérdidas. Elige FLAC o WAV para conservar el sonido sin pérdidas."
     },
     {
       "q": "¿Se conservan portada y etiquetas?",

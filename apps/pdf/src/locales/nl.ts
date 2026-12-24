@@ -258,7 +258,6 @@ export default {
   'dialogs.extract.remove': 'De pagina’s na het extraheren uit dit document verwijderen',
   'dialogs.extract.submit': 'Extraheren…',
   'dialogs.extract.notCopied': 'Niet overgenomen uit het origineel: {parts}',
-  'dialogs.extract.pageLabels': 'Paginalabels',
   'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Pagina’s vervangen',
   'dialogs.replace.file': 'Vervangend bestand',
@@ -623,6 +622,8 @@ export default {
   'forms.signatureHint':
     'Sleep om een leeg handtekeningveld te plaatsen; onderteken het met Beveiligen ▸ Ondertekenen.',
   'forms.name': 'Naam',
+  'forms.nameTaken': 'Een ander veld heet al “{name}”. Kies een andere naam.',
+  'forms.nameDot': 'De naam van een veld mag geen punt bevatten.',
   'forms.tooltip': 'Knopinfo',
   'forms.tooltipSigned':
     'Deze PDF is digitaal ondertekend. Als je de knopinfo van een veld wijzigt, worden de handtekeningen ongeldig, dus de knopinfo is niet gewijzigd.',

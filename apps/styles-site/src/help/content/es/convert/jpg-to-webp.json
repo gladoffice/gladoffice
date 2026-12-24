@@ -34,7 +34,7 @@
       "text": "Safari no puede guardar WebP, por lo que Guardar como solo lo ofrece en Chrome, Edge, Firefox y otros navegadores que puedan codificarlo. En ellos, el archivo con pérdidas se crea con el codificador del navegador."
     },
     {
-      "text": "No se copian los datos EXIF de la foto (fecha, cámara, ubicación), lo que también evita publicarlos en tu web."
+      "text": "Los datos EXIF de la foto (fecha, cámara, ubicación) se copian al WebP. Para no publicarlos en tu web, crea el WebP con Archivo › Conversión por lotes…."
     },
     {
       "text": "Las fotos cuyo lado mayor supera los 4096 píxeles se reducen a 4096 al abrirse."

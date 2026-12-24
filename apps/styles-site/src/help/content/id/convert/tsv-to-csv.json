@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Tab di antara kolom menjadi koma."
+      "text": "Tab di antara kolom menjadi koma, atau titik koma jika Wilayah Anda menulis desimal dengan koma."
     },
     {
       "text": "Baris diakhiri dengan akhir baris Windows (CRLF), apa pun yang digunakan TSV."

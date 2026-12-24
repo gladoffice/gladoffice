@@ -41,13 +41,13 @@
   ],
   "changes": [
     {
-      "text": "Daty są odczytywane jako tekst, nie daty, więc zachowują dokładny zapis z pliku."
+      "text": "Gdy w Ustawienia › Region wybrane są Stany Zjednoczone, daty są odczytywane jako tekst i zachowują dokładny zapis z pliku. Przy innym regionie daty zapisane w jego sposób stają się datami."
     },
     {
       "text": "Wiersze powyżej 1,048,576 i kolumny powyżej 16,384 nie są otwierane; aplikacja informuje o tym przy otwarciu."
     },
     {
-      "text": "Formaty liczb innych ustawień regionalnych, np. `1.234,5`, pozostają tekstem."
+      "text": "Liczby zapisane tak, jak pisze je inny region, pozostają tekstem, np. `1.234,5`, gdy Twoim regionem są Stany Zjednoczone."
     }
   ],
   "sections": [

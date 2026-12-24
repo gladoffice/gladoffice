@@ -13,6 +13,7 @@ import { scannedPages } from '../engine/pdfium/page-content';
 import { assertCopyAllowed } from '../engine/pdfium/security';
 
 export { imagesToPdf, jpegSize, type ImageInput } from '../engine/convert/imagesToPdf';
+export { withShownFields } from '../engine/convert/text';
 export { encodeRgbaAsPng } from '../engine/text/util/externalImageEdit';
 
 /** One page drawn: its RGBA pixels. */
@@ -83,7 +84,7 @@ export function pdfPagePixels(
 export function pdfConversionLosses(
   bytes: Uint8Array,
   password?: string,
-): Promise<{ annotations: Record<string, number>; fields: number; choices: number }> {
+): Promise<{ annotations: Record<string, number>; fields: number }> {
   return withDocument(bytes, password, (doc) => {
     const annotations: Record<string, number> = {};
     for (let index = 0; index < doc.pageCount; index++)
@@ -91,16 +92,10 @@ export function pdfConversionLosses(
         const name = annotTypeName(subtype);
         annotations[name] = (annotations[name] ?? 0) + 1;
       }
-    const all = allFields(doc).map(({ field }) => field);
-    const names = (list: typeof all) => new Set(list.map((field) => field.name)).size;
-    // the converter keeps text, check box and radio values (pdf2docx's widget extract); a
-    // dropdown's or list's choice is lost; buttons and signatures hold no value to keep
-    const of = (...types: number[]) => names(all.filter((field) => types.includes(field.type)));
-    return {
-      annotations,
-      fields: of(FIELD.TEXTFIELD, FIELD.CHECKBOX, FIELD.RADIOBUTTON),
-      choices: of(FIELD.COMBOBOX, FIELD.LISTBOX),
-    };
+    // buttons and signatures hold no value to keep
+    const none: number[] = [FIELD.PUSHBUTTON, FIELD.SIGNATURE];
+    const all = allFields(doc).filter(({ field }) => !none.includes(field.type));
+    return { annotations, fields: new Set(all.map(({ field }) => field.name)).size };
   });
 }
 

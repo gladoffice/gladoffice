@@ -111,8 +111,10 @@ export async function officePdf(
   )
   const { notes, pictureTexts = [] } = made
   if (!made.parts) return { bytes, notes, pictureTexts }
-  const joined = made.parts.length === 1 ? bytes : await joinPdfs(bytes, made.parts)
-  return { bytes: joined, notes, sheets: made.printed ?? [] }
+  let at = 0
+  const parts = made.parts.map((length) => bytes.subarray(at, (at += length)))
+  const { joinPdfs } = await import('@gladoffice/pdf-text')
+  return { bytes: await joinPdfs(parts), notes, sheets: made.printed ?? [] }
 }
 
 /**
@@ -127,37 +129,6 @@ export async function printedSheets(path: string, sheet: string | undefined): Pr
       ? [pickSheet(wb, sheet).name]
       : wb.sheets.filter((s) => s.hidden !== true && !s.chartSheet).map((s) => s.name),
   )
-}
-
-/**
- * The PDFs that follow each other in `bytes`, `parts` long, as one, with the first part's
- * document properties (conversions.md, Which sheets).
- */
-export async function joinPdfs(bytes: Uint8Array, parts: readonly number[]): Promise<Uint8Array> {
-  const { PDFDocument, PDFName } = await import('pdf-lib')
-  const out = await PDFDocument.create({ updateMetadata: false })
-  let at = 0
-  for (const [index, length] of parts.entries()) {
-    const part = await PDFDocument.load(bytes.subarray(at, at + length), { updateMetadata: false })
-    at += length
-    for (const page of await out.copyPages(part, part.getPageIndices())) out.addPage(page)
-    if (index > 0) continue
-    const text = (value: string | undefined, set: (value: string) => void) =>
-      value !== undefined && set(value)
-    text(part.getTitle(), (v) => out.setTitle(v))
-    text(part.getAuthor(), (v) => out.setAuthor(v))
-    text(part.getSubject(), (v) => out.setSubject(v))
-    text(part.getKeywords(), (v) => out.setKeywords([v]))
-    text(part.getCreator(), (v) => out.setCreator(v))
-    text(part.getProducer(), (v) => out.setProducer(v))
-    const created = part.getCreationDate()
-    if (created) out.setCreationDate(created)
-    const modified = part.getModificationDate()
-    if (modified) out.setModificationDate(modified)
-    const lang = part.catalog.lookup(PDFName.of('Lang'))
-    if (lang) out.catalog.set(PDFName.of('Lang'), lang)
-  }
-  return out.save()
 }
 
 /** a local Chrome, Chromium or Edge for `what`, else `unavailable` */

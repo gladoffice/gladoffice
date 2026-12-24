@@ -30,7 +30,7 @@
       "text": "L’intera durata o solo la parte tra Imposta inizio e Imposta fine."
     },
     {
-      "text": "L’audio, in AAC se il browser può codificarlo, altrimenti in Opus."
+      "text": "L’audio, codificato di nuovo in AAC."
     }
   ],
   "changes": [

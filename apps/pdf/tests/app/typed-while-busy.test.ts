@@ -138,7 +138,11 @@ it('an operation puts in the text being typed first, then takes the input until 
   expect(await committed).toEqual([true, true, true, true]);
   expect(await op).toBe(true);
   stop();
-  expect([...seen]).toEqual(['typing false false', 'null false false', 'delete true false']);
+  expect([...seen]).toEqual([
+    'typing false false',
+    'null false false',
+    'delete: page 1 true false',
+  ]);
   expect(document.activeElement).toBe(input);
   expect(typedOn(now(), 0)).toEqual(TYPED);
   const saved = await PdfDocument.open((await saving).bytes);

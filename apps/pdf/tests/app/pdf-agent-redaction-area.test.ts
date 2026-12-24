@@ -39,6 +39,7 @@ const runs = () => historyStore.getState().past.map((entry) => entry.run);
 it('PDF agent redacts areas through the redaction commands in one history entry', async () => {
   agent = await openAgent(await textPdf([[0, 'Keep this']]));
   const area = around(0, 'Page one');
+  await agent.inspect({});
   await agent.beginRun({ runId: 'assess', attachmentIds: [] });
   expect(
     await agent.assess!({
@@ -100,6 +101,7 @@ it("PDF agent applies the user's pending redaction marks and refuses when there 
   const [none] = await send(agent, 'none', [call('pdf_redactions_apply')]);
   expect(none).toMatchObject({ ok: false, code: 'invalid' });
   expect(await protectActions.markArea(1, around(1, 'Page two'))).toBe(true);
+  await agent.inspect({});
   await agent.beginRun({ runId: 'assess', attachmentIds: [] });
   expect(await agent.assess!({ runId: 'assess', call: call('pdf_redactions_apply') })).toEqual({
     ok: true,

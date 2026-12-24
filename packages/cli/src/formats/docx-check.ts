@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { CITATION_FIELD_RE, type Block, type FieldDisplay } from '@gladoffice/docx-engine'
+import { PLUGIN_CITATION_FIELD_RE, type Block, type FieldDisplay } from '@gladoffice/docx-engine'
 import { excerpt, PLACEHOLDER, type IssueDraft } from '../check'
 import { headerFooterState, listComments, listRevisions, type OpenDocument } from './docx'
 import { blockFieldSpans, fieldSpanName, listFields } from './docx-access'
@@ -132,7 +132,7 @@ function checkCitations(doc: OpenDocument, issues: IssueDraft[]): void {
   let first: number | undefined
   let prev: { instr: string; blockIndex: number } | undefined
   for (const f of listFields(doc)) {
-    if (!CITATION_FIELD_RE.test(f.instr)) {
+    if (!PLUGIN_CITATION_FIELD_RE.test(f.instr)) {
       prev = undefined
       continue
     }

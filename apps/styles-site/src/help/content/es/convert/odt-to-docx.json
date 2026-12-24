@@ -34,7 +34,7 @@
       "text": "Las funciones exclusivas de ODF, como algunos tipos de marco y campo, pueden simplificarse porque el formato Word no tiene equivalencia exacta."
     },
     {
-      "text": "El conversor aún no enumera lo que no se conservó."
+      "text": "Las partes del ODT que los documentos de Word no pueden contener se omiten, y la aplicación las nombra al abrir el archivo."
     },
     {
       "text": "Los saltos de línea y página pueden moverse porque Documento compone las páginas por sí mismo y puede usar otras fuentes que tu ordenador."

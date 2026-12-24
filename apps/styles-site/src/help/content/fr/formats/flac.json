@@ -52,7 +52,7 @@
       "h2": "Ce que GladOffice écrit en FLAC",
       "paragraphs": [
         "L’application Audio a son propre encodeur FLAC avec prédicteurs fixes et LPC et codage Rice. Il garde tous les canaux, jusqu’à huit, et la fréquence d’échantillonnage du fichier, et écrit en 16 ou 24 bits. Le décodage restitue chaque échantillon.",
-        "Enregistrer conserve la profondeur de 16 ou 24 bits indiquée dans l’en-tête du fichier ouvert. Enregistrer sous propose **Audio FLAC, 16 bits** et **Audio FLAC, 24 bits**, en plaçant la profondeur d’origine en premier. Le seul bloc de métadonnées est `STREAMINFO`, avec la somme MD5. Aucun tag ni aucune pochette ne sont enregistrés."
+        "Enregistrer conserve la profondeur de 16 ou 24 bits indiquée dans l’en-tête du fichier ouvert. Enregistrer sous propose **Audio FLAC, 16 bits** et **Audio FLAC, 24 bits**, en plaçant la profondeur d’origine en premier. Les métadonnées du fichier ouvert sont écrites dans un bloc `VORBIS_COMMENT`."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "Les métadonnées et la pochette sont-elles conservées ?",
-      "a": "Pas après modification. Le FLAC écrit par l’application Audio ne contient que le bloc `STREAMINFO`. Enregistrer sans modifications réécrit le fichier d’origine."
+      "a": "Oui, quand vous enregistrez un FLAC en FLAC, même après modification. Enregistré en WAV, MP3 ou Ogg Opus, il garde le titre, l’artiste et l’album mais pas la pochette, et en M4A aucun d’eux ; un avis indique ce qui est laissé de côté."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

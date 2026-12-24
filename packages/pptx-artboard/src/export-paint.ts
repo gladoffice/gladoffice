@@ -13,10 +13,9 @@ import {
 import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { withSvgBlip } from './svg-blip'
 import { emu, hexColor, ooxmlAngle } from './units'
-import { fromBase64 } from '@gladoffice/platform/base64'
+import { EXTENSIONS, type LoadImage } from './load-data-url'
 
-/** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
-export type LoadImage = (src: string) => Promise<{ bytes: Uint8Array; ext: string } | null>
+export { EXTENSIONS, loadDataUrl, type LoadImage } from './load-data-url'
 
 export interface ExportNotice {
   page: number
@@ -52,16 +51,6 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   const workbooks = notice.filter((n) => n.kind === 'workbook').length
   const scaled = notice.some((n) => n.kind === 'scaled')
   return { lost, effects: [...new Set(effects)], workbooks, scaled }
-}
-
-export const EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tiff'])
-
-/** `data:` URLs decode here; the host supplies everything else (no network by default). */
-export const loadDataUrl: LoadImage = async (src) => {
-  const m = /^data:image\/([a-z+]+);base64,([A-Za-z0-9+/=]+)$/i.exec(src)
-  const ext = m?.[1]!.toLowerCase().replace('jpeg', 'jpg')
-  if (!m || !ext || !EXTENSIONS.has(ext)) return null
-  return { bytes: fromBase64(m[2]!), ext }
 }
 
 export const offset = (el: CanvasElement) => ({
@@ -143,7 +132,7 @@ export async function backgroundImage(
   image: BackgroundImage,
   load: LoadImage,
 ): Promise<boolean> {
-  const picture = await load(image.src).catch(() => null)
+  const picture = await load(image.src)
   if (!picture || !EXTENSIONS.has(picture.ext)) return false
   if (!setSlideBackgroundImage(opened, slide, picture, image.mode === 'tile')) return false
   const bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec(slide.bodyPrefix)?.[0]
@@ -190,7 +179,7 @@ export async function shapePicture(
   opacity: number,
   box: { width: number; height: number },
 ): Promise<boolean> {
-  const picture = await load(image.src).catch(() => null)
+  const picture = await load(image.src)
   if (!picture || !EXTENSIONS.has(picture.ext)) return false
   if (!setElementImageFill(opened, slide, id, picture, { tile: image.mode === 'tile' }))
     return false

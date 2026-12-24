@@ -91,7 +91,7 @@
   "faq": [
     {
       "q": "Có giữ thẻ không?",
-      "a": "Không sau khi sửa. Ogg Opus ứng dụng ghi chỉ nêu tên bộ mã hóa GladOffice trong thẻ. Tệp lưu không thay đổi được ghi lại nguyên trạng."
+      "a": "Có. Tệp Ogg Opus do ứng dụng Âm thanh ghi nhận các thẻ của tệp Ogg bạn đã mở, kể cả sau khi chỉnh sửa. Tệp lưu không thay đổi được ghi lại nguyên trạng."
     }
   ]
 }

@@ -12,17 +12,18 @@ import {
   patchTextboxSizes,
   patchShapeStyles,
   patchTextboxParas,
+  blockRunGroups,
   generateTableModelXml,
-  raiseRevisionIds,
   unwrapBlockRevision,
   type Block,
   type ChartDisplay,
   type ChartPatch,
+  type CommentInfo,
   type FieldDisplay,
   type ImageWrap,
   type NewChart,
   type NewImage,
-  type SaveBlock,
+  type EditorSaveBlock as SaveBlock,
   type SdtShell,
   type TableModel,
   type TextboxDisplay,
@@ -62,6 +63,7 @@ import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
+import { groupTags, movedGroups } from './sdt-group'
 
 export { normalizeZoteroFieldParts }
 
@@ -108,23 +110,12 @@ export function altChunkGroups(originalBlocks: Block[], elements: ElementRanges)
   return groups
 }
 
-const highestIds = new WeakMap<Block[], number>()
-
-/**
- * The highest w:id among the document's blocks, once per opened document: the revisions a
- * cell or text box patch writes while planning take ids above it (the save raises its own
- * sequence too, but in the save worker, after the plan)
- */
-function highestId(blocks: Block[]): number {
-  let highest = highestIds.get(blocks)
-  if (highest === undefined) {
-    highest = 0
-    for (const block of blocks)
-      for (const m of block.originalXml?.matchAll(/\bw:id\s*=\s*["'](\d{1,9})["']/g) ?? [])
-        highest = Math.max(highest, Number(m[1]))
-    highestIds.set(blocks, highest)
-  }
-  return highest
+/** the file's own stacking values were replaced by ranks when it was opened (its XML holds them) */
+function reRankedFile(blocks: Block[]): boolean {
+  return (
+    blocks.some((b) => b.imageZOrderNormalized || b.textboxes?.some((box) => box.zNormalized)) ||
+    blockRunGroups(blocks).some((runs) => runs?.some((run) => run.image?.zOrderNormalized))
+  )
 }
 
 /** a block's own markup, without the tags of a content control it shares with other blocks */
@@ -156,8 +147,9 @@ export function pmDocToSavePlan(
   inputDoc: PmNode,
   originalBlocks: Block[],
   elements?: ElementRanges,
+  comments?: CommentInfo[],
 ) {
-  const steps = savePlanSteps(inputDoc, originalBlocks, elements)
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments)
   let step = steps.next()
   while (!step.done) step = steps.next()
   return step.value
@@ -168,10 +160,11 @@ export async function pmDocToSavePlanInSteps(
   inputDoc: PmNode,
   originalBlocks: Block[],
   elements: ElementRanges | undefined,
+  comments: CommentInfo[],
   between: () => Promise<void>,
   budgetMs = 12,
 ) {
-  const steps = savePlanSteps(inputDoc, originalBlocks, elements)
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments)
   let start = performance.now()
   for (let step = steps.next(); ; step = steps.next()) {
     if (step.done) return step.value
@@ -186,7 +179,9 @@ function* savePlanSteps(
   inputDoc: PmNode,
   originalBlocks: Block[],
   elements?: ElementRanges,
+  comments?: CommentInfo[],
 ): Generator<void, SavePlan & { materializedNumIds?: string[] }, void> {
+  inputDoc = keepCommentEnds(inputDoc, originalBlocks, comments)
   const plan = yield* planSave(inputDoc, originalBlocks)
   const groups = elements ? altChunkGroups(originalBlocks, elements) : []
   const keptAt = (idx: number) =>
@@ -216,8 +211,7 @@ function* savePlanSteps(
 }
 
 function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, SavePlan, void> {
-  raiseRevisionIds(highestId(originalBlocks))
-  const zoteroDoc = keepCommentEnds(normalizeZoteroFieldParts(inputDoc), originalBlocks)
+  const zoteroDoc = normalizeZoteroFieldParts(inputDoc)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {
     if (!block.hidden && block.docxIndex !== null) originalByIndex.set(block.docxIndex, block)
@@ -249,8 +243,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     return false
   }
   // the walk only for a re-ranked file: a stepped save must not walk the whole document first
-  const harmonizeZOrders =
-    originalBlocks.some((b) => b.zOrderNormalized) && hasZOrderEdit(zoteroDoc.content)
+  const harmonizeZOrders = reRankedFile(originalBlocks) && hasZOrderEdit(zoteroDoc.content)
   const reRanked = (n: PmNode): PmNode =>
     n.type === 'docInlineImage' && n.attrs?.zNormalized === true
       ? {
@@ -413,7 +406,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         let unpatched = false
         const patched =
           tableTexts && tableTexts !== 'regenerate' && baseXml
-            ? patchTableCellTexts(baseXml, tableTexts, () => (unpatched = true))
+            ? patchTableCellTexts(baseXml, tableTexts, original.table, () => (unpatched = true))
             : null
         if (patched !== null && !unpatched) {
           changedCount++
@@ -515,7 +508,11 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             : null
         const imageReplace =
           original.type === 'image'
-            ? (node.attrs?.imageReplace as { base64: string; mime: string; svg?: string } | null)
+            ? (node.attrs?.imageReplace as {
+                base64: string
+                mime: string
+                svgBase64?: string
+              } | null)
             : null
         if ((imagePatch || imageReplace) && original.originalXml) {
           changedCount++
@@ -582,7 +579,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
                   replaceImage: {
                     base64: imageReplace.base64,
                     mime: imageReplace.mime as NewImage['mime'],
-                    ...(imageReplace.svg ? { svg: imageReplace.svg } : {}),
+                    ...(imageReplace.svgBase64 ? { svgBase64: imageReplace.svgBase64 } : {}),
                     ...(original.imageRId ? { rId: original.imageRId } : {}),
                   },
                 }
@@ -902,7 +899,26 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       sb.sdtShell = shell
     }
   }
+  const moved = movedGroups(sdtGroupEmits)
+  const movedEmits = [...moved].flatMap((group) => sdtGroupEmits.get(group)!)
+  const movedMembers = [...originalByIndex.values()].filter((block) =>
+    moved.has(sdtGroupOf.get(block.docxIndex!)!),
+  )
+  for (const { at, idx, openXml, closeXml } of groupTags(movedEmits, movedMembers)) {
+    const sb = saveBlocks[at]
+    const { originalXml, sdtShell } = originalByIndex.get(idx)!
+    if (sb.kind === 'original' || sb.kind === 'xml') {
+      const xml = sb.kind === 'xml' ? sb.xml : (originalXml ?? '')
+      const revision = sb.revision ? { revision: sb.revision } : {}
+      const base = sb.kind === 'xml' ? sb : { kind: 'xml' as const, docxIndex: idx, ...revision }
+      const hasTags = xml.startsWith(sdtShell!.openXml) && xml.endsWith(sdtShell!.closeXml)
+      const bare = hasTags ? withoutGroupShell(xml, sdtShell) : xml
+      saveBlocks[at] = { ...base, xml: openXml + bare + closeXml }
+    } else if (sb.kind === 'generated') sb.block.sdtShell = { ...sdtShell!, openXml, closeXml }
+    else if (sb.kind === 'table') sb.sdtShell = { ...sdtShell!, openXml, closeXml }
+  }
   for (const [group, emits] of sdtGroupEmits) {
+    if (moved.has(group)) continue
     const members = [...sdtGroupOf.entries()]
       .filter(([, g]) => g === group)
       .map(([idx]) => idx)
@@ -913,7 +929,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     // fragments in document order and prepend once, or they stack reversed
     const prefixFrags: string[] = []
     for (const idx of members) {
-      if (idx === last || usedIndexes.has(idx)) continue
+      if (idx === last || emits.some((emit) => emit.idx === idx)) continue
       const frag = originalByIndex.get(idx)?.sdtShell?.closeXml
       if (!frag) continue
       const prev = [...sorted].reverse().find((e) => e.idx < idx)
@@ -923,6 +939,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     if (prefixFrags.length > 0) appendXml(sorted[0].at, prefixFrags.join(''), true, group)
   }
   for (const [group, emits] of sdtGroupEmits) {
+    if (moved.has(group)) continue
     const shell = sdtGroupShells.get(group)!
     if (shell.openXml && !emits.some((e) => e.open)) attachShell(emits[0], 'open')
     if (shell.closeXml && !emits.some((e) => e.close)) attachShell(emits[emits.length - 1], 'close')

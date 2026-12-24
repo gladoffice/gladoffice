@@ -98,7 +98,7 @@
       "paragraphs": [
         "Bản trình bày mới lưu thành `.glad`, định dạng GladOffice giữ mọi khả năng của trình chỉnh sửa. Bản mở từ PowerPoint lưu thành PowerPoint. Bạn luôn có thể xuất định dạng còn lại: PowerPoint từ Tệp › Xuất thiết kế, hoặc **Tệp dự án** cho `.glad`.",
         "Một số thứ chỉ có trong `.glad`: chẳng hạn độ đậm phông ngoài thường và đậm, hay hoạt ảnh máy đánh chữ, sẽ thành hiệu ứng quét trong PowerPoint. Khi xuất, ứng dụng báo số thành phần không ghi được.",
-        "Video MP4 xuất ra dùng âm thanh AAC nếu trình duyệt mã hóa được, nếu không thì dùng Opus."
+        "Video MP4 xuất ra có âm thanh AAC, kể cả trên trình duyệt không có bộ mã hóa AAC riêng, như Firefox."
       ]
     }
   ],

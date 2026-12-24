@@ -55,7 +55,7 @@
       "h2": "Các tệp WAV GladOffice đọc và ghi",
       "paragraphs": [
         "Ứng dụng Âm thanh tự đọc WAV: PCM số nguyên 8, 16, 24, 32-bit, dấu phẩy động 32, 64-bit và phần đầu mở rộng. Cách mã hóa khác như ADPCM hoặc µ-law được chuyển cho bộ giải mã của trình duyệt, có thể mở được hoặc không.",
-        "Ghi PCM 16 hoặc 24 bit, với toàn bộ các kênh và tần số lấy mẫu gốc. WAV 24 bit, 32 bit hoặc dấu phẩy động lưu thành 24 bit; WAV 8 hoặc 16 bit lưu thành 16 bit. Nhãn được giữ dưới dạng điểm đánh dấu kèm văn bản và thời lượng. Mở WAV có điểm đánh dấu thì các điểm hiện thành nhãn. Dữ liệu `LIST` khác, chẳng hạn tiêu đề, không được ghi."
+        "Ghi PCM 16 hoặc 24 bit, với toàn bộ các kênh và tần số lấy mẫu gốc. WAV 24 bit, 32 bit hoặc dấu phẩy động lưu thành 24 bit; WAV 8 hoặc 16 bit lưu thành 16 bit. Nhãn được giữ dưới dạng điểm đánh dấu kèm văn bản và thời lượng. Mở WAV có điểm đánh dấu thì các điểm hiện thành nhãn. Tiêu đề, nghệ sĩ, album và các thẻ văn bản khác của tệp bạn đã mở được ghi vào khối `LIST`."
       ]
     }
   ],

@@ -49,7 +49,7 @@
       "text": "La profundidad de un WAV de 24 bits o coma flotante no se conserva: MP3 no tiene profundidad de bits propia."
     },
     {
-      "text": "Las etiquetas WAV, como un título en un bloque `LIST`, no se escriben en MP3."
+      "text": "Las etiquetas WAV, como un título en un bloque `LIST`, pasan a ser etiquetas ID3 en el MP3."
     }
   ],
   "sections": [

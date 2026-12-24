@@ -12,7 +12,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import JSZip from 'jszip'
 import { buildDocx, TINY_PNG_BASE64 } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { LINKED_PICTURE_PLACEHOLDER } from '../../packages/docx-engine/src/linked-picture'
+import { LINKED_PICTURE_PLACEHOLDER } from '../../packages/docx-engine/src/glad/linked-picture'
 import {
   dropFile,
   editor,

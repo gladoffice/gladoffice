@@ -31,7 +31,7 @@
   });
   const submit = async () => {
     const metadata = { ...meta! };
-    const written = await runDocumentOp('properties', (d) =>
+    const written = await runDocumentOp(`properties: ${JSON.stringify(metadata)}`, (d) =>
       writeMetadata(d, {
         title: metadata.title,
         author: metadata.author,

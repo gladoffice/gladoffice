@@ -34,7 +34,7 @@
       "text": "Safari ne peut pas écrire de WebP. Enregistrer sous le propose uniquement dans Chrome, Edge, Firefox et les autres navigateurs capables de l’encoder. Pour un fichier avec perte, c’est l’encodeur du navigateur qui est utilisé."
     },
     {
-      "text": "Les données EXIF (date, appareil, localisation) ne sont pas copiées, ce qui évite aussi de les publier sur votre site."
+      "text": "Les données EXIF (date, appareil, localisation) sont copiées dans le WebP. Pour ne pas les publier sur votre site, créez le WebP avec Fichier › Conversion par lot…."
     },
     {
       "text": "Les photos dont le grand côté dépasse 4096 pixels sont réduites à 4096 à l’ouverture."

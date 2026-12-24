@@ -5,7 +5,7 @@
  * the words over it in subset embedded faces (`embedFaces`, `drawWords`).
  */
 export { faceLoader, fetchFace, loadFontkit } from './faces'
-export { drawWords, embedFaces, type EmbeddedFace } from './pdf'
+export { drawWords, embedFaces, joinPdfs, type EmbeddedFace } from './pdf'
 export { pagePicture } from './picture'
 export { embedShapedFont } from './shaped-font'
 export { bidiRuns } from './shaping'

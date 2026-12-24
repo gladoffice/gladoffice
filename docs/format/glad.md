@@ -888,7 +888,9 @@ rule, the same for all four GladOffice formats, is in
 The one exception is `extensions` on the document, a page or an element: a JSON object
 (anything else is refused) whose contents GladOffice keeps verbatim, writes back when it
 saves and never reads or checks. Name the keys inside it so they will not clash with
-another program's (the worked example uses `"com.example.planner"`).
+another program's (the worked example uses `"com.example.planner"`). GladOffice's own key there
+is `"com.gladoffice.pptx"`, on a chart that came from a PowerPoint file: a save onto that file
+finds the chart's workbook by it, and a reader may ignore it.
 
 ## Validation
 

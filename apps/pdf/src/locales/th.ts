@@ -256,7 +256,6 @@ export default {
   'dialogs.extract.remove': 'ลบหน้าออกจากเอกสารนี้หลังจากแยก',
   'dialogs.extract.submit': 'แยก…',
   'dialogs.extract.notCopied': 'ไม่ได้คัดลอกจากต้นฉบับ: {parts}',
-  'dialogs.extract.pageLabels': 'ป้ายกำกับหน้า',
   'dialogs.extract.tags': 'แท็ก',
   'dialogs.replace.title': 'แทนที่หน้า',
   'dialogs.replace.file': 'ไฟล์สำหรับแทนที่',
@@ -606,6 +605,8 @@ export default {
   'quickSign.visualHint': 'วางเครื่องหมายที่มองเห็นได้ในช่องนี้ โดยไม่ได้ลงลายมือชื่อดิจิทัลใน PDF',
   'forms.signatureHint': 'ลากเพื่อวางฟิลด์ลายเซ็นเปล่า ลงนามด้วย ป้องกัน ▸ ลงนาม',
   'forms.name': 'ชื่อ',
+  'forms.nameTaken': 'มีฟิลด์อื่นชื่อ “{name}” อยู่แล้ว โปรดเลือกชื่ออื่น',
+  'forms.nameDot': 'ชื่อฟิลด์ต้องไม่มีจุด',
   'forms.tooltip': 'คำแนะนำเครื่องมือ',
   'forms.tooltipSigned':
     'PDF นี้ลงนามแบบดิจิทัลแล้ว การเปลี่ยนคำแนะนำเครื่องมือของฟิลด์จะทำให้ลายเซ็นไม่ถูกต้อง จึงไม่ได้เปลี่ยนคำแนะนำเครื่องมือ',

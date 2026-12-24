@@ -4,6 +4,7 @@
  * and pictures are added or replaced in an isolated editing session and committed
  * with runBytesOp, as the text tools are.
  */
+import { onPages } from '@/app/document/edits';
 import { runBytesOp } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { ensureFontsForText } from '@/engine/fonts/fallback';
@@ -32,13 +33,13 @@ const coordinate = { type: 'number', minimum: -14400, maximum: 14400 };
 
 /** Run `edit` in an isolated editing session of the current bytes and commit its output. */
 export function editContent(
-  label: string,
+  pages: number[],
   context: PdfOpContext,
   edit: (session: EditSession) => void | Promise<void>,
 ): Promise<boolean> {
   const { password } = documentStore.getState();
   return runBytesOp(
-    label,
+    `edit: ${onPages(pages)}`,
     async (bytes) => {
       const session = await openForEditing(bytes, password);
       try {
@@ -80,7 +81,7 @@ export const PDF_CONTENT_OPS: readonly PdfOpDefinition[] = [
       await ensureFontsForText(text);
       context.guard.assertCurrent();
       return edited(
-        await editContent('editText', context, (session) => {
+        await editContent([index], context, (session) => {
           readPage(session.store, index);
           const insert = new InsertTextCommand({
             pageIndex: index,
@@ -127,7 +128,7 @@ export const PDF_CONTENT_OPS: readonly PdfOpDefinition[] = [
       const image = await sourceImage(context, input);
       const box = fitRect(rect, image.width, image.height);
       return edited(
-        await editContent('editImage', context, (session) => {
+        await editContent([index], context, (session) => {
           readPage(session.store, index);
           const insert = new InsertImageCommand({
             pageIndex: index,
@@ -170,7 +171,7 @@ export const PDF_CONTENT_OPS: readonly PdfOpDefinition[] = [
       const index = pageIndex(input.page, context.pageCount);
       const image = await sourceImage(context, input);
       return edited(
-        await editContent('editImage', context, (session) => {
+        await editContent([index], context, (session) => {
           readPage(session.store, index);
           const target = session.doc.page(index).images[input.imageIndex as number];
           if (!target || target.locked)

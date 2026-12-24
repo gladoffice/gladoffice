@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Nur das aktive Blatt wird exportiert."
+      "text": "Nur das aktive Blatt wird exportiert, ohne seine ausgeblendeten Zeilen und Spalten und die durch einen Filter ausgeblendeten Zeilen."
     },
     {
       "text": "Ein Export umfasst höchstens 50.000 Zellen. Ein größeres Blatt benötigt einen kleineren Druckbereich; die App weist darauf hin."
@@ -72,7 +72,7 @@
     },
     {
       "q": "Welches Papierformat verwendet die PDF?",
-      "a": "Das in der Arbeitsmappe eingestellte. Eine Arbeitsmappe ohne Papierformat verwendet A4 im Hochformat bei 100 %. Ändern Sie es unter Seitenlayout › Größe."
+      "a": "Das in der Arbeitsmappe eingestellte. Ein Blatt ohne Papierformat verwendet das Ihrer Region in den Einstellungen, Letter oder A4. Ändern Sie es unter Seitenlayout › Größe."
     }
   ],
   "related": [

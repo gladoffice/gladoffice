@@ -8,7 +8,6 @@
 import type { Editor } from '@tiptap/core'
 import { focusDocumentStart } from './document-initial-focus'
 import {
-  parseDocx,
   readPageColor,
   readSections,
   readSectionSettings,
@@ -58,9 +57,9 @@ import {
   resetEditorHistory,
   applyDocLayoutSettings,
   fileLifecycle,
-  blankDocxBytes,
   noteDocumentSwapped,
 } from './file-load'
+import { parseBlankOffThread } from './parse-off-thread'
 import type { PdfExportKind } from './file-export'
 export {
   hasUnanchoredComments,
@@ -195,7 +194,7 @@ export interface FileActionContext {
   setComments: (value: CommentInfo[]) => void
   setCommentsDirty: (dirty: boolean) => void
   /** another document starts without the bodies kept for Undo of a deleted comment or note */
-  forgetDeleted?: () => void
+  forgetCopy?: () => void
   setShowComments: (show: boolean) => void
   setCommentComposing: (composing: boolean) => void
   watermark: string | null
@@ -263,8 +262,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = ++lifecycle.openGeneration
   try {
-    const bytes = await blankDocxBytes()
-    const parsed = await parseDocx(bytes)
+    const parsed = await parseBlankOffThread()
     if (ctx.editor.isDestroyed || generation !== lifecycle.openGeneration) return
     setLazyMediaHashes([])
     const adopted = await adoptEmbeddedFonts(parsed.embeddedFonts)
@@ -301,7 +299,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
     ctx.setHfVariantsDirty([])
     resetCrossDocEditState(ctx)
     ctx.setShowComments(false)
-    ctx.forgetDeleted?.()
+    ctx.forgetCopy?.()
     ctx.setComments([])
     ctx.setCommentsDirty(false)
     ctx.setWatermark(null)

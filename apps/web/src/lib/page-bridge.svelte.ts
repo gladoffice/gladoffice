@@ -53,8 +53,10 @@ async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> 
     transport,
     version: version.slice(0, 64),
     controlVersion: CONTROL_VERSION,
-    createControl: () =>
-      import('./control-host.svelte').then((host) => host.createShellControl({ caller: 'bridge' })),
+    createControl: (reader) =>
+      import('./control-host.svelte').then((host) =>
+        host.createShellControl({ caller: 'bridge', reader }),
+      ),
     ask: askBridgeApproval,
     // Copy prompt hands its work to an outside AI (docs/spec/ai.md, One AI at a time)
     refuses: () => aiInUse() === 'app' && !ai.prompt,

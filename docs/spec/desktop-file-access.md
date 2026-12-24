@@ -48,7 +48,9 @@ Grants are kept in `granted-paths.json` in the app data directory and loaded on
 start, so a file opened earlier can still be saved in place after a restart
 (the platform restores its handle from IndexedDB, which only holds the path).
 The list is bounded: it keeps at least the 1000 most recent grants. Paths restored by the
-page are not granted again: only the Rust record counts.
+page are not granted again: only the Rust record counts. A folder is kept as it resolves, which
+is what grants, and beside it as it was given (a link, a mapped drive), which only names it: a
+folder dialog starts there and a drive that is gone is said so.
 
 A folder picked in the folder dialog (`pick_folder`: a document folder's Save As, a git
 folder) is granted with everything below it and kept across restarts, as git folders

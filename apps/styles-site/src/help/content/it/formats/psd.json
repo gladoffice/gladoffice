@@ -77,7 +77,7 @@
           "text": "I livelli forma con riempimento sfumato o a pattern e gli oggetti avanzati si aprono come pixel."
         },
         {
-          "text": "Altri effetti di livello, come Ombra interna, Smusso, Finitura lucida o Sovrapposizione sfumatura, non vengono visualizzati e vanno persi al salvataggio del file."
+          "text": "Altri effetti di livello, come Ombra interna, Smusso, Finitura lucida o Sovrapposizione sfumatura, non vengono visualizzati, ma salvando come PSD si conservano. Gli effetti con un pattern vanno persi."
         },
         {
           "text": "Altri livelli di regolazione, come Vividezza o Esposizione, vengono omessi all’apertura del file."

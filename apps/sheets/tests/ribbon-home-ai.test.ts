@@ -4,6 +4,7 @@
 // (docs/spec/editors.md, Sheets): Home has no AI group; Review › Translate (ai-run:<language>)
 // stays. The controller's actions are the App's own (createChromeActions), and the dock
 // request comes from the real agent binding.
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { runChromeCommand } from '../src/chrome/commands'
 import { HOME } from '../src/chrome/ribbon/home-insert'
@@ -13,6 +14,7 @@ import { createChromeActions } from '../src/renderer/app/chrome-actions'
 import { createSheetsAgentBinding } from '../src/renderer/ai/shared-agent-binding'
 import { workbookFixture } from './shared-agent-fixture'
 
+const edits = documentEdits({ onDirty() {} })
 const fixtures: ReturnType<typeof workbookFixture>[] = []
 afterEach(() => fixtures.splice(0).forEach((fixture) => fixture.dispose()))
 
@@ -62,7 +64,7 @@ describe('the ribbon AI entries reach the agent dock', () => {
     const f = workbookFixture()
     fixtures.push(f)
     const requestAgent = vi.fn()
-    const binding = createSheetsAgentBinding('tab', { requestAgent })
+    const binding = createSheetsAgentBinding('tab', edits, { requestAgent })
     binding.register(async () => f.surface)
     const selection = { sheetId: 'data', a1: 'A1:B4' }
     expect(await binding.launch({ selection, presetId: 'sheets.analyze' })).toBe(true)

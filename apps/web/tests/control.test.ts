@@ -927,7 +927,24 @@ describe('workspace control', () => {
     expect(vi.mocked(surfaces.get('b')!.beginRun).mock.calls[0]![0].outside).toBe(true)
     // what it reads is told apart from what the dock's assistant reads (agent-rpc.md, Places)
     await bridge.call('tab_inspect', { tabId: 'b' })
-    expect(surfaces.get('b')!.inspect).toHaveBeenCalledWith({ outside: true })
+    expect(surfaces.get('b')!.inspect).toHaveBeenCalledWith({
+      outside: true,
+      reader: vi.mocked(surfaces.get('b')!.beginRun).mock.calls[0]![0].reader,
+    })
+  })
+
+  it('the connections of one outside program are one reader, any other control is its own', async () => {
+    const { host, surfaces } = setup()
+    const callers = [{ reader: 'cli' }, { reader: 'cli' }, {}, {}]
+    for (const caller of callers)
+      await createWorkspaceControl(host, { caller: 'bridge', ...caller }).call('tab_inspect', {
+        tabId: 'b',
+      })
+    const [first, second, third, fourth] = vi
+      .mocked(surfaces.get('b')!.inspect)
+      .mock.calls.map(([request]) => request.reader)
+    expect(first).toBe(second)
+    expect(new Set([first, third, fourth]).size).toBe(3)
   })
 
   it('a run that begins after its caller ended is ended at once, so the tab is not left busy', async () => {

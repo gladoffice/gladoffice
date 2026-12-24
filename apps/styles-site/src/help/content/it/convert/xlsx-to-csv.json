@@ -47,7 +47,7 @@
       "text": "Le formule diventano i loro risultati e formattazione, celle unite, grafici e immagini vengono omessi."
     },
     {
-      "text": "Il delimitatore è sempre una virgola e le righe terminano con le interruzioni di riga Windows (CRLF)."
+      "text": "Il delimitatore è la virgola, oppure il punto e virgola se la tua Regione scrive i decimali con la virgola, come in Excel. Le righe terminano con le interruzioni di riga Windows (CRLF)."
     },
     {
       "text": "Un foglio il cui testo supera 64 milioni di caratteri è troppo grande per l'esportazione e l'app lo segnala."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Posso ottenere un CSV con punti e virgola anziché virgole?",
-      "a": "Esporta CSV usa sempre le virgole. Nei programmi che si aspettano punti e virgola di solito puoi indicare il delimitatore all'importazione. Se vanno bene le tabulazioni, usa invece File › Esporta TSV…."
+      "a": "Sì. Esporta CSV usa i punti e virgola quando Impostazioni › Regione è un paese che scrive i decimali con la virgola, come la Germania, e le virgole negli altri casi. Se vanno bene le tabulazioni, usa invece File › Esporta TSV…."
     },
     {
       "q": "Perché date o numeri appaiono diversi nel CSV?",

@@ -52,7 +52,7 @@
       "h2": "Co GladOffice zapisuje jako FLAC",
       "paragraphs": [
         "Aplikacja Audio ma własny koder FLAC z predyktorami stałymi i LPC oraz kodowaniem Rice'a. Zachowuje każdy kanał, do ośmiu, i częstotliwość próbkowania pliku oraz zapisuje 16 lub 24 bity. Dekodowanie odtwarza każdą próbkę.",
-        "Polecenie Zapisz zachowuje głębię bitową otwartego pliku, 16 lub 24 bity, odczytaną z nagłówka. Zapisz jako pokazuje **Dźwięk FLAC, 16 bitów** oraz **Dźwięk FLAC, 24 bity**, z głębią pliku na początku listy. Jedyny blok metadanych to `STREAMINFO` z sumą MD5. Nie ma tagów ani obrazu okładki."
+        "Polecenie Zapisz zachowuje głębię bitową otwartego pliku, 16 lub 24 bity, odczytaną z nagłówka. Zapisz jako pokazuje **Audio FLAC, 16-bitowe** oraz **Audio FLAC, 24-bitowe**, z głębią pliku na początku listy. Znaczniki otwartego pliku są zapisywane w bloku `VORBIS_COMMENT`."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "Czy tagi i okładka są zachowywane?",
-      "a": "Nie po edycji. FLAC zapisywany przez aplikację Audio ma tylko blok `STREAMINFO`. Zapis bez zmian zapisuje z powrotem oryginalny plik."
+      "a": "Tak, gdy zapisujesz FLAC jako FLAC, także po edycji. Zapisany jako WAV, MP3 lub Ogg Opus zachowuje tytuł, wykonawcę i album, ale nie okładkę, a jako M4A nic z tego; powiadomienie wymienia, co pominięto."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

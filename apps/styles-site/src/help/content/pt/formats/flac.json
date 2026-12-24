@@ -52,7 +52,7 @@
       "h2": "O que o GladOffice grava como FLAC",
       "paragraphs": [
         "O app Áudio tem seu próprio codificador FLAC, com preditores fixos e LPC e codificação Rice. Mantém todos os canais, até oito, e a taxa de amostragem do arquivo e grava 16 ou 24 bits. Decodificar o arquivo recupera todas as amostras.",
-        "Salvar mantém a profundidade de bits do arquivo aberto, 16 ou 24 bits, lida no próprio cabeçalho. Salvar como lista **Áudio FLAC, 16 bits** e **Áudio FLAC, 24 bits**, com a profundidade original em primeiro lugar. O único bloco de metadados é `STREAMINFO`, com a soma MD5. Não há tags nem imagem de capa."
+        "Salvar mantém a profundidade de bits do arquivo aberto, 16 ou 24 bits, lida no próprio cabeçalho. Salvar como lista **Áudio FLAC, 16 bits** e **Áudio FLAC, 24 bits**, com a profundidade original em primeiro lugar. As tags do arquivo aberto são gravadas como um bloco `VORBIS_COMMENT`."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "Tags e imagem de capa são mantidas?",
-      "a": "Não depois de uma edição. O FLAC gravado pelo app Áudio tem apenas o bloco `STREAMINFO`. Salvar sem alterações regrava o arquivo original."
+      "a": "Sim, quando você salva um FLAC como FLAC, também depois de uma edição. Salvo como WAV, MP3 ou Ogg Opus, ele mantém o título, o artista e o álbum, mas não a capa, e como M4A nenhum deles; um aviso informa o que fica de fora."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

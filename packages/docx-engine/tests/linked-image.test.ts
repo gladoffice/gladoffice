@@ -34,7 +34,10 @@ describe('linked (external) pictures', () => {
     const block = doc.blocks[0]
     expect(block.type).toBe('image')
     expect(block.imageDataUrl).toBe(LINKED_PICTURE_PLACEHOLDER)
-    expect(JSON.stringify(doc.blocks)).not.toContain('example.com/cfimages')
+    // imageLink names the linked file for its owner; nothing draws or requests it
+    const { imageLink, ...drawn } = block
+    expect(imageLink).toBe(LINKED_IMAGE_URL)
+    expect(JSON.stringify(drawn)).not.toContain('example.com/cfimages')
     expect(block.originalXml).toContain('r:link="rId30"')
   })
 
@@ -53,7 +56,8 @@ describe('linked (external) pictures', () => {
       vml,
     ].join('')
     const doc = await parseDocx(await buildDocx({ bodyXml, extraRels: IMAGE_REL }))
-    expect(JSON.stringify(doc.blocks)).not.toContain('example.com/cfimages')
+    const drawn = doc.blocks.map(({ imageLink: _, ...block }) => block)
+    expect(JSON.stringify(drawn)).not.toContain('example.com/cfimages')
     expect(doc.blocks[0].imageDataUrl).toBe(LINKED_PICTURE_PLACEHOLDER)
   })
 

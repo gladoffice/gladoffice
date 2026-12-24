@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Định dạng âm thanh tùy thuộc trình duyệt. MP4 có AAC nếu trình duyệt mã hóa được, như Chrome, Edge và Safari; Firefox dùng Opus. Nếu trình duyệt không mã hóa được âm thanh, video sẽ không có tiếng và ứng dụng hiển thị thông báo."
+      "text": "Âm thanh được mã hóa lại thành AAC, bằng bộ mã hóa của trình duyệt hoặc bộ mã hóa đi kèm GladOffice. Nếu cả hai đều không chạy được, MP4 dùng âm thanh Opus và có thông báo. Nếu trình duyệt không mã hóa được âm thanh, video sẽ không có tiếng và ứng dụng hiển thị thông báo."
     },
     {
       "text": "Bỏ qua trang chiếu ẩn."

@@ -75,10 +75,14 @@
           defaultValue={f.name}
           data-testid="field-name"
           data-command="field-props.name"
-          onblur={(e) =>
-            e.currentTarget.value.trim() &&
-            e.currentTarget.value !== f.name &&
-            update({ name: e.currentTarget.value.trim() })}
+          onblur={async (e) => {
+            const box = e.currentTarget;
+            const typed = box.value;
+            if (!typed.trim() || typed === f.name) return;
+            await formActions.update(selected.pageIndex, f.index, { name: typed.trim() });
+            // a refused name leaves the box, and one of a group shows its group
+            if (f && box.value === typed) box.value = f.name;
+          }}
         />
       {/key}
     </label>

@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Format audio bergantung pada pelayar. MP4 mengandungi AAC jika pelayar boleh mengekodkannya, seperti Chrome, Edge dan Safari, dan Opus dalam Firefox. Jika pelayar tidak boleh mengekod bunyi, apl menulis video senyap dan memaparkan notis."
+      "text": "Bunyi dikodkan semula sebagai AAC, dengan pengekod pelayar atau yang disertakan dengan GladOffice. Jika kedua-duanya tidak dapat berjalan, MP4 mendapat audio Opus dan notis menyatakannya. Jika pelayar tidak boleh mengekod bunyi, aplikasi menulis video senyap dan memaparkan notis."
     },
     {
       "text": "Slaid tersembunyi dilangkau."

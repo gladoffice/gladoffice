@@ -14,6 +14,7 @@ import type { AiNotesAccess, NoteKind } from '@gladoffice/docs-core/ai/note-ops'
 import type { AiCommentsAccess, AiHeaderFooterAccess } from '@gladoffice/docs-core/ai/tools'
 import type { HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import type { AiHfState } from '@gladoffice/docs-core/ai/protocol'
+import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
 import { wordNow } from '@gladoffice/platform/wall-time'
 import { pictureFit } from '@gladoffice/ooxml-repair'
 import { jpegOrientation, jpegUpright } from '@gladoffice/ooxml-repair/hidden-data'
@@ -308,16 +309,16 @@ export function listFields(doc: OpenDocument): FieldSummary[] {
     type FieldMark = Editor['state']['doc']['marks'][number]
     let prev: { mark: FieldMark; end: number; field: FieldSummary } | null = null
     block.descendants((node, pos) => {
-      if (!node.isText) return true
-      const instr = node.marks.find((m) => m.type.name === 'instrField')
-      const ref = node.marks.find((m) => m.type.name === 'refField')
+      const marks = fieldMarks(node)
+      const instr = marks.find((m) => m.type.name === 'instrField')
+      const ref = marks.find((m) => m.type.name === 'refField')
       const mark = instr ?? ref
       if (!mark) return true
       // a citation's runs (docs-citation-fields.md) share a field id but not their part
       const sameField =
         prev?.mark.eq(mark) ||
         (mark.attrs.fieldId != null && prev?.mark.attrs.fieldId === mark.attrs.fieldId)
-      if (prev && prev.end === pos && sameField) {
+      if (node.isText && prev && prev.end === pos && sameField) {
         prev.field.result += node.text ?? ''
         prev.end += node.nodeSize
         return true
@@ -522,7 +523,6 @@ export async function insertImage(
     built = { ...frame, widthPx: built.widthPx, heightPx: built.heightPx }
   }
   doc.editor.chain().insertContentAt(at.pos, built.node).run()
-  doc.mods.tools.markDocSeen(doc.editor)
   return {
     output: `Inserted the ${float ? 'floating ' : ''}${picture ? 'picture' : 'image'} (${built.widthPx}x${built.heightPx}px) after block ${at.after}.`,
   }
@@ -597,7 +597,6 @@ export async function replacePicture(
   const attrs = imageActions.replacedPictureAttrs(target.attrs, image, size)
   const { tr } = doc.editor.state
   doc.editor.view.dispatch(pictureTools.setPictureAttrs(tr, target.pos, target.node, attrs))
-  doc.mods.tools.markDocSeen(doc.editor)
   return {
     output: `Updated the picture in block ${op.blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,
   }

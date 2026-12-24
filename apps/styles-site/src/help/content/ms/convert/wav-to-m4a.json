@@ -1,8 +1,8 @@
 {
   "title": "Tukar WAV kepada M4A AAC percuma tanpa muat naik | GladOffice",
-  "description": "Tukar WAV kepada M4A AAC pada 192 kbit/s pada peranti anda, dalam pelayar yang mengekod AAC. Percuma, tanpa muat naik atau akaun. Apa yang kekal dan berubah.",
+  "description": "Tukar WAV kepada M4A AAC pada 192 kbit/s pada peranti anda, dalam setiap pelayar semasa. Percuma, tanpa muat naik atau akaun. Apa yang kekal dan berubah.",
   "h1": "Tukar WAV kepada M4A",
-  "lead": "Mampat WAV kepada fail AAC kecil dalam bekas M4A, format Apple Music dan banyak telefon. Pelayar anda melakukan pengekodan.",
+  "lead": "Mampat WAV kepada fail AAC kecil dalam bekas M4A, format Apple Music dan banyak telefon. Pengekodan berjalan dalam pelayar anda.",
   "app": "audio",
   "why": {
     "h2": "Mengapa tukar WAV kepada M4A",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai M4A",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio M4A, AAC (.m4a)** di bawah Simpan sebagai jenis, kemudian simpan. Jika M4A tiada dalam senarai, pelayar anda tidak boleh mengekod AAC."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio M4A, AAC (.m4a)** di bawah Simpan sebagai jenis, kemudian simpan."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Pelayar yang boleh menyimpan M4A",
       "paragraphs": [
-        "Aplikasi Audio meminta AAC daripada pengekod WebCodecs pelayar dan menulis bekas M4A sendiri, dengan penerangan trek sebelum bunyi supaya main balik bermula serta-merta. Firefox tiada pengekod AAC dan tidak menawarkan M4A. Jika M4A tiada, MP3 ialah pilihan terdekat."
+        "Aplikasi Audio meminta AAC daripada pengekod WebCodecs pelayar dan menulis bekas M4A sendiri, dengan penerangan trek sebelum bunyi supaya main balik bermula serta-merta. Pelayar tanpa pengekod AAC, seperti Firefox, menggunakan yang disertakan dengan GladOffice, jadi setiap pelayar semasa boleh menyimpan M4A."
       ]
     }
   ],

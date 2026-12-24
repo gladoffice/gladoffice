@@ -324,6 +324,29 @@ describe('data-bound content controls', () => {
     expect(written).toEqual([])
   })
 
+  it('the save leaves an id and binding to the first control, and the file its own twins', async () => {
+    const id = (n: number) => `<w:id w:val="${n}"/>`
+    const line = (ref = '') => `<w:p>${bound(path('a'), run('AA'), '<w:text/>', ref)}</w:p>`
+    const plain = (ref: string) =>
+      `<w:sdt><w:sdtPr>${ref}<w:text/></w:sdtPr><w:sdtContent>${run('B')}</w:sdtContent></w:sdt>`
+    const count = (xml: string) => [
+      xml.match(/<w:id w:val="\d+"/g)?.length ?? 0,
+      xml.match(/<w:dataBinding /g)?.length ?? 0,
+    ]
+    const parts = store('<ns0:a>AA</ns0:a>')
+    const write = async (base: string, xml: string) =>
+      count(await writeDataBindings(xml, { ...pkgOf(parts, []), base }))
+    // a title shown twice, with ids and without
+    const twins = line(id(1)) + line(id(2))
+    expect(await write(twins, twins)).toEqual([2, 2])
+    expect(await write(twins, twins + line(id(1)) + line(id(2)))).toEqual([2, 2])
+    const nameless = line() + line()
+    expect(await write(nameless, nameless)).toEqual([0, 2])
+    expect(await write(nameless, nameless + line())).toEqual([0, 2])
+    // no binding in the document
+    expect(await write(plain(id(3)), plain(id(3)) + plain(id(3)))).toEqual([1, 0])
+  })
+
   it('the save reads a binding however it is spelled and writes only the node it names', async () => {
     const written = new Map<string, string>()
     const pkg = pkgOf(

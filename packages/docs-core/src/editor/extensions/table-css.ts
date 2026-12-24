@@ -5,7 +5,12 @@ import { textAlignDecl } from '../text-effects'
 import { htmlSpanAttr } from '../html-inert'
 import { pasteReader } from '../paste-source'
 import { hexColor } from '../text-color'
-import type { TableModel } from '@gladoffice/docx-engine'
+import {
+  effectiveCellBorders,
+  effectiveCellFill,
+  type CellBorders,
+  type TableModel,
+} from '@gladoffice/docx-engine'
 import {
   type BorderLine,
   borderDrawnPx,
@@ -44,6 +49,9 @@ export const tableCellAttrs = {
   rowspan: { default: 1, parseHTML: htmlSpanAttr('rowspan') },
   colwidth: { default: null as number[] | null },
   fill: { default: null as string | null },
+  /** the table style's look of this cell: drawn under its own, never saved */
+  styleFill: { default: null as string | null },
+  styleBorders: { default: null as CellBorders | null },
   color: { default: null as string | null },
   bold: { default: false },
   align: { default: null as string | null },
@@ -136,10 +144,7 @@ function tableCellHtml(node: PmNode): Record<string, string> {
   if (node.attrs.colspan > 1) attrs.colspan = String(node.attrs.colspan)
   if (node.attrs.rowspan > 1) attrs.rowspan = String(node.attrs.rowspan)
   if (node.attrs.colwidth) attrs['data-colwidth'] = (node.attrs.colwidth as number[]).join(',')
-  const cellBorders = node.attrs.borders as Record<
-    string,
-    { style: string; szEighths?: number; color?: string }
-  > | null
+  const cellBorders = cellLines(node)
   // collapsed line width per vertical side (convert.ts, neighbour-aware): a nil own
   // side still has the neighbour's line inside its box, and the text inset must absorb it
   const collapsedBw = node.attrs.collapsedBw as { l?: number; r?: number } | null
@@ -163,7 +168,7 @@ function tableCellHtml(node: PmNode): Record<string, string> {
   }
   const mar = node.attrs.cellMar as Record<string, number> | null
   const cellColor = hexColor(node.attrs.color)
-  const cellFill = hexColor(node.attrs.fill)
+  const cellFill = hexColor(effectiveCellFill(node.attrs))
   // w:tl2br / w:tr2bl cross the whole cell, so they paint as background layers
   // over the fill rather than through the border box
   const diagonalLayers = (['tl2br', 'tr2bl'] as const)
@@ -325,6 +330,10 @@ type GridCell = {
   borders?: { left?: BorderLine; right?: BorderLine } | null
 }
 
+/** the lines a cell node shows: its own, else its table style's */
+export const cellLines = (cell: PmNode): CellBorders | null =>
+  effectiveCellBorders(cell.attrs) ?? null
+
 /** left border of the cells starting in grid column 0, right border of those ending in
  *  the last one; a row whose edge column is covered by a vertical span from above
  *  contributes nothing there (the spanning cell already did) */
@@ -352,7 +361,7 @@ export function tableEdgeBorders(node: PmNode): { left: BorderLine[]; right: Bor
       cells.push({
         start: col,
         end: col + span,
-        borders: cell.attrs.borders as GridCell['borders'],
+        borders: cellLines(cell),
       })
       col += span
     })
@@ -369,7 +378,9 @@ export function modelEdgeBorders(model: TableModel): { left: BorderLine[]; right
       return row.flatMap((cell) => {
         const start = col
         col += cell.colSpan ?? 1
-        return cell.vMerge === 'continue' ? [] : [{ start, end: col, borders: cell.borders }]
+        return cell.vMerge === 'continue'
+          ? []
+          : [{ start, end: col, borders: effectiveCellBorders(cell) }]
       })
     }),
   )

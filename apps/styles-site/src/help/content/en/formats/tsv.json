@@ -57,8 +57,9 @@
           ]
         },
         {
-          "text": "Save writes the file back as TSV: the displayed values of the active sheet, in UTF-8 with a byte-order mark.",
+          "text": "Save writes the file back as TSV: the displayed values of the active sheet, in the character set and with the line endings the file had. A new TSV is UTF-8 with a byte-order mark.",
           "src": [
+            "apps/sheets/src/web/text-save.ts",
             "docs/spec/editors.md › Spreadsheet › CSV and TSV Save",
             "apps/sheets/src/renderer/csv-export.ts"
           ]

@@ -4,12 +4,12 @@
  * inserting or replacing pages from an attached PDF and cropping use pageActions; extracting and splitting
  * read pages with the Extract command's reader and open the result as new tabs.
  */
-import { pageActions } from '@/app/document/pageActions';
+import { unzipSync } from 'fflate';
+import { extractRanges, pageActions } from '@/app/document/pageActions';
 import { readDocument } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { notCopied } from '@/engine/pdfium/not-copied';
-import { extractPageRanges } from '@/engine/pdfium/pages';
 import { assertCopyAllowed } from '@/engine/pdfium/security';
 import { edited, pageIndices, type PdfOpContext, type PdfOpDefinition } from './ops';
 import {
@@ -28,10 +28,11 @@ const baseName = () =>
 
 /** One PDF per list of zero-based pages of the current document, and what they came without. */
 async function readRanges(ranges: number[][]): Promise<{ files: Uint8Array[]; left: string }> {
-  const read = await readDocument('extract', async (doc) => {
+  const read = await readDocument('extract', async (doc, bytes) => {
     const left = notCopied(doc);
+    const names = ranges.map((_, k) => `${k}.pdf`);
     return {
-      files: await extractPageRanges(doc, ranges),
+      files: Object.values(unzipSync(await extractRanges(doc, bytes, ranges, names))),
       left: left.length ? ` Not copied from the original: ${left.join(', ')}.` : '',
     };
   });

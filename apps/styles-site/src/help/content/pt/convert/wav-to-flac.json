@@ -40,7 +40,7 @@
       "text": "WAV de 8 bits é gravado como FLAC de 16 bits."
     },
     {
-      "text": "O FLAC não tem etiquetas nem capa; seu único bloco de metadados é `STREAMINFO` com uma soma MD5 do som."
+      "text": "O título, o artista e o álbum no bloco `LIST` do WAV viram tags FLAC."
     }
   ],
   "sections": [

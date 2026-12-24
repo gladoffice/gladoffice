@@ -99,7 +99,7 @@
   "faq": [
     {
       "q": "Zachovají se tagy?",
-      "a": "Po úpravě ne. Soubor Ogg Opus zapsaný aplikací Zvuk uvádí v tazích jen kodér GladOffice. Soubor uložený beze změn se zapíše zpět nedotčený."
+      "a": "Ano. Soubor Ogg Opus zapsaný aplikací Zvuk převezme tagy otevřeného souboru Ogg, i po úpravě. Soubor uložený beze změn se zapíše zpět nedotčený."
     }
   ]
 }

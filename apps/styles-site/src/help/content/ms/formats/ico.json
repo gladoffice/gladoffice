@@ -38,7 +38,7 @@
       "h2": "Cara aplikasi Imej mengendalikan ICO",
       "paragraphs": [
         "Aplikasi Imej membuka ICO dengan penyahkod pelayar sendiri. Ikon dengan beberapa saiz dibuka sebagai satu imej: saiz yang dipilih oleh pelayar anda. Anda boleh menyuntingnya, dan Fail › Simpan Sebagai… dengan **Imej PNG (.png)** menghasilkan PNG dengan ketelusannya.",
-        "Simpan Sebagai **Ikon Windows (.ico)** menulis ICO daripada sebarang imej: empat imej PNG pada 16, 32, 48 dan 256 px, setiap satunya dilaraskan saiz untuk muat dalam segi empat samanya, dengan bahagian selebihnya dibiarkan lut sinar. Fail › Simpan bagi ikon yang dibuka menulisnya dengan cara yang sama."
+        "Simpan Sebagai **Ikon Windows (.ico)** menulis ICO daripada sebarang imej: empat imej PNG pada 16, 32, 48 dan 256 px, setiap satunya dilaraskan saiz untuk muat dalam segi empat samanya, dengan bahagian selebihnya dibiarkan lut sinar. Fail › Simpan bagi ikon yang dibuka menulis saiz yang dimilikinya, dan saiz yang lebih besar jika anda membesarkan imej."
       ]
     }
   ],

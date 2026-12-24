@@ -33,6 +33,8 @@ import {
   readFields,
   resetFields,
   setFieldValue,
+  typedValue,
+  type FieldInput,
 } from '../engine/pdfium/forms';
 import {
   chunkRanges,
@@ -191,7 +193,7 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     const { doc } = state;
     const [index] = indexes([input.page as number], doc.pageCount);
     const name = input.name as string;
-    const value = input.value as string | boolean | string[];
+    const value = input.value as FieldInput;
     const field = readFields(doc, index!).find((item) => item.index === input.fieldIndex);
     const problem = fieldFillProblem(field, name, value);
     if (problem) {
@@ -206,7 +208,8 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
         listed ? { available: here.slice(0, 50) } : {},
       );
     }
-    setFieldValue(doc, index!, input.fieldIndex as number, value);
+    const at = input.fieldIndex as number;
+    setFieldValue(doc, index!, at, typedValue(doc, index!, at, value));
     state.edited = true;
     // as in the app before the user allows a document's scripts (pdf-agent.md, Command line)
     const scripted = out.warnings.some((w) => w.code === 'form_scripts_not_run')
