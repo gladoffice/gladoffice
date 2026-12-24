@@ -31,6 +31,7 @@ const worksheetMetadataSchema = z
           startColumn: z.number().int().nonnegative(),
           endColumn: z.number().int().nonnegative(),
           width: z.number().nonnegative().optional(),
+          fitted: z.boolean().optional(),
           hidden: z.boolean(),
           outlineLevel: z.number().int().min(1).max(7).optional(),
           collapsed: z.boolean().optional(),

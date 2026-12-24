@@ -311,7 +311,13 @@ export function installJournalListener(deps: JournalListenerDeps) {
         rowHeight?: number | Record<number, number>
         colWidth?: number | Record<number, number>
         autoHeightInfo?: number | Record<number, number>
+        fitted?: true
       }
+      const { fitted } = attrParams
+      const sheet =
+        fitted &&
+        runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(params.subUnitId)?.getSheet()
+      const columns = sheet && sheet.getColumnManager()
       const uniform = axisAttr.axis === 'row' ? attrParams.rowHeight : attrParams.colWidth
       const toFileSize = (pixels: number): number =>
         axisAttr.axis === 'row'
@@ -336,6 +342,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
           const sizeOf = (line: number): number | null | undefined => {
             const size = typeof sizes === 'number' ? sizes : sizes?.[line]
             if (axisAttr.kind === 'auto-size') return size === 1 ? null : undefined
+            // undone back to the sheet's own width, which is no width of the column's
+            if (columns && columns.getColumn(line)?.w === undefined) return null
             return typeof size === 'number' ? toFileSize(size) : undefined
           }
           // an undo names each line's size: one op a run of equal lines
@@ -349,6 +357,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
                 start: first,
                 end: line,
                 size,
+                ...(fitted && { fitted }),
               })
             first = line + 1
           }

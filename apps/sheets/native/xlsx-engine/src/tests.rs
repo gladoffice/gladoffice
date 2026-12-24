@@ -3737,7 +3737,7 @@ fn reports_row_and_column_default_styles() {
             // dropped with it.
             "xl/worksheets/sheet1.xml",
             r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<cols><col min="2" max="3" style="2"/><col min="5" max="5" width="12" customWidth="1"/></cols>
+<cols><col min="2" max="3" style="2"/><col min="5" max="5" width="12" customWidth="1"/><col min="6" max="6" width="13" bestFit="1" customWidth="1"/><col min="7" max="7" width="9.14"/></cols>
 <sheetData>
 <row r="1" s="1" customFormat="1"><c r="A1"><v>1</v></c></row>
 <row r="2" s="1"><c r="A2"><v>2</v></c></row>
@@ -3762,6 +3762,8 @@ fn reports_row_and_column_default_styles() {
             .iter()
             .any(|width| width.width == Some(12.0) && width.style_index.is_none())
     );
+    let fitted: Vec<bool> = widths.iter().map(|width| width.fitted).collect();
+    assert_eq!(fitted, [false, false, true, true]);
     let sheet_id = metadata.sheets[0].id.clone();
     let range = CellRange {
         start_row: 0,

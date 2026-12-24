@@ -962,6 +962,21 @@ TSV keeps the tab`, and `convert --region shows dates and numbers as that region
 shows in the Region`; (`apps/sheets/tests/copy-materialize.test.ts`) `a copy past the
 full-load budget takes the text the grid shows in the Region`.
 
+- **Typed width (2026-12-24):** a number or date typed into a column nobody gave a width widens
+  the column until it shows, and one Undo takes back both (Excel does so; its details here are
+  from the standard and from memory, not yet compared with Excel). Under General only the
+  whole part counts, in at most 11 characters, as decimals are rounded to the column. The width
+  only grows. A column whose width was set by hand keeps it, and so does one that gets text, a
+  formula, a paste, a fill or an edit of the assistant; a merged, wrapped or turned cell widens
+  none. The file gets the width with `bestFit` beside `customWidth`, as Excel writes it (ISO/IEC
+  29500-1, 18.3.1.13); a column read with `bestFit`, or with a width but no `customWidth`, may
+  still grow. Acceptance (`typed-width.test.ts`):
+  `a typed date widens the column nobody set, in one Undo step with it`,
+  `the format Univer sets beside the date counts`,
+  `a long number widens it to eleven characters at most, decimals are rounded instead`,
+  `text, a formula and a paste leave it, and so does a column whose width was set`,
+  `Ctrl+Enter widens each filled column, a merged cell none`,
+  `the file says the width was fitted, and the reader hands that on`.
 - **Phase 7:**
   - Imported `aboveAverage` conditional formats compare numeric cells against the
     range mean, offset by `stdDev` population standard deviations when requested;

@@ -129,6 +129,7 @@ export const workbookStructuralOpSchema = z.union([
       /// File units: points for rows (Excel max 409.5), character width for
       /// columns (max 255). null resets to the sheet default.
       size: z.union([z.number().positive().max(409.5), z.null()]),
+      fitted: z.literal(true).optional(),
     })
     .strict()
     .refine(inOrder, 'Invalid axis span.'),

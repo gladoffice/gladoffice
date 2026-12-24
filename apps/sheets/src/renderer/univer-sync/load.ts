@@ -6,7 +6,7 @@ import {
   BooleanNumber,
   BorderStyleTypes,
   HorizontalAlign,
-  type IStyleData,
+  type IColumnData,
 } from '@univerjs/core'
 import { HT_DISTRIBUTED, HT_DISTRIBUTED_LAST, VT_DISTRIBUTED } from '../distributed-align'
 import type { CellFormatPatch, StyleColorInput } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -529,14 +529,14 @@ export function measureNormalFontMdw(file: WorkbookFile): number {
   }
 }
 
-function createColumnData(
+export function createColumnData(
   sheet: WorkbookFile['sheets'][number],
   styles: WorkbookFile['styles'],
   // The snapshot grid is padded past the used range (MINIMUM_SHEET_COLUMN_COUNT);
   // a workbook-wide <col min="1" max="16384"> must keep painting the padding.
   columnCount: number,
-): Record<number, { w?: number; hd?: BooleanNumber; s?: IStyleData }> {
-  const data: Record<number, { w?: number; hd?: BooleanNumber; s?: IStyleData }> = {}
+): Record<number, Partial<IColumnData>> {
+  const data: Record<number, Partial<IColumnData>> = {}
   for (const columnWidth of sheet.columnWidths) {
     const endColumn = Math.min(columnWidth.endColumn, columnCount - 1)
     // Outline-only <col> entries carry no width; leave the default width.
@@ -552,7 +552,7 @@ function createColumnData(
       data[column] = {
         ...data[column],
         ...(pixelWidth !== undefined && ((width ?? 0) > 0 || !columnWidth.hidden)
-          ? { w: pixelWidth }
+          ? { w: pixelWidth, ...(columnWidth.fitted && { custom: { fitted: pixelWidth } }) }
           : {}),
         ...(columnWidth.hidden ? { hd: BooleanNumber.TRUE } : {}),
         ...(style ? { s: toUniverStyle(style) } : {}),
