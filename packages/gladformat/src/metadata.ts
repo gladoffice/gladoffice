@@ -2,9 +2,7 @@
 // The common metadata every GladOffice format carries (docs/format/README.md, Common
 // metadata): its fields, the one reader every format calls and the joins and splits of the
 // export mappings. DOM-free.
-import { cutText as cut } from '@gladoffice/platform/cut-text'
-
-export { cut }
+import { cutText } from '@gladoffice/platform/cut-text'
 
 /** the author roles this version names; `author` is the default and is never written */
 export const AUTHOR_ROLES = [
@@ -133,7 +131,7 @@ export function readMetadata(
     if (typeof value !== 'string' || unwritable(value)) return void report(path)
     const max = LONG.has(field) ? METADATA_LIMITS.long : METADATA_LIMITS.text
     if (value.length > max) report(path)
-    return cut(value, max) || undefined
+    return cutText(value, max) || undefined
   }
   const list = <T>(field: MetadataField, item: (v: unknown, path: string) => T | undefined) => {
     const value = raw[field]
@@ -169,7 +167,7 @@ export function readMetadata(
     for (const key of Object.keys(v)) if (!AUTHOR_KEYS.has(key)) report(`${path}.${key}`, true)
     const given = typeof v.name === 'string' && !unwritable(v.name) ? v.name : ''
     if (given.length > METADATA_LIMITS.text) report(`${path}.name`)
-    const name = cut(given, METADATA_LIMITS.text)
+    const name = cutText(given, METADATA_LIMITS.text)
     if (!name) return void report(`${path}.name`)
     if (v.role === undefined || v.role === 'author') return { name }
     if (typeof v.role !== 'string' || !NAME.test(v.role)) {

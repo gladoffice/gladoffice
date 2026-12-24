@@ -6,7 +6,7 @@ import { flushSync } from 'svelte'
 import { expect, it } from 'vitest'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { REGION_KEY } from '@gladoffice/platform/region'
-import { lastToast } from '../../../dev/src/toasts'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 import { createChart } from '../../chart/data'
 import ChartDataDialog from './ChartDataDialog.svelte'
 
@@ -42,6 +42,26 @@ it('a typed value that is no number is said, and the shown one is as the Region 
     value.value = '1.5'
     await fireEvent.change(value)
     expect(value.value).toBe('')
+    expect(lastToast()?.text).toBe('Cells left empty, as they hold no number: 1')
+  } finally {
+    localStorage.removeItem(REGION_KEY)
+  }
+})
+
+it("a scatter chart's typed x that is no number is said and left empty", async () => {
+  localStorage.setItem(REGION_KEY, 'DE')
+  try {
+    render(ChartDataDialog, { open: true, onClose: () => {}, el: createChart({ type: 'scatter' }) })
+    flushSync()
+    const x = document.querySelector<HTMLInputElement>('.category')!
+    expect(x.value).toBe('0,7')
+    clearToast()
+    x.value = '1.234,5'
+    await fireEvent.change(x)
+    expect([x.value, lastToast()]).toEqual(['1234,5', null])
+    x.value = '1.5'
+    await fireEvent.change(x)
+    expect(x.value).toBe('')
     expect(lastToast()?.text).toBe('Cells left empty, as they hold no number: 1')
   } finally {
     localStorage.removeItem(REGION_KEY)

@@ -11,8 +11,9 @@ export const categoryText = (chart: ChartData, category: string): string =>
     ? typedNumberText(+category)
     : category
 
-export const readCategory = (chart: ChartData, text: string): string =>
-  chart.type === 'scatter' ? String(readTypedNumber(text) ?? text) : text
+/** a typed or pasted category; null for a scatter chart's x that is no number */
+export const readCategory = (chart: ChartData, text: string): string | null =>
+  chart.type === 'scatter' && text.trim() ? (readTypedNumber(text)?.toString() ?? null) : text
 
 /**
  * Paste data (docs/spec/conversions.md, Slides and Design): a pasted grid replaces the
@@ -24,8 +25,9 @@ export function fillChartData(chart: ChartData, grid: string[][]): number | null
   const cols = Math.max(0, ...grid.map((row) => row.length))
   if (grid.length < 2 || cols < 2) return null
   const body = grid.slice(1)
-  chart.categories = body.map((row) => readCategory(chart, row[0] ?? ''))
-  let unread = 0
+  const categories = body.map((row) => readCategory(chart, row[0] ?? ''))
+  chart.categories = categories.map((category) => category ?? '')
+  let unread = categories.filter((category) => category === null).length
   chart.series = Array.from({ length: isPie(chart.type) ? 1 : cols - 1 }, (_, j) => {
     const { pointColors, ...kept } = chart.series[j] ?? { name: '', values: [] }
     return {

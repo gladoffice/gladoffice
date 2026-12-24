@@ -575,8 +575,7 @@ exports as an HTML page`.
   Ctrl/⌘+V, whose paste event needs none. A grid smaller than two by two, or a clipboard
   with no table, leaves the data as it is and says "No table on the clipboard"; a single
   value pasted into a field stays in that field. Numbers, typed ones too, are read as the
-  Region writes them (shell.md, Numbers in chart tables), a scatter chart's x values among
-  them; cells with a text that is no number are left empty and counted in a message.
+  Region writes them (shell.md, Numbers in chart tables), a scatter chart's x values too; cells with a text that is no number are left empty and counted in a message.
 
 As built (2026-11-12):
 

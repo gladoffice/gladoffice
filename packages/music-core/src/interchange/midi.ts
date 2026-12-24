@@ -18,7 +18,8 @@ import {
 } from '../model'
 import { applyImportMix, type MixUnit } from './import-mix'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
-import { cut, writableText } from '@gladoffice/gladformat/metadata'
+import { cutText } from '@gladoffice/platform/cut-text'
+import { writableText } from '@gladoffice/gladformat/metadata'
 import { GM_NAMES, drumKeyForPreset, presetForProgram, programForPreset } from './gm'
 import {
   attachPedal,
@@ -232,7 +233,7 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
     master: defaultMaster(),
   }
   if (doc.meta.title.length > 200) {
-    doc.meta.title = cut(doc.meta.title, 200)
+    doc.meta.title = cutText(doc.meta.title, 200)
     report.push({
       kind: 'approximated',
       what: 'title shortened to the score format limit of 200 characters',
@@ -318,7 +319,7 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
       })
     return {
       id,
-      name: cut(name, 80),
+      name: cutText(name, 80),
       kind: 'notes',
       instrument: { preset, params: defaultParams(preset) },
       mix: defaultMix(),

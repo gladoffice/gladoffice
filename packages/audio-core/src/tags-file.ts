@@ -10,8 +10,8 @@
  * encoding the whole file again (sound-write.ts). Tags are never rewritten in place (owner
  * decision, 2026-12-07). DOM-free.
  */
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
-  cut,
   isSpdxExpression,
   readMetadata,
   splitKeywords,
@@ -159,7 +159,7 @@ function toMeta(found: Found, kind: Kind, lost: string[] = []): ProjectMeta {
         if (had === undefined || RANK[field] < RANK[had]) names.set(name, field)
       }
     } else if (field === 'album' || field === 'date') {
-      const text = cut(value, LIMITS.text)
+      const text = cutText(value, LIMITS.text)
       if (again(id, own[field], text)) own[field] = text
     } else if (field === 'rights') {
       if (again(id, raw.license ?? raw.licenseText, value))

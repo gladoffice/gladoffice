@@ -6,12 +6,12 @@
  * reader, the writer and `setMeta` share it without a cycle.
  */
 import { z } from 'zod'
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   METADATA_FIELDS,
   METADATA_LIMITS,
   authorNames,
   cleanMetadata,
-  cut,
   writableText,
   joinList,
   readMetadata,
@@ -39,12 +39,12 @@ export function isMusicTitle(title: unknown): title is string {
  * `fallback` when nothing is left, so the saved song reopens.
  */
 export function importedTitle(raw: string | undefined, fallback = 'Untitled'): string {
-  return cut(writableText(raw ?? '').trim(), TITLE_MAX) || fallback
+  return cutText(writableText(raw ?? '').trim(), TITLE_MAX) || fallback
 }
 
 /** An author's name an import takes from another format, cleaned the same way; '' for none. */
 export const importedName = (raw: string): string =>
-  cut(writableText(raw).trim(), METADATA_LIMITS.text)
+  cutText(writableText(raw).trim(), METADATA_LIMITS.text)
 
 /** the licence a free source takes in the common fields */
 const LICENSE_OF: Record<FreeLicense, Metadata> = {

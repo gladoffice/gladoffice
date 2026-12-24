@@ -45,6 +45,12 @@
     s.values[i] = value
     field.value = shown(value)
   }
+  const typeCategory = (i: number, field: HTMLInputElement) => {
+    const category = readCategory(draft, field.value)
+    if (category === null) sayUnread(1)
+    draft.categories[i] = category ?? ''
+    field.value = categoryText(draft, draft.categories[i])
+  }
   const resize = (rows: number, cols: number) => resizeChartData(draft, rows, cols)
   const removeRow = (i: number) => {
     draft.categories.splice(i, 1)
@@ -205,8 +211,7 @@
                   class="category"
                   aria-label={t('Categories')}
                   value={categoryText(draft, draft.categories[i]!)}
-                  onchange={(e) =>
-                    (draft.categories[i] = readCategory(draft, e.currentTarget.value))}
+                  onchange={(e) => typeCategory(i, e.currentTarget)}
                 />
                 {#if pie && draft.series[0]}
                   {@const first = draft.series[0]}

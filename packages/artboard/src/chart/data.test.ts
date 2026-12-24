@@ -191,10 +191,13 @@ describe('paste data', () => {
         ['2', '€ 5'],
         ['3', '1.5'],
         ['4', ''],
+        ['1.5', '5'],
+        ['', '6'],
       ]
-      expect(fillChartData(chart, rows)).toBe(1)
-      expect(chart.categories).toEqual(['1.5', '2', '3', '4'])
-      expect(chart.series[0]!.values).toEqual([1234.5, 5, null, null])
+      // an x that is no number is left empty and counted as a y is
+      expect(fillChartData(chart, rows)).toBe(2)
+      expect(chart.categories).toEqual(['1.5', '2', '3', '4', '', ''])
+      expect(chart.series[0]!.values).toEqual([1234.5, 5, null, null, 5, 6])
       expect(categoryText(chart, '1.5')).toBe('1,5')
       // only a scatter chart's categories are numbers
       const column = sampleChart('column')
