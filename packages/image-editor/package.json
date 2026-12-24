@@ -39,8 +39,6 @@
     "./formats/gif-frames": "./src/formats/gif-frames.ts",
     "./formats/animated": "./src/formats/animated.ts",
     "./formats/save-options": "./src/formats/save-options.ts",
-    "./adjust/registry": "./src/adjust/registry.ts",
-    "./packs/filters": "./src/packs/filters.ts",
     "./library": "./src/library/PictureBrowser.svelte",
     "./library-file": "./src/library/file.ts"
   },
