@@ -10,6 +10,7 @@ import {
   shiftChartReferences,
   shiftDefinedNames,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { moveCells } from '@gladoffice/xlsx-gateway/glad/move-cells'
 import { recordHyperlinkEdit, toSaveStructuralOps } from '../src/renderer/edit-journal'
 import { workbookSaveRequestSchema } from '../src/shared/desktop-api'
 import { applyWorkbookNotes, collectNoteStates } from '../src/renderer/univer-sync'
@@ -185,22 +186,26 @@ describe('a moved block in the file', () => {
     },
   ] as const
 
+  const saved = (xml: string) => {
+    const sheets = new Map([['Data', applyStructuralOps(xml, [ops[0]], 'Data')]])
+    moveCells(sheets, 'Data', ops[1])
+    return sheets.get('Data')?.replace('<dimension ref="A1"/>', '')
+  }
+
   it('takes its links along, over the links that were there', () => {
     const sheet = (links: string) =>
       `<worksheet><sheetData/><hyperlinks>${links}</hyperlinks></worksheet>`
     expect(
-      applyStructuralOps(
+      saved(
         sheet(
           '<hyperlink ref="A2" r:id="rId1" tooltip="Tip"/><hyperlink ref="B8" r:id="rId2"/>' +
             '<hyperlink ref="E5" r:id="rId3"/>',
         ),
-        ops,
-        'Data',
       ),
     ).toBe(
       sheet('<hyperlink ref="A9" r:id="rId1" tooltip="Tip"/><hyperlink ref="E6" r:id="rId3"/>'),
     )
-    expect(applyStructuralOps(sheet('<hyperlink ref="B8" r:id="rId2"/>'), ops, 'Data')).toBe(
+    expect(saved(sheet('<hyperlink ref="B8" r:id="rId2"/>'))).toBe(
       '<worksheet><sheetData/></worksheet>',
     )
   })
@@ -275,6 +280,8 @@ describe('notes of a moved block', () => {
       range: area('A1:B3'),
       order: { 0: 1, 1: 0, 2: 2 },
     })
+    expect(notes()).toBeUndefined()
+    edited()
     expect(notes()).toContainEqual([0, 1, 'Ann', 'check this one'])
     f.sheet().insertRowsBefore(0, 2)
     await settle()

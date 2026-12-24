@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -47,13 +49,7 @@ function reader(log: string[] = []): ThresholdReader {
       if (name.toLowerCase() === 'nested') return 'Threshold+1'
       return null
     },
-    tableColumn(table, column) {
-      if (table !== 'Sales' || column !== 'Amount') return null
-      return {
-        sheetName: 'Data',
-        range: { startRow: 1, endRow: 3, startColumn: 3, endColumn: 3 },
-      }
-    },
+    cellsOf: (reference) => (reference === 'Sales[Amount]' ? "'Data'!$D$2:$D$4" : reference),
   }
 }
 

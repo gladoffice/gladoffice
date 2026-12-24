@@ -13,14 +13,17 @@ import {
   type ThresholdReader,
   THRESHOLD_RANGE_CELL_CAP,
 } from '../cf-thresholds'
+import { resolveDvListSource } from '@gladoffice/sheets-core/data-validation'
 import { iconSetConfigs, type CfValueConfig } from '@gladoffice/sheets-core/cf-scale-rules'
+import { formatInFile, formatInGrid } from '@gladoffice/xlsx-gateway/glad/format-origin'
 import type {
   WorkbookCfState,
   WorkbookRangeResult,
   WorkbookCellStyle,
 } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
-import { rulesNow } from '../moved-file-state'
+import { movedFormat, savedFormat, savedFormats, type FileFormat } from '../format-rules'
+import { movesFor } from '../moved-file-state'
 import {
   type UniverRuntime,
   type LazyWorkbookState,
@@ -35,11 +38,12 @@ import { toUniverBorder } from './style-map'
 /// declarative save payload. Color filters have no XLSX mapping here and
 /// abort the save.
 /// Snapshots the full CF rule set of every dirty sheet (Univer's model is
-/// the wire format; the gateway maps it to OOXML and fails closed on shapes
-/// it cannot represent).
+/// the wire format; the gateway maps it to OOXML). What has no form there
+/// goes to `fault` with its place and never stops the save.
 export function collectCfStates(
   runtime: UniverRuntime | null,
   state: LazyWorkbookState,
+  fault: Parameters<typeof savedFormats>[4] = () => {},
 ): WorkbookCfState[] {
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   if (!workbook) return []
@@ -48,27 +52,13 @@ export function collectCfStates(
     if (isSheetRemoved(state.editJournal, sheetId)) continue
     const worksheet = workbook.getSheetBySheetId(sheetId)
     if (!worksheet) continue
-    const rules = (
-      worksheet as unknown as {
-        getConditionalFormattingRules(): {
-          ranges: IRange[]
-          stopIfTrue?: boolean
-          rule: Record<string, unknown>
-        }[]
-      }
-    ).getConditionalFormattingRules()
+    const file = state.appliedCfSheets.get(sheetId) ?? []
+    const { sheet, moves } = movesFor(state, sheetId)
+    const rules = worksheet.getConditionalFormattingRules()
     states.push({
       sheetId,
-      rules: rules.map((rule) => ({
-        ranges: rule.ranges.map((range) => ({
-          startRow: range.startRow,
-          endRow: range.endRow,
-          startColumn: range.startColumn,
-          endColumn: range.endColumn,
-        })),
-        stopIfTrue: rule.stopIfTrue === true,
-        rule: rule.rule,
-      })),
+      rules: savedFormats(rules, file, sheet, moves, fault),
+      shown: file.map(({ n, type, priority }) => ({ n, type, priority })),
     })
   }
   return states
@@ -113,33 +103,48 @@ export async function applyConditionalRules(
   rules: WorkbookRangeResult['conditionalRules'],
 ): Promise<void> {
   if (state.appliedCfSheets.has(sheetId)) return
-  state.appliedCfSheets.add(sheetId)
+  const shown: FileFormat[] = []
+  state.appliedCfSheets.set(sheetId, shown)
   // Lower xlsx priority number = higher precedence; Univer's addRule
   // unshifts, so the rule added LAST sits first and wins conflicts — add in
-  // descending priority. Installing the file's own rules must not mark the
-  // sheet's CF as edited.
-  const ordered = [...dropShadowedPaintOnceRules(rules)].sort((a, b) => b.priority - a.priority)
+  // descending priority, and of equals the first in the file last. Installing the file's own
+  // rules must not mark the sheet's CF as edited.
+  const ordered = dropShadowedPaintOnceRules(rules)
+    .reverse()
+    .sort((a, b) => b.priority - a.priority)
   // Resolve name/reference cfvos to numbers BEFORE the suppression window —
   // the sidecar round-trips must not sit inside journalSuppression.
   const prepared = []
   for (const rule of ordered) {
+    const n = rules.indexOf(rule)
     try {
-      prepared.push(
-        await resolveDataBarLayout(state, sheetId, await resolveRuleCfvos(state, sheetId, rule)),
-      )
+      const resolved = await resolveRuleCfvos(state, sheetId, rule)
+      prepared.push({ n, rule: await resolveDataBarLayout(state, sheetId, resolved) })
     } catch {
       // Resolution is best-effort: an odd reference must not cost the
       // sheet its conditional formatting (this sheet is already marked
       // applied, so a throw here would skip CF permanently).
-      prepared.push(rule)
+      prepared.push({ n, rule })
     }
   }
+  const { sheet, moves } = movesFor(state, sheetId)
   journalSuppression.active = true
   try {
-    for (const rule of rulesNow(state, sheetId, 'format', prepared)) {
+    for (const { n, rule } of prepared) {
       try {
-        const built = buildConditionalRule(worksheet, state.file.dxfStyles, rule)
-        if (built) worksheet.addConditionalFormattingRule(built)
+        const build = () => buildConditionalRule(worksheet, state.file.dxfStyles, rule)
+        const built = build()
+        if (!built) continue
+        const opened = formatInGrid(built)
+        const as = structuredClone(savedFormat(opened))
+        const id = built.cfId
+        // each with an id of its own
+        const parts = movedFormat(opened, sheet, moves) ?? [opened]
+        for (const [at, part] of parts.entries())
+          worksheet.addConditionalFormattingRule({ ...part, cfId: at === 0 ? id : build()!.cfId })
+        const { ruleType: type, priority, dxfIndex: dxfId } = rule
+        const linked = rule.negativeSameAsPositive !== undefined
+        shown.push({ n, id, linked, type, priority, dxfId, as })
       } catch {
         // An unsupported rule must not break the rest of the sheet.
       }
@@ -238,7 +243,9 @@ function thresholdReader(state: LazyWorkbookState, sheetId: string): ThresholdRe
   const sheetByName = (name: string | null) =>
     name === null
       ? state.file.sheets.find((entry) => entry.id === sheetId)
-      : state.file.sheets.find((entry) => entry.name.toLowerCase() === name.toLowerCase())
+      : state.file.sheets.find(
+          (entry) => entry.name.toLowerCase() === name.replaceAll("''", "'").toLowerCase(),
+        )
   return {
     async readValues(sheetName, range) {
       const sheet = sheetByName(sheetName)
@@ -260,23 +267,7 @@ function thresholdReader(state: LazyWorkbookState, sheetId: string): ThresholdRe
         state.file.definedNames.find((entry) => entry.name.toLowerCase() === lower)?.formula ?? null
       )
     },
-    tableColumn(tableName, columnName) {
-      for (const sheet of state.file.sheets) {
-        const table = sheet.tables.find((entry) => entry.name === tableName)
-        if (!table) continue
-        const columnIndex = table.columns?.indexOf(columnName) ?? -1
-        if (columnIndex < 0) return null
-        const column = table.range.startColumn + columnIndex
-        const startRow = table.range.startRow + table.headerRowCount
-        const endRow = table.range.endRow - (table.totalsRowCount ?? 0)
-        if (endRow < startRow) return null
-        return {
-          sheetName: sheet.name,
-          range: { startRow, endRow, startColumn: column, endColumn: column },
-        }
-      }
-      return null
-    },
+    cellsOf: (reference) => resolveDvListSource(reference, state.file),
   }
 }
 
@@ -419,19 +410,15 @@ export function buildConditionalRule(
       .setRanges(ranges)
       .build()
   }
-  // Univer offsets relative CF formulas from the top-left-sorted first range,
-  // not the file's sqref order.
-  const first = [...ranges].sort(
-    (a, b) => a.startRow - b.startRow || a.startColumn - b.startColumn,
-  )[0]
-  const anchor = first ? `${columnLetter(first.startColumn)}${first.startRow + 1}` : 'A1'
+  const { own: origin, cell } = formatInFile(ranges)
   const coveredCells = ranges.reduce(
     (sum, r) => sum + (r.endRow - r.startRow + 1) * (r.endColumn - r.startColumn + 1),
     0,
   )
-  const highlight = buildHighlightCondition(builder, rule, anchor, coveredCells)
+  const highlight = buildHighlightCondition(builder, rule, cell, coveredCells)
   if (!highlight) return null
   const built = applyDxfFormat(highlight, dxfStyles, rule.dxfIndex).setRanges(ranges).build()
+  Object.assign(built.rule, { origin })
   patchBuiltHighlightRule(
     built.rule as BuiltHighlightRule,
     rule.ruleType,
@@ -460,16 +447,16 @@ export type BuiltHighlightRule = {
 
 /// IHighlightCell supports more than the facade builder exposes: style is an
 /// IStyleBase (the paint path merges its n and bd verbatim), and the
-/// error-presence text operators have no setter at all. Patch the built rule
-/// for a dxf number format, dxf borders, and containsErrors /
-/// notContainsErrors (built as a placeholder text condition in
-/// buildHighlightCondition).
+/// error-presence text operators have no setter at all; its "empty" compares
+/// with "", which a cell of spaces is not. Patch the built rule for a dxf
+/// number format, dxf borders, and the blank and error operators (built as a
+/// placeholder text condition in buildHighlightCondition).
 export function patchBuiltHighlightRule(
   target: BuiltHighlightRule,
   ruleType: string,
   dxf: WorkbookCellStyle | undefined,
 ): void {
-  if (ruleType === 'containsErrors' || ruleType === 'notContainsErrors') {
+  if (/^(c|notC)ontains(Blank|Error)s$/.test(ruleType)) {
     target.operator = ruleType
     delete target.value
   }
@@ -697,9 +684,9 @@ function buildHighlightCondition(
 
 /// Excel's text operators compare case-insensitively (containsText is
 /// SEARCH-based), but Univer's evaluator is a raw indexOf — "SHORT" never
-/// matches a containsText "Short" rule. Install the rule as a formula (the
-/// file's own SEARCH/LEFT/RIGHT formula when present) and keep the cheaper
-/// native condition for huge ranges, where the case gap is the lesser evil.
+/// matches a containsText "Short" rule. Install the rule as a formula and
+/// keep the cheaper native condition for huge ranges, where the case gap is
+/// the lesser evil.
 function buildTextCondition(
   builder: ReturnType<UniverWorksheet['newConditionalFormattingRule']>,
   rule: WorkbookRangeResult['conditionalRules'][number],
@@ -709,8 +696,6 @@ function buildTextCondition(
   const text = rule.text
   if (!text) return null
   if (coveredCells > 0 && coveredCells <= CELLIS_FORMULA_CELL_LIMIT) {
-    // Always synthesized: the file's own formula is anchored to its first
-    // sqref cell, but Univer offsets from the top-left-sorted first range.
     const formula = synthesizeTextConditionFormula(rule.ruleType, text, anchor)
     if (formula) return builder.whenFormulaSatisfied(toCfFormula(formula))
   }
@@ -752,8 +737,7 @@ function synthesizeTextConditionFormula(
 /// expression, both installed as a formula rule so text compares the way
 /// Excel does (case-insensitive: `"A"` highlights `a`). Univer's native text
 /// rule is a strict `===`, so it is only the fallback for huge ranges where
-/// a formula per cell is too expensive. `anchor` is the relative top-left of
-/// the rule's first range, the cell Excel evaluates against.
+/// a formula per cell is too expensive.
 function buildCellIsNonNumeric(
   builder: ReturnType<UniverWorksheet['newConditionalFormattingRule']>,
   rule: WorkbookRangeResult['conditionalRules'][number],

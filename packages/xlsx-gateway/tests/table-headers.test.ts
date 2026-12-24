@@ -135,6 +135,23 @@ describe('table headers', () => {
     expect(again.report).toContain('SUM(Sales[Amount])')
   })
 
+  it('a value dragged onto a header names the column, also when it was not typed', async () => {
+    const cell = (row: number, column: number) => ({
+      startRow: row,
+      endRow: row,
+      startColumn: column,
+      endColumn: column,
+    })
+    const saved = await save(
+      await book(),
+      [],
+      [{ sheetName: 'Data', ops: [{ kind: 'move-range', from: cell(1, 0), to: cell(0, 1) }] }],
+    )
+    expect(saved.names).toEqual(['Item', '1', 'Tax'])
+    expect(saved.header('B1')).toBe('1')
+    expect(saved.report).toContain('SUM(Sales[1])')
+  })
+
   describe('a table on a dragged block', () => {
     const area = (startRow: number, endRow: number, startColumn: number, endColumn: number) => ({
       startRow,
@@ -193,6 +210,20 @@ describe('table headers', () => {
       expect(saved.names).toEqual(['Item', 'Column1', 'Amount', 'Tax'])
       expect(saved.header('B5')).toBe('Column1')
       expect(saved.header('B1')).toBeUndefined()
+    })
+
+    it('has the header of a new column where it stands after all operations', async () => {
+      const saved = await save(
+        await book(),
+        [],
+        [
+          { sheetName: 'Data', ops: [{ kind: 'insert-cols', index: 1, count: 1 }] },
+          { sheetName: 'Report', ops: [{ kind: 'insert-rows', index: 0, count: 1 }] },
+          { sheetName: 'Data', ops: [{ kind: 'insert-rows', index: 0, count: 2 }] },
+        ],
+      )
+      expect(saved.names).toEqual(['Item', 'Column1', 'Amount', 'Tax'])
+      expect([saved.header('B1'), saved.header('B3')]).toEqual([undefined, 'Column1'])
     })
 
     it('is refused where another table stands', async () => {

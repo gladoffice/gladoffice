@@ -3,6 +3,7 @@
 import type { IRange } from '@univerjs/core'
 import type { CellState } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { WorkbookRangeResult } from '../../shared/desktop-api'
+import { lazySheetScreenExtent } from '../file-cells'
 import { changesStructure, plainCellValue } from '../edit-journal'
 import {
   type ClosureSheetInput,
@@ -22,7 +23,6 @@ import {
   CLOSURE_MAX_CELLS,
   type PinnedClosureCell,
   type ActiveWorkbook,
-  lazySheetScreenExtent,
 } from '../univer-state'
 import { queueFormulaRecalc, truncatedIndexRetiresEngine, storeFormulaText } from './recalc'
 import { loadRange, loadFrozenColumnStrip, wakeRangeWaits } from './range-loading'
@@ -38,6 +38,7 @@ import {
   recordCachedFormulaValues,
   patchWorksheetRange,
 } from './worksheet-patch'
+import type { GridCell } from '../held-cells'
 import { formulaCellKeepsCache } from './formula-cache'
 import { inheritedWrapLookup } from './wrap-autofit'
 
@@ -208,7 +209,7 @@ export function degradeCostlyFormulas(
   state: LazyWorkbookState,
   sheetName: string,
   cells: WorkbookRangeResult['cells'],
-): WorkbookRangeResult['cells'] {
+): GridCell[] {
   return degradeQuadraticFormulaCells(
     cells,
     sheetName,

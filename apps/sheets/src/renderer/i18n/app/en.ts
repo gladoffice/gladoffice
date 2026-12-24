@@ -332,6 +332,8 @@ export const en = {
     'The copy shows its charts, pictures and shapes once the workbook is saved and opened again, as they are in the file now.',
   appDuplicateScopedNames:
     'This sheet has sheet-scoped defined names — duplicating it is not supported yet.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Moving whole columns cannot be saved to imported workbooks yet — moving whole rows is supported.',
   appNoWorkbookOpen: 'No workbook is open.',
@@ -684,6 +686,8 @@ export const en = {
     '{count} formulas recalculate live (closure mode); the rest of the workbook streams on demand.',
   appRecalcPartial:
     'Formulas recalculated from your edits — {count} kept cached values (functions the fallback engine lacks).',
+  appHeldValues:
+    'Some formulas show their value from the last calculation in Excel. Excel calculates them again when it opens the saved file.',
   appRecalcDone: 'Formulas recalculated from your edits ({count} cells, engine fallback).',
   appIndexing: 'Indexing {name}: {rows} rows ready.',
   appStreamingRows: 'Streaming {name}: {rows} rows available.',

@@ -350,6 +350,8 @@ export const de = {
     'Die Kopie zeigt ihre Diagramme, Bilder und Formen erst, nachdem die Arbeitsmappe gespeichert und erneut geöffnet wurde, und zwar so, wie sie jetzt in der Datei sind.',
   appDuplicateScopedNames:
     'Dieses Blatt enthält blattbezogene definierte Namen — das Duplizieren wird noch nicht unterstützt.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Das Verschieben ganzer Spalten kann bei importierten Arbeitsmappen noch nicht gespeichert werden — das Verschieben ganzer Zeilen wird unterstützt.',
   appNoWorkbookOpen: 'Keine Arbeitsmappe geöffnet.',
@@ -716,6 +718,8 @@ export const de = {
     '{count} Formeln werden live neu berechnet (Closure-Modus); der Rest der Arbeitsmappe wird bei Bedarf per Streaming geladen.',
   appRecalcPartial:
     'Formeln anhand Ihrer Bearbeitungen neu berechnet — {count} behielten zwischengespeicherte Werte (Funktionen, die dem Ersatzmodul fehlen).',
+  appHeldValues:
+    'Einige Formeln zeigen ihren Wert aus der letzten Berechnung in Excel. Excel berechnet sie neu, wenn es die gespeicherte Datei öffnet.',
   appRecalcDone: 'Formeln anhand Ihrer Bearbeitungen neu berechnet ({count} Zellen, Ersatzmodul).',
   appIndexing: '{name} wird indiziert: {rows} Zeilen bereit.',
   appStreamingRows: '{name} wird gestreamt: {rows} Zeilen verfügbar.',

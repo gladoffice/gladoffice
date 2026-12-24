@@ -344,6 +344,26 @@ export function indexedThroughScreenRow(
   return -1
 }
 
+/** Where a cell of the file stands now, and what a formula says there; null when it is gone. */
+export type Place = (
+  row: number,
+  column: number,
+) => { row: number; column: number; says?: (formula: string) => string } | null
+
+export const placeCells = <
+  Cell extends { row: number; column: number; formula?: string | undefined },
+>(
+  cells: readonly Cell[],
+  place: Place,
+): Cell[] =>
+  cells.flatMap((cell) => {
+    const to = place(cell.row, cell.column)
+    if (!to) return []
+    const { row, column, says } = to
+    const formula = cell.formula && says ? { formula: says(cell.formula) } : {}
+    return [{ ...cell, row, column, ...formula }]
+  })
+
 /// Translates a sidecar range result (file coordinates) into screen
 /// coordinates. Cells, row properties, and hyperlinks on deleted lines are
 /// dropped; merges with a deleted edge are skipped (display-only loss —
@@ -351,14 +371,12 @@ export function indexedThroughScreenRow(
 export function mapRangeResultToScreen(
   ops: readonly StructuralOp[],
   result: WorkbookRangeResult,
+  place: Place = (fileRow, fileColumn) => {
+    const row = fileToScreen(ops, 'row', fileRow)
+    const column = fileToScreen(ops, 'column', fileColumn)
+    return row === null || column === null ? null : { row, column }
+  },
 ): Pick<WorkbookRangeResult, 'cells' | 'rows' | 'merges' | 'hyperlinks'> {
-  const cells: WorkbookRangeResult['cells'] = []
-  for (const cell of result.cells) {
-    const row = fileToScreen(ops, 'row', cell.row)
-    const column = fileToScreen(ops, 'column', cell.column)
-    if (row === null || column === null) continue
-    cells.push({ ...cell, row, column })
-  }
   const rows: WorkbookRangeResult['rows'] = []
   for (const rowProperty of result.rows) {
     const row = fileToScreen(ops, 'row', rowProperty.row)
@@ -367,19 +385,12 @@ export function mapRangeResultToScreen(
   }
   const merges: WorkbookRangeResult['merges'] = []
   for (const merge of result.merges) {
-    const startRow = fileToScreen(ops, 'row', merge.startRow)
-    const endRow = fileToScreen(ops, 'row', merge.endRow)
-    const startColumn = fileToScreen(ops, 'column', merge.startColumn)
-    const endColumn = fileToScreen(ops, 'column', merge.endColumn)
-    if (startRow === null || endRow === null || startColumn === null || endColumn === null) continue
-    merges.push({ startRow, endRow, startColumn, endColumn })
+    const start = place(merge.startRow, merge.startColumn)
+    const end = place(merge.endRow, merge.endColumn)
+    if (!start || !end) continue
+    const { row: endRow, column: endColumn } = end
+    merges.push({ startRow: start.row, endRow, startColumn: start.column, endColumn })
   }
-  const hyperlinks: WorkbookRangeResult['hyperlinks'] = []
-  for (const hyperlink of result.hyperlinks) {
-    const row = fileToScreen(ops, 'row', hyperlink.row)
-    const column = fileToScreen(ops, 'column', hyperlink.column)
-    if (row === null || column === null) continue
-    hyperlinks.push({ ...hyperlink, row, column })
-  }
-  return { cells, rows, merges, hyperlinks }
+  const cells = placeCells(result.cells, place)
+  return { cells, rows, merges, hyperlinks: placeCells(result.hyperlinks, place) }
 }

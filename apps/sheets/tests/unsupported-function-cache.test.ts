@@ -6,9 +6,10 @@ import { installSupportedFunctionProbe } from '../src/renderer/function-registry
 import {
   engineResultKeepsCache,
   formulaCellKeepsCache,
-  formulaKeepsCache,
+  engineLacksFormula,
   hasUsableCachedValue,
   recalcResultKeepsCache,
+  setNameDefinitions,
   setSupportedFunctionProbe,
 } from '../src/renderer/univer-sync'
 import type { UniverRuntime } from '../src/renderer/univer-state'
@@ -34,78 +35,105 @@ afterEach(() => {
   setSupportedFunctionProbe(null)
 })
 
-describe('formulaKeepsCache with the engine registry probe', () => {
+describe('engineLacksFormula with the engine registry probe', () => {
   const install = (): void => {
     setSupportedFunctionProbe({ ready: () => true, supports: (name) => ENGINE_FUNCTIONS.has(name) })
   }
 
   it('keeps the cache for a bare unsupported call', () => {
     install()
-    expect(formulaKeepsCache('FOOBARFN(A1)')).toBe(true)
+    expect(engineLacksFormula('FOOBARFN(A1)')).toBe(true)
   })
 
   it('keeps the cache when the unsupported call is wrapped in an error guard', () => {
     install()
-    expect(formulaKeepsCache('IFERROR(FOOBARFN(A1),0)')).toBe(true)
-    expect(formulaKeepsCache('IF(ISERROR(FOOBARFN(A1)),"n/a",FOOBARFN(A1))')).toBe(true)
-    expect(formulaKeepsCache('IFNA(FOOBARFN(A1),"")')).toBe(true)
-    expect(formulaKeepsCache('IFS(ISERROR(FOOBARFN(A1)),0,TRUE(),FOOBARFN(A1))')).toBe(true)
-    expect(formulaKeepsCache('CHOOSE(1,FOOBARFN(A1),0)')).toBe(true)
+    expect(engineLacksFormula('IFERROR(FOOBARFN(A1),0)')).toBe(true)
+    expect(engineLacksFormula('IF(ISERROR(FOOBARFN(A1)),"n/a",FOOBARFN(A1))')).toBe(true)
+    expect(engineLacksFormula('IFNA(FOOBARFN(A1),"")')).toBe(true)
+    expect(engineLacksFormula('IFS(ISERROR(FOOBARFN(A1)),0,TRUE(),FOOBARFN(A1))')).toBe(true)
+    expect(engineLacksFormula('CHOOSE(1,FOOBARFN(A1),0)')).toBe(true)
   })
 
   it('looks the function up by its plain name behind the _xlfn. marker', () => {
     install()
-    expect(formulaKeepsCache('IFERROR(_xlfn.FOOBARFN(A1),0)')).toBe(true)
-    expect(formulaKeepsCache('_xlfn.CONCAT(A1,_xlfn._xlws.FILTER(B:B,C:C))')).toBe(false)
+    expect(engineLacksFormula('IFERROR(_xlfn.FOOBARFN(A1),0)')).toBe(true)
+    expect(engineLacksFormula('_xlfn.CONCAT(A1,_xlfn._xlws.FILTER(B:B,C:C))')).toBe(false)
   })
 
   it('does not count function names inside string literals', () => {
     install()
-    expect(formulaKeepsCache('CONCAT("FOOBARFN(",A1,")")')).toBe(false)
-    expect(formulaKeepsCache('IF(A1="FOOBARFN(x)",1,0)')).toBe(false)
+    expect(engineLacksFormula('CONCAT("FOOBARFN(",A1,")")')).toBe(false)
+    expect(engineLacksFormula('IF(A1="FOOBARFN(x)",1,0)')).toBe(false)
   })
 
   it('recalculates formulas built only of supported functions', () => {
     install()
-    expect(formulaKeepsCache('IFERROR(SUM(A1:A2),0)')).toBe(false)
-    expect(formulaKeepsCache('IF(ISERROR(INDEX(A:A,MATCH(B1,C:C,0))),"",1)')).toBe(false)
-    expect(formulaKeepsCache('sum(A1:A5)')).toBe(false)
+    expect(engineLacksFormula('IFERROR(SUM(A1:A2),0)')).toBe(false)
+    expect(engineLacksFormula('IF(ISERROR(INDEX(A:A,MATCH(B1,C:C,0))),"",1)')).toBe(false)
+    expect(engineLacksFormula('sum(A1:A5)')).toBe(false)
   })
 
   it('treats sheet and cell references as references, not calls', () => {
     install()
-    expect(formulaKeepsCache('Sheet1!A1+LOG10(A1)')).toBe(false)
-    expect(formulaKeepsCache("SUM('Data (2024)'!A1:A3)")).toBe(false)
+    expect(engineLacksFormula('Sheet1!A1+LOG10(A1)')).toBe(false)
+    expect(engineLacksFormula("SUM('Data (2024)'!A1:A3)")).toBe(false)
   })
 
   it('has nothing to keep without a cached value, so the engine gets the formula', () => {
     install()
-    expect(formulaKeepsCache('IFERROR(FOOBARFN(A1),0)', false)).toBe(false)
-    expect(formulaKeepsCache('FOOBARFN(A1)', false)).toBe(false)
-    // The pre-existing classes keep the cell cache-only regardless.
-    expect(formulaKeepsCache('IFERROR(__xludf.DUMMYFUNCTION("X"),0)', false)).toBe(true)
-    expect(formulaKeepsCache('DOLLAR(A1)', false)).toBe(true)
-    expect(formulaKeepsCache('A1*TaxRate', false)).toBe(true)
+    for (const formula of [
+      'IFERROR(FOOBARFN(A1),0)',
+      'FOOBARFN(A1)',
+      'IFERROR(__xludf.DUMMYFUNCTION("X"),0)',
+      'DOLLAR(A1)',
+      'A1*TaxRate',
+    ]) {
+      expect(formulaCellKeepsCache({ formula, value: undefined })).toBe(false)
+      expect(formulaCellKeepsCache({ formula, value: 1 })).toBe(true)
+    }
+  })
+
+  it('computes a formula with a name whose definition the engine can compute', () => {
+    install()
+    setNameDefinitions(
+      new Map([
+        ['taxrate', 'Rates!$B$2'],
+        ['total', "SUM('My data'!$A$1:$A$9)*TaxRate"],
+        ['loop', 'Loop+1'],
+        // read from the cell that uses the name, which the engine does not
+        ['above', 'Sheet1!A1'],
+        ['here', 'CELL("filename",!$A$1)'],
+        ['elsewhere', '[1]Sheet1!$A$1'],
+        ['costs', 'Items[Cost]'],
+        ['missing', 'FOOBARFN($A$1)'],
+      ]),
+    )
+    for (const formula of ['A1*TaxRate', 'SUM(TAXRATE, 1)', 'Total - 1'])
+      expect(engineLacksFormula(formula)).toBe(false)
+    for (const name of ['Loop', 'Above', 'Here', 'Elsewhere', 'Costs', 'Missing', 'Unknown'])
+      expect(engineLacksFormula(`1+${name}`)).toBe(true)
+    setNameDefinitions(new Map())
+    expect(engineLacksFormula('A1*TaxRate')).toBe(true)
   })
 
   it('assumes every function is supported until a probe is installed', () => {
-    expect(formulaKeepsCache('IFERROR(FOOBARFN(A1),0)')).toBe(false)
+    expect(engineLacksFormula('IFERROR(FOOBARFN(A1),0)')).toBe(false)
   })
 
   it('drops memoised verdicts when the probe changes', () => {
-    expect(formulaKeepsCache('IFERROR(FOOBARFN(A1),0)')).toBe(false)
+    expect(engineLacksFormula('IFERROR(FOOBARFN(A1),0)')).toBe(false)
     install()
-    expect(formulaKeepsCache('IFERROR(FOOBARFN(A1),0)')).toBe(true)
+    expect(engineLacksFormula('IFERROR(FOOBARFN(A1),0)')).toBe(true)
     setSupportedFunctionProbe({ ready: () => true, supports: () => true })
-    expect(formulaKeepsCache('IFERROR(FOOBARFN(A1),0)')).toBe(false)
+    expect(engineLacksFormula('IFERROR(FOOBARFN(A1),0)')).toBe(false)
   })
 
   it('keeps the pre-existing keep-cache classes', () => {
     install()
-    expect(formulaKeepsCache('IFERROR(__xludf.DUMMYFUNCTION("""X"""),46235.0)')).toBe(true)
-    expect(formulaKeepsCache('NUMBERSTRING(B2,1)')).toBe(true)
-    expect(formulaKeepsCache('SUM(Revenue)')).toBe(true)
-    expect(formulaKeepsCache('[1]Sheet1!A1*2')).toBe(true)
+    expect(engineLacksFormula('IFERROR(__xludf.DUMMYFUNCTION("""X"""),46235.0)')).toBe(true)
+    expect(engineLacksFormula('NUMBERSTRING(B2,1)')).toBe(true)
+    expect(engineLacksFormula('SUM(Revenue)')).toBe(true)
+    expect(engineLacksFormula('[1]Sheet1!A1*2')).toBe(true)
   })
 })
 
@@ -125,11 +153,11 @@ describe('installSupportedFunctionProbe', () => {
     const disposable = installSupportedFunctionProbe(
       runtimeOver(new Set(['SUM', 'IFERROR', 'CELL'])),
     )
-    expect(formulaKeepsCache('IFERROR(FOOBARFN(A1),0)')).toBe(true)
-    expect(formulaKeepsCache('IFERROR(SUM(A1:A2),0)')).toBe(false)
-    expect(formulaKeepsCache('CELL("filename",A1)')).toBe(false)
+    expect(engineLacksFormula('IFERROR(FOOBARFN(A1),0)')).toBe(true)
+    expect(engineLacksFormula('IFERROR(SUM(A1:A2),0)')).toBe(false)
+    expect(engineLacksFormula('CELL("filename",A1)')).toBe(false)
     disposable.dispose()
-    expect(formulaKeepsCache('IFERROR(FOOBARFN(A1),0)')).toBe(false)
+    expect(engineLacksFormula('IFERROR(FOOBARFN(A1),0)')).toBe(false)
   })
 
   it('assumes support until the builtin batch lands, without memoising', () => {
@@ -137,19 +165,19 @@ describe('installSupportedFunctionProbe', () => {
     // a non-empty registry that still knows nothing about SUM or IFERROR.
     const executors = new Set(['CELL', 'RATE', 'MINIFS'])
     const disposable = installSupportedFunctionProbe(runtimeOver(executors))
-    expect(formulaKeepsCache('IFERROR(SUM(A1:A2),0)')).toBe(false)
-    expect(formulaKeepsCache('IFERROR(FOOBARFN(A1),0)')).toBe(false)
+    expect(engineLacksFormula('IFERROR(SUM(A1:A2),0)')).toBe(false)
+    expect(engineLacksFormula('IFERROR(FOOBARFN(A1),0)')).toBe(false)
     for (const name of ['SUM', 'IFERROR', 'IF']) executors.add(name)
     // The same formulas, asked again once the batch has landed: a verdict
     // memoised in the blind window would still say "recompute".
-    expect(formulaKeepsCache('IFERROR(FOOBARFN(A1),0)')).toBe(true)
-    expect(formulaKeepsCache('IFERROR(SUM(A1:A2),0)')).toBe(false)
+    expect(engineLacksFormula('IFERROR(FOOBARFN(A1),0)')).toBe(true)
+    expect(engineLacksFormula('IFERROR(SUM(A1:A2),0)')).toBe(false)
     disposable.dispose()
   })
 })
 
 describe('hasUsableCachedValue', () => {
-  it('accepts numbers, text and booleans, rejects blanks and error literals', () => {
+  it("accepts numbers, text, booleans and Excel's errors, rejects blanks", () => {
     expect(hasUsableCachedValue(42)).toBe(true)
     expect(hasUsableCachedValue(0)).toBe(true)
     expect(hasUsableCachedValue('hello')).toBe(true)
@@ -157,11 +185,11 @@ describe('hasUsableCachedValue', () => {
     expect(hasUsableCachedValue(false)).toBe(true)
     expect(hasUsableCachedValue(null)).toBe(false)
     expect(hasUsableCachedValue(undefined)).toBe(false)
-    expect(hasUsableCachedValue('#NAME?')).toBe(false)
-    expect(hasUsableCachedValue('#N/A')).toBe(false)
+    expect(hasUsableCachedValue('#N/A')).toBe(true)
   })
 
-  it("rejects IronCalc's #ERROR! left behind by an earlier save", () => {
+  it('rejects what a writer without the function left behind', () => {
+    expect(hasUsableCachedValue('#NAME?')).toBe(false)
     expect(hasUsableCachedValue('#ERROR!')).toBe(false)
   })
 })
@@ -202,7 +230,7 @@ describe('recalcResultKeepsCache', () => {
   it('overlays when the cache has nothing better', () => {
     expect(recalcResultKeepsCache('', aggregate, undefined, false)).toBe(false)
     expect(recalcResultKeepsCache('', aggregate, null, false)).toBe(false)
-    expect(recalcResultKeepsCache('#DIV/0!', 'D5/B5', '#N/A', false)).toBe(false)
+    expect(recalcResultKeepsCache('#DIV/0!', 'D5/B5', '#NAME?', false)).toBe(false)
     expect(recalcResultKeepsCache('42', 'SUM(A1:A3)', 7, false)).toBe(false)
   })
 

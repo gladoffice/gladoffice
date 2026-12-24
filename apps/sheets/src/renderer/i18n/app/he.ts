@@ -303,6 +303,8 @@ export const he = {
   appDuplicateVisuals:
     'העותק יציג את התרשימים, התמונות והצורות שלו לאחר שמירת חוברת העבודה ופתיחתה מחדש, כפי שהם כעת בקובץ.',
   appDuplicateScopedNames: 'גיליון זה מכיל שמות מוגדרים ברמת הגיליון — שכפולו אינו נתמך עדיין.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'הזזת עמודות שלמות אינה ניתנת לשמירה עדיין בחוברות עבודה מיובאות — הזזת שורות שלמות כבר נתמכת.',
   appNoWorkbookOpen: 'אין חוברת עבודה פתוחה.',
@@ -614,6 +616,8 @@ export const he = {
     '{count} נוסחאות מחושבות מחדש באופן חי (מצב סגירה); שאר חוברת העבודה נטענת בהזרמה לפי דרישה.',
   appRecalcPartial:
     'הנוסחאות חושבו מחדש לפי העריכות שלך — {count} שמרו על ערכים מהמטמון (פונקציות שחסרות במנוע הגיבוי).',
+  appHeldValues:
+    'חלק מהנוסחאות מציגות את הערך מהחישוב האחרון ב-Excel. Excel יחשב אותן מחדש כשיפתח את הקובץ השמור.',
   appRecalcDone: 'הנוסחאות חושבו מחדש לפי העריכות שלך ({count} תאים, מנוע גיבוי).',
   appIndexing: 'יוצר אינדקס עבור {name}: {rows} שורות מוכנות.',
   appStreamingRows: 'מזרים את {name}: {rows} שורות זמינות.',

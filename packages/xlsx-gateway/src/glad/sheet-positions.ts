@@ -1,17 +1,68 @@
 // SPDX-License-Identifier: Apache-2.0
 // The changes of a save that move cells, as the shared shifter (move-references.ts) takes them.
-import { columnLabel, parseRange } from '../domain/cell-address'
+import { parseRange } from '../domain/cell-address'
+import type { SheetStructuralOps } from '../gateway/xlsx-gateway'
 import type { StructuralOp } from '../gateway/xlsx-structure'
-import { cellMover, moveRanges, type Area, type Move } from './move-references'
+import {
+  areaText,
+  cellMover,
+  moveRanges,
+  type Area,
+  type Move,
+  type MoveAxis,
+} from './move-references'
 
-/** A block of cells moved on its sheet: a drag, a cut and paste, cells inserted or deleted. The
- *  moved cells and their formulas are cell edits of the save. */
-export interface RangeMove {
-  readonly kind: 'move-range'
-  readonly from: Area
-  /** the same size as `from` */
-  readonly to: Area
+/** The name of a sheet that is deleted after its cells moved to another one: by then a new or
+ *  renamed sheet may have its own. '?' is never legal in a name. */
+export const REMOVED_SHEET = 'GladOffice?removed?'
+
+/** Cells that move by themselves, not with whole rows or columns: the save takes the file's own
+ *  cells along (move-cells.ts). */
+export type CellMoveOp =
+  /** a drag or a cut and paste; `to` has the size of `from`. `toSheet` when the block leaves the
+   *  sheet; `into`: the sheets that get its cells when that is not just `toSheet` (copies made of
+   *  either sheet afterwards) */
+  | {
+      readonly kind: 'move-range'
+      readonly from: Area
+      readonly to: Area
+      readonly toSheet?: string | undefined
+      readonly into?: readonly string[] | undefined
+    }
+  | {
+      readonly kind: 'insert-cells' | 'delete-cells'
+      readonly axis: MoveAxis
+      readonly area: Area
+    }
+  /** `rows[i]` is the row whose cells now stand in `area.startRow + i` */
+  | { readonly kind: 'sort-rows'; readonly area: Area; readonly rows: readonly number[] }
+
+const CELL_MOVES = new Set(['move-range', 'insert-cells', 'delete-cells', 'sort-rows'])
+export const isCellMove = (op: { readonly kind: string }): op is CellMoveOp =>
+  CELL_MOVES.has(op.kind)
+
+/** The operations in runs of one sheet, each move of cells in a run of its own. */
+export function runsOf(
+  sheets: readonly SheetStructuralOps[],
+): { sheetName: string; ops: [StructuralOp, ...StructuralOp[]] }[] {
+  const runs: ReturnType<typeof runsOf> = []
+  for (const { sheetName, ops } of sheets)
+    for (const op of ops) {
+      const last = runs.at(-1)
+      if (last?.sheetName === sheetName && !isCellMove(op) && !isCellMove(last.ops[0]))
+        last.ops.push(op)
+      else runs.push({ sheetName, ops: [op] })
+    }
+  return runs
 }
+
+/** The sheets whose cells the operations take away or put down. */
+export const sheetsOf = ({ sheetName, ops }: SheetStructuralOps): string[] => [
+  sheetName,
+  ...ops.flatMap((op) =>
+    op.kind === 'move-range' ? (op.into ?? (op.toSheet ? [op.toSheet] : [])) : [],
+  ),
+]
 
 /** The move an op of `sheet` makes; null for one that moves no cell (a size, a merge). */
 export function moveOf(op: StructuralOp, sheet: string): Move | null {
@@ -41,19 +92,18 @@ export function moveOf(op: StructuralOp, sheet: string): Move | null {
         kind: 'block',
         sheet,
         from: op.from,
-        toSheet: sheet,
+        toSheet: op.toSheet ?? sheet,
         toRow: op.to.startRow,
         toColumn: op.to.startColumn,
       }
+    case 'insert-cells':
+    case 'delete-cells':
+      return { kind: op.kind, sheet, axis: op.axis, area: op.area }
+    case 'sort-rows':
+      return { kind: 'sort', sheet, area: op.area, rows: op.rows }
     default:
       return null
   }
-}
-
-export function areaText({ startRow, endRow, startColumn, endColumn }: Area): string {
-  const start = `${columnLabel(startColumn)}${startRow + 1}`
-  const end = `${columnLabel(endColumn)}${endRow + 1}`
-  return start === end ? start : `${start}:${end}`
 }
 
 /** Ranges that say which cells may be edited: after dragged rows they cover the same cells and

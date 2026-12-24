@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
+import type { FileFormat } from '../src/renderer/format-rules'
 
 import { createEditJournal } from '../src/renderer/edit-journal'
 import { inheritDuplicateFileState, type LazyWorkbookState } from '../src/renderer/univer-state'
@@ -14,7 +15,7 @@ function emptyState(): LazyWorkbookState {
     filterOrigins: new Map(),
     restoredFilterSpans: new Map(),
     showFormulaSheets: new Set(),
-    appliedCfSheets: new Set(),
+    appliedCfSheets: new Map(),
     appliedFilterSheets: new Set(),
     appliedDvSheets: new Set(),
   } as unknown as LazyWorkbookState
@@ -31,7 +32,8 @@ describe('inheritDuplicateFileState', () => {
     state.filterOrigins.set('sheet-1', { origin: 'worksheet', range })
     state.restoredFilterSpans.set('sheet-1', { startRow: 1, endRow: 9 })
     state.showFormulaSheets.add('sheet-1')
-    state.appliedCfSheets.add('sheet-1')
+    const format = { n: 0, type: 'expression', priority: 1, dxfId: 0 } as FileFormat
+    state.appliedCfSheets.set('sheet-1', [format])
     state.appliedFilterSheets.add('sheet-1')
     state.appliedDvSheets.add('sheet-1')
 
@@ -46,13 +48,15 @@ describe('inheritDuplicateFileState', () => {
     expect(state.filterOrigins.get('u-copy')).toEqual({ origin: 'worksheet', range })
     expect(state.restoredFilterSpans.get('u-copy')).toEqual({ startRow: 1, endRow: 9 })
     expect(state.showFormulaSheets.has('u-copy')).toBe(true)
-    expect(state.appliedCfSheets.has('u-copy')).toBe(true)
+    expect(state.appliedCfSheets.get('u-copy')).toEqual([format])
     expect(state.appliedFilterSheets.has('u-copy')).toBe(true)
     expect(state.appliedDvSheets.has('u-copy')).toBe(true)
 
     // Later edits to the source's live sets must not reach the copy.
     state.sheetProtectedRanges.get('sheet-1')?.push({ name: 'B', sqref: 'C1', hasPassword: false })
     state.sheetPageBreaks.get('sheet-1')?.rowBreaks.push(8)
+    state.appliedCfSheets.get('sheet-1')?.push(format)
+    expect(state.appliedCfSheets.get('u-copy')).toHaveLength(1)
     expect(state.sheetProtectedRanges.get('u-copy')).toHaveLength(1)
     expect(state.sheetPageBreaks.get('u-copy')?.rowBreaks).toEqual([5])
   })

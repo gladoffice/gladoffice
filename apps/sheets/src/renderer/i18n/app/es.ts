@@ -347,6 +347,8 @@ export const es = {
     'La copia mostrará sus gráficos, imágenes y formas cuando se guarde el libro y se vuelva a abrir, tal como están ahora en el archivo.',
   appDuplicateScopedNames:
     'Esta hoja tiene nombres definidos con ámbito de hoja: duplicarla aún no es compatible.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Mover columnas enteras aún no se puede guardar en libros importados — mover filas enteras ya es compatible.',
   appNoWorkbookOpen: 'No hay ningún libro abierto.',
@@ -706,6 +708,8 @@ export const es = {
     '{count} fórmulas se recalculan en tiempo real (modo clausura); el resto del libro se carga de forma progresiva bajo demanda.',
   appRecalcPartial:
     'Fórmulas recalculadas según tus ediciones — {count} conservaron valores en caché (funciones que faltan en el motor de reserva).',
+  appHeldValues:
+    'Algunas fórmulas muestran el valor del último cálculo en Excel. Excel las vuelve a calcular al abrir el archivo guardado.',
   appRecalcDone: 'Fórmulas recalculadas según tus ediciones ({count} celdas, motor de reserva).',
   appIndexing: 'Indexando {name}: {rows} filas listas.',
   appStreamingRows: 'Cargando {name} de forma progresiva: {rows} filas disponibles.',

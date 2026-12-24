@@ -290,6 +290,8 @@ export const zh = {
   appDuplicateVisuals:
     '保存工作簿并重新打开后，副本会显示其图表、图片和形状，内容与文件中现有的一致。',
   appDuplicateScopedNames: '该工作表含表级定义名称——暂不支持复制该表。',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved: '整列移动暂时无法保存到导入的工作簿——整行移动已支持。',
   // Preview / apply / undo
   appNoWorkbookOpen: '当前没有打开的工作簿。',
@@ -593,6 +595,7 @@ export const zh = {
   // Loading / recalc status
   appClosureActive: '{count}个公式实时重算（闭包模式）；其余部分按需流式加载。',
   appRecalcPartial: '公式已按你的编辑重算——{count}个保留了缓存值（回退引擎不支持的函数）。',
+  appHeldValues: '部分公式显示的是Excel上次计算的值。Excel打开保存的文件时会重新计算这些公式。',
   appRecalcDone: '公式已按你的编辑重算（{count}个单元格，引擎回退）。',
   appIndexing: '正在索引{name}：{rows}行就绪。',
   appStreamingRows: '正在流式加载{name}：{rows}行可用。',

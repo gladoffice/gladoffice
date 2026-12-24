@@ -328,6 +328,8 @@ export const ko = {
     '통합 문서를 저장한 후 다시 열면 복사본에 차트, 그림, 도형이 현재 파일에 있는 상태 그대로 표시됩니다.',
   appDuplicateScopedNames:
     '이 시트에는 시트 범위로 정의된 이름이 있어 아직 시트 복제를 지원하지 않습니다.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     '전체 열 이동은 가져온 통합 문서에 아직 저장할 수 없습니다 — 전체 행 이동은 지원됩니다.',
   // Preview / apply / undo
@@ -675,6 +677,8 @@ export const ko = {
     '수식 {count}개를 실시간으로 다시 계산합니다(클로저 모드). 나머지는 필요할 때 스트리밍 방식으로 로드됩니다.',
   appRecalcPartial:
     '편집에 따라 수식을 다시 계산했습니다 — {count}개는 캐시된 값을 유지했습니다(대체 엔진이 지원하지 않는 함수).',
+  appHeldValues:
+    '일부 수식은 Excel에서 마지막으로 계산한 값을 표시합니다. 저장한 파일을 Excel에서 열면 다시 계산됩니다.',
   appRecalcDone: '편집에 따라 수식을 다시 계산했습니다({count}개 셀, 엔진 대체).',
   appIndexing: '{name}의 인덱스를 만드는 중: {rows}행 준비됨.',
   appStreamingRows: '{name}을(를) 스트리밍하는 중: {rows}행 사용 가능.',

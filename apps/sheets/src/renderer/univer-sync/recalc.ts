@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import type { WorkbookRangeResult } from '../../shared/desktop-api'
 import { changesStructure, isSheetRemoved, toRecalcUserInput } from '../edit-journal'
 import { cellKey, recalcReadRanges, closureFetchRanges } from '../formula-closure'
 import { t } from '../i18n/locale'
+import { heldCells } from '../held-cells'
 import {
   type UniverRuntime,
   type LazyWorkbookState,
@@ -41,27 +43,35 @@ export function recalcOverBudgetAtOpen(
   return (fileBytes ?? 0) > RECALC_MAX_FILE_BYTES || gridCellCount > RECALC_MAX_GRID_CELLS
 }
 
+const told = new WeakSet<LazyWorkbookState>()
+
 /// IronCalc fallback: when closure mode gave up on a streamed workbook, the
 /// pending edits still recalculate — in the sidecar, against the on-disk
 /// file — and the formula cells' engine values overlay the viewport.
+/// Where the grid computes, it says once for the workbook that it holds values.
 export function queueFormulaRecalc(
   runtime: UniverRuntime,
   lazyWorkbookRef: { current: LazyWorkbookState | null },
   setMessage: (message: string) => void,
 ): void {
   const state = lazyWorkbookRef.current
-  if (!state || state.formulaMode || state.closure.status !== 'unavailable') return
   // minimal states (tests, partial teardown) may carry no recalc slot
-  if (!state.recalc || state.recalc.failures >= RECALC_MAX_FAILURES) return
-  if (state.recalc.engineOverBudget) return
-  // The engine loads the file from disk; session structural edits would
-  // desync every coordinate — fail soft to cached values.
-  if ([...state.editJournal.structuralOps.values()].some(changesStructure)) return
+  if (!state?.recalc || told.has(state)) return
+  if (!state.formulaMode) {
+    if (state.closure.status !== 'unavailable') return
+    if (state.recalc.failures >= RECALC_MAX_FAILURES || state.recalc.engineOverBudget) return
+    // The engine loads the file from disk; session structural edits would
+    // desync every coordinate — fail soft to cached values.
+    if ([...state.editJournal.structuralOps.values()].some(changesStructure)) return
+  }
   if (state.recalc.timer) clearTimeout(state.recalc.timer)
   state.recalc.timer = setTimeout(() => {
     state.recalc.timer = null
     if (lazyWorkbookRef.current !== state) return
-    void runFormulaRecalc(runtime, lazyWorkbookRef, state, setMessage)
+    if (!state.formulaMode)
+      return void runFormulaRecalc(runtime, lazyWorkbookRef, state, setMessage)
+    told.add(state)
+    if (heldCells(runtime, state).length > 0) setMessage(t('appHeldValues'))
   }, RECALC_DEBOUNCE_MS)
 }
 
@@ -108,12 +118,12 @@ async function recalcFormulaCellKeys(
   return keys
 }
 
-/// Keep the formula text around for the formula bar — the closure may
+/// Keep the file's formula text around for the formula bar — the closure may
 /// still give up, and the recalc overlay only carries values.
 export function storeFormulaText(
   state: LazyWorkbookState,
   sheetId: string,
-  cells: readonly { row: number; column: number; formula?: string | undefined }[],
+  cells: WorkbookRangeResult['cells'],
 ): void {
   let bySheet = state.formulaText.get(sheetId)
   if (!bySheet) {
@@ -124,7 +134,12 @@ export function storeFormulaText(
   // dropping the store only costs formula-bar text for long-unseen cells.
   if (bySheet.size > 200_000) bySheet.clear()
   for (const cell of cells) {
-    if (cell.formula) bySheet.set(`${cell.row}:${cell.column}`, cell.formula)
+    if (!cell.formula) continue
+    bySheet.set(`${cell.row}:${cell.column}`, cell.formula)
+    if (cell.arrayRef) {
+      const arrays = state.arrayFormulas.get(sheetId) ?? new Map<string, string>()
+      state.arrayFormulas.set(sheetId, arrays.set(`${cell.row}:${cell.column}`, cell.formula))
+    }
   }
 }
 

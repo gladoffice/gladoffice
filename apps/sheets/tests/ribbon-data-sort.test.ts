@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 import JSZip from 'jszip'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { FormulaReorderController } from '@univerjs/sheets-formula-ui'
 import { UniverSheetsSortPlugin } from '@univerjs/sheets-sort'
 import '@univerjs/sheets-sort/facade'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -27,7 +28,13 @@ const fixtures: ReturnType<typeof ribbonOpsFixture>[] = []
 function fixture(sort = false) {
   const f = ribbonOpsFixture(
     true,
-    sort ? (univer) => univer.registerPlugin(UniverSheetsSortPlugin) : undefined,
+    sort
+      ? (univer) => {
+          univer.registerPlugin(UniverSheetsSortPlugin)
+          // of the formula plugin's screen part: a sort is told to the journal through it
+          univer.__getInjector().add([FormulaReorderController])
+        }
+      : undefined,
   )
   fixtures.push(f)
   return f

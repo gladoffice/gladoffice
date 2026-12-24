@@ -13,7 +13,7 @@ import {
   usesLocaleDependentFunction,
   type ClosureSheetInput,
 } from '../src/renderer/formula-closure'
-import { formulaKeepsCache } from '../src/renderer/univer-sync'
+import { engineLacksFormula } from '../src/renderer/univer-sync'
 
 const sheet = (
   id: string,
@@ -83,6 +83,19 @@ describe('containsUnresolvedNames', () => {
     expect(containsUnresolvedNames('CONCAT("[1]",A1)')).toBe(false)
   })
 
+  it('flags an array read by its first cell, not an error or a text', () => {
+    expect(containsUnresolvedNames('SUM(G1#)')).toBe(true)
+    expect(containsUnresolvedNames('SUM(Data!$G$1#*2)')).toBe(true)
+    expect(containsUnresolvedNames('IF(A1=#N/A,"G1#",-#DIV/0!)')).toBe(false)
+  })
+
+  it('knows deleted references, and the names it is told', () => {
+    expect(containsUnresolvedNames("IF(#REF!>'My data'!#REF!,Data!#REF!,1E5)")).toBe(false)
+    const known = (name: string) => name.toLowerCase() === 'rate'
+    expect(containsUnresolvedNames("Rate * 2+'My data'!RATE", known)).toBe(false)
+    expect(containsUnresolvedNames('Rate*Other', known)).toBe(true)
+  })
+
   it('flags path-qualified external-workbook references (issue 235)', () => {
     expect(containsUnresolvedNames("'C:\\data\\[source.xlsx]Sheet1'!A1*2")).toBe(true)
     expect(containsUnresolvedNames('[source.xlsm]Sheet1!A1')).toBe(true)
@@ -91,24 +104,24 @@ describe('containsUnresolvedNames', () => {
   })
 })
 
-describe('formulaKeepsCache', () => {
+describe('engineLacksFormula', () => {
   it('keeps the cached value for Google Sheets __xludf exports (prod_016)', () => {
     // Recalculating turns the float-repr fallback literal (46235.0) into a
     // string the numfmt layer skips; the cached <v> is the computed value.
-    expect(formulaKeepsCache('IFERROR(__xludf.DUMMYFUNCTION("""COMPUTED_VALUE"""),46235.0)')).toBe(
+    expect(engineLacksFormula('IFERROR(__xludf.DUMMYFUNCTION("""COMPUTED_VALUE"""),46235.0)')).toBe(
       true,
     )
-    expect(formulaKeepsCache('IFERROR(__xludf.DUMMYFUNCTION("X"),"✖")')).toBe(true)
+    expect(engineLacksFormula('IFERROR(__xludf.DUMMYFUNCTION("X"),"✖")')).toBe(true)
   })
 
   it('recalculates ordinary formulas', () => {
-    expect(formulaKeepsCache('SUM(A1:A5)')).toBe(false)
+    expect(engineLacksFormula('SUM(A1:A5)')).toBe(false)
   })
 
   it('keeps the cached value for locale-dependent functions (prod_039)', () => {
     // ko file: cached hangul numerals + ₩; the engine would emit zh + $.
-    expect(formulaKeepsCache('="금액 "&NUMBERSTRING(B2,1)&"원 ("&DOLLAR(B2,0)&")"')).toBe(true)
-    expect(formulaKeepsCache('dollar(A1)')).toBe(true)
+    expect(engineLacksFormula('="금액 "&NUMBERSTRING(B2,1)&"원 ("&DOLLAR(B2,0)&")"')).toBe(true)
+    expect(engineLacksFormula('dollar(A1)')).toBe(true)
     expect(usesLocaleDependentFunction('NUMBERSTRING (A1,2)')).toBe(true)
   })
 

@@ -53,6 +53,7 @@ import { installCrossHighlight } from '../cross-highlight'
 import { installLineMoves } from '../line-moves'
 import { isSelectionDrag } from '../ai/selection-ask'
 import {
+  GRID_CONFIG,
   SET_RANGE_VALUES_MUTATION,
   SET_NUMFMT_MUTATION,
   REMOVE_NUMFMT_MUTATION,
@@ -75,7 +76,9 @@ import {
 import { installCachedValueFallbackInterceptor } from '../formula-cached-fallback'
 import { installSupportedFunctionProbe } from '../function-registry-probe'
 import { installCellFilenameFunction } from '../cell-function'
+import { installFormatRules } from '../format-rules'
 import { installFormulaLexerFix } from '../formula-lexer-fix'
+import { installTableReferences } from '../table-references'
 import { installErrorValueAlignment } from '../error-value-align'
 import { installCellWriteRule } from '../cell-write-rule'
 import { installMultilineText } from '../multiline-text'
@@ -86,6 +89,7 @@ import { installCfFormulaFold } from '../cf-formula-fold'
 import { installSheetRenameFix } from '../sheet-rename-fix'
 import { installArrowCollapse } from '../arrow-collapse-fix'
 import { installCtrlDragFill } from '../ctrl-drag-fill'
+import { installHeldFormulas } from '../held-formulas'
 import { installContextSubmenuReopenFix } from '../context-submenu-reopen-fix'
 import { installUniverMenuFit } from '../univer-menu-fit'
 import { installMenuInputEnter } from '../menu-input-enter'
@@ -123,7 +127,7 @@ import {
   installInvalidDataMarkerSuppression,
   installStopAlertTitle,
 } from '../data-validation-marker'
-import { installFormulaNullResultFix } from '../formula-null-result'
+import { installFormulaResults } from '../formula-null-result'
 import { installNumberFormatFix } from '../numfmt-fix'
 import { installRegionTyping } from '../region-typing'
 import { installValidationDates } from '../validation-dates'
@@ -246,9 +250,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
           zoomSlider: false,
         },
         statusBarStatistic: true,
-        // OOXML resolves style defaults as cell over row over column; the
-        // render skeleton defaults to column-wins unless this flag is set.
-        sheets: { isRowStylePrecedeColumnStyle: true },
+        sheets: GRID_CONFIG,
       }),
       UniverSheetsDrawingPreset(),
       UniverSheetsConditionalFormattingPreset(),
@@ -361,6 +363,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // Hold the formula engine's per-chunk recalculation while file data streams
   // in; one merged cycle follows once the chunks stop.
   installFormulaStreamHold(runtime)
+  installFormatRules(runtime)
   // Pull any shell-queued workbook ourselves: the shell's 'open' nudge loop
   // gives up after 30s, and on slow dev cold starts Univer mounts later than
   // that — the tab would strand as a blank in-memory workbook (no save, no
@@ -464,6 +467,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // Escaped quotes ("") no longer shift lexer indices and silently
   // rewrite committed formulas.
   const formulaLexerFixDisposable = installFormulaLexerFix(runtime)
+  installTableReferences(runtime, lazyWorkbookRef)
   const lineMovesDisposable = installLineMoves(runtime)
   // Renaming a sheet to a case variant of itself is not a duplicate.
   const sheetRenameFixDisposable = installSheetRenameFix()
@@ -473,6 +477,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // then move one step (Excel), instead of stepping past the range edge.
   const arrowCollapseDisposable = installArrowCollapse(runtime)
   const ctrlDragFillDisposable = installCtrlDragFill(runtime)
+  installHeldFormulas(runtime, lazyWorkbookRef)
   // A context-menu submenu re-hovered within Univer's close delay stays
   // invisible; re-trigger its positioning (gladoffice#337).
   const contextSubmenuReopenDisposable = installContextSubmenuReopenFix()
@@ -521,7 +526,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const cfDisplayKeyDisposable = installCfDisplayKeyCompare(runtime)
   // Empty-value formula results (IFERROR/IF/CHOOSE over blank refs)
   // display as 0 like Excel.
-  const nullResultDisposable = installFormulaNullResultFix(runtime)
+  installFormulaResults(runtime, lazyWorkbookRef)
   // Copy/cut load their selection into the lazy window first so streamed
   // workbooks don't serialize blanks for never-viewed rows.
   const copyMaterializeDisposable = installCopyMaterialize(runtime, lazyWorkbookRef, setMessage)
@@ -927,7 +932,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     formatPainterDisposable.dispose()
     cfFormulaFoldDisposable.dispose()
     cfDisplayKeyDisposable.dispose()
-    nullResultDisposable.dispose()
     copyMaterializeDisposable.dispose()
     statusBarFileStatsDisposable.dispose()
     statusBarStatsFilterRef.current?.dispose()

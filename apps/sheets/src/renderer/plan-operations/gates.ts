@@ -10,14 +10,16 @@ import type {
   WorkbookOperation,
   PrimitiveOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import {
-  shiftCellArea,
-  StructuralShiftError,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
-import { type LazyWorkbookState, pivotSourceSheetName, type UniverRuntime } from '../univer-state'
+import { tablesNow } from '../table-references'
+import {
+  isWholeInGrid,
+  type LazyWorkbookState,
+  pivotSourceSheetName,
+  type UniverRuntime,
+} from '../univer-state'
 
 /** A find_replace over cells an earlier op in the batch writes. Its per-cell
  * expansion reads the grid before the batch, so it would overwrite that
@@ -162,8 +164,7 @@ export function lazyGateFailure(
       operation.op === 'delete_cells' ||
       operation.op === 'subtotal' ||
       operation.op === 'goal_seek') &&
-    !isAddedSheet &&
-    (!state.formulaMode || !state.flags.preloadComplete)
+    !isWholeInGrid(state, sheetId)
   ) {
     return {
       reason: `${operation.op} needs the whole workbook loaded with live formulas — retry after loading completes; a workbook too large to load fully cannot do this.`,
@@ -216,7 +217,7 @@ export function lazyGateFailure(
     return null
   }
   if (FILTER_GATED_OPS.has(operation.op)) {
-    if (!isAddedSheet && (!state.formulaMode || !state.flags.preloadComplete)) {
+    if (!isWholeInGrid(state, sheetId)) {
       return state.formulaMode
         ? {
             reason:
@@ -250,15 +251,19 @@ export function lazyGateFailure(
   }
   // Same data-dependency gate as the ribbon's Remove Duplicates: partially
   // streamed rows would dedupe against data that is not in the grid.
-  if (
-    operation.op === 'remove_duplicates' &&
-    !isAddedSheet &&
-    (!state.formulaMode || !state.flags.preloadComplete)
-  ) {
+  if (operation.op === 'remove_duplicates' && !isWholeInGrid(state, sheetId)) {
     return {
       reason:
         'Remove Duplicates needs the whole workbook loaded — retry after loading completes; a workbook too large to load fully cannot remove duplicates.',
       messageKey: 'appDedupeNeedsFullLoad',
+    }
+  }
+  // while a smaller workbook loads, the copy waits
+  if (operation.op === 'duplicate_sheet' && !isAddedSheet && !state.formulaMode) {
+    return {
+      reason:
+        'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+      messageKey: 'appDuplicateNeedsFullLoad',
     }
   }
   const formats =
@@ -277,37 +282,22 @@ export function lazyGateFailure(
 }
 
 /// Name of the first table (file or added this session) whose range
-/// intersects `bounds` on the sheet, or null. File tables move through the
-/// journaled structural ops by the same rule shiftTablePart applies at save
-/// (not fileRangeToScreenRange, which drops rows inserted inside the table);
-/// session-added tables are recorded in current coordinates already.
+/// intersects `bounds` on the sheet, or null.
 export function tableOverlapping(
   state: LazyWorkbookState,
   sheetId: string,
   bounds: RangeBounds,
 ): string | null {
-  const overlaps = (area: RangeBounds): boolean =>
-    bounds.startRow <= area.endRow &&
-    bounds.endRow >= area.startRow &&
-    bounds.startColumn <= area.endColumn &&
-    bounds.endColumn >= area.startColumn
-  const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-  for (const table of sheetMeta?.tables ?? []) {
-    let area: RangeBounds | null
-    try {
-      area = shiftCellArea(table.range, ops)
-    } catch (error) {
-      // a torn table already dooms the save; refusing here keeps the gate honest
-      if (error instanceof StructuralShiftError) return table.name ?? '(unnamed)'
-      throw error
-    }
-    if (area !== null && overlaps(area)) return table.name ?? '(unnamed)'
-  }
-  for (const table of state.editJournal.tableAdds) {
-    if (table.sheetId === sheetId && overlaps(table.area)) return table.name
-  }
-  return null
+  const table = tablesNow(state).find(
+    ({ sheetId: on, area }) =>
+      on === sheetId &&
+      area &&
+      bounds.startRow <= area.endRow &&
+      bounds.endRow >= area.startRow &&
+      bounds.startColumn <= area.endColumn &&
+      bounds.endColumn >= area.startColumn,
+  )
+  return table ? table.name || '(unnamed)' : null
 }
 
 /** Model-facing reasons for the Edit PivotTable refusals. */

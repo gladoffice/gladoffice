@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: Apache-2.0
+// Table references (docs/spec/editors/spreadsheet.md, Table references): the person and the file
+// have `Items[Cost]`, the engine computes the cells it stands for now.
+import { ICommandService } from '@univerjs/core'
+import { ISuperTableService } from '@univerjs/engine-formula'
+import { decodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { areaText, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { isCellMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
+import { editTableReferences, tableRequest } from '@gladoffice/xlsx-gateway/glad/table-references'
+import { START_MUTATION } from './calc-options'
+import type { EditJournal } from './edit-journal'
+import { nameNow } from './moved-file-state'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+
+type TableNow = ReturnType<typeof tablesNow>[number]
+/** The column of the sheet a name stands for; null when it is deleted. */
+type Column = readonly [name: string, at: number | null]
+interface EngineTable extends TableNow {
+  readonly sheet: string
+  readonly columns: ReadonlyMap<string, number | null>
+}
+
+/** Of the open workbook, by name; all names in lower case. */
+let tables: ReadonlyMap<string, EngineTable> = new Map()
+
+/** Where a table of the file and each of its columns stand; null when they are deleted. */
+function placeNow({ sheets, structuralOps }: EditJournal, sheetId: string, range: Area) {
+  let area: Area | null = sheets.removed.has(sheetId) ? null : range
+  let columns = Array.from({ length: range.endColumn - range.startColumn + 1 }, (_, at) => {
+    const column = range.startColumn + at
+    return { ...range, startColumn: column, endColumn: column } as Area | null
+  })
+  for (const op of structuralOps.get(sheetId) ?? []) {
+    const after: Area | null = area && shiftCellArea(area, [op])
+    if (!area || !after) return null
+    // cells that move by themselves take the table along only when they are all of it
+    if (!isCellMove(op) || areaText(after) !== areaText(area))
+      columns = columns.map((column) => column && shiftCellArea(column, [op]))
+    area = after
+  }
+  return area && { area, columns: columns.map((column) => column?.startColumn ?? null) }
+}
+
+/** The tables of the file and of the session as they are now; one that is deleted has no `area`. */
+export function tablesNow({ file, editJournal }: LazyWorkbookState) {
+  return [
+    ...file.sheets.flatMap(({ id: sheetId, tables: inFile }) =>
+      inFile.map(({ name = '', range, columns = [], headerRowCount, totalsRowCount }) => {
+        const now = placeNow(editJournal, sheetId, range)
+        const counts = { headers: headerRowCount, totals: totalsRowCount ?? 0 }
+        const known = columns.map(
+          (column, at) => [decodeXlsxEscapes(column), now?.columns[at] ?? null] as Column,
+        )
+        return { name, sheetId, area: now?.area, ...counts, known, isNew: false }
+      }),
+    ),
+    ...editJournal.tableAdds.map(({ sheetId, name, area, columnNames }) => ({
+      name,
+      sheetId,
+      area: editJournal.sheets.removed.has(sheetId) ? undefined : area,
+      headers: 1,
+      totals: 0,
+      known: columnNames.map((column, at) => [column, area.startColumn + at] as Column),
+      isNew: true,
+    })),
+  ]
+}
+
+/** The table with the headers the grid has. A formula of the file has the names of the file, also
+ *  after a header was changed. */
+function forEngine(runtime: UniverRuntime, state: LazyWorkbookState, table: TableNow): EngineTable {
+  const { sheetId, area, headers, known, isNew } = table
+  const cells = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)?.getSheet()
+  const written: Column[] = []
+  for (let at = area?.startColumn ?? 1; headers > 0 && at <= (area?.endColumn ?? 0); at += 1) {
+    const cell = cells?.getCellRaw(area!.startRow, at)
+    const text = cell?.p?.body?.dataStream.replace(/\r\n$/, '') ?? String(cell?.v ?? '')
+    written.push([text.replace(/\r/g, '\n'), at])
+  }
+  // of two equal names the first counts
+  const names = (isNew ? [...written, ...known] : [...known, ...written]).reverse()
+  const columns = new Map(names.map(([name, at]) => [name.toLowerCase(), at]))
+  return { ...table, sheet: nameNow(state, sheetId), columns }
+}
+
+/** The engine's own reference to a table's row reads the row of its formula: a table over a whole
+ *  sheet, whose columns are named by their number. Univer takes no '_' in its name. */
+const rowsOf = (sheetId: string) => `GladofficeRows${sheetId.replace(/[^A-Za-z0-9]/g, 'Z')}`
+const ROW_REFERENCE = /GladofficeRows\w+\[\[.*?\]\]/g
+/** `Items[[#Headers],[Cost]]:[@Cost]`: a range from one reference to another. */
+const JOINED = /\]\s*:\s*[^\s[]|:\s*[\p{L}_][\p{L}\p{N}_.]*\[/u
+const EVERY_COLUMN = new Map(Array.from({ length: 16_384 }, (_, at) => [`c${at}`, at]))
+
+/** The formula with the cells its table references stand for; `used` gets the tables. */
+export function expandTables(formula: string, used?: Set<string>): string {
+  if (tables.size === 0) return formula
+  return editTableReferences(formula, (name, asked) => {
+    const table = tables.get(name.toLowerCase())
+    const { parts, columns: names } = tableRequest(asked)
+    if (!table || names.some((column) => !table.columns.has(column))) return undefined
+    used?.add(table.name)
+    const { sheet, sheetId, area } = table
+    const asks = names.map((column) => table.columns.get(column)!)
+    if (!area || asks.includes(null as never)) return '#REF!'
+    const columns = asks.length > 0 ? asks : [area.startColumn, area.endColumn]
+    const [startColumn, endColumn] = [Math.min(...columns), Math.max(...columns)]
+    if (parts.includes('#this row'))
+      return `${rowsOf(sheetId)}[[#This Row],[c${startColumn}]:[c${endColumn}]]`
+    const [first, last] = [area.startRow + table.headers, area.endRow - table.totals]
+    const rows = (parts.length > 0 ? parts : ['#data']).map(
+      (part) =>
+        ({
+          '#all': [area.startRow, area.endRow],
+          '#data': [first, last],
+          '#headers': [area.startRow, first - 1],
+          '#totals': [last + 1, area.endRow],
+        })[part],
+    )
+    if (rows.includes(undefined)) return undefined
+    const startRow = Math.min(...rows.map((row) => row![0]!))
+    const endRow = Math.max(...rows.map((row) => row![1]!))
+    if (startRow > endRow) return '#REF!'
+    const cells = areaText({ startRow, endRow, startColumn, endColumn })
+    return `${formatSheetQualifier(sheet)}!${cells.replace(/[A-Z]+|\d+/g, '$$$&')}`
+  })
+}
+
+/** The formula for who asks whether the engine can read it; it cannot join table references. */
+export const withoutTables = (formula: string): string =>
+  JOINED.test(formula) ? formula : expandTables(formula).replace(ROW_REFERENCE, 'A1')
+
+/** Finds the tables anew; the names of those that changed. */
+export function readTables(runtime: UniverRuntime, state: LazyWorkbookState | null): string[] {
+  const before = tables
+  const now = state ? tablesNow(state).map((table) => forEngine(runtime, state, table)) : []
+  tables = new Map(now.map((table) => [table.name.toLowerCase(), table]))
+  const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
+  const service = runtime.univer.__getInjector().get(ISuperTableService)
+  for (const { sheetId } of now)
+    if (unitId && !service.getTable(unitId, rowsOf(sheetId)))
+      service.registerTable(unitId, rowsOf(sheetId), {
+        sheetId,
+        range: { startRow: 0, endRow: 1_048_575, startColumn: 0, endColumn: 16_383 },
+        titleMap: EVERY_COLUMN,
+      })
+  const text = (table?: EngineTable) => table && JSON.stringify([table, [...table.columns]])
+  return [...new Map([...before, ...tables])]
+    .filter(([key]) => text(before.get(key)) !== text(tables.get(key)))
+    .map(([, { name }]) => name)
+}
+
+/** Has the engine read a formula anew when a table it names has moved or changed. To be installed
+ *  after the hooks that hold a calculation back: a change is told once. */
+export function installTableReferences(
+  runtime: UniverRuntime,
+  stateRef: { readonly current: LazyWorkbookState | null },
+): void {
+  runtime.univer
+    .__getInjector()
+    .get(ICommandService)
+    .beforeCommandExecuted(({ id, params }) => {
+      const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
+      if (id !== START_MUTATION || !unitId) return
+      const changed = readTables(runtime, stateRef.current)
+      if (changed.length === 0) return
+      const start = params as { dirtyDefinedNameMap?: Record<string, Record<string, string>> }
+      const names = ((start.dirtyDefinedNameMap ??= {})[unitId] ??= {})
+      for (const name of changed) names[name] = '1'
+    })
+}

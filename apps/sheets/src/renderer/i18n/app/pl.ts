@@ -346,6 +346,8 @@ export const pl = {
     'Kopia pokaże swoje wykresy, obrazy i kształty po zapisaniu i ponownym otwarciu skoroszytu — w takiej postaci, w jakiej są teraz w pliku.',
   appDuplicateScopedNames:
     'Ten arkusz zawiera nazwy zdefiniowane o zasięgu arkusza — jego duplikowanie nie jest jeszcze obsługiwane.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Przenoszenia całych kolumn nie można jeszcze zapisać w zaimportowanych skoroszytach — przenoszenie całych wierszy jest już obsługiwane.',
   appNoWorkbookOpen: 'Żaden skoroszyt nie jest otwarty.',
@@ -694,6 +696,8 @@ export const pl = {
     '{count} formuł jest przeliczanych na żywo (tryb domknięcia); reszta skoroszytu jest ładowana strumieniowo na żądanie.',
   appRecalcPartial:
     'Formuły przeliczono na podstawie Twoich zmian — {count} zachowało wartości z pamięci podręcznej (funkcje nieobsługiwane przez silnik zastępczy).',
+  appHeldValues:
+    'Niektóre formuły pokazują wartość z ostatniego obliczenia w programie Excel. Excel obliczy je ponownie po otwarciu zapisanego pliku.',
   appRecalcDone:
     'Formuły przeliczono na podstawie Twoich zmian ({count} komórek, silnik zastępczy).',
   appIndexing: 'Indeksowanie {name}: {rows} wierszy gotowych.',

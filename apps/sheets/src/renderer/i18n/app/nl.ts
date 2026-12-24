@@ -345,6 +345,8 @@ export const nl = {
     'De kopie toont de grafieken, afbeeldingen en vormen nadat de werkmap is opgeslagen en opnieuw is geopend, zoals ze nu in het bestand staan.',
   appDuplicateScopedNames:
     'Dit blad bevat gedefinieerde namen op bladniveau — dupliceren wordt nog niet ondersteund.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Het verplaatsen van hele kolommen kan nog niet worden opgeslagen in geïmporteerde werkmappen — het verplaatsen van hele rijen wordt wel ondersteund.',
   appNoWorkbookOpen: 'Er is geen werkmap geopend.',
@@ -703,6 +705,8 @@ export const nl = {
     '{count} formules worden live opnieuw berekend (afhankelijkheidsmodus); de rest van de werkmap wordt op aanvraag streamend geladen.',
   appRecalcPartial:
     'Formules opnieuw berekend op basis van uw bewerkingen — {count} behielden waarden uit de cache (functies die de terugvalengine mist).',
+  appHeldValues:
+    'Sommige formules tonen hun waarde van de laatste berekening in Excel. Excel berekent ze opnieuw wanneer het het opgeslagen bestand opent.',
   appRecalcDone:
     'Formules opnieuw berekend op basis van uw bewerkingen ({count} cellen, terugvalengine).',
   appIndexing: '{name} wordt geïndexeerd: {rows} rijen gereed.',

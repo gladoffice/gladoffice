@@ -363,6 +363,8 @@ export const fr = {
     'La copie affichera ses graphiques, images et formes après l’enregistrement et la réouverture du classeur, tels qu’ils sont actuellement dans le fichier.',
   appDuplicateScopedNames:
     'Cette feuille contient des noms définis limités à la feuille — sa duplication n’est pas encore prise en charge.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Le déplacement de colonnes entières ne peut pas encore être enregistré dans les classeurs importés — le déplacement de lignes entières est pris en charge.',
   appNoWorkbookOpen: "Aucun classeur n'est ouvert.",
@@ -730,6 +732,8 @@ export const fr = {
     '{count} formules se recalculent en direct (mode dépendances) ; le reste du classeur est chargé en flux à la demande.',
   appRecalcPartial:
     'Formules recalculées selon vos modifications — {count} ont conservé leurs valeurs en cache (fonctions absentes du moteur de secours).',
+  appHeldValues:
+    'Certaines formules affichent la valeur du dernier calcul effectué dans Excel. Excel les recalcule à l’ouverture du fichier enregistré.',
   appRecalcDone:
     'Formules recalculées selon vos modifications ({count} cellules, moteur de secours).',
   appIndexing: 'Indexation de {name} : {rows} lignes prêtes.',

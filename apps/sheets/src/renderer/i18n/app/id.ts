@@ -327,6 +327,8 @@ export const id = {
     'Salinan akan menampilkan bagan, gambar, dan bentuknya setelah buku kerja disimpan dan dibuka kembali, sebagaimana yang ada di file saat ini.',
   appDuplicateScopedNames:
     'Lembar ini memiliki nama terdefinisi berlingkup lembar — menduplikasinya belum didukung.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Memindahkan seluruh kolom belum dapat disimpan pada buku kerja yang diimpor — memindahkan seluruh baris sudah didukung.',
   appNoWorkbookOpen: 'Tidak ada buku kerja yang terbuka.',
@@ -670,6 +672,8 @@ export const id = {
     '{count} rumus dihitung ulang secara langsung (mode klosur); sisa buku kerja dimuat secara streaming sesuai kebutuhan.',
   appRecalcPartial:
     'Rumus dihitung ulang dari pengeditan Anda — {count} mempertahankan nilai cache (fungsi yang tidak ada di mesin cadangan).',
+  appHeldValues:
+    'Beberapa rumus menampilkan nilai dari penghitungan terakhir di Excel. Excel menghitungnya lagi saat membuka file yang disimpan.',
   appRecalcDone: 'Rumus dihitung ulang dari pengeditan Anda ({count} sel, mesin cadangan).',
   appIndexing: 'Mengindeks {name}: {rows} baris siap.',
   appStreamingRows: 'Memuat {name} secara streaming: {rows} baris tersedia.',

@@ -4,7 +4,7 @@ import {
   renameSheetInFormula,
   renameSheetInLinkTarget,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
-import type { RangeMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { isCellMove, type CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type {
   WorkbookBulkConstantFill,
   WorkbookChartEdit,
@@ -16,6 +16,7 @@ import type {
   WorkbookTableAdd,
   WorkbookVisualObject,
 } from '../shared/desktop-api'
+import { replayedSheets } from './edit-journal-moves'
 import type { SparklineAddEntry, VisualEditEntry } from './edit-journal-visuals'
 export {
   recordChartEdit,
@@ -42,11 +43,9 @@ export {
   swapPosition,
   shiftVisualForStructuralOp,
   movedWith,
-  moveLinks,
-  removeStructuralOp,
   recordStructuralOp,
-  toSaveStructuralOps,
 } from './edit-journal-structure'
+export { removeStructuralOp, toSaveStructuralOps } from './edit-journal-moves'
 export {
   recordSetRangeValues,
   recordSetNumfmt,
@@ -116,7 +115,8 @@ export type CellMove =
     }
 
 export type StructuralJournalOp =
-  | RangeMove
+  /// `toSheet` is an id here
+  | CellMoveOp
   | {
       readonly kind: 'insert-rows' | 'remove-rows' | 'insert-cols' | 'remove-cols'
       readonly index: number
@@ -171,10 +171,10 @@ export type StructuralJournalOp =
       readonly collapsed?: boolean
     }
 
-/// Whether ops moved the sheet's rows, columns or merges away from the file's: a moved
-/// block is in the journal cell by cell, so the file's other cells are where they were.
+/// Whether ops moved the sheet's rows, columns or merges away from the file's; whether cells
+/// moved by themselves is hasMovedCells (file-cells.ts).
 export const changesStructure = (ops: readonly StructuralJournalOp[] | undefined): boolean =>
-  ops?.some((op) => op.kind !== 'move-range') ?? false
+  ops?.some((op) => !isCellMove(op)) ?? false
 
 /// Normalized sheet-level operations. Removing a sheet only marks it (its
 /// cell entries stay, so an undo that re-inserts the sheet loses nothing);
@@ -245,6 +245,11 @@ export interface EditJournal {
   /// external), or null for a removed link. Coordinates live in the same
   /// post-operation space as cell entries.
   readonly hyperlinks: Map<string, Map<string, string | null>>
+  /// The file's own links as far as they are read, in the same space; never saved.
+  readonly fileLinks: Map<string, Map<string, string>>
+  /// Blocks that came from another sheet, by the sheet that got them; the operation itself
+  /// stands in the list of the sheet they left.
+  readonly arrivals: Map<string, CellMoveOp[]>
   /// sheetId → accumulated Page Layout settings; only fields the user touched
   /// this session are present, everything else stays verbatim in the file.
   readonly pageSetup: Map<string, PageSetupJournalState>
@@ -353,6 +358,8 @@ export function createEditJournal(): EditJournal {
     theme: {},
     definedNames: { dirty: false },
     hyperlinks: new Map(),
+    fileLinks: new Map(),
+    arrivals: new Map(),
     pageSetup: new Map(),
     noteDirty: new Set(),
     pivotCacheRefresh: new Set(),
@@ -537,6 +544,10 @@ export function recordSheetDuplicate(
   if (sourceLinks && sourceLinks.size > 0) {
     journal.hyperlinks.set(sheetId, new Map(sourceLinks))
   }
+  const fileLinks = journal.fileLinks.get(sourceSheetId)
+  if (fileLinks) journal.fileLinks.set(sheetId, new Map(fileLinks))
+  const arrivals = journal.arrivals.get(sourceSheetId)
+  if (arrivals) journal.arrivals.set(sheetId, [...arrivals])
   const sourceOps = journal.structuralOps.get(sourceSheetId)
   if (sourceOps && sourceOps.length > 0) {
     journal.structuralOps.set(sheetId, [...sourceOps])
@@ -609,11 +620,13 @@ export function recordSheetRename(
 /// case, other workbooks untouched).
 function renameSheetInJournal(journal: EditJournal, before: string, after: string): void {
   for (const cells of journal.cells.values()) {
-    for (const [key, entry] of cells) {
-      if (entry.formula === undefined) continue
-      const formula = renameSheetInFormula(entry.formula, before, after)
-      if (formula !== entry.formula) cells.set(key, { ...entry, formula })
-    }
+    for (const [key, entry] of cells)
+      cells.set(
+        key,
+        entry.formula === undefined
+          ? entry
+          : { ...entry, formula: renameSheetInFormula(entry.formula, before, after) },
+      )
   }
   for (const links of journal.hyperlinks.values()) {
     for (const [key, target] of links) {
@@ -661,9 +674,10 @@ export function sheetOpCount(journal: EditJournal): number {
 
 export function toSaveSheetOps(journal: EditJournal): WorkbookSheetOp[] {
   const { added, removed, renamed, hidden, orderDirty } = journal.sheets
+  const replayed = replayedSheets(journal)
   const ops: WorkbookSheetOp[] = []
   for (const [sheetId, sheet] of added) {
-    if (removed.has(sheetId)) continue
+    if (removed.has(sheetId) && !replayed.has(sheetId)) continue
     const source =
       sheet.sourceSheetId === undefined
         ? undefined
@@ -675,7 +689,7 @@ export function toSaveSheetOps(journal: EditJournal): WorkbookSheetOp[] {
     )
   }
   for (const sheetId of removed) {
-    if (!added.has(sheetId)) ops.push({ kind: 'remove-sheet', sheetId })
+    if (!added.has(sheetId) || replayed.has(sheetId)) ops.push({ kind: 'remove-sheet', sheetId })
   }
   for (const [sheetId, newName] of renamed) {
     if (!removed.has(sheetId)) ops.push({ kind: 'rename-sheet', sheetId, newName })
@@ -693,6 +707,19 @@ interface BulkConstantFillRecord {
   /// must put them back or undoing the fill would also revert the clear/copy
   /// that preceded it.
   readonly purgedCells: JournalEntry[]
+}
+
+/// The entry with only its styling; null when it has none.
+function withoutContent({ row, column, style, styleReset }: JournalEntry): JournalEntry | null {
+  if (!style && styleReset === undefined) return null
+  return {
+    row,
+    column,
+    hasValue: false,
+    value: null,
+    ...(style === undefined ? {} : { style }),
+    ...(styleReset === undefined ? {} : { styleReset }),
+  }
 }
 
 export function recordBulkConstantFill(
@@ -724,18 +751,9 @@ export function recordBulkConstantFill(
       )
         continue
       purgedCells.push(cell)
-      if (cell.style !== undefined || cell.styleReset !== undefined) {
-        cells.set(key, {
-          row: cell.row,
-          column: cell.column,
-          hasValue: false,
-          value: null,
-          ...(cell.style === undefined ? {} : { style: cell.style }),
-          ...(cell.styleReset === undefined ? {} : { styleReset: cell.styleReset }),
-        })
-      } else {
-        cells.delete(key)
-      }
+      const styled = withoutContent(cell)
+      if (styled) cells.set(key, styled)
+      else cells.delete(key)
     }
   }
   return { fill: entry, purgedCells }

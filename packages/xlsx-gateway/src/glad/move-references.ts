@@ -78,7 +78,7 @@ export type Move =
       readonly lambda?: boolean | undefined
     }
 
-const LIMIT = { row: 1_048_576, column: 16_384 }
+export const LIMIT = { row: 1_048_576, column: 16_384 }
 const AXES = ['row', 'column'] as const
 type Span = readonly [start: number, end: number]
 type Lines =
@@ -102,7 +102,7 @@ const across = (axis: MoveAxis): MoveAxis => (axis === 'row' ? 'column' : 'row')
 
 const within = ([start, end]: Span, [from, to]: Span) => start >= from && end <= to
 
-export const holds = (outer: Area, inner: Area) =>
+const holds = (outer: Area, inner: Area) =>
   within(spanOf(inner, 'row'), spanOf(outer, 'row')) &&
   within(spanOf(inner, 'column'), spanOf(outer, 'column'))
 
@@ -409,7 +409,7 @@ export interface Rule {
  * ranges of a format, also when it lies in none of them: B1 for `B3:C6 F1:G2`. No workbook we have
  * tells which cell it takes for a validation of several ranges; the grid takes the first range's.
  */
-function ownCell(kind: Rule['kind'], areas: readonly Area[]): Area {
+export function ownCell(kind: Rule['kind'], areas: readonly Area[]): Area {
   const counted = kind === 'format' ? areas : areas.slice(0, 1)
   return cellAt(
     counted.reduce((row, { startRow }) => Math.min(row, startRow), LIMIT.row),
@@ -562,10 +562,10 @@ function relativeTo({ row, column }: Part, formula: string): string {
   })
 }
 
-const areasOf = (ranges: string): Area[] =>
+export const areasOf = (ranges: string): Area[] =>
   ranges.split(/\s+/).flatMap((ref) => readAddress(ref)?.area ?? [])
 
-const areaText = ({ startRow, endRow, startColumn, endColumn }: Area): string => {
+export const areaText = ({ startRow, endRow, startColumn, endColumn }: Area): string => {
   const first = columnLabel(startColumn) + String(startRow + 1)
   const last = columnLabel(endColumn) + String(endRow + 1)
   return first === last ? first : `${first}:${last}`
@@ -773,7 +773,7 @@ export function offsetSharedFormula(formula: string, rows: number, columns: numb
 }
 
 /** The same in a rule, where the sheet goes round. */
-const offsetInRule = (formula: string, rows: number, columns: number): string =>
+export const offsetInRule = (formula: string, rows: number, columns: number): string =>
   offsetReferences(formula, (token) => offsetAddress(token, rows, columns, false, true))
 
 // a copy moves references into other workbooks and sheet spans too

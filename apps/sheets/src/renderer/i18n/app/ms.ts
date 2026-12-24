@@ -329,6 +329,8 @@ export const ms = {
     'Salinan akan memaparkan carta, gambar dan bentuknya selepas buku kerja disimpan dan dibuka semula, seperti yang terdapat dalam fail sekarang.',
   appDuplicateScopedNames:
     'Helaian ini mempunyai nama tertakrif berskop helaian — penduaan belum disokong.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Pengalihan keseluruhan lajur belum boleh disimpan ke buku kerja yang diimport — pengalihan keseluruhan baris sudah disokong.',
   appNoWorkbookOpen: 'Tiada buku kerja dibuka.',
@@ -672,6 +674,8 @@ export const ms = {
     '{count} formula dikira semula secara langsung (mod penutupan); selebihnya buku kerja distrim atas permintaan.',
   appRecalcPartial:
     'Formula dikira semula daripada suntingan anda — {count} mengekalkan nilai cache (fungsi yang tiada pada enjin sandaran).',
+  appHeldValues:
+    'Sesetengah formula memaparkan nilai daripada pengiraan terakhir dalam Excel. Excel mengiranya semula apabila membuka fail yang disimpan.',
   appRecalcDone: 'Formula dikira semula daripada suntingan anda ({count} sel, enjin sandaran).',
   appIndexing: 'Mengindeks {name}: {rows} baris sedia.',
   appStreamingRows: 'Menstrim {name}: {rows} baris tersedia.',

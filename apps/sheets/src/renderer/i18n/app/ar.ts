@@ -317,6 +317,8 @@ export const ar = {
     'ستعرض النسخة مخططاتها وصورها وأشكالها بعد حفظ المصنف وفتحه من جديد، كما هي في الملف الآن.',
   appDuplicateScopedNames:
     'تحتوي هذه الورقة على أسماء معرفة على مستوى الورقة — تكرارها غير مدعوم بعد.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'لا يمكن بعد حفظ نقل أعمدة كاملة في المصنفات المستوردة — أما نقل صفوف كاملة فمدعوم.',
   appNoWorkbookOpen: 'لا يوجد مصنف مفتوح.',
@@ -634,6 +636,8 @@ export const ar = {
     '{count} من الصيغ يُعاد حسابها مباشرة (وضع الإغلاق)؛ يُحمَّل باقي المصنف بالبث عند الطلب.',
   appRecalcPartial:
     'أُعيد حساب الصيغ وفق تعديلاتك — احتفظ {count} منها بالقيم المخزنة مؤقتًا (دوال لا يدعمها المحرك الاحتياطي).',
+  appHeldValues:
+    'تعرض بعض الصيغ قيمتها من آخر عملية حساب في Excel. يعيد Excel حسابها عند فتح الملف المحفوظ.',
   appRecalcDone: 'أُعيد حساب الصيغ وفق تعديلاتك ({count} خلية، المحرك الاحتياطي).',
   appIndexing: 'جارٍ فهرسة {name}: {rows} صفًا جاهزًا.',
   appStreamingRows: 'جارٍ تحميل {name} بالبث: {rows} صفًا متاحًا.',

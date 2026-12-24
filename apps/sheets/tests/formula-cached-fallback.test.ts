@@ -1,4 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { CellValueType } from '@univerjs/core'
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -36,7 +39,7 @@ function captureInterceptor(lazyWorkbookRef: { current: unknown }): Interceptor 
 
 function makeState(cached: Record<string, string | number | boolean>) {
   return {
-    editJournal: { structuralOps: new Map(), cells: new Map() },
+    editJournal: { ...createEditJournal(), structuralOps: new Map(), cells: new Map() },
     cachedFormulaValues: new Map([['sheet-1', new Map(Object.entries(cached))]]),
   }
 }
@@ -145,6 +148,18 @@ describe('installCachedValueFallbackInterceptor', () => {
     expect(handler(divide, at(0, 0), passthrough)).toBe(divide)
     // #NAME? cannot be computed under any inputs; the cache stays better.
     expect(handler({ v: '#NAME?' }, at(0, 1), passthrough)).toMatchObject({ v: 7 })
+  })
+
+  it('keeps computed errors after a change on another sheet, or its deletion', () => {
+    const edited = makeState({ '0:0': 42 })
+    edited.editJournal.cells.set('sheet-2', new Map([['9:9', { hasValue: true }]]))
+    const shifted = makeState({ '0:0': 42 })
+    shifted.editJournal.structuralOps.set('sheet-2', [{ kind: 'remove-rows' }])
+    const removed = makeState({ '0:0': 42 })
+    removed.editJournal.sheets.removed.add('sheet-2')
+    const divide = { v: '#REF!' }
+    for (const current of [edited, shifted, removed])
+      expect(captureInterceptor({ current }).handler(divide, at(0, 0), passthrough)).toBe(divide)
   })
 
   it('keeps a genuine arithmetic #VALUE! instead of the stale cache', () => {

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { generateRandomId } from '@univerjs/core'
 import type { WorkbookFile, WorkbookNoteState } from '../../shared/desktop-api'
 import { isSheetRemoved, resolveDuplicateSource } from '../edit-journal'
 import { type UniverRuntime, type LazyWorkbookState, journalSuppression } from '../univer-state'
+import { engineHasFunction, setNameDefinitions } from './formula-cache'
 
 /// Installs the file's defined names into Univer with their scope. Names the
 /// engine rejects go to `uninstalledDefinedNames`, which the declarative save
@@ -23,15 +25,15 @@ export function applyDefinedNames(
   // is a stopgap until the engine models (name, scope) pairs.
   const groups = new Map<string, typeof file.definedNames>()
   for (const defined of file.definedNames) {
-    const list = groups.get(defined.name) ?? []
-    list.push(defined)
-    groups.set(defined.name, list)
+    const name = defined.name.toLowerCase()
+    groups.set(name, [...(groups.get(name) ?? []), defined])
   }
   const rank = (defined: (typeof file.definedNames)[number]): number =>
     defined.formula.includes('#REF!') ? 2 : defined.sheetIndex === undefined ? 0 : 1
   const ordered = [...groups.values()].flatMap((list) =>
     [...list].sort((a, b) => rank(a) - rank(b)),
   )
+  const installed = new Map<string, string>()
   journalSuppression.active = true
   try {
     for (const defined of ordered) {
@@ -47,17 +49,21 @@ export function applyDefinedNames(
           }
           insertDefinedNameBuilder(param: unknown): void
         }
+        const param = {
+          name: defined.name,
+          formulaOrRefString: defined.formula,
+          // Univer's workbook-scope sentinel; sheet scope carries the sheet id.
+          localSheetId: localSheetId ?? 'AllDefaultWorkbook',
+        }
+        // Univer's builder refuses them, Excel and Univer's engine do not
+        const spelledLikeAnother =
+          engineHasFunction(defined.name) || file.sheets.some(({ name }) => name === defined.name)
         wb.insertDefinedNameBuilder(
-          wb
-            .newDefinedNameBuilder()
-            .load({
-              name: defined.name,
-              formulaOrRefString: defined.formula,
-              // Univer's workbook-scope sentinel; sheet scope carries the sheet id.
-              localSheetId: localSheetId ?? 'AllDefaultWorkbook',
-            })
-            .build(),
+          spelledLikeAnother && defined.formula && !installed.has(defined.name.toLowerCase())
+            ? { ...param, id: generateRandomId(10), unitId: workbook.getId() }
+            : wb.newDefinedNameBuilder().load(param).build(),
         )
+        installed.set(defined.name.toLowerCase(), defined.formula)
       } catch {
         // Names the engine can't model stay file-only; the save keeps them.
         state.uninstalledDefinedNames.add(defined)
@@ -66,6 +72,9 @@ export function applyDefinedNames(
   } finally {
     journalSuppression.active = false
   }
+  // Univer has one definition for a name of two sheets
+  for (const [name, list] of groups) if (list.length > 1) installed.delete(name)
+  setNameDefinitions(installed)
 }
 
 /// How a comment's author and text are packed into the single note string

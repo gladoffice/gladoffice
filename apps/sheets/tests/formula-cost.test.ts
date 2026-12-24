@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { SetRangeValuesCommand, SetRangeValuesMutation } from '@univerjs/sheets'
 import { SET_RANGE_VALUES_COMMAND, SET_RANGE_VALUES_MUTATION } from '../src/renderer/app-constants'
@@ -169,9 +171,16 @@ describe('degradeQuadraticFormulaCells', () => {
     const result = degradeQuadraticFormulaCells(cells, '明细', SHEETS)
     expect(result).not.toBe(cells)
     expect(result[0]).toBe(cells[0])
-    expect(result[1]).toEqual({ row: 1, column: 0, value: 42 })
+    expect(result[1]).toEqual({ row: 1, column: 0, value: 42, held: true })
     expect(result[2]).toBe(cells[2])
-    expect(result[3]).toEqual({ row: 3, column: 0, value: 3, styleIndex: 2 })
+    expect(result[3]).toEqual({
+      row: 3,
+      column: 0,
+      value: 3,
+      arrayRef: 'A4:A5',
+      styleIndex: 2,
+      held: true,
+    })
     // Input cells are untouched (save-side data keeps the file formula).
     expect(cells[1]?.formula).toBe('=SUMPRODUCT(1/COUNTIF(D2:D88588,D2:D88588))')
   })

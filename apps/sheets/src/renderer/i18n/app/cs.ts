@@ -333,6 +333,8 @@ export const cs = {
     'Kopie zobrazí své grafy, obrázky a obrazce po uložení a opětovném otevření sešitu, a to v podobě, v jaké jsou nyní v souboru.',
   appDuplicateScopedNames:
     'Tento list má definované názvy s oborem listu — jeho duplikování zatím není podporováno.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Přesouvání celých sloupců zatím nelze v importovaných sešitech uložit — přesouvání celých řádků je podporováno.',
   appNoWorkbookOpen: 'Není otevřen žádný sešit.',
@@ -675,6 +677,8 @@ export const cs = {
     'Živě přepočítávané vzorce: {count} (režim uzávěru); zbytek sešitu se načítá na vyžádání.',
   appRecalcPartial:
     'Vzorce přepočítány podle vašich úprav — hodnoty z mezipaměti ponechány u tohoto počtu: {count} (funkce, které záložní modul nezná).',
+  appHeldValues:
+    'Některé vzorce zobrazují hodnotu z posledního výpočtu v Excelu. Excel je znovu vypočítá, až otevře uložený soubor.',
   appRecalcDone: 'Vzorce přepočítány podle vašich úprav (buněk: {count}, záložní modul).',
   appIndexing: 'Indexuje se {name}: připraveno řádků: {rows}.',
   appStreamingRows: 'Načítá se {name}: dostupných řádků: {rows}.',

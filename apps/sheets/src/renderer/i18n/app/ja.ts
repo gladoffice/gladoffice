@@ -344,6 +344,8 @@ export const ja = {
     'コピーのグラフ、画像、図形は、ブックを保存して開き直すと、現在ファイルにある状態で表示されます。',
   appDuplicateScopedNames:
     'このシートにはシート スコープの定義済み名前があるため、複製はまだサポートされていません。',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     '列全体の移動は、インポートしたブックには現時点では保存できません——行全体の移動には対応しています。',
   // Preview / apply / undo
@@ -698,6 +700,8 @@ export const ja = {
     '{count}個の数式をライブ再計算しています（クロージャモード）。残りの部分は必要に応じてストリーミング読み込みされます。',
   appRecalcPartial:
     '編集に合わせて数式を再計算しました — {count}個はキャッシュ値を保持しています（フォールバックエンジン未対応の関数）。',
+  appHeldValues:
+    '一部の数式は、Excelで最後に計算された値を表示しています。保存したファイルをExcelで開くと、再計算されます。',
   appRecalcDone: '編集に合わせて数式を再計算しました（{count}個のセル、エンジンフォールバック）。',
   appIndexing: '{name}のインデックスを作成中：{rows}行が準備できました。',
   appStreamingRows: '{name}をストリーミング読み込み中：{rows}行が利用可能です。',

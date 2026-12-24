@@ -28,6 +28,7 @@ import type { WorkbookReadContext } from '../ai/workbook-readers'
 import { applyShowFormulasView } from '../formula-view'
 import { createEditJournal } from '../edit-journal'
 import { t } from '../i18n/locale'
+import { readTables } from '../table-references'
 import { resetCalculationMode } from '../calc-options'
 import type { SlicerUiState, TimelineUiState } from '../panel-models'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from '../WorkbookVisuals'
@@ -127,11 +128,11 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
     // The preview's float layers belong to the closed workbook's sheets.
     for (const sheetId of [...pageBreakLayersRef.current.keys()]) disposePageBreakLayers(sheetId)
     setPageBreakPreviewSheets(new Set())
+    const editJournal = createEditJournal()
     const state: LazyWorkbookState = {
       file: selected,
       generation: Date.now(),
       loadedRanges: new Map(),
-      streamAliases: new Map(),
       loadingKeys: new Map(),
       retryTimers: new Map(),
       appliedMerges: new Map(),
@@ -143,11 +144,11 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
       sheetFilePageSetups: new Map(),
       sheetProtectedRanges: new Map(),
       uninstalledDefinedNames: new Set(),
-      appliedCfSheets: new Set(),
+      appliedCfSheets: new Map(),
       appliedFilterSheets: new Set(),
       appliedDvSheets: new Set(),
       decorationsPendingSheets: new Set(),
-      hyperlinkTargets: new Map(),
+      hyperlinkTargets: editJournal.fileLinks,
       frozenStripKeys: new Map(),
       filterOrigins: new Map(),
       restoredFilterSpans: new Map(),
@@ -155,10 +156,11 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
         selected.sheets.filter((sheet) => sheet.showFormulas).map((sheet) => sheet.id),
       ),
       formulaMode: gridCellCount <= FORMULA_MODE_MAX_CELLS,
-      editJournal: createEditJournal(),
+      editJournal,
       flags: { preloadComplete: false, preloadRunning: false },
       closure: { status: 'idle', pinned: new Map() },
       formulaText: new Map(),
+      arrayFormulas: new Map(),
       cachedFormulaValues: new Map(),
       pivotDefinitions: new Map(),
       sheetCopyProblems: new Map(),
@@ -253,8 +255,9 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
     disposeVisuals(visualDisposablesRef.current)
     loadWorkbookSkeleton(univerRef.current, selected)
     applyWorkbookNotes(univerRef.current, selected)
-    applyDefinedNames(univerRef.current, selected, state)
     const runtime = univerRef.current
+    if (runtime) readTables(runtime, state)
+    applyDefinedNames(runtime, selected, state)
     if (runtime) {
       // goes on without a frame too: a hidden page, or a background tab in Firefox, draws none
       void nextPaint().then(() => {
