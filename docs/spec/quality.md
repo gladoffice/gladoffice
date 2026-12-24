@@ -2078,8 +2078,11 @@ nothing`, `packages/platform/tests/error-report.test.ts`).
   offered for a report: a file name with another extension (`wrong-extension`), a folder
   that is not a GladOffice document (`not-a-package`), a document made by a newer GladOffice
   (`newer-package`, `newer-file`) or of another kind (`other-kind`), a recent file the user did not
-  let the browser read (`read-denied`), and a folder picked for
-  Keep history in a folder… that does not hold the document. `isInputError` in
+  let the browser read (`read-denied`), a folder picked for
+  Keep history in a folder… that does not hold the document, a password not given, a file under
+  a password or an encryption that cannot be opened here, and no connection to download the
+  converter. The last three carry `input` on their error; the open's `failed` message takes it
+  along, and the tab's failure panel then keeps Try again and leaves the report out. `isInputError` in
   `@gladoffice/platform/error-report` decides it once, following an error's `cause`:
   `canCopyEditorError(error)` is false for such an error (the editors' error toasts, the
   Export dialog's failure line, Code & Text's and Music's status errors), the shell's `notify`
@@ -2090,7 +2093,8 @@ nothing`, `packages/platform/tests/error-report.test.ts`).
   (`packages/platform/tests/error-report.test.ts`), `an error notice about the user's own
 input offers no report` (`apps/web/tests/components/error-report-ui.test.ts`), `an export
 refused for its file name reaches the frame as the user's input`
-  (`apps/web/tests/editor-file-bridge.test.ts`).
+  (`apps/web/tests/editor-file-bridge.test.ts`), `a refusal about the user's own input or a
+missing connection offers Try again, no report` (`apps/web/tests/components/error-report-ui.test.ts`).
 - **The addresses look like the app's links.** The two addresses (GitHub Issues and the
   email) take the accent colour (`--accent`), visited or not, in both themes, never the
   browser's default blue and purple (UI audit, 2026-11-17). Acceptance: `the failure

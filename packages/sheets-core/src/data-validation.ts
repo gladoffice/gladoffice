@@ -117,8 +117,8 @@ const FILE_TYPES = new Set([
 
 /**
  * A file's rule as the Univer rule a reopened file installs; the inverse of the save's
- * mapping (xlsx-dv.ts): none is any, a literal list `"a,b"` is `a,b`, a reference or custom
- * formula gains a leading `=`. `listSource` rewrites a list's reference (both readers resolve
+ * mapping (xlsx-dv.ts): none is any, a literal list `"a,b"` is `a,b`, a reference or formula,
+ * also as a limit, gains a leading `=`. `listSource` rewrites a list's reference (both readers resolve
  * table columns with `resolveDvListSource`). Null for a type Univer has not.
  */
 export function fileDvRuleModel(
@@ -134,7 +134,7 @@ export function fileDvRuleModel(
     endColumn: area.endColumn,
   }))
   let formula1 = rule.formulas[0]
-  const formula2 = rule.formulas[1]
+  let formula2 = rule.formulas[1]
   if (type === 'list' && formula1 !== undefined) {
     const literal = formula1.trim()
     formula1 =
@@ -143,6 +143,9 @@ export function fileDvRuleModel(
         : `=${listSource(literal.replace(/^=/, ''))}`
   } else if (type === 'custom' && formula1 !== undefined) {
     formula1 = `=${formula1.replace(/^=/, '')}`
+  } else if (OPERATOR_TYPES.has(type)) {
+    formula1 = limit(formula1)
+    formula2 = limit(formula2)
   }
   // Excel leaves OOXML's defaults out (operator between, errorStyle stop); Univer enforces a
   // rule only with an operator and refuses an entry only at Stop. A rule that shows no alert
@@ -172,6 +175,10 @@ export function fileDvRuleModel(
     ...(rule.prompt === undefined ? {} : { prompt: rule.prompt }),
   }
 }
+
+/** A limit that is no number is a cell or a formula: as plain text Univer allows every value. */
+const limit = (text: string | undefined): string | undefined =>
+  text === undefined || !Number.isNaN(Number(text)) ? text : `=${text.replace(/^=/, '')}`
 
 export interface DvListSourceContext {
   definedNames: { name: string; formula: string }[]

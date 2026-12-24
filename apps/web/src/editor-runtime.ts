@@ -41,6 +41,7 @@ import { createFront } from '@gladoffice/platform/front'
 import { isProtectedPackage } from '@gladoffice/platform/protected-package'
 import {
   errorDetails,
+  isInputError,
   lastUncaughtError,
   loadReportPage,
   openErrorReport,
@@ -527,6 +528,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       message: messageForError(error),
       ...(stack ? { stack } : {}),
       ...(isBrowserLimit(error) ? { limit: true } : {}),
+      ...(isInputError(error) ? { input: true } : {}),
       ...(await newerField(error)),
     })
   }

@@ -12,7 +12,7 @@ import { mp3Kbps } from '../../packages/audio-core/src/sniff'
 import { withTags } from '../../packages/audio-core/src/tags'
 import { encodeTiff } from '../../packages/image-editor/src/formats/tiff'
 import { exifBlock, THUMBNAIL } from '../../packages/image-editor/tests/file-parts'
-import { editor, fileMenuItem, recoveryBytes, repoRoot } from './helpers'
+import { editor, fileMenuItem, recoveryBytes, repoRoot, SAVE_ITEM } from './helpers'
 import { cell } from './sheets-helpers'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium has the file pickers')
@@ -112,7 +112,7 @@ test('a FLAC tab restored after a reload saves over the file with its cover and 
   await editor(page, 'audio')
   await expect(dirty(page)).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('talk.flac')
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   await expect
     .poll(async () => (await onDisk(page, 'talk.flac'))!.equals(Buffer.from(flac)))
     .toBe(false)
@@ -136,7 +136,7 @@ for (const reloaded of [false, true])
       await editor(page, 'audio')
       await expect(dirty(page)).toBeVisible()
     }
-    await fileMenuItem(page, /^Save(?! As)/)
+    await fileMenuItem(page, SAVE_ITEM)
     await expect.poll(async () => (await onDisk(page, 'memo.mp3'))!.equals(monoMp3)).toBe(false)
     const saved = (await onDisk(page, 'memo.mp3'))!
     // the first frame's header: MPEG 2, 22.05 kHz, one channel
@@ -151,7 +151,7 @@ async function rotateAndSave(page: Page) {
   await image.locator('[data-pe-image-rotation]').hover()
   await image.getByRole('menuitem', { name: 'Rotate 90° right' }).click()
   await expect(dirty(page)).toBeVisible()
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
 }
 
 test('a two-page TIFF saves elsewhere and stays as it was', async ({ page }) => {
@@ -224,7 +224,7 @@ test('a layered photo comes back with its layers after a reload and saves over i
   await expect(image.locator('[data-pe-layer]')).toHaveCount(2)
   await expect(dirty(page)).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('photo.jpeg')
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   await expect(dirty(page)).toBeHidden()
   const saved = (await onDisk(page, 'photo.jpeg'))!
   expect(saved.equals(photo)).toBe(false)
@@ -242,7 +242,7 @@ async function editAndSave(page: Page, name: string, json: string) {
   await page.keyboard.press('Enter')
   await expect.poll(() => cell(sheets, 'A1')).toBe('key')
   await expect(dirty(page)).toBeVisible()
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
 }
 
 test('a JSON list opened in Sheets saves over its file', async ({ page }) => {
@@ -289,7 +289,7 @@ test('an edited signed deck says its signature ends, saves elsewhere without it 
   await slides.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await slides.locator('[data-insert-table]').click()
   await expect(dirty(page)).toBeVisible()
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   const chooser = page.locator('#save-format-dialog')
   await expect(chooser).toContainText('Editing this file ends its digital signature.')
   await chooser.getByRole('button', { name: 'Save', exact: true }).click()
