@@ -138,6 +138,13 @@ paragraph into hidden text before it converts an `.odt`, for every caller: Docs 
 it, and a save writes hidden text back. The section itself goes, and with it the hiding of what
 is not text in it (a picture, a frame), so the section is named.
 
+What else the way through Word loses is named too, by its own name or text, in the format notes
+the editor shows as the file opens: section conditions, variables, conditional text,
+placeholders, reference marks, scripts, the source of a bibliography entry, table formulas and
+linked frames (`ConvertResult.notes`, codes `odt-*`). A file with such a loss is not saved over
+at once: its first Save is a Save As with the converter caution, which Save as type shows for a
+doc, odt or rtf file's own type as for the others. An AI's save asks only where.
+
 Acceptance criteria:
 
 - `Docs formats resolve source extensions and MIME types without guessing unknown files`
@@ -174,6 +181,9 @@ Acceptance criteria:
 - `Docs browser entry reports conversion progress to the saving shell`
 - `Docs browser entry reports an unavailable converter when opening odt, rtf and doc`
 - `the text of a hidden section and of a hidden paragraph stays hidden`
+- `what a conversion cannot carry is named`
+- `a first Save whose own type goes through the converter says so before it asks where`
+- `an .odt with a hidden section keeps its text hidden through an edit and a save` (E2E)
 
 ## Shell format routing
 

@@ -76,3 +76,34 @@ it('a file that cannot be read here goes to the converter as it is', async () =>
     expect(notes).toEqual([])
   }
 })
+
+it('what a conversion cannot carry is named', async () => {
+  const { given, notes } = await opened(
+    odt(
+      '<text:variable-decls><text:variable-decl text:name="Total"/></text:variable-decls>' +
+        '<text:p><text:variable-set text:name="Total">3</text:variable-set> ' +
+        '<text:variable-get text:name="Total">3</text:variable-get> ' +
+        '<text:conditional-text>big</text:conditional-text> ' +
+        '<text:placeholder>&lt;Name&gt;</text:placeholder> <text:reference-mark-start text:name="rm1"/>' +
+        'marked<text:reference-mark-end text:name="rm1"/> <text:script>note</text:script> ' +
+        '<text:bibliography-mark text:identifier="Knuth84" text:author="Knuth">[K]</text:bibliography-mark></text:p>' +
+        '<text:section text:name="Rule" text:condition="b" text:display="condition"/>' +
+        '<table:table table:name="Budget"><table:table-row><table:table-cell table:formula="ooow:&lt;A1&gt;*2"/>' +
+        '</table:table-row></table:table>' +
+        '<text:p><draw:text-box draw:chain-next-name="Box2"/></text:p>',
+    ),
+  )
+  expect(notes).toEqual([
+    { code: 'odt-section-condition', path: 'Rule' },
+    { code: 'odt-variable', path: 'Total' },
+    { code: 'odt-conditional-text', path: 'big' },
+    { code: 'odt-placeholder', path: '<Name>' },
+    { code: 'odt-reference-mark', path: 'rm1' },
+    { code: 'odt-script', path: 'note' },
+    { code: 'odt-bibliography-source', path: 'Knuth84' },
+    { code: 'odt-table-formula', path: 'ooow:<A1>*2' },
+    { code: 'odt-linked-frame', path: 'Box2' },
+  ])
+  // nothing hidden: the file goes as it is
+  expect(strFromU8(unzipSync(given)['content.xml']!)).not.toContain('display="none"')
+})

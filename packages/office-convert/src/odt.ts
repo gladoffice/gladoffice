@@ -11,6 +11,15 @@ const HIDDEN = '*|section[*|display="none"], *|section[*|is-hidden="true"]'
 /** The elements that go, or become plain text. */
 const LOST = {
   'odt-hidden-section': HIDDEN,
+  'odt-section-condition': '*|section[*|condition]',
+  'odt-variable': '*|variable-set, *|variable-get, *|variable-input',
+  'odt-conditional-text': '*|conditional-text, *|hidden-text',
+  'odt-placeholder': '*|placeholder',
+  'odt-reference-mark': '*|reference-mark, *|reference-mark-start',
+  'odt-script': '*|script',
+  'odt-bibliography-source': '*|bibliography-mark',
+  'odt-table-formula': '*|table-cell[*|formula]',
+  'odt-linked-frame': '[*|chain-next-name]',
 }
 
 const label = (el: Element) =>
