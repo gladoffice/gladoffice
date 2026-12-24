@@ -567,7 +567,22 @@ describe('buildChartNode', () => {
     expect(node.swatches).toHaveLength(3)
   })
 
-  it('pseudo-3D pie with a single 360° slice still emits a filled face path', () => {
+  it('writes pie and doughnut value labels in the number format of the labels', () => {
+    const shares: ChartModel = {
+      kind: 'pie',
+      holePct: 58,
+      categories: ['x', 'y', 'z'],
+      series: [{ values: [0.45, 0.3, 0.25] }],
+      dataLabels: true,
+    }
+    const texts = (model: ChartModel) =>
+      buildChartNode('r_fmt', 'el', model, box, vp, metrics)!.labels.map((l) => l.text)
+    expect(texts({ ...shares, dataLabelFmt: '0%' })).toEqual(['45%', '30%', '25%'])
+    // without a format the value is written as it is
+    expect(texts(shares)).toEqual(['0.45', '0.3', '0.25'])
+  })
+
+  it('3-D pie with a single 360° slice still emits a filled face', () => {
     const pie: ChartModel = {
       kind: 'pie',
       pseudo3D: true,
@@ -578,13 +593,13 @@ describe('buildChartNode', () => {
     expect(node.wedges ?? []).toHaveLength(0)
     const faces = node.paths!.filter((p) => p.stroke === '#ffffff')
     expect(faces).toHaveLength(1)
-    // The full-circle face must be two half arcs, not one degenerate arc
-    expect(faces[0]!.d.match(/A /g)).toHaveLength(2)
-    expect(faces[0]!.d.startsWith('M ')).toBe(true)
-    // Endpoints of the two arcs differ (top of the ellipse vs its opposite point)
+    // the whole rim of the disc, not a wedge closed through its centre
     const nums = faces[0]!.d.match(/-?\d+(\.\d+)?/g)!.map(Number)
-    // d = M x0 y0 A rx ry 0 1 1 x1 y1 A rx ry 0 1 1 x0 y0 Z → y0 at index 1, y1 at index 8
-    expect(nums[1]).not.toBeCloseTo(nums[8]!, 3)
+    expect(nums.length / 2).toBeGreaterThanOrEqual(120)
+    const xs = nums.filter((_, k) => k % 2 === 0)
+    const ys = nums.filter((_, k) => k % 2 === 1)
+    // tilted by 30°: wider than it is high
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(Math.max(...ys) - Math.min(...ys))
   })
 
   it('exploded 2D pie: wedge centers offset along mid-angles, radius shrunk to keep the footprint', () => {
@@ -1085,10 +1100,12 @@ describe('buildBar3DNode (c:bar3DChart true 3D stage)', () => {
     expect(c4.y).toBeGreaterThan(c1.y) // category axis leans down to the right
   })
 
-  it('stacked 3D bars stay on the pseudo-3D path (no depth stage)', () => {
+  it('stacked 3D bars stand on the stage end on end', () => {
     const stacked = { ...bar3DModel, grouping: 'stacked' as const }
     const node = buildChartNode('r3d4', 'e3d4', stacked, box, vp, metrics)!
-    expect(node.bars.length).toBeGreaterThan(0) // classic bars, not projected paths
+    expect(node.bars).toHaveLength(0)
+    expect(node.paths!.length).toBe(36)
+    expect(node.labels.map((l) => l.text)).toContain('12')
   })
 })
 
@@ -1123,8 +1140,8 @@ describe('buildArea3DNode (c:area3DChart true 3D stage)', () => {
   it('3D value axis snaps to the data ceiling without headroom and thins ticks to the stage height', () => {
     const node = buildChartNode('a3d3', 'ea3d3', area3DModel, box, vp, metrics)!
     const tickTexts = node.labels.map((l) => l.text)
-    expect(tickTexts).toContain('40')
-    expect(tickTexts).not.toContain('50')
+    expect(tickTexts).toContain('35')
+    expect(tickTexts).not.toContain('40')
   })
 
   it('percentStacked pins the axis to 0-100%', () => {
@@ -1270,6 +1287,34 @@ describe('axis calibration', () => {
     }
     const node = buildChartNode('f', 'e', model, box, vp, metrics)!
     expect(node.labels.some((l) => /%$/.test(l.text))).toBe(true)
+  })
+
+  it('a number format keeps the text written around its digits, and scales by its trailing commas', () => {
+    const ticks = (numFmt: string, values: number[]) =>
+      buildChartNode(
+        'f',
+        'e',
+        {
+          kind: 'line',
+          categories: ['a', 'b'],
+          series: [{ name: 'A', values }],
+          valAxis: { numFmt },
+        },
+        box,
+        vp,
+        metrics,
+      )!.labels.map((l) => l.text)
+    expect(ticks('$0.0"M"', [40, 120])).toContain('$120.0M')
+    expect(ticks('0"%"', [40, 120])).toContain('120%')
+    expect(ticks('#,##0,"k"', [40000, 120000])).toContain('120k')
+    expect(ticks('[$\u20AC-407]#,##0', [4000, 12000])).toContain('\u20AC12,000')
+    expect(ticks('$0.0"M"', [-120, 40])).toContain('-$120.0M')
+    const optional = ticks('#,##0.##', [1000, 5000])
+    expect(optional).toContain('5,000')
+    expect(optional.some((t) => t.includes('.'))).toBe(false)
+    expect(ticks('0.0#', [0.25, 1.5])).toEqual(expect.arrayContaining(['0.0', '0.2']))
+    // not a plain number: the value is printed as it is
+    expect(ticks('0.00E+00', [40, 120])).toContain('120')
   })
 
   it('pure line charts stack in stacked/percentStacked grouping', () => {

@@ -9,7 +9,8 @@
       "@gladoffice/pptx-engine": ["../pptx-engine/src/glad/index.ts"],
       "@gladoffice/pptx-engine/table-grid": ["../pptx-engine/src/table-grid.ts"],
       "@gladoffice/pptx-engine/identity": ["../pptx-engine/src/identity.ts"],
-      "@gladoffice/pptx-engine/background-promote": ["../pptx-engine/src/background-promote.ts"]
+      "@gladoffice/pptx-engine/background-promote": ["../pptx-engine/src/background-promote.ts"],
+      "@gladoffice/pptx-engine/chart-subkind": ["../pptx-engine/src/chart-subkind.ts"]
     }
   },
   "include": ["src", "tests"]
