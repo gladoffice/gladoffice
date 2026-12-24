@@ -23,8 +23,9 @@ interface Notice {
 let nextId = 0
 export const notices = $state<Notice[]>([])
 
-export function dismiss(id: number): void {
-  const index = notices.findIndex((notice) => notice.id === id)
+/** Take a notice away, by its id or its key. */
+export function dismiss(which: number | string): void {
+  const index = notices.findIndex(({ id, key }) => id === which || key === which)
   if (index >= 0) notices.splice(index, 1)
 }
 

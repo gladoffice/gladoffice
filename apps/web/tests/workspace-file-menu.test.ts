@@ -397,11 +397,15 @@ it("an editor's late new document follows the refused items' rule: behind Settin
   }
   history.pushState(null, '', '#/settings')
   context.openNew!(file, { untitled: true, late: true })
-  const late = await vi.waitFor(() => {
-    const tab = workspace.workspace.tabs.find((open) => open.docId === 'late')
-    expect(tab).toBeDefined()
-    return tab!
-  })
+  const late = await vi.waitFor(
+    () => {
+      const tab = workspace.workspace.tabs.find((open) => open.docId === 'late')
+      expect(tab).toBeDefined()
+      return tab!
+      // its first use loads the library's fallback
+    },
+    { timeout: 10_000 },
+  )
   expect(workspace.workspace.active).not.toBe(late.id)
   expect(location.hash).toBe('#/settings')
   // over a tab it is shown

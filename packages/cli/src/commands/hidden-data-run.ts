@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // `inspect` and `clean` (docs/spec/office-hidden-data.md, CLI and MCP).
-import { readAt } from '@gladoffice/platform/file-zip'
+import { readAt, type ZipSource } from '@gladoffice/platform/file-zip'
+import { isEncryptedPackage } from '@gladoffice/platform/magic'
 import { PACKAGE_LIMITS } from '../limits'
 import { noteInput } from '../open-files'
 import { noteRead } from '../read-files'
@@ -15,7 +16,8 @@ import {
   removeHiddenData,
   type HiddenCategory,
 } from '@gladoffice/ooxml-repair/hidden-data'
-import { assertOfficeInput, withOpen } from '../sniff'
+import { assertOfficeInput, isEncryptedAt, withOpen } from '../sniff'
+import { officePackage, type OfficePackage } from '../formats/docx-password'
 import { flagString } from '../args'
 import { realizedPath, resolveInputPath, writeChecked } from '../fs'
 import { assertOfficeOut, inPlaceOutput } from '../in-place-output'
@@ -27,7 +29,7 @@ type Ctx = Parameters<CommandDef['run']>[1]
 
 const isPdf = (path: string) => extname(path).toLowerCase() === '.pdf'
 
-function opened(args: Args, ctx: Ctx, clean = false) {
+async function opened(args: Args, ctx: Ctx, clean = false) {
   const path = resolveInputPath(args.positionals[0], ctx)
   const kind = officeKind(path)
   if (!kind)
@@ -41,6 +43,8 @@ function opened(args: Args, ctx: Ctx, clean = false) {
       },
     )
   const parts: Record<string, Buffer> = Object.create(null)
+  const read = (source: ZipSource, size: number) =>
+    assertOfficeInput(path, extname(path).slice(1).toLowerCase(), kind, { source, size, parts })
   const result = withOpen(path, (fd, size) => {
     const limit = PACKAGE_LIMITS[kind].maxTotalBytes
     if (clean && size > limit)
@@ -52,19 +56,21 @@ function opened(args: Args, ctx: Ctx, clean = false) {
       )
     const bytes = clean ? readAt(fd, 0, size) : undefined
     if (bytes) noteRead(path, bytes)
-    assertOfficeInput(path, extname(path).slice(1).toLowerCase(), kind, {
-      source: bytes ?? fd,
-      size,
-      parts,
-    })
-    return { path, kind, parts, bytes: bytes ?? new Uint8Array() }
+    if (bytes ? isEncryptedPackage(bytes) : isEncryptedAt(fd, size)) return 'encrypted'
+    read(bytes ?? fd, size)
+    return { plain: bytes ?? new Uint8Array() }
   })
   if (!result)
     throw new CliError(EXIT.file, `${path} is not a regular file`, undefined, {
       reason: 'invalid_file',
     })
+  let input: OfficePackage
+  if (result === 'encrypted') {
+    input = await officePackage(path, flagString(args, 'password'), kind)
+    read(input.plain, input.plain.length)
+  } else input = result
   noteInput(realizedPath(path))
-  return result
+  return { path, kind, parts, bytes: input.plain, encrypt: input.encrypt }
 }
 
 /**
@@ -82,7 +88,7 @@ function refusePdf(args: Args, ctx: Ctx): void {
 
 export const inspect: CommandDef['run'] = async (args, ctx) => {
   refusePdf(args, ctx)
-  const { path, kind, parts } = opened(args, ctx)
+  const { path, kind, parts } = await opened(args, ctx)
   const found = inspectHiddenParts(parts, kind)
   const categories = found.map((f) => ({
     id: f.category,
@@ -148,14 +154,14 @@ function chosen(value: string | undefined): HiddenCategory[] {
 export const clean: CommandDef['run'] = async (args, ctx) => {
   refusePdf(args, ctx)
   const categories = chosen(flagString(args, 'remove'))
-  const { path, kind, bytes, parts } = opened(args, ctx, true)
+  const { path, kind, bytes, parts, encrypt } = await opened(args, ctx, true)
   assertOfficeOut(args, kind, path)
   const output = inPlaceOutput(args, ctx, path)
   const present = new Set(inspectHiddenParts(parts, kind).map((f) => f.category))
   const removed = categories.filter((c) => present.has(c))
   const notFound = categories.filter((c) => !present.has(c))
   const cleaned = await removeHiddenData(bytes, kind, removed, parts)
-  if (cleaned !== bytes || output !== path) await writeChecked(output, cleaned)
+  if (cleaned !== bytes || output !== path) await writeChecked(output, cleaned, { encrypt })
   return {
     summary: removed.length
       ? `removed ${removed.join(', ')} from ${basename(output)}`

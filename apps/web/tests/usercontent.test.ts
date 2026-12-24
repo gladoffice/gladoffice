@@ -101,9 +101,12 @@ describe('the content site', () => {
         location: { protocol, hostname, port },
         parent,
         self: parentIsSelf ? parent : {},
-        addEventListener: (_: string, listener: (event: unknown) => void) =>
-          listeners.push(listener),
+        addEventListener: (type: string, listener: (event: unknown) => void) =>
+          type === 'message' && listeners.push(listener),
         removeEventListener: () => undefined,
+        ResizeObserver: class {
+          observe() {}
+        },
         document: {
           open: () => undefined,
           write: (html: string) => shown.push(html),
@@ -167,15 +170,20 @@ describe('the content site', () => {
     const receiver = scriptsOf('show')[0]!
     const shown: unknown[] = []
     const listeners = new Set<(event: unknown) => void>()
+    const keys: ((event: unknown) => void)[] = []
     const told: unknown[] = []
     const parent = { postMessage: (data: { type: string }) => told.push(data.type) }
     runInNewContext(receiver, {
       location: { protocol: 'https:', hostname: 'usercontent.gladoffice.com', port: '' },
       parent,
       self: {},
-      addEventListener: (_: string, listener: (event: unknown) => void) => listeners.add(listener),
+      addEventListener: (type: string, listener: (event: unknown) => void) =>
+        type === 'keydown' ? keys.push(listener) : type === 'message' && listeners.add(listener),
       removeEventListener: (_: string, listener: (event: unknown) => void) =>
         listeners.delete(listener),
+      ResizeObserver: class {
+        observe() {}
+      },
       document: {
         open: () => told.push('document.open'),
         write: (html: string) => shown.push(html),
@@ -199,6 +207,60 @@ describe('the content site', () => {
     send(parent, '<p>replacement</p>')
     expect(shown).toEqual(['<p>first</p>'])
     expect(listeners.size).toBe(0)
+    // of the keys pressed in it the page tells its parent F6 alone, the way out of the editor
+    // (docs/spec/accessibility.md, Keyboard › No trap)
+    told.length = 0
+    const preventDefault = vi.fn()
+    for (const event of [
+      { key: 'a' },
+      { key: 'Tab' },
+      { key: 'F6', altKey: true },
+      { key: 'F6', metaKey: true },
+    ])
+      keys[0]!({ ...event, preventDefault })
+    expect(told).toEqual([])
+    keys[0]!({ key: 'F6', ctrlKey: true, preventDefault })
+    expect(told).toEqual(['gladoffice-content-leave'])
+    expect(preventDefault).toHaveBeenCalledOnce()
+    expect(keys).toHaveLength(1)
+  })
+
+  it('a page that scrolls is a Tab stop, and one that fits its frame is not', () => {
+    const { window } = new JSDOM('<!doctype html><body></body>', {
+      runScripts: 'outside-only',
+      url: 'https://usercontent.gladoffice.com/show',
+    })
+    let resized = () => {}
+    let height = 100
+    Object.defineProperty(window.HTMLElement.prototype, 'clientHeight', { get: () => 100 })
+    Object.defineProperty(window.HTMLElement.prototype, 'scrollHeight', { get: () => height })
+    const parent = { postMessage: () => undefined }
+    Object.assign(window, {
+      fakeParent: parent,
+      ResizeObserver: class {
+        constructor(on: () => void) {
+          resized = on
+        }
+        observe() {}
+      },
+    })
+    // jsdom's parent cannot be replaced: the script gets one of its own
+    window.eval(`(function (parent) {${scriptsOf('show')[0]!}})(fakeParent)`)
+    const event = new window.Event('message')
+    Object.assign(event, { data: { type: 'gladoffice-content', html: '<p>x</p>' } })
+    Object.defineProperties(event, { source: { value: parent }, origin: { value: APP } })
+    window.dispatchEvent(event)
+    const stop = () => window.document.documentElement.getAttribute('tabindex')
+    resized()
+    expect(stop()).toBeNull()
+    height = 101
+    resized()
+    expect(stop()).toBe('0')
+    // a frame made taller fits its page again
+    height = 100
+    window.dispatchEvent(new window.Event('resize'))
+    expect(stop()).toBeNull()
+    window.close()
   })
 
   it('a local content server is framed by its app at the address it was reached by', () => {

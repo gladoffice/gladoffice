@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { LibraryInsertItem } from '@gladoffice/platform'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { exportStaticSvg } from '../io/svg-export'
+import { readSvgFile, serializeSvgFile } from '../io/svg-file'
 import { makeProject, rect } from '../bones/testing'
 import type { GroupNode } from '../model/types'
 import { Editor, type EditorHost } from './editor.svelte'
@@ -51,6 +52,37 @@ function editorWith(host: Partial<EditorHost> = {}) {
 }
 
 describe('insert an SVG asset', () => {
+  it("a drawing with an Inkscape file's layers inserted opens again", () => {
+    const editor = editorWith()
+    insertAsset(editor, {
+      name: 'Ink.svg',
+      bytes: new TextEncoder().encode(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"' +
+          ' xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"' +
+          ' xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.0.dtd">' +
+          '<g inkscape:label="Layer 1"><path d="M0 0L9 9Z" sodipodi:nodetypes="ccc"/></g></svg>',
+      ),
+    })
+    const file = serializeSvgFile(editor.document.project)
+    expect(readSvgFile(file, 'a.svg').fromMetadata).toBe(true)
+    expect(file).toContain('inkscape:label="Layer 1"')
+  })
+
+  it('an asset brings the kept definitions its shapes use', () => {
+    const editor = editorWith()
+    insertAsset(editor, {
+      name: 'Dots.svg',
+      bytes: new TextEncoder().encode(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><defs>' +
+          '<pattern id="dots" width="4" height="4"><circle r="1"/></pattern></defs>' +
+          '<rect width="9" height="9" fill="url(#dots)"/></svg>',
+      ),
+    })
+    expect(exportStaticSvg(editor.document.project)).toMatch(
+      /<pattern id="dots".*<rect[^>]*fill="url\(#dots\)"/s,
+    )
+  })
+
   it('an asset is inserted as one centred, selected group of editable shapes', () => {
     const editor = editorWith()
     const before = editor.document.project

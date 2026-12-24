@@ -287,6 +287,26 @@ async function readBack(
   )
 }
 
+/** the design's 3 s video (WebM, 720p, 30 fps), exported from its dialog; the file's path */
+async function exportVideo(page: Page, doc: ArtboardDocument, testInfo: TestInfo) {
+  const video = await openDesign(page, doc, 'Artwork video')
+  await video.frame.locator('.gladoffice-file-menu-trigger').click()
+  await video.frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = video.frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as Video').click()
+  for (const label of ['WebM', '720p', '30 fps', '3 s'])
+    await dialog.getByRole('button', { name: label, exact: true }).click()
+  const next = page.waitForEvent('download', { timeout: 200_000 })
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  const path = testInfo.outputPath(download.suggestedFilename())
+  await download.saveAs(path)
+  expect(await download.failure()).toBeNull()
+  // an SVG editor picture plays in the video: no "shown still" notice
+  await expect(video.frame.locator('.app-toast', { hasText: 'shown still' })).toHaveCount(0)
+  return path
+}
+
 test('an animated SVG from the SVG editor plays in a design and moves in its video export', async ({
   page,
   browserName,
@@ -326,21 +346,7 @@ test('an animated SVG from the SVG editor plays in a design and moves in its vid
       height: 1080,
     }),
   ]
-  const video = await openDesign(page, doc, 'Artwork video')
-  await video.frame.locator('.gladoffice-file-menu-trigger').click()
-  await video.frame.getByRole('menuitem', { name: /^Export design/ }).click()
-  const dialog = video.frame.getByRole('dialog', { name: 'Export' })
-  await dialog.getByTitle('Export as Video').click()
-  for (const label of ['WebM', '720p', '30 fps', '3 s'])
-    await dialog.getByRole('button', { name: label, exact: true }).click()
-  const next = page.waitForEvent('download', { timeout: 200_000 })
-  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
-  const download = await next
-  const path = testInfo.outputPath(download.suggestedFilename())
-  await download.saveAs(path)
-  expect(await download.failure()).toBeNull()
-  // an SVG editor picture plays in the video: no "shown still" notice
-  await expect(video.frame.locator('.app-toast', { hasText: 'shown still' })).toHaveCount(0)
+  const path = await exportVideo(page, doc, testInfo)
 
   // 720p: the 160 × 90 drawing at 8 times its size. Its clock starts with the page and
   // loops every second; each probe is in the middle of the frame drawn at that moment.
@@ -365,6 +371,48 @@ test('an animated SVG from the SVG editor plays in a design and moves in its vid
   // at 1500 ms the loop is at 500 ms again
   near(got.pixels[2]![0]!, hex(WHITE))
   near(got.pixels[2]![1]!, hex(BLUE))
+})
+
+test('an animated SVG in a stretched box keeps its shape in the video, as on the canvas', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  test.skip(browserName === 'webkit', 'its WebCodecs cannot decode the exported frames')
+  const GREEN = '#20c040'
+  const saved = await saveInSvgEditor(page, testInfo)
+  const doc = createDocument({ name: 'Artwork box', width: 1920, height: 1080 })
+  doc.pages[0]!.background = GREEN
+  // a 16:9 drawing in a square box: fitted across it, the page above and below
+  doc.pages[0]!.elements = [
+    createImage({
+      id: 'artwork',
+      src: svgDataUrl(saved),
+      naturalAspect: 160 / 90,
+      stretch: { l: 0, t: 0, r: 0, b: 0 },
+      x: 0,
+      y: 0,
+      width: 1080,
+      height: 1080,
+    }),
+  ]
+  const path = await exportVideo(page, doc, testInfo)
+  // 720p: the drawing covers x 0–720 and y 157–562, its box x 45–180 at 0 ms
+  const got = await readBack(page, readFileSync(path), [
+    {
+      t: 500 / 30,
+      at: [
+        [360, 60],
+        [360, 660],
+        [360, 200],
+        [112, 360],
+      ],
+    },
+  ])
+  const [above, below, ground, box] = got.pixels[0]!
+  near(above!, hex(GREEN))
+  near(below!, hex(GREEN))
+  near(ground!, hex(WHITE))
+  near(box!, hex(BLUE))
 })
 
 test('a Lottie file dropped on the canvas becomes an animated svg picture', async ({ page }) => {

@@ -5,7 +5,8 @@
  * registry, the Open with choices and each editor's and viewer's own Save As and Export
  * lists (their pure modules), so the table cannot drift from them. `bun run gen:conversions`
  * writes packages/platform/src/conversions.json; apps/web/tests/conversions-sync.test.ts
- * builds it again and compares.
+ * builds it again and compares. The editors' strings modules on the way call Vite's
+ * `import.meta.glob`, which Bun lacks: the script defines it as a call that loads nothing.
  */
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

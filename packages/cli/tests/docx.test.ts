@@ -966,6 +966,19 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(items[0].text).toBe('Figure 1 [-old-][+new+]')
   })
 
+  it('docs read marks the text a tracked move took out of a caption, and the text it put in', async () => {
+    const { buildDocx } = await import(HELPERS)
+    const path = join(tempDir(), 'moved.docx')
+    // Word keeps moved-away text in w:t
+    const moved = TRACKED_CAPTION_P.replaceAll('w:delText', 'w:t')
+      .replaceAll('w:del', 'w:moveFrom')
+      .replaceAll('w:ins ', 'w:moveTo ')
+      .replaceAll('/w:ins>', '/w:moveTo>')
+    writeFileSync(path, await buildDocx({ bodyXml: moved }))
+    const items = (await run(['docs', 'read', path, '--json'])).json().detail.items
+    expect(items[0].text).toBe('Figure 1 [-old-][+new+]')
+  })
+
   it('rejects a misspelt op field with the closest allowed one instead of dropping it', async () => {
     const dir = tempDir()
     const path = await reviewFixture(dir)

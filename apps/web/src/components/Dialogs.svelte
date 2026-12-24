@@ -21,7 +21,8 @@
 
   // Escape closes without a value: it answers Cancel, never the previous answer
   $effect(() => void showModalWhen(closeDialog, dialogs.close, { cancel: 'cancel' }))
-  $effect(() => void showModalWhen(saveDialog, dialogs.saveReady))
+  // closed unanswered when the AI run waiting for it is stopped
+  $effect(() => void showModalWhen(saveDialog, dialogs.saveReady, { close: true }))
   // an untitled question stands for the browser's confirm, and a message with one button for
   // its alert: OK takes Enter, also when it replaces a question the dialog still shows. A
   // script's focus is not keyboard focus (shell.md, Focus): after a dropped file a browser

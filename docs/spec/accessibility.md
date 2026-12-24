@@ -48,7 +48,11 @@ comment is a button that selects it and F2 edits it` (`apps/pdf/tests/app/svelte
   (editors.md, Keyboard shortcuts button) has a row for it, "Move between the top bar and the
   editor", with the keys F6 and Ctrl+F6 (⌃F6 on a Mac) in the system's own names (quality.md,
   Shortcut display; owner request, 2026-11-22). The code editor also lets Tab go after
-  Escape (CodeMirror's own). Acceptance: `every editor's shortcuts list has the F6 row`
+  Escape (CodeMirror's own). The app cannot see a key pressed in a frame of outside content (an
+  HTML message, a notebook's HTML output, the Code & Text preview): the content origin's `show`
+  page tells it of F6 alone (architecture.md, Outside content, Messages). Acceptance: `F6 told by a
+page that runs no script of its content is pressed on its frame`
+  (`packages/ui/tests/content-frame-ready.test.ts`), `every editor's shortcuts list has the F6 row`
   (`packages/ui/tests/region-keys.test.ts`, which also checks that `isRegionKey` takes every
   key the row shows), `F6 in the editor goes to the open tab, F6 in the top
 bar goes to the editor`, `leaves Alt+F6 and other keys alone; with no tab the logo takes the
@@ -116,6 +120,16 @@ row; Escape keeps the name`, `apps/scene3d/tests/editor-commands.test.ts`).
 stop on are no edge: hidden ones and the unpicked radios`
   (`packages/ui/tests/dialog-tab.test.ts`), `Tab stays in the dialog and its close gives the
 focus back to the opener` (`apps/svg/src/components/ExportDialog/ExportDialog.test.ts`).
+- **Folded lines of the diff view** (Code & Text, Compare) are buttons in the Tab order: Enter or
+  Space shows the lines and puts the caret at the first of them (`Enter on a fold of unchanged
+lines shows them and moves the caret there`, `a click on a fold leaves the focus in the pane, so
+Escape still closes it`, `apps/code/tests/diff.test.ts`).
+- **Export dialog of the design editors.** Export turns off and gives way to the progress and
+  Cancel, then comes back; a focus that was on one of them goes to the footer around them, so the
+  next Tab is on the control now there and Enter still held presses nothing. A check box there
+  and in Resize is hidden under its drawn box, which shows the ring. Acceptance: `the keyboard focus stays in the
+footer while a video is made and after Cancel`
+  (`packages/artboard/src/components/dialogs/ExportDialog.test.ts`).
 - **Composite widgets** follow their ARIA pattern: menus and menu bars move with the arrow keys
   (shell.md, Menus); a tab list moves with Right and Left (mirrored right to left, wrapping),
   Home and End, and Enter or Space picks the tab; only the picked tab is in the Tab order
@@ -130,7 +144,11 @@ ribbon tabs take the arrow keys and Tab enters the tab list once`
 tab list once` (`apps/svg/src/components/SidePanel/SidePanel.test.ts`, `apps/music/tests/editor.test.ts`).
 - **What only scrolls is a Tab stop.** A viewer's scrolling text with no control in it (a plain
   text message, a notebook, the Font viewer's Info) takes the focus, with a name, so the arrow
-  and Page keys scroll it. Leaving a video's full screen puts the focus back on its Full screen
+  and Page keys scroll it. The page of an HTML message or a notebook's HTML output that scrolls is a
+  Tab stop in its frame (`a page that scrolls is a Tab stop, and one that fits its frame is
+not`, `apps/web/tests/usercontent.test.ts`), with a ring drawn by that page, as the app's CSS
+  cannot see a focus inside it (`bodyDocument`, `packages/viewer-email/src/sanitize.ts`; Firefox gives the focus to the
+  document itself, which shows no ring). Leaving a video's full screen puts the focus back on its Full screen
   button.
 - **Focus shows.** Every keyboard focus has a visible ring: `:focus-visible` with the shared
   outline (`packages/ui/src/tokens.css`, 2 px `--accent`, offset 2 px) or a component's own
@@ -265,6 +283,12 @@ it back`
 - `e-book: Tab goes through the page to Next page and on, and Escape in the side panel gives the
 focus back to its button`
 - `a viewer's Next page hands the focus on at the last page`
+- `Email: Tab goes into an HTML message and out of it, the keys scroll it, and F6 leaves it`
+- `Code & Text: the diff view opens the lines it folds from the keyboard, and Escape goes back to
+the text`
+- `Export video: every option shows its focus, and the focus stays in the dialog while the video
+is made`
+- `Resize design: the check box shows its focus`
 - `Home: a section's Move button keeps the focus`
 
 The scan leaves out, by name, buttons whose letters are a picture of what they do (Bold's B,

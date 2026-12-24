@@ -42,6 +42,7 @@ import {
   openingListErrors,
   preloadErrors,
   SHEETS_FIRST_OPEN_BROTLI,
+  shellInEditorErrors,
   SLIDES_FIRST_OPEN_CSS_BROTLI,
   slidesCssErrors,
   siteLimitErrors,
@@ -121,6 +122,24 @@ test('a static import cycle between chunks fails the build', () => {
   lazy.diff.imports = []
   lazy.diff.dynamicImports = ['apps/code/src/CodeField.svelte']
   assert.deepEqual(chunkCycleErrors(lazy), [])
+})
+
+test("no chunk an editor can reach loads the shell's start", () => {
+  // Rollup put the gallery's card, which Docs reaches, with the shell's shelf (2026-12-24)
+  const manifest = {
+    'index.html': { file: 'assets/home-1.js', isEntry: true, imports: ['basics'] },
+    'editor.html': { file: 'assets/editor-1.js', isEntry: true, dynamicImports: ['docs'] },
+    docs: { file: 'assets/docs-1.js', imports: ['basics'], dynamicImports: ['picture'] },
+    picture: { file: 'assets/picture-1.js', imports: ['shelf'] },
+    shelf: { file: 'assets/shelf-1.js', imports: ['index.html'] },
+    basics: { file: 'assets/basics-1.js' },
+  }
+  assert.deepEqual(shellInEditorErrors(manifest), [
+    "editor.html can load the shell's own start, apps/web/src/main.ts, inside an editor: assets/editor-1.js → import() assets/docs-1.js → import() assets/picture-1.js → assets/shelf-1.js → assets/home-1.js (architecture.md, Chunk grouping rules 10)",
+  ])
+  // what the shell and an editor share sits in a chunk of its own
+  manifest.shelf.imports = ['basics']
+  assert.deepEqual(shellInEditorErrors(manifest), [])
 })
 
 test('the SVG editor stays out of the initial shell', () => {

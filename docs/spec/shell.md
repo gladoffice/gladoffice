@@ -3010,7 +3010,8 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       differ only in their line ends are the same.
     - The question names the file, with **Replace**, **Save As** (the primary button, so Enter
       never replaces) and **Cancel**. Save As opens the picker on that button's own click; if
-      the browser no longer counts it, "ready to save" asks for another (above). After Replace
+      the browser no longer counts it, "ready to save" asks for another (above), and closes when
+      the AI run that waits for it is stopped (`dialog-frame.test.ts`). After Replace
       the version history also keeps what was replaced (version-history.md). An agent gets the
       error `stale` with the reason instead of a question, and nothing is written.
     - A file whose drive or folder is gone (unplugged, offline, renamed) is said to be so
@@ -3028,15 +3029,21 @@ folder that is gone says so`).
       the stored copy follows it. Where reading it would ask, the stored copy opens and the
       check above protects the file. So it does for a file that is gone or was emptied (a save
       picker empties the file it is given): the copy may be the only one left. A network drive or
-      a cloud folder that does not answer is given 3 s, then the stored copy opens too; the last
-      session's files are read together, so several such files are waited for once. Only the read
+      a cloud folder that does not answer is given 3 s, then the stored copy opens too. A file
+      the person opens from Recent files is read as it comes, and the 3 s count from the last part
+      that came (in the desktop app, parts of 1 MB), so a large one on a slow drive that does answer
+      opens as it is on disk, however long it takes. After 1 s a notice says that it is opening, with
+      Cancel; other work goes on, and whoever has gone to another tab stays there when it opens. The last
+      session's files (and a package folder) have 3 s in all, as the tabs wait for them; they are
+      read together, so several such files are waited for once. Only the read
       for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
       click, a pick, Recent files) opens it again in that tab's place when the tab has no
       unsaved changes, and else keeps them and says so (`changedOnDiskOpen`). When storage refuses that
       look, the tab shows as it is (`a file opened again shows its tab when storage refuses the
 look for a change`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
-folder changed on disk`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
+folder changed on disk`, `on a slow drive, opened from Recent files`), `a slow recent file says
+that it is opening, and can be given up or left to open` (`apps/web/tests/recent-open.test.ts`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
 file changed on disk answers Replace, Save As or nothing`
       (`apps/web/tests/components/dialog-frame.test.ts`), `e2e/web/disk-changes.spec.ts`.
   - A save whose destination the user picked (Save As, or a Save the picker had to place: a
@@ -3476,6 +3483,16 @@ original opens it in a tab of its own` (also after a Save that asks where).
     of an XLS or ODS where the office converter cannot write it back). Tests: `closing an untouched new document leaves no recovery copy`,
     `closing a clean tab removes its recovery copy, so an older copy is never offered
 as newer`.
+  - Unsaved work is in a recovery copy until another holds it (2026-12-24). A tab that stays open
+    after its copy was removed (a Restore given up, an edit made meanwhile) takes one again at once.
+    A tab that reopens with its unsaved work (Inspect document › Remove) puts that work in the
+    place of its copy in one write, before the old tab goes; given up, a tab without unsaved work
+    keeps no copy, and a read-only window writes none. A linked tab's Save removes its copy
+    once its document's copy holds the edit. Tests: `a tab that stays open once its
+recovery copy was removed gets one again`, `a Remove given up on a document without unsaved work
+leaves no recovery copy`, `a read-only window's Remove leaves the editing window's recovery copy`, `unsaved work that goes on in a reopened tab is in a
+recovery copy at every moment`, `a linked tab's recovery copy goes only once its document has one
+with the edit` (`apps/web/tests/save-state.test.ts`).
   - Discarding changes and reopening the file in its other editor (Markdown in Docs,
     CSV as text) opens the saved file, not the discarded edit. Test: `reopening in
 the other editor after Discard opens the saved file, not the discarded edit`.

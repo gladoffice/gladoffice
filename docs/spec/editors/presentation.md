@@ -168,7 +168,8 @@ video sizes`.
       while the pen or the laser is up. In its window the page's click still goes full screen
       first. A click beside a link turns no page here. A zoom with Return to zoom comes back
       to its slide after its target (a section's last shown slide), as in Present; the presenter's
-      next-slide preview shows that slide.
+      next-slide preview shows that slide. A followed zoom zooms into its slide in both windows,
+      in place of that slide's transition, as in Present.
     - **Clips** (2026-12-24): a clip's copies in the two windows are one clip (`ShowClips`,
       `components/show/show-clips.ts`, held by the session): play, pause, a jump and the speed in
       either window's player reach the other; a copy that ends leaves the other its own end, and
@@ -238,6 +239,7 @@ full screen there; other keys move the show`, `a click on the slides asks for fu
       `a link in the presenter window goes to its slide in both windows`, `a link on the audience
 page goes to its slide once it is full screen`, `a web link opens from the window clicked`,
       `Return to zoom comes back to the zoom’s slide in both windows, also from the last slide`,
+      `a followed zoom zooms into its slide in both windows, a plain link does not`,
       `a section zoom comes back after the section’s last shown slide`;
       (`PresenterView.test.ts`) `play, pause and a jump in the presenter window reach the
 audience's clip`, `the audience's player moves the presenter's copy, which never stops it at

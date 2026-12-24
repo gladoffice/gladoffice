@@ -377,6 +377,22 @@ describe('editing', () => {
     assert.equal(read(clone.root, KILN), TEMPLATES[KILN])
   })
 
+  test('without a record of where the edit began, only the first save of a group is taken', () => {
+    const assets = repository({ 'README.md': 'assets' })
+    const lock = readLock(temp())
+    const save = (root, more = {}) =>
+      saveSnapshot(root, lock, 'music', { clone: assets.root, ...more })
+    const [first, second] = [temp(), temp()]
+    const air = `${M}pieces/air.gladmusic`
+    put(first, { ...MUSIC, [air]: 'theirs' })
+    put(second, MUSIC)
+    assert.deepEqual(save(first), { written: 2, deleted: 0 })
+    assets.commit()
+    assert.throws(() => save(second), /assets:save music --replace/)
+    assert.equal(read(assets.root, air), 'theirs')
+    assert.deepEqual(save(second, { replace: true }), { written: 1, deleted: 0 })
+  })
+
   test('packing wants the clone committed and equal, and pins its commit', async () => {
     const { root, lock, clone, edit, save, out, options, cacheDir } = await editing()
     const packing = (tag, generate = false) =>

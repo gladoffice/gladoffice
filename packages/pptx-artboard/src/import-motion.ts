@@ -8,17 +8,17 @@ import type {
   Page,
 } from '@gladoffice/artboard/model'
 import {
-  animClassOf,
   getSlideAnimations,
-  isMediaEffect,
   type OpenedPptx,
   type Slide,
   type SlideAnimation,
+  isMediaEffect,
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS, plainTransition } from './transitions'
 import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note, round } from './import-context'
+import { nearestEffect } from './nearest-effect'
 
 const DIRECTIONS: Record<string, AnimationEffect> = {
   left: 'fly-left',
@@ -57,8 +57,11 @@ function animationParams(a: SlideAnimation): ElementAnimation['params'] {
 }
 
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
-  // a preset the engine keeps verbatim plays as the nearest effect of its class
-  if (a.presetXml && !isMediaEffect(a.effect)) note(ctx, 'animation.effect', 'approx')
+  const nearest = nearestEffect(a)
+  if (nearest) {
+    note(ctx, 'animation.effect', 'approx')
+    return nearest
+  }
   switch (a.effect) {
     case 'fade':
     case 'appear':
@@ -78,11 +81,6 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
     case 'wipe':
     case 'wipeDown':
       return 'wipe'
-    case 'splitIn':
-    case 'bounce':
-    case 'flipIn':
-      note(ctx, 'animation.effect', 'approx')
-      return 'fade'
     case 'pulse':
     case 'spin':
     case 'grow':
@@ -101,16 +99,8 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
       return 'shrink-turn'
     case 'motionPath':
       return 'path'
-    case 'fadedZoom':
-      return 'zoom'
-    case 'fadedZoomOut':
-      return 'zoom-out'
-    default: {
-      // the rest of PowerPoint's gallery
-      if (!a.presetXml) note(ctx, 'animation.effect', 'approx')
-      const kind = animClassOf(a.effect)
-      return kind === 'exit' ? 'fade-out' : kind === 'emphasis' ? 'pulse' : 'fade'
-    }
+    default:
+      return null
   }
 }
 

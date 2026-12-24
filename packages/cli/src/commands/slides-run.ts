@@ -78,7 +78,7 @@ async function deckInput(
   ctx: CommandContext,
 ) {
   const password = flagString(args, 'password')
-  const path = resolveInput(file, ctx, 'pptx', password)
+  const path = resolveInput(file, ctx, 'pptx')
   const { plain, encrypt } = await officePackage(path, password, 'pptx')
   return { path, bytes: plain, encrypt }
 }

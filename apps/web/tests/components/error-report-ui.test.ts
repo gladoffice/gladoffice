@@ -77,6 +77,20 @@ it('a known browser limit shows the plain heading and no Try again or bug report
   expect(panel.queryByRole('link', { name: 'githubIssues' })).toBeNull()
 })
 
+it("a refusal about the user's own input or a missing connection offers Try again, no report", () => {
+  const tab = new Tab('t10', 'sheets', 'Budget.xlsx', undefined, false)
+  tab.failure = 'The document was not opened: it needs its password.'
+  tab.failureInput = true
+  workspace.active = tab.id
+  component = mount(EditorPanel, { target: document.body, props: { tab } })
+  flushSync()
+  const panel = within(document.body)
+  expect(document.querySelectorAll('.editor-error p')).toHaveLength(1)
+  expect(panel.getByRole('button', { name: 'tryAgain' })).toBeTruthy()
+  expect(panel.queryByRole('button', { name: 'copyErrorDetails' })).toBeNull()
+  expect(panel.queryByRole('link', { name: 'githubIssues' })).toBeNull()
+})
+
 it("an editor whose code failed to load shows the connection text and copies the browser's error", async () => {
   const tab = new Tab('t8', 'image', 'photo.jpg', undefined, false)
   tab.failure = true

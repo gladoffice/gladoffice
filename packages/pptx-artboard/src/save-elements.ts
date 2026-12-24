@@ -87,6 +87,9 @@ export function hasWorkbook({ archive }: OpenedPptx, slide: string, xml: string)
   })
 }
 
+/** Whether `xml` holds a SmartArt diagram; written again, it is loose shapes. */
+export const hasSmartArt = (xml: string): boolean => /<dgm:relIds\b/.test(xml)
+
 export const hasMissingPicture = (el: CanvasElement): boolean =>
   el.type === 'group' ? el.children.some(hasMissingPicture) : el.type === 'image' && !el.src
 
@@ -433,6 +436,8 @@ export async function patchGroup(
     if (!removed) return
     if (xml && hasWorkbook(opened, slide().path, removed))
       notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+    if (xml && hasSmartArt(removed))
+      notice.push({ page: index, kind: 'smartart', element: el.name ?? el.id })
     cleanupSupersededSlideResources(opened, slide(), removed, patchSlideXml(slide()))
     const ids = cNvPrIdsInXml(removed)
     // a clip's timing node is found by its exact spelling (as on the slide)
@@ -587,8 +592,7 @@ export async function patchGroup(
       }
     }
     const done = await write(c)
-    // what could not be written again, or writes nothing (hidden), stays as it was (a new
-    // child is not added)
+    // what could not be written again stays as it was (a new child is not added)
     if (!done?.spids.length) {
       if (pieces.length) previous = pieces
       continue

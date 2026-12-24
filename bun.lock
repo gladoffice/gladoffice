@@ -422,6 +422,7 @@
       },
       "devDependencies": {
         "@astrojs/svelte": "9.1.2",
+        "@gladoffice/docs-core": "*",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/svelte": "^5.4.2",
         "@types/node": "^24.10.1",
@@ -461,6 +462,7 @@
       "devDependencies": {
         "@codemirror/view": "^6.43.14",
         "@gladoffice/templates": "*",
+        "@resvg/resvg-wasm": "2.6.2",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/svelte": "^5.4.2",
         "@types/node": "^24.10.1",
@@ -1249,6 +1251,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/artboard": "*",
+        "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/ooxml-repair": "*",
@@ -1765,11 +1768,13 @@
     },
   },
   "patchedDependencies": {
-    "@univerjs/ui@0.25.1": "patches/@univerjs%2Fui@0.25.1.patch",
-    "@univerjs/sheets-ui@0.25.1": "patches/@univerjs%2Fsheets-ui@0.25.1.patch",
+    "playwright@1.62.1": "patches/playwright@1.62.1.patch",
     "@univerjs/sheets-formula-ui@0.25.1": "patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch",
     "@univerjs/sheets-note-ui@0.25.1": "patches/@univerjs%2Fsheets-note-ui@0.25.1.patch",
     "@univerjs/sheets-find-replace@0.25.1": "patches/@univerjs%2Fsheets-find-replace@0.25.1.patch",
+    "@univerjs/ui@0.25.1": "patches/@univerjs%2Fui@0.25.1.patch",
+    "rollup@4.62.2": "patches/rollup@4.62.2.patch",
+    "@univerjs/sheets-ui@0.25.1": "patches/@univerjs%2Fsheets-ui@0.25.1.patch",
     "fflate@0.8.3": "patches/fflate@0.8.3.patch",
   },
   "overrides": {

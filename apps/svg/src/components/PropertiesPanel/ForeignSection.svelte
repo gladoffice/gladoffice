@@ -4,6 +4,7 @@
   import { getEditor } from '../../store/editor.svelte'
   import { msg } from '../../i18n'
   import { sanitizeMarkup } from '../../io/svg-preserve'
+  import { linkedInMarkup } from '../../io/svg-serialization'
   import type { ForeignNode } from '../../model/types'
   import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { measureMarkupBBox } from '../../utils/svg-measure'
@@ -37,6 +38,8 @@
       markup = safe.markup
       editor.showToast(msg('io.svg.scriptStripped'))
     }
+    const count = linkedInMarkup(safe.markup)
+    if (count > linkedInMarkup(stored)) editor.showToast(msg('io.svg.linkedPictures', { count }))
     const command = SetNodePropsCommand(
       [node.id],
       forAll({ markup: safe.markup, bbox: measureMarkupBBox(safe.markup) }),

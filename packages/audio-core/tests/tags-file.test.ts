@@ -1082,6 +1082,27 @@ describe("a sound file's own tags", () => {
     ).toEqual(['ARTIST=Ono'])
   })
 
+  it('ID3v2.3 chapters, whose own frames have v2.3 sizes, are named as lost, once; ID3v2.4 ones are carried', () => {
+    // a chapter title over 127 bytes: its size reads as another in an ID3v2.4 tag
+    const title = latin1Text('A long chapter title. '.repeat(14))
+    const chapter = (size: Uint8Array) =>
+      cat(enc('ch1\0'), new Uint8Array(16), enc('TIT2'), size, Uint8Array.of(0, 0), title)
+    const old = cat(
+      id3v23([
+        ['CTOC', cat(enc('toc\0'), Uint8Array.of(3, 2), enc('ch1\0ch2\0'))],
+        ['CHAP', chapter(be32(title.length))],
+        ['CHAP', chapter(be32(title.length))],
+      ]),
+      frames,
+    )
+    expect(readSoundTags(old)).toMatchObject({ kept: { ids: [] }, lost: ['CTOC', 'CHAP'] })
+    expect(plan(old, { soundEdited: true, infoChanged: false }).route).toBe('refuse')
+    const body = chapter(syncsafe(title.length))
+    const frame = cat(enc('CHAP'), syncsafe(body.length), Uint8Array.of(0, 0), body)
+    const now = cat(enc('ID3'), Uint8Array.of(4, 0, 0), syncsafe(frame.length), frame, frames)
+    expect(readSoundTags(now)).toMatchObject({ kept: { ids: ['CHAP'] }, lost: [] })
+  })
+
   it('tags that cannot be carried refuse an encode in place and are named in another file', () => {
     // a second title, and a frame with flags this version does not rewrite
     const twoTitles = flacWith([4, comments('v', enc('TITLE=One'), enc('TITLE=Two'))])

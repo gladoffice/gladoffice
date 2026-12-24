@@ -14,6 +14,8 @@ picker in Docs is not part of it) and no feature switch.
   dotted keys (`due.date`); the report lists `used_keys`, `unused_keys` and
   `unresolved_placeholders` with location and cause, and `--on-missing error` makes an
   unresolved placeholder an error that writes nothing (`keep`, the default, writes it as it is).
+- `--password <pw>` opens an encrypted template; every file filled from it is encrypted under the
+  same password (docs-encrypted-files.md, CLI and MCP).
 
 ## Repeating table rows (docx)
 

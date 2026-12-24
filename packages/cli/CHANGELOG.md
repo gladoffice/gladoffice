@@ -50,6 +50,8 @@
 
 ### Added
 
+- `--password` for an encrypted file in `merge`, `inspect` and `clean`, and MCP `password` in `merge`, `inspect`, `clean` and `export`; what `merge` and `clean` write is encrypted under the same password. A workbook under Excel's own password, which Excel opens without asking, opens without `--password` in every command and keeps it.
+- `convert` of an encrypted file (and `export`, which runs it) says that what it wrote has no password: `detail.password_removed` and the warning `password_removed`. `export` without `--to` says `detail.encrypted` and puts `--password <pw>` in each command line.
 - `--password` for an encrypted `.xlsx` or `.pptx`: `sheet read|apply|check`, `slides read|apply|audit|replace`, `info`, `convert`, `export` and `render` (MCP `password` in `sheet_read`, `sheet_apply`, `sheet_check`, `slides_read`, `slides_apply`, `slides_audit` and `slides_replace`); an edit keeps the password, a converted file has none.
 - `sheet read --stats` (MCP `sheet_read.stats`) and `info` say `hidden: true` for each hidden sheet of the list.
 - The new error code `not_writable` (exit 2): the output's folder or drive refuses the write; it was `conversion_failed` with the name of a temporary file.
@@ -299,6 +301,7 @@
 
 ### Changed
 
+- `docs read` (MCP `docs_read`) marks a tracked move in a caption or another field paragraph as it does elsewhere, `[-…-]` where the text was and `[+…+]` where it is; it ran the two together.
 - `setup` prints the file and the entry to add when an agent's config holds comments or an error, and with `--remove` the file to take it out of; the text said only `Cursor manual`.
 - `sheet read` (MCP `sheet_read`) without a range says when a sheet is wider than the 100 columns it reads: `detail.columnsShown`, `columnsTotal` and the `--range` of the rest in `detail.note`; the summary of `--where` and `--stats` says how many columns and rows its count covers (`0 error cells in 100 of 120 columns`). `--cols` reads as far as the last column it names.
 - `sheet apply` and `create` refuse a formula with `;` between arguments (`=SUM(C2;C5)`), which Excel calls a damaged file, and check the formulas of conditional formats, validations and defined names too; `;` in an array constant, a text or a name stays.
