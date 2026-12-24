@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The list, tab-stop, row-height, cover-page, arrange, bookmark-delete and find-replace ops in the op catalog
+ * The field, list, tab-stop, row-height, cover-page, arrange, bookmark-delete and find-replace ops in the op catalog
  * (docs/spec/docs-shared-agent.md, List numbering, Laziness and budget): their names and keys
  * from Docs' first open, for the op list and the field checks. Their signatures, guide
- * recipes, checks and changes (`./more-ops`: list-ops, tab-ops, table-row-ops, cover-op,
+ * recipes, checks and changes (`./more-ops`: field-ops, list-ops, tab-ops, table-row-ops, cover-op,
  * arrange-op) load on use: `executeTool` calls
  * `loadMoreOps` before an `apply_ops` call that holds one, as for the 3D ops
  * (model3d-op-catalog.ts), and the guide loads them before it answers.
@@ -22,6 +22,21 @@ export interface MoreOpRun {
 const LEVEL_KEYS = ['format', 'text', 'start', 'indentLeft', 'hanging']
 
 export const MORE_OP_INFO = {
+  insertField: {
+    name: 'insertField',
+    keys: ['type', 'args', 'result', 'position', 'afterText'],
+    target: 'required',
+  },
+  insertBookmark: {
+    name: 'insertBookmark',
+    keys: ['name'],
+    target: 'required',
+  },
+  updateFields: {
+    name: 'updateFields',
+    keys: ['scope'],
+    target: 'none',
+  },
   setListLevel: {
     name: 'setListLevel',
     keys: ['level'],
