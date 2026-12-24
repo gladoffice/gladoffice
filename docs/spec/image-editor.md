@@ -371,7 +371,9 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   input is read back as plain text and compared with the old text (common start and end)
   to find what was replaced, then the spans are drawn again and the selection is put back
   by its offsets. Nothing is redrawn while an input method composes (Chinese, Japanese):
-  the composed text is taken when the composition ends. Enter inserts a line break in the
+  the composed text is taken when the composition ends, or when the text is committed first
+  (a phone keyboard keeps each word composed until a space or a suggestion; the tap on the
+  picture comes before that). Enter inserts a line break in the
   runs; a paste inserts plain text only; a drop does nothing. The box does not wrap
   (`white-space: pre`, as the drawing), and an empty box or an empty last line keeps the
   caret's height (a zero-width character that is never part of the text, in the style
@@ -399,14 +401,16 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   Clicking into a text and committing it moves no letter.
   Acceptance (`tests/text-box.test.ts`): `a press on an options-bar control keeps the text
 box open with its selection`, `the text is committed when the focus leaves the box and the
-options bar`, `a font or size change applies to the open box`, `the drawn baseline is the CSS
+options bar`, `a tap on the picture commits the word a phone keyboard still composes`, `a font
+or size change applies to the open box`, `the drawn baseline is the CSS
 baseline: half the leading plus the ascent`, `the text options show no hint`, `undo inside
 the box steps back a style change, then the typing`; (`tests/text-runs.test.ts`): `runs
 model split and merge`, `a style applied to a range changes only that range`, `typing
 inherits the caret style and a pending typing style`, `the range style shows mixed fields
 as blank`, `two sizes on one line share one baseline`, `an empty line takes its newline's
 style`, `a layer-level restyle is one undo step`; E2E
-  (`e2e/web/image-editor-owner-1123.spec.ts`): `a font picked while a text box is open
+  (`e2e/web/phone-touch.spec.ts`): `Image: a tap on the photo commits the word a phone
+keyboard still composes`; (`e2e/web/image-editor-owner-1123.spec.ts`): `a font picked while a text box is open
 applies to its text`; (`e2e/web/image-editor-text.spec.ts`): `selected words take their own
 colour and size and undo brings the text back`.
 - **Text stays editable** (owner decision, 2026-11-14, #32; usability review I-N5): the
