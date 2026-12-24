@@ -34,7 +34,7 @@
       "text": "Dźwięk jest dekodowany i ponownie kodowany do MP3 z wybraną przepływnością. To drugi etap kompresji stratnej."
     },
     {
-      "text": "Komentarze Vorbis (tytuł, wykonawca) nie są kopiowane do MP3."
+      "text": "Tytuł, wykonawca i album z komentarzy Vorbis są kopiowane do MP3; okładka nie."
     },
     {
       "text": "Plik mono staje się MP3 stereo; plik z więcej niż dwoma kanałami zachowuje dwa pierwsze."

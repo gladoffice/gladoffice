@@ -85,13 +85,13 @@
       "h2": "Menyimpan dan mengeksport",
       "list": [
         {
-          "text": "**WAV**: PCM tidak dimampatkan, 16 bit atau 24 bit, dengan semua saluran dan kadar pensampelan dokumen. Ini satu-satunya format yang mengekalkan label sebagai titik isyarat yang boleh dibaca oleh editor audio lain."
+          "text": "**WAV**: PCM tidak dimampatkan, 16 bit atau 24 bit, dengan semua saluran dan kadar pensampelan dokumen. Ini satu-satunya format bunyi yang mengekalkan label sebagai titik isyarat yang boleh dibaca oleh editor audio lain."
         },
         {
           "text": "**FLAC**: tanpa kehilangan kualiti, 16 bit atau 24 bit. Simpan mengekalkan kedalaman bit fail yang dibuka, dan Simpan Sebagai menyenaraikan kedalaman itu dahulu."
         },
         {
-          "text": "**MP3**: stereo pada 32, 44.1 atau 48 kHz. Simpan Sebagai meminta kadar bit antara 96 hingga 320 kbit/s, dengan nilai awal 192."
+          "text": "**MP3**: stereo pada 32, 44.1 atau 48 kHz. Simpan Sebagai meminta kadar bit antara 96 hingga 320 kbit/s, dengan nilai awal 192. Simpan bagi MP3 yang dibuka mengekalkan kadar pensampelannya, dan bunyi mono kekal mono."
         },
         {
           "text": "**M4A**: AAC-LC pada 192 kbit/s, mono atau stereo, pada 44.1 atau 48 kHz."
@@ -103,7 +103,7 @@
           "text": "**Ogg Opus**: stereo pada 48 kHz. Simpan Sebagai meminta kadar bit antara 64 hingga 256 kbit/s, dengan nilai awal 160."
         },
         {
-          "text": "Tiada format mendapat tajuk, artis, album atau imej kulit: aplikasi hanya menulis bunyi. Fail yang anda buka dan simpan tanpa perubahan ditulis semula tanpa perubahan, bersama tagnya."
+          "text": "WAV, FLAC, MP3 dan Ogg Opus mendapat tajuk, artis, album dan tag teks lain daripada fail yang anda buka; M4A tidak mendapat apa-apa. Imej kulit hanya dikekalkan daripada FLAC ke FLAC atau MP3 ke MP3, dan notis menamakan apa yang ditinggalkan. Fail yang anda buka dan simpan tanpa perubahan ditulis semula tanpa perubahan, bersama tagnya."
         },
         {
           "text": "Fail yang disimpan mengandungi adunan yang anda dengar. Trek yang disenyapkan tidak disertakan. Jika mod solo aktif, hanya trek solo disertakan. Apl memaklumkan bilangan trek yang tidak disertakan."
@@ -114,7 +114,7 @@
       "h2": "Sokongan pelayar",
       "paragraphs": [
         "Aplikasi Audio membuka fail dengan penyahkod pelayar anda sendiri, kecuali WAV yang dibacanya sendiri. Fail yang tidak dapat dinyahkod oleh pelayar memaparkan mesej \"Pelayar ini tidak dapat menyahkod\" bersama nama fail.",
-        "M4A dan Ogg Opus ditulis oleh pengekod audio WebCodecs dalam pelayar. Format yang tidak boleh ditulis, seperti M4A dalam Firefox atau Chrome pada Linux, tidak muncul dalam senarai Simpan Sebagai. WAV, FLAC dan MP3 masih tersedia.",
+        "Setiap pelayar semasa boleh menyimpan WAV, FLAC, MP3 dan M4A: jika pelayar tiada pengekod AAC, seperti dalam Firefox, aplikasi menggunakan pengekod yang disertakan dengan GladOffice. Ogg Opus memerlukan pengekod audio WebCodecs pelayar; jika tiada, Ogg Opus tidak muncul dalam senarai Simpan Sebagai.",
         "Sisipkan pertuturan menggunakan WebAssembly, jadi ciri ini berfungsi dalam semua pelayar moden. Kali pertama, apl memuat turun model pertuturan (42 MB), data sebutan bahasa Cina dan Inggeris serta satu suara daripada laman GladOffice. Dialog menunjukkan saiz sebelum muat turun. Setiap suara tambahan, kira-kira 0.5 MB, dimuat turun apabila dipilih buat kali pertama. Fail kemudian disimpan dalam pelayar dan berfungsi di luar talian."
       ]
     }

@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Bez nastavení stránky je PDF A4 na výšku při 100 %, bez mřížky, protože CSV nastavení stránky neobsahuje."
+      "text": "Bez nastavení stránky je PDF na výšku při 100 % na papíru vaší Oblasti, Letter nebo A4, bez mřížky, protože CSV nastavení stránky neobsahuje."
     },
     {
       "text": "Sloupce zachovají šířky listu, takže text delší než sloupec se uřízne u další vyplněné buňky. Před exportem takové sloupce rozšiřte."

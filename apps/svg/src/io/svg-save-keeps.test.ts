@@ -3,6 +3,7 @@
 // Import safety): the root's own size and the address of a picture that is not loaded.
 import { describe, expect, it } from 'vitest'
 import { describeSvg } from '../agent/describe'
+import { applySvgOpsWith } from '../agent/svg-ops'
 import type { Project } from '../model/types'
 import { SetArtboardCommand } from '../store/project-commands'
 import { UngroupCommand } from '../store/structure-commands'
@@ -271,5 +272,63 @@ describe('a Save leaves no reference without its definition', () => {
     const [group] = project.rootIds
     const file = serializeSvgFile(UngroupCommand([group!]).apply(project))
     expect(readSvgFile(file, 'a.svg').fromMetadata).toBe(true)
+  })
+})
+
+describe('a stylesheet whose rules name a place in the drawing', () => {
+  const chart = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><style>
+.bars rect{fill:#4682b4}
+.bars rect:hover{fill:orange}
+@media print{.bars rect{fill:#000}}
+.title{font:bold 24px Verdana,sans-serif}
+.axis text{font-size:12px;fill:#555}
+svg .k{stroke:#c00;stroke-width:4;fill:none}
+</style><text id="title" class="title" x="20" y="40">Sales</text>
+<g class="bars"><rect id="a" width="40" height="120"/><rect id="b" x="50" width="40" height="150"/></g>
+<g class="axis"><text id="jan" x="45" y="260">Jan</text></g>
+<path id="k" class="k" d="M240 100L300 200"/></svg>`
+  const ink = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 148">
+<style>.t{font:italic bold 9px Georgia,serif;letter-spacing:.5px}g>.z{fill:#008080}</style>
+<g><circle id="b" cx="150" cy="40" r="10" class="z"/></g><text id="t" class="t" x="10" y="100">H</text></svg>`
+  /** the saved text as another program reads it: its elements and its stylesheet */
+  const written = (project: Project) => {
+    const doc = new DOMParser().parseFromString(serializeSvgFile(project), 'image/svg+xml')
+    return {
+      css: doc.querySelector('style')?.textContent ?? '',
+      at: (id: string) => doc.getElementById(id)!,
+    }
+  }
+
+  it('is drawn on the canvas', () => {
+    const { nodes } = readSvgFile(chart, 'css.svg').project
+    expect(nodes.a!.fill).toMatchObject({ color: '#4682b4' })
+    expect(nodes.jan).toMatchObject({ fontSize: 12, fill: { color: '#555555' } })
+    expect(nodes.k!.stroke).toMatchObject({ width: 4, paint: { color: '#cc0000' } })
+    expect(nodes.title).toMatchObject({
+      fontSize: 24,
+      fontWeight: 700,
+      fontFamily: 'Verdana,sans-serif',
+    })
+    const { t } = readSvgFile(ink, 'ink.svg').project.nodes
+    expect(t).toMatchObject({ fontSize: 9, fontWeight: 700, attrs: { 'font-style': 'italic' } })
+  })
+
+  it.each([
+    ['css.svg', chart],
+    ['ink.svg', ink],
+  ])('an edit of %s shows in every program: no rule of the file outranks it', (name, svg) => {
+    const { project } = readSvgFile(svg, name)
+    const edited = applySvgOpsWith(project, [{ op: 'setStyle', ids: ['b'], fill: '#ff0000' }])
+    if (!('project' in edited)) throw new Error('the edit was refused')
+    const { css, at } = written(edited.project)
+    expect(at('b').getAttribute('fill')).toBe('#ff0000')
+    expect(css).not.toMatch(/4682b4|008080|font/)
+  })
+
+  it('a save without an edit keeps the look, and the states as rules', () => {
+    const { css, at } = written(readSvgFile(chart, 'css.svg').project)
+    expect(at('a').getAttribute('fill')).toBe('#4682b4')
+    expect(at('k').getAttribute('stroke-width')).toBe('4')
+    expect(css.trim()).toBe('.bars rect:hover{fill:orange}\n@media print{.bars rect{fill:#000}}')
   })
 })

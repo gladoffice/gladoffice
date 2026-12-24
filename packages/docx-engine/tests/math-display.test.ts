@@ -18,7 +18,7 @@ describe('OMML display and inline equations', () => {
     const aligns = parsed.blocks
       .filter((b) => b.formulaDisplay)
       .map((b) => b.formulaDisplay!.align ?? 'center')
-    expect(aligns).toEqual(['left', 'right', 'center', 'center', 'center'])
+    expect(aligns).toEqual(['left', 'right', 'center', 'centerGroup', 'centerGroup'])
   })
 
   it('a bare oMath next to text in its paragraph is an inline run', async () => {
@@ -79,8 +79,6 @@ describe('OMML display and inline equations', () => {
     const cell = parsed.blocks[0].table!.rows[0][0]
     const runs = cell.richParas?.[0]?.runs ?? []
     expect(runs.find((r) => r.math)?.math?.omml).toBe(`<m:oMathPara>${OMATH}</m:oMathPara>`)
-    // Word centres a display equation (centerGroup) in its cell
-    expect(cell.richParas?.[0]?.align).toBe('center')
   })
 
   it('an opened display equation reads no LaTeX', async () => {

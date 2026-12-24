@@ -82,7 +82,6 @@ export async function cropPicture(
   const attrs = imageActions.replacedPictureAttrs(target.attrs, image, size)
   const { tr } = doc.editor.state
   doc.editor.view.dispatch(pictureTools.setPictureAttrs(tr, target.pos, target.node, attrs))
-  doc.mods.tools.markDocSeen(doc.editor)
   return {
     output: `Cropped the picture in block ${op.blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,
   }

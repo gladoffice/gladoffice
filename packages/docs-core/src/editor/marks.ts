@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { Extension, Mark, combineTransactionSteps, getChangedRanges } from '@tiptap/core'
-import { DOMSerializer, type Mark as PmMark } from '@tiptap/pm/model'
+import { Extension, Mark } from '@tiptap/core'
+import { DOMSerializer } from '@tiptap/pm/model'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import {} from '@tiptap/pm/tables'
@@ -38,8 +38,9 @@ import {
   positionDecl,
   textEffectDecls,
 } from './text-effects'
-import { CITATION_FIELD_RE, symbolGlyph, symbolPuaChar } from '@gladoffice/docx-engine'
+import { PLUGIN_CITATION_FIELD_RE, symbolGlyph, symbolPuaChar } from '@gladoffice/docx-engine'
 import { symbolFontCovers } from '../font-check'
+import { KEPT_ATTR } from './convert/run-kept'
 import { copiedText, copySerializer, heldField, notePastedCopy, tagCopied } from './math-clipboard'
 
 /**
@@ -135,6 +136,7 @@ export const LinkMark = Mark.create({
       tooltip: { default: null as string | null },
       plain: { default: false },
       field: { default: false },
+      kept: KEPT_ATTR,
     }
   },
   parseHTML() {
@@ -205,8 +207,9 @@ export const InsMark = Mark.create({
       author: { default: '' },
       date: { default: null as string | null },
       id: { default: null as string | null },
-      /** one side of a tracked move: its range markers (RevisionInfo.move); not rendered */
-      move: { default: null as { rangeStart?: string; rangeEnd?: string } | null, rendered: false },
+      dateUtc: { default: null as string | null, rendered: false },
+      /** one side of a tracked move: the name both sides share (RevisionInfo.move) */
+      move: { default: null as string | null, rendered: false },
     }
   },
   parseHTML() {
@@ -234,8 +237,9 @@ export const DelMark = Mark.create({
       author: { default: '' },
       date: { default: null as string | null },
       id: { default: null as string | null },
-      /** one side of a tracked move: its range markers (RevisionInfo.move); not rendered */
-      move: { default: null as { rangeStart?: string; rangeEnd?: string } | null, rendered: false },
+      dateUtc: { default: null as string | null, rendered: false },
+      /** one side of a tracked move: the name both sides share (RevisionInfo.move) */
+      move: { default: null as string | null, rendered: false },
     }
   },
   parseHTML() {
@@ -285,13 +289,14 @@ function highlightCss(value: unknown): string | null {
 /** Cross-reference (REF field): gray background, title hints the target bookmark, text is the cached display result */
 export const RefFieldMark = Mark.create({
   name: 'refField',
+  inclusive: false,
   addAttributes() {
     // instr: the original instruction with its switches (null = plain REF name \h); dirty: Word recomputes on open
-    return { name: { default: '' }, instr: { default: null }, dirty: { default: false } }
+    const instr = { default: null }
+    const fieldId = { default: null, rendered: false }
+    return { name: { default: '' }, instr, dirty: { default: false }, fieldId, kept: KEPT_ATTR }
   },
-  parseHTML() {
-    return [{ tag: 'span[data-ref-field]' }]
-  },
+  parseHTML: () => [{ tag: 'span[data-ref-field]' }],
   renderHTML({ mark }) {
     return [
       'span',
@@ -435,7 +440,10 @@ export const RprChangeMark = Mark.create({
       author: { default: '' },
       date: { default: null as string | null },
       id: { default: null as string | null },
+      dateUtc: { default: null as string | null, rendered: false },
       old: { default: null as Record<string, unknown> | null, rendered: false },
+      /** the previous w:rPr as recorded */
+      oldRPr: { default: null as string | null, rendered: false },
     }
   },
   parseHTML() {
@@ -477,6 +485,7 @@ export const InstrFieldMark = Mark.create({
       fieldPart: { default: null, rendered: false },
       code: { default: null, parseHTML: (el: HTMLElement) => heldField(el)?.code ?? null },
       simple: { default: null, parseHTML: (el: HTMLElement) => heldField(el)?.simple ?? null },
+      kept: { ...KEPT_ATTR, parseHTML: (el: HTMLElement) => heldField(el)?.kept ?? null },
       /** a copy's token, only in the copied HTML; never read back */
       clip: { default: null as string | null },
     }
@@ -499,7 +508,7 @@ export const InstrFieldMark = Mark.create({
   },
   renderHTML({ mark }) {
     const instruction = String(mark.attrs.instr)
-    const zoteroClass = CITATION_FIELD_RE.test(instruction) ? ' zotero-ref-field' : ''
+    const zoteroClass = PLUGIN_CITATION_FIELD_RE.test(instruction) ? ' zotero-ref-field' : ''
     return [
       'span',
       {
@@ -916,79 +925,3 @@ export const TextStyleMark = Mark.create({
     return ['span', attrs, 0]
   },
 })
-
-/** Imported runs carry explicit Word off-switches (w:b/w:i val=0 → docTextStyle
- * boldOff/italicOff, painted as font-weight/style:normal). They coexist with a
- * later user toggle: the toggle only adds the bold/italic mark, and since the
- * docTextStyle span renders INSIDE the strong/em, the off-switch wins the paint
- * while isActive() and the saved file both say bold — the ribbon lights and the
- * reopened document is bold, but the live text never changes (task#426).
- * Word semantics: bolding a b=0 run replaces the off-switch. Enforce that at
- * the model level — whenever an edit leaves text (or storedMarks) carrying both
- * the format mark and its off-switch, retire the off-switch (true → false, not
- * null: the run still knows it was explicitly off). Un-bolding such text puts
- * the off-switch back (false → true), because the inherited weight — paragraph
- * style, table first row, docDefaults — would otherwise paint bold while
- * rawRPr keeps saving the original w:b=0. Save output is unaffected
- * (runFromMarks never reads the Off attrs). */
-const FORMAT_OFF_PAIRS = [
-  { mark: 'bold', off: 'boldOff' },
-  { mark: 'italic', off: 'italicOff' },
-] as const
-
-export const FormatOffClearExtension = Extension.create({
-  name: 'formatOffClear',
-  addProseMirrorPlugins() {
-    return [
-      new Plugin({
-        key: new PluginKey('formatOffClear'),
-        appendTransaction: (trs, oldState, state) => {
-          if (!trs.some((tr) => tr.docChanged || tr.storedMarksSet)) return null
-          const styleType = state.schema.marks.docTextStyle
-          if (!styleType) return null
-          let tr: typeof state.tr | null = null
-
-          const clearedAttrs = (marks: readonly PmMark[]): Record<string, unknown> | null => {
-            const style = marks.find((m) => m.type === styleType)
-            if (!style) return null
-            let attrs = style.attrs
-            for (const { mark, off } of FORMAT_OFF_PAIRS) {
-              const on = marks.some((m) => m.type.name === mark)
-              if (attrs[off] === true && on) attrs = { ...attrs, [off]: false }
-              else if (attrs[off] === false && !on) attrs = { ...attrs, [off]: true }
-            }
-            return attrs === style.attrs ? null : attrs
-          }
-
-          const docTrs = trs.filter((t) => t.docChanged)
-          if (docTrs.length) {
-            const transform = combineTransactionSteps(oldState.doc, [...docTrs])
-            for (const { newRange } of getChangedRanges(transform)) {
-              state.doc.nodesBetween(newRange.from, newRange.to, (node, pos) => {
-                if (!node.isText) return
-                const attrs = clearedAttrs(node.marks)
-                if (!attrs) return
-                tr ??= state.tr
-                tr.addMark(pos, pos + node.nodeSize, styleType.create(attrs))
-              })
-            }
-          }
-
-          const stored = state.storedMarks
-          if (stored) {
-            const attrs = clearedAttrs(stored)
-            if (attrs) {
-              tr ??= state.tr
-              tr.setStoredMarks(
-                stored.map((m) => (m.type === styleType ? styleType.create(attrs) : m)),
-              )
-            }
-          }
-          return tr
-        },
-      }),
-    ]
-  },
-})
-
-// ---- textbox sub-editor schema ----

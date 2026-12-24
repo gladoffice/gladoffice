@@ -44,7 +44,7 @@
       "text": "Áudio de 24 bits é codificado como qualquer outro: o MP3 não tem profundidade de bits a preservar."
     },
     {
-      "text": "As etiquetas (título, artista, álbum, número da faixa) e a imagem da capa não são copiadas para o MP3."
+      "text": "O título, o artista e o álbum são copiados para o MP3; o número da faixa e a imagem da capa não, e um aviso informa isso."
     },
     {
       "text": "Um FLAC surround mantém apenas os dois primeiros canais."
@@ -54,7 +54,7 @@
     {
       "h2": "Sua biblioteca de música",
       "paragraphs": [
-        "Como as etiquetas e a capa não são preservadas, um app de biblioteca de música listará o novo MP3 pelo nome do arquivo. Adicione título, artista e capa novamente nesse app ou mantenha um nome de arquivo que identifique a faixa."
+        "Um app de biblioteca de música lista o novo MP3 pelo título, artista e álbum, mas sem a capa e o número da faixa. Adicione-os novamente nesse app."
       ]
     }
   ],

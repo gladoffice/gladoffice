@@ -39,12 +39,12 @@ export async function setPdfZoom(frame: FrameLocator, percent: number) {
 
 export async function inspectPdf<T>(
   bytes: Uint8Array,
-  inspect: (document: PdfDocument) => T,
+  inspect: (document: PdfDocument) => T | Promise<T>,
   password?: string,
 ): Promise<T> {
   const document = await PdfDocument.open(bytes, password)
   try {
-    return inspect(document)
+    return await inspect(document)
   } finally {
     document.dispose()
   }

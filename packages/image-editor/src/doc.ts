@@ -150,7 +150,7 @@ export class PictureDoc {
     if (this.mayWrite()) this._selection = value
   }
   /** the selection of the history's current state (the selection is part of each step) */
-  private recordedSelection: Uint8Array | null = null
+  recordedSelection: Uint8Array | null = null
   readonly history = new History(undefined, undefined, () => this.mayWrite())
   /** bumps on every change; the view redraws when it moves */
   version = 0
@@ -362,6 +362,7 @@ export class PictureDoc {
     }
     return {
       label: step.label,
+      layer: this.layer.name,
       ...(step.prefix ? { prefix: step.prefix } : {}),
       ...(step.noPixels ? { noPixels: true } : {}),
       bytes: step.bytes + (after && after !== before ? after.byteLength : 0),
@@ -418,6 +419,7 @@ export class PictureDoc {
     label: Key,
     change: () => void | Promise<void>,
     prefix?: string,
+    commit = (write: () => void) => write(),
   ): Promise<Step | null> {
     if (!this.mayWrite()) return null
     if (this.grouped) throw new Error('one group at a time')
@@ -426,6 +428,22 @@ export class PictureDoc {
     const before = { selection: this.selection, active: this.active, target: this.target }
     try {
       await change()
+      this.grouped = null
+      if (!steps.length) return null
+      const step: Step = {
+        label,
+        ...(prefix ? { prefix } : {}),
+        ...(steps.every((s) => s.noPixels) ? { noPixels: true } : {}),
+        bytes: steps.reduce((sum, s) => sum + s.bytes, 0),
+        undo: () => {
+          for (const s of [...steps].reverse()) s.undo()
+        },
+        redo: () => {
+          for (const s of steps) s.redo()
+        },
+      }
+      commit(() => this.record(step))
+      return step
     } catch (error) {
       for (const step of [...steps].reverse()) step.undo()
       Object.assign(this, before)
@@ -435,21 +453,6 @@ export class PictureDoc {
     } finally {
       this.grouped = null
     }
-    if (!steps.length) return null
-    const step: Step = {
-      label,
-      ...(prefix ? { prefix } : {}),
-      ...(steps.every((s) => s.noPixels) ? { noPixels: true } : {}),
-      bytes: steps.reduce((sum, s) => sum + s.bytes, 0),
-      undo: () => {
-        for (const s of [...steps].reverse()) s.undo()
-      },
-      redo: () => {
-        for (const s of steps) s.redo()
-      },
-    }
-    this.record(step)
-    return step
   }
 
   /** says that an edit was refused because its layer is locked (the editor shows a notice) */

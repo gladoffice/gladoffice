@@ -117,7 +117,7 @@
           "text": "Vrstvy tvarů s jednobarevnou výplní nebo tahem se otevřou jako vrstvy tvarů. Obdélníky, zaoblené obdélníky a elipsy si zachovají svůj typ. Ostatní tvary se načtou jako obrysy, které se vykreslí stejně jako původní tvar."
         },
         {
-          "text": "Vržený stín, Vytažení, Vnější záře a Překrytí barvou se otevřou jako styly vrstev. Jiné efekty, například Vnitřní stín, Úkos nebo Překrytí přechodem, se nevykreslí a při uložení se ztratí."
+          "text": "Vržený stín, Vytažení, Vnější záře a Překrytí barvou se otevřou jako styly vrstev. Jiné efekty, například Vnitřní stín, Úkos nebo Překrytí přechodem, se nevykreslí, ale uložením jako PSD se zachovají. Efekty se vzorkem se ztratí."
         }
       ]
     },
@@ -182,7 +182,7 @@
           "text": "Editor pracuje s 8 bity na barevný kanál. 16bitový PNG, TIFF nebo PSD se otevře s 8 bity."
         },
         {
-          "text": "Změněný obrázek se uloží jen se svými pixely. Údaje fotoaparátu, poloha a barevné profily se nezapisují. Nezměněný obrázek se uloží stejně jako původní soubor."
+          "text": "Změněný JPEG, PNG, WebP nebo PSD si ponechá údaje fotoaparátu a polohu, i když ho uložíte do jiného z těchto formátů. Kopie bez nich vytvoříte přes Soubor › Hromadný převod…. Barvy se převedou do sRGB; barevný profil si ponechají jen soubory PSD a TIFF. Nezměněný obrázek se uloží stejně jako původní soubor."
         },
         {
           "text": "Animovaný AVIF se otevře jen jako první snímek."

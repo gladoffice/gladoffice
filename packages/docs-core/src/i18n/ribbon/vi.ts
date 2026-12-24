@@ -374,6 +374,7 @@ export const vi = {
   ribbonCategoryN: 'Danh mục {n}',
   ribbonSeriesN: 'Chuỗi dữ liệu {n}',
   ribbonChartAddCategory: '+ Danh mục',
+  ribbonChartNotNumbers: 'Giá trị không phải là số: {count}',
   ribbonChartAddSeries: '+ Chuỗi dữ liệu',
   ribbonLinkInsertTitle: 'Chèn siêu liên kết',
   ribbonLinkEditTitle: 'Chỉnh sửa siêu liên kết',
@@ -618,6 +619,8 @@ export const vi = {
   ribbonTocNoHeadings: 'Không có tiêu đề (Tiêu đề 1-6) nào trong tài liệu, không thể tạo mục lục.',
   ribbonTocNotFound:
     'Không tìm thấy trường mục lục để cập nhật; vui lòng chèn một mục lục bằng nút "Mục lục" trước.',
+  ribbonTocFieldUnread:
+    'Mục lục chưa được cập nhật: không đọc được dấu trang hoặc các cấp mà trường của mục lục chỉ định.',
   ribbonTocFieldLabel: 'Trường TOC',
   ribbonIndexFieldLabel: 'Trường chỉ mục',
   ribbonFootnote: 'Chèn chú thích cuối trang',

@@ -2567,8 +2567,9 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
     note, 2026-11-10).
     - **The first edit of a document** (decision 2026-12-24) asks for its editor's offline
       list (`editor-preload.json` → `editors`: what the installed app keeps, with the code of a
-      recovery copy and Save, a document's embedded fonts included) at once, low priority, without the 10 s idle, on an
-      unmetered connection; if part of it fails to load, an edit 10 s later or more asks again.
+      recovery copy and Save, a document's embedded fonts included) at once, low priority, without the 10 s idle; if
+      part of it fails to load, an edit 10 s later or more asks again. On a metered connection it
+      asks for what a Save and a recovery copy run alone (`save` in `editor-preload.json`).
       It leaves out the AVIF encoder (0.97 MB of Image's 1.32 MB) and the AAC encoder. Those,
       and what no list has (BMP, ICO), come from the host's kept
       files when a save needs them after a release. So work begun in this window can be saved and recovered whatever is
@@ -2576,8 +2577,8 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
       files. A window that opens an editor only after a release finds that code on the host,
       which keeps the files of the last ten releases (docs/RELEASE.md, Files of earlier
       releases): the idle preload therefore stores openings alone.
-    - Acceptance: `the first edit fetches the open editor's save and recovery code at once, unless
-metered` and `the save code that failed to load is asked for again by a later edit, once at a
+    - Acceptance: `an opened editor's save code is fetched while idle, on a metered connection with
+the first edit and nothing else` and `the save code that failed to load is asked for again by a later edit, once at a
 time, without the AVIF encoder` (`apps/web/tests/prefetch.test.ts`), `each edit asks for its
 editor's save and recovery code, an open file does not` (`apps/web/tests/workspace-recovery.test.ts`); E2E, for every editor of the
       registry that holds work, `after a release, work begun in a <kind> window is recovered and
@@ -2637,6 +2638,41 @@ worker's own lazy chunks in the offline copy`, `e2e/web/offline.spec.ts`).
       an editor switched off in this build (`/apps/svg/` with SVG off) is not checked
       (`the build fails on a preload rule or alternative that matches no module`,
       `apps/web/tests/editor-preload.test.ts`).
+    - Every part a Save or a recovery copy loads is in the kind's offline list: a save whose
+      part does not load is refused, and a browser keeps a failed `import()` failed for as
+      long as the page is open. Every kind that saves names the modules its save runs through
+      (`saveCode` in the `kindBuild` entry, with the parts those load for something else,
+      `notSaves`; empty when a save loads nothing), or the registry does not compile, and the
+      build fails on a part of theirs that the list leaves out. The page and each worker have
+      copies of their own, and each is asked for its own (`the build fails on a part of a
+kind's save that its offline copy leaves out`,
+      `a first offline save of %s finds the page's last steps, the document properties and the
+macros left out`, the same
+      file; E2E `a .pptx opens, presents and saves with a new picture for the first time
+offline`, `e2e/web/offline.spec.ts`).
+    - Those files are the first of the opened editor's likely parts, so a document opened
+      online gets its recovery copy and saves when the connection is lost before its first
+      edit; on a metered connection they come with the first edit (`what a save runs is
+fetched while idle, before the other likely parts`, the same file; E2E `an .xlsx edited for
+the first time offline has a recovery copy and saves`, `a .docx edited on a metered line has a
+recovery copy and saves once the line is gone`, `e2e/web/bad-networks.spec.ts`).
+    - A connection lost before they came refuses the save, and the next one asks again. On the
+      page, once an editor has mounted, an `import()` starts only when its files have been
+      read: a browser keeps a failed one as failed until the page is loaded again, also under
+      another address when a file it imports was the one missing (Chromium, Firefox and WebKit,
+      2026-12-24). The build puts this around Vite's own helper, so it holds for every lazy
+      part (`apps/web/config/whole-imports.ts`; `a part whose %s does not arrive is not
+imported, and loads once the connection is back`, `apps/web/tests/whole-imports.test.ts`; E2E,
+      for every editor of the registry that holds work, `a new <kind> document whose recovery
+copy lost the connection saves once it is back`). A
+      worker that could not load a part is replaced once it has no other call (`a worker that
+could not load a part of its code is replaced for the next call, as it keeps the failed
+import`, `packages/platform/tests/timed-worker.test.ts`; the same in Image's
+      `format-pool.test.ts` and artboard's `pptxSaver.test.ts`), and Sheets, whose engine
+      worker holds the open workbooks, runs the task in a worker of its own (`a save whose code
+could not load in the engine worker is written in a worker of its own`,
+      `apps/sheets/tests/web-bridge.test.ts`; E2E `a workbook whose save lost the connection
+before its code came saves once it is back`).
     - Design and Website & App run in the Slides editor and share its opening, but an open
       design's on-use parts are its own (`the idle preload fetches an open design's own
 on-use parts, not Slides'`, `apps/web/tests/prefetch.test.ts`).
@@ -3109,7 +3145,8 @@ file changed on disk answers Replace, Save As or nothing`
       tab follows the form the user chose; in a git folder the tracked form is the one versions
       are made of, so the other form is a copy that makes no version (git-folder.md, Opening).
     - **Revisions.** The editor numbers its document: `rev` starts at 0 and grows by one on every
-      change the user or an agent makes, an undo and a redo included, never back. It reports
+      change the user or an agent makes, an undo and a redo included, never back
+      (`documentEdits`, which counts for the AI's gate too: agent-rpc.md, Places). It reports
       `onEdit(rev)` (replacing `onDirty`; a clean report no longer exists). The tab keeps
       `editRev` (last reported), `savedRev` (what its own file holds) and `copy.rev` (what its
       recovery copy holds). **Unsaved is `editRev > savedRev`**, nothing else; an undo back to
@@ -3123,8 +3160,8 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that
       snapshot. An editor whose capture must first wait (a queue, a renderer, a dialog) reads
       `rev` in the step that reads the document, after those waits: Sheets just before the
-      renderer reads its edit journal, PDF with its revision token (a capture an edit overtook
-      is taken again), Docs with its save snapshot (after its operation queue and its fonts
+      renderer reads its edit journal, PDF in the step in which PDFium writes the
+      document, Docs with its save snapshot (after its operation queue and its fonts
       settle), Audio with the state its encoder mixes. Reading `rev` earlier is only ever safe
       (the tab stays unsaved for an edit the file already holds); later never is. The viewers
       cannot edit: they report no revision, and a capture of theirs is a copy. A late answer to a capture the shell stopped waiting for (timeout, closed host)
@@ -3465,7 +3502,8 @@ under any name`).
   file's editor kind, the light theme so the export never depends on the theme, the
   current language, a new agent session id, no AI) and, once it has mounted, asks for
   the agent RPC export `exportAs({ format: 'pdf' })` (the same export as File › Export
-  PDF), asking again while the editor answers that it is not ready or busy. Export
+  PDF; of a workbook, every visible sheet: conversions.md, Which sheets), asking again while
+  the editor answers that it is not ready or busy. Export
   progress reaches `onProgress(done, total)`. The frame is disposed and removed when the
   export arrives, fails, times out or the signal aborts. That editor talks only to the
   asking frame, never to the shell: it opens no tab and leaves no recent file or
@@ -3666,7 +3704,7 @@ state (Recovery, above).
   above the editor says "This file is open in another window. It is read-only here." with
   **Edit here**. The tab can still be viewed, scrolled, searched, copied from, printed and
   exported. Its Save and Save As are refused with a notice that names the file and says to
-  choose Edit here first (`openElsewhereSaveBlocked`), the AI's and an outside tool's saves
+  choose Edit here first (`openElsewhereSaveBlocked`, without Report on GitHub), the AI's and an outside tool's saves
   included, and so are Restore, Inspect document's Remove and the Save of a tab linked to it:
   their unsaved result would take the place of the editing window's recovery copy (`a read-only
 window's Remove leaves the editing window's recovery copy`,
@@ -3684,7 +3722,8 @@ window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The edit
     holds (no save, no recovery copy over another window's newer one).
 - **Edit here.** It asks for the lock with `steal: true`, so it never waits for the other
   window. The window that held it sees its own lock request fail (`AbortError`) and becomes
-  read-only with the same strip. Edit here does not reload the file: the tab keeps what it
+  read-only with the same strip. The editor takes the focus, as the strip goes with its button.
+  Edit here does not reload the file: the tab keeps what it
   shows. When the other window saved meanwhile, the next save here writes over it; that window's
   save is still a version of the file (version-history.md).
 - **Data safety.** The lock never decides what is kept. A tab that loses the lock keeps its
@@ -3991,9 +4030,11 @@ keep their own controls in the top bar.
   By default nothing is stored and the region follows the system: in the desktop app the
   operating system's regional format (the `system_region` command, read at startup:
   Windows' user locale, macOS's current locale, on Linux `LC_ALL`, `LC_TIME` or `LANG`;
-  kept in `gladoffice.desktop.systemRegion`, never exported), else the first of the
-  browser's languages that names a region (`de-DE` → DE), else the interface language's
-  main region (`de` → DE, `en` → US). Choosing the default region stores nothing. A choice
+  kept in `gladoffice.desktop.systemRegion`, never exported), else the
+  browser's first language decides: the region it names (`de-DE` → DE), else its main one
+  (`de` → DE, as Firefox lists `de, en-US, en`). A bare `en` says nothing of a region: there
+  the first later language that names one counts, else US. A browser without languages gives
+  the interface language's region. Choosing the default region stores nothing. A choice
   that storage refuses holds for the visit, marked on the shell's root (`data-region`), which
   editors in the shell's frames read from the shell's document, not their own; an import of
   the settings drops that mark, so the imported Region (or Region default) applies. Editors
@@ -4020,12 +4061,23 @@ keep their own controls in the top bar.
     for the region's main language (`de-CH`, `en-US`), the Gregorian calendar and Latin
     digits; Save as CSV writes semicolons where the decimal is a comma, and copied cells are
     their shown text (owner decision, 2026-12-09);
+  - **numbers in chart tables** (the Edit data dialog of Slides and Design, a Docs chart's
+    cells and its Insert dialog; `@gladoffice/platform/typed-number`): typed and pasted
+    numbers are read, and shown, with the region's separators by the reader Sheets uses
+    (`@gladoffice/platform/region-number`: whole or not at all, with a currency sign, a
+    percent or brackets), in any script's digits. In Germany `1.234,50` is 1234.5 and `1.5`
+    is no number. A text is read by the region of the moment it is typed, and a cell nobody
+    typed in keeps its number, whatever the region is when the document is saved. A text that is
+    none is never guessed at: the dialogs say how many cells held one, and a Docs chart cell
+    shows its number again.
   - **dates in documents**: an updating date in Slides and Design, a PDF header's `{date}` and
     `{time}`, a Sheets print header's `&D` and `&T`, and in Docs the dates of a document that names
     no language (`writtenDate`), Gregorian and with Latin digits.
 
-  Acceptance (`packages/platform/tests/region.test.ts`): `the region follows the system,
-then the browser's languages, then the interface language`, `a stored region wins and an
+  Acceptance (`packages/platform/tests/region.test.ts`): `a typed or pasted number is read as
+the Region writes it, or not at all`, `the region follows the system,
+then the browser's languages, then the interface language`, `the first of the browser's languages
+decides the region, in every browser's default list`, `a stored region wins and an
 unknown one is ignored`, `Letter regions print on Letter and the rest on A4`, `Region
 default follows the region`, `an editor frame reads the shell's refused Region choice, not its
 own document's`, `a written date is Gregorian with Latin digits, in the document's language
@@ -4617,7 +4669,7 @@ the Inter Latin slice, once, before their CSS`.
   Docs' length fields follow its measurement-unit preference. A typed number may be in ASCII,
   full-width, Arabic-Indic, Persian, Devanagari or Thai digits, with a point, a comma, their
   full-width forms or the Arabic decimal mark (U+066B) before the decimals; one reader
-  (`typedNumber`, `@gladoffice/i18n/digits`) serves the unit parser, the status bar's zoom and
+  (`typedNumber`, `@gladoffice/platform/digits`) serves the unit parser, the status bar's zoom and
   the page and preview-size fields, and typed dates share its digits. Acceptance:
   `full-width, Arabic-Indic and Persian digits and decimal marks read as numbers`
   (`packages/ui/tests/units.test.ts`). One helper parses, converts

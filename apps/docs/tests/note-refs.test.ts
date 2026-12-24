@@ -31,7 +31,15 @@ describe('footnote / endnote reference conversion', () => {
     const inline = runsToInline(runs)
     expect(inline).toEqual([
       { type: 'text', text: 'body' },
-      { type: 'docNoteRef', attrs: { kind: 'footnote', id: '3', num: 2 } },
+      {
+        type: 'docNoteRef',
+        attrs: {
+          kind: 'footnote',
+          id: '3',
+          num: 2,
+          kept: { noteRef: { kind: 'footnote', id: '3' } },
+        },
+      },
       { type: 'text', text: 'continued' },
     ])
     expect(inlineToRuns(inline)).toEqual(runs)
@@ -156,6 +164,13 @@ describe('editNoteText', () => {
     const original = { id: '1', text: 'ibid. Ibid.' }
     expect(editNoteText(original, 'ibid.', 'id.').note.text).toBe('id. Ibid.')
     expect(editNoteText(original, 'ibid.', 'id.', false).note.text).toBe('id. id.')
+  })
+
+  it('replaces the matched letters after a letter that grows in lower case', () => {
+    const original = { id: '1', text: 'İİİ Alpha beta', richParas: [[{ text: 'İİİ Alpha beta' }]] }
+    const { note } = editNoteText(original, 'alpha', 'X', false)
+    expect(note.text).toBe('İİİ X beta')
+    expect(note.richParas![0]![0]!.text).toBe('İİİ X beta')
   })
 
   it('patches display runs in place, keeping the formatting of the run the match starts in', () => {

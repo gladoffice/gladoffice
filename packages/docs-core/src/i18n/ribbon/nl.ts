@@ -376,6 +376,7 @@ export const nl = {
   ribbonCategoryN: 'Categorie {n}',
   ribbonSeriesN: 'Reeks {n}',
   ribbonChartAddCategory: '+ Categorie',
+  ribbonChartNotNumbers: 'Waarden die geen getal zijn: {count}',
   ribbonChartAddSeries: '+ Reeks',
   ribbonLinkInsertTitle: 'Hyperlink invoegen',
   ribbonLinkEditTitle: 'Hyperlink bewerken',
@@ -623,6 +624,8 @@ export const nl = {
     'Geen koppen (Kop 1-6) in het document; er kan geen inhoudsopgave worden gemaakt.',
   ribbonTocNotFound:
     'Geen inhoudsopgaveveld om bij te werken; voeg er eerst een in met de knop "Inhoudsopgave".',
+  ribbonTocFieldUnread:
+    'De inhoudsopgave is niet bijgewerkt: de bladwijzer of niveaus die het veld noemt, konden niet worden gelezen.',
   ribbonTocFieldLabel: 'Inhoudsopgaveveld',
   ribbonIndexFieldLabel: 'Indexveld',
   ribbonFootnote: 'Voetnoot invoegen',

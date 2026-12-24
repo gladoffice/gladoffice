@@ -74,6 +74,7 @@ function deckAgent() {
   editor.loadDoc(deck())
   const agent = createArtboardAgentSurface()
   const call = async (id: string, name: string, input: Record<string, unknown>) => {
+    await agent.inspect({})
     value(await agent.beginRun({ runId: id, attachmentIds: [] }))
     const result = value(await agent.execute({ runId: id, call: { id, name, input } }))
     value(await agent.endRun({ runId: id }))
@@ -99,6 +100,7 @@ describe('fly-through ops', () => {
     try {
       editor.loadDoc(unnamed)
       const agent = createLazyArtboardAgentSurface()
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
       const input = { ops: [op] }
       const result = value(
@@ -116,6 +118,7 @@ describe('fly-through ops', () => {
     editor.loadDoc(deck())
     const before = serializeDoc(editor.doc)
     const agent = createArtboardAgentSurface()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const ops = [
       { op: 'setFlyThrough', kind: 'strip', theme: 'meadow', ground: 0.8 },
@@ -819,6 +822,7 @@ describe('fly-through ops', () => {
     ]
     for (const { args, expected } of cases) {
       const id = args.mode
+      await agent.inspect({})
       value(await agent.beginRun({ runId: id, attachmentIds: [] }))
       const result = value(
         await agent.execute({

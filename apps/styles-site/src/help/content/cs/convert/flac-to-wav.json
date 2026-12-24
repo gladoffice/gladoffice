@@ -37,7 +37,7 @@
       "text": "WAV je přibližně dvakrát větší než FLAC, často i více."
     },
     {
-      "text": "Značky a obrázek obalu se do WAV nekopírují."
+      "text": "Název, interpret a album se do WAV zkopírují; obrázek obalu ne."
     },
     {
       "text": "Uložit jako nabízí nejprve bitovou hloubku z hlavičky FLAC. U 24bitového FLAC tedy rovnou nabídne **Zvuk WAV, 24 bitů**."

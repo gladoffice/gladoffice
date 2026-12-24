@@ -44,7 +44,7 @@
       "text": "24-bits audio wordt als alle andere audio gecodeerd: MP3 heeft geen bitdiepte om te behouden."
     },
     {
-      "text": "Tags (titel, artiest, album, tracknummer) en omslagafbeelding worden niet naar de MP3 gekopieerd."
+      "text": "De titel, artiest en het album worden naar de MP3 gekopieerd; het tracknummer en de omslagafbeelding niet, en een melding zegt dat."
     },
     {
       "text": "Een surround-FLAC behoudt alleen de eerste twee kanalen."
@@ -54,7 +54,7 @@
     {
       "h2": "Je muziekbibliotheek",
       "paragraphs": [
-        "Omdat tags en omslag niet meegaan, toont een muziekbibliotheek-app de nieuwe MP3 onder zijn bestandsnaam. Voeg titel, artiest en omslag daar opnieuw toe of houd een bestandsnaam aan die aangeeft welk nummer het is."
+        "Een muziekbibliotheek-app toont de nieuwe MP3 met titel, artiest en album, maar zonder omslag en tracknummer. Voeg die in die app opnieuw toe."
       ]
     }
   ],

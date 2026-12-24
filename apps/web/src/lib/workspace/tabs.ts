@@ -285,7 +285,7 @@ export async function reopenUnsaved(
   // its unsaved work would take the place of the editing window's recovery copy (shell.md, Same
   // file in several windows)
   if (tab.openElsewhere) {
-    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), true)
+    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), { input: true })
     return
   }
   let copy: OfficeFile | undefined

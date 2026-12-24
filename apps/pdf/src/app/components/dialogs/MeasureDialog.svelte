@@ -2,6 +2,7 @@
 <script lang="ts">
   import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { t } from '@/web-svelte/reactive';
+  import { onPages } from '@/app/document/edits';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { currentDocumentBytes } from '@/app/editor/editorSession';
@@ -79,7 +80,8 @@
   const apply = async () => {
     const index = page,
       spec = measurement;
-    if (await runDocumentOp('measure', (doc) => addMeasurement(doc, index, spec))) done();
+    const label = `measure: ${onPages([index])}`;
+    if (await runDocumentOp(label, (doc) => addMeasurement(doc, index, spec))) done();
   };
 </script>
 

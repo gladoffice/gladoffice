@@ -12,12 +12,7 @@ import { Buffer } from 'buffer'
 /// paste does.
 
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
-import {
-  dq,
-  hasContentTypeDefault,
-  hasContentTypeOverride,
-  maxRelationshipIdNumber,
-} from './xml-utils'
+import { hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
 
 const LAYOUT_REL = '/slideLayout'
 const NOTES_REL = '/notesSlide'
@@ -63,17 +58,17 @@ function extOf(path: string): string {
 
 function overrideContentType(ct: string | null, partPath: string): string | undefined {
   if (!ct) return undefined
-  const re = new RegExp(
-    `<Override[^>]*PartName=["']/${partPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["'][^>]*ContentType=["']([^"']+)["']`,
-  )
-  return re.exec(ct)?.[1]
+  const expected = `/${partPath}`
+  for (const m of ct.matchAll(/<Override\b[^>]*>/g)) {
+    if (/\bPartName\s*=\s*(["'])(.*?)\1/.exec(m[0])?.[2] !== expected) continue
+    return /\bContentType\s*=\s*(["'])(.*?)\1/.exec(m[0])?.[2]
+  }
+  return undefined
 }
 
 function defaultContentType(ct: string | null, ext: string): string | undefined {
   if (!ct) return undefined
-  return new RegExp(`<Default[^>]*Extension="${ext}"[^>]*ContentType="([^"]+)"`, 'i').exec(
-    dq(ct),
-  )?.[1]
+  return new RegExp(`<Default[^>]*Extension="${ext}"[^>]*ContentType="([^"]+)"`, 'i').exec(ct)?.[1]
 }
 
 /** Walks a part's rel graph, collecting bytes + content types for everything reachable. */
@@ -259,12 +254,15 @@ function writeParts(
     if (!sourceRels) continue
     let relsXml = Buffer.from(sourceRels, 'base64').toString('utf8')
     // rewrite this part's own targets to wherever their parts landed
-    relsXml = relsXml.replaceAll(/Target="([^"]+)"/g, (whole, target: string) => {
-      if (/^[a-z]+:/i.test(target)) return whole
-      const absolute = resolveTarget(sourcePath, target)
-      const mapped = pathMap.get(absolute)
-      return mapped ? `Target="${escapeAttr(relative(targetPath, mapped))}"` : whole
-    })
+    relsXml = relsXml.replaceAll(
+      /Target=(["'])([^"']+)\1/g,
+      (whole, _q: string, target: string) => {
+        if (/^[a-z]+:/i.test(target)) return whole
+        const absolute = resolveTarget(sourcePath, target)
+        const mapped = pathMap.get(absolute)
+        return mapped ? `Target="${escapeAttr(relative(targetPath, mapped))}"` : whole
+      },
+    )
     archive.entries.set(relsPathFor(targetPath), new Uint8Array(Buffer.from(relsXml, 'utf8')))
   }
 
@@ -331,6 +329,15 @@ export function importClipboardParts(
   return writeParts(archive, parts, contentTypes, reusableParts(archive, parts))
 }
 
+/** Write dependency parts under free names (never sharing a part already in the target); source path → written path. */
+export function importSlideParts(
+  archive: PackageArchive,
+  parts: Readonly<Record<string, string>>,
+  contentTypes: Readonly<Record<string, string>>,
+): Map<string, string> {
+  return writeParts(archive, parts, contentTypes)
+}
+
 export function materializeSlideBundle(
   archive: PackageArchive,
   bundle: SlideBundle,
@@ -371,10 +378,10 @@ function ensureContentTypes(
       const override = `<Override PartName="/${targetPath}" ContentType="${contentType}"/>`
       if (!hasContentTypeOverride(ct, targetPath))
         ct = ct.replace('</Types>', () => `${override}</Types>`)
-    } else if (!hasContentTypeDefault(ct, key)) {
+    } else if (!new RegExp(`<Default[^>]*Extension="${key}"`, 'i').test(ct)) {
       ct = ct.replace(
         '</Types>',
-        () => `<Default Extension="${key}" ContentType="${contentType}"/></Types>`,
+        `<Default Extension="${key}" ContentType="${contentType}"/></Types>`,
       )
     }
   }
@@ -432,8 +439,7 @@ function registerMaster(archive: PackageArchive, masterPath: string): boolean {
     Buffer.from(
       presRels.replace(
         '</Relationships>',
-        () =>
-          `<Relationship Id="${rid}" Type="${MASTER_REL_TYPE}" Target="${escapeAttr(relative(PRES_PATH, masterPath))}"/></Relationships>`,
+        `<Relationship Id="${rid}" Type="${MASTER_REL_TYPE}" Target="${escapeAttr(relative(PRES_PATH, masterPath))}"/></Relationships>`,
       ),
       'utf8',
     ),

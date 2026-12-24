@@ -47,7 +47,7 @@
       "text": "Rumus menjadi hasilnya, dan pemformatan, sel gabungan, bagan, serta gambar tidak disertakan."
     },
     {
-      "text": "Pemisah selalu koma, dan baris diakhiri dengan akhir baris Windows (CRLF)."
+      "text": "Pemisahnya koma, atau titik koma jika Wilayah Anda menulis desimal dengan koma, seperti di Excel. Baris diakhiri dengan akhir baris Windows (CRLF)."
     },
     {
       "text": "Lembar dengan teks melebihi 64 juta karakter terlalu besar untuk diekspor, dan aplikasi memberitahukannya."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Bisakah saya mendapatkan CSV dengan titik koma, bukan koma?",
-      "a": "Ekspor CSV selalu menggunakan koma. Program yang mengharapkan titik koma biasanya dapat diberi tahu pemisahnya saat mengimpor. Jika tab cocok, gunakan File › Ekspor TSV…."
+      "a": "Ya. Ekspor CSV menggunakan titik koma jika Pengaturan › Wilayah adalah negara yang menulis desimal dengan koma, seperti Jerman, dan koma jika tidak. Jika tab cocok, gunakan File › Ekspor TSV…."
     },
     {
       "q": "Mengapa tanggal atau angka saya terlihat berbeda dalam CSV?",

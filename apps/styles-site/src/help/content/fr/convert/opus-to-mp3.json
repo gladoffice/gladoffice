@@ -44,7 +44,7 @@
       "text": "Les messages vocaux utilisent souvent un faible débit. Même à 96 kbit/s, le MP3 est donc généralement plusieurs fois plus lourd que le fichier `.opus`."
     },
     {
-      "text": "Les métadonnées de l’en-tête `OpusTags` ne sont pas copiées."
+      "text": "Le titre, l’artiste et l’album de l’en-tête `OpusTags` sont copiés ; une pochette ne l’est pas."
     }
   ],
   "sections": [

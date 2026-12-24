@@ -187,6 +187,39 @@ describe('gladoffice live', () => {
       })
   })
 
+  it('live inspect gives a look, live run takes it and gives the next, and no two readers share one', async () => {
+    app = await startFakeApp()
+    const env = { env: app.env }
+    const answer = async (...argv: string[]) => (await run(['live', ...argv, '--json'], env)).json()
+    const { look } = (await answer('inspect', 't1')).detail
+    expect(look).toMatch(/^[0-9a-f]{8}$/)
+    const edit = ['run', 't1', 'apply_ops', '{"ops":[]}']
+    // the chain: each answer carries the look of the next run
+    for (let i = 0; i < 2; i++)
+      expect((await answer(...edit, '--look', look)).detail.look).toBe(look)
+    const other = (await answer('call', 'tab_inspect', '{"tabId":"t1"}')).detail.look
+    await answer('call', 'tab_execute', '{"tabId":"t1"}', '--look', other)
+    expect(app.helloTokens).toEqual([look, look, look, other, other])
+    expect(other).not.toBe(look)
+    expect(app.calls[1]!.input).toEqual({ tabId: 't1', tool: 'apply_ops', input: { ops: [] } })
+    // nothing else is an AI that reads
+    expect((await answer('tabs')).detail).not.toHaveProperty('look')
+    expect(app.helloTokens.at(-1)).toBeUndefined()
+
+    app.answer = () => ({ ok: false, code: 'stale', message: 'You have not looked yet.' })
+    for (const blind of [edit, ['call', 'tab_execute', '{"tabId":"t1"}']])
+      expect(await answer(...blind)).toMatchObject({
+        code: 'live_refused',
+        suggestion: 'run `gladoffice live inspect t1` and pass its look: --look <id>',
+      })
+    expect(app.helloTokens.at(-1)).toMatch(/^[0-9a-f]{8}$/)
+    expect((await answer(...edit, '--look', look)).suggestion).toBeUndefined()
+    expect(await answer('inspect', 't1', '--look', look)).toMatchObject({
+      code: 'invalid_argument',
+    })
+    expect(await answer(...edit, '--look=')).toMatchObject({ code: 'invalid_argument' })
+  })
+
   it('runs a tab tool, calls any control tool and reports refusals with the control code', async () => {
     app = await startFakeApp()
     const ran = await run(['live', 'run', 't1', 'apply_ops', '{"ops":[]}', '--json'], {

@@ -120,6 +120,7 @@ describe('music editor', () => {
         },
       })
       if (!inspected.ok || !inspected.value.selection) throw new Error('no selection')
+      await handle.agent!.inspect({})
       const begin = await handle.agent!.beginRun({
         runId: 'r1',
         selectionId: inspected.value.selection.id,

@@ -807,17 +807,19 @@
       "name": "@gladoffice/docx-engine",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/agent-core": "*",
         "@gladoffice/math-latex": "*",
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
-        "fast-xml-parser": "^5.3.4",
+        "fast-xml-parser": "^5.12.1",
         "jszip": "^3.10.1",
         "utif2": "^4.1.0",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",
+        "saxes": "^6.0.0",
         "tsx": "^4.21.0",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
@@ -989,6 +991,9 @@
     "packages/i18n": {
       "name": "@gladoffice/i18n",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/platform": "*",
+      },
       "devDependencies": {
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
@@ -1272,10 +1277,11 @@
       "name": "@gladoffice/pptx-engine",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/agent-core": "*",
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
-        "fast-xml-parser": "^5.3.4",
+        "fast-xml-parser": "^5.12.1",
         "fflate": "^0.8.2",
         "jszip": "^3.10.1",
       },
@@ -1294,6 +1300,7 @@
         "@gladoffice/docx-engine": "*",
         "@gladoffice/math-latex": "*",
         "@gladoffice/pptx-engine": "*",
+        "@gladoffice/pptx-render": "*",
         "buffer": "^6.0.3",
       },
       "devDependencies": {
@@ -1310,6 +1317,7 @@
         "bidi-js": "^1.0.3",
         "buffer": "^6.0.3",
         "opentype.js": "^2.0.0",
+        "polygon-clipping": "^0.15.7",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",

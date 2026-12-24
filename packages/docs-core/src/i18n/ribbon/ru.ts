@@ -375,6 +375,7 @@ export const ru = {
   ribbonCategoryN: 'Категория {n}',
   ribbonSeriesN: 'Ряд {n}',
   ribbonChartAddCategory: '+ Категория',
+  ribbonChartNotNumbers: 'Значения, не являющиеся числами: {count}',
   ribbonChartAddSeries: '+ Ряд',
   ribbonLinkInsertTitle: 'Вставка гиперссылки',
   ribbonLinkEditTitle: 'Изменить гиперссылку',
@@ -620,6 +621,8 @@ export const ru = {
   ribbonTocNoHeadings: 'В документе нет заголовков (Заголовок 1-6), оглавление создать нельзя.',
   ribbonTocNotFound:
     'Не найдено поле оглавления для обновления; сначала вставьте оглавление кнопкой «Оглавление».',
+  ribbonTocFieldUnread:
+    'Оглавление не обновлено: не удалось прочитать закладку или уровни, указанные в его поле.',
   ribbonTocFieldLabel: 'Поле оглавления',
   ribbonIndexFieldLabel: 'Поле указателя',
   ribbonFootnote: 'Вставить сноску',

@@ -135,7 +135,7 @@ it('an svg picture saves as an svgBlip over its PNG', async () => {
   expect(await svgBlips(saved)).toBe(1)
   const block = (await parseDocx(saved)).blocks.find((b) => b.type === 'image')!
   expect(block.imageDataUrl).toBe(`data:image/png;base64,${PNG}`)
-  expect(svgTextOf(block.imageSvgDataUrl!)).toBe(ICON)
+  expect(svgTextOf(block.imageVectorUrl!)).toBe(ICON)
 })
 
 it('an opened svgBlip picture keeps its SVG through open and save', async () => {
@@ -157,7 +157,7 @@ it('an opened svgBlip picture keeps its SVG through open and save', async () => 
   const resized = await parseDocx(await save(editor, parsed))
   const block = resized.blocks.find((b) => b.type === 'image')!
   expect(block.imageWidthPx).toBe(80)
-  expect(svgTextOf(block.imageSvgDataUrl!)).toBe(ICON)
+  expect(svgTextOf(block.imageVectorUrl!)).toBe(ICON)
 })
 
 it('an animated svg picture shows and rasterises still', async () => {
@@ -190,13 +190,13 @@ it("a raster replacement drops the picture's SVG", () => {
     { width: 4, height: 2 },
   )
   expect(raster).toMatchObject({ imageSvg: null, imageReplace: { base64: PNG, mime: 'image/png' } })
-  expect((raster.imageReplace as { svg?: string }).svg).toBeUndefined()
+  expect((raster.imageReplace as { svgBase64?: string }).svgBase64).toBeUndefined()
   const fresh = replacedPictureAttrs(
     { imageWidthPx: 40 },
     { base64: PNG, mime: 'image/png' },
     { width: 4, height: 2 },
   )
-  expect((fresh.genImage as { svg?: string }).svg).toBeUndefined()
+  expect((fresh.genImage as { svgBase64?: string }).svgBase64).toBeUndefined()
 })
 
 it('a copied svg picture pastes with its SVG', async () => {
@@ -498,7 +498,7 @@ it("saving the linked svg replaces the picture's SVG and PNG as one undo step", 
     imageHeightPx: 200,
     imageReplace: { base64: PNG, mime: 'image/png' },
   })
-  expect((after.imageReplace as { svg: string }).svg).toBeTruthy()
+  expect((after.imageReplace as { svgBase64: string }).svgBase64).toBeTruthy()
   expect(drawn.at(-1)).toEqual({ text: square, width: 200, height: 200 })
   expect(editor.commands.undo()).toBe(true)
   expect(editor.getJSON()).toEqual(before)

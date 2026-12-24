@@ -23,7 +23,7 @@ it('passes inherited corpus footnote spacing from the opened document to page no
       ),
     },
   })
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await docsOpened(controller)
   flushSync()
   const paragraph = controller.doc!.parsed.blocks.find((b) => b.runs?.some((r) => r.noteRef))!
   const notes = controller.pageFootnotesOf(
@@ -70,7 +70,7 @@ it('Docs browser spelling preserves immediate selection and keyboard input after
   localStorage.setItem(SPELLCHECK_KEY, '0')
   const { controller } = runtime()
   try {
-    await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+    await docsOpened(controller)
     controller.editor.setOptions({
       editorProps: {
         ...controller.editor.options.editorProps,
@@ -109,7 +109,7 @@ it('Docs browser spelling preserves immediate selection and keyboard input after
 
 it('Docs rune controller opens a blank document and serializes undoable edits', async () => {
   const { controller, serialize } = runtime()
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await docsOpened(controller)
   flushSync()
   const before = await serialize()
   expect(before.bytes[0]).toBe(0x50)
@@ -126,7 +126,8 @@ it('Docs rune controller opens a blank document and serializes undoable edits', 
 it('Docs rune controller keeps file capabilities isolated between editors', async () => {
   const first = runtime()
   const second = runtime()
-  await vi.waitFor(() => expect(first.controller.doc && second.controller.doc).toBeTruthy())
+  await docsOpened(first.controller)
+  await docsOpened(second.controller)
   first.controller.editor.commands.insertContent('First editor')
   second.controller.editor.commands.insertContent('Second editor')
   expect(first.controller.editor.getText()).toContain('First editor')
@@ -155,7 +156,8 @@ it("a save that keeps the file's name leaves the document state as it is", async
       ),
     },
   })
-  await vi.waitFor(() => expect(controller.doc?.fileName).toBe(name))
+  await docsOpened(controller)
+  expect(controller.doc?.fileName).toBe(name)
   controller.editor.commands.insertContent('Saved text')
   flushSync()
   expect(controller.hasUnsavedChanges).toBe(true)
@@ -169,7 +171,7 @@ it("a save that keeps the file's name leaves the document state as it is", async
 
 it('a save that renames the file updates the document state', async () => {
   const { controller, serialize } = runtime()
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await docsOpened(controller)
   const before = controller.doc
   const saved = await serialize()
   const name = 'Renamed.docx'
@@ -184,7 +186,7 @@ it('a save that renames the file updates the document state', async () => {
 
 it('Docs saved adoption preserves undo and accumulated OOXML patches across repeated saves', async () => {
   const { controller, serialize } = runtime()
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await docsOpened(controller)
   flushSync()
   controller.editor.commands.insertContent('Saved body')
   expect(controller.sections.length, controller.status).toBe(1)
@@ -232,7 +234,7 @@ it('Docs saved adoption preserves undo and accumulated OOXML patches across repe
 
 it('Docs saved adoption keeps edits made during persistence dirty', async () => {
   const { controller, serialize } = runtime()
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await docsOpened(controller)
   controller.editor.commands.insertContent('First version')
   flushSync()
   const saved = await serialize()
@@ -295,7 +297,7 @@ it('a text box typed in while the first save loads its code is in the bytes or s
 
 it('Docs saved adoption rejects another document and disposed responses', async () => {
   const { controller, serialize, dispose } = runtime()
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await docsOpened(controller)
   const saved = await serialize()
   await controller.resetFile()
   flushSync()
@@ -318,7 +320,7 @@ it('Docs saved adoption rejects another document and disposed responses', async 
 
 it('Docs prepared import installs enriched content before its clean baseline', async () => {
   const { controller } = runtime()
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await docsOpened(controller)
   const { importMarkdownFile, exportMarkdownFile } = await import('../src/renderer/markdown-files')
   const result = await importMarkdownFile(
     new TextEncoder().encode('# Prepared\n\n```ts\nconst value = 1\n```\n'),
@@ -347,7 +349,7 @@ it('Docs prepared import installs enriched content before its clean baseline', a
 
 it('Docs prepared import cannot replace a disposed controller', async () => {
   const { controller, dispose } = runtime()
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await docsOpened(controller)
   const { buildBlankDocx, parseDocx } = await import('@gladoffice/docx-engine')
   const docxBytes = await buildBlankDocx()
   const parsed = await parseDocx(docxBytes)
@@ -363,7 +365,7 @@ it('Docs prepared import cannot replace a disposed controller', async () => {
 
 it('Docs prepared import respects an invalidated host request before replacement', async () => {
   const { controller } = runtime()
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await docsOpened(controller)
   const original = controller.doc?.parsed
   const { buildBlankDocx, parseDocx } = await import('@gladoffice/docx-engine')
   const docxBytes = await buildBlankDocx()
@@ -426,7 +428,8 @@ it('Docs prepared import wins over the blank bootstrap', async () => {
 it('Docs scoped replacement generations stay with their editor', async () => {
   const first = runtime()
   const second = runtime()
-  await vi.waitFor(() => expect(first.controller.doc && second.controller.doc).toBeTruthy())
+  await docsOpened(first.controller)
+  await docsOpened(second.controller)
   const firstGeneration = currentDocGeneration(first.controller.editor)
   const secondGeneration = currentDocGeneration(second.controller.editor)
   await first.controller.resetFile()
@@ -437,7 +440,7 @@ it('Docs scoped replacement generations stay with their editor', async () => {
 it('Docs external links open without an opener or referrer', async () => {
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
   const { controller } = runtime()
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await docsOpened(controller)
   controller.openLink('https://example.com/page')
   expect(open).toHaveBeenCalledWith('https://example.com/page', '_blank', 'noopener,noreferrer')
 })
@@ -460,10 +463,11 @@ it('a Save stops the recovery copy being captured', async () => {
       this.own.terminated = true
     }
   }
+  const { controller } = runtime()
+  // opened first: a new document is made in the parse worker, which would be held too
+  await docsOpened(controller)
   vi.stubGlobal('Worker', HeldWorker)
   try {
-    const { controller } = runtime()
-    await vi.waitFor(() => expect(controller.doc).not.toBeNull())
     controller.editor.commands.insertContent('Recovery copy')
     flushSync()
     const recovery = controller.serializeDocument({ recovery: true })

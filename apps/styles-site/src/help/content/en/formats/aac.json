@@ -64,7 +64,7 @@
       "h2": "What GladOffice does with AAC",
       "paragraphs": [
         "The Audio app opens `.aac` files as far as your browser decodes them, but it does not write bare `.aac` files. When you save an edited AAC file, it becomes a WAV of the same name, and the original stays as it was.",
-        "To keep AAC sound, choose File › Save As and **M4A Audio, AAC**. That writes AAC-LC at 192 kbit/s inside an M4A file, in browsers that have an AAC encoder. Firefox has none."
+        "To keep AAC sound, choose File › Save As and **M4A Audio, AAC**. That writes AAC-LC at 192 kbit/s inside an M4A file."
       ],
       "src": [
         "apps/web/src/file-kind.ts editors.audio openOnly aac",

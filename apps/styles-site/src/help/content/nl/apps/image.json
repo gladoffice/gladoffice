@@ -117,7 +117,7 @@
           "text": "Vormlagen met een effen vulling of lijn openen als vormlagen. Rechthoeken, afgeronde rechthoeken en ellipsen behouden hun vormtype. Andere vormen worden geïmporteerd als contouren die er hetzelfde uitzien."
         },
         {
-          "text": "Slagschaduw, Lijn, Gloed buiten en Kleurbedekking worden als laagstijlen geopend. Andere effecten, zoals Schaduw binnen, Schuine kant of Verloopbedekking, worden niet weergegeven en gaan bij het opslaan verloren."
+          "text": "Slagschaduw, Lijn, Gloed buiten en Kleurbedekking worden als laagstijlen geopend. Andere effecten, zoals Schaduw binnen, Schuine kant of Verloopbedekking, worden niet weergegeven, maar opslaan als PSD behoudt ze. Effecten met een patroon gaan verloren."
         }
       ]
     },
@@ -182,7 +182,7 @@
           "text": "De editor werkt met 8 bits per kleurkanaal. Een 16-bits PNG, TIFF of PSD opent als 8-bits."
         },
         {
-          "text": "Een gewijzigde afbeelding wordt alleen met pixels opgeslagen. Cameragegevens, locatie en kleurprofielen worden niet geschreven. Een ongewijzigde afbeelding wordt als het oorspronkelijke bestand opgeslagen."
+          "text": "Een gewijzigde JPEG, PNG, WebP of PSD behoudt de cameragegevens en locatie, ook als je die in een ander van deze formaten opslaat. Gebruik Bestand › Bulkconversie… om kopieën zonder die gegevens te maken. Kleuren worden omgezet naar sRGB; alleen PSD- en TIFF-bestanden behouden hun kleurprofiel. Een ongewijzigde afbeelding wordt als het oorspronkelijke bestand opgeslagen."
         },
         {
           "text": "Van een geanimeerde AVIF wordt alleen het eerste frame geopend."

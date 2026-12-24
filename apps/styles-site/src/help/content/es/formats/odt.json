@@ -55,7 +55,7 @@
       "h2": "Cómo abre GladOffice un ODT",
       "paragraphs": [
         "Documento edita como DOCX. Un ODT pasa por el conversor, LibreOffice compilado para WebAssembly, que se ejecuta en tu navegador: pasa a DOCX al abrir y a ODT al guardar. Guardar conserva `.odt`.",
-        "El conversor ocupa unos 35 MB y se descarga del sitio de GladOffice al abrir o guardar uno de estos archivos por primera vez; después se conserva para usarlo sin conexión. Parte del formato puede cambiar al ir y volver, y aún no se enumera lo que no se trasladó."
+        "El conversor ocupa unos 35 MB y se descarga del sitio de GladOffice al abrir o guardar uno de estos archivos por primera vez; después se conserva para usarlo sin conexión. Parte del formato puede cambiar al ir y volver. Lo que no se trasladó se nombra al abrir el archivo, y el primer Guardar pregunta dónde guardar."
       ]
     }
   ],

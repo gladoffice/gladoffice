@@ -15,10 +15,13 @@ import {
   AgentSurfaceError,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
+  type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
+import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import { guideTool, opNamesArray } from '@gladoffice/platform/op-catalog'
-import type { SceneDoc } from '../doc/doc'
+import { sceneEdits } from '../doc/edits'
+import type { SceneDoc, Step } from '../doc/doc'
 import type { SceneNode } from '../doc/types'
 import { applyOps, canonicalSceneOps, type ApplyResult } from './apply'
 import { sceneOpCatalogBody } from './catalog'
@@ -166,6 +169,8 @@ export function stepSummary(result: Applied): string {
 }
 
 export interface SceneAgentHooks {
+  /** the scene's changes as the editor's mount tells the shell (`sceneEdits`) */
+  edits?: DocumentEdits
   /** the selected node ids (none: no selection) */
   selection?(): string[]
   /** whether the scene can be edited now (true when left out) */
@@ -209,28 +214,24 @@ export function renderRequest(input: Record<string, unknown>): RenderRequest | s
   return { width, height, format, transparent }
 }
 
-interface Run {
-  steps: number
-  /** the document's change count after the run's last step */
-  after: number
-  /** another change came between two of the run's steps */
-  broken: boolean
-}
-
 /** the hosted agent surface of one open scene; dispose it with the editor */
 export function createSceneAgentSurface(
   doc: SceneDoc,
   hooks: SceneAgentHooks = {},
 ): HostedAgentSurface<string[]> {
   const recipes = hooks.recipes ?? defaultRecipes
-  const runs = new Map<string, Run>()
-  let changes = 0
-  const off = doc.onChange(() => changes++)
+  /** each run's own steps of the history */
+  const runs = new Map<string, Step[]>()
 
-  async function apply(ops: unknown, runId: string): Promise<ToolExecution> {
-    const run = runs.get(runId)
+  async function apply(ops: unknown, run: AgentSurfaceRun<string[]>): Promise<ToolExecution> {
+    let own: Step | undefined
     const result = await applyOps(doc, ops, {
       recipes,
+      run,
+      commit(record) {
+        run.commit(record)
+        own = doc.done.at(-1)
+      },
       ...(hooks.library ? { library: hooks.library } : {}),
     })
     if (!result.applied)
@@ -239,12 +240,7 @@ export function createSceneAgentSurface(
         isError: true,
         summary: 'The edit was rejected',
       }
-    runs.set(runId, {
-      steps: (run?.steps ?? 0) + 1,
-      after: changes,
-      // looked at after the wait for a library model, when the batch is the last change
-      broken: !!run && (run.broken || run.after !== changes - 1),
-    })
+    if (own) runs.set(run.id, [...(runs.get(run.id) ?? []), own])
     return {
       mutated: true,
       output: JSON.stringify({ ...result, issues: checkScene(doc).length }),
@@ -257,7 +253,9 @@ export function createSceneAgentSurface(
     return ids.length > 5 ? `${names.join(', ')} and ${ids.length - 5} more` : names.join(', ')
   }
 
-  const surface = createAgentSurface<string[]>({
+  const edits = hooks.edits ?? sceneEdits(doc, { onDirty() {} })
+
+  return createAgentSurface<string[]>({
     domain: 'scene3d',
     systemPrompt: () => SCENE_SYSTEM_PROMPT,
     editable: () => hooks.editable?.() ?? true,
@@ -276,6 +274,7 @@ export function createSceneAgentSurface(
               }
             : entry,
         ),
+    edits: () => edits,
     selection: () => {
       const ids = hooks.selection?.() ?? []
       return ids.length ? [...ids] : null
@@ -336,25 +335,18 @@ export function createSceneAgentSurface(
         case 'guide':
           return { ...(await sceneGuide(call.input.topic, recipes)), summary: 'Read the guide' }
         case 'model3d_apply':
-          return apply(call.input.ops, run.id)
+          return apply(call.input.ops, run)
         default:
           throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
       }
     },
     undoRun(runId): UndoStatus {
-      const run = runs.get(runId)
-      if (!run) return 'gone'
-      if (run.broken || run.after !== changes) return 'not-latest'
-      for (let i = 0; i < run.steps; i++) doc.undo()
+      const own = runs.get(runId)
+      if (!own) return 'gone'
+      if (own.some((step, at) => step !== doc.done.at(at - own.length))) return 'not-latest'
+      own.forEach(() => doc.undo())
       runs.delete(runId)
       return 'undone'
     },
   })
-  return {
-    ...surface,
-    dispose() {
-      off()
-      surface.dispose()
-    },
-  }
 }

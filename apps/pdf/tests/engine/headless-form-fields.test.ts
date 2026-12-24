@@ -115,6 +115,37 @@ it('pdf apply sets a radio group and a list made in the same batch', async () =>
   expect(days!.options!.filter((o) => o.selected).map((o) => o.label)).toEqual(['Mon', 'Wed']);
 });
 
+it('Reset empties a form that has lists of several choices, filled, empty or read-only', async () => {
+  const list = (name: string, bottom: number, multiSelect = true) => ({
+    op: 'pdf_field_create',
+    page: 1,
+    type: 'list',
+    rect: rect(bottom),
+    name,
+    options: ['Cheese', 'Olives', 'Basil'],
+    multiSelect,
+  });
+  const set = { op: 'pdf_fields_set', page: 1 };
+  const filled = await apply(await makeFixture('text'), [
+    { op: 'pdf_field_create', page: 1, type: 'text', rect: rect(600), name: 'Name', value: 'Ada' },
+    list('Toppings', 540),
+    list('Empty', 480),
+    list('Locked', 420),
+    list('One', 360, false),
+    { ...set, fieldIndex: 1, name: 'Toppings', value: ['Cheese', 'Basil'] },
+    { ...set, fieldIndex: 3, name: 'Locked', value: ['Olives'] },
+    { ...set, fieldIndex: 4, name: 'One', value: ['Olives'] },
+    { op: 'pdf_field_update', page: 1, fieldIndex: 3, name: 'Locked', readOnly: true },
+  ]);
+  const values = async (bytes: Uint8Array) =>
+    (await fields(bytes)).map(({ value, options }) =>
+      options?.length ? options.filter((o) => o.selected).map((o) => o.label) : value,
+    );
+  expect(await values(filled)).toEqual(['Ada', ['Cheese', 'Basil'], [], ['Olives'], ['Olives']]);
+  const reset = await apply(filled, [{ op: 'pdf_fields_reset' }]);
+  expect(await values(reset)).toEqual(['', [], [], [], []]);
+});
+
 it('pdf apply takes the value of a deleted field out of the file', async () => {
   const holds = (bytes: Uint8Array) => Buffer.from(bytes).includes('SECRETVALUE');
   const create = { op: 'pdf_field_create', page: 1, type: 'text' };

@@ -5,6 +5,8 @@ import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import PagesTab from '@/app/components/ribbon/tabs/PagesTab.svelte';
 import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
+// loaded on use: compiling it here can take longer than waitFor's second
+import '@/app/components/dialogs/PageToolsHost.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { createBlankDocument } from '@/engine/pdfium/create';

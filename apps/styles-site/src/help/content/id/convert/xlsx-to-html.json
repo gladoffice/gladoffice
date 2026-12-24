@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Lembar tersembunyi dan lembar bagan tidak disertakan, begitu pula gambar serta bagan."
+      "text": "Lembar tersembunyi, baris dan kolom tersembunyi, baris yang disembunyikan filter, dan lembar bagan tidak disertakan, begitu pula gambar serta bagan."
     },
     {
       "text": "Tabel bersifat tetap: rumus, pengurutan, dan pemfilteran tidak berfungsi dalam halaman."

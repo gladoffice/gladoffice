@@ -59,7 +59,7 @@
       "h2": "Was die App Bild mit JPG macht",
       "paragraphs": [
         "Die App Bild öffnet JPG mit dem eigenen Decoder des Browsers. Datei › Speichern unter… als JPEG fragt nach einer Qualität von 1 bis 100 und zeigt die resultierende Dateigröße; der Startwert ist 90. Einfaches Speichern einer JPG behält die zuletzt gewählte Qualität bei oder verwendet 92, wenn Sie keine gewählt haben. JPEG unterstützt keine Transparenz, daher werden transparente Bereiche auf Weiß gespeichert.",
-        "Beim Speichern eines geänderten Bildes werden nur die Pixel geschrieben: EXIF-Daten wie Datum, Kamera und Standort werden entfernt. Haben Sie das Bild nicht geändert, behält Speichern die Originaldatei."
+        "Beim Speichern eines geänderten Bildes bleiben seine EXIF-Daten wie Datum, Kamera und Standort in der Datei; nur die kleine Vorschau wird entfernt. Haben Sie das Bild nicht geändert, behält Speichern die Originaldatei."
       ]
     }
   ],
@@ -109,7 +109,7 @@
     },
     {
       "q": "Wie entferne ich den Standort aus einem Foto?",
-      "a": "Öffnen Sie die JPG in der App Bild, ändern Sie etwas und speichern Sie. Die gespeicherte Datei enthält nur Pixel, ohne EXIF-Daten wie GPS-Standort."
+      "a": "Wählen Sie in der App Bild Datei › Stapelkonvertierung…, fügen Sie das Foto hinzu und erstellen Sie eine neue Kopie. Die Kopie enthält nur die Pixel, ohne EXIF-Daten wie den GPS-Standort. Speichern und Speichern unter behalten diese Daten in einer JPG."
     },
     {
       "q": "Wie verkleinere ich eine JPG?",

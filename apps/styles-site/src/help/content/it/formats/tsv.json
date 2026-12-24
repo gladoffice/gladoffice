@@ -41,7 +41,7 @@
           "text": "Un `.tsv` si apre sempre usando la tabulazione come delimitatore. La codifica viene rilevata come per CSV."
         },
         {
-          "text": "Salva riscrive il file in TSV: i valori visualizzati del foglio attivo, in UTF-8 con indicatore dell'ordine dei byte."
+          "text": "Salva riscrive il file in TSV: i valori visualizzati del foglio attivo, nel set di caratteri e con i terminatori di riga che aveva il file. Un nuovo TSV è in UTF-8 con indicatore dell'ordine dei byte."
         },
         {
           "text": "Un campo con tabulazione, a capo o virgolette viene racchiuso tra virgolette doppie, come in CSV."

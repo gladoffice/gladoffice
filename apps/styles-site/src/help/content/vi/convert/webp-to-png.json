@@ -34,7 +34,7 @@
       "text": "PNG thường lớn hơn WebP, thường gấp vài lần với ảnh chụp."
     },
     {
-      "text": "Không sao chép siêu dữ liệu trong WebP (EXIF, XMP, hồ sơ màu)."
+      "text": "Siêu dữ liệu trong WebP (EXIF, XMP) được sao chép, nhưng hồ sơ màu thì không: màu được chuyển sang sRGB."
     }
   ],
   "sections": [

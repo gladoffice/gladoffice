@@ -37,7 +37,7 @@
       "text": "Gambar dengan sisi terpanjang melebihi 4096 piksel diperkecil menjadi 4096."
     },
     {
-      "text": "Tag TIFF seperti resolusi (dpi), EXIF, dan profil warna tidak disalin."
+      "text": "Tag TIFF seperti resolusi (dpi) dan EXIF tidak disalin; data XMP dan profil warna RGB disalin."
     }
   ],
   "sections": [

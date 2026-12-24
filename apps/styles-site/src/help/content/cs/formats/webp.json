@@ -55,7 +55,7 @@
     {
       "h2": "Co dělá aplikace Obrázek s WebP",
       "paragraphs": [
-        "Editor obrázků otevírá WebP vlastním dekodérem prohlížeče a ukládá WebP s průhledností ztrátově ve zvolené kvalitě (výchozí 90) nebo se zapnutou volbou **Bezztrátově** se zachováním všech pixelů. Animovaný WebP se otevře jako snímky s prodlevami a uloží se znovu jako animace. Při uložení změněného obrázku se nezapisují metadata EXIF a XMP ani barevný profil.",
+        "Aplikace Obrázek otevírá WebP vlastním dekodérem prohlížeče a ukládá WebP s průhledností ztrátově ve zvolené kvalitě (výchozí 90) nebo se zapnutou volbou **Bezeztrátová** se zachováním všech pixelů. Animovaný WebP se otevře jako snímky s prodlevami a uloží se znovu jako animace. Když uložíte změněný obrázek, jeho metadata EXIF a XMP se zachovají a barvy se převedou do sRGB bez barevného profilu.",
         "Ztrátový WebP zapisuje vlastní kodér prohlížeče, například v Chrome, Edge a Firefoxu. Výsledky se mohou mírně lišit. Bezztrátový WebP vytváří kodér GladOffice. Safari WebP nezapisuje: Uložit jako ho nenabídne a upravený `.webp` se uloží jako PNG vedle původního souboru."
       ]
     }

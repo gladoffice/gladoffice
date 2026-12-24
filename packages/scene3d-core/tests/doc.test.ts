@@ -14,6 +14,8 @@ import {
   Vector3,
   Box3,
   type Object3D,
+  type OrthographicCamera,
+  type SpotLight,
 } from 'three'
 import { loadModel } from '../src/io/load'
 import { writeGlb } from '../src/io/save'
@@ -557,6 +559,78 @@ describe('the scene document', () => {
     // the ambient light, a scene setting, is no node of the file
     expect(json.nodes.map((n) => n.extras?.gladoffice?.id)).toEqual(['b'])
     expect(json.nodes[0]!.extras?.gd).toBeUndefined()
+  })
+
+  test('a value nobody changed keeps its full precision, and undo brings back the exact one', async () => {
+    const doc = SceneDoc.create()
+    await doc.apply([
+      { op: 'add', id: 'l', node: { kind: 'light', light: 'spot' } },
+      { op: 'add', id: 'c', node: { kind: 'camera', camera: 'perspective' } },
+      { op: 'add', id: 'o', node: { kind: 'camera', camera: 'orthographic' } },
+      { op: 'add', id: 'b', node: { kind: 'primitive', shape: 'box' } },
+    ])
+    // as another program's file has them
+    const light = doc.node('l') as SpotLight
+    light.color.setRGB(0.123456789, 0.5, 0.25)
+    Object.assign(light, { intensity: 1.651492765, distance: 7.123456789, angle: 0.612345678901 })
+    Object.assign(doc.node('c')!, { fov: 39.5977527, near: 0.0123456789 })
+    const ortho = { top: 1.23456789, bottom: -1.23456789, left: -2.3456789, right: 2.3456789 }
+    Object.assign(doc.node('o')!, ortho)
+    const box = doc.node('b')!
+    box.position.set(0.123456789, 2, 3.987654321)
+    box.rotation.set(0.1, 0.2, 0.3)
+    box.scale.set(1.123456789, 1, 1)
+    const exact = () => {
+      const { color, intensity, distance, angle, penumbra } = light
+      const { fov, near, far } = doc.node('c') as PerspectiveCamera
+      const { top, bottom, left, right } = doc.node('o') as OrthographicCamera
+      return {
+        light: [color.toArray(), intensity, distance, angle, penumbra],
+        camera: [fov, near, far, top, bottom, left, right],
+        box: [box.position.toArray(), box.quaternion.toArray(), box.scale.toArray()],
+      }
+    }
+    const before = exact()
+    // sent back as they are described, all of them stay
+    for (const { id, light, camera } of doc.describe()) {
+      const { light: _kind, ...values } = { light: '', ...light }
+      if (light) await doc.apply([{ op: 'set', id, params: values }])
+      if (camera) await doc.apply([{ op: 'set', id, params: { ...camera } }])
+    }
+    expect(exact()).toEqual(before)
+    const ops: SceneOp[] = [
+      { op: 'set', id: 'l', params: { penumbra: 0.7 } },
+      { op: 'set', id: 'l', params: { color: '#ff0000', intensity: 3, range: 2, angle: 10 } },
+      { op: 'set', id: 'c', params: { fov: 60 } },
+      { op: 'set', id: 'c', params: { far: 70 } },
+      { op: 'set', id: 'o', params: { size: 3 } },
+      { op: 'set', id: 'c', params: { camera: 'orthographic' } },
+      { op: 'transform', id: 'b', position: [1, 1, 1], rotation: [5, 6, 7], scale: [2, 2, 2] },
+    ]
+    for (const op of ops) {
+      await doc.apply([op])
+      const after = exact()
+      doc.undo()
+      expect(exact(), `undo ${JSON.stringify(op)}`).toEqual(before)
+      doc.redo()
+      expect(exact(), `redo ${JSON.stringify(op)}`).toEqual(after)
+      doc.undo()
+      expect(exact(), `undo again ${JSON.stringify(op)}`).toEqual(before)
+    }
+    await doc.apply([ops[0]!, ops[3]!])
+    const [color, intensity, distance, angle] = before.light
+    expect(exact().light).toEqual([color, intensity, distance, angle, 0.7])
+    expect(exact().camera.slice(0, 3)).toEqual([39.5977527, 0.0123456789, 70])
+    // another kind of camera keeps them too
+    await doc.apply([ops[5]!])
+    expect(doc.node('c')).toMatchObject({ near: 0.0123456789, far: 70 })
+    // one axis moved: the panel and the gizmo send the other values as they show them
+    const { position, rotation, scale } = doc.describe().find((node) => node.id === 'b')!
+    await doc.apply([
+      { op: 'transform', id: 'b', position: [position[0], 9, position[2]], rotation, scale },
+    ])
+    expect(box.position.toArray()).toEqual([0.123456789, 9, 3.987654321])
+    expect(exact().box.slice(1)).toEqual(before.box.slice(1))
   })
 
   test('undoing every kept step after more than 100 edits leaves the document dirty', async () => {

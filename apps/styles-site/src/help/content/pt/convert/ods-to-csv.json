@@ -51,7 +51,7 @@
     },
     {
       "q": "Posso escolher ponto e vírgula como delimitador?",
-      "a": "Não, Exportar CSV sempre usa vírgulas. Arquivo › Exportar TSV… grava tabulações."
+      "a": "Sim, por Configurações › Região: uma Região com vírgula decimal, como Alemanha ou França, produz ponto e vírgula. Arquivo › Exportar TSV… grava tabulações."
     }
   ],
   "related": [

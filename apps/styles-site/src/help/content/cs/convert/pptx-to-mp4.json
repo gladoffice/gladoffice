@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Formát zvuku závisí na prohlížeči. MP4 používá AAC, pokud ho prohlížeč umí kódovat, například Chrome, Edge a Safari. Ve Firefoxu používá Opus. Pokud prohlížeč žádný zvuk nezakóduje, zapíše se video bez zvuku a zobrazí se upozornění."
+      "text": "Zvuk se znovu zakóduje jako AAC, kodérem prohlížeče nebo tím, který je součástí GladOffice. Pokud nemůže běžet ani jeden, MP4 dostane zvuk Opus a upozornění to oznámí. Pokud prohlížeč žádný zvuk nezakóduje, zapíše se video bez zvuku a zobrazí se upozornění."
     },
     {
       "text": "Skryté snímky se přeskočí."

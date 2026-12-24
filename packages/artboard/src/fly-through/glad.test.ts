@@ -251,9 +251,10 @@ describe('the fly-through in the .glad file', () => {
     expect(schemaErrors(bytes)).toEqual([])
     const bad = deck()
     ;(bad.flyThrough as StripFlyThrough).ground = 3
-    // the reader clamps what the schema refuses
-    expect(schemaErrors(await writeGlad(bad))).not.toEqual([])
-    expect(((await readGlad(await writeGlad(bad))).flyThrough as StripFlyThrough).ground).toBe(0.95)
+    // the reader clamps what the schema refuses, and so does the writer
+    const written = await writeGlad(bad)
+    expect(schemaErrors(written)).toEqual([])
+    expect(((await readGlad(written)).flyThrough as StripFlyThrough).ground).toBe(0.95)
   })
 
   it('a template with a fly-through opens with its fly-through and stops', () => {

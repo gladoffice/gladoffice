@@ -19,7 +19,7 @@
     },
     {
       "title": "Exporta",
-      "text": "Pulsa **Exportar**. Una diapositiva produce un `.jpg`; todas producen un ZIP de imágenes `.jpg`."
+      "text": "Pulsa **Exportar**. Una diapositiva produce un `.jpg`; todas producen un ZIP de imágenes `.jpg`, sin las ocultas salvo que marques **Incluir diapositivas ocultas**."
     }
   ],
   "kept": [

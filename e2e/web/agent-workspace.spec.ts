@@ -20,11 +20,17 @@ test.slow()
 
 test('the dock creates a document in the background and writes in it', async ({ page }) => {
   await page.goto('/')
+  let made = ''
   const requests = await mockMessages(page, [
     toolReply('document_new', { kind: 'code' }),
-    (body) =>
+    // an AI looks at a document before it edits it (docs/spec/agent-rpc.md, Places)
+    (body) => {
+      made = lastToolResult(body).tabId as string
+      return toolReply('tab_inspect', { tabId: made })
+    },
+    () =>
       toolReply('tab_execute', {
-        tabId: lastToolResult(body).tabId,
+        tabId: made,
         tool: 'text_apply',
         input: { ops: [{ op: 'insert', line: 1, text: 'Written by the assistant' }] },
       }),
@@ -72,11 +78,16 @@ test('the workspace control undoes a Sheets user edit, then the AI edit, and eac
       (tab) => tab.kind === 'sheets',
     )!.id
   let sheetId = ''
+  let workbook = ''
   await mockMessages(page, [
     toolReply('tabs_list', {}),
-    (body) =>
+    (body) => {
+      workbook = sheetsTab(body)
+      return toolReply('tab_inspect', { tabId: workbook })
+    },
+    () =>
       toolReply('tab_execute', {
-        tabId: sheetsTab(body),
+        tabId: workbook,
         tool: 'propose_operations',
         input: {
           summary: 'Write B1',

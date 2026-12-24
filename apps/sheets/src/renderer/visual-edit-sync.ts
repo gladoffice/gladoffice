@@ -27,6 +27,7 @@ import {
 } from './chart-sync-pending'
 import {
   isSheetRemoved,
+  journalSize,
   recordChartEdit,
   recordVisualEdit,
   removeVisualAdd,
@@ -42,6 +43,7 @@ import {
   restoreVisualJournal,
 } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import type { pendingEditsReporter } from './app/save-status'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from './WorkbookVisuals'
 import { clearVisualSelection } from './visual-state'
 
@@ -58,6 +60,7 @@ export interface VisualSyncContext {
     }
   }
   setMessage: (message: string) => void
+  setPendingEdits: ReturnType<typeof pendingEditsReporter>
   refreshLazyVisuals: (state: LazyWorkbookState) => void
   refreshDemoVisuals: () => void
 }
@@ -274,6 +277,7 @@ async function runChartDataSync(ctx: VisualSyncContext): Promise<void> {
         }
       }
     }
+    if (state) ctx.setPendingEdits(journalSize(state.editJournal), '', 'chart data after its cells')
   }
   if (!changed) return
   if (state) ctx.refreshLazyVisuals(state)
@@ -402,6 +406,7 @@ export function applyChartEdit(ctx: VisualSyncContext, editKey: string, edit: Ch
       },
     })
   }
+  ctx.setPendingEdits(journalSize(state.editJournal), `chart ${editKey}`)
   ctx.setMessage(t('appChartEditRecorded'))
   ctx.refreshLazyVisuals(state)
 }
@@ -513,6 +518,7 @@ export function applyShapeEdit(
     }
   }
   const after = captureVisualJournal(state, visualId, chartPath)
+  ctx.setPendingEdits(journalSize(state.editJournal), `visual ${visualId}`)
   pushVisualUndo(runtime, {
     undo: () => {
       restoreVisualJournal(state, visualId, chartPath, before)

@@ -3,7 +3,6 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import type { SectionInfo } from '@gladoffice/docx-engine'
-import { markDocSeen } from './tools/tool-helpers'
 
 /**
  * Section owning a top-level block. Blocks are mapped by the docxIndex of the
@@ -68,7 +67,6 @@ export function patchPendingSectPr(
           genXml: genXml.replace(sec.sectPrXml, () => nextXml),
         }),
       )
-      markDocSeen(editor)
       return true
     }
     pos += node.nodeSize

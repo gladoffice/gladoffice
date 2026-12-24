@@ -78,7 +78,7 @@
       ]
     },
     {
-      "text": "The delimiter is always a comma, and rows end with Windows line endings (CRLF).",
+      "text": "The delimiter is a comma, or a semicolon where your Region writes decimals with a comma, as in Excel. Rows end with Windows line endings (CRLF).",
       "src": ["apps/sheets/src/renderer/csv-export.ts DELIMITERS csvFromDisplayRows"]
     },
     {
@@ -107,8 +107,9 @@
   "faq": [
     {
       "q": "Can I get a CSV with semicolons instead of commas?",
-      "a": "Export CSV always uses commas. Programs that expect semicolons can usually be told the delimiter when they import. If tabs are fine, use File › Export TSV… instead.",
+      "a": "Yes. Export CSV uses semicolons when Settings › Region is a country that writes decimals with a comma, such as Germany, and commas otherwise. If tabs are fine, use File › Export TSV… instead.",
       "src": [
+        "packages/sheets-core/src/csv-field.ts regionCsvDelimiter",
         "apps/sheets/src/renderer/csv-export.ts DELIMITERS",
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportTsv"
       ]

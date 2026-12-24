@@ -40,7 +40,7 @@
       "text": "Details die de MP3-encoder heeft weggelaten, komen niet terug: de WAV klinkt hetzelfde als de MP3."
     },
     {
-      "text": "De ID3-tag met titel, artiest en omslagafbeelding wordt niet naar de WAV gekopieerd."
+      "text": "De titel, artiest en het album uit de ID3-tag worden naar de WAV gekopieerd; de omslagafbeelding niet."
     }
   ],
   "sections": [

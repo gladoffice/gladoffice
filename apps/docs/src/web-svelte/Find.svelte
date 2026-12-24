@@ -5,6 +5,7 @@
   import type { Transaction } from '@tiptap/pm/state'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
+  import { replaceText } from '@gladoffice/docs-core/editor/caret-marks'
   import {
     RESULTS_LIST_CAP,
     expandReplacement,
@@ -168,7 +169,7 @@
   }
   function applyReplacement(tr: Transaction, match: FindMatch) {
     const segments = expandReplacement(replacement, match, options.mode as FindMode)
-    tr.insertText(segments.join('\u0000'), match.from, match.to)
+    replaceText(tr, match.from, match.to, segments.join('\u0000'))
     const splits: number[] = []
     let offset = 0
     for (let i = 0; i < segments.length - 1; i++) {

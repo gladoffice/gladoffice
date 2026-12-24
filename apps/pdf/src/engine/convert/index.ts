@@ -3,5 +3,5 @@ export { imagesToPdf, jpegSize } from './imagesToPdf';
 export { pictureToImage, type PictureDecoder } from './pictures';
 export { renderPages, renderPagesToPng } from './pdfToImages';
 export { extractImages, imagePlacements, type ExtractImagesOptions } from './extractImages';
-export { documentText } from './text';
+export { documentText, withShownFields } from './text';
 export { encodeRgbaAsPng } from '../text/util/externalImageEdit';

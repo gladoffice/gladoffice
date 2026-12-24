@@ -91,6 +91,47 @@ test('an engine that runs in the browser imports the Buffer it uses', () => {
   assert.equal(vendorText('pptx-engine', 'packages/pptx-engine/tests/a.ts', source), source)
 })
 
+test('an engine with an entry of ours is entered through it, and the imports ours stands in for lead to ours', () => {
+  const manifest =
+    '{\n  "exports": {\n    ".": "./src/index.ts"\n  },\n  "dependencies": {\n    "@genoffice/docx-engine": "*",\n    "fflate": "1"\n  }\n}\n'
+  const render = JSON.parse(
+    vendorText('pptx-render', 'packages/pptx-render/package.json', manifest),
+  )
+  assert.equal(render.exports['.'], './src/glad/index.ts')
+  assert.equal(render.dependencies.buffer, '^6.0.3')
+  const ops = JSON.parse(vendorText('pptx-ops', 'packages/pptx-ops/package.json', manifest))
+  assert.equal(ops.exports['.'], './src/index.ts')
+  assert.equal(ops.dependencies['@gladoffice/math-latex'], '*')
+  assert.equal(
+    vendorText(
+      'pptx-ops',
+      'packages/pptx-ops/tsconfig.json',
+      '["../pptx-engine/src/index.ts", "../docx-engine/src/index.ts"]\n',
+    ),
+    '["../pptx-engine/src/glad/index.ts", "../docx-engine/src/index.ts"]\n',
+  )
+  for (const [engine, path, theirs, ours] of [
+    ['pptx-engine', 'src/zip.ts', 'node:zlib', './glad/node-zlib'],
+    ['pptx-render', 'src/build-slide.ts', './build-chart', './glad/chart'],
+    ['pptx-ops', 'src/ops/equation-ops.ts', '@genoffice/docx-engine/math', '../glad/math'],
+  ])
+    assert.equal(
+      vendorText(engine, `packages/${engine}/${path}`, `import x from '${theirs}'\n`),
+      `${HEADER}import x from '${ours}'\n`,
+    )
+})
+
+test("names that end up in people's files are ours", () => {
+  assert.equal(
+    vendorText(
+      'pptx-engine',
+      'packages/pptx-engine/src/a.ts',
+      "const A = 'urn:genoffice/officeart'\nconst B = 'http://genspark.ai/office/drawing/2026/main'\n",
+    ),
+    `${HEADER}const A = 'urn:gladoffice/officeart'\nconst B = 'urn:gladoffice/drawing/original-picture'\n`,
+  )
+})
+
 test('an engine runs its tests with one temp folder that is removed after them', () => {
   assert.equal(
     vendorText('zip-gate', 'packages/zip-gate/vitest.config.ts', 'x({\n  test: {\n    a: 1,\n'),
@@ -157,6 +198,26 @@ test('an update refuses our own commits, and one that is not newer', (t) => {
   update(root, 'zip-gate', second)
   git('commit', '-q', '--no-edit')
   assert.throws(() => update(root, 'zip-gate', first), /not newer/)
+  assert.throws(() => update(root, 'zip-gate', second), /not newer/)
+  assert.equal(git('status', '--porcelain'), '')
+})
+
+test('the last commit again brings what a new rule changes', (t) => {
+  const { root, git, read, second } = updated(t)
+  update(root, 'zip-gate', second)
+  git('commit', '-q', '--no-edit')
+  // a vendor commit of the same upstream commit, as an older rule wrote it
+  const file = 'packages/zip-gate/src/c.ts'
+  const old = `${git('rev-parse', 'HEAD^2')}`
+  git('checkout', '-q', '--detach', old)
+  git('rm', '-q', file)
+  git('commit', '-q', '-m', `v\n\nUpstream-Engine: zip-gate\nUpstream-Commit: ${second}`)
+  const older = git('rev-parse', 'HEAD')
+  git('checkout', '-q', 'main')
+  git('merge', '-q', '-m', 'older rule', older)
+  assert.throws(() => read(file))
+  assert.deepEqual(update(root, 'zip-gate', second).conflicts, [])
+  assert.equal(read(file), 'export {}\n')
 })
 
 test('a squash that carries the trailers is not taken for a vendor commit', (t) => {

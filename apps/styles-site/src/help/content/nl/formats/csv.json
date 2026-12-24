@@ -44,7 +44,7 @@
           "text": "De tekenset wordt uit de eerste megabyte gedetecteerd: een bytevolgordemarkering, UTF-8 of UTF-16, daarna GB18030, Shift_JIS, Big5, EUC-KR of Windows-1252."
         },
         {
-          "text": "Gewone getallen worden getallen. Voorloopnullen (`007`), een `+`-teken en gehele getallen langer dan 15 cijfers blijven tekst, zodat codes, telefoonnummers en ID's behouden blijven. Datums blijven tekst."
+          "text": "Gewone getallen worden getallen. Voorloopnullen (`007`), een `+`-teken en gehele getallen langer dan 15 cijfers blijven tekst, zodat codes, telefoonnummers en ID's behouden blijven. Datums blijven tekst als Instellingen › Regio op Verenigde Staten staat; met een andere Regio worden datums en getallen die op die manier zijn geschreven als zodanig gelezen."
         },
         {
           "text": "Tot 1,048,576 rijen en 16,384 kolommen openen, net als in Excel. Bij een langer bestand opent de app de eerste rijen en meldt dat."
@@ -54,7 +54,7 @@
     {
       "h2": "Hoe GladOffice een CSV opslaat",
       "paragraphs": [
-        "Opslaan schrijft het bestand terug als CSV: de getoonde waarden van het actieve werkblad, in UTF-8 met een bytevolgordemarkering en Windows-regeleinden, die Excel correct leest. Als de werkmap meer dan gewone waarden bevat (formules, opmaak, meer werkbladen), vraagt de app eerst of je CSV wilt behouden of wilt opslaan als `.xlsx`.",
+        "Opslaan schrijft het bestand terug als CSV: de getoonde waarden van het actieve werkblad, met het scheidingsteken, de tekenset en de regeleinden die het bestand had. Past een nieuw teken niet in die tekenset, dan wordt het bestand UTF-8 en verschijnt een melding. Een nieuwe CSV die van een ander formaat is gemaakt, is UTF-8 met een bytevolgordemarkering en Windows-regeleinden, die Excel correct leest. Als de werkmap meer dan gewone waarden bevat (formules, opmaak, meer werkbladen), vraagt de app eerst of je CSV wilt behouden of wilt opslaan als `.xlsx`.",
         "Gegevens › Uit tekst/CSV importeert een CSV in de huidige selectie van een andere werkmap, tot 50,000 cellen."
       ]
     }

@@ -68,6 +68,9 @@ export function slidesCssErrors(preload, sizeOf) {
 // Docs loads picture decoders, the engine's save, extra ribbon tabs, dialogs, side panels,
 // navigation, text-file and chart parts, React, the paste parser, the PPTX writer, the export
 // language detector and the agent surface with its tools and guide on use.
+// The page's own Word parser and JSZip too: the parse worker has its copy. A `?slice` of the
+// parser, its small helpers alone, may stay (apps/web/config/engine-slices.ts).
+const docsWholeEngine = /packages\/docx-engine\/src\/parse\.ts$|node_modules\/jszip\//
 const docsOnUse = new RegExp(
   [
     /packages\/docx-engine\/src\/(?:metafile|tiff|patch)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\//,
@@ -75,7 +78,7 @@ const docsOnUse = new RegExp(
     /apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog)\.svelte$/,
     /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover|ContextMenu)\.svelte$/,
     /apps\/docs\/src\/renderer\/(?:navigation-session|markdown-files|html-import|html-export)\.ts$/,
-    /apps\/docs\/src\/renderer\/ai\/(?:agent-surface|guide)\.ts$|packages\/docs-core\/src\/ai\/tools\/agent-tools\.ts$/,
+    /apps\/docs\/src\/renderer\/ai\/(?:agent-surface|guide)\.ts$|packages\/docs-core\/src\/ai\/tools\/agent-tools\.ts$|packages\/platform\/src\/(?:agent-surface|op-catalog)\.ts$/,
     /apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)\.ts$/,
     /packages\/docs-core\/src\/editor\/(?:nav-outline|protected-render\/chart-(?:svg|axes|plots))\.ts$/,
     /packages\/ui\/src\/shape-(?:clip|library)\.ts$/,
@@ -256,7 +259,7 @@ export function checkModuleGraph(report) {
       const path = id.replaceAll('\\', '/')
       if (docsOtherLanguage.test(path))
         errors.push(`Another language's dictionary entered Docs first open: ${id}`)
-      if (docsOnUse.test(path.split('?')[0]))
+      if (docsOnUse.test(path.split('?')[0]) || docsWholeEngine.test(path))
         errors.push(`A part Docs loads on use entered Docs first open: ${id}`)
       if (path.endsWith('packages/pdf-text/src/subset.ts'))
         errors.push(`The font subsetter entered Docs first open: ${id}`)

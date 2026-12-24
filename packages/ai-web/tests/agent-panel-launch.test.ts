@@ -237,6 +237,11 @@ it('send launches the typed instruction once with the captured selection', async
   expect(result).toMatchObject({ ok: true, value: { kind: 'sent', run: { accepted: true } } })
   expect(fetch).toHaveBeenCalledOnce()
   expect(String(fetch.mock.calls[0][1].body)).toContain('Make it formal')
+  // only the look the run sends counts as the model's (agent-rpc.md, Places)
+  expect(vi.mocked(source.surface.inspect).mock.calls.map(([request]) => request.unseen)).toEqual([
+    true,
+    false,
+  ])
   expect(source.surface.inspect).toHaveBeenCalledWith(
     expect.objectContaining({ selectionId: 'captured' }),
   )

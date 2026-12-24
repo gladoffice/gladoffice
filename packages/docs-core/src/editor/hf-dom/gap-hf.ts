@@ -27,6 +27,7 @@ import {
   hfTabLines,
   hfTabOverflowPx,
   hfTabLeadNeedsStrut,
+  hfTabSegImageHeightPx,
   hfCellTabLines,
   hfCellSegStyle,
   hfSegLeftCss,
@@ -45,6 +46,39 @@ import {
   hfBoxAnchorEl,
   hfTextBoxClass,
 } from './floats'
+
+/** a line's text, pictures and rules, in their order */
+function appendRuns(
+  runs: Run[],
+  host: HTMLElement,
+  display: (text: string) => string,
+  imgClass?: string,
+): void {
+  for (const run of runs) {
+    if (run.image?.rule) {
+      const rule = document.createElement('span')
+      rule.className = INLINE_RULE_CLASS
+      rule.style.cssText = inlineRuleDecls({
+        ...run.image.rule,
+        sizeHalfPoints: run.sizeHalfPoints,
+      }).join(';')
+      host.append(rule)
+      if (!run.text) continue
+    } else if (run.image) {
+      // an image run without a picture is a drawing the model carries unseen
+      if (run.image.dataUrl) {
+        const im = hfImgNode(run.image)
+        if (imgClass) im.classList.add(imgClass)
+        host.append(im)
+      }
+      if (!run.text) continue
+    }
+    const span = document.createElement('span')
+    span.textContent = display(run.text)
+    applyRunStyle(span, run)
+    host.append(span)
+  }
+}
 
 export function makeGapHfEl(opts: {
   kind: 'header' | 'footer'
@@ -152,32 +186,6 @@ export function makeGapHfEl(opts: {
         for (const [side, css] of Object.entries(geom.borders)) {
           setDkBorder(cellEl, side as 't' | 'b' | 'l' | 'r', css)
         }
-        const spansOf = (runs: Run[], host: HTMLElement) => {
-          for (const run of runs) {
-            if (run.image?.rule) {
-              const rule = document.createElement('span')
-              rule.className = INLINE_RULE_CLASS
-              rule.style.cssText = inlineRuleDecls({
-                ...run.image.rule,
-                sizeHalfPoints: run.sizeHalfPoints,
-              }).join(';')
-              host.append(rule)
-              if (!run.text) continue
-            } else if (run.image) {
-              // an image run without a picture is a drawing the model carries unseen
-              if (run.image.dataUrl) {
-                const im = hfImgNode(run.image)
-                im.classList.add('page-hf-cell-img')
-                host.append(im)
-              }
-              if (!run.text) continue
-            }
-            const span = document.createElement('span')
-            span.textContent = display(run.text)
-            applyRunStyle(span, run)
-            host.append(span)
-          }
-        }
         // one block line per cell paragraph (Word stacks them; a lone empty
         // paragraph still reserves its line inside a shaded cell)
         const paras = cell.paras.length > 0 ? cell.paras : [[]]
@@ -189,7 +197,7 @@ export function makeGapHfEl(opts: {
             paraEl.className = 'page-hf-cell-para'
             assignStyle(paraEl, hfCellParaStyle(props, undefined, runs))
             if (runs.length === 0) paraEl.textContent = ' '
-            spansOf(runs, paraEl)
+            appendRuns(runs, paraEl, display, 'page-hf-cell-img')
             cellEl.append(paraEl)
             return
           }
@@ -200,12 +208,12 @@ export function makeGapHfEl(opts: {
             assignStyle(paraEl, hfCellParaStyle(props, pos, runs))
             paraEl.style.textAlign = 'left'
             if (line.minHeightPt) paraEl.style.minHeight = `${line.minHeightPt}pt`
-            spansOf(line.lead, paraEl)
+            appendRuns(line.lead, paraEl, display, 'page-hf-cell-img')
             for (const seg of line.segments) {
               const segEl = document.createElement('span')
               segEl.className = `page-hf-tabseg page-hf-tabseg-${seg.anchor}`
               Object.assign(segEl.style, hfCellSegStyle(seg))
-              spansOf(seg.runs, segEl)
+              appendRuns(seg.runs, segEl, display, 'page-hf-cell-img')
               paraEl.append(segEl)
             }
             cellEl.append(paraEl)
@@ -271,22 +279,21 @@ export function makeGapHfEl(opts: {
         const leadIndent = hfLeadIndentCss(tabbed)
         if (leadIndent) line.style.textIndent = leadIndent
         if (hfTabLeadNeedsStrut(tabbed)) line.append('\u200b')
-        for (const run of tabbed.lead) {
-          const span = document.createElement('span')
-          span.textContent = display(run.text)
-          applyRunStyle(span, run)
-          line.append(span)
+        const pictureHeight = hfTabSegImageHeightPx(tabbed)
+        if (pictureHeight > 0) {
+          // on the line's baseline, as the picture beside it
+          const strut = document.createElement('span')
+          strut.className = 'page-hf-tab-strut'
+          strut.style.cssText = `display: inline-block; width: 0; height: ${pictureHeight}px`
+          line.append(strut)
         }
+        appendRuns(tabbed.lead, line, display)
         for (const seg of tabbed.segments) {
           const segEl = document.createElement('span')
           segEl.className = `page-hf-tabseg page-hf-tabseg-${seg.anchor}`
           segEl.style.left = hfSegLeftCss(seg, tabbed)
-          for (const run of seg.runs) {
-            const span = document.createElement('span')
-            span.textContent = display(run.text)
-            applyRunStyle(span, run)
-            segEl.append(span)
-          }
+          if (seg.runs.some((r) => r.image && !r.image.rule)) segEl.style.top = '0'
+          appendRuns(seg.runs, segEl, display)
           line.append(segEl)
         }
         if (!single) p.append(line)
@@ -298,8 +305,7 @@ export function makeGapHfEl(opts: {
       p.textContent = ' '
       if (para.emptyRunSizeHalfPoints) p.style.fontSize = `${para.emptyRunSizeHalfPoints / 2}pt`
     }
-    // a picture line (added here, or a picture-only paragraph of the file) draws its pictures
-    // inline in it, as Word does; other pictures are the part's list (images)
+    // Word lays a run's picture out in its line; the part's list (images) holds only the others
     const pictureLine = hfPictureLine(para)
     if (pictureLine && geom) {
       // Word draws a picture wider than the column into the right margin, cut at the paper edge
@@ -311,18 +317,7 @@ export function makeGapHfEl(opts: {
         Math.min(Math.max(0, end - column), Math.max(0, geom.marginRight)),
       )
     }
-    for (const run of para.runs) {
-      if (run.image?.dataUrl && (run.image.newImage || pictureLine)) {
-        const im = hfImgNode(run.image)
-        im.classList.add('page-hf-line-img')
-        p.append(im)
-        if (!run.text) continue
-      }
-      const span = document.createElement('span')
-      span.textContent = display(run.text)
-      applyRunStyle(span, run)
-      p.append(span)
-    }
+    appendRuns(para.runs, p, display, pictureLine ? 'page-hf-line-img' : undefined)
     host.append(p)
   }
   if (tabOver > 0) wrap.style.setProperty('--hf-tab-over', `${tabOver.toFixed(1)}px`)

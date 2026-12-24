@@ -34,7 +34,7 @@
       "text": "ODF-spezifische Funktionen wie manche Rahmen- und Feldtypen werden eventuell vereinfacht, da Words Format keine genaue Entsprechung hat."
     },
     {
-      "text": "Der Konverter listet noch nicht auf, was nicht übernommen wurde."
+      "text": "Teile des ODT, die Word-Dokumente nicht aufnehmen können, werden weggelassen, und die App nennt sie beim Öffnen der Datei."
     },
     {
       "text": "Zeilen- und Seitenumbrüche können sich verschieben, da die Dokument-App selbst setzt und eventuell andere Schriften als Ihr Computer verwendet."

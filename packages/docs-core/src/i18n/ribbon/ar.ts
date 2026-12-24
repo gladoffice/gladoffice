@@ -374,6 +374,7 @@ export const ar = {
   ribbonCategoryN: 'الفئة {n}',
   ribbonSeriesN: 'السلسلة {n}',
   ribbonChartAddCategory: '+ فئة',
+  ribbonChartNotNumbers: 'القيم التي ليست أرقامًا: {count}',
   ribbonChartAddSeries: '+ سلسلة',
   ribbonLinkInsertTitle: 'إدراج ارتباط تشعبي',
   ribbonLinkEditTitle: 'تحرير الارتباط التشعبي',
@@ -618,6 +619,8 @@ export const ar = {
   ribbonTocNoHeadings: 'لا توجد عناوين (عنوان 1-6) في المستند، لا يمكن إنشاء جدول محتويات.',
   ribbonTocNotFound:
     'لم يتم العثور على حقل جدول محتويات لتحديثه؛ أدرج جدولاً أولاً باستخدام زر "جدول المحتويات".',
+  ribbonTocFieldUnread:
+    'لم يتم تحديث الجدول: تعذّرت قراءة الإشارة المرجعية أو المستويات المذكورة في حقله.',
   ribbonTocFieldLabel: 'حقل جدول المحتويات',
   ribbonIndexFieldLabel: 'حقل الفهرس',
   ribbonFootnote: 'إدراج حاشية سفلية',

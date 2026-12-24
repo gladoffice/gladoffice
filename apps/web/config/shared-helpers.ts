@@ -46,7 +46,7 @@ export const formatVersion =
 
 /**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping
- * and base64 (`@gladoffice/platform/escape`, `/base64`), the lazy agent surface, the "does
+ * and base64 (`@gladoffice/platform/escape`, `/base64`), the cut of a long text (`/cut-text`), the lazy agent surface, the "does
  * the user type here" check (`@gladoffice/ui/editable-target`), the viewers' lazy
  * dictionaries (`@gladoffice/i18n/lazy-strings`), and the loader of parts used on first
  * use (`@gladoffice/ui/svelte/lazy-part`, Docs and the artboard editor) with the toast bus
@@ -69,7 +69,7 @@ export const formatVersion =
  * of them (`playback`, below).
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings|ooxml-repair\/src\/main-part))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|cut-text|base64|lazy-agent-surface)|i18n\/src\/lazy-strings|ooxml-repair\/src\/main-part))\.ts$/
 
 /**
  * The playback report the tab's control reads (`@gladoffice/platform/playback`, about 0.4 KB
@@ -106,10 +106,13 @@ export const renderToolEntry =
  * (`@gladoffice/platform/motion-level`, about 0.4 KB Brotli; motion.md, 1.5) joins them: the
  * shell marks the page with it at start and the artboard's player reads it, and every opening
  * but Audio's loads this chunk. In `local-pref`, in the `svelte` chunk, it put Audio's first
- * open over its budget (build 28: 811 ms of 810). It imports only `local-pref`.
+ * open over its budget (build 28: 811 ms of 810). It imports only `local-pref`. The failed
+ * part check (`@gladoffice/platform/stale-chunk`, about 0.2 KB) that the shell shares with the
+ * runner of the worker jobs (`off-thread`) joins them: left to Rollup it stayed in a shell
+ * chunk, two files and 7 KB more in Code's first open (1,636 ms, 1,600 before; 2026-12-24).
  */
 export const platformBasics =
-  /\/packages\/platform\/src\/(?:errors|browser-limit|text|motion-level)\.ts$/
+  /\/packages\/platform\/src\/(?:errors|browser-limit|text|motion-level|stale-chunk)\.ts$/
 
 /** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
 export function editorControlChunk(path: string): string | undefined {
@@ -218,10 +221,12 @@ export const middleClick =
  * anyway, instead of a tiny chunk of their own: the island's entry, the template shelf, file
  * thumbnails and the editor's own chunks share it. It imports nothing (types only), so it
  * takes nothing else into that chunk; never the `svelte` chunk, which would put editor code
- * in the shell's initial JavaScript. Its id helper stays out: the editor's core chunk,
+ * in the shell's initial JavaScript. The loader of a .pptx's pictures joins it: the opening's
+ * PowerPoint code and the exporter share it, and it needs base64 alone. Its id helper stays out: the editor's core chunk,
  * which `export-fonts` imports, imports it (architecture.md, Chunk grouping rules 9).
  */
-export const artboardShared = /\/packages\/artboard\/src\/host\/capabilities\.ts$/
+export const artboardShared =
+  /\/packages\/(?:artboard\/src\/host\/capabilities|pptx-artboard\/src\/load-data-url)\.ts$/
 
 /**
  * `@gladoffice/ui`'s shape gallery and shape clip paths as one chunk: Sheets (Insert > Shapes)
@@ -264,13 +269,21 @@ export const unitFields =
   /\/packages\/ui\/src\/(?:units\.ts|unit-box\.css\?inline|svelte\/(?:UnitBox|UnitField)\.svelte)$/
 
 /**
- * The agent op catalogue and its op-alias normalizer (`@gladoffice/platform/op-catalog`, which
- * re-exports `op-alias.ts`; docs/spec/agent-editors.md, Op aliases) as one chunk: an editor
- * that imports only `normalizeOps` made Rollup cut the normalizer (about 0.6 KB Brotli) into a
- * chunk of its own, one request more in Code's, Music's and Audio's first opens. Every
- * opening that loads the normalizer loads the catalogue too. The normalizer imports nothing.
+ * What running an op needs (`op-check.ts`) and the op-alias normalizer (`op-alias.ts`, both
+ * imported as `@gladoffice/platform/op-catalog`; docs/spec/agent-editors.md, Op aliases) as one
+ * chunk: an editor that imports only `normalizeOps` made Rollup cut the normalizer (about
+ * 0.6 KB Brotli) into a chunk of its own, one request more in Code's, Music's and Audio's
+ * first opens. Every opening that loads one loads the other. Neither imports anything.
  */
-export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/
+export const opCheck = /\/packages\/platform\/src\/op-(?:check|alias)\.ts$/
+
+/**
+ * What every editor's agent surface is built on, the gate of its runs and the tool schemas
+ * and guides (`op-catalog.ts`), as one chunk, loaded with the first agent call: only Code and
+ * PDF open with their surface. In the chunk of the op checks the schemas and guides, about
+ * 1.3 KB, put Audio's first open over its budget (812 ms of 810, 2026-12-24).
+ */
+export const agentSurface = /\/packages\/platform\/src\/(?:agent-surface|op-catalog)\.ts$/
 
 /**
  * Command search (docs/spec/command-search.md), loaded on its first use as ONE chunk for every
@@ -417,17 +430,18 @@ export const appUpdates =
   /\/apps\/web\/src\/components\/(?:AppUpdatesDialog|UpdateSettingPrompt|UpdateReadyPrompt)\.svelte(?:\?|$)/
 
 /**
- * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the font subsetter
- * (`@gladoffice/pdf-text/subset`, PDF's `likelyAfterOpen` chunk) with the PDFium worker's
- * page-side client (`worker-client.ts`, under 1 KB), one chunk fetched when the open page is
- * idle instead of a tiny chunk of its own (AGENTS.md pitfall 9). The client stays out of every
- * first open: its `new Worker(new URL(...))` would put the worker script there.
+ * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the page-side clients
+ * of the PDFium worker (`worker-client.ts`) and of the one that finishes saves
+ * (`finish-off-page.ts`), one chunk fetched when the open page is idle instead of two tiny ones
+ * (AGENTS.md pitfall 9). They stay out of every first open: their `new Worker(new URL(...))`
+ * would put the worker scripts there. The font subsetter is a chunk of its own: other editors
+ * and the shell load it, and would load PDF's parts with it.
  */
 export const pdfIdle =
-  /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/pdfium\/worker-client)\.ts$/
+  /\/apps\/pdf\/src\/engine\/(?:pdfium\/worker-client|pdfdoc\/finish-off-page)\.ts$/
 
 /**
- * `@gladoffice/pdf-text` without the subsetter (`pdf-idle`) and the shaper: ONE chunk,
+ * `@gladoffice/pdf-text` without the subsetter and the shaper: ONE chunk,
  * `pdf-text`, which every PDF export loads (Docs' `docs-print`, Sheets' print pages, the
  * artboard's, the e-book's and the email viewer's). Rollup leaves it unnamed; it is named here
  * so the page pictures (`page-svg.ts`), which only Docs' export and Sheets' print pages use,
@@ -475,14 +489,15 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * `renderer/multilevel-library.ts` of the Multilevel List gallery, the list dialogs' numbering
  * actions `renderer/numbering-dialog-actions.ts`; docs/spec/
  * docs-shared-agent.md, List numbering); and the save's serialization (`renderer/doc-bytes.ts`,
- * which the first save or recovery copy loads); and the reading of a paste
+ * which the first save or recovery copy loads); and the page's own Word parser with the preview of
+ * changed styles (`renderer/engine-on-use.ts`); and the reading of a paste
  * (`renderer/paste-html.ts`), which a paste before it is in waits for. ONE chunk, `docs-text`, fetched while idle
  * (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
  * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,

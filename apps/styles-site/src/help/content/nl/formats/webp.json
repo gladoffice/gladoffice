@@ -55,7 +55,7 @@
     {
       "h2": "Wat de app Afbeelding met WebP doet",
       "paragraphs": [
-        "De app Afbeelding opent WebP met de decoder van de browser en slaat het op met transparantie. Je kiest voor compressie met verlies op de ingestelde kwaliteit (90 als beginwaarde), of vinkt **Verliesvrij** aan om alle pixels te behouden. Geanimeerde WebP opent als frames met hun vertragingen en wordt weer als animatie opgeslagen. Bij een gewijzigde afbeelding worden EXIF- en XMP-metagegevens en het kleurprofiel niet weggeschreven.",
+        "De app Afbeelding opent WebP met de decoder van de browser en slaat het op met transparantie. Je kiest voor compressie met verlies op de ingestelde kwaliteit (90 als beginwaarde), of vinkt **Verliesvrij** aan om alle pixels te behouden. Geanimeerde WebP opent als frames met hun vertragingen en wordt weer als animatie opgeslagen. Als je een gewijzigde afbeelding opslaat, blijven de EXIF- en XMP-metagegevens behouden en worden de kleuren zonder het kleurprofiel omgezet naar sRGB.",
         "WebP met verlies wordt geschreven door de eigen encoder van de browser. Chrome, Edge en Firefox hebben elk een encoder, dus het resultaat kan iets verschillen. Verliesvrije WebP gebruikt de encoder van GladOffice. Safari kan geen WebP schrijven. Daar staat WebP niet bij Opslaan als en wordt een bewerkte `.webp` als PNG naast het origineel opgeslagen."
       ]
     }

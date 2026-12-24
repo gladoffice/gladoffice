@@ -34,7 +34,7 @@
       "text": "Fitur khusus ODF, seperti beberapa jenis bingkai dan bidang, mungkin disederhanakan, karena format Word tidak memiliki padanan persis."
     },
     {
-      "text": "Konverter belum mencantumkan hal yang tidak terbawa."
+      "text": "Bagian ODT yang tidak dapat ditampung dokumen Word tidak disertakan, dan aplikasi menyebutkannya saat berkas dibuka."
     },
     {
       "text": "Pemisah baris dan halaman bisa berpindah, karena aplikasi Dokumen menata halaman sendiri dan mungkin memakai font berbeda dari komputer Anda."

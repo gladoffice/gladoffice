@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // The edit journal's structural ops: inserted, deleted and moved rows and columns, and the visuals they shift (edit-journal.ts).
 import { targetAfter } from './moved-file-state'
+import { keptSizes } from './visual-state'
 import type { WorkbookStructuralOp, WorkbookVisualObject } from '../shared/desktop-api'
 import { cellMover, moveFormula, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
@@ -45,6 +46,8 @@ function shiftOrRestore<T>(shift: RowColumnShift, key: string, value: T, move: (
   if (!shift.removing && kept && JSON.stringify(kept.left) === JSON.stringify(value))
     return kept.had as T
   const left = move(value)
+  const size = keptSizes.get(value as object)
+  if (size) keptSizes.set(left as object, size)
   if (shift.removing) shift.lines?.shifted.set(key, { had: value, left })
   return left
 }

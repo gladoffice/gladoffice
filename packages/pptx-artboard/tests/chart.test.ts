@@ -17,6 +17,71 @@ import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/va
 import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 import { chartModel, chartRepresentable, chartToSvg } from '../src/chart'
 
+it('a scatter point without a readable x is drawn neither on screen nor in the .pptx', async () => {
+  const doc = createDocument({ name: 'Chart', width: 1920, height: 1080 })
+  const el = createChart({ type: 'scatter' })
+  el.chart.categories = ['2', '', '3', 'Jan', ' ']
+  el.chart.series = [{ name: 'Y', values: [10, 20, 30, 40, 50] }]
+  const points = (chart: typeof el.chart) =>
+    buildChartNode(
+      'c',
+      'c',
+      chartModel(chart),
+      {
+        x: 0,
+        y: 0,
+        w: 900,
+        h: 600,
+        centerX: 450,
+        centerY: 300,
+        rotationDeg: 0,
+        flipH: false,
+        flipV: false,
+      },
+      { widthPx: 900, heightPx: 600, scale: 1.5 },
+      new HeuristicMetrics(),
+    )?.markers.length
+  expect(points(el.chart)).toBe(2)
+
+  doc.pages[0]!.elements.push(el)
+  const { bytes } = await exportPptx(doc)
+  const xml = strFromU8(unzipSync(bytes)['ppt/charts/chart1.xml']!)
+  const y = xml.match(/<c:yVal>.*?<\/c:yVal>/s)![0]
+  expect([...y.matchAll(/<c:pt idx="(\d)"><c:v>(\d+)/g)].map((m) => [m[1], m[2]])).toEqual([
+    ['0', '10'],
+    ['2', '30'],
+  ])
+  // the data sheet keeps the values
+  expect(el.chart.series[0]!.values).toEqual([10, 20, 30, 40, 50])
+})
+
+it('a scatter chart with no readable x counts its points 1 to n, on screen and in the .pptx', async () => {
+  // columns switched to Scatter keep their texts; a new sheet may have no x at all
+  for (const categories of [
+    ['Category 1', 'Jan', 'x'],
+    ['', '', ' '],
+  ]) {
+    const doc = createDocument({ name: 'Chart', width: 1920, height: 1080 })
+    const el = createChart({ type: 'scatter' })
+    el.chart.categories = categories
+    el.chart.series = [{ name: 'Y', values: [10, 20, 30] }]
+    const drawn = (chart: typeof el.chart) => chartToSvg(chart, 900, 600, new HeuristicMetrics())
+    expect(drawn(el.chart)).toBe(drawn({ ...el.chart, categories: ['1', '2', '3'] }))
+
+    doc.pages[0]!.elements.push(el)
+    const { bytes } = await exportPptx(doc)
+    const xml = strFromU8(unzipSync(bytes)['ppt/charts/chart1.xml']!)
+    const cache = (tag: string) =>
+      [...xml.match(new RegExp(`<c:${tag}>.*?</c:${tag}>`, 's'))![0].matchAll(/<c:v>(\d+)/g)].map(
+        (m) => m[1],
+      )
+    expect([cache('xVal'), cache('yVal')]).toEqual([
+      ['1', '2', '3'],
+      ['10', '20', '30'],
+    ])
+  }
+})
+
 describe('Office chart fidelity', () => {
   const bytes = new Uint8Array(
     readFileSync(new URL('../../../fixtures/slides/05-charts.pptx', import.meta.url)),
@@ -71,8 +136,8 @@ describe('Office chart fidelity', () => {
     expect(s).toContain('#0B7A75')
     expect(s).toContain('#E07A1F')
     const n = node(7)
-    // noFill series: only the trendline connects points; the second line is its legend sample
-    expect(n.polylines).toHaveLength(2)
+    // noFill series: only the trendline connects points
+    expect(n.polylines).toHaveLength(1)
     expect(n.polylines[0]!.dash).toBeDefined()
     const [x1, y1, x2, y2] = n.polylines[0]!.points
     const urban = n.markers.slice(0, 8)
@@ -97,15 +162,14 @@ describe('Office chart fidelity', () => {
     expect(at('Urban routes')).toBeLessThan(at('Rural routes'))
     expect(at('Rural routes')).toBeLessThan(at('Linear (Urban routes)'))
     // the entry's sample is the trendline's own dashed line, inside the chart
-    const sample = n.polylines[1]!
-    expect(sample.dash).toEqual(n.polylines[0]!.dash)
-    expect(sample.color.toUpperCase()).toBe('#0B7A75')
-    expect(sample.points[1]).toBe(sample.points[3])
+    const sample = n.swatches[2]!
+    expect(sample.line!.dash).toBeDefined()
+    expect(sample.line!.dash).toEqual(n.polylines[0]!.dash)
     const label = n.labels[at('Linear (Urban routes)')]!
-    expect(label.x).toBeGreaterThan(sample.points[2]!)
+    expect(label.x).toBeGreaterThan(sample.x + sample.w)
     expect(label.y).toBeLessThan(600)
     // marker-only series show their marker colours
-    expect(n.swatches.map((s) => s.color.toUpperCase())).toEqual(['#0B7A75', '#E07A1F'])
+    expect(n.swatches.map((s) => s.color.toUpperCase())).toEqual(['#0B7A75', '#E07A1F', '#0B7A75'])
     // a named trendline shows its own name
     const named = parseChartXml(
       xml(7).replace(
@@ -177,7 +241,7 @@ describe('Office chart fidelity', () => {
 
   it('Office pie labels sit outside the slices', () => {
     const n = node(5)
-    expect(model(5).dataLabelPos).toBe('outEnd')
+    expect(model(5).pieLabelPos).toBe('outEnd')
     const w = n.wedges![0]!
     const texts = n.labels.filter((l) => /%/.test(l.text) || /,$/.test(l.text))
     expect(texts.length).toBeGreaterThanOrEqual(5)

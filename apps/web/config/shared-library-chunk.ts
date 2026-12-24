@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
+  agentSurface,
   appUpdates,
   artboardShared,
   audioEffectParts,
@@ -21,7 +22,7 @@ import {
   lightfieldEdit,
   middleClick,
   musicNoteValues,
-  opCatalog,
+  opCheck,
   pdfIdle,
   pdfText,
   ocrRuntime,
@@ -76,8 +77,9 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (menuSelect.test(path)) return 'menu-select'
   // the unit box, the number field with a unit and the unit parser (config/shared-helpers.ts)
   if (unitFields.test(path)) return 'unit-field'
-  // the op catalogue with its alias normalizer (config/shared-helpers.ts)
-  if (opCatalog.test(path)) return 'op-catalog'
+  // the op checks with the alias normalizer, and the agent surface's parts (config/shared-helpers.ts)
+  if (opCheck.test(path)) return 'op-check'
+  if (agentSurface.test(path)) return 'agent-surface'
   // the render tool's catalog entry with the export settings (config/shared-helpers.ts)
   if (renderToolEntry.test(path)) return 'export-settings'
   // the formats' version rule with the newer-file error (config/shared-helpers.ts)
@@ -102,7 +104,7 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (codeLayer.test(path)) return 'code-layer'
   // Music's Transpose dialog with the stretchRhythm engine, on first use (config/shared-helpers.ts)
   if (musicNoteValues.test(path)) return 'music-note-values'
-  // PDF's idle part: the font subsetter with the PDFium worker's client (config/shared-helpers.ts)
+  // PDF's idle part: the page-side clients of its two workers (config/shared-helpers.ts)
   if (pdfIdle.test(path)) return 'pdf-idle'
   // pdf-text with the page pictures Docs' and Sheets' PDF exports share (config/shared-helpers.ts)
   if (pdfText.test(path)) return 'pdf-text'

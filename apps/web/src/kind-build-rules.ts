@@ -59,6 +59,18 @@ export interface KindBuild {
    * synthesizer instruments are 75 files; docs/spec/shell.md, Idle preload of the main editors).
    */
   workerPartsOnUse?: AfterOpenRule[]
+  /**
+   * The code a Save and a recovery copy run through. These modules and what they load
+   * (`import()`) come first of the kind's likely parts, and the build fails when its offline list
+   * lacks one, since a save that cannot load a part is refused (docs/spec/shell.md, Idle preload
+   * of the main editors). Every kind but a viewer names its own, `[]` when a save loads nothing.
+   */
+  saveCode?: SaveCodeRule[]
+}
+
+/** a module of the save's path; `notSaves`: the parts it loads for something else */
+export interface SaveCodeRule extends AfterOpenRule {
+  notSaves?: RegExp
 }
 
 /** a worker script an editor starts on use: the pattern of its file name, and why */
@@ -86,11 +98,15 @@ export const artboardWorkers: WorkerOnUseRule[] = [
     why: 'reads and writes a .glad file, zips and repairs exports',
   },
 ]
-/** the .glad worker's own lazy part (`workerPartsOnUse`) */
+/** the .glad and the .pptx save worker's own lazy parts (`workerPartsOnUse`) */
 export const artboardWorkerParts: AfterOpenRule[] = [
   {
     module: /\/packages\/ooxml-repair\/src\//,
-    why: 'the Office repair of every .pptx save (glad-jobs.ts), so a first offline save finds it',
+    why: 'the Office repair and the document properties of every .pptx save (glad-jobs.ts), so a first offline save finds them',
+  },
+  {
+    module: /\/packages\/pptx-artboard\/src\/model3d\.ts$/,
+    why: 'the 3D models of a .pptx, its import and its save (save-elements.ts), so a first offline save finds them',
   },
 ]
 export const docsWorkers: WorkerOnUseRule[] = [
@@ -114,7 +130,7 @@ export const docsWorkerParts: AfterOpenRule[] = [
   {
     // the worker's own copy, not the page's: the page's sha2 chunk is a different file
     module: /\/node_modules\/@noble\/hashes\/sha2\.js$/,
-    why: "the SHA-256 the .docx build loads with every Save for paragraph ids and new picture names (docx-engine's sha256-hex.ts), so a first offline save finds it",
+    why: "the SHA-256 the .docx build loads with every Save for paragraph ids and new picture names (docx-engine's src/glad/sha256-hex.ts), so a first offline save finds it",
   },
   {
     module: /\/packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding)\.ts$/,
@@ -154,6 +170,58 @@ const fontEmbedding: AfterOpenRule = {
   why: "what every Save and recovery copy of a document with embedded fonts loads, which fails without it (Save As' Embed fonts row, the shell's, stays hidden without its own code)",
 }
 
+/** the page's last steps of an Office save (`onUseAfterOpen`; document-info.md, conversions.md) */
+export const officeLastSteps: AfterOpenRule = {
+  module: /\/packages\/ooxml-repair\/src\/(?:doc-info-write|index)\.ts$/,
+  why: 'the document properties of a workbook that has some, and the macros a .pptx or .xlsx leaves out: a save fails without them; for a deck also where the .glad worker cannot run',
+}
+
+/** a design's save; a deck, which may write a .pptx, adds `pptxSave` */
+export const gladSave: SaveCodeRule = {
+  module:
+    /\/packages\/artboard\/src\/(?:mount|export\/(?:glad-package|glad-jobs|glad\.worker)|fonts\/embedding)\.ts$/,
+  why: 'the .glad save',
+  notSaves:
+    /\/packages\/artboard\/src\/(?:export\/(?:hyperframes\/|remotion\/|(?:handouts|docx|pdf|dialog-exports|pptx-pages)\.ts$)|components\/dialogs\/|library-insert\.ts$)/,
+}
+export const pptxSave: SaveCodeRule = {
+  module:
+    /\/packages\/artboard\/src\/export\/(?:pptx-write|pptx-file)\.ts$|\/packages\/pptx-artboard\/src\/(?:save-elements|pptxSave\.worker)\.ts$/,
+  why: 'the .pptx save',
+}
+export const docxSave: SaveCodeRule = {
+  module:
+    /\/apps\/docs\/src\/renderer\/(?:doc-bytes|docx-build-jobs|docx-build\.worker|font-embed-save|model3d-open)\.ts$|\/packages\/docx-engine\/src\/glad\/sha256-hex\.ts$/,
+  why: 'the .docx save',
+}
+export const sheetsSave: SaveCodeRule = {
+  module: /\/apps\/sheets\/src\/web\/(?:bridge|gladsheet-format|engine-tasks|engine\.worker)\.ts$/,
+  why: 'the workbook save, and the formula engine that recalculates each edit',
+  // the desktop app's own engine; a pivot's reading, a text file's opening, print, the font notice
+  notSaves:
+    /\/(?:native-sheets|number-format-ids|xlsx-pivot|csv-import|region-formats|json-table|doc-info|print-pages|font-report)\.ts$/,
+}
+export const pdfSave: SaveCodeRule = {
+  module:
+    /\/apps\/pdf\/src\/(?:app\/document\/finishedSave|engine\/(?:pdfdoc\/(?:finish-off-page|finish-save\.worker)|pdfium\/undrawn-text|fonts\/fallback))\.ts$/,
+  why: 'the save, its text in fonts of our own and the worker that finishes it',
+}
+export const imageSave: SaveCodeRule = {
+  module:
+    /\/packages\/image-editor\/src\/(?:shell\.svelte|codec|animation\/encode|formats\/(?:run|formats\.worker))\.ts$/,
+  why: 'the save, its formats Worker and a recovery copy, a PSD',
+  // reading a file; the formats few files have, whose writer comes with their opening or on use
+  notSaves:
+    /\/packages\/image-editor\/src\/(?!codec\.ts$|formats\/(?:run|finish|carry|psd|png-indexed|save-options)\.ts$|layers\/(?:psd|composite)\.ts$|animation\/encode\.ts$)|\/node_modules\//,
+}
+export const audioSave: SaveCodeRule = {
+  module:
+    /\/apps\/audio\/src\/(?:project|sound-info|encode\/(?:save|worker))\.ts$|\/packages\/audio-core\/src\/encoders\/encode\.ts$/,
+  why: "the project's and a sound's save with the encode Worker",
+  // M4A, whose own encoder the host keeps; the encoding on the page where there is no Worker
+  notSaves: /\/(?:m4a|aac-choice|pcm)\.ts$/,
+}
+
 /**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
  * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
@@ -165,13 +233,14 @@ export const artboardOnUse: AfterOpenRule[] = [
     why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the colour picker and the wheel pager',
   },
   {
-    module: /\/packages\/artboard\/src\/export\/glad-package\.ts$/,
-    why: 'the .glad worker every .glad and .pptx save goes through',
+    module: /\/packages\/artboard\/src\/export\/(?:glad-package|pptx-pages)\.ts$/,
+    why: 'the .glad worker every .glad and .pptx save goes through, and the one slide size of every export to PowerPoint',
   },
   {
     module: /\/packages\/artboard\/src\/export\/picture-metadata\.ts$/,
     why: "what cuts the camera data of a photo's PowerPoint save and export, which fail without it",
   },
+  officeLastSteps,
   fontEmbedding,
   colorField,
 ]
@@ -264,6 +333,49 @@ export const pdfOutput: AfterOpenRule[] = [
   { module: /\/node_modules\/pdf-lib\//, why: 'writes the PDF of Print and Export as PDF' },
   { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
   { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
+]
+
+/** Sheets' parts likely needed soon after it opens (`likelyAfterOpen`) */
+export const sheetsLikely: AfterOpenRule[] = [
+  {
+    module:
+      /\/apps\/sheets\/src\/chrome\/dialogs\/(?:FormatCells|Sort|InsertFunction|GoTo|InsertDeleteCells)Dialog\.svelte/,
+    why: 'the Home tab and formula bar dialogs',
+  },
+  {
+    module:
+      /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/(?:find-feature|region-paste|text-to-columns|validation-limits)\.ts$/,
+    why: "Find (⌘F): the panel, Univer's find plugins, the app's find bridges; reading a paste",
+  },
+  {
+    module:
+      /\/packages\/fonts\/src\/FontPicker\.svelte|\/apps\/sheets\/src\/renderer\/gladoffice-fonts\.ts$/,
+    why: 'the Home tab font list',
+  },
+  {
+    module:
+      /\/apps\/sheets\/src\/(?:web\/print-pages|web\/pdf-fonts|renderer\/print-html|renderer\/print-visuals|renderer\/page-layout-actions)\.ts$/,
+    why: 'Print and Export as PDF (File menu), the Page Layout commands',
+  },
+  {
+    module: /\/packages\/office-convert\/src\/index\.ts$/,
+    why: "the Save as types: the bridge asks the converter's client at mount which formats it writes",
+  },
+  ...pdfOutput,
+]
+
+/** the artboard editor's likely parts, for a deck and a design (`likelyAfterOpen`) */
+export const artboardLikely: AfterOpenRule[] = [
+  {
+    module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
+    why: 'Export as PDF or PNG, page thumbnails',
+  },
+  {
+    module: /\/packages\/pptx-artboard\/src\/index\.ts$/,
+    why: "the page's own PowerPoint code: its export, and a .pptx whose worker cannot run, so the first one offline finds it",
+  },
+  lazySelect("the context toolbar's fields, the font picker's script filter"),
+  ...pdfOutput,
 ]
 
 /**
@@ -461,6 +573,10 @@ export const audioWorkerParts: AfterOpenRule[] = [
   {
     module: /\/packages\/audio-core\/src\/project-media\.ts$/,
     why: "the float WAV writer of a float WAV's faithful save (One save rule), so a first offline save finds it",
+  },
+  {
+    module: /\/packages\/audio-core\/src\/project\.ts$/,
+    why: "the `.gladaudio` project's ZIP and its sounds' FLAC, which the encode Worker writes with every save of a project",
   },
 ]
 

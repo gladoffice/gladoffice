@@ -19,7 +19,7 @@
     },
     {
       "title": "Exportieren",
-      "text": "Drücken Sie **Exportieren**. Eine Folie ergibt eine `.png`, alle Folien eine ZIP mit `.png`-Bildern."
+      "text": "Drücken Sie **Exportieren**. Eine Folie ergibt eine `.png`, alle Folien eine ZIP mit `.png`-Bildern, ohne die ausgeblendeten, sofern Sie nicht **Ausgeblendete Folien einschließen** ankreuzen."
     }
   ],
   "kept": [

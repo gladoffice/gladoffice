@@ -6,7 +6,12 @@
  * (a blank document, then a heading and a table whose pictures it embeds); loaded only
  * on this export.
  */
-import type { CellBorder, SaveBlock, TableCell, TableParagraph } from '@gladoffice/docx-engine'
+import type {
+  CellBorder,
+  EditorSaveBlock as SaveBlock,
+  TableCell,
+  TableParagraph,
+} from '@gladoffice/docx-engine'
 import type { ArtboardDocument, Page } from '../types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
@@ -54,7 +59,7 @@ export async function exportHandouts(doc: ArtboardDocument, opts: HandoutsOption
       await nextPaint()
     }
   }
-  const { buildBlankDocx, parseDocx, saveDocx } = await import('@gladoffice/docx-engine')
+  const { buildBlankDocx, parseDocx, saveDocx } = await import('./handouts-docx')
   const blocks: SaveBlock[] = [
     { kind: 'generated', block: { type: 'heading', level: 1, runs: [{ text: doc.name }] } },
     {

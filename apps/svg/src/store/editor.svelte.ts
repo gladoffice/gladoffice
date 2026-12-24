@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { getContext, setContext } from 'svelte'
+import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
 import type { Pose, PosePatch } from '../bones/types'
@@ -113,6 +114,8 @@ interface HistoryEntry {
   /** Revision this entry leads to, and the one undoing it returns to. */
   revision: number
   previousRevision: number
+  /** the layers selected before the step */
+  selected: NodeId[]
 }
 
 class DocumentState {
@@ -141,12 +144,10 @@ class DocumentState {
   #redoStack = $state.raw<HistoryEntry[]>([])
   #revisionSequence = 0
   /**
-   * The document's revision for the shell: one more on every change, an undo and a redo
-   * included, never back (docs/spec/shell.md, Save state).
+   * The document's changes, an undo and a redo included (docs/spec/shell.md, Save state); the
+   * mount gives the ones it tells the shell.
    */
-  edits = 0
-  /** Told every change with the new `edits`. */
-  onEdit: ((edits: number) => void) | null = null
+  edits = documentEdits({ onDirty() {} })
 
   constructor(editor: Editor, project?: Project) {
     this.#editor = editor
@@ -154,8 +155,7 @@ class DocumentState {
   }
 
   #changed(): void {
-    this.edits += 1
-    this.onEdit?.(this.edits)
+    this.edits.changed(COMPARED)
   }
 
   execute(command: Command): void {
@@ -190,6 +190,7 @@ class DocumentState {
           undoProject: previous.undoProject,
           revision,
           previousRevision: previous.previousRevision,
+          selected: previous.selected,
         },
       ]
     } else {
@@ -202,6 +203,7 @@ class DocumentState {
           undoProject,
           revision,
           previousRevision: this.historyRevision,
+          selected: this.#editor.selection.selectedIds,
         },
       ]
     }
@@ -220,6 +222,13 @@ class DocumentState {
     this.#redoStack = [...this.#redoStack, entry]
     this.project = entry.undoProject
     this.historyRevision = entry.previousRevision
+    const [now, then] = [entry.after.nodes, entry.undoProject.nodes]
+    // grouped, deleted, duplicated…: what is selected now may be gone or no longer meant
+    if (Object.keys({ ...now, ...then }).some((id) => !now[id] || !then[id])) {
+      this.#editor.selection.selectedIds = entry.selected
+      if (entry.selected.length > 0) this.#editor.selection.selectedBoneId = null
+    }
+    this.#editor.keepViewState(entry.after)
     this.#changed()
   }
 
@@ -230,6 +239,7 @@ class DocumentState {
     this.#undoStack = [...this.#undoStack, entry]
     this.project = entry.after
     this.historyRevision = entry.revision
+    this.#editor.keepViewState(entry.undoProject)
     this.#changed()
   }
 
@@ -267,10 +277,12 @@ class DocumentState {
 /** Layers, or one bone: selecting either clears the other. */
 class SelectionState {
   selectedIds = $state.raw<NodeId[]>([])
+  /** the last selection that was made, not one an undo narrowed (the Node tool converts it) */
+  chosen = $state.raw<NodeId[]>([])
   selectedBoneId = $state<BoneId | null>(null)
 
   select(ids: NodeId[], additive = false): void {
-    this.selectedIds = unique(additive ? [...this.selectedIds, ...ids] : ids)
+    this.chosen = this.selectedIds = unique(additive ? [...this.selectedIds, ...ids] : ids)
     if (this.selectedBoneId !== null) this.selectedBoneId = null
   }
 
@@ -645,6 +657,25 @@ export class Editor {
       this.timeline.poseNoticeShown = true
       this.showToast(msg('bones.poseNotSaved'))
     }
+  }
+
+  /** The selection, keyframe selection, node editing and playhead, where they still exist. */
+  keepViewState(previous: Project): void {
+    const { selection: chosen, timeline, nodeEdit, playback } = this
+    const { project } = this.document
+    const layers = chosen.selectedIds.filter((id) => project.nodes[id])
+    if (layers.length !== chosen.selectedIds.length) chosen.selectedIds = layers
+    if (chosen.selectedBoneId !== null && !project.bones?.[chosen.selectedBoneId])
+      chosen.selectedBoneId = null
+    const keys = new Set(project.tracks.flatMap((track) => track.keyframes.map((key) => key.id)))
+    const keptKeys = timeline.selectedKeyframeIds.filter((id) => keys.has(id))
+    if (keptKeys.length !== timeline.selectedKeyframeIds.length) timeline.selectKeyframes(keptKeys)
+    // a point is selected by its number, which names another one once the path has more or fewer
+    const points = (id: NodeId, { nodes } = project) =>
+      nodes[id]?.type === 'path' ? nodes[id].d.match(/[a-df-y]/gi)?.length : NaN
+    const kept = nodeEdit.selected.filter(({ nodeId: id }) => points(id) === points(id, previous))
+    if (kept.length !== nodeEdit.selected.length) nodeEdit.select(kept)
+    if (playback.currentTime > project.duration) playback.seek(project.duration)
   }
 
   /**

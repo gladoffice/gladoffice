@@ -72,11 +72,11 @@ export const ownLibrary = (lang: () => string): ModelLibrary => ({
       options.limit ?? 20,
     )
   },
-  async bytes(id) {
+  async bytes(id, signal) {
     const { loadCatalogue, modelUrl } = await import('@gladoffice/model-library')
     const entry = (await loadCatalogue()).models.find((model) => model.id === id)
     if (!entry) throw new Error(`no library model "${id}": find one with model3d_library_search`)
-    const response = await fetch(modelUrl(entry))
+    const response = await fetch(modelUrl(entry), { signal })
     if (!response.ok) throw new Error(`the library file of "${id}" could not be loaded`)
     return new Uint8Array(await response.arrayBuffer())
   },

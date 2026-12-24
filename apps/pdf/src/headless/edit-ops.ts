@@ -218,7 +218,11 @@ const EDIT_OPS: readonly EditOp[] = [
   {
     op: PDF_BOOKMARKS_SET_OP as Shared,
     group: 'document',
-    apply: (state, roots: Bookmark[]) => writeBookmarks(state.doc, roots),
+    async apply(state, roots: Bookmark[], env) {
+      writeBookmarks(state.doc, roots);
+      // a moved bookmark has its exact target in the saved file only
+      await reopenSaved(state, env);
+    },
     examples: [
       '{"op":"pdf_bookmarks_set","items":[{"title":"Introduction","level":1,"page":1},{"title":"Scope","level":2,"page":2},{"title":"Website","level":1,"uri":"https://example.com"}]}',
       '{"op":"pdf_bookmarks_set","items":[]}',

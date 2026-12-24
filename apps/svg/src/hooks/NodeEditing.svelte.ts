@@ -144,17 +144,21 @@ export class NodeEditing {
     this.#displayProject = displayProject
     this.#toProjectPoint = toProjectPoint
 
+    // Only a choice of the tool or of layers converts: undo and redo must never make a step.
+    $effect(() => {
+      void editor.selection.chosen
+      if (editor.tool.active === 'node')
+        untrack(() => activateNodeEditing(editor, editor.selection.selectedIds))
+    })
     $effect(() => {
       const active = this.#editor.tool.active
       const selectedIds = this.#editor.selection.selectedIds
-      // Only the tool and the layer selection trigger this; the edits it makes do not.
       untrack(() => {
         const nodeEdit = this.#editor.nodeEdit
         if (active !== 'node') {
           nodeEdit.clear()
           return
         }
-        activateNodeEditing(this.#editor, selectedIds)
         // Anchors of layers that left the selection are no longer on screen.
         const kept = new Set(selectedIds)
         const selected = nodeEdit.selected

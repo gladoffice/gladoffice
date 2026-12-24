@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Só a planilha ativa é exportada."
+      "text": "Só a planilha ativa é exportada, sem as linhas e colunas ocultas e as linhas ocultadas por um filtro."
     },
     {
       "text": "No máximo 50,000 células entram em uma exportação. Uma planilha maior precisa de Área de Impressão menor, e o app informa."
@@ -72,7 +72,7 @@
     },
     {
       "q": "Qual tamanho de papel o PDF usa?",
-      "a": "O definido na pasta de trabalho. Uma sem tamanho de papel usa A4 em retrato a 100 %. Altere com Layout da Página › Tamanho."
+      "a": "O definido na pasta de trabalho. Uma planilha sem tamanho de papel usa o da sua Região em Configurações, Carta ou A4. Altere com Layout da Página › Tamanho."
     }
   ],
   "related": [

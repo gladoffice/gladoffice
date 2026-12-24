@@ -67,9 +67,10 @@
       "h2": "Which WAV files GladOffice reads and writes",
       "paragraphs": [
         "The Audio app reads WAV itself: 8, 16, 24 and 32-bit integer PCM, 32 and 64-bit floating point, and the extensible header. Other encodings, such as ADPCM or µ-law, go to the browser's decoder, which may or may not open them.",
-        "It writes 16-bit or 24-bit PCM with every channel at the file's own sample rate. A 24-bit, 32-bit or floating-point WAV saves as 24-bit, an 8-bit or 16-bit one as 16-bit. Labels are kept as cue points with their texts and range lengths, and a WAV with cue points opens with them as labels; no other `LIST` data, such as a title, is written."
+        "It writes 16-bit or 24-bit PCM with every channel at the file's own sample rate. A 24-bit, 32-bit or floating-point WAV saves as 24-bit, an 8-bit or 16-bit one as 16-bit. Labels are kept as cue points with their texts and range lengths, and a WAV with cue points opens with them as labels. The title, artist, album and other text tags of the file you opened go into a `LIST` chunk."
       ],
       "src": [
+        "packages/audio-core/src/tags.ts wavTags",
         "packages/audio-core/src/wav.ts readWav, writeWav",
         "apps/audio/src/decode.ts decodeAudio bits",
         "apps/audio/src/formats.ts formatOf",

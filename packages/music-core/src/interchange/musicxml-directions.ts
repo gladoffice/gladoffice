@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Directions, harmony and key/time values shared by import and export. */
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   DYNAMICS,
   DYNAMIC_LEVELS,
@@ -335,7 +336,7 @@ export function readDirection(
         const kind = /^cresc/i.test(word) ? 'cresc' : 'dim'
         set('hairpin', kind)
         marks.hairpinText = {
-          text: words.slice(0, 40),
+          text: cutText(words, 40),
           ...(dashesStart ? { dashes: true as const } : {}),
         }
         sources.hairpinText = path
@@ -349,10 +350,10 @@ export function readDirection(
         if (/fine/i.test(words)) result.alFine = true
       } else if (/^fine\.?$/i.test(words)) result.fields.fine = true
       else if (/^to\s+coda\.?$/i.test(words)) result.fields.toCoda = true
-      else set('words', [words.slice(0, 120)])
+      else set('words', [cutText(words, 120)])
     } else if (mark.name === 'rehearsal') {
       const text = value(mark).replace(/\s+/g, ' ').trim()
-      if (text) set('rehearsal', text.slice(0, 20))
+      if (text) set('rehearsal', cutText(text, 20))
     } else if (mark.name === 'octave-shift') {
       const t = mark.attrs.type
       const size = Number(mark.attrs.size ?? 8)

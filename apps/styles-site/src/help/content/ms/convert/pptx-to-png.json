@@ -19,7 +19,7 @@
     },
     {
       "title": "Eksport",
-      "text": "Tekan **Eksport**. Satu slaid menghasilkan `.png`; semua slaid menghasilkan satu ZIP imej `.png`."
+      "text": "Tekan **Eksport**. Satu slaid menghasilkan `.png`; semua slaid menghasilkan satu ZIP imej `.png`, tanpa slaid tersembunyi melainkan anda menandakan **Sertakan slaid tersembunyi**."
     }
   ],
   "kept": [

@@ -38,7 +38,7 @@
       "text": "Imagens com mais de 4096 pixels no lado maior são reduzidas a 4096 ao abrir."
     },
     {
-      "text": "Os dados EXIF da foto (data, câmera, localização) não são copiados para o PNG."
+      "text": "Os dados EXIF da foto (data, câmera, localização) são copiados para o PNG. Para um PNG sem eles, use Arquivo › Conversão em lote…."
     }
   ],
   "sections": [

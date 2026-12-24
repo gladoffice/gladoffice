@@ -62,7 +62,7 @@ for (const kind of ['watermark', 'headerFooter', 'pageNumbers'] as const) {
       fireEvent.click(apply);
       flushSync();
       expect(submit).toHaveBeenCalledTimes(1);
-      expect(guard!.document).toBe(documentStore.getState().doc);
+      expect(guard!.signal!.aborted).toBe(false);
       expect(apply).toBeDisabled();
       if (reason === 'cancel') fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
       if (reason === 'dispose') {

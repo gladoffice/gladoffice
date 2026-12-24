@@ -52,14 +52,14 @@
       "h2": "Wat GladOffice als M4A schrijft",
       "paragraphs": [
         "De Audio-app schrijft AAC-LC op 192 kbit/s, mono of stereo, op 44.1 of 48 kHz; andere frequenties worden geresampled naar 48 kHz. De eigen MP4-schrijver zet de spoorbeschrijving vóór het geluid, zodat het afspelen kan beginnen voordat het hele bestand is geladen, en voegt een bewerkingslijst toe die de opstartsamples van de encoder overslaat.",
-        "De WebCodecs-encoder van je browser verzorgt de AAC-codering. Firefox heeft geen AAC-encoder en biedt daarom geen M4A. Waar M4A niet kan worden geschreven, zet Opslaan een geopende M4A om naar WAV met dezelfde naam en blijft het oorspronkelijke bestand ongewijzigd."
+        "De WebCodecs-encoder van je browser verzorgt de AAC-codering of, in een browser zonder zo'n encoder, zoals Firefox, de encoder die met GladOffice wordt meegeleverd. Zo kan elke actuele browser M4A opslaan."
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "Opent M4A voor zover je browser het decodeert en slaat het op als M4A waar je browser AAC codeert of als MP3, WAV, FLAC of Ogg Opus."
+      "text": "Opent M4A voor zover je browser het decodeert en slaat het op als M4A, MP3, WAV, FLAC of Ogg Opus."
     }
   ],
   "compare": {
@@ -86,7 +86,7 @@
   "faq": [
     {
       "q": "Wat gebeurt er met een Apple Lossless-M4A als ik die opsla?",
-      "a": "Waar je browser die opent en AAC codeert, schrijft Opslaan die terug als AAC, met verlies; waar de browser geen AAC kan coderen, maakt Opslaan een WAV met dezelfde naam. Kies Bestand › Opslaan als… en FLAC of WAV om het verliesvrij te houden."
+      "a": "Na een bewerking opent Opslaan het venster Opslaan als, omdat de Audio-app geen Apple Lossless schrijft. M4A schrijft daar AAC, met verlies. Kies FLAC of WAV om het geluid verliesvrij te houden."
     },
     {
       "q": "Blijven de hoesafbeelding en tags behouden?",

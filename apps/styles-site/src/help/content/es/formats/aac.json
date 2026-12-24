@@ -52,7 +52,7 @@
       "h2": "Qué hace GladOffice con AAC",
       "paragraphs": [
         "La aplicación Audio abre `.aac` si tu navegador los descodifica, pero no escribe `.aac` sin contenedor. Al guardar un AAC editado, pasa a ser un WAV con el mismo nombre y el original permanece intacto.",
-        "Para conservar el sonido AAC, elige Archivo › Guardar como… y **Audio M4A, AAC**. Escribe AAC-LC a 192 kbit/s dentro de un M4A en navegadores con codificador AAC. Firefox no lo tiene."
+        "Para conservar el sonido AAC, elige Archivo › Guardar como… y **Audio M4A, AAC**. Escribe AAC-LC a 192 kbit/s dentro de un M4A."
       ]
     }
   ],

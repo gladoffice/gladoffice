@@ -1,8 +1,8 @@
 {
   "title": "MP3 do M4A (AAC) zdarma v prohlížeči | GladOffice",
-  "description": "Převeďte MP3 na M4A s AAC při 192 kbit/s na svém zařízení v prohlížečích s kodérem AAC. Zdarma, bez nahrávání. Které prohlížeče a co se změní.",
+  "description": "Převeďte MP3 na M4A s AAC při 192 kbit/s na svém zařízení v každém současném prohlížeči. Zdarma, bez nahrávání. Co zůstane a co se změní.",
   "h1": "Převod MP3 na M4A",
-  "lead": "Vytvořte kopii MP3 ve formátu M4A pro zařízení Apple nebo program vyžadující AAC. Kódování AAC provádí váš prohlížeč.",
+  "lead": "Vytvořte kopii MP3 ve formátu M4A pro zařízení Apple nebo program vyžadující AAC. Kódování AAC běží ve vašem prohlížeči.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět MP3 na M4A",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako M4A",
-      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk M4A, AAC (.m4a)** a uložte. Pokud M4A v seznamu není, prohlížeč neumí kódovat AAC."
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk M4A, AAC (.m4a)** a uložte."
     }
   ],
   "kept": [
@@ -44,8 +44,8 @@
     {
       "h2": "Které prohlížeče umějí ukládat M4A",
       "paragraphs": [
-        "Kódování AAC provádí zvukový kodér WebCodecs v prohlížeči a aplikace Zvuk sama zapisuje kontejner M4A. Firefox nemá kodér AAC, takže M4A nenabízí; v ostatních prohlížečích záleží na kodérech poskytovaných systémem. Aplikace Zvuk to ověří před zařazením formátu, takže se M4A v nabídce Uložit jako objeví jen tam, kde funguje.",
-        "Kde M4A chybí, uložte jako MP3 nebo FLAC, případně otevřete soubor v jiném prohlížeči."
+        "Všechny současné. Aplikace Zvuk používá pro AAC zvukový kodér WebCodecs vašeho prohlížeče nebo, v prohlížeči bez něj, jako je Firefox, kodér, který je součástí GladOffice, a sama zapisuje kontejner M4A.",
+        "Tento kodér se stáhne z vlastního webu GladOffice, až když je poprvé potřeba; váš zvuk zůstává ve vašem zařízení."
       ]
     }
   ],

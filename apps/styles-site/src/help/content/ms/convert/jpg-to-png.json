@@ -38,7 +38,7 @@
       "text": "Imej yang sisi panjangnya melebihi 4096 piksel dikecilkan kepada 4096 apabila dibuka."
     },
     {
-      "text": "Data EXIF foto (tarikh diambil, kamera, lokasi) tidak disalin ke dalam PNG."
+      "text": "Data EXIF foto (tarikh diambil, kamera, lokasi) disalin ke dalam PNG. Untuk PNG tanpanya, gunakan Fail › Tukar kelompok…."
     }
   ],
   "sections": [

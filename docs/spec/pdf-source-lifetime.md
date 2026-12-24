@@ -93,9 +93,9 @@ either holds a step.
   removing metadata; protecting with a password and removing security (the step
   keeps the password that opens its bytes); bookmarks, attachments, document
   properties, compression and OCR.
-- The Watermark, Header & Footer and Page Numbers dialogs apply to the document they
-  were opened on: Cancel, closing the dialog and another document abort a pending
-  apply, and Apply is off while one runs. Header & Footer and Page Numbers share their
+- The Watermark, Header & Footer and Page Numbers dialogs apply to the file they were
+  opened on, as it is when Apply is pressed: Cancel, closing the dialog and another file
+  abort a pending apply, an edit does not, and Apply is off while one runs. Header & Footer and Page Numbers share their
   text, margin, first-number and page fields (`DecorationStyleFields.svelte`).
   Acceptance (`apps/pdf/tests/app/decoration-dialogs.test.ts`): `PDF pageNumbers
 insertion captures its source and aborts pending pageNumbers on cancel`, and the same

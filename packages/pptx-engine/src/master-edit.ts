@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /**
  * Slide master / layout edit view support (6.16).
  *
@@ -11,8 +9,7 @@
  */
 import type { PackageArchive } from './zip'
 import { resolveTarget } from './zip'
-import { dq } from './xml-utils'
-import { parseClrMap, parseTheme } from './theme'
+import { parseClrMap, parseTheme, type Theme } from './theme'
 import { parseSlide, parseDecorations, type ParseContext } from './parse'
 import { parsePlaceholderMap, parseMasterTextStyles } from './placeholder'
 import type { Slide } from './types'
@@ -28,7 +25,7 @@ export interface MasterPartInfo {
 const partNum = (p: string) => parseInt(/(\d+)\.xml$/.exec(p)?.[1] ?? '0', 10)
 
 function cSldName(xml: string | null | undefined, fallback: string): string {
-  const m = xml ? /<p:cSld\s[^>]*name="([^"]*)"/.exec(dq(xml)) : null
+  const m = xml ? /<p:cSld\s[^>]*name="([^"]*)"/.exec(xml) : null
   return m?.[1] || fallback
 }
 
@@ -64,18 +61,10 @@ function partMedia(archive: PackageArchive, partPath: string): Map<string, strin
   return media
 }
 
-/**
- * Parse a layout/master part into an editable Slide (its spTree structure is isomorphic
- * to a slide's, so scanSlide applies directly).
- * - master: text styles come from its own <p:txStyles>; placeholders always have an
- *   explicit xfrm, so no geometry inheritance is needed.
- * - layout: placeholder geometry/text styles/background inherit from its master; the
- *   master decoration layer is rendered underneath.
- */
-export function parseMasterPart(archive: PackageArchive, partPath: string): Slide | null {
-  const xml = archive.readText(partPath)
-  if (!xml) return null
-  const isMaster = partPath.includes('/slideMasters/')
+/** A layout/master part's theme with its colour map in place, and the master it hangs off. */
+function partThemeChain(archive: PackageArchive, partPath: string, xml: string) {
+  // a notes or handout master stands alone like a slide master: its own theme, no layer above it
+  const isMaster = /\/(?:slide|notes|handout)Masters\//.test(partPath)
 
   let masterPath: string | undefined = isMaster ? partPath : undefined
   if (!isMaster) {
@@ -87,22 +76,47 @@ export function parseMasterPart(archive: PackageArchive, partPath: string): Slid
     }
   }
 
-  const ctx: ParseContext = {}
+  let theme: Theme | undefined
   if (masterPath) {
     for (const rel of archive.readRels(masterPath).values()) {
       if (rel.type.endsWith('/theme')) {
         const themeXml = archive.readText(resolveTarget(masterPath, rel.target))
-        if (themeXml) ctx.theme = parseTheme(themeXml)
+        if (themeXml) theme = parseTheme(themeXml)
         break
       }
     }
   }
+  const masterXml = !isMaster && masterPath ? archive.readText(masterPath) : undefined
+  if (theme) theme.clrMap = isMaster ? parseClrMap(xml) : parseClrMap(masterXml ?? undefined, xml)
+  return { isMaster, masterPath, masterXml, theme }
+}
+
+export function isMasterPartPath(path: string): boolean {
+  return /\/(?:slideLayouts|slideMasters|notesMasters|handoutMasters)\//.test(path)
+}
+
+export function partTheme(archive: PackageArchive, partPath: string): Theme | undefined {
+  const xml = archive.readText(partPath)
+  return xml ? partThemeChain(archive, partPath, xml).theme : undefined
+}
+
+/**
+ * Parse a layout/master part into an editable Slide (its spTree structure is isomorphic
+ * to a slide's, so scanSlide applies directly).
+ * - master: text styles come from its own <p:txStyles>; placeholders always have an
+ *   explicit xfrm, so no geometry inheritance is needed.
+ * - layout: placeholder geometry/text styles/background inherit from its master; the
+ *   master decoration layer is rendered underneath.
+ */
+export function parseMasterPart(archive: PackageArchive, partPath: string): Slide | null {
+  const xml = archive.readText(partPath)
+  if (!xml) return null
+  const { isMaster, masterPath, masterXml, theme } = partThemeChain(archive, partPath, xml)
+  const ctx: ParseContext = {}
+  if (theme) ctx.theme = theme
   ctx.mediaRels = partMedia(archive, partPath)
   ctx.tableStyles = archive.readText('ppt/tableStyles.xml') ?? undefined
 
-  const masterXml = !isMaster && masterPath ? archive.readText(masterPath) : undefined
-  if (ctx.theme)
-    ctx.theme.clrMap = isMaster ? parseClrMap(xml) : parseClrMap(masterXml ?? undefined, xml)
   if (isMaster) {
     ctx.masterTextStyles = parseMasterTextStyles(xml, ctx.theme, ctx.mediaRels)
   } else if (masterXml) {

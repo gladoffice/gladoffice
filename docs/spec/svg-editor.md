@@ -381,8 +381,19 @@ address stays unsaid in CSS`). An embedded font is `data:font/…`, `data:applic
     with Embed fonts write it (`an embedded font keeps its bytes through an edit and a Save`,
     `io/svg-import-safety.test.ts`; `svg apply keeps the bytes of an embedded font`, the CLI's
     `svg.test.ts`). What goes from the kept stylesheet has its own notice, "Parts of the stylesheet
-    that load from outside the file, such as a linked font, were removed." A rule the importer consumes (a simple selector) writes onto the elements
-    only the declarations that work as attributes: SVG 2's presentation attributes (but
+    that load from outside the file, such as a linked font, were removed."
+    The importer consumes every rule whose selector the drawing alone decides:
+    tags, classes, ids, attributes, combinators, `:is()`, `:not()`, `:where()` and the
+    `:nth-child()` family, matched on the document as written. So the canvas and the command
+    line show what it sets, and the saved file has it as attributes with no rule left that
+    outranks an edit (`io/svg-save-keeps.test.ts`: `an edit of css.svg shows in every program:
+no rule of the file outranks it`). A rule of a state (`:hover`, `:focus`…), one with a
+    namespace or an escape, and every at-rule stay as written; of a list that mixes both, only
+    the states stay (`keeps only the state of a list that holds one`). An edit changes the
+    look at rest: a kept `:hover` or `@media` rule still shows in its own state, over the
+    edit too. A `font` shorthand is read as its longhands (`reads a font shorthand as its
+longhands`); `font: caption` and other forms the model has no parts for stay CSS. A
+    consumed rule writes onto the elements only the declarations that work as attributes: SVG 2's presentation attributes (but
     `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
     and custom properties. Every other declaration (`animation`, `-webkit-animation`,
     `transition`, `transform-box`, `transform-origin`, `offset-*`…) stays a rule of the
@@ -551,7 +562,14 @@ Undo brings it back`.
   in sight.
 - Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
   groups; fill (solid, linear or radial gradient), stroke, opacity, transforms; align; layers with
-  lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
+  lock and hide; undo and redo per tab, after which layers and keys that are gone are no longer
+  selected (`store/history.test.ts`: `undo and redo leave no layer selected that is gone`; Undo of a step that added or removed layers,
+  such as Group, Ungroup, Delete or Duplicate, selects what was selected before it: `undo of a step
+that added or removed layers selects what was selected before it`), nor the points of a
+  path that has more or fewer; undo and redo never make a step, so with the Node tool a shape they
+  leave selected becomes a path only when it or the tool is chosen again
+  (`hooks/node-tool.test.ts`: `undo and redo drop the selected points of a path whose points
+changed`, `undo with the Node tool makes no step, so Redo brings every layer back`). A disabled Add node (Node tool) says how to add a
   point: "Double-click the path to add a point".
 - **Shape handles** (owner decision, 2026-12-04; Inkscape's rectangle and ellipse handles):
   when exactly one rectangle or ellipse is selected, with the Select tool and with the Node
@@ -1973,9 +1991,7 @@ do`). Here the insert is the Assets
     `svg_trace`'s fields and result (the new group in `created`, named "Traced image").
     Because the trace is async, `applySvgOps` traces the picture of every traceImage op
     first, from the drawing as the batch finds it, so the image must be in the drawing
-    before the batch (`agent/trace-op.ts`). In the app the op runs in `svg_trace`'s worker;
-    a batch the app runs again because the user edited meanwhile reuses its traces (`a trace
-run again after an edit meanwhile traces its picture once`).
+    before the batch (`agent/trace-op.ts`). In the app the op runs in `svg_trace`'s worker.
     On the command line the same pipeline runs in Node (`@gladoffice/trace-wasm/headless`:
     the asked Quality's long edge, Automatic or the preset, the WASM tracer, which the
     CLI ships as `trace.wasm`) on the picture decoded as `image read` decodes it. The

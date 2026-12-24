@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import type { Editor } from '@tiptap/core'
 import { strFromU8, unzipSync } from 'fflate'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   buildBlankDocx,
   parseChartPartXml,
@@ -11,11 +11,13 @@ import {
   type ChartDisplay,
   type SaveBlock,
 } from '@gladoffice/docx-engine'
-import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
+import { blocksToPmDoc, pmDocToSavePlan, type SavePlan } from '@gladoffice/docs-core/editor/convert'
+import { heldFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { serveTimedWorker, type WorkerScope } from '@gladoffice/platform/timed-worker'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { createDocxBuildHandler } from '../src/renderer/docx-build-handler'
 import {
   runDocxBuild,
@@ -42,6 +44,7 @@ async function requestFor(bytes: Uint8Array = fixture): Promise<DocxBuildRequest
     ),
     options: {},
     pmJson: { type: 'doc', content: [] },
+    heldFields: {},
     chartPatches: [],
   }
 }
@@ -124,6 +127,33 @@ it("the Docs save build in a worker writes the page's bytes", async () => {
   expect(saved).toEqual(inline)
   expect(readDocInfo(saved).title).toBe('Quarterly report')
   expect((await parseDocx(saved)).internal.documentXml).toContain('Edited paragraph 3')
+})
+
+it('the save worker writes a field formatted in part once', async () => {
+  const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+  const request = await requestFor(
+    await buildDocx({
+      bodyXml: `<w:p>${mark('begin')}<w:r><w:instrText> REF Total \\h </w:instrText></w:r>${mark('separate')}<w:r><w:t>Result</w:t></w:r>${mark('end')}</w:p>`,
+    }),
+  )
+  const pmJson = blocksToPmDoc(request.parsed.blocks)
+  const paragraph = pmJson.content!.find((node) => node.content?.[0]?.text === 'Result')!
+  const [result] = paragraph.content!
+  paragraph.content = [
+    { ...result!, text: 'Res' },
+    { ...result!, text: 'ult', marks: [...result!.marks!, { type: 'bold' }] },
+  ]
+  const { saveBlocks } = pmDocToSavePlan(pmJson, request.parsed.blocks)
+  const { buildDocxOffThread } = await onPage()
+  const { bytes } = await buildDocxOffThread({
+    ...request,
+    saveBlocks,
+    heldFields: heldFields(pmJson),
+  })
+  expect(FakeWorker.instances[0]!.requests).toHaveLength(1)
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  expect(xml.split('REF Total')).toHaveLength(2)
+  expect(xml).toMatch(/<w:b\/>.*>ult</)
 })
 
 it('the parsed document goes to the save worker once', async () => {
@@ -272,6 +302,60 @@ it("the save worker reads the opened file's font embedding", async () => {
   expect((await buildDocxOffThread(request)).fontEmbedding).toEqual(expected)
   expect((await buildDocxOffThread(request)).fontEmbedding).toEqual(expected)
   expect(readDocxFontEmbedding).toHaveBeenCalledTimes(1)
+})
+
+describe('the fields of a document saved in the worker', () => {
+  const run = (inner: string) => `<w:r>${inner}</w:r>`
+  const mark = (type: string) => run(`<w:fldChar w:fldCharType="${type}"/>`)
+  const paragraph = `<w:p>${run('<w:t xml:space="preserve">Dear </w:t>')}${mark('begin')}${run(
+    '<w:instrText xml:space="preserve"> MERGEFIELD Name </w:instrText>',
+  )}${mark('separate')}${run('<w:t>Ann</w:t>')}${mark('end')}</w:p>`
+  const opened = async () => {
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: `${paragraph}<w:p>${run('<w:t>End</w:t>')}</w:p>` }),
+    )
+    const pmJson = blocksToPmDoc(parsed.blocks)
+    /** saved as the app does; `fault` changes what the writer is given */
+    const save = async (fault?: (blocks: SavePlan['saveBlocks']) => SavePlan['saveBlocks']) => {
+      vi.stubGlobal('document', {})
+      vi.stubGlobal('Worker', FakeWorker)
+      vi.resetModules()
+      const { ctx, state } = fileActionContext({ getJSON: () => pmJson } as unknown as Editor)
+      state.doc = { parsed }
+      state.sections = []
+      if (fault) {
+        const convert = await vi.importActual<
+          typeof import('@gladoffice/docs-core/editor/convert')
+        >('@gladoffice/docs-core/editor/convert')
+        vi.doMock('@gladoffice/docs-core/editor/convert', () => ({
+          ...convert,
+          pmDocToSavePlanInSteps: async (
+            ...args: Parameters<typeof convert.pmDocToSavePlanInSteps>
+          ) => {
+            const plan = await convert.pmDocToSavePlanInSteps(...args)
+            return plan && { ...plan, saveBlocks: fault(plan.saveBlocks) }
+          },
+        }))
+      }
+      const { buildDocBytes } = await import('../src/renderer/doc-bytes')
+      return strFromU8(unzipSync((await buildDocBytes(ctx))!)['word/document.xml']!)
+    }
+    return { pmJson, save }
+  }
+  afterEach(() => void vi.doUnmock('@gladoffice/docs-core/editor/convert'))
+  it('a copied field saves', async () => {
+    const { pmJson, save } = await opened()
+    pmJson.content!.push(structuredClone(pmJson.content![0]!))
+    expect((await save()).split('MERGEFIELD Name')).toHaveLength(3)
+    expect(FakeWorker.instances[0]!.requests).toHaveLength(1)
+  })
+
+  it('a field the writer loses refuses', async () => {
+    const { save } = await opened()
+    await expect(save(([, ...rest]) => rest)).rejects.toMatchObject({
+      code: 'paragraph-markup-kept',
+    })
+  })
 })
 
 it('a save that embeds no fonts runs no font pass on the page', async () => {

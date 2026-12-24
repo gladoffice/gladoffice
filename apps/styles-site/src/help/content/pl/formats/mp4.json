@@ -55,7 +55,7 @@
       "h2": "MP4 w GladOffice",
       "paragraphs": [
         "[Aplikacja Wideo](apps/video) odtwarza MP4 własnym odtwarzaczem przeglądarki, więc obsługuje kodeki, które przeglądarka dekoduje.",
-        "Zapis MP4 wymaga kodera H.264 w przeglądarce. Jeśli go nie ma, MP4 nie pojawia się w Plik › Zapisz jako. Dźwięk jest zapisywany w AAC, a gdy przeglądarka nie potrafi kodować AAC, w Opus. Plik MP4 zapisany przez WebCodecs w przeglądarce ma indeks na początku."
+        "Zapis MP4 wymaga kodera H.264 w przeglądarce. Jeśli go nie ma, MP4 nie pojawia się w Plik › Zapisz jako. Dźwięk jest zapisywany w AAC; przeglądarka bez kodera AAC używa kodera z GladOffice. Plik MP4 zapisany przez WebCodecs w przeglądarce ma indeks na początku."
       ]
     }
   ],

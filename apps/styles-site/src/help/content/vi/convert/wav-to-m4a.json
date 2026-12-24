@@ -1,8 +1,8 @@
 {
   "title": "Đổi WAV sang M4A (AAC) miễn phí, không tải lên | GladOffice",
-  "description": "Đổi WAV sang M4A với AAC ở 192 kbit/s trên thiết bị, trong trình duyệt mã hóa được AAC. Miễn phí, không tải lên hay tài khoản. Nội dung giữ lại và thay đổi.",
+  "description": "Đổi WAV sang M4A với AAC ở 192 kbit/s trên thiết bị, trong mọi trình duyệt hiện nay. Miễn phí, không tải lên hay tài khoản. Nội dung giữ lại và thay đổi.",
   "h1": "Đổi WAV sang M4A",
-  "lead": "Nén WAV thành tệp AAC nhỏ trong vùng chứa M4A, định dạng của Apple Music và nhiều điện thoại. Trình duyệt thực hiện mã hóa.",
+  "lead": "Nén WAV thành tệp AAC nhỏ trong vùng chứa M4A, định dạng của Apple Music và nhiều điện thoại. Việc mã hóa chạy trong trình duyệt của bạn.",
   "app": "audio",
   "why": {
     "h2": "Vì sao nên đổi WAV sang M4A",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng M4A",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh M4A, AAC (.m4a)** dưới Loại tệp rồi lưu. Nếu M4A không có trong danh sách, trình duyệt của bạn không mã hóa được AAC."
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh M4A, AAC (.m4a)** dưới Loại tệp rồi lưu."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Trình duyệt nào lưu được M4A",
       "paragraphs": [
-        "Ứng dụng Âm thanh yêu cầu bộ mã hóa WebCodecs của trình duyệt mã hóa AAC rồi tự ghi vùng chứa M4A, với mô tả rãnh trước âm thanh để phát ngay. Firefox không có bộ mã hóa AAC và không cung cấp M4A. Khi thiếu M4A, MP3 là lựa chọn gần nhất."
+        "Ứng dụng Âm thanh yêu cầu bộ mã hóa WebCodecs của trình duyệt mã hóa AAC rồi tự ghi vùng chứa M4A, với mô tả rãnh trước âm thanh để phát ngay. Trình duyệt không có bộ mã hóa AAC, như Firefox, dùng bộ đi kèm GladOffice, nên mọi trình duyệt hiện nay đều lưu được M4A."
       ]
     }
   ],

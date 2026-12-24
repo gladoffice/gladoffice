@@ -37,7 +37,7 @@
       "text": "Detaily odstraněné kodérem MP3 se nevrátí."
     },
     {
-      "text": "Tag ID3 a obal se nekopírují; FLAC má jen blok `STREAMINFO`."
+      "text": "Název, interpret a album z tagu ID3 se zkopírují; obal ne."
     }
   ],
   "sections": [

@@ -41,7 +41,7 @@
           "text": "Soubor `.tsv` se vždy otevírá s tabulátorem jako oddělovačem. Znaková sada se zjišťuje stejně jako u CSV."
         },
         {
-          "text": "Uložit zapíše soubor zpět jako TSV: zobrazené hodnoty aktivního listu v UTF-8 se značkou pořadí bajtů."
+          "text": "Uložit zapíše soubor zpět jako TSV: zobrazené hodnoty aktivního listu ve znakové sadě a s konci řádků, které soubor měl. Nový TSV je v UTF-8 se značkou pořadí bajtů."
         },
         {
           "text": "Pole obsahující tabulátor, zalomení řádku či uvozovku se uzavře do dvojitých uvozovek jako v CSV."

@@ -67,10 +67,10 @@
       "src": ["general: PCM data rate"]
     },
     {
-      "text": "The title, artist, cover image and chapters are not copied.",
+      "text": "The title, artist and album are copied; the cover image and chapters are not.",
       "src": [
-        "packages/audio-core/src/wav.ts writeWav 44-byte header",
-        "apps/audio/src/decode.ts decodeAudio"
+        "packages/audio-core/src/sound-write.ts writeSoundInfo",
+        "packages/audio-core/src/tags-file.ts m4aRead"
       ]
     },
     {
@@ -94,13 +94,10 @@
   "faq": [
     {
       "q": "Can I convert M4A in Firefox?",
-      "a": "Yes. Converting from M4A only needs the browser to decode it, which current browsers do for AAC. Only saving as M4A needs an AAC encoder, which Firefox lacks.",
+      "a": "Yes. Converting from M4A only needs the browser to decode it, which current browsers do for AAC.",
       "src": [
         "apps/audio/src/decode.ts decodeAudio",
         "apps/audio/src/locales/en.ts cannotDecode",
-        "apps/audio/src/formats.ts availableFormats",
-        "docs/spec/music.md › M4A (AAC)",
-        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes",
         "general: AAC decoding in browsers, MDN media codec guide"
       ]
     }

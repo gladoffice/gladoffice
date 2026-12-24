@@ -131,7 +131,7 @@
     },
     {
       "q": "Czy usuwanie treści jest bezpieczne?",
-      "a": "Tak. Usuwanie treści trwale usuwa tekst i obrazy pod czarnym prostokątem z samego pliku, a nie tylko je zasłania. Możesz to sprawdzić, szukając usuniętych słów w zapisanym PDF."
+      "a": "Tak. Usuwanie treści trwale usuwa tekst i obrazy pod czarnym prostokątem z samego pliku, a nie tylko je zasłania. Możesz to sprawdzić, szukając usuniętych słów w zapisanym PDF. Zakładki, właściwości dokumentu i załączone pliki nie są zmieniane; po wybraniu **Zastosuj** komunikat wymienia miejsca, które nadal zawierają te słowa lub których nie dało się przeszukać. Strona, na której zaznaczenie dotyka czegoś więcej niż zwykłego tekstu i linii, jest zamieniana w obraz. Może pozostać jeden ślad: czcionka w pliku PDF zachowuje kształty wszystkich liter, które zawierała, więc ktoś, kto bada plik, może zobaczyć, jakich liter używał usunięty tekst, ale nie same słowa."
     },
     {
       "q": "Czy polecenie Podpisz tworzy podpis cyfrowy?",

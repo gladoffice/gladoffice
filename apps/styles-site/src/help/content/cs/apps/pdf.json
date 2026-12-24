@@ -131,7 +131,7 @@
     },
     {
       "q": "Je začernění bezpečná?",
-      "a": "Ano. Začernění odstraní text a obrázky pod černým obdélníkem ze samotného souboru, nejen je zakryje. Ověřit to můžete vyhledáním odstraněných slov v uloženém PDF."
+      "a": "Ano. Začernění odstraní text a obrázky pod černým obdélníkem ze samotného souboru, nejen je zakryje. Ověřit to můžete vyhledáním odstraněných slov v uloženém PDF. Záložky, vlastnosti dokumentu a přiložené soubory se nemění; po **Použít** zpráva vyjmenuje místa, která slova stále obsahují nebo která nešlo prohledat. Stránka, na které se označení dotýká něčeho víc než prostého textu a čar, se změní na obrázek. Jedna stopa zůstat může: písmo uvnitř PDF si uchovává tvary všech písmen, se kterými bylo vloženo, takže kdo soubor zkoumá, může zjistit, která písmena odstraněný text používal, ale ne slova."
     },
     {
       "q": "Je podpis vložený příkazem Podepsat digitálním podpisem?",

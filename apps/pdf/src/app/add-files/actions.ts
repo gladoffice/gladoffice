@@ -11,9 +11,10 @@ import { documentAllows, documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { openGeneratedFile } from '@/app/hooks/fileActions';
-import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { runNamedOp } from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
-import { buildPdf, insertPieces, preparePieces, type Piece } from './build';
+import { buildPdf, preparePieces } from './build';
+import type { Piece } from './pieces';
 import {
   addFiles,
   DEFAULT_OPTIONS,
@@ -99,9 +100,9 @@ export const addFilesActions = {
     }
     const pieces = await prepare(entries, options);
     if (!pieces) return false;
-    return runDocumentOp('insert', async (doc) => {
-      await insertPieces(doc, pieces, insertIndex(position, doc.pageCount));
-    });
+    const at = insertIndex(position, documentStore.getState().pages.length);
+    const names = entries.map((entry) => (entry.type === 'file' ? entry.name : 'blank pages'));
+    return runNamedOp('insert', [pieces, at], names.join(', '));
   },
 
   /** Files dropped between thumbnails: inserted there at once, with the default options. */

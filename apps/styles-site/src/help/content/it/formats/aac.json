@@ -52,7 +52,7 @@
       "h2": "Cosa fa GladOffice con AAC",
       "paragraphs": [
         "L'app Audio apre i `.aac` se il browser li decodifica, ma non scrive file `.aac` grezzi. Quando salvi un AAC modificato, diventa un WAV con lo stesso nome e l'originale resta com'era.",
-        "Per mantenere audio AAC, scegli File › Salva con nome e **Audio M4A, AAC**. Scrive AAC-LC a 192 kbit/s dentro un M4A, nei browser con codificatore AAC. Firefox non ne ha uno."
+        "Per mantenere audio AAC, scegli File › Salva con nome e **Audio M4A, AAC**. Scrive AAC-LC a 192 kbit/s dentro un M4A."
       ]
     }
   ],

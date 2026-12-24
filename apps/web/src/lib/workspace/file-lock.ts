@@ -32,6 +32,8 @@ function setElsewhere(tab: Tab, elsewhere: boolean): void {
   if (tab.openElsewhere === elsewhere) return
   tab.openElsewhere = elsewhere
   if (tab.mounted) tab.send({ type: 'read-only', readOnly: elsewhere || tab.readOnly })
+  // the strip goes, and Edit here, which had the focus, with it
+  if (!elsewhere) tab.send({ type: 'focus' })
   // unsaved work is in the recovery copy before the other window edits (shell.md, Data safety)
   if (elsewhere && unsavedEdit(tab)) void autosave(tab)
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { AgentErrorCode } from './agent'
 import { errorName } from './browser-limit'
 
 // the errors an editor throws, in a module of their own (browser-limit.ts)
@@ -32,7 +33,7 @@ export type PlatformErrorCode =
   | 'other-kind'
   /** a desktop save refused: the replaced file's permissions could not be kept (Windows) */
   | 'permissions-not-kept'
-  /** a desktop save refused: another program holds the file (Windows) */
+  /** a save refused: another program holds the file (Windows), or the browser cannot lock it */
   | 'file-in-use'
   /** a save refused: the file's drive or folder is not there */
   | 'folder-missing'
@@ -74,6 +75,15 @@ export class UnsupportedCapabilityError extends PlatformError {
   }
 }
 
+/** A failure the editor explains to an AI; its message reaches the model. Other throws do not. */
+export class AgentSurfaceError extends Error {
+  readonly code: AgentErrorCode
+  constructor(code: AgentErrorCode, message: string) {
+    super(message)
+    this.code = code
+  }
+}
+
 export function isPlatformCancellation(error: unknown): boolean {
   return error instanceof PlatformCancelledError || errorName(error) === 'AbortError'
 }
@@ -93,6 +103,14 @@ export function platformError(error: unknown, operation: string): PlatformError 
       { cause: error },
     )
   }
+  // another program, or another tab of the browser, writes the file
+  if (name === 'NoModificationAllowedError')
+    return new PlatformError(
+      'The file is in use by another program — try again.',
+      'file-in-use',
+      operation,
+      { cause: error },
+    )
   if (name === 'NotAllowedError' || name === 'SecurityError') {
     return new PlatformError(
       'The browser denied permission. Your document remains open; allow access or use Save As.',

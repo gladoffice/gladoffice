@@ -44,7 +44,7 @@
           "text": "Set aksara dikesan daripada megabait pertama: tanda tertib bait, UTF-8 atau UTF-16, kemudian GB18030, Shift_JIS, Big5, EUC-KR atau Windows-1252."
         },
         {
-          "text": "Nombor biasa menjadi nombor. Sifar di hadapan (`007`), tanda `+` dan integer melebihi 15 digit kekal sebagai teks, jadi kod, nombor telefon dan ID terpelihara. Tarikh kekal sebagai teks."
+          "text": "Nombor biasa menjadi nombor. Sifar di hadapan (`007`), tanda `+` dan integer melebihi 15 digit kekal sebagai teks, jadi kod, nombor telefon dan ID terpelihara. Tarikh kekal sebagai teks apabila Tetapan › Rantau ialah Amerika Syarikat; dengan Rantau lain, tarikh dan nombor yang ditulis mengikut cara Rantau itu dibaca sebagai tarikh dan nombor."
         },
         {
           "text": "Sehingga 1,048,576 baris dan 16,384 lajur boleh dibuka, seperti dalam Excel. Apabila fail lebih panjang, aplikasi membuka baris terawal dan memaklumkannya."
@@ -54,7 +54,7 @@
     {
       "h2": "Cara GladOffice menyimpan CSV",
       "paragraphs": [
-        "Simpan menulis semula fail sebagai CSV: nilai yang dipaparkan pada helaian aktif, dalam UTF-8 dengan tanda tertib bait dan penghujung baris Windows, yang dibaca dengan betul oleh Excel. Jika buku kerja mengandungi lebih daripada nilai biasa (formula, pemformatan, helaian tambahan), aplikasi terlebih dahulu bertanya sama ada hendak mengekalkan CSV atau menyimpan sebagai `.xlsx`.",
+        "Simpan menulis semula fail sebagai CSV: nilai yang dipaparkan pada helaian aktif, dengan pembatas, set aksara dan pengakhiran baris yang dimiliki fail itu. Jika aksara baharu tidak muat dalam set aksara itu, fail menjadi UTF-8 dan notis menyatakannya. CSV baharu yang dibuat daripada format lain ialah UTF-8 dengan tanda tertib bait dan penghujung baris Windows, yang dibaca dengan betul oleh Excel. Jika buku kerja mengandungi lebih daripada nilai biasa (formula, pemformatan, helaian tambahan), aplikasi terlebih dahulu bertanya sama ada hendak mengekalkan CSV atau menyimpan sebagai `.xlsx`.",
         "Data › Daripada Teks/CSV mengimport CSV ke pilihan semasa buku kerja lain, sehingga 50,000 sel."
       ]
     }

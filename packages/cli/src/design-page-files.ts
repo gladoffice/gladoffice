@@ -72,15 +72,12 @@ async function exportPictures(
 async function exportPptxFile(doc: ArtboardDocument) {
   begin()
   exportProgress(0, 1)
-  const { bytes, skipped, lost, effects, flyThroughLosses } = await toPptx(pptxDocument(doc))
+  const { bytes, ...losses } = await toPptx(pptxDocument(doc))
   exportProgress(1, 1)
   return {
     bytes: keepExport(bytes),
     slides: doc.pages.length,
-    skipped,
-    lost,
-    effects,
-    flyThroughLosses,
+    ...losses,
   }
 }
 

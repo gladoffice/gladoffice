@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Ohne Seiteneinstellungen entsteht A4-Hochformat bei 100 % ohne Gitternetzlinien, da CSV keine Seiteneinrichtung enthält."
+      "text": "Ohne Seiteneinstellungen entsteht Hochformat bei 100 % auf dem Papier Ihrer Region, Letter oder A4, ohne Gitternetzlinien, da CSV keine Seiteneinrichtung enthält."
     },
     {
       "text": "Spalten behalten ihre Breite. Text, der breiter als die Spalte ist, wird an der nächsten gefüllten Zelle abgeschnitten. Verbreitern Sie solche Spalten vor dem Export."

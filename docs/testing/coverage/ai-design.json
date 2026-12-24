@@ -24,7 +24,8 @@
     {
       "id": "slides-ops",
       "files": [
-        "packages/pptx-ops/src/ops/*.ts"
+        "packages/pptx-ops/src/ops/*.ts",
+        "packages/pptx-ops/src/glad/*.ts"
       ],
       "pattern": "register\\(\\{\\s*name: '(\\w+)'",
       "prefix": "slides-op.",
@@ -1647,9 +1648,9 @@
     {
       "id": "slides-op.addLayout",
       "surface": "ai-op",
-      "defined": "packages/pptx-ops/src/ops/layout-ops.ts",
+      "defined": "packages/pptx-ops/src/glad/layout-ops.ts",
       "tests": [
-        "packages/pptx-ops/tests/layout-ops.test.ts › addLayout renameLayout and removeLayout change the layouts of a pptx",
+        "packages/pptx-ops/tests/glad/layout-ops.test.ts › addLayout renameLayout and removeLayout change the layouts of a pptx",
         "packages/cli/tests/slides-apply-batch.test.ts › slides read lists layout part paths that target.part takes"
       ],
       "status": "covered"
@@ -1657,18 +1658,18 @@
     {
       "id": "slides-op.renameLayout",
       "surface": "ai-op",
-      "defined": "packages/pptx-ops/src/ops/layout-ops.ts",
+      "defined": "packages/pptx-ops/src/glad/layout-ops.ts",
       "tests": [
-        "packages/pptx-ops/tests/layout-ops.test.ts › addLayout renameLayout and removeLayout change the layouts of a pptx"
+        "packages/pptx-ops/tests/glad/layout-ops.test.ts › addLayout renameLayout and removeLayout change the layouts of a pptx"
       ],
       "status": "covered"
     },
     {
       "id": "slides-op.removeLayout",
       "surface": "ai-op",
-      "defined": "packages/pptx-ops/src/ops/layout-ops.ts",
+      "defined": "packages/pptx-ops/src/glad/layout-ops.ts",
       "tests": [
-        "packages/pptx-ops/tests/layout-ops.test.ts › removeLayout refuses a layout slides are on and a master's last layout"
+        "packages/pptx-ops/tests/glad/layout-ops.test.ts › removeLayout refuses a layout slides are on and a master's last layout"
       ],
       "status": "covered"
     },
@@ -1805,6 +1806,375 @@
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
       "tests": [
         "packages/cli/tests/slides-ops-shapes.test.ts › groupElements groups shapes, ungroupElement dissolves"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setRedaction",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/glad/ops.test.ts › refuses setRedaction, which would leave the picture in the file, and offers it nowhere"
+      ],
+      "status": "covered",
+      "note": "The op is refused: it would leave the picture in the file."
+    },
+    {
+      "id": "slides-op.setElementName",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/group-member-pane.test.ts › renames a member of the group inside the group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setElementHidden",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/group-member-pane.test.ts › a hidden member leaves the slide, stays in the file and the pane, and comes back",
+        "packages/pptx-ops/tests/connector-group-follow.test.ts › hiding a shape keeps its connectors glued and where they are"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setElementLocked",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/arrange-view-ops.test.ts › locks an object, survives save and reopen, and unlocks again",
+        "packages/pptx-ops/tests/group-member-pane.test.ts › locks one member and leaves the group and the others free"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setElementAspectLock",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/arrange-view-ops.test.ts › setElementAspectLock ticks Lock aspect ratio, survives a reopen and reaches the render node"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setElementAltText",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/glad/ops.test.ts › setElementAltText and setTableCellTextDirection reach the saved file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.formatPicture",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/format-picture-op.test.ts › reaches several pictures and a group member in one op, each with its own image and effects"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.convertToSmartArt",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/convert-to-smartart.test.ts › convertToSmartArt writes the diagram in the text box's frame and place"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setSmartArtItems",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/convert-to-smartart.test.ts › addSmartArt inserts one, and setSmartArtItems replaces its items"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.addOleObject",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/ole-object-ops.test.ts › inserts an object as content and redraws it when its file comes back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setOleObjectData",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/ole-object-ops.test.ts › inserts an object as content and redraws it when its file comes back",
+        "packages/pptx-ops/tests/glad/ops.test.ts › setOleObjectData refuses bytes that are no Office file, and names every slide it changes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.addNarration",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/narration-ops.test.ts › records and clears a slide narration"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.clearNarration",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/narration-ops.test.ts › records and clears a slide narration"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.addInk",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/ink-ops.test.ts › writes several strokes in one transaction, each an ink element",
+        "packages/pptx-ops/tests/ink-ops.test.ts › as one ink element with a trace each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setModel3dView",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/model3d-ops.test.ts › inserts a model, then turns it and stores its rendering"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setProperties",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/properties-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/properties-ops.test.ts › sets summary and custom properties, creating the custom part with its relationship",
+        "packages/pptx-ops/tests/properties-ops.test.ts › removes a property with null, and refuses a change that changes nothing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setReadOnlyRecommended",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/properties-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/properties-ops.test.ts › writes the presProps extension and reads it back after a save"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.copyTransition",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/transition-options.test.ts › copyTransition gives another slide a diagonal cover as the file has it, and leaves the source alone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setTransitionOptions",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/transition-options.test.ts › sets the kind with its direction, then changes direction, length and click advance"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setTransitionSound",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/set-transition-sound.test.ts › embeds a WAV, keeps it through a change of transition, and stops or clears it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.replaceFont",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/replace-font.test.ts › rewrites the Latin and East Asian face of the runs that use the font, unsaved ones too",
+        "packages/pptx-ops/tests/glad/ops.test.ts › replaceFont holds when a later op edits the slide"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setThemeColors",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/set-theme-colors.test.ts › swaps the colour scheme of the theme and leaves the rest of the package as it was"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setShowSetup",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/set-show-setup.test.ts › writes the show setup into the file, and a failed dry run leaves the deck as it was"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setViewSettings",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/arrange-view-ops.test.ts › writes guides, snap and spacing, and reads them back after a save"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setPartGuides",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/arrange-view-ops.test.ts › writes the guides of a master and of a layout into the part, and they are there after a save"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setMasterPlaceholder",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/page-master-ops.test.ts › shows and hides placeholders, creating the master a deck lacks"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.applyPageHeaderFooter",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/page-master-ops.test.ts › Header and Footer for notes and handouts is one op, refused when nothing would change"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setHandoutSetup",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/page-master-ops.test.ts › turns the handout page, refused when unchanged; slides per page is not an op"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setCustomShows",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/set-show-setup.test.ts › names a custom show the deck has, and falls back to all slides when that show is removed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.editSmartArtNode",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/smartart-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/smartart-design-ops.test.ts › editSmartArtNode acts on one item and says where it is afterwards",
+        "packages/pptx-ops/tests/smartart-design-ops.test.ts › editSmartArtNode refuses what does not apply, and says how to address an item"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setSmartArtBranch",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/smartart-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/smartart-design-ops.test.ts › setSmartArtBranch sets how the items under one box of an Organization Chart hang"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setSmartArtLayout",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/smartart-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/smartart-design-ops.test.ts › setSmartArtLayout, setSmartArtColors and resetSmartArt keep the items"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setSmartArtDirection",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/smartart-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/smartart-design-ops.test.ts › setSmartArtDirection turns a layout that differs by direction, and is kept by the others"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setSmartArtColors",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/smartart-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/smartart-design-ops.test.ts › setSmartArtColors takes any choice of the gallery by name, and setSmartArtStyle any style",
+        "packages/pptx-ops/tests/smartart-design-ops.test.ts › setSmartArtColors recolours the pictures with the diagram, alone or with a choice"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setSmartArtStyle",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/smartart-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/smartart-design-ops.test.ts › setSmartArtColors takes any choice of the gallery by name, and setSmartArtStyle any style"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.resetSmartArt",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/smartart-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/smartart-design-ops.test.ts › setSmartArtLayout, setSmartArtColors and resetSmartArt keep the items"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.convertSmartArt",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/smartart-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/smartart-design-ops.test.ts › convertSmartArt leaves a group or a text box and no diagram part"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setSmartArtPicture",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/smartart-picture-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/smartart-design-ops.test.ts › puts a picture in an item, keeps it through an edit, and takes it out"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setTableCellMargins",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/table-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/effects-group-cell-margins.test.ts › sets and clears the margins of the cells listed, and rejects a bad request"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setTableCellTextDirection",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/table-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/glad/ops.test.ts › setElementAltText and setTableCellTextDirection reach the saved file"
       ],
       "status": "covered"
     },

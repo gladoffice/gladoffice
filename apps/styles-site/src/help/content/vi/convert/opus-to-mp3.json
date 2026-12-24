@@ -44,7 +44,7 @@
       "text": "Tin nhắn thoại thường được mã hóa ở tốc độ bit thấp nên tệp MP3 thường lớn gấp vài lần tệp `.opus`, ngay cả ở 96 kbit/s."
     },
     {
-      "text": "Thẻ trong phần đầu `OpusTags` không được chép."
+      "text": "Tiêu đề, nghệ sĩ và album trong phần đầu `OpusTags` được chép; ảnh bìa thì không."
     }
   ],
   "sections": [

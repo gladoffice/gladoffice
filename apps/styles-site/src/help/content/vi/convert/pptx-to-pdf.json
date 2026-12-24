@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Mỗi trang chiếu thành một trang PDF, theo thứ tự và hình dạng của bộ trang chiếu. Trang chiếu 16:9 thành trang 13.33 × 7.5 inch, giống trong PowerPoint."
+      "text": "Mỗi trang chiếu thành một trang PDF, theo thứ tự và hình dạng của bộ trang chiếu. Trang chiếu 16:9 thành trang 13,33 × 7,5 inch, giống trong PowerPoint. Trang chiếu ẩn bị bỏ qua trừ khi bạn chọn **Bao gồm trang chiếu bị ẩn**."
     },
     {
       "text": "Văn bản là văn bản thực, chọn và tìm kiếm được, dùng phông chữ riêng được nhúng một phần vào PDF."

@@ -55,16 +55,16 @@
   ],
   "changes": [
     {
-      "text": "Export writes a new package from the slides, so master and layout shapes become ordinary shapes on each slide.",
+      "text": "Your edits are written onto the PPSX's own contents, so its masters and layouts stay as they were.",
       "src": [
-        "docs/spec/pptx-mapping.md › Decisions (Master and layout decorations; on export they become ordinary slide shapes)",
-        "docs/spec/pptx-mapping.md › Export › API path (createBlankPptx)"
+        "packages/artboard/src/mount.test.ts a deck opened from PowerPoint exports PowerPoint onto its own file, keeping what it cannot edit"
       ]
     },
     {
-      "text": "A shape with text becomes a group of a shape and a text box.",
+      "text": "Objects the editor cannot edit yet, such as embedded objects, go into the PPTX unchanged.",
       "src": [
-        "docs/spec/pptx-mapping.md › Decisions (Shapes with text become two elements; export does not merge them back)"
+        "docs/spec/pptx-mapping.md › Not yet editable",
+        "packages/artboard/src/mount.ts writePptx"
       ]
     },
     {

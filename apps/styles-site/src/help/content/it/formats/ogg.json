@@ -91,7 +91,7 @@
   "faq": [
     {
       "q": "I tag vengono conservati?",
-      "a": "Non dopo una modifica. L'Ogg Opus scritto dall'app Audio indica nei tag solo il codificatore, GladOffice. Un file salvato senza modifiche viene riscritto intatto."
+      "a": "Sì. L'Ogg Opus scritto dall'app Audio riprende i tag del file Ogg aperto, anche dopo una modifica. Un file salvato senza modifiche viene riscritto intatto."
     }
   ]
 }

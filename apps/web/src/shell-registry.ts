@@ -13,17 +13,20 @@ export type { FeatureSwitch }
 // the build view of a kind and the rules several kinds share: kind-build-rules.ts (with its .ts
 // extension, because Node reads this file directly)
 import {
+  artboardLikely,
   artboardOnUse,
   artboardWorkerParts,
   artboardWorkers,
   audioLikely,
   audioOnUse,
+  audioSave,
   audioWorkerParts,
   colorField,
   docsLikely,
   docsOnUse,
   docsWorkerParts,
   docsWorkers,
+  docxSave,
   archiveOnUse,
   cadOnUse,
   calendarOnUse,
@@ -34,14 +37,21 @@ import {
   hexOnUse,
   modelOnUse,
   notebookOnUse,
+  officeLastSteps,
   pagedOnUse,
   pagedWorkerParts,
+  gladSave,
   imageLikely,
   imageOnUse,
+  imageSave,
   imageWorkerParts,
   lazySelect,
   libraryAgentTools,
   pdfOutput,
+  pdfSave,
+  pptxSave,
+  sheetsLikely,
+  sheetsSave,
   shortcutListOnUse,
   codeDiffOnUse,
   svgLikely,
@@ -671,77 +681,48 @@ export const kindBuild = {
     onUseAfterOpen: docsOnUse,
     workersOnUse: docsWorkers,
     workerPartsOnUse: docsWorkerParts,
+    saveCode: [docxSave],
   },
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
     mount: 'island',
     firstOpenMs: 15520, // 15420 → 15520, 2026-12-23: the engine on zip 9.10 (advisories) is 25 KB Brotli larger
-    likelyAfterOpen: [
-      { module: /\/apps\/sheets\/src\/web\/save-plan\.ts$/, why: 'every Save' },
-      {
-        module:
-          /\/apps\/sheets\/src\/chrome\/dialogs\/(?:FormatCells|Sort|InsertFunction|GoTo|InsertDeleteCells)Dialog\.svelte/,
-        why: 'the Home tab and formula bar dialogs',
-      },
-      {
-        module:
-          /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/(?:find-feature|region-paste|text-to-columns|validation-limits)\.ts$/,
-        why: "Find (⌘F): the panel, Univer's find plugins, the app's find bridges; reading a paste",
-      },
-      {
-        module:
-          /\/packages\/fonts\/src\/FontPicker\.svelte|\/apps\/sheets\/src\/renderer\/gladoffice-fonts\.ts$/,
-        why: 'the Home tab font list',
-      },
-      {
-        module:
-          /\/apps\/sheets\/src\/(?:web\/print-pages|web\/pdf-fonts|renderer\/print-html|renderer\/print-visuals|renderer\/page-layout-actions)\.ts$/,
-        why: 'Print and Export as PDF (File menu), the Page Layout commands',
-      },
-      {
-        module: /\/packages\/office-convert\/src\/index\.ts$/,
-        why: "the Save as types: the bridge asks the converter's client at mount which formats it writes",
-      },
-      ...pdfOutput,
-    ],
+    likelyAfterOpen: sheetsLikely,
     onUseAfterOpen: [
       {
         module:
           /\/apps\/sheets\/src\/renderer\/(?:shape-draw|touch-scroll)\.ts$|\/packages\/ui\/src\/shape-library\.ts$/,
         why: 'Insert > Shapes: the gallery and draw mode with their geometry; a finger on the grid',
       },
+      officeLastSteps,
       colorField,
     ],
+    saveCode: [sheetsSave],
   },
   // Slides is the artboard editor on a deck (docs/spec/editors.md)
   slides: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
     firstOpenMs: 6970,
-    likelyAfterOpen: [
-      {
-        module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
-        why: 'Export as PDF or PNG, page thumbnails',
-      },
-      lazySelect("the context toolbar's fields, the font picker's script filter"),
-      ...pdfOutput,
-    ],
+    likelyAfterOpen: artboardLikely,
     onUseAfterOpen: artboardOnUse,
     workersOnUse: artboardWorkers,
     workerPartsOnUse: artboardWorkerParts,
+    saveCode: [gladSave, pptxSave],
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
     mount: 'island',
     firstOpenMs: 11270,
+    saveCode: [pdfSave],
     likelyAfterOpen: [
       {
         module: /\/packages\/pdf-text\/src\/subset\.ts$|\/packages\/fonts\/src\/index\.ts$/,
         why: 'embeds fonts when a text edit is saved',
       },
       {
-        module: /\/apps\/pdf\/src\/engine\/pdfium\/worker-client\.ts$/,
-        why: 'the PDFium worker that draws and searches pages, started when the open page is idle',
+        module: /\/apps\/pdf\/src\/engine\/pdf(?:ium\/worker-client|doc\/finish-off-page)\.ts$/,
+        why: 'the PDFium worker that draws and searches pages, started when the open page is idle, and the one that finishes the saves of larger files',
       },
       lazySelect('the ribbon font size, line width and opacity'),
     ],
@@ -764,17 +745,11 @@ export const kindBuild = {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
     firstOpenMs: 6970,
-    likelyAfterOpen: [
-      {
-        module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
-        why: 'Export as PDF or PNG, page thumbnails',
-      },
-      lazySelect("the context toolbar's fields, the font picker's script filter"),
-      ...pdfOutput,
-    ],
+    likelyAfterOpen: artboardLikely,
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: artboardWorkers,
     workerPartsOnUse: artboardWorkerParts,
+    saveCode: [gladSave],
   },
   // Code & Text saves plain text, which needs nothing more
   code: {
@@ -782,6 +757,7 @@ export const kindBuild = {
     mount: 'page',
     firstOpenMs: 1650,
     likelyAfterOpen: [],
+    saveCode: [],
     onUseAfterOpen: [shortcutListOnUse, codeDiffOnUse],
   },
   music: {
@@ -790,6 +766,7 @@ export const kindBuild = {
     // owner decision 2026-12-19, the bundled UI fonts: 2390 → 2392 ms for the tokens' longer
     // --font-ui and the new --font-mono (+55 B Brotli in the shared tokens CSS; 2391 ms measured)
     firstOpenMs: 2392,
+    saveCode: [], // but for the check of kept instrument sounds, a likely part below
     likelyAfterOpen: [
       {
         module: /\/apps\/music\/src\/score-export\.ts$/,
@@ -857,6 +834,7 @@ export const kindBuild = {
     likelyAfterOpen: imageLikely,
     onUseAfterOpen: imageOnUse,
     workerPartsOnUse: imageWorkerParts,
+    saveCode: [imageSave],
   },
   // the SVG editor (svg-editor.md, Shell)
   svg: {
@@ -865,6 +843,7 @@ export const kindBuild = {
     firstOpenMs: 1270,
     likelyAfterOpen: svgLikely,
     onUseAfterOpen: svgOnUse,
+    saveCode: [],
   },
   // the viewers and Audio (viewers.md, Budgets)
   audio: {
@@ -875,6 +854,7 @@ export const kindBuild = {
     likelyAfterOpen: audioLikely,
     onUseAfterOpen: [shortcutListOnUse, ...audioOnUse],
     workerPartsOnUse: audioWorkerParts,
+    saveCode: [audioSave],
     workersOnUse: [
       {
         // apps/audio/src/encode/worker.ts; the effect Worker is effect.worker-*.js
@@ -975,6 +955,7 @@ export const kindBuild = {
     source: '/apps/scene3d/src/index.ts',
     mount: 'page',
     likelyAfterOpen: [lazySelect('Properties: camera kind')],
+    saveCode: [],
     onUseAfterOpen: [colorField],
     ownCode:
       /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
@@ -989,7 +970,9 @@ export const kindBuild = {
     ownCode: /packages\/viewer-hex\/src\//,
     firstOpenBrotli: 20 * 1024,
   },
-} satisfies Record<EditorKind, KindBuild>
+} satisfies {
+  [K in EditorKind]: KindBuild & (K extends ViewerKindOf ? object : { saveCode: object })
+}
 
 /** the kinds a build has: without those whose switch is off (architecture.md, Feature switches) */
 export const kindsWith = (on: Record<Exclude<FeatureSwitch, 'video'>, boolean>): EditorKind[] =>

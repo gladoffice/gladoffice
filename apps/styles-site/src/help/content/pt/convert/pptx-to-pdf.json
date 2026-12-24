@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Uma página PDF por slide, na ordem e proporção da apresentação. Um slide 16:9 vira página de 13.33 × 7.5 polegadas, como no PowerPoint."
+      "text": "Uma página PDF por slide, na ordem e proporção da apresentação. Um slide 16:9 vira página de 13,33 × 7,5 polegadas, como no PowerPoint. Slides ocultos ficam de fora, a menos que você marque **Incluir slides ocultos**."
     },
     {
       "text": "Texto real, selecionável e pesquisável na própria fonte, com um subconjunto incorporado ao PDF."
