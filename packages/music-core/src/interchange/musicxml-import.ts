@@ -6,8 +6,6 @@ import {
   defaultMix,
   defaultParams,
   sectionContexts,
-  voiceEvents,
-  voicesIn,
   type Bar,
   type MusicDoc,
   type TimeSig,
@@ -23,7 +21,7 @@ import {
   keptBarline,
   keptOther,
 } from './musicxml-keep'
-import { MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
+import { lonePairs, MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
 import { applyImportMix } from './import-mix'
 import { trackClef } from '../tracks'
 import { finishImportedLyrics } from '../lyric-versions'
@@ -833,17 +831,10 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   closeOpenHairpins(bars, report)
   // a two-note tremolo whose second note is not in its voice and bar plays as written
   for (const bar of bars)
-    for (const events of Object.values(bar.notes))
-      for (const voice of voicesIn(events)) {
-        const own = voiceEvents(events, voice)
-        own.forEach((event, i) => {
-          if (!event.trem?.pair) return
-          const next = own.slice(i + 1).find((n) => !n.grace)
-          if (next && next.pitch !== null && !next.trem?.pair) return
-          delete event.trem
-          report.push({ kind: 'dropped', what: 'two-note tremolo without its second note' })
-        })
-      }
+    for (const event of Object.values(bar.notes).flatMap(lonePairs)) {
+      delete event.trem
+      report.push({ kind: 'dropped', what: 'two-note tremolo without its second note' })
+    }
   // a staff's bass, alto or tenor clef is kept, a treble clef where the clef chosen from the
   // notes would differ (Tracks › Clef)
   for (const part of parts)

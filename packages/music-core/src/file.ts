@@ -34,6 +34,7 @@ import {
   tupletWritten,
   validDuration,
   voiceEvents,
+  voiceOf,
   type Bar,
   type Extensions,
   type InstrumentPreset,
@@ -71,6 +72,18 @@ export function barMisfit(
   const chord = bar.chords?.find((c) => c.beat > beats)
   return chord ? { chord: chord.beat } : null
 }
+
+/**
+ * The two-note tremolos of a track's bar without their second note: the voice's next note,
+ * itself no first note of a pair. The reader refuses one, an import drops it, and after each
+ * op it is a one-note tremolo (format-ops.md, File format).
+ */
+export const lonePairs = (events: NoteEvent[]): NoteEvent[] =>
+  events.filter((event, i) => {
+    if (!event.trem?.pair) return false
+    const next = events.slice(i + 1).find((n) => !n.grace && voiceOf(n) === voiceOf(event))
+    return !next || next.pitch === null || !!next.trem?.pair
+  })
 
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 const midi = z.number().int().min(0).max(127).describe('MIDI pitch, 0 to 127')
@@ -656,18 +669,14 @@ export function validateBarEvents(
         `${here}.blend`,
       )
   })
+  const [lone] = lonePairs(events)
+  if (lone)
+    throw new MusicFileError(
+      'a two-note tremolo needs a following note in its voice and bar',
+      `${at}[${events.indexOf(lone)}].trem`,
+    )
   for (const voice of VOICE_NUMBERS) {
     const indices = events.flatMap((e, i) => ((e.voice ?? 1) === voice ? [i] : []))
-    const own = voiceEvents(events, voice)
-    own.forEach((event, i) => {
-      if (!event.trem?.pair) return
-      const next = own.slice(i + 1).find((n) => !n.grace)
-      if (!next || next.pitch === null || next.trem?.pair)
-        throw new MusicFileError(
-          'a two-note tremolo needs a following note in its voice and bar',
-          `${at}[${indices[i]}].trem`,
-        )
-    })
     validateVoice(voiceEvents(events, voice), (i) => `${at}[${indices[i]}]`)
   }
 }

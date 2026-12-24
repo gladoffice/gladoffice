@@ -608,7 +608,13 @@ repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?, tempoAt?}`: `null` (o
   mid-bar tempos increase, lie inside the bar and are at most 64; its chords lie inside its
   beats), whichever op touched it, and an op that leaves one wrong is refused, naming the
   bar ("A bar 1: the chord on beat 5 lies past the bar's 4 beats"). The check walks the
-  bars once, as the re-fill does, so it costs no read of the file. The command line reads
+  bars once, as the re-fill does, so it costs no read of the file. A two-note tremolo that an
+  op leaves without its second note (deleted, made a rest, pushed or cut past the bar) goes on
+  as a one-note tremolo with the same slashes, and `setExpression` that asks for a pair with no
+  note after it in the voice's bar is refused (`lonePairs`, the reader's own test; 2026-12-24;
+  `packages/music-core/tests/tremolo-pair-ops.test.ts`: `music ops deleting the second note
+leaves a one-note tremolo and a score that opens`, `music ops setExpression refuses a two-note
+tremolo with no note after it`). The command line reads
   every file it writes back first (`serializeReadable`: `music apply`, `music create`,
   `music conform`, `convert` to .gladmusic, a MIDI import included) and refuses, writing
   nothing, a score that would not open again. The editor's Save does the same, and so does
