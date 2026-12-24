@@ -14,6 +14,7 @@ import { uiStore } from '@/app/stores/uiStore';
 import { formActions } from '@/app/forms/formActions';
 import { initI18n, t } from '@/app/i18n.svelte';
 import { PdfError } from '@/engine/errors';
+import { withLabels } from '@/engine/pdfdoc/page-labels';
 import { ANNOT, createAnnotation } from '@/engine/pdfium/annots';
 import { addAttachment } from '@/engine/pdfium/attachments';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -44,7 +45,8 @@ afterEach(() => {
 const PAGES = 5;
 /** Above the size that an operation goes to the worker with. */
 async function open(password?: string, change?: (doc: PdfDocument) => void) {
-  const doc = await PdfDocument.open(await numberedPages(PAGES));
+  const labelled = withLabels(await numberedPages(PAGES), ['i', 'ii', '1', '2', 'A-1'], []);
+  const doc = await PdfDocument.open(labelled);
   change?.(doc);
   // in parts: Reorder takes an attachment's /Size for the number of objects (raw.ts), which the
   // next write then lists
@@ -69,6 +71,11 @@ const pages = () => {
   ]);
 };
 const names = () => pages().map(([text]) => text);
+const labels = () =>
+  documentStore
+    .getState()
+    .doc!.allPageInfos()
+    .map(({ label }) => label);
 const bytesNow = () => documentStore.getState().file!.bytes;
 /** PDFium makes half of the file ID anew at each write, and dates a document it creates. */
 const sameId = (bytes: Uint8Array) =>
@@ -96,7 +103,9 @@ async function begin(operation: () => Promise<boolean>) {
 it('random operations, undos and redos have the bytes of the same done on the page', async () => {
   let seed = 1224;
   const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below;
-  const other = await PdfDocument.open(await numberedPages(2, true));
+  const other = await PdfDocument.open(
+    withLabels(await numberedPages(2, true), ['X-1', 'X-2'], []),
+  );
   fill(other, 'two');
   const inserted = other.save();
   other.dispose();
@@ -152,8 +161,12 @@ it('random operations, undos and redos have the bytes of the same done on the pa
       }
       const why = `round ${round}: ${name}`;
       const before = bytesNow();
+      const own = labels();
+      if (name === 'duplicate') own.splice(at % count, 0, own[at % count]);
+      if (name === 'insert') own.splice(at, 0, 'X-2', 'X-1');
       const onPage = await operate({ name, args, bytes: before, password });
       expect(await ask(), why).toBe(true);
+      expect(labels(), why).toEqual(name === 'reorder' ? order.map((i) => own[i]) : own);
       // two writes of a protected document never agree: each draws the ciphers' first blocks anew
       const [worker, page] = await Promise.all(
         [bytesNow(), onPage].map(async (bytes) =>
@@ -224,6 +237,7 @@ it('a large file inserted into a small document goes to the worker', async () =>
   await documentStore.getState().openBytes({ name: 'small.pdf', bytes: await numberedPages(1) });
   expect(await pageActions.insertFromFile(1, { name: 'large.pdf', bytes: large }, [4])).toBe(true);
   expect(names()).toEqual(['P01', 'P05']);
+  expect(labels()).toEqual(['1', 'A-1']);
   expect(FakePdfiumWorker.ran).toEqual(['insert']);
   expect(await pageActions.rotate([0], 1)).toBe(true);
 });

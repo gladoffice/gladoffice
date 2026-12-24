@@ -11,6 +11,7 @@ import { allFields, flattenForms, readFields } from './forms';
 import { countSignatures } from '../sign/verify';
 import type { CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
+import { copyLabels, keepLabels } from '../pdfdoc/page-labels';
 
 interface Box {
   left: number;
@@ -34,6 +35,7 @@ export function insertBlankPage(
   if (index < 0 || index > doc.pageCount) {
     throw new PdfError('INVALID_ARGUMENT', `Insert index ${index} out of range`);
   }
+  keepLabels(doc);
   doc.releaseAllPages();
   const page = doc.m.FPDFPage_New(doc.handle, index, size.width, size.height);
   if (!page) throw new PdfError('INTERNAL', 'FPDFPage_New failed');
@@ -60,6 +62,7 @@ export function deletePages(doc: PdfDocument, indices: number[]): void {
       m.FPDFPage_CloseAnnot(annot);
     }
   doc.dropWidgets(widgets);
+  keepLabels(doc);
   doc.releaseAllPages();
   for (const i of unique) m.FPDFPage_Delete(doc.handle, i);
   doc.scrub.deleted = true;
@@ -93,12 +96,14 @@ export function importPages(
       throw new PdfError('INVALID_ARGUMENT', `Source page ${i} out of range`);
   }
   if (list.length === 0) return 0;
+  const labelCopies = copyLabels(doc, src, list);
   doc.releaseAllPages();
   const ok = withAlloc(doc.m, list.length * 4, (ptr) => {
     list.forEach((v, k) => writeI32(doc.m, ptr + k * 4, v));
     return doc.m.FPDF_ImportPagesByIndex(doc.handle, src.handle, ptr, list.length, insertIndex);
   });
   if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
+  labelCopies(insertIndex);
   doc.invalidatePageInfo();
   return list.length;
 }
