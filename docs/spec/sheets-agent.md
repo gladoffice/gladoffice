@@ -285,8 +285,8 @@ editor's Data tools (`data-tools-actions.ts`) use too.
 
 - **textToColumns** expands into one `setRange` per cell of the column that holds the
   delimiter, read from the workbook as the batch has left it: the fields overwrite the cells to
-  the right, numeric fields are numbers, empty fields clear their cell, and a cell without the
-  delimiter or with a formula is left alone (`splitFields`, the editor split's rules).
+  the right, numeric fields are numbers (an integer past 15 digits stays text, whole), empty
+  fields clear their cell, and a cell without the delimiter or with a formula is left alone (`splitFields`, the editor split's rules).
 - **subtotal** expands into `insertRows` for every total row (top to bottom, at their final
   places), then each total row's label (`<value> Total`, `Grand Total`), its
   `=SUBTOTAL(9|3|1,$C$a:$C$b)` formulas and bold, as `insertSubtotals` writes them; the batch's
