@@ -370,8 +370,13 @@ export function dropAgentLaunch(tab: Tab, request = tab.agentLaunch): void {
 type AgentParts = typeof import('../../tab-agent')
 /** the tab's code for AI, once the editor's own is here too */
 const agentParts = async (tab: Tab): Promise<AgentParts> => {
-  const [parts] = await Promise.all([import('../../tab-agent'), tab.downloaded])
-  return parts
+  const parts = import('../../tab-agent').then(
+    ({ createWorkspaceAgentMount, createEditorAgentEndpoint }) => ({
+      createWorkspaceAgentMount,
+      createEditorAgentEndpoint,
+    }),
+  )
+  return (await Promise.all([parts, tab.downloaded]))[0]
 }
 
 /** The tab's code did not load: as an editor that failed to. */
