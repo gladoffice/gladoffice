@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/editors/spreadsheet.md, One undo step: whatever an edit changes, in the grid, in what
+// the save writes and in what the editor keeps beside them, one Undo takes back and one Redo
+// brings again. Each edit goes the person's own way and is judged by the file that Save writes.
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CommandType, ICommandService, IUndoRedoService } from '@univerjs/core'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { SET_ZOOM_OPERATION } from '../src/renderer/app-constants'
+import { namesProtection } from '../src/renderer/app/names-protection'
+import { handleApplyHeaderFooter } from '../src/renderer/page-layout-actions'
+import { COLOR_SCHEMES } from '../src/renderer/themes'
+import { applyFilterCriteria } from '../src/renderer/univer-sync/filters'
+import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
+import { InProcessWorker } from './helpers/in-process-worker'
+import { settle } from './ribbon-ops-harness'
+
+const client = new XlsxWorkerClient({
+  workerFactory: () => new InProcessWorker() as unknown as Worker,
+  timeoutMs: 60_000,
+})
+afterAll(() => client.dispose())
+type Grid = Awaited<ReturnType<typeof editWorkbook>>
+let f: Grid
+afterEach(() => f.dispose())
+
+const SHEET = 'xl/worksheets/sheet1.xml'
+const OFFICE = COLOR_SCHEMES.find(({ id }) => id === 'office')!.values
+const SLOTS = 'lt1 dk1 lt2 dk2 accent1 accent2 accent3 accent4 accent5 accent6 hlink folHlink'
+const THEME =
+  '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office"><a:themeElements><a:clrScheme name="Office">' +
+  SLOTS.split(' ')
+    .map((slot, at) => `<a:${slot}><a:srgbClr val="${OFFICE[at]!.slice(1)}"/></a:${slot}>`)
+    .join('') +
+  '</a:clrScheme><a:fontScheme name="Office"><a:majorFont><a:latin typeface="Calibri Light"/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/></a:minorFont></a:fontScheme></a:themeElements></a:theme>'
+
+/** the made workbook with parts of it written anew */
+const rewritten = (bytes: Uint8Array, edit: Record<string, (xml: string) => string>) => {
+  const files = unzipSync(bytes)
+  for (const [name, change] of Object.entries(edit))
+    files[name] = strToU8(change(files[name] ? strFromU8(files[name]) : ''))
+  return zipSync(files)
+}
+const BREAKS =
+  '<rowBreaks count="1" manualBreakCount="1"><brk id="6" max="16383" man="1"/></rowBreaks>'
+const themed = () =>
+  rewritten(madeWorkbook(BREAKS), {
+    'xl/theme/theme1.xml': () => THEME,
+    'xl/_rels/workbook.xml.rels': (xml) =>
+      xml.replace(
+        '</Relationships>',
+        '<Relationship Id="rIdTheme" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/></Relationships>',
+      ),
+    '[Content_Types].xml': (xml) =>
+      xml.replace(
+        '</Types>',
+        '<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/></Types>',
+      ),
+  })
+
+const steps = () => {
+  const history = f.runtime.univer.__getInjector().get(IUndoRedoService) as unknown as {
+    _undoStacks: Map<string, unknown[]>
+  }
+  return history._undoStacks.get(f.workbook.getId())?.length ?? 0
+}
+const undo = () => f.command('univer.command.undo')
+const redo = () => f.command('univer.command.redo')
+
+describe('one Undo takes the edit back and no other, one Redo brings it again', () => {
+  beforeEach(async () => {
+    f = await editWorkbook(client, themed())
+    // what the reading of a file puts beside the grid
+    f.state.sheetPageBreaks.set('data', { rowBreaks: [6], colBreaks: [] })
+    f.state.sheetProtectedRanges.set('data', [])
+    f.state.file.themeColors = [...OFFICE]
+    f.state.file.themeFonts = { major: 'Calibri Light', minor: 'Calibri' }
+    f.state.file.styles = []
+  })
+  const protection = () =>
+    namesProtection({
+      univerRef: f.refs.univerRef,
+      lazyWorkbookRef: f.refs.lazyWorkbookRef,
+      setMessage: () => {},
+      setPendingEdits: () => {},
+    } as never)
+
+  const EDITS: Record<string, () => unknown> = {
+    'Format Cells › Protection: not locked': () => f.run('cellprot:locked-off'),
+    'Format Cells › Protection: hidden': () => f.run('cellprot:locked-on:hidden-on'),
+    'Print Titles': () => f.run('page-layout:print-titles:first-row'),
+    'Breaks › Insert': () => f.run('page-layout:breaks:insert'),
+    'Breaks › Reset': () => f.run('page-layout:breaks:reset'),
+    Themes: () => f.run('page-layout:theme:ember'),
+    'Theme Colors': () => f.run('page-layout:theme-colors:ember'),
+    'Theme Fonts': () => f.run('page-layout:theme-fonts:georgia'),
+    'Protect Workbook': () => f.run('workbook-protect'),
+    'Allow Edit Ranges': () =>
+      protection().applyProtectedRanges([{ name: 'Input', sqref: 'B2:B4' }]),
+    'Header & Footer': () =>
+      handleApplyHeaderFooter(f.pageLayout, { header: { center: 'Draft' }, footer: null }),
+    'Insert PivotTable': () =>
+      f.runOps([
+        {
+          op: 'add_pivot',
+          sheetId: 'data',
+          sourceRange: 'A1:D5',
+          targetCell: 'H1',
+          rowFields: ['10'],
+          values: [{ field: '11', agg: 'sum' }],
+        },
+      ]),
+    'Row Height': () => f.run('row-height:30'),
+    'Column Width': () => f.run('col-width:20'),
+    // the ones that already are a step, so that they stay one
+    'Protect Sheet': () => f.run('sheet-protect'),
+    Orientation: () => f.run('page-layout:orientation:landscape'),
+    'Tab Color': () => f.runOps([{ op: 'set_tab_color', sheetId: 'data', color: '#FF0000' }]),
+    Link: () =>
+      f.runOps([
+        { op: 'set_hyperlink', sheetId: 'data', address: 'C3', target: 'https://example.com' },
+      ]),
+  }
+  /** what the editor shows of it, which the file does not tell */
+  const shown = () => ({
+    theme: [f.state.file.themeColors, f.state.file.themeFonts],
+    allowed: f.state.sheetProtectedRanges.get('data'),
+  })
+  const look = async () => {
+    const { parts } = await f.saved()
+    // the default format, spelled out or not
+    parts[SHEET] = parts[SHEET]!.replaceAll(' s="0"', '')
+    return { shown: structuredClone(shown()), parts }
+  }
+
+  it.each(Object.entries(EDITS))('%s', async (_name, edit) => {
+    f.worksheet.getRange('A9').setValue(999)
+    f.select('B2:C3')
+    await settle()
+    const before = await look()
+    const at = steps()
+    // a theme draws the visible cells again from the file
+    vi.stubGlobal('window', { desktopApi: { readWorkbookRange: () => new Promise(() => {}) } })
+    await edit()
+    await settle()
+    const made = steps() - at
+    const after = await look()
+    expect(after, 'the edit reaches the file').not.toEqual(before)
+    await undo()
+    expect(f.worksheet.getRange('A9').getValue(), 'the edit before it stays').toBe(999)
+    expect(await look(), 'after Undo').toEqual(before)
+    expect(made).toBe(1)
+    await redo()
+    expect(await look(), 'after Redo').toEqual(after)
+  })
+
+  it('a zoom, which is no step, outlives the Undo of the print setting before it', async () => {
+    await f.run('page-layout:orientation:landscape')
+    // the grid's view, which no test here has, zooms
+    f.runtime.univer
+      .__getInjector()
+      .get(ICommandService)
+      .registerCommand({ id: SET_ZOOM_OPERATION, type: CommandType.OPERATION, handler: () => true })
+    await f.command(SET_ZOOM_OPERATION, { zoomRatio: 1.5 })
+    const zoomed = (await f.saved()).parts[SHEET]
+    expect(zoomed).toContain('zoomScale="150"')
+    expect(zoomed).toContain('landscape')
+    await undo()
+    const sheet = (await f.saved()).parts[SHEET]
+    expect(sheet).not.toContain('landscape')
+    expect(sheet).toContain('zoomScale="150"')
+  })
+})
+
+describe('the rows a filter hides', () => {
+  /** rows 3 and 4 are hidden by the values that column A shows */
+  const values = [20, 50, 60, 70, 80, 90, 100].map((value) => `<filter val="${value}"/>`).join('')
+  beforeEach(async () => {
+    const book = madeWorkbook(
+      `<autoFilter ref="A1:D10"><filterColumn colId="0"><filters>${values}</filters></filterColumn></autoFilter>`,
+    )
+    const hidden = rewritten(book, {
+      [SHEET]: (xml) => xml.replace(/<row r="([34])"/g, '<row r="$1" hidden="1"'),
+    })
+    f = await editWorkbook(client, hidden, 0, { rows: true })
+  })
+  /** the rows not to be seen, on the screen and in the file, counted from 1 */
+  const hidden = async () => {
+    const sheet = f.worksheet.getSheet()
+    const screen = Array.from({ length: 20 }, (_, row) => row).flatMap((row) =>
+      sheet.getRowVisible(row) ? [] : row + 1,
+    )
+    const xml = (await f.saved()).parts[SHEET]!
+    const file = Array.from(xml.matchAll(/<row r="(\d+)"[^>]*hidden="1"/g), ([, row]) =>
+      Number(row),
+    )
+    return { screen, file }
+  }
+  const rows = (...list: number[]) => ({ screen: list, file: list })
+  const only = (column: string, ...show: number[]) =>
+    applyFilterCriteria(f.worksheet, column, { values: show.map(String) })
+
+  it('rows inserted inside, another column filtered: each Undo gives back the rows it hid', async () => {
+    f.worksheet.insertRowsBefore(4, 2)
+    await settle()
+    expect(await hidden()).toEqual(rows(3, 4))
+    only('B', 21, 51)
+    const filtered = await hidden()
+    await undo()
+    expect(await hidden(), 'the filter of B undone').toEqual(rows(3, 4))
+    await undo()
+    expect(await hidden(), 'the rows undone').toEqual(rows(3, 4))
+    await redo()
+    await redo()
+    expect(await hidden(), 'both again').toEqual(filtered)
+  })
+
+  it('a shown cell edited to a value not chosen, another column filtered: Undo shows its row', async () => {
+    f.worksheet.getRange('A6').setValue(65)
+    await settle()
+    expect(await hidden()).toEqual(rows(3, 4))
+    only('B', 21, 51, 61)
+    await undo()
+    expect(await hidden()).toEqual(rows(3, 4))
+    await undo()
+    expect(await hidden()).toEqual(rows(3, 4))
+  })
+
+  it('Clear and Filter taken off: Undo hides the same rows', async () => {
+    f.worksheet.getRange('A6').setValue(65)
+    await f.command('sheet.command.clear-filter-criteria')
+    expect(await hidden()).toEqual(rows())
+    await undo()
+    expect(await hidden(), 'Clear undone').toEqual(rows(3, 4))
+    f.worksheet.getFilter()!.remove()
+    await settle()
+    expect(await hidden()).toEqual(rows())
+    await undo()
+    expect(await hidden(), 'Filter undone').toEqual(rows(3, 4))
+  })
+
+  it('two columns filtered in one step of the assistant: one Undo, one Redo', async () => {
+    f.worksheet.getRange('A6').setValue(65)
+    await settle()
+    const at = steps()
+    await f.runOps([
+      { op: 'set_filter_criteria', sheetId: 'data', column: 'B', values: ['21', '51', '61', '71'] },
+      { op: 'set_filter_criteria', sheetId: 'data', column: 'C', values: ['22', '52', '62'] },
+    ])
+    await settle()
+    expect(steps() - at).toBe(1)
+    const filtered = await hidden()
+    await undo()
+    expect(await hidden()).toEqual(rows(3, 4))
+    await redo()
+    expect(await hidden()).toEqual(filtered)
+  })
+})
