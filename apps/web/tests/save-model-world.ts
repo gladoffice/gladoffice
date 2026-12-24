@@ -360,11 +360,18 @@ export class Process {
 
   /** until nothing the shell started goes on */
   async settle() {
-    for (let quiet = 0, last = -1; quiet < 6;) {
-      await new Promise((resolve) => setImmediate(resolve))
-      quiet = this.world.gates === last ? quiet + 1 : 0
-      last = this.world.gates
-    }
+    let before: number
+    do {
+      before = this.world.gates
+      // an import() asks Vitest's other process even for a loaded module, which a busy machine
+      // answers late
+      await vi.dynamicImportSettled()
+      for (let quiet = 0, last = -1; quiet < 6;) {
+        await new Promise((resolve) => setImmediate(resolve))
+        quiet = this.world.gates === last ? quiet + 1 : 0
+        last = this.world.gates
+      }
+    } while (this.world.gates !== before)
   }
 
   fire(type: string): boolean {
@@ -778,7 +785,7 @@ export class World {
     type Session = { value: { tabs: { fileId: string; saveAsFirst?: unknown }[] } } | undefined
     for (const { fileId, saveAsFirst } of (stored as Session)?.value.tabs ?? []) {
       const live = this.process.shell.workspace.tabs.find(({ docId }) => docId === fileId)
-      if (saveAsFirst && live && !live.asks?.saveAsFirst) this.sessionBehind.add(fileId)
+      if (saveAsFirst && !live?.asks?.saveAsFirst) this.sessionBehind.add(fileId)
     }
     // a version is written after the file: one a crash cut off is not asked for
     this.replaced = []
@@ -958,6 +965,7 @@ export class World {
       this.unrecorded.size ||
       this.neverRecorded.size ||
       this.marked.has(path ?? '') ||
+      docOf(this.disk.get(path ?? '') ?? '').marks.length ||
       this.sessionBehind.has(tab.docId ?? '') ||
       !path
     if (!reason) this.fault('a Save asked where to save the file its tab shows')
