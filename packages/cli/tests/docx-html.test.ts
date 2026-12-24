@@ -113,6 +113,7 @@ it('Word to EPUB writes its equations as MathML', async () => {
   const out = join(tempDir(), 'equations.epub')
   expect((await run(['convert', input, '--to', 'epub', '--out', out, '--json'])).code).toBe(0)
   const zip = unzipSync(readFileSync(out))
-  expect(strFromU8(zip['OEBPS/chapter-1.xhtml']!)).toContain('<math')
-  expect(strFromU8(zip['OEBPS/content.opf']!)).toContain('properties="mathml"')
+  // the text before the first Heading 1 is a chapter without equations
+  expect(strFromU8(zip['OEBPS/chapter-2.xhtml']!)).toContain('<math')
+  expect(strFromU8(zip['OEBPS/content.opf']!)).toMatch(/chapter-2\.xhtml"[^>]*properties="mathml"/)
 })
