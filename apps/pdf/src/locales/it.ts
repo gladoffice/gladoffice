@@ -252,6 +252,9 @@ export default {
   'dialogs.extract.separate': 'Salva ogni pagina come file separato (ZIP)',
   'dialogs.extract.remove': "Elimina le pagine da questo documento dopo l'estrazione",
   'dialogs.extract.submit': 'Estrai…',
+  'dialogs.extract.notCopied': 'Non copiato dall’originale: {parts}',
+  'dialogs.extract.pageLabels': 'Etichette di pagina',
+  'dialogs.extract.tags': 'Tag',
   'dialogs.replace.title': 'Sostituisci pagine',
   'dialogs.replace.file': 'File sostitutivo',
   'dialogs.replace.submit': 'Sostituisci',
@@ -380,6 +383,7 @@ export default {
     'Rimuove tutti gli oggetti di testo e vettoriali da quelle pagine in modo che nulla possa essere recuperato, a scapito del testo ricercabile.',
   'dialogs.applyRedactions.submit': 'Applica',
   'dialogs.applyRedactions.done': '{count} oscuramento/i applicato/i.',
+  'dialogs.applyRedactions.elsewhere': 'Il testo oscurato è ancora presente in: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'Questo PDF è firmato digitalmente. La rimozione dei metadati riscrive l’intero file e invalida le firme.',

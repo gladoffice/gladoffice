@@ -83,6 +83,8 @@ export default {
   aiEditRejected: 'Modification audio refusée',
   saving: 'Enregistrement…',
   applyingEffect: 'Application de l’effet {effect}…',
+  effectOutdated:
+    'La piste a changé entre-temps : l’effet {effect} n’a pas été appliqué. Appliquez-le de nouveau.',
   decoding: 'Décodage…',
   openCancelled: 'L’ouverture de {name} a été annulée.',
   transport: 'Lecture',

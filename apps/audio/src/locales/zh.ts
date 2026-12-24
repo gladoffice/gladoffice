@@ -83,6 +83,7 @@ export default {
   aiEditRejected: '声音编辑已被拒绝',
   saving: '正在保存…',
   applyingEffect: '正在应用{effect}…',
+  effectOutdated: '音轨在此期间已发生变化，因此未应用{effect}。请重新应用。',
   decoding: '正在解码…',
   openCancelled: '已取消打开{name}。',
   transport: '播放',

@@ -83,6 +83,8 @@ export default {
   aiEditRejected: 'Modifica audio rifiutata',
   saving: 'Salvataggio…',
   applyingEffect: 'Applicazione dell’effetto {effect}…',
+  effectOutdated:
+    'Nel frattempo la traccia è cambiata, quindi l’effetto {effect} non è stato applicato. Applicalo di nuovo.',
   decoding: 'Decodifica…',
   openCancelled: 'L’apertura di {name} è stata annullata.',
   transport: 'Riproduzione',

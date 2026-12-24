@@ -293,6 +293,8 @@ export default {
   'Editable slides (.pptx)': 'شرائح قابلة للتحرير (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'عدد تأثيرات الحركة التي يستبدلها PowerPoint بتأثيرات أخرى أو يتخطاها: {count}',
+  'Changed charts saved without their Excel data: {count}':
+    'عدد المخططات المعدّلة التي حُفظت دون بيانات Excel الخاصة بها: {count}',
   'Pictures without alt text: {list}': 'صور بلا نص بديل: {list}',
   'Picture|missing alt text': 'صورة',
   '{count} more|missing alt text': 'والمزيد: {count}',

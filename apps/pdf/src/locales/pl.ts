@@ -253,6 +253,9 @@ export default {
   'dialogs.extract.separate': 'Zapisz każdą stronę jako osobny plik (ZIP)',
   'dialogs.extract.remove': 'Usuń strony z tego dokumentu po wyodrębnieniu',
   'dialogs.extract.submit': 'Wyodrębnij…',
+  'dialogs.extract.notCopied': 'Nie skopiowano z oryginału: {parts}',
+  'dialogs.extract.pageLabels': 'Etykiety stron',
+  'dialogs.extract.tags': 'Znaczniki',
   'dialogs.replace.title': 'Zamień strony',
   'dialogs.replace.file': 'Plik zastępczy',
   'dialogs.replace.submit': 'Zamień',
@@ -380,6 +383,7 @@ export default {
     'Usuwa wszystkie obiekty tekstowe i wektorowe na tych stronach, aby nic nie dało się odzyskać, kosztem tekstu z możliwością wyszukiwania.',
   'dialogs.applyRedactions.submit': 'Zastosuj',
   'dialogs.applyRedactions.done': 'Zastosowano oznaczenia usunięcia treści: {count}.',
+  'dialogs.applyRedactions.elsewhere': 'Usunięta treść nadal znajduje się w: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'Ten plik PDF jest podpisany cyfrowo. Usunięcie metadanych spowoduje zapisanie całego pliku od nowa, więc jego podpisy stracą ważność.',

@@ -253,6 +253,9 @@ export default {
   'dialogs.extract.separate': 'Elke pagina als apart bestand opslaan (ZIP)',
   'dialogs.extract.remove': 'De pagina’s na het extraheren uit dit document verwijderen',
   'dialogs.extract.submit': 'Extraheren…',
+  'dialogs.extract.notCopied': 'Niet overgenomen uit het origineel: {parts}',
+  'dialogs.extract.pageLabels': 'Paginalabels',
+  'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Pagina’s vervangen',
   'dialogs.replace.file': 'Vervangend bestand',
   'dialogs.replace.submit': 'Vervangen',
@@ -381,6 +384,7 @@ export default {
     'Verwijdert alle tekst- en vectorobjecten op die pagina’s zodat niets kan worden hersteld, ten koste van doorzoekbare tekst.',
   'dialogs.applyRedactions.submit': 'Toepassen',
   'dialogs.applyRedactions.done': '{count} markering(en) weggelakt.',
+  'dialogs.applyRedactions.elsewhere': 'De weggelakte tekst staat nog in: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'Deze PDF is digitaal ondertekend. Bij het verwijderen van de metagegevens wordt het hele bestand herschreven, waardoor de handtekeningen ongeldig worden.',

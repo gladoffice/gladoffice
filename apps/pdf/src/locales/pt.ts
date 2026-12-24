@@ -252,6 +252,9 @@ export default {
   'dialogs.extract.separate': 'Salvar cada página como um arquivo separado (ZIP)',
   'dialogs.extract.remove': 'Excluir as páginas deste documento após a extração',
   'dialogs.extract.submit': 'Extrair…',
+  'dialogs.extract.notCopied': 'Não copiado do original: {parts}',
+  'dialogs.extract.pageLabels': 'Rótulos de página',
+  'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Substituir páginas',
   'dialogs.replace.file': 'Arquivo de substituição',
   'dialogs.replace.submit': 'Substituir',
@@ -379,6 +382,7 @@ export default {
     'Remove todos os objetos de texto e vetoriais dessas páginas para que nada possa ser recuperado, ao custo de perder o texto pesquisável.',
   'dialogs.applyRedactions.submit': 'Aplicar',
   'dialogs.applyRedactions.done': 'Tarjamento aplicado a {count} marcação(ões).',
+  'dialogs.applyRedactions.elsewhere': 'O texto tarjado ainda está em: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'Este PDF tem assinatura digital. A remoção dos metadados reescreve todo o arquivo e invalida as assinaturas.',

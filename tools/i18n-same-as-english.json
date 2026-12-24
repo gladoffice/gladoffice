@@ -466,6 +466,7 @@
   "apps/pdf/src/locales|dialogs.createId.name": ["de"],
   "apps/pdf/src/locales|dialogs.createId.password": ["it"],
   "apps/pdf/src/locales|dialogs.crop.unit": ["ms"],
+  "apps/pdf/src/locales|dialogs.extract.tags": ["de", "pt", "nl"],
   "apps/pdf/src/locales|dialogs.extractImages.format": ["fr", "de", "pl", "id", "ms"],
   "apps/pdf/src/locales|dialogs.headerFooter.macros": ["es", "pt"],
   "apps/pdf/src/locales|dialogs.headerFooter.margin": ["id"],

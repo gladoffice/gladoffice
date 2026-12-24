@@ -83,6 +83,8 @@ export default {
   aiEditRejected: 'Suntingan audio ditolak',
   saving: 'Menyimpan…',
   applyingEffect: 'Menggunakan kesan {effect}…',
+  effectOutdated:
+    'Trek telah berubah sementara itu, jadi kesan {effect} tidak digunakan. Gunakannya semula.',
   decoding: 'Menyahkod…',
   openCancelled: 'Pembukaan {name} dibatalkan.',
   transport: 'Main balik',

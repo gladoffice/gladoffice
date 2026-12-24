@@ -251,6 +251,9 @@ export default {
   'dialogs.extract.separate': 'Lưu mỗi trang thành một tệp riêng (ZIP)',
   'dialogs.extract.remove': 'Xóa các trang này khỏi tài liệu sau khi trích xuất',
   'dialogs.extract.submit': 'Trích xuất…',
+  'dialogs.extract.notCopied': 'Không được sao chép từ bản gốc: {parts}',
+  'dialogs.extract.pageLabels': 'Nhãn trang',
+  'dialogs.extract.tags': 'Thẻ cấu trúc',
   'dialogs.replace.title': 'Thay thế trang',
   'dialogs.replace.file': 'Tệp thay thế',
   'dialogs.replace.submit': 'Thay thế',
@@ -377,6 +380,7 @@ export default {
     'Xóa mọi đối tượng văn bản và vectơ trên các trang đó để không thể khôi phục gì, đổi lại không còn văn bản tìm kiếm được.',
   'dialogs.applyRedactions.submit': 'Áp dụng',
   'dialogs.applyRedactions.done': 'Đã áp dụng {count} vùng che giấu.',
+  'dialogs.applyRedactions.elsewhere': 'Văn bản đã che giấu vẫn còn trong: {places}',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
     'Tệp PDF này đã được ký số. Việc xóa siêu dữ liệu sẽ ghi lại toàn bộ tệp, khiến các chữ ký không còn hợp lệ.',

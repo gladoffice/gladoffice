@@ -295,6 +295,8 @@ export default {
   'Editable slides (.pptx)': 'Bewerkbare dia’s (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'Animatie-effecten die PowerPoint door andere vervangt of weglaat: {count}',
+  'Changed charts saved without their Excel data: {count}':
+    'Gewijzigde grafieken die zonder hun Excel-gegevens zijn opgeslagen: {count}',
   'Pictures without alt text: {list}': 'Afbeeldingen zonder alternatieve tekst: {list}',
   'Picture|missing alt text': 'Afbeelding',
   '{count} more|missing alt text': 'nog {count}',

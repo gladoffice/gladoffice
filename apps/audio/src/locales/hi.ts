@@ -83,6 +83,8 @@ export default {
   aiEditRejected: 'ध्वनि संपादन अस्वीकृत',
   saving: 'सहेजा जा रहा है…',
   applyingEffect: '{effect} लागू किया जा रहा है…',
+  effectOutdated:
+    'इस बीच ट्रैक बदल गया, इसलिए {effect} इफ़ेक्ट लागू नहीं हुआ। इसे फिर से लागू करें।',
   decoding: 'डिकोड किया जा रहा है…',
   openCancelled: '{name} खोलना रद्द कर दिया गया।',
   transport: 'प्लेबैक',

@@ -83,6 +83,8 @@ export default {
   aiEditRejected: 'การแก้ไขเสียงถูกปฏิเสธ',
   saving: 'กำลังบันทึก…',
   applyingEffect: 'กำลังใช้เอฟเฟกต์ {effect}…',
+  effectOutdated:
+    'แทร็กมีการเปลี่ยนแปลงในระหว่างนั้น จึงไม่ได้ใช้เอฟเฟกต์ {effect} โปรดใช้อีกครั้ง',
   decoding: 'กำลังถอดรหัส…',
   openCancelled: 'ยกเลิกการเปิด {name} แล้ว',
   transport: 'การเล่น',

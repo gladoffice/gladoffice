@@ -83,6 +83,7 @@ export default {
   aiEditRejected: '오디오 편집이 거부되었습니다',
   saving: '저장하는 중…',
   applyingEffect: '{effect}을(를) 적용하는 중…',
+  effectOutdated: '그사이에 트랙이 변경되어 {effect} 효과를 적용하지 않았습니다. 다시 적용하세요.',
   decoding: '디코딩하는 중…',
   openCancelled: '{name} 열기가 취소되었습니다.',
   transport: '재생',
