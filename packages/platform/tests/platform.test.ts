@@ -951,7 +951,7 @@ describe('browser platform', () => {
       const file = await restarted.files.get(day.id)
       expect(text(file)).toBe('opened + a day of work')
       expect(file).toMatchObject({ id: day.id, name: 'notes.txt' })
-      await restarted.files.save(edit('short')).catch(() => {})
+      await restarted.files.save(edit('short'), { base: file!.bytes }).catch(() => {})
       expect(disk()).toBe('short')
     })
 

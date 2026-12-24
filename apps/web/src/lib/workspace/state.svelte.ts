@@ -193,6 +193,14 @@ export class Tab {
    * report): it has no own `file`, so its first Save asks where, starting from this one.
    */
   seed?: OfficeFile
+  /**
+   * The bytes on disk its unsaved work was made on, where they are not `file`'s (a version
+   * Restore opened, a recovery copy of an earlier file: null); a Save may replace only these
+   * unasked (docs/spec/shell.md, A file changed on disk).
+   */
+  base?: Promise<Uint8Array | null> | undefined
+  /** those bytes' digest once counted, for its recovery copies (`OfficeFile.base`) */
+  baseDigest?: string | undefined
   /** the seed is a restored recovery copy: the start it was made from is gone (shell.md, Restore) */
   seedIsRecovery = false
   frame?: HTMLIFrameElement
@@ -710,13 +718,25 @@ export async function restoreSession(startupRoute: string): Promise<void> {
     )
     let recovered = 0
     const missing: string[] = []
-    for (const stored of session.tabs) {
+    const read = async (stored: SessionTab) => {
       // a tab an older version saved under a renamed kind id (shell.md, Stored data)
       const saved = { ...stored, kind: currentKind(stored.kind) }
-      if (!editorKinds.includes(saved.kind)) continue
+      if (!editorKinds.includes(saved.kind)) return undefined
       const ownId = saved.ownId ?? saved.fileId
-      const original = await platform.files.get(ownId)
       const recovery = await platform.autosave.get(saved.fileId)
+      // without unsaved work, as it is on disk now (shell.md, A file changed on disk)
+      const disk = !recovery && !saved.dirty
+      const original = await platform.files.get(ownId, { disk, quick: true })
+      return { saved, ownId, recovery, original }
+    }
+    // read together, so that files on a drive that does not answer are waited for once
+    const reads = session.tabs.map(read)
+    // one that fails ends the loop below at its turn
+    for (const reading of reads) reading.catch(() => {})
+    for (const reading of reads) {
+      const found = await reading
+      if (!found) continue
+      const { saved, ownId, recovery, original } = found
       const file = recovery ?? original
       if (!file) {
         // still on disk, where only the user's click may read it (shell.md, Notices)

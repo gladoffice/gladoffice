@@ -673,10 +673,21 @@ export async function mountInPage(
   }
 }
 
+const digests = new WeakMap<Uint8Array, Promise<string>>()
+
 /**
  * A file's SHA-256 (the opened file's, to find its tab again), its code loaded on first use:
  * the shell's first load, and so the image editor's first open, does not carry it
- * (config/shared-helpers.ts).
+ * (config/shared-helpers.ts). Counted once per array.
  */
-export const contentDigest = (bytes: Uint8Array): Promise<string> =>
-  import('@gladoffice/platform/content-digest').then((module) => module.contentDigest(bytes))
+export function contentDigest(bytes: Uint8Array): Promise<string> {
+  const known = digests.get(bytes)
+  if (known) return known
+  const digest = import('@gladoffice/platform/content-digest').then((module) =>
+    module.contentDigest(bytes),
+  )
+  digests.set(bytes, digest)
+  // its code did not load: asked again next time
+  digest.catch(() => digests.delete(bytes))
+  return digest
+}

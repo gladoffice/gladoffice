@@ -16,7 +16,13 @@ export type {
   AgentRpcServerOptions,
 } from './agent-rpc'
 export { IndexedDbStorage } from './storage'
-export { createPlatform, copyOfficeFile, SavePersistenceError, setDialogHost } from './platform'
+export {
+  createPlatform,
+  copyOfficeFile,
+  sameFileContent,
+  SavePersistenceError,
+  setDialogHost,
+} from './platform'
 export type { PlatformOptions } from './platform'
 export {
   PlatformError,
@@ -28,6 +34,7 @@ export {
   isEditorNotReady,
   SaveRefusedError,
   isSaveRefused,
+  isChangedOnDisk,
   isPlatformCancellation,
 } from './errors'
 export type { PlatformErrorCode } from './errors'

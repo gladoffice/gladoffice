@@ -56,7 +56,12 @@ vi.mock('../src/prefetch', () => ({
 }))
 
 /** the save's phase reports to the tab (docs/spec/shell.md, Saving shows on the tab) */
-const phases = { onPick: expect.any(Function), onWrite: expect.any(Function) }
+const phases = {
+  onPick: expect.any(Function),
+  onWrite: expect.any(Function),
+  // the file as the tab read it (docs/spec/shell.md, A file changed on disk)
+  base: expect.any(Uint8Array),
+}
 let workspace: typeof import('../src/lib/workspace.svelte')
 const formats: SaveFormat[] = [
   { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
@@ -154,7 +159,7 @@ it('a never-saved document’s cross-format Save As reopens the tab on the saved
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Report.md' }),
-    { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
+    { ...phases, base: undefined, saveAs: true, extensions: ['md', 'markdown'] },
   )
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
   const reopened = workspace.workspace.tabs.find((other) => other.file?.name === 'Report.md')!
@@ -508,7 +513,13 @@ it('a never-saved workbook saved as CSV stays an unsaved workbook', async () => 
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Report.csv' }),
     // a never-saved tab has no file whose folder the dialog could start in
-    { ...phases, saveAs: true, extensions: ['csv'], startFrom: expect.any(String) },
+    {
+      ...phases,
+      base: undefined,
+      saveAs: true,
+      extensions: ['csv'],
+      startFrom: expect.any(String),
+    },
   )
   await new Promise((resolve) => setTimeout(resolve, 20))
   // not reopened, not named after the copy, still unsaved
