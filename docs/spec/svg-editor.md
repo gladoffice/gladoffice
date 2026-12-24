@@ -785,7 +785,10 @@ for a batch or a guide that needs it`.
   path…) come with them, and with an inserted asset (`store/brought-content.ts`): those the drawing
   has already are not added again, and all of them get new ids when one id is used there for
   something else. What names an id (`href`, `url(…)`, a SMIL `begin`…) is known in one place,
-  `io/render-ids.ts`. A `<use>` of another layer is not followed. A prefix the layers' attributes
+  `io/render-ids.ts`. A layer that is not among them but is named (by a `<use>`, say) comes as such
+  a definition too, as the saved file writes it, with the gradients, clips and markers it uses. The
+  ids the layers themselves have, in their attributes and kept markup (`<switch>`, `<animate>`),
+  are renamed with what names them where the drawing has them already. A prefix the layers' attributes
   use (`inkscape:label`) is declared on the drawing's root, or on the layer where the root has it
   for another namespace, so the saved file stays XML; an attribute of an unknown one goes. A layer whose group is not in the
   drawing goes on top of the root layers. The system clipboard gets the copy's id
@@ -800,7 +803,9 @@ drawing with what the pattern uses, once`, `a name the drawing uses for another 
 changed on the pasted one`, `a paste into the drawing they came from adds none`, `a motion path and an animated paint
 come along, renamed with what names them`, `a renamed animation is still the one the next waits
 for`, `attributes of other programs bring their namespace, so the saved drawing opens again`;
-  (`store/insert-asset.test.ts`) `an asset brings the kept definitions its shapes use`, `a drawing
+  `a <use> brings the layer it shows, with that layer's own paint`;
+  (`store/insert-asset.test.ts`) `two inserted assets whose kept markup has the same ids keep their
+own`, `an asset brings the kept definitions its shapes use`, `a drawing
 with an Inkscape file's layers inserted opens again`; E2E
   (`e2e/web/svg-clipboard.spec.ts`): `shapes copied, cut and pasted with the keys, also into
 another drawing with their pattern`.

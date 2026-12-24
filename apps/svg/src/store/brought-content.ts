@@ -3,7 +3,9 @@
 // (docs/spec/svg-editor.md, Standard commands): the kept definitions their attributes and markup
 // name by id, and the namespaces of other programs' attributes.
 import { idsIn, renameMarkupIds, renameNodeIds } from '../io/render-ids'
-import { keptDefinitions } from '../io/svg-preserve'
+import { exportStaticSvg } from '../io/svg-export'
+import { drawnDefinition, keptDefinitions } from '../io/svg-preserve'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { PreservedSvg, Project, SceneNode } from '../model/types'
 import type { ClipboardSnapshot, SnapshotSource } from './editor.svelte'
 
@@ -33,19 +35,33 @@ const declared = (attributes: Record<string, string> = {}): Record<string, strin
       .map(([name, uri]) => [name.slice(XMLNS.length), uri]),
   )
 
-/** The kept definitions of `project` that the nodes use, and those that these use. */
+/**
+ * The kept definitions of `project` that the nodes use, and those that these use; a layer they
+ * name (a `<use>`) is one too, as the saved file writes it.
+ */
 function usedDefinitions(project: Project, nodes: SceneNode[]): string[] {
-  const definitions = keptDefinitions(project.preserved?.defs ?? '').map((markup) => ({
-    markup,
-    ...markupIds(markup),
-  }))
-  if (definitions.length === 0) return []
+  const read = (markup: string) => ({ markup, ...markupIds(markup) })
+  const definitions = keptDefinitions(project.preserved?.defs ?? '').map(read)
   const holder = new Map(definitions.flatMap((d) => Array.from(d.own, (id) => [id, d] as const)))
   const used = new Set<(typeof definitions)[number]>()
-  const named = nodeIds(nodes).used
+  const { own, used: named } = nodeIds(nodes)
+  let drawing: Element | undefined
   // a definition found adds the ids it names to the set being walked
   for (const id of named) {
-    const definition = holder.get(id)
+    let definition = holder.get(id)
+    // the drawing is written out only for a layer it has, then for what that layer uses
+    if (!definition && !own.has(id) && (drawing || nodeIds(project.nodes).own.has(id))) {
+      drawing ??= new DOMParser().parseFromString(
+        trustedHtml(exportStaticSvg(project)),
+        'image/svg+xml',
+      ).documentElement
+      const markup = drawnDefinition(drawing, id)
+      if (markup) {
+        definition = read(markup)
+        definitions.push(definition)
+        for (const held of definition.own) holder.set(held, definition)
+      }
+    }
     if (!definition || used.has(definition)) continue
     used.add(definition)
     for (const next of definition.used) named.add(next)
@@ -77,7 +93,8 @@ export function adopt(
 
 /**
  * The definitions to add: none the drawing has already, and under new names, in the nodes too,
- * when it uses one of theirs for something else.
+ * when it uses one of theirs for something else. An id the nodes have themselves is always
+ * something else.
  */
 function withDefinitions(
   project: Project,
@@ -85,13 +102,23 @@ function withDefinitions(
   nodes: Nodes,
   defs: string[],
 ): { nodes: Nodes; added: string[] } {
-  if (defs.length === 0) return { nodes, added: [] }
-  const here = new Set(keptDefinitions(kept))
-  const taken = new Set([...markupIds(kept).own, ...nodeIds(project.nodes).own])
+  const here = new Set([
+    ...keptDefinitions(kept),
+    ...(defs.length > 0 ? usedDefinitions(project, Object.values(nodes)) : []),
+  ])
+  const taken = new Set([...markupIds([...here].join('')).own, ...nodeIds(project.nodes).own])
   const own = markupIds(defs.join('')).own
+  const names = new Map<string, string>()
+  for (const id of nodeIds(nodes).own) {
+    if (own.has(id)) continue
+    let name = id
+    for (let copy = 2; taken.has(name); copy += 1) name = `${id}_${copy}`
+    names.set(id, name)
+    taken.add(name)
+  }
   for (let copy = 1; ; copy += 1) {
     // `_`: Chromium reads a hyphen in `begin="id.end"` as a minus sign
-    const rename = (id: string) => (copy > 1 && own.has(id) ? `${id}_${copy}` : id)
+    const rename = (id: string) => names.get(id) ?? (copy > 1 && own.has(id) ? `${id}_${copy}` : id)
     const added = defs
       .map((definition) => renameMarkupIds(definition, rename))
       .filter((definition) => !here.has(definition))

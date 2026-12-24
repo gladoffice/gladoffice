@@ -163,6 +163,38 @@ describe('the definitions kept from a file go with the layers that use them', ()
     }
   })
 
+  it("a <use> brings the layer it shows, with that layer's own paint", async () => {
+    const shown = (color: string) =>
+      `${SVG}<defs><linearGradient id="g"><stop stop-color="${color}"/></linearGradient></defs>` +
+      '<g><circle id="dot" r="4" fill="url(#g)"/></g><use id="copy" href="#dot" x="30"/></svg>'
+    const source = await open(shown('red'))
+    const use = source.project().rootIds[1]!
+    source.editor.selection.select([use])
+    source.copySelection(source.editor)
+    /** the first colour of the circle the last layer shows */
+    const seen = (project: ReturnType<typeof source.project>) => {
+      const written = new DOMParser().parseFromString(exportStaticSvg(project), 'image/svg+xml')
+      const at = (reference?: string | null) =>
+        written.getElementById(/#([^)]+)/.exec(reference ?? '')?.[1] ?? '')
+      const uses = written.querySelectorAll('use')
+      const circle = at(uses[uses.length - 1]!.getAttribute('href'))
+      return at(circle?.getAttribute('fill'))?.firstElementChild?.getAttribute('stop-color')
+    }
+    for (const target of [`${SVG}</svg>`, shown('blue')]) {
+      const other = await open(target)
+      await vi.waitFor(() => expect(other.hasClipboardContent()).toBe(true))
+      other.pasteClipboard(other.editor)
+      expect(seen(other.project())).toBe('#ff0000')
+      const once = other.defs()
+      other.pasteClipboard(other.editor)
+      expect(other.defs()).toBe(once)
+    }
+    // where the layer is, it is the layer that is shown
+    source.pasteClipboard(source.editor)
+    expect(source.defs()).toBe('')
+    expect(seen(source.project())).toBe('#ff0000')
+  })
+
   it('a paste into the drawing they came from adds none', async () => {
     const source = await copyFrom(drawing('red'))
     const before = source.defs()

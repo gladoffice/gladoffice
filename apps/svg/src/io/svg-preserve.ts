@@ -439,6 +439,12 @@ export function keptDefinitions(defs: string): string[] {
   return root ? Array.from(root.children).map((child) => serializeElement(child, root)) : []
 }
 
+/** What the `url(#id)` or `<use>` of a written drawing shows, as a definition of its own. */
+export function drawnDefinition(drawing: Element, id: string): string | null {
+  const named = drawing.ownerDocument.getElementById(id)
+  return named && serializeElement(named.closest('svg > defs > *') ?? named, drawing)
+}
+
 function parseFragment(markup: string, declarations: string): Element | null {
   const parsed = new DOMParser().parseFromString(
     trustedHtml(`<svg xmlns="${SVG_NAMESPACE}"${declarations}>${markup}</svg>`),
