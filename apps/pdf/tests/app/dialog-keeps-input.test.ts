@@ -14,6 +14,12 @@ import { uiStore } from '@/app/stores/uiStore';
 import { ALL_PERMISSIONS, PERMISSION } from '@/engine/pdfium/security';
 import { protectActions, signStore } from '@/app/protect/protectActions';
 import { createSelfSignedId } from '@/engine/sign';
+import { addAttachment } from '@/engine/pdfium/attachments';
+import { writeMetadata } from '@/engine/pdfium/metadata';
+import { searchPage } from '@/engine/pdfium/textsel';
+import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { openAgent, textPdf } from './helpers/agent-ops';
+import { recordToasts } from './toasts';
 import AddFilesDialog from '@/app/add-files/AddFilesDialog.svelte';
 import ApplyRedactionsDialog from '@/app/components/dialogs/ApplyRedactionsDialog.svelte';
 import BackgroundDialog from '@/app/components/dialogs/BackgroundDialog.svelte';
@@ -196,6 +202,31 @@ it.each([...cases, createId])(
     expect(uiStore.getState().dialog).toBeNull();
   },
 );
+
+it('PDF Apply redactions names where the redacted text still stands', async () => {
+  await openAgent(await textPdf()).then((agent) => agent.dispose());
+  await runDocumentOp('metadata', (doc) => {
+    writeMetadata(doc, { title: 'Page one of two' });
+    addAttachment(doc, 'copy.txt', new TextEncoder().encode('Page one'));
+  });
+  const [hit] = searchPage(documentStore.getState().doc!, 0, 'Page one');
+  const [box] = hit!.rects;
+  await protectActions.markArea(0, {
+    left: box!.left - 2,
+    bottom: box!.bottom - 2,
+    right: box!.right + 2,
+    top: box!.top + 2,
+  });
+  const toasts = recordToasts();
+  const close = setup(ApplyRedactionsDialog);
+  submit();
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  // an earlier test's toast waits for the host and comes first
+  expect(toasts.at(-1)).toMatchObject({
+    text: '1 redaction(s) applied. The redacted text is still in: Document properties, Attachments',
+    kind: 'info',
+  });
+});
 
 it('PDF Extract pages dialog stays open when the save is cancelled, and its pages stay', async () => {
   saveAs.mockResolvedValue({ ok: false });

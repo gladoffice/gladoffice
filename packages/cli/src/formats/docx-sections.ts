@@ -205,6 +205,8 @@ export function applySectionEdits(
         out[at!] = { ...fb, kind: 'xml', xml: withSectPr(block.originalXml, xml), docxIndex }
     } else if (fb.kind === 'generated' && fb.block.rawPPr && sectPrOf(fb.block.rawPPr)) {
       out[at!] = { ...fb, block: { ...fb.block, rawPPr: withSectPr(fb.block.rawPPr, xml) } }
+    } else if (fb.kind === 'generated' && fb.block.sectPr) {
+      out[at!] = { ...fb, block: { ...fb.block, sectPr: xml } }
     } else if (fb.kind === 'xml' && sectPrOf(fb.xml)) {
       out[at!] = { ...fb, xml: withSectPr(fb.xml, xml) }
     }

@@ -7,7 +7,7 @@ import { builtinLayouts, layoutElements } from '../layouts/layouts'
 import { createDocument, createText } from '../utils/factory'
 import { cellId } from '../utils/table'
 import type { TextElement } from '../types'
-import { addScene, fitCanvas, fitOnOpen, nextPlaceholder } from './actions'
+import { addScene, deleteWithUndo, fitCanvas, fitOnOpen, nextPlaceholder } from './actions'
 import { preview } from './responsive/preview.svelte'
 import { clearToast, lastToast } from '../../dev/src/toasts'
 
@@ -25,6 +25,22 @@ function deck(layoutId: string) {
 }
 const roleOf = (id: string | null) =>
   (editor.page.elements.find((e) => e.id === id) as TextElement | undefined)?.placeholder
+
+it("a deletion's toast goes once Undo would take back something else", () => {
+  deck('title-content')
+  editor.setPagesHidden(true, [0])
+  deleteWithUndo(['free'])
+  const { action, stale } = lastToast()!
+  expect(stale!()).toBe(false)
+  editor.addElements([createText({ id: 'later', text: 'Later' })])
+  expect(stale!()).toBe(true)
+  editor.undo()
+  // the deletion is the last change again
+  expect(stale!()).toBe(false)
+  action!.onClick()
+  expect(editor.page.elements.some((e) => e.id === 'free')).toBe(true)
+  expect(stale!()).toBe(true)
+})
 
 describe('next placeholder', () => {
   it('Ctrl+Enter moves to the next placeholder and adds a slide after the last', () => {

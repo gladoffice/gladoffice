@@ -51,7 +51,7 @@ export const overlays = $state({
 let refusedEdit = false
 
 /** Show a short message; pass an action for things like "Undo". */
-export function toast(message: string, opts: Pick<ToastData, 'action' | 'duration'> = {}) {
+export function toast(message: string, opts: Omit<ToastData, 'text' | 'kind' | 'error'> = {}) {
   if (!refusedEdit) showToast(message, 'info', undefined, opts)
 }
 

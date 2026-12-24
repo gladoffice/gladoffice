@@ -1024,7 +1024,8 @@ async function buildBlock(
   // text renders as a normal paragraph (Word shows its content on the section's
   // last page); its w:sectPr rides along in rawPPr, which mergePPrFormat keeps
   // verbatim on edits, so the section survives regeneration.
-  if (detect.includes('<w:sectPr') && !plainText(detect).trim()) {
+  // (tracked deleted text counts: it is still shown, and Reject brings it back)
+  if (detect.includes('<w:sectPr') && !plainText(detect).trim() && !detect.includes('<w:delText')) {
     // A picture is visible content too: full-bleed covers live in the very
     // paragraph that closes the cover section, and the chip dropped them.
     // Only a plain picture takes this route; charts, diagrams and shape text

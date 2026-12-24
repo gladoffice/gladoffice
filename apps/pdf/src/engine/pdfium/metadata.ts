@@ -50,6 +50,13 @@ export function readMetadata(doc: PdfDocument): Metadata {
   return out;
 }
 
+/** The name of the Info's first entry in name order. */
+export function firstInfoKey(doc: PdfDocument): string | undefined {
+  const { custom, ...meta } = readMetadata(doc);
+  const standard = STANDARD.flatMap(([field, key]) => (meta[field] ? [key] : []));
+  return [...standard, ...Object.keys(custom)].sort()[0];
+}
+
 export function writeMetadata(doc: PdfDocument, meta: Partial<Metadata>): void {
   for (const [field, key] of STANDARD) {
     const v = meta[field];

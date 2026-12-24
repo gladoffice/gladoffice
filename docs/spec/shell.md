@@ -3767,18 +3767,22 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   Notices raised together
   (the warnings of one import, the alerts of one form script) are one toast, one notice
   per line. A toast may carry one action button (the artboard's Undo): the toast then
-  takes the pointer, the button runs the action and closes the toast. A success toast
+  takes the pointer, the button runs the action and closes the toast. An Undo takes back only
+  the change its toast tells of: the toast goes as soon as anything else is changed or undone
+  (`stale`, `toastWithUndo`). A success toast
   shows for 2 s, an info or error one for 4 s, an error with Copy error details for 8 s
   and one with an action for 5 s; a caller may ask for longer (the artboard's missing
   pictures notice, 8 s; spelling's Undo, 10 s). Tests: `the first toast loads the host, which then shows it`, `an error toast is an alert and
 the others are a status`, `a toast shows in the top layer`, `a toast over a modal dialog sits
 inside it, so its button works, and outlives it`, `a toast waits while the keyboard focus is on
 it, then gives the focus back`, `a toast's action button runs
-its action and closes the toast`, `notices raised together are one toast, one per line`
+its action and closes the toast`, `a toast whose Undo would take back a later change goes at
+once, and its button does nothing`, `notices raised together are one toast, one per line`
   (`packages/ui/tests/toast-host.test.ts`); `PDF toasts go through the shared toast`
   (`apps/pdf/tests/app/shared-toast.test.ts`), `SVG toasts go through the shared toast`
   (`apps/svg/src/components/shared-toast.test.ts`), `artboard toasts go through the
-shared toast` (`packages/artboard/src/components/overlays.test.ts`).
+shared toast` (`packages/artboard/src/components/overlays.test.ts`), `a deletion's toast goes once
+Undo would take back something else` (`actions.test.ts`).
 - **Editor toasts wrap.** The shared toast wraps a long message onto more lines instead
   of cutting it off, and stays inside the window with 16 px to spare on each side (a
   390 px phone included). Test: `a long toast wraps and stays inside the window`

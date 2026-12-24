@@ -125,6 +125,28 @@ describe('audio Effects dialog', () => {
     expect(rms((await saved())[0]!)).toBeCloseTo(rms(source), 4)
   })
 
+  it('an edit made while an effect runs stands and the effect says it was not applied', async () => {
+    // seconds 0 to 3, each at its own level; second 1 is cut out
+    const levels = [0.1, 0.2, 0.3, 0.4]
+    await withSound(
+      Float32Array.from({ length: 4 * RATE }, (_, i) => levels[Math.floor(i / RATE)]!),
+    )
+    selectFrames(RATE, 2 * RATE)
+    click('toolbar.delete')
+    const dialog = await effectDialog('effect.noise')
+    selectFrames(0, RATE)
+    click('dialog.effect.takeProfile')
+    click('dialog.effect.apply')
+    // the dialog leaves the editor free: the cut comes back while the effect runs
+    click('quick.undo')
+    await expect
+      .poll(() => dialog.querySelector('[role="alert"]')?.textContent, { timeout: 10000 })
+      .toContain('was not applied')
+    const [out] = await saved()
+    expect(out).toHaveLength(4 * RATE)
+    levels.forEach((level, s) => expect(out![(s + 0.5) * RATE]).toBeCloseTo(level, 3))
+  })
+
   it('Noise reduction cleans the track with the profile taken from the noise alone', async () => {
     // a second of hiss, then the hiss under a tone
     let seed = 7

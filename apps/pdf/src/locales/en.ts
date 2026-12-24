@@ -378,6 +378,7 @@ export const en = {
     'Removes every text and vector object on those pages so nothing can be recovered, at the cost of searchable text.',
   'dialogs.applyRedactions.submit': 'Apply',
   'dialogs.applyRedactions.done': '{count} redaction(s) applied.',
+  'dialogs.applyRedactions.elsewhere': 'The redacted text is still in: {places}',
   'dialogs.removeMetadata.signed':
     'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'New digital ID',

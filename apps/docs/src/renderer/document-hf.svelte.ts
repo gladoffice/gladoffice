@@ -19,7 +19,7 @@ import { nextDocsZoom } from './wheel-zoom'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
-import type { DocumentControllerOptions } from './document-controller.svelte'
+import type { DocumentControllerOptions, StoreUndo } from './document-controller.svelte'
 
 /**
  * Headers and footers per section as the document shows and commits them, the scroll and zoom
@@ -30,6 +30,7 @@ export function createDocumentHf(
   ed: DocumentEditor,
   st: DocumentState,
   panels: DocumentPanels,
+  late: StoreUndo,
 ) {
   const { editor } = ed
   const {
@@ -144,7 +145,7 @@ export function createDocumentHf(
     if (!commit) return false
     // functional: two commits in one turn (Remove Page Numbers on both strips, an
     // editor exit racing an AI set) must both land
-    setSectionHfEdits(commit)
+    late.withStoreUndo(() => setSectionHfEdits(commit))
     return true
   }
 
@@ -159,10 +160,12 @@ export function createDocumentHf(
     // the open editor holds the strip being discarded: it must not commit it anywhere
     if (on) hfEditorRef.current?.discard()
     if (!withHfLink(hfState, si, kind, variant, on)) return
-    setSectionHfEdits(
-      (m) => withHfLink({ ...hfState, edits: m }, si, kind, variant, on)?.edits ?? m,
-    )
-    setHfLinks((l) => withHfLink({ ...hfState, links: l }, si, kind, variant, on)?.links ?? l)
+    late.withStoreUndo(() => {
+      setSectionHfEdits(
+        (m) => withHfLink({ ...hfState, edits: m }, si, kind, variant, on)?.edits ?? m,
+      )
+      setHfLinks((l) => withHfLink({ ...hfState, links: l }, si, kind, variant, on)?.links ?? l)
+    })
   }
 
   const setHfDistance = (si: number, kind: 'header' | 'footer', twips: number) => {
@@ -172,12 +175,14 @@ export function createDocumentHf(
     const cur = (saved >= 0 ? st.sections[saved].settings : undefined) ?? st.section
     if (!cur) return
     const next = { ...cur, [kind === 'header' ? 'headerDist' : 'footerDist']: twips }
-    if (saved >= 0)
-      setSections((prev) => prev.map((s, i) => (i === saved ? { ...s, settings: next } : s)))
-    if (st.sections.length <= 1 || saved < 0 || saved === st.sections.length - 1) {
-      setSection(next)
-      setSectionDirty(true)
-    } else setSectionsDirty((d) => (d.includes(saved) ? d : [...d, saved]))
+    late.withStoreUndo(() => {
+      if (saved >= 0)
+        setSections((prev) => prev.map((s, i) => (i === saved ? { ...s, settings: next } : s)))
+      if (st.sections.length <= 1 || saved < 0 || saved === st.sections.length - 1) {
+        setSection(next)
+        setSectionDirty(true)
+      } else setSectionsDirty((d) => (d.includes(saved) ? d : [...d, saved]))
+    })
   }
 
   $effect(() => {

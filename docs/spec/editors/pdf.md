@@ -239,6 +239,32 @@ field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
   - `the last requested language wins when an earlier locale loads more slowly`
   - `switching back to the current language cancels a pending locale load`
 
+### Page work keeps the page and its form right (audit, 2026-12-24)
+
+- **Crop** measures its margins on what the page shows: its crop box, else its media box, own
+  or inherited from the page tree, unrotated (`getPageBoxes`). Remove crop gives the whole
+  media box back.
+- **Added pages** (Insert, Combine, Replace) bring their form fields and comments whole. The
+  fields of a second copy of a form get names of their own, so two filled copies keep two
+  people's answers (pdf-page-tools.md, Form fields in added pages).
+- **Delete** (also Replace) takes the form fields only the deleted pages showed out of the
+  file, with what was typed in them (`form-remove.ts`); a field with a widget on another page
+  stays, and so does one that never had a widget. The save is a full rewrite that keeps only
+  what the file still refers to, so its bytes hold no deleted value; the form's XFA data,
+  which repeats every value, goes too. Undo brings the page and its fields back. A signed
+  PDF is saved as a new revision to keep its signatures, so its earlier revision still holds
+  the deleted pages and their values.
+- **Properties**: a title or an author set on a PDF that had no Info dictionary is kept by the
+  save, incremental and encrypted ones too (`linkInfo`: PDFium leaves the new dictionary out of
+  the trailer).
+- **Tests** (`apps/pdf/tests/engine/pages.test.ts`): `crops a rotated page that inherits its
+boxes from the page tree`; (`pages-merge-forms.test.ts`): `deleted pages take the values of
+their form fields out of the file`, `a deleted page leaves the fields of its duplicate and of a
+protected PDF whole`, `replacing a page of a form keeps the new field’s name when the old one is
+gone`; (`apps/pdf/tests/app/runDocumentOp.test.ts`): `a deleted page takes its form values out of
+the file, and Undo brings them back`; (`metadata.test.ts`): `keeps the Info set on a PDF that had
+none`.
+
 ### What redaction and Remove metadata take out (review, 2026-12-16)
 
 A privacy command's result must not hold what the user asked to remove, in any copy the
@@ -255,6 +281,17 @@ command line (pdf-agent.md).
   `/NeedsRendering`), so a hybrid form keeps only its AcroForm fields, which redaction
   cleans. A command-line batch continues from that save after each redaction op, so a later
   op that copies a page takes no thumbnail or alternate text along.
+- **Elsewhere**: a redaction removes nothing from the bookmarks, the document properties
+  (title, author, subject, keywords and custom ones), the attached files or other text on the
+  pages, but says where the redacted text still stands (`findTextPlaces`): bookmarks,
+  properties, attachments and the pages by number, never the text itself. The app says it in
+  the toast after Apply, the assistant in the tool's answer, the command line and MCP once for
+  the finished batch as the warning `redacted_text_elsewhere`. It looks for each redacted run
+  of text from two characters on, whatever its case and spacing, and for a title or property of
+  four characters or more that stands whole inside a longer redacted run. **No message does not
+  prove the text is gone**: a part of a redacted line that stands elsewhere among other words,
+  the XMP metadata, text inside an attached Word file or PDF (an attached file is read as plain
+  UTF-8 text, up to 32 MB) and text in pictures are not found.
 - **Areas** must overlap the page's visible area (its crop box, inherited from the page
   tree when the page has none, clipped to the media box: `visibleBox`, in native PDF
   points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
@@ -272,16 +309,18 @@ command line (pdf-agent.md).
   under Remove document metadata while it is ticked; the assistant's and the command
   line's `pdf_metadata_remove`, and `pdf_compress` with `removeMetadata`, refuse a signed
   source, as redaction does.
-- **Tests** (`apps/pdf/tests/engine/redaction-scrub.test.ts`): `redaction drops the
-thumbnail and alternate text of a redacted page and keeps the others`, `redaction scrubs
-every page a removed field's widgets were on`, `a batch that redacts and then copies a page
-keeps no thumbnail of it`, `redaction drops hybrid XFA data`, `rasterizing keeps unrelated annotations and honours the crop box
-origin`, `an area outside the crop box is refused`, `remove metadata drops the XMP and
-rewrites a signed PDF so no revision keeps the old Info`, `remove metadata drops the XMP
-stream`; command line (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses
-metadata removal on a signed source`, `pdf apply refuses an area outside the visible page`;
-  assistant (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses
-metadata removal on a signed source`, `PDF agent refuses an area outside the visible page`.
+- **Tests** (`apps/pdf/tests/engine/redaction-scrub.test.ts`): `redaction drops the thumbnail
+and alternate text of a redacted page and keeps the others`, `redaction scrubs every page a
+removed field's widgets were on`, `a batch that redacts and then copies a page keeps no
+thumbnail of it`, `redaction drops hybrid XFA data`, `a redaction names every place that still
+holds the text`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
+unrelated annotations and honours the crop box origin`, `an area outside the crop box is
+refused`, `remove metadata drops the XMP and rewrites a signed PDF so no revision keeps the
+old Info`, `remove metadata drops the XMP stream`; command line
+  (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
+signed source`, `pdf apply refuses an area outside the visible page`; assistant
+  (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal
+on a signed source`, `PDF agent refuses an area outside the visible page`.
 
 ### PDF ribbon and adding pages (owner decisions, 2026-11-02)
 
