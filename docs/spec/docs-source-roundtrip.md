@@ -412,7 +412,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   after the first take its format; a comment the user keeps after deleting all its text stays
   at that paragraph; a table row written again whole (a paragraph format changed in a cell), a
   nested table and a text box paragraph keep neither (the guard refuses where a field goes);
-  joining the paragraphs of a comment over two paragraphs loses its markers; Enter inside a
+  Enter inside a
   kept field's result writes the field in both paragraphs; two adjacent fields with the same
   code are written as one (refused); a field cut and pasted loses its code (refused); a
   field whose result holds a tracked change, or shares a run with text, is not kept
@@ -446,7 +446,11 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `typing into a table cell keeps a dropdown form field`
   - `an index entry deleted from a paragraph is not written back`
   - `a reference Word wrote on its own line is kept`
-  - `joining the paragraphs of a comment over two paragraphs leaves no unpaired marker`
+  - `joining the paragraphs of a comment over two paragraphs keeps the comment`
+  - `deleting the last paragraph of a comment over several keeps the comment`: the range then
+    ends with the last paragraph left of it; the comment goes only with its first paragraph
+  - `deleting all but the first paragraph of a comment keeps the comment there`
+  - `deleting every paragraph of a comment writes no marker of it`
   - `a simple field result formatted in part writes one field`
   - `a simple field nested in an IF stays in its code`
   - `a field without a result after a finished tracked move is kept`

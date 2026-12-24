@@ -58,6 +58,7 @@ import {
 import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
+import { keepCommentEnds } from './comment-ends'
 
 export { normalizeZoteroFieldParts }
 
@@ -207,7 +208,7 @@ function* savePlanSteps(
 
 function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, SavePlan, void> {
   raiseRevisionIds(highestId(originalBlocks))
-  const zoteroDoc = normalizeZoteroFieldParts(inputDoc)
+  const zoteroDoc = keepCommentEnds(normalizeZoteroFieldParts(inputDoc), originalBlocks)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {
     if (!block.hidden && block.docxIndex !== null) originalByIndex.set(block.docxIndex, block)
