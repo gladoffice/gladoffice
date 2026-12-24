@@ -260,6 +260,18 @@ describe('a deleted paragraph takes with it', () => {
 })
 
 describe('what stays', () => {
+  it('the theme, where a deleted picture has the same relationship id', async () => {
+    const built = await buildDocx({
+      bodyXml: p(run('stays')) + p(blip('p1')),
+      extraRels: rel('p1', 'theme', 'theme/theme9.xml') + rel('p1', 'image', 'media/note.png'),
+      extraParts: [{ path: 'word/theme/theme9.xml', xml: '<x/>', contentType: 'x/y' }],
+      binaryParts: [picture('note')],
+    })
+    const names = [...(await without(built, [1])).keys()]
+    expect(names).toContain('word/theme/theme9.xml')
+    expect(names).not.toContain('word/media/note.png')
+  })
+
   it.each([
     ['a percent-encoded target', 'media/no%74e.png', 'media/note.png', 'media/note.png'],
     ['a percent-encoded part name', 'media/a%20b.png', 'media/a%20b.png', 'media/a%20b.png'],
