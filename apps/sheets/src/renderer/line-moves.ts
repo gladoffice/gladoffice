@@ -58,7 +58,7 @@ import {
   FILTER_MUTATIONS,
   NOTE_MUTATIONS,
 } from './app-constants'
-import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import type { UniverRuntime } from './univer-state'
 
 /** The parameters of the mutations that only follow rows or columns: Undo and Redo run the
  *  same objects again. */
@@ -326,19 +326,14 @@ function moveTables(injector: Injector, unitId: string, subUnitId: string, move?
     const put = (range: IRange): IMutationInfo[] =>
       to === from ? [] : [{ id: MoveTableMutation.id, params: { ...at, range } }]
     const area = parseRange(to)
-    return { area, redos: put(area), undos: put(range) }
+    return { was: range, area, redos: put(area), undos: put(range) }
   })
 }
 
-/** Whether a filter on the sheet is its own; a table's goes along with its table, never edited. */
-export const ownsFilter = ({ filterOrigins }: LazyWorkbookState, sheetId: string): boolean =>
-  filterOrigins.get(sheetId)?.origin !== 'table'
-
-/** Whether a dragged block would lay a table over another or the sheet's own filter, which no file
- *  can hold. */
+/** Whether a dragged block would lay a table over another or the sheet's filter, which no file can
+ *  hold; one that already stands there, as a filter does in its table, may. */
 export function laysTableOnTable(
   { univer, univerAPI }: UniverRuntime,
-  state: LazyWorkbookState,
   info: ICommandInfo,
   sheetId: string,
 ) {
@@ -346,11 +341,13 @@ export function laysTableOnTable(
   const move = moveOfCommand(info, sheetId, String)
   const tables = moveTables(univer.__getInjector(), workbook.getId(), sheetId, move)
   if (!move || tables.length === 0) return false
-  const areas = tables.map(({ area }) => area)
+  const places = tables.map(({ was, area }) => [was, area] as const)
   const filter = workbook.getSheetBySheetId(sheetId)?.getFilter()?.getRange().getA1Notation()
-  if (filter && ownsFilter(state, sheetId))
-    areas.push(parseRange(moveRange(filter, sheetId, move) ?? filter))
-  return areas.some((a, at) => areas.slice(at + 1).some((b) => areasOverlap(a, b)))
+  if (filter)
+    places.push([parseRange(filter), parseRange(moveRange(filter, sheetId, move) ?? filter)])
+  return places.some(([was, is], at) =>
+    places.slice(at + 1).some(([b, now]) => areasOverlap(is, now) && !areasOverlap(was, b)),
+  )
 }
 
 const isRule = ({ id }: IMutationInfo): boolean => CF_MUTATIONS.has(id) || DV_MUTATIONS.has(id)

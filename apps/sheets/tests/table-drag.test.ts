@@ -2,6 +2,8 @@
 // docs/spec/editors/spreadsheet.md, Moved blocks: a table dragged whole goes along on the
 // screen and in the file; a part of one stays, and no table lands on another.
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
+import { ICommandService } from '@univerjs/core'
+import { SmartToggleSheetsFilterCommand } from '@univerjs/sheets-filter'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
@@ -229,6 +231,32 @@ describe('the filter of the sheet', () => {
     await drag('A1:D10', 'A13:D22')
     f.worksheet.getFilter()!.remove()
     expect(await inFile()).toBe('undefined ')
+  })
+
+  it('switched on inside a table keeps no drag from the sheet, and goes along with that table', async () => {
+    f = await editWorkbook(client, madeWorkbook())
+    f.worksheet.getRange('F1:G3').setValues([
+      ['Region', 'Sum'],
+      ['North', 4],
+      ['South', 5],
+    ])
+    await f.runOps([{ op: 'add_table', sheetId: 'data', range: 'F1:G3', name: 'Regions' }] as never)
+    f.runtime.univer
+      .__getInjector()
+      .get(ICommandService)
+      .registerCommand(SmartToggleSheetsFilterCommand)
+    f.select('F2')
+    await f.command(SmartToggleSheetsFilterCommand.id)
+    const before = f.messages.length
+    await drag('A2:A3', 'C15:C16')
+    expect(f.worksheet.getRange('C15').getValue()).toBe(20)
+    expect(shown()).toBe('F1:G3 ')
+    await drag('F1:G3', 'F12:G14')
+    expect([shown(), ...onScreen()]).toEqual(['F12:G14 ', 'F12:G14 Region,Sum'])
+    expect(f.messages.slice(before)).toEqual([])
+    const { sheet, tables } = await saved()
+    expect(sheet).not.toContain('<autoFilter')
+    expect(tables).toEqual([['F12:G14', 'F12:G14', 'Region', 'Sum']])
   })
 
   it('and a table are not laid over each other, and go along together', async () => {
