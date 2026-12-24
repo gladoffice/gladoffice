@@ -131,6 +131,13 @@ build." in the user's language: on open in the tab's failure panel, on save as t
 save failure. Runtime, deployment, fidelity corpus and licensing of the converter
 remain with its package.
 
+**OpenDocument text.** Word has no hidden sections or paragraphs, and LibreOffice writes theirs
+to `.docx` as text to read. The converter package therefore turns the text of a section that is
+hidden (`text:display="none"`, or a condition that held when the file was saved) and of a hidden
+paragraph into hidden text before it converts an `.odt`, for every caller: Docs does not show
+it, and a save writes hidden text back. The section itself goes, and with it the hiding of what
+is not text in it (a picture, a frame), so the section is named.
+
 Acceptance criteria:
 
 - `Docs formats resolve source extensions and MIME types without guessing unknown files`
@@ -166,6 +173,7 @@ Acceptance criteria:
 - `Docs browser entry lists its save formats only once the converter has answered`
 - `Docs browser entry reports conversion progress to the saving shell`
 - `Docs browser entry reports an unavailable converter when opening odt, rtf and doc`
+- `the text of a hidden section and of a hidden paragraph stays hidden`
 
 ## Shell format routing
 
