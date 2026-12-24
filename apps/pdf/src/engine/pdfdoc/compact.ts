@@ -22,7 +22,7 @@ function fail(): never {
 }
 const white = { test: (ch: string) => ch === '\0' || /[\t\n\f\r ]/.test(ch) };
 const delimiter = { test: (ch: string) => white.test(ch) || '()<>[]{}/%'.includes(ch) };
-const name = (raw: string) =>
+export const name = (raw: string) =>
   raw
     .slice(1)
     .replace(/#([a-f\d]{2})/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)));
@@ -133,6 +133,8 @@ export interface CanonicalPdf {
   object(num: number): { value: Value; stream?: Uint8Array; gen: number };
 }
 
+export const parseValue = (source: string): Value => new Reader(source, 0).value();
+
 export function resolveValue(pdf: CanonicalPdf, value: Value | undefined): Value | undefined {
   const seen = new Set<number>();
   while (value?.kind === 'ref') {
@@ -143,6 +145,13 @@ export function resolveValue(pdf: CanonicalPdf, value: Value | undefined): Value
     value = object.value;
   }
   return value;
+}
+
+/** The resources a page or form draws from, a page's also from the page tree. */
+export function resourcesOf(pdf: CanonicalPdf, object: Value): Value | undefined {
+  let holder: Value | undefined = object;
+  while (holder && !get(holder, 'Resources')) holder = resolveValue(pdf, get(holder, 'Parent'));
+  return holder && get(holder, 'Resources');
 }
 
 /** The object numbers of the pages in the page tree. */
@@ -179,10 +188,12 @@ export function compactRedactedPdf(bytes: Uint8Array, removed: ReadonlySet<numbe
 }
 
 function parseCanonical(bytes: Uint8Array) {
-  const src = toLatin1(bytes);
-  const start = /startxref\s+(\d+)\s+%%EOF\s*$/.exec(src);
+  // nearly all of a large file is its streams: only what stands around them becomes text
+  const text = (from: number, to = bytes.length) => toLatin1(bytes.subarray(from, to));
+  const start = /startxref\s+(\d+)\s+%%EOF\s*$/.exec(text(Math.max(0, bytes.length - 1024)));
   if (!start) fail();
-  const reader = new Reader(src, Number(start[1]));
+  const src = text(Number(start[1]));
+  const reader = new Reader(src);
   reader.expect('xref');
   const offsets = new Map<number, { offset: number; gen: number }>();
   while (true) {
@@ -218,33 +229,49 @@ function parseCanonical(bytes: Uint8Array) {
     if (!entry) return { value: { kind: 'atom', raw: 'null' }, gen: 0 };
     if (entry.offset <= 0 || parsing.has(num)) fail();
     parsing.add(num);
-    const r = new Reader(src, entry.offset);
-    if (r.integer() !== num || r.integer() !== entry.gen) fail();
-    r.expect('obj');
-    const value = r.value();
-    r.space();
-    let stream: Uint8Array | undefined;
-    if (src.startsWith('stream', r.at)) {
-      if (value.kind !== 'dict') fail();
-      r.at += 6;
-      if (src[r.at] === '\r') r.at++;
-      if (src[r.at++] !== '\n') fail();
-      let length = get(value, 'Length');
-      if (length?.kind === 'ref') length = object(length.num).value;
-      if (length?.kind !== 'atom' || !/^\d+$/.test(length.raw)) fail();
-      const size = Number(length.raw);
-      if (!Number.isSafeInteger(size) || r.at + size > src.length) fail();
-      stream = bytes.subarray(r.at, r.at + size);
-      r.at += size;
-      r.expect('endstream');
+    let result: ReturnType<typeof read> = null;
+    for (let size = 1024; !result; size *= 8) {
+      const end = entry.offset + size;
+      try {
+        result = read(num, entry, end);
+      } catch (error) {
+        // it may only have been cut off: more text says
+        if (end >= bytes.length) throw error;
+      }
     }
-    r.expect('endobj');
-    const result = { value, stream, gen: entry.gen };
     parsed.set(num, result);
     parsing.delete(num);
     return result;
   };
-  return { src, offsets, trailer, object };
+  /** The object as the text up to `end` has it, or null when that may stop inside it. */
+  const read = (num: number, { offset, gen }: { offset: number; gen: number }, end: number) => {
+    let r = new Reader(text(offset, end));
+    if (r.integer() !== num || r.integer() !== gen) fail();
+    r.expect('obj');
+    const value = r.value();
+    r.space();
+    // the longest that follows: endobj, or stream and the end of its line
+    if (end < bytes.length && r.at + 16 > r.src.length) return null;
+    let stream: Uint8Array | undefined;
+    if (r.src.startsWith('stream', r.at)) {
+      if (value.kind !== 'dict') fail();
+      r.at += 6;
+      if (r.src[r.at] === '\r') r.at++;
+      if (r.src[r.at++] !== '\n') fail();
+      let length = get(value, 'Length');
+      if (length?.kind === 'ref') length = object(length.num).value;
+      if (length?.kind !== 'atom' || !/^\d+$/.test(length.raw)) fail();
+      const from = offset + r.at;
+      const to = from + Number(length.raw);
+      if (!Number.isSafeInteger(to) || to > bytes.length) fail();
+      stream = bytes.subarray(from, to);
+      r = new Reader(text(to, to + 256));
+      r.expect('endstream');
+    }
+    r.expect('endobj');
+    return { value, stream, gen };
+  };
+  return { src: text(0, 1024), offsets, trailer, object };
 }
 
 /** Read-only view of PDFium's canonical output (e.g. to follow /AcroForm /CO). */

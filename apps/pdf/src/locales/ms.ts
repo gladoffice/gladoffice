@@ -224,6 +224,8 @@ export default {
     '"{name}" menggunakan pengendali keselamatan yang tidak disokong.',
   'dialogs.error.outOfMemory':
     '"{name}" terlalu besar untuk dibuka dengan memori yang ada. Tutup tab lain dan cuba lagi.',
+  'dialogs.error.tooLarge':
+    'Hasilnya akan menjadi terlalu besar untuk disimpan, jadi tiada apa-apa diubah. Pisahkan PDF dan cuba lagi dengan bahagian-bahagiannya.',
   'dialogs.error.unexpected': 'Ini tidak dapat diselesaikan. Cuba lagi.',
   'dialogs.error.copyNotAllowed':
     'Tetapan kebenaran PDF ini tidak membenarkan halamannya disalin tanpa kata laluan pemilik.',
@@ -385,8 +387,11 @@ export default {
     'Mengalih keluar semua objek teks dan vektor pada halaman tersebut supaya tiada apa-apa dapat dipulihkan, tetapi teks tidak lagi boleh dicari.',
   'dialogs.applyRedactions.submit': 'Gunakan',
   'dialogs.applyRedactions.done': '{count} bahagian kandungan dipadam.',
+  'dialogs.applyRedactions.pictures':
+    'Ditukar kepada imej kerana terdapat tanda di situ yang menyentuh lebih daripada teks biasa dan garisan: halaman {pages}',
+  'dialogs.applyRedactions.removed': 'Medan borang dan komen yang turut dialih keluar: {items}',
   'dialogs.applyRedactions.elsewhere': 'Teks yang dipadam masih terdapat dalam: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
   'dialogs.removeMetadata.signed':
     'PDF ini telah ditandatangani secara digital. Jika metadata dialih keluar, seluruh fail akan ditulis semula dan semua tandatangan akan menjadi tidak sah.',
   'dialogs.createId.title': 'ID digital baharu',

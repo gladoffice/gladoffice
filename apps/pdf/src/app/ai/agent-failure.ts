@@ -7,6 +7,7 @@ export interface PdfAgentPermissions {
   copy: boolean;
   annotate: boolean;
   fillForms: boolean;
+  assemble: boolean;
 }
 
 /** A refusal whose fixed, application-written message reaches the model (or the CLI). */

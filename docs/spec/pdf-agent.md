@@ -25,8 +25,9 @@ no receipt and no reservation.
 | `pdf_metadata_read`, `pdf_decorations_list`                | copy            | read                                              |
 | `pdf_fields_list`, `pdf_notes_list`, `pdf_images_list`     | copy            | read                                              |
 | `pdf_navigate`                                             | copy            | scrolls the view only                             |
-| `pdf_pages_rotate`, `_delete`, `_insert_blank`             | modify          | source edit (`pageActions`)                       |
-| `pdf_pages_duplicate`, `_reorder`, `_reverse`, `_resize`   | modify          | source edit (`pageActions`)                       |
+| `pdf_pages_rotate`, `_delete`, `_insert_blank`             | assemble        | source edit (`pageActions`)                       |
+| `pdf_pages_duplicate`, `_reorder`, `_reverse`              | assemble        | source edit (`pageActions`)                       |
+| `pdf_pages_resize`                                         | modify          | source edit (`pageActions`)                       |
 | `pdf_metadata_set`, `pdf_watermark_add`                    | modify          | source edit                                       |
 | `pdf_header_footer_add`, `pdf_decoration_remove`           | modify          | source edit (`decorationActions`)                 |
 | `pdf_text_replace`, `pdf_redact_text`                      | modify (+ copy) | source edit                                       |
@@ -40,7 +41,7 @@ no receipt and no reservation.
 | `pdf_fields_reset`                                         | fillForms       | source edit (`formActions.reset`)                 |
 | `pdf_fields_flatten`                                       | modify          | source edit (`formActions.flatten`)               |
 | `pdf_signature_place`                                      | annotate        | source edit (attachment picture)                  |
-| `pdf_pages_insert_file`, `pdf_pages_replace`               | modify          | source edit (attached PDF)                        |
+| `pdf_pages_insert_file`, `pdf_pages_replace`               | assemble        | source edit (attached PDF)                        |
 | `pdf_pages_crop`                                           | modify          | source edit (`pageActions.crop`)                  |
 | `pdf_pages_extract`, `pdf_pages_split`                     | copy            | new unsaved tabs (only with `openNew`)            |
 | `pdf_text_insert`, `pdf_image_insert`, `_replace`          | modify          | source edit (edit-mode commands)                  |
@@ -66,6 +67,9 @@ PDF allows annotating and the capture kept its native character range (the
 PDF's own Ask AI capture does), also `pdf_markup_selection`. Page-wide
 tools are not offered in such a run and are refused if called. A tool the
 current permissions do not allow is left out of the catalog and refused.
+`assemble` is given by the permission to change the PDF or the one to assemble its pages
+(`userPermissions`; editors/pdf.md, page buttons): `PDF agent moves the pages of an assemble-only
+PDF and is offered no other edit` (`apps/pdf/tests/app/pdf-agent-page-files.test.ts`).
 
 Page numbers are one-based at the boundary and converted once. Every input is
 checked against its schema by the PDF host: unknown or missing properties, page
@@ -255,8 +259,8 @@ whose contents are locked, and may move it`). `pdf_annotation_update` changes
     outline).
 - **Redaction areas** (`redaction-executor.ts`): `pdf_redact_area` marks one or more
   rectangles (at most 50, on any pages) as Redact area does and applies them in the
-  same history entry (`markAreaRedaction`, `applyRedactions` on a private copy,
-  without rasterizing); like text redaction it refuses pending manual marks and a
+  same history entry (`markAreaRedaction`, `applyRedactions` on a private copy); the answer
+  names the pages that became pictures, as a mark touches more than plain text and lines; like text redaction it refuses pending manual marks and a
   signed source. `pdf_redactions_apply` is Apply redactions
   (`protectActions.applyRedactions`, the dialog's `rasterizePages` choice, default
   off) on the marks the user drew; it refuses when there are none and on a signed
@@ -279,8 +283,14 @@ whose contents are locked, and may move it`). `pdf_annotation_update` changes
   keeps its target (`renaming one bookmark leaves the others byte for byte`, `adding, deleting
 and indenting a bookmark leave the others byte for byte`, in
   `apps/pdf/tests/engine/navigation.test.ts`). A bookmark that opens another file has no page
-  here (`a bookmark to a page of another PDF is no page of this one`); one the panel moves still
-  opens it (`a bookmark that opens another file still does when it moves in the outline`). A level may go at most one
+  here (`a bookmark to a page of another PDF is no page of this one`); one that moves still
+  opens it, also from the assistant's list, which does not name the file (`a bookmark that opens another file still does when it moves in the outline`).
+  PDFium cannot move a bookmark, so one that moves is made anew and each full save gives it
+  every entry the old one had (`finishOutline`); it also counts every `/Count` again
+  (`a moved bookmark keeps its target, colour, style and open state, and the counts follow`).
+  In a protected PDF a target that holds a string (a named place, a web or file link) is PDFium's
+  rewrite of it (`bookmarks moved one after another, and in a protected PDF, keep their
+colour`). A signed PDF, saved as an incremental update, keeps page and position only. A level may go at most one
   deeper than the previous item, and links are limited to http, https and
   mailto (its check, `file-ops.ts`, is the command line's too). `pdf_links_list`
   (one-based pages), `pdf_attachments_list` and `pdf_security_read` give the items
@@ -559,22 +569,27 @@ under its own name`.
 extract over its own input given as --out`), and returns its actual path as `output_path`. `--dry-run` runs every op in memory and
   writes nothing.
 - **Encrypted** sources take `--password`; edits keep the encryption, and a signed
-  source is saved incrementally, as in the app. Reorder refuses an encrypted source, as
-  the app's Reorder does.
+  source is saved incrementally, as in the app. Reorder and
+  reverse move the pages inside an encrypted source, as the app does (`an assemble-only PDF takes
+page moves and refuses text edits`, `apps/pdf/tests/engine/headless-edits.test.ts`).
 - **Redaction** (P3). A file has no pending marks of the user's, so each op is one step:
   `pdf_redact_text {page, find} | {targets}` runs `redactExactText` (mark and apply) per
-  target in order, which reopens its result and refuses when any character outside the phrase
-  moved or went; `pdf_redact_area {areas}` marks the areas and applies them
-  (`applyRedactions`, not rasterized); `pdf_redactions_apply {rasterizePages?}` applies the
+  target in order, which refuses when any character outside the phrase would move or go, and
+  reopens its result to check that (on a page that became a picture nothing can move); `pdf_redact_area {areas}` marks the areas and applies them
+  (`applyRedactions`); `pdf_redactions_apply {rasterizePages?}` applies the
   Redact marks already saved in the file (drawn in the editor and saved, or by another
   program) and refuses when there are none. Text and area redaction refuse a file with saved
   marks (apply them first), as the app refuses pending marks. Every applied redaction, in the
   app and in a batch, leaves the usual black box over each region it removed (trial,
   2026-12-11; `applyRedactions`), so a reader sees that something was taken out; there is no
   option to leave the space blank. Redacted text that still stands in the bookmarks, the
-  properties, an attached file or on a page is named by its place, never removed: in the
-  tool's answer, and in a batch as the warning `redacted_text_elsewhere` (editors/pdf.md, What redaction and
-  Remove metadata take out). A phrase `pdf_redact_text` cannot find names itself and
+  properties, the XMP metadata, an attached file or on a page is named by its place, never removed,
+  and a place that was not surely read is named as not searched: in the
+  tool's answer, and in a batch as the warning `redacted_text_elsewhere`. A page whose marks touch more
+  than plain text and lines becomes a picture with searchable text: the warning
+  `redacted_page_became_picture` names it by its number at that op (editors/pdf.md, What redaction and
+  Remove metadata take out). Form fields and notes that a mark touches or that hold the text as whole words go too: the
+  warning `redacted_fields_and_notes` names the fields, and the pages of the notes. A phrase `pdf_redact_text` cannot find names itself and
   the page and says why: not in the page's text, in the value of a named form field (a filled
   value is not page text: flatten the form first, `pdf_fields_flatten`, or redact the field's
   area, `pdf_redact_area`), or found more than once (give more of the text around it). Tests

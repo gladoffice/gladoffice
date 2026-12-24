@@ -136,7 +136,7 @@ it('text box tool places a default-size box with the style fill and opens its ed
   expect(annotationStore.getState().editing).toMatchObject({ pageIndex: 0, name: box.name });
   expect(rgbToHex((await saved())[0]!.interiorColor)).toBe('#fff3c4');
   // the fill PDFium draws (/C); without a callout line the border takes the text colour
-  expect(savedText()).toMatch(/\/C\[ 1 \.95294118 \.76862746\]/);
+  expect(savedText()).toMatch(/\/C ?\[ ?1 \.95294118 \.76862746\]/);
   expect(rgbToHex((await saved())[0]!.color)).toBe('#000080');
   expect(await undoDocumentOp()).toBe(true);
   expect(live()).toHaveLength(0);
@@ -158,7 +158,7 @@ it('callout tool draws a box in the picked fill and stroke with a leader line', 
   expect(text).toMatch(/\/IT\s*\/FreeTextCallout/);
   expect(text).toMatch(/\/CL\s*\[/);
   // PDFium fills a FreeText with its /C
-  expect(text).toMatch(/\/C\[ 1 \.95294118 \.76862746\]/);
+  expect(text).toMatch(/\/C ?\[ ?1 \.95294118 \.76862746\]/);
   expect(await undoDocumentOp()).toBe(true);
   expect(live()).toHaveLength(0);
   // without a fill the box stays clear
@@ -166,7 +166,7 @@ it('callout tool draws a box in the picked fill and stroke with a leader line', 
   drag(layer, [200, 100], [380, 160]);
   await committed(1);
   expect((await saved())[0]!.interiorColor).toBeNull();
-  expect(savedText()).not.toMatch(/\/C\[/);
+  expect(savedText()).not.toMatch(/\/C ?\[/);
 });
 
 it('ellipse, line and arrow tools draw their shapes from the drag', async () => {

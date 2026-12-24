@@ -17,6 +17,7 @@ import {
 } from '@/engine/pdfium/forms';
 import { readUtf16 } from '@/engine/pdfium/memory';
 import { extractPageText } from '@/engine/pdfium/text';
+import { formattedNumber } from '@/engine/forms/number-format';
 import { runCalculations } from '@/engine/forms/scripts';
 import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import { drawUndrawnText } from '@/engine/pdfium/undrawn-text';
@@ -216,6 +217,114 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
       // the value the file had only asked readers to draw
       expect((await ink(bytes, 602, 618)).length).toBeGreaterThan(10);
     }
+  });
+
+  it('the length limit of a field does not cut its formatted number', async () => {
+    const amount = (name: string, more: string) =>
+      widget(
+        '50 600 300 620',
+        `${name} /DA (/Helv 12 Tf 0 g) /V (12345) ${more} /AA << /F << /S /JavaScript /JS (AFNumber_Format\\(2, 0, 0, 0, "", true\\);) >> >>`,
+      );
+    const source = form(
+      [
+        textField('50 700 300 720'),
+        amount('/FT /Tx /T (A)', '/MaxLen 5'),
+        // a comb has a cell for each typed character
+        amount('/FT /Tx /T (B)', '/MaxLen 5 /Ff 16777216'),
+        // the limit of its parent, which PDFium does not tell
+        amount('/Parent 40 0 R', ''),
+      ],
+      '/NeedAppearances true',
+      '',
+      [{ num: 40, body: '<< /FT /Tx /T (C) /V (12345) /MaxLen 5 /Kids [33 0 R] >>' }],
+    );
+    const op = { op: 'pdf_fields_set', page: 1, fieldIndex: 1, name: 'F', value: '山田太郎' };
+    const result = await applyPdfOps(source, [op], { readFile: readFileSync });
+    if (!result.ok) throw new Error(JSON.stringify(result.failure));
+    const doc = await PdfDocument.open(result.bytes!);
+    const drawn = [2, 3, 4].map((index) =>
+      [...appearance(doc, 0, index).matchAll(/\((.*)\) Tj/g)].map((match) => match[1]).join(''),
+    );
+    expect(drawn).toEqual(['12,345.00', '12345', '12345']);
+    expect(readFields(doc, 0)[2]).toMatchObject({ value: '12345', maxLen: 5 });
+    doc.dispose();
+  });
+
+  it('a form whose fields are all drawn again keeps the number format of the others', async () => {
+    const amount = (name: string, value: string, script: string) =>
+      widget(
+        '50 600 300 620',
+        `/FT /Tx /T (${name}) /DA (/Helv 12 Tf 0 g) /V (${value}) /AA << /F << /S /JavaScript /JS (${script}) >> >>`,
+      );
+    const source = form(
+      [
+        textField('50 700 300 720'),
+        amount('A', '1234.5', 'AFNumber_Format\\(2, 0, 0, 0, "$", true\\);'),
+        amount('B', '0.075', 'AFPercent_Format\\(1, 0\\);'),
+        amount('C', '1234.5', 'custom\\(\\);'),
+      ],
+      '/NeedAppearances true',
+    );
+    const op = { op: 'pdf_fields_set', page: 1, fieldIndex: 1, name: 'F', value: '山田太郎' };
+    const result = await applyPdfOps(source, [op], { readFile: readFileSync });
+    if (!result.ok) throw new Error(JSON.stringify(result.failure));
+    const doc = await PdfDocument.open(result.bytes!);
+    expect([2, 3, 4].map((index) => appearance(doc, 0, index))).toEqual([
+      expect.stringContaining('($1,234.50) Tj'),
+      expect.stringContaining('(7.5%) Tj'),
+      expect.stringContaining('(1234.5) Tj'),
+    ]);
+    expect(readFields(doc, 0).map((field) => field.value)).toEqual([
+      '',
+      '山田太郎',
+      '1234.5',
+      '0.075',
+      '1234.5',
+    ]);
+    doc.dispose();
+  });
+
+  it.each([
+    ['1234567.891', '2, 0, 0, 0, "", true', '1,234,567.89'],
+    ['1234.5', '2, 1, 0, 0, "", true', '1234.50'],
+    ['1234.5', '2, 2, 0, 0, " \\u20ac", false', '1.234,50 €'],
+    ['1234,5', '2, 3, 0, 0, "", false', '1234,50'],
+    ['1234.5', '0, 4, 0, 0, "CHF ", true', "CHF 1'235"],
+    ['-1234.5', '2, 0, 0, 0, "$", true', '-$1,234.50'],
+    ['-1234.5', '2, 0, 1, 0, "$", true', '-$1,234.50'],
+    ['-1234.5', '2, 0, 3, 0, "$", true', '($1,234.50)'],
+    // which amount this is, only Acrobat says
+    ['1.500', '2, 2, 0, 0, "", true', '1.500'],
+    ['about 5', '2, 0, 0, 0, "$", true', 'about 5'],
+    ['', '2, 0, 0, 0, "$", true', ''],
+  ])('the value %s with AFNumber_Format(%s) shows %s', (value, args, shown) => {
+    expect(formattedNumber(value, `AFNumber_Format(${args});`)).toBe(shown);
+  });
+
+  it('a field whose font the form does not define shows its text in any script', async () => {
+    // a form without resources: /DR becomes a key no reader knows
+    const text = (bytes: Uint8Array) => new TextDecoder('latin1').decode(bytes);
+    const source = text(form([textField('50 700 300 720', '/DA (/Foo 12 Tf 1 0 0 rg)')]));
+    const bare = Uint8Array.from(source.replace('/DR', '/XR'), (c) => c.charCodeAt(0));
+    for (const value of ['Jane', '山田太郎']) {
+      const ops = [{ op: 'pdf_fields_set', page: 1, fieldIndex: 1, name: 'F', value }];
+      const result = await applyPdfOps(bare, ops, { readFile: readFileSync });
+      if (!result.ok) throw new Error(JSON.stringify(result.failure));
+      expect(await shown(result.bytes!)).toBe(letters(value));
+      const doc = await PdfDocument.open(result.bytes!);
+      expect(readFields(doc, 0)[1]).toMatchObject({
+        ...{ value, fontSize: 12, textColor: { r: 255, g: 0, b: 0 } },
+      });
+      doc.dispose();
+    }
+  });
+
+  it('a resized check box keeps the font of its tick', async () => {
+    const box = widget('50 700 70 720', '/FT /Btn /T (F) /V /Yes /AS /Yes /DA (/ZaDb 0 Tf 0 g)');
+    const doc = await PdfDocument.open(form([box]));
+    updateField(doc, 0, 1, { rect: { left: 50, bottom: 700, right: 80, top: 730 } });
+    expect(new TextDecoder('latin1').decode(doc.save())).toContain('(/ZaDb 0 Tf 0 g)');
+    doc.dispose();
   });
 
   it('a field carries its own characters only, not those of the fields before it', async () => {

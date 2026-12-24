@@ -263,7 +263,7 @@ export const pageActions = {
 
   /** Save selected pages as a new PDF (or one file per page inside a ZIP). */
   async extract(indices: number[], separate = false) {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     const { name } = source;
     let left: NotCopied[] = [];
@@ -289,7 +289,7 @@ export const pageActions = {
   },
 
   async split(mode: { every: number } | { ranges: number[][] }) {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     const { name } = source;
     let left: NotCopied[] = [];
