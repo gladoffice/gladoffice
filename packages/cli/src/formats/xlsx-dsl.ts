@@ -6,6 +6,8 @@ import {
   parseRange,
   rangeAddresses,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { regionLocale } from '@gladoffice/platform/region'
+import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { SheetVisual } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
@@ -411,6 +413,8 @@ export async function runWorkbookDsl(
               : normalized.op === 'subtotal'
                 ? expandSubtotal(normalized, adapter.getSnapshot())
                 : [normalized]
+    // no await from here to the sort: a conversion running beside it sets its own region
+    setSortLocale(regionLocale())
     const labelsBefore = labels.length
     for (const op of expanded) {
       ops.push(op)

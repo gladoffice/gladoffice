@@ -9,7 +9,7 @@ import { touchedTopLevelBlocks } from './touched-blocks'
 
 // Font fallback cannot select a script when the Latin face itself covers CJK.
 // Decorations keep the text/runs intact, including undo, copying and DOCX export.
-const eastAsianText =
+export const eastAsianText =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Bopomofo}\u3000-\u303f\uff01-\uff60\uffe0-\uffee]+/gu
 
 const attrs = {

@@ -1,13 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 // Header and Footer (docs/spec/editors.md, Header and Footer).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { layoutElements, builtinLayouts } from '../layouts/layouts'
-import { createDocument, createPage } from '../utils/factory'
+import { createDocument, createPage, createText } from '../utils/factory'
 import { withPageNumber } from '../text/field'
 import type { TextElement } from '../types'
 import { applyFooter, footerOf } from './footer'
 
 describe('header and footer', () => {
+  it("a date field shows its own format in the Region's language", () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 24, 9, 34, 5), toFake: ['Date'] })
+    let region = 'DE'
+    vi.stubGlobal('localStorage', { getItem: () => region })
+    try {
+      const shown = (fieldType?: string) =>
+        withPageNumber({ ...createText({ text: '' }), field: 'date', fieldType }, 1).text
+      expect(shown()).toBe('24.12.2026')
+      expect(shown('datetime2')).toBe('Donnerstag, 24. Dezember 2026')
+      expect(shown('datetime4')).toBe('24. Dezember 2026')
+      expect(shown('datetime11')).toBe('09:34:05')
+      region = 'TH'
+      expect(shown('datetime1')).toBe('24/12/2026')
+    } finally {
+      vi.unstubAllGlobals()
+      vi.useRealTimers()
+    }
+  })
+
   it('header and footer boxes go on every slide but the title', () => {
     const doc = createDocument({ width: 1920, height: 1080 })
     doc.kind = 'deck'

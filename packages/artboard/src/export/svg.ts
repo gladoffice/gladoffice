@@ -954,6 +954,6 @@ export async function exportSvg(
       files[`${String(i + 1).padStart(2, '0')}-${slugs[i]}.svg`] = strToU8(await page(i))
     blob = await (await import('./glad-package')).zipOffPage(files)
   }
-  onMissingFonts?.([...missing].sort((a, b) => a.localeCompare(b)))
+  onMissingFonts?.([...missing].sort((a, b) => a.localeCompare(b, 'en')))
   return blob
 }

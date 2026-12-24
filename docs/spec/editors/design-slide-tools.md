@@ -7,7 +7,7 @@ Part of [editors.md](../editors.md).
 ### Header and Footer (Slides P3)
 
 - **Insert › Header & Footer** (the Text panel): Date and time, updating automatically
-  (today, in the reader's format) or fixed (text as typed); Slide number; Footer (text);
+  (today, in the Region's format) or fixed (text as typed); Slide number; Footer (text);
   Don't show on title slide. **Apply** sets the current slide, **Apply to All** every
   slide; a box switched off is removed.
 - **Model:** the three boxes are text elements with `footer` (date, text, number) at
