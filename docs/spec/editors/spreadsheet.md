@@ -712,7 +712,8 @@ last column (XFD) are LET names, not a column range`.
 
   Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
 GladOffice keep their values` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
-by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Region` (`lazy-find.test.ts`).
+by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Region`,
+  `letters that grow in lower case do not shift the replacement` (`lazy-find.test.ts`).
 
   CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
   found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes

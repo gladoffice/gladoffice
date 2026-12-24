@@ -28,6 +28,7 @@ import {
 import { CellValueType, IUniverInstanceService } from '@univerjs/core'
 import { FormulaDataModel } from '@univerjs/preset-sheets-core'
 import { Subject, type Subscription } from 'rxjs'
+import { replaceOccurrences } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { FILE_READ_BATCH_CELLS, MAX_SCAN_CELLS } from './workbook-scan'
 import { scalarToText } from './find-replace-session'
 import { getLang, t } from './i18n/locale'
@@ -948,24 +949,10 @@ function readReplacements(model: FindModel, date1904: boolean): void {
   }
 }
 
-/// Substring replacement honoring the query's case sensitivity, replacing
-/// every occurrence like Excel's Replace All.
+/// Every occurrence replaced, like Excel's Replace All, by the query's case sensitivity.
 function replaceAllOccurrences(text: string, query: IFindQuery, replaceString: string): string {
-  const needle = preprocessNeedle(query)
-  if (!needle) return text
-  const haystack = query.caseSensitive === true ? text : text.toLowerCase()
-  let result = ''
-  let cursor = 0
-  for (;;) {
-    const index = haystack.indexOf(needle, cursor)
-    if (index < 0) {
-      result += text.slice(cursor)
-      break
-    }
-    result += text.slice(cursor, index) + replaceString
-    cursor = index + needle.length
-  }
-  return result
+  const matchCase = query.caseSensitive === true
+  return replaceOccurrences(text, (query.findString ?? '').trim(), replaceString, matchCase)
 }
 
 function compareTriples(a: [number, number, number], b: [number, number, number]): number {

@@ -860,6 +860,14 @@ describe('what Replace leaves', () => {
     expect(await replacedOutside('v1.56', 'v', '')).toEqual({ v: '1.56', t: 4 })
   })
 
+  it('letters that grow in lower case do not shift the replacement', async () => {
+    expect(await replacedOutside('İzmir Ankara 2024', '2024', '2025')).toEqual({
+      v: 'İzmir Ankara 2025',
+    })
+    expect(await replacedOutside('İzmir ANKARA', 'ankara', '$&')).toEqual({ v: 'İzmir $&' })
+    expect(await replacedOutside('in İzmir', 'İzmir', 'Bursa')).toEqual({ v: 'in Bursa' })
+  })
+
   it('a loaded cell is read by the Region, and a number stays one', async () => {
     useRegionFormats('DE')
     const cells = [{ v: '1.234 €' }, { v: 1.5, t: 2 }, { v: 'x' }]
