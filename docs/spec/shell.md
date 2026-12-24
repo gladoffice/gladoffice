@@ -3689,7 +3689,7 @@ state (Recovery, above).
   above the editor says "This file is open in another window. It is read-only here." with
   **Edit here**. The tab can still be viewed, scrolled, searched, copied from, printed and
   exported. Its Save and Save As are refused with a notice that names the file and says to
-  choose Edit here first (`openElsewhereSaveBlocked`), the AI's and an outside tool's saves
+  choose Edit here first (`openElsewhereSaveBlocked`, without Report on GitHub), the AI's and an outside tool's saves
   included, and so are Restore, Inspect document's Remove and the Save of a tab linked to it:
   their unsaved result would take the place of the editing window's recovery copy (`a read-only
 window's Remove leaves the editing window's recovery copy`,
@@ -3707,7 +3707,8 @@ window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The edit
     holds (no save, no recovery copy over another window's newer one).
 - **Edit here.** It asks for the lock with `steal: true`, so it never waits for the other
   window. The window that held it sees its own lock request fail (`AbortError`) and becomes
-  read-only with the same strip. Edit here does not reload the file: the tab keeps what it
+  read-only with the same strip. The editor takes the focus, as the strip goes with its button.
+  Edit here does not reload the file: the tab keeps what it
   shows. When the other window saved meanwhile, the next save here writes over it; that window's
   save is still a version of the file (version-history.md).
 - **Data safety.** The lock never decides what is kept. A tab that loses the lock keeps its
