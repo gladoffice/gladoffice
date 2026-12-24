@@ -4,8 +4,9 @@
 import { writePsdUint8Array, type Layer as PsdLayer, type Psd } from 'ag-psd'
 import { zlibSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { riffChunk, riffWebp, writeAnimatedWebp } from '@gladoffice/platform/animated-image'
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
-import { lossesOf } from '../src/formats/losses'
+import { lossesOf, toldBy } from '../src/formats/losses'
 import { pngLosses } from '../src/formats/png-info'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { ascii, avifFile, box, icc, jpegFile, page, tiffBlock } from './file-parts'
@@ -19,6 +20,20 @@ const pngOf = (depth: number, ...chunks: Uint8Array[]) => {
   return png
 }
 const iccp = (profile: Uint8Array) => pngChunk('iCCP', concat([ascii('P\0\0'), zlibSync(profile)]))
+
+const losslessWebp = (webp: Uint8Array) => !!toldBy(webp).chosen
+
+it('a lossless WebP is told by its picture chunk, in an animation by a frame', () => {
+  for (const [chunk, lossless] of [
+    ['VP8L', true],
+    ['VP8 ', false],
+  ] as const) {
+    const webp = riffWebp([riffChunk(chunk, [1, 2, 3])])
+    expect(losslessWebp(webp)).toBe(lossless)
+    expect(losslessWebp(writeAnimatedWebp([{ webp, delay: 50 }], 4, 4, 0))).toBe(lossless)
+  }
+  expect(losslessWebp(still)).toBe(false)
+})
 
 describe('lossesOf', () => {
   it('a multi-page TIFF, an animated AVIF, 16 bits and AVIF metadata are named', async () => {

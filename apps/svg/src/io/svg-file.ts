@@ -15,7 +15,7 @@ import { deserializeProject, serializeProject, SVG_VERSION } from './project-fil
 import { exportStaticSvg } from './svg-export'
 import { importSvgSteps } from './svg-import'
 import { takeDublinCore } from './svg-info'
-import type { SvgText } from './svg-serialization'
+import { withWebAddresses, type SvgText } from './svg-serialization'
 import { prettySvg } from './svg-pretty'
 
 /**
@@ -115,7 +115,7 @@ export function serializeSvgFile(unsorted: Project): string {
     nodes: byId(unsorted.nodes),
     ...(unsorted.bones ? { bones: byId(unsorted.bones) } : {}),
   }
-  const artwork = savedArtwork(project)
+  const artwork = withWebAddresses(savedArtwork(project))
   // The root start tag ends at the first `>`: attribute values escape theirs.
   const rootEnd = artwork.indexOf('>') + 1
   return prettySvg(
@@ -132,7 +132,7 @@ function artworkMatches(text: string, element: Element, project: Project): boole
   if (hash !== null) return artworkHash(rest) === hash
   let own: string
   try {
-    own = savedArtwork(project)
+    own = withWebAddresses(savedArtwork(project))
   } catch (error) {
     // a model this version cannot write (too many frames to sample) still opens
     if (error instanceof TooManyFramesError) return false
