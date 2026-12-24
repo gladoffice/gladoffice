@@ -65,11 +65,15 @@
     const row = event.target as HTMLElement
     if (!row.matches('.cm-collapsedLines') || (event.key !== 'Enter' && event.key !== ' ')) return
     event.preventDefault()
-    const view = EditorView.findFromDOM(row)!
-    const anchor = view.posAtDOM(row)
     row.click()
-    // the row is gone: the caret goes to the first of the lines it hid
-    view.dispatch({ selection: { anchor } })
+  }
+
+  // before the row's own click handler, which removes it and would drop the focus with it: the
+  // caret goes to the first of the lines it hides
+  function click({ target }: MouseEvent) {
+    if (!(target instanceof HTMLElement) || !target.matches('.cm-collapsedLines')) return
+    const view = EditorView.findFromDOM(target)!
+    view.dispatch({ selection: { anchor: view.posAtDOM(target) } })
     view.focus()
   }
 
@@ -111,9 +115,11 @@
         })
     // on the pane: Escape closes while focus is in it, never another tab's
     root.addEventListener('keydown', keydown)
+    root.addEventListener('click', click, true)
     close.focus()
     return () => {
       root.removeEventListener('keydown', keydown)
+      root.removeEventListener('click', click, true)
       view.destroy()
     }
   })

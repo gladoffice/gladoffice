@@ -111,8 +111,8 @@ export async function sanitizeHtml(
   })
 }
 
-// The page is a Tab stop itself, with a ring: browsers stop on a frame that only scrolls but
-// neither show it nor let the app's CSS see it (docs/spec/accessibility.md, Keyboard)
+// The ring of a page that scrolls, which the content page makes a Tab stop
+// (apps/web/config/usercontent.ts): the app's CSS cannot see a focus inside the frame
 const FOCUS_CSS =
   'html:focus{outline:0}html:focus-visible::after{content:"";position:fixed;inset:0;' +
   'border:2px solid Highlight;pointer-events:none}'
@@ -125,7 +125,7 @@ export function bodyDocument(html: string, css = ''): string {
   const policy =
     "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; form-action 'none'"
   return (
-    '<!doctype html><html tabindex="0"><meta charset="utf-8">' +
+    '<!doctype html><meta charset="utf-8">' +
     `<meta http-equiv="Content-Security-Policy" content="${policy}">` +
     `<style>${FOCUS_CSS}${css}</style>` +
     html

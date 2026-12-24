@@ -354,6 +354,18 @@ test('Export video: every option shows its focus, and the focus stays in the dia
   await expect(cancel).toBeFocused()
 })
 
+test('Resize design: the check box shows its focus', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('.create-card.design').click()
+  const frame = await editor(page, 'design')
+  await fileMenuItem(page, /^Resize design$/)
+  const box = frame.getByRole('dialog', { name: 'Resize design' }).getByRole('checkbox')
+  // a key press makes the browser show the ring of a focus set by script
+  await page.keyboard.press('Shift')
+  await box.focus()
+  await expect(box.locator('+ .artboard-checkbox')).toHaveCSS('outline-style', 'solid')
+})
+
 test("Home: a section's Move button keeps the focus", async ({ page }) => {
   await page.goto('./')
   const sections = page.locator('[data-home-section]')

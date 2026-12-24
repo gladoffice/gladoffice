@@ -157,6 +157,28 @@ describe('Code & Text compare', () => {
     handle.dispose()
   })
 
+  it('a click on a fold leaves the focus in the pane, so Escape still closes it', async () => {
+    const lines = Array.from({ length: 30 }, (_, i) => `line ${i + 1}\n`).join('')
+    const { host, handle, type } = await open(lines)
+    type('new\n')
+    handle.compareWith!(file(lines))
+    flushSync()
+    const diff = await pane(host)
+    const folds = () => [...diff.querySelectorAll<HTMLElement>('.cm-collapsedLines')]
+    await vi.waitFor(() => expect(folds().map((row) => row.tabIndex)).toEqual([0, 0]))
+    // as a mouse press does: the row takes the focus, then the click removes it
+    folds()[0]!.focus()
+    folds()[0]!.click()
+    expect(folds()).toEqual([])
+    expect(document.activeElement).toBe(diff.querySelector('.cm-content'))
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+    flushSync()
+    expect(host.querySelector('.code-diff')).toBeNull()
+    handle.dispose()
+  })
+
   it('a version compares with the open text', async () => {
     const { host, handle, type } = await open('one\n')
     expect(handle.compareExtensions!()).toEqual(['*'])

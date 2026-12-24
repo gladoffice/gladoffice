@@ -117,9 +117,7 @@ test('HTML bodies lose scripts and remote pictures', async () => {
   const page = bodyDocument(clean)
   expect(page).toContain("default-src 'none'")
   expect(page).not.toContain('script-src')
-  // the page itself is a Tab stop with a ring, a message with no link in it too
-  const shown = new DOMParser().parseFromString(page, 'text/html')
-  expect(shown.documentElement.tabIndex).toBe(0)
+  // the ring of a page that is a Tab stop (the content page makes one that scrolls so)
   expect(page).toContain('html:focus-visible::after')
 })
 

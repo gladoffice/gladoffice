@@ -43,12 +43,17 @@ const write =
 /**
  * the show page's: the app cannot see a key pressed in the frame, so the page tells it of F6,
  * the way out of the editor (docs/spec/accessibility.md, No trap; @gladoffice/ui/region-keys).
- * After the write: document.open takes the page's listeners off
+ * After the write: document.open takes the page's listeners off. What scrolls is a Tab stop,
+ * so the keys scroll it (What only scrolls is a Tab stop); a page that fits its frame is none
  */
-const writeWithExit =
+const showPage =
   `function (data) { (${write})(data); addEventListener('keydown', function (event) {` +
   " if (event.key !== 'F6' || event.altKey || event.metaKey) return; event.preventDefault();" +
-  " parent.postMessage({ type: 'gladoffice-content-leave' }, '*') }) }"
+  " parent.postMessage({ type: 'gladoffice-content-leave' }, '*') });" +
+  ' var root = document.documentElement; function stop() {' +
+  ' if (root.scrollHeight > root.clientHeight || root.scrollWidth > root.clientWidth) root.tabIndex = 0;' +
+  " else root.removeAttribute('tabindex') }" +
+  " new ResizeObserver(stop).observe(root); addEventListener('resize', stop) }"
 const playLottie =
   'function (data) { document.body.style.margin = 0; lottie.loadAnimation({ container: document.body,' +
   " renderer: 'svg', loop: true, autoplay: true, animationData: data.animation }) }"
@@ -140,7 +145,7 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
   return {
     // e-mail, HTML and Markdown previews, notebook outputs: no script but ours
     show: {
-      scripts: [contentReceiver(appOrigins, writeWithExit)],
+      scripts: [contentReceiver(appOrigins, showPage)],
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
       sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
       isolated: true,

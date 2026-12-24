@@ -122,11 +122,12 @@ stop on are no edge: hidden ones and the unpicked radios`
 focus back to the opener` (`apps/svg/src/components/ExportDialog/ExportDialog.test.ts`).
 - **Folded lines of the diff view** (Code & Text, Compare) are buttons in the Tab order: Enter or
   Space shows the lines and puts the caret at the first of them (`Enter on a fold of unchanged
-lines shows them and moves the caret there`, `apps/code/tests/diff.test.ts`).
+lines shows them and moves the caret there`, `a click on a fold leaves the focus in the pane, so
+Escape still closes it`, `apps/code/tests/diff.test.ts`).
 - **Export dialog of the design editors.** Export turns off and gives way to the progress and
   Cancel, then comes back; a focus that was on one of them goes to the footer around them, so the
-  next Tab is on the control now there and Enter still held presses nothing. A check box there is
-  hidden under its drawn box, which shows the ring. Acceptance: `the keyboard focus stays in the
+  next Tab is on the control now there and Enter still held presses nothing. A check box there
+  and in Resize is hidden under its drawn box, which shows the ring. Acceptance: `the keyboard focus stays in the
 footer while a video is made and after Cancel`
   (`packages/artboard/src/components/dialogs/ExportDialog.test.ts`).
 - **Composite widgets** follow their ARIA pattern: menus and menu bars move with the arrow keys
@@ -143,9 +144,10 @@ ribbon tabs take the arrow keys and Tab enters the tab list once`
 tab list once` (`apps/svg/src/components/SidePanel/SidePanel.test.ts`, `apps/music/tests/editor.test.ts`).
 - **What only scrolls is a Tab stop.** A viewer's scrolling text with no control in it (a plain
   text message, a notebook, the Font viewer's Info) takes the focus, with a name, so the arrow
-  and Page keys scroll it. The page of an HTML message or a notebook's HTML output is a Tab stop
-  in its frame, with a ring drawn by that page, as the app's CSS cannot see a focus inside it
-  (`bodyDocument`, `packages/viewer-email/src/sanitize.ts`; Firefox gives the focus to the
+  and Page keys scroll it. The page of an HTML message or a notebook's HTML output that scrolls is a
+  Tab stop in its frame (`a page that scrolls is a Tab stop, and one that fits its frame is
+not`, `apps/web/tests/usercontent.test.ts`), with a ring drawn by that page, as the app's CSS
+  cannot see a focus inside it (`bodyDocument`, `packages/viewer-email/src/sanitize.ts`; Firefox gives the focus to the
   document itself, which shows no ring). Leaving a video's full screen puts the focus back on its Full screen
   button.
 - **Focus shows.** Every keyboard focus has a visible ring: `:focus-visible` with the shared
@@ -286,6 +288,7 @@ focus back to its button`
 the text`
 - `Export video: every option shows its focus, and the focus stays in the dialog while the video
 is made`
+- `Resize design: the check box shows its focus`
 - `Home: a section's Move button keeps the focus`
 
 The scan leaves out, by name, buttons whose letters are a picture of what they do (Bold's B,
