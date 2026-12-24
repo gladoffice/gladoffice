@@ -259,6 +259,7 @@ export async function handleInsertChart(
         name: series.name,
         categories: parsed.categories,
         values: series.values,
+        ...(series.blanks === undefined ? {} : { blanks: series.blanks }),
         ...(parsed.byRow
           ? {
               valuesRef: a1RowRangeRef(

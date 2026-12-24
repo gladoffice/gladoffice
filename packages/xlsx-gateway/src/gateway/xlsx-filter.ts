@@ -8,6 +8,8 @@
 /// see `applyTableFilterState` and `applyRowVisibilityState`.
 
 import { applyRowAttributes } from '../glad/batched-ops'
+import { keepFilterParts } from '../glad/filter-parts'
+import { placeSheetChild } from '../glad/sheet-children'
 
 export class FilterEditError extends Error {}
 
@@ -20,6 +22,8 @@ interface CellArea {
 
 export interface FilterColumnState {
   readonly colId: number
+  /// What stands inside the file's `<filterColumn>` when a grid has no form for it.
+  readonly file?: string | undefined
   readonly values?: readonly string[] | undefined
   readonly blank?: boolean | undefined
   readonly customs?:
@@ -61,10 +65,10 @@ export function applyFilterState(worksheetXml: string, state: SheetFilterState):
   if (existing) {
     xml =
       worksheetXml.slice(0, existing.index) +
-      element +
+      (element && keepFilterParts(existing[0], element)) +
       worksheetXml.slice(existing.index + existing[0].length)
   } else if (element !== '') {
-    xml = insertAfterSheetData(worksheetXml, element)
+    xml = placeSheetChild(worksheetXml, 'autoFilter', element)
   }
   return applyRowVisibilityState(xml, state)
 }
@@ -143,7 +147,7 @@ function serializeFilterColumn(column: FilterColumnState, columnOffset: number):
   if (colId < 0) {
     throw new FilterEditError('A filter column falls outside its range and cannot be saved.')
   }
-  const parts: string[] = []
+  const parts: string[] = column.file === undefined ? [] : [column.file]
   if (column.values !== undefined || column.blank) {
     const blank = column.blank ? ' blank="1"' : ''
     const values = (column.values ?? [])
@@ -173,23 +177,6 @@ function serializeFilterColumn(column: FilterColumnState, columnOffset: number):
   }
   if (parts.length === 0) return ''
   return `<filterColumn colId="${colId}">${parts.join('')}</filterColumn>`
-}
-
-/// Schema order places autoFilter after sheetData (and after the protection
-/// block when present).
-function insertAfterSheetData(worksheetXml: string, element: string): string {
-  let insertAt = -1
-  for (const pattern of [
-    /<sheetData\s*\/>|<\/sheetData>/,
-    /<sheetProtection\b[^>]*\/>/,
-    /<protectedRanges\b[^>]*\/>|<\/protectedRanges>/,
-    /<\/scenarios>/,
-  ]) {
-    const match = pattern.exec(worksheetXml)
-    if (match) insertAt = Math.max(insertAt, match.index + match[0].length)
-  }
-  if (insertAt < 0) throw new FilterEditError('Worksheet has no sheetData element.')
-  return worksheetXml.slice(0, insertAt) + element + worksheetXml.slice(insertAt)
 }
 
 /// Declarative row visibility inside the filter's data rows: listed rows are

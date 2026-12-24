@@ -49,8 +49,8 @@ export interface Source {
  * `keeps` says the converter writes that format back here (editors/spreadsheet.md). Else
  * the result is a new xlsx copy, so its first save asks where and the original stays as
  * it was: xls and ods the converter only reads, those it cannot run for, and xlsb,
- * through the engine's calamine converter (values, formulas, date formats), and Numbers,
- * which only the converter reads (docs/spec/viewers.md, More formats). CSV and TSV
+ * through the engine's own converter (it brings an xlsb's values, formulas and date formats
+ * only), and Numbers, which only the office converter reads (docs/spec/viewers.md, More formats). CSV and TSV
  * keep their identity through the engine's text import, which builds the sheet itself
  * (editors/spreadsheet.md, Large CSVs), so the result carries the raw bytes the engine worker decodes
  * and opens; JSON does too, opened as the CSV of its records, and JSON that is not a

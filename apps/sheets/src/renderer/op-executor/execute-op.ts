@@ -286,7 +286,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const meta = sheetMeta?.pivotTables.find((entry) => entry.path === context.pivotPath)
     const snapshot = () => ({
       refreshed: state.editJournal.pivotCacheRefresh.has(context.cachePath),
-      update: state.editJournal.pivotRefreshUpdates.get(context.cachePath),
+      update: state.editJournal.pivotRefreshUpdates.get(context.pivotPath),
       definition: state.pivotDefinitions.get(context.pivotPath),
       end: range ? { row: range.endRow, column: range.endColumn } : null,
       outputRef: meta?.outputRef,
@@ -319,8 +319,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const restore = (to: typeof before) => () => {
       if (to.refreshed) state.editJournal.pivotCacheRefresh.add(context.cachePath)
       else state.editJournal.pivotCacheRefresh.delete(context.cachePath)
-      if (to.update) state.editJournal.pivotRefreshUpdates.set(context.cachePath, to.update)
-      else state.editJournal.pivotRefreshUpdates.delete(context.cachePath)
+      if (to.update) state.editJournal.pivotRefreshUpdates.set(context.pivotPath, to.update)
+      else state.editJournal.pivotRefreshUpdates.delete(context.pivotPath)
       if (to.definition) state.pivotDefinitions.set(context.pivotPath, to.definition)
       else state.pivotDefinitions.delete(context.pivotPath)
       if (range && to.end) {

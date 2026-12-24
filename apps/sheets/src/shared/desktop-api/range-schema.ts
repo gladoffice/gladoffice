@@ -10,6 +10,9 @@ import {
   MAX_RANGE_CELLS,
   cellAreaSchema,
   conditionalRuleSchema,
+  filterColumnStateSchema,
+  protectedRangesSchema,
+  sheetProtectionSchema,
 } from './file-schema'
 
 export interface WorkbookRangeRequest {
@@ -30,51 +33,6 @@ export const workbookCellRecordSchema = z
     rich: z.array(richRunSchema).optional(),
   })
   .strict()
-
-/// OOXML customFilter comparison operators; absent means "equal". Wildcard
-/// matching (contains / begins with) is encoded in the value string itself.
-const customFilterOperatorSchema = z.enum([
-  'equal',
-  'notEqual',
-  'greaterThan',
-  'greaterThanOrEqual',
-  'lessThan',
-  'lessThanOrEqual',
-])
-
-/// One filter column's criteria — shared by the save snapshot
-/// (WorkbookFilterState) and the open-time restore (WorkbookRangeResult).
-export const filterColumnStateSchema = z
-  .object({
-    /// 0-based offset from the filter range's first column, per OOXML.
-    colId: z.number().int().nonnegative().max(16_383),
-    /// Filter values are cell texts, so they share the cell's 32,767 cap.
-    values: z.array(z.string().max(32_767)).optional(),
-    blank: z.boolean().optional(),
-    customs: z
-      .object({
-        and: z.boolean().optional(),
-        filters: z
-          .array(
-            z
-              .object({
-                val: z.union([z.string().max(32_767), z.number().finite()]),
-                operator: customFilterOperatorSchema.optional(),
-              })
-              .strict(),
-          )
-          .min(1)
-          .max(2),
-      })
-      .strict()
-      .optional(),
-  })
-  .strict()
-  .refine(
-    (column) =>
-      column.values !== undefined || column.blank !== undefined || column.customs !== undefined,
-    { message: 'A filter column needs values, a blank flag, or custom criteria.' },
-  )
 
 export const workbookRangeResultSchema = z
   .object({
@@ -113,6 +71,7 @@ export const workbookRangeResultSchema = z
     /// The autoFilter's live per-column criteria; sheet-wide, complete-only,
     /// empty when the filter has none (or the sheet has no filter).
     autoFilterColumns: z.array(filterColumnStateSchema).max(1_000),
+    autoFilterFileCriteria: z.array(filterColumnStateSchema).max(1_000).optional(),
     dataValidations: z
       .array(
         z
@@ -135,15 +94,8 @@ export const workbookRangeResultSchema = z
           .strict(),
       )
       .max(MAX_RANGE_CELLS),
-    /// Sheet-wide, delivered complete-only (like autoFilter). null = no
-    /// <sheetProtection> element in the worksheet.
-    sheetProtection: z
-      .object({
-        protected: z.boolean(),
-        hasPassword: z.boolean(),
-      })
-      .strict()
-      .nullable(),
+    /// Sheet-wide, delivered complete-only (like autoFilter).
+    sheetProtection: sheetProtectionSchema,
     /// Manual page breaks (0-based index of the row/column after the break);
     /// sheet-wide, complete-only.
     rowBreaks: z.array(z.number().int().nonnegative()).max(1_024),
@@ -207,20 +159,10 @@ export const workbookRangeResultSchema = z
       .strict()
       .nullish()
       .default(null),
-    /// Allow-edit ranges (<protectedRanges>); sheet-wide, complete-only.
-    protectedRanges: z
-      .array(
-        z
-          .object({
-            name: z.string().min(1),
-            sqref: z.string().min(1),
-            hasPassword: z.boolean(),
-          })
-          .strict(),
-      )
-      .max(1_024),
+    protectedRanges: protectedRangesSchema,
     indexedThroughRow: z.number().int().nonnegative().nullable(),
     indexingComplete: z.boolean(),
+    metadataReady: z.boolean().optional(),
   })
   .strict()
 

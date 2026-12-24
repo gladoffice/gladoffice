@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -35,8 +36,9 @@ function pivotAddition(overrides: Partial<SheetPivotAddition> = {}): SheetPivotA
 async function planWith(
   pivots: SheetPivotAddition[],
   structuralOps: Parameters<typeof planCellEditsToXlsx>[2] = [],
+  book?: Buffer,
 ) {
-  const source = await createBufferEntrySource(await buildEditFixture())
+  const source = await createBufferEntrySource(book ?? (await buildEditFixture()))
   return planCellEditsToXlsx(
     source,
     [],
@@ -255,6 +257,35 @@ describe('pivot additions', () => {
     // (tested implicitly through the count assertion and structure check above)
     const cache = plan.added.get('xl/pivotCache/pivotCacheDefinition1.xml')
     expect(cache).toContain('recordCount="2"')
+  })
+
+  it('reads a source of 10,000 rows in one pass', async () => {
+    const read = async (count: number) => {
+      const zip = await JSZip.loadAsync(await buildEditFixture())
+      const rows = Array.from({ length: count }, (_, index) => {
+        const r = index + 2
+        return `<row r="${r}"><c r="A${r}" t="inlineStr"><is><t>East</t></is></c><c r="B${r}" s="0"/><c r="C${r}"><v>${r}</v></c></row>`
+      })
+      zip.file(
+        'xl/worksheets/sheet1.xml',
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.join('')}</sheetData></worksheet>`,
+      )
+      const addition = pivotAddition({
+        sourceArea: { startRow: 0, startColumn: 0, endRow: count, endColumn: 2 },
+      })
+      const book = await zip.generateAsync({ type: 'nodebuffer' })
+      const start = performance.now()
+      const plan = await planWith([addition], [], book)
+      const ms = performance.now() - start
+      const records = plan.added.get('xl/pivotCache/pivotCacheRecords1.xml')!
+      expect(records).toContain(`count="${count}"`)
+      expect(records).toContain(`<r><x v="0"/><m/><n v="${count + 1}"/></r>`)
+      return ms
+    }
+    const short = await read(1_000)
+    const long = await read(10_000)
+    // ten times the rows take ten times as long; with a search of the sheet for each cell, a hundred
+    expect(long).toBeLessThan(short * 30)
   })
 })
 

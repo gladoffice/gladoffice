@@ -278,7 +278,13 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
         // new area; OOXML write-back of rowItems/colItems and sharedItems is
         // deferred — refreshOnLoad makes Excel rebuild them on open (see the
         // pivot-engine TODO).
-        recordPivotRefreshUpdate(state.editJournal, pivot.cachePath, sheetId, newOutputRef)
+        recordPivotRefreshUpdate(
+          state.editJournal,
+          pivot.path,
+          pivot.cachePath,
+          sheetId,
+          newOutputRef,
+        )
       }
       adoptPivotOutput(state, sheetMeta, pivot, grown, bounds, newOutputRef)
     }
@@ -735,7 +741,13 @@ function applySlicerSelection(
       // On save, the location ref is widened/shrunk to the new area; OOXML
       // write-back of the hidden entries themselves relies on refreshOnLoad
       // letting Excel rebuild (same strategy as the refresh growth path).
-      recordPivotRefreshUpdate(state.editJournal, pivot.cachePath, slicer.sheetId, newOutputRef)
+      recordPivotRefreshUpdate(
+        state.editJournal,
+        pivot.path,
+        pivot.cachePath,
+        slicer.sheetId,
+        newOutputRef,
+      )
       recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
     }
     adoptPivotOutput(state, sheetMeta, pivot, next, bounds, newOutputRef)

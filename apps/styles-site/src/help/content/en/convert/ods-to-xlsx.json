@@ -69,7 +69,7 @@
       "src": [
         "docs/spec/editors/spreadsheet.md › Formats and output › Through the office converter (calamine as a new xlsx copy)",
         "docs/spec/editors/spreadsheet.md › Formats and output › Formulas and dates the converter carries over (2026-11-19)",
-        "apps/sheets/native/xlsx-engine/src/convert_formula.rs excel_formula"
+        "apps/sheets/native/xlsx-engine/src/glad/convert_formula.rs excel_formula"
       ]
     }
   ],

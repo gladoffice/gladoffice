@@ -5,29 +5,148 @@
 //! setup and header/footer text into the session's `SheetIndex`.
 
 use super::*;
-use crate::convert_formula::iso_serial;
+use crate::shared_strings::SharedStringReader;
 
-/// Days from the 1900 date system's serial 0 to the 1904 system's (1904-01-01).
-const DATE_1904_OFFSET_DAYS: f64 = 1462.0;
+/// The worksheet extension carrying x14 data validations. Excel parks
+/// cross-sheet rules in an extension of its own; the x14 conditional
+/// formatting extension ({78C0D931-…}) is a different one, and Excel
+/// ignores validation rules placed there.
+pub(crate) const X14_DV_EXT_URI: &str = "{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}";
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn index_worksheet(
-    mut archive: &mut ZipArchive<File>,
+    workbook_path: &Path,
     worksheet_path: &str,
     sheet_index: usize,
-    shared_strings: &[SharedString],
+    cache_directory: &Path,
+    shared_strings: &SharedStrings,
     styled_xfs: &[bool],
     colors: &ColorContext,
     rich_image_cells: &HashSet<(usize, usize)>,
     date_1904: bool,
-    index: &mut SheetIndex,
+    progressive: bool,
+    state: &Arc<(Mutex<SheetIndex>, Condvar)>,
+    cancelled: &AtomicBool,
+    on_formula: &mut dyn FnMut(&str),
 ) -> Result<(), SidecarError> {
-    let link_targets = visuals::hyperlink_targets(&mut archive, worksheet_path)?;
+    let mut archive = ZipArchive::new(File::open(workbook_path)?)?;
+    let hyperlinks = visuals::hyperlink_targets(&mut archive, worksheet_path)?;
     let entry = zip_entry(&mut archive, worksheet_path)?;
-    let mut reader = Reader::from_reader(BufReader::with_capacity(64 * 1024, entry));
+    let header_footer = index_worksheet_xml(
+        xml_reader_from_buf(BufReader::with_capacity(64 * 1024, entry))?,
+        worksheet_path,
+        sheet_index,
+        cache_directory,
+        &mut shared_strings.reader()?,
+        styled_xfs,
+        colors,
+        rich_image_cells,
+        date_1904,
+        progressive,
+        false,
+        hyperlinks,
+        state,
+        cancelled,
+        on_formula,
+    )?;
+    publish_sheet_metadata(
+        &mut archive,
+        worksheet_path,
+        sheet_index,
+        header_footer,
+        state,
+    )
+}
+
+/// Decode the sheet envelope with the same parser used by the full index.
+pub(crate) fn read_worksheet_metadata(
+    workbook_path: &Path,
+    worksheet_path: &str,
+    sheet_index: usize,
+    colors: &ColorContext,
+    state: &Arc<(Mutex<SheetIndex>, Condvar)>,
+    cancelled: &AtomicBool,
+) -> Result<(), SidecarError> {
+    let mut archive = ZipArchive::new(File::open(workbook_path)?)?;
+    let xml = visuals::read_worksheet_envelope(&mut archive, worksheet_path, cancelled)?;
+    let hyperlinks = visuals::hyperlink_targets(&mut archive, worksheet_path)?;
+    let header_footer = index_worksheet_xml(
+        Reader::from_str(&xml),
+        worksheet_path,
+        sheet_index,
+        Path::new(""),
+        &mut SharedStringReader::Memory(&[]),
+        &[],
+        colors,
+        &HashSet::new(),
+        false,
+        true,
+        true,
+        hyperlinks,
+        state,
+        cancelled,
+        &mut |_| {},
+    )?;
+    publish_sheet_metadata(
+        &mut archive,
+        worksheet_path,
+        sheet_index,
+        header_footer,
+        state,
+    )
+}
+
+fn publish_sheet_metadata(
+    archive: &mut ZipArchive<File>,
+    worksheet_path: &str,
+    sheet_index: usize,
+    staged: Option<(SheetDecorations, Option<String>)>,
+    state: &Arc<(Mutex<SheetIndex>, Condvar)>,
+) -> Result<(), SidecarError> {
+    let Some((mut decorations, header_footer)) = staged else {
+        return Ok(());
+    };
+    if let Some(id) = header_footer {
+        let pictures =
+            visuals::read_header_footer_pictures(archive, worksheet_path, &id, sheet_index)?;
+        if !pictures.is_empty() {
+            decorations
+                .page_setup
+                .get_or_insert_with(PagePrintInfo::default)
+                .header_footer_pictures = pictures;
+        }
+    }
+    let (lock, condition) = &**state;
+    let mut index = lock
+        .lock()
+        .map_err(|_| SidecarError::Io("Worksheet index lock was poisoned.".into()))?;
+    if index.decorations.is_none() {
+        index.decorations = Some(decorations);
+    }
+    condition.notify_all();
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn index_worksheet_xml<R: std::io::BufRead>(
+    mut reader: Reader<R>,
+    worksheet_path: &str,
+    sheet_index: usize,
+    cache_directory: &Path,
+    shared_strings: &mut SharedStringReader<'_>,
+    styled_xfs: &[bool],
+    colors: &ColorContext,
+    rich_image_cells: &HashSet<(usize, usize)>,
+    date_1904: bool,
+    progressive: bool,
+    metadata_only: bool,
+    link_targets: HashMap<String, String>,
+    state: &Arc<(Mutex<SheetIndex>, Condvar)>,
+    cancelled: &AtomicBool,
+    on_formula: &mut dyn FnMut(&str),
+) -> Result<Option<(SheetDecorations, Option<String>)>, SidecarError> {
     let mut buffer = Vec::new();
     let mut cell_builder: Option<CellBuilder> = None;
-    let mut value_buffer = String::new();
     // <row r=> and <c r=> are both optional: a missing row is one below its
     // predecessor, a missing cell one right of its predecessor (54288.xlsx
     // omits r on all but each row's first cell).
@@ -43,6 +162,7 @@ pub(crate) fn index_worksheet(
     // Shared-formula groups: the master's text expands into every follower (#165).
     let mut shared_formulas = shared_formulas::SharedFormulas::default();
     let mut cell_shared_si: Option<u32> = None;
+    let mut cell_shared_ref: Option<MergedRange> = None;
     let mut chunk_index = 0;
     let mut chunk = ChunkData::default();
     let mut pending_formulas: Vec<CellRecord> = Vec::new();
@@ -68,14 +188,24 @@ pub(crate) fn index_worksheet(
     let mut auto_filter_captured = false;
     let mut in_auto_filter = false;
     let mut filter_column: Option<FilterColumnCriteria> = None;
-    let mut sheet_protection: Option<SheetProtectionInfo> = None;
+    let mut file_criteria = glad::file_criteria::FileCriteria::default();
     let mut row_breaks: Vec<usize> = Vec::new();
     let mut col_breaks: Vec<usize> = Vec::new();
     let mut in_row_breaks = false;
     let mut in_col_breaks = false;
-    let mut protected_ranges: Vec<ProtectedRangeInfo> = Vec::new();
     let mut dv_rule: Option<DataValidationRule> = None;
     let mut in_dv_formula = false;
+    // x14:dataValidation delivers its sqref as an <xm:sqref> child after the
+    // formulas (the legacy form carries it as an attribute); these track
+    // that pending child while one is open.
+    let mut dv_x14 = false;
+    let mut in_dv_sqref = false;
+    let mut dv_sqref_text = String::new();
+    // The extension the reader is inside. The x14 form of a validation rule
+    // only counts inside Excel's x14 data-validation extension; the same
+    // element in another extension (the conditional-formatting one) is a
+    // rule Excel ignores.
+    let mut in_x14_dv_ext = false;
     let mut data_validations: Vec<DataValidationRule> = Vec::new();
     let mut page_print = PagePrintInfo::default();
     // customSheetView carries its own print elements; only sheet-level ones
@@ -85,18 +215,46 @@ pub(crate) fn index_worksheet(
     // header/footer), or None.
     let mut header_footer_section: Option<HeaderFooterSection> = None;
     let mut legacy_drawing_hf_id: Option<String> = None;
+    // Keep only the worksheet envelope. The same pass that writes cached
+    // cell chunks also discovers protection and sparklines in the tail.
+    let mut envelope = progressive.then(|| quick_xml::Writer::new(Vec::new()));
+    let mut sheet_data_depth = 0;
+    let mut cell_counts = (progressive && !metadata_only).then(IndexedCellCounts::default);
+    let mut cell_has_value = false;
 
     loop {
+        if cancelled.load(Ordering::Acquire) {
+            return Err(SidecarError::cancelled());
+        }
         let event = reader.read_event_into(&mut buffer)?;
-        let local_name = match &event {
-            Event::Start(element) | Event::Empty(element) => Some(element.local_name()),
-            Event::End(element) => Some(element.local_name()),
-            _ => None,
-        };
-        let name = local_name.as_ref().map(|name| name.as_ref()).unwrap_or(b"");
-        match &event {
-            Event::Start(element) | Event::Empty(element) if name == b"row" => {
-                current_row = attribute_value(&reader, &element, b"r")?
+        if let Some(writer) = envelope.as_mut() {
+            match &event {
+                Event::Start(tag) if tag.local_name().as_ref() == "sheetData" => {
+                    sheet_data_depth += 1;
+                }
+                Event::End(tag)
+                    if sheet_data_depth > 0 && tag.local_name().as_ref() == "sheetData" =>
+                {
+                    sheet_data_depth -= 1;
+                }
+                Event::Start(tag) | Event::Empty(tag)
+                    if cell_builder.is_some()
+                        && matches!(tag.local_name().as_ref(), "v" | "f" | "is") =>
+                {
+                    cell_has_value = true;
+                }
+                _ if sheet_data_depth == 0 => writer.write_event(event.borrow())?,
+                _ => {}
+            }
+        }
+        if in_auto_filter {
+            file_criteria.read(&reader, &event)?;
+        }
+        match event {
+            Event::Start(element) | Event::Empty(element)
+                if !metadata_only && element.local_name().as_ref() == "row" =>
+            {
+                current_row = attribute_value(&reader, &element, "r")?
                     .and_then(|value| value.parse::<usize>().ok())
                     .filter(|value| *value > 0)
                     .map(|value| value - 1)
@@ -107,10 +265,13 @@ pub(crate) fn index_worksheet(
                     let row_chunk = property.row / CHUNK_ROW_COUNT;
                     if row_chunk != chunk_index {
                         flush_chunk(
+                            sheet_index,
                             chunk_index,
                             &mut chunk,
                             &mut pending_formulas,
-                            index,
+                            cache_directory,
+                            state,
+                            cancelled,
                             row_chunk.saturating_mul(CHUNK_ROW_COUNT).saturating_sub(1),
                         )?;
                         chunk_index = row_chunk;
@@ -118,60 +279,59 @@ pub(crate) fn index_worksheet(
                     chunk.rows.push(property);
                 }
             }
-            Event::Start(element) if name == b"c" => {
-                let builder = CellBuilder::from_element(
-                    &reader,
-                    &element,
-                    current_row,
-                    next_column,
-                    &mut value_buffer,
-                )?;
+            Event::Start(element) if !metadata_only && element.local_name().as_ref() == "c" => {
+                let builder =
+                    CellBuilder::from_element(&reader, &element, current_row, next_column)?;
                 next_column = builder.column + 1;
                 cell_builder = Some(builder);
+                cell_has_value = false;
             }
-            Event::Empty(element) if name == b"c" => {
+            Event::Empty(element) if !metadata_only && element.local_name().as_ref() == "c" => {
                 // Self-closing cells carry no value but may carry a style
                 // (borders, fills); keep them like any other cell.
                 {
-                    let builder = CellBuilder::from_element(
-                        &reader,
-                        &element,
-                        current_row,
-                        next_column,
-                        &mut value_buffer,
-                    )?;
+                    let builder =
+                        CellBuilder::from_element(&reader, &element, current_row, next_column)?;
+                    if let Some(counts) = cell_counts.as_mut() {
+                        counts.record(&builder, false);
+                    }
                     next_column = builder.column + 1;
                     latest_row = latest_row.max(builder.row);
                     let cell_chunk = builder.row / CHUNK_ROW_COUNT;
                     if cell_chunk != chunk_index {
                         flush_chunk(
+                            sheet_index,
                             chunk_index,
                             &mut chunk,
                             &mut pending_formulas,
-                            index,
+                            cache_directory,
+                            state,
+                            cancelled,
                             cell_chunk.saturating_mul(CHUNK_ROW_COUNT).saturating_sub(1),
                         )?;
                         chunk_index = cell_chunk;
                     }
-                    if let Some(cell) = builder.finish(
-                        shared_strings,
-                        styled_xfs,
-                        rich_image_cells,
-                        date_1904,
-                        &mut value_buffer,
-                    )? {
+                    if let Some(cell) =
+                        builder.finish(shared_strings, styled_xfs, rich_image_cells, date_1904)?
+                    {
                         chunk.cells.push(cell);
                     }
                 }
             }
-            Event::Start(element) if name == b"f" => {
+            Event::Start(element) if element.local_name().as_ref() == "f" => {
                 in_formula = true;
                 cell_shared_si = shared_formula_si(&reader, &element)?;
+                cell_shared_ref = if cell_shared_si.is_some() {
+                    attribute_value(&reader, &element, "ref")?
+                        .and_then(|reference| parse_range_reference(&reference))
+                } else {
+                    None
+                };
                 if let Some(builder) = cell_builder.as_mut() {
                     builder.array_ref = array_formula_ref(&reader, &element)?;
                 }
             }
-            Event::Empty(element) if name == b"f" => {
+            Event::Empty(element) if element.local_name().as_ref() == "f" => {
                 // Self-closing shared-formula follower (<f t="shared" si="N"/>):
                 // inherit the master's formula shifted by the cell offset (#165).
                 if let (Some(si), Some(builder)) =
@@ -179,28 +339,33 @@ pub(crate) fn index_worksheet(
                 {
                     if let Some(formula) = shared_formulas.expand(si, builder.row, builder.column) {
                         builder.formula = formula;
+                        builder.shared_follower = true;
                     }
                 }
             }
-            Event::Start(element) if name == b"v" => in_value = true,
+            Event::Start(element) if element.local_name().as_ref() == "v" => in_value = true,
             // Inline strings can carry <rPh> ruby annotations too.
-            Event::Start(element) if name == b"rPh" => {
+            Event::Start(element) if element.local_name().as_ref() == "rPh" => {
                 in_phonetic = true;
             }
-            Event::End(element) if name == b"rPh" => {
+            Event::End(element) if element.local_name().as_ref() == "rPh" => {
                 in_phonetic = false;
             }
-            Event::Start(element) if name == b"t" => {
+            Event::Start(element) if element.local_name().as_ref() == "t" => {
                 in_text = !in_phonetic;
                 text_preserve = preserves_space(&reader, &element)?;
                 text_node.clear();
             }
-            Event::Start(element) if name == b"r" && cell_builder.is_some() => {
+            Event::Start(element)
+                if element.local_name().as_ref() == "r" && cell_builder.is_some() =>
+            {
                 if let Some(builder) = &mut cell_builder {
                     builder.current_run = Some(RichRun::default());
                 }
             }
-            Event::End(element) if name == b"r" && cell_builder.is_some() => {
+            Event::End(element)
+                if element.local_name().as_ref() == "r" && cell_builder.is_some() =>
+            {
                 if let Some(builder) = &mut cell_builder {
                     if let Some(run) = builder.current_run.take() {
                         builder.inline_runs.push(run);
@@ -221,12 +386,10 @@ pub(crate) fn index_worksheet(
             }
             event @ (Event::Text(_) | Event::CData(_)) => {
                 let decoded = match &event {
-                    // Entity references arrive in their own GeneralRef events.
-                    Event::Text(text) => text.decode(),
-                    Event::CData(text) => text.decode(),
+                    Event::Text(text) => decode_text(text)?,
+                    Event::CData(text) => decode_cdata(text)?,
                     _ => unreachable!(),
-                }
-                .map_err(|error| SidecarError::Workbook(error.to_string()))?;
+                };
                 if let Some(builder) = &mut cell_builder {
                     if in_formula {
                         builder.formula.push_str(&decoded);
@@ -256,6 +419,8 @@ pub(crate) fn index_worksheet(
                     {
                         formula.push_str(&decoded);
                     }
+                } else if in_dv_sqref {
+                    dv_sqref_text.push_str(&decoded);
                 }
             }
             Event::GeneralRef(reference) => {
@@ -285,9 +450,11 @@ pub(crate) fn index_worksheet(
                     {
                         formula.push_str(&decoded);
                     }
+                } else if in_dv_sqref {
+                    dv_sqref_text.push_str(&decoded);
                 }
             }
-            Event::End(element) if name == b"f" => {
+            Event::End(element) if element.local_name().as_ref() == "f" => {
                 in_formula = false;
                 if let (Some(si), Some(builder)) = (cell_shared_si.take(), cell_builder.as_mut()) {
                     if builder.formula.is_empty() {
@@ -296,14 +463,21 @@ pub(crate) fn index_worksheet(
                             shared_formulas.expand(si, builder.row, builder.column)
                         {
                             builder.formula = formula;
+                            builder.shared_follower = true;
                         }
                     } else {
-                        shared_formulas.register(si, builder.row, builder.column, &builder.formula);
+                        shared_formulas.register(
+                            si,
+                            builder.row,
+                            builder.column,
+                            &builder.formula,
+                            cell_shared_ref.take(),
+                        );
                     }
                 }
             }
-            Event::End(element) if name == b"v" => in_value = false,
-            Event::End(element) if name == b"t" => {
+            Event::End(element) if element.local_name().as_ref() == "v" => in_value = false,
+            Event::End(element) if element.local_name().as_ref() == "t" => {
                 if in_text {
                     let text = text_node_content(std::mem::take(&mut text_node), text_preserve);
                     if let Some(builder) = &mut cell_builder {
@@ -315,48 +489,57 @@ pub(crate) fn index_worksheet(
                 }
                 in_text = false;
             }
-            Event::End(element) if name == b"c" => {
+            Event::End(element) if element.local_name().as_ref() == "c" => {
                 if let Some(builder) = cell_builder.take() {
+                    if let Some(counts) = cell_counts.as_mut() {
+                        counts.record(&builder, cell_has_value);
+                    }
                     latest_row = latest_row.max(builder.row);
                     let cell_chunk = builder.row / CHUNK_ROW_COUNT;
                     if cell_chunk != chunk_index {
                         flush_chunk(
+                            sheet_index,
                             chunk_index,
                             &mut chunk,
                             &mut pending_formulas,
-                            index,
+                            cache_directory,
+                            state,
+                            cancelled,
                             cell_chunk.saturating_mul(CHUNK_ROW_COUNT).saturating_sub(1),
                         )?;
                         chunk_index = cell_chunk;
                     }
-                    if let Some(cell) = builder.finish(
-                        shared_strings,
-                        styled_xfs,
-                        rich_image_cells,
-                        date_1904,
-                        &mut value_buffer,
-                    )? {
-                        if cell.formula.is_some() {
+                    let shared_follower = builder.shared_follower;
+                    if let Some(cell) =
+                        builder.finish(shared_strings, styled_xfs, rich_image_cells, date_1904)?
+                    {
+                        if let Some(formula) = cell.formula.as_deref().filter(|_| !shared_follower)
+                        {
+                            on_formula(formula);
                             pending_formulas.push(cell.clone());
                         }
                         chunk.cells.push(cell);
                     }
                 }
             }
-            Event::Start(element) | Event::Empty(element) if name == b"mergeCell" => {
-                if let Some(reference) = attribute_value(&reader, &element, b"ref")? {
+            Event::Start(element) | Event::Empty(element)
+                if element.local_name().as_ref() == "mergeCell" =>
+            {
+                if let Some(reference) = attribute_value(&reader, &element, "ref")? {
                     if let Some(merge) = parse_merge_reference(&reference) {
                         merges.push(merge);
                     }
                 }
             }
-            Event::Start(element) | Event::Empty(element) if name == b"hyperlink" => {
-                if let Some(reference) = attribute_value(&reader, &element, b"ref")? {
+            Event::Start(element) | Event::Empty(element)
+                if element.local_name().as_ref() == "hyperlink" =>
+            {
+                if let Some(reference) = attribute_value(&reader, &element, "ref")? {
                     let anchor = reference.split(':').next().unwrap_or(&reference);
                     if let Ok((row, column)) = parse_address(&anchor.replace('$', "")) {
-                        let target = match attribute_value(&reader, &element, b"id")? {
+                        let target = match attribute_value(&reader, &element, "id")? {
                             Some(id) => link_targets.get(&id).cloned(),
-                            None => attribute_value(&reader, &element, b"location")?
+                            None => attribute_value(&reader, &element, "location")?
                                 .map(|location| format!("#{location}")),
                         };
                         if let Some(target) = target {
@@ -370,28 +553,34 @@ pub(crate) fn index_worksheet(
                 }
             }
             Event::Start(element)
-                if name == b"autoFilter" && !in_custom_sheet_views && !auto_filter_captured =>
+                if element.local_name().as_ref() == "autoFilter"
+                    && !in_custom_sheet_views
+                    && !auto_filter_captured =>
             {
                 auto_filter_captured = true;
-                auto_filter = attribute_value(&reader, &element, b"ref")?
+                auto_filter = attribute_value(&reader, &element, "ref")?
                     .and_then(|reference| parse_area_reference(&reference));
                 in_auto_filter = true;
             }
             Event::Empty(element)
-                if name == b"autoFilter" && !in_custom_sheet_views && !auto_filter_captured =>
+                if element.local_name().as_ref() == "autoFilter"
+                    && !in_custom_sheet_views
+                    && !auto_filter_captured =>
             {
                 auto_filter_captured = true;
-                auto_filter = attribute_value(&reader, &element, b"ref")?
+                auto_filter = attribute_value(&reader, &element, "ref")?
                     .and_then(|reference| parse_area_reference(&reference));
             }
-            Event::End(element) if name == b"autoFilter" && in_auto_filter => {
+            Event::End(element)
+                if element.local_name().as_ref() == "autoFilter" && in_auto_filter =>
+            {
                 in_auto_filter = false;
                 filter_column = None;
             }
             Event::Start(element) | Event::Empty(element)
-                if in_auto_filter && name == b"filterColumn" =>
+                if in_auto_filter && element.local_name().as_ref() == "filterColumn" =>
             {
-                filter_column = attribute_value(&reader, &element, b"colId")?
+                filter_column = attribute_value(&reader, &element, "colId")?
                     .and_then(|value| value.parse::<usize>().ok())
                     .map(|col_id| FilterColumnCriteria {
                         col_id,
@@ -400,7 +589,9 @@ pub(crate) fn index_worksheet(
                         customs: None,
                     });
             }
-            Event::End(element) if in_auto_filter && name == b"filterColumn" => {
+            Event::End(element)
+                if in_auto_filter && element.local_name().as_ref() == "filterColumn" =>
+            {
                 if let Some(column) = filter_column.take() {
                     // Color/icon/dynamic/top10-only columns stay criteria-less.
                     if column.values.is_some() || column.blank || column.customs.is_some() {
@@ -409,85 +600,85 @@ pub(crate) fn index_worksheet(
                 }
             }
             Event::Start(element) | Event::Empty(element)
-                if in_auto_filter && name == b"filters" =>
+                if in_auto_filter && element.local_name().as_ref() == "filters" =>
             {
                 if let Some(column) = filter_column.as_mut() {
-                    column.blank = attribute_value(&reader, &element, b"blank")?
+                    column.blank = attribute_value(&reader, &element, "blank")?
                         .is_some_and(|value| value == "1" || value == "true");
                     column.values.get_or_insert_with(Vec::new);
                 }
             }
             Event::Start(element) | Event::Empty(element)
-                if in_auto_filter && name == b"filter" =>
+                if in_auto_filter && element.local_name().as_ref() == "filter" =>
             {
                 if let Some(values) = filter_column
                     .as_mut()
                     .and_then(|column| column.values.as_mut())
                 {
-                    if let Some(value) = attribute_value(&reader, &element, b"val")? {
+                    if let Some(value) = attribute_value(&reader, &element, "val")? {
                         values.push(value);
                     }
                 }
             }
+            // A date group has no value-list form: restoring the column's
+            // other entries alone would filter differently and save without it.
             Event::Start(element) | Event::Empty(element)
-                if in_auto_filter && name == b"customFilters" =>
+                if in_auto_filter && element.local_name().as_ref() == "dateGroupItem" =>
+            {
+                if let Some(column) = filter_column.as_mut() {
+                    column.values = None;
+                    column.blank = false;
+                }
+            }
+            Event::Start(element) | Event::Empty(element)
+                if in_auto_filter && element.local_name().as_ref() == "customFilters" =>
             {
                 if let Some(column) = filter_column.as_mut() {
                     column.customs = Some(CustomFilterCriteria {
-                        and: attribute_value(&reader, &element, b"and")?
+                        and: attribute_value(&reader, &element, "and")?
                             .is_some_and(|value| value == "1" || value == "true"),
                         filters: Vec::new(),
                     });
                 }
             }
             Event::Start(element) | Event::Empty(element)
-                if in_auto_filter && name == b"customFilter" =>
+                if in_auto_filter && element.local_name().as_ref() == "customFilter" =>
             {
                 if let Some(customs) = filter_column
                     .as_mut()
                     .and_then(|column| column.customs.as_mut())
                 {
-                    if let Some(val) = attribute_value(&reader, &element, b"val")? {
+                    if let Some(val) = attribute_value(&reader, &element, "val")? {
                         customs.filters.push(CustomFilterItem {
                             val,
-                            operator: attribute_value(&reader, &element, b"operator")?
+                            operator: attribute_value(&reader, &element, "operator")?
                                 .filter(|operator| operator != "equal"),
                         });
                     }
                 }
             }
-            Event::Start(element) | Event::Empty(element) if name == b"sheetProtection" => {
-                let protected = attribute_value(&reader, &element, b"sheet")?
-                    .is_some_and(|value| value == "1" || value == "true");
-                let has_password = attribute_value(&reader, &element, b"password")?.is_some()
-                    || attribute_value(&reader, &element, b"hashValue")?.is_some();
-                sheet_protection = Some(SheetProtectionInfo {
-                    protected,
-                    has_password,
-                });
-            }
-            Event::Start(element) if name == b"customSheetViews" => {
+            Event::Start(element) if element.local_name().as_ref() == "customSheetViews" => {
                 in_custom_sheet_views = true;
             }
-            Event::End(element) if name == b"customSheetViews" => {
+            Event::End(element) if element.local_name().as_ref() == "customSheetViews" => {
                 in_custom_sheet_views = false;
             }
             Event::Start(element) | Event::Empty(element)
-                if name == b"pageSetUpPr" && !in_custom_sheet_views =>
+                if element.local_name().as_ref() == "pageSetUpPr" && !in_custom_sheet_views =>
             {
-                page_print.fit_to_page = attribute_value(&reader, &element, b"fitToPage")?
+                page_print.fit_to_page = attribute_value(&reader, &element, "fitToPage")?
                     .is_some_and(|value| value == "1" || value == "true");
             }
             Event::Start(element) | Event::Empty(element)
-                if name == b"printOptions" && !in_custom_sheet_views =>
+                if element.local_name().as_ref() == "printOptions" && !in_custom_sheet_views =>
             {
-                page_print.print_gridlines = attribute_value(&reader, &element, b"gridLines")?
+                page_print.print_gridlines = attribute_value(&reader, &element, "gridLines")?
                     .is_some_and(|value| value == "1" || value == "true");
-                page_print.print_headings = attribute_value(&reader, &element, b"headings")?
+                page_print.print_headings = attribute_value(&reader, &element, "headings")?
                     .is_some_and(|value| value == "1" || value == "true");
             }
             Event::Start(element) | Event::Empty(element)
-                if name == b"pageMargins" && !in_custom_sheet_views =>
+                if element.local_name().as_ref() == "pageMargins" && !in_custom_sheet_views =>
             {
                 if let (
                     Some(left),
@@ -497,12 +688,12 @@ pub(crate) fn index_worksheet(
                     Some(header),
                     Some(footer),
                 ) = (
-                    margin_attribute(&reader, &element, b"left")?,
-                    margin_attribute(&reader, &element, b"right")?,
-                    margin_attribute(&reader, &element, b"top")?,
-                    margin_attribute(&reader, &element, b"bottom")?,
-                    margin_attribute(&reader, &element, b"header")?,
-                    margin_attribute(&reader, &element, b"footer")?,
+                    margin_attribute(&reader, &element, "left")?,
+                    margin_attribute(&reader, &element, "right")?,
+                    margin_attribute(&reader, &element, "top")?,
+                    margin_attribute(&reader, &element, "bottom")?,
+                    margin_attribute(&reader, &element, "header")?,
+                    margin_attribute(&reader, &element, "footer")?,
                 ) {
                     page_print.margins = Some(PageMarginsInfo {
                         left,
@@ -515,70 +706,78 @@ pub(crate) fn index_worksheet(
                 }
             }
             Event::Start(element) | Event::Empty(element)
-                if name == b"pageSetup" && !in_custom_sheet_views =>
+                if element.local_name().as_ref() == "pageSetup" && !in_custom_sheet_views =>
             {
-                page_print.orientation = attribute_value(&reader, &element, b"orientation")?
+                page_print.orientation = attribute_value(&reader, &element, "orientation")?
                     .filter(|value| value == "portrait" || value == "landscape");
-                page_print.paper_size = attribute_value(&reader, &element, b"paperSize")?
+                page_print.paper_size = attribute_value(&reader, &element, "paperSize")?
                     .and_then(|value| value.parse::<u32>().ok())
                     .filter(|value| (1..=256).contains(value));
                 // Excel's valid scale range; anything else means "as saved by
                 // a broken writer" and prints at 100.
-                page_print.scale = attribute_value(&reader, &element, b"scale")?
+                page_print.scale = attribute_value(&reader, &element, "scale")?
                     .and_then(|value| value.parse::<u32>().ok())
                     .filter(|value| (10..=400).contains(value));
-                page_print.fit_to_width = attribute_value(&reader, &element, b"fitToWidth")?
+                page_print.fit_to_width = attribute_value(&reader, &element, "fitToWidth")?
                     .and_then(|value| value.parse::<u32>().ok())
                     .filter(|value| *value <= 32_767);
-                page_print.fit_to_height = attribute_value(&reader, &element, b"fitToHeight")?
+                page_print.fit_to_height = attribute_value(&reader, &element, "fitToHeight")?
                     .and_then(|value| value.parse::<u32>().ok())
                     .filter(|value| *value <= 32_767);
             }
             Event::Start(element) | Event::Empty(element)
-                if name == b"headerFooter" && !in_custom_sheet_views =>
+                if element.local_name().as_ref() == "headerFooter" && !in_custom_sheet_views =>
             {
-                let flag = |name: &[u8]| -> Result<bool, SidecarError> {
+                let flag = |name: &str| -> Result<bool, SidecarError> {
                     Ok(attribute_value(&reader, &element, name)?
                         .is_some_and(|value| value == "1" || value == "true"))
                 };
-                page_print.different_odd_even = flag(b"differentOddEven")?;
-                page_print.different_first = flag(b"differentFirst")?;
+                page_print.different_odd_even = flag("differentOddEven")?;
+                page_print.different_first = flag("differentFirst")?;
                 page_print.header_footer_fixed_size =
-                    attribute_value(&reader, &element, b"scaleWithDoc")?
+                    attribute_value(&reader, &element, "scaleWithDoc")?
                         .is_some_and(|value| value == "0" || value == "false");
             }
             Event::Start(element)
-                if HeaderFooterSection::from_tag(name).is_some() && !in_custom_sheet_views =>
+                if HeaderFooterSection::from_tag(element.local_name().as_ref()).is_some()
+                    && !in_custom_sheet_views =>
             {
-                header_footer_section = HeaderFooterSection::from_tag(name);
+                header_footer_section =
+                    HeaderFooterSection::from_tag(element.local_name().as_ref());
             }
-            Event::End(element) if HeaderFooterSection::from_tag(name).is_some() => {
+            Event::End(element)
+                if HeaderFooterSection::from_tag(element.local_name().as_ref()).is_some() =>
+            {
                 header_footer_section = None;
             }
-            Event::Start(element) | Event::Empty(element) if name == b"legacyDrawingHF" => {
-                legacy_drawing_hf_id = attribute_value(&reader, &element, b"id")?;
+            Event::Start(element) | Event::Empty(element)
+                if element.local_name().as_ref() == "legacyDrawingHF" =>
+            {
+                legacy_drawing_hf_id = attribute_value(&reader, &element, "id")?;
             }
-            Event::Start(element) if name == b"rowBreaks" => {
+            Event::Start(element) if element.local_name().as_ref() == "rowBreaks" => {
                 in_row_breaks = true;
             }
-            Event::End(element) if name == b"rowBreaks" => {
+            Event::End(element) if element.local_name().as_ref() == "rowBreaks" => {
                 in_row_breaks = false;
             }
-            Event::Start(element) if name == b"colBreaks" => {
+            Event::Start(element) if element.local_name().as_ref() == "colBreaks" => {
                 in_col_breaks = true;
             }
-            Event::End(element) if name == b"colBreaks" => {
+            Event::End(element) if element.local_name().as_ref() == "colBreaks" => {
                 in_col_breaks = false;
             }
             Event::Start(element) | Event::Empty(element)
-                if name == b"brk" && (in_row_breaks || in_col_breaks) =>
+                if element.local_name().as_ref() == "brk"
+                    && !in_custom_sheet_views
+                    && (in_row_breaks || in_col_breaks) =>
             {
                 // Only manual breaks: Excel also caches automatic ones when
                 // printer metrics are embedded, which we recompute instead.
-                let manual = attribute_value(&reader, &element, b"man")?
+                let manual = attribute_value(&reader, &element, "man")?
                     .is_some_and(|value| value == "1" || value == "true");
                 if manual {
-                    if let Some(id) = attribute_value(&reader, &element, b"id")?
+                    if let Some(id) = attribute_value(&reader, &element, "id")?
                         .and_then(|value| value.parse::<usize>().ok())
                     {
                         if in_row_breaks {
@@ -589,54 +788,82 @@ pub(crate) fn index_worksheet(
                     }
                 }
             }
-            Event::Start(element) | Event::Empty(element) if name == b"protectedRange" => {
-                if let (Some(name), Some(sqref)) = (
-                    attribute_value(&reader, &element, b"name")?,
-                    attribute_value(&reader, &element, b"sqref")?,
-                ) {
-                    // securityDescriptor carries per-user permissions the
-                    // rewrite cannot preserve — treat like a password.
-                    let has_password = attribute_value(&reader, &element, b"password")?.is_some()
-                        || attribute_value(&reader, &element, b"hashValue")?.is_some()
-                        || attribute_value(&reader, &element, b"securityDescriptor")?.is_some();
-                    protected_ranges.push(ProtectedRangeInfo {
-                        name,
-                        sqref,
-                        has_password,
-                    });
+            Event::Start(element) if element.local_name().as_ref() == "ext" => {
+                in_x14_dv_ext = attribute_value(&reader, &element, "uri")?
+                    .is_some_and(|uri| uri.eq_ignore_ascii_case(X14_DV_EXT_URI));
+            }
+            Event::Empty(element) if element.local_name().as_ref() == "ext" => {
+                in_x14_dv_ext = false;
+            }
+            Event::End(element) if element.local_name().as_ref() == "ext" => {
+                in_x14_dv_ext = false;
+            }
+            Event::Start(element) if element.local_name().as_ref() == "dataValidation" => {
+                // Legacy rules carry sqref as an attribute; the x14
+                // extension form has none (it arrives as an <xm:sqref>
+                // child), so the attribute's presence selects the shape.
+                if attribute_value(&reader, &element, "sqref")?.is_some() {
+                    dv_x14 = false;
+                    dv_rule = parse_dv_rule(&reader, &element)?;
+                } else if in_x14_dv_ext {
+                    dv_x14 = true;
+                    dv_rule = Some(x14_dv_rule(&reader, &element)?);
                 }
+                // An x14-shaped rule outside the data-validation extension is
+                // not a rule: Excel ignores it there, so it is not read as
+                // one either.
             }
-            Event::Start(element) | Event::Empty(element) if name == b"securityDescriptor" => {
-                // The child-element form of the ACL, nested in the
-                // protectedRange just pushed.
-                if let Some(range) = protected_ranges.last_mut() {
-                    range.has_password = true;
-                }
-            }
-            Event::Start(element) if name == b"dataValidation" => {
-                dv_rule = parse_dv_rule(&reader, &element)?;
-            }
-            Event::Empty(element) if name == b"dataValidation" => {
+            Event::Empty(element) if element.local_name().as_ref() == "dataValidation" => {
+                // A self-closing x14 form has no room for its <xm:sqref>
+                // child, so only the legacy shape is usable here.
                 if let Some(rule) = parse_dv_rule(&reader, &element)? {
                     data_validations.push(rule);
                 }
             }
-            Event::Start(element) if name.starts_with(b"formula") && dv_rule.is_some() => {
+            Event::Start(element)
+                if element.local_name().as_ref().starts_with("formula") && dv_rule.is_some() =>
+            {
                 in_dv_formula = true;
                 if let Some(rule) = &mut dv_rule {
                     rule.formulas.push(String::new());
                 }
             }
-            Event::End(element) if name.starts_with(b"formula") && dv_rule.is_some() => {
+            Event::End(element)
+                if element.local_name().as_ref().starts_with("formula") && dv_rule.is_some() =>
+            {
                 in_dv_formula = false;
             }
-            Event::End(element) if name == b"dataValidation" => {
-                if let Some(rule) = dv_rule.take() {
-                    data_validations.push(rule);
+            Event::Start(element)
+                if element.local_name().as_ref() == "sqref" && dv_x14 && dv_rule.is_some() =>
+            {
+                in_dv_sqref = true;
+                dv_sqref_text.clear();
+            }
+            Event::End(element)
+                if element.local_name().as_ref() == "sqref" && dv_x14 && dv_rule.is_some() =>
+            {
+                in_dv_sqref = false;
+                if let Some(rule) = &mut dv_rule {
+                    rule.ranges = dv_sqref_text
+                        .split_whitespace()
+                        .filter_map(parse_area_reference)
+                        .collect();
                 }
             }
-            Event::Start(element) | Event::Empty(element) if name == b"conditionalFormatting" => {
-                cf_ranges = attribute_value(&reader, &element, b"sqref")?
+            Event::End(element) if element.local_name().as_ref() == "dataValidation" => {
+                if let Some(rule) = dv_rule.take() {
+                    // An x14 entry without a usable <xm:sqref> names no
+                    // cells; drop it like an unparsable legacy one.
+                    if !rule.ranges.is_empty() {
+                        data_validations.push(rule);
+                    }
+                }
+                dv_x14 = false;
+            }
+            Event::Start(element) | Event::Empty(element)
+                if element.local_name().as_ref() == "conditionalFormatting" =>
+            {
+                cf_ranges = attribute_value(&reader, &element, "sqref")?
                     .map(|sqref| {
                         sqref
                             .split_whitespace()
@@ -645,57 +872,61 @@ pub(crate) fn index_worksheet(
                     })
                     .unwrap_or_default();
             }
-            Event::Start(element) if name == b"cfRule" && !cf_ranges.is_empty() => {
+            Event::Start(element)
+                if element.local_name().as_ref() == "cfRule" && !cf_ranges.is_empty() =>
+            {
                 cf_rule = Some(parse_cf_rule(&reader, &element, &cf_ranges)?);
             }
-            Event::Empty(element) if name == b"cfRule" && !cf_ranges.is_empty() => {
+            Event::Empty(element)
+                if element.local_name().as_ref() == "cfRule" && !cf_ranges.is_empty() =>
+            {
                 conditional_rules.push(parse_cf_rule(&reader, &element, &cf_ranges)?);
             }
             Event::Start(element) | Event::Empty(element)
-                if name == b"iconSet" && cf_rule.is_some() =>
+                if element.local_name().as_ref() == "iconSet" && cf_rule.is_some() =>
             {
                 if let Some(rule) = &mut cf_rule {
                     rule.icon_set_name = Some(
-                        attribute_value(&reader, &element, b"iconSet")?
+                        attribute_value(&reader, &element, "iconSet")?
                             .unwrap_or_else(|| "3TrafficLights1".into()),
                     );
-                    rule.icon_reverse = attribute_value(&reader, &element, b"reverse")?
+                    rule.icon_reverse = attribute_value(&reader, &element, "reverse")?
                         .is_some_and(|value| value == "1" || value == "true");
-                    rule.show_value = attribute_value(&reader, &element, b"showValue")?
+                    rule.show_value = attribute_value(&reader, &element, "showValue")?
                         .map(|value| value != "0" && value != "false")
                         .unwrap_or(true);
                 }
             }
             Event::Start(element) | Event::Empty(element)
-                if name == b"dataBar" && cf_rule.is_some() =>
+                if element.local_name().as_ref() == "dataBar" && cf_rule.is_some() =>
             {
                 if let Some(rule) = &mut cf_rule {
-                    rule.show_value = attribute_value(&reader, &element, b"showValue")?
+                    rule.show_value = attribute_value(&reader, &element, "showValue")?
                         .map(|value| value != "0" && value != "false")
                         .unwrap_or(true);
                     // ECMA-376 defaults: the shortest bar spans 10% of the
                     // cell, the longest 90% (Excel 2007 look). An x14 twin
                     // overrides both below.
                     rule.min_length =
-                        Some(bar_length_attribute(&reader, &element, b"minLength", 10)?);
+                        Some(bar_length_attribute(&reader, &element, "minLength", 10)?);
                     rule.max_length =
-                        Some(bar_length_attribute(&reader, &element, b"maxLength", 90)?);
+                        Some(bar_length_attribute(&reader, &element, "maxLength", 90)?);
                 }
             }
             // x14:dataBar carries the attributes the 2006 element lacks.
             Event::Start(element) | Event::Empty(element)
-                if name == b"dataBar" && cf_rule.is_none() =>
+                if element.local_name().as_ref() == "dataBar" && cf_rule.is_none() =>
             {
                 if let Some(id) = &x14_current_id {
-                    let gradient = attribute_value(&reader, &element, b"gradient")?
+                    let gradient = attribute_value(&reader, &element, "gradient")?
                         .map(|value| value != "0" && value != "false");
                     let same_as_positive =
-                        attribute_value(&reader, &element, b"negativeBarColorSameAsPositive")?
+                        attribute_value(&reader, &element, "negativeBarColorSameAsPositive")?
                             .map(|value| value != "0" && value != "false")
                             .unwrap_or(true);
                     // Only the three spec values travel; anything else reads
                     // as the default (automatic).
-                    let axis_position = attribute_value(&reader, &element, b"axisPosition")?
+                    let axis_position = attribute_value(&reader, &element, "axisPosition")?
                         .filter(|value| matches!(value.as_str(), "automatic" | "middle" | "none"));
                     x14_databars.insert(
                         id.clone(),
@@ -704,45 +935,51 @@ pub(crate) fn index_worksheet(
                             same_as_positive,
                             axis_position,
                             // x14 defaults: 0/100 (the shortest bar is empty).
-                            min_length: bar_length_attribute(&reader, &element, b"minLength", 0)?,
-                            max_length: bar_length_attribute(&reader, &element, b"maxLength", 100)?,
+                            min_length: bar_length_attribute(&reader, &element, "minLength", 0)?,
+                            max_length: bar_length_attribute(&reader, &element, "maxLength", 100)?,
                         },
                     );
                 }
             }
             // <x14:id> inside a main cfRule's extLst links the rule to its
             // x14 twin in the worksheet extLst.
-            Event::Start(element) if name == b"id" && cf_rule.is_some() => {
+            Event::Start(element) if element.local_name().as_ref() == "id" && cf_rule.is_some() => {
                 in_cf_ext_id = true;
             }
-            Event::End(element) if name == b"id" => {
+            Event::End(element) if element.local_name().as_ref() == "id" => {
                 in_cf_ext_id = false;
             }
             // x14:cfRule (its parent x14:conditionalFormatting has no sqref
             // attribute, so cf_ranges is empty and the main arms skip it).
-            Event::Start(element) if name == b"cfRule" && cf_ranges.is_empty() => {
-                x14_current_id = attribute_value(&reader, &element, b"id")?;
+            Event::Start(element)
+                if element.local_name().as_ref() == "cfRule" && cf_ranges.is_empty() =>
+            {
+                x14_current_id = attribute_value(&reader, &element, "id")?;
             }
-            Event::Start(element) | Event::Empty(element) if name == b"negativeFillColor" => {
+            Event::Start(element) | Event::Empty(element)
+                if element.local_name().as_ref() == "negativeFillColor" =>
+            {
                 if let Some(id) = &x14_current_id {
                     if let Some(color) = visuals::resolve_color(
-                        attribute_value(&reader, &element, b"rgb")?.as_deref(),
-                        attribute_value(&reader, &element, b"indexed")?.as_deref(),
-                        attribute_value(&reader, &element, b"theme")?.as_deref(),
-                        attribute_value(&reader, &element, b"tint")?.as_deref(),
+                        attribute_value(&reader, &element, "rgb")?.as_deref(),
+                        attribute_value(&reader, &element, "indexed")?.as_deref(),
+                        attribute_value(&reader, &element, "theme")?.as_deref(),
+                        attribute_value(&reader, &element, "tint")?.as_deref(),
                         colors,
                     ) {
                         x14_negative_colors.insert(id.clone(), color);
                     }
                 }
             }
-            Event::Start(element) | Event::Empty(element) if name == b"axisColor" => {
+            Event::Start(element) | Event::Empty(element)
+                if element.local_name().as_ref() == "axisColor" =>
+            {
                 if let Some(id) = &x14_current_id {
                     if let Some(color) = visuals::resolve_color(
-                        attribute_value(&reader, &element, b"rgb")?.as_deref(),
-                        attribute_value(&reader, &element, b"indexed")?.as_deref(),
-                        attribute_value(&reader, &element, b"theme")?.as_deref(),
-                        attribute_value(&reader, &element, b"tint")?.as_deref(),
+                        attribute_value(&reader, &element, "rgb")?.as_deref(),
+                        attribute_value(&reader, &element, "indexed")?.as_deref(),
+                        attribute_value(&reader, &element, "theme")?.as_deref(),
+                        attribute_value(&reader, &element, "tint")?.as_deref(),
                         colors,
                     ) {
                         x14_axis_colors.insert(id.clone(), color);
@@ -752,52 +989,54 @@ pub(crate) fn index_worksheet(
             // x14:cfvo inside an x14 twin: autoMin/autoMax refine the 2006
             // twin's plain min/max (Excel anchors auto bounds at zero).
             Event::Start(element) | Event::Empty(element)
-                if name == b"cfvo" && cf_rule.is_none() =>
+                if element.local_name().as_ref() == "cfvo" && cf_rule.is_none() =>
             {
                 if let Some(id) = &x14_current_id {
-                    if let Some(kind) = attribute_value(&reader, &element, b"type")? {
+                    if let Some(kind) = attribute_value(&reader, &element, "type")? {
                         x14_cfvo_kinds.entry(id.clone()).or_default().push(kind);
                     }
                 }
             }
             Event::Start(element) | Event::Empty(element)
-                if name == b"cfvo" && cf_rule.is_some() =>
+                if element.local_name().as_ref() == "cfvo" && cf_rule.is_some() =>
             {
                 if let Some(rule) = &mut cf_rule {
                     rule.cfvos.push(Cfvo {
-                        kind: attribute_value(&reader, &element, b"type")?
+                        kind: attribute_value(&reader, &element, "type")?
                             .unwrap_or_else(|| "num".into()),
-                        value: attribute_value(&reader, &element, b"val")?,
-                        gte: attribute_value(&reader, &element, b"gte")?
+                        value: attribute_value(&reader, &element, "val")?,
+                        gte: attribute_value(&reader, &element, "gte")?
                             .and_then(|value| (value == "0" || value == "false").then_some(false)),
                     });
                 }
             }
             Event::Start(element) | Event::Empty(element)
-                if name == b"color" && cf_rule.is_some() =>
+                if element.local_name().as_ref() == "color" && cf_rule.is_some() =>
             {
                 if let Some(rule) = &mut cf_rule {
                     if let Some(color) = visuals::resolve_color(
-                        attribute_value(&reader, &element, b"rgb")?.as_deref(),
-                        attribute_value(&reader, &element, b"indexed")?.as_deref(),
-                        attribute_value(&reader, &element, b"theme")?.as_deref(),
-                        attribute_value(&reader, &element, b"tint")?.as_deref(),
+                        attribute_value(&reader, &element, "rgb")?.as_deref(),
+                        attribute_value(&reader, &element, "indexed")?.as_deref(),
+                        attribute_value(&reader, &element, "theme")?.as_deref(),
+                        attribute_value(&reader, &element, "tint")?.as_deref(),
                         colors,
                     ) {
                         rule.colors.push(color);
                     }
                 }
             }
-            Event::Start(element) if name == b"formula" && cf_rule.is_some() => {
+            Event::Start(element)
+                if element.local_name().as_ref() == "formula" && cf_rule.is_some() =>
+            {
                 in_cf_formula = true;
                 if let Some(rule) = &mut cf_rule {
                     rule.formulas.push(String::new());
                 }
             }
-            Event::End(element) if name == b"formula" => {
+            Event::End(element) if element.local_name().as_ref() == "formula" => {
                 in_cf_formula = false;
             }
-            Event::End(element) if name == b"cfRule" => {
+            Event::End(element) if element.local_name().as_ref() == "cfRule" => {
                 if let Some(rule) = cf_rule.take() {
                     conditional_rules.push(rule);
                     if let Some(id) = cf_rule_ext_id.take() {
@@ -808,11 +1047,17 @@ pub(crate) fn index_worksheet(
                 }
             }
             Event::Eof => {
+                if metadata_only {
+                    break;
+                }
                 flush_chunk(
+                    sheet_index,
                     chunk_index,
                     &mut chunk,
                     &mut pending_formulas,
-                    index,
+                    cache_directory,
+                    state,
+                    cancelled,
                     latest_row,
                 )?;
                 break;
@@ -821,19 +1066,32 @@ pub(crate) fn index_worksheet(
         }
         buffer.clear();
     }
-    // The reader holds the worksheet entry (and with it the archive) until
-    // dropped; the picture lookup needs the archive again.
-    drop(reader);
-    if let Some(relationship_id) = legacy_drawing_hf_id {
-        page_print.header_footer_pictures = visuals::read_header_footer_pictures(
-            &mut archive,
-            worksheet_path,
-            &relationship_id,
-            sheet_index,
-        )?;
+    {
+        let (lock, _) = &**state;
+        let mut index = lock
+            .lock()
+            .map_err(|_| SidecarError::Io("Worksheet index lock was poisoned.".into()))?;
+        if !metadata_only {
+            index.cell_counts = cell_counts;
+            index.shared_formula_groups = shared_formulas
+                .groups(|formula| format!("={}", strip_future_function_markers(formula)));
+        }
+        if index.decorations.is_some() {
+            return Ok(None);
+        }
     }
-    index.merges = merges;
-    index.hyperlinks = hyperlinks;
+    let (protection, sparklines) = envelope
+        .map(|writer| {
+            let xml = String::from_utf8(writer.into_inner()).map_err(|_| {
+                SidecarError::Workbook(format!("{worksheet_path} is not valid UTF-8."))
+            })?;
+            Ok::<_, SidecarError>((
+                Some(read_sheet_protection(&xml)?),
+                read_sheet_sparklines(&xml)?,
+            ))
+        })
+        .transpose()?
+        .unwrap_or_default();
     for (id, color) in x14_negative_colors {
         if let Some(rule) = x14_rule_slots
             .get(&id)
@@ -874,13 +1132,204 @@ pub(crate) fn index_worksheet(
             }
         }
     }
-    index.conditional_rules = conditional_rules;
-    index.auto_filter = auto_filter;
-    // Same wire caps as the save side's schema (1,000 columns, 10,000 values
-    // of ≤32,767 units, 1-2 custom criteria) — an out-of-spec file loses the
-    // offending entries, not the whole sheet.
-    auto_filter_columns.truncate(1_000);
-    for column in &mut auto_filter_columns {
+    cap_filter_columns(&mut auto_filter_columns);
+    // Wire caps (schema and preload reject larger sets; the save side caps
+    // at the same sizes) — a pathological file loses tail entries, not the
+    // whole sheet.
+    row_breaks.truncate(1_023);
+    col_breaks.truncate(1_023);
+    for text in [
+        &mut page_print.odd_header,
+        &mut page_print.odd_footer,
+        &mut page_print.even_header,
+        &mut page_print.even_footer,
+        &mut page_print.first_header,
+        &mut page_print.first_footer,
+    ] {
+        if let Some(value) = text {
+            truncate_utf16_units(value, 500);
+        }
+    }
+    let decorations = SheetDecorations {
+        merges,
+        hyperlinks,
+        conditional_rules,
+        auto_filter,
+        auto_filter_columns,
+        auto_filter_file_criteria: file_criteria.found,
+        data_validations,
+        row_breaks,
+        col_breaks,
+        page_setup: (page_print != PagePrintInfo::default()).then_some(page_print),
+        protection,
+        sparklines,
+    };
+    Ok(Some((decorations, legacy_drawing_hf_id)))
+}
+
+pub(crate) fn parse_dv_rule<R: std::io::BufRead>(
+    reader: &Reader<R>,
+    element: &BytesStart<'_>,
+) -> Result<Option<DataValidationRule>, SidecarError> {
+    let Some(sqref) = attribute_value(reader, element, "sqref")? else {
+        return Ok(None);
+    };
+    let ranges = sqref
+        .split_whitespace()
+        .filter_map(parse_area_reference)
+        .collect::<Vec<_>>();
+    if ranges.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(dv_rule_attributes(reader, element, ranges)?))
+}
+
+/// An x14:dataValidation open tag: same attributes as the legacy form, with
+/// the sqref left for the <xm:sqref> child that closes the element.
+fn x14_dv_rule<R: std::io::BufRead>(
+    reader: &Reader<R>,
+    element: &BytesStart<'_>,
+) -> Result<DataValidationRule, SidecarError> {
+    dv_rule_attributes(reader, element, Vec::new())
+}
+
+fn dv_rule_attributes<R: std::io::BufRead>(
+    reader: &Reader<R>,
+    element: &BytesStart<'_>,
+    ranges: Vec<MergedRange>,
+) -> Result<DataValidationRule, SidecarError> {
+    let flag = |name: &str| -> Result<bool, SidecarError> {
+        Ok(attribute_value(reader, element, name)?
+            .is_some_and(|value| value == "1" || value == "true"))
+    };
+    Ok(DataValidationRule {
+        ranges,
+        rule_type: attribute_value(reader, element, "type")?.unwrap_or_else(|| "none".into()),
+        operator: attribute_value(reader, element, "operator")?,
+        formulas: Vec::new(),
+        allow_blank: flag("allowBlank")?,
+        suppress_dropdown: flag("showDropDown")?,
+        show_input_message: flag("showInputMessage")?,
+        show_error_message: flag("showErrorMessage")?,
+        error_style: attribute_value(reader, element, "errorStyle")?,
+        error_title: attribute_value(reader, element, "errorTitle")?,
+        error: attribute_value(reader, element, "error")?,
+        prompt_title: attribute_value(reader, element, "promptTitle")?,
+        prompt: attribute_value(reader, element, "prompt")?,
+    })
+}
+
+pub(crate) fn parse_cf_rule<R: std::io::BufRead>(
+    reader: &Reader<R>,
+    element: &BytesStart<'_>,
+    ranges: &[MergedRange],
+) -> Result<ConditionalRule, SidecarError> {
+    Ok(ConditionalRule {
+        ranges: ranges.to_vec(),
+        rule_type: attribute_value(reader, element, "type")?.unwrap_or_else(|| "unknown".into()),
+        operator: attribute_value(reader, element, "operator")?,
+        formulas: Vec::new(),
+        text: attribute_value(reader, element, "text")?,
+        dxf_index: attribute_value(reader, element, "dxfId")?
+            .and_then(|value| value.parse::<usize>().ok()),
+        priority: attribute_value(reader, element, "priority")?
+            .and_then(|value| value.parse::<i64>().ok())
+            .unwrap_or(0),
+        stop_if_true: attribute_value(reader, element, "stopIfTrue")?
+            .is_some_and(|value| value == "1" || value == "true"),
+        rank: attribute_value(reader, element, "rank")?.and_then(|value| value.parse::<u32>().ok()),
+        percent: attribute_value(reader, element, "percent")?
+            .is_some_and(|value| value == "1" || value == "true"),
+        bottom: attribute_value(reader, element, "bottom")?
+            .is_some_and(|value| value == "1" || value == "true"),
+        above_average: !is_false(&attribute_value(reader, element, "aboveAverage")?),
+        equal_average: is_true(&attribute_value(reader, element, "equalAverage")?),
+        std_dev: attribute_value(reader, element, "stdDev")?
+            .and_then(|value| value.parse::<u32>().ok())
+            .unwrap_or(0),
+        cfvos: Vec::new(),
+        colors: Vec::new(),
+        icon_set_name: None,
+        icon_reverse: false,
+        show_value: true,
+        negative_color: None,
+        negative_same_as_positive: None,
+        gradient: None,
+        axis_position: None,
+        axis_color: None,
+        min_length: None,
+        max_length: None,
+    })
+}
+
+/// Attributes of an x14:dataBar twin, keyed by the x14:id that links it to
+/// its 2006 base rule; merged once the sheet has been read.
+pub(crate) struct X14DataBar {
+    gradient: Option<bool>,
+    same_as_positive: bool,
+    axis_position: Option<String>,
+    min_length: u32,
+    max_length: u32,
+}
+
+/// dataBar/@minLength or @maxLength as a 0..=100 percentage; malformed or
+/// absent values read as the element's schema default.
+pub(crate) fn bar_length_attribute<R: std::io::BufRead>(
+    reader: &Reader<R>,
+    element: &BytesStart<'_>,
+    name: &str,
+    default: u32,
+) -> Result<u32, SidecarError> {
+    Ok(attribute_value(reader, element, name)?
+        .and_then(|value| value.trim().parse::<u32>().ok())
+        .map(|value| value.min(100))
+        .unwrap_or(default))
+}
+
+/// The six text children of `<headerFooter>`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum HeaderFooterSection {
+    OddHeader,
+    OddFooter,
+    EvenHeader,
+    EvenFooter,
+    FirstHeader,
+    FirstFooter,
+}
+
+impl HeaderFooterSection {
+    fn from_tag(local_name: &str) -> Option<Self> {
+        match local_name {
+            "oddHeader" => Some(Self::OddHeader),
+            "oddFooter" => Some(Self::OddFooter),
+            "evenHeader" => Some(Self::EvenHeader),
+            "evenFooter" => Some(Self::EvenFooter),
+            "firstHeader" => Some(Self::FirstHeader),
+            "firstFooter" => Some(Self::FirstFooter),
+            _ => None,
+        }
+    }
+
+    fn slot(self, page_print: &mut PagePrintInfo) -> &mut Option<String> {
+        match self {
+            Self::OddHeader => &mut page_print.odd_header,
+            Self::OddFooter => &mut page_print.odd_footer,
+            Self::EvenHeader => &mut page_print.even_header,
+            Self::EvenFooter => &mut page_print.even_footer,
+            Self::FirstHeader => &mut page_print.first_header,
+            Self::FirstFooter => &mut page_print.first_footer,
+        }
+    }
+}
+
+/// Wire caps of an autoFilter's criteria, sheet-level or a table's own: the
+/// save side's schema and the preload guard accept a colId up to 16,383,
+/// 1,000 columns, 10,000 values of ≤32,767 units and 1-2 custom criteria — an
+/// out-of-spec file loses the offending entries, not the whole workbook.
+pub(crate) fn cap_filter_columns(columns: &mut Vec<FilterColumnCriteria>) {
+    columns.retain(|column| column.col_id <= 16_383);
+    columns.truncate(1_000);
+    for column in columns.iter_mut() {
         if let Some(values) = column.values.as_mut() {
             values.truncate(10_000);
             for value in values {
@@ -917,197 +1366,27 @@ pub(crate) fn index_worksheet(
             column.customs = None;
         }
     }
-    auto_filter_columns
-        .retain(|column| column.values.is_some() || column.blank || column.customs.is_some());
-    index.auto_filter_columns = auto_filter_columns;
-    index.sheet_protection = sheet_protection;
-    // Wire caps (schema and preload reject larger sets; the save side caps
-    // at the same sizes) — a pathological file loses tail entries, not the
-    // whole sheet.
-    row_breaks.truncate(1_023);
-    col_breaks.truncate(1_023);
-    protected_ranges.truncate(1_000);
-    index.row_breaks = row_breaks;
-    index.col_breaks = col_breaks;
-    index.protected_ranges = protected_ranges;
-    for text in [
-        &mut page_print.odd_header,
-        &mut page_print.odd_footer,
-        &mut page_print.even_header,
-        &mut page_print.even_footer,
-        &mut page_print.first_header,
-        &mut page_print.first_footer,
-    ] {
-        if let Some(value) = text {
-            truncate_utf16_units(value, 500);
-        }
-    }
-    index.page_setup = (page_print != PagePrintInfo::default()).then_some(page_print);
-    index.data_validations = data_validations;
-    Ok(())
-}
-
-pub(crate) fn parse_dv_rule<R: std::io::BufRead>(
-    reader: &Reader<R>,
-    element: &BytesStart<'_>,
-) -> Result<Option<DataValidationRule>, SidecarError> {
-    let Some(sqref) = attribute_value(reader, element, b"sqref")? else {
-        return Ok(None);
-    };
-    let ranges = sqref
-        .split_whitespace()
-        .filter_map(parse_area_reference)
-        .collect::<Vec<_>>();
-    if ranges.is_empty() {
-        return Ok(None);
-    }
-    let flag = |name: &[u8]| -> Result<bool, SidecarError> {
-        Ok(attribute_value(reader, element, name)?
-            .is_some_and(|value| value == "1" || value == "true"))
-    };
-    Ok(Some(DataValidationRule {
-        ranges,
-        rule_type: attribute_value(reader, element, b"type")?.unwrap_or_else(|| "none".into()),
-        operator: attribute_value(reader, element, b"operator")?,
-        formulas: Vec::new(),
-        allow_blank: flag(b"allowBlank")?,
-        suppress_dropdown: flag(b"showDropDown")?,
-        show_input_message: flag(b"showInputMessage")?,
-        show_error_message: flag(b"showErrorMessage")?,
-        error_style: attribute_value(reader, element, b"errorStyle")?,
-        error_title: attribute_value(reader, element, b"errorTitle")?,
-        error: attribute_value(reader, element, b"error")?,
-        prompt_title: attribute_value(reader, element, b"promptTitle")?,
-        prompt: attribute_value(reader, element, b"prompt")?,
-    }))
-}
-
-pub(crate) fn parse_cf_rule<R: std::io::BufRead>(
-    reader: &Reader<R>,
-    element: &BytesStart<'_>,
-    ranges: &[MergedRange],
-) -> Result<ConditionalRule, SidecarError> {
-    Ok(ConditionalRule {
-        ranges: ranges.to_vec(),
-        rule_type: attribute_value(reader, element, b"type")?.unwrap_or_else(|| "unknown".into()),
-        operator: attribute_value(reader, element, b"operator")?,
-        formulas: Vec::new(),
-        text: attribute_value(reader, element, b"text")?,
-        dxf_index: attribute_value(reader, element, b"dxfId")?
-            .and_then(|value| value.parse::<usize>().ok()),
-        priority: attribute_value(reader, element, b"priority")?
-            .and_then(|value| value.parse::<i64>().ok())
-            .unwrap_or(0),
-        stop_if_true: attribute_value(reader, element, b"stopIfTrue")?
-            .is_some_and(|value| value == "1" || value == "true"),
-        rank: attribute_value(reader, element, b"rank")?
-            .and_then(|value| value.parse::<u32>().ok()),
-        percent: attribute_value(reader, element, b"percent")?
-            .is_some_and(|value| value == "1" || value == "true"),
-        bottom: attribute_value(reader, element, b"bottom")?
-            .is_some_and(|value| value == "1" || value == "true"),
-        above_average: attribute_value(reader, element, b"aboveAverage")?
-            .is_none_or(|value| value == "1" || value == "true"),
-        equal_average: attribute_value(reader, element, b"equalAverage")?
-            .is_some_and(|value| value == "1" || value == "true"),
-        std_dev: attribute_value(reader, element, b"stdDev")?
-            .and_then(|value| value.parse::<u32>().ok())
-            .unwrap_or(0),
-        cfvos: Vec::new(),
-        colors: Vec::new(),
-        icon_set_name: None,
-        icon_reverse: false,
-        show_value: true,
-        negative_color: None,
-        negative_same_as_positive: None,
-        gradient: None,
-        axis_position: None,
-        axis_color: None,
-        min_length: None,
-        max_length: None,
-    })
-}
-
-/// Attributes of an x14:dataBar twin, keyed by the x14:id that links it to
-/// its 2006 base rule; merged once the sheet has been read.
-pub(crate) struct X14DataBar {
-    gradient: Option<bool>,
-    same_as_positive: bool,
-    axis_position: Option<String>,
-    min_length: u32,
-    max_length: u32,
-}
-
-/// dataBar/@minLength or @maxLength as a 0..=100 percentage; malformed or
-/// absent values read as the element's schema default.
-pub(crate) fn bar_length_attribute<R: std::io::BufRead>(
-    reader: &Reader<R>,
-    element: &BytesStart<'_>,
-    name: &[u8],
-    default: u32,
-) -> Result<u32, SidecarError> {
-    Ok(attribute_value(reader, element, name)?
-        .and_then(|value| value.trim().parse::<u32>().ok())
-        .map(|value| value.min(100))
-        .unwrap_or(default))
-}
-
-/// The six text children of `<headerFooter>`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum HeaderFooterSection {
-    OddHeader,
-    OddFooter,
-    EvenHeader,
-    EvenFooter,
-    FirstHeader,
-    FirstFooter,
-}
-
-impl HeaderFooterSection {
-    fn from_tag(local_name: &[u8]) -> Option<Self> {
-        match local_name {
-            b"oddHeader" => Some(Self::OddHeader),
-            b"oddFooter" => Some(Self::OddFooter),
-            b"evenHeader" => Some(Self::EvenHeader),
-            b"evenFooter" => Some(Self::EvenFooter),
-            b"firstHeader" => Some(Self::FirstHeader),
-            b"firstFooter" => Some(Self::FirstFooter),
-            _ => None,
-        }
-    }
-
-    fn slot(self, page_print: &mut PagePrintInfo) -> &mut Option<String> {
-        match self {
-            Self::OddHeader => &mut page_print.odd_header,
-            Self::OddFooter => &mut page_print.odd_footer,
-            Self::EvenHeader => &mut page_print.even_header,
-            Self::EvenFooter => &mut page_print.even_footer,
-            Self::FirstHeader => &mut page_print.first_header,
-            Self::FirstFooter => &mut page_print.first_footer,
-        }
-    }
+    columns.retain(|column| column.values.is_some() || column.blank || column.customs.is_some());
 }
 
 /// Truncates in place to at most `max_units` UTF-16 code units — the wire
 /// caps (zod / preload) measure JavaScript string length, where non-BMP
-/// characters count as two. Never cuts inside a surrogate pair; returns the units
-/// of a value it left whole, None when it cut.
-pub(crate) fn truncate_utf16_units(value: &mut String, max_units: usize) -> Option<usize> {
+/// characters count as two.
+pub(crate) fn truncate_utf16_units(value: &mut String, max_units: usize) {
     let mut units = 0usize;
     for (byte_index, character) in value.char_indices() {
-        if units + character.len_utf16() > max_units {
-            value.truncate(byte_index);
-            return None;
-        }
         units += character.len_utf16();
+        if units > max_units {
+            value.truncate(byte_index);
+            return;
+        }
     }
-    Some(units)
 }
 
 pub(crate) fn margin_attribute<R: std::io::BufRead>(
     reader: &Reader<R>,
     element: &BytesStart<'_>,
-    name: &[u8],
+    name: &str,
 ) -> Result<Option<f64>, SidecarError> {
     Ok(attribute_value(reader, element, name)?
         .and_then(|value| value.parse::<f64>().ok())
@@ -1124,49 +1403,33 @@ pub(crate) fn row_property<R: std::io::BufRead>(
     // fonts clipped wrapped CJK rows on Windows). customHeight distinguishes
     // a user-fixed height (clip like Excel) from an auto-fit result the
     // renderer may still grow past.
-    let mut height = None;
-    let mut custom_height = false;
-    let mut hidden = false;
-    let mut outline_level = None;
-    let mut collapsed = false;
-    let mut style_index = None;
-    let mut custom_format = false;
-    for attribute in element.attributes().with_checks(false) {
-        let attribute = attribute.map_err(|error| SidecarError::Workbook(error.to_string()))?;
-        let name = attribute.key.local_name();
-        if !matches!(
-            name.as_ref(),
-            b"ht"
-                | b"customHeight"
-                | b"hidden"
-                | b"outlineLevel"
-                | b"collapsed"
-                | b"s"
-                | b"customFormat"
-        ) {
-            continue;
-        }
-        let value = attribute
-            .decoded_and_normalized_value(quick_xml::XmlVersion::Implicit1_0, reader.decoder())?;
-        match name.as_ref() {
-            b"ht" => height = value.parse::<f64>().ok().filter(|value| *value >= 0.0),
-            b"customHeight" => custom_height = matches!(value.as_ref(), "1" | "true"),
-            b"hidden" => hidden = matches!(value.as_ref(), "1" | "true"),
-            b"outlineLevel" => {
-                outline_level = value
-                    .parse::<u8>()
+    let height = attribute_value(reader, element, "ht")?
+        .and_then(|value| value.parse::<f64>().ok())
+        .filter(|value| *value >= 0.0);
+    let custom_height = attribute_value(reader, element, "customHeight")?
+        .is_some_and(|value| value == "1" || value == "true");
+    let hidden = attribute_value(reader, element, "hidden")?
+        .is_some_and(|value| value == "1" || value == "true");
+    let outline_level = attribute_value(reader, element, "outlineLevel")?
+        .and_then(|value| value.parse::<u8>().ok())
+        .map(|value| value.min(7))
+        .filter(|value| *value > 0);
+    let collapsed = attribute_value(reader, element, "collapsed")?
+        .is_some_and(|value| value == "1" || value == "true");
+    // <row s=> only styles the row when customFormat is set (spec: without it
+    // the attribute is leftover noise Excel ignores). xf 0 is the default.
+    let style_index = attribute_value(reader, element, "s")?
+        .and_then(|value| value.parse::<usize>().ok())
+        .filter(|value| *value > 0)
+        .filter(|_| {
+            matches!(
+                attribute_value(reader, element, "customFormat")
                     .ok()
-                    .map(|value| value.min(7))
-                    .filter(|value| *value > 0)
-            }
-            b"collapsed" => collapsed = matches!(value.as_ref(), "1" | "true"),
-            b"s" => style_index = value.parse::<usize>().ok().filter(|value| *value > 0),
-            b"customFormat" => custom_format = matches!(value.as_ref(), "1" | "true"),
-            _ => unreachable!(),
-        }
-    }
-    // A row style applies only when customFormat is set; xf 0 is the default.
-    style_index = style_index.filter(|_| custom_format);
+                    .flatten()
+                    .as_deref(),
+                Some("1") | Some("true")
+            )
+        });
     if height.is_none() && !hidden && outline_level.is_none() && !collapsed && style_index.is_none()
     {
         return Ok(None);
@@ -1182,16 +1445,63 @@ pub(crate) fn row_property<R: std::io::BufRead>(
     }))
 }
 
-pub(crate) fn flush_chunk(
+#[allow(clippy::too_many_arguments)]
+fn flush_chunk(
+    sheet_index: usize,
     chunk_index: usize,
     chunk: &mut ChunkData,
     pending_formulas: &mut Vec<CellRecord>,
-    index: &mut SheetIndex,
+    cache_directory: &Path,
+    state: &Arc<(Mutex<SheetIndex>, Condvar)>,
+    cancelled: &AtomicBool,
     indexed_through_row: usize,
 ) -> Result<(), SidecarError> {
-    if !chunk.cells.is_empty() || !chunk.rows.is_empty() {
-        index.chunks.insert(chunk_index, std::mem::take(chunk));
+    let path = cache_directory.join(format!("sheet-{sheet_index}-chunk-{chunk_index}.bin"));
+    let bounds = preload_ranges::chunk_bounds(chunk);
+    let outline_rows: Vec<RowOutlineEntry> = chunk
+        .rows
+        .iter()
+        .filter(|row| row.outline_level.is_some() || row.collapsed)
+        .map(|row| RowOutlineEntry {
+            row: row.row,
+            level: row.outline_level.unwrap_or(0),
+            collapsed: row.collapsed,
+            hidden: row.hidden,
+        })
+        .collect();
+    let (lock, condition) = &**state;
+    if bounds.is_some() {
+        chunks::write_chunk(&path, chunk, |bytes| {
+            let index = lock
+                .lock()
+                .map_err(|_| SidecarError::Io("Worksheet index lock was poisoned.".into()))?;
+            let mut index = condition
+                .wait_while(index, |index| {
+                    !cancelled.load(Ordering::Acquire)
+                        && index
+                            .prefetch_bytes_remaining
+                            .is_some_and(|left| left < bytes)
+                })
+                .map_err(|_| SidecarError::Io("Worksheet index wait failed.".into()))?;
+            if cancelled.load(Ordering::Acquire) {
+                return Err(SidecarError::cancelled());
+            }
+            if let Some(left) = &mut index.prefetch_bytes_remaining {
+                *left -= bytes;
+            }
+            Ok(())
+        })?;
+        chunk.cells.clear();
+        chunk.rows.clear();
     }
+    let mut index = lock
+        .lock()
+        .map_err(|_| SidecarError::Io("Worksheet index lock was poisoned.".into()))?;
+    if let Some(bounds) = bounds {
+        index.chunk_files.insert(chunk_index, path);
+        index.chunk_bounds.insert(chunk_index, bounds);
+    }
+    index.outline_rows.extend(outline_rows);
     if !pending_formulas.is_empty() {
         let room = MAX_FORMULA_CELLS.saturating_sub(index.formula_cells.len());
         if pending_formulas.len() > room {
@@ -1202,6 +1512,7 @@ pub(crate) fn flush_chunk(
             .extend(pending_formulas.drain(..).take(room));
     }
     index.indexed_through_row = Some(indexed_through_row);
+    condition.notify_all();
     Ok(())
 }
 
@@ -1209,13 +1520,27 @@ pub(crate) struct CellBuilder {
     row: usize,
     column: usize,
     style_index: Option<usize>,
-    cell_type: Option<&'static str>,
+    has_style: bool,
+    cell_type: Option<String>,
     raw_value: String,
     formula: String,
     array_ref: Option<String>,
+    /// Formula inherited from a shared-formula master (`<f t="shared" si/>`).
+    shared_follower: bool,
     inline_text: String,
     inline_runs: Vec<RichRun>,
     current_run: Option<RichRun>,
+}
+
+impl IndexedCellCounts {
+    fn record(&mut self, cell: &CellBuilder, has_value: bool) {
+        self.stored_cell_count += usize::from(has_value || cell.has_style);
+        if has_value {
+            self.value_cell_count += 1;
+            self.value_row_count = self.value_row_count.max(cell.row + 1);
+            self.value_column_count = self.value_column_count.max(cell.column + 1);
+        }
+    }
 }
 
 impl CellBuilder {
@@ -1224,54 +1549,26 @@ impl CellBuilder {
         element: &BytesStart<'_>,
         fallback_row: usize,
         fallback_column: usize,
-        value_buffer: &mut String,
     ) -> Result<Self, SidecarError> {
-        // <c r=> is optional: an unaddressed cell sits one right of its
-        // predecessor. A malformed one is the same case in worse clothes — a
-        // corrupt address used to propagate and fail the whole workbook, while
-        // every other bad field here degrades to a valueless cell because
-        // erroring out here once blanked the entire sheet — so it takes the
-        // same position rather than costing the user their workbook.
-        let (mut row, mut column) = (fallback_row, fallback_column);
-        let mut style_index = None;
-        let mut cell_type = None;
-        for attribute in element.attributes().with_checks(false) {
-            let attribute = attribute.map_err(|error| SidecarError::Workbook(error.to_string()))?;
-            let name = attribute.key.local_name();
-            if !matches!(name.as_ref(), b"r" | b"s" | b"t") {
-                continue;
-            }
-            let value = attribute.decoded_and_normalized_value(
-                quick_xml::XmlVersion::Implicit1_0,
-                reader.decoder(),
-            )?;
-            match name.as_ref() {
-                b"r" => {
-                    (row, column) = parse_address(&value).unwrap_or((fallback_row, fallback_column))
-                }
-                b"s" => style_index = value.parse::<usize>().ok(),
-                b"t" => {
-                    cell_type = match value.as_ref() {
-                        "s" => Some("s"),
-                        "inlineStr" => Some("inlineStr"),
-                        "str" => Some("str"),
-                        "e" => Some("e"),
-                        "b" => Some("b"),
-                        "d" => Some("d"),
-                        _ => None,
-                    }
-                }
-                _ => unreachable!(),
-            }
-        }
+        // <c r=> is optional: an unaddressed cell sits one right of its predecessor.
+        // A malformed one degrades the same way instead of failing the whole open.
+        let (row, column) = match attribute_value(reader, element, "r")? {
+            Some(address) => parse_address(&address).unwrap_or((fallback_row, fallback_column)),
+            None => (fallback_row, fallback_column),
+        };
+        let style = attribute_value(reader, element, "s")?;
         Ok(Self {
             row,
             column,
-            style_index,
-            cell_type,
-            raw_value: std::mem::take(value_buffer),
+            style_index: style
+                .as_deref()
+                .and_then(|value| value.parse::<usize>().ok()),
+            has_style: style.is_some(),
+            cell_type: attribute_value(reader, element, "t")?,
+            raw_value: String::new(),
             formula: String::new(),
             array_ref: None,
+            shared_follower: false,
             inline_text: String::new(),
             inline_runs: Vec::new(),
             current_run: None,
@@ -1279,12 +1576,11 @@ impl CellBuilder {
     }
 
     fn finish(
-        mut self,
-        shared_strings: &[SharedString],
+        self,
+        shared_strings: &mut SharedStringReader<'_>,
         styled_xfs: &[bool],
         rich_image_cells: &HashSet<(usize, usize)>,
         date_1904: bool,
-        value_buffer: &mut String,
     ) -> Result<Option<CellRecord>, SidecarError> {
         let picture = rich_image_cells.contains(&(self.row, self.column));
         let formula = if picture || self.formula.is_empty() {
@@ -1299,19 +1595,16 @@ impl CellBuilder {
             _ if picture => None,
             // Empty <v/> or a stale index degrades to a valueless styled cell;
             // erroring here used to blank the whole sheet.
-            Some("s") => match self
-                .raw_value
-                .parse::<usize>()
-                .ok()
-                .and_then(|index| shared_strings.get(index))
-            {
-                // Arc clones: every cell naming the string shares its one copy
-                Some(shared) => {
-                    rich = shared.runs.clone();
-                    Some(CellValue::String(Arc::clone(&shared.text)))
-                }
-                None => None,
-            },
+            Some("s") => {
+                let shared = match self.raw_value.parse::<usize>() {
+                    Ok(index) => shared_strings.get(index)?,
+                    Err(_) => None,
+                };
+                shared.map(|shared| {
+                    rich = shared.runs;
+                    CellValue::String(shared.text)
+                })
+            }
             Some("inlineStr") => {
                 let mut inline_runs = self.inline_runs;
                 for run in &mut inline_runs {
@@ -1322,30 +1615,16 @@ impl CellBuilder {
                 normalize_cell_text(&mut inline_text);
                 Some(CellValue::String(inline_text.into()))
             }
-            // an empty logical or error (`<v/>`) is no stored result, not FALSE or "" (an empty
-            // text, `t="str"`, is a formula's real "" result)
+            // an empty logical or error is no stored result, not FALSE or ""
             Some("b") | Some("e") if self.raw_value.trim().is_empty() => None,
+            Some("d") => Some(glad::convert_formula::iso_cell(self.raw_value, date_1904)),
             Some("str") | Some("e") => {
-                let mut raw_value = std::mem::take(&mut self.raw_value);
+                let mut raw_value = self.raw_value;
                 normalize_cell_text(&mut raw_value);
                 Some(CellValue::String(raw_value.into()))
             }
             Some("b") => Some(CellValue::Boolean(self.raw_value == "1")),
             _ if self.raw_value.trim().is_empty() => None,
-            // An ISO 8601 date cell (t="d", ECMA-376 18.18.11): Excel reads it as the date's
-            // serial in the workbook's date system and shows it under the cell's format.
-            Some("d") => match iso_serial(self.raw_value.trim()) {
-                Some((serial, _)) => Some(CellValue::Number(if date_1904 {
-                    serial - DATE_1904_OFFSET_DAYS
-                } else {
-                    serial
-                })),
-                None => {
-                    let mut raw_value = std::mem::take(&mut self.raw_value);
-                    normalize_cell_text(&mut raw_value);
-                    Some(CellValue::String(raw_value.into()))
-                }
-            },
             // Real-world exporters write stray non-numeric values without a
             // type attribute (or pad them with whitespace — Excel still
             // reads those as numbers); degrade to text instead of failing
@@ -1353,14 +1632,12 @@ impl CellBuilder {
             _ => match self.raw_value.trim().parse::<f64>() {
                 Ok(number) => Some(CellValue::Number(number)),
                 Err(_) => {
-                    let mut raw_value = std::mem::take(&mut self.raw_value);
+                    let mut raw_value = self.raw_value;
                     normalize_cell_text(&mut raw_value);
                     Some(CellValue::String(raw_value.into()))
                 }
             },
         };
-        self.raw_value.clear();
-        *value_buffer = self.raw_value;
         // Unknown indices keep the cell so a bad styles part can't drop data.
         let styled = self
             .style_index
@@ -1390,15 +1667,13 @@ impl CellBuilder {
 /// Excel stores post-2007 functions as `_xlfn.NAME` (worksheet-scope ones as
 /// `_xlfn._xlws.NAME`); its UI never shows the markers. Strip them outside
 /// string literals so the formula bar and engine see the plain names — the
-/// save side restores the markers on edited cells. The spill reference,
-/// implicit intersection and LET/LAMBDA parameters read as Excel shows them
-/// (`excel_display_forms`).
+/// save side restores the markers on edited cells.
 pub(crate) fn strip_future_function_markers(formula: &str) -> String {
+    let formula = glad::display_forms::excel_display_forms(formula);
+    let formula = formula.as_str();
     if !formula.contains("_xlfn.") && !formula.contains("_xlws.") {
         return formula.to_owned();
     }
-    let display = excel_display_forms(formula);
-    let formula = display.as_str();
     let bytes = formula.as_bytes();
     let mut out = String::with_capacity(formula.len());
     let mut copied_from = 0;
@@ -1471,185 +1746,6 @@ pub(crate) fn strip_future_function_markers(formula: &str) -> String {
     out
 }
 
-/// GladOffice: `_xlfn.ANCHORARRAY(F2)` → `F2#`, `_xlfn.SINGLE(x)` → `@x`
-/// (`@(x)` when `x` is more than one operand) and `_xlpm.name` → `name`,
-/// outside string literals, quoted sheet names and bracketed references
-/// (docs/spec/editors.md, Formula storage forms). The save side writes the
-/// file forms back (`packages/ooxml-repair`).
-fn excel_display_forms(formula: &str) -> String {
-    let bytes = formula.as_bytes();
-    let mut out = String::with_capacity(formula.len());
-    let mut index = 0;
-    while index < bytes.len() {
-        let byte = bytes[index];
-        if byte == b'"' || byte == b'\'' {
-            let end = quoted_end(bytes, index);
-            out.push_str(&formula[index..end]);
-            index = end;
-            continue;
-        }
-        if byte == b'[' {
-            let end = bracket_end(bytes, index);
-            out.push_str(&formula[index..end]);
-            index = end;
-            continue;
-        }
-        if is_formula_name_byte(byte) {
-            let end = name_end(bytes, index);
-            let token = &formula[index..end];
-            if token.len() > 6 && token[..6].eq_ignore_ascii_case("_xlpm.") {
-                out.push_str(&token[6..]);
-                index = end;
-                continue;
-            }
-            let anchor = token.eq_ignore_ascii_case("_xlfn.ANCHORARRAY");
-            let single = token.eq_ignore_ascii_case("_xlfn.SINGLE");
-            if (anchor || single) && bytes.get(end) == Some(&b'(') {
-                let close = group_end(bytes, end);
-                if close > end + 1 && bytes[close - 1] == b')' {
-                    let inner = excel_display_forms(formula[end + 1..close - 1].trim());
-                    if anchor {
-                        out.push_str(&inner);
-                        out.push('#');
-                    } else if operand_end(inner.as_bytes(), 0) == inner.len() {
-                        out.push('@');
-                        out.push_str(&inner);
-                    } else {
-                        out.push_str("@(");
-                        out.push_str(&inner);
-                        out.push(')');
-                    }
-                    index = close;
-                    continue;
-                }
-            }
-            out.push_str(token);
-            index = end;
-            continue;
-        }
-        out.push(byte as char);
-        index += 1;
-    }
-    out
-}
-
-/// Name bytes of a formula token; any non-ASCII byte belongs to a name.
-fn is_formula_name_byte(byte: u8) -> bool {
-    byte >= 0x80
-        || byte.is_ascii_alphanumeric()
-        || matches!(byte, b'_' | b'.' | b'\\' | b'$' | b'?')
-}
-
-fn name_end(bytes: &[u8], mut index: usize) -> usize {
-    while index < bytes.len() && is_formula_name_byte(bytes[index]) {
-        index += 1;
-    }
-    index
-}
-
-fn quoted_end(bytes: &[u8], start: usize) -> usize {
-    let quote = bytes[start];
-    let mut index = start + 1;
-    while index < bytes.len() {
-        if bytes[index] == quote {
-            if bytes.get(index + 1) == Some(&quote) {
-                index += 2;
-                continue;
-            }
-            return index + 1;
-        }
-        index += 1;
-    }
-    bytes.len()
-}
-
-fn bracket_end(bytes: &[u8], start: usize) -> usize {
-    let mut depth = 0usize;
-    for (index, byte) in bytes.iter().enumerate().skip(start) {
-        if *byte == b'[' {
-            depth += 1;
-        } else if *byte == b']' {
-            depth -= 1;
-            if depth == 0 {
-                return index + 1;
-            }
-        }
-    }
-    bytes.len()
-}
-
-/// End of the parenthesised group that opens at `start`.
-fn group_end(bytes: &[u8], start: usize) -> usize {
-    let mut depth = 0usize;
-    let mut index = start;
-    while index < bytes.len() {
-        match bytes[index] {
-            b'"' | b'\'' => {
-                index = quoted_end(bytes, index);
-                continue;
-            }
-            b'[' => {
-                index = bracket_end(bytes, index);
-                continue;
-            }
-            b'(' | b'{' => depth += 1,
-            b')' | b'}' => {
-                depth -= 1;
-                if depth == 0 {
-                    return index + 1;
-                }
-            }
-            _ => {}
-        }
-        index += 1;
-    }
-    bytes.len()
-}
-
-/// End of a sheet prefix (`Sheet1!`, `'My sheet'!`) at `start`; `start` when none.
-fn prefix_end(bytes: &[u8], start: usize) -> usize {
-    let end = if bytes.get(start) == Some(&b'\'') {
-        quoted_end(bytes, start)
-    } else {
-        name_end(bytes, start)
-    };
-    if end > start && bytes.get(end) == Some(&b'!') {
-        end + 1
-    } else {
-        start
-    }
-}
-
-/// End of the single operand `@` can stand before: a reference, range, name,
-/// call or group (the same rule as the save side's).
-fn operand_end(bytes: &[u8], start: usize) -> usize {
-    if bytes.get(start) == Some(&b'(') {
-        return group_end(bytes, start);
-    }
-    let mut index = prefix_end(bytes, start);
-    let end = name_end(bytes, index);
-    if end == index {
-        return start;
-    }
-    index = end;
-    match bytes.get(index) {
-        Some(b'(') => return group_end(bytes, index),
-        Some(b'[') => index = bracket_end(bytes, index),
-        _ => {}
-    }
-    if bytes.get(index) == Some(&b':') {
-        let from = prefix_end(bytes, index + 1);
-        let to = name_end(bytes, from);
-        if to > from {
-            index = to;
-        }
-    }
-    if bytes.get(index) == Some(&b'#') {
-        index += 1;
-    }
-    index
-}
-
 fn formula_name_end(formula: &str, start: usize) -> usize {
     let mut end = start;
     for (offset, character) in formula[start..].char_indices() {
@@ -1666,10 +1762,10 @@ pub(crate) fn array_formula_ref<R: std::io::BufRead>(
     reader: &Reader<R>,
     element: &BytesStart<'_>,
 ) -> Result<Option<String>, SidecarError> {
-    if attribute_value(reader, element, b"t")?.as_deref() != Some("array") {
+    if attribute_value(reader, element, "t")?.as_deref() != Some("array") {
         return Ok(None);
     }
-    attribute_value(reader, element, b"ref")
+    attribute_value(reader, element, "ref")
 }
 
 /// `si` of a `<f t="shared">` element; None for ordinary formulas.
@@ -1677,8 +1773,116 @@ pub(crate) fn shared_formula_si<R: std::io::BufRead>(
     reader: &Reader<R>,
     element: &BytesStart<'_>,
 ) -> Result<Option<u32>, SidecarError> {
-    if attribute_value(reader, element, b"t")?.as_deref() != Some("shared") {
+    if attribute_value(reader, element, "t")?.as_deref() != Some("shared") {
         return Ok(None);
     }
-    Ok(attribute_value(reader, element, b"si")?.and_then(|value| value.parse::<u32>().ok()))
+    Ok(attribute_value(reader, element, "si")?.and_then(|value| value.parse::<u32>().ok()))
+}
+
+fn is_true(value: &Option<String>) -> bool {
+    value.as_deref().is_some_and(|v| v == "1" || v == "true")
+}
+
+fn is_false(value: &Option<String>) -> bool {
+    value.as_deref().is_some_and(|v| v == "0" || v == "false")
+}
+
+/// Parse the worksheet-level protection from the XML already collected at
+/// open for sheet metadata. The scan has consumed sheetData before returning.
+pub(crate) fn read_sheet_protection(xml: &str) -> Result<SheetProtectionMetadata, SidecarError> {
+    let mut reader = Reader::from_str(xml);
+    let mut sheet_protection = None;
+    let mut protected_ranges: Vec<ProtectedRangeInfo> = Vec::new();
+    loop {
+        match reader.read_event()? {
+            Event::Start(element) | Event::Empty(element)
+                if element.local_name().as_ref() == "sheetProtection" =>
+            {
+                sheet_protection = Some(parse_sheet_protection(&reader, &element)?);
+            }
+            Event::Start(element) | Event::Empty(element)
+                if element.local_name().as_ref() == "protectedRange" =>
+            {
+                if let (Some(name), Some(sqref)) = (
+                    attribute_value(&reader, &element, "name")?,
+                    attribute_value(&reader, &element, "sqref")?,
+                ) {
+                    // securityDescriptor carries per-user permissions the
+                    // rewrite cannot preserve — treat like a password.
+                    let has_password = attribute_value(&reader, &element, "password")?.is_some()
+                        || attribute_value(&reader, &element, "hashValue")?.is_some()
+                        || attribute_value(&reader, &element, "securityDescriptor")?.is_some();
+                    protected_ranges.push(ProtectedRangeInfo {
+                        name,
+                        sqref,
+                        has_password,
+                    });
+                }
+            }
+            Event::Start(element) | Event::Empty(element)
+                if element.local_name().as_ref() == "securityDescriptor" =>
+            {
+                // The child-element form of the ACL, nested in the
+                // protectedRange just pushed.
+                if let Some(range) = protected_ranges.last_mut() {
+                    range.has_password = true;
+                }
+            }
+            Event::Eof => break,
+            _ => {}
+        }
+    }
+    protected_ranges.truncate(1_000);
+    Ok(SheetProtectionMetadata {
+        sheet_protection,
+        protected_ranges,
+    })
+}
+
+/// Lock-style attributes default to 1 (not allowed); objects/scenarios and
+/// the two select flags default to 0 (allowed).
+pub(crate) fn parse_sheet_protection<R: std::io::BufRead>(
+    reader: &Reader<R>,
+    element: &BytesStart<'_>,
+) -> Result<SheetProtectionInfo, SidecarError> {
+    let attr = |name: &str| attribute_value(reader, element, name);
+    let allowed_unless_locked =
+        |name: &str| -> Result<bool, SidecarError> { Ok(!is_true(&attr(name)?)) };
+    let locked_unless_cleared =
+        |name: &str| -> Result<bool, SidecarError> { Ok(is_false(&attr(name)?)) };
+    let allow = SheetProtectionAllow {
+        select_locked_cells: allowed_unless_locked("selectLockedCells")?,
+        select_unlocked_cells: allowed_unless_locked("selectUnlockedCells")?,
+        objects: allowed_unless_locked("objects")?,
+        scenarios: allowed_unless_locked("scenarios")?,
+        format_cells: locked_unless_cleared("formatCells")?,
+        format_columns: locked_unless_cleared("formatColumns")?,
+        format_rows: locked_unless_cleared("formatRows")?,
+        insert_columns: locked_unless_cleared("insertColumns")?,
+        insert_rows: locked_unless_cleared("insertRows")?,
+        insert_hyperlinks: locked_unless_cleared("insertHyperlinks")?,
+        delete_columns: locked_unless_cleared("deleteColumns")?,
+        delete_rows: locked_unless_cleared("deleteRows")?,
+        sort: locked_unless_cleared("sort")?,
+        auto_filter: locked_unless_cleared("autoFilter")?,
+        pivot_tables: locked_unless_cleared("pivotTables")?,
+    };
+    let password = match (attr("hashValue")?, attr("password")?) {
+        (Some(hash_value), _) => Some(SheetPasswordHash::Hashed {
+            algorithm_name: attr("algorithmName")?.unwrap_or_else(|| "SHA-512".to_owned()),
+            hash_value,
+            salt_value: attr("saltValue")?.unwrap_or_default(),
+            spin_count: attr("spinCount")?
+                .and_then(|value| value.parse::<u32>().ok())
+                .unwrap_or(0),
+        }),
+        (None, Some(legacy)) => Some(SheetPasswordHash::Legacy { legacy }),
+        (None, None) => None,
+    };
+    Ok(SheetProtectionInfo {
+        protected: is_true(&attr("sheet")?),
+        has_password: password.is_some(),
+        allow,
+        password,
+    })
 }
