@@ -786,7 +786,12 @@ the save`, `a slide with a bare ampersand stops the save, a reference does not`.
   page on request (SVG and WebP become PNG; a worker has no `Image`). Where workers are
   missing, or the worker fails, saves run on the page from the base the page also
   keeps. Acceptance: `saves in the worker and falls back to the page when it fails`
-  (unit), and every Slides save E2E runs through the worker.
+  (unit), and every Slides save E2E runs through the worker. The page sends a plain copy of
+  the document made in one step (`plainCopy`): the same data as a JSON copy, but never the
+  JSON text, which took over a second for a deck with tens of MB of pictures. Acceptance:
+  `a Slides open and save copy the deck without writing it as JSON` (`mount.test.ts`), `a
+plain copy holds what a JSON copy holds, in the same order, without making the text`
+  (`packages/artboard/src/utils/plain-copy.test.ts`).
 - A deck without a source (blank, template, `.glad`) exports from a blank package as
   before.
 - The corpus sweep (`CORPUS_DIRS`) also checks: import, then save onto the original

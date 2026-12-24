@@ -6,7 +6,12 @@
 import { htmlLang } from '@gladoffice/i18n'
 import type { EffectivePageSetup } from './print-settings'
 import { buildSheetPrintPayload, type PrintWorksheet } from './print-html'
-import { withoutFormulaView, type CsvExportContext } from './csv-export'
+import {
+  EXPORT_ROW_BLOCK,
+  readInSlices,
+  withoutFormulaView,
+  type CsvExportContext,
+} from './csv-export'
 import { formulaViewSheets } from './formula-view'
 import { cellText } from './univer-sync/cell-text'
 import { getLang, t } from './i18n/locale'
@@ -82,28 +87,40 @@ const baseName = (ctx: ExportContext) =>
  * Save As JSON's request for the active sheet, the reason it cannot be made, or null.
  * `source`: the JSON the tab opened from, whose values the cells nobody edited keep.
  */
-export function activeSheetJsonRequest(
+export async function activeSheetJsonRequest(
   ctx: ExportContext,
   source?: string,
-): WorkbookExportCsvRequest | string | null {
-  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
+): Promise<WorkbookExportCsvRequest | string | null> {
+  const runtime = ctx.univerRef.current
+  const workbook = runtime?.univerAPI.getActiveWorkbook()
   const sheet = workbook?.getActiveSheet()
-  if (!workbook || !sheet) return null
+  if (!runtime || !workbook || !sheet) return null
   const state = ctx.lazyWorkbookRef.current
   if (state && !state.flags.preloadComplete) return t('appJsonExportNeedsFullLoad')
-  const rows = Math.max(sheet.getLastRow(), 0) + 1
-  const columns = Math.max(sheet.getLastColumn(), 0) + 1
-  const range = sheet.getRange(0, 0, rows, columns)
-  // calculated values, as CSV: formula view shows the formula text instead; the types
-  // come from the cell model, where a formatted number is still a number
-  const cells = range.getCellDatas()
-  const display = withoutFormulaView(formulaViewSheets(state), sheet.getSheetId(), () =>
-    range
-      .getDisplayValues()
-      .map((line, row) => line.map((shown, column) => cellText(cells[row]?.[column], () => shown))),
-  )
-  const content = sheetRecordsJson(display, cellModelValues(cells), {
-    formats: range.getNumberFormats(),
+  const late = t('appSaveFailed')
+  const { display, values, formats } = await readInSlices(runtime, late, function* () {
+    const rows = Math.max(sheet.getLastRow(), 0) + 1
+    const columns = Math.max(sheet.getLastColumn(), 0) + 1
+    const read = { display: [] as string[][], values: [] as unknown[][], formats: [] as string[][] }
+    for (let start = 0; start < rows; start += EXPORT_ROW_BLOCK) {
+      const range = sheet.getRange(start, 0, Math.min(EXPORT_ROW_BLOCK, rows - start), columns)
+      // calculated values, as CSV: formula view shows the formula text instead; the types
+      // come from the cell model, where a formatted number is still a number
+      const cells = range.getCellDatas()
+      const shown = withoutFormulaView(formulaViewSheets(state), sheet.getSheetId(), () =>
+        range.getDisplayValues(),
+      )
+      read.display.push(
+        ...shown.map((line, row) => line.map((text, at) => cellText(cells[row]?.[at], () => text))),
+      )
+      read.values.push(...cellModelValues(cells))
+      read.formats.push(...range.getNumberFormats())
+      yield
+    }
+    return read
+  })
+  const content = sheetRecordsJson(display, values, {
+    formats,
     date1904: state?.file.date1904 === true,
     ...(source === undefined ? {} : { source: jsonTableRows(source) ?? undefined }),
   })

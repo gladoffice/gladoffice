@@ -69,7 +69,7 @@ export function sheetsControlHooks(
         return request.formulasPending ? { ...pdf, notices: [FORMULAS_PENDING] } : pdf
       }
       if (format === 'csv' || format === 'tsv') {
-        const request = actions().csvExportRequest(format)
+        const request = await actions().csvExportRequest(format)
         if (!request) throw opening()
         if (typeof request === 'string') throw new AgentSurfaceError('invalid', request)
         const { mimeType } = SHEETS_EXPORT_FORMATS.find((entry) => entry.id === format)!
