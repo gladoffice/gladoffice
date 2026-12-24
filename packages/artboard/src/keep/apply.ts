@@ -174,7 +174,6 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     const report = fillPage(page, roles, content.items, size, {
       measurer: opts.measurer,
       backings: opts.spill,
-      reflow: opts.reflow,
       keep,
       samples,
     })

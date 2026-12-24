@@ -454,9 +454,7 @@ interface Context {
   copies: Map<TextElement, Follower[]>
   /** the content each text slot took */
   filled: Map<TextElement, ContentText>
-  /** a text that does not fit grows upward into free space first (write_content) */
-  reflow?: boolean
-  /** the user's elements keep their ids and roles in the slots; samples among them are not content */
+  /** the user's elements keep their ids and roles; else (write_content) text grows upward first */
   keep: boolean
   /** the page was not finished: slots nothing took show the template's samples */
   samples: boolean
@@ -588,7 +586,7 @@ function headroom(el: TextElement, list: CanvasElement[], page: { width: number;
 }
 
 /**
- * fit a filled box in its room: it grows while it fits (with `reflow`, upward into free
+ * fit a filled box in its room: it grows while it fits (without `keep`, upward into free
  * space too), then shrinks
  */
 function fitText(el: TextElement, room: number, ctx: Context, list?: CanvasElement[]) {
@@ -597,7 +595,7 @@ function fitText(el: TextElement, room: number, ctx: Context, list?: CanvasEleme
   delete el.fontScale
   delete el.lnSpcReduction
   const full = textHeight({ ...el, autofit: undefined }, m)
-  if (full > room + 0.5 && ctx.reflow && list && !el.vertical) {
+  if (full > room + 0.5 && !ctx.keep && list && !el.vertical) {
     const up = Math.min(headroom(el, list, ctx.page), full - room)
     if (up > 0) {
       el.y -= up
@@ -958,7 +956,7 @@ export function fillPage(
   { slots, copies }: PageRoles,
   items: ContentItem[],
   size: { width: number; height: number },
-  how: Pick<Context, 'measurer' | 'backings' | 'reflow' | 'keep' | 'samples'>,
+  how: Pick<Context, 'measurer' | 'backings' | 'keep' | 'samples'>,
 ): FillReport {
   const report: FillReport = { rest: [], filled: 0, fit: [], empty: [], buttons: [] }
   const sections = sectionTexts(page.elements)
