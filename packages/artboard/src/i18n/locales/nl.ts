@@ -1578,12 +1578,8 @@ export default {
   'Keeps your content': 'Behoudt je inhoud',
   'Use the template’s sample content': 'Voorbeeldinhoud van het sjabloon gebruiken',
   'Replaces every slide': 'Vervangt alle dia’s',
-  'Template applied. Moved to the notes: {count}.':
-    'Sjabloon toegepast. Verplaatst naar de notities: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Sjabloon toegepast. Afbeeldingen of objecten zonder kader, op hun formaat gehouden: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Sjabloon toegepast. Verplaatst naar de notities: {notes}. Afbeeldingen of objecten op hun formaat gehouden: {placed}.',
   'Apply to every page': 'Toepassen op alle pagina’s',
   'Apply to this page': 'Toepassen op deze pagina',
   'Template applied. Text with no place in it is on new pages: {count}.':

@@ -1582,12 +1582,8 @@ export default {
   'Keeps your content': 'Conserva tu contenido',
   'Use the template’s sample content': 'Usar el contenido de ejemplo de la plantilla',
   'Replaces every slide': 'Reemplaza todas las diapositivas',
-  'Template applied. Moved to the notes: {count}.':
-    'Plantilla aplicada. Movido a las notas: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Plantilla aplicada. Imágenes u objetos sin marco, conservados con su tamaño: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Plantilla aplicada. Movido a las notas: {notes}. Imágenes u objetos conservados con su tamaño: {placed}.',
   'Apply to every page': 'Aplicar a todas las páginas',
   'Apply to this page': 'Aplicar a esta página',
   'Template applied. Text with no place in it is on new pages: {count}.':

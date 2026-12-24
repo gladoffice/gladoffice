@@ -4,8 +4,9 @@
 import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, CanvasElement, Page, Template } from '../types'
 import { takeTemplateSound } from './template-sound'
-import { docKindFor, kindFamily } from './pages'
+import { docKindFor, kindFamily, replacePage } from './pages'
 import { copyPages } from './resize'
+import { mainPage, restId, sampleId } from './sample'
 import { rekeyFlyThrough } from '../fly-through/sanitize'
 
 /**
@@ -17,7 +18,7 @@ import { rekeyFlyThrough } from '../fly-through/sanitize'
 export function takeTemplate(d: ArtboardDocument, template: Template) {
   d.width = template.width
   d.height = template.height
-  d.pages = copyPages(template)
+  d.pages = copyPages(template, undefined, sampleId)
   d.template = template.id
   // a deck's fly-through, its stops the slides (fly-through.md, 4.1), as docFromTemplate keys it
   if (template.flyThrough)
@@ -37,6 +38,17 @@ export function takeTemplate(d: ArtboardDocument, template: Template) {
 }
 
 /**
+ * One page's kept pages (`keepContent`) in its place; the page an earlier template made for
+ * what had no room on it goes, its content is in them.
+ */
+export function putKept(d: ArtboardDocument, kept: Page[], only: number) {
+  const { id } = d.pages[only]!
+  d.pages = d.pages.filter((p) => p.id === id || mainPage(new Set([id]), p.id) !== id)
+  const at = d.pages.findIndex((p) => p.id === id)
+  replacePage(d, at, kept)
+}
+
+/**
  * Keeping content in a template on every page (an immer draft or a copy): the kept pages
  * replace the document's and the design is the template's, so design items chosen for
  * the old design go, with the deck theme they wrote (owner decision 2026-10-25,
@@ -45,6 +57,12 @@ export function takeTemplate(d: ArtboardDocument, template: Template) {
  */
 export function keepInTemplate(d: ArtboardDocument, pages: Page[], templateId: string) {
   d.pages = pages
+  const held = new Set(pages.map((p) => p.id))
+  for (const show of d.customShows ?? []) {
+    // a show of a page shows what had no room on it too
+    const shown = new Set(show.pages.flatMap((id) => [id, restId(id)]))
+    show.pages = [...shown].filter((id) => held.has(id))
+  }
   d.template = templateId
   if (!d.design) return
   delete d.design

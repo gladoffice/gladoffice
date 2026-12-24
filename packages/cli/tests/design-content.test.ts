@@ -3,6 +3,9 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
+import { isSample } from '@gladoffice/artboard/utils/sample'
+import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { loadTypedSchemas } from '../src/mcp/op-schemas'
 import { TOOLS } from '../src/mcp/tools'
 import { readGladFile, run, tempDir, writeGladFile } from './helpers'
@@ -123,6 +126,23 @@ describe('design template tools', () => {
     expect(again.json().message).toMatch(/design write/)
     for (const t of ['Solar for every roof', 'Why now', '$3.1M'])
       expect([...(await texts(file)), ...(await notes(file))].join('\n')).toContain(t)
+  })
+
+  // docs/spec/template-semantics.md, Samples: the editor then takes them for the template's
+  it('design create marks what comes in with the template, its embedded pictures too', async () => {
+    const file = join(tempDir(), 'flyer.glad')
+    const made = await run(['design', 'create', '--template', FLYER, '--out', file, '--json'])
+    expect(made.code, made.stdout).toBe(0)
+    const doc = (await readGladFile(file)) as unknown as ArtboardDocument
+    const types = new Set<string>()
+    for (const page of doc.pages) {
+      expect(isSample(page)).toBe(true)
+      forEachElement(page, (el) => {
+        types.add(el.type)
+        expect(isSample(el), `${el.type} ${el.id}`).toBe(true)
+      })
+    }
+    expect([...types]).toEqual(expect.arrayContaining(['image', 'text']))
   })
 
   it('apply-template refuses to restyle a design with content and points to recolorDesign', async () => {

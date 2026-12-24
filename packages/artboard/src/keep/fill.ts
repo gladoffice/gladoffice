@@ -2,7 +2,7 @@
 // Filling a template page with a page's content (docs/spec/template-semantics.md, Keeping
 // content): each content element takes the place and style of the template element with
 // the same role, collections repeat the template's item design, text that does not fit
-// shrinks, and what finds no slot goes to the notes or stays at its own size.
+// shrinks, and what finds no slot is reported.
 import type { ElementRole } from '../roles'
 import { paragraphProps, setParagraphs, textParagraphs } from '../text/runs'
 import type {
@@ -13,13 +13,14 @@ import type {
   TextElement,
   TextParagraph,
 } from '../types'
-import { cloneElement } from '../utils/factory'
 import { elementAabb } from '../utils/geometry'
-import { scaleInternals } from '../utils/resize'
+import { remapCtaBar, remapSync } from '../utils/pages'
+import { clonePageWithNewIds, scaleInternals } from '../utils/resize'
+import { sampleId } from '../utils/sample'
 import { scaleTable } from '../utils/table'
 import {
+  isOwn,
   motionOf,
-  plainText,
   type ContentCollection,
   type Motion,
   type ContentItem,
@@ -27,7 +28,8 @@ import {
   type ContentText,
 } from './content'
 import { shrinkStep, textHeight, wordsFit, type LineMeasurer } from './fit'
-import { itemSlots, type Box, type Slot } from './infer'
+import { itemSlots, type Box, type PageRoles, type Slot } from './infer'
+import { readable } from './rest'
 
 /**
  * The slot roles a content role may take, best first: a related role counts a little
@@ -53,25 +55,34 @@ const CHAINS: Partial<Record<ElementRole, ElementRole[]>> = {
   collection: ['collection'],
 }
 
-function chainOf(item: ContentItem): ElementRole[] {
-  return CHAINS[item.role] ?? (item.kind === 'text' ? [item.role, 'label', 'body'] : [item.role])
+/** plain text slots, any of which the user's own text takes before it leaves the page */
+const PLAIN: ElementRole[] = ['label', 'caption', 'body', 'subtitle', 'heading', 'list', 'eyebrow']
+
+function chainOf(item: ContentItem, keep = false): ElementRole[] {
+  const text = item.kind === 'text'
+  const chain = CHAINS[item.role] ?? (text ? [item.role, 'label', 'body'] : [item.role])
+  return keep && text ? [...new Set([...chain, ...PLAIN])] : chain
 }
 
 /** the page's own texts: never in one of its cards */
 const PAGE_TEXT = new Set<ElementRole>(['title', 'subtitle', 'eyebrow'])
 
-/** the slot can hold the item */
-function fits(item: ContentItem, slot: Slot): boolean {
+/** the slot can hold the item; to `keep` it, a collection only with every part of its items */
+function fits(item: ContentItem, slot: Slot, keep = false): boolean {
   switch (item.kind) {
     case 'text':
       return slot.el.type === 'text' && !(slot.card && PAGE_TEXT.has(item.role))
     case 'picture':
       return slot.el.type === 'image'
     case 'collection':
-      return !!slot.items?.length
+      if (!slot.items?.length || !keep) return !!slot.items?.length
+      return item.items.every((parts, i) => {
+        const card = slot.items![i] ?? slot.items![0]!
+        const places = itemSlots(card, slot.box, 'template', slot.box)
+        return !assign(parts.filter(isOwn), places, undefined, true).rest.length
+      })
     case 'object':
-      // an icon, QR code or equation stays as it is
-      return slot.el.type !== 'text' && slot.el.type !== 'group' && item.role !== 'icon'
+      return slot.el.type !== 'text' && slot.el.type !== 'group'
   }
 }
 
@@ -110,34 +121,30 @@ interface Assignment {
   rest: ContentItem[]
 }
 
-/** about how many characters a text slot holds at its size in `room` px of height */
-function capacity(slot: Slot, room: number): number {
-  const el = slot.el
-  if (el.type !== 'text') return Infinity
+/**
+ * What putting the text in the slot, with `room` px of height, costs: nothing while it fits
+ * (about), more the further it would shrink, at most 6 (less than losing it to the notes).
+ */
+export function overflowCost(item: ContentItem, { el }: Slot, room: number): number {
+  if (item.kind !== 'text' || el.type !== 'text') return 0
   const size = el.fontSize || 16
   const lines = Math.max(1, Math.floor(room / (size * (el.lineHeight || 1.2))))
-  return Math.max(1, (el.width / (size * 0.5)) * lines)
-}
-
-/**
- * What putting the text in the slot costs: nothing while it fits, more the further it
- * would shrink, at most 6 (less than losing it to the notes).
- */
-export function overflowCost(item: ContentItem, slot: Slot, room: number): number {
-  if (item.kind !== 'text') return 0
-  const over = item.text.length / capacity(slot, room)
-  return over > 1 ? Math.min(6, 4 * Math.log2(over)) : 0
+  const perLine = Math.max(1, el.width / (size * 0.5))
+  const need = item.text.split('\n').reduce((n, l) => n + Math.max(1, l.length / perLine), 0)
+  return need > lines ? Math.min(6, 4 * Math.log2(need / lines)) : 0
 }
 
 /**
  * Content into slots: each item, in reading order, takes the first free slot of its best
  * role; with `room` (each text slot's height to fill), a text takes a slot further down
- * its role chain when that saves it a large shrink.
+ * its role chain when that saves it a large shrink. To `keep` a user's elements, each is
+ * placed whole or not at all, and no text but the title in a slot half too small for it.
  */
 export function assign(
   items: ContentItem[],
   slots: Slot[],
   room?: (slot: Slot) => number,
+  keep = false,
 ): Assignment {
   const used = new Set<Slot>()
   const pairs: Assignment['pairs'] = []
@@ -156,16 +163,20 @@ export function assign(
     }
     const order = card ? cardsFirst : slots
     let best: { slot: Slot; rank: number; cost: number } | null = null
-    for (const [rank, role] of chainOf(item).entries()) {
+    const related = chainOf(item).length
+    for (const [rank, role] of chainOf(item, keep).entries()) {
+      if (best && rank >= related) break
       // a text looks for room in the first free card only: entries fill cards in order
       let first: Box | undefined
       for (const slot of order) {
-        if (used.has(slot) || slot.role !== role || !fits(item, slot)) continue
+        if (used.has(slot) || slot.role !== role || !fits(item, slot, keep)) continue
         if (entries && !card && slot.card) continue
         if (card && !slot.card && cardRoles.has(role)) continue
         if (first && slot.card && slot.card !== first) continue
         first ??= slot.card
-        const cost = rank + (room ? overflowCost(item, slot, room(slot)) : 0)
+        const over = room ? overflowCost(item, slot, room(slot)) : 0
+        if (keep && over >= 4 && item.role !== 'title') continue
+        const cost = rank + over
         if (!best || cost < best.cost) best = { slot, rank, cost }
         // without room, or when it fits, the first slot of a role is the one
         if (!room || cost === rank) break
@@ -184,7 +195,7 @@ export function assign(
    * joins the entry's first text as a new paragraph, any other text has no slot.
    */
   function placeWithMates(item: ContentText, mates: Assignment['pairs']): boolean {
-    const chain = chainOf(item)
+    const chain = chainOf(item, keep)
     const home = mates.find(([, s]) => s.card)?.[1].card
     const free = slots.filter(
       (s) =>
@@ -215,7 +226,9 @@ export function assign(
     }
     // only a description joins: a price or figure never runs into the name
     const first =
-      home && item.role === 'body' ? mates.find(([, s]) => s.el.type === 'text') : undefined
+      home && item.role === 'body' && !keep
+        ? mates.find(([, s]) => s.el.type === 'text')
+        : undefined
     if (!first) return false
     const lead = first[0] as ContentText
     pairs[pairs.indexOf(first)] = [
@@ -231,7 +244,7 @@ export function assign(
   }
   for (const item of items) {
     if (place(item)) continue
-    if (item.kind === 'collection') {
+    if (item.kind === 'collection' && !keep) {
       for (const part of flatten(item)) if (!place(part)) rest.push(part)
     } else rest.push(item)
   }
@@ -383,10 +396,10 @@ function removeFrameShapes(list: CanvasElement[], at: Box) {
 
 /** what the filling did besides filling */
 interface FillReport {
-  /** text that found no slot, for the notes */
-  notes: string[]
-  /** pictures and objects that found no slot, placed at their own size */
-  placed: CanvasElement[]
+  /** content that found no slot */
+  rest: ContentItem[]
+  /** how much content found one */
+  filled: number
   /** shrinking boxes the canvas checks once */
   fit: string[]
   /** template sections that held text and are left on the page with none */
@@ -444,6 +457,13 @@ interface Context {
   filled: Map<TextElement, ContentText>
   /** a text that does not fit grows upward into free space first (write_content) */
   reflow?: boolean
+  /** the user's elements keep their ids and roles in the slots; samples among them are not content */
+  keep: boolean
+  /** the page was not finished: slots nothing took show the template's samples */
+  samples: boolean
+  source: Page
+  /** each slot's id, and that of the user's element now in it */
+  ids: Map<string, string>
 }
 
 /** a text copy and where it sits against its original before filling */
@@ -458,7 +478,12 @@ interface Follower {
 
 // ───────────────────────────── text
 
-function fillText(el: TextElement, item: ContentText) {
+/** a text's look that stays when it was set by hand */
+const HAND = new Set(
+  'color fontFamily fontWeight fontStretch fontVariation italic underline strike'.split(' '),
+)
+
+export function fillText(el: TextElement, item: ContentText, page?: Page) {
   // the template's first sample paragraph sets the spacing and alignment
   const sample = textParagraphs(el)[0]
   const { spaceBefore, spaceAfter, align } = paragraphProps(
@@ -496,6 +521,11 @@ function fillText(el: TextElement, item: ContentText) {
     else delete el.numberStart
   } else if (el.listStyle && el.listStyle !== 'none' && item.paragraphs.length < 2)
     delete el.listStyle
+  const { custom, ...was } = item.el ?? {}
+  const hand = Object.entries(was).filter(([k]) => HAND.has(k) && custom?.includes(k))
+  const { color } = el
+  carry(el, Object.fromEntries(hand), custom)
+  if (page && el.color !== color) el.color = readable(page, el, [el.color, color])
   // the template's own web, mail or phone link is sample content; links to its pages stay
   if (item.link) el.link = item.link
   else if (el.link && 'url' in el.link) delete el.link
@@ -629,6 +659,9 @@ function fillPicture(el: ImageElement, item: ContentPicture) {
   else delete el.picture
   if (src.pictureOrigin) el.pictureOrigin = src.pictureOrigin
   else delete el.pictureOrigin
+  if (src.alt === undefined) delete el.alt
+  else el.alt = src.alt
+  if (src.link || (el.link && 'url' in el.link)) el.link = src.link
   delete el.generated
   delete el.stretch
   if (aspect) el.naturalAspect = aspect
@@ -677,23 +710,6 @@ function fillObject(slot: Slot, obj: CanvasElement): CanvasElement {
   return out
 }
 
-/** a picture or object with no slot: at its own size and place, inside the page */
-function placeLoose(item: ContentItem, page: { width: number; height: number }): CanvasElement {
-  const el = JSON.parse(
-    JSON.stringify(item.kind === 'picture' || item.kind === 'object' ? item.el : null),
-  ) as CanvasElement
-  const k = Math.min(1, page.width / el.width, page.height / el.height)
-  if (k < 1) {
-    el.width *= k
-    el.height *= k
-    if (el.type === 'table') scaleTable(el, el.width, el.height)
-    else scaleInternals(el, k)
-  }
-  el.x = Math.min(Math.max(0, item.box.x), page.width - el.width)
-  el.y = Math.min(Math.max(0, item.box.y), page.height - el.height)
-  return el
-}
-
 // ───────────────────────────── collections
 
 const distinct = (vs: number[]) =>
@@ -739,7 +755,12 @@ export function gridPlaces(
 function fillCollection(slot: Slot, item: ContentCollection, ctx: Context) {
   const group = slot.el as GroupElement
   const tpl = slot.items!
-  const n = item.items.length
+  // samples between the user's cards hold their places while there are cards enough
+  const items =
+    ctx.samples && item.items.length <= tpl.length
+      ? item.items
+      : item.items.filter((parts) => parts.some(isOwn))
+  const n = ctx.samples ? Math.max(tpl.length, items.length) : items.length
   // the room on the page right of and below the collection's start, as wide as its margin
   const room = {
     width: ctx.page.width - 2 * Math.max(0, slot.box.x),
@@ -747,7 +768,8 @@ function fillCollection(slot: Slot, item: ContentCollection, ctx: Context) {
   }
   const { places, scale } = gridPlaces(tpl, n, room)
   const made = places.map((at, i) => {
-    const copy = cloneElement(tpl[i] ?? tpl[0]!) as GroupElement
+    const card = { id: '', background: '', elements: [tpl[i] ?? tpl[0]!] }
+    const copy = clonePageWithNewIds(card).elements[0] as GroupElement
     if (scale < 1) {
       scaleInternals(copy, scale)
       copy.width *= scale
@@ -761,7 +783,7 @@ function fillCollection(slot: Slot, item: ContentCollection, ctx: Context) {
   const page = { x: 0, y: 0, ...ctx.page }
   made.forEach((g, i) => {
     const slots = itemSlots(g, { x: slot.box.x, y: slot.box.y }, 'template', page)
-    fillLevel(slots, item.items[i]!, g.children, g.height, ctx)
+    if (items[i]) fillLevel(slots, items[i].filter(isOwn), g.children, g.height, ctx)
   })
   // the group's box holds its items
   group.width = Math.max(...group.children.map((c) => c.x + c.width))
@@ -783,11 +805,22 @@ function fillLevel(
   ctx: Context,
   room?: (slot: Slot) => number,
 ) {
-  const { pairs, rest } = assign(items, slots, room)
+  let { pairs, rest } = assign(items, slots, room, ctx.keep)
+  // samples hold their places, but never one the user's content needs
+  if (rest.some(isOwn) && !items.every(isOwn))
+    ({ pairs, rest } = assign(items.filter(isOwn), slots, room, ctx.keep))
+  pairs = pairs.filter(([item]) => isOwn(item))
+  ctx.report.rest.push(...rest.filter(isOwn))
+  ctx.report.filled += pairs.length
   const texts: { el: TextElement; list: CanvasElement[] }[] = []
   for (const [item, slot] of pairs) {
+    if (item.el && item.kind !== 'collection') {
+      ctx.ids.set(slot.el.id, item.el.id)
+      slot.el.id = item.el.id
+      if (ctx.keep) slot.el.role = item.role
+    }
     if (item.kind === 'text' && slot.el.type === 'text') {
-      fillText(slot.el, item)
+      fillText(slot.el, item, ctx.source)
       // a button's text that brought no target keeps the template's page link for now: the
       // caller checks it still fits the page it goes to
       if (item.role === 'cta' && !item.link && slot.el.link && 'page' in slot.el.link)
@@ -803,13 +836,13 @@ function fillLevel(
     }
   }
   const used = new Set(pairs.map(([, s]) => s))
-  const nobody = portraitsOfNobody(slots, used)
+  const nobody = ctx.samples ? [] : portraitsOfNobody(slots, used)
   for (const slot of nobody) {
     used.add(slot)
     remove(slot.list, slot.el)
   }
   for (const slot of slots) {
-    if (used.has(slot)) continue
+    if (used.has(slot) || ctx.samples) continue
     if (dropsWhenUnused(slot)) {
       remove(slot.list, slot.el)
       if (slot.el.type === 'text') {
@@ -825,14 +858,6 @@ function fillLevel(
     }
   }
   for (const slot of nobody) removeFrameShapes(slot.list, elementAabb(slot.el))
-  for (const item of rest) {
-    if (item.kind === 'picture' || item.kind === 'object')
-      ctx.report.placed.push(placeLoose(item, ctx.page))
-    else {
-      const text = plainText(item)
-      if (text) ctx.report.notes.push(text)
-    }
-  }
   const full = { x: 0, y: 0, ...ctx.page }
   for (const t of texts) {
     // inside a group, the group's own elements bound the text
@@ -908,8 +933,11 @@ function followers(
 function follow(original: TextElement, f: Follower, ctx: Context) {
   const { copy } = f
   const item = ctx.filled.get(original)
-  if (item) fillText(copy, item)
-  else if (original.placeholder && !original.text) {
+  if (item) {
+    fillText(copy, { ...item, el: undefined })
+    // the design's, not a second text of the user's
+    copy.id = sampleId(copy)
+  } else if (original.placeholder && !original.text) {
     // an unused layout placeholder is emptied, and so is its copy
     delete copy.paragraphs
     copy.text = ''
@@ -927,25 +955,22 @@ function follow(original: TextElement, f: Follower, ctx: Context) {
 /** Fill a template page (a fresh copy, in place) with a page's content. */
 export function fillPage(
   page: Page,
-  slots: Slot[],
+  { slots, copies }: PageRoles,
   items: ContentItem[],
   size: { width: number; height: number },
-  measurer?: LineMeasurer,
-  backings = false,
-  copies?: Map<TextElement, TextElement>,
-  reflow = false,
+  how: Pick<Context, 'measurer' | 'backings' | 'reflow' | 'keep' | 'samples'>,
 ): FillReport {
-  const report: FillReport = { notes: [], placed: [], fit: [], empty: [], buttons: [] }
+  const report: FillReport = { rest: [], filled: 0, fit: [], empty: [], buttons: [] }
   const sections = sectionTexts(page.elements)
   const height = page.height ?? size.height
   const ctx: Context = {
+    ...how,
     page: { width: size.width, height },
-    measurer,
+    source: page,
     report,
-    backings,
     copies: followers(page, copies),
     filled: new Map(),
-    reflow,
+    ids: new Map(),
   }
   const held = contentGroups(page.elements)
   fillLevel(slots, items, page.elements, height - height * 0.04, ctx, slotRooms(slots, page, size))
@@ -954,6 +979,8 @@ export function fillPage(
   // with only its decoration
   pruneEmptyGroups(page.elements, held)
   report.empty = emptySections(page.elements, sections)
-  page.elements.push(...report.placed)
+  // what the template said of a slot goes for the element now in it
+  remapSync(page.elements, ctx.ids)
+  remapCtaBar(page, ctx.ids)
   return report
 }

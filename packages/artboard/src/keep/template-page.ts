@@ -9,6 +9,8 @@ import { resolveKind } from '../export/html/kind'
 import { copyPages } from '../utils/resize'
 import { docKindFor, kindFamily, replacePage } from '../utils/pages'
 import { isEmptyPage } from '../utils/empty-page'
+import { sampleId } from '../utils/sample'
+import { putKept } from '../utils/take-template'
 import { inlineTemplatePage } from '../utils/inlineImages'
 import { isGenerated } from '../site/standard'
 import { keepContent, type KeepResult } from './apply'
@@ -40,6 +42,7 @@ export function addTemplatePage(
   const [page] = copyPages(
     { width: template.width, height: template.height, pages: [template.pages[n]!] },
     differs ? { width: doc.width, height: doc.height } : undefined,
+    sampleId,
   )
   linkToDocument(page!, template, doc)
   const replaced = replaceEmpty && isEmptyPage(doc, doc.pages[at]!)
@@ -158,7 +161,7 @@ export function templatePageStep(
     },
     fit: kept.fit,
     kept,
-    apply: (d) => void d.pages.splice(at, 1, ...kept.pages),
+    apply: (d) => putKept(d, kept.pages, at),
   }
 }
 
