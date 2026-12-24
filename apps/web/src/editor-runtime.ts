@@ -476,7 +476,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     // Docs asks for the password of its own files
     handle =
       message.kind !== 'docs' && context.file && isProtectedPackage(context.file)
-        ? await (await protectedFile()).mountProtected(root, context, mountEditor)
+        ? await (
+            await protectedFile()
+          ).mountProtected(root, context, mountEditor, async (bytes) =>
+            (await import('./templates')).asDocument(bytes),
+          )
         : await mountEditor(root, context)
     if (disposed) {
       disposeHandle()

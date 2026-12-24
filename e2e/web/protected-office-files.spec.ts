@@ -118,6 +118,18 @@ test('a protected pptx opens after its password and saves protected', async ({ p
   ).toHaveCount(before + 1)
 })
 
+test('a protected xltx asks for its password and opens as a new workbook', async ({
+  page,
+}, info) => {
+  await dropFile(page, 'Budget.xltx', read('e2e/fixtures/protected/book.xlsx'), XLSX)
+  await unlock(page, 'sheets', PASSWORD)
+  const frame = await editor(page, 'sheets')
+  await expect.poll(() => cell(frame, 'C3')).toBe(6)
+  const saved = await saveDownload(page, info, 'budget.xlsx')
+  expect(saved.download.suggestedFilename()).toBe('Budget.xlsx')
+  expect([...saved.bytes.subarray(0, 4)]).toEqual(COMPOUND)
+})
+
 test('cancelling the password names the reason in the tab', async ({ page }) => {
   await dropFile(page, 'Budget.xlsx', read('e2e/fixtures/protected/book.xlsx'), XLSX)
   const frame = page.frameLocator('iframe[data-editor-kind="sheets"]').last()

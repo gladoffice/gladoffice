@@ -36,7 +36,11 @@ beforeEach(() => {
 })
 
 /** Mounts the prompt; the editor inside answers saves with `captured`. */
-function start(captured: () => Partial<EditorCapture> = () => ({}), opened = file) {
+function start(
+  captured: () => Partial<EditorCapture> = () => ({}),
+  opened = file,
+  asDocument = async (bytes: Uint8Array) => bytes,
+) {
   const container = document.body.appendChild(document.createElement('div'))
   const editor = vi.fn(
     async (_container: HTMLElement, context: EditorContext) =>
@@ -54,7 +58,7 @@ function start(captured: () => Partial<EditorCapture> = () => ({}), opened = fil
     onOpeningProgress,
     exportFile,
   } as unknown as EditorContext
-  const opening = mountProtected(container, context, editor)
+  const opening = mountProtected(container, context, editor, asDocument)
   opening.catch(() => {})
   const dialog = () =>
     vi.waitFor(() => container.querySelector('.pwd-dialog') ?? Promise.reject(), SLOW)
@@ -105,6 +109,17 @@ it('a protected workbook keeps its password on save, and its bytes when untouche
   const other = await handle.save({ format: 'ods' })
   expect(other.bytes).toEqual(captured.bytes)
   expect(other.notices).toEqual([expect.stringMatching(/ods file was saved without a password/)])
+}, 30_000)
+
+it('a protected template opens as a document, and its first save is one under the password', async () => {
+  const made = new Uint8Array([80, 75, 3, 4, 7])
+  const view = start(undefined, file, async () => made)
+  await view.submit(PASSWORD)
+  const handle = await view.opening
+  expect(view.editor.mock.calls[0]![1].file!.bytes).toEqual(made)
+  // untouched, yet never the template's own bytes under a document's name
+  const saved = await handle.save()
+  expect((await decryptDocx(saved.bytes, PASSWORD)).plain).toEqual(made)
 }, 30_000)
 
 it('cancelling the password leaves the workbook closed, with the reason', async () => {
