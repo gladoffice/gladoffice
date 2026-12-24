@@ -1207,7 +1207,7 @@ describe('conversion matrix (gladoffice convert)', () => {
   }, 60_000)
 
   it('xlsx→html leaves hidden rows and columns out, and csv and json keep them', async () => {
-    const table = join(dir, 'salaries.json')
+    const table = join(dir, 'salary-table.json')
     writeFileSync(
       table,
       JSON.stringify([

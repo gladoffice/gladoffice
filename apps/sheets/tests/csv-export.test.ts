@@ -242,6 +242,7 @@ describe('Export CSV wiring', () => {
   const editing = (end: () => Promise<boolean>) => ({
     isCellEditing: () => true,
     endEditingAsync: end,
+    getActiveSheet: () => undefined,
   })
 
   it('a cell still being edited is entered before Print and every export', async () => {

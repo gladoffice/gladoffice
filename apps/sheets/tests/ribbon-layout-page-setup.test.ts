@@ -217,6 +217,9 @@ describe('Page Layout print titles on an opened file', () => {
 describe('Page Layout page breaks on an opened file', () => {
   it("the file's page breaks and the user's reach the print, but not with fit to pages", async () => {
     const f = fixture()
+    f.sheet()
+      .getRange('A1:C4')
+      .setValues(Array.from({ length: 4 }, () => [1, 2, 3]))
     withFileBreaks(f, [1])
     f.select('B3')
     await f.run('page-layout:breaks:insert')
