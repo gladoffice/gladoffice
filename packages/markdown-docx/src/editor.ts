@@ -57,6 +57,8 @@ async function modules() {
   const tableReader = table.Table.config.markdownTokenizer as MarkdownTokenizer & {
     start(src: string): number
   }
+  // marked asks at each paragraph, and the search goes through all the rest of the file
+  let formulas = false
   const extensions = [
     starter.StarterKit.configure({ underline: false, orderedList: false }),
     // lists as marked reads them: upstream's readers split a wrapped task and indent code more
@@ -93,7 +95,7 @@ async function modules() {
       markdownTokenizer: {
         name: 'blockMath',
         level: 'block',
-        start: blockMathStart,
+        start: (src: string) => (formulas ? blockMathStart(src) : -1),
         tokenize: (src: string) => mathToken('blockMath', matchBlockMath(src)),
       },
     }),
@@ -175,6 +177,7 @@ async function modules() {
         let definitions: string[] = []
         manager.parse = (markdown) => {
           definitions = []
+          formulas = markdown.includes('$$')
           const document = parse((whole = markdown))
           return { ...document, definitions, reads: document.content!.map((node) => seen([node])) }
         }
