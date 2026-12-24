@@ -28,6 +28,7 @@ import {
   type Vec2,
 } from '../model/types'
 import {
+  finalizeDefinitions,
   mapImportedBlends,
   mapImportedClips,
   mapImportedFilters,
@@ -58,7 +59,6 @@ import {
   isPreservedHeadElement,
   isSvgElement,
   isUnsafeAttribute,
-  preserveDefinition,
   preserveHeadElement,
   preservedChildrenOf,
 } from './svg-preserve'
@@ -246,6 +246,12 @@ function collectAttrs(
     if (name === 'style' || name === 'data-name') continue
     if (geometry.has(name) || GEOMETRY_PROPERTIES.has(name) || MAPPED_PROPERTIES.has(name)) continue
     keep(name, attribute.value)
+    // a layer can leave the group that declared its prefix, never the root
+    const { prefix, namespaceURI } = attribute
+    if (!prefix || prefix === 'xml' || prefix === 'xmlns' || !namespaceURI) continue
+    const declaration = `xmlns:${prefix}`
+    if (context.preservation.root.getAttribute(declaration) !== namespaceURI)
+      keep(declaration, namespaceURI)
   }
   // a kept rule may be !important too, so an inline !important must stay one to win
   const important = parseDeclarations(element.getAttribute('style') ?? '').important
@@ -357,19 +363,6 @@ function simpleTextContent(element: Element): string {
 
 function collectDefsChildren(element: Element, context: ImportContext): void {
   context.definitions.push(...Array.from(element.children))
-}
-
-/**
- * Definitions are serialised once the whole tree is known: a gradient the model
- * took over is dropped here, an unreferenced one is preserved like any other
- * definition.
- */
-function finalizeDefinitions(context: ImportContext): void {
-  for (const definition of context.definitions) {
-    const id = definition.getAttribute('id') ?? ''
-    if (context.mappedGradients.has(definition) && context.usedGradients.has(id)) continue
-    preserveDefinition(context.preservation, definition)
-  }
 }
 
 /** Definitions found outside the root `<defs>` are moved into it. */
@@ -830,9 +823,11 @@ export function* importSvgSteps(
     mappedGradients: new Set(),
     usedGradients: new Set(),
     definitions: [],
+    takenOver: new Set(),
     documentIds: collectDocumentIds(root),
     nextLayerId: 0,
     cssRules: stylesheet.rules,
+    keptCss: stylesheet.kept.join('\n'),
     preservation,
     viewport: { width: size.width, height: size.height },
     foreignCount: 0,
@@ -914,7 +909,7 @@ export function* importSvgSteps(
 
   if (stylesheet.kept.length > 0) {
     // `@keyframes` and the other rules stay; nothing in them may load (Import safety)
-    const sheet = sanitizeCss(stylesheet.kept.join('\n'))
+    const sheet = sanitizeCss(context.keptCss)
     if (sheet.stripped) preservation.scriptStripped = true
     const css = sheet.css
     preservation.head.push(`<style>${css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</style>`)

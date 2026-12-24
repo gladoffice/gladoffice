@@ -14,50 +14,103 @@ interface RenderIdScope {
   project(project: Project): Project
 }
 
-const ID_ATTRIBUTE = /(\sid\s*=\s*["'])([^"']*)/g
-const URL_REFERENCE = /(url\(\s*(?:["']|&quot;|&apos;)?#)([^"')&\s]*)/g
-const HREF_REFERENCE = /(\s(?:xlink:)?href\s*=\s*["']#)([^"']*)/g
+/** a start tag; quoted values may hold a `>` */
+const TAG = /<[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi
+const ATTRIBUTE = /(\s([\w:.-]+)\s*=\s*)("[^"]*"|'[^']*')/g
+const STYLE_TEXT = /(<(?:[\w-]+:)?style\b[^>]*>)([^<]*)/gi
+/** `url(#id)`; the quotes may be written as entities, and a quoted id may hold spaces */
+const URL_REFERENCE = /(url\(\s*("|'|&quot;|&apos;|&#3[49];)?#)([^)]*?)(?=\2\s*\))/gi
+/** `id.end`, `id.click`… in a SMIL `begin` or `end` list, not the `0.5s` of a time */
+const SMIL_EVENT = /(^|;)(\s*)([^\s;.()]+)(?=\.[a-z])/gi
 
-type Rename = (id: string) => string
+/** What an id becomes; `own` where an element has it, not where one is named by it. */
+type Rename = (id: string, own: boolean) => string
 
-/** Markup with every id in an `id`, `url(#…)` and `href="#…"` renamed. */
-export function renameMarkupIds(markup: string, rename: Rename): string {
-  const renamed = (_match: string, head: string, id: string) => `${head}${rename(id)}`
-  return markup
-    .replace(ID_ATTRIBUTE, renamed)
-    .replace(URL_REFERENCE, renamed)
-    .replace(HREF_REFERENCE, renamed)
+/** The `url(#…)` of a paint, a style or a stylesheet renamed. */
+export const renameCssIds = (css: string, rename: Rename): string =>
+  css.replace(
+    URL_REFERENCE,
+    (_match, head: string, _quote, id: string) => `${head}${rename(id, false)}`,
+  )
+
+/**
+ * The ids in one attribute renamed. This is the only place that knows where SVG names an id:
+ * whoever asks what some content refers to goes through it (`idsIn`).
+ */
+export function renameAttributeIds(name: string, value: string, rename: Rename): string {
+  if (name === 'id') return rename(value, true)
+  if (name === 'href' || name.endsWith(':href'))
+    return value.startsWith('#') ? `#${rename(value.slice(1), false)}` : value
+  if (name === 'begin' || name === 'end')
+    return value.replace(
+      SMIL_EVENT,
+      (_match, before: string, space: string, id: string) =>
+        `${before}${space}${rename(id, false)}`,
+    )
+  if (name === 'aria-labelledby' || name === 'aria-describedby')
+    return value.replace(/\S+/g, (id) => rename(id, false))
+  // another program's list of its own definitions (inkscape:path-effect)
+  if (name.includes(':') && /^#[^#;]+(;#[^#;]+)*$/.test(value))
+    return value.replace(/[^#;]+/g, (id) => rename(id, false))
+  return renameCssIds(value, rename)
 }
 
-/** The ids the markup's elements have. */
-export const markupIds = (markup: string): string[] =>
-  [...markup.matchAll(ID_ATTRIBUTE)].map((match) => match[2]!)
+/** Markup with every id it has or names renamed. */
+export function renameMarkupIds(markup: string, rename: Rename): string {
+  // ids are the same with an `&` written as an entity here and as itself in a node's attributes
+  const inMarkup: Rename = (id, own) =>
+    id.includes('&')
+      ? rename(id.replaceAll('&amp;', '&'), own).replaceAll('&', '&amp;')
+      : rename(id, own)
+  return markup
+    .replace(TAG, (tag) =>
+      tag.replace(
+        ATTRIBUTE,
+        (_match, head: string, name: string, quoted: string) =>
+          `${head}${quoted[0]}${renameAttributeIds(name, quoted.slice(1, -1), inMarkup)}${quoted[0]}`,
+      ),
+    )
+    .replace(
+      STYLE_TEXT,
+      (_match, tag: string, css: string) => `${tag}${renameCssIds(css, inMarkup)}`,
+    )
+}
 
 export const scopeMarkupIds = (markup: string, prefix: string): string =>
   renameMarkupIds(markup, (id) => `${prefix}${id}`)
 
-function renameAttribute(name: string, value: string, rename: Rename): string {
-  if (name === 'id') return rename(value)
-  if ((name === 'href' || name === 'xlink:href') && value.startsWith('#'))
-    return `#${rename(value.slice(1))}`
-  return value.replace(URL_REFERENCE, (_match, head: string, id: string) => `${head}${rename(id)}`)
-}
-
-/** A node with the ids in its attributes and kept markup renamed. */
+/** A node with every id in its attributes, kept children and kept markup renamed. */
 export function renameNodeIds(node: SceneNode, rename: Rename): SceneNode {
-  const attrs =
-    node.attrs &&
-    Object.fromEntries(
+  const next = { ...node }
+  if (node.attrs)
+    next.attrs = Object.fromEntries(
       Object.entries(node.attrs).map(([name, value]) => [
         name,
-        renameAttribute(name, value, rename),
+        renameAttributeIds(name, value, rename),
       ]),
     )
-  const scoped = attrs ? { ...node, attrs } : node
-  return scoped.type === 'foreign'
-    ? { ...scoped, markup: renameMarkupIds(scoped.markup, rename) }
-    : scoped
+  if (node.preservedChildren)
+    next.preservedChildren = renameMarkupIds(node.preservedChildren, rename)
+  if (next.type === 'foreign') next.markup = renameMarkupIds(next.markup, rename)
+  return next
 }
+
+/** The ids that content has (`own`) and names (`used`): `read` renames it, to no effect. */
+export function idsIn(read: (rename: Rename) => void): { own: Set<string>; used: Set<string> } {
+  const ids = { own: new Set<string>(), used: new Set<string>() }
+  read((id, own) => {
+    ids[own ? 'own' : 'used'].add(id)
+    return id
+  })
+  return ids
+}
+
+/** `idsIn` of one element's attributes. */
+export const elementIds = (element: Element) =>
+  idsIn((rename) => {
+    for (const { name, value } of Array.from(element.attributes))
+      renameAttributeIds(name, value, rename)
+  })
 
 export function createRenderIdScope(prefix: string): RenderIdScope {
   // Playback rebuilds the project every frame but keeps unchanged nodes, so a

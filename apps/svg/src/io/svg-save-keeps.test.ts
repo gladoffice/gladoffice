@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { describeSvg } from '../agent/describe'
 import type { Project } from '../model/types'
 import { SetArtboardCommand } from '../store/project-commands'
+import { UngroupCommand } from '../store/structure-commands'
 import { exportAnimatedSvg } from './animated-svg-export'
 import { frameSvg } from './png-export'
 import { exportStaticSvg } from './svg-export'
@@ -207,5 +208,68 @@ describe("a Save keeps a web picture's address", () => {
     const unsafe = open('viewBox="0 0 9 9"', image('href="javascript:alert(1)//x.example"'))
     expect(unsafe.warnings).toEqual([{ key: 'io.svg.scriptStripped' }])
     expect(serializeSvgFile(unsafe.project)).not.toContain('x.example')
+  })
+})
+
+describe('a Save leaves no reference without its definition', () => {
+  const gradient =
+    '<linearGradient id="g"><stop offset="0" stop-color="red"/><stop offset="1" stop-color="blue"/></linearGradient>'
+  const layer = '<rect width="9" height="9" fill="url(#g)"/>'
+
+  it.each([
+    ['a mask', `<defs>${gradient}<mask id="m">${layer}</mask></defs>${layer}<g mask="url(#m)"/>`],
+    ['a pattern', `<defs>${gradient}<pattern id="p">${layer}</pattern></defs>${layer}`],
+    [
+      'a gradient made from it',
+      `<defs>${gradient}<linearGradient id="h" href="#g" spreadMethod="reflect"/></defs>${layer}`,
+    ],
+    ['a switch', `<defs>${gradient}</defs>${layer}<switch>${layer}</switch>`],
+    [
+      'an animation',
+      `<defs>${gradient}</defs>${layer}<rect width="9" height="9"><animate attributeName="fill" values="url(#g);red" dur="1s"/></rect>`,
+    ],
+    [
+      'a kept rule',
+      `<style>@media print { .a { fill: url(#g) } }</style><defs>${gradient}</defs>${layer}`,
+    ],
+  ])('a gradient used by a layer and by %s stays', (_, content) => {
+    const file = serializeSvgFile(open('viewBox="0 0 9 9"', content).project)
+    const artwork = file.replace(/<metadata>[\s\S]*?<\/metadata>/, '')
+    expect(artwork).toContain('id="g"')
+    expect(readSvgFile(file, 'a.svg').markupDiffers).toBe(false)
+  })
+
+  it.each([
+    ['filter', '<filter id="d"><feGaussianBlur stdDeviation="2"/></filter>', 'filter="url(#d)"'],
+    ['clip', '<clipPath id="d"><rect width="5" height="5"/></clipPath>', 'clip-path="url(#d)"'],
+  ])('a %s used by a layer and by a kept rule stays', (_, definition, use) => {
+    const property = use.split('=')[0]
+    const rule = `<style>@media print { .a { ${property}: url(#d) } }</style>`
+    const { project } = open('viewBox="0 0 9 9"', `${rule}${definition}<g ${use}>${layer}</g>`)
+    expect(project.preserved?.defs).toContain('id="d"')
+  })
+
+  it("an arrow's own marker stays while kept markup names it too", () => {
+    const line = '<path d="M0 0L9 9" stroke="red" marker-start="url(#k)" marker-end="url(#k)"/>'
+    const { project } = open(
+      'viewBox="0 0 9 9"',
+      `<defs><marker id="k" data-gladoffice-marker="arrow"/></defs>${line}<switch>${line}</switch>`,
+    )
+    expect(project.preserved?.defs).toContain('id="k"')
+  })
+
+  it('a gradient only layers use is theirs, not kept beside them', () => {
+    const { project } = open('viewBox="0 0 9 9"', `<defs>${gradient}</defs>${layer}`)
+    expect(project.preserved?.defs).toBe('')
+  })
+
+  it('a layer moved out of the group that declared its namespace keeps it', () => {
+    const { project } = open(
+      'viewBox="0 0 9 9"',
+      '<g xmlns:x="urn:x"><rect width="9" height="9" x:kind="a"/></g>',
+    )
+    const [group] = project.rootIds
+    const file = serializeSvgFile(UngroupCommand([group!]).apply(project))
+    expect(readSvgFile(file, 'a.svg').fromMetadata).toBe(true)
   })
 })

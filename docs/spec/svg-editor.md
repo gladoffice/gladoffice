@@ -782,9 +782,12 @@ for a batch or a guide that needs it`.
   editors/design-editing.md, Copied elements and the clipboard), without bones and keyframes. A
   copy whose data has a million characters or more is not kept once the last tab closes. The
   kept `<defs>` the layers use (a pattern, a gradient the model cannot hold, a symbol, a clip
-  path…) come with them, and with an inserted asset (`store/kept-defs.ts`): those the drawing
+  path…) come with them, and with an inserted asset (`store/brought-content.ts`): those the drawing
   has already are not added again, and all of them get new ids when one id is used there for
-  something else. A `<use>` of another layer is not followed. A layer whose group is not in the
+  something else. What names an id (`href`, `url(…)`, a SMIL `begin`…) is known in one place,
+  `io/render-ids.ts`. A `<use>` of another layer is not followed. A prefix the layers' attributes
+  use (`inkscape:label`) is declared on the drawing's root, or on the layer where the root has it
+  for another namespace, so the saved file stays XML; an attribute of an unknown one goes. A layer whose group is not in the
   drawing goes on top of the root layers. The system clipboard gets the copy's id
   (`application/x-gladoffice-svg-layers`) through Design's own `markCopy`, and a paste takes the
   layers only while it holds that id or nothing; anything copied elsewhere since wins. Where the
@@ -793,8 +796,11 @@ for a batch or a guide that needs it`.
 drawing that is closed paste into another, 10 units further each time`, `a layer copied out
 of a group pastes on top of a drawing without that group`, `a pattern fill pastes into another
 drawing with what the pattern uses, once`, `a name the drawing uses for another definition is
-changed on the pasted one`, `a paste into the drawing they came from adds none`;
-  (`store/insert-asset.test.ts`) `an asset brings the kept definitions its shapes use`; E2E
+changed on the pasted one`, `a paste into the drawing they came from adds none`, `a motion path and an animated paint
+come along, renamed with what names them`, `a renamed animation is still the one the next waits
+for`, `attributes of other programs bring their namespace, so the saved drawing opens again`;
+  (`store/insert-asset.test.ts`) `an asset brings the kept definitions its shapes use`, `a drawing
+with an Inkscape file's layers inserted opens again`; E2E
   (`e2e/web/svg-clipboard.spec.ts`): `shapes copied, cut and pasted with the keys, also into
 another drawing with their pattern`.
 - **Snapping** (owner decision 4, below): while a move or a resize drags, the selection's
@@ -1113,7 +1119,9 @@ opening`).
   `setStyle`) and written exactly as any stroke's; the export and the canvas use the kept
   paint string as the stroke value. Such a layer draws no editor marker (its colour is
   unknown); its markers stay as they were. A new marker, gradient, filter or clip id never
-  takes an id a kept definition has.
+  takes an id a kept definition has. A gradient, filter, clip or marker the model took over also
+  stays a kept definition while a mask, a pattern, other kept markup or the kept stylesheet
+  names it (`io/svg-save-keeps.test.ts`: `a Save leaves no reference without its definition`).
   - **Edits:** an edit of other things, or of the width, cap, join or dash, keeps the kept
     paint. Another paint (None in the stroke picker too) drops it, as does Remove stroke or
     `setStyle` `stroke: "none"`; the model's stroke is then written as for any stroke.

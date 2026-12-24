@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
 import { clipShapeOf } from '../model/clip'
+import { idsIn, renameMarkupIds } from './render-ids'
 import { shapeMarkupAttributes } from './shape-file'
 import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
@@ -262,7 +263,8 @@ export function createSvgSerializationContext(
     elementIds.set(node.id, candidate)
   }
   // a new definition never takes an id a kept definition has
-  for (const [, id] of (project.preserved?.defs ?? '').matchAll(/\sid="([^"]*)"/g)) usedIds.add(id)
+  const kept = idsIn((rename) => renameMarkupIds(project.preserved?.defs ?? '', rename))
+  for (const id of kept.own) usedIds.add(id)
 
   const gradientIds = new Map<string, string>()
   let gradientIndex = 0

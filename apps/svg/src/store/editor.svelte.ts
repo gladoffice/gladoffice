@@ -519,12 +519,19 @@ class NodeEditState {
 }
 
 /** Layers with what is in them, and the group each came from. */
+export interface SnapshotSource {
+  /** the kept definitions the nodes use */
+  defs: string[]
+  /** the namespace URI of each prefix its root declares */
+  namespaces: Record<string, string>
+}
+
 export interface ClipboardSnapshot {
   roots: NodeId[]
   nodes: Record<NodeId, SceneNode>
   parents: Record<NodeId, NodeId | null>
-  /** the kept definitions the nodes use, when they come from another drawing (kept-defs.ts) */
-  defs?: string[]
+  /** what the nodes need of the drawing they come from (brought-content.ts) */
+  source?: SnapshotSource
 }
 
 export class Editor {

@@ -9,8 +9,8 @@ import { readSvgFile } from '../io/svg-file'
 import { createGroup } from '../model/factories'
 import type { NodeId, Project, SceneNode } from '../model/types'
 import { AddSnapshotCommand, cloneSnapshot } from './editor-actions'
+import { sourceOf } from './brought-content'
 import type { ClipboardSnapshot, Editor } from './editor.svelte'
-import { usedDefinitions } from './kept-defs'
 
 /** an inserted asset is at most this share of the artboard, so it fits on it */
 const FIT = 0.8
@@ -69,7 +69,7 @@ function assetSnapshot(
       roots: [group.id],
       nodes: { ...nodes, [group.id]: group },
       parents: { [group.id]: null },
-      defs: usedDefinitions(asset, Object.values(nodes)),
+      source: sourceOf(asset, Object.values(nodes)),
     },
     0,
     '',

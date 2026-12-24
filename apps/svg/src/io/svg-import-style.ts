@@ -187,9 +187,13 @@ export interface ImportContext {
   usedGradients: Set<string>
   /** Definition elements to preserve, in source order. */
   definitions: Element[]
+  /** Those the model holds now: they go, unless something kept still names them. */
+  takenOver: Set<Element>
   documentIds: Set<string>
   nextLayerId: number
   cssRules: CssRule[]
+  /** The stylesheet rules kept as they are, which may name definitions. */
+  keptCss: string
   preservation: PreservationContext
   viewport: { width: number; height: number }
   foreignCount: number
