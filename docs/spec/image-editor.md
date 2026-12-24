@@ -4359,6 +4359,12 @@ with a permissive licence); load everything on use.
   before its late file arrived would show English in another language. History step names stay
   in `firstOpen`, as do the save options card's words, so a Save As needs no further file for
   them. First open 102,866 → about 101,690 B, cap 102,106 B (102,400 B since 2026-12-24). Tests: `tests/words.test.ts`.
+- **The packs' loaders** (2026-12-24, the first open was at its cap): what a pack loads when a tool,
+  an option or a command is first chosen is named in `src/packs/on-use.ts`, in the `long-actions`
+  chunk, since each dynamic import carries the list of every file its part needs. A tool chosen
+  before that chunk has arrived waits for it, then for its own part. The key table's names that
+  only the shortcuts list and the command search show, the Layers panel's mask hint and Patch's
+  source hint joined `src/late/on-use.ts`, and the retouch brushes' dabs `src/tools/retouch/dabs.ts`.
 - **Release-candidate tier move** (2026-12-16, after a refused workbook's Save As and the lazy
   dictionaries' retry grew shared chunks): a Save's encoding with a PNG's Info, carried text
   chunks and paper leaves the tab for `src/codec.ts` (`saveBytes`, which the capture already
