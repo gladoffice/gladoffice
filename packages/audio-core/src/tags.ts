@@ -64,7 +64,7 @@ export function tagItems(meta: SoundTags, kind: Kind): Items {
   return items
 }
 
-const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s)
+export const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s)
 export const ascii = (b: Uint8Array, at: number, n = 4): string =>
   String.fromCharCode(...b.subarray(at, at + n))
 const le32 = (n: number): Uint8Array => {
@@ -117,7 +117,7 @@ function wavTags(wav: Uint8Array, tags: SoundTags, items: readonly Uint8Array[])
 }
 
 /** a Vorbis comment item, its length first */
-const commentItem = (id: string, value: string): Uint8Array => {
+export const commentItem = (id: string, value: string): Uint8Array => {
   const text = utf8(`${id}=${value}`)
   return concat([le32(text.length), text])
 }

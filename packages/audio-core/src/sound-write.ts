@@ -8,7 +8,8 @@
  */
 import type { Author } from '@gladoffice/gladformat/metadata'
 import type { ProjectMeta } from './project-meta'
-import { withTags } from './tags'
+import { channelMask, MASK_COMMENT, withChannelMask } from './channel-mask'
+import { commentItem, withTags } from './tags'
 import { sniffCodec } from './sniff'
 import {
   flacCarried,
@@ -191,8 +192,9 @@ const cannotHold = (fields: string[]) =>
  * `infoDropped`); into the source itself (`toSource`) every field must fit, else
  * InfoNotWritten names them before anything is written. `source`: the opened file the sound
  * came from; a FLAC written from a FLAC carries its pictures (cover art), cue sheet and
- * application blocks, and a file with the source's kind of tags its tags we do not map, byte
- * for byte; the tags not carried are named in `dropped`. `held`: the Info the file written holds, what a document records as saved.
+ * application blocks, and a file with the source's kind of tags its tags we do not
+ * map, byte for byte; a WAV or a FLAC keeps the channel layout. The tags not carried
+ * are named in `dropped`. `held`: the Info the file written holds, what a document records as saved.
  */
 export function writeSoundInfo(
   bytes: Uint8Array,
@@ -205,8 +207,18 @@ export function writeSoundInfo(
   // any other file names them (One save rule)
   const read = source ? readSoundTags(source) : undefined
   const same = kind && kind !== 'm4a' && read?.kept?.kind === TAG_KIND[kind]
-  const items = same ? read.kept!.items : []
+  const items = same ? [...read.kept!.items] : []
   if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
+  if (source && (kind === 'wav' || kind === 'flac')) {
+    const at = read?.kept?.ids.indexOf(MASK_COMMENT) ?? -1
+    const comment = at < 0 ? '' : ascii(read!.kept!.items[at]!, 5 + MASK_COMMENT.length, 10)
+    const mask = channelMask(source, bytes, comment)
+    if (mask && kind === 'wav') {
+      bytes = withChannelMask(bytes, mask)
+      if (comment) dropped.splice(dropped.indexOf(MASK_COMMENT), 1)
+    } else if (mask && !same)
+      items.push(commentItem(MASK_COMMENT, `0x${mask.toString(16).toUpperCase().padStart(4, '0')}`))
+  }
   if (toSource && dropped.length) throw new InfoNotWritten(cannotHold(dropped))
   const blocks = source && kind === 'flac' ? flacCarried(source) : []
   // a new encode given no Info holds none (its encoder writes no tags)

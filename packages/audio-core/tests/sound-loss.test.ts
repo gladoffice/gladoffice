@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: Apache-2.0
+// What a save of another program's sound file keeps and what it names (docs/format/gladaudio.md,
+// One save rule): the chunks of a WAV, its channel layout, an M4A's tags.
+import { describe, expect, it } from 'vitest'
+import { encodeFlacFile } from '../src/flac'
+import { muxM4a } from '../src/encoders/mp4-mux'
+import { planSave, soundEncoding, writeSoundInfo } from '../src/sound-write'
+import { readSoundTags, soundInfo, tagLoss } from '../src/tags-file'
+import { readWav, writeWav } from '../src/wav'
+import { readWavLabels, withWavLabels } from '../src/wav-labels'
+
+const enc = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
+const cat = (...parts: (Uint8Array | number[])[]) => Uint8Array.from(parts.flatMap((p) => [...p]))
+const le = (n: number) => [n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, n >>> 24]
+const be = (n: number) => le(n).reverse()
+const chunk = (id: string, body: Uint8Array) =>
+  cat(enc(id), le(body.length), body, new Array<number>(body.length % 2).fill(0))
+const box = (type: string, ...parts: (Uint8Array | number[])[]) => {
+  const body = cat(...parts)
+  return cat(be(body.length + 8), enc(type), body)
+}
+const text = (b: Uint8Array) => new TextDecoder('latin1').decode(b)
+const grown = (wav: Uint8Array, ...more: Uint8Array[]) => {
+  const out = cat(wav, ...more)
+  new DataView(out.buffer).setUint32(4, out.length - 8, true)
+  return out
+}
+const channels = (n: number) =>
+  Array.from({ length: n }, (_, c) => Float32Array.of(0.1 * c, 0.2, -0.3, 0))
+const wav = writeWav(channels(1), 48000)
+const info = (id: string, value: string) =>
+  chunk('LIST', cat(enc('INFO'), chunk(id, enc(`${value}\0`))))
+const PCM = '\x01\0\0\0\0\0\x10\0\x80\0\0\xaa\0\x38\x9b\x71'
+/** a 16-bit WAVE_FORMAT_EXTENSIBLE file with this channel mask */
+const masked = (count: number, mask: number) => {
+  const plain = writeWav(channels(count), 48000)
+  const fmt = cat([0xfe, 0xff], plain.subarray(22, 36), [22, 0, 16, 0], le(mask), enc(PCM))
+  return grown(cat(plain.subarray(0, 12), chunk('fmt ', fmt), plain.subarray(36)))
+}
+const mp3 = cat([0xff, 0xfb, 0x90, 0x64], new Uint8Array(413))
+const m4a = (packets = [Uint8Array.of(1, 2, 3)]) =>
+  muxM4a({
+    packets,
+    packetFrames: 1024,
+    sampleRate: 44100,
+    channels: 1,
+    config: Uint8Array.of(0x12, 0x08),
+    priming: 0,
+    frames: 1024,
+    bitrate: 128000,
+  })
+const item = (type: string, value: Uint8Array, kind = 1) =>
+  box(type, box('data', be(kind), be(0), value))
+const smooth = box(
+  '----',
+  box('mean', be(0), enc('com.apple.iTunes')),
+  box('name', be(0), enc('iTunSMPB')),
+  box('data', be(1), be(0), enc(' 00000000 00000840')),
+)
+const udta = box(
+  'udta',
+  box(
+    'meta',
+    be(0),
+    box('hdlr', be(0), be(0), enc('mdirappl'), new Uint8Array(9)),
+    box(
+      'ilst',
+      item('\xa9nam', enc('Song')),
+      item('\xa9ART', enc('Ann')),
+      item('\xa9alb', enc('Alb')),
+      item('\xa9too', enc('Lavf')),
+      item('covr', enc('PICTURE'), 14),
+      item('trkn', Uint8Array.of(0, 0, 0, 3, 0, 9, 0, 0), 0),
+      smooth,
+    ),
+  ),
+  box('chpl', be(0x01000000), [0, 0, 0, 0, 1], be(0), be(0), [5], enc('Intro')),
+)
+/** the M4A another program wrote: its tags in moov, after the sound */
+const tagged = () => {
+  const plain = m4a()
+  const at = 28 // ftyp
+  const size = new DataView(plain.buffer).getUint32(at)
+  const moov = plain.subarray(at + 8, at + size)
+  return cat(plain.subarray(0, at), plain.subarray(at + size), box('moov', moov, udta))
+}
+const chunksOf = (b: Uint8Array) => {
+  const out: Record<string, Uint8Array> = {}
+  const view = new DataView(b.buffer, b.byteOffset)
+  for (let at = 12; at + 8 <= b.length;) {
+    const size = view.getUint32(at + 4, true)
+    out[text(b.subarray(at, at + 4))] = b.subarray(at + 8, at + 8 + size)
+    at += 8 + size + (size % 2)
+  }
+  return out
+}
+
+describe('the channel layout', () => {
+  it('a WAV with a channel mask keeps it in a WAV and in a FLAC, and a FLAC gives it back', () => {
+    // front left, front right, front centre, low frequency: not what four channels mean unsaid
+    const source = masked(4, 0x0f)
+    const out = writeSoundInfo(writeWav(channels(4), 48000), {}, { toSource: true, source }).bytes
+    const fmt = chunksOf(out)['fmt ']!
+    expect([...fmt.subarray(0, 2), ...fmt.subarray(16)]).toEqual([
+      ...[0xfe, 0xff, 22, 0, 16, 0, 0x0f, 0, 0, 0],
+      ...enc(PCM),
+    ])
+    expect(soundEncoding(out)).toBe('wav-pcm16')
+    expect(readWav(out).channels).toHaveLength(4)
+    const encoded = encodeFlacFile(channels(4), 48000, 16)
+    const flac = writeSoundInfo(encoded, {}, { toSource: false, source })
+    expect(text(flac.bytes)).toContain('WAVEFORMATEXTENSIBLE_CHANNEL_MASK=0x000F')
+    const again = writeSoundInfo(
+      writeWav(channels(4), 48000),
+      {},
+      {
+        toSource: false,
+        source: flac.bytes,
+      },
+    )
+    expect(again.dropped).toEqual([])
+    expect(chunksOf(again.bytes)['fmt ']![20]).toBe(0x0f)
+    // another count of channels has no use for that layout
+    const mono = encodeFlacFile(channels(1), 48000, 16)
+    expect(text(writeSoundInfo(mono, {}, { toSource: false, source }).bytes)).not.toContain('MASK')
+    // the comment is carried once, not written twice
+    const twice = writeSoundInfo(encoded, {}, { toSource: true, source: flac.bytes }).bytes
+    expect(text(twice).split('CHANNEL_MASK=')).toHaveLength(2)
+  })
+
+  it('a FLAC of six channels is 5.1 by its format, and so is the WAV from it', () => {
+    const source = encodeFlacFile(channels(6), 48000, 16)
+    const out = writeSoundInfo(writeWav(channels(6), 48000), {}, { toSource: false, source }).bytes
+    expect(chunksOf(out)['fmt ']![20]).toBe(0x3f)
+    // a WAV that names no layout gets none made up
+    const plain = writeWav(channels(6), 48000)
+    expect(writeSoundInfo(plain, {}, { toSource: true, source: plain }).bytes).toEqual(plain)
+  })
+})
