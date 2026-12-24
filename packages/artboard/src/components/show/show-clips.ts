@@ -36,7 +36,7 @@ export class ShowClips {
     let restarted = false
     const looped = (e: Event) => {
       if (e.type === 'seeking')
-        restarted = copy.loop && before > copy.duration - 1 && copy.currentTime < 1
+        restarted = copy.loop && !copy.paused && before > copy.duration - 1 && copy.currentTime < 1
       else if (!copy.seeking) before = copy.currentTime
     }
     const changed = (e: Event) => {
