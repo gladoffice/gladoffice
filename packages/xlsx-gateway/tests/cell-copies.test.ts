@@ -268,6 +268,18 @@ describe('texts and attributes', () => {
     expect(await texts(rows('remove-rows', 1, 1))).not.toContain('TKcellplainKT')
   })
 
+  it('a text with $&, $1 and $$ is copied as it is written', async () => {
+    const drawn = await withText(MARKED, DRAWING, '</xdr:wsDr>', `${box('$A$2')}</xdr:wsDr>`)
+    const bytes = await withText(drawn, SHEET, 'tooltip=', 'display="TKcellplainKT" tooltip=')
+    const price = "$& $1 $$5 $` $' $<ref>"
+    const parts = await partsOf(await saved(bytes, { edits: [cell('Main', 1, 0, price)] }))
+    const written = "$&amp; $1 $$5 $` $' $&lt;ref&gt;"
+    expect(parts.get(CHART)).toContain(`<c:pt idx="0"><c:v>${written}</c:v></c:pt>`)
+    expect(parts.get(DRAWING)).toContain(`<a:t>${written}</a:t>`)
+    const display = / display="([^"]*)"/.exec(parts.get(SHEET)!)![1]!
+    expect(display.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')).toBe(price)
+  })
+
   it('a form control’s text, a link’s display and a totals label', async () => {
     const bytes = await changed(MARKED, (parts) => {
       const edit = (part: string, from: string, to: string) =>

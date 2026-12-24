@@ -49,7 +49,7 @@ function editCopies(xml: string, edit: (ref: string, text: string) => string): s
     if (from === undefined || text === undefined) return whole
     return whole.replace(text, () => edit(decodeXml(from), text))
   }
-  return COPIES.reduce((out, pattern) => out.replace(pattern, one), xml)
+  return COPIES.reduce((out, pattern) => out.replace(pattern, (...found) => one(...found)), xml)
 }
 
 function copiesIn(xml: string) {
@@ -76,7 +76,7 @@ async function referenceReader(reader: WorkbookReader) {
       const text = `${first.address}${second ? `:${second.address}` : ''}`
         .replace(/\$/g, '')
         .toUpperCase()
-        .replace(/^([A-Z]+):([A-Z]+)$/, `$11:$2${MAX_GRID_ROWS}`)
+        .replace(/^([A-Z]+):([A-Z]+)$/, (_all, from, to) => `${from}1:${to}${MAX_GRID_ROWS}`)
         .replace(/^([1-9]\d*):([1-9]\d*)$/, 'A$1:XFD$2')
       if (!/^[A-Z]+[1-9]\d*(?::[A-Z]+[1-9]\d*)?$/.test(text) || first.qualifier?.last) break
       areas.push(parseRange(text))

@@ -50,7 +50,7 @@ export async function blankCellPictures(
     const path = await allocatePartPath(pkg, 'xl/media/image', '.png')
     const target = ` Target="${relativeTarget(parts.get(list)!, path)}"`
     const rels = (await pkg.readText(relsPath)).replace(/<(?:\w+:)?Relationship\s[^>]*>/g, (rel) =>
-      ids.has(attribute(rel, 'Id')) ? rel.replace(/\sTarget="[^"]*"/, target) : rel,
+      ids.has(attribute(rel, 'Id')) ? rel.replace(/\sTarget="[^"]*"/, () => target) : rel,
     )
     pkg.addBinary(
       path,
