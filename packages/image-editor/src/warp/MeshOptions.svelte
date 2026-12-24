@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Mesh warp's options: Grid (patches a side), Cancel and Apply. -->
 <script lang="ts">
+  import '../late/words'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { ToolOptionsProps } from '../tools/context'
   import { GRIDS, type MeshHandler } from './mesh'

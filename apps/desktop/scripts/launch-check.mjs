@@ -37,6 +37,8 @@ export function launchCheck(executable, { timeoutMs = 60_000, args = [] } = {}) 
   // without a name GTK takes `wayland-0`, the desktop of the person at the machine
   env.WAYLAND_DISPLAY = 'gladoffice-check-none'
   delete env.XDG_SESSION_TYPE
+  // the shortcut portal would ask about the quick bar's shortcut on that desktop
+  env.DBUS_SESSION_BUS_ADDRESS = 'unix:path=/nonexistent'
   const child = spawn(
     executable,
     ['--ozone-platform=headless', '--use-angle=swiftshader', ...args],

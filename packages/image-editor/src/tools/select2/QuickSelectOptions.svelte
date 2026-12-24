@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Quick selection's options: Size, Sample all layers and Select subject (docs/spec/image-editor.md). -->
 <script lang="ts">
+  import '../../late/words'
   import BrushSize from '../BrushSize.svelte'
   import type { ToolOptionsProps } from '../context'
   import type { QuickSelectHandler } from '../quick-select'
