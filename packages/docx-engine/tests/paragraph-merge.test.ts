@@ -185,6 +185,21 @@ describe('an edited paragraph keeps its original XML', () => {
     )
   })
 
+  it('markup that is not whole ends the reading, never hangs it', () => {
+    const was = p(r('one'))
+    for (const own of [
+      p('<w:r><w:t>one</w:t>'),
+      p('</w:r><w:t>one</w:t>'),
+      p(`<w:sdt><w:sdtPr/><w:sdtContent>${r('one')}`),
+      p('<w:sdt><w:sdtPr><w:r><w:t>one</w:t></w:r></w:sdt>'),
+    ])
+      expect(mergeParagraph(own, was, p(r('two')))).toBeNull()
+    expect(mergeParagraph(was, was, p('<w:r><w:t>two</w:t>'))).toBeNull()
+    // what lacks a part it should have is an object of its own
+    const odd = p(`<w:sdt><w:sdtPr/></w:sdt><w:fldSimple>${r('one')}</w:fldSimple>`)
+    expect(mergeParagraph(odd, was, p(r('two')))).toContain('<w:sdt><w:sdtPr/></w:sdt>')
+  })
+
   it('an original that is not the paragraph opened is not merged', () => {
     expect(mergeParagraph(p(r('one two')), p(r('one')), p(r('one!')))).toBeNull()
     expect(mergeParagraph(p(r('one')), p(r('one two')), p(r('one two!')))).toBeNull()

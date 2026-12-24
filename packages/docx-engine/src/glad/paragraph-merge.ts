@@ -67,13 +67,17 @@ function itemsOf(xml: string): Item[] {
       continue
     }
     const last = closeOf(toks, i)
+    // not XML; every other element ends at or after `i`, so the reading only goes forward
+    if (last < i) return []
     const attrs = attrsOfTag(tag)
     // a run opens with its properties, a control with all that stands before its content
-    let first = name === 'w:r' && toks[i + 1]?.name === 'w:rPr' ? closeOf(toks, i + 1) : i
-    if (name === 'w:sdt')
-      while (first <= last && toks[first]!.name !== 'w:sdtContent')
-        first = first === i ? i + 1 : closeOf(toks, first) + 1
-    if (kind === 'open' && HOLDER.test(name) && toks[first]?.kind !== 'empty') {
+    const first =
+      name === 'w:sdt'
+        ? toks.findIndex((tok, at) => at > i && at < last && tok.name === 'w:sdtContent')
+        : name === 'w:r' && toks[i + 1]?.name === 'w:rPr'
+          ? closeOf(toks, i + 1)
+          : i
+    if (kind === 'open' && HOLDER.test(name) && first >= i && toks[first]!.kind !== 'empty') {
       const close = xml.slice(
         toks[name === 'w:sdt' ? closeOf(toks, first) : last]!.start,
         toks[last]!.end,
@@ -83,7 +87,7 @@ function itemsOf(xml: string): Item[] {
       if (name !== 'w:fldSimple') continue
       // the same pieces as the complex field the writer makes of it, with no bytes of their own
       add('', 'w:fldCharbegin')
-      for (const char of attrs['w:instr']!) add('', codeKey(char))
+      for (const char of attrs['w:instr'] ?? '') add('', codeKey(char))
       add('', 'w:fldCharseparate')
       continue
     }
@@ -221,6 +225,7 @@ export function mergeParagraph(
   const read = new Set(wasOf.values())
   if (
     written(own) !== inner ||
+    written(is) !== isInner ||
     objects(was).some((item) => !read.has(item)) ||
     own.some(
       (item) => (item.key.startsWith('char') && !wasOf.has(item)) || item.xml.startsWith('<w:pPr'),
