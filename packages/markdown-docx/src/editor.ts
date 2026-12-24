@@ -63,7 +63,7 @@ async function modules() {
     // lists as marked reads them: upstream's readers split a wrapped task and indent code more
     list.OrderedList.extend({ markdownTokenizer: null as never }),
     code.CodeBlock.extend({ content: '(text | noteRef)*' }),
-    // a Word document's note mark (docs-export-lifecycle.md); Markdown is never read into one
+    // a Word document's note mark (docs-export-lifecycle.md); only ./footnotes makes one of Markdown
     core.Node.create({
       name: 'noteRef',
       group: 'inline',

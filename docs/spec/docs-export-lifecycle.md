@@ -30,7 +30,8 @@ writes what the walk gives:
   HTML, EPUB and text, write the walk's content (an equation in HTML as MathML beside its LaTeX,
   `renderMathInHtml` of `@gladoffice/markdown-docx`), in which a block the editor keeps whole is
   ordinary paragraphs and each note mark has its label. The shared Markdown schema has a node for
-  a note mark (`noteRef`), written `[^1]`; reading Markdown never makes one.
+  a note mark (`noteRef`), written `[^1]`; only the way from Markdown to Word makes one
+  (Notes, below).
 - File › Export › HTML and EPUB keep the page's look, so they are written from the page
   (`apps/docs/src/renderer/html-export.ts`: `buildStandaloneHtml`, and `buildBookHtml` for the
   book, whose sizes are relative and whose face, line height and widths are the reader's). The
@@ -90,6 +91,16 @@ What the walk leaves out and keeps:
   keep the numbers the page shows, custom marks included; once a note was added or removed they
   count all marks from 1, those in captions and text boxes too. The others number the notes anew (1, 2, 3 and i, ii, iii):
   plain text writes `[1]` and Markdown `[^1]`, in code as well.
+- **Notes from Markdown** (2026-12-24): `markdownToDocx` (the CLI, Code & Text, e-books) makes
+  each mark `[^label]` that has a definition `[^label]: text` a footnote of Word. The note is
+  plain text, a link's address in brackets after its words, and further paragraphs of the
+  definition (indented by four spaces, as our Markdown writes them) are paragraphs of the note. A
+  second mark of a label gets a note of its own with the same text. What has no counterpart stays
+  text: a mark without a definition, a mark in code, and a definition without a mark, which goes
+  to the end. A Markdown file open in Docs still shows its footnotes as text.
+  Acceptance: `footnotes` in `packages/markdown-docx/tests/markdown-docx.test.ts` and
+  `the footnotes of Markdown come back from Word as they were`
+  (`packages/cli/tests/docx-html.test.ts`).
 - In HTML and EPUB from the page, a page reference has the number the layout computed. In HTML and EPUB a block has the names of
   its bookmarks as `id`s, so links to them work; Word's internal bookmarks (`_Toc`, `_Ref`) and
   those in tables and kept blocks only where a link leads to them. Save As › Web Page has none.

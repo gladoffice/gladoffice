@@ -21,7 +21,8 @@ Exports `.`, `./diagrams`, `./off-thread`, `./html-code`, `./math-syntax`, `./ma
 
 ## Layout
 
-- `src/editor.ts` (headless editor), `src/docx.ts` (Word writer over docx-engine), `src/diagrams*.ts`,
+- `src/editor.ts` (headless editor), `src/docx.ts` (Word writer over docx-engine), `src/footnotes.ts`
+  (Markdown's footnotes for the Word writer), `src/diagrams*.ts`,
   `src/off-thread.ts` with `markup-worker.ts` and `markup-jobs.ts`; `tests/`.
 
 ## Test

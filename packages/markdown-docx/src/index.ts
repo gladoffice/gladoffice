@@ -4,6 +4,7 @@
 // with Code & Text; reading local files stays in the CLI.
 import type { JSONContent } from '@tiptap/core'
 import { withEditor, writtenMarkdown } from './editor'
+import { placeFootnotes, takeFootnotes } from './footnotes'
 import type { SourceBlock } from './source-blocks'
 import type { ImageLoader } from './docx'
 import type { DiagramRenderer } from './diagrams-core'
@@ -31,9 +32,13 @@ export function markdownToDocx(
   loadImage: ImageLoader = async () => null,
   drawDiagram?: DiagramRenderer,
 ): Promise<Uint8Array> {
-  return withEditor(markdown, 'markdown', async (editor) =>
-    (await import('./docx')).exportDocxBytes(editor.getJSON(), loadImage, drawDiagram),
-  )
+  const { body, notes } = takeFootnotes(markdown)
+  return withEditor(body, 'markdown', async (editor) => {
+    const { exportDocxBytes, noteText } = await import('./docx')
+    const plain = (text: string) => noteText(editor.markdown!.parse(text))
+    const { doc, footnotes } = placeFootnotes(editor.getJSON(), notes, plain)
+    return exportDocxBytes(doc, loadImage, drawDiagram, footnotes)
+  })
 }
 
 /** HTML (the docs editor's restricted subset or a plain page body) → GFM. */

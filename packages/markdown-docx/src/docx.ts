@@ -89,6 +89,11 @@ function runsFromInline(content: JSONContent[] | undefined): Run[] {
       runs.push(altTextRun(child))
       continue
     }
+    if (child.type === 'noteRef') {
+      const id = String(child.attrs?.label)
+      runs.push({ text: id, noteRef: { kind: 'footnote', id } })
+      continue
+    }
     if (child.type !== 'text' || !child.text) continue
     // a line end of the source is white space
     const run: Run = { text: child.text.replace(/[ \t]*\n[ \t]*/g, ' ') }
@@ -110,6 +115,18 @@ function runsFromInline(content: JSONContent[] | undefined): Run[] {
 function plainText(node: JSONContent): string {
   if (node.type === 'text') return node.text ?? ''
   return (node.content ?? []).map(plainText).join('')
+}
+
+/** A note's document as the plain text a new note has: a line a paragraph, a link's address kept. */
+export function noteText(node: JSONContent): string {
+  if (node.type === 'blockMath') return `$$${node.attrs?.latex}$$`
+  if (node.type !== 'paragraph' && node.type !== 'heading' && node.content)
+    return node.content.map(noteText).join('\n')
+  const words = runsFromInline(node.content ?? [node]).map(({ text, math, link }) => {
+    if (math) return `$${text}$`
+    return link?.href && !link.href.endsWith(text) ? `${text} (${link.href})` : text
+  })
+  return words.join('')
 }
 
 // ── mapping walker ──
@@ -396,8 +413,9 @@ export async function exportDocxBytes(
   doc: JSONContent,
   loadImage: ImageLoader,
   drawDiagram?: DiagramRenderer,
+  footnotes?: SaveOptions['footnotes'],
 ): Promise<Uint8Array> {
   const parsed = await parseDocx(await buildBlankDocx())
   const mapping = await mapDocToSaveBlocks(doc, parsed, loadImage, drawDiagram)
-  return saveDocx(parsed, mapping.blocks, { ...mapping.options, paraIds: true })
+  return saveDocx(parsed, mapping.blocks, { ...mapping.options, paraIds: true, footnotes })
 }

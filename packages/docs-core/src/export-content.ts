@@ -268,7 +268,7 @@ export function notesMarkdown(body: string, notes: ExportNote[]): string {
   if (notes.length === 0) return body
   // a note is plain text; a _ inside a word (an address) is no emphasis
   const plain = (text: string) =>
-    text.replace(/[\\`*[\]<]|(?<![a-z\d])_|_(?![a-z\d])/gi, '\\$&').replace(/\n/g, '\n    ')
+    text.replace(/[\\`*[\]<]|(?<![a-z\d])_|_(?![a-z\d])/gi, '\\$&').replace(/\n/g, '\n\n    ')
   const defs = notes.map((n) => `[^${n.label}]: ${plain(n.text)}`)
   return `${body.trimEnd()}\n\n${defs.join('\n')}\n`
 }
