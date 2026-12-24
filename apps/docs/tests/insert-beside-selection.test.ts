@@ -220,6 +220,18 @@ describe('an inserted block', () => {
     expect(String(editor.state.doc.child(2).attrs.genXml)).toContain('<w:t>3</w:t>')
   })
 
+  it('a label of two words is one identifier in a cell too, and counts on outside it', async () => {
+    const parsed = await open(TABLE + P('After'))
+    const twoWords = () => insertReferenceCaption(editor, [], 'Key Figure', '', label)
+    select('c2', 2)
+    twoWords()
+    select('After', 5)
+    twoWords()
+    const { xml } = await saved(parsed)
+    expect(xml.match(/SEQ [^\\]*/g)).toEqual(['SEQ "Key Figure" ', 'SEQ "Key Figure" '])
+    expect(xml).toContain('<w:t>2</w:t>')
+  })
+
   it('a table goes after a selected picture and selected words', async () => {
     await open(IMAGE_PARAGRAPH_XML + P('After'))
     selectBlock(0)

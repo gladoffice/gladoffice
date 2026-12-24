@@ -155,7 +155,7 @@ export function nextCaptionNumber(editor: Editor, blocks: Block[], label: string
 /** a table cell holds a caption as a paragraph with its field, with generateCaptionXml's look */
 function captionParagraph(label: string, number: number, description: string): JSONContent {
   const look = { type: 'docTextStyle', attrs: { color: '44546A', sizeHalfPoints: 18 } }
-  const instr = ` SEQ ${label} \\* ARABIC `
+  const instr = ` SEQ ${/\s/.test(label) ? `"${label}"` : label} \\* ARABIC `
   return {
     type: 'docParagraph',
     attrs: { align: 'center' },
