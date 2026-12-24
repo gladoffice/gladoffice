@@ -525,6 +525,7 @@ function renderPage(
               h2('extensionHeading'),
               p(text('extensionText')),
               p(text('extensionSees')),
+              p(text('extensionOpenCheck')),
               h2('desktopHeading'),
               p(text('desktopText')),
               h2('changesHeading'),

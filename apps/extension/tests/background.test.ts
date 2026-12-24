@@ -72,7 +72,7 @@ it('extension routes a hello to the last focused page and binds the session', ()
   expect(two.take()).toHaveLength(1)
 })
 
-it('extension names a page only to a session the person allowed there', () => {
+it("extension never tells a client a page's title", () => {
   const bg = setup()
   const popup = bg.openPopup()
   const one = bg.openPage(1, { title: 'Report.docx', focused: true })
@@ -85,13 +85,9 @@ it('extension names a page only to a session the person allowed there', () => {
   }
   expect(titles()).toEqual(['', ''])
   expect(titles('s1')).toEqual(['', ''])
-  // asked, not answered yet
+  // nor once allowed: its tools name the documents
   bg.native.receive(hello('s1'))
-  expect(titles('s1')).toEqual(['', ''])
   one.receive({ msg: welcome('s1') })
-  expect(titles('s1')).toEqual(['Report.docx', ''])
-  expect(titles('s2')).toEqual(['', ''])
-  bg.native.receive(msg({ type: 'bye', session: 's1', reason: 'disconnect' }))
   expect(titles('s1')).toEqual(['', ''])
   // the extension's own popup is the person's
   expect(lastStatus(popup).pages.map((page) => page.title)).toEqual(['Report.docx', 'Letter.docx'])

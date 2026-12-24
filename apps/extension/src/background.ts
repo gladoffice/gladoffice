@@ -426,10 +426,8 @@ export function createBackground(api: BackgroundApi) {
         return reply(msg, {
           type: 'pages',
           ...(msg.id ? { id: msg.id } : {}),
-          // a title names the person's file: only for a client allowed on that page
-          pages: pageList().map((page) =>
-            session?.bound && session.pageId === page.pageId ? page : { ...page, title: '' },
-          ),
+          // a title names the person's file, and clients ask before the person allows them
+          pages: pageList().map((page) => ({ ...page, title: '' })),
         })
       case 'hello': {
         const page = msg.pageId !== undefined ? pages.get(msg.pageId) : defaultPage()

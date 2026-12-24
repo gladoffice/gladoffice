@@ -117,7 +117,7 @@ client), all through one endpoint and, for the web, one native port.
   refused without asking ([ai.md](ai.md), One AI at a time). `open_check` is no session
   message: it is answered whatever AI is in use. After the Allow no read asks again, `tabs_list`
   and `recent_list` (file names) included; the Privacy page says what the two return, so it changes
-  with them (`extensionSees`; `the privacy page says what a connected AI tool sees of open and
+  with them (`extensionSees`, and `extensionOpenCheck` for `open_check`; `the privacy page says what a connected AI tool sees of open and
 recent files`, `apps/web/tests/site-pages.test.ts`). The approval is keyed by the
   client name: another program on this computer that connects with the same name is not
   asked again within that tab (it shows in the header). A `hello` that arrives while a prompt is open
@@ -483,9 +483,9 @@ remove).
     (dropped for an unknown one), and a tab whose port goes away (closed, reloaded,
     navigated) sends `agent_stop` with only its `pageId`.
   - **`pages`.** `title` is the tab's `document.title` as its content script reports it
-    (the API gives no titles without `tabs`). It names the person's file, so a session gets it
-    only for the page that welcomed it, and `''` otherwise (2026-12-24: `extension names a page
-only to a session the person allowed there`); the extension's own popup shows every title; `focused` marks the tab a `hello` without
+    (the API gives no titles without `tabs`). It names the person's file, and clients ask for
+    `pages` before Allow, so the answer always says `''` (2026-12-24: `extension never tells a
+client a page's title`); the extension's own popup shows it; `focused` marks the tab a `hello` without
     `pageId` would go to: the last one focused, else the newest.
   - **The host.** A native port that stays open 400 ms (`SETTLE_MS`) or sends a message
     is connected. When it closes, every session's tab gets `bye { reason: 'closed' }`
@@ -733,7 +733,7 @@ To be written by W2a/b/c (names to keep):
 - `mcp uninstall keeps the native host while another agent is registered` (W2b)
 - `extension routes a hello to the last focused page and binds the session` (W2c)
 - `extension answers pages and no-page without a GladOffice tab` (W2c)
-- `extension names a page only to a session the person allowed there`,
+- `extension never tells a client a page's title`,
   `live status says that page names come after Allow` (2026-12-24)
 - `extension drops a bye from a client that never said hello` (W2c)
 - `extension manifests ask only for nativeMessaging, storage and gladoffice.com` (W2c)

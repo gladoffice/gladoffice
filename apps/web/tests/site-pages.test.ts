@@ -1480,8 +1480,9 @@ describe('site pages', () => {
 
   it('the privacy page says what a connected AI tool sees of open and recent files', () => {
     const page = files['privacy.html']!
-    expect(page).toContain('it can see these two lists without asking you each time')
+    expect(page).toContain('it reads without asking you again')
     expect(page).toContain('The lists hold nothing of what is in the files.')
+    expect(page).toContain('whether that file is open in GladOffice and has unsaved changes')
   })
 
   it('the privacy page ends with its date in the page language', () => {
