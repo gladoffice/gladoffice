@@ -21,8 +21,8 @@ const TOKENS = new RegExp(
   'giu',
 )
 const ITEMS = /(?:^|\[)((?:'[\s\S]|[^[\]'])+)(?:$|\])/g
-/** The one kind of name the engine reads. */
-const NAMED_AREA = /^\$[A-Z]+\$\d+(?::\$[A-Z]+\$\d+)?$/i
+/** The names the engine reads: cells, whole columns or whole rows, fixed; a relative one it misreads. */
+const NAMED_AREA = /^(?:\$[A-Z]+\$\d+(?::\$[A-Z]+\$\d+)?|\$[A-Z]+:\$[A-Z]+|\$\d+:\$\d+)$/i
 
 /**
  * What the formulas of `wb` read; undefined for one that holds what the engine cannot read: a
