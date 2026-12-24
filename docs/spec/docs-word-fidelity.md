@@ -1048,8 +1048,8 @@ text is not text. Headers and footers are neither refreshed nor written.
   one, so its parts are new controls), a control of an unread node or path, a date, list or
   check box, edits of one node that disagree, and a store the save writes from its other
   options (the bibliography sources) or that Document Properties writes after the save (the
-  core and extended properties, when the dialog changed them). Of two copies the first
-  in the document keeps the id and binding, decided at the save (docs-native-clipboard.md). An edit that removes the control
+  core and extended properties, when the dialog changed them). A copy is not bound;
+  the original keeps the id and binding (docs-native-clipboard.md). An edit that removes the control
   keeps its text as plain text; typing over the whole value of an inline control keeps the
   control (`InlineSdtMark`).
 - Not done: a repeating section (`w15:repeatingSection`) is not expanded; check boxes, dates and

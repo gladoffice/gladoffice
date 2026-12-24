@@ -3,14 +3,17 @@
 // shares the original's node objects, and the linked tab follows a picture by its node
 // objects (apps/docs/src/web-svelte/linked-picture.ts). The copy's atoms get their own.
 import { IS_MAC } from '@gladoffice/i18n'
-import { Fragment, Slice, type Attrs, type Node as PmNode } from '@tiptap/pm/model'
+import { Slice, type Attrs, type Fragment, type Node as PmNode } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
+import { NAMES } from '../control-names'
+import { mapNodes } from './math-clipboard'
 
-let copying = false
+let dropped: DragEvent | null = null
+let copies = 0
 
 /** handleDOMEvents.drop: ProseMirror decides copy or move by this drop's modifier key */
 export function noteDrop(_view: EditorView, event: DragEvent): boolean {
-  copying = event[IS_MAC ? 'altKey' : 'ctrlKey']
+  dropped = event
   return false
 }
 
@@ -23,16 +26,49 @@ export const placeless = ({ attrs }: PmNode): Attrs => ({
   sdtShell: attrs.sdtShell?.includes('"group":') ? null : attrs.sdtShell,
 })
 
-/** transformPasted: a copy dropped from a drag in the editor, with fresh node objects */
-export function freshDragCopy(slice: Slice, view: EditorView): Slice {
-  if (!copying || !view.dragging) return slice
-  return new Slice(fresh(slice.content), slice.openStart, slice.openEnd)
+/** a control's id, else its binding, else its properties */
+const nameOf = (pr?: string): string => pr?.match(NAMES)?.sort().at(-1) ?? pr ?? ''
+const names = (a: Attrs | null): string[] =>
+  a ? [nameOf(a.pr ?? a.sdtPr), ...names(a.parent)] : []
+/** the controls around a paragraph, or around text and check boxes in a line */
+const controlsOf = (node: PmNode | null): string[] =>
+  node ? [nameOf(node.attrs.sdtShell), ...node.marks.flatMap((m) => names(m.attrs))] : []
+/** text deleted under Track Changes, and a paragraph with nothing else in it */
+const gone = ({ marks, isTextblock, children }: PmNode): boolean =>
+  marks.some((m) => m.type.name === 'del') || (isTextblock && children.every(gone))
+
+/** What a paste, or a drop `at` a place, brings: of the controls that also stand in what stays of
+ *  the document, one in a line has no id or binding, and one around a paragraph goes. */
+export function withoutHeld(content: Fragment, view: EditorView, copying = false, at?: number) {
+  const { doc, tr, selection } = view.state
+  const held = new Set<string>()
+  const stays = copying ? doc : tr.deleteSelection().doc
+  stays.descendants((n) => void (gone(n) || controlsOf(n).forEach((name) => held.add(name))))
+  // what lands inside the control it comes from is that control's
+  const after = controlsOf(doc.resolve(at ?? selection.to).nodeAfter)
+  for (const name of controlsOf(doc.resolve(at ?? selection.from).nodeBefore))
+    if (after.includes(name)) held.delete(name)
+  held.delete('')
+  const own = ++copies * 1e6 // above the keys a file's own controls get
+  const bare = (a: Attrs): Attrs => {
+    const parent = a.parent && bare(a.parent)
+    if (!held.has(nameOf(a.pr ?? a.sdtPr))) return { ...a, parent }
+    const [pr, sdtPr] = [a.pr, a.sdtPr].map((props) => props?.replace(NAMES, ''))
+    return { ...a, parent, pr, sdtPr, key: own + (a.key % 1e6) }
+  }
+  return mapNodes(content, (node) => {
+    if (!controlsOf(node).some((name) => held.has(name))) return node
+    if (node.isInline) return node.mark(node.marks.map((m) => m.type.create(bare(m.attrs))))
+    return node.type.create({ ...node.attrs, sdtShell: null }, node.content, node.marks)
+  })
 }
 
-function fresh(fragment: Fragment): Fragment {
-  return Fragment.from(
-    fragment.content.map((child) =>
-      child.isText ? child : child.type.create(placeless(child), fresh(child.content), child.marks),
-    ),
-  )
+/** transformPasted: what a drag in the editor drops; a copy has fresh node objects */
+export function freshDragCopy(slice: Slice, view: EditorView): Slice {
+  if (!view.dragging || !dropped) return slice
+  const at = view.posAtCoords({ left: dropped.clientX, top: dropped.clientY })?.pos
+  const copying = dropped[IS_MAC ? 'altKey' : 'ctrlKey']
+  const fresh = (n: PmNode) => (n.isText ? n : n.type.create(placeless(n), n.content, n.marks))
+  const content = copying ? mapNodes(slice.content, fresh) : slice.content
+  return new Slice(withoutHeld(content, view, copying, at), slice.openStart, slice.openEnd)
 }

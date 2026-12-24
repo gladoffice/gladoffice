@@ -3,38 +3,23 @@
 import { Fragment, Slice, type Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
-import type { InlineSdt } from '@gladoffice/docx-engine'
-import { placeless } from './drag-copy'
+import { placeless, withoutHeld } from './drag-copy'
 import { mapNodes, namedCopy } from './math-clipboard'
 
 type WithBody = 'footnote' | 'endnote' | 'comment'
-type Named = WithBody | 'bookmark' | 'control' | 'inlineControl'
+type Named = WithBody | 'bookmark'
 type Rename = (kind: Named, id: string) => string | null
 
-/** keys of pasted copies of inline controls, above those a file's own get (InlineSdt.key) */
-let copiedKey = 1e9
-const controlOf = (node: PmNode | null) =>
-  node?.marks.find((mark) => mark.type.name === 'inlineSdt')?.attrs as InlineSdt | undefined
-const controlKeys = (sdt?: InlineSdt): string[] =>
-  sdt ? [String(sdt.key), ...controlKeys(sdt.parent)] : []
-
 /**
- * A copied node as a new one: `placeless`, no revision ids, and its notes, comments, bookmarks and
- * controls under what `rename` gives. `inPlace`: it is of a block that keeps its place.
+ * A copied node as a new one: `placeless`, no revision ids, and its notes, comments and bookmarks
+ * under what `rename` gives. `inPlace`: it is of a block that keeps its place.
  */
 function renewed(node: PmNode, rename: Rename, inPlace = false): PmNode {
   const list = (kind: Named, ids: unknown) => {
     const kept = ((ids as string[] | null) ?? []).flatMap((id) => rename(kind, id) ?? [])
     return kept.length ? kept : null
   }
-  // a control in a line whose original the document still holds is one of its own
-  const inline = (sdt: InlineSdt): InlineSdt => ({
-    ...sdt,
-    key: Number(rename('inlineControl', String(sdt.key))),
-    ...(sdt.parent ? { parent: inline(sdt.parent) } : {}),
-  })
   const marks = node.marks.flatMap((mark) => {
-    if (mark.type.name === 'inlineSdt') return mark.type.create(inline(mark.attrs as InlineSdt))
     if (mark.attrs.id && !inPlace) return mark.type.create({ ...mark.attrs, id: null, move: null })
     if (mark.type.name !== 'comment') return mark
     // a mark holds its ids in text order: 10 before 9
@@ -52,7 +37,6 @@ function renewed(node: PmNode, rename: Rename, inPlace = false): PmNode {
     revision && !inPlace ? { ...revision, id: undefined } : revision
   const attrs = {
     ...from,
-    sdtShell: from.sdtShell && rename('control', from.sdtShell),
     bookmarks: list('bookmark', from.bookmarks),
     hiddenBookmarks: list('bookmark', from.hiddenBookmarks),
     commentStarts: list('comment', from.commentStarts),
@@ -126,28 +110,17 @@ export function ownCopy(
   // what the paste takes the place of is not held; Track Changes keeps it, marked
   const { doc } = tracked ? view.state : view.state.tr.deleteSelection()
   doc.descendants((node) => {
-    const live =
-      node.isAtom || node.children.some((n) => n.marks.every((m) => m.type.name !== 'del'))
     renewed(node, (kind, name) => {
-      const cut =
-        kind === 'bookmark' ? !node.childCount && filled.has(name) : kind === 'control' && !live
+      const cut = kind === 'bookmark' && !node.childCount && filled.has(name)
       if (!cut) held.add(kind + name)
       return name
     })
   })
-  const { $from, $to } = view.state.selection
-  // text pasted into the control it was copied from is that control's text
-  const after = controlKeys(controlOf($to.nodeAfter))
-  const inside = controlKeys(controlOf($from.nodeBefore)).filter((key) => after.includes(key))
   const rename: Rename = (kind, name) => {
     if (kind === 'comment' && loneEnds.has(name)) return null
-    if (!held.has(kind + name) || (kind === 'inlineControl' && inside.includes(name))) return name
-    if (kind === 'bookmark' || kind === 'control') return null
-    if (!names.has(kind + name))
-      names.set(
-        kind + name,
-        kind === 'inlineControl' ? String(++copiedKey) : copyBody(kind, name, rename),
-      )
+    if (!held.has(kind + name)) return name
+    if (kind === 'bookmark') return null
+    if (!names.has(kind + name)) names.set(kind + name, copyBody(kind, name, rename))
     return names.get(kind + name)!
   }
   const pasted = content.content.map((block) => {
@@ -156,11 +129,11 @@ export function ownCopy(
     // paragraphs; not in another table or list, nor out of a control over several blocks
     const inPlace =
       block.type.name === 'docTable' &&
-      $from.depth <= 1 &&
+      view.state.selection.$from.depth <= 1 &&
       docxIndex !== null &&
       !doc.children.some(({ attrs }) => attrs.docxIndex === docxIndex) &&
       !sdtShell?.includes('"group":')
     return mapNodes(Fragment.from(block), (node) => renewed(node, rename, inPlace)).firstChild!
   })
-  return new Slice(Fragment.from(pasted), openStart, openEnd)
+  return new Slice(withoutHeld(Fragment.from(pasted), view), openStart, openEnd)
 }

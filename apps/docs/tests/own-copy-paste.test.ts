@@ -730,16 +730,104 @@ describe('copy and paste inside one document', () => {
     act(() => view.dom.dispatchEvent(drop))
     at.mockRestore()
   }
+  const ID76 = '<w:id w:val="76"/>'
   const WHOLE = TITLE.replace(run('Plan'), para(run('Plan')))
 
-  it('Docs of two copies of a bound control the first in the document keeps the id and binding', async () => {
+  it('Docs a copy dragged above a bound control leaves the id and binding with the original', async () => {
     const controller = await titled()
     const { editor } = controller
     selectText(editor, 'Plan', 0, 4)
     dragTo(editor, 1, true)
     typeIn(editor, 'Plan', 1, 'Y')
     expect(editor.state.doc.firstChild!.textContent).toContain('PYlan')
-    expect(await written(controller)).toEqual([['76'], 2, 1, 'PYlan'])
+    expect(await written(controller)).toEqual([['76'], 2, 1, 'Plan'])
+  })
+
+  describe.each([
+    ['an inline control', para(run('T: ') + TITLE + run('.'))],
+    ['an inline control without an id', para(run('T: ') + TITLE + run('.')).replace(ID76, '')],
+    ['a bound paragraph', WHOLE],
+    ['a text box', TEXT_BOX.replace(run('Box text'), TITLE)],
+  ])('Docs %s', (form, xml) => {
+    const cases = (['copy', 'cut', 'drag', 'Ctrl+drag'] as const).flatMap((kind) =>
+      (['part', 'whole'] as const).map((size) => [kind, size] as const),
+    )
+    it.each(cases.filter(([, size]) => form !== 'a text box' || size === 'whole'))(
+      '%s of the %s: the title is what the original shows, and Undo brings all back',
+      async (kind, size) => {
+        const places = form.startsWith('an inline') ? ['lead', 'mid', 'T: ', '.'] : ['lead', 'mid']
+        const blocks = para(run('lead')) + xml + para(run('mid'))
+        const controller = await open(blocks, { title: 'Plan' })
+        const { editor } = controller
+        const { doc } = editor.state
+        const step = () => act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
+        const ids = xml.includes(ID76) ? ['76'] : []
+        for (const place of places) {
+          step()
+          if (size === 'part') selectText(editor, 'Plan', 2, 2)
+          else if (form.startsWith('an inline')) selectText(editor, 'Plan', 0, 4)
+          else selectNode(editor, 2)
+          if (kind === 'copy' || kind === 'cut') {
+            const held = take(editor, kind)
+            step()
+            selectText(editor, place, 1)
+            paste(editor, held)
+          } else {
+            let at = -1
+            doc.descendants((n, pos) => void (n.text === place && (at = pos + 1)))
+            dragTo(editor, at, kind === 'Ctrl+drag')
+          }
+          const moved = kind === 'cut' || kind === 'drag'
+          const { xml: out, part } = await saved(controller)
+          const texts = (s: string) => all(s, /<w:t(?:\s[^>]*)?>([^<]*)</g).join('')
+          const sorted = (s: string) => [...s].sort().join('')
+          const added = moved ? '' : size === 'part' ? 'an' : 'Plan'
+          expect(sorted(texts(out)), place).toBe(sorted(texts(body(blocks)) + added))
+          expect([controlIds(out), bound(out)], place).toEqual([ids, 1])
+          const title = moved && size === 'part' ? 'Pl' : 'Plan'
+          expect(part('docProps/core.xml'), place).toContain(`<dc:title>${title}</dc:title>`)
+          for (let i = 0; i < 2 && !editor.state.doc.eq(doc); i++) act(() => editor.commands.undo())
+          expect(editor.state.doc.eq(doc), place).toBe(true)
+          expect((await written(controller)).slice(2), place).toEqual([1, 'Plan'])
+        }
+      },
+      120_000,
+    )
+  })
+
+  it('Docs a bound control cut, undone and pasted, or pasted twice, has one binding', async () => {
+    for (const undone of [true, false]) {
+      const controller = await titled()
+      const { editor } = controller
+      const step = () => act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
+      selectText(editor, 'Plan', 0, 4)
+      const held = take(editor, 'cut')
+      step()
+      if (undone) act(() => editor.commands.undo())
+      toEnd(editor)
+      if (!undone) paste(editor, held)
+      newLine(editor)
+      paste(editor, held)
+      typeIn(editor, 'Plan', 4, '!')
+      expect((await written(controller)).slice(2)).toEqual([1, expect.stringContaining('Plan')])
+    }
+    const [from, to] = [await titled(), await titled()]
+    selectText(from.editor, 'Plan', 0, 4)
+    const held = take(from.editor, 'copy')
+    toEnd(to.editor)
+    paste(to.editor, held)
+    expect((await written(to)).slice(2)).toEqual([1, 'Plan'])
+  }, 120_000)
+
+  it('Docs a part of one of two bound controls pasted above both changes no title', async () => {
+    const twin = TITLE.replace(ID76, '<w:id w:val="77"/>')
+    const controller = await open(para(run('lead')) + para(TITLE) + para(twin), { title: 'Plan' })
+    const { editor } = controller
+    selectText(editor, 'Plan', 2, 2)
+    const held = take(editor, 'copy')
+    selectText(editor, 'lead', 2)
+    paste(editor, held)
+    expect(await written(controller)).toEqual([['76', '77'], 3, 2, 'Plan'])
   })
 
   it.each([
@@ -858,14 +946,16 @@ describe('copy and paste inside one document', () => {
     expect(controlIds((await saved(table)).xml)).toEqual(before)
   })
 
-  it('Docs paste of a control over itself under Track Changes gives the new one no id', async () => {
+  it('Docs paste of a control over itself under Track Changes is no change', async () => {
     const controller = await open(para(run('Name ') + control(71, run('Ann')) + run('.')))
     const { editor } = controller
     editor.storage.trackChanges.enabled = true
     selectText(editor, 'Ann', 0, 3)
     paste(editor, take(editor, 'copy'))
     const { xml } = await saved(controller)
-    expect([controlIds(xml), controls(xml)]).toEqual([['71'], 2])
+    expect([controlIds(xml), controls(xml)]).toEqual([['71'], 1])
+    expect(xml.split('Ann')).toHaveLength(2)
+    expect(xml).not.toMatch(/<w:(?:ins|del) /)
   })
 
   it('Docs paste of a copied item makes an item of the same repeating section, or a section of its own', async () => {

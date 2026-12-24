@@ -83,12 +83,13 @@ Track Changes keeps it:
 - a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
   body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
 - a content control in a line of text, a check box too, is copied as a control of its own. One rule
-  at the save (`writeDataBindings`), whatever made the copy (a paste, a drag with Ctrl, Enter in a
-  control): the first control of the body with an id, or with a binding when it has no id, keeps
-  both, and each later one is saved without `w:id` and data binding (Word keeps a copy bound and
-  gives it a new id). The first is the first in the document, so a copy put above its original
-  takes them over; one whose text is empty or deleted under Track Changes comes last. Controls the
-  file itself holds twice stay as they are. Until the save two copies may look bound in the editor;
+  as a paste or drop lands (`withoutHeld`): a control it brings whose id, or binding when it has no
+  id, also stands in what stays of the document loses both, wherever it lands; the original is
+  not touched (Word keeps a copy bound and gives it a new id). So a control cut and pasted, or
+  dragged, keeps them, and a part of one leaves them with the rest. Text deleted under Track Changes
+  does not count as staying. The parts Enter makes of a control look bound until the save, which
+  leaves the id and binding to the first with text (`writeDataBindings`). Controls the file itself
+  holds twice stay as they are;
 - text pasted into the control it was copied from is that control's text, and an item pasted
   inside its repeating section is one more item of it;
 - a bookmark, or a content control around whole paragraphs, stays with the original. A bookmark
@@ -152,7 +153,10 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs a copy of <a text box, a table> with a bound control in it is not bound`
 - `Docs Enter in a bound control leaves its id and binding to the first part`
 - `Docs Enter <inside, at the start of, at the end of> a bound paragraph keeps one id and binding`
-- `Docs of two copies of a bound control the first in the document keeps the id and binding`
+- `Docs a copy dragged above a bound control leaves the id and binding with the original`
+- `Docs <form> › <act> of the <part, whole>: the title is what the original shows, and Undo brings all back`
+- `Docs a bound control cut, undone and pasted, or pasted twice, has one binding`
+- `Docs a part of one of two bound controls pasted above both changes no title`
 - `Docs <a table, a table with a bound paragraph, a bound paragraph> dragged with Ctrl writes one id and binding`
 - `Docs the parts Enter makes of a bound control keep one id and binding when they are moved`
 - `Docs Enter at <offset> of a bound paragraph without an id keeps one binding`
@@ -160,7 +164,7 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs a copied control with a Word 2013 binding is not bound`
 - `the save leaves an id and binding to the first control, and the file its own twins`
 - `Docs paste of a control or table over itself keeps its ids`
-- `Docs paste of a control over itself under Track Changes gives the new one no id`
+- `Docs paste of a control over itself under Track Changes is no change`
 - `Docs paste of a copied item makes an item of the same repeating section, or a section of its own`
 - `Docs paste of a copied note under Track Changes marks no other note`
 - `Docs paste of a copied table inside another table leaves that one whole`

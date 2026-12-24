@@ -14,6 +14,7 @@ import {
   touch,
   type El,
 } from '@gladoffice/ooxml-repair/xml'
+import { NAMES } from './control-names'
 
 // the built-in stores have fixed ids and no itemProps part
 const BUILT_IN_STORES: Record<string, string> = {
@@ -43,8 +44,6 @@ const CHAR: Record<string, string> = {
 }
 const SDT =
   /<w:sdtPr\s*>((?:(?!<\/w:sdtPr\s*>)[\s\S])*)<\/w:sdtPr\s*>(\s*(?:<w:sdtEndPr\s*\/>|<w:sdtEndPr\s*>[\s\S]*?<\/w:sdtEndPr\s*>)?\s*)<w:sdtContent\s*>/g
-// what a control is known by: its id and its binding, which w15 has one of its own for
-const NAMES = /<w:id\b[^>]*>|<(w|w15):dataBinding\b[^>]*?(?:\/>|>[\s\S]*?<\/\1:dataBinding\s*>)/g
 const REVISION = /<(\/?)w:(?:ins|del|moveFrom|moveTo)\b[^>]*?(\/?)>/g
 
 type Pkg = Parameters<DocumentPass>[1]
@@ -279,8 +278,8 @@ export const refreshDataBindings: DocumentPass = async (xml, pkg) => {
 }
 
 /**
- * Each id and binding only on the first control that has it, whatever made the later ones, or as
- * often as the opened file has it. A control whose text was cut or deleted comes last.
+ * Each id and binding only on the first part of a control that Enter or a tracked change split, or
+ * as often as the opened file has it. A part whose text was cut or deleted comes last.
  */
 function withoutCopies(xml: string, base: string): string {
   const [opened, kept] = [new Map<string, Control[]>(), new Map<string, Control[]>()]
@@ -296,8 +295,7 @@ function withoutCopies(xml: string, base: string): string {
     // the parts of a control split in its line by a tracked change are for the save to judge
     const part = (o: Control) =>
       !name.startsWith('<w:id') &&
-      !xml.slice(Math.min(o.at, c.at), Math.max(o.at, c.at)).includes('</w:p>') &&
-      !was.some(({ key, text }) => key === o.key && text === o.text)
+      !xml.slice(Math.min(o.at, c.at), Math.max(o.at, c.at)).includes('</w:p>')
     if (first && !part(first)) return [[c.at, c.from, c.shell.replace(NAMES, '')]]
     add(kept, c)
     return []
