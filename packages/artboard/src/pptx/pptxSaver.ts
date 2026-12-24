@@ -3,6 +3,7 @@
 // original): a long save no longer freezes the editor. Where workers are missing, or the
 // worker fails, it saves on the page; where that fails too, the next save asks for a worker again.
 import { region } from '@gladoffice/platform/region'
+import { isStaleChunkError } from '@gladoffice/platform/stale-chunk'
 import { pptx, type PptxBase } from '../host/capabilities'
 import type { ArtboardDocument } from '../types'
 
@@ -78,8 +79,12 @@ export function pptxSaver(
       }
       const job = pending.get(m.id)
       pending.delete(m.id)
-      if (m.kind === 'saved') job?.resolve(m)
-      else job?.reject(new Error(m.message))
+      if (m.kind === 'saved') return job?.resolve(m)
+      if (isStaleChunkError(m.message) && !pending.size && worker === w) {
+        w.terminate()
+        worker = undefined
+      }
+      job?.reject(new Error(m.message))
     })
     w.addEventListener('error', fail)
     w.postMessage({ kind: 'open', base: page.base() } satisfies ToSaver)

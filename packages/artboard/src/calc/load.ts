@@ -14,6 +14,8 @@ let loading: Promise<CalcModule> | undefined
 /** the evaluator, loading it once */
 export function loadCalc(): Promise<CalcModule> {
   loading ??= import('./evaluate').then((m) => (loaded = m))
+  // one that did not arrive is asked for again
+  loading.catch(() => (loading = undefined))
   return loading
 }
 

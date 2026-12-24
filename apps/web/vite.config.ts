@@ -18,6 +18,7 @@ import { packedFiles } from './config/packed-files'
 import { buildInputs } from './config/build-inputs'
 import { engineSlices } from './config/engine-slices'
 import { trimPreloads } from './config/preload-deps'
+import { wholeImports } from './config/whole-imports'
 import { sharedLibraryChunk } from './config/shared-library-chunk'
 import { workspaceAliases } from './config/workspace-aliases'
 import { ownLucideIcons } from './config/own-lucide-icons'
@@ -120,6 +121,7 @@ export default defineConfig(({ command }) => ({
     retireServiceWorkerInDev(),
     styleData,
     preloads.plugin,
+    wholeImports(),
   ],
   resolve: {
     alias: [

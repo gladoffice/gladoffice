@@ -1356,7 +1356,8 @@ never transferred away`; (`bridge-engine.test.ts`) `a workbook's archive crosses
 to the engine worker once per session, not per save`.
       - The save plan (`planWorkbookChanges`) and the Office compatibility repair
         (`repairPackage`) run in the engine worker (neither needs the DOM; the repair's
-        picture conversion uses `OffscreenCanvas`, which workers have). The plan reads
+        picture conversion uses `OffscreenCanvas`, which workers have), or in one of their
+        own when their code could not load there (shell.md, Idle preload). The plan reads
         the parts straight from the engine, with no copy at all; each finished step,
         and each engine call within one, still restarts the shell's capture timeout (at
         Excel's row limit the array-formula scan took 39 s and the row read 25 s in
