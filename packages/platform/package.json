@@ -21,6 +21,7 @@
     "./op-catalog": "./src/op-catalog.ts",
     "./library-insert": "./src/library-insert.ts",
     "./agent-surface": "./src/agent-surface.ts",
+    "./document-edits": "./src/document-edits.ts",
     "./agent-attachment": "./src/agent-attachment.ts",
     "./lazy-agent-surface": "./src/lazy-agent-surface.ts",
     "./agent-render": "./src/agent-render.ts",

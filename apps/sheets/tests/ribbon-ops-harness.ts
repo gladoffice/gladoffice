@@ -21,6 +21,7 @@ import {
   installStructuralListener,
 } from '../src/renderer/app/sheet-listeners'
 import type { SheetsChrome } from '../src/chrome/store.svelte'
+import type { SheetsAgentOptions } from '../src/renderer/ai/shared-agent'
 import { workbookFixture } from './shared-agent-fixture'
 
 /** Waits until the executor's queue and the commands' promises have settled. */
@@ -29,7 +30,12 @@ export const settle = async (): Promise<void> => {
 }
 
 /** `configure` registers more Univer plugins (filter, notes, conditional formats, …). */
-export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => void) {
+export function ribbonOpsFixture(
+  full = true,
+  configure?: (univer: Univer) => void,
+  extra: Partial<SheetsAgentOptions> = {},
+  setPendingEdits: (count: number) => void = () => {},
+) {
   // the facade's events need the render engine, as in the App
   const f = workbookFixture(
     full,
@@ -40,8 +46,9 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
       configure?.(univer)
     },
     undefined,
-    {},
+    extra,
     'ribbon-ops',
+    setPendingEdits,
   )
   // the App's own listeners below record everything
   f.standInJournal.dispose()
@@ -68,7 +75,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
       lazyWorkbookRef: f.refs.lazyWorkbookRef,
       queueChartDataSync: () => {},
       setMessage: (message) => messages.push(String(message)),
-      setPendingEdits: () => {},
+      setPendingEdits,
       pageBreakLayersRef: pageBreaks.layers,
       installPageBreakLayers: (sheetId) => pageBreaks.draw(sheetId),
       refreshLazyVisuals: () => {},
@@ -98,7 +105,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     univerRef: f.refs.univerRef,
     lazyWorkbookRef: f.refs.lazyWorkbookRef,
     setMessage,
-    setPendingEdits: () => {},
+    setPendingEdits,
     openAdvancedFilter: () => {
       throw new Error('Unexpected dialog')
     },
@@ -107,7 +114,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     univerRef: f.refs.univerRef,
     lazyWorkbookRef: f.refs.lazyWorkbookRef,
     setMessage,
-    setPendingEdits: () => {},
+    setPendingEdits,
     runOps,
   }
   const unexpected = (): never => {
@@ -129,7 +136,7 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     setChartDialog: unexpected,
     openDialog: (dialog) => dialogs.push(dialog),
     openRecommendedCharts: unexpected,
-    setPendingEdits: () => {},
+    setPendingEdits,
     visualContext: () => f.executorContext().visualContext(),
     dataToolsContext: () => data,
     pivotContext: unexpected,

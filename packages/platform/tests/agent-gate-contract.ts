@@ -4,6 +4,7 @@
 // apps/web/tests/agent-gate-registry.test.ts sees to it that none is left out.
 import { afterEach, describe, expect, it } from 'vitest'
 import type { AgentSurface, Reply, ToolExecution } from '../src/agent'
+import type { NobodysChange } from '../src/document-edits'
 
 interface GateCall {
   name: string
@@ -11,12 +12,18 @@ interface GateCall {
 }
 interface GateDocument {
   surface: AgentSurface
+  /** The revision the editor told the shell last (`EditorContext.onEdit`), 0 before the first. */
+  shell(): number
   /** One change by the person, on the editor's own way; the words that name it to the AI. */
   person(n: number): string | Promise<string>
   /** Whether the document still has what `person(1)` wrote. */
   kept(): boolean
   /** Changes of every other kind the person makes, wordless ones too; what names each to the AI. */
   others?: Record<string, () => string | Promise<string>>
+  /** The person's own Undo, of whatever step is the latest. */
+  takeBack(): unknown
+  /** What is saved and nobody did, by its name in the closed list. */
+  late?: Partial<Record<NobodysChange, () => unknown>>
   /** What the document holds, to see that a refused edit changed nothing. */
   content(): unknown
   /** An edit by the AI that changes the document in any state of it. */
@@ -83,6 +90,13 @@ export function agentGateContract(
           }),
       }
     }
+    /** A change of the person's, which the shell saves and recovers by. */
+    const saved = async <T>(what: string, change: () => T | Promise<T>): Promise<T> => {
+      const before = doc!.shell()
+      const words = await change()
+      expect(doc!.shell(), `${what}: the shell is told`).toBeGreaterThan(before)
+      return words
+    }
     const done = (reply: Reply<ToolExecution>) => {
       const result = value(reply)
       expect(result.isError, result.output).toBeFalsy()
@@ -111,7 +125,7 @@ export function agentGateContract(
       let typed = 0
       const others = { typing: () => t.person(++typed), ...t.others }
       for (const [what, change] of Object.entries(others)) {
-        const words = await change()
+        const words = await saved(what, change)
         const before = await t.content()
         const refused = await t.call(t.edit(++turn), turn)
         expect(refused, what).toMatchObject({ ok: false, code: 'stale' })
@@ -123,6 +137,51 @@ export function agentGateContract(
         await change()
         expect(done(await t.call(t.read, ++turn)).output, what).toContain('changed since')
         done(await t.call(t.edit(++turn), turn))
+      }
+    })
+
+    it("the person's Undo, of their own step and of the AI's, closes the gate once", async () => {
+      const t = await start()
+      await t.look()
+      await t.begin()
+      let turn = 0
+      const refusedOnce = async (what: string) => {
+        const before = await t.content()
+        const refused = await t.call(t.edit(++turn), turn)
+        expect(refused, what).toMatchObject({ ok: false, code: 'stale' })
+        expect(refused.ok ? '' : refused.message, what).not.toContain('cannot be named')
+        expect(await t.content(), what).toEqual(before)
+        done(await t.call(t.edit(++turn), turn))
+      }
+      await t.person(1)
+      done(await t.call(t.read, ++turn))
+      await saved('Undo of their own step', t.takeBack)
+      await refusedOnce('Undo of their own step')
+      await saved("Undo of the AI's step", t.takeBack)
+      await refusedOnce("Undo of the AI's step")
+      await t.person(2)
+      await saved('a step taken back', t.takeBack)
+      done(await t.call(t.read, ++turn))
+      expect(await t.call(t.edit(++turn), turn), 'a step taken back').toMatchObject({ ok: true })
+    })
+
+    it('what is saved and nobody did refuses nothing, and hides no change made with it', async () => {
+      const t = await start()
+      await t.look()
+      await t.begin()
+      let turn = 0
+      for (const [what, happen] of Object.entries(t.late ?? {})) {
+        done(await t.call(t.edit(++turn), turn))
+        await saved(what, happen)
+        expect(await t.call(t.edit(++turn), turn), what).toMatchObject({ ok: true })
+        for (const first of [true, false]) {
+          // in one tick
+          const [a, b] = [() => t.person(++turn), happen]
+          await Promise.all(first ? [a(), b()] : [b(), a()])
+          const refused = await t.call(t.edit(++turn), turn)
+          expect(refused, `${what}, with an edit`).toMatchObject({ ok: false, code: 'stale' })
+          done(await t.call(t.edit(++turn), turn))
+        }
       }
     })
 
@@ -254,17 +313,16 @@ export function agentGateContract(
         if (random() < 0.8 || next[ai]?.[1] !== turn) turn++
         const answered = next[ai]
         if (answered && answered[1] !== turn) told[ai] = answered[0]
-        if (pick < 0.2) {
+        if (pick < 0.15) {
           await t.person(round)
           version++
+        } else if (pick < 0.2) {
+          const before = t.shell()
+          await t.takeBack()
+          if (t.shell() !== before) version++
         } else if (pick < 0.4) {
-          const { output } = done(await t.call(t.read, turn))
-          if (output.includes('cannot be listed')) {
-            // more than the editor's history holds: the whole document is read again
-            await t.look(ai)
-            told[ai] = version
-            delete next[ai]
-          } else next[ai] = [version, turn]
+          expect(done(await t.call(t.read, turn)).output).not.toContain('cannot be named')
+          next[ai] = [version, turn]
         } else if (pick < 0.5) {
           await t.end()
           if (random() < 0.5) {

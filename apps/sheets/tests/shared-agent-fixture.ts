@@ -52,6 +52,7 @@ export function workbookFixture(
   extra: Partial<SheetsAgentOptions> = {},
   /** the unit id; the App's journal listener only records `file-<sha256>` units */
   sha256?: string,
+  setPendingEdits: (count: number) => void = () => {},
 ) {
   const unitId = sha256 ? `file-${sha256}` : 'wb'
   // As in the App: grid writes of lazy loads never enter the undo history.
@@ -226,7 +227,7 @@ export function workbookFixture(
       state: refs.lazyWorkbookRef.current!,
       lazyWorkbookRef: refs.lazyWorkbookRef,
       setMessage() {},
-      setPendingEdits() {},
+      setPendingEdits,
       queueChartDataSync() {},
       sparklineDisposablesRef: { current: [] },
       sparklineTimerRef,
@@ -242,7 +243,7 @@ export function workbookFixture(
           shapeEditRef: { current() {} },
           setMessage() {},
           setRevision() {},
-          setPendingEdits() {},
+          setPendingEdits,
           refreshLazyVisuals() {},
         }) as never,
       pivotContext: () => {

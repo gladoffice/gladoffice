@@ -2,9 +2,13 @@
 import { vi } from 'vitest'
 import { ICommandService } from '@univerjs/core'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { agentGateContract } from '../../../packages/platform/tests/agent-gate-contract'
+import { pendingEditsReporter } from '../src/renderer/app/save-status'
+import { handleApplyHeaderFooter } from '../src/renderer/header-footer-apply'
+import { handlePageLayoutCommand } from '../src/renderer/page-layout-actions'
 import { pushVisualUndo } from '../src/renderer/univer-sync'
-import { workbookFixture } from './shared-agent-fixture'
+import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 agentGateContract('Sheets', () => {
   // a workbook whose rows stream in: a formula over rows not loaded yet waits for them
@@ -14,16 +18,24 @@ agentGateContract('Sheets', () => {
     const rules = { conditionalFormats: [], dataValidations: [] }
     return { sheetId, range, ...none, ...rules, indexingComplete: true, indexedThroughRow: 1000 }
   })
-  vi.stubGlobal('window', { desktopApi: { readWorkbookRange } })
+  let shell = 0
+  const edits = documentEdits({ onEdit: (rev) => (shell = rev), onDirty() {} })
+  const notifyPendingEdits = (count: number) => void (count && edits.changed(null))
+  vi.stubGlobal('window', { desktopApi: { readWorkbookRange, notifyPendingEdits } })
   let info: DocInfo | null = null
-  const f = workbookFixture(false, false, undefined, undefined, undefined, {
-    info: () => ({
-      chosen: () => info,
-      read: async () => info ?? ({} as DocInfo),
-      choose: (next) => void (info = next),
-    }),
-  })
-  const sheet = (id = 'data') => f.workbook.getSheetBySheetId(id)!
+  const choose = (next: DocInfo) => {
+    info = next
+    edits.changed('Info')
+  }
+  // the App's own listeners, dialogs and report to the shell
+  const f = ribbonOpsFixture(
+    false,
+    undefined,
+    { info: () => ({ chosen: () => info, read: async () => info ?? ({} as DocInfo), choose }) },
+    pendingEditsReporter({ setNeedsSave() {}, setCount() {} }),
+  )
+  const { sheet } = f
+  const all = f.state.loadedRanges.get('data')!
   const operation = (op: string, address: string, content: object) => ({
     op,
     sheetId: 'data',
@@ -37,12 +49,19 @@ agentGateContract('Sheets', () => {
   let n = 0
   return {
     surface: f.surface,
+    shell: () => shell,
+    takeBack: () => f.runtime.univerAPI.undo(),
     person(n) {
       sheet().getRange('A5').setValue(`typed ${n}`)
       return `Data A5 typed ${n}`
     },
     kept: () => sheet().getRange('A5').getValue() === 'typed 1',
     others: {
+      'a header typed in its dialog': () => {
+        const header = { left: '', center: `typed ${++n}`, right: '' }
+        handleApplyHeaderFooter(f.pageLayout, { header, footer: null })
+        return `typed ${n}`
+      },
       'another sheet': () => {
         sheet('total').getRange('C3').setValue(`far ${++n}`)
         return `Total C3 far ${n}`
@@ -55,9 +74,14 @@ agentGateContract('Sheets', () => {
       },
       'an empty row': () => {
         sheet().insertRowsBefore(20, 1)
+        // the rows below stream in again
+        f.state.loadedRanges.set('data', all)
         return 'insert-row Data A21:'
       },
       'cells dragged away': async () => {
+        // which a workbook lets happen once it is all here
+        f.state.formulaMode = true
+        f.state.flags.preloadComplete = true
         const [from, to] = ++n % 2 ? [6, 8] : [8, 6]
         const at = (column: number) => ({
           startRow: 9,
@@ -76,8 +100,14 @@ agentGateContract('Sheets', () => {
         pushVisualUndo(f.runtime, { undo() {}, redo() {} })
         return 'visual-edit-step Data'
       },
+      'the orientation of the page': async () => {
+        const way = ++n % 2 ? 'landscape' : 'portrait'
+        handlePageLayoutCommand(f.pageLayout, `orientation:${way}`)
+        await settle()
+        return way
+      },
       Info: () => {
-        info = { title: `Named ${++n}` } as DocInfo
+        choose({ title: `Named ${++n}` } as DocInfo)
         return `Named ${n}`
       },
     },
