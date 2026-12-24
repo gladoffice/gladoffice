@@ -38,10 +38,13 @@ describe('music ops stretchRhythm and the file', () => {
       { op: 'stretchRhythm', factor: 0.5, section, bar: 7, toBar: 7 },
     ])
     expect(halved.sections[0]!.bars[6]!.tempoAt!.map((t) => t.at)).toEqual([72, 84, 86, 89])
-    // five voices of 32nds in two bars merge into more events than a bar may hold
-    const busy = 'C4/32 '.repeat(32).trim()
+    // five voices of 32nds in two bars of 16/4 merge into more events than a bar may hold
+    const busy = 'C4/32 '.repeat(128).trim()
     const full = [busy, ...[2, 3, 4, 5].map((v) => `v${v}: ${busy}`)].join(' ')
-    const crowded = score(`${full} | ${full}`)
+    const crowded = undoable(newScore(), [
+      { op: 'setGlobal', timeSig: [16, 4] },
+      { op: 'setBarNotes', section: 'a', bar: 1, notes: `${full} | ${full}` },
+    ])
     const before = serializeText(crowded)
     const failure = rejected(crowded, [
       { op: 'stretchRhythm', factor: 0.5, section: 'a', bar: 1, toBar: 2 },
@@ -239,6 +242,20 @@ describe('music ops stretchRhythm and the file', () => {
     expect(firstBar(halved)).toBeCloseTo(firstBar(doc) / 2, 3)
   })
 
+  it('music ops stretchRhythm halves every bar a cut ramp is spread over', () => {
+    // bar 1 has no partner (bar 2 starts a ramp) and bar 2's mid-bar tempo hides that its
+    // ramp cuts the first one: padded with rests, bar 1 would stretch its ramp by half
+    const doc = score('C4/1 | D4/1 | E4/1 | F4/1', [
+      { op: 'setBar', section: 'a', bar: 1, ramp: { bpm: 200, bars: 2 } },
+      { op: 'setBar', section: 'a', bar: 2, ramp: { bpm: 60, bars: 2 } },
+      { op: 'setBar', section: 'a', bar: 2, tempoAt: [{ at: 96, bpm: 110 }] },
+    ])
+    const halved = undoable(doc, [{ op: 'stretchRhythm', factor: 0.5 }])
+    const seconds = (d: MusicDoc, beats: number) => secondsAt(arrange(d), beats)
+    for (const beat of [4, 8, 12])
+      expect(seconds(halved, beat / 2)).toBeCloseTo(seconds(doc, beat) / 2, 2)
+  })
+
   it('music ops stretchRhythm never pairs the bar a ramp ends in', () => {
     const doc = undoable(newScore(), [
       { op: 'setBar', section: 'a', bar: 1, ramp: { bpm: 60, bars: 3 } },
@@ -261,7 +278,7 @@ describe('music ops stretchRhythm and the file', () => {
   })
 
   it('music ops stretchRhythm adds no first voice a track does not write', () => {
-    // voices 2 to 5 alone, 32 thirty-seconds each: the merged bar holds 256 events, the limit
+    // voices 2 to 5 alone, 32 thirty-seconds each: the merged bar holds 256 events
     const busy = 'C4/32 '.repeat(32).trim()
     const full = [2, 3, 4, 5].map((v) => `v${v}: ${busy}`).join(' ')
     const doc = newScore()

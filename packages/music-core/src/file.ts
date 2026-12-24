@@ -47,6 +47,8 @@ export const MAX_BARS = 4096
 export const MAX_SECTIONS = 64
 export const MAX_FORM = 256
 export const MAX_TRACKS = 64
+/** Events one track writes in a bar: a voice of 64ths over the longest bar (16 whole notes). */
+export const MAX_EVENTS = 1024
 /** Mid-bar tempo changes (`tempoAt`) one bar keeps. */
 export const MAX_TEMPO_AT = 64
 /** A tuplet's `n` and `m`: Liszt's cadenzas run 63 notes in the time of 16. */
@@ -254,7 +256,7 @@ const barSchema = z.strictObject({
       'duplicate chord beats are not allowed in a bar',
     )
     .optional(),
-  notes: z.record(z.string(), z.array(noteEventSchema).max(256)),
+  notes: z.record(z.string(), z.array(noteEventSchema).max(MAX_EVENTS)),
   patterns: overridesSchema.optional(),
   key: z.string().max(20).optional(),
   timeSig: timeSigSchema.optional(),
