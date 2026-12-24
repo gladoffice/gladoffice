@@ -5940,7 +5940,7 @@ function mergeTableRangeXml(
   let anchor = rows[r1]![c1]!
   anchor = setTcAttrXml(anchor, 'rowSpan', r2 > r1 ? r2 - r1 + 1 : null)
   anchor = setTcAttrXml(anchor, 'gridSpan', c2 > c1 ? c2 - c1 + 1 : null)
-  if (folded) anchor = anchor.replace(/<\/a:txBody>/, `${folded}</a:txBody>`)
+  if (folded) anchor = anchor.replace(/<\/a:txBody>/, () => `${folded}</a:txBody>`)
   rows[r1]![c1] = anchor
   // back to front so the earlier offsets stay valid
   for (let r = r2; r >= r1; r--) {

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import JSZip from 'jszip'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -464,9 +466,9 @@ describe('an object stored as mc:Choice and mc:Fallback', () => {
     const slide = () => opened.deck.slides[0]!
     expect(setOleObjectData(opened, slide(), slide().elements.at(-1)!, edited, preview)).toBe(true)
     const vml = opened.archive.readText(VML_PATH)!
-    expect(vml).toContain(other)
+    expect(vml).toContain(other.replace(/'/g, '"'))
     // the shape's picture is named twice over, and both names follow
-    expect(vml).toContain(both(VML_SHAPE(SPID, 'rId2')))
+    expect(vml).toContain(both(VML_SHAPE(SPID, 'rId2')).replace(/'/g, '"'))
     const rels = opened.archive.readRels(VML_PATH)
     expect(rels.get('rId1')!.target).toBe('../media/legacy1.png')
     expect(opened.archive.entries.has('ppt/media/legacy1.png')).toBe(true)

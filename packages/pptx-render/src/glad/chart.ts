@@ -87,10 +87,11 @@ function trendSeries(s: Series, i: number): Series | null {
 }
 
 /** Horizontal bars are listed bottom-up only beside a side legend; above or below the plot
- *  they go in series order. */
+ *  they go in series order. Upstream orders the entries of 3-D bars itself. */
 function legendInSeriesOrder(model: ChartModel): ChartModel {
   const row = model.legendPos === 't' || model.legendPos === 'b'
-  if (model.kind !== 'bar' || model.barDir !== 'bar' || !row || model.legendOrder) return model
+  if (model.kind !== 'bar' || model.barDir !== 'bar' || !row || model.legendOrder || model.bar3D)
+    return model
   return { ...model, legendOrder: model.series.map((_, i) => i) }
 }
 

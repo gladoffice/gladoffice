@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * The clipboard scans the element's XML for the relationships it points at.
  * That scan only matched double-quoted attributes, so an element written with
@@ -48,9 +50,9 @@ describe('copying an element whose rels are single-quoted', () => {
     ) as PictureElement
 
     const clip = copyElementData(reopened, reopenedSlide, reopenedPic)
-    expect(clip.xml).toContain("r:embed='")
+    expect(clip.xml).toContain('r:embed="')
     expect(clip.rels).toHaveLength(1)
-    expect(clip.rels[0]!.rid).toBe(/r:embed='(rId\d+)'/.exec(clip.xml)?.[1] ?? '')
+    expect(clip.rels[0]!.rid).toBe(/r:embed="(rId\d+)"/.exec(clip.xml)?.[1] ?? '')
     expect(clip.parts?.[pic.mediaRef!]).toBeDefined()
   })
 })

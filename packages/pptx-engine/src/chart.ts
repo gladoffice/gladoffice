@@ -1141,9 +1141,10 @@ export function parseChartXml(
     const order = plotGroups.flatMap((g) => {
       const idx: number[] = []
       for (let i = g.start; i < g.end; i++) idx.push(i)
-      // horizontal bars beside a side legend list bottom-up (Series N first), like the
-      // renderer stacks them; above or below the plot they go in series order
-      return ((g.hbar && !catReversed) || g.stacked) && sideLegend ? idx.reverse() : idx
+      // horizontal bars list bottom-up (Series N first), like the renderer stacks them; flat
+      // ones above or below the plot go in series order
+      const bottomUp = sideLegend || !!plotArea['c:bar3DChart']
+      return (g.hbar && !catReversed && bottomUp) || (g.stacked && sideLegend) ? idx.reverse() : idx
     })
     const entriesRaw = legendNode['c:legendEntry']
     const entries: any[] = Array.isArray(entriesRaw) ? entriesRaw : entriesRaw ? [entriesRaw] : []

@@ -41,6 +41,9 @@ const groupsOf = (xml: string) =>
 const bld = (grpId: number, attrs: string) =>
   `<p:bldGraphic spid="${CHART}" grpId="${grpId}"><p:bldSub><a:bldChart ${attrs}/></p:bldSub></p:bldGraphic>`
 
+const slideOf = (bodySuffix: string, elements: object[] = []) =>
+  ({ bodySuffix, elements, structureDirty: false }) as unknown as Slide
+
 /** the timing PowerPoint writes with "Start animation by drawing the chart background" off */
 const imported = (step: 'category' | 'series') =>
   body(
@@ -97,7 +100,17 @@ describe('chart builds from other files', () => {
     const xml = body(
       buildTimingXml([fade({}), box]).replace(`<p:bldP spid="${CHART}" grpId="0"/>`, asOne),
     )
-    const out = patchSlideTimingXml(xml, [fade({}), { ...box, trigger: 'afterPrev' }])
+    const slide = slideOf(xml, [
+      {
+        type: 'chart',
+        id: 'chart_0',
+        anchor: {
+          originalXml: `<p:graphicFrame><p:cNvPr id="${CHART}" name=""/></p:graphicFrame>`,
+        },
+      },
+    ])
+    setSlideAnimations(slide, [fade({}), { ...box, trigger: 'afterPrev' }])
+    const out = slide.bodySuffix
     expect(builds(out)).toEqual([asOne])
     expect(out).not.toContain(`<p:bldP spid="${CHART}"`)
     expect(out).toContain(`<p:bldP spid="${BOX}" grpId="0"/>`)
@@ -119,10 +132,7 @@ describe('chart builds from other files', () => {
   })
 
   it('a build of one step edited into an effect on the whole chart rewrites the build list', () => {
-    const slide = {
-      bodySuffix: body(buildTimingXml([steps('series')[0]!, box])),
-      structureDirty: false,
-    } as unknown as Slide
+    const slide = slideOf(body(buildTimingXml([steps('series')[0]!, box])))
     setSlideAnimations(slide, [fade({}), box])
     expect(builds(slide.bodySuffix)).toEqual([])
     expect(slide.bodySuffix).toContain(`<p:bldP spid="${CHART}" grpId="0"/>`)

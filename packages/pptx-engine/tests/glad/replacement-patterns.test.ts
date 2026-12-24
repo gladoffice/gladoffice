@@ -20,7 +20,10 @@ import { patchThemeXml } from '../../src/theme-apply'
 const TEXT = "Cost $'000 $$"
 
 describe('replacement patterns in user text', () => {
-  it('a merged table cell', async () => {
+  it.each([
+    { kind: 'merge-right', row: 0, col: 0 },
+    { kind: 'merge-range', row: 0, col: 0, row2: 1, col2: 1 },
+  ] as const)('a merged table cell ($kind)', async (merge) => {
     const opened = await openPptx(
       readFileSync(new URL('../fixtures/01_standard_business.pptx', import.meta.url)),
     )
@@ -30,11 +33,7 @@ describe('replacement patterns in user text', () => {
       offset: { x: 914400, y: 914400, cx: 4572000, cy: 1828800 },
     })!
     editTableCellText(table.slide, table.elementId, 0, 1, [{ runs: [{ text: TEXT }] }])
-    const merged = mergeTableCells(opened, 0, table.elementId, {
-      kind: 'merge-right',
-      row: 0,
-      col: 0,
-    })!
+    const merged = mergeTableCells(opened, 0, table.elementId, merge)!
     const el = merged.slide.elements.find((e) => e.id === merged.elementId) as TableElement
     const texts = el.rows[0]![0]!.text!.paragraphs.map((p) => p.runs.map((r) => r.text).join(''))
     expect(texts.filter(Boolean)).toEqual([TEXT])

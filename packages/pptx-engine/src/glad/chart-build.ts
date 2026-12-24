@@ -202,12 +202,5 @@ function write(slide: Slide, anims: SlideAnimation[], upstream: () => void): voi
   upstream()
   if (slide.bodySuffix === given) slide.bodySuffix = before
   else if (steps) slide.bodySuffix = paragraphsAsSteps(slide.bodySuffix, before)
-  slide.bodySuffix = withoutSecondEntries(placeNewTiming(before, slide.bodySuffix))
+  slide.bodySuffix = placeNewTiming(before, slide.bodySuffix)
 }
-
-/** A chart animated as one object has its `p:bldGraphic`; upstream writes a `p:bldP` beside it */
-const withoutSecondEntries = (xml: string): string =>
-  [...xml.matchAll(/<p:bldGraphic spid="(\d+)"[^>]*><p:bldAsOne\/>/g)].reduce(
-    (text, [, spid]) => text.replace(new RegExp(`<p:bldP spid="${spid}"[^>]*/>`, 'g'), ''),
-    xml,
-  )

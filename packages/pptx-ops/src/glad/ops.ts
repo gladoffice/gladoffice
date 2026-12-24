@@ -5,7 +5,6 @@ import {
   type HeaderFooterOptions,
   type Slide,
   type SlideElement,
-  TRANSITION_KINDS,
 } from '@gladoffice/pptx-engine'
 import {
   GuidedError,
@@ -64,7 +63,7 @@ extend('addSmartArt', (theirs) => ({
     theirs.validate(op, ctx)
     const count = (op.items as unknown[]).length
     // a venn of shapes draws at most four circles: more would be dropped from the slide
-    if (op.layout === 'venn' && count > 4)
+    if (op.layout === 'venn' && !op.real && count > 4)
       throw new GuidedError(
         `op "addSmartArt": a venn draws 2-4 overlapping groups, not ${count}; keep the four that overlap, or use "matrix" or "list".`,
       )
@@ -73,10 +72,6 @@ extend('addSmartArt', (theirs) => ({
 
 extend('setTransition', (theirs) => ({
   validate(op, ctx) {
-    if (op.kind !== undefined && !(TRANSITION_KINDS as readonly unknown[]).includes(op.kind))
-      throw new GuidedError(
-        `op "setTransition": unknown kind ${JSON.stringify(op.kind)}; one of [${TRANSITION_KINDS.join(', ')}].`,
-      )
     theirs.validate(op, ctx)
     if (op.duration !== undefined && !(typeof op.duration === 'number' && op.duration >= 0))
       throw new GuidedError('op "setTransition": "duration" is milliseconds, 0 or more.')

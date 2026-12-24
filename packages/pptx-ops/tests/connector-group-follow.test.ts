@@ -364,7 +364,7 @@ describe('connectors follow shapes inside groups', () => {
     for (const copy of copies) {
       const xml = copy.anchor.originalXml
       const id = (name: string) => new RegExp(`<p:cNvPr id="(\\d+)" name="${name}"`).exec(xml)![1]
-      expect(xml).toContain(`<a:stCxn id="${id('S21')}" idx='2'/>`)
+      expect(xml).toContain(`<a:stCxn id="${id('S21')}" idx="2"/>`)
       expect(xml).toContain(`<a:endCxn id="${id('S22')}" idx="0"/>`)
     }
   })

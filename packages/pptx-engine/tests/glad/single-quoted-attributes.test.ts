@@ -30,7 +30,6 @@ import { addSlideComment, getSlideComments } from '../../src/comments'
 import { getSlideAnimations, setSlideAnimations } from '../../src/animation'
 import { listSlideLayouts } from '../../src/layout'
 import { listMasterParts } from '../../src/master-edit'
-import { collectExplicitColors } from '../../src/theme-apply'
 
 const PNG_1PX = Uint8Array.from(
   Buffer.from(
@@ -133,7 +132,7 @@ describe('patches of single-quoted attributes', () => {
 })
 
 describe('reads of single-quoted attributes', () => {
-  it('comments, animations, layout and master names, colours and footers read the same in either quote style', async () => {
+  it('comments, animations, layout and master names, and footers read the same in either quote style', async () => {
     const opened = await openPptx(
       new Uint8Array(
         readFileSync(new URL('../fixtures/01_standard_business.pptx', import.meta.url)),
@@ -174,9 +173,6 @@ describe('reads of single-quoted attributes', () => {
         ]),
         layouts: listSlideLayouts(o.archive).map((l) => [l.name, l.layoutType, l.placeholders]),
         masters: listMasterParts(o.archive).map((p) => p.name),
-        colours: [
-          ...collectExplicitColors(o.deck.slides.map((x) => o.archive.readText(x.path) ?? '')),
-        ],
         footers: (s.decorations ?? []).map((d) => (d as { placeholder?: string }).placeholder),
       }
     }

@@ -1271,7 +1271,7 @@
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
-        "fast-xml-parser": "^5.12.0",
+        "fast-xml-parser": "^5.12.1",
         "fflate": "^0.8.2",
         "jszip": "^3.10.1",
       },
@@ -1290,6 +1290,7 @@
         "@gladoffice/docx-engine": "*",
         "@gladoffice/math-latex": "*",
         "@gladoffice/pptx-engine": "*",
+        "@gladoffice/pptx-render": "*",
         "buffer": "^6.0.3",
       },
       "devDependencies": {
@@ -1306,6 +1307,7 @@
         "bidi-js": "^1.0.3",
         "buffer": "^6.0.3",
         "opentype.js": "^2.0.0",
+        "polygon-clipping": "^0.15.7",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",

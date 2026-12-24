@@ -113,7 +113,8 @@ describe('pies and doughnuts', () => {
       dataLabels: true,
     })
     expect(draw(rings([0, 0], [null, null]))).toBeNull()
-    expect(draw(rings([1, 3], [0, null]))).toEqual(draw(rings([1, 3])))
+    // the areas to click are left out of a pie whose slices moved
+    expect(draw(rings([1, 3], [0, null]))).toEqual({ ...draw(rings([1, 3])), picks: undefined })
     expect(draw(rings([0, 0], [1, 3], [2, 2]))).toEqual(draw(rings([1, 3], [2, 2])))
 
     const node = draw(rings([1, 3], [2, 2]))!

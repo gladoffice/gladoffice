@@ -78,6 +78,12 @@ const PATCH_FIELDS = new Set([
   'holeSizePct',
   'switchRowCol',
   'pointColors',
+  'seriesColors',
+  'seriesShapes',
+  'overlapPct',
+  'minorGridlines',
+  'catGridlines',
+  'dataTable',
 ])
 
 /** A setChart patch checked field by field and mapped to the engine's chart edit. */

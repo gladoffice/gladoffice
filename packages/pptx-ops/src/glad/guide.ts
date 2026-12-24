@@ -53,8 +53,8 @@ export const GUIDE_EDITS: [OpGroup, string | RegExp, string][] = [
   ],
   [
     'element',
-    'put the child id in `target.el`.\n',
-    "put the child id in `target.el`.\nTo edit a slide master or layout, as Slide Master view does, give\n`target:{part, el}` instead of `slide`: `part` is a layout's `path` from\n`slides read --layouts` or a `ppt/slideMasters/slideMasterN.xml` path.\n",
+    "put the member's id in `target.el`.\n",
+    "put the member's id in `target.el`.\nTo edit a slide master or layout, as Slide Master view does, give\n`target:{part, el}` instead of `slide`: `part` is a layout's `path` from\n`slides read --layouts` or a `ppt/slideMasters/slideMasterN.xml` path.\n",
   ],
   ['element', '1/60000 degree (90 deg', '1/60000 degree, 0 to 21600000 (90 deg'],
   [
@@ -98,13 +98,13 @@ export const GUIDE_EDITS: [OpGroup, string | RegExp, string][] = [
     'Inserts a SmartArt-style diagram built from grouped shapes.',
     `Inserts a SmartArt-style diagram built from grouped shapes.\n\n${PICK_A_LAYOUT}`,
   ],
-  ['insert', 'node texts, in order', 'node texts, in order (`venn`: 2..4)'],
+  ['insert', '| Node texts, in order; ', '| Node texts, in order (`venn` without `real`: 2..4); '],
   ['slide', '### setBackground', `${blocks(layoutOps)}\n### setBackground`],
-  ['slide', '|"wipe"|…}`', '|"wipe"|…,duration?}`'],
+  ['slide', '|"wipe"|…, variant?}`', '|"wipe"|…, variant?, duration?}`'],
   [
     'slide',
-    '`zoom`, `random`.',
-    "`zoom`, `random`. `duration` (ms) becomes\nPowerPoint's speed: fast up to 600, medium up to 875, slow above.",
+    '`fromLeft` for gallery, ferrisWheel and conveyor.',
+    "`fromLeft` for gallery, ferrisWheel and conveyor. `duration` (ms) becomes\nPowerPoint's speed: fast up to 600, medium up to 875, slow above.",
   ],
   ['slide', '"kind": "fade" }', '"kind": "fade", "duration": 1000 }'],
   [
@@ -129,7 +129,7 @@ export const GUIDE_EDITS: [OpGroup, string | RegExp, string][] = [
     'Optional paragraph spacing ',
     'Optional paragraph spacing, ≥ 0 (percent of single, points) ',
   ],
-  ['text', 'the GenOffice preview', 'the GladOffice preview'],
+  ['text', '2010+ and GenOffice draw', '2010+ and GladOffice draw'],
 ]
 
 export const withOurGuide = (group: OpGroup, md: string): string =>

@@ -40,6 +40,8 @@ export function drawPie(
   })
   const first = rings[0]?.node
   if (!first?.wedges?.length) return first ?? null
+  // upstream's areas to click are those of the slices before they move
+  delete first.picks
   let placed = 0
   rings.forEach(({ node, slices }, i) => {
     const texts = new Set(slices.map((s) => s.label?.text))

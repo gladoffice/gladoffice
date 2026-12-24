@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /**
  * Per-paragraph animation (pRg + build="p"): write/read round-trip, mixing with whole-shape animations, incremental path.
  */

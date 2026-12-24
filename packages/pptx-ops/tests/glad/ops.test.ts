@@ -53,9 +53,6 @@ describe('our additions to the ops', () => {
   it("a transition's duration becomes PowerPoint's speed", () => {
     run({ op: 'setTransition', target, kind: 'fade', duration: 700 })
     expect(opened.deck.slides[0]!.bodySuffix).toMatch(/<p:transition[^>]*\sspd="med"/)
-    expect(run({ op: 'setTransition', target, kind: 'wink' }).failures![0]!.error).toMatch(
-      /unknown kind "wink"/,
-    )
   })
 
   it('findReplace says where the text is still read', () => {

@@ -18,9 +18,9 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 136           |
-| pptx-engine  | `2490e20db8`    | open          |
-| pptx-ops     | `2490e20db8`    | open          |
-| pptx-render  | `2490e20db8`    | open          |
+| pptx-engine  | `6f20ab6380`    | 146           |
+| pptx-ops     | `6f20ab6380`    | 19            |
+| pptx-render  | `6f20ab6380`    | 23            |
 | xlsx-gateway | `2490e20db8`    | open          |
 | docx-engine  | `2490e20db8`    | open          |
 
@@ -134,3 +134,63 @@ Per engine: file, why, and the test that fails without it.
 - `tests/canvas-rebuild.test.ts`, `tests/links.test.ts`, `tests/rebuild.test.ts`: a saved `<w:p>` has a
   `w14:paraId`, which is our docx-engine's.
 - Given up: our wording of the note on repeated headers; upstream's says the same.
+
+### pptx-engine
+
+The package's entry is `src/glad/index.ts`: upstream's functions, with ours around those that
+open, save, delete a slide, write a chart or write an animation. Beside them stand chart builds
+by category and series (`chart-build.ts`), a chart's text (`chart-text.ts`), links to a deleted
+slide (`slide-links.ts`), the check of each changed slide before a save (`save-check.ts`).
+
+- `src/zip.ts`: attributes in one spelling when a part is read, our zip limits, the checksum for a
+  browser. Tests: `tests/glad/quotes.test.ts`, `tests/glad/single-quoted-attributes.test.ts`,
+  `tests/glad/zip-limits.test.ts`, `tests/glad/browser-boundary.test.ts`.
+- `src/parse.ts`, `src/placeholder.ts`: the parser that keeps a master's tree for every slide. Test:
+  `tests/glad/parse-memo.test.ts`. In `parse.ts` also a SmartArt node filled with a picture. Test:
+  `packages/pptx-artboard/tests/smartart.test.ts`.
+- `src/index.ts`: `openPptx` can give the main thread back between two slides; a slide that hides
+  the master's graphics hides its footers too (`packages/pptx-artboard/tests/background.test.ts`);
+  a layout's placeholder without a frame takes its master's, as in `src/layout.ts`
+  (`tests/glad/layout-frames.test.ts`); the text of merged cells.
+- `src/generate.ts`, `src/index.ts`, `src/media-insert.ts`, `src/table-edit.ts`, `src/theme-apply.ts`,
+  `src/animation.ts`: text of the document never reaches `String.replace` as a pattern. Test:
+  `tests/glad/replacement-patterns.test.ts`.
+- `src/generate.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
+- `src/animation.ts`: PowerPoint's Zoom is preset 53 (`packages/pptx-artboard/tests/motion.test.ts`);
+  a deleted chart takes its `p:bldGraphic` along (`tests/glad/animation-chart-build.test.ts`).
+- `src/chart.ts`: what a series and a label carry beyond upstream's model (`src/glad/chart-style.ts`),
+  and the legend of flat horizontal bars, reversed only beside the plot. Tests:
+  `tests/chart-series-legend.test.ts`, where upstream reverses it everywhere, and
+  `packages/pptx-render/tests/glad/chart.test.ts`.
+- `src/insert.ts`: a picture already in the deck keeps its part's extension. Test:
+  `tests/glad/picture-ext.test.ts`.
+- `src/xml-utils.ts`: a line break in an attribute. Test: `packages/pptx-artboard/tests/save.test.ts`.
+- `tests/embedded-fonts.test.ts`, `tests/clipboard-quoted-rid.test.ts`, `tests/ole-insert.test.ts`: a part
+  is read with its attributes in double quotes (`src/zip.ts`).
+- `package.json`: @noble/hashes and fflate stand in for Node's crypto and zlib; esbuild for our tests.
+
+### pptx-ops
+
+`src/glad/ops.ts` registers each op of ours over upstream's, or around it; `src/glad/guide.ts` holds
+our words in upstream's prompt files, and its test names each one whose place upstream has changed.
+
+- `src/ops/index.ts`, `src/op-docs.ts`: one import each, and our words on the way in. Tests:
+  `tests/glad/ops.test.ts`, `tests/glad/guide.test.ts`.
+- `src/ops/insert-ops.ts`: the chart's text, legend and labels for `addChart`. Test:
+  `tests/glad/ops.test.ts`.
+- `src/ops/slide-ops.ts`: `resolveLayoutPath` is exported. Test: `tests/glad/layout-ops.test.ts`.
+- `tests/op-docs-sync.test.ts`: our three layout ops have their headings in our guide.
+- `tests/connector-group-follow.test.ts`: attributes in double quotes, as in pptx-engine.
+
+### pptx-render
+
+The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's chart layout.
+
+- `src/build-chart.ts`: `dashArray` is exported, a label's own separator, and no more x labels of a
+  scatter chart than fit. Test: `tests/glad/chart.test.ts`.
+- `src/build-slide.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
+- `src/preset-geometry.ts`: the rounded callout as one outline. Test: `tests/glad/callout.test.ts`.
+- `src/render-tree.ts`: a marker's symbol, and the line and marker of a legend key. Test:
+  `tests/glad/chart.test.ts`.
+- `package.json`: `image-dpi` is exported, for packages/docs-core and the CLI. `tsconfig.json`: no `baseUrl`,
+  which our TypeScript refuses.
