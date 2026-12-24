@@ -146,30 +146,6 @@ export function addReplyToCommentRange(editor: Editor, parentId: string, newId: 
   return found
 }
 
-const bodiesOfBlock = new WeakMap<PmNode, string[]>()
-
-/** `comment:id`, `footnote:id` and `endnote:id` of every anchor in the document; read once a block */
-export function anchoredBodies(doc: PmNode): Set<string> {
-  const read = (block: PmNode): string[] => {
-    const found: string[] = []
-    const visit = ({ type, attrs, marks }: PmNode) => {
-      if (type.name === 'docNoteRef') found.push(`${attrs.kind}:${attrs.id}`)
-      const marked = marks.find((mark) => mark.type.name === 'comment')?.attrs.ids
-      // a range over paragraphs goes with its start, as the save writes it
-      for (const id of [
-        ...(attrs.commentStarts ?? []),
-        ...(marked ? String(marked).split(' ') : []),
-      ])
-        found.push(`comment:${id}`)
-    }
-    visit(block)
-    block.descendants(visit)
-    bodiesOfBlock.set(block, found)
-    return found
-  }
-  return new Set(doc.children.flatMap((block) => bodiesOfBlock.get(block) ?? read(block)))
-}
-
 export interface CommentAnchor {
   id: string
   from: number

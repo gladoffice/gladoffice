@@ -17,12 +17,7 @@ import { buildDocxOffThread } from './docx-build-off-thread'
 import { altChunkNumbering, pruneUnreferencedNumbering } from './numbering-actions'
 import { applySectPrRewrites, type SectPrRewrite } from './sectpr-rewrite'
 import { fileLifecycle } from './file-load'
-import { equalStoreValue } from './ai/document-stores'
 import type { FileActionContext } from './file-actions'
-
-/** The list the save writes; none when it is the opened file's, whose part then stays as it was. */
-const changedList = <T>(list: T[], opened: T[]) =>
-  equalStoreValue(list, opened) ? undefined : list
 
 /** Serialize the current editor/document state to .docx bytes; no dialogs, no state changes. */
 export async function buildDocBytes(
@@ -105,7 +100,7 @@ export async function buildDocBytes(
     titlePg: ctx.titlePgDirty ? ctx.titlePg : undefined,
     evenAndOddHeaders: ctx.evenOddHfDirty ? ctx.evenOddHf : undefined,
     mirrorMargins: ctx.mirrorMarginsDirty ? ctx.mirrorMargins : undefined,
-    comments: changedList(ctx.comments, doc.parsed.comments),
+    comments: ctx.commentsDirty ? ctx.comments : undefined,
     protection: ctx.protectionDirty ? ctx.protection : undefined,
     writeProtection: ctx.writeProtectionDirty ? ctx.writeProtection : undefined,
     removePersonalInfo: ctx.removePersonalInfoDirty ? ctx.removePersonalInfo : undefined,
@@ -114,8 +109,8 @@ export async function buildDocBytes(
       ? (ctx.watermarkPicture ??
         (ctx.watermark ? { text: ctx.watermark, ...(ctx.watermarkStyle ?? {}) } : null))
       : undefined,
-    footnotes: changedList(ctx.footnotes, doc.parsed.footnotes),
-    endnotes: changedList(ctx.endnotes, doc.parsed.endnotes),
+    footnotes: ctx.notesDirty ? ctx.footnotes : undefined,
+    endnotes: ctx.notesDirty ? ctx.endnotes : undefined,
     sources: ctx.sourcesDirty ? ctx.sources : undefined,
     themeFonts: ctx.themeFontsDirty && ctx.themeFonts ? ctx.themeFonts : undefined,
     themeColors: ctx.themeColorsDirty && ctx.themeColors ? ctx.themeColors : undefined,

@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// A comment's or note's body follows its anchor (review-actions.ts, followAnchors).
-import { afterEach, describe, expect, it } from 'vitest'
+// A deleted comment's or note's body follows its anchor through Undo and Redo (review-actions.ts).
+import { describe, expect, it } from 'vitest'
 import { Editor, type JSONContent } from '@tiptap/core'
 import type { CommentInfo, NoteInfo } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   addCommentAt,
-  deleteComment,
   deleteNote,
-  followAnchors,
-  type AwayBodies,
+  reconcileDeleted,
+  reconcileDeletedNotes,
+  type DeletedComment,
+  type DeletedNotes,
   type ReviewContext,
 } from '../src/renderer/review-actions'
 
@@ -21,112 +22,97 @@ const c = (id: string, parentId?: string): CommentInfo =>
     text: `text ${id}`,
     ...(parentId ? { parentId } : {}),
   }) as CommentInfo
-const n = (id: string): NoteInfo => ({ id, text: `note ${id}` })
-const text = (value: string, ids?: string): JSONContent => ({
-  type: 'text',
-  text: value,
-  ...(ids ? { marks: [{ type: 'comment', attrs: { ids } }] } : {}),
-})
-const ref = (id: string): JSONContent => ({
-  type: 'docNoteRef',
-  attrs: { kind: 'footnote', id, num: Number(id) },
+
+describe('reconcileDeleted', () => {
+  const thread = [c('1'), c('2', '1'), c('3')]
+  const deleted = new Map<string, DeletedComment>([
+    ['1', { info: thread[0]!, index: 0 }],
+    ['2', { info: thread[1]!, index: 1 }],
+  ])
+
+  it('brings a thread back at its place when its anchors return', () => {
+    const after = reconcileDeleted([thread[2]!], deleted, new Set(['1', '2', '3']))
+    expect(after?.map((x) => x.id)).toEqual(['1', '2', '3'])
+  })
+
+  it('takes it away again when its anchors go (Redo)', () => {
+    const after = reconcileDeleted(thread, deleted, new Set(['3']))
+    expect(after?.map((x) => x.id)).toEqual(['3'])
+  })
+
+  it('leaves comments that were never deleted alone, and reports no change', () => {
+    expect(reconcileDeleted(thread, deleted, new Set(['1', '2', '3']))).toBeNull()
+    // an unanchored comment that was never deleted stays listed
+    expect(reconcileDeleted([c('9')], deleted, new Set())).toBeNull()
+  })
 })
 
-const editors: Editor[] = []
-afterEach(() => editors.splice(0).forEach((editor) => editor.destroy()))
-
-/** an editor whose lists follow it, as the controller's do */
-function review(content: JSONContent[], comments: CommentInfo[], footnotes: NoteInfo[] = []) {
-  const awayBodies: AwayBodies = { comment: new Map(), footnote: new Map(), endnote: new Map() }
-  const editor = new Editor({
+const editorWith = (content: JSONContent[]) =>
+  new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
     content: { type: 'doc', content: [{ type: 'docParagraph', content }] },
-    onUpdate: ({ transaction }) => followAnchors(ctx, transaction.before, editor.state.doc),
-  })
-  editors.push(editor)
-  const set =
-    (key: 'comments' | 'footnotes' | 'endnotes') =>
-    (next: unknown): void => {
-      const lists = ctx as unknown as Record<string, unknown>
-      lists[key] = typeof next === 'function' ? next(lists[key]) : next
-    }
-  const ctx = {
-    editor,
-    comments,
-    footnotes,
-    endnotes: [],
-    awayBodies,
-    setComments: set('comments'),
-    setFootnotes: set('footnotes'),
-    setEndnotes: set('endnotes'),
-    setCommentsDirty: () => undefined,
-    setNotesDirty: () => undefined,
-    setStatus: () => undefined,
-    dirtyRef: { current: false },
-  } as unknown as ReviewContext & { awayBodies: AwayBodies }
-  const ids = () => [ctx.comments, ctx.footnotes].map((list) => list.map(({ id }) => id).join(' '))
-  return { editor, ctx, ids }
-}
-
-describe('the lists of comments and notes follow the document', () => {
-  it('a thread leaves with its anchor, comes back at its place with Undo, and goes with Redo', () => {
-    const { editor, ctx, ids } = review(
-      [text('alpha', '1 2'), text(' and '), text('beta', '3')],
-      [c('1'), c('2', '1'), c('3')],
-    )
-    deleteComment(ctx, '1')
-    expect(ids()).toEqual(['3', ''])
-    // a thread is one step
-    editor.commands.undo()
-    expect(ids()).toEqual(['1 2 3', ''])
-    editor.commands.redo()
-    expect(ids()).toEqual(['3', ''])
   })
 
-  it('a comment or note goes with the text deleted around its mark', () => {
-    const { editor, ids } = review(
-      [text('alpha '), text('beta', '1'), ref('1'), text(' gamma')],
-      [c('1')],
-      [n('1')],
-    )
-    editor.commands.deleteRange({ from: 5, to: 13 })
-    expect(ids()).toEqual(['', ''])
-    editor.commands.undo()
-    expect(ids()).toEqual(['1', '1'])
-  })
-
-  it('a comment without an anchor stays listed until it is deleted', () => {
-    const { editor, ctx, ids } = review([text('alpha')], [c('9')], [n('9')])
-    editor.commands.insertContentAt(1, 'more ')
-    editor.commands.undo()
-    expect(ids()).toEqual(['9', '9'])
-    deleteComment(ctx, '9')
-    deleteNote(ctx, 'footnote', '9')
-    expect(ids()).toEqual(['', ''])
-  })
-
-  it('a new comment never takes the id of one that Undo can bring back', () => {
-    const { ctx, ids } = review([text('alpha', '2'), text(' beta')], [c('1'), c('2')])
-    deleteComment(ctx, '2')
+describe('a new comment after a delete', () => {
+  it('never takes the id of a deleted comment that Undo can bring back', () => {
+    const editor = editorWith([{ type: 'text', text: 'alpha beta' }])
+    let comments = [c('1')]
+    const ctx = {
+      editor,
+      comments,
+      deletedComments: new Map<string, DeletedComment>([['2', { info: c('2'), index: 1 }]]),
+      setComments: (value: CommentInfo[] | ((prev: CommentInfo[]) => CommentInfo[])) => {
+        comments = typeof value === 'function' ? value(comments) : value
+      },
+      setCommentsDirty: () => undefined,
+      setStatus: () => undefined,
+      dirtyRef: { current: false },
+    } as unknown as ReviewContext
     expect(addCommentAt(ctx, { from: 1, to: 6 }, 'new', 'A')).toBe('3')
-    expect(ids()).toEqual(['1 3', ''])
+    expect(comments.map((x) => x.id)).toEqual(['1', '3'])
+    editor.destroy()
   })
+})
 
-  it('a footnote deleted in the notes pane comes back with its reference and as last edited', () => {
-    const { editor, ctx, ids } = review(
-      [text('alpha'), ref('1'), text(' beta'), ref('2')],
-      [],
-      [n('1'), n('2')],
-    )
-    ctx.setFootnotes((list) =>
-      list.map((note) => (note.id === '1' ? { ...note, text: 'new' } : note)),
-    )
+describe('Undo after deleting a footnote from the notes pane', () => {
+  it('brings its text back with its reference, and Redo takes both away again', () => {
+    const editor = editorWith([
+      { type: 'text', text: 'alpha' },
+      { type: 'docNoteRef', attrs: { kind: 'footnote', id: '1', num: 1 } },
+      { type: 'text', text: ' beta' },
+      { type: 'docNoteRef', attrs: { kind: 'footnote', id: '2', num: 2 } },
+    ])
+    let footnotes: NoteInfo[] = [
+      { id: '1', text: 'first' },
+      { id: '2', text: 'second' },
+    ]
+    let dirty: boolean | undefined
+    const deletedNotes: DeletedNotes = { footnote: new Map(), endnote: new Map() }
+    const ctx = {
+      editor,
+      get footnotes() {
+        return footnotes
+      },
+      endnotes: [],
+      setFootnotes: (value: NoteInfo[]) => (footnotes = value),
+      setEndnotes: () => undefined,
+      setNotesDirty: (value: boolean) => (dirty = value),
+      deletedNotes,
+    } as unknown as ReviewContext & { deletedNotes: DeletedNotes }
     deleteNote(ctx, 'footnote', '1')
-    expect(ids()).toEqual(['', '2'])
+    expect(footnotes.map((n) => n.id)).toEqual(['2'])
+    dirty = false
     editor.commands.undo()
-    expect(ctx.footnotes).toEqual([{ id: '1', text: 'new' }, n('2')])
+    reconcileDeletedNotes(ctx, editor.state.doc)
+    expect(footnotes).toEqual([
+      { id: '1', text: 'first' },
+      { id: '2', text: 'second' },
+    ])
+    expect(dirty).toBe(true)
     editor.commands.redo()
-    expect(ids()).toEqual(['', '2'])
+    reconcileDeletedNotes(ctx, editor.state.doc)
+    expect(footnotes.map((n) => n.id)).toEqual(['2'])
+    editor.destroy()
   })
 })

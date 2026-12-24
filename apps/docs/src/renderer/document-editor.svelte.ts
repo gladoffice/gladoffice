@@ -15,7 +15,8 @@ import {
 import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
 import { createPasteQueue } from './paste-queue'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
-import { followAnchors } from './review-actions'
+import { commentAnchors } from '@gladoffice/docs-core/editor/comments'
+import { reconcileDeleted, reconcileDeletedNotes } from './review-actions'
 import { NodeSelection } from '@tiptap/pm/state'
 import type { Slice as PmSlice } from '@tiptap/pm/model'
 import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
@@ -41,7 +42,8 @@ export function createDocumentEditor(
   st: DocumentState,
   late: DocumentEditorLate,
 ) {
-  const { editorRef, forceRender, dirtyRef } = panels
+  const { editorRef, forceRender, dirtyRef, deletedComments, commentsLiveRef, setCommentsDirty } =
+    panels
   const { host, t } = st
   const pasting = createPasteQueue(panels)
   const editor = new Editor({
@@ -133,7 +135,17 @@ export function createDocumentEditor(
         if (transaction.docChanged) {
           host.onDirty(true)
           dirtyRef.current = true
-          followAnchors(panels, transaction.before, changed.state.doc)
+          // Undo or Redo of a comment or note deletion brings the body back with its
+          // anchor, or takes it away again
+          reconcileDeletedNotes(panels, changed.state.doc)
+          if (deletedComments.size) {
+            const anchored = new Set(commentAnchors(changed.state.doc).map((a) => a.id))
+            const next = reconcileDeleted(commentsLiveRef.current, deletedComments, anchored)
+            if (next) {
+              panels.setComments(next)
+              setCommentsDirty(true)
+            }
+          }
         }
         forceRender()
       },
