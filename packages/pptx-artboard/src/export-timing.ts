@@ -24,7 +24,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS, P14, P15 } from './transitions'
 import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
-import { settledTiming, splitTriggers, triggerSequences, withoutSequences } from './triggers'
+import { splitTriggers, withoutTriggers } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX } from './units'
 import type { ExportNotice } from './export-paint'
@@ -313,8 +313,7 @@ type SpidOf = (id: string) => number | undefined
 
 /**
  * The slide's main sequence, and those that clicks on objects start, from these animated
- * shapes (an empty list clears them). `replaced`: the objects whose sequences in the file
- * these stand for; any other stays as it is.
+ * shapes (an empty list clears them). Held sequences (triggers.ts) stay as they are.
  */
 export function writeTiming(
   opened: OpenedPptx,
@@ -322,7 +321,6 @@ export function writeTiming(
   animated: Animated[],
   notice: ExportNotice[],
   spidOf: SpidOf,
-  replaced: ReadonlySet<number> = new Set(),
 ): void {
   const slide = opened.deck.slides[index]!
   const targets = new Set<number>()
@@ -346,11 +344,10 @@ export function writeTiming(
     },
     spidOf,
   )
-  const triggered = triggers.length > 0 || replaced.size > 0
-  if (triggered) {
-    const body = normalizedTimingXml(slide.bodySuffix)
-    const old = triggerSequences(body).filter((s) => !s.own && replaced.has(s.spid ?? -1))
-    slide.bodySuffix = patchSlideTimingXml(withoutSequences(body, old), anims)
+  const body = normalizedTimingXml(slide.bodySuffix)
+  const rest = withoutTriggers(body)
+  if (triggers.length || rest !== body) {
+    slide.bodySuffix = patchSlideTimingXml(rest, anims)
     slide.structureDirty = true
   } else setSlideAnimations(slide, anims)
   // The engine can rebuild unfamiliar timing roots; clip loops still belong to
@@ -359,7 +356,6 @@ export function writeTiming(
   // the effects' sounds, in the engine's effect order (docs/spec/sound-effects.md)
   writeEffectSounds(opened, slide, sounds)
   if (triggers.length) slide.bodySuffix = splitTriggers(slide.bodySuffix, triggers)
-  if (triggered) slide.bodySuffix = settledTiming(slide.bodySuffix)
 }
 
 /** PowerPoint's move for each side a page comes from */

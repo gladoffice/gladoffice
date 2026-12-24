@@ -110,10 +110,10 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
 
 /**
  * The slide's effects: the main sequence, then the ones a click on an object starts
- * (docs/spec/pptx-mapping.md, Animations, Triggers). An object's sequences come in whole or
- * not at all: a save writes those that did, and keeps the others as they are.
+ * (docs/spec/pptx-mapping.md, Animations, Triggers). A sequence comes in whole or not at all:
+ * a save writes those that did (the ids returned), and keeps the others as they are.
  */
-export function importAnimations(slide: Slide, ctx: SlideContext, opened: OpenedPptx) {
+export function importAnimations(slide: Slide, ctx: SlideContext, opened: OpenedPptx): number[] {
   const readable = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
   let order = importSequence(readable, ctx, opened, 0)
   const sequences = triggerSequences(readable.bodySuffix).filter((s) => !s.own)
@@ -126,12 +126,12 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
       effects.every((a) => ctx.bySpid.has(a.spid) && animationEffect(a, quiet))
     )
   }
-  const left = new Set(sequences.filter((s) => !readableEffects(s)).map((s) => s.spid))
-  for (const s of sequences) {
-    const on = s.spid === null || left.has(s.spid) ? undefined : ctx.bySpid.get(s.spid)
+  return sequences.flatMap((s) => {
+    const on = s.spid !== null && readableEffects(s) ? ctx.bySpid.get(s.spid) : undefined
     if (on) order = importSequence(asMain(slide, s), ctx, opened, order, on.id)
     else presets(s.xml).forEach(() => note(ctx, 'animation.trigger', 'lost'))
-  }
+    return on ? s.id : []
+  })
 }
 
 /**

@@ -30,7 +30,6 @@ import {
 import { linkTarget, writeElements, writeLinks, type ExportNotice, type LoadImage } from './export'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
-import { followShape } from './triggers'
 import { frameMarkers } from './frame'
 
 /** JSON with sorted keys and no undefined values: equal data gives equal strings. */
@@ -424,7 +423,6 @@ export async function patchGroup(
     const ids = cNvPrIdsInXml(removed)
     // a clip's timing node is found by its exact spelling (as on the slide)
     for (const id of ids) slide().bodySuffix = canonicalMediaTargetXml(slide().bodySuffix, id)
-    followShape(slide(), old, [...cNvPrIdsInXml(xml)][0])
     pruneTimingForSpids(slide(), ids)
   }
   /** a child written as on a slide the size of the group's box, moved into its child space */

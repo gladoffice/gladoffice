@@ -184,7 +184,8 @@ export function canonicalMediaTargetXml(bodySuffix: string, spid: number): strin
   const timing = slideTiming(bodySuffix)
   if (!timing) return bodySuffix
   const xml = bodySuffix.slice(timing.start, timing.end)
-  const tags = /<!--[\s\S]*?-->|<p:(spTgt|extLst)\b[^>]*>/g
+  // a held one is not about to be removed (triggers.ts)
+  const tags = /<!--[\s\S]*?-->|<p:(spTgt(?! kept)|extLst)\b[^>]*>/g
   const chunks: string[] = []
   let offset = 0
   for (let m; (m = tags.exec(xml));) {

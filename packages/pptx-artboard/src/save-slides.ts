@@ -161,6 +161,7 @@ function copiedFrom(page: Page, base: PptxBase): Origin | null {
         slide: source.slide,
         elements: renamed(source.elements),
         ...(source.children ? { children: renamed(source.children) } : {}),
+        ...(source.triggers ? { triggers: source.triggers } : {}),
       },
       old: { ...old, id: page.id, notes: undefined, comments: undefined },
     }

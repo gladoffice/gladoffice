@@ -2,13 +2,15 @@
 // The sequences of effects a click on an object starts (docs/spec/pptx-mapping.md, Animations,
 // Triggers). The engine reads and writes the main sequence only: one is read as if it were the
 // main one, and written at the end of the main one, then moved out of it.
-import type { Slide } from '@gladoffice/pptx-engine'
+import { pruneTimingForSpids, type Slide } from '@gladoffice/pptx-engine'
 import { normalizedTimingXml, slideTiming, span, type Span } from './media-timing'
 
 interface TriggerSequence {
   start: number
   end: number
   xml: string
+  /** its time node's */
+  id: number
   /** the shape whose click starts it, or null when it starts otherwise */
   spid: number | null
   /** only a clip's own click to play, which the clip's player does */
@@ -40,6 +42,7 @@ export function triggerSequences(body: string): TriggerSequence[] {
         start: at,
         end: at + xml.length,
         xml,
+        id: Number(/\bid="(\d+)"/.exec(xml)?.[1]),
         spid: clicked ? Number(clicked) : null,
         own: targets.size === 1 && !!kinds.length && kinds.every((kind) => kind === 'mediacall'),
       },
@@ -75,32 +78,65 @@ function rewritten(
   return out
 }
 
-export const withoutSequences = (body: string, sequences: TriggerSequence[]): string =>
-  rewritten(body, sequences, () => '')
+/** marks a held sequence's shape ids, which the engine's clean-up after a deletion then passes by */
+const HELD = '<p:spTgt kept="" spid="'
+/** no shape's id: an effect on a shape that is gone has it until it goes too */
+const GONE = 2 ** 32 - 1
 
-/**
- * The shapes `was` are written again as `now`: the sequences they start or play in go on with
- * it. Called before they are deleted, which takes their sequences along.
- */
-export function followShape(slide: Slide, was: readonly unknown[] = [], now?: number): void {
-  if (now === undefined || !slide.bodySuffix.includes('interactiveSeq')) return
+/** the slide's sequences that are not held: those of the model */
+const notHeld = (body: string) => triggerSequences(body).filter((s) => !s.xml.includes(HELD))
+export const withoutTriggers = (body: string) => rewritten(body, notHeld(body), () => '')
+export const triggerIds = (slide: Slide) =>
+  notHeld(normalizedTimingXml(slide.bodySuffix)).map((s) => s.id)
+
+/** the sequences but for the model's (`ours`: their ids) */
+const keptIn = (body: string, ours: readonly number[]) =>
+  triggerSequences(body).filter((s) => !ours.includes(s.id))
+/** how many effects those have, but for a clip's own click to play */
+const effectsIn = (body: string, ours: readonly number[]) =>
+  keptIn(body, ours).flatMap((s) => (s.own ? [] : presets(s.xml))).length
+
+/** Until `releaseSequences`, nothing written or deleted changes the kept sequences. */
+export function holdSequences(slide: Slide, ours: readonly number[]): void {
   const body = normalizedTimingXml(slide.bodySuffix)
-  const followed = rewritten(
-    body,
-    triggerSequences(body).filter((s) => !s.own),
-    (xml) =>
-      xml.replace(/\bspid="(\d+)"/g, (id, n) => (was.includes(Number(n)) ? `spid="${now}"` : id)),
+  const held = rewritten(body, keptIn(body, ours), (xml) =>
+    xml.replace(/<p:spTgt\s+spid="/g, () => HELD),
   )
-  if (followed === body) return
-  slide.bodySuffix = followed
-  slide.structureDirty = true
+  if (held !== body) slide.bodySuffix = held
 }
 
 /**
- * The body once its timing is written: none that holds nothing, and one version of it where the
- * file had two (`mc:AlternateContent`) and nothing left in it needs a newer PowerPoint.
+ * The held sequences go on with the shapes their elements are now (`shapesOf` a shape id: none
+ * when it is gone), without the effects on shapes that are gone. `was`: the body before, with
+ * the model's sequences then. Returns whether a kept effect is not there as it was.
  */
-export function settledTiming(body: string): string {
+export function releaseSequences(
+  slide: Slide,
+  was: { body: string; ours: readonly number[] },
+  shapesOf: (spid: number) => readonly number[],
+): boolean {
+  if (!(was.body + slide.bodySuffix).includes('interactiveSeq')) return false
+  const ours = triggerIds(slide)
+  const before = normalizedTimingXml(was.body)
+  let split = false
+  slide.bodySuffix = slide.bodySuffix.replace(/<p:spTgt kept="" spid="(\d+)/g, (_, spid) => {
+    const shapes = shapesOf(Number(spid))
+    split ||= shapes.length > 1
+    return `<p:spTgt spid="${shapes[0] ?? GONE}`
+  })
+  pruneTimingForSpids(slide, new Set([GONE]))
+  const same = slide.bodySuffix === before
+  slide.bodySuffix = same ? was.body : settledTiming(slide.bodySuffix)
+  slide.structureDirty = true
+  return !same && (split || effectsIn(slide.bodySuffix, ours) < effectsIn(before, was.ours))
+}
+
+/**
+ * The body once its timing is written: no sequence and no timing that holds nothing, and one
+ * version of it where the file had two (`mc:AlternateContent`) and nothing left in it needs a
+ * newer PowerPoint.
+ */
+function settledTiming(body: string): string {
   const timing = slideTiming(body)
   if (!timing) return body
   const versions = [
@@ -110,12 +146,17 @@ export function settledTiming(body: string): string {
   ]
     .map((m) => ({ start: m.index, end: m.index + m[0].length }))
     .find((v) => v.start < timing.start && v.end > timing.end)
-  const xml = body.slice(timing.start, timing.end)
+  // the engine leaves a sequence whose last effect it took: an empty list is no valid one
+  const xml = body
+    .slice(timing.start, timing.end)
+    .replace(/<p:seq\b(?:(?!<\/p:seq>).)*<\/p:seq>/gs, (seq) =>
+      /<p:childTnLst>\s*<\/p:childTnLst>|<p:childTnLst\/>/.test(seq) ? '' : seq,
+    )
   // the first version is gone with its last effect: the one for older versions goes too
   const stale = versions && body.slice(versions.start, timing.start).includes('<mc:Fallback')
-  const kept = !stale && xml.includes('<p:spTgt') ? xml : ''
-  if (versions && /[<\s](?!(?:p|a|r|xmlns):)\w+:/.test(kept)) return body
-  const { start, end } = versions ?? timing
+  const kept = !stale && /<p:(?:sp|sld|snd)Tgt\b/.test(xml) ? xml : ''
+  const newer = /[<\s](?!(?:p|a|r|xmlns):)\w+:/.test(kept)
+  const { start, end } = (!newer && versions) || timing
   return body.slice(0, start) + kept + body.slice(end)
 }
 

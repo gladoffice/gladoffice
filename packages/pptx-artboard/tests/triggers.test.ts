@@ -3,21 +3,26 @@
 // Animations, Triggers).
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { delimiter, resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import {
   createDocument,
   createShape,
   createText,
   effectsOf,
+  uid,
   type CanvasElement,
   type ArtboardDocument,
   type ElementAnimation,
   type GroupElement,
+  type Page,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { groupElements, ungroupElements } from '@gladoffice/artboard/utils/arrange'
+import { cloneElement } from '@gladoffice/artboard/utils/factory'
+import { clonePageMappingIds } from '@gladoffice/artboard/utils/resize'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto, type PptxBase, type PptxSource } from '../src/index'
 
 const PART = 'ppt/slides/slide1.xml'
 const slide = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)[PART]!)
@@ -93,6 +98,12 @@ async function opened(edit: (xml: string) => string = (xml) => xml) {
 /** the first question's two effects wait for a double click */
 const onDoubleClick = (xml: string) =>
   xml.replace(/(nodeType="interactiveSeq"><p:stCondLst><p:cond evt=")onClick/, '$1onDblClick')
+/** the first effect that a click on an object starts repeats */
+const repeated = (xml: string) =>
+  xml.replace(
+    /(interactiveSeq"(?:(?!<\/p:seq>)[\s\S])*?<p:cTn\b[^>]*?)( presetID=)/,
+    '$1 repeatCount="indefinite"$2',
+  )
 /** the timing as PowerPoint writes it for a bounce end, and again for older versions */
 const inTwoVersions = (xml: string) =>
   xml.replace(
@@ -257,12 +268,7 @@ describe('effects started by a click on an object in PowerPoint', () => {
   })
 
   it('a repeated effect is listed as lost and kept with its repeat', async () => {
-    const { doc, base, report, el } = await opened((xml) =>
-      xml.replace(
-        /(interactiveSeq"[\s\S]*?<p:cTn\b[^>]*?)( presetID=)/,
-        '$1 repeatCount="indefinite"$2',
-      ),
-    )
+    const { doc, base, report, el } = await opened(repeated)
     expect(lost(report)).toEqual([2])
     expect(played(doc)).toEqual({ title: PLAYED.title, a2: PLAYED.a2 })
     el('a2').color = '#123456'
@@ -327,6 +333,25 @@ describe('effects started by a click on an object in PowerPoint', () => {
     expect(effects.map((a) => a.clickOn !== undefined).sort()).toEqual([false, true, true])
   })
 
+  it('a group put in a group is still the object to click on, over two saves', async () => {
+    const { doc, base, el } = await opened()
+    const page = doc.pages[0]!
+    const [q1, q2, title] = ['q1', 'q2', 'title'].map((name) => el(name).id)
+    el('a1').animation!.clickOn = 'inner'
+    const other = el('a2')
+    groupElements(page, [q2!, title!], 'inner')
+    groupElements(page, [q1!, 'inner'], 'outer')
+    let last = base
+    for (const color of ['#111111', '#222222']) {
+      other.color = color
+      const saved = await savePptxOnto(doc, last)
+      await valid(saved.bytes)
+      // on its first shape
+      expect(played((await importPptx(saved.bytes)).doc).a1![0]).toEqual(['zoom', 'click', 'q2'])
+      last = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
+    }
+  })
+
   it('an object written as several shapes is clicked on its first', async () => {
     const doc = quiz()
     const els = doc.pages[0]!.elements
@@ -342,4 +367,208 @@ describe('effects started by a click on an object in PowerPoint', () => {
     await valid(bytes)
     expect(sequences(slide(bytes))).toHaveLength(2)
   })
+})
+
+/** what a save says when effects of a kept sequence are not in it */
+const TOLD = { page: 0, kind: 'animation-effect', element: 'trigger' }
+
+describe('a sequence kept as it was in the file (PowerPoint has more than the model)', () => {
+  const without = (page: Page, el: CanvasElement) => {
+    page.elements = page.elements.filter((e) => e !== el)
+  }
+
+  it('goes with the last shape it plays, and the save says so', async () => {
+    for (const edit of [onDoubleClick, repeated]) {
+      const { doc, base, el } = await opened(edit)
+      without(doc.pages[0]!, el('a1'))
+      const saved = await savePptxOnto(doc, base)
+      await valid(saved.bytes)
+      expect(sequences(slide(saved.bytes))).toHaveLength(1)
+      expect(saved.notice).toEqual([TOLD])
+    }
+  })
+
+  it('goes on when its button or its answer is grouped', async () => {
+    for (const name of ['q1', 'a1']) {
+      const { doc, base, el } = await opened(repeated)
+      groupElements(doc.pages[0]!, [el(name).id, el('title').id], 'g')
+      const saved = await savePptxOnto(doc, base)
+      await valid(saved.bytes)
+      expect(sequences(slide(saved.bytes)), name).toHaveLength(2)
+      expect(slide(saved.bytes), name).toContain('repeatCount="indefinite"')
+      expect(saved.notice, name).toEqual([])
+    }
+  })
+
+  it('stays beside a new sequence of the same button, over several saves and an import', async () => {
+    const { doc, base, el } = await opened(repeated)
+    el('title').animation = click(9, { effect: 'zoom', clickOn: el('q1').id })
+    let last = base
+    for (const color of ['#111111', '#222222', '#333333']) {
+      el('q2').color = color
+      const saved = await savePptxOnto(doc, last)
+      await valid(saved.bytes)
+      expect(saved.notice).toEqual([])
+      expect(sequences(slide(saved.bytes))).toHaveLength(3)
+      expect(slide(saved.bytes).match(/repeatCount="indefinite"/g)).toHaveLength(1)
+      last = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
+    }
+    const again = await importPptx(last.bytes)
+    expect(played(again.doc)).toEqual({ title: [['zoom', 'click', 'q1']], a2: PLAYED.a2 })
+    expect(lost(again.report)).toEqual([2])
+  })
+
+  /** a kept sequence: the elements that start it and that it plays */
+  type Kept = { on: string; plays: string[] }
+  const parts = (bytes: Uint8Array) => {
+    const zip = unzipSync(bytes)
+    return (path: string) => strFromU8(zip[path]!)
+  }
+  /** the element of each shape of a slide, the innermost where a shape has several */
+  const elementsBySpid = (from: PptxSource['pages'][string]) =>
+    new Map(
+      [from.elements, from.children ?? {}].flatMap((ids) =>
+        Object.entries(ids).flatMap(([id, spids]) =>
+          Array.isArray(spids) ? spids.map((spid) => [spid, id] as const) : [],
+        ),
+      ),
+    )
+  const keptOn = (xml: string, from: PptxSource['pages'][string]): Kept[] => {
+    const of = elementsBySpid(from)
+    const el = (spid?: string) => of.get(Number(spid)) ?? `shape ${spid}`
+    // of a timing in two versions, the one we read
+    return sequences(xml.replace(/<mc:Fallback>\s*<p:timing>[\s\S]*?<\/mc:Fallback>/, ''))
+      .filter((s) => /onDblClick|repeatCount/.test(s))
+      .map((s) => ({
+        on: el(/<p:stCondLst>[\s\S]*?spid="(\d+)"/.exec(s)?.[1]),
+        plays: s
+          .split(/(?=<p:cTn\b[^>]*presetClass=)/)
+          .slice(1)
+          .map((effect) => el(/<p:spTgt spid="(\d+)"/.exec(effect)?.[1])),
+      }))
+  }
+  const all = (els: readonly CanvasElement[]): CanvasElement[] =>
+    els.flatMap((e) => (e.type === 'group' ? [e, ...all(e.children)] : [e]))
+
+  const DECKS = [
+    ['the quiz, started by a double click', () => opened(onDoubleClick)],
+    ['the quiz, repeated', () => opened(repeated)],
+    ['the quiz in two versions', () => opened((xml) => inTwoVersions(repeated(xml)))],
+    ...[
+      resolve(import.meta.dirname, '../../../fixtures/slides/09-transitions-animations.pptx'),
+      // more decks with triggers, by hand
+      ...(process.env.TRIGGER_DECKS ?? '').split(delimiter).filter(Boolean),
+    ].map((path) => [
+      path.split('/').at(-1)!,
+      async () => {
+        const zip = unzipSync(new Uint8Array(readFileSync(path)))
+        for (const part of Object.keys(zip))
+          if (/^ppt\/slides\/slide\d+\.xml$/.test(part))
+            zip[part] = strToU8(repeated(strFromU8(zip[part]!)))
+        const bytes = zipSync(zip)
+        const { doc, source } = await importPptx(bytes)
+        return { doc, base: { bytes, source, snapshot: structuredClone(doc) } }
+      },
+    ]),
+  ] as [string, () => Promise<{ doc: ArtboardDocument; base: PptxBase }>][]
+
+  it.each(DECKS)(
+    'is there after any edits unless its shapes are gone, and never goes unsaid: %s',
+    { timeout: 120_000 },
+    async (_name, open) => {
+      const { doc: first, base: start } = await open()
+      const read = parts(start.bytes)
+      const at = first.pages.findIndex((p) => {
+        const from = start.source.pages[p.id]!
+        return keptOn(read(from.slide), from).length > 0
+      })
+      expect(at).toBeGreaterThanOrEqual(0)
+      for (let seed = 1; seed <= Number(process.env.TRIGGER_SEEDS ?? 6); seed++) {
+        let state = seed * 7919
+        const random = (n: number) => {
+          state = (state * 48271) % 2147483647
+          return state % n
+        }
+        const doc = structuredClone(first)
+        doc.pages.push({ ...structuredClone(doc.pages[at]!), id: 'new', elements: [] })
+        const page = doc.pages[at]!
+        const from = start.source.pages[page.id]!
+        let base = start
+        let kept = new Map([[page.id, keptOn(read(from.slide), from)]])
+        const done: string[] = []
+        for (let save = 0; save < 4; save++) {
+          const own = () => page.elements.filter((e) => !e.master)
+          const pick = () => own()[random(own().length)]
+          const copied = save === 2 && seed % 3 === 0
+          if (copied) {
+            const ids = new Map<string, string>()
+            const copy = clonePageMappingIds(page, ids)
+            doc.pages.splice(at + 1, 0, copy)
+            const id = (was: string) => ids.get(was) ?? was
+            kept.set(
+              copy.id,
+              kept.get(page.id)!.map((k) => ({ on: id(k.on), plays: k.plays.map(id) })),
+            )
+            done.push('copy the slide')
+          } else
+            for (let n = 1 + random(2); n; n--) {
+              const el = pick()
+              const other = pick()
+              if (!el || !other) continue
+              const edits: [string, () => void][] = [
+                ['delete', () => without(page, el)],
+                ['group', () => el !== other && groupElements(page, [el.id, other.id], uid())],
+                ['ungroup', () => el.type === 'group' && ungroupElements(doc, page, [el.id])],
+                ['duplicate', () => page.elements.push(cloneElement(el, 20))],
+                [
+                  'move to another slide',
+                  () => {
+                    without(page, el)
+                    doc.pages.at(-1)!.elements.push(cloneElement(el))
+                  },
+                ],
+                ['start by a click on', () => (el.animation = click(9, { clickOn: other.id }))],
+                ['fade', () => (el.opacity = 0.1 + random(80) / 100)],
+              ]
+              const [name, edit] = edits[random(edits.length)]!
+              done.push(`${name} ${el.id} ${other.id}`)
+              edit()
+            }
+          const said = `seed ${seed}: ${done.join(', ')}`
+          const saved = await savePptxOnto(doc, base)
+          await valid(saved.bytes)
+          const written = parts(saved.bytes)
+          const next = new Map<string, Kept[]>()
+          for (const [index, p] of doc.pages.entries()) {
+            const now = saved.source.pages[p.id]!
+            next.set(p.id, keptOn(written(now.slide), now))
+            // not read yet: another slide, or one the save took for a copy of another
+            if (!kept.has(p.id)) continue
+            const els = new Map(all(p.elements).map((e) => [e.id, e]))
+            const before = kept.get(p.id)!
+            const there = before
+              .filter((k) => els.has(k.on))
+              .map((k) => ({ ...k, plays: k.plays.filter((id) => els.has(id)) }))
+              .filter((k) => k.plays.length)
+            // a group written flattened is its first child's shape from then on
+            const shaped = new Set(elementsBySpid(now).values())
+            const flat = (id: string): string => {
+              const el = els.get(id)
+              return el?.type === 'group' && !shaped.has(id) ? flat(el.children[0]!.id) : id
+            }
+            const known = there.map((k) => ({ on: flat(k.on), plays: k.plays.map(flat) }))
+            expect(next.get(p.id), said).toEqual(known)
+            // a clip's own click to play goes with it unsaid
+            const count = (list: Kept[]) =>
+              list.reduce((n, k) => n + k.plays.filter((id) => id !== k.on).length, 0)
+            const told = saved.notice.some((n) => n.page === index && n.element === 'trigger')
+            if (count(known) < count(before)) expect(told, said).toBe(true)
+            else if (JSON.stringify(known) === JSON.stringify(there)) expect(told, said).toBe(false)
+          }
+          kept = next
+          base = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
+        }
+      }
+    },
+  )
 })

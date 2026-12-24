@@ -65,6 +65,7 @@ import { FRAME_FILL, FRAME_LINE, frameDescr } from './frame'
 import { addSvgBlip } from './svg-blip'
 import { drawnKey, masterPackage, slotsFor } from './masters-export'
 import { writeTheme } from './theme'
+import { triggerIds } from './triggers'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
@@ -522,6 +523,7 @@ async function exportDeck(
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,
       elements: {},
+      triggers: triggerIds(opened.deck.slides[index]!),
     }
     for (const w of written) ((entry.elements[w.top] ??= []) as number[]).push(w.spid)
     if (page.comments) {

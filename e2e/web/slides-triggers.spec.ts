@@ -118,6 +118,9 @@ test('a click on the question in either presenter view window plays the answer i
   await mine('question').click()
   await shows(mine('answer'))
   await shows(theirs('answer'))
+  // in the window a click on the slides only puts them full screen
+  await audience.press('f')
+  await expect(frame.locator('[data-fullscreen-hint]')).toHaveCount(0)
   await theirs('question').click()
   await waits(mine('answer'))
   await waits(theirs('answer'))

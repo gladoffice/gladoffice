@@ -13,9 +13,11 @@ import {
 import {
   deleteElement,
   elementSpid,
+  cNvPrIdsInXml,
   getSlideAnimations,
   listSlideLayouts,
   openPptx,
+  patchSlideXml,
   reparseDeck,
   savePptx,
   setSlideAdvanceTime,
@@ -43,7 +45,7 @@ import {
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import type { PptxSource } from './import'
 import { nearestEffect } from './nearest-effect'
-import { asMain, followShape, triggerSequences } from './triggers'
+import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
 import { writeComments } from './comments'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
@@ -87,13 +89,6 @@ import {
 } from './save-elements'
 
 export { type PptxBase } from './save-slides'
-
-/** the elements a click on which starts effects of these ones, groups' children included */
-const startersIn = (els: readonly CanvasElement[]): string[] =>
-  els.flatMap((el) => [
-    ...effectsOf(el).flatMap((a) => (a.trigger === 'click' && a.clickOn) || []),
-    ...(el.type === 'group' ? startersIn(el.children) : []),
-  ])
 
 export async function savePptxOnto(
   doc: ArtboardDocument,
@@ -150,6 +145,7 @@ export async function savePptxOnto(
         if (members.has(w.el.id)) children[w.el.id] = [w.spid]
       }
       if (Object.keys(children).length) entry.children = children
+      entry.triggers = triggerIds(opened.deck.slides[index]!)
       if (fits) for (const el of page.elements) if (el.master) map[el.id] = 'decoration'
       comments()
       continue
@@ -157,6 +153,7 @@ export async function savePptxOnto(
     if (same(page, old)) {
       Object.assign(map, from.elements)
       if (from.children) entry.children = from.children
+      if (from.triggers) entry.triggers = from.triggers
       if (from.comments) entry.comments = from.comments
       continue
     }
@@ -169,21 +166,19 @@ export async function savePptxOnto(
         m,
       ]),
     )
-    // the objects whose clicks started effects, and their shapes: their sequences are ours
-    const starters = startersIn(old.elements)
-    const triggers = new Set(
-      starters.flatMap((id) => [from.elements[id], from.children?.[id]].flat()).filter(Number),
-    ) as Set<number>
     // read before a shape written again takes its effects out of the timing
     const slide = opened.deck.slides[index]!
     const timed = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
-    const sequences = triggerSequences(timed.bodySuffix).filter((s) => triggers.has(s.spid ?? -1))
+    const was = { body: slide.bodySuffix, ours: from.triggers ?? [] }
+    const sequences = triggerSequences(timed.bodySuffix).filter((s) => was.ours.includes(s.id))
     const inexact = [timed, ...sequences.map((s) => asMain(slide, s))]
       .flatMap(getSlideAnimations)
       .flatMap((a) => {
         const effect = nearestEffect(a)
         return effect ? [{ spid: a.spid, effect }] : []
       })
+    // the sequences we cannot say stay as they are, whatever is written below
+    holdSequences(slide, was.ours)
     // Change Layout: the slide goes on the page's new layout, and its placeholders that
     // would take their look or place from it are written again as the page has them
     const relaid =
@@ -356,9 +351,6 @@ export async function savePptxOnto(
         const own = elements.filter((e) => mapped.includes(elementSpid(e) ?? -1))
         if (written.length && own.some((e) => hasWorkbook(opened, path, e.anchor.originalXml)))
           notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
-        const live = opened.deck.slides[index]!
-        followShape(live, mapped, written[0]?.spid)
-        for (const w of written) followShape(live, from.children?.[w.el.id], w.spid)
         remove(mapped)
       }
       writeLinks(opened, index, doc, written)
@@ -391,12 +383,16 @@ export async function savePptxOnto(
       if (page.backgroundImage)
         await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
     }
-    const spidOf = (id: string) =>
-      (Array.isArray(map[id]) ? map[id][0] : undefined) ?? children[id]?.[0]
+    // the shapes an element is: its children's when it is a group that is none itself
+    const shapesOf = (id: string): number[] => {
+      const own = map[id] ?? children[id]
+      return Array.isArray(own) ? own : (groups.get(id)?.flatMap((c) => shapesOf(c.id)) ?? [])
+    }
+    const spidOf = (id: string) => shapesOf(id)[0]
     const animationsChanged =
       !same(page.camera, old.camera) ||
-      // effects of a deleted object are plain click steps now
-      starters.some((id) => spidOf(id) === undefined) ||
+      // a sequence went with its object: its effects are plain click steps now
+      triggerIds(opened.deck.slides[index]!).length < was.ours.length ||
       page.elements.some(
         (e) =>
           !same(e.animation, oldById.get(e.id)?.animation) ||
@@ -429,9 +425,7 @@ export async function savePptxOnto(
       const camera = cameraAnimated(page, pageContext(doc, page), targets, (effect) =>
         notice.push({ page: index, kind: 'animation-effect', element: effect }),
       )
-      // an object written again has its sequences under its new id (followShape)
-      const ours = new Set([...triggers, ...starters.flatMap((id) => spidOf(id) ?? [])])
-      writeTiming(opened, index, [...camera, ...animated], notice, spidOf, ours)
+      writeTiming(opened, index, [...camera, ...animated], notice, spidOf)
       // a preset we do not have is now the effect it plays as: the save says so
       const replacedIn = (els: CanvasElement[]) => {
         for (const el of els) {
@@ -465,6 +459,16 @@ export async function savePptxOnto(
       live.bodySuffix = timing
       live.structureDirty = true
     }
+    // the shapes of the original by element, a group's children first
+    const origins = [from.children ?? {}, from.elements].flatMap(Object.entries)
+    entry.triggers = triggerIds(live)
+    const lost = releaseSequences(live, was, (spid) => {
+      const id = origins.find(([, was]) => was.includes(spid))?.[0]
+      // a shape the import skipped stays while it is on the slide
+      const there = id ? shapesOf(id) : [...cNvPrIdsInXml(patchSlideXml(live))]
+      return there.includes(spid) ? [spid] : id ? there : []
+    })
+    if (lost) notice.push({ page: index, kind: 'animation-effect', element: 'trigger' })
     if (!same(page.transition, old.transition) || !same(page.transitionSound, old.transitionSound))
       writeTransition(
         opened,
@@ -509,13 +513,13 @@ export async function savePptxOnto(
 
 /** the page's groups, nested ones too, and the elements in them */
 function grouping(els: CanvasElement[]) {
-  const groups = new Set<string>()
+  const groups = new Map<string, CanvasElement[]>()
   const members = new Set<string>()
   const walk = (list: CanvasElement[], inGroup: boolean) => {
     for (const e of list) {
       if (inGroup) members.add(e.id)
       if (e.type !== 'group') continue
-      groups.add(e.id)
+      groups.set(e.id, e.children)
       walk(e.children, true)
     }
   }
