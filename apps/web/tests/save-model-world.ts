@@ -497,7 +497,9 @@ export class Process {
       if (mutations.some(({ store }) => store === 'files') && world.take('storage'))
         throw new DOMException('storage failed', 'UnknownError')
       await write.call(storage, mutations)
-      if (mutations.some(({ store }) => store === 'files')) world.unrecorded.clear()
+      for (const { store, key, delete: gone } of mutations)
+        if (store === 'files' && !gone)
+          world.unrecorded.delete(this.platform.files.path?.(key) ?? '')
       await this.gate()
     }
     // handles work in the run that holds them only: each run reads its own by their names
@@ -895,8 +897,16 @@ export class World {
     const there = path && this.disk.get(path)
     // a copy written while a save's digest was still counted does not know its file, and asks
     const unknown = tab?.base?.digest === 'unknown'
-    if (editor && there && !unknown && startsWith(editor.doc.words, docOf(there).words))
-      this.fault('the question about a changed file was raised by the file the tab knows')
+    if (editor && there && !unknown && startsWith(editor.doc.words, docOf(there).words)) {
+      const { base } = tab!
+      const alike = base?.digest === createHash('sha256').update(there).digest('hex')
+      // restored after a save storage did not record, a tab knows its file by the digest only,
+      // and asks (shell.md)
+      void Promise.resolve(base?.bytes).then((bytes) => {
+        if (!alike || bytes !== null)
+          this.fault('the question about a changed file was raised by the file the tab knows')
+      })
+    }
     const answer = this.random.pick(['replace', 'save-as', undefined] as const)
     this.trace.push(
       `  ${name} changed on disk (it holds ${there}, the tab knew ${tab?.base?.digest}): ${answer}`,
