@@ -198,6 +198,7 @@ export default {
   saveFormatTitle: 'Guardar como',
   saveFormatLabel: 'Guardar como tipo',
   saveFormatNoticeMacros: 'Las macros no se guardan en este formato.',
+  saveFormatNoticeSigned: 'Al editar este archivo, su firma digital deja de ser válida.',
   saveFormatNoticeLossy:
     'Este formato conserva solo el texto y la estructura básica. Se pierden el resto del formato, el diseño y algunos objetos.',
   saveFormatNoticeConverter:
@@ -351,6 +352,8 @@ export default {
   reload: 'Recargar',
   reloadConfirm:
     'Algunos archivos tienen cambios sin guardar. Guarda tu trabajo antes de recargar. ¿Recargar de todos modos?',
+  reloadLosesWork:
+    'No se pudo crear una copia de recuperación de los últimos cambios de: {names}. Si recargas, se perderán. ¿Recargar de todos modos?',
   offlineCacheFull:
     'La caché sin conexión no está disponible o está llena. Puedes seguir trabajando en línea; guarda los archivos importantes en tu dispositivo.',
   offlineCacheFailed: 'La caché sin conexión no está disponible: {error}',
@@ -702,6 +705,11 @@ export default {
   errorOtherKind: '«{name}» contiene otro tipo de documento de GladOffice. Elige otro nombre.',
   errorUncheckedTarget:
     'No se pudo leer «{name}» para comprobar si es un proyecto creado con una versión más reciente de GladOffice. Guárdalo con otro nombre.',
+  errorChangedOnDisk: 'Otro programa ha modificado «{name}» en el disco desde que se abrió aquí.',
+  changedOnDiskAsk: '¿Reemplazarlo con tu versión o guardar tu versión con otro nombre?',
+  changedOnDiskReplace: 'Reemplazar',
+  changedOnDiskOpen:
+    'Otro programa ha modificado «{name}» en el disco. Esta pestaña conserva tus cambios sin guardar, y Guardar preguntará antes de reemplazar el archivo.',
   saveFormat_lottie: 'Animación Lottie (.json)',
   saveFormat_dotlottie: 'Animación dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG optimizado (.svg)',

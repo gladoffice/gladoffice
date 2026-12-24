@@ -197,6 +197,7 @@ export default {
   saveFormatTitle: 'Lưu dưới dạng',
   saveFormatLabel: 'Loại tệp',
   saveFormatNoticeMacros: 'Định dạng này không lưu macro.',
+  saveFormatNoticeSigned: 'Việc chỉnh sửa tệp này sẽ làm chữ ký số của tệp mất hiệu lực.',
   saveFormatNoticeLossy:
     'Định dạng này chỉ giữ lại văn bản và cấu trúc cơ bản. Các định dạng khác, bố cục và một số đối tượng sẽ bị mất.',
   saveFormatNoticeConverter:
@@ -346,6 +347,8 @@ export default {
   reload: 'Tải lại',
   reloadConfirm:
     'Một số tệp có thay đổi chưa lưu. Hãy lưu công việc trước khi tải lại. Vẫn tải lại?',
+  reloadLosesWork:
+    'Không thể tạo bản sao khôi phục cho các thay đổi mới nhất trong: {names}. Tải lại sẽ làm mất các thay đổi đó. Vẫn tải lại?',
   offlineCacheFull:
     'Bộ nhớ đệm ngoại tuyến không khả dụng hoặc đã đầy. Bạn vẫn có thể làm việc trực tuyến; hãy lưu các tệp quan trọng vào thiết bị.',
   offlineCacheFailed: 'Bộ nhớ đệm ngoại tuyến không khả dụng: {error}',
@@ -683,6 +686,12 @@ export default {
   errorOtherKind: '{name} chứa một loại tài liệu GladOffice khác. Hãy chọn tên khác.',
   errorUncheckedTarget:
     'Không đọc được {name} để kiểm tra xem dự án có được tạo bằng phiên bản GladOffice mới hơn hay không. Hãy lưu với tên khác.',
+  errorChangedOnDisk:
+    'Một chương trình khác đã thay đổi “{name}” trên ổ đĩa kể từ khi tệp được mở tại đây.',
+  changedOnDiskAsk: 'Thay thế bằng phiên bản của bạn, hay lưu phiên bản của bạn với tên khác?',
+  changedOnDiskReplace: 'Thay thế',
+  changedOnDiskOpen:
+    'Một chương trình khác đã thay đổi “{name}” trên ổ đĩa. Thẻ này vẫn giữ các thay đổi chưa lưu của bạn và lệnh Lưu sẽ hỏi trước khi thay thế tệp.',
   saveFormat_lottie: 'Hoạt ảnh Lottie (.json)',
   saveFormat_dotlottie: 'Hoạt ảnh dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG tối ưu hóa (.svg)',

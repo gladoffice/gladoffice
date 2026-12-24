@@ -196,6 +196,7 @@ export default {
   saveFormatTitle: '名前を付けて保存',
   saveFormatLabel: 'ファイルの種類',
   saveFormatNoticeMacros: 'この形式ではマクロは保存されません。',
+  saveFormatNoticeSigned: 'このファイルを編集すると、電子署名が無効になります。',
   saveFormatNoticeLossy:
     'この形式ではテキストと基本構造のみが保持されます。その他の書式、レイアウト、一部のオブジェクトは失われます。',
   saveFormatNoticeConverter:
@@ -350,6 +351,8 @@ export default {
   reload: '再読み込み',
   reloadConfirm:
     '未保存の変更があるファイルがあります。再読み込みする前に保存してください。それでも再読み込みしますか？',
+  reloadLosesWork:
+    '次のファイルは、最新の変更の復元用コピーを作成できませんでした：{names}。再読み込みすると、その変更は失われます。それでも再読み込みしますか？',
   offlineCacheFull:
     'オフラインキャッシュが利用できないか、容量がいっぱいです。オンラインでは引き続き作業できます。大切なファイルはデバイスに保存してください。',
   offlineCacheFailed: 'オフラインキャッシュを利用できません: {error}',
@@ -693,6 +696,12 @@ export default {
     '「{name}」には別の種類のGladOffice文書が入っています。別の名前を選んでください。',
   errorUncheckedTarget:
     '「{name}」を読み取れず、新しいバージョンのGladOfficeで作成されたプロジェクトかどうか確認できません。別の名前で保存してください。',
+  errorChangedOnDisk:
+    '「{name}」は、ここで開いた後に別のプログラムによってディスク上で変更されました。',
+  changedOnDiskAsk: '自分の版で置き換えますか、それとも自分の版を別の名前で保存しますか？',
+  changedOnDiskReplace: '置換',
+  changedOnDiskOpen:
+    '「{name}」は別のプログラムによってディスク上で変更されました。このタブには未保存の変更が残っていて、「保存」を選ぶと、ファイルを置き換える前に確認します。',
   saveFormat_lottie: 'Lottieアニメーション(.json)',
   saveFormat_dotlottie: 'dotLottieアニメーション(.lottie)',
   saveFormat_svg_optimized: '最適化SVG(.svg)',

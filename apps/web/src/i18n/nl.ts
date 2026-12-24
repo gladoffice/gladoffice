@@ -198,6 +198,7 @@ export default {
   saveFormatTitle: 'Opslaan als',
   saveFormatLabel: 'Opslaan als type',
   saveFormatNoticeMacros: 'Macro’s worden in deze indeling niet opgeslagen.',
+  saveFormatNoticeSigned: 'Door dit bestand te bewerken wordt de digitale handtekening ongeldig.',
   saveFormatNoticeLossy:
     'Deze indeling bewaart alleen de tekst en de basisstructuur. Overige opmaak, lay-out en sommige objecten gaan verloren.',
   saveFormatNoticeConverter:
@@ -352,6 +353,8 @@ export default {
   reload: 'Opnieuw laden',
   reloadConfirm:
     'Sommige bestanden hebben niet-opgeslagen wijzigingen. Sla je werk op voordat je opnieuw laadt. Toch opnieuw laden?',
+  reloadLosesWork:
+    'Van de laatste wijzigingen in deze bestanden kon geen herstelkopie worden gemaakt: {names}. Bij opnieuw laden gaan ze verloren. Toch opnieuw laden?',
   offlineCacheFull:
     'De offline cache is niet beschikbaar of vol. Je kunt online blijven werken; sla belangrijke bestanden op je apparaat op.',
   offlineCacheFailed: 'De offline cache is niet beschikbaar: {error}',
@@ -703,6 +706,12 @@ export default {
   errorOtherKind: '‘{name}’ bevat een ander soort GladOffice-document. Kies een andere naam.',
   errorUncheckedTarget:
     '‘{name}’ kon niet worden gelezen. Daardoor is niet te controleren of het project uit een nieuwere versie van GladOffice komt. Sla het op onder een andere naam.',
+  errorChangedOnDisk:
+    '‘{name}’ is door een ander programma op schijf gewijzigd nadat het hier is geopend.',
+  changedOnDiskAsk: 'Vervangen door jouw versie, of jouw versie onder een andere naam opslaan?',
+  changedOnDiskReplace: 'Vervangen',
+  changedOnDiskOpen:
+    '‘{name}’ is door een ander programma op schijf gewijzigd. Dit tabblad behoudt je niet-opgeslagen wijzigingen, en Opslaan vraagt om bevestiging voordat het bestand wordt vervangen.',
   saveFormat_lottie: 'Lottie-animatie (.json)',
   saveFormat_dotlottie: 'dotLottie-animatie (.lottie)',
   saveFormat_svg_optimized: 'Geoptimaliseerde SVG (.svg)',

@@ -196,6 +196,7 @@ export default {
   saveFormatTitle: 'حفظ باسم',
   saveFormatLabel: 'حفظ بنوع',
   saveFormatNoticeMacros: 'لا تُحفظ وحدات الماكرو بهذا التنسيق.',
+  saveFormatNoticeSigned: 'يؤدي تعديل هذا الملف إلى إبطال توقيعه الرقمي.',
   saveFormatNoticeLossy:
     'يحتفظ هذا التنسيق بالنص والبنية الأساسية فقط. يُفقد التنسيق الآخر والتخطيط وبعض العناصر.',
   saveFormatNoticeConverter: 'يكتب محوّل المستندات هذا التنسيق. قد يتغيّر بعض التنسيق.',
@@ -341,6 +342,8 @@ export default {
   reload: 'إعادة التحميل',
   reloadConfirm:
     'بعض الملفات تحتوي على تغييرات غير محفوظة. احفظ عملك قبل إعادة التحميل. هل تريد إعادة التحميل على أي حال؟',
+  reloadLosesWork:
+    'تعذّر إنشاء نسخة استرداد من أحدث التغييرات في: {names}. ستؤدي إعادة التحميل إلى فقدانها. هل تريد إعادة التحميل على أي حال؟',
   offlineCacheFull:
     'التخزين المؤقت دون اتصال غير متاح أو ممتلئ. يمكنك مواصلة العمل عبر الإنترنت؛ احفظ الملفات المهمة على جهازك.',
   offlineCacheFailed: 'التخزين المؤقت دون اتصال غير متاح: {error}',
@@ -672,6 +675,11 @@ export default {
   errorOtherKind: 'يحتوي «{name}» على مستند GladOffice من نوع آخر. اختر اسمًا آخر.',
   errorUncheckedTarget:
     'تعذّرت قراءة «{name}» للتحقق من أنه ليس مشروعًا من إصدار أحدث من GladOffice. احفظه باسم آخر.',
+  errorChangedOnDisk: 'غيّر برنامج آخر «{name}» على القرص منذ فتحه هنا.',
+  changedOnDiskAsk: 'هل تريد استبداله بنسختك، أم حفظ نسختك باسم آخر؟',
+  changedOnDiskReplace: 'استبدال',
+  changedOnDiskOpen:
+    'غيّر برنامج آخر «{name}» على القرص. تحتفظ علامة التبويب هذه بتغييراتك غير المحفوظة، وسيسألك «حفظ» قبل أن يستبدل الملف.',
   saveFormat_lottie: 'رسوم Lottie المتحركة (.json)',
   saveFormat_dotlottie: 'رسوم dotLottie المتحركة (.lottie)',
   saveFormat_svg_optimized: 'SVG محسّن (.svg)',

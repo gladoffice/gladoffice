@@ -196,6 +196,7 @@ export default {
   saveFormatTitle: 'इस रूप में सहेजें',
   saveFormatLabel: 'इस प्रकार सहेजें',
   saveFormatNoticeMacros: 'इस फ़ॉर्मेट में मैक्रो नहीं सहेजे जाते।',
+  saveFormatNoticeSigned: 'इस फ़ाइल में बदलाव करने पर इसका डिजिटल हस्ताक्षर मान्य नहीं रहेगा।',
   saveFormatNoticeLossy:
     'यह फ़ॉर्मेट केवल टेक्स्ट और मूल संरचना को रखता है। अन्य फ़ॉर्मेटिंग, लेआउट और कुछ ऑब्जेक्ट खो जाते हैं।',
   saveFormatNoticeConverter: 'यह फ़ॉर्मेट दस्तावेज़ कनवर्टर लिखता है। कुछ फ़ॉर्मेटिंग बदल सकती है।',
@@ -344,6 +345,8 @@ export default {
   reload: 'रीलोड करें',
   reloadConfirm:
     'कुछ फ़ाइलों में बिना सहेजे बदलाव हैं। रीलोड करने से पहले अपना काम सहेजें। फिर भी रीलोड करें?',
+  reloadLosesWork:
+    'इनमें हाल के बदलावों की रिकवरी कॉपी नहीं बनाई जा सकी: {names}। रीलोड करने पर वे बदलाव खो जाएँगे। फिर भी रीलोड करें?',
   offlineCacheFull:
     'ऑफ़लाइन कैश उपलब्ध नहीं है या भर गया है। आप ऑनलाइन काम जारी रख सकते हैं; ज़रूरी फ़ाइलें अपने डिवाइस पर सहेजें।',
   offlineCacheFailed: 'ऑफ़लाइन कैश उपलब्ध नहीं है: {error}',
@@ -683,6 +686,12 @@ export default {
   errorOtherKind: '{name} में दूसरे प्रकार का GladOffice दस्तावेज़ है। कोई दूसरा नाम चुनें।',
   errorUncheckedTarget:
     '{name} को पढ़कर यह जाँचना संभव नहीं हुआ कि यह GladOffice के नए संस्करण का प्रोजेक्ट तो नहीं है। इसे किसी दूसरे नाम से सहेजें।',
+  errorChangedOnDisk:
+    'यहाँ खोले जाने के बाद किसी दूसरे प्रोग्राम ने डिस्क पर “{name}” को बदल दिया है।',
+  changedOnDiskAsk: 'इसे अपने वर्शन से बदलें, या अपना वर्शन किसी दूसरे नाम से सहेजें?',
+  changedOnDiskReplace: 'बदलें',
+  changedOnDiskOpen:
+    'किसी दूसरे प्रोग्राम ने डिस्क पर “{name}” को बदल दिया है। इस टैब में आपके बिना सहेजे बदलाव बने रहेंगे, और “सहेजें” फ़ाइल को बदलने से पहले पूछेगा।',
   saveFormat_lottie: 'Lottie एनिमेशन (.json)',
   saveFormat_dotlottie: 'dotLottie एनिमेशन (.lottie)',
   saveFormat_svg_optimized: 'अनुकूलित SVG (.svg)',

@@ -198,6 +198,7 @@ export default {
   saveFormatTitle: 'Speichern unter',
   saveFormatLabel: 'Dateityp',
   saveFormatNoticeMacros: 'Makros werden in diesem Format nicht gespeichert.',
+  saveFormatNoticeSigned: 'Durch das Bearbeiten dieser Datei wird ihre digitale Signatur ungültig.',
   saveFormatNoticeLossy:
     'Dieses Format behält nur den Text und die Grundstruktur. Andere Formatierungen, das Layout und einige Objekte gehen verloren.',
   saveFormatNoticeConverter:
@@ -354,6 +355,8 @@ export default {
   reload: 'Neu laden',
   reloadConfirm:
     'Einige Dateien haben ungespeicherte Änderungen. Speichern Sie Ihre Arbeit vor dem Neuladen. Trotzdem neu laden?',
+  reloadLosesWork:
+    'Von den neuesten Änderungen in folgenden Dateien konnte keine Wiederherstellungskopie erstellt werden: {names}. Beim Neuladen gingen sie verloren. Trotzdem neu laden?',
   offlineCacheFull:
     'Der Offline-Cache ist nicht verfügbar oder voll. Sie können online weiterarbeiten; speichern Sie wichtige Dateien auf Ihrem Gerät.',
   offlineCacheFailed: 'Der Offline-Cache ist nicht verfügbar: {error}',
@@ -709,6 +712,13 @@ export default {
     '„{name}“ enthält ein GladOffice-Dokument eines anderen Typs. Wählen Sie einen anderen Namen.',
   errorUncheckedTarget:
     '„{name}“ konnte nicht gelesen werden. Daher lässt sich nicht prüfen, ob das Projekt mit einer neueren Version von GladOffice erstellt wurde. Speichern Sie es unter einem anderen Namen.',
+  errorChangedOnDisk:
+    '„{name}“ wurde seit dem Öffnen hier von einem anderen Programm auf dem Datenträger geändert.',
+  changedOnDiskAsk:
+    'Durch Ihre Version ersetzen oder Ihre Version unter einem anderen Namen speichern?',
+  changedOnDiskReplace: 'Ersetzen',
+  changedOnDiskOpen:
+    '„{name}“ wurde von einem anderen Programm auf dem Datenträger geändert. Dieser Tab behält Ihre ungespeicherten Änderungen, und „Speichern“ fragt nach, bevor die Datei ersetzt wird.',
   saveFormat_lottie: 'Lottie-Animation (.json)',
   saveFormat_dotlottie: 'dotLottie-Animation (.lottie)',
   saveFormat_svg_optimized: 'Optimiertes SVG (.svg)',

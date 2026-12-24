@@ -196,6 +196,7 @@ export default {
   saveFormatTitle: 'Zapisz jako',
   saveFormatLabel: 'Zapisz jako typ',
   saveFormatNoticeMacros: 'Makra nie są zapisywane w tym formacie.',
+  saveFormatNoticeSigned: 'Edycja tego pliku unieważni jego podpis cyfrowy.',
   saveFormatNoticeLossy:
     'Ten format zachowuje tylko tekst i podstawową strukturę. Pozostałe formatowanie, układ oraz niektóre obiekty zostaną utracone.',
   saveFormatNoticeConverter:
@@ -347,6 +348,8 @@ export default {
   reload: 'Wczytaj ponownie',
   reloadConfirm:
     'Niektóre pliki mają niezapisane zmiany. Zapisz swoją pracę przed ponownym wczytaniem. Wczytać ponownie mimo to?',
+  reloadLosesWork:
+    'Nie udało się utworzyć kopii odzyskiwania najnowszych zmian w: {names}. Ponowne wczytanie spowoduje ich utratę. Wczytać ponownie mimo to?',
   offlineCacheFull:
     'Pamięć podręczna offline jest niedostępna lub pełna. Możesz dalej pracować online; zapisz ważne pliki na swoim urządzeniu.',
   offlineCacheFailed: 'Pamięć podręczna offline jest niedostępna: {error}',
@@ -693,6 +696,11 @@ export default {
   errorOtherKind: '„{name}” zawiera dokument GladOffice innego typu. Wybierz inną nazwę.',
   errorUncheckedTarget:
     'Nie udało się odczytać „{name}”, aby sprawdzić, czy to nie projekt z nowszej wersji GladOffice. Zapisz projekt pod inną nazwą.',
+  errorChangedOnDisk: 'Od otwarcia tutaj inny program zmienił na dysku plik „{name}”.',
+  changedOnDiskAsk: 'Zamienić go na Twoją wersję czy zapisać Twoją wersję pod inną nazwą?',
+  changedOnDiskReplace: 'Zamień',
+  changedOnDiskOpen:
+    'Inny program zmienił na dysku plik „{name}”. Ta karta zachowuje Twoje niezapisane zmiany, a polecenie Zapisz zapyta przed zastąpieniem pliku.',
   saveFormat_lottie: 'Animacja Lottie (.json)',
   saveFormat_dotlottie: 'Animacja dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Zoptymalizowany obraz SVG (.svg)',

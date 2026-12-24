@@ -194,6 +194,7 @@ export default {
   saveFormatTitle: '另存为',
   saveFormatLabel: '保存类型',
   saveFormatNoticeMacros: '此格式不会保存宏。',
+  saveFormatNoticeSigned: '编辑此文件会使其数字签名失效。',
   saveFormatNoticeLossy: '此格式仅保留文本和基本结构，其他格式、版式和部分对象会丢失。',
   saveFormatNoticeConverter: '此格式由文档转换器写入，部分格式可能会发生变化。',
   saveFormatNoticeLossyPicture: '此格式会损失部分图片质量。',
@@ -332,6 +333,8 @@ export default {
   newVersionReload: 'GladOffice有新版本可用。请重新加载以继续。',
   reload: '重新加载',
   reloadConfirm: '有些文件有未保存的更改。请先保存再重新加载。仍要重新加载吗？',
+  reloadLosesWork:
+    '未能为以下文件的最新更改创建恢复副本：{names}。重新加载会丢失这些更改。仍要重新加载吗？',
   offlineCacheFull: '离线缓存不可用或已满。你可以继续在线使用；重要文件请保存到你的设备。',
   offlineCacheFailed: '离线缓存不可用：{error}',
   saveAs: '另存为',
@@ -645,6 +648,11 @@ export default {
   errorOtherKind: '“{name}”中已有其他类型的GladOffice文档，请另选文件名。',
   errorUncheckedTarget:
     '无法读取“{name}”，因此无法确认它是否为较新版本的GladOffice项目。请换个文件名保存。',
+  errorChangedOnDisk: '在此处打开“{name}”之后，其他程序在磁盘上修改了它。',
+  changedOnDiskAsk: '要用你的版本替换它，还是将你的版本另存为其他名称？',
+  changedOnDiskReplace: '替换',
+  changedOnDiskOpen:
+    '其他程序在磁盘上修改了“{name}”。此标签页保留着你未保存的更改，“保存”会在替换文件前先询问。',
   saveFormat_lottie: 'Lottie动画(.json)',
   saveFormat_dotlottie: 'dotLottie动画(.lottie)',
   saveFormat_svg_optimized: '优化版SVG(.svg)',

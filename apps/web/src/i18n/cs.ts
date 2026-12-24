@@ -197,6 +197,7 @@ export default {
   saveFormatTitle: 'Uložit jako',
   saveFormatLabel: 'Uložit jako typ',
   saveFormatNoticeMacros: 'Makra se v tomto formátu neukládají.',
+  saveFormatNoticeSigned: 'Úpravou tohoto souboru přestane platit jeho digitální podpis.',
   saveFormatNoticeLossy:
     'Tento formát zachovává pouze text a základní strukturu. Ostatní formátování, rozložení a některé objekty se ztratí.',
   saveFormatNoticeConverter:
@@ -350,6 +351,8 @@ export default {
   reload: 'Načíst znovu',
   reloadConfirm:
     'Některé soubory mají neuložené změny. Před opětovným načtením svou práci uložte. Přesto načíst znovu?',
+  reloadLosesWork:
+    'U těchto souborů se nepodařilo vytvořit kopii pro obnovení nejnovějších změn: {names}. Opětovným načtením byste o ně přišli. Přesto načíst znovu?',
   offlineCacheFull:
     'Offline mezipaměť není k dispozici nebo je plná. Můžete dál pracovat online; důležité soubory si uložte do zařízení.',
   offlineCacheFailed: 'Offline mezipaměť není k dispozici: {error}',
@@ -689,6 +692,11 @@ export default {
   errorOtherKind: '„{name}“ obsahuje jiný typ dokumentu GladOffice. Zvolte jiný název.',
   errorUncheckedTarget:
     '„{name}“ se nepodařilo přečíst a ověřit, zda nejde o projekt z novější verze GladOffice. Uložte projekt pod jiným názvem.',
+  errorChangedOnDisk: 'Soubor „{name}“ od otevření zde změnil na disku jiný program.',
+  changedOnDiskAsk: 'Nahradit ho svou verzí, nebo svou verzi uložit pod jiným názvem?',
+  changedOnDiskReplace: 'Nahradit',
+  changedOnDiskOpen:
+    'Soubor „{name}“ změnil na disku jiný program. Tato karta si ponechá vaše neuložené změny a příkaz Uložit se před nahrazením souboru zeptá.',
   saveFormat_lottie: 'Animace Lottie (.json)',
   saveFormat_dotlottie: 'Animace dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Optimalizované SVG (.svg)',

@@ -199,6 +199,7 @@ export default {
   saveFormatTitle: 'Enregistrer sous',
   saveFormatLabel: 'Type de fichier',
   saveFormatNoticeMacros: 'Les macros ne sont pas enregistrées dans ce format.',
+  saveFormatNoticeSigned: 'La modification de ce fichier invalide sa signature numérique.',
   saveFormatNoticeLossy:
     'Ce format conserve uniquement le texte et la structure de base. Les autres mises en forme, la mise en page et certains objets sont perdus.',
   saveFormatNoticeConverter:
@@ -353,6 +354,8 @@ export default {
   reload: 'Recharger',
   reloadConfirm:
     'Certains fichiers ont des modifications non enregistrées. Enregistrez votre travail avant de recharger. Recharger quand même ?',
+  reloadLosesWork:
+    'Aucune copie de récupération des dernières modifications n’a pu être créée pour : {names}. Si vous rechargez, elles seront perdues. Recharger quand même ?',
   offlineCacheFull:
     'Le cache hors ligne est indisponible ou plein. Vous pouvez continuer à travailler en ligne ; enregistrez les fichiers importants sur votre appareil.',
   offlineCacheFailed: 'Le cache hors ligne est indisponible : {error}',
@@ -708,6 +711,13 @@ export default {
     '« {name} » contient un autre type de document GladOffice. Choisissez un autre nom.',
   errorUncheckedTarget:
     'Impossible de lire « {name} » pour vérifier si ce projet a été créé avec une version plus récente de GladOffice. Enregistrez-le sous un autre nom.',
+  errorChangedOnDisk:
+    '« {name} » a été modifié sur le disque par un autre programme depuis son ouverture ici.',
+  changedOnDiskAsk:
+    'Le remplacer par votre version, ou enregistrer votre version sous un autre nom ?',
+  changedOnDiskReplace: 'Remplacer',
+  changedOnDiskOpen:
+    '« {name} » a été modifié sur le disque par un autre programme. Cet onglet conserve vos modifications non enregistrées, et Enregistrer vous demandera confirmation avant de remplacer le fichier.',
   saveFormat_lottie: 'Animation Lottie (.json)',
   saveFormat_dotlottie: 'Animation dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Image SVG optimisée (.svg)',

@@ -194,6 +194,7 @@ export default {
   saveFormatTitle: 'שמירה בשם',
   saveFormatLabel: 'שמירה כסוג',
   saveFormatNoticeMacros: 'פקודות מאקרו אינן נשמרות בפורמט זה.',
+  saveFormatNoticeSigned: 'עריכת הקובץ הזה מבטלת את תוקף החתימה הדיגיטלית שלו.',
   saveFormatNoticeLossy:
     'פורמט זה שומר רק את הטקסט ואת המבנה הבסיסי. עיצוב אחר, פריסה וחלק מהאובייקטים יאבדו.',
   saveFormatNoticeConverter: 'ממיר המסמכים כותב פורמט זה. ייתכן שחלק מהעיצוב ישתנה.',
@@ -338,6 +339,8 @@ export default {
   reload: 'טעינה מחדש',
   reloadConfirm:
     'בחלק מהקבצים יש שינויים שלא נשמרו. כדאי לשמור לפני טעינה מחדש. לטעון מחדש בכל זאת?',
+  reloadLosesWork:
+    'לא ניתן היה ליצור עותק שחזור של השינויים האחרונים בקבצים: {names}. בטעינה מחדש הם יאבדו. לטעון מחדש בכל זאת?',
   offlineCacheFull:
     'המטמון הלא מקוון אינו זמין או מלא. אפשר להמשיך לעבוד במצב מקוון; כדאי לשמור קבצים חשובים במכשיר.',
   offlineCacheFailed: 'המטמון הלא מקוון אינו זמין: {error}',
@@ -663,6 +666,11 @@ export default {
   errorOtherKind: '{name} מכיל מסמך GladOffice מסוג אחר. יש לבחור שם אחר.',
   errorUncheckedTarget:
     'לא ניתן לקרוא את {name} ולבדוק אם נוצר בגרסה חדשה יותר של GladOffice. יש לשמור אותו בשם אחר.',
+  errorChangedOnDisk: 'תוכנה אחרת שינתה את “{name}” בדיסק מאז שנפתח כאן.',
+  changedOnDiskAsk: 'להחליף אותו בגרסה שלך, או לשמור את הגרסה שלך בשם אחר?',
+  changedOnDiskReplace: 'החלף',
+  changedOnDiskOpen:
+    'תוכנה אחרת שינתה את “{name}” בדיסק. הכרטיסייה הזו שומרת את השינויים שטרם נשמרו, ו״שמור״ ישאל לפני שיחליף את הקובץ.',
   saveFormat_lottie: 'אנימציית Lottie (.json)',
   saveFormat_dotlottie: 'אנימציית dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG ממוטב (.svg)',

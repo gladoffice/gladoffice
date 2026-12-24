@@ -198,6 +198,7 @@ export default {
   saveFormatTitle: 'Simpan Sebagai',
   saveFormatLabel: 'Simpan sebagai jenis',
   saveFormatNoticeMacros: 'Makro tidak disimpan dalam format ini.',
+  saveFormatNoticeSigned: 'Mengedit file ini membuat tanda tangan digitalnya tidak lagi berlaku.',
   saveFormatNoticeLossy:
     'Format ini hanya mempertahankan teks dan struktur dasar. Pemformatan lain, tata letak, dan beberapa objek akan hilang.',
   saveFormatNoticeConverter:
@@ -348,6 +349,8 @@ export default {
   reload: 'Muat ulang',
   reloadConfirm:
     'Beberapa file memiliki perubahan yang belum disimpan. Simpan pekerjaan Anda sebelum memuat ulang. Tetap muat ulang?',
+  reloadLosesWork:
+    'Salinan pemulihan untuk perubahan terbaru tidak dapat dibuat bagi: {names}. Memuat ulang akan menghilangkan perubahan itu. Tetap muat ulang?',
   offlineCacheFull:
     'Cache offline tidak tersedia atau penuh. Anda tetap dapat bekerja secara online; simpan file penting ke perangkat Anda.',
   offlineCacheFailed: 'Cache offline tidak tersedia: {error}',
@@ -689,6 +692,11 @@ export default {
   errorOtherKind: '{name} berisi dokumen GladOffice jenis lain. Pilih nama lain.',
   errorUncheckedTarget:
     '{name} tidak dapat dibaca untuk memastikan bahwa proyek itu bukan dari versi GladOffice yang lebih baru. Simpan dengan nama lain.',
+  errorChangedOnDisk: '“{name}” telah diubah di disk oleh program lain sejak dibuka di sini.',
+  changedOnDiskAsk: 'Ganti dengan versi Anda, atau simpan versi Anda dengan nama lain?',
+  changedOnDiskReplace: 'Ganti',
+  changedOnDiskOpen:
+    '“{name}” telah diubah di disk oleh program lain. Tab ini tetap memuat perubahan Anda yang belum disimpan, dan Simpan akan bertanya sebelum mengganti file.',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG Teroptimasi (.svg)',

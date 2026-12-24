@@ -195,6 +195,7 @@ export default {
   saveFormatTitle: 'บันทึกเป็น',
   saveFormatLabel: 'บันทึกเป็นชนิด',
   saveFormatNoticeMacros: 'รูปแบบนี้ไม่บันทึกแมโคร',
+  saveFormatNoticeSigned: 'การแก้ไขไฟล์นี้จะทำให้ลายเซ็นดิจิทัลของไฟล์ใช้ไม่ได้',
   saveFormatNoticeLossy:
     'รูปแบบนี้เก็บเฉพาะข้อความและโครงสร้างพื้นฐาน การจัดรูปแบบอื่น เค้าโครง และวัตถุบางอย่างจะสูญหาย',
   saveFormatNoticeConverter:
@@ -341,6 +342,8 @@ export default {
   reload: 'โหลดใหม่',
   reloadConfirm:
     'บางไฟล์มีการเปลี่ยนแปลงที่ยังไม่บันทึก โปรดบันทึกงานก่อนโหลดใหม่ ต้องการโหลดใหม่อยู่ดีหรือไม่?',
+  reloadLosesWork:
+    'สร้างสำเนากู้คืนของการเปลี่ยนแปลงล่าสุดในไฟล์เหล่านี้ไม่ได้: {names} หากโหลดใหม่ การเปลี่ยนแปลงจะหายไป ต้องการโหลดใหม่อยู่ดีหรือไม่?',
   offlineCacheFull:
     'แคชออฟไลน์ใช้ไม่ได้หรือเต็มแล้ว คุณยังทำงานออนไลน์ต่อได้ โปรดบันทึกไฟล์สำคัญลงในอุปกรณ์ของคุณ',
   offlineCacheFailed: 'แคชออฟไลน์ใช้ไม่ได้: {error}',
@@ -671,6 +674,11 @@ export default {
   errorOtherKind: '{name} มีเอกสาร GladOffice คนละชนิด ให้เลือกชื่ออื่น',
   errorUncheckedTarget:
     'อ่าน {name} ไม่ได้ จึงตรวจสอบไม่ได้ว่าเป็นโปรเจกต์จาก GladOffice รุ่นที่ใหม่กว่าหรือไม่ ให้บันทึกโดยใช้ชื่ออื่น',
+  errorChangedOnDisk: 'โปรแกรมอื่นแก้ไข “{name}” บนดิสก์หลังจากที่เปิดไว้ที่นี่',
+  changedOnDiskAsk: 'ต้องการแทนที่ด้วยเวอร์ชันของคุณ หรือบันทึกเวอร์ชันของคุณด้วยชื่ออื่น',
+  changedOnDiskReplace: 'แทนที่',
+  changedOnDiskOpen:
+    'โปรแกรมอื่นแก้ไข “{name}” บนดิสก์ แท็บนี้ยังเก็บการเปลี่ยนแปลงที่ยังไม่บันทึกของคุณไว้ และ “บันทึก” จะถามก่อนแทนที่ไฟล์',
   saveFormat_lottie: 'ภาพเคลื่อนไหว Lottie (.json)',
   saveFormat_dotlottie: 'ภาพเคลื่อนไหว dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG แบบลดขนาดไฟล์ (.svg)',
