@@ -145,6 +145,9 @@ describe('a header paragraph with a picture and text', () => {
   it('deleted, emptied or split, it keeps its picture once', async () => {
     const deleted = await save(await open(LOGO + TEL), (paras) => paras.slice(1))
     expect(flow(deleted.inner)).toBe('[1] / Tel 1')
+    // a picture control that holds text has no picture to keep
+    const none = await open(paragraph(control(text('Acme'))) + TEL)
+    expect((await save(none, (paras) => paras.slice(1))).inner).toBe(TEL)
     const emptied = await save(await open(LOGO + TEL), (paras) => [
       { ...paras[0]!, runs: [] },
       paras[1]!,

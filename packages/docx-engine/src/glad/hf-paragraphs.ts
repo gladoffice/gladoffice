@@ -83,8 +83,8 @@ export function lockHfParagraphs(partXml: string, paras: HfParagraph[]): HfParag
 }
 
 /** whether `xml` holds a picture, a shape or an object */
-export const holdsPicture = (xml: string) =>
-  [...RUN_PICTURES].some((name) => xml.includes(`<${name}`))
+export const holdsPicture = (xml: string) => PICTURE.test(xml)
+const PICTURE = new RegExp(`<(?:${[...RUN_PICTURES].join('|')})[\\s/>]`)
 
 /**
  * Whether an edit of the line can write its paragraph without losing or doubling content: not
