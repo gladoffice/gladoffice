@@ -9,6 +9,7 @@ import { approxEq, maxOf, median, minOf, rectCenterX, rectUnionAll } from '../ge
 import type { Line, TextBlock } from '../ir'
 import { isNoSpaceScript } from '../script'
 import { firstStrongDir } from './rtl'
+import { endsSourceParagraph } from '../glad/source-paragraph'
 
 /** page body context: the text extent the alignment inference compares against */
 export interface BodyContext {
@@ -74,14 +75,7 @@ function isParagraphBreak(
   medianLineH: number,
   body: BodyContext,
 ): boolean {
-  // a source that knows its paragraphs (the Design export) says where they end
-  if (
-    prev.sourceParagraph !== undefined &&
-    cur.sourceParagraph !== undefined &&
-    prev.sourceParagraph !== cur.sourceParagraph
-  ) {
-    return true
-  }
+  if (endsSourceParagraph(prev, cur)) return true
   const fontSize = Math.max(lineFontSize(prev), lineFontSize(cur))
   const tol = 0.4 * fontSize
 

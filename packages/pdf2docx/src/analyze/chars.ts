@@ -12,6 +12,7 @@ import { clusterCombiningMarks, groupIntoLines } from './lines'
 import { lineHasRtl, normalizeArabicForms, reorderVisualToLogical } from './rtl'
 import { buildSpans } from './spans'
 import { groupIntoWords } from './words'
+import { sourceParagraph } from '../glad/source-paragraph'
 
 // ── effective font-size calibration (P8) ──
 /** metric/declared ratios inside this band mark a font whose declared Tf size
@@ -218,13 +219,6 @@ export function normalizeRegionalFontArtifacts(chars: ExtractedPage['chars']): v
   }
 }
 
-/** the source paragraph all of a line's chars share, if any */
-function sourceParagraphOf(chars: readonly ExtractedPage['chars'][number][]): number | undefined {
-  const first = chars[0]?.sourceParagraph
-  if (first === undefined) return undefined
-  return chars.every((c) => c.sourceParagraph === first) ? first : undefined
-}
-
 /** chars → IR lines (cluster marks → visual lines → words → spans) */
 export function analyzeChars(chars: ExtractedPage['chars']): Line[] {
   const clustered = clusterCombiningMarks(normalizeArabicForms(chars))
@@ -234,13 +228,12 @@ export function analyzeChars(chars: ExtractedPage['chars']): Line[] {
     const ordered = rtl ? reorderVisualToLogical(raw.chars) : raw.chars
     const spans = buildSpans(groupIntoWords(ordered, { inferSpaces: !rtl }))
     if (spans.length === 0) continue
-    const source = sourceParagraphOf(raw.chars)
     lines.push({
       spans,
       box: raw.box,
       baseline: raw.baseline,
       endsWithHyphen: raw.endsWithHyphen,
-      ...(source !== undefined ? { sourceParagraph: source } : {}),
+      ...sourceParagraph(raw.chars),
     })
   }
   return lines

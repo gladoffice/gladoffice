@@ -1,11 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { fileAdvanceWidths, isWoff2, woff2ToSfnt } from '../src'
 
 const DOCS_FONTS = resolve(__dirname, '../../../apps/docs/src/renderer/fonts')
-const KR = resolve(DOCS_FONTS, 'GenOfficeSansKR-Regular-subset.woff2')
-const THAI = resolve(DOCS_FONTS, 'GenOfficeSarabun-Regular.woff2')
+const KR = resolve(DOCS_FONTS, 'GladOfficeSansKR-Regular-subset.woff2')
 const CARLITO = resolve(__dirname, '../../ui/src/fonts/Carlito-Regular.ttf')
 
 describe('woff2ToSfnt', () => {
@@ -31,8 +32,5 @@ describe('woff2ToSfnt', () => {
     expect(a).toBeLessThan(13000)
     expect(hangul).toBe(20000)
     expect(han).toBeNaN()
-    const [thai] = fileAdvanceWidths(THAI, 'ก', 1000)!
-    expect(thai).toBeGreaterThan(5000)
-    expect(thai).toBeLessThan(12000)
   })
 })

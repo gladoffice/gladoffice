@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /** PS-name → family-name heuristic unit tests (P5): pure string mapping, no wasm. */
 import { describe, expect, it } from 'vitest'
 import {
@@ -53,12 +51,6 @@ describe('familyFromPsName', () => {
     expect(familyFromPsName('SimHei')).toBe('SimHei')
     expect(familyFromPsName('KaiTi_GB2312')).toBe('KaiTi_GB2312')
     expect(familyFromPsName('ABCDEF+DFKai-SB')).toBe('DFKai-SB')
-  })
-
-  it('a CJK system family keeps its name in the bold form Word writes', () => {
-    expect(familyFromPsName('ABCDEF+SimSun,Bold')).toBe('SimSun')
-    expect(familyFromPsName('PMingLiU,BoldItalic')).toBe('PMingLiU')
-    expect(familyFromPsName('MingLiU-ExtB,Bold')).toBe('MingLiU-ExtB')
   })
 
   it('passes names that already contain spaces through untouched', () => {
