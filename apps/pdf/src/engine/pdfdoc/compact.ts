@@ -8,6 +8,7 @@
  * Parsing is driven by xref offsets and stream lengths, never by searching inside
  * strings or binary streams for object headers. Unsupported output fails closed.
  */
+import { zlibSync } from 'fflate';
 import { concatBytes, fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { PdfError } from '../errors';
 
@@ -285,6 +286,8 @@ export function rewriteCanonicalPdf(
   options: {
     removed?: ReadonlySet<number>;
     mutate?: (pdf: EditablePdf) => void;
+    /** Into object streams, which `readCanonicalPdf` cannot read; not for a protected file. */
+    packed?: boolean;
   },
 ): Uint8Array {
   const removed = options.removed ?? new Set<number>();
@@ -320,24 +323,76 @@ export function rewriteCanonicalPdf(
       })
       .join(' ')}>>`;
   };
-  trailer.pairs = trailer.pairs.filter((p) => name(p.key) !== 'Size');
+  // PDFium leaves the last two of a cross-reference stream's dictionary in the trailer
+  trailer.pairs = trailer.pairs.filter(
+    (p) => !['Size', 'Type', 'DecodeParms'].includes(name(p.key)),
+  );
+  const packed = options.packed && !get(trailer, 'Encrypt');
   const trailerText = emit(trailer)!;
   const parts = [fromLatin1(src.slice(0, src.indexOf('\n') + 1) + '%\xE2\xE3\xCF\xD3\n')];
   let at = parts[0]!.length;
   const positions = new Map<number, { offset: number; gen: number }>();
-  // Iteration visits references discovered while serialising earlier objects.
-  for (const num of needed) {
-    const obj = object(num);
-    const body = emit(obj.value);
-    if (body === null) fail();
-    positions.set(num, { offset: at, gen: obj.gen });
-    const chunk = [fromLatin1(`${num} ${obj.gen} obj\n${body}`)];
-    if (obj.stream) chunk.push(fromLatin1('\nstream\n'), obj.stream, fromLatin1('\nendstream'));
+  const write = (num: number, gen: number, body: string, stream?: Uint8Array) => {
+    positions.set(num, { offset: at, gen });
+    const chunk = [fromLatin1(`${num} ${gen} obj\n${body}`)];
+    if (stream) chunk.push(fromLatin1('\nstream\n'), stream, fromLatin1('\nendstream'));
     chunk.push(fromLatin1('\nendobj\n'));
     for (const part of chunk) {
       parts.push(part);
       at += part.length;
     }
+  };
+  const loose: { num: number; body: string }[] = [];
+  // Iteration visits references discovered while serialising earlier objects.
+  for (const num of needed) {
+    const obj = object(num);
+    // a length must not be in a pack: a reader needs it to find where a stream ends
+    if (packed && obj.stream)
+      set(obj.value, 'Length', { kind: 'atom', raw: String(obj.stream.length) });
+    const body = emit(obj.value);
+    if (body === null) fail();
+    if (packed && !obj.stream && !obj.gen) loose.push({ num, body });
+    else write(num, obj.gen, body, obj.stream);
+  }
+  if (packed) {
+    const deflated = (num: number, dict: string, data: Uint8Array) => {
+      const stream = zlibSync(data);
+      write(num, 0, `<<${dict} /Filter /FlateDecode /Length ${stream.length}>>`, stream);
+    };
+    const inPack: { num: number; pack: number; index: number }[] = [];
+    // a reader unpacks a whole pack for one object of it
+    for (let from = 0; from < loose.length; from += 200) {
+      let [header, bodies] = ['', ''];
+      const pack = loose.slice(from, from + 200);
+      pack.forEach(({ num, body }, index) => {
+        header += `${num} ${bodies.length} `;
+        bodies += `${body}\n`;
+        inPack.push({ num, pack: next, index });
+      });
+      deflated(
+        next++,
+        `/Type /ObjStm /N ${pack.length} /First ${header.length}`,
+        fromLatin1(header + bodies),
+      );
+    }
+    const start = at;
+    positions.set(next, { offset: start, gen: 0 });
+    const rows = new DataView(new ArrayBuffer((next + 1) * 7));
+    const row = (num: number, kind: number, place: number, last: number) => {
+      rows.setUint8(num * 7, kind);
+      rows.setUint32(num * 7 + 1, place);
+      rows.setUint16(num * 7 + 5, last);
+    };
+    row(0, 0, 0, 65535);
+    for (const [num, { offset, gen }] of positions) row(num, 1, offset, gen);
+    for (const { num, pack, index } of inPack) row(num, 2, pack, index);
+    deflated(
+      next,
+      `${trailerText.slice(2, -2)} /Type /XRef /Size ${next + 1} /W [1 4 2]`,
+      new Uint8Array(rows.buffer),
+    );
+    parts.push(fromLatin1(`startxref\n${start}\n%%EOF\n`));
+    return concatBytes(parts);
   }
   let xref = 'xref\n0 1\n0000000000 65535 f \n';
   for (const [num, pos] of [...positions].sort((a, b) => a[0] - b[0])) {

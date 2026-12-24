@@ -130,6 +130,15 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     three times its largest stream, which PDFium copies as it writes: 28 MB for 24 MB in 48
     pictures, 92 MB for one picture of 24 MB (143 MB before). The clean-up reads only the text
     around the streams (`compact.ts`), in Node and the CLI too.
+  - **A save keeps the objects packed** (2026-12-25). PDFium writes every object in the open, so a
+    file whose objects stood in object streams, as Word and most programs write them, came out up
+    to three times as large. When the file's newest cross-reference is a stream, or names one as
+    Word's does, the last rewrite of a full save puts all objects that are no streams into object
+    streams of 200 and writes a cross-reference stream (`compact.ts`). A protected file, an
+    appended revision and a file that had its objects in the open are written as before. Over 30
+    files of the corpus a save went from 1.22 to 0.95 times the size of its file, in the same
+    time. Our own readers of a save (`readCanonicalPdf`) ask for it with the objects in the open
+    (`save({ open: true })`). Tests: `apps/pdf/tests/engine/packed-save.test.ts`.
   - **Saves are finished in a worker** (2026-12-24). Only PDFium's write needs the page's
     instance. What follows, our own additions and taking out what was deleted, is bytes and
     plain data in, bytes out (`finish-save.ts`), and runs in a worker without PDFium for a Save, a

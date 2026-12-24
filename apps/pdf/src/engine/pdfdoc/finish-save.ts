@@ -35,6 +35,8 @@ export interface RawSave {
   removed?: ReadonlySet<number> | null;
   /** To copy fields from: what a save would take out stays in. */
   copying?: boolean;
+  /** The file had its objects in object streams, which PDFium never writes: they go into some again. */
+  packed?: boolean;
   /** Take `/NeedAppearances` out. */
   keepAppearances?: boolean;
   /** The file had no form when it was opened, and has one now. */
@@ -98,7 +100,13 @@ export function finishSave(raw: RawSave): Uint8Array {
       })),
     );
   if (!raw.copying || removed)
-    bytes = withoutDeleted(bytes, scrub, () => readCanonicalPdf(raw.readable!), removed);
+    bytes = withoutDeleted(
+      bytes,
+      scrub,
+      () => readCanonicalPdf(raw.readable!),
+      removed,
+      raw.packed && !tooltips?.size,
+    );
   if (tooltips?.size) bytes = withTooltips(bytes, tooltips, raw);
   return raw.copying ? bytes : exact(closeXrefGaps(bytes));
 }
@@ -135,9 +143,10 @@ function withFields(bytes: Uint8Array): Uint8Array {
 function withTooltips(
   bytes: Uint8Array,
   tooltips: ReadonlyMap<number, string>,
-  { passwords = [], removed }: RawSave,
+  { passwords = [], removed, packed }: RawSave,
 ): Uint8Array {
   return rewriteCanonicalPdf(bytes, {
+    packed,
     mutate: (pdf) => {
       const encrypt = stringEncryptor(pdf, passwords);
       const numbers = new Set(pdf.numbers);

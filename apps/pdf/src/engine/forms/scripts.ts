@@ -138,7 +138,7 @@ function deref(pdf: CanonicalPdf, value: Value | undefined): Value | undefined {
 /** Field object numbers in /AcroForm /CO order (empty when absent or unreadable). */
 export function calculationOrder(doc: PdfDocument): number[] {
   try {
-    const pdf = readCanonicalPdf(doc.save());
+    const pdf = readCanonicalPdf(doc.save({ open: true }));
     const root = deref(pdf, get(pdf.trailer, 'Root'));
     const acroForm = root && deref(pdf, get(root, 'AcroForm'));
     const co = acroForm && deref(pdf, get(acroForm, 'CO'));

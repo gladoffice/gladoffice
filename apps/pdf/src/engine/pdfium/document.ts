@@ -11,6 +11,7 @@ import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
 import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from './write';
 import { readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compact';
 import { finishSave, needAppearances, needsReadable, type RawSave } from '../pdfdoc/finish-save';
+import { hasPackedObjects } from './xref';
 import { labelNames, type PageLabels } from '../pdfdoc/page-labels';
 import type { Scrub } from '../pdfdoc/scrub';
 import type { UndrawnText } from './undrawn-text';
@@ -32,6 +33,8 @@ interface SaveOptions {
   incremental?: boolean;
   /** A full rewrite that also drops encryption (after `EPDF_RemoveEncryption`). */
   withoutSecurity?: boolean;
+  /** Every object in the open, as `readCanonicalPdf` needs them. */
+  open?: boolean;
 }
 
 /** FPDF_GetLastError codes. */
@@ -68,6 +71,7 @@ export class PdfDocument {
     readonly handle: number,
     private bufferPtr: number,
     private bufferLen: number,
+    private packed: boolean,
   ) {
     this.formless = m.FPDF_GetFormType(handle) === 0;
     this.formInfo = m.PDFiumExt_OpenFormFillInfo();
@@ -95,7 +99,7 @@ export class PdfDocument {
       }
       throw new PdfError('INVALID_FILE', 'The file is not a valid PDF', err);
     }
-    const doc = new PdfDocument(m, handle, ptr, bytes.length);
+    const doc = new PdfDocument(m, handle, ptr, bytes.length, hasPackedObjects(bytes));
     doc.rememberPassword(password ?? '');
     return doc;
   }
@@ -184,7 +188,8 @@ export class PdfDocument {
 
   /** Serialise the document. Incremental saves append a new revision. */
   save(options: SaveOptions = {}): Uint8Array {
-    return finishSave(this.rawSave(options));
+    const raw = this.rawSave(options);
+    return finishSave(options.open ? { ...raw, packed: false } : raw);
   }
 
   /** The part of `save` that needs PDFium; `finishSave` does the rest, in a worker too. */
@@ -222,6 +227,7 @@ export class PdfDocument {
     if (flags === INCREMENTAL) return { ...raw, appendedAt: this.bufferLen };
     return {
       ...raw,
+      packed: this.packed,
       ...(needsReadable(bytes, this.scrub) ? { readable: this.write(WITHOUT_SECURITY) } : {}),
       removed: this.redactedObjects,
       outline: this.outlineStyles?.(),
