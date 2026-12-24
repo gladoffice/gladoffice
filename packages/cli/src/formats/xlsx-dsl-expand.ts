@@ -417,6 +417,12 @@ export function normalizeOp(
 function rejectMalformedFormulas(op: NormalizedOp, index: number): void {
   const formulas: string[] = []
   if (op.op === 'setFormula' && typeof op.formula === 'string') formulas.push(op.formula)
+  if (op.op === 'addDefinedName' && typeof op.ref === 'string') formulas.push(op.ref)
+  // a conditional format's or a validation's own formula, and the limits given as formulas
+  const rule = Object(op.rule ?? op.validation) as Record<string, unknown>
+  const limits = [rule.min, rule.mid, rule.max, ...[rule.thresholds].flat()]
+  for (const v of [rule.formula, ...limits.map((limit) => Object(limit).value)])
+    if (typeof v === 'string' && v.startsWith('=')) formulas.push(v)
   if (op.op === 'setRange' && Array.isArray(op.values))
     for (const row of op.values as unknown[])
       if (Array.isArray(row))

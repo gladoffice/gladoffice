@@ -33,7 +33,14 @@ import {
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits } from './limits'
 import { assertOfficeInput, folderMimetype, packageForm, type OfficeFamily } from './sniff'
-import { assertNotOpen, noteInput, type OwnTab, warnSignatureRemoved } from './open-files'
+import {
+  assertNotOpen,
+  noteInput,
+  type OwnTab,
+  warnOfficeLock,
+  warnSignatureRemoved,
+} from './open-files'
+import { assertUnchanged, forgetRead, noteRead, withReads } from './read-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 import { assertWritable } from './write-guard'
 
@@ -217,6 +224,7 @@ export async function writeChecked(
   // been saved, while the repair ran; the write itself is synchronous from here
   await preflightWrite(abs, options)
   writeOutput(abs, repaired)
+  warnOfficeLock(realizedPath(abs))
 }
 
 /**
@@ -261,7 +269,8 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
 
 /**
  * Same-directory temp file + rename: an interrupted `apply` leaves the old
- * file or the new one, never a truncated one. The target's mode is kept and a
+ * file or the new one, never a truncated one. A file the command read is replaced only
+ * while it still holds what was read (read-files.ts). The target's mode is kept and a
  * locked target is retried with backoff. If replacement still fails, the
  * original stays intact. Documents go through `writeChecked`; this writes the
  * CLI's own files (agent configurations) directly. Inside a command (`withWrites`) an
@@ -292,6 +301,8 @@ export function writeOutput(
   try {
     writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })
     if (create) {
+      // read, and deleted since: not made anew
+      assertUnchanged(realizedPath(abs))
       createNew(tmp, asked, existing ?? (() => outputExists(asked)))
       rmSync(tmp)
     } else replaceWith(tmp, abs, mode)
@@ -301,6 +312,7 @@ export function writeOutput(
   }
   // written once, the file is this command's own: a second write replaces it
   scope?.creates.delete(asked)
+  forgetRead(realpathSync(abs))
   scope?.written.add(asked)
 }
 
@@ -322,8 +334,10 @@ function createNew(tmp: string, abs: string, existing: () => Error): void {
 
 function replaceWith(tmp: string, abs: string, mode: number | undefined): void {
   if (mode !== undefined) chmodSync(tmp, mode)
+  const real = realizedPath(abs)
   for (let attempt = 0; ; attempt++) {
     try {
+      assertUnchanged(real)
       renameSync(tmp, abs)
       return
     } catch (err) {
@@ -400,8 +414,11 @@ export function withWrites<T>(
   run: () => Promise<T>,
   written: Set<string> = writes.getStore()?.written ?? new Set(),
 ): Promise<T> {
-  return writes.run({ creates: new Set(), written }, run)
+  return writes.run({ creates: new Set(), written }, () => withReads(run))
 }
+
+/** Whether the command wrote a file. */
+export const hasWritten = () => !!writes.getStore()?.written.size
 
 /** files another thread wrote for this command (the batch's worker pool, convert-pool.ts) */
 export function noteWritten(paths: readonly string[]): void {
@@ -426,6 +443,7 @@ export function readInput(abs: string): Uint8Array {
   const held = heldInput.getStore()
   if (held?.abs === abs) return held.bytes
   const buf = readFileSync(abs)
+  noteRead(abs, buf)
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
 }
 
