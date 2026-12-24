@@ -224,8 +224,7 @@ export function imagePatchOf(node: PmNode, original: Block): ImageBlockPatch | n
   // applyImageWrap, which only runs when wrap is in the patch, writes the position pair, an
   // offset the file has no place for and one that counts from another base
   if (
-    (aligned &&
-      (posH !== (original.imagePosH ?? null) || posV !== (original.imagePosV ?? null))) ||
+    (aligned && (posH !== (original.imagePosH ?? null) || posV !== (original.imagePosV ?? null))) ||
     (patch.posOffsetX !== undefined && original.imageOffsetXEmu == null) ||
     // null in the attributes, undefined in the block
     node.attrs.imageRelH != original.imageRelH ||
