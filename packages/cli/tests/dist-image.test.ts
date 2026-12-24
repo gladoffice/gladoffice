@@ -27,7 +27,9 @@ describe('the built package', () => {
       .map((def) => def.op)
     expect(wanted.length).toBeGreaterThanOrEqual(15)
     // the image guide the bundle lists (the MCP schema names no op)
-    const guide = spawnSync(process.execPath, [bin, 'guide', 'image', '--json'], { encoding: 'utf8' })
+    const guide = spawnSync(process.execPath, [bin, 'guide', 'image', '--json'], {
+      encoding: 'utf8',
+    })
     expect(guide.status, guide.stderr).toBe(0)
     const ops = (JSON.parse(guide.stdout).detail.ops as { op: string }[]).map((o) => o.op)
     for (const op of wanted) expect(ops, op).toContain(op)
@@ -38,13 +40,22 @@ describe('the built package', () => {
     writeFileSync(join(dir, 'white.png'), PNG.sync.write(p))
     writeFileSync(
       join(dir, 'ops.json'),
-      JSON.stringify([{ op: 'levels', channels: [{ high: 128 }] }, { op: 'gaussianBlur', radius: 1 }]),
+      JSON.stringify([
+        { op: 'levels', channels: [{ high: 128 }] },
+        { op: 'gaussianBlur', radius: 1 },
+      ]),
     )
-    const r = spawnSync(process.execPath, [bin, 'image', 'apply', 'white.png', '--ops', 'ops.json', '--json'], {
-      cwd: dir,
-      encoding: 'utf8',
-    })
+    const r = spawnSync(
+      process.execPath,
+      [bin, 'image', 'apply', 'white.png', '--ops', 'ops.json', '--json'],
+      {
+        cwd: dir,
+        encoding: 'utf8',
+      },
+    )
     expect(r.status, r.stdout + r.stderr).toBe(0)
-    expect([...PNG.sync.read(readFileSync(join(dir, 'white.png'))).data.subarray(0, 4)]).toEqual([128, 128, 128, 255])
+    expect([...PNG.sync.read(readFileSync(join(dir, 'white.png'))).data.subarray(0, 4)]).toEqual([
+      128, 128, 128, 255,
+    ])
   }, 120_000)
 })
