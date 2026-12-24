@@ -4,7 +4,7 @@
 import type { ICellData } from '@univerjs/core'
 import { parseRange, formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
-import { sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
+import { sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
 import { replaceOccurrences } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { changesStructure } from '../edit-journal'
 import { indexedFormulaText } from '../formula-view'

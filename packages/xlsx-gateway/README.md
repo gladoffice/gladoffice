@@ -21,6 +21,7 @@ its Node functions through `#node`, which is `src/glad/node-browser.ts` in a bro
 
 - `src/gateway/`: OOXML readers and writers, one file per feature (`xlsx-*.ts`).
 - `src/domain/`: workbook model, DSL, pivots, formula shifting; `src/shared/`: edit schemas.
+- `src/glad/`: our own code beside the engine (`UPSTREAM.md`, Where a change of ours goes).
 
 ## Test
 

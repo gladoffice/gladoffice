@@ -17,8 +17,8 @@ import {
   type CellEdit,
 } from '../src/gateway/xlsx-gateway'
 import { normalizeOoxmlPartPrefix } from '../src/gateway/xlsx-namespace'
-import { NonCanonicalPart } from '../src/gateway/canonical-xml'
-import { workbookWithFullCalc } from '../src/gateway/formula-results'
+import { NonCanonicalPart } from '../src/glad/canonical-xml'
+import { workbookWithFullCalc } from '../src/glad/formula-results'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const STRICT = 'http://purl.oclc.org/ooxml/spreadsheetml/main'

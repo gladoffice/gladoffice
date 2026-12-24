@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 
-const GATEWAY = join(import.meta.dirname, '..', 'src', 'gateway')
+const FOLDERS = ['gateway', 'glad'].map((name) => join(import.meta.dirname, '..', 'src', name))
 /** files that build a whole new package from a template, not edit an existing part */
 const TEMPLATES = new Set(['csv-import.ts'])
 /** tags of the package's own XML a text anchor would miss in a prefixed part */
@@ -16,9 +16,12 @@ const ANCHOR =
 
 it('no gateway writer anchors on a literal workbook, relationships or content-types tag', () => {
   const found: string[] = []
-  for (const file of readdirSync(GATEWAY)) {
+  const files = FOLDERS.flatMap((folder) =>
+    readdirSync(folder).map((file) => ({ file, path: join(folder, file) })),
+  )
+  for (const { file, path } of files) {
     if (!file.endsWith('.ts') || TEMPLATES.has(file)) continue
-    readFileSync(join(GATEWAY, file), 'utf8')
+    readFileSync(path, 'utf8')
       .split('\n')
       .forEach((line, index) => {
         const code = line.trim()

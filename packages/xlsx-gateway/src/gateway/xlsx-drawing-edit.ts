@@ -24,7 +24,7 @@ import {
   type ParsedRelationship,
 } from './xlsx-sheets'
 import { holdsRelationships } from '@gladoffice/ooxml-repair/opc'
-import { PartNames } from './xlsx-part-names'
+import { PartNames } from '../glad/xlsx-part-names'
 
 export class VisualEditError extends Error {}
 

@@ -5,7 +5,7 @@
 // letter case (Open Packaging Conventions), so a name finds its stored entry spelled exactly,
 // else the first spelled otherwise; a relationship target finds it with its percent escapes
 // decoded, else as written (`Q1%20Sales.xml` stored literally).
-import { resolveRelTarget } from './xlsx-drawing-add'
+import { resolveRelTarget } from '../gateway/xlsx-drawing-add'
 
 export class PartNames {
   private readonly exact: ReadonlySet<string>

@@ -7,7 +7,7 @@ import {
   sameSheetName,
   scanSheetRanges,
   type SheetReference,
-} from '../gateway/sheet-references'
+} from '../glad/sheet-references'
 
 /**
  * Rewrites A1-style references in a formula after rows/columns shift, the way

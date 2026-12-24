@@ -20,7 +20,7 @@ import {
   type LayoutOperation,
   type StructuralOperation,
 } from './workbook-dsl'
-import { dedupeRows } from './dedupe'
+import { dedupeRows } from '../glad/dedupe'
 import {
   fillDisplayColor,
   normalizeStyleColor,

@@ -253,7 +253,7 @@ export async function createSheetsBridge(
     {
       original: Uint8Array
       originalGenerated: boolean
-      batch: import('@gladoffice/xlsx-gateway/gateway/formula-results').BatchCells
+      batch: import('@gladoffice/xlsx-gateway/glad/formula-results').BatchCells
     }
   >()
   const open = async (

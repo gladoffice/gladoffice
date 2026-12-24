@@ -12,7 +12,7 @@ import {
   definedNameMarkup,
   definedNameSpans,
   withoutEmptyWorkbookChild,
-} from './xlsx-workbook-xml'
+} from '../glad/xlsx-workbook-xml'
 
 export class DefinedNameError extends Error {}
 

@@ -6,7 +6,7 @@ import {
   spillsDynamicArray,
   withFutureFunctionMarkers,
 } from '@gladoffice/xlsx-gateway/gateway/future-functions'
-import { dynamicArrayMetadata } from '@gladoffice/xlsx-gateway/gateway/dynamic-array-metadata'
+import { dynamicArrayMetadata } from '@gladoffice/xlsx-gateway/glad/dynamic-array-metadata'
 
 describe('withFutureFunctionMarkers', () => {
   it('prefixes future functions for storage', () => {

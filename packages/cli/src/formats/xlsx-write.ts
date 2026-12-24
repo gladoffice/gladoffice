@@ -24,7 +24,7 @@ import {
   nextFreeRelationshipId,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
-import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { batchCells, batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'

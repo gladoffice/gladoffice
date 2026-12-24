@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { CellFormatPatch } from './workbook-dsl'
+import type { CellFormatPatch } from '../domain/workbook-dsl'
 
 /// Home → Cell Styles gallery: Excel's built-in named styles as format
 /// patches over the ordinary style pipeline (journal + copy-on-write save).

@@ -5,7 +5,7 @@
  * by" levels. Shared by the gateway's planner, the editor's range-level executor and the
  * CLI's sort with formulas, so all of them check and order alike.
  */
-import { columnIndex, parseRange } from './cell-address'
+import { columnIndex, parseRange } from '../domain/cell-address'
 
 /** Excel's sort levels: byColumn and at most 63 more */
 export const MAX_THEN_BY = 63

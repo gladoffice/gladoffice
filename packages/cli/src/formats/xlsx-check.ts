@@ -9,7 +9,7 @@ import {
 } from '@gladoffice/sheets-core/number-format-ids'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
+import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { createBufferEntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   FORMULA_REFERENCE_PATTERN,

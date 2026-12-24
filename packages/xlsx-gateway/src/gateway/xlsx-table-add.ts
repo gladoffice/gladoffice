@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { readRelationships } from '@gladoffice/ooxml-repair/opc'
-import { definedNameSpans } from './xlsx-workbook-xml'
+import { definedNameSpans } from '../glad/xlsx-workbook-xml'
 import { columnLabel } from '../domain/cell-address'
 import {
   allocatePartPath,

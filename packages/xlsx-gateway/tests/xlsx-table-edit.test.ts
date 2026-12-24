@@ -3,7 +3,7 @@
 // docs/spec/sheets-agent.md, A file's own tables, shapes and visuals.
 import { describe, expect, it } from 'vitest'
 import type { MutablePackage } from '../src/gateway/xlsx-drawing-add'
-import { applyTableEdits, TableEditError } from '../src/gateway/xlsx-table-edit'
+import { applyTableEdits, TableEditError } from '../src/glad/xlsx-table-edit'
 
 const SHEET = 'xl/worksheets/sheet1.xml'
 const TABLE = 'xl/tables/table1.xml'

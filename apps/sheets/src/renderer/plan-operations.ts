@@ -19,7 +19,7 @@ import {
 import { CHART_EDIT_TYPES, chartDataFromValues } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { seriesDataProblem } from '@gladoffice/sheets-core/chart-series'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
-import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
+import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
 import {
   type WorkbookOperation,
   workbookCommandBatchSchema,

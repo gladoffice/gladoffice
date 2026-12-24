@@ -44,7 +44,7 @@ import {
   type ShapeAdd,
 } from './xlsx-drawing-add'
 import { applyTableAdditions, type TableArea } from './xlsx-table-add'
-import { applyTableEdits, type TableEdit } from './xlsx-table-edit'
+import { applyTableEdits, type TableEdit } from '../glad/xlsx-table-edit'
 import type { PivotFilterDef } from '../domain/pivot-filters'
 import {
   applyPivotAdditions,
@@ -66,8 +66,8 @@ import {
   withoutSpans,
 } from '@gladoffice/ooxml-repair/opc'
 import { dropOldContent } from '@gladoffice/ooxml-repair/old-content'
-import { PartNames } from './xlsx-part-names'
-import { editOpenTag, insertWorkbookChild, workbookElements } from './xlsx-workbook-xml'
+import { PartNames } from '../glad/xlsx-part-names'
+import { editOpenTag, insertWorkbookChild, workbookElements } from '../glad/xlsx-workbook-xml'
 import type {
   ParsedRelationship,
   SheetAllocation,
@@ -75,15 +75,15 @@ import type {
   SheetElement,
 } from './xlsx-sheets'
 import { normalizeOoxmlPartPrefix } from './xlsx-namespace'
-import { worksheetCells } from './xlsx-worksheet-cells'
-import { canonicalKind, canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
+import { worksheetCells } from '../glad/xlsx-worksheet-cells'
+import { canonicalKind, canonicalPart, NonCanonicalPart, packagePart } from '../glad/canonical-xml'
 import {
   FormulaResultsError,
   STORED_TWICE,
   workbookParts,
   type WorkbookParts,
-} from './workbook-parts'
-import { dynamicArrayMetadata } from './dynamic-array-metadata'
+} from '../glad/workbook-parts'
+import { dynamicArrayMetadata } from '../glad/dynamic-array-metadata'
 import {
   attributeValue,
   readXmlTags,

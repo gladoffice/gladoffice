@@ -13,7 +13,7 @@ import {
   definedNameMarkup,
   definedNameSpans,
   withoutEmptyWorkbookChild,
-} from './xlsx-workbook-xml'
+} from '../glad/xlsx-workbook-xml'
 
 export class PageSetupError extends Error {}
 

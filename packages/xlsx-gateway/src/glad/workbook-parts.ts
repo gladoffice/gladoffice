@@ -15,7 +15,7 @@ import {
   NonCanonicalPart,
   relationshipTargets,
 } from './canonical-xml'
-import type { EntrySource } from './xlsx-gateway'
+import type { EntrySource } from '../gateway/xlsx-gateway'
 
 /** A part the save cannot process: the save fails with this message. */
 export class FormulaResultsError extends Error {

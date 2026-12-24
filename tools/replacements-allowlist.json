@@ -59,6 +59,6 @@
   "packages/xlsx-gateway/src/gateway/xlsx-page-setup.ts": 5,
   "packages/xlsx-gateway/src/gateway/xlsx-protection.ts": 1,
   "packages/xlsx-gateway/src/gateway/xlsx-table-add.ts": 5,
-  "packages/xlsx-gateway/src/gateway/xlsx-table-edit.ts": 1,
+  "packages/xlsx-gateway/src/glad/xlsx-table-edit.ts": 1,
   "packages/xlsx-gateway/src/gateway/xlsx-theme.ts": 1
 }

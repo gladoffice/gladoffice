@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { formulaResultsRemoved, SAVE_OPERATIONS } from '../src/gateway/formula-results'
+import { formulaResultsRemoved, SAVE_OPERATIONS } from '../src/glad/formula-results'
 import {
   applyCellEditsToXlsx,
   createBufferEntrySource,

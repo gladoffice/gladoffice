@@ -16,7 +16,7 @@ import {
   editOpenTag,
   withoutEmptyWorkbookChild,
   workbookElements,
-} from './xlsx-workbook-xml'
+} from '../glad/xlsx-workbook-xml'
 import {
   addOverride,
   addRelationship,
@@ -35,7 +35,7 @@ import {
   xmlElements,
   type XmlElementSpan,
 } from '@gladoffice/ooxml-repair/opc'
-import { PartNames } from './xlsx-part-names'
+import { PartNames } from '../glad/xlsx-part-names'
 
 /// Sheet-level workbook surgery: rename, add, and remove worksheets. Renames
 /// rewrite every qualified reference (other sheets' formulas, defined names,

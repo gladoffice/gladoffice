@@ -6,7 +6,7 @@
 /// allow-edit ranges (`<protectedRanges>`), same no-password rules.
 
 import { elementMarkup, setAttribute, withoutSpans } from '@gladoffice/ooxml-repair/opc'
-import { editOpenTag, insertWorkbookChild, workbookElements } from './xlsx-workbook-xml'
+import { editOpenTag, insertWorkbookChild, workbookElements } from '../glad/xlsx-workbook-xml'
 
 export class SheetProtectionError extends Error {}
 

@@ -6,14 +6,14 @@
 /// back into a plain range. Runs on the flushed worksheet XML, before new tables are added.
 /// Fail-closed: a table some formula, defined name or pivot reads by name, and one with parts
 /// of its own, is not removed.
-import { relsPathFor, resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
+import { relsPathFor, resolveRelTarget, type MutablePackage } from '../gateway/xlsx-drawing-add'
 import {
   parseRelationships,
   pivotCacheReadsFromTable,
   removePartOverrides,
   removeRelationshipById,
-} from './xlsx-sheets'
-import { areaToRef, escapeAttribute, parseRef, TABLE_REL_TYPE } from './xlsx-table-add'
+} from '../gateway/xlsx-sheets'
+import { areaToRef, escapeAttribute, parseRef, TABLE_REL_TYPE } from '../gateway/xlsx-table-add'
 
 export class TableEditError extends Error {}
 

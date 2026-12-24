@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { elementMarkup, readRelationships } from '@gladoffice/ooxml-repair/opc'
-import { appendToWorkbookChild, workbookElements } from './xlsx-workbook-xml'
+import { appendToWorkbookChild, workbookElements } from '../glad/xlsx-workbook-xml'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { columnLabel } from '../domain/cell-address'
 import { shortDateNumFmtId } from '../shared/short-date'
@@ -17,7 +17,7 @@ import {
   resolveRelTarget,
   type MutablePackage,
 } from './xlsx-drawing-add'
-import { PartNames } from './xlsx-part-names'
+import { PartNames } from '../glad/xlsx-part-names'
 import { parseSheetElements } from './xlsx-sheets'
 import { StylesheetEditor } from './xlsx-styles'
 

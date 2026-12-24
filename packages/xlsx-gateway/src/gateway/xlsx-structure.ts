@@ -23,9 +23,9 @@ import {
   scanSheetRanges,
   splitSheetLocation,
   type SheetReference,
-} from './sheet-references'
-import { moveAddress, moveReferences, type RangeMove } from './xlsx-move-range'
-import { editDefinedNameBodies } from './xlsx-workbook-xml'
+} from '../glad/sheet-references'
+import { moveAddress, moveReferences, type RangeMove } from '../glad/xlsx-move-range'
+import { editDefinedNameBodies } from '../glad/xlsx-workbook-xml'
 
 // the one sheet-reference reader (gateway, CLI and the renderer's journal)
 export {
@@ -35,7 +35,7 @@ export {
   renameSheetInLinkTarget,
   renameSheetInLocation,
   splitSheetLocation,
-} from './sheet-references'
+} from '../glad/sheet-references'
 
 /// Excel grid bounds, mirrored from gateway/xlsx-gateway.ts: importing them
 /// would close a cycle, and this file already needs the row count to clamp.

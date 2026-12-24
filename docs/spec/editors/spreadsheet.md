@@ -1734,7 +1734,7 @@ user's reach the print, but not with fit to pages`.
     (CT_Workbook: after `sheets`, `functionGroups`, `externalReferences` and
     `definedNames`, before `oleSize` and the rest). A save that changes only formatting
     or metadata keeps every `<v>` byte for byte. The function is the gateway's
-    `formulaResultsRemoved` (`packages/xlsx-gateway/src/gateway/formula-results.ts`),
+    `formulaResultsRemoved` (`packages/xlsx-gateway/src/glad/formula-results.ts`),
     used by the editor's save (`apps/sheets/src/web/bridge.ts`, after the last phase of a
     save, recovery captures included; a split save remembers whether its first phase
     changed values, and forgets it when the session closes) and by every xlsx the CLI
@@ -1755,7 +1755,7 @@ user's reach the print, but not with fit to pages`.
   - **Canonical parts, or no save (round 12, coordinator decision after Codex review
     11).** Every part a save touches (the workbook, its relationships, the package's
     relationships and every worksheet) is read through one strict tokenizer,
-    `canonicalPart` (`packages/xlsx-gateway/src/gateway/canonical-xml.ts`, on the tag
+    `canonicalPart` (`packages/xlsx-gateway/src/glad/canonical-xml.ts`, on the tag
     reader `@gladoffice/platform/xml-tag`). It either gives the part's canonical spelling or
     refuses. Canonical: an XML declaration at the start and nothing else of the kind (no
     comment, processing instruction or DOCTYPE in the part); no SpreadsheetML element at any
@@ -1843,7 +1843,7 @@ user's reach the print, but not with fit to pages`.
     is resolved through the same tokenizer and one resolver (`relationshipTargets`), and
     every lookup of the workbook, its worksheets and a sheet's part (the planner, the
     cross-sheet pass, the removal pass, sheet renames) goes through one function,
-    `workbookParts` (`packages/xlsx-gateway/src/gateway/workbook-parts.ts`): relationship
+    `workbookParts` (`packages/xlsx-gateway/src/glad/workbook-parts.ts`): relationship
     types match exactly (Transitional or Strict `officeDocument` and `worksheet`, never by
     suffix) and a sheet's id is read in the Office relationships namespace under whatever
     prefix binds it, never by the spelling `r:id` (a hand-written part that declares no
@@ -1939,7 +1939,7 @@ user's reach the print, but not with fit to pages`.
     value written inside the old spill is outside every range when the reopened file is
     saved again. Any other array (no `cm`, or one not marked dynamic) and a data table keep their extents.
     One reader (`dynamicArrayMetadata`,
-    `packages/xlsx-gateway/src/gateway/dynamic-array-metadata.ts`) reads the metadata
+    `packages/xlsx-gateway/src/glad/dynamic-array-metadata.ts`) reads the metadata
     part for the planner, which puts the first record marked dynamic on a new spill anchor
     (never a fixed array's record before it), and for the removal pass. The part is read
     as it is, never rewritten (a comment or a vendor extension stays), with namespaces

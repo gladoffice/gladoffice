@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '../shared/shape-types'
-import { CELL_STYLE_PRESETS } from './cell-styles'
+import { CELL_STYLE_PRESETS } from '../glad/cell-styles'
 import { OOXML_ICON_SET_NAMES } from '../gateway/xlsx-cf'
 import {
   columnIndex,
@@ -12,9 +12,9 @@ import {
   parseRange,
   rangeCellCount,
 } from './cell-address'
-import { replaceOccurrences } from './occurrences'
+import { replaceOccurrences } from '../glad/occurrences'
 import { computeSortChanges } from './sort-range'
-import { MAX_THEN_BY, sortKeys, sortKeysLabel } from './sort-keys'
+import { MAX_THEN_BY, sortKeys, sortKeysLabel } from '../glad/sort-keys'
 import {
   describeStyleColor,
   normalizeStyleColor,
