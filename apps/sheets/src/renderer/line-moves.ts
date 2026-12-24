@@ -270,6 +270,20 @@ function moveValidations(
   return { redos, undos }
 }
 
+/** Rows deleted around rows a filter hides: Univer takes the notes of these for deleted too. What
+ *  is not deleted is left to the note plugin's second pass. */
+function onlyDeletedNotes(undos: readonly IMutationInfo[], hidden: (row: number) => boolean) {
+  type Params = { note?: { id: string }; noteId?: string; row?: number }
+  const deleted = undos.flatMap(({ params }) => {
+    const { note, row } = params as Params
+    return note && row !== undefined && !hidden(row) ? note.id : []
+  })
+  return ({ id, params }: IMutationInfo) => {
+    const { note, noteId = note?.id } = params as Params
+    return !NOTE_MUTATIONS.has(id) || (!('newPosition' in params!) && deleted.includes(noteId!))
+  }
+}
+
 const isRule = ({ id }: IMutationInfo): boolean => CF_MUTATIONS.has(id) || DV_MUTATIONS.has(id)
 const isMark = (info: IMutationInfo): boolean =>
   isRule(info) ||
@@ -318,8 +332,13 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
         )
       if (validations) add(moveValidations(validations, unitId, sheet, move!))
     }
+    const losesRows = move?.kind === 'delete' && move.axis === 'row'
+    const sheet = losesRows && sheets.find((one) => one.getName() === move.sheet)
+    const counts = sheet
+      ? onlyDeletedNotes(result.undos, (row) => sheet.getRowFiltered(row))
+      : () => true
     const others = (list: IMutationInfo[] | undefined) =>
-      (list ?? []).filter((mutation) => !isRule(mutation))
+      (list ?? []).filter((mutation) => !isRule(mutation) && counts(mutation))
     const all = {
       preRedos: others(result.preRedos),
       redos: [...others(result.redos), ...rules.redos],

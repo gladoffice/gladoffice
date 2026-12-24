@@ -2768,6 +2768,8 @@ saves its drawing and undoes`;
   reads `#REF!`; a filter whose header row is deleted goes and shows the rows it hid; a break on
   a deleted line goes. An insert that would push content past the last row or column is
   refused, one that pushes only formats is not. An array formula cut in two is refused too.
+  Rows deleted around rows a filter hides leave these their notes
+  (`rows deleted around rows a filter hides leave the notes of these`).
   Every note goes to its new cell before the editor's list of notes is written, so notes with
   the same words keep each its own look and picture. Acceptance (`move-sheet.test.ts` and
   `move-save.test.ts` in the gateway):
