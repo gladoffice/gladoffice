@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Escaped-quote lexer fix. Univer's LexerTreeBuilder._nodeMaker emits
  * one sequence slot for the two characters of an escaped quote ("") inside a

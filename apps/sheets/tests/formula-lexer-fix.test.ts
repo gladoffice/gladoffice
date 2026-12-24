@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { LexerTreeBuilder, sequenceNodeType } from '@univerjs/engine-formula'
 import { describe, expect, it } from 'vitest'
 
