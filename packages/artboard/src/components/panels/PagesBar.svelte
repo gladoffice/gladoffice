@@ -9,12 +9,13 @@
     addScene,
     clickFormatBackground,
     deletePageWithUndo,
+    toastWithUndo,
     insertElements,
     newPageAfter,
     pickBackgroundPicture,
   } from '../actions'
   import { newComment } from '../canvas/contextMenu'
-  import { showContextMenu, toast } from '../overlays.svelte'
+  import { showContextMenu } from '../overlays.svelte'
   import { sectionRanges } from '../../sections/sections'
   import { copiedSlides } from '../../store/slideClipboard'
   import { createImage } from '../../utils/factory'
@@ -222,7 +223,7 @@
     if (!indexes.length || indexes.length >= editor.doc.pages.length) return
     if (indexes.length === 1) return deletePageWithUndo(indexes[0]!)
     editor.deletePages(indexes)
-    toast(t('Slides deleted'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
+    toastWithUndo(t('Slides deleted'))
   }
 
   // the rail moves with ↑/↓ and keeps the current slide in view; Ctrl+C, X and V copy,

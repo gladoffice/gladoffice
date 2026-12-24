@@ -489,6 +489,11 @@ class EditorStore {
     return true
   }
 
+  /** the document Undo goes back to now: another one means another step */
+  get undoTarget(): ArtboardDocument | undefined {
+    return this.#gestureChanged ? this.#gestureStart! : this.past.at(-1)
+  }
+
   /** a gesture still open (Edit Points, Crop, a drag) that has changed something */
   get #gestureChanged(): boolean {
     return this.doc !== this.#gestureStart && !!this.#gestureStart
