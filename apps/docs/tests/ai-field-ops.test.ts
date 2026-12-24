@@ -9,7 +9,8 @@ import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-co
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
-import { evaluateIf, formatFieldDate, formatSeqNumber } from '@gladoffice/docs-core/ai/field-ops'
+import { evaluateIf, formatSeqNumber } from '@gladoffice/docs-core/ai/field-ops'
+import { formatFieldDate } from '@gladoffice/docs-core/editor/date-field'
 
 beforeAll(() => loadMoreOps())
 

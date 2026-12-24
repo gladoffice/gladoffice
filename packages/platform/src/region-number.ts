@@ -15,10 +15,6 @@ export interface RegionMarks {
   readonly group: string
 }
 
-/** A region's main language with the region (`de-CH`); throws for a code that is none. */
-export const regionLocale = (region: string): string =>
-  `${new Intl.Locale(`und-${region}`).maximize().language}-${region}`
-
 export function regionMarks(locale: string): RegionMarks {
   const parts = new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).formatToParts(1234567.5)
   const mark = (type: string) => parts.find((part) => part.type === type)?.value

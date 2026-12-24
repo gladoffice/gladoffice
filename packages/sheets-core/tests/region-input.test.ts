@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files
 import { afterEach, expect, it } from 'vitest'
-import { readNumber, regionLocale, regionMarks } from '@gladoffice/platform/region-number'
+import { regionLocale } from '@gladoffice/platform/region'
+import { readNumber, regionMarks } from '@gladoffice/platform/region-number'
 import { displayText } from '../src/display-text'
 import { regionFormats, useRegionFormats } from '../src/region-formats'
 import { regionValue } from '../src/region-input'

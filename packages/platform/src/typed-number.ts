@@ -2,14 +2,8 @@
 // The numbers of the chart tables, read and shown as Settings › Region writes them
 // (docs/spec/shell.md, Settings › Region). Sheets reads its cells with region-number.ts alone.
 import { asciiDigits } from './digits'
-import { region } from './region'
-import {
-  readAmount,
-  readNumber,
-  regionLocale,
-  regionMarks,
-  type RegionMarks,
-} from './region-number'
+import { region, regionLocale } from './region'
+import { readAmount, readNumber, regionMarks, type RegionMarks } from './region-number'
 
 let current: { code: string; marks: RegionMarks } | undefined
 

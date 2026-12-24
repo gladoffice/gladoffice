@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/shell.md, Settings › Region (owner decision, 2026-12-07)
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { learnSystemRegion, paperForRegion, region, REGION_KEY } from '../src/region'
+import {
+  learnSystemRegion,
+  paperForRegion,
+  region,
+  REGION_KEY,
+  regionLocale,
+  writtenDate,
+} from '../src/region'
 import {
   chooseDefaultPaper,
   chooseRegion,
@@ -173,4 +180,25 @@ it('Region default follows the region', () => {
   expect(PAPER_SIZES.map((paper) => paper.key)).toEqual(
     expect.arrayContaining(['a4', 'letter', 'legal', 'a5', 'b5', 'executive']),
   )
+})
+
+it("a written date is Gregorian with Latin digits, in the document's language or the Region's", () => {
+  browser(['en-US'])
+  const date = new Date(2026, 11, 24, 9, 34, 5)
+  const inRegion = (code: string) => {
+    stored.set(REGION_KEY, code)
+    return writtenDate(date)
+  }
+  expect(regionLocale('CH')).toBe('de-CH')
+  expect(['US', 'DE', 'TH', 'IR'].map(inRegion)).toEqual([
+    '12/24/2026',
+    '24.12.2026',
+    '24/12/2026',
+    '2026/12/24',
+  ])
+  // the document's own language comes first; one Intl refuses gives the Region's
+  expect(writtenDate(date, { dateStyle: 'long' }, 'fr-FR')).toBe('24 décembre 2026')
+  expect(writtenDate(date, {}, 'x-none')).toBe('2026/12/24')
+  // a plain space before AM, which every font has
+  expect(writtenDate(date, { timeStyle: 'short' }, 'en-US')).toBe('9:34 AM')
 })
