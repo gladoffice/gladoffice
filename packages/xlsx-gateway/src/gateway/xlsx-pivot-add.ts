@@ -375,6 +375,12 @@ async function readSourceRows(
     return []
   }
   const sharedStrings = await readPivotSharedStrings(pkg)
+  // found once: a search of the whole sheet for each cell takes minutes on a long source
+  const cells = new Map<string, string>()
+  for (const [cell, address] of worksheetXml.matchAll(
+    /<c\b[^>]*?\br="([A-Z]+\d+)"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g,
+  ))
+    cells.set(address!, cell)
 
   const { startRow, startColumn, endRow, endColumn } = addition.sourceArea
   // Row 0-indexed in PivotArea; row 0 is the header → data starts at row 1
@@ -383,7 +389,7 @@ async function readSourceRows(
     const row: SourceValue[] = []
     for (let c = startColumn; c <= endColumn; c++) {
       const address = `${columnLabel(c)}${r + 1}`
-      row.push(extractCellValue(worksheetXml, address, sharedStrings))
+      row.push(extractCellValue(cells.get(address) ?? '', address, sharedStrings))
     }
     rows.push(row)
   }
