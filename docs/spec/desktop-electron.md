@@ -388,7 +388,10 @@ connection and no name lookup`.
 - **Fuses** (`@electron/fuses`, set at packaging): `RunAsNode` off,
   `EnableNodeOptionsEnvironmentVariable` off, `EnableNodeCliInspectArguments` off,
   `EnableEmbeddedAsarIntegrityValidation` on, `OnlyLoadAppFromAsar` on,
-  `EnableCookieEncryption` on, `GrantFileProtocolExtraPrivileges` off.
+  `EnableCookieEncryption` on, `GrantFileProtocolExtraPrivileges` off. Setting them breaks the
+  signature Electron's arm64 macOS build comes with, and macOS ends such an app at its start, so
+  the build signs it ad hoc again (`resetAdHocDarwinSignature`); a Developer ID signature
+  replaces that one.
 - **Drag and drop.** Chromium delivers dropped files as `File` objects on every system,
   Wayland included. `pathOf(file)` in the preload calls `webUtils.getPathForFile`; the main
   process grants that path, so a dropped file saves in place like an opened one. The page

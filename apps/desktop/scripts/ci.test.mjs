@@ -96,6 +96,35 @@ test('desktop CI runs script regressions and full locked native tests before pac
     assert.doesNotMatch(gate, /continue-on-error:|if:/)
 })
 
+// the web build needs all of the macOS runner's memory
+test('the macOS job takes its web build from Linux and starts the unsigned app', () => {
+  const web = workflow.split(/^ {2}web:\s*$/m)[1]?.split(/^ {2}\S/m)[0] ?? ''
+  assert.match(web, /if: inputs\.systems == 'macos'\n {4}runs-on: ubuntu-latest/)
+  assert.match(web, /node apps\/desktop\/scripts\/app-web\.mjs --desktop/)
+  assert.match(step('The web build made on Linux'), /if: runner\.os == 'macOS'/)
+  assert.match(step('Web build for the app'), /if: runner\.os != 'macOS'/)
+  // Smart Denoise's model and the text recognition's language data, which the native tests read
+  assert.match(
+    step('Setup with every pack'),
+    /packs: \$\{\{ runner\.os == 'macOS' && 'denoise,pdf' \|\| 'all' \}\}/,
+  )
+  // the web job is skipped for the other systems, whose desktop jobs still run
+  assert.match(
+    desktop,
+    /needs: \[plan, web\]\n[^\n]*\n {4}if: \$\{\{ !failure\(\) && !cancelled\(\) \}\}/,
+  )
+  assert.ok(position('scripts/package.mjs') < position('name: Start the macOS app'))
+  // the bundle is named after electron-builder.json's executableName, not its productName
+  assert.match(
+    step('Start the macOS app'),
+    /launch-check\.mjs .*\/mac-arm64\/gladoffice\.app\/Contents\/MacOS\/gladoffice$/m,
+  )
+  assert.match(
+    step('Desktop smoke and OS checks'),
+    /mac-arm64\/gladoffice\.app\/Contents\/Resources/,
+  )
+})
+
 test('desktop CI rejects native Clippy warnings on all targets before packaging', () => {
   const clippy = step('Lint native desktop code')
   assert.match(clippy, /^\s*rustup component add clippy\s*$/m)
@@ -146,8 +175,11 @@ test('desktop CI runs the electron E2E project on Linux under Xvfb and the smoke
   assert.match(smoke, /if: runner\.os != 'Linux'/)
   assert.match(
     smoke,
-    /bunx playwright test -c e2e\/desktop\/playwright\.config\.ts --project=electron probe\.spec\.ts mp4\.spec\.ts\n/,
+    /bunx playwright test -c e2e\/desktop\/playwright\.config\.ts --project=electron probe\.spec\.ts mp4\.spec\.ts native\.spec\.ts\n/,
   )
+  // native.spec.ts skips without the package's resources
+  for (const run of [e2e, smoke])
+    assert.match(run, /GLADOFFICE_PACKAGED_RESOURCES: \.cache\/desktop-out\//)
   // the development build both drive: the bundle, the addon and the web build
   for (const run of ['Desktop E2E', 'Desktop smoke and OS checks'])
     assert.ok(position('electron:build') < position(`name: ${run}\n`), run)
