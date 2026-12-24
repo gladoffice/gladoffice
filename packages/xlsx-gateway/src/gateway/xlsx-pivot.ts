@@ -81,6 +81,7 @@ export interface PivotDataField {
 }
 
 export interface PivotDefinition {
+  readonly name?: string | undefined
   readonly outputRef: string
   readonly firstDataRow: number
   readonly firstDataCol: number
@@ -207,6 +208,8 @@ export function parsePivotDefinition(
 
   const location = firstElement(pivotTableXml, 'location')
   if (!location) throw new PivotParseError('pivotTable part has no location element.')
+  const root = /<pivotTableDefinition\b[^>]*>/.exec(pivotTableXml)?.[0] ?? ''
+  const name = decodeEntities(attr(root, 'name') ?? '')
   const outputRef = attr(location, 'ref')
   if (!outputRef) throw new PivotParseError('pivotTable location has no ref.')
   const firstDataRow = Number(attr(location, 'firstDataRow') ?? '1')
@@ -475,6 +478,7 @@ export function parsePivotDefinition(
   }
 
   return {
+    name,
     outputRef,
     firstDataRow,
     firstDataCol,

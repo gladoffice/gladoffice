@@ -623,6 +623,24 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(names).toEqual(['Sales', 'Table1'])
   })
 
+  it('a table gets a name that no table and no defined name has, in any case', async () => {
+    const out = await book(tempDir())
+    const define = (name: string) => ({ op: 'addDefinedName', name, ref: 'sales!$A$1:$A$4' })
+    expect((await apply(out, [define('TABLE1')])).code).toBe(0)
+    expect((await apply(out, [{ op: 'addTable', range: 'A1:B4' }])).code).toBe(0)
+    const tables = [...(await parts(out)).entries()].filter(([k]) => k.startsWith('xl/tables/'))
+    expect(tables.map(([, v]) => /displayName="([^"]+)"/.exec(v)![1])).toEqual(['Table2'])
+    for (const op of [
+      { op: 'addTable', range: 'C1:C4', name: 'table2' },
+      { op: 'addTable', range: 'C1:C4', name: 'table1' },
+      define('table2'),
+    ]) {
+      const refused = await apply(out, [op])
+      expect(refused.code).toBe(1)
+      expect(refused.json().message).toContain('already exists')
+    }
+  })
+
   it('manages defined names, protection and sheet tabs', async () => {
     const dir = tempDir()
     const out = await book(dir)

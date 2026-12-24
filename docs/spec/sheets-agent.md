@@ -100,6 +100,18 @@ the cleared cells in its result, not in a toast`.
   table is refused, and `setFilterCriteria` on a sheet whose only filter is a table's
   says that table filters cannot be set yet. Such a batch used to leave the workbook
   unsaveable (recovery and Save As failed).
+- **Names of new tables and PivotTables.** Without a name a table is Table1, Table2, … and a
+  PivotTable Pivot1, Pivot2, … (PivotTable1, … in `sheet apply`): the first that is free
+  (`@gladoffice/sheets-core/free-name`). Taken are the names of the file and of the session, in any
+  case; a table and a defined name never share one, PivotTables have a list of their own. A name that
+  is given and taken is refused at once, for a defined name too, also from Name Manager. Until
+  2026-12-24 only the session's names counted, so a table made in a file with a Table1 left the
+  workbook unsaveable. A copied sheet's tables are named by the save (`Sales_2`), after the tables
+  made in the session. Acceptance (`apps/sheets/tests/workbook-names.test.ts`): `a table made in a
+file that has a Table1 gets the next free name, and the file saves`, the same for a PivotTable,
+  `a name of the user that is taken is refused where it is given`; `sheet apply`
+  (`packages/cli/tests/xlsx-gateway-ops.test.ts`): `a table gets a name that no table and no defined
+name has, in any case`.
 - Deleting rows or columns is never refused for a formula: one that reads only deleted cells
   becomes `#REF!`, as in Excel, in the grid and in the saved file (decision 2026-12-24).
 - `formatRange` alignment maps to the grid's own values (`right` is the facade's

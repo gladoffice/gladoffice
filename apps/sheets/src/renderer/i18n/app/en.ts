@@ -373,7 +373,7 @@ export const en = {
   appPictureInserted: 'Image inserted — written into the file on save (⌘S).',
   appTableNeedsRows: 'A table needs a header row plus at least one data row.',
   appTableTooWide: 'A table can span at most 1,000 columns.',
-  appTableNameUsed: 'Table name "{name}" was already used this session.',
+  appTableNameUsed: 'There is already a table or name called "{name}" in this workbook.',
   appTableOverlapsSession: 'The range overlaps table "{name}" created this session.',
   appTableOverlapsFilter:
     "The range overlaps the sheet's auto-filter ({range}) — turn the filter off first; the table brings its own filter buttons.",
@@ -397,7 +397,7 @@ export const en = {
     'The PivotTable would overlap its source data. Choose another destination cell.',
   appPivotOverlapExisting: 'The pivot output would overlap an existing pivot on the target sheet.',
   appPivotOverlapSession: 'The pivot output would overlap pivot "{name}" created this session.',
-  appPivotNameUsed: 'Pivot name "{name}" was already used this session.',
+  appPivotNameUsed: 'There is already a PivotTable called "{name}" in this workbook.',
   appActiveCellFallback: 'the active cell',
   appFormulaStartsEquals: 'A formula starts with "=".',
   appUnbalancedParens: 'Unbalanced parentheses — finish the arguments.',
