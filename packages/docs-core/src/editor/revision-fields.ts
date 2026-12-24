@@ -6,6 +6,27 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 /** transactions carrying this meta are never recorded as revisions */
 export const TRACK_IGNORE = 'trackIgnore'
 
+export interface RevisionRange {
+  from: number
+  to: number
+  kind:
+    | 'ins'
+    | 'del'
+    | 'both'
+    | 'pPrChange'
+    | 'moveFrom'
+    | 'moveTo'
+    | 'rPrChange'
+    | 'rowIns'
+    | 'rowDel'
+    | 'cellIns'
+    | 'cellDel'
+    | 'blockIns'
+    | 'blockDel'
+  author: string
+  date?: string
+}
+
 export const TRACKED_FORMAT_MARKS = new Set([
   'bold',
   'italic',

@@ -14,7 +14,6 @@ import type { FontEmbedSetting, FontEmbedState } from './font-embed'
 import type { DirectoryHandleLike } from './directory-handle'
 import type { NewerFormat } from './newer-format'
 import type { FrontSignal } from './front'
-import type { AgentHost } from './agent-host'
 export type * from './agent-host'
 
 export type EditorKind =
