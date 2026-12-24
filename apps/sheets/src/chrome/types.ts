@@ -177,6 +177,8 @@ export interface ChromeActions {
   /// and TSV are null without an active sheet; a workbook still loading gives `{ loading }`.
   /// `sheet`: the PDF of that sheet, made the active one first.
   pdfExportRequest(sheet?: string): Promise<PdfExportRequest | string | { loading: string }>
+  /// The sheets with something to print, in tab order; null while the workbook is opening.
+  pdfSheets(): Promise<{ shown: string[]; hidden: string[] } | null>
   csvExportRequest(format?: 'csv' | 'tsv'): Promise<WorkbookExportCsvRequest | string | null>
   /// Save As CSV, TSV or JSON: the request (JSON's writer loads on use), or why not, under
   /// a status that paints first. `source`: the text the tab opened from (JSON for a JSON

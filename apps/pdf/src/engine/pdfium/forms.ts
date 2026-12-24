@@ -271,6 +271,23 @@ function withWidget<T>(
   }
 }
 
+/** What a field shows on its page, as text; '' for a hidden one, a password or a button. */
+export function shownText(doc: PdfDocument, pageIndex: number, field: FormField): string {
+  const { index, type, flags, checked, options = [], value } = field;
+  return withWidget(doc, pageIndex, index, (annot) => {
+    // Invisible, Hidden and NoView
+    if (doc.m.FPDFAnnot_GetFlags(annot) & (1 | 2 | 32)) return '';
+    // the Office converter's marks
+    if (type === FIELD.CHECKBOX) return checked ? '☒' : '☐';
+    if (type === FIELD.RADIOBUTTON) return checked ? '◉' : '○';
+    if (type === FIELD.LISTBOX)
+      return options.flatMap((option) => (option.selected ? option.label : [])).join('\n');
+    if (type === FIELD.COMBOBOX) return value;
+    if (type !== FIELD.TEXTFIELD || flags & FIELD_FLAG.PASSWORD) return '';
+    return formattedNumber(value, fieldScript(doc, annot, AACTION.FORMAT));
+  });
+}
+
 function setOptions(doc: PdfDocument, annot: number, options: string[]): void {
   const m = doc.m;
   if (options.length === 0) return;

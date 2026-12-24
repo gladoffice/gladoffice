@@ -143,7 +143,10 @@ contract around a small editor host: selection capture, one active run,
 serialized calls, catalog check, error sanitizing and run bookkeeping. The host
 supplies the prompt, the tools (given the run's captured selection, so an editor
 can offer a narrower catalog for a selection), document text, selection, tool
-execution and `undoRun`. A tool reports progress with `run.progress({ done, total })`;
+execution and `undoRun`. The module loads with the editor's surface, on the first agent call
+(only Code and PDF open with theirs); what an opening needs of it is apart: the edits' count
+(`/document-edits`) and the refusal an export throws (`AgentSurfaceError`, in `/errors`).
+A tool reports progress with `run.progress({ done, total })`;
 the helper hands each report to the running call's `onProgress`. Every editor uses it: Code & Text, the artboard editors,
 Docs, Sheets and PDF ([pdf-agent.md](pdf-agent.md)).
 
