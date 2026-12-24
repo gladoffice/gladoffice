@@ -2,9 +2,11 @@
 import { readFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test'
+import type { Editor } from '@tiptap/core'
 import JSZip from 'jszip'
 import { writeWav } from '../../packages/audio-core/src/wav'
 import { withWavLabels } from '../../packages/audio-core/src/wav-labels'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import {
   closeActive,
   editor,
@@ -401,6 +403,8 @@ test('a compressed MusicXML file opens for the first time offline once the insta
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
 // docs/spec/shell.md, Idle preload of the main editors: the .docx save worker imports its
 // field check and OOXML repair on every save, which must be in Docs' offline copy
 test("a first offline DOCX save finds the save worker's own lazy chunks in the offline copy", async ({
@@ -420,6 +424,37 @@ test("a first offline DOCX save finds the save worker's own lazy chunks in the o
   const { strFromU8, unzipSync } = await import('fflate')
   const body = strFromU8(unzipSync(new Uint8Array(bytes))['word/document.xml']!)
   expect(body).toContain('Saved offline for the first time')
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
+// docs/spec/docs-source-roundtrip.md, Written too often: more fields written than the file had,
+// so the save worker asks the page what the document gained
+test('a .docx with a copied field saves for the first time offline', async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'docs'))) return
+  const run = (inner: string) => `<w:r>${inner}</w:r>`
+  const mark = (type: string) => run(`<w:fldChar w:fldCharType="${type}"/>`)
+  const bytes = await buildDocx({
+    bodyXml: `<w:p>${run('<w:t xml:space="preserve">Dear </w:t>')}${mark('begin')}${run(
+      '<w:instrText xml:space="preserve"> MERGEFIELD Name </w:instrText>',
+    )}${mark('separate')}${run('<w:t>Ann</w:t>')}${mark('end')}</w:p>`,
+  })
+  await dropFile(page, 'letter.docx', bytes, DOCX_MIME)
+  const text = (await editor(page, 'docs')).locator('.editor-scroll .tiptap').first()
+  await expect(text).toHaveText('Dear Ann')
+  await text.evaluate(() => {
+    const { view, state } = (window as Window & { __gladofficeDocs?: { editor: Editor } })
+      .__gladofficeDocs!.editor
+    view.dispatch(state.tr.insert(state.doc.content.size, state.doc.child(0)))
+  })
+  await expect(text).toHaveText('Dear AnnDear Ann')
+  const saved = await saveDownload(page, testInfo, 'letter-offline.docx', 'docx')
+  const { strFromU8, unzipSync } = await import('fflate')
+  const body = strFromU8(unzipSync(new Uint8Array(saved.bytes))['word/document.xml']!)
+  expect(body.split('MERGEFIELD Name')).toHaveLength(3)
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
@@ -493,7 +528,6 @@ test('a new deck exports to PowerPoint for the first time offline', async ({
 // and the stale check of a shown 3D picture, are in Docs' offline copy; three.js is not, so a
 // stale poster stays as it is offline. The fixture is docs-core's own save of a picture made by
 // packages/docs-core/tests/model3d-helpers.ts (`pictureNode`, its tiny GLB), with a raster
-const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const model3dDocx = readFileSync(resolve(repoRoot, 'e2e/fixtures/docs/model3d-picture.docx'))
 for (const poster of ['drawn for its camera', 'stale'] as const) {
   test(`a .docx with a 3D picture whose poster is ${poster} opens and saves for the first time offline`, async ({

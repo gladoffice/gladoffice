@@ -311,6 +311,8 @@ describe('the recovery copy', () => {
           saveBlocks: plan.saveBlocks,
           options: {},
           pmJson,
+          heldFields: [],
+          addedFields: () => null,
           chartPatches: [],
           recovery,
         })

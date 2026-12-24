@@ -579,7 +579,14 @@ bytes written. Keywords are read case-insensitively (`eq` is EQ).
   paragraph (each half of a result split with Enter is a field) and both as opened and as saved,
   only when there is such a code. A document that gained a block, a box's field or an equation
   number, which may hold fields the count does not see, is not checked for this; XE, TA, TC, TOC,
-  EQ and links are left out, as the document holds them as marks, links and equations.
+  EQ and links are left out, as the document holds them as marks, links and equations. In the
+  app the check runs in the save worker, which has neither the document's text nor the editor's
+  converter: the page sends the codes the document holds with every save, and what it gained only
+  when the worker asks (`apps/docs/tests/docx-build-off-thread.test.ts`: `a copied field saves, the
+worker asking the page what the document gained`, `a field the writer loses or writes twice
+refuses`, `two saves at once each get the answer to their own question`;
+  `e2e/web/offline.spec.ts`: `a first offline DOCX save finds the save worker's own lazy chunks in
+the offline copy`, `a .docx with a copied field saves for the first time offline`).
 - **Fast path.** A part whose text holds none of `fldChar`, `fldSimple` or `instrText` is not
   read further; a file with none of them is not compared at all, bytes written as read are
   not unpacked, and a part written byte for byte as read is passed over.

@@ -185,10 +185,13 @@ export function heldFields(node: PmNode, seen = new Set<unknown>(), all = false)
   ]
 }
 
-/** how many more fields of a code `now` may be written with than `opened` was read with: by
- * paragraph, as each half of a result split with Enter is a field; any number when it has more
- * blocks, boxes or labels with fields of their own */
-export function addedFields(now: PmNode, opened: PmNode): (code: string) => number {
+/** how many more fields of each code a document may be written with than it was read with; null:
+ * any number. Plain data, as the save worker is sent it */
+export type AddedFields = Map<string, number> | null
+
+/** what `now` gained since `opened`: by paragraph, as each half of a result split with Enter is a
+ * field; any number when it has more blocks, boxes or labels with fields of their own */
+export function addedFields(now: PmNode, opened: PmNode): AddedFields {
   const byParagraph = (node: PmNode): string[] => {
     const kids = node.content ?? []
     return [
@@ -198,10 +201,11 @@ export function addedFields(now: PmNode, opened: PmNode): (code: string) => numb
   }
   const own = (doc: PmNode) =>
     JSON.stringify(doc).split(/docProtected|mathTypeFieldXml|"instrField":"/).length
-  if (own(now) > own(opened)) return () => Infinity
-  const [a, b] = [byParagraph(now), byParagraph(opened)]
-  const count = (codes: string[], code: string) => codes.filter((c) => c === code).length
-  return (code) => count(a, code) - count(b, code)
+  if (own(now) > own(opened)) return null
+  const gained = new Map<string, number>()
+  for (const code of byParagraph(now)) gained.set(code, (gained.get(code) ?? 0) + 1)
+  for (const code of byParagraph(opened)) gained.set(code, (gained.get(code) ?? 0) - 1)
+  return gained
 }
 
 /** fields the document holds as a mark, a link or an equation, whose copies it does not count */
@@ -230,7 +234,7 @@ export function checkFields(
   source: Uint8Array,
   written: Uint8Array,
   held: string[],
-  added?: () => (code: string) => number,
+  added?: () => AddedFields,
 ): void {
   // the writer's unchanged-file path returns the file as it was
   if (sameBytes(source, written)) return
@@ -250,11 +254,12 @@ export function checkFields(
     if (/^word\/document\d*\.xml$/i.test(name)) {
       const had = countCodes(xml)
       const has = countCodes(out)
-      let more: ReturnType<NonNullable<typeof added>> | undefined
+      let gained: AddedFields | undefined
       for (const [code, n] of had) {
         const surplus = (has.get(code) ?? 0) - n
         if (surplus <= 0 || !added || NO_FIELD.test(code)) continue
-        if (surplus > (more ??= added())(code))
+        if (gained === undefined) gained = added()
+        if (gained && surplus > (gained.get(code) ?? 0))
           throw fieldRefusal(`${name}: ${code.slice(0, 80)}`, 'write a field twice')
       }
       for (const code of held) {
