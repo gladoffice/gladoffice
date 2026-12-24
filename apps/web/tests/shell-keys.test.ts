@@ -76,6 +76,15 @@ it('Ctrl+S, Ctrl+O and Ctrl+P work on a layout without Latin letters, by the let
   expect(requestSave).toHaveBeenCalledTimes(4)
 })
 
+it('Ctrl+O, P and S of an input method that converts leave the shell alone', () => {
+  for (const code of ['KeyO', 'KeyP', 'KeyS', 'KeyK'])
+    expect(press('Process', { code, isComposing: true }).defaultPrevented).toBe(false)
+  expect(openFiles).not.toHaveBeenCalled()
+  expect(requestSave).not.toHaveBeenCalled()
+  expect(f.tab!.send).not.toHaveBeenCalled()
+  expect(f.ui.paletteOpen).toBe(false)
+})
+
 it('Ctrl+K opens the command palette', () => {
   press('k')
   expect(f.ui.paletteOpen).toBe(true)

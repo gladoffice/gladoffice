@@ -15,8 +15,8 @@
  * and the content frame read: a chunk of its own put the desktop build's initial
  * JavaScript over its 150 KB (153,619 B, 2026-12-11), and the input method check of the
  * shell's and every editor's key handlers (`composing`, one line) and the letter
- * a shortcut means (`letter-key`, about 0.3 KB). Each has no
- * imports, so it takes nothing else into that chunk. A file's SHA-256
+ * a shortcut means (`letter-key`, about 0.3 KB). Each imports
+ * nothing (`letter-key` only `composing`), so it takes nothing else into that chunk. A file's SHA-256
  * (`@gladoffice/platform/content-digest` with its job, about 0.4 KB) is not one of them: in
  * this chunk it put the image editor's first open over its budget (861 ms of 860). The
  * shell loads it on use, and it is a small chunk of its own that Docs' and Sheets' first

@@ -137,6 +137,22 @@ it('Docs letter keys follow the layout: AZERTY Ctrl+A and Dvorak Ctrl+; keep the
   expect(block()).toMatchObject({ align: null, lineSpacing: null, indentLeft: null })
 })
 
+it.each([
+  ['Dvorak Ctrl+V', 'Period', 'v', false],
+  ['Dvorak Ctrl+W', 'Comma', 'w', false],
+  ['Dvorak Ctrl+L', 'KeyP', 'l', true],
+  ['German Ctrl++', 'BracketRight', '+', true],
+  ['German Ctrl+-', 'Slash', '-', true],
+] as const)('Docs %s is not the shortcut of its US key', async (_name, code, key, claimed) => {
+  const view = await docs([paragraph(sized('Sized text'))], 1, 6)
+  expect(view.key(code, key, { ctrlKey: true }).defaultPrevented).toBe(claimed)
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  flushSync()
+  expect(size(view.editor)).toBe(24)
+  expect(view.editor.getAttributes('docTextStyle').vertAlign ?? null).toBeNull()
+  expect(document.querySelector('[role=dialog], dialog')).toBeNull()
+})
+
 it('Docs letter keys work on a layout without Latin letters, by the place of the key', async () => {
   const view = await docs([paragraph(text('Заголовок'))], 3)
   const block = () => view.editor.state.doc.firstChild!.attrs

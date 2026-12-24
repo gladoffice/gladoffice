@@ -2,6 +2,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte'
   import { isEditableTarget as typing } from '@gladoffice/ui/editable-target'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import { inModal } from '@gladoffice/ui/modal'
   import {
     ChevronDown,
@@ -312,13 +313,7 @@
         e.preventDefault()
         e.stopPropagation()
         toggle()
-      } else if (
-        (e.key === 's' || e.key === 'S') &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.altKey &&
-        splitSelected()
-      ) {
+      } else if (letterKey(e) === 's' && !e.ctrlKey && !e.metaKey && !e.altKey && splitSelected()) {
         e.preventDefault()
         e.stopPropagation()
       } else if (e.key === 'Escape' && timeline.previewing) {

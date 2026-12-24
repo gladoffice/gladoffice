@@ -32,6 +32,13 @@ it('a layout without Latin letters, and Option on macOS, give the letter by its 
   expect(letter('Dead', 'KeyE', { altKey: true })).toBe('e')
 })
 
+it('a key an input method converts with is no letter', () => {
+  // Windows sends the name Process with the place of the key; Safari only the key code
+  expect(letter('Process', 'KeyO')).toBe('process')
+  expect(letter('s', 'KeyS', { isComposing: true })).toBe('process')
+  expect(letter('s', 'KeyS', { keyCode: 229 })).toBe('process')
+})
+
 it('other keys keep their name in lower case', () => {
   expect(letter('ArrowLeft', 'ArrowLeft')).toBe('arrowleft')
   expect(letter('&', 'Digit1')).toBe('&')

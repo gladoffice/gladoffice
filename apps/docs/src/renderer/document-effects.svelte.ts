@@ -3,6 +3,7 @@
 import { untrack } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import { letterKey } from '@gladoffice/ui/letter-key'
+import { shortcutCode } from '@gladoffice/docs-core/commands'
 import { captureDocumentSaveSnapshot } from './document-save-snapshot'
 import { applyParagraphStyle } from './style-actions'
 import { setParaAttrs, clearParagraphFormatting } from './paragraph-actions'
@@ -126,6 +127,7 @@ export function createDocumentEffects(
         if (!ownsKeyboardEvent(e)) return
         const canEdit = !!editor?.isEditable && focusInEditor()
         const key = letterKey(e)
+        const code = shortcutCode(e)
         // Ctrl+Alt+F is Insert Footnote
         if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && key === 'f') {
           e.preventDefault()
@@ -225,35 +227,35 @@ export function createDocumentEffects(
           (e.metaKey || e.ctrlKey) &&
           e.shiftKey &&
           !e.altKey &&
-          (e.code === 'Period' || e.code === 'Comma') &&
+          (code === 'Period' || code === 'Comma') &&
           editor &&
           canEdit
         ) {
           e.preventDefault()
-          ribbonActionsRef.current.stepFontSize?.(e.code === 'Period' ? 1 : -1)
+          ribbonActionsRef.current.stepFontSize?.(code === 'Period' ? 1 : -1)
         }
         // Word's one-point nudge ⌘] / ⌘[
         if (
           (e.metaKey || e.ctrlKey) &&
           !e.shiftKey &&
           !e.altKey &&
-          (e.code === 'BracketRight' || e.code === 'BracketLeft') &&
+          (code === 'BracketRight' || code === 'BracketLeft') &&
           editor &&
           canEdit
         ) {
           e.preventDefault()
-          ribbonActionsRef.current.nudgeFontSize?.(e.code === 'BracketRight' ? 1 : -1)
+          ribbonActionsRef.current.nudgeFontSize?.(code === 'BracketRight' ? 1 : -1)
         }
         // Superscript / subscript. Word's own ⌘= / ⇧⌘= collide with the zoom
         // accelerators for the "=" half only, so the unshifted pair is on ⌘. / ⌘,
         // (the same keys the shifted grow/shrink pair uses).
         const vertAlign = e.shiftKey
-          ? e.code === 'Equal'
+          ? code === 'Equal'
             ? 'superscript'
             : null
-          : e.code === 'Period'
+          : code === 'Period'
             ? 'superscript'
-            : e.code === 'Comma'
+            : code === 'Comma'
               ? 'subscript'
               : null
         if ((e.metaKey || e.ctrlKey) && !e.altKey && vertAlign && editor && canEdit) {
