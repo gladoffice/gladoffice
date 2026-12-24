@@ -6,7 +6,7 @@
  */
 import { Editor } from '@tiptap/core'
 import { NodeSelection } from '@tiptap/pm/state'
-import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import { buildShapeParagraphXml, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
@@ -15,7 +15,10 @@ import {
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { setFloatingWrap } from '@gladoffice/docs-core/editor/floating-z-order'
 import { rasterPictureAttrs } from '@gladoffice/docs-core/editor/image-actions'
+import { setPicturePlace } from '@gladoffice/docs-core/editor/picture-place'
+import { setPictureAttrs } from '@gladoffice/docs-core/editor/run-picture'
 
 const EMU = 9525
 const COLUMN = 100
@@ -68,7 +71,15 @@ const picture = (ed: Editor) => {
  *  margin (its indent) is `indent`; the text paragraphs sit in the column at 40 and 300 */
 function drag(
   ed: Editor,
-  { left, top = 100, indent = 0, dx = 0, dy = 0 }: Record<string, number> & { left: number },
+  {
+    left,
+    top = 100,
+    width = 100,
+    indent = 0,
+    dx = 0,
+    dy = 0,
+  }: Record<string, number> & { left: number },
+  drawn = '.doc-img-wrap',
 ) {
   const tops = [40, 300]
   ed.state.doc.forEach((node, pos) => {
@@ -84,11 +95,11 @@ function drag(
   Object.defineProperty(wrapper.parentElement!, 'clientWidth', { value: 600 })
   wrapper.parentElement!.getBoundingClientRect = () => new DOMRect(COLUMN, 0, 600, 900)
   wrapper.getBoundingClientRect = () => new DOMRect(COLUMN + indent, top, 600 - indent, 60)
-  const box = wrapper.querySelector<HTMLElement>('.doc-img-wrap')!
-  box.getBoundingClientRect = () => new DOMRect(left, top, 100, 60)
+  const box = wrapper.querySelector<HTMLElement>(drawn)!
+  box.getBoundingClientRect = () => new DOMRect(left, top, width, 60)
   Object.defineProperty(box, 'offsetWidth', { value: 100 })
   const at = { bubbles: true, button: 0, clientX: left + 5, clientY: top + 5 }
-  box.dispatchEvent(new MouseEvent('mousedown', at))
+  ;(wrapper.querySelector('.doc-move-handle') ?? box).dispatchEvent(new MouseEvent('mousedown', at))
   const to = { clientX: at.clientX + dx, clientY: at.clientY + dy }
   window.dispatchEvent(new MouseEvent('mousemove', to))
   window.dispatchEvent(new MouseEvent('mouseup', to))
@@ -140,6 +151,46 @@ describe('the frame of a picture block', () => {
       h: ['column', 40],
       v: ['paragraph', 70],
     })
+  })
+
+  const placed: [string, (ed: Editor) => void][] = [
+    ['given a place in the Position gallery', (ed) => setPicturePlace(ed, 'left', 'top')],
+    ['set in line with text', (ed) => setFloatingWrap(ed, null)],
+    [
+      'set in line with text on the Picture tab',
+      ({ state, view }) => {
+        const { pos } = picture(editor!)
+        view.dispatch(setPictureAttrs(state.tr, pos, state.doc.nodeAt(pos)!, { imageWrap: null }))
+      },
+    ],
+  ]
+  it.each(placed)('a picture placed from the page, then %s, forgets the page', async (_, set) => {
+    const { editor, parsed } = await open(anchored(offset('page', 120), offset('page', 200)))
+    editor.view.dispatch(
+      editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, picture(editor).pos)),
+    )
+    set(editor)
+    drag(editor, { left: COLUMN, dx: 40, dy: 10 })
+    expect(picture(editor).attrs).toMatchObject({ imageRelH: null, imageRelV: null })
+    expect(await savedAnchor(editor, parsed)).toEqual({ h: ['column', 40], v: ['paragraph', 70] })
+  })
+
+  // turned a quarter, a box of 100 × 60 is drawn 60 × 100 about the same centre
+  it.each([
+    ['right', 600, 100],
+    ['center', 350, 100],
+    ['right', 580, 60],
+  ])('a text box aligned %s, drawn at %i, is dragged from there', async (align, left, width) => {
+    const { editor, parsed } = await open(
+      buildShapeParagraphXml({ prst: 'rect', withTextbox: true, id: 42 }).replace(
+        '<wp:align>center</wp:align>',
+        `<wp:align>${align}</wp:align>`,
+      ),
+    )
+    expect(picture(editor).attrs.imageOffsetXEmu).toBeNull()
+    drag(editor, { left, width, dx: -50 }, '.doc-textbox')
+    const from = left + width / 2 - 50 - COLUMN
+    expect((await savedAnchor(editor, parsed)).h).toEqual(['column', from - 50])
   })
 
   it('a new picture saves the place it is dragged to', async () => {

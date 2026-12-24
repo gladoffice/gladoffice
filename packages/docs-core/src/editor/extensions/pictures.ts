@@ -644,7 +644,8 @@ export function floatingObjectDragPlugin(): Plugin {
           // lands exactly where the user let go instead of jumping. A given
           // offset keeps counting from its anchor's own base (imageRelH/V).
           const innerWrap = wrapper.querySelector('.doc-img-wrap') as HTMLElement | null
-          const startVisualRect = (innerWrap ?? wrapper).getBoundingClientRect()
+          const drawn = innerWrap ?? wrapper.querySelector<HTMLElement>('.doc-textbox') ?? wrapper
+          const startVisualRect = drawn.getBoundingClientRect()
           const wrapperStartRect = wrapper.getBoundingClientRect()
           // a page's place does not change with the paragraph the picture is anchored to
           const ownAnchor = !!node.attrs.imageAnchorLocked || !!node.attrs.imageRelV
@@ -670,11 +671,19 @@ export function floatingObjectDragPlugin(): Plugin {
               ? parseFloat(fcs[`margin${side}`]) || 0
               : -parseFloat(fcs[`padding${side}`]) || 0
           const colW = frame.clientWidth + inset('Left') + inset('Right')
+          // by the centre, which a turned text box shares with its frame
           const visualX =
-            (startVisualRect.left - frame.getBoundingClientRect().left) / zoom + inset('Left')
+            (startVisualRect.left +
+              startVisualRect.width / 2 -
+              frame.getBoundingClientRect().left) /
+              zoom -
+            drawn.offsetWidth / 2 +
+            inset('Left')
           const attrX = node.attrs.imageOffsetXEmu
           const attrY = node.attrs.imageOffsetYEmu
-          const startPxX = attrX != null ? Number(attrX) / EMU_PER_PX : isImage ? visualX : 0
+          // a shape in line with text shows its offset as a shift from where it stands
+          const startPxX =
+            attrX != null ? Number(attrX) / EMU_PER_PX : isImage || wrapMode ? visualX : 0
           const startPxY = attrY != null ? Number(attrY) / EMU_PER_PX : 0
 
           // Visual feedback: apply CSS translate during drag. Cropped pictures put

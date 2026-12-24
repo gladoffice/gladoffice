@@ -228,9 +228,15 @@ export function imagePatchOf(node: PmNode, original: Block): ImageBlockPatch | n
     patch.posH = posH
     patch.posV = posV
   }
-  // applyImageWrap, which only runs when wrap is in the patch, writes the position pair, and an
-  // offset the file has no place for
-  if (patch.posH || (patch.posOffsetX !== undefined && original.imageOffsetXEmu == null))
+  // applyImageWrap, which only runs when wrap is in the patch, writes the position pair, an
+  // offset the file has no place for and one that counts from another base
+  if (
+    patch.posH ||
+    (patch.posOffsetX !== undefined && original.imageOffsetXEmu == null) ||
+    // null in the attributes, undefined in the block
+    node.attrs.imageRelH != original.imageRelH ||
+    node.attrs.imageRelV != original.imageRelV
+  )
     patch.wrap ??= wrap
   return Object.keys(patch).length > 0 ? patch : null
 }
