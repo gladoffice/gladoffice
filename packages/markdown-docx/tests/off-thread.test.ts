@@ -121,7 +121,10 @@ describe('Markdown off the page', () => {
 
   it('normal Markdown parses to the same document off the page', async () => {
     const { parseMarkdownOffThread, lexMarkdownOffThread } = await offThread('answers')
-    expect(await parseMarkdownOffThread(SAMPLE)).toEqual(await parseMarkdown(SAMPLE))
+    const { source, ...document } = await parseMarkdownOffThread(SAMPLE)
+    expect(document).toEqual(await parseMarkdown(SAMPLE))
+    // with the text of each block beside it
+    expect(source?.content?.map(({ raw, gap }) => `${raw}${gap}`).join('')).toBe(SAMPLE)
     const tokens = await lexMarkdownOffThread(SAMPLE, { gfm: true, breaks: false })
     expect(new Marked().parser(tokens)).toBe(
       new Marked().parse(SAMPLE, { gfm: true, breaks: false, async: false }),

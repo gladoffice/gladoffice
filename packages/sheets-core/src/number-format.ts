@@ -216,17 +216,31 @@ function roundedMantissa(pattern: string, value: number, decimals: number): numb
 
 const formatInfoCache = new Map<string, { type: string; maxDecimals: number; scale: number }>()
 
+const CONDITION = /\[(<>|[<>]=?|=)\s*(-?[\d.]+(?:E[+-]?\d+)?)\]/i
+
+/** The section that shows the value: the one of its sign, or the first whose condition holds. */
+function sectionFor(sections: string[], value: number): string | undefined {
+  if (!sections.some((section) => CONDITION.test(section)))
+    return sections[value < 0 ? 1 : 0] ?? sections[0]
+  return sections.slice(0, 3).find((section, index) => {
+    const [, sign = index ? '<=>' : '>', operand = 0] = CONDITION.exec(section) ?? []
+    const above = value - Number(operand)
+    return sign.includes(above > 0 ? '>' : above < 0 ? '<' : '=')
+  })
+}
+
 /**
  * Excel rounds the value's 15-significant-digit decimal literal half away from zero; numfmt
  * rounds the binary double (`Math.round(v * 10^d)`), so 1.005 → "1.00" and -2.5 under `0` →
  * "-2", 1035 under `0.00E+00` → "1.03E+03". Returns the decimal-rounded value when the two
- * disagree, else null. Of a pattern with sections only the scientific one of the value's sign
- * qualifies (a fixed one rounded to 0 would show as zero's), and none chosen by a condition.
+ * disagree, else null. Of a pattern with sections only a scientific one qualifies: a fixed one
+ * rounded to 0 would show as zero's.
  */
 export function decimalRoundForPattern(pattern: string, value: number): number | null {
   const sections = patternSections(pattern)
-  if (!Number.isFinite(value) || (sections[1] !== undefined && /\[[<>=]/.test(pattern))) return null
-  pattern = sections[value < 0 ? 1 : 0] ?? pattern
+  const section = sectionFor(sections, value)
+  if (!Number.isFinite(value) || section === undefined) return null
+  pattern = section
   let info = formatInfoCache.get(pattern)
   if (!info) {
     try {
@@ -237,7 +251,10 @@ export function decimalRoundForPattern(pattern: string, value: number): number |
     if (formatInfoCache.size > 5_000) formatInfoCache.clear()
     formatInfoCache.set(pattern, info)
   }
-  if (info.type === 'scientific') return roundedMantissa(pattern, value, info.maxDecimals)
+  if (info.type === 'scientific') {
+    const rounded = roundedMantissa(pattern, value, info.maxDecimals)
+    return rounded !== null && sectionFor(sections, rounded) === section ? rounded : null
+  }
   if (sections.length > 1 || !/^(?:number|grouped|percent)$/.test(info.type)) return null
   const decimals = info.maxDecimals
   if (!Number.isInteger(decimals) || decimals < 0 || decimals > 14) return null

@@ -272,6 +272,8 @@ export function inlineToRuns(content: PmNode[]): Run[] {
   const runs: Run[] = []
   for (const node of content) {
     if (node.type === 'hardBreak') {
+      // a soft line end is one space with the space before it
+      if (node.attrs?.softBreak && runs.at(-1)?.text.endsWith(' ')) continue
       const ch = node.attrs?.pageBreak
         ? '\f'
         : node.attrs?.colBreak

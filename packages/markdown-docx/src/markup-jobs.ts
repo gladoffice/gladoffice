@@ -3,6 +3,7 @@
 // worker: the same function either way, so both give the same output.
 import type { JSONContent } from '@tiptap/core'
 import type { Token } from 'marked'
+import type { SourceBlock } from './source-blocks'
 
 /** The parts of @tiptap/markdown's MarkdownManager this file uses. */
 interface TiptapMarkdown {
@@ -10,6 +11,9 @@ interface TiptapMarkdown {
   parseHTMLToken(token: { text?: string; raw?: string }): unknown
   isUnrecognizedHtml(html: string): boolean
 }
+
+/** The document, and the text of its blocks in the file. */
+export type MarkdownRead = JSONContent & { source?: SourceBlock }
 
 export type MarkupRequest =
   /** Tiptap's Markdown parse, as the Docs import uses it */
@@ -21,11 +25,11 @@ export type MarkupRequest =
  * Null for Markdown with no block at all (blank, or only link definitions): Tiptap then
  * reads the text as HTML, which needs a DOM, so the page does that part (off-thread.ts).
  */
-export async function runMarkupJob(request: MarkupRequest): Promise<JSONContent | Token[] | null> {
+export async function runMarkupJob(request: MarkupRequest): Promise<MarkdownRead | Token[] | null> {
   if (request.op === 'tiptap') {
     // What `parseMarkdown` does, in two steps: its editor's Markdown extension parses the
     // text when it is created, and keeps the result only when it has blocks.
-    const { withEditor } = await import('./editor')
+    const { sourceOf, withEditor } = await import('./editor')
     const blank: JSONContent = { type: 'doc', content: [{ type: 'paragraph' }] }
     const parsed = await withEditor(blank, 'html', (editor) => {
       const manager = (editor as unknown as { markdown: TiptapMarkdown }).markdown
@@ -43,7 +47,8 @@ export async function runMarkupJob(request: MarkupRequest): Promise<JSONContent 
       return manager.parse(request.markdown)
     })
     if (!parsed.content?.length) return null
-    return withEditor(parsed, 'html', (editor) => editor.getJSON())
+    const source = sourceOf(parsed)
+    return withEditor(parsed, 'html', (editor) => ({ ...editor.getJSON(), source }))
   }
   // A fresh instance: Tiptap registers its tokenizers on the shared `marked`.
   const [{ Marked }, { mathTokenizers }] = await Promise.all([

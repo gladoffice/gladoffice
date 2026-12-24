@@ -138,6 +138,11 @@ describe('excelNumberText', () => {
     expect(formatCellValue('0.00E+00;[Red]-0.0E+00', 1035)).toBe('1.04E+03')
     expect(formatCellValue('0.00E+00;[Red]-0.0E+00', -1250)).toBe('-1.3E+03')
     expect(formatCellValue('0.00E+00_);(0.00E+00)', -1035)).toBe('(1.04E+03)')
+    // the section its condition chooses, and never another one after the rounding
+    expect(formatCellValue('[>=1000]0.00E+00;0.0', 1035)).toBe('1.04E+03')
+    expect(formatCellValue('[>=1000]0.00E+00;0.0', 12.34)).toBe('12.3')
+    expect(formatCellValue('[<1]0.0;[<2000]0.00E+00;0', 1035)).toBe('1.04E+03')
+    expect(formatCellValue('[<1000]0E+00;"big"', 999.5)).not.toBe('big')
     // rounded up, the largest number is no number
     expect(formatCellValue('0.00E+00', 1.797e308)).toBe('1.80E+308')
   })
