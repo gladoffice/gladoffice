@@ -279,6 +279,14 @@ take pasted text only`, `AI content with a remote picture adds no picture` (AI
   `pasting HTML into a sheet's text box requests nothing from another origin`,
   `pasting HTML into a slide requests nothing from another origin`.
 
+Loading: the code that reads a paste (`apps/docs/src/renderer/paste-html.ts`) is out of Docs'
+first open. The idle fetch brings it (`docs-text`), and a paste before that loads it. Such a
+paste keeps what its clipboard event holds and is inserted, once the code is in, where the
+selection was: before text typed since, after a paste made before it, and without moving a caret
+that has moved on. It is one Undo step; Undo while it still waits takes it back. When the code
+cannot load, the plain text is pasted. HTML dropped from another window waits in the same way,
+at the drop point. Unit: `apps/docs/tests/paste-queue.test.ts`.
+
 Numbering fonts from an opened DOCX use the same CSS font-name sanitization as
 text fonts. Character border spacing from clipboard payloads accepts finite
 numbers only. Pasted inline pictures embed their image bytes and dimensions into

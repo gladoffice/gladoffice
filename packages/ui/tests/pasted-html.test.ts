@@ -4,7 +4,8 @@
 // Remote pictures and Text fields).
 import { describe, expect, it } from 'vitest'
 
-import { linkRemotePictures, pastePlainText } from '../src/pasted-html'
+import { linkRemotePictures } from '../src/pasted-html'
+import { pastePlainText } from '../src/plain-paste'
 
 const ORIGIN = 'https://gladoffice.example'
 const GIF = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='

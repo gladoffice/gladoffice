@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { isComposing } from '@gladoffice/ui/composing'
-import { pastePlainText } from '@gladoffice/ui/pasted-html'
+import { pastePlainText } from '@gladoffice/ui/plain-paste'
 import { Editor } from '@tiptap/core'
 import { DOMSerializer, type Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection } from '@tiptap/pm/state'
@@ -20,7 +20,7 @@ import {
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '../active-editor'
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
 import { formulaLatex, inlineMathML } from '../equation'
-import { namePastedMissing } from '../paste-word'
+import { namePastedMissing } from '../paste-source'
 import { textboxBoxStyle, textboxIsFilled } from '../protected-render'
 import { textboxSubExtensions } from './inline-nodes'
 // added where a box's editor mounts: in inline-nodes' module-level list it closed an import

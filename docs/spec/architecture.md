@@ -3259,7 +3259,7 @@ checked by the same rule:
 `@gladoffice/platform/{op-catalog, agent-surface, base64, zip-parts, trusted-types,
 timed-worker, features, text, text-legacy, composed-text, escape, part-path}` (base64's `blobToDataUrl`
 alone uses the browser's `FileReader`) and the React-free `@gladoffice/ui` subpaths
-`font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`, `shape-paths`,
+`font-list`, `plain-paste`, `safe-external-url`, `scroll-into-view`, `shape-clip`, `shape-paths`,
 `wordart-presets` and `toast-bus`, and the root of `@gladoffice/living-photo` (Living Photo's
 data model: types, clean, plan; its runtime, analyse and brush subpaths stay out). A relative import stays in the package or reaches another core
 package. A browser global (`window`, `document`, `navigator`, `localStorage`, `DOMParser`,

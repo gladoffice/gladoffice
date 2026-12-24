@@ -55,6 +55,7 @@
     "./optional-load": "./src/optional-load.ts",
     "./pasted-html": "./src/pasted-html.ts",
     "./plain-click": "./src/plain-click.ts",
+    "./plain-paste": "./src/plain-paste.ts",
     "./region-keys": "./src/region-keys.ts",
     "./shortcut-table": "./src/shortcut-table.ts",
     "./shortcut-types": "./src/shortcut-types.ts",

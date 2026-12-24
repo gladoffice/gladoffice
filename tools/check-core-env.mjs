@@ -134,7 +134,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/ui/color',
   '@gladoffice/ui/css-colors',
   '@gladoffice/ui/font-list',
-  '@gladoffice/ui/pasted-html',
+  '@gladoffice/ui/plain-paste',
   '@gladoffice/ui/safe-external-url',
   '@gladoffice/ui/scroll-into-view',
   // whether a key is an input method's: one expression, no imports and no globals
@@ -387,9 +387,9 @@ const ALLOWED = {
   ],
   ui: [
     {
-      path: 'src/pasted-html.ts',
-      names: ['DOMParser', 'document'],
-      reason: 'reads pasted HTML: needs a DOM; jsdom in Node',
+      path: 'src/plain-paste.ts',
+      names: ['document'],
+      reason: 'types pasted text into a field of the page',
     },
   ],
   'xlsx-wasm': [

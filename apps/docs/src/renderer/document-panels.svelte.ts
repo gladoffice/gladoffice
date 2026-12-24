@@ -13,11 +13,7 @@ import type { ContextMenuState } from './context-menu-props'
 import type { TablePropertiesTab, TableDialogKind } from './table-dialog-values'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import { Editor } from '@tiptap/core'
-import { type Node as ProseMirrorNode, DOMParser as PmDOMParser } from '@tiptap/pm/model'
-import { showToast } from '@gladoffice/ui/toast-bus'
-import { linkRemotePictures } from '@gladoffice/ui/pasted-html'
-import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { cleanPastedHtml } from './paste-html-cleanup'
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { DocumentState } from './document-state.svelte'
 import { createDocumentPanes, type DocumentPanes } from './document-panes.svelte'
 import type { resolveHf } from './hf-sections'
@@ -38,7 +34,7 @@ interface DocumentPanelsLate {
  * the editor's bookkeeping (document-controller.svelte.ts).
  */
 export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate) {
-  const { host, t } = st
+  const { host } = st
   const panes = createDocumentPanes(st)
 
   let compareResult = $state.raw<{
@@ -403,58 +399,6 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
   const dirtyRef = { current: false }
 
   const editorRef: { current: Editor | null } = { current: null }
-  // Pictures from other sites that the clipboard HTML's parse turned into links
-  // (transformPastedHTML runs before handlePaste); the notice shows only when that HTML
-  // is what gets pasted
-  let linkedPictures = 0
-  /** pictures the clipboard names but does not hold (paste-word.ts) */
-  let missingPictures = 0
-  const noteLinkedPictures = (count = linkedPictures) => {
-    // one notice, as a second one would take its place
-    const said = [
-      ...(missingPictures ? [t('editorPastedMissingPictures')] : []),
-      ...(count ? [t('editorPastedRemotePictures')] : []),
-    ]
-    linkedPictures = missingPictures = 0
-    if (said.length) showToast(said.join(' '), 'info')
-  }
-  /**
-   * The HTML of a Markdown paste, inserted at the selection as it is now; false when it
-   * cannot be (the caller pastes the text as it is).
-   */
-  const insertMarkdownHtml = (view: Editor['view'], markdownHtml: string): boolean => {
-    try {
-      // cleanPastedHtml unwraps <li><p>…</p></li> from loose lists —
-      // docListItem only allows inline content and would shatter them.
-      const pictures = linkRemotePictures(markdownHtml)
-      const dom = new window.DOMParser().parseFromString(
-        trustedHtml(cleanPastedHtml(markdownHtml, pictures)),
-        'text/html',
-      )
-      const parser = PmDOMParser.fromSchema(view.state.schema)
-      const { $from: fromPosition, empty: selEmpty } = view.state.selection
-      if (
-        selEmpty &&
-        fromPosition.parent.isTextblock &&
-        fromPosition.parent.content.size === 0 &&
-        fromPosition.depth === 1
-      ) {
-        // same wholesale replace as block HTML onto an empty paragraph
-        const parsed = parser.parse(dom.body)
-        if (parsed.content.childCount === 0) return false
-        view.dispatch(
-          view.state.tr.replaceWith(fromPosition.before(1), fromPosition.after(1), parsed.content),
-        )
-      } else {
-        view.dispatch(view.state.tr.replaceSelection(parser.parseSlice(dom.body)).scrollIntoView())
-      }
-      noteLinkedPictures(pictures.linked)
-      return true
-    } catch {
-      return false
-    }
-  }
-
   const own = {
     get compareResult() {
       return compareResult
@@ -569,17 +513,6 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
     forceRender,
     dirtyRef,
     editorRef,
-    get linkedPictures() {
-      return linkedPictures
-    },
-    set linkedPictures(value) {
-      linkedPictures = value
-    },
-    set missingPictures(value: number) {
-      missingPictures = value
-    },
-    noteLinkedPictures,
-    insertMarkdownHtml,
   }
   // the panes part keeps its live getters: copy its property descriptors, not its values
   return Object.defineProperties(own, Object.getOwnPropertyDescriptors(panes)) as typeof own &
