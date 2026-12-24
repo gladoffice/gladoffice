@@ -887,7 +887,7 @@ interface TableColumnElement {
   readonly name: string
 }
 
-function listTableColumns(tableXml: string): TableColumnElement[] {
+export function listTableColumns(tableXml: string): TableColumnElement[] {
   const elements: TableColumnElement[] = []
   const pattern = /<tableColumn\b[^>]*?(?:\/>|>[\s\S]*?<\/tableColumn>)/g
   let match: RegExpExecArray | null
@@ -1038,7 +1038,7 @@ interface TablePartArea extends CellArea {
   readonly totalsRows: number
 }
 
-function parseTablePart(tableXml: string): TablePartArea {
+export function parseTablePart(tableXml: string): TablePartArea {
   const open = /<table\b[^>]*>/.exec(tableXml)?.[0]
   const ref = open === undefined ? undefined : /\bref="([^"]+)"/.exec(open)?.[1]
   const [startRef, endRef] = (ref ?? '').split(':')

@@ -1420,4 +1420,28 @@ describe('recordStructuralOp page-break remapping', () => {
     expect(journal.structuralOps.get('sheet-1')).toBeUndefined()
     expect(journal.pageSetup.get('sheet-1')?.rowBreaks).toEqual([6])
   })
+
+  it('a print area and title rows set in the session follow rows and columns, also with Undo', () => {
+    const journal = createEditJournal()
+    const set = { printArea: 'A2:F4', printTitles: '2:2' }
+    const now = () => {
+      const { printArea, printTitles } = journal.pageSetup.get('sheet-1')!
+      return { printArea, printTitles }
+    }
+    recordPageSetup(journal, 'sheet-1', set)
+    recordStructuralOp(journal, 'sheet-1', { kind: 'insert-cols', index: 0, count: 1 })
+    expect(now()).toEqual({ printArea: 'B2:G4', printTitles: '2:2' })
+    recordStructuralOp(journal, 'sheet-1', { kind: 'remove-cols', index: 0, count: 1 })
+    expect(now()).toEqual(set)
+    recordStructuralOp(journal, 'sheet-1', { kind: 'remove-rows', index: 1, count: 1 })
+    expect(now()).toEqual({ printArea: 'A2:F3', printTitles: null })
+    recordStructuralOp(
+      journal,
+      'sheet-1',
+      { kind: 'insert-rows', index: 1, count: 1 },
+      undefined,
+      true,
+    )
+    expect(now()).toEqual(set)
+  })
 })

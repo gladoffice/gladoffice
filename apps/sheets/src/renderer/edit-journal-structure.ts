@@ -21,6 +21,7 @@ interface DeletedLines {
   /// by the map they were in: the file's or the session's
   readonly links: Map<object, [string, string | null][]>
   readonly breaks: number[]
+  readonly print: { printArea?: string; printTitles?: string }
   /// anchors and chart references by visual: as they were, and as the delete left them
   readonly shifted: Map<string, { readonly had: unknown; readonly left: unknown }>
 }
@@ -320,6 +321,7 @@ export function recordStructuralOp(
         fills: [],
         links: new Map(),
         breaks: [],
+        print: {},
         shifted: new Map(),
       }
     : undefined
@@ -414,6 +416,14 @@ export function recordStructuralOp(
       ),
     ].sort((a, b) => a - b)
     journal.pageSetup.set(sheetId, { ...pageSetup, [breaksKey]: moved })
+  }
+  // the print area and title rows set in this session
+  for (const key of ['printArea', 'printTitles'] as const) {
+    const setup = journal.pageSetup.get(sheetId)
+    const had = setup?.[key]
+    if (had && gone) gone.print[key] = had
+    const next = back?.print[key] ?? (had && moveFormula(had, '', moveOf(op, '')!))
+    if (next) journal.pageSetup.set(sheetId, { ...setup, [key]: next === '#REF!' ? null : next })
   }
   // Session visuals and pending chart edits follow the same shift: the save
   // appends/applies them after the file's own structural pass, so they must

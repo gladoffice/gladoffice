@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { besideCustomViews, placeSheetChild } from '../glad/sheet-children'
+import { syncTableHeaders } from '../glad/table-headers'
 import { Buffer } from 'buffer'
 import {
   basename,
@@ -1897,6 +1898,21 @@ export async function planCellEditsToXlsx(
     }
     await applyTableAdditions(pkg, resolvedTables, touchedEntries)
   }
+  const renameColumns = await syncTableHeaders(
+    pkg,
+    source,
+    [...worksheetXmls.keys()].flatMap((sheetName) => {
+      const path = additionPaths.get(sheetName) ?? worksheetPaths.get(sheetName)
+      const edits = editsBySheet.get(sheetName) ?? []
+      const fills = fillsBySheet.get(sheetName) ?? []
+      const moved = structuralOps.some(
+        (entry) =>
+          entry.sheetName === sheetName && entry.ops.some((op) => op.kind === 'move-range'),
+      )
+      return path ? [{ path, edits, fills, moved }] : []
+    }),
+    touchedEntries,
+  )
 
   // Filter snapshots run after structural replay, cell edits, and the table
   // phases, so their coordinates and row set match the sheet's final content
@@ -1963,6 +1979,7 @@ export async function planCellEditsToXlsx(
   if (definedNamesState !== null) {
     workbookXml = applyDefinedNamesState(workbookXml, definedNamesState)
   }
+  workbookXml = renameColumns(workbookXml)
 
   if (workbookProtectionState !== null) {
     workbookXml = applyWorkbookProtection(workbookXml, workbookProtectionState.lockStructure)
@@ -2743,7 +2760,7 @@ type HeaderCellText =
 
 /// Display text of a table header cell. 'opaque' (formula or error cells)
 /// means the text cannot be derived safely — leave both sides alone.
-function readHeaderCellText(
+export function readHeaderCellText(
   worksheetXml: string,
   address: string,
   sharedStrings: readonly string[],
@@ -2778,7 +2795,7 @@ function readHeaderCellText(
 
 /// Rewrites a cell to hold plain text, keeping its style index (table header
 /// formatting) intact.
-function writeHeaderCellText(worksheetXml: string, address: string, text: string): string {
+export function writeHeaderCellText(worksheetXml: string, address: string, text: string): string {
   const pattern = new RegExp(`<c\\b([^>]*)\\br="${address}"([^>]*?)(?:/>|>[\\s\\S]*?</c>)`)
   const match = pattern.exec(worksheetXml)
   const body = `<is><t xml:space="preserve">${escapeCellText(text)}</t></is>`
@@ -2823,7 +2840,7 @@ function writeHeaderCellText(worksheetXml: string, address: string, text: string
 
 /// Excel-style de-duplication: a clashing header gets a numeric suffix. The
 /// column's own generated name never counts as a clash.
-function uniqueTableColumnName(text: string, taken: Set<string>, ownName: string): string {
+export function uniqueTableColumnName(text: string, taken: Set<string>, ownName: string): string {
   const isFree = (candidate: string): boolean =>
     candidate.toLowerCase() === ownName.toLowerCase() || !taken.has(candidate.toLowerCase())
   if (isFree(text)) return text
@@ -2833,7 +2850,7 @@ function uniqueTableColumnName(text: string, taken: Set<string>, ownName: string
   }
 }
 
-function renameTableColumn(tableXml: string, id: number, name: string): string {
+export function renameTableColumn(tableXml: string, id: number, name: string): string {
   return tableXml.replace(
     new RegExp(`(<tableColumn\\b[^>]*?\\bid="${id}"[^>]*?\\bname=")[^"]*(")`),
     (_m, prefix: string, suffix: string) => `${prefix}${escapeXmlAttribute(name)}${suffix}`,
@@ -3576,7 +3593,7 @@ function parseWorksheetCells(
   return cells
 }
 
-async function readSharedStrings(source: EntrySource): Promise<readonly string[]> {
+export async function readSharedStrings(source: EntrySource): Promise<readonly string[]> {
   if (!(await source.has('xl/sharedStrings.xml'))) return []
   const xml = await source.readText('xl/sharedStrings.xml')
   return parseSharedStringsXml(xml)
