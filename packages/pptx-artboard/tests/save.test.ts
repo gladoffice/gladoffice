@@ -8,6 +8,8 @@ import {
   createDocument,
   createPage,
   createShape,
+  uid,
+  type Page,
   type ShapeElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
@@ -245,6 +247,26 @@ describe('saving onto the original pptx', () => {
     const xml = archive.readText('ppt/slides/slide2.xml')!
     expect(xml.match(/<a:hlinkClick\b/g)).toHaveLength(5)
     expect(saved.notice).toEqual([])
+  })
+
+  it("a picture's description is its alt text, kept when it is replaced or its slide is duplicated", async () => {
+    const { doc, base } = await open(read('fixtures/slides/07-images-crop-rotate-mask.pptx'))
+    const page = doc.pages[0]!
+    const pictures = page.elements.filter((e) => e.type === 'image')
+    expect(pictures.map((e) => e.alt)).toContain('landscape.jpg')
+    const copy = structuredClone(page)
+    copy.id = uid()
+    for (const e of copy.elements) e.id = uid()
+    doc.pages.push(copy)
+    pictures[0]!.alt = 'A "quiet" harbour'
+    pictures[0]!.src =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    const { bytes } = await savePptxOnto(doc, base)
+    expect((await slideXml(bytes))[0]).toContain('descr="A &quot;quiet&quot; harbour"')
+    const alts = (p: Page) => p.elements.flatMap((e) => (e.type === 'image' ? [e.alt] : []))
+    const back = (await importPptx(bytes)).doc.pages
+    expect(alts(back[0]!)).toEqual(alts(page))
+    expect(alts(back.at(-1)!)).toEqual(alts(copy))
   })
 
   it('a chart whose data changed is written without its old workbook, and the save says so', async () => {

@@ -258,6 +258,10 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
   not the raster fallback: the engine's `blipMediaRef` (E/parse.ts) points `mediaRef` at the
   SVG part, so `src` is an `image/svg+xml` data URL. Acceptance: `export then import gives
 back the SVG, not the PNG`.
+- **Alternative text:** `p:cNvPr descr` ↔ `alt`, both ways, so a picture written again (replaced,
+  or on a slide written afresh) keeps it. An equation's is its LaTeX (`equation`), and the
+  engine's own marks (`aislides-…`) are not text (`a picture's description is its alt text,
+kept when it is replaced or its slide is duplicated`).
 - **Natural size:** `naturalAspect` comes from `imageSizeFromBytes` (R/image-dpi.ts:105).
 - **EMF and WMF:** browsers cannot draw them. Rasterise them with `metafileToDataUrl`
   (`@gladoffice/docx-engine/metafile`, packages/docx-engine/src/metafile.ts:92). Pass it in as

@@ -128,7 +128,7 @@ async function picture(
     offset: box,
     ...(name ? { name } : {}),
     // an equation's LaTeX is its alternative text, and how it comes back
-    ...(el.equation ? { descr: el.equation } : {}),
+    ...(el.equation || el.alt ? { descr: el.equation || el.alt } : {}),
   })
   if (!added) return false
   // its outline: a circle, rounded corners or a mask (addPicture writes a rectangle)

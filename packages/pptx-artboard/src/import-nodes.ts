@@ -669,14 +669,12 @@ export function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement 
     const zoom = zoomOf(src)
     if (zoom) el.zoom = zoom
   }
-  // an equation GladOffice saved: a picture named Equation, its LaTeX the alternative text
-  if (
-    el?.type === 'image' &&
-    src?.type === 'picture' &&
-    /^Equation\b/.test(src.name ?? '') &&
-    src.descr
-  )
-    el.equation = src.descr
+  // an equation GladOffice saved: a picture named Equation, its LaTeX the alternative text;
+  // the engine's own marks (ink, its charts and 3D models) are not text for a reader
+  if (el?.type === 'image' && src?.descr) {
+    if (src.type === 'picture' && /^Equation\b/.test(src.name ?? '')) el.equation = src.descr
+    else if (!src.descr.startsWith('aislides-')) el.alt = src.descr
+  }
   return el
 }
 
