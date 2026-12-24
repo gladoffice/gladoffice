@@ -27,7 +27,7 @@ import {
   runDocumentOp,
   type DocumentOpGuard,
 } from '@/app/document/runDocumentOp';
-import { commitTyped, typedCommit } from '@/app/document/turns';
+import { commitTyped, typedCommit, typedIn } from '@/app/document/turns';
 import {
   commitFieldValue,
   hasFormScripts,
@@ -448,6 +448,7 @@ export const formActions = {
     return runDocumentOp('flatten', (doc) => flattenForms(doc), guard);
   },
   async exportXfdf(): Promise<boolean> {
+    if (typedCommit() && !(await typedIn())) return false;
     const captured = documentStore.getState();
     const source = captured.doc;
     if (!source || source.isDisposed || captured.loading) return false;

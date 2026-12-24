@@ -3,6 +3,7 @@ import type { PdfDocument } from '@/engine/pdfium/document';
 import { userPermissions } from '@/engine/pdfium/security';
 import { documentStore } from '@/app/stores/documentStore';
 import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
+import { typedCommit, typedIn } from '@/app/document/turns';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { uiStore } from '@/app/stores/uiStore';
 import { getPlatform } from '@/platform';
@@ -46,7 +47,7 @@ export async function openPageToolResult(
   guard: PageToolGuard = {},
 ): Promise<boolean> {
   const ui = uiStore.getState();
-  if (ui.busy) return false;
+  if ((typedCommit() && !(await typedIn())) || uiStore.getState().busy) return false;
   const cancellation = new AbortController();
   const cancel = () => cancellation.abort();
   if (guard.signal?.aborted) cancel();

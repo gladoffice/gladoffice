@@ -62,6 +62,13 @@ let typed: Promise<boolean> | null = null;
 /** The newest commit of something typed; a save waits for it. */
 export const typedCommit = () => typed;
 
+/** For a print or an export, before it takes its document; false when another file is open by then. */
+export async function typedIn(): Promise<boolean> {
+  const { sourceGeneration } = documentStore.getState();
+  while (typed) await typed.catch(() => false);
+  return documentStore.getState().sourceGeneration === sourceGeneration;
+}
+
 /**
  * Typed text is never refused: its commits run one after the other, each once the document is
  * free. False when another file is open by then.
@@ -91,9 +98,7 @@ let focused: HTMLElement | null = null;
  * running one, and for a `save` whatever runs.
  */
 export function ahead(label: string): Promise<unknown> | null {
-  const at = document.activeElement as HTMLElement | null;
-  if (at !== document.body) focused = at;
-  if (isFocusInContentEditable()) at!.blur();
+  if (isFocusInContentEditable()) (document.activeElement as HTMLElement).blur();
   if (typed) return typed.catch(() => false);
   const restoring = label === 'restore' && [null, label].includes(uiStore.getState().busy);
   return restoring || label === 'save' ? working : null;
@@ -107,10 +112,15 @@ export function ahead(label: string): Promise<unknown> | null {
 export async function takeTurn(label: string, work: () => Promise<boolean>): Promise<boolean> {
   const { setBusy } = uiStore.getState();
   const { sourceGeneration } = documentStore.getState();
-  if (label !== 'typing') for (let first; (first = ahead(label));) await first;
+  const active = () =>
+    document.activeElement === document.body ? null : (document.activeElement as HTMLElement);
+  let at = active();
+  if (label !== 'typing') for (let first; (first = ahead(label)); at = active() ?? at) await first;
   // text that waits for a font is not in the document yet: no undo before it is
   if (blocked() || (label === 'restore' && uiStore.getState().busy)) return false;
   if (documentStore.getState().sourceGeneration !== sourceGeneration) return false;
+  // only one that runs, so a refused one or a Save leaves nothing to give the focus to
+  if (label !== 'typing') focused = at ?? focused;
   const release = holdDocument();
   setBusy(label, label !== 'typing');
   try {

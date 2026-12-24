@@ -24,7 +24,7 @@ import {
 import type { RawSave } from '@/engine/pdfdoc/finish-save';
 import { finishedSave } from './finishedSave';
 import { rawDocument } from './saveDocument';
-import { blocked, takeTurn } from './turns';
+import { blocked, takeTurn, typedCommit, typedIn } from './turns';
 import { errorMessage } from '@/app/error-message';
 
 export { blocked };
@@ -294,7 +294,7 @@ export async function readDocument<T>(
   fn: (doc: PdfDocument, bytes: Uint8Array) => Promise<T> | T,
 ): Promise<T | null> {
   // never under another operation's overlay, which its end would clear
-  if (blocked()) return null;
+  if ((typedCommit() && !(await typedIn())) || blocked()) return null;
   return withBusy(label, async () => {
     // the overlay paints before the read's work starts (shell.md, Long actions give
     // immediate, visible progress); an operation keeps its guard's timing

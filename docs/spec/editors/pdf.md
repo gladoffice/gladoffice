@@ -162,7 +162,11 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       form must stay quick and the press that left the text must arrive. Texts are put in one
       after the other and are never refused: one left under the overlay of a print or an export
       waits for its end. When another file is open by then it goes nowhere. A text that could not
-      be put in does not keep a Save back, except a value refused with a message.
+      be put in does not keep a Save back, except a value refused with a message. A refused value
+      shows its message and an operation goes on without it.
+    - A print or an export asked for while a typed text goes in waits for it, then takes the
+      document. A dialog opened meanwhile names the open file (`sourceGeneration`), never its
+      document: that is taken when Apply is pressed, as the text's commit replaces it.
     - A worker that fails, cannot start or gives no answer for 60 s, its loading included (a
       browser short of memory can end one without a word), leaves the clean-up to the page, from
       a new write: it is never skipped. After one that gave no answer, the page finishes the later
@@ -197,7 +201,12 @@ takes the input until it ends and gives the focus back`, `Undo pressed twice ove
 takes the text back, then the step before it`, `closing the tab asks while an operation or an Undo
 runs`, `Save writes the file when a text could not be put in`, `a new name, then a tooltip and a
 value, with no other operation`, `text left during a print or an operation that is given up is kept,
-and the input comes back`, `text left as another file is opened goes nowhere`, `a bookmark renamed
+and the input comes back`, `text left as another file is opened goes nowhere`, `a dialog opened by
+the click that left a text applies to the document with the text`, `a signature asked for by the
+click that left a text goes into its field, not into another file`, `a print, an export or a new tab
+asked for while a typed text goes in has it`, `Save from a field, then Undo pressed on the page,
+leaves the focus out of the field`, `an operation refused while another runs takes no focus from
+it`, `a refused value shows its message and the operation goes on without it`, `a bookmark renamed
 while a page is deleted`, `a bookmark renamed by the click that adds another keeps its new name`
     (`tests/app/typed-while-busy.test.ts`); `a page operation and Undo first take the text being
 typed, and give the input and the focus back` (`e2e/web/pdf-forms.spec.ts`); `PDF: an edit made while a save is finished is a later

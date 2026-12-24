@@ -9,20 +9,32 @@ import type { EditorContext } from '@gladoffice/platform';
 import { cleanupSvelte, renderSvelte } from './svelte-render';
 import { command } from './helpers/commands';
 import { numberedPages } from '../engine/helpers/page-tools';
+import PageNumbersDialog from '@/app/components/dialogs/PageNumbersDialog.svelte';
 import BookmarksPanel from '@/app/components/panels/BookmarksPanel.svelte';
 import { annotationActions, pageAnnotations } from '@/app/annotations/annotationActions';
 import { decorationActions } from '@/app/document/decoration-actions';
 import { pageActions } from '@/app/document/pageActions';
-import { DocumentOpCancelled, runDocumentOp, undoEditorOp } from '@/app/document/runDocumentOp';
+import {
+  DocumentOpCancelled,
+  readDocument,
+  runDocumentOp,
+  undoEditorOp,
+} from '@/app/document/runDocumentOp';
 import { commitTyped } from '@/app/document/turns';
 import { formActions } from '@/app/forms/formActions';
+import {
+  captureVisualSignatureTarget,
+  placeCapturedVisualSignature,
+} from '@/app/forms/signature-placement';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
 import { readBookmarks, writeBookmarks } from '@/engine/pdfium/bookmarks';
+import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 import { duplicatePages, rotatePages } from '@/engine/pdfium/pages';
+import { getPlatform } from '@/platform';
 import { mountEditor, type PdfEditorHandle } from '@/web/index';
 
 vi.mock('@/app/App.svelte', () => ({ default: () => ({}) }));
@@ -267,6 +279,130 @@ it('text left during a print or an operation that is given up is kept, and the i
   expect(uiStore.getState().inert).toBe(false);
   expect(await again).toBe(true);
   expect(readFields(now(), 1)[0]!.value).toBe('later');
+});
+
+/** Types into the field of the second page and leaves it, as a press elsewhere does. */
+function leaveField() {
+  const index = readFields(now(), 1)[0]!.index;
+  const { input, committed } = typing(() => formActions.setValue(1, index, 'x'));
+  input.blur();
+  return committed;
+}
+
+it('a dialog opened by the click that left a text applies to the document with the text', async () => {
+  await mountForm();
+  const committed = leaveField();
+  renderSvelte(PageNumbersDialog, { onClose: () => {} });
+  expect(await committed).toBe(true);
+  await tasks();
+  flushSync();
+  const apply = document.querySelector<HTMLElement>('[data-testid="page-numbers-submit"]')!;
+  expect(apply).toBeEnabled();
+  fireEvent.click(apply);
+  await vi.waitFor(() => expect(readDecorationGroups(now())).toHaveLength(1));
+  expect(typedOn(now(), 1).fields).toEqual([['name', 'x', '']]);
+});
+
+it('a signature asked for by the click that left a text goes into its field, not into another file', async () => {
+  await mount(2, (doc) => createField(doc, 1, field('name')));
+  await formActions.createSignatureField(0, field('').rect);
+  const image = { width: 1, height: 1, rgba: new Uint8Array([0, 0, 0, 255]) };
+  const committed = leaveField();
+  const target = captureVisualSignatureTarget(0, 0)!;
+  expect(await committed).toBe(true);
+  const { file } = documentStore.getState();
+  expect(await placeCapturedVisualSignature(target, image)).toBe(true);
+  expect(readAnnotations(now(), 0).some((mark) => mark.subtype === ANNOT.STAMP)).toBe(true);
+  await documentStore.getState().openBytes({ ...file! });
+  expect(await placeCapturedVisualSignature(target, image)).toBe(false);
+});
+
+it('a print, an export or a new tab asked for while a typed text goes in has it', async () => {
+  await mountForm();
+  const saveAs = vi.spyOn(getPlatform(), 'saveAs').mockResolvedValue({ ok: true });
+  let committed = leaveField();
+  expect(await readDocument('print', (doc) => typedOn(doc, 1).fields[0]![1])).toBe('x');
+  expect(await committed).toBe(true);
+  expect(await undoEditorOp()).toBe(true);
+  committed = leaveField();
+  expect(await pageActions.extract([1])).toBe(true);
+  expect(await committed).toBe(true);
+  const copy = await PdfDocument.open(saveAs.mock.lastCall![1] as Uint8Array);
+  expect(typedOn(copy, 0).fields).toEqual([['name', 'x', '']]);
+  copy.dispose();
+  expect(await undoEditorOp()).toBe(true);
+  committed = leaveField();
+  expect(await formActions.exportXfdf()).toBe(true);
+  expect(await committed).toBe(true);
+  expect(new TextDecoder().decode(saveAs.mock.lastCall![1] as Uint8Array)).toContain(
+    '<value>x</value>',
+  );
+  expect(await undoEditorOp()).toBe(true);
+  const openNew = vi.fn(() => true);
+  Object.assign(getPlatform(), { openNew });
+  committed = leaveField();
+  expect(await pageActions.splitGrid(2)).toBe(true);
+  expect(await committed).toBe(true);
+  expect(openNew).toHaveBeenCalledOnce();
+});
+
+it('a print asked for while a typed text goes in prints nothing of a file opened since', async () => {
+  await mountForm();
+  const committed = leaveField();
+  const read = vi.fn();
+  const printed = readDocument('print', read);
+  await documentStore.getState().openBytes({ ...documentStore.getState().file! });
+  expect([await committed, await printed]).toEqual([false, null]);
+  expect(read).not.toHaveBeenCalled();
+});
+
+it('Save from a field, then Undo pressed on the page, leaves the focus out of the field', async () => {
+  await mountForm();
+  const index = readFields(now(), 1)[0]!.index;
+  const { committed } = typing(() => formActions.setValue(1, index, 'x'));
+  await handle!.save();
+  expect(await committed).toBe(true);
+  expect(await undoEditorOp()).toBe(true);
+  expect(typedOn(now(), 1).fields).toEqual([['name', '', '']]);
+  expect(document.activeElement).toBe(document.body);
+});
+
+it('an operation refused while another runs takes no focus from it', async () => {
+  await mountForm();
+  const input = document.body.appendChild(document.createElement('input'));
+  input.focus();
+  const op = await begin((doc) => rotatePages(doc, [0], 1));
+  // as a browser does when the editor becomes inert
+  input.blur();
+  expect(await pageActions.delete([0])).toBe(false);
+  op.end();
+  expect(await op.done).toBe(true);
+  expect(document.activeElement).toBe(input);
+});
+
+it('the input comes back when the document is replaced or closed during an operation', async () => {
+  await mountForm();
+  for (const change of ['replaced', 'closed']) {
+    const op = await begin((doc) => rotatePages(doc, [0], 1));
+    expect(uiStore.getState().inert).toBe(true);
+    if (change === 'replaced')
+      await documentStore.getState().openBytes({ ...documentStore.getState().file! });
+    else documentStore.getState().close();
+    op.end();
+    expect(await op.done).toBe(false);
+    expect(uiStore.getState()).toMatchObject({ inert: false, busy: null });
+  }
+});
+
+it('a refused value shows its message and the operation goes on without it', async () => {
+  await mountForm();
+  void commitTyped(async () => {
+    uiStore.getState().showError('t', 'refused');
+    return false;
+  });
+  expect(await pageActions.delete([0])).toBe(true);
+  expect(uiStore.getState().errorDialog?.message).toBe('refused');
+  expect(now().pageCount).toBe(2);
 });
 
 it('text left as another file is opened goes nowhere', async () => {
