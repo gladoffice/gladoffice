@@ -26,21 +26,14 @@ import {
   linkedTabs,
   moveTab,
   requests,
+  restoredTab,
   scheduleSession,
   workspace,
 } from './state.svelte'
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
-import {
-  autosave,
-  captureTab,
-  noteBase,
-  recoveryCopy,
-  removeOwnRecovery,
-  restoredFrom,
-  saveTab,
-} from './save'
+import { autosave, captureTab, noteBase, recoveryCopy, removeOwnRecovery, saveTab } from './save'
 import { contentDigest } from './editor'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../../doc-name'
 import { currentLang, t } from '../../i18n/runtime.svelte'
@@ -532,17 +525,23 @@ export const closeAllTabs = (): Promise<void> => closeTabs([...workspace.tabs])
 
 /** Close a tab that failed to start and open the same file again. */
 export function retryTab(tab: Tab): void {
-  const { file, seed, recoveryFile, kind, template, templateLang } = tab
-  const dirty = tab.dirty
+  const { file, seed, recoveryFile, kind, template, templateLang, title, dirty, renamed } = tab
   // its editor never showed the recovery copy, so nothing is lost: the copy opens again
   void closeTab(tab, recoveryFile ? { keepRecovery: true } : {}).then(() => {
     if (findTab(tab.id)) return
+    if (recoveryFile) {
+      const saved = {
+        id: crypto.randomUUID(),
+        kind,
+        fileId: recoveryFile.id,
+        title,
+        dirty,
+        renamed,
+      }
+      return void restoredTab(kind, file, recoveryFile, saved, true)
+    }
     const next = createTab(kind, file ?? seed, undefined, true, template, tab.blank, templateLang)
     if (!file) next.seedFromFile()
-    if (recoveryFile) {
-      restoredFrom(next, recoveryFile)
-      next.dirty = dirty
-    }
   })
 }
 
