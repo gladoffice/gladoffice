@@ -6,6 +6,7 @@ import { expect, it } from 'vitest'
 import { flushSync } from 'svelte'
 import { undoDepth } from '@tiptap/pm/history'
 import { parseDocx, readSections } from '@gladoffice/docx-engine'
+import { storesChanged, type DocsStoreSnapshot } from '../src/renderer/ai/document-stores'
 import { fixture } from './helpers/agent-controller-fixture'
 
 type Fixture = Awaited<ReturnType<typeof fixture>>
@@ -13,6 +14,9 @@ const undo = (c: Fixture['controller']) => {
   expect(c.editor.commands.undo()).toBe(true)
   flushSync()
 }
+
+const put = (c: Fixture['controller'], some: Partial<DocsStoreSnapshot>) =>
+  c.agentStores.install({ ...c.agentStores.capture(), ...some })
 
 it('Undo of a section break gives the section after it its own start back, in one step', async () => {
   const { controller: c, serialize } = await fixture('09-sections-orientation.docx')
@@ -31,3 +35,84 @@ it('Undo of a section break gives the section after it its own start back, in on
   expect(c.editor.state.doc.eq(doc)).toBe(true)
   expect(await starts()).toEqual(before)
 })
+
+/** each: what is there before, the action, the state it changes */
+const ACTIONS: [string, (c: Fixture['controller']) => void, (c: Fixture['controller']) => void][] =
+  [
+    [
+      'Remove Header',
+      (c) => c.ribbonActions.onHeader({ text: 'Confidential' }),
+      (c) => c.ribbonActions.onHfAction({ type: 'remove', kind: 'header' }),
+    ],
+    [
+      'Remove Page Numbers',
+      (c) => {
+        c.ribbonActions.onHfAction({ type: 'pageNumber', kind: 'header', align: 'center' })
+        c.ribbonActions.onHfAction({ type: 'pageNumber', kind: 'footer', align: 'center' })
+      },
+      (c) => c.ribbonActions.onHfAction({ type: 'removePageNumbers' }),
+    ],
+    [
+      'the header distance',
+      () => {},
+      (c) => c.ribbonActions.onHfAction({ type: 'distance', kind: 'header', twips: 1000 }),
+    ],
+    [
+      'Different First Page',
+      () => {},
+      (c) => c.ribbonActions.onHfAction({ type: 'titlePg', on: true }),
+    ],
+    [
+      'Different Odd & Even Pages',
+      () => {},
+      (c) => c.ribbonActions.onHfAction({ type: 'evenOddHf', on: true }),
+    ],
+    [
+      'Clear All ink',
+      (c) => c.addInk({ id: 'i1', anchorIndex: 0 }),
+      (c) => c.ribbonActions.onInkClearAll(),
+    ],
+    [
+      'Resolve comment',
+      (c) => put(c, { comments: [{ id: '1', author: 'A', text: 'Why?' }] }),
+      (c) => c.resolveComment('1', true),
+    ],
+    [
+      'an edited comment',
+      (c) => put(c, { comments: [{ id: '1', author: 'A', text: 'Why?' }] }),
+      (c) => c.editComment('1', 'Because'),
+    ],
+    [
+      'an edited footnote',
+      (c) => {
+        put(c, { footnotes: [{ id: '1', text: 'Old' }] })
+        c.setNotePrompt({ kind: 'footnote', id: '1' })
+      },
+      (c) => c.submitNote('New'),
+    ],
+    [
+      'a modified style',
+      () => {},
+      (c) => c.upsertStyleDef({ styleId: 'Heading1', rPr: { color: 'FF0000' } }),
+    ],
+  ]
+
+it.each(ACTIONS)(
+  'Undo of %s takes back only that, one step after what was typed',
+  async (_name, before, act) => {
+    const { controller: c } = await fixture()
+    before(c)
+    flushSync()
+    c.editor.commands.insertContentAt(1, 'LAST TYPED ')
+    flushSync()
+    const stores = c.agentStores.capture()
+    const depth = undoDepth(c.editor.state)
+    act(c)
+    flushSync()
+    expect(storesChanged({ before: stores, after: c.agentStores.capture() })).toBe(true)
+    expect(undoDepth(c.editor.state)).toBe(depth + 1)
+    undo(c)
+    expect(c.editor.state.doc.textContent).toContain('LAST TYPED')
+    expect(storesChanged({ before: stores, after: c.agentStores.capture() })).toBe(false)
+  },
+)

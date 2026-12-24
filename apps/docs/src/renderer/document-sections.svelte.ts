@@ -38,6 +38,7 @@ import type { DocumentState } from './document-state.svelte'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentFile } from './document-file.svelte'
+import type { StoreUndo } from './document-controller.svelte'
 
 /**
  * Sections and section breaks, fields, list numbering and list dialogs, page-number formats
@@ -48,6 +49,7 @@ export function createDocumentSections(
   ed: DocumentEditor,
   panels: DocumentPanels,
   file: DocumentFile,
+  late: StoreUndo,
 ) {
   const {
     setSections,
@@ -466,21 +468,23 @@ export function createDocumentSections(
           ? undefined
           : Math.max(0, parseInt(st.pgNumModal.start, 10) || 0)
       const idx = st.pgNumTarget.index
-      if (idx >= 0) {
-        setSections((prev) =>
-          prev.map((s, i) =>
-            i === idx ? { ...s, pageNumberFmt: fmt, pageNumberStart: start } : s,
-          ),
-        )
-      }
-      if (idx < 0 || idx === st.sections.length - 1) {
-        setPgNumEdit({
-          ...(fmt !== undefined ? { fmt } : {}),
-          ...(start !== undefined ? { start } : {}),
-        })
-      } else {
-        setPgNumDirtySections((d) => (d.includes(idx) ? d : [...d, idx]))
-      }
+      late.withStoreUndo(() => {
+        if (idx >= 0) {
+          setSections((prev) =>
+            prev.map((s, i) =>
+              i === idx ? { ...s, pageNumberFmt: fmt, pageNumberStart: start } : s,
+            ),
+          )
+        }
+        if (idx < 0 || idx === st.sections.length - 1) {
+          setPgNumEdit({
+            ...(fmt !== undefined ? { fmt } : {}),
+            ...(start !== undefined ? { start } : {}),
+          })
+        } else {
+          setPgNumDirtySections((d) => (d.includes(idx) ? d : [...d, idx]))
+        }
+      })
       setPgNumModal(null)
       setStatus(t('appPgNumFormatSet'))
     }

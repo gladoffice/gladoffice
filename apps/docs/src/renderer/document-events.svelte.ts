@@ -28,7 +28,7 @@ import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentSections } from './document-sections.svelte'
 import type { DocumentActions } from './document-actions.svelte'
-import type { DocumentControllerOptions } from './document-controller.svelte'
+import type { DocumentControllerOptions, StoreUndo } from './document-controller.svelte'
 
 type DocumentMouseEvent = MouseEvent
 
@@ -45,6 +45,7 @@ export function createDocumentEvents(
   hf: DocumentHf,
   sect: DocumentSections,
   actions: DocumentActions,
+  late: StoreUndo,
 ) {
   const {
     hfEditorRef,
@@ -358,8 +359,10 @@ export function createDocumentEvents(
 
   const toggleEvenOddHf = (on: boolean) => {
     hfEditorRef.current?.exit()
-    setEvenOddHf(on)
-    setEvenOddHfDirty(true)
+    late.withStoreUndo(() => {
+      setEvenOddHf(on)
+      setEvenOddHfDirty(true)
+    })
     setStatus(on ? t('appEvenOddOn') : t('appEvenOddOff'))
   }
 
@@ -420,10 +423,13 @@ export function createDocumentEvents(
         break
       case 'removePageNumbers':
         hfEditorRef.current?.exit()
-        for (const kind of ['header', 'footer'] as const) {
-          const v = hf.hfValueAt(sectionOf(kind), kind, variant)
-          if (hfHasPageField(v)) commitHfAt(sectionOf(kind), kind, variant, hfWithoutPageMarks(v!))
-        }
+        late.withStoreUndo(() => {
+          for (const kind of ['header', 'footer'] as const) {
+            const v = hf.hfValueAt(sectionOf(kind), kind, variant)
+            if (hfHasPageField(v))
+              commitHfAt(sectionOf(kind), kind, variant, hfWithoutPageMarks(v!))
+          }
+        })
         break
       case 'field':
         if (sub) insertHfInstrField(sub, action.instr, sect.fieldValue(action.instr))
@@ -448,7 +454,8 @@ export function createDocumentEvents(
           focusDocumentNow(sub)
         break
       case 'titlePg':
-        toggleTitlePg(action.on)
+        hfEditorRef.current?.exit()
+        late.withStoreUndo(() => toggleTitlePg(action.on))
         refocus()
         break
       case 'evenOddHf':
