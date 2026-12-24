@@ -909,6 +909,8 @@ test('a deploy puts back the hashed files of the last ten releases that went liv
         '  list) cat "$here/tags" ;;',
         '  view) ls "$here/$3" ;;',
         '  download) cp "$here/$3/$5" "$7/" ;;',
+        // each manifest is held to its own release's tag: another release's does not verify
+        '  verify) [[ " $* " == *" --source-ref refs/tags/$(basename "$(dirname "$3")") "* ]] ;;',
         'esac',
       ].join('\n'),
       { mode: 0o755 },

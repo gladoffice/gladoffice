@@ -251,7 +251,9 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
    7. check that the app can frame the live content pages (`node tools/smoke-deploy.mjs --only
 content-site-headers`, tried as often): each page's final answer, redirects followed,
       has its own policy, and nothing else there can be framed. A failure of 6 or 7 leaves the
-      deploy live, rolls nothing back and stops `publish` and the npm job.
+      deploy live, rolls nothing back and stops `publish` and the npm job. **Re-run the failed job
+      (6, 7 or `publish`) until it is green before another version is tagged**: without its
+      manifest on the release the next deploy takes this one for never live and drops its files.
 5. `publish`, only once `deploy` has succeeded (`contents: write`, the only job that writes to
    the release), attaches `gladoffice-web-manifest.txt`, `gladoffice-web-assets.tar.gz` (the build's
    `dist/assets/`, for later deploys to keep) and the build's `THIRD-PARTY-NOTICES.txt` (from the tarball's `dist/licenses/`, checked against the
@@ -402,10 +404,16 @@ content and too heavy (the converter, models), and no save or recovery needs an 
   attestation that fails, a file whose content is not the manifest's, an archive that lacks a
   file, more than 99,000 files. For a bad archive, delete that asset from its release and run the
   job again: the files then come from the live site.
+  A manifest that no longer verifies (its attestation names another tag, or is gone) stops every
+  deploy: delete that manifest from its release, and the release is skipped, its files with it.
 - **Only a warning**: a file that no archive holds and the live site no longer has. Stopping
   would hold up every later release for a file that cannot come back.
 - **Never replaced**: a file of this build. If an earlier release had other content under the
   same name, the log says `OTHER CONTENT` and this build's file stays.
+
+**A withdrawn release's scripts stay online** under their own addresses for ten releases, which
+nothing new links to. To take them down (a security fault in them), delete that release's
+`gladoffice-web-manifest.txt`: the next deploy skips it, and its open windows lose their files.
 
 **Rollback.** Run the older tag's `release-web.yml` deploy again: the step then keeps the newer
 releases' files too, so windows of the withdrawn release go on working. A run uses the workflow

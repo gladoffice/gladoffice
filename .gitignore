@@ -9,6 +9,9 @@ dist-img/
 dist-img[0-9]*/
 dist-music/
 /dist-packages/
+# tools/ci/keep-earlier-releases.sh, run for a deploy by hand
+/earlier/
+/gladoffice-kept-manifest.txt
 release/
 *.log
 .DS_Store

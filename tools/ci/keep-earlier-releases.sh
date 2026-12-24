@@ -28,7 +28,7 @@ for tag in $tags; do
   mkdir -p "$from"
   gh release download "$tag" --pattern "$manifest" --dir "$from" --clobber
   gh attestation verify "$from/$manifest" --repo "$repo" \
-    --signer-workflow "$repo/.github/workflows/release-web.yml"
+    --signer-workflow "$repo/.github/workflows/release-web.yml" --source-ref "refs/tags/$tag"
   if [ "$kept" = 1 ]; then
     echo "the live build is $tag"
     node tools/release-manifest.mjs --carry-over "$from/$manifest" --folder dist-usercontent
