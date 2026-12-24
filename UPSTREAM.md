@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 190           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
-| xlsx-gateway | `6f20ab6380`    | 5585          |
+| xlsx-gateway | `6f20ab6380`    | 5999          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -242,6 +242,14 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-structure.ts`: deleted cells become `#REF!` in place of a refused save; every
   part with a formula follows. Tests: `tests/structural-deleted-references.test.ts`,
   `tests/structural-cross-sheet.test.ts` and `tests/structural-pivot-source.test.ts`.
+- `src/gateway/xlsx-structure.ts`, `src/gateway/xlsx-filter.ts`, `src/gateway/xlsx-hyperlinks.ts`,
+  `src/gateway/xlsx-defined-names.ts`: rows, merges, links and names take one pass for all their
+  changes (`src/glad/batched-ops.ts`), as a save has no count limit. Test: `tests/batched-ops.test.ts`.
+- `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-gateway.ts` (`formulaXml`),
+  `src/gateway/xlsx-cf.ts` (`element`), `src/gateway/xlsx-defined-names.ts`,
+  `src/gateway/xlsx-pivot-add.ts` and `src/gateway/xlsx-pivot-expand.ts` (`longText`),
+  `src/shared/edit-schemas.ts` (chart texts), `src/domain/workbook-dsl.ts`: Excel's
+  limits (`src/glad/excel-limits.ts`). Test: `tests/excel-limits.test.ts`.
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
   `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
   `src/gateway/xlsx-namespace.ts`: XML reader.

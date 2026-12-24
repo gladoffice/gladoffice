@@ -23,6 +23,7 @@ import {
 } from '../numbering'
 import { symbolFontCovers } from '../../font-check'
 import { darkPageColor } from '../dark-page'
+import { notExported } from '../not-exported'
 import { revisionDisplayState } from '../marks'
 import { blockAttrs, type DomSpec } from './block-attrs'
 import type { ListNumberingStorage } from './block-nodes'
@@ -302,7 +303,11 @@ export const AnchorLineExtension = Extension.create({
           decos.push(
             Decoration.widget(
               pos + node.nodeSize,
-              () => DOMSerializer.renderSpec(document, anchorLineSpec(line) as never).dom,
+              () =>
+                notExported(
+                  DOMSerializer.renderSpec(document, anchorLineSpec(line) as never)
+                    .dom as HTMLElement,
+                ),
               { side: -1, key: `anchor-line-${String(node.attrs.docxIndex)}` },
             ),
           )

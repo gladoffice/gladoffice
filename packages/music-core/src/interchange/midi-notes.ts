@@ -14,6 +14,7 @@ import {
   type TimeSig,
   type VoiceNo,
 } from '../model'
+import { MAX_EVENTS } from '../file'
 import type { InterchangeNote } from './report'
 
 export interface MidiBar {
@@ -271,9 +272,9 @@ export function notateMidi(
         if (region.unit && out[first]) out[first]!.tuplet = { n: 3, m: 2, unit: region.unit }
       }
     }
-    if (out.length > 256)
+    if (out.length > MAX_EVENTS)
       throw new Error(
-        `MIDI part "${part}" measure ${b + 1} exceeds 256 written events; split the part before importing.`,
+        `MIDI part "${part}" measure ${b + 1} exceeds ${MAX_EVENTS} written events; split the part before importing.`,
       )
     return out
   })

@@ -106,6 +106,45 @@ export function holdSequences(slide: Slide, ours: readonly number[]): void {
   if (held !== body) slide.bodySuffix = held
 }
 
+const BUILDS = /<p:(bldP|bldGraphic)\b(?:[^>]*\/>|[^>]*>[\s\S]*?<\/p:\1>)/g
+/** the shape and the group a build entry or an effect names, as one key */
+const buildKey = (xml: string, spid = /\bspid="(\d+)"/.exec(xml)?.[1]) =>
+  `${spid} ${/\bgrpId="(\d+)"/.exec(xml)?.[1]}`
+
+/** `body` with the build entries its kept sequences had in `before`: a timing written again has
+ * only those of the model's effects */
+function withBuilds(
+  body: string,
+  before: string,
+  ours: readonly number[],
+  shapesOf: (spid: number) => readonly number[],
+): string {
+  const timing = slideTiming(body)
+  const old = slideTiming(before)
+  if (!timing || !old) return body
+  const xml = body.slice(timing.start, timing.end)
+  const played = new Set(
+    keptIn(body, ours).flatMap((s) =>
+      s.xml
+        .split(/(?=<p:cTn\b[^>]*\bpresetClass=)/)
+        .slice(1)
+        .map((effect) => buildKey(effect)),
+    ),
+  )
+  for (const [entry] of xml.matchAll(BUILDS)) played.delete(buildKey(entry))
+  const missing = [...before.slice(old.start, old.end).matchAll(BUILDS)].flatMap(([entry]) => {
+    const spid = String(shapesOf(Number(/\bspid="(\d+)"/.exec(entry)?.[1]))[0])
+    return played.delete(buildKey(entry, spid))
+      ? entry.replace(/\bspid="\d+"/, () => `spid="${spid}"`)
+      : []
+  })
+  if (!missing.length) return body
+  const added = xml.includes('</p:bldLst>')
+    ? xml.replace('</p:bldLst>', (end) => missing.join('') + end)
+    : xml.replace('</p:tnLst>', (end) => `${end}<p:bldLst>${missing.join('')}</p:bldLst>`)
+  return body.slice(0, timing.start) + added + body.slice(timing.end)
+}
+
 /**
  * The held sequences go on with the shapes their elements are now (`shapesOf` a shape id: none
  * when it is gone), without the effects on shapes that are gone. `was`: the body before, with
@@ -127,7 +166,9 @@ export function releaseSequences(
   })
   pruneTimingForSpids(slide, new Set([GONE]))
   const same = slide.bodySuffix === before
-  slide.bodySuffix = same ? was.body : settledTiming(slide.bodySuffix)
+  slide.bodySuffix = same
+    ? was.body
+    : withBuilds(settledTiming(slide.bodySuffix), before, ours, shapesOf)
   slide.structureDirty = true
   return !same && (split || effectsIn(slide.bodySuffix, ours) < effectsIn(before, was.ours))
 }

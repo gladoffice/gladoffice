@@ -14,6 +14,7 @@ import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook
 import type { ChangePlan, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { journalSize, recordNeutralStyleRange } from './edit-journal'
 import type { WorkbookStyleEdit } from '../shared/desktop-api'
+import { textCuts } from './excel-limits'
 import { buildLazyChangePlan } from './lazy-plan'
 import { t } from './i18n/locale'
 import { typedCellAt } from './text-to-columns'
@@ -172,6 +173,7 @@ async function applyChangePlanNow(
   if (stale) return stale
   const undoBatch = beginUndoBatch(runtime)
   let anyApplied = false
+  const cutsBefore = textCuts.count
   try {
     // Structural and layout changes go through the same facade commands as
     // the ribbon, so BeforeCommandExecute gating and the edit journal apply.
@@ -291,8 +293,10 @@ async function applyChangePlanNow(
       sheetById(rename.sheetId).setName(rename.after)
       run.markApplied()
     }
+    const cut = textCuts.count > cutsBefore
+    if (cut) notices.push('a text over 32,767 characters, the most Excel holds in a cell, was cut')
     if (options.successMessage !== null) {
-      setMessage(options.successMessage ?? t('appAppliedJournaled'))
+      setMessage(cut ? t('appCellTextCut') : (options.successMessage ?? t('appAppliedJournaled')))
     }
     undoBatch.settle()
     if (aiBulkUndoGate.dropped) {
