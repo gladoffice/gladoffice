@@ -1060,11 +1060,12 @@ notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip'
   to write (`readableObject`), writes the document as they leave it, and tells what they reset
   or dropped (`notes.resets`): the app in a toast on the save or export ("Left out or reset,
   as the .glad format cannot hold them (values): 2"; a recovery copy says nothing, the next
-  save does), the CLI and MCP with the warning `value_reset`. A document the reader would
+  save does; an export an agent asks for has it among its notices), the CLI and MCP with the warning `value_reset`. A document the reader would
   refuse (a width that is no number) is not written: the save fails with the reader's
-  sentence. Nothing should come that far: the ops and the editor's fields take the reader's
-  own limits (`LIMITS`, `glad-limits.ts`; `isFontFamilyName`; `safeLinkUrl`), so a value past
-  one is refused where it is given. Acceptance (`glad-limits.test.ts`): `an op takes no value
+  sentence. The ops and the editor's fields take the reader's own limits (`LIMITS`,
+  `glad-limits.ts`; `isFontFamilyName`; `safeLinkUrl`), so a value past one is refused where it
+  is given; still open are the editor's fields for a chart's title, categories and names (500
+  characters in the file). Acceptance (`glad-limits.test.ts`): `an op takes no value
 the file does not keep` (every op at each limit of its schema and one past it), `a chart takes
 1,000 categories and 255 series, and refuses one more`, `a save names what the file cannot
 hold and writes a file that opens`, `a save says nothing of what is only tidied: a style equal

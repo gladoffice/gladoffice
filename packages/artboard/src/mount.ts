@@ -426,18 +426,28 @@ export async function mountEditor(
   const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
   let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0 }
   /** a .glad file of `doc`; what it cannot hold is said, but for a recovery copy */
-  const gladFile = async (doc: ArtboardDocument, media?: GladMediaCache, background = false) => {
+  const gladFile = async (
+    doc: ArtboardDocument,
+    media?: GladMediaCache,
+    background = false,
+    say: (notice: string) => void = toast,
+  ) => {
     const resets: string[] = []
     const { writeGlad } = await import('./export/glad-package')
     const bytes = await writeGlad(doc, media, { resets })
     const notice = gladLossNotice(resets)
-    if (notice && !background) toast(notice)
+    if (notice && !background) say(notice)
     return bytes
   }
   /** the document as a .glad file, with the faces its setting chooses */
-  const gladBytes = async (doc: ArtboardDocument, background = false) => {
+  const gladBytes = async (
+    doc: ArtboardDocument,
+    background = false,
+    say?: (notice: string) => void,
+  ) => {
     const embedding = doc.fonts ? await import('./fonts/embedding') : undefined
-    return gladFile(embedding ? await embedding.gladWithFonts(doc) : doc, gladMedia, background)
+    const written = embedding ? await embedding.gladWithFonts(doc) : doc
+    return gladFile(written, gladMedia, background, say)
   }
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
@@ -787,7 +797,7 @@ export async function mountEditor(
       // the fonts an SVG, HTML or Astro export could not embed (the dialog's notice)
       let notEmbedded: string[] = []
       const onMissingFonts = (families: string[]) => (notEmbedded = families)
-      // what an animated export kept still or left out (the dialog's toast)
+      // what an export kept still, scaled or left out (the dialog's toast)
       let motionNotice = ''
       // the Project file and PowerPoint of a .pptm leave its macros out (conversions.md, 11)
       const macroNotice =
@@ -887,7 +897,8 @@ export async function mountEditor(
             elements: left.join(', '),
           })
       } else if (format === 'glad' && source) {
-        blob = new Blob([(await gladBytes(doc)) as BlobPart], { type: GLADOFFICE_MIME })
+        const bytes = await gladBytes(doc, false, (notice) => (motionNotice = notice))
+        blob = new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME })
       } else if (format === 'handouts' && kind === 'deck') {
         blob = await (
           await import('./export/handouts')
@@ -895,7 +906,8 @@ export async function mountEditor(
         file = `${name}-handouts.docx`
       } else if (format === 'pptx' && toPptx && toSlides(doc)) {
         const { pptxDocument } = await import('./export/pptx-pages')
-        const { bytes } = await toPptx(pptxDocument(doc))
+        const { bytes, skipped, effects, scaled } = await toPptx(pptxDocument(doc))
+        motionNotice = pptxLossNotice(skipped, effects, 0, scaled) ?? ''
         blob = new Blob([bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && kind === 'design') {
         // the document's fonts first (docs/spec/design-docx-export.md)
