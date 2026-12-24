@@ -129,6 +129,7 @@ it('the shell control saves in the chosen format without the type dialog', async
   expect(f.files.save).toHaveBeenCalledWith(expect.objectContaining({ name: 'Report.md' }), {
     ...phases,
     saveAs: true,
+    base: source.bytes,
     extensions: ['md'],
     startFrom: source.id,
   })

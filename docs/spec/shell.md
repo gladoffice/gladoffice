@@ -2271,7 +2271,7 @@ piece in place and opens it in the Music editor`.
         its handle, with the permission already granted; nothing asks for it in the background.
         The file must be what the copy holds: the same size and, in a browser, not changed after
         the copy was stored (the record's `storedAt`; opening the copy again changes only
-        `accessedAt`). The desktop app compares sizes only, as its handles tell no date. A
+        `accessedAt`; opening the file as another program left it stores a new one). The desktop app compares sizes only, as its handles tell no date. A
         folder document must still have its `mimetype` file; its size is not comparable.
         So a file with no handle keeps its copy (one opened or downloaded in Firefox or Safari;
         a browser never says that a download arrived), and so does one whose handle would have
@@ -2992,7 +2992,8 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
     - What a tab opens is the file as it is on disk now, where it can be read without a
       prompt: from Recent files, and as a tab without unsaved work comes back after a restart;
       the stored copy follows it. Where reading it would ask, the stored copy opens and the
-      check above protects the file. Opening a changed file that a tab already shows (a double
+      check above protects the file. So it does for a file that is gone or was emptied (a save
+      picker empties the file it is given): the copy may be the only one left. Opening a changed file that a tab already shows (a double
       click, a pick, Recent files) opens it again in that tab's place when the tab has no
       unsaved changes, and else keeps them and says so (`changedOnDiskOpen`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package

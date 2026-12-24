@@ -151,9 +151,12 @@ describe('a file changed on disk', () => {
     expect(await read({ ask: true })).toBe('friday')
     // its copy follows it
     expect(await read()).toBe('friday')
-    // moved or deleted: the copy is what there is
-    disk = undefined
-    expect(await read({ disk: true })).toBe('friday')
+    // emptied (a save picker does so), moved or deleted: the copy is what there is
+    for (const gone of ['', undefined]) {
+      disk = gone
+      expect(await read({ disk: true })).toBe('friday')
+      expect(await read()).toBe('friday')
+    }
   })
 
   it('a file deleted meanwhile is written again', async () => {

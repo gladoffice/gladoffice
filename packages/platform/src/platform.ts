@@ -660,9 +660,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (!stored || (!isDirectoryHandle(stored.handle) && stored.handle.writeOnly)) return undefined
     const leave = (await stored.handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
     if (leave !== 'granted') return undefined
-    // moved or deleted since: the copy is what there is
+    // moved, deleted or emptied since (a save picker empties its file): the copy is what there is
     const file = await readHandle(stored.handle, id).catch(() => undefined)
-    if (!file || (await sameFileContent(file, copy))) return undefined
+    if (!file?.bytes.length || (await sameFileContent(file, copy))) return undefined
     await keepOpened([{ file, handle: stored }])
     handles.set(id, stored.handle)
     return copyOfficeFile(file)
