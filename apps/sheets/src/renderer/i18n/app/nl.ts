@@ -621,6 +621,14 @@ export const nl = {
   appSavingAs: 'Opslaan als {format}…',
   appThreadsBecameNotes:
     'Bewerkte opmerkingenthreads zijn opgeslagen als notities, zonder datums en de markering ‘opgelost’: {count}',
+  appFormulaTooLong:
+    'Excel staat maximaal 8.192 tekens in een formule toe. Deze is niet ingevoerd.',
+  appCellTextCut:
+    'Excel kan maximaal 32.767 tekens in een cel bevatten. De tekst is daar afgekapt en de opmaak binnen de tekst is weggelaten.',
+  appHfTooLong:
+    'Het linker-, middelste en rechterdeel kunnen samen 255 tekens bevatten, inclusief hun veldcodes. Maak een ervan korter.',
+  appSaveErrAt:
+    'De werkmap is niet opgeslagen, omdat een Excel-bestand niet kan bevatten wat op {place} staat. Wijzig dat of maak het ongedaan en sla opnieuw op.',
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
     'Deze regel voor voorwaardelijke opmaak kan niet in xlsx worden opgeslagen — gebruik een ander regeltype.',

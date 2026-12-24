@@ -596,6 +596,13 @@ export const cs = {
   appSavingAs: 'Ukládání jako {format}…',
   appThreadsBecameNotes:
     'Upravená vlákna komentářů byla uložena jako poznámky, bez dat a značky „vyřešeno“: {count}',
+  appFormulaTooLong: 'Excel povoluje ve vzorci nejvýše 8\u00a0192 znaků. Tento vzorec nebyl zadán.',
+  appCellTextCut:
+    'Excel pojme do jedné buňky nejvýše 32\u00a0767 znaků. Text byl v tomto místě oříznut a formátování uvnitř textu bylo vynecháno.',
+  appHfTooLong:
+    'Levá, prostřední a pravá část mohou dohromady obsahovat 255 znaků včetně kódů polí. Některou z nich zkraťte.',
+  appSaveErrAt:
+    'Sešit nebyl uložen, protože soubor Excelu nemůže obsahovat to, co je na místě {place}. Změňte to nebo to vraťte zpět a uložte znovu.',
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
     'Toto pravidlo podmíněného formátování nelze uložit do xlsx — přepněte na jiný typ pravidla.',

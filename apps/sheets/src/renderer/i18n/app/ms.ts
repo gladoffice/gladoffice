@@ -591,6 +591,14 @@ export const ms = {
   appSavingAs: 'Menyimpan sebagai {format}…',
   appThreadsBecameNotes:
     'Bebenang komen yang disunting disimpan sebagai nota, tanpa tarikh dan tanda “diselesaikan”: {count}',
+  appFormulaTooLong:
+    'Excel menerima paling banyak 8,192 aksara dalam formula. Formula ini tidak dimasukkan.',
+  appCellTextCut:
+    'Excel memuatkan paling banyak 32,767 aksara dalam satu sel. Teks telah dipotong di situ, dan format di dalamnya telah ditinggalkan.',
+  appHfTooLong:
+    'Bahagian kiri, tengah dan kanan boleh memuatkan 255 aksara kesemuanya, termasuk kod medannya. Pendekkan salah satu daripadanya.',
+  appSaveErrAt:
+    'Buku kerja tidak disimpan kerana fail Excel tidak dapat memuatkan apa yang ada di {place}. Ubah atau buat asal perkara itu, kemudian simpan semula.',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Peraturan pemformatan bersyarat ini tidak boleh disimpan ke xlsx — gunakan jenis peraturan lain.',

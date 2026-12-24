@@ -646,6 +646,14 @@ export const fr = {
   appSavingAs: 'Enregistrement en {format}…',
   appThreadsBecameNotes:
     'Les fils de commentaires modifiés ont été enregistrés comme notes, sans les dates ni la marque « résolu » : {count}',
+  appFormulaTooLong:
+    'Excel accepte au plus 8\u00a0192 caractères dans une formule. Celle-ci n’a pas été saisie.',
+  appCellTextCut:
+    'Excel accepte au plus 32\u00a0767 caractères dans une cellule. Le texte a été coupé à cet endroit et sa mise en forme interne a été retirée.',
+  appHfTooLong:
+    'Les parties gauche, centrale et droite peuvent contenir 255 caractères au total, codes de champ compris. Raccourcissez l’une d’elles.',
+  appSaveErrAt:
+    'Le classeur n’a pas été enregistré, car un fichier Excel ne peut pas contenir ce qui se trouve en {place}. Modifiez-le ou annulez-le, puis enregistrez à nouveau.',
   appSaveFailed: "Impossible d'enregistrer le classeur.",
   appCfRuleUnsaveable:
     'Cette règle de mise en forme conditionnelle ne peut pas être enregistrée en xlsx — utilisez un autre type de règle.',

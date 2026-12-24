@@ -632,6 +632,14 @@ export const de = {
   appSavingAs: 'Wird als {format} gespeichert…',
   appThreadsBecameNotes:
     'Bearbeitete Kommentarthreads wurden als Notizen gespeichert, ohne Datumsangaben und die Markierung „Erledigt“: {count}',
+  appFormulaTooLong:
+    'Excel erlaubt höchstens 8.192 Zeichen in einer Formel. Diese wurde nicht eingegeben.',
+  appCellTextCut:
+    'Excel fasst höchstens 32.767 Zeichen in einer Zelle. Der Text wurde dort abgeschnitten, und Formatierungen innerhalb des Textes wurden weggelassen.',
+  appHfTooLong:
+    'Der linke, mittlere und rechte Teil können zusammen mit ihren Feldcodes 255 Zeichen enthalten. Kürzen Sie einen davon.',
+  appSaveErrAt:
+    'Die Arbeitsmappe wurde nicht gespeichert, da eine Excel-Datei den Inhalt bei {place} nicht aufnehmen kann. Ändern Sie ihn oder machen Sie die Änderung rückgängig und speichern Sie dann erneut.',
   appSaveFailed: 'Die Arbeitsmappe kann nicht gespeichert werden.',
   appCfRuleUnsaveable:
     'Diese Regel für bedingte Formatierung kann nicht in xlsx gespeichert werden — verwenden Sie einen anderen Regeltyp.',
