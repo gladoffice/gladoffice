@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Tarikh dibaca sebagai teks dan mengekalkan bentuk asal tepat."
+      "text": "Tarikh menjadi tarikh hanya apabila ditulis mengikut cara Rantau anda dalam Tetapan menulisnya; dengan Amerika Syarikat ia kekal sebagai teks."
     },
     {
-      "text": "Nombor dengan koma perpuluhan, seperti `3,14`, kekal teks."
+      "text": "Nombor dengan koma perpuluhan, seperti `3,14`, kekal teks melainkan Rantau anda menulisnya begitu."
     },
     {
       "text": "Baris selepas 1,048,576 tidak dibuka, dan aplikasi memaklumkan anda."

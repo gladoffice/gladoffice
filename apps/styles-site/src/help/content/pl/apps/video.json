@@ -63,7 +63,7 @@
           "text": "W WebCodecs obraz lub dźwięk zakodowany już kodekiem zgodnym z nowym formatem jest kopiowany bez ponownego kodowania, jeśli zapisany fragment zaczyna się na początku wideo."
         },
         {
-          "text": "W przeciwnym razie MP4 używa obrazu H.264 i dźwięku AAC lub Opus, jeśli przeglądarka nie koduje AAC. WebM używa obrazu VP9 lub VP8, jeśli VP9 nie jest kodowany, oraz dźwięku Opus lub Vorbis."
+          "text": "W przeciwnym razie MP4 używa obrazu H.264 i dźwięku AAC lub Opus, jeśli ani przeglądarka, ani koder w GladOffice nie mogą utworzyć AAC. WebM używa obrazu VP9 lub VP8, jeśli VP9 nie jest kodowany, oraz dźwięku Opus lub Vorbis."
         },
         {
           "text": "Jeśli przeglądarka nie może kodować dźwięku żadnym kodekiem obsługiwanym przez nowy format, plik zostanie zapisany bez dźwięku i pojawi się komunikat."

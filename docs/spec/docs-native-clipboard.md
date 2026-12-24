@@ -81,7 +81,8 @@ Track Changes only marked) is not held twice; what the paste replaces is no long
 Track Changes keeps it:
 
 - a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
-  body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
+  body joins the list with its mark, and Undo and Redo take it out and back;
+- a footnote, endnote or comment deleted since the copy is left out of the paste;
 - a field (a cross-reference, a citation, a merge field…) is copied under a new id, so the copy
   beside the original stays a field of its own, and so does a piece cut out of a result
   (docs-source-roundtrip.md, Every field written once); what a drag drops likewise;

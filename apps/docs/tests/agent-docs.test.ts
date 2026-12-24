@@ -15,19 +15,14 @@ import {
   countWords,
   getSelectionScope,
 } from '@gladoffice/docs-core/ai/protocol'
-import {
-  AGENT_TOOLS,
-  executeTool,
-  markDocSeen,
-  type FrozenSelection,
-} from '@gladoffice/docs-core/ai/tools'
+import { AGENT_TOOLS, executeTool, type FrozenSelection } from '@gladoffice/docs-core/ai/tools'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
 import type { AiTrack } from '@gladoffice/docs-core/ai/protocol'
 import { parseDocx } from '@gladoffice/docx-engine'
+import { editorEdits } from './helpers/editor-edits'
 import { saveEditorDocx } from './helpers/save-editor'
 import type { Reply } from '@gladoffice/platform'
 import { unzipSync } from 'fflate'
-import { appendStreamedNodes } from '../src/renderer/file-actions'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 
 /**
@@ -109,7 +104,6 @@ function docsSkill(editor: Editor): AgentSkill {
     systemPrompt: AGENT_SYSTEM_PROMPT,
     tools: AGENT_TOOLS,
     buildContext: () => {
-      markDocSeen(editor)
       frozen = { scope: getSelectionScope(editor), doc: editor.state.doc }
       return buildDocContext(editor, frozen.scope)
     },
@@ -136,6 +130,7 @@ async function surfaceRun(
   const adapter = createDocsAgentSurface({
     getEditor: () => editor,
     getSourceGeneration: () => 1,
+    edits: editorEdits(editor),
     editable: () => true,
     getNumIds: () => NUM_IDS,
     ...(options.track ? { getTrack: () => options.track } : {}),
@@ -412,75 +407,6 @@ describe('content read/write tools', () => {
   })
 })
 
-describe('external-edit guard (document freshness baseline)', () => {
-  const read = (editor: Editor) =>
-    executeTool(editor, { id: 'r', name: 'get_document_context', input: {} }, NUM_IDS)
-  const replace = (editor: Editor) =>
-    executeTool(
-      editor,
-      {
-        id: 'w',
-        name: 'replace_blocks',
-        input: { startBlockIndex: 1, endBlockIndex: 1, html: '<p>rewritten</p>' },
-      },
-      NUM_IDS,
-    )
-
-  it('a streamed load tail is not a user edit; a real edit after it still is', async () => {
-    const editor = createEditor(fixture())
-    await read(editor)
-    appendStreamedNodes(editor, [para('streamed tail')])
-    const written = await replace(editor)
-    expect(written.isError).toBeFalsy()
-    expect(editor.state.doc.child(1).textContent).toBe('rewritten')
-    editor.view.dispatch(editor.state.tr.insertText('typed by user ', 2))
-    appendStreamedNodes(editor, [para('later tail')])
-    const stale = await replace(editor)
-    expect(stale.isError).toBe(true)
-    expect(stale.output).toContain('edited by the user')
-  })
-
-  it('index-addressed writes fail after a user edit, and succeed again after a re-read', async () => {
-    const editor = createEditor(fixture())
-    await read(editor)
-    // simulate a manual user edit between tool calls
-    editor.view.dispatch(editor.state.tr.insertText('typed by user ', 2))
-    const stale = await executeTool(
-      editor,
-      {
-        id: 'w',
-        name: 'apply_ops',
-        input: { ops: [{ op: 'deleteBlocks', target: { blockIndexes: [3] } }] },
-      },
-      NUM_IDS,
-    )
-    expect(stale.isError).toBe(true)
-    expect(stale.output).toContain('edited by the user')
-    expect(editor.state.doc.childCount).toBe(4) // nothing deleted
-    await executeTool(
-      editor,
-      { id: 'r2', name: 'read_blocks', input: { startBlockIndex: 0, endBlockIndex: 3 } },
-      NUM_IDS,
-    )
-    const retry = await replace(editor)
-    expect(retry.isError).toBeUndefined()
-    expect(editor.state.doc.child(1).textContent).toBe('rewritten')
-  })
-
-  it("the AI's own consecutive writes do not trip the guard", async () => {
-    const editor = createEditor(fixture())
-    await read(editor)
-    expect((await replace(editor)).isError).toBeUndefined()
-    const second = await executeTool(
-      editor,
-      { id: 'w2', name: 'insert_content', input: { html: '<p>appendix</p>', afterBlockIndex: 3 } },
-      NUM_IDS,
-    )
-    expect(second.isError).toBeUndefined()
-    expect(editor.state.doc.childCount).toBe(5)
-  })
-})
-
 describe('blank-document detection', () => {
   it('an image-only document is not blank: insert_content appends instead of wiping it', async () => {
     const editor = createEditor([
@@ -514,7 +440,7 @@ describe('blank-document detection', () => {
   })
 })
 
-describe('insert_image freshness baseline', () => {
+describe('insert_image', () => {
   /** jsdom never decodes images; fake one that reports a fixed natural size */
   class FakeImage {
     onload: (() => void) | null = null
@@ -544,39 +470,6 @@ describe('insert_image freshness baseline', () => {
       globalThis.Image = savedImage
     }
   }
-
-  const replaceFirstPara = (editor: Editor) =>
-    executeTool(
-      editor,
-      {
-        id: 'w',
-        name: 'replace_blocks',
-        input: { startBlockIndex: 2, endBlockIndex: 2, html: '<p>rewritten</p>' },
-      },
-      NUM_IDS,
-    )
-
-  // the regression: settling insert_image with markDocSeen after the download
-  // baptized user edits made mid-flight, letting index writes hit shifted blocks
-  it('user edits during the download keep index-addressed writes stale', async () => {
-    const editor = createEditor(fixture())
-    await executeTool(editor, { id: 'r', name: 'get_document_context', input: {} }, NUM_IDS)
-    await withImageStubs(editor, async (release) => {
-      const pending = executeTool(
-        editor,
-        { id: 't', name: 'insert_image', input: { url: 'https://example.com/a.png' } },
-        NUM_IDS,
-      )
-      // the user types while the download is in flight
-      editor.view.dispatch(editor.state.tr.insertText('typed by user ', 2))
-      release()
-      const exec = await pending
-      expect(exec.isError).toBeUndefined()
-      const stale = await replaceFirstPara(editor)
-      expect(stale.isError).toBe(true)
-      expect(stale.output).toContain('edited by the user')
-    })
-  })
 
   it('insert_image inserts the downloaded picture at the cursor scaled to maxWidthPx, saves it as word/media and a drawing, and undoes', async () => {
     const editor = createEditor(fixture())
@@ -653,23 +546,6 @@ describe('insert_image freshness baseline', () => {
     }
     expect(fetched).toBe(0)
     expect(JSON.stringify(editor.getJSON())).toBe(before)
-  })
-
-  it('an undisturbed insert_image keeps the baseline current (no forced re-read)', async () => {
-    const editor = createEditor(fixture())
-    await executeTool(editor, { id: 'r', name: 'get_document_context', input: {} }, NUM_IDS)
-    await withImageStubs(editor, async (release) => {
-      const pending = executeTool(
-        editor,
-        { id: 't', name: 'insert_image', input: { url: 'https://example.com/a.png' } },
-        NUM_IDS,
-      )
-      release()
-      const exec = await pending
-      expect(exec.isError).toBeUndefined()
-      const write = await replaceFirstPara(editor)
-      expect(write.isError).toBeUndefined()
-    })
   })
 })
 
@@ -849,65 +725,41 @@ describe('partial selection: context markers and replace_selection', () => {
     expect(editor.state.doc.child(1).attrs.aiChanged).toBe(false)
   })
 
-  const note = { type: 'docNoteRef', attrs: { kind: 'footnote', id: '2', num: 1 } }
-  const marked = (value: string, type: string, attrs: Record<string, unknown>) => ({
-    ...text(value),
-    marks: [{ type, attrs }],
-  })
-  const change = { id: '9', author: 'Anna', date: '2026-01-01T00:00:00Z' }
-  it.each([
-    ['a footnote', [text('Sales rose'), note, text(' fast.')], 'footnote 2'],
-    [
-      'a comment',
-      [text('Sales '), marked('rose', 'comment', { ids: '0' }), text(' fast.')],
-      'comment 0',
-    ],
-    ['a tracked change', [text('Sales '), marked('rose', 'ins', change), text(' fast.')], 'Anna'],
-  ])(
-    'replace_selection refuses to drop %s, and names it; with tracking it stays',
-    async (_name, content, named) => {
-      const open = () => {
-        const editor = createEditor([
-          { type: 'docParagraph', attrs: { docxIndex: null }, content },
-          para('Next.'),
-        ])
-        const end = editor.state.doc.child(0).nodeSize - 1
-        editor.commands.setTextSelection({ from: 1, to: end - 1 })
-        return editor
-      }
-      const call = { id: 'n', name: 'replace_selection', input: { html: 'Sales grew' } }
-      const plain = open()
-      const before = plain.state.doc.toJSON()
-      const refused = await executeTool(plain, call, NUM_IDS)
-      expect(refused.isError).toBe(true)
-      expect(refused.output).toContain(named)
-      expect(plain.state.doc.toJSON()).toEqual(before)
-      const tracked = open()
-      expect(
-        (await executeTool(tracked, call, NUM_IDS, { author: 'AI Assistant' })).isError,
-      ).toBeFalsy()
-      expect(JSON.stringify(tracked.state.doc.toJSON())).toContain('Sales grew')
-    },
-  )
-
-  it('replace_selection keeps a comment that is on the replaced text from its start, or beside it too', async () => {
-    const said = (value: string) => marked(value, 'comment', { ids: '0' })
-    const editor = createEditor([
-      {
-        type: 'docParagraph',
-        attrs: { docxIndex: null },
-        content: [text('Sales '), said('rose fast')],
-      },
-    ])
-    for (const [from, to] of [
-      [3, 10],
-      [7, 11],
-    ]) {
-      editor.commands.setTextSelection({ from: from!, to: to! })
-      const call = { id: 'k', name: 'replace_selection', input: { html: 'grew' } }
-      expect((await executeTool(editor, call, NUM_IDS)).isError).toBeFalsy()
-      expect(JSON.stringify(editor.state.doc.toJSON())).toContain('"comment"')
+  it('replace_selection refuses to drop a note, a comment or a tracked change inside the selection, and names them', async () => {
+    const marked = (words: string, type: string, attrs: Record<string, unknown>) => ({
+      type: 'text',
+      text: words,
+      marks: [{ type, attrs }],
+    })
+    const note = { type: 'docNoteRef', attrs: { kind: 'footnote', id: '2', num: 1 } }
+    const comment = marked('fell', 'comment', { ids: '0' })
+    const inserted = marked('fell', 'ins', { author: 'Anna', date: '' })
+    const replace = async (content: JsonNode[], to: number, track?: { author: string }) => {
+      const editor = createEditor([
+        { type: 'docParagraph', content: [...content, text(' again.')] },
+      ])
+      const before = editor.state.doc
+      editor.commands.setTextSelection({ from: 1, to })
+      const call = { id: 'h', name: 'replace_selection', input: { html: 'New' } }
+      const exec = await executeTool(editor, call, NUM_IDS, track)
+      if (exec.isError) expect(editor.state.doc).toBe(before)
+      return exec.isError ? exec.output : editor.state.doc.textContent
     }
+    const refused = 'nothing was changed: the new text would delete what the old text holds'
+    const held: Array<[JsonNode, number, string]> = [
+      [note, 8, 'footnote 2'],
+      [comment, 11, 'comment 0'],
+      [inserted, 11, 'tracked changes by Anna'],
+    ]
+    for (const [node, to, name] of held) {
+      const content = [text('Costs '), node]
+      expect(await replace(content, to)).toContain(`${refused} (block 0: ${name})`)
+      // a tracked replacement keeps the old text with all it holds, struck through
+      expect(await replace(content, to, { author: 'AI' })).toContain('New')
+    }
+    // part of a comment's words, and all of them: the comment stays
+    expect(await replace([text('Costs '), comment], 9)).toBe('Newll again.')
+    expect(await replace([comment], 5)).toBe('New again.')
   })
 
   it('replace_selection run: Undo restores the original text of the frozen span', async () => {

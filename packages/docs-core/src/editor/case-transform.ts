@@ -3,6 +3,7 @@
 import type { Editor, Storage } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection, type Transaction } from '@tiptap/pm/state'
+import { replaceText } from './caret-marks'
 
 export type CaseMode =
   'upper' | 'lower' | 'title' | 'sentence' | 'toggle' | 'halfWidth' | 'fullWidth'
@@ -124,7 +125,7 @@ export function rewriteCase(
     const slice = node.text.slice(start - pos, end - pos)
     const next = transformCase(slice, mode, languageOf(node, storage))
     if (next !== slice) {
-      tr.replaceWith(map(start), map(end), node.type.schema.text(next, node.marks))
+      replaceText(tr, map(start), map(end), next)
       changed++
     }
   })

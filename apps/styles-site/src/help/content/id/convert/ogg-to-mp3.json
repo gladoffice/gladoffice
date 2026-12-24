@@ -34,7 +34,7 @@
       "text": "Audio didekodekan dan dikodekan ulang sebagai MP3 pada laju bit pilihan Anda. Ini adalah kompresi dengan kehilangan data yang kedua."
     },
     {
-      "text": "Komentar Vorbis (judul, artis) tidak disalin ke MP3."
+      "text": "Judul, artis, dan album dari komentar Vorbis disalin ke MP3; gambar sampul tidak."
     },
     {
       "text": "Berkas mono menjadi MP3 stereo; berkas dengan lebih dari dua kanal mempertahankan dua yang pertama."

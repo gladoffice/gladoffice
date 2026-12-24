@@ -40,7 +40,7 @@
       "text": "Area transparan menjadi putih, dan JPG bersifat lossy pada kualitas yang Anda pilih."
     },
     {
-      "text": "Tag TIFF seperti resolusi (dpi), EXIF, dan profil warna tidak disalin."
+      "text": "Tag TIFF seperti resolusi (dpi) dan EXIF tidak disalin; data XMP dan profil warna RGB disalin."
     }
   ],
   "sections": [

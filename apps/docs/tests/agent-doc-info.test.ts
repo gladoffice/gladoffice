@@ -73,6 +73,7 @@ it('a queued edit cannot set the Info, and a stopped run stores none', async () 
   const batch = value(
     f.adapter.captureQueue([{ qid: 'item', instruction: 'Retitle', capturedText: 'x' }]),
   )
+  await f.adapter.surface.inspect({})
   value(
     await f.adapter.surface.beginRun({
       runId: 'queued',
@@ -93,6 +94,7 @@ it('a queued edit cannot set the Info, and a stopped run stores none', async () 
   value(await f.adapter.surface.endRun({ runId: 'queued' }))
 
   // stopped while the Info is read: nothing is stored
+  await f.adapter.surface.inspect({})
   value(await f.adapter.surface.beginRun({ runId: 'stopped', attachmentIds: [] }))
   const pending = f.adapter.surface.execute({
     runId: 'stopped',

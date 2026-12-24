@@ -1,8 +1,8 @@
 {
   "title": "WAV do M4A (AAC) zdarma, bez nahrávání | GladOffice",
-  "description": "Převeďte WAV na M4A s AAC při 192 kbit/s na svém zařízení v prohlížečích s kodérem AAC. Zdarma, bez nahrávání a účtu. Co zůstane a co se změní.",
+  "description": "Převeďte WAV na M4A s AAC při 192 kbit/s na svém zařízení v každém současném prohlížeči. Zdarma, bez nahrávání a účtu. Co zůstane a co se změní.",
   "h1": "Převod WAV na M4A",
-  "lead": "Zkomprimujte WAV do malého souboru AAC v kontejneru M4A, formátu Apple Music a mnoha telefonů. Kódování provede prohlížeč.",
+  "lead": "Zkomprimujte WAV do malého souboru AAC v kontejneru M4A, formátu Apple Music a mnoha telefonů. Kódování běží ve vašem prohlížeči.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět WAV na M4A",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako M4A",
-      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk M4A, AAC (.m4a)** a uložte. Pokud M4A v seznamu není, prohlížeč neumí kódovat AAC."
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk M4A, AAC (.m4a)** a uložte."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Které prohlížeče umějí ukládat M4A",
       "paragraphs": [
-        "Aplikace Zvuk požádá kodér WebCodecs v prohlížeči o AAC a sama zapíše kontejner M4A s popisem stopy před zvukem, aby přehrávání začalo hned. Firefox nemá kodér AAC a M4A nenabízí. Kde M4A chybí, nejbližší volbou je MP3."
+        "Aplikace Zvuk požádá kodér WebCodecs v prohlížeči o AAC a sama zapíše kontejner M4A s popisem stopy před zvukem, aby přehrávání začalo hned. Prohlížeč bez kodéru AAC, jako Firefox, použije ten, který je součástí GladOffice, takže M4A umí uložit každý současný prohlížeč."
       ]
     }
   ],

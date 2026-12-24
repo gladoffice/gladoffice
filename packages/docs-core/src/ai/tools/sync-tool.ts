@@ -5,12 +5,13 @@ import type { Mark } from '@tiptap/pm/model'
 import type { ChartDisplay, NewChart, NoteInfo } from '@gladoffice/docx-engine'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
+import { blockNumber, sectionNumbers, tornRange } from '../block-numbers'
 import { executeOps } from '../ops'
 import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
 import { hfPictureInput } from '../hf-access'
 import { findText, textOutsideBody } from '../find-tool'
-import { rewriteRefusal } from '../held-marks'
+import { rewriteRefusal, selectionRefusal } from '../held-marks'
 import { BREAK_KINDS, runBreakCommand, type BreakKind } from '../break-tool'
 import { setDesign } from '../design-tool'
 import { setTrackChanges } from '../track-mode'
@@ -20,7 +21,7 @@ import {
   resolvePageSetup,
   sectionIndexOfBlock,
   pageSetupContextLines,
-  sectionLine,
+  sectionLines,
   type AiPageSetupAccess,
   type SectionBreakType,
 } from '../page-setup'
@@ -106,7 +107,7 @@ export function executeSyncTool(
         // with what scope:'selection' and cursor-relative inserts will act on
         output: [
           buildDocumentContext(editor, scope ?? undefined, hf?.read()),
-          ...(pageSetup ? pageSetupContextLines(pageSetup.list()) : []),
+          ...(pageSetup ? pageSetupContextLines(pageSetup.list(), editor.state.doc) : []),
         ].join('\n'),
         mutated: false,
         summary: t('aiSumReadDocContext'),
@@ -176,7 +177,7 @@ export function executeSyncTool(
         // the blank template's single empty paragraph gets replaced
         replaceBlockRange(editor, 0, count - 1, nodes, track)
         return {
-          output: `Inserted ${nodes.length} block(s) (the document was empty). Block indexes have changed; use get_document_context if needed.`,
+          output: `Inserted ${nodes.length} block(s) (the document was empty).`,
           mutated: true,
           summary: t('aiSumInsertedParagraphs', { count: nodes.length }),
         }
@@ -189,7 +190,7 @@ export function executeSyncTool(
       // -1 hits blockRangePositions' 0/0 default, i.e. insert at doc start
       insertBlocksAfter(editor, after, nodes, track)
       return {
-        output: `Inserted ${nodes.length} block(s) after block ${after}. Subsequent block indexes have shifted; use get_document_context if needed.`,
+        output: `Inserted ${nodes.length} block(s) after block ${blockNumber(editor.state.doc, after)}.`,
         mutated: true,
         summary: placeSummary(
           editor.state.doc,
@@ -203,6 +204,8 @@ export function executeSyncTool(
     case 'replace_blocks': {
       const range = validRange(editor, call.input.startBlockIndex, call.input.endBlockIndex)
       if (!range) return fail(t('aiSumReplaceContent'), rangeError(editor))
+      if (tornRange(editor.state.doc, range.start, range.end))
+        return fail(t('aiSumReplaceContent'), 'These blocks no longer stand side by side.')
       const html = String(call.input.html ?? '')
       const echo = toolEchoError(html) ?? contextMarkerError(html)
       if (echo) return fail(t('aiSumReplaceContent'), echo)
@@ -225,9 +228,10 @@ export function executeSyncTool(
         range.end - range.start + 1,
         'aiSumReplacedParagraphs',
       )
+      const replaced = [range.start, range.end].map((i) => blockNumber(editor.state.doc, i))
       replaceBlockRange(editor, range.start, range.end, nodes, track)
       return {
-        output: `Replaced blocks ${range.start}-${range.end} with ${nodes.length} block(s); the new blocks kept the replaced blocks' formatting. Block indexes have changed; use get_document_context if needed.`,
+        output: `Replaced blocks ${replaced.join('-')} with ${nodes.length} block(s); the new blocks kept the replaced blocks' formatting.`,
         mutated: true,
         summary,
       }
@@ -276,10 +280,9 @@ export function executeSyncTool(
         for (const m of n.marks ?? []) marks = schema.markFromJSON(m).addToSet(marks)
         return schema.text(n.text ?? '', marks)
       })
-      const blockIndex = $from.index(0)
-      const next = editor.state.tr.replaceWith(range.from, range.to, nodes).doc.child(blockIndex)
-      const refusal = track ? null : rewriteRefusal(editor, blockIndex, blockIndex, [next.toJSON()])
+      const refusal = track ? null : selectionRefusal(doc, range.from, range.to, nodes)
       if (refusal) return fail(t('aiSumReplaceSelection'), refusal)
+      const blockIndex = blockNumber(doc, $from.index(0))
       const oldText = doc.textBetween(range.from, range.to, ' ', ' ')
       replaceInlineRange(editor, range.from, range.to, nodes, track)
       const newText = nodes.map((n) => n.textContent).join('')
@@ -355,7 +358,7 @@ export function executeSyncTool(
       if (!display)
         return fail(
           t('aiSumEditChart'),
-          `block ${idx} is not a chart (or the chart has no editable data cache)`,
+          `block ${blockNumber(editor.state.doc, idx)} is not a chart (or the chart has no editable data cache)`,
         )
       const isNative = display.partPath !== '' // native chart part from docx: data-point structure is immutable
       const next: ChartDisplay = {
@@ -559,7 +562,7 @@ export function executeSyncTool(
       const id = notes.add(kind, text)
       insertNoteRef(editor, kind, id, where.pos)
       return {
-        output: `Inserted ${kind} ${id} in block ${call.input.blockIndex}.`,
+        output: `Inserted ${kind} ${id} in block ${blockNumber(editor.state.doc, Number(call.input.blockIndex))}.`,
         mutated: true,
         summary,
       }
@@ -578,7 +581,7 @@ export function executeSyncTool(
       if (locked !== null && locked !== undefined) {
         return fail(
           summary,
-          `the reference mark of ${kind} ${id} sits in protected block ${locked} (a paragraph the editor cannot rewrite); the note was left in place`,
+          `the reference mark of ${kind} ${id} sits in protected block ${blockNumber(editor.state.doc, locked)} (a paragraph the editor cannot rewrite); the note was left in place`,
         )
       }
       const removed = removeNoteRefs(editor, kind, id)
@@ -662,7 +665,7 @@ export function executeSyncTool(
       const id = comments.add({ from: anchor.from, to: anchor.to }, body, meta)
       if (!id) return fail(t('aiSumAddComment'), 'the range holds no text to anchor a comment to')
       return {
-        output: `Added comment ${id} on block ${call.input.blockIndex}, anchored to "${clipExcerpt(anchor.excerpt)}".`,
+        output: `Added comment ${id} on block ${blockNumber(editor.state.doc, Number(call.input.blockIndex))}, anchored to "${clipExcerpt(anchor.excerpt)}".`,
         mutated: true,
         summary: t('aiSumAddComment'),
       }
@@ -751,7 +754,7 @@ export function executeSyncTool(
         picture: hfPicture,
       })
       if (error) return fail(summaryOf(), error)
-      const where = section === undefined ? '' : ` of section ${section}`
+      const where = section === undefined ? '' : ' of that section'
       return {
         output: `Updated the ${kind}${view !== 'default' ? ` (${view}-page variant)` : ''}${where}.`,
         mutated: false, // app state only, saved with the document; not part of the PM doc
@@ -781,7 +784,6 @@ export function executeSyncTool(
       } else {
         targets = sections.map((s) => s.index)
       }
-      const lines: string[] = []
       for (const index of targets) {
         const current = pageSetup.current(index)
         if (!current) return fail(summary, `section ${index} is not available`)
@@ -790,14 +792,9 @@ export function executeSyncTool(
         const error = pageSetup.set(index, resolved)
         if (error) return fail(summary, error)
       }
-      for (const s of pageSetup.list()) {
-        if (targets.includes(s.index))
-          lines.push(
-            `section ${s.index} (blocks ${s.firstBlock}-${s.lastBlock}): ${sectionLine(s)}`,
-          )
-      }
+      const lines = sectionLines(pageSetup.list(), editor.state.doc)
       return {
-        output: `Page setup updated.\n${lines.join('\n')}`,
+        output: `Page setup updated.\n${targets.map((index) => lines[index]).join('\n')}`,
         mutated: false, // section settings live beside the document and are written on save
         summary,
       }
@@ -815,14 +812,10 @@ export function executeSyncTool(
         return fail(summary, `type must be one of ${SECTION_BREAK_TYPES.join(', ')}`)
       const error = pageSetup.insertBreak(type as SectionBreakType, Number(after))
       if (error) return fail(summary, error)
+      const { doc } = editor.state
+      const lines = sectionLines(pageSetup.list(), doc).map((line) => `- ${line}`)
       return {
-        output: `Inserted a ${type} section break after block ${after}; the break is block ${Number(after) + 1} and later indexes shifted by one. Sections now:\n${pageSetup
-          .list()
-          .map(
-            (s) =>
-              `- section ${s.index} (blocks ${s.firstBlock}-${s.lastBlock}): ${sectionLine(s)}`,
-          )
-          .join('\n')}`,
+        output: `Inserted a ${type} section break after block ${blockNumber(doc, Number(after))}; the break is block ${blockNumber(doc, Number(after) + 1)}. Sections now:\n${lines.join('\n')}`,
         mutated: true,
         summary,
       }
@@ -838,7 +831,7 @@ export function executeSyncTool(
       if (block?.type.name === 'docProtected')
         return fail(
           summary,
-          `block ${index} is protected content (a picture, field or chart); a break cannot go inside it`,
+          `block ${blockNumber(editor.state.doc, index)} is protected content (a picture, field or chart); a break cannot go inside it`,
         )
       const afterText =
         call.input.afterText === undefined || call.input.afterText === null
@@ -851,7 +844,7 @@ export function executeSyncTool(
       const done = withTrackRecorder(editor, track, () => runBreakCommand(editor, kind))
       if (!done) return fail(summary, `a ${kind} break cannot be placed there`)
       return {
-        output: `Inserted a ${kind} break in block ${index}${afterText === undefined ? ' at its end' : ` after "${clipExcerpt(afterText)}"`}.${kind === 'page' ? ' A page break splits the paragraph: later block indexes may have shifted.' : ''}`,
+        output: `Inserted a ${kind} break in block ${blockNumber(editor.state.doc, index)}${afterText === undefined ? ' at its end' : ` after "${clipExcerpt(afterText)}"`}.${kind === 'page' ? ' A page break splits the paragraph.' : ''}`,
         mutated: true,
         summary,
       }
@@ -908,7 +901,7 @@ export function executeSyncTool(
       if ('error' in built) return fail(summary, built.error)
       editor.chain().insertContentAt(at.pos, built.node).run()
       return {
-        output: `Inserted a ${built.widthPx}x${built.heightPx}px text box after block ${at.after} (it is block ${at.after + 1}; later indexes shifted by one).`,
+        output: `Inserted a ${built.widthPx}x${built.heightPx}px text box after block ${blockNumber(editor.state.doc, at.after)} (it is block ${blockNumber(editor.state.doc, at.after + 1)}).`,
         mutated: true,
         summary,
       }
@@ -924,7 +917,8 @@ export function executeSyncTool(
         styles: extras?.styles,
         lists: extras?.lists,
         paraIdOf: extras?.paraIdOf,
-        outsideBody: () => textOutsideBody(hf, notes, comments),
+        outsideBody: () =>
+          textOutsideBody(hf, notes, comments, sectionNumbers(editor.state.doc, pageSetup?.list())),
         ...(pageSetup
           ? {
               contentWidthPx: (blockIndex: number) => {

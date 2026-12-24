@@ -127,7 +127,7 @@
     {
       "h2": "Saving and exporting",
       "paragraphs": [
-        "The export mixes every clip, effect sound and music track into one audio track. Your browser encodes it: AAC in an MP4 where it can, else Opus. Where the browser can encode no audio, the video is saved without sound and a notice says so. An animated GIF never has sound."
+        "The export mixes every clip, effect sound and music track into one audio track. In an MP4 it is AAC, from your browser's encoder or the one that comes with GladOffice. Where the browser can encode no audio, the video is saved without sound and a notice says so. An animated GIF never has sound."
       ],
       "src": ["docs/spec/video.md › 4. Sound in the preview and in the export"]
     },

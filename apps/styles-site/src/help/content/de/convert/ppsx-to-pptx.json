@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Der Export schreibt aus den Folien ein neues Paket. Master- und Layoutformen werden daher zu gewöhnlichen Formen auf jeder Folie."
+      "text": "Ihre Änderungen werden in den eigenen Inhalt der PPSX geschrieben, sodass Master und Layouts unverändert bleiben."
     },
     {
-      "text": "Eine Form mit Text wird zu einer Gruppe aus Form und Textfeld."
+      "text": "Objekte, die der Editor noch nicht bearbeiten kann, etwa eingebettete Objekte, gelangen unverändert in die PPTX."
     },
     {
       "text": "Alles, was der Export nicht schreiben kann, wird in einem Hinweis gezählt, etwa „3 Elemente konnten nicht nach PowerPoint exportiert werden“."

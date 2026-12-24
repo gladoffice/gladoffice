@@ -57,7 +57,10 @@ export async function fontEmbedState(editor: Pick<Editor, 'documentNow'>): Promi
  */
 export function setFontEmbedSetting(editor: Editor, setting: FontEmbedSetting): void {
   if (sameFontEmbedSetting(gladFontSetting(editor.documentNow.fonts), setting)) return
-  editor.outside((doc) => void (doc.fonts = docFontsOf(setting, [])))
+  editor.outside((doc) => {
+    doc.fonts = docFontsOf(setting, [])
+    doc.updatedAt = Math.max(Date.now(), doc.updatedAt + 1)
+  })
   editor.dirty = true
 }
 

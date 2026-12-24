@@ -55,6 +55,7 @@ describe('3D model ops', () => {
       if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
       return reply.value
     }
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const ops = [
       { op: 'addModel3d', page: 0, src: SRC, id: 'cube' },

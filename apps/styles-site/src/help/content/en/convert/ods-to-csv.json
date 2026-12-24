@@ -69,8 +69,9 @@
     },
     {
       "q": "Can I choose semicolons as the delimiter?",
-      "a": "No, Export CSV always uses commas. File › Export TSV… writes tabs instead.",
+      "a": "Yes, through Settings › Region: a Region with a decimal comma, such as Germany or France, gives semicolons. File › Export TSV… writes tabs instead.",
       "src": [
+        "packages/sheets-core/src/csv-field.ts regionCsvDelimiter",
         "apps/sheets/src/renderer/csv-export.ts DELIMITERS",
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportTsv"
       ]

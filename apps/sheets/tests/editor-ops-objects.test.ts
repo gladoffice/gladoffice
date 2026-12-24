@@ -40,6 +40,7 @@ async function apply(f: Fixture, ...ops: WorkbookOperation[]) {
     ...f.refs,
     chartSyncRef: { current: { timer: null, dirty: new Map(), pending: new Map() } },
     setMessage: (message) => f.messages.push(message),
+    setPendingEdits() {},
     refreshLazyVisuals() {},
     refreshDemoVisuals() {},
   }

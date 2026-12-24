@@ -98,7 +98,7 @@
       "paragraphs": [
         "Presentasi baru disimpan sebagai `.glad`, format GladOffice yang mempertahankan semua kemampuan editor. Presentasi yang dibuka dari PowerPoint disimpan sebagai PowerPoint. Anda selalu dapat mengekspor format lainnya: PowerPoint melalui File › Ekspor desain, atau **File proyek** untuk `.glad`.",
         "Beberapa hal hanya tersedia dalam `.glad`: misalnya ketebalan font selain reguler dan tebal, serta animasi mesin tik yang menjadi animasi sapuan di PowerPoint. Ekspor memberi tahu jumlah elemen yang tidak dapat ditulis.",
-        "Hasil ekspor MP4 menggunakan audio AAC jika browser dapat mengodekannya, dan Opus jika tidak."
+        "Hasil ekspor MP4 mendapat audio AAC, juga di browser tanpa encoder AAC sendiri, seperti Firefox."
       ]
     }
   ],

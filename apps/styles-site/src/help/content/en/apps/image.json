@@ -276,8 +276,9 @@
           ]
         },
         {
-          "text": "Drop shadow, stroke, outer glow and colour overlay open as layer styles. Other effects, such as inner shadow, bevel or a gradient overlay, are not drawn and are lost when you save.",
+          "text": "Drop shadow, stroke, outer glow and colour overlay open as layer styles. Other effects, such as inner shadow, bevel or a gradient overlay, are not drawn, but saving as PSD keeps them. Effects with a pattern are lost.",
           "src": [
+            "packages/image-editor/src/formats/psd.ts decodePsd effectsPatterned effectsUndrawn",
             "docs/spec/image-editor.md › Full image editor › Layer styles (Files)",
             "packages/image-editor/tests/layer-style.test.ts PSD keeps drop shadow, stroke, outer glow and colour overlay"
           ]
@@ -425,10 +426,11 @@
           ]
         },
         {
-          "text": "A changed image is saved with its pixels only. Camera data, location and colour profiles are not written. An image you have not changed is saved as the original file was.",
+          "text": "A changed JPEG, PNG, WebP or PSD keeps its camera data and location, also when you save it as another of these formats. To make copies without them, use File › Batch convert…. Colours are converted to sRGB; only PSD and TIFF files keep their colour profile. An image you have not changed is saved as the original file was.",
           "src": [
-            "packages/image-editor/src/codec.ts encode",
-            "packages/image-editor/src/codec.ts encodeLayers",
+            "packages/image-editor/src/formats/carry.ts carried",
+            "packages/image-editor/src/codec.ts saveBytes CARRIES",
+            "packages/image-editor/src/batch/batch.ts convertPictures (pixels only)",
             "packages/image-editor/src/shell.svelte.ts save"
           ]
         },

@@ -37,7 +37,7 @@
       "text": "Detail yang dihilangkan enkoder MP3 tidak kembali."
     },
     {
-      "text": "Tag ID3 dan sampul tidak disalin; FLAC hanya memiliki blok `STREAMINFO`."
+      "text": "Judul, artis, dan album dari tag ID3 disalin; sampul tidak."
     }
   ],
   "sections": [

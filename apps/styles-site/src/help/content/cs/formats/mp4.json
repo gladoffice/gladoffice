@@ -55,7 +55,7 @@
       "h2": "MP4 v GladOffice",
       "paragraphs": [
         "Aplikace [Video](apps/video) přehrává MP4 vlastním přehrávačem prohlížeče, takže přehraje kodeky, které prohlížeč dekóduje.",
-        "Uložení jako MP4 vyžaduje v prohlížeči kodér H.264. Pokud chybí, MP4 se v Soubor › Uložit jako nenabízí. Zvuk se kóduje jako AAC, nebo jako Opus, pokud prohlížeč AAC neumí. MP4 zapsaný přes WebCodecs má index na začátku."
+        "Uložení jako MP4 vyžaduje v prohlížeči kodér H.264. Pokud chybí, MP4 se v Soubor › Uložit jako nenabízí. Zvuk se kóduje jako AAC; prohlížeč bez kodéru AAC použije ten v GladOffice. MP4 zapsaný přes WebCodecs má index na začátku."
       ]
     }
   ],

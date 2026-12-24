@@ -44,7 +44,7 @@
       "text": "Hlasové zprávy mají často nízký datový tok. MP3 proto bývá několikrát větší než soubor `.opus`, a to i při 96 kbit/s."
     },
     {
-      "text": "Tagy v hlavičce `OpusTags` se nekopírují."
+      "text": "Název, interpret a album v hlavičce `OpusTags` se zkopírují; obrázek obalu ne."
     }
   ],
   "sections": [

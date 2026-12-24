@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "De audio-indeling hangt af van de browser. Een MP4 bevat AAC als de browser dat kan coderen, zoals Chrome, Edge en Safari, en Opus in Firefox. Als een browser geen audio kan coderen, schrijft de app een stille video en meldt dit."
+      "text": "Het geluid wordt opnieuw als AAC gecodeerd, met de encoder van de browser of de encoder die met GladOffice wordt meegeleverd. Kan geen van beide draaien, dan krijgt de MP4 Opus-geluid en verschijnt een melding. Als een browser geen audio kan coderen, schrijft de app een stille video en meldt dit."
     },
     {
       "text": "Verborgen dia's worden overgeslagen."

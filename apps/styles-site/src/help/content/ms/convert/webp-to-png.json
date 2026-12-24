@@ -34,7 +34,7 @@
       "text": "PNG biasanya lebih besar daripada WebP, sering beberapa kali ganda untuk foto."
     },
     {
-      "text": "Metadata dalam WebP (EXIF, XMP, profil warna) tidak disalin."
+      "text": "Metadata dalam WebP (EXIF, XMP) disalin, tetapi bukan profil warna: warna ditukar kepada sRGB."
     }
   ],
   "sections": [

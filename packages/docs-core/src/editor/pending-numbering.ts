@@ -128,6 +128,10 @@ export function pruneUnreferencedNumbering(
     node.content?.forEach(walk)
   }
   walk(doc)
+  const restartNums = pending.restartNums.filter((r) => used.has(r.numId))
+  // a restart of a definition that is pending too needs it
+  for (const { abstractNumId: id } of restartNums)
+    if (id.startsWith('pending-')) used.add(id.slice('pending-'.length))
   // a definition linked to a style (heading numbering) is used through that style
   const newDefs = pending.newDefs.filter(
     (d) => used.has(d.numId) || d.levels?.some((l) => l.pStyle),
@@ -139,7 +143,7 @@ export function pruneUnreferencedNumbering(
     if (e.level.picBulletId !== undefined) picIds.add(e.level.picBulletId)
   return {
     newDefs,
-    restartNums: pending.restartNums.filter((r) => used.has(r.numId)),
+    restartNums,
     levelEdits: pending.levelEdits,
     picBullets: pending.picBullets.filter((p) => picIds.has(p.id)),
   }

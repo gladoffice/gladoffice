@@ -31,6 +31,10 @@ export function setInstalledVisualFrames(sheetId: string, frames: InstalledVisua
   installedFrames.set(sheetId, frames)
 }
 
+/// Sizes of the objects set not to size with their cells, by anchor. Measured once: what
+/// happens to the lines under one later must not reach it.
+export const keptSizes = new WeakMap<object, { width: number; height: number }>()
+
 /// Reinstalls must not run mid-drag: disposing the dragged node kills its
 /// pointer capture and the drag dies silently. Install queues poll this and
 /// wait for the drop.

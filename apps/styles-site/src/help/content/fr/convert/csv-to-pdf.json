@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Sans réglage de page, le PDF est en A4 portrait à 100 %, sans quadrillage, car un CSV ne contient aucune mise en page."
+      "text": "Sans réglage de page, le PDF est en portrait à 100 % sur le papier de votre Région, Lettre US ou A4, sans quadrillage, car un CSV ne contient aucune mise en page."
     },
     {
       "text": "Les colonnes gardent leurs largeurs : le texte qui déborde est donc coupé à la cellule remplie suivante. Élargissez ces colonnes avant l’exportation."

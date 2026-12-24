@@ -34,7 +34,7 @@
       "text": "Het geluid wordt gedecodeerd en opnieuw gecodeerd als MP3 op de gekozen bitsnelheid. Dat is een tweede stap met kwaliteitsverlies."
     },
     {
-      "text": "De Vorbis-opmerkingen (titel, artiest) worden niet naar de MP3 gekopieerd."
+      "text": "De titel, artiest en het album uit de Vorbis-opmerkingen worden naar de MP3 gekopieerd; een omslagafbeelding niet."
     },
     {
       "text": "Een monobestand wordt een stereo-MP3; een bestand met meer dan twee kanalen behoudt de eerste twee."

@@ -43,6 +43,7 @@ export async function send(
   calls: ReturnType<typeof call>[],
   options: { selectionId?: string; attachmentIds?: string[] } = {},
 ) {
+  await agent.inspect({});
   expect(
     await agent.beginRun({
       runId,

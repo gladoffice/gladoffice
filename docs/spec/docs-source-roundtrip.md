@@ -477,7 +477,8 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `a reference Word wrote on its own line is kept`
   - `joining the paragraphs of a comment over two paragraphs keeps the comment`
   - `deleting the last paragraph of a comment over several keeps the comment`: the range then
-    ends with the last paragraph left of it; the comment goes only with its first paragraph
+    ends with the last paragraph left of it; without its first paragraph its reference stays
+    at its last (docs-review-ui.md)
   - `deleting all but the first paragraph of a comment keeps the comment and its reply there`
   - `deleting every paragraph of a comment writes no marker of it`
   - `a reply to a comment over several paragraphs gets the same range`
@@ -564,6 +565,23 @@ Tests: `apps/docs/tests/empty-fields.test.ts` (each edit with and without Track 
 series of edits), `own-copy-paste.test.ts` (`Docs copy and paste twice of a
 field without a result makes three, and Undo two again`), `packages/cli/tests/docx-field-guard.test.ts` (`a field without a
 result is in the field list, not in the text`), `packages/docx-engine/tests/merge-field.test.ts`.
+
+## Undo and the file
+
+What is saved follows from the document as it stands: after Undo the file is, part by part, the
+one from before the edit, also when a save lay between, and after Redo the one from after it.
+Nothing of what was undone is in it. For that, what lies outside the body changes only in a step
+of the history: with the edit it belongs to, or as one of its own. The one exception is a built-in
+style's definition, which stays after Undo, as in Word (docs-built-in-styles.md). Acceptance
+(`apps/docs/tests/undo-save.test.ts`):
+
+- `Undo before a save` and `Undo after a save`, each `of <edit>`: a comment, a reply, a footnote,
+  an endnote, a header's text, a text box, a tracked insertion, a content control, a bookmark, a
+  picture, the assistant's comment and footnote, deleted comments, notes and paragraphs, lists
+- `Undo skips no step of the lists, whatever list was made between`
+- `a value set on the first item of a list defined just before is saved with its list`
+- `the file is always the one of that place in the history, whatever was edited, undone, redone and
+saved`: random walks against the files saved at each step
 
 ## Every field written once
 

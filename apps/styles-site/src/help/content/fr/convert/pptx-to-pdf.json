@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Une page PDF par diapositive, dans l’ordre et aux proportions de la présentation. Une 16:9 devient une page de 13.33 × 7.5 pouces, comme dans PowerPoint."
+      "text": "Une page PDF par diapositive, dans l’ordre et aux proportions de la présentation. Une 16:9 devient une page de 13,33 × 7,5 pouces, comme dans PowerPoint. Les diapositives masquées sont omises sauf si vous cochez **Inclure les diapositives masquées**."
     },
     {
       "text": "Le texte comme véritable texte sélectionnable et recherchable, avec le sous-ensemble nécessaire de sa police intégré au PDF."

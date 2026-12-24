@@ -49,7 +49,6 @@ import {
   workerTracer,
   type Tracer,
 } from './trace-assets'
-import { reusingTracer } from './trace-op'
 
 /** What a run captures: the selected layers, or one bone. */
 interface SvgSelection {
@@ -258,17 +257,14 @@ export function createSvgAgentSurface(
 
   /**
    * Runs one change of the editor's history as a step of the run, if it made one. Every
-   * agent commit goes through here, after its last wait: a run stopped meanwhile (a picture
-   * decoding, the gallery or the clipper loading, a trace) changes nothing.
+   * agent commit goes through here, after its last wait.
    */
   const step =
     (run: AgentSurfaceRun<SvgSelection>) =>
     (change: () => void): void => {
-      if (run.signal.aborted)
-        throw new AgentSurfaceError('stale', 'The run was stopped: nothing changed.')
       const runId = run.id
       const before = editor.document.historyRevision
-      change()
+      run.commit(change)
       const after = editor.document.historyRevision
       if (after !== before) runs.set(runId, [...(runs.get(runId) ?? []), { before, after }])
     }
@@ -284,20 +280,10 @@ export function createSvgAgentSurface(
     const ops = await withAttachments(canonicalSvgOps(given), run)
     if (typeof ops === 'string')
       return { output: ops, isError: true, summary: said('agent.rejected') }
-    // a boolean op waits for its clipper: the user may edit meanwhile, so try on what is there
-    let base = editor.document.project
-    // traceImage traces in svg_trace's worker, once even when the batch runs again below
-    const tracer = reusingTracer(hrefTracer(options.trace ?? workerTracer, run.signal))
-    let result = await applySvgOps(base, ops, tracer)
-    if (editor.document.project !== base) {
-      base = editor.document.project
-      result = await applySvgOps(base, ops, tracer)
-      if (editor.document.project !== base)
-        throw new AgentSurfaceError(
-          'stale',
-          'The drawing changed while the batch ran; read it again.',
-        )
-    }
+    const base = editor.document.project
+    // traceImage traces in svg_trace's worker
+    const tracer = hrefTracer(options.trace ?? workerTracer, run.signal)
+    const result = await applySvgOps(base, ops, tracer)
     if ('failure' in result)
       return {
         output: JSON.stringify({ applied: false, failure: result.failure }),
@@ -331,6 +317,8 @@ export function createSvgAgentSurface(
     domain: 'svg',
     systemPrompt: () => SVG_SYSTEM_PROMPT,
     tools: () => [readTool(pictures()), applyTool, guide, SVG_TRACE_TOOL, ...SVG_ASSET_TOOLS],
+    edits: () => editor.document.edits,
+    content: () => editor.document.project,
     selection,
     summarize: (chosen) => {
       const project = editor.document.project

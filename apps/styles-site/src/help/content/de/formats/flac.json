@@ -52,7 +52,7 @@
       "h2": "Was GladOffice als FLAC schreibt",
       "paragraphs": [
         "Die App Audio hat einen eigenen FLAC-Encoder mit festen und LPC-Prädiktoren sowie Rice-Codierung. Er behält alle Kanäle bis zu acht und die Abtastrate der Datei bei und schreibt 16 oder 24 Bit. Beim Dekodieren erhalten Sie jedes Sample zurück.",
-        "Beim Speichern bleibt die aus dem Dateikopf gelesene Bittiefe (16 oder 24 Bit) erhalten. „Speichern unter“ bietet **FLAC-Audio, 16 Bit** und **FLAC-Audio, 24 Bit**, mit der ursprünglichen Bittiefe an erster Stelle. Der einzige Metadatenblock ist `STREAMINFO` mit der MD5-Prüfsumme. Tags und Coverbild fehlen."
+        "Beim Speichern bleibt die aus dem Dateikopf gelesene Bittiefe (16 oder 24 Bit) erhalten. „Speichern unter“ bietet **FLAC-Audio, 16 Bit** und **FLAC-Audio, 24 Bit**, mit der ursprünglichen Bittiefe an erster Stelle. Die Tags der geöffneten Datei werden als `VORBIS_COMMENT`-Block geschrieben."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "Bleiben Tags und Coverbild erhalten?",
-      "a": "Nach einer Bearbeitung nicht. Die von der App Audio geschriebene FLAC hat nur den Block `STREAMINFO`. Speichern ohne Änderungen schreibt die Originaldatei zurück."
+      "a": "Ja, wenn Sie eine FLAC als FLAC speichern, auch nach einer Bearbeitung. Als WAV, MP3 oder Ogg Opus gespeichert, behält sie Titel, Interpret und Album, aber nicht das Cover, als M4A nichts davon; ein Hinweis nennt, was wegfällt."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Hanya helaian aktif dieksport."
+      "text": "Hanya helaian aktif dieksport, tanpa baris dan lajur tersembunyinya serta baris yang disembunyikan oleh penapis."
     },
     {
       "text": "Paling banyak 50,000 sel dalam satu eksport. Helaian lebih besar memerlukan Kawasan Cetakan lebih kecil, dan aplikasi memaklumkannya."
@@ -72,7 +72,7 @@
     },
     {
       "q": "Apakah saiz kertas PDF?",
-      "a": "Saiz yang ditetapkan dalam buku kerja. Buku kerja tanpa saiz kertas menggunakan A4 potret pada 100 %. Ubah melalui Susun Atur Halaman › Saiz."
+      "a": "Saiz yang ditetapkan dalam buku kerja. Helaian tanpa saiz kertas menggunakan saiz Rantau anda dalam Tetapan, Letter atau A4. Ubah melalui Susun Atur Halaman › Saiz."
     }
   ],
   "related": [

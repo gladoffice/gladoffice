@@ -83,7 +83,19 @@ formula keeps the grid's last result").
   for ribbon actions) so a value and a format written to the same cell both revert. Invalid DSL leaves the workbook, the edit
   journal and the history unchanged. Formulas recalculate as for a manual edit, in
   fully loaded and streaming (lazy) workbooks alike.
-- Stop is checked between operations of a plan; operations already applied stay.
+- Stop is checked between the operations of a plan, and between the parts of one that waits: the
+  plan is rolled back.
+- What the person does while a plan waits (rows that stream in, results, Goal Seek's
+  recalculations) stops it there, a header or a page setup as much as a cell
+  ([agent-rpc.md](agent-rpc.md), Places). Nothing is rolled back then: the part of the plan that
+  landed stays, the tool says so, and Undo run is not offered for it. Univer has one undo step for
+  the open plan and puts what the person does meanwhile into the same step, so taking back the plan
+  would take the person's words with it. For the same reason one Ctrl/Cmd+Z of the person's takes
+  back both.
+- Goal Seek stopped by the person leaves no guess behind: the changing cell gets its number back
+  while it still holds the last guess. When the person typed in that very cell, theirs stays.
+- An operation of a plan changes the workbook before its first wait, or in parts of its own after
+  one: `every operation changes the workbook and tells of it before its first wait`.
 - A plan that fails part-way (an operation the grid refuses after others landed) is
   rolled back with the batch's own undo item: the workbook is unchanged and the tool
   says so. Only when the batch was too large for the undo history does the result
@@ -833,7 +845,7 @@ listener reads the active sheet's layout for each value change, and none is read
 after the active sheet is removed in the middle of an Undo: a value change after a removal
 threw there, the Undo stopped half way and Undo run left the first merged sheet behind
 (full E2E pass, 2026-11-18). Acceptance: `a merge's undo removes its sheets only after
-clearing them all` (`apps/sheets/tests/shared-agent-merge.test.ts`); E2E `the dock merges
+clearing them all`, `a sheet with set column widths arrives with them` (`apps/sheets/tests/shared-agent-merge.test.ts`); E2E `the dock merges
 attached spreadsheets into the open workbook` (`e2e/web/agent-dock.spec.ts`).
 
 The manifest lists the tool, and the system prompt its guidance (call it first,

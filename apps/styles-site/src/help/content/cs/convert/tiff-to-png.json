@@ -37,7 +37,7 @@
       "text": "Obrázky s delší stranou přes 4096 pixelů se zmenší na 4096."
     },
     {
-      "text": "Tagy TIFF, například rozlišení (dpi), EXIF a barevné profily, se nekopírují."
+      "text": "Tagy TIFF, například rozlišení (dpi) a EXIF, se nekopírují; data XMP a barevný profil RGB ano."
     }
   ],
   "sections": [

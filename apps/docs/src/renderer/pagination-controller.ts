@@ -58,7 +58,8 @@ import { bumpHfProbeFontEpoch } from '@gladoffice/docs-core/editor/hf-dom'
 import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 import { tocTargets } from '@gladoffice/docs-core/editor/toc-field'
 import { setBodyFieldResults } from '@gladoffice/docs-core/editor/layout-field-decos'
-import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
+import { NOBODYS, PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
+import type { NobodysChange } from '@gladoffice/platform/document-edits'
 import { NO_LAYOUT_FIELDS, passLayoutFields } from './layout-fields-pass'
 import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 import { BlockIndex } from '@gladoffice/docs-core/pagination-index'
@@ -558,6 +559,7 @@ export function mountPagination(context: PaginationContext): () => void {
       const tr = editor.state.tr
       if (applyTocPageDisplays(tr, tocTargets(editor, doc?.parsed.blocks ?? []), displayAt)) {
         tr.setMeta('addToHistory', false)
+        tr.setMeta(NOBODYS, 'page numbers after layout' satisfies NobodysChange)
         editor.view.dispatch(tr)
       }
     }

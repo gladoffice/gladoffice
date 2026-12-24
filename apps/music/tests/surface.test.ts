@@ -54,6 +54,7 @@ async function open(
     return reply.value
   }
   async function run(runId: string, calls: { name: string; input: Record<string, unknown> }[]) {
+    await agent.inspect({})
     value(await agent.beginRun({ runId, attachmentIds: [] }))
     const results: ToolExecution[] = []
     for (const [i, call] of calls.entries())
@@ -95,7 +96,7 @@ const firstNote = (doc: Awaited<ReturnType<typeof parseMusicFile>>) =>
   doc.sections.find((s) => s.id === 'a')!.bars[0]!.notes.melody![0]!.pitch
 
 describe('music agent surface', () => {
-  it('bar numbers after a manual edit are refused until the agent reads again', async () => {
+  it('an op after a manual edit is refused with what changed, then goes through', async () => {
     const { handle, agent, value, run, score } = await open()
     const bars = async () => (await score()).sections.find((s) => s.id === 'a')!.bars.length
     const before = await bars()
@@ -107,15 +108,15 @@ describe('music agent surface', () => {
     // the person takes the empty bar back: bar 1 holds their music now
     expect(handle.undo!()).toBe(true)
     const input = { ops: [{ op: 'deleteBar', section: 'a', bar: 1 }] }
-    const apply = () => agent.execute({ runId: 'r', call: { id: 'c', name: 'music_apply', input } })
-    const refused = await apply()
+    const apply = (turn: number) =>
+      agent.execute({ runId: 'r', call: { id: `c${turn}`, name: 'music_apply', input, turn } })
+    const refused = await apply(1)
     expect(refused).toMatchObject({ ok: false, code: 'stale' })
-    expect(!refused.ok && refused.message).toContain('music_read')
+    expect(!refused.ok && refused.message).toContain('Section id "a"')
     expect(await bars()).toBe(before)
-    value(await agent.execute({ runId: 'r', call: { id: 'd', name: 'music_read', input: {} } }))
-    expect(value(await apply()).mutated).toBe(true)
-    // the run's own edits never count
-    expect(value(await apply()).mutated).toBe(true)
+    // the refusal named the change; the run's own edits never count
+    expect(value(await apply(2)).mutated).toBe(true)
+    expect(value(await apply(3)).mutated).toBe(true)
   })
 
   // the dock shows step summaries as given: what changed and where, not op names
@@ -298,6 +299,7 @@ describe('music agent surface', () => {
     })
     try {
       const before = await score()
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'import', attachmentIds: [picked!.id] }))
       const call = (file: string) =>
         agent.execute({
@@ -353,19 +355,17 @@ describe('music agent surface', () => {
       await run('first', [
         { name: 'music_apply', input: { ops: [{ op: 'setMeta', title: 'Edited' }] } },
       ])
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'import', attachmentIds: ['picked'] }))
-      const result = value(
-        await agent.execute({
-          runId: 'import',
-          call: {
-            id: 'apply',
-            name: 'music_apply',
-            input: { ops: [{ op: 'importScore', file: 'attachment:picked' }] },
-          },
-        }),
-      )
-      expect(result.isError).toBe(true)
-      expect(result.output).toContain('changed during import')
+      const refused = await agent.execute({
+        runId: 'import',
+        call: {
+          id: 'apply',
+          name: 'music_apply',
+          input: { ops: [{ op: 'importScore', file: 'attachment:picked' }] },
+        },
+      })
+      expect(refused).toMatchObject({ ok: false, code: 'stale' })
       expect(await score()).toEqual(before)
     } finally {
       handle.dispose()
@@ -384,6 +384,7 @@ describe('music agent surface', () => {
     })
     try {
       const before = await score()
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
       const result = value(
         await agent.execute({
@@ -452,6 +453,7 @@ describe('music agent surface', () => {
     })
     try {
       const before = await score()
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
       const op = {
         op: 'transcribeAudio',
@@ -499,6 +501,7 @@ describe('music agent surface', () => {
     })
     try {
       const before = await score()
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
       const send = async (ops: unknown[]) =>
         value(
@@ -570,6 +573,7 @@ describe('music agent surface', () => {
       const doc = await score()
       const bars = doc.sections.find((s) => s.id === 'a')!.bars
       const filled = bars.filter((b) => b.notes.melody?.some((e) => e.pitch !== null)).length
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
       const notice = value(
         await agent.assess!({
@@ -591,6 +595,7 @@ describe('music agent surface', () => {
     try {
       const before = await score()
       const last = before.sections.find((s) => s.id === 'a')!.bars.length
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
       const result = await send(last)
       expect(result.isError, result.output).toBeFalsy()
@@ -619,6 +624,7 @@ describe('music agent surface', () => {
     })
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
     try {
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
       expect((await send(1, progress)).isError).toBeFalsy()
       // and the analysis itself reports how far it has come
@@ -637,6 +643,7 @@ describe('music agent surface', () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
     try {
       const before = await score()
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
       const progress = vi.fn()
       const pending = send(1, progress)
@@ -662,6 +669,7 @@ describe('music agent surface', () => {
       await run('first', [
         { name: 'music_apply', input: { ops: [{ op: 'setMeta', title: 'Edited' }] } },
       ])
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
       // the dock asks about the bars at risk, then the user's Undo lands before Allow
       value(
@@ -672,17 +680,8 @@ describe('music agent surface', () => {
       )
       expect(await handle.undo!()).toBe(true)
       const before = await score()
-      // read again, so only what was allowed is out of date (agent-rpc.md, Places)
-      const read = { id: 'read', name: 'music_read', input: {} }
-      value(await agent.execute({ runId: 'hum', call: read }))
-      const result = value(
-        await agent.execute({
-          runId: 'hum',
-          call: { id: 'go', name: 'music_apply', input: { ops: [op(1)] } },
-        }),
-      )
-      expect(result.isError).toBe(true)
-      expect(result.output).toContain('changed after this transcription was allowed')
+      const go = { id: 'go', name: 'music_apply', input: { ops: [op(1)] } }
+      expect(await agent.execute({ runId: 'hum', call: go })).toMatchObject({ code: 'stale' })
       expect(readAttachment).not.toHaveBeenCalled()
       expect(await score()).toEqual(before)
     } finally {
@@ -692,7 +691,7 @@ describe('music agent surface', () => {
 
   it("the editor's agent does not write a take over a score edited while it was read", async () => {
     let edit: () => Promise<unknown> = async () => {}
-    const { handle, agent, value, score, run, send } = await withTake(async () => {
+    const { handle, agent, value, score, run, op } = await withTake(async () => {
       await edit()
       return sungWav([67, 69, 71, 72])
     })
@@ -703,10 +702,10 @@ describe('music agent surface', () => {
       ])
       // the user's Undo lands while the attachment is read
       edit = async () => handle.undo!()
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
-      const result = await send(1)
-      expect(result.isError).toBe(true)
-      expect(result.output).toContain('The score changed while the take was read or heard')
+      const call = { id: 'take', name: 'music_apply', input: { ops: [op(1)] } }
+      expect(await agent.execute({ runId: 'hum', call })).toMatchObject({ code: 'stale' })
       // the Undo stands, and no take was written over it
       expect(await score()).toEqual(original)
     } finally {

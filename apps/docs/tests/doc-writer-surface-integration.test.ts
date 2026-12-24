@@ -5,6 +5,7 @@ import type { AgentStreamCallbacks, AgentTransport } from '@gladoffice/agent-cor
 import type { Reply } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { createDocWriterController } from '@gladoffice/docs-core/ai/doc-writer-controller'
+import { editorEdits } from './helpers/editor-edits'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 
 const dispose: Array<() => void> = []
@@ -40,6 +41,7 @@ async function fixture() {
   const adapter = createDocsAgentSurface({
     getEditor: () => editor,
     getSourceGeneration: () => source,
+    edits: editorEdits(editor),
     editable: () => editable,
     getNumIds: () => ({ bullet: null, ordered: null }),
     getWriter: () => writer,

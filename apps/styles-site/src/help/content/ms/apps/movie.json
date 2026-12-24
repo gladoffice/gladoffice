@@ -74,7 +74,7 @@
     {
       "h2": "Menyimpan dan mengeksport",
       "paragraphs": [
-        "Eksport mengadun setiap klip, bunyi kesan dan trek muzik menjadi satu trek audio. Pelayar anda mengekodkannya: AAC dalam MP4 jika boleh, atau Opus jika tidak. Jika pelayar tidak dapat mengekod sebarang audio, video disimpan tanpa bunyi dan notis menyatakannya. GIF beranimasi tidak pernah mempunyai bunyi."
+        "Eksport mengadun setiap klip, bunyi kesan dan trek muzik menjadi satu trek audio. Dalam MP4 ia ialah AAC, daripada pengekod pelayar anda atau yang disertakan dengan GladOffice. Jika pelayar tidak dapat mengekod sebarang audio, video disimpan tanpa bunyi dan notis menyatakannya. GIF beranimasi tidak pernah mempunyai bunyi."
       ]
     },
     {

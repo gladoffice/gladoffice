@@ -146,6 +146,10 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Typing under a table does not extend it
     - [ ] Print: a picture set to move but not size still changes size over hidden rows; editAs is not read
     - [x] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts) — done, 9d896198f8
+    - [ ] A picture set to move but not size shows and reopens smaller when the assistant hid rows under it before the sheet was shown: its size is not known, and the save keeps the old end marker (univer-sync/visuals.ts, linesAreItsOwn). After an Undo of that it is not measured either, until the journal is as before the act (with alpha/sheets-undo-1224)
+    - [ ] Rows hidden after the last cell, as down to the sheet's end, are shown, and a picture set to move but not size that ends below them reopens too tall: the reader gives them (alpha/xlsx-rows-1224, 368d6caab7, not merged), but the first window then takes 16 s for 1.7 s with a million of them. They must reach the grid as runs, and no window may load past the last cell because of them (lazy-window.ts, extendWindowPastHiddenRows)
+    - [ ] Pictures set to move but not size: 2,000 of them with a filter cost 1.8 s per install, and each scroll installs; sum the lines once per install (editable-frame.tsx, anchorMarkers)
+    - [ ] Pictures set to move but not size: a merge or hidden line elsewhere rewrites the end marker over a row grown by auto height, and one whose offset passes its line; groups and slicers keep the old one (save-actions.ts, withKeptSizes)
     - [ ] Add or remove series, and Switch Row/Column, in a combo chart: refused; the engine can rebuild a bar and line combo once the chart's reader says which axis each series is on (chart-series.ts, seriesReplaceable)
     - [x] The data validation panel accepts a list over 255 characters, a prompt of 300 or a title of 40, which the assistant refuses — done, 31f48b1e25
     - [ ] Every note of a sheet is written anew, as plain text in default boxes, when one note is new or edited (spec'd, spreadsheet.md)

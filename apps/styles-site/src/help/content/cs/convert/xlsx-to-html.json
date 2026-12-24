@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Skryté listy a listy grafů se vynechají stejně jako obrázky a grafy."
+      "text": "Skryté listy, skryté řádky a sloupce, řádky skryté filtrem a listy grafů se vynechají stejně jako obrázky a grafy."
     },
     {
       "text": "Tabulka je pevná: na stránce nefungují vzorce, řazení ani filtrování."

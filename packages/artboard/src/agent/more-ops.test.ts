@@ -67,6 +67,7 @@ async function run(ops: unknown[], doc = design()) {
     return reply.value
   }
   const runId = `r${Math.random()}`
+  await agent.inspect({})
   value(await agent.beginRun({ runId, attachmentIds: [] }))
   const result = value(
     await agent.execute({ runId, call: { id: 'c1', name: 'design_apply', input: { ops } } }),

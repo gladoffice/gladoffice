@@ -24,11 +24,13 @@ import {
   PICTURE_ATTACHMENTS,
   readRunAttachment,
 } from '@gladoffice/platform/agent-attachment'
+import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { ocrLanguagesWith, rememberedOcrLanguage } from '@gladoffice/i18n/ocr-languages'
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
 import { bounds } from '../adjust/maths'
 import type { PictureDoc } from '../doc'
+import { pictureEdits } from '../edits'
 import { en, type Key } from '../i18n'
 import { lateTexts } from '../late/strings.svelte'
 import { subject } from './cut-out'
@@ -46,6 +48,8 @@ import { libraryPicture, pictureSearchTool, searchLibraryPictures } from './pict
 /** what the surface needs from the open Image tab */
 export interface PictureAgentHost {
   doc(): PictureDoc
+  /** the changes the shell is told (docs/spec/agent-rpc.md, Places); without a shell, its own */
+  edits?(): DocumentEdits
   /** the foreground and background colours */
   colors(): { foreground: string; background: string }
   /** whether the configured model reads pictures (`EditorHandle.setAi`) */
@@ -223,10 +227,10 @@ export function createPictureAgentSurface(
     const selection = doc.selection
     let result: Awaited<ReturnType<typeof applyImageOps>>
     try {
-      run.signal.throwIfAborted()
       const late = await lateTexts(host.lang?.() ?? 'en')
-      run.signal.throwIfAborted()
-      result = await applyImageOps(doc, ops, { ...env(run), late })
+      // a stroke or a text those waits applied: refused before the batch works, an upscale say
+      run.check()
+      result = await applyImageOps(doc, ops, { ...env(run), late, commit: run.commit })
     } finally {
       host.busy?.(false)
     }
@@ -295,6 +299,7 @@ export function createPictureAgentSurface(
     domain: 'image',
     systemPrompt: () => PICTURE_SYSTEM_PROMPT,
     tools: () => pictureTools(),
+    edits: host.edits ?? pictureEdits(host.doc(), { onDirty() {} }),
     selection: () => {
       const doc = host.doc()
       return doc.selection ? bounds(doc.selection, doc.width, doc.height) : null
@@ -309,7 +314,7 @@ export function createPictureAgentSurface(
         return { ...readGuide(topics, call.input), summary: 'Read the guide' }
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
-    async undoRun(runId): Promise<UndoStatus> {
+    async undoRun(runId, commit): Promise<UndoStatus> {
       const steps = runs.get(runId)
       if (!steps) return 'gone'
       const isLatest = () => {
@@ -322,7 +327,7 @@ export function createPictureAgentSurface(
       await host.finishPending?.()
       // what the settling applied is the user's latest step now
       if (!isLatest()) return 'not-latest'
-      for (let i = 0; i < steps.length; i++) host.undo()
+      commit(() => steps.forEach(() => host.undo()))
       runs.delete(runId)
       return 'undone'
     },

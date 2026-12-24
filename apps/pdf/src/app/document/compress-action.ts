@@ -16,7 +16,7 @@ export function compressPdf(
   guard: DocumentOpGuard = {},
 ): Promise<boolean> {
   return runDocumentOp(
-    'compress',
+    'compress: the pictures of every page',
     async (doc) => {
       await compressDocument(doc, { ...COMPRESS_PRESETS[preset], ...options }, encodeJpegInBrowser);
     },

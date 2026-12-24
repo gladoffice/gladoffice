@@ -49,14 +49,15 @@
   ],
   "changes": [
     {
-      "text": "Dates are read as text and keep the exact form they had.",
+      "text": "Dates become dates only when they are written as your Region in Settings writes them; with United States they stay text.",
       "src": [
+        "docs/spec/editors/spreadsheet.md › Region formats (CSV; not in en-US)",
         "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value",
         "docs/spec/editors.md › Spreadsheet › Large CSVs"
       ]
     },
     {
-      "text": "Numbers written with a decimal comma, such as `3,14`, stay text.",
+      "text": "Numbers with a decimal comma, such as `3,14`, stay text unless your Region writes them so.",
       "src": ["packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"]
     },
     {

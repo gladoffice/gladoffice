@@ -201,6 +201,7 @@ export function createDocumentView(
     get setAgentLauncher() {
       return setAgentLauncher
     },
+    edits: st.host.edits,
     get agentStores() {
       return agentStores
     },

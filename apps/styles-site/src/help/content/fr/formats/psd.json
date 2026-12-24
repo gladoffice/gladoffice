@@ -77,7 +77,7 @@
           "text": "Les calques de forme remplis d’un dégradé ou d’un motif et les objets dynamiques s’ouvrent sous forme de pixels."
         },
         {
-          "text": "Les autres effets de calque, tels qu’Ombre interne, Biseautage, Satin ou Incrustation en dégradé, ne s’affichent pas et sont perdus à l’enregistrement."
+          "text": "Les autres effets de calque, tels qu’Ombre interne, Biseautage, Satin ou Incrustation en dégradé, ne s’affichent pas, mais l’enregistrement en PSD les conserve. Les effets avec motif sont perdus."
         },
         {
           "text": "Les autres calques de réglage, comme Vibrance ou Exposition, sont ignorés à l’ouverture."

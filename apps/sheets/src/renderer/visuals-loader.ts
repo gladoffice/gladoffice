@@ -3,7 +3,7 @@
 // First open): a plain workbook never downloads them.
 type WorkbookVisuals = Pick<
   typeof import('./WorkbookVisuals'),
-  'installWorkbookVisuals' | 'installSparklines' | 'installCellImages'
+  'installWorkbookVisuals' | 'installSparklines' | 'installCellImages' | 'keptAnchor'
 >
 
 let loaded: WorkbookVisuals | undefined
@@ -15,8 +15,8 @@ export const loadedWorkbookVisuals = (): WorkbookVisuals | undefined => loaded
 /** Loads the visuals' code once; a failed load can be retried. */
 export function loadWorkbookVisuals(): Promise<WorkbookVisuals> {
   loading ??= import('./WorkbookVisuals').then(
-    ({ installWorkbookVisuals, installSparklines, installCellImages }) =>
-      (loaded = { installWorkbookVisuals, installSparklines, installCellImages }),
+    ({ installWorkbookVisuals, installSparklines, installCellImages, keptAnchor }) =>
+      (loaded = { installWorkbookVisuals, installSparklines, installCellImages, keptAnchor }),
     (error: unknown) => {
       loading = undefined
       throw error

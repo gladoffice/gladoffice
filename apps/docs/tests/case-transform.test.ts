@@ -7,6 +7,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { applyCase, nextCaseMode, transformCase } from '@gladoffice/docs-core/editor/case-transform'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
+import { editorEdits } from './helpers/editor-edits'
 
 describe('transformCase', () => {
   it('toggles the case of every cased letter', () => {
@@ -56,9 +57,10 @@ describe("the document's language", () => {
     const { surface } = createDocsAgentSurface({
       getEditor: () => editor,
       getSourceGeneration: () => 1,
+      edits: editorEdits(editor),
       editable: () => true,
       getNumIds: () => ({ bullet: null, ordered: null }),
-    } as never)
+    })
     await surface.inspect({})
     await surface.beginRun({ runId: 'r', attachmentIds: [] })
     const ops = [{ op: 'changeCase', target: { blockIndexes: [0] }, mode: 'upper' }]

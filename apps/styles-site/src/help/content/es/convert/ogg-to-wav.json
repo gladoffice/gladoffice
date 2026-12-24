@@ -34,7 +34,7 @@
       "text": "El WAV es varias veces mayor, unos 10 MB por minuto para estéreo a 44.1 kHz y 16 bits."
     },
     {
-      "text": "No se copian los comentarios Vorbis (título, artista)."
+      "text": "De los comentarios Vorbis se copian el título, el artista y el álbum; la portada no."
     },
     {
       "text": "El detalle omitido por el codificador Ogg no se recupera."

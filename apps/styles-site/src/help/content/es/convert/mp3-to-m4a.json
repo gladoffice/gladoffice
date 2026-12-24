@@ -1,8 +1,8 @@
 {
   "title": "Convertir MP3 a M4A (AAC) gratis en tu navegador | GladOffice",
-  "description": "Convierte MP3 a M4A con AAC a 192 kbit/s en tu dispositivo, en navegadores que codifiquen AAC. Gratis, sin subir archivos. Compatibilidad y cambios.",
+  "description": "Convierte MP3 a M4A con AAC a 192 kbit/s en tu dispositivo, en todos los navegadores actuales. Gratis, sin subir archivos. Qué se conserva y qué cambia.",
   "h1": "Convertir MP3 a M4A",
-  "lead": "Crea una copia M4A de un MP3 para un dispositivo Apple o programa que pida AAC. Tu navegador codifica el AAC.",
+  "lead": "Crea una copia M4A de un MP3 para un dispositivo Apple o programa que pida AAC. La codificación AAC se ejecuta en tu navegador.",
   "app": "audio",
   "why": {
     "h2": "Por qué convertir MP3 a M4A",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como M4A",
-      "text": "Elige Archivo › Guardar como…, selecciona **Audio M4A, AAC (.m4a)** en Guardar como tipo y guarda. Si M4A no aparece, tu navegador no puede codificar AAC."
+      "text": "Elige Archivo › Guardar como…, selecciona **Audio M4A, AAC (.m4a)** en Guardar como tipo y guarda."
     }
   ],
   "kept": [
@@ -44,8 +44,8 @@
     {
       "h2": "Qué navegadores pueden guardar M4A",
       "paragraphs": [
-        "El codificador de audio WebCodecs del navegador codifica AAC, y Audio escribe el contenedor M4A. Firefox no tiene codificador AAC y no ofrece M4A; en otros navegadores depende de los codificadores del sistema. Audio comprueba esto antes de mostrar el formato, así que M4A solo aparece en Guardar como donde funciona.",
-        "Si falta M4A, guarda como MP3 o FLAC, o abre el archivo en otro navegador."
+        "Todos los actuales. La aplicación Audio usa para AAC el codificador de audio WebCodecs de tu navegador o, en un navegador que no lo tenga, como Firefox, el codificador que viene con GladOffice, y escribe el contenedor M4A.",
+        "Ese codificador se descarga del sitio de GladOffice cuando se necesita por primera vez; tu sonido permanece en tu dispositivo."
       ]
     }
   ],

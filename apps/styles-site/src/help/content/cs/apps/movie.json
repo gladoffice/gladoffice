@@ -74,7 +74,7 @@
     {
       "h2": "Ukládání a export",
       "paragraphs": [
-        "Export smíchá všechny klipy, zvukové efekty a hudební stopy do jedné zvukové stopy. Kóduje ji prohlížeč: v MP4 jako AAC, pokud to umí, jinak jako Opus. Pokud neumí kódovat žádný zvuk, video se uloží bez něj a upozornění to oznámí. Animovaný GIF nikdy nemá zvuk."
+        "Export smíchá všechny klipy, zvukové efekty a hudební stopy do jedné zvukové stopy. V MP4 je to AAC z kodéru vašeho prohlížeče nebo z toho, který je součástí GladOffice. Pokud prohlížeč neumí kódovat žádný zvuk, video se uloží bez něj a upozornění to oznámí. Animovaný GIF nikdy nemá zvuk."
       ]
     },
     {

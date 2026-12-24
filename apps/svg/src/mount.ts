@@ -3,6 +3,7 @@ import { mount, unmount } from 'svelte'
 import type { EditorCapture, EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 // the modules alone, not the platform's entry, whose 9 KB chunk the SVG editor's first open
 // does not need (apps/web/config/shared-helpers.ts, platformBasics)
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { isPlatformCancellation } from '@gladoffice/platform/errors'
 import { decodeText } from '@gladoffice/platform/text'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
@@ -111,7 +112,7 @@ export async function mountEditor(
     editor.document.replaceProject(createBlankProject(), true)
     enterMode(editor, 'design')
   }
-  editor.document.onEdit = (rev) => (context.onEdit ? context.onEdit(rev) : context.onDirty(true))
+  editor.document.edits = documentEdits(context)
 
   const app = mount(App, {
     target: container,
@@ -143,7 +144,7 @@ export async function mountEditor(
   return {
     async save(options?: { background?: boolean }): Promise<EditorCapture> {
       // the drawing and its revision in one synchronous step (docs/spec/shell.md, Save state)
-      const rev = editor.document.edits
+      const { rev } = editor.document.edits
       // An unedited file goes back byte for byte.
       if (original && !editor.document.isDirty()) return { ...original, rev }
       const bytes = new TextEncoder().encode(serializeSvgFile(editor.document.project))
@@ -223,7 +224,7 @@ export async function mountEditor(
     },
     dispose() {
       agent?.dispose()
-      editor.document.onEdit = null
+      editor.document.edits = documentEdits({ onDirty() {} })
       void unmount(app)
     },
   }

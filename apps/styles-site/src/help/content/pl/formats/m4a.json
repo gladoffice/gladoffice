@@ -52,14 +52,14 @@
       "h2": "Co GladOffice zapisuje jako M4A",
       "paragraphs": [
         "Aplikacja Audio zapisuje AAC-LC przy 192 kbit/s, mono lub stereo, z 44.1 lub 48 kHz; inne częstotliwości są zmieniane na 48 kHz. Własny moduł zapisu MP4 umieszcza opis ścieżki przed dźwiękiem, aby odtwarzanie mogło zacząć się przed wczytaniem całego pliku, i dodaje listę edycji pomijającą próbki rozruchowe kodera.",
-        "Kodowanie AAC wykonuje koder WebCodecs przeglądarki. Firefox nie ma kodera AAC, więc nie oferuje M4A. Tam, gdzie nie można zapisać M4A, Zapisz zamienia otwarty M4A w WAV o tej samej nazwie, pozostawiając oryginał bez zmian."
+        "Kodowanie AAC wykonuje koder WebCodecs przeglądarki, a w przeglądarce bez niego, takiej jak Firefox, koder dołączony do GladOffice. Dzięki temu każda współczesna przeglądarka może zapisać M4A."
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "Otwiera M4A w zakresie dekodowanym przez przeglądarkę i zapisuje jako M4A tam, gdzie przeglądarka koduje AAC, albo jako MP3, WAV, FLAC lub Ogg Opus."
+      "text": "Otwiera M4A w zakresie dekodowanym przez przeglądarkę i zapisuje jako M4A, MP3, WAV, FLAC lub Ogg Opus."
     }
   ],
   "compare": {
@@ -86,7 +86,7 @@
   "faq": [
     {
       "q": "Co dzieje się z M4A Apple Lossless przy zapisie?",
-      "a": "Tam, gdzie przeglądarka go otwiera i koduje AAC, Zapisz zapisuje go z powrotem jako stratny AAC; tam, gdzie nie koduje AAC, Zapisz tworzy WAV o tej samej nazwie. Wybierz Plik › Zapisz jako… i FLAC lub WAV, aby zachować bezstratność."
+      "a": "Po edycji Zapisz otwiera Zapisz jako, ponieważ aplikacja Audio nie zapisuje Apple Lossless. M4A zapisuje tam AAC, który jest stratny. Wybierz FLAC lub WAV, aby zachować bezstratność."
     },
     {
       "q": "Czy okładka i tagi są zachowywane?",

@@ -66,8 +66,6 @@ export function createDocumentActions(
     setCommentComposing,
     setShowComments,
     setCommentFocus,
-    deletedComments,
-    deletedNotes,
     setInkAnnotations,
     setInksDirty,
     setCompareResult,
@@ -236,8 +234,6 @@ export function createDocumentActions(
         setCommentComposing,
         setShowComments,
         setCommentFocus,
-        deletedComments,
-        deletedNotes,
         setInkAnnotations,
         setInksDirty,
         setCompareResult,
@@ -259,15 +255,12 @@ export function createDocumentActions(
     }
   })
 
-  /** a new note is its mark's undo step; a note's new text is one of its own */
-  const submitNote = (text: string) => {
-    const submit = () => submitNoteImpl(reviewCtxRef.current, text)
-    if (notePrompt?.id === undefined) submit()
-    else late.withStoreUndo(submit)
-  }
+  // the body of a note or comment comes and goes in the undo step of its mark
+  const submitNote = (text: string) =>
+    late.withStoreUndo(() => submitNoteImpl(reviewCtxRef.current, text))
 
   const deleteNote = (kind: 'footnote' | 'endnote', id: string) =>
-    deleteNoteImpl(reviewCtxRef.current, kind, id)
+    late.withStoreUndo(() => deleteNoteImpl(reviewCtxRef.current, kind, id))
 
   $effect(() => {
     void [editor, panels.comments]
@@ -282,10 +275,11 @@ export function createDocumentActions(
 
   const startNewComment = () => startNewCommentImpl(reviewCtxRef.current)
 
-  const submitNewComment = (text: string) => submitNewCommentImpl(reviewCtxRef.current, text)
+  const submitNewComment = (text: string) =>
+    late.withStoreUndo(() => submitNewCommentImpl(reviewCtxRef.current, text))
 
   const replyToComment = (parentId: string, text: string) =>
-    replyToCommentImpl(reviewCtxRef.current, parentId, text)
+    late.withStoreUndo(() => replyToCommentImpl(reviewCtxRef.current, parentId, text))
 
   const editComment = (id: string, text: string) =>
     late.withStoreUndo(() => editCommentImpl(reviewCtxRef.current, id, text))
@@ -293,7 +287,8 @@ export function createDocumentActions(
   const resolveComment = (id: string, done: boolean) =>
     late.withStoreUndo(() => resolveCommentImpl(reviewCtxRef.current, id, done))
 
-  const deleteComment = (id: string) => deleteCommentImpl(reviewCtxRef.current, id)
+  const deleteComment = (id: string) =>
+    late.withStoreUndo(() => deleteCommentImpl(reviewCtxRef.current, id))
 
   const handleRevision = (action: 'accept' | 'reject', all: boolean) =>
     handleRevisionImpl(reviewCtxRef.current, action, all)

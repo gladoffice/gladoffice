@@ -68,7 +68,7 @@
   ],
   "changes": [
     {
-      "text": "The sound format depends on the browser: an MP4 carries AAC where the browser can encode it, as Chrome, Edge and Safari do, and Opus in Firefox. A browser that can encode no sound writes a silent video and the notice says so.",
+      "text": "The sound is encoded again as AAC, with the browser's encoder or the one that comes with GladOffice. If neither can run, the MP4 gets Opus sound and a notice says so. A browser that can encode no sound writes a silent video and the notice says so.",
       "src": [
         "docs/spec/video.md › 4. Sound in the preview and in the export (MP4 sound is AAC, Encode)",
         "packages/artboard/src/components/dialogs/export-formats.ts videoNotice no-sound",

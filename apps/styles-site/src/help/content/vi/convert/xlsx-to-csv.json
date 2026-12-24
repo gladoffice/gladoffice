@@ -47,7 +47,7 @@
       "text": "Công thức thành kết quả; định dạng, ô hợp nhất, biểu đồ và ảnh bị bỏ."
     },
     {
-      "text": "Dấu phân cách luôn là dấu phẩy và hàng kết thúc bằng ký tự xuống dòng Windows (CRLF)."
+      "text": "Dấu phân cách là dấu phẩy, hoặc dấu chấm phẩy nếu Khu vực của bạn viết số thập phân bằng dấu phẩy, như trong Excel. Hàng kết thúc bằng ký tự xuống dòng Windows (CRLF)."
     },
     {
       "text": "Trang tính có văn bản vượt 64 triệu ký tự quá lớn để xuất và ứng dụng sẽ thông báo."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Tôi có thể lấy CSV dùng chấm phẩy thay dấu phẩy không?",
-      "a": "Xuất CSV luôn dùng dấu phẩy. Chương trình yêu cầu chấm phẩy thường cho chọn dấu phân cách khi nhập. Nếu tab phù hợp, dùng Tệp › Xuất TSV… thay thế."
+      "a": "Có. Xuất CSV dùng dấu chấm phẩy khi Cài đặt › Khu vực là quốc gia viết số thập phân bằng dấu phẩy, như Đức, và dùng dấu phẩy trong các trường hợp khác. Nếu tab phù hợp, dùng Tệp › Xuất TSV… thay thế."
     },
     {
       "q": "Vì sao ngày tháng hoặc số trong CSV trông khác?",

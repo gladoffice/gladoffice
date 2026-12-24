@@ -77,7 +77,7 @@
           "text": "Las capas de forma con relleno de degradado o de motivo y los objetos inteligentes se abren como píxeles."
         },
         {
-          "text": "Otros efectos de capa, como la sombra interior, el bisel, el satinado o la superposición de degradado, no se muestran y se pierden al guardar el archivo."
+          "text": "Otros efectos de capa, como la sombra interior, el bisel, el satinado o la superposición de degradado, no se muestran, pero al guardar como PSD se conservan. Los efectos con un motivo se pierden."
         },
         {
           "text": "Otras capas de ajuste, como intensidad o exposición, se omiten al abrir el archivo."

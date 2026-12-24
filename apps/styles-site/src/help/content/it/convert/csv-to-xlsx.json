@@ -41,13 +41,13 @@
   ],
   "changes": [
     {
-      "text": "Le date vengono lette come testo, non come date, quindi mantengono esattamente la forma del file."
+      "text": "Quando Impostazioni › Regione è Stati Uniti, le date vengono lette come testo e mantengono esattamente la forma del file. Con un'altra Regione, le date scritte secondo il suo uso diventano date."
     },
     {
       "text": "Le righe oltre 1.048.576 e le colonne oltre 16.384 non vengono aperte; l'app lo segnala all'apertura."
     },
     {
-      "text": "I formati numerici di altre impostazioni locali, come `1.234,5`, restano testo."
+      "text": "I numeri scritti come in un'altra Regione restano testo, come `1.234,5` quando la tua è Stati Uniti."
     }
   ],
   "sections": [

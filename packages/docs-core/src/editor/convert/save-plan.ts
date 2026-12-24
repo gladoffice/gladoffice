@@ -18,6 +18,7 @@ import {
   type Block,
   type ChartDisplay,
   type ChartPatch,
+  type CommentInfo,
   type FieldDisplay,
   type ImageWrap,
   type NewChart,
@@ -146,8 +147,9 @@ export function pmDocToSavePlan(
   inputDoc: PmNode,
   originalBlocks: Block[],
   elements?: ElementRanges,
+  comments?: CommentInfo[],
 ) {
-  const steps = savePlanSteps(inputDoc, originalBlocks, elements)
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments)
   let step = steps.next()
   while (!step.done) step = steps.next()
   return step.value
@@ -158,10 +160,11 @@ export async function pmDocToSavePlanInSteps(
   inputDoc: PmNode,
   originalBlocks: Block[],
   elements: ElementRanges | undefined,
+  comments: CommentInfo[],
   between: () => Promise<void>,
   budgetMs = 12,
 ) {
-  const steps = savePlanSteps(inputDoc, originalBlocks, elements)
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments)
   let start = performance.now()
   for (let step = steps.next(); ; step = steps.next()) {
     if (step.done) return step.value
@@ -176,7 +179,9 @@ function* savePlanSteps(
   inputDoc: PmNode,
   originalBlocks: Block[],
   elements?: ElementRanges,
+  comments?: CommentInfo[],
 ): Generator<void, SavePlan & { materializedNumIds?: string[] }, void> {
+  inputDoc = keepCommentEnds(inputDoc, originalBlocks, comments)
   const plan = yield* planSave(inputDoc, originalBlocks)
   const groups = elements ? altChunkGroups(originalBlocks, elements) : []
   const keptAt = (idx: number) =>
@@ -206,7 +211,7 @@ function* savePlanSteps(
 }
 
 function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, SavePlan, void> {
-  const zoteroDoc = keepCommentEnds(normalizeZoteroFieldParts(inputDoc), originalBlocks)
+  const zoteroDoc = normalizeZoteroFieldParts(inputDoc)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {
     if (!block.hidden && block.docxIndex !== null) originalByIndex.set(block.docxIndex, block)

@@ -40,7 +40,7 @@
       "text": "8비트 WAV는 16비트 FLAC으로 기록됩니다."
     },
     {
-      "text": "FLAC에는 태그나 표지가 없습니다. 유일한 메타데이터 블록은 오디오의 MD5 합계가 있는 `STREAMINFO`입니다."
+      "text": "WAV의 `LIST` 청크에 있는 제목, 아티스트, 앨범은 FLAC 태그가 됩니다."
     }
   ],
   "sections": [

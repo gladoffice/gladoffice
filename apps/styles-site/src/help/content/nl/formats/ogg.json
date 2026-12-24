@@ -99,7 +99,7 @@
   "faq": [
     {
       "q": "Blijven de tags behouden?",
-      "a": "Niet na een bewerking. Het Ogg Opus-bestand dat de Audio-app schrijft, vermeldt in de tags alleen de encoder, GladOffice. Een bestand opgeslagen zonder wijzigingen wordt ongewijzigd teruggeschreven."
+      "a": "Ja. Het Ogg Opus-bestand dat de Audio-app schrijft, neemt de tags van het geopende Ogg-bestand over, ook na een bewerking. Een bestand opgeslagen zonder wijzigingen wordt ongewijzigd teruggeschreven."
     }
   ]
 }

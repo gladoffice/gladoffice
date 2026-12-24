@@ -67,6 +67,19 @@ describe('Timeline bone tracks', () => {
     expect(row.querySelector('.timeline-row-label')!.getAttribute('title')).toContain('IK')
   })
 
+  it('Delete on a keyframe gives the focus to the timeline', () => {
+    const { editor, view } = setup()
+    editor.selection.selectBone('foot')
+    flushSync()
+    const [first] = view.getAllByRole('button', { name: /Position X keyframe/ })
+    editor.timeline.selectKeyframes([first!.dataset.keyframeId!])
+    first!.focus()
+    fireEvent.keyDown(first!, { key: 'Delete' })
+    flushSync()
+    expect(first!.isConnected).toBe(false)
+    expect(document.activeElement).toBe(view.container.querySelector('.timeline-dock'))
+  })
+
   it('moves, copies and deletes bone keys like any other', () => {
     const { editor, view } = setup()
     editor.selection.selectBone('foot')

@@ -43,7 +43,7 @@
       "text": "MP3 mono menjadi Ogg Opus stereo."
     },
     {
-      "text": "Tag ID3 tidak disalin; tag Ogg hanya menamakan pengekod, GladOffice."
+      "text": "Tajuk, artis dan album dipindahkan daripada tag ID3 ke tag Ogg; kulit tidak."
     }
   ],
   "sections": [

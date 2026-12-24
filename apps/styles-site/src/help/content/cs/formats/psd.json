@@ -77,7 +77,7 @@
           "text": "Vrstvy tvarů vyplněné přechodem nebo vzorkem a inteligentní objekty se otevřou jako pixely."
         },
         {
-          "text": "Jiné efekty vrstev, například Vnitřní stín, Úkos, Lesk nebo Překrytí přechodem, se nevykreslí a při uložení souboru se ztratí."
+          "text": "Jiné efekty vrstev, například Vnitřní stín, Úkos, Lesk nebo Překrytí přechodem, se nevykreslí, ale uložením jako PSD se zachovají. Efekty se vzorkem se ztratí."
         },
         {
           "text": "Ostatní vrstvy úprav, například Živost nebo Expozice, se při otevření souboru vynechají."

@@ -98,7 +98,7 @@
       "paragraphs": [
         "Nová prezentace se ukládá jako `.glad`, formát GladOffice zachovávající vše, co editor umí. Prezentace otevřená z PowerPoint se ukládá jako PowerPoint. Druhý formát můžete vždy exportovat: PowerPoint přes Soubor › Exportovat návrh nebo **Soubor projektu** pro `.glad`.",
         "Některé věci existují jen v `.glad`: například jiné tloušťky písma než běžná a tučná a animace psacího stroje, která se v PowerPoint změní na setření. Export oznámí, kolik prvků se nepodařilo zapsat.",
-        "Export do MP4 používá zvuk AAC, pokud ho prohlížeč umí kódovat, jinak Opus."
+        "Export do MP4 dostane zvuk AAC i v prohlížečích bez vlastního kodéru AAC, jako je Firefox."
       ]
     }
   ],

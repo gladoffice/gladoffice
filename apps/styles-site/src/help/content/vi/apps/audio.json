@@ -85,13 +85,13 @@
       "h2": "Lưu và xuất",
       "list": [
         {
-          "text": "**WAV**: PCM không nén, 16 hoặc 24 bit, giữ mọi kênh và tần số lấy mẫu của tài liệu. Đây là định dạng duy nhất giữ các nhãn dưới dạng điểm đánh dấu mà trình chỉnh sửa âm thanh khác có thể đọc."
+          "text": "**WAV**: PCM không nén, 16 hoặc 24 bit, giữ mọi kênh và tần số lấy mẫu của tài liệu. Đây là định dạng âm thanh duy nhất giữ các nhãn dưới dạng điểm đánh dấu mà trình chỉnh sửa âm thanh khác có thể đọc."
         },
         {
           "text": "**FLAC**: không mất dữ liệu, 16 hoặc 24 bit. Lưu giữ nguyên độ sâu bit của tệp đã mở. Lưu dưới dạng đưa độ sâu đó lên đầu danh sách."
         },
         {
-          "text": "**MP3**: stereo ở 32, 44,1 hoặc 48 kHz. Lưu dưới dạng cho chọn tốc độ bit từ 96 đến 320 kbit/s, mặc định là 192."
+          "text": "**MP3**: stereo ở 32, 44,1 hoặc 48 kHz. Lưu dưới dạng cho chọn tốc độ bit từ 96 đến 320 kbit/s, mặc định là 192. Lệnh Lưu với tệp MP3 đã mở giữ nguyên tần số lấy mẫu, và âm thanh mono vẫn là mono."
         },
         {
           "text": "**M4A**: AAC-LC ở 192 kbit/s, mono hoặc stereo, ở 44.1 hoặc 48 kHz."
@@ -103,7 +103,7 @@
           "text": "**Ogg Opus**: stereo ở 48 kHz. Lưu dưới dạng cho chọn tốc độ bit từ 64 đến 256 kbit/s, mặc định là 160."
         },
         {
-          "text": "Không định dạng nào được thêm tiêu đề, nghệ sĩ, album hay ảnh bìa: ứng dụng chỉ ghi âm thanh. Tệp bạn mở rồi lưu mà không thay đổi được ghi lại nguyên trạng, cùng các thẻ của nó."
+          "text": "WAV, FLAC, MP3 và Ogg Opus nhận tiêu đề, nghệ sĩ, album và các thẻ văn bản khác của tệp bạn đã mở; M4A không nhận thẻ nào. Ảnh bìa chỉ được giữ khi lưu FLAC thành FLAC hoặc MP3 thành MP3, và một thông báo nêu những gì bị bỏ lại. Tệp bạn mở rồi lưu mà không thay đổi được ghi lại nguyên trạng, cùng các thẻ của nó."
         },
         {
           "text": "Tệp được lưu chứa bản phối mà bạn nghe được: các rãnh tắt tiếng bị bỏ qua, hoặc nếu bạn bật nghe riêng cho một số rãnh thì chỉ giữ các rãnh đó. Ứng dụng cho biết số rãnh bị bỏ qua."
@@ -114,7 +114,7 @@
       "h2": "Hỗ trợ trình duyệt",
       "paragraphs": [
         "Ứng dụng Âm thanh mở tệp bằng bộ giải mã của trình duyệt, trừ WAV do ứng dụng tự đọc. Tệp trình duyệt không giải mã được sẽ hiện thông báo \"Trình duyệt này không thể giải mã\" kèm tên tệp.",
-        "M4A và Ogg Opus được ghi bằng bộ mã hóa âm thanh WebCodecs của trình duyệt. Định dạng không ghi được, chẳng hạn M4A trên Firefox hoặc Chrome cho Linux, không xuất hiện trong mục Lưu dưới dạng. WAV, FLAC và MP3 vẫn có sẵn.",
+        "Mọi trình duyệt hiện nay đều lưu được WAV, FLAC, MP3 và M4A: nơi trình duyệt không có bộ mã hóa AAC, như Firefox, ứng dụng dùng bộ mã hóa đi kèm GladOffice. Ogg Opus cần bộ mã hóa âm thanh WebCodecs của trình duyệt; nơi thiếu bộ này, Ogg Opus không xuất hiện trong danh sách Lưu dưới dạng.",
         "Chèn giọng nói chạy trên WebAssembly nên hoạt động trong mọi trình duyệt hiện hành. Lần đầu sử dụng, tính năng tải mô hình giọng nói (42 MB), dữ liệu phát âm tiếng Trung và tiếng Anh, cùng một giọng từ trang của GladOffice. Hộp thoại báo dung lượng trước khi tải. Mỗi giọng khác, khoảng 0,5 MB, chỉ tải khi bạn chọn lần đầu. Sau đó, các tệp được lưu trong trình duyệt để dùng ngoại tuyến."
       ]
     }

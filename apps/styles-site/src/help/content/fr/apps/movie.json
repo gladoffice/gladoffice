@@ -74,7 +74,7 @@
     {
       "h2": "Enregistrement et exportation",
       "paragraphs": [
-        "L’exportation mixe tous les clips, effets sonores et pistes musicales en une piste audio. Votre navigateur l’encode en AAC dans un MP4 s’il le peut, sinon en Opus. S’il ne peut encoder aucun son, la vidéo est enregistrée sans audio et un avis le signale. Un GIF animé n’a jamais de son."
+        "L’exportation mixe tous les clips, effets sonores et pistes musicales en une piste audio. Dans un MP4, elle est en AAC, encodée par votre navigateur ou par l’encodeur fourni avec GladOffice. Si le navigateur ne peut encoder aucun son, la vidéo est enregistrée sans audio et un avis le signale. Un GIF animé n’a jamais de son."
       ]
     },
     {

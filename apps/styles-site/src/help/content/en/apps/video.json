@@ -115,7 +115,7 @@
           ]
         },
         {
-          "text": "Otherwise an MP4 gets H.264 video and AAC sound, or Opus sound where your browser encodes no AAC. A WebM gets VP9 video, or VP8 where VP9 is not encoded, and Opus or Vorbis sound.",
+          "text": "Otherwise an MP4 gets H.264 video and AAC sound, or Opus sound where neither your browser nor the encoder in GladOffice can make AAC. A WebM gets VP9 video, or VP8 where VP9 is not encoded, and Opus or Vorbis sound.",
           "src": [
             "packages/viewer-video/src/plan.ts TARGETS",
             "packages/viewer-video/tests/plan.test.ts an MP4 holds H.264 and AAC (Opus where AAC is not encoded), a WebM VP9 or VP8 and Opus or Vorbis",

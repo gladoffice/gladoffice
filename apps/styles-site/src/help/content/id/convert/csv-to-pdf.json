@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Tanpa pengaturan halaman, PDF memakai A4 potret pada 100 %, tanpa garis kisi, karena CSV tidak memuat pengaturan halaman."
+      "text": "Tanpa pengaturan halaman, PDF berorientasi potret pada 100 % di kertas sesuai Wilayah Anda, Letter atau A4, tanpa garis kisi, karena CSV tidak memuat pengaturan halaman."
     },
     {
       "text": "Kolom mempertahankan lebar pada lembar, sehingga teks yang lebih panjang dari kolomnya terpotong di sel terisi berikutnya. Perlebar kolom tersebut sebelum mengekspor."

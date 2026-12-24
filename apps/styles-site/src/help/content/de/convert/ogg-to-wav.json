@@ -34,7 +34,7 @@
       "text": "Die WAV ist um ein Vielfaches größer, etwa 10 MB pro Minute bei Stereo mit 44,1 kHz und 16 Bit."
     },
     {
-      "text": "Die Vorbis-Kommentare (Titel, Interpret) werden nicht übernommen."
+      "text": "Von den Vorbis-Kommentaren werden Titel, Interpret und Album kopiert; ein Coverbild nicht."
     },
     {
       "text": "Vom Ogg-Encoder ausgelassene Details kommen nicht zurück."
