@@ -206,8 +206,15 @@ field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
     this. When the form has it, all its text, drop-down and list fields are drawn as such a
     reader would, once, and the saved file no longer asks for it; an incremental save writes
     that as part of its new revision, so signatures stay valid.
-    Open: an amount a format script wrote (`$1,234.50`) then shows as its bare value (`1234.5`),
-    as PDFium shows it in any such form.
+    PDFium draws the bare value of a field with a format script (`1234.5`), already when it
+    opens such a form. In this one redraw a field whose whole format script is
+    `AFNumber_Format(…)` or `AFPercent_Format(…)` shows its number as that format does
+    (`$1,234.50`), read from the call's arguments without running it (`formattedNumber`); the
+    stored value stays. A negative amount in red shows a minus, in black. Bare as before: any
+    other script, a value that is no plain number, and with a decimal comma a value such as
+    `1.500`, which may be either amount (`a form whose fields are all drawn again keeps the
+number format of the others`, `apps/pdf/tests/engine/form-text.test.ts`; `filling a name in
+another script keeps the number format of the amount beside it`, `e2e/web/pdf-forms.spec.ts`).
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field
@@ -319,16 +326,18 @@ command line (pdf-agent.md).
   cleans. A command-line batch continues from that save after each redaction op, so a later
   op that copies a page takes no thumbnail or alternate text along.
 - **Elsewhere**: a redaction removes nothing from the bookmarks, the document properties
-  (title, author, subject, keywords and custom ones), the attached files or other text on the
-  pages, but says where the redacted text still stands (`findTextPlaces`): bookmarks,
-  properties, attachments and the pages by number, never the text itself. The app says it in
+  (title, author, subject, keywords and custom ones), the XMP metadata, the attached files or
+  other text on the pages, but says where the redacted text still stands (`findTextPlaces`): bookmarks,
+  properties (XMP metadata counts as these; `pdf_metadata_remove` drops it), attachments and the
+  pages by number, never the text itself. An attached file is read as plain UTF-8 text; a PDF, a
+  binary file (Office, ZIP, a picture) and one over 32 MB are not searched, and the same message
+  names them as not searched. The app says it in
   the toast after Apply, the assistant in the tool's answer, the command line and MCP once for
   the finished batch as the warning `redacted_text_elsewhere`. It looks for each redacted run
   of text from two characters on, whatever its case and spacing, and for a title or property of
   four characters or more that stands whole inside a longer redacted run. **No message does not
-  prove the text is gone**: a part of a redacted line that stands elsewhere among other words,
-  the XMP metadata, text inside an attached Word file or PDF (an attached file is read as plain
-  UTF-8 text, up to 32 MB) and text in pictures are not found.
+  prove the text is gone**: a part of a redacted line that stands elsewhere among other words
+  and text in pictures are not found.
 - **Areas** must overlap the page's visible area (its crop box, inherited from the page
   tree when the page has none, clipped to the media box: `visibleBox`, in native PDF
   points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
@@ -350,7 +359,8 @@ command line (pdf-agent.md).
 and alternate text of a redacted page and keeps the others`, `redaction scrubs every page a
 removed field's widgets were on`, `a batch that redacts and then copies a page keeps no
 thumbnail of it`, `redaction drops hybrid XFA data`, `a redaction names every place that still
-holds the text`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
+holds the text`, `a redaction names the plain XMP metadata that holds the text` (and the
+  compressed), `a redaction names the attached files it could not search`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
 unrelated annotations and honours the crop box origin`, `an area outside the crop box is
 refused`, `remove metadata drops the XMP and rewrites a signed PDF so no revision keeps the
 old Info`, `remove metadata drops the XMP stream`; command line
@@ -416,8 +426,9 @@ Insert, Delete, Replace, Rotate and Reverse are off in a PDF whose permissions a
 it nor assembling its pages (that permission is for exactly these: turning, adding, deleting and
 moving pages; protection of revision 2 has no such permission); Crop, Page size, Header & footer,
 Bates numbering, Page numbers, Watermark and Background in one that forbids changing it, even where
-it allows assembling; Extract and Split in one that forbids copying. The assistant and the command
-line still ask for the change permission in all of these. Home's Insert, Rotate and Delete, the Pages
+it allows assembling; Extract and Split in one that forbids copying. The assistant, the command line
+and MCP follow the same rule (`assemble` in `PdfAgentPermissions`): an assemble-only PDF takes their
+page ops, `pdf_pages_resize` and `pdf_pages_crop` excepted. Home's Insert, Rotate and Delete, the Pages
 panel's menu (Insert blank page and Duplicate too), its "+" and dragging of thumbnails, Extract's
 "Delete the pages" option and command search follow the condition of assembling (`documentAllows`); files
 dropped between thumbnails there are refused with a message before any is converted (`PDF Insert
