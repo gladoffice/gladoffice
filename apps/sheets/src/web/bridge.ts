@@ -242,8 +242,8 @@ export async function createSheetsBridge(
   let capturedFrom: Uint8Array | undefined
   /** The last capture's repair: null `changed` when the package needed none. */
   let lastRepair: { from: Uint8Array; changed: Repaired | null } | undefined
-  /** A save has said that a cell's text was cut: every later one cuts it again. */
-  let saidCut = false
+  /** That a cell's text is cut: `said` once a save that says it is written, as each cuts it again. */
+  const cut = { saying: false, said: false }
   /** the Info chosen in this session; null = the workbook's own (docs/spec/document-info.md) */
   let chosenInfo: DocInfo | null = null
   /** Sessions whose every save leaves formula values out: opened from a conversion, or on
@@ -728,6 +728,7 @@ export async function createSheetsBridge(
     const { id, name, mimeType } = detail.file
     savedSinceOpen = true
     partial = false
+    cut.said ||= cut.saying
     current.file = { ...current.file, id, name, mimeType }
     serializedFile = { ...serializedFile, id, name, mimeType }
     // the .gladsheet as written: the next save carries its ids
@@ -810,6 +811,7 @@ export async function createSheetsBridge(
       if (isTextFormat(target)) {
         if (options?.background) target = 'xlsx'
         else {
+          cut.saying = false
           if (!delimited) throw new Error(t('appSaveFailed'))
           // an outside agent writes the tab's own file itself, past the shell's Save As
           if (partial && options?.agent && options.copy && !options.format)
@@ -883,10 +885,8 @@ export async function createSheetsBridge(
             current.officeInput ? client.hold(current.officeInput) : null,
           ]),
         }
-      const repair = lastRepair.changed
-      let repaired = repair?.bytes.slice() ?? captured.bytes
-      const sayCut = repair?.textCut && !options?.background && !saidCut
-      if (sayCut) saidCut = true
+      let repaired = lastRepair.changed?.bytes.slice() ?? captured.bytes
+      if (!options?.background) cut.saying = !cut.said && lastRepair.changed?.textCut === true
       // an .xlsx never holds a VBA project: Save As xlsx (or xls, ods through the converter)
       // from a workbook with macros drops them (docs/spec/gladsheet.md, Macros; Save as type
       // shows the macros notice)
@@ -903,8 +903,8 @@ export async function createSheetsBridge(
       // capture is refused with the reason and the previous recovery copy stays
       const { assertReopens } = await import('./reopen-check')
       assertReopens(repaired)
-      const notices = sayCut ? { notices: [t('appCellTextCut')] } : {}
-      const file = { ...captured, bytes: repaired, ...notices }
+      const said = cut.saying && !options?.background && { notices: [t('appCellTextCut')] }
+      const file = { ...captured, bytes: repaired, ...said }
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
       if (target === 'gladsheet') {
         // a save by the person marks the check's review issues as reviewed; a recovery

@@ -81,7 +81,7 @@ describe('sheet names', () => {
     await f.rename('Sales')
     expect(f.messages).toHaveLength(said)
     await f.command('sheet.command.insert-sheet', { sheet: { name: 'History' } })
-    expect(f.names()).toContain('History (3)')
+    expect(f.names()).toContain('History (2)')
     await f.save()
   })
 

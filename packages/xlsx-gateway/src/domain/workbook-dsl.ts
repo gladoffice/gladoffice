@@ -23,6 +23,7 @@ import { replaceOccurrences } from '../glad/occurrences'
 import {
   CELL_LIMIT_ERROR,
   fitsCell,
+  fitsFormula,
   headerFooterFits,
   isReservedSheetName,
 } from '../glad/excel-limits'
@@ -1216,7 +1217,7 @@ const moveSheetSchema = z.object({
 const addDefinedNameSchema = z.object({
   op: z.literal('add_defined_name'),
   name: z.string().regex(/^[\p{L}_\\][\p{L}\p{N}_.\\]{0,254}$/u),
-  ref: z.string().min(1).max(8192),
+  ref: z.string().min(1).max(8192).refine(fitsFormula, CELL_LIMIT_ERROR),
 })
 
 const deleteDefinedNameSchema = z.object({

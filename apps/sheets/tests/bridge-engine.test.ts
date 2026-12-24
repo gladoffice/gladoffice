@@ -150,15 +150,19 @@ it('a CSV text over 32,767 characters is cut and said once when it becomes an .x
       saveRequest(metadata.sessionId, [{ sheetId, row: 0, column: 0, writeValue: true, value }]),
     )
     window.desktopApi.reportCloseSaveResult(true)
-    const { bytes, notices } = await pending
-    const texts = strFromU8(unzipSync(bytes)['xl/sharedStrings.xml']!).match(/x{100,}/g)
-    return { lengths: texts?.map((text) => text.length), notices }
+    const { notices, ...file } = await pending
+    const texts = strFromU8(unzipSync(file.bytes)['xl/sharedStrings.xml']!).match(/x{100,}/g)
+    return { file, lengths: texts?.map((text) => text.length), notices }
   }
-  expect(await saveAs('one')).toEqual({
-    lengths: [32_767],
-    notices: [expect.stringContaining('32,767')],
-  })
-  expect(await saveAs('two')).toEqual({ lengths: [32_767], notices: undefined })
+  const says = { lengths: [32_767], notices: [expect.stringContaining('32,767')] }
+  // Duplicate, or a save that was called off, writes nothing
+  expect(await saveAs('one')).toMatchObject(says)
+  const written = await saveAs('two')
+  expect(written).toMatchObject(says)
+  window.dispatchEvent(
+    new CustomEvent('gladoffice-save-complete', { detail: { file: written.file } }),
+  )
+  expect(await saveAs('three')).toMatchObject({ lengths: [32_767], notices: undefined })
 })
 
 it('a workbook with mis-cased part names opens, saves an edit and reopens', async () => {
