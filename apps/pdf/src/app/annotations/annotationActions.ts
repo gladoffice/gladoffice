@@ -17,7 +17,7 @@ import type { PdfDocument } from '@/engine/pdfium/document';
 import { documentStore } from '@/app/stores/documentStore';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
-import { commitTypedInto } from '@/app/document/turns';
+import { commitTyped } from '@/app/document/turns';
 
 const cache = new Map<string, AnnotationInfo[]>();
 let cachedDoc: PdfDocument | null = null;
@@ -155,8 +155,11 @@ export const annotationActions = {
     patch: AnnotationPatch,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    return commitTypedInto(pageAnnotations, pageIndex, index, (page, at) =>
-      runDocumentOp('annotate', (doc) => updateAnnotation(doc, page, at, patch), guard),
+    return commitTyped(() =>
+      runDocumentOp('annotate', (doc) => updateAnnotation(doc, pageIndex, index, patch), {
+        ...guard,
+        typing: true,
+      }),
     );
   },
 
@@ -177,13 +180,13 @@ export const annotationActions = {
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     const author = authorFor(guard);
-    return commitTypedInto(pageAnnotations, pageIndex, index, (page, at) =>
+    return commitTyped(() =>
       runDocumentOp(
         'annotate',
         (doc) => {
-          addReply(doc, page, at, contents, author);
+          addReply(doc, pageIndex, index, contents, author);
         },
-        guard,
+        { ...guard, typing: true },
       ),
     );
   },

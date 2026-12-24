@@ -151,11 +151,18 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       mode's repairs) go in only when no operation, print or export is open, and never when the
       document has changed since; they hold the document too while they are opened, which is one
       task in the browser. Closing the tab asks while the overlay shows, as before.
-    - **Typed text is never refused.** The overlay leaves the focus where it is, so a form
-      field, a text box, a note, a reply, a property or a bookmark's name can be left while the
-      document is busy. Its text waits for its turn, one after the other, and a Save asked for
-      after it has it. It goes to the field or mark it was typed for, on whichever page that is by
-      then, and nowhere when that is deleted or another file is open.
+    - **Typed text goes first.** An operation, an undo or a redo leaves the text being typed (a
+      form field, a text box, a note, a reply, a property, a bookmark's name; a word an input
+      method composes ends as it stands), waits until the document has it, and only then holds
+      the document. From there to its end, given up or failed too, the editor is `inert` under
+      the overlay, whose Cancel is outside it, and then the focus goes back where it was. So no
+      text comes in the middle, and a text's page and index are those it was typed at. The pages
+      do not scroll meanwhile, as the overlay covers them.
+    - The commit of a typed text leaves the editor open and shows no overlay, as tabbing through a
+      form must stay quick and the press that left the text must arrive. Texts are put in one
+      after the other and are never refused: one left under the overlay of a print or an export
+      waits for its end. When another file is open by then it goes nowhere. A text that could not
+      be put in does not keep a Save back, except a value refused with a message.
     - A worker that fails, cannot start or gives no answer for 60 s, its loading included (a
       browser short of memory can end one without a word), leaves the clean-up to the page, from
       a new write: it is never skipped. After one that gave no answer, the page finishes the later
@@ -185,11 +192,15 @@ was there`, `a page deleted from a file protected in the same
 session is in no object of the save`, `a Save does not wait behind a recovery copy, which stops
 when it is told to`, `an edit made while an undo waits for its worker is kept, and the undo gives
 way`, `random edits, saves, undos, edits during a save and dead workers save what was there`
-    (`tests/app/finish-off-page.test.ts`); `text left in a field, a text box, a reply or a field
-property during an operation is kept, and saved`, `text left while pages are deleted goes where its
-field or mark went, never into another`, `text left during a print or an operation that is given up
-is kept`, `text left as another file is opened goes nowhere`, `a bookmark renamed during an
-operation has its new name` (`tests/app/typed-while-busy.test.ts`); `PDF: an edit made while a save is finished is a later
+    (`tests/app/finish-off-page.test.ts`); `an operation puts in the text being typed first, then
+takes the input until it ends and gives the focus back`, `Undo pressed twice over a text being typed
+takes the text back, then the step before it`, `closing the tab asks while an operation or an Undo
+runs`, `Save writes the file when a text could not be put in`, `a new name, then a tooltip and a
+value, with no other operation`, `text left during a print or an operation that is given up is kept,
+and the input comes back`, `text left as another file is opened goes nowhere`, `a bookmark renamed
+while a page is deleted`, `a bookmark renamed by the click that adds another keeps its new name`
+    (`tests/app/typed-while-busy.test.ts`); `a page operation and Undo first take the text being
+typed, and give the input and the focus back` (`e2e/web/pdf-forms.spec.ts`); `PDF: an edit made while a save is finished is a later
 revision, and the save still holds` (`tests/app/pdf-host-lifecycle.test.ts`).
   - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread

@@ -20,10 +20,11 @@ export function capturePageTool(
   guard: PageToolGuard = {},
   need: 'modify' | 'copy' | 'assemble' = 'modify',
 ): () => void {
-  const state = documentStore.getState();
-  const owner = guard.document ?? state.doc;
-  const generation = state.sourceGeneration;
+  const generation = documentStore.getState().sourceGeneration;
+  let owner = guard.document;
   return () => {
+    // as the tool starts: a text being typed is put in first, which replaces the document
+    owner ??= documentStore.getState().doc ?? undefined;
     if (
       !owner ||
       owner.isDisposed ||

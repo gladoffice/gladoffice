@@ -27,7 +27,7 @@ import {
   runDocumentOp,
   type DocumentOpGuard,
 } from '@/app/document/runDocumentOp';
-import { commitTypedInto, typedCommit } from '@/app/document/turns';
+import { commitTyped, typedCommit } from '@/app/document/turns';
 import {
   commitFieldValue,
   hasFormScripts,
@@ -233,15 +233,7 @@ async function applyFieldValue(
     return false;
   const assertCurrent = () => {
     guard.assertCurrent?.();
-    const current = documentStore.getState();
-    if (
-      current.doc !== expected ||
-      current.sourceGeneration !== captured.sourceGeneration ||
-      current.formScripts !== captured.formScripts ||
-      current.revision !== captured.revision ||
-      current.pageRevisions !== captured.pageRevisions ||
-      !canFillForms()
-    )
+    if (documentStore.getState().formScripts !== captured.formScripts || !canFillForms())
       throw new DocumentOpCancelled();
   };
   let outcome: ScriptOutcome | null = null;
@@ -258,7 +250,7 @@ async function applyFieldValue(
         if (!outcome.accepted) throw new DocumentOpCancelled();
       }
     },
-    { assertCurrent, onCommitted: guard.onCommitted, run: guard.run },
+    { ...guard, assertCurrent, typing: true },
   );
   if (documentStore.getState().sourceGeneration === captured.sourceGeneration) {
     report(outcome);
@@ -313,10 +305,10 @@ export const formActions = {
     patch: FieldPatch,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    return commitTypedInto(pageFields, pageIndex, index, (page, at) => {
+    return commitTyped(() => {
       if (patch.name !== undefined) {
         const sel = formStore.getState().selected;
-        if (sel && sel.pageIndex === page && sel.index === at)
+        if (sel && sel.pageIndex === pageIndex && sel.index === index)
           formStore.getState().select({ ...sel, name: patch.name });
       }
       return runDocumentOp(
@@ -325,9 +317,9 @@ export const formActions = {
           // A tooltip edit rewrites the file, which would invalidate its signatures.
           if (patch.alternateName !== undefined && isSigned(doc))
             throw new UserFacingError(t('forms.tooltipSigned'));
-          updateField(doc, page, at, patch);
+          updateField(doc, pageIndex, index, patch);
         },
-        guard,
+        { ...guard, typing: true },
       );
     });
   },
@@ -337,9 +329,7 @@ export const formActions = {
     value: string | boolean | string[],
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    return commitTypedInto(pageFields, pageIndex, index, (page, at) =>
-      applyFieldValue(page, at, value, guard),
-    );
+    return commitTyped(() => applyFieldValue(pageIndex, index, value, guard));
   },
   fillProgress() {
     const { doc, loading } = documentStore.getState();

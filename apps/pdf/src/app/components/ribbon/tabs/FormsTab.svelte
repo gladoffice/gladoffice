@@ -51,7 +51,7 @@
   const pageRevisions = $derived(document.current.pageRevisions);
   const loading = $derived(document.current.loading);
   const focusRevision = $derived(forms.current.focusRevision);
-  const busy = $derived(!!ui.current.busy);
+  const busy = $derived(![null, 'typing'].includes(ui.current.busy));
   let pending = $state(false);
   const progress = $derived.by(() => {
     void doc;

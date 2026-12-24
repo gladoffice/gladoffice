@@ -196,7 +196,7 @@ it('PDF Save while typing in a form field waits for the commit its blur starts, 
   }
 });
 
-it('PDF a field committed during running Undos lands after them, and the save has it', async () => {
+it('PDF a field committed during a running Undo lands after it, and the save has it', async () => {
   const blank = await PdfDocument.open(await makeFixture('blank'));
   createField(blank, 0, {
     type: FIELD.TEXTFIELD,
@@ -206,7 +206,6 @@ it('PDF a field committed during running Undos lands after them, and the save ha
   await open(blank.save());
   blank.dispose();
   expect(await pageActions.rotate([0], 1)).toBe(true);
-  expect(await pageActions.rotate([0], 1)).toBe(true);
   const openPdf = PdfDocument.open.bind(PdfDocument);
   let release!: () => void;
   const gate = new Promise<void>((resolve) => (release = resolve));
@@ -214,15 +213,13 @@ it('PDF a field committed during running Undos lands after them, and the save ha
     await gate;
     return openPdf(...args);
   });
-  const first = undoEditorOp();
+  const undone = undoEditorOp();
   await waitFor(() => expect(held).toHaveBeenCalled());
-  // the field first, so it resumes before the second Undo takes the document
   const field = formActions.setValue(0, 0, 'Ada');
-  const second = undoEditorOp();
   const saving = handle!.save();
   await new Promise((resolve) => setTimeout(resolve, 20));
   release();
-  expect(await Promise.all([first, second, field])).toEqual([true, true, true]);
+  expect(await Promise.all([undone, field])).toEqual([true, true]);
   const saved = await PdfDocument.open((await saving).bytes);
   try {
     expect(readFields(saved, 0)[0]?.value).toBe('Ada');

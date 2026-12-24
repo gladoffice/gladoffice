@@ -3,15 +3,16 @@
  * What changes the open document runs one after the other, in the order the person asked for it
  * (docs/spec/editors/pdf.md, One after the other).
  */
+import { tick } from 'svelte';
 import type { PdfDocument } from '@/engine/pdfium/document';
-import type { Rect } from '@/engine/pdfium/links';
+import { isFocusInContentEditable } from '@/engine/text/util/dom';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 
 let working: Promise<void> | null = null;
 
 /** Holds the document until the returned function is called; only when it is not `blocked`. */
-export function holdDocument(): () => void {
+function holdDocument(): () => void {
   let through!: () => void;
   working = new Promise((resolve) => (through = resolve));
   return () => {
@@ -20,19 +21,15 @@ export function holdDocument(): () => void {
   };
 }
 
-/** The running operation, undo or redo; ask again after waiting, as another may be queued. */
-export const operating = () => working;
-
-/** The running undo or redo, which the next one waits for: it alone shows no overlay. */
-export const restoring = () => (uiStore.getState().busy ? null : working);
-
 /** An overlay that owns the document; a pending font load is waited out by `currentDocumentBytes`. */
 const covered = () => ![null, 'textFonts'].includes(uiStore.getState().busy);
 
 /** Another operation owns the document, or an overlay does (N-up, split, print, conversion). */
 export const blocked = (): boolean => !!working || covered();
 
-const uncovered = () =>
+/** Waits for what `blocked` found; ask again after, as another may have gone first. */
+const unblocked = () =>
+  working ??
   new Promise<void>((resolve) => {
     const stop = uiStore.subscribe(() => {
       if (covered()) return;
@@ -40,11 +37,6 @@ const uncovered = () =>
       resolve();
     });
   });
-
-/** Waits until the document is free and lets the undos queued for it go first; ask again after. */
-async function unblocked(): Promise<void> {
-  while (blocked()) await (working ?? uncovered());
-}
 
 /**
  * Puts in bytes that no operation made: a save's own, or the repairs of edit mode. An operation
@@ -71,8 +63,8 @@ let typed: Promise<boolean> | null = null;
 export const typedCommit = () => typed;
 
 /**
- * Typed text is never dropped as other requests are while the document is busy: its commits run
- * one after the other, each once the document is free. False when another file is open by then.
+ * Typed text is never refused: its commits run one after the other, each once the document is
+ * free. False when another file is open by then.
  */
 export function commitTyped(commit: () => Promise<boolean>): Promise<boolean> {
   const { sourceGeneration } = documentStore.getState();
@@ -91,29 +83,52 @@ export function commitTyped(commit: () => Promise<boolean>): Promise<boolean> {
   return work;
 }
 
-/** `commitTyped` for a mark or field, found again when what it waited for moved it or its page. */
-export function commitTypedInto<T extends { index: number; name: string; rect: Rect }>(
-  read: (doc: PdfDocument, pageIndex: number, revision: number) => T[],
-  pageIndex: number,
-  index: number,
-  commit: (pageIndex: number, index: number) => Promise<boolean>,
-): Promise<boolean> {
-  const before = documentStore.getState();
-  const on = (page: number, { doc, pageRevisions } = documentStore.getState()) =>
-    doc && !doc.isDisposed ? read(doc, page, pageRevisions[page] ?? 0) : [];
-  const target = on(pageIndex).find((item) => item.index === index);
-  const rect = JSON.stringify(target?.rect);
-  // some files name no marks, and the buttons of one group share their name
-  const same = (item: T) =>
-    item.name === target?.name &&
-    ((item.name && item.index === index) || JSON.stringify(item.rect) === rect);
-  return commitTyped(async () => {
-    const { doc, pages } = documentStore.getState();
-    if (doc === before.doc) return commit(pageIndex, index);
-    for (const page of [pageIndex, ...pages.keys()]) {
-      const found = on(page).find(same);
-      if (found) return commit(page, found.index);
+let focused: HTMLElement | null = null;
+
+/**
+ * What goes before an operation, asked again after each wait, as those asked for first go on
+ * first: the text being typed, which leaving it commits; for an undo or redo (`restore`) also the
+ * running one, and for a `save` whatever runs.
+ */
+export function ahead(label: string): Promise<unknown> | null {
+  const at = document.activeElement as HTMLElement | null;
+  if (at !== document.body) focused = at;
+  if (isFocusInContentEditable()) at!.blur();
+  if (typed) return typed.catch(() => false);
+  const restoring = label === 'restore' && [null, label].includes(uiStore.getState().busy);
+  return restoring || label === 'save' ? working : null;
+}
+
+/**
+ * Runs `work` when nothing else has the document. All typed text is in it by then, and the
+ * editor takes no input until the end; only the commit of a typed text (`typing`) leaves it
+ * open, as tabbing through a form must stay quick.
+ */
+export async function takeTurn(label: string, work: () => Promise<boolean>): Promise<boolean> {
+  const { setBusy } = uiStore.getState();
+  const { sourceGeneration } = documentStore.getState();
+  if (label !== 'typing') for (let first; (first = ahead(label));) await first;
+  // text that waits for a font is not in the document yet: no undo before it is
+  if (blocked() || (label === 'restore' && uiStore.getState().busy)) return false;
+  if (documentStore.getState().sourceGeneration !== sourceGeneration) return false;
+  const release = holdDocument();
+  setBusy(label, label !== 'typing');
+  try {
+    return await work();
+  } finally {
+    setBusy(null);
+    release();
+    if (label !== 'typing') {
+      await tick();
+      // when the next one has begun, its end gives the focus back
+      if (!uiStore.getState().inert) {
+        // after the last Undo its button is off: to the next one on (QuickAccess, offToNext)
+        const to = focused?.matches(':disabled')
+          ? focused.parentElement?.querySelector<HTMLElement>(':disabled ~ :enabled')
+          : focused;
+        if (document.activeElement === document.body) to?.focus({ preventScroll: true });
+        focused = null;
+      }
     }
-    return false;
-  });
+  }
 }

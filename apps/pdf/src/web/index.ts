@@ -27,9 +27,8 @@ import { settleFieldCommits } from '@/app/forms/formActions';
 import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
 import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
 import { isSigned } from '@/app/document/saveDocument';
-import { isFocusInContentEditable } from '@/engine/text/util/dom';
 import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
-import { adoptBytes, operating } from '@/app/document/turns';
+import { adoptBytes, ahead } from '@/app/document/turns';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { getPlatform, setPlatform } from '@/platform';
@@ -328,18 +327,16 @@ export async function mountEditor(
       const generation = background ? userSaveGeneration : ++userSaveGeneration;
       const opened = documentStore.getState().sourceGeneration;
       if (!background) {
-        // The shell takes Ctrl+S before the editor's own handler: end the text edit in
-        // progress first, as that handler does, so what the edit commits on blur is saved.
-        if (isFocusInContentEditable()) (document.activeElement as HTMLElement | null)?.blur();
         // text recognition can take longer than the shell waits for a stalled save
         const waiting = setInterval(() => options?.onProgress?.(), 10_000);
         try {
-          // a page operation or an Undo asked for before the save is in the saved file
-          while (operating()) await operating();
-          // Typed text commits on blur through the async document pipeline, which
-          // replaces the document; save what it leaves.
+          // The text being typed (the shell takes Ctrl+S before the editor's own handler), a page
+          // operation or an Undo asked for before the save is in the saved file.
+          for (let first; (first = ahead('save'));) await first;
           const settled = settleFieldCommits();
-          if (settled !== true && !(await settled)) throw cancelled();
+          // a refused value has its message on the screen; nothing else keeps the save back
+          if (settled !== true && !(await settled) && uiStore.getState().errorDialog)
+            throw cancelled();
         } finally {
           clearInterval(waiting);
         }
