@@ -120,7 +120,10 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   `convert` and `create` of a CSV, which write another file, warn `invalid_bytes`.
 - `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
-  returns `null` when the text has a character the encoding cannot hold. GB18030 also
+  returns `null` when the text has a character the encoding cannot hold. Of a character's two
+  codes it writes the one the WHATWG encoder does, so other programs' files come back unchanged
+  (GB18030's € is A2 E3, never 80; `every code an encoder of GBK, Big5, Shift-JIS or EUC-KR
+writes comes back unchanged`). GB18030 also
   writes its four-byte forms: those of the BMP come into the same table, those above it
   (emoji) are computed, so every character the browser's GB18030 decoder reads fits in it (a
   few private-use code points the decoder maps elsewhere do not).

@@ -294,7 +294,12 @@ function reverseTable(encoding: LegacyEncodingName): Map<number, number> {
   const add = (text: string, value: number) => {
     const code = text.codePointAt(0)!
     if (text.length === 0 || code === 0xfffd || String.fromCodePoint(code) !== text) return
-    if (!table.has(code)) table.set(code, value)
+    // of a character's codes the first, but for those the standard's encoder never writes: the
+    // one-byte euro, NEC's copy of IBM's characters (0xED-0xEF), six signs of Big5
+    const first = table.get(code) ?? 0x80
+    const copied = encoding === 'shift_jis' && first >= 0xed00 && first < 0xf000
+    if (first === 0x80 || copied || (encoding === 'big5' && '═╞╡╪十卅'.includes(text)))
+      table.set(code, value)
   }
   const one = new Uint8Array(1)
   for (let byte = 0x80; byte <= 0xff; byte++) {
