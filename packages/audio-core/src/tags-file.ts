@@ -471,8 +471,12 @@ function oggRead(b: Uint8Array): Read {
 /** ID3v2.3's date frames, read as one date; some programs write them into ID3v2.4 too */
 const V23_DATE = ['TYER', 'TDAT', 'TIME']
 const ID3_IDS = [...TAG_IDS.id3.filter(Boolean), ...V23_DATE]
-/** ID3v2.3 frames ID3v2.4 dropped (ID3v2.4 changes, 3), never carried into one */
-const V23_ONLY = ['EQUA', 'IPLS', 'RVAD', 'TORY', 'TRDA', 'TSIZ']
+/**
+ * ID3v2.3 frames never carried into an ID3v2.4 tag: those it dropped (ID3v2.4 changes, 3), and
+ * the chapters, which hold frames with v2.3 sizes: over 127 bytes, eyeD3 reads those cut short
+ * and FFmpeg reads no v2.4 ones, so no form is right everywhere
+ */
+const V23_ONLY = ['EQUA', 'IPLS', 'RVAD', 'TORY', 'TRDA', 'TSIZ', 'CHAP', 'CTOC']
 
 /** a synchsafe size: each of its four bytes under 0x80 */
 function synchsafe(b: Uint8Array, at: number, what: string): number {
@@ -631,7 +635,8 @@ export function readSoundTags(given: Uint8Array): SoundTagsRead {
         : []
     }),
     kept: { kind, ids: read.ids, items: read.items },
-    lost: read.lost,
+    // each id once: a file has a frame for every chapter
+    lost: [...new Set(read.lost)],
   })
   try {
     const head = ascii(bytes, 0)
