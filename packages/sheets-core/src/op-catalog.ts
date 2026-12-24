@@ -47,6 +47,7 @@ const opNames = {
   insert_cols: 'insertCols',
   insert_rows: 'insertRows',
   merge_cells: 'mergeCells',
+  move_range: 'moveRange',
   move_sheet: 'moveSheet',
   protect_sheet: 'protectSheet',
   protect_workbook: 'protectWorkbook',

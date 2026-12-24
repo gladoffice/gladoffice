@@ -12,6 +12,7 @@ export const FORMAT_ONLY_STRUCTURE: ReadonlySet<StructuralOp['kind']> = new Set(
   'set-row-size',
   'set-col-size',
   'set-col-style',
+  'set-outline-pr',
 ])
 
 /** GladOffice: the tab order of the file, as a read finds it. */

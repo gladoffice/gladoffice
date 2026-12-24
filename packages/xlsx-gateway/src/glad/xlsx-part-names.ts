@@ -5,6 +5,7 @@
 // letter case (Open Packaging Conventions), so a name finds its stored entry spelled exactly,
 // else the first spelled otherwise; a relationship target finds it with its percent escapes
 // decoded, else as written (`Q1%20Sales.xml` stored literally).
+import { readOverrides, withoutSpans } from '@gladoffice/ooxml-repair/opc'
 import { resolveRelTarget } from '../gateway/xlsx-drawing-add'
 
 export class PartNames {
@@ -60,4 +61,28 @@ function resolved(owner: string, target: string): string | undefined {
   } catch {
     return undefined
   }
+}
+
+/// Removes the [Content_Types].xml Overrides of the given part paths (worksheets,
+/// drawings, charts, comments, tables) in one pass. Parts covered by a Default extension
+/// mapping have no Override; nothing changes for them.
+/// `partPaths` are stored entry names; `packagePaths` every entry of the package. Each
+/// override's part name resolves to the entry it names by the one lookup (its escapes
+/// decoded first, an exact spelling first), so `/xl/Report%241.xml` (`Report$1.xml`) and
+/// `/xl/Report%25241.xml` (`Report%241.xml`) never stand for each other.
+export function removePartOverrides(
+  contentTypesXml: string,
+  partPaths: Iterable<string>,
+  packagePaths: readonly string[],
+): string {
+  const wanted = new Set(partPaths)
+  if (wanted.size === 0) return contentTypesXml
+  const names = new PartNames([...packagePaths, ...wanted])
+  return withoutSpans(
+    contentTypesXml,
+    readOverrides(contentTypesXml).filter((override) => {
+      const stored = names.override(override.partName)
+      return stored !== undefined && wanted.has(stored)
+    }),
+  )
 }

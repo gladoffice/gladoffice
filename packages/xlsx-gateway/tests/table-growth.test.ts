@@ -3,7 +3,8 @@
 // docs/spec/sheets-agent.md, A file's own tables, shapes and visuals.
 import { describe, expect, it } from 'vitest'
 import type { MutablePackage } from '../src/gateway/xlsx-drawing-add'
-import { applyTableEdits, TableEditError } from '../src/glad/xlsx-table-edit'
+import { TableEditError } from '../src/gateway/xlsx-table-edit'
+import { applyTableGrowth } from '../src/glad/table-growth'
 
 const SHEET = 'xl/worksheets/sheet1.xml'
 const TABLE = 'xl/tables/table1.xml'
@@ -36,6 +37,8 @@ function workbook(formula = 'SUM(B2:B3)'): Map<string, string> {
   ])
 }
 
+const sheetPath = () => Promise.resolve(SHEET)
+
 function fakePackage(entries: Map<string, string>): MutablePackage {
   return {
     paths: () => Promise.resolve([...entries.keys()]),
@@ -52,9 +55,10 @@ describe('table edits', () => {
   it('appends rows and named columns to a table', async () => {
     const entries = workbook()
     const touched = new Set<string>()
-    await applyTableEdits(
+    await applyTableGrowth(
       fakePackage(entries),
-      [{ worksheetPath: SHEET, name: 'sales', appendRows: 2, appendColumns: ['Q2'] }],
+      [{ sheetName: 'Sheet1', name: 'sales', appendRows: 2, appendColumns: ['Q2'] }],
+      sheetPath,
       touched,
     )
     const xml = entries.get(TABLE)!
@@ -63,9 +67,10 @@ describe('table edits', () => {
     expect(xml).toContain('<tableColumn id="3" name="Q2"/></tableColumns>')
     expect([...touched]).toEqual([TABLE])
     await expect(
-      applyTableEdits(
+      applyTableGrowth(
         fakePackage(entries),
-        [{ worksheetPath: SHEET, name: 'Sales', appendColumns: ['region'] }],
+        [{ sheetName: 'Sheet1', name: 'Sales', appendColumns: ['region'] }],
+        sheetPath,
         touched,
       ),
     ).rejects.toThrow(TableEditError)
@@ -73,9 +78,10 @@ describe('table edits', () => {
 
   it('keeps replacement patterns in a new column name as text', async () => {
     const entries = workbook()
-    await applyTableEdits(
+    await applyTableGrowth(
       fakePackage(entries),
-      [{ worksheetPath: SHEET, name: 'Sales', appendColumns: ["Revenue $'000", 'A$&B'] }],
+      [{ sheetName: 'Sheet1', name: 'Sales', appendColumns: ["Revenue $'000", 'A$&B'] }],
+      sheetPath,
       new Set(),
     )
     expect(entries.get(TABLE)).toContain(
@@ -95,9 +101,10 @@ describe('table edits', () => {
           '<autoFilter ref="C2:D4"><filterColumn colId="1"/></autoFilter>',
         ),
     )
-    await applyTableEdits(
+    await applyTableGrowth(
       fakePackage(entries),
-      [{ worksheetPath: SHEET, name: 'Sales', prependRows: 1, prependColumns: ['Code', 'Kind'] }],
+      [{ sheetName: 'Sheet1', name: 'Sales', prependRows: 1, prependColumns: ['Code', 'Kind'] }],
+      sheetPath,
       new Set(),
     )
     const xml = entries.get(TABLE)!
@@ -109,9 +116,10 @@ describe('table edits', () => {
 
   it('removes a table and keeps its cells', async () => {
     const entries = workbook()
-    await applyTableEdits(
+    await applyTableGrowth(
       fakePackage(entries),
-      [{ worksheetPath: SHEET, name: 'Sales', remove: true }],
+      [{ sheetName: 'Sheet1', name: 'Sales', remove: true }],
+      sheetPath,
       new Set(),
     )
     expect(entries.has(TABLE)).toBe(false)
@@ -123,9 +131,10 @@ describe('table edits', () => {
     // a structured reference to the table refuses the removal
     const read = workbook('SUM(Sales[Q1])')
     await expect(
-      applyTableEdits(
+      applyTableGrowth(
         fakePackage(read),
-        [{ worksheetPath: SHEET, name: 'Sales', remove: true }],
+        [{ sheetName: 'Sheet1', name: 'Sales', remove: true }],
+        sheetPath,
         new Set(),
       ),
     ).rejects.toThrow('reads table "Sales"')
@@ -133,10 +142,10 @@ describe('table edits', () => {
   })
 
   it('refuses to remove a table that any formula or defined name names', async () => {
-    const remove = [{ worksheetPath: SHEET, name: 'Sales', remove: true as const }]
+    const remove = [{ sheetName: 'Sheet1', name: 'Sales', remove: true as const }]
     for (const formula of ['ROWS(Sales)', 'COUNTA(sales[#All])', 'SUM(SALES[Q1])', 'Sales']) {
       await expect(
-        applyTableEdits(fakePackage(workbook(formula)), remove, new Set()),
+        applyTableGrowth(fakePackage(workbook(formula)), remove, sheetPath, new Set()),
       ).rejects.toThrow('reads table "Sales"')
     }
     const named = workbook()
@@ -144,13 +153,13 @@ describe('table edits', () => {
       'xl/workbook.xml',
       '<workbook><definedNames><definedName name="Total">ROWS(Sales)</definedName></definedNames></workbook>',
     )
-    await expect(applyTableEdits(fakePackage(named), remove, new Set())).rejects.toThrow(
-      'reads table "Sales"',
-    )
+    await expect(
+      applyTableGrowth(fakePackage(named), remove, sheetPath, new Set()),
+    ).rejects.toThrow('reads table "Sales"')
     // a string literal, a sheet name or a longer name is no use of the table
     for (const formula of ['LEN("Sales")', "Sales!A1+'Sales'!A2", 'ROWS(Sales2)+SalesTax']) {
       const entries = workbook(formula)
-      await applyTableEdits(fakePackage(entries), remove, new Set())
+      await applyTableGrowth(fakePackage(entries), remove, sheetPath, new Set())
       expect(entries.has(TABLE)).toBe(false)
     }
   })

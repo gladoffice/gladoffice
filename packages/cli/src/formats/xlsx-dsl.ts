@@ -199,6 +199,7 @@ const ADAPTER_DSL_OPS = [
   'clearRange',
   'fillRange',
   'copyRange',
+  'moveRange',
   'findReplace',
   'sortRange',
   'formatRange',

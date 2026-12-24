@@ -1,24 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /// Edits to a workbook's own tables (docs/spec/sheets-agent.md, A file's own tables, shapes
-/// and visuals): rows or columns added past a table's end or before its start (the structural
-/// pass has already inserted them in the sheet; inserts inside the table reshape it there), and a table turned
-/// back into a plain range. Runs on the flushed worksheet XML, before new tables are added.
-/// Fail-closed: a table some formula, defined name or pivot reads by name, and one with parts
-/// of its own, is not removed.
-import { relsPathFor, resolveRelTarget, type MutablePackage } from '../gateway/xlsx-drawing-add'
+/// and visuals) that upstream's Table Design edits (gateway/xlsx-table-edit.ts) do not cover:
+/// rows or columns added past a table's end or before its start in the save that moves the
+/// sheet's rows (the structural pass has already inserted them in the sheet; inserts inside the
+/// table reshape it there), and a table turned back into a plain range only when nothing reads
+/// it by name. Runs on the flushed worksheet XML, before new tables are added.
+import { relsPathFor, type MutablePackage } from '../gateway/xlsx-drawing-add'
+import { removeRelationshipById } from '../gateway/xlsx-sheets'
+import { areaToRef, escapeAttribute, parseRef } from '../gateway/xlsx-table-add'
 import {
-  parseRelationships,
-  removePartOverrides,
-  removeRelationshipById,
-} from '../gateway/xlsx-sheets'
+  removeTablePart,
+  sheetTableParts,
+  TableEditError,
+  type LocatedTable,
+} from '../gateway/xlsx-table-edit'
 import { pivotCacheReadsFromTable } from './pivot-sources'
-import { areaToRef, escapeAttribute, parseRef, TABLE_REL_TYPE } from '../gateway/xlsx-table-add'
+import { removePartOverrides } from './xlsx-part-names'
 
-export class TableEditError extends Error {}
-
-export interface TableEdit {
-  readonly worksheetPath: string
+export interface SheetTableGrowth {
+  readonly sheetName: string
   /// the table's name, letter case ignored
   readonly name: string
   readonly remove?: true
@@ -33,46 +33,33 @@ export interface TableEdit {
   readonly prependColumns?: readonly string[]
 }
 
-export async function applyTableEdits(
+export async function applyTableGrowth(
   pkg: MutablePackage,
-  edits: readonly TableEdit[],
+  edits: readonly SheetTableGrowth[],
+  worksheetPathOf: (sheetName: string) => Promise<string>,
   touchedEntries: Set<string>,
 ): Promise<void> {
   for (const edit of edits) {
-    const table = await findTable(pkg, edit)
+    const worksheetPath = await worksheetPathOf(edit.sheetName)
+    const table = (await sheetTableParts(pkg, worksheetPath)).find(({ xml }) => {
+      const open = /<table\b[^>]*>/.exec(xml)?.[0] ?? ''
+      return [/\bname="([^"]*)"/, /\bdisplayName="([^"]*)"/].some(
+        (attribute) => attribute.exec(open)?.[1]?.toLowerCase() === edit.name.toLowerCase(),
+      )
+    })
+    if (table === undefined) throw new TableEditError(`No table "${edit.name}" on the sheet.`)
     if (edit.remove) {
-      await removeTable(pkg, edit, table, touchedEntries)
+      await removeTable(pkg, edit, worksheetPath, table, touchedEntries)
       continue
     }
-    pkg.write(table.path, appended(await pkg.readText(table.path), edit))
+    pkg.write(table.path, grown(table.xml, edit))
     touchedEntries.add(table.path)
   }
 }
 
-interface FoundTable {
-  readonly path: string
-  readonly relId: string
-}
-
-async function findTable(pkg: MutablePackage, edit: TableEdit): Promise<FoundTable> {
-  const relsPath = relsPathFor(edit.worksheetPath)
-  const rels = (await pkg.has(relsPath)) ? parseRelationships(await pkg.readText(relsPath)) : []
-  for (const rel of rels) {
-    if (rel.type !== TABLE_REL_TYPE || rel.external || rel.id === undefined) continue
-    const path = resolveRelTarget(edit.worksheetPath, rel.target)
-    if (!(await pkg.has(path))) continue
-    const open = /<table\b[^>]*>/.exec(await pkg.readText(path))?.[0] ?? ''
-    const names = [/\bname="([^"]*)"/, /\bdisplayName="([^"]*)"/].map((p) => p.exec(open)?.[1])
-    if (names.some((name) => name?.toLowerCase() === edit.name.toLowerCase())) {
-      return { path, relId: rel.id }
-    }
-  }
-  throw new TableEditError(`No table "${edit.name}" on the sheet.`)
-}
-
 /// The table's ref and auto-filter grown by the appended and prepended rows and columns, and a
 /// tableColumn for each new column.
-function appended(tableXml: string, edit: TableEdit): string {
+function grown(tableXml: string, edit: SheetTableGrowth): string {
   const rows = edit.appendRows ?? 0
   const rowsBefore = edit.prependRows ?? 0
   const names = edit.appendColumns ?? []
@@ -131,8 +118,9 @@ function appended(tableXml: string, edit: TableEdit): string {
 
 async function removeTable(
   pkg: MutablePackage,
-  edit: TableEdit,
-  table: FoundTable,
+  edit: SheetTableGrowth,
+  worksheetPath: string,
+  table: LocatedTable,
   touchedEntries: Set<string>,
 ): Promise<void> {
   if (await pkg.has(relsPathFor(table.path))) {
@@ -141,19 +129,19 @@ async function removeTable(
     )
   }
   await assertNotReadByName(pkg, edit.name)
-  const worksheet = withoutTablePart(await pkg.readText(edit.worksheetPath), table.relId)
-  const relsPath = relsPathFor(edit.worksheetPath)
+  const worksheet = removeTablePart(await pkg.readText(worksheetPath), table.relId)
+  const relsPath = relsPathFor(worksheetPath)
   const rels = removeRelationshipById(await pkg.readText(relsPath), table.relId)
   const contentTypes = removePartOverrides(
     await pkg.readText('[Content_Types].xml'),
     [table.path],
     await pkg.paths(),
   )
-  pkg.write(edit.worksheetPath, worksheet)
+  pkg.write(worksheetPath, worksheet)
   pkg.write(relsPath, rels)
   pkg.write('[Content_Types].xml', contentTypes)
   pkg.remove(table.path)
-  for (const path of [edit.worksheetPath, relsPath, '[Content_Types].xml']) touchedEntries.add(path)
+  for (const path of [worksheetPath, relsPath, '[Content_Types].xml']) touchedEntries.add(path)
 }
 
 /// The table's name in any formula or defined name (`Sales`, `Sales[Amount]`, `Sales[#All]`;
@@ -185,12 +173,4 @@ async function assertNotReadByName(pkg: MutablePackage, name: string): Promise<v
       throw new TableEditError(`A pivot table reads table "${name}" — not removed.`)
     }
   }
-}
-
-function withoutTablePart(worksheetXml: string, relId: string): string {
-  const part = new RegExp(`<tablePart\\b[^>]*?\\br:id="${relId}"[^>]*?/>`)
-  const xml = worksheetXml.replace(part, '')
-  const left = (xml.match(/<tablePart\b/g) ?? []).length
-  if (left === 0) return xml.replace(/<tableParts\b[^>]*?(?:\/>|>\s*<\/tableParts>)/, '')
-  return xml.replace(/(<tableParts\b[^>]*?\bcount=")\d+(")/, `$1${left}$2`)
 }

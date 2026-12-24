@@ -492,6 +492,7 @@ describe('SAVE_OPERATIONS', () => {
         'set-row-size',
         'set-col-size',
         'set-col-style',
+        'set-outline-pr',
         'set-sheet-hidden',
         'chart',
         'visual',

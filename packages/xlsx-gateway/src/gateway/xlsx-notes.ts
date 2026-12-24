@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { Buffer } from 'buffer'
 /// Legacy-comment (note) writer: replaces a worksheet's full comment set —
 /// the comments part, the note shapes of the VML drawing Excel needs to show
 /// them, the worksheet rels, the `<legacyDrawing>` element, and the
@@ -18,18 +19,65 @@ import {
   withoutSpans,
 } from '@gladoffice/ooxml-repair/opc'
 import { encodeXlsxEscapes } from './xlsx-escapes'
-import { relativeTarget, relsPathFor, resolveRelTarget } from './xlsx-drawing-add'
+import {
+  allocatePartPath,
+  appendRelationship,
+  registerContentTypeDefault,
+  relativeTarget,
+  relsPathFor,
+  resolveRelTarget,
+} from './xlsx-drawing-add'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
-import { nextFreeRelationshipId } from './xlsx-sheets'
-import { THREADS_REL_TYPE, noteRef, NOTE_SHAPES, moveThreads, moveNotes } from '../glad/move-notes'
+import { nextFreeRelationshipId, removePartOverride } from './xlsx-sheets'
+import {
+  parseLegacyComments,
+  syncThreadedComments,
+  THREADED_COMMENTS_REL_TYPE,
+  type LegacyCommentEntry,
+  type SheetThread,
+} from './xlsx-threaded-comments'
+
+export type { SheetThread, SheetThreadReply } from './xlsx-threaded-comments'
+import { followNotes, NOTE_SHAPES } from '../glad/move-notes'
 
 export class NoteEditError extends Error {}
+
+/**
+ * A picture painted onto a note.
+ *
+ * Excel shows a picture in a note by painting it onto the note's shape as a
+ * picture fill, so the bytes live in `xl/media` and the note's shape reaches
+ * them through the VML part's own relationships.
+ */
+export interface NotePicture {
+  readonly mediaType: 'image/png' | 'image/jpeg' | 'image/gif'
+  readonly base64: string
+  /**
+   * The picture's pixel size. The shape is given the picture's own
+   * proportions: a fill is stretched to the shape's frame, so a shape the size
+   * of the text box would squash the photograph into it.
+   */
+  readonly widthPx: number
+  readonly heightPx: number
+  /// The file name, carried into the picture's title.
+  readonly name?: string | undefined
+}
 
 export interface SheetNote {
   readonly row: number
   readonly column: number
   readonly author: string
   readonly text: string
+  /// Threaded comment metadata (text is the root text); `null` turns a
+  /// threaded cell back into a plain note.
+  readonly thread?: SheetThread | null | undefined
+  /**
+   * The picture this note shows.
+   *
+   * `undefined` says nothing about the picture: whatever the note was already
+   * carrying is kept. `null` takes the picture away.
+   */
+  readonly picture?: NotePicture | null | undefined
 }
 
 export interface MutableNotePackage {
@@ -38,6 +86,7 @@ export interface MutableNotePackage {
   readText(path: string): Promise<string>
   write(path: string, content: string): void
   add(path: string, content: string): void
+  addBinary(path: string, bytes: Uint8Array): void
   remove(path: string): void
 }
 
@@ -80,7 +129,14 @@ async function nextFreePath(
   throw new NoteEditError('No free part name for the comments part.')
 }
 
-function buildCommentsXml(notes: readonly SheetNote[]): string {
+export function cellRef(note: SheetNote): string {
+  return `${columnName(note.column)}${note.row + 1}`
+}
+
+function buildCommentsXml(
+  notes: readonly SheetNote[],
+  overrides: ReadonlyMap<string, LegacyCommentEntry>,
+): string {
   const authors: string[] = []
   const authorId = (author: string): number => {
     const existing = authors.indexOf(author)
@@ -90,9 +146,11 @@ function buildCommentsXml(notes: readonly SheetNote[]): string {
   }
   const comments = notes
     .map((note) => {
+      const ref = cellRef(note)
+      const entry = overrides.get(ref) ?? note
       return (
-        `<comment ref="${noteRef(note)}" authorId="${authorId(note.author)}">` +
-        `<text><t xml:space="preserve">${escapeXml(encodeXlsxEscapes(note.text))}</t></text></comment>`
+        `<comment ref="${ref}" authorId="${authorId(entry.author)}">` +
+        `<text><t xml:space="preserve">${escapeXml(encodeXlsxEscapes(entry.text))}</t></text></comment>`
       )
     })
     .join('')
@@ -125,14 +183,169 @@ function nextShapeId(vmlXml: string): number {
   return next
 }
 
-function noteShape(note: SheetNote, index: number, firstId: number): string {
+/// A note's picture, as the shape paints it: the fill element that reaches
+/// the media, and the size the shape has to be given for the picture to keep
+/// its proportions. The two travel together — a fill without the size would
+/// stretch the photograph into the text box's frame.
+interface NoteShapePicture {
+  readonly fill: string
+  readonly width?: string | undefined
+  readonly height?: string | undefined
+}
+
+/// Excel puts a picture into a note by painting that note's shape with a
+/// picture fill — a `<v:fill type="frame">` element carrying the image
+/// relationship on `o:relid` (`r:id` on some producers) — resolved through
+/// the VML part's own rels. The rewrite below throws every Note shape away
+/// and builds fresh ones, so without this map the media is left related but
+/// painted by nothing: the picture is still in the package and no longer
+/// shown by anything. The whole fill element travels with the map so the
+/// relationship, the title, and the recolor/rotate flags survive together.
+/// (WPS writes an empty `<v:imagedata>` on every note; it carries no
+/// relationship and matches nothing here.)
+function noteShapePictures(vmlXml: string): Map<string, NoteShapePicture> {
+  const pictures = new Map<string, NoteShapePicture>()
+  for (const shape of vmlXml.matchAll(/<v:shape\b[\s\S]*?<\/v:shape>/g)) {
+    if (!shape[0].includes('ObjectType="Note"')) continue
+    let tag: string | null = null
+    const fill = /<v:fill\b[^>]*\/>/.exec(shape[0])?.[0]
+    if (fill && fill.includes('type="frame"')) {
+      // Excel writes o:relid; some producers use r:id on the same element.
+      if (/\b(?:o:)?relid="/.test(fill) || /\br:id="/.test(fill)) tag = fill
+    }
+    if (tag === null) {
+      const image = /<v:imagedata\b[^>]*\br:id="([^"]+)"[^>]*\/>/.exec(shape[0])
+      if (image?.[1]) tag = image[0]
+    }
+    if (tag === null) continue
+    const row = /<x:Row>(\d+)<\/x:Row>/.exec(shape[0])
+    const column = /<x:Column>(\d+)<\/x:Column>/.exec(shape[0])
+    if (!row || !column) continue
+    // The shape's own size is the picture's size: a fill is stretched to the
+    // frame it paints, so keeping the frame is what keeps the photograph's
+    // proportions.
+    const style = / style="([^"]*)"/.exec(shape[0])?.[1] ?? ''
+    pictures.set(`${column[1]}:${row[1]}`, {
+      fill: tag,
+      width: /(?:^|;)\s*width:([^;]+)/.exec(style)?.[1],
+      height: /(?:^|;)\s*height:([^;]+)/.exec(style)?.[1],
+    })
+  }
+  return pictures
+}
+
+function noteImageKey(note: SheetNote): string {
+  return `${note.column}:${note.row}`
+}
+
+const IMAGE_REL_TYPE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image'
+const IMAGE_EXTENSIONS: Record<NotePicture['mediaType'], string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpeg',
+  'image/gif': 'gif',
+}
+
+/// Excel's own ceiling for a note's shape. A photograph larger than that is
+/// scaled down — proportionally, so the picture keeps its shape.
+const MAX_NOTE_PICTURE_PT = 255
+
+/// The frame a picture is given: its own size in points (96 px per inch,
+/// 72 pt per inch), scaled down to Excel's ceiling.
+function notePictureSize(picture: NotePicture): { width: string; height: string } {
+  const widthPx = Math.max(1, Math.round(picture.widthPx))
+  const heightPx = Math.max(1, Math.round(picture.heightPx))
+  let widthPt = (widthPx * 72) / 96
+  let heightPt = (heightPx * 72) / 96
+  const scale = Math.min(1, MAX_NOTE_PICTURE_PT / Math.max(widthPt, heightPt))
+  widthPt *= scale
+  heightPt *= scale
+  const points = (value: number): string => `${Math.max(1, Math.round(value * 100) / 100)}pt`
+  return { width: points(widthPt), height: points(heightPt) }
+}
+
+/// Writes a picture into a note: the media part, the relationship that
+/// reaches it, and the fill the note's shape paints it with.
+///
+/// The relationship lives in the VML part's OWN rels — a different id space
+/// from the worksheet's — so the id is allocated there and cannot collide
+/// with a worksheet relationship.
+async function writeNotePicture(
+  pkg: MutableNotePackage,
+  vmlPath: string,
+  picture: NotePicture,
+  touchedEntries: Set<string>,
+): Promise<NoteShapePicture> {
+  const extension = IMAGE_EXTENSIONS[picture.mediaType]
+  const mediaPath = await allocatePartPath(pkg, 'xl/media/image', `.${extension}`)
+  pkg.addBinary(mediaPath, Uint8Array.from(Buffer.from(picture.base64, 'base64')))
+  touchedEntries.add(mediaPath)
+  await registerContentTypeDefault(pkg, extension, picture.mediaType, touchedEntries)
+  const relId = await appendRelationship(
+    pkg,
+    relsPathFor(vmlPath),
+    IMAGE_REL_TYPE,
+    relativeTarget(vmlPath, mediaPath),
+  )
+  const title = picture.name ? ` o:title="${escapeXml(picture.name)}"` : ''
+  const size = notePictureSize(picture)
+  return {
+    fill: `<v:fill o:relid="${relId}"${title} recolor="t" rotate="t" type="frame"/>`,
+    width: size.width,
+    height: size.height,
+  }
+}
+
+/// The picture each note shows, as its shape paints it.
+///
+/// A note that brings a picture of its own gets a new media part and a new
+/// relationship; a note that says nothing about its picture keeps the one it
+/// was already carrying; a note that says `null` loses it.
+async function notePictureFills(
+  pkg: MutableNotePackage,
+  vmlPath: string,
+  notes: readonly SheetNote[],
+  carried: ReadonlyMap<string, NoteShapePicture>,
+  touchedEntries: Set<string>,
+): Promise<Map<string, NoteShapePicture>> {
+  const fills = new Map<string, NoteShapePicture>()
+  for (const note of notes) {
+    const key = noteImageKey(note)
+    if (note.picture === null) continue
+    if (note.picture !== undefined) {
+      fills.set(key, await writeNotePicture(pkg, vmlPath, note.picture, touchedEntries))
+      continue
+    }
+    const previous = carried.get(key)
+    if (previous !== undefined) fills.set(key, previous)
+  }
+  return fills
+}
+
+function noteShape(
+  note: SheetNote,
+  index: number,
+  firstId: number,
+  picture?: NoteShapePicture,
+): string {
   // Anchor: from one column right of the cell, spanning ~3 columns / 4 rows.
   const anchor = [note.column + 1, 15, note.row, 2, note.column + 4, 15, note.row + 4, 2].join(',')
+  // A shape showing a picture keeps neither the yellow fill nor the drop
+  // shadow: painted behind, they would hide the picture the note exists for.
+  // The picture rides on the shape as its fill, spelled the way the source
+  // spelled it.
+  const paint = picture
+    ? ` o:insetmode="auto">${picture.fill}`
+    : ' fillcolor="#ffffe1" o:insetmode="auto">' +
+      '<v:fill color2="#ffffe1"/><v:shadow on="t" color="black" obscured="t"/>'
+  // The frame is the picture's size: a fill is stretched to the frame it
+  // paints, so a frame the size of the text box would squash the photograph.
+  const size = picture
+    ? `${picture.width ? `width:${picture.width};` : ''}${picture.height ? `height:${picture.height};` : ''}`
+    : 'width:108pt;height:60pt;'
   return (
     `<v:shape id="_x0000_s${firstId + index}" type="#_x0000_t202"` +
-    ' style="position:absolute;margin-left:80pt;margin-top:2pt;width:108pt;height:60pt;' +
-    `z-index:${index + 1};visibility:hidden" fillcolor="#ffffe1" o:insetmode="auto">` +
-    '<v:fill color2="#ffffe1"/><v:shadow on="t" color="black" obscured="t"/>' +
+    ' style="position:absolute;margin-left:80pt;margin-top:2pt;' +
+    `${size}z-index:${index + 1};visibility:hidden"${paint}` +
     '<v:path o:connecttype="none"/>' +
     '<v:textbox style="mso-direction-alt:auto"><div style="text-align:left"></div></v:textbox>' +
     '<x:ClientData ObjectType="Note"><x:MoveWithCells/><x:SizeWithCells/>' +
@@ -170,6 +383,19 @@ function removeRel(relsXml: string, type: string): string {
   return found ? withoutSpans(relsXml, [found]) : relsXml
 }
 
+async function removeContentTypeOverride(
+  pkg: MutableNotePackage,
+  partPath: string,
+  touchedEntries: Set<string>,
+): Promise<void> {
+  const contentTypes = await pkg.readText(CONTENT_TYPES_PATH)
+  const stripped = removePartOverride(contentTypes, partPath)
+  if (stripped !== contentTypes) {
+    pkg.write(CONTENT_TYPES_PATH, stripped)
+    touchedEntries.add(CONTENT_TYPES_PATH)
+  }
+}
+
 /// CT_Worksheet order: legacyDrawing follows drawing and precedes these.
 const AFTER_LEGACY_DRAWING =
   /<legacyDrawingHF\b|<picture\b|<oleObjects\b|<controls\b|<webPublishItems\b|<tableParts\b|<extLst\b/
@@ -205,21 +431,52 @@ export async function applySheetNotes(
     existingVmlTarget === null ? null : resolveRelTarget(worksheetPath, existingVmlTarget)
   let relsChanged = false
 
+  const existingLegacy =
+    existingCommentsPath !== null && (await pkg.has(existingCommentsPath))
+      ? parseLegacyComments(await pkg.readText(existingCommentsPath))
+      : new Map<string, LegacyCommentEntry>()
+  const threadsTarget = relTarget(relsXml, THREADED_COMMENTS_REL_TYPE)
+  const onlyMoved = await followNotes(
+    pkg,
+    {
+      comments: existingCommentsPath,
+      vml: existingVmlPath,
+      threads: threadsTarget === null ? null : resolveRelTarget(worksheetPath, threadsTarget),
+    },
+    notes,
+    existingLegacy,
+    touchedEntries,
+  )
+  const threaded = await syncThreadedComments(
+    pkg,
+    worksheetPath,
+    relsXml,
+    new Map(notes.map((note) => [cellRef(note), note])),
+    existingLegacy,
+    touchedEntries,
+  )
+  if (threaded.relsXml !== relsXml) {
+    relsXml = threaded.relsXml
+    relsChanged = true
+  }
+  if (threaded.partRemoved && threaded.partPath !== null) {
+    relsXml = removeRel(relsXml, THREADED_COMMENTS_REL_TYPE)
+    relsChanged = true
+    await removeContentTypeOverride(pkg, threaded.partPath, touchedEntries)
+  }
+
   if (notes.length === 0) {
-    if (existingCommentsPath === null) return
+    if (existingCommentsPath === null) {
+      if (relsChanged) {
+        pkg.write(relsPath, relsXml)
+        touchedEntries.add(relsPath)
+      }
+      return
+    }
     pkg.remove(existingCommentsPath)
     touchedEntries.add(existingCommentsPath)
     relsXml = removeRel(relsXml, COMMENTS_REL_TYPE)
-    const contentTypes = await pkg.readText(CONTENT_TYPES_PATH)
-    const wanted = existingCommentsPath.toLowerCase()
-    const stripped = withoutSpans(
-      contentTypes,
-      readOverrides(contentTypes).filter((override) => override.partName.toLowerCase() === wanted),
-    )
-    if (stripped !== contentTypes) {
-      pkg.write(CONTENT_TYPES_PATH, stripped)
-      touchedEntries.add(CONTENT_TYPES_PATH)
-    }
+    await removeContentTypeOverride(pkg, existingCommentsPath, touchedEntries)
     if (existingVmlPath !== null && (await pkg.has(existingVmlPath))) {
       const remaining = stripNoteShapes(await pkg.readText(existingVmlPath))
       if (/<v:shape\b/.test(remaining)) {
@@ -241,15 +498,13 @@ export async function applySheetNotes(
     return
   }
 
-  const threads = relTarget(relsXml, THREADS_REL_TYPE)
-  if (threads !== null)
-    await moveThreads(pkg, resolveRelTarget(worksheetPath, threads), notes, touchedEntries)
-
-  if (existingCommentsPath !== null && existingVmlPath !== null && (await pkg.has(existingVmlPath)))
-    if (await moveNotes(pkg, existingCommentsPath, existingVmlPath, notes)) {
-      touchedEntries.add(existingCommentsPath).add(existingVmlPath)
-      return
+  if (onlyMoved) {
+    if (relsChanged) {
+      pkg.write(relsPath, relsXml)
+      touchedEntries.add(relsPath)
     }
+    return
+  }
 
   // Comments part: rewrite in place, or allocate a fresh one. Only a part added here needs
   // a content type, so a text edit on existing parts never reads [Content_Types].xml.
@@ -263,19 +518,24 @@ export async function applySheetNotes(
     const target = relativeTarget(worksheetPath, commentsPath)
     relsXml = appendRel(relsXml, rid, COMMENTS_REL_TYPE, target)
     relsChanged = true
-    pkg.add(commentsPath, buildCommentsXml(notes))
+    pkg.add(commentsPath, buildCommentsXml(notes, threaded.legacy))
   } else {
-    pkg.write(commentsPath, buildCommentsXml(notes))
+    pkg.write(commentsPath, buildCommentsXml(notes, threaded.legacy))
   }
   touchedEntries.add(commentsPath)
 
   // VML part: keep foreign shapes, replace the note shapes.
   if (existingVmlPath !== null && (await pkg.has(existingVmlPath))) {
-    const vml = stripNoteShapes(await pkg.readText(existingVmlPath))
+    const original = await pkg.readText(existingVmlPath)
+    const carried = noteShapePictures(original)
+    const vml = stripNoteShapes(original)
     const end = vml.lastIndexOf('</xml>')
     if (end === -1) throw new NoteEditError(`${existingVmlPath} is not a VML drawing.`)
     const firstId = nextShapeId(vml)
-    const shapes = notes.map((note, index) => noteShape(note, index, firstId)).join('')
+    const pictures = await notePictureFills(pkg, existingVmlPath, notes, carried, touchedEntries)
+    const shapes = notes
+      .map((note, index) => noteShape(note, index, firstId, pictures.get(noteImageKey(note))))
+      .join('')
     pkg.write(existingVmlPath, vml.slice(0, end) + shapes + vml.slice(end))
     touchedEntries.add(existingVmlPath)
   } else {
@@ -284,7 +544,12 @@ export async function applySheetNotes(
     const rid = nextFreeRelationshipId(relsXml)
     relsXml = appendRel(relsXml, rid, VML_REL_TYPE, relativeTarget(worksheetPath, vmlPath))
     relsChanged = true
-    const shapes = notes.map((note, index) => noteShape(note, index, FIRST_NOTE_SHAPE_ID)).join('')
+    const pictures = await notePictureFills(pkg, vmlPath, notes, new Map(), touchedEntries)
+    const shapes = notes
+      .map((note, index) =>
+        noteShape(note, index, FIRST_NOTE_SHAPE_ID, pictures.get(noteImageKey(note))),
+      )
+      .join('')
     pkg.add(vmlPath, `${VML_HEADER}${shapes}</xml>`)
     touchedEntries.add(vmlPath)
     const worksheetXml = await pkg.readText(worksheetPath)

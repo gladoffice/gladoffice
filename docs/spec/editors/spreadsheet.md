@@ -1749,7 +1749,7 @@ user's reach the print, but not with fit to pages`.
     renaming or reordering sheets, defined names, tables, pivots (added, refreshed or
     relaid out) and hyperlinks. Hidden rows count because `SUBTOTAL(10x, …)` and
     `AGGREGATE` skip them (Codex review 11). Format-only: a cell's formatting, row height,
-    column width, whole-column formats, hiding a sheet, charts, pictures and shapes,
+    column width, whole-column formats, where a group's summary stands, hiding a sheet, charts, pictures and shapes,
     sparklines, conditional formats, data validation, notes, page setup, protection,
     protected ranges, the theme and document properties.
   - **Canonical parts, or no save (round 12, coordinator decision after Codex review
@@ -2164,7 +2164,15 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     resolve from the package root. A new sheet's `r:id` is written with the prefix bound
     to the Office relationships namespace on the workbook root, and one is declared when
     none is. A duplicated sheet's relationships are those of its own part's `_rels` part,
-    wherever the part is stored. One part-name lookup serves every caller (worksheet and chart
+    wherever the part is stored. The copy gets its own charts, tables (under new names),
+    notes and threads, and shares pictures with its source; its printer settings are left
+    out. A sheet with a PivotTable, slicer, form control, embedded object or a table loaded
+    from a query is not duplicated. What the reader does not show yet, no save loses
+    (`src/glad/unread-parts.ts` in the gateway): a full list of validation rules is refused
+    for a sheet with extended (x14) rules, a new rule that names another sheet is written in
+    the plain form, and the edited note of a thread leaves the thread as it is
+    (`refuses to replace rules it could not show, and keeps them when rules are added`).
+    One part-name lookup serves every caller (worksheet and chart
     lookups, the parts a deleted sheet takes with it and those another part keeps): a
     target resolves to the stored entry of that name, an exact spelling before one in
     another letter case, its percent escapes decoded, else as written. The workbook's
@@ -2654,7 +2662,7 @@ saves its drawing and undoes`;
   sheet is new or edited, the save changes only the cell and the box's place of each one, so
   their fonts, box sizes and which are always shown stay; a new or edited note writes the
   sheet's notes anew, as plain text in default boxes. A threaded comment
-  keeps its thread and replies at the note's cell. Acceptance
+  keeps its thread and replies at the note's cell, and goes with a deleted note. Acceptance
   (`moved-block-save.test.ts`, `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
   `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,

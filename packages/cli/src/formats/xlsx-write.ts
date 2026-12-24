@@ -367,6 +367,12 @@ export async function writeWorkbook(
       gateway.workbookProtectionState,
       [],
       [],
+      [],
+      [],
+      [],
+      null,
+      null,
+      null,
       gateway.tableEdits,
     )
     return assembleWithJsZip(source, mutation)

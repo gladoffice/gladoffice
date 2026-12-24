@@ -149,6 +149,7 @@ const XLFN_FUNCTIONS = new Set([
   'CHOOSEROWS',
   'DROP',
   'EXPAND',
+  'GROUPBY',
   'HSTACK',
   'IMAGE',
   'ISOMITTED',
@@ -156,12 +157,9 @@ const XLFN_FUNCTIONS = new Set([
   'LET',
   'MAKEARRAY',
   'MAP',
+  'PIVOTBY',
   'RANDARRAY',
   'REDUCE',
-  // Excel 2024 (regular expressions)
-  'REGEXEXTRACT',
-  'REGEXREPLACE',
-  'REGEXTEST',
   'SCAN',
   'SEQUENCE',
   'SORTBY',
@@ -178,6 +176,12 @@ const XLFN_FUNCTIONS = new Set([
   'WRAPROWS',
   'XLOOKUP',
   'XMATCH',
+  'ARRAYTOTEXT',
+  'PERCENTOF',
+  'REGEXEXTRACT',
+  'REGEXREPLACE',
+  'REGEXTEST',
+  'VALUETOTEXT',
   // Storage forms of the @ implicit-intersection and # spill operators.
   'SINGLE',
   'ANCHORARRAY',
@@ -195,10 +199,13 @@ const SPILL_FUNCTIONS = new Set([
   'DROP',
   'EXPAND',
   'FILTER',
+  'GROUPBY',
   'HSTACK',
   'MAKEARRAY',
   'MAP',
+  'PIVOTBY',
   'RANDARRAY',
+  'REGEXEXTRACT',
   'SCAN',
   'SEQUENCE',
   'SORT',
@@ -285,8 +292,7 @@ export function spillsDynamicArray(formula: string): boolean {
   return (
     functionCalls(formula).some((call) => {
       const name = call.name.toUpperCase()
-      if (SPILL_FUNCTIONS.has(name)) return true
-      if (!ELEMENT_WISE_FUNCTIONS.has(name)) return false
+      if (!ELEMENT_WISE_FUNCTIONS.has(name)) return SPILL_FUNCTIONS.has(name)
       const args = callArguments(formula, call)
       return args.some(mayBeArray) || (name === 'REGEXEXTRACT' && extractsSeveral(args))
     }) || returnsSpillReference(formula)

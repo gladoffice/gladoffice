@@ -17,7 +17,6 @@ import {
   parseRelationships,
   parseSheetElements,
   partPathForRels,
-  removePartOverrides,
   SheetEditError,
   tableDisplayName,
   type ParsedRelationship,
@@ -30,7 +29,7 @@ import {
   workbookParts,
   type WorkbookParts,
 } from './workbook-parts'
-import { PartNames } from './xlsx-part-names'
+import { PartNames, removePartOverrides } from './xlsx-part-names'
 
 /** `strict` false: a save that writes no values, which reads a part the canonical reader refuses. */
 export type WorkbookReader = Pick<EntrySource, 'readText' | 'paths'> & { readonly strict?: boolean }
@@ -41,8 +40,6 @@ export interface SavePackage extends WorkbookReader {
   containsText(path: string, needle: string): Promise<boolean>
   write(path: string, content: string): void
   remove(path: string): void
-  /** ids of a relationships part this save writes later */
-  reservedRelationshipIds(relsPath: string): ReadonlySet<string>
 }
 
 /**
@@ -352,8 +349,7 @@ export async function addWorkbookPart(
     pkg.write(
       relationshipsPath,
       addRelationship(relationships, {
-        // never an id this save reserved for a relationship it writes later (a new sheet's)
-        id: nextFreeRelationshipId(relationships, pkg.reservedRelationshipIds(relationshipsPath)),
+        id: nextFreeRelationshipId(relationships),
         type: `http://schemas.openxmlformats.org/officeDocument/2006/relationships/${kind}`,
         target,
       }),

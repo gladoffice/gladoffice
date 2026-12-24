@@ -2307,6 +2307,15 @@
       "status": "covered"
     },
     {
+      "id": "op.move_range",
+      "surface": "ai-op",
+      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "tests": [
+        "packages/cli/tests/xlsx-dsl.test.ts › moves a block to another place and empties its old cells"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.move_sheet",
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",

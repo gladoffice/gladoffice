@@ -16,7 +16,12 @@ import {
   columnLabel,
   parseAddress,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { CHART_EDIT_TYPES, chartDataFromValues } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import {
+  CHART_EDIT_TYPES,
+  chartCellLimitError,
+  chartDataFromColumns,
+  chartDataFromValues,
+} from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { seriesDataProblem } from '@gladoffice/sheets-core/chart-series'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
@@ -307,9 +312,9 @@ export function proposeOperations(
           }
           if (operation.op === 'add_chart') {
             const bounds = parseRange(operation.dataRange)
-            if (rangeCellCount(bounds) > 2000) {
-              return { ok: false, error: 'add_chart dataRange covers more than 2000 cells.' }
-            }
+            const { columns } = operation
+            const limit = chartCellLimitError(bounds, columns)
+            if (limit) return { ok: false, error: limit }
             // The grid only holds streamed-in cells, so an empty read is a
             // data problem only when the range is actually loaded; apply
             // reads the real values through the sidecar either way.
@@ -334,7 +339,14 @@ export function proposeOperations(
             const values = targetSheet.getRange(operation.dataRange).getRawValues() as (
               string | number | boolean | null | undefined
             )[][]
-            if (rangeLoaded && !writtenThisBatch && !chartDataFromValues(values)) {
+            const loadedNow = rangeLoaded && !writtenThisBatch
+            if (loadedNow && columns) {
+              try {
+                chartDataFromColumns(values, columns, bounds)
+              } catch (error) {
+                return { ok: false, error: (error as Error).message }
+              }
+            } else if (loadedNow && !chartDataFromValues(values)) {
               return {
                 ok: false,
                 error:

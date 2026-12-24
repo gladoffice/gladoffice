@@ -10,10 +10,13 @@ export const createHash = (_algorithm: 'sha256') => ({
   }),
 })
 
+export const randomUUID = () => crypto.randomUUID()
+
 const noFiles = (): never => {
   throw new Error('A browser has no file paths.')
 }
 export {
+  noFiles as basename,
   noFiles as closeSync,
   noFiles as dirname,
   noFiles as fsyncSync,

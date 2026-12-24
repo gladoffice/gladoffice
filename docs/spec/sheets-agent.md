@@ -177,6 +177,8 @@ needs in the edit journal, and is one step of the run's undo. Ops the CLI cannot
 are listed in `REFUSED_DSL_OPS` (or `refusedOpVariant` for a variant of a supported op) and
 answer "not available headless … use the GladOffice app".
 
+- `moveRange` moves a block, also to another sheet: the engine expands it to `copyRange` and
+  `clearRange`, so formulas elsewhere that read the block do not follow it.
 - **Paste Special** is `copyRange` with `paste` (`all` by default, `values`, `formulas`,
   `formats`) and `transpose`. Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
@@ -217,6 +219,9 @@ answer "not available headless … use the GladOffice app".
   `{sheetId, range, groupBy, columns, function}` runs the Subtotal dialog's core (`insertSubtotals`, now with several value
   columns); it inserts rows, so it is structural and carries the full-load and pivot-sheet
   gates. Headless all three run (see Headless editor ops below).
+- **protectSheet** `{sheetId, protected}` takes no password and no list of what stays allowed
+  yet: both are refused, so that no sheet passes as locked with a password it does not have
+  (`refuses a sheet password instead of dropping it`).
 - **protectWorkbook** `{protected}` and **setAllowEditRanges** `{sheetId, ranges}` run the
   Review › Protection cores (`protection-actions.ts`) the ribbon and the Allow Edit Ranges
   dialog use: the structure lock and the sheet's range list are save payloads in the journal;
@@ -359,6 +364,8 @@ or range such as A1:E10 or Sheet!A1:E10`), never with the pattern the check uses
   trial, 2026-12-11): the chart goes on the named sheet, which must agree with the op's `sheet`
   when both are given. A chart reads one block of cells, so columns apart (`A1:A5,C1:C5`) are
   refused in words that name the fix: one block, then `editChart` `seriesData` for the rest.
+  `addChart.columns` charts only the columns of the block it names (`["A", "C"]`: labels, then
+  one series each), in the app, CLI and MCP alike.
 - **Enum values get a guess too.** A value outside an op field's choices (`operator: "less"`)
   gets `did_you_mean` by spelling or by the choice it starts (`lessThan`), from the same helper.
 - **Pivots next to layout ops.** A new pivot pins its source and output coordinates, so a batch
@@ -524,18 +531,19 @@ chart by its id or part (`features.charts`).
 - **One core.** `@gladoffice/sheets-core/table-edits` places a table row or column edit
   (the sheet index to insert before or delete, the table's new area, whether it is an
   append); the editor's assistant (`workbook-ops.ts`) and the CLI call it. The gateway's
-  `xlsx-table-edit.ts` (table edits) and `xlsx-drawing-edit.ts` (visual edits with `text`
-  and `fillColor`) write the file for both.
+  `glad/table-growth.ts` (rows and columns at a table's edge, a table made a plain range) and
+  `xlsx-drawing-edit.ts` (visual edits; `text` and a new picture through
+  `glad/shape-content.ts`) write the file for both.
 
 Acceptance (test names):
 
 - `packages/sheets-core/tests/table-edits.test.ts › places row and column edits inside and
 after a table`, `refuses edits that would leave a table without data or columns`.
-- `packages/xlsx-gateway/tests/xlsx-table-edit.test.ts › appends rows and named columns to a
+- `packages/xlsx-gateway/tests/table-growth.test.ts › appends rows and named columns to a
 table`, `grows a table over columns and rows inserted before it`, `removes a table and keeps
 its cells`, `refuses to remove a table that any formula or defined name names`.
-- `packages/xlsx-gateway/tests/xlsx-drawing-shape-edit.test.ts › writes fill and text with the
-drawing's own DrawingML prefix`, `declares the DrawingML namespace where the drawing binds
+- `packages/xlsx-gateway/tests/xlsx-drawing-shape-edit.test.ts › writes DrawingML with the
+prefix a, whatever prefix the drawing had`, `declares the DrawingML namespace where the drawing binds
 none`.
 - `packages/cli/tests/xlsx-file-objects.test.ts › sheet apply edits a file's own table rows and
 columns`, `sheet read finds a table by an absolute relationship target`, `sheet apply grows a

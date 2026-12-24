@@ -61,6 +61,7 @@ export const SAVE_OPERATIONS = {
   'set-row-size': 'format',
   'set-col-size': 'format',
   'set-col-style': 'format',
+  'set-outline-pr': 'format',
   'set-sheet-hidden': 'format',
   chart: 'format',
   visual: 'format',
