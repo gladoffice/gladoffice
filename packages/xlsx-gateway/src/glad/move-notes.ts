@@ -77,7 +77,11 @@ export async function moveSheetNotes(
   const notes = [...parseLegacyComments(await pkg.readText(path))].flatMap(([ref, entry]) => {
     const from = parseAddress(ref)
     let at: { row: number; column: number } | null = from
-    for (const mover of movers) at = at && mover(at.row, at.column)
+    for (const mover of movers) {
+      const to: ReturnType<typeof mover> = at && mover(at.row, at.column)
+      // a block takes no note to another sheet
+      if (!to || to.sheet === sheet) at = to
+    }
     changed ||= at?.row !== from.row || at.column !== from.column
     return at ? [{ ...entry, row: at.row, column: at.column, from: ref }] : []
   })

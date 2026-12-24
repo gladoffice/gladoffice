@@ -51,15 +51,10 @@ const CELLS = new Map<string, { at: string; move: MoveRef }>([
   ['dimension', { at: 'ref', move: (...args) => moveRange(...args) ?? args[0] }],
 ])
 
-/** What a block leaves where it is: the editor sends the merges, and keeps the filter and the
- *  page breaks. */
-const NOT_WITH_A_BLOCK = new Set([
-  'mergeCells',
-  'autoFilter',
-  'dimension',
-  'rowBreaks',
-  'colBreaks',
-])
+/** What cells that move by themselves leave where it is: the editor sends the merges, and keeps
+ *  the filter and the page breaks. */
+const BY_THEMSELVES = new Set<Move['kind']>(['block', 'insert-cells', 'delete-cells', 'sort'])
+const NOT_WITH_CELLS = new Set(['mergeCells', 'autoFilter', 'dimension', 'rowBreaks', 'colBreaks'])
 
 /** A list the schema or Excel refuses empty goes with its last entry. */
 const LISTS = new Set([
@@ -146,7 +141,8 @@ export function moveSheetParts(worksheetXml: string, sheet: string, move: Move):
   const xml = cells
     ? `${worksheetXml.slice(0, from)}<sheetData/>${worksheetXml.slice(close + 12)}`
     : worksheetXml
-  if (!sameSheetName(sheet, move.sheet) && !/!|<dataRef/.test(xml)) return worksheetXml
+  const lands = move.kind === 'block' && sameSheetName(sheet, move.toSheet)
+  if (!lands && !sameSheetName(sheet, move.sheet) && !/!|<dataRef/.test(xml)) return worksheetXml
   const moved = elementAfter(xml, treeOf(xml), sheet, move).join('')
   if (moved === xml) return worksheetXml
   return cells ? moved.replace('<sheetData/>', () => cells) : moved
@@ -156,7 +152,7 @@ export function moveSheetParts(worksheetXml: string, sheet: string, move: Move):
 function elementAfter(xml: string, node: Node, sheet: string, move: Move): string[] {
   const { local } = node
   const text = xml.slice(node.start, node.end)
-  if (move.kind === 'block' && NOT_WITH_A_BLOCK.has(local)) return [text]
+  if (BY_THEMSELVES.has(move.kind) && NOT_WITH_CELLS.has(local)) return [text]
   const kind = RULES.get(local)
   if (kind) return rulesAfter(xml, node, kind, sheet, move)
   const tag = tagAfter(node, sheet, move)

@@ -129,6 +129,7 @@ import { applyDvRules, type DvCellArea, type DvWireRule } from './xlsx-dv'
 import { keepFileFormats } from '../glad/file-formats'
 import { unreadRules } from '../glad/unread-parts'
 import { sparklinesOfCopy } from '../glad/sheet-copy'
+import { moveCells } from '../glad/move-cells'
 import { moveSheetNotes } from '../glad/move-notes'
 import { dropUnnamedPeople } from '../glad/threads'
 import { applyPageSetupState, applyPrintAreas, type SheetPageSetupState } from './xlsx-page-setup'
@@ -213,7 +214,8 @@ import {
   tablesOnSheet,
   worksheetPartPaths,
 } from '../glad/save-parts'
-import { applySheetRenames, assertDistinctSheetNames } from '../glad/sheet-renames'
+import { isCellMove, runsOf, sheetsOf } from '../glad/sheet-positions'
+import { applySheetRenames, assertDistinctSheetNames, forgetSheets } from '../glad/sheet-renames'
 import { workbookParts } from '../glad/workbook-parts'
 import { sheetOrder, writesValues } from '../glad/writes-values'
 import { PartNames, removePartOverrides } from '../glad/xlsx-part-names'
@@ -1209,7 +1211,7 @@ export async function planCellEditsToXlsx(
   // further structural work, so this is a defensive fail-closed check.
   if (tableAdditions.length > 0) {
     const tableSheets = new Set(tableAdditions.map((table) => table.sheetName))
-    const shifts = (op: StructuralOp) => op.kind !== 'move-range'
+    const shifts = (op: StructuralOp) => !isCellMove(op)
     if (structuralOps.some((sheet) => sheet.ops.some(shifts) && tableSheets.has(sheet.sheetName))) {
       throw new Error(
         'A new table cannot be saved together with row/column changes on its ' +
@@ -1317,6 +1319,18 @@ export async function planCellEditsToXlsx(
     if (parts.relsXml !== null) pkg.add(relsPathFor(addition.path), parts.relsXml)
     pkg.write(addition.path, cloneXml)
   }
+  const passing = sheetPlan?.passing ?? []
+  const passingPaths = newSheetPaths(await pkg.paths(), passing.length)
+  for (const [index, { name, sourceSheetName: from }] of passing.entries()) {
+    const path = passingPaths[index]!
+    const source = from && (await pkg.readText(await resolveWorksheetPath(pkg, from)))
+    const cells = source && /<sheetData\b[^>]*>[\s\S]*<\/sheetData>/.exec(source)?.[0]
+    pkg.add(
+      path,
+      buildWorksheetPartXml().replace('<sheetData/>', (none) => cells || none),
+    )
+    additionPaths.set(name, path)
+  }
 
   // Formula caches can be refreshed on a sheet the user did not edit (a
   // cross-sheet dependent), so those worksheets must be loaded too.
@@ -1325,7 +1339,7 @@ export async function planCellEditsToXlsx(
     // a cached-value-only save (no cell edits) still patches its sheets
     ...formulaValues.map((sheet) => sheet.sheetName),
     ...bulkConstantFills.map((fill) => fill.sheetName),
-    ...structuralOps.map((sheet) => sheet.sheetName),
+    ...structuralOps.flatMap(sheetsOf),
     ...filterStates.map((state) => state.sheetName),
     ...hyperlinkEdits.map((sheet) => sheet.sheetName),
     ...cfStates.map((state) => state.sheetName),
@@ -1428,8 +1442,7 @@ export async function planCellEditsToXlsx(
   const pivotCacheDefinitionPaths = structuralOps.some(({ ops }) => ops.some(isShiftingOp))
     ? [...(await partsNamedBy(pkg, 'pivotCacheDefinition'))]
     : []
-  for (const { sheetName, ops } of structuralOps) {
-    if (ops.length === 0) continue
+  for (const { sheetName, ops } of runsOf(structuralOps)) {
     // a pivot reading the sheet directly or one of its tables by name
     const shifting = ops.some(isShiftingOp)
     const tables = new Set(
@@ -1452,10 +1465,14 @@ export async function planCellEditsToXlsx(
         )
       }
     }
-    worksheetXmls.set(
-      sheetName,
-      applyStructuralOps(worksheetXmls.get(sheetName) ?? '', ops, sheetName, resolveColStyle),
-    )
+    const [first] = ops
+    const done = isCellMove(first) ? moveCells(worksheetXmls, sheetName, first) : [sheetName]
+    if (!isCellMove(first)) {
+      worksheetXmls.set(
+        sheetName,
+        applyStructuralOps(worksheetXmls.get(sheetName) ?? '', ops, sheetName, resolveColStyle),
+      )
+    }
     const editedPath = worksheetPaths.get(sheetName)
     if (editedPath !== undefined) {
       const tableInsertions: Array<{ partPath: string; insertions: TableColumnInsertion[] }> = []
@@ -1476,14 +1493,14 @@ export async function planCellEditsToXlsx(
     // the edited sheet's own tables, drawings and controls read it unqualified
     const ownParts = await partsOfSheet(pkg, editedPath)
     for (const path of await pkg.paths()) {
-      const isOtherSheet = isWorksheetPart(path) && path !== editedPath
+      const trackedName = nameByPath.get(path)
+      const isOtherSheet = isWorksheetPart(path) && !done.includes(trackedName ?? '')
       // a worksheet stored under xl/charts/ is still a worksheet; a table's calculated
       // column and totals formulas move like any other part's
       const isChart = !isWorksheetPart(path) && formulaParts.has(path)
       if (!isOtherSheet && !isChart) continue
       // A sheet with its own pending edits lives in worksheetXmls — shift that
       // copy, or the final write-back would overwrite this pass.
-      const trackedName = nameByPath.get(path)
       if (trackedName === undefined && !(await pkg.canPatch(path))) {
         // Too large to rewrite: safe to leave alone unless it references the
         // shifted sheet — an unshifted qualified reference would corrupt it.
@@ -1537,7 +1554,10 @@ export async function planCellEditsToXlsx(
           redactionStates,
           sheetPlan?.renames ?? [],
           sheetPlan?.removals ?? [],
-          structuralOps,
+          [...groupBySheet(structuralOps)].map(([sheetName, entries]) => ({
+            sheetName,
+            ops: entries.flatMap(({ ops }) => ops),
+          })),
         )
   if (rekeyed !== null) await applyRedactionPart(pkg, touchedEntries, rekeyed)
 
@@ -1908,8 +1928,7 @@ export async function planCellEditsToXlsx(
       const edits = editsBySheet.get(sheetName) ?? []
       const fills = fillsBySheet.get(sheetName) ?? []
       const moved = structuralOps.some(
-        (entry) =>
-          entry.sheetName === sheetName && entry.ops.some((op) => op.kind === 'move-range'),
+        (entry) => entry.ops.some(isCellMove) && sheetsOf(entry).includes(sheetName),
       )
       return path ? [{ path, edits, fills, moved }] : []
     }),
@@ -1969,6 +1988,10 @@ export async function planCellEditsToXlsx(
   // is already in its final content, so removal guards see the saved state. (Renames
   // ran first, in phase 1.)
   if (sheetPlan !== undefined) {
+    for (const path of passingPaths) {
+      pkg.remove(path)
+      touchedEntries.delete(path)
+    }
     workbookXml = await applySheetPlanToPackage(
       pkg,
       sheetPlan,
@@ -2263,6 +2286,14 @@ async function applySheetPlanToPackage(
     }
   }
 
+  workbookXml = await forgetSheets(
+    pkg,
+    [...plan.removals, ...(plan.passing ?? []).map(({ name }) => name)],
+    originalNames,
+    [...survivingWorksheetPaths, ...(await partsNamedBy(pkg, 'table'))],
+    workbookXml,
+    touchedEntries,
+  )
   // Removals fail closed while every reference to the sheet is still intact.
   const removedLocalIds = new Set(
     originalNames.flatMap((name, index) => (plan.removals.includes(name) ? [index] : [])),
@@ -2566,7 +2597,7 @@ async function shiftAnchoredSheetParts(
   touchedEntries: Set<string>,
   tableInsertions?: Array<{ partPath: string; insertions: TableColumnInsertion[] }>,
 ): Promise<void> {
-  if (!ops.some(isShiftingOp)) return
+  if (!ops.some((op) => isShiftingOp(op) || isCellMove(op))) return
   await movePivots(pkg, worksheetPath, ops, touchedEntries)
   const parts: Array<{ relId: string; kind: 'drawing' | 'table' | 'vml' }> = []
   const drawingRelId = /<drawing\b[^>]*\br:id="([^"]+)"/.exec(worksheetXml)?.[1]
@@ -3090,7 +3121,7 @@ function groupFormulaValuesByCell(
 /// in ascending order, as Excel and this gateway write them. With
 /// insertMissing, transforms for absent rows/cells run against '' and any
 /// non-empty result is inserted in document order.
-function transformWorksheetCells<T>(
+export function transformWorksheetCells<T>(
   worksheetXml: string,
   cellItems: SheetCellItems<T>,
   applyItem: CellItemApply<T>,
@@ -3401,7 +3432,7 @@ function scanExplicitCellBounds(xml: string): { row: number; column: number } {
 /// viewport. Some minimal workbooks start at A1:A1; after inserting cells the
 /// dimension must grow too, or a successful save appears to lose every cell
 /// outside A1 when the workbook is reopened.
-function expandWorksheetDimensionToCells(worksheetXml: string): string {
+export function expandWorksheetDimensionToCells(worksheetXml: string): string {
   let maximumRow = 1
   let maximumColumn = 0
   const include = (reference: string): void => {

@@ -78,7 +78,7 @@ export type Move =
       readonly lambda?: boolean | undefined
     }
 
-const LIMIT = { row: 1_048_576, column: 16_384 }
+export const LIMIT = { row: 1_048_576, column: 16_384 }
 const AXES = ['row', 'column'] as const
 type Span = readonly [start: number, end: number]
 type Lines =

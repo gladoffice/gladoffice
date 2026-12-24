@@ -39,6 +39,9 @@ export const SAVE_OPERATIONS = {
   'remove-cols': 'value',
   'move-rows': 'value',
   'move-range': 'value',
+  'insert-cells': 'value',
+  'delete-cells': 'value',
+  'sort-rows': 'value',
   'merge-cells': 'value',
   'unmerge-cells': 'value',
   'set-rows-hidden': 'value',
@@ -214,7 +217,6 @@ function shiftArea(area: Area, ops: readonly StructuralOp[]): Area[] {
  * gone keeps its surviving cells, which still lose their values), moves carry them.
  */
 export function shiftedRanges(ranges: readonly Area[], ops: readonly StructuralOp[]): Area[] {
-  if (!ops.some((op) => 'index' in op)) return [...ranges]
   return ranges.flatMap((area) => shiftArea(area, ops))
 }
 

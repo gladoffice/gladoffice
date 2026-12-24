@@ -18,7 +18,8 @@ import {
   type Move,
 } from '../glad/move-references'
 import { moveSheetParts, pushedOffGrid, showRowsOfLostFilter } from '../glad/move-sheet'
-import { areaText, moveOf, type RangeMove } from '../glad/sheet-positions'
+import { areaText, isCellMove, moveOf, type CellMoveOp } from '../glad/sheet-positions'
+import { withTornGroupsWritten } from '../glad/torn-groups'
 import { editDefinedNameBodies } from '../glad/xlsx-workbook-xml'
 import { moveFormulaLocations } from '../glad/formula-locations'
 
@@ -36,7 +37,7 @@ import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
 import { decodeXmlText } from './xlsx-escapes'
 
 export type StructuralOp =
-  | RangeMove
+  | CellMoveOp
   | {
       readonly kind: 'insert-rows' | 'remove-rows' | 'insert-cols' | 'remove-cols'
       readonly index: number
@@ -228,9 +229,9 @@ export function applyStructuralOps(
       xml = applyMergeOp(xml, op)
       continue
     }
+    if (isCellMove(op)) throw new StructuralShiftError('Cells move by moveCells — aborted.')
     const move = moveOf(op, sheetName)!
     xml = moveSheetParts(showRowsOfLostFilter(xml, move), sheetName, move)
-    if (op.kind === 'move-range') continue
     const axis: Axis = axisOf(op)
     const shift = toShift(op)
     xml = materializeSharedGroupsTheShiftBreaks(xml, sheetName, shift, axis, true)
@@ -665,15 +666,16 @@ export function shiftCrossSheetFormulas(
     const move = moveOf(op, editedSheetName)
     if (!move) continue
     xml = moveSheetParts(xml, '', move)
-    // the formulas that read a moved block are cell edits of the save
-    if (!('index' in op)) continue
-    xml = materializeSharedGroupsTheShiftBreaks(
-      xml,
-      editedSheetName,
-      toShift(op),
-      axisOf(op),
-      false,
-    )
+    xml =
+      'index' in op
+        ? materializeSharedGroupsTheShiftBreaks(
+            xml,
+            editedSheetName,
+            toShift(op),
+            axisOf(op),
+            false,
+          )
+        : withTornGroupsWritten(xml, '', move)
     xml = editSheetData(xml, (cells) => moveFormulaLocations(cells, '', move, true))
   }
   return xml
@@ -690,7 +692,7 @@ export function shiftDefinedNames(
     const move = moveOf(op, editedSheetName)
     if (!move) continue
     // the editor keeps print areas, print titles and filters where they were
-    const stays = (name: string) => move.kind === 'block' && name.startsWith('_xlnm')
+    const stays = (name: string) => isCellMove(op) && name.startsWith('_xlnm')
     // formulas found by path, read as text and replaced by span (any prefix, CDATA read)
     xml = editDefinedNameBodies(xml, (formula, name) =>
       stays(name) ? formula : moveFormula(formula, '', move),
@@ -838,7 +840,7 @@ export function shiftTablePart(
   let xml = tableXml
   const records: TableColumnInsertion[] = []
   for (const op of ops) {
-    if ('start' in op || 'summaryBelow' in op || op.kind === 'move-range') continue
+    if ('start' in op || 'summaryBelow' in op) continue
     const table = parseTablePart(xml)
     if ('range' in op) {
       if (op.kind === 'merge-cells' && areasOverlap(op.range, table)) {
@@ -846,12 +848,16 @@ export function shiftTablePart(
       }
       continue
     }
-    const axis: Axis = axisOf(op)
-    const shift = toShift(op)
     const move = moveOf(op, '')!
-    remapInsertionRecords(records, shift, axis)
-    if (axis === 'row') assertTableRowShiftSupported(table, shift)
-    else xml = reshapeTableColumns(xml, table, shift, records)
+    if (isCellMove(op)) {
+      if (!goesWhole(table, move)) continue
+    } else {
+      const axis: Axis = axisOf(op)
+      const shift = toShift(op)
+      remapInsertionRecords(records, shift, axis)
+      if (axis === 'row') assertTableRowShiftSupported(table, shift)
+      else xml = reshapeTableColumns(xml, table, shift, records)
+    }
     xml = xml.replace(
       /(<(?:table|autoFilter|sortState|sortCondition)\b[^>]*?\bref=")([^"]+)(")/g,
       (full, prefix: string, ref: string, suffix: string) => {
@@ -862,6 +868,17 @@ export function shiftTablePart(
   }
   insertions?.push(...records)
   return xml
+}
+
+/** Whether cells that move by themselves take all of the table along; else it stays, as on screen. */
+function goesWhole(table: CellArea, move: Move): boolean {
+  const to = moveRef(areaText(table), '', move)
+  const area = to === null ? null : parseRange(to)
+  return (
+    area !== null &&
+    area.endRow - area.startRow === table.endRow - table.startRow &&
+    area.endColumn - area.startColumn === table.endColumn - table.startColumn
+  )
 }
 
 /// Earlier insertions recorded post-op coordinates; later ops in the same
@@ -1673,7 +1690,7 @@ function transformFormulas(xml: string, shift: Shift, move: Move): string {
 }
 
 /// The rows of a sheet through `edit`, with nothing around them.
-function editSheetData(xml: string, edit: (cells: string) => string): string {
+export function editSheetData(xml: string, edit: (cells: string) => string): string {
   const open = /<sheetData\b[^>]*>/.exec(xml)
   const start = open ? open.index + open[0].length : 0
   const end = xml.lastIndexOf('</sheetData>')
@@ -1701,9 +1718,14 @@ function assertSwapKeepsAnchorIntact(ref: string, swap: BlockSwap['swap']): void
 /// applies to a table's ref at save (interior inserts grow it, deletes shrink
 /// it); null when it is deleted outright.
 export function shiftCellArea(area: CellArea, ops: readonly StructuralOp[]): CellArea | null {
-  let ref: string | null = areaText(area)
-  for (const op of rowColumnOps(ops)) ref = ref && moveRef(ref, '', moveOf(op, '')!)
-  return ref === null ? null : parseRange(ref)
+  let now: CellArea | null = area
+  for (const op of ops) {
+    const move = moveOf(op, '')
+    if (!now || !move || (isCellMove(op) && !goesWhole(now, move))) continue
+    const ref = moveRef(areaText(now), '', move)
+    now = ref === null ? null : parseRange(ref)
+  }
+  return now
 }
 
 // A1-style token, optionally sheet-qualified: cell, cell range, whole-column
