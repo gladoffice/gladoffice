@@ -40,18 +40,8 @@ afterAll(() => client.dispose())
 describe('workbook corpus findings', () => {
   // the reader gives a table's filter, which the strict schema of the open did not know
   it('a workbook with a filtered table opens', async () => {
-    const files = unzipSync(withTable())
-    const part = 'xl/tables/table1.xml'
-    const bytes = zipSync({
-      ...files,
-      [part]: strToU8(
-        strFromU8(files[part]!).replace(
-          '<autoFilter ref="A1:B10"/>',
-          () =>
-            '<autoFilter ref="A1:B10"><filterColumn colId="0"><filters><filter val="20"/></filters></filterColumn></autoFilter>',
-        ),
-      ),
-    })
+    const criteria = '<filterColumn colId="0"><filters><filter val="20"/></filters></filterColumn>'
+    const bytes = withTable('', '', criteria)
     const name = 'filtered.xlsx'
     const raw = await client.open<Record<string, unknown>>(bytes, name)
     const meta = await workbookMetadata(raw, { id: name, name, bytes })

@@ -327,7 +327,7 @@ export function collectFilterStates(
       : range
     // a row hidden by hand is not the filter's to show
     const hidden = new Set(filter.getFilteredOutRows())
-    for (let row = range.startRow + 1; row <= range.endRow; row += 1)
+    for (let row = visibilityRange.startRow + 1; row <= visibilityRange.endRow; row += 1)
       if (!worksheet.getSheet().getRowRawVisible(row)) hidden.add(row)
     filterStates.push({
       sheetId,

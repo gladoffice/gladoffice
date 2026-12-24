@@ -38,6 +38,11 @@ const open = async (inside: string, ...hidden: number[]) => {
   f = await editWorkbook(client, bytes, 0, { rows: true })
 }
 const clearAll = () => f.command('sheet.command.clear-filter-criteria')
+const drag = (from: string, to: string) =>
+  f.command('sheet.command.move-range', {
+    fromRange: f.worksheet.getRange(from).getRange(),
+    toRange: f.worksheet.getRange(to).getRange(),
+  })
 const undo = () => f.command('univer.command.undo')
 const only = (column: string, ...shown: number[]) =>
   applyFilterCriteria(f.worksheet, column, { values: shown.map(String) })
@@ -134,17 +139,29 @@ it('a dragged filter takes them along with the rows they hide, and Undo brings i
   const COLOUR = '<filterColumn colId="3"><colorFilter dxfId="0"/></filterColumn>'
   const all = DATES + TOP + COLOUR
   await open(all, 3, 4)
-  const cells = (ref: string) => f.worksheet.getRange(ref).getRange()
-  await f.command('sheet.command.move-range', {
-    fromRange: cells('A1:D10'),
-    toRange: cells('B13:E22'),
-  })
+  await drag('A1:D10', 'B13:E22')
   const moved = { filter: `<autoFilter ref="B13:E22">${all}</autoFilter>`, hidden: [15, 16] }
   expect(await saved()).toEqual(moved)
   await undo()
   expect(await saved()).toEqual({ filter: filter(all), hidden: [3, 4] })
   await f.command('univer.command.redo')
   expect(await saved()).toEqual(moved)
+})
+
+it('a cell dragged inside the filter leaves its criteria, its sort and the rows they hide', async () => {
+  await open(TOP + SORT, 3, 4)
+  const own = await saved()
+  await drag('C5', 'D6')
+  expect(await saved()).toEqual(own)
+  await undo()
+  expect(await saved()).toEqual(own)
+})
+
+it('a row hidden by hand stays hidden when a filter is dragged across it', async () => {
+  await open(DATES, 3, 4)
+  f.worksheet.hideRows(11, 1)
+  await drag('A1:D10', 'A15:D24')
+  expect((await saved()).hidden).toEqual([12, 17, 18])
 })
 
 it('a hidden button of a column stays hidden, filtered or not', async () => {

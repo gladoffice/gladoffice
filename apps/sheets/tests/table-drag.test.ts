@@ -80,12 +80,13 @@ describe('a table dragged on its sheet', () => {
   })
 
   it('a part of a table leaves it where it is, with its filter', async () => {
-    f = await editWorkbook(client, withTable())
+    const top = '<filterColumn colId="1"><top10 val="3"/></filterColumn>'
+    f = await editWorkbook(client, withTable('', '', top))
     expect(await drag('B2:B10', 'F2:F10')).toBe(true)
     expect(await drag('F2:F10', 'B2:B10')).toBe(true)
     expect(onScreen()).toEqual(['A1:B10 Item,Amount'])
     expect((await saved()).tables).toEqual([['A1:B10', 'A1:B10', 'Item', 'Amount']])
-    expect((await f.saved()).parts['xl/tables/table1.xml']).toContain('<top10 val="3"/>')
+    expect((await f.saved()).parts['xl/tables/table1.xml']).toContain(top)
   })
 
   it('a table made in the same session goes along, and none lands on another', async () => {
