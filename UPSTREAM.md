@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 6430          |
+| xlsx-gateway | `6f20ab6380`    | 6431          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -201,6 +201,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
   (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
+- `src/shared/edit-schemas.ts` (`drawingAnchorSchema`): an anchor carries `editAs`, for
+  pictures that do not size with the cells. Test: `apps/sheets/tests/kept-visual-size.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
 - `src/gateway/xlsx-dv.ts` (`plainForm`): until our reader shows extended validation rules, a save

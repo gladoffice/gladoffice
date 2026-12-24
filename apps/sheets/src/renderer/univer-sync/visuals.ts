@@ -30,6 +30,7 @@ import type {
 import { isVisualDragActive, isChartEditorOpen, setInstalledVisualFrames } from '../visual-state'
 import { loadedWorkbookVisuals, loadWorkbookVisuals } from '../visuals-loader'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
+import { lazyRangeEditable } from './lazy-window'
 import { readSheetRangeMapped } from './sidecar-read'
 
 /// Reads a single-row/column vector for chart data-range edits. In lazy mode
@@ -620,6 +621,8 @@ export function queueVisualInstall(
       shapeEditRef
         ? { onEdit: (visualId, changes) => shapeEditRef.current(visualId, changes) }
         : undefined,
+      (startRow, endRow, at) =>
+        lazyRangeEditable(state, sheetId, { startRow, endRow, startColumn: at, endColumn: at }),
     )
   }, 100)
 }

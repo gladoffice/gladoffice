@@ -16,6 +16,7 @@ import {
   isSelectedVisual,
   type AnchorMarker,
   trackVisualDrag,
+  keptSizes,
   markerFrom,
   walkMarker,
   EMU_PER_PIXEL,
@@ -166,6 +167,19 @@ const MIN_FRAME_PIXELS = 24
 const XLSX_MAX_COLUMN = 16383
 const XLSX_MAX_ROW = 1048575
 
+/// The px a line counts under an anchor, past the data-sized grid's edge the sheet's default.
+/// A hidden one is nothing to an object that does not size with its cells: Excel saves its
+/// `to` marker so.
+export function lineSizes(worksheet: UniverWorksheet, { editAs }: WorkbookVisualObject['anchor']) {
+  const sheet = worksheet.getSheet()
+  return {
+    columnWidth: (index: number): number =>
+      editAs && !sheet.getColVisible(index) ? 0 : Math.max(worksheet.getColumnWidth(index), 1),
+    rowHeight: (index: number): number =>
+      editAs && !sheet.getRowVisible(index) ? 0 : Math.max(worksheet.getRowHeight(index), 1),
+  }
+}
+
 /// A real `<xdr:to>` marker never reaches past its own cell: Excel clamps
 /// the offset at the cell edge (broken writers store the picture's full
 /// size there, e.g. ClosedXML). Synthesized to markers (oneCellAnchor ext,
@@ -302,20 +316,8 @@ export function EditableShapeVisual({
   ): boolean => {
     const zoom = worksheet.getZoom() || 1
     const anchor = visual.anchor
-    // The lazy grid is data-sized; past its edge walk with the sheet
-    // defaults — install grows the grid to the committed anchor, and Univer
-    // gives the new rows/columns exactly these default sizes.
     const config = worksheet.getSheet().getConfig()
-    const gridColumns = worksheet.getMaxColumns()
-    const gridRows = worksheet.getMaxRows()
-    const columnWidth = (index: number): number =>
-      index < gridColumns
-        ? Math.max(worksheet.getColumnWidth(index), 1)
-        : Math.max(config.defaultColumnWidth, 1)
-    const rowHeight = (index: number): number =>
-      index < gridRows
-        ? Math.max(worksheet.getRowHeight(index), 1)
-        : Math.max(config.defaultRowHeight, 1)
+    const { columnWidth, rowHeight } = lineSizes(worksheet, anchor)
     const maxColumn = XLSX_MAX_COLUMN
     const maxRow = XLSX_MAX_ROW
     let fromX = markerFrom(anchor.fromColumn, anchor.fromColumnOffset)
@@ -331,6 +333,11 @@ export function EditableShapeVisual({
       columnWidth,
     )
     let toY = clampExplicitTo(markerFrom(anchor.toRow, anchor.toRowOffset), explicitTo, rowHeight)
+    const kept = keptSizes.get(anchor)
+    if (kept) {
+      toX = walkMarker(fromX, kept.width, columnWidth, maxColumn)
+      toY = walkMarker(fromY, kept.height, rowHeight, maxRow)
+    }
     // RTL sheets render mirrored geometry from logical anchors, so a screen
     // drag maps to the opposite logical x-shift and the opposite logical edge.
     const rtl = config.rightToLeft === BooleanNumber.TRUE
@@ -432,6 +439,7 @@ export function EditableShapeVisual({
       toColumn: toX.index,
       toRowOffset: Math.round(toY.offset * EMU_PER_PIXEL),
       toColumnOffset: Math.round(toX.offset * EMU_PER_PIXEL),
+      ...(anchor.editAs ? { editAs: anchor.editAs } : {}),
     }
     if (
       next.fromRow === anchor.fromRow &&

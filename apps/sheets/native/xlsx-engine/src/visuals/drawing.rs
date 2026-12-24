@@ -814,6 +814,7 @@ pub(crate) fn expand_group(
             to_column_offset: anchor.from_column_offset
                 + (child_box.0 + child_box.2).round() as i64,
             explicit_to: false,
+            edit_as: anchor.edit_as,
         };
         *counter += 1;
         let child_id = format!("{visual_id}-{counter}");
@@ -1004,6 +1005,11 @@ pub(crate) fn blip_crop(scope: Node<'_, '_>) -> Option<CropRect> {
 }
 
 pub(crate) fn parse_anchor(anchor: Node<'_, '_>) -> Option<DrawingAnchor> {
+    let edit_as = match (anchor.tag_name().name(), anchor.attribute("editAs")) {
+        ("oneCellAnchor", _) | (_, Some("oneCell")) => Some("oneCell"),
+        ("absoluteAnchor", _) | (_, Some("absolute")) => Some("absolute"),
+        _ => None,
+    };
     let Some(from) = direct_child(anchor, "from") else {
         // absoluteAnchor: xdr:pos + xdr:ext in sheet EMU. Encode both corners
         // as offsets from cell (0,0) — the renderer's marker walk carries
@@ -1026,6 +1032,7 @@ pub(crate) fn parse_anchor(anchor: Node<'_, '_>) -> Option<DrawingAnchor> {
             to_row_offset: y + cy,
             to_column_offset: x + cx,
             explicit_to: false,
+            edit_as,
         });
     };
     let from_row = marker_value(from, "row")?;
@@ -1043,6 +1050,7 @@ pub(crate) fn parse_anchor(anchor: Node<'_, '_>) -> Option<DrawingAnchor> {
             to_row_offset: marker_signed_value(to, "rowOff").unwrap_or(0),
             to_column_offset: marker_signed_value(to, "colOff").unwrap_or(0),
             explicit_to: true,
+            edit_as,
         });
     }
     // oneCellAnchor: the size lives in xdr:ext (EMU). Encode it as offsets
@@ -1065,6 +1073,7 @@ pub(crate) fn parse_anchor(anchor: Node<'_, '_>) -> Option<DrawingAnchor> {
             to_row_offset: from_row_offset + cy,
             to_column_offset: from_column_offset + cx,
             explicit_to: false,
+            edit_as,
         }),
         _ => Some(DrawingAnchor {
             from_row,
@@ -1076,6 +1085,7 @@ pub(crate) fn parse_anchor(anchor: Node<'_, '_>) -> Option<DrawingAnchor> {
             to_row_offset: 0,
             to_column_offset: 0,
             explicit_to: false,
+            edit_as,
         }),
     }
 }
