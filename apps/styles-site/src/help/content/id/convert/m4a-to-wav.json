@@ -37,7 +37,7 @@
       "text": "WAV jauh lebih besar: sekitar 10 MB per menit suara stereo pada 44.1 kHz dan 16 bit."
     },
     {
-      "text": "Judul, artis, gambar sampul, dan bab tidak disalin."
+      "text": "Judul, artis, dan album disalin; gambar sampul dan bab tidak."
     },
     {
       "text": "Detail yang dihilangkan M4A AAC tidak kembali."
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Bisakah saya mengonversi M4A di Firefox?",
-      "a": "Ya. Konversi dari M4A hanya memerlukan browser untuk mendekodenya, yang dilakukan browser saat ini untuk AAC. Hanya penyimpanan sebagai M4A yang memerlukan enkoder AAC, yang tidak dimiliki Firefox."
+      "a": "Ya. Konversi dari M4A hanya memerlukan browser untuk mendekodenya, yang dilakukan browser saat ini untuk AAC."
     }
   ],
   "related": [

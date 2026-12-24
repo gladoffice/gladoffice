@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { ICommandService, IUndoRedoService, type IUndoRedoItem } from '@univerjs/core'
+import {
+  ICommandService,
+  IUndoRedoService,
+  IUniverInstanceService,
+  type IUndoRedoItem,
+} from '@univerjs/core'
 import { SheetsFilterService } from '@univerjs/sheets-filter'
 import { aiBulkUndoGate, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 import { preserveStyleReplay } from './style-replay-undo'
@@ -192,6 +197,21 @@ export function inOneStep<T>(
 }
 
 /**
+ * Takes back the last step of a workbook inside `own` (agent-rpc.md, Places): Univer's Undo has
+ * changed the grid by the time it returns its promise.
+ */
+export async function undoLastStep(
+  runtime: UniverRuntime,
+  unitId: string,
+  own: (write: () => void) => unknown,
+): Promise<void> {
+  runtime.univer.__getInjector().get(IUniverInstanceService).focusUnit(unitId)
+  let undone: Promise<boolean> | undefined
+  own(() => void (undone = runtime.univerAPI.undo()))
+  await undone
+}
+
+/**
  * All commands of one batch merge into a single undo item (⌘Z / [Undo] rolls
  * back the whole batch in one step). Settle before reading
  * `aiBulkUndoGate.dropped` or offering Undo/Redo to the caller.
@@ -205,7 +225,7 @@ export function inOneStep<T>(
 export function beginUndoBatch(
   runtime: UniverRuntime,
   options: { userAction?: boolean } = {},
-): { settle(): void; pushed(): boolean } {
+): { settle(): void; step(): IUndoRedoItem | null } {
   const batchUnitId = runtime.univerAPI.getActiveWorkbook()?.getId()
   const service = batchUnitId ? runtime.univer.__getInjector().get(IUndoRedoService) : null
   /** items that are not this batch's, though they come to the top of the history */
@@ -221,7 +241,7 @@ export function beginUndoBatch(
     // run's undo item, and one Undo reverts both. The AI paths keep failing
     // loudly.
     if (!options.userAction) throw error
-    return { settle() {}, pushed: () => false }
+    return { settle() {}, step: () => null }
   }
   let entry: IUndoRedoItem | null = null
   let undoCount = 0
@@ -270,9 +290,9 @@ export function beginUndoBatch(
   }
   let settled = false
   return {
-    /** Whether the batch's own undo item is the newest in the history. */
-    pushed() {
-      return !!entry && service?.pitchTopUndoElement() === entry
+    /** The batch's own undo item while it is the newest in the history. */
+    step() {
+      return service?.pitchTopUndoElement() === entry ? entry : null
     },
     settle() {
       if (settled) return

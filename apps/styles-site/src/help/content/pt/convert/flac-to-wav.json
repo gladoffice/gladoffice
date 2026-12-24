@@ -37,7 +37,7 @@
       "text": "O WAV tem cerca do dobro do tamanho do FLAC, muitas vezes mais."
     },
     {
-      "text": "As etiquetas e a imagem da capa não são copiadas para o WAV."
+      "text": "O título, o artista e o álbum são copiados para o WAV; a imagem da capa não."
     },
     {
       "text": "Salvar como lê a profundidade de bits no cabeçalho do FLAC e a lista primeiro. Para um FLAC de 24 bits, já oferece **Áudio WAV, 24 bits**."

@@ -106,10 +106,13 @@ export const renderToolEntry =
  * (`@gladoffice/platform/motion-level`, about 0.4 KB Brotli; motion.md, 1.5) joins them: the
  * shell marks the page with it at start and the artboard's player reads it, and every opening
  * but Audio's loads this chunk. In `local-pref`, in the `svelte` chunk, it put Audio's first
- * open over its budget (build 28: 811 ms of 810). It imports only `local-pref`.
+ * open over its budget (build 28: 811 ms of 810). It imports only `local-pref`. The failed
+ * part check (`@gladoffice/platform/stale-chunk`, about 0.2 KB) that the shell shares with the
+ * runner of the worker jobs (`off-thread`) joins them: left to Rollup it stayed in a shell
+ * chunk, two files and 7 KB more in Code's first open (1,636 ms, 1,600 before; 2026-12-24).
  */
 export const platformBasics =
-  /\/packages\/platform\/src\/(?:errors|browser-limit|text|motion-level)\.ts$/
+  /\/packages\/platform\/src\/(?:errors|browser-limit|text|motion-level|stale-chunk)\.ts$/
 
 /** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
 export function editorControlChunk(path: string): string | undefined {
@@ -247,13 +250,19 @@ export const shapeGeometry =
 export const shellEditorShared = /\/apps\/web\/src\/renamed-kinds\.ts$/
 
 /**
- * The shared MenuSelect (`@gladoffice/ui/svelte/MenuSelect.svelte`) and its option helpers
- * (`svelte/menu.ts`, which imports nothing; otherwise the chunk would pull in the chunk of
- * Sheets' ribbon parts that holds them), the base of every Select since every select became
- * our own (docs/spec/shell.md, Selects are our own): one chunk of their own, so an opening that
- * draws no list at first (Code) does not load them with the renamed-kinds table.
+ * The shared MenuSelect (`@gladoffice/ui/svelte/MenuSelect.svelte`), the base of every Select
+ * since every select became our own (docs/spec/shell.md, Selects are our own): a chunk of its
+ * own, so an opening that draws no list at first (Code, Audio) does not load it with the
+ * renamed-kinds table.
  */
-export const menuSelect = /\/packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)$/
+export const menuSelect = /\/packages\/ui\/src\/svelte\/MenuSelect\.svelte$/
+
+/**
+ * The key and option helpers of every menu and list (`svelte/menu.ts`, which imports nothing),
+ * apart from MenuSelect, which imports them: with it, Code's and Audio's first opens loaded its
+ * 2.6 KB for a menu's arrow keys. Left to Rollup they joined Sheets' ribbon parts.
+ */
+export const menuHelpers = /\/packages\/ui\/src\/svelte\/menu\.ts$/
 
 /**
  * The unit inside number fields (docs/spec/shell.md, Units inside number fields): the box with
@@ -266,13 +275,21 @@ export const unitFields =
   /\/packages\/ui\/src\/(?:units\.ts|unit-box\.css\?inline|svelte\/(?:UnitBox|UnitField)\.svelte)$/
 
 /**
- * The agent op catalogue and its op-alias normalizer (`@gladoffice/platform/op-catalog`, which
- * re-exports `op-alias.ts`; docs/spec/agent-editors.md, Op aliases) as one chunk: an editor
- * that imports only `normalizeOps` made Rollup cut the normalizer (about 0.6 KB Brotli) into a
- * chunk of its own, one request more in Code's, Music's and Audio's first opens. Every
- * opening that loads the normalizer loads the catalogue too. The normalizer imports nothing.
+ * What running an op needs (`op-check.ts`) and the op-alias normalizer (`op-alias.ts`, both
+ * imported as `@gladoffice/platform/op-catalog`; docs/spec/agent-editors.md, Op aliases) as one
+ * chunk: an editor that imports only `normalizeOps` made Rollup cut the normalizer (about
+ * 0.6 KB Brotli) into a chunk of its own, one request more in Code's, Music's and Audio's
+ * first opens. Every opening that loads one loads the other. Neither imports anything.
  */
-export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/
+export const opCheck = /\/packages\/platform\/src\/op-(?:check|alias)\.ts$/
+
+/**
+ * What every editor's agent surface is built on, the gate of its runs and the tool schemas
+ * and guides (`op-catalog.ts`), as one chunk, loaded with the first agent call: only Code and
+ * PDF open with their surface. In the chunk of the op checks the schemas and guides, about
+ * 1.3 KB, put Audio's first open over its budget (812 ms of 810, 2026-12-24).
+ */
+export const agentSurface = /\/packages\/platform\/src\/(?:agent-surface|op-catalog)\.ts$/
 
 /**
  * Command search (docs/spec/command-search.md), loaded on its first use as ONE chunk for every
@@ -580,13 +597,14 @@ export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
 
 /**
  * Audio's effect parts (docs/spec/audio.md, Budgets): an effect's dialog (`EffectDialog.svelte`,
- * about 2 KB Brotli) and the runner of its Preview and Apply (`effect-run.ts`) as ONE chunk,
- * `effect-run`, loaded when the first effect is opened (and fetched while idle after the
- * opening, kindBuild `likelyAfterOpen`); in no first open. The dialog was in Audio's first
- * open; the runner was a chunk of its own. Neither imports more than the editor opens with.
+ * about 2 KB Brotli), the runner of its Preview and Apply (`effect-run.ts`) and the settings of
+ * a track that ducks (`DuckingFields.svelte`) as ONE chunk, `effect-run`, loaded when the first
+ * effect is opened or the first track ducks (and fetched while idle after the opening, kindBuild
+ * `likelyAfterOpen`); in no first open. The dialog and the settings draw the unit field, which
+ * nothing in Audio's opening does.
  */
 export const audioEffectParts =
-  /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)(?:\?|$)/
+  /\/apps\/audio\/src\/(?:(?:EffectDialog|DuckingFields)\.svelte|effect-run\.ts)(?:\?|$)/
 
 /**
  * Code & Text's and Audio's Keyboard shortcuts lists (editors.md, Keyboard shortcuts button):
@@ -632,9 +650,11 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  * chunk, which a WAV with cue points then loaded and the offline copy lacked. Music's compressed
  * audio encoder (`apps/music/src/audio-encode.ts`, about 1 KB, out of Music's first open) joins
  * it too: every compressed export loads both, so one request instead of a chunk of its own.
+ * So do the header sniffers (`sniff.ts`, about 2 KB): the writer and the decoder read them, and
+ * Audio's opening held them for an MP3 save's bitrate alone.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels|sniff)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

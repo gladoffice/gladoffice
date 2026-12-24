@@ -55,7 +55,7 @@
       "h2": "Comment GladOffice ouvre ODT",
       "paragraphs": [
         "L’application Document modifie les documents en DOCX. Un ODT passe par le convertisseur, LibreOffice compilé en WebAssembly, exécuté dans votre navigateur : il devient DOCX à l’ouverture puis ODT à l’enregistrement. Enregistrer garde le format `.odt`.",
-        "Le convertisseur pèse environ 35 Mo et est téléchargé depuis le site de GladOffice à la première ouverture ou au premier enregistrement d’un tel fichier, puis gardé pour un usage hors ligne. Certaines mises en forme peuvent changer à l’aller-retour, et les éléments perdus ne sont pas encore répertoriés."
+        "Le convertisseur pèse environ 35 Mo et est téléchargé depuis le site de GladOffice à la première ouverture ou au premier enregistrement d’un tel fichier, puis gardé pour un usage hors ligne. Certaines mises en forme peuvent changer à l’aller-retour. Les éléments non conservés sont nommés à l’ouverture du fichier, et le premier Enregistrer demande où enregistrer."
       ]
     }
   ],

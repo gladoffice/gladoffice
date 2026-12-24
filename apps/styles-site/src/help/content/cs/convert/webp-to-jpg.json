@@ -40,7 +40,7 @@
       "text": "JPG bývá větší než WebP, protože WebP při stejné kvalitě lépe komprimuje."
     },
     {
-      "text": "Metadata WebP (EXIF, XMP) se nekopírují."
+      "text": "Metadata WebP (EXIF, XMP) se zkopírují, ale barevný profil ne: barvy se převedou do sRGB."
     }
   ],
   "sections": [

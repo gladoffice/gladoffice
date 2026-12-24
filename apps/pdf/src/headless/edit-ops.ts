@@ -106,8 +106,8 @@ const op = (name: string, list: readonly SharedPdfOp<unknown>[]) =>
 
 const EXAMPLES: Record<string, string[]> = {
   pdf_field_create: [
-    '{"op":"pdf_field_create","page":1,"type":"text","rect":{"left":72,"bottom":600,"right":300,"top":624},"name":"FullName","required":true}',
-    '{"op":"pdf_field_create","page":1,"type":"dropdown","rect":{"left":72,"bottom":560,"right":300,"top":584},"name":"Country","options":["France","Japan"]}',
+    '{"op":"pdf_field_create","page":1,"type":"text","rect":{"left":72,"bottom":600,"right":300,"top":624},"name":"JobTitle","required":true}',
+    '{"op":"pdf_field_create","page":1,"type":"dropdown","rect":{"left":72,"bottom":560,"right":300,"top":584},"name":"Office","options":["Paris","Tokyo"]}',
   ],
   pdf_field_update: [
     '{"op":"pdf_field_update","page":1,"fieldIndex":0,"name":"FullName","newName":"Name","tooltip":"As on your passport"}',

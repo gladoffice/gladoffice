@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Les tabulations entre champs deviennent des virgules."
+      "text": "Les tabulations entre champs deviennent des virgules, ou des points-virgules si votre Région écrit les décimales avec une virgule."
     },
     {
       "text": "Les lignes se terminent par des fins de ligne Windows (CRLF), quelles que soient celles du TSV."

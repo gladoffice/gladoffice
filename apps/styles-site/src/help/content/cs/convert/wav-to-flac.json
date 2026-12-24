@@ -40,7 +40,7 @@
       "text": "8bitový WAV se zapíše jako 16bitový FLAC."
     },
     {
-      "text": "FLAC nemá tagy ani obal; jediný blok metadat je `STREAMINFO` se součtem MD5 zvuku."
+      "text": "Název, interpret a album v bloku `LIST` souboru WAV se změní na tagy FLAC."
     }
   ],
   "sections": [

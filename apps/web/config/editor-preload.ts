@@ -91,24 +91,27 @@ export function deadPreloadRules(
 }
 
 /**
- * The parts a kind's save code (`saveCode`) loads that its offline list (`editorAssets`) does
- * not hold, one message each: a save without its part is refused (docs/spec/shell.md, Idle
- * preload of the main editors). `imports`: the modules each module loads with `import()`;
- * `modules`: those of each chunk, a worker's under `worker:`; `workerImports`: the chunks each
- * worker chunk imports. Page and workers have copies of their own, so each is asked for its
- * own; a module a worker runs is the page's too only for when that worker fails.
+ * What each kind's save code (`saveCode`) is in and loads: `files`, those its offline list
+ * (`editorAssets`) holds, and `missing`, one message for each it does not, since a save without
+ * its part is refused (docs/spec/shell.md, Idle preload of the main editors). `imports`: the
+ * modules each module loads with `import()`; `modules`: those of each chunk, a worker's under
+ * `worker:`; `workerImports`: the chunks each worker chunk imports. Page and workers have copies
+ * of their own, so each is asked for its own; a module a worker runs is the page's too only for
+ * when that worker fails.
  */
-export function missingSaveParts(
+export function saveParts(
   imports: Record<string, readonly string[]>,
   modules: Record<string, string[]>,
   workerImports: Record<string, string[]>,
   editorAssets: Record<string, string[]>,
   kinds: string[] = Object.keys(editorSources),
   builds: Record<string, Partial<KindBuild>> = kindBuild,
-): string[] {
+): { files: Record<string, Set<string>>; missing: string[] } {
   const isWorker = (file: string) => file.startsWith('worker:')
   const page = Object.keys(modules).filter((file) => !isWorker(file))
+  const files: Record<string, Set<string>> = {}
   const missing = kinds.flatMap((kind) => {
+    const needed = (files[kind] = new Set<string>())
     const kept = (file: string) => editorAssets[kind]!.includes(file.replace(/^worker:/, ''))
     return (builds[kind]?.saveCode ?? []).flatMap(({ module, why, notSaves }) =>
       Object.keys(imports)
@@ -117,32 +120,36 @@ export function missingSaveParts(
           const copies = Object.keys(modules).filter((f) => modules[f]!.includes(from) && kept(f))
           if (!copies.length) return [`${kind}: ${from} (${why})`]
           const workers = copies.filter(isWorker)
+          for (const file of workers.length ? workers : copies) needed.add(file)
           const reach = workers.length
             ? workers.map((file) => [file, ...workerImports[file]!.map((f) => `worker:${f}`)])
             : [page]
           return reach.flatMap((files) =>
             imports[from]!.filter((part) => !notSaves?.test(`/${part}`)).flatMap((part) => {
               const holding = files.filter((file) => modules[file]?.includes(part))
-              if (!holding.length || holding.some(kept)) return []
+              const held = holding.filter(kept)
+              for (const file of held) needed.add(file)
+              if (!holding.length || held.length) return []
               return `${kind}: ${from} (${why}) loads ${part} (${holding.join(', ')})`
             }),
           )
         }),
     )
   })
-  return [...new Set(missing)]
+  return { files, missing: [...new Set(missing)] }
 }
 
 /**
  * The editors' files in an emitted bundle (`initialAssets`: the shell's), and the source of
  * editor-preload.json and of each kind's editor-opening/<kind>.json. `fail` is the plugin
- * context's `error`.
+ * context's `error`; `saves` gives each kind's save files among its offline ones (`saveParts`).
  */
 export function editorPreload(
   bundle: OutputBundle,
   chunks: OutputChunk[],
   initialAssets: string[],
   fail: (message: string) => never,
+  saves: (kept: Record<string, string[]>) => Record<string, Set<string>> = () => ({}),
 ): {
   editorAssets: Record<string, string[]>
   firstOpenAssets: Record<string, string[]>
@@ -355,6 +362,24 @@ export function editorPreload(
         if (!files.includes(worker) && code.includes(`"./${worker.split('/').pop()}"`))
           files.push(worker)
     }
+  // What a Save and a recovery copy run (`saveCode`) comes first of the likely parts, whichever
+  // rule keeps it: a part missing when the connection is lost refuses them. On a metered
+  // connection they wait for the first edit (`save`).
+  const saveAssets: Record<string, string[]> = {}
+  for (const [kind, parts] of Object.entries(saves(editorAssets))) {
+    const files = [...parts].flatMap((part) =>
+      part.startsWith('worker:') ? workerScriptFiles(part.slice(7)) : [...chunksFor(bundle, part)],
+    )
+    const code = files.map(workerCode).join()
+    files.push(...wasmAssets.filter((wasm) => code.includes(wasm.split('/').pop()!)))
+    const late = [...new Set(files)].filter(
+      (file) => editorAssets[kind]!.includes(file) && !openingAssets[kind]!.includes(file),
+    )
+    if (late.length) likelyAssets[kind] = [...new Set([...late, ...(likelyAssets[kind] ?? [])])]
+    saveAssets[kind] = late
+    if (onUseAssets[kind])
+      onUseAssets[kind] = onUseAssets[kind].filter((file) => !late.includes(file))
+  }
   // in KiB, rounded up: every first open downloads its kind's sizes (quality.md, Budgets,
   // First-open time), and byte counts made them about 0.8 KiB longer in Brotli
   const sizes: Record<string, number> = Object.fromEntries(
@@ -379,6 +404,7 @@ export function editorPreload(
       likely: likelyAssets,
       // what an open editor loads on first use, fetched first by the idle preload
       onUse: onUseAssets,
+      save: saveAssets,
       sizes,
     }),
     // What an opening reads before its download: its own files and their sizes alone. The

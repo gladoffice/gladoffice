@@ -65,7 +65,7 @@
       "h2": "MP4 in GladOffice",
       "paragraphs": [
         "The [Video app](apps/video) plays an MP4 with your browser's own player, so it plays the codecs your browser decodes.",
-        "Saving as MP4 needs an H.264 encoder in your browser. When there is none, MP4 is left out of File › Save As. The sound is AAC, or Opus in a browser that encodes no AAC. An MP4 written through your browser's WebCodecs has its index at the start."
+        "Saving as MP4 needs an H.264 encoder in your browser. When there is none, MP4 is left out of File › Save As. The sound is AAC; a browser without an AAC encoder uses the one in GladOffice. An MP4 written through your browser's WebCodecs has its index at the start."
       ],
       "src": [
         "docs/spec/viewers.md › Video",

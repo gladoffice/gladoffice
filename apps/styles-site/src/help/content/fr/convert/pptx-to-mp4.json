@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Le format audio dépend du navigateur : un MP4 contient de l’AAC si le navigateur sait l’encoder, comme Chrome, Edge et Safari, et de l’Opus dans Firefox. Si le navigateur ne peut pas encoder de son, la vidéo reste muette et un message le signale."
+      "text": "Le son est de nouveau encodé en AAC, avec l’encodeur du navigateur ou celui fourni avec GladOffice. Si aucun des deux ne peut fonctionner, le MP4 reçoit du son Opus et un message le signale. Si le navigateur ne peut pas encoder de son, la vidéo reste muette et un message le signale."
     },
     {
       "text": "Les diapositives masquées sont ignorées."

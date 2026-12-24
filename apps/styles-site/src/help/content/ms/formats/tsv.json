@@ -41,7 +41,7 @@
           "text": "Fail `.tsv` sentiasa dibuka dengan tab sebagai pembatas. Set aksara dikesan seperti CSV."
         },
         {
-          "text": "Simpan menulis fail semula sebagai TSV: nilai yang dipaparkan pada helaian aktif, dalam UTF-8 dengan tanda tertib bait."
+          "text": "Simpan menulis fail semula sebagai TSV: nilai yang dipaparkan pada helaian aktif, dalam set aksara dan dengan pengakhiran baris yang dimiliki fail itu. TSV baharu ialah UTF-8 dengan tanda tertib bait."
         },
         {
           "text": "Medan yang mengandungi tab, pemisah baris atau tanda petikan diapit tanda petikan berganda, seperti dalam CSV."

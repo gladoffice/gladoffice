@@ -38,7 +38,7 @@
       "h2": "Wat de Afbeelding-app met ICO doet",
       "paragraphs": [
         "De Afbeelding-app opent een ICO met de eigen decoder van de browser. Een pictogram met meerdere groottes opent als één afbeelding: de grootte die je browser kiest. Je kunt die bewerken en Bestand › Opslaan als… met **PNG-afbeelding (.png)** geeft een PNG met transparantie.",
-        "Opslaan als **Windows-pictogram (.ico)** schrijft een ICO van elke afbeelding: vier PNG-afbeeldingen op 16, 32, 48 en 256 px, elk passend geschaald binnen het vierkant, met de rest transparant. Bestand › Opslaan van een geopend pictogram schrijft het op dezelfde manier."
+        "Opslaan als **Windows-pictogram (.ico)** schrijft een ICO van elke afbeelding: vier PNG-afbeeldingen op 16, 32, 48 en 256 px, elk passend geschaald binnen het vierkant, met de rest transparant. Bestand › Opslaan van een geopend pictogram schrijft de formaten die het had, en grotere als je de afbeelding hebt vergroot."
       ]
     }
   ],

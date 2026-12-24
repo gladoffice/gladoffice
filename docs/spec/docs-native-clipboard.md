@@ -77,35 +77,60 @@ a paste in another document makes a tracked insertion.
 A pasted block is a new block, with new revision ids. After a cut, notes, comments and
 bookmarks keep their names, so a cut footnote or comment survives its paste. What the
 document still holds when the paste arrives (after a copy, a second paste, or a cut that
-Track Changes only marked) is not held twice:
+Track Changes only marked) is not held twice; what the paste replaces is no longer held, unless
+Track Changes keeps it:
 
 - a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
-  body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
+  body joins the list with its mark, and Undo and Redo take it out and back;
+- a footnote, endnote or comment deleted since the copy is left out of the paste;
 - a field (a cross-reference, a citation, a merge field…) is copied under a new id, so the copy
   beside the original stays a field of its own, and so does a piece cut out of a result
   (docs-source-roundtrip.md, Every field written once); what a drag drops likewise;
-- a bookmark or content control stays with the original. A bookmark whose paragraph is empty in
-  the document, as its text alone was cut, is no original: the paste takes it off that line and
-  gives it to the pasted paragraph, or to the one the text joined.
+- a content control in a line of text, a check box too, is copied as a control of its own. One rule
+  as a paste or drop lands (`withoutHeld`): a control it brings whose id, or binding when it has no
+  id, also stands in what stays of the document loses both, wherever it lands; the original is
+  not touched (Word keeps a copy bound and gives it a new id). So a control cut and pasted, or
+  dragged, keeps them, and a part of one leaves them with the rest. Text deleted under Track Changes
+  does not count as staying. The parts Enter makes of a control look bound until the save, which
+  leaves the id and binding to the first with text (`writeDataBindings`). Controls the file itself
+  holds twice stay as they are;
+- text pasted into the control it was copied from is that control's text, and an item pasted
+  inside its repeating section is one more item of it;
+- a bookmark, or a content control around whole paragraphs, stays with the original. A bookmark
+  whose paragraph is empty in the document, as its text alone was cut, is no original: the paste
+  takes it off that line and gives it to the pasted paragraph, or to the one the text joined.
 
-A comment over several paragraphs is copied only with both its ends. A table pasted with the
-caret in another table goes into that table's cells.
+A header, a footer, a copied note and a text box take the text of a control only. A comment over
+several paragraphs is copied only with both its ends. A table pasted with the caret in another
+table goes into that table's cells. An opened table the document no longer holds when it is pasted
+(a cut one) is the same table at a new place, so it keeps everything the file has in it, controls
+around its cells' paragraphs and their ids included; not when it goes into another table or a list,
+or comes out of a control over several blocks.
 
 A protected block (equation, text box, chart, table of contents) remembers the opened block
 it comes from (`copyOf`) and saves from that block's XML, with the changes made to it. When
 the opened block is gone from the document, the pasted one takes its place, a chart's changed
 data included. A pasted block stands outside a content control over several blocks, which
-stays well formed around the blocks that stay. Pasted note marks are numbered again in
-document order, which Track Changes does not record.
+stays well formed around the blocks that stay. Moved instead (Alt+Shift+Up, a drag, the
+`moveBlocks` op), a block stays in its control: every control, a nested one too, is saved from its
+first block to its last in the order they now have, with what stands between them inside. Two
+controls whose blocks were mixed are saved one inside the other. Pasted note marks are numbered
+again in document order, which Track Changes does not record.
 
 Known limits:
 
 - a chart copied from an opened file shares the original's data part: data changed in the
   copy, while the original is still there, is not saved;
-- content controls inside the cells of a pasted table are lost; their text stays;
-- a pasted table keeps its text, merged cells, column widths and its cells' own borders, but is
-  saved with the default borders in place of its table-level ones (`convert/pm-table-model.ts`
-  does not hand them on), though the page shows them.
+- controls around whole paragraphs in the cells of a copied table stay with the original; the copy
+  has their text;
+- a copy made by dragging with Ctrl held shares the original's notes, comments and bookmarks;
+- Enter under Track Changes inside a control around a whole paragraph saves it without its data
+  binding; the text and the property's value are kept;
+- under Track Changes, the text alone of a bound paragraph cut and pasted leaves the control, no
+  longer bound, around the deleted text, and the property keeps its value;
+- a pasted table is saved with its text, merged cells, column widths, borders (its cells', its own,
+  or none where it has none) and column direction, but without its indent (`w:tblInd`): in a
+  document of an older Word version the editor holds it shifted by the cell margin.
 
 Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 
@@ -122,8 +147,35 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs paste of a copied comment brings its replies, each under its own id`
 - `Docs paste of one end of a commented range makes no comment`
 - `Docs paste of one word leaves the content control with the original`
+- `Docs cut and paste of a table keeps the content controls in its cells`
+- `Docs cut table with content controls pasted into a cell of another keeps its text`
+- `Docs paste of a copy of a line writes no content-control id twice`, and `of a table`
+- `Docs paste of a copied control beside the original makes one of its own`
+- `Docs Undo of a cut and paste of a line brings its content controls back`, and `of a table`
+- `Docs paste of a copied text box or note writes no content-control id twice`
+- `Docs paste in a header brings the text of a content control, not its id`
+- `Docs paste of a copy inside a bound control writes its new text to what it is bound to`
+- `Docs a copy of a bound control, or of a part of it, writes nothing to its property`
+- `Docs a bound control cut and pasted keeps its id and binding, through Undo and Redo`
+- `Docs a copy of <a text box, a table> with a bound control in it is not bound`
+- `Docs Enter in a bound control leaves its id and binding to the first part`
+- `Docs Enter <inside, at the start of, at the end of> a bound paragraph keeps one id and binding`
+- `Docs a copy dragged above a bound control leaves the id and binding with the original`
+- `Docs <form> › <act> of the <part, whole>: the title is what the original shows, and Undo brings all back`
+- `Docs a bound control cut, undone and pasted, or pasted twice, has one binding`
+- `Docs a part of one of two bound controls pasted above both changes no title`
+- `Docs <a table, a table with a bound paragraph, a bound paragraph> dragged with Ctrl writes one id and binding`
+- `Docs the parts Enter makes of a bound control keep one id and binding when they are moved`
+- `Docs Enter at <offset> of a bound paragraph without an id keeps one binding`
+- `Docs a bound control moved under Track Changes keeps its id and binding at the new place`
+- `Docs a copied control with a Word 2013 binding is not bound`
+- `the save leaves an id and binding to the first control, and the file its own twins`
+- `Docs paste of a control or table over itself keeps its ids`
+- `Docs paste of a control over itself under Track Changes is no change`
+- `Docs paste of a copied item makes an item of the same repeating section, or a section of its own`
 - `Docs paste of a copied note under Track Changes marks no other note`
 - `Docs paste of a copied table inside another table leaves that one whole`
+- `Docs paste of a copied table with %s saves it as the original`
 - `Docs paste of a copied %s is a field of its own`
 - `Docs part of a %s cut and pasted takes no text between into it`
 - `Docs a drag makes a field of its own (a copy: %s)`
@@ -131,6 +183,12 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs paste of a copy leaves the bookmark and revision ids with the original`
 - `Docs saves the text changed in a pasted copy of a text box, and leaves the original`
 - `Docs keeps a control over several blocks well formed when a block is moved or copied`
+- `Docs a paragraph moved above the first of its control saves well formed, and Undo puts it back`
+- `saves well formed with each block in its control` (every order of the blocks, also with one
+  deleted or changed) and `a protected block cut out of an inner control leaves its tags behind`
+  (`apps/docs/tests/sdt-toc.test.ts`)
+- `docs apply moves the last block of a content control above its first and keeps the control`
+  (`packages/cli/tests/docx-move-control.test.ts`)
 - `Docs paste restores nothing from a forged or stale token`
 - `Docs paste takes nothing from a copy whose text was changed outside`
 - `Docs paste in a header leaves no copy to a later paste in the body`

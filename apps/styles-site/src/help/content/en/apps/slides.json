@@ -173,7 +173,7 @@
       "paragraphs": [
         "A new presentation saves as `.glad`, the GladOffice format that keeps everything the editor can do. A presentation you opened from PowerPoint saves as PowerPoint. You can always export the other one: PowerPoint from File › Export design, or **Project file** for `.glad`.",
         "Some things exist only in `.glad`: for example font weights other than regular and bold, and the typewriter animation, which becomes a wipe in PowerPoint. The export tells you how many elements it could not write.",
-        "An MP4 export gets AAC sound where your browser can encode it, and Opus where it cannot."
+        "An MP4 export gets AAC sound, also in browsers without an AAC encoder of their own, such as Firefox."
       ],
       "src": [
         "docs/spec/editors/presentation.md › Opening PowerPoint files",

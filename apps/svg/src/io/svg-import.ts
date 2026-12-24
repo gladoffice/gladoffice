@@ -35,6 +35,7 @@ import {
 } from './svg-import-effects'
 import {
   isAttributeProperty,
+  matchRules,
   parseDeclarations,
   parseStyleSheet,
   resolveMatchedStyle,
@@ -368,7 +369,7 @@ function bakeElementStyle(element: Element, context: ImportContext, quiet: Warni
   const geometry = bakedGeometryExceptions(element, context)
   const inline = inlineDeclarations(element, quiet).declarations
   const remainder: string[] = []
-  const matched = resolveMatchedStyle(element, context.cssRules).declarations
+  const matched = resolveMatchedStyle(context.matched.get(element)).declarations
   for (const [property, value] of Object.entries(matched)) {
     if (property in inline || NEVER_BAKED.has(property)) continue
     if (geometry && (geometry.has(property) || GEOMETRY_PROPERTIES.has(property))) continue
@@ -407,7 +408,7 @@ function* bakeElementTree(
  * the importer maps itself is left to the original attributes.
  */
 function* bakeStyleSheet(context: ImportContext): Generator<void, void> {
-  if (context.cssRules.length === 0) return
+  if (context.matched.size === 0) return
   // A malformed inline style is reported when the element is imported; parsing it
   // here as well must not report it twice.
   yield* bakeElementTree(context.preservation.root, context, createWarningList())
@@ -674,15 +675,18 @@ function collectStyleSheets(root: Element) {
   const rules: CssRule[] = []
   const unsupported: string[] = []
   const kept: string[] = []
-  for (const style of Array.from(root.getElementsByTagName('style'))) {
-    if (hasForeignObjectAncestor(style)) continue
+  const styles = Array.from(root.getElementsByTagName('style')).filter(
+    (style) => !hasForeignObjectAncestor(style),
+  )
+  for (const style of styles) {
     const sheet = parseStyleSheet(style.textContent ?? '')
     for (const rule of sheet.rules) rules.push({ ...rule, order: rules.length })
     unsupported.push(...sheet.unsupported)
     kept.push(...sheet.kept)
-    style.remove()
   }
-  return { rules, unsupported, kept }
+  const matched = matchRules(root.ownerDocument, rules)
+  for (const style of styles) style.remove()
+  return { matched, unsupported, kept }
 }
 
 function collectDocumentIds(root: Element): Set<string> {
@@ -742,7 +746,7 @@ export function* importSvgSteps(
     takenOver: new Set(),
     documentIds: collectDocumentIds(root),
     nextLayerId: 0,
-    cssRules: stylesheet.rules,
+    matched: stylesheet.matched,
     keptCss: stylesheet.kept.join('\n'),
     preservation,
     viewport: { width: size.width, height: size.height },

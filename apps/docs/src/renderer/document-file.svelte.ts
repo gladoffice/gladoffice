@@ -42,8 +42,6 @@ export function createDocumentFile(
     fontSettingsVersionRef,
     fontSettingsPendingRef,
     setCommentsDirty,
-    deletedComments,
-    deletedNotes,
     setShowComments,
     setCommentComposing,
     setWatermark,
@@ -344,12 +342,7 @@ export function createDocumentFile(
         commentsDirty: panels.commentsDirty,
         setComments: panels.setComments,
         setCommentsDirty,
-        forgetDeleted: () => {
-          deletedComments.clear()
-          deletedNotes.footnote.clear()
-          deletedNotes.endnote.clear()
-          forgetCopy(editor.view)
-        },
+        forgetCopy: () => forgetCopy(editor.view),
         setShowComments,
         setCommentComposing,
         watermark: panels.watermark,

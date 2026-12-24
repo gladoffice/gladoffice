@@ -74,7 +74,7 @@
     {
       "h2": "Opslaan en exporteren",
       "paragraphs": [
-        "De export mixt elke clip, elk effectgeluid en elk muziekspoor tot één audiospoor. Je browser encodeert dit: AAC in een MP4 waar mogelijk, anders Opus. Als de browser geen audio kan encoderen, wordt de video zonder geluid opgeslagen en verschijnt een melding. Een geanimeerde GIF heeft nooit geluid."
+        "De export mixt elke clip, elk effectgeluid en elk muziekspoor tot één audiospoor. In een MP4 is dat AAC, van de encoder van je browser of van de encoder die met GladOffice wordt meegeleverd. Als de browser geen audio kan encoderen, wordt de video zonder geluid opgeslagen en verschijnt een melding. Een geanimeerde GIF heeft nooit geluid."
       ]
     },
     {

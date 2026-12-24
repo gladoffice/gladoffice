@@ -254,7 +254,6 @@ export default {
   'dialogs.extract.remove': 'حذف الصفحات من هذا المستند بعد الاستخراج',
   'dialogs.extract.submit': 'استخراج…',
   'dialogs.extract.notCopied': 'لم يُنسخ من الملف الأصلي: {parts}',
-  'dialogs.extract.pageLabels': 'تسميات الصفحات',
   'dialogs.extract.tags': 'الوسوم',
   'dialogs.replace.title': 'استبدال صفحات',
   'dialogs.replace.file': 'ملف الاستبدال',
@@ -604,6 +603,8 @@ export default {
   'quickSign.visualHint': 'يضع هذا علامة مرئية في الحقل. ولا يوقّع ملف PDF رقميًا.',
   'forms.signatureHint': 'اسحب لوضع حقل توقيع فارغ؛ وقّعه عبر حماية ▸ توقيع.',
   'forms.name': 'الاسم',
+  'forms.nameTaken': 'يوجد حقل آخر باسم “{name}” بالفعل. اختر اسمًا مختلفًا.',
+  'forms.nameDot': 'لا يمكن أن يحتوي اسم الحقل على نقطة.',
   'forms.tooltip': 'تلميح الأداة',
   'forms.tooltipSigned':
     'ملف PDF هذا موقّع رقميًا. سيؤدي تغيير تلميح أداة الحقل إلى إبطال توقيعاته، لذلك لم يتم تغيير تلميح الأداة.',

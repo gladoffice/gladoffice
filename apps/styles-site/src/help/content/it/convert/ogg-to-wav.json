@@ -34,7 +34,7 @@
       "text": "Il WAV è molte volte più grande, circa 10 MB al minuto per stereo a 44,1 kHz e 16 bit."
     },
     {
-      "text": "I commenti Vorbis (titolo, artista) non vengono copiati."
+      "text": "Dei commenti Vorbis vengono copiati titolo, artista e album; l'immagine di copertina no."
     },
     {
       "text": "I dettagli esclusi dall'encoder Ogg non ritornano."

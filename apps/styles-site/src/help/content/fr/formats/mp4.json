@@ -55,7 +55,7 @@
       "h2": "MP4 dans GladOffice",
       "paragraphs": [
         "[L’application Vidéo](apps/video) lit un MP4 avec le lecteur du navigateur : elle lit donc les codecs que celui-ci décode.",
-        "L’enregistrement en MP4 nécessite un encodeur H.264 dans le navigateur. À défaut, MP4 ne figure pas dans Fichier › Enregistrer sous. Le son est encodé en AAC, ou en Opus si le navigateur ne sait pas encoder en AAC. Dans un MP4 écrit via WebCodecs, l’index est placé au début."
+        "L’enregistrement en MP4 nécessite un encodeur H.264 dans le navigateur. À défaut, MP4 ne figure pas dans Fichier › Enregistrer sous. Le son est encodé en AAC ; un navigateur sans encodeur AAC utilise celui de GladOffice. Dans un MP4 écrit via WebCodecs, l’index est placé au début."
       ]
     }
   ],

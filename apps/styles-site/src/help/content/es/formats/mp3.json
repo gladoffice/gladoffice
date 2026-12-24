@@ -51,8 +51,8 @@
     {
       "h2": "Qué escribe GladOffice como MP3",
       "paragraphs": [
-        "La aplicación Audio guarda MP3 estéreo con una tasa de bits constante que se elige en Guardar como, de 96 a 320 kbit/s (192 de inicio), a 32, 44,1 o 48 kHz. El audio con otra frecuencia se remuestrea primero a 48 kHz. Un archivo mono se guarda con el mismo sonido en ambos canales.",
-        "La primera trama registra el retardo del codificador y el relleno final para que los reproductores que la lean ajusten la duración exacta. La aplicación no escribe etiquetas ID3."
+        "La aplicación Audio guarda MP3 estéreo con una tasa de bits constante que se elige en Guardar como, de 96 a 320 kbit/s (192 de inicio), a 32, 44,1 o 48 kHz. El audio con otra frecuencia se remuestrea primero a 48 kHz. Un archivo mono de otro formato se guarda con el mismo sonido en ambos canales; un MP3 abierto que guardas conserva su frecuencia de muestreo y sigue siendo mono.",
+        "La primera trama registra el retardo del codificador y el relleno final para que los reproductores que la lean ajusten la duración exacta. Una etiqueta ID3 contiene el título, artista, álbum y demás etiquetas de texto del archivo que abriste, y la portada si este también era un MP3."
       ]
     }
   ],

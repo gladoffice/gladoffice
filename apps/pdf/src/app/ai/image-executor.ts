@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolDef } from '@gladoffice/platform';
+import { onPages } from '@/app/document/edits';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { captureImageToolsSession, type ImageToolEdit } from '@/app/editor/image-tools-session';
 import { runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
@@ -215,7 +216,7 @@ export function executePdfImage(
   const { assertCurrent } = guard;
   const captured = documentStore.getState();
   return runBytesOp(
-    'editImage',
+    `edit: ${onPages([operation.index])}, a picture`,
     async (bytes) => {
       let session: EditSession | undefined;
       try {

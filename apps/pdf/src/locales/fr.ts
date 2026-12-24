@@ -260,7 +260,6 @@ export default {
   'dialogs.extract.remove': "Supprimer les pages de ce document après l'extraction",
   'dialogs.extract.submit': 'Extraire…',
   'dialogs.extract.notCopied': 'Non copié depuis l’original : {parts}',
-  'dialogs.extract.pageLabels': 'Étiquettes de page',
   'dialogs.extract.tags': 'Balises',
   'dialogs.replace.title': 'Remplacer des pages',
   'dialogs.replace.file': 'Fichier de remplacement',
@@ -626,6 +625,8 @@ export default {
   'forms.signatureHint':
     'Faites glisser pour placer un champ de signature vide ; signez-le via Protéger ▸ Signer.',
   'forms.name': 'Nom',
+  'forms.nameTaken': 'Un autre champ s’appelle déjà « {name} ». Choisissez un autre nom.',
+  'forms.nameDot': 'Le nom d’un champ ne peut pas contenir de point.',
   'forms.tooltip': 'Info-bulle',
   'forms.tooltipSigned':
     'Ce PDF est signé numériquement. Modifier l’info-bulle d’un champ invaliderait ses signatures, donc l’info-bulle n’a pas été modifiée.',

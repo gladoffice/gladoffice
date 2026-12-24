@@ -34,7 +34,7 @@
       "text": "WAV jest wielokrotnie większy, około 10 MB na minutę dźwięku stereo przy 44.1 kHz i 16 bitach."
     },
     {
-      "text": "Komentarze Vorbis (tytuł, wykonawca) nie są kopiowane."
+      "text": "Z komentarzy Vorbis kopiowane są tytuł, wykonawca i album; okładka nie."
     },
     {
       "text": "Szczegóły pominięte przez koder Ogg nie wracają."

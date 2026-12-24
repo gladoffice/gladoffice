@@ -7,6 +7,7 @@ import {
   AgentSurfaceError,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
+  type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
 import type { TemplateLibrary } from '../host/catalog-types'
@@ -75,6 +76,7 @@ import { fitScriptFonts } from './script-fonts'
 import { imageTarget, locate, message, type OpContext, type ResolvedAudio } from './op-common'
 import { needsPictures } from './picture-ops'
 import { hostData } from './batch-host'
+import { designGate, type CountedDesign } from './changes'
 import { designCheck } from './design-check'
 import { attachedSound, giveLengths, inlineAttachments } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
@@ -117,7 +119,7 @@ import { toBase64 } from '@gladoffice/platform/base64'
 
 export type { Decider } from './decider'
 
-export interface ArtboardSurfaceOptions {
+export interface ArtboardSurfaceOptions extends CountedDesign {
   store?: Store
   /** the editor's template library; the template tools need it */
   templates?: TemplateLibrary
@@ -337,8 +339,8 @@ export function createArtboardAgentSurface(
   const marks = options.annotate ?? annotations
   const piece = options.piece
   const runs = new Map<string, RunSteps>()
-  /** the running call's: asked again as it commits, a picture or a template may have loaded */
-  let assertPlaces = () => {}
+  /** the running call's */
+  let commit: AgentSurfaceRun<unknown>['commit']
   /** the document a review round may put back, by run (design_check snapshot and restore) */
   const snapshots = new Map<string, () => ArtboardDocument | null>()
   /**
@@ -403,9 +405,12 @@ export function createArtboardAgentSurface(
     const past = store.past
     const branches = store.branches
     const previous = runs.get(runId)
-    assertPlaces()
-    if (!store.apart(change)) return false
-    if (whole) store.opened++
+    const landed = commit(() => {
+      if (!store.apart(change)) return false
+      if (whole) store.opened++
+      return true
+    })
+    if (!landed) return false
     // the AI's change landed: sent annotations are done (docs/spec/ai.md, Annotate for AI)
     marks.landed()
     // forget runs whose start left the history for good (a new document, the history limit)
@@ -524,19 +529,7 @@ export function createArtboardAgentSurface(
           : []),
       ].join('\n'),
     editable: () => !store.masterView,
-    places: {
-      // without a website's generated pages, which the store makes by itself
-      now: () => store.documentNow.pages.map((page) => page.id).join(),
-      // a template or a rewrite takes the place of pages the agent has not seen
-      used: (call) =>
-        /^(write_\w+|apply_template)$/.test(call.name) ||
-        /"(?:page|after|duplicate)":"?\d+"?[,}]|"page:\d|"op":"movePage"/.test(
-          JSON.stringify(canonicalDesignInput(call.name, call.input)),
-        ),
-      shown: /^(design_read|design_check|render)$/,
-      words: 'page numbers',
-      read: 'design_read',
-    },
+    ...designGate(store, options),
     selection: () => {
       const page = store.page
       if (!page || store.masterView) return null
@@ -614,7 +607,7 @@ export function createArtboardAgentSurface(
       )
     },
     async execute(call, run) {
-      assertPlaces = run.assertPlaces
+      commit = run.commit
       const input = canonicalDesignInput(call.name, call.input)
       const edited = (output: unknown, summary: string): ToolExecution => ({
         output: json(withEmptyPages(output)),
@@ -1174,7 +1167,8 @@ export function createArtboardAgentSurface(
             return refuse(`no template "${id}": use template_search`)
           const template = await loadTemplate(id)
           // one page (agent-editors.md, One template page); a Stop while it loads installs nothing
-          if (input.templatePage !== undefined && !store.masterView) endGestures(store)
+          if (input.templatePage !== undefined && !store.masterView)
+            commit(() => endGestures(store))
           const step = await pageStep(() => store.doc, template, input, store.pageIndex, fitted)
           if (run.signal.aborted) return stopped()
           if (store.masterView || step === null) throw masterViewOpen()

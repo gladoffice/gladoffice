@@ -49,7 +49,7 @@
       "text": "La profondeur de bits d’un WAV de 24 bits ou à virgule flottante n’est pas conservée : MP3 n’en a pas en propre."
     },
     {
-      "text": "Les métadonnées du WAV, comme un titre dans un bloc `LIST`, ne sont pas écrites dans le MP3."
+      "text": "Les métadonnées du WAV, comme un titre dans un bloc `LIST`, deviennent des étiquettes ID3 dans le MP3."
     }
   ],
   "sections": [

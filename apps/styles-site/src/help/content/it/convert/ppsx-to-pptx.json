@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "L'esportazione scrive un nuovo pacchetto dalle diapositive, quindi forme dello schema e dei layout diventano normali forme su ogni diapositiva."
+      "text": "Le tue modifiche vengono scritte sul contenuto del PPSX stesso, quindi schemi e layout restano com'erano."
     },
     {
-      "text": "Una forma con testo diventa un gruppo di forma e casella di testo."
+      "text": "Gli oggetti che l'editor non può ancora modificare, come gli oggetti incorporati, passano invariati nel PPTX."
     },
     {
       "text": "Tutto ciò che l'esportazione non può scrivere viene contato in un avviso, ad esempio \"Impossibile esportare 3 elementi in PowerPoint\"."

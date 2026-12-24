@@ -51,6 +51,7 @@ describe('svg_asset_search and the people sets', () => {
     expect(tool.description).toContain(
       'use one only when no new set has a fitting character, profession or style AND the old one matches both',
     )
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const result: ToolExecution = value(
       await agent.execute({

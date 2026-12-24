@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Tabs tussen velden worden komma's."
+      "text": "Tabs tussen velden worden komma's, of puntkomma's als je Regio decimalen met een komma schrijft."
     },
     {
       "text": "Rijen eindigen met Windows-regeleinden (CRLF), ongeacht wat de TSV gebruikte."

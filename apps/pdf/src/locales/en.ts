@@ -256,7 +256,6 @@ export const en = {
   'dialogs.extract.remove': 'Delete the pages from this document after extracting',
   'dialogs.extract.submit': 'Extract…',
   'dialogs.extract.notCopied': 'Not copied from the original: {parts}',
-  'dialogs.extract.pageLabels': 'Page labels',
   'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Replace pages',
   'dialogs.replace.file': 'Replacement file',
@@ -609,6 +608,8 @@ export const en = {
     'This places a visual mark in the field. It does not digitally sign the PDF.',
   'forms.signatureHint': 'Drag to place an empty signature field; sign it with Protect ▸ Sign.',
   'forms.name': 'Name',
+  'forms.nameTaken': 'Another field is already called “{name}”. Choose a different name.',
+  'forms.nameDot': 'The name of a field cannot contain a dot.',
   'forms.tooltip': 'Tooltip',
   'forms.tooltipSigned':
     'This PDF is digitally signed. Changing a field tooltip would invalidate its signatures, so the tooltip was not changed.',

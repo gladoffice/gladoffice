@@ -66,7 +66,6 @@ export function editListLevel(
     : fallbackLevel(ilvl)
   const level: CustomNumberingLevel = { ...base, ...patch }
   const abstractNumId = target.def.abstractNumId
-  ctx.setPendingNumbering((p) => withLevelEdit(p, target.def, ilvl, level))
   const store = ctx.editor.storage.listNumbering as { defs: Map<string, NumberingDef> }
   const overlay = numberingLevelFromCustom(level, picBulletSrc(ctx, level.picBulletId))
   const next = new Map(store.defs)
@@ -74,8 +73,11 @@ export function editListLevel(
     if (def.abstractNumId !== abstractNumId) continue
     next.set(id, { ...def, levels: { ...def.levels, [ilvl]: overlay } })
   }
-  store.defs = next
-  if (level.pStyle) ctx.linkStyle?.(level.pStyle, target.numId, ilvl)
+  ctx.withStoreUndo(() => {
+    ctx.setPendingNumbering((p) => withLevelEdit(p, target.def, ilvl, level))
+    store.defs = next
+    if (level.pStyle) ctx.linkStyle?.(level.pStyle, target.numId, ilvl)
+  })
   // the marker plugin recomputes when the defs table identity changes on the next transaction
   ctx.editor.view.dispatch(ctx.editor.state.tr)
   return true
@@ -150,15 +152,15 @@ export function setNumberingValue(
   }
   const value = Math.max(0, Math.floor(opts.value ?? 1))
   const numId = nextNumId(ctx)
-  ctx.setPendingNumbering((p) => ({
-    ...p,
-    restartNums: [
-      ...p.restartNums,
-      { numId, abstractNumId: sourceDef.abstractNumId, startOverrides: { [target.ilvl]: value } },
-    ],
-  }))
-  overlayNumberingDef(ctx, { ...sourceDef, numId, startOverrides: { [target.ilvl]: value } })
-  view.dispatch(rewriteNumIdForward(tr, startIdx, sourceNumId, numId))
+  const restart = { numId, startOverrides: { [target.ilvl]: value } }
+  ctx.withStoreUndo(() => {
+    ctx.setPendingNumbering((p) => ({
+      ...p,
+      restartNums: [...p.restartNums, { ...restart, abstractNumId: sourceDef.abstractNumId }],
+    }))
+    overlayNumberingDef(ctx, { ...sourceDef, ...restart })
+    view.dispatch(rewriteNumIdForward(tr, startIdx, sourceNumId, numId))
+  })
   ctx.setStatus(t('appNumberingValueSet', { value: String(value) }))
   return true
 }

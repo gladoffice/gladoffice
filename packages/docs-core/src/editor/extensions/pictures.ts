@@ -655,8 +655,7 @@ export function floatingObjectDragPlugin(): Plugin {
           const drawn = innerWrap ?? wrapper.querySelector<HTMLElement>('.doc-textbox') ?? wrapper
           const startVisualRect = drawn.getBoundingClientRect()
           const wrapperStartRect = wrapper.getBoundingClientRect()
-          const attrX = node.attrs.imageOffsetXEmu
-          const attrY = node.attrs.imageOffsetYEmu
+          const { imageOffsetXEmu: attrX, imageOffsetYEmu: attrY } = node.attrs
           const relH = attrX != null ? node.attrs.imageRelH : null
           const relV = attrY != null ? node.attrs.imageRelV : null
           // a page's place does not change with the paragraph the picture is anchored to
@@ -698,11 +697,8 @@ export function floatingObjectDragPlugin(): Plugin {
           // a shape in line with text shows its offset as a shift from where it stands
           const startPxX =
             attrX != null ? Number(attrX) / EMU_PER_PX : isImage || wrapMode ? visualX : 0
-          // an alignment in the page or the margin is drawn off its paragraph
-          const alignedY = node.attrs.imageRelV
-            ? (startVisualRect.top - wrapperStartRect.top) / zoom
-            : 0
-          const startPxY = attrY != null ? Number(attrY) / EMU_PER_PX : alignedY
+          const visualY = isImage ? (startVisualRect.top - wrapperStartRect.top) / zoom : 0
+          const startPxY = attrY != null ? Number(attrY) / EMU_PER_PX : visualY
 
           // Visual feedback: apply CSS translate during drag. Cropped pictures put
           // rot/flip (and the front/behind offset) on the overflow-hidden crop

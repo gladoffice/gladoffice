@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Eine PDF-Seite pro Folie, in Reihenfolge und Proportionen der Präsentation. Eine 16:9-Folie wird wie in PowerPoint zu einer Seite mit 13,33 × 7,5 Zoll."
+      "text": "Eine PDF-Seite pro Folie, in Reihenfolge und Proportionen der Präsentation. Eine 16:9-Folie wird wie in PowerPoint zu einer Seite mit 13,33 × 7,5 Zoll. Ausgeblendete Folien entfallen, sofern Sie nicht **Ausgeblendete Folien einschließen** ankreuzen."
     },
     {
       "text": "Text als echter, auswählbarer und durchsuchbarer Text in seiner eigenen Schrift, die als Untermenge in die PDF eingebettet wird."

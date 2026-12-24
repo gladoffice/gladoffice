@@ -40,7 +40,7 @@
       "text": "Kawasan lut sinar menjadi putih dan JPG kehilangan data pada kualiti pilihan anda."
     },
     {
-      "text": "Tag TIFF seperti resolusi (dpi), EXIF dan profil warna tidak disalin."
+      "text": "Tag TIFF seperti resolusi (dpi) dan EXIF tidak disalin; data XMP dan profil warna RGB disalin."
     }
   ],
   "sections": [

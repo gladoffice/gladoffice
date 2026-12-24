@@ -1,8 +1,8 @@
 {
   "title": "Convert WAV to M4A (AAC) free, no upload | GladOffice",
-  "description": "Convert WAV to M4A with AAC at 192 kbit/s on your own device, in browsers that encode AAC. Free, no upload, no account. What is kept and what changes.",
+  "description": "Convert WAV to M4A with AAC at 192 kbit/s on your own device, in every current browser. Free, no upload, no account. What is kept and what changes.",
   "h1": "Convert WAV to M4A",
-  "lead": "Compress a WAV into a small AAC file in an M4A container, the format of Apple Music and many phones. Your browser does the encoding.",
+  "lead": "Compress a WAV into a small AAC file in an M4A container, the format of Apple Music and many phones. The encoding runs in your browser.",
   "app": "audio",
   "why": {
     "h2": "Why convert WAV to M4A",
@@ -23,7 +23,7 @@
     },
     {
       "title": "Save as M4A",
-      "text": "Choose File › Save As, pick **M4A Audio, AAC (.m4a)** under Save as type, and save. If M4A is not in the list, your browser cannot encode AAC.",
+      "text": "Choose File › Save As, pick **M4A Audio, AAC (.m4a)** under Save as type, and save.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_m4a",
@@ -86,12 +86,12 @@
     {
       "h2": "Which browsers can save M4A",
       "paragraphs": [
-        "The Audio app asks your browser's WebCodecs encoder for AAC and writes the M4A container itself, with the track description before the sound so playback starts at once. Firefox has no AAC encoder and does not offer M4A. Where M4A is missing, MP3 is the nearest choice."
+        "The Audio app asks your browser's WebCodecs encoder for AAC and writes the M4A container itself, with the track description before the sound so playback starts at once. A browser without an AAC encoder, such as Firefox, uses the one that comes with GladOffice, so every current browser can save M4A."
       ],
       "src": [
         "apps/audio/src/formats.ts availableFormats",
+        "packages/audio-core/src/encoders/aac-fallback.ts",
         "docs/spec/music.md › M4A (AAC)",
-        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes",
         "apps/audio/src/encode/mp4-mux.ts moov before mdat, edit list"
       ]
     }

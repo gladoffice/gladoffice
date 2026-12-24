@@ -41,7 +41,7 @@
           "text": "Plik `.tsv` zawsze otwiera się z tabulatorem jako separatorem. Zestaw znaków jest wykrywany tak jak w CSV."
         },
         {
-          "text": "Zapisz zapisuje plik ponownie jako TSV: wyświetlane wartości aktywnego arkusza, w UTF-8 ze znacznikiem kolejności bajtów."
+          "text": "Zapisz zapisuje plik ponownie jako TSV: wyświetlane wartości aktywnego arkusza, z zestawem znaków i zakończeniami wierszy, które miał plik. Nowy TSV to UTF-8 ze znacznikiem kolejności bajtów."
         },
         {
           "text": "Pole zawierające tabulator, podział wiersza lub cudzysłów jest ujmowane w podwójne cudzysłowy, jak w CSV."

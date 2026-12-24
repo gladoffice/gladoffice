@@ -160,6 +160,7 @@ test("convert writes through the shell's export and leaves the file untouched", 
   const progress = vi.fn()
   const agent = handle.agent!
   const runId = 'run-1'
+  await agent.inspect({})
   await agent.beginRun({ runId, attachmentIds: [] })
   const reply = await agent.execute(
     { runId, call: { id: 'c', name: 'viewer_convert', input: { format: 'azw3' } } },

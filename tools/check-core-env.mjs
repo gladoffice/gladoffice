@@ -92,6 +92,7 @@ const ALLOWED_SUBPATHS = new Set([
   // the libraries' colour names (IMAGES.md §12, `colours`): plain data and pure functions
   '@gladoffice/platform/picture-colours.mjs',
   '@gladoffice/platform/agent-surface',
+  '@gladoffice/platform/document-edits',
   // the XML tag reader and PNG writer the xlsx gateway's package reader uses: string and byte code only
   '@gladoffice/platform/xml-tag',
   '@gladoffice/platform/png',

@@ -254,7 +254,6 @@ export default {
   'dialogs.extract.remove': 'מחק את העמודים ממסמך זה לאחר החילוץ',
   'dialogs.extract.submit': 'חלץ…',
   'dialogs.extract.notCopied': 'לא הועתקו מהמקור: {parts}',
-  'dialogs.extract.pageLabels': 'תוויות עמודים',
   'dialogs.extract.tags': 'תגיות',
   'dialogs.replace.title': 'החלפת עמודים',
   'dialogs.replace.file': 'קובץ חלופי',
@@ -603,6 +602,8 @@ export default {
     'פעולה זו מציבה סימן חזותי בשדה. היא אינה חותמת על ה-PDF בחתימה דיגיטלית.',
   'forms.signatureHint': 'גרור כדי למקם שדה חתימה ריק; חתום עליו דרך הגנה ▸ חתימה.',
   'forms.name': 'שם',
+  'forms.nameTaken': 'שדה אחר כבר נקרא “{name}”. יש לבחור שם אחר.',
+  'forms.nameDot': 'שם של שדה אינו יכול לכלול נקודה.',
   'forms.tooltip': 'הסבר קצר',
   'forms.tooltipSigned':
     'קובץ PDF זה חתום דיגיטלית. שינוי ההסבר הקצר של שדה יבטל את החתימות שלו, ולכן ההסבר הקצר לא שונה.',

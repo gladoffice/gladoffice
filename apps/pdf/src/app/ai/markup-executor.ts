@@ -3,6 +3,7 @@
  * Review markup, drawn annotations, notes and links through the annotation commands
  * (docs/spec/pdf-agent.md): the ops are annotation-ops.ts's, which the command line runs too.
  */
+import { onPages } from '@/app/document/edits';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import {
   captureVisualSignatureTarget,
@@ -36,7 +37,7 @@ export function runAnnotationEdit(edit: AnnotationEdit, guard: DocumentOpGuard):
       return annotationActions.reply(edit.pageIndex, edit.index, edit.contents, guard);
     case 'link':
       return runDocumentOp(
-        'link',
+        `link: ${onPages([edit.pageIndex])}`,
         (pdf) => void addLink(pdf, edit.pageIndex, edit.rect, edit.target),
         guard,
       );

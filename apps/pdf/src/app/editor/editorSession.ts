@@ -14,6 +14,7 @@ import {
   EditorAttachmentSuperseded,
 } from '@/engine/text/session';
 import type { PageSnapshot } from '@/engine/text/types';
+import { onPages, pdfEdits } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { finishedSave } from '@/app/document/finishedSave';
@@ -301,6 +302,7 @@ editorStore.subscribe((state) => {
     const before = prev.find((p) => p.pageIndex === page.pageIndex);
     if (before && before.revision !== page.revision) {
       docStore.markPageChanged(page.pageIndex);
+      pdfEdits.changed(`edit: ${onPages([page.pageIndex])}`);
       if (!replaying && !editorStore.history.canRedo) historyStore.getState().clearFuture();
     }
   }

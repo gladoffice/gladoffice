@@ -60,7 +60,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Otevírá a ukládá ho v kterémkoli z osmi kódování s konci řádků LF či CRLF, hledáním, kontrolou pravopisu a tiskem."
+      "text": "Otevírá a ukládá ho v kterémkoli z 20 kódování s konci řádků LF či CRLF, hledáním, kontrolou pravopisu a tiskem."
     },
     {
       "app": "doc",

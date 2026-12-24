@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Si esporta solo il foglio attivo."
+      "text": "Si esporta solo il foglio attivo, senza le righe e colonne nascoste e le righe nascoste da un filtro."
     },
     {
       "text": "Ogni esportazione include al massimo 50.000 celle. Un foglio più grande richiede un'Area di stampa più piccola e l'app lo segnala."
@@ -72,7 +72,7 @@
     },
     {
       "q": "Quale formato carta usa il PDF?",
-      "a": "Quello impostato nella cartella di lavoro. Una cartella senza formato carta usa A4 verticale al 100 %. Cambialo con Layout di pagina › Dimensioni."
+      "a": "Quello impostato nella cartella di lavoro. Un foglio senza formato carta usa quello della tua Regione nelle Impostazioni, Letter o A4. Cambialo con Layout di pagina › Dimensioni."
     }
   ],
   "related": [

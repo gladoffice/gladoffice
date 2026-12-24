@@ -27,6 +27,7 @@ import type { OperationArgs, OperationName } from './operations';
 import { rawDocument } from './saveDocument';
 import { blocked, takeTurn, typedCommit, typedIn } from './turns';
 import { runOperation } from './workerOperation';
+import { pdfEdits } from './edits';
 import { errorMessage } from '@/app/error-message';
 
 export { blocked };
@@ -86,6 +87,10 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/** A label without a place ("compress") names nothing the AI could go by. */
+const placeOf = (label: string, undone = '') => (label.includes(': ') ? undone + label : null);
+const byPerson = (write: () => void) => write();
+
 function acknowledgeCommit(
   label: string,
   editBase: Uint8Array | null,
@@ -111,10 +116,12 @@ function acknowledgeCommit(
     assertAdopted();
     // Text and image edits made in edit mode before this operation: their own step,
     // since re-attaching the editor to the result drops its command stack.
-    if (editBase) historyStore.getState().push('edit', editBase, undefined, beforePassword);
+    if (editBase)
+      historyStore.getState().push('edit: typed text', editBase, undefined, beforePassword);
     historyStore.getState().push(label, before, options.run, beforePassword);
     assertAdopted();
     documentStore.getState().setDirty(true);
+    (options.commit ?? byPerson)(() => pdfEdits.changed(placeOf(label)));
     assertAdopted();
     options.onCommitted?.({ document, before, after });
   } catch {
@@ -177,7 +184,10 @@ async function commitOp(
   }
 }
 
-/** Apply `op` to the open document and commit the result. */
+/**
+ * Apply `op` to the open document and commit the result. `label` says what changes and where,
+ * `rotate: page 1`, for the AI that reads the document (docs/spec/agent-rpc.md, Places).
+ */
 export function runDocumentOp(
   label: string,
   op: (doc: PdfDocument) => void | Promise<void>,
@@ -198,13 +208,14 @@ export function runDocumentOp(
   });
 }
 
-/** Apply an operation of `operations.ts`, in the PDFium worker when it can, and commit. */
+/** Apply an operation of `operations.ts` at `place`, in the PDFium worker when it can, and commit. */
 export function runNamedOp<Name extends OperationName>(
   name: Name,
   args: OperationArgs<Name>,
+  place: string,
   opts: DocumentOpGuard = {},
 ): Promise<boolean> {
-  return commitOp(name, opts, (before, assertCurrent, password) =>
+  return commitOp(`${name}: ${place}`, opts, (before, assertCurrent, password) =>
     runOperation(name, before, password, args, assertCurrent),
   );
 }
@@ -229,6 +240,7 @@ async function restoreSnapshot(
   steps = 1,
   matches: (entries: readonly Snapshot[]) => boolean = () => true,
   inEditor = () => false,
+  commit = byPerson,
 ): Promise<boolean> {
   try {
     return await takeTurn('restore', async () => {
@@ -276,6 +288,8 @@ async function restoreSnapshot(
             )!;
             bytes = popped.bytes;
             password = popped.password;
+            const undone = direction === 'undo' ? 'undone: ' : '';
+            commit(() => pdfEdits.changed(placeOf(popped.label, undone)));
           }
           documentStore.getState().setDirty(true);
         });
@@ -291,8 +305,9 @@ export const undoDocumentOp = () => restoreSnapshot('undo');
 export const redoDocumentOp = () => restoreSnapshot('redo');
 
 /** Undo the newest `count` entries as one step, only when they are all `run`'s. */
-export function undoRunEntries(run: string, count: number): Promise<boolean> {
-  return restoreSnapshot('undo', count, (entries) => entries.every((entry) => entry.run === run));
+export function undoRunEntries(run: string, count: number, commit = byPerson): Promise<boolean> {
+  const own = (entries: readonly Snapshot[]) => entries.every((entry) => entry.run === run);
+  return restoreSnapshot('undo', count, own, undefined, commit);
 }
 
 /** Edit mode consumes its current command stack before the older document entries. */

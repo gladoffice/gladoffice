@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { getContext, setContext } from 'svelte'
+import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
 import type { Pose, PosePatch } from '../bones/types'
@@ -143,12 +144,10 @@ class DocumentState {
   #redoStack = $state.raw<HistoryEntry[]>([])
   #revisionSequence = 0
   /**
-   * The document's revision for the shell: one more on every change, an undo and a redo
-   * included, never back (docs/spec/shell.md, Save state).
+   * The document's changes, an undo and a redo included (docs/spec/shell.md, Save state); the
+   * mount gives the ones it tells the shell.
    */
-  edits = 0
-  /** Told every change with the new `edits`. */
-  onEdit: ((edits: number) => void) | null = null
+  edits = documentEdits({ onDirty() {} })
 
   constructor(editor: Editor, project?: Project) {
     this.#editor = editor
@@ -156,8 +155,7 @@ class DocumentState {
   }
 
   #changed(): void {
-    this.edits += 1
-    this.onEdit?.(this.edits)
+    this.edits.changed(COMPARED)
   }
 
   execute(command: Command): void {

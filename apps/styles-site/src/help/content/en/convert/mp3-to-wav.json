@@ -67,11 +67,8 @@
       "src": ["general: lossy compression is not reversible"]
     },
     {
-      "text": "The ID3 tag with the title, artist and cover image is not copied into the WAV.",
-      "src": [
-        "packages/audio-core/src/wav.ts writeWav 44-byte header",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
+      "text": "The title, artist and album from the ID3 tag are copied into the WAV; the cover image is not.",
+      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
     }
   ],
   "sections": [

@@ -44,7 +44,7 @@
           "text": "O conjunto de caracteres é detectado no primeiro megabyte: marca de ordem de bytes, UTF-8 ou UTF-16, depois GB18030, Shift_JIS, Big5, EUC-KR ou Windows-1252."
         },
         {
-          "text": "Números comuns viram números. Zeros à esquerda (`007`), um sinal `+` e inteiros com mais de 15 dígitos permanecem como texto, preservando códigos, telefones e identificadores. Datas permanecem como texto."
+          "text": "Números comuns viram números. Zeros à esquerda (`007`), um sinal `+` e inteiros com mais de 15 dígitos permanecem como texto, preservando códigos, telefones e identificadores. Datas permanecem como texto quando Configurações › Região é Estados Unidos; com outra Região, datas e números escritos à maneira dela são lidos como tais."
         },
         {
           "text": "Abre até 1,048,576 linhas e 16,384 colunas, como no Excel. Quando o arquivo é maior, o app abre as primeiras linhas e avisa."
@@ -54,7 +54,7 @@
     {
       "h2": "Como o GladOffice salva um CSV",
       "paragraphs": [
-        "Salvar grava novamente como CSV: os valores exibidos da planilha ativa, em UTF-8 com marca de ordem de bytes e finais de linha do Windows, que o Excel lê corretamente. Se a pasta de trabalho tiver mais que valores simples (fórmulas, formatação ou outras planilhas), o app pergunta antes se deve manter CSV ou salvar como `.xlsx`.",
+        "Salvar grava novamente como CSV: os valores exibidos da planilha ativa, com o delimitador, o conjunto de caracteres e os finais de linha que o arquivo tinha. Se um novo caractere não couber nesse conjunto, o arquivo passa a UTF-8 e um aviso informa isso. Um CSV novo criado a partir de outro formato é UTF-8 com marca de ordem de bytes e finais de linha do Windows, que o Excel lê corretamente. Se a pasta de trabalho tiver mais que valores simples (fórmulas, formatação ou outras planilhas), o app pergunta antes se deve manter CSV ou salvar como `.xlsx`.",
         "Dados › De Texto/CSV importa um CSV para a seleção atual de outra pasta de trabalho, até 50,000 células."
       ]
     }

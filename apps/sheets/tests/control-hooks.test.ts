@@ -2,12 +2,17 @@
 // The workspace control's history and exports of a workbook (docs/spec/agent-rpc.md,
 // Workspace control): the QAT's Undo and Redo, File › Export PDF, Export CSV and
 // Export HTML.
+import { PDFDocument } from 'pdf-lib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { toSaveEdits } from '../src/renderer/edit-journal'
 import { activeSheetCsvRequest } from '../src/renderer/csv-export'
 import { activeSheetJsonRequest, workbookHtmlRequest } from '../src/renderer/table-export'
-import { activeSheetPdfRequest, type PageLayoutContext } from '../src/renderer/page-layout-actions'
+import {
+  activeSheetPdfRequest,
+  workbookSheets,
+  type PageLayoutContext,
+} from '../src/renderer/page-layout-actions'
 import type { ChromeActions } from '../src/chrome/types'
 import type { WorkbookExportPdfRequest } from '../src/shared/desktop-api'
 import { csvBytes } from '../src/web/bridge'
@@ -52,6 +57,7 @@ function appActions(f: ReturnType<typeof workbookFixture>): ChromeActions {
     undo: () => f.runtime.univerAPI.undo(),
     redo: () => f.runtime.univerAPI.redo(),
     pdfExportRequest: (sheet) => activeSheetPdfRequest(layout, sheet),
+    pdfSheets: async () => workbookSheets(layout),
     csvExportRequest: (format) => activeSheetCsvRequest(f.refs, format),
     htmlExportRequest: async () => workbookHtmlRequest(f.refs),
     // the fixture is loaded or not as it was made; a test may load it in full
@@ -208,6 +214,46 @@ describe('Sheets workspace control hooks', () => {
     await hooks.exportAs('pdf', { settings: { sheet: 'Total' } })
     expect((render.mock.calls.at(-1)![0] as WorkbookExportPdfRequest).html).toContain('grand')
     expect(f.workbook.getActiveSheet().getSheetName()).toBe('Data')
+  })
+
+  it('a PDF of the whole workbook holds its visible sheets in order and names the hidden ones', async () => {
+    vi.stubGlobal('document', {})
+    const f = fixture()
+    const sheet = (id: string) => f.workbook.getSheetBySheetId(id)!
+    sheet('total').getRange('B1').setValue('grand')
+    // each sheet on a page of its own width, two for the first
+    const pages = { ...writer }
+    pages.renderPdf = async ({ html }, onPage) => {
+      const pdf = await PDFDocument.create()
+      const total = html.includes('grand')
+      for (let at = 0; at < (total ? 1 : 2); at++) pdf.addPage([total ? 300 : 200, 400])
+      onPage?.(1, pdf.getPageCount())
+      return { bytes: await pdf.save() }
+    }
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      pages,
+      () => false,
+    )
+    const widths = async () => {
+      const file = await hooks.exportAs('pdf', { settings: { workbook: true }, onProgress })
+      const pdf = await PDFDocument.load(file.bytes)
+      return [file.notices, ...pdf.getPages().map((page) => page.getWidth())]
+    }
+    const onProgress = vi.fn()
+    f.workbook.setActiveSheet(sheet('total'))
+    expect(await widths()).toEqual([undefined, 200, 200, 300])
+    expect(onProgress).toHaveBeenLastCalledWith({ done: 1, total: 1 })
+    // the user is left on their own sheet
+    expect(f.workbook.getActiveSheet().getSheetName()).toBe('Total')
+    // an empty sheet prints no page, as in Excel, nor does one with its rows hidden
+    f.workbook.create('Empty', 40, 10)
+    expect(await widths()).toEqual([undefined, 200, 200, 300])
+    sheet('total').hideRows(0, 5)
+    expect(await widths()).toEqual([undefined, 200, 200])
+    f.workbook.setActiveSheet(sheet('data'))
+    sheet('total').hideSheet()
+    expect(await widths()).toEqual([['Hidden sheets are not in the PDF: Total'], 200, 200])
   })
 
   it('a PDF of a workbook without formulas prints at once, with no recalculation to wait for', async () => {

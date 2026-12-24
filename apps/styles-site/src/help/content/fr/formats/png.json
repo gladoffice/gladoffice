@@ -59,7 +59,7 @@
       "h2": "Ce que l’application Image fait avec PNG",
       "paragraphs": [
         "L’application Image ouvre PNG avec le décodeur du navigateur et l’enregistre sans perte, transparence comprise. Une nouvelle image est enregistrée en PNG sauf choix d’un autre format ; SVG, HEIC, JPEG XL et RAW d’appareil photo, ouverts mais non écrits par l’application, sont aussi enregistrés en PNG.",
-        "L’éditeur travaille en 8 bits par canal : un PNG 16 bits s’ouvre donc en 8 bits. Un PNG animé (APNG) affiche ses images avec leurs durées et une animation enregistrée en PNG est écrite en APNG. Enregistrer sous peut aussi réduire un PNG fixe à une palette de 256 à 16 couleurs pour l’alléger. Les blocs de texte et les profils colorimétriques ne sont pas conservés à l’enregistrement d’une image modifiée."
+        "L’éditeur travaille en 8 bits par canal : un PNG 16 bits s’ouvre donc en 8 bits. Un PNG animé (APNG) affiche ses images avec leurs durées et une animation enregistrée en PNG est écrite en APNG. Enregistrer sous peut aussi réduire un PNG fixe à une palette de 256 à 16 couleurs pour l’alléger. Quand vous enregistrez un PNG modifié, ses blocs de texte sont conservés et ses couleurs sont converties en sRGB sans le profil colorimétrique."
       ]
     }
   ],

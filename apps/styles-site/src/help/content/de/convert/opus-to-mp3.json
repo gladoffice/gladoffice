@@ -44,7 +44,7 @@
       "text": "Sprachnachrichten werden oft mit niedriger Bitrate codiert. Das MP3 ist daher selbst bei 96 kbit/s meist um ein Mehrfaches größer als die `.opus`-Datei."
     },
     {
-      "text": "Tags im Header `OpusTags` werden nicht übernommen."
+      "text": "Titel, Interpret und Album im Header `OpusTags` werden kopiert; ein Coverbild nicht."
     }
   ],
   "sections": [

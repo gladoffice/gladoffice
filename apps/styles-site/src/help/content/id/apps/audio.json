@@ -85,13 +85,13 @@
       "h2": "Menyimpan dan mengekspor",
       "list": [
         {
-          "text": "**WAV**: PCM tanpa kompresi, 16-bit atau 24-bit, dengan semua kanal dan laju sampel dokumen. Hanya format ini yang mempertahankan label sebagai titik isyarat yang dapat dibaca editor audio lain."
+          "text": "**WAV**: PCM tanpa kompresi, 16-bit atau 24-bit, dengan semua kanal dan laju sampel dokumen. Hanya format suara ini yang mempertahankan label sebagai titik isyarat yang dapat dibaca editor audio lain."
         },
         {
           "text": "**FLAC**: tanpa kehilangan data, 16-bit atau 24-bit. Simpan mempertahankan kedalaman bit berkas yang Anda buka, dan Simpan Sebagai menempatkan kedalaman bit tersebut di urutan pertama."
         },
         {
-          "text": "**MP3**: stereo pada 32, 44,1, atau 48 kHz. Di Simpan Sebagai, pilih laju bit dari 96 hingga 320 kbit/s; nilai awalnya 192."
+          "text": "**MP3**: stereo pada 32, 44,1, atau 48 kHz. Di Simpan Sebagai, pilih laju bit dari 96 hingga 320 kbit/s; nilai awalnya 192. Simpan pada MP3 yang dibuka mempertahankan laju sampelnya, dan suara mono tetap mono."
         },
         {
           "text": "**M4A**: AAC-LC pada 192 kbit/s, mono atau stereo, pada 44.1 atau 48 kHz."
@@ -103,7 +103,7 @@
           "text": "**Ogg Opus**: stereo pada 48 kHz. Di Simpan Sebagai, pilih laju bit dari 64 hingga 256 kbit/s; nilai awalnya 160."
         },
         {
-          "text": "Tidak ada format yang diberi judul, artis, album, atau gambar sampul: aplikasi hanya menulis suara. Berkas yang Anda buka dan simpan tanpa pengeditan ditulis kembali tanpa perubahan, beserta tag-nya."
+          "text": "WAV, FLAC, MP3, dan Ogg Opus mendapat judul, artis, album, dan tag teks lain dari berkas yang Anda buka; M4A tidak mendapat apa pun. Gambar sampul hanya dipertahankan dari FLAC ke FLAC atau MP3 ke MP3, dan pemberitahuan menyebutkan apa yang tidak disertakan. Berkas yang Anda buka dan simpan tanpa pengeditan ditulis kembali tanpa perubahan, beserta tag-nya."
         },
         {
           "text": "Berkas yang disimpan berisi campuran yang Anda dengar. Trek yang dibisukan tidak disertakan; jika mode solo aktif, hanya trek solo yang disertakan. Aplikasi menunjukkan jumlah trek yang tidak disertakan."
@@ -114,7 +114,7 @@
       "h2": "Dukungan browser",
       "paragraphs": [
         "Aplikasi Audio membuka berkas memakai decoder browser, kecuali WAV yang dibacanya sendiri. Berkas yang tidak dapat didekode browser menampilkan pesan \"Browser ini tidak dapat mendekode\" beserta nama berkas.",
-        "M4A dan Ogg Opus ditulis dengan pengode audio WebCodecs milik browser. Format yang tidak dapat ditulis, seperti M4A di Firefox atau di Chrome pada Linux, tidak muncul di Simpan Sebagai. WAV, FLAC, dan MP3 tetap tersedia.",
+        "Semua browser saat ini dapat menyimpan WAV, FLAC, MP3, dan M4A: jika browser tidak memiliki encoder AAC, seperti Firefox, aplikasi memakai encoder yang disertakan dengan GladOffice. Ogg Opus memerlukan pengode audio WebCodecs milik browser; jika tidak ada, Ogg Opus tidak muncul dalam daftar Simpan Sebagai.",
         "Sisipkan suara berjalan di WebAssembly sehingga berfungsi di semua browser terkini. Saat pertama digunakan, fitur ini mengunduh model ucapan (42 MB), data pelafalan Mandarin dan Inggris, dan satu suara dari situs GladOffice sendiri. Dialog menampilkan ukuran sebelum unduhan dimulai. Suara lain, masing-masing sekitar 0,5 MB, diunduh saat pertama kali dipilih. Setelah tersimpan di browser, berkas ini dapat digunakan tanpa koneksi."
       ]
     }

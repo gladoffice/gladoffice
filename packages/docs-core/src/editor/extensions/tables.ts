@@ -103,8 +103,8 @@ export const DocTable = Node.create({
       tblFixedLayout: { default: false },
       /** display only: an autofit table drawn at the grid Word saved, until AutoFit is chosen */
       tblDrawFixed: { default: false },
-      /** `borders` are the table style's: drawn, never saved as the table's own */
-      bordersFromStyle: { default: false },
+      /** the file's table has none of its own: `borders` are its style's, drawn, never saved */
+      noOwnBorders: { default: false },
       indentTwips: { default: null as number | null },
       tblStyleId: { default: null as string | null },
       tblLook: { default: null as Record<string, boolean> | null },

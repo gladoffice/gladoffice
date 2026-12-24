@@ -20,6 +20,7 @@ export interface PrintVisual {
   readonly heightPx: number
   /// the size `html` is laid out at, when hidden rows or columns made the frame smaller
   readonly drawn?: { readonly widthPx: number; readonly heightPx: number }
+  readonly keepsSize?: boolean
   readonly html: string
 }
 
@@ -87,6 +88,7 @@ export function snapshotPrintVisuals(
       offsetYPx: frame.marginY,
       widthPx: frame.width,
       heightPx: frame.height,
+      keepsSize: frame.visual.anchor?.editAs !== undefined,
       html: clone.outerHTML,
     })
   }

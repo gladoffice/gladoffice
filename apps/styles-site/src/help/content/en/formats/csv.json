@@ -64,8 +64,9 @@
           ]
         },
         {
-          "text": "Plain numbers become numbers. Leading zeros (`007`), a `+` sign and integers longer than 15 digits stay text, so codes, phone numbers and IDs survive. Dates stay text.",
+          "text": "Plain numbers become numbers. Leading zeros (`007`), a `+` sign and integers longer than 15 digits stay text, so codes, phone numbers and IDs survive. Dates stay text when Settings › Region is United States; with another Region, dates and numbers written as that Region writes them are read as such.",
           "src": [
+            "docs/spec/editors/spreadsheet.md › Region formats (CSV; not in en-US)",
             "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value",
             "packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"
           ]
@@ -82,11 +83,13 @@
     {
       "h2": "How GladOffice saves a CSV",
       "paragraphs": [
-        "Save writes the file back as CSV: the displayed values of the active sheet, in UTF-8 with a byte-order mark and Windows line endings, which Excel reads correctly. If the workbook has more than plain values (formulas, formatting, more sheets), the app first asks whether to keep CSV or save as `.xlsx`.",
+        "Save writes the file back as CSV: the displayed values of the active sheet, with the delimiter, character set and line endings the file had. If a new character does not fit that character set, the file becomes UTF-8 and a notice says so. A new CSV made from another format is UTF-8 with a byte-order mark and Windows line endings, which Excel reads correctly. If the workbook has more than plain values (formulas, formatting, more sheets), the app first asks whether to keep CSV or save as `.xlsx`.",
         "Data › From Text/CSV imports a CSV into the current selection of another workbook, up to 50,000 cells."
       ],
       "src": [
         "docs/spec/editors.md › Spreadsheet › CSV and TSV Save",
+        "apps/sheets/src/web/text-save.ts",
+        "apps/sheets/src/renderer/csv-source.ts",
         "apps/sheets/src/renderer/csv-export.ts csvFromDisplayRows",
         "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody appFromTextCsvTitle appCsvTooLarge"
       ]

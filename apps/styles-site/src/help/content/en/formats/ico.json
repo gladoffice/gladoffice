@@ -49,7 +49,7 @@
       "h2": "What the Image app does with ICO",
       "paragraphs": [
         "The Image app opens an ICO with the browser's own decoder. An icon with several sizes opens as one image: the size your browser chooses. You can edit it, and File › Save As with **PNG Image (.png)** gives a PNG with its transparency.",
-        "Save As **Windows Icon (.ico)** writes an ICO from any image: four PNG images at 16, 32, 48 and 256 px, each the image resized to fit its square, with the rest left transparent. File › Save of an opened icon writes it the same way."
+        "Save As **Windows Icon (.ico)** writes an ICO from any image: four PNG images at 16, 32, 48 and 256 px, each the image resized to fit its square, with the rest left transparent. File › Save of an opened icon writes the sizes it had, and larger ones if you enlarged the image."
       ],
       "src": [
         "apps/web/src/file-kind.ts picture",

@@ -17,7 +17,13 @@ A new field lists at least three heading levels, as Word's does, and more when t
 Update Table replaces the first table of contents (never a list of figures or tables, a `TOC` field
 with `\c` or `\a`) and retains a trailing page break. The field keeps its own instruction and right tab
 stop, and lists what the instruction names: the heading levels of `\o` and the styles of `\t`
-(for a name the file has no style of, as a localised Word writes it, the headings of that level);
+(for a name the file has no style of, as a localised Word writes it, the headings of that level).
+Levels of `\n` (all without a range) get no page number and no tab before it. With `\b` only the
+headings inside that bookmark are listed, its name read without regard to case; where it ends comes
+from the opened file, and one made in the editor holds its paragraph. The table stays as it is, with
+a message, when the bookmark is missing, has no end or covers only part of a heading, or the range of
+`\n` cannot be read. What Word lists for a heading only partly inside the bookmark was not checked:
+the refusal is our choice. The agent's `update_toc` and the CLI's `updateToc` do the same;
 missing headings or fields show the existing translated messages without mutation.
 Footnote and endnote insertion dispatch their existing callbacks. Citations use the
 engine formatter. A bibliography keeps its heading and lists the sources by author, then year, in the
@@ -67,6 +73,9 @@ Acceptance criteria:
 tab stop`, `Update Table lists the paragraphs of the styles the instruction names`
   (`apps/docs/tests/toc-update.test.ts`)
 - `Update Table takes the headings of the level when a named style is not in the file`
+- `Update Table writes no page number on the levels of the n switch`, `Update Table lists only the
+headings inside the bookmark of the b switch`, `Update Table leaves a table whose bookmark it cannot
+follow`
 - `References messages go to the status line, not a native alert`
 - `Docs Svelte References inserts notes citations and ordered bibliographies`
 - `Docs Svelte References creates every source type with trimmed unique tags`

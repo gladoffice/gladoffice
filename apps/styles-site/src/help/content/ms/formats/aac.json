@@ -52,7 +52,7 @@
       "h2": "Cara GladOffice mengendalikan AAC",
       "paragraphs": [
         "Aplikasi Audio membuka fail `.aac` setakat yang dapat dinyahkod oleh pelayar anda, tetapi tidak menulis fail `.aac` mentah. Apabila anda menyimpan fail AAC yang disunting, ia menjadi WAV dengan nama yang sama, dan fail asal tidak berubah.",
-        "Untuk mengekalkan bunyi AAC, pilih Fail › Simpan Sebagai… dan **Audio M4A, AAC**. Ini menulis AAC-LC pada 192 kbit/s dalam fail M4A, dalam pelayar yang mempunyai pengekod AAC. Firefox tidak mempunyainya."
+        "Untuk mengekalkan bunyi AAC, pilih Fail › Simpan Sebagai… dan **Audio M4A, AAC**. Ini menulis AAC-LC pada 192 kbit/s dalam fail M4A."
       ]
     }
   ],

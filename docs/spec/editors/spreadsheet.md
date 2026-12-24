@@ -1357,7 +1357,8 @@ never transferred away`; (`bridge-engine.test.ts`) `a workbook's archive crosses
 to the engine worker once per session, not per save`.
       - The save plan (`planWorkbookChanges`) and the Office compatibility repair
         (`repairPackage`) run in the engine worker (neither needs the DOM; the repair's
-        picture conversion uses `OffscreenCanvas`, which workers have). The plan reads
+        picture conversion uses `OffscreenCanvas`, which workers have), or in one of their
+        own when their code could not load there (shell.md, Idle preload). The plan reads
         the parts straight from the engine, with no copy at all; each finished step,
         and each engine call within one, still restarts the shell's capture timeout (at
         Excel's row limit the array-formula scan took 39 s and the row read 25 s in
@@ -1629,8 +1630,17 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       scroll (`ribbon-layout-page-setup.test.ts`, `charts are measured again before a print, as a
 filter resizes none`); a picture then reads its bytes again and the print waits for them, 15
       seconds at most (`print-visuals.test.ts`, `a print waits for a picture that is still loading,
-but not for ever`). A picture set to move but not size with the cells shrinks too, unlike in
-      Excel: a frame is measured by the lines under it, not by the size it had when they showed. A print area of hidden cells alone gets no page; with nothing left, Print
+but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `absolute`)
+      keeps its size, starts at the next line that prints when its own is hidden, and the paper
+      reaches as far as it does. Its size, on screen too, is measured once, when its rows are
+      loaded: what the file's markers span without the lines the file hides, as Excel saves the
+      end marker with those counted as nothing. An offset inside a hidden line is nothing too, and
+      a save writes it as 0, also for one moved by hand. On a sheet whose lines were changed before
+      it was first shown nothing is measured. Lines hidden, filtered out, inserted or given
+      another size later leave it, and a move or resize by hand writes markers that give it back
+      (`kept-visual-size.test.ts`). A save does the same for one nobody moved when its lines were
+      hidden, shown, filtered or resized, and leaves every other drawing as it is
+      (`kept-size-save.test.ts`). A print area of hidden cells alone gets no page; with nothing left, Print
       says there is nothing to print, and Export HTML writes the sheet's heading without a
       table. The 50,000-cell limit counts only the cells that print, for Export HTML too. Export CSV, Export TSV and
       Save As CSV, TSV or JSON keep hidden rows and columns, as Excel's CSV does: they carry

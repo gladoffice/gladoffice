@@ -89,7 +89,7 @@ export interface RibbonCommandContext {
   /// Opens one of the chrome's dialogs (Svelte; see src/chrome).
   openDialog: (dialog: ChromeDialog) => void
   openRecommendedCharts: () => void
-  setPendingEdits: (count: number) => void
+  setPendingEdits: (count: number, place: string) => void
   visualContext: () => VisualActionContext
   dataToolsContext: () => DataToolsContext
   pivotContext: () => PivotActionContext
@@ -327,7 +327,7 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         ctx.setMessage(t('appWorkbookProtectedWithPassword'))
         return
       }
-      ctx.setPendingEdits(journalSize(state.editJournal))
+      ctx.setPendingEdits(journalSize(state.editJournal), 'the protection of the workbook')
       ctx.setMessage(
         !current ? t('appWorkbookProtectionWillWrite') : t('appWorkbookProtectionWillRemove'),
       )

@@ -327,14 +327,9 @@ export async function pdfLossWarnings(
       : []
   }
   const { pdfConversionLosses } = await import('@gladoffice/pdf/headless')
-  const { annotations, fields, choices } = await pdfConversionLosses(bytes, password)
+  const { annotations, fields } = await pdfConversionLosses(bytes, password)
   const types = Object.entries(annotations)
   const dropped = types.reduce((sum, [, count]) => sum + count, 0)
-  const said = [
-    fields &&
-      `${fields} form field(s) become plain text: their values stay, without their field names`,
-    choices && `${choices} dropdown or list field(s) are dropped with their chosen values`,
-  ].filter(Boolean)
   return [
     ...notes.map((message) => ({ code: 'conversion_note', message })),
     ...(dropped
@@ -345,17 +340,26 @@ export async function pdfLossWarnings(
           },
         ]
       : []),
-    ...(said.length ? [{ code: 'form_fields_flattened', message: said.join('; ') }] : []),
+    ...(fields
+      ? [
+          {
+            code: 'form_fields_flattened',
+            message: `${fields} form field(s) become plain text: their values stay, without their field names`,
+          },
+        ]
+      : []),
   ]
 }
 
 export async function convertPdf(
-  bytes: Uint8Array,
+  input: Uint8Array,
   target: PdfTarget,
   opts: { password?: string; onProgress?: (page: number, total: number) => void },
 ): Promise<PdfConvertOutcome> {
   const pdfium = await loadPdfium()
-  await assertPdfExportable(bytes, opts.password)
+  await assertPdfExportable(input, opts.password)
+  const { withShownFields } = await import('@gladoffice/pdf/headless')
+  const bytes = await withShownFields(input, opts.password)
   const engine = ocr()
   const convertOpts = {
     pdfium,

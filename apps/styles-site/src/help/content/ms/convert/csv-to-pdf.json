@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Tanpa tetapan halaman, PDF ialah A4 potret pada 100 %, tanpa garis grid, kerana CSV tidak mengandungi persediaan halaman."
+      "text": "Tanpa tetapan halaman, PDF ialah potret pada 100 % di atas kertas Rantau anda, Letter atau A4, tanpa garis grid, kerana CSV tidak mengandungi persediaan halaman."
     },
     {
       "text": "Lajur mengekalkan lebar helaian, jadi teks yang lebih panjang daripada lajurnya dipotong pada sel berisi seterusnya. Lebarkan lajur tersebut sebelum mengeksport."

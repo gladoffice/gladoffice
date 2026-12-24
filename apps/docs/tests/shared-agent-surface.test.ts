@@ -5,7 +5,9 @@ import { NodeSelection } from '@tiptap/pm/state'
 import { closeHistory } from '@tiptap/pm/history'
 import type { AgentContext, Reply, ToolExecution } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { NOBODYS } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools'
+import { editorEdits } from './helpers/editor-edits'
 import { createDocsAgentSurface, type DocsAgentOptions } from '../src/renderer/ai/agent-surface'
 import { withLibrarySources } from '../src/renderer/ai/library-tools'
 import { createDocsAgentQueue } from '../src/renderer/ai/agent-queue'
@@ -83,6 +85,7 @@ function fixture(overrides: Partial<DocsAgentOptions> = {}) {
   const adapter = createDocsAgentSurface({
     getEditor: () => editor,
     getSourceGeneration: () => state.source,
+    edits: editorEdits(editor),
     editable: () => state.editable,
     getNumIds: () => ({ bullet: null, ordered: null }),
     ...overrides,
@@ -95,10 +98,15 @@ function fixture(overrides: Partial<DocsAgentOptions> = {}) {
   let counter = 0
   const inspect = async (selectionId?: string) =>
     value(await surface.inspect(selectionId ? { selectionId } : {}))
-  const begin = async (selectionId?: string, runId = 'run-1', attachmentIds: string[] = []) =>
+  const begin = async (selectionId?: string, runId = 'run-1', attachmentIds: string[] = []) => {
+    await inspect()
     value(await surface.beginRun({ runId, attachmentIds, ...(selectionId ? { selectionId } : {}) }))
-  const call = (name: string, input: Record<string, unknown>, runId = 'run-1') =>
-    surface.execute({ runId, call: { id: `tool-${++counter}`, name, input } })
+  }
+  const call = (name: string, input: Record<string, unknown>, runId = 'run-1', turn?: number) =>
+    surface.execute({
+      runId,
+      call: { id: `tool-${++counter}`, name, input, ...(turn === undefined ? {} : { turn }) },
+    })
   const replace = (index: number, text: string, runId = 'run-1') =>
     call(
       'replace_blocks',
@@ -142,22 +150,28 @@ describe('Docs shared agent surface', () => {
   })
 
   // docs/spec/docs-shared-agent.md, Edits by block index
-  it('an edit by block index after the user changed the blocks is refused until the model reads again', async () => {
+  it('an edit after the user changed the blocks is refused with them, then goes through', async () => {
     const f = fixture()
-    await f.inspect()
     await f.begin()
     value(await f.replace(0, 'AI first.'))
     // the run's own edits never count as a change by the user
     value(await f.replace(1, 'AI second.'))
-    // the user inserts a paragraph at the top: block 1 is now another paragraph
+    // the user inserts a paragraph at the top: it gets a number of its own
     f.editor.commands.insertContentAt(0, paragraph('Typed by the user.'))
-    const refused = await f.replace(1, 'Overwrites the wrong block.')
+    const over = (index: number, html: string, turn: number) =>
+      f.call(
+        'replace_blocks',
+        { startBlockIndex: index, endBlockIndex: index, html },
+        'run-1',
+        turn,
+      )
+    const refused = await over(1, '<p>Overwrites the wrong block.</p>', 3)
     expect(refused).toMatchObject({ ok: false, code: 'stale' })
-    expect(!refused.ok && refused.message).toContain('read')
+    expect(!refused.ok && refused.message).toContain('+ block 3: <p>Typed by the user.</p>')
     expect(f.text(1)).toBe('AI first.')
-    // reading the blocks again allows the edit
-    value(await f.call('read_blocks', { startBlockIndex: 0, endBlockIndex: 3 }))
-    value(await f.replace(2, 'AI second, again.'))
+    // written before the refusal was read: it knows no more than the first
+    expect(await over(1, '<p>Overwrites it too.</p>', 3)).toMatchObject({ code: 'stale' })
+    value(await over(1, '<p>AI second, again.</p>', 4))
     expect(f.text(0)).toBe('Typed by the user.')
     expect(f.text(2)).toBe('AI second, again.')
   })
@@ -439,7 +453,7 @@ describe('Docs shared agent surface', () => {
     expect(f.text(0)).toBe('Manual Alpha original.')
   })
 
-  it('a captured selection follows manual edits made before and between tool calls', async () => {
+  it('words typed in the captured selection are named before it is replaced, and it follows them', async () => {
     const f = fixture()
     // "Beta" in the second paragraph
     f.editor.commands.setTextSelection({ from: 18, to: 22 })
@@ -450,7 +464,11 @@ describe('Docs shared agent surface', () => {
     // the user types at the start of the selected text while the model thinks
     f.editor.commands.insertContentAt(24, 'XX')
     expect(f.text(1)).toBe('XXBeta original.')
-    value(await f.call('replace_selection', { html: 'Gamma' }))
+    const refused = await f.call('replace_selection', { html: 'Gamma' }, 'run-1', 2)
+    expect(refused).toMatchObject({ ok: false, code: 'stale' })
+    expect(!refused.ok && refused.message).toContain('XXBeta original.')
+    expect(f.text(1)).toBe('XXBeta original.')
+    value(await f.call('replace_selection', { html: 'Gamma' }, 'run-1', 3))
     expect(f.text(0)).toBe('Typed Alpha original.')
     expect(f.text(1)).toBe('XXGamma original.')
   })
@@ -508,6 +526,7 @@ describe('Docs shared agent surface', () => {
     f.adapter.releaseSelection(selection.id)
     for (let i = 0; i < 65; i++) value(f.adapter.captureSelection())
     f.editor.commands.insertContentAt(1, 'Typed ')
+    value(await f.call('read_blocks', { startBlockIndex: 0, endBlockIndex: 2 }))
     value(await f.call('replace_selection', { html: 'Gamma' }))
     expect(f.text(0)).toBe('Typed Alpha original.')
     expect(f.text(1)).toBe('Gamma original.')
@@ -653,9 +672,8 @@ describe('Docs shared agent surface', () => {
     })
     const repaginate = (page: string) => {
       const tr = f.editor.state.tr
-      const heading = { text: 'Gamma', level: 1, pos: 0 }
-      if (applyTocPageDisplays(f.editor.state.doc, tr, [heading], [page])) {
-        tr.setMeta('addToHistory', false)
+      if (applyTocPageDisplays(tr, new Map([[0, 1]]), () => page)) {
+        tr.setMeta('addToHistory', false).setMeta(NOBODYS, 'page numbers after layout')
         f.editor.view.dispatch(tr)
       }
     }
@@ -950,10 +968,10 @@ describe('library pictures and SVG assets (agent-editors.md)', () => {
     const f = fixture()
     await f.begin()
     value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 0, altText: 'A' }))
-    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 1, altText: 'B' }))
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 3, altText: 'B' }))
     let release!: () => void
     library.gate = new Promise((done) => (release = done))
-    const pending = f.call('replace_picture', { blockIndex: 1, name: 'lake.png' })
+    const pending = f.call('replace_picture', { blockIndex: 3, name: 'lake.png' })
     await Promise.resolve()
     // B moves before A
     const { doc } = f.editor.state

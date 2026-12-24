@@ -258,7 +258,6 @@ export default {
   'dialogs.extract.remove': 'Hapus halaman dari dokumen ini setelah diekstrak',
   'dialogs.extract.submit': 'Ekstrak…',
   'dialogs.extract.notCopied': 'Tidak disalin dari aslinya: {parts}',
-  'dialogs.extract.pageLabels': 'Label halaman',
   'dialogs.extract.tags': 'Tag',
   'dialogs.replace.title': 'Ganti halaman',
   'dialogs.replace.file': 'File pengganti',
@@ -618,6 +617,8 @@ export default {
   'forms.signatureHint':
     'Seret untuk menempatkan bidang tanda tangan kosong; tandatangani dengan Lindungi ▸ Tanda tangani.',
   'forms.name': 'Nama',
+  'forms.nameTaken': 'Bidang lain sudah bernama “{name}”. Pilih nama yang berbeda.',
+  'forms.nameDot': 'Nama bidang tidak boleh mengandung titik.',
   'forms.tooltip': 'Teks petunjuk',
   'forms.tooltipSigned':
     'PDF ini ditandatangani secara digital. Mengubah teks petunjuk bidang akan membatalkan tanda tangannya, sehingga teks petunjuk tidak diubah.',

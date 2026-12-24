@@ -7,10 +7,13 @@
 import {
   FIELD,
   FIELD_FLAG,
+  freeName,
   readFields,
+  renamedTo,
   type FieldPatch,
   type FieldSpec,
 } from '../../engine/pdfium/forms';
+import { isPdfError } from '../../engine/errors';
 import type { PdfDocument } from '../../engine/pdfium/document';
 import type { Rect } from '../../engine/pdfium/links';
 import { PdfAgentFailure } from './agent-failure';
@@ -84,6 +87,16 @@ function target(input: Record<string, unknown>, doc: PdfDocument, pageCount: num
   return { index, field };
 }
 
+/** In the app the engine's own refusal is a dialog, which the assistant does not see. */
+function checkName(check: () => unknown): void {
+  try {
+    check();
+  } catch (error) {
+    if (!isPdfError(error, 'NAME_TAKEN') && !isPdfError(error, 'NAME_DOT')) throw error;
+    throw new PdfAgentFailure('invalid', `${error.message}.`);
+  }
+}
+
 export type FieldEdit =
   | { kind: 'create'; pageIndex: number; spec: FieldSpec }
   | { kind: 'signature'; pageIndex: number; rect: Rect; name?: string }
@@ -121,9 +134,11 @@ export const PDF_FIELD_EDIT_OPS: readonly SharedPdfOp<FieldEdit>[] = [
       ['name', 'tooltip', 'options', 'value', 'exportValue', 'fontSize', 'maxLength', ...FLAG_KEYS],
     ),
     needs: ['modify', 'annotate'],
-    prepare(input, { pageCount }) {
+    prepare(input, { doc, pageCount }) {
       const index = pageIndex(input.page, pageCount);
       const type = TYPES[input.type as keyof typeof TYPES];
+      const given = (input.name as string | undefined)?.trim();
+      if (given) checkName(() => freeName(doc, given, type));
       const rect = validRect(input.rect as Rect);
       const choice = type === FIELD.COMBOBOX || type === FIELD.LISTBOX;
       const toggle = type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON;
@@ -214,6 +229,9 @@ export const PDF_FIELD_EDIT_OPS: readonly SharedPdfOp<FieldEdit>[] = [
       const { index, field } = target(input, doc, pageCount);
       if (Object.keys(input).length === 3)
         throw new PdfAgentFailure('invalid', 'Name at least one property to change.');
+      const { newName } = input;
+      if (typeof newName === 'string' && newName.trim())
+        checkName(() => renamedTo(doc, index, field.index, newName));
       if (input.options && field.type !== FIELD.COMBOBOX && field.type !== FIELD.LISTBOX)
         throw new PdfAgentFailure('invalid', 'Only dropdown and list fields have choices.');
       if (input.maxLength !== undefined && field.type !== FIELD.TEXTFIELD)

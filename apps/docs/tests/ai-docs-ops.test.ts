@@ -374,6 +374,7 @@ describe('changeCase', () => {
   it('a partial selection changes only the selected characters', async () => {
     const f = fixture([paragraph('keep this lower')])
     f.editor.commands.setTextSelection({ from: 6, to: 10 })
+    await f.adapter.surface.inspect({})
     value(
       await f.adapter.surface.beginRun({
         runId: 'sel',
@@ -410,8 +411,8 @@ describe('insert_break', () => {
     expect(f.editor.state.doc.child(1).textContent).toBe(' Second part.')
     expect(f.editor.state.doc.child(1).attrs.pageBreakBefore).toBe(true)
     await f.call('get_document_context', {})
-    await f.call('insert_break', { blockIndex: 2, kind: 'column', afterText: 'Column one.' })
-    await f.call('insert_break', { blockIndex: 2, kind: 'line' })
+    await f.call('insert_break', { blockIndex: 1, kind: 'column', afterText: 'Column one.' })
+    await f.call('insert_break', { blockIndex: 1, kind: 'line' })
     const breaks: Array<Record<string, unknown>> = []
     f.editor.state.doc.child(2).forEach((node) => {
       if (node.type.name === 'hardBreak') breaks.push(node.attrs)
@@ -419,7 +420,7 @@ describe('insert_break', () => {
     expect(breaks).toHaveLength(2)
     expect(breaks[0]).toMatchObject({ colBreak: true })
     expect(breaks[1]).toMatchObject({ colBreak: false, pageBreak: false })
-    const bad = await f.call('insert_break', { blockIndex: 2, kind: 'section' })
+    const bad = await f.call('insert_break', { blockIndex: 1, kind: 'section' })
     expect(bad.isError).toBe(true)
     expect(await f.undo()).toBe('undone')
     expect(f.editor.getJSON()).toEqual(before)

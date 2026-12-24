@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Le tabulazioni tra campi diventano virgole."
+      "text": "Le tabulazioni tra campi diventano virgole, oppure punti e virgola se la tua Regione scrive i decimali con la virgola."
     },
     {
       "text": "Le righe terminano con interruzioni Windows (CRLF), qualunque cosa usasse il TSV."

@@ -119,7 +119,6 @@ function store(doc: OpenDocument, b: Boundary, xml: string): void {
     doc.editor.view.dispatch(
       doc.editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, genXml }),
     )
-    doc.mods.tools.markDocSeen(doc.editor)
     return
   }
   doc.side.sectPr.set(b.docxIndex!, xml)
@@ -169,7 +168,6 @@ export function pageSetupAccess(doc: OpenDocument): AiPageSetupAccess {
           ? { ...owner.boundary, pmIndex: owner.boundary.pmIndex + 1 }
           : owner.boundary
       store(doc, shifted, applySectionStartType(owner.boundary.xml, type))
-      doc.mods.tools.markDocSeen(doc.editor)
       return null
     },
   }

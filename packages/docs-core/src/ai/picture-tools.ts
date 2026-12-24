@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { AgentToolDef } from '../shared/ipc'
+import { blockNumber } from './block-numbers'
 import type { CropRect } from '../editor/image-actions'
 import { runPicturesIn, runPictureView } from '../editor/run-picture'
 
@@ -76,10 +77,11 @@ export function pictureBlock(
   if (node.type.name === 'docProtected' && node.attrs.blockType === 'image')
     return { node, pos, attrs: node.attrs }
   const runs = runPicturesIn(node, pos)
-  if (!runs.length) return { error: `block ${blockIndex} is not a picture` }
+  const number = blockNumber(doc, Number(blockIndex))
+  if (!runs.length) return { error: `block ${number} is not a picture` }
   const run = runs[Number(pictureIndex ?? 0)]
   if (!run || !Number.isInteger(pictureIndex ?? 0))
-    return { error: `block ${blockIndex} has no picture ${pictureIndex ?? 0}` }
+    return { error: `block ${number} has no picture ${pictureIndex ?? 0}` }
   return { ...run, attrs: runPictureView(run.node.attrs) }
 }
 

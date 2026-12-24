@@ -37,7 +37,7 @@
       "text": "Las imágenes cuyo lado mayor supera los 4096 píxeles se reducen a 4096."
     },
     {
-      "text": "No se copian etiquetas TIFF como resolución (ppp), EXIF y perfiles de color."
+      "text": "No se copian etiquetas TIFF como resolución (ppp) y EXIF; sí los datos XMP y un perfil de color RGB."
     }
   ],
   "sections": [

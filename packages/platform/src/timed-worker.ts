@@ -14,6 +14,7 @@
  * to load) the same function runs inline; the callers' own size checks still apply. A call
  * that moved buffers to a worker that then fails is refused: its caller has the input.
  */
+import { isStaleChunkError } from './stale-chunk'
 
 /** What the page needs of a Worker; tests pass a fake. */
 export interface WorkerLike {
@@ -212,7 +213,10 @@ export function createTimedWorker<Request, Response>(
       const entry = take(reply.id)
       if (!entry) return
       if (reply.ok) entry.resolve(reply.value)
-      else entry.reject(Object.assign(new Error(reply.message), reply.fields, { name: reply.name }))
+      else {
+        if (isStaleChunkError(reply.message) && !pending.size) stop()
+        entry.reject(Object.assign(new Error(reply.message), reply.fields, { name: reply.name }))
+      }
     }
     own.onerror = (event: ErrorEvent) => {
       event.preventDefault()

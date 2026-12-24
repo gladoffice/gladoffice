@@ -148,6 +148,7 @@ describe('recognizeText', () => {
   it("the Image tab's surface reads in the chosen language and English, else the interface language's", async () => {
     const doc = picture()
     const surface = tab(doc)
+    await surface.inspect({})
     await surface.beginRun({ runId: 'r1', attachmentIds: [] })
     const apply = (ops: unknown[]) =>
       surface.execute({
@@ -166,6 +167,7 @@ describe('recognizeText', () => {
   it('reports each tenth of a stage to keep the call alive, and a Stop between the lines rolls back', async () => {
     const doc = picture()
     const surface = tab(doc)
+    await surface.inspect({})
     await surface.beginRun({ runId: 'r1', attachmentIds: [] })
     const reports: unknown[] = []
     engine.recognized = () => void surface.endRun({ runId: 'r1' })

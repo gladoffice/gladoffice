@@ -23,7 +23,8 @@ export async function runOperation<Name extends OperationName>(
 ): Promise<Uint8Array> {
   const long = name === 'nup' || name === 'splitGrid';
   // what is inserted can be large where the document is not
-  const shared = bytes.length < SMALL && name !== 'insert' ? null : await openDocumentWorker(long);
+  const small = bytes.length < SMALL && name !== 'insert' && name !== 'replace';
+  const shared = small ? null : await openDocumentWorker(long);
   assertCurrent();
   if (shared) {
     const { worker } = shared;

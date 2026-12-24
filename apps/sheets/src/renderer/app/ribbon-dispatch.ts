@@ -50,7 +50,7 @@ export interface RibbonDispatchDeps {
   >
   readonly chrome: SheetsChrome
   readonly visualContext: () => VisualActionContext
-  readonly setPendingEdits: (count: number) => void
+  readonly setPendingEdits: (count: number, place: string) => void
   readonly dataToolsContext: () => DataToolsContext
   readonly pivotContext: () => PivotActionContext
   readonly pageLayoutContext: () => PageLayoutContext

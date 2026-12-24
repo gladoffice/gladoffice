@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Les dates sont lues comme texte et gardent leur forme exacte."
+      "text": "Les dates ne deviennent des dates que si elles sont écrites comme le fait votre Région des Paramètres ; avec États-Unis, elles restent du texte."
     },
     {
-      "text": "Les nombres à virgule décimale, comme `3,14`, restent du texte."
+      "text": "Les nombres à virgule décimale, comme `3,14`, restent du texte sauf si votre Région les écrit ainsi."
     },
     {
       "text": "Les lignes au-delà de 1,048,576 ne sont pas ouvertes, et l’application vous le signale."

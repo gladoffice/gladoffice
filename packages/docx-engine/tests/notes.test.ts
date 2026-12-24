@@ -207,7 +207,7 @@ describe('footnotes / endnotes', () => {
       '<w:r><w:rPr><w:b/><w:color w:val="C00000"/></w:rPr><w:t>加粗红字脚注</w:t></w:r></w:p></w:footnote>' +
       '</w:footnotes>'
     const bytes = await buildDocx({
-      bodyXml: FOOTNOTE_P,
+      bodyXml: FOOTNOTE_P + '<w:p><w:r><w:footnoteReference w:id="3"/></w:r></w:p>',
       extraRels: FOOTNOTES_REL,
       extraParts: [
         {

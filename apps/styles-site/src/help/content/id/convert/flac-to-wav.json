@@ -37,7 +37,7 @@
       "text": "WAV berukuran sekitar dua kali FLAC, sering lebih besar lagi."
     },
     {
-      "text": "Tag dan gambar sampul tidak disalin ke WAV."
+      "text": "Judul, artis, dan album disalin ke WAV; gambar sampul tidak."
     },
     {
       "text": "Simpan Sebagai membaca kedalaman bit dari header FLAC dan menempatkannya di urutan pertama. FLAC 24-bit langsung menawarkan **Audio WAV, 24-bit**."

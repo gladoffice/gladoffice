@@ -127,6 +127,7 @@ describe('interactive element ops', () => {
       return reply.value
     }
     const before = serializeDoc(editor.doc)
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const result = value(
       await agent.execute({
