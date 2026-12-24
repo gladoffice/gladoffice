@@ -1038,18 +1038,18 @@ text is not text. Headers and footers are neither refreshed nor written.
   control shows it, is touched (so deleting one of two controls without a `w:id` does not make
   the other an edit); every other control, and every store, is left byte for byte, but for the
   save's own time and revision stamp in the core properties. The changed controls of one node write their text into it
-  and keep their binding when all of them were plain at open and are plain now, none lies in a
-  tracked insertion, deletion or move, none is new since the open, all have the same text, and
-  that text has no line break unless the control is multi-line. All controls bound to that node
+  and keep their binding when none was other than plain at open and all are plain now, none lies in
+  a tracked insertion, deletion or move, all have the same text, and that text has no line break
+  unless the control is multi-line. A pasted copy counts as the others do; a control that still
+  shows the old value is no edit and does not stand in the way. All controls bound to that node
   then show the new value when the file is opened again, in GladOffice and in Word. Each save
   compares with the file as it was opened, so it writes what the document shows then.
 - Fail-safe: any other changed control drops its `w:dataBinding` and keeps its text, and its
   node keeps its value: an edit across a tracked change (the editor splits a control around
-  one, so its parts are new controls), a control of an unread node or path, a date, list or
+  one), a control of an unread node or path, a date, list or
   check box, edits of one node that disagree, and a store the save writes from its other
   options (the bibliography sources) or that Document Properties writes after the save (the
-  core and extended properties, when the dialog changed them). A pasted copy of a bound
-  control is new, so it keeps its text and drops its binding. An edit that removes the control
+  core and extended properties, when the dialog changed them). An edit that removes the control
   keeps its text as plain text; typing over the whole value of an inline control keeps the
   control (`InlineSdtMark`).
 - Not done: a repeating section (`w15:repeatingSection`) is not expanded; check boxes, dates and

@@ -77,7 +77,8 @@ a paste in another document makes a tracked insertion.
 A pasted block is a new block, with new revision ids. After a cut, notes, comments and
 bookmarks keep their names, so a cut footnote or comment survives its paste. What the
 document still holds when the paste arrives (after a copy, a second paste, or a cut that
-Track Changes only marked) is not held twice:
+Track Changes only marked) is not held twice; what the paste replaces is no longer held, unless
+Track Changes keeps it:
 
 - a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
   body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
@@ -140,6 +141,10 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs paste in a header brings the text of a content control, not its id`
 - `Docs paste of a copy inside a bound control writes its new text to what it is bound to`
 - `Docs a copy of a bound control stays bound when the original is changed`
+- `Docs a bound control changed and then copied or cut keeps its binding and writes its value`
+- `Docs a changed copy of a bound control writes its value; copies that disagree lose the binding`
+- `Docs paste of a control or table over itself keeps its ids`
+- `Docs paste of a control over itself under Track Changes gives the new one no id`
 - `Docs paste of a copied item makes an item of the same repeating section, or a section of its own`
 - `Docs paste of a copied note under Track Changes marks no other note`
 - `Docs paste of a copied table inside another table leaves that one whole`

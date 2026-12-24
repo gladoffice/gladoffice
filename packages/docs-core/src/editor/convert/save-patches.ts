@@ -76,11 +76,9 @@ export function asDrawn(image: NewImage, attrs: Attrs): NewImage {
   if (align) image.align = align
   const wrap = attrs.imageWrap as ImageWrap | null
   if (wrap) image.wrap = wrap
-  const relativeTo = (attrs.imageRelV as 'page' | 'margin' | null) ?? undefined
   const offsets = offsetsOf(attrs)
-  // the engine writes one base for both axes
-  if (offsets && (attrs.imageRelH ?? undefined) === relativeTo)
-    image.posOffsetEmu = { ...offsets, relativeTo }
+  const bases = { relH: attrs.imageRelH ?? undefined, relV: attrs.imageRelV ?? undefined }
+  if (offsets) image.posOffsetEmu = { ...offsets, ...bases }
   if (attrs.imageZOrder != null) image.zOrder = Number(attrs.imageZOrder)
   if (attrs.imageRotDeg) image.rotDeg = Number(attrs.imageRotDeg)
   if (attrs.imageFlipH) image.flipH = true

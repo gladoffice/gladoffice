@@ -56,7 +56,7 @@ import { syncLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
 import { syncMarginAnnotations } from '@gladoffice/docs-core/editor/margin-annotations'
 import { bumpHfProbeFontEpoch } from '@gladoffice/docs-core/editor/hf-dom'
 import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
-import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
+import { tocTargets } from '@gladoffice/docs-core/editor/toc-field'
 import { setBodyFieldResults } from '@gladoffice/docs-core/editor/layout-field-decos'
 import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { NO_LAYOUT_FIELDS, passLayoutFields } from './layout-fields-pass'
@@ -546,18 +546,17 @@ export function mountPagination(context: PaginationContext): () => void {
     if (editor && dirtyRef.current && slices.length > 0) {
       const nums = secList ? pageNumbers(slices, secList) : slices.map((_, n) => n + 1)
       const byEl = new Map(blocks.filter((b) => b.el).map((b) => [b.el as HTMLElement, b.top]))
-      const headings = collectHeadings(editor.state.doc, editor.storage.listNumbering?.styles)
       // formatted with the owning section's pgNumType, like the header/footer numbers
-      const displays = headings.map((h) => {
-        const dom = editor.view.nodeDOM(h.pos) as HTMLElement | null
+      const displayAt = (pos: number) => {
+        const dom = editor.view.nodeDOM(pos) as HTMLElement | null
         const top = dom ? byEl.get(dom) : undefined
         if (top === undefined) return undefined
         const idx = Math.min(Math.max(pageAt(slices, top + 1), 1), nums.length)
         const fmt = secList?.[Math.min(slices[idx - 1].section, secList.length - 1)]?.pageNumberFmt
         return formatPageNumber(nums[idx - 1] ?? idx, fmt)
-      })
+      }
       const tr = editor.state.tr
-      if (applyTocPageDisplays(editor.state.doc, tr, headings, displays)) {
+      if (applyTocPageDisplays(tr, tocTargets(editor, doc?.parsed.blocks ?? []), displayAt)) {
         tr.setMeta('addToHistory', false)
         editor.view.dispatch(tr)
       }

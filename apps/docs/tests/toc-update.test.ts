@@ -72,6 +72,11 @@ it('Update Table writes no page number on the levels of the n switch', async () 
   // a quoted separator is no switch
   const quoted = await updated(body(' TOC \\o "1-3" \\p "\\n" '), () => [4, 5, 6])
   expect(quoted.lines).toEqual(['TOC1 One4', 'TOC2 Two5', 'TOC3 Three6'])
+  // Word needs no space around an argument, nor small letters
+  for (const code of [' TOC \\n "2-3"\\o"1-3" ', ' TOC \\O "1-3" \\N 2-3 ', ' TOC \\n "2 - 3" ']) {
+    const { lines } = await updated(body(code), () => [4, 5, 6])
+    expect(lines, code).toEqual(['TOC1 One4', 'TOC2 Two', 'TOC3 Three'])
+  }
   const odd = await updated(body(' TOC \\o "1-3" \\n "x" '), () => [4, 5, 6])
   expect(odd.result).toBe('ribbonTocFieldUnread')
   expect(odd.xml).toContain('Old')

@@ -293,12 +293,12 @@ export const writeDataBindings: DocumentPass = async (xml, pkg) => {
   const written = new Map<Store, Control[]>()
   for (const [node, edited] of byNode) {
     const text = edited[0]!.text
-    // a part of a control in a tracked change, a control new since the open (the editor splits
-    // a control around a tracked change), or two edits of one node that disagree: none of them
-    // is the value
+    // a part of a control in a tracked change (the editor splits a control around one), or two
+    // edits of one node that disagree: none of them is the value. A pasted copy is new since the
+    // open and counts as the others do
     const writable = edited.every(
       (c) =>
-        opened.get(c.key)?.plain &&
+        opened.get(c.key)?.plain !== false &&
         c.plain &&
         !c.revised &&
         c.text === text &&

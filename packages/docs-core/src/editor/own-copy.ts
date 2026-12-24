@@ -120,6 +120,7 @@ export function moveBookmarks(tr: Transaction, content: Fragment, at: number): v
 export function ownCopy(
   view: EditorView,
   copyBody: (kind: WithBody, id: string, rename: Rename) => string | null,
+  tracked: boolean,
 ): Slice | null {
   const copy = namedCopy(view)
   if (!copy) return null
@@ -132,7 +133,9 @@ export function ownCopy(
   const names = new Map<string, string | null>()
   const held = new Set<string>()
   const filled = filledBookmarks(content)
-  view.state.doc.descendants((node) => {
+  // what the paste takes the place of is not held; Track Changes keeps it, marked
+  const { doc } = tracked ? view.state : view.state.tr.deleteSelection()
+  doc.descendants((node) => {
     renewed(node, (kind, name) => {
       const cut = kind === 'bookmark' && !node.childCount && filled.has(name)
       if (!cut) held.add(kind + name)
@@ -162,7 +165,7 @@ export function ownCopy(
       block.type.name === 'docTable' &&
       $from.depth <= 1 &&
       docxIndex !== null &&
-      !view.state.doc.children.some(({ attrs }) => attrs.docxIndex === docxIndex) &&
+      !doc.children.some(({ attrs }) => attrs.docxIndex === docxIndex) &&
       !sdtShell?.includes('"group":')
     return mapNodes(Fragment.from(block), (node) => renewed(node, rename, inPlace)).firstChild!
   })

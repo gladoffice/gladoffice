@@ -156,6 +156,19 @@ describe('the frame of a picture block', () => {
     })
   })
 
+  it('a dragged picture block with a base of its own for each axis is copied where it is', async () => {
+    const { editor, parsed } = await open(
+      anchored('relativeFrom="margin"><wp:align>center</wp:align>', offset('margin', 50)),
+    )
+    drag(editor, { left: COLUMN + 200, dx: 40, dy: 10 })
+    const place = { h: ['column', 240], v: ['margin', 60] }
+    expect(await savedAnchor(editor, parsed)).toEqual(place)
+    const { pos, attrs } = picture(editor)
+    const copied = { ...attrs, docxIndex: null, copyOf: attrs.docxIndex }
+    editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, copied))
+    expect(await savedAnchor(editor, parsed)).toEqual(place)
+  })
+
   it('a locked picture block aligned in the margin is dragged from where it is drawn', async () => {
     const align = (value: string) => `relativeFrom="margin"><wp:align>${value}</wp:align>`
     const { editor, parsed } = await open(

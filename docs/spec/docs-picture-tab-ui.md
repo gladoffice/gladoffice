@@ -194,6 +194,7 @@ Acceptance (`apps/docs/tests/block-picture-frame.test.ts`):
 - `a wrapped picture block placed from the page edge is drawn from it`
 - `a picture block placed from the page keeps that base through a drag and its save`
 - `a picture block aligned in the margin saves the place it is dragged to`
+- `a dragged picture block with a base of its own for each axis is copied where it is`
 - `a locked picture block aligned in the margin is dragged from where it is drawn`
 - `a picture placed from the page, then <change>, forgets the page`
 - `a text box aligned <side>, drawn at <x>, is dragged from there`

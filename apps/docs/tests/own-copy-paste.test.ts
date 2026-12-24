@@ -660,6 +660,70 @@ describe('copy and paste inside one document', () => {
     expect(part('docProps/core.xml')).toContain('<dc:title>PlXan</dc:title>')
   })
 
+  it('Docs a bound control changed and then copied or cut keeps its binding and writes its value', async () => {
+    const controller = await open(para(run('Title: ') + TITLE + run('.')), { title: 'Plan' })
+    const { editor } = controller
+    selectText(editor, 'Plan', 2)
+    act(() => editor.view.dispatch(editor.state.tr.insertText('X')))
+    for (const kind of ['copy', 'cut'] as const) {
+      selectBlocks(editor, 1)
+      const held = take(editor, kind)
+      toEnd(editor)
+      paste(editor, held)
+      const { xml, part } = await saved(controller)
+      expect([controlIds(xml), controls(xml), bound(xml)]).toEqual([['76'], 2, 2])
+      expect(part('docProps/core.xml')).toContain('<dc:title>PlXan</dc:title>')
+    }
+  })
+
+  it('Docs a changed copy of a bound control writes its value; copies that disagree lose the binding', async () => {
+    const controller = await open(para(run('Title: ') + TITLE + run('.')), { title: 'Plan' })
+    const { editor } = controller
+    selectBlocks(editor, 1)
+    const held = take(editor, 'copy')
+    toEnd(editor)
+    paste(editor, held)
+    const type = (offset: number, text: string) => {
+      const found: number[] = []
+      editor.state.doc.descendants((n, pos) => void (n.text === 'Plan' && found.push(pos)))
+      act(() => editor.view.dispatch(editor.state.tr.insertText(text, found.at(-1)! + offset)))
+    }
+    type(2, 'Y')
+    const one = await saved(controller)
+    expect(bound(one.xml)).toBe(2)
+    expect(one.part('docProps/core.xml')).toContain('<dc:title>PlYan</dc:title>')
+    type(2, 'X')
+    const two = await saved(controller)
+    expect(bound(two.xml)).toBe(0)
+    expect(two.xml).toContain('PlXan')
+    expect(two.xml).toContain('PlYan')
+  })
+
+  it('Docs paste of a control or table over itself keeps its ids', async () => {
+    const controller = await open(para(run('Title: ') + TITLE + run('.')), { title: 'Plan' })
+    const { editor } = controller
+    selectText(editor, 'Plan', 0, 4)
+    paste(editor, take(editor, 'copy'))
+    const { xml } = await saved(controller)
+    expect([controlIds(xml), controls(xml), bound(xml)]).toEqual([['76'], 1, 1])
+
+    const table = await open(CONTROLS + para(run('mid')))
+    const before = controlIds((await saved(table)).xml)
+    selectNode(table.editor, 1)
+    paste(table.editor, take(table.editor, 'copy'))
+    expect(controlIds((await saved(table)).xml)).toEqual(before)
+  })
+
+  it('Docs paste of a control over itself under Track Changes gives the new one no id', async () => {
+    const controller = await open(para(run('Name ') + control(71, run('Ann')) + run('.')))
+    const { editor } = controller
+    editor.storage.trackChanges.enabled = true
+    selectText(editor, 'Ann', 0, 3)
+    paste(editor, take(editor, 'copy'))
+    const { xml } = await saved(controller)
+    expect([controlIds(xml), controls(xml)]).toEqual([['71'], 2])
+  })
+
   it('Docs paste of a copied item makes an item of the same repeating section, or a section of its own', async () => {
     const w15 = (name: string) =>
       `<w15:${name} xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml"/>`
