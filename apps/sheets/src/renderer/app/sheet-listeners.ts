@@ -7,7 +7,6 @@ import {
   queueSparklineInstall,
   RECALC_MAX_FAILURES,
   queueFormulaRecalc,
-  queueOvertakenNotice,
   workbookStructureLocked,
 } from '../univer-sync'
 import {
@@ -69,7 +68,6 @@ import {
   SET_NUMFMT_MUTATION,
   REMOVE_NUMFMT_MUTATION,
   SHEET_LIFECYCLE_MUTATIONS,
-  REORDER_RANGE_MUTATION,
   FILTER_MUTATIONS,
   CF_MUTATIONS,
   DV_MUTATIONS,
@@ -187,7 +185,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
       !merge &&
       !axisAttr &&
       !SHEET_LIFECYCLE_MUTATIONS.has(event.id) &&
-      event.id !== REORDER_RANGE_MUTATION &&
       !FILTER_MUTATIONS.has(event.id) &&
       !CF_MUTATIONS.has(event.id) &&
       !DV_MUTATIONS.has(event.id) &&
@@ -273,6 +270,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         }
       }
       setPendingEdits(journalSize(state.editJournal))
+      if (state.formulaMode) queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       return
     }
     if (event.id === CELLS_MOVED_MUTATION) {
@@ -282,6 +280,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         queueChartDataSync(sheetId, bounds)
       if (moved.op) refreshLazyVisuals(state)
       setPendingEdits(journalSize(state.editJournal))
+      queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       return
     }
     if (movingCells && (event.id === SET_RANGE_VALUES_MUTATION || rowColumn)) return
@@ -510,7 +509,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
         void loadVisibleRange(runtime, lazyWorkbookRef, activeSheet, setMessage)
       }
       setPendingEdits(journalSize(state.editJournal))
-      queueOvertakenNotice(runtime, lazyWorkbookRef, setMessage)
+      queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       return
     }
     if (merge) {
@@ -557,7 +556,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
     setPendingEdits(journalSize(state.editJournal))
     const contentEdited = recorded.some((entry) => entry.hasValue || entry.formula !== undefined)
     if (contentEdited) {
-      queueOvertakenNotice(runtime, lazyWorkbookRef, setMessage)
+      queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       const valueEntries = recorded.filter((entry) => entry.hasValue || entry.formula !== undefined)
       queueChartDataSync(params.subUnitId, {
         startRow: Math.min(...valueEntries.map((entry) => entry.row)),
@@ -575,14 +574,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
     }
     if (
       !state.formulaMode &&
-      contentEdited &&
-      state.closure.status === 'unavailable' &&
-      state.recalc.failures < RECALC_MAX_FAILURES
-    ) {
-      queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
-    } else if (
-      !state.formulaMode &&
       state.closure.status !== 'active' &&
+      (state.closure.status !== 'unavailable' || state.recalc.failures >= RECALC_MAX_FAILURES) &&
       recorded.some((entry) => entry.formula)
     ) {
       setMessage(t('appFormulaRecordedPartial'))

@@ -19,7 +19,7 @@ import {
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
 import { resolveDuplicateSource } from './edit-journal'
 import { fileCellFinder, fileFormulaAt, lazySheetScreenExtent, sheetToRead } from './file-cells'
-import { cellKey, keyColumn, keyRow } from './formula-closure'
+import { cellKey } from './formula-closure'
 import { isHeld } from './held-cells'
 import { movesFor, nameNow } from './moved-file-state'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -139,13 +139,6 @@ const SHEET = 2 ** 34
 const MOST_PLACES = 4_000_000
 /** Of a cell; 0 for one without a formula. */
 const [FORMULA, CURRENT, OVERTAKEN] = [1, 2, 3]
-const NO_GRID = {
-  rows: 0,
-  columns: 0,
-  from: new Float64Array(),
-  verdicts: new Uint8Array(),
-  written: [{ startRow: 0, endRow: Infinity, startColumn: 0, endColumn: Infinity }],
-}
 
 /** Whether an edit has overtaken the held value of a cell. */
 function overtakenValues(runtime: UniverRuntime, state: LazyWorkbookState) {
@@ -186,9 +179,8 @@ function overtakenValues(runtime: UniverRuntime, state: LazyWorkbookState) {
     const extent = lazySheetScreenExtent(state, sheetId, Infinity, meta)
     const rows = Math.max(meta?.rowCount ?? 0, extent?.rows ?? 0)
     const columns = Math.max(meta?.columnCount ?? 0, extent?.columns ?? 0)
-    if (rows * columns > MOST_PLACES) return null
     /** by place, where its cell stood in the file; -1 for a cell made here */
-    const from = new Float64Array(rows * columns).fill(-1)
+    const from = new Float64Array(rows * columns > MOST_PLACES ? 0 : rows * columns).fill(-1)
     const find = fileCellFinder(journal, sheetId)
     for (let at = 0; at < from.length; at += 1) {
       const was = find(Math.floor(at / columns), at % columns)
@@ -204,12 +196,13 @@ function overtakenValues(runtime: UniverRuntime, state: LazyWorkbookState) {
     const written: Area[] = [...(journal.bulkConstantFills.get(sheetId) ?? [])]
     for (const { hasValue, row, column } of journal.cells.get(sheetId)?.values() ?? [])
       if (hasValue) written.push(cellArea(row, column))
-    return { rows, columns, from, verdicts, written }
+    return { rows, columns, from, find, verdicts, written }
   }
   const grids = new Map<string, ReturnType<typeof readGrid>>()
-  const gridOf = (sheetId: string) => {
-    if (!grids.has(sheetId)) grids.set(sheetId, readGrid(sheetId))
-    return grids.get(sheetId)
+  function gridOf(sheetId: string) {
+    const grid = grids.get(sheetId) ?? readGrid(sheetId)
+    grids.set(sheetId, grid)
+    return grid
   }
 
   const compared = new Map<string, boolean>()
@@ -217,18 +210,15 @@ function overtakenValues(runtime: UniverRuntime, state: LazyWorkbookState) {
     const key = `${was.sheetId}!${areaText(was)}=${is.sheetId}!${areaText(is)}`
     const known = compared.get(key)
     if (known !== undefined) return known
-    const { rows, columns, from, verdicts, written } = gridOf(is.sheetId) ?? NO_GRID
+    const { rows, columns, from, verdicts, written } = gridOf(is.sheetId)
     let same =
       was.endRow - was.startRow === is.endRow - is.startRow &&
       was.endColumn - was.startColumn === is.endColumn - is.startColumn &&
       !written.some((area) => touches(area, is))
     const first = start(was.sheetId) + cellKey(was.startRow, was.startColumn)
+    const endColumn = Math.min(is.endColumn, columns - 1)
     for (let row = is.startRow; same && row <= Math.min(is.endRow, rows - 1); row += 1)
-      for (
-        let column = is.startColumn;
-        same && column <= Math.min(is.endColumn, columns - 1);
-        column += 1
-      ) {
+      for (let column = is.startColumn; same && column <= endColumn; column += 1) {
         const at = row * columns + column
         same =
           from[at] === first + cellKey(row - is.startRow, column - is.startColumn) &&
@@ -242,50 +232,42 @@ function overtakenValues(runtime: UniverRuntime, state: LazyWorkbookState) {
 
   function decide(place: Place): boolean {
     const { sheetId, row, column } = place
-    const { columns, from: places } = gridOf(sheetId) ?? NO_GRID
-    const from = places[row * columns + column] ?? -1
-    if (from < 0) return true
-    const was = {
-      sheetId: file.sheets[Math.floor(from / SHEET)]!.id,
-      row: keyRow(from % SHEET),
-      column: keyColumn(from % SHEET),
-    }
-    const text = state.formulaText.get(was.sheetId)?.get(`${was.row}:${was.column}`)
+    const cell = gridOf(sheetId).find(row, column)
+    const source = cell && resolveDuplicateSource(journal, cell.sheetId)
+    const text = source && state.formulaText.get(source)?.get(`${cell.row}:${cell.column}`)
     if (
       // a result of an array, or a formula that was not read
-      text === undefined ||
+      !text ||
       (moves.length > 0 && READS_PLACES.test(text)) ||
       (hidRows && READS_HIDDEN_ROWS.test(text)) ||
       (journal.definedNames.dirty && namesIn(text, then).definitions.length > 0)
     )
       return true
-    const before = readsOf(text, was, then)
-    const after = readsOf(fileFormulaAt(state, sheetId, row, column) ?? '', place, now)
+    const before = readsOf(text, { ...cell, sheetId: source }, then)
+    const after = readsOf(fileFormulaAt(state, sheetId, row, column)!, place, now)
     return (
       !before ||
       before.length !== after?.length ||
       !before.every((read, index) => readsTheSame(read, after[index]!))
     )
   }
+
   function overtaken(place: Place): boolean {
-    const { columns, verdicts } = gridOf(place.sheetId) ?? NO_GRID
+    const { columns, verdicts } = gridOf(place.sheetId)
     const at = place.row * columns + place.column
     if (verdicts[at] === FORMULA) {
       // for formulas that read each other
       verdicts[at] = OVERTAKEN
-      if (!decide(place)) verdicts[at] = CURRENT
+      try {
+        if (!decide(place)) verdicts[at] = CURRENT
+      } catch (error) {
+        // too long a chain of formulas
+        if (!(error instanceof RangeError)) throw error
+      }
     }
     return verdicts[at] !== CURRENT
   }
-  return (place: Place) => {
-    try {
-      return overtaken(place)
-    } catch (error) {
-      // too long a chain of formulas
-      if (error instanceof RangeError) return true
-      throw error
-    }
-  }
+  return overtaken
 }
 
 /** The held formulas: where those stand whose value the save keeps, and how many have a value that
@@ -298,14 +280,13 @@ export function heldFormulas(
   let overtaken = 0
   // a large workbook holds every formula, also those whose value an edit has changed
   if (!runtime || !state.formulaMode || !state.flags.preloadComplete) return { current, overtaken }
-  let isOvertaken: ReturnType<typeof overtakenValues> | undefined
+  const isOvertaken = overtakenValues(runtime, state)
   for (const sheet of runtime.univerAPI.getActiveWorkbook()?.getSheets() ?? []) {
     const sheetId = sheet.getSheetId()
     const cells = sheet.getSheet().getCellMatrix()
     cells.forValue((row, column, cell) => {
       // the results of an array go with its formula
       if (!isHeld(cell) || fileFormulaAt(state, sheetId, row, column) === undefined) return
-      isOvertaken ??= overtakenValues(runtime, state)
       if (isOvertaken({ sheetId, row, column })) overtaken += 1
       else current.push({ sheetId, ...cellArea(row, column) })
     })
