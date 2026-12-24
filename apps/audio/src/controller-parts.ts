@@ -59,6 +59,22 @@ export class HeardMix {
   }
 }
 
+/** `make`'s steps, from the first again after an edit in between, while `going` */
+export function* untilUnedited(
+  doc: AudioDoc,
+  make: () => Generator<void, void>,
+  going: () => boolean,
+): Generator<void, void> {
+  for (let tracks; tracks !== doc.tracks;) {
+    tracks = doc.tracks
+    const steps = make()
+    while (tracks === doc.tracks && !steps.next().done) {
+      yield
+      if (!going()) return
+    }
+  }
+}
+
 /** what the speech dialog hands back (`@gladoffice/tts-ui`'s SpeechDialogResult) */
 export interface SpeechMade {
   speech: Spoken

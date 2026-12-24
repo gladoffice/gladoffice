@@ -35,6 +35,7 @@ import {
   cancelled,
   HeardMix,
   PREVIEW,
+  untilUnedited,
   type Heard,
   type Selection,
   type SpeechMade,
@@ -394,16 +395,28 @@ export class AudioController {
   }
 
   /**
-   * Undo or Redo at the same second, playing on where it plays (docs/spec/ai.md, Hear an AI
-   * edit before it is kept).
+   * Undo or Redo at the same second (docs/spec/ai.md, Hear an AI edit before it is kept):
+   * what plays sounds on until the other mix takes over, in the same loop or range.
    */
-  switchSide(step: 'undo' | 'redo'): void {
+  async switchSide(step: 'undo' | 'redo'): Promise<void> {
     if (this.previewing) this.stop()
     const { playhead } = this
     if (!this.doc[step]()) return
     this.#changed()
-    if (this.player.playing) void this.play(undefined, true)
-    else this.playhead = Math.min(playhead, this.doc.length)
+    const heard = this.#heard
+    if (!this.player.playing || !heard)
+      return void (this.playhead = Math.min(playhead, this.doc.length))
+    // there and back before the other mix was made
+    if (heard.tracks === this.doc.tracks) return void (this.#pending = undefined)
+    const pending: { from?: number } = {}
+    if (!(await this.#mixFor(pending))) return
+    const from = pending.from ?? this.player.position()
+    const { length } = this.doc
+    const { loop, start, until } = heard
+    if ((loop ? start : from) >= length) return this.#ended(length)
+    const round: Heard['loop'] = loop && [start, Math.min(loop[1], length)]
+    const end = until && Math.min(until, length)
+    this.#play(this.#mix.ready(this.doc)!, from, round, end, false, start)
   }
 
   /** a file decoded to the document's rate and channel count; "Decoding…" with Cancel, or
@@ -706,18 +719,6 @@ export class AudioController {
     yield* this.player.load(yield* this.#mix.make(this.doc), this.rate)
   }
 
-  /** `#prepare`, again after an edit in between, while `pending` is the Play to come */
-  *#prepareFor(pending: object): Generator<void, void> {
-    for (let tracks; tracks !== this.doc.tracks;) {
-      tracks = this.doc.tracks
-      const steps = this.#prepare()
-      while (tracks === this.doc.tracks && !steps.next().done) {
-        yield
-        if (pending !== this.#pending) return
-      }
-    }
-  }
-
   /** the frame a playing sound stops at by itself: the selection's end, else the sound's */
   #playEnd = 0
   #play(
@@ -766,61 +767,52 @@ export class AudioController {
     this.#tickClock()
   }
 
+  /** the mix for `pending`, the Play to come; false when that was ended meanwhile */
+  async #mixFor(pending: { from?: number }): Promise<boolean> {
+    this.#pending = pending
+    this.player.wake()
+    this.busy = true
+    try {
+      await nextPaint()
+      const going = () => pending === this.#pending
+      if (going()) await inSlices(untilUnedited(this.doc, () => this.#prepare(), going))
+      return going()
+    } catch (error) {
+      this.pause()
+      // a timeline longer than memory mixes: said, and the project stays open to edit
+      if (!(error instanceof MixTooLongError)) throw error
+      this.message = this.t('mixTooLong')
+      return false
+    } finally {
+      this.busy = false
+    }
+  }
+
   /**
    * From the playhead; round and round the selection with Loop, else once through it to
    * its end (docs/spec/audio.md, Where am I). A mix that needs work shows "Working…"
-   * first; a Stop meanwhile wins. With `on` (`switchSide`), what plays sounds until the new
-   * mix takes over at the frame then reached, in the same loop or range.
+   * first; a Stop meanwhile wins.
    */
-  async play(at?: number, on = false): Promise<void> {
-    const heard = this.#heard
-    const { length } = this.doc
-    const going = on && heard && (heard.loop ?? [heard.start, heard.until ?? length])
-    const range: [number, number] | undefined = going
-      ? [going[0], Math.min(going[1], length)]
-      : this.hasRange
-        ? this.range()
-        : undefined
-    const loop = (on ? heard?.loop : this.loop) ? range : undefined
+  async play(at?: number): Promise<void> {
+    const range = this.hasRange ? this.range() : undefined
+    const loop = this.loop ? range : undefined
     let from = at ?? this.#pending?.from ?? (this.playing ? this.player.position() : this.playhead)
     // a selection plays from its start unless the playhead is inside it
     const inside = (frame: number) =>
-      range && !loop && !on && (frame < range[0] || frame >= range[1]) ? range[0] : frame
+      range && !loop && (frame < range[0] || frame >= range[1]) ? range[0] : frame
     from = inside(from)
     // a paused playback goes on where it paused, in its loop too, with the same sound
     // (docs/spec/shell.md, Playback control on the tab)
-    const resume = on || (this.paused && at === undefined)
+    const resume = this.paused && at === undefined
+    const heard = this.#heard
     const same = resume && heard?.tracks === this.doc.tracks ? heard.channels : undefined
-    if (on && same) {
-      this.#pending = undefined
-      return
+    this.player.stop()
+    const ready = same ?? this.#mix.ready(this.doc)
+    if (!ready || (!same && this.doc.length > LONG && !this.player.holds(ready, this.rate))) {
+      const pending = { from }
+      if (!(await this.#mixFor(pending))) return
+      from = inside(pending.from)
     }
-    if (!on) this.player.stop()
-    if (!same)
-      try {
-        const ready = this.#mix.ready(this.doc)
-        if (on || !ready || (length > LONG && !this.player.holds(ready, this.rate))) {
-          const pending: { from?: number } = (this.#pending = on ? {} : { from })
-          this.player.wake()
-          this.busy = true
-          try {
-            await nextPaint()
-            if (pending !== this.#pending) return
-            await inSlices(this.#prepareFor(pending))
-          } finally {
-            this.busy = false
-          }
-          if (pending !== this.#pending) return
-          from = inside(pending.from ?? this.player.position())
-          if (on && (loop?.[0] ?? from) >= length) return this.#ended(length)
-        }
-      } catch (error) {
-        this.pause()
-        // a timeline longer than memory mixes: said, and the project stays open to edit
-        if (!(error instanceof MixTooLongError)) throw error
-        this.message = this.t('mixTooLong')
-        return
-      }
     this.#play(
       same ?? this.#mix.ready(this.doc)!,
       loop && !resume ? loop[0] : from >= this.doc.length ? 0 : from,

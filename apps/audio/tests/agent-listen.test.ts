@@ -67,7 +67,7 @@ const playing = () => sources.filter((source) => source.started && !source.stopp
 
 it('Audio plays on at the same second when the side changes', async () => {
   const { run, listen, clock } = await openSound()
-  await run('r1', [quieter], [{ op: 'fadeOut', track: 't1', from: 3, to: 4 }])
+  await run('r1', [{ op: 'fadeOut', track: 't1', from: 3, to: 4 }], [quieter])
   expect(await listen()).toBe('after')
   click('transport.play')
   await vi.waitFor(() => expect(playing()).toHaveLength(1))
@@ -77,7 +77,8 @@ it('Audio plays on at the same second when the side changes', async () => {
   expect(playing()).toEqual([sources[0]])
   clock(1.5)
   await vi.waitFor(() => expect(sources).toHaveLength(2))
-  expect(sources[1]!.started).toEqual([0, 1.5])
+  // the gain left its range selected: it plays to that range's end
+  expect(sources[1]!.started).toEqual([0, 1.5, 2.5])
   expect(playing()).toEqual([sources[1]])
   // stopped, the playhead stays where it is
   ui.handle!.playback!({ action: 'pause' })
@@ -105,8 +106,8 @@ it('a loop goes on in the same loop', async () => {
     'r1',
     [quieter],
     [
-      { op: 'select', track: 't1', from: 1, to: 3 },
       { op: 'delete', track: 't1', from: 3.5, to: 4 },
+      { op: 'select', track: 't1', from: 1, to: 3 },
     ],
   )
   click('transport.loop')
@@ -125,7 +126,9 @@ it('a second past the end of the shorter side ends playback', async () => {
   await listen({ show: 'before' })
   click('transport.play')
   await vi.waitFor(() => expect(playing()).toHaveLength(1))
-  clock(3)
+  // from the cursor the cut left at 2 s: now at 3 s
+  expect(sources[0]!.started).toEqual([0, 2])
+  clock(1)
   await listen({ show: 'after' })
   await vi.waitFor(() => expect(playing()).toHaveLength(0))
   expect(sources).toHaveLength(1)
