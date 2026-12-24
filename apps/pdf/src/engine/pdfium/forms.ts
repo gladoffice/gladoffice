@@ -415,9 +415,40 @@ export function updateField(
   });
 }
 
+/** The object number of the field `annot` is a widget of, or 0. */
+const fieldOf = (doc: PdfDocument, annot: number): number =>
+  doc.m.FPDFAnnot_GetSubtype(annot) === ANNOT.WIDGET
+    ? doc.m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot)
+    : 0;
+
+/** Every widget of a field, which a form may repeat on several pages; each is open for its turn. */
+function* widgetsOf(doc: PdfDocument, field: number) {
+  const m = doc.m;
+  for (let pageIndex = 0; pageIndex < doc.pageCount; pageIndex++) {
+    const page = doc.page(pageIndex);
+    for (let i = m.FPDFPage_GetAnnotCount(page) - 1; i >= 0; i--) {
+      const annot = m.FPDFPage_GetAnnot(page, i);
+      try {
+        if (fieldOf(doc, annot) === field) yield { annot, pageIndex };
+      } finally {
+        m.FPDFPage_CloseAnnot(annot);
+      }
+    }
+  }
+}
+
+/** Draw a field's value in every widget that shows it. */
+function redrawField(doc: PdfDocument, pageIndex: number, annot: number): void {
+  const m = doc.m;
+  const field = fieldOf(doc, annot);
+  const shared = field && m.FPDFAnnot_GetFormControlCount(doc.form, annot) > 1;
+  for (const widget of shared ? widgetsOf(doc, field) : [{ annot, pageIndex }])
+    m.EPDFAnnot_GenerateFormFieldAP(widget.annot);
+}
+
 /**
- * Fill a field. Text/combo: the string; check box/radio: `true`/`false`
- * (or the export value); list box: the selected labels.
+ * Fill a field, in every widget that shows it. Text/combo: the string; check box/radio:
+ * `true`/`false` (or the export value); list box: the selected labels.
  */
 export function setFieldValue(
   doc: PdfDocument,
@@ -453,7 +484,7 @@ export function setFieldValue(
       } finally {
         m.FORM_ForceToKillFocus(doc.form);
       }
-      m.EPDFAnnot_GenerateFormFieldAP(annot);
+      redrawField(doc, pageIndex, annot);
       return;
     } else if (Array.isArray(value)) {
       text = value.join('\n');
@@ -463,13 +494,11 @@ export function setFieldValue(
     if (!withUtf16(m, text, (p) => m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p))) {
       throw new PdfError('INTERNAL', 'EPDFAnnot_SetFormFieldValue failed');
     }
-    m.EPDFAnnot_GenerateFormFieldAP(annot);
+    // the other buttons of a group keep their own look; PDFium has switched their state
+    if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON)
+      m.EPDFAnnot_GenerateFormFieldAP(annot);
+    else redrawField(doc, pageIndex, annot);
   });
-}
-
-/** Regenerate one widget's appearance from its field's current value. */
-export function refreshFieldAppearance(doc: PdfDocument, pageIndex: number, index: number): void {
-  withWidget(doc, pageIndex, index, (annot) => doc.m.EPDFAnnot_GenerateFormFieldAP(annot));
 }
 
 /**
@@ -484,34 +513,17 @@ export function deleteField(
   purge = true,
 ): void {
   const m = doc.m;
-  const fieldOf = (annot: number) =>
-    m.FPDFAnnot_GetSubtype(annot) === ANNOT.WIDGET
-      ? m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot)
-      : 0;
   const [widget, field] = withWidget(
     doc,
     pageIndex,
     index,
-    (annot) => [m.EPDFAnnot_GetObjectNumber(annot), fieldOf(annot)] as const,
+    (annot) => [m.EPDFAnnot_GetObjectNumber(annot), fieldOf(doc, annot)] as const,
   );
   if (!m.FPDFPage_RemoveAnnot(doc.page(pageIndex), index))
     throw new PdfError('NOT_FOUND', `No annotation ${index}`);
   if (!purge) return;
-  const shared = (): boolean => {
-    for (let p = 0; p < doc.pageCount; p++) {
-      const page = doc.page(p);
-      for (let i = m.FPDFPage_GetAnnotCount(page) - 1; i >= 0; i--) {
-        const annot = m.FPDFPage_GetAnnot(page, i);
-        try {
-          if (fieldOf(annot) === field) return true;
-        } finally {
-          m.FPDFPage_CloseAnnot(annot);
-        }
-      }
-    }
-    return false;
-  };
-  doc.excludeRedactedObjects(field && !shared() ? [widget, field] : [widget]);
+  const [other] = field ? widgetsOf(doc, field) : [];
+  doc.excludeRedactedObjects(field && !other ? [widget, field] : [widget]);
 }
 
 /** Clear every field's value. */

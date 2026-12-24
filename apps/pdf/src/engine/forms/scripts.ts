@@ -12,14 +12,7 @@ import type { PdfDocument } from '../pdfium/document';
 import { ANNOT } from '../pdfium/annots';
 import { readUtf16 } from '../pdfium/memory';
 import { get, readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compact';
-import {
-  FIELD,
-  readFields,
-  refreshFieldAppearance,
-  setFieldValue,
-  type FieldType,
-  type FormField,
-} from '../pdfium/forms';
+import { FIELD, readFields, setFieldValue, type FieldType, type FormField } from '../pdfium/forms';
 import type { FormScriptResult, ScriptFieldValue } from './sandbox';
 import type { FormScriptRunner } from './scriptRunner';
 
@@ -166,12 +159,10 @@ function proposedValue(
     : String(value);
 }
 
-/** Set a field's value on its first widget and refresh the appearance of all its widgets. */
 function writeField(doc: PdfDocument, field: ScriptedField, value: string): void {
-  const [first, ...rest] = field.widgets;
+  const [first] = field.widgets;
   if (!first) return;
   setFieldValue(doc, first.pageIndex, first.index, value);
-  for (const w of rest) refreshFieldAppearance(doc, w.pageIndex, w.index);
   field.value = value;
 }
 
