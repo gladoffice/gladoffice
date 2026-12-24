@@ -58,7 +58,16 @@ export function workbookHtml(
 ): string {
   let css = ''
   const sections = sheets.map(({ name, worksheet }) => {
-    const { html } = buildSheetPrintPayload(worksheet, HTML_SETUP, `${title}.html`, name)
+    const { html } = buildSheetPrintPayload(
+      worksheet,
+      HTML_SETUP,
+      `${title}.html`,
+      name,
+      undefined,
+      undefined,
+      // a sheet whose rows are all hidden keeps its heading
+      { emptyAllowed: true },
+    )
     css ||= /<style>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? ''
     return { name, body: /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? '' }
   })

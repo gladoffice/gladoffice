@@ -26,6 +26,16 @@ import {
   type PrintAreaHeights,
 } from './print-scale'
 import type { EffectivePageSetup, HeaderFooterPair } from './print-settings'
+import {
+  finitePt,
+  linesBetween,
+  mergeMaps,
+  shownLines,
+  shownVisual,
+  usedArea,
+  type PrintArea,
+  type ShownLines,
+} from './print-lines'
 import type { PrintVisual, PrintVisualSnapshot } from './print-visuals'
 import { joinManualBreaks } from './univer-sync/wrap-autofit'
 import { getLang, t } from './i18n/locale'
@@ -78,16 +88,6 @@ function printCjkFonts(lang: Lang): string {
 
 const MAX_PRINT_CELLS = 50_000
 
-/**
- * Univer dimension boundary: a corrupt workbook can report NaN/negative
- * widths/heights, which previously flowed into colgroup styles, left/top
- * accumulators, and scale math as NaNpt. Clamp to a finite positive value.
- */
-function finitePt(value: number, fallback: number): number {
-  if (!Number.isFinite(value) || value < 0) return fallback
-  return Math.min(value, 100000)
-}
-
 /// The slice of the Univer facade the layout needs (structural, so the
 /// caller passes the FWorksheet through a cast).
 export interface PrintWorksheet {
@@ -114,6 +114,8 @@ export interface PrintWorksheet {
     row: number,
     column: number,
   ): { getCellStyleData(): PrintCellStyle | null; getCellData(): PrintCellData | null }
+  /// Hidden and filtered lines; a sheet without it shows them all.
+  getSheet?(): { getRowVisible(row: number): boolean; getColVisible(column: number): boolean }
 }
 
 /// The text style of a rich-text run (Univer ITextStyle fields the layout reads).
@@ -216,17 +218,21 @@ export function buildSheetPrintPayload(
   sheetName: string,
   pictures: HeaderFooterPictures = new Map(),
   visuals: PrintVisualSnapshot = { visuals: [], css: '' },
-  options: { readonly chartSheet?: boolean } = {},
+  options: { readonly chartSheet?: boolean; readonly emptyAllowed?: boolean } = {},
 ): WorkbookExportPdfRequest {
   const margins = setup.margins
   const pageSize = PAPER_SIZES[setup.paperSize] ?? 'A4'
   const landscape = setup.orientation === 'landscape'
+  const lines = shownLines(worksheet)
+  const shownVisuals = options.chartSheet
+    ? []
+    : visuals.visuals.flatMap((visual) => shownVisual(visual, worksheet, lines) ?? [])
   // A chart sheet has no cells: its chart prints alone, as large as the page allows.
   const areas = options.chartSheet
     ? []
     : setup.printAreas.length > 0
       ? setup.printAreas.map(parseArea)
-      : [runOnArea(worksheet, usedArea(worksheet, visuals.visuals))]
+      : [runOnArea(worksheet, usedArea(worksheet, shownVisuals, lines), lines)]
   const titles = setup.printTitles ? parseTitleRows(setup.printTitles) : null
   const headings = setup.printHeadings
   const gridlines = setup.printGridlines
@@ -265,13 +271,19 @@ export function buildSheetPrintPayload(
   for (const area of areas) {
     const rows = area.endRow - area.startRow + 1
     const columns = area.endColumn - area.startColumn + 1
+    const areaRows = linesBetween(area.startRow, area.endRow, lines.row)
+    const areaColumns = linesBetween(area.startColumn, area.endColumn, lines.column)
+    // an area of hidden cells alone gets no page
+    if (areaRows.length === 0 || areaColumns.length === 0) continue
     const grid = worksheet.getRange(area.startRow, area.startColumn, rows, columns)
     const display = grid.getDisplayValues()
     const raw = grid.getValues()
-    const merges = mergeMaps(worksheet, area)
-    const columnWidthsPt = Array.from(
-      { length: columns },
-      (_, offset) => finitePt(worksheet.getColumnWidth(area.startColumn + offset), 64) * 0.75,
+    const merges = mergeMaps(worksheet, area, lines)
+    // a hidden column keeps its place with no width
+    const columnWidthsPt = Array.from({ length: columns }, (_, offset) =>
+      lines.column(area.startColumn + offset)
+        ? finitePt(worksheet.getColumnWidth(area.startColumn + offset), 64) * 0.75
+        : 0,
     )
     maxContentWidthPt = Math.max(
       maxContentWidthPt,
@@ -314,20 +326,16 @@ export function buildSheetPrintPayload(
       if (headings) {
         cells.push(`<th class="hd">${row + 1}</th>`)
       }
-      for (let column = area.startColumn; column <= area.endColumn; column += 1) {
+      for (const column of areaColumns) {
         const key = `${row}:${column}`
         if (merges.covered.has(key)) continue
         const anchor = merges.anchors.get(key)
-        const span = anchor
-          ? ` rowspan="${Math.min(anchor.rows, area.endRow - row + 1)}"` +
-            ` colspan="${Math.min(anchor.columns, area.endColumn - column + 1)}"`
-          : ''
-        const inArea = row >= area.startRow && row <= area.endRow
-        const text = inArea
-          ? (display[row - area.startRow]?.[column - area.startColumn] ?? '')
-          : cellDisplay(worksheet, row, column)
-        const rawValue = inArea ? raw[row - area.startRow]?.[column - area.startColumn] : undefined
-        const range = worksheet.getRange(row, column)
+        const span = anchor ? ` rowspan="${anchor.rowSpan}" colspan="${anchor.columnSpan}"` : ''
+        // a merge whose first row or column is hidden still shows its text
+        const at = anchor ?? { row, column }
+        const text = textAt(at.row, at.column)
+        const rawValue = raw[at.row - area.startRow]?.[at.column - area.startColumn]
+        const range = worksheet.getRange(at.row, at.column)
         const style = range.getCellStyleData()
         if (text !== '' && !anchor) {
           textHeightPt = Math.max(
@@ -354,11 +362,11 @@ export function buildSheetPrintPayload(
         if (distributed) {
           // the grid's layout, placed unit by unit (distributed-align.ts)
           let widthPt = 0
-          for (let c = column; c < column + (anchor?.columns ?? 1); c += 1) {
+          for (let c = column; c <= (anchor?.endColumn ?? column); c += 1) {
             widthPt += columnWidthsPt[c - area.startColumn] ?? 0
           }
           let heightPt = 0
-          for (let r = row; r < row + (anchor?.rows ?? 1); r += 1) {
+          for (const r of linesBetween(row, anchor?.endRow ?? row, lines.row)) {
             heightPt += Math.max(finitePt(worksheet.getRowHeight(r), 20) * 0.75, 10)
           }
           const lineAlign: LineAlign = distributed.align === 'general' ? align : distributed.align
@@ -392,17 +400,15 @@ export function buildSheetPrintPayload(
     const headParts: string[] = []
     let repeatedHeightPt = headings ? HEADING_ROW_HEIGHT_PT : 0
     if (headings) {
-      const letters = Array.from(
-        { length: columns },
-        (_, offset) => `<th class="hd">${columnLabel(area.startColumn + offset)}</th>`,
-      )
+      const letters = areaColumns.map((column) => `<th class="hd">${columnLabel(column)}</th>`)
       headParts.push(`<tr><th class="hd"></th>${letters.join('')}</tr>`)
     }
     if (titles) {
       for (let row = titles.start; row <= titles.end; row += 1) {
+        rowTopPt.set(row, topPt)
+        if (!lines.row(row)) continue
         headParts.push(bodyRow(row))
         repeatedHeightPt += printedRowHeightPt
-        rowTopPt.set(row, topPt)
         topPt += printedRowHeightPt
       }
     }
@@ -412,12 +418,13 @@ export function buildSheetPrintPayload(
     for (let row = area.startRow; row <= area.endRow; row += 1) {
       // Title rows already repeat via the table header.
       if (titles && row >= titles.start && row <= titles.end) continue
+      rowTopPt.set(row, topPt)
+      if (!lines.row(row)) continue
       bodyParts.push(bodyRow(row))
       rowHeightsPt.push(printedRowHeightPt)
-      rowTopPt.set(row, topPt)
       topPt += printedRowHeightPt
     }
-    const anchored = visuals.visuals.filter(
+    const anchored = shownVisuals.filter(
       (visual) =>
         visual.fromColumn >= area.startColumn &&
         visual.fromColumn <= area.endColumn &&
@@ -429,8 +436,8 @@ export function buildSheetPrintPayload(
       visualOverlayHtml(visual, area.startColumn, columnLeftPt, rowTopPt),
     )
 
-    const colgroup = `<colgroup>${headings ? `<col class="hd" style="width:${rowHeaderPt}pt">` : ''}${columnWidthsPt
-      .map((width) => `<col style="width:${round(width)}pt">`)
+    const colgroup = `<colgroup>${headings ? `<col class="hd" style="width:${rowHeaderPt}pt">` : ''}${areaColumns
+      .map((c) => `<col style="width:${round(columnWidthsPt[c - area.startColumn]!)}pt">`)
       .join('')}</colgroup>`
     // As wide as its columns: a fixed table never widens a column for its text.
     const tableWidthPt = rowHeaderPt + columnWidthsPt.reduce((total, width) => total + width, 0)
@@ -438,6 +445,7 @@ export function buildSheetPrintPayload(
       `<div class="area"><table style="width:${round(tableWidthPt)}pt">${colgroup}<thead>${headParts.join('')}</thead><tbody>${bodyParts.join('')}</tbody></table>${overlays.join('')}</div>`,
     )
   }
+  if (tables.length === 0 && !options.emptyAllowed) throw new PrintError(t('appPrintNothing'))
 
   const html =
     `<!doctype html><html lang="${htmlLang(getLang())}"><head><meta charset="utf-8"><style>
@@ -556,34 +564,6 @@ function paperHeightInches(name: string): number {
   return heights[name] ?? 11.69
 }
 
-/// Excel's default print range covers the cells and the drawings over them.
-function usedArea(worksheet: PrintWorksheet, visuals: readonly PrintVisual[]) {
-  return {
-    startRow: 0,
-    startColumn: 0,
-    endRow: Math.max(worksheet.getLastRow(), 0, ...visuals.map((visual) => visual.toRow)),
-    endColumn: Math.max(
-      worksheet.getLastColumn(),
-      0,
-      ...visuals.map((visual) => visualEndColumn(worksheet, visual)),
-    ),
-  }
-}
-
-/// The last column a visual covers. An anchor that ends where a column starts names that
-/// column, which holds nothing of it: counted, it could print as a blank page across.
-function visualEndColumn(worksheet: PrintWorksheet, visual: PrintVisual): number {
-  let reach = finitePt(visual.offsetXPx, 0) + finitePt(visual.widthPx, 1)
-  let column = visual.fromColumn
-  while (column < visual.toColumn) {
-    const width = finitePt(worksheet.getColumnWidth(column), 64)
-    if (reach <= width + 0.5) break
-    reach -= width
-    column += 1
-  }
-  return column
-}
-
 /// Whether a cell's text runs on into empty neighbours, as Excel draws it: unwrapped
 /// text that is not a number and not fill.
 function runsOnText(
@@ -603,7 +583,7 @@ function runsOnText(
 /// The used range with its last column moved right to cover the text that runs on past
 /// it (docs/spec/editors.md, Sheets, Text running past the last column). Only a row's last
 /// text cell can reach past the range; it starts at column A, so nothing runs on to its left.
-function runOnArea(worksheet: PrintWorksheet, area: ReturnType<typeof usedArea>) {
+function runOnArea(worksheet: PrintWorksheet, area: PrintArea, shown: ShownLines): PrintArea {
   const rows = area.endRow - area.startRow + 1
   const columns = area.endColumn - area.startColumn + 1
   // too large to print anyway: the cell limit refuses it
@@ -615,17 +595,19 @@ function runOnArea(worksheet: PrintWorksheet, area: ReturnType<typeof usedArea>)
   for (const merge of worksheet.getMergedRanges()) {
     for (let r = merge.getRow(); r < merge.getRow() + merge.getHeight(); r += 1) merged.add(r)
   }
-  const widthPx = (column: number) => finitePt(worksheet.getColumnWidth(column), 64)
+  const widthPx = (column: number) =>
+    shown.column(column) ? finitePt(worksheet.getColumnWidth(column), 64) : 0
   let endColumn = area.endColumn
   for (let offset = 0; offset < rows; offset += 1) {
     const row = area.startRow + offset
     // a merge in the row may cover the cells to the right: leave such rows alone
-    if (merged.has(row)) continue
+    if (merged.has(row) || !shown.row(row)) continue
     const line = display[offset] ?? []
     let column = columns - 1
     while (column >= 0 && (line[column] ?? '') === '') column -= 1
     if (column < 0) continue
     const at = area.startColumn + column
+    if (!shown.column(at)) continue
     const range = worksheet.getRange(row, at)
     const style = range.getCellStyleData()
     const data = range.getCellData()
@@ -745,7 +727,12 @@ function visualOverlayHtml(
   const widthPx = finitePt(visual.widthPx, 1)
   const heightPx = finitePt(visual.heightPx, 1)
   const style = `left:${round(left)}pt;top:${round(top)}pt;width:${round(widthPx * 0.75)}pt;height:${round(heightPx * 0.75)}pt`
-  const inner = `width:${round(widthPx)}px;height:${round(heightPx)}px`
+  const drawn = visual.drawn ?? { widthPx, heightPx }
+  const inner =
+    `width:${round(drawn.widthPx)}px;height:${round(drawn.heightPx)}px` +
+    (visual.drawn
+      ? `;transform:scale(${widthPx / drawn.widthPx},${heightPx / drawn.heightPx});transform-origin:0 0`
+      : '')
   return `<div class="pv" style="${style}"><div style="${inner}">${visual.html}</div></div>`
 }
 
@@ -767,28 +754,6 @@ function parseTitleRows(titles: string): { start: number; end: number } {
   const end = Number(match[2]) - 1
   if (end - start > 20) throw new PrintError(t('appPrintTitlesLimit'))
   return { start, end }
-}
-
-function mergeMaps(
-  worksheet: PrintWorksheet,
-  area: { startRow: number; endRow: number; startColumn: number; endColumn: number },
-) {
-  const anchors = new Map<string, { rows: number; columns: number }>()
-  const covered = new Set<string>()
-  for (const merge of worksheet.getMergedRanges()) {
-    const row = merge.getRow()
-    const column = merge.getColumn()
-    if (row > area.endRow || column > area.endColumn) continue
-    if (row + merge.getHeight() - 1 < area.startRow) continue
-    if (column + merge.getWidth() - 1 < area.startColumn) continue
-    anchors.set(`${row}:${column}`, { rows: merge.getHeight(), columns: merge.getWidth() })
-    for (let r = row; r < row + merge.getHeight(); r += 1) {
-      for (let c = column; c < column + merge.getWidth(); c += 1) {
-        if (r !== row || c !== column) covered.add(`${r}:${c}`)
-      }
-    }
-  }
-  return { anchors, covered }
 }
 
 function cellDisplay(worksheet: PrintWorksheet, row: number, column: number): string {

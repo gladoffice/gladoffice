@@ -1414,6 +1414,28 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       a smaller print area on the Page Layout tab."); nothing is cut silently. Acceptance
       (unit, `apps/sheets/tests/print-cells.test.ts`):
       `a print range over 50,000 cells is refused with its cell count`.
+    - **Hidden rows and columns on paper.** Print, Export PDF and Export HTML leave out
+      hidden rows and columns and the rows a filter hides, as Excel does (they went out as
+      ordinary ones until 2026-12-24, salaries in a hidden column included): no cell, no
+      heading letter or number, no height or width in the pages and the fit-to-page
+      scale. A hidden title row does not repeat. A merge spans the rows and columns that
+      are left and keeps its text when its first row or column is hidden. A chart or picture
+      over hidden rows or columns shrinks by them, and does not print when nothing else is
+      under it. A print area of hidden cells alone gets no page; with nothing left, Print
+      says there is nothing to print, and Export HTML writes the sheet's heading without a
+      table. The 50,000-cell limit still counts the whole range. Export CSV, Export TSV and
+      Save As CSV, TSV or JSON keep hidden rows and columns, as Excel's CSV does: they carry
+      the sheet's data, not its page. The CLI and MCP follow the same rule (conversions.md,
+      Export HTML). `apps/sheets/src/renderer/print-lines.ts`. Acceptance (unit,
+      `apps/sheets/tests/print-hidden.test.ts`):
+      `hidden rows and columns stay out of Print, Export PDF and Export HTML`,
+      `rows a filter hides stay out of the print`,
+      `headings name the rows and columns that print, and hidden title rows do not repeat`,
+      `a merge spans the rows and columns that print and keeps its text`,
+      `a hidden area prints no page, and a sheet hidden whole prints nothing`,
+      `fit to page counts the rows and columns that print`,
+      `a chart shrinks by the hidden rows and columns under it and goes with them`,
+      `text in a hidden row or column adds no column for its run-on`.
     - The print layout keeps Excel's cell geometry (checked against Excel 2024's PDFs of
       `fixtures/sheets/02` and `03`, 2026-11-03): every column is exactly its sheet
       width (the table is as wide as its columns, so long text never widens a column);

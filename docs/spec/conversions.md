@@ -497,7 +497,9 @@ its JSON`.
   (`@gladoffice/sheets-core/workbook-html`, shared with the editor) from the visible
   sheets' values as displayed, the cells the CSV export writes; it has no grid layout in
   Node, so its tables have no merged cells or cell formats, and charts and pictures are
-  left out as in the app.
+  left out as in the app. Hidden rows and columns stay out of the page, in the app and in
+  the CLI, as on paper (spreadsheet.md, Hidden rows and columns on paper); CSV, TSV and JSON
+  keep them.
 
 Acceptance (`packages/sheets-core/tests/json-table.test.ts`, `apps/sheets/tests/html-export.test.ts`):
 
@@ -518,7 +520,8 @@ a workbook copy is never saved over unasked`; in the browser
 - `the workbook exports one standalone HTML table per sheet`
 - `the HTML export carries no script and no external address`
 - `packages/cli/tests/conversion-matrix.test.ts › xlsx→html` (the visible sheets as
-  tables, no script); `packages/sheets-core/tests/workbook-html.test.ts › the page has a
+  tables, no script), `xlsx→html leaves hidden rows and columns out, and csv and json keep
+them`; `packages/sheets-core/tests/workbook-html.test.ts › the page has a
 heading and a table per sheet, every text escaped`
 
 E2E (`e2e/web/sheets-json-html.spec.ts`): `a JSON list opens in Sheets through Open with

@@ -338,7 +338,7 @@ export async function sheetPrintPayload(
     ? await loadHeaderFooterPictures(state.file.sessionId, setup.headerFooterPictures)
     : new Map<string, HeaderFooterPictureImage>()
   const [frames, { buildSheetPrintPayload }, { snapshotPrintVisuals }] = await Promise.all([
-    settledVisualFrames(ctx, state, sheetId),
+    settledVisualFrames(ctx, state, worksheet),
     import('./print-html'),
     import('./print-visuals'),
   ])
@@ -522,8 +522,9 @@ export async function handlePrint(
 async function settledVisualFrames(
   ctx: PrintPayloadContext,
   state: LazyWorkbookState | null,
-  sheetId: string,
+  worksheet: UniverWorksheet,
 ): Promise<readonly InstalledVisualFrame[]> {
+  const sheetId = worksheet.getSheetId()
   const expected = state
     ? [...state.file.visuals, ...state.editJournal.visualAdds].filter(
         (visual) =>
@@ -531,10 +532,23 @@ async function settledVisualFrames(
       ).length
     : 0
   if (expected === 0) return []
-  if (installedVisualFrames(sheetId).length < expected) {
+  const before = installedVisualFrames(sheetId)
+  const sheet = worksheet.getSheet()
+  // a filter resizes no frame until the next scroll: measured before it, a chart over the
+  // rows it hides is still as tall as with them
+  const stale = before.some((frame) =>
+    Array.from({ length: frame.toRow - frame.fromRow + 1 }).some((_, offset) =>
+      sheet.isRowFiltered(frame.fromRow + offset),
+    ),
+  )
+  if (before.length < expected || (stale && ctx.requestVisualInstall)) {
     ctx.requestVisualInstall?.()
     const deadline = Date.now() + 3000
-    while (Date.now() < deadline && installedVisualFrames(sheetId).length < expected) {
+    const waiting = () => {
+      const now = installedVisualFrames(sheetId)
+      return now.length < expected || (stale && now === before)
+    }
+    while (Date.now() < deadline && waiting()) {
       await new Promise((resolve) => setTimeout(resolve, 60))
     }
   }

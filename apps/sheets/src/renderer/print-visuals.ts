@@ -18,6 +18,8 @@ export interface PrintVisual {
   readonly offsetYPx: number
   readonly widthPx: number
   readonly heightPx: number
+  /// the size `html` is laid out at, when hidden rows or columns made the frame smaller
+  readonly drawn?: { readonly widthPx: number; readonly heightPx: number }
   readonly html: string
 }
 
