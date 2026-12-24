@@ -6,6 +6,7 @@
 import { modelFolder, modelsSite, ortFolder } from '@gladoffice/cutout/folder'
 import { missingPieces, readDownloads, storedAll } from '@gladoffice/heavy-files'
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
+import { serveNativeOnnx } from '@gladoffice/heavy-files/native-page'
 import { readOrt, RUNTIMES, runtimeBytes } from '@gladoffice/heavy-files/ort'
 import type { SttAvailability, SttModel, Transcriber, Transcript } from './api'
 import { listedName, neededFiles } from './model'
@@ -21,6 +22,7 @@ function start(): Worker {
     type: 'module',
     name: 'transcription',
   })
+  serveNativeOnnx(worker, { cpu: true })
   worker.onmessage = (event: MessageEvent<SttReply>) => listeners.get(event.data.id)?.(event.data)
   worker.onerror = (event) => {
     for (const [id, listen] of listeners)

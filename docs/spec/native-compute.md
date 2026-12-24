@@ -40,7 +40,7 @@ batch) need no native code and run in every build.
 ```text
 {
   "version": 1,
-  "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"], "unorm8": true } | null,
+  "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"], "unorm8": true, "keep": true } | null,
   "sheets": true | false,
   "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null,
   "ocr": { "version": "5.5.1", "library": "bundled" | "system", "langs": ["eng"] } | null,
@@ -351,6 +351,15 @@ display ([desktop-electron.md](desktop-electron.md#owner-decisions-2026-12-10), 
   float32), and Colorize's a\*b\* are blended at a strength (2 MB, one pass): bytes would
   change both results, so they stay float32.
 
+- **Kept values** (`keep`), only when the caps' `onnx` part has `"keep": true`: a model that
+  feeds its outputs back (Whisper's caches, megabytes a token) leaves them in the app.
+  - `"keep": { output: name }` in the run's metadata keeps that output in the session under
+    `name` instead of answering it. A name used again replaces its value; a session keeps at
+    most **8** and refuses a ninth. They go with the session, so nothing is released by hand.
+  - an input `{ "name", "kept": { "session": number, "name": string } }` carries no bytes: it
+    is the value that session keeps, which may be another one's (the encoder's, for the
+    decoder). A name that is not kept, or a session that was closed, is an error.
+
 - `dtype` is onnxruntime-web's name: `float32`, `int64`, `int32`, `uint8`, `int8`, `bool`.
   Any other type is an error and the page falls back. No float16: none of the shipped
   models takes or gives it (checked 2026-12-10: U²-Net small and Real-ESRGAN take and give
@@ -403,6 +412,8 @@ Acceptance criteria (Rust, `native::onnx::tests`):
 - `a tensor whose length does not match its dims is refused`
 - `the caps list gpus first and cpu always last`
 - `a load tries the callers providers in the callers order`
+- `a kept output feeds later runs until its name is used again`
+- `a session keeps a bounded number of values`
 - `the upscale model matches the WASM reference` (the real Real-ESRGAN model on a small
   picture, against values recorded from onnxruntime-web)
 
@@ -443,9 +454,10 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
 - **One adapter.** `openOrt(folder, 'native', …)` downloads nothing and answers the subset of
   onnxruntime-web the models use (`packages/heavy-files/src/native-onnx.ts`):
   `InferenceSession.create(model)` (`native_onnx_load` with the model's bytes and
-  `{ "providers": ["cuda", "directml", "coreml"] }`: a GPU or nothing, since native on the
-  CPU is no faster than WebAssembly and slower than WebGPU; an answer whose `provider` is
-  `cpu` is released and refused, so the model takes its web path), a session's `inputNames`, `outputNames`,
+  `{ "providers": ["cuda", "directml", "coreml"] }`, unless the caller names others (speech to
+  text asks for `cpu`; [stt.md](stt.md), 6): a GPU or nothing, since native on the
+  CPU is no faster than WebAssembly and slower than WebGPU; an answer whose `provider` was
+  not asked for is released and refused, so the model takes its web path), a session's `inputNames`, `outputNames`,
   `run(feeds)` (`native_onnx_run`, the feeds' bytes one after another, `offset` and `length`
   in the metadata, the answer's frame decoded into tensors by name; `run(feeds, { unorm8 })`
   sends its uint8 feeds as 8-bit pixels, Commands) and `release()`
@@ -469,7 +481,8 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   posts the worker one hello (`gladoffice-native-onnx`): a `MessagePort` when
   `nativeCaps().onnx` lists a GPU provider (`cuda`, `directml` or `coreml`), else none: on
   the CPU native measured about WebAssembly's speed on these models (Measured, above), so a
-  CPU-only app keeps the web paths. The worker's calls go through that port to
+  CPU-only app keeps the web paths. `serveNativeOnnx(worker, { cpu: true })` gives the port on
+  a CPU-only app too, when its caps say `keep`. The worker's calls go through that port to
   `invokeNative` on the page, which passes only `native_onnx_*` commands; the answer's
   buffer is transferred back. A run's tensors move to the page without a copy (their body is
   the worker's own); a model's bytes are copied, as the session keeps them to open the model

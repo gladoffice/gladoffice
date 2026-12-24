@@ -17,6 +17,8 @@ export interface OpenedStt {
   vad: VadModel
   tok: Tokenizer
   suppressed: ReadonlySet<number>
+  /** Whisper runs in the desktop app's runtime: on which processor, and how to let it go */
+  native?: { provider: string; close(): Promise<void> }
 }
 
 /** Whisper writes Chinese with punctuation and in simplified characters after this prompt */
@@ -141,9 +143,8 @@ async function alignWindow(
   })
   const tokens = text.flatMap((t) => t.tokens)
   const sequence = [s.sot, language, s.transcribe, s.noTimestamps, ...tokens, s.eot]
-  const step = await whisper.decode(sequence, null, encoded)
   const matrix = alignmentMatrix(
-    step.alignment,
+    await whisper.align(sequence, encoded),
     whisper.config.alignment_heads,
     sequence.length,
     frames,

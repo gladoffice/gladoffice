@@ -33,15 +33,20 @@ export interface DecoderStep {
   /** the last token's logits, [n_vocab] */
   logits: Float32Array
   cache: Cache
-  /** the alignment heads' attention logits, [heads, tokens, 1500] */
-  alignment: Float32Array
 }
 
+/**
+ * One window at a time: `encoded` is the last window's. A cache is good until another run gives
+ * one as far into a sequence: a fresh sequence's, its second run's, or a later one's, so the
+ * second run's can start several samplings one after another (native.ts keeps no more).
+ */
 export interface WhisperModel {
   config: WhisperConfig
   encode(mel: Float32Array): Promise<Encoded>
   /** `cache` null: a fresh sequence */
   decode(tokens: readonly number[], cache: Cache | null, encoded: Encoded): Promise<DecoderStep>
+  /** the alignment heads' attention logits over a whole sequence, [heads, tokens, 1500] */
+  align(tokens: readonly number[], encoded: Encoded): Promise<Float32Array>
 }
 
 /** Silero's speech probability of each 512-sample frame (with 64 samples of context) */
@@ -60,6 +65,17 @@ export function ortWhisper(
 ): WhisperModel {
   const empty = () =>
     new ort.Tensor('float32', new Float32Array(0), [config.n_text_layer, 1, 0, config.n_text_state])
+  const run = (tokens: readonly number[], cache: Cache | null, encoded: Encoded) => {
+    const cross = encoded as { k: Tensor; v: Tensor }
+    const past = (cache as { k: Tensor; v: Tensor } | null) ?? { k: empty(), v: empty() }
+    return decoder.run({
+      tokens: new ort.Tensor('int64', BigInt64Array.from(tokens, BigInt), [1, tokens.length]),
+      self_k: past.k,
+      self_v: past.v,
+      cross_k: cross.k,
+      cross_v: cross.v,
+    })
+  }
   return {
     config,
     async encode(mel) {
@@ -69,20 +85,14 @@ export function ortWhisper(
       return { k: out.cross_k!, v: out.cross_v! }
     },
     async decode(tokens, cache, encoded) {
-      const cross = encoded as { k: Tensor; v: Tensor }
-      const past = (cache as { k: Tensor; v: Tensor } | null) ?? { k: empty(), v: empty() }
-      const out = await decoder.run({
-        tokens: new ort.Tensor('int64', BigInt64Array.from(tokens, BigInt), [1, tokens.length]),
-        self_k: past.k,
-        self_v: past.v,
-        cross_k: cross.k,
-        cross_v: cross.v,
-      })
+      const out = await run(tokens, cache, encoded)
       return {
         logits: out.logits!.data as Float32Array,
         cache: { k: out.new_self_k!, v: out.new_self_v! },
-        alignment: out.alignment!.data as Float32Array,
       }
+    },
+    async align(tokens, encoded) {
+      return (await run(tokens, null, encoded)).alignment!.data as Float32Array
     },
   }
 }

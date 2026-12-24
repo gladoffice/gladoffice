@@ -99,6 +99,7 @@ fn input(name: &str, dtype: &str, dims: &[i64], offset: usize, length: usize) ->
         offset,
         length,
         unorm8: false,
+        kept: None,
     }
 }
 
@@ -139,6 +140,7 @@ fn an_identity_model_returns_its_input() {
         inputs: vec![input("x", "float32", &[2, 3], 0, body.len())],
         outputs: None,
         unorm8: None,
+        keep: HashMap::new(),
     };
     let (out, bytes) = run_frame(&meta, &body).unwrap();
     assert_eq!(
@@ -161,6 +163,7 @@ fn an_identity_model_returns_its_input() {
         inputs: vec![input("x", "int64", &[2], 0, 16)],
         outputs: Some(vec!["y".into()]),
         unorm8: None,
+        keep: HashMap::new(),
     };
     let (out, bytes) = run_frame(&meta, &body).unwrap();
     assert_eq!(out["outputs"][0]["dtype"], "int64");
@@ -190,6 +193,7 @@ fn unorm8_inputs_are_bytes_over_255_and_outputs_the_pages_block_average() {
         inputs: vec![pixels],
         outputs: None,
         unorm8: Some(2),
+        keep: HashMap::new(),
     };
     let (out, bytes) = run_frame(&meta, &body).unwrap();
     assert_eq!(
@@ -231,6 +235,7 @@ fn a_model_with_two_named_inputs_adds_them() {
         ],
         outputs: None,
         unorm8: None,
+        keep: HashMap::new(),
     };
     let (_, bytes) = run_frame(&meta, &body).unwrap();
     assert_eq!(bytes, f32_bytes(&[11.0, 22.0, 33.0]));
@@ -255,6 +260,87 @@ fn a_session_over_the_cap_closes_the_least_recently_used() {
     assert!(list.take(ids[0]).is_some() && list.take(newest).is_some());
 }
 
+/// An input that is the value `session` keeps under `under`.
+fn kept_input(name: &str, session: u32, under: &str) -> TensorMeta {
+    TensorMeta {
+        kept: Some(KeptMeta {
+            session,
+            name: under.into(),
+        }),
+        ..input(name, "", &[], 0, 0)
+    }
+}
+
+#[test]
+fn a_kept_output_feeds_later_runs_until_its_name_is_used_again() {
+    if !runtime() {
+        return;
+    }
+    let answer = load(&model("Add", &["a", "b"], "sum", FLOAT, &[None]), &cpu()).unwrap();
+    let session = session_of(&answer);
+    // the numbers sent: `b`, or `a` and `b` one after another
+    let run = |a: TensorMeta, keep: bool, sent: &[f32]| {
+        let meta = RunMeta {
+            session,
+            inputs: vec![a, input("b", "float32", &[2], sent.len() * 4 - 8, 8)],
+            outputs: None,
+            unorm8: None,
+            keep: match keep {
+                true => HashMap::from([("sum".to_string(), "state".to_string())]),
+                false => HashMap::new(),
+            },
+        };
+        run_frame(&meta, &f32_bytes(sent))
+    };
+    let sent = || input("a", "float32", &[2], 0, 8);
+    let kept = || kept_input("a", session, "state");
+
+    let (out, bytes) = run(sent(), true, &[1.0, 2.0, 0.0, 0.0]).unwrap();
+    assert_eq!((&out["outputs"], bytes.len()), (&json!([]), 0));
+    // the value goes in beside bytes, and stays: a second run reads it again
+    for _ in 0..2 {
+        let (_, bytes) = run(kept(), false, &[10.0, 20.0]).unwrap();
+        assert_eq!(bytes, f32_bytes(&[11.0, 22.0]));
+    }
+    // a run may replace the value it reads, as a decoder's cache does
+    for _ in 0..2 {
+        run(kept(), true, &[10.0, 20.0]).unwrap();
+    }
+    let (_, bytes) = run(kept(), false, &[0.0, 0.0]).unwrap();
+    assert_eq!(bytes, f32_bytes(&[21.0, 42.0]));
+
+    // a value whose session was closed: not the answer on which the page opens a session again
+    let gone = run(kept_input("a", 0, "state"), false, &[0.0, 0.0]);
+    assert_eq!(gone.unwrap_err(), "The value state is not kept.");
+    release(&json!({ "session": session })).unwrap();
+}
+
+#[test]
+fn a_session_keeps_a_bounded_number_of_values() {
+    if !runtime() {
+        return;
+    }
+    let answer = load(&model("Identity", &["x"], "y", FLOAT, &[None]), &cpu()).unwrap();
+    let session = session_of(&answer);
+    let body = f32_bytes(&[1.0]);
+    let keep_as = |name: String| {
+        let meta = RunMeta {
+            session,
+            inputs: vec![input("x", "float32", &[1], 0, 4)],
+            outputs: None,
+            unorm8: None,
+            keep: HashMap::from([("y".to_string(), name)]),
+        };
+        run_frame(&meta, &body).map(|_| ())
+    };
+    for i in 0..MAX_KEPT {
+        keep_as(format!("v{i}")).unwrap();
+    }
+    keep_as("v0".into()).unwrap();
+    assert!(keep_as("more".into()).unwrap_err().contains("at most"));
+    release(&json!({ "session": session })).unwrap();
+}
+
 #[test]
 fn a_run_on_a_released_session_is_an_error() {
     if !runtime() {
@@ -272,6 +358,7 @@ fn a_run_on_a_released_session_is_an_error() {
         inputs: vec![input("x", "float32", &[1], 0, 4)],
         outputs: None,
         unorm8: None,
+        keep: HashMap::new(),
     };
     assert_eq!(run(&meta, &[0; 4]).unwrap_err(), "The session is not open.");
 }
@@ -356,6 +443,7 @@ fn the_upscale_model_matches_the_wasm_reference() {
         inputs: vec![input("input", "float32", &[1, 3, 8, 8], 0, body.len())],
         outputs: None,
         unorm8: None,
+        keep: HashMap::new(),
     };
     let (out, bytes) = run_frame(&meta, &body).unwrap();
     assert_eq!(out["outputs"][0]["dims"], json!([1, 3, 32, 32]));
@@ -414,6 +502,7 @@ fn the_denoise_model_matches_the_wasm_reference() {
         inputs: vec![input("input", "float32", &[1, 3, 16, 16], 0, body.len())],
         outputs: None,
         unorm8: None,
+        keep: HashMap::new(),
     };
     let (out, bytes) = run_frame(&meta, &body).unwrap();
     assert_eq!(out["outputs"][0]["dims"], json!([1, 3, 16, 16]));
@@ -474,6 +563,7 @@ fn measure_tiles() {
                 inputs: vec![input(&name, "float32", dims, 0, body.len())],
                 outputs: None,
                 unorm8: None,
+                keep: HashMap::new(),
             };
             let start = Instant::now();
             run(&run_meta, &body).unwrap();
@@ -545,6 +635,7 @@ fn measure() {
                 )],
                 outputs: None,
                 unorm8: None,
+                keep: HashMap::new(),
             };
             let mut times = Vec::new();
             // the first run warms the provider up (CUDA picks its kernels then)

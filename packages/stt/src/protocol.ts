@@ -31,6 +31,8 @@ export type OpenStt = (
   folders: SttFolders,
   progress: (loaded: number, total: number) => void,
   signal: AbortSignal,
+  /** false: on the page's runtime, as the desktop app's failed */
+  native: boolean,
 ) => Promise<OpenedStt>
 
 /** handles the page's messages */
@@ -39,6 +41,7 @@ export function sttHandler(
   post: (reply: SttReply) => void,
 ): (message: SttRequest) => Promise<void> {
   const opened = new Map<SttModel, Promise<OpenedStt>>()
+  let native = true
   let queue = Promise.resolve()
   const running = new Map<number, AbortController>()
   return (message) => {
@@ -52,7 +55,7 @@ export function sttHandler(
     return (queue = queue.then(async () => {
       const signal = abort.signal
       const model = request.model ?? 'base'
-      try {
+      const transcribe = async (): Promise<Transcript> => {
         signal.throwIfAborted()
         let session = opened.get(model)
         if (!session) {
@@ -62,15 +65,29 @@ export function sttHandler(
             (loaded, total) =>
               post({ type: 'progress', id, progress: { stage: 'download', loaded, total } }),
             signal,
+            native,
           )
           session.catch(() => opened.delete(model))
           opened.set(model, session)
         }
-        const transcript = await transcribeOpened(await session, request, {
-          signal,
-          onProgress: (progress) => post({ type: 'progress', id, progress }),
-        })
-        post({ type: 'result', id, transcript })
+        const stt = await session
+        try {
+          return await transcribeOpened(stt, request, {
+            signal,
+            onProgress: (progress) => post({ type: 'progress', id, progress }),
+          })
+        } catch (error) {
+          if (signal.aborted || !stt.native) throw error
+          // the recording once more on the page's runtime, which later requests use at once
+          console.warn('GladOffice: native speech to text failed, using WebAssembly', error)
+          native = false
+          opened.delete(model)
+          void stt.native.close()
+          return transcribe()
+        }
+      }
+      try {
+        post({ type: 'result', id, transcript: await transcribe() })
       } catch (error) {
         post({
           type: 'error',

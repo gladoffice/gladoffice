@@ -35,10 +35,11 @@ function scripted(script: number[], { noSpeech = -10, flat = false } = {}): Whis
       if (tokens.at(-1) === s.sot && cache === null) {
         const out = logits(undefined)
         out[s.noSpeech] = noSpeech
-        return { logits: out, cache: -1, alignment: new Float32Array(0) }
+        return { logits: out, cache: -1 }
       }
-      return { logits: logits(script[step]), cache: step, alignment: new Float32Array(0) }
+      return { logits: logits(script[step]), cache: step }
     },
+    align: async () => new Float32Array(0),
   }
 }
 

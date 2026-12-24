@@ -33,6 +33,14 @@ export class NativeTensor {
   }
 }
 
+/** a value a session keeps (`NativeSession.kept`), a feed of later runs */
+export class NativeKept {
+  constructor(
+    readonly session: number,
+    readonly name: string,
+  ) {}
+}
+
 interface TensorMeta {
   name: string
   dtype: NativeType
@@ -41,34 +49,45 @@ interface TensorMeta {
   length: number
   unorm8?: true
 }
+type KeptInput = { name: string; kept: { session: number; name: string } }
 
 /**
  * A run in 8-bit pixels (native-compute.md, Commands): `unorm8` is the block side its float32
- * outputs are averaged over; its uint8 feeds are pixels the model reads as float32 (byte / 255)
+ * outputs are averaged over; its uint8 feeds are pixels the model reads as float32 (byte / 255).
+ * `keep`: outputs by name that stay with the session, each under the name given until that name
+ * is used again; `outputs`: those answered (default: every other one).
  */
 export interface NativeRunOptions {
   unorm8?: number
+  keep?: Record<string, string>
+  outputs?: readonly string[]
 }
 
 /** the feeds as `native_onnx_run`'s body (the tensors' bytes, one after another) and metadata */
 function encodeFeeds(
   session: number,
-  feeds: Record<string, NativeTensor>,
-  { unorm8 }: NativeRunOptions = {},
-): { bytes: Uint8Array; meta: { session: number; inputs: TensorMeta[]; unorm8?: number } } {
+  feeds: Record<string, NativeTensor | NativeKept>,
+  options: NativeRunOptions = {},
+): { bytes: Uint8Array; meta: NativeRunOptions & { session: number; inputs: unknown[] } } {
+  const { unorm8 } = options
   let offset = 0
-  const inputs = Object.entries(feeds).map(([name, { type, dims, data }]) => {
+  const sent: { at: number; data: NativeData }[] = []
+  const inputs = Object.entries(feeds).map(([name, feed]): TensorMeta | KeptInput => {
+    if (feed instanceof NativeKept)
+      return { name, kept: { session: feed.session, name: feed.name } }
+    const { type, dims, data } = feed
     const pixels = unorm8 !== undefined && type === 'uint8'
     const dtype = pixels ? 'float32' : type
     const input: TensorMeta = { name, dtype, dims, offset, length: data.byteLength }
     if (pixels) input.unorm8 = true
+    sent.push({ at: offset, data })
     offset += data.byteLength
     return input
   })
   const bytes = new Uint8Array(offset)
-  for (const [i, { data }] of Object.values(feeds).entries())
-    bytes.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), inputs[i]!.offset)
-  return { bytes, meta: { session, inputs, ...(unorm8 !== undefined && { unorm8 }) } }
+  for (const { at, data } of sent)
+    bytes.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), at)
+  return { bytes, meta: { ...options, session, inputs } }
 }
 
 /** `native_onnx_run`'s frame as tensors by name */
@@ -92,21 +111,25 @@ interface Loaded {
   outputs: { name: string }[]
 }
 
-// native on the CPU measured about WebAssembly's speed, and WebGPU (where there is one) beats
-// it: a load asks for a GPU provider only, so a GPU that cannot open the model leaves it to
-// the web path (native-compute.md, The page's side)
-const GPU_ONLY = { providers: ['cuda', 'directml', 'coreml'] }
+// native on the CPU measured about WebAssembly's speed on the picture models, and WebGPU (where
+// there is one) beats it: their loads ask for a GPU provider only, so a GPU that cannot open the
+// model leaves it to the web path (native-compute.md, The page's side)
+const GPU_ONLY: readonly string[] = ['cuda', 'directml', 'coreml']
 // Rust's answer for a session it closed (its four-session cap)
 const NOT_OPEN = 'The session is not open.'
 
-async function load(invoke: NativeInvoke, model: Uint8Array): Promise<Loaded> {
-  const answer = await invoke('native_onnx_load', model, GPU_ONLY)
+async function load(
+  invoke: NativeInvoke,
+  model: Uint8Array,
+  providers: readonly string[],
+): Promise<Loaded> {
+  const answer = await invoke('native_onnx_load', model, { providers })
   const loaded = JSON.parse(new TextDecoder().decode(answer)) as Loaded
-  if (loaded.provider === 'cpu') {
+  if (!providers.includes(loaded.provider)) {
     await invoke('native_onnx_release', new Uint8Array(0), { session: loaded.session }).catch(
       () => {},
     )
-    throw new Error('The native runtime opened the model on the CPU only')
+    throw new Error(`The native runtime opened the model on the ${loaded.provider} only`)
   }
   return loaded
 }
@@ -116,19 +139,31 @@ export class NativeSession {
     private readonly invoke: NativeInvoke,
     // kept to open the model again when the app closed its session
     private readonly model: Uint8Array,
+    private readonly providers: readonly string[],
     private id: number,
+    readonly provider: string,
     readonly inputNames: readonly string[],
     readonly outputNames: readonly string[],
   ) {}
 
-  static async create(invoke: NativeInvoke, model: Uint8Array): Promise<NativeSession> {
-    const { session, inputs, outputs } = await load(invoke, model)
+  static async create(
+    invoke: NativeInvoke,
+    model: Uint8Array,
+    providers = GPU_ONLY,
+  ): Promise<NativeSession> {
+    const { session, provider, inputs, outputs } = await load(invoke, model, providers)
     const names = (list: { name: string }[]) => list.map(({ name }) => name)
-    return new NativeSession(invoke, model, session, names(inputs), names(outputs))
+    const io = [names(inputs), names(outputs)] as const
+    return new NativeSession(invoke, model, providers, session, provider, ...io)
+  }
+
+  /** the value a run kept under `name` */
+  kept(name: string): NativeKept {
+    return new NativeKept(this.id, name)
   }
 
   async run(
-    feeds: Record<string, NativeTensor>,
+    feeds: Record<string, NativeTensor | NativeKept>,
     options?: NativeRunOptions,
   ): Promise<Record<string, NativeTensor>> {
     const once = () => {
@@ -140,7 +175,7 @@ export class NativeSession {
     } catch (error) {
       if (!String(error).includes(NOT_OPEN)) throw error
       // the app closed it for a newer one: open the model again, once
-      this.id = (await load(this.invoke, this.model)).session
+      this.id = (await load(this.invoke, this.model, this.providers)).session
       return decodeOutputs(await once())
     }
   }
@@ -150,10 +185,12 @@ export class NativeSession {
   }
 }
 
-/** the onnxruntime-web subset, native; the providers and threads are the desktop app's choice */
-export const nativeOrt = (invoke: NativeInvoke) => ({
+/** the onnxruntime-web subset, native, on the first of `providers` that opens the model */
+export const nativeOrt = (invoke: NativeInvoke, providers?: readonly string[]) => ({
   Tensor: NativeTensor,
-  InferenceSession: { create: (model: Uint8Array) => NativeSession.create(invoke, model) },
+  InferenceSession: {
+    create: (model: Uint8Array) => NativeSession.create(invoke, model, providers),
+  },
 })
 
 /** the message that hands a worker its port to the page's native calls, or none */

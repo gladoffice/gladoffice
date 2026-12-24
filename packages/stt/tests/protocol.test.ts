@@ -2,9 +2,14 @@
 import { describe, expect, it, vi } from 'vitest'
 import { sttHandler, type OpenStt, type SttReply } from '../src/protocol'
 
-vi.mock('../src/transcribe', () => ({
-  transcribeOpened: async () => ({ language: 'en', duration: 1000, segments: [] }),
-}))
+const run = vi.hoisted(() =>
+  vi.fn(async (_opened: unknown, _request: unknown, _options: { signal: AbortSignal }) => ({
+    language: 'en',
+    duration: 1000,
+    segments: [],
+  })),
+)
+vi.mock('../src/transcribe', () => ({ transcribeOpened: run }))
 
 const folders = { folder: 'https://x/cutout/a/', site: 'https://x/', ort: 'https://x/ort/b/' }
 const request = { audio: new Float32Array(16000) }
@@ -43,6 +48,43 @@ describe('protocol', () => {
     await handle({ type: 'transcribe', id: 2, request, ...folders })
     expect(replies).toContainEqual({ type: 'error', id: 1, message: 'AbortError' })
     expect(replies.at(-1)).toMatchObject({ type: 'result', id: 2 })
+  })
+
+  it('a native run that fails gives the recording to the page’s runtime, for later requests too', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const replies: SttReply[] = []
+    const close = vi.fn(async () => {})
+    const tried: boolean[] = []
+    const open: OpenStt = async (_m, _f, _p, _s, native) => {
+      tried.push(native)
+      return (native ? { native: { provider: 'cpu', close } } : {}) as never
+    }
+    const handle = sttHandler(open, (r) => replies.push(r))
+    run.mockRejectedValueOnce(new Error('The value fresh_k is not kept.'))
+    await handle({ type: 'transcribe', id: 1, request, ...folders })
+    await handle({ type: 'transcribe', id: 2, request: { ...request, model: 'small' }, ...folders })
+    expect(replies.map((r) => [r.type, r.id])).toEqual([
+      ['result', 1],
+      ['result', 2],
+    ])
+    expect(tried).toEqual([true, false, false])
+    expect(close).toHaveBeenCalledOnce()
+    expect(warn).toHaveBeenCalledOnce()
+
+    // a failure on the page's runtime is the answer, and Cancel is not a failure
+    run.mockRejectedValueOnce(new Error('out of memory'))
+    await handle({ type: 'transcribe', id: 3, request, ...folders })
+    expect(replies.at(-1)).toEqual({ type: 'error', id: 3, message: 'out of memory' })
+    tried.length = 0
+    const other = sttHandler(open, (r) => replies.push(r))
+    run.mockImplementationOnce(async (_opened, _request, { signal }) => {
+      await other({ type: 'cancel', id: 4 })
+      throw signal.reason
+    })
+    await other({ type: 'transcribe', id: 4, request, ...folders })
+    expect(replies.at(-1)).toEqual({ type: 'error', id: 4, message: 'AbortError' })
+    expect(tried).toEqual([true])
+    warn.mockRestore()
   })
 
   it('a model that failed to open is opened again for the next request', async () => {

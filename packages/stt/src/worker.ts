@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// The transcription worker (docs/spec/stt.md, 2): Whisper and Silero in onnxruntime-web's
-// WebAssembly build, the runtime from the one runtime folder (`ort/<hash>/`). The model files are
+// The transcription worker (docs/spec/stt.md, 2 and 6): Whisper and Silero in onnxruntime-web's
+// WebAssembly build, the runtime from the one runtime folder (`ort/<hash>/`), but Whisper in the
+// desktop app's own ONNX Runtime where the page offers it. The model files are
 // downloaded on their own from our site (`models/<sha>/`), on the web and in the apps: each piece
 // checked against the build's list, counted for the progress bar and kept.
 import {
@@ -10,12 +11,27 @@ import {
   MODELS_CACHE,
   readDownloads,
 } from '@gladoffice/heavy-files'
-import { openOrt, readOrt, runtimeBytes } from '@gladoffice/heavy-files/ort'
+import {
+  hasNative,
+  invokeViaPage,
+  nativeFirst,
+  nativeOrt,
+  openOrt,
+  readOrt,
+  runtimeBytes,
+} from '@gladoffice/heavy-files/ort'
 import { listedName, neededFiles } from './model'
 import { openStt } from './opened'
 import { sttHandler, type OpenStt, type SttRequest } from './protocol'
 
-const open: OpenStt = async (model, { folder, site, ort }, progress, signal) => {
+/**
+ * The models hold 8-bit integers, which the native runtime computes on the processor. They have
+ * not run on CUDA, DirectML or Core ML: none goes in here before its text and speed are measured
+ * (docs/spec/stt.md, 6).
+ */
+const PROVIDERS = ['cpu']
+
+const open: OpenStt = async (model, { folder, site, ort }, progress, signal, native) => {
   const fetching = { signal }
   const [list, runtime] = await Promise.all([
     readDownloads(folder, fetching),
@@ -46,16 +62,26 @@ const open: OpenStt = async (model, { folder, site, ort }, progress, signal) => 
     ),
   ])
   const byName = new Map(opened)
-  return openStt(
-    onnx,
-    model,
-    async (name) => {
-      const bytes = byName.get(name)
-      if (!bytes) throw new Error(`The speech-to-text files have no ${name}`)
-      return bytes
-    },
-    { executionProviders: ['wasm'], graphOptimizationLevel: 'all' },
+  const openOn = (runtime?: ReturnType<typeof nativeOrt>) =>
+    openStt(
+      onnx,
+      model,
+      async (name) => {
+        const bytes = byName.get(name)
+        if (!bytes) throw new Error(`The speech-to-text files have no ${name}`)
+        return bytes
+      },
+      { executionProviders: ['wasm'], graphOptimizationLevel: 'all' },
+      runtime,
+    )
+  const stt = await nativeFirst(
+    native && (await hasNative()),
+    () => openOn(nativeOrt(invokeViaPage, PROVIDERS)),
+    () => openOn(),
   )
+  const where = stt.native ? `the native ONNX Runtime (${stt.native.provider})` : 'WebAssembly'
+  console.info(`GladOffice: speech to text (${model}) runs on ${where}`)
+  return stt
 }
 
 const handle = sttHandler(open, (reply) => self.postMessage(reply))

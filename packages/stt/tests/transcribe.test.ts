@@ -56,12 +56,6 @@ function whisper(
     async decode(tokens: number[], cache: Cache | null, encoded: Encoded) {
       const window = (encoded as { window: number }).window
       const logits = new Float32Array(VOCAB).fill(-5)
-      if (tokens.includes(s.noTimestamps))
-        return {
-          logits,
-          cache: null,
-          alignment: new Float32Array(tokens.length * 1500),
-        }
       if (cache === null && tokens.length === 1) {
         const language = tok.languageToken(languages[window] ?? 'en')!
         const p = confidence[window] ?? 1
@@ -69,13 +63,14 @@ function whisper(
         logits.fill(-30, s.firstLanguage, s.firstLanguage + s.languages)
         logits[language] = p >= 1 ? 10 : Math.log(p / (1 - p)) + Math.log(s.languages - 1) - 30
         logits[s.noSpeech] = -10
-        return { logits, cache: -1, alignment: new Float32Array(0) }
+        return { logits, cache: -1 }
       }
       if (tokens.length === 2 && tokens[1] === s.transcribe) model.languages.push(tokens[0]!)
       const step = (cache as number) + 1
       logits[scripts[window]![step] ?? s.eot] = 10
-      return { logits, cache: step, alignment: new Float32Array(0) }
+      return { logits, cache: step }
     },
+    align: async (tokens: readonly number[]) => new Float32Array(tokens.length * 1500),
   }
   return model
 }
