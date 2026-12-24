@@ -62,10 +62,12 @@ export function placePixelPicture(src: string, width: number, height: number): v
   const k = pixelScale(grid, box)
   const [w, h] = [k * width, k * height]
   const at = { x: box.x + (box.width - w) / 2, y: box.y + (box.height - h) / 2 }
-  editor.setImageSource([placeholderId], src, width / height)
   // the frame takes the picture's whole-multiple size in the same undo step
+  editor.beginGesture()
+  editor.setImageSource([placeholderId], src, width / height)
   const fit = { ...at, width: w, height: h, pixelated: true }
-  editor.updateElements([placeholderId], fit, { transient: true })
+  editor.updateElements([placeholderId], fit)
+  editor.endGesture()
 }
 
 /** the empty frame made a video element in place, in one undo step (video.md, 11, Slots) */

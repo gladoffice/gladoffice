@@ -408,7 +408,7 @@ export function createArtboardAgentSurface(
     const branches = store.branches
     const previous = runs.get(runId)
     assertPlaces()
-    if (!change()) return false
+    if (!store.apart(change)) return false
     if (whole) store.opened++
     // the AI's change landed: sent annotations are done (docs/spec/ai.md, Annotate for AI)
     marks.landed()
@@ -1413,7 +1413,7 @@ export function createArtboardAgentSurface(
       if (!entry) return 'gone'
       if (store.masterView)
         throw new AgentSurfaceError('forbidden', 'Close Slide Master view before undoing.')
-      if (entry.split || !latest(entry)) return 'not-latest'
+      if (entry.split || store.gestureChanged() || !latest(entry)) return 'not-latest'
       for (let k = 0; k < entry.steps; k++) store.undo()
       runs.delete(runId)
       return 'undone'
