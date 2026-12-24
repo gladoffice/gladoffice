@@ -141,7 +141,8 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
         const { tab, path } = r.pick(shown)
         await world.otherOpens(tab, path)
       }
-    } else if (!other.holds) other.close()
+    } else if (!other.opened) return
+    else if (!other.holds) other.close()
     else if (r.chance(0.5)) await other.edit()
     else {
       await other.save()
@@ -297,6 +298,8 @@ async function play(steps: Step[], seed: number): Promise<World> {
           world.fault('a save left the tab unsaved')
         world.forgiveDiscarded()
         await process.mountAll()
+        // the lock follows a reopened tab a moment later, sooner than a person's next action
+        if (world.other) await process.advance(300)
         await process.settle()
       }
     }

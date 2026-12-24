@@ -209,6 +209,8 @@ class Locks {
 export class OtherWindow {
   /** what its recovery copy holds, while it has unsaved work */
   copied?: string
+  /** it has read the file */
+  opened = false
   private editing = true
   constructor(
     private readonly world: World,
@@ -367,7 +369,16 @@ export class Process {
         await this.gate()
         const text = world.disk.get(name)
         if (text === undefined) throw new DOMException('gone', 'NotFoundError')
-        return new File([text], name, { lastModified: 1 })
+        const file = new File([text], name, { lastModified: 1 })
+        // jsdom's has none, and Recent files reads a file by it
+        const stream = () =>
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(encode(text))
+              controller.close()
+            },
+          })
+        return Object.assign(file, { stream })
       },
       createWritable: async () => {
         await this.gate()
@@ -423,6 +434,7 @@ export class Process {
       '../src/lib/notices.svelte': {
         notify: (text: string | (() => string), _error: unknown, action: unknown) =>
           world.notified(this, typeof text === 'function' ? text() : text, action),
+        dismiss: () => {},
       },
       '../src/lib/dialogs.svelte': {
         askChangedOnDisk: async (name: string) => {
@@ -838,11 +850,12 @@ export class World {
     if (!process.alive || this.locks.owner(`gladoffice-file:${docId}`) !== process) return
     this.trace.push(`  another window edits ${path}`)
     const other = new OtherWindow(this, docId, path, [], there)
+    this.other = other
     // this window's unsaved work is in the copy before the other one reads it
     await process.settle()
     const copy = other.copy()
     other.words.push(...docOf(copy ? read(copy)! : there).words)
-    this.other = other
+    other.opened = true
   }
   /** another program writes `name` */
   outside(name: string) {
@@ -960,9 +973,11 @@ export class World {
     const { other } = this
     for (const word of other?.words ?? []) held.add(word)
     if (other?.holds && other.copied) {
-      // a tab may still copy an edit of its own, made before it knew of the other window
+      // a tab may still copy an edit of its own, made before it knew of the other window: a file
+      // has one copy, so the other window's is gone until its next edit
       const copy = docOf(read(other.copy()) ?? '').words
-      if (read(other.copy()) !== other.copied && !copy.some((word) => !other.words.includes(word)))
+      if (copy.some((word) => !other.words.includes(word))) other.copied = undefined
+      else if (read(other.copy()) !== other.copied)
         this.fault("a read-only window replaced or removed the editing window's recovery copy")
     }
     for (const [tab, { doc }] of process.editors) {
