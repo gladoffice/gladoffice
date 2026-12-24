@@ -99,7 +99,8 @@ export { type PptxBase } from './save-slides'
 export async function savePptxOnto(
   doc: ArtboardDocument,
   base: PptxBase,
-  options: { loadImage?: LoadImage } = {},
+  /** `copied`: what each copied page and element was copied from, by its new id */
+  options: { loadImage?: LoadImage; copied?: ReadonlyMap<string, string> } = {},
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
@@ -117,7 +118,7 @@ export async function savePptxOnto(
   await loadModel3dFrames(opened)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
   const copiedPictures = pictureCopies(opened, base, notice)
-  const copies = arrangeSlides(opened, doc, base, layouts)
+  const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
     writeSlideSize(opened, emu(doc.width), emu(doc.height))

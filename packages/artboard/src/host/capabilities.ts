@@ -71,7 +71,7 @@ export interface PptxModule {
   savePptxOnto(
     doc: ArtboardDocument,
     base: PptxBase,
-    options?: { loadImage?: PptxLoadImage },
+    options?: { loadImage?: PptxLoadImage; copied?: ReadonlyMap<string, string> },
   ): Promise<{ bytes: Uint8Array; notice: unknown[]; source: unknown }>
   /** the worker that saves a deck onto its .pptx; null where there are no workers */
   createPptxSaveWorker(): Worker | null

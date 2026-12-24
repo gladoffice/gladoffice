@@ -162,6 +162,13 @@ export function resizeDocument(
 }
 
 /**
+ * What each copied page and element was copied from, by its new id. Beside the documents: a
+ * save onto a .pptx finds a copy's slide by it (docs/spec/pptx-mapping.md, Saving onto the
+ * original), and Undo takes nothing out of it, as Redo brings the same ids back.
+ */
+export const copiedIds = new Map<string, string>()
+
+/**
  * Deep copy of a page with fresh ids for the page and every element; connectors stay
  * glued to the copies of their elements.
  */
@@ -180,11 +187,13 @@ export function clonePageMappingIds(
 ): Page {
   const copy: Page = JSON.parse(JSON.stringify(page))
   copy.id = idOf(copy)
+  copiedIds.set(copy.id, page.id)
   const lines: LineElement[] = []
   const visit = (els: CanvasElement[]) => {
     for (const e of els) {
       const id = idOf(e)
       ids.set(e.id, id)
+      copiedIds.set(id, e.id)
       e.id = id
       if (e.type === 'group') visit(e.children)
       if (e.type === 'line') lines.push(e)
