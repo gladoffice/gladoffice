@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { IRange } from '@univerjs/core'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   analyzeCfFormulaFold,
@@ -295,9 +297,8 @@ describe('wrapCfFormulaService', () => {
     expect(registers).toHaveLength(1)
     // Deep scroll: engine formula deleted and re-registered around the new window.
     notifyCfStreamWindow('s', 50_000, 50_200)
-    await new Promise((resolve) => setTimeout(resolve, 5))
+    await vi.waitFor(() => expect(registers).toHaveLength(2))
     expect(deletedEngineFormulas).toHaveLength(1)
-    expect(registers).toHaveLength(2)
     const second = registers[1]?.ranges
     expect(second?.[0]).toEqual(range(0, 0, 0, 0))
     expect(second?.[1]).toEqual(
