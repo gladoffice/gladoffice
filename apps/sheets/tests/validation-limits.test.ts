@@ -88,7 +88,18 @@ it("the panel's own list counts as Excel does; one without choices or with a com
     formula1: expect.stringContaining('comma'),
   })
   expect(says('=b').formula1).toContain('comma')
+  expect(says('b', ' =x').formula1).toContain('comma')
   expect(says().success).toBe(false)
+})
+
+it('a choice that looks like a cell of the range is a choice; a range that meets it is refused', () => {
+  const { injector, stored } = panel()
+  const list = injector.get(DataValidatorRegistryService).getValidatorItem('list')!
+  const says = (formula1: string) =>
+    list.validatorFormula({ ...stored(), formula1 }, at.unitId, at.subUnitId).success
+  expect(says('["XA1"]')).toBe(true)
+  expect(says('XA1')).toBe(true)
+  expect(says('=A1')).toBe(false)
 })
 
 it('the panel offers no list of several choices for a cell, which Excel has not', () => {

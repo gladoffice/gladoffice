@@ -125,7 +125,7 @@ import {
   DefinedNameError,
   type DefinedNamesState,
 } from './xlsx-defined-names'
-import { applyDvRules, type DvCellArea, type DvWireRule } from './xlsx-dv'
+import { applyDvRules, repairLists, type DvCellArea, type DvWireRule } from './xlsx-dv'
 import { unreadRules } from '../glad/unread-parts'
 import { joinLongTexts } from '../glad/excel-limits'
 import { sparklinesOfCopy } from '../glad/sheet-copy'
@@ -449,9 +449,8 @@ class PackageEditor {
   async containsText(path: string, needle: string): Promise<boolean> {
     const pending = this.overlay.get(path)
     if (pending !== undefined) return pending.toLowerCase().includes(needle.toLowerCase())
-    if (!this.source.containsText) {
-      throw new Error(`Cannot scan ${path} for references.`)
-    }
+    // GladOffice: a source that holds the parts in memory has no scan of its own
+    if (!this.source.containsText) return (await this.source.readText(path)).includes(needle)
     return this.source.containsText(path, needle)
   }
 
@@ -1270,6 +1269,13 @@ export async function planCellEditsToXlsx(
   const { workbook: workbookEntry } = await savedParts(pkg)
   if (workbookEntry !== 'xl/workbook.xml')
     throw new NonCanonicalPart(workbookEntry, 'a workbook stored away from xl/workbook.xml')
+  // GladOffice: on every sheet, before one is renamed or copied; only one the scan finds is read
+  for (const path of await worksheetPartPaths(pkg)) {
+    if (!(await pkg.has(path)) || !(await pkg.canPatch(path))) continue
+    if (!(await pkg.containsText(path, '"[""'))) continue
+    pkg.write(path, repairLists(await pkg.readText(path)))
+    touchedEntries.add(path)
+  }
 
   // Phase 1: the renames alone, on the file as it was opened. Everything below (phase 2)
   // reads final names, names sheets by final names, and never renames again.

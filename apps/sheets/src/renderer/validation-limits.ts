@@ -38,8 +38,10 @@ export function installValidationLimits(injector: Injector): void {
         return { success: false, formula1: t('appDvListChoice') }
       // as text, so that a list without choices is blank to Univer, whose JSON never is
       const text = choices?.join(',') ?? formula1
+      // Univer finds the cell A3 in the choice XA3: choices meet no range
+      const ranges = isFormulaString(text) ? rule.ranges : []
       return isFormulaString(text) || text.length <= DV_LIST_MAX
-        ? check({ ...rule, formula1: text }, unitId, subUnitId)
+        ? check({ ...rule, formula1: text, ranges }, unitId, subUnitId)
         : { success: false, formula1: t('appDvListTooLong', { max: DV_LIST_MAX }) }
     }
   }
