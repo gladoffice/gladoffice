@@ -3439,9 +3439,12 @@ removes that copy`.
     them (each only if no window rewrote it since). Dismissing the notice keeps them for
     the next start. Test: `recovery copies no tab claims are offered in one notice,
 to restore or discard`.
-  - Declining a newer recovery copy when opening a file removes that copy (unless
-    another window replaced it meanwhile), so a reload opens the saved file. Test:
-    `a declined recovery copy is not restored after a reload`.
+  - Opening a file that has a recovery copy asks, with Restore, Discard and Cancel. Only
+    **Discard** removes the copy (unless another window replaced it meanwhile) and opens the
+    saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the
+    file would replace the copy, and keep it: opening the file asks again, and the next start
+    offers it in the notice above. Tests: `a discarded recovery copy is not restored after a
+reload`, `a recovery question closed by Cancel, × or Escape keeps the copy and asks again`.
   - Opening a file that a tab already shows switches to that tab (one changed on disk since:
     Saving, A file changed on disk): the same platform
     file, or, when the browser gives no file handle, the same name, time, size and

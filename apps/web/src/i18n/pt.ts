@@ -310,7 +310,6 @@ export default {
   removeRecoveryFailed: 'Não foi possível remover a cópia de recuperação: {error}',
   unsupportedType:
     '“{name}” não é um tipo de arquivo compatível. Abra DOCX, XLSX, PPTX, PDF, Markdown ou HTML.',
-  newerRecovery: 'Há uma cópia de recuperação local mais recente de “{name}”. Restaurá-la?',
   openNamedFailed: 'Não foi possível abrir “{name}”: {error}',
   compositionOpened: '“{name}” aberto como novo vídeo.',
   compositionLeftOut: '“{name}” aberto como novo vídeo. Omitido: {items}',

@@ -313,8 +313,6 @@ export default {
   removeRecoveryFailed: 'Impossible de supprimer la copie de récupération : {error}',
   unsupportedType:
     '« {name} » n’est pas un type de fichier pris en charge. Ouvrez un fichier DOCX, XLSX, PPTX, PDF, Markdown ou HTML.',
-  newerRecovery:
-    'Une copie de récupération locale plus récente de « {name} » est disponible. La restaurer ?',
   openNamedFailed: 'Impossible d’ouvrir « {name} » : {error}',
   compositionOpened: '« {name} » ouvert comme nouvelle vidéo.',
   compositionLeftOut: '« {name} » ouvert comme nouvelle vidéo. Omis : {items}',

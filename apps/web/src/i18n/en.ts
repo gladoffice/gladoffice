@@ -364,7 +364,6 @@ export const en = {
   removeRecoveryFailed: 'Could not remove the recovery copy: {error}',
   unsupportedType:
     '“{name}” is not a supported file type. Open DOCX, XLSX, PPTX, PDF, Markdown or HTML.',
-  newerRecovery: 'A newer local recovery copy of “{name}” is available. Restore it?',
   openNamedFailed: 'Could not open “{name}”: {error}',
   compositionOpened: 'Opened “{name}” as a new video.',
   compositionLeftOut: 'Opened “{name}” as a new video. Left out: {items}',
