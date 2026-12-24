@@ -7,9 +7,14 @@ import { viewOf } from './ifd'
 /** every field that names or places people in the picture; one that is missing here stays */
 const PEOPLE =
   /<(mwg-rs:Regions|MP:RegionInfo|acdsee-rs:Regions|Iptc4xmpExt:(?:ImageRegion|PersonInImage(?:WDetails)?)|(?:mediapro|expressionmedia):People|GettyImagesGIFT:Personality)\b[^>]*>[\s\S]*?<\/\1>/g
+/** a text's language, which any XMP text may have */
+const LANG = String.raw`(?:\s+xml:lang=(?:"[^"]*"|'[^']*'))?\s*`
+const ITEM = new RegExp(`<rdf:li${LANG}>([^<]*)</rdf:li>`, 'g')
 /** a name inside a region: Lightroom's and digiKam's, Windows', ACDSee's and IPTC's */
-const NAME =
-  /(?:mwg-rs:Name|MPReg:PersonDisplayName|acdsee-rs:Name)(?:=(["'])([\s\S]*?)\1|>([^<]*)<)|<rdf:li>([^<]*)</g
+const NAME = new RegExp(
+  String.raw`(?:mwg-rs:Name|MPReg:PersonDisplayName|acdsee-rs:Name)(?:=(["'])([\s\S]*?)\1|${LANG}>([^<]*)<)|<rdf:li${LANG}>([^<]*)<`,
+  'g',
+)
 /** the keyword lists, where Lightroom, digiKam and Windows repeat the names of the regions */
 const KEYWORDS =
   /<(dc:subject|lr:(?:hierarchical|weightedFlat)Subject|digiKam:TagsList|MicrosoftPhoto:LastKeyword(?:XMP|IPTC)|(?:mediapro|expressionmedia):CatalogSets)\b[^>]*>[\s\S]*?<\/\1>/g
@@ -18,11 +23,40 @@ const CATEGORIES = /acdsee:categories(?:=(["'])[\s\S]*?\1|>[^<]*<)/g
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
 const plain = (s: string) =>
-  s.replace(/&(amp|lt|gt|quot|apos);/g, (_, name: string) => ENTITIES[name]!).trim()
+  s
+    .replace(/&(?:#x([\da-f]{1,5})|#(\d{1,6})|(\w+));/gi, (all, hex, decimal, name: string) =>
+      name
+        ? (ENTITIES[name] ?? all)
+        : String.fromCodePoint(parseInt(hex ?? decimal, hex ? 16 : 10)),
+    )
+    .trim()
 
-/** a keyword, or a path of them (`People/Ada`, `People|Ada`), names one of `names` */
-const isOf = (names: ReadonlySet<string>, keyword: string) =>
-  keyword.split(/[/|]/).some((part) => names.has(part.trim()))
+/** a keyword, or the end of a path of them (`People/Ada`, `People|Ada`), is one of `names` */
+const isOf = (names: ReadonlySet<string>, keyword: string, cut = false) => {
+  const word = keyword.trim()
+  const last = word.split(/[/|]/).at(-1)!.trim()
+  if (names.has(word) || names.has(last)) return true
+  return cut && !!last && [...names].some((name) => name.startsWith(last))
+}
+
+/** IPTC holds this many bytes of a keyword; a longer one was cut, at a character or in one */
+const IPTC_MOST = 64
+/** an IPTC text, which is UTF-8 or, in older files, seldom says what it is */
+function iptcText(b: Uint8Array): string {
+  const utf8 = (part?: { stream: boolean }) =>
+    new TextDecoder('utf-8', { fatal: true }).decode(b, part)
+  try {
+    return utf8()
+  } catch {
+    try {
+      // without the character that was cut
+      if (b.length > IPTC_MOST - 4) return utf8({ stream: true })
+    } catch {
+      // not UTF-8
+    }
+    return new TextDecoder('windows-1252').decode(b)
+  }
+}
 
 /**
  * `xml` without the people, and the `names` its regions had: a keyword is one of theirs only
@@ -41,9 +75,7 @@ export function withoutPeople(xml: string): { xml: string; names: Set<string> } 
     names,
     xml: rest
       .replace(KEYWORDS, (list) =>
-        list.replace(/<rdf:li>([^<]*)<\/rdf:li>/g, (item, word: string) =>
-          isOf(names, plain(word)) ? '' : item,
-        ),
+        list.replace(ITEM, (item, word: string) => (isOf(names, plain(word)) ? '' : item)),
       )
       .replace(CATEGORIES, (tree) =>
         tree.replace(/(&gt;|>)([^<>]*?)(?=&lt;)/g, (item, open: string, word: string) =>
@@ -65,7 +97,7 @@ export function iptcWithout(b: Uint8Array, names: ReadonlySet<string>): Uint8Arr
     if (length & 0x8000) break
     const end = at + 5 + length
     const isKeyword = b[at + 1] === 2 && b[at + 2] === 25
-    if (!isKeyword || !isOf(names, new TextDecoder().decode(b.subarray(at + 5, end))))
+    if (!isKeyword || !isOf(names, iptcText(b.subarray(at + 5, end)), length > IPTC_MOST - 4))
       kept.push(b.subarray(at, end))
     at = end
   }

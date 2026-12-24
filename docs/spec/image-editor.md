@@ -494,9 +494,11 @@ colour and size and undo brings the text back`.
   scaled or turned (`textOverPsd`): it holds what the editor has no setting for (tracking, leading,
   justification, caps, strikethrough, baseline shift, horizontal scale, paragraph spacing,
   anti-aliasing, the font's own face). In a picture resized by one factor, or scaled down on opening,
-  the type layer's transform is scaled, as Photoshop does. Where a text has settings that show
-  (`psdOnly`, `src/text/psd-only.ts`: tracking, leading, justification, caps, strikethrough,
-  baseline shift, character scale), a scale, turn or flip keeps the transformed pixels, as drawing the text again
+  the type layer's transform is scaled, as Photoshop does. A text is the editor's own to draw only
+  when it holds every setting in the type layer with that value (`psdOnly`, `src/text/psd-only.ts`): what a run has here, or
+  the value the editor's drawing amounts to, which is Photoshop's default. Any other setting or value, known to us or
+  not, is Photoshop's own (superscript, a kerned pair, an indent, a Light face, a CMYK colour). With one of those
+  a scale, turn or flip keeps the transformed pixels, as drawing the text again
   would lose its look, and a box opened and closed without a change is no step. Once its text or
   style is changed or it is warped, it is drawn and saved as the editor draws it, without them. The
   notice line says so at that moment (`lossTextSettings`), `editText` in its result, and undo brings
@@ -516,6 +518,7 @@ rasterized in its step`, `every drawing of a text applies its transform`, `editi
 transformed text keeps its transform and place`, `a transformed text is picked by its
 lettering`, `the box of a transformed text opens transformed`; (`tests/text.test.ts`):
   `a transformed text's shadow offset and blur follow its transform`; (`tests/text-psd.test.ts`):
+  `a text is the editor's own only where it holds every setting and its value, known or not`,
   `PSD round trip of runs keeps the runs and the pixels`, `a Photoshop font name gives its
 family and style`, `PSD round trip keeps a text's transform`, `a Photoshop type layer's turn
 becomes its text's transform`. E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text
@@ -5229,10 +5232,12 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     (`PictureDoc.moved`, which undo takes back), as someone cut out would still be named: every XMP
     field of the one list in `src/formats/people.ts` (the regions of Lightroom, digiKam, Windows, ACDSee and
     IPTC, and the lists of people), and the keywords in XMP, IPTC and EXIF that repeat the name of a
-    region. A name that is only a keyword stays, as nothing says that it is a person's. Scaling
+    region. They are compared as the text they say (XML's entities, IPTC in UTF-8 or Windows-1252, IPTC's
+    cut at 64 bytes), and a path of keywords by its last part. A name that is only a keyword stays, as nothing says that it is a person's. Scaling
     keeps them all, as the places are shares of the picture. The XMP and EXIF that ImageMagick
     writes into a PNG's text chunks (`Raw profile type xmp`, `exif` and `APP1`) are read as the PNG's own,
-    and saved as such. Where the browser converted
+    and saved as such. Such a chunk that is not read (its `iptc` and `8bim` too, or a damaged one) is carried as it is,
+    and left out once the picture was cropped or turned, as it may name people too. Where the browser converted
     the pixels by a profile, the EXIF says sRGB.
   - **Colour profile:** where our reader hands on the samples as stored (TIFF, PSD, and the
     command line's PNG), an RGB profile goes into the saved JPEG, WebP, PNG, TIFF or PSD. Where
@@ -5293,7 +5298,8 @@ saved file has not`, `XMP keeps who made the picture and no words or pictures of
 layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `the browser's own sRGB profile gives way to the carried one`;
     (`tests/people.test.ts`): `a JPEG names nobody in it once it was cut or turned` (and a PNG, TIFF and
     PSD), `IPTC and EXIF keywords go only where a region has their name`, `a PNG's XMP and EXIF in
-ImageMagick's text chunks are treated as its own`;
+ImageMagick's text chunks are treated as its own`, `a PNG's ImageMagick chunks that are not read here stay as they are
+until the picture is cut or turned`, `a keyword is compared as the text it says, and a path by its last part`;
     (`tests/open-notices.test.ts`): `a PSD says what it keeps though the picture shows without it, and
 saves in place`, `every Save of the tab carries what the opened file held,
 not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`, `the people marked in a photo go once it is cut or turned, and stay when it is scaled`), `a photo with an HDR gain map says so and saves in place, a

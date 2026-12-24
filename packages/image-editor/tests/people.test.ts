@@ -122,6 +122,40 @@ describe('the people of a photo', () => {
     }
   })
 
+  it('a keyword is compared as the text it says, and a path by its last part', () => {
+    const long = `Ada ${'Maria '.repeat(12)}Lovelace`
+    const region = (name: string) =>
+      `<mwg-rs:Regions><rdf:li><mwg-rs:Name xml:lang="x-default">${name}</mwg-rs:Name></rdf:li></mwg-rs:Regions>`
+    const words = list('dc:subject', 'Bag', [
+      'Zo&#xEB;',
+      'Zo&#235;',
+      'Places|Zoë|Pier',
+      'Friends|Zoë',
+    ])
+    const language =
+      '<dc:subject><rdf:Bag><rdf:li xml:lang="en">Zoë</rdf:li></rdf:Bag></dc:subject>'
+    const xmp = packet(region('Zoë') + region(long) + words + language)
+    const utf8 = (s: string) => new Uint8Array(Buffer.from(s))
+    const set = (b: Uint8Array) => concat([[0x1c, 2, 25, 0, b.length], b])
+    const [cut, windows] = [utf8(long).subarray(0, 64), Uint8Array.of(0x5a, 0x6f, 0xeb)]
+    const iptc = concat([
+      set(utf8('Zoë')),
+      set(windows),
+      set(cut),
+      set(ascii('Ada')),
+      keyword('Pier'),
+    ])
+    const source = jpegFile({
+      xmp: latin1(utf8(xmp)),
+      photoshop: resource(1028, iptc),
+    })
+    const saved = latin1(carried(jpegFile(), source, false, true))
+    expect(saved).toContain(latin1(concat([set(ascii('Ada')), keyword('Pier')])))
+    for (const gone of [utf8('Zoë'), windows, cut]) expect(saved).not.toContain(latin1(set(gone)))
+    // a place that has a person's name in the middle of its path is none
+    expect(saved.match(/<rdf:li[^<]*Zo[^<]*/g)).toEqual([latin1(utf8('<rdf:li>Places|Zoë|Pier'))])
+  })
+
   it("a PSD still opens with its keywords' bytes in order", () => {
     const saved = carried(psd({}), SOURCES[3]![1], false, true)
     const read = readPsd(saved, { skipCompositeImageData: true }).imageResources!
@@ -138,6 +172,7 @@ describe('the people of a photo', () => {
       [raw('xmp', ascii(PACKET)), raw('exif', exif)],
       [raw('xmp', ascii(PACKET), true), raw('exif', exif, true)],
       [raw('APP1', jpegXmp), raw('APP1', exif, true)],
+      [raw('xmp', concat([[0xef, 0xbb, 0xbf], ascii(`\n ${PACKET}`)])), raw('exif', exif)],
     ]) {
       const source = withChunksAfterHead(png, [...chunks, note])
       for (const moved of [false, true]) {
@@ -150,6 +185,21 @@ describe('the people of a photo', () => {
         expect(saved).not.toContain(latin1(THUMBNAIL))
         expect(new Set(saved.match(NAMES)).size).toBe(moved ? 0 : 8)
       }
+    }
+  })
+
+  it("a PNG's ImageMagick chunks that are not read here stay as they are until the picture is cut or turned", () => {
+    const chunks = [
+      raw('iptc', IPTC),
+      raw('8bim', resource(1028, IPTC)),
+      raw('xmp', ascii('no XML')),
+      pngChunk('tEXt', ascii('Raw profile type exif\0damaged')),
+    ]
+    const source = withChunksAfterHead(png, chunks)
+    for (const moved of [false, true]) {
+      const done = finish({ bytes: png, source, info: undefined, paper: 'smooth', moved })
+      const saved = latin1((done as { bytes: Uint8Array }).bytes)
+      expect(chunks.map((c) => saved.includes(latin1(c)))).toEqual(chunks.map(() => !moved))
     }
   })
 })

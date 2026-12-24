@@ -33,7 +33,7 @@ export function finish({
   // a PNG by its bytes
   if (out[0] !== 0x89) return { bytes: out }
   try {
-    return { bytes: withPngPaper(withPngInfo(out, info, source), paper) }
+    return { bytes: withPngPaper(withPngInfo(out, info, source, moved), paper) }
   } catch (error) {
     if (!(error instanceof PngTextError)) throw error
     return { damaged: error.keyword ?? error.chunk, message: error.message }
