@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { RUN_GROUP_FIELD_RE, type Run } from '@gladoffice/docx-engine'
+import type { Run } from '@gladoffice/docx-engine'
 import { charScaleEm, textHasComplexScript, wordKerns } from '../../line-metrics'
 import { inlineMathML } from '../equation'
 import { charScaleXAttr } from '../text-effects'
@@ -147,7 +147,10 @@ function markLeadRule(nodes: PmNode[]): void {
   if (nodes.slice(1).some((n) => !isRuleNode(n))) first.attrs = { ...first.attrs, leadRule: true }
 }
 
-let nextZoteroFieldId = 1
+/** above those the reader gives a file's citations, which it counts from 1 */
+let nextFieldId = 2 ** 32
+/** tells equal fields side by side apart; the runs of one citation share theirs */
+const fieldIdOf = (run: Run) => run.zoteroFieldId ?? nextFieldId++
 
 function runMarks(run: Run): PmMark[] {
   const marks: PmMark[] = []
@@ -176,29 +179,20 @@ function runMarks(run: Run): PmMark[] {
         name: run.refField,
         instr: run.refInstr ?? null,
         dirty: run.fldDirty === true,
+        fieldId: fieldIdOf(run),
         ...keptOf(run, 'field'),
       },
     })
   if (run.sym) marks.push({ type: 'docSym', attrs: { font: run.sym.font, char: run.sym.char } })
   if (run.ptab) marks.push({ type: 'docPtab', attrs: { xml: run.ptab } })
   if (run.instrField !== undefined) {
-    const isZotero = RUN_GROUP_FIELD_RE.test(run.instrField)
-    let fieldId: number | null = null
-    if (isZotero) {
-      if (Number.isSafeInteger(run.zoteroFieldId) && Number(run.zoteroFieldId) > 0) {
-        fieldId = Number(run.zoteroFieldId)
-        nextZoteroFieldId = Math.max(nextZoteroFieldId, fieldId + 1)
-      } else {
-        fieldId = nextZoteroFieldId++
-      }
-    }
     marks.push({
       type: 'instrField',
       attrs: {
         instr: run.instrField,
         beginXml: run.fldBeginXml ?? null,
         dirty: run.fldDirty === true,
-        fieldId,
+        fieldId: fieldIdOf(run),
         fieldPart: run.zoteroFieldPart ?? null,
         ...(run.fldCodeXml ? { code: run.fldCodeXml } : {}),
         ...(run.fldSimple !== undefined ? { simple: run.fldSimple } : {}),

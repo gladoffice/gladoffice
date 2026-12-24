@@ -1157,8 +1157,8 @@ describe('field cached results in table cells', () => {
   it('a resultless field (NEXT) stays a field and takes no room', async () => {
     const doc = await parseDocx(await buildDocx({ bodyXml: cellTable(NEXT_FIELD_PARAGRAPH) }))
     const cell = doc.blocks[0].table!.rows[0][0]
-    const runs = (cell.richParas?.[0]?.runs ?? []).filter((r) => r.text !== '')
-    expect(runs.map((r) => [r.instrField, r.text.replace(/\u200b/g, '')])).toEqual([['NEXT', '']])
+    const runs = cell.richParas?.[0]?.runs ?? []
+    expect(runs.map((r) => [r.instrField, r.text])).toEqual([['NEXT', '']])
   })
 })
 

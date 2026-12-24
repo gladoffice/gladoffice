@@ -5,12 +5,14 @@ import type JSZip from 'jszip'
 import { parseNotesXml, type NoteKind } from '../notes'
 import type { NoteInfo, NoteRun, Run } from '../types'
 import { escapeXmlAttr } from '../xml-utils'
+import { emptyFieldLabel } from './field-code'
 import { firstElement } from './values'
 
-/** the note's display run, raised or lowered as the run it was read from */
+/** the note's display run, raised or lowered as the run it was read from, an empty field labelled */
 export function withRaise(note: NoteRun, run: Run): NoteRun {
   const vertAlign = run.effective?.vertAlign
-  return vertAlign ? { ...note, vertAlign } : note
+  const label = emptyFieldLabel(run)
+  return { ...note, ...(vertAlign ? { vertAlign } : {}), ...(label ? { label } : {}) }
 }
 
 /** the paragraph's own w:ind, which wins over its style's */

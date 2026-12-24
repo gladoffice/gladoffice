@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
@@ -102,8 +104,8 @@ describe('a SET or an ASK that Word has run', () => {
     expect(block.type).toBe('paragraph')
     const runs = (block.runs ?? []).filter((run: Run) => run.instrField)
     expect(runs.map((run: Run) => [run.instrField, run.text, run.fldBookmarkText])).toEqual([
-      ['SET Rate "5%"', '​', '5%'],
-      ['ASK Clerk "Who signs?" \\d "Ada"', '​', 'Grace'],
+      ['SET Rate "5%"', '', '5%'],
+      ['ASK Clerk "Who signs?" \\d "Ada"', '', 'Grace'],
     ])
     // the bookmarks belong to the fields, not to the paragraph
     expect(block.bookmarks).toBeUndefined()
@@ -142,6 +144,30 @@ describe('a SET or an ASK that Word has run', () => {
       ['SET Rate "4%"', undefined],
       ['SET Rate "5%"', '5%'],
     ])
+  })
+
+  it('carries it also after a rule field without a result', async () => {
+    const body = `<w:p>${field('NEXT', '')}${field('SET Rate "5%"', held(3, 'Rate', '5%'))}</w:p>`
+    const parsed = await parseDocx(await buildDocx({ bodyXml: body }))
+    expect(
+      (parsed.blocks[0].runs ?? []).map((run: Run) => [run.instrField, run.fldBookmarkText]),
+    ).toEqual([
+      ['NEXT', undefined],
+      ['SET Rate "5%"', '5%'],
+    ])
+  })
+
+  it('keeps the format of the text of its bookmark', async () => {
+    const bold = held(3, 'Rate', '5%').replace('<w:r>', '<w:r><w:rPr><w:b/></w:rPr>')
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: `<w:p>${field('SET Rate "5%"', bold)}</w:p>` }),
+    )
+    const runs = [{ text: 'New' }, ...parsed.blocks[0].runs!]
+    const bytes = await saveDocx(parsed, [
+      { kind: 'generated', block: { type: 'paragraph', runs } },
+    ])
+    const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+    expect(xml).toMatch(/w:name="Rate"\/><w:r><w:rPr><w:b\/>.*?<\/w:rPr><w:t[^>]*>5%</)
   })
 
   const kinds = async (bodyXml: string) =>

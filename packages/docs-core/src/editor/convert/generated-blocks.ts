@@ -485,9 +485,9 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       if (typeof mark.attrs?.simple === 'string') run.fldSimple = mark.attrs.simple
       // a kept field whose result runs on past its paragraph (its end stays where it is)
       if (mark.attrs?.fieldPart === 'begin') run.zoteroFieldPart = 'begin'
+      const fieldId = Number(mark.attrs?.fieldId)
+      if (Number.isSafeInteger(fieldId) && fieldId > 0) run.zoteroFieldId = fieldId
       if (RUN_GROUP_FIELD_RE.test(run.instrField)) {
-        const fieldId = Number(mark.attrs?.fieldId)
-        if (Number.isSafeInteger(fieldId) && fieldId > 0) run.zoteroFieldId = fieldId
         const fieldPart = mark.attrs?.fieldPart
         if (
           fieldPart === 'single' ||
@@ -598,6 +598,7 @@ export function mergeRuns(runs: Run[]): Run[] {
       run.noteRef ||
       run.xeTerm !== undefined ||
       run.instrField !== undefined ||
+      run.refField !== undefined ||
       run.sdtCheckboxXml !== undefined ||
       run.math ||
       run.sym ||

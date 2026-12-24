@@ -94,6 +94,11 @@
 
 /* ---- Enclosed and combined characters (an EQ field) ---- */
 
+/* a field without a result: its label, which is not text */
+[data-field-label]::before {
+  content: attr(data-field-label);
+}
+
 .doc-kept-mark {
   font-size: 0;
 }

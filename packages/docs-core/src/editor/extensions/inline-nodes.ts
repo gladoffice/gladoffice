@@ -20,8 +20,13 @@ import { withHtmlInertAttributes } from '../html-inert'
 import { hexColor } from '../text-color'
 import { noteMarkText } from '../../note-format'
 import { t } from '../../i18n/locale'
-import { displayMathAlign, type EqLayout, type TextboxListMarker } from '@gladoffice/docx-engine'
-import { KEPT_ATTR } from '../convert/run-kept'
+import {
+  displayMathAlign,
+  emptyFieldLabel,
+  type EqLayout,
+  type TextboxListMarker,
+} from '@gladoffice/docx-engine'
+import { KEPT_ATTR, keptRun } from '../convert/run-kept'
 import {
   INLINE_RULE_CLASS,
   inlineRuleDecls,
@@ -31,7 +36,7 @@ import {
 import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
 import { inlineMathLatex, inlineMathML } from '../equation'
-import { heldMath } from '../math-clipboard'
+import { heldMarker, heldMath } from '../math-clipboard'
 import {
   BoldMark,
   CommentMark,
@@ -142,15 +147,29 @@ export const DocXeMark = Node.create({
     return {
       term: { default: '' },
       switches: { default: null as string | null, parseHTML: () => null },
-      kept: KEPT_ATTR,
+      kept: { ...KEPT_ATTR, parseHTML: heldMarker },
+      clip: { default: null as string | null, parseHTML: () => null },
     }
   },
   parseHTML() {
-    return [{ tag: 'span[data-xe-term]' }]
+    return [
+      { tag: 'span[data-xe-term]' },
+      { tag: 'span[data-marker-clip]', getAttrs: (el) => (heldMarker(el) ? null : false) },
+    ]
   },
   renderHTML({ node }) {
     // another invisible field or a range's end in an index entry's place
-    if (!node.attrs.term) return ['span', { class: 'doc-kept-mark' }]
+    if (!node.attrs.term) {
+      const run = keptRun(node.attrs)
+      const label = emptyFieldLabel(run)
+      const clip = node.attrs.clip ? { 'data-marker-clip': String(node.attrs.clip) } : {}
+      return label
+        ? [
+            'span',
+            { 'data-field-label': label, class: 'doc-ref-field', title: run.instrField, ...clip },
+          ]
+        : ['span', { class: 'doc-kept-mark', ...clip }]
+    }
     return [
       'span',
       {
@@ -856,6 +875,7 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   CtrlCheckboxMark,
   InlineSdtMark,
   DocPtabMark,
+  DocXeMark,
   CheckboxToggleExtension,
   TextStyleMark,
   FormatOffClearExtension,

@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `6f20ab6380`    | 5999          |
-| docx-engine  | `6f20ab6380`    | 2849          |
+| docx-engine  | `6f20ab6380`    | 2955          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -299,7 +299,10 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/anchored-drawing-text.test.ts`), linked pictures as a placeholder
   (`tests/linked-image.test.ts`), our equation converter (`tests/math-display.test.ts`), page paper
   (`tests/sections.test.ts`), the link around an equation, note mark or field, and the grid space
-  after a short row. In its lines: a colour read from the run's fill marked as read, conditions of a table style that switch bold or a colour
+  after a short row. In its lines: a field without a result is a run without text that holds the
+  field as read (`tests/merge-field.test.ts`, `tests/citation-fields.test.ts`,
+  `tests/field-eq-result.test.ts`, `tests/mail-merge-main-document.test.ts`,
+  `tests/field-chars-one-run.test.ts`); a colour read from the run's fill marked as read, conditions of a table style that switch bold or a colour
   off (`tests/table-style-cond-off.test.ts`), a row's own cell margins
   (`tests/row-cell-margin-exception.test.ts`), and colours that are no colour
   (`tests/colour-attributes.test.ts`).
@@ -314,8 +317,7 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   in schema order, comments and white space in tags (`tests/image-edit.test.ts`,
   `tests/hostile-input.test.ts`), a list's second and third level
   (`tests/numbering-defs.test.ts`), `w:em` escaped,
-  a `w:hAnsi` that stands alone kept, the text the page shows for a field without a result not
-  written (both `apps/docs/tests/inline-kept.test.ts`), one range around moved text that was changed since.
+  a `w:hAnsi` that stands alone kept (`apps/docs/tests/inline-kept.test.ts`), one range around moved text that was changed since.
 - `src/section.ts`: a section's tracked older copy is neither read nor changed; A4 is the page of a
   section without one. Test: `tests/sections.test.ts`.
 - `src/parse-sdt.ts`: a control nested in a control, and tracked tables in one. Test: `tests/sdt.test.ts`.
@@ -341,8 +343,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/style-upsert.ts`: shading and gallery order of a style. Test: `tests/built-in-style-upsert.test.ts`.
 - `src/text-patch.ts`: a changed number of paragraphs. Test: `tests/text-patch.test.ts`.
 - `src/metafile.ts`, `src/tiff.ts`: limits before the decoders. Test: `tests/tiff-dims.test.ts`.
-- `src/notes.ts`: the indent of a note. Test: `tests/note-styles.test.ts`.
+- `src/notes.ts`: the indent of a note, and a field without a result at its start. Test: `tests/note-styles.test.ts`.
 - `src/list-markers.ts`: Arabic letters as numbers. Test: `tests/numbering-defs.test.ts`.
+- `src/compare.ts`: a field without a result taken from the other document leaves nothing.
 - `src/resource-cleanup.ts`: the picture under Word's artistic effect. Test: `tests/replace-image-vml.test.ts`.
 - `src/run-picture.ts`: turned and resized in one step. Test: `tests/image-edit.test.ts`.
 - `src/revision-xml.ts`: a table that loses its last row goes.

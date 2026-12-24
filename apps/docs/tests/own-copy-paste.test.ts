@@ -272,6 +272,42 @@ describe('cut and paste inside one document', () => {
     expect(editor.state.doc.child(1).attrs.bookmarks).toEqual(['here'])
   })
 
+  it('Docs copy and paste twice of a field without a result makes three, and Undo two again', async () => {
+    const code = 'MERGEFIELD Name'
+    const controller = await open(para(run('To ') + field(code, '')))
+    const { editor } = controller
+    const fields = () => {
+      let found = 0
+      editor.state.doc.descendants((n) => void (n.type.name === 'docXeMark' && found++))
+      return found
+    }
+    const count = async () => (await saved(controller)).xml.split(code).length - 1
+    const start = editor.state.doc.child(0).nodeSize + 1
+    const to = start + editor.state.doc.child(1).content.size
+    select(editor, start + 3, to)
+    const held = take(editor, 'copy')
+    expect(held.text).not.toMatch(/[«»\u200b]/)
+    select(editor, to)
+    for (let i = 0; i < 2; i++) {
+      act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
+      paste(editor, held)
+    }
+    expect([fields(), await count()]).toEqual([3, 3])
+    act(() => editor.commands.undo())
+    expect(fields()).toBe(2)
+    act(() => editor.commands.undo())
+    expect(fields()).toBe(1)
+    // the copied HTML as another document gets it: with its token a field, without one nothing
+    const html = held.html.replace(/ data-docs-clip="[^"]*"/, '')
+    paste(editor, { html, text: held.text })
+    paste(editor, { html, text: held.text })
+    expect([fields(), await count()]).toEqual([3, 3])
+    const { content } = editor.state.doc
+    for (const token of ['', ` data-marker-clip="${'0'.repeat(32)}"`])
+      paste(editor, { html: html.replace(/ data-marker-clip="[^"]*"/, token), text: '' })
+    expect(editor.state.doc.content.eq(content)).toBe(true)
+  })
+
   it('Docs cut and paste of a chart saves the data changed before and after', async () => {
     const controller = await open(CHART)
     const { editor } = controller

@@ -37,6 +37,7 @@ import {
   positionDecl,
   textEffectDecls,
 } from '../text-effects'
+import { emptyFieldLabel } from '@gladoffice/docx-engine'
 import type { AutoSpace, Run, TextboxDisplay, TextboxParaDisplay } from '@gladoffice/docx-engine'
 import type { DomSpec } from '../extensions/block-attrs'
 import { floatZIndex } from '../extensions/pictures'
@@ -348,6 +349,8 @@ export function textSpanSpec(
   const attrs: Record<string, string> = {}
   if (runStyle) attrs.style = runStyle
   if (run.styleId) attrs['data-style'] = run.styleId
+  const label = emptyFieldLabel(run)
+  if (label) attrs['data-field-label'] = label
   if (run.link?.href) {
     attrs.class = run.link.plain ? 'doc-link doc-link-plain' : 'doc-link'
     const href = safeLinkHref(run.link.href)

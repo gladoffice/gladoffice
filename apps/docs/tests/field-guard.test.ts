@@ -173,7 +173,7 @@ describe('the fields the editor does not model', () => {
 
   it('a file without field markup is not read further', async () => {
     const source = await buildDocx({ bodyXml: `<w:p>${run('Text')}</w:p>` })
-    expect(() => checkFields(source, new Uint8Array())).not.toThrow()
+    expect(() => checkFields(source, new Uint8Array(), [])).not.toThrow()
   })
 })
 
@@ -231,14 +231,14 @@ describe('a field the editor does not model, lost, refuses', () => {
 
   it('a footer link held as a HYPERLINK field, written as its text, refuses', async () => {
     const source = await hf('footer', field('HYPERLINK "https://example.com/guide"', 'Guide'))
-    expect(() => checkFields(source, partAfter(source, 'word/footer1.xml', frozen))).toThrow(
+    expect(() => checkFields(source, partAfter(source, 'word/footer1.xml', frozen), [])).toThrow(
       expect.objectContaining(refusal),
     )
   })
 
   it('a note holding a MERGEFIELD, written without it, refuses', async () => {
     const source = await notes({ '1': field('MERGEFIELD Name', '«Name»') })
-    expect(() => checkFields(source, partAfter(source, 'word/footnotes.xml', frozen))).toThrow(
+    expect(() => checkFields(source, partAfter(source, 'word/footnotes.xml', frozen), [])).toThrow(
       expect.objectContaining(refusal),
     )
   })
@@ -310,6 +310,7 @@ describe('the recovery copy', () => {
           saveBlocks: plan.saveBlocks,
           options: {},
           pmJson,
+          heldFields: [],
           chartPatches: [],
           recovery,
         })
@@ -347,7 +348,7 @@ describe('edits that keep every field save (review round 3)', () => {
     const written = partAfter(source, 'word/header1.xml', (xml) =>
       xml.replace('</w:p>', `${field('PAGE', '1')}${field('DATE', '2026')}</w:p>`),
     )
-    expect(() => checkFields(source, written)).not.toThrow()
+    expect(() => checkFields(source, written, [])).not.toThrow()
   })
 
   it('Enter between two fields saves', async () => {
@@ -400,7 +401,7 @@ describe('edits that keep every field save (review round 3)', () => {
     const written = partAfter(source, 'word/footnotes.xml', () =>
       notesXml({ '1': run('New'), '2': merge, '3': run('Plain') }),
     )
-    expect(() => checkFields(source, written)).not.toThrow()
+    expect(() => checkFields(source, written, [])).not.toThrow()
   })
 
   it('a field lost in one place and the same written twice elsewhere passes (a known limit)', async () => {
@@ -457,6 +458,6 @@ describe('edits that keep every field save (review round 4)', () => {
 
   it('bytes written as read are not unpacked', () => {
     const notAZip = strToU8('fldChar')
-    expect(() => checkFields(notAZip, notAZip.slice())).not.toThrow()
+    expect(() => checkFields(notAZip, notAZip.slice(), [])).not.toThrow()
   })
 })

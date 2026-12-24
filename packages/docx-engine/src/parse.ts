@@ -374,7 +374,9 @@ import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
 import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
   dropdownField,
-  hiddenSet,
+  emptyField,
+  emptyFieldLabel,
+  MARKER,
   fieldCharParts,
   fldSimpleAttrs,
   heldAsHfField,
@@ -382,7 +384,7 @@ import {
   keptCode,
   openFieldRuns,
   otherSimpleField,
-  resultOr,
+  partlyDeleted,
 } from './glad/field-code'
 import { isHiddenDrawing, stripHiddenDrawings } from './glad/hidden-drawings'
 import { holdInControl } from './glad/inline-sdt'
@@ -5081,7 +5083,7 @@ function taLongRuns(parts: FieldTextRun[]): FieldTextRun[] | undefined {
 }
 
 const TC_INSTR_RE = /^\s*TC\s+(\S[\s\S]*?)\s*$/
-const REF_INSTR_RE = /^\s*REF\s+(?:"([^"]+)"|([^\s\\]+))/
+export const REF_INSTR_RE = /^\s*REF\s+(?:"([^"]+)"|([^\s\\]+))/
 
 export const RESULT_FORMAT_SKIP = new Set([
   'text',
@@ -5261,7 +5263,7 @@ function extractRuns(
     runs.push(run)
   }
   const pushZoteroCachedRuns = (part: ZoteroFieldPart, rev?: RevCtx) => {
-    const cachedRuns = fieldCachedRuns.length > 0 ? fieldCachedRuns : [resultOr(fieldCached, ' ')]
+    const cachedRuns = fieldCachedRuns.length > 0 ? fieldCachedRuns : [{ text: fieldCached || ' ' }]
     const id = zoteroField?.id ?? ctx.nextZoteroFieldId ?? 1
     if (!zoteroField) ctx.nextZoteroFieldId = id + 1
     const code = keptCode(fieldRunNodes)
@@ -5326,6 +5328,9 @@ function extractRuns(
         }
         if (fieldDepth === 0) {
           let merge: RegExpExecArray | null
+          let empty: Run | null
+          const rule = !fieldNested && MERGE_CONTROL_FIELD_RE.test(fieldInstr)
+          const held = rule && ruleHasRun(ruleFields++)
           const xe = XE_INSTR_RE.exec(fieldInstr)
           const ta = TA_INSTR_RE.exec(fieldInstr)
           const tc = TC_INSTR_RE.exec(fieldInstr)
@@ -5349,11 +5354,16 @@ function extractRuns(
             const taRuns = taLongRuns(fieldInstrRuns)
             pushRun({ text: '', xeTerm: '', taInstr: ta[1], ...(taRuns ? { taRuns } : {}) }, rev)
           } else if (tc) pushRun({ text: '', xeTerm: '', tcInstr: tc[1] }, rev)
+          else if (
+            !held &&
+            (empty = emptyField(mergeIf ?? fieldInstr, fieldRunNodes, fieldCachedRuns))
+          )
+            pushRun({ ...empty, ...(link ? { link } : {}) }, rev)
           else if (ref) {
             const name = ref[1] ?? ref[2]
             pushRun(
               {
-                ...resultOr(fieldCached, name),
+                text: fieldCached || name,
                 refField: name,
                 refInstr: fieldInstr,
                 ...(fieldDirty ? { fldDirty: true } : {}),
@@ -5411,6 +5421,8 @@ function extractRuns(
           } else if (ZOTERO_INLINE_FIELD_RE.test(fieldInstr)) {
             if (zoteroField) pushZoteroCachedRuns(zoteroField.part, rev)
             else pushZoteroCachedRuns('single', rev)
+          } else if (partlyDeleted(fieldInstr, fieldRevs)) {
+            for (const cached of fieldCachedRuns) pushRun(cached, rev)
           } else if (!fieldNested && CITATION_FIELD_RE.test(fieldInstr)) {
             // the cached result keeps its runs (an italic title), as a Zotero citation's does
             pushZoteroCachedRuns('single', rev)
@@ -5422,7 +5434,7 @@ function extractRuns(
             pushRun(
               {
                 ...resultFormat(),
-                ...resultOr(fieldCached, `«${merge[1] ?? merge[2]}»`),
+                text: fieldCached || `«${merge[1] ?? merge[2]}»`,
                 instrField: fieldInstr.trim(),
                 ...(fieldDirty ? { fldDirty: true } : {}),
                 ...(fieldLock ? { fldLock: true } : {}),
@@ -5434,7 +5446,7 @@ function extractRuns(
             pushRun(
               {
                 ...resultFormat(),
-                ...resultOr(fieldCached, /^\s*IF\b/.test(mergeIf) ? ' ' : NO_FIELD_RESULT),
+                text: fieldCached || (/^\s*IF\b/.test(mergeIf) ? ' ' : NO_FIELD_RESULT),
                 instrField: mergeIf.trim(),
                 ...(fieldDirty ? { fldDirty: true } : {}),
                 ...(fieldLock ? { fldLock: true } : {}),
@@ -5442,13 +5454,12 @@ function extractRuns(
               },
               rev,
             )
-          } else if (!fieldNested && MERGE_CONTROL_FIELD_RE.test(fieldInstr)) {
-            const held = ruleHasRun(ruleFields++)
+          } else if (rule) {
             pushRun(
               {
-                ...resultFormat(),
-                text: held ? NO_FIELD_RESULT : fieldCached || NO_FIELD_RESULT,
-                ...(held ? { fldBookmarkText: fieldCached } : hiddenSet(fieldInstr, fieldRunNodes)),
+                ...(held
+                  ? { ...MARKER, fldBookmarkText: fieldCached, fldFormat: resultFormat() }
+                  : { ...resultFormat(), text: fieldCached || NO_FIELD_RESULT }),
                 instrField: fieldInstr.trim(),
                 ...(link ? { link } : {}),
               },
@@ -5463,7 +5474,7 @@ function extractRuns(
             pushRun(
               {
                 ...resultFormat(),
-                ...resultOr(fieldCached, ' '),
+                text: fieldCached || ' ',
                 instrField: fieldInstr.trim(),
                 ...(fieldDirty ? { fldDirty: true } : {}),
                 ...(fieldLock ? { fldLock: true } : {}),
@@ -5491,7 +5502,7 @@ function extractRuns(
             pushRun(
               {
                 ...resultFormat(),
-                ...resultOr(fieldCached, ' '),
+                text: fieldCached || ' ',
                 instrField: '',
                 ...(link ? { link } : {}),
               },
@@ -5670,11 +5681,12 @@ function extractRuns(
     const ta = TA_INSTR_RE.exec(instr)
     const tc = TC_INSTR_RE.exec(instr)
     const ref = REF_INSTR_RE.exec(instr)
-    const merge = MERGEFIELD_INSTR_RE.exec(instr)
+    const merge = hasDeepChild(node, new Set(['w:del'])) ? null : MERGEFIELD_INSTR_RE.exec(instr)
     if (!xe && !ta && !tc && !ref && !merge && !SIMPLE_INLINE_FIELD_RE.test(instr)) {
       const from = runs.length
       walk(childrenOf(node), link, rev)
-      const field = otherSimpleField(node, instr, runs.slice(from), rev)
+      const cached = runs.slice(from)
+      const field = emptyField(instr, [node], cached) ?? otherSimpleField(node, instr, cached, rev)
       if (field) {
         runs.length = from
         pushRun({ ...field, ...(link ? { link } : {}) }, rev)
@@ -5684,6 +5696,7 @@ function extractRuns(
     const first = runs.length
     walk(childrenOf(node), link, rev)
     const cached = runs.splice(first)
+    const empty = emptyField(instr, [node], cached)
     const text = cached.map((r) => r.text).join('')
     const format = cached[0]
       ? Object.fromEntries(Object.entries(cached[0]).filter(([k]) => !RESULT_FORMAT_SKIP.has(k)))
@@ -5693,12 +5706,13 @@ function extractRuns(
     if (xe) pushRun(xeRun(xe), rev)
     else if (ta) pushRun({ text: '', xeTerm: '', taInstr: ta[1] }, rev)
     else if (tc) pushRun({ text: '', xeTerm: '', tcInstr: tc[1] }, rev)
+    else if (empty) pushRun({ ...empty, ...(link ? { link } : {}) }, rev)
     else if (ref) {
       const name = ref[1] ?? ref[2]
       pushRun(
         {
           ...format,
-          ...resultOr(text, name),
+          text: text || name,
           refField: name,
           refInstr: ` ${instr.trim()} `,
           ...(dirty ? { fldDirty: true } : {}),
@@ -5711,7 +5725,7 @@ function extractRuns(
       pushRun(
         {
           ...format,
-          ...resultOr(text, `«${merge[1] ?? merge[2]}»`),
+          text: text || `«${merge[1] ?? merge[2]}»`,
           instrField: instr.trim(),
           ...(dirty ? { fldDirty: true } : {}),
           ...(locked ? { fldLock: true } : {}),
@@ -5723,7 +5737,7 @@ function extractRuns(
       pushRun(
         {
           ...format,
-          ...resultOr(text, ' '),
+          text: text || ' ',
           instrField: instr.trim(),
           fldSimple: fldSimpleAttrs(node),
           ...(dirty ? { fldDirty: true } : {}),
@@ -9356,7 +9370,7 @@ function noteParagraphReader(ctx: BuildContext): NoteParagraphReader {
     const base = resolveRunProps(undefined, eff, rctx)
     const runs = pNode
       ? extractRuns(pNode, ctx)
-          .filter((r) => r.text && !r.image)
+          .filter((r) => (r.text || emptyFieldLabel(r)) && !r.image)
           .map((r) => withRaise(noteRunOf(r, r.effective ?? base), r))
       : []
     const sp = effectiveSpacingTwips(eff, rctx.compat)
