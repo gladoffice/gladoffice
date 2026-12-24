@@ -1,18 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // Form fields and comments of pages added from other PDFs, and fields left by deleted pages.
 import './helpers/pdfium';
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
 import releaseSync from '@jitl/quickjs-wasmfile-release-sync';
 import { zlibSync } from 'fflate';
-import { buildPdf, type Piece } from '@/app/add-files/build';
+import { buildPdf } from '@/app/add-files/build';
+import type { Piece } from '@/app/add-files/pieces';
 import { saveDocument } from '@/app/document/saveDocument';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { allFields, FIELD, setFieldValue } from '@/engine/pdfium/forms';
-import { deletePages, duplicatePages, importFilePages, replacePages } from '@/engine/pdfium/pages';
+import {
+  deletePages,
+  duplicatePages,
+  extractPageRanges,
+  importFilePages,
+  replacePages,
+} from '@/engine/pdfium/pages';
 import { extractPageText } from '@/engine/pdfium/text';
-import { rewriteCanonicalPdf } from '@/engine/pdfdoc/compact';
+import { get, readCanonicalPdf, rewriteCanonicalPdf } from '@/engine/pdfdoc/compact';
 import { encryptDocument } from '@/engine/pdfium/security';
 import { evaluateFormScript } from '@/engine/forms/sandbox';
 import { calculationOrder, commitFieldValue, readFormScripts } from '@/engine/forms/scripts';
@@ -215,6 +222,9 @@ it('PDF merge into a protected PDF leaves no field pointing at an unrelated obje
   expect(toLatin1(bytes)).not.toMatch(
     /\/Subtype ?\/Widget[^\n]*\/Parent|\/Parent \d+ 0 R[^\n]*\/Widget/,
   );
+  // no box that looks like a field and takes nothing: the answers are text of the page
+  expect(allFields(doc)).toEqual([]);
+  expect(extractPageText(doc, 1)).toContain('Alice');
   doc.dispose();
 });
 
@@ -253,9 +263,12 @@ it('a deleted page leaves the fields of its duplicate and of a protected PDF who
   const back = await PdfDocument.open(after, 'user');
   expect(list(back)).toEqual(FIRST.slice(0, 7));
   back.dispose();
-  expect(toLatin1(after).match(/\/T\b/g)!.length).toBeLessThan(
-    toLatin1(encrypted).match(/\/T\b/g)!.length,
-  );
+  // counted in the dictionaries: encrypted bytes can spell a /T too
+  const names = (bytes: Uint8Array) => {
+    const pdf = readCanonicalPdf(bytes);
+    return pdf.numbers.filter((num) => get(pdf.object(num).value, 'T')).length;
+  };
+  expect(names(after)).toBeLessThan(names(encrypted));
 });
 
 it('replacing a page of a form keeps the new field’s name when the old one is gone', async () => {
@@ -273,10 +286,53 @@ it('combining many PDFs with annotations rewrites the output once', async () => 
   vi.mocked(rewriteCanonicalPdf).mockClear();
   const names = ['Ann', 'Bob', 'Cy', 'Di'];
   const merged = await buildPdf(names.map((name) => pdf(filledForm(name, '1'))));
-  expect(rewriteCanonicalPdf).toHaveBeenCalledOnce();
+  // the fields of all four in one, and the one that ends every save (withoutDeleted)
+  expect(rewriteCanonicalPdf).toHaveBeenCalledTimes(2);
   await using(merged, (doc) => {
     const values = allFields(doc).filter(({ field }) => field.name.startsWith('Name'));
     expect(values.map(({ field }) => field.value)).toEqual(names.flatMap((n) => [n, n]));
+  });
+});
+
+describe('a page that lists the pop-up of a deleted note before its fields', () => {
+  // a save takes that pop-up out, and the fields of a copy are found by their place on the page
+  const field = (num: number, y: number) => [
+    {
+      num,
+      body: `<< /FT /Tx /T (F${num}) /V (V${num}) /Kids [${num + 1} 0 R] /DA (/Helv 12 Tf 0 g) >>`,
+    },
+    {
+      num: num + 1,
+      body: `<< /Type /Annot /Subtype /Widget /F 4 /Rect [50 ${y} 250 ${y + 20}] /Parent ${num} 0 R >>`,
+    },
+  ];
+  const file = buildClassicPdf(
+    [
+      {
+        num: 1,
+        body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [10 0 R 20 0 R] /DR << /Font << /Helv 9 0 R >> >> >> >>',
+      },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+      {
+        num: 3,
+        body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [5 0 R 11 0 R 21 0 R] >>',
+      },
+      { num: 4, body: '<< /Type /Annot /Subtype /Text /Rect [9 9 29 29] /Popup 5 0 R >>' },
+      { num: 5, body: '<< /Type /Annot /Subtype /Popup /Rect [9 9 99 99] /Parent 4 0 R >>' },
+      { num: 9, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>' },
+      ...field(10, 700),
+      ...field(20, 600),
+    ],
+    1,
+  );
+  const fields = ['0 F10=V10', '0 F20=V20'];
+
+  it('keeps its fields when added to another file', async () =>
+    using(await buildPdf([pdf(file)]), (doc) => expect(list(doc)).toEqual(fields)));
+
+  it('keeps its fields when extracted', async () => {
+    const [part] = await using(file, (doc) => extractPageRanges(doc, [[0]]));
+    await using(part!, (doc) => expect(list(doc)).toEqual(fields));
   });
 });
 

@@ -55,7 +55,8 @@ export interface PageBridgeOptions {
   /** The control's `CONTROL_VERSION`, for the welcome. */
   controlVersion: number
   /** A control of its own for one session (`caller: 'bridge'`). */
-  createControl(): WorkspaceControl | Promise<WorkspaceControl>
+  /** `token`: the client's own name for its connections that belong together, if it gave one. */
+  createControl(token?: string): WorkspaceControl | Promise<WorkspaceControl>
   /** Ask the user whether `name` may control the page; an aborted `signal` closes the prompt. */
   ask(name: string, signal: AbortSignal): Promise<boolean>
   /**
@@ -102,6 +103,7 @@ interface Session {
   /** Its `session` id; '' for a transport without session ids. */
   key: string
   name?: string
+  token?: string
   /** The AI panel run that welcomed it without asking (its token). */
   run?: string
   /** When it was welcomed (the indicator's order); undefined until then. */
@@ -217,6 +219,7 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
     if (!allowed) return send<DeniedMessage>(key, { type: 'denied', ...id, reason: 'declined' })
     if (run === undefined) options.onAllowed?.()
     session.name = msg.client.name
+    session.token = msg.client.token
     session.welcomed ??= ++welcomes
     send<WelcomeMessage>(key, {
       type: 'welcome',
@@ -232,7 +235,7 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
 
   const controlOf = (session: Session): Promise<WorkspaceControl> => {
     session.control ??= Promise.resolve()
-      .then(() => options.createControl())
+      .then(() => options.createControl(session.token))
       .catch((error: unknown) => {
         session.control = undefined
         throw error

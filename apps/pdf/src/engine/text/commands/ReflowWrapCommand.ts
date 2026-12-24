@@ -7,7 +7,7 @@ import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
 import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 import { readUtf16 } from '@/engine/text/pdfiumShim';
 import { rotationFromMatrix } from '@/engine/text/commands/editTextHelpers';
-import { cloneSlot } from '@/engine/text/commands/partialEdit';
+import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
 import { transformObject } from '@/engine/text/util/objectTransform';
 
 /** Reflow a text run's EXISTING glyph objects to fit within `maxWidthPt`. */
@@ -16,7 +16,9 @@ interface Leaf {
   ptr: number;
   container: number;
   text: string;
+  /** Where the ink starts; `originX` is the pen's place. */
   x: number;
+  originX: number;
   right: number;
   baseline: number;
 }
@@ -24,8 +26,17 @@ interface Leaf {
 interface Word {
   glyphs: Leaf[];
   x: number;
+  originX: number;
   right: number;
   baseline: number;
+}
+
+interface Line {
+  words: Word[];
+  /** False for a line broken off the one above for its width. */
+  hard: boolean;
+  x: number;
+  joinedShift?: number;
 }
 
 interface RunSnapshot {
@@ -144,18 +155,22 @@ export class ReflowWrapCommand implements Command {
     const leadingBreaks = hardBreaks.get(0) ?? 0;
     if (leadingBreaks > 0) hardBreaks.delete(0);
     const virtualTop = topBaseline + leadingBreaks * lineHeight;
-    const lines: Word[][] = [];
-    const lineIsHardStart: boolean[] = [];
-    for (let k = 0; k < leadingBreaks; k++) {
-      lines.push([]);
-      lineIsHardStart.push(true);
-    }
-    lines.push([]);
+    // Lines may be centred, indented or hanging, so each keeps its own left edge.
+    const lineAt = (w: Word, hard: boolean): Line => ({
+      words: [],
+      hard,
+      x: words.find((o) => Math.abs(o.baseline - w.baseline) <= 2)!.originX,
+      joinedShift: run.paragraphLineSlots.find((s) => Math.abs(s.baselineY - w.baseline) <= 2)
+        ?.joinedShift,
+    });
+    const blankLine = (): Line => ({ words: [], hard: true, x: startX });
+    const lines: Line[] = [];
+    for (let k = 0; k < leadingBreaks; k++) lines.push(blankLine());
     // After a leading blank the content line starts at a HARD break, or the
     // rebuilt text would join the blank and the content with a space.
-    lineIsHardStart.push(leadingBreaks > 0);
-    let cursorX = startX;
-    let lineIdx = lines.length - 1;
+    let line = lineAt(words[0]!, leadingBreaks > 0);
+    lines.push(line);
+    let cursorX = 0;
     let cumNonWs = 0;
     for (let wordIndex = 0; wordIndex < words.length; wordIndex++) {
       const w = words[wordIndex];
@@ -166,22 +181,18 @@ export class ReflowWrapCommand implements Command {
       // Consume the entry: a following word contributing zero non-ws chars
       // (a standalone space object) must not re-apply the same break.
       if (hardBreakHere) hardBreaks.delete(cumNonWs);
-      const widthBreak = cursorX > startX && cursorX + width > startX + maxWidth;
+      const widthBreak = line.words.length > 0 && cursorX + width > startX + maxWidth;
       if (hardBreakHere || widthBreak) {
         // k consecutive newlines = k-1 blank lines + 1 content line; emit
         // empties so an intentional blank line survives reflow.
-        for (let k = 1; k < breakCount; k++) {
-          lineIdx += 1;
-          lines.push([]);
-          lineIsHardStart.push(true);
-        }
-        lineIdx += 1;
-        lines.push([]);
-        lineIsHardStart.push(hardBreakHere);
-        cursorX = startX;
+        for (let k = 1; k < breakCount; k++) lines.push(blankLine());
+        line = hardBreakHere
+          ? lineAt(w, true)
+          : { words: [], hard: false, x: line.x + (line.joinedShift ?? 0) };
+        lines.push(line);
       }
-      const targetX = cursorX;
-      const targetBaseline = virtualTop - lineIdx * lineHeight;
+      const targetX = line.words.length > 0 ? cursorX : line.x + w.x - w.originX;
+      const targetBaseline = virtualTop - (lines.length - 1) * lineHeight;
       const dx = targetX - w.x;
       const dy = targetBaseline - w.baseline;
       if (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001) {
@@ -197,29 +208,16 @@ export class ReflowWrapCommand implements Command {
           g.baseline += dy;
         }
       }
-      lines[lineIdx].push(w);
+      line.words.push(w);
       cursorX = targetX + width + gapAfter(wordIndex);
       cumNonWs += wordNonWs;
     }
     // Hard breaks AFTER the last word (Enter at paragraph end) were never
     // reached by the loop, so blur silently deleted the trailing blank lines.
     const trailingBreaks = hardBreaks.get(cumNonWs) ?? 0;
-    for (let k = 0; k < trailingBreaks; k++) {
-      lineIdx += 1;
-      lines.push([]);
-      lineIsHardStart.push(true);
-    }
+    for (let k = 0; k < trailingBreaks; k++) lines.push(blankLine());
 
-    rebuildRunFromLines(
-      run,
-      lines,
-      lineIsHardStart,
-      startX,
-      virtualTop,
-      lineHeight,
-      fontSize,
-      this.prev.text,
-    );
+    rebuildRunFromLines(run, lines, startX, virtualTop, lineHeight, fontSize, this.prev.text);
     run.dirty = true;
     page.markDirty();
     page.markNeedsGenerate();
@@ -290,7 +288,7 @@ function extractLeaves(m: WrappedPdfiumModule, textPage: number, run: TextRun): 
       text: readObjText(m, textPage, ptr),
       x: b.x,
       right: b.right,
-      baseline: readObjBaseline(m, ptr),
+      ...readObjOrigin(m, ptr),
     });
   }
   // Reading order: top line first (higher baseline), then left-to-right.
@@ -311,6 +309,7 @@ function groupWords(leaves: Leaf[], gapThreshold: number): Word[] {
     words.push({
       glyphs: cur,
       x: Math.min(...cur.map((g) => g.x)),
+      originX: cur[0].originX,
       right: Math.max(...cur.map((g) => g.right)),
       baseline: cur[0].baseline,
     });
@@ -364,8 +363,7 @@ function estimateSpaceWidth(words: Word[], fontSize: number): number {
 
 function rebuildRunFromLines(
   run: TextRun,
-  lines: Word[][],
-  lineIsHardStart: boolean[],
+  lines: Line[],
   startX: number,
   topBaseline: number,
   lineHeight: number,
@@ -383,7 +381,7 @@ function rebuildRunFromLines(
   let maxRight = startX;
 
   for (let li = 0; li < lines.length; li++) {
-    const lineWords = lines[li];
+    const { words: lineWords, x: lineX, joinedShift } = lines[li]!;
     const baseline = topBaseline - li * lineHeight;
     const mergedFromPtrs: number[] = [];
     const mergedFromTexts: string[] = [];
@@ -413,7 +411,8 @@ function rebuildRunFromLines(
       startChar: cursorChar,
       endChar: cursorChar + lineText.length,
       baselineY: baseline,
-      matrixE: startX,
+      matrixE: lineX,
+      joinedShift,
       containerPtr: lineWords[0]?.glyphs[0]?.container ?? run.containerPtr,
       fontId: run.fontId,
       fontSize: run.fontSize,
@@ -437,7 +436,7 @@ function rebuildRunFromLines(
   run.paragraphMemberFs = memberFs;
   run.paragraphLeafPtrs = leafPtrs;
   run.paragraphLeafContainers = leafContainers;
-  run.paragraphSoftStarts = lineIsHardStart.map((hard) => !hard);
+  run.paragraphSoftStarts = lines.map(({ hard }) => !hard);
   // ONE "\n" per visual line, wrap-created breaks included. A soft break used
   // to join with " ", which left run.text holding fewer lines than the page had
   // ink for: buildExactLines then failed at the seam (the engine trims a
@@ -474,7 +473,7 @@ function rebuildRunFromLines(
     if (s0.mergedFromPtrs.length > 0) run.pdfiumObjPtr = s0.mergedFromPtrs[0];
   }
 
-  run.matrix = { ...run.matrix, e: startX, f: topBaseline };
+  run.matrix = { ...run.matrix, e: lines[0]!.x, f: topBaseline };
   run.bounds = {
     x: startX,
     y: topBaseline - (lines.length - 1) * lineHeight - fontSize * 0.25,
@@ -504,14 +503,17 @@ function readObjBounds(m: WrappedPdfiumModule, ptr: number): { x: number; right:
   }
 }
 
-/** The text-matrix baseline (translation `f`) - consistent across a line. */
-function readObjBaseline(m: WrappedPdfiumModule, ptr: number): number {
+/** The text matrix's translation; its baseline (`f`) is consistent across a line. */
+function readObjOrigin(m: WrappedPdfiumModule, ptr: number): { originX: number; baseline: number } {
   const buf = m.pdfium.wasmExports.malloc(6 * 4);
   try {
-    if (!m.FPDFPageObj_GetMatrix(ptr, buf)) return 0;
-    return m.pdfium.getValue(buf + 20, 'float');
+    if (!m.FPDFPageObj_GetMatrix(ptr, buf)) return { originX: 0, baseline: 0 };
+    return {
+      originX: m.pdfium.getValue(buf + 16, 'float'),
+      baseline: m.pdfium.getValue(buf + 20, 'float'),
+    };
   } catch {
-    return 0;
+    return { originX: 0, baseline: 0 };
   } finally {
     m.pdfium.wasmExports.free(buf);
   }

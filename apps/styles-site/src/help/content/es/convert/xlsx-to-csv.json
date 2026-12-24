@@ -47,7 +47,7 @@
       "text": "Las fórmulas pasan a sus resultados y se omiten formato, celdas combinadas, gráficos e imágenes."
     },
     {
-      "text": "El delimitador siempre es coma y las filas terminan con finales de línea Windows (CRLF)."
+      "text": "El delimitador es coma, o punto y coma si tu Región escribe los decimales con coma, como en Excel. Las filas terminan con finales de línea Windows (CRLF)."
     },
     {
       "text": "Una hoja cuyo texto supera los 64 millones de caracteres es demasiado grande para exportar y la aplicación lo indica."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "¿Puedo obtener CSV con punto y coma en lugar de comas?",
-      "a": "Exportar CSV siempre usa comas. Normalmente puedes indicar el delimitador al importar en programas que esperan punto y coma. Si sirven tabulaciones, usa Archivo › Exportar TSV…."
+      "a": "Sí. Exportar a CSV usa punto y coma cuando Configuración › Región es un país que escribe los decimales con coma, como Alemania, y comas en caso contrario. Si sirven tabulaciones, usa Archivo › Exportar a TSV…."
     },
     {
       "q": "¿Por qué mis fechas o números se ven distintos en CSV?",

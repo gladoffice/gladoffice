@@ -94,8 +94,9 @@ it('a Save requested while an agent batch holds the editor never writes the Laye
   const tab = await openTab({ readAttachment, requestAgent() {} })
   const agent = tab.handle.agent!
   const run = { runId: 'r', attachmentIds: ['a'] }
-  await agent.beginRun(run)
   await styled(tab)
+  await agent.inspect({})
+  await agent.beginRun(run)
   // the batch waits for the attached file, holding the editor, when the Save comes
   const batch = agent.execute({
     ...run,
@@ -267,7 +268,9 @@ it('a second run the surface refuses leaves the first one running', async () => 
   const agent = tab.handle.agent!
   const [first, second] = ['first', 'second'].map((runId) => ({ runId, attachmentIds: [] }))
   const call = { id: 'f', name: 'image_apply', input: { ops: [{ op: 'fill', color: '#000000' }] } }
+  await agent.inspect({})
   expect(await agent.beginRun(first!)).toMatchObject({ ok: true })
+  await agent.inspect({})
   expect(await agent.beginRun(second!)).toMatchObject({ ok: false, code: 'busy' })
   expect(await agent.execute({ ...second!, call })).toMatchObject({ ok: false, code: 'stale' })
   expect(await agent.execute({ ...first!, call })).toMatchObject({ ok: true })

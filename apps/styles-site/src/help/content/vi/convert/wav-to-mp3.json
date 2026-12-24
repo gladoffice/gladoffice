@@ -49,7 +49,7 @@
       "text": "Độ sâu bit của WAV 24-bit hoặc dấu phẩy động không được chuyển sang: MP3 không có độ sâu bit riêng."
     },
     {
-      "text": "Thẻ trong WAV, như tiêu đề trong khối `LIST`, không được ghi vào MP3."
+      "text": "Thẻ trong WAV, như tiêu đề trong khối `LIST`, trở thành thẻ ID3 trong MP3."
     }
   ],
   "sections": [

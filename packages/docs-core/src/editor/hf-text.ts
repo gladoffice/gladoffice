@@ -68,7 +68,6 @@ export function hfPictureSize(widthPx: number, heightPx: number) {
   }
 }
 
-const isAddedPicture = (r: Run) => !!r.image?.newImage
 const isPicture = (r: Run) => !!r.image && !r.image.rule
 
 /** a line of pictures only: one added here, or a picture-only paragraph of the file (parse.ts) */
@@ -145,7 +144,11 @@ function lineRuns(
       }
       const old = had.get(keyword)
       return old
-        ? { ...style, text: old.text, instrField: old.instrField }
+        ? {
+            ...style,
+            text: old.text || dateFieldResult(keyword, lang),
+            instrField: old.instrField,
+          }
         : { ...style, text: dateFieldResult(keyword, lang), instrField: keyword }
     })
 }
@@ -190,15 +193,18 @@ export function applyHfText(
       image: _image,
       sym: _sym,
       ...first
-    } = template.runs.find((r) => !isAddedPicture(r)) ?? { text: '' }
+    } = template.runs.find((r) => !r.image) ?? { text: '' }
     const style = { ...first, ...runStyle(format.font) }
-    // a picture put in this line (Insert › Picture in the strip) stays at its end
-    const pictures = i < templates.length ? template.runs.filter(isAddedPicture) : []
+    // the line's own pictures stay: those it starts with before the text, the others after it
+    const own = i < templates.length ? template.runs : []
+    const textAt = own.findIndex((r) => r.text)
+    const before = own.filter((r, at) => r.image && at < textAt)
+    const after = own.filter((r, at) => r.image && at >= textAt)
     return {
       ...template,
       locked: undefined,
       ...(format.align ? { align: format.align } : {}),
-      runs: [...(line === '' ? [] : lineRuns(line, style, had, lang)), ...pictures],
+      runs: [...before, ...(line === '' ? [] : lineRuns(line, style, had, lang)), ...after],
     }
   })
   const nextParas: HfParagraph[] = []

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { finishSave, type RawSave } from '../../engine/pdfdoc/finish-save';
 import type { PdfDocument } from '../../engine/pdfium/document';
 import { countSignatures } from '../../engine/sign/verify';
 
@@ -16,5 +17,9 @@ export function isSigned(doc: PdfDocument): boolean {
  * the document is signed (a rewrite would break the signatures).
  */
 export function saveDocument(doc: PdfDocument): Uint8Array {
-  return doc.save({ incremental: isSigned(doc) });
+  return finishSave(rawDocument(doc));
 }
+
+/** The part of `saveDocument` that needs PDFium. */
+export const rawDocument = (doc: PdfDocument): RawSave =>
+  doc.rawSave({ incremental: isSigned(doc) });

@@ -188,7 +188,8 @@ export async function executeFillRange(
     const refresh = (direction: 'apply' | 'undo' = 'apply') => {
       const current = lazyWorkbookRef.current
       if (!current) return
-      setPendingEdits(journalSize(current.editJournal))
+      const what = `${op.sheetId} ${op.target} ${direction === 'undo' ? 'fill undone' : 'filled'}`
+      setPendingEdits(journalSize(current.editJournal), what)
       const active = runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
       if (active?.getSheetId() !== op.sheetId) return
       if (targetIsInsertedThisSession) {

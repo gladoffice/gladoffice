@@ -72,8 +72,8 @@
       "src": ["packages/audio-core/src/wav.ts readWav Math.max(16, bits)"]
     },
     {
-      "text": "The FLAC has no tags or cover; its only metadata block is `STREAMINFO` with an MD5 sum of the sound.",
-      "src": ["packages/music-core/src/flac.ts STREAMINFO is the only metadata block"]
+      "text": "The title, artist and album in the WAV's `LIST` chunk become FLAC tags.",
+      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
     }
   ],
   "sections": [

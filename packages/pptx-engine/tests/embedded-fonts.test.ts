@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import JSZip from 'jszip'
 import { readFileSync } from 'node:fs'
@@ -55,6 +57,14 @@ describe('eotToSfnt', () => {
   it('rejects payloads without an sfnt magic and truncated headers', () => {
     expect(eotToSfnt(eotWrap(new Uint8Array(32).fill(9), 0))).toBeNull()
     expect(eotToSfnt(new Uint8Array(8))).toBeNull()
+  })
+
+  it('rejects a payload too short to hold a magic instead of throwing', () => {
+    // FontDataSize 1 satisfies the header checks, and the DataView used to read
+    // the magic over a 1-byte buffer: RangeError: Length out of range of buffer.
+    expect(() => eotToSfnt(eotWrap(new Uint8Array(1), 0))).not.toThrow()
+    expect(eotToSfnt(eotWrap(new Uint8Array(1), 0))).toBeNull()
+    expect(eotToSfnt(eotWrap(new Uint8Array(3), 0))).toBeNull()
   })
 
   it('passes through a bare sfnt without an EOT wrapper (LibreOffice-style fntdata)', () => {
@@ -175,6 +185,13 @@ function sfntWithHostileNumGroups(): Uint8Array {
   return out
 }
 
+/** The format-4 font of sfntCovering('H') declaring far more segments than it holds. */
+function sfntWithHostileSegCount(): Uint8Array {
+  const out = sfntCovering('H')
+  new DataView(out.buffer).setUint16(40 + 6, 0xfffe)
+  return out
+}
+
 const FONT_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/font'
 
 describe('sfntCmapLookup', () => {
@@ -194,7 +211,13 @@ describe('sfntCmapLookup', () => {
     // The callbacks run long after sfntCmapLookup's try/catch has returned, so a
     // hostile idRangeOffset/numGroups must read as "not in this subset", not throw.
     expect(sfntCmapLookup(sfntWithHostileRangeOffset())!('H'.codePointAt(0)!)).toBe(false)
-    expect(sfntCmapLookup(sfntWithHostileNumGroups())!(0x48)).toBe(false)
+    const groups = sfntCmapLookup(sfntWithHostileNumGroups())
+    expect(groups === null || groups(0x48) === false).toBe(true)
+  })
+
+  it('skips a format-4 subtable whose segCountX2 overruns the font', () => {
+    const lookup = sfntCmapLookup(sfntWithHostileSegCount())
+    expect(lookup === null || lookup(0x48) === false).toBe(true)
   })
 })
 
@@ -270,7 +293,7 @@ describe('stripEmbeddedFonts', () => {
     expect(rels).toContain('slides/slide1.xml')
     const ct = archive.readText('[Content_Types].xml')!
     expect(ct).not.toContain('fntdata')
-    expect(ct).toContain("Extension='xml'")
+    expect(ct).toMatch(/Extension=["']xml["']/)
     expect(archive.has('ppt/fonts/font1.fntdata')).toBe(false)
     expect(archive.has('ppt/fonts/font3.fntdata')).toBe(false)
   })
@@ -336,7 +359,7 @@ describe('save strips embedded faces the edits outgrew', () => {
     zip.file(
       'ppt/presentation.xml',
       pres
-        .replace('<p:presentation ', '<p:presentation embedTrueTypeFonts="1" saveSubsetFonts="1" ')
+        .replace('<p:presentation ', '<p:presentation embedTrueTypeFonts="1" ')
         .replace(
           '</p:presentation>',
           '<p:embeddedFontLst>' +

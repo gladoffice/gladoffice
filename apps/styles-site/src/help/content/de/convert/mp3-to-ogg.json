@@ -43,7 +43,7 @@
       "text": "Mono-MP3 wird zu Stereo-Ogg-Opus."
     },
     {
-      "text": "ID3-Metadaten werden nicht kopiert. Die Ogg-Metadaten nennen nur den Encoder GladOffice."
+      "text": "Titel, Interpret und Album gehen aus dem ID3-Tag in die Ogg-Tags über; das Cover nicht."
     }
   ],
   "sections": [

@@ -37,7 +37,7 @@
       "text": "WAV có dung lượng khoảng gấp đôi FLAC, thường còn hơn."
     },
     {
-      "text": "Thẻ thông tin và ảnh bìa không được sao chép vào WAV."
+      "text": "Tiêu đề, nghệ sĩ và album được sao chép vào WAV; ảnh bìa thì không."
     },
     {
       "text": "Lưu dưới dạng đọc độ sâu bit từ phần đầu tệp FLAC và đưa tùy chọn tương ứng lên đầu. Với FLAC 24 bit, tùy chọn đầu tiên là **Âm thanh WAV, 24 bit**."

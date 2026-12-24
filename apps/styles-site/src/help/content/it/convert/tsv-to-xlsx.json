@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Le date vengono lette come testo e mantengono esattamente la forma originale."
+      "text": "Le date diventano date solo quando sono scritte come le scrive la tua Regione nelle Impostazioni; con Stati Uniti restano testo."
     },
     {
-      "text": "I numeri con virgola decimale, come `3,14`, restano testo."
+      "text": "I numeri con virgola decimale, come `3,14`, restano testo a meno che la tua Regione non li scriva così."
     },
     {
       "text": "Le righe oltre 1.048.576 non vengono aperte e l'app lo segnala."

@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Exporteren schrijft een nieuw pakket vanuit de dia's, dus vormen uit diamodellen en indelingen worden gewone vormen op elke dia."
+      "text": "Je bewerkingen worden op de eigen inhoud van de PPSX geschreven, zodat de diamodellen en indelingen blijven zoals ze waren."
     },
     {
-      "text": "Een vorm met tekst wordt een groep van een vorm en een tekstvak."
+      "text": "Objecten die de editor nog niet kan bewerken, zoals ingesloten objecten, gaan ongewijzigd in de PPTX."
     },
     {
       "text": "Alles wat de export niet kan schrijven, wordt geteld in een melding, bijvoorbeeld \"3 elementen konden niet naar PowerPoint worden geëxporteerd\"."

@@ -40,7 +40,6 @@ export async function executeConvertToValues(
     )
   }
   await awaitFormulaResults(state, targetSheet, parseRange(op.range))
-  run.assertCurrent()
   await applyRangeInLoadedChunks(
     runtime,
     lazyWorkbookRef,

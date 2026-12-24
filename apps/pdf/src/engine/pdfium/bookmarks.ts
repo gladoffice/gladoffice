@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Read and rewrite the document outline (bookmarks). */
 import { PdfError } from '../errors';
+import { readCanonicalPdf } from '../pdfdoc/compact';
+import { outlineItems } from '../pdfdoc/outline';
 import type { PdfDocument } from './document';
 import { readF32, readI32, readUtf16, readUtf8, withAlloc, withUtf16 } from './memory';
 
@@ -25,7 +27,7 @@ const PDFACTION_LAUNCH = 4;
 type Target = Pick<Bookmark, 'pageIndex' | 'y' | 'uri' | 'file'>;
 
 /** The page and, when the destination sets one, the vertical position, so a rewrite keeps it. */
-function readDest(doc: PdfDocument, dest: number): Target {
+export function readDest(doc: PdfDocument, dest: number): Target {
   const m = doc.m;
   const pageIndex = m.FPDFDest_GetDestPageIndex(doc.handle, dest);
   // hasX, hasY, hasZoom (FPDF_BOOL), then x, y, zoom (float)
@@ -133,6 +135,30 @@ function readOutline(doc: PdfDocument): OutlineBudget & { list: Bookmark[] } {
 /** The outline, at most `MAX_OUTLINE_NODES` bookmarks and `MAX_OUTLINE_DEPTH` levels. */
 export const readBookmarks = (doc: PdfDocument): Bookmark[] => readOutline(doc).list;
 
+/**
+ * Whether every bookmark can go with the page it opens, into a file of some pages: not one that
+ * opens a link or a file, nor any past the read limits.
+ */
+export function bookmarksFollowPages(doc: PdfDocument): boolean {
+  const { list, complete } = readOutline(doc);
+  const follows = (node: Bookmark): boolean =>
+    !node.uri && !node.file && node.children.every(follows);
+  return complete && list.every(follows);
+}
+
+/**
+ * The bookmarks of `pages`, for a file of these pages. One whose page is left out stays, without
+ * a target, over those it holds.
+ */
+export function bookmarksOfPages(list: readonly Bookmark[], pages: readonly number[]): Bookmark[] {
+  return list.flatMap((node) => {
+    const at = node.pageIndex === null ? -1 : pages.indexOf(node.pageIndex);
+    const children = bookmarksOfPages(node.children, pages);
+    if (at < 0 && !children.length) return [];
+    return [{ ...node, pageIndex: at < 0 ? null : at, children }];
+  });
+}
+
 /** A GoTo destination pointing at the top of a page (or `y` when given). */
 export function createPageDestination(doc: PdfDocument, pageIndex: number, y?: number): number {
   if (pageIndex < 0 || pageIndex >= doc.pageCount) {
@@ -175,10 +201,16 @@ const sameTree = (a: Bookmark, b: Bookmark): boolean =>
   a.children.length === b.children.length &&
   a.children.every((child, i) => sameTree(child, b.children[i]!));
 
+interface OutlineChange {
+  added: [bm: number, node: Bookmark][];
+  gone: Bookmark[];
+}
+
 /**
  * Makes `held`, the bookmarks under `parent`, into `list`, writing only what differs: a
  * bookmark holds more than `Bookmark` does (a zoom, a colour, whether it
- * is open). `handles` has PDFium's handle of each held one.
+ * is open). `handles` has PDFium's handle of each held one. What is left to do goes into
+ * `change`: a bookmark that moves is among both the new and the gone.
  */
 function sync(
   doc: PdfDocument,
@@ -186,9 +218,9 @@ function sync(
   parent: number,
   held: readonly Bookmark[],
   list: readonly Bookmark[],
+  change: OutlineChange,
 ): void {
   const m = doc.m;
-  const remove = (gone: Bookmark) => m.EPDFBookmark_Delete(doc.handle, handles.get(gone)!);
   let from = 0;
   while (from < held.length && from < list.length && sameTree(held[from]!, list[from]!)) from++;
   let end = held.length;
@@ -212,23 +244,67 @@ function sync(
         m.EPDFBookmark_InsertAfter(doc.handle, parent, prev, ptr),
       );
       if (!bm) throw new PdfError('INTERNAL', 'EPDFBookmark_InsertAfter failed');
-      writeTarget(doc, bm, node);
-      sync(doc, handles, bm, [], node.children);
+      change.added.push([bm, node]);
+      sync(doc, handles, bm, [], node.children, change);
     } else {
-      while (next < at) remove(held[next++]!);
+      while (next < at) change.gone.push(held[next++]!);
       const kept = held[next++]!;
       bm = handles.get(kept)!;
       if (kept.title !== node.title)
         withUtf16(m, node.title, (ptr) => m.EPDFBookmark_SetTitle(bm, ptr));
       if (!sameTarget(kept, node)) {
         m.EPDFBookmark_ClearTarget(bm);
+        doc.movedBookmarks.delete(bm);
         writeTarget(doc, bm, node);
       }
-      sync(doc, handles, bm, kept.children, node.children);
+      sync(doc, handles, bm, kept.children, node.children, change);
     }
     prev = bm;
   }
-  while (next < end) remove(held[next++]!);
+  while (next < end) change.gone.push(held[next++]!);
+}
+
+/** PDFium's handles of the bookmarks under `parent`, depth first, as a save writes them. */
+function handlesUnder(doc: PdfDocument, parent = 0): number[] {
+  const out: number[] = [];
+  let bm = doc.m.FPDFBookmark_GetFirstChild(doc.handle, parent);
+  for (; bm; bm = doc.m.FPDFBookmark_GetNextSibling(doc.handle, bm))
+    out.push(bm, ...handlesUnder(doc, bm));
+  return out;
+}
+
+/** The new bookmarks get their targets, and one that moved all it had; the gone go. */
+function settle(
+  doc: PdfDocument,
+  handles: ReadonlyMap<Bookmark, number>,
+  { added, gone }: OutlineChange,
+): void {
+  if (!added.length && !gone.length) return;
+  const m = doc.m;
+  const under = (b: Bookmark): Bookmark[] => [b, ...b.children.flatMap(under)];
+  const left = gone.flatMap(under);
+  const moved: [from: number, to: number][] = [];
+  for (const [bm, node] of added) {
+    // the assistant's list names no file: the bookmark keeps the one it opens
+    const at = left.findIndex(
+      (old) => alike(old, node) && (!node.file || old.file?.path === node.file.path),
+    );
+    const old = at < 0 ? undefined : left.splice(at, 1)[0]!;
+    writeTarget(doc, bm, old ?? node);
+    if (old) moved.push([handles.get(old)!, bm]);
+  }
+  if (moved.length) {
+    const items = outlineItems(readCanonicalPdf(doc.saveWithoutSecurity()));
+    const held = new Map(handlesUnder(doc).map((bm, i) => [bm, items[i]!]));
+    for (const [from, to] of moved) doc.movedBookmarks.set(to, held.get(from)!);
+  }
+  for (const old of gone) {
+    const bm = handles.get(old)!;
+    // PDFium may give a dead one's handle to a new bookmark
+    for (const dead of [bm, ...handlesUnder(doc, bm)]) doc.movedBookmarks.delete(dead);
+    m.EPDFBookmark_Delete(doc.handle, bm);
+  }
+  doc.outlineStyles = () => handlesUnder(doc).map((bm) => doc.movedBookmarks.get(bm));
 }
 
 /** Whether `list` is within the read limits, so the outline it writes reads back whole. */
@@ -254,5 +330,7 @@ export function writeBookmarks(doc: PdfDocument, list: Bookmark[]): void {
     throw new PdfError('OUTLINE_LIMIT', 'the outline is past the read limits and is kept as it is');
   if (!listFits(list))
     throw new PdfError('OUTLINE_LIMIT', 'the new outline would be past the read limits');
-  sync(doc, held.handles, 0, held.list, list);
+  const change: OutlineChange = { added: [], gone: [] };
+  sync(doc, held.handles, 0, held.list, list, change);
+  settle(doc, held.handles, change);
 }

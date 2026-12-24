@@ -49,7 +49,7 @@
       "text": "La profondità in bit di un WAV a 24 bit o in virgola mobile non viene trasferita: MP3 non ne ha una propria."
     },
     {
-      "text": "I tag del WAV, come un titolo in un blocco `LIST`, non vengono scritti nell'MP3."
+      "text": "I tag del WAV, come un titolo in un blocco `LIST`, diventano tag ID3 nell'MP3."
     }
   ],
   "sections": [

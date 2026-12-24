@@ -9,7 +9,8 @@ import type { Affine } from '../types';
 import { composeAffine, imageMatrixBounds, invertAffine } from '../model/affine';
 import { readCanonicalPdf, get, set, type Value, type CanonicalPdf } from '../../pdfdoc/compact';
 import { concatBytes, fromLatin1, toLatin1 } from '../pdfdoc/bytes';
-import { withAlloc, readF32 } from '../../pdfium/memory';
+import { heapU8, withAlloc, readF32 } from '../../pdfium/memory';
+import { WITHOUT_SECURITY, writeDocument } from '../../pdfium/write';
 import { decodeFormContent } from '../pdfdoc/formContent';
 import { parseOps, tokenize, type ContentOp } from '../pdfdoc/contentOps';
 
@@ -88,7 +89,8 @@ export class NestedImageReplacement {
     this.index = children(m, page.pagePtr, true).indexOf(this.original);
     // Flush only already-pending edits. This does not publish or clear dirty state.
     page.flushGenerate(m);
-    const bytes = snapshot(doc);
+    // only this private snapshot is unencrypted; the live document keeps its security
+    const bytes = writeDocument(doc.module, doc.docPtr, WITHOUT_SECURITY);
     const pdf = readCanonicalPdf(bytes);
     const pageNumber = m.EPDFPage_GetObjectNumber(page.pagePtr);
     const rewritten = replacementPage(m, pdf, pageNumber, path, pixels, matrix);
@@ -274,29 +276,6 @@ function invertChecked(matrix: Affine): Affine {
   if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-12) fail();
   return invertAffine(matrix);
 }
-function snapshot(doc: EditorDocument): Uint8Array {
-  const m = doc.module,
-    writer = m.PDFiumExt_OpenFileWriter();
-  try {
-    // Only this private snapshot is unencrypted; the live document keeps security.
-    if (!m.FPDF_SaveAsCopy(doc.docPtr, writer, 3)) fail();
-    const size = m.PDFiumExt_GetFileWriterSize(writer),
-      pointer = m.pdfium.wasmExports.malloc(size);
-    try {
-      m.PDFiumExt_GetFileWriterData(writer, pointer, size);
-      return heap(m).slice(pointer, pointer + size);
-    } finally {
-      m.pdfium.wasmExports.free(pointer);
-    }
-  } finally {
-    m.PDFiumExt_CloseFileWriter(writer);
-  }
-}
-function heap(m: WrappedPdfiumModule): Uint8Array {
-  return new Uint8Array(
-    (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
-  );
-}
 
 function replacementPage(
   m: WrappedPdfiumModule,
@@ -452,7 +431,7 @@ function inlineSafeOps(m: WrappedPdfiumModule, content: string, objects: number[
     if (size <= 0 || size > 64 * 1024 * 1024) fail();
     const data = withAlloc(m, size, (pointer) => {
       if (m.FPDFImageObj_GetImageDataRaw(object, pointer, size) !== size) fail();
-      return toLatin1(heap(m).slice(pointer, pointer + size));
+      return toLatin1(heapU8(m).slice(pointer, pointer + size));
     });
     const headerStart = inline.end + offset;
     const id = tokenize(content.slice(headerStart)).find((token) => token.text === 'ID');
@@ -596,7 +575,7 @@ function importReplacement(
     textPage = 0,
     detached = 0;
   try {
-    heap(m).set(bytes, pointer);
+    heapU8(m).set(bytes, pointer);
     source = m.FPDF_LoadMemDocument64(pointer, bytes.length, '');
     if (!source) fail();
     xobject = m.FPDF_NewXObjectFromPage(doc.docPtr, source, 0);

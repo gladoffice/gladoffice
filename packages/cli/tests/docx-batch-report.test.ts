@@ -90,7 +90,7 @@ describe('docs apply reports what each op did', () => {
     expect(outputs).not.toContain('op #0 setFont changed blocks 0')
   })
 
-  it('names docs read, not the app-only get_document_context, after insert_content', async () => {
+  it('says how the indexes moved, never the app-only get_document_context, after insert_content', async () => {
     const dir = tempDir()
     const docx = await document(dir)
     const ops = opsFile(dir, [
@@ -101,6 +101,6 @@ describe('docs apply reports what each op did', () => {
     expect(r.code).toBe(0)
     const text = JSON.stringify(r.json())
     expect(text).not.toContain('get_document_context')
-    expect(text).toContain('`gladoffice docs read`')
+    expect(text).toContain('later ops see block 1 and after moved by +1')
   })
 })

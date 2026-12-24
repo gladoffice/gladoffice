@@ -115,8 +115,11 @@ export interface AgentContext {
 }
 export interface InspectRequest {
   selectionId?: string
-  /** An outside AI reads: its places are kept apart (agent-rpc.md, Places). */
   outside?: boolean
+  /** Whose model reads, when not this editor's own assistant (agent-rpc.md, Places). */
+  reader?: string
+  /** The answer goes to no model: it is no look of the reader's (agent-rpc.md, Places). */
+  unseen?: boolean
 }
 export interface RunRequest {
   runId: string
@@ -128,6 +131,8 @@ export interface BeginRequest extends RunRequest {
   attachmentIds: string[]
   /** An outside AI's run (the live connection): it never calls the user's provider (ai.md). */
   outside?: boolean
+  /** Whose run it is, as in `InspectRequest`. */
+  reader?: string
 }
 export interface CallRequest extends RunRequest {
   call: AgentToolCall

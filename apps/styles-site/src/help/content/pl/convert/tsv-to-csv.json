@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Tabulatory między polami stają się przecinkami."
+      "text": "Tabulatory między polami stają się przecinkami albo średnikami, gdy w Twoim regionie ułamki dziesiętne pisze się z przecinkiem."
     },
     {
       "text": "Wiersze kończą się znakami końca wiersza Windows (CRLF), niezależnie od tych użytych w TSV."

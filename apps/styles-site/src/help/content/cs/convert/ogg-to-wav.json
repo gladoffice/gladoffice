@@ -34,7 +34,7 @@
       "text": "WAV je mnohonásobně větší, přibližně 10 MB za minutu sterea při 44,1 kHz a 16 bitech."
     },
     {
-      "text": "Komentáře Vorbis (název, interpret) se nekopírují."
+      "text": "Z komentářů Vorbis se zkopírují název, interpret a album; obrázek obalu ne."
     },
     {
       "text": "Detaily odstraněné kodérem Ogg se nevrátí."

@@ -24,6 +24,7 @@ export {
   pdfDocumentText,
   pdfHasScannedPages,
   pdfPagePixels,
+  withShownFields,
   type ImageInput,
   type PagePixels,
 } from './convert';

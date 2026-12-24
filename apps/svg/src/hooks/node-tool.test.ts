@@ -85,7 +85,10 @@ describe('the Node tool', { timeout: 30_000 }, () => {
   it('undo with the Node tool makes no step, so Redo brings every layer back', () => {
     const app = mountApp([])
     const { document, selection } = app.editor
-    for (const id of ['p', 'q']) document.execute(AddNodeCommand(createPolygon({ id })))
+    for (const id of ['p', 'q']) {
+      document.execute(AddNodeCommand(createPolygon({ id })))
+      if (id === 'p') selection.select(['p'])
+    }
     const types = () => ['p', 'q'].map((id) => app.project().nodes[id]?.type)
     selection.select(['p', 'q'])
     app.key({ key: 'n' })

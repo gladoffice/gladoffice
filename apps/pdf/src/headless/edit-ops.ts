@@ -106,8 +106,8 @@ const op = (name: string, list: readonly SharedPdfOp<unknown>[]) =>
 
 const EXAMPLES: Record<string, string[]> = {
   pdf_field_create: [
-    '{"op":"pdf_field_create","page":1,"type":"text","rect":{"left":72,"bottom":600,"right":300,"top":624},"name":"FullName","required":true}',
-    '{"op":"pdf_field_create","page":1,"type":"dropdown","rect":{"left":72,"bottom":560,"right":300,"top":584},"name":"Country","options":["France","Japan"]}',
+    '{"op":"pdf_field_create","page":1,"type":"text","rect":{"left":72,"bottom":600,"right":300,"top":624},"name":"JobTitle","required":true}',
+    '{"op":"pdf_field_create","page":1,"type":"dropdown","rect":{"left":72,"bottom":560,"right":300,"top":584},"name":"Office","options":["Paris","Tokyo"]}',
   ],
   pdf_field_update: [
     '{"op":"pdf_field_update","page":1,"fieldIndex":0,"name":"FullName","newName":"Name","tooltip":"As on your passport"}',
@@ -218,7 +218,11 @@ const EDIT_OPS: readonly EditOp[] = [
   {
     op: PDF_BOOKMARKS_SET_OP as Shared,
     group: 'document',
-    apply: (state, roots: Bookmark[]) => writeBookmarks(state.doc, roots),
+    async apply(state, roots: Bookmark[], env) {
+      writeBookmarks(state.doc, roots);
+      // a moved bookmark has its exact target in the saved file only
+      await reopenSaved(state, env);
+    },
     examples: [
       '{"op":"pdf_bookmarks_set","items":[{"title":"Introduction","level":1,"page":1},{"title":"Scope","level":2,"page":2},{"title":"Website","level":1,"uri":"https://example.com"}]}',
       '{"op":"pdf_bookmarks_set","items":[]}',

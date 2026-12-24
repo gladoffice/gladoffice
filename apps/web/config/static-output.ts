@@ -15,13 +15,15 @@ import { aacCode, modelCode, writeOfflinePlan } from './offline-plan'
 import { chunksFor, walk } from './bundle-files'
 import { compressedSizes, hashStandIns, sizedFile } from './compressed-sizes'
 import {
+  allModuleImports,
   moduleProvenance,
   workerImportGraph,
   workerDynamicImports,
   workerModuleGraph,
+  workerModuleImports,
   workerStaticImports,
 } from './capture-worker-graph'
-import { deadPreloadRules, editorPreload } from './editor-preload'
+import { deadPreloadRules, editorPreload, saveParts } from './editor-preload'
 import { lateShell } from './late-shell'
 import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
@@ -104,7 +106,13 @@ export function staticOutput(): Plugin {
         }
         // each editor's files, editor-preload.json and each kind's opening list
         // (config/editor-preload.ts)
-        const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this))
+        const imports = { ...workerModuleImports, ...allModuleImports(this) }
+        const saves: Parameters<typeof editorPreload>[4] = (...lists) => {
+          const { files, missing } = saveParts(imports, moduleGraph, workerImportGraph, ...lists)
+          if (!missing.length) return files
+          this.error(`A save loads a part its offline copy leaves out:\n${missing.join('\n')}`)
+        }
+        const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this), saves)
         const dead = deadPreloadRules(
           [
             ...chunks.flatMap((chunk) => Object.keys(chunk.modules)),

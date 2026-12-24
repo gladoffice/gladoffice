@@ -59,7 +59,7 @@
       "h2": "Wat de Afbeelding-app met JPG doet",
       "paragraphs": [
         "De Afbeelding-app opent JPG met de eigen decoder van de browser. Bestand › Opslaan als… JPEG vraagt om een kwaliteit van 1 tot 100 en toont de resulterende bestandsgrootte; het begint op 90. Gewoon Opslaan van een JPG behoudt de laatst gekozen kwaliteit daarvoor, of 92 als je er geen hebt gekozen. JPEG heeft geen transparantie, dus transparante gebieden worden op wit opgeslagen.",
-        "Als je een gewijzigde afbeelding opslaat, worden alleen de pixels geschreven: EXIF-gegevens zoals datum, camera en locatie worden verwijderd. Als je de afbeelding niet hebt gewijzigd, behoudt Opslaan het oorspronkelijke bestand."
+        "Als je een gewijzigde afbeelding opslaat, blijven de EXIF-gegevens zoals datum, camera en locatie in het bestand; alleen de kleine voorvertoning wordt verwijderd. Als je de afbeelding niet hebt gewijzigd, behoudt Opslaan het oorspronkelijke bestand."
       ]
     }
   ],
@@ -101,7 +101,7 @@
     },
     {
       "q": "Hoe verwijder ik de locatie uit een foto?",
-      "a": "Open de JPG in de Afbeelding-app, breng een willekeurige wijziging aan en sla op. Het opgeslagen bestand bevat alleen de pixels, zonder EXIF-gegevens zoals de GPS-locatie."
+      "a": "Kies in de Afbeelding-app Bestand › Bulkconversie…, voeg de foto toe en maak een nieuwe kopie. De kopie bevat alleen de pixels, zonder EXIF-gegevens zoals de GPS-locatie. Opslaan en Opslaan als behouden die gegevens in een JPG."
     },
     {
       "q": "Hoe maak ik een JPG kleiner?",

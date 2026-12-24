@@ -852,7 +852,7 @@ export class AgentLoop<TSnapshot = unknown> {
       let raced: ToolExecution | typeof TOOL_ABORTED
       try {
         raced = await awaitToolOrAbort(
-          skill.executeTool(call, this.abortController?.signal),
+          skill.executeTool({ ...call, turn: this.turns }, this.abortController?.signal),
           this.abortController?.signal,
         )
       } catch (e) {

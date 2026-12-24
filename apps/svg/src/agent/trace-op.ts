@@ -19,20 +19,6 @@ export type HrefTracer = (
   box: { width: number; height: number },
 ) => Promise<TraceResult>
 
-/** `tracer` tracing each picture once: a batch run again on a newer drawing reuses its traces */
-export function reusingTracer(tracer: HrefTracer): HrefTracer {
-  // an embedded picture's address is megabytes long: a key with the settings would copy it
-  const pictures = new Map<string, Map<string, Promise<TraceResult>>>()
-  return (href, request, box) => {
-    let traces = pictures.get(href)
-    if (!traces) pictures.set(href, (traces = new Map()))
-    const key = JSON.stringify([request, box])
-    let trace = traces.get(key)
-    if (!trace) traces.set(key, (trace = tracer(href, request, box)))
-    return trace
-  }
-}
-
 /** a traceImage op's trace, or why there is none */
 export type Traced = { result: TraceResult; insert: typeof insertTrace } | { error: string }
 

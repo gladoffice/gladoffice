@@ -426,6 +426,7 @@ describe('layout ops', () => {
       return reply.value
     }
     const before = serializeDoc(editor.doc)
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'layout', attachmentIds: [] }))
     const result = value(
       await agent.execute({

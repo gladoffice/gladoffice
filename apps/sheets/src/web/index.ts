@@ -80,7 +80,12 @@ export async function mountEditor(
   frontHost.signal = context.front
   const reactHost = container.appendChild(document.createElement('div'))
   const agentBinding = context.agentSessionId
-    ? createSheetsAgentBinding(context.agentSessionId, context.agentHost, context.openNew)
+    ? createSheetsAgentBinding(
+        context.agentSessionId,
+        bridge.edits,
+        context.agentHost,
+        context.openNew,
+      )
     : undefined
   const root = createRoot(reactHost)
   const render = (aiAvailable: boolean) =>

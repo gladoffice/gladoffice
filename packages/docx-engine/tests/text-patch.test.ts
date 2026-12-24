@@ -55,7 +55,9 @@ describe('patchParagraphTexts', () => {
     expect(one).not.toContain('链接')
     // a paragraph added after the link: both old paragraphs kept byte for byte
     const three = patchParagraphTexts(COMMENT, '前缀红色加粗后缀\n链接\n三')!
-    expect(three).toContain(COMMENT.slice(COMMENT.indexOf('<w:p>'), COMMENT.indexOf('</w:comment>')))
+    expect(three).toContain(
+      COMMENT.slice(COMMENT.indexOf('<w:p>'), COMMENT.indexOf('</w:comment>')),
+    )
     expect(three).toContain('<w:t xml:space="preserve">三</w:t>')
   })
 

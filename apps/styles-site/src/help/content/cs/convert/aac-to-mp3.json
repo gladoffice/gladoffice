@@ -44,7 +44,7 @@
     {
       "h2": "Uložení AAC ve vlastním formátu",
       "paragraphs": [
-        "Aplikace Zvuk nezapisuje samotné soubory `.aac`. Pokud AAC upravíte a stisknete Uložit, vznikne WAV stejného názvu a originál zůstane původní. Chcete-li zachovat zvuk AAC, uložte **Zvuk M4A, AAC** v prohlížeči, který umí kódovat AAC."
+        "Aplikace Zvuk nezapisuje samotné soubory `.aac`. Pokud AAC upravíte a stisknete Uložit, vznikne WAV stejného názvu a originál zůstane původní. Chcete-li zachovat zvuk AAC, uložte **Zvuk M4A, AAC**."
       ]
     }
   ],

@@ -117,7 +117,7 @@
           "text": "Formebenen mit einfarbiger Füllung oder Kontur öffnen sich als Formebenen. Rechtecke, abgerundete Rechtecke und Ellipsen behalten ihren Formtyp. Andere Formen werden als Pfade mit demselben Erscheinungsbild importiert."
         },
         {
-          "text": "Schlagschatten, Kontur, Schein nach außen und Farbüberlagerung werden als Ebenenstile geöffnet. Andere Effekte wie Schatten nach innen, abgeflachte Kanten oder Verlaufsüberlagerung werden nicht dargestellt und gehen beim Speichern verloren."
+          "text": "Schlagschatten, Kontur, Schein nach außen und Farbüberlagerung werden als Ebenenstile geöffnet. Andere Effekte wie Schatten nach innen, abgeflachte Kanten oder Verlaufsüberlagerung werden nicht dargestellt, bleiben aber beim Speichern als PSD erhalten. Effekte mit Muster gehen verloren."
         }
       ]
     },
@@ -182,7 +182,7 @@
           "text": "Der Editor arbeitet mit 8 Bit je Farbkanal. Ein 16-Bit-PNG, -TIFF oder -PSD öffnet sich mit 8 Bit."
         },
         {
-          "text": "Ein geändertes Bild wird nur mit seinen Pixeln gespeichert. Kameradaten, Standort und Farbprofile werden nicht geschrieben. Ein unverändertes Bild wird wie die Originaldatei gespeichert."
+          "text": "Ein geändertes JPEG, PNG, WebP oder PSD behält seine Kameradaten und den Standort, auch wenn Sie es in einem anderen dieser Formate speichern. Kopien ohne diese Daten erstellen Sie mit Datei › Stapelkonvertierung…. Farben werden nach sRGB umgerechnet; nur PSD- und TIFF-Dateien behalten ihr Farbprofil. Ein unverändertes Bild wird wie die Originaldatei gespeichert."
         },
         {
           "text": "Animierte AVIF-Dateien öffnen sich mit ihrem ersten Einzelbild."

@@ -174,7 +174,9 @@ export const DocProtected = Node.create({
       imageBorder: { default: null as { color: string; widthPt: number } | null },
       /** replacement bytes for an original image (crop/background removal/replace):
        *  the drawing XML — and with it docxIndex, wrap and position — survives */
-      imageReplace: { default: null as { base64: string; mime: string; svg?: string } | null },
+      imageReplace: {
+        default: null as { base64: string; mime: string; svgBase64?: string } | null,
+      },
       /** a 3D picture's model, camera and poster key (docs/spec/docs-model3d.md) */
       model3d: { default: null as DocModel3d | null },
       /** new chart awaiting embedding at save time (data snapshot; edits live in chartDisplay) */

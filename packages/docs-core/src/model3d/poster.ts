@@ -12,7 +12,9 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import type { EditorState } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { toBase64 } from '@gladoffice/platform/base64'
+import type { NobodysChange } from '@gladoffice/platform/document-edits'
 import { glbBytes, posterKeyOf, posterSize, type DrawPoster } from '@gladoffice/scene3d-core/embed'
+import { NOBODYS } from '../editor/streaming-tail-guard'
 import { isModel3dPicture, model3dOf, type DocModel3d } from './picture'
 
 type Attrs = Record<string, unknown>
@@ -156,7 +158,8 @@ export function refreshStalePosters(view: EditorView, draw: DrawPoster, pending:
           undefined,
           model3dPictureAttrs(found.node.attrs, model3dOf(found.node.attrs)!, base64),
         )
-        view.dispatch(tr.setMeta('addToHistory', false))
+        tr.setMeta('addToHistory', false)
+        view.dispatch(tr.setMeta(NOBODYS, '3D poster' satisfies NobodysChange))
       })
       // no WebGL, or a model core cannot read: the picture keeps its poster
       .catch(() => {})

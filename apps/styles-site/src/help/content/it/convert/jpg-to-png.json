@@ -38,7 +38,7 @@
       "text": "Le immagini con il lato maggiore oltre 4096 pixel vengono ridimensionate a 4096 all'apertura."
     },
     {
-      "text": "I dati EXIF della foto (data dello scatto, fotocamera, posizione) non vengono copiati nel PNG."
+      "text": "I dati EXIF della foto (data dello scatto, fotocamera, posizione) vengono copiati nel PNG. Per un PNG senza questi dati, usa File › Conversione batch…."
     }
   ],
   "sections": [

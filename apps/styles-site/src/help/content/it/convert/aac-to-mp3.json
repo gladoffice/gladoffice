@@ -44,7 +44,7 @@
     {
       "h2": "Salvare un AAC nel proprio formato",
       "paragraphs": [
-        "L'app Audio non scrive `.aac` grezzi. Se modifichi AAC e premi Salva, diventa WAV con lo stesso nome e l'originale resta intatto. Per mantenere audio AAC, salva come **Audio M4A, AAC** in un browser che codifica AAC."
+        "L'app Audio non scrive `.aac` grezzi. Se modifichi un file AAC e premi Salva, diventa un WAV con lo stesso nome e l'originale resta intatto. Per mantenere audio AAC, salva come **Audio M4A, AAC**."
       ]
     }
   ],

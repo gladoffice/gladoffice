@@ -4,6 +4,7 @@
  * its operations, undo, saving and opening. Runs in Node.
  */
 export { LIMITS, SceneDoc, SceneOpError, USAGE as OP_USAGE, type SceneDocOptions } from './doc'
+export { sceneEdits } from './edits'
 export { meshParts } from './parts'
 export { primitiveDefaults } from './primitives'
 export type {

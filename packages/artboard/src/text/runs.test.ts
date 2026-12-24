@@ -191,7 +191,7 @@ describe('text runs', () => {
       {
         runs: [
           { text: 'a', color: 'red;background:url(x)', fontSize: -3, italic: 'yes' },
-          { text: 'b', fontFamily: "Inter'", fontWeight: 700 },
+          { text: 'b', fontFamily: 'Inter"', fontWeight: 700 },
         ],
       },
     ]

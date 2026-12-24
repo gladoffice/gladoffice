@@ -51,7 +51,7 @@
     },
     {
       "q": "Kann ich Semikolons als Trennzeichen wählen?",
-      "a": "Nein. CSV exportieren verwendet immer Kommas. Datei › TSV exportieren… schreibt stattdessen Tabulatoren."
+      "a": "Ja, über Einstellungen › Region: Eine Region mit Dezimalkomma wie Deutschland oder Frankreich ergibt Semikolons. Datei › TSV exportieren… schreibt stattdessen Tabulatoren."
     }
   ],
   "related": [

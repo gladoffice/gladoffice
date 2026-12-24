@@ -322,7 +322,7 @@
     cancel()
   }
   function changeCase(mode: CaseMode, context: Context | null) {
-    if (valid(context)) applyCase(target, mode)
+    if (valid(context)) applyCase(target, mode, props.editor)
     cancel()
   }
   function step(direction: 1 | -1) {

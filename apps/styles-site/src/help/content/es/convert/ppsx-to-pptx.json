@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Exportar escribe un paquete nuevo desde las diapositivas, por lo que las formas de patrones y diseños pasan a ser formas normales en cada diapositiva."
+      "text": "Tus cambios se escriben sobre el contenido del propio PPSX, así que sus patrones y diseños quedan como estaban."
     },
     {
-      "text": "Una forma con texto pasa a ser un grupo de forma y cuadro de texto."
+      "text": "Los objetos que el editor aún no puede editar, como los objetos incrustados, pasan sin cambios al PPTX."
     },
     {
       "text": "Todo lo que la exportación no puede escribir se contabiliza en un aviso, por ejemplo «No se han podido exportar 3 elementos a PowerPoint»."

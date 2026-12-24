@@ -19,7 +19,6 @@ import {
   addSmartArt,
   addMedia,
   addModel3d,
-  model3dPartOf,
   solidPng,
   setElementLink,
   getElementLink,
@@ -474,7 +473,7 @@ describe('addMedia / addModel3d', () => {
     expect(el.media?.kind).toBe('audio')
   })
 
-  it('3d model embeds glb part and poster picture with descr marker', async () => {
+  it('3d model embeds the glb as a model3d part behind its picture', async () => {
     const opened = await openPptx(fx('01_standard_business.pptx'))
     const glb = new Uint8Array([0x67, 0x6c, 0x54, 0x46]) // "glTF"
     const r = addModel3d(opened, 0, { bytes: glb, ext: 'glb', offset: { ...OFF } })
@@ -483,9 +482,8 @@ describe('addMedia / addModel3d', () => {
     const reopened = await openPptx(await savePptx(opened))
     const el = reopened.deck.slides[0]!.elements.at(-1) as PictureElement
     expect(el.type).toBe('picture')
-    const part = model3dPartOf(el)
-    expect(part).toMatch(/^ppt\/media\/media\d+\.glb$/)
-    expect(reopened.archive.readBytes(part!)).toEqual(glb)
+    expect(el.model3d?.target).toMatch(/^ppt\/media\/model3d\d+\.glb$/)
+    expect(reopened.archive.readBytes(el.model3d!.target!)).toEqual(glb)
   })
 
   it('solidPng produces a decodable png signature', () => {
@@ -495,21 +493,21 @@ describe('addMedia / addModel3d', () => {
 })
 
 describe('unsupported chart kinds', () => {
-  // Classic-namespace chart type the model doesn't support (surface; chartex parts
-  // like waterfall/funnel never even reach parseChartXml)
-  const SURFACE_CHART = `<?xml version="1.0"?><c:chartSpace xmlns:c="c" xmlns:a="a"><c:chart><c:plotArea><c:layout/>
-<c:surface3DChart><c:ser><c:idx val="0"/>
+  // A plot element the model doesn't know (chartex parts like waterfall/funnel never
+  // even reach parseChartXml)
+  const UNKNOWN_CHART = `<?xml version="1.0"?><c:chartSpace xmlns:c="c" xmlns:a="a"><c:chart><c:plotArea><c:layout/>
+<c:futureChart><c:ser><c:idx val="0"/>
   <c:cat><c:strRef><c:f>c</c:f><c:strCache><c:ptCount val="2"/><c:pt idx="0"><c:v>A</c:v></c:pt><c:pt idx="1"><c:v>B</c:v></c:pt></c:strCache></c:strRef></c:cat>
   <c:val><c:numRef><c:f>v</c:f><c:numCache><c:ptCount val="2"/><c:pt idx="0"><c:v>10</c:v></c:pt><c:pt idx="1"><c:v>20</c:v></c:pt></c:numCache></c:numRef></c:val>
-</c:ser></c:surface3DChart>
+</c:ser></c:futureChart>
 </c:plotArea></c:chart></c:chartSpace>`
 
-  it('parseChartXml returns null for a surface chart (no recognizable plot)', () => {
-    expect(parseChartXml(SURFACE_CHART)).toBeNull()
+  it('parseChartXml returns null for a plot it does not recognize', () => {
+    expect(parseChartXml(UNKNOWN_CHART)).toBeNull()
   })
 
   it('an unsupported chart degrades to a passthrough element and survives an unrelated edit + save byte-for-byte', async () => {
-    // Build a deck with a chart, then swap its part for a surface chart on disk
+    // Build a deck with a chart, then swap its part for the unknown plot on disk
     const opened = await openPptx(fx('01_standard_business.pptx'))
     addChart(opened, 0, {
       kind: 'bar',
@@ -521,7 +519,7 @@ describe('unsupported chart kinds', () => {
     const chartPart = [...staged.archive.entries.keys()].find((p) =>
       /^ppt\/charts\/chart\d+\.xml$/.test(p),
     )!
-    staged.archive.entries.set(chartPart, Buffer.from(SURFACE_CHART, 'utf8'))
+    staged.archive.entries.set(chartPart, Buffer.from(UNKNOWN_CHART, 'utf8'))
     const buf = await savePptx(staged)
 
     // Reopen: the graphicFrame no longer parses as a chart — it must become a passthrough chip, not vanish
@@ -538,7 +536,7 @@ describe('unsupported chart kinds', () => {
     const saved = await openPptx(await savePptx(reopened))
 
     // The chart part and the graphicFrame bytes are untouched
-    expect(saved.archive.readText(chartPart)).toBe(SURFACE_CHART)
+    expect(saved.archive.readText(chartPart)).toBe(UNKNOWN_CHART)
     const pt2 = saved.deck.slides[0]!.elements.find(
       (e) => e.type === 'passthrough',
     ) as PassthroughElement
@@ -585,6 +583,26 @@ describe('setElementLink / getElementLink', () => {
       kind: 'url',
       url: 'https://example.com/tip',
       tooltip: 'See notes',
+    })
+  })
+
+  it('re-setting a link without a tooltip keeps the existing ScreenTip', async () => {
+    const opened = await openPptx(fx('01_standard_business.pptx'))
+    const slide = opened.deck.slides[0]!
+    const el = addElement(slide, { kind: 'rect', offset: { ...OFF } })
+    const first = setElementLink(opened, 0, el.id, {
+      kind: 'url',
+      url: 'https://example.com/one',
+      tooltip: 'Keep "A & B" <me>',
+    })!
+    const second = setElementLink(opened, 0, first.elements.at(-1)!.id, {
+      kind: 'url',
+      url: 'https://example.com/two',
+    })!
+    expect(getElementLink(opened, 0, second.elements.at(-1)!.id)).toEqual({
+      kind: 'url',
+      url: 'https://example.com/two',
+      tooltip: 'Keep "A & B" <me>',
     })
   })
 

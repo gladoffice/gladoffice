@@ -6,6 +6,8 @@ import { Editor } from '@tiptap/core'
 import type { Block, ChartDisplay, DiagramDisplay } from '@gladoffice/docx-engine'
 import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc } from '../src/editor/convert'
+// loaded here, as a chart's node asks for it lazily and the file may end before it has come
+import '../src/editor/protected-render/chart-svg'
 
 ;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
 

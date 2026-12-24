@@ -85,15 +85,14 @@ export { renderScore, type RenderOptions, type StereoBuffer } from './synth/rend
 export { SAMPLE_RATE } from './synth/sample-rate'
 export { MusicRenderer, type RenderStats } from './synth/engine'
 export { encodeWav } from './wav'
-export { importMusicXml, exportMusicXml, mxlFile } from './interchange/musicxml'
 export {
-  child,
-  children,
+  clipFromMusicXml,
+  exportMusicXml,
+  importMusicXml,
   musicXmlText,
-  readXml,
-  value as xmlValue,
-  type Xml,
-} from './interchange/musicxml-xml'
+  mxlFile,
+} from './interchange/musicxml'
+export { child, children, readXml, value as xmlValue, type Xml } from './interchange/musicxml-xml'
 export { markSungParts, restoreInstrument, type Keyboard } from './interchange/musicxml-restore'
 export { importMidi, exportMidi } from './interchange/midi'
 export { importAbc, exportAbc, abcTunes, type AbcImportOptions } from './interchange/abc'
@@ -113,7 +112,6 @@ export {
   CLIP_MIME,
   CLIP_VERSION,
   MUSICXML_CLIP_MIME,
-  clipFromMusicXml,
   clipScore,
   clipToMusicXml,
   copySelection,
@@ -125,7 +123,7 @@ export {
   type MusicClip,
   type NotesClip,
 } from './clipboard'
-export { splitLyrics, type LyricStep } from './lyrics'
+export { MAX_LYRIC_TEXT, splitLyrics, type LyricStep } from './lyrics'
 export {
   suggestChords,
   harmonyCandidates,

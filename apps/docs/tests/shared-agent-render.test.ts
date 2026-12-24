@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { AgentProgress, Reply, ToolExecution } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { editorEdits } from './helpers/editor-edits'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 
 const drawn = vi.hoisted(() => [] as { pages: string[]; ratio: number }[])
@@ -80,6 +81,7 @@ async function setup(count = 3, text = 'A') {
   const adapter = createDocsAgentSurface({
     getEditor: () => editor,
     getSourceGeneration: () => 1,
+    edits: editorEdits(editor),
     editable: () => false,
     getNumIds: () => ({ bullet: null, ordered: null }),
     pagePreview: pages.port,

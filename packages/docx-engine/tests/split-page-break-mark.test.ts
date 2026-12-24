@@ -15,7 +15,8 @@ const withCompat = async (compat: string) =>
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
             '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
             `<w:compat>${compat}</w:compat></w:settings>`,
-          contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml',
+          contentType:
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml',
         },
       ],
     }),

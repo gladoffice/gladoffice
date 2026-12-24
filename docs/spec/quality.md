@@ -372,6 +372,11 @@ connection text` and `a finished page download restarts the 15 s limit`
   Browser: `a stalled template ends in Try again and opens when the connection recovers`,
   `export retries a failed font in the same document`, and
   `an export warns about fonts that still fail and Cancel keeps the document open`.
+  A `.pptx` before the code after the opening is there: `it opens, presents and saves with a
+new picture on a slow line, each waiting for what it needs`, `a save that lost the
+connection before its code came says so, keeps the work, and saves it once back`; and in
+  `e2e/web/offline.spec.ts` `a .pptx opens, presents and saves with a new picture for the
+first time offline` and `a new deck exports to PowerPoint for the first time offline`.
 
 **Markdown and HTML limits** (fixed 2026-10-25). `marked` (under Tiptap's Markdown parser
 too) is quadratic on emphasis runs and on deeply nested lists, and Tiptap's own list and
@@ -433,10 +438,12 @@ zip whose XML part (`.xml`, `.rels`, `.vml`, `.musicxml`) declares more than 64 
 inflated, before any engine reads it: the Docs mount (`validateDocsFamily`), the Slides
 import (`importPptx` in `@gladoffice/pptx-artboard`) and the MusicXML `.mxl` reader
 (`@gladoffice/music-core`). Media parts keep zip-gate's limits. The check reads the
-central directory only (`assertXmlPartsWithinLimit`, `@gladoffice/platform/zip-parts`);
+central directory only (`assertXmlPartsWithinLimit`, `@gladoffice/platform/zip-parts`)
+through zip-gate's own reader, so a ZIP64 file is held to the same limit (2026-12-24);
 a part that declares less than it inflates to is still caught by zip-gate's metered
 inflate, which every engine runs before parsing. Each editor names the limit in the UI
-language. Acceptance: `an XML part over 64 MiB is refused before the engines`, `media
+language. Acceptance: `an XML part over 64 MiB is refused before the engines`, `an XML part
+over 64 MiB is refused in a ZIP64 file too`, `media
 parts keep the engines' limits` (`packages/platform/tests/zip-parts.test.ts`); `a pptx
 with an oversized XML part is refused before import`
 (`packages/pptx-artboard/tests/xml-part-limit.test.ts`); `an mxl with an oversized XML part
@@ -903,6 +910,16 @@ anything`), since the
     on the 2026-11-12 beta build, about 0.7 KB Brotli of Docs' first open). Stylesheets stay
     as Vite lists them. Acceptance (`apps/web/tests/preload-deps.test.ts`): `leaves out
 what the importing chunk already loaded and keeps the imported chunk's own`;
+  - A lazy chunk's code names only the files it imports itself
+    (`output.hoistTransitiveImports: false`, `apps/web/vite.config.ts`). By default Rollup
+    adds a bare `import "./x.js"` for every file those bring along, so that the browser asks
+    for them early; Vite's preload list, and the shell's opening lists, name them already. The
+    build of 2026-12-24 held 27,882 such imports in 3,063 chunks: 13.0 KiB Brotli of the image
+    editor, 4.6 KiB of Slides' and Design's first open, and each new small shared chunk added a
+    line to every chunk above it. Neither the order in which modules run nor that of the
+    stylesheets depends on them, as Rollup puts them after a chunk's own imports. Acceptance
+    (`apps/web/tests/preload-deps.test.ts`): `a lazy chunk names only the files it imports
+itself, and its preload list all of them`;
   - Docs bundles English only and loads another language's dictionaries on demand
     (editors.md, Docs, First open);
   - an engine an editor reaches only on a later action stays out of its opening: the font
@@ -956,14 +973,29 @@ chart parts enter the opening`).
 none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   What Docs loads only on use, outside its first open:
   - the EMF/WMF and TIFF picture decoders, on both the main thread and the parse
-    worker, for a document that has such pictures (`docx-engine/src/image-decoders.ts`).
+    worker, for a document that has such pictures (`docx-engine/src/glad/image-decoders.ts`).
     Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
     (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
   - the engine's save (`docx-engine/src/patch.ts`), which the page needs only when the save
     worker cannot start, and for Markdown and HTML files: `renderer/doc-bytes.ts` in
     `docs-text` imports it statically, so it comes with that chunk while idle and is in the
-    offline copy. The opening reads single parts with `readDocxPartBase64`, which is in
-    `zip-load.ts` for this reason (2026-12-22);
+    offline copy. The opening reads single parts with `docxPartBase64`, which is in
+    `glad/read-part.ts` for this reason (2026-12-22) and inflates the one part itself, without
+    JSZip (2026-12-24);
+  - the page's own copy of the engine's parser (`docx-engine/src/parse.ts`) and JSZip
+    (2026-12-24, about 100 KB). The parse worker reads every opened file and makes and reads
+    every new document (`parseBlankOffThread`, `renderer/parse-off-thread.ts`); the page parses
+    only when the worker cannot, through `renderer/engine-on-use.ts`, which is in `docs-text`
+    and so comes while idle and is in the offline copy. When it cannot load, the open fails with
+    the worker's own reason. The small helpers of large engine modules that the opening calls
+    (`glad/drawing-images.ts`, `glad/field-code.ts`, `glad/page-helpers.ts`) get instances of those
+    modules to themselves, of which the build keeps the helpers only
+    (`apps/web/config/engine-slices.ts`), as upstream's text does not move to other files.
+    Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`
+    (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
+    `a new document is made on the page after a worker crash, which loses a file`, `a file the
+worker refuses shows the worker's reason when the page's parser cannot load`
+    (`apps/docs/tests/parse-off-thread.test.ts`);
   - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
     a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
   - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
@@ -1213,8 +1245,14 @@ preview worker, within its gzip budget`.
   Live language changes keep translated descriptions, with English fallback for
   languages without Univer packs.
   AI readers, planning and execution load on the first agent request; shared manual
-  editing and undo helpers stay available independently. Acceptance:
-  `Sheets first open excludes the function catalogue and AI surface`,
+  editing and undo helpers stay available independently. Nor does it open with opentype.js
+  (50 KB Brotli): Univer's renderer imports it for a text shaping nothing asks for, and with
+  the browser's permission to see the installed fonts it read every font's file at each opening;
+  `patches/@univerjs%2Fengine-render@0.25.1.patch` takes both out, and a new Univer needs the
+  patch again unless it does so itself. Acceptance:
+  `Sheets first open excludes the function catalogue, the AI surface and opentype.js`,
+  `the grid reads no installed font file where the browser lets the page see its fonts`
+  (`apps/sheets/tests/grid-reads-no-font-files.test.ts`),
   `formula descriptions load on demand and follow every UI language`,
   `a formula in a rule's field loads the descriptions, a selected cell's does not`,
   `first formula editing loads autocomplete without another keystroke`,
@@ -1441,7 +1479,8 @@ library controls are links to the library route that handle only a plain click`
   has changed; `bun run check:upstream` (`tools/upstream.mjs`) counts the lines changed in
   upstream's files against the engine's last vendor commit. Acceptance
   (`tools/tests/upstream.test.mjs`):
-  `the check passes at the recorded distance and fails above it or for an unlisted file`,
+  `the check passes at the recorded distance only, and fails for an unlisted file`,
+  `the lines of ours that an update took away are listed`,
   `an update keeps both sides where they do not meet, and records the new commit`,
   `the first vendor commit changes no file and is an ancestor afterwards`,
   `licence headers compare an engine with its vendor commit, not with the clone base`.
@@ -1583,7 +1622,8 @@ parsing, hashing, zipping or base64 of its own:
   back. A read with a `prepare` hook (the CLI) runs inline.
 - **The PowerPoint import** (`importPptxOffThread`, `@gladoffice/pptx-artboard`; Slides and
   Design open a `.pptx`): the parse, the conversion, the embedded fonts' decode and the
-  TIFF pictures (OffscreenCanvas) run in the worker; its progress drives "Opening slide n of
+  TIFF pictures (OffscreenCanvas) run in the worker, and the page loads its own importer only
+  when none can run (`packages/pptx-artboard/tests/open-load.test.ts`); its progress drives "Opening slide n of
   count…" as before. A picture the worker cannot draw (a metafile, whose converter needs the
   page's canvas) is drawn on the page once the deck is back, as before.
 - **The Docs save build** (`buildDocxOffThread`, apps/docs; Save, Save As `.docx`, the
@@ -1698,7 +1738,9 @@ new object, as before, so undo history starts the same way. Where there is no Wo
 CLI, Node tests, a worker that fails to load) the same function runs inline; a call whose
 buffers were moved to a worker that did not load is refused instead, and its caller, who has
 the input, runs it (`a call whose buffers went with a worker that never loaded is refused,
-not run inline`, `packages/platform/tests/timed-worker.test.ts`). A `.glad`
+not run inline`, `packages/platform/tests/timed-worker.test.ts`). When the inline run fails too,
+as with the connection gone, the next call tries a worker again (`asks for a worker again when
+neither it nor the inline copy could run, as with the connection gone`, the same file). A `.glad`
 read under 2 MiB runs on the page: the worker's start would cost more than the read. A
 `.pptx` of any size goes to the worker (a 65 KB deck in a built preview: wall time about
 even, main-thread time 1.7–2.0 s inline, 1.0 s with the worker). The editor starts the

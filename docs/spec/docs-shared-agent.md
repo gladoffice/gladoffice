@@ -103,7 +103,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   on a cell selection of the batch document. AutoFit and Distribute use the text width of
   the table's section. Distribute Rows measures rendered rows and is not offered.
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
-  with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone.
+  with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
+  Azeri text (the run's `w:lang`, else the document's, in text boxes and headers too) keeps
+  its own i and ı.
 - `insert_break {blockIndex, kind, afterText?}`: Layout › Breaks (page, column, text
   wrapping) and Shift+Enter (line) at the spot `insert_footnote` also uses, with the
   Track Changes recorder on for tracked runs.
@@ -276,7 +278,7 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   paragraph's text, and a cross-reference went blank when Word updated its fields. `docs
 check` finds a bookmark in a caption kept as a passthrough block by its original XML
   (it reported `broken_ref` for it). Acceptance
-  (`packages/docx-engine/tests/bookmark-range.test.ts`): `a bookmark encloses its
+  (`packages/docx-engine/tests/glad/caption-bookmarks.test.ts`): `a bookmark encloses its
 paragraph's runs`, `a caption's bookmark encloses its label and number`, `Word's _Toc
 bookmark encloses the whole caption`, `a hidden SEQ does not end a bookmark`, `a caption's
 bookmark ends inside its tracked move, which stays whole`, `a caption's bookmark ends inside
@@ -447,16 +449,53 @@ finds ink on a page with text (no blank note).
 
 ## Edits by block index
 
-The model addresses blocks by index, as it last saw them: in the document context of
-the message, in a read (`read_blocks`, `find_text` and the other read tools) or after
-its own edit. When the user typed, inserted, deleted or undid blocks since then, a call
-whose input holds a block index (`startBlockIndex`, `afterBlockIndex`, `blockIndexes`…)
-is refused as `stale` with "the document changed since you last read it … read the
-blocks again", and nothing changes. A read clears it. Attribute-only changes (such as
-the AI-change highlight going away) do not count; selection-based edits are mapped and
-never refused this way.
+The model addresses blocks by their numbers (below). An edit after the user changed the
+document is refused with the changed blocks in words ([agent-rpc.md](agent-rpc.md), Places),
+whatever it addresses and however: a block, the selection or a document-wide setting. Layout
+results (contents page numbers) and a large file's streamed tail are no one's change.
 
-- `an edit by block index after the user changed the blocks is refused until the model reads again`
+## Block numbers
+
+A `blockIndex` in the app is a block's name, not its place (2026-12-24;
+`packages/docs-core/src/ai/block-numbers.ts`). The first look at the document numbers its
+blocks 0, 1, 2…; from then on a number stays with its block, whoever types, adds, moves,
+deletes or undoes, and a new block gets a number no block ever had. So calls of one turn and
+the ops of one batch never shift each other, a `docnav://block/N` link leads to the block it
+was written for, and a number from any read means what was read. The block list keeps document
+order (`4, 57, 5`), a range `4-5` reads what stands between the two now, an edit's answer
+names the new blocks by their numbers, and a call that names a block that is gone is refused.
+Whether the model has seen what the block holds now is another question (above).
+
+After a change a block is found first as the same ProseMirror node (Undo brings the node
+back, so a move undone has its numbers back), then by where its content went, then by its
+words, then as the one written anew after the same block. Tracked changes (`r1`, `r2`…) keep
+their ids too: accepting one renames no other, and one that is gone or was edited since is
+refused by its id. Track Changes marks only the blocks a `moveBlocks` moves, and their numbers
+go with the inserted ones. A document nobody numbered counts from its top, so `docs apply` and
+its batches are as before (stable ids there: [agent-editors.md](agent-editors.md), Docs block
+ids). A `section` keeps its number by its last block, so a break added before it does not shift
+it; one whose break is gone is refused. Table rows and columns have no names: a call after one
+that adds a row counts the table as it then is. `replace_blocks` refuses a range when other blocks
+stand between its two now, or one it names stands elsewhere.
+
+Matches are counted by one function (`liveMatches`) for `find_text`, `setLink` and
+`add_comment`: in the text without tracked deletions, also across formatting.
+
+- `while the user types, adds, joins and moves blocks`
+- `when blocks are pasted at its start`
+- `when a move is undone and redone`
+- `and a deleted one has it again after Undo`
+- `and the ops of one batch and the calls of one turn never shift it`
+- `an index written as text is the number too, not a place`
+- `a moved paragraph without words keeps its number`
+- `a range whose blocks were moved apart is not replaced`
+- `a section keeps its number when a section break is added before it`
+- `the answer of setCoverPage gives the numbers its blocks have`
+- `a tracked move marks only the moved block, and its number goes with it`
+- `a tracked change keeps its id while others are accepted, a changed one is refused`
+- `find_text, setLink and add_comment count the same matches, without tracked deletions`
+- `random steps of a person and an agent, run %i`
+- `a cited block is found after the user added one before it, a deleted one leaves the view`
 
 Step summaries (the dock shows them as given) are in the interface language and never
 show block indexes: they count paragraphs and name the heading the range sits under
@@ -541,9 +580,9 @@ be undone alone and filled again at once, so neither Undo run nor the editor's U
 could get past it. Undo run counts the run's history events as they are created, including when a
 ribbon refresh closes a group. Pruning older history leaves that count intact.
 
-Layout-only field updates are not later edits. After a repagination the editor
-rewrites the page numbers of the contents lines (`applyTocPageDisplays`) outside the
-history and marks the transaction `LAYOUT_ONLY_META`; a run whose last edit left the
+What changes the document outside the history is no later edit. After a repagination the editor
+rewrites the page numbers of the contents lines (`applyTocPageDisplays`) that way, and a large
+file's tail is added that way as it loads; a run whose last edit left the
 document just before such an update still counts as the latest, so its next edit
 joins its event and Undo run still works (`a contents page-number refresh after the
 run's edit is not a later edit`).
@@ -603,6 +642,10 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   Without tracking, `replace_blocks` refuses a range whose marks the new blocks do not
   carry, each tracked change counted; the refusal names the blocks, what they
   hold, and what to do instead (`findReplace` on the block, or remove the marks first).
+  `replace_selection` refuses in the same words; a comment that also covers words beside the
+  selection, or the first of the replaced ones, stays:
+  `replace_selection refuses to drop a note, a comment or a tracked change inside the selection, and names them`.
+  `write_document` with `replaceDocument` replaces all, as the user asked for that.
   With tracking the old blocks stay, struck through, with all they hold, and text another
   author deleted stays their deletion: `docs read names what a block holds`,
   `replaceBlocks refuses to drop a note, a comment or a tracked change, and names them`,
@@ -784,8 +827,10 @@ already has its own part changes nothing`; all three in
   model with its pictures as runs (`parse.ts`, `hfPictureLineRanges`), so it is drawn
   inline where Word draws it, selects and deletes in the strip, and an edited part writes
   it back from the model with its drawing as it was (its relationship stays). The agent's
-  text keeps such a line as it keeps an added one. Anchored and VML pictures, and
-  pictures sharing a line with text, stay part pictures. Gate: the fidelity harness over
+  text keeps such a line as it keeps an added one. An inline picture that shares its line
+  with text is a run of that line too (beside the text or after a tab), so the strip draws it
+  there on the text's baseline, a text edit keeps it, and Remove Page Numbers takes the field
+  and leaves it. Anchored and VML pictures stay part pictures. Gate: the fidelity harness over
   the corpus files that have such a paragraph, before and after (2026-12-09).
   The save lands the picture's media once and gives
   the header or footer part its own image relationship in its own rels file
@@ -811,7 +856,7 @@ Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 `unlinking copies the inherited header whole, logo included, and reads the last section's first-page flag`;
 and in `packages/docx-engine/tests/hf-unlink-copy.test.ts`,
 `a section unlinked from a header with a logo gets a copy with the picture's relationship`,
-`a section unlinked from a header with a picture watermark keeps, drops or replaces it in its copy only`,
+`a section unlinked from a header with a picture watermark keeps, drops or replaces it in both parts`,
 in `apps/docs/tests/hf-sections.test.ts`,
 `a strip edited after an unlink keeps naming the part it was copied from`,
 `a chained unlink copies the part the unsaved copy came from`,
@@ -824,7 +869,10 @@ in `packages/docx-engine/tests/hf-new-picture.test.ts`,
 and `a logo in a paragraph of its own is a strip line: drawn inline, kept once on a text edit, gone when deleted`;
 in `apps/docs/tests/hf-editor.test.ts`,
 `a picture goes in at the strip's caret, capped at 48 pt, and deleting it removes it`
-and `the strip preview draws an added picture inline in its own line`;
+, `the strip preview draws an added picture inline in its own line`
+and, under `a file's picture on a line of text`, `is drawn once, at its place in the line`,
+`is drawn before and after a tab, and the line is as tall as it`
+and `stays when the text is edited and when the page numbers go`;
 in `apps/docs/tests/svg-picture.test.ts`,
 `an open header strip takes a library picture, an SVG as its PNG form`;
 and in `e2e/web/docs-header-footer.spec.ts`,
@@ -848,7 +896,7 @@ and in `e2e/web/docs-header-footer.spec.ts`,
   `e2e/web/docs-ai-undo-run.spec.ts`)
 - `body tools preserve track changes and mapped edit queues`
 - `a manual edit while a tool prepares refuses the call`
-- `a captured selection follows manual edits made before and between tool calls`
+- `words typed in the captured selection are named before it is replaced, and it follows them`
 - `a captured image remains the AI deletion target after another paragraph changes`
 - `an unreleased selection keeps mapping while temporary captures are released`
 - `an active selection keeps mapping after its capture is released or evicted`
@@ -934,7 +982,12 @@ op catalogue, reference and library tools) loads with the mount's first agent ca
 press or queue send, through `lazyAgentSurface` ([agent-editors.md](agent-editors.md),
 Lifecycle). Docs' first open carries only the mount: its launch, queue (Locate included)
 and track ports; the op registry, validators and runners stay in it, since the paragraph
-controls run their edits through them (`runUiOps`). The surface is a chunk of its own, about
+controls run their edits through them (`runUiOps`). Of the writer it holds the state its card
+shows and Stop, Keep and Discard; the protocol (the context, the HTML reader and writer) and the
+live draft (`renderer/ai/document-writing.ts`) come with the surface that runs the call, about
+17 KB Brotli out of the first open since 2026-12-24 (`Docs fails the build when its navigation
+pane, text-file, chart, shape-gallery or Ask AI parts enter the opening`,
+`tools/tests/check-web-build-lazy.test.mjs`). The surface is a chunk of its own, about
 18 KB Brotli, like the other editors' surfaces, with the small shared attachment and
 library-search helpers it imports. Execution passes its call options (progress) through.
 Nothing needs following before the load: a run, a captured selection or a queued batch

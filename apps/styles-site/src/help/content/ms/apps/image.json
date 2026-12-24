@@ -117,7 +117,7 @@
           "text": "Lapisan bentuk dengan isian atau strok berwarna padu dibuka sebagai lapisan bentuk. Segi empat tepat, segi empat tepat berbucu bulat dan elips kekal sebagai bentuk asalnya. Bentuk lain diimport sebagai garis luar yang menghasilkan rupa yang sama."
         },
         {
-          "text": "Bayang jatuh, strok, cahaya luar dan tindanan warna dibuka sebagai gaya lapisan. Kesan lain seperti bayang dalam, serong atau tindanan kecerunan tidak dipaparkan dan akan hilang apabila anda menyimpan fail."
+          "text": "Bayang jatuh, strok, cahaya luar dan tindanan warna dibuka sebagai gaya lapisan. Kesan lain seperti bayang dalam, serong atau tindanan kecerunan tidak dipaparkan, tetapi menyimpan sebagai PSD mengekalkannya. Kesan dengan corak akan hilang."
         }
       ]
     },
@@ -182,7 +182,7 @@
           "text": "Editor menggunakan 8 bit setiap saluran warna. PNG, TIFF atau PSD 16 bit dibuka pada 8 bit."
         },
         {
-          "text": "Imej yang diubah hanya disimpan dengan pikselnya. Data kamera, lokasi dan profil warna tidak ditulis. Imej yang tidak diubah disimpan seperti fail asal."
+          "text": "JPEG, PNG, WebP atau PSD yang diubah mengekalkan data kamera dan lokasinya, juga apabila anda menyimpannya sebagai format lain dalam kumpulan ini. Untuk membuat salinan tanpanya, gunakan Fail › Tukar kelompok…. Warna ditukar kepada sRGB; hanya fail PSD dan TIFF mengekalkan profil warnanya. Imej yang tidak diubah disimpan seperti fail asal."
         },
         {
           "text": "AVIF beranimasi dibuka dengan bingkai pertama sahaja."

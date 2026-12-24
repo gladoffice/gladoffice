@@ -188,8 +188,9 @@ describe('HTML w:altChunk', () => {
       'Col 1|Col 2/A|B',
       'After the chunk',
     ])
-    // the chunk part stays, unreferenced
-    expect(Object.keys((await JSZip.loadAsync(out.bytes)).files)).toContain('word/afchunk.htm')
+    // the chunk's part holds the text from before the edit
+    const files = Object.keys((await JSZip.loadAsync(out.bytes)).files)
+    expect(files).not.toContain('word/afchunk.htm')
   })
 
   it('deleting an altChunk block materializes the rest of the chunk', async () => {

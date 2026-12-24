@@ -4,6 +4,7 @@ import { OpError } from '@gladoffice/platform/op-catalog'
 import { SHOW_STEPS, type ArtboardDocument, type Shadow, type TransitionEffect } from '../types'
 import { GLAD_TRANSITIONS } from '../export/glad-transitions'
 import { resolveKind } from '../export/html/kind'
+import { LIMITS } from '../export/glad-limits'
 import {
   alignElements,
   distributeElements,
@@ -151,7 +152,7 @@ export const ARRANGE_OP_SCHEMAS = {
       glow: z
         .object({
           color,
-          size: z.number().positive().describe('px'),
+          size: z.number().positive().max(LIMITS.effect).describe('px'),
           opacity: z.number().min(0).max(1).optional().describe("0–1: the colour's alpha"),
         })
         .strict()
@@ -161,13 +162,14 @@ export const ARRANGE_OP_SCHEMAS = {
       softEdge: z
         .number()
         .positive()
+        .max(LIMITS.effect)
         .nullable()
         .optional()
         .describe('px the edges fade over (shapes and pictures)'),
       reflection: z
         .object({
           size: z.number().min(0).max(1).describe('0–1 of the height'),
-          distance: z.number().min(0).describe('px'),
+          distance: z.number().min(0).max(LIMITS.gap).describe('px'),
           transparency: z.number().min(0).max(1).describe('0-1 fraction'),
         })
         .strict()

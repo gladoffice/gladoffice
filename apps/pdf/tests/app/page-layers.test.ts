@@ -12,6 +12,8 @@ import AnnotLayer from '@/app/components/stage/AnnotLayer.svelte';
 import DrawLayer from '@/app/components/stage/DrawLayer.svelte';
 import FormLayer from '@/app/components/stage/FormLayer.svelte';
 import { makeFixture } from '../engine/helpers/fixtures';
+import { buildClassicPdf, streamBody } from '../engine/text/pdfFixtures';
+import { recordToasts } from './toasts';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { addLink } from '@/engine/pdfium/links';
 import { searchPage, selectionRects } from '@/engine/pdfium/textsel';
@@ -40,7 +42,7 @@ afterEach(async () => {
 async function open(bytes: Uint8Array) {
   await documentStore.getState().openBytes({ name: 'layers.pdf', bytes });
 }
-function pointer(element: HTMLElement, type: string, x: number, y: number) {
+function pointer(element: HTMLElement, type: string, x: number, y: number, detail = 1) {
   element.setPointerCapture = vi.fn();
   flushSync(() =>
     fireEvent(
@@ -50,6 +52,7 @@ function pointer(element: HTMLElement, type: string, x: number, y: number) {
         button: 0,
         clientX: x,
         clientY: y,
+        detail,
       }),
     ),
   );
@@ -152,6 +155,52 @@ it('PDF text and redaction selections use semantic colours while markup keeps it
     const box = layer.querySelector<HTMLElement>('.mark')!;
     expect(box).toHaveStyle({ background });
   }
+});
+
+it.each([
+  ['of a scan', 'q 200 0 0 200 0 0 cm /Im Do Q BT /F1 24 Tf 3 Tr 100 100 Td (Secret) Tj ET', 92],
+  // as recognized over print whose font does not tell its letters; the point is on the layer only
+  [
+    'over printed letters, by a double click',
+    'BT /F1 24 Tf 100 100 Td (VHFUHW) Tj 3 Tr 0 6 Td (Secret) Tj ET',
+    79,
+    2,
+  ],
+])('PDF Mark text over the hidden text %s marks nothing and asks for an area', async (...test) => {
+  const [, draw, y, detail = 1] = test;
+  await open(
+    buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 200 200] >>' },
+        {
+          num: 3,
+          body: '<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /XObject << /Im 5 0 R >> /Font << /F1 6 0 R >> >> >>',
+        },
+        { num: 4, body: streamBody('', draw) },
+        {
+          num: 5,
+          body: streamBody(
+            '/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8',
+            'x',
+          ),
+        },
+        { num: 6, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>' },
+      ],
+      1,
+    ),
+  );
+  const toasts = recordToasts();
+  viewStore.getState().setTool('redact-text');
+  const view = renderSvelte(TextLayer, { pageIndex: 0, zoom: 1 });
+  const layer = view.getByTestId('text-layer-0');
+  pointer(layer, 'pointerdown', 104, y, detail);
+  pointer(layer, 'pointermove', 160, y);
+  pointer(layer, 'pointerup', 160, y);
+  expect(toasts).toMatchObject([
+    { text: expect.stringMatching(/hidden or lies under a picture.*Use Mark area/), kind: 'error' },
+  ]);
+  expect(readAnnotations(documentStore.getState().doc!, 0)).toEqual([]);
 });
 
 it('PDF annotations move, resize and edit with undo through page hit boxes', async () => {

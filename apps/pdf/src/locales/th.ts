@@ -72,7 +72,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'เป็น PowerPoint',
   'ribbon.convert.toImages': 'เป็นรูปภาพ',
   'ribbon.convert.toText': 'เป็นข้อความ',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'รู้จำข้อความ',
   'ribbon.convert.extractImages': 'แยกรูปภาพ',
   'ribbon.convert.extractText': 'แยกข้อความ',
   'ribbon.review.highlight': 'ไฮไลต์',
@@ -223,6 +223,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '"{name}" ใช้ตัวจัดการความปลอดภัยที่ไม่รองรับ',
   'dialogs.error.outOfMemory':
     '"{name}" มีขนาดใหญ่เกินกว่าจะเปิดได้ด้วยหน่วยความจำที่มีอยู่ ปิดแท็บอื่นแล้วลองอีกครั้ง',
+  'dialogs.error.tooLarge':
+    'ผลลัพธ์จะมีขนาดใหญ่เกินกว่าจะบันทึกได้ จึงไม่มีการเปลี่ยนแปลงใด ๆ โปรดแยก PDF แล้วลองอีกครั้งกับแต่ละส่วน',
   'dialogs.error.unexpected': 'ไม่สามารถดำเนินการให้เสร็จสมบูรณ์ได้ ลองอีกครั้ง',
   'dialogs.error.copyNotAllowed':
     'สิทธิ์ของไฟล์ PDF นี้ไม่อนุญาตให้คัดลอกหน้าหากไม่มีรหัสผ่านเจ้าของ',
@@ -254,7 +256,6 @@ export default {
   'dialogs.extract.remove': 'ลบหน้าออกจากเอกสารนี้หลังจากแยก',
   'dialogs.extract.submit': 'แยก…',
   'dialogs.extract.notCopied': 'ไม่ได้คัดลอกจากต้นฉบับ: {parts}',
-  'dialogs.extract.pageLabels': 'ป้ายกำกับหน้า',
   'dialogs.extract.tags': 'แท็ก',
   'dialogs.replace.title': 'แทนที่หน้า',
   'dialogs.replace.file': 'ไฟล์สำหรับแทนที่',
@@ -382,8 +383,11 @@ export default {
     'ลบข้อความและออบเจ็กต์เวกเตอร์ทั้งหมดในหน้าเหล่านั้นเพื่อไม่ให้กู้คืนได้ โดยแลกกับการค้นหาข้อความ',
   'dialogs.applyRedactions.submit': 'ใช้',
   'dialogs.applyRedactions.done': 'ใช้การปกปิดข้อมูลแล้ว {count} รายการ',
+  'dialogs.applyRedactions.pictures':
+    'แปลงเป็นรูปภาพแล้ว เพราะต้องลบข้อความที่ซ่อนอยู่หรือสิ่งที่มากกว่าข้อความธรรมดาและเส้น (ใช้ “รู้จำข้อความ” เพื่อให้ค้นหาได้อีกครั้ง): หน้า {pages}',
+  'dialogs.applyRedactions.removed': 'ลบฟิลด์แบบฟอร์มและข้อคิดเห็นเหล่านี้ออกด้วย: {items}',
   'dialogs.applyRedactions.elsewhere': 'ข้อความที่ปกปิดยังคงอยู่ใน: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'ไม่ได้ค้นหาใน: {places}',
   'dialogs.removeMetadata.signed':
     'PDF นี้มีลายเซ็นดิจิทัล การลบเมตาดาตาจะเขียนไฟล์ใหม่ทั้งไฟล์ ทำให้ลายเซ็นทั้งหมดใช้ไม่ได้อีกต่อไป',
   'dialogs.createId.title': 'ID ดิจิทัลใหม่',
@@ -601,6 +605,8 @@ export default {
   'quickSign.visualHint': 'วางเครื่องหมายที่มองเห็นได้ในช่องนี้ โดยไม่ได้ลงลายมือชื่อดิจิทัลใน PDF',
   'forms.signatureHint': 'ลากเพื่อวางฟิลด์ลายเซ็นเปล่า ลงนามด้วย ป้องกัน ▸ ลงนาม',
   'forms.name': 'ชื่อ',
+  'forms.nameTaken': 'มีฟิลด์อื่นชื่อ “{name}” อยู่แล้ว โปรดเลือกชื่ออื่น',
+  'forms.nameDot': 'ชื่อฟิลด์ต้องไม่มีจุด',
   'forms.tooltip': 'คำแนะนำเครื่องมือ',
   'forms.tooltipSigned':
     'PDF นี้ลงนามแบบดิจิทัลแล้ว การเปลี่ยนคำแนะนำเครื่องมือของฟิลด์จะทำให้ลายเซ็นไม่ถูกต้อง จึงไม่ได้เปลี่ยนคำแนะนำเครื่องมือ',
@@ -662,6 +668,8 @@ export default {
   'protect.certifyHint': 'รับรองเอกสารและจำกัดการเปลี่ยนแปลงในภายหลัง',
   'protect.redactTextHint': 'ลากคลุมข้อความเพื่อทำเครื่องหมายสำหรับปกปิด',
   'protect.redactAreaHint': 'ลากกรอบเพื่อทำเครื่องหมายพื้นที่สำหรับปกปิด',
+  'protect.redactScan':
+    'ข้อความในหน้านี้ถูกซ่อนอยู่หรืออยู่ใต้รูปภาพ จึงใช้ “ทำเครื่องหมายข้อความ” ที่นี่ไม่ได้ โปรดใช้ “ทำเครื่องหมายพื้นที่” แล้ววาดกรอบทับคำเหล่านั้น',
   'signatures.none': 'เอกสารนี้ไม่มีลายเซ็นดิจิทัล',
   'signatures.status.valid': 'ลายเซ็นถูกต้อง',
   'signatures.status.modified': 'เอกสารมีการเปลี่ยนแปลงหลังการลงนาม',

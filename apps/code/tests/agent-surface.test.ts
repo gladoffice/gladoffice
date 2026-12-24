@@ -48,6 +48,7 @@ async function open(original: OfficeFile, sessionId = 'code-mount-1') {
     return reply.value
   }
   async function run(runId: string, calls: { name: string; input: Record<string, unknown> }[]) {
+    await agent.inspect({})
     value(await agent.beginRun({ runId, attachmentIds: [] }))
     const results: ToolExecution[] = []
     for (const [i, call] of calls.entries())
@@ -135,6 +136,7 @@ describe('Code & Text agent surface', () => {
   it('text surface marks deleting a long run of lines for the dock to confirm', async () => {
     const lines = Array.from({ length: 80 }, (_, i) => `line ${i + 1}`)
     const { view, agent, value } = await open(file('long.txt', utf8(`${lines.join('\n')}\n`)))
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'assess', attachmentIds: [] }))
     const assess = async (ops: Record<string, unknown>[]) =>
       value(
@@ -181,6 +183,7 @@ describe('Code & Text agent surface', () => {
       (_, i) => `    total = compute_total(items, order.get("discount", ${i}))`,
     )
     const { agent, value } = await open(file('orders.py', utf8(`${lines.join('\n')}\n`)))
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'rename', attachmentIds: [] }))
     const assess = async (ops: Record<string, unknown>[]) =>
       value(
@@ -244,40 +247,26 @@ describe('Code & Text agent surface', () => {
     expect(await undo('edit')).toBe('gone')
   })
 
-  it('ops by line number after the user typed are refused until the agent reads again', async () => {
+  it('an edit after the user typed is refused with the changed lines, then its line numbers count', async () => {
     const { view, agent, value } = await open(file('list.txt', utf8('one\ntwo\nthree\n')))
     value(await agent.inspect({}))
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
-    const call = (name: string, input: Record<string, unknown>) =>
-      agent.execute({ runId: 'r', call: { id: name, name, input } })
-    const typed = (insert: string) =>
-      view.dispatch({ changes: { from: 0, insert }, userEvent: 'input.type' })
-    const text = () => view.state.doc.toString()
-    const line2 = { op: 'replaceLines', from: 2, to: 2, text: 'TWO' }
-    typed('MINE\n')
-    const messages: string[] = []
-    for (const op of [
-      line2,
-      { op: 'insert', line: 2, text: 'x' },
-      { op: 'replace_lines', from: 2, to: 2, text: 'TWO' },
-      { op: 'applyDiff', diff: '@@ -1,0 +2 @@\n+x\n' },
-    ]) {
-      const refused = await call('text_apply', { ops: [op] })
-      expect(refused).toMatchObject({ ok: false, code: 'stale' })
-      messages.push(refused.ok ? '' : refused.message)
-    }
-    expect(messages[0]).toContain('text_read')
-    // text found by its words is where it is; it does not count as reading
-    value(
-      await call('text_apply', { ops: [{ op: 'replaceText', find: 'three', replace: 'THREE' }] }),
-    )
-    expect(await call('text_apply', { ops: [line2] })).toMatchObject({ code: 'stale' })
-    expect(text()).toBe('MINE\none\ntwo\nTHREE\n')
-    // after a read, and then after the agent's own edits, line numbers count again
-    value(await call('text_read', {}))
-    value(await call('text_apply', { ops: [{ ...line2, from: 3, to: 3 }] }))
-    value(await call('text_apply', { ops: [{ op: 'insert', line: 4, text: 'more' }] }))
-    expect(text()).toBe('MINE\none\nTWO\nmore\nTHREE\n')
+    let turn = 0
+    const apply = (op: Record<string, unknown>) =>
+      agent.execute({
+        runId: 'r',
+        call: { id: `c${++turn}`, name: 'text_apply', input: { ops: [op] }, turn },
+      })
+    view.dispatch({ changes: { from: 4, insert: 'MINE\n' }, userEvent: 'input.type' })
+    // text found by its words is an edit like any other
+    const refused = await apply({ op: 'replaceText', find: 'three', replace: 'THREE' })
+    expect(refused).toMatchObject({ ok: false, code: 'stale' })
+    expect(!refused.ok && refused.message).toContain('MINE')
+    expect(view.state.doc.toString()).toBe('one\nMINE\ntwo\nthree\n')
+    value(await apply({ op: 'insert', line: 1, text: 'top' }))
+    // its own edit moved the lines, and it knows
+    value(await apply({ op: 'replaceLines', from: 4, to: 4, text: 'TWO' }))
+    expect(view.state.doc.toString()).toBe('top\none\nMINE\nTWO\nthree\n')
   })
 
   it('text surface keeps UTF-16 encoding through an agent edit', async () => {

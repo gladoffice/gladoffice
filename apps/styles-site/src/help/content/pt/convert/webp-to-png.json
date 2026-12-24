@@ -34,7 +34,7 @@
       "text": "PNG costuma ser maior que WebP, muitas vezes várias vezes maior para fotos."
     },
     {
-      "text": "Metadados do WebP (EXIF, XMP, perfil de cor) não são copiados."
+      "text": "Metadados do WebP (EXIF, XMP) são copiados, mas não o perfil de cor: as cores são convertidas para sRGB."
     }
   ],
   "sections": [

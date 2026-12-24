@@ -41,7 +41,7 @@
           "text": "Un `.tsv` s’ouvre toujours avec la tabulation comme séparateur. Le jeu de caractères est détecté comme pour CSV."
         },
         {
-          "text": "Enregistrer réécrit en TSV : valeurs affichées de la feuille active, en UTF-8 avec marque d’ordre des octets."
+          "text": "Enregistrer réécrit en TSV : les valeurs affichées de la feuille active, dans le jeu de caractères et avec les fins de ligne qu’avait le fichier. Un nouveau TSV est en UTF-8 avec marque d’ordre des octets."
         },
         {
           "text": "Un champ contenant tabulation, saut de ligne ou guillemet est placé entre guillemets doubles, comme en CSV."

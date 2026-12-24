@@ -113,7 +113,7 @@ export function handleStyleCommand(
       style: delta,
     }
     recordStructuralOp(state.editJournal, sheetId, op)
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} format of whole columns`)
     // ⌘Z must also retract the column default, or a save after undo would
     // still write <col style> and new cells would inherit the undone format.
     // Attached to the font command's own undo entry: one press reverts the
@@ -121,14 +121,8 @@ export function handleStyleCommand(
     attachVisualUndoToLastStep(
       runtime,
       {
-        undo: () => {
-          removeStructuralOp(state.editJournal, sheetId, op)
-          ctx.setPendingEdits(journalSize(state.editJournal))
-        },
-        redo: () => {
-          recordStructuralOp(state.editJournal, sheetId, op)
-          ctx.setPendingEdits(journalSize(state.editJournal))
-        },
+        undo: () => removeStructuralOp(state.editJournal, sheetId, op),
+        redo: () => recordStructuralOp(state.editJournal, sheetId, op),
       },
       undoTopBefore,
     )
@@ -256,7 +250,7 @@ export function handleStyleCommand(
           },
           delta,
         )
-        ctx.setPendingEdits(journalSize(state.editJournal))
+        ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} cells locked or hidden`)
         ctx.setMessage(t('appProtectionFlagsRecorded'))
         return
       }
@@ -702,7 +696,7 @@ export function handleStyleCommand(
         }
         recordSparklineAdd(state.editJournal, entry)
         const refreshSparklinesHere = (): void => {
-          ctx.setPendingEdits(journalSize(state.editJournal))
+          ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} sparklines`)
           queueSparklineInstall(
             runtime,
             ctx.lazyWorkbookRef,

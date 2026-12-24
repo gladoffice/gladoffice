@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Eksport menulis pakej baharu daripada slaid, jadi bentuk induk dan tataletak menjadi bentuk biasa pada setiap slaid."
+      "text": "Suntingan anda ditulis pada kandungan PPSX itu sendiri, jadi induk dan tataletaknya kekal seperti sedia ada."
     },
     {
-      "text": "Bentuk dengan teks menjadi kumpulan yang mengandungi bentuk dan kotak teks."
+      "text": "Objek yang belum dapat disunting oleh editor, seperti objek terbenam, masuk ke dalam PPTX tanpa berubah."
     },
     {
       "text": "Apa-apa yang tidak dapat ditulis oleh eksport dikira dalam notis, contohnya \"3 unsur tidak dapat dieksport kepada PowerPoint\"."

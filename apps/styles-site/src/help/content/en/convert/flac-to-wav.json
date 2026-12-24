@@ -67,11 +67,8 @@
       "src": ["general: FLAC compression ratios, Xiph.Org"]
     },
     {
-      "text": "The tags and the cover image are not copied into the WAV.",
-      "src": [
-        "packages/audio-core/src/wav.ts writeWav 44-byte header",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
+      "text": "The title, artist and album are copied into the WAV; the cover image is not.",
+      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
     },
     {
       "text": "Save As lists the FLAC's own depth first, read from its header, so a 24-bit FLAC is offered as **WAV Audio, 24-bit** at once.",

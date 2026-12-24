@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
@@ -62,7 +63,11 @@ afterEach(async () => {
 
 /** Docs opened on a blank document */
 async function openDocs() {
+  const edits = documentEdits({ onDirty() {} })
   const host = {
+    edits,
+    changed: edits.changed,
+    nobody: edits.nobody,
     initialFile: null,
     ready: () => () => {},
     onDirty: vi.fn(),

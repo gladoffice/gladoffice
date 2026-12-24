@@ -89,7 +89,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Opens and saves it in any of eight encodings, with LF or CRLF line endings, search, spelling check and printing.",
+      "text": "Opens and saves it in any of 20 encodings, with LF or CRLF line endings, search, spelling check and printing.",
       "src": ["apps/web/src/shell-registry.ts kindRegistry code", "docs/spec/conversions.md §1"]
     },
     {

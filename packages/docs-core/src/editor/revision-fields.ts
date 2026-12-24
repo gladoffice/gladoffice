@@ -36,14 +36,6 @@ export interface RevisionRange {
   date?: string
 }
 
-export const TRACKED_FORMAT_MARKS = new Set([
-  'bold',
-  'italic',
-  'underline',
-  'strike',
-  'docTextStyle',
-])
-
 export const TEXT_STYLE_FIELDS = [
   'color',
   'sizeHalfPoints',
@@ -156,7 +148,7 @@ export function joinedAnchors(first: PmNode, last: PmNode): Record<string, strin
 export const trackMarker = (
   kind: 'ins' | 'del',
   { author, date }: { author: string; date: string },
-): string => `<w:${kind} w:author="${escapeMarkup(author)}" w:date="${date}"/>`
+): string => `<w:${kind} w:id="" w:author="${escapeMarkup(author)}" w:date="${date}"/>`
 
 /** strip a tracked-change marker element from raw trPr/tcPr bytes; empty container → null */
 export function stripTrackMarker(

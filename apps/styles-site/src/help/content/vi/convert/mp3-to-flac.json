@@ -37,7 +37,7 @@
       "text": "Chi tiết bộ mã hóa MP3 đã bỏ không trở lại."
     },
     {
-      "text": "Thẻ ID3 và bìa không được chép; FLAC chỉ có khối `STREAMINFO`."
+      "text": "Tiêu đề, nghệ sĩ và album từ thẻ ID3 được chép; bìa thì không."
     }
   ],
   "sections": [

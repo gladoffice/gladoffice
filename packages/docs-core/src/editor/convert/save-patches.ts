@@ -76,11 +76,9 @@ export function asDrawn(image: NewImage, attrs: Attrs): NewImage {
   if (align) image.align = align
   const wrap = attrs.imageWrap as ImageWrap | null
   if (wrap) image.wrap = wrap
-  const relativeTo = (attrs.imageRelV as 'page' | 'margin' | null) ?? undefined
   const offsets = offsetsOf(attrs)
-  // the engine writes one base for both axes
-  if (offsets && (attrs.imageRelH ?? undefined) === relativeTo)
-    image.posOffsetEmu = { ...offsets, relativeTo }
+  const bases = { relH: attrs.imageRelH ?? undefined, relV: attrs.imageRelV ?? undefined }
+  if (offsets) image.posOffsetEmu = { ...offsets, ...bases }
   if (attrs.imageZOrder != null) image.zOrder = Number(attrs.imageZOrder)
   if (attrs.imageRotDeg) image.rotDeg = Number(attrs.imageRotDeg)
   if (attrs.imageFlipH) image.flipH = true
@@ -103,14 +101,14 @@ export function imageFromProtectedAttrs(node: PmNode): NewImage | null {
   asDrawn(image, node.attrs!)
   // an SVG picture keeps its SVG beside the PNG (docs-insert-ui.md, SVG pictures)
   const svg = /^data:image\/svg\+xml;base64,(.+)$/.exec(String(node.attrs?.imageSvg ?? ''))
-  if (svg) image.svg = svg[1]
+  if (svg) image.svgBase64 = svg[1]
   return image
 }
 
-/** cloned XML must not repeat the anchor's bookmark/comment ids */
+/** cloned XML must not repeat the anchor's bookmark/comment/control ids, nor a control's binding */
 export function stripAnchorMarkers(xml: string): string {
   return xml.replace(
-    /<w:(?:bookmarkStart|bookmarkEnd|commentRangeStart|commentRangeEnd|commentReference|footnoteReference|endnoteReference)\b[^>]*\/>/g,
+    /<w(?:15)?:(?:bookmarkStart|bookmarkEnd|commentRangeStart|commentRangeEnd|commentReference|footnoteReference|endnoteReference|id|dataBinding)\b[^>]*\/>/g,
     '',
   )
 }
@@ -220,23 +218,20 @@ export function imagePatchOf(node: PmNode, original: Block): ImageBlockPatch | n
   if (flipV !== (original.imageFlipV ?? false)) patch.flipV = flipV
   const posH = (node.attrs?.imagePosH as ImageBlockPatch['posH'] | null) ?? null
   const posV = (node.attrs?.imagePosV as ImageBlockPatch['posV'] | null) ?? null
+  // null in the attributes, undefined in the block
+  const rebased =
+    node.attrs.imageRelH != original.imageRelH || node.attrs.imageRelV != original.imageRelV
   if (
     posH &&
     posV &&
-    (posH !== (original.imagePosH ?? null) || posV !== (original.imagePosV ?? null))
+    (rebased || posH !== (original.imagePosH ?? null) || posV !== (original.imagePosV ?? null))
   ) {
     patch.posH = posH
     patch.posV = posV
   }
   // applyImageWrap, which only runs when wrap is in the patch, writes the position pair, an
   // offset the file has no place for and one that counts from another base
-  if (
-    patch.posH ||
-    (patch.posOffsetX !== undefined && original.imageOffsetXEmu == null) ||
-    // null in the attributes, undefined in the block
-    node.attrs.imageRelH != original.imageRelH ||
-    node.attrs.imageRelV != original.imageRelV
-  )
+  if (patch.posH || (patch.posOffsetX !== undefined && original.imageOffsetXEmu == null) || rebased)
     patch.wrap ??= wrap
   return Object.keys(patch).length > 0 ? patch : null
 }

@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Format dźwięku zależy od przeglądarki. MP4 zawiera AAC w przeglądarkach, które potrafią go kodować, takich jak Chrome, Edge i Safari, a w Firefoksie zawiera Opus. Jeśli przeglądarka nie potrafi kodować dźwięku, zapisuje nieme wideo i wyświetla komunikat."
+      "text": "Dźwięk jest ponownie kodowany jako AAC, koderem przeglądarki lub dołączonym do GladOffice. Jeśli żaden nie działa, MP4 otrzymuje dźwięk Opus i pojawia się powiadomienie. Jeśli przeglądarka nie potrafi kodować dźwięku, zapisuje nieme wideo i wyświetla komunikat."
     },
     {
       "text": "Ukryte slajdy są pomijane."

@@ -95,3 +95,22 @@ it('a modal dialog keeps the focus of its own controls, and home takes the rest'
   await settled()
   expect(document.activeElement).toBe(main)
 })
+
+it('a removed list row hands the focus to the same control of the next row, else of the one before, else home', async () => {
+  stop?.()
+  const row = (n: number) =>
+    `<li id="row${n}"><button class="fold"></button><button id="name${n}" class="name"></button><button class="eye"></button></li>`
+  document.body.innerHTML = `<main tabindex="-1"></main><ul>${row(1)}${row(2)}${row(3)}</ul>`
+  const main = document.querySelector('main')!
+  stop = keepFocus(document.querySelector('ul')!, main)
+  button('name2').focus()
+  for (const [gone, next] of [
+    [2, button('name3')],
+    [3, button('name1')],
+    [1, main],
+  ] as const) {
+    document.getElementById(`row${gone}`)!.remove()
+    await settled()
+    expect(document.activeElement).toBe(next)
+  }
+})

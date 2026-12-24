@@ -9,6 +9,8 @@ import {
   saveDocx,
   TOTAL_PAGES_MARK,
   type HeaderFooter,
+  type HfImage,
+  type ParsedDocFull,
   type SaveBlock,
 } from '@gladoffice/docx-engine'
 import {
@@ -20,10 +22,12 @@ import {
   mountHfEditor,
   type HfEditorHandle,
 } from '@gladoffice/docs-core/editor/hf-editor'
-import { makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
+import { hfWithoutPageMarks, makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
 import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
+import { hfFromPart } from '@gladoffice/docs-core/editor/hf-sections'
 import { withPicture } from '@gladoffice/docs-core/ai/hf-access'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
+import { TINY_PNG_BASE64 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 
 const handles: HfEditorHandle[] = []
 afterEach(() => {
@@ -291,6 +295,66 @@ describe('pictures in the strip (docs-shared-agent.md, Pictures)', () => {
     editor.commands.setNodeSelection(pictureAt(editor))
     editor.commands.deleteSelection()
     expect(handle.changed()!.paras!.some((p) => p.runs.some((r) => r.image))).toBe(false)
+  })
+})
+
+describe("a file's picture on a line of text", () => {
+  const LOGO = { base64: TINY_PNG_BASE64, mime: 'image/png' as const, widthPx: 80, heightPx: 40 }
+
+  /** the header as a reopened file hands it over, with a picture after `before` */
+  async function reopenedWithPicture(before: string, after: string) {
+    const parsed = await parseDocx(await buildBlankDocx())
+    const [picture] = withPicture({ text: '' }, LOGO, 'left').paras!.at(-1)!.runs
+    const runs = [...(before ? [{ text: before }] : []), picture!, { text: after }]
+    const again = await saveHeader(parsed, { text: before + after, paras: [{ runs }] })
+    const part = Object.values(again.hfParts!)[0]!
+    return { again, value: hfFromPart(part)!, images: part.images }
+  }
+  const saveHeader = async (parsed: ParsedDocFull, header: HeaderFooter) => {
+    const blocks: SaveBlock[] = parsed.blocks
+      .filter((b) => !b.hidden && b.docxIndex !== null)
+      .map((b) => ({ kind: 'original', docxIndex: b.docxIndex! }))
+    return parseDocx(await saveDocx(parsed, blocks, { header }))
+  }
+  const strip = (value: HeaderFooter, images?: HfImage[]) =>
+    makeGapHfEl({ kind: 'header', value, images, pageNo: 1, pageTotal: 1 })
+
+  it('is drawn once, at its place in the line', async () => {
+    const { value, images } = await reopenedWithPicture('Acme ', 'Ltd')
+    const el = strip(value, images)
+    expect(el.querySelectorAll('img')).toHaveLength(1)
+    const line = el.querySelector('.page-hf-para')!
+    expect(
+      [...line.children].map((c) => (c.tagName === 'IMG' ? 'picture' : c.textContent)),
+    ).toEqual(['Acme ', 'picture', 'Ltd'])
+  })
+
+  it('is drawn before and after a tab, and the line is as tall as it', async () => {
+    const first = await reopenedWithPicture('', '\tTitle')
+    expect(strip(first.value, first.images).querySelectorAll('.page-hf-tabbed > img')).toHaveLength(
+      1,
+    )
+    const last = await reopenedWithPicture('Title\t', ' ')
+    const line = strip(last.value, last.images).querySelector('.page-hf-tabbed')!
+    expect(line.querySelectorAll('.page-hf-tabseg img')).toHaveLength(1)
+    expect(line.querySelector<HTMLElement>('.page-hf-tab-strut')!.style.height).toBe('40px')
+  })
+
+  it('stays when the text is edited and when the page numbers go', async () => {
+    const { again, value } = await reopenedWithPicture('Acme ', PAGE_MARK)
+    const pictures = (hf: HeaderFooter) =>
+      hf.paras!.flatMap((p) => p.runs).filter((r) => r.image).length
+    expect(pictures(hfWithoutPageMarks(value))).toBe(1)
+    const saved = await saveHeader(again, applyHfText(value, 'Gladys'))
+    const part = Object.values(saved.hfParts!)[0]!
+    expect(part.text).toBe('Gladys')
+    expect(strip(hfFromPart(part)!, part.images).querySelectorAll('img')).toHaveLength(1)
+  })
+
+  it('stays when the page number is all the text beside it', async () => {
+    const { value } = await reopenedWithPicture('', PAGE_MARK)
+    const left = hfWithoutPageMarks(value)
+    expect(strip(left).querySelectorAll('img')).toHaveLength(1)
   })
 })
 

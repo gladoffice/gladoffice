@@ -15,6 +15,7 @@ import {
   unknownFieldMessage,
   unknownFieldOf,
 } from '@gladoffice/platform/op-catalog'
+import type { AgentSurfaceRun } from '@gladoffice/platform/agent-surface'
 import { SceneOpError, type SceneDoc } from '../doc/doc'
 import type { SceneNode, SceneOp } from '../doc/types'
 import {
@@ -39,6 +40,10 @@ export interface ApplyOptions {
   library?: ModelLibrary
   /** the undo step's label */
   label?: string
+  /** the AI's run: its Stop ends a download, and it is asked once more before anything is built */
+  run?: Pick<AgentSurfaceRun<unknown>, 'check' | 'signal'>
+  /** runs `write`, which records the built batch as one step: a throw takes the batch back */
+  commit?(write: () => void): void
 }
 
 export type ApplyResult =
@@ -133,7 +138,7 @@ async function prepare(doc: SceneDoc, raw: unknown[], options: ApplyOptions): Pr
       const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
       let bytes: Uint8Array
       try {
-        bytes = await options.library!.bytes(id as string)
+        bytes = await options.library!.bytes(id as string, options.run?.signal)
       } catch (error) {
         reject(i, name, message(error), { reason: 'target_not_found' })
       }
@@ -182,7 +187,10 @@ export async function applyOps(
     }
   const before = ids(doc.describe())
   try {
-    await doc.apply(await prepare(doc, ops, options), options.label)
+    const ready = await prepare(doc, ops, options)
+    await doc.settled()
+    options.run?.check()
+    await doc.apply(ready, options.label, options)
   } catch (error) {
     if (error instanceof Rejected) return { applied: false, failure: error.failure }
     if (!(error instanceof SceneOpError)) throw error

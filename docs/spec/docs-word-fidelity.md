@@ -50,7 +50,8 @@ its line`
   (`\s size` in points), like Word. A Symbol-font private-use code (`F020`-`F0FF`) maps as the
   `w:sym` element does.
 
-- A paragraph whose only field result is empty (a lone SET) is an empty line, not a chip.
+- A paragraph whose only field result is empty (a lone SET) is an empty line, not a chip. Text
+  beside a SET field is edited like any other; the field stays with the value it sets.
 
 Tests:
 
@@ -345,8 +346,9 @@ Tests:
   `the note style's hanging indent is resolved`,
   `a direct note indent wins over the style`,
   `a note style without a font takes the document default font`
-- `packages/docx-engine/tests/note-separator.test.ts`: `the separator paragraph keeps its
-style and direct spacing`, `a separator paragraph without properties takes Normal`
+- `packages/docx-engine/tests/notes.test.ts`: `reads the separator entry’s own paragraph
+spacing, not the continuation separator’s`, `a bare separator paragraph resolves through the
+defaults like any note paragraph`
 - `packages/docs-core/tests/note-style.test.ts`: `the separator line is sized by its
 paragraph: Normal with its spacing, or its direct spacing`
 - `apps/docs/tests/footnote-separator.test.ts`: `the page reserves the separator line of the
@@ -452,8 +454,8 @@ their VML twins, as Word draws them.
   never from a rounded pixel size). A drawing canvas (`wpc:wpc`) places its shapes and
   pictures at their own offset and size inside the canvas (never stretched to the canvas extent),
   over the canvas background (`wpc:bg` fill, `wpc:whole` outline); an inline canvas keeps its own
-  height in the flow. A straight line with no width (a vertical connector) is drawn as a level line
-  turned a quarter, centred on the line.
+  height in the flow. A straight line with no width (a vertical connector) is drawn down the
+  middle of a narrow band, centred on the line.
 - **Drawings in table cells.** A picture anchored in a table cell with `layoutInCell="1"` is laid
   out in the cell: its page- and margin-relative offsets measure from the cell's paragraph and
   column, not from the page. With `layoutInCell="0"` it keeps the page frame.
@@ -470,7 +472,7 @@ the mode out of the box fields`)
 page-relative X, not centred`, `a top-and-bottom picture at a page Y sits below the anchor
 paragraph's earlier lines`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a line shape draws its own width and Word dash pattern`
-- `a vertical line in a group is drawn as a level line turned a quarter at its place`
+- `a vertical line in a group is a band around its stroke at its place`
 - `canvas children sit at their own offsets over the canvas background`
 - `an inline canvas draws its picture at the picture own size and offset`
 - `a layoutInCell picture measures its margin-relative offset from the cell`
@@ -622,15 +624,15 @@ Tests (`apps/docs/tests/paragraph-strut-size.test.ts`): `tab-only runs do not si
   rows in Word's PDF, where we drew 16 pt), two pages over the whole table. A row with its own
   `w:trHeight` takes no band border: its height already holds the rule in Word's PDFs
   (`Rec2013_023`'s and `Rec2017_006`'s at-least rows), where adding it ran each file one or
-  two pages long. The first/last
-  row and column conditions' borders are not applied yet: applied the same way they made the
-  single-row note boxes of `Rec2013_033` taller than Word's and the file one page longer
-  (2026-11-26), so their rule is open.
+  two pages long. The first/last row and column conditions' borders are drawn too, as upstream
+  does since its version of October 2026. Applied the same way they once made the single-row note
+  boxes of `Rec2013_033` taller than Word's and the file one page longer (2026-11-26), so the
+  row heights beside them stay to be checked against Word.
 
 Tests (`packages/docx-engine/tests/table-style-cond-borders.test.ts`):
 
 - `odd and even row bands border their cells`
-- `a band inside rule parts its cells; first-row borders are not applied yet`
+- `a band inside rule parts its cells and the first row takes its own borders`
 - `a band row with its own height takes no band border`
 - `a cell's own border wins over the condition`
 
@@ -955,18 +957,12 @@ Tests:
 
 ## 15. Large files
 
-Metafiles, including OLE previews, keep the converter's 2× raster whenever it fits the
+The engine draws a metafile, OLE previews included, at most 2048 pixels to a side
+(`MAX_METAFILE_RASTER_PX`). A WMF keeps the converter's 2× raster whenever that fits the
 original 8192-pixel side limit. A placeable WMF that would hit that limit uses a 1× raster
 if both sides fit and its area is at most 12 million pixels. This keeps the replay at an
-integer scale. Otherwise, it scales proportionally to at most twice the longest displayed
-side and at most 3464 pixels per side, keeping the raster within the pixel budget. DrawingML
-uses the drawing extent. VML uses the shape style, with the OLE object's original dimensions
-as a fallback. When neither side is known, this last step caps the longest side at 2048 pixels.
-Each reference keeps its own display size and position.
-
-Repeated references to an embedded metafile share one conversion per media part and raster
-cap during a DOCX open. Run pictures resolved together by relationship use the largest cap
-needed by that relationship in the part. The archive owns the cache and releases it after parsing.
+integer scale. Otherwise its longest side is 2048 pixels too. Each reference keeps its own
+display size and position.
 
 During progressive open, a tail append schedules another whole-document pagination pass
 only after the mounted prefix has doubled since the last pass. The first available pages
@@ -980,7 +976,7 @@ within their placed boxes, including the small previews on page 24. GladOffice m
 opening and paginating the entire file within the fidelity harness's 400-second run.
 Twenty-eight placeable WMF media parts exceed the original side limit at 2×, accounting
 for 895 million pixels before repeated placements. The 12-million-pixel budget keeps 11 of
-those parts at 1× and bounds the other 17 by their displayed size.
+those parts at 1× and bounds the other 17 at 2048 pixels to a side.
 The harness uses the per-file deadline for settling and capturing the layout.
 It applies the screenshot styles once per editor frame.
 Word exported nine pages for `complex2010.docx` and keeps the embedded PowerPoint preview
@@ -995,11 +991,7 @@ Tests:
 - `packages/docx-engine/tests/metafile-render.test.ts`:
   `keeps the legacy raster or steps down when a placeable WMF exceeds its budget`
 - `packages/docx-engine/tests/metafile-render.test.ts`:
-  `rasterizes oversized DrawingML, VML and OLE pictures at display density and shares equal caps`
-- `packages/docx-engine/tests/metafile-render.test.ts`:
   `caps an oversized metafile without a declared display size at 2048 pixels`
-- `packages/docx-engine/tests/metafile-render.test.ts`:
-  `keeps enough pixels for the largest run picture that reuses a relationship`
 - `apps/docs/tests/pagination-controller.test.ts`:
   `Docs paginates a growing tail when its mounted prefix doubles and when it finishes`
 - `apps/docs/tests/pagination-controller.test.ts`:
@@ -1056,8 +1048,8 @@ text is not text. Headers and footers are neither refreshed nor written.
   one, so its parts are new controls), a control of an unread node or path, a date, list or
   check box, edits of one node that disagree, and a store the save writes from its other
   options (the bibliography sources) or that Document Properties writes after the save (the
-  core and extended properties, when the dialog changed them). A pasted copy of a bound
-  control is new, so it keeps its text and drops its binding. An edit that removes the control
+  core and extended properties, when the dialog changed them). A copy is not bound;
+  the original keeps the id and binding (docs-native-clipboard.md). An edit that removes the control
   keeps its text as plain text; typing over the whole value of an inline control keeps the
   control (`InlineSdtMark`).
 - Not done: a repeating section (`w15:repeatingSection`) is not expanded; check boxes, dates and

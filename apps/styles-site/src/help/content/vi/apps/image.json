@@ -117,7 +117,7 @@
           "text": "Lớp hình dạng có phần tô đơn sắc hoặc nét viền đơn sắc vẫn mở dưới dạng lớp hình dạng. Hình chữ nhật, hình chữ nhật bo góc và hình elip giữ nguyên loại hình; các hình khác được nhập dưới dạng đường bao và hiển thị như cũ."
         },
         {
-          "text": "Bóng đổ, nét viền, phát sáng bên ngoài và phủ màu mở ra dưới dạng kiểu lớp. Các hiệu ứng khác như bóng trong, vát cạnh hoặc phủ chuyển sắc không hiển thị và sẽ mất khi bạn lưu."
+          "text": "Bóng đổ, nét viền, phát sáng bên ngoài và phủ màu mở ra dưới dạng kiểu lớp. Các hiệu ứng khác như bóng trong, vát cạnh hoặc phủ chuyển sắc không hiển thị, nhưng lưu dạng PSD vẫn giữ chúng. Hiệu ứng có họa tiết sẽ mất."
         }
       ]
     },
@@ -182,7 +182,7 @@
           "text": "Trình chỉnh sửa dùng 8 bit mỗi kênh màu. PNG, TIFF hoặc PSD 16-bit mở ở 8 bit."
         },
         {
-          "text": "Ảnh đã thay đổi chỉ lưu các pixel. Không ghi dữ liệu máy ảnh, vị trí và cấu hình màu. Ảnh chưa thay đổi được lưu như tệp gốc."
+          "text": "Ảnh JPEG, PNG, WebP hoặc PSD đã thay đổi vẫn giữ dữ liệu máy ảnh và vị trí, kể cả khi bạn lưu thành một định dạng khác trong số này. Để tạo bản sao không có chúng, dùng Tệp › Chuyển đổi hàng loạt…. Màu được chuyển sang sRGB; chỉ tệp PSD và TIFF giữ cấu hình màu. Ảnh chưa thay đổi được lưu như tệp gốc."
         },
         {
           "text": "Khi mở AVIF động, chỉ khung đầu tiên hiển thị."

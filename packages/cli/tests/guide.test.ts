@@ -44,9 +44,19 @@ describe('op catalogs', () => {
     expect(group.stdout).toContain('### addPicture\n')
     expect(group.stdout).not.toContain('insert_web_image')
     expect(group.stdout).not.toContain('replace_image')
-    // a video or sound takes a local file too (SL6); a 3D model stays the app's
+    // a video or sound takes a local file too (SL6)
     expect(group.stdout).toContain('### addMedia\n')
-    expect(group.stdout).toContain('### addModel3d (not-ai-callable)')
+  })
+
+  it('a slides group guide has the ops its catalogue lists and no other', async () => {
+    const { groups } = (await run(['guide', 'slides', '--json'])).json().detail
+    for (const { name, ops } of groups as { name: string; ops: string[] }[]) {
+      const guide = (await run(['guide', 'slides', name])).stdout
+      const shown = [...guide.matchAll(/^### (.+)$/gm)].map((m) => m[1]!)
+      // these two are the CLI's own, with no block in the engine's guide
+      const documented = ops.filter((op) => !['importDesignMd', 'setDocumentInfo'].includes(op))
+      expect(shown.sort(), name).toEqual(documented.sort())
+    }
   })
 
   it("the paint bucket's coordinates show their lower bound in the compact signature", async () => {

@@ -108,7 +108,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
       const description = (input.description as string | undefined) ?? '';
       refuseTakenName(liveDoc(), name);
       const applied = await runDocumentOp(
-        'attach',
+        `attach: ${name}`,
         (doc) => attachFile(doc, name, file.bytes, description),
         context.guard,
       );
@@ -127,7 +127,11 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
       // checked on the open PDF first, so the model reads why instead of a failed edit
       const index = attachmentIndex(liveDoc(), name);
       return edited(
-        await runDocumentOp('detach', (doc) => deleteAttachment(doc, index), context.guard),
+        await runDocumentOp(
+          `detach: ${name}`,
+          (doc) => deleteAttachment(doc, index),
+          context.guard,
+        ),
         `Removed the attached file ${JSON.stringify(name)}.`,
       );
     },

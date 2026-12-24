@@ -383,6 +383,7 @@ export const ko = {
   ribbonCategoryN: '항목 {n}',
   ribbonSeriesN: '계열 {n}',
   ribbonChartAddCategory: '+ 항목',
+  ribbonChartNotNumbers: '숫자가 아닌 값: {count}',
   ribbonChartAddSeries: '+ 계열',
   // Hyperlink dialog
   ribbonLinkInsertTitle: '하이퍼링크 삽입',
@@ -633,6 +634,8 @@ export const ko = {
   ribbonTocNoHeadings: '문서에 제목(제목 1-6)이 없어 목차를 만들 수 없습니다.',
   ribbonTocNotFound:
     '업데이트할 목차 필드를 찾을 수 없습니다. 먼저 "목차" 단추로 목차를 삽입하세요.',
+  ribbonTocFieldUnread:
+    '목차를 업데이트하지 않았습니다. 필드에 지정된 책갈피 또는 수준을 읽을 수 없습니다.',
   ribbonTocFieldLabel: '목차 필드',
   ribbonIndexFieldLabel: '색인 필드',
   ribbonFootnote: '각주 삽입',

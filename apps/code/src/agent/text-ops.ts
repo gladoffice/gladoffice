@@ -363,13 +363,6 @@ function applyOne(file: TextFile, op: Op): TextOpRecord {
   }
 }
 
-/** Whether a batch counts on line numbers: every op but replaceText, which finds its text. */
-export const namesLines = (ops: unknown): boolean =>
-  Array.isArray(ops) &&
-  normalizeOps(opAliasIndex(textOpCatalogBody().ops), ops).some(
-    (op) => (op as { op?: unknown } | null)?.op !== 'replaceText',
-  )
-
 /**
  * Runs a batch on a copy of `file`. Atomic: the first rejected op stops the batch
  * and comes back as a failure with its index; the input is untouched.

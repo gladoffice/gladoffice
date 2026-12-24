@@ -6,7 +6,7 @@
  * unit tests run with a small in-memory document and a fake view.
  */
 import type { Object3D } from 'three'
-import { SceneDoc, primitiveDefaults as defaults } from '@gladoffice/scene3d-core/doc'
+import { SceneDoc, primitiveDefaults as defaults, sceneEdits } from '@gladoffice/scene3d-core/doc'
 import type {
   AnimProperty,
   AnimationInfo,
@@ -53,7 +53,7 @@ export type {
   ViewDirection,
 } from '@gladoffice/scene3d-core/view'
 
-export { OTHER_ANIMATIONS }
+export { OTHER_ANIMATIONS, sceneEdits }
 export const PRIMITIVE_SHAPES = Object.keys(defaults) as PrimitiveShape[]
 
 /** what the editor needs of `SceneDoc` */

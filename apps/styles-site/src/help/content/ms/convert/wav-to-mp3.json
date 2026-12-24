@@ -49,7 +49,7 @@
       "text": "Kedalaman bit WAV 24 bit atau titik apung tidak dibawa: MP3 tiada kedalaman bit sendiri."
     },
     {
-      "text": "Tag WAV seperti tajuk dalam cebisan `LIST` tidak ditulis ke MP3."
+      "text": "Tag WAV seperti tajuk dalam cebisan `LIST` menjadi tag ID3 dalam MP3."
     }
   ],
   "sections": [

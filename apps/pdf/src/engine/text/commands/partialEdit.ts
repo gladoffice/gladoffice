@@ -4,6 +4,7 @@
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
+import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
 import {
   cssFontSpecFor,
   emitTextLine,
@@ -1579,7 +1580,7 @@ export function applyParagraphEditPlan(
 
     if (planEntry.plan === null) {
       // Fresh-emit line: this line couldn't be partially edited.
-      const leftX = slot.mergedFromBounds[0]?.x ?? slot.matrixE;
+      const leftX = slot.matrixE;
       // Read the font handle BEFORE the objects are removed.
       const reuseFontPtr =
         bestFontPtrForText(m, slot.mergedFromPtrs, slot.mergedFromTexts, lineText) ||
@@ -1717,21 +1718,4 @@ function makeSlotView(run: TextRun, slot: ParagraphLineSlot, text: string): Text
     mergedFromBounds: slot.mergedFromBounds,
     mergedFromCharStarts: slot.mergedFromCharStarts,
   } as TextRun;
-}
-
-export function cloneSlot(s: ParagraphLineSlot): ParagraphLineSlot {
-  return {
-    startChar: s.startChar,
-    endChar: s.endChar,
-    baselineY: s.baselineY,
-    matrixE: s.matrixE,
-    containerPtr: s.containerPtr,
-    fontId: s.fontId,
-    fontSize: s.fontSize,
-    fontSubset: s.fontSubset,
-    mergedFromPtrs: [...s.mergedFromPtrs],
-    mergedFromTexts: [...s.mergedFromTexts],
-    mergedFromBounds: s.mergedFromBounds.map((b) => ({ ...b })),
-    mergedFromCharStarts: [...s.mergedFromCharStarts],
-  };
 }

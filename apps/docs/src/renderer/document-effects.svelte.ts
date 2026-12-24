@@ -8,6 +8,7 @@ import { captureDocumentSaveSnapshot } from './document-save-snapshot'
 import { applyParagraphStyle } from './style-actions'
 import { setParaAttrs, clearParagraphFormatting } from './paragraph-actions'
 import { toggleAllFieldCodes } from '@gladoffice/docs-core/editor/field-codes'
+import { clearFormatting } from '@gladoffice/docs-core/editor/caret-marks'
 import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
 import { stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
@@ -63,7 +64,9 @@ export function createDocumentEffects(
   const { fileCtxRef } = file
   const { startNewComment } = actions
   // each settings change outside the body text is an edit for the shell's recovery copy
-  const reportSettingsEdit = createSettingsEditReporter(() => host.onDirty(true))
+  const reportSettingsEdit = createSettingsEditReporter((names) =>
+    host.changed(`settings: ${names}`),
+  )
   $effect(() => {
     const { owner, values } = captureDocumentSaveSnapshot(fileCtxRef.current)
     const dirty = life.hasUnsavedChanges
@@ -283,12 +286,13 @@ export function createDocumentEffects(
         if (e.shiftKey && e.key === 'F3' && editor && canEdit) {
           e.preventDefault()
           const target = getActiveSubEditor() ?? editor
-          applyCase(target, nextCaseMode(selectionText(target)))
+          applyCase(target, nextCaseMode(selectionText(target)), editor)
         }
         // Clear character formatting ⌃␣ (Word uses Ctrl+Space on both platforms)
         if (e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.code === 'Space' && canEdit) {
           e.preventDefault()
-          ;(getActiveSubEditor() ?? editor)?.chain().focus().unsetAllMarks().run()
+          const target = getActiveSubEditor() ?? editor
+          if (target) clearFormatting(target)
         }
         // Indent ⌃M / outdent ⌃⇧M. Ctrl-only on both
         // platforms: ⌘M minimizes the window, and indenting a paragraph on the way

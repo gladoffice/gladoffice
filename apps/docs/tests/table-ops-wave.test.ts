@@ -266,6 +266,20 @@ describe('splitTableAtSelection', () => {
     expect(savedTableXml(editor, parsed, 0)).toContain('<w:tblCaption w:val="Totals"/>')
   })
 
+  it.each([
+    ['its lines', '<w:top w:val="double" w:sz="12" w:space="0" w:color="FF0000"/>'],
+    ['no lines', ''],
+  ])('leaves %s on the lower table too', async (_name, lines) => {
+    const borders = lines && `<w:tblBorders>${lines}</w:tblBorders>`
+    const { editor, parsed } = await open(
+      tableXml(2, 1, { tblPr: borders }).replace('<w:tblStyle w:val="TableGrid"/>', ''),
+    )
+    caretIn(editor, 1, 0)
+    run(editor, splitTableAtSelection())
+    const lower = savedTableXml(editor, parsed, 1)
+    expect(/<w:tblBorders>.*<\/w:tblBorders>/.exec(lower)?.[0] ?? '').toBe(borders)
+  })
+
   it('is refused on the first row and cuts a crossing vertical merge into an empty cell', async () => {
     const { editor } = await open(tableXml(3, 2))
     caretIn(editor, 0, 0)

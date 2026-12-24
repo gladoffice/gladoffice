@@ -186,8 +186,6 @@ export interface AudioOpEnv {
   progress?(share: number): void
   /** makes the speech a `tts` op asks for (docs/spec/tts.md, 9); its error refuses the op */
   speak?(request: SpeechRequest): Promise<Spoken>
-  /** asked once everything is loaded, before the document changes: a throw stops the batch */
-  ready?(): void
 }
 
 /** what a `tts` op asks the host to say */
@@ -841,7 +839,6 @@ export async function applyAudioOps(
   if (doc.readOnly) return readOnly(canonicalAudioOps(given))
   const prepared = await prepareAudioOps(given, env)
   if ('failure' in prepared) return prepared
-  env.ready?.()
   return applyAudioOpsSync(doc, prepared.ops, env, prepared.modules)
 }
 

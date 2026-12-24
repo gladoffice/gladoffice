@@ -1222,17 +1222,23 @@ viewers.md, Budgets: the editor's first open at most 150 KiB Brotli; the MP3 enc
 the FLAC encoder, the muxers, noise reduction and the tempo and pitch code each load on
 first use and stay out of the first open; so do the effect Worker (`effect.worker.ts`), with
 the first Preview or Apply of an effect, and an effect's dialog with the effect runner (one
-chunk, `effect-run`: `EffectDialog.svelte`, `effect-run.ts`), with the first effect opened:
+chunk, `effect-run`: `EffectDialog.svelte`, `effect-run.ts`, `DuckingFields.svelte`), with
+the first effect opened:
 the Effects rows are disabled and the toolbar says "Working…" while it loads, even when a
 Play that mixed meanwhile is done first (`Play's mix while the dialog loads leaves Working…
 and Effects disabled until it is there`, `apps/audio/tests/effect-dialog-play.test.ts`), a failed load
 says why there and the next try loads it again. The editor fetches that chunk while idle
 after its opening (kindBuild `likelyAfterOpen`), so it is usually there by the first click
 and in the installed app's offline copy (`Audio's first open holds no effect Worker`,
-tools/check-web-build; `apps/audio/tests/effect-dialog-load.test.ts`).
+tools/check-web-build; `apps/audio/tests/effect-dialog-load.test.ts`). The same chunk holds a
+track's ducking settings, which draw the unit field as the dialog does: they load with the first
+track that ducks, a project that has one waits for them before the editor shows, and when they
+cannot load the track still ducks, the toolbar says why and the next press of Ducking tries
+again (`apps/audio/tests/ducking-load.test.ts`).
 A sound file's tag reader, the one Info writer, the save encoder and a save's choice of bytes
-by the One save rule (one chunk, `sound-tags`: `tags-file.ts`, `sound-write.ts`, the editor's
-`sound-info.ts` with `soundBytes`, and `encode/save.ts`) stay
+by the One save rule, with the header sniffers (one chunk, `sound-tags`: `tags-file.ts`,
+`sound-write.ts`, `sniff.ts`, the editor's `sound-info.ts` with `soundBytes`, and
+`encode/save.ts`) stay
 out of the first open too, and the op check takes the Info op's check alone
 (`@gladoffice/gladformat/metadata-op-check`, no catalog text): an opened sound file loads
 them beside its decoding, a save or export of a sound before it writes, and the editor
@@ -1246,9 +1252,9 @@ The Save As bitrate dialog with its asking (`ask-bitrate.ts`, one chunk with
 effects do, and the next try loads again (`apps/audio/tests/on-use-load.test.ts`: `the
 bitrate dialog and the label export are no static import of the editor`, `a failed load of
 the label export says why and the next try exports`).
-An opened file's decoding (`decode.ts` with the WAV reader and the header sniffers, one
-chunk of its own) stays out of the first open as well: an empty document never needs it, an
-opened file loads it beside the tag reader, and Import, Join and a recording before they
+An opened file's decoding (`decode.ts` with the WAV reader, one chunk of its own that
+imports `sound-tags` for the header sniffers) stays out of the first open as well: an empty
+document never needs it, an opened file loads it beside the tag reader, and Import, Join and a recording before they
 decode; the editor fetches it while idle after its opening (`likelyAfterOpen`), with what
 those first uses also load (the recorder, an import's kept source; a WAV's cue-point reader
 is in `sound-tags`), so the installed app's offline copy holds them. So does the

@@ -5,9 +5,10 @@
  * pdf_redact_text and pdf_redact_area mark and apply in one step, as in the app;
  * pdf_redactions_apply applies the Redact marks already saved in the file. All three refuse
  * a signed source, and text redaction reopens its result to check that nothing outside the
- * phrase moved (redactExactText).
+ * phrases moved (redactExactTexts).
  */
 import { PdfError } from '../engine/errors';
+import type { JpegEncoder } from '../engine/pdfium/compress';
 import { PdfDocument } from '../engine/pdfium/document';
 import type { Rect } from '../engine/pdfium/links';
 import { clearMetadata, SIGNED_METADATA } from '../engine/pdfium/metadata';
@@ -19,8 +20,9 @@ import {
   onVisiblePage,
   redactedText,
 } from '../engine/pdfium/redact';
+import { picturesNote, removedNote, type Redacted } from '../engine/pdfium/text-places';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
-import { redactExactText } from '../engine/pdfdoc/page-tools-redaction';
+import { redactExactTexts } from '../engine/pdfdoc/page-tools-redaction';
 import { isSigned } from '../app/document/saveDocument';
 import { PENDING_MARKS, SIGNED_REDACTION } from '../app/ai/redaction-tools';
 
@@ -33,7 +35,8 @@ interface BatchState {
 type Run = (
   input: Record<string, unknown>,
   state: BatchState,
-  env: { password?: string },
+  env: { password?: string; encodeJpeg?: JpegEncoder },
+  out: { warnings: { code: string; message: string }[] },
 ) => Promise<string>;
 
 const refuse = (message: string): never => {
@@ -58,6 +61,14 @@ async function reopenScrubbed(state: BatchState, env: { password?: string }): Pr
   state.edited = true;
 }
 
+/** Which pages the op turned into pictures, by their one-based numbers then, and what else went. */
+function tell(out: Parameters<Run>[3], pages: number[], removed: Redacted['removed']): void {
+  const became = picturesNote(pages.map((page) => page + 1));
+  if (became) out.warnings.push({ code: 'redacted_page_became_picture', message: became });
+  const went = removedNote(removed);
+  if (went) out.warnings.push({ code: 'redacted_fields_and_notes', message: went });
+}
+
 /** The checks every redaction makes first: owner access, an unsigned source. */
 function redactable(doc: PdfDocument): void {
   // the in-app tools need modify and copy (agent-surface.ts), as here
@@ -68,7 +79,7 @@ function redactable(doc: PdfDocument): void {
 }
 
 export const REDACTION_EXECUTORS: Record<string, Run> = {
-  async pdf_redact_text(input, state, env) {
+  async pdf_redact_text(input, state, env, out) {
     redactable(state.doc);
     const targets = (input.targets ?? [{ page: input.page, find: input.find }]) as {
       page?: number;
@@ -78,21 +89,19 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
       refuse('give page and find, or targets');
     if (input.targets && (input.page !== undefined || input.find !== undefined))
       refuse('give page and find, or targets, not both');
-    let bytes = state.doc.save();
-    for (const target of targets)
-      bytes = await redactExactText(
-        bytes,
-        pageIndex(target.page!, state.doc),
-        target.find!,
-        env.password,
-      );
-    for (const target of targets) state.redacted.add(target.find!);
+    const texts = targets.map(({ page, find }) => ({
+      index: pageIndex(page!, state.doc),
+      find: find!,
+    }));
+    const done = await redactExactTexts(state.doc.save(), texts, env.password, env.encodeJpeg);
+    tell(out, done.pictures, done.removed);
+    for (const { find } of texts) state.redacted.add(find);
     state.doc.dispose();
-    state.doc = await PdfDocument.open(bytes, env.password);
+    state.doc = await PdfDocument.open(done.bytes, env.password);
     state.edited = true;
     return `redacted ${plural(targets.length, 'phrase')}`;
   },
-  async pdf_redact_area(input, state, env) {
+  async pdf_redact_area(input, state, env, out) {
     const { doc } = state;
     redactable(doc);
     if (listRedactions(doc).length) refuse(PENDING_MARKS);
@@ -104,17 +113,21 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
       markAreaRedaction(doc, pageIndex(page, doc), rect);
     }
     for (const text of redactedText(doc)) state.redacted.add(text);
-    if (!applyRedactions(doc)) refuse('The areas could not be redacted.');
+    const applied = await applyRedactions(doc, env);
+    if (!applied.pages.length) refuse('The areas could not be redacted.');
+    tell(out, applied.pictures, applied.removed);
     await reopenScrubbed(state, env);
     return `redacted ${plural(areas.length, 'area')}`;
   },
-  async pdf_redactions_apply(input, state, env) {
+  async pdf_redactions_apply(input, state, env, out) {
     const { doc } = state;
     redactable(doc);
     const count = listRedactions(doc).length;
     if (!count) refuse('There are no pending redaction marks.');
     for (const text of redactedText(doc)) state.redacted.add(text);
-    applyRedactions(doc, { rasterizePages: input.rasterizePages === true });
+    const rasterizePages = input.rasterizePages === true;
+    const applied = await applyRedactions(doc, { ...env, rasterizePages });
+    tell(out, applied.pictures, applied.removed);
     await reopenScrubbed(state, env);
     return `applied ${plural(count, 'redaction mark')}`;
   },

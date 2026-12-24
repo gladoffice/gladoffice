@@ -58,7 +58,7 @@ const READERS: Record<
   links: listLinks,
   images: (doc, indices) =>
     indices.flatMap((index) =>
-      readPageImages(doc, index).map((image) => ({ page: index + 1, ...image })),
+      readPageImages(doc, index).map(({ object: _, ...image }) => ({ page: index + 1, ...image })),
     ),
   bookmarks: (doc) => listBookmarks(doc),
   attachments: listFileAttachments,

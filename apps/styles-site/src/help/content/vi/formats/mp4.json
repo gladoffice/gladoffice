@@ -55,7 +55,7 @@
       "h2": "MP4 trong GladOffice",
       "paragraphs": [
         "[Ứng dụng Video](apps/video) phát MP4 bằng trình phát trình duyệt, nên phát các codec trình duyệt giải mã được.",
-        "Để lưu thành MP4, trình duyệt cần bộ mã hóa H.264. Nếu không có, MP4 không xuất hiện trong Tệp › Lưu dưới dạng. Âm thanh dùng AAC, hoặc Opus nếu không mã hóa được AAC. MP4 ghi qua WebCodecs có chỉ mục ở đầu tệp."
+        "Để lưu thành MP4, trình duyệt cần bộ mã hóa H.264. Nếu không có, MP4 không xuất hiện trong Tệp › Lưu dưới dạng. Âm thanh là AAC; trình duyệt không có bộ mã hóa AAC dùng bộ trong GladOffice. MP4 ghi qua WebCodecs có chỉ mục ở đầu tệp."
       ]
     }
   ],

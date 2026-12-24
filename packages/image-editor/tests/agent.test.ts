@@ -669,6 +669,7 @@ describe('the Image tab agent surface', () => {
   it('offers image_read, image_apply, picture_search and guide, and applies one undo step a call', async () => {
     const doc = picture()
     const surface = createPictureAgentSurface(host(doc))
+    await surface.inspect({})
     const begun = await surface.beginRun({ runId: 'r1', attachmentIds: [] })
     expect(begun.ok).toBe(true)
     const inspected = await surface.inspect({})

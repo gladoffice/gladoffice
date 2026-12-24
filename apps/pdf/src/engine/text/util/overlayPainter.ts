@@ -342,6 +342,28 @@ export function restoreCaretOffset(el: HTMLElement, offset: number): void {
   setCollapsed(selection, scope, 0);
 }
 
+// Put the caret at the end of the LAST painted line block rather than at the
+// container's end. A container-level caret makes Firefox insert typed text as
+// a bare sibling of the line div, which then reads back as an extra line.
+export function caretToEnd(el: HTMLElement, sel: Selection): void {
+  let node: Node = el;
+  while (node.lastChild) node = node.lastChild;
+  const range = document.createRange();
+  if (node.nodeType === Node.TEXT_NODE) {
+    range.setStart(node, (node.textContent ?? '').length);
+    range.collapse(true);
+  } else if (node !== el && node.parentNode) {
+    // Trailing filler <br>: sit just before it, still inside its block.
+    range.setStartBefore(node);
+    range.collapse(true);
+  } else {
+    range.selectNodeContents(el);
+    range.collapse(false);
+  }
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
 function setCollapsed(selection: Selection, node: Node, offset: number): void {
   const range = document.createRange();
   try {

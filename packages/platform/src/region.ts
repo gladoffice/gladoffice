@@ -35,23 +35,26 @@ function namedRegion(tag: string | null | undefined): string | undefined {
   }
 }
 
-/** The region when none is chosen: the system's, the browser's languages', the interface's. */
-export function defaultRegion(): string {
-  const tags = [
-    shellMark('systemRegion') ?? readLocalPref(SYSTEM_REGION_KEY),
-    ...(globalThis.navigator?.languages ?? []),
-  ]
-  for (const tag of tags) {
-    const code = isRegion(tag) ? tag : namedRegion(tag)
-    if (isRegion(code)) return code
-  }
+/** the region of a language's own country, whatever region the tag names (`de` → DE) */
+function likelyRegion(tag: string): string | undefined {
   try {
-    const lang = globalThis.document?.documentElement.lang || 'en'
-    const main = new Intl.Locale(lang).maximize().region
-    return isRegion(main) ? main : 'US'
+    const { language, script } = new Intl.Locale(tag)
+    return new Intl.Locale(script ? `${language}-${script}` : language).maximize().region
   } catch {
-    return 'US'
+    return undefined
   }
+}
+
+/** The region when none is chosen: the system's, the browser's first language's, the interface's. */
+export function defaultRegion(): string {
+  const system = shellMark('systemRegion') ?? readLocalPref(SYSTEM_REGION_KEY)
+  if (isRegion(system)) return system
+  const [listed, ...later] = globalThis.navigator?.languages ?? []
+  const first = listed || globalThis.document?.documentElement.lang || 'en'
+  // many read English far from its countries, so a bare `en` leaves it to the later languages;
+  // Firefox lists `de, en-US, en`, where `de` decides
+  const likely = /^en\b/i.test(first) ? undefined : likelyRegion(first)
+  return [namedRegion(first), likely, ...later.map(namedRegion)].find(isRegion) ?? 'US'
 }
 
 /** a worker has no page to mark: the Region its page hands over with a job */

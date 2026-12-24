@@ -43,7 +43,7 @@
       "text": "单声道MP3会变为立体声Ogg Opus。"
     },
     {
-      "text": "不复制ID3标签，Ogg标签只记录编码器名称GladOffice。"
+      "text": "标题、艺术家和专辑会从ID3标签写入Ogg标签；封面不会。"
     }
   ],
   "sections": [

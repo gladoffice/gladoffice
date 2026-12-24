@@ -99,7 +99,7 @@
   "faq": [
     {
       "q": "As tags são mantidas?",
-      "a": "Não após uma edição. O Ogg Opus gravado pelo app Áudio indica apenas o codificador, GladOffice, nas tags. Um arquivo salvo sem alterações é regravado intacto."
+      "a": "Sim. O Ogg Opus gravado pelo app Áudio recebe as tags do arquivo Ogg aberto, também depois de uma edição. Um arquivo salvo sem alterações é regravado intacto."
     }
   ]
 }

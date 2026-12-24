@@ -1,8 +1,8 @@
 {
   "title": "Convertir MP3 en M4A AAC gratuitement | GladOffice",
-  "description": "Convertissez MP3 en M4A AAC à 192 kbit/s sur votre appareil, dans les navigateurs capables d’encoder AAC. Gratuit, sans envoi. Compatibilité et changements.",
+  "description": "Convertissez MP3 en M4A AAC à 192 kbit/s sur votre appareil, dans tous les navigateurs actuels. Gratuit, sans envoi. Ce qui est conservé et ce qui change.",
   "h1": "Convertir MP3 en M4A",
-  "lead": "Créez une copie M4A d’un MP3 pour un appareil Apple ou un logiciel exigeant l’AAC. Votre navigateur réalise l’encodage AAC.",
+  "lead": "Créez une copie M4A d’un MP3 pour un appareil Apple ou un logiciel exigeant l’AAC. L’encodage AAC s’effectue dans votre navigateur.",
   "app": "audio",
   "why": {
     "h2": "Pourquoi convertir MP3 en M4A",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format M4A",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio M4A, AAC (.m4a)** dans Type de fichier, puis enregistrez. Si M4A manque, votre navigateur ne peut pas encoder l’AAC."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio M4A, AAC (.m4a)** dans Type de fichier, puis enregistrez."
     }
   ],
   "kept": [
@@ -44,8 +44,8 @@
     {
       "h2": "Quels navigateurs enregistrent en M4A",
       "paragraphs": [
-        "L’encodeur audio WebCodecs du navigateur réalise l’AAC, et Audio écrit lui-même le conteneur M4A. Firefox n’a pas d’encodeur AAC et ne propose donc pas M4A ; ailleurs, cela dépend des encodeurs du système. Audio vérifie avant de proposer le format : M4A n’apparaît dans Enregistrer sous que s’il fonctionne.",
-        "Si M4A manque, enregistrez en MP3 ou FLAC, ou ouvrez le fichier dans un autre navigateur."
+        "Tous les navigateurs actuels. L’application Audio utilise pour l’AAC l’encodeur audio WebCodecs de votre navigateur ou, dans un navigateur qui n’en a pas, comme Firefox, l’encodeur fourni avec GladOffice, et écrit elle-même le conteneur M4A.",
+        "Cet encodeur est téléchargé depuis le site de GladOffice quand il est nécessaire pour la première fois ; votre son reste sur votre appareil."
       ]
     }
   ],

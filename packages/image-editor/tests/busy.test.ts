@@ -375,6 +375,7 @@ it("stopping an agent run ends its wait for a held tool's release and the next e
   const { handle } = await holdPatch()
   const worker = patchWorker()
   const agent = handle.agent!
+  await agent.inspect({})
   await agent.beginRun({ runId: 'r', attachmentIds: [] })
   const batch = agent.execute({
     runId: 'r',
@@ -758,6 +759,7 @@ it('Undo run after a pending paste preserves the paste and the agent edit', asyn
   const { handle, canvas } = await openTab()
   const agent = handle.agent!
   const run = { runId: 'paint', attachmentIds: [] }
+  await agent.inspect({})
   await agent.beginRun(run)
   for (const color of ['#ff0000', '#0000ff']) {
     expect(
@@ -888,6 +890,7 @@ it('a Save requested immediately after an agent batch reads that batch', async (
   const { handle } = await openTab()
   const agent = handle.agent!
   const run = { runId: 'immediate', attachmentIds: [] }
+  await agent.inspect({})
   await agent.beginRun(run)
   const batch = agent.execute({
     ...run,
@@ -939,6 +942,7 @@ it('cancelling Save As releases the next queued edit', async () => {
   const { handle, $ } = await openTab()
   const agent = handle.agent!
   const run = { runId: 'after-cancel', attachmentIds: [] }
+  await agent.inspect({})
   await agent.beginRun(run)
   const cancelled = expect(handle.save({ format: 'png' })).rejects.toMatchObject({
     name: 'AbortError',
@@ -1170,21 +1174,30 @@ it.each<[when: string, target: unknown, step: string]>([
   },
 )
 
-it('agent Read sees the preceding Apply while Paste is decoding', async () => {
+it('an agent call sent while a paste is decoding waits, and learns of the paste', async () => {
   const { handle, canvas } = await openTab()
   const agent = handle.agent!
   const run = { runId: 'ordered', attachmentIds: [] }
+  await agent.inspect({})
   await agent.beginRun(run)
   const decode = await pendingPaste(canvas)
-  const apply = agent.execute({
-    ...run,
-    call: { id: 'a', name: 'image_apply', input: { ops: [{ op: 'addLayer', name: 'Ink' }] } },
-  })
+  const apply = (id: string) =>
+    agent.execute({
+      ...run,
+      call: { id, name: 'image_apply', input: { ops: [{ op: 'addLayer', name: 'Ink' }] } },
+    })
+  const early = apply('a')
+  const told = agent.execute({ ...run, call: { id: 'b', name: 'image_read', input: {} } })
+  const applied = apply('c')
   const inspected = agent.inspect({})
-  const read = agent.execute({ ...run, call: { id: 'b', name: 'image_read', input: {} } })
+  const read = agent.execute({ ...run, call: { id: 'd', name: 'image_read', input: {} } })
   await nextPaint()
   decode()
-  expect(await apply).toMatchObject({ ok: true })
+  expect(await early).toMatchObject({ ok: false, code: 'stale' })
+  const first = await told
+  expect(first.ok && first.value.output).toContain('The document changed since')
+  expect(first.ok && first.value.output).not.toContain('"Ink"')
+  expect(await applied).toMatchObject({ ok: true })
   const context = await inspected
   expect(context.ok && context.value.document).toContain('"Ink"')
   const reply = await read
@@ -1456,6 +1469,7 @@ it('a stale Apply leaves the pending crop open and cancellable', async () => {
   const { handle, canvas, $ } = await openTab(speck())
   const agent = handle.agent!
   const run = { runId: 'old', attachmentIds: [] }
+  await agent.inspect({})
   await agent.beginRun(run)
   await agent.endRun(run)
   await press('c')
@@ -1824,6 +1838,7 @@ it('a refused Undo run leaves the pending crop open', async () => {
   const { handle, canvas, $ } = await openTab()
   const agent = handle.agent!
   const run = { runId: 'paint', attachmentIds: [] }
+  await agent.inspect({})
   await agent.beginRun(run)
   const fill = { id: 'f', name: 'image_apply', input: { ops: [{ op: 'fill', color: '#ff0000' }] } }
   expect(await agent.execute({ ...run, call: fill })).toMatchObject({ ok: true })
@@ -1865,6 +1880,7 @@ it('a picture search takes no document turn', async () => {
   const { handle, canvas } = await openTab()
   const agent = handle.agent!
   const run = { runId: 'search', attachmentIds: [] }
+  await agent.inspect({})
   await agent.beginRun(run)
   const { pictureLibrary } = await import('@gladoffice/templates/picture-library')
   let answer!: (hits: never[]) => void

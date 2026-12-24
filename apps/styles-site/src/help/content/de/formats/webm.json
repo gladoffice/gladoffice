@@ -44,7 +44,7 @@
           "text": "WebM wird mit VP9-Video gespeichert, bei fehlendem VP9-Encoder mit VP8. Der Ton wird als Opus oder Vorbis codiert."
         },
         {
-          "text": "Beim Speichern eines WebM als MP4 wird ein VP9-, VP8- oder AV1-Bild als H.264 neu codiert. Opus-Ton wird zu AAC, wenn Ihr Browser AAC codieren kann."
+          "text": "Beim Speichern eines WebM als MP4 wird ein VP9-, VP8- oder AV1-Bild als H.264 neu codiert. Opus-Ton wird zu AAC."
         },
         {
           "text": "Transparenz in VP9- oder VP8-WebM bleibt beim Speichern nicht erhalten."

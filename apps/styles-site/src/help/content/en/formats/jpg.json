@@ -70,7 +70,7 @@
       "h2": "What the Image app does with JPG",
       "paragraphs": [
         "The Image app opens JPG with the browser's own decoder. File › Save As JPEG asks for a quality from 1 to 100 and shows the size of the file it makes; it starts at 90. A plain Save of a JPG keeps the quality you chose last for it, or 92 if you have not chosen one. JPEG has no transparency, so transparent areas are saved on white.",
-        "When you save a changed image, only the pixels are written: EXIF data such as the date, camera and location is removed. If you have not changed the image, Save keeps the original file."
+        "When you save a changed image, its EXIF data stays in the file, such as the date, camera and location; only the small preview is removed. If you have not changed the image, Save keeps the original file."
       ],
       "src": [
         "packages/image-editor/src/codec.ts encode QUALITY_START",
@@ -135,10 +135,10 @@
     },
     {
       "q": "How do I remove the location from a photo?",
-      "a": "Open the JPG in the Image app, make any change, and save it. The saved file holds the pixels only, without EXIF data such as the GPS location.",
+      "a": "In the Image app, choose File › Batch convert…, add the photo and make a new copy. The copy holds the pixels only, without EXIF data such as the GPS location. Save and Save As keep that data in a JPG.",
       "src": [
-        "packages/image-editor/src/codec.ts encode",
-        "packages/image-editor/src/shell.svelte.ts save"
+        "packages/image-editor/src/batch/batch.ts convertPictures (pixels only)",
+        "packages/image-editor/src/formats/carry.ts carried"
       ]
     },
     {
