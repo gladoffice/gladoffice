@@ -33,14 +33,13 @@ test.beforeEach(async () => {
 test.afterEach(() => rm(folder, { recursive: true, force: true }))
 
 /**
- * The first start's question, which opens over the letter whenever it is ready: answered, it does
- * not come again, and nothing looks for an update.
+ * Nothing looks for an update, and the first start's question does not cover the letter. It opens
+ * only while Home is shown, so with the letter in front it is open already or does not come.
  */
 async function noUpdates({ page }: Launched) {
+  expect(await invoke(page, 'updates_set_mode', { mode: 'off' })).toHaveProperty('ok')
   const question = page.locator('#update-setting-prompt[open]')
-  await question.waitFor({ timeout: 90_000 })
-  await question.getByRole('radio', { name: "Don't check", exact: true }).check()
-  await question.getByRole('button', { name: 'OK', exact: true }).click()
+  if (await question.count()) await question.locator('[data-close]').click()
   await expect(question).toHaveCount(0)
 }
 
@@ -183,8 +182,7 @@ test('a restart marks words though no language was ever chosen', async () => {
   const launched = await launchApp([LANG], [letter])
   try {
     await letterIn(launched)
-    // answered, so the next start does not ask over the letter
-    expect(await invoke(launched.page, 'updates_set_mode', { mode: 'off' })).toHaveProperty('ok')
+    await noUpdates(launched)
     await quit(launched)
     // what the sessions without spelling leave in the profile, whenever Chromium saves it
     const preferences = join(launched.userData, 'Preferences')
