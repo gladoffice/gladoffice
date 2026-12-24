@@ -125,7 +125,7 @@ const BLEND_MODES = new Set([
   'Luminosity',
 ])
 
-export interface ContentReading {
+interface ContentReading {
   events: Map<number, PaintEvent[] | 'large'>
   /** the pages with text whose fonts name their codes (codes.ts), in `codedPages`' order */
   byCode?: Uint8Array

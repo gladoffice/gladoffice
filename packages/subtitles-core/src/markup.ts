@@ -19,7 +19,7 @@ const MARKUP: Readonly<Record<SubtitleFormat, RegExp | undefined>> = {
   sbv: undefined,
 }
 
-export interface TextPart {
+interface TextPart {
   text: string
   /** its place in the cue's text */
   at: number

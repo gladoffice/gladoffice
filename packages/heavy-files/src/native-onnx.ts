@@ -34,7 +34,7 @@ export class NativeTensor {
 }
 
 /** a value a session keeps (`NativeSession.kept`), a feed of later runs */
-export class NativeKept {
+class NativeKept {
   constructor(
     readonly session: number,
     readonly name: string,

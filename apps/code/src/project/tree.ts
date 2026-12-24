@@ -57,7 +57,7 @@ export function rows(tree: ProjectTree, folder = '', depth = 0): TreeRow[] {
   })
 }
 
-export type TreeCommand = {
+type TreeCommand = {
   do: 'select' | 'expand' | 'collapse' | 'activate' | 'rename' | 'delete'
   path: string
 } | null

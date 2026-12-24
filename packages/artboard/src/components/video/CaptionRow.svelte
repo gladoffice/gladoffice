@@ -52,10 +52,16 @@
   let styleBox = $state<HTMLElement>()
   let picker = $state<HTMLInputElement>()
   /** Transcribe speech…'s dialog, loaded on first use (docs/spec/stt.md, 4) */
-  let transcribe = $state.raw<typeof import('./TranscribeDialog.svelte') | null>(null)
+  let transcribe = $state.raw<Pick<
+    typeof import('./TranscribeDialog.svelte'),
+    'default' | 'transcribeInBackground'
+  > | null>(null)
   async function openTranscribe() {
     const dialog = await import('./TranscribeDialog.svelte')
-    if (!dialog.joinTranscription()) transcribe = dialog
+    if (dialog.joinTranscription()) return
+    // each named here: check:dead-code does not see a name the markup takes from the module
+    const { default: Dialog, transcribeInBackground } = dialog
+    transcribe = { default: Dialog, transcribeInBackground }
   }
 
   // a cue deleted or undone away is not selected

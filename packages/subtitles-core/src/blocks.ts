@@ -6,7 +6,7 @@ import { CLOCK, readTime } from './time'
 
 export type BlockFormat = 'srt' | 'vtt' | 'sbv'
 
-export interface Block {
+interface Block {
   /** the cue number or identifier line, else the time line */
   from: number
   /** just past the last line with text, its line end left out */

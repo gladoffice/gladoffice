@@ -22,7 +22,7 @@ import { en, text, uiLang, type Key, type Strings } from './i18n'
 
 export type TimingTool = 'shift' | 'changeSpeed' | 'sync'
 
-export interface LinkedMedia {
+interface LinkedMedia {
   file: File
   /** an object URL, revoked when the media is unlinked */
   url: string

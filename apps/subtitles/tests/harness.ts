@@ -94,7 +94,7 @@ export const written = async (options?: Parameters<EditorHandle['save']>[0]) =>
   new TextDecoder().decode((await ui.handle.save(options)).bytes)
 
 /** the height every measured element has; jsdom lays nothing out */
-export const HEIGHT = 440
+const HEIGHT = 440
 
 export function setup() {
   beforeEach(() => {

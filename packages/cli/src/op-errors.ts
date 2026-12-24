@@ -156,11 +156,10 @@ export const RESEND_IN_ORDER =
   'then resend the batch, or resend it with --mode best-effort so the ops before the first rejected one apply'
 
 /**
- * Why an app-only op (OCR; the PDF image cut-out) does not run here, as
- * tests/headless-parity.json gives it (agent-connector.md, Results and errors).
+ * Why the PDF image cut-out does not run here, as tests/headless-parity.json gives it
+ * (agent-connector.md, Results and errors): it is a colour edit of a page image, like opacity
+ * and crop, so the session is the blocker.
  */
-export const APP_RUNTIME = "needs the app's browser runtime; offered through the live connection"
-/** the PDF cut-out is a colour edit of a page image, like opacity and crop: the session is the blocker */
 export const PAGE_IMAGE_SESSION =
   "needs the editor's page-image session (P4); offered through the live connection"
 
