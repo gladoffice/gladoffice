@@ -55,6 +55,26 @@ may call:
   numbers. `fetch_send` and `write_document` accept both
   (`body_bytes` in `lib.rs`).
 
+## Touch in the editors
+
+The mobile app and a phone's browser show the same editors, so these hold in both:
+
+- **A word still being composed is never lost.** A phone keyboard keeps each word open until
+  a space or a suggestion, and a tap comes before the browser ends the composition. Design,
+  Slides and Flyer take the text at every input ([editors/design.md](editors/design.md), Rich
+  text), the Image editor's Text tool as it commits ([image-editor.md](image-editor.md)). In
+  Docs and Sheets the composed text is in the document as it is typed. The PDF text editor
+  takes it when the composition ends, which leaving the box does.
+- **A finger scrolls the Sheets grid** and a tap selects
+  ([editors/spreadsheet.md](editors/spreadsheet.md), Touch).
+- **A finger held still opens the context menu** in Design and Slides
+  ([editors/design-formatting.md](editors/design-formatting.md), Context menus), also on
+  iPhone and iPad.
+- **The screen stays on while presenting**
+  ([editors/design-slide-tools.md](editors/design-slide-tools.md)).
+
+Acceptance: E2E (`e2e/web/phone-touch.spec.ts`, Chromium with touch), named in those specs.
+
 ## Templates, pictures and fonts
 
 The mobile app does not ship the templates, their pictures or the GladOffice fonts
