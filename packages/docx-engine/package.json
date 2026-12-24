@@ -1,0 +1,35 @@
+{
+  "name": "@gladoffice/docx-engine",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "docx parsing (Block tree with docxIndex anchors), OOXML fragment generation, paragraph-patch save",
+  "exports": {
+    ".": "./src/index.ts",
+    "./math": "./src/math.ts",
+    "./metafile": "./src/metafile.ts",
+    "./zip-splice": "./src/zip-splice.ts",
+    "./lazy-media": "./src/lazy-media.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "fixtures": "tsx scripts/generate-fixtures.ts"
+  },
+  "dependencies": {
+    "@gladoffice/pptx-engine": "*",
+    "@gladoffice/zip-gate": "*",
+    "fast-xml-parser": "^5.3.4",
+    "jszip": "^3.10.1",
+    "utif2": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.21.0",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.11"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
+}
