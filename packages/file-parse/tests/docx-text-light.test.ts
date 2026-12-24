@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { docxToText } from '../src/docx'
@@ -5,7 +7,7 @@ import { docxToText } from '../src/docx'
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 // entity-decoded characters, built from code points so the source stays ASCII
 const CJK = String.fromCodePoint(0x4e2d)
-const WINGDING = String.fromCodePoint(0xf0e0)
+const WINGDING = String.fromCodePoint(0x21e8)
 const MC = 'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
 
 async function docx(

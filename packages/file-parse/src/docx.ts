@@ -4,6 +4,7 @@ import JSZip from 'jszip'
 import { XMLParser } from 'fast-xml-parser'
 import { assertZipInflatesWithinLimits, assertZipWithinLimits } from '@gladoffice/docx-engine'
 import { resolveTarget } from './opc'
+import { addOtherText } from './glad/other-text'
 
 export interface DocxTextOptions {
   /** stop once this many characters have been collected (the caller slices anyway) */
@@ -25,6 +26,7 @@ export async function docxToText(bytes: Uint8Array, opts: DocxTextOptions = {}):
   const zip = await JSZip.loadAsync(bytes)
   assertZipWithinLimits(zip)
   const docPath = await mainDocumentPath(zip)
+  if (docPath) await addOtherText(zip, docPath)
   const documentXml = docPath ? await zip.file(docPath)?.async('string') : undefined
   if (!documentXml) throw new Error('docx: main document part not found')
   const dir = docPath!.slice(0, docPath!.lastIndexOf('/') + 1)
