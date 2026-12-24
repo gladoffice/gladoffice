@@ -126,6 +126,7 @@ import {
   type DefinedNamesState,
 } from './xlsx-defined-names'
 import { applyDvRules, type DvCellArea, type DvWireRule } from './xlsx-dv'
+import { sharedStringTexts } from '../glad/shared-strings'
 import { sparklinesOfCopy } from '../glad/sheet-copy'
 import { moveSheetNotes } from '../glad/move-notes'
 import { dropUnnamedPeople } from '../glad/threads'
@@ -3604,11 +3605,7 @@ export async function readSharedStrings(source: EntrySource): Promise<readonly s
 }
 
 export function parseSharedStringsXml(xml: string): string[] {
-  return [...xml.matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g)].map((itemMatch) =>
-    [...(itemMatch[1] ?? '').matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)]
-      .map((textMatch) => decodeCellText(textMatch[1] ?? ''))
-      .join(''),
-  )
+  return sharedStringTexts(xml, decodeCellText)
 }
 
 /** Cell addresses outside the Excel grid cannot exist in a valid file; skip them. Exported for tests. */

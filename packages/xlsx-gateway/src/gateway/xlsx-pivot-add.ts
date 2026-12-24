@@ -27,6 +27,7 @@ import {
   resolveRelTarget,
   type MutablePackage,
 } from './xlsx-drawing-add'
+import { sharedStringTexts } from '../glad/shared-strings'
 import { PartNames } from '../glad/xlsx-part-names'
 import { parseSheetElements } from './xlsx-sheets'
 import { StylesheetEditor } from './xlsx-styles'
@@ -321,11 +322,7 @@ type SourceValue = string | number | null
 async function readPivotSharedStrings(pkg: MutablePackage): Promise<readonly string[]> {
   if (!(await pkg.has('xl/sharedStrings.xml'))) return []
   const xml = await pkg.readText('xl/sharedStrings.xml')
-  return [...xml.matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g)].map((m) =>
-    [...(m[1] ?? '').matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)]
-      .map((tm) => decodePivotXmlEntities(tm[1] ?? ''))
-      .join(''),
-  )
+  return sharedStringTexts(xml, decodePivotXmlEntities)
 }
 
 function decodePivotXmlEntities(s: string): string {
