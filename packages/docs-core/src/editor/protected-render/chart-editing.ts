@@ -30,6 +30,12 @@ export function wireChartEditing(
   const valueCells = targets.filter((target) => target.matches('.doc-chart-val'))
   // the reader stays out of Docs' first open: a chart's values are edited once it is there
   let numbers: typeof import('@gladoffice/platform/typed-number') | undefined
+  // read as it is typed: a later Region reads the same text as another number
+  const typed = new Map<HTMLElement, number | null>()
+  for (const cell of valueCells)
+    cell.addEventListener('input', () =>
+      typed.set(cell, numbers?.readTypedNumber(protectedText(cell)) ?? null),
+    )
   /** the values as the Region writes them, in place of a typed text that is no number too */
   const showValues = () => {
     const model = getNode().attrs.chartDisplay as ChartDisplay | null
@@ -71,14 +77,14 @@ export function wireChartEditing(
       const s = parseInt(name.dataset.ser ?? '', 10)
       if (next.series[s]) next.series[s].name = protectedText(name).trim()
     }
-    for (const cell of valueCells) {
+    for (const [cell, value] of typed) {
       const s = parseInt(cell.dataset.ser ?? '', 10)
       const c = parseInt(cell.dataset.val ?? '', 10)
       const ser = next.series[s]
-      if (!ser || c < 0 || c >= ser.values.length) continue
       // unparseable input keeps the original number instead of corrupting the cache
-      ser.values[c] = numbers?.readTypedNumber(protectedText(cell)) ?? ser.values[c]!
+      if (value !== null && ser && c >= 0 && c < ser.values.length) ser.values[c] = value
     }
+    typed.clear()
     if (JSON.stringify(next) === JSON.stringify(model)) return
     const pos = getPos()
     if (typeof pos !== 'number') return

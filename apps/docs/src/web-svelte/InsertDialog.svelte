@@ -92,11 +92,13 @@
   let chartKind = $state<NewChart['kind']>('bar')
   let title = $state(untrack(() => t('ribbonChartTitlePh')))
   let categories = $state(untrack(() => [1, 2, 3].map((n) => t('ribbonCategoryN', { n }))))
+  // read as it is typed: a later Region reads the same text as another number
+  const typed = (text: string) => ({ text, value: readTypedNumber(text) })
   let notNumbers = $state(0)
   let series = $state(
     untrack(() => [
-      { name: t('ribbonSeriesN', { n: 1 }), values: ['4', '6', '5'] },
-      { name: t('ribbonSeriesN', { n: 2 }), values: ['2', '5', '7'] },
+      { name: t('ribbonSeriesN', { n: 1 }), values: ['4', '6', '5'].map(typed) },
+      { name: t('ribbonSeriesN', { n: 2 }), values: ['2', '5', '7'].map(typed) },
     ]),
   )
   const dialogTitle = $derived(
@@ -249,7 +251,7 @@
     else if (kind === 'chart') {
       notNumbers = series
         .flatMap((s) => s.values)
-        .filter((text) => text.trim() && readTypedNumber(text) === null).length
+        .filter(({ text, value }) => text.trim() && value === null).length
       if (notNumbers) return
       const spec: NewChart = {
         kind: chartKind,
@@ -257,7 +259,7 @@
         categories: [...categories],
         series: series.map((s) => ({
           name: s.name,
-          values: s.values.map(readTypedNumber),
+          values: s.values.map(({ value }) => value),
         })),
       }
       const display: ChartDisplay = {
@@ -405,11 +407,12 @@
                   aria-label={t('ribbonSeriesN', { n: index + 1 })}
                   bind:value={row.name}
                 /></th
-              >{#each row.values as _value, column (column)}<td
+              >{#each row.values as cell, column (column)}<td
                   ><input
                     aria-label={`${row.name}: ${categories[column]}`}
                     inputmode="decimal"
-                    bind:value={row.values[column]}
+                    value={cell.text}
+                    oninput={(event) => (row.values[column] = typed(event.currentTarget.value))}
                   /></td
                 >{/each}</tr
             >{/each}</tbody
@@ -420,14 +423,14 @@
       <button
         onclick={() => {
           categories.push(t('ribbonCategoryN', { n: categories.length + 1 }))
-          for (const row of series) row.values.push('')
+          for (const row of series) row.values.push(typed(''))
         }}>{t('ribbonChartAddCategory')}</button
       ><button
         disabled={chartKind === 'pie'}
         onclick={() =>
           series.push({
             name: t('ribbonSeriesN', { n: series.length + 1 }),
-            values: categories.map(() => ''),
+            values: categories.map(() => typed('')),
           })}>{t('ribbonChartAddSeries')}</button
       >
     </div>

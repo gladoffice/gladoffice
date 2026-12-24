@@ -463,6 +463,8 @@ it('Docs Svelte Insert Chart reads the values as the Region writes them, in ever
   const numbers = view.target.querySelectorAll<HTMLInputElement>('td input')
   input(numbers[0]!, '1.234,5')
   input(numbers[1]!, '2,5')
+  // the Region while it was typed counts, not the one at Insert
+  localStorage.setItem('gladoffice.ui.region', 'US')
   view.button('ribbonInsert').click()
   await tick()
   const chart = view.owner.state.doc.child(1).attrs.genChart

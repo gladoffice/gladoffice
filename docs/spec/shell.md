@@ -3942,7 +3942,8 @@ keep their own controls in the top bar.
     numbers are read, and shown, with the region's separators by the reader Sheets uses
     (`@gladoffice/platform/region-number`: whole or not at all, with a currency sign, a
     percent or brackets), in any script's digits. In Germany `1.234,50` is 1234.5 and `1.5`
-    is no number. A text that is none is never guessed at: the dialogs say how many cells held
+    is no number. A text is read by the region of the moment it is typed, and a cell nobody
+    typed in keeps its number, whatever the region is when the document is saved. A text that is none is never guessed at: the dialogs say how many cells held
     one, and a Docs chart cell shows its number again.
 
   Acceptance (`packages/platform/tests/region.test.ts`): `a typed or pasted number is read as
