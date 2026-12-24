@@ -170,6 +170,12 @@ says "Pictures from other sites were pasted as links." Finding (2026-10-15): the
 document itself never loaded them (clipboard HTML is parsed in an inert document and
 only the schema's attributes reach the page), but they vanished without a word.
 
+**Word's pictures.** Word copies a picture as its bitmap beside HTML that names a temporary
+file of its own (`file:`), which no page can read. HTML of nothing but such pictures pastes
+the bitmap, on an empty line too (`apps/docs/tests/paste-word-picture.test.ts`: `a picture
+copied from Word pastes on a line with "<text>"`). Known limit: in HTML of text and pictures
+together the pictures are lost, as the clipboard holds no bitmap for them.
+
 **Text fields.** A table cell inside a nested table, a chart's title and labels, a
 table of contents' title and page numbers, a field's text and other cells edited in
 place are `contenteditable` fields outside the editor's own paste handling; the

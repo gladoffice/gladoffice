@@ -264,13 +264,14 @@ export function createDocumentEditor(
               /* unparseable html: treat as not-an-image copy */
             }
           }
-          // remote-only: in-app data: copies carry data-image-meta and must keep
+          // a site's address, or the temporary file Word names beside the bitmap it copies.
+          // Not data: in-app copies carry data-image-meta and must keep
           // going through the DocProtected parse rules (size/align/wrap round-trip
           // preserved); only web copies divert to bitmap/fetch handling
           const imageOnlyHtml =
             htmlImgSrcs.length > 0 &&
             !htmlHasText &&
-            htmlImgSrcs.every((src) => /^https?:\/\//i.test(src))
+            htmlImgSrcs.every((src) => /^(https?|file):\/\//i.test(src))
           // pasting block HTML onto an empty paragraph: replace wholesale (ProseMirror's default
           // first-block merge would demote headings to body text; Word keeps the source block format on empty paragraphs)
           const { $from: fromPosition, empty: selEmpty } = view.state.selection
