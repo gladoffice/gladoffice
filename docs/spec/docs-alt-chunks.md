@@ -43,8 +43,8 @@ cannot screenshot elements.
   into native content on save, as Word does on every save: each of its surviving
   blocks is written as ordinary paragraphs and tables, and the `w:altChunk` element
   is not written. Lists the chunk defined are added to the numbering part. The chunk
-  part and its relationship stay in the package, unreferenced (removing them would
-  need an engine change; Word ignores them).
+  part and its relationship go: what was deleted from the chunk must not stay in the
+  file (docs-source-roundtrip.md).
 
 Acceptance criteria:
 
