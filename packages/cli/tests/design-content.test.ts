@@ -288,6 +288,12 @@ describe('design template tools', () => {
       expect(valueless.json().message).toMatch(/needs a value/)
     }
     expect(await texts(file)).toEqual(own)
+    // the user's own title on the first page, beside the template's sample words
+    const edited = (await readGladFile(file)) as {
+      pages: { elements: { role?: string; text?: string }[] }[]
+    }
+    edited.pages[0]!.elements.find((e) => e.role === 'title')!.text = 'Solar for every roof'
+    await writeGladFile(file, edited)
     const laid = await run([
       'design',
       'apply-template',
@@ -304,9 +310,11 @@ describe('design template tools', () => {
     expect(laid.code, laid.stdout).toBe(0)
     expect(laid.json().detail).toMatchObject({ layout: true, page: 0 })
     expect(await pagesOf()).toBe(2)
-    // the words stay (on the page or in its notes)
-    const now = [...(await texts(file)), ...(await notes(file))].join('\n')
-    for (const t of own.filter((text) => text.trim())) expect(now).toContain(t)
+    // the user's words stay, the samples go with their template
+    const now = await texts(file)
+    expect(now.filter((t) => t === 'Solar for every roof')).toHaveLength(1)
+    expect(now).not.toContain('Atelier Alberta')
+    expect(await pagesOf()).toBe(2)
     // a page the template has not
     const wrong = await run([
       'design',
