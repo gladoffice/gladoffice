@@ -20,7 +20,7 @@ const inOrder = (ranges: readonly Area[]) =>
   [...ranges].sort((a, b) => a.startRow - b.startRow || a.startColumn - b.startColumn)
 
 /** The cell the grid counts from. */
-export const gridCell = (ranges: readonly Area[]): Area => ownCell('validation', inOrder(ranges))
+const gridCell = (ranges: readonly Area[]): Area => ownCell('validation', inOrder(ranges))
 
 function writtenFor<T extends object>(cell: Area, content: T, origin: Area): T {
   const { subType, value } = content as Content

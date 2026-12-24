@@ -5,6 +5,7 @@ import { createEditJournal } from '../src/renderer/edit-journal'
 import { describe, expect, it } from 'vitest'
 
 import {
+  isWholeInGrid,
   lazyFileSheetId,
   lazySheetMeta,
   type LazyWorkbookState,
@@ -39,6 +40,18 @@ describe('stream aliases for sheets duplicated while streaming', () => {
     // the copy's own structural ops shift its extent, not the source's
     expect(lazySheetScreenExtent(s, 'dup-2')).toEqual({ rows: 1205, columns: 120 })
     expect(lazySheetScreenExtent(s, 'file-a')).toEqual({ rows: 1200, columns: 120 })
+  })
+
+  it('is never whole in the grid, so its cells are not sorted or moved, unlike a sheet made here', () => {
+    const s = state([['dup-1', 'file-a']])
+    s.editJournal.sheets.added.set('dup-1', { name: 'Copy' }).set('made', { name: 'Made' })
+    const whole = (formulaMode: boolean, preloadComplete: boolean) =>
+      ['file-a', 'dup-1', 'made'].map((id) =>
+        isWholeInGrid({ ...s, formulaMode, flags: { preloadComplete, preloadRunning: false } }, id),
+      )
+    expect(whole(true, false)).toEqual([false, false, true])
+    expect(whole(false, true)).toEqual([false, false, true])
+    expect(whole(true, true)).toEqual([true, false, true])
   })
 
   it('tolerates a state without the alias map', () => {

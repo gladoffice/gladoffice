@@ -203,6 +203,13 @@ export function lazyFileSheetId(state: LazyWorkbookState, sheetId: string): stri
   return current
 }
 
+/// Whether the grid has every cell of the sheet with its formula: a sheet made here, or a fully
+/// loaded one. A copy made of a sheet still loading is read by its window for good.
+export const isWholeInGrid = (state: LazyWorkbookState, sheetId: string): boolean =>
+  !state.streamAliases?.has(sheetId) &&
+  (state.editJournal.sheets.added.has(sheetId) ||
+    (state.formulaMode && state.flags.preloadComplete))
+
 /// Whether the sheet has charts, pictures or shapes, the file's or this session's: its
 /// duplicate shows none before it is saved and opened again, then the file's.
 export function holdsVisuals(state: LazyWorkbookState, sheetId: string): boolean {

@@ -28,7 +28,7 @@ const FORMULA_ELEMENTS = new Set([
   'totalsRowFormula',
 ])
 
-export type FormulaLocationKind = 'formula' | 'location'
+type FormulaLocationKind = 'formula' | 'location'
 
 /// Every place a worksheet, table, chart or drawing part keeps formula text, through `edit`:
 /// elements named f in any prefix (<f>, <xm:f> of x14 validation, formatting and

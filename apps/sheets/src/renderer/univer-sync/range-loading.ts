@@ -367,7 +367,9 @@ async function rangeReadEnded(
 
 /// A full preload owns what the grid holds, while it runs and ever after: a window that evicted the
 /// one before would blank cells formulas read, and its smaller range would have them read again.
-const ownsAllCells = ({ flags }: LazyWorkbookState) => flags.preloadRunning || flags.preloadComplete
+/// It reads the file's sheets only, not a copy made meanwhile.
+const ownsAllCells = ({ flags, streamAliases }: LazyWorkbookState, sheetId: string) =>
+  !streamAliases?.has(sheetId) && (flags.preloadRunning || flags.preloadComplete)
 
 /// A range already on its way is not read twice: a scroll returns at once, `waitForRunning`
 /// (the opening) waits for that read, and `waitForRequestedRange` then reads what it left out.
@@ -395,7 +397,8 @@ export async function loadRange(
   if (
     !isRetry &&
     loaded &&
-    (state.flags.preloadComplete || containsRange(loaded, range)) &&
+    ((state.flags.preloadComplete && ownsAllCells(state, sheetId)) ||
+      containsRange(loaded, range)) &&
     !state.decorationsPendingSheets.has(sheetId)
   ) {
     return
@@ -440,7 +443,7 @@ export async function loadRange(
       // resident in Univer and can grow the renderer past 2 GiB.
       patchWorksheetRange(
         worksheet,
-        ownsAllCells(state) ? undefined : loaded,
+        ownsAllCells(state, sheetId) ? undefined : loaded,
         range,
         [],
         state.file.styles,
@@ -457,7 +460,7 @@ export async function loadRange(
         undefined,
         hiddenRowsInfo(state, sheetId),
       )
-      if (!ownsAllCells(state)) state.loadedRanges.set(sheetId, range)
+      if (!ownsAllCells(state, sheetId)) state.loadedRanges.set(sheetId, range)
       return
     }
     const availableEndRow =
@@ -474,7 +477,7 @@ export async function loadRange(
         recordHiddenFileRows(state, sheetId, mapped.screen.rows, availableRange)
         patchWorksheetRange(
           worksheet,
-          ownsAllCells(state) ? undefined : alreadyLoaded,
+          ownsAllCells(state, sheetId) ? undefined : alreadyLoaded,
           availableRange,
           state.formulaMode
             ? degradeCostlyFormulas(state, sheetMeta.name, mapped.screen.cells)
@@ -493,7 +496,7 @@ export async function loadRange(
           inheritedWrapLookup(state.file.styles, mapped.screen.rows, sheetMeta.columnWidths),
           hiddenRowsInfo(state, sheetId),
         )
-        if (!ownsAllCells(state)) state.loadedRanges.set(sheetId, availableRange)
+        if (!ownsAllCells(state, sheetId)) state.loadedRanges.set(sheetId, availableRange)
         patchedRange = availableRange
         // Partial recalc windows follow the user: far outside the anchored
         // window the grid would show raw (possibly poisoned) file cache —
@@ -838,7 +841,8 @@ export function recordHyperlinks(
   hyperlinks: WorkbookRangeResult['hyperlinks'],
 ): void {
   // all are read by then, and read again they would be back where cells since moved from
-  if (state.flags.preloadComplete || hyperlinks.length === 0) return
+  if ((state.flags.preloadComplete && ownsAllCells(state, sheetId)) || hyperlinks.length === 0)
+    return
   let targets = state.hyperlinkTargets.get(sheetId)
   if (!targets) {
     targets = new Map()

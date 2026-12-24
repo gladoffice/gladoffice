@@ -2968,6 +2968,11 @@ saves its drawing and undoes`;
   - A block cut out of a sheet that is deleted later still comes from the opened file: the
     sheet is replayed and then left out. For a copy made in the session that is the sheet it
     was copied from.
+  - Cells are sorted and moved only where the grid has all of them: on a sheet made here and on
+    one fully loaded. A copy made of a sheet still loading has the rows loaded then and reads
+    the others from the file as they come into view, so it stays without both until the file is
+    opened again (`apps/sheets/tests/stream-alias.test.ts`:
+    `is never whole in the grid, so its cells are not sorted or moved, unlike a sheet made here`).
     Acceptance (`apps/sheets/tests/formula-model.test.ts`):
     `a run of edits saves every formula and value where it belongs` (random runs against an
     oracle that shares no code with the app; `SEEDS` and `FROM` run more by hand),

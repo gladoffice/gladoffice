@@ -13,6 +13,7 @@ import {
   journalSuppression,
   holdsVisuals,
   inheritDuplicateFileState,
+  isWholeInGrid,
   lazySheetMeta,
   type UniverRuntime,
   type LazyWorkbookState,
@@ -789,7 +790,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       // streamed data would silently produce wrong results, and in
       // value mode a rewrite would detach formula cells from their
       // sidecar-held formulas — those stay gated on formula mode.
-      if (!isFilter && !isAddedSheet && (!state.formulaMode || !state.flags.preloadComplete)) {
+      if (!isFilter && !isWholeInGrid(state, subUnitId ?? '')) {
         event.cancel = true
         setMessage(t('appNeedFullLoadSort'))
         return
