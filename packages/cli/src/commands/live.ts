@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
+import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { VERSION } from '../cli'
 import { resolveInput } from '../fs'
 import {
   exportToPath,
-  liveClientName,
   liveStatus,
   LiveSession,
   openPath,
+  refused,
   saveToPath,
   type JsonObject,
 } from '../live/ops'
@@ -36,10 +37,21 @@ const SUBCOMMANDS: [string, string, string][] = [
     '<tab> <format> <path> [--options json]',
     "write an export or converted copy of the tab (--options: the export dialog's, as document_export takes them)",
   ],
-  ['inspect', '<tab>', "the tab's AI context: its own tools, text and selection"],
-  ['run', '<tab> <tool> <json>', "run one of the tab's tools (from inspect) with its input"],
+  [
+    'inspect',
+    '<tab>',
+    "the tab's AI context: its own tools, text and selection, and a `look` for the next `live run`",
+  ],
+  [
+    'run',
+    '<tab> <tool> <json> [--look id]',
+    "run one of the tab's tools (from inspect) with its input; an edit needs the `look` of what you read last (every run answers with one)",
+  ],
   ['call', '<tool> [json]', 'call any workspace control tool (from tools) with its input'],
 ]
+
+/** The calls that read or edit a document as an AI (docs/spec/agent-rpc.md, Places). */
+const LOOKS = ['tab_inspect', 'tab_execute']
 
 const CLIENT = 'gladoffice CLI'
 const USAGE = SUBCOMMANDS.map(([name, args]) => `live ${name}${args ? ` ${args}` : ''}`).join(' | ')
@@ -76,6 +88,12 @@ export const liveCommand: CommandDef = {
         "open: another editor of the file's Open with choices, such as docs for a .md file",
     },
     {
+      name: 'look',
+      value: 'id',
+      description:
+        'run, call: the `look` of the `live inspect` or `live run` you read last; an edit is refused when the user changed something after it',
+    },
+    {
       name: 'options',
       value: 'json',
       description:
@@ -106,6 +124,10 @@ export const liveCommand: CommandDef = {
         throw new CliError(EXIT.usage, `--${flag} applies to \`live ${verb}\``, undefined, {
           reason: 'invalid_argument',
         })
+    if (flagBool(args, 'look') && sub !== 'run' && sub !== 'call')
+      throw new CliError(EXIT.usage, '--look applies to `live run` and `live call`', undefined, {
+        reason: 'invalid_argument',
+      })
     const app = flagString(args, 'app')
     if (sub === 'status') return output(await liveStatus(ctx.env, app), args)
     const need = (count: number) => {
@@ -118,20 +140,24 @@ export const liveCommand: CommandDef = {
     }
     need({ tools: 0, tabs: 0, open: 1, save: 2, export: 3, inspect: 1, run: 3, call: 2 }[sub]!)
     // `--editor=` would otherwise read as no flag and open in the default editor
-    for (const name of ['editor', 'options'])
+    for (const name of ['editor', 'options', 'look'])
       if (flagString(args, name) === '')
         throw new CliError(EXIT.usage, `--${name} needs a value`, undefined, {
           reason: 'invalid_argument',
         })
     const page = flagString(args, 'page-id')
+    const tool = { inspect: 'tab_inspect', run: 'tab_execute', call: rest[0]! }[sub]
+    // each command is a connection of its own: what one AI has read goes from command to command
+    // by this token, and never to another AI of the same computer
+    const look = tool && LOOKS.includes(tool) ? (flagString(args, 'look') ?? newLook()) : undefined
     const session = await LiveSession.start(ctx.env, {
       ...(app ? { app } : {}),
       ...(page ? { pageId: page } : {}),
-      // one token: what `live inspect` read, the next command's `live run` may edit
-      client: { name: CLIENT, version: VERSION, token: liveClientName(ctx.env, CLIENT) },
+      client: { name: CLIENT, version: VERSION, ...(look ? { token: look } : {}) },
     })
     try {
-      return output(await perform(session, sub, rest, args, ctx), args)
+      const answer = await perform(session, sub, rest, args, ctx)
+      return output(look ? { ...(answer as JsonObject), look } : answer, args)
     } finally {
       session.close()
     }
@@ -188,12 +214,23 @@ async function perform(
     }
     case 'inspect':
       return session.value('tab_inspect', { tabId: a })
-    case 'run':
-      return session.value('tab_execute', { tabId: a, tool: b, input: jsonArg(c, ctx) })
+    case 'run': {
+      const input = { tabId: a, tool: b, input: jsonArg(c, ctx) }
+      const reply = await session.call('tab_execute', input)
+      if (reply.ok) return reply.value
+      throw refused(
+        reply,
+        reply.code === 'stale' && !flagString(args, 'look')
+          ? `run \`gladoffice live inspect ${a}\` and pass its look: --look <id>`
+          : undefined,
+      )
+    }
     default:
       return session.value(a, b === undefined ? {} : jsonArg(b, ctx))
   }
 }
+
+const newLook = () => randomUUID().slice(0, 8)
 
 /** A JSON object argument, or `@file` holding one. */
 function jsonArg(text: string, ctx: CommandContext): JsonObject {

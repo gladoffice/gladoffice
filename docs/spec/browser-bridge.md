@@ -77,8 +77,8 @@ contract.
 - **`client.token`.** Optional, 1 to 128 characters without control characters: the
   run token an agent host gave the AI panel's MCP server (`GLADOFFICE_LIVE_TOKEN`;
   docs/spec/ai-acp.md, The approval prompt). The CLI's live client sends it when that
-  variable is set; else its one-shot commands send their client name, and the MCP server
-  none. Sessions with one token are one reader of the documents (agent-rpc.md, Places); it
+  variable is set; else a one-shot command that reads or edits a document sends its `look`
+  (below, CLI), and the MCP server none. Sessions with one token are one reader of the documents (agent-rpc.md, Places); it
   allows nothing. Only the page reads it; it is never shown or stored.
 - **Reasons.** `bye`: `disconnect` (the user pressed Disconnect, or the client quits),
   `closed` (the socket client went away), `page-closed`, `unsupported-version`,
@@ -346,14 +346,19 @@ the page is still loading`).
   `live open <path> [--editor kind]` (File › Open with), `live save <tab> <path> [--format f]` (`document_save`, or
   `document_save_as` with `--format`), `live export <tab> <format> <path> [--options json]`
   (the export dialog's choices, as `document_export` takes them),
-  `live inspect <tab>`, `live run <tab> <tool> <json>`, `live call <tool> [json]`
+  `live inspect <tab>`, `live run <tab> <tool> <json> [--look id]`, `live call <tool> [json]`
   (any control tool, its input as JSON; `@file` reads the JSON from a file); options
   `--app <kind|pid>` and `--page-id <id>`. They print the control's answer (with
   `--json`, the CLI's usual envelope with the answer under `detail`). Each invocation
   is one session named `gladoffice CLI` (asked once per page load) that ends with
-  `bye { reason: 'disconnect' }`; all send the same `client.token`, so a `live run` may edit
-  what a `live inspect` before it read ([agent-rpc.md](agent-rpc.md), Places). Each
-  `live run` is its own AI run, undone with
+  `bye { reason: 'disconnect' }`. An AI edits only what it has seen
+  ([agent-rpc.md](agent-rpc.md), Places), and the session is a new one with every command, so
+  `live inspect` answers with a random `look`, which `live run --look <id>` (and
+  `live call tab_execute`) sends as `client.token`; the answer of every run carries it for the next
+  one. An edit without it is refused with that hint, and two AIs on one computer never share what
+  one of them read (`live inspect gives a look, live run takes it and gives the next, and no two
+readers share one`). The process that ran the command is no identity: agents start a new shell for
+  each. Each `live run` is its own AI run, undone with
   `tab_undo_run` or the editor's Undo. A refused call exits 1 with the control's own code under
   `detail.app_code` (code `live_refused`); no endpoint, a declined `hello` or a lost
   connection is `live_unavailable` (exit 4, `detail.needs: "app"`). The MCP `live_*` tools

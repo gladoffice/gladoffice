@@ -23,12 +23,12 @@ import { listEndpoints } from '@gladoffice/bridge-protocol/node'
 export type JsonObject = { [key: string]: Json }
 
 /** A refused control call: the control's own code goes to `detail.app_code`. */
-export function refused(reply: Extract<Reply, { ok: false }>): CliError {
+export function refused(reply: Extract<Reply, { ok: false }>, suggestion?: string): CliError {
   return new CliError(
     EXIT.usage,
     reply.message,
     { app_code: reply.code },
-    { reason: 'live_refused' },
+    { reason: 'live_refused', ...(suggestion ? { suggestion } : {}) },
   )
 }
 

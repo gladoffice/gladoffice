@@ -305,26 +305,34 @@ test('the real CLI works in the page through the real relay and the extension', 
     const { tabId } = (await created) as { tabId: string }
     expect(tabId).toEqual(expect.any(String))
 
-    // each command is a new connection of an allowed client: no prompt this time, and one
-    // inspect serves the runs after it, until the person types (agent-rpc.md, Places)
-    const write = (text: string) =>
-      live('run', tabId, 'text_apply', JSON.stringify({ ops: [{ op: 'insert', line: 1, text }] }))
+    // each command is a new connection of an allowed client: no prompt this time, and the look
+    // of one inspect serves the runs after it, until the person types (agent-rpc.md, Places)
+    const write = (text: string, ...look: string[]) => {
+      const ops = [{ op: 'insert', line: 1, text }]
+      return live('run', tabId, 'text_apply', JSON.stringify({ ops }), ...look)
+    }
+    const looked = async (command: Promise<unknown>) => [
+      '--look',
+      ((await command) as { look: string }).look,
+    ]
+    const other = await looked(live('inspect', tabId))
+    // what another AI of this computer has read is none of this one's
     await expect(write('Blind')).rejects.toThrow('You have not looked at the document yet')
-    await live('inspect', tabId)
-    await write('From the CLI')
-    await write('Once more')
+    let look = await looked(live('inspect', tabId))
+    look = await looked(write('From the CLI', ...look))
+    await write('Once more', ...look)
+    await expect(write('Unseen', ...other)).rejects.toThrow('From the CLI')
     const text = (await editor(page, 'code')).locator('.cm-content')
     await expect(text).toContainText('Once more')
     await expect(text).toContainText('From the CLI')
     await text.click()
     await page.keyboard.type('Typed by hand')
     await expect(text).toContainText('Typed by hand')
-    await expect(write('Over it')).rejects.toThrow('Typed by hand')
-    await live('inspect', tabId)
-    await write('After a look')
+    await expect(write('Over it', ...look)).rejects.toThrow('Typed by hand')
+    await write('After a look', ...(await looked(live('inspect', tabId))))
     await expect(text).toContainText('After a look')
     await expect(text).toContainText('Typed by hand')
-    await expect(text).not.toContainText(/Blind|Over it/)
+    await expect(text).not.toContainText(/Blind|Unseen|Over it/)
     const tabs = (await live('tabs')) as { tabs: { id: string; dirty: boolean }[] }
     expect(tabs.tabs).toContainEqual(expect.objectContaining({ id: tabId, dirty: true }))
     // each command was one connection: the indicator goes when it ends

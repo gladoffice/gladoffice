@@ -655,8 +655,8 @@ user allows the connection once per page load.
 gladoffice live status                                  # running apps and their tabs
 gladoffice live tabs                                    # tabs_list
 gladoffice live open ~/Reports/Q3.docx                  # open a file of this computer
-gladoffice live inspect t1                              # the tab's own tools and text
-gladoffice live run t1 apply_ops '{"ops":[]}'           # one of the tab's tools
+gladoffice live inspect t1                              # the tab's own tools and text, and a look
+gladoffice live run t1 apply_ops '{"ops":[]}' --look 5f0c21ab   # one of the tab's tools
 gladoffice live save t1 ~/Reports/Q3.docx               # write it; the tab is saved
 gladoffice live save t1 ~/Reports/Q3.odt --format odt   # a copy in another format
 gladoffice live export t1 pdf ~/Reports/Q3.pdf
@@ -671,6 +671,12 @@ arguments may be `@file`. A refused call exits 1 with code `live_refused` and th
 app's own code in `detail.app_code`; no running app, a declined connection or a closed
 tab is `live_unavailable` (exit 4). The MCP `live_*` tools answer the same envelope. Each command is one connection, so each `live run` is its
 own undo group (`tab_undo_run`).
+
+An AI edits only what it has seen. `live inspect` answers with a `look`, and an edit by `live run`
+needs it: `--look <id>`. Every `live run` answers with the look for the next one, so a chain of
+runs needs one inspect. When the user changes something in between, the edit is refused and says
+what changed: read it (a run of a reading tool with the same look), then edit. Two AIs on one
+computer each have their own look.
 
 `GLADOFFICE_LIVE_APP`, `GLADOFFICE_LIVE_PAGE` and `GLADOFFICE_LIVE_CLIENT` are the
 defaults of `--app`, `--page-id` (and `live_connect`'s) and the client name the user
