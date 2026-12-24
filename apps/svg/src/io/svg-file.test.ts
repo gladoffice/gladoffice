@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { bone, group, makeProject, rect } from '../bones/testing'
 import { PERSON } from '../library/testing'
 import { createDefaultProject, createRect } from '../model/factories'
+import { MAX_LEVELS } from '../model/levels'
 import type { Project } from '../model/types'
 import {
   GLADOFFICE_SVG_NAMESPACE,
@@ -203,6 +204,29 @@ describe('SVG file format', () => {
     expect(() =>
       readSvgFile('<svg xmlns="http://www.w3.org/2000/svg"><g></svg>', 'cut.svg'),
     ).toThrow(/Unable to import SVG/)
+  })
+
+  it('groups nested as deep as an import reads open and save, one more is refused with a sentence', () => {
+    // the root and the shape are levels too
+    const nested = (groups: number) =>
+      `<svg xmlns="http://www.w3.org/2000/svg"><rect/>${'<g>'.repeat(groups)}<rect id="in" width="4" height="4"/>${'</g>'.repeat(groups)}</svg>`
+    const { project } = readSvgFile(nested(MAX_LEVELS - 2), 'deep.svg')
+    expect(Object.keys(project.nodes)).toHaveLength(MAX_LEVELS)
+    // a deeper one saved by an earlier version still opens from its model
+    const outer = group('outer', project.rootIds, {})
+    const saved = serializeSvgFile({
+      ...project,
+      nodes: { ...project.nodes, outer },
+      rootIds: ['outer'],
+    })
+    expect(readSvgFile(saved, 'deep.svg')).toMatchObject({
+      fromMetadata: true,
+      markupDiffers: false,
+    })
+    for (const groups of [MAX_LEVELS - 1, 2_000])
+      expect(() => readSvgFile(nested(groups), 'deep.svg')).toThrow(
+        `nested more than ${MAX_LEVELS} levels`,
+      )
   })
 
   it('imports an SVG from elsewhere', () => {

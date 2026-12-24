@@ -20,12 +20,11 @@ import type {
 } from '../types'
 import { withBackgroundMusic } from '../media/backgroundMusic'
 import { setParagraphs } from '../text/runs'
-import { createDocument, createPage, cloneElements, UNTITLED_DESIGN } from '../utils/factory'
+import { createPage, cloneElements, UNTITLED_DESIGN } from '../utils/factory'
 import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { deleteComment } from '../utils/comments'
 import { clamp, onDevicePixels } from '../utils/geometry'
-import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizeDocument } from '../utils/resize'
 import { amended } from './edit-stamp'
 import { stackAdded } from './stack'
@@ -33,7 +32,7 @@ import { copiedSlides, copySlides, pastedPages } from './slideClipboard'
 import { copiedElements, copyElements } from './shared-copy'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
-import { findContainer, findElement, forEachElement, pageHeight, replacePage } from '../utils/pages'
+import { findContainer, findElement, pageHeight, replacePage } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
 import { withMasters } from '../masters/derive'
@@ -88,20 +87,14 @@ import { arrangeHoneycomb, readingOrder } from '../utils/honeycomb'
 import { fixPositions } from '../utils/ungroup'
 import { provideCanvasHost } from '../components/canvas/host'
 import { designedCount, StandardPagesStore, withoutGenerated } from './standard-pages'
+import { endGestures } from './end-gestures'
 import { sameTree } from './same-tree'
+import { HISTORY_LIMIT, Steps } from './steps.svelte'
 import { relaidOut } from './relaid-out'
 import type { MasterView } from './master-view'
 import { FIT_MARGIN, fitView, type FitMode } from './fit-view'
 
 export { findElement, relaidOut }
-
-const HISTORY_LIMIT = 100
-
-/** a step inside a text edit session: the document and the box's selection before it */
-interface TextStep {
-  doc: ArtboardDocument
-  selection: { id: string; start: number; end: number } | null
-}
 
 export { FIT_MARGIN, FIT_TIGHT_MARGIN, VIDEO_FIT_MARGIN, type FitMode } from './fit-view'
 export const MIN_ZOOM = 0.1
@@ -111,17 +104,11 @@ export type { ReorderOp }
 import type { PanelId } from './panel-id'
 
 export interface UpdateOpts {
-  /** part of an ongoing gesture — no new history entry */
+  /** part of an ongoing gesture, whose step it joins; without one it is a step of its own */
   transient?: boolean
   /** derived data sync (auto-height, natural aspect) — never makes history */
   noHistory?: boolean
   /** design ops' result: music fitted op by op (agent/settle.ts) */ settled?: boolean
-}
-
-function allIds(page: Page): Set<string> {
-  const ids = new Set<string>()
-  forEachElement(page, (el) => void ids.add(el.id))
-  return ids
 }
 
 let pasteCount = 0
@@ -131,11 +118,7 @@ let pasteCount = 0
  * state replaced on every change: unchanged pages and elements keep their identity and
  * only the parts of the UI that render a changed element update.
  */
-class EditorStore {
-  doc = $state.raw(createDocument({ width: 1080, height: 1080 }))
-  pageIndex = $state(0)
-  selection = $state.raw<string[]>([])
-  editingTextId = $state<string | null>(null)
+class EditorStore extends Steps {
   /** the table cell the table commands act on */
   tableCell = $state<{ tableId: string; row: number; col: number } | null>(null)
 
@@ -147,14 +130,6 @@ class EditorStore {
     const box = cellBoxes(table).find((b) => b.row === cell.row && b.col === cell.col)
     return box ? cellText(table, box) : null
   }
-  /** the in-place editor's selection as plain-text offsets; kept while the toolbar has focus */
-  textSelection = $state.raw<{ id: string; start: number; end: number } | null>(null)
-  /** bumps when the text being edited changes from outside its editing box (a style
-   * command), so the box re-renders its runs; typing never bumps it */
-  textRevision = $state(0)
-  croppingId = $state<string | null>(null)
-  /** the shape whose outline Edit Points is editing */
-  pointsId = $state<string | null>(null)
   zoom = $state(1)
   pan = $state.raw({ x: 0, y: 0 })
   /** on-screen canvas viewport size (px), kept current by the viewport */
@@ -162,16 +137,6 @@ class EditorStore {
   /** style captured by "Copy style", ready to paste */
   copiedStyle = $state.raw<CopiedStyle | null>(null)
   activePanel = $state<PanelId | null>(null)
-  snapLines = $state.raw<SnapLine[]>([])
-  past = $state.raw<ArtboardDocument[]>([])
-  future = $state.raw<ArtboardDocument[]>([])
-  /**
-   * The redo branches a new step threw away: an AI run's Undo run reads it, since the same
-   * history depth may then hold the user's step in place of the run's (agent/surface.ts)
-   */
-  branches = 0
-  /** unsaved changes flag for autosave */
-  dirty = $state(false)
   /**
    * A new document with content (a template, a style, a converted deck) that was never
    * saved: unsaved even before its first edit (docs/spec/shell.md, Quick access).
@@ -189,12 +154,9 @@ class EditorStore {
   )
 
   constructor() {
+    super()
     provideCanvasHost({ editor: this })
   }
-
-  /** snapshot taken at gesture start; it becomes an undo step in endGesture only if the
-   * gesture actually changed the document */
-  #gestureStart: ArtboardDocument | null = null
 
   /**
    * set by a video's timeline while it is open: places new video and audio elements on
@@ -209,68 +171,18 @@ class EditorStore {
    */
   soundToLane: ((media: MediaElement) => boolean) | null = null
 
-  /**
-   * The steps inside a text edit session (docs/spec/editors.md, Rich text): Ctrl/⌘+Z in the
-   * box steps back through them, newest first. The typing since the last style command is
-   * one step, each style command another. Once the session ends it is one undo step.
-   */
-  #textUndo: TextStep[] = []
-  #textRedo: TextStep[] = []
-  /** the newest text step is typing, which more typing joins */
-  #typing = false
-
-  /** a text step: the document and the selection in the box before it */
-  #textStep(): TextStep {
-    return { doc: this.doc, selection: this.textSelection }
-  }
-
-  /** a change to the text being edited, which was `before`: a new step, or typing joining one */
-  #textChanged(before: TextStep, typing: boolean) {
-    if (this.doc === before.doc) return
-    if (!typing || !this.#typing) this.#textUndo.push(before)
-    this.#textRedo = []
-    this.#typing = typing
-  }
-
-  /** step the text edit session back (or forward); false when it has no step there */
-  #textHistory(redo: boolean): boolean {
-    if (!this.editingTextId) return false
-    const step = (redo ? this.#textRedo : this.#textUndo).pop()
-    if (!step) return false
-    ;(redo ? this.#textUndo : this.#textRedo).push(this.#textStep())
-    this.doc = step.doc
-    this.textSelection = step.selection
-    this.#typing = false
-    this.dirty = true
-    // the editing box shows the restored runs and selection
-    this.textRevision++
-    return true
-  }
-
-  #clearTextHistory() {
-    this.#textUndo = []
-    this.#textRedo = []
-    this.#typing = false
-  }
-
-  /** Push the current doc onto past (unless mid-gesture), clear future */
-  #checkpoint() {
-    if (this.#gestureStart) return
-    this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), this.doc]
-    this.#dropFuture()
-  }
-
-  #dropFuture() {
-    if (this.future.length) this.branches++
-    this.future = []
-  }
-
   /** Mutate the document immutably via immer */
-  #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}) {
+  #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}, own = false): void {
     // fn's return value is dropped: immer would take a returned value as the new document
     let next = produce(this.doc, (draft) => {
       fn(draft)
     })
+    // a page command ends the open session first, as its own step (the AI's, apart, does not)
+    const ids = (doc: ArtboardDocument) => doc.pages.map((page) => page.id).join()
+    if (!opts.noHistory && this.session && this.gestureStart && ids(next) !== ids(this.doc)) {
+      endGestures(this)
+      return this.#mutate(fn, opts)
+    }
     // glued connector ends follow the elements they join: those of the changed elements only
     const route =
       next.pages[this.pageIndex] &&
@@ -296,28 +208,12 @@ class EditorStore {
     // a change the relayout undid (a measured text height below the box's minimum height)
     // is no change: a new document would redraw the canvas, which measures again, forever
     if (sameTree(next, this.doc)) return
-    if (!opts.noHistory && !opts.transient) this.#checkpoint()
-    this.doc = opts.noHistory
-      ? next
-      : produce(next, (draft) => {
-          // every edit gets its own stamp, even two in the same millisecond (saving compares them)
-          draft.updatedAt = Math.max(Date.now(), this.doc.updatedAt + 1)
-        })
-    // derived-data syncs (noHistory) shouldn't flip the unsaved indicator
-    if (!opts.noHistory) this.dirty = true
+    this.commit(next, !!opts.noHistory, own)
     this.standard.changed(!!opts.noHistory)
   }
 
   /** a website's standard pages (docs/spec/editors/website-app.md, Standard pages) */
   readonly standard = new StandardPagesStore(this)
-
-  #clearModes() {
-    this.editingTextId = null
-    this.textSelection = null
-    this.#clearTextHistory()
-    this.croppingId = null
-    this.pointsId = null
-  }
 
   // ───────────────────────── document lifecycle
 
@@ -333,14 +229,15 @@ class EditorStore {
 
   loadDoc(doc: ArtboardDocument) {
     this.opened++
-    this.#gestureStart = null
+    this.gestureStart = null
+    this.outsideChanges = []
     this.masterView = null
     this.doc = keepResults(doc, () => this.mapDocument(() => {}, { noHistory: true }))
     this.schemePreview = null
     this.derivedScheme = null
     this.pageIndex = 0
     this.selection = []
-    this.#clearModes()
+    this.clearModes()
     this.past = []
     this.future = []
     this.dirty = false
@@ -373,7 +270,7 @@ class EditorStore {
   /** Open Slide Master view: the pages become the master and its layouts. */
   enterMasterView() {
     if (this.masterView) return
-    this.#clearModes()
+    endGestures(this)
     const before = this.doc
     // a deck without masters gets them now, derived from its design (the slides then on
     // their layouts and marked; nothing about how they look changes)
@@ -424,7 +321,7 @@ class EditorStore {
   closeMasterView() {
     const view = this.masterView
     if (!view) return
-    this.#clearModes()
+    endGestures(this)
     const closed = this.#closedDoc()
     // only an edit counts: opening and closing the view leaves the deck as it was
     // (Loop until Esc may be toggled in the view: the Present menu stays)
@@ -432,11 +329,11 @@ class EditorStore {
       JSON.stringify([closed.pages, closed.masters, closed.show]) !==
       JSON.stringify([view.slides, view.masters, view.before.show])
     this.masterView = null
-    this.doc = changed ? closed : view.before
+    this.doc = changed ? closed : this.upToDate(view.before)
     this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past
     this.future = view.future
     if (changed) {
-      this.#dropFuture()
+      this.dropFuture()
       this.dirty = true
     }
     this.pageIndex = clamp(view.pageIndex, 0, this.doc.pages.length - 1)
@@ -445,22 +342,6 @@ class EditorStore {
 
   // ───────────────────────── history
 
-  #restore(doc: ArtboardDocument) {
-    // a gesture left open (Edit Points, a drag) would swallow every later edit's undo step
-    this.#gestureStart = null
-    // a page an undo or redo brings back is shown again (Redo after an AI run's Undo run
-    // shows the slide the run added)
-    const prev = new Set(this.doc.pages.map((page) => page.id))
-    const back = doc.pages.findIndex((page) => !prev.has(page.id))
-    const pi = clamp(back >= 0 ? back : this.pageIndex, 0, doc.pages.length - 1)
-    const valid = allIds(doc.pages[pi])
-    this.doc = doc
-    this.pageIndex = pi
-    this.selection = this.selection.filter((id) => valid.has(id))
-    this.#clearModes()
-    this.dirty = true
-  }
-
   /**
    * Amend `base` (a state of this document's history) and every state after it, as though
    * `fn` had been part of the step that made `base`: undoing that step takes it away with
@@ -468,72 +349,26 @@ class EditorStore {
    * undone (it is a later state than the current one).
    */
   amendFrom(base: ArtboardDocument, fn: (doc: ArtboardDocument) => void): boolean {
+    // the states inside an open session are not in the history
+    this.split()
+    this.clearTextHistory()
     const at = this.doc === base ? this.past.length : this.past.indexOf(base)
     if (at < 0) return false
-    const amend = (doc: ArtboardDocument) => produce(doc, fn)
+    const amend = (doc: ArtboardDocument) => produce(this.upToDate(doc), fn)
     this.past = [...this.past.slice(0, at), ...this.past.slice(at).map(amend)]
     this.future = this.future.map(amend)
     // a new stamp: the shell counts the change as a revision, also while the document is
     // already unsaved, so a save written before it never marks it saved (shell.md, Save state)
     this.doc = amended(this.doc, amend(this.doc))
+    if (this.gestureStart) this.gestureStart = this.doc
     this.dirty = true
     return true
-  }
-
-  /** the document Undo goes back to now: another one means another step */
-  get undoTarget(): ArtboardDocument | undefined {
-    return this.#gestureChanged ? this.#gestureStart! : this.past.at(-1)
-  }
-
-  /** a gesture still open (Edit Points, Crop, a drag) that has changed something */
-  get #gestureChanged(): boolean {
-    return this.doc !== this.#gestureStart && !!this.#gestureStart
-  }
-
-  undo() {
-    if (this.#textHistory(false)) return
-    // that change is the step to take back
-    if (this.#gestureChanged) this.endGesture()
-    const prev = this.past.at(-1)
-    if (!prev) return
-    this.future = [this.doc, ...this.future].slice(0, HISTORY_LIMIT)
-    this.past = this.past.slice(0, -1)
-    this.#restore(prev)
-  }
-
-  redo() {
-    if (this.#textHistory(true)) return
-    // as after any new change, nothing is left to redo
-    if (this.#gestureChanged) return
-    const next = this.future[0]
-    if (!next) return
-    this.past = [...this.past, this.doc].slice(-HISTORY_LIMIT)
-    this.future = this.future.slice(1)
-    this.#restore(next)
-  }
-
-  beginGesture() {
-    this.#gestureStart ??= this.doc
-  }
-
-  gestureChanged = () => !!this.#gestureStart && this.#gestureStart !== this.doc
-  endGesture() {
-    const start = this.#gestureStart
-    this.#gestureStart = null
-    this.snapLines = []
-    // a no-op gesture (none, or one taken back) must NOT create a phantom undo step,
-    // wipe the redo stack, or flip the dirty flag
-    if (start && sameTree({ ...this.doc, updatedAt: start.updatedAt }, start)) this.doc = start
-    else if (start) {
-      this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), start]
-      this.#dropFuture()
-      this.dirty = true
-    }
   }
 
   // ───────────────────────── selection
 
   select(ids: string[], opts?: { additive?: boolean }) {
+    endGestures(this)
     if (opts?.additive) {
       const merged = new Set(this.selection)
       for (const id of ids) {
@@ -545,7 +380,6 @@ class EditorStore {
       this.selection = ids
     }
     if (this.tableCell && !this.selection.includes(this.tableCell.tableId)) this.tableCell = null
-    this.#clearModes()
   }
 
   clearSelection() {
@@ -574,43 +408,48 @@ class EditorStore {
     opts: UpdateOpts = {},
   ) {
     const editing = !opts.noHistory && !!this.editingTextId && ids.includes(this.editingTextId)
-    const before = this.#textStep()
-    this.#mutate((d) => {
-      const page = d.pages[this.pageIndex]
-      for (const id of ids) {
-        const el = findElement(page, id)
-        if (el) {
-          const apply = (e: CanvasElement) =>
-            typeof patch === 'function' ? patch(e, id) : Object.assign(e, patch)
-          // the look a user sets by hand is theirs: design items leave it (utils/custom.ts)
-          if (opts.noHistory) apply(el)
-          else recordHandEdit(el, apply)
-          continue
+    const own = !!this.session && ids.includes(this.session)
+    const before = this.textStep()
+    this.#mutate(
+      (d) => {
+        const page = d.pages[this.pageIndex]
+        for (const id of ids) {
+          const el = findElement(page, id)
+          if (el) {
+            const apply = (e: CanvasElement) =>
+              typeof patch === 'function' ? patch(e, id) : Object.assign(e, patch)
+            // the look a user sets by hand is theirs: design items leave it (utils/custom.ts)
+            if (opts.noHistory) apply(el)
+            else recordHandEdit(el, apply)
+            continue
+          }
+          // a table cell's text box: the text commands work on cells too
+          const cell = parseCellId(id)
+          const table = cell && findElement(page, cell.tableId)
+          const format = (t: CanvasElement) =>
+            editCellText(t as TableElement, cell!.row, cell!.col, (text) => {
+              if (typeof patch === 'function') patch(text, id)
+              else Object.assign(text, patch)
+            })
+          // a cell's look set by hand marks the table's `rows` (utils/custom.ts)
+          if (cell && table?.type === 'table') {
+            if (opts.noHistory) format(table)
+            else recordHandEdit(table, format)
+          }
         }
-        // a table cell's text box: the text commands work on cells too
-        const cell = parseCellId(id)
-        const table = cell && findElement(page, cell.tableId)
-        const format = (t: CanvasElement) =>
-          editCellText(t as TableElement, cell!.row, cell!.col, (text) => {
-            if (typeof patch === 'function') patch(text, id)
-            else Object.assign(text, patch)
-          })
-        // a cell's look set by hand marks the table's `rows` (utils/custom.ts)
-        if (cell && table?.type === 'table') {
-          if (opts.noHistory) format(table)
-          else recordHandEdit(table, format)
-        }
-      }
-    }, opts)
+      },
+      opts,
+      own,
+    )
     if (editing) {
-      this.#textChanged(before, false)
+      this.textChanged(before, false)
       this.textRevision++
     }
   }
 
   /** what the in-place text editor typed (part of the edit session's undo step) */
   setEditedText(id: string, paragraphs: TextParagraph[]) {
-    const before = this.#textStep()
+    const before = this.textStep()
     this.#mutate(
       (d) => {
         const el = findElement(d.pages[this.pageIndex], id)
@@ -626,8 +465,9 @@ class EditorStore {
           )
       },
       { transient: true },
+      id === this.editingTextId,
     )
-    if (id === this.editingTextId) this.#textChanged(before, true)
+    if (id === this.editingTextId) this.textChanged(before, true)
   }
 
   /** capture the first selected element's look */
@@ -664,6 +504,11 @@ class EditorStore {
   /** rewrite the whole document (recolor, templates, animations) in one undo step */
   mapDocument(fn: (doc: ArtboardDocument) => void, opts?: UpdateOpts) {
     this.#mutate(fn, opts)
+  }
+
+  /** a change that lands late (a file read, another tab's save): its own step, also in a drag */
+  mapApart(fn: (doc: ArtboardDocument) => void) {
+    this.apart(() => this.mapDocument(fn))
   }
 
   /**
@@ -844,18 +689,15 @@ class EditorStore {
     for (let attempt = 0; attempt < 3; attempt++) {
       if (this.masterView) return false
       // an open edit session ends first, as its own undo step
-      this.stopTextEdit()
-      this.stopCrop()
-      this.stopEditPoints()
+      endGestures(this)
       const before = this.doc
       const result = await compute(before)
       if (!result) return false
       if (this.masterView) return false
       if (this.doc !== before) continue
-      if (this.#gestureStart) this.endGesture()
+      if (this.gestureStart) this.endGesture()
       if (!this.replaceDocument(shareUnchanged(before, result.doc))) return false
-      const valid = allIds(this.page)
-      this.selection = this.selection.filter((id) => valid.has(id))
+      this.selection = this.selection.filter((id) => findElement(this.page, id))
       this.checkTextFit(result.refit)
       return true
     }
@@ -996,6 +838,7 @@ class EditorStore {
   // ───────────────────────── pages
 
   setPageIndex(i: number) {
+    endGestures(this)
     this.pageIndex = clamp(i, 0, this.doc.pages.length - 1)
     this.pageRange = []
     this.select([])
@@ -1019,6 +862,7 @@ class EditorStore {
   choosePage(i: number, how: 'only' | 'extend' | 'toggle' = 'only') {
     const pages = this.doc.pages
     if (how === 'only' || !pages[i]) return this.setPageIndex(i)
+    endGestures(this)
     if (how === 'extend') {
       const [a, b] = [Math.min(this.pageIndex, i), Math.max(this.pageIndex, i)]
       const anchor = this.pageIndex
@@ -1106,7 +950,6 @@ class EditorStore {
   removeSection(id: string, withSlides = false) {
     if (this.masterView) return
     this.#mutate((d) => removeSectionFrom(d, id, withSlides))
-    this.pageIndex = clamp(this.pageIndex, 0, this.doc.pages.length - 1)
     this.pageRange = []
   }
   removeAllSections() {
@@ -1116,22 +959,28 @@ class EditorStore {
   }
   moveSection(id: string, by: -1 | 1) {
     if (this.masterView) return
-    const current = this.page?.id
     this.#mutate((d) => moveSectionIn(d, id, by))
-    this.pageIndex = Math.max(
-      0,
-      this.doc.pages.findIndex((p) => p.id === current),
-    )
   }
+
+  /**
+   * A change that is no edit (the tab's name, the font setting, folded sections): no undo
+   * step, and every state of the history takes it as it comes back.
+   */
+  outside(fn: (doc: ArtboardDocument) => void) {
+    const view = this.masterView
+    const slides = view ? [view.before, ...view.past, ...view.future] : []
+    this.outsideChanges.push({ fn, states: new WeakSet([...this.states(), ...slides]) })
+    const start = this.gestureStart
+    this.#mutate(fn, { noHistory: true })
+    // else the open gesture would hold this change as its own
+    if (start && this.gestureStart === start) this.gestureStart = produce(start, fn)
+  }
+
   /** fold or unfold one section (`id`) or every section in the rail */
   collapseSections(collapsed: boolean, id?: string) {
-    this.#mutate(
-      (d) => {
-        for (const s of d.sections ?? [])
-          if (!id || s.id === id) s.collapsed = collapsed || undefined
-      },
-      { noHistory: true },
-    )
+    this.outside((d) => {
+      for (const s of d.sections ?? []) if (!id || s.id === id) s.collapsed = collapsed || undefined
+    })
   }
 
   /** Rehearse Timings kept: each page's time (ms), by page id; one undo step */
@@ -1244,25 +1093,39 @@ class EditorStore {
    */
   movePages(indexes: number[], slot: number): boolean {
     if (this.masterView) return false
-    const shown = this.doc.pages[this.pageIndex]?.id
     const before = this.doc
     this.#mutate((d) => void movePagesIn(d, indexes, slot))
-    if (this.doc === before) return false
-    this.pageIndex = Math.max(
-      0,
-      this.doc.pages.findIndex((p) => p.id === shown),
-    )
-    return true
+    return this.doc !== before
   }
 
   /** a slide's speaker notes; empty notes are removed */
   setPageNotes(text: string, index = this.pageIndex) {
-    this.#mutate((d) => {
-      const page = d.pages[index]
-      if (!page) return
-      if (text) page.notes = text
-      else delete page.notes
-    })
+    this.#mutate(
+      (d) => {
+        const page = d.pages[index]
+        if (!page) return
+        if (text) page.notes = text
+        else delete page.notes
+      },
+      {},
+      this.typingNotes,
+    )
+  }
+
+  /** the notes field: what is typed until it is left, or until Undo, is one step */
+  typeNotes(text: string) {
+    if (!this.typingNotes) {
+      endGestures(this)
+      this.beginGesture()
+      this.typingNotes = true
+    }
+    this.setPageNotes(text)
+  }
+
+  stopNotes() {
+    if (!this.typingNotes) return
+    this.typingNotes = false
+    this.endGesture()
   }
 
   /** a hidden slide is skipped when presenting (schema 3) */
@@ -1413,16 +1276,14 @@ class EditorStore {
    *  placeholder, which shows its prompt again */
   startTextEdit(id: string) {
     // a calculated result's text is its formula's value, never typed
-    if (isResult(findElement(this.page, id))) return
+    if (id === this.editingTextId || isResult(findElement(this.page, id))) return
+    endGestures(this)
     this.beginGesture()
     // a table cell edits inside its table, which stays the selection
     const cell = parseCellId(id)
     this.selection = [cell ? cell.tableId : id]
     if (cell) this.tableCell = cell
-    this.croppingId = null
-    this.textSelection = null
     this.editingTextId = id
-    this.#clearTextHistory()
   }
 
   stopTextEdit() {
@@ -1430,27 +1291,26 @@ class EditorStore {
     if (!id) return
     this.editingTextId = null
     this.textSelection = null
-    this.#clearTextHistory()
+    this.clearTextHistory()
     const el = findElement(this.page, id)
-    const start = this.#gestureStart?.pages[this.pageIndex]
+    const start = this.gestureStart?.pages[this.pageIndex]
     // a text made for this edit (a shape's) and left empty: the page as it was, no undo step
-    if (el?.type === 'text' && !el.text.trim() && start && !findElement(start, id))
-      this.doc = this.#gestureStart!
-    this.endGesture()
+    if (el?.type === 'text' && !el.text.trim() && start && !findElement(start, id)) this.takeBack()
     if (el?.type === 'text' && !el.placeholder && !el.text.trim()) this.deleteElements([id])
+    this.endGesture()
   }
 
   startCrop(id: string) {
+    endGestures(this)
     this.beginGesture()
     this.selection = [id]
-    this.editingTextId = null
     this.croppingId = id
   }
 
   stopCrop(cancel = false /* back as it was when cropping began, no undo step */) {
     if (!this.croppingId) return
     this.croppingId = null
-    if (cancel && this.#gestureStart) this.doc = this.#gestureStart
+    if (cancel) this.takeBack()
     this.endGesture()
   }
 
@@ -1458,10 +1318,9 @@ class EditorStore {
   startEditPoints(id: string) {
     const el = findElement(this.page, id)
     if (el?.type !== 'shape') return
+    endGestures(this)
     this.beginGesture()
     this.selection = [id]
-    this.editingTextId = null
-    this.croppingId = null
     this.pointsId = id
     this.updateElements([id], (e) => {
       if (e.type === 'shape') e.path = commandsPath(absoluteCommands(shapeGeometry(e).d))

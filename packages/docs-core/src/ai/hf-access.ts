@@ -17,6 +17,7 @@ import {
   hfPictureSize,
   type HfTextStyle,
 } from '../editor/hf-text'
+export { dateLang } from '../editor/hf-text'
 import type { FindPlace } from './ops'
 import type { AiHfState } from './protocol'
 
@@ -62,6 +63,8 @@ export interface HfStore {
   setLinks(links: Record<string, true>): void
   variantOn(view: 'first' | 'even'): boolean
   setVariant(view: 'first' | 'even', on: boolean): void
+  /** the language of the dates written into a part (dateLang) */
+  lang?(): string | undefined
 }
 
 // a header goes to the first section and a footer to the last unless a section is named
@@ -138,7 +141,9 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   }
   const current = resolveHf(state, si, kind, view).value
   let next =
-    req.text === undefined ? (current ?? { text: '' }) : applyHfText(current, req.text, req.format)
+    req.text === undefined
+      ? (current ?? { text: '' })
+      : applyHfText(current, req.text, req.format, store.lang?.())
   const locked = current?.paras?.find((p) => p.locked && !next.paras?.includes(p))
   if (locked) {
     const line = hfEditText({ text: '', paras: [locked] })

@@ -239,7 +239,7 @@ export async function createSheetsBridge(
   /** The last capture's repair: null `changed` when the package needed none. */
   let lastRepair: { from: Uint8Array; changed: Repaired | null } | undefined
   /** That a cell's text is cut: `said` once a save that says it is written, as each cuts it again. */
-  const cut = { saying: false, said: false }
+  const cut = { saying: false, said: false, inCopy: false }
   /** the Info chosen in this session; null = the workbook's own (docs/spec/document-info.md) */
   let chosenInfo: DocInfo | null = null
   /** Sessions whose every save leaves formula values out: opened from a conversion, or on
@@ -274,8 +274,10 @@ export async function createSheetsBridge(
       file = { ...file, bytes: opened.bytes }
       sha256 = opened.sha256
       partial ||= !!opened.partialJson || opened.truncatedRows > 0 || opened.truncatedColumns
+      partial ||= !!opened.invalidBytes
       raw = {
         ...opened.metadata,
+        invalidBytes: opened.invalidBytes,
         ...(opened.truncatedRows > 0 ? { truncatedRows: opened.truncatedRows } : {}),
         ...(opened.truncatedColumns ? { truncatedColumns: true } : {}),
         ...(csv.options.kind === 'json'
@@ -826,22 +828,9 @@ export async function createSheetsBridge(
           } else {
             if (options?.agent) await delimited.fullLoad?.()
             const held = edits.rev
-            const { csv, metadata } = current
-            // the opened text, for the cells nobody edited; a CSV the sheet cut is not read again
-            const own =
-              csv &&
-              (csv.options.kind === 'json') === (target === 'json') &&
-              !metadata.truncatedRows &&
-              !metadata.truncatedColumns
-            const request = own
-              ? await delimited.request(
-                  target,
-                  (await import('@gladoffice/xlsx-gateway/glad/csv-import')).decodeCsvBuffer(
-                    csv.raw,
-                    csv.options.charset,
-                  ),
-                )
-              : await delimited.request(target)
+            const { openedText, textBytes } = await import('./text-save')
+            const source = openedText(current, target)
+            const request = await delimited.request(target, ...(source ? [source.text] : []))
             if (typeof request === 'string') throw new Error(request)
             // no sheet yet (the controller or Univer still starting): not ready, so a
             // batch's hidden host asks again (spreadsheet.md, Formats and output)
@@ -854,11 +843,7 @@ export async function createSheetsBridge(
               name: options?.format
                 ? `${current.file.name.replace(/\.[^.]+$/, '')}.${target}`
                 : current.file.name,
-              // JSON is UTF-8 without a byte-order mark (RFC 8259)
-              bytes:
-                target === 'json'
-                  ? new TextEncoder().encode(request.content)
-                  : csvBytes(request.content),
+              ...textBytes(request.content, target, target === current.csv?.options.kind && source),
               mimeType: mimeTypeFor(target),
               lastModified: Date.now(),
               rev: held,
@@ -884,7 +869,13 @@ export async function createSheetsBridge(
           ]),
         }
       let repaired = lastRepair.changed?.bytes.slice() ?? captured.bytes
-      if (!options?.background) cut.saying = !cut.said && lastRepair.changed?.textCut === true
+      const textCut = lastRepair.changed?.textCut === true
+      if (!options?.background) cut.saying = !cut.said && textCut
+      // the CSV itself is saved whole, but not from its recovery copy, which is a workbook
+      else if (textCut && isTextFormat(own) && !cut.inCopy) {
+        cut.inCopy = true
+        showToast(t('appRecoveryTextCut'), 'error')
+      }
       // an .xlsx never holds a VBA project: Save As xlsx (or xls, ods through the converter)
       // from a workbook with macros drops them (docs/spec/gladsheet.md, Macros; Save as type
       // shows the macros notice)

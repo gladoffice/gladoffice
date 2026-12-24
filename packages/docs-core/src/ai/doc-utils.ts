@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { findComposed } from '@gladoffice/platform/composed-text'
 
 /** ProseMirror positions of a top-level child index range */
 export function blockRangePositions(
@@ -39,16 +40,6 @@ export function liveText(node: ProseMirrorNode): string {
   return out
 }
 
-/** length-preserving lowercase: chars whose lowercase grows ('İ' → 'i̇') stay as-is so match offsets never shift */
-export function foldCase(s: string): string {
-  let out = ''
-  for (const ch of s) {
-    const lower = ch.toLowerCase()
-    out += lower.length === ch.length ? lower : ch
-  }
-  return out
-}
-
 /** A paragraph's live text with each character's offset in it; -1 for an inline object's stand-in text. */
 export function liveChars(block: ProseMirrorNode): { text: string; at: number[] } {
   let text = ''
@@ -77,16 +68,10 @@ export function liveMatches(
   matchCase = true,
 ): Array<{ from: number; to: number }> {
   const { text, at } = liveChars(block)
-  const fold = matchCase ? (s: string) => s : foldCase
-  const [hay, wanted] = [fold(text), fold(needle)]
-  const found: Array<{ from: number; to: number }> = []
-  for (let i = hay.indexOf(wanted); i !== -1; i = hay.indexOf(wanted, i + wanted.length)) {
-    const places = at.slice(i, i + wanted.length)
-    found.push(
-      places.includes(-1) ? { from: -1, to: -1 } : { from: places[0]!, to: places.at(-1)! + 1 },
-    )
-  }
-  return found
+  return findComposed(text, needle, matchCase).map(({ start, end }) => {
+    const places = at.slice(start, end)
+    return places.includes(-1) ? { from: -1, to: -1 } : { from: places[0]!, to: places.at(-1)! + 1 }
+  })
 }
 
 /**

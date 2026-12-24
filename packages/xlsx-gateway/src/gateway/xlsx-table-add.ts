@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { readRelationships } from '@gladoffice/ooxml-repair/opc'
+import { sheetChild } from '../glad/sheet-children'
 import { definedNameSpans } from '../glad/xlsx-workbook-xml'
 import { columnLabel } from '../domain/cell-address'
 import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
@@ -202,7 +203,7 @@ export function assertNoSheetConflicts(
   addition: Pick<TableAddition, 'name' | 'area'>,
   worksheetXml: string,
 ): void {
-  const autoFilterRef = /<autoFilter\b[^>]*\bref="([^"]+)"/.exec(worksheetXml)?.[1]
+  const autoFilterRef = /\bref="([^"]+)"/.exec(sheetChild(worksheetXml, 'autoFilter') ?? '')?.[1]
   if (autoFilterRef && areasOverlap(addition.area, parseRef(autoFilterRef))) {
     throw new TableAddError(
       `Table "${addition.name}" overlaps the sheet auto-filter (${autoFilterRef}) — clear it first.`,

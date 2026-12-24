@@ -2,7 +2,10 @@
 // docs/spec/audio.md, Formats: M4A and Ogg Opus mix down and resample in the encode Worker,
 // the channel buffers moved there in a transfer list; WebCodecs then encodes on the page.
 import { afterEach, expect, it, vi } from 'vitest'
+import { AudioDoc } from '@gladoffice/audio-core'
+import { decodeProject, readProject } from '@gladoffice/audio-core/project'
 import { encode } from '../src/encode/save'
+import { saveProject } from '../src/project'
 import { stubOpusEncoder } from '../../../packages/audio-core/tests/opus-fake'
 
 const aac = vi.hoisted(() => ({ calls: [] as { rate: number; frames: number[] }[] }))
@@ -87,5 +90,33 @@ it('Cancel during the resample terminates the encode Worker', async () => {
   await vi.waitFor(() => expect(made[0]?.message).toBeDefined())
   abort.abort()
   await expect(saving).rejects.toMatchObject({ name: 'AbortError' })
+  expect(made[0]!.terminated).toBe(true)
+})
+
+it("a project's sounds and ZIP are made in the encode Worker, a sound once, and the document keeps its samples", async () => {
+  const made = fakeWorker()
+  const sound = Float32Array.from({ length: 4410 }, (_, i) => Math.sin(i / 9) / 2)
+  const track = AudioDoc.newTrack('A', [{ source: [sound], offset: 0, length: 4410, at: 0 }])
+  const doc = new AudioDoc(44100, 1, [track])
+  const bytes = await saveProject(doc, { bits: 16 })
+  const jobs = () => made.map(({ message }) => Object.keys(message as object)[0])
+  expect(jobs()).toEqual(['render', 'pack'])
+  expect(made[0]!.transfer).not.toContain(sound.buffer)
+  const back = await decodeProject(await readProject(bytes))
+  expect(back.doc.tracks[0]!.clips[0]!.source[0]![100]).toBeCloseTo(sound[100]!, 5)
+  expect(await saveProject(doc, { bits: 16 })).toEqual(bytes)
+  expect(jobs()).toEqual(['render', 'pack', 'pack'])
+})
+
+it('a stopped recovery copy of a project terminates the encode Worker', async () => {
+  const made = fakeWorker({ answers: false })
+  const stop = new AbortController()
+  const track = AudioDoc.newTrack('A', [
+    { source: [new Float32Array(4410).fill(0.1)], offset: 0, length: 4410, at: 0 },
+  ])
+  const copy = saveProject(new AudioDoc(44100, 1, [track]), { bits: 16 }, stop.signal)
+  await vi.waitFor(() => expect(made[0]?.message).toBeDefined())
+  stop.abort()
+  await expect(copy).rejects.toMatchObject({ name: 'AbortError' })
   expect(made[0]!.terminated).toBe(true)
 })

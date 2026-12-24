@@ -173,7 +173,8 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   `expandReplacement`, `editor/find.ts`), paragraph by paragraph: `wholeWord`, `mode`
   `literal` (Word's `^` codes), `wildcard` (Word wildcards, `\1` in the replacement) or
   `regex` (`$1`, `$&`). `matchCase` keeps the op's default, true. A pattern that does
-  not compile is refused with the engine's reason. The engine finds an accented letter
+  not compile is refused with the engine's reason. The engine, the op without a mode,
+  `setMatchedFont`, `containsText` and a note's edit find an accented letter
   however its accent is stored (editors/design-formatting.md, Find and Replace), except by
   a regular expression, a `^` code by number and a lone accent, which name the characters
   as stored. Also refused is `^p` in the replacement
@@ -183,6 +184,7 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   `findReplace wholeWord replaces only whole words`,
   `findReplace runs Word wildcards and regular expressions with their groups`,
   `findReplace takes an accent stored as its own character, and changes exactly the letters found`,
+  `a note edit takes an accent stored as its own character`,
   `findReplace without a mode stays literal, and a bad pattern or a paragraph mark is refused`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply findReplace takes whole words and regular expressions`.
@@ -615,6 +617,9 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   formatting the cell has: `setTableCell with tracking records the old and the new text`.
   Without tracking it refuses a cell whose replaced text carries a comment or a tracked
   change: `setTableCell without tracking refuses a cell with someone's tracked change`.
+- `before` picks changes by the writer's clock, which `w:date` keeps with a `Z` it does not mean:
+  a moment with a zone is turned into it, a day alone begins at midnight:
+  `a change is before a moment by the writer's clock`.
 - An edit made while tracking that leaves no tracked change (headers and footers, notes,
   page setup, styles, pictures…) says in its answer that it was applied directly. This is
   measured on the document before and after, not kept as a list of ops:
@@ -762,7 +767,8 @@ the same code.
   line) and `font` (`bold`, `italic`, `underline`, `fontSize` in points, `fontFamily`,
   `color` `#RRGGBB`: every run of the written lines). Besides `{PAGE}` and `{NUMPAGES}`,
   the tokens `{DATE}` and `{TIME}` become Insert › Date & Time fields (the result is the
-  date when the call runs; Word refreshes it). Reading shows a date or time field as its
+  date when the call runs, in the document's language as in `insertField` and `updateFields`, whose
+  month and day names follow it too; Word refreshes it). Reading shows a date or time field as its
   token again, so a header with a date field keeps it when its other text changes
   (`hf-text.ts`). A text without `{PAGE}` leaves the header without a page number
   (`a page number taken out of the footer text is gone after the save`, CLI).

@@ -261,6 +261,16 @@ describe('gladoffice live', () => {
     expect(JSON.stringify(inspected.json())).toContain('"tab_inspect"')
   })
 
+  it('live status says that page names come after Allow', async () => {
+    app = await startFakeApp()
+    const status = async () => (await run(['live', 'status', '--json'], { env: app!.env })).json()
+    expect((await status()).detail.hint).toBeUndefined()
+    app.pageTitle = ''
+    const { detail } = await status()
+    expect(detail.endpoints[0].pages).toEqual([{ pageId: 'p1', title: '', focused: true }])
+    expect(detail.hint).toContain('after the user allows')
+  })
+
   it('lists apps and tabs without asking, and says when no app runs', async () => {
     app = await startFakeApp()
     const status = await run(['live', 'status', '--json'], { env: app.env })

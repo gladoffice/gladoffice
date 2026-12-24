@@ -13,6 +13,8 @@ calamine = "0.39.0"
 # calamine's own container reader, for the .xls array-formula ranges it does not report
 # (src/xls_arrays.rs)
 cfb = "0.16"
+# the computer's time zone for TODAY and NOW; chrono brings the crate in any case
+iana-time-zone = "0.1"
 ironcalc = "0.7.1"
 quick-xml = { version = "0.41", features = ["encoding"] }
 roxmltree = "0.21.1"

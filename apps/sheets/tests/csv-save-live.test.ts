@@ -8,7 +8,7 @@ import { FontCache } from '@univerjs/engine-render'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jsonSavesWhole, jsonTableCsv } from '@gladoffice/sheets-core/json-table'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
-import { regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
+import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { parseCsv } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { awaitsResults, setManualCalculation, START_MUTATION } from '../src/renderer/calc-options'
 import { calculateNowApplied, settleEdits } from '../src/renderer/calc-settle'
@@ -117,6 +117,71 @@ describe('every cell of a file, untouched or edited', () => {
         file(cases.map(([field, , out]) => out ?? field)),
       )
     })
+})
+
+describe('a saved CSV is written as its file is', () => {
+  it.each<[string, string, string?]>([
+    ['semicolons, LF', 'id;name;price\n007;"Ann; B";1.50\n008;a,b;2\n'],
+    ['a sep= line and pipes', 'sep=|\r\nid|name\r\n1|"a|b"\r\n2|a,b;c\r\n'],
+    ['every field quoted, a short row', '"id","zip"\n"1",""\n"2"\n'],
+    ['CR alone', 'a,b\r1,2\r'],
+    ['no last line end', 'a,b\n1,2'],
+    ['a blank line, a blank last column and last rows', 'a,b,\n\n1,2,\n,,\n,,\n'],
+    ['tabs, LF', 'a\tb\n1.50\t"x"\n', '\t'],
+    ['text after a quoted part', 'a,b\n"x"y,"a""b"\n'],
+  ])('%s', async (_what, file, delimiter) => {
+    const { save } = await opened(file, { delimiter })
+    expect(await save(delimiter ? 'tsv' : 'csv')).toBe(file)
+  })
+
+  it('edited fields and new rows too', async () => {
+    const all = await opened('"id";"name"\n"1";"Ann"\n"2"\n')
+    all.sheet.getRange('B2').setValue('Bo;b')
+    all.sheet.getRange('A4').setValue(3)
+    expect(await all.save()).toBe('"id";"name"\n"1";"Bo;b"\n"2"\n"3";\n')
+
+    const texts = await opened('"name",n\n"Ann",1\n"B, c",2\n')
+    texts.sheet.getRange('A2').setValue('Bob')
+    texts.sheet.getRange('B2').setValue(5)
+    texts.sheet.getRange('A3').setValue('Cy')
+    expect(await texts.save()).toBe('"name",n\n"Bob",5\nCy,2\n')
+  })
+
+  it('a short row stays short, and a new or a deleted column is one in every row', async () => {
+    const added = await opened('a;b\n1\n')
+    added.sheet.getRange('C1').setValue('c')
+    expect(await added.save()).toBe('a;b;c\n1;;\n')
+    const deleted = await opened('a,b,c\n1\n2,3,\n')
+    deleted.sheet.deleteColumn(1)
+    expect(await deleted.save()).toBe('a,c\n1\n2,\n')
+    const cleared = await opened('a,b\n1,2\n')
+    cleared.sheet.getRange('A2:B2').clearContent()
+    expect(await cleared.save()).toBe('a,b\n,\n')
+    cleared.sheet.deleteRow(1)
+    expect(await cleared.save()).toBe('a,b\n')
+  })
+
+  it('another delimiter in the other format, the values as the file has them', async () => {
+    const { save } = await opened('sep=;\nid;n\n"007";1.50\n')
+    expect(await save('tsv')).toBe('id\tn\r\n007\t1.50\r\n')
+  })
+
+  it.each([
+    ['a comma decimal in the US', undefined, ',', 'n;d\n1,50;x\n1.234,5;y\n'],
+    ['a point decimal in Germany', 'DE', '.', 'n,d\n1.50,x\n"1,234.5",y\n'],
+  ])(
+    '%s: untouched numbers as they are, edited ones with the decimal of the file',
+    async (...of) => {
+      const [, region, decimal, file] = of
+      useRegionFormats(region)
+      const { sheet, save } = await opened(file, { decimal })
+      expect(await save()).toBe(file)
+      sheet.getRange('A2').setValue(2.5)
+      expect(await save()).toBe(file.replace(/1.50/, `2${decimal}5`))
+      sheet.getRange('A2').setNumberFormat('#,##0.00')
+      expect(await save()).toBe(file.replace(/1.50/, `2${decimal}5`))
+    },
+  )
 })
 
 it('a file keeps its own delimiter rules: TSV, and a new row and column', async () => {
@@ -498,23 +563,33 @@ it('random files come back byte for byte, and one edit changes one field', async
   ]
   for (let run = 0; run < 60; run++) {
     useRegionFormats(run % 2 ? 'DE' : undefined)
-    const delimiter = regionCsvDelimiter()
+    const delimiter = pick([',', ';', '|'])
+    const [end, last, quotes] = [pick(['\n', '\r\n', '\r']), random(3), random(3)]
     const columns = 1 + random(4)
-    const rows = Array.from({ length: 1 + random(6) }, () => Array.from({ length: columns }, field))
-    // the sheet's used range ends at the last filled row and column
+    // no needless quotes, some, or all
+    const written = () => csvField(field(), delimiter, quotes === 2 || (quotes === 1 && !random(3)))
+    // rows of any length: a short one stays short
+    const rows = Array.from({ length: 1 + random(6) }, () =>
+      Array.from({ length: 1 + random(columns) }, written),
+    )
     rows.push(Array.from({ length: columns }, () => 'end'))
-    const text = csvFromDisplayRows(rows, delimiter)
-    // a field quoted without need loses only the quotes
-    const file = text.replace(/end/g, () => pick(['end', '"end"']))
+    const whole = () => {
+      const text = rows.map((row) => row.join(delimiter)).join(end)
+      return `${run % 5 ? '' : `sep=${delimiter}\r\n`}${text}${last ? end : ''}`
+    }
+    const file = whole()
     const { sheet, save } = await opened(file, { delimiter })
-    expect(await save(), JSON.stringify(file)).toBe(text)
-    const [row, column] = [random(rows.length - 1), random(columns)]
+    expect(await save(), JSON.stringify(file)).toBe(file)
+    const row = random(rows.length - 1)
+    const column = random(rows[row]!.length)
     const [edit, out] = pick(EDITS)
     sheet.getRange(row, column).setValue(edit)
-    rows[row]![column] = out(regionFormats().decimal)
-    expect(await save(), JSON.stringify([file, row, column, edit])).toBe(
-      csvFromDisplayRows(rows, delimiter),
-    )
+    const saved = await save()
+    const files = [false, true].map((always) => {
+      rows[row]![column] = csvField(out(regionFormats().decimal), delimiter, always)
+      return whole()
+    })
+    expect(files, JSON.stringify([file, row, column, edit, saved])).toContain(saved)
     disposeGrids()
   }
 })

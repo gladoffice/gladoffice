@@ -16,6 +16,7 @@ import {
   type ChartVisualState,
   type SheetVisual,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { blanksOf } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
@@ -226,8 +227,10 @@ async function runChartDataSync(ctx: VisualSyncContext): Promise<void> {
             const numeric = typeof value === 'number' ? value : Number(String(value ?? '').trim())
             return Number.isFinite(numeric) ? numeric : 0
           })
-          if (JSON.stringify(values) !== JSON.stringify(series.values)) {
+          const { blanks } = blanksOf(read.vector)
+          if (JSON.stringify([values, blanks]) !== JSON.stringify([series.values, series.blanks])) {
             entry.values = values
+            if (blanks) entry.blanks = blanks
             entry.valuesRef = series.valuesRef
           }
         }

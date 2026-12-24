@@ -500,6 +500,8 @@ describe('audio agent', () => {
     await expect(h.save()).rejects.toMatchObject({ name: 'AbortError' })
     await new Promise((resolve) => setTimeout(resolve))
     expect(ctx.request).toHaveBeenCalledWith('save-as')
+    // the Info was not touched, and Save As offers a WAV: nothing to say
+    expect(host.textContent).not.toMatch(/could not be written/)
   })
 
   it('review r17: an MP3 whose tags cannot be read is Save As after a gain edit, the file left as it was', async () => {
@@ -538,6 +540,8 @@ describe('audio agent', () => {
     await expect(h.save()).rejects.toMatchObject({ name: 'AbortError' })
     await new Promise((resolve) => setTimeout(resolve))
     expect(ctx.request).toHaveBeenCalledWith('save-as')
+    // and the reason is said before the picker opens
+    expect(host.textContent).toMatch(/could not be read \(its ID3 tag has an extended header\)/)
   })
 
   it('review r11: an Info edit of an 8-bit WAV is refused at once: no writer here saves it', async () => {

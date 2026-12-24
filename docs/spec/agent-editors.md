@@ -1916,6 +1916,8 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
   `barDir: "col"` keeps a `bar` upright. The page spec's `bar` stays columns (it passes
   `barDir: "col"` unless it says `"bar"`). Acceptance (`packages/cli/tests/slides-ops-tables.test.ts`):
   `addChart kind bar draws horizontal bars and column vertical ones`.
+- **`slides read`** gives a shape's preset geometry as `kind` (`ellipse`, `roundRect`), the word
+  `addElement` takes, so a circle is not only a `shape`.
 - **`slides read --full`** gives a chart's data (`chart: {kind, barDir?, categories,
 series: [{name, values}]}`), and a picture that is a clip or a 3D model says so
   (`media: "video" | "audio" | "model3d"`). Acceptance: `slides read --full gives chart

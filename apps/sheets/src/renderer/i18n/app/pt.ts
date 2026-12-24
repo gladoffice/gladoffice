@@ -309,6 +309,10 @@ export const pt = {
     'Fórmula registrada — será salva no arquivo, mas o resultado na tela pode estar incompleto porque esta pasta de trabalho grande é carregada parcialmente por streaming.',
   appFormulaTooExpensive:
     'Esta fórmula avalia um intervalo grande elemento por elemento — o cálculo congelaria o aplicativo, então foi cancelada. Reduza o intervalo referenciado e tente novamente.',
+  appMergeCleared:
+    'A mesclagem mantém apenas o primeiro valor. {count, plural, one {# célula limpa} many {# de células limpas} other {# células limpas}}. Desfazer traz os valores de volta.',
+  appMergeClearedNoUndo:
+    'A mesclagem mantém apenas o primeiro valor. {count, plural, one {# célula limpa} many {# de células limpas} other {# células limpas}}. A operação é grande demais para ser desfeita.',
   appPivotSheetNoStructural:
     'Esta planilha contém uma Tabela Dinâmica — alterações estruturais ainda não são suportadas.',
   appPivotSourceNoStructural:
@@ -1339,6 +1343,11 @@ export const pt = {
     'A pasta de trabalho salva ultrapassaria o limite de 256 MiB do navegador para dados descompactados e não poderia ser aberta novamente.',
   appSaveOverPartLimit:
     'A pasta de trabalho salva ultrapassaria o limite do navegador de 10.000 partes e não poderia ser aberta novamente.',
+  appCsvSavedUtf8: 'Salvo como UTF-8, pois a codificação {encoding} não aceita alguns caracteres.',
+  appInvalidBytes:
+    'Alguns bytes não são texto {encoding} e aparecem como �. No primeiro salvamento, o local é perguntado, então o original fica como está.',
+  appRecoveryTextCut:
+    'A cópia de recuperação mantém apenas 32.767 caracteres de uma célula. Salve o arquivo para manter o texto inteiro.',
   appCsvOpenedDecimal: 'O arquivo foi aberto com vírgulas como separadores decimais.',
   appCsvOpenSeparators: 'Reabrir com vírgulas como delimitadores de coluna',
   appCsvReopenAsk:

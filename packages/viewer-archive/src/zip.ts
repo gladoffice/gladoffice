@@ -111,6 +111,7 @@ export async function readZip(bytes: Uint8Array): Promise<Entry[]> {
       size,
       packed,
       modified: dosDate(view.getUint16(at + 12, true), view.getUint16(at + 14, true)),
+      wallClock: true,
       read: async () => {
         if (entry.blocked) throw new ArchiveError('tooLarge')
         return inSlices(unpack(bytes, view, { local, method, packed, size, crc }))

@@ -172,9 +172,12 @@ PowerPoint's time fields use their format for the displayed value and exported
 cached text. In particular, `datetime10` and `datetime11` use a 24-hour clock, while
 `datetime12` and `datetime13` include the day period; `datetime11` and `datetime13`
 include seconds. `datetime8` and `datetime9` include both the date and 12-hour time,
-with seconds in `datetime9`. The reader's locale supplies localized digits and date
-punctuation, following the existing date-field behavior. The field type remains in the
-saved file. Acceptance: `a moved time field shows and saves its time format`.
+with seconds in `datetime9`. `datetime2` to `datetime7` are the long and short
+month forms. The Region supplies names, order and punctuation (`writtenDate`);
+a worker cannot read it, so each save hands it over (`the save worker writes a date in the page's
+Region`; `every worker that reaches the Region is handed it`, `tools/tests/worker-region.test.mjs`). The field type
+remains in the saved file. Acceptance: `a moved time field shows and saves its time format`,
+`a date field shows its own format in the Region's language`.
 The format meanings follow the [DrawingML field documentation](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.drawing.field).
 
 **Paragraphs** (`Paragraph`, E/types.ts:299). Schema 3 gives `TextParagraph` its own `align`, `spaceBefore`, `spaceAfter` and `level`, so these import and export per paragraph; the box takes the most common alignment. A soft break keeps the spacing on the outer ends of its pptx paragraph. Line spacing stays per box. First slice: element-level values come from
@@ -654,6 +657,10 @@ another shape is changed alone`, `both branches of a markup-compatibility block 
 them`, `a master shape is moved or deleted alone`; (`packages/cli/tests/slides-shared-ids.test.ts`)
   `slides read names each of the shapes that share an id, and apply changes the named one`,
   `a dry run and a refused batch write nothing`, `a layout's shapes too`, `the audit names the same shapes`.
+  `runTxn` itself refuses an id that several shapes have (a copy can also share its original's
+  creation id) and names each of them, so no op changes the first one unasked
+  (`packages/pptx-ops/tests/repeated-ids.test.ts`: `an op on an id that several shapes have is
+refused, with the id of each`).
 - **Hidden objects.** `hidden="1"` on `p:cNvPr` (PowerPoint's Selection pane), and on the
   `p14:cNvPr` of ink, is the element's
   `hidden` (Layers, Hide), on groups and on objects in them, both ways (`hidden.ts`). Hiding or

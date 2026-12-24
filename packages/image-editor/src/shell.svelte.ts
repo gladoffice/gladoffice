@@ -7,7 +7,6 @@ import { mount, unmount } from 'svelte'
 import type { EditorCapture, EditorContext, EditorHandle, SaveFormat } from '@gladoffice/platform'
 import { BrowserLimitError, EditorNotReadyError } from '@gladoffice/platform/browser-limit'
 import type { Decoded, DecodeOptions, SaveType } from './codec'
-import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc, type SavePoint } from './doc'
 import { pictureEdits } from './edits'
@@ -18,6 +17,7 @@ import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
 import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import ImageTab from './ImageTab.svelte'
+import { loadOnUse } from './editor/load-on-use'
 import { dialogRequests, type OpenDialog, type ToolContext } from './tools/context'
 import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
 
@@ -190,46 +190,6 @@ export async function mountEditor(
           },
         }),
   })
-  // Export frames… (docs/spec/image-editor.md, Full image editor → Formats): the layers
-  // as PNGs in one ZIP, through the shell's export; the module and fflate load on use
-  // as a long job, its notice paints before the work starts and stays until the ZIP is out
-  async function exportFrames() {
-    const ctx = props.editor?.context()
-    if (ctx?.busy) return
-    if (ctx) {
-      ctx.hold('export-frames')
-      ctx.notice(ctx.t('exportingFrames'))
-    }
-    let failure = ''
-    try {
-      await nextPaint()
-      const { framesZip } = await import('./formats/frames')
-      const bytes = await framesZip(
-        doc.layers,
-        async (p) => new Uint8Array(await (await (await codec()).encode(p)).arrayBuffer()),
-      )
-      await context.exportFile({
-        id: crypto.randomUUID(),
-        name: `${name.replace(/\.[^.]+$/, '')}-frames.zip`,
-        bytes,
-        mimeType: 'application/zip',
-        lastModified: Date.now(),
-      })
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error)
-      failure = ctx?.t('batchFailed', { error: reason }) ?? ''
-    } finally {
-      if (ctx) {
-        ctx.release('export-frames')
-        ctx.notice(failure)
-      }
-    }
-  }
-  // Batch convert… (docs/spec/conversions.md, 4): the dialog, its module and fflate load on use
-  async function batchConvert() {
-    const { default: BatchDialog } = await import('./batch/BatchDialog.svelte')
-    props.editor?.openDialog(BatchDialog, { exportFile: context.exportFile })
-  }
   async function fileItems(lang: string) {
     const code = uiLang(lang)
     const strings = await stringsFor(code)
@@ -241,9 +201,21 @@ export async function mountEditor(
     props.fileItems = [
       {
         label: `${text(strings, code, 'exportLayers')}…`,
-        onSelect: () => void props.editor?.enqueue(exportFrames),
+        onSelect: () =>
+          void props.editor?.enqueue(async () =>
+            (await loadOnUse()).exportFrames(
+              props.editor?.context(),
+              doc,
+              name,
+              context.exportFile,
+            ),
+          ),
       },
-      { label: `${text(strings, code, 'batchConvert')}…`, onSelect: () => void batchConvert() },
+      {
+        label: `${text(strings, code, 'batchConvert')}…`,
+        onSelect: () =>
+          void loadOnUse().then((m) => m.batchConvert(props.editor, context.exportFile)),
+      },
     ]
   }
   void fileItems(context.lang)
@@ -308,19 +280,14 @@ export async function mountEditor(
       { ...decoded.scaled, scaledWidth: decoded.pixels.width, scaledHeight: decoded.pixels.height },
     ])
   if (decoded?.truncated) notes.push(['truncated'])
-  if (notes.length || loses.length) void sayOnce(notes, loses)
-  async function sayOnce(notes: [Key, Params?][], loses: readonly Loss[] = []) {
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    const code = uiLang(props.lang)
-    const strings = await stringsFor(code)
-    const parts = notes.map(([key, params]) => text(strings, code, key, params))
-    if (loses.length) {
-      const { lossText } = await import('./formats/loss-text')
-      parts.push(await lossText(loses, code, !context.linked))
-    }
-    const message = parts.join(' ')
-    const { default: Notice } = await import('./formats/Notice.svelte')
-    props.editor?.openDialog(Notice, { message })
+  if (notes.length || loses.length || decoded?.flattened || decoded?.undrawn)
+    void sayOnce(notes, loses, decoded)
+  async function sayOnce(
+    notes: [Key, Params?][],
+    loses: readonly Loss[] = [],
+    told: Partial<Decoded> | null = null,
+  ) {
+    await (await loadOnUse()).sayOnce(props, notes, loses, told ?? {}, !context.linked)
   }
 
   let saidFlat = false
@@ -435,9 +402,7 @@ export async function mountEditor(
         // editor dialog on an AI save)
         const [cards, askOptions] = await Promise.all([
           choosing ? saveOptions() : null,
-          choosing && !options?.agent
-            ? import('./formats/ask-options').then((m) => m.askOptions)
-            : null,
+          choosing && !options?.agent ? loadOnUse().then((m) => m.askOptions()) : null,
         ])
         if (cards?.hasOptions(type)) {
           const answer = askOptions
@@ -540,7 +505,7 @@ export async function mountEditor(
     async insertLibraryItem(item) {
       const ctx = props.editor?.context()
       if (item.library !== 'pictures' || !ctx) return false
-      const { prepareLibraryPicture } = await import('./library/actions')
+      const { prepareLibraryPicture } = await (await loadOnUse()).libraryActions()
       return prepareLibraryPicture(
         ctx,
         item.file,

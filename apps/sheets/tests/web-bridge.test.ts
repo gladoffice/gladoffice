@@ -9,6 +9,7 @@ import { createSheetsBridge } from '../src/web/bridge'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 import { pagesToPdf } from '../src/web/print-pages'
 import type { OfficeFile } from '@gladoffice/platform'
+import { encodeText } from '@gladoffice/platform/text-legacy'
 import { ConvertRefusedError } from '@gladoffice/office-convert'
 import type { SheetsConvertApi } from '../src/web/sheets-converter'
 import { repairPackage } from '@gladoffice/ooxml-repair'
@@ -1133,8 +1134,9 @@ describe('delimited saves', () => {
       const saved = await bridge.save()
       expect(saved.id).toBe(source.id)
       expect(saved.name).toBe(source.name)
-      expect([...saved.bytes.slice(0, 3)]).toEqual([239, 187, 191])
-      expect(text(saved.bytes)).toBe(hooks.request.mock.results[0]!.value.content)
+      expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(saved.bytes)).toBe(
+        hooks.request.mock.results[0]!.value.content,
+      )
       // with the file's own text, which the cells nobody edited keep (csv-source.ts)
       expect(hooks.request).toHaveBeenCalledWith(format, 'old')
       expect(hooks.choose).not.toHaveBeenCalled()
@@ -1149,6 +1151,54 @@ describe('delimited saves', () => {
       ])
       bridge.dispose()
     }
+  })
+
+  it('a saved CSV keeps its encoding and byte-order mark, and says when it cannot', async () => {
+    const chinese = '姓名,城市\n张三,北京市海淀区\n李四,上海市浦东新区\n'
+    for (const [encoding, bom, was] of [
+      ['utf-8', true, 'a,b\n'],
+      ['utf-8', false, 'a,é\n'],
+      ['utf-16le', true, 'a\tb\n'],
+      ['utf-16be', true, 'a;b\n'],
+      ['gb18030', false, chinese],
+      ['windows-1252', false, 'Stadt;Straße\nKöln;Große Straße\nMünchen;Türkenstraße\n'],
+    ] as const) {
+      const file = { ...book('Data.csv'), bytes: encodeText(was, encoding, bom)! }
+      let content = `${was}é1\n`
+      const request = vi.fn(async (format: string) => ({ fileName: `Data.${format}`, content }))
+      const { bridge } = await mount({ file, delimited: { ...delimited(), request } })
+      for (const agent of [false, true]) {
+        const saved = await bridge.save({ agent })
+        expect([...saved.bytes], encoding).toEqual([...encodeText(content, encoding, bom)!])
+        expect(saved.notices).toBeUndefined()
+      }
+      // another format, or a character the encoding has not: the UTF-8 that Excel knows
+      expect((await bridge.save({ format: 'tsv' })).bytes.slice(0, 3)).toEqual(
+        new Uint8Array([239, 187, 191]),
+      )
+      if (encoding === 'windows-1252') {
+        content = '東京;1\n'
+        const saved = await bridge.save()
+        expect(saved.bytes).toEqual(encodeText(content, 'utf-8', true))
+        expect(saved.notices).toEqual([
+          'Saved as UTF-8, as some characters do not exist in Western (Windows-1252).',
+        ])
+      }
+      bridge.dispose()
+    }
+  })
+
+  it('a CSV of plain ASCII gets a byte-order mark with its first other character', async () => {
+    const file = { ...book('Data.csv'), bytes: encodeText('a,b\n', 'utf-8', false) }
+    let content = 'a,c\n'
+    const request = vi.fn(async () => ({ fileName: 'Data.csv', content }))
+    const { bridge } = await mount({ file, delimited: { ...delimited(), request } })
+    expect((await bridge.save()).bytes).toEqual(encodeText(content, 'utf-8', false))
+    content = 'a,é\n'
+    const saved = await bridge.save()
+    expect(saved.bytes).toEqual(encodeText(content, 'utf-8', true))
+    expect(saved.notices).toBeUndefined()
+    bridge.dispose()
   })
 
   it('a CSV restored from its workbook recovery copy saves as the CSV the shell names, then keeps it', async () => {
@@ -1350,6 +1400,22 @@ describe('delimited saves', () => {
     // the table goes to the file the shell asks for, without a second read of the long text
     await expect(bridge.save()).resolves.toMatchObject({ name: 'Data.csv' })
     expect(hooks.request).toHaveBeenCalledWith('csv')
+    bridge.dispose()
+  })
+
+  it('a CSV with bytes that are no text says so and is never saved over unasked', async () => {
+    const bytes = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('a,b\n1,?\n')])
+    const file = { ...book('Data.csv'), bytes }
+    const whole = await mount({ file, delimited: delimited() })
+    expect(whole.metadata.invalidBytes).toBeUndefined()
+    expect(whole.onSaveAsFirst).not.toHaveBeenCalled()
+    whole.bridge.dispose()
+    bytes[bytes.indexOf(0x3f)] = 0xff
+    const { bridge, metadata, onSaveAsFirst } = await mount({ file, delimited: delimited() })
+    expect(metadata.invalidBytes).toBe('UTF-8')
+    expect(onSaveAsFirst).toHaveBeenCalledOnce()
+    await expect(bridge.save({ agent: true, copy: true })).rejects.toThrow('format "csv"')
+    await expect(bridge.save()).resolves.toMatchObject({ name: 'Data.csv' })
     bridge.dispose()
   })
 

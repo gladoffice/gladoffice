@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { besideCustomViews, placeSheetChild } from '../glad/sheet-children'
+import { syncTableHeaders } from '../glad/table-headers'
 import { Buffer } from 'buffer'
 import {
   basename,
@@ -176,12 +177,12 @@ import {
   shiftCrossSheetFormulas,
   shiftDefinedNames,
   shiftDrawingAnchors,
+  parseTablePart,
   shiftTablePart,
   shiftVmlObjectAnchors,
   StructuralShiftError,
   type TableColumnInsertion,
 } from './xlsx-structure'
-import { shiftOwnTableFormulas } from '../glad/formula-locations'
 import { StylesheetEditor } from './xlsx-styles'
 
 import { spliceSpans } from '@gladoffice/ooxml-repair/opc'
@@ -202,7 +203,10 @@ import {
   dropCalcChain,
   mayReferenceSheet,
   newSheetPaths,
+  FORMULA_PARTS,
+  movePivots,
   partsNamedBy,
+  partsOfSheet,
   relationshipsOf,
   resolveWorksheetPath,
   savedParts,
@@ -807,7 +811,7 @@ export async function inventoryXlsx(buffer: Buffer): Promise<readonly PackageEnt
     }
     entries.push({ path, size: bytes.length, sha256: sha256(Buffer.from(bytes)) })
   }
-  return entries.sort((left, right) => left.path.localeCompare(right.path))
+  return entries.sort((left, right) => left.path.localeCompare(right.path, 'en'))
 }
 
 export async function applyPlanToXlsx(
@@ -1407,9 +1411,8 @@ export async function planCellEditsToXlsx(
   // a worksheet the relationships name, wherever and however it is spelled, or a new one
   const addedSheetPaths = new Set(additionPaths.values())
   const isWorksheetPart = (path: string) => sheetParts.has(path) || addedSheetPaths.has(path)
-  // charts likewise: the parts chart relationships name (read once, on the first shift)
-  let tableParts: Set<string> | undefined
-  let chartParts: Set<string> | undefined
+  // charts likewise: the parts their relationships name (read once, on the first shift)
+  let formulaParts: Set<string> | undefined
   const originalWorkbookXml = await pkg.readText(workbookPath)
   let workbookXml = originalWorkbookXml
   const pendingTableColumnSyncs: Array<{
@@ -1466,15 +1469,14 @@ export async function planCellEditsToXlsx(
       }
     }
     const nameByPath = new Map([...worksheetPaths].map(([name, path]) => [path, name]))
-    chartParts ??= await partsNamedBy(pkg, 'chart')
-    tableParts ??= await partsNamedBy(pkg, 'table')
-    // the edited sheet's own tables read it unqualified
-    const ownTables = await tablesOnSheet(pkg, editedPath)
+    formulaParts ??= await partsNamedBy(pkg, ...FORMULA_PARTS)
+    // the edited sheet's own tables, drawings and controls read it unqualified
+    const ownParts = await partsOfSheet(pkg, editedPath)
     for (const path of await pkg.paths()) {
       const isOtherSheet = isWorksheetPart(path) && path !== editedPath
       // a worksheet stored under xl/charts/ is still a worksheet; a table's calculated
       // column and totals formulas move like any other part's
-      const isChart = !isWorksheetPart(path) && (chartParts.has(path) || tableParts.has(path))
+      const isChart = !isWorksheetPart(path) && formulaParts.has(path)
       if (!isOtherSheet && !isChart) continue
       // A sheet with its own pending edits lives in worksheetXmls — shift that
       // copy, or the final write-back would overwrite this pass.
@@ -1494,11 +1496,9 @@ export async function planCellEditsToXlsx(
         trackedName !== undefined
           ? (worksheetXmls.get(trackedName) ?? '')
           : await pkg.readText(path)
-      const shifted = ownTables.has(path)
-        ? shiftOwnTableFormulas(xml, sheetName, ops)
-        : isChart
-          ? shiftChartReferences(xml, sheetName, ops)
-          : shiftCrossSheetFormulas(xml, sheetName, ops)
+      const shifted = isChart
+        ? shiftChartReferences(xml, sheetName, ops, ownParts.has(path) ? sheetName : '')
+        : shiftCrossSheetFormulas(xml, sheetName, ops)
       if (shifted === xml) continue
       if (trackedName !== undefined) {
         worksheetXmls.set(trackedName, shifted)
@@ -1844,16 +1844,15 @@ export async function planCellEditsToXlsx(
   // Note snapshots replace each dirty sheet's whole comment set; they run
   // after the worksheet flush so the legacyDrawing element lands on the
   // final sheet XML.
+  // GladOffice: every note follows its cell first (glad/move-notes.ts)
+  for (const { sheetName, ops } of structuralOps) {
+    const path = additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName))
+    await moveSheetNotes(pkg, path, sheetName, ops, touchedEntries)
+  }
   for (const state of noteStates) {
     const worksheetPath =
       additionPaths.get(state.sheetName) ?? (await resolveWorksheetPath(pkg, state.sheetName))
     await applySheetNotes(pkg, worksheetPath, state.notes, touchedEntries)
-  }
-  // GladOffice: the notes of the other sheets follow their cells (glad/move-notes.ts)
-  for (const { sheetName, ops } of structuralOps) {
-    if (noteStates.some((state) => state.sheetName === sheetName)) continue
-    const path = additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName))
-    await moveSheetNotes(pkg, path, sheetName, ops, touchedEntries)
   }
 
   // Recomputed pivots: their output cells were saved as ordinary edits above;
@@ -1901,6 +1900,21 @@ export async function planCellEditsToXlsx(
     }
     await applyTableAdditions(pkg, resolvedTables, touchedEntries)
   }
+  const renameColumns = await syncTableHeaders(
+    pkg,
+    source,
+    [...worksheetXmls.keys()].flatMap((sheetName) => {
+      const path = additionPaths.get(sheetName) ?? worksheetPaths.get(sheetName)
+      const edits = editsBySheet.get(sheetName) ?? []
+      const fills = fillsBySheet.get(sheetName) ?? []
+      const moved = structuralOps.some(
+        (entry) =>
+          entry.sheetName === sheetName && entry.ops.some((op) => op.kind === 'move-range'),
+      )
+      return path ? [{ path, edits, fills, moved }] : []
+    }),
+    touchedEntries,
+  )
 
   // Filter snapshots run after structural replay, cell edits, and the table
   // phases, so their coordinates and row set match the sheet's final content
@@ -1967,6 +1981,7 @@ export async function planCellEditsToXlsx(
   if (definedNamesState !== null) {
     workbookXml = applyDefinedNamesState(workbookXml, definedNamesState)
   }
+  workbookXml = renameColumns(workbookXml)
 
   if (workbookProtectionState !== null) {
     workbookXml = applyWorkbookProtection(workbookXml, workbookProtectionState.lockStructure)
@@ -2551,7 +2566,10 @@ async function shiftAnchoredSheetParts(
   touchedEntries: Set<string>,
   tableInsertions?: Array<{ partPath: string; insertions: TableColumnInsertion[] }>,
 ): Promise<void> {
-  if (!ops.some(isShiftingOp)) return
+  const dragged = ops.some((op) => op.kind === 'move-range')
+  if (!dragged && !ops.some(isShiftingOp)) return
+  const tables: ReturnType<typeof parseTablePart>[] = []
+  await movePivots(pkg, worksheetPath, ops, touchedEntries)
   const parts: Array<{ relId: string; kind: 'drawing' | 'table' | 'vml' }> = []
   const drawingRelId = /<drawing\b[^>]*\br:id="([^"]+)"/.exec(worksheetXml)?.[1]
   if (drawingRelId !== undefined) parts.push({ relId: drawingRelId, kind: 'drawing' })
@@ -2596,6 +2614,12 @@ async function shiftAnchoredSheetParts(
         : kind === 'vml'
           ? shiftVmlObjectAnchors(xml, ops)
           : shiftTablePart(xml, ops, insertions)
+    if (dragged && kind === 'table') {
+      const table = parseTablePart(shifted)
+      if (tables.some((other) => areasOverlap(other, table)))
+        throw new StructuralShiftError(`Table "${table.name}" would overlap another table.`)
+      tables.push(table)
+    }
     if (insertions.length > 0) tableInsertions?.push({ partPath, insertions })
     if (shifted === xml) continue
     pkg.write(partPath, shifted)
@@ -2746,7 +2770,7 @@ type HeaderCellText =
 
 /// Display text of a table header cell. 'opaque' (formula or error cells)
 /// means the text cannot be derived safely — leave both sides alone.
-function readHeaderCellText(
+export function readHeaderCellText(
   worksheetXml: string,
   address: string,
   sharedStrings: readonly string[],
@@ -2781,7 +2805,7 @@ function readHeaderCellText(
 
 /// Rewrites a cell to hold plain text, keeping its style index (table header
 /// formatting) intact.
-function writeHeaderCellText(worksheetXml: string, address: string, text: string): string {
+export function writeHeaderCellText(worksheetXml: string, address: string, text: string): string {
   const pattern = new RegExp(`<c\\b([^>]*)\\br="${address}"([^>]*?)(?:/>|>[\\s\\S]*?</c>)`)
   const match = pattern.exec(worksheetXml)
   const body = `<is><t xml:space="preserve">${escapeCellText(text)}</t></is>`
@@ -2826,7 +2850,7 @@ function writeHeaderCellText(worksheetXml: string, address: string, text: string
 
 /// Excel-style de-duplication: a clashing header gets a numeric suffix. The
 /// column's own generated name never counts as a clash.
-function uniqueTableColumnName(text: string, taken: Set<string>, ownName: string): string {
+export function uniqueTableColumnName(text: string, taken: Set<string>, ownName: string): string {
   const isFree = (candidate: string): boolean =>
     candidate.toLowerCase() === ownName.toLowerCase() || !taken.has(candidate.toLowerCase())
   if (isFree(text)) return text
@@ -2836,7 +2860,7 @@ function uniqueTableColumnName(text: string, taken: Set<string>, ownName: string
   }
 }
 
-function renameTableColumn(tableXml: string, id: number, name: string): string {
+export function renameTableColumn(tableXml: string, id: number, name: string): string {
   return tableXml.replace(
     new RegExp(`(<tableColumn\\b[^>]*?\\bid="${id}"[^>]*?\\bname=")[^"]*(")`),
     (_m, prefix: string, suffix: string) => `${prefix}${escapeXmlAttribute(name)}${suffix}`,
@@ -3579,7 +3603,7 @@ function parseWorksheetCells(
   return cells
 }
 
-async function readSharedStrings(source: EntrySource): Promise<readonly string[]> {
+export async function readSharedStrings(source: EntrySource): Promise<readonly string[]> {
   if (!(await source.has('xl/sharedStrings.xml'))) return []
   const xml = await source.readText('xl/sharedStrings.xml')
   return parseSharedStringsXml(xml)

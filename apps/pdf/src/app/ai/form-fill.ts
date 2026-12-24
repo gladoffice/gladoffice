@@ -51,6 +51,9 @@ export const PDF_FIELDS_FLATTEN_TOOL = opTool(
   {},
 );
 
+export const overLimit = (limit: number) =>
+  `The value is longer than the field's limit of ${limit} characters.`;
+
 /** Why `value` cannot fill `field` (the widget found at the fill's page and index), or null. */
 interface FillProblem {
   /** `missing`: no field of that name there; `forbidden`: not fillable; `invalid`: the value */
@@ -92,9 +95,6 @@ export function fieldFillProblem(
           : 'This field takes text.',
     };
   if (typeof value === 'string' && field.maxLen && value.length > field.maxLen)
-    return {
-      code: 'invalid',
-      message: `The value is longer than the field's limit of ${field.maxLen} characters.`,
-    };
+    return { code: 'invalid', message: overLimit(field.maxLen) };
   return null;
 }

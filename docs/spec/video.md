@@ -2990,6 +2990,9 @@ needs a company licence otherwise; the generated README says so first.
   `document.fonts.ready`.
 - **Notice.** The dialog's toast names the elements left out ("Exported. Some motion is
   left out: …"), as the HyperFrames export's does.
+- **Command line and MCP** (2026-12-24). `convert clip.glad --to remotion` runs the same export on
+  the CLI's design page and writes `<name>-remotion.zip`; `detail.lossy` names what is left out
+  (`packages/cli/tests/conversion-matrix.test.ts`, `glad→remotion`).
 
 Acceptance (`export/remotion/write.test.ts`): `a video exports a Remotion project with its
 files`, `the composition lasts the sum of the scene frames and the scenes chain as

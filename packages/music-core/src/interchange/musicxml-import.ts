@@ -24,6 +24,7 @@ import {
 } from './musicxml-keep'
 import { lonePairs, MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
 import { applyImportMix } from './import-mix'
+import { parseKey, transposeChord } from '../theory'
 import { trackClef } from '../tracks'
 import { finishImportedLyrics } from '../lyric-versions'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
@@ -283,7 +284,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     let divisions = 1,
       meter: TimeSig = [4, 4],
       transpose = 0,
-      fifths = 0
+      fifths = 0,
+      concertKey = 'C major'
     /** staves whose text crescendo has dashes still running */
     const openDashes = new Set<string>()
     /** staves whose rit. or accel. has dashes still running */
@@ -431,7 +433,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           }
           for (const key of children(node, 'key')) {
             // the score's key is the concert key: a transposing part's written key moves with it
-            addChange('key', readKey(key, r, concertShift(transpose)))
+            concertKey = readKey(key, r, concertShift(transpose))
+            addChange('key', concertKey)
             fifths = Math.max(-7, Math.min(7, Math.round(number(key, 'fifths'))))
           }
           for (const time of children(node, 'time')) {
@@ -580,7 +583,12 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           const beat = Math.max(1, Math.min(meter[0], Math.round(rawBeat)))
           if (!close(rawBeat, beat))
             r('approximated', 'off-beat harmony rounded to nearest whole beat')
-          const symbol = readHarmony(node, r)
+          const written = readHarmony(node, r)
+          // the symbols move with the notes; an octave leaves them as written
+          const symbol =
+            written && transpose % 12
+              ? transposeChord(written, transpose, parseKey(concertKey)!)
+              : written
           if (symbol) {
             bar.chords ??= []
             const old = bar.chords.find((c) => c.beat === beat)

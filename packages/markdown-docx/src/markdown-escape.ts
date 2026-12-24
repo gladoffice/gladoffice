@@ -46,6 +46,5 @@ export const writtenAlt = (alt: string): string =>
 export const escapeLineStarts = (markdown: string): string =>
   markdown
     .replace(/^[ \t](?=.*\S)/, (char) => reference(char))
-    // Tiptap's list reader takes roman numbers and one or two letters too ("A. Smith")
-    .replace(/^([ \t]*(?:\d+|[ivxlcdm]+|[a-z]{1,2}))(?=[.)](?:\s|$))/gim, '$1\\')
+    .replace(/^([ \t]*\d+)(?=[.)](?:\s|$))/gm, '$1\\')
     .replace(/^([ \t]*)(?=(?:[-+]|#{1,6})(?:\s|$)|\||[-=:][-=:| \t]*$)/gm, '$1\\')

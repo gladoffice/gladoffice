@@ -7,7 +7,7 @@
  */
 import { adjustmentDef, renderOf } from '../adjust/registry'
 import { bounds, masked, type Render } from '../adjust/maths'
-import { MAX_SIDE, shapeMoves, withShape, type PictureDoc } from '../doc'
+import { MAX_SIDE, type PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
 import {
   addAdjustmentLayer,
@@ -49,7 +49,6 @@ import {
   contentBox,
   rotate as turnQuad,
   scale as scaleQuad,
-  transformPixels,
   type Box,
   type Point,
   type Quad,
@@ -76,7 +75,7 @@ import { MODEL_OP_NAMES, modelOp } from './models'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
-import { LAYER_TOOL_OP_NAMES, layerToolOp } from './layer-tools'
+import { LAYER_TOOL_OP_NAMES, layerToolOp, placeLayer } from './layer-tools'
 import { frameOp } from './frames'
 import { layerStyleOp } from './layer-style'
 import { warpOf } from './fields'
@@ -649,19 +648,7 @@ async function other(
         ]
         quad = turnQuad(scaleQuad(quad, sx, sy, about), angle, about)
       }
-      let moved: Uint8Array | null = null
-      if (!doc.selection && layer.text && !doc.lockedLayer(layer)) {
-        // a text layer moved, scaled or turned keeps its text, as the Move tool's (Tools › Text
-        // stays editable: a text keeps a transform)
-        await import('../text/commit')
-        const e = doc.begin(def.name, layer, true)
-        if (!e) return ''
-        e.touchAll()
-        transformPixels(layer.pixels, null, box, quad)
-        if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad, layer)) withShape(e, layer)
-        doc.commit(e)
-      } else
-        doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
+      const moved = await placeLayer(doc, layer, box, quad, doc.selection, def.name)
       const selected = !!doc.selection
       if (selected) doc.selection = moved && bounds(moved, doc.width, doc.height) ? moved : null
       const where = selected ? 'the selection' : `layer #${doc.active}`

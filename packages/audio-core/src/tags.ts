@@ -15,7 +15,7 @@ export type SoundTags = ProjectMeta
 
 /** a format's tags in the order written: its tag id and the text, empty ones left out */
 type Items = [id: string, value: string][]
-export type Kind = 'wav' | 'vorbis' | 'id3'
+export type Kind = 'wav' | 'vorbis' | 'id3' | 'mp4'
 
 /**
  * Each format's tag ids for title, artist, composer, lyricist, description, keywords, rights,
@@ -35,6 +35,8 @@ export const TAG_IDS: Record<Kind, readonly string[]> = {
     'DATE',
   ],
   id3: ['TIT2', 'TPE1', 'TCOM', 'TEXT', 'COMM', '', 'TCOP', 'TALB', 'TDRC'],
+  // read, never written
+  mp4: ['©nam', '©ART', '©wrt', '', '©cmt', '', 'cprt', '©alb', '©day'],
 }
 
 /** The README's mapping (docs/format/README.md, In other formats) in each format's tag ids. */
@@ -64,7 +66,7 @@ export function tagItems(meta: SoundTags, kind: Kind): Items {
   return items
 }
 
-const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s)
+export const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s)
 export const ascii = (b: Uint8Array, at: number, n = 4): string =>
   String.fromCharCode(...b.subarray(at, at + n))
 const le32 = (n: number): Uint8Array => {
@@ -103,21 +105,22 @@ function infoItem(id: string, value: string): Uint8Array {
   return item
 }
 
-/** WAV (RIFF, RF64 or BW64): a `LIST` chunk of type `INFO` appended, the RIFF size grown */
-function wavTags(wav: Uint8Array, tags: SoundTags, items: readonly Uint8Array[]): Uint8Array {
+/** WAV (RIFF, RF64 or BW64): a `LIST INFO` chunk and `chunks` appended, the RIFF size grown */
+function wavTags(wav: Uint8Array, tags: SoundTags, { items = [], chunks = [] }: Carried) {
   const body = concat([
     utf8('INFO'),
     ...tagItems(tags, 'wav').map(([id, v]) => infoItem(id, v)),
     ...items,
   ])
   const base = wav.length % 2 ? concat([wav, new Uint8Array(1)]) : wav
-  const out = concat([base, utf8('LIST'), le32(body.length), body])
+  const list = body.length > 4 ? [utf8('LIST'), le32(body.length), body] : []
+  const out = concat([base, ...list, ...chunks])
   if (ascii(out, 0) === 'RIFF') new DataView(out.buffer).setUint32(4, out.length - 8, true)
   return out
 }
 
 /** a Vorbis comment item, its length first */
-const commentItem = (id: string, value: string): Uint8Array => {
+export const commentItem = (id: string, value: string): Uint8Array => {
   const text = utf8(`${id}=${value}`)
   return concat([le32(text.length), text])
 }
@@ -150,11 +153,12 @@ export interface FlacBlock {
 /**
  * What a new encode carries from its source (docs/format/gladaudio.md, One save rule): a FLAC's
  * blocks, and `items` in the file's own kind of tags, each whole as written: a Vorbis comment
- * with its length, an ID3v2.4 frame, a LIST INFO item with its pad byte
+ * with its length, an ID3v2.4 frame, a LIST INFO item with its pad byte; `chunks`: a WAV's own
  */
 export interface Carried {
   blocks?: readonly FlacBlock[]
   items?: readonly Uint8Array[]
+  chunks?: readonly Uint8Array[]
 }
 
 /**
@@ -279,11 +283,11 @@ export function withTags(
   // a FLAC always gets its comment block and PADDING, tags or not
   if (head === 'fLaC') return flacTags(bytes, tags ?? {}, carried)
   const items = carried.items ?? []
-  if (!tags && !items.length) return given
+  if (!tags && !items.length && !carried.chunks?.length) return given
   const meta = tags ?? {}
   const has = (kind: Kind) => items.length > 0 || tagItems(meta, kind).length > 0
   if ((head === 'RIFF' || head === 'RF64' || head === 'BW64') && ascii(bytes, 8) === 'WAVE')
-    return has('wav') ? wavTags(bytes, meta, items) : bytes
+    return has('wav') || carried.chunks?.length ? wavTags(bytes, meta, carried) : bytes
   if (head === 'OggS') return has('vorbis') ? opusTags(bytes, meta, items) : bytes
   if (ascii(bytes, 0, 3) === 'ID3' || (bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0))
     return has('id3') ? id3Tags(bytes, meta, items) : bytes

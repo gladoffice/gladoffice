@@ -113,7 +113,8 @@ export async function executeFindReplace(
   // non-string values are skipped, matching the per-cell path.
   const targetSheet = sheetById(op.sheetId)
   const matchCase = op.matchCase ?? false
-  const needle = matchCase ? op.find : op.find.toLowerCase()
+  const fold = (s: string): string => (matchCase ? s : s.toLowerCase()).normalize('NFC')
+  const needle = fold(op.find)
   // Spaces trimmed, line breaks kept — same convention as the find
   // dialog (lazy-find.ts) so chunk replaces agree with per-cell ones.
   const trimSpaces = (s: string): string => s.replace(/^ +/g, '').replace(/ +$/g, '')
@@ -147,11 +148,10 @@ export async function executeFindReplace(
           // their text lives in the p dataStream
           const value = raw?.v ?? (isRich ? richCellText(raw) : null)
           if (typeof value !== 'string') continue
-          const haystack = matchCase ? value : value.toLowerCase()
           let next: string | null = null
           if (op.wholeCell) {
-            if (trimSpaces(haystack) === needle.trim()) next = op.replace
-          } else if (haystack.includes(needle)) {
+            if (trimSpaces(fold(value)) === needle.trim()) next = op.replace
+          } else {
             next = replaceOccurrences(value, op.find, op.replace, matchCase)
           }
           if (next === null || next === value) continue
