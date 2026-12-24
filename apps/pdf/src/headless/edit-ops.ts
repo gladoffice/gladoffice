@@ -17,17 +17,21 @@ import {
 } from '../app/ai/annotation-ops';
 import { PDF_DECORATION_EDIT_OPS, applyDecoration } from '../app/ai/decoration-ops';
 import { PICTURE_EXTENSIONS, checkedPicture } from '../app/ai/picture-checks';
+import { PDF_FIELD_EDIT_OPS, type FieldEdit } from '../app/ai/form-field-ops';
 import type { SharedPdfOp } from '../app/ai/ops';
 import { MAX_PAGE_ARGUMENTS, type PdfPageOperation } from '../app/ai/page-operation-catalog';
 import { PDF_PAGES_CROP_OP, applyCrop } from '../app/ai/page-file-tools';
 import { PDF_BOOKMARKS_SET_OP } from '../app/ai/file-ops';
 import { writeBookmarks, type Bookmark } from '../engine/pdfium/bookmarks';
-import { saveDocument } from '../app/document/saveDocument';
+import { isSigned, saveDocument } from '../app/document/saveDocument';
 import { createGridSplit } from '../engine/pdfdoc/page-tools-grid';
 import { createNup } from '../engine/pdfdoc/page-tools-nup';
 import { scalePagesToPaper } from '../engine/pdfdoc/page-tools-size';
+import { createField, deleteField, freeSignatureName, updateField } from '../engine/pdfium/forms';
 import { duplicatePages, insertBlankPages } from '../engine/pdfium/pages';
 import { PdfDocument } from '../engine/pdfium/document';
+import { drawUndrawnText } from '../engine/pdfium/undrawn-text';
+import { addSignatureField } from '../engine/sign/placeholder';
 import type { PdfApplyEnv, PdfOutputFile, PdfApplyState } from './apply';
 import type { PdfHeadlessOp, PdfOpGroup } from './catalog';
 import { Rejected, plural } from './rejected';
@@ -74,10 +78,42 @@ interface EditOp {
 const annotate: Apply = (state, edit, env) =>
   applyAnnotationEdit(state.doc, edit, env.author || AUTHOR);
 const decorate: Apply = (state, edit) => applyDecoration(state.doc, edit);
+/** The form commands' own steps (app/forms/formActions.ts). */
+async function authorField(state: PdfApplyState, edit: FieldEdit, env: PdfApplyEnv) {
+  const { doc } = state;
+  switch (edit.kind) {
+    case 'create':
+      createField(doc, edit.pageIndex, edit.spec);
+      return;
+    case 'signature': {
+      const name = edit.name ?? freeSignatureName(doc);
+      const bytes = await addSignatureField(saveDocument(doc), edit.pageIndex, edit.rect, name);
+      return reopenSaved(state, env, bytes);
+    }
+    case 'update':
+      if (edit.patch.alternateName !== undefined && isSigned(doc))
+        throw new Rejected('a tooltip edit rewrites the file, which would break its signatures');
+      updateField(doc, edit.pageIndex, edit.index, edit.patch);
+      if (edit.patch.name === undefined) return;
+      // the form environment finds a renamed field only in a reopened document
+      await drawUndrawnText(doc);
+      return reopenSaved(state, env);
+    case 'remove':
+      deleteField(doc, edit.pageIndex, edit.index, !isSigned(doc));
+  }
+}
 const op = (name: string, list: readonly SharedPdfOp<unknown>[]) =>
   list.find((entry) => entry.tool.name === name) as Shared;
 
 const EXAMPLES: Record<string, string[]> = {
+  pdf_field_create: [
+    '{"op":"pdf_field_create","page":1,"type":"text","rect":{"left":72,"bottom":600,"right":300,"top":624},"name":"FullName","required":true}',
+    '{"op":"pdf_field_create","page":1,"type":"dropdown","rect":{"left":72,"bottom":560,"right":300,"top":584},"name":"Country","options":["France","Japan"]}',
+  ],
+  pdf_field_update: [
+    '{"op":"pdf_field_update","page":1,"fieldIndex":0,"name":"FullName","newName":"Name","tooltip":"As on your passport"}',
+  ],
+  pdf_field_delete: ['{"op":"pdf_field_delete","page":1,"fieldIndex":0,"name":"FullName"}'],
   pdf_markup_add: [
     '{"op":"pdf_markup_add","pages":[1,2],"query":"net revenue","type":"highlight"}',
     '{"op":"pdf_markup_add","pages":[3],"query":"draft","type":"strikeout","occurrence":1,"note":"Remove"}',
@@ -108,6 +144,12 @@ const EXAMPLES: Record<string, string[]> = {
 };
 
 const EDIT_OPS: readonly EditOp[] = [
+  ...PDF_FIELD_EDIT_OPS.map((entry): EditOp => ({
+    op: entry as Shared,
+    group: 'forms',
+    apply: authorField,
+    examples: EXAMPLES[entry.tool.name]!,
+  })),
   ...PDF_ANNOTATION_OPS.map((entry): EditOp => ({
     op: entry as Shared,
     group: 'markup',
@@ -263,9 +305,13 @@ async function readPicture(path: string, env: PdfApplyEnv) {
 }
 
 /** Go on from the saved bytes: copied fields become fields of their own only there. */
-export async function reopenSaved(state: PdfApplyState, env: PdfApplyEnv): Promise<void> {
+export async function reopenSaved(
+  state: PdfApplyState,
+  env: PdfApplyEnv,
+  bytes = saveDocument(state.doc),
+): Promise<void> {
   const { doc } = state;
-  state.doc = await PdfDocument.open(saveDocument(doc), env.password);
+  state.doc = await PdfDocument.open(bytes, env.password);
   doc.dispose();
   state.edited = true;
 }
