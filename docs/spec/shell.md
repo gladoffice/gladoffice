@@ -2669,12 +2669,19 @@ recovery copy and saves once the line is gone`, `e2e/web/bad-networks.spec.ts`).
       .docx saved with Embed fonts and a PDF text in a font of ours read a WOFF2 font, which
       itself comes from the network.
     - A connection lost before they came refuses the save, and the next one asks again. On the
-      page, once an editor has mounted, an `import()` starts only when its files have been
+      page, an `import()` starts only when its files have been
       read: a browser keeps a failed one as failed until the page is loaded again, also under
       another address when a file it imports was the one missing (Chromium, Firefox and WebKit,
-      2026-12-24). The build puts this around Vite's own helper, so it holds for every lazy
+      2026-12-24). In the shell's page this holds from the first opening on, so Try again
+      works after a line that dropped while the first document opened; the files the opening
+      brought are not read again. In an editor's frame it holds once the editor has mounted, as
+      a frame that failed is loaded anew. The build puts this around Vite's own helper, so it
+      holds for every lazy
       part (`apps/web/config/whole-imports.ts`; `a part whose %s does not arrive is not
-imported, and loads once the connection is back`, `apps/web/tests/whole-imports.test.ts`; E2E,
+imported, and loads once the connection is back`, `a file the opening's download brought is not
+read again`, `apps/web/tests/whole-imports.test.ts`; `a file that did not arrive for an opening is
+not counted as there, so its import asks again`, `apps/web/tests/prefetch.test.ts`; E2E `a flapping
+connection ends in the editor or in Try again, never an endless spinner`, and,
       for every editor of the registry that holds work, `a new <kind> document whose recovery
 copy lost the connection saves once it is back`). A
       worker that could not load a part is replaced once it has no other call (`a worker that
