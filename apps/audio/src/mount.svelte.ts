@@ -14,7 +14,7 @@ import type {
 import { AudioDoc, keepSourceMedia, mp3Kbps } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { EncodingId } from '@gladoffice/audio-core/sound-write'
+import type { EncodingId, HowWritten } from '@gladoffice/audio-core/sound-write'
 import type { RecoverySource } from '@gladoffice/audio-core/recovery-source'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
@@ -276,7 +276,7 @@ export async function mountEditor(
   const tagged = (
     bytes: Uint8Array,
     meta: AudioDoc['meta'],
-    how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
+    how: HowWritten = { toSource: false },
   ) => {
     const { writeSoundInfo, InfoNotWritten } = tags()
     try {

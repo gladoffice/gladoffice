@@ -18,6 +18,7 @@ import {
   unheld,
   writeSoundInfo,
   type EncodingId,
+  type HowWritten,
 } from '@gladoffice/audio-core/sound-write'
 import {
   recoverySource,
@@ -98,7 +99,7 @@ interface SoundSave {
   tagged: (
     bytes: Uint8Array,
     meta: AudioDoc['meta'],
-    how: { toSource: boolean; source?: Uint8Array },
+    how: HowWritten,
   ) => { bytes: Uint8Array; dropped: string[] }
   /** the shell's save is still moving: restarts its capture timeout (EditorSaveOptions) */
   onProgress?: () => void
@@ -207,7 +208,8 @@ async function soundBytes(
   // the Info the format holds is in the file as asked, or the save is refused; what it
   // cannot hold is left out and named; into the file itself nothing may be left out (Tags);
   // a FLAC from a FLAC carries its cover art
-  const out = tagged(labelled, state.meta, { toSource: inPlace, source: tagSource ?? source })
+  const how = { toSource: inPlace, source: tagSource ?? source, from: doc }
+  const out = tagged(labelled, state.meta, how)
   return { bytes: out.bytes, state, rev, dropped: out.dropped }
 }
 

@@ -185,6 +185,13 @@ export const unfit = (meta: ProjectMeta, kind: SoundKind | undefined): string[] 
 const cannotHold = (fields: string[]) =>
   `its tags cannot hold ${fields.join('; ')} as asked, so nothing was written`
 
+/** `source`: the file written from; `from`: the sound before a lossy format's mix */
+export interface HowWritten {
+  toSource: boolean
+  source?: Uint8Array
+  from?: { channelCount: number; sampleRate: number }
+}
+
 /**
  * The one write of Info, into a sound file just encoded. The fields are filtered once
  * (`fitFields`): into another file what does not fit is left out and named in `dropped` (the
@@ -194,12 +201,12 @@ const cannotHold = (fields: string[]) =>
  * came from; a FLAC written from a FLAC carries its pictures (cover art), cue sheet and
  * application blocks, a WAV from a WAV its own chunks, and a file with the source's kind of tags its tags we do not
  * map, byte for byte; a WAV or a FLAC keeps the channel layout. The tags not carried or not read
- * are named in `dropped`. `held`: the Info the file written holds, what a document records as saved.
+ * are named in `dropped`, and what a lossy format's mix leaves out of `from`. `held`: the Info the file written holds, what a document records as saved.
  */
 export function writeSoundInfo(
   bytes: Uint8Array,
   meta: ProjectMeta,
-  { toSource, source }: { toSource: boolean; source?: Uint8Array },
+  { toSource, source, from }: HowWritten,
 ): { bytes: Uint8Array; dropped: string[]; held: ProjectMeta } {
   const kind = soundKind(bytes)
   const { kept, dropped } = fitFields(meta, kind)
@@ -211,6 +218,10 @@ export function writeSoundInfo(
   const chunks = same ? read.kept!.chunks : []
   if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
   else if (read) dropped.push(`any tags of the original (${read.unreadable})`)
+  if (from && kind && !LOSSLESS.includes(kind)) {
+    if (from.channelCount > 2) dropped.push(`${from.channelCount} channels`)
+    if (from.sampleRate > 48000) dropped.push(`${from.sampleRate} Hz`)
+  }
   if (source && (kind === 'wav' || kind === 'flac')) {
     const at = read?.kept?.ids.indexOf(MASK_COMMENT) ?? -1
     const comment = at < 0 ? '' : ascii(read!.kept!.items[at]!, 5 + MASK_COMMENT.length, 10)
@@ -287,6 +298,8 @@ export const ENCODINGS = {
   m4a: { name: 'AAC in M4A', extensions: ['m4a'], writer: { format: 'm4a' } },
   'mp4-other': { name: 'M4A of another codec', extensions: ['m4a', 'mp4'] },
   opus: { name: 'Ogg Opus', extensions: ['opus', 'ogg'], writer: { format: 'opus' } },
+  // the writer's Opus is stereo
+  'opus-multi': { name: 'Ogg Opus of more than two channels', extensions: ['opus', 'ogg'] },
   vorbis: { name: 'Ogg Vorbis', extensions: ['ogg', 'oga'] },
 } as const satisfies Record<
   string,
@@ -343,7 +356,9 @@ export function soundEncoding(b: Uint8Array): EncodingId | undefined {
   }
   if (head === 'OggS')
     return ascii(b, 28, 8) === 'OpusHead'
-      ? 'opus'
+      ? b[37]! > 2
+        ? 'opus-multi'
+        : 'opus'
       : ascii(b, 29, 6) === 'vorbis' && b[28] === 1
         ? 'vorbis'
         : undefined

@@ -193,6 +193,33 @@ describe('the channel layout', () => {
     const plain = writeWav(channels(6), 48000)
     expect(writeSoundInfo(plain, {}, { toSource: true, source: plain }).bytes).toEqual(plain)
   })
+
+  it('channels mixed down and a rate cut by a lossy format are named', () => {
+    const from = { channelCount: 6, sampleRate: 96000 }
+    expect(writeSoundInfo(mp3, {}, { toSource: false, from }).dropped).toEqual([
+      '6 channels',
+      '96000 Hz',
+    ])
+    expect(writeSoundInfo(wav, {}, { toSource: false, from }).dropped).toEqual([])
+    const stereo = { channelCount: 2, sampleRate: 44100 }
+    expect(writeSoundInfo(mp3, {}, { toSource: false, from: stereo }).dropped).toEqual([])
+  })
+
+  it('an Ogg Opus of more than two channels is never encoded over itself as stereo', () => {
+    const head = (count: number) =>
+      cat(enc('OggS'), new Uint8Array(23), [19], enc('OpusHead'), [1, count], new Uint8Array(9))
+    const plan = (count: number) =>
+      planSave({
+        source: head(count),
+        soundEdited: true,
+        infoChanged: false,
+        inPlace: true,
+        explicit: false,
+        destination: undefined,
+      })
+    expect(soundEncoding(head(2))).toBe('opus')
+    expect(plan(6)).toMatchObject({ route: 'refuse', why: expect.stringContaining('two channels') })
+  })
 })
 
 describe('an M4A of another program', () => {
