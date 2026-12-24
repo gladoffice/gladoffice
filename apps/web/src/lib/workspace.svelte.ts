@@ -22,6 +22,7 @@ export {
   exportFromEditor,
   currentTabFormat,
   requestSave,
+  saveEnded,
   saveTab,
   saveAsReopens,
   captureTab,

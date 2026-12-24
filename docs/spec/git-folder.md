@@ -349,7 +349,7 @@ writes stays pending and is its own version. An AI save
 file itself and marks the tab saved (the CLI's `live save`, `document_mark_saved` with a
 path) has the bytes it handed over committed as its `AI: <agent> (save)` version when the
 path is in a folder with history; the disk is not read for it, so no digest is needed. The
-tab finds its history through that path afterwards (`agentPath`). Edits the user made in the
+tab finds its history through that path afterwards (`Tab.outside`). Edits the user made in the
 tab between an agent's calls, before any save, are saved with that version.
 
 ## Version history in a git folder

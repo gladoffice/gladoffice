@@ -36,7 +36,7 @@ const host = () => platform.gitFolder
  */
 async function pathOf(tab: Tab): Promise<string | undefined> {
   if (tab.file) await platform.files.recall?.(tab.file.id).catch(() => undefined)
-  return (tab.file ? platform.files.path?.(tab.file.id) : undefined) ?? tab.agentPath
+  return (tab.file ? platform.files.path?.(tab.file.id) : undefined) ?? tab.outside?.path
 }
 
 /** The tab is in a git folder, or no longer: its File menu offers Save with note… then. */

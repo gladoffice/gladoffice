@@ -61,6 +61,11 @@ export interface SaveQuestions {
   signedInside?: true
   /** Whether the version of this time, which Restore opened, replaces the file (git-folder.md) */
   restoredFrom?: string | undefined
+  /**
+   * Nothing: the digest of what a save wrote though storage kept no record of it. A restored tab
+   * whose stored copy is still the older one is unsaved, and says that its file changed.
+   */
+  unrecorded?: string | undefined
 }
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */

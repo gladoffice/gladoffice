@@ -307,10 +307,7 @@ async function shrink(steps: Step[], seed: number, faults: string[]) {
 afterEach(() => void vi.unstubAllGlobals())
 
 /** the faults it finds in today's code (their own tests: below); the redesign empties this list */
-const KNOWN: string[] = [
-  'the question about a changed file was raised by the file the tab knows',
-  "the dot says saved, but the tab's file holds something else",
-]
+const KNOWN: string[] = ['the question about a changed file was raised by the file the tab knows']
 
 /** one sequence run again shows its fault, known or not */
 const known = (fault: string) => RUNS > 1 && KNOWN.includes(fault)
@@ -466,20 +463,17 @@ it.each(['cannot be copied', 'is being copied'])(
   },
 )
 
-it.fails(
-  'a Save As of a linked tab leaves no edit its document lacks behind a saved dot',
-  async () => {
-    const { world, process, editor } = await opened({ 'a.docx': 'docx::a' })
-    editor.openPart('a')
-    await process.settle()
-    await process.mountAll()
-    const part = [...process.editors.values()][1]!
-    world.type(part)
-    world.answerPicker = () => 'copy.png'
-    expect(await process.shell.saveTab(part.tab, true, { agent: true, format: 'png' })).toBe(true)
-    expect(part.tab.dirty || !part.tab.link).toBe(true)
-  },
-)
+it('a Save As of a linked tab leaves no edit its document lacks behind a saved dot', async () => {
+  const { world, process, editor } = await opened({ 'a.docx': 'docx::a' })
+  editor.openPart('a')
+  await process.settle()
+  await process.mountAll()
+  const part = [...process.editors.values()][1]!
+  world.type(part)
+  world.answerPicker = () => 'copy.png'
+  expect(await process.shell.saveTab(part.tab, true, { agent: true, format: 'png' })).toBe(true)
+  expect(part.tab.dirty || !part.tab.link).toBe(true)
+})
 
 it('a signed file behind a password is not replaced unasked after a restart', async () => {
   const { world, process, editor } = await opened({ 'a.docx': 'docx:locked:a' })
@@ -545,7 +539,7 @@ it('a tab closed right after a Save As comes back under the file it saves to', a
   expect(restored.title).toBe('new.docx')
 })
 
-it.fails('a file written though its record failed is not shown as it was before', async () => {
+it('a file written though its record failed is not shown as it was before', async () => {
   const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
   world.type(editor)
   world.fail('storage')
@@ -554,7 +548,17 @@ it.fails('a file written though its record failed is not shown as it was before'
   await process.advance(300)
   process.end()
   const restored = (await world.start()).open()[0]!
-  expect(restored.dirty || new TextDecoder().decode(restored.file!.bytes) !== 'docx::a').toBe(true)
+  // the disk may not be read before the user's click: the stored copy is the older text
+  expect([new TextDecoder().decode(restored.file!.bytes), restored.dirty]).toEqual([
+    'docx::a',
+    true,
+  ])
+  expect(world.notices.map(({ text }) => text)).toContain('changedOnDiskOpen')
+  // read from the disk, it is simply the saved file
+  world.process.end()
+  const reading = world.start((next) => Promise.resolve(next.allowed.add('a.docx')))
+  const read = (await reading).open()[0]!
+  expect([new TextDecoder().decode(read.file!.bytes), read.dirty]).toEqual(['docx::a e1', false])
 })
 
 it('a crash at any moment of a save never lets older work replace the saved file unasked', async () => {
@@ -592,7 +596,7 @@ it('a crash at any moment of a save never lets older work replace the saved file
   expect(faults).toEqual([])
 })
 
-it.fails('an outside tool cannot save a tab whose file is edited in another window', async () => {
+it('an outside tool cannot save a tab whose file is edited in another window', async () => {
   const { process, tab } = await opened({ 'a.docx': 'docx::a' })
   tab.openElsewhere = true
   const file = await process.shell.captureTab(tab)

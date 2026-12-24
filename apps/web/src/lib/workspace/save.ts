@@ -10,6 +10,7 @@ import {
   PlatformError,
   type SaveFormat,
   type SaveOptions,
+  type SaveQuestions,
   SavePersistenceError,
   type SaveResult,
   isChangedOnDisk,
@@ -98,6 +99,52 @@ export function savedMessage(captured: OfficeFile, written: OfficeFile, clean: b
 /** The tab's own file holds the revision `rev` now (never back to an older one). */
 export function markSaved(tab: Tab, rev: number | undefined): void {
   tab.savedRev = Math.max(tab.savedRev, rev ?? tab.editRev)
+}
+
+/** No capture or save can start: the tab goes, its editor is not there, or a save runs. */
+const unavailable = (tab: Tab): boolean =>
+  tab.closed || tab.closing || !tab.mounted || tab.saveRunning
+
+/** After a save, however it went: what it left unsaved is copied. */
+export function saveEnded(tab: Tab): void {
+  tab.phase = 'idle'
+  tab.recovery.resume()
+  if (tab.dirty && !tab.closed) void autosave(tab)
+}
+
+/**
+ * The tab's file is `saved` from now on, written from the capture `captured`: the only place that
+ * says so, for the app's saves and an outside tool's.
+ */
+function took(
+  tab: Tab,
+  captured: OfficeFile,
+  saved: OfficeFile,
+  now: {
+    /** the revision it holds */
+    rev: number
+    method: SaveResult['method'] | undefined
+    /** it may not be the file the tab opened: a later pick of that one must not find this tab */
+    moved: boolean
+    /** what the next Save still asks */
+    asks?: SaveQuestions
+    outside?: Tab['outside']
+  },
+): void {
+  tab.savedRev = now.rev
+  tab.file = saved
+  tab.base = baseOf(saved.bytes, true)
+  tab.asks = now.asks
+  tab.seed = undefined
+  tab.title = saved.name
+  tab.named = true
+  tab.outside = now.outside
+  tab.saveMethod = now.method
+  if (now.moved) tab.openedAs = undefined
+  // the file holds the capture's bytes, which its editor still has: only what it captured is saved
+  tab.send(savedMessage(captured, saved, !tab.dirty))
+  scheduleSession()
+  void refreshRecent()
 }
 
 /** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
@@ -457,9 +504,9 @@ const KEEPS_DOCUMENT = new Set<EditorKind>(['image', 'audio', 'music'])
 
 /**
  * A save in `format` writes a copy and leaves the tab as it is (docs/spec/shell.md, Save
- * state): a viewer's, an export format's, another format's while the tab has its own file
- * (the editor's own project excepted: owner decision, 2026-12-02), and in a git folder the
- * same package's other form, which makes no version (git-folder.md, Opening).
+ * state): a viewer's, an export format's, a linked tab's, another format's while the tab has
+ * its own file (these two but for the editor's own project: owner decision, 2026-12-02), and in
+ * a git folder the same package's other form, which makes no version (git-folder.md, Opening).
  */
 function isCopy(
   tab: Tab,
@@ -467,7 +514,7 @@ function isCopy(
   current: SaveFormat | undefined,
   inGitFolder: boolean,
 ): boolean {
-  if (isViewer(tab.kind) || format?.export) return true
+  if (isViewer(tab.kind) || format?.export || (tab.link && !format?.project)) return true
   if (!format || !current || format.id === current.id) return false
   const otherForm =
     !!format.folder !== !!current.folder && format.extensions[0] === current.extensions[0]
@@ -546,7 +593,7 @@ export async function saveTab(
     onError?: (error: unknown) => void
   } = {},
 ): Promise<boolean> {
-  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning) return false
+  if (unavailable(tab)) return false
   // the file is edited in another window: Edit here first (shell.md, Same file in several windows)
   if (tab.openElsewhere) {
     notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), true)
@@ -567,8 +614,7 @@ export async function saveTab(
   let replaced = viewer ? undefined : replacedCopy(tab)
   // the user chooses (no ring) or the shell works (the ring); either blocks another save
   const choosing = (open: boolean) => {
-    tab.saveOpen = open
-    tab.saving = !open
+    tab.phase = open ? 'choosing' : 'writing'
     // the keys reach the document while the save runs in the background (shell.md, Focus)
     if (!open) returnFocus(tab)
   }
@@ -792,34 +838,27 @@ export async function saveTab(
       void refreshRecent()
       return true
     }
-    // an unrecorded destination's id has no stored handle naming it (the source's, or none),
-    // so after a reload a plain Save could not write it: the next Save asks where again
-    tab.asks = {
-      ...(unrecorded && asksWhere ? { saveAsFirst: true } : {}),
-      ...(signedInside ? { signedInside } : {}),
-    }
     // the versions of the file the tab leaves follow it to the file it reopens on
     const from = reopens ? tab.file?.id : undefined
-    tab.seed = undefined
     // the editor's own project is the tab's file now: a linked tab's next Save writes it, never
     // the project's ZIP into the host as the linked part (shell.md, Linked tabs)
     if (target?.project) tab.link = undefined
-    markSaved(tab, rev)
     // a file adopted in another format: the editor reopens on it in its place
     if (reopens) reopen = saved
-    // a save that asked where (Save As, or a Save the picker had to place) may have left the
-    // opened file: a later pick of that file must not find this tab by its fingerprint
-    // (shell.md, Recovery: opening a file a tab shows)
-    if (asksWhere || result?.picked) tab.openedAs = undefined
-    tab.file = saved
-    tab.base = baseOf(tab.file.bytes, true)
-    tab.title = saved.name
-    tab.named = true
-    // the app saved it somewhere of its own: the outside tool's path is not this file's now
-    tab.agentPath = undefined
-    tab.saveMethod = result?.method
-    // the saved file holds the capture's bytes, which its editor still has
-    tab.send(savedMessage(file, saved, !tab.dirty))
+    took(tab, file, saved, {
+      rev: Math.max(tab.savedRev, rev ?? tab.editRev),
+      method: result?.method,
+      moved: asksWhere || !!result?.picked,
+      asks: {
+        // an unrecorded destination's id has no stored handle naming it (the source's, or none),
+        // so after a reload a plain Save could not write it: the next Save asks where again
+        ...(unrecorded && asksWhere ? { saveAsFirst: true } : {}),
+        ...(unrecorded && !asksWhere
+          ? { unrecorded: await contentDigest(saved.bytes).catch(() => '') }
+          : {}),
+        ...(signedInside ? { signedInside } : {}),
+      },
+    })
     // in a git folder the version is a commit, not a copy on this device (git-folder.md):
     // the folder of where the save went, a Save As's destination included
     const landed = git ? await git.planGitSave(tab) : undefined
@@ -838,8 +877,6 @@ export async function saveTab(
         })
         .finally(release)
     } else keepVersion(tab, saved, replaced, from)
-    scheduleSession()
-    void refreshRecent()
     return true
   } catch (error) {
     options.onError?.(error)
@@ -856,10 +893,7 @@ export async function saveTab(
     return false
   } finally {
     releaseVersions?.()
-    tab.saveOpen = false
-    tab.saving = false
-    tab.recovery.resume()
-    if (tab.dirty && !tab.closed) void autosave(tab)
+    saveEnded(tab)
     if (reopen) void reopenTab(tab, tab.kind, reopen, true, { linkedAsked: true })
     else returnFocus(tab)
   }
@@ -895,8 +929,7 @@ function frameFocusOnBody(frame: HTMLIFrameElement): boolean {
  * outside AI tool): the tab's file and saved state stay as they are.
  */
 export async function captureTab(tab: Tab, format?: string, agent = false): Promise<EditorCapture> {
-  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning)
-    throw new Error(t('editorNotReady'))
+  if (unavailable(tab)) throw new Error(t('editorNotReady'))
   await tab.recovery.pause()
   try {
     return (await serialize(tab, false, format, agent, undefined, true)) as EditorCapture
@@ -912,37 +945,34 @@ export async function captureTab(tab: Tab, format?: string, agent = false): Prom
  * cannot write that place, so the next Save in the app asks where), and is clean unless it
  * was edited since.
  */
-export async function markTabSaved(tab: Tab, file: OfficeFile, revision: number): Promise<void> {
-  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning)
-    throw new Error(t('editorNotReady'))
-  tab.saving = true
+export async function markTabSaved(
+  tab: Tab,
+  file: OfficeFile,
+  revision: number,
+  /** the real path it gave */
+  path = tab.outside?.path,
+): Promise<void> {
+  if (unavailable(tab)) throw new Error(t('editorNotReady'))
+  if (tab.openElsewhere) throw new Error(t('openElsewhereSaveBlocked', { name: tab.title }))
+  tab.phase = 'writing'
   try {
     await tab.recovery.pause()
     const stored = await platform.files.fromFile(
       new File([file.bytes as Uint8Array<ArrayBuffer>], file.name, { type: file.mimeType }),
     )
-    // the tab's file is this one now, which holds exactly that revision, even an older one
-    tab.savedRev = captureRev(file) ?? revision
+    const previous = tab.outside?.fileId
+    // it holds exactly that revision, even one older than the file it leaves
+    took(tab, file, stored, {
+      rev: captureRev(file) ?? revision,
+      method: 'file-system',
+      moved: true,
+      outside: { fileId: stored.id, path },
+    })
     await removeOwnRecovery(tab)
-    const previous = tab.outsideFileId
-    tab.outsideFileId = stored.id
-    tab.openedAs = undefined
-    tab.file = stored
-    tab.base = baseOf(tab.file.bytes, true)
-    tab.seed = undefined
-    tab.title = stored.name
-    tab.named = true
-    tab.saveMethod = 'file-system'
-    // the capture the tool wrote, named: the editor marks saved only what it captured
-    tab.send(savedMessage(file, stored, !tab.dirty))
     notify(t('savedName', { name: stored.name }))
     notifyNotKept(stored.id)
     if (previous && previous !== stored.id) void platform.files.forget([previous])
-    scheduleSession()
-    void refreshRecent()
   } finally {
-    tab.saving = false
-    tab.recovery.resume()
-    if (tab.dirty && !tab.closed) void autosave(tab)
+    saveEnded(tab)
   }
 }

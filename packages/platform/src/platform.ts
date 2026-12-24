@@ -89,6 +89,7 @@ export const questionsOf = (kept: SaveQuestions): SaveQuestions => ({
   ...(kept.saveAsFirst === true ? { saveAsFirst: true } : {}),
   ...(kept.signedInside === true ? { signedInside: true } : {}),
   ...(kept.restoredFrom !== undefined ? { restoredFrom: kept.restoredFrom } : {}),
+  ...(kept.unrecorded !== undefined ? { unrecorded: kept.unrecorded } : {}),
 })
 
 export function copyOfficeFile(file: OfficeFile): OfficeFile {

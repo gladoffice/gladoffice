@@ -19,6 +19,7 @@ import {
   createTab,
   findTab,
   markSaved,
+  saveEnded,
   saveTab,
   savedMessage,
   serialize,
@@ -73,7 +74,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
   const link = tab.link
   const host = link && findTab(link.hostId)
   if (!link || !host) return saveTab(tab)
-  tab.saving = true
+  tab.phase = 'writing'
   try {
     await tab.recovery.pause()
     // the tab's busy ring paints before the editor starts its capture
@@ -117,9 +118,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), error)
     return false
   } finally {
-    tab.saving = false
-    tab.recovery.resume()
-    if (tab.dirty && !tab.closed) void autosave(tab)
+    saveEnded(tab)
   }
 }
 

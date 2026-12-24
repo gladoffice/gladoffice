@@ -3126,7 +3126,7 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       question changes them, so they are never read before it. A restored tab takes its name from
       its file unless the user renamed it, as the session may be older than the last Save As.
       Tests: `a version restored after Save in its question asks nothing about its own file`,
-      `a tab closed right after a Save As comes back under its new name`.
+      `a tab closed right after a Save As comes back under the file it saves to`.
     - **What the next Save asks** (`Tab.asks`, 2026-12-24) is one value (`SaveQuestions`): where to
       save (`saveAsFirst`), whether to end a signature behind a password (`signedInside`), whether
       the version Restore opened replaces the file (`restoredFrom`). The session, the recovery copy
@@ -3138,12 +3138,17 @@ once inspected` (`apps/web/tests/save-model.test.ts`).
     - **Phases.** `idle` → `choosing` (type dialog, picker) → `writing` → `idle`. Before the
       editor is asked, the shell decides the target once: **own** (Save, or Save As in the same
       format), **copy** (another format while `own` exists, an export format, a viewer: a new id,
-      the tab unchanged), or **adopt** (another format while `own` is none: Image, Audio, Music
+      the tab unchanged; also a linked tab's Save As, which stays linked and unsaved, unless it is the
+      editor's own project: `a Save As of a linked tab leaves no edit its document lacks behind a
+saved dot`), or **adopt** (another format while `own` is none: Image, Audio, Music
       and Audio's project take it in place; other editors reopen on it). Cancel, a failure or a
       timeout returns to `idle` with nothing changed. Success: `own` becomes the destination as
-      written (the write decides it; a failed store of the record only warns, and if the save
-      asked where, the tab's next Save asks again, since after a reload the stored record still
-      names the file it came from),
+      written (`took`, for an outside tool's save too; the write decides it; a failed store of the
+      record only warns, and if the save asked where, the tab's next Save asks again, since after a
+      reload the stored record still names the file it came from; else the session keeps the digest
+      of what was written, and a restored tab whose stored copy is still the older one is unsaved
+      and says that its file changed on disk: `a file written though its record failed is not shown
+as it was before`),
       `savedRev = max(savedRev, capture.rev)`, and the editor gets `saved({ rev, captureId })`
       to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
       `writing`; a recovery copy is removed only if its revision is `<= savedRev`, by the write that
@@ -3750,7 +3755,7 @@ longer than 1 s also tells the editor (`{ type: 'saving', status }`, then
 (its status bar) and Sheets (its status message) show "Saving…" until the save ends. The
 others (PDF, Slides, Design, Website & App, Code & Text, Music, the picture, sound and
 video editors, the viewers) show the ring alone. While the user chooses (the Save-as-type
-dialog, the "ready to save" prompt or the file picker is open: `Tab.saveOpen`, reported by
+dialog, the "ready to save" prompt or the file picker is open: `Tab.phase` is `choosing`, reported by
 `SaveOptions.onPick` and `onWrite`) the ring, `aria-busy` and "Saving…" are off, but
 another save, a close or a capture is still refused (`Tab.saveRunning`). Owner decision,
 2026-11-14: the ring and "Saving…" mean real work, so they come back only once the user has

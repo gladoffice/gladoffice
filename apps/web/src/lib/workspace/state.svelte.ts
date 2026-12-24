@@ -37,7 +37,7 @@ import {
   openVersionHistory,
   openWith,
 } from './tabs'
-import { connect, dropAgentLaunch } from './editor'
+import { connect, contentDigest, dropAgentLaunch } from './editor'
 import { openFolder } from './open'
 import { currentKind } from '../../renamed-kinds'
 import { editorKinds, kindForFile, learnGladKind } from '../../file-kind'
@@ -129,22 +129,23 @@ export class Tab {
   download = $state<number | undefined>()
   /** Settles when the code the editor opens with is in the browser, or failed to come. */
   downloaded: Promise<void> = Promise.resolve()
-  #saving = $state(false)
+  #phase = $state<'idle' | 'choosing' | 'writing'>('idle')
   #savingTimer: ReturnType<typeof setTimeout> | undefined
   #savingShown = false
   /**
-   * A save is capturing or writing the file: the tab shows a busy ring, and past 1 s the
-   * editor its "Saving…" status until it ends (docs/spec/shell.md, Saving shows on the
-   * tab). While the user chooses (`saveOpen`) it is false.
+   * Where its save is: `choosing` while the user has the type dialog, the "ready to save" prompt or
+   * the file picker open, `writing` while it captures or writes. Then the tab shows a busy ring,
+   * and past 1 s the editor its "Saving…" status (docs/spec/shell.md, Saving shows on the tab).
    */
-  get saving(): boolean {
-    return this.#saving
+  get phase() {
+    return this.#phase
   }
-  set saving(value: boolean) {
-    if (value === this.#saving) return
-    this.#saving = value
+  set phase(phase) {
+    const was = this.saving
+    this.#phase = phase
+    if (this.saving === was) return
     clearTimeout(this.#savingTimer)
-    if (value)
+    if (this.saving)
       this.#savingTimer = setTimeout(() => {
         this.#savingShown = true
         this.send({ type: 'saving', status: t('statusSaving') })
@@ -154,14 +155,12 @@ export class Tab {
       this.send({ type: 'saving' })
     }
   }
-  /**
-   * A save waits for the user: the Save-as-type dialog, the "ready to save" prompt or the
-   * file picker is open. It blocks another save as `saving` does, but shows no ring.
-   */
-  saveOpen = $state(false)
+  get saving(): boolean {
+    return this.#phase === 'writing'
+  }
   /** A save is running, in either phase: no second save, close or capture meanwhile. */
   get saveRunning(): boolean {
-    return this.saving || this.saveOpen
+    return this.#phase !== 'idle'
   }
   saveMethod = $state<'file-system' | 'download' | undefined>()
   /**
@@ -249,10 +248,11 @@ export class Tab {
    */
   renamed = false
   /**
-   * The real path an outside tool gave with `file_open` or `document_mark_saved`
-   * (bridge only): kept only to answer `open_check` (docs/spec/agent-connector.md).
+   * What an outside AI tool opened or saved in this tab, until the app saves it: the recent-file
+   * copy, which the tool's next save replaces so that the list keeps one, and the real path it
+   * gave (bridge only), which answers `open_check` (docs/spec/agent-connector.md).
    */
-  agentPath?: string
+  outside?: { fileId: string; path?: string | undefined } | undefined
   /**
    * The document came from a file (opened, dropped, restored or an AI output), not
    * created here: its dock warns once that a file's text can carry instructions.
@@ -328,11 +328,6 @@ export class Tab {
    * `linkId` of the host tab's document. In memory only, never in the session.
    */
   link = $state<{ hostId: string; linkId: string; label: string }>()
-  /**
-   * The recent-file copy of what an outside AI tool opened or saved in this tab
-   * (`markTabSaved`): its next save replaces it, so the recent list keeps one.
-   */
-  outsideFileId?: string
 
   constructor(
     readonly id: string,
@@ -443,7 +438,7 @@ export function openTabPaths(): { tabId: string; title: string; dirty: boolean; 
         tab.id,
         tab.title,
         tab.dirty,
-        tab.agentPath ?? (tab.file ? platform.files.path?.(tab.file.id) : undefined),
+        tab.outside?.path ?? (tab.file ? platform.files.path?.(tab.file.id) : undefined),
       ),
     ),
     ...restoringTabs
@@ -792,7 +787,13 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       // without unsaved work, as it is on disk now (shell.md, A file changed on disk)
       const disk = !recovery && !saved.dirty
       const original = await platform.files.get(ownId, { disk, quick: true })
-      return { saved, ownId, recovery, original }
+      // a save wrote the file, storage kept the copy from before it, and the disk was not read
+      const older =
+        saved.unrecorded !== undefined &&
+        !recovery &&
+        !!original &&
+        (await contentDigest(original.bytes)) !== saved.unrecorded
+      return { saved, ownId, recovery, original, older }
     }
     // read together, so that files on a drive that does not answer are waited for once
     const reads = session.tabs.map(read)
@@ -801,7 +802,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
     for (const reading of reads) {
       const found = await reading
       if (!found) continue
-      const { saved, ownId, recovery, original } = found
+      const { saved, ownId, recovery, original, older } = found
       const file = recovery ?? original
       if (!file) {
         // still on disk, where only the user's click may read it (shell.md, Notices)
@@ -809,9 +810,11 @@ export async function restoreSession(startupRoute: string): Promise<void> {
         continue
       }
       // a document that was never saved is unsaved work only if the session says so
-      const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
+      const dirty = saved.dirty || older || (!!original && hasRecoveryChanges(original, recovery))
       restoredTab(saved.kind, original, recovery, { ...saved, dirty })
-      if (dirty) recovered += 1
+      if (older)
+        notify(() => t('changedOnDiskOpen', { name: file.name }), false, [], { stay: true })
+      else if (dirty) recovered += 1
     }
     for (const { blank, template, templateLang, ...tab } of session.empty ?? [])
       if (editorKinds.includes(tab.kind))
