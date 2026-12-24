@@ -1519,6 +1519,8 @@ export default {
   'The AI reply had no HTML file.': 'لم يتضمن ردّ الذكاء الاصطناعي ملف HTML.',
   Gray: 'رمادي',
   'Dark red': 'أحمر داكن',
+  'The image could not be edited. Check your connection and try again.':
+    'تعذّر تحرير الصورة. تحقّق من الاتصال وحاول مجددًا.',
   'Could not draw the equation': 'تعذّر رسم المعادلة',
   Hue: 'تدرج اللون',
   'Saturation {s}%, brightness {v}%': 'التشبع {s}%، السطوع {v}%',
@@ -1568,11 +1570,8 @@ export default {
   'Keeps your content': 'يحتفظ بمحتواك',
   'Use the template’s sample content': 'استخدام المحتوى النموذجي للقالب',
   'Replaces every slide': 'يستبدل كل الشرائح',
-  'Template applied. Moved to the notes: {count}.': 'تم تطبيق القالب. نُقل إلى الملاحظات: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'تم تطبيق القالب. صور أو عناصر بلا إطار، أُبقي على حجمها: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'تم تطبيق القالب. نُقل إلى الملاحظات: {notes}. صور أو عناصر أُبقي على حجمها: {placed}.',
   'Apply to every page': 'تطبيق على كل الصفحات',
   'Apply to this page': 'تطبيق على هذه الصفحة',
   'Template applied. Text with no place in it is on new pages: {count}.':

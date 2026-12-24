@@ -2,8 +2,8 @@
 /**
  * Events and contacts as rows for Save As CSV and XLSX: a heading row in the reader's
  * language, then one row per event (a repeating event once, its rule as text) or contact.
- * Times are written `YYYY-MM-DD HH:mm` in the reader's time zone; all-day events as dates,
- * their last day included. DOM-free.
+ * Times are written `YYYY-MM-DD HH:mm` in the reader's time zone, which the headings
+ * name; all-day events as dates, their last day included. DOM-free.
  */
 import type { CalEvent } from './ics'
 import type { Strings } from './i18n'
@@ -44,10 +44,11 @@ export function eventRows(
   lang: string,
   timeZone?: string,
 ): string[][] {
+  const zone = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
   const head = [
     strings.title,
-    strings.start,
-    strings.end,
+    `${strings.start} (${zone})`,
+    `${strings.end} (${zone})`,
     strings.allDay,
     strings.location,
     strings.description,

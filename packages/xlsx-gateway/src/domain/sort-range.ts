@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { columnIndex, formatAddress, parseRange } from './cell-address'
 import { sortKeyError, sortKeyOffsets, type SortKey, type SortKeyOffset } from '../glad/sort-keys'
+import { compareText } from '../glad/text-order'
 import type { CellScalar, CellState } from './workbook.types'
 
 /**
@@ -32,7 +33,7 @@ export interface SortSpec {
 }
 
 /// blanks always sort last; numbers before booleans before text (Excel order)
-function compareScalars(a: CellScalar, b: CellScalar): number {
+export function compareScalars(a: CellScalar, b: CellScalar): number {
   if (a === null && b === null) return 0
   if (a === null) return 1
   if (b === null) return -1
@@ -53,7 +54,7 @@ function compareScalars(a: CellScalar, b: CellScalar): number {
     return 0
   }
   if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b)
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+  return compareText(String(a), String(b))
 }
 
 /// Stable data-row order for a sort: returns source-row indexes in their

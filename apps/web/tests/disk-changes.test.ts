@@ -167,7 +167,7 @@ it('Replace writes the file, and the version history keeps what it replaced', as
   const tab = await pick()
   await edit(tab, 'mine')
   expect(await shell.saveTab(tab)).toBe(true)
-  await vi.waitFor(() => expect(tab.versionKept).toBeDefined())
+  await vi.waitFor(() => expect(tab.firstVersion).toEqual({ fileId: tab.file!.id }))
   disk['report.txt'] = 'tuesday'
   tab.dirty = true
   f.ask.mockResolvedValue('replace')
@@ -241,10 +241,10 @@ it('unsaved work restored after a restart still asks, also when the stored copy 
   disk['report.txt'] = 'tuesday'
   // stores the file as it is now
   await pick()
-  await vi.waitFor(() => expect(tab.baseDigest).toBeDefined())
+  await vi.waitFor(() => expect(tab.base?.digest).toBeDefined())
   await shell.autosave(tab)
   tab = await restart(tab)
-  expect([textOf(tab.recoveryFile), tab.dirty]).toEqual(['mine', true])
+  expect([textOf(tab.copy?.file), tab.dirty]).toEqual(['mine', true])
   await edit(tab, 'mine too')
   expect(await shell.saveTab(tab)).toBe(false)
   expect(f.ask).toHaveBeenCalledTimes(1)
@@ -275,14 +275,14 @@ it('a tab reopened unsaved on a version saves over the file it was read from wit
 it('unsaved work restored on a changed file still asks after a second restart', async () => {
   let tab = await pick()
   await edit(tab, 'mine')
-  await vi.waitFor(() => expect(tab.baseDigest).toBeDefined())
+  await vi.waitFor(() => expect(tab.base?.digest).toBeDefined())
   disk['report.txt'] = 'tuesday'
   // stores the file as it is now
   await pick()
   for (const content of ['mine too', 'mine three']) {
     await shell.autosave(tab)
     tab = await restart(tab)
-    expect(await tab.base).toBeNull()
+    expect(await tab.base?.bytes).toBeNull()
     await counted()
     await edit(tab, content)
   }
@@ -356,7 +356,7 @@ it('files on a drive that does not answer are waited for together, and open as l
     ['b', false],
     ['c', true],
   ])
-  expect(textOf(shell.workspace.tabs[2]!.recoveryFile)).toBe('mine')
+  expect(textOf(shell.workspace.tabs[2]!.copy?.file)).toBe('mine')
 }, 30_000)
 
 it('a package folder with CRLF line ends, saved here and opened again, keeps its tab', async () => {

@@ -173,8 +173,10 @@ export const NOTE_MUTATIONS = new Set([
   'sheet.mutation.update-note-position',
   'sheet.mutation.remove-note',
 ])
-// Panel commands that mutate DV rules. Editing needs the sheet's own file
+// Panel commands that mutate CF or DV rules. Editing needs the sheet's own file
 // rules installed first (a declarative save would silently drop them).
+export const CF_EDIT_COMMAND_PATTERN =
+  /^sheet\.command\.(?:add|clear|delete|move|set)-.*conditional-rule$/
 export const DV_EDIT_COMMAND_PATTERN =
   /^sheets?\.command\.(addDataValidation|updateDataValidationRuleRange|update-data-validation-(?:setting|options)|clear-range-data-validation|remove-data-validation-rule|remove-all-data-validation)$/
 export const FILTER_COMMAND_PATTERN =

@@ -18,12 +18,10 @@ import {
   captureRev,
   createTab,
   findTab,
-  markSaved,
-  removeOwnRecovery,
+  saveEnded,
   saveTab,
-  savedMessage,
   serialize,
-  unsavedEdit,
+  took,
   workspace,
   type Tab,
 } from './workspace.svelte'
@@ -70,12 +68,23 @@ export function receive(
   if (data.unsaved) tab.dirty = true
 }
 
+/** What it was linked to is gone: it goes on as an unsaved document, whose Save asks where. */
+function standAlone(tab: Tab): void {
+  tab.link = undefined
+  tab.dirty = true
+  tab.seedFromFile()
+}
+
 /** Save in a linked tab: the host writes the tab's content into its document. */
 export async function saveLinked(tab: Tab): Promise<boolean> {
   const link = tab.link
   const host = link && findTab(link.hostId)
   if (!link || !host) return saveTab(tab)
-  tab.saving = true
+  if (host.openElsewhere) {
+    notify(() => t('openElsewhereSaveBlocked', { name: host.title }), true)
+    return false
+  }
+  tab.phase = 'writing'
   try {
     await tab.recovery.pause()
     // the tab's busy ring paints before the editor starts its capture
@@ -96,17 +105,26 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
     if (answer.outcome === 'gone') {
       notify(() => t(notices.gone, { document: host.title }), true, {
         label: () => t('saveAs'),
-        run: () => void saveTab(tab, true),
+        run: () => {
+          if (tab.link) standAlone(tab)
+          void saveTab(tab, true)
+        },
       })
       return false
     }
     if (answer.outcome === 'failed') throw new Error(answer.message || t('editorNotReady'))
-    markSaved(tab, captureRev(file))
-    // the tab's copy goes once the document's holds the edit too
-    void autosave(host).then(() => {
-      if (!unsavedEdit(host)) return removeOwnRecovery(tab)
+    took(tab, file, file, {
+      rev: Math.max(tab.savedRev, captureRev(file) ?? tab.editRev),
+      method: undefined,
+      moved: false,
+      title: tab.title,
     })
-    tab.send(savedMessage(file, file, !tab.dirty))
+    // the tab's copy is the document's now, which removes it once its own holds the edit
+    if (tab.copy && tab.copy.rev <= tab.savedRev) {
+      host.handed.push({ file: tab.copy.file, rev: host.editRev })
+      tab.copy = undefined
+    }
+    void autosave(host)
     notify(() => t(notices.updated), false, {
       label: () => t('linkedUndo'),
       run: () => findTab(host.id)?.send({ type: 'linked-undo' }),
@@ -117,9 +135,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), error)
     return false
   } finally {
-    tab.saving = false
-    tab.recovery.resume()
-    if (tab.dirty && !tab.closed) void autosave(tab)
+    saveEnded(tab)
   }
 }
 
@@ -131,12 +147,7 @@ export function hostClosed(host: Tab): void {
       entry.resolve({ type: 'linked-saved', requestId: id, outcome: 'gone' })
     }
   const linked = workspace.tabs.filter((tab) => tab.link?.hostId === host.id)
-  for (const tab of linked) {
-    tab.link = undefined
-    tab.dirty = true
-    // Save asks where: its file exists nowhere yet
-    tab.seedFromFile()
-  }
+  linked.forEach(standAlone)
   const name = host.title
   if (linked.length) notify(() => t('linkedHostClosed', { document: name }))
 }

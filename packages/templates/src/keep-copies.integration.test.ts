@@ -44,6 +44,13 @@ const words = (t: TextElement) => t.text.replace(/\s+/g, ' ').trim()
 /** the template's first page laid out at another template's size, as keeping content does */
 const laid = (t: Template, to: Template) => copyPages(t, { width: to.width, height: to.height })[0]!
 
+/** a document of the template whose words are the user's own (an id without a print) */
+function own(t: Template) {
+  const doc = docFromTemplate(t)
+  for (const page of doc.pages) for (const { el } of texts(page)) el.id = el.id.slice(0, 10)
+  return doc
+}
+
 /** the texts with these words and their offsets from the first of them (in page order) */
 function layers(page: Page, w: string) {
   const found = texts(page).filter((t) => words(t.el) === w)
@@ -55,7 +62,7 @@ describe('text copies in real templates', () => {
     const grand = load(GRAND)
     const wine = load(WINE)
     // the wine flyer's title and its shadow in the grand-opening design
-    const onGrand = keepContent(docFromTemplate(wine), grand, {
+    const onGrand = keepContent(own(wine), grand, {
       measurer: estimateMeasurer,
       spill: true,
     })
@@ -65,7 +72,7 @@ describe('text copies in real templates', () => {
     expect(layers(p, 'Skin Contact')).toEqual(layers(laid(grand, wine), 'GRAND OPENING'))
     expect(layers(p, 'Skin Contact')).toHaveLength(3)
     // and the other way round
-    const onWine = keepContent(docFromTemplate(grand), wine, {
+    const onWine = keepContent(own(grand), wine, {
       measurer: estimateMeasurer,
       spill: true,
     })

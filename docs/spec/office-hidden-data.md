@@ -65,7 +65,17 @@ page (a PNG too), a turned PNG an op of `gladoffice pdf apply` names goes in wit
 turned, and a turned JPEG put on a page (inserted, replaced, a stamp or a watermark) is coded
 again upright, at quality 95. The person's own document and photo keep everything: only
 the exported copy is cut. PNG and PDF exports of a design are drawn anew and never had it.
-PowerPoint exports keep the pictures as they are; Inspect document covers them.
+A PowerPoint export of a design or of a deck in our own format (`toPptx`: the app, the CLI and
+MCP) cuts it too, and draws a JPEG its Exif orientation turns upright, as not every reader
+applies it: that photo is coded again, at quality 92. A deck opened from PowerPoint is written
+onto its own file, by Save and by Export, and keeps its own pictures byte for byte (Inspect
+document covers them); a photo or video added to it is cut, and turned, the same way. So is one an
+op of `slides apply` or `create --type pptx` puts in; with no local browser to draw it, a turned
+photo keeps its orientation. A slide pasted from another deck keeps its pictures as they are.
+The app loads what cuts the pictures (`picture-metadata.ts`) with the first save or export, or while
+idle, never with the first open. When it cannot be loaded, the save or export fails with its usual
+message and writes nothing: no picture goes out uncut, and the document keeps its photo and its
+unsaved mark.
 
 A Word document's HTML (one file, website folder, Save As, the CLI's), EPUB and Markdown copies
 cut it too (`stripPicturesIn`, on the text that holds the pictures as data URLs), and so do Code
@@ -229,6 +239,12 @@ as last saved` and `inspect names a workbook's folder path and clean removes it`
 (`packages/cli/tests/hidden-data.test.ts`).
 
 Pictures and videos in exports: `packages/artboard/src/export/picture-metadata.test.ts`,
+`picture-metadata-pptx.test.ts` (`a PowerPoint export carries its photos without it`, `a photo the camera turned is drawn upright in a
+PowerPoint export`, `a save or export whose cleaning code cannot load fails and writes nothing; the next one works`,
+`a photo added to a deck opened from PowerPoint loses it, the deck’s own keep
+theirs`); `slides apply adds a photo without its camera data, upright where a browser draws it`
+(`packages/cli/tests/picture-exif.test.ts`); `a deck opened from PowerPoint exports PowerPoint onto its own file, keeping
+what it cannot edit` (`packages/artboard/src/mount.test.ts`);
 `packages/ooxml-repair/tests/video-metadata.test.ts`; `a photo's camera
 data stays out of the PDF, its orientation does not` (`apps/pdf/tests/engine/convert.test.ts`);
 `an inserted photo's camera data is cut before it is embedded` and `a photo the camera turned is

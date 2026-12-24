@@ -14,12 +14,16 @@ import {
 } from '../../src/shared/desktop-api'
 
 /** a Save request as the renderer sends it, through the bridge's own schema */
-export function saveRequest(sessionId: string, edits: unknown[]): WorkbookSaveRequest {
+export function saveRequest(
+  sessionId: string,
+  edits: unknown[],
+  structuralOps: unknown[] = [],
+): WorkbookSaveRequest {
   return workbookSaveRequestSchema.parse({
     sessionId,
     mode: 'save',
     edits,
-    structuralOps: [],
+    structuralOps,
     chartEdits: [],
     visualEdits: [],
     visualAdditions: [],

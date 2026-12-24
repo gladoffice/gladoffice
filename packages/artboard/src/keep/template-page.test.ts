@@ -112,8 +112,8 @@ describe('one template page', () => {
     const result = layoutPage(d, template, 0, 1)!
     expect(result.chosen).toEqual([0])
     expect(result.pages[0]!.id).toBe('b')
-    expect(texts(result.pages[0]!)).toEqual(['My heading'])
-    expect(result.moved).toBe(1)
+    expect(texts(result.pages[0]!)).toEqual(['My heading', 'My body'])
+    expect(result.moved).toBe(0)
     expect(layoutPage(d, template, 1, 1)!.chosen).toEqual([1])
     expect(layoutPage(doc([page('a', [])], 'video'), template, 0, 0)).toBeNull()
   })
@@ -229,7 +229,12 @@ describe('one template page', () => {
     const { exportHtml } = await import('../export/html/bundle')
     const { strFromU8, unzipSync } = await import('fflate')
     const bodies = Array.from({ length: 40 }, (_, i) =>
-      createText({ text: `Secret line ${i + 1}`, role: 'body', x: 100, y: 100 + i * 20 }),
+      createText({
+        text: `Secret line ${i + 1}${' of it'.repeat(40)}`,
+        role: 'body',
+        x: 100,
+        y: 100 + i * 20,
+      }),
     )
     const article: Page = {
       ...page('a', [
@@ -260,7 +265,12 @@ describe('one template page', () => {
 
   it("a published post's spill page is a plain page, so blog lists never show the post twice", () => {
     const bodies = Array.from({ length: 40 }, (_, i) =>
-      createText({ text: `Line ${i + 1}`, role: 'body', x: 100, y: 100 + i * 20 }),
+      createText({
+        text: `Line ${i + 1}${' of it'.repeat(40)}`,
+        role: 'body',
+        x: 100,
+        y: 100 + i * 20,
+      }),
     )
     const article: Page = {
       ...page('a', [
@@ -284,7 +294,12 @@ describe('one template page', () => {
     const { exportHtml } = await import('../export/html/bundle')
     const { strFromU8, unzipSync } = await import('fflate')
     const bodies = Array.from({ length: 40 }, (_, i) =>
-      createText({ text: `Hidden line ${i + 1}`, role: 'body', x: 100, y: 100 + i * 20 }),
+      createText({
+        text: `Hidden line ${i + 1}${' of it'.repeat(40)}`,
+        role: 'body',
+        x: 100,
+        y: 100 + i * 20,
+      }),
     )
     const hidden: Page = {
       ...page('a', [

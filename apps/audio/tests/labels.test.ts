@@ -174,6 +174,22 @@ describe('audio labels', () => {
     expect(readWav(files['01 Label 1.wav']!).channels[0]!.length).toBe(4000)
   })
 
+  it('a label range carries the chunks of the WAV it is from, and the export names their old places', async () => {
+    const file = soundFile([ramp(2), ramp(2)])
+    const smpl = Uint8Array.of(0x73, 0x6d, 0x70, 0x6c, 2, 0, 0, 0, 1, 2)
+    const bytes = new Uint8Array([...file.bytes, ...smpl])
+    new DataView(bytes.buffer).setUint32(4, bytes.length - 8, true)
+    await open({ ...file, bytes })
+    selectFrames(0, 4000)
+    click('toolbar.addLabel')
+    await strip()
+    key(ui.host.querySelector('.au-label-field')!, 'Enter')
+    const zip = await ui.handle!.exportAs!('labels')
+    expect(zip.infoDropped).toEqual(['new places for its smpl chunks'])
+    const part = unzipSync(zip.bytes)['01 Label 1.wav']!
+    expect(new TextDecoder('latin1').decode(part)).toContain('smpl')
+  })
+
   it('a sound file opens with its own tags, and each exported label range carries them', async () => {
     const file = soundFile([ramp(2), ramp(2)])
     const tagged = withTags(file.bytes, { title: 'Talk', license: 'CC0-1.0', album: 'Talks' })
