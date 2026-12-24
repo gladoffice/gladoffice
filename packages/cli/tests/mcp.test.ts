@@ -220,6 +220,7 @@ describe('mcp server with SVG off (svg-editor.md, Feature switch)', () => {
       const resources = (await client.listResources()).resources.map((r) => r.uri)
       expect(resources).not.toContain('gladoffice://guide/svg')
       expect(resources).toContain('gladoffice://guide/audio')
+      expect(resources).toContain('gladoffice://guide/subtitles')
     } finally {
       await client.close()
       disposeContext(ctx)
@@ -450,6 +451,7 @@ describe('mcp server', () => {
     music_apply: 'music',
     svg_apply: 'svg',
     audio_apply: 'audio',
+    subtitles_apply: 'subtitles',
     image_apply: 'image',
     pdf_apply: 'pdf',
   }

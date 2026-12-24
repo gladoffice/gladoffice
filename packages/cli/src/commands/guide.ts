@@ -17,6 +17,7 @@ export const GUIDE_DOMAINS: readonly GuideDomain[] = (
     '3d',
     'svg',
     'audio',
+    'subtitles',
     'image',
     'pdf',
   ] as const

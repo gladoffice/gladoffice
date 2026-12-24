@@ -3,11 +3,11 @@
  * The viewers' Save As conversions that run in Node (docs/spec/viewers.md, AI › CLI and
  * MCP), on the viewers' own writers: EPUB → AZW3, MSG → EML, EML and MSG → PDF, ICS and VCF →
  * CSV and XLSX, IPYNB → PY, HTML and PDF, fonts → TTF, OTF and WOFF2, archives → ZIP,
- * Markdown and DOCX → EPUB, DXF → SVG, and Code & Text's SRT ↔ WebVTT. Each loads only on
+ * Markdown and DOCX → EPUB, DXF → SVG, and one subtitle format into another. Each loads only on
  * its route.
  */
 import { basename, extname } from 'node:path'
-import { FONT_FILES } from '../commands/convert'
+import { FONT_FILES, SUBTITLES } from '../commands/convert'
 import { ensureDom } from '../dom'
 import { readInput } from '../fs'
 import type { CommandContext } from '../registry'
@@ -27,8 +27,8 @@ const VIEWER_SOURCES = new Set([
   'tgz',
   'gz',
   'dxf',
-  'srt',
-  'vtt',
+  ...SUBTITLES,
+  'dfxp',
 ])
 
 /** a route of `convert` (commands/convert.ts, ROUTES) this module makes */
@@ -125,10 +125,15 @@ async function produce(
     return { bytes: writeXlsx(rows, from === 'ics' ? en.events : en.contacts), detail }
   }
   if (FONT_FILES.includes(from)) return saveFont(bytes, to, ctx)
-  if (from === 'srt' || from === 'vtt') {
+  if (SUBTITLES.includes(from) || from === 'dfxp') {
     // the same writer as Code & Text's Save As, so both give the same file
-    const { convertText } = await import('@gladoffice/subtitles-core/document')
-    const { text, cues } = convertText(new TextDecoder().decode(bytes), from, to as 'srt' | 'vtt')
+    const [{ convertToText }, { lossWarnings, namedFormat, readSubtitleFile }] = await Promise.all([
+      import('@gladoffice/subtitles-core/document'),
+      import('./subtitles'),
+    ])
+    const { doc } = await readSubtitleFile(bytes, input)
+    const { text, cues, losses } = convertToText(doc, namedFormat(`.${to}`))
+    lossWarnings(namedFormat(`.${to}`), losses).forEach((warning) => ctx.warn(warning))
     return { bytes: utf8(text), detail: { cues } }
   }
   if (from === 'dxf') {

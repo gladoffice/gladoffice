@@ -51,13 +51,14 @@ const DOMAINS: GuideDomain[] = [
   'music',
   'svg',
   'audio',
+  'subtitles',
   'image',
   'pdf',
 ]
 
 /** A word shaped like a tool name (as in mcp-wording.test.ts). */
 const TOOLISH =
-  /\b(?:docs|sheets?|slides|design|text|music|model3d|svg|audio|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web|tab)_[a-z_]+\b/g
+  /\b(?:docs|sheets?|slides|design|text|music|model3d|svg|audio|subtitles|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web|tab)_[a-z_]+\b/g
 
 /** The Sheets assistant's tool names, read from its source (its module needs the app's window types). */
 function sheetsAppTools(): string[] {

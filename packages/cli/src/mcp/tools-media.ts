@@ -554,6 +554,50 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'subtitles_read',
+    command: 'subtitles',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'A subtitle file (SRT, WebVTT, ASS, SSA, SBV, TTML, LRC): its cues with id, start and end (seconds), text and characters a second; more.from when there are more.',
+    positionals: [{ key: 'file', description: 'path' }],
+    options: [
+      { key: 'from', kind: 'integer', description: 'the first cue id' },
+      { key: 'count', kind: 'integer', description: 'cues at most (default 500)' },
+    ],
+  },
+  {
+    name: 'subtitles_apply',
+    command: 'subtitles',
+    verb: 'apply',
+    description:
+      'Edit a subtitle file with a batch of ops (seconds), listed in guide("subtitles"). ' +
+      READ_THEN_APPLY +
+      'What no op touches stays byte for byte; a new file starts with addCue.',
+    positionals: [{ key: 'file', description: 'path' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'subtitles-ops',
+        description: 'JSON array of ops, each with "op"',
+        required: true,
+      },
+      'dry-run',
+      { key: 'out', description: 'default: in place; another extension writes that format' },
+      'force',
+    ],
+  },
+  {
+    name: 'subtitles_check',
+    command: 'subtitles',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Check a subtitle file: overlaps, flashes, reading speed, line length, empty cues, times that cannot be.',
+    positionals: [{ key: 'file', description: 'path' }],
+  },
+  {
     name: 'tts',
     command: 'tts',
     description:
