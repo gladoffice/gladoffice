@@ -56,12 +56,14 @@ import {
   chartOverFormulas,
   expandConvertToValues,
   expandFormulaSort,
+  expandMerge,
   idByName_,
   mergePlans,
   type NormalizedOp,
   normalizeOp,
 } from './xlsx-dsl-expand'
 import { expandSubtotal, expandTextToColumns } from './xlsx-dsl-headless'
+import { valuesRead, withFormulaValues } from './xlsx-op-values'
 import {
   readWorkbookMeta,
   diffCells,
@@ -352,6 +354,7 @@ export async function runWorkbookDsl(
       OP_REJECTED,
     )
   }
+  const movesCells = (op: NormalizedOp) => STRUCTURAL.has(op.op) || SHEET_TAB.has(op.op)
   for (const [index, raw] of rawOps.entries()) {
     // current tab names first, the file's names still accepted after a rename; the default
     // sheet is a name too, so it follows a sheet recreated under it
@@ -376,6 +379,20 @@ export async function runWorkbookDsl(
       }
       normalized.sheetId = idByName.get(visual.sheetName)
     }
+    const read = valuesRead(normalized)
+    const valued = read
+      ? await withFormulaValues(
+          {
+            before,
+            current: adapter.getSnapshot(),
+            moved: ops.some(movesCells),
+            sourcePath: opts.sourcePath,
+          },
+          read.sheetId,
+          [read.area],
+          (message) => rejected(index, normalized.op, message),
+        )
+      : undefined
     // convertToValues expands into several ops that all pin the caller's index
     let expanded: NormalizedOp[] = []
     if (TABLE_OPS.has(normalized.op)) {
@@ -409,8 +426,10 @@ export async function runWorkbookDsl(
             : normalized.op === 'textToColumns'
               ? expandTextToColumns(normalized, adapter.getSnapshot())
               : normalized.op === 'subtotal'
-                ? expandSubtotal(normalized, adapter.getSnapshot())
-                : [normalized]
+                ? expandSubtotal(normalized, valued ?? adapter.getSnapshot())
+                : normalized.op === 'mergeCells'
+                  ? expandMerge(normalized, adapter.getSnapshot(), convertWarnings)
+                  : [normalized]
     const labelsBefore = labels.length
     for (const op of expanded) {
       ops.push(op)
@@ -469,7 +488,7 @@ export async function runWorkbookDsl(
           `demo-chart-${chart.data.sheetId}-f${formulaCharts.length + 1}`,
           before,
           adapter.getSnapshot(),
-          ops.some((o) => STRUCTURAL.has(o.op) || SHEET_TAB.has(o.op)),
+          ops.some(movesCells),
           opts.sourcePath,
           (message) => rejected(index, op.op, message),
         )
@@ -481,7 +500,12 @@ export async function runWorkbookDsl(
       }
       let plan: ChangePlan
       try {
-        plan = adapter.plan({
+        // planned over the formulas' values, applied to the workbook that holds the formulas
+        const planner =
+          valued && op === normalized
+            ? new InMemoryWorkbookAdapter(valued, BATCH_WORKBOOK)
+            : adapter
+        plan = planner.plan({
           dslVersion: 1,
           transactionId: `gladoffice-${Date.now()}-${position}`,
           baseRevision: adapter.getSnapshot().revision,
@@ -529,6 +553,8 @@ export async function runWorkbookDsl(
         bindPendingLinks(ops as BatchOp[], live, position)
       }
     }
+    // the cells a merge clears are its warning, not steps of the plan
+    if (normalized.op === 'mergeCells') labels.splice(labelsBefore + 1)
     // a sort expanded into cell writes is still one sort in the plan
     if (normalized.op === 'sortRange' && expanded[0] !== normalized) {
       labels.splice(
@@ -730,6 +756,14 @@ export async function runWorkbookDsl(
     ...(opts.sourcePath === undefined
       ? {}
       : { computed: (sheet, bounds) => computedValues(opts.sourcePath!, sheet, bounds) }),
+    withValues: (sheetId, areas, reject) =>
+      withFormulaValues(
+        { before, current: after, moved: ops.some(movesCells), sourcePath: opts.sourcePath },
+        sheetId,
+        areas,
+        reject,
+        true,
+      ),
   })
   for (const { sheetName, ops: hiddenOps } of gateway.hiddenOps) {
     for (const op of hiddenOps) push(sheetName, op)
