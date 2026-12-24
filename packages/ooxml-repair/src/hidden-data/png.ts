@@ -39,6 +39,12 @@ function chunks(b: Uint8Array): Chunk[] | null {
 /** an eXIf chunk's Exif */
 const exifOf = (b: Uint8Array, c: Chunk) => readExif(b, c.start + 8, c.end - 4)
 
+/** How a PNG's Exif turns it, for a reader that hands on the samples as stored; 1 when it does not. */
+export function pngOrientation(b: Uint8Array): number {
+  const exif = chunks(b)?.find((c) => c.type === 'eXIf')
+  return (exif && exifOf(b, exif).orientation) ?? 1
+}
+
 /** What metadata the PNG carries (text, Exif, time), or null when none. */
 export function pngMetadata(b: Uint8Array): { kinds: string[] } | null {
   const list = chunks(b)

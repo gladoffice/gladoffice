@@ -188,7 +188,7 @@ export async function loadPicture(
         const png = PNG.sync.read(Buffer.from(bytes))
         const [{ orient }, { pngOrientation }] = await Promise.all([
           import('@gladoffice/image-editor/formats/orient'),
-          import('@gladoffice/image-editor/formats/carry'),
+          import('@gladoffice/ooxml-repair/png'),
         ])
         pixels = orient(
           {

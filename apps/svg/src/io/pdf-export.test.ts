@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import { concat, pngChunk } from '@gladoffice/platform/png'
 import { unzlibSync } from 'fflate'
 import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
@@ -233,6 +235,16 @@ describe('exportPdf', () => {
     expect(turned).toMatch(/\n0 1 -1 0 10 10 cm\n1 0 0 1 0 0 cm\n20 0 0 -10 -10 5 cm\n/)
     const mirrored = streams((await exportPdf(projectOf([photo(2)]))).bytes)
     expect(mirrored).toMatch(/\n1 0 0 1 10 10 cm\n-1 0 0 1 0 0 cm\n20 0 0 -10 -10 5 cm\n/)
+  })
+
+  it('a PNG is turned by its Exif orientation too', async () => {
+    const png = fromBase64(PNG_1X1.split(',')[1]!)
+    const exif = [77, 77, 0, 42, 0, 0, 0, 8, 0, 1, 1, 18, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0]
+    // after the signature and the header
+    const turned = concat([png.subarray(0, 33), pngChunk('eXIf', exif), png.subarray(33)])
+    const href = `data:image/png;base64,${toBase64(turned)}`
+    const { bytes } = await exportPdf(projectOf([createImage({ href, width: 20, height: 20 })]))
+    expect(streams(bytes)).toMatch(/\n0 1 -1 0 10 10 cm\n1 0 0 1 0 0 cm\n20 0 0 -20 -10 10 cm\n/)
   })
 
   it("a photo's camera data stays out of the PDF", async () => {

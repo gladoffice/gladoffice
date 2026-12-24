@@ -184,23 +184,33 @@ const EXIF_TURNS = [
   [270, false, false],
 ] as const
 
+interface ExifTurn {
+  rotDeg: number
+  flipH: boolean
+  flipV: boolean
+}
+
+/** The turn that shows stored pixels as an Exif orientation does; undefined when they are upright. */
+export function exifTurn(orientation: number): ExifTurn | undefined {
+  const turn = orientation > 1 ? EXIF_TURNS[orientation - 1] : undefined
+  return turn && { rotDeg: turn[0], flipH: turn[1], flipV: turn[2] }
+}
+
 /**
  * A JPEG turned by its Exif orientation as bytes that read upright (only the orientation
  * value changes) and the DrawingML turn that shows them as the orientation did; null when
  * it is upright already.
  */
-export function jpegUpright(
-  b: Uint8Array,
-): { bytes: Uint8Array; rotDeg: number; flipH: boolean; flipV: boolean } | null {
+export function jpegUpright(b: Uint8Array): ({ bytes: Uint8Array } & ExifTurn) | null {
   for (const s of segments(b)?.list ?? []) {
     if (kindOf(b, s) !== 'Exif') continue
     const { orientation, orientationAt, little } = readExif(b, s.start + 10, s.end)
-    const turn = orientation && orientation > 1 ? EXIF_TURNS[orientation - 1] : undefined
+    const turn = exifTurn(orientation ?? 1)
     if (!turn || orientationAt === undefined) return null
     const bytes = b.slice()
     bytes[orientationAt] = little ? 1 : 0
     bytes[orientationAt + 1] = little ? 0 : 1
-    return { bytes, rotDeg: turn[0], flipH: turn[1], flipV: turn[2] }
+    return { bytes, ...turn }
   }
   return null
 }

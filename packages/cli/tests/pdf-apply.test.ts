@@ -5,8 +5,9 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { PDFDocument, StandardFonts } from 'pdf-lib'
+import { PDFDocument, PDFName, PDFRawStream, StandardFonts } from 'pdf-lib'
 import { extract } from '@gladoffice/pdf2docx'
+import { concat, pngChunk } from '@gladoffice/platform/png'
 import { PNG } from 'pngjs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
@@ -195,6 +196,50 @@ describe('gladoffice pdf read and apply', () => {
     ])
     expect(empty.json()).toMatchObject({ code: 'file_not_found' })
     expect(existsSync(join(dir, 'empty.pdf'))).toBe(false)
+  })
+
+  it('a PNG its Exif turns goes into a PDF as it is seen', async () => {
+    const dir = tempDir()
+    const png = new PNG({ width: 2, height: 1 })
+    png.data.set([255, 0, 0, 255, 0, 0, 255, 255]) // red, blue
+    const bytes = PNG.sync.write(png)
+    const exif = [77, 77, 0, 42, 0, 0, 0, 8, 0, 1, 1, 18, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0]
+    const file = join(dir, 'turned.png')
+    // after the signature and the header
+    writeFileSync(file, concat([bytes.subarray(0, 33), pngChunk('eXIf', exif), bytes.subarray(33)]))
+    const pdf = join(dir, 'new.pdf')
+    const result = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [
+        {
+          op: 'pdf_pages_insert_blank',
+          beforePage: 1,
+          count: 1,
+          paper: { width: 612, height: 792 },
+        },
+        {
+          op: 'pdf_signature_place',
+          file,
+          page: 1,
+          rect: { left: 72, bottom: 72, right: 172, top: 272 },
+        },
+      ]),
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    const pictures = (await PDFDocument.load(readFileSync(pdf))).context
+      .enumerateIndirectObjects()
+      .flatMap(([, object]) => (object instanceof PDFRawStream ? [object.dict] : []))
+      .filter((dict) => dict.get(PDFName.of('Subtype')) === PDFName.of('Image'))
+    // a quarter turn clockwise: one wide, two high
+    expect(pictures.length).toBeGreaterThan(0)
+    for (const dict of pictures)
+      expect([dict.get(PDFName.of('Width')), dict.get(PDFName.of('Height'))].map(String)).toEqual([
+        '1',
+        '2',
+      ])
   })
 
   it('pdf apply writes a single extracted PDF to --out exactly and returns its path', async () => {

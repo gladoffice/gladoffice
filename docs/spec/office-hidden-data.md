@@ -61,7 +61,8 @@ every picture they hold (`inlineBlobImages`, once for the whole document: elemen
 backgrounds, posters, the share picture, and the photos inside an SVG picture). The coded
 picture is not touched; the colour profile and the Exif orientation of a JPEG, PNG or WebP stay. PDF
 viewers ignore that orientation: Images to PDF and the SVG editor's PDF turn the picture on the
-page, and a turned JPEG put on a page (inserted, replaced, a stamp or a watermark) is coded
+page (a PNG too), a turned PNG an op of `gladoffice pdf apply` names goes in with its pixels
+turned, and a turned JPEG put on a page (inserted, replaced, a stamp or a watermark) is coded
 again upright, at quality 95. The person's own document and photo keep everything: only
 the exported copy is cut. PNG and PDF exports of a design are drawn anew and never had it.
 PowerPoint exports keep the pictures as they are; Inspect document covers them.
@@ -231,6 +232,8 @@ data stays out of the PDF, its orientation does not` (`apps/pdf/tests/engine/con
 `an inserted photo's camera data is cut before it is embedded` and `a photo the camera turned is
 embedded upright, as it is seen` (`apps/pdf/tests/app/image-picking.test.ts`); `a photo's camera data stays out of the PDF`
 and `a photo is turned by its Exif orientation, and fitted as it is seen` (`apps/svg/src/io/pdf-export.test.ts`);
+`a PNG is turned by its Exif orientation too` (the same file); `a PNG its Exif turns goes into a
+PDF as it is seen` (`packages/cli/tests/pdf-apply.test.ts`);
 `a photo's camera data stays out of the HTML file and the website folder`
 (`apps/docs/tests/html-export.test.ts`), `… out of Markdown and of the HTML made from it`
 (`apps/docs/tests/docs-save-as.test.ts`), `… out of the book`
