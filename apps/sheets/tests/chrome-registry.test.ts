@@ -201,6 +201,17 @@ describe('the keyboard goes through the same dispatcher', () => {
     remove()
   })
 
+  it('Ctrl+P prints, but not a key of an input method that is composing', () => {
+    mounted = mountChromePart(Chrome, {}, { actions: { anchorValue: () => null } })
+    const remove = installKeyboard(mounted.chrome)
+    const print = { key: 'p', code: 'KeyP', ctrlKey: true }
+    keydown(window, { ...print, isComposing: true })
+    expect(mounted.commands).toEqual([])
+    keydown(window, print)
+    expect(mounted.commands).toEqual(['print'])
+    remove()
+  })
+
   it('Delete on the grid runs clear-contents and Ctrl+Shift+- on the grid runs border:none', () => {
     mounted = mountChromePart(Chrome, {}, { actions: { anchorValue: () => null } })
     const remove = installKeyboard(mounted.chrome)
