@@ -32,6 +32,7 @@ import {
   collectDvStates,
   collectFilterStates,
   collectNoteStates,
+  dvListLosses,
   editedThreads,
 } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -51,6 +52,9 @@ type SaveResult = 'saved' | 'unchanged' | 'failed'
 
 /** The threads a save of this workbook was said to turn into notes: said again only for more. */
 const saidThreads = new WeakMap<LazyWorkbookState, number>()
+
+/** What a save of this workbook last said its dropdown lists lose: said again only when it changes. */
+const saidLists = new WeakMap<LazyWorkbookState, string>()
 
 export async function handleSave(
   ctx: SaveContext,
@@ -253,6 +257,9 @@ export async function handleSave(
     // The shell writes the file next and reports it (gladoffice-save-complete).
     if (!background) {
       ctx.setMessage('')
+      const lists = dvListLosses(ctx.univerRef.current, dvStates).join(' ')
+      if (lists && lists !== saidLists.get(state)) showToast(lists, 'info')
+      saidLists.set(state, lists)
       const threads = editedThreads(state.file, noteStates)
       if (threads > (saidThreads.get(state) ?? 0))
         showToast(t('appThreadsBecameNotes', { count: threads }), 'info')

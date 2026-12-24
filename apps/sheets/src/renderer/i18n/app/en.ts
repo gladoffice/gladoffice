@@ -339,6 +339,10 @@ export const en = {
   appDvListFromRange: 'List (from range {range})',
   appDvListTooLong:
     'The choices hold more than {max} characters together, which Excel does not open. Put them in cells and choose that range.',
+  appDvListChoice:
+    'In an Excel list, a choice cannot hold a comma or start with =. Put the choices in cells and choose that range.',
+  appDvListLeftOut:
+    'Excel cannot hold the choices of these dropdown lists, so the saved file has none there: {places}. Put the choices in cells and choose that range.',
   appDvMessageTooLong: 'The message can hold {max} characters, as in Excel. The rest is not kept.',
   appRuleBrokenRef: 'Broken reference (#REF!) — this rule can never apply',
   appApplyTxFailed: 'Unable to apply the transaction.',

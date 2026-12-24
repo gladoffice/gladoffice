@@ -651,6 +651,17 @@ older kinds stay valid.
   (`DV_LIST_MAX`, `DV_TEXT_MAX`; `apps/sheets/src/renderer/validation-limits.ts`, loaded with the
   panel): a longer list of choices is not stored and Done says why; of a longer message the first
   255 characters are kept, and the panel says so.
+- **A list typed in the panel (2026-12-24).** Univer keeps it as JSON (`["Pen","Ink"]`) with the
+  choices' colours as a second formula. The file holds Excel's own form, `"Pen,Ink"`, and no
+  second formula, as a list rule has none in Excel. `@gladoffice/xlsx-gateway/glad/dv-list` is the
+  one place that knows both forms: the save, the readers, the panel's list of rules and the op's
+  schema use it. Its limits are the op's: a comma in a choice, a choice that starts with `=` and
+  more than 255 characters together (without the JSON's own quotes) are not stored, nor is a list
+  without choices, and Done says why. A quote in a choice is doubled in the file.
+  Up to dev.4 the file held the JSON itself, so Excel offered `["Pen"`. Such a list opens with its
+  choices and is written right when a rule of its sheet changes. Where its choices are ones Excel
+  cannot hold, the grid keeps them, and a save leaves only the rule's messages there and says at
+  which sheet and cells; it never refuses.
 - One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
   into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
   it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a
@@ -696,7 +707,14 @@ Acceptance (test names):
 Validation dialog to the Univer rule the save writes`, `carries ignore blank, the input
 message and the error alert`, `gives a 1904-dated workbook's dates in its own system`, `fileDvRuleModel › reads a literal list
 "1,0" as the dropdown the file holds, with its messages`, `reads a limit that is a cell or a
-formula as one, and a number as it is`.
+formula as one, and a number as it is`, `says a list typed in the panel, live or as an older
+version saved it, by its choices`.
+- `apps/sheets/tests/validation-list-save.test.ts › a list typed in the panel is saved as the
+choices Excel offers, without a second formula`, `choices Excel cannot hold leave the messages
+alone`, `a list an older version saved as JSON opens with its own choices`, `names the lists whose
+choices the file does not hold, with their sheet and cells`.
+- `apps/sheets/tests/validation-limits.test.ts › the panel's own list counts as Excel does; one
+without choices or with a comma in one is not stored`.
 - `apps/sheets/tests/data-validation-limit.test.ts › a limit in a cell refuses a value past it`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog:
 operators, text length, input message and error alert`, `writes a data-validation date in a

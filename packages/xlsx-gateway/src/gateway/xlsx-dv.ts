@@ -9,6 +9,7 @@
 /// instead, paired with nothing in the legacy section — the fallback shape
 /// Excel itself writes for those rules.
 
+import { dvListText } from '../glad/dv-list'
 import { placeSheetChild } from '../glad/sheet-children'
 import {
   escapeAttribute,
@@ -213,6 +214,13 @@ function prepareRule(wireRule: DvWireRule): PreparedRule {
       formula2: undefined,
     }
     rawType = 'list'
+  }
+  if (rawType === 'list') {
+    // Univer's second formula is the choices' colours, which Excel has not. Choices Excel
+    // cannot hold leave the rule's messages alone (docs/spec/sheets-agent.md, Data validation)
+    const formula1 = dvListText(String(rule.formula1 ?? ''))
+    rule = { ...rule, formula1, formula2: undefined }
+    if (!formula1) rawType = 'any'
   }
   // 'any' is the read-side mapping of OOXML type="none" (no constraint, just
   // messages); it round-trips back to the default, attribute-less form.

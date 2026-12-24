@@ -6,6 +6,8 @@ import {
   fileDvRuleModel,
   resolveDvListSource,
 } from '@gladoffice/sheets-core/data-validation'
+import { dvListText } from '@gladoffice/xlsx-gateway/glad/dv-list'
+import { t } from '../i18n/locale'
 import type { WorkbookDvState, WorkbookRangeResult } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
 import { rulesNow } from '../moved-file-state'
@@ -103,4 +105,22 @@ export function toUniverDvRule(
     // Text mode keeps the cell's own look; the app overlays only the dropdown arrow.
     ...(model.type === 'list' ? { renderMode: DataValidationRenderMode.TEXT } : {}),
   }
+}
+
+/** What the saved file lacks of the sheets' dropdown lists, a sentence for each kind of loss. */
+export function dvListLosses(
+  runtime: UniverRuntime | null,
+  states: readonly WorkbookDvState[],
+): string[] {
+  const left: string[] = []
+  for (const { sheetId, rules } of states) {
+    const sheet = runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)
+    if (!sheet) continue
+    for (const { ranges, rule } of rules) {
+      if (rule.type !== 'list' || dvListText(String(rule.formula1 ?? '')) !== null) continue
+      const cells = ranges.map((range) => sheet.getRange(range).getA1Notation())
+      left.push(`${sheet.getSheetName()}!${cells.join(',')}`)
+    }
+  }
+  return left.length ? [t('appDvListLeftOut', { places: left.join(', ') })] : []
 }
