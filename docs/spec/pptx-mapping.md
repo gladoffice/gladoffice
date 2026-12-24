@@ -740,8 +740,20 @@ changes`, `a moved, resized or animated Office chart keeps its workbook and its 
      `a moved object without a picture stays on its slide`). A chart changed in more (its
      data, its look) is written again without a workbook: the old one would contradict it.
      The save's notice says so when it had one (`a chart whose data changed is written without
-its old workbook, and the save says so`). A SmartArt diagram changed in one of its shapes, hidden
-     ones too, is written as loose shapes, and counts in the notice as not exported (`SmartArt child
+its old workbook, and the save says so`). A shape that holds a PowerPoint equation (its
+     XML has an `m:oMath`: PowerPoint wraps the box in an `mc:AlternateContent` with the
+     equation in the Choice and a picture of it in the Fallback) is patched the same way
+     when only its frame or animations changed: the frame moves in both branches, the
+     equation keeps its bytes (`a moved, resized or turned equation box stays an equation,
+its frame changed in both branches`), and so are its name and its link (`a renamed, linked
+and unlinked equation box stays an equation, in both branches`). Any other change (fill, opacity, outline) writes the
+     box again as its picture, and the save's notice counts it as an element PowerPoint did
+     not get (`an equation box changed in more is written as its picture, and the save says
+so`), as it does a copy of the box, on its slide or another (`a copied equation box is a
+picture in PowerPoint, and the save says so`; `an equation box with the id of another shape
+is still the one moved, hidden or copied`). A SmartArt diagram changed in one of its
+     shapes, hidden ones too, is written as loose shapes, and counts in the notice as not
+     exported (`SmartArt child
 bullets are markers, saved as PowerPoint bullets`). A text box on the
      slide whose only change is typed text (the same paragraphs, each run formatted as
      before, in its frame) is not written again either, when its original shape's runs

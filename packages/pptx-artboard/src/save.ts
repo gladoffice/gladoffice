@@ -77,17 +77,21 @@ import {
   writeSlideSize,
 } from './save-slides'
 import {
+  equationCopies,
   findBySpid,
   frameOnly,
   fromFrame,
+  hasEquation,
   hasMissingPicture,
   hasSmartArt,
   hasWorkbook,
+  labelEquation,
   loadModel3dFrames,
   moveFrame,
   patchGroup,
   same,
   typedTextXml,
+  unlabelled,
 } from './save-elements'
 
 export { type PptxBase } from './save-slides'
@@ -112,6 +116,7 @@ export async function savePptxOnto(
   // GLB part (scene3d-embed.md, Budgets)
   await loadModel3dFrames(opened)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
+  const copiedEquations = equationCopies(opened, base, notice)
   const copies = arrangeSlides(opened, doc, base, layouts)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
@@ -140,6 +145,7 @@ export async function savePptxOnto(
 
     if (!from || !asOpened) {
       const { written, fits } = await writeNewPage(opened, index, doc, page, base, load, notice)
+      copiedEquations(index, written)
       const { members } = grouping(page.elements)
       const children: Record<string, number[]> = {}
       for (const w of written) {
@@ -240,9 +246,19 @@ export async function savePptxOnto(
       if (!stays(mapped)) continue
       if (was && mapped && same(el, was)) kept.add(el.id)
       // a picture or chart only moved, resized or turned, or a group only moved or turned,
-      // keeps its original (a chart's workbook, an OLE object, an SVG): its frame is
-      // patched in place
-      else if (was && Array.isArray(mapped) && mapped.length === 1 && frameOnly(el, was)) {
+      // keeps its original (a chart's workbook, an OLE object, an SVG), as does a shape
+      // that holds an equation: its frame, name and link are patched in place
+      else if (
+        was &&
+        Array.isArray(mapped) &&
+        mapped.length === 1 &&
+        (frameOnly(el, was) ||
+          (el.type !== 'group' &&
+            same(unlabelled(el), unlabelled(was)) &&
+            hasEquation(findBySpid(opened, index, mapped[0]!)?.anchor.originalXml)))
+      ) {
+        if (!same([el.name, el.link], [was.name, was.link]))
+          labelEquation(opened, index, mapped[0]!, doc, [el, was])
         const live = findBySpid(opened, index, mapped[0]!)
         if (live) {
           if (moveFrame(live, el, was)) opened.deck.slides[index]!.structureDirty = true
@@ -355,11 +371,14 @@ export async function savePptxOnto(
         below = mapped.at(-1) ?? below
         continue
       }
+      if (!mapped) copiedEquations(index, written)
       if (Array.isArray(mapped) && !kept.has(el.id)) {
         const { path, elements } = opened.deck.slides[index]!
         const own = elements.filter((e) => mapped.includes(elementSpid(e) ?? -1))
         if (written.length && own.some((e) => hasWorkbook(opened, path, e.anchor.originalXml)))
           notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+        if (written.length && own.some((e) => hasEquation(e.anchor.originalXml)))
+          notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
         if (written.length && own.some((e) => hasSmartArt(e.anchor.originalXml)))
           notice.push({ page: index, kind: 'smartart', element: el.name ?? el.id })
         remove(mapped)

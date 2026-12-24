@@ -27,10 +27,13 @@ import {
   type OpenedPptx,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
-import { linkTarget, writeElements, writeLinks, type ExportNotice, type LoadImage } from './export'
+import { linkTarget, writeElements, writeLinks } from './export'
+import type { ExportNotice, LoadImage, Written } from './export'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
+import type { PptxBase } from './save-slides'
+import { ownIds } from './shape-ids'
 
 /** JSON with sorted keys and no undefined values: equal data gives equal strings. */
 export function canonical(value: unknown): string {
@@ -55,6 +58,12 @@ export const unframed = (el: CanvasElement) => ({
   ...{ animation: undefined, animations: undefined },
 })
 
+/** An element apart from its name and link too, which an equation box takes in place. */
+export const unlabelled = (el: CanvasElement) => ({
+  ...unframed(el),
+  ...{ name: undefined, link: undefined },
+})
+
 /** A picture or chart changed only in its frame (position, size, rotation) or animations, or
  * a group only moved or turned: a resized group scales its children, which the group's frame cannot say;
  * nor can a resized picture cut to a shape say its outline at the new size (a pill's
@@ -68,6 +77,29 @@ export const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
     // a 3D model's block takes the new frame in both branches (docs/spec/pptx-3d.md)
     (el.type === 'model3d' && was.type === 'model3d')) &&
   same(unframed(el), unframed(was))
+
+/** Whether a shape's XML holds a PowerPoint equation, which the model has only a picture of. */
+export const hasEquation = (xml: string | undefined): boolean => !!xml && /<m:oMath\b/.test(xml)
+
+/** Says which written elements are copies of an equation's box: a copy has only its picture. */
+export function equationCopies(opened: OpenedPptx, base: PptxBase, notice: ExportNotice[]) {
+  const picture = (el: CanvasElement) => ('fillImage' in el ? el.fillImage?.src : undefined)
+  const equations = new Set<string | undefined>()
+  for (const { id, elements } of base.snapshot.pages) {
+    const from = base.source.pages[id]
+    const slide = opened.deck.slides.find((s) => s.path === from?.slide)
+    if (!slide?.elements.some((box) => hasEquation(box.anchor.originalXml))) continue
+    const boxes = ownIds(slide).filter((_, i) => hasEquation(slide.elements[i]!.anchor.originalXml))
+    for (const el of elements)
+      if (boxes.includes(Number([from!.elements[el.id]].flat()[0]))) equations.add(picture(el))
+  }
+  equations.delete(undefined)
+  return (page: number, written: Written) => {
+    for (const { el } of written)
+      if (equations.has(picture(el)))
+        notice.push({ page, kind: 'equation', element: el.name ?? el.id })
+  }
+}
 
 /** Whether a chart in `xml` on this slide has the workbook PowerPoint's Edit Data opens. */
 export function hasWorkbook({ archive }: OpenedPptx, slide: string, xml: string): boolean {
@@ -96,6 +128,34 @@ export const fromFrame = (el: CanvasElement, xml: string, spids: number[] | unde
 
 export const findBySpid = (opened: OpenedPptx, index: number, spid: number) =>
   opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
+
+/** `xml` with its first shape named `name` */
+const renamed = (xml: string, name = ''): string =>
+  xml.replace(
+    /(<p:cNvPr\b[^>]*?\sname=)("[^"]*"|'[^']*')/,
+    (_all, head: string) => `${head}"${escapeXmlAttr(name)}"`,
+  )
+
+/** Writes an equation box's new name and link: the engine's in the first branch of its
+ * markup-compatibility block, then the same in the other. */
+export function labelEquation(
+  opened: OpenedPptx,
+  index: number,
+  spid: number,
+  doc: ArtboardDocument,
+  [el, was]: [CanvasElement, CanvasElement],
+): void {
+  const box = () => findBySpid(opened, index, spid)!
+  if (!same(el.link, was.link)) setElementLink(opened, index, box().id, linkTarget(doc, el.link))
+  const { anchor } = box()
+  const slide = opened.deck.slides[index]!
+  const before = anchor.originalXml
+  const LABEL = /<p:cNvPr(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*(?:\/>|>[\s\S]*?<\/p:cNvPr>)/g
+  const label = renamed(before.match(LABEL)![0], el.name)
+  anchor.originalXml = before.replace(LABEL, () => label)
+  slide.structureDirty = true
+  cleanupSupersededSlideResources(opened, slide, before, patchSlideXml(slide))
+}
 
 const runTexts = (el: TextElement): string[][] =>
   el.paragraphs?.map((p) => p.runs.map((r) => r.text)) ?? el.text.split('\n').map((t) => [t])
@@ -422,6 +482,8 @@ export async function patchGroup(
     if (!removed) return
     if (xml && hasWorkbook(opened, slide().path, removed))
       notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+    if (xml && hasEquation(removed))
+      notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
     if (xml && hasSmartArt(removed))
       notice.push({ page: index, kind: 'smartart', element: el.name ?? el.id })
     cleanupSupersededSlideResources(opened, slide(), removed, patchSlideXml(slide()))
@@ -596,10 +658,7 @@ export async function patchGroup(
   // the group's own name
   if ((el.name ?? '') !== (was.name ?? '')) {
     const grp = group()
-    grp.anchor.originalXml = grp.anchor.originalXml.replace(
-      /(<p:cNvPr\b[^>]*?\sname=)("[^"]*"|'[^']*')/,
-      (_all, head: string) => `${head}"${escapeXmlAttr(el.name ?? '')}"`,
-    )
+    grp.anchor.originalXml = renamed(grp.anchor.originalXml, el.name)
     slide().structureDirty = true
   }
   // a nested group keeps its place (its parent checked it)

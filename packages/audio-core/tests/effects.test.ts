@@ -89,6 +89,27 @@ describe('effects', () => {
     expect(Math.abs(frequency(slower!, RATE, RATE * 0.2, RATE * 2) - 440)).toBeLessThan(3)
   })
 
+  it('tempo keeps the level of channels that cancel each other', () => {
+    const x = sine(440, 2, RATE)
+    const [left] = tempo([x, x.map((v) => -v)], RATE, 1.25)
+    const [alone] = tempo([x], RATE, 1.25)
+    expect(left).toEqual(alone)
+    // from halfway only, where a sum of the whole sound still has power
+    const level = (y: Float32Array) =>
+      10 * Math.log10(y.slice(RATE, RATE * 1.4).reduce((sum, v) => sum + v * v, 0))
+    for (const factor of [0.8, 1.1, 1.25])
+      for (const freq of [220, 300, 440, 523.25, 700]) {
+        const s = sine(freq, 2, RATE)
+        const [part] = tempo([s, s.map((v, i) => (i < RATE ? v : -v))], RATE, factor)
+        const [mono] = tempo([s], RATE, factor)
+        expect(Math.abs(level(part!) - level(mono!)), `${freq} Hz at ${factor}`).toBeLessThan(0.3)
+      }
+  })
+
+  it('tempo ends at a rate too low for its frames', () => {
+    expect(tempo([new Float32Array(100).fill(0.1)], 20, 1.25)[0]).toHaveLength(80)
+  })
+
   it("pitch moves a sine's frequency and keeps the length", () => {
     const x = sine(440, 2, RATE)
     const [up] = pitch([x], RATE, 12)
