@@ -4274,7 +4274,7 @@ function runsXml(
   allocateRevisionId?: () => string,
   bookmarkCtx: Pick<GenerateContext, 'allocateBookmarkId'> | null = null,
 ): string {
-  runs = withMarkupRuns(runs)
+  runs = withMarkupRuns(runs, fieldInstructionXml)
   // comment ranges: re-emit start/end/reference markers around the first..last
   // run each id covers, so editing a commented paragraph keeps its comments
   const firstOf = new Map<string, number>()

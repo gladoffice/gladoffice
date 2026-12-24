@@ -5324,8 +5324,9 @@ function extractRuns(
       } else if (type === 'separate') {
         if (fieldDepth === 1) fieldSeparated = true
         else if (fieldDepth === 2) nestedSeparated = true
-      } else if (type === 'end') {
-        fieldDepth = Math.max(0, fieldDepth - 1)
+        // an end without a begin closes a field of an earlier paragraph: it is no field
+      } else if (type === 'end' && fieldDepth > 0) {
+        fieldDepth--
         if (fieldDepth === 1 && mergeIf !== null) {
           const name = bareMergeFieldName(nestedInstr)
           mergeIf = name === null ? null : `${mergeIf}«${name}»`

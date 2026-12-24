@@ -311,6 +311,7 @@ describe('the recovery copy', () => {
           saveBlocks: plan.saveBlocks,
           options: {},
           pmJson,
+          heldFields: [],
           chartPatches: [],
           recovery,
         })
@@ -405,21 +406,59 @@ describe('edits that keep every field save (review round 3)', () => {
   })
 
   const NAME = field('MERGEFIELD Name', 'Ann')
-  const twice = finisher((xml) => xml.replace(NAME_END, `${NAME_END}${NAME}`))
-  it.each([
-    ['in the body', `<w:p>${run('Dear ')}${NAME}</w:p>`],
-    ['in a table cell', table([[`${run('Dear ')}${NAME}`, run('x')]])],
+  const RULE = ifField(field('MERGEFIELD Sex', 'm'), 'Result')
+  const part = (e: Editor) => ({ from: after(e, 'Result', 2), to: after(e, 'Result', 4) })
+  const inResult: [string, (e: Editor) => void][] = [
+    ['formatted in part', (e) => void e.chain().setTextSelection(part(e)).setMark('bold').run()],
     [
-      'without a result',
-      `<w:p>${run('Dear ')}${field('MERGEFIELD Name', '').replace(run(''), '')}</w:p>`,
+      'commented in part',
+      (e) => void e.chain().setTextSelection(part(e)).setMark('comment', { ids: '9' }).run(),
     ],
-  ])('a field %s the writer writes twice refuses', async (_name, body) => {
-    const outcome = await editAndSave(
-      body,
-      (e) => void e.commands.insertContentAt(after(e, 'Dear'), '!'),
-      twice,
-    )
-    expect(outcome.refused).toBe('word/document.xml: MERGEFIELD Name')
+    [
+      'with text put into it',
+      (e) => e.view.dispatch(e.state.tr.insert(part(e).from, e.schema.text('new'))),
+    ],
+  ]
+  const FIELDS: [string, number][] = [
+    [field('MERGEFIELD Name', 'Result'), 1],
+    [field('REF Total \\h', 'Result'), 1],
+    [field('PAGE', 'Result'), 1],
+    [field('DATE', 'Result'), 1],
+    [RULE, 2],
+  ]
+  it.each(inResult)('a field %s is written once, its nested ones too', async (_name, act) => {
+    for (const [xml, count] of FIELDS)
+      for (const body of [`<w:p>${run('Dear ')}${xml}</w:p>`, table([[xml, run('x')]])]) {
+        const outcome = saved(await editAndSave(body, act))
+        expect(unmodeledFields(outcome.xml, 'all')).toHaveLength(count)
+        expect(outcome.xml.split('"end"')).toHaveLength(count + 1)
+      }
+  })
+
+  it('a link on part of a result, and a rule copied or split with Enter, save', async () => {
+    for (const [xml] of FIELDS)
+      for (const act of [
+        (e: Editor) =>
+          void e.chain().setTextSelection(part(e)).setMark('link', { href: 'http://x.y/' }).run(),
+        (e: Editor) => e.view.dispatch(e.state.tr.insert(0, e.state.doc.child(0))),
+        (e: Editor) => void e.chain().setTextSelection(part(e).from).splitBlock().run(),
+      ])
+        saved(await editAndSave(`<w:p>${run('Dear ')}${xml}</w:p>`, act))
+  })
+
+  it('a field that ends in a later paragraph of a cell gains no empty field at a save', async () => {
+    const open = field('REF Total \\h', 'one').replace(NAME_END, '')
+    let bytes = await buildDocx({
+      bodyXml: table([[`${open}</w:p><w:p>${run('two')}${NAME_END}`, run('x')]]),
+    })
+    for (let round = 0; round < 3; round++) {
+      const outcome = saved(
+        await editAndSave(bytes, (e) => void e.commands.insertContentAt(after(e, 'tw'), 'Z')),
+      )
+      bytes = outcome.bytes
+      expect(outcome.xml.split('"begin"')).toHaveLength(2)
+      expect(outcome.xml.split('"end"')).toHaveLength(2)
+    }
   })
 
   it('a field the person copies, or whose result Enter splits, saves', async () => {

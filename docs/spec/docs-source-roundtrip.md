@@ -574,12 +574,11 @@ bytes written. Keywords are read case-insensitively (`eq` is EQ).
   written body: a code the file had, written fewer times than the document holds it, refuses. So
   a field the user deleted is no refusal and a lost one is. Merge fields inside a rule's own code
   are left out of the comparison, and so is a form field, whose box is its text.
-- **Written too often.** A code the file had, written into the body more often than before by
-  more than the document gained of it since it was opened, refuses too. The document is counted by
-  paragraph (each half of a result split with Enter is a field) and both as opened and as saved,
-  only when there is such a code. A document that gained a block, a box's field or an equation
-  number, which may hold fields the count does not see, is not checked for this; XE, TA, TC, TOC,
-  EQ and links are left out, as the document holds them as marks, links and equations.
+- **A field more never refuses** (decision, 2026-12-24): a save refused after an ordinary edit is
+  worse than a field written twice. That is prevented in the writer instead: a field in several
+  runs of a paragraph (formatted or commented in part, text put into its result) is written as one
+  from its first run to its last, with what stands between as its result. A link or an equation
+  put into a result still parts the field in two, as the reader holds neither in a result.
 - **Fast path.** A part whose text holds none of `fldChar`, `fldSimple` or `instrText` is not
   read further; a file with none of them is not compared at all, bytes written as read are
   not unpacked, and a part written byte for byte as read is passed over.
@@ -641,7 +640,10 @@ keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`)
 - `a new table with a field in each of two cells saves`
 - `a plain row deleted above a total row, its formula kept, saves`
 - `notes renumbered, a MERGEFIELD kept in its note, save`
-- `a field %s the writer writes twice refuses` (in the body, in a table cell, without a result)
+- `a field %s is written once, its nested ones too` (formatted in part, commented in part, with
+  text put into it)
+- `a link on part of a result, and a rule copied or split with Enter, save`
+- `a field that ends in a later paragraph of a cell gains no empty field at a save`
 - `a field the person copies, or whose result Enter splits, saves`
 - `a field lost in one place and the same written twice elsewhere passes (a known limit)`
 - `a link to a bookmark, its paragraph centred, saves as the field`

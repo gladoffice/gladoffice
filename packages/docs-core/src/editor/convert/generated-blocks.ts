@@ -470,6 +470,7 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       run.refField = String(mark.attrs?.name ?? '')
       if (mark.attrs?.instr) run.refInstr = String(mark.attrs.instr)
       if (mark.attrs?.dirty === true) run.fldDirty = true
+      if (mark.attrs?.fieldId) run.zoteroFieldId = Number(mark.attrs.fieldId)
     } else if (mark.type === 'docPtab') {
       const xml = String(mark.attrs?.xml ?? '')
       if (xml) run.ptab = xml
