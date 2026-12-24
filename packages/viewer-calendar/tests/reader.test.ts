@@ -63,3 +63,9 @@ test('the reader describes the file and reads each part', async () => {
   expect(JSON.stringify(people)).not.toContain('base64')
   await expect(contacts.read({ part: 'events', limit: 20_000 })).rejects.toThrow(/entries/)
 })
+
+test('a time without a zone says no Z', async () => {
+  const text = ics.replace('DTSTART:20261110T090000Z', 'DTSTART:20261110T090000')
+  const { data } = await calendarReader({ events: parseIcs(text).events }).read({ limit: 20_000 })
+  expect((data as { start: string }[])[0]!.start).toBe('2026-11-10T09:00:00')
+})

@@ -114,6 +114,10 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/css-loads',
   // when the page's fonts have loaded: nothing without `document.fonts`
   '@gladoffice/platform/font-loads',
+  // the Region and the dates written into documents: without storage or a page, the system's
+  '@gladoffice/platform/region',
+  // Word's and ZIP's clock times: Date arithmetic only
+  '@gladoffice/platform/wall-time',
   // the byte comparison of the Word field guard (docs-core field-check): byte code only
   '@gladoffice/platform/same-bytes',
   '@gladoffice/platform/unzip-capped',
