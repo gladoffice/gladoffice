@@ -82,10 +82,7 @@ export function applyNoteOp(
         if (op.pitch === null) {
           if (event.grace)
             throw rejected('a grace note is not a rest; deleteNote removes it', op.op)
-          event.pitch = null
-          delete event.tie
-          // the note's kept MusicXML elements go with it (score-model.md, Kept MusicXML elements)
-          delete event.extra
+          toRest(event)
         } else {
           event.pitch = resolvePitch(op.pitch, op.op)
           checkMidi(event.pitch, op.op)

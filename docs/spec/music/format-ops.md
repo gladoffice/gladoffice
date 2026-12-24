@@ -614,7 +614,9 @@ repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?, tempoAt?}`: `null` (o
   note after it in the voice's bar is refused (`lonePairs`, the reader's own test; 2026-12-24;
   `packages/music-core/tests/tremolo-pair-ops.test.ts`: `music ops deleting the second note
 leaves a one-note tremolo and a score that opens`, `music ops setExpression refuses a two-note
-tremolo with no note after it`). The command line reads
+tremolo with no note after it`). `setNote` with `pitch: null` makes a rest as `deleteNote` does:
+  what only a note carries (tremolo, ornament, arpeggio, lyric, velocity) goes with the pitch
+  (`music ops setNote with a null pitch takes off all that only a note carries`). The command line reads
   every file it writes back first (`serializeReadable`: `music apply`, `music create`,
   `music conform`, `convert` to .gladmusic, a MIDI import included) and refuses, writing
   nothing, a score that would not open again. The editor's Save does the same, and so does

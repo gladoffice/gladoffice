@@ -46,6 +46,13 @@ describe('music ops and two-note tremolos', () => {
     expect(trems(undoable(doc, [{ op: 'setNote', ...at, note: 2, dur: '4' }]))[0]).toEqual(pair)
   })
 
+  it('music ops setNote with a null pitch takes off all that only a note carries', () => {
+    const held = { trem: { marks: 3 }, orn: { type: 'trill' }, lyric: [{ text: 'la' }], vel: 90 }
+    const doc = score([{ ...note(2, 72), ...held } as NoteEvent, note(2, 76)])
+    const rest = undoable(doc, [{ op: 'setNote', ...at, note: 1, pitch: null }])
+    expect(notesAt(rest).melody![0]).toEqual({ pitch: null, dur: { base: 2 } })
+  })
+
   it('music ops a two-note tremolo never takes the first note of the next one', () => {
     const doc = score([note(4, 72, pair), note(4, 76), note(4, 72, pair), note(4, 76)])
     const cut = undoable(doc, [{ op: 'setNote', ...at, note: 1, dur: '2' }])
