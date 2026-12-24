@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { isSheetRemoved, toRecalcUserInput } from '../edit-journal'
+import { changesStructure, isSheetRemoved, toRecalcUserInput } from '../edit-journal'
 import { cellKey, recalcReadRanges, closureFetchRanges } from '../formula-closure'
 import { t } from '../i18n/locale'
 import {
@@ -56,7 +56,7 @@ export function queueFormulaRecalc(
   if (state.recalc.engineOverBudget) return
   // The engine loads the file from disk; session structural edits would
   // desync every coordinate — fail soft to cached values.
-  if ([...state.editJournal.structuralOps.values()].some((ops) => ops.length > 0)) return
+  if ([...state.editJournal.structuralOps.values()].some(changesStructure)) return
   if (state.recalc.timer) clearTimeout(state.recalc.timer)
   state.recalc.timer = setTimeout(() => {
     state.recalc.timer = null

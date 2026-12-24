@@ -2454,6 +2454,24 @@ saves its drawing and undoes`.
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,
   `keeps the author of a file note that moved, edited or not`,
   `a thread and its replies follow the cell of its note`.
+- **Moved blocks.** What belongs to a block of cells follows it when it is moved on its
+  sheet (a drag, a cut and paste, cells inserted or deleted), on the screen, in the file and
+  back with Undo: its links, the chart ranges and names wholly inside it, its notes, data
+  validation and conditional formats. A range only partly inside stays, and so does a chart
+  that reads cells the block covers. The journal keeps the move as one `move-range`
+  operation in order with inserted and deleted rows, and an Undo takes it out again; the
+  moved cells and formulas are cell edits. The save moves the links (a link the block
+  covered goes), every reference of the chart parts and the names the editor cannot hold;
+  print areas, print titles and filters stay where they were. One rule serves both sides
+  (`xlsx-move-range.ts`). A block moved to another sheet takes only its cells, notes and
+  formats along. Acceptance (`moved-block-save.test.ts`):
+  `links and chart ranges of a moved block follow it on the screen and come back with Undo`,
+  `links and chart ranges of a moved block Undo brings back what the block covered, and leaves the chart that reads it alone`,
+  `links and chart ranges of a moved block are saved as one move, in order with the inserted rows`,
+  `a moved block in the file takes its links along, over the links that were there`,
+  `a moved block in the file takes along the chart ranges and names wholly inside it`;
+  (E2E, `sheets-notes.nightly.spec.ts`)
+  `Sheets a moved block takes its conditional format, link and note along in the saved file`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,

@@ -19,6 +19,7 @@ import {
   type LazyWorkbookState,
   pivotSourceSheetName,
 } from '../univer-state'
+import { recordRangeMove } from '../range-move'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import { structuralDeleteFormulaErrorSync } from '../structural-delete-formulas'
 import type { SheetsChrome } from '../../chrome/store.svelte'
@@ -282,6 +283,11 @@ export function installJournalListener(deps: JournalListenerDeps) {
       const toRange = move?.toRange ?? matrixBounds(move?.to?.value)
       if (fromSheet && fromRange) journalRangeSnapshot(runtime, state, fromSheet, fromRange)
       if (toSheet && toRange) journalRangeSnapshot(runtime, state, toSheet, toRange)
+      // what follows a block to another sheet is not modelled
+      if (fromSheet && fromSheet === toSheet && fromRange && toRange) {
+        recordRangeMove(runtime, state, fromSheet, fromRange, toRange)
+        refreshLazyVisuals(state)
+      }
       // Moved cells feed charts too, same as value mutations.
       if (fromSheet && fromRange) queueChartDataSync(fromSheet, fromRange)
       if (toSheet && toRange) queueChartDataSync(toSheet, toRange)

@@ -5,7 +5,7 @@ import {
   shiftFormulaText,
   StructuralShiftError,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
-import { isSheetRemoved } from './edit-journal'
+import { changesStructure, isSheetRemoved } from './edit-journal'
 import type { LazyWorkbookState } from './univer-state'
 
 /**
@@ -91,7 +91,7 @@ export async function structuralDeleteFormulaError(
   workbook: { getSheets(): { getSheetId(): string; getSheetName(): string }[] },
   operation: DeleteSpanOp,
 ): Promise<string | null> {
-  if ([...state.editJournal.structuralOps.values()].some((ops) => ops.length > 0)) return null
+  if ([...state.editJournal.structuralOps.values()].some(changesStructure)) return null
   const sheets = workbook.getSheets()
   const spec = deleteSpanSpec(
     state,
@@ -167,9 +167,7 @@ export function structuralDeleteFormulaErrorSync(
   // Session structural ops only invalidate the STREAMED path's texts (the
   // harvested index is in file coordinates); the full-load model already
   // reflects them, so formulaMode keeps checking.
-  const structuralShifted = [...state.editJournal.structuralOps.values()].some(
-    (ops) => ops.length > 0,
-  )
+  const structuralShifted = [...state.editJournal.structuralOps.values()].some(changesStructure)
   if (!state.formulaMode && structuralShifted) return null
   const sheets = workbook.getSheets()
   const spec = deleteSpanSpec(

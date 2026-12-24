@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { type IRange, CellValueType } from '@univerjs/core'
 import type { WorkbookRangeResult, WorkbookFile } from '../../shared/desktop-api'
-import { fromNeutralStyle, journalCellContentAt } from '../edit-journal'
+import { changesStructure, fromNeutralStyle, journalCellContentAt } from '../edit-journal'
 import { keyRow, keyColumn, closureFetchRanges, cellKey } from '../formula-closure'
 import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
@@ -75,7 +75,7 @@ export async function readCopySourceDirect(
   // File formula text is file-space; structural edits shift coordinates, so
   // carrying it would offset the wrong references (same refusal as
   // indexedFormulaText — the copy degrades to values, like the grid path).
-  const fileFormulasReliable = (journal.structuralOps.get(sheetId)?.length ?? 0) === 0
+  const fileFormulasReliable = !changesStructure(journal.structuralOps.get(sheetId))
   const width = bounds.endColumn - bounds.startColumn + 1
   const rows = bounds.endRow - bounds.startRow + 1
   const out: RawCopyCell[][] = Array.from({ length: rows }, () =>

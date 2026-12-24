@@ -6,6 +6,7 @@ import type { WorkbookFile, WorkbookRangeResult } from '../../shared/desktop-api
 import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
 import { mapProtectedRanges } from '../protected-ranges'
+import { moveCellKey } from '../range-move'
 import {
   type LazyWorkbookState,
   type UniverWorksheet,
@@ -872,8 +873,10 @@ export function recordHyperlinks(
     targets = new Map()
     state.hyperlinkTargets.set(sheetId, targets)
   }
+  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
   for (const link of hyperlinks) {
-    targets.set(`${link.row}:${link.column}`, link.target)
+    const cell = moveCellKey(`${link.row}:${link.column}`, ops)
+    if (cell !== undefined) targets.set(cell, link.target)
   }
 }
 

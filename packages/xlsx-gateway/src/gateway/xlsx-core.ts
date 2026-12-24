@@ -923,7 +923,8 @@ export async function planCellEditsToXlsx(
   // further structural work, so this is a defensive fail-closed check.
   if (tableAdditions.length > 0) {
     const tableSheets = new Set(tableAdditions.map((table) => table.sheetName))
-    if (structuralOps.some((sheet) => sheet.ops.length > 0 && tableSheets.has(sheet.sheetName))) {
+    const shifts = (op: StructuralOp) => op.kind !== 'move-range'
+    if (structuralOps.some((sheet) => sheet.ops.some(shifts) && tableSheets.has(sheet.sheetName))) {
       throw new Error(
         'A new table cannot be saved together with row/column changes on its ' +
           'sheet — save the table first.',

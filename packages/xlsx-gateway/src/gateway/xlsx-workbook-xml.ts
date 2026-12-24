@@ -157,12 +157,15 @@ export function definedNameMarkup(
  * text (entities decoded, CDATA as text) and written back escaped; a name `edit` leaves
  * unchanged stays as written.
  */
-export function editDefinedNameBodies(xml: string, edit: (formula: string) => string): string {
+export function editDefinedNameBodies(
+  xml: string,
+  edit: (formula: string, name: string) => string,
+): string {
   return spliceSpans(
     xml,
     definedNameSpans(xml).flatMap((element) => {
       if (element.selfClosing) return []
-      const formula = edit(element.text)
+      const formula = edit(element.text, element.name)
       if (formula === element.text) return []
       const text = escapeElementText(formula)
       return [{ start: element.contentStart, end: element.contentEnd, text }]
