@@ -45,7 +45,7 @@ class Rels {
     return id
   }
   get xml() {
-    return EMPTY_RELS.replace('</Relationships>', `${this.list.join('')}</Relationships>`)
+    return EMPTY_RELS.replace('</Relationships>', () => `${this.list.join('')}</Relationships>`)
   }
 }
 
@@ -92,7 +92,7 @@ function drawingShape(
       (_m, x: string, y: string) => `<a:off x="${Number(x) - dx}" y="${Number(y) - dy}"/>`,
     )
     .replace(/<(\/?)p:/g, '<$1dsp:')
-    .replace(/^<dsp:sp\b/, `<dsp:sp modelId="${modelId}"`)
+    .replace(/^<dsp:sp\b/, () => `<dsp:sp modelId="${modelId}"`)
 }
 
 /** an export note for each diagram among `elements` that was written as its shapes */
@@ -192,12 +192,13 @@ export function writeSmartArt(
       archive.entries.set(`ppt/diagrams/_rels/${part}${n}.xml.rels`, enc.encode(own.xml))
     types = types.replace(
       '</Types>',
-      `<Override PartName="/${path}" ContentType="${SMARTART_PARTS[part].type}"/></Types>`,
+      () => `<Override PartName="/${path}" ContentType="${SMARTART_PARTS[part].type}"/></Types>`,
     )
     const id = `rId${++rid}`
     rels = rels.replace(
       '</Relationships>',
-      `<Relationship Id="${id}" Type="${SMARTART_PARTS[part].rel}" Target="../diagrams/${part}${n}.xml"/></Relationships>`,
+      () =>
+        `<Relationship Id="${id}" Type="${SMARTART_PARTS[part].rel}" Target="../diagrams/${part}${n}.xml"/></Relationships>`,
     )
     return id
   }
