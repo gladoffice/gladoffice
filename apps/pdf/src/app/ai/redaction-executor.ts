@@ -16,6 +16,7 @@ import {
   OFF_PAGE_AREA,
   onVisiblePage,
 } from '@/engine/pdfium/redact';
+import { withPlaces, type TextPlace } from '@/engine/pdfium/text-places';
 import { edited, pageIndex, validRect, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
 import {
@@ -47,6 +48,7 @@ export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
       if (open && areas.some((area) => !onVisiblePage(open, area.index, area.rect)))
         throw new PdfAgentFailure('invalid', OFF_PAGE_AREA);
       const { password } = documentStore.getState();
+      const places: TextPlace[] = [];
       return edited(
         await runBytesOp(
           'redactApply',
@@ -56,7 +58,7 @@ export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
             try {
               context.guard.assertCurrent();
               for (const area of areas) markAreaRedaction(doc, area.index, area.rect);
-              if (!applyRedactions(doc, { rasterizePages: false }))
+              if (!applyRedactions(doc, { onElsewhere: (found) => places.push(...found) }))
                 throw new PdfAgentFailure('unsupported', 'The areas could not be redacted.');
               return doc.save();
             } finally {
@@ -65,7 +67,7 @@ export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
           },
           context.guard,
         ),
-        `Redacted ${areas.length} area${areas.length === 1 ? '' : 's'}.`,
+        withPlaces(`Redacted ${areas.length} area${areas.length === 1 ? '' : 's'}.`, places),
       );
     },
   },
@@ -77,9 +79,14 @@ export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
       refuseSigned();
       const count = protectActions.redactionCount();
       if (!count) throw new PdfAgentFailure('invalid', 'There are no pending redaction marks.');
+      const places: TextPlace[] = [];
       return edited(
-        await protectActions.applyRedactions(input.rasterizePages === true, context.guard),
-        `Applied ${count} redaction mark${count === 1 ? '' : 's'}.`,
+        await protectActions.applyRedactions(
+          input.rasterizePages === true,
+          context.guard,
+          (found) => places.push(...found),
+        ),
+        withPlaces(`Applied ${count} redaction mark${count === 1 ? '' : 's'}.`, places),
       );
     },
   },

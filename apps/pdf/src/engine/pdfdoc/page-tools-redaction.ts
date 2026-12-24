@@ -2,6 +2,7 @@
 import { PdfDocument } from '../pdfium/document';
 import { readF64, withAlloc } from '../pdfium/memory';
 import { applyRedactions, listRedactions, markTextRedaction } from '../pdfium/redact';
+import type { TextPlace } from '../pdfium/text-places';
 import { withTextPage } from '../pdfium/text';
 import { readFields } from '../pdfium/forms';
 import type { Rect } from '../pdfium/links';
@@ -66,6 +67,7 @@ export async function redactExactText(
   pageIndex: number,
   phrase: string,
   password?: string,
+  onElsewhere?: (places: TextPlace[]) => void,
 ): Promise<Uint8Array> {
   if (!phrase.trim() || phrase.length > 4096) refuse('The redaction text is empty or too long');
   const doc = await PdfDocument.open(bytes, password);
@@ -105,7 +107,7 @@ export async function redactExactText(
     if (!quads.length || quads.length !== selected.length)
       refuse('There is no visible text to redact');
     markTextRedaction(doc, pageIndex, quads);
-    if (applyRedactions(doc, { rasterizePages: false, sensitiveTerms: [phrase] }) !== 1)
+    if (applyRedactions(doc, { sensitiveTerms: [phrase], onElsewhere }) !== 1)
       refuse('The redaction did not affect exactly its page');
     output = doc.save();
   } finally {

@@ -239,7 +239,7 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   save, incremental and encrypted ones too (`linkInfo`: PDFium leaves the new dictionary out of
   the trailer).
 - **Tests** (`apps/pdf/tests/engine/pages.test.ts`): `crops a rotated page that inherits its
-  boxes from the page tree`; (`pages-merge-forms.test.ts`): `deleted pages take the values of
+boxes from the page tree`; (`pages-merge-forms.test.ts`): `deleted pages take the values of
 their form fields out of the file`, `a deleted page leaves the fields of its duplicate and of a
 protected PDF whole`, `replacing a page of a form keeps the new field’s name when the old one is
 gone`; (`apps/pdf/tests/app/runDocumentOp.test.ts`): `a deleted page takes its form values out of
@@ -262,6 +262,13 @@ command line (pdf-agent.md).
   `/NeedsRendering`), so a hybrid form keeps only its AcroForm fields, which redaction
   cleans. A command-line batch continues from that save after each redaction op, so a later
   op that copies a page takes no thumbnail or alternate text along.
+- **Elsewhere**: a redaction takes nothing out of the bookmarks, the document properties
+  (title, author, subject, keywords and custom ones) or the attached files, but says where
+  the redacted text still stands (`findTextPlaces`): the app in the toast after Apply, the
+  assistant in the tool's answer, the command line and MCP as the warning
+  `redacted_text_elsewhere`. It looks for each redacted run of text as it stood on the page,
+  from two characters on, and in an attached file only as plain UTF-8 text (up to 32 MB), so
+  a name inside an attached Word file or PDF, or in the XMP metadata, is not reported.
 - **Areas** must overlap the page's visible area (its crop box, inherited from the page
   tree when the page has none, clipped to the media box: `visibleBox`, in native PDF
   points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
@@ -282,7 +289,8 @@ command line (pdf-agent.md).
 - **Tests** (`apps/pdf/tests/engine/redaction-scrub.test.ts`): `redaction drops the
 thumbnail and alternate text of a redacted page and keeps the others`, `redaction scrubs
 every page a removed field's widgets were on`, `a batch that redacts and then copies a page
-keeps no thumbnail of it`, `redaction drops hybrid XFA data`, `rasterizing keeps unrelated annotations and honours the crop box
+keeps no thumbnail of it`, `redaction drops hybrid XFA data`, `a redaction names the
+places outside the pages that still hold the text`, `rasterizing keeps unrelated annotations and honours the crop box
 origin`, `an area outside the crop box is refused`, `remove metadata drops the XMP and
 rewrites a signed PDF so no revision keeps the old Info`, `remove metadata drops the XMP
 stream`; command line (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses

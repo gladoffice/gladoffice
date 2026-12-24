@@ -11,6 +11,7 @@ import {
   markAreaRedaction,
   markTextRedaction,
 } from '@/engine/pdfium/redact';
+import type { TextPlace } from '@/engine/pdfium/text-places';
 import {
   encryptDocument,
   isEncrypted,
@@ -123,7 +124,11 @@ export const protectActions = {
     }
   },
 
-  applyRedactions(rasterizePages: boolean, guard: DocumentOpGuard = {}): Promise<boolean> {
+  applyRedactions(
+    rasterizePages: boolean,
+    guard: DocumentOpGuard = {},
+    onElsewhere?: (places: TextPlace[]) => void,
+  ): Promise<boolean> {
     const password = documentStore.getState().password;
     return runBytesOp(
       'redactApply',
@@ -131,7 +136,7 @@ export const protectActions = {
         // Work on a private document: a failed sanitisation cannot half-redact the viewer.
         const doc = await PdfDocument.open(bytes, password);
         try {
-          if (!applyRedactions(doc, { rasterizePages })) return bytes;
+          if (!applyRedactions(doc, { rasterizePages, onElsewhere })) return bytes;
           return doc.save();
         } finally {
           doc.dispose();

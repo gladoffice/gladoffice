@@ -13,6 +13,8 @@ import { renderPage } from '@/engine/pdfium/render';
 import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { get, readCanonicalPdf, type Value } from '@/engine/pdfdoc/compact';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
+import { addAttachment } from '@/engine/pdfium/attachments';
+import { writeBookmarks } from '@/engine/pdfium/bookmarks';
 import { makeFixture } from './helpers/fixtures';
 import { applyPdfOps } from '@/headless/apply';
 import { listPages } from '@/app/ai/read-lists';
@@ -287,4 +289,44 @@ it('remove metadata drops the XMP stream', async () => {
   doc.dispose();
   expect(saved).not.toContain('XMP_AUTHOR_SECRET');
   expect(saved).not.toMatch(/\/Metadata\b/);
+});
+
+it('a redaction names the places outside the pages that still hold the text', async () => {
+  const doc = await PdfDocument.open(taggedPdf());
+  writeMetadata(doc, { title: 'About Secret one', author: 'Jane', custom: { Case: 'Secret one' } });
+  writeBookmarks(doc, [
+    {
+      title: 'Part',
+      pageIndex: 0,
+      children: [{ title: 'Secret one', pageIndex: 0, children: [] }],
+    },
+  ]);
+  addAttachment(doc, 'salary.txt', new TextEncoder().encode('Secret one earns 5000'));
+  addAttachment(doc, 'menu.txt', new TextEncoder().encode('Soup'));
+  const source = doc.save();
+  doc.dispose();
+  const env = { readFile: () => new Uint8Array() };
+  const find = { op: 'pdf_redact_text', page: 1, find: 'Secret one' };
+  const area = {
+    op: 'pdf_redact_area',
+    areas: [{ page: 1, rect: { left: 40, bottom: 140, right: 200, top: 170 } }],
+  };
+  for (const op of [find, area]) {
+    const result = await applyPdfOps(source, [op], env);
+    if (!result.ok) throw new Error(JSON.stringify(result.failure));
+    expect(result.warnings).toEqual([
+      {
+        code: 'redacted_text_elsewhere',
+        message: expect.stringContaining(
+          'still in: bookmarks; properties (title, Case); attachments (salary.txt)',
+        ),
+      },
+    ]);
+    // named, not removed
+    const back = await PdfDocument.open(result.bytes!);
+    expect(readMetadata(back).title).toBe('About Secret one');
+    back.dispose();
+  }
+  const other = await applyPdfOps(source, [{ ...find, page: 2, find: 'Keep two' }], env);
+  expect(other).toMatchObject({ ok: true, warnings: [] });
 });

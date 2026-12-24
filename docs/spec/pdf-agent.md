@@ -421,7 +421,7 @@ tools `pdf_read` and `pdf_apply` (packages/cli). They run the app's own code in
 process, not a second implementation: `@gladoffice/pdf/headless`
 (`apps/pdf/src/headless/`) opens the file with the engine (`PdfDocument`) and calls the
 same engine functions the commands call (`setFieldValue`, `resetFields`, `flattenForms`,
-`rotatePages`, `deletePages`, `reorderPages`, `importPages`, `extractPages`, saved with
+`rotatePages`, `deletePages`, `reorderPages`, `importFilePages`, `extractPages`, saved with
 `saveDocument`). Its ops validate with the app's checks: the page ops through
 `preparePdfPageOperation`, the other ops through the PDF catalog's schema check
 (`app/ai/op-schema.ts`), and a fill through the same field rule as `pdf_fields_set`
@@ -562,7 +562,10 @@ extract over its own input given as --out`), and returns its actual path as `out
   marks (apply them first), as the app refuses pending marks. Every applied redaction, in the
   app and in a batch, leaves the usual black box over each region it removed (trial,
   2026-12-11; `applyRedactions`), so a reader sees that something was taken out; there is no
-  option to leave the space blank. A phrase `pdf_redact_text` cannot find names itself and
+  option to leave the space blank. Text a redaction took off the page that still stands in the
+  bookmarks, the properties or an attached file is named, never removed: in the tool's answer,
+  and in a batch as the warning `redacted_text_elsewhere` (editors/pdf.md, What redaction and
+  Remove metadata take out). A phrase `pdf_redact_text` cannot find names itself and
   the page and says why: not in the page's text, in the value of a named form field (a filled
   value is not page text: flatten the form first, `pdf_fields_flatten`, or redact the field's
   area, `pdf_redact_area`), or found more than once (give more of the text around it). Tests

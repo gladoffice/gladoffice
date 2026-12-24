@@ -9,6 +9,7 @@ import { withTextPage } from './text';
 import { renderPage } from './render';
 import { createImageObject, createRectObject, generateContent, insertObject } from './objects';
 import { visibleBox } from './pages';
+import { findTextPlaces, type TextPlace } from './text-places';
 
 export const FPDF_ANNOT_REDACT = 28;
 
@@ -117,6 +118,8 @@ interface ApplyOptions {
   rasterizePages?: boolean;
   /** Exact source-validated selected phrases, avoiding character-quad term expansion. */
   sensitiveTerms?: readonly string[];
+  /** Told where the redacted text still stands outside the pages, when it does. */
+  onElsewhere?: (places: TextPlace[]) => void;
   /** Resolution for rasterised pages. */
   dpi?: number;
 }
@@ -281,12 +284,11 @@ function selectedSensitiveTerms(doc: PdfDocument, regions: Map<number, Rect[]>):
 function removeSensitiveAnnotations(
   doc: PdfDocument,
   regions: Map<number, Rect[]>,
-  exactTerms?: readonly string[],
+  terms: ReadonlySet<string>,
 ): void {
   const m = doc.m;
   const strings = (a: number, keys: string[]) =>
     keys.map((key) => readUtf16(m, (b, l) => m.FPDFAnnot_GetStringValue(a, key, b, l))).join('\n');
-  const terms = exactTerms ? new Set(exactTerms) : selectedSensitiveTerms(doc, regions);
   const records: {
     page: number;
     index: number;
@@ -400,7 +402,10 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
     boxes.set(p, marks.flatMap(lineBoxes));
   }
   if (!regions.size) return 0;
-  removeSensitiveAnnotations(doc, regions, opts.sensitiveTerms);
+  const terms = opts.sensitiveTerms
+    ? new Set(opts.sensitiveTerms)
+    : selectedSensitiveTerms(doc, regions);
+  removeSensitiveAnnotations(doc, regions, terms);
   for (let p = 0; p < doc.pageCount; p++) {
     const page = doc.page(p);
     const n = m.FPDFPage_GetAnnotCount(page);
@@ -431,6 +436,8 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
   if (opts.rasterizePages) {
     for (const p of touched) rasterizePage(doc, p, opts.dpi ?? 200);
   }
+  const places = opts.onElsewhere ? findTextPlaces(doc, terms) : [];
+  if (places.length) opts.onElsewhere!(places);
   return touched.length;
 }
 

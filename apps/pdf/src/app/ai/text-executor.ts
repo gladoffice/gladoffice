@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolDef } from '@gladoffice/platform';
 import { redactExactText } from '@/engine/pdfdoc/page-tools-redaction';
+import type { TextPlace } from '@/engine/pdfium/text-places';
 import { PdfError } from '@/engine/errors';
 import { runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
@@ -177,6 +178,7 @@ export function executePdfTextOperation(
 export function executePdfRedaction(
   operations: PdfTextOperation[],
   guard: DocumentOpGuard & { assertCurrent(): void },
+  onElsewhere: (places: TextPlace[]) => void,
 ): Promise<boolean> {
   const { password } = documentStore.getState();
   return runBytesOp(
@@ -185,7 +187,13 @@ export function executePdfRedaction(
       try {
         let output = bytes;
         for (const operation of operations) {
-          output = await redactExactText(output, operation.index, operation.find, password);
+          output = await redactExactText(
+            output,
+            operation.index,
+            operation.find,
+            password,
+            onElsewhere,
+          );
           guard.assertCurrent();
         }
         return output;
