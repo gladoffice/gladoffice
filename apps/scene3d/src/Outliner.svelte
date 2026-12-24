@@ -18,6 +18,7 @@
   import type { DropPlace, SceneController } from './controller.svelte'
   import type { NodeKind, SceneNode } from './core'
   import Menu, { type MenuEntry } from './Menu.svelte'
+  import { longPress } from '@gladoffice/ui/long-press'
 
   /**
    * The outliner (docs/spec/scene3d.md, The editor › Outliner): the scene's tree with an icon
@@ -82,33 +83,16 @@
     c.click(id, (IS_MAC ? event.metaKey : event.ctrlKey) || event.shiftKey)
   }
 
-  /* a touch held still for 500 ms opens the row menu, as a right click does: a phone has no
-     right click, and iOS sends no contextmenu for a long press */
-  const LONG_PRESS = 500
-  let press: { timer: ReturnType<typeof setTimeout>; x: number; y: number } | null = null
+  let pressEnd = () => {}
   let longPressed = false
   function pressStart(event: PointerEvent, id: string) {
-    pressEnd()
     longPressed = false
-    if (event.pointerType !== 'touch') return
-    const at = { x: event.clientX, y: event.clientY }
-    press = {
-      ...at,
-      timer: setTimeout(() => {
-        press = null
-        longPressed = true
-        openMenu(id, at)
-      }, LONG_PRESS),
-    }
+    pressEnd = longPress(event, () => {
+      longPressed = true
+      openMenu(id, { x: event.clientX, y: event.clientY })
+    })
   }
-  function pressMove(event: PointerEvent) {
-    if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) pressEnd()
-  }
-  function pressEnd() {
-    if (press) clearTimeout(press.timer)
-    press = null
-  }
-  $effect(() => pressEnd)
+  $effect(() => () => pressEnd())
 
   function rowKey(event: KeyboardEvent, node: SceneNode) {
     // keys typed in the row's rename field are the field's (Space, arrows)
@@ -231,9 +215,6 @@
       data-id={node.id}
       onclick={(event) => rowClick(event, node.id)}
       onpointerdown={(event) => pressStart(event, node.id)}
-      onpointermove={pressMove}
-      onpointerup={pressEnd}
-      onpointercancel={pressEnd}
       ondblclick={() => (c.renaming = node.id)}
       onkeydown={(event) => rowKey(event, node)}
       oncontextmenu={(event) => {

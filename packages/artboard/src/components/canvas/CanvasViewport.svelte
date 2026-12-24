@@ -26,7 +26,7 @@
   import { provideEmbedLive } from '../../embed/preview.svelte'
   import { startOrbit } from '../../model3d/ui.svelte'
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
-  import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
+  import { clickToolbar, holdForMenu, openCanvasMenu, openTextMenu } from './contextMenu'
   import {
     comeUp,
     fitCanvas,
@@ -598,7 +598,6 @@
     }
 
     const raw = targetOf(e)
-    // commit any text edit session when clicking elsewhere
     if (editor.editingTextId && raw !== editor.editingTextId) editor.stopTextEdit()
     if (editor.croppingId && raw !== editor.croppingId) {
       editor.stopCrop()
@@ -920,6 +919,7 @@
   bind:this={node}
   {@attach canvasWheel}
   {@attach canvasClipboard}
+  {@attach holdForMenu}
   role="application"
   tabindex="-1"
   data-file-drop
