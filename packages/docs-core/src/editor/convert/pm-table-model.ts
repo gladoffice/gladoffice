@@ -259,6 +259,8 @@ export function pmTableToModel(table: PmNode): TableModel {
           paras: [''],
           colSpan: span.span > 1 ? span.span : undefined,
           vMerge: 'continue',
+          // the change of the cell above is its own
+          tcPrChange: null,
         },
       })
       for (let i = 0; i < span.span; i++) occupied.add(column + i)

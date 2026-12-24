@@ -2274,7 +2274,8 @@ function pprGroupUnchanged(
  */
 /** pPr groups a header/footer cell paragraph models, by the format fields that feed them */
 const CELL_PPR_GROUPS: Array<[tag: string, fields: Array<keyof ParaFormat>]> = [
-  ['w:jc', ['align']],
+  ['w:bidi', ['bidi']],
+  ['w:jc', ['align', 'bidi']],
   ['w:spacing', ['spaceBefore', 'spaceAfter', 'lineSpacing', 'lineRule', 'lineRawTwips']],
   ['w:ind', ['indentLeft', 'indentFirstLine']],
   ['w:tabs', ['tabStops']],
@@ -2352,8 +2353,8 @@ function mergeCellElementAttrs(
 /**
  * Paragraph format edit inside a layout-table cell: only the groups whose
  * fields differ from `original` are rewritten, so unmodeled pPr children
- * (bidi, borders, shading, page break) and style-resolved values the editor
- * merely reports stay as they were. w:jc / w:tabs go through mergePPrFormat;
+ * (borders, shading, page break) and style-resolved values the editor
+ * merely reports stay as they were. w:bidi / w:jc / w:tabs go through mergePPrFormat;
  * w:ind / w:spacing merge attribute-wise so their unmodeled attributes survive.
  */
 export function mergeCellParaFormat(
@@ -2373,7 +2374,7 @@ export function mergeCellParaFormat(
     tags.delete('w:tabs')
   }
   const viaMerge = new Set(
-    [...tags].filter((t) => t === 'w:jc' || t === 'w:tabs' || t in PPR_FLAG_FIELDS),
+    [...tags].filter((t) => /^w:(?:bidi|jc|tabs)$/.test(t) || t in PPR_FLAG_FIELDS),
   )
   if (viaMerge.size > 0) out = mergePPrFormat(out, format, undefined, viaMerge) || '<w:pPr></w:pPr>'
   const fresh = formatPPrChildren(format)

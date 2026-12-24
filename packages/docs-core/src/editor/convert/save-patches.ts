@@ -248,6 +248,7 @@ export function tableTextsPatch(node: PmNode, original: Block): (string[] | null
 
 /** the paragraph settings the cell patch writes (mergeCellParaFormat) */
 const CELL_FORMAT = [
+  'bidi',
   'align',
   'spaceBefore',
   'spaceAfter',

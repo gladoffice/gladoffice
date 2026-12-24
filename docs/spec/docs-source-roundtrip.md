@@ -62,7 +62,7 @@ rules those cases hold:
   - `a tracked table in a control reopens with its revision and the paragraph after it`
   - `an empty paragraph with attributes in a control keeps the bookmark after it`
 - A content control (or custom XML) inside a table cell is never dropped silently. Text
-  edits, paragraph splits and a paragraph's alignment, spacing, indents and tabs are patched
+  edits, paragraph splits and a paragraph's direction, alignment, spacing, indents and tabs are patched
   in place, also while other rows are inserted, deleted or moved; a change the save can only
   write by building the row again (a list) would lose the control, so the save is refused
   with a reason (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is
@@ -409,6 +409,8 @@ engine.
   lists changed, are generated.
   - `insertTableRow leaves the existing rows as written`
   - `a paragraph setting changed in a cell changes that setting only`
+  - `a paragraph turned right to left in a cell keeps the row`
+  - `a row written again has the upper cell's format change in the upper cell only`
 - **Bookmarks stay paired.** A paragraph or table-cell paragraph written again after
   typing keeps the bookmark starts and ends it had, with their ids: the starts after its
   properties, the ends at its end, so a bookmark that ends in another paragraph stays

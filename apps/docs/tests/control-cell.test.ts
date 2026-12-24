@@ -18,6 +18,9 @@ const BODY =
   '<w:p><w:r><w:t>Notes</w:t></w:r></w:p>' +
   '</w:tc></w:tr></w:tbl><w:p/>'
 
+/** a list in a cell: only a rebuilt row can write it */
+const LIST = { kind: 'bullet', numId: '1', ilvl: 0 }
+
 const editors: Editor[] = []
 afterEach(() => {
   for (const editor of editors.splice(0)) editor.destroy()
@@ -93,6 +96,16 @@ describe('a table cell holding a content control', () => {
     )
   })
 
+  // left and right in w:jc are the start and the end of a right-to-left line
+  it.each([
+    [{ bidi: true }, '<w:bidi/>'],
+    [{ bidi: true, align: 'left' }, '<w:bidi/><w:jc w:val="right"/>'],
+  ])('a paragraph turned right to left in a cell keeps the row (%o)', async (attrs, xml) => {
+    const { editor, textAt, save } = await open(TWO_ROWS)
+    attr(editor, textAt('Site') - 1, attrs)
+    expect(rowOf(await save())).toBe(ROW.replace('<w:keepNext/>', `<w:keepNext/>${xml}`))
+  })
+
   it('a row edited while another is deleted keeps its control and its bytes', async () => {
     const { editor, textAt, save } = await open(TWO_ROWS)
     attr(editor, textAt('Site') - 1, { align: 'center' })
@@ -109,26 +122,31 @@ describe('a table cell holding a content control', () => {
   })
 
   it('a row written again without its controls refuses the save, also beside a deleted row', async () => {
-    // a list in the cell: only a rebuilt row can write it
-    const list = { kind: 'bullet', numId: '1', ilvl: 0 }
     const one = await open()
-    attr(one.editor, one.textAt('Notes') - 1, list, 'docListItem')
+    attr(one.editor, one.textAt('Notes') - 1, LIST, 'docListItem')
     await expect(one.save()).rejects.toThrow(t('appDocsCellControlMoved'))
     const two = await open(TWO_ROWS)
-    attr(two.editor, two.textAt('Site') - 1, list, 'docListItem')
+    attr(two.editor, two.textAt('Site') - 1, LIST, 'docListItem')
     deleteFirstRow(two.editor)
     await expect(two.save()).rejects.toThrow(t('appDocsCellControlMoved'))
   })
 
   it('a control around rows never refuses a rebuilt row', async () => {
     const { editor, textAt, save } = await open(SECTION_BODY)
-    const at = textAt('Item') - 1
-    editor.view.dispatch(
-      editor.state.tr.setNodeMarkup(at, undefined, {
-        ...editor.state.doc.nodeAt(at)!.attrs,
-        align: 'center',
-      }),
-    )
+    attr(editor, textAt('Item') - 1, LIST, 'docListItem')
     expect(await save()).toContain('Item')
+  })
+
+  it("a row written again has the upper cell's format change in the upper cell only", async () => {
+    const change = `<w:tcPrChange w:id="8" w:author="Ann" w:date="2026-01-01T00:00:00Z"><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr></w:tcPrChange>`
+    const cell = (tcPr: string, text: string) =>
+      `<w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/>${tcPr}</w:tcPr><w:p>${text && `<w:r><w:t>${text}</w:t></w:r>`}</w:p></w:tc>`
+    const { editor, textAt, save } = await open(
+      `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/><w:gridCol w:w="4000"/></w:tblGrid><w:tr>${cell(`<w:vMerge w:val="restart"/>${change}`, 'Upper')}${cell('', 'One')}</w:tr><w:tr>${cell('<w:vMerge/>', '')}${cell('', 'Two')}</w:tr></w:tbl><w:p/>`,
+    )
+    attr(editor, textAt('Two') - 1, LIST, 'docListItem')
+    const xml = await save()
+    expect(xml.slice(xml.indexOf('</w:tr>'))).toContain('<w:vMerge/>')
+    expect(xml.match(/<w:tcPrChange /g)).toHaveLength(1)
   })
 })
