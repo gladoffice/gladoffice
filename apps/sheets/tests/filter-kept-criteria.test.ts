@@ -161,6 +161,17 @@ it('a dragged filter takes them along with the rows they hide, and Undo brings i
   expect(await saved()).toEqual(moved)
 })
 
+it('a dragged filter keeps its sort mark and its hidden buttons, also after a row inserted above', async () => {
+  const button = '<filterColumn colId="1" hiddenButton="1"></filterColumn>'
+  const at = (ref: string, rows: string, by: string) =>
+    `<autoFilter ref="${ref}">${button}${LOW}<sortState ref="${rows}"><sortCondition ref="${by}"/></sortState></autoFilter>`
+  await open('<filterColumn colId="1" hiddenButton="1"/>' + LOW + SORT, 6, 7, 8, 9, 10)
+  await drag('A1:D10', 'B13:E22')
+  expect((await saved()).filter).toBe(at('B13:E22', 'B14:E22', 'C14:C22'))
+  f.worksheet.insertRowsBefore(0, 1)
+  expect((await saved()).filter).toBe(at('B14:E23', 'B15:E23', 'C15:C23'))
+})
+
 it('a cell dragged inside the filter leaves its criteria, its sort and the rows they hide', async () => {
   await open(LOW + SORT, 3, 4)
   const own = await saved()

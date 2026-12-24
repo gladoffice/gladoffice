@@ -2808,8 +2808,8 @@ saves its drawing and undoes`;
   unknown criterion are shown at that first change, while the criterion stays in the file, where
   Excel applies it again. A row hidden by hand stays hidden when the filter changes, moves, is taken
   off or goes with its header. The sort and the hidden buttons are kept by the save, while a filter
-  covers the same cells (`keepFilterParts`), so not when it is dragged elsewhere: one taken off and
-  set again over the same cells has them back, though neither hides a row. A table's filter cannot
+  covers the same cells (`keepFilterParts`), also when it was dragged elsewhere with them: one taken
+  off and set again over the same cells has them back, though neither hides a row. A table's filter cannot
   be changed in the editor. Acceptance: `filter-kept-criteria.test.ts`; Rust:
   `a_filters_unshown_criteria_come_as_the_file_writes_them`.
 - **What moves with rows and columns.** A conditional format, validation, note, filter or
