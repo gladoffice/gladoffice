@@ -18,13 +18,7 @@ import { installSortOrder } from '../sort-order'
 import { drawOnChange } from '../draw-on-change'
 import { installMutationFontLoads } from '../mutation-fonts'
 import { installJournalSuppressionUndoFilter, installLoadAutoHeightGate } from '../univer-state'
-import {
-  LocaleType,
-  ThemeService,
-  IUndoRedoService,
-  InterceptorEffectEnum,
-  CellValueType,
-} from '@univerjs/core'
+import { LocaleType, ThemeService, InterceptorEffectEnum, CellValueType } from '@univerjs/core'
 import { FormulaExecutedStateType } from '@univerjs/engine-formula'
 import { UniverSheetsConditionalFormattingPreset } from '@univerjs/preset-sheets-conditional-formatting'
 import UniverPresetSheetsConditionalFormattingEnUS from '@univerjs/preset-sheets-conditional-formatting/locales/en-US'
@@ -110,7 +104,7 @@ import { installRtlTextDirectionFix } from '../rtl-text-fix'
 import { installRtlGridMirror } from '../rtl-grid-mirror'
 import { installMultiRowAutofit } from '../autofit-multi-row'
 import { registerExcelJumpNav } from '../excel-jump-nav'
-import { registerExcelShortcuts } from '../excel-shortcuts'
+import { registerExcelShortcuts, watchUndo } from '../excel-shortcuts'
 import { installFormatPainter } from '../format-painter'
 import { installLightCanvas } from '../light-canvas'
 import { installCopyMaterialize } from '../copy-materialize'
@@ -307,12 +301,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   }
   const offThemeChanged = window.desktopApi?.onThemeChanged?.(applyUniverDark)
   prefersDark.addEventListener('change', applyUniverDark)
-  // Undo/redo stack occupancy: the QAT buttons grey out when there is nothing to apply
-  const undoRedoService = runtime.univer.__getInjector().get(IUndoRedoService)
-  const undoRedoSub = undoRedoService.undoRedoStatus$.subscribe(
-    ({ undos, redos }: { undos: number; redos: number }) =>
-      setUniverHist({ canUndo: undos > 0, canRedo: redos > 0 }),
-  )
+  const undoRedoSub = watchUndo(runtime.univer.__getInjector(), setUniverHist)
   // Programmatic installs (viewport streaming, file loads, merges, row
   // heights, notes, CF/filter rules) run through the same undoable commands
   // as user edits; they all raise journalSuppression, so drop their undo

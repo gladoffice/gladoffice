@@ -267,6 +267,47 @@ test('Sheets Undo pressed while the keyboard composes takes back that word, neve
   await expect.poll(book).toEqual({ A1: 'before', A2: 'new', editing: false })
 })
 
+test('Sheets Undo in the formula bar takes back the typing by key and by button, and still takes keys', async ({
+  page,
+  browserName,
+}) => {
+  const mod = modKey(browserName)
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  const texts = () =>
+    frame.locator('body').evaluate(() => {
+      const api = (window as SheetsWindow).__gladofficeDebug?.univerAPI
+      const value = api?.getActiveWorkbook().getActiveSheet().getRange('A1').getValue() ?? null
+      return { value, editing: api?.getActiveWorkbook().isCellEditing() ?? false }
+    })
+  const field = frame.locator('[id="__editor___INTERNAL_EDITOR__DOCS_FORMULA_BAR"]')
+  const edit = async () => {
+    await frame.locator('[data-u-comp="formula-bar"]').first().click()
+    await expect(field).toBeFocused()
+    await expect.poll(async () => (await texts()).editing).toBe(true)
+  }
+  // what is typed and given up here is no step of the next edit
+  await edit()
+  await page.keyboard.type('gone')
+  await page.keyboard.press('Escape')
+  await expect.poll(texts).toEqual({ value: null, editing: false })
+
+  await edit()
+  await page.keyboard.type('typo')
+  const undo = frame.getByRole('button', { name: /^Undo/ }).first()
+  await undo.click()
+  await undo.click()
+  await expect(field).toBeFocused()
+  await page.keyboard.type('by key')
+  // letters typed far apart are steps of their own; a press with nothing left does nothing
+  for (const _ of 'by key') await page.keyboard.press(`${mod}+z`)
+  await page.keyboard.type('kept')
+  await page.keyboard.press('Enter')
+  await expect.poll(texts).toEqual({ value: 'kept', editing: false })
+})
+
 test('Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')

@@ -114,15 +114,19 @@ every other text as written`.
 
 ### Undo while a cell is edited
 
-- The Undo and Redo buttons, the shell's menu and the keys take one way: one guard before Univer's
-  two commands. Undo takes back the typing and stops at the text the cell was opened with; the step
-  before that loaded the cell, and undoing it wrote the previous cell's text into this one.
+- The Undo and Redo buttons, the shell's menu and the keys take one way, in the cell and in the
+  formula bar: one guard before Univer's two commands. Undo takes back the typing and stops at the
+  text the cell was opened with: loading the cell is no step, as undoing it wrote the previous
+  cell's text into this one.
+- The buttons' Undo is on while a cell is edited; a press on a button that is off took the focus from
+  the text. Both fields hold the same steps, so a step taken back in one leaves the other none.
 - A word the keyboard still composes is no step yet, so it is ended first and then taken back. A
   phone's keyboard composes nearly every word, and its Undo is the button (hand test, 2026-12-24).
 - Acceptance (unit, `apps/sheets/tests/excel-shortcuts.test.ts`): `Undo by any way ends the word
 being composed, and never takes back the loading of the cell`; (E2E,
   `e2e/web/sheets-focus.spec.ts`): `Sheets Undo pressed while the keyboard composes takes back that
-word, never the loading of the cell`.
+word, never the loading of the cell`, `Sheets Undo in the formula bar takes back the typing by key
+and by button, and still takes keys`.
 
 ### A new PivotTable
 
