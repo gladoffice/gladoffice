@@ -18,7 +18,7 @@ import {
   replacePages,
 } from '@/engine/pdfium/pages';
 import { extractPageText } from '@/engine/pdfium/text';
-import { rewriteCanonicalPdf } from '@/engine/pdfdoc/compact';
+import { get, readCanonicalPdf, rewriteCanonicalPdf } from '@/engine/pdfdoc/compact';
 import { encryptDocument } from '@/engine/pdfium/security';
 import { evaluateFormScript } from '@/engine/forms/sandbox';
 import { calculationOrder, commitFieldValue, readFormScripts } from '@/engine/forms/scripts';
@@ -259,9 +259,12 @@ it('a deleted page leaves the fields of its duplicate and of a protected PDF who
   const back = await PdfDocument.open(after, 'user');
   expect(list(back)).toEqual(FIRST.slice(0, 7));
   back.dispose();
-  expect(toLatin1(after).match(/\/T\b/g)!.length).toBeLessThan(
-    toLatin1(encrypted).match(/\/T\b/g)!.length,
-  );
+  // counted in the dictionaries: encrypted bytes can spell a /T too
+  const names = (bytes: Uint8Array) => {
+    const pdf = readCanonicalPdf(bytes);
+    return pdf.numbers.filter((num) => get(pdf.object(num).value, 'T')).length;
+  };
+  expect(names(after)).toBeLessThan(names(encrypted));
 });
 
 it('replacing a page of a form keeps the new field’s name when the old one is gone', async () => {
