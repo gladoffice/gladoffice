@@ -60,7 +60,7 @@ export function applyDefinedNames(
         )
       } catch {
         // Names the engine can't model stay file-only; the save keeps them.
-        state.uninstalledDefinedNames.add(defined.name)
+        state.uninstalledDefinedNames.add(defined)
       }
     }
   } finally {
@@ -88,6 +88,9 @@ export function applyWorkbookNotes(runtime: UniverRuntime | null, file: Workbook
   }
 }
 
+const fileNoteId = (sheetId: string, row: number, column: number) =>
+  `note-${sheetId}-${row}-${column}`
+
 function applyWorkbookNotesInner(
   workbook: NonNullable<ReturnType<UniverRuntime['univerAPI']['getActiveWorkbook']>>,
   file: WorkbookFile,
@@ -99,7 +102,7 @@ function applyWorkbookNotesInner(
     for (const comment of sheet.comments) {
       try {
         worksheet.getRange(comment.row, comment.column).createOrUpdateNote({
-          id: `note-${sheet.id}-${comment.row}-${comment.column}`,
+          id: fileNoteId(sheet.id, comment.row, comment.column),
           row: comment.row,
           col: comment.column,
           width: 220,
@@ -133,37 +136,40 @@ export function univerDefinedNames(runtime: UniverRuntime | null): UniverDefined
   ).getDefinedNames()
 }
 
-/// Snapshots the full defined-name model when it changed this session. Names
-/// scoped to a sheet map back to the file's sheet order index.
+/// Snapshots the full defined-name model when it changed this session. A scope is the
+/// sheet's position in the final tab order: a save with sheet changes writes the names
+/// after the tabs. A deleted sheet's names go with it.
 export function collectDefinedNamesState(
   runtime: UniverRuntime | null,
   state: LazyWorkbookState,
 ): {
   names: { name: string; formula: string; sheetIndex?: number }[]
-  preserveNames: string[]
+  preserveNames: { name: string; sheetIndex?: number }[]
 } | null {
   if (!state.editJournal.definedNames.dirty) return null
   const names: { name: string; formula: string; sheetIndex?: number }[] = []
+  const tabs = runtime?.univerAPI.getActiveWorkbook()?.getSheets() ?? []
+  const position = (id: string) => tabs.findIndex((sheet) => sheet.getSheetId() === id)
   for (const defined of univerDefinedNames(runtime)) {
     const localSheetId = defined.getLocalSheetId()
     // Univer reports workbook scope as the literal string 'AllDefaultWorkbook'.
     const scoped = localSheetId !== undefined && localSheetId !== 'AllDefaultWorkbook'
-    const sheetIndex = scoped
-      ? state.file.sheets.findIndex((sheet) => sheet.id === localSheetId)
-      : -1
-    if (scoped && sheetIndex === -1) {
-      throw new Error(
-        `The defined name "${defined.getName()}" is scoped to a sheet the file does ` +
-          'not contain — it cannot be saved.',
-      )
-    }
+    const sheetIndex = scoped ? position(localSheetId) : -1
+    if (scoped && sheetIndex === -1) continue
     names.push({
       name: defined.getName(),
       formula: defined.getFormulaOrRefString().replace(/^=/, ''),
       ...(scoped ? { sheetIndex } : {}),
     })
   }
-  return { names, preserveNames: [...state.uninstalledDefinedNames] }
+  const preserveNames = [...state.uninstalledDefinedNames].flatMap(({ name, sheetIndex }) => {
+    if (sheetIndex === undefined) return [{ name }]
+    const sheet = state.file.sheets[sheetIndex]
+    // a scope outside the file's sheets stays as the file has it
+    const at = sheet ? position(sheet.id) : sheetIndex
+    return at === -1 ? [] : [{ name, sheetIndex: at }]
+  })
+  return { names, preserveNames }
 }
 
 /// Snapshots the live note set of every note-dirty sheet. Notes installed
@@ -189,11 +195,16 @@ export function collectNoteStates(
     // set_note op and the note editor never write a marker) and is taken whole.
     const fileSheet = state.file.sheets.find((sheet) => sheet.id === sheetId)
     const fromFile = new Map(
-      (fileSheet?.comments ?? []).map((comment) => [`${comment.row}:${comment.column}`, comment]),
+      (fileSheet?.comments ?? []).map((comment) => [
+        fileNoteId(sheetId, comment.row, comment.column),
+        comment,
+      ]),
     )
     const notes = worksheet.getNotes().map((note) => {
       const cell = { row: note.row, column: note.col }
-      const comment = fromFile.get(`${note.row}:${note.col}`)
+      // the id outlives a move of the note; a note typed anew may have another one
+      const comment =
+        fromFile.get(note.id ?? '') ?? fromFile.get(fileNoteId(sheetId, note.row, note.col))
       // Untouched since the load: that IS the file comment, so take it exactly.
       if (comment && encodeNoteText(comment.author, comment.text) === note.note) {
         return { ...cell, author: comment.author, text: comment.text }

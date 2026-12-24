@@ -82,6 +82,14 @@ export const workbookStructuralOpSchema = z.union([
   z
     .object({
       sheetId: z.string().min(1),
+      kind: z.literal('move-range'),
+      from: cellAreaSchema,
+      to: cellAreaSchema,
+    })
+    .strict(),
+  z
+    .object({
+      sheetId: z.string().min(1),
       kind: z.enum(['merge-cells', 'unmerge-cells']),
       range: cellAreaSchema,
     })
@@ -697,7 +705,16 @@ export const workbookSaveRequestSchema = z
               .strict(),
           )
           .max(2_000),
-        preserveNames: z.array(z.string().min(1).max(255)).max(2_000),
+        preserveNames: z
+          .array(
+            z
+              .object({
+                name: z.string().min(1).max(255),
+                sheetIndex: z.number().int().nonnegative().optional(),
+              })
+              .strict(),
+          )
+          .max(2_000),
       })
       .strict()
       .nullable(),

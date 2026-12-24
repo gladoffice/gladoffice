@@ -684,38 +684,46 @@ export function renameChartRefsForSheet(
   oldName: string,
   newName: string,
 ): void {
-  const renameSeries = <
-    T extends {
-      valuesRef?: string | undefined
-      categoriesRef?: string | undefined
-    },
-  >(
-    entry: T,
-  ): T => ({
-    ...entry,
-    ...(entry.valuesRef === undefined
-      ? {}
-      : { valuesRef: renameRefSheet(entry.valuesRef, oldName, newName) }),
-    ...(entry.categoriesRef === undefined
-      ? {}
-      : { categoriesRef: renameRefSheet(entry.categoriesRef, oldName, newName) }),
-  })
-  const renameVisual = (visual: WorkbookVisualObject): WorkbookVisualObject =>
-    visual.chart
-      ? { ...visual, chart: { ...visual.chart, series: visual.chart.series.map(renameSeries) } }
-      : visual
+  editChartRefs(state, (ref) => renameRefSheet(ref, oldName, newName))
+}
+
+/// Passes every chart reference the session holds through `change`; the key names the
+/// chart, the series and which reference it is.
+export function editChartRefs(
+  state: LazyWorkbookState,
+  change: (ref: string, key: string) => string,
+): void {
+  const editSeries =
+    (chart: string) =>
+    <T extends { valuesRef?: string | undefined; categoriesRef?: string | undefined }>(
+      entry: T,
+      at: number,
+    ): T => {
+      const next = { ...entry }
+      for (const field of ['valuesRef', 'categoriesRef'] as const) {
+        const ref = entry[field]
+        if (ref !== undefined) next[field] = change(ref, `${chart}:${at}:${field}`)
+      }
+      return next
+    }
+  const editVisual = (visual: WorkbookVisualObject): WorkbookVisualObject => {
+    if (!visual.chart) return visual
+    const series = visual.chart.series.map(editSeries(visual.id))
+    return { ...visual, chart: { ...visual.chart, series } }
+  }
   state.file.visuals.forEach((visual, at) => {
-    state.file.visuals[at] = renameVisual(visual)
+    state.file.visuals[at] = editVisual(visual)
   })
   state.editJournal.visualAdds.forEach((visual, at) => {
-    state.editJournal.visualAdds[at] = renameVisual(visual)
+    state.editJournal.visualAdds[at] = editVisual(visual)
   })
   for (const [chartPath, edit] of state.editJournal.chartEdits) {
     if (edit.series === undefined && edit.seriesSet === undefined) continue
+    const map = editSeries(chartPath)
     state.editJournal.chartEdits.set(chartPath, {
       ...edit,
-      ...(edit.series === undefined ? {} : { series: edit.series.map(renameSeries) }),
-      ...(edit.seriesSet === undefined ? {} : { seriesSet: edit.seriesSet.map(renameSeries) }),
+      ...(edit.series === undefined ? {} : { series: edit.series.map(map) }),
+      ...(edit.seriesSet === undefined ? {} : { seriesSet: edit.seriesSet.map(map) }),
     })
   }
 }

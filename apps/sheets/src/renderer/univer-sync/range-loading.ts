@@ -6,6 +6,8 @@ import type { WorkbookFile, WorkbookRangeResult } from '../../shared/desktop-api
 import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
 import { mapProtectedRanges } from '../protected-ranges'
+import { changesStructure } from '../edit-journal'
+import { moveCellKey } from '../range-move'
 import {
   type LazyWorkbookState,
   type UniverWorksheet,
@@ -519,7 +521,7 @@ export async function loadRange(
       }
     }
     const result = mapped.raw
-    const hasStructuralOps = (state.editJournal.structuralOps.get(sheetId)?.length ?? 0) > 0
+    const hasStructuralOps = changesStructure(state.editJournal.structuralOps.get(sheetId))
     // Every mode needs formulaText for the formula bar: formulaMode for
     // cache-only (defined-name) cells, value mode because streamed cells
     // carry no `f` in the grid at all — without the harvest a formula cell
@@ -872,8 +874,10 @@ export function recordHyperlinks(
     targets = new Map()
     state.hyperlinkTargets.set(sheetId, targets)
   }
+  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
   for (const link of hyperlinks) {
-    targets.set(`${link.row}:${link.column}`, link.target)
+    const cell = moveCellKey(`${link.row}:${link.column}`, ops)
+    if (cell !== undefined) targets.set(cell, link.target)
   }
 }
 

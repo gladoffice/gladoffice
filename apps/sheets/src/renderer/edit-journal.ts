@@ -4,6 +4,7 @@ import {
   renameSheetInFormula,
   renameSheetInLinkTarget,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import type { RangeMove } from '@gladoffice/xlsx-gateway/gateway/xlsx-move-range'
 import type {
   WorkbookBulkConstantFill,
   WorkbookChartEdit,
@@ -113,6 +114,7 @@ export type CellMove =
     }
 
 export type StructuralJournalOp =
+  | RangeMove
   | {
       readonly kind: 'insert-rows' | 'remove-rows' | 'insert-cols' | 'remove-cols'
       readonly index: number
@@ -166,6 +168,11 @@ export type StructuralJournalOp =
       readonly level: number
       readonly collapsed?: boolean
     }
+
+/// Whether ops moved the sheet's rows, columns or merges away from the file's: a moved
+/// block is in the journal cell by cell, so the file's other cells are where they were.
+export const changesStructure = (ops: readonly StructuralJournalOp[] | undefined): boolean =>
+  ops?.some((op) => op.kind !== 'move-range') ?? false
 
 /// Normalized sheet-level operations. Removing a sheet only marks it (its
 /// cell entries stay, so an undo that re-inserts the sheet loses nothing);

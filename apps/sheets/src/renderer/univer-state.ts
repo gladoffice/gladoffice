@@ -96,7 +96,7 @@ export interface LazyWorkbookState {
   >
   /// Defined names the Univer engine rejected at install — preserved verbatim
   /// by the declarative defined-names save.
-  readonly uninstalledDefinedNames: Set<string>
+  readonly uninstalledDefinedNames: Set<WorkbookFile['definedNames'][number]>
   readonly hyperlinkTargets: Map<string, Map<string, string>>
   readonly frozenStripKeys: Map<string, string>
   /// Where each sheet's filter button came from: the worksheet's own

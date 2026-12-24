@@ -13,7 +13,10 @@ interface Comment {
 const encodeNoteText = (author: string, text: string): string =>
   author ? `${author}:\n${text}` : text
 
-function harness(comments: Comment[], live: { row: number; col: number; note: string }[]) {
+function harness(
+  comments: Comment[],
+  live: { id?: string; row: number; col: number; note: string }[],
+) {
   const worksheet = { getNotes: () => live }
   const workbook = { getSheetBySheetId: (id: string) => (id === 'sheet1' ? worksheet : undefined) }
   const runtime = {
@@ -66,6 +69,21 @@ describe('collectNoteStates author marker', () => {
     const [sheet] = collectNoteStates(runtime, state)
     expect(sheet?.notes).toEqual([
       { row: 1, column: 2, author: 'Dana', text: 'edited this session' },
+    ])
+  })
+
+  it('keeps the author of a file note that moved, edited or not', () => {
+    const comments = [
+      { row: 6, column: 6, author: 'Ann', text: 'check this one' },
+      { row: 0, column: 0, author: 'Dana', text: 'original' },
+    ]
+    const { runtime, state } = harness(comments, [
+      { id: 'note-sheet1-6-6', row: 0, col: 0, note: 'Ann:\ncheck this one' },
+      { id: 'note-sheet1-0-0', row: 9, col: 1, note: 'Dana:\nedited' },
+    ])
+    expect(collectNoteStates(runtime, state)[0]?.notes).toEqual([
+      { row: 0, column: 0, author: 'Ann', text: 'check this one' },
+      { row: 9, column: 1, author: 'Dana', text: 'edited' },
     ])
   })
 

@@ -15,9 +15,13 @@ import {
   readDefaultExtensions,
   readOverrides,
   readRelationships,
+  setAttribute,
+  spliceSpans,
+  SPREADSHEETML_NAMESPACES,
   withoutSpans,
+  xmlElements,
 } from '@gladoffice/ooxml-repair/opc'
-import { encodeXlsxEscapes } from './xlsx-escapes'
+import { decodeXlsxEscapes, encodeXlsxEscapes } from './xlsx-escapes'
 import { relativeTarget, relsPathFor, resolveRelTarget } from './xlsx-drawing-add'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { nextFreeRelationshipId } from './xlsx-sheets'
@@ -44,6 +48,8 @@ const COMMENTS_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments'
 const VML_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing'
+const THREADS_REL_TYPE = 'http://schemas.microsoft.com/office/2017/10/relationships/threadedComment'
+const THREADS_NAMESPACE = 'http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments'
 const COMMENTS_CONTENT_TYPE =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml'
 const CONTENT_TYPES_PATH = '[Content_Types].xml'
@@ -79,6 +85,8 @@ async function nextFreePath(
   throw new NoteEditError('No free part name for the comments part.')
 }
 
+const noteRef = (note: SheetNote) => `${columnName(note.column)}${note.row + 1}`
+
 function buildCommentsXml(notes: readonly SheetNote[]): string {
   const authors: string[] = []
   const authorId = (author: string): number => {
@@ -89,9 +97,8 @@ function buildCommentsXml(notes: readonly SheetNote[]): string {
   }
   const comments = notes
     .map((note) => {
-      const ref = `${columnName(note.column)}${note.row + 1}`
       return (
-        `<comment ref="${ref}" authorId="${authorId(note.author)}">` +
+        `<comment ref="${noteRef(note)}" authorId="${authorId(note.author)}">` +
         `<text><t xml:space="preserve">${escapeXml(encodeXlsxEscapes(note.text))}</t></text></comment>`
       )
     })
@@ -143,11 +150,11 @@ function noteShape(note: SheetNote, index: number, firstId: number): string {
   )
 }
 
+const NOTE_SHAPES = /<v:shape\b(?![^>]*\/>)[\s\S]*?<\/v:shape>/g
+
 /// Drops every Note-typed shape, keeping other legacy objects verbatim.
 function stripNoteShapes(vmlXml: string): string {
-  return vmlXml.replace(/<v:shape\b(?![^>]*\/>)[\s\S]*?<\/v:shape>/g, (shape) =>
-    shape.includes('ObjectType="Note"') ? '' : shape,
-  )
+  return vmlXml.replace(NOTE_SHAPES, (shape) => (shape.includes('ObjectType="Note"') ? '' : shape))
 }
 
 function ensureContentTypeOverride(contentTypes: string, partName: string): string {
@@ -187,6 +194,79 @@ function ensureLegacyDrawingElement(worksheetXml: string, rid: string): string {
   const end = worksheetXml.lastIndexOf('</worksheet>')
   if (end === -1) throw new NoteEditError('Worksheet has no closing element.')
   return worksheetXml.slice(0, end) + element + worksheetXml.slice(end)
+}
+
+/// Excel keeps a threaded comment twice: a note whose author is `tc={id}`, and the thread
+/// in its own part. The thread and its replies follow the note's cell.
+async function moveThreads(
+  pkg: MutableNotePackage,
+  path: string,
+  notes: readonly SheetNote[],
+  touchedEntries: Set<string>,
+): Promise<void> {
+  const cells = new Map(notes.map((note) => [note.author, noteRef(note)]))
+  const xml = await pkg.readText(path)
+  const threads = xmlElements(xml, [THREADS_NAMESPACE], ['ThreadedComments', 'threadedComment'])
+  const moved = spliceSpans(
+    xml,
+    threads.flatMap(({ start, contentStart, attributes }) => {
+      const ref = cells.get(`tc=${attributes.get('parentId') ?? attributes.get('id')}`)
+      if (ref === undefined) return []
+      const text = setAttribute(xml.slice(start, contentStart), 'ref', ref)
+      return [{ start, end: contentStart, text }]
+    }),
+  )
+  if (moved === xml) return
+  pkg.write(path, moved)
+  touchedEntries.add(path)
+}
+
+/// Notes that only moved or went (a sort, an inserted row) keep their fonts and boxes: their
+/// comments and shapes change cell in place. False, nothing written, when a note is new or edited.
+async function moveNotes(
+  pkg: MutableNotePackage,
+  commentsPath: string,
+  vmlPath: string,
+  notes: readonly SheetNote[],
+): Promise<boolean> {
+  const xml = await pkg.readText(commentsPath)
+  const under = (...path: string[]) =>
+    xmlElements(xml, SPREADSHEETML_NAMESPACES, ['comments', ...path])
+  const authors = under('authors', 'author').map((author) => decodeXlsxEscapes(author.text))
+  const left = [...notes]
+  const moved = new Map<string, SheetNote>()
+  const comments = under('commentList', 'comment').map((comment) => {
+    const { start, end, contentStart, attributes } = comment
+    const author = authors[Number(attributes.get('authorId'))] ?? ''
+    const text = decodeXlsxEscapes(comment.text)
+    const note = left.find((one) => one.author === author && one.text === text)
+    if (!note) return { start, end, text: '' }
+    left.splice(left.indexOf(note), 1)
+    moved.set(attributes.get('ref') ?? '', note)
+    const open = setAttribute(xml.slice(start, contentStart), 'ref', noteRef(note))
+    return { start, end: contentStart, text: open }
+  })
+  let boxes = 0
+  const vml = (await pkg.readText(vmlPath)).replace(NOTE_SHAPES, (shape) => {
+    if (!shape.includes('ObjectType="Note"')) return shape
+    const row = Number(/<x:Row>\s*(\d+)/.exec(shape)?.[1])
+    const column = Number(/<x:Column>\s*(\d+)/.exec(shape)?.[1])
+    const note = moved.get(`${columnName(column)}${row + 1}`)
+    if (!note) return ''
+    boxes += 1
+    const by = [note.column - column, 0, note.row - row, 0]
+    return shape
+      .replace(/<x:Row>[^<]*/, `<x:Row>${note.row}`)
+      .replace(/<x:Column>[^<]*/, `<x:Column>${note.column}`)
+      .replace(/(<x:Anchor>)([^<]*)/, (_match, open: string, marks: string) => {
+        const shifted = marks.split(',').map((mark, i) => Math.max(0, Number(mark) + by[i % 4]!))
+        return open + shifted.join(', ')
+      })
+  })
+  if (left.length > 0 || boxes !== notes.length) return false
+  pkg.write(commentsPath, spliceSpans(xml, comments))
+  pkg.write(vmlPath, vml)
+  return true
 }
 
 /// Replaces the worksheet's whole comment set (empty list removes it).
@@ -242,6 +322,16 @@ export async function applySheetNotes(
     touchedEntries.add(relsPath)
     return
   }
+
+  const threads = relTarget(relsXml, THREADS_REL_TYPE)
+  if (threads !== null)
+    await moveThreads(pkg, resolveRelTarget(worksheetPath, threads), notes, touchedEntries)
+
+  if (existingCommentsPath !== null && existingVmlPath !== null && (await pkg.has(existingVmlPath)))
+    if (await moveNotes(pkg, existingCommentsPath, existingVmlPath, notes)) {
+      touchedEntries.add(existingCommentsPath).add(existingVmlPath)
+      return
+    }
 
   // Comments part: rewrite in place, or allocate a fresh one. Only a part added here needs
   // a content type, so a text edit on existing parts never reads [Content_Types].xml.

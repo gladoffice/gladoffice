@@ -37,6 +37,7 @@ export const SAVE_OPERATIONS = {
   'insert-cols': 'value',
   'remove-cols': 'value',
   'move-rows': 'value',
+  'move-range': 'value',
   'merge-cells': 'value',
   'unmerge-cells': 'value',
   'set-rows-hidden': 'value',

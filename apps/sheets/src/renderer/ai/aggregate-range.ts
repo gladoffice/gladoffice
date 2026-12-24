@@ -13,7 +13,7 @@ import {
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { isSheetRemoved, journalEntriesInRange } from '../edit-journal'
+import { changesStructure, isSheetRemoved, journalEntriesInRange } from '../edit-journal'
 import { createRangeAggregator, type RangeAggregate } from './aggregate'
 import type { WorkbookReadContext } from './workbook-readers'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
@@ -386,7 +386,7 @@ export async function aggregateWorkbookRange(
         'aggregate_range only works on sheets that came with the file — read sheets added this session with read_range.',
     }
   }
-  if ((state.editJournal.structuralOps.get(sheetId) ?? []).length > 0) {
+  if (changesStructure(state.editJournal.structuralOps.get(sheetId))) {
     return {
       ok: false,
       error:

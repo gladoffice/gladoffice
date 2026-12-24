@@ -166,8 +166,13 @@ export const DEFINED_NAME_MUTATIONS = new Set([
   'formula.mutation.remove-defined-name',
 ])
 // Note edits mark the sheet dirty; the save snapshots the live note set as
-// legacy comments. Position-only moves don't change what the file stores.
-export const NOTE_MUTATIONS = new Set(['sheet.mutation.update-note', 'sheet.mutation.remove-note'])
+// legacy comments. The file's own row, column and block moves leave comments where they
+// were, so a note that only changed its cell (a move, a sort, inserted rows) counts too.
+export const NOTE_MUTATIONS = new Set([
+  'sheet.mutation.update-note',
+  'sheet.mutation.update-note-position',
+  'sheet.mutation.remove-note',
+])
 // Panel commands that mutate DV rules. Editing needs the sheet's own file
 // rules installed first (a declarative save would silently drop them).
 export const DV_EDIT_COMMAND_PATTERN =

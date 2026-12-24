@@ -3,7 +3,7 @@
 import type { IRange } from '@univerjs/core'
 import type { CellState } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { WorkbookRangeResult } from '../../shared/desktop-api'
-import { plainCellValue } from '../edit-journal'
+import { changesStructure, plainCellValue } from '../edit-journal'
 import {
   type ClosureSheetInput,
   computeFormulaClosure,
@@ -282,7 +282,7 @@ export async function activateFormulaClosure(
   if (!closure.ok) return giveUp()
   // Structural edits made while analyzing would shift the coordinates the
   // closure was computed in.
-  if (state.editJournal.structuralOps.size > 0) return giveUp()
+  if ([...state.editJournal.structuralOps.values()].some(changesStructure)) return giveUp()
   const workbook = runtime.univerAPI.getActiveWorkbook()
   if (!workbook) return giveUp()
 
@@ -308,7 +308,7 @@ export async function activateFormulaClosure(
       // result (and its pinned keys) would install at stale positions. Drop
       // pins from already-installed sheets too — a partial closure must not
       // keep re-applying on eviction.
-      if (state.editJournal.structuralOps.size > 0) {
+      if ([...state.editJournal.structuralOps.values()].some(changesStructure)) {
         state.closure.pinned.clear()
         return giveUp()
       }

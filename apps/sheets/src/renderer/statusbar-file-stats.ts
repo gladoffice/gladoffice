@@ -27,6 +27,7 @@ import { IStatusBarService } from '@univerjs/sheets-ui'
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 
 import type { RangeAggregate } from './ai/aggregate'
+import { changesStructure } from './edit-journal'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /** Same per-call budget as the aggregate_range AI tool (post-clamp cells). */
@@ -150,7 +151,7 @@ export function installStatusBarFileStats(deps: StatusBarFileStatsDeps): { dispo
     // upstream numbers are already right.
     if (!sheetMeta) return
     // aggregate_range refuses after structural changes; skip the round trip.
-    if ((state.editJournal.structuralOps.get(sheetId) ?? []).length > 0) return
+    if (changesStructure(state.editJournal.structuralOps.get(sheetId))) return
     const selections = selectionsService.getCurrentSelections()
     if (!selections || selections.length === 0) return
 

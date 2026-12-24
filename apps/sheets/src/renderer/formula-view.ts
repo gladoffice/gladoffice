@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Formula view — Excel's Show Formulas (⌘` / Ctrl+`), persisted per sheet as
  * sheetView/@showFormulas.
@@ -22,6 +24,7 @@ import { RENDER_RAW_FORMULA_KEY } from '@univerjs/preset-sheets-core'
 import { BEFORE_CELL_EDIT, INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 import { IEditorBridgeService } from '@univerjs/sheets-ui'
 
+import { changesStructure } from './edit-journal'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /// Formula-view sheets for blank/demo workbooks (no LazyWorkbookState).
@@ -55,7 +58,7 @@ export function indexedFormulaText(
   column: number,
 ): string | undefined {
   if (!state) return undefined
-  if ((state.editJournal.structuralOps.get(sheetId)?.length ?? 0) > 0) return undefined
+  if (changesStructure(state.editJournal.structuralOps.get(sheetId))) return undefined
   if (state.editJournal.cells.get(sheetId)?.has(`${row}:${column}`)) return undefined
   return state.formulaText.get(sheetId)?.get(`${row}:${column}`)
 }

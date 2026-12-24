@@ -24,6 +24,7 @@ import {
   splitSheetLocation,
   type SheetReference,
 } from './sheet-references'
+import { moveAddress, moveReferences, type RangeMove } from './xlsx-move-range'
 import { editDefinedNameBodies } from './xlsx-workbook-xml'
 
 // the one sheet-reference reader (gateway, CLI and the renderer's journal)
@@ -41,6 +42,7 @@ export {
 const MAX_GRID_ROWS = 1_048_576
 
 export type StructuralOp =
+  | RangeMove
   | {
       readonly kind: 'insert-rows' | 'remove-rows' | 'insert-cols' | 'remove-cols'
       readonly index: number
@@ -212,6 +214,14 @@ export function applyStructuralOps(
         op.kind === 'set-rows-outline'
           ? applyRowAttributeOp(xml, op)
           : applyColAttributeOp(xml, op, resolveColStyle)
+      continue
+    }
+    if (op.kind === 'move-range') {
+      xml = xml
+        .replace(elementsNamed('hyperlink'), (link) =>
+          editAnchor(link, 'ref', (ref) => moveAddress(ref, op)),
+        )
+        .replace(/<hyperlinks\b[^>]*>\s*<\/hyperlinks>/, '')
       continue
     }
     if (!('index' in op)) {
@@ -740,7 +750,14 @@ export function shiftDefinedNames(
   ops: readonly StructuralOp[],
 ): string {
   let xml = workbookXml
-  for (const op of rowColumnOps(ops)) {
+  for (const op of ops) {
+    if (op.kind === 'move-range') {
+      // the editor keeps print areas, print titles and filters where they were
+      xml = editDefinedNameBodies(xml, (formula, name) =>
+        name.startsWith('_xlnm') ? formula : moveReferences(formula, editedSheetName, op),
+      )
+    }
+    if (!('index' in op)) continue
     const axis: Axis = axisOf(op)
     const shift = toShift(op)
     // formulas found by path, read as text and replaced by span (any prefix, CDATA read)
@@ -757,7 +774,13 @@ export function shiftChartReferences(
   editedSheetName: string,
   ops: readonly StructuralOp[],
 ): string {
-  return shiftCrossSheetFormulas(chartXml, editedSheetName, ops)
+  return ops.reduce(
+    (xml, op) =>
+      op.kind === 'move-range'
+        ? editFormulaLocations(xml, (text) => moveReferences(text, editedSheetName, op))
+        : shiftCrossSheetFormulas(xml, editedSheetName, [op]),
+    chartXml,
+  )
 }
 
 function rowColumnOps(ops: readonly StructuralOp[]): RowColumnOp[] {
@@ -885,7 +908,7 @@ export function shiftTablePart(
   let xml = tableXml
   const records: TableColumnInsertion[] = []
   for (const op of ops) {
-    if ('start' in op) continue
+    if ('start' in op || op.kind === 'move-range') continue
     const table = parseTablePart(xml)
     if ('range' in op) {
       if (op.kind === 'merge-cells' && areasOverlap(op.range, table)) {

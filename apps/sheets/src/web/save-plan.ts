@@ -113,6 +113,8 @@ export async function planWorkbookChanges(
     const sheetOps = opsBySheet.get(sheetName) ?? []
     if ('range' in op) {
       sheetOps.push({ kind: op.kind, range: op.range })
+    } else if ('from' in op) {
+      sheetOps.push({ kind: op.kind, from: op.from, to: op.to })
     } else if ('size' in op) {
       sheetOps.push({ kind: op.kind, start: op.start, end: op.end, size: op.size })
     } else if ('level' in op) {

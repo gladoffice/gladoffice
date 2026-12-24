@@ -2050,7 +2050,13 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     read-time prefix pass leaves as it is) never silently loses one of those writes. A
     guard test refuses a literal workbook, relationships or content-types tag (such as
     `</sheets>` or `</Relationships>`) anywhere in the gateway's code, a new-package
-    template (CSV import) aside. Pivot cache definitions, like worksheets and charts, are
+    template (CSV import) aside. A sheet-scoped name is saved with the position of its
+    sheet in the final tab order, whatever tabs were added, deleted or moved; a deleted
+    sheet's names go with it. The editor holds one definition of a name, so when two tabs
+    scope the same name to themselves (as Excel does when a sheet is duplicated) the
+    second stays in the file: it is known by name and scope, and follows row, column and
+    tab changes there. Every `workbookView` keeps its active tab and the first tab
+    in its bar. Pivot cache definitions, like worksheets and charts, are
     the parts their Office relationship names, never a folder pattern. Each relationships
     part has one id allocator per save: an id handed out early (a new sheet's, written to
     the workbook before its relationship) is reserved, so a later relationship in the same
@@ -2280,6 +2286,11 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a chain of renames rewrites each reference once` (CLI and gateway),
     `swapped tab names rewrite each reference to its own tab`,
     `a formula evicted from the grid follows a later rename` (Sheets journal),
+    `sheet-scoped names after the tabs changed are saved with the position of their sheet in the final tab order`,
+    `sheet-scoped names after the tabs changed go with their deleted sheet, and may be scoped to an added one`,
+    `a name two tabs both scope to themselves saves the tab the editor holds and keeps the other tab, as the file has it`,
+    `a name two tabs both scope to themselves keeps the other tab at its position in the final tab order`,
+    `every view keeps its active tab and its first tab in the bar` (`scoped-names-save.test.ts`),
     `a row inserted on a new tab named like a renamed one shifts only its own references`,
     `the rename parser reads lowercase addresses and leaves other workbooks alone`,
     `a print area set before a rename stays on its tab`,
@@ -2617,6 +2628,41 @@ saves its drawing and undoes`;
   before the first render. Acceptance: `text typed as the note popup focuses is kept`
   (`sheets-note-popup.test.ts`), `Sheets Shift+F2 opens the note editor on the active cell`
   (E2E, `sheets-keys.nightly.spec.ts`).
+  A note follows its cell when a block is moved, a range sorted, or rows, columns or cells
+  inserted or deleted, and is saved there with its author; the file's own comments never
+  move by themselves, so any of these saves the sheet's notes again. While no note of the
+  sheet is new or edited, the save changes only the cell and the box's place of each one, so
+  their fonts, box sizes and which are always shown stay; a new or edited note writes the
+  sheet's notes anew, as plain text in default boxes. A threaded comment
+  keeps its thread and replies at the note's cell. Acceptance
+  (`moved-block-save.test.ts`, `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
+  `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
+  `notes of a moved block are saved with the row a sort or an inserted row gave them`,
+  `keeps the author of a file note that moved, edited or not`,
+  `a thread and its replies follow the cell of its note`,
+  `notes that only moved keep their fonts, their box and that they are shown`,
+  `a removed note goes with its box and leaves the other one as it was`.
+- **Moved blocks.** What belongs to a block of cells follows it when it is moved on its
+  sheet (a drag, a cut and paste, cells inserted or deleted), on the screen, in the file and
+  back with Undo: its links, the chart ranges and names wholly inside it, its notes, data
+  validation and conditional formats. A range only partly inside stays, and so does a chart
+  that reads cells the block covers. The journal keeps the move as one `move-range`
+  operation in order with inserted and deleted rows, and an Undo takes it out again (a block
+  dragged there and back by hand is two moves); the
+  moved cells and formulas are cell edits. The save moves the links (a link the block
+  covered goes), every reference of the chart parts and the names the editor cannot hold;
+  print areas, print titles and filters stay where they were. One rule serves both sides
+  (`xlsx-move-range.ts`). A block moved to another sheet takes only its cells and
+  formats along; its notes stay on the old sheet. Acceptance (`moved-block-save.test.ts`):
+  `links and chart ranges of a moved block follow it on the screen and come back with Undo`,
+  `links and chart ranges of a moved block Undo brings back what the block covered, and leaves the chart that reads it alone`,
+  `links and chart ranges of a moved block Undo of a deleted row and then of the move brings back both charts and the covered links`,
+  `links and chart ranges of a moved block moved back by hand: the covered link stays gone, as the block took its place`,
+  `links and chart ranges of a moved block are saved as one move, in order with the inserted rows`,
+  `a moved block in the file takes its links along, over the links that were there`,
+  `a moved block in the file takes along the chart ranges and names wholly inside it`;
+  (E2E, `sheets-notes.nightly.spec.ts`)
+  `Sheets a moved block takes its conditional format, link and note along in the saved file`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,

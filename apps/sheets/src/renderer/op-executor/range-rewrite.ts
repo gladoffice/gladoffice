@@ -5,6 +5,7 @@ import { parseRange, formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
 import { sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
 import { replaceOccurrences } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { changesStructure } from '../edit-journal'
 import { indexedFormulaText } from '../formula-view'
 import { applyRangeInLoadedChunks } from '../univer-sync'
 import type { PlannedOp, OpRun } from './types'
@@ -27,7 +28,7 @@ export async function executeConvertToValues(
   const fileFormulasOutsideGrid = lazy !== null && !lazy.formulaMode
   if (
     fileFormulasOutsideGrid &&
-    (lazy.editJournal.structuralOps.get(op.sheetId)?.length ?? 0) > 0 &&
+    changesStructure(lazy.editJournal.structuralOps.get(op.sheetId)) &&
     (lazy.formulaText.get(op.sheetId)?.size ?? 0) > 0
   ) {
     throw new Error(
