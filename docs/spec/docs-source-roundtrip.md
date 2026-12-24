@@ -109,6 +109,7 @@ rules those cases hold:
   the file three times and saves it twice. An empty main body can acquire one empty
   typing paragraph on an unedited save.
   - `the corpus edits deleted text and preserves an orphan field separator’s empty paragraph`
+  - `the corpus counts a deleted tab or break as deleted, so a save that makes it live fails`
   - `the corpus distinguishes an empty typing paragraph from added body content`
   - `the corpus counts drawings with content and compares symbol-font text by glyph`
 - A tracked format change (`w:pPrChange`, `w:rPrChange`, `w:tblPrChange`, `w:trPrChange`,
