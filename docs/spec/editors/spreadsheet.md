@@ -2663,24 +2663,6 @@ saves its drawing and undoes`;
   `a moved block in the file takes along the chart ranges and names wholly inside it`;
   (E2E, `sheets-notes.nightly.spec.ts`)
   `Sheets a moved block takes its conditional format, link and note along in the saved file`.
-- **Table headers.** A table's header cell and its column's name are one text in the file, or
-  Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
-  for a table made in the same session) renames the `tableColumn` and every structured
-  reference to it (`Sales[Old]`, `Sales[[#This Row],[Old]]`) in cell formulas, calculated
-  columns and defined names. As in Excel, a header is always text, unique and never empty: a
-  number or date becomes the text the cell shows, a duplicate gets a
-  number (`Amount2`), an emptied one the first free `ColumnN`; the save writes that text into
-  the cell too. A line break is `_x000a_` in the column's name. A table without a header row
-  (`headerRowCount="0"`) keeps its names, and so does a column whose header is a formula: a
-  save does not know results. Acceptance (`xlsx-table-headers.test.ts`):
-  `a renamed header renames the table column and every formula that names it`,
-  `two headers that change places keep each formula on its own column`,
-  `an emptied header gets a ColumnN name, a duplicate one a number, as in Excel`,
-  `a number or a date as header becomes the text the cell shows`,
-  `a formula as header stays, with the column name it had`,
-  `a line break is written in the column name as Excel writes it`,
-  `a table with a hidden header row, and an edit below the header, keep the names`,
-  `a header typed after the table was made in the same session names its column`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,
