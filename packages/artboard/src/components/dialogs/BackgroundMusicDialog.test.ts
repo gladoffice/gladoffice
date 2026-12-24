@@ -39,6 +39,8 @@ import { newScore, writeMusicText } from '@gladoffice/music-core'
 import { editor } from '../../store/editorStore.svelte'
 import type { MediaElement } from '../../types'
 import { createDocument } from '../../utils/factory'
+import { ui } from '../uiState.svelte'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 import {
   backgroundMusicElement,
   isBackgroundMusic,
@@ -65,11 +67,11 @@ function dialogOn(source: MusicSource) {
       page: [],
     }),
   )
-  mount(BackgroundMusicDialog)
+  const { unmount } = mount(BackgroundMusicDialog)
   const field = (name: string) =>
     document.querySelector<HTMLInputElement>(`[data-music-${name}]`)!.value
   const chosen = () => document.querySelector('[data-music-chosen]')?.textContent?.trim()
-  return { field, chosen }
+  return { field, chosen, unmount }
 }
 
 it('the dialog shows the suffixed name when a score was edited and the plain name otherwise', async () => {
@@ -213,3 +215,36 @@ it('rendering library music shows its progress as a percentage', async () => {
     ),
   )
 })
+
+it.each(['ends', 'fails'])(
+  'music cancelled while it renders is not added when the render %s',
+  async (how) => {
+    type Rendered = Awaited<ReturnType<typeof render>>
+    let settle: () => void = () => {}
+    render.mockImplementationOnce(
+      () =>
+        new Promise<Rendered>((resolve, reject) => {
+          const sound = new Float32Array(240).fill(1)
+          settle = () =>
+            how === 'ends'
+              ? resolve({ left: sound, right: sound, sampleRate: 4 })
+              : reject(new Error('disposed'))
+        }),
+    )
+    clearToast()
+    const { unmount } = dialogOn({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
+    const before = editor.page.elements
+    const calls = render.mock.calls.length
+    await fireEvent.click(document.querySelector('[data-music-apply]')!)
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(calls + 1))
+    // Escape: the editor takes the dialog away
+    unmount()
+    ui.dialog = 'print'
+    settle()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(editor.page.elements).toEqual(before)
+    expect(ui.dialog).toBe('print')
+    expect(lastToast()).toBeFalsy()
+    ui.dialog = null
+  },
+)

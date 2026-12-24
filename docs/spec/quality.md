@@ -301,6 +301,9 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   another one is selected before it arrives (a library picture, an icon's weight, a shape's
   picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
   `picture-fill.test.ts`; Living Photo's Fill and Freeze subject: `LivingPanel.test.ts`).
+  A dialog closed while it works changes nothing when the work ends, says nothing and leaves
+  a dialog opened since alone (background music, the equation, Print; Sheets' equation and
+  icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).
 - **Templates stop after 30 s without bytes.** The template JSON and its translation
   shard have a 30 s quiet limit, including a request that never sends headers. A failed
   translation keeps the original language, as usual. Each non-empty body chunk restarts
