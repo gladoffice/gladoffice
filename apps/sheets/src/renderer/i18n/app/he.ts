@@ -372,6 +372,7 @@ export const he = {
   appSelectTargetCellFirst: 'בחר תחילה את תא היעד.',
   appConsolidateBadRef: 'הפניה לא חוקית: {ref}.',
   appNoSheetNamed: 'אין גיליון בשם "{name}".',
+  appSheetNameChanged: 'Excel לא מקבל את שם הגיליון הזה. השם הוא עכשיו "{name}".',
   appConsolidateEmptySources: 'אזורי המקור ריקים.',
   appConsolidateOverlap: 'אזור הפלט חופף לאזור מקור — בחר תא יעד אחר.',
   appConsolidateWriteFailed: 'לא ניתן לכתוב את האיחוד.',
@@ -539,7 +540,13 @@ export const he = {
   appSaved: 'נשמר.',
   appSavingAs: 'שומר בתבנית {format}…',
   appThreadsBecameNotes:
-    'שרשורי תגובות שנערכו נשמרו כהערות, ללא תאריכים וללא הסימון ”נפתר”: {count}',
+    'שרשורי הערות שנערכו נשמרו כהערות רגילות, ללא תאריכים וללא הסימון "נפתר": {count}',
+  appFormulaTooLong: 'Excel מאפשר עד 8,192 תווים בנוסחה. הנוסחה הזו לא הוזנה.',
+  appCellTextCut: 'תא ב-Excel מכיל עד 32,767 תווים. הטקסט נחתך בנקודה זו, והעיצובים שבתוכו הושמטו.',
+  appHfTooLong:
+    'החלקים השמאלי, המרכזי והימני יכולים להכיל יחד 255 תווים, כולל קודי השדות שלהם. יש לקצר אחד מהם.',
+  appSaveErrAt:
+    'חוברת העבודה לא נשמרה, כי קובץ Excel לא יכול להכיל את מה שנמצא ב-{place}. יש לשנות או לבטל זאת ולשמור שוב.',
   appSaveFailed: 'לא ניתן לשמור את חוברת העבודה.',
   appCfRuleUnsaveable: 'לא ניתן לשמור כלל עיצוב מותנה זה בקובץ xlsx — השתמשו בסוג כלל אחר.',
   appSaveErrX14Dv:

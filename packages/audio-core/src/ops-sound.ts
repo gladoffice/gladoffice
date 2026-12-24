@@ -9,6 +9,7 @@
  * lengths, peaks and bands for the guide (`soundNote`).
  */
 import type { JsonSchema } from '@gladoffice/platform/op-catalog'
+import { LIMITS } from './project-fields'
 
 const num = (description: string, minimum?: number, maximum?: number): JsonSchema => ({
   type: 'number',
@@ -40,7 +41,7 @@ const PLACE: Record<string, JsonSchema> = {
   vary: num('0 to 1: seeded small level, pitch and pan variation', 0, 1),
   seed: SEED,
   reverbSend: num('0 to 1: the clip carries its own reverb tail', 0, 1),
-  name: text("the new track's name, when there is no track"),
+  name: { ...text("the new track's name, when there is no track"), maxLength: LIMITS.trackName },
 }
 
 export const SOUND_OPS = {

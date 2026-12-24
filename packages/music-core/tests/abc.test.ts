@@ -233,6 +233,15 @@ describe('music ABC import', () => {
     ])
   })
 
+  it('music ABC keeps every note of a tuplet of up to 64', () => {
+    // Liszt's Hungarian Rhapsody No. 2, bar 65: 59 thirty-seconds in the time of 16
+    const run = importAbc(tune(`(59:16:59${'A'.repeat(59)} z16|`, 'M:4/4\nL:1/32\nK:C'))
+    const events = track(run.doc, 0)
+    expect(events[0]).toMatchObject({ tuplet: { n: 59, m: 16, unit: 32 } })
+    expect(events.filter((e) => e.pitch === 69)).toHaveLength(59)
+    expect(run.report).toEqual([])
+  })
+
   it('music ABC reads triplets and general tuplets and flattens the rest', () => {
     const { doc, report } = importAbc(tune('(3ABc (3:2:2d2e (5abcde z2|'))
     const events = track(doc, 0)

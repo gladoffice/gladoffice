@@ -39,6 +39,7 @@
   "@testing-library/jest-dom": "in use when the gate started (2026-12-11)",
   "@testing-library/svelte": "in use when the gate started (2026-12-11)",
   "@tiptap/core": "in use when the gate started (2026-12-11)",
+  "@tiptap/extension-code-block": "part of @tiptap/starter-kit, named to extend it: note marks in code blocks of a Markdown export",
   "@tiptap/extension-image": "in use when the gate started (2026-12-11)",
   "@tiptap/extension-list": "in use when the gate started (2026-12-11)",
   "@tiptap/extension-mathematics": "in use when the gate started (2026-12-11)",

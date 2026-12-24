@@ -34,7 +34,7 @@ export function appendNoteRuns(
       row.append(paragraph)
       for (const run of para) {
         const span = document.createElement('span')
-        span.textContent = run.text
+        span.textContent = run.label ?? run.text
         if (run.bold) span.style.fontWeight = '600'
         if (run.italic) span.style.fontStyle = 'italic'
         const deco = [

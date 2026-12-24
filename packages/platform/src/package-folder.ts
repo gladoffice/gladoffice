@@ -360,23 +360,15 @@ interface Plan {
 /** A name as every volume may compare it, in the platform and the CLI alike (`foldName`). */
 const fold = foldName
 
-/** What a save could only make by moving an entry or changing its kind: refused. */
-const notInPlace = (path: string) =>
-  new PlatformError(
-    `The document cannot be saved into this folder as it is: "${path}" is in the way. Save it under another name.`,
-    'io-error',
-    'Save file',
-    { params: { detail: `"${path}": save under another name` } },
-  )
-
 /** What the save could not make without the format's reader refusing the folder: refused. */
-const refusedAsLeft = (reason: string) =>
-  new PlatformError(
-    `The document cannot be saved into this folder as it is: ${reason}. Save it under another name.`,
-    'io-error',
-    'Save file',
-    { params: { detail: `${reason}: save under another name` } },
-  )
+const refusedAsLeft = (reason: string) => {
+  const detail = `${reason}. Save it under another name, or move a file that is not part of the document, as an interrupted save leaves, out of the folder.`
+  const message = `The document cannot be saved into this folder as it is: ${detail}`
+  return new PlatformError(message, 'io-error', 'Save file', { params: { detail } })
+}
+
+/** What a save could only make by moving an entry or changing its kind: refused. */
+const notInPlace = (path: string) => refusedAsLeft(`"${path}" is in the way`)
 
 /**
  * What the folder's previous package lists (docs/spec/gladdoc.md, Ownership), as its own
@@ -576,7 +568,15 @@ async function planWrite(
         const size = HASH_NAMED.test(path) ? await sizeOf(path, found) : undefined
         const left =
           size === 0 || (size === out.length && sameBytes(await readListed(path, size), out))
-        if (!left) throw notInPlace(path)
+        if (!left) {
+          // a leftover page makes the old package unreadable, so it owns nothing: name that
+          // file, not the first one of the package's own
+          const reason =
+            !owned.length && listed.has('mimetype')
+              ? await format?.refuses({ names: [...listed.keys()], read, size: listedSize })
+              : undefined
+          throw reason ? refusedAsLeft(reason) : notInPlace(path)
+        }
       }
       // a medium is named by its bytes' hash: the same name at the same listed size holds the
       // same bytes, never read; at another size it is written again (a damaged one repaired)

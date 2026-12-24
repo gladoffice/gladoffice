@@ -43,3 +43,23 @@ test('a GBK text file opens readable and the status bar pickers change the encod
   const saved = await saveDownload(page, info, 'cities-gbk.txt')
   expect(decodeTextAs(saved.bytes, 'gb18030').text).toBe(text.replace(/\r\n/g, '\n'))
 })
+
+test('a Windows-1251 file is read with Reopen with encoding and saved back in it', async ({
+  page,
+}, info) => {
+  const text = 'Привет, мир\r\nОткрыть файл\r\n'
+  const bytes = Buffer.from(encodeText(text, 'windows-1251', false)!)
+  await dropFile(page, 'hello.txt', bytes, 'text/plain')
+  const code = await editor(page, 'code')
+  const encoding = code.locator('.code-encoding-picker')
+  const menu = code.locator('.code-status-menu')
+  await expect(encoding).toHaveText('Western → UTF-8')
+  await encoding.click()
+  await menu.locator('[data-group="reopen"] [data-value="windows-1251"]').click()
+  await expect(code.locator('.cm-content')).toContainText('Открыть файл')
+  await encoding.click()
+  await menu.locator('[data-group="save"] [data-value="windows-1251"]').click()
+  await expect(encoding).toHaveText('Cyrillic')
+  const saved = await saveDownload(page, info, 'hello-1251.txt')
+  expect([...saved.bytes]).toEqual([...bytes])
+})

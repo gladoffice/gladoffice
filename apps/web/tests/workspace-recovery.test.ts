@@ -132,6 +132,25 @@ async function loadShell() {
   loaded.push(workspace)
 }
 
+/** The stored tab list is the one on screen: it follows a change 250 ms later. */
+const sessionSaved = () =>
+  vi.waitFor(
+    async () => {
+      const saved = await platform.settings.get<{
+        tabs: { id: string }[]
+        active: string
+        empty?: unknown[]
+      } | null>('shell.session', null)
+      const { tabs, active } = workspace.workspace
+      expect([saved?.tabs.map((tab) => tab.id), saved?.active]).toEqual([
+        tabs.filter((tab) => tab.docId).map((tab) => tab.id),
+        active,
+      ])
+      return saved!
+    },
+    { timeout: 10_000 },
+  )
+
 /** Mount a tab whose editor serializes whatever `content()` returns. */
 async function mount(
   tab: import('../src/lib/workspace.svelte').Tab,
@@ -1057,7 +1076,7 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
 
   // Discard removes them, except one another window rewrote since the offer (the next
   // start has no tabs: the session the restored tabs saved is set aside)
-  await new Promise((resolve) => setTimeout(resolve, 300))
+  await sessionSaved()
   await platform.settings.set('shell.session', { tabs: [], active: 'home' })
   vi.clearAllMocks()
   await loadShell()
@@ -1224,7 +1243,7 @@ it('an empty new tab without a recovery copy comes back after a reload', async (
   expect(back?.blank).toEqual(blank)
   expect(workspace.workspace.active).toBe(tab.id)
   // once: closed by the reader, it does not return with the next session
-  await new Promise((resolve) => setTimeout(resolve, 400))
+  await vi.waitFor(async () => expect((await sessionSaved()).empty).toBeUndefined())
   await loadShell()
   await workspace.restoreSession('home')
   expect(workspace.workspace.tabs).toHaveLength(0)
@@ -1308,7 +1327,7 @@ it('the empty tab survives a session save while the reload waits for the new wor
   const empty = workspace.createTab('design')
   expect(await workspace.readyToReload()).toBe(true)
   workspace.activate('home')
-  await new Promise((resolve) => setTimeout(resolve, 400))
+  await sessionSaved()
   await loadShell()
   await workspace.restoreSession('home')
   expect(workspace.workspace.tabs.map((tab) => tab.id)).toEqual([empty.id])
@@ -1717,7 +1736,7 @@ it('an unsaved new document comes back after a crash', async () => {
   context.onDirty(true)
   await workspace.autosave(tab)
   // the tab list follows the copy shortly after
-  await new Promise((resolve) => setTimeout(resolve, 400))
+  await sessionSaved()
   // a crash: no unload handler, no last capture; the next start reads what is stored
   await loadShell()
   await workspace.restoreSession('home')
@@ -1734,7 +1753,7 @@ it('Open with on a restored never-saved tab offers no Discard', async () => {
   const context = await mount(tab, () => officeFile('new-note', 'Untitled.md', 'restored'))
   context.onDirty(true)
   await workspace.autosave(tab)
-  await new Promise((resolve) => setTimeout(resolve, 400))
+  await sessionSaved()
   await loadShell()
   await workspace.restoreSession('home')
   const dialogs = await import('../src/lib/dialogs.svelte')
@@ -1769,7 +1788,7 @@ it('in Safari the restore notices say copies last 7 days unless installed', asyn
   const context = await mount(tab, () => officeFile('new-note', 'Untitled.md', 'typed'))
   context.onDirty(true)
   await workspace.autosave(tab)
-  await new Promise((resolve) => setTimeout(resolve, 400))
+  await sessionSaved()
   for (const safari of [false, true]) {
     f.notify.mockClear()
     await loadShell()

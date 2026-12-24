@@ -18,8 +18,16 @@ export interface InlineSdt {
   parent?: InlineSdt
 }
 
-/** A hidden (w:vanish) or moved-away piece of a text, and the text right before it. */
-export type LeftOutText = { text: string; before: string; hidden: boolean }
+/**
+ * A hidden (w:vanish) or moved-away piece of a text, and the text right before it; or, without
+ * text, a note's mark at that place, which an export shows.
+ */
+export type LeftOutText = {
+  text: string
+  before: string
+  hidden: boolean
+  note?: { kind: 'footnote' | 'endnote'; id: string }
+}
 
 /** paint of a VML WordArt string stretched to its shape box (textpath fitshape) */
 export interface WordArtPaint {
@@ -69,16 +77,21 @@ declare module '../notes' {
 
 declare module '../types' {
   interface NoteRun {
+    /** drawn in place of the text a field without a result does not have (display only) */
+    label?: string
     /** raised or lowered by the run or its character style (display only) */
     vertAlign?: 'superscript' | 'subscript'
   }
 
   interface Run {
+    /** a field without a result, whole as read: the run has no text and stands in an index
+     * entry's slot (an empty `xeTerm`), its instruction in `instrField` */
+    fldXml?: string
+    /** the format of `fldBookmarkText`, whose run stands in the same slot */
+    fldFormat?: Partial<Run>
     /** A citation's or an unmodeled field's code as read, from its begin run through its
      * separate run (citation-fields.ts); written back in place of a code made from `instrField` */
     fldCodeXml?: string
-    /** what the reader shows for a field without a result, as `text`; never written */
-    fldStandIn?: string
     /** read from a w:fldSimple with these other attributes (w:fldLock...), written back as one */
     fldSimple?: string
     /** an inline content control (w:sdt in a paragraph) around this run, written back around
@@ -115,6 +128,8 @@ declare module '../types' {
   }
 
   interface NoteInfo {
+    /** what an export leaves out of the text, as Block.leftOut */
+    leftOut?: LeftOutText[]
     /** direct w:ind of the first note paragraph (twips; hanging = negative first line) */
     indent?: { leftTwips?: number; firstLineTwips?: number }
   }

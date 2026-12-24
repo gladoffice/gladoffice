@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
@@ -282,14 +284,14 @@ describe('mail-merge rule fields', () => {
       doc.blocks[0]!.runs!.filter((r) => r.instrField).map((r) => [r.instrField, r.text]),
     ).toEqual([
       ['MERGEREC', '4'],
-      ['NEXT', NO_RESULT],
-      ['SET Greeting "Hello"', NO_RESULT],
-      ['ASK Reason "Why?" \\d "none" \\o', NO_RESULT],
+      ['NEXT', ''],
+      ['SET Greeting "Hello"', ''],
+      ['ASK Reason "Why?" \\d "none" \\o', ''],
       ['FILLIN "Who signs?" \\d "The team"', 'The team'],
     ])
   })
 
-  it('a field read without a result is written without one', async () => {
+  it('a field read without a result is written back as read', async () => {
     const doc = await parseDocx(
       await buildDocx({ bodyXml: `<w:p><w:r><w:t>Label</w:t></w:r>${field('NEXT')}</w:p>` }),
     )
@@ -297,9 +299,7 @@ describe('mail-merge rule fields', () => {
       { kind: 'generated', block: { type: 'paragraph', runs: doc.blocks[0]!.runs! } },
     ])
     const xml = await (await JSZip.loadAsync(out)).file('word/document.xml')!.async('string')
-    expect(xml).toMatch(
-      /fldCharType="begin"\/><\/w:r><w:r><w:instrText[^>]*> NEXT <\/w:instrText><\/w:r><w:r><w:fldChar w:fldCharType="end"\/>/,
-    )
+    expect(xml).toContain(field('NEXT'))
     expect(xml).not.toContain(NO_RESULT)
   })
 

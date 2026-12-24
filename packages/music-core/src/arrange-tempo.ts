@@ -4,7 +4,7 @@
  * tempo and loudness): bar tempos, mid-bar tempos and ramps in seconds.
  */
 import { EPS } from './arrange-pedal'
-import { TICKS_PER_QUARTER, sectionContexts, type MusicDoc, type Section } from './model'
+import { TICKS_PER_QUARTER, sectionContexts, type Bar, type MusicDoc, type Section } from './model'
 import { playedBpm } from './preset-compat'
 
 /** From `beat` on, each beat lasts `spb` seconds; `seconds` is the time at `beat`. */
@@ -38,6 +38,9 @@ interface TempoState {
 const now = ({ bpm, ramp }: TempoState) =>
   ramp ? ramp.from + ((ramp.to - ramp.from) * Math.min(ramp.done, ramp.total)) / ramp.total : bpm
 
+/** How many of a section's bars the ramp of bar `b` is spread over: to the section's end at most. */
+export const rampBars = (bars: Bar[], b: number) => Math.min(bars[b]!.ramp!.bars, bars.length - b)
+
 /** Bar `b` of a section played from `state` (which it moves on): its pieces, covering it. */
 function barTempo(section: Section, beats: number[], b: number, state: TempoState): TempoPiece[] {
   const bar = section.bars[b]!
@@ -70,7 +73,8 @@ function barTempo(section: Section, beats: number[], b: number, state: TempoStat
       state.bpm = playedBpm(change.bpm)
       state.ramp = null
     } else if (bar.ramp) {
-      const total = beats.slice(b, b + bar.ramp.bars).reduce((a, x) => a + x, 0) - change.beat
+      const total =
+        beats.slice(b, b + rampBars(section.bars, b)).reduce((a, x) => a + x, 0) - change.beat
       state.bpm = now(state)
       state.ramp = { from: state.bpm, to: playedBpm(bar.ramp.bpm), total, done: 0 }
     }

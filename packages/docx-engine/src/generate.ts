@@ -46,13 +46,12 @@ import {
 } from './revision-xml'
 import { markerXml } from './glad/block-revision-xml'
 import { cellPlacement } from './glad/cell'
-import { ownText } from './glad/field-code'
 import { soundFormat } from './glad/format-values'
-import { ownNoteMarkXml } from './glad/note-marks'
+import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
 import { keptRows, trPrChangeOf } from './glad/rows'
-import { withBookmarkEnds, withMarkupRuns } from './glad/run-markup'
+import { codeIn, withBookmarkEnds, withMarkupRuns } from './glad/run-markup'
 import { boxContent, boxOrdinals, boxParagraphs } from './glad/textbox-text'
 import { firstElement } from './glad/values'
 
@@ -4309,7 +4308,12 @@ function runsXml(
       run.fldBookmarkText !== undefined && run.instrField !== undefined
         ? ruleBookmarkName(run.instrField)
         : undefined
-    if (held) return ranRuleFieldXml(run, bookmarksXml(bookmarkCtx, [held]), insideLink)
+    if (held)
+      return ranRuleFieldXml(
+        { ...run, ...run.fldFormat },
+        bookmarksXml(bookmarkCtx, [held]),
+        insideLink,
+      )
     const onMark = bookmarksXml(bookmarkCtx, run.noteRef?.bookmarks ?? [])
     return onMark.starts + runFragmentXml(run, insideLink) + onMark.ends
   }
@@ -4510,6 +4514,7 @@ function ranRuleFieldXml(
 function runFragmentXml(run: Run, insideLink: boolean): string {
   if (run.markup !== undefined) return run.markup
   if (run.mathTypeFieldXml !== undefined) return run.mathTypeFieldXml
+  if (run.fldXml !== undefined) return codeIn(run, run.fldXml)
   // atomic inline formula: a MathType OLE equation decoded to OMML keeps its
   // original <w:object> bytes verbatim until the user converts/edits it; a
   // native <m:oMath> fragment is emitted directly (patch.ts adds xmlns:m)
@@ -4544,7 +4549,7 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
     // marker is an atom no text op can target, so there is nothing to merge).
     // A marker the app minted has no rPr and keeps the superscript it has
     // always carried.
-    const markerRPr = run.rawRPr ?? '<w:rPr><w:vertAlign w:val="superscript"/></w:rPr>'
+    const markerRPr = run.rawRPr ?? newMarkRPr(run.noteRef)
     const { customMark } = run.noteRef
     if (customMark === undefined)
       return `<w:r>${markerRPr}<${tag} w:id="${escapeXmlAttr(run.noteRef.id)}"/></w:r>`
@@ -5976,10 +5981,6 @@ const fieldFlags = (run: Run): string =>
   (run.fldDirty ? ' w:dirty="true"' : '') + (run.fldLock ? ' w:fldLock="true"' : '')
 
 function generateRunXml(run: Run, insideLink: boolean): string {
-  if (run.fldStandIn !== undefined) {
-    const text = ownText(run)
-    return text && generateRunXml({ ...run, text, fldStandIn: undefined }, insideLink)
-  }
   const rPr = runRPrXml(run, insideLink)
 
   // Translate embedded control characters back to OOXML elements.

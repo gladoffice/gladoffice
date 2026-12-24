@@ -21,10 +21,6 @@ import { GLAD_MIME, gladBytes } from './glad-file'
 test.skip(!featureVideo, featureVideoOff)
 test.setTimeout(300_000)
 
-test.beforeEach(({ browserName }) => {
-  test.skip(browserName === 'webkit', 'WebKit in Playwright cannot export video')
-})
-
 /** ffprobe and ffmpeg on PATH (verify-mp4 needs both) */
 const ffmpeg = ['ffprobe', 'ffmpeg'].every((cmd) => {
   try {

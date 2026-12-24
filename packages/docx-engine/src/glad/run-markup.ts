@@ -23,7 +23,7 @@ const markupRun = (beside: Run, markup: string): Run => ({
 })
 
 /** a field's code as the run's own tracked state wants it */
-function codeIn(run: Run, code: string): string {
+export function codeIn(run: Run, code: string): string {
   const deleted = !!run.del && !run.del.move
   return code.replace(/(<\/?w:)(?:instrText|delInstrText)(?=[\s/>])/g, (_, open: string) =>
     deleted ? `${open}delInstrText` : `${open}instrText`,
@@ -38,11 +38,14 @@ function withFieldCodes(input: Run[]): Run[] {
   const same = (a: Run | undefined, b: Run) =>
     !!a &&
     !a.zoteroFieldPart &&
+    // the editor gives each field an id; equal neighbours are fields of their own
+    a.zoteroFieldId === b.zoteroFieldId &&
+    (a.zoteroFieldId ?? a.fldCodeXml ?? a.fldSimple) !== undefined &&
     a.fldCodeXml === b.fldCodeXml &&
     a.fldSimple === b.fldSimple &&
     a.instrField === b.instrField
   return input.flatMap((run, i): Run[] => {
-    if (run.instrField === undefined || run.fldBeginXml) return [run]
+    if (run.instrField === undefined || run.fldBeginXml || run.fldXml) return [run]
     let part = run.zoteroFieldPart
     let simple = false
     const before = input[i - 1]
@@ -56,9 +59,10 @@ function withFieldCodes(input: Run[]): Run[] {
     )
       part = 'inside'
     if (!part) {
-      if (run.fldCodeXml === undefined && run.fldSimple === undefined) return [run]
       const prev = same(before, run)
       const next = same(input[i + 1], run)
+      if (run.fldCodeXml === undefined && run.fldSimple === undefined && !prev && !next)
+        return [run]
       simple = !prev && !next && run.fldSimple !== undefined
       part = prev ? (next ? 'inside' : 'end') : next ? 'begin' : 'single'
     } else if (run.fldCodeXml === undefined)
@@ -78,7 +82,7 @@ function withFieldCodes(input: Run[]): Run[] {
       const open = `<w:fldSimple w:instr=" ${escapeXmlAttr(run.instrField)} "${attrs}>`
       return [markupRun(run, open), result, markupRun(run, '</w:fldSimple>')]
     }
-    // a field that shows nothing has its result in the code (field-code.ts, hiddenSet)
+    // a field without a result has none to write
     const out = run.text === NO_FIELD_RESULT ? [] : [result]
     if (part === 'begin' || part === 'single')
       out.unshift(markupRun(run, codeIn(run, run.fldCodeXml ?? codeOf(` ${run.instrField} `))))

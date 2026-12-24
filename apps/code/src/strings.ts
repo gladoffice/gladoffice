@@ -61,6 +61,8 @@ export const english = {
   reopenWithEncoding: 'Reopen with encoding',
   saveWithEncoding: 'Save with encoding',
   lineEndingPicker: 'Line endings',
+  invalidBytes:
+    'Some bytes are not {encoding} text and show as \uFFFD. The first Save asks where, so the original stays as it is.',
   notInEncoding:
     'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   // Save As in another format (data and subtitle conversions)

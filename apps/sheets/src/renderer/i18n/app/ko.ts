@@ -409,6 +409,7 @@ export const ko = {
   appSelectTargetCellFirst: '먼저 대상 셀을 선택하십시오.',
   appConsolidateBadRef: '참조가 잘못되었습니다: {ref}.',
   appNoSheetNamed: '"{name}"(이)라는 이름의 시트가 없습니다.',
+  appSheetNameChanged: 'Excel에서는 그 시트 이름을 사용할 수 없습니다. 이제 이름은 “{name}”입니다.',
   appConsolidateEmptySources: '원본 영역이 모두 비어 있습니다.',
   appConsolidateOverlap: '출력 영역이 원본 영역과 겹칩니다 — 다른 대상 셀을 선택하십시오.',
   appConsolidateWriteFailed: '통합 결과를 쓸 수 없습니다.',
@@ -593,7 +594,15 @@ export const ko = {
   appSaved: '저장했습니다.',
   appSavingAs: '{format} 형식으로 저장하는 중…',
   appThreadsBecameNotes:
-    '편집한 댓글 스레드는 날짜와 ‘해결됨’ 표시 없이 메모로 저장되었습니다: {count}',
+    '편집한 메모 스레드는 날짜와 ‘해결됨’ 표시 없이 노트로 저장되었습니다: {count}',
+  appFormulaTooLong:
+    'Excel 수식에는 최대 8,192자까지 넣을 수 있습니다. 이 수식은 입력되지 않았습니다.',
+  appCellTextCut:
+    'Excel 셀 하나에는 최대 32,767자까지 넣을 수 있습니다. 텍스트는 그 지점에서 잘렸으며 텍스트 안의 서식은 제외되었습니다.',
+  appHfTooLong:
+    '왼쪽, 가운데, 오른쪽 부분은 필드 코드를 포함해 합계 255자까지 넣을 수 있습니다. 그중 하나를 줄이세요.',
+  appSaveErrAt:
+    'Excel 파일에는 {place}에 있는 내용을 담을 수 없어 통합 문서를 저장하지 않았습니다. 해당 내용을 변경하거나 실행 취소한 뒤 다시 저장하세요.',
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
     '이 조건부 서식 규칙은 xlsx로 저장할 수 없습니다 — 다른 규칙 유형을 사용하십시오.',

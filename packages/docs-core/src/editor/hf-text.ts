@@ -126,7 +126,7 @@ function lineRuns(line: string, style: Partial<Run>, had: Map<string, Run>): Run
       }
       const old = had.get(keyword)
       return old
-        ? { ...style, text: old.text, instrField: old.instrField }
+        ? { ...style, text: old.text || fieldResult(keyword), instrField: old.instrField }
         : { ...style, text: fieldResult(keyword), instrField: keyword }
     })
 }

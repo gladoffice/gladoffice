@@ -49,7 +49,7 @@ export const filterColumnStateSchema = z
     /// 0-based offset from the filter range's first column, per OOXML.
     colId: z.number().int().nonnegative().max(16_383),
     /// Filter values are cell texts, so they share the cell's 32,767 cap.
-    values: z.array(z.string().max(32_767)).max(10_000).optional(),
+    values: z.array(z.string().max(32_767)).optional(),
     blank: z.boolean().optional(),
     customs: z
       .object({
