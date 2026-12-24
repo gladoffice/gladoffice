@@ -382,6 +382,11 @@ describe('Word and Excel to PDF', () => {
     async () => {
       const dir = tempDir()
       const book = await makeWorkbook(dir)
+      // a sheet that names no paper prints on the machine's region's (spreadsheet.md)
+      const ops = join(dir, 'ops.json')
+      writeFileSync(ops, JSON.stringify([{ op: 'setPageSetup', paperSize: 9 }]))
+      const set = await run(['sheet', 'apply', book, '--ops', ops])
+      expect(set.code, set.stderr).toBe(0)
       const out = join(dir, 'book.pdf')
       const r = await run(['convert', book, '--to', 'pdf', '--out', out, '--json'])
       expect(r.code, r.stdout + r.stderr).toBe(0)
@@ -389,7 +394,7 @@ describe('Word and Excel to PDF', () => {
       // the Sales sheet, then the Notes sheet (Which sheets)
       expect(pdf.pageCount).toBe(2)
       expect(r.json().detail.pages).toBe(2)
-      // a new workbook prints on A4 portrait
+      // the sheet's own A4, portrait
       expect(pdf.pages[0]!.width_pt).toBeCloseTo(595.3, 0)
       expect(pdf.pages[0]!.height_pt).toBeCloseTo(841.9, 0)
       // the active sheet's cells, the formula's value included
