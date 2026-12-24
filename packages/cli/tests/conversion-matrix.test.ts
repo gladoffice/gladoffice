@@ -43,6 +43,7 @@ const repo = (path: string) => join(REPO, path)
  * file: fixtures stay text in git)
  */
 const MATRIX_GLAD = join(tempDir(), 'matrix.glad')
+const MATRIX_AI = join(tempDir(), 'matrix.ai')
 /** the same page as a deck and as a website, for the handouts and Astro rows */
 const MATRIX_DECK_GLAD = join(tempDir(), 'matrix-deck.glad')
 const MATRIX_SITE_GLAD = join(tempDir(), 'matrix-site.glad')
@@ -345,6 +346,19 @@ const ROWS: Row[] = [
       expect(x.cells).toMatchObject({ A1: 'Conversion Matrix', A4: 'Widget', B4: '42' })
     },
   },
+  // an .ai saved with "Create PDF Compatible File" is a PDF: the matrix PDF under that name
+  ...[fx('matrix.pdf'), MATRIX_AI].map((source) => ({
+    source,
+    to: 'svg',
+    check: (out: string, detail: Record<string, unknown>) => {
+      const svg = text(out)
+      expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true)
+      // the title stays text (Helvetica draws as Liberation Sans) and the picture comes along
+      expect(xmlText(svg)).toContain('Conversion Matrix')
+      expect(svg).toContain('href="data:image/png;base64,')
+      expect(detail).toMatchObject({ page: 1, pages: 2 })
+    },
+  })),
   ...['csv', 'xls', 'xlsb', 'ods'].map((ext) => ({
     source: fx(`matrix.${ext}`),
     to: 'xlsx',
@@ -1126,6 +1140,7 @@ const routeOf = (row: { source: string; alias?: string; to: string }) =>
 let dir: string
 beforeAll(async () => {
   dir = tempDir()
+  copyFileSync(fx('matrix.pdf'), MATRIX_AI)
   const design = JSON.parse(text(fx('matrix.glad.json')))
   await writeGladFile(MATRIX_GLAD, design)
   await writeGladFile(MATRIX_DECK_GLAD, { ...design, kind: 'deck' })

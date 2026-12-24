@@ -1123,7 +1123,7 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
   expect(svg.querySelector('.file-icon svg.svg')).not.toBeNull()
   expect(
     target.querySelector('.card-formats.svg[data-formats="opens"]')?.getAttribute('aria-label'),
-  ).toContain('.svg .lottie .json')
+  ).toContain('.svg .ai .lottie .json')
   fireEvent.click(svg)
   expect(createTab).toHaveBeenLastCalledWith('svg')
   const audio = target.querySelector<HTMLAnchorElement>('.create-card.audio')!

@@ -811,7 +811,6 @@ export default {
   'code.notApplied': 'Chưa áp dụng',
   'code.error': 'Bản vẽ không thay đổi: {error}',
   'code.loadFailed': 'Không tải được trình soạn thảo mã. Hãy tải lại trang để thử lại.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Tạo mặt nạ độ mờ đục',
   'menu.edit.releaseMask': 'Gỡ mặt nạ độ mờ đục',
   'io.lottie.maskIgnored':
@@ -831,4 +830,26 @@ export default {
   'props.maskMode': 'Mặt nạ độ mờ đục',
   'props.maskMode.luminance': 'Độ chói',
   'props.maskMode.alpha': 'Alpha',
+  'menu.file.importVector': 'Nhập tệp Illustrator hoặc PDF…',
+  'io.vector.importing': 'Đang nhập {name}…',
+  'io.vector.imported': 'Đã nhập {name}.',
+  'io.vector.importFailed': 'Không thể nhập tệp Illustrator hoặc PDF đó.',
+  'io.vector.aiWithoutPdf':
+    'Tệp Illustrator này được lưu mà không có nội dung PDF. Hãy mở tệp trong Illustrator rồi lưu lại với tùy chọn “Create PDF Compatible File” được bật.',
+  'io.vector.postscript':
+    'Đây là tệp EPS hoặc tệp Illustrator từ trước phiên bản CS nên GladOffice không đọc được. Hãy lưu dưới dạng PDF hoặc tệp Illustrator với tùy chọn “Create PDF Compatible File” được bật.',
+  'io.vector.locked': 'PDF này được khóa bằng mật khẩu. Hãy bỏ mật khẩu rồi nhập lại.',
+  'io.vector.morePages':
+    'Đã mở {count} trang đầu trong tổng số {total} trang, mỗi trang trong một thẻ riêng.',
+  'io.vector.shading': 'Đã bỏ qua một mảng tô chuyển sắc không đọc được.',
+  'io.vector.pattern':
+    'Đã bỏ qua các kiểu tô họa tiết không phải dải chuyển màu; những hình đó không có màu tô.',
+  'io.vector.mesh': 'Đã bỏ qua các dải chuyển màu dạng lưới.',
+  'io.vector.mask':
+    'Đã bỏ qua mặt nạ mềm; các phần bị làm trong suốt một phần hoặc bị che khuất hoàn toàn được vẽ nguyên vẹn.',
+  'io.vector.budget': 'Nội dung tệp vượt quá giới hạn của một lần nhập; phần còn lại đã bị bỏ qua.',
+  'io.vector.large':
+    'Tệp quá lớn để đọc dải chuyển màu, chế độ hòa trộn và mặt nạ mềm; ảnh được vẽ mà không có các hiệu ứng đó.',
+  'io.vector.picture': 'Đã bỏ qua một ảnh không đọc được.',
+  'io.vector.rotated': 'Trang bị xoay trong tệp; khi nhập, trang không bị xoay.',
 } satisfies Record<EnglishKey, string>

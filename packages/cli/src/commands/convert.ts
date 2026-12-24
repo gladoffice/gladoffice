@@ -29,7 +29,10 @@ const FONT_TARGETS = ['ttf', 'otf', 'woff2']
  * (formats/diagrams.ts).
  */
 export const ROUTES: Record<string, readonly string[]> = {
-  pdf: ['docx', 'pptx', 'xlsx'],
+  // `svg`: the vector art as the SVG Vector editor imports it (svg-editor.md, Import of .ai
+  // and PDF); `.ai` is Illustrator's, saved with its PDF part
+  pdf: ['docx', 'pptx', 'xlsx', 'svg'],
+  ai: ['svg'],
   csv: ['xlsx'],
   xls: ['xlsx'],
   xlsb: ['xlsx'],
@@ -208,7 +211,8 @@ export const convertCommand: CommandDef = {
     {
       name: 'pages',
       value: 'range',
-      description: '.glad, .pptx (not html, zip): only these pages, such as 1-3,5',
+      description:
+        '.glad, .pptx (not html, zip): only these pages, such as 1-3,5; .ai, .pdf→svg: the one page (default 1)',
     },
     { name: 'transparent', description: '.glad, .pptx→png: no page background' },
     {

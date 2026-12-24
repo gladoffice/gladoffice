@@ -824,7 +824,6 @@ export default {
   'code.notApplied': 'Modifiche non applicate',
   'code.error': 'Nessuna modifica: {error}',
   'code.loadFailed': 'Impossibile caricare l’editor di codice. Ricarica la pagina per riprovare.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Crea maschera di opacità',
   'menu.edit.releaseMask': 'Rilascia maschera di opacità',
   'io.lottie.maskIgnored':
@@ -844,4 +843,28 @@ export default {
   'props.maskMode': 'Maschera di opacità',
   'props.maskMode.luminance': 'Luminanza',
   'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Importa da Illustrator o PDF…',
+  'io.vector.importing': 'Importazione di {name}…',
+  'io.vector.imported': '{name} importato.',
+  'io.vector.importFailed': 'Impossibile importare il file Illustrator o PDF.',
+  'io.vector.aiWithoutPdf':
+    'Questo file di Illustrator è stato salvato senza contenuto PDF. Aprilo in Illustrator e salvalo di nuovo con l’opzione «Crea file compatibile con PDF» attiva.',
+  'io.vector.postscript':
+    'GladOffice non può leggere questo file EPS o di una versione di Illustrator precedente a CS. Salvalo come PDF o come file di Illustrator con l’opzione «Crea file compatibile con PDF» attiva.',
+  'io.vector.locked':
+    'Questo PDF è protetto da una password. Rimuovi la password e importalo di nuovo.',
+  'io.vector.morePages':
+    'Sono state aperte le prime {count} pagine su {total}, ciascuna in una scheda.',
+  'io.vector.shading': 'Un’ombreggiatura non leggibile è stata omessa.',
+  'io.vector.pattern':
+    'I riempimenti a motivo diversi dalle sfumature sono stati omessi. Queste forme sono prive di riempimento.',
+  'io.vector.mesh': 'Le sfumature a trama sono state omesse.',
+  'io.vector.mask':
+    'Le maschere sfumate sono state omesse. Le parti che sfumavano o ritagliavano sono visualizzate per intero.',
+  'io.vector.budget':
+    'Il file supera il limite di una singola importazione. Il contenuto rimanente è stato omesso.',
+  'io.vector.large':
+    'Il file è troppo grande per leggere le sfumature, i metodi di fusione e le maschere sfumate. Il contenuto viene mostrato senza questi effetti.',
+  'io.vector.picture': 'Un’immagine non leggibile è stata omessa.',
+  'io.vector.rotated': 'La pagina era ruotata nel file ed è stata importata senza rotazione.',
 } satisfies Record<EnglishKey, string>

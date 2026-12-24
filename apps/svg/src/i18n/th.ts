@@ -780,7 +780,6 @@ export default {
   'code.notApplied': 'ยังไม่ได้ใช้',
   'code.error': 'รูปวาดไม่เปลี่ยนแปลง: {error}',
   'code.loadFailed': 'โหลดตัวแก้ไขโค้ดไม่ได้ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'สร้างมาสก์ความทึบ',
   'menu.edit.releaseMask': 'ยกเลิกมาสก์ความทึบ',
   'io.lottie.maskIgnored':
@@ -799,4 +798,23 @@ export default {
   'props.maskMode': 'มาสก์ความทึบ',
   'props.maskMode.luminance': 'ความส่องสว่าง',
   'props.maskMode.alpha': 'อัลฟา',
+  'menu.file.importVector': 'นำเข้าไฟล์ Illustrator หรือ PDF…',
+  'io.vector.importing': 'กำลังนำเข้า {name}…',
+  'io.vector.imported': 'นำเข้า {name} แล้ว',
+  'io.vector.importFailed': 'ไม่สามารถนำเข้าไฟล์ Illustrator หรือ PDF นี้ได้',
+  'io.vector.aiWithoutPdf':
+    'ไฟล์ Illustrator นี้บันทึกไว้โดยไม่มีเนื้อหา PDF ให้เปิดไฟล์ใน Illustrator แล้วบันทึกใหม่โดยเปิด “Create PDF Compatible File”',
+  'io.vector.postscript':
+    'ไฟล์นี้เป็นไฟล์ EPS หรือไฟล์ Illustrator รุ่นก่อน CS ซึ่ง GladOffice อ่านไม่ได้ ให้บันทึกเป็น PDF หรือบันทึกเป็นไฟล์ Illustrator โดยเปิด “Create PDF Compatible File”',
+  'io.vector.locked': 'PDF นี้ล็อกด้วยรหัสผ่าน ให้ลบรหัสผ่านแล้วนำเข้าอีกครั้ง',
+  'io.vector.morePages': 'เปิด {count} หน้าแรกจากทั้งหมด {total} หน้า โดยแยกหน้าละหนึ่งแท็บ',
+  'io.vector.shading': 'ละเว้นการแรเงาที่อ่านไม่ได้',
+  'io.vector.pattern': 'ละเว้นสีเติมแบบลวดลายที่ไม่ใช่การไล่สี รูปทรงเหล่านั้นจึงไม่มีสีเติม',
+  'io.vector.mesh': 'ละเว้นการไล่สีแบบตาข่าย',
+  'io.vector.mask': 'ละเว้นซอฟต์มาสก์ จึงวาดส่วนที่มาสก์ทำให้จางหรือตัดออกแบบเต็ม',
+  'io.vector.budget': 'ไฟล์มีเนื้อหาเกินขีดจำกัดในการนำเข้าครั้งเดียว จึงละเว้นส่วนที่เหลือ',
+  'io.vector.large':
+    'ไฟล์ใหญ่เกินกว่าจะอ่านการไล่สี โหมดผสมสี และซอฟต์มาสก์ จึงวาดโดยไม่ใช้เอฟเฟกต์เหล่านี้',
+  'io.vector.picture': 'ละเว้นรูปภาพที่อ่านไม่ได้',
+  'io.vector.rotated': 'หน้านี้ถูกหมุนไว้ในไฟล์ แต่นำเข้าโดยไม่หมุน',
 } satisfies Record<EnglishKey, string>

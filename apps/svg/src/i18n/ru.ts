@@ -812,7 +812,6 @@ export default {
   'code.error': 'Ничего не изменилось: {error}',
   'code.loadFailed':
     'Не удалось загрузить редактор кода. Чтобы повторить попытку, обновите страницу.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Создать маску непрозрачности',
   'menu.edit.releaseMask': 'Снять маску непрозрачности',
   'io.lottie.maskIgnored':
@@ -833,4 +832,26 @@ export default {
   'props.maskMode': 'Маска непрозрачности',
   'props.maskMode.luminance': 'Яркость',
   'props.maskMode.alpha': 'Альфа',
+  'menu.file.importVector': 'Импортировать файл Illustrator или PDF…',
+  'io.vector.importing': 'Импортируется файл {name}…',
+  'io.vector.imported': 'Файл {name} импортирован.',
+  'io.vector.importFailed': 'Не удалось импортировать этот файл Illustrator или PDF.',
+  'io.vector.aiWithoutPdf':
+    'Этот файл Illustrator сохранён без содержимого PDF. Откройте его в Illustrator и сохраните снова с включённым параметром «Создать PDF-совместимый файл».',
+  'io.vector.postscript':
+    'Это файл EPS или файл Illustrator версии до CS. GladOffice не может его прочитать. Сохраните его как PDF или как файл Illustrator с включённым параметром «Создать PDF-совместимый файл».',
+  'io.vector.locked': 'Этот файл PDF защищён паролем. Удалите пароль и повторите импорт.',
+  'io.vector.morePages':
+    'Открыты первые страницы: {count} из {total}, каждая на отдельной вкладке.',
+  'io.vector.shading': 'Одну из градиентных заливок не удалось прочитать, поэтому она пропущена.',
+  'io.vector.pattern':
+    'Заливки узорами, кроме градиентов, пропущены. Соответствующие фигуры отображаются без заливки.',
+  'io.vector.mesh': 'Сетчатые градиенты пропущены.',
+  'io.vector.mask':
+    'Мягкие маски пропущены. Элементы, которые они скрывали частично или полностью, показаны целиком.',
+  'io.vector.budget': 'Файл превышает лимит одного импорта. Оставшееся содержимое пропущено.',
+  'io.vector.large':
+    'Файл слишком велик для чтения градиентов, режимов наложения и мягких масок. Элементы показаны без этих эффектов.',
+  'io.vector.picture': 'Одно из изображений не удалось прочитать, поэтому оно пропущено.',
+  'io.vector.rotated': 'Страница повёрнута в файле. Она импортирована без поворота.',
 } satisfies Record<EnglishKey, string>

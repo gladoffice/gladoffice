@@ -812,7 +812,6 @@ export default {
   'code.notApplied': 'Nepoužito',
   'code.error': 'Nic se nezměnilo: {error}',
   'code.loadFailed': 'Editor kódu se nepodařilo načíst. Obnovte stránku a zkuste to znovu.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Vytvořit masku neprůhlednosti',
   'menu.edit.releaseMask': 'Zrušit masku neprůhlednosti',
   'io.lottie.maskIgnored':
@@ -831,4 +830,26 @@ export default {
   'props.maskMode': 'Maska neprůhlednosti',
   'props.maskMode.luminance': 'Jas',
   'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Importovat soubor Illustrator nebo PDF…',
+  'io.vector.importing': 'Importuje se soubor {name}…',
+  'io.vector.imported': 'Soubor {name} byl importován.',
+  'io.vector.importFailed': 'Tento soubor Illustrator nebo PDF nelze importovat.',
+  'io.vector.aiWithoutPdf':
+    'Tento soubor Illustrator byl uložen bez obsahu PDF. Otevřete jej v aplikaci Illustrator a uložte znovu se zapnutou volbou „Vytvořit soubor kompatibilní s PDF“.',
+  'io.vector.postscript':
+    'Jde o soubor EPS nebo soubor Illustrator z doby před verzí CS. GladOffice jej nedokáže přečíst. Uložte jej jako PDF nebo jako soubor Illustrator se zapnutou volbou „Vytvořit soubor kompatibilní s PDF“.',
+  'io.vector.locked':
+    'Tento soubor PDF je chráněn heslem. Odeberte heslo a soubor znovu importujte.',
+  'io.vector.morePages': 'Otevřeny první stránky: {count} z {total}, každá na samostatné kartě.',
+  'io.vector.shading': 'Stínování se nepodařilo načíst a bylo vynecháno.',
+  'io.vector.pattern':
+    'Vzorkové výplně jiné než přechody byly vynechány. Příslušné tvary jsou bez výplně.',
+  'io.vector.mesh': 'Síťové přechody byly vynechány.',
+  'io.vector.mask':
+    'Měkké masky byly vynechány. Prvky, které masky zeslabovaly nebo ořezávaly, se vykreslí celé.',
+  'io.vector.budget': 'Soubor překračuje limit jednoho importu. Zbývající obsah byl vynechán.',
+  'io.vector.large':
+    'Soubor je příliš velký na načtení přechodů, režimů prolnutí a měkkých masek. Prvky se vykreslí bez těchto efektů.',
+  'io.vector.picture': 'Obrázek se nepodařilo načíst a byl vynechán.',
+  'io.vector.rotated': 'Stránka je v souboru otočená. Byla importována bez otočení.',
 } satisfies Record<EnglishKey, string>

@@ -428,6 +428,10 @@ async function produce(
   const password = flagString(args, 'password')
   if (from === 'gladmusic' || to === 'gladmusic') return convertMusic(input, from, to, ctx)
   if (isViewerRoute(from, to)) return convertViewer(input, from, to, ctx)
+  if (to === 'svg' && (from === 'pdf' || from === 'ai')) {
+    const { vectorToSvg } = await import('../formats/pdf-vector')
+    return vectorToSvg(input, { pages: flagString(args, 'pages'), password, warn: ctx.warn })
+  }
   if (from === 'pdf') {
     try {
       const read = readInput(input)

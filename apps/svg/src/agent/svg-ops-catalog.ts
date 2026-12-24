@@ -895,6 +895,18 @@ export const OPS = {
     fields: { markup: text('the whole SVG document', { minLength: 1 }) },
     required: ['markup'],
   },
+  importVector: {
+    group: 'document',
+    note: 'Replace the drawing with one page of an Illustrator (.ai) or PDF file, as File › Import Illustrator or PDF does; read it again for its ids',
+    fields: {
+      file: text('"attachment:<index>" in the app, a file path on the command line', {
+        minLength: 1,
+      }),
+      page: int('1-based; the first when absent', { minimum: 1 }),
+    },
+    required: ['file'],
+    examples: ['{"op":"importVector","file":"logo.ai","page":1}'],
+  },
 } satisfies Record<string, OpDef>
 
 export type SvgOpName = keyof typeof OPS

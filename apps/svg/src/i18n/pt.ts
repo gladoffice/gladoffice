@@ -821,7 +821,6 @@ export default {
   'code.error': 'O desenho não foi alterado: {error}',
   'code.loadFailed':
     'Não foi possível carregar o editor de código. Recarregue a página para tentar novamente.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Criar máscara de opacidade',
   'menu.edit.releaseMask': 'Liberar máscara de opacidade',
   'io.lottie.maskIgnored':
@@ -841,4 +840,27 @@ export default {
   'props.maskMode': 'Máscara de opacidade',
   'props.maskMode.luminance': 'Luminância',
   'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Importar Illustrator ou PDF…',
+  'io.vector.importing': 'Importando {name}…',
+  'io.vector.imported': '{name} importado.',
+  'io.vector.importFailed': 'Não foi possível importar esse arquivo do Illustrator ou PDF.',
+  'io.vector.aiWithoutPdf':
+    'Este arquivo do Illustrator foi salvo sem conteúdo PDF. Abra-o no Illustrator e salve-o novamente com a opção “Criar arquivo compatível com PDF” ativada.',
+  'io.vector.postscript':
+    'Este é um arquivo EPS ou de uma versão do Illustrator anterior à CS, que o GladOffice não consegue ler. Salve-o como PDF ou como arquivo do Illustrator com a opção “Criar arquivo compatível com PDF” ativada.',
+  'io.vector.locked': 'Este PDF está protegido por senha. Remova a senha e importe-o novamente.',
+  'io.vector.morePages':
+    'As primeiras {count} de {total} páginas foram abertas, cada uma em sua própria aba.',
+  'io.vector.shading': 'Um sombreamento não pôde ser lido e foi omitido.',
+  'io.vector.pattern':
+    'Os preenchimentos com padrão que não eram gradientes foram omitidos. Essas formas ficaram sem preenchimento.',
+  'io.vector.mesh': 'Os gradientes de malha foram omitidos.',
+  'io.vector.mask':
+    'As máscaras suaves foram omitidas. As partes que elas esmaeciam ou recortavam são exibidas por inteiro.',
+  'io.vector.budget':
+    'O arquivo excede o limite de uma importação. O conteúdo restante foi omitido.',
+  'io.vector.large':
+    'O arquivo é grande demais para ler os gradientes, modos de mesclagem e máscaras suaves. O conteúdo é exibido sem esses efeitos.',
+  'io.vector.picture': 'Uma imagem não pôde ser lida e foi omitida.',
+  'io.vector.rotated': 'A página está girada no arquivo, mas foi importada sem rotação.',
 } satisfies Record<EnglishKey, string>

@@ -1,28 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // A page of a PDF as a picture (docs/spec/image-editor.md, Full image editor → Formats):
-// drawn by PDFium (@embedpdf/pdfium), the renderer the PDF editor loads, from the same
-// package and WebAssembly file, so the browser fetches it once for both. Loaded when a PDF
-// first opens here.
-import { init, type WrappedPdfiumModule } from '@embedpdf/pdfium'
+// drawn by PDFium, the one instance the PDF editor shares (`@gladoffice/platform/pdfium`).
+// Loaded when a PDF first opens here.
 import wasmUrl from '@embedpdf/pdfium/pdfium.wasm?url'
+import { configurePdfium, getPdfium, pdfiumSource, type Pdfium } from '@gladoffice/platform/pdfium'
 import { MAX_SIDE } from '../doc'
 import type { Pixels } from '../pixels'
 
 /** the resolution a page is drawn at */
 export const PAGE_DPI = 150
 
-let module: Promise<WrappedPdfiumModule> | undefined
-
-function pdfium(wasmBinary?: Uint8Array): Promise<WrappedPdfiumModule> {
-  module ??= init(
-    wasmBinary
-      ? { wasmBinary: wasmBinary.slice().buffer }
-      : { locateFile: (file: string) => (file.endsWith('.wasm') ? new URL(wasmUrl, document.baseURI).href : file) },
-  ).then((m) => {
-    m.PDFiumExt_Init()
-    return m
-  })
-  return module
+function pdfium(wasmBinary?: Uint8Array): Promise<Pdfium> {
+  // the PDF editor may have configured it already; a source set first is kept
+  const set = pdfiumSource()
+  if (wasmBinary) configurePdfium({ wasmBinary })
+  else if (!set.wasmUrl && !set.wasmBinary)
+    configurePdfium({ wasmUrl: new URL(wasmUrl, document.baseURI).href })
+  return getPdfium()
 }
 
 export interface PdfPages {
@@ -35,7 +29,10 @@ export interface PdfPages {
 /** a PDF's pages; `wasmBinary` where PDFium's WebAssembly cannot be fetched (tests) */
 export async function openPdf(bytes: Uint8Array, wasmBinary?: Uint8Array): Promise<PdfPages> {
   const m = await pdfium(wasmBinary)
-  const memory = () => new Uint8Array((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer)
+  const memory = () =>
+    new Uint8Array(
+      (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+    )
   const source = m.pdfium.wasmExports.malloc(bytes.length)
   memory().set(bytes, source)
   const doc = m.FPDF_LoadMemDocument64(source, bytes.length, '')
@@ -62,7 +59,8 @@ export async function openPdf(bytes: Uint8Array, wasmBinary?: Uint8Array): Promi
         const stride = m.FPDFBitmap_GetStride(bitmap)
         const heap = memory().subarray(m.FPDFBitmap_GetBuffer(bitmap))
         const data = new Uint8ClampedArray(width * height * 4)
-        for (let y = 0; y < height; y++) data.set(heap.subarray(y * stride, y * stride + width * 4), y * width * 4)
+        for (let y = 0; y < height; y++)
+          data.set(heap.subarray(y * stride, y * stride + width * 4), y * width * 4)
         return { width, height, data }
       } finally {
         m.FPDFBitmap_Destroy(bitmap)

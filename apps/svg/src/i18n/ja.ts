@@ -805,7 +805,6 @@ export default {
   'code.error': '変更されていません：{error}',
   'code.loadFailed':
     'コードエディターを読み込めませんでした。ページを再読み込みして、もう一度お試しください。',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': '不透明度マスクを作成',
   'menu.edit.releaseMask': '不透明度マスクを解除',
   'io.lottie.maskIgnored':
@@ -826,4 +825,29 @@ export default {
   'props.maskMode': '不透明度マスク',
   'props.maskMode.luminance': '輝度',
   'props.maskMode.alpha': 'アルファ',
+  'menu.file.importVector': 'IllustratorまたはPDFをインポート…',
+  'io.vector.importing': '{name}をインポート中…',
+  'io.vector.imported': '{name}をインポートしました。',
+  'io.vector.importFailed': 'このIllustratorまたはPDFファイルをインポートできません。',
+  'io.vector.aiWithoutPdf':
+    'このIllustratorファイルには、保存時にPDFデータが含まれていません。Illustratorで開き、「PDF互換ファイルを作成」をオンにして保存し直してください。',
+  'io.vector.postscript':
+    'このファイルはEPSファイルか、CSより前のバージョンのIllustratorファイルです。GladOfficeでは読み込めません。PDFとして保存するか、「PDF互換ファイルを作成」をオンにしてIllustratorファイルとして保存してください。',
+  'io.vector.locked':
+    'このPDFはパスワードで保護されています。パスワードを解除してからインポートし直してください。',
+  'io.vector.morePages':
+    '全{total}ページのうち、先頭の{count}ページをそれぞれ別のタブで開きました。',
+  'io.vector.shading': '読み込めなかったシェーディングを省略しました。',
+  'io.vector.pattern':
+    'グラデーション以外のパターン塗りを省略しました。該当する図形に塗りはありません。',
+  'io.vector.mesh': 'メッシュグラデーションを省略しました。',
+  'io.vector.mask':
+    'ソフトマスクを省略しました。マスクで薄くしたり隠したりしていた部分もすべて描画されます。',
+  'io.vector.budget':
+    'ファイルの内容が一度にインポートできる量を超えているため、残りを省略しました。',
+  'io.vector.large':
+    'ファイルが大きすぎてグラデーション、描画モード、ソフトマスクを読み込めないため、これらを適用せずに描画します。',
+  'io.vector.picture': '読み込めなかった画像を省略しました。',
+  'io.vector.rotated':
+    'ファイル内ではページが回転していますが、回転を適用せずにインポートしました。',
 } satisfies Record<EnglishKey, string>

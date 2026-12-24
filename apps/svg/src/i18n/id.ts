@@ -810,7 +810,6 @@ export default {
   'code.notApplied': 'Belum diterapkan',
   'code.error': 'Gambar tidak berubah: {error}',
   'code.loadFailed': 'Editor kode tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Buat masker opasitas',
   'menu.edit.releaseMask': 'Lepaskan masker opasitas',
   'io.lottie.maskIgnored':
@@ -831,4 +830,27 @@ export default {
   'props.maskMode': 'Masker opasitas',
   'props.maskMode.luminance': 'Luminans',
   'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Impor file Illustrator atau PDF…',
+  'io.vector.importing': 'Mengimpor {name}…',
+  'io.vector.imported': '{name} telah diimpor.',
+  'io.vector.importFailed': 'Tidak dapat mengimpor file Illustrator atau PDF tersebut.',
+  'io.vector.aiWithoutPdf':
+    'File Illustrator ini disimpan tanpa konten PDF. Buka di Illustrator dan simpan kembali dengan opsi “Create PDF Compatible File” diaktifkan.',
+  'io.vector.postscript':
+    'Ini file EPS atau file Illustrator dari sebelum versi CS, sehingga tidak dapat dibaca GladOffice. Simpan sebagai PDF atau sebagai file Illustrator dengan opsi “Create PDF Compatible File” diaktifkan.',
+  'io.vector.locked':
+    'PDF ini terkunci dengan kata sandi. Hapus kata sandinya, lalu impor kembali.',
+  'io.vector.morePages':
+    'Membuka {count} halaman pertama dari total {total} halaman, masing-masing di tab tersendiri.',
+  'io.vector.shading': 'Satu arsiran yang tidak dapat dibaca tidak disertakan.',
+  'io.vector.pattern':
+    'Isian pola selain gradien tidak disertakan; bentuk-bentuk tersebut tidak memiliki isian.',
+  'io.vector.mesh': 'Gradien jala tidak disertakan.',
+  'io.vector.mask':
+    'Masker lembut tidak disertakan; bagian yang dipudarkan atau dipotong oleh masker tetap digambar utuh.',
+  'io.vector.budget': 'Isi file melebihi batas untuk sekali impor; sisanya tidak disertakan.',
+  'io.vector.large':
+    'File terlalu besar untuk membaca gradien, mode paduan, dan masker lembut; gambar ditampilkan tanpa efek tersebut.',
+  'io.vector.picture': 'Satu gambar tidak dapat dibaca dan tidak disertakan.',
+  'io.vector.rotated': 'Halaman diputar dalam file; halaman diimpor tanpa rotasi.',
 } satisfies Record<EnglishKey, string>

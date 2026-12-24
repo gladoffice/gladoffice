@@ -52,6 +52,8 @@ describe('file routing', () => {
     ['Libre.ods', 'sheets'],
     ['Scan.PDF', 'pdf'],
     ['Poster.GLAD', 'design'],
+    // svg-editor.md, Import of .ai and PDF
+    ['Logo.ai', 'svg'],
   ])('routes %s to %s', (name, kind) => expect(fileKind(name)).toBe(kind))
   it('uses a supported MIME type when an extension is absent', () => {
     expect(fileKind('download', 'application/pdf')).toBe('pdf')
@@ -371,7 +373,7 @@ describe('Home categories', () => {
       web: '.glad',
       movie: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc .xml',
-      svg: '.svg .lottie .json',
+      svg: '.svg .ai .lottie .json',
       audio: '.mp3 .wav .m4a .flac .ogg .aac .opus .gladaudio .mp4 .webm .mov .m4v',
       scene3d: '.glb .gltf .obj .stl',
     })

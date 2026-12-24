@@ -754,7 +754,6 @@ export default {
   'code.notApplied': '未应用',
   'code.error': '未做任何更改：{error}',
   'code.loadFailed': '无法加载代码编辑器。请刷新页面后重试。',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': '创建不透明度蒙版',
   'menu.edit.releaseMask': '释放不透明度蒙版',
   'io.lottie.maskIgnored': '当前支持的Lottie功能不包括不透明度蒙版，相关图层已按无蒙版状态导出。',
@@ -771,4 +770,22 @@ export default {
   'props.maskMode': '不透明度蒙版',
   'props.maskMode.luminance': '亮度',
   'props.maskMode.alpha': 'Alpha通道',
+  'menu.file.importVector': '导入Illustrator或PDF…',
+  'io.vector.importing': '正在导入{name}…',
+  'io.vector.imported': '已导入{name}。',
+  'io.vector.importFailed': '无法导入该Illustrator或PDF文件。',
+  'io.vector.aiWithoutPdf':
+    '此Illustrator文件保存时未包含PDF内容。请在Illustrator中打开，勾选“创建PDF兼容文件”后重新保存。',
+  'io.vector.postscript':
+    '这是EPS文件或CS之前版本的Illustrator文件，GladOffice无法读取。请将其另存为PDF，或勾选“创建PDF兼容文件”后另存为Illustrator文件。',
+  'io.vector.locked': '此PDF受密码保护。请移除密码后重新导入。',
+  'io.vector.morePages': '已打开共{total}页中的前{count}页，每页各占一个选项卡。',
+  'io.vector.shading': '已略过一处无法读取的着色。',
+  'io.vector.pattern': '已略过渐变以外的图案填充；相应形状不带填充。',
+  'io.vector.mesh': '已略过网格渐变。',
+  'io.vector.mask': '已略过软蒙版；原本被淡化或遮去的内容会完整绘制。',
+  'io.vector.budget': '文件的内容超出单次可导入的上限，其余内容已略过。',
+  'io.vector.large': '文件过大，无法读取渐变、混合模式和软蒙版；绘制时不应用这些效果。',
+  'io.vector.picture': '已略过一张无法读取的图片。',
+  'io.vector.rotated': '此页在文件中已旋转，导入时未应用旋转。',
 } satisfies Record<EnglishKey, string>

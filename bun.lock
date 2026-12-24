@@ -440,6 +440,7 @@
       "name": "@gladoffice/svg",
       "version": "0.1.0",
       "dependencies": {
+        "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/artboard": "*",
         "@gladoffice/code": "*",
         "@gladoffice/cutout": "*",
@@ -447,6 +448,8 @@
         "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
+        "@gladoffice/pdf-vector": "*",
+        "@gladoffice/pdf2docx": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/trace-wasm": "*",
         "@gladoffice/ui": "*",
@@ -693,6 +696,7 @@
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf": "*",
         "@gladoffice/pdf-text": "*",
+        "@gladoffice/pdf-vector": "*",
         "@gladoffice/pdf2docx": "*",
         "@gladoffice/pipelines": "*",
         "@gladoffice/platform": "*",
@@ -1188,6 +1192,20 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/pdf-vector": {
+      "name": "@gladoffice/pdf-vector",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/pdf2docx": "*",
+        "@gladoffice/platform": "*",
+        "pdf-lib": "^1.17.1",
+      },
+      "devDependencies": {
+        "@embedpdf/pdfium": "^2.15.0",
+        "typescript": "~6.0.3",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/pdf2docx": {
       "name": "@gladoffice/pdf2docx",
       "version": "0.1.0",
@@ -1223,6 +1241,7 @@
       "name": "@gladoffice/platform",
       "version": "0.1.0",
       "dependencies": {
+        "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/agent-core": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
@@ -2159,6 +2178,8 @@
     "@gladoffice/pdf": ["@gladoffice/pdf@workspace:apps/pdf"],
 
     "@gladoffice/pdf-text": ["@gladoffice/pdf-text@workspace:packages/pdf-text"],
+
+    "@gladoffice/pdf-vector": ["@gladoffice/pdf-vector@workspace:packages/pdf-vector"],
 
     "@gladoffice/pdf2docx": ["@gladoffice/pdf2docx@workspace:packages/pdf2docx"],
 

@@ -6,6 +6,7 @@ export const en = {
   'menu.view': 'View',
   'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'Import Lottie…',
+  'menu.file.importVector': 'Import Illustrator or PDF…',
   'menu.file.export': 'Export…',
   'menu.edit.undo': 'Undo',
   'menu.edit.redo': 'Redo',
@@ -469,6 +470,26 @@ export const en = {
 
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
+  'io.vector.importing': 'Importing {name}…',
+  'io.vector.imported': '{name} imported.',
+  'io.vector.importFailed': 'Unable to import that Illustrator or PDF file.',
+  'io.vector.aiWithoutPdf':
+    'This Illustrator file was saved without PDF content. Open it in Illustrator and save it again with “Create PDF Compatible File” turned on.',
+  'io.vector.postscript':
+    'This is an EPS file or an Illustrator file from before CS, which GladOffice cannot read. Save it as PDF, or as an Illustrator file with “Create PDF Compatible File” turned on.',
+  'io.vector.locked':
+    'This PDF is locked with a password. Remove the password and import it again.',
+  'io.vector.morePages': 'Opened the first {count} of {total} pages, each in its own tab.',
+  'io.vector.shading': 'A shading that could not be read was left out.',
+  'io.vector.pattern':
+    'Pattern fills other than gradients were left out; those shapes have no fill.',
+  'io.vector.mesh': 'Mesh gradients were left out.',
+  'io.vector.mask': 'Soft masks were left out; what they faded or cut out is drawn whole.',
+  'io.vector.budget': 'The file holds more than one import takes; the rest was left out.',
+  'io.vector.large':
+    'The file is too large to read its gradients, blend modes and soft masks; they are drawn plain.',
+  'io.vector.picture': 'A picture could not be read and was left out.',
+  'io.vector.rotated': 'The page is turned in the file; it was imported unturned.',
   'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': 'Imported Lottie',

@@ -57,7 +57,8 @@ Alpha ships it on, with no Preview label. With it off:
   action **New SVG Vector**, description "Vector drawings, icons and animations", untitled
   name "Untitled drawing";
   a new file is `Untitled.svg`, a blank 800 × 600 artboard.
-- **Home:** an SVG card that opens `.svg .lottie .json` (Lottie through File › Import
+- **Home:** an SVG card that opens `.svg .ai .lottie .json` (`.ai` as new
+  drawings, Import of .ai and PDF; Lottie through File › Import
   Lottie…, `imports` in the shell registry, never routed by the shell), saves `.svg` and
   exports `.png .pdf .json .lottie .mp4 .webm .gif .apng .webp` (shell.md, Format bubbles; owner
   decisions, 2026-11-12 and 2026-11-24; `.apng .webp` in Beta), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
@@ -1788,6 +1789,168 @@ warning. Nothing is fetched: an image whose data is not inside the file is left 
   `gradient fills and strokes import as linear and radial gradients`,
   `a gradient exports as a Lottie gradient and imports back`,
   `every corpus file imports, draws as a player draws it and round-trips`.
+
+## Import of .ai and PDF
+
+Beta (owner, 2026-11-14; TODO.md, Vector editor: import Illustrator `.ai`, PDF and maybe
+EPS). File › Import Illustrator or PDF… reads an Illustrator `.ai` or a PDF into editable
+layers. An `.ai` from Illustrator CS on, saved with "Create PDF Compatible File" (the
+default), holds a whole PDF; that PDF is what is read, with PDFium, so the same code opens
+a PDF's vector art. One importer, `@gladoffice/pdf-vector` (core: no browser, no UI), turns
+each page into SVG, which the editor imports as any SVG; the editor, `gladoffice convert`
+and the MCP `convert` tool all call it. It reuses pdf2docx's document loader (through
+pdf2docx's root entry, as pdf2docx exports no loader subpath and stays as upstream has it)
+and `@gladoffice/platform`'s PNG writer and base64. PDFium's API says nothing of patterns,
+shadings or blend modes, so the page's content streams are also read with pdf-lib, into one
+paint event per object PDFium makes, paired in order by kind; a file pdf-lib cannot read
+still imports, without those.
+
+- **Pages.** The editor has one artboard per drawing, so each page (Illustrator: each
+  artboard, which its PDF writes as a page) opens as a drawing in its own tab, named after
+  the file with the page number (`logo 2.svg`), the size of its crop box (media box when it
+  has none). At most ten open at once; a longer file opens its first ten with a note saying
+  so (the CLI's `--pages n` writes any one page). A host that cannot open tabs (the editor
+  embedded alone) replaces the drawing in its one tab with the first page, as one undoable
+  step. No choice dialog: none is needed for the
+  usual one-artboard file, and closing extra tabs is the choice.
+- **Paths:** each path object becomes a `<path>`: moves, lines and cubic curves, closed
+  where the PDF closes them, in the page's space (y down, origin at the crop box's top left;
+  the object's and its forms' matrices applied to the points). Fill colour and opacity
+  (`fill-opacity`), the even-odd rule (`fill-rule="evenodd"`), stroke colour, opacity,
+  width, caps, joins and dashes (`stroke-dasharray`, `stroke-dashoffset`), widths and dashes
+  scaled with the drawing; a zero width is 1. A path that neither fills nor strokes is
+  only a clip and is left out.
+- **Text:** a text object whose font GladOffice draws as itself (a hosted family, a
+  metric-compatible face, or an Office name one stands in for: `drawsAsItself`,
+  `@gladoffice/fonts/hosted`) stays text: its string, family, size, weight, italic and fill,
+  placed by `x`/`y` or by a `transform` when it is turned, slanted or mirrored. Any other
+  text becomes outlines, one path per text object from PDFium's glyph outlines at each
+  character's origin, so the drawing looks as it did (Illustrator's text is mostly in Adobe
+  fonts GladOffice does not have). Invisible text (render mode 3, OCR layers) is left out.
+- **Pictures:** each image object becomes an `<image>` of a PNG `data:` URL at its own
+  pixel size (at most 16 megapixels, scaled down past that), its masks applied, placed by
+  its matrix, and with its fill opacity (ExtGState `ca`) as `opacity`.
+- **Gradients:** an axial or radial shading (types 2 and 3), whether a pattern fills or
+  strokes with it or `sh` paints it, becomes a `linearGradient` or `radialGradient` in user
+  space, its points placed by the pattern's matrix (the model has no `gradientTransform`, so
+  a skewed gradient is approximated; a radial start circle's radius is dropped, its centre
+  becomes the focal point). Stops are sampled from the shading's function (exponential,
+  stitching and sampled functions; RGB, grey, CMYK by the plain device formula, ICC by its
+  component count, spot colours through their tint transform). `sh` paints a page-sized
+  rectangle under the object's clip. A pattern fill PDFium reads as white or grey is never
+  painted solid: a tiling pattern or a shading that is no gradient here leaves the shape
+  unfilled with `io.vector.pattern`; a mesh (types 4–7) with `io.vector.mesh`.
+- **Blend modes:** an ExtGState blend mode (`BM`) becomes the object's `mix-blend-mode`
+  (svg-effects.md, Blend modes); Normal and unknown modes add nothing.
+- **Budget:** one import (all its pages) converts at most 100,000 objects and 64 megapixels
+  of pictures (`DEFAULT_BUDGET`); past it the rest of the file is left out with
+  `io.vector.budget`; so are path segments, gradient stops, dashes and text characters
+  past 5 million together (`parts`), as one form drawn many times could write a drawing
+  without a limit. The editor runs the conversion in a worker it can stop. A file over
+  100 MB (`paintMegabytes`) is drawn by PDFium alone, without its gradients, blend modes,
+  soft mask notes and picture opacity, with `io.vector.large`: reading them parses and copies
+  the whole file before any budget can stop it. So is a page past 64 million characters of
+  decoded content, all pages together (`paintCharacters`: every stream's decoded bytes, a
+  form's each time it is drawn, and 100 per paint event, saved state and function); a stream
+  stops decoding there.
+- **Clipping paths** become clipping groups (`<g clip-path>`, svg-effects.md, Clipping),
+  one per clip path of the object, nested; a rectangle around the whole page (the artboard
+  clip Illustrator puts on everything) is left out.
+- **Groups:** a form XObject (Illustrator's groups, placed art) becomes a group.
+- **Left out, with a note** (once per kind per import): a shading the content streams do not
+  explain (`io.vector.shading`), other patterns (`io.vector.pattern`), meshes
+  (`io.vector.mesh`), a picture PDFium cannot read (`io.vector.picture`), a page's rotation
+  (`io.vector.rotated`), what is past the budget (`io.vector.budget`), soft masks
+  (`io.vector.mask`: an ExtGState `SMask`, luminosity or alpha, is not imported as an
+  opacity mask yet, so what it faded or cut out is drawn whole; `/None` turns it off). Not kept: Illustrator's live effects and symbols (they arrive as the PDF draws
+  them), Acrobat layers (the objects arrive, the layers do not), knockout and isolated groups.
+- **Files that cannot be read**, each with its message: an `.ai` saved without "Create PDF
+  Compatible File" (its only page says it "was saved without PDF Content"): re-save it with
+  that option (`io.vector.aiWithoutPdf`); an EPS or an `.ai` from before CS (PostScript;
+  the only interpreter, Ghostscript, is AGPL): save it as PDF or as a PDF-compatible `.ai`
+  (`io.vector.postscript`); a PDF locked with a password (`io.vector.locked`); anything
+  else (`io.vector.importFailed`). There is no `.ai` export: Illustrator opens our SVG and
+  PDF.
+- **CLI and MCP:** `gladoffice convert x.ai --to svg` and `convert x.pdf --to svg` write one
+  page's SVG, the first or `--pages n`; a range is refused (an SVG holds one page). The
+  notes are warnings; `detail` has `page`, `pages` and `warnings`. The MCP `convert` tool
+  takes the same `to` and `pages`. A file that cannot be read exits with the same reason as
+  above (`import_error`: `ai-without-pdf`, `postscript`, `not-pdf`).
+- **Loading and Cancel:** each import runs in a worker of its own (`io/vector-worker.ts`),
+  which loads the importer and PDFium (the build's own `pdfium.wasm`, no outside request,
+  through the one loader the PDF editor, the image editor and the CLI share,
+  `@gladoffice/platform/pdfium`),
+  so a large file never holds up the editor. While it runs a toast says "Importing
+  <name>…" with a Cancel button; Cancel terminates the worker and nothing opens. When it
+  ends, the notes (or "<name> imported.") replace that toast.
+- **From Home and by drop:** an `.ai` opened from Home, from the file list or dropped opens
+  in SVG Vector (`.ai` is an open-only format of the SVG kind: the Home card lists it,
+  nothing saves it). Its first page becomes the tab's drawing, the others open in tabs of
+  their own as above; the tab is named and saves as a new `.svg`, never over the `.ai`.
+  Closing the tab stops the import. What the user draws in the tab while it runs stays: every
+  page then opens in a tab of its own. A PDF
+  still opens in the PDF editor; File › Import Illustrator or PDF… reads one as art.
+- **Assistant:** svg_apply's `importVector` `{file: "attachment:<index>", page?}` (1-based,
+  the first when absent) replaces the drawing with that page as one undoable step, as
+  importLottie does; the notes are its warnings (`vector_import`), and a file that cannot be
+  read is the op's failure, with the message above. The app reads the page in the import
+  worker; `gladoffice svg apply` reads a local `file` path and hands `applySvgOps` the same
+  page reader on its own PDFium.
+- Acceptance (editor): `Cancel on the importing toast stops the import and opens nothing`,
+  `an .ai the shell opens fills this tab with its first page and opens the rest`,
+  `an .ai import whose tab closes stops and opens nothing`,
+  `an .ai the shell opens keeps what was drawn meanwhile and opens every page in a tab`
+  (`utils/vector-import.test.ts`), `the pages asked for are the ones converted`
+  (`io/vector-file.test.ts`), `an .ai opens as a new drawing that saves as .svg, never over
+the .ai` (`mount-ai.test.ts`), `routes Logo.ai to svg` (`apps/web/tests/file-kind.test.ts`);
+  assistant: `replaces the drawing with the page asked for, keeping its name; later ops edit
+it`, `a file it cannot read, a missing page or no reader is a message, and nothing
+changes` (`agent/vector-op.test.ts`), `importVector replaces the drawing with a page of an
+attached .ai in one undo step` (`agent/surface.test.ts`), `svg apply importVector replaces
+the drawing with a page of an .ai` (`packages/cli/tests/svg.test.ts`); E2E
+  (`e2e/web/svg-import-vector.spec.ts`): `File › Import Illustrator or PDF opens each page in
+its own tab`, `an .ai dropped on Home opens in SVG Vector`.
+- Later: Acrobat layers as groups, soft masks as opacity masks (svg-effects.md, Opacity
+  masks).
+- Acceptance (`packages/pdf-vector/tests/convert.test.ts`):
+  `a filled path keeps its colour, its curves and the page size, y down`,
+  `a stroke keeps its width, caps, joins, dashes and colour`,
+  `an even-odd fill keeps its rule and a scaled drawing scales its stroke`,
+  `fill and stroke opacity become fill-opacity and stroke-opacity`,
+  `a clipping path becomes a clip group around what it clips`,
+  `a clip around the whole page is left out`,
+  `text in a font the editor has stays text in its font, size and colour`,
+  `turned text keeps its turn as a transform`,
+  `text in a font the editor lacks becomes outlines where the glyphs are`,
+  `invisible text is left out`,
+  `an embedded picture keeps its pixels, transparency and place`,
+  `an axial pattern fill becomes a linear gradient placed by the pattern matrix`,
+  `a shading painted with sh becomes a gradient box under its clip`,
+  `a tiling pattern or a mesh fill is left out with its note, never painted solid`,
+  `a blend mode and a picture opacity are kept`,
+  `a soft mask is noted and its object kept whole; SMask None turns it off`,
+  `one import stops at its budget and notes what is left out`,
+  `a file past the paint budget is drawn by PDFium alone and noted`,
+  `segments, stops and text past the budget are left out and noted`,
+  `forms that multiply end at the paint work, and the page is drawn plain and noted`,
+  `a stream that expands past the paint work stops there`,
+  `a colour space that names itself leaves its gradient out`,
+  `many inline pictures are read in one pass`,
+  `an operator PDFium draws nothing for does not move later effects onto other objects`,
+  `a form XObject starts from the graphics state at its Do: opacity and pattern`,
+  `every page becomes its own drawing, or the listed ones`,
+  `an .ai saved without PDF content asks to re-save it with Create PDF Compatible File`,
+  `an EPS or a pre-CS .ai is refused as PostScript`,
+  `a PDF-compatible .ai opens without its artboard clip and keeps its drawing` (a 1 KB
+  hand-written `.ai`, `tests/fixtures/artboard.ai`: Illustrator's PieceInfo with an
+  AIPrivateData stub), `an .ai with PDF content opens like a PDF`,
+  `a damaged PDF throws the PDF load error`; the editor (`io/vector-file.test.ts`):
+  `paths, text and clipping paths become editable layers`,
+  `every page opens as its own drawing, at most ten at once`,
+  `an .ai without PDF content and a PostScript file say why`; the CLI
+  (`packages/cli/tests/pdf-vector.test.ts`, and the `pdf→svg`, `ai→svg` rows of
+  `conversion-matrix.test.ts`): `--pages picks the page an SVG holds`,
+  `a page range or a missing page is refused`, `MCP's convert turns an .ai into SVG`.
 
 ## AI
 

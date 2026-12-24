@@ -63,7 +63,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'html',
       },
       { key: 'exact', kind: 'boolean', description: '.glad→html: auto layout fixed' },
-      { key: 'pages', description: '.glad/.pptx: range 1-3,5' },
+      { key: 'pages', description: '.glad/.pptx: range 1-3,5; .ai/.pdf→svg: one page' },
       { key: 'transparent', kind: 'boolean', description: '.glad/.pptx→png' },
       {
         key: 'seconds_per_page',

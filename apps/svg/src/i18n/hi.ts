@@ -809,7 +809,6 @@ export default {
   'code.notApplied': 'बदलाव लागू नहीं हुए',
   'code.error': 'कुछ नहीं बदला: {error}',
   'code.loadFailed': 'कोड एडिटर लोड नहीं हो सका। फिर कोशिश करने के लिए पेज रीलोड करें।',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'अपारदर्शिता मास्क बनाएँ',
   'menu.edit.releaseMask': 'अपारदर्शिता मास्क अलग करें',
   'io.lottie.maskIgnored':
@@ -829,4 +828,26 @@ export default {
   'props.maskMode': 'अपारदर्शिता मास्क',
   'props.maskMode.luminance': 'ल्यूमिनेंस',
   'props.maskMode.alpha': 'ऐल्फ़ा',
+  'menu.file.importVector': 'Illustrator या PDF आयात करें…',
+  'io.vector.importing': '{name} आयात हो रहा है…',
+  'io.vector.imported': '{name} आयात किया गया।',
+  'io.vector.importFailed': 'वह Illustrator या PDF फ़ाइल आयात नहीं हो सकी।',
+  'io.vector.aiWithoutPdf':
+    'यह Illustrator फ़ाइल PDF सामग्री के बिना सहेजी गई थी। इसे Illustrator में खोलें और “PDF के साथ संगत फ़ाइल बनाएँ” विकल्प चालू करके फिर से सहेजें।',
+  'io.vector.postscript':
+    'यह EPS फ़ाइल है या CS से पुराने Illustrator संस्करण की फ़ाइल है, जिसे GladOffice नहीं पढ़ सकता। इसे PDF के रूप में सहेजें, या “PDF के साथ संगत फ़ाइल बनाएँ” विकल्प चालू करके Illustrator फ़ाइल के रूप में सहेजें।',
+  'io.vector.locked': 'यह PDF पासवर्ड से लॉक है। पासवर्ड हटाकर इसे फिर से आयात करें।',
+  'io.vector.morePages': 'कुल {total} में से पहले {count} पृष्ठ खुले, हर पृष्ठ अलग टैब में।',
+  'io.vector.shading': 'जो शेडिंग पढ़ी नहीं जा सकी, उसे छोड़ दिया गया।',
+  'io.vector.pattern':
+    'ग्रेडिएंट के अलावा पैटर्न फ़िल छोड़ दिए गए। उन आकृतियों में कोई फ़िल नहीं है।',
+  'io.vector.mesh': 'मेश ग्रेडिएंट छोड़ दिए गए।',
+  'io.vector.mask':
+    'सॉफ़्ट मास्क छोड़ दिए गए। जिन हिस्सों को उन्होंने ज़्यादा पारदर्शी बनाया या छिपाया था, वे अब पूरे दिखते हैं।',
+  'io.vector.budget':
+    'फ़ाइल की सामग्री एक बार में आयात की जा सकने वाली सीमा से ज़्यादा है। बाकी सामग्री छोड़ दी गई।',
+  'io.vector.large':
+    'फ़ाइल इतनी बड़ी है कि उसके ग्रेडिएंट, ब्लेंड मोड और सॉफ़्ट मास्क पढ़े नहीं जा सकते। सामग्री इन प्रभावों के बिना दिखाई गई है।',
+  'io.vector.picture': 'एक इमेज पढ़ी नहीं जा सकी, इसलिए उसे छोड़ दिया गया।',
+  'io.vector.rotated': 'फ़ाइल में पृष्ठ घूमा हुआ है। उसे बिना घुमाए आयात किया गया।',
 } satisfies Record<EnglishKey, string>

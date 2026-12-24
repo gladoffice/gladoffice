@@ -74,7 +74,7 @@ import { shapeFromOp, updateShape, type ShapeKit } from './shape-ops'
 import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
 import { setInfo } from './info-op'
 import { traceImageOp, type Traced } from './trace-op'
-import { importLottieOp, type Imported } from './lottie-op'
+import { importedOp, type Imported } from './lottie-op'
 import { replaceMarkupOp, type MarkupReader } from './markup-op'
 
 export interface Context {
@@ -83,8 +83,8 @@ export interface Context {
   shapes?: ShapeKit
   /** a traceImage op's trace (trace-op.ts, traceBatch) */
   traced?: Traced
-  /** an importLottie op's drawing (lottie-op.ts, lottieBatch) */
-  lottie?: Imported
+  /** an importLottie or importVector op's drawing (lottie-op.ts, vector-op.ts) */
+  imported?: Imported
   /** replaceMarkup's reader (markup-op.ts, markupReader) */
   markup?: MarkupReader
   created: string[]
@@ -958,7 +958,8 @@ export const APPLY = {
     }
   },
   setDocumentInfo: (project, op) => setInfo(project, op),
-  importLottie: importLottieOp,
+  importLottie: importedOp('lottie_import'),
+  importVector: importedOp('vector_import'),
   replaceMarkup: replaceMarkupOp,
   ...ASSET_APPLY,
 } satisfies Partial<Record<SvgOpName, Apply>>

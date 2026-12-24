@@ -183,6 +183,19 @@
       "status": "covered"
     },
     {
+      "id": "menu.file.importVector",
+      "label": "Import Illustrator or PDF…",
+      "surface": "file",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/utils/vector-import.test.ts › File › Import Illustrator or PDF opens each page in its own tab",
+        "apps/svg/src/utils/vector-import.test.ts › an .ai without PDF content shows why and opens nothing",
+        "apps/svg/src/utils/vector-import.test.ts › Cancel on the importing toast stops the import and opens nothing",
+        "e2e/web/svg-import-vector.spec.ts › File › Import Illustrator or PDF opens each page in its own tab"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "menu.file.export",
       "label": "Export…",
       "surface": "file",
@@ -3223,6 +3236,19 @@
         "apps/svg/src/agent/markup-op.test.ts › replaces the drawing as Code mode's Apply does",
         "apps/svg/src/agent/markup-op.test.ts › rejects markup that does not parse",
         "packages/cli/tests/svg.test.ts › svg apply replaceMarkup replaces the drawing headless, as Code mode's Apply does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.importVector",
+      "label": "importVector",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/vector-op.test.ts › replaces the drawing with the page asked for, keeping its name; later ops edit it",
+        "apps/svg/src/agent/vector-op.test.ts › a file it cannot read, a missing page or no reader is a message, and nothing changes",
+        "apps/svg/src/agent/surface.test.ts › importVector replaces the drawing with a page of an attached .ai in one undo step",
+        "packages/cli/tests/svg.test.ts › svg apply importVector replaces the drawing with a page of an .ai"
       ],
       "status": "covered"
     },

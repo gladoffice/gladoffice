@@ -55,6 +55,7 @@ const CORE = [
   'model-library',
   'music-core',
   'ooxml-repair',
+  'pdf-vector',
   'pipelines',
   'scene3d-core',
   'sheets-core',

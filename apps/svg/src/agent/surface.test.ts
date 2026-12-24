@@ -27,6 +27,18 @@ vi.mock('./shape-ops', async (original) => {
   }
 })
 
+// jsdom has no module workers: importVector's pages are read in the test, PDFium from disk
+vi.mock('../io/vector-run', async () => {
+  const [{ vectorDrawings }, { testPdfium }] = await Promise.all([
+    import('../io/vector-file'),
+    import('../io/vector-testing'),
+  ])
+  return {
+    runVectorImport: async (request: { bytes: Uint8Array; name: string; pages?: number[] }) =>
+      vectorDrawings(await testPdfium(), request.bytes, request.name, request.pages),
+  }
+})
+
 function setup(options: Partial<SvgSurfaceOptions> = {}) {
   const editor = new Editor({ project: createBlankProject() })
   const surface = createSvgAgentSurface({ editor, ...options })
@@ -397,6 +409,21 @@ describe('svg agent and attached pictures', () => {
     })
     expect(result.isError, result.output).toBeFalsy()
     expect(editor.document.project).toMatchObject({ width: 320, height: 240, name: before.name })
+    editor.document.undo()
+    expect(editor.document.project).toBe(before)
+  })
+
+  it('importVector replaces the drawing with a page of an attached .ai in one undo step', async () => {
+    const { testPdf } = await import('../io/vector-testing')
+    files.c = { name: 'logo.ai', bytes: await testPdf('0 0 10 10 re f', '1 0 0 rg 0 0 50 50 re f') }
+    const { editor, begin, call } = attached('r', ['c'])
+    await begin()
+    const before = editor.document.project
+    const result = await call('r', 'svg_apply', {
+      ops: [{ op: 'importVector', file: 'attachment:0', page: 2 }],
+    })
+    expect(result.isError, result.output).toBeFalsy()
+    expect(editor.document.project).toMatchObject({ width: 200, height: 100, name: before.name })
     editor.document.undo()
     expect(editor.document.project).toBe(before)
   })

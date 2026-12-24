@@ -821,7 +821,6 @@ export default {
   'code.error': 'No se modificó el dibujo: {error}',
   'code.loadFailed':
     'No se pudo cargar el editor de código. Recarga la página para volver a intentarlo.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Crear máscara de opacidad',
   'menu.edit.releaseMask': 'Soltar máscara de opacidad',
   'io.lottie.maskIgnored':
@@ -841,4 +840,28 @@ export default {
   'props.maskMode': 'Máscara de opacidad',
   'props.maskMode.luminance': 'Luminancia',
   'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Importar archivo de Illustrator o PDF…',
+  'io.vector.importing': 'Importando {name}…',
+  'io.vector.imported': 'Se importó {name}.',
+  'io.vector.importFailed': 'No se pudo importar ese archivo de Illustrator o PDF.',
+  'io.vector.aiWithoutPdf':
+    'Este archivo de Illustrator se guardó sin contenido PDF. Ábrelo en Illustrator y vuelve a guardarlo con «Crear archivo compatible con PDF» activado.',
+  'io.vector.postscript':
+    'Es un archivo EPS o de una versión de Illustrator anterior a CS y GladOffice no puede leerlo. Guárdalo como PDF o como archivo de Illustrator con «Crear archivo compatible con PDF» activado.',
+  'io.vector.locked':
+    'Este PDF está protegido con contraseña. Quita la contraseña y vuelve a importarlo.',
+  'io.vector.morePages':
+    'Se abrieron las primeras {count} de {total} páginas, cada una en su propia pestaña.',
+  'io.vector.shading': 'Se omitió un sombreado que no se pudo leer.',
+  'io.vector.pattern':
+    'Se omitieron los rellenos de motivo que no eran degradados. Esas formas no tienen relleno.',
+  'io.vector.mesh': 'Se omitieron los degradados de malla.',
+  'io.vector.mask':
+    'Se omitieron las máscaras suaves. El contenido que atenuaban o recortaban se dibuja entero.',
+  'io.vector.budget':
+    'El archivo supera el límite de importación. Se omitió el contenido sobrante.',
+  'io.vector.large':
+    'El archivo es demasiado grande para leer sus degradados, modos de fusión y máscaras suaves. El dibujo se muestra sin esos efectos.',
+  'io.vector.picture': 'Se omitió una imagen que no se pudo leer.',
+  'io.vector.rotated': 'La página está girada en el archivo, pero se importó sin girar.',
 } satisfies Record<EnglishKey, string>

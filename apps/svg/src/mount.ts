@@ -17,7 +17,7 @@ import { createBlankProject } from './model/factories'
 import { Editor as SvgEditor } from './store/editor.svelte'
 import { insertLibraryItem } from './store/insert-asset'
 import { enterMode } from './store/mode'
-import { importLottieDocument, openSvgText } from './utils/file-operations'
+import { importLottieDocument, openSvgText, openVectorFile } from './utils/file-operations'
 import './styles/theme.css'
 import './styles/global.css'
 
@@ -100,6 +100,14 @@ export async function mountEditor(
   })
   await editor.setLang(context.lang)
 
+  // an Illustrator file the shell routed here becomes a new drawing per artboard, saved as
+  // .svg, never over the .ai (svg-editor.md, Import of .ai and PDF)
+  const illustrator = original && /\.ai$/i.test(original.name) ? original : undefined
+  if (illustrator) {
+    original = undefined
+    name = illustrator.name.replace(/\.ai$/i, '.svg')
+    tabName = name.replace(/\.svg$/i, '')
+  }
   if (original) {
     const decoded = decodeText(original.bytes)
     if (!decoded) throw new Error(editor.t('toast.openFailed'))
@@ -122,6 +130,11 @@ export async function mountEditor(
     },
   })
   context.onTitle(name)
+  const closed = new AbortController()
+  if (illustrator) {
+    context.onSaveAsFirst?.()
+    void openVectorFile(editor, illustrator.bytes, illustrator.name, closed.signal)
+  }
 
   // The agent surface exists only for a shell-minted mount session; it loads when the dock
   // first asks (docs/spec/svg-editor.md, AI). The editor adds no AI control of its own.
@@ -222,6 +235,7 @@ export async function mountEditor(
       }
     },
     dispose() {
+      closed.abort()
       agent?.dispose()
       editor.document.onEdit = null
       void unmount(app)

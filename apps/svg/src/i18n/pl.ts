@@ -825,7 +825,6 @@ export default {
   'code.notApplied': 'Nie zastosowano',
   'code.error': 'Nic się nie zmieniło: {error}',
   'code.loadFailed': 'Nie udało się wczytać edytora kodu. Odśwież stronę, aby spróbować ponownie.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Utwórz maskę krycia',
   'menu.edit.releaseMask': 'Usuń maskę krycia',
   'io.lottie.maskIgnored':
@@ -845,4 +844,25 @@ export default {
   'props.maskMode': 'Maska krycia',
   'props.maskMode.luminance': 'Luminancja',
   'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Importuj plik Illustrator lub PDF…',
+  'io.vector.importing': 'Importowanie pliku {name}…',
+  'io.vector.imported': 'Zaimportowano plik {name}.',
+  'io.vector.importFailed': 'Nie można zaimportować tego pliku Illustrator ani PDF.',
+  'io.vector.aiWithoutPdf':
+    'Ten plik Illustrator zapisano bez zawartości PDF. Otwórz go w Illustrator i zapisz ponownie z włączoną opcją „Utwórz plik zgodny z PDF”.',
+  'io.vector.postscript':
+    'Ten plik ma format EPS albo pochodzi z wersji Illustrator sprzed CS. GladOffice nie może go odczytać. Zapisz go jako PDF lub jako plik Illustrator z włączoną opcją „Utwórz plik zgodny z PDF”.',
+  'io.vector.locked': 'Ten plik PDF jest zabezpieczony hasłem. Usuń hasło i ponów import.',
+  'io.vector.morePages': 'Otwarto pierwsze strony: {count} z {total}, każdą na osobnej karcie.',
+  'io.vector.shading': 'Pominięto cieniowanie, którego nie udało się odczytać.',
+  'io.vector.pattern':
+    'Pominięto wypełnienia wzorami inne niż gradienty. Te kształty nie mają wypełnienia.',
+  'io.vector.mesh': 'Pominięto gradienty siatkowe.',
+  'io.vector.mask':
+    'Pominięto maski miękkie. Części, którym zmniejszały krycie lub które wycinały, są wyświetlane w całości.',
+  'io.vector.budget': 'Plik przekracza limit pojedynczego importu. Pozostałą zawartość pominięto.',
+  'io.vector.large':
+    'Plik jest za duży, aby odczytać jego gradienty, tryby mieszania i maski miękkie. Obiekty wyświetlono bez tych efektów.',
+  'io.vector.picture': 'Nie udało się odczytać obrazu, więc go pominięto.',
+  'io.vector.rotated': 'Strona jest obrócona w pliku. Zaimportowano ją bez obrotu.',
 } satisfies Record<EnglishKey, string>

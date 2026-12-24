@@ -446,6 +446,18 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
           { op: 'addEllipse', id: 'ball', cx: 400, cy: 100, rx: 30, ry: 30, fill: '#ff8800' },
           // a path for the path examples (offsetPath)
           { op: 'addPath', id: 'logo', d: 'M500 400 L560 400 L560 460 Z', fill: '#663399' },
+          // two keys for setEasing
+          {
+            op: 'setKeys',
+            node: 'ball',
+            property: 'y',
+            keys: [
+              { time: 0, value: 100 },
+              { time: 500, value: 400 },
+            ],
+          },
+          // the mask layer of the mask example
+          { op: 'addRect', id: 'fade', x: 0, y: 0, width: 40, height: 40, fill: '#808080' },
           // a picture for traceImage
           {
             op: 'addImage',
@@ -486,6 +498,8 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
         ),
       ),
     )
+    // importVector reads an Illustrator file by its PDF part
+    await pdfFile(dir, 'logo.ai', 1)
     return { command: 'svg', file: 'd.svg', opFiles: { applyMotion: 'person.svg' } }
   },
 

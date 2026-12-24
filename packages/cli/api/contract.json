@@ -31031,6 +31031,20 @@
         },
         "group": "document"
       },
+      "importVector": {
+        "fields": {
+          "file": {
+            "required": true,
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          }
+        },
+        "group": "document"
+      },
       "joinPath": {
         "fields": {
           "from": {

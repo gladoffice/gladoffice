@@ -774,7 +774,6 @@ export default {
   'code.notApplied': 'השינויים לא הוחלו',
   'code.error': 'דבר לא השתנה: {error}',
   'code.loadFailed': 'לא ניתן היה לטעון את עורך הקוד. יש לטעון את הדף מחדש כדי לנסות שוב.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'יצירת מסכת אטימות',
   'menu.edit.releaseMask': 'שחרור מסכת אטימות',
   'io.lottie.maskIgnored':
@@ -793,4 +792,24 @@ export default {
   'props.maskMode': 'מסכת אטימות',
   'props.maskMode.luminance': 'לומיננס',
   'props.maskMode.alpha': 'אלפא',
+  'menu.file.importVector': 'ייבוא קובץ Illustrator או PDF…',
+  'io.vector.importing': 'מייבא את {name}…',
+  'io.vector.imported': '{name} יובא.',
+  'io.vector.importFailed': 'לא ניתן לייבא את קובץ ה-Illustrator או ה-PDF הזה.',
+  'io.vector.aiWithoutPdf':
+    'קובץ Illustrator זה נשמר ללא תוכן PDF. יש לפתוח אותו ב-Illustrator ולשמור שוב כשהאפשרות ״יצירת קובץ תואם PDF״ מופעלת.',
+  'io.vector.postscript':
+    'זהו קובץ EPS או קובץ Illustrator מגרסה שקדמה ל-CS, ולכן GladOffice לא יכול לקרוא אותו. יש לשמור אותו כ-PDF, או כקובץ Illustrator כשהאפשרות ״יצירת קובץ תואם PDF״ מופעלת.',
+  'io.vector.locked': 'קובץ PDF זה נעול בסיסמה. יש להסיר את הסיסמה ולייבא אותו מחדש.',
+  'io.vector.morePages': 'נפתחו {count} העמודים הראשונים מתוך {total}, כל אחד בלשונית נפרדת.',
+  'io.vector.shading': 'הצללה שלא היה אפשר לקרוא לא נכללה בייבוא.',
+  'io.vector.pattern':
+    'מילויי דוגמה, למעט מעברי צבע, לא נכללו בייבוא; הצורות האלה מוצגות ללא מילוי.',
+  'io.vector.mesh': 'מעברי צבע מסוג רשת לא נכללו בייבוא.',
+  'io.vector.mask': 'מסכות רכות לא נכללו בייבוא; החלקים שהן עמעמו או הסתירו מוצגים כעת בשלמותם.',
+  'io.vector.budget': 'הקובץ מכיל יותר ממה שאפשר לייבא בפעולה אחת; היתר לא נכלל.',
+  'io.vector.large':
+    'הקובץ גדול מדי לקריאת מעברי הצבע, מצבי המיזוג והמסכות הרכות שבו, ולכן התוכן מוצג ללא האפקטים האלה.',
+  'io.vector.picture': 'תמונה שלא היה אפשר לקרוא לא נכללה בייבוא.',
+  'io.vector.rotated': 'העמוד מסובב בקובץ, אך יובא ללא סיבוב.',
 } satisfies Record<EnglishKey, string>

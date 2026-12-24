@@ -11,6 +11,7 @@
   import { enterMode, VIEW_MODES, viewModeOf } from '../../store/mode'
   import Icon from '../Icon.svelte'
   import { placeImageFromPicker } from '../../store/place-image'
+  import { importVectorDocument } from '../../utils/file-operations'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
 
   let { onImportLottie }: { onImportLottie(): void } = $props()
@@ -68,6 +69,11 @@
         label: t('menu.file.importLottie'),
         command: 'svg.file.importLottie',
         onSelect: onImportLottie,
+      },
+      {
+        label: t('menu.file.importVector'),
+        command: 'svg.file.importVector',
+        onSelect: () => void importVectorDocument(editor),
       },
       {
         label: t('menu.file.export'),

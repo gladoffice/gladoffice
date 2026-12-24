@@ -786,7 +786,6 @@ export default {
   'code.notApplied': 'لم تُطبَّق التغييرات',
   'code.error': 'لم يتغير شيء: {error}',
   'code.loadFailed': 'تعذّر تحميل محرّر الشفرة. أعد تحميل الصفحة للمحاولة مرة أخرى.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'إنشاء قناع تعتيم',
   'menu.edit.releaseMask': 'فك قناع التعتيم',
   'io.lottie.maskIgnored':
@@ -805,4 +804,25 @@ export default {
   'props.maskMode': 'قناع التعتيم',
   'props.maskMode.luminance': 'اللمعان',
   'props.maskMode.alpha': 'ألفا',
+  'menu.file.importVector': 'استيراد ملف Illustrator أو PDF…',
+  'io.vector.importing': 'جارٍ استيراد {name}…',
+  'io.vector.imported': 'تم استيراد {name}.',
+  'io.vector.importFailed': 'تعذّر استيراد ملف Illustrator أو PDF هذا.',
+  'io.vector.aiWithoutPdf':
+    'حُفظ ملف Illustrator هذا دون محتوى PDF. افتحه في Illustrator واحفظه من جديد مع تفعيل خيار «إنشاء ملف متوافق مع PDF».',
+  'io.vector.postscript':
+    'هذا ملف EPS أو ملف Illustrator من إصدار أقدم من CS، ولا يمكن لـ GladOffice قراءته. احفظه بصيغة PDF أو كملف Illustrator مع تفعيل خيار «إنشاء ملف متوافق مع PDF».',
+  'io.vector.locked': 'ملف PDF هذا محمي بكلمة مرور. أزل كلمة المرور وأعد استيراده.',
+  'io.vector.morePages': 'تم فتح أول {count} من أصل {total} صفحة، كل صفحة في علامة تبويب منفصلة.',
+  'io.vector.shading': 'تم تخطّي تظليل تعذّرت قراءته.',
+  'io.vector.pattern':
+    'تم استبعاد تعبئات الأنماط باستثناء التدرجات، لذا تظهر الأشكال المعنية دون تعبئة.',
+  'io.vector.mesh': 'تم استبعاد التدرجات الشبكية.',
+  'io.vector.mask':
+    'تم استبعاد الأقنعة الناعمة، لذا رُسمت الأجزاء التي جعلتها أكثر شفافية أو قصّتها كاملة.',
+  'io.vector.budget': 'يتجاوز محتوى الملف حدّ عملية الاستيراد الواحدة، فتم استبعاد الباقي.',
+  'io.vector.large':
+    'الملف كبير جدًا بحيث لا يمكن قراءة تدرجاته وأوضاع المزج والأقنعة الناعمة فيه، لذا يُرسم المحتوى دون هذه التأثيرات.',
+  'io.vector.picture': 'تم استبعاد صورة تعذّرت قراءتها.',
+  'io.vector.rotated': 'الصفحة مدوّرة في الملف، لكن تم استيرادها دون تدوير.',
 } satisfies Record<EnglishKey, string>

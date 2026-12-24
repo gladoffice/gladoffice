@@ -799,7 +799,7 @@
       "kind": "svg",
       "category": "images",
       "feature": "svg",
-      "opens": ["svg"],
+      "opens": ["svg", "ai"],
       "targets": [
         {
           "id": "png",

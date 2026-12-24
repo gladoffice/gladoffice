@@ -156,34 +156,41 @@ async function read(
   return { summary: `${summary}\n${JSON.stringify(outline)}` }
 }
 
-/** an importLottie file that cannot be read: that op's rejection, so best-effort goes on */
-class LottieFileError extends Error {
-  readonly op = 'importLottie'
+/** an importLottie or importVector file that cannot be read: that op's rejection, so best-effort goes on */
+class ImportFileError extends Error {
   constructor(
     readonly index: number,
+    readonly op: string,
     message: string,
   ) {
     super(message)
   }
 }
 
-/** importLottie's file read in as a data URL, as the app puts an attached file in */
-const inlineLottieFiles = (ops: unknown[], ctx: CommandContext) =>
+const FILE_OPS = new Set(['importLottie', 'importVector'])
+
+// PDFium and the importer load only for a batch with an importVector
+const readVectorPages = async (bytes: Uint8Array, name: string, pages: number[]) =>
+  (await import('../formats/pdf-vector')).readVectorPages(bytes, name, pages)
+
+/** an import op's file read in as a data URL, as the app puts an attached file in */
+const inlineImportFiles = (ops: unknown[], ctx: CommandContext) =>
   ops.map((op, index) => {
     const { op: name, file } = (op ?? {}) as { op?: unknown; file?: unknown }
-    if (name !== 'importLottie' || typeof file !== 'string' || file.startsWith('data:')) return op
+    if (typeof name !== 'string' || !FILE_OPS.has(name)) return op
+    if (typeof file !== 'string' || file.startsWith('data:')) return op
     let bytes
     try {
       bytes = readInput(resolveInputPath(file, ctx))
     } catch (err) {
-      throw new LottieFileError(index, err instanceof Error ? err.message : String(err))
+      throw new ImportFileError(index, name, err instanceof Error ? err.message : String(err))
     }
     return { ...(op as object), file: bytesToDataUrl(bytes, 'application/octet-stream') }
   })
 
 /** applies `ops`, or throws the shared op-batch error; nothing is written on a failure */
 async function applyBatch(project: SvgProject, ops: unknown[]) {
-  const result = await applySvgOps(project, ops)
+  const result = await applySvgOps(project, ops, undefined, readVectorPages)
   if ('failure' in result) {
     const f = opFailure(result.failure)
     throw new CliError(
@@ -227,11 +234,12 @@ async function apply(
         // an image href may name a picture file: embedded here, as design apply's src
         r = await applySvgOps(
           drawing.project,
-          inlineLottieFiles(inlinePictureSources(some, ctx, null, 'href'), ctx),
+          inlineImportFiles(inlinePictureSources(some, ctx, null, 'href'), ctx),
           tracer,
+          readVectorPages,
         )
       } catch (err) {
-        if (!(err instanceof PictureSourceError || err instanceof LottieFileError)) throw err
+        if (!(err instanceof PictureSourceError || err instanceof ImportFileError)) throw err
         const { index, op, message } = err
         return { failure: { index, op, code: 'file_not_found' as const, message } }
       }

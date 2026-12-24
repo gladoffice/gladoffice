@@ -833,7 +833,6 @@ export default {
   'code.error': 'Nichts geändert: {error}',
   'code.loadFailed':
     'Der Code-Editor konnte nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Deckkraftmaske erstellen',
   'menu.edit.releaseMask': 'Deckkraftmaske lösen',
   'io.lottie.maskIgnored':
@@ -853,4 +852,28 @@ export default {
   'props.maskMode': 'Deckkraftmaske',
   'props.maskMode.luminance': 'Luminanz',
   'props.maskMode.alpha': 'Alpha',
+  'menu.file.importVector': 'Illustrator oder PDF importieren…',
+  'io.vector.importing': '{name} wird importiert…',
+  'io.vector.imported': '{name} importiert.',
+  'io.vector.importFailed': 'Diese Illustrator- oder PDF-Datei konnte nicht importiert werden.',
+  'io.vector.aiWithoutPdf':
+    'Diese Illustrator-Datei wurde ohne PDF-Inhalt gespeichert. Öffnen Sie sie in Illustrator und speichern Sie sie erneut mit aktivierter Option „PDF-kompatible Datei erstellen“.',
+  'io.vector.postscript':
+    'Dies ist eine EPS-Datei oder eine Illustrator-Datei aus einer Version vor CS, die GladOffice nicht lesen kann. Speichern Sie sie als PDF oder als Illustrator-Datei mit aktivierter Option „PDF-kompatible Datei erstellen“.',
+  'io.vector.locked':
+    'Diese PDF-Datei ist passwortgeschützt. Entfernen Sie das Passwort und importieren Sie die Datei erneut.',
+  'io.vector.morePages':
+    'Die ersten {count} von {total} Seiten wurden geöffnet, jeweils in einem eigenen Tab.',
+  'io.vector.shading': 'Eine nicht lesbare Schattierung wurde ausgelassen.',
+  'io.vector.pattern':
+    'Musterfüllungen außer Verläufen wurden ausgelassen. Die betroffenen Formen haben keine Füllung.',
+  'io.vector.mesh': 'Gitterverläufe wurden ausgelassen.',
+  'io.vector.mask':
+    'Weiche Masken wurden ausgelassen. Die von ihnen ausgeblendeten oder ausgeschnittenen Bereiche werden vollständig dargestellt.',
+  'io.vector.budget':
+    'Die Datei überschreitet die Importgrenze. Der restliche Inhalt wurde ausgelassen.',
+  'io.vector.large':
+    'Die Datei ist zu groß, um Verläufe, Mischmodi und weiche Masken einzulesen. Die Zeichnung wird ohne diese Effekte dargestellt.',
+  'io.vector.picture': 'Ein Bild war nicht lesbar und wurde ausgelassen.',
+  'io.vector.rotated': 'Die Seite ist in der Datei gedreht, wurde aber ohne Drehung importiert.',
 } satisfies Record<EnglishKey, string>

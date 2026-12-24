@@ -367,6 +367,40 @@ describe('svg command', () => {
     expect(Object.keys(drawing.nodes)).toHaveLength(1)
   })
 
+  it('svg apply importVector replaces the drawing with a page of an .ai', async () => {
+    const dir = tempDir()
+    const lib = await import('pdf-lib')
+    const doc = await lib.PDFDocument.create()
+    for (const colour of ['1 0 0', '0 0 1']) {
+      const page = doc.addPage([120, 80])
+      page.node.addContentStream(
+        doc.context.register(doc.context.flateStream(`${colour} rg 10 10 50 30 re f`)),
+      )
+    }
+    writeFileSync(join(dir, 'logo.ai'), await doc.save())
+    const file = join(dir, 'drawing.svg')
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '10', '--height', '10'], dir)).code,
+    ).toBe(0)
+    const ops = [{ op: 'importVector', file: 'logo.ai', page: 2 }]
+    const r = await cli(['svg', 'apply', file, '--ops', writeOps(dir, ops, 'v.json')], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(opened(file).project).toMatchObject({ width: 120, height: 80 })
+    expect(readFileSync(file, 'utf8')).toContain('#0000ff')
+    const missing = await cli(
+      [
+        'svg',
+        'apply',
+        file,
+        '--ops',
+        writeOps(dir, [{ op: 'importVector', file: 'none.ai' }], 'm.json'),
+      ],
+      dir,
+    )
+    expect(missing.code).not.toBe(0)
+    expect(missing.json().message).toContain('none.ai')
+  })
+
   it('svg apply best-effort keeps the valid ops beside a missing Lottie file and a bad palette', async () => {
     const dir = tempDir()
     const file = join(dir, 'drawing.svg')
@@ -492,8 +526,9 @@ describe('svg command', () => {
     // 25,375 together; 27,280 with the parity ops (applyMotion, setSwatch, importLottie,
     // transform's anchor, the Trace image dialog's settings; 2026-12-07); 27,631 with
     // applyMotion's blending fields (svg-asset-library.md, 10, Blending); 28,101 with
-    // setEasing (the curve editor's op), mask, releaseMask, setMaskMode and offsetPath's corners
-    expect(total).toBeLessThan(29_200)
+    // setEasing (the curve editor's op), mask, releaseMask, setMaskMode and offsetPath's corners;
+    // 29,385 with importVector (svg-editor.md, Import of .ai and PDF)
+    expect(total).toBeLessThan(29_500)
     const json = await cli(['guide', 'svg', '--json'], dir)
     expect(json.json().detail.domain).toBe('svg')
     expect(json.json().detail.fingerprint).toMatch(/^[0-9a-f]{12}$/)

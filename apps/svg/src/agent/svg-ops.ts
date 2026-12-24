@@ -28,7 +28,9 @@ import { importShapeKit, needsShapeKit, type ShapeKit } from './shape-ops'
 import { traceBatch, type HrefTracer, type Traced } from './trace-op'
 import { lottieBatch, type Imported } from './lottie-op'
 import { markupReader, type MarkupReader } from './markup-op'
+import { vectorBatch, type VectorReader } from './vector-op'
 export type { HrefTracer } from './trace-op'
+export type { VectorReader } from './vector-op'
 export { SVG_OP_NAMES, svgOpCatalogBody, svgGuide } from './svg-ops-catalog'
 export type { SvgOpGroup, SvgOpName } from './svg-ops-catalog'
 
@@ -96,26 +98,28 @@ const needsClipper = (ops: unknown[]) =>
 /**
  * Applies a batch to a copy of `project`: all of it, or nothing and the first failure.
  * Async because a boolean op loads its clipper on first use and traceImage traces its
- * picture with `tracer` (the app's worker, or the pipeline in Node) before the batch runs.
+ * picture with `tracer` (the app's worker, or the pipeline in Node) before the batch runs;
+ * importVector reads its file with `readVector` likewise.
  */
 export async function applySvgOps(
   project: Project,
   given: unknown[],
   tracer?: HrefTracer,
+  readVector?: VectorReader,
 ): Promise<SvgOpsResult> {
   const ops = canonicalSvgOps(given)
   let clip: Clipper | undefined
   if (needsClipper(ops)) clip = await loadClipper()
   const shapes = needsShapeKit(project, ops) ? await importShapeKit() : undefined
   const traced = await traceBatch(project, ops, tracer)
-  const lotties = await lottieBatch(ops)
-  return applySvgOpsWith(project, ops, clip, shapes, traced, lotties, await markupReader(ops))
+  const imported = new Map([...(await lottieBatch(ops)), ...(await vectorBatch(ops, readVector))])
+  return applySvgOpsWith(project, ops, clip, shapes, traced, imported, await markupReader(ops))
 }
 
 /**
  * The same, synchronous, with the clipper (for a boolean op), the shape gallery (for a
  * shape op), the traces (for a traceImage op, by index) and the imports (for an importLottie
- * op, by index) already loaded.
+ * or importVector op, by index) already loaded.
  */
 export function applySvgOpsWith(
   project: Project,
@@ -123,7 +127,7 @@ export function applySvgOpsWith(
   clip?: Clipper,
   shapes?: ShapeKit,
   traced?: Map<number, Traced>,
-  lotties?: Map<number, Imported>,
+  imports?: Map<number, Imported>,
   markup?: MarkupReader,
 ): SvgOpsResult {
   const ops = canonicalSvgOps(given)
@@ -137,7 +141,7 @@ export function applySvgOpsWith(
         ...(clip ? { clip } : {}),
         ...(shapes ? { shapes } : {}),
         ...(traced?.has(index) ? { traced: traced.get(index)! } : {}),
-        ...(lotties?.has(index) ? { lottie: lotties.get(index)! } : {}),
+        ...(imports?.has(index) ? { imported: imports.get(index)! } : {}),
         ...(markup ? { markup } : {}),
         created: [],
         warnings: [],

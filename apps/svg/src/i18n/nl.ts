@@ -820,7 +820,6 @@ export default {
   'code.error': 'Niets gewijzigd: {error}',
   'code.loadFailed':
     'De code-editor kon niet worden geladen. Laad de pagina opnieuw om het nogmaals te proberen.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Dekkingsmasker maken',
   'menu.edit.releaseMask': 'Dekkingsmasker opheffen',
   'io.lottie.maskIgnored':
@@ -840,4 +839,29 @@ export default {
   'props.maskMode': 'Dekkingsmasker',
   'props.maskMode.luminance': 'Luminantie',
   'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Illustrator- of PDF-bestand importeren…',
+  'io.vector.importing': '{name} wordt geïmporteerd…',
+  'io.vector.imported': '{name} geïmporteerd.',
+  'io.vector.importFailed': 'Dit Illustrator- of PDF-bestand kan niet worden geïmporteerd.',
+  'io.vector.aiWithoutPdf':
+    'Dit Illustrator-bestand is opgeslagen zonder PDF-inhoud. Open het in Illustrator en sla het opnieuw op met ‘PDF-compatibel bestand maken’ ingeschakeld.',
+  'io.vector.postscript':
+    'Dit is een EPS-bestand of een Illustrator-bestand van vóór CS. GladOffice kan het niet lezen. Sla het op als PDF of als Illustrator-bestand met ‘PDF-compatibel bestand maken’ ingeschakeld.',
+  'io.vector.locked':
+    'Dit PDF-bestand is beveiligd met een wachtwoord. Verwijder het wachtwoord en importeer het opnieuw.',
+  'io.vector.morePages':
+    'De eerste {count} van {total} pagina’s zijn geopend, elk op een eigen tabblad.',
+  'io.vector.shading': 'Een verloopvulling kon niet worden gelezen en is weggelaten.',
+  'io.vector.pattern':
+    'Patroonvullingen anders dan verlopen zijn weggelaten; de vormen hebben geen vulling.',
+  'io.vector.mesh': 'Verloopnetten zijn weggelaten.',
+  'io.vector.mask':
+    'Zachte maskers zijn weggelaten. Wat ze vervaagden of uitsneden, wordt volledig weergegeven.',
+  'io.vector.budget':
+    'Het bestand bevat meer dan in één keer kan worden geïmporteerd. De rest is weggelaten.',
+  'io.vector.large':
+    'Het bestand is te groot om kleurverlopen, overvloeimodi en zachte maskers te lezen. De inhoud wordt zonder die effecten weergegeven.',
+  'io.vector.picture': 'Een afbeelding kon niet worden gelezen en is weggelaten.',
+  'io.vector.rotated':
+    'De pagina is gedraaid in het bestand, maar is zonder draaiing geïmporteerd.',
 } satisfies Record<EnglishKey, string>

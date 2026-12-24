@@ -665,15 +665,15 @@ export class Editor {
     message: string | TranslationMessage,
     kind: 'info' | 'error' = 'info',
     action?: { label: string; onClick: () => void },
+    /** how long it shows, in ms, instead of its kind's time (a long job's Cancel) */
+    duration?: number,
   ): void {
     if (!action) return this.showToasts([message], kind)
     showToast(
       typeof message === 'string' ? message : this.translateMessage(message),
       kind,
       undefined,
-      {
-        action,
-      },
+      { action, ...(duration !== undefined ? { duration } : {}) },
     )
   }
 }

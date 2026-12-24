@@ -819,7 +819,6 @@ export default {
   'code.notApplied': 'Belum digunakan',
   'code.error': 'Lukisan tidak berubah: {error}',
   'code.loadFailed': 'Editor kod tidak dapat dimuatkan. Muat semula halaman untuk mencuba lagi.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Cipta topeng kelegapan',
   'menu.edit.releaseMask': 'Lepaskan topeng kelegapan',
   'io.lottie.maskIgnored':
@@ -839,4 +838,27 @@ export default {
   'props.maskMode': 'Topeng kelegapan',
   'props.maskMode.luminance': 'Luminans',
   'props.maskMode.alpha': 'Alfa',
+  'menu.file.importVector': 'Import fail Illustrator atau PDF…',
+  'io.vector.importing': 'Mengimport {name}…',
+  'io.vector.imported': '{name} telah diimport.',
+  'io.vector.importFailed': 'Tidak dapat mengimport fail Illustrator atau PDF itu.',
+  'io.vector.aiWithoutPdf':
+    'Fail Illustrator ini disimpan tanpa kandungan PDF. Buka dalam Illustrator dan simpan semula dengan pilihan “Create PDF Compatible File” dihidupkan.',
+  'io.vector.postscript':
+    'Ini fail EPS atau fail Illustrator sebelum versi CS, yang tidak boleh dibaca oleh GladOffice. Simpan sebagai PDF atau sebagai fail Illustrator dengan pilihan “Create PDF Compatible File” dihidupkan.',
+  'io.vector.locked':
+    'PDF ini dikunci dengan kata laluan. Alih keluar kata laluan dan import semula.',
+  'io.vector.morePages':
+    '{count} halaman pertama daripada {total} halaman dibuka, setiap satu dalam tab tersendiri.',
+  'io.vector.shading': 'Satu lorekan yang tidak dapat dibaca tidak disertakan.',
+  'io.vector.pattern':
+    'Isian corak selain kecerunan tidak disertakan; bentuk tersebut tiada isian.',
+  'io.vector.mesh': 'Kecerunan jejaring tidak disertakan.',
+  'io.vector.mask':
+    'Topeng lembut tidak disertakan; bahagian yang dipudarkan atau dipotong oleh topeng dilukis sepenuhnya.',
+  'io.vector.budget': 'Kandungan fail melebihi had satu import; selebihnya tidak disertakan.',
+  'io.vector.large':
+    'Fail terlalu besar untuk membaca kecerunan, mod adunan dan topeng lembut; kandungan dilukis tanpa kesan tersebut.',
+  'io.vector.picture': 'Satu imej tidak dapat dibaca lalu tidak disertakan.',
+  'io.vector.rotated': 'Halaman diputar dalam fail; halaman diimport tanpa putaran.',
 } satisfies Record<EnglishKey, string>

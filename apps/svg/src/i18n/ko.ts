@@ -799,7 +799,6 @@ export default {
   'code.notApplied': '적용되지 않음',
   'code.error': '그림이 변경되지 않았습니다: {error}',
   'code.loadFailed': '코드 편집기를 불러올 수 없습니다. 페이지를 새로고침한 후 다시 시도하세요.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': '불투명도 마스크 만들기',
   'menu.edit.releaseMask': '불투명도 마스크 해제',
   'io.lottie.maskIgnored':
@@ -819,4 +818,25 @@ export default {
   'props.maskMode': '불투명도 마스크',
   'props.maskMode.luminance': '휘도',
   'props.maskMode.alpha': '알파',
+  'menu.file.importVector': 'Illustrator 또는 PDF 가져오기…',
+  'io.vector.importing': '{name} 가져오는 중…',
+  'io.vector.imported': '{name}을(를) 가져왔습니다.',
+  'io.vector.importFailed': '해당 Illustrator 또는 PDF 파일을 가져올 수 없습니다.',
+  'io.vector.aiWithoutPdf':
+    '이 Illustrator 파일은 PDF 콘텐츠 없이 저장되었습니다. Illustrator에서 파일을 열고 “PDF 호환 파일 만들기”를 켜서 다시 저장하세요.',
+  'io.vector.postscript':
+    '이 파일은 EPS 파일이거나 CS 이전 버전의 Illustrator 파일이므로 GladOffice에서 읽을 수 없습니다. PDF로 저장하거나 “PDF 호환 파일 만들기”를 켜고 Illustrator 파일로 저장하세요.',
+  'io.vector.locked': '이 PDF는 암호로 잠겨 있습니다. 암호를 제거한 뒤 다시 가져오세요.',
+  'io.vector.morePages': '총 {total}페이지 중 처음 {count}페이지를 각각 별도의 탭에서 열었습니다.',
+  'io.vector.shading': '읽을 수 없는 음영을 제외했습니다.',
+  'io.vector.pattern':
+    '그라디언트가 아닌 패턴 채우기는 제외했습니다. 해당 도형은 채우기 없이 표시됩니다.',
+  'io.vector.mesh': '메시 그라디언트를 제외했습니다.',
+  'io.vector.mask':
+    '소프트 마스크를 제외했습니다. 마스크로 투명하게 하거나 가렸던 부분도 모두 그려집니다.',
+  'io.vector.budget': '한 번에 가져올 수 있는 양을 초과하여 나머지 콘텐츠는 제외했습니다.',
+  'io.vector.large':
+    '파일이 너무 커서 그라디언트, 혼합 모드 및 소프트 마스크를 읽을 수 없습니다. 해당 효과 없이 그려집니다.',
+  'io.vector.picture': '읽을 수 없는 이미지를 제외했습니다.',
+  'io.vector.rotated': '파일 안에서는 페이지가 회전되어 있지만 회전을 적용하지 않고 가져왔습니다.',
 } satisfies Record<EnglishKey, string>

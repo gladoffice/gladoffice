@@ -316,8 +316,10 @@ export const kindRegistry = {
   // .svg too, the SVG editor by default (editorChoices); with SVG off its type is Code &
   // Text's (fileKind)
   svg: {
-    extensions: ['svg'],
+    // an .ai opens as new drawings, saved as .svg (svg-editor.md, Import of .ai and PDF)
+    extensions: ['svg', 'ai'],
     typical: 1,
+    openOnly: ['ai'],
     // File › Import Lottie… (and a drop) reads Lottie JSON and dotLottie as a new drawing
     // (svg-editor.md, dotLottie); `.json` stays Code & Text's and Sheets' to route
     imports: ['lottie', 'json'],
@@ -595,18 +597,7 @@ export const homeCardRegistry = [
     kind: 'svg',
     // File › Export: PNG, PDF, Optimized SVG, Lottie JSON, dotLottie, video, animated GIF
     // (svg-editor.md); the frame sequence's .zip is a viewer's format, which no card shows
-    exports: [
-      '.png',
-      '.pdf',
-      '.svg',
-      '.json',
-      '.lottie',
-      '.mp4',
-      '.webm',
-      '.gif',
-      '.apng',
-      '.webp',
-    ],
+    exports: '.png .pdf .svg .json .lottie .mp4 .webm .gif .apng .webp'.split(' '),
     alsoSaved: ['.svg'],
     newTypes: [['svg'], ['vector'], ['drawing']],
     feature: 'svg',

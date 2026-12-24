@@ -828,7 +828,6 @@ export default {
   'code.notApplied': 'Modifications non appliquées',
   'code.error': 'Dessin inchangé : {error}',
   'code.loadFailed': 'Impossible de charger l’éditeur de code. Rechargez la page pour réessayer.',
-  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
   'menu.edit.makeMask': 'Créer un masque d’opacité',
   'menu.edit.releaseMask': 'Annuler le masque d’opacité',
   'io.lottie.maskIgnored':
@@ -848,4 +847,28 @@ export default {
   'props.maskMode': 'Masque d’opacité',
   'props.maskMode.luminance': 'Luminance',
   'props.maskMode.alpha': 'Alpha',
+  'menu.file.importVector': 'Importer un fichier Illustrator ou PDF…',
+  'io.vector.importing': 'Importation de {name}…',
+  'io.vector.imported': '{name} importé.',
+  'io.vector.importFailed': 'Impossible d’importer ce fichier Illustrator ou PDF.',
+  'io.vector.aiWithoutPdf':
+    'Ce fichier Illustrator a été enregistré sans contenu PDF. Ouvrez-le dans Illustrator et réenregistrez-le en cochant « Créer un fichier compatible PDF ».',
+  'io.vector.postscript':
+    'Il s’agit d’un fichier EPS ou d’un fichier Illustrator antérieur à CS que GladOffice ne peut pas lire. Enregistrez-le au format PDF ou au format Illustrator en cochant « Créer un fichier compatible PDF ».',
+  'io.vector.locked':
+    'Ce PDF est protégé par un mot de passe. Retirez le mot de passe et réimportez le fichier.',
+  'io.vector.morePages':
+    'Les {count} premières pages sur {total} ont été ouvertes chacune dans son propre onglet.',
+  'io.vector.shading': 'Un ombrage illisible a été omis.',
+  'io.vector.pattern':
+    'Les remplissages par motif autres que les dégradés ont été omis. Les formes correspondantes n’ont pas de remplissage.',
+  'io.vector.mesh': 'Les dégradés de filet ont été omis.',
+  'io.vector.mask':
+    'Les masques progressifs ont été omis. Le contenu qu’ils atténuaient ou découpaient est affiché en entier.',
+  'io.vector.budget':
+    'Le fichier dépasse la limite d’importation. Le contenu excédentaire a été omis.',
+  'io.vector.large':
+    'Le fichier est trop volumineux pour lire les dégradés, les modes de fusion et les masques progressifs. Le dessin est affiché sans ces effets.',
+  'io.vector.picture': 'Une image illisible a été omise.',
+  'io.vector.rotated': 'La page est pivotée dans le fichier, mais a été importée sans rotation.',
 } satisfies Record<EnglishKey, string>
