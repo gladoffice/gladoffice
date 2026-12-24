@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
 import { clipShapeOf } from '../model/clip'
+import { idsIn, renameMarkupIds } from './render-ids'
 import { shapeMarkupAttributes } from './shape-file'
 import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
@@ -262,7 +263,8 @@ export function createSvgSerializationContext(
     elementIds.set(node.id, candidate)
   }
   // a new definition never takes an id a kept definition has
-  for (const [, id] of (project.preserved?.defs ?? '').matchAll(/\sid="([^"]*)"/g)) usedIds.add(id)
+  const kept = idsIn((rename) => renameMarkupIds(project.preserved?.defs ?? '', rename))
+  for (const id of kept.own) usedIds.add(id)
 
   const gradientIds = new Map<string, string>()
   let gradientIndex = 0
@@ -519,6 +521,21 @@ function mergeAttributes(
  */
 export const withWebAddresses = (svg: string): string =>
   svg.replaceAll(` ${WEB_ADDRESS}="`, ' href="')
+
+/** How many pictures of kept markup have only a web address. */
+export const linkedInMarkup = (markup: string): number =>
+  markup.split(` ${WEB_ADDRESS}="`).length - 1
+
+/** How many pictures of the drawing have only a web address, which nothing here loads. */
+export function linkedPictures(project: Project): number {
+  return Object.values(project.nodes).reduce(
+    (count, node) =>
+      count +
+      (node.type === 'foreign' ? linkedInMarkup(node.markup) : 0) +
+      (node.type === 'image' && !node.href && node.attrs?.[WEB_ADDRESS] ? 1 : 0),
+    linkedInMarkup(project.preserved?.defs ?? ''),
+  )
+}
 
 function element(tag: string, attributes: string, inner: string): string {
   return inner === '' ? `<${tag}${attributes}/>` : `<${tag}${attributes}>${inner}</${tag}>`

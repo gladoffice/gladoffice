@@ -39,7 +39,7 @@
   const uid = $props.id()
   const clipId = `${uid}-artboard-clip`
   // Every other id the canvas renders gets this tab's prefix too.
-  const idScope = createRenderIdScope(`${uid}-`)
+  const idScope = createRenderIdScope(`${uid}_`)
   setContext(RENDER_ID_PREFIX, idScope.prefix)
 
   const project = $derived(editor.document.project)

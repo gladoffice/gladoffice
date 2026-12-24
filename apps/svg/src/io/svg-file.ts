@@ -15,7 +15,7 @@ import { deserializeProject, serializeProject, SVG_VERSION } from './project-fil
 import { exportStaticSvg } from './svg-export'
 import { importSvgSteps } from './svg-import'
 import { takeDublinCore } from './svg-info'
-import { withWebAddresses, type SvgText } from './svg-serialization'
+import { linkedPictures, withWebAddresses, type SvgText } from './svg-serialization'
 import { prettySvg } from './svg-pretty'
 
 /**
@@ -175,6 +175,12 @@ function withoutMetadata(document: Document, element: Element): Document {
   return document
 }
 
+/** Says that the drawing's linked pictures are not loaded, so an empty frame is explained. */
+function pictureNotice(project: Project): TranslationMessage[] {
+  const count = linkedPictures(project)
+  return count > 0 ? [{ key: 'io.svg.linkedPictures', vars: { count } }] : []
+}
+
 /** The import of a parsed SVG, which it uses up; text that did not parse throws. */
 function* importedProject(
   svg: Document | string,
@@ -199,7 +205,7 @@ function* importedProject(
   }
   const opened: OpenedSvg = {
     project,
-    warnings: result.warningMessages,
+    warnings: [...result.warningMessages, ...pictureNotice(project)],
     fromMetadata: false,
     markupDiffers: false,
     importMarkup: () => opened,
@@ -311,7 +317,7 @@ function* readSvgSteps(text: string, fileName: string): Generator<void, OpenedSv
   let markup: OpenedSvg | undefined
   return {
     project: result.project,
-    warnings: result.warningMessages,
+    warnings: [...result.warningMessages, ...pictureNotice(result.project)],
     fromMetadata: true,
     markupDiffers: !artworkMatches(text, element, result.project),
     importMarkup: () => (markup ??= markupOnly(text, fileName)),
