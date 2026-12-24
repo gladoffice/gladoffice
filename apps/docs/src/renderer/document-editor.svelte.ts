@@ -23,6 +23,8 @@ import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
 import { watchEquations } from './gladoffice-fonts'
 import { cancelPhasedContent } from '@gladoffice/docs-core/phased-content'
+import { NOBODYS, PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
+import { COMPARED, type NobodysChange } from '@gladoffice/platform/document-edits'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentControllerOptions } from './document-controller.svelte'
@@ -45,7 +47,7 @@ export function createDocumentEditor(
   const { editorRef, forceRender, dirtyRef, deletedComments, commentsLiveRef, setCommentsDirty } =
     panels
   const { host, t } = st
-  const pasting = createPasteQueue(panels)
+  const pasting = createPasteQueue(panels, () => host.changed('a paste that is still loading'))
   const editor = new Editor({
     // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
     injectCSS: false,
@@ -133,7 +135,10 @@ export function createDocumentEditor(
       onFocus: () => setActiveSubEditor(null),
       onUpdate: ({ editor: changed, transaction }) => {
         if (transaction.docChanged) {
-          host.onDirty(true)
+          const nobodys: NobodysChange | undefined = transaction.getMeta(NOBODYS)
+          if (nobodys) host.nobody(nobodys)
+          // the tail of a file that still loads changes nothing the file does not hold
+          else if (!transaction.getMeta(PHASED_APPEND)) host.changed(COMPARED)
           dirtyRef.current = true
           // Undo or Redo of a comment or note deletion brings the body back with its
           // anchor, or takes it away again

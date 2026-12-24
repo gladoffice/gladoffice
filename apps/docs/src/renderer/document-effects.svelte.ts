@@ -63,7 +63,7 @@ export function createDocumentEffects(
   const { fileCtxRef } = file
   const { startNewComment } = actions
   // each settings change outside the body text is an edit for the shell's recovery copy
-  const reportSettingsEdit = createSettingsEditReporter(() => host.onDirty(true))
+  const reportSettingsEdit = createSettingsEditReporter((names) => host.changed(`settings: ${names}`))
   $effect(() => {
     const { owner, values } = captureDocumentSaveSnapshot(fileCtxRef.current)
     const dirty = life.hasUnsavedChanges

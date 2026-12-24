@@ -3,6 +3,7 @@ import { Editor, type EditorEvents } from '@tiptap/core'
 import { closeHistory, undoDepth } from '@tiptap/pm/history'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { Step } from '@tiptap/pm/transform'
+import { flushSync } from 'svelte'
 import type {
   AgentErrorCode,
   AgentHostPort,
@@ -23,6 +24,7 @@ import {
   type AgentSurfaceRun,
 } from '@gladoffice/platform/agent-surface'
 import { runAttachmentId } from '@gladoffice/platform/agent-attachment'
+import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import {
@@ -120,7 +122,14 @@ export interface DocsAgentReads {
   extras?: AiDocExtras
   notes?: AiNotesAccess
 }
+interface DocsContent {
+  body: ProseMirrorNode
+  stores: DocsStoreSnapshot | undefined
+  info: unknown
+}
 export interface DocsAgentOptions {
+  /** Every change of the document, its settings included. */
+  edits: DocumentEdits
   getEditor(): Editor
   getSourceGeneration(): number
   /** Loaded, not read-only, not protected. */
@@ -317,15 +326,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
   /** Only the active run needs position mapping; ended runs retain their undo data. */
   let activeEdits: RunEdits | undefined
   let ownEdit = false
-  /** The body and the stores as somebody's last edit left them. */
-  let body = editor.state.doc
-  let stores = options.stores?.capture()
-  const content = () => {
-    current()
-    const after = options.stores?.capture()
-    if (after && (!stores || storesChanged({ before: stores, after }))) stores = after
-    return { body, stores, source, info: options.stores?.info?.() }
-  }
   const follow = ({ transaction, appendedTransactions = [] }: EditorEvents['transaction']) => {
     for (const tr of [transaction, ...appendedTransactions])
       if (tr.docChanged) {
@@ -334,8 +334,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         if (activeEdits) remap(activeEdits, tr.mapping, tr.doc, ownEdit)
         // contents page numbers and a large file's streamed tail are no one's edit: a run
         // they followed is still the latest
-        if (tr.getMeta('addToHistory') !== false) body = tr.doc
-        else
+        if (tr.getMeta('addToHistory') === false)
           for (const edits of runs.values())
             if (edits.doc && (edits.doc === tr.before || edits.doc.eq(tr.before)))
               edits.doc = tr.doc
@@ -350,9 +349,9 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       releaseStores()
       editor.off('transaction', follow)
       editor = next
-      body = editor.state.doc
       generation = nextGeneration
       source++
+      options.edits.replaced()
       runs.clear()
       activeEdits = undefined
       // Tool calls in flight belong to the old document.
@@ -780,17 +779,26 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     systemPrompt: () => SYSTEM_PROMPT + (options.openNew ? NEW_FILES : NO_NEW_FILES),
     tools,
     editable,
-    now: content,
-    changes({ body: was, ...before }, { body: is, ...now }) {
-      if (before.source !== now.source) return null
-      const [old, blocks] = [was, is].map((doc) => (doc as ProseMirrorNode).children)
-      const name = (at: number, gone: boolean) =>
-        `block ${blockNumber((gone ? was : is) as ProseMirrorNode, at)}`
+    edits() {
+      // a setting is counted by an effect (settings-edits.ts)
+      flushSync()
+      current()
+      return options.edits
+    },
+    content: () => ({
+      body: editor.state.doc,
+      stores: options.stores?.capture(),
+      info: options.stores?.info?.(),
+    }),
+    changes(before, now) {
+      const { body: was, ...old } = before as DocsContent
+      const { body: is, ...fresh } = now as DocsContent
+      const name = (at: number, gone: boolean) => `block ${blockNumber(gone ? was : is, at)}`
       const describe = (block: ProseMirrorNode) => {
-        const index = blocks!.indexOf(block)
+        const index = is.children.indexOf(block)
         return index < 0 ? block.textContent : serializeRangeToHtml(editor, index, index)
       }
-      return `${changedParts(old!, blocks!, describe, name)}\n${changedValues(before, now)}`.trim()
+      return `${changedParts(was.children, is.children, describe, name)}\n${changedValues(old, fresh)}`
     },
     selection: () => {
       const now = current()

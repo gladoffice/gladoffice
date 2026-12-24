@@ -438,16 +438,16 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           let refused: AgentSurfaceError | undefined
           const before = look?.count
           // what this call may write over: what its writer saw, then what it left there itself
-          let mine = before
+          let mine = look && { ...look }
           let committed = false
           run.check = () => {
             if (run.signal.aborted) throw new AgentSurfaceError('stale', 'The run was stopped.')
-            if (mine === count()) return
+            if (mine?.count === count()) return
             throw (refused = new AgentSurfaceError('stale', refusal(run, turn, shown)))
           }
           run.commit = (write) => {
             run.check()
-            const wrote = () => void (mine = count())
+            const wrote = () => void (mine = lookNow())
             const result = write()
             if (result instanceof Promise) return result.finally(wrote) as typeof result
             wrote()
@@ -462,8 +462,8 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           // whatever the tool made of a refusal, its words reach the model
           if (refused) throw refused
           // after a write that waited and failed, what differs may be the person's
-          if ((committed || (result.mutated && !result.isError)) && before !== undefined) {
-            moveOn(before, { ...lookNow(), count: mine! }, [look, reader.look, reader.next])
+          if (mine && before !== undefined && (committed || (result.mutated && !result.isError))) {
+            moveOn(before, mine, [look, reader.look, reader.next])
             run.refused = 0
             run.refusedAt = undefined
           }

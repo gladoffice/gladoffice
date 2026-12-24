@@ -195,6 +195,7 @@ it('a tracked change keeps its id while others are accepted, a changed one is re
   // the user accepts the first and writes in the last
   f.editor.view.dispatch(f.editor.state.tr.removeMark(0, 7, f.editor.schema.marks.ins))
   f.editor.commands.insertContentAt(f.doc().content.size - 3, 'x')
+  await f.adapter.surface.inspect({})
   // two calls of one turn
   await Promise.all([
     f.call('reject_changes', { ids: ['r2'] }),

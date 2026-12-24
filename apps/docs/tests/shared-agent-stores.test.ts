@@ -86,6 +86,7 @@ it('refreshes the existing table of contents in place and undoes the refresh', a
       tr.setNodeMarkup(pos, undefined, { ...node.attrs, level: 3, styleId: 'Heading3' })
   })
   editor.view.dispatch(tr.setMeta('addToHistory', false))
+  await f.adapter.surface.inspect({})
   const before = editor.getJSON()
   const toc = () =>
     editor
@@ -226,6 +227,7 @@ it('the Docs manifest stays within its byte budget', async () => {
   const full = createDocsAgentSurface({
     getEditor: () => f.controller.editor,
     getSourceGeneration: () => currentDocGeneration(f.controller.editor),
+    edits: f.controller.edits,
     editable: () => true,
     getNumIds: () => ({ bullet: null, ordered: null }),
     stores: f.stores,

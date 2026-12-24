@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
@@ -15,8 +16,12 @@ const panelFiles = [
   ...source('../src/web-svelte/docs-panels.ts').matchAll(/import\('\.\/(\w+)\.svelte'\)/g),
 ].map((match) => match[1]!)
 
+const edits = documentEdits({ onDirty() {} })
 const docsHost = () =>
   ({
+    edits,
+    changed: edits.changed,
+    nobody: edits.nobody,
     initialFile: null,
     ready: () => () => {},
     onDirty: vi.fn(),

@@ -215,6 +215,26 @@ export function agentGateContract(
         expect(t.kept(), `${at}, then Undo`).toBe(true)
       }
       if (doc!.slow && !doc!.holds) expect(refused).toBeGreaterThan(0)
+      // a change of any other kind, which may be no undo step
+      const t = await start()
+      let turn = 0
+      for (const ticks of [0, 14])
+        for (const [what, change] of Object.entries((!doc!.holds && t.others) || {})) {
+          const at = `${what} after ${ticks}`
+          await t.look()
+          await t.begin()
+          const going = t.call(t.slow ?? t.edit(1), ++turn)
+          await wait(ticks)
+          const words = await change()
+          const reply = await going
+          const said = reply.ok ? reply.value.output : reply.message
+          if (!said.includes(words)) {
+            const next = await t.call(t.edit(2), ++turn)
+            expect(next, `${at}: ${said}`).toMatchObject({ ok: false, code: 'stale' })
+            expect(next.ok ? '' : next.message, at).toContain(words)
+          }
+          await t.end()
+        }
     }, 120_000)
 
     it('a new connection of an AI goes on where it was; another AI, and the dock, look for themselves', async () => {

@@ -53,6 +53,7 @@ async function openRun() {
   const agent = createDocsAgentSurface({
     getEditor: () => doc.editor,
     getSourceGeneration: () => currentDocGeneration(doc.editor),
+    edits: doc.edits,
     editable: () => true,
     getNumIds: () => ({ bullet: null, ordered: null }),
     stores: doc.agentStores,

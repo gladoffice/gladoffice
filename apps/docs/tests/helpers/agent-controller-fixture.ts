@@ -87,6 +87,7 @@ export async function fixture(
   const adapter = createDocsAgentSurface({
     getEditor: () => controller.editor,
     getSourceGeneration: () => currentDocGeneration(controller.editor),
+    edits: controller.edits,
     editable: () => !controller.isProtected && !controller.readMode,
     getNumIds: () => ({ bullet: null, ordered: null }),
     stores,

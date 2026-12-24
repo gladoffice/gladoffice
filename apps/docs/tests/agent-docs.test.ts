@@ -19,6 +19,7 @@ import { AGENT_TOOLS, executeTool, type FrozenSelection } from '@gladoffice/docs
 import { bindDocsHost } from '@gladoffice/docs-core/host'
 import type { AiTrack } from '@gladoffice/docs-core/ai/protocol'
 import { parseDocx } from '@gladoffice/docx-engine'
+import { editorEdits } from './helpers/editor-edits'
 import { saveEditorDocx } from './helpers/save-editor'
 import type { Reply } from '@gladoffice/platform'
 import { unzipSync } from 'fflate'
@@ -129,6 +130,7 @@ async function surfaceRun(
   const adapter = createDocsAgentSurface({
     getEditor: () => editor,
     getSourceGeneration: () => 1,
+    edits: editorEdits(editor),
     editable: () => true,
     getNumIds: () => NUM_IDS,
     ...(options.track ? { getTrack: () => options.track } : {}),

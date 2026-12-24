@@ -1,15 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 import { vi } from 'vitest'
+import { flushSync } from 'svelte'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import type { NobodysChange } from '@gladoffice/platform/document-edits'
+import { notifySubEditorState } from '@gladoffice/docs-core/editor/active-editor'
+import { NOBODYS } from '@gladoffice/docs-core/editor/streaming-tail-guard'
+import { buildBlankDocx } from '@gladoffice/docx-engine'
 import { closeHistory } from '@tiptap/pm/history'
 import { addColumnAfter, addRowAfter } from '@tiptap/pm/tables'
 import { TextSelection } from '@tiptap/pm/state'
 import { blockNumber } from '@gladoffice/docs-core/ai/block-numbers'
 import { agentGateContract } from '../../../packages/platform/tests/agent-gate-contract'
-import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
-import { currentDocGeneration } from '../src/renderer/file-actions'
+import type { DocumentController } from '../src/renderer/document-controller.svelte'
+import { DOCUMENT_SETTINGS } from '../src/renderer/document-save-snapshot'
 import { appendStreamedNodes } from '../src/renderer/file-load'
 import { insertTableAt } from '../src/renderer/insert-actions'
-import { fixture } from './helpers/agent-controller-fixture'
+import { mountEditor } from '../src/web/mount'
+import './helpers/lazy-parts'
 
 const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
@@ -26,25 +33,100 @@ vi.stubGlobal(
   },
 )
 
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+)
+vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
+vi.stubGlobal('CSS', { escape: (value: string) => value })
+Object.defineProperty(document, 'fonts', {
+  value: Object.assign(new EventTarget(), {
+    status: 'loaded',
+    ready: Promise.resolve(),
+    add() {},
+    check: () => true,
+    load: async () => [],
+  }),
+})
+vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList
+Range.prototype.getBoundingClientRect = () => new DOMRect()
+Element.prototype.scrollTo ??= () => {}
+Element.prototype.scrollIntoView ??= () => {}
+
+const mounted = vi.hoisted(() => ({ controller: undefined as DocumentController | undefined }))
+vi.mock('../src/renderer/document-controller.svelte', async (original) => {
+  const actual = await original<typeof import('../src/renderer/document-controller.svelte')>()
+  type Options = Parameters<typeof actual.createDocumentController>[0]
+  return {
+    ...actual,
+    createDocumentController: (options: Options) =>
+      (mounted.controller = actual.createDocumentController(options)),
+  }
+})
+
+/** what each setting without a value becomes; one with a value is made anew, or turned round */
+const SETTING: Partial<Record<(typeof DOCUMENT_SETTINGS)[number], unknown>> = {
+  trailingStartType: 'oddPage',
+  pageColor: 'FFEE00',
+  header: { text: 'Top' },
+  footer: { text: 'Foot' },
+  pgNumEdit: { start: 3 },
+  defaultFonts: { ascii: 'Carlito' },
+  watermark: 'Draft',
+  watermarkStyle: { diagonal: false },
+  watermarkPicture: {
+    image: { base64: PIXEL.split(',')[1], mime: 'image/png', widthPx: 1, heightPx: 1 },
+  },
+  themeFonts: { major: 'Carlito', minor: 'Carlito' },
+  themeColors: { accent1: '112233' },
+  protection: { edit: 'readOnly', enforced: false },
+  writeProtection: { recommended: true },
+  fontEmbedding: 'subset',
+  docInfo: { title: 'Named' },
+}
+
 agentGateContract('Docs', async () => {
-  const { controller, stores, adapter: first } = await fixture()
-  await first.surface.endRun({ runId: 'run' })
-  first.dispose()
-  const { editor } = controller
-  editor.commands.setTextSelection(editor.state.doc.content.size - 1)
-  insertTableAt(editor, 2, 2)
-  const adapter = createDocsAgentSurface({
-    getEditor: () => editor,
-    getSourceGeneration: () => currentDocGeneration(editor),
-    editable: () => true,
-    getNumIds: () => ({ bullet: null, ordered: null }),
-    stores,
-    resolveAttachment: async () => {
-      await new Promise((resolve) => setTimeout(resolve, 15))
-      return { dataUrl: PIXEL }
+  let rev = 0
+  const target = document.body.appendChild(document.createElement('div'))
+  const file: OfficeFile = {
+    id: 'f1',
+    name: 'Source.docx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    lastModified: 0,
+    bytes: await buildBlankDocx(),
+  }
+  const handle = await mountEditor(target, {
+    file,
+    lang: 'en',
+    agentSessionId: 'gate',
+    agentHost: {
+      async readAttachment() {
+        await new Promise((resolve) => setTimeout(resolve, 15))
+        const bytes = Uint8Array.from(atob(PIXEL.split(',')[1]!), (char) => char.charCodeAt(0))
+        return { ok: true, value: { name: 'a1.png', bytes } }
+      },
     },
-  })
-  const { surface } = adapter
+    onEdit: (next: number) => (rev = next),
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    platform: {
+      files: { recent: async () => [] },
+      settings: { get: async (_key: string, fallback: unknown) => fallback, set: async () => {} },
+    },
+  } as unknown as EditorContext)
+  await vi.waitFor(() => handle.save({ background: true }), { timeout: 15_000 })
+  const controller = mounted.controller!
+  const { editor } = controller
+  editor.commands.insertContent(['One', 'Two', 'Three'].map((text) => `<p>${text}</p>`).join(''))
+  insertTableAt(editor, 2, 2)
+  flushSync()
+  const surface = handle.agent!
   const dispatch = (tr: typeof editor.state.tr) => editor.view.dispatch(closeHistory(tr))
   /** the number of the block that `type` begins, with the caret in it */
   const at = (type: string) => {
@@ -60,8 +142,36 @@ agentGateContract('Docs', async () => {
   /** a block's name for the AI, which no edit shifts (docs-shared-agent.md, Block numbers) */
   const number = (index: number) => blockNumber(editor.state.doc, index)
   let n = 0
+  const late = (change: NobodysChange) => () => {
+    const { doc, tr } = editor.state
+    const { attrs } = doc.child(0)
+    tr.setNodeMarkup(0, undefined, { ...attrs, spaceAfter: (attrs.spaceAfter ?? 0) + 1 })
+    editor.view.dispatch(tr.setMeta('addToHistory', false).setMeta(NOBODYS, change))
+  }
+  const settings = DOCUMENT_SETTINGS.map((name): [string, () => string] => [
+    `the setting ${name}`,
+    () => {
+      const context = controller.fileCtxRef.current as unknown as Record<string, unknown>
+      const now = context[name] ?? null
+      const next =
+        typeof now === 'boolean' ? !now : name in SETTING && now !== null ? null : SETTING[name]
+      const set = context[`set${name[0]!.toUpperCase()}${name.slice(1)}`]
+      ;(set as (value: unknown) => void)(next === undefined ? structuredClone(now) : next)
+      controller.fileCtxRef.current.dirtyRef.current = true
+      return name
+    },
+  ])
   return {
     surface,
+    shell() {
+      flushSync()
+      return rev
+    },
+    takeBack: () => editor.commands.undo(),
+    late: {
+      'page numbers after layout': late('page numbers after layout'),
+      '3D poster': late('3D poster'),
+    },
     person(n) {
       const end = 1 + editor.state.doc.child(0).content.size
       dispatch(editor.state.tr.insertText(`typed ${n}`, 1, end))
@@ -99,13 +209,15 @@ agentGateContract('Docs', async () => {
         dispatch(tr.delete(doc.content.size - doc.lastChild!.nodeSize, doc.content.size))
         return `- block ${last}:`
       },
-      'the page colour': () => {
-        stores.install({ ...stores.capture(), pageColor: ++n % 2 ? 'FFEE00' : '00EEFF' })
+      ...Object.fromEntries(settings),
+      'the page colour, with its value': () => {
+        const { agentStores: stores } = controller
+        stores.install({ ...stores.capture(), pageColor: `00FF0${++n % 10}` })
         return '/stores/pageColor: '
       },
-      Info: () => {
-        controller.fileCtxRef.current.setDocInfo?.({ title: `Named ${++n}` } as never)
-        return `"Named ${n}"`
+      'a header being typed': () => {
+        notifySubEditorState(true)
+        return 'a header, footer or text box'
       },
     },
     content: () => JSON.stringify(editor.getJSON()),
@@ -118,18 +230,20 @@ agentGateContract('Docs', async () => {
     read: { name: 'read_blocks', input: { startBlockIndex: 1, endBlockIndex: 1 } },
     idle: {
       selection: () => editor.commands.setTextSelection({ from: 1, to: 3 }),
-      // the page numbers of a contents table, a late picture: no step of anybody's
-      layout: () =>
-        editor.view.dispatch(
-          editor.state.tr
-            .setNodeMarkup(0, undefined, { ...editor.state.doc.child(0).attrs })
-            .setMeta('addToHistory', false),
-        ),
+      layout: late('page numbers after layout'),
+      async save() {
+        const saved = await handle.save()
+        handle.saved!(saved, saved.rev)
+        flushSync()
+      },
       'the tail of a file that is still loading': () =>
         appendStreamedNodes(editor, [
           { type: 'docParagraph', content: [{ type: 'text', text: 'Tail.' }] },
         ]),
     },
-    dispose: () => adapter.dispose(),
+    dispose() {
+      flushSync(() => handle.dispose())
+      target.remove()
+    },
   }
 })

@@ -5,7 +5,9 @@ import { NodeSelection } from '@tiptap/pm/state'
 import { closeHistory } from '@tiptap/pm/history'
 import type { AgentContext, Reply, ToolExecution } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { NOBODYS } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools'
+import { editorEdits } from './helpers/editor-edits'
 import { createDocsAgentSurface, type DocsAgentOptions } from '../src/renderer/ai/agent-surface'
 import { withLibrarySources } from '../src/renderer/ai/library-tools'
 import { createDocsAgentQueue } from '../src/renderer/ai/agent-queue'
@@ -83,6 +85,7 @@ function fixture(overrides: Partial<DocsAgentOptions> = {}) {
   const adapter = createDocsAgentSurface({
     getEditor: () => editor,
     getSourceGeneration: () => state.source,
+    edits: editorEdits(editor),
     editable: () => state.editable,
     getNumIds: () => ({ bullet: null, ordered: null }),
     ...overrides,
@@ -671,7 +674,7 @@ describe('Docs shared agent surface', () => {
       const tr = f.editor.state.tr
       const heading = { text: 'Gamma', level: 1, pos: 0 }
       if (applyTocPageDisplays(f.editor.state.doc, tr, [heading], [page])) {
-        tr.setMeta('addToHistory', false)
+        tr.setMeta('addToHistory', false).setMeta(NOBODYS, 'page numbers after layout')
         f.editor.view.dispatch(tr)
       }
     }

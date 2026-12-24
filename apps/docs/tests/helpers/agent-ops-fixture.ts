@@ -4,6 +4,7 @@ import { Editor, type JSONContent } from '@tiptap/core'
 import type { Reply, ToolExecution } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { createDocsAgentSurface, type DocsAgentOptions } from '../../src/renderer/ai/agent-surface'
+import { editorEdits } from './editor-edits'
 
 /**
  * A detached Docs editor behind the shared agent surface: a call changes the document (or
@@ -53,6 +54,7 @@ export function fixture(
   const adapter = createDocsAgentSurface({
     getEditor: () => editor,
     getSourceGeneration: () => 1,
+    edits: editorEdits(editor),
     editable: () => state.editable,
     getNumIds: () => ({ bullet: null, ordered: null }),
     ...overrides,
