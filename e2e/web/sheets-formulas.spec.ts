@@ -327,6 +327,7 @@ test("Enter accepts the first suggestion in a rule's formula field", async ({ pa
   const first = (await rows.first().locator('span').first().innerText()).trim()
   await page.keyboard.press('Enter')
   await expect(rows).toHaveCount(0)
+  // typed right away, without waiting for the caret: it is between the brackets by now
   await page.keyboard.type('1,2)')
   await expect.poll(ruleFormula).toBe(`=B1+${first}(1,2)`)
 })
