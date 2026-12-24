@@ -34,7 +34,10 @@
     field.select()
   }
 
-  const caret = () => (c.caret = field.selectionStart)
+  /** a selection's event comes later, when the field may be gone */
+  const caret = () => {
+    if (field) c.caret = field.selectionStart
+  }
 
   function keydown(event: KeyboardEvent) {
     if (event.key === 'Escape') onLeave()

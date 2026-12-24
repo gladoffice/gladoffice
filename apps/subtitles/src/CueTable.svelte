@@ -91,7 +91,7 @@
         {#each rows as cue, i (cue.id)}
           {@const issues = c.issuesByCue.get(cue.id)}
           <!-- the table has the keys -->
-          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
+          <!-- svelte-ignore a11y_interactive_supports_focus -->
           <div
             class="su-row"
             class:su-selected={c.selected.has(cue.id)}
