@@ -595,6 +595,10 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   Without tracking, `replace_blocks` refuses a range whose marks the new blocks do not
   carry, each tracked change counted; the refusal names the blocks, what they
   hold, and what to do instead (`findReplace` on the block, or remove the marks first).
+  `replace_selection` does the same for the selected words; a comment stays when the new
+  words carry it or other words of the block still do
+  (`replace_selection refuses to drop %s, and names it; with tracking it stays`).
+  `write_document` with `replaceDocument` replaces all, as the user asked for that.
   With tracking the old blocks stay, struck through, with all they hold, and text another
   author deleted stays their deletion: `docs read names what a block holds`,
   `replaceBlocks refuses to drop a note, a comment or a tracked change, and names them`,

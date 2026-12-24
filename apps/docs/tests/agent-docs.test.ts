@@ -849,6 +849,67 @@ describe('partial selection: context markers and replace_selection', () => {
     expect(editor.state.doc.child(1).attrs.aiChanged).toBe(false)
   })
 
+  const note = { type: 'docNoteRef', attrs: { kind: 'footnote', id: '2', num: 1 } }
+  const marked = (value: string, type: string, attrs: object) => ({
+    ...text(value),
+    marks: [{ type, attrs }],
+  })
+  const change = { id: '9', author: 'Anna', date: '2026-01-01T00:00:00Z' }
+  it.each([
+    ['a footnote', [text('Sales rose'), note, text(' fast.')], 'footnote 2'],
+    [
+      'a comment',
+      [text('Sales '), marked('rose', 'comment', { ids: '0' }), text(' fast.')],
+      'comment 0',
+    ],
+    ['a tracked change', [text('Sales '), marked('rose', 'ins', change), text(' fast.')], 'Anna'],
+  ])(
+    'replace_selection refuses to drop %s, and names it; with tracking it stays',
+    async (_name, content, named) => {
+      const open = () => {
+        const editor = createEditor([
+          { type: 'docParagraph', attrs: { docxIndex: null }, content },
+          para('Next.'),
+        ])
+        const end = editor.state.doc.child(0).nodeSize - 1
+        editor.commands.setTextSelection({ from: 1, to: end - 1 })
+        return editor
+      }
+      const call = { id: 'n', name: 'replace_selection', input: { html: 'Sales grew' } }
+      const plain = open()
+      const before = plain.state.doc.toJSON()
+      const refused = await executeTool(plain, call, NUM_IDS)
+      expect(refused.isError).toBe(true)
+      expect(refused.output).toContain(named)
+      expect(plain.state.doc.toJSON()).toEqual(before)
+      const tracked = open()
+      expect(
+        (await executeTool(tracked, call, NUM_IDS, { author: 'AI Assistant' })).isError,
+      ).toBeFalsy()
+      expect(JSON.stringify(tracked.state.doc.toJSON())).toContain('Sales grew')
+    },
+  )
+
+  it('replace_selection keeps a comment that is on the replaced text from its start, or beside it too', async () => {
+    const said = (value: string) => marked(value, 'comment', { ids: '0' })
+    const editor = createEditor([
+      {
+        type: 'docParagraph',
+        attrs: { docxIndex: null },
+        content: [text('Sales '), said('rose fast')],
+      },
+    ])
+    for (const [from, to] of [
+      [3, 10],
+      [7, 11],
+    ]) {
+      editor.commands.setTextSelection({ from: from!, to: to! })
+      const call = { id: 'k', name: 'replace_selection', input: { html: 'grew' } }
+      expect((await executeTool(editor, call, NUM_IDS)).isError).toBeFalsy()
+      expect(JSON.stringify(editor.state.doc.toJSON())).toContain('"comment"')
+    }
+  })
+
   it('replace_selection run: Undo restores the original text of the frozen span', async () => {
     const editor = createEditor(fixture())
     const before = editor.getJSON()
