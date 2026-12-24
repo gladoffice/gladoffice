@@ -6,13 +6,12 @@
 /// and writes UTF-8 with a BOM so Excel reopens it correctly.
 
 import { CommandType, ICommandService, type ICellData, type IStyleData } from '@univerjs/core'
-import { IActiveDirtyManagerService } from '@univerjs/engine-formula'
 import { atOnce, inSlices } from '@gladoffice/platform/slices'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
-import { hasFormulas, isManualCalculation } from './calc-options'
+import { awaitsResults } from './calc-options'
 import type { CsvSourceField } from './csv-source'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
@@ -102,23 +101,25 @@ function csvCellText(
   return /^#+$/.test(text) ? displayText(value, pattern, date1904) : text
 }
 
-/// Runs `read` in slices, so a long sheet leaves the page free. A change to the workbook
-/// meanwhile starts it again, then in one go and with an edit's formulas calculated: the text
-/// never holds half an edit. Fails with `late` when the results do not come.
+/// Runs `read` in slices, so a long sheet leaves the page free, once the edits before it have
+/// their results. A change to the workbook meanwhile starts it again, then in one go and again
+/// with the results: the text never holds half an edit. Fails with `late` without them.
 export async function readInSlices<T>(
   runtime: UniverRuntime,
   late: string,
   read: () => Generator<void, T>,
 ): Promise<T> {
+  async function settle(): Promise<void> {
+    if (!awaitsResults(runtime)) return
+    // only a fresh edit needs it: not in the first open (quality.md, Budgets)
+    const { settleEdits } = await import('./calc-settle')
+    if (!(await settleEdits(runtime))) throw new Error(late)
+  }
+  await settle()
   let changed = false
-  let edited = false
-  const injector = runtime.univer.__getInjector()
-  const calculating = injector.get(IActiveDirtyManagerService)
-  const watch = injector.get(ICommandService).onCommandExecuted(({ id, type }, options) => {
-    if (type !== CommandType.MUTATION) return
-    changed = true
-    // what Univer calculates after; the results themselves are local
-    edited ||= !options?.onlyLocal && calculating.get(id) !== undefined
+  const commands = runtime.univer.__getInjector().get(ICommandService)
+  const watch = commands.onCommandExecuted(({ type }) => {
+    changed ||= type === CommandType.MUTATION
   })
   function* steps(): Generator<void, { whole: T } | undefined> {
     const reading = read()
@@ -128,24 +129,10 @@ export async function readInSlices<T>(
       if (changed) return undefined
     }
   }
-  async function settled(): Promise<boolean> {
-    // only an edit meanwhile needs it: not in the first open (quality.md, Budgets)
-    const { calculateNowApplied, inSettleTime } = await import('./calc-settle')
-    return inSettleTime(
-      (async () => {
-        while (edited) {
-          edited = false
-          await calculateNowApplied(runtime)
-        }
-        return true
-      })(),
-    )
-  }
   try {
     const sliced = await inSlices(steps())
     if (sliced) return sliced.whole
-    const waits = edited && hasFormulas(runtime) && !isManualCalculation(runtime)
-    if (waits && !(await settled())) throw new Error(late)
+    await settle()
     return atOnce(read())
   } finally {
     watch.dispose()

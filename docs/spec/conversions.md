@@ -491,8 +491,8 @@ its JSON`.
   out; values as displayed, merged cells, basic cell formats, gridlines), laid out by
   `print-html.ts` over the used range; no scripts, no pictures, no external requests.
   It is an export, like PDF, not a Save As type: Sheets does not open HTML, so a Save As
-  could not reopen the tab on it. A sheet over the print layout's 50,000 cells is
-  refused with a reason. The writer (`apps/sheets/src/renderer/table-export.ts`) loads
+  could not reopen the tab on it. A sheet over the print layout's 50,000 cells, hidden
+  rows and columns not counted, is refused with a reason. The writer (`apps/sheets/src/renderer/table-export.ts`) loads
   on the export. `convert x.xlsx --to html` (CLI and MCP) writes the same page
   (`@gladoffice/sheets-core/workbook-html`, shared with the editor) from the visible
   sheets' values as displayed, the cells the CSV export writes; it has no grid layout in
@@ -1661,7 +1661,7 @@ the opening makes another sheet active meanwhile`.
   `onCalculationResultApplied` is not used: it ends as "nothing to compute" when no
   calculation starts within half a second, and under load the start, behind a 100 ms
   debounce, came later, so the PDF printed the formula cells blank.) It
-  recalculates once per open workbook (a PDF of several sheets once, and RAND or NOW in the
+  recalculates once per open workbook, and again after an edit not yet calculated (a PDF of several sheets once, and RAND or NOW in the
   open app change once at most) and waits at most 30 seconds: then it prints what the grid
   has and says so (`notices` of `exportAs`, an `editor_notice` warning in the CLI). Until
   that recalculation has applied its results, a later sheet or export waits for the same one

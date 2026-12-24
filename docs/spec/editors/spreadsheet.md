@@ -1362,19 +1362,29 @@ passes the strict metadata check`.
       window answers meanwhile: nearly all the time is the grid's own reading of each shown
       cell, which only the page can do. A change to the workbook between two slices (an edit,
       a formula's result) starts the read again, then in one go; the tab stays unsaved, as the
-      edit came after the save began. The formulas calculate only some 100 ms after an edit,
-      and an inserted row empties those it moves until then, so in Automatic calculation the
-      read after an edit first waits for the results (`calculateNowApplied`, conversions.md,
-      Formula results are settled), and again after an edit made during that wait: the file
-      holds the edit and its results. Without the results within 30 seconds the export or save
-      fails with its usual message and writes nothing. In Manual calculation the file holds the
-      results the sheet shows. Acceptance (unit, `apps/sheets/tests/csv-save-live.test.ts`): `a
+      edit came after the save began. Before each read an edit's results are waited for (An
+      edit's results, below). Acceptance (unit, `apps/sheets/tests/csv-save-live.test.ts`): `a
 long sheet is read in slices, and an edit made meanwhile is in the text whole`, `a row
 inserted while a save reads leaves every other field as the file has it`, `a value set
 meanwhile is in the CSV and the JSON with the results it gives`, `a row inserted meanwhile
 leaves no formula without its result`, `an edit while the first one calculates is waited for
 too`, `Manual calculation writes the results the sheet shows`, `results that do not come in
 30 seconds refuse the file`.
+    - **An edit's results.** The formulas calculate only some 100 ms after an edit, and an
+      inserted row empties those it moves until then. The sheet counts, from its start, the
+      edits Univer calculates after and those a calculation has ended with (`watchEdits`), and
+      while one is uncalculated, in Automatic calculation, a save or export as CSV, TSV or
+      JSON, Print, Export PDF and Export HTML wait for the results (`settleEdits`; until
+      2026-12-24 a value entered just before was there with the old results), and again after
+      an edit made during the wait, under the status each shows as it starts. All that is asked
+      for meanwhile shares the wait; Print pressed again opens no second dialog. Without the
+      results within 30 seconds each stops with its usual failure message and writes or prints
+      nothing. With no such edit nothing recalculates; Manual calculation gives the results the
+      sheet shows. An agent's PDF has its own rule (conversions.md, Formula results are
+      settled). Acceptance (unit, `apps/sheets/tests/csv-save-live.test.ts`): `a value entered
+just before a save, an export or Print is there with its results`, `a change of format has
+no results to wait for`, `Print and Export HTML stop when the results do not come in 30
+seconds`.
     - Export PDF, Print, Export CSV, Export TSV and Export HTML asked for while the
       workbook is still loading in full (the full load a small workbook starts at open,
       or Load entire workbook) wait for that load and then run; meanwhile the status says
@@ -1387,14 +1397,18 @@ it waits, then runs once the load ends`, `an export with no full load running ru
 at once (and refuses with its own message)`, `a workbook replaced during the wait
 drops the export`.
     - **An open cell edit.** Print, Export PDF, Export CSV, Export TSV and Export HTML first
-      enter the cell still being edited, as Save does, and wait (30 seconds at most) for the
-      formulas to calculate with it; until 2026-12-24 the typed value was missing from the
-      page or the file. An input the cell's validation refuses is refused as on Enter, and
-      the export has the old value. An edit that cannot be entered stops the export, as it
-      stops Save As. An export through the workspace control leaves a person's open edit
+      enter the cell still being edited, as Save does; until 2026-12-24 the typed value was
+      missing from the page or the file. An edit that cannot be entered stops the export or the
+      save, and so does a value the cell's validation refuses at Stop, once its dialog shows:
+      Univer reports such an edit as entered and takes the value back later, when the rule
+      reads a cell or a formula, so the refused value went out. The rule's answer is waited for
+      30 seconds at most, and not in Manual calculation, where it may never come. An export through the workspace control leaves a person's open edit
       alone. Acceptance (unit, `apps/sheets/tests/csv-export.test.ts`):
       `a cell still being edited is entered before Print and every export`,
-      `an edit that cannot be entered stops the export`; (E2E,
+      `an edit that cannot be entered stops the export`; (`apps/sheets/tests/edit-refused.test.ts`)
+      `a value its rule refuses late is not entered`, `in Manual calculation a rule that gets no
+result holds nothing up`; (E2E, `e2e/web/sheets-data-validation.spec.ts`) `an open entry its rule
+refuses stops the export, though the limit is in a cell`; (E2E,
       `e2e/web/sheets-output.spec.ts`) `a value typed but not entered is in the print and in an
 export, with its formula`.
     - An export through the workspace control and an AI's or a batch's Save As CSV, TSV
@@ -1435,7 +1449,8 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       Text no embedded face can draw, rotated or vertical text, and text in charts
       stays in the picture.
     - Print and Export PDF lay out at most 50,000 cells (`MAX_PRINT_CELLS` in
-      `print-html.ts`, summed over the print areas, or the used range without one): the
+      `print-html.ts`, summed over the print areas, or the used range without one, hidden rows
+      and columns left out): the
       layout is one HTML string and the PDF export a picture per page, so the limit
       guards memory. A larger range prints nothing and the status names both numbers
       ("The print range has 51,000 cells; Print and Export PDF lay out at most 50,000. Set
@@ -1449,9 +1464,12 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       scale. A hidden title row does not repeat. A merge spans the rows and columns that
       are left and keeps its text when its first row or column is hidden. A chart or picture
       over hidden rows or columns shrinks by them, and does not print when nothing else is
-      under it. A print area of hidden cells alone gets no page; with nothing left, Print
+      under it; it is measured again before each print, as a filter resizes none until the next
+      scroll (`ribbon-layout-page-setup.test.ts`, `charts are measured again before a print, as a
+filter resizes none`). A picture set to move but not size with the cells shrinks too, unlike in
+      Excel: the engine does not read that setting yet. A print area of hidden cells alone gets no page; with nothing left, Print
       says there is nothing to print, and Export HTML writes the sheet's heading without a
-      table. The 50,000-cell limit still counts the whole range. Export CSV, Export TSV and
+      table. The 50,000-cell limit counts only the cells that print, for Export HTML too. Export CSV, Export TSV and
       Save As CSV, TSV or JSON keep hidden rows and columns, as Excel's CSV does: they carry
       the sheet's data, not its page. The CLI and MCP follow the same rule (conversions.md,
       Export HTML). `apps/sheets/src/renderer/print-lines.ts`. Acceptance (unit,
@@ -1462,6 +1480,7 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       `a merge spans the rows and columns that print and keeps its text`,
       `a hidden area prints no page, and a sheet hidden whole prints nothing`,
       `fit to page counts the rows and columns that print`,
+      `only the cells that print count against the limit of 50,000`,
       `a chart shrinks by the hidden rows and columns under it and goes with them`,
       `text in a hidden row or column adds no column for its run-on`.
     - **Manual page breaks on paper.** Print, Export PDF and the AI's printed render start a

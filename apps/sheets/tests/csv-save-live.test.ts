@@ -10,9 +10,12 @@ import { jsonSavesWhole, jsonTableCsv } from '@gladoffice/sheets-core/json-table
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { setManualCalculation, START_MUTATION } from '../src/renderer/calc-options'
+import { awaitsResults, setManualCalculation, START_MUTATION } from '../src/renderer/calc-options'
 import { calculateNowApplied } from '../src/renderer/calc-settle'
 import { csvFromDisplayRows } from '../src/renderer/csv-export'
+import { t } from '../src/renderer/i18n/locale'
+import { handlePrint, type PageLayoutContext } from '../src/renderer/page-layout-actions'
+import { workbookHtmlRequest } from '../src/renderer/table-export'
 import { nextTask } from '@gladoffice/platform/yield-to-main'
 import { disposeGrids, openedCsv as opened } from './helpers/live-grid'
 
@@ -20,6 +23,7 @@ afterEach(() => {
   disposeGrids()
   useRegionFormats(undefined)
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -362,11 +366,68 @@ describe('an edit while a sheet with formulas is read', () => {
     )
   })
 
-  it('results that do not come in 30 seconds refuse the file', async () => {
-    const { sheet, commands, exported, during } = await calculated()
+  /** Print's context, what it says, and the pages it hands to the print dialog */
+  function printing(ctx: Awaited<ReturnType<typeof calculated>>['ctx']) {
+    vi.spyOn(FontCache, 'getMeasureText').mockReturnValue({ width: 7 } as never)
+    const said: string[] = []
+    const pages: string[] = []
+    vi.stubGlobal('desktopApi', {
+      printWorkbook: async ({ html }: { html: string }) => ({ ok: pages.push(html) > 0 }),
+    })
+    const layout = { ...ctx, setMessage: (message: string) => said.push(message) }
+    return { said, pages, print: () => handlePrint(layout as unknown as PageLayoutContext) }
+  }
+  const neverCalculates = (commands: ICommandService) =>
     commands.beforeCommandExecuted(({ id }) => {
       if (id === START_MUTATION) throw new CustomCommandExecutionError('never calculates')
     })
+
+  it('a value entered just before a save, an export or Print is there with its results', async () => {
+    const { ctx, sheet, values, save, json } = await calculated()
+    const { print, pages } = printing(ctx)
+    const enter = (value: number) => sheet.getRange('A3').setValue((values[1] = value))
+    enter(7)
+    expect(await save()).toBe(csv(values, 7))
+    enter(8)
+    expect((await json('[]'))[1]).toEqual({ n: 8, double: 16, tens: 80 })
+    enter(9)
+    expect(await workbookHtmlRequest(ctx)).toMatchObject({
+      content: expect.stringMatching(/>9<\/td><td[^>]*>18<\/td><td[^>]*>90<\/td>/),
+    })
+    enter(6)
+    // pressed again before the results are there: one dialog
+    expect(await Promise.all([print(), print()])).toEqual([true, false])
+    expect(pages).toEqual([expect.stringMatching(/>6<\/td><td[^>]*>12<\/td><td[^>]*>60<\/td>/)])
+  })
+
+  it('a change of format has no results to wait for', async () => {
+    const { runtime, sheet } = await calculated()
+    sheet.getRange('A3').setFontWeight('bold')
+    expect(awaitsResults(runtime)).toBe(false)
+    sheet.getRange('A3').setValue(7)
+    expect(awaitsResults(runtime)).toBe(true)
+    await calculateNowApplied(runtime)
+    expect(awaitsResults(runtime)).toBe(false)
+  })
+
+  it('Print and Export HTML stop when the results do not come in 30 seconds', async () => {
+    const { ctx, sheet, commands } = await calculated()
+    const { print, pages, said } = printing(ctx)
+    neverCalculates(commands)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    sheet.getRange('A3').setValue(7)
+    const printed = print()
+    const html = workbookHtmlRequest(ctx)
+    vi.advanceTimersByTime(30_000)
+    expect(await printed).toBe(false)
+    expect(said).toEqual([t('appPrintPreparing'), t('appPrintFailed')])
+    expect(pages).toEqual([])
+    expect(await html).toBe(t('appHtmlExportFailed'))
+  })
+
+  it('results that do not come in 30 seconds refuse the file', async () => {
+    const { sheet, commands, exported, during } = await calculated()
+    neverCalculates(commands)
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const text = during(exported, () => sheet.getRange('A3').setValue(7))
     const refused = expect(text).rejects.toThrow('Unable to export the CSV.')

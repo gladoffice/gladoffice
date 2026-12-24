@@ -31,6 +31,8 @@ import {
   linesBetween,
   mergeMaps,
   pageBreakLines,
+  printedCells,
+  rowReader,
   shownLines,
   shownVisual,
   usedArea,
@@ -87,7 +89,7 @@ function printCjkFonts(lang: Lang): string {
   }
 }
 
-const MAX_PRINT_CELLS = 50_000
+export const MAX_PRINT_CELLS = 50_000
 
 /// The slice of the Univer facade the layout needs (structural, so the
 /// caller passes the FWorksheet through a cast).
@@ -244,7 +246,7 @@ export function buildSheetPrintPayload(
     const rows = area.endRow - area.startRow + 1
     const columns = area.endColumn - area.startColumn + 1
     if (rows < 1 || columns < 1) throw new PrintError(t('appPrintNothing'))
-    totalCells += rows * columns
+    totalCells += printedCells(area, lines)
   }
   // the layout builds one HTML string and the PDF export a picture per page: a memory limit
   if (totalCells > MAX_PRINT_CELLS)
@@ -270,15 +272,12 @@ export function buildSheetPrintPayload(
     maxContentWidthPt = page.widthPt
   }
   for (const area of areas) {
-    const rows = area.endRow - area.startRow + 1
     const columns = area.endColumn - area.startColumn + 1
     const areaRows = linesBetween(area.startRow, area.endRow, lines.row)
     const areaColumns = linesBetween(area.startColumn, area.endColumn, lines.column)
     // an area of hidden cells alone gets no page
     if (areaRows.length === 0 || areaColumns.length === 0) continue
-    const grid = worksheet.getRange(area.startRow, area.startColumn, rows, columns)
-    const display = grid.getDisplayValues()
-    const raw = grid.getValues()
+    const read = rowReader(worksheet, area)
     const merges = mergeMaps(worksheet, area, lines)
     // a hidden column keeps its place with no width
     const columnWidthsPt = Array.from({ length: columns }, (_, offset) =>
@@ -295,7 +294,7 @@ export function buildSheetPrintPayload(
     // first cell with content, a merge, or the area's edge.
     const textAt = (row: number, column: number) =>
       row >= area.startRow && row <= area.endRow
-        ? (display[row - area.startRow]?.[column - area.startColumn] ?? '')
+        ? (read(row).display[column - area.startColumn] ?? '')
         : cellDisplay(worksheet, row, column)
     const freeWidthPt = (row: number, column: number, step: 1 | -1): number => {
       let width = 0
@@ -343,7 +342,7 @@ export function buildSheetPrintPayload(
         // a merge whose first row or column is hidden still shows its text
         const at = anchor ?? { row, column }
         const text = textAt(at.row, at.column)
-        const rawValue = raw[at.row - area.startRow]?.[at.column - area.startColumn]
+        const rawValue = read(at.row).raw[at.column - area.startColumn]
         const range = worksheet.getRange(at.row, at.column)
         const style = range.getCellStyleData()
         if (text !== '' && !anchor) {
@@ -596,13 +595,10 @@ function runsOnText(
 /// it (docs/spec/editors.md, Sheets, Text running past the last column). Only a row's last
 /// text cell can reach past the range; it starts at column A, so nothing runs on to its left.
 function runOnArea(worksheet: PrintWorksheet, area: PrintArea, shown: ShownLines): PrintArea {
-  const rows = area.endRow - area.startRow + 1
   const columns = area.endColumn - area.startColumn + 1
   // too large to print anyway: the cell limit refuses it
-  if (rows * columns > MAX_PRINT_CELLS) return area
-  const grid = worksheet.getRange(area.startRow, area.startColumn, rows, columns)
-  const display = grid.getDisplayValues()
-  const raw = grid.getValues()
+  if (printedCells(area, shown) > MAX_PRINT_CELLS) return area
+  const read = rowReader(worksheet, area)
   const merged = new Set<number>()
   for (const merge of worksheet.getMergedRanges()) {
     for (let r = merge.getRow(); r < merge.getRow() + merge.getHeight(); r += 1) merged.add(r)
@@ -610,11 +606,10 @@ function runOnArea(worksheet: PrintWorksheet, area: PrintArea, shown: ShownLines
   const widthPx = (column: number) =>
     shown.column(column) ? finitePt(worksheet.getColumnWidth(column), 64) : 0
   let endColumn = area.endColumn
-  for (let offset = 0; offset < rows; offset += 1) {
-    const row = area.startRow + offset
+  for (let row = area.startRow; row <= area.endRow; row += 1) {
     // a merge in the row may cover the cells to the right: leave such rows alone
     if (merged.has(row) || !shown.row(row)) continue
-    const line = display[offset] ?? []
+    const { display: line, raw } = read(row)
     let column = columns - 1
     while (column >= 0 && (line[column] ?? '') === '') column -= 1
     if (column < 0) continue
@@ -623,11 +618,11 @@ function runOnArea(worksheet: PrintWorksheet, area: PrintArea, shown: ShownLines
     const range = worksheet.getRange(row, at)
     const style = range.getCellStyleData()
     const data = range.getCellData()
-    if (!runsOnText(line[column]!, style, data, raw[offset]?.[column])) continue
+    if (!runsOnText(line[column]!, style, data, raw[column])) continue
     // justify and distributed wrap; rotated text is not measured along the row
     if ((style?.ht ?? 0) > 3 || style?.tr?.a || style?.tr?.v) continue
     if (distributedStyleOf(style as IStyleData | null)) continue
-    const align = horizontalAlign(style, raw[offset]?.[column])
+    const align = horizontalAlign(style, raw[column])
     if (align === 'right') continue
     const textPx = textWidthPx(drawnText(line[column]!, style, data), style, data)
     const cellPx = widthPx(at)

@@ -40,8 +40,8 @@ import {
 
 import type { PageLayoutContext } from './header-footer-apply'
 import { applyWorkbookTheme } from './workbook-theme'
-import { hasFormulas, isManualCalculation } from './calc-options'
-import { calculateNowApplied, inSettleTime } from './calc-settle'
+import { awaitsResults, hasFormulas, isManualCalculation } from './calc-options'
+import { calculateNowApplied, inSettleTime, settleEdits } from './calc-settle'
 import { settleConditionalFormats } from './cf-settle'
 // the context and Header & Footer's OK, which the chrome calls at once (header-footer-apply.ts)
 export type { PageLayoutContext } from './header-footer-apply'
@@ -289,10 +289,11 @@ export function handlePageLayoutCommand(
 }
 
 /// The active sheet laid out as print HTML with its Page Layout settings, or
-/// null (after a status message) when the workbook is not ready for it.
+/// null (after a status message) when the workbook is not ready for it. Fails with `late` when
+/// an edit's results do not come; without it the caller has waited.
 async function activeSheetPrintPayload(
   ctx: PageLayoutContext,
-  messages: { readonly notLoaded: string; readonly preparing: string },
+  messages: { readonly notLoaded: string; readonly preparing: string; readonly late?: string },
   worksheet = activeSheetTarget(ctx.univerRef.current).sheet,
 ): Promise<WorkbookExportPdfRequest | null> {
   const runtime = ctx.univerRef.current
@@ -306,6 +307,7 @@ async function activeSheetPrintPayload(
     return null
   }
   ctx.setMessage(messages.preparing)
+  if (messages.late !== undefined && !(await settleEdits(runtime))) throw new Error(messages.late)
   return sheetPrintPayload(ctx, worksheet, state)
 }
 
@@ -379,7 +381,11 @@ export async function handleExportPdf(
   try {
     const payload = await activeSheetPrintPayload(
       ctx,
-      { notLoaded: t('appPdfNeedsFullLoad'), preparing: t('appPdfRendering') },
+      {
+        notLoaded: t('appPdfNeedsFullLoad'),
+        preparing: t('appPdfRendering'),
+        late: t('appPdfExportFailed'),
+      },
       sheet,
     )
     if (!payload) return false
@@ -459,20 +465,12 @@ const settledRuntimes = new WeakSet<UniverRuntime>()
 /// same one (again at most `inSettleTime`, again with the notice) instead of starting another.
 const pendingRuntimes = new WeakMap<UniverRuntime, Promise<boolean>>()
 
-/// The results of the formulas that read a cell entered just now, also after an export that
-/// settled the workbook before.
-export function settleEditedFormulas(runtime: UniverRuntime): Promise<boolean> {
-  settledRuntimes.delete(runtime)
-  pendingRuntimes.delete(runtime)
-  return settleFormulas(runtime)
-}
-
 /// Formulas are computed in the background as the workbook loads: an agent's PDF prints
 /// their results, never the grid half-way (conversions.md, Formula results are settled).
 /// False when the results were not applied in time.
 async function settleFormulas(runtime: UniverRuntime): Promise<boolean> {
-  if (settledRuntimes.has(runtime) || isManualCalculation(runtime)) return true
-  if (!hasFormulas(runtime)) return true
+  if (isManualCalculation(runtime) || !hasFormulas(runtime)) return true
+  if (settledRuntimes.has(runtime) && !awaitsResults(runtime)) return true
   let pending = pendingRuntimes.get(runtime)
   if (!pending) {
     // a failed wait prints with the notice, and the entry goes so the next export
@@ -491,17 +489,26 @@ async function settleFormulas(runtime: UniverRuntime): Promise<boolean> {
   return inSettleTime(pending)
 }
 
+/// Ctrl+P again while the pages are prepared opens no second dialog.
+let preparingPrint = false
+
 /// File → Print: the same layout, handed to the system print dialog.
 export async function handlePrint(
   ctx: PageLayoutContext,
   sheet?: UniverWorksheet,
 ): Promise<boolean> {
+  if (preparingPrint) return false
+  preparingPrint = true
   try {
     const payload = await activeSheetPrintPayload(
       ctx,
-      { notLoaded: t('appPrintNeedsFullLoad'), preparing: t('appPrintPreparing') },
+      {
+        notLoaded: t('appPrintNeedsFullLoad'),
+        preparing: t('appPrintPreparing'),
+        late: t('appPrintFailed'),
+      },
       sheet,
-    )
+    ).finally(() => (preparingPrint = false))
     if (!payload) return false
     const result = await window.desktopApi.printWorkbook(payload)
     if (result.ok) ctx.setMessage(t('appPrintSent'))
@@ -533,20 +540,15 @@ async function settledVisualFrames(
     : 0
   if (expected === 0) return []
   const before = installedVisualFrames(sheetId)
-  const sheet = worksheet.getSheet()
-  // a filter resizes no frame until the next scroll: measured before it, a chart over the
-  // rows it hides is still as tall as with them
-  const stale = before.some((frame) =>
-    Array.from({ length: frame.toRow - frame.fromRow + 1 }).some((_, offset) =>
-      sheet.isRowFiltered(frame.fromRow + offset),
-    ),
-  )
-  if (before.length < expected || (stale && ctx.requestVisualInstall)) {
+  // a filter resizes no frame until the next scroll, so they are always measured again: a
+  // chart over the rows it hides, or shows again, would keep its old height
+  const remeasured = ctx.requestVisualInstall !== undefined
+  if (before.length < expected || remeasured) {
     ctx.requestVisualInstall?.()
     const deadline = Date.now() + 3000
     const waiting = () => {
       const now = installedVisualFrames(sheetId)
-      return now.length < expected || (stale && now === before)
+      return now.length < expected || (remeasured && now === before)
     }
     while (Date.now() < deadline && waiting()) {
       await new Promise((resolve) => setTimeout(resolve, 60))

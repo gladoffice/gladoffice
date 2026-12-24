@@ -44,6 +44,30 @@ export function linesBetween(start: number, end: number, shown: Shown): number[]
   return lines
 }
 
+/// The cells of `area` that print: what the layout's limit counts.
+export function printedCells(area: PrintArea, shown: ShownLines): number {
+  return (
+    linesBetween(area.startRow, area.endRow, shown.row).length *
+    linesBetween(area.startColumn, area.endColumn, shown.column).length
+  )
+}
+
+/// The texts and values of `area`, a row at a time as they are asked for: a hidden row, often
+/// one of very many under a filter, is not read.
+export function rowReader(worksheet: PrintWorksheet, area: PrintArea) {
+  const rows = new Map<number, { display: string[]; raw: unknown[] }>()
+  return (row: number) => {
+    let read = rows.get(row)
+    if (!read) {
+      const columns = area.endColumn - area.startColumn + 1
+      const range = worksheet.getRange(row, area.startColumn, 1, columns)
+      read = { display: range.getDisplayValues()[0] ?? [], raw: range.getValues()[0] ?? [] }
+      rows.set(row, read)
+    }
+    return read
+  }
+}
+
 /// The printed lines that start a page: for each manual break (the line after it), the first
 /// printed line from there on. A break before the first line or after the last adds no page.
 export function pageBreakLines(lines: readonly number[], breaks: readonly number[] = []) {

@@ -3,12 +3,8 @@
 // open (quality.md, Budgets).
 import { ICommandService, LifecycleService, LifecycleStages } from '@univerjs/core'
 
-import { calculateNow, START_MUTATION } from './calc-options'
+import { awaitsResults, calculateNow, calculationEnded, START_MUTATION } from './calc-options'
 import type { UniverRuntime } from './univer-state'
-
-const NOTIFICATION_MUTATION = 'formula.mutation.set-formula-calculation-notification'
-/// FormulaExecutedStateType.STOP_EXECUTION (@univerjs/engine-formula)
-const STOP_EXECUTION = 1
 
 /// How long an export waits for the recalculation.
 const SETTLE_MS = 30_000
@@ -24,6 +20,25 @@ export async function inSettleTime(applied: Promise<boolean>): Promise<boolean> 
   } finally {
     clearTimeout(timer)
   }
+}
+
+/// The wait running for a runtime's edits, shared by what is asked for meanwhile.
+const settling = new WeakMap<UniverRuntime, Promise<boolean>>()
+
+/**
+ * Waits until the edits made so far, and during the wait, have their results (spreadsheet.md,
+ * An edit's results); false when that takes longer than an export waits.
+ */
+export function settleEdits(runtime: UniverRuntime): Promise<boolean> {
+  const running = settling.get(runtime)
+  if (running) return running
+  const applied = async () => {
+    while (awaitsResults(runtime)) await calculateNowApplied(runtime)
+    return true
+  }
+  const wait = inSettleTime(applied()).finally(() => settling.delete(runtime))
+  settling.set(runtime, wait)
+  return wait
 }
 
 /**
@@ -48,12 +63,7 @@ export async function calculateNowApplied(runtime: UniverRuntime): Promise<void>
           (command.params as { forceCalculation?: boolean } | undefined)?.forceCalculation === true
         return
       }
-      if (command.id !== NOTIFICATION_MUTATION || !forced) return
-      const state = (command.params as { functionsExecutedState?: number } | undefined)
-        ?.functionsExecutedState
-      // Univer reports a stop twice, the second time after the restart has begun
-      if (state === undefined || state === STOP_EXECUTION) return
-      // the engine applies the results to the cells before it sends this notification
+      if (!forced || !calculationEnded(command)) return
       listener.dispose()
       resolve()
     })

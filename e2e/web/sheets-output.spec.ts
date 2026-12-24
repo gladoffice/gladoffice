@@ -114,6 +114,12 @@ test('a value typed but not entered is in the print and in an export, with its f
   const path = testInfo.outputPath('orders-exported.csv')
   await (await next).saveAs(path)
   expect(await readFile(path, 'utf8')).toContain('Item 1,888,1776')
+
+  // entered, and printed before the formula has calculated
+  await type('999')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('ControlOrMeta+p')
+  await expect(row.locator('td')).toHaveText(['Item 1', '999', '1998'])
 })
 
 test('File › Export PDF saves one PDF page per print page', async ({ page }, testInfo) => {

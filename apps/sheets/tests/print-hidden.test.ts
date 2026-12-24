@@ -17,11 +17,11 @@ import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import '@univerjs/sheets/facade'
 import '@univerjs/sheets-filter/facade'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { setModuleLang } from '../src/renderer/i18n/locale'
+import { setModuleLang, t } from '../src/renderer/i18n/locale'
 import { buildSheetPrintPayload, type PrintWorksheet } from '../src/renderer/print-html'
 import { resolveEffectivePageSetup, type EffectivePageSetup } from '../src/renderer/print-settings'
 import type { PrintVisual } from '../src/renderer/print-visuals'
-import { workbookHtml } from '../src/renderer/table-export'
+import { workbookHtml, workbookHtmlRequest } from '../src/renderer/table-export'
 import { disposeGrids, openedCsv } from './helpers/live-grid'
 
 const univers: Univer[] = []
@@ -198,6 +198,28 @@ describe('hidden rows and columns on paper', () => {
     expect(print(sheet, fit).payload.scale).toBeLessThan(0.6)
     sheet.hideColumns(2, 10)
     expect(print(sheet, fit).payload.scale).toBe(1)
+  })
+
+  it('only the cells that print count against the limit of 50,000', async () => {
+    // 1,000 rows of 52 columns
+    const sheet = grid(1, 1, {
+      rowCount: 1000,
+      columnCount: 60,
+      cellData: { 0: { 0: { v: 'first' } }, 999: { 51: { v: 'last' } } },
+    })
+    const html = () =>
+      workbookHtmlRequest({
+        univerRef: {
+          current: { univerAPI: { getActiveWorkbook: () => ({ getSheets: () => [sheet] }) } },
+        },
+        lazyWorkbookRef: { current: null },
+      } as never)
+    expect(() => print(sheet)).toThrow(/52,000 cells/)
+    expect(await html()).toBe(t('appHtmlExportTooLarge'))
+    sheet.hideRows(1, 990)
+    const { body } = print(sheet)
+    expect([body.length, body[0]![0], body[9]![51]]).toEqual([10, 'first', 'last'])
+    expect(await html()).toMatchObject({ content: expect.stringContaining('last') })
   })
 
   it('a chart shrinks by the hidden rows and columns under it and goes with them', () => {

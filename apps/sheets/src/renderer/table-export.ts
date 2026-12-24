@@ -5,13 +5,15 @@
 // that needs it, never with the editor's first open.
 import { htmlLang } from '@gladoffice/i18n'
 import type { EffectivePageSetup } from './print-settings'
-import { buildSheetPrintPayload, type PrintWorksheet } from './print-html'
+import { buildSheetPrintPayload, MAX_PRINT_CELLS, type PrintWorksheet } from './print-html'
+import { printedCells, shownLines, usedArea } from './print-lines'
 import {
   EXPORT_ROW_BLOCK,
   readInSlices,
   withoutFormulaView,
   type CsvExportContext,
 } from './csv-export'
+import { settleEdits } from './calc-settle'
 import { formulaViewSheets } from './formula-view'
 import { cellText } from './univer-sync/cell-text'
 import { getLang, t } from './i18n/locale'
@@ -27,9 +29,6 @@ import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
 import { workbookHtmlPage } from '@gladoffice/sheets-core/workbook-html'
 
 type ExportContext = Pick<CsvExportContext, 'univerRef' | 'lazyWorkbookRef'>
-
-/** The print layout's limit: a larger sheet is refused before it is laid out. */
-const MAX_HTML_CELLS = 50_000
 
 /** The page setup an HTML table is laid out with: the used range, with gridlines. */
 const HTML_SETUP: EffectivePageSetup = {
@@ -133,23 +132,26 @@ export async function activeSheetJsonRequest(
 }
 
 /** Export HTML's request for the visible sheets, the reason it cannot be made, or null. */
-export function workbookHtmlRequest(ctx: ExportContext): WorkbookExportCsvRequest | string | null {
-  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
-  if (!workbook) return null
+export async function workbookHtmlRequest(
+  ctx: ExportContext,
+): Promise<WorkbookExportCsvRequest | string | null> {
+  const runtime = ctx.univerRef.current
+  const workbook = runtime?.univerAPI.getActiveWorkbook()
+  if (!runtime || !workbook) return null
   const state = ctx.lazyWorkbookRef.current
   if (state && !state.flags.preloadComplete) return t('appHtmlExportNeedsFullLoad')
+  if (!(await settleEdits(runtime))) return t('appHtmlExportFailed')
   // a chart sheet has no cells to show
   const chartSheets = new Set(state?.file.sheets.filter((s) => s.chartSheet).map((s) => s.id))
   const sheets = workbook
     .getSheets()
     .filter((sheet) => !sheet.isSheetHidden() && !chartSheets.has(sheet.getSheetId()))
-  if (
-    sheets.some(
-      (sheet) =>
-        (Math.max(sheet.getLastRow(), 0) + 1) * (Math.max(sheet.getLastColumn(), 0) + 1) >
-        MAX_HTML_CELLS,
-    )
-  )
+  // refused before anything is laid out, with a message that names no print area
+  const tooLarge = (sheet: PrintWorksheet) => {
+    const lines = shownLines(sheet)
+    return printedCells(usedArea(sheet, [], lines), lines) > MAX_PRINT_CELLS
+  }
+  if (sheets.some((sheet) => tooLarge(sheet as unknown as PrintWorksheet)))
     return t('appHtmlExportTooLarge')
   const formulaView = formulaViewSheets(state)
   const title = baseName(ctx)
@@ -175,7 +177,7 @@ export async function handleExportHtml(ctx: CsvExportContext): Promise<void> {
     // the status shows before the page is laid out; every outcome below replaces it
     ctx.setMessage(t('appHtmlExporting'))
     await nextPaint()
-    const request = workbookHtmlRequest(ctx)
+    const request = await workbookHtmlRequest(ctx)
     if (request === null) {
       ctx.setMessage('')
       return

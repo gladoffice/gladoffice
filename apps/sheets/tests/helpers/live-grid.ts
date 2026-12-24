@@ -21,6 +21,7 @@ import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookCellStyle, WorkbookRangeResult } from '../../src/shared/desktop-api'
+import { watchEdits } from '../../src/renderer/calc-options'
 import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
 import { cellMoveOf, recordCellMove, type CellMoveParams } from '../../src/renderer/cell-moves'
 import type { CellMove } from '../../src/renderer/edit-journal'
@@ -84,6 +85,7 @@ export function liveGrid(
   // no page draws the grid here, and calculateNowApplied waits for the first draw
   if (calculates) univer.__getInjector().get(LifecycleService).stage = LifecycleStages.Steady
   const runtime = { univer, univerAPI } as unknown as UniverRuntime
+  watchEdits(runtime)
   installCellWriteRule()
   installNumberFormatFix(runtime)
   installMultilineText(runtime)
@@ -133,6 +135,7 @@ export async function openedCsv(
   return {
     runtime,
     sheet,
+    ctx,
     save: async (format: DelimitedFormat = 'csv') =>
       content(await activeSheetCsvRequest(ctx, format, field())),
     /** the sheet's own text without the file's: Export, or another file's Save As */
