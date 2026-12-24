@@ -7,6 +7,7 @@
 import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
 import { parseRange } from '../domain/cell-address'
 import { areasOverlap } from '../domain/pivot-layout'
+import { formatInFile } from '../glad/format-origin'
 
 export class CfEditError extends Error {}
 
@@ -244,8 +245,8 @@ function serializeRule(wireRule: CfWireRule, priority: number, dxfs: DxfSink): s
     throw new CfEditError('A conditional-formatting rule has no ranges.')
   }
   const sqref = wireRule.ranges.map(toRef).join(' ')
-  const anchor = `${columnToLetters(wireRule.ranges[0]?.startColumn ?? 0)}${(wireRule.ranges[0]?.startRow ?? 0) + 1}`
-  const cfRule = serializeCfRule(wireRule.rule, priority, wireRule.stopIfTrue, anchor, dxfs)
+  const { cell, rule } = formatInFile(wireRule.ranges, wireRule.rule)
+  const cfRule = serializeCfRule(rule, priority, wireRule.stopIfTrue, cell, dxfs)
   return `<conditionalFormatting sqref="${sqref}">${cfRule}</conditionalFormatting>`
 }
 

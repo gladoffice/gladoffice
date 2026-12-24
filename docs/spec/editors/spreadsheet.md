@@ -2669,6 +2669,20 @@ saves its drawing and undoes`;
   `a moved block in the file takes along the chart ranges and names wholly inside it`;
   (E2E, `sheets-notes.nightly.spec.ts`)
   `Sheets a moved block takes its conditional format, link and note along in the saved file`.
+- **Formats of several ranges (2026-12-24).** The formulas of a conditional format are written
+  for one cell, and the others count from it. In a file that is the corner of the box around
+  all its ranges, also when it lies in none of them (`B3:C6 F1:G2`: B1), as in all rules
+  Excel wrote in the corpus that tell (53; not opened in Excel); Univer takes the first cell of
+  the topmost range. The formulas are rewritten on the way into the grid and on the way into
+  the file (`packages/xlsx-gateway/src/glad/format-origin.ts`), so the cells painted here are
+  Excel's and a save leaves the other rules of the sheet for the cell they had. A validation
+  counts from the first cell of its first range, here and in the file: no workbook tells what
+  Excel does. Acceptance (`apps/sheets/tests/cf-origin.test.ts`):
+  `is saved as Excel wrote it, and as it was saved`,
+  `a formula paints the cells it is true for and is saved unchanged beside a new rule`,
+  `is saved for the cell Excel counts from when it is made here`; (E2E,
+  `sheets-dialogs.nightly.spec.ts`)
+  `Sheets a format made in the dialog for two ranges is saved for the cell Excel counts from`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,

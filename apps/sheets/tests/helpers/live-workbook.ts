@@ -1,0 +1,251 @@
+// SPDX-License-Identifier: Apache-2.0
+// A workbook opened, edited and saved the way the app does it, without a canvas: the real
+// bridge and engine, the opener, the edit journal and the save. Needs jsdom.
+import { IUniverInstanceService, LocaleType, LogLevel, Univer } from '@univerjs/core'
+import { FUniver } from '@univerjs/core/lib/facade'
+import { UniverDataValidationPlugin } from '@univerjs/data-validation'
+import { UniverDrawingPlugin } from '@univerjs/drawing'
+import { UniverFormulaEnginePlugin } from '@univerjs/engine-formula'
+import { UniverRenderEnginePlugin } from '@univerjs/engine-render'
+import { UniverSheetsPlugin } from '@univerjs/sheets'
+import '@univerjs/sheets/facade'
+import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets-conditional-formatting'
+import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
+import '@univerjs/sheets-data-validation/lib/facade'
+import { UniverSheetsDrawingPlugin } from '@univerjs/sheets-drawing'
+import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
+import '@univerjs/sheets-filter/lib/facade'
+import { UniverSheetsFormulaPlugin } from '@univerjs/sheets-formula'
+import '@univerjs/sheets-formula/lib/facade'
+import { FormulaReorderController } from '@univerjs/sheets-formula-ui'
+import { UniverSheetsNotePlugin } from '@univerjs/sheets-note'
+import '@univerjs/sheets-note/lib/facade'
+import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
+import '@univerjs/sheets-numfmt/facade'
+import { UniverSheetsSortPlugin } from '@univerjs/sheets-sort'
+import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
+import '@univerjs/sheets-table/lib/facade'
+import { createPlatform } from '@gladoffice/platform'
+import { vi } from 'vitest'
+import { lazyWorkbookOpener } from '../../src/renderer/app/open-lazy-workbook'
+import {
+  installJournalListener,
+  installStructuralListener,
+} from '../../src/renderer/app/sheet-listeners'
+import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
+import type { JournalEntry } from '../../src/renderer/edit-journal'
+import { installCachedValueFallbackInterceptor } from '../../src/renderer/formula-cached-fallback'
+import { installFormulaExcelFixes } from '../../src/renderer/formula-excel-fixes'
+import { installDateFunctions } from '../../src/renderer/formula-functions'
+import { installFormulaLexerFix } from '../../src/renderer/formula-lexer-fix'
+import { installFormulaNullResultFix } from '../../src/renderer/formula-null-result'
+import {
+  FORMULA_STREAM_HOLD_MS,
+  installFormulaStreamHold,
+} from '../../src/renderer/formula-stream-hold'
+import { indexedFormulaText } from '../../src/renderer/formula-view'
+import { installSupportedFunctionProbe } from '../../src/renderer/function-registry-probe'
+import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
+import { handleSave } from '../../src/renderer/save-actions'
+import { disposeUniver } from '../../src/renderer/univer-dispose'
+import {
+  installJournalSuppressionUndoFilter,
+  type LazyWorkbookState,
+  type UniverRuntime,
+} from '../../src/renderer/univer-state'
+import { createSheetsBridge } from '../../src/web/bridge'
+import { InProcessWorker } from './in-process-worker'
+
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+const open: (() => void)[] = []
+export async function closeWorkbooks() {
+  // the calculation held after a load still comes, and needs its workbook
+  await pause(FORMULA_STREAM_HOLD_MS + 100)
+  open
+    .splice(0)
+    .reverse()
+    .forEach((close) => close())
+}
+
+export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
+  vi.stubGlobal('Worker', InProcessWorker)
+  window.matchMedia ??= (() => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as unknown as typeof window.matchMedia
+  const messages: string[] = []
+  const setMessage = (message: unknown) => messages.push(String(message))
+  const bridge = await createSheetsBridge({
+    file: { id: name, name, bytes, mimeType: '', lastModified: 0 },
+    platform: createPlatform(),
+    lang: 'en',
+    onDirty: () => {},
+    onTitle: () => {},
+    exportFile: async () => false,
+  })
+  installJournalSuppressionUndoFilter()
+  installCellWriteRule()
+  const univer = new Univer({
+    logLevel: LogLevel.SILENT,
+    locale: LocaleType.EN_US,
+    locales: { [LocaleType.EN_US]: {} },
+  })
+  univer.registerPlugin(UniverRenderEnginePlugin)
+  univer.registerPlugin(UniverFormulaEnginePlugin)
+  univer.registerPlugin(UniverSheetsPlugin, { isRowStylePrecedeColumnStyle: true })
+  univer.registerPlugin(UniverSheetsFormulaPlugin)
+  univer.registerPlugin(UniverSheetsNumfmtPlugin)
+  univer.registerPlugin(UniverDrawingPlugin)
+  univer.registerPlugin(UniverSheetsDrawingPlugin)
+  univer.registerPlugin(UniverSheetsConditionalFormattingPlugin)
+  univer.registerPlugin(UniverSheetsFilterPlugin)
+  univer.registerPlugin(UniverDataValidationPlugin)
+  univer.registerPlugin(UniverSheetsDataValidationPlugin)
+  univer.registerPlugin(UniverSheetsNotePlugin)
+  univer.registerPlugin(UniverSheetsSortPlugin)
+  univer.registerPlugin(UniverSheetsTablePlugin)
+  const univerAPI = FUniver.newAPI(univer)
+  univerAPI.createWorkbook({
+    id: 'new-workbook',
+    sheetOrder: ['s1'],
+    sheets: { s1: { id: 's1', name: 'Sheet1' } },
+  })
+  // of the formula UI plugin, which needs a canvas: a sort's formulas take their new rows
+  univer.__getInjector().createInstance(FormulaReorderController)
+  const runtime = { univer, univerAPI } as unknown as UniverRuntime
+  const ref = <T>(current: T) => ({ current })
+  const lazy = ref<LazyWorkbookState | null>(null)
+  installFormulaStreamHold(runtime)
+  installSupportedFunctionProbe(runtime)
+  installCachedValueFallbackInterceptor(runtime, lazy)
+  installNumberFormatFix(runtime, () => false)
+  installDateFunctions(runtime, () => false)
+  installFormulaExcelFixes(runtime, (sheet, row, column) =>
+    indexedFormulaText(lazy.current, sheet, row, column),
+  )
+  installFormulaLexerFix(runtime)
+  installFormulaNullResultFix(runtime)
+  const chrome = { openDialog() {}, closeDialog() {}, dialog: null }
+  installJournalListener({
+    runtime,
+    editingCellRef: ref(false),
+    setNeedsSave() {},
+    lazyWorkbookRef: lazy,
+    queueChartDataSync() {},
+    setMessage,
+    setPendingEdits() {},
+    pageBreakLayersRef: ref(new Map()),
+    installPageBreakLayers() {},
+    refreshLazyVisuals() {},
+    sparklineDisposablesRef: ref([]),
+    sparklineTimerRef: ref(null),
+  } as unknown as Parameters<typeof installJournalListener>[0])
+  installStructuralListener({
+    runtime,
+    lazyWorkbookRef: lazy,
+    setMessage,
+    fullLoadRunning: ref(false),
+    chrome,
+  } as unknown as Parameters<typeof installStructuralListener>[0])
+  const file = (await window.desktopApi.selectWorkbook())!
+  const opener = lazyWorkbookOpener({
+    commitActiveEditor: async () => true,
+    setWorkbookFile() {},
+    univerRef: ref(runtime),
+    lazyWorkbookRef: lazy,
+    demoVisualInstallTimerRef: ref(null),
+    demoVisualDisposablesRef: ref([]),
+    pageBreakLayersRef: ref(new Map()),
+    disposePageBreakLayers() {},
+    setPageBreakPreviewSheets() {},
+    readContext: () => ({}),
+    planContext: () => ({}),
+    setMessage,
+    handleRibbonCommand() {},
+    setRevision() {},
+    lazyPreviewRef: ref(null),
+    setPendingEdits() {},
+    setSlicers() {},
+    setTimelines() {},
+    chrome,
+    visualDisposablesRef: ref([]),
+    visualInstallTimerRef: ref(null),
+    chartEditRef: ref(() => {}),
+    chartVectorRef: ref(async () => ({})),
+    shapeEditRef: ref(() => {}),
+  } as unknown as Parameters<typeof lazyWorkbookOpener>[0])
+  open.push(() => {
+    bridge.dispose()
+    disposeUniver(univer)
+  })
+  await new Promise<void>((done) => {
+    void opener.openLazyWorkbook(file, { onInitialRangeLoaded: done })
+  })
+  await vi.waitFor(() => {
+    if (!lazy.current?.flags.preloadComplete) throw new Error('still loading')
+  }, 20_000)
+  univer.__getInjector().get(IUniverInstanceService).focusUnit(`file-${file.sha256}`)
+
+  /** Until the engine has been quiet for a moment: past the hold after the load (1 s) too. */
+  const settle = async (ms = 700) => {
+    let last = Date.now()
+    const stop = univerAPI.addEvent(univerAPI.Event.CommandExecuted, ({ id }) => {
+      if (id.startsWith('formula.')) last = Date.now()
+    })
+    while (Date.now() - last < ms) await pause(50)
+    stop.dispose()
+  }
+  await settle(1500)
+  const book = univerAPI.getActiveWorkbook()!
+  const sheet = (sheetName: string) => book.getSheetByName(sheetName)!
+  return {
+    runtime,
+    messages,
+    settle,
+    sheet,
+    state: () => lazy.current!,
+    /** A cell as `=formula → value`, or its value alone. */
+    cell(sheetName: string, a1: string) {
+      const range = sheet(sheetName).getRange(a1)
+      const formula = range.getFormula()
+      const value = range.getCellData()?.v ?? null
+      return formula ? `${formula} → ${value}` : value
+    },
+    run: (id: string, params?: object) => univerAPI.executeCommand(id, params),
+    at: (sheetName: string) => ({
+      unitId: book.getId(),
+      subUnitId: sheet(sheetName).getSheetId(),
+    }),
+    edits: (): JournalEntry[] =>
+      [...lazy.current!.editJournal.cells.values()].flatMap((cells) => [...cells.values()]),
+    async save(): Promise<Uint8Array> {
+      const shell = (
+        window as unknown as {
+          gladofficeWeb: {
+            runSave(save: () => Promise<string>): Promise<string>
+            useOriginalBytes(): void
+          }
+        }
+      ).gladofficeWeb
+      const pending = bridge.save({ background: false })
+      const result = await shell.runSave(async () => {
+        const outcome = await handleSave({
+          univerRef: { current: runtime },
+          lazyWorkbookRef: lazy,
+          setMessage,
+        } as unknown as Parameters<typeof handleSave>[0])
+        if (outcome === 'unchanged') shell.useOriginalBytes()
+        return outcome as string
+      })
+      if (result === 'failed') {
+        pending.catch(() => {})
+        window.desktopApi.reportCloseSaveResult(false)
+        throw new Error(`The save failed: ${messages.slice(-2).join(' | ')}`)
+      }
+      window.desktopApi.reportCloseSaveResult(result === 'saved' || result === 'unchanged')
+      return (await pending).bytes
+    },
+  }
+}

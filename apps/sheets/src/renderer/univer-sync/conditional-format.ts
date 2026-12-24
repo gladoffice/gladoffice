@@ -14,6 +14,7 @@ import {
   THRESHOLD_RANGE_CELL_CAP,
 } from '../cf-thresholds'
 import { iconSetConfigs, type CfValueConfig } from '@gladoffice/sheets-core/cf-scale-rules'
+import { formatInGrid } from '@gladoffice/xlsx-gateway/glad/format-origin'
 import type {
   WorkbookCfState,
   WorkbookRangeResult,
@@ -418,17 +419,12 @@ export function buildConditionalRule(
       .setRanges(ranges)
       .build()
   }
-  // Univer offsets relative CF formulas from the top-left-sorted first range,
-  // not the file's sqref order.
-  const first = [...ranges].sort(
-    (a, b) => a.startRow - b.startRow || a.startColumn - b.startColumn,
-  )[0]
-  const anchor = first ? `${columnLetter(first.startColumn)}${first.startRow + 1}` : 'A1'
+  const { cell, formulas } = formatInGrid(ranges, rule.formulas)
   const coveredCells = ranges.reduce(
     (sum, r) => sum + (r.endRow - r.startRow + 1) * (r.endColumn - r.startColumn + 1),
     0,
   )
-  const highlight = buildHighlightCondition(builder, rule, anchor, coveredCells)
+  const highlight = buildHighlightCondition(builder, { ...rule, formulas }, cell, coveredCells)
   if (!highlight) return null
   const built = applyDxfFormat(highlight, dxfStyles, rule.dxfIndex).setRanges(ranges).build()
   patchBuiltHighlightRule(
@@ -696,9 +692,9 @@ function buildHighlightCondition(
 
 /// Excel's text operators compare case-insensitively (containsText is
 /// SEARCH-based), but Univer's evaluator is a raw indexOf — "SHORT" never
-/// matches a containsText "Short" rule. Install the rule as a formula (the
-/// file's own SEARCH/LEFT/RIGHT formula when present) and keep the cheaper
-/// native condition for huge ranges, where the case gap is the lesser evil.
+/// matches a containsText "Short" rule. Install the rule as a formula and
+/// keep the cheaper native condition for huge ranges, where the case gap is
+/// the lesser evil.
 function buildTextCondition(
   builder: ReturnType<UniverWorksheet['newConditionalFormattingRule']>,
   rule: WorkbookRangeResult['conditionalRules'][number],
@@ -708,8 +704,6 @@ function buildTextCondition(
   const text = rule.text
   if (!text) return null
   if (coveredCells > 0 && coveredCells <= CELLIS_FORMULA_CELL_LIMIT) {
-    // Always synthesized: the file's own formula is anchored to its first
-    // sqref cell, but Univer offsets from the top-left-sorted first range.
     const formula = synthesizeTextConditionFormula(rule.ruleType, text, anchor)
     if (formula) return builder.whenFormulaSatisfied(toCfFormula(formula))
   }
@@ -751,8 +745,7 @@ function synthesizeTextConditionFormula(
 /// expression, both installed as a formula rule so text compares the way
 /// Excel does (case-insensitive: `"A"` highlights `a`). Univer's native text
 /// rule is a strict `===`, so it is only the fallback for huge ranges where
-/// a formula per cell is too expensive. `anchor` is the relative top-left of
-/// the rule's first range, the cell Excel evaluates against.
+/// a formula per cell is too expensive.
 function buildCellIsNonNumeric(
   builder: ReturnType<UniverWorksheet['newConditionalFormattingRule']>,
   rule: WorkbookRangeResult['conditionalRules'][number],
