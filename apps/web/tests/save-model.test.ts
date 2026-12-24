@@ -761,7 +761,7 @@ it.each(['the picker', 'Recent files'])(
       opening ??=
         from === 'the picker'
           ? openDisk(world, process, 'a.docx')
-          : process.shell.openRecent(process.shell.recent.files[0]!)
+          : process.shell.openRecent({ id: tab.file!.id, name: 'a.docx' })
     }
     await process.shell.saveTab(tab, true, { agent: true, format: 'docx' })
     await opening
@@ -790,6 +790,69 @@ it('Open with after a Save As storage did not record goes on with the saved docu
   expect([next.title, process.editors.get(next)!.doc.words]).toEqual(['new.docx', ['a', 'e1']])
   await process.shell.saveTab(next)
   expect(picks).toHaveBeenCalledTimes(2)
+})
+
+it("a Save after an outside tool's save never writes the file the tab had before, whatever its editor knows", async () => {
+  const { world, process, tab, editor } = await opened({ 'b.docx': 'docx:newer:b' })
+  const file = await process.shell.captureTab(tab)
+  // another capture takes the place of the one the save will name
+  await process.shell.captureTab(tab)
+  await process.shell.markTabSaved(tab, { ...file, name: 'agent.docx' }, tab.editRev)
+  world.type(editor)
+  world.answerPicker = () => 'new.docx'
+  expect(await process.shell.saveTab(tab)).toBe(true)
+  expect([world.disk.get('b.docx'), world.disk.has('new.docx')]).toEqual(['docx:newer:b', true])
+})
+
+it('a file with unsaved work, opened in another kind of editor, shows its tab and asks nothing', async () => {
+  const { world, process, tab, editor } = await opened({ 'n.txt': 'txt::n' })
+  expect(tab.kind).not.toBe('docs')
+  world.type(editor)
+  await process.advance(20_000)
+  world.type(editor)
+  const { copy } = tab
+  await openDisk(world, process, 'n.txt', 'docs')
+  expect(process.open()).toEqual([tab])
+  expect(tab.copy).toBe(copy)
+  await process.advance(20_000)
+  expect([...world.durable()]).toContain('e2')
+})
+
+it("Discard in a read-only window leaves the editing window's recovery copy", async () => {
+  const { process, tab, editor, world } = await opened({ 'a.docx': 'docx::a' })
+  world.type(editor)
+  await process.advance(20_000)
+  tab.openElsewhere = true
+  await process.shell.closeTab(tab, { discard: true })
+  expect(tab.closed).toBe(true)
+  expect(await process.platform.autosave.list()).toHaveLength(1)
+})
+
+it('Open with after Inspect document or Restore opens the file, not the work just discarded', async () => {
+  const { process, tab } = await opened({ 'a.docx': 'docx::a' })
+  const restored = (await process.tabs.reopenUnsaved(tab, holding(tab, 'docx::old')))!
+  await process.settle()
+  await process.mountAll()
+  process.world.answerClose = () => 'discard'
+  const next = (await process.tabs.reopenTab(restored, 'docs'))!
+  await process.settle()
+  await process.mountAll()
+  expect([next.dirty, process.editors.get(next)!.doc.words]).toEqual([false, ['a']])
+})
+
+it('Try again on work no recovery copy holds stays unsaved', async () => {
+  const { process, tab } = await opened({ 'a.docx': 'docx::a' })
+  process.world.fail('load')
+  const work = holding(tab, 'docx::a e1')
+  const failed = (await process.tabs.reopenUnsaved(tab, work, { discard: true }))!
+  await process.settle()
+  await process.mountAll()
+  expect(failed.failure).toBeTruthy()
+  process.tabs.retryTab(failed)
+  await process.settle()
+  await process.mountAll()
+  const [next] = process.open()
+  expect([next!.dirty, process.editors.get(next!)!.doc.words]).toEqual([true, ['a', 'e1']])
 })
 
 it('Save As of a linked tab whose part was deleted makes it a document of its own', async () => {

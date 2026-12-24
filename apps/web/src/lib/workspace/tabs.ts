@@ -252,14 +252,22 @@ export async function reopenTab(
   if (!file) return
   // a restored never-saved tab has no start to reopen: a Discard would reopen the restored text
   const noDiscard = !from && !tab.file && tab.seedIsRecovery
-  return replaceBy(tab, { ...options, noDiscard }, (front) => {
-    // a Save in the close question may have given it a file
-    const next = createTab(kind, from ?? tab.file ?? file, undefined, front())
+  return replaceBy(tab, { ...options, noDiscard }, async (front) => {
+    // a Save in the close question may have given it a file; after Restore or Inspect document
+    // `file` holds the work just discarded, and `base` what the file holds
+    const own = from ? undefined : tab.file
+    const base = own && (await tab.base?.bytes)
+    const stored = own && !base ? await platform.files.get(own.id).catch(() => undefined) : own
+    const start = own && { ...own, bytes: base ?? (stored ?? own).bytes }
+    const next = createTab(kind, start ?? file, undefined, front())
     // another file, or this one as another program left it
     if (from && !saved) return next
+    const opened = next.file
     carry(tab, next)
+    if (own) next.file = opened
     // the person has just picked the file, unless storage did not record that
-    if (saved && !tab.asks?.saveAsFirst) next.asks = null
+    const picked = saved && !tab.asks?.saveAsFirst
+    next.asks = picked ? null : { ...tab.asks, restoredFrom: undefined }
     // a seeded tab stays unsaved if its document exists in no file
     if (!tab.file && tab.savedRev < 0) next.dirty = true
     return next
@@ -559,10 +567,8 @@ export function retryTab(tab: Tab): void {
     }
     const next = createTab(kind, file ?? seed, undefined, true, template, blank, templateLang)
     carry(tab, next)
-    if (copy) {
-      next.copy = { file: copy.file, rev: next.editRev }
-      next.dirty = dirty
-    }
+    if (copy) next.copy = { file: copy.file, rev: next.editRev }
+    next.dirty = dirty
     return next
   })
 }

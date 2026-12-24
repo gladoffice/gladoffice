@@ -128,7 +128,8 @@ export async function openFile(
     return
   }
   const existing = await findOpenTab(file)
-  if (existing && (!chosen || existing.kind === chosen)) {
+  // the tab that has the file, in whatever editor: its recovery copy is that tab's, never asked about
+  if (existing && (!chosen || existing.kind === chosen || existing.file?.id === file.id)) {
     // storage that refuses the look tells nothing: a Save still checks the file itself
     const changed = await changedUnder(existing, file).catch(() => undefined)
     if (changed && !existing.dirty) {

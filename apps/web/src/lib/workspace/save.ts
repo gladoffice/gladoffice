@@ -79,6 +79,9 @@ export function armCaptureTimeout(requestId: string): void {
  */
 const captures = new WeakMap<Uint8Array, { id: string; rev: number }>()
 
+/** the ids of files a tab has left: an editor that was not told so yet still answers with them */
+const leftIds = new WeakMap<Tab, Set<string>>()
+
 /** The revision a capture this shell took holds. */
 export const captureRev = (file: OfficeFile): number | undefined => captures.get(file.bytes)?.rev
 
@@ -132,6 +135,7 @@ function took(
   },
 ): void {
   tab.savedRev = now.rev
+  if (captured.id !== saved.id) leftIds.set(tab, (leftIds.get(tab) ?? new Set()).add(captured.id))
   tab.file = saved
   tab.base = baseOf(saved.bytes, true)
   tab.asks = now.asks
@@ -183,6 +187,8 @@ export function serialize(
   return new Promise<OfficeFile>((resolve, reject) => {
     // these questions are the tab's to ask: an editor may answer with the fields of the copy it opened
     const resolved = ({ rev, signedInside: _, restoredFrom: _at, ...file }: EditorCapture) => {
+      // the tab's record says which file it has, not the editor's
+      if (tab.file && leftIds.get(tab)?.has(file.id)) file.id = tab.file.id
       // a recovery capture that answers with the very bytes of a capture the host keeps (an
       // unchanged SVG) never takes that capture's id: the host keeps only the other one
       if (ArrayBuffer.isView(file.bytes) && !(background && captures.has(file.bytes)))
@@ -483,7 +489,8 @@ function forgetCopies(tab: Tab, gone: RecoveryCopy[]): void {
 
 /** Remove copies, each only while it is still that one: another window may hold newer work. */
 export async function removeCopies(tab: Tab, gone: RecoveryCopy[]): Promise<void> {
-  for (const { file } of gone) await platform.autosave.remove(file.id, file)
+  // where another window edits the file, the copy is that window's
+  if (!tab.openElsewhere) for (const { file } of gone) await platform.autosave.remove(file.id, file)
   forgetCopies(tab, gone)
 }
 

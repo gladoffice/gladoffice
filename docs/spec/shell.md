@@ -3133,7 +3133,10 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       recovery copy is a separate record (`copy`, with its revision) and is never assigned to
       `own`; Open with, rename, Save As and Discard read `own` only. Open with goes on with the
       tab's own record, not with storage's, which may lack its last save (`Open with after a Save
-As storage did not record goes on with the saved document, and asks where`).
+As storage did not record goes on with the saved document, and asks where`). An editor that has
+      not heard of a save yet answers with the id of the file before: the shell puts the tab's own
+      there (`a Save after an outside tool's save never writes the file the tab had before, whatever
+its editor knows`).
     - **A tab that takes another's place** (Restore, Inspect document, Try again) goes on with the
       document as it is once the old tab has closed (`carry`): its file and name, what that file
       held (`base`), what its next Save asks and the first version kept. A Save in the close
@@ -3519,7 +3522,9 @@ to restore or discard`.
     offers it in the notice above. Tests: `a discarded recovery copy is not restored after a
 reload`, `a recovery question closed by Cancel, × or Escape keeps the copy and asks again`.
   - Opening a file that a tab already shows switches to that tab (one changed on disk since:
-    Saving, A file changed on disk): the same platform
+    Saving, A file changed on disk), also when another kind of editor is asked for, and asks
+    nothing about its recovery copy, which is that tab's (`a file with unsaved work, opened in
+another kind of editor, shows its tab and asks nothing`, `save-model.test.ts`): the same platform
     file, or, when the browser gives no file handle, the same name, time, size and
     content. Name, time and size alone never make two files one. A save that asked where
     (Save As, or a Save the picker placed) and an outside tool's save drop that
@@ -3545,7 +3550,8 @@ as newer`.
     its document, which removes it once its own copy or file holds the edit, the linked tab
     closed or not. Tests: `a tab that stays open once its
 recovery copy was removed gets one again`, `a Remove given up on a document without unsaved work
-leaves no recovery copy`, `a read-only window's Remove leaves the editing window's recovery copy`, `unsaved work that goes on in a reopened tab is in a
+leaves no recovery copy`, `a read-only window's Remove leaves the editing window's recovery copy`,
+    `Discard in a read-only window leaves the editing window's recovery copy`, `unsaved work that goes on in a reopened tab is in a
 recovery copy at every moment`, `a linked tab's recovery copy goes only once its document has one
 with the edit` (`apps/web/tests/save-state.test.ts`), `a linked tab closed right after its Save
 leaves its work in a copy until its document has one`, `a linked tab's copy does not outlive its
