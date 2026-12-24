@@ -291,16 +291,17 @@ export const en = {
   lossArtboards: 'artboards',
   lossArtboardsMoved: 'Cropping, turning, flipping or resizing the image removes the artboards.',
   lossGuides: 'guides',
+  lossGuidesMoved: 'Cropping, turning, flipping or resizing the image removes the guides.',
   lossChannels: 'alpha channels',
   lossPaths: 'saved paths',
   lossComps: 'layer comps',
   lossGeo: 'the position on the map (GeoTIFF)',
   lossMotion: 'the video of the motion photo',
   lossUndrawn: 'The picture shows without this, but saving as PSD keeps it: {items}.',
-  lossHdr: 'Saving leaves out the HDR gain map, so the photo looks less bright on an HDR screen.',
   // as a text opened from a PSD is changed: from then on it is drawn here
   lossTextSettings:
     'This text lost its Photoshop settings that this editor does not have, such as letter spacing, line spacing and alignment. Undo brings them back.',
+  lossHdr: 'Saving leaves out the HDR gain map, so the photo looks less bright on an HDR screen.',
   restoredFlat: 'Restored from a recovery copy. These adjustment layers are now pixels: {layers}',
   lossColors: 'Colors outside sRGB were converted to sRGB; saving writes the converted colors.',
 }

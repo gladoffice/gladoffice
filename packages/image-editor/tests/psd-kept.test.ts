@@ -281,24 +281,49 @@ describe('the layers and the document', () => {
     expect([boards.loses, boards.undrawn]).toEqual([['adjustments'], []])
   })
 
-  it('the light, the grid and the pixel shape stay, the guides do not', async () => {
-    const { was, now, opened } = await resaved([pixels({})], undefined, {
-      imageResources: {
-        globalAngle: 45,
-        globalAltitude: 60,
-        pixelAspectRatio: { aspect: 1.5 },
-        gridAndGuidesInformation: {
-          grid: { horizontal: 200, vertical: 100 },
-          guides: [{ location: 2, direction: 'vertical' }],
-        },
-      },
-    })
+  const imageResources = {
+    globalAngle: 45,
+    globalAltitude: 60,
+    pixelAspectRatio: { aspect: 1.5 },
+    gridAndGuidesInformation: {
+      grid: { horizontal: 200, vertical: 100 },
+      guides: [{ location: 2, direction: 'vertical' as const, color: { r: 255, g: 0, b: 9 } }],
+    },
+  }
+  it('the light, the grid, the pixel shape and the guides stay', async () => {
+    const { was, now, opened } = await resaved([pixels({})], undefined, { imageResources })
     const [a, b] = [was.imageResources!, now.imageResources!]
     expect([b.globalAngle, b.globalAltitude]).toEqual([45, 60])
     expect(b.pixelAspectRatio).toEqual(a.pixelAspectRatio)
-    expect(b.gridAndGuidesInformation!.grid).toEqual(a.gridAndGuidesInformation!.grid)
-    expect(b.gridAndGuidesInformation!.guides ?? []).toEqual([])
-    expect(opened.loses).toEqual(['guides'])
+    expect(a.gridAndGuidesInformation).toMatchObject(imageResources.gridAndGuidesInformation)
+    expect(b.gridAndGuidesInformation).toEqual(a.gridAndGuidesInformation)
+    expect([opened.loses, opened.undrawn]).toEqual([[], ['guides']])
+  })
+
+  it('the guides of a picture cut, turned or at another size are not kept', () => {
+    const psd = { width: W, height: H, imageData: image, children: [pixels({})], imageResources }
+    const file = writePsdUint8Array(psd)
+    const { layers } = decodePsd(file)
+    const saved = (bytes: Uint8Array, moved: boolean) =>
+      readPsd(carried(bytes, file, false, moved), { useImageData: true }).imageResources!
+        .gridAndGuidesInformation!
+    const same = () => encodePsd(layers, W, H, image)
+    expect(saved(same(), false).guides).toHaveLength(1)
+    expect(saved(same(), true)).toMatchObject({ grid: { horizontal: 200 }, guides: [] })
+    const small = solid(20, 15, [1, 2, 3, 255])
+    const smaller = encodePsd([{ ...layers[0]!, pixels: small }], 20, 15, small)
+    expect(saved(smaller, false)).toMatchObject({ grid: { horizontal: 200 }, guides: [] })
+    // a picture that opens scaled down
+    const wide = solid(5000, 2, [1, 2, 3, 255])
+    const large = writePsdUint8Array({
+      ...psd,
+      width: 5000,
+      height: 2,
+      imageData: wide,
+      children: [{ name: 'a', imageData: wide }],
+    })
+    const opened = decodePsd(large)
+    expect([opened.loses, opened.undrawn]).toEqual([['guides'], []])
   })
 })
 

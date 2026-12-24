@@ -100,6 +100,55 @@ it('image apply names the artboards a turn takes, and does not turn them in plac
   }
 })
 
+/** a PSD with one vertical guide 2 px from the left: Photoshop's resource 1032 */
+function guidedPsd(): Uint8Array {
+  const pixels = { width: 4, height: 4, data: new Uint8ClampedArray(64).fill(200) }
+  const psd = encodePsd([{ name: 'a', visible: true, opacity: 1, pixels }], 4, 4, pixels)
+  const guides = new Uint8Array(34)
+  guides.set(ascii('8BIM'))
+  const view = new DataView(guides.buffer)
+  for (const [at, value] of [
+    [8, 21],
+    [12, 1],
+    [16, 576],
+    [20, 576],
+    [24, 1],
+    [28, 64],
+  ] as const)
+    view.setUint32(at, value)
+  view.setUint16(4, 1032)
+  // the image resources follow the colour mode's data, their length first
+  const start = 34 + new DataView(psd.buffer, psd.byteOffset).getUint32(26)
+  const out = concat([psd.subarray(0, start), guides, psd.subarray(start)])
+  const length = new DataView(out.buffer)
+  length.setUint32(start - 4, length.getUint32(start - 4) + guides.length)
+  return out
+}
+
+it('image apply keeps the guides of a PSD, and names them where a turn or a new size takes them', async () => {
+  const dir = tempDir()
+  const guided = guidedPsd()
+  const keeps = (name: string) => decodePsd(readFileSync(join(dir, name))).undrawn
+  writeFileSync(join(dir, 'a.psd'), guided)
+  expect(keeps('a.psd')).toEqual(['guides'])
+  const rename = join(dir, 'rename.json')
+  writeFileSync(rename, JSON.stringify([{ op: 'renameLayer', layer: 0, name: 'b' }]))
+  const kept = await cli(['image', 'apply', 'a.psd', '--ops', rename], dir)
+  expect(kept.code, kept.stdout + kept.stderr).toBe(0)
+  expect(keeps('a.psd')).toEqual(['guides'])
+  const resize = join(dir, 'resize.json')
+  writeFileSync(resize, JSON.stringify([{ op: 'imageSize', width: 8, height: 8 }]))
+  for (const ops of [flip(dir), resize]) {
+    const refused = await cli(['image', 'apply', 'a.psd', '--ops', ops], dir)
+    expect(refused.code, refused.stdout + refused.stderr).toBe(1)
+    expect(JSON.parse(refused.stdout || refused.stderr).message).toContain(en.lossGuides)
+    const r = await cli(['image', 'apply', 'a.psd', '--ops', ops, '--out', 'b.psd', '--force'], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(JSON.parse(r.stdout).warnings[0].message).toContain(en.lossGuides)
+    expect(keeps('b.psd')).toEqual([])
+  }
+})
+
 it('image apply does not turn artboards in place when a later op is rejected', async () => {
   const dir = boardDir()
   // the ops before the rejected one run again, on the file opened anew

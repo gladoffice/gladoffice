@@ -48,6 +48,8 @@ const [IPTC, ICC, PSD_EXIF, PSD_XMP] = [1028, 1039, 1058, 1060]
 /** the grid and guides; a PSD's settings: its resolution, light angle and altitude, and pixel shape */
 const GRID = 1032
 const PSD_SETTINGS = [1005, 1037, 1049, 1064, GRID]
+/** the guides again with their colours, and their ids */
+const PSD_GUIDES = [1092, 1097]
 
 /**
  * the EXIF block for an upright picture, without its thumbnail (the picture before the edit);
@@ -143,23 +145,25 @@ function psdResources(b: Uint8Array) {
   return { start, end, all: resourcesIn(b, start, end) }
 }
 
-function partsOf(b: Uint8Array, raw: boolean): Parts {
+/** `placed`: the picture lies where it did in the file, so a PSD's guides do too */
+function partsOf(b: Uint8Array, raw: boolean, placed: boolean): Parts {
   if (isPng(b)) {
     const { icc, ...parts } = pngParts(b)
     return raw ? { ...parts, icc } : { ...parts, converted: !!icc }
   }
   if (isPsd(b)) {
     const { all } = psdResources(b)
+    const ids = [...PSD_SETTINGS, ...(placed ? PSD_GUIDES : [])]
     return {
       exif: all.get(PSD_EXIF),
       xmp: all.get(PSD_XMP),
       iptc: all.get(IPTC),
       icc: all.get(ICC),
-      settings: PSD_SETTINGS.flatMap((id): [number, Uint8Array][] => {
+      settings: ids.flatMap((id): [number, Uint8Array][] => {
         const data = all.get(id)
-        // the grid without the guides, whose places an edit moves
+        const guideless = id === GRID && !placed
         return data
-          ? [[id, id === GRID ? concat([data.subarray(0, 12), new Uint8Array(4)]) : data]]
+          ? [[id, guideless ? concat([data.subarray(0, 12), new Uint8Array(4)]) : data]]
           : []
       }),
     }
@@ -417,7 +421,9 @@ export function carried(
   moved = false,
 ): Uint8Array {
   try {
-    return withParts(bytes, partsOf(source, raw), moved)
+    // a PSD's height and width
+    const placed = !moved && text(bytes, 14, 22) === text(source, 14, 22)
+    return withParts(bytes, partsOf(source, raw, placed), moved)
   } catch (error) {
     if (error instanceof RangeError) return bytes
     throw error

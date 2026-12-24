@@ -36,6 +36,7 @@ export async function lossText(
   return [
     ...(undrawn.length ? [t('lossUndrawn').replace('{items}', () => named(undrawn))] : []),
     ...(undrawn.includes('artboards') ? [t('lossArtboardsMoved')] : []),
+    ...(undrawn.includes('guides') ? [t('lossGuidesMoved')] : []),
     ...(items.length ? [t('lossNotKept').replace('{items}', () => named(items))] : []),
     ...(items.length && asks ? [t('lossAsks')] : []),
     ...(loses.includes('hdr') ? [t('lossHdr')] : []),

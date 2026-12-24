@@ -5245,7 +5245,7 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     objects, layer effects we do not draw, blend modes we do not have, clipping and vector
     masks, a vector mask's density and feather, the Blend If of a file that is not RGB, what a layer shows outside the
     picture (not a shape layer's, whose outline is kept whole), adjustment and fill layers we do
-    not have, guides, alpha channels, saved paths and layer comps. The Image tab names them in its notice as the file
+    not have, alpha channels, saved paths and layer comps. The Image tab names them in its notice as the file
     opens, and its first Save asks where to save (`onSaveAsFirst`, as for a picture scaled
     down), so the original stays as it is until the user chooses to replace it. A linked tab
     says it and saves back into its host. The command line warns (`content_not_kept`, and
@@ -5254,9 +5254,10 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     picture inserted into another.
   - **Kept, not drawn:** a PSD layer's Fill opacity and Blend If and its mask's density and
     feather, a layer's knockout, effects we do not draw, settings of adjustment layers ours have no
-    place for, and artboards. What holds places is kept only until the picture is cropped, turned,
+    place for, artboards, and the guides with their colours. What holds places is kept only until the picture is cropped, turned,
     flipped or resized: that one step (`PictureDoc.resize`) marks it (`moved`), undo takes the mark
-    back, and a picture that opens scaled down loses its artboards at once. The notice says so, and
+    back, and a picture that opens scaled down loses its artboards and guides at once. The guides go from
+    the opened file into the saved one (`carry.ts`) while the picture is not `moved` and has the file's size. The notice says so, and
     the command line names them as not kept (`image apply` without `--out` refuses). An effect
     taken off a layer takes every shown one of its kind along, and an adjustment layer whose
     file values would not give what the editor shows is written as ours. The
@@ -5275,7 +5276,8 @@ Blend If and mask edges it cannot keep, and parts outside`, `a GeoTIFF is named`
 several drawings is named and its sizes are told`, `a wide-gamut profile is named, sRGB is not`; (`tests/psd-kept.test.ts`): a PSD's effects,
     type layers, structure and adjustment layers `go back as they were read`, and `a changed setting
 changes only itself`, `an artboard stays until the picture is turned, flipped or cut, and comes
-back on undo`, `an effect taken off takes every shown one of its kind with it`, `a channel mixer
+back on undo`, `the light, the grid, the pixel shape and the guides stay`, `the guides of a picture cut,
+turned or at another size are not kept`, `an effect taken off takes every shown one of its kind with it`, `a channel mixer
 no longer monochrome is saved as the editor shows it`; (`tests/carry.test.ts`): `a PNG and a JPEG keep their dots per inch`,
     `EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails`, `a TIFF keeps
 its text tags, XMP and RGB profile`, `a PSD keeps its RGB profile`, `a profile the browser
