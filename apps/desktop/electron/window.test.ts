@@ -24,6 +24,16 @@ it("every close request waits for the page's pending version", () => {
   expect(guard.request(), 'a reloaded page arms it again').toBe('pass')
 })
 
+it("an installer's ask never closes a page that does not answer, the user's own close still does", () => {
+  const guard = new CloseGuard()
+  expect(guard.request(true), 'no page holds the window').toBe('pass')
+  guard.arm()
+  expect(guard.request(true), 'the page is told, without the fallback').toBe('ask')
+  expect(guard.request(true), 'Retry tells it again').toBe('ask')
+  expect(guard.request(), 'only the user starts the fallback').toBe('first')
+  expect(guard.request(true), 'the page was told already').toBe('held')
+})
+
 it('a page whose process dies opens again twice in ten minutes, then the user is asked', () => {
   const restarts = new PageRestarts()
   const minute = 60_000

@@ -296,8 +296,8 @@
 ; and all (docs/spec/desktop-electron.md, Updates, An installer over the open app). The installer
 ; and the uninstaller run it before they touch a file: GladOffice is asked to close as the user
 ; closes it, so it asks about unsaved changes, and one that stays open stops them. 15 seconds:
-; the app closes a page that never answers after 12 (close-guard.ts). A silent run shows no box
-; (/SD) and ends with exit code 1.
+; an app with nothing to ask may finish a git version for 10 (close-guard.ts). A silent run shows
+; no box (/SD) and ends with exit code 1.
 !macro customCheckAppRunning
   Var /GLOBAL gladofficeClosed
   StrCpy $gladofficeClosed ""

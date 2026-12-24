@@ -56,8 +56,15 @@ const title = (app: ChildProcess) =>
     `$t = (Get-Process -Id ${app.pid} -ErrorAction SilentlyContinue).MainWindowTitle; if ($t) { "$([int]$t[0]) $t" }`,
   )
 
-/** Cancel in the installer's own box with a Retry button; false while there is none */
-const cancelBox = (installer: ChildProcess) =>
+// a system box's buttons by their ids; NSIS's own window has OK and Cancel too, and its inner
+// page's place (1018)
+const OK = 1
+const CANCEL = 2
+const RETRY = 4
+const PAGE = 1018
+
+/** `press` in the installer's box that has the button `having`; false while there is none */
+const pressBox = (installer: ChildProcess, having: number, press: number) =>
   powershell(`
     Add-Type -Namespace Box -Name Win -MemberDefinition @'
       [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string kind, string title);
@@ -69,12 +76,12 @@ const cancelBox = (installer: ChildProcess) =>
     while (($box = [Box.Win]::FindWindowEx([IntPtr]::Zero, $box, '#32770', [NullString]::Value)) -ne [IntPtr]::Zero) {
       $owner = 0
       [void][Box.Win]::GetWindowThreadProcessId($box, [ref]$owner)
-      $retry = 4; $command = 0x111; $cancel = 2
-      if ($owner -eq ${installer.pid} -and [Box.Win]::GetDlgItem($box, $retry) -ne [IntPtr]::Zero) {
-        [void][Box.Win]::PostMessage($box, $command, [IntPtr]$cancel, [IntPtr]::Zero)
-        'cancelled'
+      $command = 0x111
+      if ($owner -eq ${installer.pid} -and [Box.Win]::GetDlgItem($box, ${having}) -ne [IntPtr]::Zero -and [Box.Win]::GetDlgItem($box, ${PAGE}) -eq [IntPtr]::Zero) {
+        [void][Box.Win]::PostMessage($box, $command, [IntPtr]${press}, [IntPtr]::Zero)
+        'pressed'
       }
-    }`) === 'cancelled'
+    }`) === 'pressed'
 
 test.beforeAll(async () => {
   test.setTimeout(600_000)
@@ -122,10 +129,25 @@ test('the installer over an app with unsaved work stops, silent or not, and the 
   expect(await ended(silent), 'a silent install ends by itself').toBe(1)
   expect(app.exitCode, 'the app runs on').toBeNull()
 
-  // as electron-updater starts an update; its box says that GladOffice cannot be closed
+  const press = (installer: ChildProcess, having: number, button: number) =>
+    expect.poll(() => pressBox(installer, having, button), { timeout: 120_000 }).toBe(true)
+  // started by hand, it says first that GladOffice is running
+  const byHand = run(setup!, [], userData)
+  await press(byHand, OK, CANCEL)
+  expect(await ended(byHand)).toBe(1)
+  expect(app.exitCode, 'the app runs on').toBeNull()
+
+  // as electron-updater starts an update; its box says that GladOffice cannot be closed, again
+  // after Retry
   const shown = run(setup!, ['--updated'], userData)
-  await expect.poll(() => cancelBox(shown), { timeout: 120_000 }).toBe(true)
+  await press(shown, RETRY, RETRY)
+  await press(shown, RETRY, CANCEL)
   expect(await ended(shown)).toBe(1)
+  expect(app.exitCode, 'the app runs on').toBeNull()
+
+  // `_?=` keeps the uninstaller from running as a copy of itself, whose exit code nobody gets
+  const uninstaller = join(installed, 'Uninstall GladOffice.exe')
+  expect(await ended(run(uninstaller, ['/S', `_?=${installed}`], userData))).toBe(1)
   expect(app.exitCode, 'the app runs on').toBeNull()
   expect(existsSync(exe)).toBe(true)
   expect(title(app)).toMatch(/^8226 .*notes/)

@@ -158,17 +158,17 @@ describe('updates in the main process', () => {
     }
   })
 
-  it('an app an installer closes starts no installer of its own, until Update now', async () => {
-    const { updates, updater, settled, status } = setup('install', [true])
+  it('an app an installer closes starts no installer of its own; kept open, it does when the user closes it', async () => {
+    const { updates, updater, settled } = setup('install', [true])
     await updates.check(true)
     await settled()
-    updates.giveWay()
+    updates.giveWay(true)
     updates.quitting()
     expect(updater.install).not.toHaveBeenCalled()
-    // the user kept the app open instead
-    updates.install(status())
+    // Cancel in the app's question, and later the user's own close
+    updates.giveWay(false)
     updates.quitting()
-    expect(updater.install).toHaveBeenCalledWith(false, true)
+    expect(updater.install).toHaveBeenCalledWith(false, false)
   })
 
   it('Clear all data forgets an update waiting to install and deletes its cache', async () => {

@@ -156,6 +156,8 @@ let quickbar: ReturnType<typeof startQuickBar> | undefined
 // a recent file the quick bar opens waits until the page asks for it (quickbar_recent)
 let recent: { waiting: string | null; heard: boolean } = { waiting: null, heard: false }
 const guard = new CloseGuard()
+/** an installer asked for the window's next close (launch.ts, asksToClose) */
+let installerAsks = false
 let closeFallback: ReturnType<typeof setTimeout> | undefined
 // macOS can hand files over before `ready`, when the addon is not loaded yet
 const earlyFiles: string[] = []
@@ -252,7 +254,9 @@ function createWindow(): void {
     }
     // closed while the slides fill the other screen: the place the window left for them
     writeWindowState(windowState(), presenter?.home ?? place)
-    const held = guard.request()
+    const held = guard.request(installerAsks)
+    if (!installerAsks) updates?.giveWay(false)
+    installerAsks = false
     if (held === 'pass') return
     event.preventDefault()
     // a close from the taskbar or the Dock may come to a minimised window, whose question
@@ -261,6 +265,7 @@ function createWindow(): void {
     current.focus()
     if (held === 'held') return
     send('close-requested', null)
+    if (held === 'ask') return
     // a hung page never answers
     clearTimeout(closeFallback)
     closeFallback = setTimeout(() => current.isDestroyed() || current.destroy(), FALLBACK_MS)
@@ -643,7 +648,8 @@ if (!app.requestSingleInstanceLock() || asksToClose(process.argv)) {
   const earlyLaunches: [string[], string][] = []
   const launched = (argv: string[], cwd: string, native: Addon) => {
     if (asksToClose(argv)) {
-      updates?.giveWay()
+      installerAsks = true
+      updates?.giveWay(true)
       return app.quit()
     }
     const given = quickBarLaunch(launchArgv(argv, !app.isPackaged), cwd)

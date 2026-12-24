@@ -481,7 +481,10 @@ maximized, fullScreen }`, the normal bounds, written whenever the window is aske
   navigation disarms it and calls the addon's `pageLoading`. The page arms it in every
   desktop run. On `close-requested` the page first calls `close_guard_answered` (it is
   alive: the fallback stops, and a later close request is sent again), then asks about
-  unsaved changes.
+  unsaved changes. A close an installer asks for (Updates) starts no fallback: a page that is
+  only busy, as behind the print dialog, would lose its window without a question. Test
+  (`window.test.ts`): `an installer's ask never closes a page that does not answer, the user's own
+close still does`.
 - **A page whose process died** (a crash, or the system ending it for want of memory). The
   page draws the window's title bar and buttons, so its window could neither be used nor
   closed. The main process makes the resets of a navigation at once, so files opened meanwhile
@@ -879,14 +882,16 @@ domain" for this request, and AGENTS.md says so.
   app runs while Windows refuses to open its program file for writing. By hand, electron-builder's
   own question comes first (OK or Cancel). Then the installer starts
   `gladoffice.exe --close-for-installer`, which hands the running app the wish and ends: the app
-  quits as its user quits it (Unsaved changes on close). After 15 seconds, longer than the app
-  waits for a page that never answers, an app still open gets electron-builder's box: GladOffice
+  quits as its user quits it (Unsaved changes on close), but a page that never answers keeps its
+  window (Close guard). After 15 seconds, longer than the app waits for a pending git version, an
+  app still open gets electron-builder's box: GladOffice
   cannot be closed, Retry (asks the app again) or Cancel (the installer ends with exit code 1,
   before it changed anything). So Cancel in the app's own question stops the installation, and a
   longer look at it only needs Retry. A silent run (`/S`) shows no box and ends with exit code 1. An
   update first gives the app that started it 15 seconds to end; one opened again and closed so is
   opened again after the update. An app closed for an installer does not start a waiting update of
-  its own at that quit (`Updates.giveWay`). No GladOffice running, the start ends at once.
+  its own at that quit (`Updates.giveWay`); kept open instead, it installs the update when the user
+  next closes it, as it says. No GladOffice running, the start ends at once.
 - **Linux: one rename replaces the AppImage.** electron-updater deletes the installed file,
   then moves the new one out of the cache, often from another disk: a full disk or a power cut
   in between leaves no app. So for an AppImage electron-updater only downloads, and
@@ -1020,7 +1025,7 @@ one a crash left is deleted at start`.
 Installer (`scripts/file-associations.test.mjs`): `the installer opens the app after a first
 install and Update now, not after an update at closing`, `the installer and the uninstaller ask an
 open GladOffice to close and never end it`; `electron/updates.test.ts`: `an app an installer closes
-starts no installer of its own, until Update now`; E2E (`close.spec.ts`): `the Windows installer's
+starts no installer of its own; kept open, it does when the user closes it`; E2E (`close.spec.ts`): `the Windows installer's
 ask closes the app as its user would: unsaved changes ask first`; the real installer over the open
 app (`windows-installer.spec.ts`, the desktop suite's Windows part): `the installer over an app with
 unsaved work stops, silent or not, and the app and its work stay`, `the installer closes an app with

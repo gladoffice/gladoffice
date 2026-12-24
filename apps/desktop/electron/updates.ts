@@ -148,6 +148,7 @@ export class Updates {
   private ready?: { version: string; file: string }
   /** a verified update installs when the app quits; true starts the new version */
   private installAtQuit?: boolean
+  private givesWay = false
   /** the version an AppImage could not install, kept in the cache folder over a restart */
   private failed?: string
   /** the AppImage's file as the app started from it */
@@ -252,15 +253,15 @@ export class Updates {
 
   /**
    * An installer or uninstaller closes the app: a second installer, started at quit, would run
-   * against it. Update now, or the next start's check, brings the update back.
+   * against it. False once the user closes it, having kept it open.
    */
-  giveWay(): void {
-    this.installAtQuit = undefined
+  giveWay(way: boolean): void {
+    this.givesWay = way
   }
 
   /** The app quits normally (Electron's `quit`): a verified update installs now. */
   quitting(): void {
-    if (this.installAtQuit === undefined) return
+    if (this.installAtQuit === undefined || this.givesWay) return
     const { appImage } = this.options
     if (appImage) {
       swapIn(appImage, this.ownFile, this.installAtQuit)
