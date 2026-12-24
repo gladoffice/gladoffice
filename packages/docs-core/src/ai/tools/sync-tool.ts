@@ -66,6 +66,7 @@ import type {
   CommentAuthorMeta,
   ToolExecution,
 } from '../tools'
+import { editChart } from './edit-chart'
 import {
   fail,
   clipText,
@@ -340,108 +341,8 @@ export function executeSyncTool(
       }
     }
 
-    case 'edit_chart': {
-      const idx = Number(call.input.blockIndex)
-      if (!Number.isInteger(idx) || idx < 0 || idx >= editor.state.doc.childCount) {
-        return fail(t('aiSumEditChart'), 'blockIndex invalid or out of range')
-      }
-      const node = editor.state.doc.child(idx)
-      // native docx charts are passthrough blocks + chartDisplay; AI/UI-created ones are blockType 'chart'
-      const display =
-        node.type.name === 'docProtected' ? (node.attrs.chartDisplay as ChartDisplay | null) : null
-      if (!display)
-        return fail(
-          t('aiSumEditChart'),
-          `block ${idx} is not a chart (or the chart has no editable data cache)`,
-        )
-      if (display.displayOnly)
-        return fail(
-          t('aiSumEditChart'),
-          `block ${idx} is a ${display.layout ?? 'newer'} chart of the file: this chart type is shown only, and new data could not be saved in it; change it in Word`,
-        )
-      const isNative = display.partPath !== '' // native chart part from docx: data-point structure is immutable
-      const next: ChartDisplay = {
-        ...display,
-        categories: [...display.categories],
-        series: display.series.map((s) => ({ ...s, values: [...s.values] })),
-      }
-      if (call.input.title !== undefined) next.title = String(call.input.title)
-      if (call.input.categories !== undefined) {
-        const cats = call.input.categories
-        if (!Array.isArray(cats) || cats.length !== display.categories.length) {
-          return fail(
-            t('aiSumEditChart'),
-            `categories must match the original category count (${display.categories.length})`,
-          )
-        }
-        cats.forEach((c, i) => {
-          if (c != null) next.categories[i] = String(c)
-        })
-      }
-      const serIn = Array.isArray(call.input.series)
-        ? (call.input.series as ReadonlyArray<{
-            index?: unknown
-            name?: unknown
-            values?: unknown
-          } | null>)
-        : []
-      for (const s of serIn) {
-        const si = Number(s?.index)
-        const orig = display.series[si]
-        if (!Number.isInteger(si) || !orig)
-          return fail(
-            t('aiSumEditChart'),
-            `series index ${s?.index} is invalid (${display.series.length} series in total)`,
-          )
-        if (s?.name !== undefined) next.series[si]!.name = String(s.name)
-        if (s?.values !== undefined) {
-          const values: unknown[] | null = Array.isArray(s.values) ? s.values : null
-          if (!values || values.length !== orig.values.length) {
-            return fail(
-              t('aiSumEditChart'),
-              `values of series ${si} must match the original series length (${orig.values.length})`,
-            )
-          }
-          for (let j = 0; j < values.length; j++) {
-            const v = values[j]
-            if (v == null) continue
-            const n = Number(v)
-            if (!Number.isFinite(n))
-              return fail(t('aiSumEditChart'), `value ${j} of series ${si} is not a number`)
-            if (isNative && orig.values[j] == null) {
-              return fail(
-                t('aiSumEditChart'),
-                `data point ${j} of series ${si} is empty in the original chart; empty points of a native chart cannot be written`,
-              )
-            }
-            next.series[si]!.values[j] = n
-          }
-        }
-      }
-      // generated charts (genChart) update the spec in sync; the chart part is rebuilt from the new data on save
-      const gen = node.attrs.genChart as NewChart | null
-      const nextGen: NewChart | null = gen
-        ? {
-            ...gen,
-            title: next.title ?? gen.title,
-            categories: [...next.categories],
-            series: next.series.map((s) => ({ name: s.name ?? '', values: [...s.values] })),
-          }
-        : null
-      const { from } = blockRangePositions(editor, idx, idx)
-      editor.view.dispatch(
-        editor.state.tr.setNodeMarkup(from, undefined, {
-          ...node.attrs,
-          chartDisplay: next,
-          genChart: nextGen,
-        }),
-      )
-      return {
-        output: `Updated the data of chart "${next.title ?? ''}" (changes are written back to the chart on save).`,
-        mutated: true,
-        summary: t('aiSumEditedChartData'),
-      }
-    }
+    case 'edit_chart':
+      return editChart(editor, call.input)
 
     case 'read_revisions':
       return {
