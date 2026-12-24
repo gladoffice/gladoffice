@@ -25,7 +25,7 @@ import { overrideAt } from '../../layout/breakpoints'
 import { fillToCss } from '../../utils/fills'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import { designPalette } from '../../utils/recolor'
-import { blobToDataUrl } from '@gladoffice/platform/base64'
+import { inlineBlobImages } from '../picture-metadata'
 import { extractAssets, pageSlugs, uniqueSlug } from './assets'
 import { buildReadme } from './readme'
 import { formMarkup, renderPageMarkup } from './render'
@@ -495,42 +495,6 @@ function* htmlFilesSteps(
   )
   for (const [path, bytes] of assets) files.set(path, bytes)
   return files
-}
-
-/** what `inlineBlobImages` returned: a later step of the same export takes it as it is */
-const inlined = new WeakSet<ArtboardDocument>()
-
-/**
- * The document an export writes: blob: pictures and clips (just added, not yet saved) become
- * data URLs, and no picture keeps its camera data (docs/spec/office-hidden-data.md)
- */
-export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardDocument> {
-  if (inlined.has(doc)) return doc
-  const out = structuredClone(doc)
-  const jobs: Promise<void>[] = []
-  const visit = (els: CanvasElement[]) => {
-    for (const el of els) {
-      if (el.type === 'group') visit(el.children)
-      const inline = (src: string, set: (url: string) => void) =>
-        jobs.push(
-          fetch(src)
-            .then((r) => r.blob())
-            .then(blobToDataUrl)
-            .then(set)
-            .catch(() => undefined),
-        )
-      if (el.type === 'image' && el.src.startsWith('blob:')) inline(el.src, (url) => (el.src = url))
-      if (el.type === 'media') {
-        if (el.src.startsWith('blob:')) inline(el.src, (url) => (el.src = url))
-        if (el.poster?.startsWith('blob:')) inline(el.poster, (url) => (el.poster = url))
-      }
-    }
-  }
-  for (const p of out.pages) visit(p.elements)
-  await Promise.all(jobs)
-  await (await import('../picture-metadata')).stripPictures(out)
-  inlined.add(out)
-  return out
 }
 
 interface HtmlExportOptions {

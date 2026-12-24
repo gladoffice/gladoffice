@@ -27,6 +27,7 @@ const design = () => {
   d.pages.push(page)
   return d
 }
+
 const clean = (jpeg: Uint8Array) => {
   expect(jpegMetadata(jpeg)).toBeNull()
   expect(jpegOrientation(jpeg)).toBe(jpegOrientation(PHOTO))

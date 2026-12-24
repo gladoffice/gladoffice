@@ -265,7 +265,11 @@ export async function mountEditor(
         const now = documentStore.getState();
         now.setFile({ name: file.name, bytes: receipt.bytes });
         now.setDirty(false);
-        if (dropsEditorHistory) showToast(t('app.signedSaveUndo'), 'info');
+        const notices = [
+          ...(dropsEditorHistory ? [t('app.signedSaveUndo')] : []),
+          ...(state.dirty ? [t('app.signedSaveKeeps')] : []),
+        ];
+        if (notices.length) showToast(notices.join(' '), 'info');
       })
       .catch(() => {
         // The external save succeeded; stale local adoption must preserve current edits.
