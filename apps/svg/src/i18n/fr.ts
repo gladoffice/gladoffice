@@ -871,4 +871,7 @@ export default {
     'Le fichier est trop volumineux pour lire les dégradés, les modes de fusion et les masques progressifs. Le dessin est affiché sans ces effets.',
   'io.vector.picture': 'Une image illisible a été omise.',
   'io.vector.rotated': 'La page est pivotée dans le fichier, mais a été importée sans rotation.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

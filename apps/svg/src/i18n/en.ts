@@ -490,6 +490,8 @@ export const en = {
     'The file is too large to read its gradients, blend modes and soft masks; they are drawn plain.',
   'io.vector.picture': 'A picture could not be read and was left out.',
   'io.vector.rotated': 'The page is turned in the file; it was imported unturned.',
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
   'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': 'Imported Lottie',

@@ -867,4 +867,7 @@ export default {
     'Il file è troppo grande per leggere le sfumature, i metodi di fusione e le maschere sfumate. Il contenuto viene mostrato senza questi effetti.',
   'io.vector.picture': 'Un’immagine non leggibile è stata omessa.',
   'io.vector.rotated': 'La pagina era ruotata nel file ed è stata importata senza rotazione.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

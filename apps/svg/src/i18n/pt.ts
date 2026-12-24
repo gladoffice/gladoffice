@@ -863,4 +863,7 @@ export default {
     'O arquivo é grande demais para ler os gradientes, modos de mesclagem e máscaras suaves. O conteúdo é exibido sem esses efeitos.',
   'io.vector.picture': 'Uma imagem não pôde ser lida e foi omitida.',
   'io.vector.rotated': 'A página está girada no arquivo, mas foi importada sem rotação.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

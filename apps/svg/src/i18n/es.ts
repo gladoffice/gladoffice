@@ -864,4 +864,7 @@ export default {
     'El archivo es demasiado grande para leer sus degradados, modos de fusión y máscaras suaves. El dibujo se muestra sin esos efectos.',
   'io.vector.picture': 'Se omitió una imagen que no se pudo leer.',
   'io.vector.rotated': 'La página está girada en el archivo, pero se importó sin girar.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

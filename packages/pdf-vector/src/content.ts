@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// What PDFium's public API does not say about a page object: a pattern or shading fill and
-// the blend mode and opacity of its graphics state (docs/spec/svg-editor.md, Import of .ai
-// and PDF). The page's content streams are read with pdf-lib into one paint event per object
-// PDFium makes, in the same order, so convert.ts pairs them by kind.
+// What PDFium's public API does not say about a page object: a pattern or shading fill, the
+// blend mode, the miter limit, which clips are even-odd, whether its layer is hidden, and what
+// cannot be imported (docs/spec/svg-editor.md, Import of .ai and PDF). The page's content
+// streams are read with pdf-lib into one paint event per object PDFium makes, in the same
+// order, so convert.ts pairs them by kind.
 import {
   decodePDFRawStream,
   PDFArray,
+  PDFBool,
   PDFDict,
   PDFDocument,
   PDFName,
@@ -13,16 +15,19 @@ import {
   PDFRawStream,
   type PDFObject,
 } from 'pdf-lib'
-
-export type Matrix = readonly [number, number, number, number, number, number]
+import { apply, compose, IDENTITY, invert, type Matrix } from './matrix'
 
 export interface GradientSpec {
   type: 'linear' | 'radial'
   /** axial x0 y0 x1 y1; radial x0 y0 r0 x1 y1 r1, in the gradient's space */
   coords: number[]
-  /** gradient space → the content stream's space (a pattern's Matrix; identity for `sh`) */
+  /** gradient space → the space of the content stream (of the form) it paints in */
   matrix: Matrix
   stops: { offset: number; color: string }[]
+  /** whether the first and the last colour go on past the ends */
+  extend: [boolean, boolean]
+  /** it has a `Background` or a `BBox`, which a gradient cannot say */
+  simplified?: true
 }
 
 /** a pattern or shading paint: a gradient, or what it is when it cannot be one */
@@ -36,15 +41,25 @@ export interface PaintEvent {
   shading?: Paint
   /** an ExtGState blend mode as CSS names it (`multiply`), absent for Normal */
   blend?: string
-  /** the fill opacity (`ca`): what a picture is drawn with */
+  /** the fill opacity (`ca`): what a picture, a shading or a transparency group is drawn with */
   alpha?: number
-  /** drawn through a soft mask (ExtGState `SMask`), which this import does not read yet */
-  masked?: true
+  /** user space → the space of its content stream (of the form), as PDFium's matrices */
+  ctm: Matrix
+  miterLimit: number
+  /** where the even-odd clips in force start, in the content stream's space */
+  evenOddClips: readonly Point[]
+  /** in a layer that is off, so not to be seen */
+  hidden?: true
+  /** the `SvgPage.warnings` codes of what is not drawn right */
+  notes?: string[]
   /** a form's own events */
   children?: PaintEvent[]
+  /** a form that is a transparency group; an isolated one's blend modes stop at it */
+  group?: 'open' | 'isolated'
 }
 
-const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0]
+type Point = readonly [number, number]
+
 // a DeviceN colour has a component per ink, 32 at most (PDF, Annex C)
 const COMPONENTS_MAX = 32
 // more stops than any drawn gradient has
@@ -111,24 +126,26 @@ const BLEND_MODES = new Set([
 
 /**
  * Each page's paint events, `'large'` for a page past `characters` of paint work (all pages
- * together), and nothing for a page (or a whole file) pdf-lib cannot read.
+ * together), and nothing for a page pdf-lib cannot read; null when it cannot read the file
+ * (damaged, or encrypted: its streams are ciphertext here).
  */
 export async function readPaintEvents(
   bytes: Uint8Array,
   pages: readonly number[] | undefined,
   characters: number,
-): Promise<Map<number, PaintEvent[] | 'large'>> {
+): Promise<Map<number, PaintEvent[] | 'large'> | null> {
   const events = new Map<number, PaintEvent[] | 'large'>()
   const work = new PaintWork(characters)
   let doc: PDFDocument
   let all: ReturnType<PDFDocument['getPages']>
+  let isHidden: LayerTest
   try {
     doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })
-    // an encrypted file's streams are ciphertext here: PDFium alone reads it
-    if (doc.isEncrypted) return events
+    if (doc.isEncrypted) return null
     all = doc.getPages()
+    isHidden = hiddenLayers(doc)
   } catch {
-    return events
+    return null
   }
   for (const index of pages ?? all.map((_, i) => i)) {
     const page = all[index]
@@ -141,7 +158,7 @@ export async function readPaintEvents(
           ? contents.asArray().map((ref) => doc.context.lookup(ref))
           : [contents]
       const text = streams.map((s) => (s instanceof PDFRawStream ? work.text(s) : '')).join('\n')
-      events.set(index, new Reader(doc, resources, work).read(text, 0))
+      events.set(index, new Reader(doc, resources, work, isHidden).read(text, 0, START))
     } catch (error) {
       // a damaged stream: the page imports without these extras
       if (error instanceof PaintLimitError) events.set(index, 'large')
@@ -150,18 +167,49 @@ export async function readPaintEvents(
   return events
 }
 
-const shared = (state: State): Pick<PaintEvent, 'blend' | 'masked'> => ({
-  ...(state.blend ? { blend: state.blend } : {}),
-  ...(state.masked ? { masked: true } : {}),
-})
+type LayerTest = (layer: PDFObject | undefined) => boolean
 
+/** Whether a layer (OCG) or a rule over layers (OCMD) is off as the file opens (PDF 8.11.4). */
+function hiddenLayers(doc: PDFDocument): LayerTest {
+  const get = (dict: PDFObject | undefined, key: string) =>
+    dict instanceof PDFDict ? doc.context.lookup(dict.get(PDFName.of(key))) : undefined
+  const list = (value: PDFObject | undefined) =>
+    value instanceof PDFArray ? value.asArray().map((v) => doc.context.lookup(v)) : []
+  const config = get(get(doc.catalog, 'OCProperties'), 'D')
+  const on = new Set(list(get(config, 'ON')))
+  const off = new Set(list(get(config, 'OFF')))
+  const startsOff = get(config, 'BaseState') === PDFName.of('OFF')
+  const isOff = (layer: PDFObject | undefined) => off.has(layer) || (startsOff && !on.has(layer))
+  return (layer) => {
+    if (!layer) return false
+    if (get(layer, 'Type') !== PDFName.of('OCMD')) return isOff(layer)
+    const groups = get(layer, 'OCGs')
+    const states = (groups instanceof PDFArray ? list(groups) : groups ? [groups] : []).map(isOff)
+    if (!states.length) return false
+    const policy = get(layer, 'P')
+    if (policy === PDFName.of('AllOn')) return states.includes(true)
+    if (policy === PDFName.of('AnyOff')) return !states.includes(true)
+    if (policy === PDFName.of('AllOff')) return states.includes(false)
+    return !states.includes(false)
+  }
+}
+
+/** the part of the graphics state (PDF 8.4) that PDFium's objects do not carry */
 interface State {
   fill?: Paint
   stroke?: Paint
   blend?: string
   alpha?: number
   masked?: true
+  ctm: Matrix
+  miterLimit: number
+  textMode: number
+  evenOddClips: readonly Point[]
+  /** text is part of the clip, which PDFium's clip paths do not hold */
+  textClip?: true
 }
+
+const START: State = { ctm: IDENTITY, miterLimit: 10, textMode: 0, evenOddClips: [] }
 
 const PAINT_OPS = new Set(['f', 'F', 'f*', 'S', 's', 'B', 'B*', 'b', 'b*'])
 const SEGMENT_OPS = new Set(['l', 'c', 'v', 'y', 're'])
@@ -174,6 +222,7 @@ class Reader {
     private readonly doc: PDFDocument,
     private readonly resources: PDFDict | undefined,
     private readonly work: PaintWork,
+    private readonly isHidden: LayerTest,
   ) {}
 
   private get(dict: PDFDict | undefined, key: string): PDFObject | undefined {
@@ -190,95 +239,186 @@ class Reader {
     return this.get(this.dictOf(this.get(this.resources, kind)), name)
   }
 
-  read(content: string, depth: number, initial: State = {}): PaintEvent[] {
+  read(content: string, depth: number, initial: State): PaintEvent[] {
     const events: PaintEvent[] = []
-    const add = (event: PaintEvent) => {
-      this.work.spend(ITEM_COST)
-      events.push(event)
-    }
     const stack: State[] = []
-    let state: State = { ...initial }
-    let last: string | undefined
+    let state = initial
+    // the last six operands, all any operator read here has
+    let args: string[] = []
+    const numbers = (count: number) => args.slice(-count).map((v) => Number(v) || 0)
+    const name = () => (args.at(-1)?.startsWith('/') ? args.at(-1)!.slice(1) : undefined)
+    // marked content, each entry with those around it
+    const hidden: boolean[] = []
+    // the path being built: where it starts, whether it has a segment, how it will clip
+    let start: Point = [0, 0]
     let drawn = false
+    let clip: 'W' | 'W*' | undefined
+    let textClips = false
+    const add = (kind: PaintEvent['kind'], more: Partial<PaintEvent> = {}, seen = state) => {
+      this.work.spend(ITEM_COST)
+      const notes = [
+        ...(more.notes ?? []),
+        ...(seen.masked ? ['mask'] : []),
+        ...(seen.textClip ? ['simplified'] : []),
+      ]
+      events.push({
+        kind,
+        ctm: seen.ctm,
+        miterLimit: seen.miterLimit,
+        evenOddClips: seen.evenOddClips,
+        ...(seen.blend ? { blend: seen.blend } : {}),
+        ...(seen.alpha !== undefined && seen.alpha < 1 ? { alpha: seen.alpha } : {}),
+        ...more,
+        ...(hidden.at(-1) || more.hidden ? { hidden: true } : {}),
+        ...(notes.length ? { notes } : {}),
+      })
+    }
+    // a picture that is a stencil is painted with the fill, which a pattern cannot be here
+    const stencil = () => (state.fill ? { notes: ['pattern'] } : {})
     for (const token of tokens(content)) {
       if (token.type !== 'op') {
-        last = token.value
+        args.push(token.value)
+        if (args.length > 6) args.shift()
         continue
       }
       const op = token.value
       if (op === 'q') {
         this.work.spend(ITEM_COST)
-        stack.push({ ...state })
-      } else if (op === 'Q') state = stack.pop() ?? { ...initial }
+        stack.push(state)
+      } else if (op === 'Q') state = stack.pop() ?? state
+      else if (op === 'cm') {
+        const matrix = numbers(6)
+        if (matrix.length === 6)
+          state = { ...state, ctm: compose(state.ctm, matrix as unknown as Matrix) }
+      } else if (op === 'M') state = { ...state, miterLimit: numbers(1)[0] ?? 10 }
+      else if (op === 'Tr') state = { ...state, textMode: numbers(1)[0] ?? 0 }
+      else if (op === 'BDC' || op === 'BMC') {
+        const layer = op === 'BDC' && args.at(-2) === '/OC' ? name() : undefined
+        hidden.push(
+          hidden.at(-1) ||
+            (layer !== undefined && this.isHidden(this.resource('Properties', layer))),
+        )
+      } else if (op === 'EMC') hidden.pop()
       else if (op === 'cs') state = { ...state, fill: undefined }
       else if (op === 'CS') state = { ...state, stroke: undefined }
       else if (op === 'scn' || op === 'SCN') {
-        const paint = last?.startsWith('/') ? this.pattern(last.slice(1)) : undefined
+        const pattern = name()
+        const paint = pattern === undefined ? undefined : this.pattern(pattern, initial.ctm)
         state = op === 'scn' ? { ...state, fill: paint } : { ...state, stroke: paint }
       } else if (['g', 'rg', 'k', 'sc'].includes(op)) state = { ...state, fill: undefined }
       else if (['G', 'RG', 'K', 'SC'].includes(op)) state = { ...state, stroke: undefined }
-      else if (op === 'gs' && last?.startsWith('/')) state = { ...state, ...this.extGState(last) }
-      else if (SEGMENT_OPS.has(op)) drawn = true
+      else if (op === 'gs' && name() !== undefined) state = { ...state, ...this.extGState(name()!) }
+      else if (op === 'm') {
+        const [x, y] = numbers(2)
+        if (!drawn) start = apply(state.ctm, x ?? 0, y ?? 0)
+      } else if (SEGMENT_OPS.has(op)) {
+        const [x, y] = numbers(4)
+        if (!drawn && op === 're') start = apply(state.ctm, x ?? 0, y ?? 0)
+        drawn = true
+      } else if (op === 'W' || op === 'W*') clip = op
       else if (PAINT_OPS.has(op) || op === 'n') {
         // a path of only movetos makes no PDFium object
         if (op !== 'n' && drawn)
-          add({
-            kind: 'path',
+          add('path', {
             ...(FILL_OPS.has(op) && state.fill ? { fill: state.fill } : {}),
             ...(STROKE_OPS.has(op) && state.stroke ? { stroke: state.stroke } : {}),
-            ...shared(state),
           })
-        drawn = false
-      } else if (TEXT_OPS.has(op)) {
-        if (last !== '')
-          add({
-            kind: 'text',
-            ...(state.fill ? { fill: state.fill } : {}),
-            ...shared(state),
-          })
-      } else if (op === 'BI') add({ kind: 'image', ...this.look(state) })
-      else if (op === 'sh' && last?.startsWith('/')) {
-        const value = this.resource('Shading', last.slice(1))
-        // PDFium makes no object for a shading it cannot load
-        if (numberOf(this.get(this.dictOf(value), 'ShadingType')) !== undefined) {
-          const shading = this.shadingPaint(value, IDENTITY)
-          add({ kind: 'shading', shading, ...shared(state) })
+        if (clip === 'W*') {
+          this.work.spend(ITEM_COST + state.evenOddClips.length)
+          state = { ...state, evenOddClips: [...state.evenOddClips, start] }
         }
-      } else if (op === 'Do' && last?.startsWith('/')) {
-        const xobject = this.resource('XObject', last.slice(1))
-        const subtype = this.get(this.dictOf(xobject), 'Subtype')
-        if (subtype === PDFName.of('Image')) add({ kind: 'image', ...this.look(state) })
-        else if (subtype === PDFName.of('Form') && xobject instanceof PDFRawStream) {
-          const own = this.dictOf(this.get(xobject.dict, 'Resources'))
-          // a form draws in the graphics state at its Do (PDF 8.10.1): Illustrator puts an
-          // object's opacity outside it (`/GS0 gs /Fm0 Do`). The blend and the soft mask go on
-          // the form itself, so its children do not take them again.
-          const inherited: State = { fill: state.fill, stroke: state.stroke, alpha: state.alpha }
-          const children =
-            depth < FORM_DEPTH_MAX
-              ? new Reader(this.doc, own ?? this.resources, this.work).read(
-                  this.work.text(xobject),
-                  depth + 1,
-                  inherited,
-                )
-              : []
-          add({ kind: 'form', children, ...shared(state) })
+        clip = undefined
+        drawn = false
+      } else if (op === 'ET') {
+        // the text of modes 4 to 7 joins the clip when its text object ends (PDF 9.3.6)
+        if (textClips) state = { ...state, textClip: true }
+        textClips = false
+      } else if (TEXT_OPS.has(op)) {
+        if (args.length && args.at(-1) !== '') {
+          textClips ||= state.textMode >= 4
+          add('text', {
+            ...(state.fill ? { fill: state.fill } : {}),
+            ...(state.stroke ? { stroke: state.stroke } : {}),
+          })
+        }
+      } else if (op === 'BI') add('image', stencil())
+      else if (op === 'sh' && name() !== undefined) {
+        const value = this.resource('Shading', name()!)
+        // PDFium makes no object for a shading it cannot load
+        if (numberOf(this.get(this.dictOf(value), 'ShadingType')) !== undefined)
+          add('shading', { shading: this.shadingPaint(value, state.ctm) })
+      } else if (op === 'Do' && name() !== undefined) {
+        const xobject = this.resource('XObject', name()!)
+        const dict = this.dictOf(xobject)
+        const subtype = this.get(dict, 'Subtype')
+        const off = this.isHidden(this.get(dict, 'OC')) ? { hidden: true as const } : {}
+        if (subtype === PDFName.of('Image')) {
+          const isStencil = this.isTrue(dict, 'ImageMask')
+          add('image', { ...(isStencil ? stencil() : {}), ...off })
+        } else if (subtype === PDFName.of('Form') && xobject instanceof PDFRawStream) {
+          const { event, seen } = this.form(xobject, depth, state)
+          add('form', { ...event, ...off }, seen)
         }
       }
-      last = undefined
+      args = []
     }
     return events
   }
 
-  private look(state: State): Pick<PaintEvent, 'blend' | 'alpha' | 'masked'> {
+  /**
+   * A form draws in the graphics state at its Do (PDF 8.10.1), and only a transparency group
+   * takes the opacity, blend mode and soft mask as a whole (11.6.6): in any other form each
+   * object takes them, so the form itself does not.
+   */
+  private form(
+    xobject: PDFRawStream,
+    depth: number,
+    state: State,
+  ): { event: Partial<PaintEvent>; seen: State } {
+    const plain = { alpha: undefined, blend: undefined, masked: undefined }
+    const groupDict = this.dictOf(this.get(xobject.dict, 'Group'))
+    const isGroup = this.get(groupDict, 'S') === PDFName.of('Transparency')
+    const back = invert(state.ctm)
+    // a pattern set outside the form stays where it is on the page
+    const carried = (paint: Paint | undefined): Paint | undefined =>
+      paint && 'gradient' in paint && back
+        ? { gradient: { ...paint.gradient, matrix: compose(back, paint.gradient.matrix) } }
+        : paint
+    const own = this.dictOf(this.get(xobject.dict, 'Resources'))
+    const children =
+      depth < FORM_DEPTH_MAX
+        ? new Reader(this.doc, own ?? this.resources, this.work, this.isHidden).read(
+            this.work.text(xobject),
+            depth + 1,
+            {
+              ...state,
+              ...(isGroup ? plain : {}),
+              fill: carried(state.fill),
+              stroke: carried(state.stroke),
+              ctm: matrixOf(this.get(xobject.dict, 'Matrix')),
+              evenOddClips: [],
+              textClip: undefined,
+            },
+          )
+        : []
+    const knocksOut = this.isTrue(groupDict, 'K') && children.length > 1
     return {
-      ...shared(state),
-      ...(state.alpha !== undefined && state.alpha < 1 ? { alpha: state.alpha } : {}),
+      event: {
+        children,
+        ...(isGroup ? { group: this.isTrue(groupDict, 'I') ? 'isolated' : 'open' } : {}),
+        ...(knocksOut ? { notes: ['simplified'] } : {}),
+      },
+      seen: isGroup ? state : { ...state, ...plain },
     }
   }
 
+  private isTrue(dict: PDFDict | undefined, key: string): boolean {
+    const value = this.get(dict, key)
+    return value instanceof PDFBool && value.asBoolean()
+  }
+
   private extGState(name: string): Partial<State> {
-    const dict = this.dictOf(this.resource('ExtGState', name.slice(1)))
+    const dict = this.dictOf(this.resource('ExtGState', name))
     const out: Partial<State> = {}
     let bm = this.get(dict, 'BM')
     if (bm instanceof PDFArray) bm = this.doc.context.lookup(bm.get(0))
@@ -290,6 +430,8 @@ class Reader {
     }
     const ca = this.get(dict, 'ca')
     if (ca instanceof PDFNumber) out.alpha = ca.asNumber()
+    const miter = numberOf(this.get(dict, 'ML'))
+    if (miter !== undefined) out.miterLimit = miter
     const mask = this.get(dict, 'SMask')
     // `/None` turns a mask off; a dictionary (luminosity or alpha) turns one on
     if (mask instanceof PDFName) out.masked = undefined
@@ -297,11 +439,18 @@ class Reader {
     return out
   }
 
-  private pattern(name: string): Paint {
+  /** `space`: the content stream's own, which a pattern's Matrix maps to (PDF 8.7.3.1) */
+  private pattern(name: string, space: Matrix): Paint {
     const pattern = this.resource('Pattern', name)
     const dict = this.dictOf(pattern)
     if (numberOf(this.get(dict, 'PatternType')) !== 2) return { leftOut: 'pattern' }
-    return this.shadingPaint(this.get(dict, 'Shading'), matrixOf(this.get(dict, 'Matrix')))
+    const matrix = compose(space, matrixOf(this.get(dict, 'Matrix')))
+    const shading = this.dictOf(this.get(dict, 'Shading'))
+    const paint = this.shadingPaint(shading, matrix)
+    // `sh` paints no Background
+    return 'gradient' in paint && this.get(shading, 'Background')
+      ? { gradient: { ...paint.gradient, simplified: true } }
+      : paint
   }
 
   private shadingPaint(value: PDFObject | undefined, matrix: Matrix): Paint {
@@ -315,7 +464,8 @@ class Reader {
     const toRgb = this.colourSpace(this.get(dict, 'ColorSpace'))
     if (!fn || !toRgb || coords.length !== (type === 2 ? 4 : 6)) return { leftOut: 'pattern' }
     const stops: GradientSpec['stops'] = []
-    const breaks = [0, ...fn.breaks.map((b) => (b - t0!) / (t1! - t0! || 1)), 1]
+    const inner = fn.breaks.map((b) => (b - t0!) / (t1! - t0! || 1)).sort((a, b) => a - b)
+    const breaks = [0, ...inner, 1]
     for (let i = 0; i < breaks.length - 1; i++)
       for (let j = 0; j < 4; j++) {
         const offset = breaks[i]! + ((breaks[i + 1]! - breaks[i]!) * j) / 4
@@ -323,7 +473,21 @@ class Reader {
           stops.push({ offset, color: toRgb(fn.at(t0! + offset * (t1! - t0!))) })
       }
     stops.push({ offset: 1, color: toRgb(fn.at(t1!)) })
-    return { gradient: { type: type === 2 ? 'linear' : 'radial', coords, matrix, stops } }
+    const extend = this.get(dict, 'Extend')
+    const goesOn = (end: number) => {
+      const value = extend instanceof PDFArray ? this.doc.context.lookup(extend.get(end)) : null
+      return value instanceof PDFBool && value.asBoolean()
+    }
+    return {
+      gradient: {
+        type: type === 2 ? 'linear' : 'radial',
+        coords,
+        matrix,
+        stops,
+        extend: [goesOn(0), goesOn(1)],
+        ...(this.get(dict, 'BBox') ? { simplified: true } : {}),
+      },
+    }
   }
 
   private numbers(value: PDFObject | undefined): number[] {
@@ -346,7 +510,10 @@ class Reader {
         .asArray()
         .map((v) => this.functionOf(this.doc.context.lookup(v), depth + 1))
       if (parts.some((p) => !p)) return null
-      return { at: (t) => parts.flatMap((p) => p!.at(t)), breaks: [] }
+      return {
+        at: (t) => parts.flatMap((p) => p!.at(t)),
+        breaks: [...new Set(parts.flatMap((p) => p!.breaks))].slice(0, BOUNDS_MAX),
+      }
     }
     const dict = this.dictOf(value)
     const type = numberOf(this.get(dict, 'FunctionType'))
@@ -413,7 +580,9 @@ class Reader {
               : sample(0, k),
           )
         },
-        breaks: [],
+        // a gradient of many colours in one table: enough stops to follow it
+        breaks:
+          size > 5 ? Array.from({ length: 15 }, (_, i) => d0! + ((d1! - d0!) * (i + 1)) / 16) : [],
       }
     }
     return null
@@ -471,9 +640,8 @@ const DELIM = /[()<>[\]{}/%]/
 const INLINE_END = /[\0\t\n\f\r ]EI(?=[\0\t\n\f\r ]|$)/g
 
 /**
- * A content stream's operators and operands. Names keep their `/` (`#xx` decoded); every
- * other operand (numbers, strings, arrays, dictionaries) is a `0`, as only names are read,
- * except that an empty string, or an array with no string in it that is not empty, is `''`:
+ * A content stream's operators and operands. Names keep their `/` (`#xx` decoded), numbers
+ * are as written; every other operand (strings, arrays, dictionaries) is a `0`, except that an empty string, or an array with no string in it that is not empty, is `''`:
  * PDFium shows no text for it.
  */
 function* tokens(s: string): Generator<Token> {
@@ -533,7 +701,7 @@ function* tokens(s: string): Generator<Token> {
       const word = s.slice(i, j)
       i = j
       if (nest) continue
-      if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(word)) yield operand('0')
+      if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(word)) yield operand(word)
       else if (word === 'true' || word === 'false' || word === 'null') yield operand('0')
       else if (word === 'ID') {
         // inline image data runs to an EI between white space

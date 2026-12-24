@@ -825,4 +825,7 @@ export default {
     'الملف كبير جدًا بحيث لا يمكن قراءة تدرجاته وأوضاع المزج والأقنعة الناعمة فيه، لذا يُرسم المحتوى دون هذه التأثيرات.',
   'io.vector.picture': 'تم استبعاد صورة تعذّرت قراءتها.',
   'io.vector.rotated': 'الصفحة مدوّرة في الملف، لكن تم استيرادها دون تدوير.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

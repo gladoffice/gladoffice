@@ -876,4 +876,7 @@ export default {
     'Die Datei ist zu groß, um Verläufe, Mischmodi und weiche Masken einzulesen. Die Zeichnung wird ohne diese Effekte dargestellt.',
   'io.vector.picture': 'Ein Bild war nicht lesbar und wurde ausgelassen.',
   'io.vector.rotated': 'Die Seite ist in der Datei gedreht, wurde aber ohne Drehung importiert.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

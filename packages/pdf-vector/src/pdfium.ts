@@ -23,8 +23,20 @@ export interface VectorPdfium extends PdfiumModule {
   _FPDFGlyphPath_CountGlyphSegments(path: number): number
   _FPDFGlyphPath_GetGlyphPathSegment(path: number, index: number): number
   _FPDFPageObj_SetMatrix(obj: number, matrix: number): number
+  /** float* left, bottom, right, top */
+  _FPDFPageObj_GetBounds(obj: number, l: number, b: number, r: number, t: number): number
+  /** 1 when the font does not say which character a glyph is */
+  _FPDFText_HasUnicodeMapError(textPage: number, index: number): number
+  _FPDF_SaveAsCopy(doc: number, writer: number, flags: number): number
+  // the memory file writer of @embedpdf/pdfium
+  _PDFiumExt_OpenFileWriter(): number
+  _PDFiumExt_GetFileWriterSize(writer: number): number
+  _PDFiumExt_GetFileWriterData(writer: number, buffer: number, size: number): number
+  _PDFiumExt_CloseFileWriter(writer: number): void
 }
 
 /** FPDF_TEXTRENDERMODE_*: 0 fill, 1 stroke, 2 fill + stroke, 3 invisible, 4–7 the same + clip */
 export const TEXT_INVISIBLE = 3
 export const FILLMODE_ALTERNATE = 1
+/** FPDF_REMOVE_SECURITY */
+export const SAVE_WITHOUT_SECURITY = 3

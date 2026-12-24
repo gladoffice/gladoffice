@@ -1805,6 +1805,13 @@ shadings or blend modes, so the page's content streams are also read with pdf-li
 paint event per object PDFium makes, paired in order by kind; a file pdf-lib cannot read
 still imports, without those.
 
+**The rule: every painting operator is drawn right or leaves a note, never dropped silently.**
+The clips, blend mode, opacity and visibility of an object or a group are applied in one place
+(`place`, `src/convert.ts`), on the outermost element. A file pdf-lib cannot read, such as an
+encrypted one, it reads from PDFium's own copy of it, saved without the encryption. Where the
+two readings do not have the same objects, an effect may be missing or misplaced, so the page
+gets the note `io.vector.simplified`.
+
 - **Pages.** The editor has one artboard per drawing, so each page (Illustrator: each
   artboard, which its PDF writes as a page) opens as a drawing in its own tab, named after
   the file with the page number (`logo 2.svg`), the size of its crop box (media box when it
@@ -1818,30 +1825,42 @@ still imports, without those.
   the object's and its forms' matrices applied to the points). Fill colour and opacity
   (`fill-opacity`), the even-odd rule (`fill-rule="evenodd"`), stroke colour, opacity,
   width, caps, joins and dashes (`stroke-dasharray`, `stroke-dashoffset`), widths and dashes
-  scaled with the drawing; a zero width is 1. A path that neither fills nor strokes is
+  scaled with the drawing; a zero width is 1. A miter join has the PDF's limit, 10 by default
+  (`stroke-miterlimit`, 4 in SVG). A stroke stretched more one way than the other is drawn
+  evenly, with `io.vector.simplified`. A path that neither fills nor strokes is
   only a clip and is left out.
 - **Text:** a text object whose font GladOffice draws as itself (a hosted family, a
   metric-compatible face, or an Office name one stands in for: `drawsAsItself`,
-  `@gladoffice/fonts/hosted`) stays text: its string, family, size, weight, italic and fill,
-  placed by `x`/`y` or by a `transform` when it is turned, slanted or mirrored. Any other
+  `@gladoffice/fonts/hosted`) stays text: its string, family, size, weight, italic, fill and
+  stroke (width, opacity and gradients as a path's), placed by `x`/`y` or by a `transform` when it is turned, slanted or mirrored. Any other
   text becomes outlines, one path per text object from PDFium's glyph outlines at each
   character's origin, so the drawing looks as it did (Illustrator's text is mostly in Adobe
-  fonts GladOffice does not have). Invisible text (render mode 3, OCR layers) is left out.
+  fonts GladOffice does not have). Invisible text (render mode 3, OCR layers) is left out. A glyph PDFium has no outline of
+  (a Type 3 font's, or one the font names no character for) is left out with `io.vector.text`.
+  Text that clips (modes 4 to 7) does not: what it would have cut is drawn whole, with
+  `io.vector.simplified`.
 - **Pictures:** each image object becomes an `<image>` of a PNG `data:` URL at its own
   pixel size (at most 16 megapixels, scaled down past that), its masks applied, placed by
-  its matrix, and with its fill opacity (ExtGState `ca`) as `opacity`.
+  its matrix, and with its fill opacity (ExtGState `ca`) as `opacity`. A stencil painted with a pattern
+  has `io.vector.pattern`.
 - **Gradients:** an axial or radial shading (types 2 and 3), whether a pattern fills or
   strokes with it or `sh` paints it, becomes a `linearGradient` or `radialGradient` in user
-  space, its points placed by the pattern's matrix (the model has no `gradientTransform`, so
-  a skewed gradient is approximated; a radial start circle's radius is dropped, its centre
-  becomes the focal point). Stops are sampled from the shading's function (exponential,
+  space, its points placed by the pattern's matrix, which starts from the page or form that
+  sets it (`sh`: from the matrix in force). A linear gradient under a slanting matrix gets the
+  axis that keeps its colour lines. A radial one runs between two circles, SVG's from a point:
+  the circles run on to the point where their radius is 0, the focus, and the stops start
+  further out (one that shrinks is turned round); equal radii, or circles not inside one
+  another, are no SVG gradient (`io.vector.shading`). One that becomes an ellipse has a
+  `gradientTransform`, which the editor keeps as written. An end without `Extend` gets a clear
+  stop; a `Background` or `BBox` is noted (`io.vector.simplified`). Stops are sampled from the shading's function (exponential,
   stitching and sampled functions; RGB, grey, CMYK by the plain device formula, ICC by its
   component count, spot colours through their tint transform). `sh` paints a page-sized
   rectangle under the object's clip. A pattern fill PDFium reads as white or grey is never
   painted solid: a tiling pattern or a shading that is no gradient here leaves the shape
   unfilled with `io.vector.pattern`; a mesh (types 4–7) with `io.vector.mesh`.
 - **Blend modes:** an ExtGState blend mode (`BM`) becomes the object's `mix-blend-mode`
-  (svg-effects.md, Blend modes); Normal and unknown modes add nothing.
+  (svg-effects.md, Blend modes), on its clip group when it has one, as SVG isolates a clipped
+  group; Normal and unknown modes add nothing.
 - **Budget:** one import (all its pages) converts at most 100,000 objects and 64 megapixels
   of pictures (`DEFAULT_BUDGET`); past it the rest of the file is left out with
   `io.vector.budget`; so are path segments, gradient stops, dashes and text characters
@@ -1854,16 +1873,27 @@ still imports, without those.
   form's each time it is drawn, and 100 per paint event, saved state and function); a stream
   stops decoding there.
 - **Clipping paths** become clipping groups (`<g clip-path>`, svg-effects.md, Clipping),
-  one per clip path of the object, nested; a rectangle around the whole page (the artboard
+  one per clip path of the object, nested, an even-odd one with `clip-rule="evenodd"` (PDFium
+  does not say the rule: the `W*` paths are known by where they start); a rectangle around the whole page (the artboard
   clip Illustrator puts on everything) is left out.
-- **Groups:** a form XObject (Illustrator's groups, placed art) becomes a group.
+- **Groups:** a form XObject (Illustrator's groups, placed art) becomes a group. A transparency
+  group takes the opacity and blend mode it is drawn with as a whole, any other form's objects
+  one by one. The clips of a form with blending objects go on those objects, so that they
+  blend with the page; an isolated group has `isolation: isolate`. A knockout group, or
+  objects that blend with the page out of a faded or blended group, have
+  `io.vector.simplified`.
+- **Layers:** what is in a layer (OCG) that is off as the file opens, or that an OCMD rule
+  hides, comes in hidden (`display="none"`): marked content (`/OC … BDC`) and forms and pictures
+  with `/OC`.
 - **Left out, with a note** (once per kind per import): a shading the content streams do not
   explain (`io.vector.shading`), other patterns (`io.vector.pattern`), meshes
   (`io.vector.mesh`), a picture PDFium cannot read (`io.vector.picture`), a page's rotation
   (`io.vector.rotated`), what is past the budget (`io.vector.budget`), soft masks
   (`io.vector.mask`: an ExtGState `SMask`, luminosity or alpha, is not imported as an
-  opacity mask yet, so what it faded or cut out is drawn whole; `/None` turns it off). Not kept: Illustrator's live effects and symbols (they arrive as the PDF draws
-  them), Acrobat layers (the objects arrive, the layers do not), knockout and isolated groups.
+  opacity mask yet, so what it faded or cut out is drawn whole; `/None` turns it off), text without outlines
+  (`io.vector.text`), and what is drawn simpler (`io.vector.simplified`, above). Not kept:
+  Illustrator's live effects and symbols (they arrive as the PDF draws them), Acrobat layers
+  (the objects arrive, the layers do not).
 - **Files that cannot be read**, each with its message: an `.ai` saved without "Create PDF
   Compatible File" (its only page says it "was saved without PDF Content"): re-save it with
   that option (`io.vector.aiWithoutPdf`); an EPS or an `.ai` from before CS (PostScript;
@@ -1914,6 +1944,26 @@ the drawing with a page of an .ai` (`packages/cli/tests/svg.test.ts`); E2E
 its own tab`, `an .ai dropped on Home opens in SVG Vector`.
 - Later: Acrobat layers as groups, soft masks as opacity masks (svg-effects.md, Opacity
   masks).
+- Acceptance (`packages/pdf-vector/tests/rule.test.ts`):
+  `a blend mode inside a clip is on the clipped group, which is isolated`,
+  `an even-odd clip keeps its rule, a plain one beside it has none`,
+  `what a hidden layer holds comes in hidden, by marked content or on a form`,
+  `a transparency group fades and blends as one, any other form object by object`,
+  `what blends inside a clipped form reaches the page; an isolated group keeps it in`,
+  `a miter join keeps the limit of the PDF, 10 when it sets none`,
+  `stroked text keeps its width, opacity and pattern, as text and as outlines`,
+  `a stroke stretched one way is noted`, `text without outlines is noted; spaces are not`,
+  `text used as a clip is noted on what it would have cut`,
+  `a radial gradient that ends at a point or starts at a circle keeps its colours`,
+  `circles beside one another are no SVG gradient: left out with the note`,
+  `a gradient that does not go on past its ends is clear there`,
+  `a slanted linear gradient keeps its colour lines, a stretched radial one its ellipse`,
+  `sh is placed by the matrix in force and takes the opacity`,
+  `a pattern set in or before a form with a Matrix stays where it is`,
+  `an encrypted file keeps its gradients and blend modes`,
+  `content streams that cannot be read are noted, never silently drawn plain`; in the editor
+  `what an imported page says of clips, blending, layers and strokes reaches the drawing`
+  (`io/vector-file.test.ts`).
 - Acceptance (`packages/pdf-vector/tests/convert.test.ts`):
   `a filled path keeps its colour, its curves and the page size, y down`,
   `a stroke keeps its width, caps, joins, dashes and colour`,

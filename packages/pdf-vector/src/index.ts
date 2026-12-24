@@ -14,6 +14,8 @@ export const WARNING_TEXT: Readonly<Record<string, string>> = {
   pattern: 'pattern fills other than gradients are left out (the shapes keep no fill)',
   mesh: 'mesh gradients are left out',
   mask: 'soft masks are left out; what they faded or cut out is drawn whole',
+  text: 'some text has no outlines to import and is left out',
+  simplified: 'some effects could not be imported exactly; they are drawn simpler',
   picture: 'a picture could not be read and is left out',
   rotated: 'the page is turned in the file; it is imported unturned',
   budget: 'the file holds more than one import takes; the rest is left out',

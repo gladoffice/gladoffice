@@ -850,4 +850,7 @@ export default {
     'फ़ाइल इतनी बड़ी है कि उसके ग्रेडिएंट, ब्लेंड मोड और सॉफ़्ट मास्क पढ़े नहीं जा सकते। सामग्री इन प्रभावों के बिना दिखाई गई है।',
   'io.vector.picture': 'एक इमेज पढ़ी नहीं जा सकी, इसलिए उसे छोड़ दिया गया।',
   'io.vector.rotated': 'फ़ाइल में पृष्ठ घूमा हुआ है। उसे बिना घुमाए आयात किया गया।',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

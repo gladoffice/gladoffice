@@ -6,7 +6,7 @@ A PDF page's vector art, or an Illustrator `.ai`'s (an `.ai` saved with "Create 
 Compatible File" carries a whole PDF), as SVG that the SVG Vector editor imports as
 editable shapes: paths with their fills, strokes, dashes, caps, joins and even-odd rule,
 text (as text where the caller has the font, else outlines), embedded pictures, clipping
-paths, opacity, blend modes, and axial and radial shadings as gradients. Read with PDFium (the
+paths, opacity, blend modes, hidden layers, and axial and radial shadings as gradients. Read with PDFium (the
 caller's initialised `@embedpdf/pdfium` module) and pdf2docx's document loader; patterns,
 shadings and blend modes, which PDFium does not report, from the content streams with
 pdf-lib (`src/content.ts`). The SVG Vector editor's File › Import, `gladoffice convert
@@ -26,6 +26,9 @@ x.ai --to svg` and the MCP `convert` tool all call it. Spec: docs/spec/svg-edito
 
 ## Rules
 
+- Every painting operator is drawn right or leaves a warning, never dropped silently. The
+  clips, blend mode, opacity and visibility of an object are applied in `place`
+  (`src/convert.ts`) and nowhere else.
 - Core package: no browser globals, no UI (`bun run check:core-env`).
 - Never edits pdf2docx; the PDFium calls pdf2docx does not declare are in `src/pdfium.ts`.
 

@@ -850,4 +850,7 @@ export default {
   'io.vector.picture': '読み込めなかった画像を省略しました。',
   'io.vector.rotated':
     'ファイル内ではページが回転していますが、回転を適用せずにインポートしました。',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

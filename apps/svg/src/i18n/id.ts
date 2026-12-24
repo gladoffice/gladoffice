@@ -853,4 +853,7 @@ export default {
     'File terlalu besar untuk membaca gradien, mode paduan, dan masker lembut; gambar ditampilkan tanpa efek tersebut.',
   'io.vector.picture': 'Satu gambar tidak dapat dibaca dan tidak disertakan.',
   'io.vector.rotated': 'Halaman diputar dalam file; halaman diimpor tanpa rotasi.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

@@ -1,11 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 // A PDF page's drawing as SVG the SVG Vector editor imports as editable shapes
-// (docs/spec/svg-editor.md, Import of .ai and PDF).
+// (docs/spec/svg-editor.md, Import of .ai and PDF). Every painting operator is drawn right or
+// leaves a note (`SvgPage.warnings`), never dropped silently; the clips, blend mode, opacity
+// and visibility of an object are applied in one place, `place`.
 import { toBase64 } from '@gladoffice/platform/base64'
 import { encodePng } from '@gladoffice/platform/png'
 import { extract } from '@gladoffice/pdf2docx'
-import { readPaintEvents, type Matrix, type Paint, type PaintEvent } from './content'
-import { FILLMODE_ALTERNATE, TEXT_INVISIBLE, type VectorPdfium } from './pdfium'
+import { readPaintEvents, type Paint, type PaintEvent } from './content'
+import { gradientTag } from './gradient'
+import {
+  compose,
+  IDENTITY,
+  invert,
+  keepsCircles,
+  matrixText,
+  num,
+  scaleOf,
+  type Matrix,
+} from './matrix'
+import {
+  FILLMODE_ALTERNATE,
+  SAVE_WITHOUT_SECURITY,
+  TEXT_INVISIBLE,
+  type VectorPdfium,
+} from './pdfium'
 
 const PAGEOBJ_TEXT = 1
 const PAGEOBJ_PATH = 2
@@ -41,31 +59,6 @@ export const DEFAULT_BUDGET = {
   paintCharacters: 64_000_000,
 }
 
-const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0]
-
-const apply = (m: Matrix, x: number, y: number): [number, number] => [
-  m[0] * x + m[2] * y + m[4],
-  m[1] * x + m[3] * y + m[5],
-]
-
-/** `outer ∘ inner`: a point goes through `inner` first */
-function compose(outer: Matrix, inner: Matrix): Matrix {
-  const [a, b, c, d, e, f] = outer
-  const [a2, b2, c2, d2, e2, f2] = inner
-  return [
-    a * a2 + c * b2,
-    b * a2 + d * b2,
-    a * c2 + c * d2,
-    b * c2 + d * d2,
-    a * e2 + c * f2 + e,
-    b * e2 + d * f2 + f,
-  ]
-}
-
-const num = (value: number): string => {
-  const rounded = Math.round(value * 1000) / 1000
-  return Object.is(rounded, -0) ? '0' : String(rounded)
-}
 // control characters (a PDF's text may hold them) are not allowed in XML at all
 const escapeXml = (text: string): string =>
   text
@@ -74,6 +67,10 @@ const escapeXml = (text: string): string =>
     .replace(/[<>&"]/g, (ch) => `&${{ '<': 'lt', '>': 'gt', '&': 'amp', '"': 'quot' }[ch]};`)
 const hex = (r: number, g: number, b: number): string =>
   '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')
+
+/** whether something in it blends with what is under the form that holds these */
+const blends = (events: readonly PaintEvent[] = []): boolean =>
+  events.some((e) => e.blend || (e.group !== 'isolated' && blends(e.children)))
 
 export interface PdfToSvgOptions {
   /** 0-based pages to convert; all when absent */
@@ -123,7 +120,7 @@ class PageWriter {
     /** page space (y up) → SVG space (y down, origin at the crop box's top left) */
     private readonly toSvg: Matrix,
     private readonly keepsFont: (family: string) => boolean,
-    private readonly glyphOrigins: Map<number, { code: number; x: number; y: number }[]>,
+    private readonly glyphs: Map<number, Glyph[]>,
     private readonly budget: Budget,
   ) {
     this.f6 = m._malloc(6 * 4)
@@ -197,29 +194,35 @@ class PageWriter {
     return parts.join('')
   }
 
-  /** the object's clipping paths (in its parent's space) as nested clip groups */
-  private clipGroups(obj: number, parent: Matrix): { open: string; close: string } {
-    const m = this.m
+  /** the ids of the object's clipping paths, which are in its content stream's space */
+  private clipsOf(obj: number, parent: Matrix, event?: PaintEvent): string[] {
+    const { m, f6 } = this
     const clip = m._FPDFPageObj_GetClipPath?.(obj)
-    if (!clip) return { open: '', close: '' }
+    if (!clip) return []
+    const ids: string[] = []
     const paths = m._FPDFClipPath_CountPaths!(clip)
-    let open = ''
-    let close = ''
     for (let p = 0; p < paths; p++) {
       const segs = m._FPDFClipPath_CountPathSegments!(clip, p)
       if (segs <= 0) continue
-      const d = this.pathData(segs, (s) => m._FPDFClipPath_GetPathSegment!(clip, p, s), parent)
+      const segment = (s: number) => m._FPDFClipPath_GetPathSegment!(clip, p, s)
+      const d = this.pathData(segs, segment, parent)
       if (!d || this.coversPage(d)) continue
-      let id = this.clipIds.get(d)
+      // PDFium does not say a clip's rule: the even-odd ones are known by where they start
+      let rule = ''
+      if (event?.evenOddClips.length && m._FPDFPathSegment_GetPoint(segment(0), f6, f6 + 4)) {
+        const [x, y] = [m.HEAPF32[f6 >> 2]!, m.HEAPF32[(f6 >> 2) + 1]!]
+        if (event.evenOddClips.some((s) => Math.hypot(s[0] - x, s[1] - y) < 0.01))
+          rule = ' clip-rule="evenodd"'
+      }
+      let id = this.clipIds.get(d + rule)
       if (!id) {
         id = `clip${this.clipIds.size + 1}`
-        this.clipIds.set(d, id)
-        this.defs.push(`<clipPath id="${id}"><path d="${d}"/></clipPath>`)
+        this.clipIds.set(d + rule, id)
+        this.defs.push(`<clipPath id="${id}"><path d="${d}"${rule}/></clipPath>`)
       }
-      open += `<g clip-path="url(#${id})">`
-      close += '</g>'
+      ids.push(id)
     }
-    return { open, close }
+    return ids
   }
 
   /** a rectangle around the whole page: the artboard clip Illustrator puts on everything */
@@ -246,17 +249,20 @@ class PageWriter {
    * One content level's objects (a page's or a form's), each paired with the next paint
    * event of its kind: PDFium makes one object per painting operator, in order, and content.ts
    * emits no event where PDFium makes no object (an empty string, a moveto-only path, a
-   * shading it cannot load).
+   * shading it cannot load). `events` is absent when the content streams were not read.
    */
   visitAll(
     count: number,
     get: (index: number) => number,
     parent: Matrix,
     depth: number,
-    events: readonly PaintEvent[],
+    events: readonly PaintEvent[] | undefined,
+    clips: readonly string[] = [],
   ): string {
     let body = ''
     let cursor = 0
+    let paired = 0
+    let objects = 0
     // the kinds with no event left: not looked for again, or a long level would be quadratic
     const none = new Set<PaintEvent['kind'] | undefined>()
     for (let i = 0; i < count; i++) {
@@ -264,139 +270,209 @@ class PageWriter {
       if (!obj) continue
       if (this.budget.objects-- <= 0) {
         this.warnings.add('budget')
-        break
+        return body
       }
+      objects++
       const kind = KIND[this.m._FPDFPageObj_GetType(obj)]
-      let at = none.has(kind) ? events.length : cursor
-      while (at < events.length && events[at]!.kind !== kind) at++
-      if (at < events.length) cursor = at + 1
-      else none.add(kind)
-      body += this.visit(obj, parent, depth, events[at])
+      const end = events?.length ?? 0
+      let at = none.has(kind) ? end : cursor
+      while (at < end && events![at]!.kind !== kind) at++
+      if (at < end) {
+        cursor = at + 1
+        paired++
+      } else none.add(kind)
+      body += this.visit(obj, parent, depth, events?.[at], clips)
     }
+    // the two readings differ: an effect may be missing, or on another object
+    if (events && (paired !== events.length || paired !== objects)) this.warnings.add('simplified')
     return body
   }
 
-  private visit(obj: number, parent: Matrix, depth: number, event?: PaintEvent): string {
-    const m = this.m
-    const type = m._FPDFPageObj_GetType(obj)
+  private visit(
+    obj: number,
+    parent: Matrix,
+    depth: number,
+    event: PaintEvent | undefined,
+    outer: readonly string[],
+  ): string {
+    const type = this.m._FPDFPageObj_GetType(obj)
     const own = compose(parent, this.matrixOf(obj))
-    let body = ''
-    if (type === PAGEOBJ_FORM) {
-      if (depth >= FORM_DEPTH_MAX || !m._FPDFFormObj_CountObjects) return ''
-      body = this.visitAll(
-        m._FPDFFormObj_CountObjects(obj),
-        (i) => m._FPDFFormObj_GetObject!(obj, i),
-        own,
-        depth + 1,
-        event?.children ?? [],
-      )
-      if (body) body = `<g>${body}</g>`
-    } else if (type === PAGEOBJ_PATH) body = this.path(obj, own, parent, event)
-    else if (type === PAGEOBJ_TEXT) body = this.text(obj, own, parent, event)
-    else if (type === PAGEOBJ_IMAGE) body = this.picture(obj, own, event)
-    else if (type === PAGEOBJ_SHADING) body = this.shading(own, event)
+    const clips = [...outer, ...this.clipsOf(obj, parent, event)]
+    if (type === PAGEOBJ_FORM) return this.form(obj, own, depth, event, clips)
+    const body =
+      type === PAGEOBJ_PATH
+        ? this.path(obj, own, parent, event)
+        : type === PAGEOBJ_TEXT
+          ? this.text(obj, own, parent, event)
+          : type === PAGEOBJ_IMAGE
+            ? this.picture(obj, own)
+            : type === PAGEOBJ_SHADING
+              ? this.shading(parent, event)
+              : ''
+    // a path's and a text's opacity is in its paint
+    const opacity = type === PAGEOBJ_IMAGE || type === PAGEOBJ_SHADING ? event?.alpha : undefined
+    return this.place(body, event, clips, opacity)
+  }
+
+  /**
+   * The one place an object gets what is around it. All of it goes on the outermost element: a
+   * clipped group is isolated in SVG, so a blend mode inside it would not reach what is below.
+   */
+  private place(
+    body: string,
+    event: PaintEvent | undefined,
+    clips: readonly string[],
+    opacity?: number,
+  ): string {
+    for (const note of event?.notes ?? []) this.warnings.add(note)
     if (!body) return ''
-    // soft masks are not imported yet: the object is kept whole, and the note says so
-    if (event?.masked) this.warnings.add('mask')
-    // the blend mode goes on the element itself (svg-effects.md, Blend modes)
-    if (event?.blend) body = body.replace(/^<(\w+)/, `<$1 mix-blend-mode="${event.blend}"`)
-    const { open, close } = this.clipGroups(obj, parent)
-    return open + body + close
+    const attrs = [
+      ...(event?.hidden ? ['display="none"'] : []),
+      ...(event?.blend ? [`mix-blend-mode="${event.blend}"`] : []),
+      ...(opacity !== undefined ? [`opacity="${num(opacity)}"`] : []),
+    ]
+    const open = clips.map((id) => `<g clip-path="url(#${id})">`).join('')
+    const placed = open + body + '</g>'.repeat(clips.length)
+    return attrs.length
+      ? placed.replace(/^<(\w+)/, (_, tag: string) => `<${tag} ${attrs.join(' ')}`)
+      : placed
+  }
+
+  /** A form as a group; what blends inside it still reaches what is below, where it may. */
+  private form(
+    obj: number,
+    matrix: Matrix,
+    depth: number,
+    event: PaintEvent | undefined,
+    clips: readonly string[],
+  ): string {
+    const m = this.m
+    if (depth >= FORM_DEPTH_MAX || !m._FPDFFormObj_CountObjects) {
+      this.warnings.add('budget')
+      return ''
+    }
+    const inside = blends(event?.children)
+    const through = inside && event?.group !== 'isolated'
+    const isolated = event?.blend !== undefined || event?.alpha !== undefined
+    // a PDF group that is not isolated blends its objects with the page, an SVG one cannot
+    if (through && isolated) this.warnings.add('simplified')
+    const handsDown = through && !isolated
+    const body = this.visitAll(
+      m._FPDFFormObj_CountObjects(obj),
+      (i) => m._FPDFFormObj_GetObject!(obj, i),
+      matrix,
+      depth + 1,
+      event && (event.children ?? []),
+      handsDown ? clips : [],
+    )
+    const style = inside && !through ? ' style="isolation:isolate"' : ''
+    return this.place(body && `<g${style}>${body}</g>`, event, handsDown ? [] : clips, event?.alpha)
   }
 
   /**
    * A pattern or shading as a gradient in the definitions, its URL; null (with its note) for
-   * one that is no gradient here. `toPage` maps the gradient's space onto the page.
+   * one that is no gradient here. `space` maps its content stream's space to the element's.
    */
-  private gradientUrl(paint: Paint, toPage: Matrix): string | null {
+  private gradientUrl(paint: Paint, space: Matrix): string | null {
     if ('leftOut' in paint) {
       this.warnings.add(paint.leftOut)
       return null
     }
-    const { type, coords, matrix, stops } = paint.gradient
-    if (!this.takes(stops.length)) return null
-    // the model has no gradientTransform: the points are placed, a skew is approximated
-    const full = compose(compose(this.toSvg, toPage), matrix)
-    const id = `gradient${++this.gradients}`
-    const stopTags = stops
-      .map((s) => `<stop offset="${num(s.offset)}" stop-color="${s.color}"/>`)
-      .join('')
-    if (type === 'linear') {
-      const [x1, y1] = apply(full, coords[0]!, coords[1]!)
-      const [x2, y2] = apply(full, coords[2]!, coords[3]!)
-      this.defs.push(
-        `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}">${stopTags}</linearGradient>`,
-      )
-    } else {
-      // the start circle's radius has no place in the model: its centre is the focal point
-      const [fx, fy] = apply(full, coords[0]!, coords[1]!)
-      const [cx, cy] = apply(full, coords[3]!, coords[4]!)
-      const r = coords[5]! * Math.sqrt(Math.abs(full[0] * full[3] - full[1] * full[2]))
-      if (!(r > 0)) return null
-      this.defs.push(
-        `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${num(cx)}" cy="${num(cy)}" r="${num(r)}" fx="${num(fx)}" fy="${num(fy)}">${stopTags}</radialGradient>`,
-      )
+    const { gradient } = paint
+    if (!this.takes(gradient.stops.length)) return null
+    const full = compose(space, gradient.matrix)
+    const id = `gradient${this.gradients + 1}`
+    const tag = gradientTag(id, gradient, full)
+    if (!tag) {
+      this.warnings.add('shading')
+      return null
     }
+    if (gradient.simplified) this.warnings.add('simplified')
+    this.gradients++
+    this.defs.push(tag)
     return `url(#${id})`
   }
 
   /** `sh`: the shading paints all its clip lets through, so a page-sized box under the clip */
-  private shading(matrix: Matrix, event?: PaintEvent): string {
+  private shading(parent: Matrix, event?: PaintEvent): string {
     if (!event?.shading) {
       this.warnings.add('shading')
       return ''
     }
-    const url = this.gradientUrl(event.shading, matrix)
+    const url = this.gradientUrl(event.shading, compose(this.toSvg, parent))
     if (!url) return ''
     return `<rect width="${num(this.pageWidth)}" height="${num(this.pageHeight)}" fill="${url}"/>`
   }
 
-  private path(obj: number, matrix: Matrix, parent: Matrix, event?: PaintEvent): string {
+  /**
+   * The fill and stroke attributes of a path or a text; null when neither paints. `space` maps
+   * the content stream's space to the element's, `ctm` the user space a stroke is as wide in to
+   * the content stream's.
+   */
+  private paint(
+    obj: number,
+    event: PaintEvent | undefined,
+    space: Matrix,
+    ctm: Matrix,
+    draws: { fills: boolean; strokes: boolean; evenOdd?: boolean },
+  ): string | null {
     const m = this.m
-    const { u4, f6 } = this
+    // a pattern's colour reads as white or grey from PDFium: its gradient, or no paint at all
+    const fillUrl = draws.fills && event?.fill ? this.gradientUrl(event.fill, space) : undefined
+    const strokeUrl =
+      draws.strokes && event?.stroke ? this.gradientUrl(event.stroke, space) : undefined
+    const fills = draws.fills && fillUrl !== null
+    const strokes = draws.strokes && strokeUrl !== null
+    if (!fills && !strokes) return null
+    const attrs: string[] = []
+    if (fills) {
+      const fill = this.colour(m._FPDFPageObj_GetFillColor, obj)
+      attrs.push(`fill="${fillUrl ?? fill?.color ?? '#000000'}"`)
+      if (fill && fill.alpha < 1) attrs.push(`fill-opacity="${num(fill.alpha)}"`)
+      if (draws.evenOdd) attrs.push('fill-rule="evenodd"')
+    } else attrs.push('fill="none"')
+    if (strokes) {
+      const stroke = this.colour(m._FPDFPageObj_GetStrokeColor, obj)
+      const pen = compose(space, ctm)
+      const scale = scaleOf(pen) || 1
+      let width = 1
+      if (m._FPDFPageObj_GetStrokeWidth(obj, this.f6)) width = m.HEAPF32[this.f6 >> 2]!
+      // SVG strokes are as wide in every direction here
+      if (width > 0 && !keepsCircles(pen)) this.warnings.add('simplified')
+      attrs.push(`stroke="${strokeUrl ?? stroke?.color ?? '#000000'}"`)
+      if (stroke && stroke.alpha < 1) attrs.push(`stroke-opacity="${num(stroke.alpha)}"`)
+      // a zero width is the thinnest line the device draws (PDF 8.4.3.2)
+      attrs.push(`stroke-width="${num(width > 0 ? width * scale : scaleOf(space) || 1)}"`)
+      const cap = ['', 'round', 'square'][m._FPDFPageObj_GetLineCap(obj)]
+      if (cap) attrs.push(`stroke-linecap="${cap}"`)
+      const join = ['', 'round', 'bevel'][m._FPDFPageObj_GetLineJoin(obj)]
+      // PDF's limit is 10 where SVG's is 4
+      attrs.push(
+        join ? `stroke-linejoin="${join}"` : `stroke-miterlimit="${num(event?.miterLimit ?? 10)}"`,
+      )
+      const dashes = this.dashes(obj, scale)
+      if (dashes) attrs.push(dashes)
+    }
+    return attrs.join(' ')
+  }
+
+  private path(obj: number, matrix: Matrix, parent: Matrix, event?: PaintEvent): string {
+    const { m, u4 } = this
     if (!m._FPDFPath_GetDrawMode(obj, u4, u4 + 4)) return ''
     const fillMode = m.HEAPU32[u4 >> 2]! | 0
-    const stroked = m.HEAPU32[(u4 >> 2) + 1]! !== 0
-    if (fillMode === 0 && !stroked) return ''
+    const strokes = m.HEAPU32[(u4 >> 2) + 1]! !== 0
     const d = this.pathData(
       m._FPDFPath_CountSegments(obj),
       (s) => m._FPDFPath_GetPathSegment(obj, s),
       matrix,
     )
     if (!d) return ''
-    const attrs = [`d="${d}"`]
-    // a pattern's colour reads as white or grey from PDFium: its gradient, or no paint at all
-    // (a pattern is in the content stream's own space, `parent`)
-    const fillPattern =
-      fillMode !== 0 && event?.fill ? this.gradientUrl(event.fill, parent) : undefined
-    const strokePattern =
-      stroked && event?.stroke ? this.gradientUrl(event.stroke, parent) : undefined
-    const fills = fillMode !== 0 && fillPattern !== null
-    if (!fills && !(stroked && strokePattern !== null)) return ''
-    if (fills) {
-      const fill = this.colour(m._FPDFPageObj_GetFillColor, obj)
-      attrs.push(`fill="${fillPattern ?? fill?.color ?? '#000000'}"`)
-      if (fill && fill.alpha < 1) attrs.push(`fill-opacity="${num(fill.alpha)}"`)
-      if (fillMode === FILLMODE_ALTERNATE) attrs.push('fill-rule="evenodd"')
-    } else attrs.push('fill="none"')
-    if (stroked && strokePattern !== null) {
-      const stroke = this.colour(m._FPDFPageObj_GetStrokeColor, obj)
-      // stroke parts scale with the drawing (a uniform scale is all SVG strokes have)
-      const scale = Math.sqrt(Math.abs(matrix[0] * matrix[3] - matrix[1] * matrix[2])) || 1
-      let width = 1
-      if (m._FPDFPageObj_GetStrokeWidth(obj, f6)) width = m.HEAPF32[f6 >> 2]!
-      attrs.push(`stroke="${strokePattern ?? stroke?.color ?? '#000000'}"`)
-      if (stroke && stroke.alpha < 1) attrs.push(`stroke-opacity="${num(stroke.alpha)}"`)
-      // a zero width is the thinnest line the device draws (PDF 8.4.3.2)
-      attrs.push(`stroke-width="${num(width > 0 ? width * scale : 1)}"`)
-      const cap = ['', 'round', 'square'][m._FPDFPageObj_GetLineCap(obj)]
-      if (cap) attrs.push(`stroke-linecap="${cap}"`)
-      const join = ['', 'round', 'bevel'][m._FPDFPageObj_GetLineJoin(obj)]
-      if (join) attrs.push(`stroke-linejoin="${join}"`)
-      const dashes = this.dashes(obj, scale)
-      if (dashes) attrs.push(dashes)
-    }
-    return `<path ${attrs.join(' ')}/>`
+    const paint = this.paint(obj, event, compose(this.toSvg, parent), this.matrixOf(obj), {
+      fills: fillMode !== 0,
+      strokes,
+      evenOdd: fillMode === FILLMODE_ALTERNATE,
+    })
+    return paint ? `<path d="${d}" ${paint}/>` : ''
   }
 
   private dashes(obj: number, scale: number): string {
@@ -459,55 +535,68 @@ class PageWriter {
     const m = this.m
     const mode = m._FPDFTextObj_GetTextRenderMode(obj)
     if (mode === TEXT_INVISIBLE || mode === 7) return ''
+    const draws = { fills: mode % 4 !== 1, strokes: mode % 4 !== 0 }
     const content = this.textOf(obj)
-    if (!content.trim() || !this.takes(content.length)) return ''
+    if (!content.trim()) {
+      if (!this.isBlank(obj, parent, draws.strokes)) this.warnings.add('text')
+      return ''
+    }
+    if (!this.takes(content.length)) return ''
     let size = 1
     if (m._FPDFTextObj_GetFontSize(obj, this.f6)) size = m.HEAPF32[this.f6 >> 2]!
-    const pattern = event?.fill ? this.gradientUrl(event.fill, parent) : undefined
-    const fill = pattern
-      ? { color: pattern, alpha: 1 }
-      : this.colour(m._FPDFPageObj_GetFillColor, obj)
-    const stroke = this.colour(m._FPDFPageObj_GetStrokeColor, obj)
-    // a pattern that is no gradient here leaves the text unfilled, never white (its note says so)
-    const fills = mode % 4 !== 1 && pattern !== null
-    const strokes = mode % 4 === 1 || mode % 4 === 2
-    const paint = [
-      `fill="${fills ? (fill?.color ?? '#000000') : 'none'}"`,
-      ...(fills && fill && fill.alpha < 1 ? [`fill-opacity="${num(fill.alpha)}"`] : []),
-      ...(strokes ? [`stroke="${stroke?.color ?? '#000000'}"`] : []),
-    ].join(' ')
+    const space = compose(this.toSvg, parent)
+    const ctm = event?.ctm ?? IDENTITY
     const font = this.fontOf(obj)
-    if (this.keepsFont(font.family)) {
-      // glyph space is y-up; SVG text is y-down: flip it inside the text's own transform
-      const [a, b, c, d, e, f] = compose(compose(this.toSvg, matrix), [1, 0, 0, -1, 0, 0])
-      const style = [
-        `font-family="${escapeXml(font.family)}"`,
-        `font-size="${num(size)}"`,
-        ...(font.weight !== 400 ? [`font-weight="${font.weight}"`] : []),
-        ...(font.italic ? ['font-style="italic"'] : []),
-      ].join(' ')
-      const plain = Math.abs(b) < 1e-6 && Math.abs(c) < 1e-6 && Math.abs(a - d) < 1e-6 && a > 0
-      const place = plain
-        ? `x="${num(e)}" y="${num(f)}" font-size="${num(size * a)}"`
-        : `transform="matrix(${[a, b, c, d, e, f].map(num).join(' ')})"`
-      const sized = plain ? style.replace(/ font-size="[^"]*"/, '') : style
-      return `<text ${place} ${sized} ${paint} xml:space="preserve">${escapeXml(content)}</text>`
+    const glyphs = this.glyphs.get(obj) ?? []
+    if (!this.keepsFont(font.family) || glyphs.some((glyph) => glyph.unmapped)) {
+      const d = this.outlines(matrix, font.font, size, glyphs)
+      const paint = d && this.paint(obj, event, space, ctm, draws)
+      return paint ? `<path d="${d}" ${paint}/>` : ''
     }
-    return this.outlines(obj, matrix, font.font, size, paint)
+    // glyph space is y-up; SVG text is y-down: flip it inside the text's own transform
+    const full = compose(compose(this.toSvg, matrix), [1, 0, 0, -1, 0, 0])
+    const [a, b, c, d, e, f] = full
+    const plain = Math.abs(b) < 1e-6 && Math.abs(c) < 1e-6 && Math.abs(a - d) < 1e-6 && a > 0
+    const back = plain ? IDENTITY : invert(full)
+    const paint = back && this.paint(obj, event, compose(back, space), ctm, draws)
+    if (!paint) return ''
+    const place = plain ? `x="${num(e)}" y="${num(f)}"` : `transform="${matrixText(full)}"`
+    const style = [
+      ...(plain ? [`font-size="${num(size * a)}"`] : []),
+      `font-family="${escapeXml(font.family)}"`,
+      ...(plain ? [] : [`font-size="${num(size)}"`]),
+      ...(font.weight !== 400 ? [`font-weight="${font.weight}"`] : []),
+      ...(font.italic ? ['font-style="italic"'] : []),
+    ].join(' ')
+    return `<text ${place} ${style} ${paint} xml:space="preserve">${escapeXml(content)}</text>`
   }
 
-  /** the text object's glyphs as one path, each at its origin on the page */
-  private outlines(obj: number, matrix: Matrix, font: number, size: number, paint: string): string {
+  /** whether a text without a string is only spaces, which are as high as its stroke is wide */
+  private isBlank(obj: number, parent: Matrix, strokes: boolean): boolean {
+    const { m, u4, f6 } = this
+    if (!m._FPDFPageObj_GetBounds(obj, u4, u4 + 4, u4 + 8, u4 + 12)) return true
+    const base = u4 >> 2
+    const height = m.HEAPF32[base + 3]! - m.HEAPF32[base + 1]!
+    const width = m.HEAPF32[base + 2]! - m.HEAPF32[base]!
+    const pen = strokes && m._FPDFPageObj_GetStrokeWidth(obj, f6) ? m.HEAPF32[f6 >> 2]! : 0
+    return Math.min(width, height) <= pen * scaleOf(parent) + 0.01
+  }
+
+  /** the glyphs as one path's data, each at its origin on the page */
+  private outlines(matrix: Matrix, font: number, size: number, glyphs: readonly Glyph[]): string {
     const m = this.m
-    const glyphs = this.glyphOrigins.get(obj) ?? []
-    if (!font || glyphs.length === 0) return ''
     // outlines come in em units (asked at size 1, as PDFium 2.15 gives them at any size):
     // scaled by the font size, then the object's matrix without its move
     const linear = [matrix[0], matrix[1], matrix[2], matrix[3]].map((v) => v * size)
+    if (!glyphs.length) this.warnings.add('text')
     let d = ''
     for (const glyph of glyphs) {
-      const path = m._FPDFFont_GetGlyphPath(font, glyph.code, 1)
-      if (!path) continue
+      const path = font ? m._FPDFFont_GetGlyphPath(font, glyph.code, 1) : 0
+      // a Type 3 font's glyphs are drawings of their own, which PDFium gives no outline of
+      if (!path) {
+        this.warnings.add('text')
+        continue
+      }
       const count = m._FPDFGlyphPath_CountGlyphSegments(path)
       d += this.pathData(count, (s) => m._FPDFGlyphPath_GetGlyphPathSegment(path, s), [
         linear[0]!,
@@ -518,10 +607,10 @@ class PageWriter {
         glyph.y,
       ])
     }
-    return d ? `<path d="${d}" ${paint}/>` : ''
+    return d
   }
 
-  private picture(obj: number, matrix: Matrix, event?: PaintEvent): string {
+  private picture(obj: number, matrix: Matrix): string {
     if (this.budget.pixels <= 0) {
       this.warnings.add('budget')
       return ''
@@ -534,11 +623,9 @@ class PageWriter {
     this.budget.pixels -= pixels.width * pixels.height
     const png = encodePng(pixels.width, pixels.height, pixels.rgba)
     // the image fills the unit square with its top row at y = 1 (PDF 8.9.4)
-    const [a, b, c, d, e, f] = compose(compose(this.toSvg, matrix), [1, 0, 0, -1, 0, 1])
-    const opacity = event?.alpha !== undefined ? ` opacity="${num(event.alpha)}"` : ''
+    const full = compose(compose(this.toSvg, matrix), [1, 0, 0, -1, 0, 1])
     return (
-      `<image width="1" height="1" preserveAspectRatio="none"${opacity} ` +
-      `transform="matrix(${[a, b, c, d, e, f].map(num).join(' ')})" ` +
+      `<image width="1" height="1" preserveAspectRatio="none" transform="${matrixText(full)}" ` +
       `href="data:image/png;base64,${toBase64(png)}"/>`
     )
   }
@@ -605,12 +692,18 @@ function bitmapRgba(
   return { rgba, width, height }
 }
 
-/** each text object's characters with their origins in page space, from the text page */
-function glyphOriginsByObject(
-  m: VectorPdfium,
-  textPage: number,
-): Map<number, { code: number; x: number; y: number }[]> {
-  const byObject = new Map<number, { code: number; x: number; y: number }[]>()
+interface Glyph {
+  code: number
+  /** its origin in page space */
+  x: number
+  y: number
+  /** the font does not say which character it is */
+  unmapped: boolean
+}
+
+/** each text object's glyphs, spaces aside, from the text page */
+function glyphsByObject(m: VectorPdfium, textPage: number): Map<number, Glyph[]> {
+  const byObject = new Map<number, Glyph[]>()
   const count = m._FPDFText_CountChars(textPage)
   const d2 = m._malloc(16)
   try {
@@ -618,10 +711,17 @@ function glyphOriginsByObject(
       // PDFium adds spaces and line breaks of its own between words: they have no glyph
       if (m._FPDFText_IsGenerated(textPage, i) === 1) continue
       const obj = m._FPDFText_GetTextObject(textPage, i)
-      const code = m._FPDFText_GetUnicode(textPage, i)
-      if (!obj || code <= 32 || !m._FPDFText_GetCharOrigin(textPage, i, d2, d2 + 8)) continue
+      let code = m._FPDFText_GetUnicode(textPage, i)
+      // a character past U+FFFF is two entries, a surrogate each
+      if (code >> 10 === 0x36 && i + 1 < count) {
+        const low = m._FPDFText_GetUnicode(textPage, i + 1)
+        if (low >> 10 === 0x37) code = 0x10000 + ((code & 0x3ff) << 10) + (low & 0x3ff)
+      } else if (code >> 10 === 0x37) continue
+      const unmapped = m._FPDFText_HasUnicodeMapError(textPage, i) === 1
+      if (!obj || (!unmapped && /\s/.test(String.fromCharCode(code)))) continue
+      if (!m._FPDFText_GetCharOrigin(textPage, i, d2, d2 + 8)) continue
       const list = byObject.get(obj) ?? []
-      list.push({ code, x: m.HEAPF64[d2 >> 3]!, y: m.HEAPF64[(d2 >> 3) + 1]! })
+      list.push({ code, x: m.HEAPF64[d2 >> 3]!, y: m.HEAPF64[(d2 >> 3) + 1]!, unmapped })
       byObject.set(obj, list)
     }
   } finally {
@@ -663,7 +763,7 @@ function convertPage(
   doc: number,
   index: number,
   keepsFont: (family: string) => boolean,
-  events: readonly PaintEvent[],
+  events: readonly PaintEvent[] | undefined,
   budget: Budget,
 ): SvgPage {
   const page = m._FPDF_LoadPage(doc, index)
@@ -677,7 +777,7 @@ function convertPage(
     textPage,
     [1, 0, 0, -1, -box.left, box.top],
     keepsFont,
-    textPage ? glyphOriginsByObject(m, textPage) : new Map(),
+    textPage ? glyphsByObject(m, textPage) : new Map(),
     budget,
   )
   writer.pageWidth = box.w
@@ -709,6 +809,24 @@ function convertPage(
   }
 }
 
+/** PDFium's own copy of the open document, repaired and without its encryption */
+function plainCopy(m: VectorPdfium, doc: number): Uint8Array | null {
+  const writer = m._PDFiumExt_OpenFileWriter()
+  try {
+    if (!m._FPDF_SaveAsCopy(doc, writer, SAVE_WITHOUT_SECURITY)) return null
+    const size = m._PDFiumExt_GetFileWriterSize(writer)
+    const buffer = m._malloc(size)
+    try {
+      m._PDFiumExt_GetFileWriterData(writer, buffer, size)
+      return m.HEAPU8.slice(buffer, buffer + size)
+    } finally {
+      m._free(buffer)
+    }
+  } finally {
+    m._PDFiumExt_CloseFileWriter(writer)
+  }
+}
+
 export interface PdfToSvgResult {
   pageCount: number
   pages: SvgPage[]
@@ -732,11 +850,15 @@ export async function pdfToSvg(
     parts: limits.parts,
   }
   // pdf-lib reads what PDFium does not tell (patterns, blend modes); a file it cannot read
-  // still imports, as PDFium draws it
-  const events =
-    bytes.length > limits.paintMegabytes * 1e6
-      ? undefined
-      : await readPaintEvents(bytes, options.pages, limits.paintCharacters)
+  // (encrypted, damaged) it reads from PDFium's copy, and failing that the drawing is PDFium's
+  // alone, noted as every page whose two readings differ
+  const read = (file: Uint8Array) => readPaintEvents(file, options.pages, limits.paintCharacters)
+  const large = bytes.length > limits.paintMegabytes * 1e6
+  let events = large ? null : await read(bytes)
+  if (!large && !events) {
+    const copy = extract.withPdfDocument(m, bytes, (doc) => plainCopy(m, doc), options.password)
+    events = copy && (await read(copy))
+  }
   return extract.withPdfDocument(
     m,
     bytes,
@@ -749,9 +871,9 @@ export async function pdfToSvg(
       return {
         pageCount,
         pages: wanted.map((index) => {
-          const paints = events ? (events.get(index) ?? []) : 'large'
+          const paints = large ? 'large' : (events?.get(index) ?? [])
           if (paints !== 'large') return convertPage(m, doc, index, keepsFont, paints, budget)
-          const page = convertPage(m, doc, index, keepsFont, [], budget)
+          const page = convertPage(m, doc, index, keepsFont, undefined, budget)
           return { ...page, warnings: [...page.warnings, 'large'] }
         }),
       }

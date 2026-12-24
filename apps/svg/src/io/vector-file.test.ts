@@ -3,12 +3,42 @@
 // importer's SVG becomes editable layers of the editor's own model.
 import { describe, expect, it } from 'vitest'
 import type { SceneNode } from '../model/types'
+import { exportStaticSvg } from './svg-export'
 import { readSvgFile } from './svg-file'
+import { importSvg } from './svg-import'
 import { PAGES_AT_ONCE, vectorDrawings } from './vector-file'
 import { testPdf as pdf, testPdfium as pdfium } from './vector-testing'
 
 const layers = (svg: string): SceneNode[] =>
   Object.values(readSvgFile(svg, 'art.svg').project.nodes).filter((n) => n.name !== 'Background')
+
+it('what an imported page says of clips, blending, layers and strokes reaches the drawing', () => {
+  const { project } = importSvg(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><defs>' +
+      '<clipPath id="clip1"><path d="M0 0L90 0L90 90Z" clip-rule="evenodd"/></clipPath>' +
+      '<radialGradient id="gradient1" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="20" fx="0" fy="0" gradientTransform="matrix(2 0 0 -0.5 50 50)"><stop offset="0" stop-color="#ff0000"/></radialGradient></defs>' +
+      '<g id="a" display="none" mix-blend-mode="multiply" opacity="0.5" clip-path="url(#clip1)"><path d="M0 0L9 9" fill="none" stroke="#000000" stroke-width="2" stroke-miterlimit="10"/></g>' +
+      '<g id="b" style="isolation:isolate"><path id="p" d="M0 0L9 9L9 0Z" fill="url(#gradient1)"/></g></svg>',
+  )
+  expect(project.nodes.a).toMatchObject({
+    clip: true,
+    visible: false,
+    blend: 'multiply',
+    opacity: 0.5,
+  })
+  const svg = exportStaticSvg({
+    ...project,
+    nodes: { ...project.nodes, a: { ...project.nodes.a!, visible: true } },
+  })
+  for (const kept of [
+    'clip-rule="evenodd"',
+    'stroke-miterlimit="10"',
+    'isolation:isolate',
+    'gradientTransform="matrix(2 0 0 -0.5 50 50)"',
+    'mix-blend-mode',
+  ])
+    expect(svg).toContain(kept)
+})
 
 describe('Import Illustrator or PDF', () => {
   it('paths, text and clipping paths become editable layers', async () => {

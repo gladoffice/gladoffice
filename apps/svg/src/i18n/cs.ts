@@ -852,4 +852,7 @@ export default {
     'Soubor je příliš velký na načtení přechodů, režimů prolnutí a měkkých masek. Prvky se vykreslí bez těchto efektů.',
   'io.vector.picture': 'Obrázek se nepodařilo načíst a byl vynechán.',
   'io.vector.rotated': 'Stránka je v souboru otočená. Byla importována bez otočení.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

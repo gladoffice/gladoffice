@@ -865,4 +865,7 @@ export default {
     'Plik jest za duży, aby odczytać jego gradienty, tryby mieszania i maski miękkie. Obiekty wyświetlono bez tych efektów.',
   'io.vector.picture': 'Nie udało się odczytać obrazu, więc go pominięto.',
   'io.vector.rotated': 'Strona jest obrócona w pliku. Zaimportowano ją bez obrotu.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

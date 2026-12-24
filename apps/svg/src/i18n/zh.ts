@@ -788,4 +788,7 @@ export default {
   'io.vector.large': '文件过大，无法读取渐变、混合模式和软蒙版；绘制时不应用这些效果。',
   'io.vector.picture': '已略过一张无法读取的图片。',
   'io.vector.rotated': '此页在文件中已旋转，导入时未应用旋转。',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

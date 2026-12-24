@@ -839,4 +839,7 @@ export default {
     '파일이 너무 커서 그라디언트, 혼합 모드 및 소프트 마스크를 읽을 수 없습니다. 해당 효과 없이 그려집니다.',
   'io.vector.picture': '읽을 수 없는 이미지를 제외했습니다.',
   'io.vector.rotated': '파일 안에서는 페이지가 회전되어 있지만 회전을 적용하지 않고 가져왔습니다.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

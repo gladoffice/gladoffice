@@ -864,4 +864,7 @@ export default {
   'io.vector.picture': 'Een afbeelding kon niet worden gelezen en is weggelaten.',
   'io.vector.rotated':
     'De pagina is gedraaid in het bestand, maar is zonder draaiing geïmporteerd.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

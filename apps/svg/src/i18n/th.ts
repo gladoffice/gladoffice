@@ -817,4 +817,7 @@ export default {
     'ไฟล์ใหญ่เกินกว่าจะอ่านการไล่สี โหมดผสมสี และซอฟต์มาสก์ จึงวาดโดยไม่ใช้เอฟเฟกต์เหล่านี้',
   'io.vector.picture': 'ละเว้นรูปภาพที่อ่านไม่ได้',
   'io.vector.rotated': 'หน้านี้ถูกหมุนไว้ในไฟล์ แต่นำเข้าโดยไม่หมุน',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>

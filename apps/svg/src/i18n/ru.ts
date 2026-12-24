@@ -854,4 +854,7 @@ export default {
     'Файл слишком велик для чтения градиентов, режимов наложения и мягких масок. Элементы показаны без этих эффектов.',
   'io.vector.picture': 'Одно из изображений не удалось прочитать, поэтому оно пропущено.',
   'io.vector.rotated': 'Страница повёрнута в файле. Она импортирована без поворота.',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'io.vector.text': 'Some text could not be imported and was left out.',
+  'io.vector.simplified': 'Some effects could not be imported exactly; they are drawn simpler.',
 } satisfies Record<EnglishKey, string>
