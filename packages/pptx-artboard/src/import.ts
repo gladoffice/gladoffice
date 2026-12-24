@@ -38,6 +38,7 @@ import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { readMediaTiming } from './media-timing'
 import { readTransitionSound } from './sounds'
 import { compatReasons } from './compat'
+import { equationPictures } from './equations'
 import { tableStyleContext } from './table-styles'
 import { readDefaultShape } from './defaults'
 import { readGuides } from './guides'
@@ -251,6 +252,11 @@ async function importDeck(
   }
 
   const importSlide = (slide: (typeof deck.slides)[number], index: number): Page => {
+    slide.elements = equationPictures(slide.elements, (rId) => {
+      const rel = archive.readRels(slide.path).get(rId)
+      const path = rel && partPath(slide.path, rel.target)
+      return path && archive.entries.has(path) ? path : undefined
+    })
     const byId = new Map<string, SlideElement>()
     indexElements(slide.elements, byId)
     indexElements(slide.decorations, byId)

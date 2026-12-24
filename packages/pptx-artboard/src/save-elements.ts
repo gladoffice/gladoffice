@@ -15,6 +15,7 @@ import {
   escapeXmlText,
   unescapeXml,
   groupChildSlices,
+  ommlToText,
   patchedElementXml,
   patchElementXfrm,
   patchGroupChildXml,
@@ -122,7 +123,10 @@ export function typedTextXml(xml: string, el: CanvasElement, was: CanvasElement)
   if (el.type !== 'text' || was.type !== 'text' || !same(untyped(el), untyped(was))) return null
   const before = runTexts(was)
   const after = runTexts(el)
-  const body = /<p:txBody\b[\s\S]*<\/p:txBody>/.exec(xml)
+  // a box with an equation, beside PowerPoint's picture of it (./equations): the box is typed into
+  const choice = xml.split('</mc:Choice>')[0]!
+  const own = choice.includes('<a14:m') ? choice : xml
+  const body = /<p:txBody\b[\s\S]*<\/p:txBody>/.exec(own)
   if (!body || body[0].lastIndexOf('<p:txBody') > 0) return null
   if (/<a:(?:br|fld)\b|<mc:AlternateContent\b/.test(body[0])) return null
   const paras = [...body[0].matchAll(/<a:p\b[^>]*?(?:\/>|>[\s\S]*?<\/a:p>)/g)]
@@ -131,12 +135,15 @@ export function typedTextXml(xml: string, el: CanvasElement, was: CanvasElement)
   let done = 0
   const typed: { k: number; j: number; old: string; text: string }[] = []
   for (const [k, para] of paras.entries()) {
-    const runs = [...para[0].matchAll(/<a:r[\s>][\s\S]*?<\/a:r>/g)].map((r) => {
-      const t = /<a:t(?:\s[^>]*)?(?:\/>|>([^<]*)<\/a:t>)/.exec(r[0])
-      if (!t) return null
-      const at = body.index + para.index + r.index + t.index
-      return { text: unescapeXml(t[1] ?? ''), at, end: at + t[0].length }
-    })
+    const runs = [...para[0].matchAll(/<a14:m\b[\s\S]*?<\/a14:m>|<a:r[\s>][\s\S]*?<\/a:r>/g)].map(
+      (r) => {
+        if (r[0].startsWith('<a14:m')) return { text: ommlToText(r[0]), at: -1, end: -1 }
+        const t = /<a:t(?:\s[^>]*)?(?:\/>|>([^<]*)<\/a:t>)/.exec(r[0])
+        if (!t) return null
+        const at = body.index + para.index + r.index + t.index
+        return { text: unescapeXml(t[1] ?? ''), at, end: at + t[0].length }
+      },
+    )
     // the import joins runs that look alike: the shape's runs must still spell the text
     if (runs.some((r) => !r) || runs.map((r) => r!.text).join('') !== before[k]!.join(''))
       return null
@@ -162,6 +169,7 @@ export function typedTextXml(xml: string, el: CanvasElement, was: CanvasElement)
     })
     if (j < 0) return null
     const run = runs[j]!
+    if (run.at < 0) return null
     const text = run.text.slice(0, lo - a) + now.slice(p, now.length - s) + run.text.slice(hi - a)
     out += xml.slice(done, run.at) + `<a:t>${escapeXmlText(text)}</a:t>`
     done = run.end

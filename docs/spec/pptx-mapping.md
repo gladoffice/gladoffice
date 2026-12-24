@@ -166,7 +166,12 @@ That drops overrides equal to the base and merges runs.
 | Run shadow, glow, reflection | `shadow`, `glow`, `reflection`                                                     | element `shadow`, `glow`               | (a) shadow and glow when uniform (the glow on every run's `rPr`); reflection approx.                                                                     |
 | Hyperlink                    | `hyperlink` url or `slide:N` (E/types.ts:250); `getRunLinks` (E/hyperlink.ts:197)  | element `link`                         | (a) when one link covers all the text. Otherwise (b) a run `link`, or (c) info.                                                                          |
 | Field                        | `field` (slidenum, datetime)                                                       | baked `text`                           | (c) info (no longer updates).                                                                                                                            |
-| Math                         | `rawXml` (E/types.ts:171)                                                          | fallback `text`                        | (c) hard trigger.                                                                                                                                        |
+| Math                         | `rawXml` (E/types.ts:171)                                                          | a picture, or a line of the `text`     | (c) approx, below.                                                                                                                                       |
+
+PowerPoint keeps a picture of a box with an equation beside the box itself, in its
+`mc:Fallback`. A box with nothing but an equation is shown as that picture; one with words
+too, or without the picture, is text with the equation on one line (`a box with nothing but
+an equation shows PowerPoint’s picture of it, and moved it stays the equation`).
 
 PowerPoint's time fields use their format for the displayed value and exported
 cached text. In particular, `datetime10` and `datetime11` use a 24-hour clock, while
@@ -695,7 +700,9 @@ a text box keeps a title placeholder and its runs when the import joined them`, 
 into a text box types into the run typed into when the next run starts with the same
 letters`, `typing into a text box writes a box again when a paragraph keeps its text but not
 its runs`). The parsed runs get the typed text too, so a kept embedded font subset covers
-     it. Not yet patched (the box is written again, with its slide's timing): a box whose
+     it. A box with an equation is typed into the same way (`a box with words and an equation
+is text, and typing into it keeps the equation`).
+     Not yet patched (the box is written again, with its slide's timing): a box whose
      autofit scale the editor recomputed, and a box with a line break or field in any
      paragraph. A group only moved
      or turned (its children unchanged) is patched the same way: its `grpSpPr` frame moves,
