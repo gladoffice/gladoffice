@@ -328,6 +328,9 @@ export const en = {
   appNoWorkbookOpen: 'No workbook is open.',
   appDvListOptions: 'List: {items}',
   appDvListFromRange: 'List (from range {range})',
+  appDvListTooLong:
+    'The choices hold more than {max} characters together, which Excel does not open. Put them in cells and choose that range.',
+  appDvMessageTooLong: 'The message can hold {max} characters, as in Excel. The rest is not kept.',
   appRuleBrokenRef: 'Broken reference (#REF!) — this rule can never apply',
   appApplyTxFailed: 'Unable to apply the transaction.',
   appPreviewOtherWorkbook: 'The preview belonged to a different workbook — create a new one.',
