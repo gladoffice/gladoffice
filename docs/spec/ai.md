@@ -2171,7 +2171,8 @@ reads only the cells of formulas without a stored result`.
   evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_error`), and so
   is one that evaluates to another error value (`#DIV/0!`, `#VALUE!`, `#N/A`…) with the
   cell and the value (`warns when a written formula evaluates to #DIV/0!`). A formula no
-  spreadsheet parses (an unclosed `(` or quote, a `)` too many, nothing after `=`, a
+  spreadsheet parses (an unclosed `(` or quote, a `)` too many, nothing after `=`, a `;`
+  between arguments, which Excel shows in some regions but no file holds, a
   trailing operator) is refused before anything is written, in ops (`op_rejected`),
   `cells` and `create` tables (`invalid_argument`); everything else, including functions
   the local engine does not know, goes to the engine

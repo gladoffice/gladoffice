@@ -2,13 +2,16 @@
 /**
  * The mistakes no spreadsheet parses, found before a formula is written
  * (docs/spec/ai.md, Outside agents): an unclosed "(" or quote, a ")" too many, nothing
- * after "=", a trailing operator. Anything else, including functions and references the
+ * after "=", a trailing operator, a ";" between arguments (how Excel shows them in some
+ * regions; a file always holds ","). Anything else, including functions and references the
  * local engine does not know, is left to the engine and to Excel.
  */
 export function formulaSyntaxError(formula: string): string | undefined {
   const body = formula.replace(/^=/, '').trim()
   if (!body) return 'nothing follows "="'
   let depth = 0
+  // inside {…} a ";" ends a row of an array, inside […] it is part of a name
+  let nested = 0
   let quote: '"' | "'" | undefined
   for (let i = 0; i < body.length; i++) {
     const ch = body[i]
@@ -21,6 +24,10 @@ export function formulaSyntaxError(formula: string): string | undefined {
       continue
     }
     if (ch === '"' || ch === "'") quote = ch
+    else if (ch === '{' || ch === '[') nested++
+    else if (ch === '}' || ch === ']') nested--
+    else if (ch === ';' && nested <= 0)
+      return 'it has a ";" between arguments; separate them with ",", as the file keeps formulas the same in every region'
     else if (ch === '(') depth++
     else if (ch === ')' && --depth < 0) return 'a ")" has no "(" before it'
   }
