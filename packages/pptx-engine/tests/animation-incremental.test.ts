@@ -44,6 +44,20 @@ function withExotic(timing: string): string {
 }
 
 describe('patchSlideTimingIncrementalXml', () => {
+  it('a changed preset is a changed animation, also beside another change', () => {
+    const vertical = { ...A1, effect: 'splitIn' as const, preset: { id: 16, cls: 'entr', sub: 37 } }
+    const horizontal = { ...vertical, preset: { id: 16, cls: 'entr', sub: 42 } }
+    const body = bodySuffixWith(buildTimingXml([vertical]))
+    const out = patchSlideTimingIncrementalXml(body, [horizontal, A2])
+    expect(out ?? patchSlideTimingXml(body, [horizontal, A2])).toContain('barn(outHorizontal)')
+    // the effect's own ids, named or not, are no change
+    const split = { ...A1, effect: 'splitIn' as const }
+    const named = { ...split, preset: { id: 16, cls: 'entr', sub: 21 } }
+    expect(
+      patchSlideTimingIncrementalXml(bodySuffixWith(buildTimingXml([split])), [named, A2]),
+    ).not.toBeNull()
+  })
+
   it('append animation: original effects and unmodeled nodes keep their bytes, new group attached at the end of mainSeq', () => {
     const body = bodySuffixWith(withExotic(buildTimingXml([A1])))
     const out = patchSlideTimingIncrementalXml(body, [A1, A2])

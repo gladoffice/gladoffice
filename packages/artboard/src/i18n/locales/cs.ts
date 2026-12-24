@@ -1751,6 +1751,13 @@ export default {
   'Center down': 'Střed svisle',
   Blinds: 'Žaluzie',
   'Slats open to show it.': 'Lamely se otevřou a objekt odhalí.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Dvě křídla se otevírají od středu nebo zavírají od okrajů.',
+  'Close in from the edges': 'Zavírat od okrajů',
+  Wheel: 'Kolo',
+  'Spokes sweep round from the middle to show it.':
+    'Paprsky se otáčejí kolem středu a postupně odhalují prvek.',
+  Spokes: 'Paprsky',
   Slats: 'Lamely',
   'Slats run': 'Směr lamel',
   Vertical: 'Svisle',

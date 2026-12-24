@@ -1743,6 +1743,12 @@ export default {
   'Center down': 'จากกลางแนวตั้ง',
   Blinds: 'มู่ลี่',
   'Slats open to show it.': 'แผ่นมู่ลี่เปิดออกเผยให้เห็น',
+  'Two doors open from the middle, or close in from the edges.':
+    'บานประตูคู่เปิดออกจากตรงกลาง หรือปิดเข้ามาจากขอบ',
+  'Close in from the edges': 'ปิดเข้ามาจากขอบ',
+  Wheel: 'วงล้อ',
+  'Spokes sweep round from the middle to show it.': 'ซี่ล้อหมุนกวาดจากจุดกึ่งกลางเพื่อเผยเนื้อหา',
+  Spokes: 'ซี่ล้อ',
   Slats: 'แผ่นมู่ลี่',
   'Slats run': 'แนวของแผ่น',
   Vertical: 'แนวตั้ง',

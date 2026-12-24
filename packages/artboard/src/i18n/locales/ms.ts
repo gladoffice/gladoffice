@@ -1758,6 +1758,13 @@ export default {
   'Center down': 'Tengah menegak',
   Blinds: 'Bidai',
   'Slats open to show it.': 'Bilah bidai terbuka untuk memaparkannya.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Dua daun pintu terbuka dari tengah, atau menutup dari tepi ke tengah.',
+  'Close in from the edges': 'Menutup dari tepi ke tengah',
+  Wheel: 'Roda',
+  'Spokes sweep round from the middle to show it.':
+    'Jejari roda berputar mengelilingi pusat untuk memaparkan unsur itu.',
+  Spokes: 'Jejari roda',
   Slats: 'Bilah',
   'Slats run': 'Arah bilah',
   Vertical: 'Menegak',

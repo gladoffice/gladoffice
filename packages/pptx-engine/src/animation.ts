@@ -2,6 +2,9 @@
 // Modified by GladOffice. Paragraph targets are written as <p:pRg> (ECMA-376's CT_IndexRange
 // element, as PowerPoint writes it); <p:pRg> and the former <p:pgRg> are both read. Chart
 // builds (by category or series: <p:graphicEl><a:chart>, <p:bldGraphic>) are written and read.
+// A motion path's preset ids are read, and `preset` ids of the effect's class are written;
+// a Split with a preset writes that preset's filter (Split's directions, Box, Circle,
+// Diamond and Plus).
 /**
  * Shape animation (<p:timing>) read/write — the engine layer behind PowerPoint's
  * "Animations" tab.
@@ -86,7 +89,10 @@ export interface SlideAnimation {
    * writer emits them unchanged, so editing another animation never downgrades this one.
    */
   presetXml?: string
-  /** presetID/presetClass/presetSubtype of a kept-verbatim effect (read-back, with presetXml) */
+  /**
+   * presetID/presetClass/presetSubtype of a kept-verbatim effect or a preset motion path
+   * (read-back); written in place of the effect's own when of the same class
+   */
   preset?: { id: number; cls: string; sub: number }
   /**
    * A step of a chart build (a chart graphic frame's background, then each category or
@@ -171,6 +177,31 @@ const PRESET: Record<
   mediaPause: { id: 1, cls: 'mediacall', sub: 0 },
   mediaPlay: { id: 2, cls: 'mediacall', sub: 0 },
   mediaStop: { id: 3, cls: 'mediacall', sub: 0 },
+}
+
+/**
+ * The filter a Split writes for the caller's entrance preset: Split's subtypes (21 vertical
+ * in, 26 horizontal in, 37 vertical out, 42 horizontal out), and Box, Circle, Diamond and
+ * Plus opening out (32) or closing in (16), which play as the same one-filter entrance
+ */
+const PRESET_FILTER: Record<string, string> = {
+  '16:21': 'barn(inVertical)',
+  '16:26': 'barn(inHorizontal)',
+  '16:37': 'barn(outVertical)',
+  '16:42': 'barn(outHorizontal)',
+  '4:32': 'box(out)',
+  '6:32': 'circle(out)',
+  '8:32': 'diamond(out)',
+  '13:32': 'plus(out)',
+  '4:16': 'box(in)',
+  '6:16': 'circle(in)',
+  '8:16': 'diamond(in)',
+  '13:16': 'plus(in)',
+  '21:1': 'wheel(1)',
+  '21:2': 'wheel(2)',
+  '21:3': 'wheel(3)',
+  '21:4': 'wheel(4)',
+  '21:8': 'wheel(8)',
 }
 
 const MEDIA_CMD: Record<'mediaPlay' | 'mediaPause' | 'mediaStop', string> = {
@@ -412,7 +443,7 @@ function effectBehaviorsXml(gen: IdGen, a: SlideAnimation): string {
     case 'splitIn':
       return (
         show +
-        `<p:animEffect transition="in" filter="split(inHorizontal)"><p:cBhvr><p:cTn id="${gen.next()}" dur="${dur}"/>${target}</p:cBhvr></p:animEffect>`
+        `<p:animEffect transition="in" filter="${(a.preset?.cls === 'entr' && PRESET_FILTER[`${a.preset.id}:${a.preset.sub}`]) || 'split(inHorizontal)'}"><p:cBhvr><p:cTn id="${gen.next()}" dur="${dur}"/>${target}</p:cBhvr></p:animEffect>`
       )
     case 'bounce':
       // Drop from above + damped rebound (ppt_y keyframes approximating PowerPoint's bounce)
@@ -552,13 +583,19 @@ function placeAnims(
   return groups
 }
 
+/** The preset ids written: the caller's when of the effect's own class, else the effect's. */
+function presetIds(a: SlideAnimation): { id: number; cls: string; sub: number } {
+  const own = PRESET[a.effect]
+  return a.preset?.cls === own.cls ? a.preset : { ...own, sub: presetSubtypeOf(a) }
+}
+
 /** One effect's <p:par> (cTn with presetID/presetClass + start + behaviors). */
 function effectParXml(gen: IdGen, p: Placed): string {
   if (p.a.presetXml) return placePresetXml(gen, p)
-  const preset = PRESET[p.a.effect]
+  const preset = presetIds(p.a)
   return (
     '<p:par>' +
-    `<p:cTn id="${gen.next()}" presetID="${preset.id}" presetClass="${preset.cls}" presetSubtype="${presetSubtypeOf(p.a)}" fill="hold" grpId="${p.grpId}" nodeType="${NODE_TYPE[p.a.trigger]}">` +
+    `<p:cTn id="${gen.next()}" presetID="${preset.id}" presetClass="${preset.cls}" presetSubtype="${preset.sub}" fill="hold" grpId="${p.grpId}" nodeType="${NODE_TYPE[p.a.trigger]}">` +
     `<p:stCondLst><p:cond delay="${p.startMs}"/></p:stCondLst>` +
     `<p:childTnLst>${effectBehaviorsXml(gen, p.a)}</p:childTnLst>` +
     '</p:cTn></p:par>'
@@ -991,6 +1028,10 @@ export function readSlideTimingXml(bodySuffix: string): SlideAnimation[] {
     const anim: SlideAnimation = { spid, effect, trigger, durationMs, delayMs }
     const direction = directionFromPreset(effect, psub)
     if (direction && psub !== PRESET[effect].sub) anim.direction = direction
+    if (cls === 'path' && pid) anim.preset = { id: pid, cls, sub: psub }
+    // a subtype the effect does not model (Split's four directions) is read back too
+    else if (modeled && cls !== 'mediacall' && !anim.direction && psub !== presetSubtypeOf(anim))
+      anim.preset = { id: pid, cls, sub: psub }
     if (!modeled && parStart >= 0 && parClose >= 0) {
       anim.presetXml = timing.slice(parStart, parClose + '</p:par>'.length)
       anim.preset = { id: pid, cls, sub: psub }
@@ -1022,7 +1063,10 @@ export function readSlideTimingXml(bodySuffix: string): SlideAnimation[] {
 // ── Incremental write-back (keeps unmodeled timing nodes) ──────────────
 
 function animEq(x: SlideAnimation, y: SlideAnimation): boolean {
+  const [a, b] = [presetIds(x), presetIds(y)]
   return (
+    a.id === b.id &&
+    a.sub === b.sub &&
     x.spid === y.spid &&
     x.effect === y.effect &&
     x.trigger === y.trigger &&

@@ -1750,6 +1750,13 @@ export default {
   'Center down': 'Tâm theo chiều dọc',
   Blinds: 'Rèm lá',
   'Slats open to show it.': 'Các thanh rèm mở ra để lộ nội dung.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Hai cánh cửa mở ra từ giữa hoặc khép lại từ hai mép.',
+  'Close in from the edges': 'Khép lại từ hai mép',
+  Wheel: 'Bánh xe',
+  'Spokes sweep round from the middle to show it.':
+    'Các nan hoa quét vòng từ tâm để dần hiện nội dung.',
+  Spokes: 'Nan hoa',
   Slats: 'Số thanh',
   'Slats run': 'Hướng thanh',
   Vertical: 'Dọc',

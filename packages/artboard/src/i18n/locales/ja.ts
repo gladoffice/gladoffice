@@ -1749,6 +1749,13 @@ export default {
   'Center down': '中心(縦)',
   Blinds: 'ブラインド',
   'Slats open to show it.': 'スラットが開いて現れます。',
+  'Two doors open from the middle, or close in from the edges.':
+    '2枚の扉が中央から開くか、端から内側へ閉じます。',
+  'Close in from the edges': '両端から内側へ閉じる',
+  Wheel: 'ホイール',
+  'Spokes sweep round from the middle to show it.':
+    '中心から伸びるスポークが回転し、要素が徐々に表示されます。',
+  Spokes: 'スポーク数',
   Slats: 'スラット数',
   'Slats run': 'スラットの向き',
   Vertical: '縦',

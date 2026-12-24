@@ -1758,6 +1758,13 @@ export default {
   'Center down': 'Mitte vertikal',
   Blinds: 'Jalousie',
   'Slats open to show it.': 'Lamellen öffnen sich und zeigen es.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Zwei Türen öffnen sich von der Mitte aus oder schließen sich von den Rändern zur Mitte hin.',
+  'Close in from the edges': 'Von den Rändern schließen',
+  Wheel: 'Rad',
+  'Spokes sweep round from the middle to show it.':
+    'Speichen drehen sich um die Mitte und blenden das Element ein.',
+  Spokes: 'Speichen',
   Slats: 'Lamellen',
   'Slats run': 'Lamellenrichtung',
   Vertical: 'Vertikal',

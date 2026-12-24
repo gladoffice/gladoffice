@@ -1754,6 +1754,13 @@ export default {
   'Center down': 'Tengah menurun',
   Blinds: 'Kerai',
   'Slats open to show it.': 'Bilah kerai terbuka untuk menampilkannya.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Dua daun pintu terbuka dari tengah, atau menutup dari tepi.',
+  'Close in from the edges': 'Menutup dari tepi',
+  Wheel: 'Roda',
+  'Spokes sweep round from the middle to show it.':
+    'Jari-jari menyapu secara melingkar dari tengah untuk menampilkan konten.',
+  Spokes: 'Jari-jari',
   Slats: 'Bilah',
   'Slats run': 'Arah bilah',
   Vertical: 'Vertikal',

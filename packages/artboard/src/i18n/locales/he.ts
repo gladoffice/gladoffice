@@ -1739,6 +1739,12 @@ export default {
   'Center down': 'מרכז לגובה',
   Blinds: 'תריסים',
   'Slats open to show it.': 'הלמלות נפתחות וחושפות אותו.',
+  'Two doors open from the middle, or close in from the edges.':
+    'שתי דלתות נפתחות מהמרכז או נסגרות מהקצוות פנימה.',
+  'Close in from the edges': 'סגירה מהקצוות פנימה',
+  Wheel: 'גלגל',
+  'Spokes sweep round from the middle to show it.': 'חישורים מסתובבים סביב המרכז וחושפים את הפריט.',
+  Spokes: 'חישורים',
   Slats: 'למלות',
   'Slats run': 'כיוון הלמלות',
   Vertical: 'אנכי',

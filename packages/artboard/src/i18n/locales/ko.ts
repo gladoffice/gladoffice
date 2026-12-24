@@ -1750,6 +1750,13 @@ export default {
   'Center down': '중심 세로 위치',
   Blinds: '블라인드',
   'Slats open to show it.': '슬랫이 열리며 나타납니다.',
+  'Two doors open from the middle, or close in from the edges.':
+    '가운데에서 문 두 짝이 열리거나 양쪽 가장자리에서 가운데로 닫힙니다.',
+  'Close in from the edges': '가장자리에서 가운데로 닫기',
+  Wheel: '바퀴',
+  'Spokes sweep round from the middle to show it.':
+    '바퀴살이 중심을 축으로 돌면서 요소를 드러냅니다.',
+  Spokes: '바퀴살 수',
   Slats: '슬랫 수',
   'Slats run': '슬랫 방향',
   Vertical: '세로',

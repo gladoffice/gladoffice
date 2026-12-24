@@ -234,6 +234,7 @@ const animation = obj(
     sound,
     at: range(0, AT_MAX),
     byParagraph: bool,
+    pptxPreset: pattern(/^(entr|emph|exit|path):\d{1,3}:\d{1,4}$/),
   },
   ['effect', 'duration', 'delay', 'order', 'trigger'],
 )

@@ -1758,6 +1758,13 @@ export default {
   'Center down': 'Środek w pionie',
   Blinds: 'Rolety',
   'Slats open to show it.': 'Listwy otwierają się i go odsłaniają.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Dwa skrzydła otwierają się od środka albo zamykają od krawędzi.',
+  'Close in from the edges': 'Zamknij od krawędzi',
+  Wheel: 'Koło',
+  'Spokes sweep round from the middle to show it.':
+    'Promienie obracają się wokół środka, stopniowo odsłaniając element.',
+  Spokes: 'Promienie',
   Slats: 'Listwy',
   'Slats run': 'Układ listew',
   Vertical: 'Pionowo',

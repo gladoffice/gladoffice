@@ -1753,6 +1753,13 @@ export default {
   'Center down': 'Центр по вертикали',
   Blinds: 'Жалюзи',
   'Slats open to show it.': 'Планки раскрываются и показывают объект.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Две створки открываются от центра или закрываются от краёв.',
+  'Close in from the edges': 'Закрывать от краёв',
+  Wheel: 'Колесо',
+  'Spokes sweep round from the middle to show it.':
+    'Спицы вращаются вокруг центра, постепенно открывая элемент.',
+  Spokes: 'Спицы',
   Slats: 'Планки',
   'Slats run': 'Направление планок',
   Vertical: 'Вертикально',

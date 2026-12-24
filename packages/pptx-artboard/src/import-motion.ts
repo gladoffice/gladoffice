@@ -16,6 +16,14 @@ import {
   type SlideAnimation,
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS } from './transitions'
+import {
+  SPLIT_DEFAULT,
+  presetKey,
+  presetOf,
+  splitParams,
+  subtyped,
+  type PresetClass,
+} from './anim-presets'
 import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note, round } from './import-context'
@@ -53,11 +61,36 @@ function animationParams(a: SlideAnimation): ElementAnimation['params'] {
   if (a.effect === 'wipe') return { from: a.direction ?? 'bottom' }
   if (a.effect === 'wipeDown') return { from: 'top' }
   if (a.effect === 'wipeOut' && a.direction !== 'left') return { to: a.direction ?? 'bottom' }
+  // the engine reports Split's subtype only where it is not its own default
+  if (a.effect === 'splitIn') return splitParams(a.preset?.sub ?? SPLIT_DEFAULT)
   return undefined
 }
 
+/** a preset the engine keeps verbatim, as the preset table lists it */
+const listedPreset = (a: SlideAnimation) => {
+  const preset =
+    a.presetXml && a.preset && !isMediaEffect(a.effect) && presetOf(a.preset.cls, a.preset.id)
+  return preset ? subtyped(preset, a.preset!.sub) : undefined
+}
+
+/**
+ * Entrances the engine plays itself but GladOffice only approximates: their preset is kept
+ * like a listed one's, with the subtype the engine read or its own default
+ */
+const ENGINE_APPROX: Partial<Record<SlideAnimation['effect'], [PresetClass, number]>> = {
+  bounce: ['entr', 26],
+  flipIn: ['entr', 30],
+  // the engine's Shrink & Turn is LibreOffice's Float Out (anim-presets.ts)
+  shrink: ['exit', 30],
+}
+
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
-  // a preset the engine keeps verbatim plays as the nearest effect of its class
+  const listed = listedPreset(a)
+  if (listed) {
+    if (!listed.exact) note(ctx, 'animation.effect', 'approx')
+    return listed.effect
+  }
+  // any other preset the engine keeps verbatim plays as the nearest effect of its class
   if (a.presetXml && !isMediaEffect(a.effect)) note(ctx, 'animation.effect', 'approx')
   switch (a.effect) {
     case 'fade':
@@ -79,6 +112,7 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
     case 'wipeDown':
       return 'wipe'
     case 'splitIn':
+      return 'barn-door'
     case 'bounce':
     case 'flipIn':
       note(ctx, 'animation.effect', 'approx')
@@ -190,8 +224,15 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
         trigger: order === 0 ? 'auto' : 'click',
         order,
       }
-      const params = charted ? undefined : animationParams(a)
-      if (params) animation.params = params
+      const listed = charted ? undefined : listedPreset(a)
+      const params = charted ? undefined : listed ? listed.params : animationParams(a)
+      if (params) animation.params = { ...params }
+      // the preset is written back while the effect stays (Animation presets)
+      if (a.preset && (listed || (a.preset.cls === 'path' && effect === 'path')))
+        animation.pptxPreset = presetKey(a.preset.cls, a.preset.id, a.preset.sub)
+      const approx = ENGINE_APPROX[a.effect]
+      if (approx && !a.presetXml)
+        animation.pptxPreset = presetKey(approx[0], approx[1], a.preset?.sub ?? 0)
       const sound = sounds[at]
       if (sound !== undefined) animation.sound = sound
       if (charted) grows.set(el, { grow: animation, part: 0, stagger: 60 })

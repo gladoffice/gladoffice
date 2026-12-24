@@ -1762,6 +1762,13 @@ export default {
   'Center down': 'Centre vertical',
   Blinds: 'Persiennes',
   'Slats open to show it.': 'Les lames s’ouvrent pour le révéler.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Deux portes s’ouvrent depuis le centre ou se referment depuis les bords.',
+  'Close in from the edges': 'Fermer depuis les bords',
+  Wheel: 'Roue',
+  'Spokes sweep round from the middle to show it.':
+    'Des rayons pivotent autour du centre pour révéler l’élément.',
+  Spokes: 'Rayons',
   Slats: 'Lames',
   'Slats run': 'Sens des lames',
   Vertical: 'Vertical',

@@ -1835,6 +1835,13 @@ export const en = {
   'Center down': 'Center down',
   Blinds: 'Blinds',
   'Slats open to show it.': 'Slats open to show it.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Two doors open from the middle, or close in from the edges.',
+  'Close in from the edges': 'Close in from the edges',
+  Wheel: 'Wheel',
+  'Spokes sweep round from the middle to show it.':
+    'Spokes sweep round from the middle to show it.',
+  Spokes: 'Spokes',
   Slats: 'Slats',
   'Slats run': 'Slats run',
   Vertical: 'Vertical',

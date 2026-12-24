@@ -1762,6 +1762,13 @@ export default {
   'Center down': 'Centro na vertical',
   Blinds: 'Persianas',
   'Slats open to show it.': 'As lâminas se abrem para mostrá-lo.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Duas portas se abrem a partir do centro ou se fecham a partir das bordas.',
+  'Close in from the edges': 'Fechar a partir das bordas',
+  Wheel: 'Roda',
+  'Spokes sweep round from the middle to show it.':
+    'Os raios giram a partir do centro para revelar o elemento.',
+  Spokes: 'Raios',
   Slats: 'Lâminas',
   'Slats run': 'Sentido das lâminas',
   Vertical: 'Vertical',

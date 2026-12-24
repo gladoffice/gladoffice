@@ -1733,6 +1733,12 @@ export default {
   'Center down': '中心垂直位置',
   Blinds: '百叶窗',
   'Slats open to show it.': '叶片张开，显示内容。',
+  'Two doors open from the middle, or close in from the edges.':
+    '两扇门从中间打开，或从两侧向中间关闭。',
+  'Close in from the edges': '从两侧合拢',
+  Wheel: '轮子',
+  'Spokes sweep round from the middle to show it.': '辐条以中心为轴旋转，逐步显示元素。',
+  Spokes: '辐条数',
   Slats: '叶片数',
   'Slats run': '叶片方向',
   Vertical: '垂直',

@@ -1743,6 +1743,12 @@ export default {
   'Center down': 'المركز عموديًا',
   Blinds: 'مصاريع',
   'Slats open to show it.': 'تنفتح الشرائح لإظهاره.',
+  'Two doors open from the middle, or close in from the edges.':
+    'ينفتح مصراعان من الوسط أو ينغلقان من الحواف نحو الوسط.',
+  'Close in from the edges': 'إغلاق من الحواف',
+  Wheel: 'عجلة',
+  'Spokes sweep round from the middle to show it.': 'تدور أذرع من المركز لتكشف العنصر.',
+  Spokes: 'أذرع العجلة',
   Slats: 'الشرائح',
   'Slats run': 'اتجاه الشرائح',
   Vertical: 'عمودي',

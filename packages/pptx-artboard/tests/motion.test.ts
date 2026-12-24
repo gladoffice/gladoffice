@@ -396,7 +396,8 @@ describe('the batch 1 effects in PowerPoint (docs/spec/motion.md, 9.9)', () => {
   it("the new effects map to PowerPoint's nearest preset and are listed", async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Batch 1' })
     const cases: [string, Record<string, unknown>, string, string | undefined][] = [
-      ['iris', {}, 'zoom', undefined],
+      // an iris from the centre is PowerPoint's Circle (anim-presets.test.ts); off it, a zoom
+      ['iris', { params: { x: 20 } }, 'zoom', undefined],
       ['diagonal-wipe', { params: { from: 'right' } }, 'wipe', 'right'],
       ['ink-roll', { params: { from: 'top' } }, 'wipe', 'top'],
       // PowerPoint's own side (the bottom) reads back as no side

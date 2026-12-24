@@ -1757,6 +1757,13 @@ export default {
   'Center down': 'Midden verticaal',
   Blinds: 'Jaloezieën',
   'Slats open to show it.': 'Lamellen openen zich en tonen het.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Twee deuren openen vanuit het midden of sluiten vanaf de randen.',
+  'Close in from the edges': 'Sluiten vanaf de randen',
+  Wheel: 'Wiel',
+  'Spokes sweep round from the middle to show it.':
+    'De spaken draaien vanuit het midden en maken het element zichtbaar.',
+  Spokes: 'Spaken',
   Slats: 'Lamellen',
   'Slats run': 'Richting lamellen',
   Vertical: 'Verticaal',

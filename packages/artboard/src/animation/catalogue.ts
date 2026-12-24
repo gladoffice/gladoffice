@@ -17,7 +17,9 @@ import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'
 import { CATEGORY_TRIGGERS, type MotionCategory } from './motion-category'
 import type { MotionKind } from './registry'
 import {
+  AXES,
   DRAW_WAYS,
+  IRIS_SHAPES,
   LINE_STYLES,
   ORIGIN_POINTS,
   SIDES_FROM,
@@ -152,16 +154,23 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('diagonal-wipe', 'entrance', 'Diagonal wipe', 'Uncovered by a slanted edge.', {
     params: [from(), angle('angle', 'Angle', 0, 60)],
   }),
-  row('iris', 'entrance', 'Iris', 'A circle opens from a point.', { params: focus }),
+  row('iris', 'entrance', 'Iris', 'A circle opens from a point.', {
+    params: [choice('shape', 'Shape', IRIS_SHAPES), ...focus],
+  }),
+  row('wheel', 'entrance', 'Wheel', 'Spokes sweep round from the middle to show it.', {
+    params: [range('spokes', 'Spokes', 1, 8, 1)],
+  }),
+  row(
+    'barn-door',
+    'entrance',
+    'Split',
+    'Two doors open from the middle, or close in from the edges.',
+    {
+      params: [choice('axis', 'Orientation', AXES), toggle('inward', 'Close in from the edges')],
+    },
+  ),
   row('blinds', 'entrance', 'Blinds', 'Slats open to show it.', {
-    params: [
-      range('slats', 'Slats', 2, 24, 1),
-      choice('axis', 'Slats run', [
-        { value: 'horizontal', label: 'Horizontal' },
-        { value: 'vertical', label: 'Vertical' },
-      ]),
-      stagger,
-    ],
+    params: [range('slats', 'Slats', 2, 24, 1), choice('axis', 'Slats run', AXES), stagger],
   }),
   row('drop', 'entrance', 'Drop', 'Falls into place and bounces, like a card landing.', {
     params: [

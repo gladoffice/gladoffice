@@ -1760,6 +1760,13 @@ export default {
   'Center down': 'Centro verticale',
   Blinds: 'Veneziana',
   'Slats open to show it.': 'Le lamelle si aprono per mostrarlo.',
+  'Two doors open from the middle, or close in from the edges.':
+    'Due ante si aprono dal centro o si chiudono dai bordi.',
+  'Close in from the edges': 'Chiudi dai bordi',
+  Wheel: 'Ruota',
+  'Spokes sweep round from the middle to show it.':
+    'I raggi ruotano a partire dal centro per rivelare l’elemento.',
+  Spokes: 'Raggi',
   Slats: 'Lamelle',
   'Slats run': 'Orientamento lamelle',
   Vertical: 'Verticale',

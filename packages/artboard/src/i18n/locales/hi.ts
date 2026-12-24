@@ -1754,6 +1754,13 @@ export default {
   'Center down': 'केंद्र ऊर्ध्वाधर',
   Blinds: 'ब्लाइंड्स',
   'Slats open to show it.': 'पट्टियाँ खुलकर इसे दिखाती हैं।',
+  'Two doors open from the middle, or close in from the edges.':
+    'दो पल्ले बीच से खुलते हैं या किनारों से बीच की ओर बंद होते हैं।',
+  'Close in from the edges': 'किनारों से बंद करें',
+  Wheel: 'पहिया',
+  'Spokes sweep round from the middle to show it.':
+    'केंद्र से घूमती तीलियाँ एलिमेंट को दिखाती हैं।',
+  Spokes: 'तीलियाँ',
   Slats: 'पट्टियाँ',
   'Slats run': 'पट्टियों की दिशा',
   Vertical: 'ऊर्ध्वाधर',
