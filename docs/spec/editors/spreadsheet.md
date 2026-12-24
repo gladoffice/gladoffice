@@ -2688,8 +2688,11 @@ saves its drawing and undoes`;
   is written in its place: the thread goes with its replies, an empty thread part with its
   relationship and content type, and a person no thread names any more from the workbook's
   list (`src/glad/threads.ts`). An edited one becomes an ordinary note of its author that
-  holds the new words and the replies: a thread's words are signed, and GladOffice does not
-  know who is typing. A copied sheet has threads of its own. Acceptance
+  holds the new words and the replies, each with its writer's name before it ("Anna Berg: …"):
+  a thread's words are signed, and GladOffice does not know who is typing. A reply whose writer
+  is no longer sure, as another one was taken out, gets no name, and a note that keeps none of
+  the thread's words no author. The save says that threads became notes, as their dates and
+  "resolved" mark go (`appThreadsBecameNotes`; once, and again when there are more). A copied sheet has threads of its own. Acceptance
   (`threads-removed.test.ts` in the gateway, `moved-block-save.test.ts`,
   `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
   `leaves no word, no reply and no person nobody else names in any part`,

@@ -274,10 +274,47 @@ describe('an edited threaded comment', () => {
     const text = MARKED.text.replace('TOKENROOT', () => 'corrected')
     const parts = await save({ notes: [{ ...MARKED, text }, DAN, KEPT] })
     expect(holding(parts, 'TOKENROOT')).toEqual([])
-    expect(parts[COMMENTS]).toContain('>corrected\nReply:\n    TOKENREPLY</t>')
+    expect(parts[COMMENTS]).toContain('>corrected\nBob: TOKENREPLY</t>')
     expect(authorOf(parts[COMMENTS]!, 'A2')).toBe('Ada')
     expect(refs(parts[THREADED], 'threadedComment')).toEqual(['C5'])
     expect(holding(parts, EVE)).toEqual([])
+  })
+
+  const LONG: Entry = {
+    ref: 'A2',
+    author: `tc=${guid('1')}`,
+    // the words between the comments are in the language of the Excel that wrote them
+    text: mirror('first', 'yes', 'no').replaceAll('Reply:', () => 'Antwort:'),
+  }
+  const saveLong = async (text: string) => {
+    const change = (files: Record<string, string>) => {
+      files[COMMENTS] = commentsPart([LONG])
+      files[THREADED] =
+        `<ThreadedComments xmlns="${THREADS}">` +
+        thread('A2', guid('1'), ADA, 'first') +
+        thread('A2', guid('2'), BOB, 'yes', guid('1')) +
+        `${thread('A2', guid('3'), CY, 'no', guid('1'))}</ThreadedComments>`
+    }
+    const xml = (await save({ change, notes: [{ ...note(LONG), text }] }))[COMMENTS]!
+    return [authorOf(xml, 'A2'), /<t[^>]*>([^<]*)<\/t>/.exec(xml)![1]]
+  }
+
+  it('names who wrote each reply, also one whose words changed', async () => {
+    const changed = LONG.text.replace('yes', () => 'maybe')
+    expect(await saveLong(changed)).toEqual(['Ada', 'first\nBob: maybe\nCy: no'])
+  })
+
+  it('gives no reply a name that is not sure after one was taken out', async () => {
+    const without = LONG.text.replace('\nAntwort:\n    yes', () => '')
+    expect(await saveLong(without)).toEqual(['Ada', 'first\nCy: no'])
+    const alsoChanged = without.replace('no', () => 'never')
+    expect(await saveLong(alsoChanged)).toEqual(['Ada', 'first\nAntwort:\n    never'])
+  })
+
+  it('keeps the names without the notice, and signs nothing when none of its words is left', async () => {
+    const plain = LONG.text.slice(LONG.text.indexOf('first'))
+    expect(await saveLong(plain)).toEqual(['Ada', 'first\nBob: yes\nCy: no'])
+    expect(await saveLong('all new')).toEqual(['', 'all new'])
   })
 })
 

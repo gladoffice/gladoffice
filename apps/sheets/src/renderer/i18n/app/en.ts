@@ -594,6 +594,8 @@ export const en = {
   appSavingEdits: 'Saving {count} edit(s)…',
   appSaved: 'Saved.',
   appSavingAs: 'Saving as {format}…',
+  appThreadsBecameNotes:
+    'Edited comment threads were saved as notes, without dates and the “resolved” mark: {count}',
   appSaveFailed: 'Unable to save the workbook.',
   appCfRuleUnsaveable:
     'This conditional formatting rule cannot be saved to xlsx — switch to another rule type.',

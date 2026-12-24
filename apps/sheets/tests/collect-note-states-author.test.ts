@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { collectNoteStates } from '../src/renderer/univer-sync'
+import { collectNoteStates, editedThreads } from '../src/renderer/univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 
 interface Comment {
@@ -110,6 +110,25 @@ describe('collectNoteStates author marker', () => {
       { row: 3, column: 3, author: 'Ann', text: 'check this one' },
       { row: 0, column: 0, author: 'Dana', text: 'edited' },
     ])
+  })
+
+  it('knows a thread whose first line was taken out, and counts the edited ones', () => {
+    const thread = (n: number, text: string) => ({ row: n, column: 0, author: `tc={${n}}`, text })
+    const comments = [thread(0, 'a'), thread(1, 'b'), thread(2, 'c')]
+    const { runtime, state } = harness(comments, [
+      { id: 'note-sheet1-0-0', row: 0, col: 0, note: 'tc={0}:\na' },
+      { id: 'note-sheet1-1-0', row: 1, col: 0, note: 'b, edited' },
+      { id: 'note-sheet1-2-0', row: 5, col: 0, note: 'tc={2}:\nother' },
+      { id: 'typed anew', row: 7, col: 0, note: 'mine' },
+    ])
+    const states = collectNoteStates(runtime, state)
+    expect(states[0]?.notes.map(({ author, text }) => [author, text])).toEqual([
+      ['tc={0}', 'a'],
+      ['tc={1}', 'b, edited'],
+      ['tc={2}', 'other'],
+      ['', 'mine'],
+    ])
+    expect(editedThreads(state.file, states)).toBe(2)
   })
 
   it('does not mistake a label first line for the author of an authored note', () => {

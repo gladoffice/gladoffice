@@ -45,17 +45,41 @@ async function people(pkg: Pick<MutableNotePackage, 'has' | 'readText'>) {
   return { rel, path, xml, list: xmlElements(xml, NAMESPACES, ['personList', 'person']) }
 }
 
-/** What an edited mirror says, without the notice in front of the thread's first comment. */
-function withoutNotice(edited: string, mirror: string, first: string): string {
-  const at = lines(mirror).indexOf(`\n    ${lines(first)}`)
-  const notice = lines(mirror).slice(0, at + 5)
-  return at >= 0 && edited.startsWith(notice) ? edited.slice(notice.length) : edited
+interface Remark {
+  readonly text: string
+  readonly writer: string
+}
+
+/** What an edited mirror says as an ordinary note: without the notice, and with the writer's
+ *  name before each reply where the mirror has only "Reply:" (in the language of the Excel that
+ *  wrote it). `kept`: something of the conversation is left. */
+function asNote(edited: string, mirror: string, root: Remark, replies: readonly Remark[]) {
+  const whole = lines(mirror)
+  const at = whole.indexOf(`\n    ${lines(root.text)}`)
+  if (at < 0) return { text: edited, kept: true }
+  const start = at + 5
+  const noticed = edited.startsWith(whole.slice(0, start))
+  const told = noticed ? edited.slice(start) : edited
+  const mark = /^\n[^\n]+\n {4}/.exec(whole.slice(start + lines(root.text).length))?.[0]
+  const [first = '', ...rest] = mark ? told.split(mark) : [told]
+  const said = rest.map((text, n) => {
+    // after a reply was taken out or added, only its words tell whose one is
+    const theirs =
+      rest.length === replies.length
+        ? [replies[n]!]
+        : replies.filter((reply) => sameWords(reply.text, text))
+    const [writer, other] = new Set(theirs.map((reply) => reply.writer))
+    return writer && other === undefined ? `\n${writer}: ${text}` : mark + text
+  })
+  const kept = noticed || rest.length > 0 || told.includes(lines(root.text))
+  return { text: first + said.join(''), kept }
 }
 
 /// Makes a sheet's notes say what becomes of its threads, before upstream's writer looks at
 /// them by cell: an untouched thread goes to its note's cell with its replies; an edited one
-/// becomes an ordinary note of its author, since a thread's words are signed and nobody else
-/// may change them; any other note on a thread's cell stands in its place.
+/// becomes an ordinary note of its author that names who wrote each reply, since a thread's
+/// words are signed and nobody else may change them; any other note on a thread's cell stands
+/// in its place.
 export async function settleThreads(
   pkg: MutableNotePackage,
   path: string,
@@ -76,8 +100,10 @@ export async function settleThreads(
       attributes.get('displayName') ?? '',
     ]),
   )
-  const writerOf = (author: string) =>
-    names.get(roots.get(author)?.attributes.get('personId')) ?? ''
+  const remark = (one: XmlElementSpan | undefined): Remark => ({
+    text: one?.text ?? '',
+    writer: names.get(one?.attributes.get('personId')) ?? '',
+  })
   const mirrors = [...legacy].filter(([, entry]) => roots.has(entry.author))
   const plain = new Set([...legacy.values()].map(({ author, text }) => `${author}\n${lines(text)}`))
   const cells = new Map<string, string>()
@@ -88,7 +114,7 @@ export async function settleThreads(
     if (!note.author.startsWith('tc=')) {
       const here = legacy.get(ref)?.author ?? ''
       // upstream's callers name the thread's own author: an edit of theirs, which it writes
-      const own = note.author !== '' && note.author === writerOf(here)
+      const own = note.author !== '' && note.author === remark(roots.get(here)).writer
       return own && !plain.has(`${note.author}\n${lines(note.text)}`)
         ? note
         : { ...note, thread: null }
@@ -107,8 +133,12 @@ export async function settleThreads(
       cells.set(mirror.author, ref)
       return { ...note, ...mirror }
     }
-    const text = withoutNotice(note.text, mirror.text, roots.get(mirror.author)!.text)
-    return { ...note, author: writerOf(mirror.author), text, thread: null }
+    const root = remark(roots.get(mirror.author))
+    const replies = threads
+      .filter((one) => one.attributes.has('parentId') && rootOf(one) === mirror.author)
+      .map(remark)
+    const { text, kept } = asNote(note.text, mirror.text, root, replies)
+    return { ...note, author: kept ? root.writer : '', text, thread: null }
   })
 
   for (const [, entry] of mirrors) {
