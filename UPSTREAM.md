@@ -16,8 +16,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | zip-gate     | `6f20ab6380`    | 6             |
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `6f20ab6380`    | 229           |
-| file-parse   | `6f20ab6380`    | 0             |
-| pdf2docx     | `6f20ab6380`    | 119           |
+| file-parse   | `6f20ab6380`    | 8             |
+| pdf2docx     | `6f20ab6380`    | 122           |
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
@@ -49,8 +49,8 @@ mechanical rules (`vendorText` in `tools/upstream.mjs`: the package scope, our t
 TypeScript version, the `Buffer` import where the code runs in a browser, a temp folder for the
 tests, and the notice in a file the rules changed). They are parents of our own commits, so git
 merges from the right base in any full clone. **Merge a branch that holds one with a merge
-commit; a rebase, a squash or a cherry-pick loses it.** If that happened, run `init` with the
-commit in the table above.
+commit; a rebase, a squash or a cherry-pick loses it.** If that happened, run `update` with the
+commit in the table above again (`init` if the engine has no vendor commit left).
 
 ## Update an engine
 
@@ -58,12 +58,14 @@ In a worktree of its own, with nothing uncommitted. One engine at a time, in the
 table; pptx-engine, pptx-ops and pptx-render belong together.
 
 ```bash
+git remote add upstream https://github.com/genspark-ai/genoffice   # once in a new clone
 git fetch upstream
 git log --oneline <commit in the table>..upstream/main -- packages/<engine>   # what is new
 node tools/upstream.mjs update <engine> <new upstream commit>
 ```
 
-The command writes the vendor commit, merges it and prints the conflict places. Then:
+The command takes only a commit of `upstream/main` that is newer than the last one. It writes the
+vendor commit, merges it and prints the conflict places. Then:
 
 1. Resolve them: read why each side changed the line, and use the order above.
 2. `bun install --lockfile-only` if a `package.json` changed; check a new dependency's licence and
@@ -102,7 +104,13 @@ Per engine: file, why, and the test that fails without it.
 
 ### file-parse
 
-Nothing.
+- `src/docx.ts`: one call before the scan. `src/glad/other-text.ts` writes equations, symbols, form
+  dropdowns and check boxes, WordArt, note numbers, chart titles and SmartArt into the parts as
+  `w:t`, as the AI panel reads Word attachments with it
+  (`packages/ai-web/src/agent-attachments-office.ts`). Test: `tests/glad/other-text.test.ts`.
+- `package.json`: the two packages it uses for them, i18n (note numbers) and math-latex.
+- `tests/docx-text-light.test.ts`: a Wingdings symbol reads as the sign it shows, not as its
+  private-use code.
 
 ### pdf2docx
 
@@ -111,8 +119,9 @@ Nothing.
   `tests/glad/convert-pages.test.ts`.
 - `src/analyze/blocks.ts`, `src/analyze/chars.ts`: the Design export's own paragraphs. Test:
   `tests/glad/names-and-bullets.test.ts`.
-- `src/rebuild/index.ts`: a picture pinned behind the text can leave the margins alone. Test:
-  `tests/glad/margins.test.ts`.
+- `src/rebuild/index.ts`: a picture pinned behind the text can leave the margins alone, and a
+  numbered list goes on counting over a page break. Tests: `tests/glad/margins.test.ts`,
+  `tests/glad/list-over-pages.test.ts`.
 - `src/analyze/furniture.ts`, `src/analyze/footnotes.ts`: a repeated line leaves the page only when
   the header or footer carries it; a two-page document has headers too. Tests:
   `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`, where upstream expects one copy
@@ -122,6 +131,7 @@ Nothing.
 - `src/analyze/lists.ts`, `src/extract/fontname.ts`: the symbol-font bullets, and `SimSun,Bold`, as
   Word writes them. Test: `tests/glad/names-and-bullets.test.ts`.
 - `src/rebuild-pptx/rebuild.ts`: a fill painted twice is one shape. Test: `tests/glad/fills.test.ts`.
+- Given up: our wording of the note on repeated headers; upstream's says the same.
 
 ### docx-engine
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { IrPage } from '../ir'
+import type { ImageBlock, IrPage } from '../ir'
 
 declare module '../ir' {
   interface ImageBlock {
@@ -7,6 +7,8 @@ declare module '../ir' {
     outsideMargins?: true
   }
 }
+
+export const isOutsideMargins = (block: ImageBlock): boolean => block.outsideMargins === true
 
 /** Pictures behind the text no longer measure the page's horizontal margins */
 export function leaveBehindFloatsOutOfMargins(pages: readonly IrPage[]): void {

@@ -57,6 +57,7 @@ import type {
 import { pageAnchorName } from '../ir'
 import type { UnicodeScript } from '../script'
 import { isEastAsianScript, isNoSpaceScript } from '../script'
+import { isOutsideMargins } from '../glad/margins'
 
 const PT_TO_TWIPS = 20
 const PT_TO_PX = 96 / 72
@@ -171,7 +172,7 @@ function computeGeometry(pages: IrPage[]): PageGeometry {
   const isEdgeBandFloat = (block: PageBlock, page: IrPage): boolean =>
     block.kind === 'image' &&
     block.float !== undefined &&
-    (block.outsideMargins ||
+    (isOutsideMargins(block) ||
       block.box.y1 <= 0.12 * page.heightPt ||
       block.box.y0 >= 0.88 * page.heightPt)
   for (const page of pages) {
@@ -501,7 +502,7 @@ class ListNumbering {
   /** docx numId for a text block's list annotation (allocating on first sight) */
   numIdFor(page: number, list: NonNullable<TextBlock['list']>): string {
     if (list.kind === 'bullet') return BLANK_BULLET_NUM_ID
-    const key = `${page}:${list.seqId ?? 0}`
+    const key = String(list.seqId ?? 0)
     let numId = this.byRun.get(key)
     if (numId !== undefined) return numId
     numId = String(this.nextId++)

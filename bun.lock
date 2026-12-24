@@ -858,6 +858,8 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/docx-engine": "*",
+        "@gladoffice/i18n": "*",
+        "@gladoffice/math-latex": "*",
         "@gladoffice/xlsx-gateway": "*",
         "cfb": "^1.2.2",
         "fast-xml-parser": "^5.12.1",
