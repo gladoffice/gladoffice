@@ -96,13 +96,16 @@ function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
  * another since (by their cellSource): the cell patch writes the others in place
  */
 export function tableFormattingSignature(table: PmNode, original?: unknown): string {
-  let was: unknown[][][][] = []
-  try {
-    if (typeof original === 'string') was = JSON.parse(original)
-  } catch {
-    // a signature that does not parse stands in for nothing
-  }
+  const was = readFormatting(original)
   return JSON.stringify((table.content ?? []).map((row, r) => rowFormatting(row, was[r])))
+}
+
+function readFormatting(signature: unknown): unknown[][][][] {
+  try {
+    return typeof signature === 'string' ? JSON.parse(signature) : []
+  } catch {
+    return []
+  }
 }
 
 function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[] {
@@ -152,68 +155,50 @@ function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[] {
   })
 }
 
-/**
- * One signature per row, from the same parts as the table's structure and formatting
- * signatures plus the cells' text and the attributes of what they hold besides text. A
- * table rewritten because its rows changed writes a row whose signature is the one it was
- * read with as the original bytes (docs-source-roundtrip.md, Writer hygiene); anything
- * the signature misses only makes a row look changed, which regenerates it as before.
- */
-export function tableRowSignatures(table: PmNode): string[] {
-  return (table.content ?? []).map((row) =>
-    JSON.stringify([
-      rowStructure(row),
-      rowFormatting(row),
-      (row.content ?? []).map((cell) =>
-        (cell.content ?? []).map((block) =>
-          block.type === 'docParagraph' ||
-          block.type === 'docListItem' ||
-          block.type === 'docHeading'
-            ? [
-                paragraphText(block),
-                (block.content ?? [])
-                  .filter((inline) => inline.type !== 'text')
-                  .map((inline) => [inline.type, inline.attrs ?? null]),
-              ]
-            : [block.type, block.attrs ?? null],
-        ),
-      ),
-    ]),
-  )
+/** what of a row the cell patch cannot write: its structure, its cells' lists, the shape of a
+ *  nested table and any other block (docs-source-roundtrip.md, Writer hygiene) */
+const rowSignature = (row: PmNode, formatting: unknown[]) =>
+  JSON.stringify([
+    rowStructure(row),
+    listsOf([formatting]),
+    (row.content ?? []).map((cell) =>
+      (cell.content ?? []).flatMap(({ type, attrs }) => {
+        if (type === 'docParagraph' || type === 'docListItem') return []
+        const nested = type === 'docNestedTable' ? (attrs?.model as TableModel | null) : null
+        return [[type, nested ? nested.rows.map((cells) => cells.length) : (attrs ?? null)]]
+      }),
+    ),
+  ])
+
+export const tableRowSignatures = (table: PmNode): string[] =>
+  (table.content ?? []).map((row) => rowSignature(row, rowFormatting(row)))
+
+/** per row of `table`, the row of the opened table it was read as, each taken once */
+export function rowSources(table: PmNode): Array<number | null> {
+  const taken = new Set<unknown>()
+  return (table.content ?? []).map((row) => {
+    const source = row.attrs?.rowSource as number | null | undefined
+    if (source == null || taken.has(source)) return null
+    taken.add(source)
+    return source
+  })
 }
 
-/**
- * Per row of `table`, the index of the original row it still is (its signature is the
- * one recorded when the table was read), each original row taken once and in order.
- */
-export function unchangedTableRows(table: PmNode): Array<number | null> | null {
-  const original = table.attrs?.originalRows as string[] | null | undefined
-  if (!original?.length) return null
-  const current = tableRowSignatures(table)
-  const keep: Array<number | null> = []
-  let next = 0
-  for (const sig of current) {
-    const at = original.indexOf(sig, next)
-    if (at === -1) keep.push(null)
-    else {
-      keep.push(at)
-      next = at + 1
-    }
-  }
-  return keep.some((k) => k !== null) ? keep : null
+/** those of `rowSources` whose changes the cell patch can write */
+export function patchableRows(table: PmNode): Array<number | null> {
+  const signatures = (table.attrs?.originalRows as string[] | null | undefined) ?? []
+  const was = readFormatting(table.attrs?.originalFormatting)
+  return rowSources(table).map((source, i) => {
+    if (source === null) return null
+    const row = table.content![i]!
+    return rowSignature(row, rowFormatting(row, was[source])) === signatures[source] ? source : null
+  })
 }
 
-/** a table formatting signature without the cells' character formatting: whether only
- *  runs changed (which the cell patch writes) or the paragraphs' own properties too */
-export function paragraphFormatsOf(signature: unknown): string | null {
-  if (typeof signature !== 'string') return null
-  try {
-    const rows = JSON.parse(signature) as unknown[][][][]
-    return JSON.stringify(rows.map((row) => row.map((cell) => cell.map((p) => p.slice(0, 2)))))
-  } catch {
-    return null
-  }
-}
+/** a table's formatting without what the cell patch writes, the characters' and most of the
+ *  paragraphs': the lists the paragraphs are in */
+const listsOf = (rows: unknown[]): string =>
+  JSON.stringify((rows as unknown[][][][]).map((row) => row.map((cell) => cell.map((p) => p[1]))))
 
 function paragraphText(node: PmNode): string {
   return inlineToRuns(node.content ?? [])

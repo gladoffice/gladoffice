@@ -539,9 +539,16 @@ export function inheritTableFormatting(
     ? newRows.map((row, r) => mapGridRow(r, row, false))
     : (() => {
         const template = pairRows(oldRows, newRows)
+        const same = (row: PmNode, r: number) => rowText(row) === rowText(oldRows[template[r]])
+        const left = new Set(template.filter((_, r) => same(newRows[r], r)))
         return newRows.map((row, r) => {
           const j = template[r]
-          if (sameGrid && exactRow(j, row)) return mapGridRow(j, row, rowMerged(j))
+          if (sameGrid && exactRow(j, row)) {
+            const mapped = mapGridRow(j, row, rowMerged(j))
+            // a new row only takes its look from a row that is still there
+            if (left.has(j) && !same(row, r)) mapped.attrs = { ...mapped.attrs, rowSource: null }
+            return mapped
+          }
           const oldRow = old.child(j)
           const oldRowJson = oldRows[j]
           const oldCells = oldRowJson.content ?? []

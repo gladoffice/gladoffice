@@ -9,7 +9,13 @@ import { mapNodes, namedCopy } from './math-clipboard'
 type WithBody = 'footnote' | 'endnote' | 'comment'
 type Named = WithBody | 'bookmark' | 'control' | 'field'
 type Rename = (kind: Named, id: string) => string | null
-const NO_PLACE = { docxIndex: null, cellSource: null, cellBefore: false, cellSdt: null }
+const NO_PLACE = {
+  docxIndex: null,
+  rowSource: null,
+  cellSource: null,
+  cellBefore: false,
+  cellSdt: null,
+}
 
 /**
  * A copied node as a new one: no place in the opened file (a protected block names the block it

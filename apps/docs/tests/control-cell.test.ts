@@ -64,17 +64,60 @@ describe('a table cell holding a content control', () => {
     expect(xml).toMatch(/<w:sdtContent><w:p\b[^>]*>(?:(?!<\/w:p>).)*Jane Alice/s)
   })
 
-  it('a row written again without its controls refuses the save', async () => {
-    const { editor, textAt, save } = await open()
-    // a paragraph format change in the cell: only a rebuilt row can write it
-    const at = textAt('Notes') - 1
+  const ROW =
+    '<w:tr w:rsidR="00AA0001"><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>' +
+    '<w:sdt><w:sdtPr><w:alias w:val="City"/></w:sdtPr><w:sdtContent>' +
+    '<w:p w:rsidR="00AA0002"><w:proofErr w:type="spellStart"/><w:r><w:t>Leeds</w:t></w:r></w:p></w:sdtContent></w:sdt>' +
+    '<w:p w:rsidR="00AA0003"><w:pPr><w:keepNext/></w:pPr><w:bookmarkStart w:id="7" w:name="here"/>' +
+    '<w:r w:rsidR="00AA0004"><w:t>Site</w:t></w:r><w:bookmarkEnd w:id="7"/></w:p></w:tc></w:tr>'
+  const TWO_ROWS = BODY.replace('</w:tr>', `</w:tr>${ROW}`)
+  const rowOf = (xml: string) =>
+    /<w:tr w:rsidR="00AA0001">.*?<\/w:tr>/s.exec(xml)![0].replace(/ w14:paraId="[^"]*"/g, '')
+  const attr = (editor: Editor, at: number, attrs: object, type?: string) =>
     editor.view.dispatch(
-      editor.state.tr.setNodeMarkup(at, undefined, {
+      editor.state.tr.setNodeMarkup(at, type ? editor.schema.nodes[type] : undefined, {
         ...editor.state.doc.nodeAt(at)!.attrs,
-        align: 'center',
+        ...attrs,
       }),
     )
-    await expect(save()).rejects.toThrow(t('appDocsCellControlMoved'))
+  const deleteFirstRow = (editor: Editor) => {
+    const table = editor.state.doc.firstChild!
+    editor.view.dispatch(editor.state.tr.delete(1, 1 + table.firstChild!.nodeSize))
+  }
+
+  it('a paragraph setting changed in a cell changes that setting only', async () => {
+    const { editor, textAt, save } = await open(TWO_ROWS)
+    attr(editor, textAt('Site') - 1, { align: 'center', spaceAfter: 120 })
+    expect(rowOf(await save())).toBe(
+      ROW.replace('<w:keepNext/>', '<w:keepNext/><w:spacing w:after="120"/><w:jc w:val="center"/>'),
+    )
+  })
+
+  it('a row edited while another is deleted keeps its control and its bytes', async () => {
+    const { editor, textAt, save } = await open(TWO_ROWS)
+    attr(editor, textAt('Site') - 1, { align: 'center' })
+    editor.view.dispatch(editor.state.tr.insertText('North ', textAt('Leeds')))
+    deleteFirstRow(editor)
+    const xml = await save()
+    expect(xml).not.toContain('Alice')
+    expect(rowOf(xml)).toBe(
+      ROW.replace('<w:keepNext/>', '<w:keepNext/><w:jc w:val="center"/>').replace(
+        '<w:t>Leeds',
+        '<w:t>North Leeds',
+      ),
+    )
+  })
+
+  it('a row written again without its controls refuses the save, also beside a deleted row', async () => {
+    // a list in the cell: only a rebuilt row can write it
+    const list = { kind: 'bullet', numId: '1', ilvl: 0 }
+    const one = await open()
+    attr(one.editor, one.textAt('Notes') - 1, list, 'docListItem')
+    await expect(one.save()).rejects.toThrow(t('appDocsCellControlMoved'))
+    const two = await open(TWO_ROWS)
+    attr(two.editor, two.textAt('Site') - 1, list, 'docListItem')
+    deleteFirstRow(two.editor)
+    await expect(two.save()).rejects.toThrow(t('appDocsCellControlMoved'))
   })
 
   it('a control around rows never refuses a rebuilt row', async () => {

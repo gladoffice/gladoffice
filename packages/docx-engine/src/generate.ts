@@ -875,8 +875,8 @@ export function patchTableCellTexts(
   tableXml: string,
   texts: ReadonlyArray<ReadonlyArray<CellTextsPatch | null | undefined> | null | undefined>,
   originalTable?: TableModel,
-  /** called for a cell that has a patch the cell's XML cannot take */
-  onUnpatched?: () => void,
+  /** called for the row of a cell that has a patch the cell's XML cannot take */
+  onUnpatched?: (row: number) => void,
 ): string {
   const trSegs = xmlSegments(tableXml, 'w:tr', 0, tableXml.length)
   let out = ''
@@ -892,7 +892,7 @@ export function patchTableCellTexts(
       const tcXml = tableXml.slice(tc.start, tc.end)
       const originalCell = originalCells?.[c]
       let patched = tcXml
-      const take = (xml: string | null) => xml ?? (onUnpatched?.(), patched)
+      const take = (xml: string | null) => xml ?? (onUnpatched?.(r), patched)
       if ('pPrPatches' in entry && entry.pPrPatches) {
         patched = patchCellParagraphPropertiesXml(patched, entry.pPrPatches)
       }

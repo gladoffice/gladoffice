@@ -62,11 +62,13 @@ rules those cases hold:
   - `a tracked table in a control reopens with its revision and the paragraph after it`
   - `an empty paragraph with attributes in a control keeps the bookmark after it`
 - A content control (or custom XML) inside a table cell is never dropped silently. Text
-  edits and paragraph splits in such a cell are patched in place; a change the save can
-  only write by building the row again (a paragraph's alignment or spacing in that row)
-  would lose the control, so the save is refused with a reason
-  (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is allowed.
-  - `a row written again without its controls refuses the save`
+  edits, paragraph splits and a paragraph's alignment, spacing, indents and tabs are patched
+  in place, also while other rows are inserted, deleted or moved; a change the save can only
+  write by building the row again (a list) would lose the control, so the save is refused
+  with a reason (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is
+  allowed, and takes that row's controls only.
+  - `a row edited while another is deleted keeps its control and its bytes`
+  - `a row written again without its controls refuses the save, also beside a deleted row`
 - A save declares on the document root the namespaces of what it writes (formulas `m:`,
   links and pictures `r:`, pictures `wp:`) when the original root did not.
   - `the first hyperlink in a document without xmlns:r declares it`
@@ -392,8 +394,11 @@ engine.
   - `inserting a footnote leaves the endnotes part byte-identical`
 - **Untouched table rows keep their bytes.** A table rewritten because its rows
   changed (a row inserted, deleted or moved) writes the rows the edit did not touch
-  exactly as they were read; only the new or changed rows are generated.
+  exactly as they were read. A row knows the opened row it was read as (`rowSource`); its
+  edited cells are patched in that row's XML, and only new rows, and rows whose structure or
+  lists changed, are generated.
   - `insertTableRow leaves the existing rows as written`
+  - `a paragraph setting changed in a cell changes that setting only`
 - **Bookmarks stay paired.** A paragraph or table-cell paragraph written again after
   typing keeps the bookmark starts and ends it had, with their ids: the starts after its
   properties, the ends at its end, so a bookmark that ends in another paragraph stays
